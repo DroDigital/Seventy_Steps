@@ -5,17 +5,19 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { deathMoveAt, deathOf } from '../data/bossDeaths';
+import { deathMoveAt, deathOf, moveOfDeath } from '../data/bossDeaths';
 import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
-import { isAbsent, isUnseen, type Game } from '../systems/components';
+import { isAbsent, isUnroused, type Game } from '../systems/components';
+import { unseenShown } from './unseenFade';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
 import { strikeFrame } from '../systems/realityTricks';
 import type { Arrival } from './bossArrival';
+import { MODEL_STEPS } from './models/modelSteps';
 import { attackFrame, lastFrame, loopFrame, reactionFrame, type SpriteAction } from './sprites/directional';
 
-const REACTIONS = new Set(['stagger', 'guardBreak', 'parried']);
+const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export interface Look {
   state: SpriteAction;
   frame: number;
@@ -35,7 +37,7 @@ export interface Look {
 function ownDeath(g: Game, id: Entity, t: number, time: number): Partial<Look> | null {
   const death = deathOf(g.ecs.c.model.get(id)?.slice(MODEL_PREFIX.length) ?? '');
   if (!death) return null;
-  const m = deathMoveAt(death.move, t, time);
+  const m = deathMoveAt(moveOfDeath(death, MODEL_STEPS.own.has(id)), t, time);
   const tr = g.ecs.c.transform.get(id)!;
   const from = g.ecs.c.transform.get(g.player.id)?.pos ?? tr.pos;
   const d = Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) || 1;
@@ -54,7 +56,7 @@ export const phaseOf = (id: Entity): number => ((id * 0.6180339887) % 1) * 2.5;
 export function lookOf(g: Game, id: Entity, time: number, counts: Partial<Record<SpriteAction, number>> = {}, stoopAge = 0, riseAge?: number, arrive?: Arrival, walked?: number): Look | null {
   const c = g.ecs.c;
   const br = c.brain.get(id);
-  if (isAbsent(g, id) || br?.state === 'hidden' || isUnseen(g, id)) return null;
+  if (isAbsent(g, id) || br?.state === 'hidden' || isUnroused(g, id)) return null;
   const a = c.actor.get(id)!;
   const def = moveDef(a);
   const tr = c.transform.get(id)!;
@@ -88,5 +90,6 @@ export function lookOf(g: Game, id: Entity, time: number, counts: Partial<Record
   }
   if (invisible && look.state !== 'attack' && look.state !== 'hurt') look.opacity = Math.min(look.opacity, 0.2); // a shimmer in the air: unseen it was not (round 45), but it can be caught moving
   if (arrive && arrive.appear < 1) [look.appear, look.sink] = [arrive.appear, Math.max(look.sink, arrive.sink)]; // a horror just roused comes into view, the great ones up out of the ground
+  look.opacity *= unseenShown(g, id, time); // an unseen body (the Dunwich Horror) is posed and treads but is not seen, and comes and goes by the dither (2026-12-12; it was not posed at all)
   return look;
 }

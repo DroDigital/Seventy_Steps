@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { MODEL_INFO } from '../data/models/index';
 import { scaleOf, type Prop } from '../world/props';
 import { LANTERN_MODELS } from '../world/lanternModels';
+import { BUILT_KEEP, builtModel } from './boats/builtModels';
 import { mended } from './modelMends';
 import { partTwins, TWINNED } from './modelTwins';
 import { BASE, luma, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -73,6 +74,11 @@ export const lookOf = ({ kind, colour }: Pick<Decoded, 'kind' | 'colour'>) => (t
 
 function decode(id: string): Decoded | null {
   if (decoded.has(id)) return decoded.get(id)!;
+  const built = builtModel(id);
+  if (built) {
+    decoded.set(id, built);
+    return built;
+  }
   const read = readModel(id);
   if (!read) return null;
   const m = mended(id, read);
@@ -154,7 +160,7 @@ export function modelPiecesOf(look: NonNullable<Prop['set']>, stone: Rgb): Solid
   const m = decode(look.id);
   if (!m) return [];
   const lamp = !!LANTERN_MODELS[look.id];
-  const keep = look.keep ?? 0;
+  const keep = MODEL_INFO[look.id]?.kit === 'built' ? Math.max(look.keep ?? 0, BUILT_KEEP) : look.keep ?? 0;
   const [sx, sy, sz] = scaleOf(look);
   const groups = new Map<string, number[]>(); // material → the faces drawn in it
   const flamed = !!look.lit && !!MODEL_INFO[look.id]?.anchors?.length;

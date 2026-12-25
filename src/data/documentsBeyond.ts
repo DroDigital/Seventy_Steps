@@ -23,7 +23,7 @@ export const BEYOND_DOCUMENTS: Readonly<Record<string, Document>> = {
   ),
   'The Tally of the Terraces': note(
     'Etched on a thin plate of alien metal from five-sunned Yaddith, with Carter’s hurried gloss in the margin.',
-    'Zkauba, wizard of the dying terraces, fought the burrowing dholes for centuries before another traveller’s mind slipped into his body through the Silver Key. He has never forgiven the theft of his flesh.',
+    'Zkauba, wizard of the dying terraces, fought the burrowing bholes for centuries before another traveller’s mind slipped into his body through the Silver Key. He has never forgiven the theft of his flesh.',
   ),
   'A Choirmaster’s Instruction': note(
     'Written across a ruled score whose bars have neither key nor end:',

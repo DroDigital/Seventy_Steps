@@ -30,6 +30,8 @@ export const BODY_MATTER = {
   sink: { snow: 0.16, mud: 0.1, sand: 0.05, grass: 0.07, leaves: 0.06 } as Readonly<Record<string, number>>, // metres the ground takes a body's feet into
   water: [0.05, 0.085, 0.095] as readonly [number, number, number], // the sea about a wading body, before its light
   foam: 0.04, // metres of the waterline on a body that are foam
+  waver: { wave: 26, speed: 3.5, texels: 1.5 }, // below the sea's surface a body wavers aside by whole texels of its art, by its height (radians a metre) and the time (radians a second), this many at most (a model's by its drawn art's texel: shaders/skin.ts)
+  stepDust: 0.6, // a body drawn as its model raises its dust where a hand or a foot comes down (2026-12-02), running hard over dry ground: each puff this share of the size a picture's stride raises (render/creatureAir.ts), for it comes down more often
   splash: 0.5, // rain: drops a second breaking on a body's head and shoulders, at the heaviest, for a man's size
 } as const;
 

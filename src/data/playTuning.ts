@@ -131,14 +131,6 @@ export const LEVELS: Record<'vigour' | 'endurance' | 'might', { max: number; hp?
 };
 export type LevelId = keyof typeof LEVELS;
 
-/**
- * The horror's measure (2026-11-29, systems/measure.ts): in a horror's fight the levels the investigator has bought count only to `levels` for each attribute
- * past its standing's, nine in all, however they were spent (past them a level is taken from the attribute furthest past the standing's), and the weapon's
- * star-stones to `edge` past its standing's reinforcement; a shard's level counts in full where the standing's own weapon has its five (2026-11-29, last). The one who came prepared has an edge, never a walk-over, and a
- * horror met late is as it was made.
- */
-export const MEASURE = { levels: 3, edge: 1 };
-
 /** Boss damage per level bought at a horror's standing (data/bossStanding.ts) or a later journey's reference; never the investigator's own levels (2026-11-29). */
 export const BOSS_LEVEL_SCALING = { damage: 0.003 };
 
@@ -230,7 +222,7 @@ export const SKY = {
   farKnee: 26, // degrees: below this a far silhouette fills the sky it truly would
 };
 
-export type LightKind = 'lamp' | 'window' | 'fire' | 'torch' | 'sigil';
+export type LightKind = 'lamp' | 'window' | 'fire' | 'torch' | 'sigil' | 'ship';
 
 export interface LightDef {
   color: Vec3;
@@ -262,6 +254,7 @@ export const LIGHTS = {
     window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it
     fire: { color: [1, 0.66, 0.36], strength: 1.8, range: 9, halo: 1.1, haloGain: 0.45, flicker: 0.24 },
     torch: { color: [1, 0.72, 0.42], strength: 1.1, range: 6.5, halo: 0.65, haloGain: 0.4, flicker: 0.17 }, // local warm pools, with dark stone between sconces
+    ship: { color: [1, 0.8, 0.52], strength: 2, range: 11, halo: 0.8, haloGain: 0.42, flicker: 0.05 }, // a ship's lantern (the Alert's): it moves, so it casts no shadow, and it is mute
     // A lit Elder Sign: a pale violet light, too grey to count as an anomaly hue, so madness's colour
     // isolation never floods its ground (playtest round 12); its halo and carving keep Cosmic Purple.
     sigil: { color: [0.8, 0.72, 1], strength: 1.1, range: 8, halo: 1.3, haloGain: 0.3, haloColor: [0.62, 0.26, 1], flicker: 0 },

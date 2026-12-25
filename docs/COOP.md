@@ -58,7 +58,8 @@ blows and wounds (`render/rumbleFx.ts` with a `who`).
 
 With a companion standing (not away), every foe, horror or lesser, takes half of each blow (`seats.ts` `coopTakes`, `COOP`
 in `data/coopTuning.ts`): two hands do twice what one does, so every foe's health weighs twice as much. No blow on either body
-takes more than `BOSS.blowMost` of its health, and a blow landed on either buys the same breath (`mercy.ts`).
+takes more than `BOSS.blowMost` of its health, and a foe's blow that staggers either lets nothing more land on that one until they have risen and drawn a breath
+(`escape.ts`, 2026-12-04).
 
 ## The screen
 

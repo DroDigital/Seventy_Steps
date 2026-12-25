@@ -46,5 +46,5 @@ export const EPITHETS: Readonly<Record<string, string>> = {
   umr_at_tawil: 'The Guide, eldest of the Ancient Ones',
   ancient_ones: 'They wait on the far side',
   shub_niggurath: 'The Black Goat of the Woods with a Thousand Young',
-  nyarlathotep: 'The Crawling Chaos, in a good coat',
+  nyarlathotep: 'The Crawling Chaos, with a Pharaoh’s face',
 };

@@ -27,7 +27,7 @@ export const POIS_DREAM: readonly PoiDef[] = [
   { id: 'dream_moonbeast_quay', region: 'dreamlands', at: { feature: 'outcrop', nth: 1 }, name: "The Moon-beasts' Quay", kind: 'den', story: 'The Dream-Quest of Unknown Kadath',
     line: 'A black galley\'s rope, cut and left. Wet, pale shapes rise from under the quay as one.', foes: { ids: ['moon_beast', 'night_gaunt'], n: 5 }, hoard: 5200 },
   { id: 'dream_wamp_fen', region: 'dreamlands', at: { feature: 'ruin', nth: 2 }, name: "The Wamps' Fen", kind: 'hoard', story: 'The Dream-Quest of Unknown Kadath',
-    line: 'Pale, hairless things on thick legs, nesting in a drowned temple\'s upper floor.', foes: { ids: ['wamp', 'gnorri'], n: 5 }, hoard: 3600 },
+    line: 'Low brown things on webbed feet, nesting in a drowned temple\'s upper floor.', foes: { ids: ['wamp', 'gnorri'], n: 5 }, hoard: 3600 },
   { id: 'dream_sleepers_hollow', region: 'dreamlands', at: { feature: 'grove', nth: 0 }, name: "Kuranes' Hollow", kind: 'tale', story: 'Celephaïs',
     line: 'A man-shaped hollow in the grass, where someone lay down to sleep and woke in a better place.', again: 'The grass is still warm, a little.', aura: 0.4, insight: 1, fx: { form: 'motes', hue: 'bone' }, hoard: 1200 },
 ];

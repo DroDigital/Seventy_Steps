@@ -35,6 +35,7 @@ export interface Signature {
   action?(g: Game, e: Entity, f: Fight): FightAction | null;
   extra?(g: Game, e: Entity, f: Fight): AttackChoice[]; // attacks beyond its phase's own
   status?(g: Game, e: Entity, f: Fight): string | null; // a line under its health bar
+  prompt?(g: Game, e: Entity, f: Fight): string | null; // what the hands can do now, where they have something else in them than their weapon (the Alert's wheel)
   note?(g: Game, e: Entity, f: Fight, phase: number): string | null; // a line said on the screen as a phase begins: what the fight now asks (round 68)
 }
 

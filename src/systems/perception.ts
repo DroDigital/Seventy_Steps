@@ -124,6 +124,7 @@ export function callPack(g: Game, self: Entity, target: Entity): void {
 export function registerPerception(g: Game): void {
   g.events.on('Hit', ({ attacker, target, lingering }) => {
     const br = g.ecs.c.brain.get(target);
+    if (br?.rearing) br.rearing = 0; // (it stands to look no longer)
     if (lingering || !br || br.state === 'engage' || !targetsOf(g, target).includes(attacker)) return;
     if (rouse(g, target, attacker)) callPack(g, target, attacker);
   });

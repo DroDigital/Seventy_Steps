@@ -9,7 +9,8 @@
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
-import { isAbsent, isUnseen, type Game } from '../systems/components';
+import { hoverOf, isAbsent, isUnseen, type Game } from '../systems/components';
+import { aloftLift } from './aloft';
 import { blobShape, type Blob } from './blobShape';
 import { createGroundLie, tilt } from './groundLie';
 import { worldUniforms } from './worldMaterial';
@@ -50,8 +51,8 @@ export interface Shadows {
   update(alpha: number): void;
 }
 
-/** `painted`: how wide each creature is drawn this frame, in metres (render/creatureViews.ts); those not in it are as wide as their capsule. */
-export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<Entity, number> = new Map()): Shadows {
+/** `painted`: how wide each creature is drawn this frame, in metres, and `stands` where, if its clip has moved it off its own place (render/creatureViews.ts); those not in them are as wide as their capsule, and where it is. */
+export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<Entity, number> = new Map(), stands: ReadonlyMap<Entity, { x: number; z: number }> = new Map()): Shadows {
   const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   const alphas = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY), 1).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aAlpha', alphas);
@@ -94,9 +95,8 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
         if (n >= CAPACITY || !casts(id)) continue;
         const tr = c.transform.get(id);
         if (!tr) continue;
-        const x = tr.prev.x + (tr.pos.x - tr.prev.x) * alpha;
-        const z = tr.prev.z + (tr.pos.z - tr.prev.z) * alpha;
-        const hover = c.brain.get(id)?.def.params.hover ?? 0;
+        const { x, z } = stands.get(id) ?? { x: tr.prev.x + (tr.pos.x - tr.prev.x) * alpha, z: tr.prev.z + (tr.pos.z - tr.prev.z) * alpha };
+        const hover = hoverOf(c.brain.get(id)) + aloftLift(c.actor.get(id), alpha); // (a body in the air through a blow's `aloft`: its shadow smaller, aloft.ts)
         blobShape(body.radius, painted.get(id), hover, moon, blob);
         tilt(lie, x, z, Math.max(0.4, blob.across), blob.yaw, q); // (2026-12-23: along the slope, where a level one was half in the hill)
         at.set(0, 0, blob.shift).applyQuaternion(q);

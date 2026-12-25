@@ -1,11 +1,12 @@
 /**
  * Kinematic capsule movement (spec §1, §3B): free locomotion from Mover intent, root motion and
  * tracking of moves (and a slow walk through those that allow one: a swallow, a shot of Reagent),
- * shoves (wind), heightfield ground, collider push-out and body separation. A
+ * shoves (wind), heightfield ground, collider push-out (a body with no bones gives instead: squeeze.ts) and body separation. A
  * boss's flood (spec §3E) slows the investigator. No physics engine.
  */
 
 import { turnToward } from '../core/geom';
+import { STANCE } from '../data/bossTuning';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
@@ -18,6 +19,8 @@ import { portalVeil } from './mountPortal';
 import { footprintClear } from './mountGround';
 import { fallStep, grounded, heldAt } from './drops';
 import { stopAtRock } from './rockWall';
+import { hasStance, stancePush } from './stance';
+import { feelRoom, giveWay } from './squeeze';
 
 export function movementSystem(g: Game, dt: number): void {
   const { transform, body, mover, actor, shove } = g.ecs.c;
@@ -81,10 +84,12 @@ export function movementSystem(g: Game, dt: number): void {
     const x = tr.pos.x, z = tr.pos.z;
     const floor = g.world.ground(x, z);
     tr.pos.y = jumped ? floor : heldAt(g, id, wasY, tr.pos, floor); // round 127: over a ledge's drop the body keeps its height...
-    resolveCapsule(g.world, tr.pos, b.radius, b.height, id === g.player.id && !!g.overworld);
+    if (b.squeeze) giveWay(g.world, tr.pos, b, b.squeeze, { x: wasX, z: wasZ });
+    else resolveCapsule(g.world, tr.pos, b.radius, b.height, id === g.player.id && !!g.overworld);
     // A push across a ledge can change the floor. Otherwise keep the exact sample from before collision.
     const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z);
     tr.pos.y = jumped ? landing : fallStep(g, id, wasY, tr.pos, dt, landing); // ...and falls to the floor below (drops.ts)
+    if (b.squeeze) feelRoom(g.world, b, tr.pos, tr.yaw, dt);
   }
   const rider = transform.get(g.player.id)!;
   const { x, z } = rider.pos;
@@ -100,7 +105,7 @@ export function movementSystem(g: Game, dt: number): void {
 /** What a body weighs in a shove (round 24): by its footprint, so a colossus is not pushed about at half the pace of the man who bumps it. */
 const mass = (radius: number): number => Math.max(radius, 0.3) ** 2;
 
-/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. */
+/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
   // Keep the original pair order and live positions: resolving one overlap can create another.
@@ -108,7 +113,7 @@ function separate(g: Game): void {
   for (const [id, b] of body) {
     const tr = transform.get(id);
     if (!tr || isAbsent(g, id)) continue;
-    bodies.push({ pos: tr.pos, radius: b.radius, fixed: b.fixed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
+    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   for (let i = 0; i < bodies.length; i++) {
     const ba = bodies[i];
@@ -117,14 +122,23 @@ function separate(g: Game): void {
       const bb = bodies[j];
       const { pos: pb, fixed: fixedB } = bb;
       if (fixedA && fixedB) continue;
-      const dx = pb.x - pa.x;
-      const dz = pb.z - pa.z;
-      const reach = ba.radius + bb.radius;
-      if (Math.abs(dx) >= reach || Math.abs(dz) >= reach) continue;
-      const d = Math.hypot(dx, dz);
-      const push = ba.radius + bb.radius - d;
-      if (push <= 0) continue;
-      const [nx, nz] = d > 1e-6 ? [dx / d, dz / d] : [1, 0];
+      let [nx, nz, push] = [1, 0, 0];
+      if (ba.stands !== bb.stands) { // one of them a colossus that keeps the other off its legs only (stance.ts)
+        const out = ba.stands ? stancePush(g, ba.id, pb, bb.radius, bb.height) : stancePush(g, bb.id, pa, ba.radius, ba.height);
+        if (!out) continue;
+        const d = Math.hypot(out.x, out.z);
+        push = Math.min(d, STANCE.give); // slid out from under a foot, not thrown
+        [nx, nz] = ba.stands ? [out.x / d, out.z / d] : [-out.x / d, -out.z / d];
+      } else {
+        const dx = pb.x - pa.x;
+        const dz = pb.z - pa.z;
+        const reach = ba.radius + bb.radius;
+        if (Math.abs(dx) >= reach || Math.abs(dz) >= reach) continue;
+        const d = Math.hypot(dx, dz);
+        push = reach - d;
+        if (push <= 0) continue;
+        if (d > 1e-6) [nx, nz] = [dx / d, dz / d];
+      }
       const wa = fixedA ? 0 : fixedB ? 1 : mass(bb.radius) / (mass(ba.radius) + mass(bb.radius)); // the share A gives way by
       pa.x -= nx * push * wa;
       pa.z -= nz * push * wa;

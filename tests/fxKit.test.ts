@@ -59,6 +59,15 @@ describe('a blow\'s particles by element (round 51)', () => {
     }
   });
 
+  it('a dull burst opens without a flash: its matter alone is flung (2026-12-22, Phase 16c: the High Priest\'s stones)', () => {
+    const [plain, dull] = [rig(), rig()];
+    burst(plain.fx, ELEMENTS.ash, at, 1.4, look, 1, false);
+    burst(dull.fx, ELEMENTS.ash, at, 1.4, look, 1, false, true);
+    expect(plain.out.some((p) => p.glow)).toBe(true);
+    expect(dull.out.some((p) => p.glow)).toBe(false);
+    expect(dull.out.length).toBeGreaterThan(20);
+  });
+
   it('a bolt\'s landing throws its spray back along the way it came, and its trail is a few particles a step', () => {
     const el = ELEMENTS.crack;
     const { fx, out } = rig();

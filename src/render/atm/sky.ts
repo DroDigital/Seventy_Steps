@@ -5,6 +5,7 @@
  */
 
 import type { AtmContext, AtmPart } from '../atmosphere';
+import { createEclipse } from '../eclipse';
 import { createHeatLightning } from '../heatLightning';
 import { createOvercast } from '../overcast';
 import { createSkyHours } from '../skyHours';
@@ -19,6 +20,7 @@ export function createSkyPass({ g, parts }: AtmContext): AtmPart {
   const hours = createSkyHours(g, sky, post, atm);
   const heat = createHeatLightning(g, sky, atm);
   const omen = createSkyOmen(g, sky, atm);
+  const eclipse = createEclipse(g, sky, post);
   return {
     update(camera, time, enclosed) {
       const region = g.overworld?.region ?? null;
@@ -26,6 +28,7 @@ export function createSkyPass({ g, parts }: AtmContext): AtmPart {
       hours.update(time, region, enclosed);
       heat.update(camera, time, region, enclosed);
       omen.update(camera, time, enclosed);
+      eclipse.update(time); // last: a blow's dark is laid over whatever the night and the weather have made of it
     },
   };
 }

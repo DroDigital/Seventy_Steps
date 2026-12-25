@@ -107,12 +107,12 @@ export const EARTH_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('urn', scatter(3, [0.9, 0.98], { arc: [140, 220], face: 'free' }), { size: 1.1 }),
     ],
   },
-  // Akeley's darkened study ("The Whisperer in Darkness"): the Morris-chair where "Akeley" sat with his waxen face and hands, the
-  // machines on their tables with their vacuum tubes, sounding-board and lens wired to a cylinder, the Black Stone; the cylinders shelved
-  // on the far wall (render/lore/roomsAkeley.ts), the farmhouse's windows and shutters, his gramophone, a desk, a chest, crates.
+  // Akeley's darkened study ("The Whisperer in Darkness"): the machines on their tables with their vacuum tubes, sounding-board and lens
+  // wired to a cylinder, the Black Stone; the cylinders shelved on the far wall (render/lore/roomsAkeley.ts), the farmhouse's windows and
+  // shutters, his gramophone, a desk, a chest, crates. The chair with the waxen face and hands is the Whisperer's own, in "the farther,
+  // darker corner of the room" (data/dungeonsWaking.ts `bossAt`): no other stands here.
   whisperer: {
     puts: [
-      put('ak_chair', at(0.65, 180, { face: 'in' }), { heart: true }), // where the hall's block stood (data/arenaStyles.ts: no centre now), a little beyond
       put('ak_machine', at(0.83, 160, { face: 'in' }), { join: true }),
       put('ak_machine', at(0.83, 200, { face: 'in' }), { join: true }),
       put('ak_stone', at(0.81, 140, { face: 'in' }), {}),

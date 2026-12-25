@@ -7,16 +7,17 @@
  */
 
 import { PLAYER_SHADE_PLACE, PLAYER_SHADE_VERT } from './playerShade';
-import { SKIN_BLEND, SKIN_HEADER } from './skin';
+import { SKIN_BLEND, SKIN_HEADER, SKIN_PARTS } from './skin';
 
 export const FIGURE_SKIN_VERT = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
 varying vec3 vBind;
 #endif
 #ifdef UNDER_COAT
 attribute float aUnder; // 1: what his coat lies over (render/playerBody.ts)
 #endif
 uniform highp sampler2D uBones;
+uniform vec4 uJoint[${SKIN_PARTS.most}]; // (named by the creatures' blend for what is cut away: a figure has none, and never reads it)
 attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 ${SKIN_BLEND}
@@ -25,7 +26,7 @@ ${PLAYER_SHADE_VERT}
 
 /** The vertex in the figure's frame, then the world: `wp`, `wn` as the rigid path declares them. */
 export const FIGURE_SKIN_PLACE = /* glsl */ `
-#ifdef FIGURE_EYES
+#ifdef FIGURE_BIND
   vBind = position;
 #endif
   vec3 figureAt, figureNormal;

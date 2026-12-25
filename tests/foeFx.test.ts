@@ -10,9 +10,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { emptyInput } from '../src/core/input';
 import { BOSS_ATTACK_THEME } from '../src/data/bossAttackTheme';
-import { MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
+import { compileAttack } from '../src/data/attacks';
+import { FOE_BLOWS, MARKS, type FoeBlow, type Mark } from '../src/data/foeBlows';
 import { FLASH_LIGHTS, FOE_FX } from '../src/data/fxTuning';
-import { ENTITIES } from '../src/data/registry';
+import { ENTITIES, getEntity } from '../src/data/registry';
 import { isQuiet, isThemed } from '../src/render/attackLook';
 import { createAttackFx } from '../src/render/attackFx';
 import { createFoeFx } from '../src/render/foeFx';
@@ -22,7 +23,7 @@ import { createMeleeFx, strengthOf, TELL } from '../src/render/meleeFx';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { moveDef, startMove } from '../src/systems/actions';
 import { createGame, stepGame } from '../src/systems/game';
-import { spawnCreature } from '../src/systems/creatures';
+import { reachOf, spawnCreature } from '../src/systems/creatures';
 import type { Entity } from '../src/core/ecs';
 import { fxAudit } from './bossFxHelpers';
 import { place } from './helpers';
@@ -37,11 +38,18 @@ const SHAPE_OF: Readonly<Record<Mark, string | null>> = {
 const HUES: FoeBlow['hues'] = [0xf0e4a0, 0x4c90e8, 0x20305c];
 const blowOf = (mark: Mark): FoeBlow => ({ mark, tempo: 'snap', matter: 'none', hues: HUES });
 
+/** The library's blows these tests strike with. A foe that has not got one is lent it (2026-12-21, Phase 16b: nearly all of them fight with their
+ * own now, data/foeMoves.ts; what is held here is the picture of a blow, whoever's it is). */
+const STRUCK = ['slam', 'sweep', 'bite'] as const;
+
 function rig(creature: string, blow?: FoeBlow) {
   const g = createGame({ creature });
   const c = g.ecs.c;
   const foe = [...c.actor.keys()].find((k) => k !== g.player.id && c.dread.has(k))!;
   c.brain.delete(foe);
+  const actor = c.actor.get(foe)!;
+  const def = getEntity(creature)!;
+  for (const id of STRUCK) if (!actor.moves[id]) actor.moves = { ...actor.moves, [id]: compileAttack(id, def.stats, reachOf(def)) };
   const at = c.transform.get(foe)!.pos;
   place(g, g.player.id, at.x, at.z + 6, Math.PI); // (the arena stands them twenty-five metres apart: a fight is closer)
   const spawned: ParticleSpec[] = [];
@@ -112,10 +120,10 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
   });
 
   it('a lower-tier foe\'s slam draws a thin ripple and its own mark, at most the budget, with no scar, no lit arc and no flash, and the one small, short light of a foe\'s blow', () => {
-    for (const creature of ['hybrid_mummy', 'gug', 'moon_beast']) {
+    for (const creature of ['hybrid_mummy', 'gug', 'dhole']) {
       vi.mocked(flashLight).mockClear();
       const { c, foe, spawned, decals, swing, update, settle } = rig(creature, blowOf('rake'));
-      const slam = Object.keys(c.actor.get(foe)!.moves).includes('slam') ? 'slam' : 'tentacle_burst';
+      const slam = Object.keys(c.actor.get(foe)!.moves).find((m) => m === 'slam' || m.endsWith('_slam')) ?? 'tentacle_burst';
       swing(foe, slam);
       update();
       settle();
@@ -123,7 +131,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
       expect(spawned.length, creature).toBeLessThanOrEqual(FOE_FX.strike.marks + FOE_FX.strike.specks);
       expect(spawned.every((p) => p.shape === 'crescent'), `${creature}: a rake is crescents`).toBe(true);
       expect(decals.filter((d) => d === 'scar' || d === 'slash'), creature).toEqual([]);
-      if (slam === 'slam') expect(decals, creature).toEqual(['shock']);
+      if (slam === 'slam' || slam.endsWith('_slam')) expect(decals, creature).toEqual(['shock']);
       expect(lightsAreSmall(), `${creature}: one light`).toBe(1);
     }
   });
@@ -145,8 +153,8 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
   });
 
   it('a rake creature\'s bite is three strokes laid one after another, and a creature with a seed blow is drawn in it', () => {
-    const bite = rig('ghoul');
-    bite.swing(bite.foe, 'bite');
+    const bite = rig('ghoul', FOE_BLOWS.ghoul); // (its creature's line: since 2026-12-02 each of the ghoul's own attacks has a line of its own, data/foeBlows.ts OWN_BLOWS)
+    bite.swing(bite.foe, 'ghoul_snap');
     bite.update();
     const first = bite.spawned.filter((p) => p.shape === 'crescent').length;
     bite.settle();
@@ -155,7 +163,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     expect(bite.spawned.filter((p) => p.shape !== 'crescent' && p.shape !== 'trace').every((p) => p.shape === 'wisp'), 'spores rise').toBe(true);
     expect(bite.spawned.filter((p) => p.shape === 'trace').length, 'and a faint wake behind its lunge').toBeLessThanOrEqual(FOE_FX.wake.pieces);
     expect(bite.spawned.length).toBeLessThanOrEqual(FOE_FX.strike.marks + FOE_FX.strike.thrustSpecks + FOE_FX.wake.pieces + 1); // (the stamp, its specks and the wake)
-    const sweep = rig('deep_one');
+    const sweep = rig('gnorri', { mark: 'crescent', tempo: 'drag', matter: 'brine', hues: HUES });
     sweep.swing(sweep.foe, 'sweep');
     sweep.update();
     expect(sweep.spawned, 'a sweep is laid along its tip as it goes, a stroke at a time').toHaveLength(1);
@@ -198,7 +206,7 @@ describe('a horror\'s blows are as they were, and every other creature\'s are qu
     expect(c.combatant.get(ally)!.faction).toBe('player');
     update();
     const a = c.actor.get(ally)!;
-    startMove(a, 'sweep');
+    startMove(a, 'pickman_butt');
     a.frame = moveDef(a)!.hit!.window[0];
     g.events.emit('Swung', { entity: ally, at: { ...c.transform.get(ally)!.pos }, yaw: 0 });
     for (let f = a.frame; f < moveDef(a)!.hit!.window[1]; f++) {
@@ -232,7 +240,7 @@ describe('the faults the review found (round 90)', () => {
   });
 
   it('a sweep that is not a stroke stamps its mark once even if the picture never saw the middle of the blow', () => {
-    const { g, c, foe, spawned, swing, update, settle } = rig('deep_one', blowOf('swirl'));
+    const { g, c, foe, spawned, swing, update, settle } = rig('gnorri', blowOf('swirl'));
     swing(foe, 'sweep');
     update();
     const a = c.actor.get(foe)!;
@@ -301,7 +309,7 @@ describe('a slow heavy blow glints once before it falls (round 59, now the mark 
       seen.settle();
       expect(seen.spawned, `first seen at ${first}`).toHaveLength(0);
     }
-    const quick = rig('zoog', blowOf('rake'));
+    const quick = rig('being_of_ib', blowOf('rake'));
     const q = quick.c.actor.get(quick.foe)!;
     startMove(q, 'bite');
     for (let f = 0; f < moveDef(q)!.hit!.window[0]; f++) {
@@ -316,7 +324,7 @@ describe('a slow heavy blow glints once before it falls (round 59, now the mark 
 
 describe('a caster draws a few motes and a mark, not a storm (round 90)', () => {
     it('a projectile, whole, is a third of what it was or less, with no scar and no flash, only small short lights, and a bolt\'s trail leaves a smear every third frame at most', () => {
-    const g = createGame({ creature: 'dagon_priest' });
+    const g = createGame({ creature: 'venusian_man_lizard' }); // (2026-12-07: the priest's bolt became its rite)
     const c = g.ecs.c;
     const foe = [...c.actor.keys()].find((k) => k !== g.player.id && c.dread.has(k))!;
     c.brain.delete(foe);
@@ -329,7 +337,7 @@ describe('a caster draws a few motes and a mark, not a storm (round 90)', () => 
     const attack = createAttackFx(g, particles, ground);
     const foes = createFoeFx(g, particles, ground);
     const a = c.actor.get(foe)!;
-    startMove(a, 'projectile');
+    startMove(a, 'eryx_dart'); // (its own bolt since 2026-12-22, Phase 18a)
     let bolts = 0;
     const length = moveDef(a)!.frames + 90;
     for (let f = 0; f < length; f++) {
@@ -351,20 +359,21 @@ describe('a caster draws a few motes and a mark, not a storm (round 90)', () => 
   });
 
   it('a summoning is a few rising motes, with no sigil on the ground; a teleport two swirls; a roar a few motes', () => {
-    for (const [creature, move] of [['dagon_priest', 'summon'], ['kn_yan_dweller', 'teleport'], ['dagon_priest', 'roar']] as const) {
+    for (const [creature, move] of [['dagon_priest', 'order_call'], ['kn_yan_dweller', 'tsathian_fade'], ['dagon_priest', 'order_chant']] as const) {
       const { g, c, foe, spawned, decals, update } = rig(creature);
       place(g, g.player.id, c.transform.get(foe)!.pos.x, c.transform.get(foe)!.pos.z + 5, Math.PI);
       const a = c.actor.get(foe)!;
       startMove(a, move);
       const length = moveDef(a)!.frames + 30;
       for (let f = 0; f < length; f++) {
+        for (const k of [...c.brain.keys()]) c.brain.delete(k); // (2026-12-07: what it summons stands still while it is counted)
         stepGame(g, emptyInput());
         update(1);
       }
       expect(spawned.length, move).toBeGreaterThan(0);
       expect(spawned.length, move).toBeLessThanOrEqual(FOE_FX.gather.motes + FOE_FX.summon.motes + FOE_FX.pulse.motes + 6);
-      if (move === 'summon') expect(decals).not.toContain('sigil');
-      if (move === 'teleport') expect(spawned.filter((p) => p.shape === 'arc').length).toBe(2);
+      if (move === 'order_call') expect(decals).not.toContain('sigil');
+      if (move === 'tsathian_fade') expect(spawned.filter((p) => p.shape === 'arc').length).toBe(2);
       expect(decals.filter((d) => d === 'scar' || d === 'slash'), move).toEqual([]);
       lightsAreSmall();
     }
@@ -405,7 +414,7 @@ describe('a crowd is thinned (round 90)', () => {
     fx.update(0);
     for (const f of foes) {
       const a = c.actor.get(f)!;
-      startMove(a, 'bite');
+      startMove(a, 'ghoul_snap');
       a.frame = moveDef(a)!.hit!.window[0];
       g.events.emit('Swung', { entity: f, at: { ...c.transform.get(f)!.pos }, yaw: c.transform.get(f)!.yaw });
       g.events.emit('Hit', { attacker: f, target: g.player.id, outcome: 'hit', damage: 12 });
@@ -461,8 +470,8 @@ describe('every move of the creatures that are not horrors is drawn quietly (rou
 
   it('there are fifty-one of them', () => expect(IDS.length).toBeGreaterThanOrEqual(51));
 
-  it('each, move by move, with the render side running: finite, within the batches\' budgets, only small short lights, and a median of under forty particles a creature (it was 86; the casters 200 to 525)', () => {
-    const totals: number[] = [];
+  it('each, move by move, with the render side running: finite, within the batches\' budgets, only small short lights, and a median under fifteen particles per move (2026-12-17, Phase 14a: §10 expanded most rosters from 2–3 shared blows to 5–8 own blows)', () => {
+    const perMove: number[] = [];
     for (const id of IDS) {
       const r = fxAudit(id);
       expect(r.bad, id).toEqual([]);
@@ -470,10 +479,10 @@ describe('every move of the creatures that are not horrors is drawn quietly (rou
       expect(r.peakLive, id).toBeLessThan(60);
       expect(r.peakDecals, id).toBeLessThan(12);
       expect([...r.kinds].filter((k) => k === 'scar' || k === 'sector'), `${id}: no scar and no lit arc`).toEqual([]);
-      totals.push(r.spawned);
+      perMove.push(r.spawned / Math.max(1, r.moves.length));
     }
-    totals.sort((a, b) => a - b);
-    expect(totals[Math.floor(totals.length / 2)]).toBeLessThan(40);
+    perMove.sort((a, b) => a - b);
+    expect(perMove[Math.floor(perMove.length / 2)]).toBeLessThan(15);
     lightsAreSmall();
   }, 120_000);
 

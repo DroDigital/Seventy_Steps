@@ -6,7 +6,7 @@
  * the room's own things stand on (the Elder Sign and its rest, the gate, the tome) and the dressing that is its style's. Pure.
  */
 
-import type { ArenaSet } from '../data/arenaSets';
+import type { ArenaSet, Piece } from '../data/arenaSets';
 import { HALL_SETS } from '../data/hallSets';
 import { ROOM_SETS } from '../data/roomSets';
 import { DUNGEON } from '../data/tuning';
@@ -49,11 +49,11 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
   const toward = DIRS[r.entry];
   const d = r.def;
   const ring = 6 + roomSpots(r).ring.length; // past the ring, an ally's place of its own (round 123: `allyAt`, dungeonParts.ts `standing`)
-  const used = (i: number): boolean => inner === undefined || (i === 1 || i === 2 ? !!d.sign : i === 3 ? !!d.gate : i < 6 ? i === 4 || i === 5 : i >= ring ? !!d.allyAt : i - 6 < (d.spawns?.length ?? 0) + (d.ally && !d.allyAt ? 1 : 0)); // (an ordinary room keeps clear only the spots its own things stand on)
-  const things = standing(r).map((u, i) => ({ at: roomPoint(r, u[0], u[1]), clear: i === 1 || i === 3 ? (inner === undefined ? HALL.shrine : HALL.roomShrine) : inner === undefined ? HALL.thing : HALL.roomThing, i })).filter((t) => used(t.i)); // [centre, sign, rest, gate, tome, ...]
+  const used = (i: number): boolean => (i === 1 || i === 2 ? !!d.sign : i === 3 ? !!d.gate : i < 6 ? i === 4 || i === 5 : i >= ring ? !!d.allyAt : i - 6 < (d.spawns?.length ?? 0) + (d.ally && !d.allyAt ? 1 : 0)); // what the room's own things stand on: all an ordinary room keeps clear, and all a hall's heart is turned away by (2026-12-22); the rest of a hall's set keeps off every such place, whether it is used or not
+  const things = standing(r).map((u, i) => ({ at: roomPoint(r, u[0], u[1]), clear: i === 1 || i === 3 ? (inner === undefined ? HALL.shrine : HALL.roomShrine) : inner === undefined ? HALL.thing : HALL.roomThing, used: used(i) })).filter((t) => inner === undefined || t.used); // [centre, sign, rest, gate, tome, ...]
   const doors = [...r.doors, ...r.windows].map((s) => ({ x: r.x + DIRS[s].x * r.half, z: r.z + DIRS[s].z * r.half, ix: -DIRS[s].x, iz: -DIRS[s].z })); // (round 127: a window is kept clear as a doorway is)
   const solids = dressing.filter((p) => reach(p) > 0);
-  const taken = (p: Prop, solid?: number): boolean => {
+  const taken = (p: Prop, piece?: Piece, solid?: number): boolean => {
     const k = solid ?? reach(p);
     if (Math.max(Math.abs(p.x - r.x), Math.abs(p.z - r.z)) > r.half - DUNGEON.wall / 2) return true; // (2026-12-22: off the room's own floor; past its walls nothing else turned it away, and the summit's lesser stones stood in the air off the hill)
     if (p.set?.hung) {
@@ -67,7 +67,7 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
       const across = Math.abs(-dx * d.iz + dz * d.ix);
       if (along - k < HALL.doorDepth && across - k < HALL.door) return true;
     }
-    if (things.some((t) => Math.hypot(p.x - t.at.x, p.z - t.at.z) - k < t.clear)) return true;
+    if (things.some((t) => (t.used || !piece?.heart || piece.walk) && Math.hypot(p.x - t.at.x, p.z - t.at.z) - k < t.clear)) return true; // (a heart that is walked over, a pool of ooze, keeps off them as the rest does: 2026-12-24)
     return solids.some((o) => Math.hypot(p.x - o.x, p.z - o.z) - reach(o) - k < HALL.dress);
   };
   const laid = arenaSet(set, { x: r.x, z: r.z, y: r.level, radius: r.half - DUNGEON.wall, front: { x: toward.x, z: toward.z }, well: false, inner }, taken, dressing);
@@ -75,7 +75,7 @@ function setProps(set: ArenaSet, r: RoomLayout, parts: readonly Part[], dressing
   for (const p of laid) {
     const hung = p.set?.hung ? hangOnWall(p, parts, (c) => !taken(c) && !besideAnother(c, laid.filter((o) => o !== p && !stood.includes(o)).concat(stood))) : p;
     const q = hung && hung !== p ? carryMarks(p, hung) : hung;
-    if (q && q !== p && laidThrough(q) && propColliders(q).length && taken(q, colliderReach(q))) markGhost(q); // (moved to its wall: kept clear of a doorway by its true breadth, as arenaSet keeps one)
+    if (q && q !== p && laidThrough(q) && propColliders(q).length && taken(q, undefined, colliderReach(q))) markGhost(q); // (moved to its wall: kept clear of a doorway by its true breadth, as arenaSet keeps one)
     if (q) stood.push(q);
   }
   return stood;

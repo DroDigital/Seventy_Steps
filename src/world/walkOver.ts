@@ -28,6 +28,9 @@ const PAVING = /floor|flat|tile|deck|dais|pallet|plank|slab|flag(?!_)|paving/;
 /** A heap of what has fallen: clutter, however wide it lies (2026-12-22: as broad as paving, every heap of bricks was sunk until four centimetres of it showed). */
 const HEAP = /brick|rubble|debris|crater|heap/;
 
+/** What stands wholly on a solid the world lays for it, and is light over that: never a solid of its own (2026-12-24: the Colour's shaft, 64 m of glow over its well, whose stones world/arenaPlace.ts holds, was a wall no one saw, a metre wider than the well at its corners). */
+const HELD = /^col_shaft$/;
+
 /** Whether a model or kit is paving: laid to be walked on, whatever its depth. */
 export const isPaving = (id: string): boolean => PAVING.test(id);
 
@@ -68,11 +71,11 @@ export const floorOf = (p: { h: number }): number => Math.max(0, p.h - WALK_OVER
 
 /**
  * Whether a built piece asked to be walked through may be (2026-12-14, asked: every piece as solid as it is drawn): a built piece is not
- * lowered as a model is, so it is walked through only where it is soft, a flight, laid as paving, no higher than a step, or hung clear
- * over a body's head; anything else in a body's way stands, solid.
+ * lowered as a model is, so it is walked through only where it is soft, held by another's solid, a flight, laid as paving, no higher than a
+ * step, or hung clear over a body's head; anything else in a body's way stands, solid.
  */
 export function walkedThrough(id: string, w: number, d: number, h: number, foot: number): boolean {
-  if (SOFT.test(id) || isStair(id) || PAVING.test(id)) return true;
+  if (SOFT.test(id) || HELD.test(id) || isStair(id) || PAVING.test(id)) return true;
   if (foot >= WALK_OVER.head || foot + h <= WALK_OVER.step) return true;
   return Math.abs(foot) <= WALK_OVER.laid && 2 * Math.min(w, d) >= WALK_OVER.flat * h;
 }

@@ -37,8 +37,7 @@ describe('the recordings (public/voice)', () => {
     for (const line of npcLines()) expect(listed, `${line.speaker}: ${line.text}`).toContain(clipOf(line.speaker, line.text));
   });
 
-  it('are audio files of a length worth hearing, and small enough to ship', () => {
-    let total = 0;
+  it('are audio files of a length worth hearing', () => {
     for (const id of listed) {
       const file = `${DIR}/${id}.mp3`;
       expect(existsSync(file), file).toBe(true);
@@ -47,10 +46,7 @@ describe('the recordings (public/voice)', () => {
       const mpeg = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0); // an ID3 tag, or a frame
       expect(mpeg, `${id} is not an mp3`).toBe(true);
       expect(size, id).toBeGreaterThan(8_000); // half a second at 128 kbit/s
-      expect(size, id).toBeLessThan(400_000); // some twenty-five seconds
-      total += size;
-    }
-    expect(total).toBeLessThan(40 * 2 ** 20);
+    } // no ceiling on a line's size or on all of them (2026-12-19, docs/DECISIONS.md "No ceilings on quality")
   });
 
   it('are credited, with where they were made', () => {

@@ -38,6 +38,8 @@ export interface SilhouetteCasters {
   put(slot: number, index: number, x: number, z: number, height: number, feet: number, deep: number, keep: number, from: { x: number; z: number }): void;
   /** The frame's bodies are told. */
   end(): void;
+  /** A body with depth of its own (a creature's model: render/models/modelBatch.ts) joins the pictures in every map; `shown` says, as each map is drawn, whether it has anything to cast. */
+  join(mesh: THREE.Mesh, shown: () => boolean): void;
   /** Draws the bodies into the map being made, as `camera` sees it (the light's own), after its solids. */
   draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, light: CastLight): void;
 }
@@ -55,6 +57,7 @@ export function createSilhouetteCasters(): SilhouetteCasters {
   const scene = new THREE.Scene();
   const uniforms = { uCastLight: { value: new THREE.Vector4() }, uCastRight: { value: new THREE.Vector3(1, 0, 0) }, uCastBack: { value: 0 }, uTime: worldUniforms.uTime };
   let casts: Cast[] = [];
+  const bodies: { mesh: THREE.Mesh; shown: () => boolean }[] = [];
   let any = false;
   const loom = { tall: 1, wide: 1 };
 
@@ -99,6 +102,11 @@ export function createSilhouetteCasters(): SilhouetteCasters {
         return { source, mesh, info };
       });
     },
+    join(mesh, shown) {
+      mesh.frustumCulled = false;
+      bodies.push({ mesh, shown });
+      scene.add(mesh);
+    },
     begin(right) {
       const [x, z] = [right.x, right.z];
       const len = Math.hypot(x, z) || 1;
@@ -124,6 +132,11 @@ export function createSilhouetteCasters(): SilhouetteCasters {
         c.mesh.visible = any && c.mesh.count > 0;
         drawn ||= c.mesh.visible;
         c.mesh.layers.mask = camera.layers.mask; // whichever map this is, it looks at them
+      }
+      for (const b of bodies) {
+        b.mesh.visible = b.shown();
+        drawn ||= b.mesh.visible;
+        b.mesh.layers.mask = camera.layers.mask;
       }
       if (!drawn) return;
       uniforms.uCastLight.value.set(light.x, light.y, light.z, light.point ? 1 : 0);

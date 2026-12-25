@@ -13,6 +13,7 @@ import { regionStone } from '../src/render/propMeshes';
 import { settleOnLand } from '../src/render/propSettle';
 import { propPieces } from '../src/render/propShapes';
 import { dungeonPieces } from '../src/render/siteMeshes';
+import { cryptOf, isCrypts } from '../src/render/yaddithGho/crypt';
 import { WORLD } from '../src/data/tuning';
 import { chunkContent } from '../src/world/chunks';
 import { worldLayout, type Dungeon } from '../src/world/placements';
@@ -54,8 +55,12 @@ export function dungeonSoup(d: Dungeon): Soup[] {
   }
   const region = getRegion(d.layout.region)!;
   const stone = regionStone(region);
-  for (const p of d.decor) for (const piece of propPieces(p, stone, region.id)) {
-    if (piece.geo) out.push(soup(`decor:${p.set?.id ?? p.kind}`, piece.mat, piece.geo.clone().rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z)));
+  const crypt = cryptOf(d.layout);
+  for (const p of d.decor) {
+    if (crypt && isCrypts(crypt, p)) continue; // (as siteMeshes.ts: Ghatanothoa's crypt draws its people of stone and its trap-door itself, render/yaddithGho/hall.ts)
+    for (const piece of propPieces(p, stone, region.id)) {
+      if (piece.geo) out.push(soup(`decor:${p.set?.id ?? p.kind}`, piece.mat, piece.geo.clone().rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z)));
+    }
   }
   for (const q of worldLayout().pieces) {
     if (!q.door || q.door.style || !d.layout.rooms.some((R) => Math.abs(q.x - R.x) <= R.half + 1 && Math.abs(q.z - R.z) <= R.half + 1)) continue;

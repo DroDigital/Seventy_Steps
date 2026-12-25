@@ -45,6 +45,15 @@ export function fightAction(g: Game): FightAction | null {
   return discoveryAction(g) ?? riteAction(g) ?? shortcutAction(g); // an altar or a rite's light in a horror's court; a shortcut's bar (round 127)
 }
 
+/** What the hands can do now, in a fight that has put something else in them (the Alert's wheel): the prompt's line, its buttons as `{act}`. */
+export function fightPrompt(g: Game): string | null {
+  for (const [e, f] of engagedFights(g)) {
+    const own = SIGNATURES[f.id]?.prompt?.(g, e, f);
+    if (own) return own;
+  }
+  return null;
+}
+
 /** Runs the fight action E asks for; true when E was spent on one. */
 export function fightActionSystem(g: Game, input: InputFrame): boolean {
   if (!input.pressed.interact) return false;

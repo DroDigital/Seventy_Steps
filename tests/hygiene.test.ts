@@ -78,11 +78,11 @@ describe('the rules the code is written by (2026-12-08)', () => {
     const from = source.indexOf('{', source.indexOf('export function stepGame')); // its body, not its name
     const body = source.slice(from, source.indexOf('\n}', from));
     const order = [...body.matchAll(/\b([A-Za-z]\w*)\(g\b/g)].map((m) => m[1]);
-    expect(order).toEqual([
+    expect(order).toEqual([ // (2026-12-24: `measureSystem` out of it, taken away on 2026-12-04: every level bought counts in a horror's fight, docs/SPEC.md §4E)
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
       'fightActionSystem', 'checkpointSystem', 'npcSystem', 'npcLife', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
-      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'measureSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'explorationSystem',
+      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'explorationSystem',
       'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'sealSystem', 'hallucinationSystem',
       'coopSystem', 'deathSystem', 'populationSystem',
     ]);

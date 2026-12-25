@@ -11,6 +11,7 @@ import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { SIGNATURES, type Signature } from '../data/attackSignatures';
 import { BOSS_ATTACK_THEME, type AttackTheme } from '../data/bossAttackTheme';
+import { SHOTS } from '../data/shotForms';
 import { blowOf, type FoeBlow } from '../data/foeBlows';
 import { getEntity } from '../data/registry';
 import type { CreaturePalette } from '../data/schema';
@@ -72,7 +73,7 @@ function temper(id: string | undefined): Pick<AttackLook, 'punch' | 'twist' | 'p
   return { punch: id ? 0.85 + 0.35 * at(0) : 1, twist: id ? 0.6 + 0.9 * at(8) : 1, pitch: id ? 0.92 + 0.16 * at(16) : 1 };
 }
 
-const rgbOf = (hex: number): Rgb => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+export const rgbOf = (hex: number): Rgb => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 
 /** A common foe's colours, from its signature's accent and its hide (round 60: every one of them was the shared magenta and green). */
 function foeTheme(accent: Rgb, id: string): AttackTheme {
@@ -141,6 +142,27 @@ export function lookOf(id: string | undefined): AttackLook {
 
 export function attackLook(g: Game, id: Entity): AttackLook {
   return lookOf(creatureOf(g, id)?.id);
+}
+
+const beams = new Map<string, AttackLook>();
+
+/**
+ * The look of the beam that entity `id` fires in its blow `move`: its own, or the same in that blow's light where the light is not the horror's
+ * (data/shotForms.ts `hues`; 2026-12-22, Phase 16c: Hypnos's red-gold shaft, the flame of the High Priest's lamp).
+ */
+export function beamLook(g: Game, id: Entity, move = g.ecs.c.actor.get(id)?.move): AttackLook {
+  const who = creatureOf(g, id)?.id;
+  const own = lookOf(who);
+  const hue = who && move ? SHOTS[who]?.hues?.[move] : undefined;
+  if (!hue) return own;
+  const key = `${who}/${move}`;
+  let look = beams.get(key);
+  if (!look) {
+    const line = lift([hue[0], hue[1], hue[2]], LIGHT_FLOOR);
+    look = { ...own, line, accent: line, core: mixRgb(line, [1, 1, 1], 0.7), ember: scaleRgb(mixRgb(line, BASE.charcoal, 0.4), 0.5) };
+    beams.set(key, look);
+  }
+  return look;
 }
 
 /** Whether roster id `id` is one of the horrors with colours of its own. */

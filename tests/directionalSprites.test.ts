@@ -194,16 +194,16 @@ describe('authored counts in the live creature state selector', () => {
     }
   });
 
-  it('retains hidden, unrevealed and absent visibility rules for imported art', () => {
+  it('retains hidden and absent visibility rules for imported art, and draws the unrevealed as nothing', () => {
     const { g, id } = renderedActor();
     const brain = g.ecs.c.brain.get(id)!;
     brain.state = 'hidden';
     expect(lookOf(g, id, 0, { move: 8 })).toBeNull();
     brain.state = 'idle';
     g.ecs.c.unseen.set(id, { revealed: 0 });
-    expect(lookOf(g, id, 0)).toBeNull();
+    expect(lookOf(g, id, 0)).toMatchObject({ opacity: 0 }); // posed, treading, and not seen (2026-12-12: it was not posed at all)
     g.ecs.c.unseen.set(id, { revealed: 1 });
-    expect(lookOf(g, id, 0)).not.toBeNull();
+    expect(lookOf(g, id, 10)).toMatchObject({ opacity: 1 }); // dusted: seen whole once the powder has taken (render/unseenFade.ts)
     g.ecs.c.layer.set(id, { shown: false, open: 0 });
     expect(lookOf(g, id, 0)).toBeNull();
     g.ecs.c.layer.delete(id);

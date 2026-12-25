@@ -14,7 +14,7 @@ describe('the lamps of a fight', () => {
   it('each burns on its wick and lights the hall while it is lit, and is dark when it is snuffed', () => {
     const { g, fight } = hookFight(['light_dependency'], 'lamps');
     const scene = new THREE.Scene();
-    const [views, fires] = [createFightViews(scene, g), createLooseFires(scene)];
+    const [views, fires] = [createFightViews(scene, g, { spawn: () => undefined } as never), createLooseFires(scene)];
     const flames = (scene.children.at(-1) as THREE.Mesh).geometry as THREE.InstancedBufferGeometry;
     const see = (time: number): { x: number; y: number; z: number }[] => {
       views.update(1, time);

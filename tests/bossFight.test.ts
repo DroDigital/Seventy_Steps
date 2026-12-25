@@ -122,16 +122,16 @@ describe('boss fights (spec §3E)', () => {
   });
 
   it('keeps its phase through a variant swap', () => {
-    const b = bossGame('whisperer');
+    const b = bossGame('ephraim_waite'); // (the Whisperer until 2026-12-19: his other body is his second phase's now, tests/whispererChange.test.ts)
     const { g, boss, fight } = b;
     engage(b);
     g.ecs.c.health.get(boss)!.hp *= 0.45;
     steps(g, 1);
     setSanity(g, 20);
     steps(g, 1);
-    expect(g.ecs.c.model.get(boss)).toBe('creature:whisperer#eldritch');
+    expect(g.ecs.c.model.get(boss)).toBe('creature:ephraim_waite#eldritch');
     expect(fight.phase).toBe(1);
-    expect(g.ecs.c.brain.get(boss)!.def.attacks.map((x) => x.move)).toContain('whisperer_cylinders');
+    expect(g.ecs.c.brain.get(boss)!.def.attacks.map((x) => x.move)).toContain('ephraim_drawn');
   });
 
   it('world bosses hold the arena they stand in: a ring of stones or their room', () => {

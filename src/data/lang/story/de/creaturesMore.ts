@@ -6,7 +6,7 @@ export const DE_CREATURESMORE: StoryTable = {
   star_spawn: {
     "Star-spawn of Cthulhu": "Sternenbrut des Cthulhu",
     "At the Mountains of Madness": "Berge des Wahnsinns",
-    "Star-spawn of Cthulhu: the ones that came down with the Great Old One. Octopus-headed, winged, and large enough to make a man think of mountains.": "Die Sternenbrut des Cthulhu: jene, die mit dem Großen Alten herabkamen. Krakenköpfig, geflügelt und groß genug, dass ein Mann an Berge denkt.",
+    "Star-spawn of Cthulhu: a race shaped like octopi that came down from the stars and fought the Elder Things for the new lands, until R'lyeh sank and took them with it. What is cut from them creeps back.": "Die Sternenbrut des Cthulhu: ein Geschlecht von der Gestalt von Kraken, das von den Sternen herabkam und mit den Älteren Wesen um die neuen Länder kämpfte, bis R'lyeh versank und es mit sich nahm. Was man von ihm abtrennt, kriecht zurück.",
   },
   yithian: {
     "Yithian": "Yithianer",
@@ -22,17 +22,17 @@ export const DE_CREATURESMORE: StoryTable = {
   gug: {
     "Gug": "Gug",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "The giants of the Dreamlands' under-vaults: hairy, long-armed, with a mouth that splits upward. They were put out of the upper world for an offence no one will name.": "Die Riesen der Untergewölbe der Traumlande: haarig, langarmig, mit einem Maul, das sich nach oben spaltet. Sie wurden aus der oberen Welt verstoßen, für ein Vergehen, das niemand nennen will.",
+    "The gugs, hairy and gigantic, once reared stone circles in the enchanted wood, until an abomination of theirs reached the ears of earth's gods and they were banished to the caverns below. Their mouths open from crown to chin. They have no voice.": "Die Gugs, haarig und riesenhaft, errichteten einst Steinkreise im Verzauberten Wald, bis eine ihrer Abscheulichkeiten den Göttern der Erde zu Ohren kam und sie in die Höhlen darunter verbannt wurden. Ihre Mäuler öffnen sich vom Scheitel bis zum Kinn. Sie haben keine Stimme.",
   },
   dhole: {
-    "Dhole": "Dhole",
+    "Bhole": "Bhole",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "A worm as wide as a house out of the deeps below the Dreamlands, rising through the earth and leaving nothing standing above it.": "Ein Wurm, so breit wie ein Haus, aus den Tiefen unter den Traumlanden, der durch die Erde emporsteigt und nichts über sich stehen lässt.",
+    "No one has seen a bhole or guessed what it may be like. It is known by the rustling it makes among the bones of Pnath and the slimy touch it has when it wriggles past: a great slippery length, bleached and viscous.": "Niemand hat je einen Bhole gesehen oder erraten, wie er sein mag. Man kennt ihn an dem Rascheln, das er zwischen den Knochen von Pnath macht, und an der schleimigen Berührung, wenn er sich vorbeiwindet: eine große schlüpfrige Länge, gebleicht und zäh.",
   },
   shantak: {
     "Shantak": "Shantak",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "A horse-headed, scaly, bat-winged bird the size of an elephant, ridden by the Men of Leng. Light drives it off. It does not care for a lamp.": "Ein pferdeköpfiger, schuppiger Vogel mit Fledermausschwingen, groß wie ein Elefant, von den Männern aus Leng geritten. Licht vertreibt ihn. Eine Lampe ist ihm zuwider.",
+    "Larger than elephants, scaly, with heads like a horse's, and the rime and nitre of the nether pits still cling to their wings. They nest on the peaks between Leng and Inganok. They fear the night-gaunts.": "Größer als Elefanten, schuppig, mit Köpfen wie denen von Pferden, und an ihren Schwingen haften noch Reif und Salpeter der unteren Schlünde. Sie nisten auf den Gipfeln zwischen Leng und Inganok. Sie fürchten die dürren Nachtmahre.",
   },
   formless_spawn: {
     "Formless Spawn of Tsathoggua": "Formlose Brut des Tsathoggua",
@@ -42,12 +42,12 @@ export const DE_CREATURESMORE: StoryTable = {
   yekubian: {
     "Yekubian": "Yekubianer",
     "The Challenge from Beyond": "Die Herausforderung aus dem Jenseits",
-    "A being from the planet Yekub, who understood the human body better than its owner did, and spoke through the hum of the lamp.": "Ein Wesen vom Planeten Yekub, das den menschlichen Körper besser verstand als sein Besitzer und durch das Summen der Lampe sprach.",
+    "A worm of Yekub, grey, man-thick and twice a man's length, that sends crystal cubes across the stars to trade its mind for whatever looks into them. It speaks with the red spikes about its neck. It never could manage a man's body.": "Ein Wurm von Yekub, grau, mannsdick und zweimal so lang wie ein Mann, der Kristallwürfel zwischen die Sterne schickt, um seinen Geist gegen den zu tauschen, der hineinblickt. Er spricht mit den roten Stacheln um seinen Hals. Mit dem Körper eines Menschen kam er nie zurecht.",
   },
   being_from_beyond: {
     "Being from Beyond": "Wesen aus dem Jenseits",
     "From Beyond": "Aus dem Jenseits",
-    "What Tillinghast's resonator brought into sight: a jelly in the corner of the eye that is always there and always hungry. It is seen only by a mind that cannot rest.": "Was Tillinghasts Resonator sichtbar machte: eine Gallerte im Augenwinkel, die immer da ist und immer hungrig. Nur ein Geist, der keine Ruhe findet, sieht sie.",
+    "What Tillinghast's resonator brought into sight: an inky jelly afloat at a man's chest, never still, quivering, launching its whole mass at what it devours. It is seen only by a mind that cannot rest.": "Was Tillinghasts Resonator sichtbar machte: eine tintenschwarze Gallerte, die in Brusthöhe schwebt, nie still, bebend, und sich mit ihrer ganzen Masse auf das stürzt, was sie verschlingt. Nur ein Geist, der keine Ruhe findet, sieht sie.",
   },
   thousand_young: {
     "Thousand Young of Shub-Niggurath": "Tausend Junge der Shub-Niggurath",
@@ -92,9 +92,9 @@ export const DE_CREATURESMORE: StoryTable = {
     "He carries the book to be signed": "Er bringt das Buch, das unterzeichnet werden soll",
     "The book goes unsigned tonight.": "Das Buch bleibt heute Nacht ohne Unterschrift.",
     ...(__DEMO__
-      ? { "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the dark.": "Der Schwarze Mann des Hexensabbats: groß, dunkel, nie ganz von der Gestalt eines Menschen, schreibend in einem Buch mit einer Feder aus Eis. Eine der tausend Masken des Dunkels." }
+      ? { "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the dark.": "Der Schwarze Mann des Hexenkults: ein großer, hagerer Mann von totem Schwarz, haarlos, in einer formlosen schwarzen Robe. Im Traum sprach er nicht; er wies auf das Buch, das unterschrieben werden sollte. Eine der tausend Masken des Dunkels." }
       : {
-          "The Black Man of the witches' sabbath: tall, dark, never quite the shape of a man, writing in a book with a pen of ice. One of the thousand masks of the crawling chaos.": "Der Schwarze Mann des Hexensabbats: groß, dunkel, nie ganz von der Gestalt eines Menschen, schreibend in einem Buch mit einer Feder aus Eis. Eine der tausend Masken des kriechenden Chaos.",
+          "The Black Man of the witch-cult: a tall, lean man of a dead black, hairless, in a shapeless black robe. In the dream he did not speak; he pointed to the book to be signed. One of the thousand masks of the crawling chaos.": "Der Schwarze Mann des Hexenkults: ein großer, hagerer Mann von totem Schwarz, haarlos, in einer formlosen schwarzen Robe. Im Traum sprach er nicht; er wies auf das Buch, das unterschrieben werden sollte. Eine der tausend Masken des kriechenden Chaos.",
         }),
   },
   joseph_curwen: {
@@ -177,13 +177,13 @@ export const DE_CREATURESMORE: StoryTable = {
   zann_window_thing: {
     "The Thing Beyond Erich Zann's Window": "Das Ding hinter Erich Zanns Fenster",
     "The Music of Erich Zann": "Die Musik des Erich Zann",
-    "A chaos of music-fed darkness beyond a mansard window in the Rue d'Auseil, at the end of a street no one has found since. A viol held it back for years. The viol has stopped.": "Ein Chaos aus musikgenährter Finsternis hinter einem Mansardenfenster in der Rue d'Auseil, am Ende einer Straße, die seither niemand gefunden hat. Eine Viola hielt es jahrelang zurück. Die Viola ist verstummt.",
+    "A chaos of music-fed darkness beyond a gable window in the Rue d’Auseil, at the end of a street no one has found since. A viol held it back for years. The player is dead, and still playing.": "Ein Chaos aus musikgenährter Finsternis hinter einem Giebelfenster in der Rue d'Auseil, am Ende einer Straße, die seither niemand gefunden hat. Eine Viola hielt es jahrelang zurück. Der Spieler ist tot und spielt noch immer.",
     "A window that opens on no street of this world": "Ein Fenster, das auf keine Straße dieser Welt hinausgeht",
     "The viol is still. Nothing presses at the window on the Rue d’Auseil.": "Die Viola schweigt. Nichts drückt mehr gegen das Fenster in der Rue d'Auseil.",
   },
   voice_in_the_tomb: {
     "The Voice in the Tomb": "Die Stimme in der Gruft",
-    "At the foot of the tomb a voice says: \"I am dead, and I am here. I am down here, where it is warm.\" It is, I think, the worst voice.": "Am Fuß der Gruft sagt eine Stimme: „Ich bin tot, und ich bin hier. Ich bin hier unten, wo es warm ist.“ Es ist, glaube ich, die schlimmste Stimme.",
+    "From the open tomb a voice wells up: deep, hollow, gelatinous, remote, unearthly, inhuman, disembodied. It says one thing: \"YOU FOOL, WARREN IS DEAD!\" It is, I think, the worst voice.": "Aus der offenen Gruft steigt eine Stimme herauf: tief, hohl, gallertartig, fern, unirdisch, unmenschlich, körperlos. Sie sagt nur eines: „DU NARR, WARREN IST TOT!“ Es ist, glaube ich, die schlimmste Stimme.",
     "The Hyde tomb keeps its own counsel again.": "Die Gruft der Hydes bewahrt wieder ihr eigenes Schweigen.",
     ...(__DEMO__
       ? { "A Statement from Arkham": "Eine Aussage aus Arkham" }
@@ -207,7 +207,7 @@ export const DE_CREATURESMORE: StoryTable = {
   },
   martins_beach_horror: {
     "The Horror at Martin's Beach": "Das Grauen am Martin's Beach",
-    "What was washed up on the sand at Martin's Beach: vast, dying in the sun, not quite the shape of a whale. The children who touched it dreamed of it. They still do.": "Was am Martin's Beach an den Sand gespült wurde: gewaltig, in der Sonne sterbend, nicht ganz von der Gestalt eines Wals. Die Kinder, die es berührten, träumten davon. Sie tun es noch.",
+    "Its young, killed at sea, was fifty feet long: a gilled fish with rudimentary forelegs, six-toed feet and a single deep-set eye. Of the adult the men on the rope saw only the sea.": "Sein Junges, auf See getötet, war fünfzig Fuß lang: ein Fisch mit Kiemen, verkümmerten Vorderbeinen, sechszehigen Füßen und einem einzigen tiefliegenden Auge. Vom Ausgewachsenen sahen die Männer am Seil nur das Meer.",
     "It came ashore with the tide": "Es kam mit der Flut an Land",
     "The great eye that looked out of the sea is shut.": "Das große Auge, das aus dem Meer blickte, ist geschlossen.",
   },

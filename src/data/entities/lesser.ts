@@ -5,193 +5,204 @@ import { st, tier } from './kit';
 export const LESSER = tier('lesser', [
   {
     id: 'deep_one', name: 'Deep One', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
-    sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge'] },
+    sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'deep_one', approved: true }, // the tale's body, its kin's hide, no fin (docs/creature_models/deep_one.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['deep_rake', 'deep_drag', 'deep_flail', 'deep_hop', 'deep_gout', 'deep_bay'] }, // its own blows (2026-12-07, Phase 9: data/foeMovesLesser.ts)
     stats: st(260, 44, 28, 3.2, 0.3, 2), weak: ['fire'], drops: { echoes: 150 }, insightOnSight: 0,
     eldritchVariant: { sprite: { eyes: 4, glow: 'green' } },
   },
   {
     id: 'innsmouth_hybrid', name: 'Innsmouth Hybrid', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
-    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'grab', 'combo'] },
+    sprite: { silhouette: 'humanoid', palette: 'sea', scale: 2.1, eyes: 2 }, model: { asset: 'innsmouth_hybrid', approved: true }, // Joe Sargent's look and clothes (docs/creature_models/innsmouth_hybrid.md)
+    behavior: { archetype: 'skirmisher', attacks: ['hybrid_cuff', 'hybrid_seize', 'hybrid_knock', 'hybrid_lantern', 'hybrid_jabber'] }, // its own blows (2026-12-07, Phase 9)
     stats: st(170, 34, 22, 3.6, 0.1, 1), drops: { echoes: 60 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { silhouette: 'hunched' }, stats: { damage: 26 } },
+    eldritchVariant: { sprite: { silhouette: 'hunched' }, stats: { damage: 26 }, model: { skin: 'eldritch' } }, // the far stage: "Can't shet his eyes no more, an' is all aout o' shape"
   },
   {
     id: 'dagon_priest', name: 'Esoteric Order of Dagon Priest', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'sea', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'caster', attacks: ['projectile', 'summon', 'roar'], summons: ['deep_one'] },
+    sprite: { silhouette: 'robed', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'dagon_priest', approved: true }, // humped under the robes and the tiara (docs/creature_models/dagon_priest.md)
+    behavior: { archetype: 'caster', attacks: ['order_paw', 'order_hop', 'order_sleeves', 'order_call', 'order_chant', 'order_rite'], summons: ['deep_one'] }, // its own blows (2026-12-07, Phase 9); its bolt replaced by the rite
     stats: st(190, 32, 24, 2.8, 0.4, 3), drops: { echoes: 180 }, insightOnSight: 0,
     eldritchVariant: { sprite: { glow: 'magenta' } },
   },
   {
     id: 'cthulhu_cultist', name: __DEMO__ ? 'Cultist' : 'Cthulhu Cultist', source: __DEMO__ ? 'A Tale of the Deep' : 'The Call of Cthulhu', regions: ['rlyeh', 'providence'], canonLooks: true,
-    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'lunge', 'combo'] },
+    sprite: { silhouette: 'robed', palette: 'charcoal', scale: 2.1, eyes: 2 }, model: { asset: 'cthulhu_cultist', approved: true },
+    behavior: { archetype: 'pack_hunter', attacks: ['cultist_cut', 'cultist_offering', 'cultist_rite', 'cultist_jostle', 'cultist_chant', 'cultist_howl'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts; its tale's howling in place of the stone, 2026-12-03)
     stats: st(150, 34, 20, 3.4, 0.1, 1), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
     id: 'ghoul', name: 'Ghoul', source: __DEMO__ ? 'An Arkham Tale' : "Pickman's Model", regions: ['providence', 'dreamlands', 'slumber_stairs', 'arkham'], canonLooks: true, voice: 'meep',
-    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'sweep', 'lunge', 'combo'] },
+    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 }, model: { asset: 'ghoul', approved: true },
+    behavior: { archetype: 'pack_hunter', attacks: ['ghoul_snap', 'ghoul_rake', 'ghoul_worry', 'ghoul_bound', 'ghoul_bone', 'ghoul_glibber'] }, // its own blows (2026-12-02: data/foeMoves.ts)
     stats: st(220, 42, 26, 3.8, 0.3, 2), drops: { echoes: 120 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { eyes: 3 } }, // its eyes stand plain, no glow (round 46: it looked silly)
+    eldritchVariant: { sprite: { eyes: 3 }, model: { skin: 'eldritch' } }, // its eyes stand plain, no glow (round 46: it looked silly)
   },
   {
     id: 'ghast', name: 'Ghast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'cough',
-    sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 2.2, eyes: 0 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'lunge', 'combo'] },
+    sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 2.2, eyes: 0 }, model: { asset: 'ghast', approved: true }, // the kangaroo's hind legs on hooves, the noseless face (docs/creature_models/ghast.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['ghast_nip', 'ghast_hooves', 'ghast_leap', 'ghast_maul', 'ghast_cough', 'ghast_fling'] }, // its own blows (2026-12-21, Phase 16a: data/foeMovesLesser.ts)
     stats: st(250, 46, 28, 4.6, 0.4, 2), weak: ['light'], drops: { echoes: 110 }, insightOnSight: 0,
   },
   {
     id: 'zoog', name: 'Zoog', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'flutter',
-    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 0.9, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['bite'] },
+    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 0.9, eyes: 2 }, model: { asset: 'zoog', approved: true }, // crouched, big-eyed and crested, its tail cut (docs/creature_models/zoog.md, 2026-12-21, Phase 16a)
+    behavior: { archetype: 'skirmisher', attacks: ['zoog_nibble', 'zoog_pounce', 'zoog_worry', 'zoog_dart', 'zoog_spring', 'zoog_flutter', 'zoog_eyes'] }, // its own blows, a full set at its old power (2026-12-21, Phase 16a)
     stats: st(55, 12, 10, 4.2, 0.1, 1), drops: { echoes: 20 }, insightOnSight: 0,
   },
   {
     id: 'night_gaunt', name: 'Night-gaunt', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs', 'cloud_summit', 'piping_dark', 'court_centre'], canonLooks: true, voice: 'silent',
-    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.8, eyes: 0, wings: 2 },
-    behavior: { archetype: 'flyer_swoop', attacks: ['grab', 'dive'] },
+    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.8, eyes: 0, wings: 2 }, model: { asset: 'night_gaunt', approved: true }, // faceless, horned and membrane-winged, hung under its beat (docs/creature_models/night_gaunt.md, 2026-12-21, Phase 16a)
+    behavior: { archetype: 'flyer_swoop', attacks: ['gaunt_tickle', 'gaunt_lash', 'gaunt_clutch', 'gaunt_swoop', 'gaunt_drop', 'gaunt_blank'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(200, 40, 16, 5, 0.5, 3), drops: { echoes: 140 }, insightOnSight: 0,
   },
   {
     id: 'moon_beast', name: 'Moon-beast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs', 'cloud_summit'], canonLooks: true,
-    sprite: { silhouette: 'toad', palette: 'pallid', scale: 2.6, eyes: 0, tentacles: 6 },
-    behavior: { archetype: 'brute', attacks: ['tentacle_burst', 'slam'] },
+    sprite: { silhouette: 'toad', palette: 'pallid', scale: 2.6, eyes: 0, tentacles: 6 }, model: { asset: 'moon_beast', approved: true }, // a blind toad sat up, the snout's feelers a Tripo part (docs/creature_models/moon_beast.md, 2026-12-21, Phase 16a)
+    behavior: { archetype: 'brute', attacks: ['moonbeast_cuff', 'moonbeast_feelers', 'moonbeast_swell', 'moonbeast_pole', 'moonbeast_javelin', 'moonbeast_flute'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(380, 46, 34, 2.4, 0.6, 3), drops: { echoes: 200 }, insightOnSight: 0,
   },
   {
     id: 'man_of_leng', name: 'Man of Leng', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'rust', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'lunge', 'combo'] },
+    sprite: { silhouette: 'humanoid', palette: 'rust', scale: 2.2, eyes: 2 }, model: { asset: 'man_of_leng', approved: true }, // tall and grey in the humped turban and dark robe, the torch up in the left fist and the iron spear in the right (docs/creature_models/man_of_leng.md, 2026-12-21, Phase 16a)
+    behavior: { archetype: 'skirmisher', attacks: ['leng_jab', 'leng_torch', 'leng_butt', 'leng_rush', 'leng_dance', 'leng_javelin', 'leng_brand'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(180, 40, 24, 3.8, 0.3, 2), drops: { echoes: 90 }, insightOnSight: 0,
   },
   {
     id: 'cat_from_saturn', name: 'Cat from Saturn', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'beyond', 'spheres'], canonLooks: false, voice: 'meow',
-    sprite: { silhouette: 'quadruped', palette: 'charcoal', scale: 1.2, eyes: 2, glow: 'purple' },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'lunge'] },
+    sprite: { silhouette: 'quadruped', palette: 'charcoal', scale: 1.2, eyes: 2, glow: 'purple' }, model: { asset: 'cat_from_saturn', approved: true }, // a large black cat long in the leg, violet-eyed, the tail alive (docs/creature_models/cat_from_saturn.md, 2026-12-21, Phase 16a)
+    behavior: { archetype: 'pack_hunter', attacks: ['saturn_bite', 'saturn_pin', 'saturn_spring', 'saturn_rake', 'saturn_yowl', 'saturn_stare'] }, // its own blows (2026-12-21, Phase 16a)
     stats: st(90, 12, 12, 5, 0.3, 2), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {
     id: 'wamp', name: 'Wamp', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: false,
-    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 1.3, eyes: 2, limbs: 8 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite'] },
+    sprite: { silhouette: 'quadruped', palette: 'rust', scale: 1.3, eyes: 2, limbs: 8 }, model: { asset: 'wamp', approved: true }, // a toad's low trunk slung between eight arched legs, each on its web (docs/creature_models/wamp.md, 2026-12-21, Phase 16b)
+    behavior: { archetype: 'pack_hunter', attacks: ['wamp_snap', 'wamp_slap', 'wamp_hop', 'wamp_gnaw', 'wamp_muck', 'wamp_croak'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(100, 12, 12, 4, 0.2, 1), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
-    id: 'gnorri', name: 'Gnorri', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands'], canonLooks: false,
+    id: 'gnorri', name: 'Gnorri', source: 'Through the Gates of the Silver Key', regions: ['dreamlands'], canonLooks: false,
     sprite: { silhouette: 'hunched', palette: 'sea', scale: 2, eyes: 2, tentacles: 3 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'spit', 'combo'] },
+    model: { asset: 'gnorri', approved: true }, // the bearded and finny builder, its blows laid as courses of masonry (docs/creature_models/gnorri.md, 2026-12-21, Phase 16b)
+    behavior: { archetype: 'skirmisher', attacks: ['gnorri_fin', 'gnorri_set', 'gnorri_surge', 'gnorri_build', 'gnorri_brine', 'gnorri_stone'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(140, 30, 18, 3.4, 0.2, 1), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {
     id: 'serpent_man', name: 'Serpent Man of Valusia', source: 'The Haunter of the Dark', regions: ['kn_yan'], canonLooks: false,
     sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2.2, eyes: 2, body: [0.9, 0.12] }, // a slighter man than a humanoid's 0.4 m: 0.26 (round 56)
-    behavior: { archetype: 'mind_thief', attacks: ['spit', 'bite', 'projectile'] },
+    model: { asset: 'serpent_man', approved: true }, // the lean upright serpent-man in its dark hip wrap (docs/creature_models/serpent_man.md, 2026-12-18, Phase 15a)
+    behavior: { archetype: 'mind_thief', attacks: ['valusia_nip', 'valusia_butt', 'valusia_weave', 'valusia_drop', 'valusia_fix'] }, // its own blows (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(200, 32, 26, 3.6, 0.4, 3), drops: { echoes: 120 }, insightOnSight: 0,
-    eldritchVariant: { sprite: { silhouette: 'serpent', body: [0.75, 0.25] } }, // its own serpent body, not the redrawn man's: the hood rises 1.65 m over the coil (round 57)
+    eldritchVariant: { sprite: { silhouette: 'serpent', body: [0.75, 0.25] }, model: { asset: 'serpent_man_eldritch' } }, // its own serpent body, not the redrawn man's: the hood rises 1.65 m over the coil (round 57); its model the hooded coil built in code, the same blows keyed on it (2026-12-18, Phase 15a)
   },
   {
     id: 'kn_yan_dweller', name: "K'n-yan Dweller", source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['sweep', 'teleport', 'combo'] },
+    model: { asset: 'kn_yan_dweller', approved: true }, // tall and lean in the blue-black patterned robe and gold fillet, the short sword low in the right hand (docs/creature_models/kn_yan_dweller.md, 2026-12-18, Phase 15a)
+    behavior: { archetype: 'skirmisher', attacks: ['tsathian_draw', 'tsathian_hilt', 'tsathian_measure', 'tsathian_thought', 'tsathian_command'] }, // its own blows, the old teleport a link after the long cut (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(160, 34, 22, 3.6, 0.2, 2), drops: { echoes: 80 }, insightOnSight: 0,
   },
   {
     id: 'ym_bhi', name: "Y'm-bhi", source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2.1, eyes: 2, body: [0.85, 0.18] }, // 0.38, as it stands drawn (round 56)
-    behavior: { archetype: 'brute', attacks: ['slam', 'grab'] },
+    model: { asset: 'ym_bhi', approved: true }, // the stooped dead labourer, bald and grey-pink, a dark rag at its waist and a graft seam round one forearm (docs/creature_models/ym_bhi.md, 2026-12-18, Phase 15a)
+    behavior: { archetype: 'brute', attacks: ['bhi_check', 'bhi_tamp', 'bhi_take', 'bhi_cast', 'bhi_tread'] }, // its own blows (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
     stats: st(240, 46, 24, 2.2, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0,
   },
   {
     id: 'gyaa_yothn', name: 'Gyaa-yothn', source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 3, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['charge', 'bite'] },
+    model: { asset: 'gyaa_yothn', approved: true }, // the low white beast of burden, a black pelt down the spine and one stub of horn (docs/creature_models/gyaa_yothn.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'brute', attacks: ['gyaa_nip', 'gyaa_brow', 'gyaa_bolt', 'gyaa_lean', 'gyaa_stamp', 'gyaa_alarm'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
     stats: st(460, 48, 36, 3.8, 0.5, 3), drops: { echoes: 180 }, insightOnSight: 0,
   },
   {
     id: 'reanimated_corpse', name: 'Reanimated Corpse', source: 'Herbert West—Reanimator', regions: ['arkham', 'hub'], canonLooks: true,
-    sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['grab', 'sweep'] },
+    sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 }, model: { asset: 'reanimated_corpse', approved: true },
+    behavior: { archetype: 'brute', attacks: ['corpse_claw', 'corpse_seize', 'corpse_batter', 'corpse_stone', 'corpse_scream'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(180, 46, 14, 3, 0.3, 2), weak: ['fire'], drops: { echoes: 70 }, insightOnSight: 0,
   },
   {
     id: 'martense_degenerate', name: 'Martense Degenerate', source: 'The Lurking Fear', regions: ['vermont', 'dunwich'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 1.7, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'sweep', 'combo'] },
+    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 1.7, eyes: 2 }, model: { asset: 'martense_degenerate', approved: true }, // the tale's filthy whitish gorilla thing, one eye blue, one brown (docs/creature_models/martense_degenerate.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['martense_fang', 'martense_claw', 'martense_tear', 'martense_drop', 'martense_clod', 'martense_stare'] }, // its own blows (2026-12-08, Phase 11: data/foeMovesLesser.ts)
     stats: st(150, 34, 22, 4.4, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0,
   },
   {
     id: 'exham_troglodyte', name: 'Exham Priory Troglodyte', source: 'The Rats in the Walls', regions: ['hub'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['bite', 'grab'] },
+    sprite: { silhouette: 'hunched', palette: 'pallid', scale: 1.8, eyes: 2 }, model: { asset: 'exham_troglodyte', approved: true },
+    behavior: { archetype: 'pack_hunter', attacks: ['trog_gnaw', 'trog_drag', 'trog_frenzy', 'trog_gibber', 'trog_skull'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(130, 34, 14, 3.8, 0.3, 2), drops: { echoes: 50 }, insightOnSight: 0,
   },
   {
     id: 'rat_swarm', name: 'Rat Swarm', source: 'The Rats in the Walls', regions: ['hub', 'arkham', 'dunwich', 'vermont', 'black_wood'], canonLooks: true, voice: 'scurry',
     sprite: { silhouette: 'swarm', palette: 'charcoal', scale: 1.4, eyes: 2 },
-    behavior: { archetype: 'swarm', attacks: ['bite'] },
+    model: { asset: 'rat_swarm', approved: true }, // ten rats of one small model, filling the swarm's capsule (2026-12-03, docs/creature_models/rat_swarm.md)
+    behavior: { archetype: 'swarm', attacks: ['rats_devour'] }, // its own blow (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(75, 10, 11, 4.5, 0.4, 1), weak: ['fire'], drops: { echoes: 30 }, insightOnSight: 0,
   },
   {
     id: 'winged_hybrid', name: 'Winged Hybrid', source: 'The Festival', regions: ['providence'], canonLooks: true,
-    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.4, eyes: 2, wings: 2 },
-    behavior: { archetype: 'flyer_swoop', attacks: ['grab', 'dive'] },
+    sprite: { silhouette: 'winged', palette: 'rubber', scale: 2.4, eyes: 2, wings: 2 }, model: { asset: 'winged_hybrid', approved: true, over: 0.12 }, // a mount of six kinds on membranous wings and webbed feet (docs/creature_models/winged_hybrid.md)
+    behavior: { archetype: 'flyer_swoop', attacks: ['festival_beak', 'festival_flop', 'festival_claw', 'festival_swoop', 'festival_retch', 'festival_shriek'] }, fliesIn: [], // its own blows (2026-12-07, Phase 10: data/foeMovesLesser.ts); on the ground, "they flopped limply along, half with their webbed feet and half with their membraneous wings", aloft only in its swoop
     stats: st(180, 40, 22, 5, 0.5, 3), drops: { echoes: 90 }, insightOnSight: 0,
   },
   {
     id: 'moon_bog_wraith', name: 'Moon-Bog Wraith', source: 'The Moon-Bog', regions: ['arkham', 'vermont'], canonLooks: true,
-    sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' },
-    behavior: { archetype: 'mind_thief', attacks: ['roar', 'grab'] },
+    sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' }, model: { asset: 'moon_bog_wraith', approved: true }, // the bodiless plan: ribbons, light and mist (docs/creature_models/moon_bog_wraith.md)
+    behavior: { archetype: 'mind_thief', attacks: ['wraith_pipes', 'wraith_beckon', 'wraith_drown'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
     stats: st(120, 30, 14, 3.2, 0.8, 5), resist: ['slash', 'blunt'], weak: ['light'], drops: { echoes: 80 }, insightOnSight: 0,
   },
   {
-    id: 'being_of_ib', name: 'Being of Ib', source: 'The Doom that Came to Sarnath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2, eyes: 2 },
-    behavior: { archetype: 'skirmisher', attacks: ['bite', 'spit', 'combo'] },
+    id: 'being_of_ib', name: 'Being of Ib', source: 'The Doom that Came to Sarnath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'silent', // ("without voice": 2026-12-21, Phase 16b)
+    sprite: { silhouette: 'hunched', palette: 'mold', scale: 2, eyes: 2 }, model: { asset: 'being_of_ib', approved: true }, // lake-green, soft as jelly, a golden platter of uncouth flame borne on its paws (docs/creature_models/being_of_ib.md, 2026-12-21, Phase 16b)
+    behavior: { archetype: 'skirmisher', attacks: ['ib_lips', 'ib_platter', 'ib_lurch', 'ib_dance', 'ib_flame', 'ib_mist'] }, // its own blows (2026-12-21, Phase 16b)
     stats: st(130, 30, 18, 3.6, 0.3, 2), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {
     id: 'nameless_city_reptile', name: 'Nameless City Reptile', source: 'The Nameless City', regions: ['pnakotus'], canonLooks: true,
     sprite: { silhouette: 'quadruped', palette: 'sand', scale: 1.8, eyes: 2 },
-    behavior: { archetype: 'ambusher', attacks: ['bite', 'lunge', 'combo'] },
+    model: { asset: 'nameless_city_reptile', approved: true },
+    behavior: { archetype: 'ambusher', attacks: ['nameless_snap', 'nameless_tail', 'nameless_rush', 'nameless_rend', 'nameless_shard', 'nameless_hiss'] }, // its own blows (2026-12-17, Phase 14a: data/foeMovesLesser.ts)
     stats: st(200, 42, 26, 3.6, 0.4, 3), drops: { echoes: 90 }, insightOnSight: 0,
   },
   {
     id: 'hybrid_mummy', name: 'Hybrid Mummy', source: 'Under the Pyramids', regions: ['pnakotus'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.2, eyes: 2 },
-    behavior: { archetype: 'brute', attacks: ['slam', 'grab'] },
+    model: { asset: 'hybrid_mummy', approved: true },
+    behavior: { archetype: 'brute', attacks: ['mummy_snap', 'mummy_slam', 'mummy_grab', 'mummy_swipe', 'mummy_urn', 'mummy_groan'] }, // its own blows (2026-12-17, Phase 14a: data/foeMovesLesser.ts)
     stats: st(260, 46, 26, 2.6, 0.4, 2), weak: ['fire'], drops: { echoes: 100 }, insightOnSight: 0,
   },
   {
-    id: 'venusian_man_lizard', name: 'Venusian Man-Lizard', source: 'In the Walls of Eryx', regions: ['yuggoth'], canonLooks: true,
+    id: 'venusian_man_lizard', name: 'Venusian Man-Lizard', source: 'In the Walls of Eryx', regions: ['yuggoth'], canonLooks: true, voice: 'silent',
     sprite: { silhouette: 'humanoid', palette: 'mold', scale: 2.3, eyes: 2, tentacles: 4 },
-    behavior: { archetype: 'caster', attacks: ['projectile', 'sweep'] },
+    model: { asset: 'venusian_man_lizard', approved: true }, // a frog-green giant on two sucker stumps, four talking tentacles, a sword and a dart tube (docs/creature_models/venusian_man_lizard.md, 2026-12-22, Phase 18a)
+    behavior: { archetype: 'caster', attacks: ['eryx_thrust', 'eryx_cut', 'eryx_tread', 'eryx_dart', 'eryx_mirth'] }, // its own blows (2026-12-22, Phase 18a: data/foeMovesLesser.ts)
     stats: st(170, 34, 24, 3.4, 0.2, 2), drops: { echoes: 80 }, insightOnSight: 0,
   },
   {
     id: 'beast_in_the_cave', name: 'The Beast in the Cave', source: 'The Beast in the Cave', regions: ['kn_yan'], canonLooks: true,
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2, eyes: 2 },
-    behavior: { archetype: 'ambusher', attacks: ['grab', 'bite', 'combo'] },
+    model: { asset: 'beast_in_the_cave', approved: true }, // the lost man, snow-white, long white hair, open hands that cannot grasp (docs/creature_models/beast_in_the_cave.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'ambusher', attacks: ['cave_chop', 'cave_pin', 'cave_stumble', 'cave_echo', 'cave_voice'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
     stats: st(160, 34, 22, 3.8, 0.2, 2), drops: { echoes: 60 }, insightOnSight: 0,
   },
   {
     id: 'child_of_yig', name: 'Child of Yig', source: 'The Curse of Yig', regions: ['kn_yan'], canonLooks: true, voice: 'hiss',
     sprite: { silhouette: 'swarm', palette: 'sand', scale: 1.4, eyes: 1 },
-    behavior: { archetype: 'swarm', attacks: ['bite'] },
+    model: { asset: 'child_of_yig', approved: true }, // four brown-speckled rattlers of one small model, the lead head raised (docs/creature_models/child_of_yig.md, 2026-12-18, Phase 15b)
+    behavior: { archetype: 'swarm', attacks: ['brood_prick'] }, // its own blow (2026-12-18, Phase 15b: data/foeMovesLesser.ts; the second swarm)
     stats: st(80, 10, 11, 4, 0.4, 2), drops: { echoes: 40 }, insightOnSight: 0,
   },
   {
     id: 'albino_penguin', name: 'Blind Albino Penguin', source: 'At the Mountains of Madness', regions: ['mountains'], canonLooks: true, voice: 'squawk',
-    sprite: { silhouette: 'cone', palette: 'pallid', scale: 1.9, eyes: 0, limbs: 0 },
+    sprite: { silhouette: 'cone', palette: 'pallid', scale: 1.9, eyes: 0, limbs: 0 }, model: { asset: 'albino_penguin', approved: true }, // six-foot blind albino penguin with atrophied eye-slits (docs/creature_models/albino_penguin.md)
     behavior: { archetype: 'skirmisher', params: { flee: 1, range: [4, 8], aggro: 8 }, attacks: [] },
     stats: st(60, 10, 0, 1.6, 0, 0), drops: { echoes: 5 }, insightOnSight: 0,
   },
   {
     id: 'gnoph_keh', name: 'Gnoph-keh', source: 'Polaris', regions: ['mountains'], canonLooks: true,
-    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 2.3, eyes: 2 },
-    behavior: { archetype: 'pack_hunter', attacks: ['sweep', 'bite', 'combo'] },
+    sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 2.3, eyes: 2 }, model: { asset: 'gnoph_keh', approved: true, over: 0.15 }, // six-limbed horned polar beast in weathered hoar-grey fur (docs/creature_models/gnoph_keh.md)
+    behavior: { archetype: 'pack_hunter', attacks: ['gnoph_gore', 'gnoph_sweep', 'gnoph_maul', 'gnoph_rush', 'gnoph_ice', 'gnoph_howl'] }, // its own blows (2026-12-16, Phase 13a: data/foeMovesLesser.ts)
     stats: st(300, 48, 32, 3.8, 0.2, 1), drops: { echoes: 100 }, insightOnSight: 0,
   },
 ]);

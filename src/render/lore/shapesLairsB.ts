@@ -358,26 +358,15 @@ const couch: ShapeFn = (p) => {
   return [P('wood', ...frame), P('cloth', ...cloth), P('stone', ...table), P('metal', ...vessels)];
 };
 
-/** Erich Zann's iron music-rack with its sheets, and his chair with the viol leaned on it and its bow. */
-const violRack: ShapeFn = (p) => {
-  const [w, d, h] = [p.w, p.d, p.h];
+/** Erich Zann's iron music-rack with its sheets. (His chair, his viol and his bow are with him: docs/creature_models/zann_window_thing.md.) */
+const musicRack: ShapeFn = (p) => {
+  const { h } = p;
   const iron = mul(IRON, 1.2);
   const rack: Geo[] = [rod([0, 0, 0], [0, h * 0.82, 0], 0.016, iron, 6), bx(0.62, 0.42, 0.02, 0, h * 0.86, 0.02, iron, 0, -0.35)];
   for (let k = 0; k < 3; k++) { const a = k * 2.1; rack.push(rod([0, 0.3, 0], [Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3], 0.012, iron, 5)); }
   const sheets = [bx(0.5, 0.36, 0.012, 0.02, h * 0.88, 0.05, PAPER, 0.04, -0.35), bx(0.46, 0.34, 0.01, -0.06, h * 0.9, 0.07, mul(PAPER, 0.92), -0.1, -0.35)];
   for (let k = 0; k < 6; k++) sheets.push(bx(0.44, 0.003, 0.01, 0.02, h * 0.82 + k * 0.05, 0.08 + k * 0.02 * 0, [0.2, 0.18, 0.16], 0.04, -0.35));
-  const [cx, cz] = [w * 0.55, -d * 0.2];
-  const chair: Geo[] = [bx(0.46, 0.05, 0.44, cx, 0.46, cz, [0.32, 0.24, 0.17])];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) chair.push(bx(0.04, 0.46, 0.04, cx + sx * 0.2, 0.23, cz + sz * 0.19, [0.28, 0.2, 0.14]));
-  for (const sx of [-1, 1]) chair.push(bx(0.04, 0.6, 0.04, cx + sx * 0.2, 0.76, cz - 0.19, [0.28, 0.2, 0.14]));
-  chair.push(bx(0.44, 0.12, 0.03, cx, 0.96, cz - 0.19, [0.3, 0.22, 0.15]));
-  const varnish: Rgb = [0.46, 0.22, 0.1];
-  const viol: Geo[] = [ // leaned against the chair's seat, its scroll over the back
-    turned([[0.001, 0], [0.2, 0.04], [0.22, 0.2], [0.15, 0.32], [0.2, 0.46], [0.18, 0.6], [0.06, 0.64]], 0, 0, 0, varnish, 12).scale(1, 1, 0.4),
-    bx(0.05, 0.6, 0.04, 0, 0.9, 0.04, [0.08, 0.06, 0.05]), ball(0.05, 0, 1.24, 0.03, mul(varnish, 0.8), 1.4, 1),
-  ].map((g) => g.rotateX(-0.28).translate(cx - 0.45, 0.02, cz + 0.32));
-  const bow = rod([cx - 0.8, 0.01, cz + 0.4], [cx - 0.1, 0.02, cz + 0.6], 0.008, [0.3, 0.2, 0.12], 5);
-  return [P('metal', ...rack), P('cloth', ...sheets), P('wood', ...chair), P('wood', ...viol, bow)];
+  return [P('metal', ...rack), P('cloth', ...sheets)];
 };
 
 /** Zann's tiny iron bedstead, its thin mattress and grey blanket. */
@@ -464,13 +453,13 @@ const splinters: ShapeFn = (p) => {
 };
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = {
-  lb_telescope: withLight(telescope, 'window', 3.0), lb_sculpt_stand: withLight(sculptStand, 'window', 3.6), lb_sheets_sill: withLight(sheets, 'sigil', 3.1, 0.9), lb_splinters: withLight(splinters, 'sigil', 3.0, 0.9),
+  lb_telescope: withLight(telescope, 'window', 3.0), lb_sculpt_stand: withLight(sculptStand, 'window', 3.6), lb_splinters: withLight(splinters, 'sigil', 3.0, 0.9),
   lb_bottle_table: bottleTable, lb_idol_stone: idolStone, lb_gnarled_tree: gnarledTree, lb_gold_chest: goldChest,
   lb_gold_pedestal: goldPedestal,
   lb_folios: folios, lb_ooze: ooze, lb_pen: pen,
   lb_buried_boxes: buriedBoxes,
   lb_hypnos_head: hypnosHead, lb_marble_block: marbleBlock, lb_couch: couch,
-  lb_viol_rack: violRack, lb_iron_bed: ironBed, lb_washstand: washstand, lb_sheets: sheets,
+  lb_music_rack: musicRack, lb_iron_bed: ironBed, lb_washstand: washstand, lb_sheets: sheets,
 };
 
 void BONE;

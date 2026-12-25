@@ -8,7 +8,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import type { VolleyDef } from '../data/moves';
+import type { Spot, VolleyDef } from '../data/moves';
 import { BOSS, SIM } from '../data/tuning';
 import { raycast } from '../world/colliders';
 import { moveDef } from './actions';
@@ -31,12 +31,19 @@ function aimAt(g: Game, id: Entity): V3 | null {
   return p ? { x: p.x, y: p.y + (g.ecs.c.body.get(t)?.aimHeight ?? 1.2), z: p.z } : null;
 }
 
+/** (2026-12-14) Where a volley that names its place on the body leaves: `at` as the body stands at its post (or as it faces, unposted), then `reach` turned the way it faces. */
+function spotOf(tr: { pos: V3; yaw: number }, post: number | undefined, at: Spot = [0, 0, 0], reach: Spot = [0, 0, 0]): V3 {
+  const put = (p: Spot, yaw: number): [number, number] => [p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw), -p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw)];
+  const [a, r] = [put(at, post ?? tr.yaw), put(reach, tr.yaw)];
+  return { x: tr.pos.x + a[0] + r[0], y: tr.pos.y + at[1] + reach[1], z: tr.pos.z + a[1] + r[1] };
+}
+
 export function launch(g: Game, id: Entity, v: VolleyDef): void {
   const c = g.ecs.c;
   const tr = c.transform.get(id)!;
   const body = c.body.get(id);
   const out = (body?.radius ?? 0.5) + 0.3;
-  const from = { x: tr.pos.x + Math.sin(tr.yaw) * out, y: tr.pos.y + Math.min(body?.aimHeight ?? 1.2, 4), z: tr.pos.z + Math.cos(tr.yaw) * out };
+  const from = v.at || v.reach ? spotOf(tr, body?.post, v.at, v.reach) : { x: tr.pos.x + Math.sin(tr.yaw) * out, y: tr.pos.y + Math.min(body?.aimHeight ?? 1.2, 4), z: tr.pos.z + Math.cos(tr.yaw) * out };
   const aim = aimAt(g, id) ?? { x: from.x + Math.sin(tr.yaw) * 10, y: from.y, z: from.z + Math.cos(tr.yaw) * 10 };
   const [dx, dy, dz] = [aim.x - from.x, aim.y - from.y, aim.z - from.z];
   const flat = Math.max(0.5, Math.hypot(dx, dz));
@@ -142,7 +149,7 @@ export function boltSystem(g: Game): void {
     tr.prev = { ...from };
     let struck = false;
     for (const t of live(g, hostiles(g, b.faction, b.conjured, false))) {
-      const { gap2, radius } = capsuleGap2(g, t, from, to);
+      const { gap2, radius } = capsuleGap2(g, t, from, to, b.radius);
       if (b.passed.includes(t) || gap2 > (radius + b.radius) ** 2) continue;
       if (t === g.player.id && g.frame - (landed.get(b.owner) ?? -Infinity) < BOSS.boltGrace) {
         b.passed.push(t); // hard on the last from the same hand: it passes by

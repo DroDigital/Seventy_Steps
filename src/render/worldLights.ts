@@ -44,6 +44,7 @@ export interface LightSpot {
   mendsSanity?: boolean; // defaults to the light kind's recovery rule
   halo?: number;
   haloGain?: number;
+  gain?: number; // a light that comes and goes (pharaohLights.ts): its share of its kind's strength
   /** A lit window's pane (playtest round 13: its glow hung half a metre before the window, where the light is cast from): the glow sits on the glass, and fades as the window is seen edge on. */
   glass?: { x: number; y: number; z: number };
   pane?: number; // a lit window's seed: put out now and then, dimmed as someone passes (paneLife.ts; round 18)
@@ -139,9 +140,13 @@ function toneOf(s: LightSpot): readonly [number, number, number] {
   return t[0] === 1 && t[1] === 1 && t[2] === 1 ? c : [c[0] * t[0], c[1] * t[1], c[2] * t[2]];
 }
 
+/** The lamps, torches and fires about (x, z) that something in the hall has put out: `left`, how much of each is still lit (render/pharaohLights.ts; 1: nobody has). */
+export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
+const stillLit = (s: LightSpot): number => (LAMPS_OUT.left < 1 && s.kind !== 'window' && s.kind !== 'sigil' && s.kind !== 'ship' && Math.hypot(s.x - LAMPS_OUT.x, s.z - LAMPS_OUT.z) < LAMPS_OUT.reach ? LAMPS_OUT.left : 1);
+
 /** `world`: what stands between the eye and a light (none: every light shows). */
 /** Round 116: the share of its light a flame keeps as a blast's front passes it (render/blastWaves.ts): an open fire or torch gutters wholly, a lamp behind its glass half as much, a window and a sign not at all. */
-const guttered = (s: LightSpot, time: number): number => (s.kind === 'fire' || s.kind === 'torch' ? gutterAt(s.x, s.z, time) : s.kind === 'lamp' ? 0.5 + 0.5 * gutterAt(s.x, s.z, time) : 1);
+const guttered = (s: LightSpot, time: number): number => stillLit(s) * (s.kind === 'fire' || s.kind === 'torch' ? gutterAt(s.x, s.z, time) : s.kind === 'lamp' ? 0.5 + 0.5 * gutterAt(s.x, s.z, time) : 1);
 
 export function createWorldLights(world: () => CollisionWorld | null = () => null): WorldLights {
   const spots = new Map<LightKey, readonly LightSpot[]>();
@@ -211,7 +216,8 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       beginHeard(); // round 80: the nearest in earshot, for the sound of them (audio/hearth.ts); one in the next room is heard dulled, so these are `near`, not `seen`
       for (const n of near) {
         if (n.d > HEARTH.reach) break;
-        if (n.s.kind !== 'window' && !n.s.slight && !pushHeard(n.s, n.d, n.v, waver(n.s, LIGHTS.kinds[n.s.kind].flicker, time))) break; // (a lit window is mute)
+        const { kind } = n.s;
+        if (kind !== 'window' && kind !== 'ship' && !n.s.slight && !pushHeard({ x: n.s.x, y: n.s.y, z: n.s.z, kind }, n.d, n.v, waver(n.s, LIGHTS.kinds[kind].flicker, time))) break; // (a lit window is mute, and a ship's lantern)
       }
       const reach = Math.min(LIGHTS.reach, seen[LAMP_SLOTS]?.d ?? Infinity); // the next in line is at nothing
       casters.length = 0;
@@ -250,7 +256,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         }
         const [tone, now] = [toneOf(n.s), waver(n.s, k.flicker, time)];
         const hot = k.flicker > 0 ? warmth(now) : STEADY;
-        colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1));
+        colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1) * (n.s.gain ?? 1));
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)

@@ -27,7 +27,7 @@ export interface WallPut {
 export type RoofThing = 'dome' | 'oculus' | 'stars' | 'chandelier' | 'chains' | 'lamps' | 'pendulums' | 'icicles' | 'shards' | 'ropes';
 
 /** The piece that closes a hall's far wall, if any. */
-export type FarPiece = 'throne' | 'hearth' | 'arch';
+export type FarPiece = 'throne' | 'ivory' | 'hearth' | 'arch'; // (2026-12-22: `ivory`, Rhan-Tegoth's own throne: render/ivoryThrone.ts)
 
 export interface HallLore {
   pillars: HallPillars;
@@ -108,18 +108,18 @@ export const EARTH_LORE: Readonly<Record<string, HallLore>> = {
     walls: [{ what: 'statue', on: 'sides' }],
     roof: [],
   },
-  // The temple of Mu, in R'lyeh risen, where Ghatanothoa's glance turns flesh to stone.
+  // The temple of Mu, in R'lyeh risen, where Ghatanothoa's glance turns flesh to stone. (Since 2026-12-22 its walls, floor and columns are drawn by their own hand: data/yaddithGho.ts, render/yaddithGho/.)
   ghatanothoa: {
     pillars: 'four', pillar: 'twisted', glow: [0.55, 0.7, 0.3],
     walls: [{ what: 'slab', on: 'all' }],
     roof: [],
   },
-  // Rhan-Tegoth's place, and its throne.
+  // Rhan-Tegoth's place, and its throne: ivory, carved, its own size.
   rhan_tegoth: {
     pillars: 'colonnade', pillar: 'fungal', glow: [0.8, 0.55, 0.4],
     walls: [],
     roof: [],
-    far: 'throne',
+    far: 'ivory',
   },
   // Beyond the Ultimate Gate: six shards for pillars, more of them adrift overhead, and an arch.
   umr_at_tawil: {

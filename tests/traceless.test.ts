@@ -23,7 +23,7 @@ const setup = () => {
   g.overworld!.region = REGIONS.find((r) => r.biome.texture === 'snow')!.id as never;
   const me = g.ecs.c.transform.get(g.player.id)!.pos;
   const ground = spawnCreature(g, 'ghoul', { x: me.x + 4, z: me.z, yaw: 0 })!;
-  const flyer = spawnCreature(g, 'winged_hybrid', { x: me.x - 4, z: me.z, yaw: 0 })!;
+  const flyer = spawnCreature(g, 'night_gaunt', { x: me.x - 4, z: me.z, yaw: 0 })!; // (2026-12-07: the winged hybrid goes on the ground since Phase 10, its tale's flopping)
   const spectre = spawnCreature(g, 'moon_bog_wraith', { x: me.x - 4, z: me.z + 3, yaw: 0 })!;
   const hidden = spawnCreature(g, 'deep_one', { x: me.x - 4, z: me.z - 3, yaw: 0 })!;
   const mine = new Set([ground, flyer, spectre, hidden]);

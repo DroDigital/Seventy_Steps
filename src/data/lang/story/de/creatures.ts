@@ -19,7 +19,7 @@ export const DE_CREATURES: StoryTable = {
     "The Order's priests wear the tiara from the church on New Church Green and chant from behind a screen of others. Kill the singer and the song goes on.": "Die Priester des Ordens tragen die Tiara aus der Kirche am New Church Green und singen hinter einer Wand aus anderen. Tötet den Sänger, und das Lied geht weiter.",
   },
   cthulhu_cultist: {
-    "A hooded man with a stone in his pocket and a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Mann mit Kapuze, einem Stein in der Tasche und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
+    "A worshipper from the ring that leaps about the swamp-fire: naked, caked grey with the morass's mud and blackened by the fire's soot, bare-fisted, with a chant he cannot pronounce. Brave in a crowd; the crowd is not usually far.": "Ein Anbeter aus dem Ring, der um das Sumpffeuer springt: nackt, grau verkrustet vom Schlamm des Morasts und geschwärzt vom Ruß des Feuers, mit bloßen Fäusten und einem Gesang, den er nicht aussprechen kann. Tapfer in der Menge; die Menge ist meist nicht weit.",
     ...(__DEMO__
       ? { "Cultist": "Kultist", "A Tale of the Deep": "Eine Geschichte aus der Tiefe" }
       : {
@@ -39,7 +39,7 @@ export const DE_CREATURES: StoryTable = {
   ghast: {
     "Ghast": "Ghast",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "A ghast hunts by the dark and dies by the sun, which is why the Dreamlands keep their lamps lit. It leaps on its hooves, and it barks when it laughs.": "Ein Ghast jagt im Dunkeln und stirbt an der Sonne, weshalb die Traumlande ihre Lampen brennen lassen. Er springt auf seinen Hufen, und er bellt, wenn er lacht.",
+    "A ghast leaps on its hind legs like a kangaroo and dies in the light. It coughs as it comes. They eat one another.": "Ein Ghast springt auf den Hinterbeinen wie ein Känguru und stirbt im Licht. Er hustet, wenn er kommt. Sie fressen einander.",
   },
   zoog: {
     "Zoog": "Zoog",
@@ -54,27 +54,27 @@ export const DE_CREATURES: StoryTable = {
   moon_beast: {
     "Moon-beast": "Mondbestie",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "Pale, slug-bodied, its blunt feelers never still: it sails its galley out of the Moon and trades slaves for rubies at Dylath-Leen. Stronger than it looks.": "Bleich, mit dem Leib einer Nacktschnecke, die stumpfen Fühler nie still: Sie segelt ihre Galeere vom Mond herab und tauscht in Dylath-Leen Sklaven gegen Rubine. Stärker, als sie aussieht.",
+    "A greyish-white toad without eyes, a mass of pink feelers on its snout. It swells and shrinks at will, and it never makes a sound. Its slaves come from Leng.": "Eine grauweiße Kröte ohne Augen, eine Masse rosa Fühler an der Schnauze. Sie schwillt und schrumpft nach Belieben, und sie gibt nie einen Laut von sich. Ihre Sklaven kommen aus Leng.",
   },
   man_of_leng: {
     "Man of Leng": "Mann aus Leng",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "The Men of Leng wear a turban and keep their mouths covered, and sell what they cannot name to the things in the monastery. They pass for human, which is the worst of it.": "Die Männer aus Leng tragen einen Turban und halten den Mund bedeckt, und sie verkaufen, was sie nicht benennen können, an die Dinge im Kloster. Sie gehen als Menschen durch, und das ist das Schlimmste daran.",
+    "The Men of Leng trade in rubies and slaves, their turbans humped over two horns and their short shoes over hooves. Their mouths are too wide.": "Die Männer aus Leng handeln mit Rubinen und Sklaven, ihre Turbane über zwei Hörnern gewölbt und ihre kurzen Schuhe über Hufen. Ihre Münder sind zu breit.",
   },
   cat_from_saturn: {
     "Cat from Saturn": "Katze vom Saturn",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "Larger than any cat of Earth and unfriendly to a stranger who has never been kind to one. They hunt in rings, and the ring closes from behind.": "Größer als jede Katze der Erde und unfreundlich zu einem Fremden, der nie gut zu einer war. Sie jagen in Ringen, und der Ring schließt sich von hinten.",
+    "Larger than any cat of earth, out of Saturn, and leagued with the moon-beasts. It hunts with others of its kind, and the ring closes from behind.": "Größer als jede Katze der Erde, vom Saturn, und mit den Mondbestien im Bunde. Sie jagt mit anderen ihrer Art, und der Ring schließt sich von hinten.",
   },
   wamp: {
     "Wamp": "Wamp",
     "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "No one who describes a wamp agrees on its shape. All agree that it hunts the lanes beyond the Enchanted Wood and that it is quick.": "Niemand, der einen Wamp beschreibt, ist sich über seine Gestalt einig. Alle sind sich einig, dass er die Pfade jenseits des Verzauberten Waldes bejagt und dass er schnell ist.",
+    "Web-footed, spawned in dead cities. The ghouls of the waking world leave the graveyards of upper dreamland to the wamps. No one who describes one agrees on its shape.": "Schwimmfüßig, in toten Städten ausgebrütet. Die Ghule der wachen Welt überlassen den Wamps die Friedhöfe des oberen Traumlands. Niemand, der einen beschreibt, ist sich über seine Gestalt einig.",
   },
   gnorri: {
     "Gnorri": "Gnorri",
-    "The Dream-Quest of Unknown Kadath": "Die Traumsuche nach dem unbekannten Kadath",
-    "The Gnorri build labyrinths under the sea and dislike the sun, and ask nothing of anyone. The ones that wander ashore want something.": "Die Gnorri bauen Labyrinthe unter dem Meer, mögen die Sonne nicht und verlangen von niemandem etwas. Die, die an Land streunen, wollen etwas.",
+    "Through the Gates of the Silver Key": "Durch die Tore des Silbernen Schlüssels",
+    "The bearded and finny Gnorri build their singular labyrinths in the twilight sea under the glass cliffs of Ilek-Vad. The ones that wander ashore want something.": "Die bärtigen, flossigen Gnorri bauen ihre sonderbaren Labyrinthe im Dämmermeer unter den gläsernen Klippen von Ilek-Vad. Die, die an Land streunen, wollen etwas.",
   },
   serpent_man: {
     "Serpent Man of Valusia": "Schlangenmensch aus Valusien",
@@ -99,7 +99,7 @@ export const DE_CREATURES: StoryTable = {
   reanimated_corpse: {
     "Reanimated Corpse": "Wiederbelebte Leiche",
     "Herbert West—Reanimator": "Herbert West – der Wiedererwecker",
-    "West's work: a body made to walk by a serum that preferred fresher stock. It strikes without feeling and rots without minding. Fire ends it.": "Wests Werk: ein Körper, durch ein Serum zum Gehen gebracht, das frischere Ware vorzog. Er schlägt ohne Gefühl zu und verwest, ohne sich daran zu stören. Feuer macht ihm ein Ende.",
+    "West's work: a dead man brought back when not quite fresh enough. White and stooped like a malformed ape, it is voiceless, savage, and sometimes hungry. Fire ends it.": "Wests Werk: ein Toter, zurückgeholt, als er nicht mehr ganz frisch genug war. Weiß und gebückt wie ein missgestalteter Affe, stumm, wild und manchmal hungrig. Feuer macht ihm ein Ende.",
   },
   martense_degenerate: {
     "Martense Degenerate": "Entarteter Martense",
@@ -109,12 +109,12 @@ export const DE_CREATURES: StoryTable = {
   exham_troglodyte: {
     "Exham Priory Troglodyte": "Troglodyt von Exham Priory",
     "The Rats in the Walls": "Die Ratten im Gemäuer",
-    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: pale, grey-eyed, and long since unable to say what they descend from.": "Unter Exham Priory sind die Keller und die Ratten eine einzige Geschichte. Diese hier sind es, was die Ratten bewachten: bleich, grauäugig und längst nicht mehr fähig zu sagen, wovon sie abstammen.",
+    "Beneath Exham Priory the cellars and the rats are one tale. These are what the rats were guarding: men gone on all fours, fattened in the pens, pale and fungous, grey-eyed, and long since unable to say what they descend from.": "Unter Exham Priory sind Keller und Ratten eine Geschichte. Dies bewachten die Ratten: Menschen auf allen vieren, in den Pferchen gemästet, bleich und pilzig, grauäugig und längst nicht mehr fähig zu sagen, wovon sie abstammen.",
   },
   rat_swarm: {
     "Rat Swarm": "Rattenschwarm",
     "The Rats in the Walls": "Die Ratten im Gemäuer",
-    "A hundred small feet running toward you in a wave and a hundred small voices saying nothing at all. Fire turns them; a lantern held low parts them.": "Hundert kleine Füße, die in einer Woge auf euch zulaufen, und hundert kleine Stimmen, die gar nichts sagen. Feuer treibt sie zurück; eine tief gehaltene Laterne teilt sie.",
+    "Gigantic rats, lean, filthy and ravenous, milling over one another and pouring at whatever stands. Their army devoured fowl, cats, dogs, hogs and sheep, and men besides.": "Riesige Ratten, mager, schmutzig und ausgehungert, die übereinander wimmeln und sich auf alles ergießen, was noch steht. Ihr Heer verschlang Geflügel, Katzen, Hunde, Schweine und Schafe, und Menschen dazu.",
   },
   winged_hybrid: {
     "Winged Hybrid": "Geflügelter Mischling",
@@ -124,12 +124,12 @@ export const DE_CREATURES: StoryTable = {
   moon_bog_wraith: {
     "Moon-Bog Wraith": "Mondmoor-Gespenst",
     "The Moon-Bog": "Das Mondmoor",
-    "The wraiths of the Moon-Bog: the shapes moonlight takes over a drowned village. Steel goes through them; light does not. They take the mind before the body.": "Die Gespenster des Mondmoors: die Gestalten, die das Mondlicht über einem ertrunkenen Dorf annimmt. Stahl geht durch sie hindurch; Licht nicht. Sie nehmen den Geist vor dem Körper.",
+    "The wraiths of the Moon-Bog: airy shapes in white, half-indeterminate, their translucent arms beckoning to the piping of unseen flutes; those who follow go down into the bog. They take the mind before the body.": "Die Gespenster des Mondmoors: luftige Gestalten in Weiß, halb unbestimmt, deren durchscheinende Arme zum Pfeifen ungesehener Flöten winken; wer ihnen folgt, versinkt im Moor. Sie nehmen den Geist vor dem Körper.",
   },
   being_of_ib: {
     "Being of Ib": "Wesen aus Ib",
     "The Doom that Came to Sarnath": "Das Verhängnis, das über Sarnath kam",
-    "Grey, bulging-eyed, froglike and mute: the dead city of Sarnath was built where they lived. They do not remember Sarnath. They have not forgotten it.": "Grau, glotzäugig, froschartig und stumm: Die tote Stadt Sarnath wurde dort erbaut, wo sie lebten. Sie erinnern sich nicht an Sarnath. Vergessen haben sie es nicht.",
+    "Green as the lake of Ib, with bulging eyes, pouting flabby lips and curious ears, and without voice. They came down from the moon in a mist. Sarnath was built where they lived.": "Grün wie der See von Ib, mit vorquellenden Augen, schmollenden, schlaffen Lippen und seltsamen Ohren, und ohne Stimme. Sie kamen in einem Nebel vom Mond herab. Sarnath wurde dort erbaut, wo sie lebten.",
   },
   nameless_city_reptile: {
     "Nameless City Reptile": "Reptil der namenlosen Stadt",
@@ -144,7 +144,7 @@ export const DE_CREATURES: StoryTable = {
   venusian_man_lizard: {
     "Venusian Man-Lizard": "Echsenmensch der Venus",
     "In the Walls of Eryx": "In den Mauern von Eryx",
-    "A thing of Venus, if the walls of Eryx are to be believed: a reptile with a man's bearing, speaking in the mind, doing quiet harm with a cold glass look.": "Ein Ding der Venus, wenn man den Mauern von Eryx glauben darf: ein Reptil mit der Haltung eines Menschen, das im Geist spricht und mit kaltem, gläsernem Blick leise Schaden anrichtet.",
+    "A man-lizard of Venus: a flat head, green skin like a frog's, stumps that end in suckers. They build, they pray to crystals, and they fight with swords and poison darts. When the tentacles on its breast sway, it is laughing.": "Ein Echsenmensch der Venus: ein flacher Kopf, grüne Haut wie die eines Frosches, Stümpfe, die in Saugnäpfen enden. Sie bauen, sie beten zu Kristallen, und sie kämpfen mit Schwertern und Giftpfeilen. Wenn sich die Tentakel an seiner Brust wiegen, dann lacht er.",
   },
   beast_in_the_cave: {
     "The Beast in the Cave": "Das Tier in der Höhle",

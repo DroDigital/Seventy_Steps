@@ -29,9 +29,12 @@ import type { Top } from './chimneys';
 import { burnsAt } from './fireSeat';
 import type { LightSpot } from './worldLights';
 import { CLEAR_GLASS, createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
-import { ensureWind } from './windKit';
+import { BOUGHS } from '../data/boughTuning';
+import { ensureWind, windAttribute, windBytes } from './windKit';
 import { carried, carryMove, isMoving } from './motion';
 import { FOLIAGE_CASTER } from './foliageShadow';
+import { courtPlaysFor } from './courtPlays';
+import { seatsItself } from './models/modelSeated';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
 /** The stone of a region's props: the pale stone leaned toward the ground (the arenas' gates are stood in it too, render/gateViews.ts). */
@@ -97,8 +100,22 @@ const BENDS: ReadonlySet<string> = new Set(['tree', 'pine', 'bush']);
 const SWAYS: ReadonlySet<Mat> = new Set<Mat>(['leaf', 'foliage', 'bark', 'cloth']);
 const BEND = 0.03; // metres of lean at the top of a prop at a gust's height, per metre it stands
 
+/** A dead tree whose boughs can move with no wind (data/boughTuning.ts): each point's height up it in `aWind.w`, the tree's own time in `aWind.x`; the wind's own terms stay nought. */
+function markBoughs(geo: THREE.BufferGeometry, seed: number): void {
+  const at = geo.getAttribute('position');
+  let [low, high] = [Infinity, -Infinity];
+  for (let i = 0; i < at.count; i++) [low, high] = [Math.min(low, at.getY(i)), Math.max(high, at.getY(i))];
+  const bytes = new Uint8Array(at.count * 4);
+  for (let i = 0; i < at.count; i++) {
+    const up = Math.max(0, ((at.getY(i) - low) / Math.max(high - low, 0.5) - BOUGHS.from) / (1 - BOUGHS.from));
+    bytes.set(windBytes(seed * 0.618034, 0, 0, up), i * 4);
+  }
+  geo.setAttribute('aWind', windAttribute(bytes));
+}
+
 function addSway(geo: THREE.BufferGeometry, p: Prop): void {
   ensureWind(geo);
+  if (p.set && BOUGHS.models.includes(p.set.id)) markBoughs(geo, p.seed);
   if (geo.getAttribute('aSway')) return; // a model's own (a cloth blown from where it hangs), or a library plant's (render/floraKit.ts)
   const at = geo.getAttribute('position');
   const sway = new Float32Array(at.count);
@@ -136,6 +153,21 @@ function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferG
   return geo.rotateY(p.yaw).translate(p.x, p.y - propDrop(p), p.z);
 }
 
+/** One prop's pieces on their own, about its foot, for what moves it (render/courtPlays.ts). */
+export function standingPieces(p: Prop, region: RegionDef): { geo: THREE.BufferGeometry; material: THREE.ShaderMaterial }[] {
+  const pieces = propPieces(p, regionStone(region), region.id);
+  const local = localStone(region.id, p.x, p.z);
+  const mats = pieces.map((piece) => matOf(piece, p, local)); // (its textures laid at their true size and in the stone of its place, as `propJob` has them)
+  const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
+  settleOnLand(put, p, surface);
+  return pieces.flatMap((piece, k) => {
+    const geo = put[k];
+    if (!geo) return [];
+    if (SWAYS.has(piece.mat)) addSway(geo, p);
+    return [{ geo: geo.translate(-p.x, propDrop(p) - p.y, -p.z), material: propMaterial(mats[k]) }];
+  });
+}
+
 /** Builds the chunk's props; `done` receives one mesh per material used, and the lights among them. */
 export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshes: THREE.Mesh[], lights: LightSpot[], chimneys: Top[]) => void, cover?: Partial<Record<Mat, THREE.BufferGeometry>>): Generator<void, void> {
   const c = regionStone(region);
@@ -153,6 +185,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the moon's shadow
   let spent = 0;
   for (const p of props) {
+    if (p.set?.standsFor && seatsItself(p.set.standsFor)) continue; // (the creature it stands for sits there itself: render/models/modelSeated.ts)
+    if (!__DEMO__ && p.set?.plays && courtPlaysFor(p.set.plays.of)) continue; // (it is moved as it plays: render/courtPlays.ts)
     const [s, cs] = [Math.sin(p.yaw), Math.cos(p.yaw)];
     const id = p.set?.id;
     const wall = p.kind === 'house' || p.kind === 'wall' || p.kind === 'ruin' || !!id && (id.startsWith('house_') || isWallModel(id));

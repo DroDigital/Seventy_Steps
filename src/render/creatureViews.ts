@@ -17,7 +17,8 @@ import type { Variant } from '../data/registry';
 import { BOSS_PRESENCE, CAST } from '../data/fxTuning';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../data/reviewedLook';
 import { FEEDBACK, SIM } from '../data/tuning';
-import { isUnroused, type Game } from '../systems/components';
+import { aloftLift, hopLift, hoverLift } from './aloft';
+import { hoverOf, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
 import { roofedAt } from '../world/terrain';
@@ -27,6 +28,7 @@ import { createArrivals, risesOut } from './bossArrival';
 import { createCreatureFx, type Cut, type Gone } from './creatureFx';
 import { GORE_FX } from '../data/gore';
 import type { Dying, Gore } from './gore';
+import type { Blood } from './blood';
 import { echoOpacity, lookOf, phaseOf, type Look } from './creatureLook';
 import { createStoops } from './creatureStoop';
 import { createCreatureRoof } from './creatureRoof';
@@ -39,8 +41,9 @@ import { toneForForm } from './spriteTone';
 import { beyond, echoDrift, ECHOES, WRONGNESS } from './eldritch';
 import { worldUniforms } from './worldMaterial';
 import { createCreatureGlow } from './creatureGlow';
+import { createModelViews, type ModelViews } from './models/modelViews';
 import { createBossPresence, type BossPresence } from './bossPresence';
-import { CELL, spriteKey, type SpriteAtlas } from './sprites/atlas';
+import { CELL, drawnKey, spriteKey, type SpriteAtlas } from './sprites/atlas';
 import { spriteBatch, reviewedTextures } from './sprites/batch';
 import { SELF_LIT } from '../data/bodyLight';
 import { clipCounts, resolveDirectionalClip, spriteDirection, type DirectionalClip, type SpriteAction, type SpriteDirection } from './sprites/directional';
@@ -66,6 +69,10 @@ export interface CreatureViews {
   readonly presence: BossPresence;
   /** How wide each creature is drawn this frame, in metres: its blob shadow (shadows.ts) is as wide. */
   readonly painted: ReadonlyMap<Entity, number>;
+  /** Where each creature drawn as its model stands this frame, as its clip has moved it: its blob shadow lies there. */
+  readonly stands: ReadonlyMap<Entity, { x: number; z: number }>;
+  /** The creatures' models, where the switch shows them (docs/CREATURE_MODELS.md): what was drawn, for the debug read-out. */
+  readonly models: ModelViews;
   /** Where the creature's drawing stands, in metres above its feet (with a flyer's hover), for one drawn from the reviewed art; undefined for any other. */
   figure(id: Entity): { bottom: number; top: number; rows: number } | undefined;
 }
@@ -74,7 +81,7 @@ export interface CreatureFrame {
   source: string; mirror: boolean; page: number; width: number; height: number;
 }
 
-export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore): CreatureViews {
+export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAtlas, gore?: Gore, blood?: Blood): CreatureViews {
   const tex = new THREE.DataTexture(atlas.data, atlas.width, atlas.height);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
@@ -88,6 +95,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const clips = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedClips(entity, key)]));
   const stoops = createStoops(g, art?.manifest);
   const painted = new Map<Entity, number>();
+  const stands = new Map<Entity, { x: number; z: number }>();
   const directions = new Map<Entity, SpriteDirection>();
   const debug: CreatureFrame[] = [];
   const fx = createCreatureFx(g); // how far gone each picture is, how worn, where it was struck (round 83)
@@ -98,6 +106,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const glow = createCreatureGlow(g, atlas, flat, CAPACITY); // the faint halos about eyes and marks, and a horror's body
   const presence = createBossPresence(g); // how deep in its fight a horror is, and how loud its voice
   scene.add(glow.mesh);
+  let lens = new THREE.Vector3(); // the eye, this frame
+  const models = createModelViews(scene, g, (mx, my, mz, spread, rgb, _gain, look, out, reach) => glow.spot(mx, my, mz, spread, rgb, look, lens, out, reach), blood); // the creatures that are bodies, not pictures, while the switch shows them
   const counts = pages.map(() => 0); // billboards put in each reviewed page's batch this frame
   const sizes = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSize(entity, art!.manifest)]));
   const spans = new Map(Object.entries(art?.manifest.entities ?? {}).map(([key, entity]) => [key, reviewedSpan(entity, art!.manifest)]));
@@ -133,6 +143,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const drop = (asm: Assembly & { echoes: Assembly[]; lean: number }): void => void scene.remove(asm.root, ...asm.echoes.map((e) => e.root));
   const hitAt = new Map<Entity, number>();
   g.events.on('Hit', (e) => void (e.outcome !== 'dodged' && hitAt.set(e.target, g.frame / SIM.hz)));
+  const diedAt = new Map<Entity, number>(); // (2026-12-21) when each died: a flyer's bob eases out then (aloft.ts hoverLift)
+  g.events.on('Died', (e) => void diedAt.set(e.entity, g.frame / SIM.hz));
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const right = new THREE.Vector3();
@@ -162,12 +174,16 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
     debugFrames: () => debug,
     presence,
     painted,
+    stands,
+    models,
     figure(id) {
+      const body = models.size(id);
+      if (body) return { bottom: hoverOf(g.ecs.c.brain.get(id)), top: body.top + hoverOf(g.ecs.c.brain.get(id)), rows: 64 };
       const model = g.ecs.c.model.get(id);
       if (!model?.startsWith(MODEL_PREFIX)) return undefined;
       const [cid, variant] = model.slice(MODEL_PREFIX.length).split('#') as [string, Variant | undefined];
-      const span = spans.get(spriteKey(cid, variant));
-      const hover = g.ecs.c.brain.get(id)?.def.params.hover ?? 0;
+      const span = spans.get(drawnKey(cid, variant, (key) => spans.has(key)));
+      const hover = hoverOf(g.ecs.c.brain.get(id));
       return span && { bottom: span.bottom + hover, top: span.top + hover, rows: span.rows };
     },
     update(alpha, time, camera) {
@@ -178,7 +194,10 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
       realm[0] = mid.x; realm[1] = mid.y; realm[2] = mid.z;
       glow.begin();
       castSilhouettes.begin(flat);
+      lens = camera.position;
+      models.begin(time, camera);
       painted.clear();
+      stands.clear();
       const from = g.ecs.c.transform.get(g.player.id)?.pos ?? { x: 0, z: 0 };
       let n = 0;
       counts.fill(0);
@@ -193,7 +212,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         if (!def || !tr) continue;
         seen.add(id);
         const arrival = arrivals.of(id, isUnroused(g, id), time, g.ecs.c.body.get(id)?.height ?? 2, risesOut(def.assembly?.body));
-        const key = spriteKey(cid, variant);
+        const key = drawnKey(cid, variant, (k) => spans.has(k));
         const entry = art?.manifest.entities[key];
         const bow = entry ? stoops.of(id, key, time) : undefined;
         const beat = time + phaseOf(id); // its own place in its cycles: a pack does not step as one (round 83)
@@ -205,10 +224,20 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
         const direction = entry && art ? spriteDirection(yaw, { x, z }, camera.position, directions.get(id)) : undefined;
         const look = lookOf(g, id, beat, { ...(direction && clips.get(key) ? clipCounts(clips.get(key)!, direction) : {}), ...stoops.known(bow) }, bow?.age, bow?.rise, arrival, walked);
         const gone = fx.gone(id, def, model, look, time); // (told of every creature, hidden or not: a hidden one rises when it shows)
-        const hover = g.ecs.c.brain.get(id)?.def.params.hover ?? 0;
-        const y = tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + (hover > 0 ? hover + 0.2 * Math.sin(time * 2 + id) : 0);
+        const hover = hoverOf(g.ecs.c.brain.get(id));
+        const died = diedAt.get(id);
+        const y = tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + hoverLift(g.ecs.c.brain.get(id), time, id, died === undefined ? undefined : g.frame / SIM.hz - died) + aloftLift(g.ecs.c.actor.get(id), alpha) + hopLift(g.ecs.c.brain.get(id), g.ecs.c.mover.get(id), time, id); // (and up in the air through a blow's `aloft`, or hopping where it cannot fly: aloft.ts)
         const flash = FEEDBACK.flashLevel * Math.max(0, 1 - (time - (hitAt.get(id) ?? -Infinity)) / FEEDBACK.flashSeconds);
         const [voice, deep] = [presence.voice(id, time), presence.deep(id)]; // a horror's voice and how far into its fight it is, worn by its picture (round 83)
+        const post = g.ecs.c.body.get(id)?.post; // (2026-12-14) a body held at its post: drawn at it, its head turned to its facing (render/models/modelTrack.ts)
+        if (look && def.model && models.draw({ id, cid, variant, def, look, x, y, z, yaw: def.model.rooted ? 0 : post ?? yaw, facing: post === undefined ? undefined : yaw, alpha, flash, weird: g.ecs.c.phantom.has(id) ? PHANTOM_WEIRD : 0, sky: roofs.sky(id, roofedAt(x, z), time), realm, out: glow.mistLook(id, time), wade: grounds.of(id, x, y, z, hover)[0], voice })) { // a body, not a picture (docs/CREATURE_MODELS.md); the sea it wades in, as the picture is told it
+          roofSeen.add(id);
+          const drawn = models.size(id);
+          painted.set(id, drawn?.across ?? 1);
+          if (drawn?.stands) stands.set(id, drawn.stands);
+          if (drawn && deep > 0 && gone.amount < 0.5) glow.halo(x, y + drawn.top / 2, z, drawn.top * BOSS_PRESENCE.halo.size, attackLook(g, id).line, BOSS_PRESENCE.halo.gain * deep * look.opacity * (look.appear ?? 1)); // as its picture's: the colour of its blows about it, deeper by phase (2026-12-04)
+          continue;
+        }
         if (entry && art && direction) {
           if (!look) continue;
           const was = directions.get(id);
@@ -310,6 +339,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
       stoops.forget(seen);
       roofs.forget(roofSeen);
       for (const id of directions.keys()) if (!seen.has(id)) directions.delete(id);
+      for (const id of diedAt.keys()) if (!seen.has(id)) diedAt.delete(id);
       for (const id of turning.keys()) if (!seen.has(id)) turning.delete(id);
       for (const [id, asm] of assemblies) {
         if (seen.has(id)) continue;
@@ -319,6 +349,8 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
       pages.forEach((page, index) => page.finish(counts[index]));
       fallback.finish(n);
       castSilhouettes.end();
+      models.end();
+      models.forget(seen);
       glow.end();
     },
   };

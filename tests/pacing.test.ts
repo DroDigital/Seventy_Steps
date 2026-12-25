@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
-import { PLAYER, SANITY } from '../src/data/tuning';
+import { REACTIONS } from '../src/data/moves';
+import { ESCAPE, PLAYER, SANITY } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import { strike, type Blow } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
@@ -16,8 +17,12 @@ describe('fair pacing (round 12)', () => {
   it('a staggered investigator cannot be staggered again within the respite; a foe can', () => {
     const { g, player, deepOne } = scriptedGame();
     expect(strike(g, deepOne, player, heavy)).toBe('stagger');
-    expect(strike(g, deepOne, player, heavy)).toBe('hit'); // it still hurts
-    steps(g, PLAYER.staggerRespite);
+    expect(strike(g, deepOne, player, heavy)).toBe('dodged'); // (2026-12-04) no true combos: nothing lands while they are down and a breath after (escape.ts)
+    const free = REACTIONS.stagger.frames + ESCAPE.after;
+    steps(g, free);
+    expect(free).toBeLessThan(PLAYER.staggerRespite);
+    expect(strike(g, deepOne, player, heavy)).toBe('hit'); // past the breath it hurts, but does not hold them down within the respite
+    steps(g, PLAYER.staggerRespite - free);
     expect(strike(g, deepOne, player, heavy)).toBe('stagger');
     expect(strike(g, player, deepOne, heavy)).toBe('stagger');
     expect(strike(g, player, deepOne, heavy)).toBe('stagger');

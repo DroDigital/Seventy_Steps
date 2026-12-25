@@ -6,10 +6,11 @@ import { kept, weaponGripsOrOther, weaponPartsOrOther, weaponsOrOther } from './
 /** The models the arenas and the places stand, by id (data/models): each pack's record and its index's. */
 const models = kept('models');
 const setKits = kept('setKits');
-const modelFiles = ['bossIndex', 'bossPack', 'kenneyIndex', 'kenneyPack', 'webIndex', 'webPack', 'gateIndex', 'gatePack'];
-const modelDecl: Record<string, string> = { bossIndex: 'BOSS_INFO', bossPack: 'BOSS_PACK', kenneyIndex: 'KENNEY_INFO', kenneyPack: 'KENNEY_PACK', webIndex: 'WEB_INFO', webPack: 'WEB_PACK', gateIndex: 'GATE_INFO', gatePack: 'GATE_PACK' };
+const modelFiles = ['bossIndex', 'bossPack', 'kenneyIndex', 'kenneyPack', 'webIndex', 'webPack', 'gateIndex', 'gatePack', 'builtIndex'];
+const modelDecl: Record<string, string> = { bossIndex: 'BOSS_INFO', builtIndex: 'BUILT_INFO', bossPack: 'BOSS_PACK', kenneyIndex: 'KENNEY_INFO', kenneyPack: 'KENNEY_PACK', webIndex: 'WEB_INFO', webPack: 'WEB_PACK', gateIndex: 'GATE_INFO', gatePack: 'GATE_PACK' };
 
 export const rules: readonly PruneRule[] = [
+  { file: 'src/render/boats/builtModels.ts', decl: 'BUILT', shape: 'properties', keep: models }, // (those built in code under a kit's name)
   ...modelFiles.map((f): PruneRule => ({ file: `src/data/models/${f}.ts`, decl: modelDecl[f]!, shape: 'properties', keep: models })),
   { file: 'src/data/models/solidsFill.ts', decl: 'SOLIDS_FILL', shape: 'properties', keep: models, mustRemove: false }, // (2026-12-14: the boxes read from a model's faces)
   { file: 'src/data/models/index.ts', decl: 'ENCLOSURE_MODELS', shape: 'elements', by: 'self', keep: models, mustRemove: false },

@@ -190,7 +190,8 @@ function boxHit(from: V3, d: V3, min: V3, max: V3, padding: number): number {
   return x * d.x + y * d.y + z * d.z >= 0 ? Infinity : hit;
 }
 
-function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept: ((c: Collider) => boolean) | undefined, padding: number): number {
+/** How far along `d` from `from` the first of `list` is met, 0 to 1, each grown by `padding`; `t` if none is met before it. */
+export function firstHit(w: CollisionWorld, list: readonly Collider[], from: V3, d: V3, t: number, accept?: (c: Collider) => boolean, padding = 0): number {
   const x0 = Math.min(from.x, from.x + d.x), x1 = Math.max(from.x, from.x + d.x);
   const z0 = Math.min(from.z, from.z + d.z), z1 = Math.max(from.z, from.z + d.z);
   for (const c of list) {

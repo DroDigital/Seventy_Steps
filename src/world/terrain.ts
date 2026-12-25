@@ -90,6 +90,9 @@ export function dungeonRoomAt(x: number, z: number): { layout: DungeonLayout; ro
   return null;
 }
 
+/** The boss whose hall (x, z) lies in, if any. */
+export const hallAt = (x: number, z: number): string | null => dungeonRoomAt(x, z)?.room.def.boss?.[0] ?? null;
+
 /** Whether (x, z) lies under a dungeon's roof (open ruins are under the sky; round 13). */
 export function roofedAt(x: number, z: number): boolean {
   const d = dungeonRoomAt(x, z);

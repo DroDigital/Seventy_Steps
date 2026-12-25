@@ -2,7 +2,7 @@
  * Nyarlathotep (spec §3E). It appears as avatars throughout the game: the Black Man and the Haunter
  * of the Dark are its avatars, and whenever a region boss falls it stands watching a moment, then is
  * gone (registerNyarlathotep, the open world). In its last phase it takes its true form, the Crawling
- * Chaos, for good, and borrows the movesets of the bosses slain before it (in the arena, its
+ * Chaos (its own data's change of body: `variantByPhase`, data/entities/outerGods.ts), and borrows the movesets of the bosses slain before it (in the arena, its
  * avatars'). Nodens, once beheld, can be called to its fight as an ally. Pure: no Three.js.
  */
 
@@ -14,10 +14,11 @@ import { baseOf } from '../../data/bossMoves';
 import { bandOf } from '../../data/bossPunish';
 import { getEntity } from '../../data/registry';
 import { REGIONS } from '../../data/regions';
+import type { MoveDef } from '../../data/moves';
 import type { AttackId } from '../../data/schema';
 import { NYARLATHOTEP } from '../../data/tuning';
 import type { Fight, Game } from '../components';
-import { creatureOf, defOf, morph, spawnCreature } from '../creatures';
+import { creatureOf, defOf, spawnCreature } from '../creatures';
 import type { Signature } from '../signatures';
 import { groundNear } from '../specials';
 
@@ -25,6 +26,8 @@ const ID = 'nyarlathotep';
 /** What it does not borrow: a summoning, and a god's one heavy blow (round 60), which is that god's own (the Crawling Chaos has one of its own): by what a blow is built on (2026-11-24: every horror's blows its own). */
 const KEPT: readonly string[] = ['summon', 'crushing_blow', 'great_mark'];
 export const AVATARS: readonly string[] = ['black_man', 'haunter_of_the_dark'];
+/** Metres it uses at the least a borrowed blow that finds its own way to whoever it is for. */
+const BORROWED_LEAST = 14;
 const REGION_BOSSES = new Set(REGIONS.flatMap((r) => r.bosses));
 
 const lastPhase = (f: Fight): boolean => f.phase === f.script.phases.length - 1;
@@ -51,6 +54,16 @@ export function borrowed(g: Game): AttackId[] {
   return out;
 }
 
+/**
+ * How far off it uses a blow it has borrowed (2026-12-24, Phase 20d): from what the blow can touch on its own body, and at its feet too. The
+ * owner's distances, scaled to it, are for the owner's: Yog-Sothoth's ray, which he looses from his rim out, came to between 1.4 and 4.0 m.
+ */
+export function borrowedRange(move: MoveDef, own: readonly [number, number]): readonly [number, number] {
+  const { hit, shot, sweep } = move;
+  if (hit) return [0, hit.reach + hit.radius];
+  return [0, shot?.range ?? sweep?.length ?? Math.max(own[1], BORROWED_LEAST)]; // (marks, bolts, clouds, a gaze go after whoever is there)
+}
+
 /** It stands watching the investigator a moment: seen by them alone, gone if struck. */
 function watch(g: Game): void {
   const tr = g.ecs.c.transform.get(g.player.id)!;
@@ -73,11 +86,6 @@ export function registerNyarlathotep(g: Game): void {
 }
 
 export const NYARLATHOTEP_SIGNATURE: Signature = {
-  step(g, e, f) {
-    if (!lastPhase(f) || creatureOf(g, e)?.variant === 'eldritch') return;
-    g.ecs.c.swap.delete(e); // the true form now, whatever the mind
-    morph(g, e, ID, 'eldritch');
-  },
   extra(g, e, f) {
     if (!lastPhase(f)) return [];
     const a = g.ecs.c.actor.get(e)!;
@@ -88,7 +96,7 @@ export const NYARLATHOTEP_SIGNATURE: Signature = {
       .filter((id) => !own.has(id))
       .map((id) => {
         for (let x: AttackId | undefined = id; x && !a.moves[x]; x = ATTACKS[x].follow) a.moves = { ...a.moves, [x]: compileAttack(x, stats, reach ?? height, bandOf(f.id)) }; // and the chain it runs into
-        return { move: id, weight: 1, range: attackRange(id, reach ?? height) };
+        return { move: id, weight: 1, range: borrowedRange(a.moves[id], attackRange(id, reach ?? height)) };
       });
   },
   action(g, _e, f) {
@@ -98,7 +106,7 @@ export const NYARLATHOTEP_SIGNATURE: Signature = {
       run() {
         f.sig.nodens = 1;
         const tr = g.ecs.c.transform.get(g.player.id)!;
-        const ally: Entity | undefined = spawnCreature(g, 'nodens', { ...groundNear(g, tr.pos, [2, 4], 0.8, f.arena), yaw: tr.yaw });
+        const ally: Entity | undefined = spawnCreature(g, 'nodens', { ...groundNear(g, tr.pos, [2, 4], 1, f.arena), yaw: tr.yaw });
         if (ally !== undefined) f.minions.push(ally); // it leaves with the fight
         g.events.emit('Notice', { text: t('sig.nodens') });
       },

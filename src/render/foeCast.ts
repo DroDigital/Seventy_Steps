@@ -13,6 +13,7 @@ import type { MoveDef } from '../data/moves';
 import type { Actor } from '../systems/components';
 import { partsOf } from './blowKit';
 import type { FoeCtx, Track } from './foeCtx';
+import type { PointOf } from './gazes';
 import { GATHER, releaseFrame } from './windup';
 
 const tau = Math.PI * 2;
@@ -31,13 +32,16 @@ export interface Casts {
   summoned(e: { entity: Entity; by: Entity }): void;
   teleported(e: { entity: Entity; from: V3; to: V3 }): void;
   gazed(e: { by: Entity }): void;
+  /** A marked spot bursts: one mark on the ground and a few specks thrown up. */
+  erupted(e: { at: V3; radius: number; by: Entity }): void;
   /** While a caster winds up, builds a gaze or roars: what is due this frame of its move. */
   winding(id: Entity, a: Actor, def: MoveDef, st: Track): void;
   /** Each frame: a faint smear behind every bolt in flight that is due one. */
   trails(alpha: number): void;
 }
 
-export function createCasts(c: FoeCtx): Casts {
+/** `mouth`: where a body drawn as its model has the point its beams leave by (data/beamStyles.ts `BEAM_FROM`); any other's leave its axis. */
+export function createCasts(c: FoeCtx, mouth: PointOf = () => undefined): Casts {
   const { g, kit } = c;
   const ecs = g.ecs.c;
   const lastTrail = new Map<Entity, number>(); // the step each bolt last left a smear in
@@ -69,7 +73,7 @@ export function createCasts(c: FoeCtx): Casts {
       const dir = unit({ x: to.x - from.x, z: to.z - from.z });
       const got = c.ask(shooter, 'mark', 2 * B.marks);
       const size = s.scale * B.size;
-      if (got >= 1) kit.mark(s.blow, s.blow.mark, { at: from, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(from.x, from.z) });
+      if (got >= 1) kit.mark(s.blow, s.blow.mark, { at: mouth(shooter) ?? from, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(from.x, from.z) });
       if (got >= 2) kit.mark(s.blow, s.blow.mark, { at: to, dir, size, parts: B.marks, who: s.who, floor: g.world.ground(to.x, to.z) });
       const n = c.ask(shooter, 'speck', B.specks);
       if (n) kit.specks(s.blow, to, n, { x: -dir.x, z: -dir.z });
@@ -103,6 +107,17 @@ export function createCasts(c: FoeCtx): Casts {
       for (let i = 0; i < n; i++) kit.riser(s.blow, { x: to.x + (kit.pen.rng() - 0.5) * s.radius * 2, y: to.y + 0.2, z: to.z + (kit.pen.rng() - 0.5) * s.radius * 2 }, 0.5 + kit.pen.rng(), 0.7, FOE_FX.gather.size);
     },
 
+    erupted({ at, radius, by }) {
+      const s = c.style(by);
+      if (!s || !c.near(at)) return;
+      const L = FOE_FX.bolt.land;
+      const floor = g.world.ground(at.x, at.z);
+      const parts = c.ask(by, 'mark', Math.min(L.marks, partsOf(s.blow.mark)));
+      if (parts) kit.mark(s.blow, s.blow.mark, { at: { x: at.x, y: floor, z: at.z }, dir: { x: 0, z: 1 }, size: s.scale * L.size * (1 + radius), parts, who: s.who, floor });
+      const n = c.ask(by, 'speck', L.specks);
+      if (n) kit.specks(s.blow, { x: at.x, y: floor + 0.2, z: at.z }, n, { x: 0, z: 0 });
+    },
+
     gazed({ by }) {
       const s = c.style(by);
       const eye = c.bodyAt(by, 0.95);
@@ -121,7 +136,7 @@ export function createCasts(c: FoeCtx): Casts {
 
     winding(id, a, def, st) {
       const s = c.style(id);
-      const body = s && c.bodyAt(id, 0.8);
+      const body = s && ((def.shot && mouth(id)) || c.bodyAt(id, 0.8));
       if (!s || !body) return;
       const f = a.frame;
       const rel = releaseFrame(def);

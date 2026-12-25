@@ -118,6 +118,7 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
   material.uniforms.uMap.value = texture;
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = '';
+  material.defines.FIGURE_BIND = ''; // (where a point is on them at rest: for their eyelids, and for the stone that climbs them)
   const eyes = model.meta.eyes;
   if (Array.isArray(eyes) && eyes.length === 4 && f.loose?.eyes) {
     material.defines.FIGURE_EYES = '';

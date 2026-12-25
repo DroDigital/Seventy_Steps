@@ -21,6 +21,7 @@ import { AMBIENCE, PLANNED_SETS, RECORDED_FOR, SAMPLE_SETS, setOf, STINGER_SAMPL
 import { STINGERS, type Sound, type StingerId } from '../../data/sounds';
 import { CLASS_GAIN, HANDS, STINGER_VARY } from '../../data/foleySounds';
 import { AUDIO } from '../../data/tuning';
+import { CREATURE_STEPS } from '../../data/creatureSteps';
 import { ENDING_NARRATION } from '../../data/endingNarration';
 import type { EndingId } from '../../data/endings';
 import { NARRATOR } from '../../data/intro';
@@ -50,12 +51,15 @@ import type { Drones } from './drones';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createFoley } from './foley';
+import { createCreatureFoley } from './creatureFoley';
+import { createCreatureSteps } from './creatureSteps';
 import { createAttackAudio } from './attackAudio';
 import { createStormAudio } from './stormAudio';
 import { createWayAudio } from './wayAudio';
 import { createTrapAudio } from './trapAudio';
 import { STORM_MIX, thunderRoll } from '../../data/stormSounds';
 import { createMountAudio } from './mountAudio';
+import { createShipAudio } from './shipAudio';
 import { createMountBed } from './mountBed';
 import { createVarier } from './vary';
 import { createSampler, setFiles } from './sampler';
@@ -112,6 +116,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const ambience = createAmbience(e, sampler);
   const foley = createFoley(g, sampler, (key, sound, o) => recipe(key, sound, o), () => (e.space?.state.on ? e.space.state.echo : undefined)); // round 83: the room answers a footfall
   const acts = createActFoley(g, (key, sound, o) => recipe(key, sound, o));
+  const treads = createCreatureSteps(g, sampler, () => e.playing >= AUDIO.polyphony * CREATURE_STEPS.busy); // 2026-12-02: the creatures' footfalls (a model's at its clips' contacts)
   const weatherBed = createWeatherBed(e, sampler); // round 59: the rain is recorded
   const dread = createDread(e, g, (set, gain, pitch) => void sampler.play(SAMPLE_SETS[set], { gain, pan: (Math.random() * 2 - 1) * 0.6, lowpass: 700 + 3000 * gain, pitch })); // round 26: the ground goes quiet, and far off it is heard
   const occlusion = createOcclusion(g); // round 80: a wall, a roof or a horror's fog between the investigator and a sound dulls it
@@ -124,6 +129,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     const { gain, pan, lowpass } = place(at, range);
     return gain > 0 && sampler.play(setOf(id), { gain: gain * (o.gain ?? 1), pan: at ? pan : o.pan ?? pan, pitch: o.pitch, delay: o.delay, fit: o.fit, lowpass: at ? lowpass : undefined });
   };
+  const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o)); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
   const varier = createVarier(); // round 40: a recipe is drawn a little anew each time it plays, and never at the last play's pitch
   /** A recipe where `at` is: placed, dulled by the distance, varied. */
@@ -138,6 +144,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     return playSound(e, varier(key, sound, o.vary ?? 1), { gain: gain * (o.gain ?? 1) * (o.level ?? 1) * under, pan: at ? pan : o.pan ?? pan, pitch: o.pitch, lowpass: at ? lowpass : undefined });
   };
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e, sampler)); // round 50: a ride heard, the hoofbeats the gait's own
+  const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
@@ -358,7 +365,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       dread.update(seconds, paused);
       drones.update(fx, seconds);
       atmosphere.update(fx, seconds, camera, paused);
-      if (paused) return void mounts.pause();
+      if (paused) {
+        ship?.pause();
+        return void mounts.pause();
+      }
+      ship?.update(dt);
       mounts.update(dt, seconds, { time: worldUniforms.uTime.value, wind: worldUniforms.uWind.value, wet: wetness.value }); // (2026-11-28: the ride's air is the world's wind against it, and a soaked ground splashes)
       if (HEART.beats !== lastBeat) { // near death, the heart (round 14; hurtFx.ts and the health bar keep to it), louder as it nears the end (round 23)
         lastBeat = HEART.beats;
@@ -367,6 +378,8 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       whispers(fx.heard, seconds); // (round 80: the mind's pressure leans the whispers in: fx.ts)
       calls(seconds);
       foley.update(seconds, place, (at) => play({ sound: 'danger', at: { ...at } }));
+      treads.update(seconds, place);
+      marked.update(seconds);
       acts.update(seconds);
     },
   };

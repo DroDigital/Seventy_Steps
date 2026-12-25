@@ -228,13 +228,12 @@ export const LAIR_HALLS: Readonly<Record<string, ArenaSet>> = {
       put('chalice', scatter(3, [0.8, 0.94], { face: 'free' }), { walk: true, size: 1.6 }),
     ],
   },
-  // Erich Zann's garret ("The Music of Erich Zann"): bare boards, the tiny iron bedstead, the dingy washstand, the music-rack with the viol on
-  // its chair by the gable window that looks on the void (render/lore/roomsZann.ts), his sheets of music strewn and blown, the iron rail of
-  // the stairhead, his trunks (2026-12-12).
+  // Erich Zann's garret ("The Music of Erich Zann"): bare boards (render/lore/roomsZann.ts), the tiny iron bedstead, the dingy washstand, the
+  // music-rack, his sheets of music strewn and blown, the iron rail of the stairhead, his trunks (2026-12-12). "The only window" is the one that
+  // is fought (Phase 19b), and his chair and his viol are behind it with him: none of them stands here a second time.
   zann_window_thing: {
     puts: [
-      put('lb_viol_rack', at(0.8, 160, { face: 'in' }), { heart: true, size: 1.2 }),
-      put('lb_sheets_sill', at(0.957, 180, { side: 3.8, mirror: true, face: 'free' }), { heart: true }), // the music fallen under the window, in the light of what is beyond it
+      put('lb_music_rack', at(0.8, 160, { face: 'in' }), { heart: true, size: 1.2 }),
       put('lb_iron_bed', at(0.9, 105, { face: 'in' }), { size: 1.1 }),
       put('lb_washstand', at(0.95, 250, { face: 'in' }), { size: 1.1 }),
       put('bookcase', at(0.130, 180, { side: 20.5, face: 90 })),

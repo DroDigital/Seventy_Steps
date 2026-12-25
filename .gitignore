@@ -12,3 +12,6 @@ steam/output/
 
 # The Recall plugin's session log: written locally every turn, not part of the project
 .recall/
+
+# A helper session's worktree (the Agent tool's isolation): a copy of the repository, never part of it
+.claude/worktrees/

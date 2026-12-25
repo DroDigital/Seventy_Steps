@@ -8,7 +8,7 @@
  * gazes); one swallowing a dose draws the quickest blows. The roll stays: a horror's next blow
  * is likely, never certain. And it learns, a little, in each fight: the blows that have landed on the investigator weigh more, the ones they keep
  * dodging, guarding or parrying less, within a cap, and all of it is forgotten when the fight resets (a fall, or the horror giving up the chase), so
- * a retry is met fresh. Creatures outside a fight roll evenly, as before. Pure: no Three.js.
+ * a retry is met fresh. Creatures outside a fight roll evenly, as before (a standard enemy with blows of its own: foeChoice.ts). Pure: no Three.js.
  */
 
 import type { Rng } from '../core/rng';
@@ -39,7 +39,8 @@ export function goesRound(a: AttackDef): boolean {
   return !!a.marks || !!a.wave || !!a.cloud || !!a.pull || !!a.bolts?.lob;
 }
 
-const fits = (a: AttackChoice, d: number, mobile: boolean): boolean => (!mobile || d >= a.range[0]) && d <= a.range[1];
+/** Whether `d` metres is inside the blow's bracket (one that cannot move strikes what stands nearer than it likes, too). */
+export const fits = (a: AttackChoice, d: number, mobile: boolean): boolean => (!mobile || d >= a.range[0]) && d <= a.range[1];
 
 /** How much a horror leans toward `a` here: never 0, so every blow that fits may still come. */
 export function leaning(a: AttackChoice, d: number, s: Situation): number {

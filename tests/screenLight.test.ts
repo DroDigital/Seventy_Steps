@@ -23,7 +23,7 @@ describe('the picture\'s finer light (round 113)', () => {
   it('mirrors wet ground the world shader marks, in alpha above a person\'s mark', () => {
     expect(WORLD_FRAG).toContain('if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0);');
     expect(1 - 0.08).toBeGreaterThan(0.9); // never read as a person (below 0.9) or the Colour (below 0.5)
-    expect(POST_FRAG).toContain('bool wet = !person && centre.a < 0.995');
+    expect(POST_FRAG).toContain('bool wet = !person && !burning && centre.a < 0.995'); // (`burning`: Ghatanothoa's lava, marked close beside it, shaders/stoneGaze.ts)
     expect(POST_FRAG).toContain('wetReflect(p, n, (1.0 - centre.a) / 0.08');
     expect(LIGHTING.sheenMirror.strength).toBeLessThan(1);
   });

@@ -24,6 +24,12 @@ export const TRAMPLE = {
   least: 0.5, // metres: the narrowest lane
 };
 
+/** A body whose tale gives the lane it leaves (2026-12-12): half its width in metres, and how many times the longer it stays down
+ * (the Dunwich Horror: "a great swath wider'n a barn is matted daown"; "a thirty-foot swath of crushed shrubbery saplings"). */
+export const SWATH: Readonly<Record<string, { half: number; keep: number }>> = __DEMO__ ? {} : { // (none in the demo, which has no Horror)
+  dunwich_horror: { half: 4.5, keep: 6 },
+};
+
 /** Boots in a puddle: a ring for a stride, while the ground is soaked. */
 export const FOOT_RINGS = {
   slots: 6, // rings alive at once (the shader's `uStep[6]`)

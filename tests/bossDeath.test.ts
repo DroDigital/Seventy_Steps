@@ -26,6 +26,7 @@ describe('bosses fall when their health is depleted', () => {
     h.hp = 1;
     steps(g, 1);
     expect(fight.phase).toBe(fight.script.phases.length - 1);
+    steps(g, Math.max(...fight.script.phases.map((p) => p.opening?.untouched ?? 0))); // (2026-12-20) a phase that opens with a change of body: no blow finds it until it is out (the Whisperer's Mi-Go, data/schema.ts PhaseOpening); it came through every phase at once, so whichever opens so (2026-12-22: the High Priest's second of three)
     const deaths = record(g, 'Died');
     const echoes = g.player.echoes;
     expect(strike(g, g.player.id, boss, deathblow)).toBe('kill');

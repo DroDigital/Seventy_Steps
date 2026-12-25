@@ -66,8 +66,8 @@ export class Trample {
     this.live = true;
   }
 
-  /** A body's footprint of radius `r` at (x, z): the lane it lays is soft at its edge. */
-  stamp(x: number, z: number, r: number): void {
+  /** A body's footprint of radius `r` at (x, z): the lane it lays is soft at its edge; `keep` times the longer it stays down. */
+  stamp(x: number, z: number, r: number, keep = 1): void {
     const half = T.size / 2;
     const [i0, i1] = [Math.floor((x - r) / T.cell), Math.floor((x + r) / T.cell)];
     const [j0, j1] = [Math.floor((z - r) / T.cell), Math.floor((z + r) / T.cell)];
@@ -77,7 +77,7 @@ export class Trample {
         if (Math.abs(i - this.cx) >= half - 1) continue;
         const d = Math.hypot((i + 0.5) * T.cell - x, (j + 0.5) * T.cell - z) / r;
         if (d >= 1) continue;
-        const v = d < 0.55 ? 1 : 1 - (d - 0.55) / 0.45;
+        const v = (d < 0.55 ? 1 : 1 - (d - 0.55) / 0.45) * keep;
         const at = Trample.wrap(j) * T.size + Trample.wrap(i);
         if (v > this.field[at]) this.field[at] = v;
         this.live = true;
@@ -111,7 +111,7 @@ export class Trample {
     if (!this.live) return;
     let any = false;
     for (let i = 0; i < this.field.length; i++) {
-      const v = Math.round(this.field[i] * 255);
+      const v = Math.min(255, Math.round(this.field[i] * 255)); // (a lane kept the longer is above one: laid down whole until it falls under)
       this.bytes[i] = v;
       if (v > 0) any = true;
     }

@@ -183,8 +183,8 @@ describe('the new attacks, played', () => {
 });
 
 describe('the new attacks, given to the horrors that they belong to', () => {
-  const users = (id: AttackId): string[] => // each horror's blow its own since 2026-11-24, built on the library's
-    ENTITIES.filter((e) => (e.bossScript ?? e.bossVariant?.bossScript)?.phases.some((p) => p.attacks.some((a) => baseOf(a.id) === id))).map((e) => e.id);
+  const users = (id: AttackId): string[] => // each horror's blow its own since 2026-11-24, built on the library's; a second body's script is its horror's too (the High Priest's, 2026-12-22)
+    ENTITIES.filter((e) => [e.bossScript ?? e.bossVariant?.bossScript, e.eldritchVariant?.bossScript].some((s) => s?.phases.some((p) => p.attacks.some((a) => baseOf(a.id) === id)))).map((e) => e.id);
 
   it('are each some horrors\' own: at least two, and the tales\' own horrors in them', () => {
     for (const id of NEW) expect(users(id).length, id).toBeGreaterThanOrEqual(2);
@@ -192,8 +192,8 @@ describe('the new attacks, given to the horrors that they belong to', () => {
     expect(users('tentacle_rise')).toEqual(expect.arrayContaining(['cthulhu', 'mother_hydra']));
     expect(users('starfall')).toEqual(expect.arrayContaining(['yog_sothoth', 'great_ones']));
     expect(users('conflagration')).toEqual(expect.arrayContaining(['joseph_curwen', 'ghatanothoa']));
-    expect(users('toxic_cloud')).toEqual(expect.arrayContaining(['tsathoggua', 'yig', 'colour_out_of_space', 'dr_munoz']));
+    expect(users('toxic_cloud')).toEqual(expect.arrayContaining(['tsathoggua', 'yig', 'colour_out_of_space', 'dr_munoz', 'haunter_of_the_dark', 'dunwich_horror'])); // (the Haunter's foetor, in place of its storm: 2026-12-07; the Dunwich Horror's, in place of its thunder: 2026-12-13)
     expect(users('dream_cloud')).toEqual(expect.arrayContaining(['hypnos', 'hastur', 'high_priest']));
-    expect(users('thunderfall')).toEqual(expect.arrayContaining(['dunwich_horror', 'haunter_of_the_dark']));
+    expect(users('thunderfall')).toEqual(expect.arrayContaining(['wilbur_whateley', 'yog_sothoth'])); // (the Dunwich Horror's went, 2026-12-13: the bolt from the zenith unmade it, it was not its weapon)
   });
 });

@@ -29,7 +29,7 @@ export const VIALS = 13;
 export const dosesAt = (rank: number, bosses: number): number => Math.min(REAGENT.maxDoses, REAGENT.doses + Math.floor((VIALS * rank) / bosses));
 
 /**
- * How loosely the balance checks hold their bounds (balance.test.ts, seaBosses.test.ts): a ceiling is this many times what it says, and a floor
+ * How loosely the balance checks hold their bounds (balance.test.ts, seaBosses.test.ts; foeAfar.test.ts has a looser one of its own while this is over 1): a ceiling is this many times what it says, and a floor
  * this many times less. 2026-12-23, asked for: every fight is weighed anew in a rebalance soon to come, and until then a change of the
  * investigator's timings should not be held up by them. That a horror can be beaten, that nothing breaks and that the bot does not die are held as before.
  * The rebalance sets it back to 1.

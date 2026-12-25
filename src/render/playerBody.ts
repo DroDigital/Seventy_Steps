@@ -209,7 +209,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   material.uniforms.uMap.value = page;
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = material.defines.UNDER_COAT = '';
-  material.defines.FIGURE_EYES = material.defines.PLAYER_EYES = '';
+  material.defines.FIGURE_BIND = material.defines.FIGURE_EYES = material.defines.PLAYER_EYES = ''; // (where a point is on him at rest: for his eyes, and for the stone that climbs him)
   material.defines.FIGURE_FORM = '';
   material.uniforms.uMap2.value = formTexture(model); // (`uForm`: shaders/playerShade.ts)
   const gaze = new THREE.Vector2();

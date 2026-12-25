@@ -20,7 +20,7 @@ export function rise(g: Game, id: Entity, d: CloudDef): void {
   const quarry = c.transform.get(targetOf(g, id))?.pos;
   const faced = quarry ? Math.atan2(quarry.x - tr.pos.x, quarry.z - tr.pos.z) : tr.yaw;
   const turn = d.blind ? g.rng() * Math.PI * 2 : 0; // (only a blind horror's draws one: the others' banks lie as they did)
-  const out = (c.body.get(id)?.radius ?? 0.5) + d.radius * 0.6;
+  const out = d.over ? 0 : (c.body.get(id)?.radius ?? 0.5) + d.radius * 0.6; // (`over`: out of the place its maker is, 2026-12-06)
   const faction = c.combatant.get(id)?.faction ?? 'enemy';
   const arena = c.fight.get(id)?.arena;
   for (let i = 0; i < d.count; i++) {
@@ -29,8 +29,8 @@ export function rise(g: Game, id: Entity, d: CloudDef): void {
     const e = g.ecs.spawn();
     const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
     c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
-    c.hazard.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, radius: d.radius, damage: d.damage, tick: d.tick, life: d.life, next: d.tick, cloud: d.kind, drift: d.drift / SIM.hz, total: d.life, ...(d.mind > 0 && { mind: d.mind }), ...(d.blind && { heading: a }) });
-    if (i === 0) g.events.emit('Clouded', { at: { ...pos }, by: id, kind: d.kind });
+    c.hazard.set(e, { owner: id, faction, enemyScale: faction === 'enemy' ? (c.phantom.has(id) ? 0 : foeDamage(g, id)) : undefined, radius: d.radius, damage: d.damage, tick: d.tick, life: d.life, next: d.tick, cloud: d.kind, drift: d.drift / SIM.hz, total: d.life, ...(d.mind > 0 && { mind: d.mind }), ...(d.blind && { heading: a }), ...(d.look && { look: d.look }) });
+    if (i === 0) g.events.emit('Clouded', { at: { ...pos }, by: id, kind: d.kind, ...(d.look && { look: d.look }) });
   }
 }
 

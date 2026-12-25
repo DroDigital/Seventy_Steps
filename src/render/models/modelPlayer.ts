@@ -1,0 +1,366 @@
+/**
+ * Which of a creature model's clips play, and how one becomes the next (docs/CREATURE_MODELS.md §8). Carried, it idles, walks and
+ * runs by the ground it covers and shuffles round by the angle it turns; a move of the simulation plays its clip through the
+ * move's own frames, a blow's clip retimed through its strike markers as the investigator's are (render/playerClips.ts), so what
+ * the clip draws at a marker is what the game does then; a wound lays a flinch from its side over whatever plays. A change of clip
+ * is taken up by inertialization (render/inertia.ts: each bone's difference and its speed decayed over at most 0.15 s), the game's
+ * own blending; a model's own `settle` (meta) lets each bone take longer over a start or a stop: Yig's coil unwinds as he sets off. A horror's acts are laid over whatever plays (2026-12-04): a clip once through as its phase changes or its arrival
+ * bids (`act`), and its `speak` loop by its voice's loudness (`voice`, render/bossPresence.ts). A model with clips for a later phase of
+ * its fight plays them from that phase on (data/modelStages.ts), the change laid on by the phase's act at its `swap` marker: before it
+ * the act adds what it does from its first frame, after it what it has yet to do to its last, and what the old clips and the new stand
+ * apart by beyond that is taken up as any change of clip is. Pure but for its buffers: no Three.js, and the simulation is read by the
+ * caller (modelViews.ts).
+ */
+
+import { clipBase, staged } from '../../data/modelStages';
+import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
+import { createAdrift } from './modelAdrift';
+import type { CreatureModel, ModelClip } from './modelFormat';
+import { MORPHS_MOST } from './modelMorphs';
+import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
+import { createTracker } from './modelTrack';
+
+export const MODEL_PLAY = {
+  blend: 0.15, // seconds a change of clip takes at most (render/poseBlend.ts)
+  stale: 0.25, // seconds undrawn after which the last pose is no measure of the next
+  walk: [0.25, 0.12] as const, // metres a second at which it sets off, and under which it has stopped
+  run: [1.6, 3.0] as const, // metres a second over which the walk becomes the run
+  ease: 12, // how fast the walk becomes the run as the speed changes under way, 1/s
+  first: 0.06, // where in its stride it sets off from standing: a hand and the far hoof just planted, pushing
+  turn: 0.6, // radians a second of turning on the spot at which the turn's shuffle is whole
+  flinch: 0.42, // seconds a wound's flinch lasts
+  idleRate: 1, // the idle's pace
+  act: [0.12, 0.3] as const, // seconds an act takes to be laid on, and to be taken off at its end
+  speak: 1.4, // how much of its `speak` loop a voice at its loudest lays (more than whole at a stressed word: it opens as wide as it is keyed)
+  stoop: [0.3, 0.55] as const, // seconds a colossus takes to come down into its `stoop` loop, and to rise out of it (systems/hurt.ts says when), where the loop does not say (`stoopSeconds`)
+};
+
+const WHOLE = '+act'; // marks the carried state in which an act has the whole body
+
+export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
+export type HurtSide = 'front' | 'back' | 'left' | 'right';
+
+export interface PlayInput {
+  time: number; // seconds
+  dt: number; // seconds since it was last drawn
+  kind: MoveKind;
+  move: string | null; // the simulation's move
+  frame: number; // how far into the move, in its frames (between ticks too)
+  frames: number; // the move's length
+  window?: readonly [number, number]; // a blow's hit window, in the move's frames
+  travelled: number; // metres of ground covered since it was last drawn
+  turned: number; // radians turned since then, signed
+  seed: number; // 0..1, its own place in its cycles
+  voice?: number; // 0..1, how loud its voice is sounding now: its `speak` loop is laid over by it
+  aloft?: boolean; // (2026-12-11) a body that flies where it is (systems/components.ts `hoverOf`, the Mi-Go on Yuggoth): a model with a `fly` loop plays it in place of standing, walking and running
+  stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
+  look?: number; // (2026-12-14) a body held at its post (`posted`): how far the way it faces is off the yaw it is drawn at, radians; its track comes round by it (modelTrack.ts)
+  stage?: number; // (2026-12-12) its fight's phase, from nought (systems/bossFight.ts): a model with clips for a later phase (`idle@1`, data/modelStages.ts) plays them from it on
+}
+
+export interface ModelPlayer {
+  /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry). */
+  update(input: PlayInput, marker?: (name: string) => void): Pose;
+  /** A wound from `side`: its flinch begins. */
+  hurt(side: HurtSide, time: number): void;
+  /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
+   * whose clip it is (as a rule the one it plays now): a change of phase is the act of the phase it opens, before its clips are gone over to. */
+  act(name: string, time: number, stage?: number): void;
+  /** What is playing, for the debug read-out. */
+  readonly state: { clip: string; frame: number; walk: number; run: number; turn: number; act: { clip: string; frame: number } | null };
+}
+
+/** Seconds what plays takes to give way to an act of the whole body, and to be taken up again after it: its `whole` marker (so many frames); nought
+ * for an act laid over what plays. */
+export const wholeSeconds = ({ markers }: ModelClip): number => (markers.whole?.[0] ?? 0) / 60;
+
+/** Seconds a body takes to come down into its stoop, and to rise out of it: its loop's own `down` and `up` markers (so many frames), where its weight needs longer than most (docs/BOSS_WEIGHT.md). */
+export const stoopSeconds = ({ markers }: ModelClip): readonly [down: number, up: number] => [
+  markers.down ? markers.down[0] / 60 : MODEL_PLAY.stoop[0],
+  markers.up ? markers.up[0] / 60 : MODEL_PLAY.stoop[1],
+];
+
+/** Whether what it plays brings the body up out of the ground of itself (an arrival marked `rises`): the picture's own rising and coming into view (render/bossArrival.ts) are then not laid over it. */
+const comesUp = (clip: ModelClip): boolean => clip.markers.rises !== undefined;
+export const risesOnItsOwn = (model: CreatureModel, act: ModelPlayer['state']['act']): boolean =>
+  act?.clip === 'arrive' && model.clips.get('arrive')?.markers.rises !== undefined;
+
+/** A move's frame as its clip's: straight through the strike markers where the clip and the move both have them. */
+export function clipFrame(clip: ModelClip, frame: number, frames: number, window?: readonly [number, number]): number {
+  const [h0, h1] = [clip.markers.hit0?.[0], clip.markers.hit1?.[0]];
+  if (window && h0 !== undefined && h1 !== undefined && window[0] > 0 && window[1] > window[0] && frames > window[1]) {
+    if (frame <= window[0]) return (frame / window[0]) * h0;
+    if (frame <= window[1]) return h0 + ((frame - window[0]) / (window[1] - window[0])) * (h1 - h0);
+    return h1 + ((frame - window[1]) / (frames - window[1])) * (clip.frames - h1);
+  }
+  return (frame / Math.max(1, frames)) * clip.frames;
+}
+
+export function createModelPlayer(model: CreatureModel): ModelPlayer {
+  const n = model.bones.length;
+  const [target, mixed, layer, from, out] = Array.from({ length: 5 }, () => createPose(n));
+  // The two poses last played, under all that is laid over them (a stoop, a flinch, an act, its words), and the two last drawn, with it. A blend takes
+  // up the first: from the second, an act was in the blend and laid over it too, twice as far at every start and stop (2026-12-22, Ghatanothoa's change).
+  const [last, before, drawn, drawnBefore] = Array.from({ length: 4 }, () => createPose(n));
+  let shown = 0; // the phase whose clips it plays (data/modelStages.ts): its fight's, but held until a phase's act lays the change on (its `swap` marker)
+  const own = (name: string): ModelClip | undefined => model.clips.get(name);
+  const clip = (name: string): ModelClip | undefined => staged(own, name, shown);
+  /** The loops it is carried in, for the phase it plays. */
+  const loops = (): { idle: ModelClip; walk: ModelClip; run: ModelClip; turn?: ModelClip; fly?: ModelClip; speak?: ModelClip; stoop?: ModelClip } => {
+    const idle = clip('idle')!;
+    const walk = clip('walk') ?? idle;
+    return { idle, walk, run: clip('run') ?? walk, turn: clip('turn'), fly: clip('fly'), speak: clip('speak'), stoop: clip('stoop') };
+  };
+  let { idle, walk, run, turn, fly, speak, stoop } = loops();
+  const steps = Array.isArray(model.meta.steps) ? Uint8Array.from(model.bones, (_, b) => ((model.meta.steps as number[]).includes(b) ? 1 : 0)) : null; // (2026-12-13) the bones that shuffle round as its turn loop's while a blow turns it (its maker's `TURN_STEPS`)
+  const adrift = createAdrift(model); // (2026-12-23) what goes its own way about it, on a clock of its own
+  const tracker = createTracker(model); // (2026-12-14) a body held at its post: what comes round to its facing
+  const runAt = (model.meta.run as readonly [number, number] | undefined) ?? MODEL_PLAY.run; // a small body breaks into its run sooner (its maker's `run`)
+  const cadence = typeof model.meta.cadence === 'number' ? model.meta.cadence : Infinity; // the most gait cycles a second its maker allows: a small body's short legs cannot plant at the swarm's speed, and past it they glide
+  const settle = Array.isArray(model.meta.settle) ? (model.meta.settle as number[]) : null; // seconds each bone takes over a start or a stop, if longer than a blend: a coil unwinding as it sets off (tools/creatures/build.py SETTLE)
+  const of = (move: string | null): ModelClip | undefined => (move ? clip(move) ?? clip(model.borrows[move] ?? '') : undefined); // its own clip, or the one its maker says it borrows
+  let key = '';
+  let lastFrame = 0;
+  let drawnAt = -Infinity;
+  let cycle = 0; // the gaits' phase, in cycles of ground covered
+  let turnCycle = 0;
+  let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
+  let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
+  let flinch: { clip: ModelClip; at: number } | null = null;
+  let acting: { clip: ModelClip; at: number; swapped: boolean; heard: number } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker; `heard`: the frame its markers are heard to)
+  let leaves = 0; // seconds the last act takes to have the whole body, and to give it back (`wholeSeconds`)
+  // (`stoop`, a colossus's: the pose its head zone comes down to, docs/CREATURE_MODELS.md §8; by data, any model that has the loop)
+  let bowed = 0; // how far down into it, 0..1
+  let said = 0; // the speak loop's own clock, run only while it is heard
+  // the transition under way: each bone's difference off the new pose, about an axis, decaying
+  const axes = new Float32Array(n * 3);
+  const decays: Decay[] = Array.from({ length: n }, () => NO_DECAY);
+  const slide = new Float32Array(n * 6 + MORPHS_MOST); // and its offset's, its swell's and its morphs' (a soft body's)
+  let slideDecay: Decay = NO_DECAY;
+  let blendAt = -Infinity;
+  let blendFor = MODEL_PLAY.blend; // how long the transition under way lasts: its slowest bone's
+  let playing: { clip: ModelClip; frame: number } | null = null; // the clip a move plays, and its frame (none while it is carried)
+  const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
+
+  const passed = (c: ModelClip, a: number, b: number, hear: (name: string) => void): void => {
+    for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name); // (a loop that wrapped passes what lies beyond its end and before its start)
+  };
+
+  /** How long bone `b` takes over a transition: a blend, or its settle over a start or a stop if that is longer. */
+  const overOf = (b: number, gait: boolean): number => (gait && settle ? Math.max(MODEL_PLAY.blend, settle[b] ?? 0) : MODEL_PLAY.blend);
+
+  /** Starts taking away what `last` is off `target`, with the speed it had over the frame before; `gait`, a start or a stop (each bone over
+   * its own settle, if the model has one); `least`, the seconds it takes at the least (into an act of the whole body, and out of it);
+   * `whole`, off the pose drawn, with all that lay over it (a death lets go of that at once). */
+  const take = (time: number, dt: number, gait: boolean, least = 0, whole = false): void => {
+    const [was, wasBefore] = whole ? [drawn, drawnBefore] : [last, before];
+    blendFor = Math.max(MODEL_PLAY.blend, least);
+    for (let b = 0; b < n; b++) {
+      const o = b * 4;
+      const [tx, ty, tz, tw] = [target.rot[o], target.rot[o + 1], target.rot[o + 2], target.rot[o + 3]];
+      const off = (p: Pose): [number, number, number, number] => { // p * conj(target)
+        const [x, y, z, w] = [p.rot[o], p.rot[o + 1], p.rot[o + 2], p.rot[o + 3]];
+        const q: [number, number, number, number] = [-w * tx + x * tw - y * tz + z * ty, -w * ty + x * tz + y * tw - z * tx, -w * tz - x * ty + y * tx + z * tw, w * tw + x * tx + y * ty + z * tz];
+        return q[3] < 0 ? [-q[0], -q[1], -q[2], -q[3]] : q;
+      };
+      const d1 = off(was);
+      const sin = Math.hypot(d1[0], d1[1], d1[2]);
+      if (sin < 1e-5) { decays[b] = NO_DECAY; continue; }
+      const [ax, ay, az] = [d1[0] / sin, d1[1] / sin, d1[2] / sin];
+      const x1 = 2 * Math.atan2(sin, d1[3]);
+      const d0 = off(wasBefore);
+      const x0 = 2 * Math.atan2(d0[0] * ax + d0[1] * ay + d0[2] * az, d0[3]);
+      axes[b * 3] = ax; axes[b * 3 + 1] = ay; axes[b * 3 + 2] = az;
+      const over = Math.max(overOf(b, gait), least);
+      blendFor = Math.max(blendFor, over);
+      decays[b] = decayOf(x1, dt > 0 ? (x1 - x0) / dt : 0, over);
+    }
+    let far = 0;
+    for (let i = 0; i < n * 3; i++) { slide[i] = was.pos[i] - target.pos[i]; far = Math.max(far, Math.abs(slide[i])); }
+    for (let i = 0; i < n * 3; i++) { slide[n * 3 + i] = was.scl[i] - target.scl[i]; far = Math.max(far, Math.abs(slide[n * 3 + i])); }
+    for (let i = 0; i < MORPHS_MOST; i++) { slide[n * 6 + i] = was.morph[i] - target.morph[i]; far = Math.max(far, Math.abs(slide[n * 6 + i])); }
+    slideDecay = far > 1e-5 ? decayOf(1, 0, Math.max(MODEL_PLAY.blend, least)) : NO_DECAY;
+    blendAt = time;
+  };
+
+  return {
+    state,
+    hurt(side, time) {
+      const c = clip(`hurt_${side}`);
+      if (c) flinch = { clip: c, at: time };
+    },
+    act(name, time, stage = shown) {
+      const c = staged(own, name, stage);
+      if (c) [acting, leaves] = [{ clip: c, at: time, swapped: false, heard: -1 }, wholeSeconds(c)];
+    },
+    update(input, marker) {
+      const { time, dt } = input;
+      if (dt <= 0 && key) return drawn; // the clock stands (a pause, a held frame): what was drawn stands too, and nothing is read as a stop
+      const wanted = input.stage ?? 0;
+      let quiet = false; // a change of phase laid on by the act over it, not taken up by a blend
+      if (wanted !== shown) { // its fight's phase changed: its clips change with it, at once, or where the phase's act says (`swap`), so the act lays the change on
+        const swap = acting && clipBase(acting.clip.name) === 'phase' ? acting.clip.markers.swap?.[0] : undefined;
+        if (swap === undefined || (time - acting!.at) * 60 >= swap) {
+          if (acting && swap !== undefined) [quiet, acting.swapped] = [true, true];
+          shown = wanted;
+          ({ idle, walk, run, turn, fly, speak, stoop } = loops());
+        }
+      }
+      // (2026-12-23, Cthulhu) one that comes up out of the ground is its clip's own pose to its last frame, not laid over another: laid over the pose it begins in, sunk, he went under at its end and shot up
+      // again. A blow or anything else begun before it is over (its scene skipped) takes up from where it has got to.
+      const cut = acting && comesUp(acting.clip) && input.kind !== 'carried' ? leaves : 0;
+      if (cut) acting = null;
+      const under = acting && wholeSeconds(acting.clip) > 0 && time >= acting.at && (time - acting.at) * 60 < acting.clip.frames ? acting : null; // an act of the whole body, under way
+      let now: string;
+      let frame = 0;
+      playing = null;
+      if (input.kind === 'carried' || (input.kind === 'evade' && !clip('evade'))) { // (a model with an evade of its own plays it through the move, as a blow: 2026-12-12)
+        const speed = dt > 0 ? input.travelled / dt : 0;
+        const moving = speed > MODEL_PLAY.walk[wWalk > 0 ? 1 : 0] || input.kind === 'evade' ? 1 : 0;
+        const fast = input.kind === 'evade' ? 1 : Math.min(1, Math.max(0, (speed - runAt[0]) / (runAt[1] - runAt[0])));
+        now = `${moving ? 'carried:go' : 'carried'}@${shown}${under ? WHOLE : ''}`;
+        if (moving && !wWalk) [wRun, cycle] = [fast, MODEL_PLAY.first]; // setting off: the gait of its speed from its first frame, at a push
+        else wRun += (fast * moving - wRun) * Math.min(1, MODEL_PLAY.ease * dt);
+        wWalk = moving;
+        const turning = turn && !moving ? Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn) : 0;
+        wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
+        const stride = walk.stride + (run.stride - walk.stride) * wRun || 1;
+        const stepped = input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
+        const was = cycle;
+        cycle += stepped;
+        const flying = input.aloft && fly;
+        const risen = under && comesUp(under.clip);
+        if (risen) sampleClip(under.clip, (time - under.at) * 60, target);
+        else if (under && !flying) sampleClip(under.clip, under.swapped ? under.clip.frames : 0, target); // (2026-12-22, Ghatanothoa's change) it stands in the pose the act goes from, so that no limb idly curling is curled twice; a step and a turn go on under it
+        else sampleClip(flying || idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
+        if (flying || risen) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat; nor over what is still half under the ground)
+        if (wTurn > 0.01 && turn && !flying) {
+          turnCycle += input.turned / (turn.stride || 1);
+          sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
+          mixPose(target, mixed, wTurn, target);
+        }
+        if (wWalk > 0.01) {
+          const phase = ((cycle % 1) + 1) % 1;
+          sampleClip(walk, phase * walk.frames, mixed);
+          if (wRun > 0.01) {
+            sampleClip(run, phase * run.frames, layer);
+            mixPose(mixed, layer, wRun, mixed);
+          }
+          mixPose(target, mixed, wWalk, target);
+          if (marker && stepped > 0) {
+            const gait = wRun > 0.5 ? run : walk;
+            passed(gait, (((was % 1) + 1) % 1) * gait.frames, phase * gait.frames, marker);
+          }
+        }
+        state.clip = flying ? 'fly' : wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
+        frame = cycle;
+      } else {
+        const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;
+        now = `${input.kind}:${input.move}@${shown}`;
+        frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
+        sampleClip(c, frame, target);
+        if (steps && turn && input.kind === 'attack') { // (2026-12-13) a blow's track turns it as its feet stand planted (systems/movement.ts): its legs shuffle round as the
+          // turn loop's, matched to the turn as a carried turn is, laid over the blow from its standing pose (so a crouch keeps its height)
+          const turning = Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn);
+          wStep += (turning - wStep) * Math.min(1, 10 * dt);
+          if (wStep > 0.01) {
+            turnCycle += input.turned / (turn.stride || 1);
+            sampleClip(idle, 0, from);
+            sampleClip(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, layer);
+            layPose(target, from, layer, wStep, steps);
+          }
+        } else wStep = 0;
+        if (marker && key === now && frame > lastFrame) passed(c, lastFrame, frame, marker);
+        state.clip = c.name;
+        playing = { clip: c, frame };
+        [wWalk, wRun, wTurn] = [0, 0, 0];
+      }
+      state.frame = frame; state.walk = wWalk; state.run = wRun; state.turn = wTurn;
+      const fresh = time - drawnAt > MODEL_PLAY.stale;
+      if (quiet) { // (the act carries the pose across: a blend from the pose last drawn would lay the change on twice. What is left is how far the old clips had strayed from the pose the act began in: a hand held half a metre out jumped home in a frame, 2026-12-22, Hypnos)
+        if (!fresh) {
+          sampleClip(acting!.clip, 0, from);
+          sampleClip(acting!.clip, acting!.clip.frames, layer);
+          layPose(last, from, layer, 1); // the pose last played, as it would be with all of the act done: in the new clips' own terms
+          copyPose(last, before);
+          take(time, dt, false);
+        }
+        key = now;
+      }
+      const slow = now.startsWith('carried') && now.endsWith(WHOLE) !== key.endsWith(WHOLE) ? leaves : cut; // into an act of the whole body from wherever it stood, or out of it
+      if (!fresh && (now !== key || (!now.startsWith('carried') && frame < lastFrame - 1))) take(time, dt, !slow && now.startsWith('carried') && key.startsWith('carried'), slow, input.kind === 'death'); // a new move, or the same begun again (an act of the whole body is neither a start nor a stop: no bone settles longer into it, 2026-12-23, Yig's coil)
+      else if (fresh) blendAt = -Infinity;
+      key = now;
+      lastFrame = frame;
+      copyPose(target, out);
+      const t = time - blendAt;
+      if (t < blendFor) {
+        for (let b = 0; b < n; b++) {
+          const angle = decayAt(decays[b], t);
+          if (angle <= 1e-6) continue;
+          const [s, c, o] = [Math.sin(angle / 2), Math.cos(angle / 2), b * 4];
+          const [dx, dy, dz] = [axes[b * 3] * s, axes[b * 3 + 1] * s, axes[b * 3 + 2] * s];
+          const [x, y, z, w] = [out.rot[o], out.rot[o + 1], out.rot[o + 2], out.rot[o + 3]];
+          out.rot[o] = c * x + dx * w + dy * z - dz * y;
+          out.rot[o + 1] = c * y - dx * z + dy * w + dz * x;
+          out.rot[o + 2] = c * z + dx * y - dy * x + dz * w;
+          out.rot[o + 3] = c * w - dx * x - dy * y - dz * z;
+        }
+        const left = decayAt(slideDecay, t);
+        if (left > 0) {
+          for (let i = 0; i < n * 3; i++) out.pos[i] += slide[i] * left;
+          for (let i = 0; i < n * 3; i++) out.scl[i] += slide[n * 3 + i] * left;
+          for (let i = 0; i < MORPHS_MOST; i++) out.morph[i] += slide[n * 6 + i] * left;
+        }
+      }
+      copyPose(last, before);
+      copyPose(out, last);
+      if (stoop) { // stooped: down into its stoop's loop over whatever plays, and up out of it again when the simulation lets it rise
+        const [down, up] = stoopSeconds(stoop);
+        bowed = input.kind === 'death' ? 0 : Math.min(1, Math.max(0, bowed + (input.stoop ? dt / down : -dt / up)));
+        if (bowed > 0) {
+          sampleClip(stoop, (time * 60) % stoop.frames, layer);
+          mixPose(out, layer, bowed * bowed * (3 - 2 * bowed), out);
+        }
+      }
+      if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
+        const age = time - flinch.at;
+        if (age >= MODEL_PLAY.flinch) flinch = null;
+        else {
+          sampleClip(flinch.clip, 0, from);
+          sampleClip(flinch.clip, (age / MODEL_PLAY.flinch) * flinch.clip.frames, layer);
+          layPose(out, from, layer, input.kind === 'reaction' ? 0.4 : 1);
+        }
+      }
+      state.act = null;
+      if (acting) { // an act of its own, laid over whatever plays: on and off quickly, its frames at the game's sixty a second
+        const age = time - acting.at;
+        const f = age * 60;
+        if (f >= acting.clip.frames || input.kind === 'death') acting = null;
+        else if (f >= 0) { // (told before its time, it waits for it)
+          state.act = { clip: acting.clip.name, frame: f };
+          if (marker && f > acting.heard) passed(acting.clip, acting.heard, f, marker); // (2026-12-19: its sounds and its blood, on its own frames: modelMarks.ts)
+          acting.heard = f;
+          if (!comesUp(acting.clip)) {
+            sampleClip(acting.clip, acting.swapped ? acting.clip.frames : 0, from); // (laid over the new phase's clips, what it adds is what it has yet to do)
+            sampleClip(acting.clip, f, layer);
+            layPose(out, from, layer, Math.min(1, age / MODEL_PLAY.act[0], (acting.clip.frames - f) / 60 / MODEL_PLAY.act[1]));
+          }
+        }
+      }
+      const voice = speak && input.kind !== 'death' ? input.voice ?? 0 : 0;
+      if (speak && voice > 0.01) { // its words: the jaw and what goes with them, as loud as the voice is
+        said += dt;
+        sampleClip(speak, 0, from);
+        sampleClip(speak, (said * 60) % speak.frames, layer);
+        layPose(out, from, layer, Math.min(1, voice * MODEL_PLAY.speak));
+      }
+      adrift?.lay(out, acting && state.act ? { clip: acting.clip, frame: state.act.frame } : null, playing, dt);
+      copyPose(drawn, drawnBefore);
+      copyPose(out, drawn);
+      tracker?.lay(out, input.look ?? 0, clipBase(state.clip), input.kind === 'death', dt); // (after `drawn`: a change of clip blends the clips' poses, not the turn)
+      drawnAt = time;
+      return out;
+    },
+  };
+}

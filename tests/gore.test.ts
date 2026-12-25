@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { BLOOD, GORE, GORE_FX, goreOf } from '../src/data/gore';
+import { assetOwner } from '../src/data/modelAssets';
 import { ROSTER_IDS } from '../src/data/roster';
 import { getEntity } from '../src/data/registry';
 import { planCut, reachDown, startPiece, stepPiece, type CutInput } from '../src/render/goreCut';
@@ -35,6 +36,9 @@ describe('each creature\'s gore (data/gore.ts)', () => {
     expect(goreOf('azathoth')).toEqual(['none', 'none']);
     expect(goreOf('shub_niggurath')[0]).toBe('split');
     expect(goreOf('deep_one#eldritch')).toEqual(goreOf('deep_one'));
+    for (const second of ['whisperer_eldritch', 'high_priest_eldritch', 'zkauba_eldritch', 'shoggoth_boss']) expect(goreOf(second), second).toEqual(goreOf(assetOwner(second))); // (asked by its model's file, a second body bled the red of no kind at all: 2026-12-23)
+    expect(goreOf('zkauba_eldritch')).toEqual(['sever', 'pale']);
+    for (const cone of ['yithian', 'yithian_archivist']) expect(goreOf(cone), cone).toEqual(['sever', 'green']); // "deep-greenish ichor" (The Shadow out of Time; the author, 2026-12-24)
   });
 
   it('bleeds no colour that reads as an anomaly hue', () => {

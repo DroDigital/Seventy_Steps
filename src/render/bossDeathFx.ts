@@ -9,7 +9,7 @@
 import type * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
-import { deathMoveAt, deathOf, type DeathCue, type Where } from '../data/bossDeaths';
+import { deathMoveAt, deathOf, moveOfDeath, type DeathCue, type Where } from '../data/bossDeaths';
 import { MATTER, type Matter } from '../data/bossDeathMatter';
 import { dissolved } from '../data/creatureFx';
 import type { SampleSetId } from '../data/samples';
@@ -23,6 +23,7 @@ import { flashLight } from './flashLights';
 import { blaze } from './foeFire';
 import type { GroundFx } from './groundFx';
 import { boltPath } from './lightningPath';
+import { MODEL_STEPS } from './models/modelSteps';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
 import type { PoolFire } from './poolFire';
@@ -136,7 +137,7 @@ export function createBossDeathFx(g: Game, parts: DeathParts): BossDeathFx {
         const fig = parts.figure(id);
         const height = fig ? Math.max(0.5, fig.top - fig.bottom) : c.body.get(id)?.height ?? 2;
         const breadth = parts.painted.get(id) ?? height * 0.5;
-        const m = deathMoveAt(death.move, t, time);
+        const m = deathMoveAt(moveOfDeath(death, MODEL_STEPS.own.has(id)), t, time);
         const from = c.transform.get(g.player.id)?.pos ?? tr.pos;
         const d = Math.hypot(tr.pos.x - from.x, tr.pos.z - from.z) || 1;
         const at = { x: tr.pos.x + ((tr.pos.x - from.x) / d) * m.away * breadth, y: tr.pos.y + (fig?.bottom ?? 0) + m.lift * height, z: tr.pos.z + ((tr.pos.z - from.z) / d) * m.away * breadth };

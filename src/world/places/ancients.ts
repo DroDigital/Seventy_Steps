@@ -12,6 +12,7 @@
 
 import type { V3 } from '../../core/geom';
 import { HOUSE, type House } from '../../data/arenaHouses';
+import type { Seat } from '../enclosure';
 import type { PlaceFn } from '../enclosurePlace';
 import type { Court, Put } from '../placeKit';
 import { bearing, sky } from './common';
@@ -55,6 +56,8 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
 
   // the oddly curved line: nine hexagonal pedestals on an arc that opens as it goes (no conic), from the right of the back round to its left; a Shape on each but the middle one
   const chant: V3[] = [];
+  const seats: Seat[] = []; // (where the Ancient One is drawn as its model, so are they: data/keepingTime.ts)
+  const standsFor = 'ancient_ones';
   for (let i = 0; i < SHAPES; i++) {
     const t = i / (SHAPES - 1);
     const [th, r] = [(105 + 150 * t) * RAD, c.R + 5.4 + 6.2 * t ** 1.7];
@@ -69,9 +72,11 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
     // its head and mitre nod, slowly, in sleep, none in time with another. The Shapes are not of one height.
     const k = 1 + ((i * 3) % 4) * 0.05;
     const [W, H] = [1.3 * k, 5.6 * k];
-    c.built('anc_shape', a, cc, { face: 'in', size: [W, 1.2 * k, H], y: top + 0.31, tint: CLOAK.tint });
+    c.built('anc_shape', a, cc, { face: 'in', size: [W, 1.2 * k, H], y: top + 0.31, tint: CLOAK.tint, standsFor });
     const [ua, uc] = [-Math.cos(th), -Math.sin(th)]; // (its front, toward the centre)
     const [sa, sc] = [a + 0.92 * W * uc + 0.62 * W * ua, cc - 0.92 * W * ua + 0.62 * W * uc]; // where its sceptre stands
+    const at = sky(c, a, cc, top + 0.31);
+    seats.push({ of: standsFor, at, yaw: Math.atan2(c.s.x - at.x, c.s.z - at.z), size: 1.74 + ((i * 3) % 4) * 0.072 });
     chant.push(sky(c, sa, sc, top + 0.31 + H * 1.18 + 0.62));
   }
   // the quasi-sphere, hung before the vacant pedestal where the Guide held it
@@ -121,5 +126,5 @@ export const ancients: PlaceFn = (c: Court, h: House) => {
   // the chant: a light goes from sceptre to sceptre along the line, and the sphere takes it and pulses
   const glint = { shape: 'ring', count: 2, size: [0.7, 1.1], life: [0.9, 1.5], colour: [0.88, 0.92, 1], alpha: 0.8, glow: true } as const;
   const signals = [{ kind: 'chase', at: chant, every: [10, 17], step: 0.5, thread: [0.85, 0.9, 1], core: [1, 1, 1], width: 0.25, puff: glint, last: { ...glint, shape: 'spark', count: 40, size: [0.15, 0.3] as const, life: [1.4, 2.4] as const, colour: [0.6, 1, 0.82] as const, spread: 4, rise: 0.6, at: sky(c, qa, 0, qy + 1.3) } }] as const;
-  return { outline: [verts[5]!, ...verts.slice(0, 5)].map(([a, cc]) => [a, cc] as [number, number]), ahead: G, outer: 16, signals, fogHeight: 4 };
+  return { outline: [verts[5]!, ...verts.slice(0, 5)].map(([a, cc]) => [a, cc] as [number, number]), ahead: G, outer: 16, signals, seats, fogHeight: 4 };
 };

@@ -1,3 +1,4 @@
+import { ALERT } from '../src/data/alertTuning';
 import { describe, expect, it } from 'vitest';
 import { BOSS_JOURNEY_HEALTH, JOURNEY_REFERENCE } from '../src/data/ngPlusTuning';
 import { CTHULHU, REALITY } from '../src/data/tuning';
@@ -38,8 +39,9 @@ describe('special encounter objectives on every important journey', () => {
       steps(g, 1);
       const ship = fight.props.find((e) => g.ecs.c.prop.get(e)?.kind === 'ship')!;
       expect(ship).toBeDefined();
+      steps(g, ALERT.arrive + 1); // (she steams in out of the fog)
       const p = g.ecs.c.transform.get(ship)!.pos;
-      place(g, g.player.id, p.x, p.z, 0);
+      place(g, g.player.id, p.x + 4, p.z, 0);
       expect(fightAction(g)?.label).toBe("take the Alert's helm");
       const deaths = record(g, 'Died');
       fightAction(g)!.run();

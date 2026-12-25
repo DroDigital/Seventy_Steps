@@ -18,6 +18,7 @@ import { gunAction } from './gun';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
+import { strikeAt } from './stance';
 
 export const inWindow = (w: Window | undefined, frame: number): boolean =>
   w !== undefined && frame >= w[0] && frame < w[1];
@@ -48,8 +49,9 @@ export function assistTarget(g: Game, from: V3, yaw: number, shot: boolean): V3 
   let best: V3 | undefined;
   let bestD = Infinity;
   for (const t of targetsOf(g, g.player.id)) {
-    const p = g.ecs.c.transform.get(t)!.pos;
-    const d = Math.hypot(p.x - from.x, p.z - from.z) - (g.ecs.c.body.get(t)?.radius ?? 0);
+    const at = strikeAt(g, t, from); // (a colossus with a model: its nearest part, stance.ts)
+    if (!at) continue;
+    const [p, d] = [{ x: at.x, y: from.y, z: at.z }, at.gap];
     if (d > range || d >= bestD) continue;
     if (Math.abs(wrapAngle(yawOf(p.x - from.x, p.z - from.z) - yaw)) > (arc * Math.PI) / 180) continue;
     [best, bestD] = [p, d];
@@ -112,7 +114,7 @@ const walking = (g: Game): boolean => {
 };
 
 /** Calls the move off; a chain begins afresh after it. */
-function callOff(a: Actor): void {
+export function callOff(a: Actor): void {
   Object.assign(a, { move: null, frame: 0, last: null });
   a.hits.clear();
 }
@@ -154,7 +156,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
 
   const tr = transform.get(id)!;
   if (moving) a.dir = { x: m.vx / speed, z: m.vz / speed };
-  const target = g.lock.target === null ? undefined : transform.get(g.lock.target)?.pos;
+  const target = g.lock.target === null ? undefined : (strikeAt(g, g.lock.target, transform.get(id)!.pos) ?? undefined); // (a colossus with a model: its nearest part, stance.ts)
   if (move === 'backstep') return;
   if (move === 'roll') {
     if (!target) tr.yaw = yawOf(a.dir.x, a.dir.z);
