@@ -1,4 +1,4 @@
-/** What the cutscenes show: each horror's arrival and fall captions and the lines it says, the wake's words, and each ending's words in German. */
+/** What the cutscenes show: each horror's arrival, changes of phase and fall captions and the lines it says, the wake's words, and each ending's words in German. */
 
 import type { StoryTable } from '..';
 
@@ -10,74 +10,98 @@ export const DE_SCENES: StoryTable = {
   shoggoth: {
     "Tekeli-li! Tekeli-li!": "Tekeli-li! Tekeli-li!",
     "The tunnel is moving.": "Der Tunnel bewegt sich.",
+    "It is making new eyes. They all find you.": "Es macht sich neue Augen. Sie finden euch alle.",
   },
   flying_polyp: {
     "The air is whistling. There is nothing there to whistle.": "Die Luft pfeift. Da ist nichts, das pfeifen könnte.",
     "Every flame in the room leans away.": "Jede Flamme im Raum neigt sich fort.",
+    "The whistling comes from both sides of you now.": "Das Pfeifen kommt jetzt von beiden Seiten.",
   },
   colour_out_of_space: {
     "It is a colour. It is not any of the colours.": "Es ist eine Farbe. Es ist keine der Farben.",
     "It goes up out of the well. What is left is grey.": "Es steigt aus dem Brunnen auf. Was bleibt, ist grau.",
+    "It flares stronger, and weaves itself into shapes.": "Es lodert stärker auf und webt sich zu Gestalten.",
   },
   wilbur_whateley: {
     "I came for the book... and I'll have it. The hills are waiting on me.": "Ich kam wegen des Buches ... und ich werde es haben. Die Hügel warten auf mich.",
     "Yog-Sothoth... Father... I was not done.": "Yog-Sothoth ... Vater ... Ich war nicht fertig.",
+    "The coat was holding something in.": "Der Mantel hat etwas zurückgehalten.",
   },
   dunwich_horror: {
     "Help... Help! Father! Father! Yog-Sothoth!": "Hilfe ... Hilfe! Vater! Vater! Yog-Sothoth!",
+    "There is nothing there. It is as big as a barn.": "Da ist nichts. Es ist so groß wie eine Scheune.",
+    "It is calling out. It is calling for its father.": "Es ruft. Es ruft nach seinem Vater.",
   },
   keziah_mason: {
     "The corners of the room do not agree.": "Die Ecken des Raums sind sich nicht einig.",
     "Come into my corner, child. There are angles here you have not learned.": "Komm in meine Ecke, Kind. Hier gibt es Winkel, die du noch nicht gelernt hast.",
     "Brown Jenkin will weep for me. The Black Man will not.": "Brown Jenkin wird um mich weinen. Der Schwarze Mann nicht.",
+    "A crooked knife, and a pale bowl to go under it.": "Ein krummes Messer, und eine fahle Schale darunter.",
+  },
+  brown_jenkin: {
+    "A loathsome titter, and not in any beast's voice.": "Ein widerwärtiges Kichern, und nicht mit der Stimme eines Tiers.",
   },
   black_man: {
     "The book is open. Sign it, sleeper... and every corner in the world is yours.": "Das Buch ist offen. Unterschreib, Schläfer ... und jede Ecke der Welt gehört dir.",
     "Unsigned. The book will keep your page.": "Nicht unterschrieben. Das Buch hält deine Seite frei.",
+    "He only points. There is a line left in the book.": "Er deutet nur. Im Buch ist noch eine Zeile frei.",
   },
   joseph_curwen: {
     "You should have stayed in your bed. I do not suffer the curious.": "Du hättest in deinem Bett bleiben sollen. Ich dulde keine Neugierigen.",
     "You cannot unmake what has already died. I was dust before you were born.": "Du kannst nicht vernichten, was schon gestorben ist. Ich war Staub, bevor du geboren wurdest.",
+    "Do not call up any that you cannot put down.": "Ruf keinen herauf, den du nicht wieder bannen kannst.",
+    "A fine dust falls from his cuffs. It is blue-grey.": "Feiner Staub rieselt aus seinen Manschetten. Er ist blaugrau.",
   },
   simon_orne: {
     "Orne? Yes. Or Jedediah. The name hardly matters. The face is borrowed in any case.": "Orne? Ja. Oder Jedediah. Der Name tut kaum etwas zur Sache. Das Gesicht ist ohnehin geliehen.",
     "Another name gone. I shall find another.": "Wieder ein Name dahin. Ich werde einen anderen finden.",
+    "A handful of salts. It was somebody, once.": "Eine Handvoll Salze. Das war einmal jemand.",
   },
   edward_hutchinson: {
     "Barons write to me from Transylvania. I wonder what they would make of you.": "Barone schreiben mir aus Transsilvanien. Ich frage mich, was sie von dir hielten.",
     "Gather my ashes, if you dare. I have risen from less.": "Sammle meine Asche, wenn du es wagst. Ich bin aus Geringerem auferstanden.",
+    "The light between his hands is another colour now.": "Das Licht zwischen seinen Händen hat nun eine andere Farbe.",
   },
   ephraim_waite: {
     "Do not look for Asenath. She is only where I live now.": "Such nicht nach Asenath. Sie ist nur noch der Ort, an dem ich jetzt wohne.",
     "She was always stronger than I thought... give her back her name.": "Sie war immer stärker, als ich dachte ... gib ihr ihren Namen zurück.",
+    "An old man is looking out of her eyes.": "Ein alter Mann blickt aus ihren Augen.",
   },
   haunter_of_the_dark: {
     "The lamps are going out, one by one.": "Die Lampen gehen aus, eine nach der anderen.",
     "The lamps come back, one by one.": "Die Lampen kehren zurück, eine nach der anderen.",
+    "Titan blur; black wings; the three-lobed burning eye.": "Titanischer Schemen; schwarze Schwingen; das dreilappige brennende Auge.",
   },
   whisperer: {
     "Come in... come in. Would you like to see the stars?": "Komm herein ... komm herein. Möchtest du die Sterne sehen?",
     "There was never a man in the chair. Only the voice.": "Im Sessel saß nie ein Mann. Nur die Stimme.",
+    "It was not Akeley in the chair.": "Das im Sessel war nicht Akeley.",
   },
   the_hound: {
     "Something is baying on the moor.": "Etwas bellt im Moor.",
     "It has followed you the whole way.": "Es ist euch den ganzen Weg gefolgt.",
+    "A deep, sardonic bay, and a beating of wings.": "Ein tiefes, höhnisches Bellen, und ein Schlagen von Flügeln.",
   },
   the_unnamable: {
     "It was never given a name.": "Es bekam nie einen Namen.",
     "The attic has been holding its breath.": "Der Dachboden hat den Atem angehalten.",
+    "There are eyes in it, and a blemish.": "Es sind Augen darin, und ein Makel.",
   },
   shunned_house_entity: {
     "The mould on the cellar floor is the shape of a man.": "Der Schimmel auf dem Kellerboden hat die Gestalt eines Mannes.",
     "It is warm in here. Nothing here should be warm.": "Es ist warm hier drin. Nichts hier dürfte warm sein.",
+    "Something under the floor has moved its elbow.": "Etwas unter dem Boden hat den Ellbogen bewegt.",
   },
   lilith: {
     "Kneel, little sleeper. The cellar has been waiting for a bride.": "Knie nieder, kleiner Schläfer. Der Keller hat auf eine Braut gewartet.",
     "Even darkness has a door. I go home.": "Selbst die Finsternis hat eine Tür. Ich gehe heim.",
+    "She titters, and is taller, and is all wings.": "Sie kichert, und ist größer, und ist ganz Flügel.",
   },
   zann_window_thing: {
     "A window on no street of this world.": "Ein Fenster zu keiner Straße dieser Welt.",
     "The viol is playing somewhere, very fast.": "Irgendwo spielt die Viola, sehr schnell.",
+    "Far down in the dark, someone is keeping time.": "Tief unten im Dunkel hält jemand den Takt.",
+    "It is Erich Zann. His eyes are open.": "Es ist Erich Zann. Seine Augen sind offen.",
   },
   voice_in_the_tomb: {
     "You fool. He is dead... and you are still listening.": "Du Narr. Er ist tot ... und du hörst noch immer zu.",
@@ -86,133 +110,172 @@ export const DE_SCENES: StoryTable = {
   high_priest: {
     "The piping comes from behind the mask.": "Das Pfeifen kommt hinter der Maske hervor.",
     "Do not ask what the silk hides.": "Fragt nicht, was die Seide verbirgt.",
+    "The silk slides off. It was not worn by a man.": "Die Seide gleitet herab. Es war kein Mensch, der sie trug.",
+    "It has a little clay lamp, and it lights it.": "Es hat eine kleine Tonlampe, und es zündet sie an.",
   },
   colossus_pyramids: {
     "It is the hands you see first.": "Die Hände seht ihr zuerst.",
     "The mummies are only its servants.": "Die Mumien sind nur seine Diener.",
     "It goes back under the sand.": "Es kehrt unter den Sand zurück.",
+    "What came out for the offerings was only its paw.": "Was die Opfergaben holte, war nur seine Pranke.",
   },
   martins_beach_horror: {
     "The tide has gone out further than it should.": "Die Flut ist weiter hinausgegangen, als sie sollte.",
     "Something is coming in with it.": "Etwas kommt mit ihr herein.",
+    "The moon goes under. The hawser goes taut.": "Der Mond verschwindet. Die Trosse strafft sich.",
   },
   dr_munoz: {
     "Forgive the cold, señor. The warm air is poison to me... and to what I keep.": "Verzeihen Sie die Kälte, Señor. Die warme Luft ist Gift für mich ... und für das, was ich bewahre.",
     "The cold is failing. Open the windows. It does not matter now.": "Die Kälte versagt. Öffnen Sie die Fenster. Es spielt jetzt keine Rolle mehr.",
+    "The pump has stopped.": "Die Pumpe steht still.",
   },
   charles_le_sorcier: {
     "My line was cursed in this house. Yours is only beginning.": "Mein Geschlecht wurde in diesem Haus verflucht. Deines beginnt erst.",
     "It is done. Six hundred years... and it is done.": "Es ist vollbracht. Sechshundert Jahre ... und es ist vollbracht.",
+    "Six hundred years, and the elixir is failing him.": "Sechshundert Jahre, und das Elixier lässt ihn im Stich.",
   },
   medusa_gorgon: {
     "Look at me, darling. Everyone does, in the end.": "Sieh mich an, Liebling. Das tun am Ende alle.",
     "My hair... is still. How strange. It has never been still.": "Mein Haar ... ist still. Wie seltsam. Es war noch nie still.",
+    "Her hair is moving. There is no wind.": "Ihr Haar bewegt sich. Es weht kein Wind.",
   },
   hypnos: {
     "Sleep is the only country I ever wanted. Come... and I will show you the border.": "Der Schlaf ist das einzige Land, das ich je wollte. Komm ... und ich zeige dir die Grenze.",
     "Do not wake me. I have seen what waits for those who do.": "Weck mich nicht. Ich habe gesehen, was die erwartet, die es tun.",
+    "Somewhere, a clock is striking. It is not in this room.": "Irgendwo schlägt eine Uhr. Sie ist nicht in diesem Zimmer.",
   },
   the_outsider: {
     "Something is climbing up out of the dark.": "Etwas klettert aus dem Dunkel herauf.",
     "It has been alone a very long time.": "Es ist sehr lange allein gewesen.",
+    "It lifts its hand when you would lift yours.": "Es hebt die Hand, als ihr die eure heben wollt.",
   },
   terrible_old_man: {
     "Mind the bottles, stranger. They have opinions about thieves.": "Achte auf die Flaschen, Fremder. Sie haben eine Meinung über Diebe.",
     "Tell the bottles... I kept my word.": "Sag den Flaschen ... ich habe mein Wort gehalten.",
+    "He was a sea-captain once. He remembers how to stand.": "Er war einst Kapitän zur See. Er weiß noch, wie man steht.",
   },
   zkauba: {
     "This body is borrowed, and so is this tongue. I am of Yaddith. You are of less.": "Dieser Leib ist geliehen, und diese Zunge auch. Ich bin von Yaddith. Du bist von Geringerem.",
     "Yaddith will wonder... where its wizard has gone.": "Yaddith wird sich fragen ... wohin sein Zauberer gegangen ist.",
+    "The face was wax. The mittens were for claws.": "Das Gesicht war Wachs. Die Fäustlinge waren für Klauen.",
   },
   cthulhu: {
     "The angles are wrong.": "Die Winkel sind falsch.",
     "The great door opens.": "Die große Tür öffnet sich.",
     "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn.": "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn.",
     "I will dream you... again.": "Ich werde dich träumen ... wieder.",
+    "The folded wings come away, and there is no sky.": "Die gefalteten Schwingen lösen sich, und es gibt keinen Himmel.",
+    "The stones give way under him. He does not.": "Die Steine geben unter ihm nach. Er nicht.",
   },
   father_dagon: {
     "The sea has come up into the temple.": "Das Meer ist in den Tempel heraufgekommen.",
     "Come down, little land-thing. The water is warm. The water is always warm.": "Komm herab, kleines Landding. Das Wasser ist warm. Das Wasser ist immer warm.",
     "The Reef remembers. The Reef will rise.": "Das Riff erinnert sich. Das Riff wird sich erheben.",
+    "Only a slight churning marks its rise.": "Nur ein leichtes Brodeln verrät sein Aufsteigen.",
   },
   mother_hydra: {
     "My children are singing for you. Listen. They are so hungry.": "Meine Kinder singen für dich. Hör zu. Sie sind so hungrig.",
     "My children... go down without me.": "Meine Kinder ... gehen ohne mich hinab.",
+    "There is more of her than there was.": "Es ist mehr von ihr da als zuvor.",
   },
   hastur: {
     "You have heard the name. Do not say it again.": "Du hast den Namen gehört. Sprich ihn nicht noch einmal.",
     "Have you seen the Yellow Sign? Have you seen it?": "Hast du das Gelbe Zeichen gesehen? Hast du es gesehen?",
     "Carcosa... will take me back.": "Carcosa ... wird mich zurücknehmen.",
+    "No mask? No mask!": "Keine Maske? Keine Maske!",
+    "Where flap the tatters of the King.": "Wo die Fetzen des Königs flattern.",
   },
   tsathoggua: {
     "Who wakes the old toad? I was sleeping so well.": "Wer weckt die alte Kröte? Ich schlief so gut.",
     "I will sleep again... sleep is all I ever wanted.": "Ich werde wieder schlafen ... Schlaf ist alles, was ich je wollte.",
+    "The dark on the floor gets up.": "Das Dunkel auf dem Boden steht auf.",
+    "Now he is awake. He had not troubled to be, before.": "Jetzt ist er wach. Bisher war es ihm die Mühe nicht wert.",
   },
   ghatanothoa: {
     "The mountain is looking at you.": "Der Berg sieht euch an.",
     "Keep the stone between you and its eyes.": "Haltet den Stein zwischen euch und seinen Augen.",
     "The mountain’s eyes close.": "Die Augen des Berges schließen sich.",
+    "The lids are dragged wide. Do not meet them.": "Die Lider werden aufgezerrt. Seht nicht hin.",
   },
   rhan_tegoth: {
     "It has sat on its ivory throne since before the ice.": "Es sitzt seit vor dem Eis auf seinem elfenbeinernen Thron.",
     "It has waited a long time to be fed.": "Es hat lange darauf gewartet, gefüttert zu werden.",
+    "It has fed. The hide it holds is flat, and bloodless.": "Es hat gefressen. Der Balg, den es hält, ist flach und blutleer.",
   },
   yig: {
     "The grass is moving. It is not the wind.": "Das Gras bewegt sich. Es ist nicht der Wind.",
     "He forgives nothing done to a snake.": "Er vergibt nichts, was einer Schlange angetan wird.",
     "The grass goes still.": "Das Gras wird still.",
+    "The rattling is in the grass, all round you.": "Das Rasseln ist im Gras, rings um euch.",
   },
   bokrug: {
     "The lake of Ib has gone perfectly still.": "Der See von Ib ist vollkommen still geworden.",
     "Something very old is coming up through the green.": "Etwas sehr Altes steigt durch das Grün herauf.",
+    "The green stone idol of Ib opens its mouth.": "Das grüne Steinidol von Ib öffnet das Maul.",
   },
   nug: {
     "The mound is breathing.": "Der Hügel atmet.",
     "There are two of them.": "Es sind zwei.",
+    "The mound breathes in, and does not breathe out.": "Der Hügel atmet ein, und er atmet nicht aus.",
   },
   yeb: {
     "Something answers from the far side of the mound.": "Etwas antwortet von der anderen Seite des Hügels.",
     "It has always had a twin.": "Es hatte immer einen Zwilling.",
+    "It has shut its eye. It has not stopped looking.": "Es hat sein Auge geschlossen. Es sieht noch immer her.",
   },
   great_ones: {
     "We have danced on Kadath since before your kind had names. You are too late to stop the dance.": "Wir tanzen auf Kadath, seit deine Art Namen hat. Du kommst zu spät, um den Tanz aufzuhalten.",
     "We go home... to Kadath.": "Wir gehen heim ... nach Kadath.",
+    "It is falling into the sky.": "Es fällt in den Himmel.",
   },
   azathoth: {
     "It does not see you. It does not need to.": "Es sieht euch nicht. Es muss nicht.",
     "The flutes grow thin.": "Die Flöten werden dünn.",
+    "The drums are not muffled any more.": "Die Trommeln sind nicht mehr gedämpft.",
+    "Every mouth of it is open at once.": "Alle seine Münder stehen zugleich offen.",
+    "The flute has stopped.": "Die Flöte ist verstummt.",
   },
   daemon_pipers: {
     "Thin, monotonous piping, from nowhere.": "Dünnes, eintöniges Pfeifen, von nirgendwo.",
     "The dance has not stopped. It is not going to.": "Der Tanz hat nicht aufgehört. Er wird es nicht.",
+    "Two flutes. They have fallen into step.": "Zwei Flöten. Sie sind in Gleichschritt gefallen.",
   },
   other_gods: {
     "The cloud on Hatheg-Kla is dancing.": "Die Wolke auf dem Hatheg-Kla tanzt.",
     "Pipes, very far off, and out of time.": "Flöten, sehr fern, und aus dem Takt.",
+    "The dance has stopped, on one lifted foot.": "Der Tanz hat innegehalten, auf einem erhobenen Fuß.",
   },
   yog_sothoth: {
     "Past, present, future: all are one.": "Vergangenheit, Gegenwart, Zukunft: Alle sind eins.",
     "I am the gate. I am the key, and the guardian of the gate. Past, present, future... all are one in me.": "Ich bin das Tor. Ich bin der Schlüssel und der Hüter des Tores. Vergangenheit, Gegenwart, Zukunft ... alle sind eins in mir.",
     "The gate closes. The key turns. I am not finished.": "Das Tor schließt sich. Der Schlüssel dreht sich. Ich bin nicht fertig.",
+    "Yog-Sothoth is the gate, and the gate is open.": "Yog-Sothoth ist das Tor, und das Tor ist offen.",
+    "Past, present, future: all are one in it.": "Vergangenheit, Gegenwart, Zukunft: In ihm sind alle eins.",
   },
   umr_at_tawil: {
     "I am 'Umr at-Tawil... the Prolonged of Life. Few who pass this way know me.": "Ich bin 'Umr at-Tawil ... der Langlebige. Wenige, die diesen Weg gehen, kennen mich.",
     "Then I stand aside. The veil is yours to lift.": "Dann trete ich beiseite. Den Schleier zu heben ist an dir.",
+    "The sphere is awake, and the floor is not there.": "Die Sphäre ist wach, und der Boden ist nicht da.",
+    "He lets go of the sphere. It does not fall.": "Er lässt die Sphäre los. Sie fällt nicht.",
   },
   ancient_ones: {
     "The Gate stands open, and nothing comes through it.": "Das Tor steht offen, und nichts kommt hindurch.",
     "What waits on the far side has always waited.": "Was auf der anderen Seite wartet, hat immer gewartet.",
+    "It has gone to sleep. So have the rest of them.": "Es ist eingeschlafen. Und die anderen mit ihm.",
   },
   shub_niggurath: {
     "The forest is breathing.": "Der Wald atmet.",
     "Iä! Shub-Niggurath! The Black Goat of the Woods... with a Thousand Young!": "Iä! Shub-Niggurath! Die Schwarze Ziege der Wälder ... mit den Tausend Jungen!",
     "My young will bury you all... in time.": "Meine Jungen werden euch alle begraben ... mit der Zeit.",
+    "The bleating stops. Then all of her turns over.": "Das Blöken verstummt. Dann wälzt sich alles an ihr herum.",
   },
   nyarlathotep: {
     "A tall man, with the young face of a Pharaoh.": "Ein hochgewachsener Mann mit dem jungen Gesicht eines Pharaos.",
     "He has been buying instruments again.": "Er hat wieder Instrumente gekauft.",
     "Ah. You came. I did so hope you would.": "Ah. Du bist gekommen. Ich hatte so gehofft, dass du kommst.",
     "Every ending is a door, little sleeper. I shall be waiting on the other side.": "Jedes Ende ist eine Tür, kleiner Schläfer. Ich werde auf der anderen Seite warten.",
+    "He is showing you this hall, and somebody standing in it.": "Er zeigt euch diesen Saal, und jemanden, der darin steht.",
+    "He takes off his face. There is no head behind it.": "Er nimmt sein Gesicht ab. Dahinter ist kein Kopf.",
   },
   seal: {
     "The piping has stopped. You outlasted it, and now the whole dark is holding its breath, waiting to hear what you will ask of it.": "Das Pfeifen hat aufgehört. Ihr habt es überdauert, und nun hält das ganze Dunkel den Atem an und wartet zu hören, was ihr von ihm verlangt.",

@@ -53,7 +53,7 @@ export async function fight(page, s, take) {
       stage.put(q.x - Math.sin(to) * far, q.z - Math.cos(to) * far, to);
       const [mine, its] = [c.health.get(g.player.id), c.health.get(e)];
       mine.hp = Math.round(mine.max * (0.85 - (0.5 * i) / takes));
-      its.hp = Math.round(its.max * (0.88 - (0.5 * i) / takes));
+      its.hp = Math.round(its.max * (0.92 - (0.15 * i) / takes)); // (never so low that its phase changes: that has a scene of its own)
       aim();
       await stage.run(0.6, 1000 / 60);
       aim();

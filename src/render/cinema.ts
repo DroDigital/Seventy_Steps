@@ -5,6 +5,7 @@
  * fades, sounds and bursts (ui/cinemaUi.ts, audio, particles). One plays at a time, the rest wait.
  * Esc, Enter (either), Space or the interact key (E), or the pad's A, B or Start, skips it, fading to black first; except while
  * it waits on an act: then E or A does the act and the line resumes on that word; B, Start, Esc, Enter and Space still skip.
+ * A `firm` scene (a horror's change of phase, the first time it is seen) is not skipped by anything, and shows no hint that it could be.
  * Esc is heard here rather than by the pause menu, and so is the mouse being let go. A scene
  * refused (the setting off) resolves at once, so what follows it, an ending's card, never waits.
  */
@@ -228,7 +229,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
   };
 
   const skip = (): void => {
-    if (!run || run.skipAt !== null || run.t < GRACE) return;
+    if (!run || run.scene.firm || run.skipAt !== null || run.t < GRACE) return;
     for (const b of run.scene.beats) if (b.act) run.done.add(b.at); // the fade must not stop on another act
     run.wait = null;
     ui.ask?.(null);
@@ -294,7 +295,7 @@ export function createCinema(g: Game, ui: CinemaUi, audio: GameAudio, particles:
           ui.holdCaption?.(true);
         }
       }
-      if (!r.hinted && r.t > HINT_AT && r.skipAt === null) {
+      if (!r.hinted && !r.scene.firm && r.t > HINT_AT && r.skipAt === null) {
         r.hinted = true;
         ui.hint(true);
       }

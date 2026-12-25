@@ -55,6 +55,7 @@ export const platformsOf = (f: Fight): XZ[] => [{ x: f.arena.x, z: f.arena.z }, 
 export const platformsShown = (g: Game): boolean => g.mind.insight >= REALITY.platformInsight;
 
 const reconnect: HookStep = (g, fights) => {
+  if (g.cutscene) return; // (nobody is moved under a scene's lens)
   const tr = g.ecs.c.transform.get(g.player.id)!;
   for (const [e, f] of fights) {
     const [dx, dz] = [tr.pos.x - f.arena.x, tr.pos.z - f.arena.z];
@@ -74,7 +75,7 @@ const reconnect: HookStep = (g, fights) => {
 
 const darkness: HookStep = (g, fights) => {
   const unlit = engagedFights(g).some(([, f]) => hooksOf(f).includes('light_dependency') && !lampsOf(g, f).some((l) => g.ecs.c.prop.get(l)!.lit));
-  g.reality.darkness = approach(g.reality.darkness, fights.length || g.reality.dark > 0 || unlit ? 1 : 0);
+  g.reality.darkness = approach(g.reality.darkness, !g.cutscene && (fights.length || g.reality.dark > 0 || unlit) ? 1 : 0); // (a change of phase is seen before the light fails: it comes down as the scene lifts)
 };
 
 const flood: HookStep = (g, fights) => {
@@ -124,6 +125,7 @@ const petrify: HookStep = (g, fights) => {
 const wasLit = new WeakMap<Fight, boolean>(); // (a cue to its body only, not kept in a save)
 
 const lightBound: HookStep = (g, fights) => {
+  if (g.cutscene) return; // (it is not burnt behind a scene)
   for (const [e, f] of fights) {
     const h = g.ecs.c.health.get(e)!;
     const lit = litNear(g, f, e);
