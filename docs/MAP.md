@@ -873,4 +873,6 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-25, the picture held behind a menu: `render/heldPicture.ts` (what may leave the world undrawn), `render/pipeline.ts` `soften` and `again`, `render/present.ts` and its shader (the softening); `ui/pauseLedger.ts` `keepWarm`;
   `tests/heldPicture.test.ts`. One first drawn while kneeling is down already: `render/actorViews.ts`; `tests/kneelTravel.test.ts`.
 - 2026-12-25, the maps as a survey on vellum: `ui/mapArt.ts` (the order a sheet is made in, a piece at a time), `ui/mapGround.ts` (the land's form, its washes, contours and shore), `ui/mapSurvey.ts` (roads, houses, walls,
-  the dungeons' plans), `ui/mapStamps.ts` (the signs of what grows and stands), `ui/mapFog.ts` (the edge of what is known), `ui/mapPainter.ts` (a view of it, with its marks and names); `tests/mapGround.test.ts`.
+  the dungeons' plans), `ui/mapStamps.ts` (the signs of what grows and stands), `ui/mapFog.ts` (the edge of what is known), `ui/mapPainter.ts` (a view of it, with its marks and names; it asks for the art of what is in view alone, `artFirst`); `tests/mapGround.test.ts`, `tests/mapPainter.test.ts`.
+- 2026-12-26, two mends to the fighting: which enemies keep their distance between shots (`systems/foeChoice.ts` `keepsOff`, `systems/tactics.ts` `bidesAfar`; `tests/foeDistance.test.ts`), and what takes the critical blow into an opening
+  (`systems/combat.ts` `byHand`: no shot, pool, flask or bolt; `tests/openingHeld.test.ts`).

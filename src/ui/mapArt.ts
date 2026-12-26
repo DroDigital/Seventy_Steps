@@ -81,6 +81,16 @@ export function artOf(r: RegionDef): Art {
   return a;
 }
 
+/** Puts the sheets now looked at at the head of the queue, in this order: one asked for earlier and out of sight since waits, and goes on from where it was. */
+export function artFirst(wanted: readonly Art[]): void {
+  if (queue.length < 2) return;
+  const rank = (a: Job): number => (wanted.includes(a) ? wanted.indexOf(a) : wanted.length);
+  queue.sort((a, b) => rank(a) - rank(b));
+}
+
+/** The regions whose art is still to be drawn, the next first. */
+export const artWaiting = (): string[] => queue.map((a) => a.region.id);
+
 /** What is drawn over a region's ground, piece by piece, in the order it is drawn. */
 function pieces(a: Job, ground: Ground): (() => void)[] {
   const { region: r } = a;
