@@ -3,6 +3,7 @@
  * a hall, an arena or a non-player, and their pictures, sounds, blows and cutscenes. See rules/index.ts.
  */
 
+import { OPENING_CAST } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
 import { hasVoice, kept } from './keep.ts';
 
@@ -10,6 +11,8 @@ const entities = kept('entities');
 const arenas = kept('arenas');
 const halls = kept('halls');
 const npcs = kept('npcs');
+/** Who is seen in the demo, if only asleep in its opening. */
+const seen = (id: string): boolean => npcs(id) || (OPENING_CAST as readonly string[]).includes(id);
 const weapons = kept('weapons');
 const achievements = kept('achievements');
 const voices = kept('voices');
@@ -138,7 +141,8 @@ export const rules: readonly PruneRule[] = [
   // the voices: each speaker the demo has a recording of
   { file: 'src/data/speechCast.ts', decl: 'CAST', shape: 'properties', keep: voices },
   // the registries and tables of horrors and people the demo does not keep
-  { file: 'src/render/npcFigures.ts', decl: 'WHO', shape: 'properties', keep: npcs },
+  { file: 'src/render/npcFigures.ts', decl: 'WHO', shape: 'properties', keep: seen },
+  { file: 'src/data/npcLooks.ts', decl: 'NPC_LOOKS', shape: 'properties', keep: seen },
   { file: 'src/systems/seaBosses.ts', decl: 'PARTNER', shape: 'properties', keep: bosses },
   { file: 'src/render/beastStage.ts', decl: 'IN_WATER', shape: 'elements', by: 'self', keep: entities }, // (who rears out of the water on its page of the journal)
   { file: 'src/data/playTuning.ts', decl: 'SEALS', path: ['after'], shape: 'properties', keep: bosses },

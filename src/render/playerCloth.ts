@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { BONES, carryCoat, COAT, COLUMNS, createCoat, dropCoat, LEG, NODES, POINTS, stepCoat, type CoatFrame, type CoatSeat } from './coatCloth';
+import { LAP, lapColumn } from './coatLap';
 import type { Figure } from './figures';
 
 const { clamp, smoothstep } = THREE.MathUtils;
@@ -65,7 +66,7 @@ interface Hung {
 }
 
 /** One solver per actor. Call once after pose blending and placement, never per draw call. `floor`: what he sits on, when he does; `snow`: metres of it over the ground he stands on, whose face his skirts lie on; `striking`: he is in a blow. */
-export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number, striking?: boolean) => void) | undefined {
+export function createPlayerCloth(f: Figure, near = false): ((time: number, paused?: boolean, sheltered?: boolean, floor?: number, snow?: number, striking?: boolean) => void) | undefined {
   const skin = f.skin;
   const coat = skin?.coat;
   if (!skin?.fitted || !coat) return;
@@ -134,8 +135,18 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
 
   const level = [0, 0]; // how far each thigh, right and left, has come up from hanging to lying on a seat
   const within = [new THREE.Matrix4(), new THREE.Matrix4()]; // from the world into each thigh's frame
+  /** ...and as he sits, near a lens: the whole of it laid about his thighs. */
+  function layLap(floor: number): void {
+    for (let top = 0; top < POINTS; top += NODES) {
+      const s = top < POINTS / 2 ? 0 : 1, [leg, knee] = s ? [f.legL, f.kneeL] : [f.legR, f.kneeR];
+      moved.fromArray(cut, 3 * top).applyMatrix4(within[s]);
+      const laid = lapColumn(moved, (top / NODES) % COLUMNS, s ? 1 : -1, cloth.down.subarray(top, top + NODES), leg, knee, leg.matrixWorld.elements[13] - floor);
+      for (let k = 1; k < NODES; k++) point.copy(laid[k]).applyMatrix4(leg.matrixWorld).toArray(cut, 3 * (top + k));
+    }
+  }
+
   /** Where the cut has the cloth, and where his legs are, now. */
-  function measure(seated: boolean): void {
+  function measure(seated: boolean, floor?: number): void {
     f.root.updateWorldMatrix(true, true);
     const { rest } = coat!;
     if (seated)
@@ -163,10 +174,12 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
       }
       point.applyMatrix4(k ? f.body.matrixWorld : f.torso.matrixWorld).toArray(cut, 3 * i); // (the top row goes with the belt)
     }
+    if (seated && near) layLap(floor!);
     const hips = f.body.matrixWorld.elements;
     hipsDown.set(-hips[4], -hips[5], -hips[6]).normalize();
     // upright it falls down; heels over head the turn he is in throws it along his legs, or it would hang about his ears and be about his waist when he is up again
-    axis.set(0, -1, 0).lerp(hipsDown, smoothstep(1 + hipsDown.y, 0.12, 0.6)).normalize().toArray(fall);
+    // (in a film nobody goes over: on one who lies there it lies drawn down over his legs, and rests on them)
+    axis.set(0, -1, 0).lerp(hipsDown, (near ? LAP.drawn : 1) * smoothstep(1 + hipsDown.y, 0.12, 0.6)).normalize().toArray(fall);
     LEGS.forEach((l, i) => {
       const to = i * LEG;
       const [from, end] = [f[l.from].matrixWorld, f[l.to].matrixWorld];
@@ -192,7 +205,7 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     const dt = time - timeWas;
     if (dt === 0) return;
     timeWas = time;
-    measure(floor !== undefined);
+    measure(floor !== undefined, floor);
     frame.seat = floor === undefined ? undefined : seat;
     if (frame.seat) {
       const m = f.root.matrixWorld.elements, flat = Math.hypot(m[8], m[10]) || 1;
@@ -205,6 +218,7 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
         seat.under[i] = Number(tails[i] * up > 0.5);
         if (i % NODES === 2) seat.sat[i] = tails[i] * up ** 6;
         else if (i % NODES === 1 && front[i] > 0.5) seat.sat[i] = up ** 6; // (and the crease of his lap)
+        if (near && i % NODES) seat.sat[i] = Math.max(seat.sat[i], LAP.held * up);
       }
     }
     frame.floor = (floor ?? f.root.matrixWorld.elements[13] + snow) + 0.012;

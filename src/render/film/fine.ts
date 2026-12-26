@@ -1,0 +1,87 @@
+/**
+ * The films' fine materials (2026-12-25; data/filmMatter.ts, tools/film/materials.py): what a room is made of, seen from a hand's breadth. Each is the world's own
+ * material (so the same lamps, shadows, bloom and air are on it as on the people) with a picture of its colour and one of its surface, both read smoothly where the
+ * world's textures are read by the texel. The pictures come as files, are asked for when a set first wears them, and are waited for before a film begins. Render only.
+ */
+
+import * as THREE from 'three';
+import { FINE, GRAIN, type FineLook, type FineName, type GrainName } from '../../data/filmMatter';
+import { createWorldMaterial } from '../worldMaterial';
+
+const pictures = new Map<string, THREE.Texture>();
+const coming = new Set<Promise<void>>();
+const WITH_ALPHA = new Set(['hand.form', 'glove.form']); // (a picture of four numbers a texel)
+
+/** One of the films' pictures (public/film), by its name; `blank`: what it is until its file has come. */
+export function finePicture(file: string, blank: readonly [number, number, number]): THREE.Texture {
+  let t = pictures.get(file);
+  if (t) return t;
+  const canvas = document.createElement('canvas'); // (what it is until its file has come)
+  canvas.width = canvas.height = 1;
+  const pen = canvas.getContext('2d')!;
+  pen.fillStyle = `rgb(${blank.map((x) => Math.round(255 * x)).join(',')})`;
+  pen.fillRect(0, 0, 1, 1);
+  t = new THREE.Texture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.anisotropy = 8;
+  t.flipY = false; // (its first row is v 0)
+  t.name = `film:${file}`;
+  t.needsUpdate = true;
+  pictures.set(file, t);
+  const image = new Image();
+  const come = new Promise<void>((done) => {
+    image.onload = () => {
+      t.dispose(); // (three keeps the size a texture was first sent at)
+      t.image = image;
+      t.needsUpdate = true;
+      done();
+    };
+    image.onerror = () => {
+      console.warn('a film’s picture did not come', file);
+      done();
+    };
+  });
+  image.src = `${import.meta.env.BASE_URL}film/${file}.${WITH_ALPHA.has(file) ? 'webp' : 'jpg'}`;
+  coming.add(come);
+  void come.then(() => coming.delete(come));
+  return t;
+}
+
+/** What a stuff is from a hand's breadth (tools/film/grain.py). */
+export const grainPicture = (name: GrainName): THREE.Texture => finePicture(`${name}.grain`, [0.5, 0.5, 0.5]);
+
+/** Gives a person's own body the pores of a skin and the twill of a coat (shaders/playerShade.ts `figureGrain`). */
+export function grained(m: THREE.ShaderMaterial): void {
+  if (!('FIGURE_BIND' in m.defines) || 'FINE_PAGE' in m.defines) return; // (a hand's own pages have them: tools/film/hand.py)
+  m.uniforms.uMap3.value = grainPicture('skin');
+  m.uniforms.uMap4.value = grainPicture('twill');
+  m.uniforms.uHasMap3.value = m.uniforms.uHasMap4.value = 0;
+  m.defines.FIGURE_GRAIN = '';
+}
+
+/** Every picture asked for so far has come, or will not. */
+export const finePictures = async (): Promise<void> => void (await Promise.all(coming));
+
+/** One of the fine materials; `more`: what this use of it has otherwise. Its pieces' UVs count metres. */
+export function fineMaterial(name: FineName, more: Partial<FineLook> = {}): THREE.ShaderMaterial {
+  const look: FineLook = { ...FINE[name], ...more };
+  const m = createWorldMaterial({ texture: 'cloth', neutralCloth: true, gloss: look.gloss, vertexColors: true, vertexSnap: false, coat: false });
+  m.uniforms.uMap.value = finePicture(name, [0.6, 0.6, 0.6]);
+  m.uniforms.uMap2.value = finePicture(`${name}.form`, [0.5, 0.5, 0.3]);
+  m.uniforms.uUvScale.value.set(1 / look.metres, 1 / look.metres);
+  m.uniforms.uPolish = { value: look.polish ?? 0 };
+  const [grain, slope, tone] = look.near ?? [null, 0, 0];
+  if (grain) m.uniforms.uMap3.value = grainPicture(grain);
+  m.uniforms.uGrain = { value: new THREE.Vector3(grain ? look.metres / GRAIN[grain].metres : 0, slope, tone) };
+  m.defines.FINE = m.defines.FILM = '';
+  return m;
+}
+
+/** Lets a material of the world's be lit as the films' are: its lamps' shadows soft (shaders/lampShadow.ts `FILM`). */
+export function filmed<T extends THREE.ShaderMaterial>(m: T): T {
+  m.defines.FILM = '';
+  m.needsUpdate = true;
+  return m;
+}

@@ -17,6 +17,7 @@ export interface AudioEngine {
   readonly ctx: AudioContext | null;
   readonly sfx: AudioNode | null; // one-shots in
   readonly bed: AudioNode | null; // drones and ambience in
+  readonly film: AudioNode | null; // what lies under a film's scenes in: the ambience's level, and there while the world's is put by
   readonly score: AudioNode | null; // the boss scores in (sanity FX, like the bed)
   readonly music: AudioNode | null; // the title's theme in: the volume setting only, no sanity FX
   readonly speech: AudioNode | null; // what the people and the horrors say in (the voices): the speech setting, and the volume; no sanity FX, no muffle
@@ -35,6 +36,8 @@ export interface AudioEngine {
   setMuffle(amount: number): void;
   /** The ambience and drones give way (round 26: the ground goes quiet before a horror): 0 not at all, 1 to almost nothing. Not the title's theme or the boss scores. */
   setHush(amount: number): void;
+  /** The world's ambience, drones and scores are put by while a film is shown, and come back after it: they go on unheard. */
+  setAside(on: boolean): void;
   /** Runs `fn` once WebAudio has started (at once if it has). */
   onStart(fn: (ctx: AudioContext) => void): void;
   /** Starts WebAudio now if it has not (a click or key press also starts it), or wakes it. */
@@ -66,6 +69,7 @@ interface Graph {
   ctx: AudioContext;
   sfx: GainNode;
   bed: GainNode;
+  film: GainNode;
   score: GainNode;
   music: GainNode;
   speech: GainNode;
@@ -79,6 +83,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   const ctx = new AudioContext();
   const sfx = ctx.createGain();
   const bed = ctx.createGain();
+  const film = ctx.createGain();
   const score = ctx.createGain();
   const shaper = ctx.createWaveShaper();
   shaper.curve = shaperCurve(0);
@@ -96,6 +101,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   speech.gain.value = speechLevel * AUDIO.speech;
   sfx.connect(shaper);
   bed.connect(shaper);
+  film.connect(shaper);
   score.connect(shaper);
   shaper.connect(muffle).connect(limiter).connect(master).connect(ctx.destination);
   music.connect(master);
@@ -106,17 +112,17 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   } catch {
     space = undefined; // no room: the sound is as it was
   }
-  const graph = { ctx, sfx, bed, score, music, speech, shaper, muffle, master, space };
+  const graph = { ctx, sfx, bed, film, score, music, speech, shaper, muffle, master, space };
   setBusLevels(graph, levels);
   return graph;
 }
 
 const HUSHED = 0.94; // the share of the bed a full hush takes away
 
-function setBusLevels(g: Graph, l: Levels, hush = 0): void {
+function setBusLevels(g: Graph, l: Levels, hush = 0, aside = false): void {
   const at = g.ctx.currentTime;
-  for (const [node, v] of [[g.music, l.music], [g.score, l.music], [g.sfx, l.sfx]] as const) node.gain.setTargetAtTime(v, at, 0.05);
-  g.bed.gain.setTargetAtTime(l.ambience * (1 - HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
+  for (const [node, v] of [[g.music, l.music], [g.score, aside ? 0 : l.music], [g.sfx, l.sfx], [g.film, l.ambience]] as const) node.gain.setTargetAtTime(v, at, 0.05);
+  g.bed.gain.setTargetAtTime(aside ? 0 : l.ambience * (1 - HUSHED * hush), at, hush > 0 || aside ? 0.8 : 0.05);
 }
 
 export function createAudioEngine(volume: number, levels: Levels = { music: 1, sfx: 1, ambience: 1 }): AudioEngine {
@@ -125,6 +131,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
   let amount = 0;
   let muffled = 0; // how far the world's sound is dulled (setMuffle)
   let hushed = 0; // how far the bed has given way (setHush)
+  let aside = false; // the world's own sound is put by (setAside)
   const waiting: ((ctx: AudioContext) => void)[] = [];
   const start = (): void => {
     if (graph) {
@@ -133,6 +140,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     }
     try {
       graph = build(volume, levels, speechLevel);
+      if (aside) setBusLevels(graph, levels, hushed, aside);
     } catch {
       return; // No WebAudio: the game stays silent.
     }
@@ -150,6 +158,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     get bed() {
       return graph?.bed ?? null;
     },
+    get film() {
+      return graph?.film ?? null;
+    },
     get score() {
       return graph?.score ?? null;
     },
@@ -160,7 +171,7 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
       return graph?.speech ?? null;
     },
     get hushed() {
-      return hushed;
+      return aside ? 1 : hushed;
     },
     get space() {
       return graph?.space;
@@ -177,13 +188,18 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     setLevels(l) {
       levels = { ...l };
-      if (graph) setBusLevels(graph, levels, hushed);
+      if (graph) setBusLevels(graph, levels, hushed, aside);
     },
     setHush(a) {
       const k = Math.min(1, Math.max(0, a));
       if (!graph || Math.abs(k - hushed) < 0.02) return; // asked every frame: told of a change
       hushed = k;
-      setBusLevels(graph, levels, k);
+      setBusLevels(graph, levels, k, aside);
+    },
+    setAside(on) {
+      if (on === aside) return;
+      aside = on;
+      if (graph) setBusLevels(graph, levels, hushed, aside);
     },
     setDistortion(a) {
       if (!graph || Math.abs(a - amount) <= 0.02) return;

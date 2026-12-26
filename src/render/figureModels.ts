@@ -70,6 +70,100 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
   );
 }
 
+/** A body as it was loaded, for what is made of a part of it (render/film/filmHands.ts). */
+export const bodyModel = (id: string): CreatureModel | undefined => bodies.get(id);
+
+/** A fitted figure's own skin, in each of its levels. */
+export function figureMeshes(f: Figure): THREE.Mesh[] {
+  const all: THREE.Mesh[] = [];
+  f.skin!.mesh.parent!.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.geometry.getAttribute('aSkinIndex') && o.material === f.skin!.mesh.material) all.push(o);
+  });
+  return all;
+}
+
+/** Leaves undrawn the faces of a fitted figure whose corners `gone` names (each of a face's, or with `any` one of them); the model it was loaded from keeps them. */
+export function dropFaces(f: Figure, gone: (g: THREE.BufferGeometry) => (v: number) => boolean, any = false): void {
+  for (const o of figureMeshes(f)) {
+    const index = o.geometry.index!;
+    const is = gone(o.geometry);
+    const kept: number[] = [];
+    for (let i = 0; i < index.count; i += 3) {
+      const face = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+      if (!(any ? face.some(is) : face.every(is))) kept.push(...face);
+    }
+    const rest = new THREE.BufferGeometry();
+    for (const name of Object.keys(o.geometry.attributes)) rest.setAttribute(name, o.geometry.getAttribute(name));
+    rest.setIndex(kept);
+    rest.boundingSphere = o.geometry.boundingSphere;
+    o.geometry = rest;
+  }
+}
+
+/** How much of a corner `v` goes with the joints of `f` that `is` names, 0..1. */
+export function boundTo(f: Figure, is: (name: string) => boolean): (g: THREE.BufferGeometry) => (v: number) => number {
+  const names = f.skin!.names.map(is);
+  return (g) => {
+    const [bones, weights] = [g.getAttribute('aSkinIndex'), g.getAttribute('aSkinWeight')];
+    return (v) => [0, 1, 2, 3].reduce((sum, k) => sum + (names[bones.getComponent(v, k)] ? weights.getComponent(v, k) : 0), 0);
+  };
+}
+
+/** Leaves undrawn whatever is bound to the joints `is` names by more than the share `from`. */
+export function dropBound(f: Figure, is: (name: string) => boolean, from: number, any = false): void {
+  const share = boundTo(f, is);
+  dropFaces(f, (g) => {
+    const of = share(g);
+    return (v) => of(v) > from;
+  }, any);
+}
+
+/** Which whole piece of a form (what no face joins to the rest) each of its corners is of, by one corner of that. */
+function pieceOf(g: THREE.BufferGeometry): (v: number) => number {
+  const [pos, index] = [g.getAttribute('position'), g.index!];
+  const at = new Map<string, number>();
+  const same = Array.from({ length: pos.count }, (_, v) => { // (a point is there once for each of its places on the page)
+    const key = [pos.getX(v), pos.getY(v), pos.getZ(v)].map((x) => Math.round(x * 1e5)).join();
+    if (!at.has(key)) at.set(key, v);
+    return at.get(key)!;
+  });
+  const root = (v: number): number => {
+    while (same[v] !== v) v = same[v] = same[same[v]];
+    return v;
+  };
+  for (let i = 0; i < index.count; i += 3) for (const k of [1, 2]) same[root(index.getX(i + k))] = root(index.getX(i));
+  return root;
+}
+
+/** The corners of every whole piece of a form that has one bound to the joints `is` names by more than the share `from`. */
+export function piecesWith(f: Figure, is: (name: string) => boolean, from: number): (g: THREE.BufferGeometry) => (v: number) => boolean {
+  const share = boundTo(f, is);
+  return (g) => {
+    const [of, root, index] = [share(g), pieceOf(g), g.index!];
+    const its = new Set<number>();
+    for (let i = 0; i < index.count; i++) if (of(index.getX(i)) > from) its.add(root(index.getX(i)));
+    return (v) => its.has(root(v));
+  };
+}
+
+/** Leaves undrawn every such piece. */
+export function dropPieces(f: Figure, is: (name: string) => boolean, from: number): void {
+  dropFaces(f, piecesWith(f, is, from));
+}
+
+/** Leaves undrawn every whole piece of the form that lies, at rest, wholly where `is` says. */
+export function dropApart(f: Figure, is: (at: readonly [x: number, y: number, z: number]) => boolean): void {
+  dropFaces(f, (g) => {
+    const [pos, root, index] = [g.getAttribute('position'), pieceOf(g), g.index!];
+    const stays = new Set<number>();
+    for (let i = 0; i < index.count; i++) {
+      const v = index.getX(i);
+      if (!is([pos.getX(v), pos.getY(v), pos.getZ(v)])) stays.add(root(v));
+    }
+    return (v) => !stays.has(root(v));
+  });
+}
+
 function geometry(level: ModelLod, hip: number): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(level.pos, 3));

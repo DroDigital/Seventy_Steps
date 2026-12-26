@@ -14,6 +14,8 @@ export interface Present {
   set(picture: THREE.Vector2, canvas: THREE.Vector2, even: boolean): void;
   /** Softens the picture (behind a menu): the radius, as a share of its height; 0 leaves it sharp. */
   soften(share: number): void;
+  /** Which picture is put onto the canvas. */
+  show(picture: THREE.Texture): void;
 }
 
 export function createPresent(picture: THREE.Texture): Present {
@@ -41,6 +43,9 @@ export function createPresent(picture: THREE.Texture): Present {
     },
     soften(share) {
       uniforms.uSoft.value = share * uniforms.uSrc.value.y;
+    },
+    show(texture) {
+      uniforms.tPicture.value = texture;
     },
   };
 }

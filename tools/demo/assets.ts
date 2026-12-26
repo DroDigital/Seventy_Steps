@@ -19,7 +19,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { KEEP } from '../../src/data/demoContent.ts';
+import { KEEP, OPENING_CAST } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { clipOf } from '../../src/data/speech.ts';
@@ -91,6 +91,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const files = [
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...listed(join(pub, 'film'), /\.(jpg|webp|bin|txt)$/).map((f) => `film/${f}`), // (what the opening's film is made of: its materials, the hands and their licence)
     ...MOUNTS,
     ...plates(pub),
     'RENDERER-LICENSES.txt',
@@ -117,7 +118,7 @@ export function sourceOf(root: string, file: string): string {
 /** Baked figure bodies present for this edition. The Trader always uses Morgan. */
 export function figureAssets(root: string, demo: boolean): string[] {
   const cast = JSON.parse(readFileSync(join(root, 'tools/people/sources.json'), 'utf8')).cast;
-  const ids = demo ? ['investigator', ...KEEP.npcs] : Object.keys(cast);
+  const ids = demo ? ['investigator', ...KEEP.npcs, ...OPENING_CAST] : Object.keys(cast);
   const missing = ids.filter(id => !existsSync(join(root, 'public/people', id + '.s7m')));
   if (missing.length) throw new Error('Missing character models in public/people for ' + missing.join(', '));
   return ids.sort();

@@ -39,8 +39,8 @@ export const NEW_GAME_FLAG = 'lovecraft-souls-like/new-game';
 
 export interface EndingCard {
   readonly open: boolean;
-  /** Opens the card for an ending (main.ts: once its cutscene, render/cinema.ts, is over). */
-  show(id: string): void;
+  /** Opens the card for an ending (main.ts: once its cutscene, render/cinema.ts, and its film, ui/filmPlayer.ts, are over); `filmed`: its words have been heard to the end there. */
+  show(id: string, filmed?: boolean): void;
 }
 
 /** Leaves this dream only if the reload flag can be kept; false leaves the current journey open. */
@@ -101,7 +101,7 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     music?.fadeOut(4);
     music = undefined;
   };
-  const show = (id: string): void => {
+  const show = (id: string, filmed = false): void => {
     const e = ENDINGS[id as EndingId];
     if (!e || !g.overworld) return;
     music ??= theme?.();
@@ -119,7 +119,7 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
         const lines = box(page, 'closing');
         for (const line of e.lines) box(lines, '', story(line));
         goOn(page, told.length ? after : credits);
-        staged([emblem, name, ...lines.children, page.lastElementChild!], 600, 1500);
+        staged([emblem, name, ...lines.children, page.lastElementChild!], 600, filmed ? 320 : 1500); // (its words have just been said over the film: they stand here to be read again)
       },
     };
     const after: Page = {

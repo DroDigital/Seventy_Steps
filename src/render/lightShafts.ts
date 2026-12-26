@@ -119,16 +119,21 @@ void main() {
 }
 `;
 
-export interface LightShafts {
+/** Bodies of light, laid one by one: `gain` is folded into the tone, the radii are metres at either end. */
+export interface ShaftBatch {
   readonly mesh: THREE.Mesh;
-  /** Those of the stage about `at`, each frame. */
-  update(at: V3, time: number, camera: THREE.Camera): void;
+  readonly count: number;
+  begin(): void;
+  put(from: V3, fromRadius: number, to: V3, toRadius: number, r: number, g: number, b: number): void;
+  end(): void;
+  /** Each frame: the share of them that shows, the clock their dust drifts by, and the lens they are seen through. */
+  show(share: number, time: number, camera: THREE.Camera): void;
 }
 
-export function createLightShafts(): LightShafts {
+export function createShaftBatch(capacity: number): ShaftBatch {
   const geo = new THREE.InstancedBufferGeometry();
   geo.copy(new THREE.CylinderGeometry(1, 1, 1, 16).translate(0, 0.5, 0) as unknown as THREE.InstancedBufferGeometry);
-  const [from, to, tone] = [4, 4, 3].map((n) => new THREE.InstancedBufferAttribute(new Float32Array(MOST * n), n)) as [THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute];
+  const [from, to, tone] = [4, 4, 3].map((n) => new THREE.InstancedBufferAttribute(new Float32Array(capacity * n), n)) as [THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute];
   geo.setAttribute('aFrom', from);
   geo.setAttribute('aTo', to);
   geo.setAttribute('aTone', tone);
@@ -152,32 +157,63 @@ export function createLightShafts(): LightShafts {
   mesh.frustumCulled = false;
   mesh.renderOrder = 3; // under the halos
   softBatch(mesh);
+  let count = 0;
+  return {
+    mesh,
+    get count() {
+      return geo.instanceCount;
+    },
+    begin() {
+      count = 0;
+    },
+    put(p, fromRadius, q, toRadius, r, g, b) {
+      if (count >= capacity) return;
+      from.setXYZW(count, p.x, p.y, p.z, fromRadius);
+      to.setXYZW(count, q.x, q.y, q.z, toRadius);
+      tone.setXYZ(count, r, g, b);
+      count++;
+    },
+    end() {
+      geo.instanceCount = count;
+      for (const a of [from, to, tone]) a.needsUpdate = true;
+    },
+    show(share, time, camera) {
+      uniforms.uShare.value = share;
+      mesh.visible = share > 0.01 && geo.instanceCount > 0;
+      uniforms.uTime.value = time;
+      camera.getWorldDirection(uniforms.uAhead.value);
+    },
+  };
+}
+
+export interface LightShafts {
+  readonly mesh: THREE.Mesh;
+  /** Those of the stage about `at`, each frame. */
+  update(at: V3, time: number, camera: THREE.Camera): void;
+}
+
+export function createLightShafts(): LightShafts {
+  const batch = createShaftBatch(MOST);
   let shown: BossStage | null = null;
 
   const lay = (stage: BossStage | null): void => {
     shown = stage;
     const list = (stage && STAGE_LIGHTS[stage.boss]?.shafts) ?? [];
-    list.slice(0, MOST).forEach((s, i) => {
-      const [p, q] = [stage!.at(...s.from), stage!.at(...s.to)];
-      from.setXYZW(i, p.x, p.y, p.z, s.wide / 2);
-      to.setXYZW(i, q.x, q.y, q.z, s.ends / 2);
+    batch.begin();
+    for (const s of list) {
       const [r, g, b] = hexToRgb(s.tone);
-      tone.setXYZ(i, r * s.gain, g * s.gain, b * s.gain);
-    });
-    geo.instanceCount = Math.min(list.length, MOST);
-    for (const a of [from, to, tone]) a.needsUpdate = true;
+      batch.put(stage!.at(...s.from), s.wide / 2, stage!.at(...s.to), s.ends / 2, r * s.gain, g * s.gain, b * s.gain);
+    }
+    batch.end();
   };
 
   return {
-    mesh,
+    mesh: batch.mesh,
     update(at, time, camera) {
       const stage = stageAbout(at, Math.max(KEY.door[0], KEY.court[0]));
       const over = stage && at.y < stage.mid.y + 30 && at.y > stage.mid.y - 10 ? stage : null;
       if (over !== shown) lay(over);
-      uniforms.uShare.value = over ? stageLit(over, at) : 0;
-      mesh.visible = uniforms.uShare.value > 0.01 && geo.instanceCount > 0;
-      uniforms.uTime.value = time;
-      camera.getWorldDirection(uniforms.uAhead.value);
+      batch.show(over ? stageLit(over, at) : 0, time, camera);
     },
   };
 }

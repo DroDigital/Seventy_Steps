@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { ALL_REALMS, ALL_WEAPONS } from '../tools/demo/rules/keep.ts';
-import { KEEP } from '../src/data/demoContent.ts';
+import { KEEP, OPENING_CAST } from '../src/data/demoContent.ts';
 import { ACHIEVEMENTS } from '../src/data/achievements.ts';
 import { BOSS_TRACKS } from '../src/data/bossMusic.ts';
 import { ARENA_SETS } from '../src/data/arenaSetsAll.ts';
@@ -45,6 +45,7 @@ describe('the keep lists name what the full game has', () => {
   it('bosses', () => expect(missing(KEEP.bosses, entityIds)).toEqual([]));
   it('halls', () => expect(missing(KEEP.halls, entityIds)).toEqual([]));
   it('npcs', () => expect(missing(KEEP.npcs, NPCS.map((n) => n.id))).toEqual([]));
+  it('the people the opening shows', () => expect([...missing(OPENING_CAST, NPCS.map((n) => n.id)), ...OPENING_CAST.filter((id) => (KEEP.npcs as readonly string[]).includes(id))]).toEqual([]));
   it('quests', () => expect(missing(KEEP.quests, Object.keys(QUESTS))).toEqual([]));
   it('points of interest', () => expect(missing(KEEP.pois, POIS.map((p) => p.id))).toEqual([]));
   it('wanderings', () => expect(missing(KEEP.wanderings, WANDERINGS.map((w) => w.id))).toEqual([]));

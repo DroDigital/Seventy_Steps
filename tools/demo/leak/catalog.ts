@@ -5,7 +5,7 @@
  * mode, never the demo's.
  */
 
-import { KEEP } from '../../../src/data/demoContent.ts';
+import { KEEP, OPENING_CAST } from '../../../src/data/demoContent.ts';
 import { GAME_NAME } from '../../../src/data/intro.ts';
 import { ENTITIES } from '../../../src/data/registry.ts';
 import { OUTER_DARK, REGIONS } from '../../../src/data/regions.ts';
@@ -103,13 +103,14 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
 /** What the demo must not hold: the full game's ids and names less those the demo keeps, and less the engine's own vocabulary. */
 export function forbidden(): Forbidden & { from: Map<string, string> } {
   const kept = new Set(Object.values(KEEP).flat().map((s) => s.toLowerCase()));
+  const seen = new Set<string>(OPENING_CAST); // (their ids, for their bodies: a name that says more than the id stays cut)
   const u = universe();
   const from = new Map<string, string>();
   for (const [label, id] of u.ids) {
     const low = id.toLowerCase();
-    if (!kept.has(low) && !VOCABULARY.has(low) && !from.has(low)) from.set(low, label);
+    if (!kept.has(low) && !seen.has(low) && !VOCABULARY.has(low) && !from.has(low)) from.set(low, label);
   }
   // (the game's title is the demo's title too: an achievement or a dungeon may carry it, and that is no content of the full game's)
-  const names = [...new Set(u.names.filter((n) => !kept.has(n.id) && n.name !== GAME_NAME).map((n) => n.name))];
+  const names = [...new Set(u.names.filter((n) => !kept.has(n.id) && !seen.has(n.name.toLowerCase()) && n.name !== GAME_NAME).map((n) => n.name))];
   return { ids: new Set(from.keys()), names, from };
 }

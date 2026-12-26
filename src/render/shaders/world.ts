@@ -39,6 +39,7 @@ import { TWITCH_GLSL } from './twitch';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
+import { FINE_SLOPE, GRAIN_SLOPE } from '../../data/filmMatter';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { BAYER_GLSL, NEAR_CUT_FRAG, NEAR_CUT_VERT, NEAR_LEFT_GLSL, NEAR_SHADE_GLSL, NEAR_SOFT_GLSL, NEAR_UNIFORMS, NEAR_VERT, TILE_GLSL } from './displace';
 
@@ -337,6 +338,12 @@ uniform vec2 uGaze;
 ${FIGURE_STONE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
+#ifdef FINE
+#define uFine uMap2 // (it comes where the ground has its road's texture, as the investigator's form does: shaders/playerShade.ts)
+uniform float uPolish; // how much of a mirror it is, lying level
+uniform vec3 uGrain; // 2026-12-26: what it is from a hand's breadth (uMap3: render/film/fine.ts): its tiles to one of the picture's, and how much of its slope and of its light and dark is laid on
+uniform vec3 uAmbient;
+#endif
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
 uniform float uHasMap4; // 1: uMap4 (the region beside's ground) blends in by vEdge
@@ -626,6 +633,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #ifdef FIGURE_LIT
   vec2 sheen; // (how glossy he is there, and how tight the gloss)
   fn = figureForm(n, uv, gx, gy, sheen);
+#ifdef FIGURE_GRAIN
+  float worn = figureGrain(fn, textureGrad(uMap, uv, gx, gy).rgb, sheen.x, dpx, dpy);
+#endif
   gouraud(fn, vWorld, uLightColor * max(dot(fn, uLightDir), 0.0), vTint);
 #endif
   float falloff = lanternFalloff(ld);
@@ -642,6 +652,13 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
   if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * vec2(textureSize(uMap, 0))), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
   vec3 tex = tex4.rgb;
+#elif defined(FINE) || defined(FINE_PAGE)
+  vec3 tex = textureGrad(uMap, uv, gx, gy).rgb; // 2026-12-25: a film's own fine pictures (render/film/fine.ts), smooth between their texels
+#elif defined(FILM) && defined(FITTED_FIGURE)
+  vec3 tex = filmPaint(uv, gx, gy);
+#ifdef FIGURE_GRAIN
+  tex *= worn;
+#endif
 #elif defined(SNOW_ALONE)
   vec3 tex = texelAt(uMap, uv, gx, gy).rgb; // 2026-12-23: all of it is snow, whatever is laid over what: one look, and none of the relief's work or of its layers' meetings (they are not in this shader at all)
 #else
@@ -679,7 +696,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
 ${FIGURE_STONE_FRAG}
   float shift = glossShift(tex, uGlossVariation[0]);
-#ifdef CREATURE_MODEL
+#if defined(CREATURE_MODEL) || defined(FINE)
   float rut = 0.0;
 #elif defined(SNOW_ALONE)
   float rut = 0.0;
@@ -864,6 +881,20 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
     nh = normalize(nl);
   }
 #endif
+#ifdef FINE
+  vec4 fine = textureGrad(uFine, uv, gx, gy); // the slope of its surface along u and v, and how glossy it is there
+  vec2 bent = (fine.xy * 2.0 - 1.004) * ${FINE_SLOPE.toFixed(3)};
+  if (uGrain.x > 0.0) { // (twice, at two sizes, so that it is not seen to come round again)
+    vec3 grain = 0.62 * textureGrad(uMap3, uv * uGrain.x, gx * uGrain.x, gy * uGrain.x).rgb + 0.38 * textureGrad(uMap3, uv * uGrain.x * 0.37 + 0.19, gx * uGrain.x * 0.37, gy * uGrain.x * 0.37).rgb;
+    bent += (grain.xy * 2.0 - 1.004) * uGrain.y * ${GRAIN_SLOPE.toFixed(3)};
+    tex *= max(1.0 + (grain.z * 2.0 - 1.004) * uGrain.z, 0.0);
+  }
+  grad = reliefGradient(n, gx, gy, dpx, dpy, bent);
+  nl = n - grad;
+  nh = normalize(nl);
+  relief = true;
+  formGloss = 2.0 * fine.z * fine.z;
+#endif
   bool hollowed = reliefK > 0.0;
 ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   if (max(uWet, uSoak) > 0.01 && uEmissive < 0.5 && uCharacter < 0.5 && n.y > 0.86) {
@@ -894,6 +925,9 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
     shine = level * max(max(wet * (0.3 + 0.7 * pud), rut), uDamp * (0.35 + 0.65 * pool));
     shine = max(shine, hollowWater);
   }
+#ifdef FINE
+  shine = uPolish * fine.z * smoothstep(0.86, 0.97, n.y); // a waxed floor: the room lies in it
+#endif
   if (uEmissive < 0.5 && uCharacter < 0.5) { // rain's streaks down what stands upright, moss on its ledges (shaders/material.ts)
     vec4 grime = grimeOf(vWorld, n);
     tex *= grime.rgb;
@@ -939,11 +973,19 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
 #else
   vec3 lamp = uLanternColor * falloff * mix(facing, share, character) * lanternVis;
 #endif
+#ifdef FINE
+  float floorish = 0.0; // (its gloss is its own on every face)
+#else
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
+#endif
   vec3 streak = vec3(0.0);
   vec3 toEye = normalize(cameraPosition - vWorld);
   // Roughness affects only highlight width. A covering layer hides the finish.
+#ifdef FINE
+  float tightness = mix(0.3, 1.7, fine.z);
+#else
   float tightness = 1.0 + shift * (1.0 - max(pud, shine)) * (1.0 - coated) * (1.0 - uEmissive);
+#endif
 #ifdef FIGURE_LIT
   float finish = sheen.y;
 #else
@@ -1059,6 +1101,9 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
     if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
+#ifdef FINE
+    spec += (uAmbient + 0.12 * lamp) * fine.z * pow(1.0 - max(dot(nh, toEye), 0.0), 4.0) * 2.0; // and the room, seen aslant in what is polished
+#endif
     col += spec * glossy * mix(vec3(1.0), tex * vTint * 2.4, uGloss.z);
   }
 #ifdef FIGURE_LIT

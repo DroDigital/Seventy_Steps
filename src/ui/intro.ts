@@ -14,10 +14,9 @@ import { createSpeech } from '../render/audio/speech';
 import type { AudioEngine } from '../render/audio/engine';
 import { createAshCard, type AshCard } from './ashCard';
 import { ACCENT, createScreen, el, muteMenus, type Page } from './menuKit';
-import { BRIGHT, INK } from './menuParts';
+import { cornerPrompt } from './cornerPrompt';
 import { introMist } from './skins/mist';
 import { keyLayout } from '../core/bindings';
-import { deviceInUse } from '../core/device';
 import { PAD_BUTTON } from '../core/padMap';
 import { glyph } from './glyphs';
 
@@ -34,17 +33,6 @@ const OUT = 2200; // ms for them to blow away
 const OVERLAP = 0.75; // the next card begins to gather when this much of the last one's blowing away is done: no mist alone between them
 const CLOSE = 1800; // ms for the mist to fade to black after the last card (a skip: half of it)
 const PAD_A = PAD_BUTTON.a;
-const KEY_CSS = `display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:21px;padding:0 6px;box-sizing:border-box;border:1px solid ${ACCENT}70;border-radius:2px;background:rgba(10,8,16,.58);font-size:13px;letter-spacing:.4px;color:${BRIGHT}e8;text-shadow:0 1px 2px #000`;
-
-function cornerPrompt(parent: HTMLElement, key: string, label: string, onClick: () => void): { box: HTMLElement; text: HTMLElement } {
-  const box = el(parent, 'div', '', `display:inline-flex;align-items:center;gap:9px;cursor:pointer;color:${INK}c2;transition:color .2s ease,opacity .2s ease`);
-  el(box, 'span', key, KEY_CSS + (deviceInUse() === 'pad' ? ';border-radius:11px' : '')); // (a pad's buttons are round, as on every page)
-  const text = el(box, 'span', label, 'font-size:13px;letter-spacing:2.4px;text-transform:uppercase;text-shadow:0 1px 3px #000c');
-  box.addEventListener('pointerenter', () => void (box.style.color = BRIGHT));
-  box.addEventListener('pointerleave', () => void (box.style.color = `${INK}c2`));
-  box.addEventListener('click', onClick);
-  return { box, text };
-}
 
 export function showIntro(done: () => void, engine?: AudioEngine): Intro {
   muteMenus(true); // the opening has its theme and its narrator: the menus' sounds are not heard through it

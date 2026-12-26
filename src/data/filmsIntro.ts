@@ -1,0 +1,85 @@
+/**
+ * The opening, filmed (2026-12-25): the five cards of data/intro.ts, each a scene in a set of its own, cut to the narrator's own
+ * recordings: a scene's times are seconds from its beginning, and its words, its marks and its cuts are laid where he says them (`V`
+ * is when he begins). The words themselves are the cards', in whatever language they are shown. Data only.
+ */
+
+import { INTRO, introText } from './intro';
+import { lengthOf, type Film, type FilmScene } from './film';
+
+/** Seconds from a scene's beginning to the narrator's. */
+const V = 1.5;
+/** How long each card's recording is (public/voice), by its place among them: a take made again is measured again (tests/films.test.ts). */
+export const READ_SECONDS = [14.68, 18.2, 10.99, 13.32, 14.36] as const;
+
+const card = (i: number): Pick<FilmScene, 'date' | 'say' | 'text' | 'voice'> => ({ date: INTRO[i].heading, say: INTRO[i].say, text: introText(INTRO[i]), voice: V });
+
+const TRAIN: FilmScene = {
+  id: 'train', set: 'train', ...card(0),
+  words: [{ at: V, hold: 1.3, from: 0, to: 1 }, { at: V + 1.95, hold: 4.4, from: 1, to: 2 }, { at: V + 7, hold: 2.6, from: 2, to: 3 }, { at: V + 10.3, hold: 1.9, from: 3, to: 4 }, { at: V + 13.4, hold: 1.5, from: 4, to: 5 }],
+  marks: { type: [V, V + 14.3], fold: [V + 7, V + 8.2], look: [V + 7.6, V + 9], tunnel: [V + 11.7, V + 11.9], beside: [V + 12.6, V + 13.6] },
+  shots: [
+    { dur: 8.2, eye: [-0.34, 1.3, -0.5], eyeTo: [-0.39, 1.2, -0.46], at: [-0.42, 0.84, -0.21], atTo: [-0.42, 0.84, -0.22], fov: 44, fovTo: 36, roll: -4, rollTo: 0 },
+    { dur: 4.6, eye: [0.78, 1.5, 1.02], eyeTo: [0.62, 1.44, 0.86], at: [-0.62, 1.08, -0.62], atTo: [-0.66, 1.12, -0.62], fov: 46 },
+    { dur: 4.4, eye: [0.95, 1.3, 0.1], eyeTo: [0.72, 1.3, 0.12], at: [-1, 1.2, 0.08], atTo: [-1, 1.2, 0.12], fov: 46, fovTo: 43, ease: 'settle' },
+  ],
+  beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }, { at: 0, bed: 'ride_wagon_hard', gain: 0.5 }, { at: 0.3, sound: 'alertWhistle', gain: 0.2, pitch: 0.8 }, { at: 16.3, fade: 'black', secs: 0.65 }],
+};
+
+const WARD: FilmScene = {
+  id: 'ward', set: 'ward', ...card(1),
+  words: [{ at: V, hold: 3.5, from: 0, to: 1 }, { at: V + 4.6, hold: 3.5, from: 1, to: 2 }, { at: V + 9.1, hold: 8.6, from: 2, to: 3 }],
+  marks: { lids: [V + 4.2, V + 8.6], turn: [V + 14.7, V + 15.5], there: [V + 15.1, V + 15.15], near: [V + 15.3, V + 19], row: [V + 8.7, V + 11.7] },
+  shots: [
+    { dur: V + 4.1, eye: [0.15, 2.5, 8.6], eyeTo: [0.1, 1.72, 4.4], at: [0, 0.9, -4], atTo: [0, 0.85, -5], fov: 46, fovTo: 42, sharp: 6, sharpTo: 4.5, open: 0.6 },
+    { dur: 4.6, eye: [-2.72, 1.32, 1.3], eyeTo: [-2.98, 1.2, 1.18], at: [-3.6, 0.76, 1.0], atTo: [-3.62, 0.77, 1.0], fov: 30, fovTo: 25, roll: 3 },
+    { dur: 3.0, eye: [-1.5, 1.32, 3.9], eyeTo: [-1.5, 1.24, 0.6], at: [-3.5, 0.66, 1.9], atTo: [-3.5, 0.66, -1.4], fov: 40 },
+    { dur: 2.2, set: 'stair', eye: [0, 1.7, 1.2], eyeTo: [0, 0.5, -1.4], at: [0, -1.4, -5], atTo: [0, -6.2, -11], fov: 58, roll: 0, rollTo: 7, ease: 'gather' },
+    { dur: 1.35, set: 'key', eye: [0.02, 0.05, 0.5], eyeTo: [0, 0.03, 0.4], at: [0, -0.015, 0], fov: 42 },
+    { dur: 4.6, eye: [0.25, 1.2, -1.2], eyeTo: [0.08, 1.3, -5.4], at: [0, 1.32, -11], atTo: [0.04, 1.42, -11.4], fov: 34, fovTo: 29, ease: 'gather' },
+  ],
+  beats: [{ at: 0, fade: 'clear', secs: 1.3 }, { at: 0, bed: 'wind', gain: 0.32 }, { at: V + 4.4, sound: 'whisper', gain: 0.5 }, { at: V + 11.6, sound: 'boom', gain: 0.35, pitch: 0.7 }, { at: V + 13.9, sound: 'yogGlass', gain: 0.4 }, { at: V + 15.1, sound: 'boom', gain: 0.6, pitch: 0.55 }, { at: 20.3, fade: 'black', secs: 0.45 }],
+};
+
+const LIBRARY: FilmScene = {
+  id: 'library', set: 'reading', ...card(2),
+  words: [{ at: V, hold: 7.9, from: 0, to: 1 }, { at: V + 9.25, hold: 2, from: 1, to: 2 }],
+  marks: { flick: [V + 4.7, V + 5.15], gone: [V + 5.0, V + 5.0], look: [V + 9.2, V + 10.4] },
+  shots: [
+    { dur: V + 3.9, eye: [-1.5, 1.95, -2.2], eyeTo: [-2.35, 1.42, -3.25], at: [-3.4, 0.9, -5.0], atTo: [-3.6, 0.9, -5.05], fov: 40, fovTo: 34 },
+    { dur: 1.1, eye: [-3.62, 2.5, -3.6], eyeTo: [-3.6, 2.75, -3.55], at: [-3.6, 0.8, -4.95], fov: 44, roll: -3, rollTo: -2 },
+    { dur: 3.9, eye: [-3.6, 2.75, -3.55], eyeTo: [-3.4, 7.4, -2.7], at: [-3.6, 0.8, -4.95], atTo: [-3.6, 0.0, -4.9], fov: 44, fovTo: 56, roll: -2, rollTo: 16, ease: 'gather' },
+    { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36 },
+  ],
+  beats: [{ at: 0, fade: 'clear', secs: 1.1 }, { at: 0, bed: 'murmur', gain: 0.22 }, { at: V + 4.4, sound: 'zannPaper', gain: 0.6 }, { at: V + 5, sound: 'boom', gain: 0.4, pitch: 0.6 }, { at: 13.3, fade: 'black', secs: 0.45 }],
+};
+
+const DESK: FilmScene = {
+  id: 'desk', set: 'desk', ...card(3),
+  words: [{ at: V, hold: 6.8, from: 0, to: 1 }, { at: V + 7.85, hold: 1.7, from: 1, to: 2 }, { at: V + 10.8, hold: 2.3, from: 2, to: 3 }],
+  marks: { draw: [V + 0.2, V + 5.4], glow: [V + 5.2, V + 7], leave: [V + 5.5, V + 6.4], give: [V + 6.9, V + 8.1], takes: [V + 7.3, V + 8.5], lit: [V + 8.4, V + 9.6], laid: [V + 9.55, V + 10.7], hush: [V + 11, V + 13.6] },
+  shots: [
+    { dur: V + 5.6, eye: [0.42, 1.2, 0.3], eyeTo: [0.3, 1.08, 0.06], at: [0, 0.79, -0.05], atTo: [-0.02, 0.8, -0.07], fov: 32, fovTo: 27, roll: 4, rollTo: 0 },
+    { dur: 5.0, eye: [-0.5, 1.12, 0.98], eyeTo: [-0.3, 1.08, 0.86], at: [0.1, 1.0, -0.3], atTo: [0.13, 1.0, -0.3], fov: 42 },
+    { dur: 4.2, eye: [0.16, 1.02, 0.86], eyeTo: [0.2, 0.93, 0.36], at: [0.19, 0.98, -0.2], atTo: [0.215, 0.875, -0.08], fov: 38, fovTo: 27, ease: 'gather' },
+  ],
+  beats: [{ at: 0, fade: 'clear', secs: 1.1 }, { at: 0, bed: 'wind', gain: 0.2 }, { at: V + 0.4, sound: 'page', gain: 0.5 }, { at: V + 5.3, sound: 'whisper', gain: 0.4 }, { at: V + 8.3, sound: 'match', gain: 0.8 }, { at: 15.7, fade: 'black', secs: 0.6 }],
+};
+
+const BENCH: FilmScene = {
+  id: 'bench', set: 'reading', ...card(4),
+  words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2 }],
+  marks: { dark: [V + 8.5, V + 10.2], own: [V + 9.6, V + 10.4], open: [V + 7.0, V + 7.7], dream: [V + 10.3, V + 10.3] },
+  shots: [
+    { dur: V + 2.7, eye: [3.1, 1.9, 5.6], eyeTo: [2.1, 1.6, 4.3], at: [-0.1, 0.9, -1.4], atTo: [-0.1, 0.9, -1.4], fov: 46, fovTo: 43, sharp: 6.2, sharpTo: 4.7, open: 0.6 },
+    { dur: 3.9, eye: [1.55, 1.5, -5.9], eyeTo: [1.85, 1.78, -6.9], at: [2.14, 1.65, -8.6], atTo: [2.15, 1.96, -8.6], fov: 34, fovTo: 26 },
+    { dur: 2.0, eye: [0.02, 1.02, 0.52], eyeTo: [-0.1, 0.96, 0.42], at: [-0.86, 0.7, 0.02], fov: 32, fovTo: 27, roll: -14, rollTo: -9 },
+    { dur: 2.0, eye: [-2.6, 1.35, 4.9], eyeTo: [-2.45, 1.32, 4.6], at: [0.6, 2.0, -6], atTo: [0.6, 2.0, -6], fov: 52, sharp: 11, open: 0.4 },
+    { dur: 7.0, eye: [0, 1.5, 3.4], eyeTo: [0, 2.75, -8.1], at: [0, 2.2, -9], atTo: [0.2, 2.35, -20], fov: 48, fovTo: 58, ease: 'gather', sharp: 13, sharpTo: 30, open: 0.4 },
+  ],
+  beats: [{ at: 0, fade: 'clear', secs: 1.3 }, { at: 0, bed: 'murmur', gain: 0.18 }, { at: V + 4.3, sound: 'bell', gain: 0.8 }, { at: V + 6.2, sound: 'bell', gain: 0.45 }, { at: V + 8.5, sound: 'click', gain: 0.6 }, { at: V + 10.2, bed: 'wind_ghost', gain: 0.4, secs: 1.2 }, { at: V + 10.3, sound: 'choral', gain: 0.5 }, { at: 16.9, fade: 'black', secs: 0.65 }],
+};
+
+export const INTRO_FILM: Film = { id: 'intro', scenes: [TRAIN, WARD, LIBRARY, DESK, BENCH] };
+/** For the tests: that each scene outlasts its reading. */
+export const introRoom = (): number[] => INTRO_FILM.scenes.map((s, i) => lengthOf(s) - V - READ_SECONDS[i]);

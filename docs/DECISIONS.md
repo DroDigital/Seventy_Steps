@@ -8029,3 +8029,77 @@ Asked for: "continue with the rebalance".
   broke (Cthulhu's row for the seventh journey is a second longer: in one of its fights a thing thrown had been taking one). A trap's blow and the sky's still take one: they are no one's fire, and were not in question.
 - **The map draws what is in view, and the ground at its middle first.** Every region known had been queued in the realm's order, so with all of the waking world known Vermont came last: 17 to 19 s blank underfoot on this
   machine, now 1. The first painting takes 70 ms where it took 110; what is left is mostly the vellum's own grain, made once. The finished maps are the same to the pixel.
+
+## 2026-12-26, the opening and the endings filmed (asked for: "completely visualized and cinematic intro and endings")
+
+- **The opening is a film of five scenes, and each ending goes on into one** (`data/film*.ts`, `render/film`, `ui/filmPlayer.ts`): the train and the telegram, the ward, the reading room, Armitage's desk, the bench
+  and the stair; then after the Court's scene what each ending's closing words tell. Built and lit in the game's own engine with its own figures, so nothing in them is of another make than the game (asked: "everything should look
+  consistent and never out of place"). A video file was weighed and not taken: it would have one size and one language, and cost credits.
+- **The words are the ones there were.** The narrator's five recordings are kept and the cuts are laid to them; a sentence is shown as he says it, in the language chosen. The endings' words have no recording and are read.
+- **One film stock over all of them** (`data/filmStock.ts`, `render/film/filmFinish.ts`; asked: no "flat, plastic-like, washed-out, overly bright, or crude aesthetics"): a lens with a depth of field, light that
+  bleeds a little from what is brightest, a curve that lets the brights down softly, cool shadows and warm lights, the corners darker, and a grain that changes 24 times a second. The game's own ordered dither
+  is smoothed out under it. The scenes lie between a mean of 0.07 and 0.24 of white, and none has a pixel above 0.9.
+- **The world is made first and the film comes after it**, where the cards were read while it was made: a film drawn while the land is built would stumble. So the veil stands longer before a new game's first
+  picture, by the film's sets: two seconds of work on this machine, before their shaders. If a set cannot be made the old cards are read in its stead (`ui/intro.ts`), and an ending goes straight to its card.
+- E, Enter, Space or A passes a scene and Esc or B the film. With reduced motion the lens keeps only its own moves. While a film is shown the world stands still and is not drawn.
+- **An ending's card still has the closing words**, coming up quicker if they were seen to the end over the film, so they can be read again; at their old pace if it was skipped.
+- Dr. Armitage had never been drawn. He is Dr. Willett's figure with a white beard and hair, in dark tweed (`render/film/redress.ts`).
+- The demo has the opening and none of the endings: their films are functions it never calls (`data/films.ts`). The opening shows five people the demo never meets (asked: "it's okay that the intro uses things the
+  demo doesn't include"): `OPENING_CAST` (`data/demoContent.ts`) ships their bodies and how they are built (`data/npcLooks.ts`, out of `npcs.ts`: a body baked for a stoop does not fit a figure without one, and was
+  refused), and their words and stories stay cut and stay forbidden to the leak check.
+
+### The second pass over the films (asked, of the first photographs: crude textures, stiff people, things out of place or not held, poor light, a missing pair of arms)
+
+- **Materials of their own** (`tools/film/materials.py`, `render/film/fine.ts`). The world's textures are 128 texels over two metres, right for a world walked through and crude at arm's length. Twenty-two are made for
+  the films by code (sawn boards, plaster, wool, slate...), each with the slope of its surface and its gloss. A generator's pictures were weighed and not taken: they would have cost credits and matched nothing.
+- **Their light** (`FILM` in the shaders, `data/filmStock.ts`): a film has shadow maps of its own, finer and softer the farther a thing is from what shades it, cast by the bodies themselves and not by the blocks that
+  stand for them in the world; a second pass of shade for what lies within a hand's breadth (`shaders/filmShade.ts`); and a picture of up to 1080 lines, whatever the player plays at. The world's own light is
+  unchanged by all of it.
+- **Hands with fingers for everyone** (`render/film/filmHands.ts`): the people of the world have fists. In a film each is lent the investigator's hands, in the tone of their own skin, and a thing is held by the point
+  that would hold it (`filmReach.ts`): a pen by its grip with its nib on the line, a lamp by its bail, a telegram by its edges. `tests/filmPeople.test.ts` holds a hand to within a centimetre of what it is given.
+- **Nobody is still** (`filmLife.ts`): breath, a head that wanders and comes back, eyes that shut, fingers that shift; weight on one leg while they stand (`filmPoses.ts`), sleepers who push themselves up (`sitUp.ts`).
+- **The investigator's arms were gone in the ward's doorway**: they hung straight behind the coat's outline, black against the light. They stand with them now a little out and bent.
+- What grows on the tall man at the last ending was nine rings of five sides, drawn for a figure across a court. It is forty of ten, in the game's own scene as well.
+
+### The third pass (asked: "the pen is still not in his hand correctly")
+
+- **Dr. Armitage's arm did not reach his paper**, by fifteen centimetres, and the pen stood at the paper and not in the hand: from the film's own place it nearly passed. A thing held is now always placed by the hand
+  that holds it, he leans over his work (`filmReach.ts` `leanTo`), and `tools/film_reach.mjs` goes through every scene and names each hand that falls short of what it should be on, which several did.
+- **How the pen lies was searched for, not posed**: the fingers' bends and the pen's place together, until an 8 mm shaft lay against the balls of the thumb and the first finger, the side of the middle one and the crook
+  of the thumb and went through none of them (`filmHands.ts` `PEN`). The side of the little finger rests on the sheet, and the pen stands at half a right angle.
+- **A lent hand comes out of a shirt's cuff and a hemmed sleeve** (`cuffs.ts`): the sleeve had been painted shut about a fist, and what was left of it was torn.
+- **A hat off leaves a head** (`hair.ts`): under a hat there was nothing, and a cap of one colour had been set over the hole. The skull now goes on up from the brow in the face's own skin, and the hair is combed back
+  from a hairline. Those whose hats sit over their eyes, or who have a pipe or a hood as part of their body, no longer lie in the ward.
+- **A painted body's few dozen colours made steps of a cheek**: in a film the steps are drawn into each other and the edges are kept (`shaders/playerShade.ts` `filmPaint`). In the game they are as they were.
+- **A film begins on a clean slate** (`filmSlate.ts`): the lamps of the sets lit nothing in the game itself, though they did in the tool that photographs them, because the world had left its own lamps' bounds and its weather
+  in what the two share. Both are put by for the length of a film and given back after it.
+
+### The later passes (asked: every texture sharper, "like a high quality movielike cinematic cutscene"; heads, wrists, sleeves, cloth, chairs, arms that "don't hang naturally")
+
+- **The hands are a scanned right hand**, not the investigator's own fists (`tools/film/hand.py`: the generic hand of the WebXR input profiles, MIT, © 2019 Amazon), bare in the wearer's own skin or in his glove, mirrored for the left. The
+  pen lies as handwriting teachers show it: between thumb and first finger, on the middle one, its shaft in the crook of the thumb. The telegram is held between thumbs and first fingers.
+- **No neck and no wrist goes further than one does** (`necks.ts`, `filmReach.ts` `within`, `wristStrain`). Whatever a pose asks for is cut to that; `tools/film_reach.mjs` names whoever comes over it, and `tests/filmPeople.test.ts` holds it.
+- **A sleeve is cloth about an arm** (`sleeves.ts`, `cuffs.ts`, `drape.ts`): its open end falls until it lies on the wrist or on the table, a shirt's cuff within it, and a painted sleeve is taken in where a turned-up hem lies over it.
+- **The investigator's coat in a film is the game's own solved cloth** (`filmCoat.ts`, `playerCloth.ts`): stiff panels had let a knee through each time he sat. Seated and seen from a metre off, the solver's own cut was not enough either, so
+  there each column is laid at its own length over the thigh, round the knee and down the shin, and held there (`coatLap.ts`, only where `near` asks for it: the game's own coat is as it was).
+- **With nothing in his hands he had no walk** and glided to the gate with his arms in his coat. He takes the one he has with his stick, and his arms are swung from the shoulder against his legs (`filmPoses.ts` `walk`).
+- **Pictures made for a near lens**: a second layer of grain within a hand's breadth on everything, printed pages, spines with titles (`print.ts`, `shelves.ts`), a finish that no longer averages its neighbours, and bodies cut finer (`finer.ts`),
+  but for the skirts, whose lining would part from them.
+- **What stands touches the ground**: a contact shade under feet, legs and furniture (`filmGround.ts`), and two shadow maps for the sun, one fine and near, one for the room. Blankets are turned back at the edge and lie on who is under them.
+- **Asleep on the bench, his coat lies over his legs**: its weight goes partly along them (`coatLap.ts` `drawn`). Falling straight down it bared his thighs, and drawn wholly along them, as in a roll, it hung over his knees like a board.
+- **The compartment has prints of the line's resorts and linen where heads rest** (`views.ts`), drawn by code: they had been blank slabs.
+- **The dye of a suit follows the waistcoat's opening** (`redress.ts` `VEST`): it had ended in a straight line across Dr. Armitage's shirt.
+- **A shaft of light goes on under the floor** (`filmLight.ts` `BELOW`), or the rim of its end is seen on it as a line.
+- **The eyes and the mouth on the tall man are flesh that parts** (`finaleEyes.ts`), set on the very face of his coat, in the game's own last scene as in the film: they had been white balls and a row of boxes.
+- **What the films ask of a fragment shader is counted with the rest** (`tests/lanternShafts.test.ts`): it keeps to the 224 vectors and 16 samplers that every device gives.
+- **Everyone a film shows is made before it begins** (`filmStage.ts` `prepare`), or the first second of a scene had them in unloaded colours.
+- **The telegram is typed in the game's own typewriter face**: "Courier New" is not on every machine.
+- Pictures from a generator, and models from one, were weighed again and not taken: credits, and another make than the game's.
+
+### Five mends to the films (from a review of pull request 513)
+
+- **The opening's sets are made once**, on the way to the opening, and not again on the first journey after it (`main.ts` `toOpen`).
+- **What a set's people were made of goes with them**: their pages and joints stayed on the graphics card (`setKit.ts` `letGo`). What all the sets share is kept.
+- **The world's ambience, drones and scores are put by under a film** (`engine.ts` `setAside`), which has a bus of its own at the ambience's level: at an ending the Court was still heard under the reading room.
+- **The world's textures keep their texels**: a film read some of them smoothly, and they stayed so in the world. It reads copies now (`filmCast.ts` `closely`).
+- **The film keeps to its narrator** (`ui/filmClock.ts`): under eight frames a second it had run slower than he spoke. It now goes at the clock's pace down to two, and over a stall longer than half a second the voice waits as long as the film does.

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>films</title>
+<!-- The page tools/film_shots.mjs drives (dev only): the films' sets drawn at any moment of any scene, with no world made. -->
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }</style>
+<body>
+<script type="module">
+  import { startFilmLab } from './film_shots.page.js';
+  startFilmLab().then((lab) => { window.lab = lab; window.labReady = true; }, (e) => { console.error(e); window.labError = String(e?.stack ?? e); });
+</script>
+</body>
+</html>
