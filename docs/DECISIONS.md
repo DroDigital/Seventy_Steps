@@ -8095,3 +8095,11 @@ Asked for: "continue with the rebalance".
 - **Everyone a film shows is made before it begins** (`filmStage.ts` `prepare`), or the first second of a scene had them in unloaded colours.
 - **The telegram is typed in the game's own typewriter face**: "Courier New" is not on every machine.
 - Pictures from a generator, and models from one, were weighed again and not taken: credits, and another make than the game's.
+
+### Five mends to the films (from a review of pull request 513)
+
+- **The opening's sets are made once**, on the way to the opening, and not again on the first journey after it (`main.ts` `toOpen`).
+- **What a set's people were made of goes with them**: their pages and joints stayed on the graphics card (`setKit.ts` `letGo`). What all the sets share is kept.
+- **The world's ambience, drones and scores are put by under a film** (`engine.ts` `setAside`), which has a bus of its own at the ambience's level: at an ending the Court was still heard under the reading room.
+- **The world's textures keep their texels**: a film read some of them smoothly, and they stayed so in the world. It reads copies now (`filmCast.ts` `closely`).
+- **The film keeps to its narrator** (`ui/filmClock.ts`): under eight frames a second it had run slower than he spoke. It now goes at the clock's pace down to two, and over a stall longer than half a second the voice waits as long as the film does.

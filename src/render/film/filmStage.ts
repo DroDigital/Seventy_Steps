@@ -22,6 +22,7 @@ import { createFilmGround } from './filmGround';
 import { createFilmLamps, filmFx } from './filmLight';
 import type { FilmSet } from './filmSet';
 import { cleanSlate } from './filmSlate';
+import { letGo } from './setKit';
 
 export type SetMakers = Readonly<Partial<Record<SetId, () => FilmSet>>>;
 
@@ -146,7 +147,10 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       restore?.();
       restore = null;
       last = '';
-      for (const { set } of sets.values()) set.dispose();
+      for (const { set, scene } of sets.values()) {
+        letGo(scene);
+        set.dispose();
+      }
       sets.clear();
       finish.dispose();
       ground.dispose();

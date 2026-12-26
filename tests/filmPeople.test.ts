@@ -16,7 +16,9 @@ import { lookAt, sit, stand, walk } from '../src/render/film/filmPoses';
 import { hold, plant, wristStrain } from '../src/render/film/filmReach';
 import { giveHand, readHand } from '../src/render/film/handModel';
 import { strain } from '../src/render/film/necks';
+import { letGo, matter } from '../src/render/film/setKit';
 import { loadFigureModels } from '../src/render/figureModels';
+import { createTexture } from '../src/render/worldMaterial';
 
 const CAST = [...KEEP.npcs, ...OPENING_CAST];
 
@@ -53,6 +55,27 @@ describe('the people of the films', () => {
       expect(actor(id).f.skin?.fitted, id).toBe(true);
     }
     expect(actor('player').f.skin?.fitted).toBe(true);
+  });
+
+  it('reads no texture of the world’s any smoother for having been in a film', () => {
+    const cloth = createTexture('cloth', 1);
+    actor('peaslee');
+    actor('player');
+    expect([cloth.magFilter, cloth.minFilter, cloth.anisotropy]).toEqual([THREE.NearestFilter, THREE.NearestMipmapNearestFilter, 1]);
+  });
+
+  it('lets go of a person’s own page and joints with the set, and keeps what the sets share', () => {
+    const a = actor('peaslee');
+    const own = a.f.skin!.mesh.material as THREE.ShaderMaterial;
+    const shared = matter('cloth');
+    const root = new THREE.Group();
+    root.add(a.place, new THREE.Mesh(new THREE.BufferGeometry(), shared));
+    const gone: string[] = [];
+    (own.uniforms.uMap.value as THREE.Texture).addEventListener('dispose', () => gone.push('page'));
+    (own.uniforms.uBones.value as THREE.Texture).addEventListener('dispose', () => gone.push('joints'));
+    shared.addEventListener('dispose', () => gone.push('shared'));
+    letGo(root);
+    expect(gone.sort()).toEqual(['joints', 'page']);
   });
 
   it('puts a hand where what it holds is', () => {

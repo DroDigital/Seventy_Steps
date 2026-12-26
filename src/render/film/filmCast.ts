@@ -29,9 +29,15 @@ export interface Actor {
   coat?: Coat; // the investigator's, solved as cloth
 }
 
-/** A painted page read smoothly, for a lens that comes close. */
-function closely(page: THREE.Texture | null): void {
+/** What a material is painted with, read smoothly, for a lens that comes close. The world's own textures are read by the texel there, and are left so: a copy is read here. */
+function closely(m: THREE.ShaderMaterial): void {
+  let page = m.uniforms.uMap.value as THREE.Texture | null;
   if (!page) return;
+  if (!('FITTED_FIGURE' in m.defines)) {
+    const copy = page.clone();
+    m.uniforms.uMap.value = page = copy;
+    m.addEventListener('dispose', () => copy.dispose());
+  }
   page.magFilter = THREE.LinearFilter;
   page.minFilter = THREE.LinearMipmapLinearFilter;
   page.anisotropy = 8;
@@ -76,7 +82,7 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
     m.defines.FIGURE_LIT = ''; // by the way they face each, as the investigator is in the world
     filmed(m);
     grained(m);
-    closely(m.uniforms.uMap.value as THREE.Texture);
+    closely(m);
   }
   if (look.casts !== false) for (const skin of [f.skin!, ...(who === 'player' ? [] : [hands.R.skin!, hands.L.skin!])]) castsAsItIs(skin);
   const a: Actor = { f, place, hands, shut: 0 };

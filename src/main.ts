@@ -229,17 +229,19 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     shell.music = undefined;
     if (opts.intro) director.wake(); // a new game: the investigator wakes in the dream (round 20)
   };
+  let toOpen = !!opts.intro; // the opening is still to be shown: its sets are made on the way to it, and on no later journey
   const journeys = createJourneys(game, veil, () => {
     const p = game.ecs.c.transform.get(game.player.id)!.pos;
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
     const warmed = pipeline.warm(scene, camera).then(nextFrame);
-    return opts.intro ? warmed.then(() => films.prepare(FILMS.intro)).catch(() => undefined) : warmed; // (a film that cannot be made ready is told so when it is shown)
+    return toOpen ? warmed.then(() => films.prepare(FILMS.intro)).catch(() => undefined) : warmed; // (a film that cannot be made ready is told so when it is shown)
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
   let cards: Intro | null = null; // the opening's cards, read where its film cannot be drawn
   /** A new game's opening (2026-12-25: a film), before the world is let in. */
   const opening = async (): Promise<void> => {
+    toOpen = false;
     const shown = await films.play(FILMS.intro);
     if (shown === 'failed') await new Promise<void>((done) => (cards = showIntro(done, shell.engine)));
     capture();

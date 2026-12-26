@@ -149,6 +149,17 @@ export interface Kit {
   dispose(): void;
 }
 
+/** Lets go of every material under `root` that is one thing's own, and with it what hangs on it (a person's page and joints, a drawn sheet): what all the sets share is kept for the next film. */
+export function letGo(root: THREE.Object3D): void {
+  const shared = new Set<THREE.Material>(made.values());
+  const own = new Set<THREE.Material>(); // (a body's finer and coarser cuts wear one)
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    for (const m of [o.material].flat() as THREE.Material[]) if (!shared.has(m)) own.add(m);
+  });
+  for (const m of own) m.dispose();
+}
+
 export function createKit(): Kit {
   const root = new THREE.Group();
   const laid = new Map<Matter, THREE.BufferGeometry[]>();

@@ -27,6 +27,7 @@ export function drawnOn(geo: THREE.BufferGeometry, wide: number, high: number, g
   material.uniforms.uMap.value = texture;
   material.uniforms.uUvScale.value.set(1, 1);
   material.side = THREE.DoubleSide;
+  material.addEventListener('dispose', () => texture.dispose());
   return { mesh: new THREE.Mesh(geo, material), ctx, changed: () => void (texture.needsUpdate = true) };
 }
 

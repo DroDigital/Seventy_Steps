@@ -19,6 +19,7 @@ import { SETS } from '../render/film/sets';
 import type { Pipeline } from '../render/pipeline';
 import { createCinemaUi } from './cinemaUi';
 import { cornerPrompt } from './cornerPrompt';
+import { createFilmClock } from './filmClock';
 import { glyph } from './glyphs';
 import { BONE, PERIOD } from './hudKit';
 import { createScreen, el, muteMenus, type Page } from './menuKit';
@@ -48,7 +49,6 @@ export interface FilmPlayerParts {
   calm(): boolean;
 }
 
-const STEP = 0.12; // the most seconds one frame moves a film on: a stall holds it, and does not cut it
 const LEAVE = 0.45; // seconds to black when a scene is passed over...
 const END = 0.8; // ...and when the rest is
 const KEYS_UP = 6000; // ms what the keys do stays shown, at the beginning and after any stir
@@ -66,6 +66,8 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
   const screen = createScreen(9, 'transparent', 'inset:0;cursor:none');
   const bed = createFilmBed(engine);
   const voice = createSpeech(engine);
+  const pace = createFilmClock();
+  let held = false; // the voice waits for the film
   let stage: FilmStage | null = null;
   let ready: string | null = null; // the film whose sets stand
   let scenes: ReturnType<typeof told>[] = [];
@@ -80,6 +82,12 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
   let hide = 0;
   let padWas = false;
 
+  const wait = (on: boolean): void => {
+    if (on === held) return;
+    held = on;
+    voice.hold(on || document.hidden);
+  };
+
   const perform = (b: FilmBeat): void => {
     if ('sound' in b) sample(b.sound as SampleSetId, { gain: b.gain, pitch: b.pitch });
     else if ('bed' in b) bed.play(b.bed, b.gain ?? 0.4, b.secs ?? 1.2);
@@ -87,6 +95,8 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
   };
 
   const begin = (i: number): void => {
+    pace.clear();
+    wait(false);
     [index, at, leaving, done] = [i, 0, null, new Set()];
     const s = scenes[i];
     if (!s.beats?.some((b) => 'bed' in b)) bed.play(null, 0, 1);
@@ -103,6 +113,8 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     [over, rolling, leaving] = [null, false, null];
     if (!tell) return;
     voice.stop();
+    held = false;
+    engine.setAside(false);
     bed.play(null, 0, 1.4);
     stage?.end();
     [stage, ready] = [null, null];
@@ -133,7 +145,10 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     clearTimeout(hide);
     hide = window.setTimeout(() => row && (row.style.opacity = '0'), KEYS_UP);
   };
-  const seen = (): void => voice.hold(document.hidden); // a window put away stops the frames, and so the film: its voice waits with it
+  const seen = (): void => {
+    last = performance.now(); // (the time it was away is not the film's)
+    voice.hold(document.hidden || held);
+  }; // a window put away stops the frames, and so the film: its voice waits with it
 
   const page: Page = {
     back: () => leave(scenes.length),
@@ -177,6 +192,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
       ui.bars(true, 0);
       ui.fade('black', 0);
       muteMenus(true);
+      engine.setAside(true);
       scenes = film.scenes.map(told);
       passed = false;
       const shown = new Promise<Shown>((resolve) => (over = resolve));
@@ -198,7 +214,8 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     draw() {
       if (!rolling || !stage) return;
       const now = performance.now();
-      const dt = Math.min(STEP, (now - last) / 1000);
+      const dt = pace.step((now - last) / 1000, voice.speaking);
+      wait(pace.waits);
       [last, clock] = [now, clock + dt];
       const s = scenes[index];
       const length = lengthOf(s);

@@ -1,6 +1,6 @@
 /**
- * What lies under a film's scene (2026-12-25; data/film.ts `bed`): one loop at a time out of public/audio/amb, on the ambience's own bus, the last
- * one going down as the next comes up. The game's own beds are the world's (render/audio/ambience.ts) and are silent while a film is shown.
+ * What lies under a film's scene (2026-12-25; data/film.ts `bed`): one loop at a time out of public/audio/amb, on a bus of its own at the ambience's level, the last
+ * one going down as the next comes up. The game's own beds are the world's (render/audio/ambience.ts) and are put by while a film is shown (engine.ts `setAside`).
  */
 
 import type { AudioEngine } from './engine';
@@ -33,16 +33,16 @@ export function createFilmBed(e: AudioEngine): FilmBed {
     load: (files) => sampler.load(files.map(path)),
     play(file, gain, secs) {
       go(secs);
-      const { ctx, bed } = e;
+      const { ctx, film } = e;
       const buffer = file && sampler.buffer(path(file));
-      if (!ctx || !bed || !buffer) return;
+      if (!ctx || !film || !buffer) return;
       const [source, level] = [ctx.createBufferSource(), ctx.createGain()];
       source.buffer = buffer;
       source.loop = true;
       [source.loopStart, source.loopEnd] = [EDGE, buffer.duration - EDGE];
       level.gain.value = 0;
       level.gain.setTargetAtTime(gain, ctx.currentTime, secs / 3);
-      source.connect(level).connect(bed);
+      source.connect(level).connect(film);
       source.start(0, EDGE + Math.random() * Math.max(0, buffer.duration - 2 * EDGE));
       on = { source, level };
     },
