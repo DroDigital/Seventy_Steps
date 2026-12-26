@@ -36,6 +36,6 @@ export function flareUp(g: Game, b: Bolt, at: V3): void {
     const [p, round] = [transform.get(t)!.pos, body.get(t)!];
     if (distXZ(p, at) > burst.radius + round.radius || at.y < p.y - burst.radius || at.y > p.y + round.height + burst.radius) continue;
     if (!hasLineOfSight(g.world, heart, { x: p.x, y: p.y + Math.min(round.height * 0.6, 1.5), z: p.z })) continue;
-    strike(g, b.owner, t, { damage: burst.damage * flameWeight(g, { owner: b.owner, fire: true, salt: b.salt }, t), poise: burst.poise, guard: burst.damage, hitstop: 3, parryable: false, interrupts: false }, at);
+    strike(g, b.owner, t, { damage: burst.damage * flameWeight(g, { owner: b.owner, fire: true, salt: b.salt }, t), poise: burst.poise, guard: burst.damage, hitstop: 3, parryable: false, interrupts: false, thrown: true }, at);
   }
 }

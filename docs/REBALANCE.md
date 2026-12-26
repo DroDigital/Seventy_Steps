@@ -123,7 +123,7 @@ players apart, and the numbers then need to move less.
    there to be learned.
 3. **Stance that rewards the right blow** (`data/bossStance.ts`, `systems/bossStance.ts`). Every boss's stance is set by its band, to break in four to six
    well-placed heavy blows. A light blow wears it down a little and never breaks it. A blow in a recovery counts for more. It mends
-   after 7 s without a hit. Broken, the boss is held open as after a parry, for one critical blow. In the trial the adept broke a boss
+   after 7 s without a hit. Broken, the boss is held open as after a parry, for one critical blow of the hand (a shot, a flask or burning oil hurts it and leaves it open). In the trial the adept broke a boss
    two to four times in a fight and the masher never. The sign is the one the effects rework made (`render/stanceFx.ts`).
 4. **Held blows** for the middle, deep and last bosses. One or two blows of each are sometimes held: the first part of the windup runs
    slower, by a length drawn from the boss's band, and its last 20 frames always play at full speed, so the same sign always means the
