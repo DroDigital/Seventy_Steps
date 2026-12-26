@@ -47,7 +47,7 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 | 9 | The Black Man | first | 3600 | 8/4/7 +5, 6 doses | 0% · 51 s · 1.67 | 92% · 115 s · 0.67 | 100% · 112 s · 0.15 |
 | 10 | The Haunter of the Dark | first | 3900 | 8/4/8 +5, 6 doses | 0% · 44 s · 1.85 | 83% · 159 s · 0.79 | 100% · 122 s · 0.25 |
 | 11 | The Gorgon of Medusa's Coil | first | 3350 | 9/4/9 +5, 7 doses | 8% · 79 s · 1.31 | 92% · 97 s · 0.72 | 100% · 113 s · 0.18 |
-| 12 | The Terrible Old Man | first | 2900 | 10/5/9 +5, 7 doses | 0% · 48 s · 1.24 | 92% · 84 s · 0.78 | 100% · 118 s · 0.39 |
+| 12 | The Terrible Old Man | first | 2900 | 10/5/9 +5, 7 doses | 0% · 47 s · 1.27 | 75% · 82 s · 0.91 | 100% · 113 s · 0.33 |
 | 13 | Simon Orne | middle | 3100 | 10/5/10 +5, 7 doses | 0% · 40 s · 1.49 | 83% · 101 s · 0.87 | 100% · 132 s · 0.37 |
 | 14 | Edward Hutchinson | middle | 4300 | 11/5/10 +5, 7 doses | 0% · 29 s · 2.83 | 83% · 131 s · 0.88 | 100% · 132 s · 0.44 |
 | 15 | Lilith | middle | 3000 | 11/5/11 +5, 8 doses | 0% · 47 s · 1.34 | 83% · 99 s · 0.86 | 100% · 141 s · 0.28 |
@@ -55,7 +55,7 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 | 17 | Joseph Curwen | middle | 7250 | 12/6/11 +5, 8 doses | 0% · 75 s · 1.91 | 75% · 207 s · 0.89 | 100% · 183 s · 0.38 |
 | 18 | Wilbur Whateley | middle | 3150 | 12/6/12 +5, 8 doses | 0% · 45 s · 1.66 | 83% · 125 s · 0.80 | 100% · 169 s · 0.34 |
 | 19 | The Dunwich Horror | middle | 5700 | 13/6/12 +5, 9 doses | 0% · 76 s · 1.42 | 50% · 130 s · 1.00 | 100% · 146 s · 0.31 |
-| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 13/6/13 +5, 9 doses | 0% · 76 s · 1.38 | 50% · 137 s · 0.95 | 92% · 144 s · 0.45 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 13/6/13 +5, 9 doses | 0% · 78 s · 1.34 | 92% · 122 s · 0.80 | 92% · 118 s · 0.32 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 14/6/13 +5, 9 doses | 0% · 100 s · 1.60 | 50% · 218 s · 0.97 | 100% · 176 s · 0.17 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 12/5/11 +5, 10 doses | 25% · 107 s · 1.18 | 33% · 162 s · 1.01 | 100% · 207 s · 0.38 |
 | 23 | Hypnos | middle | 6050 | 15/7/14 +5, 10 doses | 0% · 88 s · 1.29 | 33% · 134 s · 0.95 | 100% · 136 s · 0.26 |
@@ -103,7 +103,7 @@ each dose past its standing's heals 35% of what the last did.
 | 9 | The Black Man | first | 3600 | 8% · 80 s · 1.34 | 92% · 103 s · 0.62 | 100% · 102 s · 0.11 |
 | 10 | The Haunter of the Dark | first | 3900 | 0% · 52 s · 1.59 | 92% · 126 s · 0.64 | 100% · 99 s · 0.21 |
 | 11 | The Gorgon of Medusa's Coil | first | 3350 | 25% · 65 s · 1.14 | 100% · 87 s · 0.45 | 100% · 106 s · 0.14 |
-| 12 | The Terrible Old Man | first | 2900 | 25% · 49 s · 1.05 | 100% · 80 s · 0.66 | 100% · 102 s · 0.24 |
+| 12 | The Terrible Old Man | first | 2900 | 25% · 50 s · 1.06 | 100% · 78 s · 0.64 | 100% · 100 s · 0.29 |
 | 13 | Simon Orne | middle | 3100 | 17% · 57 s · 1.23 | 92% · 99 s · 0.69 | 100% · 116 s · 0.23 |
 | 14 | Edward Hutchinson | middle | 4300 | 0% · 33 s · 2.35 | 83% · 127 s · 0.85 | 100% · 121 s · 0.32 |
 | 15 | Lilith | middle | 3000 | 17% · 51 s · 1.09 | 100% · 88 s · 0.66 | 100% · 124 s · 0.26 |
@@ -111,7 +111,7 @@ each dose past its standing's heals 35% of what the last did.
 | 17 | Joseph Curwen | middle | 7250 | 0% · 80 s · 1.71 | 100% · 188 s · 0.69 | 92% · 163 s · 0.31 |
 | 18 | Wilbur Whateley | middle | 3150 | 25% · 55 s · 1.22 | 92% · 127 s · 0.70 | 100% · 136 s · 0.30 |
 | 19 | The Dunwich Horror | middle | 5700 | 75% · 84 s · 0.96 | 92% · 120 s · 0.78 | 100% · 131 s · 0.27 |
-| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 17% · 101 s · 1.15 | 75% · 120 s · 0.65 | 100% · 121 s · 0.28 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 25% · 90 s · 1.03 | 83% · 114 s · 0.70 | 100% · 105 s · 0.27 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 108 s · 1.38 | 75% · 183 s · 0.71 | 100% · 153 s · 0.18 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 58% · 105 s · 0.97 | 58% · 152 s · 0.95 | 100% · 180 s · 0.29 |
 | 23 | Hypnos | middle | 6050 | 17% · 105 s · 1.15 | 58% · 137 s · 0.84 | 100% · 133 s · 0.22 |

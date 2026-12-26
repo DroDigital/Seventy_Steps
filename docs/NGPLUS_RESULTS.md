@@ -25,7 +25,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 9 | The Black Man | first | 3600 | 0% · 51 s · 1.76 | 67% · 122 s · 0.89 | 100% · 126 s · 0.26 |
 | 10 | The Haunter of the Dark | first | 3900 | 0% · 46 s · 1.97 | 67% · 166 s · 0.81 | 100% · 157 s · 0.22 |
 | 11 | The Gorgon of Medusa's Coil | first | 3350 | 0% · 53 s · 1.28 | 75% · 102 s · 0.74 | 92% · 120 s · 0.18 |
-| 12 | The Terrible Old Man | first | 2900 | 0% · 50 s · 1.29 | 67% · 88 s · 0.93 | 100% · 113 s · 0.36 |
+| 12 | The Terrible Old Man | first | 2900 | 0% · 49 s · 1.26 | 75% · 84 s · 0.94 | 100% · 118 s · 0.31 |
 | 13 | Simon Orne | middle | 3100 | 0% · 44 s · 1.50 | 75% · 119 s · 0.85 | 100% · 137 s · 0.34 |
 | 14 | Edward Hutchinson | middle | 4300 | 0% · 30 s · 2.93 | 33% · 136 s · 1.08 | 100% · 148 s · 0.42 |
 | 15 | Lilith | middle | 3000 | 0% · 47 s · 1.45 | 75% · 114 s · 0.89 | 100% · 135 s · 0.31 |
@@ -33,7 +33,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 17 | Joseph Curwen | middle | 7250 | 0% · 81 s · 1.92 | 67% · 209 s · 0.89 | 100% · 193 s · 0.38 |
 | 18 | Wilbur Whateley | middle | 3150 | 0% · 48 s · 1.73 | 83% · 127 s · 0.79 | 92% · 189 s · 0.50 |
 | 19 | The Dunwich Horror | middle | 5700 | 0% · 77 s · 1.46 | 33% · 142 s · 1.13 | 100% · 159 s · 0.30 |
-| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 81 s · 1.45 | 50% · 151 s · 0.91 | 100% · 154 s · 0.40 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 82 s · 1.30 | 50% · 141 s · 0.90 | 92% · 128 s · 0.34 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 97 s · 1.57 | 42% · 215 s · 0.93 | 100% · 196 s · 0.25 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 25% · 104 s · 1.18 | 0% · 176 s · 1.17 | 100% · 204 s · 0.40 |
 | 23 | Hypnos | middle | 6050 | 0% · 101 s · 1.33 | 33% · 163 s · 1.02 | 100% · 156 s · 0.31 |
@@ -77,7 +77,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 9 | The Black Man | first | 3600 | 0% · 38 s · 2.77 | 0% · 121 s · 1.38 | 100% · 162 s · 0.36 |
 | 10 | The Haunter of the Dark | first | 3900 | 0% · 23 s · 3.73 | 17% · 262 s · 1.26 | 100% · 241 s · 0.42 |
 | 11 | The Gorgon of Medusa's Coil | first | 3350 | 0% · 35 s · 2.23 | 25% · 128 s · 1.17 | 83% · 146 s · 0.33 |
-| 12 | The Terrible Old Man | first | 2900 | 0% · 45 s · 1.77 | 17% · 123 s · 1.73 | 100% · 155 s · 0.54 |
+| 12 | The Terrible Old Man | first | 2900 | 0% · 44 s · 1.74 | 8% · 120 s · 1.97 | 100% · 158 s · 0.47 |
 | 13 | Simon Orne | middle | 3100 | 0% · 33 s · 2.34 | 17% · 134 s · 1.60 | 100% · 176 s · 0.50 |
 | 14 | Edward Hutchinson | middle | 4300 | 0% · 26 s · 4.13 | 8% · 191 s · 1.57 | 92% · 182 s · 0.64 |
 | 15 | Lilith | middle | 3000 | 0% · 43 s · 1.97 | 8% · 161 s · 1.49 | 100% · 176 s · 0.53 |
@@ -85,13 +85,13 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 17 | Joseph Curwen | middle | 7250 | 0% · 60 s · 2.67 | 17% · 242 s · 1.31 | 92% · 239 s · 0.58 |
 | 18 | Wilbur Whateley | middle | 3150 | 0% · 39 s · 2.61 | 8% · 131 s · 1.35 | 75% · 191 s · 0.74 |
 | 19 | The Dunwich Horror | middle | 5700 | 0% · 54 s · 2.49 | 0% · 96 s · 2.13 | 100% · 205 s · 0.58 |
-| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 66 s · 1.90 | 0% · 125 s · 1.55 | 92% · 198 s · 0.56 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 70 s · 1.80 | 17% · 208 s · 1.28 | 100% · 183 s · 0.57 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 79 s · 2.31 | 8% · 312 s · 1.35 | 100% · 282 s · 0.39 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 99 s · 1.63 | 0% · 149 s · 1.57 | 67% · 256 s · 0.71 |
 | 23 | Hypnos | middle | 6050 | 0% · 97 s · 1.71 | 0% · 159 s · 1.40 | 92% · 218 s · 0.60 |
 | 24 | The Colossus Beneath the Pyramids | middle | 5900 | 0% · 57 s · 2.51 | 0% · 104 s · 1.76 | 100% · 197 s · 0.31 |
 | 25 | High Priest Not to Be Described | middle | 6600 | 0% · 66 s · 2.12 | 0% · 137 s · 1.48 | 92% · 211 s · 0.41 |
-| 26 | Cthulhu | deep | 6950 | 0% · 100 s · 2.38 | 0% · 159 s · 2.32 | 83% · 287 s · 0.82 |
+| 26 | Cthulhu | deep | 6950 | 0% · 100 s · 2.38 | 0% · 159 s · 2.32 | 83% · 288 s · 0.83 |
 | 27 | Yig | deep | 6350 | 0% · 49 s · 2.70 | 0% · 126 s · 1.72 | 100% · 232 s · 0.70 |
 | 28 | Yeb | deep | 7400 | 0% · 61 s · 2.60 | 0% · 165 s · 1.48 | 100% · 226 s · 0.45 |
 | 29 | Tsathoggua | deep | 5450 | 0% · 62 s · 1.86 | 0% · 129 s · 1.53 | 100% · 187 s · 0.75 |
@@ -129,7 +129,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 9 | The Black Man | first | 3600 | 0% · 42 s · 2.55 | 8% · 173 s · 1.17 | 92% · 156 s · 0.44 |
 | 10 | The Haunter of the Dark | first | 3900 | 0% · 25 s · 3.39 | 0% · 133 s · 1.47 | 100% · 230 s · 0.43 |
 | 11 | The Gorgon of Medusa's Coil | first | 3350 | 0% · 33 s · 2.21 | 25% · 146 s · 1.03 | 100% · 153 s · 0.32 |
-| 12 | The Terrible Old Man | first | 2900 | 0% · 45 s · 1.81 | 17% · 121 s · 1.83 | 83% · 145 s · 0.65 |
+| 12 | The Terrible Old Man | first | 2900 | 0% · 45 s · 1.78 | 8% · 113 s · 2.04 | 92% · 146 s · 0.52 |
 | 13 | Simon Orne | middle | 3100 | 0% · 36 s · 2.31 | 0% · 95 s · 1.85 | 100% · 172 s · 0.52 |
 | 14 | Edward Hutchinson | middle | 4300 | 0% · 26 s · 4.11 | 0% · 132 s · 1.42 | 83% · 182 s · 0.65 |
 | 15 | Lilith | middle | 3000 | 0% · 39 s · 2.00 | 0% · 89 s · 1.67 | 100% · 182 s · 0.42 |
@@ -137,7 +137,7 @@ prediction of how people fare, nor a playtest of the dungeons.
 | 17 | Joseph Curwen | middle | 7250 | 0% · 55 s · 2.69 | 0% · 188 s · 1.52 | 92% · 237 s · 0.64 |
 | 18 | Wilbur Whateley | middle | 3150 | 0% · 39 s · 2.60 | 33% · 169 s · 1.16 | 83% · 179 s · 0.55 |
 | 19 | The Dunwich Horror | middle | 5700 | 0% · 52 s · 2.58 | 0% · 104 s · 1.91 | 100% · 194 s · 0.46 |
-| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 74 s · 1.74 | 8% · 222 s · 1.44 | 83% · 198 s · 0.60 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 0% · 80 s · 1.67 | 0% · 133 s · 1.31 | 75% · 171 s · 0.57 |
 | 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 79 s · 2.46 | 0% · 187 s · 1.46 | 100% · 272 s · 0.43 |
 | 22 | Father Dagon and Mother Hydra | middle | 4700 | 0% · 94 s · 1.68 | 0% · 105 s · 1.71 | 83% · 313 s · 0.75 |
 | 23 | Hypnos | middle | 6050 | 0% · 94 s · 1.64 | 0% · 150 s · 1.36 | 100% · 195 s · 0.47 |

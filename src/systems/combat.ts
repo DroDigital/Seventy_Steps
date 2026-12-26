@@ -44,9 +44,10 @@ export interface Blow {
   parryable: boolean;
   interrupts: boolean; // breaks a foe's wind-up (the revolver)
   unblockable?: boolean; // a grab, or a pool: no guard stops it
-  lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind
+  lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind, and it takes no opening
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
+  thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
 }
 
@@ -80,7 +81,8 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
     // Only the funded share is absorbed: a nearly empty bar cannot erase a whole boss blow.
     damage *= cost > 0 ? Math.max(0, 1 - available / cost) : 1;
   }
-  const riposte = !blow.ranged && (d.actor.move === 'parried' || !!blow.critical);
+  const byHand = !blow.ranged && !blow.thrown && !blow.lingering;
+  const riposte = byHand && (d.actor.move === 'parried' || !!blow.critical);
   damage *= !riposte ? 1 : d.poise.broken ? STANCE.critical : d.riposte ?? COMBAT.riposte;
   if (riposte) d.poise.broken = false;
   d.health.hp = Math.max(d.health.immortal ? 1 : d.health.floor ?? 0, d.health.hp - damage);
