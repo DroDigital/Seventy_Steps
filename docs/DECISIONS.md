@@ -8000,3 +8000,14 @@ Asked for: "continue with the rebalance".
   view is laid out once and stamped until the view moves.
 - **The thin pale line about the investigator is gone**, in the game as in the films (asked). A term of the figure's shading brightened whatever of him was seen aslant, the whole way round and with or
   without a moon. The moon now lights only the edge that is turned to it and unshadowed, and the sky what faces up (`shaders/world.ts`).
+
+## 2026-12-26, the camera's looks are two (asked: "remove the "low hero" camera option, make the "tight shoulder" the default but name it "Default"")
+
+- **Low hero is gone, and Tight shoulder is the default, called Default** (Standard, Par défaut, Predeterminada). Its numbers are as they were, and its id in the code stays `shoulder`. The menu has Default, then Classic, so
+  `SETTINGS.camera` is 0 or 1; the menu's two pictures (`public/plates/set_camera_*`) are renumbered with them.
+- **A camera saved before this goes to the default once** (settings version 25). Every save of the settings keeps the camera, chosen or not, so a Classic chosen cannot be told from one never touched: the way the picture's, the
+  sound's and the typeface's earlier defaults were moved. A choice of Low hero goes there too. The step of version 21 (the Long lens) is covered by it and is taken out.
+- **`createCameraRig` still starts from Classic**, so the simulation, its bots and its audits are what they were; `main.ts` takes up the setting's look.
+- **Not changed, and worth knowing:** the look over the shoulder does not frame a lock (round 77), and it is now what most see. A foe up to about 9 m is seen whole. Of a giant of 30 to 40 m (Azathoth, Cthulhu) the
+  picture holds the lowest 11 m from 6 m off, and 16 m from 14 m off, where Classic holds the whole.
+- The tools that take the menus' plates hold Classic themselves now (`menu_plates.mjs`, `realm_plates.mjs`): their views were chosen through it.

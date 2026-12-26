@@ -63,6 +63,7 @@ const signs = await page.evaluate(async () => {
   const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
   for (const id of HINT_IDS) window.game.overworld.told.add(HINT_KEPT + id);
   window.settings.fxCap = 0;
+  window.settings.camera = 1; // Classic: the views' pitches were chosen through it
   const { CLOCK } = await import('/src/data/lifeTuning.ts');
   const { SIM } = await import('/src/data/tuning.ts');
   window.__phase = 0.3;

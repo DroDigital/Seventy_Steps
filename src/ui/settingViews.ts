@@ -1,7 +1,7 @@
 /**
  * What a setting does, seen (2026-12-23, asked for: every menu made to look better): the picture on the leaf beside the settings, which follows
  * the value as it is moved. What changes the picture of the game is shown on views taken from the game itself (tools/menu_plates.mjs): the
- * camera's three looks, the surface relief, a failing mind's effects, the resolution at the size its pixels have on the screen, the brightness
+ * camera's two looks, the surface relief, a failing mind's effects, the resolution at the size its pixels have on the screen, the brightness
  * by the game's own curve; what changes the sound as a wave that rises and falls with it; the rest as small drawings. Nothing here flashes,
  * and under reduced motion nothing moves but the shake a moved slider asks for, which is then none.
  */
