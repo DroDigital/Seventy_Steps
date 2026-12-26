@@ -110,6 +110,86 @@ describe('a controller that connects to the desktop shell while its stick is pus
   });
 });
 
+describe('a controller that connected with its stick held against its edge', () => {
+  for (const held of [[0, -1], [0, -0.97], [0.7, -0.7], [-1, 0.4], [0.15, -1]] as const) {
+    it(`at ${held.join(', ')}: pushed back to that very place, it runs there for as long as it is held, and stands as it is let go`, async () => {
+      const r = await rig('shell', held);
+      r.hold(held, 400);
+      use(r);
+      r.pushedWhile(3000);
+      for (let i = 0; i < 3; i++) {
+        const read = r.hold(held, 6000); // the reader calls this place 0: it was taken for the stick's centre after 0.15 s, and for good after 4
+        expect(read[0], `run ${i}`).toBeCloseTo(held[0], 1);
+        expect(read[1], `run ${i}`).toBeCloseTo(held[1], 1);
+        expect(r.pushedWhile(5000), `after run ${i}`).toBeLessThan(200);
+      }
+    });
+  }
+
+  it('is known for one though the stick went to and fro before it was first let go', async () => {
+    const r = await rig('shell', [0, -1]);
+    r.hold([0, -1], 400);
+    use(r);
+    r.hold([1, 0], 300);
+    r.hold([0, -1], 600);
+    r.pushedWhile(6000);
+    expect(r.hold([0, -1], 6000)[1]).toBeCloseTo(-1, 1);
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+  });
+
+  it('runs on at a slightly other angle, and walks at a light push', async () => {
+    const r = await rig('shell', [0, -1]);
+    r.hold([0, -1], 400);
+    use(r);
+    r.pushedWhile(3000);
+    expect(r.hold([0.2, -1], 6000)[1]).toBeCloseTo(-1, 1);
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+    expect(r.hold([0, -0.4], 2000)[1]).toBeCloseTo(-0.4, 1);
+  });
+
+  it('pausing in the middle of a run leaves nothing behind it', async () => {
+    const r = await rig('shell', [0, -1]);
+    r.hold([0, -1], 400);
+    use(r);
+    r.pushedWhile(3000);
+    r.hold([0, -1], 1000);
+    r.pause();
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+    expect(r.hold([0, -1], 6000)[1]).toBeCloseTo(-1, 1);
+  });
+
+  it('is not one whose first push was a steady half of the way: it is known as soon as it has been used and let go again', async () => {
+    const r = await rig('shell');
+    use(r);
+    r.hold([0, -0.5], 2000);
+    r.hold([0, 0], 500);
+    r.hold([0, 1], 300);
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+    r.hold([0, -0.5], 2000);
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+  });
+
+  it('is not one that lay untouched for a while after it connected, whatever its first push', async () => {
+    const r = await rig('shell');
+    r.hold([0, 0], 5000);
+    use(r);
+    r.hold([0, -0.5], 2000);
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+    expect(r.hold([0, -0.5], 900)[1]).toBeCloseTo(-0.5, 1);
+  });
+
+  it('is not one whose first push was a steady half of the way: pausing stops at once what that leaves', async () => {
+    const r = await rig('shell');
+    use(r);
+    r.hold([0, -0.5], 2000);
+    r.hold([0, 0], 500);
+    r.pause();
+    expect(r.pushedWhile(5000)).toBe(0);
+    expect(r.hold([0, -1], 500)[1]).toBeCloseTo(-1, 1);
+    expect(r.pushedWhile(5000)).toBeLessThan(200);
+  });
+});
+
 describe('a stick that has worn and lies off centre', () => {
   it('walks nobody on after each push, once it is known where it lies', async () => {
     const worn = [0.3, 0] as const;
@@ -149,6 +229,30 @@ describe('a push is not a rest', () => {
       r.hold([0, -0.35], 6000);
       expect(r.pushedWhile(5000)).toBeLessThan(200);
       expect(r.hold([0, -1], 300)[1]).toBeCloseTo(-1, 1);
+    });
+
+    it(`${from}: pausing during a slow walk stops no later walk at that tilt`, async () => {
+      const r = await rig(from);
+      use(r);
+      r.hold([0, -1], 300);
+      r.hold([0, 0], 400);
+      r.hold([0, -0.35], 800);
+      r.pause();
+      r.pushedWhile(1000);
+      for (const tilt of [-0.35, -0.37]) {
+        expect(r.hold([0, tilt], 3000)[1], `at ${tilt}`).toBeCloseTo(tilt, 1); // before: it stopped after 0.2 s...
+        expect(r.pushedWhile(1000), `after ${tilt}`).toBeLessThan(50); // ...and walked back as it was let go
+      }
+    });
+
+    it(`${from}: nor does a slow walk held until it was taken for a rest`, async () => {
+      const r = await rig(from);
+      use(r);
+      r.hold([0, -1], 300);
+      r.hold([0, 0], 400);
+      r.hold([0, -0.35], 6000);
+      r.pushedWhile(1000);
+      expect(r.hold([0, -0.35], 3000)[1]).toBeCloseTo(-0.35, 1);
     });
 
     it(`${from}: pausing in the middle of a push leaves nothing behind it`, async () => {
