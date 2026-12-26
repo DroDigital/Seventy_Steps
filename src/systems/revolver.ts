@@ -17,7 +17,7 @@ import { moveDef } from './actions';
 import type { ShotDef } from '../data/moves';
 import { capsuleGap2, strike, targetsOf, type Blow } from './combat';
 import { isAbsent, type Game } from './components';
-import { falloff, scatterAt, shotDamage } from './gun';
+import { falloff, gunEdge, scatterAt, shotDamage } from './gun';
 import { nearestPart } from './hurtParts';
 import { aimPoint } from './lockOn';
 import { asSeat } from './seats';
@@ -99,5 +99,5 @@ function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow 
   const share = mine && g.ecs.c.fight.has(target) ? BOSS.shot : 1; // a horror takes a share of it (round 60)
   const damage = (mine ? shotDamage(shot.damage, d, level) : shot.damage) * share;
   const kept = mine ? falloff(d, level) : 1;
-  return { target, blow: { damage, poise: shot.poise * kept * share, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true } };
+  return { target, blow: { damage, ...(mine && { edge: gunEdge(level) }), poise: shot.poise * kept * share, guard: damage, hitstop: shot.hitstop, parryable: false, interrupts: kept >= INTERRUPTS, ranged: true } };
 }

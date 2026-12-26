@@ -37,7 +37,7 @@ import { walled } from './walled';
 export interface Blow {
   enemyScale?: number; // captured by persistent enemy attacks, including the faction when their caster is gone
   damage: number;
-  edge?: number; // what the weapon's reinforcement has given `damage`: one struck with a weapon of the investigator's (measure.ts)
+  edge?: number; // what the weapon's reinforcement, or the revolver's own levels, has given `damage`: one struck with a weapon of the investigator's, or shot (measure.ts)
   poise: number;
   guard: number; // stamina damage when blocked
   hitstop: number;
@@ -184,7 +184,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
   if (isPilot(g, target) && foe) {
     felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
     felt.guard *= asSeat(g, target, () => spentShare(g));

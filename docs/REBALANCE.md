@@ -134,7 +134,9 @@ players apart, and the numbers then need to move less.
 5. **What one has past a boss's standing counts less and less in its fight** (`systems/measure.ts`). Every level and every star-stone
    still adds something, the first ones past the standing nearly in full. All of them together come to about a twelfth more health, and a
    little less than that in force and in stamina. A blow is measured by what went into it: a cut by Might and the weapon's reinforcement, a
-   shot, a flask, a pool that burns and the Alert's ram by Might alone, for the cane's edge is not in them. The bars on the screen are the person's own: a blow, and an act, takes more of them. Each dose past the standing's own heals a third of the one before: the body grows
+   shot by Might and the revolver's own levels, a flask, a pool that burns and the Alert's ram by Might alone, for the cane's edge is not in them.
+   The revolver's levels at a boss's standing are what the star-stones a person has by then come to once the cane has taken its five: none
+   before the Haunter of the Dark, all five from Wilbur Whateley on. The bars on the screen are the person's own: a blow, and an act, takes more of them. Each dose past the standing's own heals a third of the one before: the body grows
    used to the Reagent. The Elder Sign's
    screen says all of this, in the four languages. Outside a boss's fight everything counts in full, as now. This is a softer form of
    the measure of 2026-11-29, which cut the levels off and shrank the health bar on the screen.

@@ -6,14 +6,14 @@
  * gives most of its own. Its gods (the Great Old Ones and the Outer Gods) may be met in any order, so each is met
  * halfway through its ring, and no god's Echoes are ever in hand: a person may leave every one of them for later. The
  * Echoes go on levels as a person builds: Vigour and Might most, Endurance less. Star-stones left by the bosses slain
- * are set into the sword-cane.
+ * are set into the sword-cane, and what is over once it has all it takes into the revolver.
  */
 
 import { BOSS_STANDING } from '../src/data/bossStanding';
 import { ENTITIES, getEntity } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
 import { OUTER_DARK, REGIONS } from '../src/data/regions';
-import { REAGENT, REINFORCE, LEVELS, type LevelId } from '../src/data/tuning';
+import { GUN, REAGENT, REINFORCE, LEVELS, type LevelId } from '../src/data/tuning';
 import { stonesOf } from '../src/systems/arms';
 import { levelCost } from '../src/systems/levels';
 import { healthAt } from '../src/systems/levelWorth';
@@ -41,6 +41,7 @@ export interface Standing {
   hp: number; // the investigator's most health at these levels
   stones: number; // star-stones in hand
   reinforced: number; // levels set into the sword-cane
+  gun: number; // ...and, once that has all the star-stones it takes, into the revolver
 }
 
 const bountyOf = (id: string): number => ENTITIES.find((e) => e.id === id)?.drops.echoes ?? 0;
@@ -87,12 +88,16 @@ export function buy(echoes: number): Record<LevelId, number> {
   return levels;
 }
 
-/** Levels of reinforcement `stones` star-stones set in. */
-export function reinforceWith(stones: number): number {
+/** How many levels `stones` star-stones set in at `cost` each. */
+function levelsFor(stones: number, cost: readonly number[]): number {
   let level = 0;
-  while (level < REINFORCE.cost.length && stones >= REINFORCE.cost[level]) stones -= REINFORCE.cost[level++]; // (the star-stones' five levels: the shards of the land's secrets past them are not counted, as the hoards are not)
+  while (level < cost.length && stones >= cost[level]) stones -= cost[level++];
   return level;
 }
+/** Levels of reinforcement `stones` star-stones set in (the star-stones' five: the shards of the land's secrets past them are not counted, as the hoards are not). */
+export const reinforceWith = (stones: number): number => levelsFor(stones, REINFORCE.cost);
+/** Levels the revolver has from what the cane has left of `stones`. */
+export const gunWith = (stones: number): number => levelsFor(stones - REINFORCE.cost.reduce((a, b) => a + b, 0), GUN.level.cost);
 
 /** The realms in the rings a person meets them in (round 60). */
 export const RINGS: readonly (readonly string[])[] = [
@@ -116,7 +121,7 @@ export const isGod = (id: string): boolean => ['great_old_one', 'outer_god'].inc
 
 const standingOf = (b: EntityDef, rank: number, echoes: number, stones: number): Standing => {
   const levels = buy(Math.round(echoes));
-  return { id: b.id, rank, echoes: Math.round(echoes), levels, hp: healthAt(levels.vigour), stones, reinforced: reinforceWith(stones) };
+  return { id: b.id, rank, echoes: Math.round(echoes), levels, hp: healthAt(levels.vigour), stones, reinforced: reinforceWith(stones), gun: gunWith(stones) };
 };
 
 /**
