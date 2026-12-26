@@ -8025,3 +8025,5 @@ Asked for: "continue with the rebalance".
 - **Not changed, and worth knowing:** the look over the shoulder does not frame a lock (round 77), and it is now what most see. A foe up to about 9 m is seen whole. Of a giant of 30 to 40 m (Azathoth, Cthulhu) the
   picture holds the lowest 11 m from 6 m off, and 16 m from 14 m off, where Classic holds the whole.
 - The tools that take the menus' plates hold Classic themselves now (`menu_plates.mjs`, `realm_plates.mjs`): their views were chosen through it.
+- **The Intel Mac app has fifteen minutes to start under Rosetta on GitHub's runner, not ten** (`release-builds.yml`). It passed in 153 to 556 s over 22 runs, and this change's own run was cut off at 600 s some fifteen seconds short of its
+  title, by the marks its log shares with the runs that passed. It must still reach the title.

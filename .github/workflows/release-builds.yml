@@ -158,11 +158,11 @@ jobs:
       - run: npm run ${{ inputs.demo && 'package:demo:mac' || 'package:mac' }} -- ${{ inputs.itch && '--channel itch' || '' }}
       - name: Starts, and reaches its title (Apple Silicon)
         run: node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --app "release/mac-arm64/Seventy Steps.app/Contents/MacOS/Seventy Steps"
-      - name: Starts under Rosetta (Intel)
+      - name: Starts under Rosetta (Intel) # 150 to 560 s when it passes, and past 600 on a slow runner (2026-12-26)
         run: |
           arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
           arch -x86_64 /usr/bin/true
-          node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --arch x86_64 --verbose --timeout 600 --app "release/mac/Seventy Steps.app/Contents/MacOS/Seventy Steps"
+          node tools/smoke_packaged.mjs ${{ inputs.itch && '--channel itch' || '' }} ${{ inputs.demo && '--edition demo' || '' }} --arch x86_64 --verbose --timeout 900 --app "release/mac/Seventy Steps.app/Contents/MacOS/Seventy Steps"
       - name: One app for both (notarised when the Apple secrets are set)
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
