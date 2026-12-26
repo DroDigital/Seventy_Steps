@@ -17,9 +17,10 @@ describe('the horrors\' standing (round 68)', () => {
 
   it('is what the balance model says, give or take a few levels: write it again with node tools/bands.mjs --write', () => {
     for (const s of standings()) {
-      const [vigour, might] = BOSS_STANDING[s.id]!;
+      const [vigour, might, edge, , , gun] = BOSS_STANDING[s.id]!;
       expect(Math.abs(vigour - s.levels.vigour), `${s.id} Vigour`).toBeLessThanOrEqual(SLACK);
       expect(Math.abs(might - s.levels.might), `${s.id} Might`).toBeLessThanOrEqual(SLACK);
+      expect([edge, gun], `${s.id}, the levels set into the cane and the revolver`).toEqual([s.reinforced, s.gun]);
     }
   });
 

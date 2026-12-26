@@ -8000,3 +8000,17 @@ Asked for: "continue with the rebalance".
   view is laid out once and stamped until the view moves.
 - **The thin pale line about the investigator is gone**, in the game as in the films (asked). A term of the figure's shading brightened whatever of him was seen aslant, the whole way round and with or
   without a moon. The moon now lights only the edge that is turned to it and unshadowed, and the sky what faces up (`shaders/world.ts`).
+
+## 2026-12-26, a stick held as its controller connects, a pause in a slow walk, and the revolver's levels (from a review of pull requests 505 and 507)
+
+- **A controller that connected with its stick held against its edge runs that way again.** Its reader calls that place 0, and 0 was always taken for the centre: the run stopped after 0.15 s, and after four the
+  place it was let go at was forgotten. Once its rest shows that it was held so, 0 is its edge and never a rest, and the stick is read from where it truly is: such a pad pushed all the way was read as a third
+  of the way (`core/stickRest.ts`, `edge`, `placeOf`).
+- **A steady push at half of the way makes the same rest on a healthy controller.** Taking every such rest for a held stick had healthy ones walk alone in 6 of 100 simulated sessions, where none did before. So
+  one that lay untouched for four seconds as it was first seen is never taken for a held one, and one that keeps coming back to 0 is found out. What is left: a pad used within four seconds of connecting, with a
+  push held quite still at half of the way before it has ever been pushed the other way. Letting go walks the investigator on until the stick has been pushed the other way and let go, or the game is paused.
+- **A pad held for more than four seconds before it is first let go** is likewise taken for a healthy one, and does as it did before this change.
+- **A stick that has lain at its centre for half a second has no other home.** Pausing in a slow walk, or holding it four seconds, left one at that tilt, and every later walk at about that tilt stopped after 0.2 s.
+- **The revolver's own levels are measured against a horror's standing**, as the cane's are (docs/REBALANCE.md, rule 5): it did its whole +75% to every horror. The balance model sets into it the star-stones the cane
+  has no more room for, so `BOSS_STANDING` has a sixth number: none before the Haunter of the Dark, all five from Wilbur Whateley on (four at Dagon and Hydra), where the gun does what it did.
+  `docs/BALANCE.md` and `docs/NGPLUS_RESULTS.md` are fought again: nothing moved at a horror's standing, and past it a fight by a few seconds (the three players shoot, from a gun with no levels, at what keeps away).
