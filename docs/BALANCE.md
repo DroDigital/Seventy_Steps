@@ -101,41 +101,41 @@ each dose past its standing's heals 35% of what the last did.
 | 7 | Keziah Mason and Brown Jenkin | first | 2430 | 8% · 36 s · 1.36 | 92% · 86 s · 0.58 | 100% · 108 s · 0.14 |
 | 8 | The Unnamable | first | 3750 | 0% · 39 s · 1.97 | 100% · 105 s · 0.57 | 100% · 103 s · 0.24 |
 | 9 | The Black Man | first | 3600 | 8% · 80 s · 1.34 | 92% · 103 s · 0.62 | 100% · 102 s · 0.11 |
-| 10 | The Haunter of the Dark | first | 3900 | 0% · 52 s · 1.61 | 92% · 129 s · 0.67 | 100% · 100 s · 0.20 |
-| 11 | The Gorgon of Medusa's Coil | first | 3350 | 25% · 65 s · 1.14 | 100% · 88 s · 0.46 | 100% · 107 s · 0.15 |
-| 12 | The Terrible Old Man | first | 2900 | 25% · 49 s · 1.05 | 100% · 81 s · 0.67 | 100% · 102 s · 0.24 |
-| 13 | Simon Orne | middle | 3100 | 17% · 57 s · 1.23 | 92% · 99 s · 0.68 | 100% · 116 s · 0.24 |
-| 14 | Edward Hutchinson | middle | 4300 | 0% · 33 s · 2.36 | 83% · 126 s · 0.86 | 100% · 123 s · 0.29 |
-| 15 | Lilith | middle | 3000 | 17% · 51 s · 1.09 | 100% · 89 s · 0.66 | 100% · 125 s · 0.25 |
-| 16 | The Shunned House Entity | middle | 5050 | 0% · 55 s · 1.40 | 100% · 124 s · 0.71 | 100% · 128 s · 0.46 |
-| 17 | Joseph Curwen | middle | 7250 | 0% · 80 s · 1.71 | 92% · 191 s · 0.71 | 92% · 161 s · 0.30 |
-| 18 | Wilbur Whateley | middle | 3150 | 25% · 55 s · 1.22 | 92% · 120 s · 0.67 | 100% · 139 s · 0.32 |
+| 10 | The Haunter of the Dark | first | 3900 | 0% · 52 s · 1.59 | 92% · 126 s · 0.64 | 100% · 99 s · 0.21 |
+| 11 | The Gorgon of Medusa's Coil | first | 3350 | 25% · 65 s · 1.14 | 100% · 87 s · 0.45 | 100% · 106 s · 0.14 |
+| 12 | The Terrible Old Man | first | 2900 | 25% · 49 s · 1.05 | 100% · 80 s · 0.66 | 100% · 102 s · 0.24 |
+| 13 | Simon Orne | middle | 3100 | 17% · 57 s · 1.23 | 92% · 99 s · 0.69 | 100% · 116 s · 0.23 |
+| 14 | Edward Hutchinson | middle | 4300 | 0% · 33 s · 2.35 | 83% · 127 s · 0.85 | 100% · 121 s · 0.32 |
+| 15 | Lilith | middle | 3000 | 17% · 51 s · 1.09 | 100% · 88 s · 0.66 | 100% · 124 s · 0.26 |
+| 16 | The Shunned House Entity | middle | 5050 | 0% · 55 s · 1.40 | 100% · 124 s · 0.70 | 100% · 127 s · 0.47 |
+| 17 | Joseph Curwen | middle | 7250 | 0% · 80 s · 1.71 | 100% · 188 s · 0.69 | 92% · 163 s · 0.31 |
+| 18 | Wilbur Whateley | middle | 3150 | 25% · 55 s · 1.22 | 92% · 127 s · 0.70 | 100% · 136 s · 0.30 |
 | 19 | The Dunwich Horror | middle | 5700 | 75% · 84 s · 0.96 | 92% · 120 s · 0.78 | 100% · 131 s · 0.27 |
-| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 17% · 102 s · 1.17 | 83% · 124 s · 0.57 | 100% · 123 s · 0.28 |
-| 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 108 s · 1.38 | 75% · 183 s · 0.72 | 100% · 153 s · 0.19 |
-| 22 | Father Dagon and Mother Hydra | middle | 4700 | 58% · 105 s · 0.97 | 58% · 154 s · 0.97 | 100% · 178 s · 0.28 |
-| 23 | Hypnos | middle | 6050 | 17% · 105 s · 1.15 | 58% · 144 s · 0.88 | 100% · 134 s · 0.23 |
+| 20 | The Whisperer in Akeley's Chair | middle | 5600 | 17% · 101 s · 1.15 | 75% · 120 s · 0.65 | 100% · 121 s · 0.28 |
+| 21 | The Horror at Martin's Beach | middle | 7250 | 0% · 108 s · 1.38 | 75% · 183 s · 0.71 | 100% · 153 s · 0.18 |
+| 22 | Father Dagon and Mother Hydra | middle | 4700 | 58% · 105 s · 0.97 | 58% · 152 s · 0.95 | 100% · 180 s · 0.29 |
+| 23 | Hypnos | middle | 6050 | 17% · 105 s · 1.15 | 58% · 137 s · 0.84 | 100% · 133 s · 0.22 |
 | 24 | The Colossus Beneath the Pyramids | middle | 5900 | 0% · 78 s · 1.23 | 83% · 128 s · 0.81 | 100% · 123 s · 0.17 |
-| 25 | High Priest Not to Be Described | middle | 6600 | 8% · 97 s · 1.14 | 92% · 131 s · 0.75 | 100% · 128 s · 0.20 |
-| 26 | Cthulhu | deep | 6950 | 25% · 125 s · 1.35 | 58% · 207 s · 1.05 | 100% · 196 s · 0.42 |
-| 27 | Yig | deep | 6350 | 0% · 74 s · 1.24 | 83% · 134 s · 0.80 | 100% · 149 s · 0.37 |
+| 25 | High Priest Not to Be Described | middle | 6600 | 8% · 97 s · 1.14 | 92% · 130 s · 0.74 | 100% · 128 s · 0.20 |
+| 26 | Cthulhu | deep | 6950 | 33% · 122 s · 1.27 | 58% · 196 s · 1.05 | 100% · 194 s · 0.43 |
+| 27 | Yig | deep | 6350 | 0% · 74 s · 1.24 | 83% · 133 s · 0.80 | 100% · 149 s · 0.37 |
 | 28 | Yeb | deep | 7400 | 0% · 76 s · 1.38 | 100% · 153 s · 0.75 | 100% · 144 s · 0.24 |
-| 29 | Tsathoggua | deep | 5450 | 33% · 76 s · 1.03 | 100% · 131 s · 0.78 | 100% · 129 s · 0.45 |
+| 29 | Tsathoggua | deep | 5450 | 33% · 76 s · 1.02 | 100% · 132 s · 0.77 | 100% · 129 s · 0.45 |
 | 30 | Nug | deep | 7150 | 0% · 87 s · 1.19 | 92% · 141 s · 0.71 | 100% · 150 s · 0.16 |
-| 31 | Bokrug | deep | 7600 | 0% · 97 s · 1.15 | 100% · 149 s · 0.81 | 100% · 151 s · 0.20 |
-| 32 | The Great Ones | deep | 7700 | 0% · 84 s · 1.32 | 83% · 141 s · 0.77 | 100% · 157 s · 0.16 |
+| 31 | Bokrug | deep | 7600 | 0% · 97 s · 1.15 | 100% · 149 s · 0.80 | 100% · 151 s · 0.20 |
+| 32 | The Great Ones | deep | 7700 | 0% · 84 s · 1.32 | 83% · 141 s · 0.76 | 100% · 156 s · 0.15 |
 | 33 | Rhan-Tegoth | deep | 6400 | 0% · 56 s · 1.52 | 92% · 126 s · 0.76 | 100% · 147 s · 0.24 |
-| 34 | Ghatanothoa | deep | 9800 | 8% · 162 s · 1.15 | 100% · 189 s · 0.66 | 100% · 161 s · 0.20 |
+| 34 | Ghatanothoa | deep | 9800 | 8% · 162 s · 1.15 | 100% · 188 s · 0.66 | 100% · 161 s · 0.20 |
 | 35 | Hastur | deep | 8200 | 42% · 140 s · 1.00 | 83% · 152 s · 0.78 | 100% · 150 s · 0.16 |
 | 36 | Zkauba the Wizard | last | 7700 | 0% · 118 s · 1.23 | 83% · 187 s · 0.77 | 100% · 174 s · 0.19 |
-| 37 | The Thing Beyond Erich Zann's Window | last | 7450 | 0% · 110 s · 1.17 | 83% · 173 s · 0.75 | 100% · 146 s · 0.23 |
-| 38 | The Daemon Pipers | last | 6400 | 8% · 94 s · 1.08 | 92% · 139 s · 0.77 | 100% · 141 s · 0.38 |
+| 37 | The Thing Beyond Erich Zann's Window | last | 7450 | 0% · 110 s · 1.17 | 83% · 172 s · 0.74 | 100% · 146 s · 0.23 |
+| 38 | The Daemon Pipers | last | 6400 | 8% · 94 s · 1.08 | 92% · 139 s · 0.77 | 100% · 140 s · 0.38 |
 | 39 | The Other Gods | last | 7500 | 17% · 106 s · 1.11 | 58% · 153 s · 0.90 | 100% · 159 s · 0.22 |
-| 40 | Nyarlathotep | last | 6000 | 0% · 33 s · 2.56 | 58% · 181 s · 0.82 | 100% · 163 s · 0.26 |
-| 41 | The Ancient Ones | last | 9450 | 0% · 99 s · 1.49 | 67% · 188 s · 0.80 | 100% · 163 s · 0.20 |
-| 42 | Yog-Sothoth | last | 5250 | 8% · 135 s · 1.06 | 100% · 213 s · 0.76 | 100% · 164 s · 0.23 |
-| 43 | 'Umr at-Tawil | last | 10150 | 8% · 168 s · 1.48 | 83% · 203 s · 0.76 | 100% · 146 s · 0.29 |
-| 44 | Shub-Niggurath | last | 10500 | 0% · 133 s · 1.26 | 92% · 197 s · 0.81 | 100% · 167 s · 0.31 |
-| 45 | Azathoth | last | 13350 | 8% · 196 s · 1.09 | 75% · 265 s · 0.95 | 100% · 281 s · 0.29 |
+| 40 | Nyarlathotep | last | 6000 | 0% · 33 s · 2.56 | 67% · 188 s · 0.78 | 100% · 161 s · 0.27 |
+| 41 | The Ancient Ones | last | 9450 | 0% · 99 s · 1.49 | 67% · 186 s · 0.80 | 100% · 163 s · 0.20 |
+| 42 | Yog-Sothoth | last | 5250 | 8% · 135 s · 1.06 | 100% · 208 s · 0.74 | 100% · 165 s · 0.23 |
+| 43 | 'Umr at-Tawil | last | 10150 | 8% · 168 s · 1.48 | 83% · 203 s · 0.76 | 100% · 143 s · 0.29 |
+| 44 | Shub-Niggurath | last | 10500 | 0% · 133 s · 1.26 | 92% · 194 s · 0.79 | 100% · 168 s · 0.31 |
+| 45 | Azathoth | last | 13350 | 8% · 196 s · 1.09 | 75% · 266 s · 0.95 | 100% · 280 s · 0.30 |
 | 46 | Elder Shoggoth | middle | 6000 | 0% · 72 s · 1.22 | 92% · 121 s · 0.78 | 100% · 126 s · 0.20 |
-| 47 | Polyp Swarm | middle | 5150 | 8% · 82 s · 1.13 | 67% · 111 s · 0.75 | 100% · 118 s · 0.37 |
+| 47 | Polyp Swarm | middle | 5150 | 8% · 82 s · 1.13 | 58% · 113 s · 0.78 | 100% · 118 s · 0.36 |

@@ -1,10 +1,11 @@
 /** What one has past a horror's standing counts less and less in its fight (docs/REBALANCE.md, rule 5). */
 import { describe, expect, it } from 'vitest';
 import { BOSS_STANDING } from '../src/data/bossStanding';
-import { LEVELS, MEASURE, REAGENT, REINFORCE } from '../src/data/tuning';
+import { GUN, LEVELS, MEASURE, REAGENT, REINFORCE } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import { edgeAt, STONE_LEVELS } from '../src/systems/arms';
 import { strike } from '../src/systems/combat';
+import { gunEdge } from '../src/systems/gun';
 import { applyLevels } from '../src/systems/levels';
 import { healthAt, mightAt, staminaAt, staminaRegen } from '../src/systems/levelWorth';
 import { breathShare, counted, doseShare, givenShare, spentShare, takenShare } from '../src/systems/measure';
@@ -39,10 +40,11 @@ describe('the measure of a horror', () => {
 
   it('leaves one who meets a horror at its standing as they are', () => {
     for (const id of ['dr_munoz', 'hastur']) {
-      const [vigour, might, edge, total] = BOSS_STANDING[id];
+      const [vigour, might, edge, total, , gun] = BOSS_STANDING[id];
       const { g, boss } = meet(id, { vigour, might, endurance: total - vigour - might }, edge);
       expect(givenShare(g, boss, edgeAt(edge)), id).toBeCloseTo(1); // (a cut of the cane...
-      expect(givenShare(g, boss), id).toBeCloseTo(1); // ...and a shot)
+      expect(givenShare(g, boss, gunEdge(gun), true), id).toBeCloseTo(1); // ...a shot...
+      expect(givenShare(g, boss), id).toBeCloseTo(1); // ...and a flask)
       expect(takenShare(g), id).toBeCloseTo(1);
       expect(breathShare(g), id).toBeCloseTo(1);
       expect(spentShare(g), id).toBeCloseTo(1);
@@ -104,6 +106,38 @@ describe('the measure of a horror', () => {
     expect(takes(1, true)).toBeGreaterThan(takes(0, true));
     for (const level of [STONE_LEVELS, REINFORCE.max]) expect(takes(level, true), `a cut at +${level}`).toBeGreaterThanOrEqual(takes(level - 1, true)); // (never less, though the last of it is less than a point)
     expect(takes(REINFORCE.max, true)).toBeLessThanOrEqual(Math.ceil(takes(BOSS_STANDING.dr_munoz[2], true) * (1 + MEASURE.force)));
+  });
+
+  describe('the revolver\'s own levels', () => {
+    /** What a shot takes off the horror `id` from the revolver at `level`, fired in the game by one at its standing. */
+    const shotAt = (id: string, level: number): number => {
+      const [vigour, might, edge, total] = BOSS_STANDING[id];
+      const { g, boss } = meet(id, { vigour, might, endurance: total - vigour - might }, edge);
+      Object.assign(g.ecs.c.health.get(boss)!, { hp: 1e9, max: 1e9, ward: undefined });
+      const [a, at] = [g.ecs.c.actor.get(g.player.id)!, g.ecs.c.transform.get(boss)!.pos];
+      const def = a.moves.shoot!;
+      a.moves = { ...a.moves, shoot: { ...def, shot: { ...def.shot!, damage: 1e6 } } }; // (so heavy that no rounding hides a share)
+      Object.assign(g.player, { gun: level, ammo: 6 });
+      place(g, g.player.id, at.x, at.z + 2.5, Math.PI);
+      let taken = 0;
+      g.events.on('Hit', (e) => void (e.target === boss && (taken += e.damage)));
+      startMove(a, 'shoot');
+      steps(g, def.shot!.frame + 2);
+      expect(taken, `${id}, the gun at +${level}`).toBeGreaterThan(0);
+      return taken;
+    };
+
+    it('count less and less past the horror\'s standing, as the cane\'s do', () => {
+      expect(BOSS_STANDING.dr_munoz[5]).toBe(0);
+      const shots = Array.from({ length: GUN.level.max + 1 }, (_, level) => shotAt('dr_munoz', level));
+      for (let level = 1; level < shots.length; level++) expect(shots[level], `+${level}`).toBeGreaterThan(shots[level - 1]);
+      expect(shots[GUN.level.max] / shots[0]).toBeLessThanOrEqual(1 + MEASURE.force); // before: the whole of its +75%
+    });
+
+    it('count in full up to it, where the star-stones a person has by then have filled the cane', () => {
+      expect(BOSS_STANDING.azathoth[5]).toBe(GUN.level.max);
+      expect(shotAt('azathoth', GUN.level.max) / shotAt('azathoth', 0)).toBeCloseTo(gunEdge(GUN.level.max), 2);
+    });
   });
 
   it('leaves the cut of the cane carrying its edge, as it is struck in the game', () => {

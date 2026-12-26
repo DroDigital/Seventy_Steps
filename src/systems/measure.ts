@@ -12,6 +12,7 @@ import { BOSS_STANDING } from '../data/bossStanding';
 import { MEASURE } from '../data/tuning';
 import { edgeAt } from './arms';
 import type { Game } from './components';
+import { gunEdge } from './gun';
 import { healthAt, mightAt, staminaAt, staminaRegen } from './levelWorth';
 import { metAs } from './threat';
 
@@ -19,7 +20,8 @@ import { metAs } from './threat';
 interface Standing {
   health: number;
   might: number; // the weight Might gives a blow...
-  edge: number; // ...and the weapon's reinforcement one struck with it
+  edge: number; // ...the weapon's reinforcement one struck with it...
+  gun: number; // ...and the revolver's own levels a shot
   stamina: number; // the whole of their breath...
   breath: number; // ...and what of it they regain a second
   doses: number;
@@ -28,7 +30,7 @@ interface Standing {
 /** The standing a horror of roster id `id` is made to be met at, on every journey; undefined for one with none. */
 function standingOf(id: string): Standing | undefined {
   const s = BOSS_STANDING[metAs(id) ?? ''];
-  return s && { health: healthAt(s[0]), might: mightAt(s[1]), edge: edgeAt(s[2]), stamina: staminaAt(s[3] - s[0] - s[1]), breath: staminaRegen(s[3] - s[0] - s[1]), doses: s[4] };
+  return s && { health: healthAt(s[0]), might: mightAt(s[1]), edge: edgeAt(s[2]), gun: gunEdge(s[5]), stamina: staminaAt(s[3] - s[0] - s[1]), breath: staminaRegen(s[3] - s[0] - s[1]), doses: s[4] };
 }
 
 /** `x` times what the standing has, as it counts: in full up to it, and at a falling rate past it, never `most` more. */
@@ -36,14 +38,14 @@ export const counted = (x: number, most: number): number => (x <= 1 ? x : 1 + mo
 
 /**
  * The share of a blow's weight that counts against the horror `target`, or a servant it has called up (1 for anything else). `edge`: what the
- * weapon's reinforcement gave that blow. One it gave nothing (a shot, a flask, a pool that burns, the Alert's ram) is measured by Might alone: a
- * cane made better takes nothing from it.
+ * weapon's reinforcement gave that blow, or the revolver's own levels gave the `shot` it is. One they gave nothing (a flask, a pool that burns, the
+ * Alert's ram) is measured by Might alone: a cane made better takes nothing from it, nor from a shot.
  */
-export function givenShare(g: Game, target: Entity, edge?: number): number {
+export function givenShare(g: Game, target: Entity, edge?: number, shot = false): number {
   const f = g.ecs.c.fight.get(target) ?? g.ecs.c.fight.get(g.ecs.c.minion.get(target) ?? target);
   const s = f && standingOf(f.id);
   if (!s) return 1;
-  const x = (mightAt(g.player.levels.might) / s.might) * (edge === undefined ? 1 : edge / s.edge);
+  const x = (mightAt(g.player.levels.might) / s.might) * (edge === undefined ? 1 : edge / (shot ? s.gun : s.edge));
   return counted(x, MEASURE.force) / x;
 }
 
