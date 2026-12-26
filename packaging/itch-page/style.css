@@ -1,0 +1,26 @@
+/* Optional. The page is complete without it: itch.io turns custom CSS on by hand, for an account that asks (docs/ITCH_PAGE.md). */
+#wrapper .formatted_description h2 {
+  margin-top: 1.6em;
+  padding-top: 1.1em;
+  background: linear-gradient(90deg, transparent, #6a0dad 20%, #b9a8e4 50%, #6a0dad 80%, transparent) top / 100% 1px no-repeat;
+  font-weight: 400;
+}
+#wrapper .formatted_description img {
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px #2a2036;
+}
+#wrapper .formatted_description li::marker {
+  color: #9a83cc;
+}
+#wrapper .formatted_description summary {
+  padding: 0.35em 0;
+  color: #f3eee2;
+  cursor: pointer;
+}
+#wrapper .formatted_description summary:hover {
+  color: #b9a8e4;
+}
+#wrapper .formatted_description .custom-demo {
+  padding: 0.7em 1em;
+  background: linear-gradient(90deg, #6a0dad33, transparent);
+}

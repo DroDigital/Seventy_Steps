@@ -1,0 +1,37 @@
+{
+  "tagline": "Lovecraftian open-world soulslike in retro 3D. 47 bosses, local co-op, and a mind you can lose. Free demo.",
+  "videoTitle": "Seventy Steps - Trailer | Lovecraftian open-world soulslike",
+  "videoText": "Seventy Steps is an open-world soulslike set in the world of H. P. Lovecraft. 19 realms, 47 bosses, local co-op, and a mind you can lose.\n\nGet the game or the free demo for Windows, macOS and Linux:\nhttps://digitaldro.itch.io/seventy-steps\n\nMusic: The Sunken Leviathan, from the game (made with Suno).",
+  "tags": ["Souls-like", "Lovecraftian Horror", "Horror", "Open World", "PSX (PlayStation)", "Dark Fantasy", "Low-poly", "Action RPG", "Third Person", "Local Co-Op"],
+  "uploads": {
+    "windows": "Seventy Steps for Windows (64-bit)",
+    "osx": "Seventy Steps for macOS (Apple silicon and Intel)",
+    "linux": "Seventy Steps for Linux (64-bit)",
+    "windows-demo": "Demo for Windows (64-bit)",
+    "osx-demo": "Demo for macOS (Apple silicon and Intel)",
+    "linux-demo": "Demo for Linux (64-bit)"
+  },
+  "metadata": [
+    { "field": "Multiplayer", "value": "Local multiplayer, from 1 to 2 players", "note": "New. It puts the game in itch.io's local multiplayer and two-player lists, where soulslikes are rare." },
+    { "field": "Accessibility", "value": "Subtitles, Configurable controls, Interactive tutorial" },
+    { "field": "Made with", "value": "Three.js, Blender", "note": "Blender is new: it shapes and animates the creatures." },
+    { "field": "Languages, inputs, session length and AI disclosure", "value": "Leave them as they are. They are right." }
+  ],
+  "theme": [
+    { "field": "Background", "value": "#050307" },
+    { "field": "Second background", "value": "#100d17", "note": "The column the text stands on. Keep it solid, with no transparency." },
+    { "field": "Text", "value": "#d8d2c6" },
+    { "field": "Headers", "value": "#f3eee2" },
+    { "field": "Links", "value": "#b9a8e4" },
+    { "field": "Buttons", "value": "#d2b67e", "note": "The words on it should come out dark. If they come out white, use #6a0dad instead." },
+    { "field": "Body font", "value": "Vollkorn" },
+    { "field": "Header font", "value": "IM Fell Double Pica SC" }
+  ],
+  "pictures": [
+    { "file": "fight.gif", "slot": "fight", "alt": "Fights with Cthulhu, Dagon and Hydra, Tsathoggua and Hastur", "where": "First in the description" },
+    { "file": "mind.gif", "slot": "mind", "alt": "The Blasted Heath as sanity falls", "where": "Second in the description" },
+    { "file": "world.gif", "slot": "world", "alt": "Walks through the realms", "where": "Third in the description" },
+    { "file": "coop.gif", "slot": "coop", "alt": "Two investigators in the Dreamlands, then against the Horror at Martin's Beach", "where": "Fourth in the description" },
+    { "file": "background.png", "alt": "The dithered purple border of the game's title screen", "where": "The theme's background" }
+  ]
+}

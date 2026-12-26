@@ -874,3 +874,5 @@ New work adds its line here, not to CLAUDE.md.
   `tests/heldPicture.test.ts`. One first drawn while kneeling is down already: `render/actorViews.ts`; `tests/kneelTravel.test.ts`.
 - 2026-12-25, the maps as a survey on vellum: `ui/mapArt.ts` (the order a sheet is made in, a piece at a time), `ui/mapGround.ts` (the land's form, its washes, contours and shore), `ui/mapSurvey.ts` (roads, houses, walls,
   the dungeons' plans), `ui/mapStamps.ts` (the signs of what grows and stands), `ui/mapFog.ts` (the edge of what is known), `ui/mapPainter.ts` (a view of it, with its marks and names); `tests/mapGround.test.ts`.
+- 2026-12-25, the itch.io page (docs/ITCH_PAGE.md): its texts, theme values, pictures and templates `packaging/itch-page/`, laid out to be pasted by `tools/itch_page.mjs`, filmed by `tools/itch_film.mjs`
+  (`itch_film.page.js`: what runs in the game's page, the clock and the bots at the controllers), its trailer cut by `tools/itch_trailer.mjs`; held to the game's data by `tests/itchPage.test.ts`.

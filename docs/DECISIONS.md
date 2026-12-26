@@ -8000,3 +8000,33 @@ Asked for: "continue with the rebalance".
   view is laid out once and stamped until the view moves.
 - **The thin pale line about the investigator is gone**, in the game as in the films (asked). A term of the figure's shading brightened whatever of him was seen aslant, the whole way round and with or
   without a moon. The moon now lights only the edge that is turned to it and unshadowed, and the sky what faces up (`shaders/world.ts`).
+
+## 2026-12-25, the itch.io page (asked: "Review my itch.io page and make it significantly better in every way (Except the screenshots, cover and logo)", then "not the devlogs")
+
+- **It was reviewed from search engines' copies of it**: itch.io turns automated visitors away, and that was not got round. It is kept here and pasted by hand (docs/ITCH_PAGE.md), for itch.io lets no
+  program edit a page.
+- **What was wrong with it**: 41 Elder Signs for 47 and "40+ bosses" for 47; not a word of the local co-op, of what the demo holds or of the demo's save going on; no moving picture and no trailer that could
+  be found; the story before the kind of game; tags that say nothing of it (3D, Retro, Atmospheric) or say it twice (cosmic-horror beside Lovecraftian Horror).
+- **Its numbers are exact and held to the data by a test**, not rounded down so as to stay true: `tests/itchPage.test.ts` fails when the page is out of date.
+- **What is claimed no further than it goes**: "nearly every one has attacks that no other creature uses" (the Blind Albino Penguin and Azathoth have none of their own, and thirteen share the summoning); no
+  "original music", as it was made with Suno; no word of how long the game is, which nothing here records.
+- **Its look is the title screen's**: the border's ink, rim and glow, held still and toned down, and Vollkorn with a Fell face for the headings (itch.io offers Google's fonts alone, so not the game's own titling
+  face). The text stands on a solid column.
+- **The pictures are of the real game**, played by a small bot at the controller with the clock held, and cut from the picture rather than shrunk, so that a pixel stays a pixel. Fights without the sanity
+  distortion, as the screenshots were asked to be in round 52; one picture is of the mind failing and nothing else, for that is what the game is sold on. Each is under 3 MB, and none flashes.
+- **A trailer was made too**, since itch.io has a place for one and it stood empty: Cthulhu's theme, its opening and its last climax joined under a blow. The beats were measured, not heard.
+- **Left to the author**: the price, whether the game is called released, where to follow it, the motor car's link, and uploading the trailer.
+- **Seen and left alone**: `docs/STORE_PAGE.md` and `docs/PRESS_KIT.md` still say 13 regions and 41 Elder Signs, and the second "Single player".
+- No dependency was added. `ffmpeg` and `gifsicle` are needed by the tools alone.
+
+## 2026-12-25, two of the itch.io page's pictures filmed again (asked: "in the dungeon the player walks into a wall/pillar which looks bad, also I don't like the co-op showcase gif because the yig fight looks kind of crude there", then "don't recut the trailer just yet")
+
+- **Ulthar** (`world.gif`): the walk had been sent straight out from the sign, into a pillar. It has a start and a heading of its own now (`from`, `way`), up the open hall past the sign, and one of the cats
+  falls in beside it. `film` says at which picture a walker got nowhere, so that no other shot can do it unseen.
+- **Co-op** (`coop.gif`): the two walk a lane of the Dreamlands by lantern, then fight the Horror at Martin's Beach. Of the horrors tried it hides neither of them: a shoggoth, the first choice, stands before
+  the second player. Both are filmed with the game's own low camera, which shows two people better than the classic one, and the fight with its blood turned off, whose stains on the sand read as blocks.
+- **The horror strikes on cue there** (`cues`): left to itself it backed off, or struck with a player out of the picture. The blow is its own, begun as its mind begins one, and the bots dodge and answer it by
+  their own rule as before.
+- **Kept out of the pictures**: the marks over an Elder Sign, and the round prints that everyone but the first investigator leaves on soft ground. Those of the second player are close to a metre long
+  (`render/creatureTracks.ts` measures them by the body's radius, as a beast's): seen, and left alone in the game.
+- **The trailer is not cut again** (asked): it keeps the old Ulthar and Yig until it is, and it and `fight.gif` were filmed before the effects rework.

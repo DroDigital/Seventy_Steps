@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Seventy Steps itch page</title>
+<meta name="claude:search" content="A paste-ready rewrite of an itch.io game page: a preview of the new page, then every field with a copy button in the order itch.io asks for it, the trailer and pictures to save, the theme colours and fonts, and a short review of what was changed and why. Dark, with the game's own dithered purple border and old book type.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica+SC&family=Vollkorn:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root { color-scheme: dark; --ground: #0b0910; --raised: #15111d; --line: #2c2438; --ink: #d8d2c6; --bright: #f3eee2; --dim: #a79fb3; --lilac: #b9a8e4; --brass: #d2b67e; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.55 Vollkorn, Georgia, serif; overflow-x: clip; }
+h1, h2, h3 { font-family: 'IM Fell Double Pica SC', Georgia, serif; font-weight: 400; color: var(--bright); line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(34px, 5vw, 50px); }
+h2 { font-size: clamp(28px, 3.4vw, 36px); }
+h3 { font-size: 22px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+a { color: var(--lilac); }
+code, pre { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.band { padding: clamp(28px, 4vw, 56px) max(5vw, 16px); }
+.in { max-width: 1160px; margin: 0 auto; }
+.top { background: #050307 url(background.png) center / cover; }
+.top .in > p { margin: 12px 0 0; color: var(--bright); max-width: 60ch; }
+.scroll { display: flex; gap: 20px; overflow-x: auto; margin-top: 18px; padding-bottom: 4px; }
+.scroll a { flex: none; padding: 10px 0; }
+.look { margin-top: 22px; }
+.look .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.look .bar span { flex: 1 1 300px; font-size: 15px; color: var(--ink); }
+.frame { height: min(74vh, 760px); overflow: hidden; background: #050307; box-shadow: 0 0 0 1px var(--line); margin: 0 auto; }
+.frame iframe { display: block; border: 0; transform-origin: 0 0; }
+button { font: 600 16px/1 Vollkorn, Georgia, serif; min-height: 44px; padding: 0 16px; color: #17110a; background: var(--brass); border: 0; border-radius: 3px; cursor: pointer; }
+button:hover { background: #e4cb98; }
+button.quiet { background: transparent; color: var(--bright); box-shadow: inset 0 0 0 1px #57496d; }
+button.quiet:hover, button.quiet[aria-pressed=true] { background: #2a2140; }
+:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+.step { border-top: 1px solid var(--line); }
+.step > .in > p:first-of-type { margin-top: 10px; }
+.pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 18px; margin-top: 20px; }
+.pics img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.pics b { display: block; margin: 10px 0 2px; color: var(--bright); }
+.pics p { font-size: 15px; margin-bottom: 10px; }
+.film { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px 32px; align-items: center; margin: 20px 0 32px; }
+.film[hidden] { display: none; }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.film h3 { margin-bottom: 6px; }
+.row { display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; gap: 8px 20px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.row:last-child { border-bottom: 0; }
+.row > b { color: var(--bright); }
+.row > :nth-child(2):last-child { grid-column: 2 / -1; }
+.row small { display: block; font-size: 15px; color: var(--dim); }
+.row p:last-child { margin-bottom: 0; }
+.rows { margin-top: 14px; }
+.said { overflow-wrap: anywhere; }
+.names { display: grid; gap: 8px; }
+.names div { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; }
+.swatch { display: inline-block; width: 22px; height: 22px; vertical-align: -5px; margin-right: 10px; box-shadow: 0 0 0 1px #57496d; }
+textarea { width: 100%; min-height: 110px; font: 16px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: #08060c; border: 1px solid #57496d; border-radius: 3px; padding: 10px; }
+ol { margin: 0; padding-left: 1.2em; }
+ol li { margin-bottom: 14px; }
+.found { color: var(--brass); }
+details { margin-top: 12px; }
+summary { cursor: pointer; padding: 8px 0; color: var(--lilac); }
+pre { overflow-x: auto; background: #08060c; padding: 14px; margin: 8px 0 0; border: 1px solid var(--line); white-space: pre-wrap; }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 26px 36px; margin-top: 20px; }
+.why.few { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.why h3 { margin-bottom: 6px; }
+.why p { margin: 0; }
+.call { background: #1c1430; }
+@media (max-width: 720px) { .row { grid-template-columns: minmax(0, 1fr); } .row > :nth-child(2):last-child { grid-column: auto; } .row > button { justify-self: start; } .names div { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: no-preference) { button { transition: background .15s; } }
+</style>
+</head>
+<body>
+<header class="band top" id="top"><div class="in">
+  <h1>The new itch.io page</h1>
+  <p>Everything is written and ready to paste, in the order itch.io asks for it. Your screenshots, cover and logo stay as they are.</p>
+  <nav class="scroll" aria-label="Sections"><a href="#files">Trailer and pictures</a><a href="#edit">Edit game</a><a href="#metadata">Metadata</a><a href="#theme">Theme</a><a href="#why">What changed</a><a href="#yours">Your call</a></nav>
+  <div class="look">
+    <div class="bar"><span>Preview only. The buttons do nothing, and the plain boxes stand in for your screenshots.</span>
+      <button class="quiet" id="wide" aria-pressed="true">Computer</button><button class="quiet" id="narrow" aria-pressed="false">Phone</button></div>
+    <div class="frame" id="frame"><iframe id="page" src="preview.html" title="Preview of the new Seventy Steps page"></iframe></div>
+  </div>
+</div></header>
+
+<section class="band step" id="files"><div class="in">
+  <h2>Save the trailer and the pictures</h2>
+  <p>If a Save button does nothing, right-click the picture or the video and choose Save as.</p>
+  <div class="film" id="film" hidden>
+    <video controls preload="none" playsinline poster="trailer.jpg"></video>
+    <div>
+      <h3>The trailer</h3>
+      <p>Filmed in the game and cut to Cthulhu's theme. itch.io only takes a YouTube or Vimeo link, so upload it there first.</p>
+      <p>I placed the music by measuring it, because I can't hear it. Listen once before you upload.</p>
+      <div class="names"><div><span>The video</span><button data-save="trailer.mp4">Save</button></div><div><span>Thumbnail for YouTube</span><button class="quiet" data-save="trailer.jpg">Save</button></div><div><span>Title for YouTube</span><button class="quiet" data-copy="videoTitle">Copy</button></div><div><span>Description for YouTube</span><button class="quiet" data-copy="videoText">Copy</button></div></div>
+    </div>
+  </div>
+  <div class="pics" id="pics"></div>
+</div></section>
+
+<section class="band step" id="edit"><div class="in">
+  <h2>Edit game</h2>
+  <p>From your dashboard, press Edit under Seventy Steps.</p>
+  <div class="rows">
+    <div class="row"><b>Short description or tagline</b><p class="said" id="tagline"></p><button data-copy="tagline">Copy</button></div>
+    <div class="row"><b>Release status</b><p>Choose <strong>Released</strong>. "In development" tells people they are paying for an unfinished game, and yours can be played to all three endings. If you still think of it as unfinished, leave it.</p></div>
+    <div class="row"><b>Uploads<small>Change each display name</small></b><div class="names" id="uploads"></div></div>
+    <div class="row"><b>Description</b><div>
+      <ol>
+        <li>In the description box, delete the old text. Add <strong>fight.gif</strong>, <strong>mind.gif</strong>, <strong>world.gif</strong> and <strong>coop.gif</strong> with the picture button, in that order. (Keep a copy of the old text first, in case you want any of it back.)</li>
+        <li>Press <strong>&lt;&gt;</strong> above the box, copy everything in it and paste it here. This page takes the picture links from it.<br><textarea id="links" aria-label="What itch.io shows after pressing the code button" placeholder="Paste here"></textarea><span class="found" id="found" role="status"></span></li>
+        <li><button id="finish">Copy the finished description</button></li>
+        <li>Back on itch.io, replace everything in the <strong>&lt;&gt;</strong> box with it and save. Don't switch back to the normal view before saving: itch.io's editor may drop some of the formatting.</li>
+      </ol></div></div>
+    <div class="row"><b>Install instructions<small>Paste it with &lt;&gt; pressed, too</small></b><div id="install">{{install}}</div><button data-copy="installHtml">Copy</button></div>
+    <div class="row"><b>Tags<small>Ten is the most itch.io allows</small></b><div><p>Take out 3D, Retro, Atmospheric and cosmic-horror. You should end up with these; press one to copy it.</p><div class="chips" id="tags"></div></div></div>
+    <div class="row"><b>Community</b><p>Comments. The last line of the description asks people to write there.</p></div>
+    <div class="row" id="link" hidden><b>Gameplay video or trailer</b><p>The link YouTube gives you for the trailer.</p></div>
+  </div>
+</div></section>
+
+<section class="band step" id="metadata"><div class="in">
+  <h2>Metadata</h2>
+  <p>It is a tab at the top of the same Edit game page. The first line is the one that matters most.</p>
+  <div class="rows" id="meta"></div>
+</div></section>
+
+<section class="band step" id="theme"><div class="in">
+  <h2>Theme</h2>
+  <p>Open your game's page while signed in and press Edit theme at the top.</p>
+  <div class="rows" id="colours"></div>
+  <div class="rows">
+    <div class="row"><b>Background image</b><p>Upload <strong>background.png</strong>. Set it to not repeat, to cover, centred, and fixed so that it stays put while the page scrolls.</p></div>
+    <div class="row"><b>Font size</b><p>One step above the normal size. Vollkorn is a small typeface.</p></div>
+    <div class="row"><b>Screenshots</b><p>Sidebar, so that they stand beside the text on a computer and above it on a phone.</p></div>
+  </div>
+  <details><summary>Optional: a few finer touches with custom CSS</summary>
+    <p>The page is complete without this. itch.io turns custom CSS on by hand: send them this message at <a href="https://itch.io/support">itch.io/support</a>, and once they have, paste the code into the CSS box in Edit theme.</p>
+    <button class="quiet" data-copy="cssRequest">Copy the message</button> <button class="quiet" data-copy="css">Copy the CSS</button>
+    <pre id="cssRequest"></pre><pre id="css"></pre>
+  </details>
+</div></section>
+
+<section class="band step" id="why"><div class="in">
+  <h2>What changed, and why</h2>
+  <p>itch.io turns automated visitors away, so this review worked from the copies of your page that search engines keep. If you have changed the page since, trust your own eyes over this list.</p>
+  <div class="why">
+    <div><h3>The best news was missing</h3><p>Two people can play it on one screen, and the old page never said so. It also didn't say what the demo holds, or that a demo save carries over. itch.io lists about 20 soulslikes with local multiplayer, out of some 2,300 soulslikes in all, so that one setting puts you on a very short list.</p></div>
+    <div><h3>An action game has to move</h3><p>The page had no trailer and no moving picture that I could find. The trailer and the four moving pictures were all filmed in the game itself.</p></div>
+    <div><h3>The numbers were out of date</h3><p>The page promised 41 Elder Signs and the game has 47. It said 40+ bosses, and there are exactly 47. A test in the repository now holds every number in the new text to the game's own data.</p></div>
+    <div><h3>What it is comes first</h3><p>The first lines now say what kind of game this is, how big it is, and that there is a free demo. They used to tell the story first and get to the genre later.</p></div>
+    <div><h3>Tags that find players</h3><p>3D, Retro and Atmospheric are on so many games that they help nobody find yours, and cosmic-horror repeats Lovecraftian Horror, which itch.io asks you not to do. The four new tags say how it plays and looks.</p></div>
+    <div><h3>Buyers' questions are answered</h3><p>Controls, languages, content warnings, comfort settings, and what to do when Windows or macOS blocks the download are all on the page now.</p></div>
+    <div><h3>Plain about AI</h3><p>itch.io wants AI use stated clearly in the description. The new text names each tool and what it made, as the game's own credits do. I dropped the word "original" for the music, because the tracks were made with Suno.</p></div>
+    <div><h3>It looks like the game</h3><p>The colours, the typefaces and the purple border all come from the game's title screen.</p></div>
+  </div>
+</div></section>
+
+<section class="band step call" id="yours"><div class="in">
+  <h2>Only you can decide these</h2>
+  <div class="why few">
+    <div><h3>The price</h3><p>Search engines remember this page at $4.99, $3.99 and $2.99, the last crossed out from $9.99. itch.io asks that a game not be on sale all the time, and players learn to wait. Pick one normal price and keep sales for occasions.</p></div>
+    <div><h3>How long the game is</h3><p>Players always ask. I didn't want to guess, so the page doesn't say. If you know, add a line under Before you buy.</p></div>
+    <div><h3>Where to follow you</h3><p>The page has no Discord, newsletter or social link. If you have one, put it next to the last line, where the page asks for bugs.</p></div>
+    <div><h3>Whether it is finished</h3><p>The text says the game is complete from start to end and still getting updates. If you see it differently, change that line and leave the release status alone.</p></div>
+    <div><h3>The motor car</h3><p>The Brassbound Motor Car has a page of its own. If that page is live, link to it under Before you buy.</p></div>
+  </div>
+</div></section>
+
+<script type="application/json" id="data">{{data}}</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const kept = { get: (k) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* (nothing is lost but the memory of it) */ } } };
+
+  /** Copies, and says so on the button that was pressed; where the browser refuses, the text is put up to be copied by hand. */
+  const copy = async (button, text) => {
+    const label = button.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      const box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+      button.after(box);
+      box.select();
+      button.textContent = 'Press Ctrl or Cmd + C';
+    }
+    setTimeout(() => (button.textContent = label), 1800);
+  };
+
+  // the preview, drawn at the width of a computer or a phone and scaled to fit
+  let wide = true;
+  const fit = () => {
+    const [frame, page] = [$('frame'), $('page')];
+    const width = wide ? 1280 : 390;
+    frame.style.maxWidth = wide ? 'none' : '390px';
+    const scale = Math.min(1, frame.clientWidth / width);
+    Object.assign(page.style, { width: `${width}px`, height: `${frame.clientHeight / scale}px`, transform: `scale(${scale})` });
+  };
+  const show = (on) => { wide = on; $('wide').setAttribute('aria-pressed', on); $('narrow').setAttribute('aria-pressed', !on); fit(); };
+  $('wide').addEventListener('click', () => show(true));
+  $('narrow').addEventListener('click', () => show(false));
+  const sizes = new ResizeObserver(fit);
+  sizes.observe($('frame').parentElement);
+  if (innerWidth < 700) show(false);
+
+  $('pics').innerHTML = D.pictures.map((p) => `<div><img src="${esc(p.file)}" alt="${esc(p.alt)}"><b>${esc(p.file)}</b><p>${esc(p.where)}</p><button class="quiet" data-save="${esc(p.file)}">Save</button></div>`).join('');
+  $('film').hidden = $('link').hidden = !D.trailer;
+  if (D.trailer) $('film').querySelector('video').src = D.trailer;
+  $('tagline').textContent = D.tagline;
+  $('uploads').innerHTML = Object.entries(D.uploads).map(([channel, name]) => `<div><span class="said">${esc(name)}</span><button class="quiet" data-text="${esc(name)}">Copy</button></div>`).join('');
+  $('tags').innerHTML = D.tags.map((t) => `<button class="quiet" data-text="${esc(t)}">${esc(t)}</button>`).join('');
+  $('meta').innerHTML = D.metadata.map((m) => `<div class="row"><b>${esc(m.field)}</b><p>${esc(m.value)}${m.note ? `<small>${esc(m.note)}</small>` : ''}</p></div>`).join('');
+  $('colours').innerHTML = D.theme.map((t) => `<div class="row"><b>${esc(t.field)}</b><p>${/^#/.test(t.value) ? `<span class="swatch" style="background:${esc(t.value)}"></span><code>${esc(t.value)}</code>` : esc(t.value)}${t.note ? `<small>${esc(t.note)}</small>` : ''}</p><button class="quiet" data-text="${esc(t.value)}">Copy</button></div>`).join('');
+  for (const id of ['cssRequest', 'css']) $(id).textContent = D[id];
+
+  // the description, with the links itch.io gave the pictures
+  const links = () => [...$('links').value.matchAll(/<img[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]).filter((u) => u.startsWith('https://'));
+  const names = D.pictures.filter((p) => p.slot);
+  const tell = () => {
+    const n = links().length;
+    $('found').textContent = $('links').value.trim() ? (n === names.length ? `All ${n} pictures found.` : `Found ${n} of ${names.length} pictures. Check that they are all in the box, in order.`) : '';
+  };
+  $('links').value = kept.get('itch-page-links');
+  $('links').addEventListener('input', () => { kept.set('itch-page-links', $('links').value); tell(); });
+  tell();
+  $('finish').addEventListener('click', (e) => {
+    const urls = links();
+    const text = names.reduce((d, p, i) => (urls[i] ? d.replace(`{{${p.slot}}}`, esc(urls[i])) : d.replace(new RegExp(`<img src="\\{\\{${p.slot}\\}\\}"[^>]*>`), `[put ${p.file} here]`)), D.description);
+    copy(e.currentTarget, text);
+  });
+
+  let downloads = null;
+  window.claude?.use?.('downloads').then((d) => (downloads = d), () => {});
+  addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.copy) copy(b, D[b.dataset.copy]);
+    if (b.dataset.text) copy(b, b.dataset.text);
+    if (!b.dataset.save) return;
+    const file = b.dataset.save;
+    try {
+      const data = await (await fetch(file)).blob();
+      if (downloads) await downloads.save({ filename: file, data });
+      else Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: file }).click();
+    } catch { /* (declined, or not to be had here: the line above the pictures says what to do) */ }
+  });
+}
+</script>
+</body>
+</html>

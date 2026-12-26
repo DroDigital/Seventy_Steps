@@ -1,0 +1,7 @@
+Hi! Could you please turn on custom CSS for my account (digitaldro)?
+
+I'd like to use it on https://digitaldro.itch.io/seventy-steps for a few small things the theme editor can't do: a thin line above each heading in my description, pixel art drawn with hard edges, and a tinted background behind the line about the demo.
+
+I know I'm responsible for keeping the page accessible and easy to read. My rules are all inside #wrapper, they only touch my own description, and they don't change itch.io's own interface.
+
+Thank you!
