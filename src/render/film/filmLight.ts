@@ -27,6 +27,8 @@ export interface FilmLamp {
   flame?: { tall: number; form?: FlameForm; hue?: FlameHue; at?: V3 }; // the fire seen in it, standing on `at` (its own place by default)
   halo?: number; // the radius of the glow about it
   air?: number; // how much of it is seen in the air: a lamp that burns 1, one that stands for a room's own light none, unless it is said
+  /** A shade over it, open downward (of the three with shadows): how far from straight down its light goes on whole, and where it is shut off, degrees; and the share that comes through the shade. */
+  hood?: readonly [whole: number, shut: number, leak: number];
 }
 
 export interface FilmLight {
@@ -65,6 +67,9 @@ export const waver = (time: number, seed: number, share: number): number => 1 - 
 
 /** How much of each lamp is seen in the air (shaders/filmAir.ts). */
 export const lampAir = { value: new Array<number>(LAMP_SLOTS).fill(0) };
+/** Each lamp's shade: the cosines of the two angles its light ends between, and what comes through it (1: it has none). */
+export const lampHoods: readonly THREE.Vector3[] = Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3(-1, -2, 1));
+const cosOf = (degrees: number): number => Math.cos((degrees * Math.PI) / 180);
 /** A lamp's light in the air, to what it throws on a wall: enough for a glow about it, and not so much that the darks of the room behind it are lost. */
 const AIR_GAIN = 0.012;
 
@@ -110,6 +115,8 @@ export function createFilmLamps(): FilmLamps {
         u.uLamps.value[slot].set(x, y, z, power > 0.004 ? lamp.range : 0);
         u.uLampColors.value[slot].set(tone[0] * power, tone[1] * power, tone[2] * power).multiplyScalar(LAMP_GAIN);
         lampAir.value[slot] = AIR_GAIN * (lamp.air ?? (lamp.flame || lamp.halo ? 1 : 0));
+        if (lamp.hood) lampHoods[slot].set(cosOf(lamp.hood[0]), cosOf(lamp.hood[1]), lamp.hood[2]);
+        else lampHoods[slot].set(-1, -2, 1);
         u.uLampPlane.value[slot].set(0, 0, 0, 0);
         u.uLampWindows.value[slot].set(0, 0, 0, 0);
         if (lamp.shadow && power > 0.004) casters.push({ slot, x, y, z, key: `film:${i}`, aim: lamp.aim ? { x: lamp.aim[0], y: lamp.aim[1], z: lamp.aim[2] } : { x: 0.01, y: -1, z: 0.02 }, wide: lamp.wide, far: lamp.range + 2 });

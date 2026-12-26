@@ -1,13 +1,8 @@
 {
   "lantern": { "from": "Lantern_01", "size": 1024, "scale": 1.18, "cut": { "bail": [[-0.06, 0.15, -0.01], [0.06, 0.3, 0.01], [0.1, 0.1, 0]], "wheel": [[0, 0.036, 0], [0.047, 0.056, 0.032], [0.03, 0.01, 0.02]] }, "about": { "bail": [0, 0.163, 0], "wheel": [0.0238, 0.0471, 0.0155] } },
   "clock": { "from": "vintage_grandfather_clock_01", "size": 1024, "parts": { "hour": ["HourHand"], "minute": ["MinuteHand"], "": [""] }, "about": { "hour": [0, 1.7319388, 0.1255319], "minute": [0, 1.7319388, 0.1255319] } },
-  "spectacles": { "from": "round_spectacles", "size": 512 },
   "volumes": { "from": "book_encyclopedia_set_01", "size": 1024 },
-  "chair": { "from": "dining_chair_02", "size": 1024 },
-  "armchair": { "from": "ArmChair_01", "size": 1024 },
   "bust": { "from": "marble_bust_01", "size": 1024 },
-  "nightstand": { "from": "ClassicNightstand_01", "size": 1024 },
-  "bed": { "from": "old_bed_frame", "size": 1024 },
   "suitcase": { "from": "vintage_suitcase", "size": 1024, "parts": { "one": ["suitcase_01"], "two": ["suitcase_02"] }, "about": { "one": [0.4585, 0, 0], "two": [-0.4559, 0, 0] } },
   "painting": { "from": "fancy_picture_frame_01", "size": 512 },
   "microscope": { "from": "vintage_microscope", "size": 1024 }

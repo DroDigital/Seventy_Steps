@@ -1,121 +1,27 @@
 /**
  * The reading room of the Miskatonic library (2026-12-25; data/film.ts): where Peaslee was found, where the investigator lies down on a
- * bench a little after eleven and where whoever comes back wakes. Three tall windows in the far wall (-z), a clock between them, cases of books down
- * both sides, two long tables with their green lamps, and the bench in the middle of the floor. Its lamps are lit or out, and what lies
- * beyond the glass is the college at night, a town nobody knows, or a morning, as the scene's marks say. Render only.
+ * bench a little after eleven and where whoever comes back wakes. The room is readingHall.ts's, with a clock between its windows and the bench in the
+ * middle of the floor; its lamps are lit or out, and what lies beyond the glass is the college at night, a town nobody knows (dreamWindow.ts), or a
+ * morning, as the scene's marks say. Render only.
  */
 
 import * as THREE from 'three';
-import { createRng } from '../../core/rng';
 import type { Figure } from '../figures';
 import { box } from '../meshKit';
-import type { Rgb } from '../palette';
 import { actor, armitage as makeArmitage, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { lean, lids, lie, lookAt, onThigh, sit, slump, stand } from './filmPoses';
 import { hold, leanTo, spot, way } from './filmReach';
 import { keyAsh } from './keyAsh';
+import { DREAM_MOON, dreamWindow } from './dreamWindow';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
-import { bench, chair, feltHat, handLamp, longcase, openBook, readingTable, rod, tableLamp, WALNUT } from './furnish';
-import { cases } from './shelves';
-import { casts, createKit, pierced, sash, slab, type Kit, type Opening } from './setKit';
-
-const WIDE = 14;
-const LONG = 18;
-const HIGH = 7.2;
-const BACK = -9;
-const PLASTER: Rgb = [0.5, 0.46, 0.38];
-const DARK: Rgb = [0.3, 0.19, 0.12];
-const WINDOWS: readonly Opening[] = [-4.3, 0, 4.3].map((x) => ({ x, wide: 2.1, sill: 1.15, head: 4.6, arch: true }));
-const TABLES = [[-3.7, -4.6], [3.7, -4.6], [-3.9, 3.4], [3.9, 3.4]] as const;
-const LAMPS: readonly (readonly [number, number])[] = TABLES.flatMap(([x, z]) => [[x - 0.75, z], [x + 0.75, z]] as const);
-/** Where Peaslee lies over his table. */
-const PEASLEE = { x: -3.7, z: -5.36 };
-
-/** The town beyond the glass: gables too steep and too close, and towers that lean, on the slope below the windows. */
-function town(root: THREE.Object3D): Kit {
-  const kit = createKit();
-  root.add(kit.root);
-  const rng = createRng(1928);
-  const roof = (w: number, d: number, h: number, c: Rgb): THREE.BufferGeometry => {
-    const g = new THREE.CylinderGeometry(0.02, Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).scale(w, h, d).translate(0, h / 2, 0);
-    const n = g.getAttribute('position').count;
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => c[i % 3]), 3));
-    return g;
-  };
-  for (let i = 0; i < 95; i++) {
-    const far = rng() ** 0.8;
-    const z = -21 - 62 * far;
-    const x = (rng() - 0.5) * (46 + 95 * far);
-    const foot = -11.5 + 8.5 * far + 2.5 * Math.sin(x * 0.09);
-    const spire = rng() < 0.16 && Math.abs(x + z * 0.05) > -z * 0.17; // (none before the moon)
-    const [w, d, h] = spire ? [2.2 + rng(), 2.2 + rng(), 11 + 13 * rng()] : [3.4 + 3.4 * rng(), 3.6 + 3 * rng(), 5 + 6 * rng()];
-    const p = { x, y: foot, z, yaw: (rng() - 0.5) * 0.9 };
-    const c: Rgb = [0.42 + 0.1 * rng(), 0.4 + 0.07 * rng(), 0.48 + 0.08 * rng()];
-    const tilt = spire ? (rng() - 0.5) * 0.16 : (rng() - 0.5) * 0.05;
-    kit.put('brick', p, slab(-w / 2, w / 2, 0, h, -d / 2, d / 2, c).rotateZ(tilt));
-    kit.put('shingle', p, roof(w * 1.12, d * 1.12, spire ? h * 0.75 : w * (0.9 + 0.7 * rng()), [0.28, 0.27, 0.36]).translate(0, h - 0.05, 0).rotateZ(tilt));
-    if (!spire && rng() < 0.7) kit.put('brick', p, slab(w * 0.22, w * 0.36, h * 0.7, h + w * 0.9, -0.25, 0.25, c).rotateZ(tilt));
-    const lit = spire ? 3 : 2 + Math.floor(rng() * 6);
-    const tone: Rgb = rng() < 0.7 ? [0.42, 0.95, 0.5] : [1.1, 0.75, 0.3];
-    for (let k = 0; k < lit; k++) kit.put('glow', p, box(0.42, 0.78, 0.06, (rng() - 0.5) * (w - 1), h * (spire ? 0.86 - 0.22 * k : 0.3 + 0.55 * rng()), d / 2 + 0.01, tone).rotateZ(tilt));
-  }
-  for (let i = 0; i < 26; i++) { // what stands between them and the wall: chimneys of the near roofs
-    const x = (rng() - 0.5) * 44;
-    kit.put('brick', { x, y: -9 + 2 * rng(), z: -15 - 5 * rng() }, slab(-0.35, 0.35, 0, 4 + 3 * rng(), -0.3, 0.3, [0.17, 0.16, 0.2]));
-  }
-  kit.lay('slab', slab(-160, 160, -14, -13.4, -190, -12, [0.12, 0.12, 0.16]));
-  kit.build();
-  return kit;
-}
-
-/** Bare elms against the sky, in the yard below. */
-function elms(root: THREE.Object3D): Kit {
-  const kit = createKit();
-  root.add(kit.root);
-  const rng = createRng(3);
-  const branch = (x: number, y: number, z: number, way: THREE.Vector3, long: number, r: number, n: number): void => {
-    const to = new THREE.Vector3(x, y, z).addScaledVector(way, long);
-    kit.lay('wood', rod([x, y, z], [to.x, to.y, to.z], r, [0.12, 0.1, 0.1], 5));
-    if (n > 0) for (let i = 0; i < 3; i++) branch(to.x, to.y, to.z, way.clone().add(new THREE.Vector3(rng() - 0.5, (rng() - 0.3) * 0.5, rng() - 0.5).multiplyScalar(1.3)).normalize(), long * (0.6 + 0.2 * rng()), r * 0.6, n - 1);
-  };
-  for (const [x, z] of [[-7.5, -19], [2.6, -24], [9.5, -20]] as const) branch(x, -8, z, new THREE.Vector3(0.05, 1, 0), 6.2, 0.26, 4);
-  kit.lay('slab', slab(-90, 90, -9, -8, -120, -12, [0.16, 0.17, 0.14]));
-  kit.build();
-  return kit;
-}
-
-/** The table he was found at, with its lamps, its books and its chairs: what is left when the room is not. */
-function island(root: THREE.Object3D): Kit {
-  const kit = createKit();
-  root.add(kit.root);
-  const [x, z] = TABLES[0];
-  readingTable(kit, { x, z });
-  for (const [lx, lz] of LAMPS.slice(0, 2)) tableLamp(kit, { x: lx, y: 0.765, z: lz });
-  chair(kit, { x: PEASLEE.x, z: PEASLEE.z - 0.06 });
-  chair(kit, { x: x - 0.7, z: z + 0.85, yaw: Math.PI - 0.1 });
-  chair(kit, { x: x + 0.8, z: z + 0.9, yaw: Math.PI + 0.12 });
-  openBook(kit, { x: -2.62, y: 0.765, z: -4.2, yaw: Math.PI + 0.25 });
-  openBook(kit, { x: PEASLEE.x + 0.03, y: 0.765, z: -4.42, yaw: Math.PI });
-  kit.build();
-  return kit;
-}
-
-/** What is under it then: a stair that turns down round nothing, out of sight. */
-function abyss(root: THREE.Object3D): Kit {
-  const kit = createKit();
-  root.add(kit.root);
-  for (let i = 0; i < 260; i++) {
-    const a = i * 0.21;
-    const r = 6.5 + 0.02 * i;
-    kit.put('stone', { x: Math.cos(a) * r, y: -3 - i * 0.24, z: -Math.sin(a) * r, yaw: a }, slab(-1.5, 1.5, -0.32, 0, -0.78, 0.78, [0.5, 0.52, 0.58]));
-  }
-  kit.root.position.set(-3.7, 0, -4.7);
-  kit.build();
-  return kit;
-}
+import { longcase } from './clock';
+import { bench, chair, feltHat, handLamp } from './furnish';
+import { TABLE_HOOD, TABLE_LAMP } from './lamps';
+import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash } from './readingHall';
+import { casts, createKit } from './setKit';
 
 /** What is seen of someone only in their shadow: a hat's brim, and limbs that hang on their back, drawn by the shadow maps' cameras and by no other. */
 function wrongShadow(f: Figure): { stir(time: number, k: number): void } {
@@ -148,58 +54,23 @@ function wrongShadow(f: Figure): { stir(time: number, k: number): void } {
   };
 }
 
-function room(kit: Kit): void {
-  const [w, l] = [WIDE / 2, LONG / 2];
-  kit.lay('parquet', slab(-w - 0.4, w + 0.4, -0.2, 0, -l - 0.5, l + 0.4, [0.5, 0.42, 0.33]));
-  kit.lay('runner', slab(-1.55, 1.55, 0, 0.012, -7.4, 7.6, [0.6, 0.52, 0.47]));
-  kit.put('plaster', { z: BACK }, pierced(WIDE + 0.8, HIGH, 0.55, WINDOWS, PLASTER));
-  for (const o of WINDOWS) {
-    kit.put('polish', { z: BACK }, ...sash(o, 0.34, 3, 5, DARK, 0.05));
-    kit.put('polish', { z: BACK }, slab(o.x - 1.2, o.x + 1.2, o.sill - 0.07, o.sill, -0.3, 0.16, WALNUT)); // the sill
-    for (const s of [-1, 1]) kit.put('polish', { z: BACK }, slab(o.x + s * 1.14 - 0.09, o.x + s * 1.14 + 0.09, o.sill, o.head, 0, 0.06, WALNUT));
-  }
-  kit.put('polish', { z: BACK }, slab(-w, w, 0, 1.0, 0, 0.05, WALNUT), slab(-w, w, 1.0, 1.06, 0, 0.09, DARK), slab(-w, w, 0, 0.16, 0, 0.08, DARK));
-  for (const s of [-1, 1]) {
-    kit.lay('plaster', slab(s > 0 ? w : -w - 0.4, s > 0 ? w + 0.4 : -w, 0, HIGH, -l - 0.5, l + 0.4, PLASTER));
-    cases(kit, { x: s * w, z: -0.1, yaw: -s * (Math.PI / 2) }, 8, 3.7, s > 0 ? 11 : 200, WALNUT);
-    kit.lay('polish', slab(s > 0 ? w - 0.5 : -w, s > 0 ? w : -w + 0.5, 3.7, 3.86, -l, l, WALNUT), slab(s > 0 ? w - 0.56 : -w, s > 0 ? w : -w + 0.56, 3.86, 3.92, -l, l, DARK));
-  }
-  kit.lay('plaster', slab(-w - 0.4, w + 0.4, 0, HIGH, l, l + 0.4, PLASTER));
-  kit.lay('plaster', slab(-w - 0.4, w + 0.4, HIGH, HIGH + 0.3, -l - 0.5, l + 0.4, [0.4, 0.37, 0.31]));
-  kit.lay('polish', slab(-w, w, 0, 1.0, l - 0.05, l, WALNUT), slab(-w, w, 1.0, 1.06, l - 0.09, l, DARK), slab(-w, w, 0, 0.16, l - 0.08, l, DARK));
-  for (const x of [-3.05, -2.05]) kit.lay('polish', slab(x - 0.48, x + 0.48, 0.02, 2.5, l - 0.1, l, WALNUT), slab(x - 0.34, x + 0.34, 0.3, 1.0, l - 0.12, l, DARK), slab(x - 0.34, x + 0.34, 1.25, 2.3, l - 0.12, l, DARK)); // the doors
-  kit.lay('polish', slab(-3.72, -3.55, 0, 2.7, l - 0.14, l, DARK), slab(-1.55, -1.38, 0, 2.7, l - 0.14, l, DARK), slab(-3.78, -1.32, 2.55, 2.78, l - 0.16, l, DARK));
-  for (let z = -7.5; z <= 7.5; z += 3) kit.lay('polish', slab(-w, w, HIGH - 0.42, HIGH, z - 0.17, z + 0.17, WALNUT));
-  for (const x of [-3.5, 3.5]) kit.lay('polish', slab(x - 0.1, x + 0.1, HIGH - 0.24, HIGH, -l, l, DARK));
-  for (const [x, z] of TABLES.slice(1)) {
-    readingTable(kit, { x, z });
-    for (const dx of [-0.75, 0.75]) for (const s of [-1, 1]) chair(kit, { x: x + dx + 0.05 * s, z: z + s * 0.85, yaw: s > 0 ? Math.PI + 0.1 * dx : 0.12 * dx });
-  }
-  for (const [x, z] of LAMPS.slice(2)) tableLamp(kit, { x, y: 0.765, z });
-  openBook(kit, { x: 3.3, y: 0.765, z: -4.35, yaw: 0.3 }, 0.42);
-  const rng = createRng(8);
-  for (const [x, z] of [[4.7, -4.4], [3.1, -4.9], [-3.4, 3.3], [4.5, 3.5]] as const) {
-    let y = 0.765;
-    for (let i = 0; i < 2 + Math.floor(rng() * 3); i++) {
-      const h = 0.035 + 0.03 * rng();
-      const c: Rgb = ([[0.34, 0.12, 0.1], [0.16, 0.2, 0.28], [0.22, 0.26, 0.15], [0.4, 0.3, 0.16]] as const)[Math.floor(rng() * 4)];
-      kit.put('leather', { x: x + 0.03 * rng(), z: z + 0.03 * rng(), yaw: rng() * 0.8, y }, slab(-0.13, 0.13, 0, h, -0.095, 0.095, c), slab(-0.122, 0.134, 0.006, h - 0.006, -0.089, 0.089, [0.8, 0.74, 0.6]));
-      y += h;
-    }
-  }
+/** How a thing lies that lies flat on an open hand: `face` the way the palm looks, `along` its fingers, turned by `yaw` from across them. */
+function lying(face: THREE.Vector3, along: THREE.Vector3, yaw: number): THREE.Quaternion {
+  const x = along.clone().cross(face).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, face, x.clone().cross(face))).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
 }
 
 export function readingRoom(): FilmSet {
   const all = new THREE.Group();
   const kit = createKit(); // the room and what stands in it...
   all.add(kit.root);
-  room(kit);
+  const shades = hall(kit);
   bench(kit);
   const [found, under] = [island(all), abyss(all)]; // ...the table that stays when it goes, and what is under that
   const clock = longcase(kit);
-  clock.root.position.set(2.15, 0, BACK + 0.28);
+  clock.root.position.set(2.15, 0, BACK + 0.3);
   const lamp = handLamp(kit);
-  const [sky, beyond, yard] = [filmSky(), town(kit.root), elms(kit.root)];
+  const [sky, dreamt, yard, shut] = [filmSky(), dreamWindow(kit.root), elms(kit.root), shutSash(kit.root)];
   all.add(sky.mesh);
   const seat = new THREE.Group(); // the chair somebody sits in by the bench
   kit.root.add(seat);
@@ -221,15 +92,15 @@ export function readingRoom(): FilmSet {
 
   const light = newLight();
   const table3 = new THREE.Vector3();
-  const lamps: FilmLamp[] = LAMPS.map(([x, z], i) => ({ at: [x, 0.765 + 0.3, z], range: 7.5, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.03, shadow: i === 1, halo: 0.32 }));
+  const lamps: FilmLamp[] = LAMPS.map(([x, z], i) => ({ at: [x, 0.765 + TABLE_LAMP, z], range: 7.5, tone: [1.05, 0.74, 0.42], power: 1, flicker: 0.03, shadow: i < 2, halo: 0.2, hood: TABLE_HOOD }));
   const own: FilmLamp = { at: [0, 0.1, 0], range: 6.5, tone: [1.05, 0.68, 0.34], power: 1, flicker: 0.16, shadow: true, flame: { tall: 0.055, form: 'wick' }, halo: 0.5 };
   light.lamps = [own, ...lamps];
 
   const night = (dream: number): void => { // the college under the moon, or the town that is not Arkham
-    light.sun.to = [dream ? 0.05 : -0.32, 0.62, -1];
+    light.sun.to = [dream ? DREAM_MOON[0] : -0.32, dream ? 0.5 : 0.62, -1];
     light.sun.tone = [0.86 + 0.5 * dream, 1.3 + 0.86 * dream, 2.05 + 0.4 * dream];
     light.air = [0.17 + 0.05 * dream, 0.18 + 0.12 * dream, 0.27 + 0.16 * dream];
-    light.mist = [0.009, 0.3, 0.6];
+    light.mist = dream ? [0.0032, 0.35, 0.6, 7] : [0.009, 0.3, 0.6]; // (the dream's own air, past the sill, is the picture's: dreamWindow.ts)
     light.hemi = [0.6, 1];
     light.haze = { tone: [0.028 + 0.02 * dream, 0.036 + 0.05 * dream, 0.07 + 0.07 * dream], near: 16, far: dream > 0.5 ? 105 : 80, most: 1 };
     light.grade = dream > 0.5 ? [[0.012, 0.012, 0.03], [0.12, 0.17, 0.27], [0.45, 0.6, 0.6], [0.94, 1, 0.88]] : [[0.014, 0.012, 0.022], [0.19, 0.16, 0.2], [0.62, 0.52, 0.42], [1, 0.94, 0.8]];
@@ -251,12 +122,12 @@ export function readingRoom(): FilmSet {
     const rise = 1 - Math.min(1, up * 1.6);
     const on = Math.min(1, up * 5);
     light.sun.tone = [3.2 * on * warm, (2.5 - 0.9 * rise) * on * warm, (1.8 - 1.1 * rise) * on * warm];
-    light.air = [0.17 + 0.22 * on, 0.18 + 0.2 * on, 0.26 + 0.13 * on];
-    light.hemi = [0.75, 1];
-    light.mist = [0.0085, 0.35, 0.6];
-    light.haze = { tone: [0.22 * on + 0.03, 0.17 * on + 0.03, 0.12 * on + 0.06], near: 16, far: 80, most: 0.6 };
-    light.grade = [[0.02, 0.014, 0.018], [0.27, 0.19, 0.16], [0.72, 0.56, 0.4], [1.02, 0.97, 0.84]];
-    light.graded = 0.34;
+    light.air = [0.13 + 0.1 * on, 0.15 + 0.12 * on, 0.24 + 0.12 * on]; // (what the sun does not reach is cool, and dark)
+    light.hemi = [0.7, 1];
+    light.mist = [0.0085, 0.35, 0.7];
+    light.haze = { tone: [0.16 * on + 0.03, 0.14 * on + 0.03, 0.12 * on + 0.06], near: 16, far: 80, most: 0.5 };
+    light.grade = [[0.012, 0.014, 0.022], [0.2, 0.175, 0.18], [0.7, 0.56, 0.42], [1.03, 0.98, 0.87]];
+    light.graded = 0.28;
     light.bloom = 1.3;
     const [dx, dy] = [light.sun.to[0], light.sun.to[1]];
     const s = sky.look;
@@ -278,14 +149,17 @@ export function readingRoom(): FilmSet {
     own.flame!.at = [f.x, f.y, f.z];
     own.power = power;
   };
-  const lit = (k: (i: number) => number, gain = 1): void => lamps.forEach((l, i) => (l.power = k(i) * gain));
+  const lit = (k: (i: number) => number, gain = 1): void => {
+    lamps.forEach((l, i) => (l.power = k(i) * gain));
+    [...found.lamps, ...shades].forEach((on, i) => on(lamps[i].power > 0.02));
+  };
 
   /** What a bright room gives back onto a face near the lens: the last of the lamps, stood in the air. */
   const fill = (x: number, y: number, z: number, power: number, tone: [number, number, number] = [0.95, 0.8, 0.66]): void => {
     const l = lamps[lamps.length - 1];
-    [l.at, l.power, l.range, l.tone, l.halo] = [[x, y, z], power, 4.5, tone, 0];
+    [l.at, l.power, l.range, l.tone, l.halo, l.hood] = [[x, y, z], power, 4.5, tone, 0, undefined];
   };
-  const unfill = (): void => lamps.forEach((l, i) => ([l.at, l.range, l.tone, l.halo, l.aim] = [[LAMPS[i][0], 1.065, LAMPS[i][1]], 7.5, [1.05, 0.74, 0.42], 0.32, undefined]));
+  const unfill = (): void => lamps.forEach((l, i) => ([l.at, l.range, l.tone, l.halo, l.aim, l.wide, l.air, l.hood] = [[LAMPS[i][0], 0.765 + TABLE_LAMP, LAMPS[i][1]], 7.5, [1.05, 0.74, 0.42], 0.2, undefined, undefined, undefined, TABLE_HOOD]));
 
   /** Asleep on the bench, the head at -x. */
   const abed = (a: Actor, m: Moment): void => {
@@ -300,7 +174,7 @@ export function readingRoom(): FilmSet {
     library(m) {
       const [gone, two] = [m.k('gone'), m.shot >= 3];
       night(0);
-      clock.at(11.1 - 8, m.time);
+      clock.at(11.1 - 8);
       lit((i) => (i === 0 || i === 1 ? 1.15 : two ? 1.1 : 0.45));
       setLamp(0, 40, 0);
       lamp.root.visible = false;
@@ -314,10 +188,15 @@ export function readingRoom(): FilmSet {
         kit.root.visible = false;
         under.root.visible = true;
         for (const l of lamps.slice(2)) l.power = 0;
-        for (const [i, y] of [[2, -7], [3, -19], [4, -34]] as const) [lamps[i].at, lamps[i].power, lamps[i].range, lamps[i].tone, lamps[i].halo] = [[-3.7, y, -4.7], 2.2, 15 - y * 0.2, [0.34, 1.0, 0.84], 0]; // what light there is comes up the stair
-        light.haze = { tone: [0.03, 0.075, 0.09], near: 7, far: 58, most: 1 };
-        light.air = [0.26, 0.31, 0.42];
-        light.sun = { to: [0.3, 1, 0.2], tone: [0.12, 0.34, 0.32] };
+        under.crowd.tick(m.since('gone') * 1.25);
+        [2, 3, 4, 5, 6].forEach((i, n) => { // the lights of those who go down it, and what is under all of it
+          const deep = n === 4;
+          const at = deep ? table3.set(under.root.position.x, -30, under.root.position.z) : under.crowd.light(n * 2 + 1, table3).add(under.root.position);
+          [lamps[i].at, lamps[i].power, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood] = [[at.x, at.y, at.z], deep ? 4 : 1.5, deep ? 28 : 6, deep ? [0.26, 1.0, 0.78] : [1.05, 0.58, 0.22], deep ? 0 : 0.3, undefined];
+        });
+        light.haze = { tone: [0.012, 0.03, 0.034], near: 9, far: 46, most: 0.96 };
+        light.air = [0.1, 0.13, 0.17];
+        light.sun = { to: [0.3, 1, 0.2], tone: [0.16, 0.3, 0.36] };
         sky.look.uRound.value = 1;
         sky.look.uStars.value = 1.5;
         sky.look.uLow.value.set(0.012, 0.03, 0.045);
@@ -341,24 +220,49 @@ export function readingRoom(): FilmSet {
       lookAt(f, PEASLEE.x + 1.6 * turn, 1.0 + 0.6 * turn, -5.2, 1);
       alive(f, m.time, 1);
     },
-    /** The bench, the clock, the lamps that go out one after another, and what is beyond the windows. */
+    /** The bench, the clock, the lamps that go out one after another; and whoever slept there at a window that stands open, before a town that wakes as it is looked at. */
     bench(m) {
       const dark = m.k('dark');
       const dream = m.k('dream') > 0 ? 1 : 0;
       night(dream);
-      clock.at(11.05 + m.t / 3600, m.time);
+      clock.at(11.05 + m.t / 3600);
       lit((i) => (dark <= 0 ? 0.8 : Math.max(0, 0.8 * (1 - Math.max(0, dark * 5.2 - [3, 2.4, 1, 0.4, 3.4, 2.8, 1.6, 1.2][i]) * 2.2))));
+      const f = me();
+      if (dream) {
+        const [wake, look] = [m.k('wake'), m.k('look')];
+        setLamp(-0.62, 0.6, 0);
+        light.mist = [0.0048 * (1 - m.k('past')) + 0.00002, 0.45, 0.6, 7];
+        dreamt.tick(m.time, light, wake, m.k('stir'));
+        const glow = lamps[0]; // what the town's windows lay on the window's own reveal, and on whoever stands there
+        [glow.at, glow.range, glow.tone, glow.halo, glow.hood, glow.power] = [[0.1, 1.5, BACK - 0.9], 7, [0.95, 0.62, 0.28], 0, undefined, 0.85 * wake];
+        for (const [i, x, y, power] of [[1, -1.05, 3.1, 1.5], [2, 1.0, 3.5, 1.1]] as const) [lamps[i].at, lamps[i].range, lamps[i].tone, lamps[i].halo, lamps[i].hood, lamps[i].power] = [[x, y, BACK - 0.5], 4.2, [0.62, 0.95, 1.05], 0, undefined, power]; // the moon round the edges of him
+        f.place.position.set(0.42, 0, BACK + 0.6);
+        f.place.rotation.set(0, Math.PI + 0.16, 0);
+        f.f.root.position.set(0, 0, 0);
+        f.f.root.rotation.set(0, 0, 0);
+        stand(f, m.time, { weight: 0.75, seed: 4 });
+        lookAt(f, -1.5 + 1.5 * look, -9 + 27 * look, -60, 0.95);
+        alive(f, m.time, 1, { breath: 1.25 });
+        f.hands.R.shape('rests');
+        hold(f, 'R', { at: [0.78, 1.163, BACK + 0.07], palm: [0, -1, 0.05], along: [-0.18, -0.06, -1] });
+        return;
+      }
       setLamp(-0.62, 0.6, 1.0 * (1 - m.k('own')));
-      abed(me(), m);
-      lids(me(), 1 - m.k('open'));
-      alive(me(), m.time, 1, { head: 0.3, hands: 0.5 });
+      abed(f, m);
+      lids(f, 1 - m.k('open'));
+      alive(f, m.time, 1, { head: 0.3, hands: 0.5 });
     },
     /** The morning after the Gate was shut: they wake, sit up, and what was the key runs through their fingers. */
     dawn(m) {
       day(0.12, 1, [0.07, 0.4, -1]);
-      clock.at(6.55, m.time);
+      clock.at(6.55);
       lit(() => 0);
-      fill(m.shot === 1 ? 0.3 : 0.9, m.shot === 1 ? 1.7 : 1.9, m.shot === 1 ? 1.3 : 1.7, [0, 0.3, 0.7][m.shot] ?? 0.7);
+      const near = [[0, 0, 0, 0], [0.2, 0.95, 1.5, 0.16], [1.3, 0.5, 1.9, 0.3], [0.5, 0.35, 1.4, 0.16]][m.shot] ?? [0, 0, 0, 0];
+      fill(near[0], near[1], near[2], near[3], [1.0, 0.8, 0.58]); // (the sun off the boards)
+      if (m.shot === 3) { // the hand is in their own shadow: a beam of the sun's kind finds it from behind
+        const beam = lamps[0];
+        [beam.at, beam.aim, beam.wide, beam.range, beam.tone, beam.power, beam.halo, beam.hood, beam.air] = [[1.15, 1.35, -0.15], [-1.03, -0.65, 0.79], 50, 4.6, [1.15, 0.84, 0.5], 2.6, 0, undefined, 1.2];
+      }
       setLamp(-0.62, 0.6, 0);
       const f = me();
       const up = m.k('rise');
@@ -369,23 +273,24 @@ export function readingRoom(): FilmSet {
         key.hide();
         return;
       }
-      f.place.position.set(0.05, 0, 0.12);
+      f.place.position.set(0.05, 0, 0.12); // they sit on its edge, bent forward, the arms on the thighs; and one hand opens
       f.place.rotation.set(0, 0.12, 0);
       f.f.root.position.set(0, 0, 0);
       f.f.root.rotation.set(0, 0, 0);
       const taken = m.k('hand');
-      sit(f, m.time, { height: 0.475, lean: 0.2, feet: [[-0.15, 0.44], [0.13, 0.36]] });
-      const [hx, hy, hz] = [0.05, 0.88 + 0.006 * Math.sin(m.time * 1.55), 0.5];
-      lookAt(f, hx, hy, hz + 0.02, 0.4 + 0.5 * taken);
-      alive(f, m.time, 1, { head: 1 - 0.6 * taken, hands: 0.6, breath: 1.3 });
-      f.hands.L.shape('loose', 'cup', taken); // the left lies open with what is left of it, the right under that
-      f.hands.R.shape('loose', 'cup', taken);
-      hold(f, 'L', { at: [hx, hy, hz], palm: [-0.16, 1, -0.12], along: [-0.75, 0.06, 0.62], elbow: [-0.7, -0.75, -0.2] }, taken);
-      hold(f, 'R', { at: [hx - 0.01, hy - 0.05, hz + 0.01], palm: [0.12, 1, -0.1], along: [0.8, 0.02, 0.55], elbow: [-0.75, -0.75, -0.2] }, taken);
-      const gone = m.k('ash');
-      f.hands.L.wrist.updateWorldMatrix(true, false);
-      table3.copy(f.hands.L.at('palm')).applyMatrix4(f.hands.L.wrist.matrixWorld).y += 0.012;
-      if (taken > 0.2) key.at(gone, table3, 0.5, way(f.hands.L.wrist, -0.1, -1, 0));
+      const breath = Math.sin(m.time * 1.55);
+      sit(f, m.time, { height: 0.475, lean: 0.46 + 0.008 * breath, feet: [[-0.16, 0.5], [0.15, 0.4]] });
+      const [hx, hy, hz] = [0.12, 0.7 + 0.004 * breath, 0.66];
+      lookAt(f, hx - 0.02, hy, hz, 0.55 + 0.4 * taken);
+      alive(f, m.time, 1, { head: 1 - 0.6 * taken, hands: 0.5, breath: 1.3 });
+      onThigh(f, 'R', 0.86);
+      f.hands.L.shape('shut', 'open', taken);
+      hold(f, 'L', { at: [hx, hy + 0.012 * (1 - taken), hz], palm: [-0.75 + 0.55 * taken, 0.55 + 0.45 * taken, -0.35 + 0.63 * taken], along: [-0.32, 0.04 - 0.14 * taken, 0.95] });
+      const [gone, wrist] = [m.k('ash'), f.hands.L.wrist];
+      wrist.updateWorldMatrix(true, false);
+      table3.copy(f.hands.L.at('palm')).applyMatrix4(wrist.matrixWorld);
+      const [face, along] = [way(wrist, -1, 0, 0), way(wrist, 0, -1, 0)]; // (the left hand's palm looks along its own -x)
+      if (taken > 0.35) key.at(gone, table3.addScaledVector(face, 0.0105).addScaledVector(along, 0.012), lying(face, along, 0.6), along);
       else key.hide();
     },
     /** Nine days beside whoever did not come back; the tenth morning. */
@@ -394,7 +299,7 @@ export function readingRoom(): FilmSet {
       const last = m.shot >= 2;
       day(last ? 0.13 : (days % 1) * 0.98 + 0.01, 0.9, last ? [0.1, 0.4, -1] : undefined);
       if (!last && days % 1 > 0.9) light.sun.tone = [0, 0, 0];
-      clock.at(last ? 7.2 : 6 + days * 24, m.time);
+      clock.at(last ? 7.2 : 6 + days * 24);
       lit(() => 0);
       setLamp(-0.62, 0.6, last ? 0 : 0.85);
       left.root.visible = last;
@@ -416,15 +321,16 @@ export function readingRoom(): FilmSet {
       a.hands.L.shape('clasp', 'loose', 0.4);
       a.hands.R.shape('clasp');
       leanTo(a, [['L', spot(lap, 0.06, 0.13, 0.25)], ['R', spot(lap, -0.04, 0.14, 0.29)]]);
-      hold(a, 'L', { at: spot(lap, 0.03, 0.13, 0.25), palm: way(lap, -0.3, -0.2, -1), along: way(lap, -1, -0.35, 0.1), elbow: [-0.35, -0.9, -0.35] });
-      hold(a, 'R', { at: spot(lap, -0.01, 0.14, 0.295), palm: way(lap, 0.2, -0.3, -1), along: way(lap, 1, -0.4, 0), elbow: [-0.35, -0.9, -0.35] });
+      hold(a, 'L', { at: spot(lap, 0.03, 0.13, 0.25), palm: way(lap, -0.3, -0.2, -1), along: way(lap, -1, -0.35, 0.1) });
+      hold(a, 'R', { at: spot(lap, -0.01, 0.14, 0.295), palm: way(lap, 0.2, -0.3, -1), along: way(lap, 1, -0.4, 0) });
     },
     /** Rested, and with company: what the investigator's shadow does while Armitage looks out of the window. */
     rested(m) {
       day(0.16, 0.95, [0, m.shot === 2 ? 0.146 : 0.3, -1]); // (low in the last shot: the middle window's light stands on the wall across the room, an arch of it as high as a man)
-      clock.at(7.4, m.time);
+      clock.at(7.4);
       const [up, f] = [m.shot === 2, me()];
       if (up) light.sun.tone = light.sun.tone.map((v) => v * 0.62) as [number, number, number];
+      if (m.shot === 1) light.mist = [0.0036, 0.35, 0.7];
       lit(() => 0);
       if (m.shot < 2) fill(1.3, 1.9, 2.4, 0.2);
       setLamp(-0.62, 0.6, 0);
@@ -435,24 +341,27 @@ export function readingRoom(): FilmSet {
       if (up) stand(f, m.time, { weight: 0.8, seed: 1 });
       else {
         const look = m.k('look');
-        sit(f, m.time, { height: 0.475, lean: 0.16 - 0.1 * look });
-        lean(f.f.head, [0.3 * (1 - look), 0, 0], 1);
-        lookAt(f, 0.3, 1.45, 6, look);
-        onThigh(f, 'R', 0.62 + 0.08 * look);
+        sit(f, m.time, { height: 0.475, lean: 0.24 - 0.14 * look, feet: [[-0.2, 0.52], [0.1, 0.32]] });
+        lean(f.f.torso, [0, 0.07, -0.07], 1); // (the weight on the one hand, that lies on the bench beside them)
+        lean(f.f.head, [0.3 * (1 - look), 0, 0.05], 1);
+        lookAt(f, m.shot ? -0.6 : 0.6, m.shot ? 1.5 : 1.45, m.shot ? -6 : 6, m.shot ? 0.8 : look);
+        onThigh(f, 'R', 0.7 + 0.06 * look);
+        f.hands.L.shape('flat', 'rests', 0.6);
+        hold(f, 'L', { at: spot(f.place, 0.33, 0.502, -0.02), palm: [0, -1, 0], along: way(f.place, 0.5, 0, 1) });
       }
       alive(f, m.time, 1);
       (shade ??= wrongShadow(f.f)).stir(m.time, m.k('shadow'));
       const a = armitage();
-      a.place.position.set(-1.9, 0, -6.6);
-      a.place.rotation.set(0, Math.PI + 0.22, 0);
+      a.place.position.set(0.12, 0, -6.7);
+      a.place.rotation.set(0, Math.PI - 0.24, 0);
       stand(a, m.time, { weight: -0.7, seed: 2 });
-      lookAt(a, -1.4, 1.7, 2, 0.55 * m.k('glance'));
+      lookAt(a, 0.6, 1.5, 2, 0.5 * m.k('glance'));
       alive(a, m.time, 2);
       const small = a.f.torso; // the hands clasped behind him
       a.hands.L.shape('clasp');
       a.hands.R.shape('loose');
-      hold(a, 'R', { at: spot(small, 0.0, 0.07, -0.18), palm: way(small, 0.1, 0.1, -1), along: way(small, 0.9, -0.5, 0), elbow: [-0.45, -0.7, -0.8], wrist: 0.6 });
-      hold(a, 'L', { at: spot(small, -0.03, 0.09, -0.215), palm: way(small, 0, 0, 1), along: way(small, -0.9, -0.5, 0), elbow: [-0.45, -0.7, -0.8], wrist: 0.6 });
+      hold(a, 'R', { at: spot(small, 0.0, 0.07, -0.18), palm: way(small, 0.1, 0.1, -1), along: way(small, 0.9, -0.5, 0), wrist: 0.6 });
+      hold(a, 'L', { at: spot(small, -0.03, 0.09, -0.215), palm: way(small, 0, 0, 1), along: way(small, -0.9, -0.5, 0), wrist: 0.6 });
     },
   };
 
@@ -469,11 +378,11 @@ export function readingRoom(): FilmSet {
       kit.root.visible = true;
       under.root.visible = false;
       sky.look.uRound.value = 0;
-      beyond.root.visible = dream;
-      yard.root.visible = !dream;
+      dreamt.root.visible = dream;
+      yard.root.visible = shut.root.visible = sky.mesh.visible = !dream;
       (SCENES[m.scene.id] ?? SCENES.bench)(m);
       sky.look.uTime.value = m.time;
     },
-    dispose: () => [kit, found, under, beyond, yard, stool, left].forEach((k) => k.dispose()),
+    dispose: () => [kit, found, under, dreamt, yard, shut, stool, left].forEach((k) => k.dispose()),
   };
 }

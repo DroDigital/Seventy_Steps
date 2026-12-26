@@ -11,18 +11,23 @@ import { createWorldMaterial } from '../worldMaterial';
 const pictures = new Map<string, THREE.Texture>();
 const coming = new Set<Promise<void>>();
 /** A picture of four numbers a texel. */
-const withAlpha = (file: string): boolean => file === 'hand.form' || file === 'glove.form' || (file.startsWith('props/') && file.endsWith('.form'));
+const withAlpha = (file: string): boolean => file === 'hand.form' || file === 'glove.form' || (file.startsWith('props/') && file.endsWith('.form')) || (file.startsWith('views/') && file !== 'views/moon');
+
+/** A picture of one texel. */
+function oneOf(colour: readonly [number, number, number]): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const pen = canvas.getContext('2d')!;
+  pen.fillStyle = `rgb(${colour.map((x) => Math.round(255 * x)).join(',')})`;
+  pen.fillRect(0, 0, 1, 1);
+  return canvas;
+}
 
 /** One of the films' pictures (public/film), by its name; `blank`: what it is until its file has come. */
 export function finePicture(file: string, blank: readonly [number, number, number]): THREE.Texture {
   let t = pictures.get(file);
   if (t) return t;
-  const canvas = document.createElement('canvas'); // (what it is until its file has come)
-  canvas.width = canvas.height = 1;
-  const pen = canvas.getContext('2d')!;
-  pen.fillStyle = `rgb(${blank.map((x) => Math.round(255 * x)).join(',')})`;
-  pen.fillRect(0, 0, 1, 1);
-  t = new THREE.Texture(canvas);
+  t = new THREE.Texture(oneOf(blank)); // (what it is until its file has come)
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -77,6 +82,23 @@ export function fineMaterial(name: FineName, more: Partial<FineLook> = {}): THRE
   const [grain, slope, tone] = look.near ?? [null, 0, 0];
   if (grain) m.uniforms.uMap3.value = grainPicture(grain);
   m.uniforms.uGrain = { value: new THREE.Vector3(grain ? look.metres / GRAIN[grain].metres : 0, slope, tone) };
+  m.defines.FINE = m.defines.FILM = '';
+  return m;
+}
+
+/** What is too smooth to have a picture: blown glass with a light in it, enamel, lacquer. `keen`: how clear a mirror it is, 0 to 1. */
+export function smoothMaterial(gloss: FineLook['gloss'], keen: number, emissive = 0): THREE.ShaderMaterial {
+  const m = createWorldMaterial({ texture: 'cloth', neutralCloth: true, gloss, emissive, vertexColors: true, vertexSnap: false, coat: false });
+  const plain = (colour: readonly [number, number, number]): THREE.Texture => {
+    const t = new THREE.Texture(oneOf(colour));
+    t.needsUpdate = true;
+    return t;
+  };
+  m.uniforms.uMap.value = plain([1, 1, 1]);
+  m.uniforms.uMap2.value = plain([0.502, 0.502, keen]);
+  m.uniforms.uPolish = { value: 0 };
+  m.uniforms.uMetal = { value: 0 };
+  m.uniforms.uGrain = { value: new THREE.Vector3() };
   m.defines.FINE = m.defines.FILM = '';
   return m;
 }

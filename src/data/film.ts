@@ -10,18 +10,20 @@ export type V3 = readonly [number, number, number];
 export type SetId = 'train' | 'ward' | 'stair' | 'key' | 'reading' | 'desk' | 'gate' | 'court' | 'lecture';
 export type FilmTint = 'black' | 'white' | 'clear';
 
-/** One shot: the lens goes from `eye` to `eyeTo` looking from `at` to `atTo`, in the set's own metres, for `dur` seconds. A cut comes after it. */
+/** One shot: the lens goes from `eye` to `eyeTo` looking from `at` to `atTo`, in the set's own metres, for `dur` seconds; by way of `eyeBy` and `atBy`, where they are said. A cut comes after it. */
 export interface FilmShot {
   dur: number;
   eye: V3;
+  eyeBy?: V3;
   eyeTo?: V3;
   at: V3;
+  atBy?: V3;
   atTo?: V3;
   fov: number; // degrees, up and down
   fovTo?: number;
   roll?: number; // degrees the lens leans...
   rollTo?: number;
-  ease?: 'even' | 'settle' | 'gather'; // at one pace (the default), coming to rest, or setting off slowly
+  ease?: 'even' | 'settle' | 'gather' | 'glide'; // at one pace (the default), coming to rest, setting off slowly, or both
   sway?: number; // how much of a hand's unrest is in it (1 by default, 0 on rails)
   set?: SetId; // seen in another set than the scene's own
   sharp?: number; // metres from the lens to what is sharp (as far as what it looks at, by default)...
@@ -45,9 +47,21 @@ export interface FilmWords {
   to?: number;
 }
 
+/** How a scene comes in over the end of the one before it (2026-12-26, asked for: "make the scene transitions way better"): both run on meanwhile (render/shaders/filmJoin.ts). */
+export interface FilmJoin {
+  secs: number;
+  blur?: number; // how far both go out of focus on the way: a share of the picture's height
+  push?: number; // how much nearer the lens goes into the one that ends
+  glow?: readonly [red: number, green: number, blue: number]; // a light that swallows the one and gives up the other...
+  at?: readonly [x: number, y: number]; // ...from here in the picture (0..1, from its lower left; where the lens goes into it, too)...
+  to?: readonly [x: number, y: number]; // ...to here
+  first?: 'dark' | 'bright'; // what of the one that ends gives way first
+}
+
 export interface FilmScene {
   id: string;
   set: SetId;
+  into?: FilmJoin; // (a scene with none begins once the last is over)
   date?: string; // where and when, over the picture's corner
   say?: string; // the narrator's line as he performs it (data/speech.ts), begun `voice` seconds in
   voice?: number;
@@ -65,7 +79,22 @@ export interface Film {
 }
 
 export const lengthOf = (s: FilmScene): number => s.shots.reduce((sum, shot) => sum + shot.dur, 0);
-export const filmLength = (f: Film): number => f.scenes.reduce((sum, s) => sum + lengthOf(s), 0);
+/** When each of a film's scenes begins: before the last one has ended, where it comes in over it. */
+export function startsOf(f: Film): number[] {
+  const out: number[] = [];
+  f.scenes.forEach((s, i) => out.push(i ? out[i - 1] + lengthOf(f.scenes[i - 1]) - (s.into?.secs ?? 0) : 0));
+  return out;
+}
+export const filmLength = (f: Film): number => startsOf(f).at(-1)! + lengthOf(f.scenes.at(-1)!);
+
+/** What a film shows `t` seconds in: a scene and how far into it that is, and, while it still comes in, the one it comes in over. */
+export function filmAt(f: Film, t: number): { scene: FilmScene; t: number; ending: { scene: FilmScene; t: number; k: number; join: FilmJoin } | null } {
+  const starts = startsOf(f);
+  const i = Math.max(0, starts.filter((from) => t >= from).length - 1);
+  const [scene, since] = [f.scenes[i], t - starts[i]];
+  const join = scene.into;
+  return { scene, t: since, ending: join && i && since < join.secs ? { scene: f.scenes[i - 1], t: t - starts[i - 1], k: since / join.secs, join } : null };
+}
 
 /** Which shot a scene is in at `t`, and how far through it (0..1). */
 export function shotAt(s: FilmScene, t: number): { index: number; k: number; since: number } {
@@ -82,6 +111,7 @@ const EASES: Readonly<Record<NonNullable<FilmShot['ease']>, (k: number) => numbe
   even: (k) => k + 0.06 * Math.sin(2 * Math.PI * k) * -1, // (at one pace but for a breath at either end: a move that starts and stops dead reads as a machine's)
   settle: (k) => 1 - (1 - k) ** 2.4,
   gather: (k) => k ** 2.2,
+  glide: (k) => k * k * k * (k * (k * 6 - 15) + 10),
 };
 
 /** A focus pulled by hand: slow to leave and slow to come, and by the ring's own measure, on which a far thing is next to one further off still. */
@@ -97,21 +127,38 @@ export interface Lens {
   light: number;
 }
 
+/** A number between -1 and 1 that wanders smoothly with `x`, another way for each `n`, and never the same way twice. */
+function wandering(x: number, n: number): number {
+  const at = (i: number): number => {
+    const h = Math.sin(i * 127.1 + n * 311.7) * 43758.5453;
+    return 2 * (h - Math.floor(h)) - 1;
+  };
+  const i = Math.floor(x);
+  return at(i) + (at(i + 1) - at(i)) * smooth(x - i);
+}
+
+/** How a camera on a shoulder is never still: it drifts, it breathes, and least of all it trembles. */
+const HAND = [[0.23, 1], [0.61, 0.52], [1.47, 0.17], [4.3, 0.022]] as const; // [times a second, how far]
+const handAt = (t: number, n: number): number => HAND.reduce((sum, [often, far], i) => sum + far * wandering(t * often + n * 7.3, n * 5 + i), 0);
+
 /** Where the lens is, `t` seconds into a scene. `unrest`: the share of the hand's sway that is let in (0 for reduced motion). */
 export function lensOf(s: FilmScene, t: number, unrest = 1): Lens {
   const { index, k, since } = shotAt(s, t);
   const shot = s.shots[index];
   const e = EASES[shot.ease ?? 'even'](k);
   const mix = (a: number, b: number): number => a + (b - a) * e;
-  const [eyeTo, atTo] = [shot.eyeTo ?? shot.eye, shot.atTo ?? shot.at];
-  const far = Math.hypot(...([0, 1, 2] as const).map((i) => mix(shot.at[i], atTo[i]) - mix(shot.eye[i], eyeTo[i])));
-  const hand = 0.0042 * (shot.sway ?? 1) * unrest * Math.min(far, 6);
-  const wander = (n: number): number => hand * (Math.sin(t * 0.83 + n * 2.1) + 0.6 * Math.sin(t * 1.37 + n * 4.7) + 0.25 * Math.sin(t * 2.9 + n));
+  const path = (from: V3, by: V3 | undefined, to: V3): number[] =>
+    ([0, 1, 2] as const).map((i) => mix(from[i], to[i]) + (by ? 4 * e * (1 - e) * (by[i] - (from[i] + to[i]) / 2) : 0)); // (it is at `by` halfway)
+  const [eye, at] = [path(shot.eye, shot.eyeBy, shot.eyeTo ?? shot.eye), path(shot.at, shot.atBy, shot.atTo ?? shot.at)];
+  const far = Math.hypot(...at.map((x, i) => x - eye[i]));
+  const hand = (shot.sway ?? 1) * unrest;
+  const own = index * 31 + s.shots.length; // (each shot is another take)
+  const [turn, step] = [0.0052 * hand * Math.min(far, 6), 0.0065 * hand];
   return {
-    eye: [0, 1, 2].map((i) => mix(shot.eye[i], eyeTo[i]) + 0.3 * wander(i + 3)) as Lens['eye'],
-    at: [0, 1, 2].map((i) => mix(shot.at[i], atTo[i]) + wander(i)) as Lens['at'],
+    eye: eye.map((x, i) => x + step * handAt(t, own + i + 3)) as Lens['eye'],
+    at: at.map((x, i) => x + turn * handAt(t, own + i)) as Lens['at'],
     fov: mix(shot.fov, shot.fovTo ?? shot.fov),
-    roll: mix(shot.roll ?? 0, shot.rollTo ?? shot.roll ?? 0),
+    roll: mix(shot.roll ?? 0, shot.rollTo ?? shot.roll ?? 0) + 0.22 * hand * handAt(t, own + 6),
     focus: shot.sharp === undefined ? far : shot.pull ? pulled(shot.sharp, shot.sharpTo ?? shot.sharp, (since - shot.pull[0]) / (shot.pull[1] - shot.pull[0])) : mix(shot.sharp, shot.sharpTo ?? shot.sharp),
     open: shot.open ?? 1,
     light: shot.light ?? 1,

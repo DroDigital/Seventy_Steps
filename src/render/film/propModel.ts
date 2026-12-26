@@ -1,6 +1,6 @@
 /**
- * Real things on a film's sets (2026-12-26, asked for: "everything should look hyper-realistic"; made by tools/film/props.py into public/film/props): a lantern, a longcase clock, a bed, a pair
- * of spectacles, each scanned or modelled from one that was, with the pictures of what it is made of. A model comes in parts, those that move by themselves among them; it is waited for
+ * Real things on a film's sets (2026-12-26, asked for: "everything should look hyper-realistic"; made by tools/film/props.py into public/film/props): a lantern, a longcase clock, a bust, a
+ * microscope and more, each scanned or modelled from one that was, with the pictures of what it is made of. A model comes in parts, those that move by themselves among them; it is waited for
  * before the set it stands in is built. Render only.
  */
 
@@ -10,7 +10,7 @@ import { createWorldMaterial } from '../worldMaterial';
 import { finePicture } from './fine';
 import { filmGlass } from './filmGlass';
 
-export type PropName = 'lantern' | 'clock' | 'spectacles' | 'volumes' | 'chair' | 'armchair' | 'bust' | 'nightstand' | 'bed' | 'suitcase' | 'painting' | 'microscope';
+export type PropName = 'lantern' | 'clock' | 'volumes' | 'bust' | 'suitcase' | 'painting' | 'microscope';
 interface Part {
   part: string;
   glass: boolean;

@@ -22,28 +22,30 @@ const TRAIN: FilmScene = {
     { dur: 3.3, eye: [0.42, 1.36, 0.62], eyeTo: [0.3, 1.33, 0.5], at: [-1, 1.36, -0.2], atTo: [-1, 1.31, -0.26], fov: 36, fovTo: 33, sharp: 60, sharpTo: 2.5, pull: [1.6, 2.6] },
     { dur: 4.9, eye: [-0.36, 1.27, -0.5], eyeTo: [-0.4, 1.18, -0.44], at: [-0.42, 0.845, -0.21], atTo: [-0.42, 0.84, -0.22], fov: 42, fovTo: 35, roll: -3, rollTo: 0 },
     { dur: 4.6, eye: [0.78, 1.5, 1.02], eyeTo: [0.62, 1.44, 0.86], at: [-0.62, 1.08, -0.62], atTo: [-0.66, 1.12, -0.62], fov: 46 },
-    { dur: 4.4, eye: [0.52, 1.27, -0.3], eyeTo: [0.82, 1.3, 0.16], at: [-1, 1.24, -0.38], atTo: [-1, 1.22, 0.06], fov: 36, fovTo: 44, ease: 'settle' },
+    { dur: 5.0, eye: [0.52, 1.27, -0.3], eyeTo: [0.82, 1.3, 0.16], at: [-1, 1.24, -0.38], atTo: [-1, 1.22, 0.06], fov: 36, fovTo: 44, ease: 'settle' },
   ],
-  beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }, { at: 0, bed: 'ride_wagon_hard', gain: 0.5 }, { at: 0.3, sound: 'alertWhistle', gain: 0.2, pitch: 0.8 }, { at: 16.3, fade: 'black', secs: 0.65 }],
+  beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }, { at: 0, bed: 'ride_wagon_hard', gain: 0.5 }, { at: 0.3, sound: 'alertWhistle', gain: 0.2, pitch: 0.8 }],
 };
 
 const WARD: FilmScene = {
   id: 'ward', set: 'ward', ...card(1),
+  into: { secs: 1.4, glow: [0.42, 0.62, 0.85], at: [0.3, 0.55], to: [0.24, 0.62], blur: 0.014, push: 0.16 }, // (the tunnel ends in the moonlight of the ward's windows)
   words: [{ at: V, hold: 3.5, from: 0, to: 1 }, { at: V + 4.6, hold: 3.5, from: 1, to: 2 }, { at: V + 9.1, hold: 8.6, from: 2, to: 3 }],
-  marks: { lids: [V + 4.2, V + 8.6], turn: [V + 14.7, V + 15.5], there: [V + 15.1, V + 15.15], near: [V + 15.3, V + 19], row: [V + 8.7, V + 11.7] },
+  marks: { lids: [V + 4.2, V + 8.6], turn: [V + 14.7, V + 15.5], there: [V + 15.1, V + 15.15], near: [V + 15.3, V + 19], row: [V + 8.7, V + 11.7], stair: [V + 11.7, V + 13.9], key: [V + 13.9, V + 15.25] },
   shots: [
     { dur: V + 4.1, eye: [0.15, 2.5, 8.6], eyeTo: [0.1, 1.72, 4.4], at: [0, 0.9, -4], atTo: [0, 0.85, -5], fov: 46, fovTo: 42, sharp: 6, sharpTo: 4.5, open: 0.6 },
     { dur: 4.6, eye: [-2.72, 1.32, 1.3], eyeTo: [-2.98, 1.2, 1.18], at: [-3.6, 0.76, 1.0], atTo: [-3.62, 0.77, 1.0], fov: 30, fovTo: 25, roll: 3 },
     { dur: 3.0, eye: [-1.5, 1.32, 3.9], eyeTo: [-1.5, 1.24, 0.6], at: [-3.5, 0.66, 1.9], atTo: [-3.5, 0.66, -1.4], fov: 40 },
-    { dur: 2.2, set: 'stair', eye: [0, 1.7, 1.2], eyeTo: [0, 0.5, -1.4], at: [0, -1.4, -5], atTo: [0, -6.2, -11], fov: 58, roll: 0, rollTo: 7, ease: 'gather' },
-    { dur: 1.35, set: 'key', eye: [0.02, 0.05, 0.5], eyeTo: [0, 0.03, 0.4], at: [0, -0.015, 0], fov: 42 },
+    { dur: 2.2, set: 'stair', eye: [0.72, 0.55, -0.88], eyeBy: [0.5, 0.3, -0.52], eyeTo: [0.1, -2.9, 0.05], at: [-1.35, -0.6, 1.6], atBy: [-0.9, -3.6, 1.0], atTo: [-0.05, -14, 0.1], fov: 52, fovTo: 70, roll: -4, rollTo: 26, ease: 'gather', sharp: 3.6, sharpTo: 9, open: 0.35 },
+    { dur: 1.35, set: 'key', eye: [0.02, 0.05, 0.5], eyeTo: [0, 0.03, 0.4], at: [0, -0.018, 0], fov: 42, fovTo: 40, ease: 'glide' },
     { dur: 4.6, eye: [0.25, 1.2, -1.2], eyeTo: [0.08, 1.3, -5.4], at: [0, 1.32, -11], atTo: [0.04, 1.42, -11.4], fov: 34, fovTo: 29, ease: 'gather' },
   ],
-  beats: [{ at: 0, fade: 'clear', secs: 1.3 }, { at: 0, bed: 'wind', gain: 0.32 }, { at: V + 4.4, sound: 'whisper', gain: 0.5 }, { at: V + 11.6, sound: 'boom', gain: 0.35, pitch: 0.7 }, { at: V + 13.9, sound: 'yogGlass', gain: 0.4 }, { at: V + 15.1, sound: 'boom', gain: 0.6, pitch: 0.55 }, { at: 20.3, fade: 'black', secs: 0.45 }],
+  beats: [{ at: 0, bed: 'wind', gain: 0.32 }, { at: V + 4.4, sound: 'whisper', gain: 0.5 }, { at: V + 11.6, sound: 'boom', gain: 0.35, pitch: 0.7 }, { at: V + 13.9, sound: 'yogGlass', gain: 0.4 }, { at: V + 15.1, sound: 'boom', gain: 0.6, pitch: 0.55 }],
 };
 
 const LIBRARY: FilmScene = {
   id: 'library', set: 'reading', ...card(2),
+  into: { secs: 1.5, push: 1.5, at: [0.5, 0.44], blur: 0.01, first: 'bright' }, // (into the dark of the tall man's coat, and a lamp comes up out of it)
   words: [{ at: V, hold: 7.9, from: 0, to: 1 }, { at: V + 9.25, hold: 2, from: 1, to: 2 }],
   marks: { flick: [V + 4.7, V + 5.15], gone: [V + 5.0, V + 5.0], look: [V + 9.2, V + 10.4] },
   shots: [
@@ -52,11 +54,12 @@ const LIBRARY: FilmScene = {
     { dur: 3.9, eye: [-3.6, 2.75, -3.55], eyeTo: [-3.4, 7.4, -2.7], at: [-3.6, 0.8, -4.95], atTo: [-3.6, 0.0, -4.9], fov: 44, fovTo: 56, roll: -2, rollTo: 16, ease: 'gather' },
     { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36 },
   ],
-  beats: [{ at: 0, fade: 'clear', secs: 1.1 }, { at: 0, bed: 'murmur', gain: 0.22 }, { at: V + 4.4, sound: 'zannPaper', gain: 0.6 }, { at: V + 5, sound: 'boom', gain: 0.4, pitch: 0.6 }, { at: 13.3, fade: 'black', secs: 0.45 }],
+  beats: [{ at: 0, bed: 'murmur', gain: 0.22 }, { at: V + 4.4, sound: 'zannPaper', gain: 0.6 }, { at: V + 5, sound: 'boom', gain: 0.4, pitch: 0.6 }],
 };
 
 const DESK: FilmScene = {
   id: 'desk', set: 'desk', ...card(3),
+  into: { secs: 1.2, blur: 0.03, push: 0.08 },
   words: [{ at: V, hold: 6.8, from: 0, to: 1 }, { at: V + 7.85, hold: 1.7, from: 1, to: 2 }, { at: V + 10.8, hold: 2.3, from: 2, to: 3 }],
   marks: { draw: [0.9, 6.3], glow: [5.9, 7.4], give: [8, 16.3] }, // (what the hands do from these seconds on is told in setDesk.ts)
   shots: [
@@ -64,21 +67,22 @@ const DESK: FilmScene = {
     { dur: 5.0, eye: [-0.56, 1.2, 1.08], eyeTo: [-0.34, 1.12, 0.86], at: [0.12, 1.2, -0.42], atTo: [0.13, 1.12, -0.34], fov: 44, fovTo: 40 },
     { dur: 4.2, eye: [-0.04, 1.2, 1.1], eyeTo: [0.07, 1.12, 0.84], at: [0.1, 1.2, -0.1], atTo: [0.13, 1.147, 0.2], fov: 46, fovTo: 42, ease: 'gather' },
   ],
-  beats: [{ at: 0, fade: 'clear', secs: 1.1 }, { at: 0, bed: 'wind', gain: 0.2 }, { at: V + 0.4, sound: 'page', gain: 0.5 }, { at: V + 5.3, sound: 'whisper', gain: 0.4 }, { at: V + 8.3, sound: 'match', gain: 0.8 }, { at: 15.7, fade: 'black', secs: 0.6 }],
+  beats: [{ at: 0, bed: 'wind', gain: 0.2 }, { at: V + 0.4, sound: 'page', gain: 0.5 }, { at: V + 5.3, sound: 'whisper', gain: 0.4 }, { at: V + 8.3, sound: 'match', gain: 0.8 }],
 };
 
 const BENCH: FilmScene = {
   id: 'bench', set: 'reading', ...card(4),
+  into: { secs: 1.4, glow: [1.15, 0.6, 0.2], at: [0.56, 0.5], to: [0.44, 0.33], push: 0.5, blur: 0.012 }, // (from the lantern's flame to its flame by the bench)
   words: [{ at: V, hold: 5.7, from: 0, to: 1 }, { at: V + 6.95, hold: 6.9, from: 1, to: 2 }],
-  marks: { dark: [V + 8.5, V + 10.2], own: [V + 9.6, V + 10.4], open: [V + 7.0, V + 7.7], dream: [V + 10.3, V + 10.3] },
+  marks: { dark: [V + 8.5, V + 10.2], own: [V + 9.6, V + 10.4], open: [V + 7.0, V + 7.7], dream: [V + 10.6, V + 10.6], wake: [V + 12.6, V + 18.2], look: [V + 12.4, V + 15.4], stir: [V + 13.6, V + 17.0], past: [V + 11.8, V + 14.2] },
   shots: [
     { dur: V + 2.7, eye: [3.1, 1.9, 5.6], eyeTo: [2.1, 1.6, 4.3], at: [-0.1, 0.9, -1.4], atTo: [-0.1, 0.9, -1.4], fov: 46, fovTo: 43, sharp: 6.2, sharpTo: 4.7, open: 0.6 },
-    { dur: 3.9, eye: [1.55, 1.5, -5.9], eyeTo: [1.85, 1.78, -6.9], at: [2.14, 1.65, -8.6], atTo: [2.15, 1.96, -8.6], fov: 34, fovTo: 26 },
+    { dur: 3.9, eye: [1.45, 1.3, -5.9], eyeTo: [1.83, 1.62, -7.1], at: [2.13, 1.35, -8.6], atTo: [2.15, 1.72, -8.6], fov: 34, fovTo: 24, ease: 'glide' },
     { dur: 2.0, eye: [0.02, 1.02, 0.52], eyeTo: [-0.1, 0.96, 0.42], at: [-0.86, 0.7, 0.02], fov: 32, fovTo: 27, roll: -14, rollTo: -9 },
     { dur: 2.0, eye: [-2.6, 1.35, 4.9], eyeTo: [-2.45, 1.32, 4.6], at: [0.6, 2.0, -6], atTo: [0.6, 2.0, -6], fov: 52, sharp: 11, open: 0.4 },
-    { dur: 7.0, eye: [0, 1.5, 3.4], eyeTo: [0, 2.75, -8.1], at: [0, 2.2, -9], atTo: [0.2, 2.35, -20], fov: 48, fovTo: 58, ease: 'gather', sharp: 13, sharpTo: 30, open: 0.4 },
+    { dur: 8.6, eye: [-0.55, 1.22, -4.9], eyeBy: [-0.32, 1.64, -7.3], eyeTo: [-0.1, 2.3, -9.8], at: [0.1, 1.95, -9], atBy: [0.15, 1.5, -14.5], atTo: [0.6, 4.2, -22], fov: 46, fovTo: 58, ease: 'glide', sharp: 3.6, sharpTo: 210, pull: [2.4, 4.6], open: 0.4 }, // past whoever stands there, through the muslin and out over the sill
   ],
-  beats: [{ at: 0, fade: 'clear', secs: 1.3 }, { at: 0, bed: 'murmur', gain: 0.18 }, { at: V + 4.3, sound: 'bell', gain: 0.8 }, { at: V + 6.2, sound: 'bell', gain: 0.45 }, { at: V + 8.5, sound: 'click', gain: 0.6 }, { at: V + 10.2, bed: 'wind_ghost', gain: 0.4, secs: 1.2 }, { at: V + 10.3, sound: 'choral', gain: 0.5 }, { at: 16.9, fade: 'black', secs: 0.65 }],
+  beats: [{ at: 0, bed: 'murmur', gain: 0.18 }, { at: V + 4.3, sound: 'bell', gain: 0.8 }, { at: V + 6.2, sound: 'bell', gain: 0.45 }, { at: V + 8.5, sound: 'click', gain: 0.6 }, { at: V + 10.2, bed: 'wind_ghost', gain: 0.4, secs: 1.2 }, { at: V + 10.3, sound: 'choral', gain: 0.5 }, { at: 19.7, fade: 'white', secs: 0.95 }],
 };
 
 export const INTRO_FILM: Film = { id: 'intro', scenes: [TRAIN, WARD, LIBRARY, DESK, BENCH] };

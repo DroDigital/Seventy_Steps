@@ -10,6 +10,7 @@ import { LIT_FRAG } from '../shaders/filmLit';
 import { CALM_FRAG, FACING_FRAG, OPEN_FRAG } from '../shaders/filmShade';
 import { worldUniforms } from '../worldMaterial';
 import type { FilmGround } from './filmGround';
+import { lampHoods } from './filmLight';
 import { createPass, sheetOf, sized, type Pass, type Uniforms } from './filmPass';
 
 const value = <T>(v: T): { value: T } => ({ value: v });
@@ -26,6 +27,9 @@ export const createEye = () => ({
   uCamWorld: value(new THREE.Matrix4()),
   uCamPos: value(new THREE.Vector3()),
 });
+
+/** The shades over the three lamps that have maps (filmLight.ts `lampHoods`), in the order of the maps. */
+export const mapHoods = value([0, 1, 2].map(() => new THREE.Vector3(-1, -2, 1)));
 
 export interface FilmShades {
   readonly view: ReturnType<typeof createView>;
@@ -46,7 +50,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
   const face = createPass(FACING_FRAG, { ...view });
   const around = createPass(OPEN_FRAG, { ...view, ...eye, tFacing, uRoom: value(new THREE.Vector3(...FILM_LIGHTING.shade.room)), tGround: value(ground.shade), uGroundFrom: value(ground.from), uGround: value(new THREE.Vector3(0, FILM_GROUND.tall, FILM_GROUND.strength)) });
   const lights = createPass(LIT_FRAG, {
-    ...view, ...eye, tFacing, uLSMap: w.uLSMap, uLSView: w.uLSView, uLSProj: w.uLSProj, uLSInfo: w.uLSInfo, uLSBias: w.uLSBias,
+    ...view, ...eye, tFacing, uLSMap: w.uLSMap, uLSView: w.uLSView, uLSProj: w.uLSProj, uLSInfo: w.uLSInfo, uLSBias: w.uLSBias, uHood: mapHoods,
     uSunMap: w.uSunMap, uSunFarMap: w.uSunFarMap, uShadowMat: w.uShadowMat, uShadow: w.uShadow, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar, uLightDir: w.uLightDir,
     uSun: value(new THREE.Vector4(2 * sun.range, 2 * sun.far.range, sun.depth - 1, broad)), uTouch: value(new THREE.Vector2(...touch)),
   });
@@ -71,6 +75,7 @@ export function createFilmShades(ground: FilmGround): FilmShades {
       eye.uCamWorld.value.copy(camera.matrixWorld);
       eye.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
       around.uniforms.uGround.value.x = ground.floor.x;
+      (w.uLampSlot.value as number[]).forEach((map, slot) => map >= 0 && mapHoods.value[map].copy(lampHoods[slot]));
       face.draw(renderer, facing);
       around.draw(renderer, open);
       settle(renderer, open, open2);

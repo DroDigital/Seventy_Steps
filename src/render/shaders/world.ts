@@ -921,6 +921,8 @@ ${import.meta.env.DEV ? RELIEF_VIEW_SPLIT_GLSL : ''}
   nl = n - grad;
   nh = normalize(nl);
   relief = true;
+  vec3 facetX = dFdx(nh), facetY = dFdy(nh);
+  float facets = min(0.5 * (dot(facetX, facetX) + dot(facetY, facetY)), 0.25); // (as many ways as its surface looks within a pixel, so far is a highlight spread there: far tiles glittered)
 #ifdef SCANNED
   float metal = clamp(fine.a * 2.0 - 1.0, 0.0, 1.0); // (a real thing's own pictures: render/film/propModel.ts)
 #else
@@ -1020,6 +1022,10 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   float tightness = mix(0.3, 1.7, fine.z);
 #else
   float tightness = 1.0 + shift * (1.0 - max(pud, shine)) * (1.0 - coated) * (1.0 - uEmissive);
+#endif
+#ifdef FINE
+  float whole = 1.0 / (1.0 + facets * uGloss.y * tightness);
+  tightness *= whole;
 #endif
 #ifdef FIGURE_LIT
   float finish = sheen.y;
@@ -1145,6 +1151,9 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)
     if (falloff > 0.0) spec += uLanternColor * falloff * lanternVis * glossAt(nh, toLamp / max(ld, 0.001), toEye, power) * glint * formGloss * keyLit;
     spec += streak * (1.0 - floorish); // the lamps' (a floor has its streak above)
+#ifdef FINE
+    spec *= mix(whole, 1.0, 0.25); // (what is spread is thinner)
+#endif
 #ifdef SCANNED
     col += spec * mix(0.3, 1.0, metal) * (0.2 + fine.z) * mix(vec3(1.0), tex * 1.8, metal);
 #else

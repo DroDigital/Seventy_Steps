@@ -11,57 +11,30 @@ import type { Rgb } from '../palette';
 import { actor, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { boundTo, figureMeshes } from '../figureModels';
-import { bend, lean, lids, lie, lookAt, stand } from './filmPoses';
+import { bend, hang, lean, lids, lie, lookAt, stand } from './filmPoses';
 import { sitUp } from './sitUp';
 import { linen } from './redress';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
 import { cutAway } from './finer';
-import { blanketed, BRASS, IRON, ironBed, bedside, lapOver, LINEN } from './furnish';
-import { createKit, pierced, sash, slab, type Kit, type Opening } from './setKit';
+import { blanketed, IRON, ironBed, bedside, lapOver, LINEN } from './furnish';
+import { createKit, slab } from './setKit';
+import { FAR, FRAME, HALF, PASSAGE_LAMP, wardDoor, wardRoom } from './wardRoom';
 
-const HALF = 4;
-const NEAR = 10;
-const FAR = -11;
-const HIGH = 5;
-const LIME: Rgb = [0.6, 0.62, 0.6];
-const DADO: Rgb = [0.3, 0.42, 0.38];
-const FRAME: Rgb = [0.62, 0.6, 0.55];
 const BEDS_Z = [6.4, 3.7, 1.0, -1.7, -4.4, -7.1] as const;
-const WINDOWS: readonly Opening[] = [-9.5, ...[5.05, 2.35, -0.35, -3.05, -5.75].map((z) => z)].map((z) => ({ x: z, wide: 1.25, sill: 1.35, head: 3.5, arch: true }));
 
 interface Bed {
   who: string;
   child?: boolean;
   hair?: Rgb;
+  hatless?: boolean; // they wear none in the world either
 }
 /** Down the window side from the near end, then down the other. The last has nobody in it. */
 const ASLEEP: readonly (Bed | null)[] = [
   { who: 'willett', hair: [0.3, 0.24, 0.19] }, { who: 'carter', child: true }, { who: 'zamacona' }, { who: 'nathaniel', hair: [0.6, 0.58, 0.54] }, { who: 'wilmarth' }, { who: 'zamacona' },
-  { who: 'wilmarth', hair: [0.42, 0.34, 0.26] }, { who: 'willett', hair: [0.56, 0.54, 0.5] }, { who: 'willett', hair: [0.44, 0.33, 0.24] }, { who: 'nathaniel', hair: [0.64, 0.62, 0.58] }, { who: 'carter', child: true, hair: [0.4, 0.27, 0.16] }, null,
+  { who: 'wilmarth', hair: [0.42, 0.34, 0.26] }, { who: 'willett', hair: [0.56, 0.54, 0.5] }, { who: 'gilman', hatless: true }, { who: 'nathaniel', hair: [0.64, 0.62, 0.58] }, { who: 'carter', child: true, hair: [0.4, 0.27, 0.16] }, null,
 ];
-
-function room(kit: Kit): void {
-  const long = NEAR - FAR;
-  kit.lay('tile', slab(-HALF, HALF, -0.2, 0, FAR, NEAR, [0.5, 0.52, 0.5]));
-  kit.put('plaster', { x: -HALF, z: 0, yaw: Math.PI / 2 }, pierced(long + 2, HIGH, 0.45, WINDOWS.map((o) => ({ ...o, x: -o.x })), LIME));
-  for (const o of WINDOWS) kit.put('paint', { x: -HALF, yaw: Math.PI / 2 }, ...sash({ ...o, x: -o.x }, 0.26, 2, 4, FRAME, 0.045), slab(-o.x - 0.74, -o.x + 0.74, o.sill - 0.06, o.sill, -0.24, 0.1, FRAME));
-  kit.lay('plaster', slab(HALF, HALF + 0.3, 0, HIGH, FAR - 1, NEAR + 1, LIME), slab(-HALF, HALF, HIGH, HIGH + 0.2, FAR, NEAR, [0.5, 0.5, 0.48]), slab(-HALF, HALF, 0, HIGH, NEAR, NEAR + 0.3, LIME));
-  for (const s of [-1, 1]) kit.lay('glazed', slab(s > 0 ? HALF - 0.03 : -HALF, s > 0 ? HALF : -HALF + 0.03, 0, 1.2, FAR, NEAR, DADO));
-  kit.lay('paint', slab(-HALF, -HALF + 0.06, 1.2, 1.26, FAR, NEAR, FRAME), slab(HALF - 0.06, HALF, 1.2, 1.26, FAR, NEAR, FRAME));
-  for (let z = FAR + 2.4; z < NEAR; z += 2.7) kit.lay('paint', slab(-HALF, HALF, HIGH - 0.22, HIGH, z - 0.1, z + 0.1, FRAME));
-  // the far wall, and the doorway in the middle of it
-  kit.put('plaster', { z: FAR }, pierced(2 * HALF, HIGH, 0.3, [{ x: 0, wide: 1.9, sill: 0, head: 2.5 }], LIME));
-  for (const s of [-1, 1]) kit.lay('paint', slab(s * 1.02 - 0.08, s * 1.02 + 0.08, 0, 2.6, FAR - 0.05, FAR + 0.06, FRAME));
-  kit.lay('paint', slab(-1.1, 1.1, 2.5, 2.66, FAR - 0.05, FAR + 0.06, FRAME));
-  kit.lay('plaster', slab(-1.3, 1.3, -0.1, 0, FAR - 5, FAR, [0.3, 0.32, 0.31]), slab(-1.3, 1.3, 2.9, 3, FAR - 5, FAR, LIME), slab(-1.4, -1.2, 0, 3, FAR - 5, FAR - 0.3, LIME), slab(1.2, 1.4, 0, 3, FAR - 5, FAR - 0.3, LIME));
-}
-
-function doorLeaf(): THREE.BufferGeometry[] { // hung at x 0, 0.95 m wide, a pane in its upper half
-  const c: Rgb = [0.5, 0.5, 0.46];
-  return [slab(0, 0.95, 0, 1.15, -0.03, 0.03, c), slab(0, 0.95, 2.3, 2.5, -0.03, 0.03, c), slab(0, 0.13, 1.15, 2.3, -0.03, 0.03, c), slab(0.82, 0.95, 1.15, 2.3, -0.03, 0.03, c), slab(0.86, 0.9, 1.0, 1.3, 0.03, 0.06, BRASS)];
-}
 
 /** Draws a cloth into another of the same faces, by `k`. */
 function drawnInto(cloth: THREE.BufferGeometry, other: THREE.BufferGeometry): (k: number) => void {
@@ -80,7 +53,7 @@ function drawnInto(cloth: THREE.BufferGeometry, other: THREE.BufferGeometry): (k
 
 export function ward(): FilmSet {
   const kit = createKit();
-  room(kit);
+  wardRoom(kit);
   const sky = filmSky();
   kit.root.add(sky.mesh);
   const cast = createCast(kit.root);
@@ -116,22 +89,24 @@ export function ward(): FilmSet {
     hinge.position.set(s * 0.95, 0, FAR - 0.02);
     hinge.scale.x = -s;
     kit.root.add(hinge);
-    kit.thing('paint', doorLeaf(), hinge);
+    const door = wardDoor();
+    kit.thing('enamel', door.paint, hinge);
+    kit.thing('metal', door.brass, hinge);
+    kit.thing('glass', door.panes, hinge);
     return { hinge, s };
   });
-  const beyond = kit.thing('glow', box(2.4, 2.9, 0.05, 0, 1.45, FAR - 4.7, [0.62, 0.8, 0.72])); // the lit wall at the passage's end
   kit.build();
 
   const light = newLight();
   const lamps: FilmLamp[] = [
-    { at: [0, 2.2, FAR - 1.6], range: 9, tone: [0.75, 0.95, 0.85], power: 0, shadow: true, aim: [0, -0.18, 1] }, // behind the doors
+    { at: [PASSAGE_LAMP[0], PASSAGE_LAMP[1] - 0.03, PASSAGE_LAMP[2]], range: 11, tone: [0.78, 0.98, 0.86], power: 0, shadow: true, aim: [0, -0.24, 1], halo: 0.4, air: 1, hood: [74, 101, 0.1] }, // behind the doors
     { at: [-2.7, 1.7, 2.0], range: 3, tone: [0.75, 0.85, 1.2], power: 0 }, // on the face that is looked at closely
     { at: [0, 2.6, 7.5], range: 8, tone: [0.55, 0.68, 1.0], power: 0.35 },
   ];
   light.lamps = lamps;
   const asleep = (b: NonNullable<(typeof beds)[number]>): Actor => {
     const a = cast.on(`bed${b.i}`, () => {
-      const made = actor(b.bed.who, { worn: linen([0.62, 0.6, 0.55]), cuff: [0.62, 0.6, 0.55], bare: b.bed.hair ?? [0.3, 0.24, 0.19] });
+      const made = actor(b.bed.who, { worn: linen([0.62, 0.6, 0.55]), cuff: [0.62, 0.6, 0.55], bare: b.bed.hatless ? undefined : (b.bed.hair ?? [0.3, 0.24, 0.19]) });
       made.place.position.set(b.x, 0, b.z);
       made.place.rotation.y = b.yaw;
       return made;
@@ -179,12 +154,12 @@ export function ward(): FilmSet {
       sky.look.uTime.value = m.time;
       const s = sky.look;
       if (m.scene.id === 'woken') { // the morning they wake
-        light.sun = { to: [-1, 0.62, 0.35], tone: [4.0, 2.95, 1.85] };
-        light.air = [0.6, 0.55, 0.52];
-        light.hemi = [0.8, 1];
-        light.haze = { tone: [0.3, 0.25, 0.19], near: 14, far: 70, most: 0.6 };
-        light.grade = [[0.03, 0.022, 0.02], [0.3, 0.23, 0.2], [0.76, 0.62, 0.48], [1.02, 0.98, 0.88]];
-        light.graded = 0.3;
+        light.sun = { to: [-1, 0.37, 0.18], tone: [4.0, 2.8, 1.6] }; // (low enough to reach across the room, to the beds that face it)
+        light.air = [0.2, 0.225, 0.31];
+        light.hemi = [0.7, 1];
+        light.haze = { tone: [0.2, 0.18, 0.15], near: 14, far: 70, most: 0.5 };
+        light.grade = [[0.012, 0.014, 0.022], [0.2, 0.18, 0.185], [0.72, 0.6, 0.47], [1.03, 0.99, 0.89]];
+        light.graded = 0.28;
         light.bloom = 1.35;
         s.uTop.value.set(0.24, 0.28, 0.36);
         s.uLow.value.set(0.74, 0.56, 0.37);
@@ -193,8 +168,7 @@ export function ward(): FilmSet {
         s.uStars.value = 0;
         s.uMoon.value.w = 0;
         lamps[0].power = lamps[2].power = 0;
-        [lamps[1].at, lamps[1].power, lamps[1].range, lamps[1].tone] = [[-0.7, 2.3, 5.2], m.shot === 1 ? 0.85 : 0, 5, [1.0, 0.85, 0.7]];
-        beyond.visible = false;
+        [lamps[1].at, lamps[1].power, lamps[1].range, lamps[1].tone] = [[2.2, 0.75, 1.1], m.shot === 1 ? 0.3 : 0, 3, [1.0, 0.8, 0.6]]; // (the sun off his own bed)
         for (const l of leaves) l.hinge.rotation.y = 0;
         for (const b of beds) {
           if (!b) continue;
@@ -205,7 +179,8 @@ export function ward(): FilmSet {
             continue;
           }
           covered(a, 'sitting');
-          sitUp(a, m.time, up, 0.56 / b.size - 0.045, lapOver(b.size) / b.size, b.i, 0.7 * Math.sin(b.i * 2.4));
+          const hero = b.i === 8;
+          sitUp(a, m.time, up, 0.56 / b.size - 0.045, lapOver(b.size) / b.size, b.i, hero ? 0.3 : 0.7 * Math.sin(b.i * 2.4), hero ? m.k('shades') : 0);
           b.wrap.scale.y = 1;
           b.thrown(up);
         }
@@ -224,7 +199,6 @@ export function ward(): FilmSet {
       const [turn, there, near] = [m.k('turn'), m.k('there'), m.k('near')];
       const close = m.shot === 1;
       lamps[0].power = there * 1.7;
-      beyond.visible = there > 0;
       lamps[1].power = close ? 0.4 : m.shot === 2 ? 0.6 : 0;
       lamps[1].at = m.shot === 2 ? [-1.9, 2.1, 2.1 - 3.3 * m.k('row')] : [-2.7, 1.7, 2.0];
       lamps[2].power = m.shot === 0 ? 0.4 : 0.16;
@@ -246,6 +220,8 @@ export function ward(): FilmSet {
       const man = cast.man();
       man.place.position.set(0.04, 0, FAR - 0.75);
       stand(man, m.time * 0.7, { weight: 0.7, apart: 0.27, before: 0.05 });
+      hang(man.f, 'R', { out: 0.34, back: 0.05, turn: 0.2, bent: 0.24 }); // (they stand off from his coat, or he has none against the light)
+      hang(man.f, 'L', { out: 0.31, back: -0.02, turn: 0.25, bent: 0.34 });
       lookAt(man, 0, 1.6 - 0.35 * (1 - near), 0, 0.8);
       man.f.head.rotation.z += 0.16 * near; // (as one looks at a thing in a case)
       man.hands.R.shape('loose', 'open', near);

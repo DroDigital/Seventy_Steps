@@ -37,7 +37,7 @@ export const FINE = {
   planks: { metres: 2, gloss: [0.2, 14, 0.1], polish: 0.3, grain: true, near: ['timber', 0.6, 0.35] },
   herringbone: { metres: 3, gloss: [0.3, 26, 0.15], polish: 0.8 },
   quarry: { metres: 1.32, gloss: [0.26, 22, 0], polish: 0.7, near: ['grit', 0.2, 0.2] },
-  glazed: { metres: 1.27, gloss: [0.5, 70, 0], near: ['rubbed', 0.4, 0.3] },
+  glazed: { metres: 2.4, gloss: [0.5, 70, 0], near: ['rubbed', 0.4, 0.3] },
   distemper: { metres: 2, gloss: [0.1, 7, 0], near: ['grit', 0.45, 0.3] },
   blanket: { metres: 0.27, gloss: [0.05, 4, 0.3], near: ['felted', 0.5, 0.4] },
   strands: { metres: 0.16, gloss: [0.2, 12, 0.5] },
@@ -53,6 +53,8 @@ export const FINE = {
   flags: { metres: 1.8, gloss: [0.16, 12, 0], polish: 0.2, near: ['grit', 0.5, 0.4] },
   bricks: { metres: 1, gloss: [0.1, 9, 0], near: ['grit', 0.5, 0.5] },
   tiles: { metres: 1.5, gloss: [0.24, 18, 0], near: ['grit', 0.5, 0.5] },
+  crag: { metres: 1.8, gloss: [0.12, 10, 0], near: ['grit', 0.6, 0.5] },
+  basalt: { metres: 2, gloss: [0.4, 26, 0], near: ['grit', 0.5, 0.4] },
   spines: { metres: 1, gloss: [0.42, 26, 0.6] },
   carpet: { metres: 2.4, gloss: [0.05, 4, 0.5] },
 } as const satisfies Record<string, FineLook>;

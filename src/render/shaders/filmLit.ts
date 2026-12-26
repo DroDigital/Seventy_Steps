@@ -18,6 +18,7 @@ uniform mat4 uLSView[3];
 uniform mat4 uLSProj[3];
 uniform vec4 uLSInfo[3]; // ...near, far, a point, and whether it is drawn (0: no lamp)
 uniform vec4 uLSBias; // strength, bias, offset along the face, the lamp's breadth: metres
+uniform vec3 uHood[3]; // the shade over each: the cosines its light ends between, and what comes through (render/film/filmLight.ts, lampHoods)
 uniform sampler2D uSunMap; // the sun's two maps: what is looked at, and the whole of the room (render/moonShadow.ts)
 uniform sampler2D uSunFarMap;
 uniform mat4 uShadowMat;
@@ -58,6 +59,11 @@ float touch(vec3 p, vec3 n, vec3 way, float most) {
     if (gap > 0.0004 + 0.0008 * z && gap < uTouch.y * (0.3 + 0.7 * z)) return smoothstep(0.55, 1.0, k);
   }
   return 1.0;
+}
+
+float hooded(int k, vec3 wp) {
+  vec3 to = (inverse(uLSView[k]) * vec4(0.0, 0.0, 0.0, 1.0)).xyz - wp;
+  return mix(uHood[k].z, 1.0, smoothstep(uHood[k].y, uHood[k].x, to.y / max(length(to), 1e-4)));
 }
 
 float lampLit(int k, vec3 wp, vec3 wn, vec3 p, vec3 n) {
@@ -148,6 +154,6 @@ void main() {
   start = (float((int(own) * 7) & 15) + 0.5) / 16.0;
   vec3 n = texture(tFacing, uv).xyz;
   vec3 wp = (uCamWorld * vec4(p, 1.0)).xyz, wn = mat3(uCamWorld) * n;
-  gl_FragColor = vec4(lampLit(0, wp, wn, p, n), lampLit(1, wp, wn, p, n), lampLit(2, wp, wn, p, n), sunLit(wp, wn, p, n));
+  gl_FragColor = vec4(lampLit(0, wp, wn, p, n) * hooded(0, wp), lampLit(1, wp, wn, p, n) * hooded(1, wp), lampLit(2, wp, wn, p, n) * hooded(2, wp), sunLit(wp, wn, p, n));
 }
 `;

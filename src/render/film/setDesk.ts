@@ -15,7 +15,8 @@ import { bend, lids, lookAt, sit, stand } from './filmPoses';
 import { between, gesture, hold, leanTo, spot, type HandKey, type Hold } from './filmReach';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
-import { BRASS, chair, handLamp, LAMP, openBook, readingTable, tableLamp, turned, WALNUT } from './furnish';
+import { BRASS, chair, handLamp, LAMP, openBook, readingTable, turned, WALNUT } from './furnish';
+import { TABLE_HOOD, TABLE_LAMP, tableLamp } from './lamps';
 import { inkPage, writing, type Point, type Stroke } from './ink';
 import { agedPaper, drawnSheet, written } from './paper';
 import { cases } from './shelves';
@@ -130,7 +131,7 @@ export function desk(): FilmSet {
   kit.build();
   const cast = createCast(kit.root);
   const lamps: FilmLamp[] = [
-    { at: [-0.62, TOP + 0.3, -0.2], range: 3.4, tone: [1.05, 0.76, 0.44], power: 1, flicker: 0.03, shadow: true, halo: 0.3 },
+    { at: [-0.62, TOP + TABLE_LAMP, -0.2], range: 3.4, tone: [1.05, 0.76, 0.44], power: 1, flicker: 0.03, shadow: true, halo: 0.18, hood: TABLE_HOOD },
     { at: [0, 0, 0], range: 3.2, tone: [1.1, 0.7, 0.34], power: 0, flicker: 0.14, shadow: true, flame: { tall: 0.042, form: 'wick' }, halo: 0.3 },
     { at: [1.9, 2.5, -2.1], range: 4.6, tone: [0.55, 0.68, 1.0], power: 1.1, shadow: true, aim: [-0.72, -0.42, 0.56] }, // the night, down his shoulder from behind
   ];

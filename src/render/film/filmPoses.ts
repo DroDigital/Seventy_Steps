@@ -58,11 +58,27 @@ export interface Stance {
   weight?: number; // which leg bears it: -1 the right, 1 the left
   apart?: number; // metres between the heels
   before?: number; // how far the free foot is before the other
+  /** How far his arms stand off from his sides, 1 as they hang by themselves: more where the light is behind him, or they are lost in his coat's outline. */
+  clear?: number;
   seed?: number;
 }
 
+const [OUTWARD, DOWN, ROUND] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Euler()];
+/**
+ * An arm that hangs: `out` from the side and `back` behind it, radians, turned in upon itself by `turn` as an arm at rest is (the crook of its elbow looks inward), and `bent` at the elbow, so that the forearm falls
+ * back toward the thigh the elbow has gone out from. The hand follows it, its palm to the thigh.
+ */
+export function hang(f: Figure, side: 'R' | 'L', { out = 0.17, back = 0.03, turn = 0.42, bent = 0.32, hand = 0 }: { out?: number; back?: number; turn?: number; bent?: number; hand?: number } = {}): void {
+  const [arm, elbow, wrist] = armOf(f, side);
+  const s = side === 'R' ? -1 : 1;
+  OUTWARD.setFromEuler(ROUND.set(back, 0, s * out));
+  arm.quaternion.copy(OUTWARD).multiply(DOWN.setFromEuler(ROUND.set(0, -s * turn, 0)));
+  bend(elbow, [-bent]);
+  bend(wrist, [0.03 + hand, s * (turn * 0.55 - 0.28), -s * 0.04]);
+}
+
 /** Stood at ease: the weight on one leg and the other knee loose, the shoulders level over tilted hips, the arms hanging from them, the feet staying where they are as the body goes a little over them. */
-export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before = 0.07, seed = 0 }: Stance = {}): Figure {
+export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before = 0.07, clear = 1, seed = 0 }: Stance = {}): Figure {
   const f = rest(a, time);
   squared(f);
   const [gone, sunk, ahead] = swaying(time, seed); // (as people were recorded to: moves.ts)
@@ -77,16 +93,13 @@ export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before
     const free = s * weight < 0;
     plant(a, side, s * apart * 0.5, 0, free ? before : -0.015, free ? 0.34 : 0.14);
     const swing = clamp(ahead, -0.04, 0.04) * 0.9 + 0.012 * s * clamp(gone / 0.042, -1, 1); // (they hang a little behind what carries them)
-    const [arm, elbow, hand] = armOf(f, side);
-    bend(arm, [0.05 + swing + (free ? -0.05 : 0.02), s * 0.12, s * 0.115 - 0.04 * w]);
-    bend(elbow, [-0.3 - swing * 1.5 - (free ? 0.06 : 0), 0, 0]);
-    bend(hand, [0.02, -s * 0.28, -s * 0.03]);
+    hang(f, side, { out: 0.16 * clear - 0.04 * s * w, back: 0.05 + swing + (free ? -0.05 : 0.02), turn: 0.3 + 0.12 * clear, bent: 0.2 + 0.12 * clear + swing * 1.5 + (free ? 0.06 : 0) });
   }
   skirts(f);
   return f;
 }
 
-const SWING = { arm: 0.24, ahead: 0.03, elbow: 0.2, more: 0.2, late: 0.35 }; // radians: an empty arm's at a walk, a little further ahead than back; the elbow's bend, and how much it gains as it comes forward; how long after the arm
+const SWING = { arm: 0.27, ahead: 0.02, elbow: 0.24, more: 0.26, late: 0.42, round: 0.075 }; // radians: an empty arm's at a walk, a little further ahead than back; the elbow's bend, and how much it gains as it comes forward; how long after the arm; how far the shoulders go round against the hips
 
 /**
  * The investigator walking at `pace` metres a second, `gone` metres on his way: his own walk in the world, the one he has with a stick (with nothing in his hand he has none there), but
@@ -96,14 +109,12 @@ export function walk(a: Actor, time: number, pace: number, gone: number): Figure
   const phase = (gone / pace) * cadence(pace) * 2 * Math.PI; // the right heel comes down at 0
   const f = rest(a, time, { weapon: 'cane', speed: pace, stride: phase });
   for (const [side, s] of SIDES) {
-    const [arm, elbow, hand] = armOf(f, side);
     const back = -s * Math.cos(phase); // 1: as far back as it goes, its own leg ahead
     const bent = 0.5 - 0.5 * -s * Math.cos(phase - SWING.late);
-    bend(side === 'R' ? f.clavR : f.clavL, [0]);
-    bend(arm, [SWING.arm * back - SWING.ahead, s * 0.12, s * 0.12]);
-    bend(elbow, [-SWING.elbow - SWING.more * bent]);
-    bend(hand, [0.02 - 0.06 * -s * Math.cos(phase - 2 * SWING.late), -s * 0.28, -s * 0.03]);
+    bend(side === 'R' ? f.clavR : f.clavL, [0, -s * 0.05 * back]);
+    hang(f, side, { out: 0.15, back: SWING.arm * back - SWING.ahead, turn: 0.38, bent: SWING.elbow + SWING.more * bent, hand: -0.07 * -s * Math.cos(phase - 2 * SWING.late) });
   }
+  bend(f.chest, [f.chest?.rotation.x ?? 0, SWING.round * Math.cos(phase - 0.2), 0.02 * Math.sin(phase)]); // (the arm that comes forward brings its shoulder)
   return f;
 }
 
@@ -138,7 +149,7 @@ export function onThigh(a: Actor, side: 'R' | 'L', down = 0.62, k = 1, over = SK
   const s = side === 'R' ? -1 : 1;
   const [leg] = legOf(f, side);
   a.hands[side].shape('rests');
-  hold(a, side, { at: spot(leg, -s * 0.008, -f.thigh * (down + (s > 0 ? 0.07 : 0)), over), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * 0.42, -1, -0.1), elbow: [-0.75, -0.6, -0.4] }, k);
+  hold(a, side, { at: spot(leg, -s * 0.008, -f.thigh * (down + (s > 0 ? 0.07 : 0)), over), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * 0.42, -1, -0.1) }, k);
 }
 
 /** Laid on their back, asleep, along the place's -z (the feet at +z, the face up), `on` metres over the floor, the hands folded on the breast or (`straight`) down by the sides. */

@@ -4,19 +4,22 @@
  */
 
 import * as THREE from 'three';
+import type { FilmJoin } from '../../data/film';
 import { FILM_LIGHTING, FILM_STOCK } from '../../data/filmStock';
 import type { Finish } from '../pipeline';
 import { AIR_CALM_FRAG, AIR_FRAG } from '../shaders/filmAir';
 import { GATHER_FRAG, LEVEL_CALM_FRAG, LEVEL_EDGE_FRAG, LEVEL_FRAG, MIRROR_FRAG, PRINT_FRAG, SHOW_FRAG } from '../shaders/filmFinish';
 import { GLARE_DOWN_FRAG, GLARE_UP_FRAG } from '../shaders/filmGlare';
+import { JOIN_FRAG } from '../shaders/filmJoin';
 import { FILL_FRAG, HALVE_FRAG, SPREAD_FRAG, WIDEST_FRAG } from '../shaders/filmLens';
 import { BOUNCE_FRAG, CALM_FRAG } from '../shaders/filmShade';
 import { LIGHT_GLSL } from '../shaders/filmView';
 import { worldUniforms } from '../worldMaterial';
+import { GRAIN_SPREAD, grainSheet } from './filmGrain';
 import type { FilmGround } from './filmGround';
 import { lampAir, type FilmLight } from './filmLight';
 import { createPass, sheetOf, sized, type Pass, type Uniforms } from './filmPass';
-import { createFilmShades } from './filmShades';
+import { createFilmShades, mapHoods } from './filmShades';
 
 /** What changes from shot to shot: the metres to what is sharp, how open the lens is, and the exposure (each 1 as the stock has it). */
 export interface Exposure {
@@ -29,6 +32,8 @@ export interface FilmFinish extends Finish {
   first: NonNullable<Finish['first']>; // (the stage's to say, from shot to shot)
   /** For the frame about to be drawn, at `time` seconds, in a set lit so; `gamma`: the brightness the player asked for. */
   set(e: Exposure, light: FilmLight, time: number, gamma: number): void;
+  /** What the next picture has to do with another scene's: it is `kept`, to lie under one that comes in over it; or it comes in over the one kept, `k` of the way; or nothing. */
+  lay(how: 'kept' | { join: FilmJoin; k: number } | null): void;
   /** Everything it draws with, to be compiled before it is wanted. */
   readonly passes: THREE.Scene;
   dispose(): void;
@@ -64,7 +69,7 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
   const { view, eye: cam } = shades;
   const lens = { uLens: value(new THREE.Vector3(3, s.lens, s.deep)) };
   const scene = none();
-  const [rough, bounced, dim, mirrored, airs, airs2, gathered, printed] = Array.from({ length: 8 }, () => sheetOf());
+  const [rough, bounced, dim, mirrored, airs, airs2, gathered, printed, under, joined] = Array.from({ length: 10 }, () => sheetOf());
   const [half, wide1, wide2, spread, filled] = [sheetOf(), sheetOf(), sheetOf(), sheetOf(), sheetOf()];
   const down = Array.from({ length: GLARES }, () => sheetOf());
   const up = Array.from({ length: GLARES - 1 }, () => sheetOf());
@@ -85,7 +90,7 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
   const wax = pass(MIRROR_FRAG, { ...view, ...cam, tScene: scene, tFacing, tLight: value(dim.texture), uMirror: value(new THREE.Vector3(...mirror)) });
   const air = pass(AIR_FRAG, { ...halfView, ...cam, uTime: w.uTime, uAir: value(new THREE.Vector4()), uAirTone: value(new THREE.Vector3()), uLightDir: w.uLightDir, uLightColor: w.uLightColor,
     uSunMap: w.uSunMap, uShadowMat: w.uShadowMat, uShadow: w.uShadow, uSunFarMap: w.uSunFarMap, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar,
-    uLamps: w.uLamps, uLampColors: w.uLampColors, uLampSlot: w.uLampSlot, uLampAir: lampAir, uLanternDecay: w.uLanternDecay, uLSMap: w.uLSMap, uLSView: w.uLSView, uLSProj: w.uLSProj, uLSInfo: w.uLSInfo });
+    uLamps: w.uLamps, uLampColors: w.uLampColors, uLampSlot: w.uLampSlot, uLampAir: lampAir, uLanternDecay: w.uLanternDecay, uLSMap: w.uLSMap, uLSView: w.uLSView, uLSProj: w.uLSProj, uLSInfo: w.uLSInfo, uHood: mapHoods });
   const airCalm = pass(AIR_CALM_FRAG, { ...halfView, tFrom: none(), uWay: v2() });
   const gather = pass(GATHER_FRAG, { ...view, tScene: scene, tRoom: value(bounced.texture), tMirror: value(mirrored.texture), tAir: value(airs.texture), uAirRes: halfRes, uKeep: value(new THREE.Vector2(...shade.back)) });
   const small = pass(HALVE_FRAG, { ...view, ...lens, tFrom: value(gathered.texture) });
@@ -110,7 +115,9 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
     uStock: value(new THREE.Vector3(s.halation, s.glare[0], s.density)),
     uEven: value(new THREE.Vector3(s.even[0], s.modelling, s.even[1])),
   });
-  const show = pass(SHOW_FRAG, { tPrint: value(printed.texture), uRes: view.uRes, uBeat: value(0), uKeen: value(s.keen), uFall: v2(s.falloff, s.fringe), uGrain: value(s.grain) });
+  const joins = pass(JOIN_FRAG, { tFrom: value(under.texture), tTo: value(printed.texture), uRes: view.uRes, uK: value(0), uHow: value(new THREE.Vector4()), uGlow: value(new THREE.Vector3()), uAt: value(new THREE.Vector4()) });
+  let laid: 'kept' | 'over' | null = null;
+  const show = pass(SHOW_FRAG, { tPrint: value(printed.texture), uRes: view.uRes, uBeat: value(0), uKeen: value(s.keen), uFall: v2(s.falloff, s.fringe), uGrain: v2(s.grain, GRAIN_SPREAD), tGrain: value(grainSheet()) });
   const passes = new THREE.Scene();
   passes.add(...all.map((p) => p.mesh));
 
@@ -150,6 +157,16 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
       air.uniforms.uAir.value.set(thick, on, deep, uneven);
       const { x, y, z } = w.uAmbient.value;
       air.uniforms.uAirTone.value.set(x * x, y * y, z * z).multiplyScalar(0.5);
+    },
+    lay(how) {
+      laid = typeof how === 'object' ? how && 'over' : how;
+      if (!how || how === 'kept') return;
+      const { blur = 0, push = 0, glow = [0, 0, 0], at = [0.5, 0.5], to = at, first = 'dark' } = how.join;
+      const u = joins.uniforms;
+      u.uK.value = how.k;
+      u.uHow.value.set(blur, push, first === 'dark' ? 1 : -1, 0.7);
+      u.uGlow.value.set(...glow);
+      u.uAt.value.set(...at, ...to);
     },
     before: shades.find,
     finish(from, _camera, renderer) {
@@ -206,14 +223,21 @@ export function createFilmFinish(ground: FilmGround): FilmFinish {
       edges.uniforms.uRes.value.set(level.width, level.height);
       edges.draw(renderer, level2);
       across(renderer, levelCalm, level2, level); // (what an edge keeps, laid together too)
-      print.draw(renderer, printed);
-      show.draw(renderer, target);
+      if (laid === 'kept') sized(under, width, height);
+      print.draw(renderer, laid === 'kept' ? under : printed);
+      if (laid === 'over') {
+        sized(joined, width, height);
+        joins.draw(renderer, joined);
+      }
+      show.uniforms.tPrint.value = (laid === 'over' ? joined : printed).texture;
+      if (laid !== 'kept') show.draw(renderer, target);
       renderer.autoClear = clear;
     },
     dispose() {
       shades.dispose();
+      show.uniforms.tGrain.value.dispose();
       for (const p of all) p.dispose();
-      for (const t of [target, rough, bounced, dim, mirrored, airs, airs2, gathered, printed, half, wide1, wide2, spread, filled, level, level2, ...down, ...up]) t.dispose();
+      for (const t of [target, rough, bounced, dim, mirrored, airs, airs2, gathered, printed, under, joined, half, wide1, wide2, spread, filled, level, level2, ...down, ...up]) t.dispose();
     },
   };
 }

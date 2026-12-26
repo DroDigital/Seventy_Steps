@@ -44,12 +44,17 @@ function quintic(p: number, v: number, a: number, q: number, w: number, b: numbe
   };
 }
 
+const PAUSE = 0.05; // metres that count for each lift of the point, so that no stroke shows before it is begun
+const lengthOf = (s: Stroke): number => s.way.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - s.way[i][0], p[1] - s.way[i][1]), 0);
+/** How long all of it is, by the measure that `done` goes by. */
+export const lengthOfAll = (strokes: readonly Stroke[]): number => strokes.reduce((sum, s) => sum + lengthOf(s) + PAUSE, 0);
+
 const LEAVES = 0.45; // the share of its quickest pace a stroke still has where the point leaves the sheet
 
 /** The way of a hand that writes `strokes`: where its point is so many seconds after it is first set down, and how long all of it takes. */
 export function writing(strokes: readonly Stroke[], hand: Hand): { at(t: number): Point; secs: number } {
-  const lengths = strokes.map((s) => s.way.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - s.way[i][0], p[1] - s.way[i][1]), 0));
-  const whole = lengths.reduce((a, b) => a + b, 0);
+  const lengths = strokes.map(lengthOf);
+  const whole = lengthOfAll(strokes);
   /** The place and the way there `gone` metres along a stroke. */
   const along = (s: Stroke, gone: number): { p: P2; way: P2 } => {
     let left = gone;
@@ -78,12 +83,12 @@ export function writing(strokes: readonly Stroke[], hand: Hand): { at(t: number)
       return { x: p[0], y: p[1], up: 0, done: (start + g) / whole };
     } });
     now += secs;
-    before += long;
+    before += long + PAUSE;
     const next = strokes[i + 1];
     if (!next) return;
     const { p, way } = along(s, long);
     const [x, y] = [0, 1].map((k) => quintic(p[k], way[k] * off, 0, next.way[0][k], 0, 0, hand.gap));
-    const done = before / whole;
+    const done = (before - PAUSE) / whole;
     pieces.push({ from: now, secs: hand.gap, at: (t) => ({ x: x(t), y: y(t), up: hand.up * Math.sin(Math.PI * Math.min(1, t / hand.gap)) ** 1.5, done }) });
     now += hand.gap;
   });
@@ -114,8 +119,8 @@ export function inkPage(w: number, h: number, px: number, strokes: readonly Stro
     const [s, t] = [u * u * (3 - 2 * u), v * v * (3 - 2 * v)];
     return (g(i, j) * (1 - s) + g(i + 1, j) * s) * (1 - t) + (g(i, j + 1) * (1 - s) + g(i + 1, j + 1) * s) * t;
   };
-  const lengths = strokes.map((s) => s.way.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - s.way[i][0], p[1] - s.way[i][1]), 0));
-  const whole = lengths.reduce((a, b) => a + b, 0);
+  const lengths = strokes.map(lengthOf);
+  const whole = lengthOfAll(strokes);
   let before = 0;
   strokes.forEach((s, n) => {
     let gone = 0;
@@ -152,7 +157,7 @@ export function inkPage(w: number, h: number, px: number, strokes: readonly Stro
         }
       gone += long;
     }
-    before += lengths[n];
+    before += lengths[n] + PAUSE;
   });
   const data = new Uint16Array(W * H * 2);
   for (let i = 0; i < W * H; i++) {

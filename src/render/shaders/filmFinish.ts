@@ -222,7 +222,17 @@ uniform vec2 uRes;
 uniform float uBeat; // the frame of film it is, twenty-four a second
 uniform float uKeen; // how much finer than drawn what is sharp is shown
 uniform vec2 uFall; // how much light the corners lose, and how far the colours part there (a share of the height)
-uniform float uGrain;
+uniform vec2 uGrain; // how strong it is, and what a texel of its sheet is worth
+uniform sampler2D tGrain;
+
+// The silver in the stock: fine and in clumps, as large in the picture however finely that is drawn, and another in each frame.
+vec3 grain(float lum) {
+  vec2 at = gl_FragCoord.xy * (720.0 / uRes.y) / 256.0;
+  vec2 one = vec2(hash(vec3(uBeat, 1.7, 3.1)), hash(vec3(uBeat, 5.3, 9.7))), two = vec2(hash(vec3(uBeat, 8.9, 2.3)), hash(vec3(uBeat, 4.1, 7.7)));
+  vec4 fine = (texture(tGrain, at + one) - 0.5) * uGrain.y, broad = (texture(tGrain, at.yx * 0.63 + two) - 0.5) * uGrain.y;
+  float silver = 0.86 * fine.a + 0.36 * broad.a;
+  return (silver + 0.3 * fine.rgb) * uGrain.x * (0.2 + 2.0 * sqrt(lum) * (1.0 - lum)); // (most of it where a stock is thinly exposed; hardly any in its whites)
+}
 
 vec3 edged(vec2 uv, vec2 px) {
   vec4 m = texture(tPrint, uv);
@@ -250,13 +260,7 @@ void main() {
   c.b += texture(tPrint, uv - off).b - texture(tPrint, uv).b;
   vec2 far = (uv - 0.5) * vec2(1.0, 0.86);
   c = max(c, 0.0) * (1.0 - uFall.x * smoothstep(0.05, 0.62, dot(far, far) * 1.9));
-  vec3 at = vec3(gl_FragCoord.xy, uBeat);
-  float fine = hash(at) + hash(at + 19.7) - 1.0;
-  vec3 clump = floor(vec3(gl_FragCoord.xy / 1.7, uBeat));
-  fine = 0.62 * fine + 0.62 * (hash(clump + 3.3) + hash(clump + 47.1) - 1.0);
-  vec3 own = vec3(hash(at + 3.1), hash(at + 5.7), hash(at + 9.2)) - 0.5;
-  float lum = dot(c, LUMA);
-  c += (fine + 0.35 * own) * uGrain * sqrt(lum) * (1.0 - 0.75 * lum);
-  gl_FragColor = vec4(max(c, 0.0) + (hash(at + 71.3) - 0.5) / 255.0, 1.0);
+  c += grain(clamp(dot(c, LUMA), 0.0, 1.0));
+  gl_FragColor = vec4(max(c, 0.0) + (hash(vec3(gl_FragCoord.xy, uBeat + 71.3)) - 0.5) / 255.0, 1.0);
 }
 `;

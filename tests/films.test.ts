@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, story } from '../src/core/i18n';
 import { LANGS } from '../src/data/lang';
 import { ENDING_IDS, ENDINGS } from '../src/data/endings';
-import { lengthOf, lensOf, markAt, sentencesOf, shotAt, type FilmScene } from '../src/data/film';
+import { filmAt, filmLength, lengthOf, lensOf, markAt, sentencesOf, shotAt, startsOf, type FilmScene } from '../src/data/film';
 import { FILMS } from '../src/data/films';
-import { READ_SECONDS, introRoom } from '../src/data/filmsIntro';
+import { INTRO_FILM, READ_SECONDS, introRoom } from '../src/data/filmsIntro';
 import { INTRO, NARRATOR } from '../src/data/intro';
 import { SAMPLE_SETS } from '../src/data/samples';
 import { clipOf } from '../src/data/speech';
@@ -85,12 +85,45 @@ describe('the films', () => {
       }
   });
 
-  it('opens out of the dark and ends in it', () => {
+  it('opens out of the dark and ends in it, or in the light the game begins from', () => {
     for (const f of Object.values(FILMS)) {
       const fades = (s: FilmScene): string[] => (s.beats ?? []).flatMap((b) => ('fade' in b ? [b.fade] : []));
       expect(fades(f.scenes[0]), f.id).toContain('clear');
-      expect(fades(f.scenes[f.scenes.length - 1]).pop(), f.id).toBe('black');
+      expect(fades(f.scenes[f.scenes.length - 1]).pop(), f.id).toBe(f.id === 'intro' ? 'white' : 'black');
     }
+  });
+
+  it('goes over from each scene into the next, with neither gone dark on the way', () => {
+    for (const f of Object.values(FILMS))
+      f.scenes.forEach((s, i) => {
+        const fades = (s.beats ?? []).filter((b) => 'fade' in b);
+        const [first, last] = [i === 0, i === f.scenes.length - 1];
+        if (!first) {
+          expect(s.into, s.id).toBeDefined();
+          expect(s.into!.secs, s.id).toBeLessThan(Math.min(lengthOf(s), lengthOf(f.scenes[i - 1])) / 2);
+        }
+        expect(fades.filter((b) => (b as { fade: string }).fade === 'clear').length > 0, s.id).toBe(first);
+        expect(fades.some((b) => b.at > lengthOf(s) / 2), s.id).toBe(last);
+      });
+  });
+
+  it('the narrator has done with one scene before he begins the next', () => {
+    const starts = startsOf(INTRO_FILM);
+    INTRO_FILM.scenes.forEach((s, i) => {
+      if (i) expect(starts[i] + (s.voice ?? 0), s.id).toBeGreaterThan(starts[i - 1] + (INTRO_FILM.scenes[i - 1].voice ?? 0) + READ_SECONDS[i - 1] + 0.5);
+    });
+  });
+
+  it('shows two scenes at once while the one comes in over the other, and one of them before and after', () => {
+    const [starts, second] = [startsOf(INTRO_FILM), INTRO_FILM.scenes[1]];
+    expect(filmAt(INTRO_FILM, starts[1] - 0.01)).toMatchObject({ scene: INTRO_FILM.scenes[0], ending: null });
+    const during = filmAt(INTRO_FILM, starts[1] + second.into!.secs / 2);
+    expect(during.scene).toBe(second);
+    expect(during.ending).toMatchObject({ scene: INTRO_FILM.scenes[0], join: second.into });
+    expect(during.ending!.k).toBeCloseTo(0.5, 5);
+    expect(during.ending!.t).toBeCloseTo(lengthOf(INTRO_FILM.scenes[0]) - second.into!.secs / 2, 5);
+    expect(filmAt(INTRO_FILM, starts[1] + second.into!.secs + 0.01).ending).toBeNull();
+    expect(filmAt(INTRO_FILM, filmLength(INTRO_FILM) + 5).scene).toBe(INTRO_FILM.scenes.at(-1));
   });
 });
 
@@ -133,6 +166,6 @@ describe('a shot and its lens (data/film.ts)', () => {
     const shipped = demoShip('.', new Set()).files;
     const made = readdirSync('public/film').flatMap((f) => (f.includes('.') ? [f] : readdirSync(`public/film/${f}`).map((of) => `${f}/${of}`)));
     for (const f of made) expect(shipped, f).toContain(`film/${f}`);
-    for (const of of ['LICENSE-hand', 'LICENSE-materials', 'LICENSE-motion', 'props/LICENSE-props']) expect(shipped).toContain(`film/${of}.txt`);
+    for (const of of ['LICENSE-hand', 'LICENSE-materials', 'LICENSE-motion', 'props/LICENSE-props', 'views/LICENSE-views']) expect(shipped).toContain(`film/${of}.txt`);
   });
 });

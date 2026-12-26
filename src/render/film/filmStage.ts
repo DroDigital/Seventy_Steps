@@ -5,11 +5,12 @@
  */
 
 import * as THREE from 'three';
-import { lensOf, shotAt, type Film, type FilmScene, type SetId, type V3 } from '../../data/film';
+import { lensOf, shotAt, type Film, type FilmJoin, type FilmScene, type SetId, type V3 } from '../../data/film';
 import { FILM_DETAIL, FILM_SHADOWS } from '../../data/filmStock';
 import { RENDER } from '../../data/tuning';
 import { allEffectsOn, computeFx } from '../fx';
 import { createLampShadows, type LampShadows } from '../lampShadows';
+import { loadCreatureModels } from '../models/modelLoad';
 import { createMoonShadow, type MoonShadow } from '../moonShadow';
 import type { Pipeline } from '../pipeline';
 import { updatePostUniforms } from '../postPass';
@@ -28,13 +29,22 @@ import { bringProps, type PropName } from './propModel';
 import { letGo } from './setKit';
 
 /** How each set is built, and what is waited for before it is (propModel.ts). */
-export type SetMakers = Readonly<Partial<Record<SetId, { make(): FilmSet; things?: readonly PropName[] }>>>;
+export type SetMakers = Readonly<Partial<Record<SetId, { make(): FilmSet; things?: readonly PropName[]; bodies?: readonly string[] }>>>; // (`bodies`: the game's creatures who are in it)
+
+/** The scene another comes in over, as it is by then: `k` of the way, by `join`. `still`: as it was last drawn, where drawing both is too much for a machine. */
+export interface Ending {
+  scene: FilmScene;
+  t: number;
+  k: number;
+  join: FilmJoin;
+  still?: boolean;
+}
 
 export interface FilmStage {
   /** Builds the sets of a film, a set to a frame, and readies what draws them. */
   prepare(film: Film, made?: (share: number) => Promise<void>): Promise<void>;
-  /** Draws a scene as it is `t` seconds in. `time`: a clock that runs on through the film; `unrest`: the share of the hand's sway in the lens. */
-  draw(scene: FilmScene, t: number, time: number, unrest?: number): void;
+  /** Draws a scene as it is `t` seconds in. `time`: a clock that runs on through the film; `unrest`: the share of the hand's sway in the lens; `ending`: the one it comes in over. */
+  draw(scene: FilmScene, t: number, time: number, unrest?: number, ending?: Ending | null): void;
   /** The world's own picture again. */
   end(): void;
 }
@@ -61,7 +71,8 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
   const camera = new THREE.PerspectiveCamera(40, RENDER.width / RENDER.height, 0.04, 220);
   const lamps = createFilmLamps();
   const ground = createFilmGround();
-  const around = createFilmAround();
+  /** What is kept from frame to frame of a scene that is on: two, since one may come in over another. */
+  const views = [0, 1].map(() => ({ around: createFilmAround(), scene: '', cut: '', at: 0 }));
   const finish = createFilmFinish(ground);
   const sets = new Map<SetId, { set: FilmSet; scene: THREE.Scene }>();
   const enabled = allEffectsOn();
@@ -71,7 +82,8 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
   const glow = new THREE.Vector3(0, -100, 0);
   let restore: (() => void) | null = null;
   let cast: { sun: MoonShadow; lamps: LampShadows } | null = null;
-  let [bloom, last, lastAt] = [1, '', 0];
+  let bloom = 1;
+  let kept = ''; // the scene whose picture lies ready under the next
 
   const setOf = (id: SetId): { set: FilmSet; scene: THREE.Scene } => {
     let s = sets.get(id);
@@ -104,10 +116,53 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
     };
   };
 
+  const paint = (scene: FilmScene, t: number, time: number, unrest: number, alone: boolean): void => {
+    const { index } = shotAt(scene, t);
+    const { set, scene: root } = setOf(scene.shots[index].set ?? scene.set);
+    const cut = `${scene.id}:${index}`;
+    const view = views.find((v) => v.scene === scene.id) ?? views.reduce((a, b) => (b.at < a.at ? b : a));
+    const fresh = cut !== view.cut || time < view.at || time - view.at > 0.5; // (a cut, or somewhere else in the film)
+    const dt = fresh || !alone ? 1 : Math.min(0.1, time - view.at); // (the shadows are there at once then)
+    [view.scene, view.cut, view.at] = [scene.id, cut, time];
+    set.tick(momentOf(scene, t, time, dt, index));
+    set.cast?.dress(time, !set.windy);
+    const lens = lensOf(scene, t, unrest);
+    camera.position.set(...lens.eye);
+    camera.up.set(Math.sin((lens.roll * Math.PI) / 180), Math.cos((lens.roll * Math.PI) / 180), 0);
+    camera.lookAt(...lens.at);
+    camera.fov = lens.fov;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    for (const m of [lamps.flames.mesh, lamps.halos.mesh]) if (m.parent !== root) root.add(m);
+    const look = filmFx(fx, set.light);
+    focus.set(...lens.at);
+    updateWorldUniforms(look, time, camera.position, glow, pipeline.size);
+    worldUniforms.uNearRelief.value.w = 0;
+    worldUniforms.uWind.value = 0.4;
+    const p = pipeline.post.uniforms;
+    for (const [name, value] of Object.entries(PLAIN)) (p as unknown as Record<string, { value: { fromArray(a: readonly number[]): unknown } }>)[name].value.fromArray(value);
+    p.uFade.value = p.uCrust.value = p.uWakeCount.value = p.uBlur.value = 0;
+    cast!.lamps.enabled = true;
+    cast!.lamps.update(lamps.apply(set.light, time, camera, pipeline.post, bloom), dt);
+    updatePostUniforms(pipeline.post, look, time, pipeline.size);
+    if (printed) worldUniforms.uGradeShare.value = 0; // (the print lays its inks over all light alike: nothing is written proof against them)
+    finish.set(lens, set.light, time, pipeline.post.uniforms.uGamma.value);
+    finish.first = (_camera, renderer, width, height) => {
+      lamps.halos.mesh.visible = false; // (softened by what the picture has before them, and by nothing else)
+      for (const pane of set.panes ?? []) pane.draw(renderer, root, camera, width, height, ground);
+      lamps.halos.mesh.visible = true;
+    };
+    ground.draw(pipeline.renderer, root, ...floorSeen(lens, set.floor ?? 0));
+    lamps.halos.mesh.visible = false;
+    view.around.draw(pipeline.renderer, root, beforeIt(lens), fresh);
+    lamps.halos.mesh.visible = true;
+    pipeline.render(root, camera, focus, Math.max(...set.light.sun.tone) > 0.001);
+  };
+
   const stage: FilmStage = {
     async prepare(film, made = () => Promise.resolve()) {
       const ids = [...new Set(film.scenes.flatMap((s) => [s.set, ...s.shots.map((shot) => shot.set ?? s.set)]))];
-      await Promise.all([bringHands(), bringMoves(), bringProps(ids.flatMap((id) => makers[id]?.things ?? []))]); // (whoever stands in a set is built with hands, and it with its things)
+      await Promise.all([bringHands(), bringMoves(), bringProps(ids.flatMap((id) => makers[id]?.things ?? [])), loadCreatureModels(ids.flatMap((id) => makers[id]?.bodies ?? []))]); // (whoever stands in a set is built with hands, and it with its things)
       for (const [i, id] of ids.entries()) {
         const { set, scene } = setOf(id);
         for (const s of film.scenes) { // whoever any of its shots asks for is made now, and not on their cue
@@ -123,52 +178,21 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       }
       await finePictures();
     },
-    draw(scene, t, time, unrest = 1) {
+    draw(scene, t, time, unrest = 1, ending = null) {
       begin();
-      const { index } = shotAt(scene, t);
-      const { set, scene: root } = setOf(scene.shots[index].set ?? scene.set);
-      const cut = `${scene.id}:${index}`;
-      const fresh = cut !== last || time < lastAt || time - lastAt > 0.5; // (a cut, or somewhere else in the film)
-      const dt = fresh ? 1 : Math.min(0.1, time - lastAt); // (the shadows are there at once then)
-      [last, lastAt] = [cut, time];
-      set.tick(momentOf(scene, t, time, dt, index));
-      set.cast?.dress(time, !set.windy);
-      const lens = lensOf(scene, t, unrest);
-      camera.position.set(...lens.eye);
-      camera.up.set(Math.sin((lens.roll * Math.PI) / 180), Math.cos((lens.roll * Math.PI) / 180), 0);
-      camera.lookAt(...lens.at);
-      camera.fov = lens.fov;
-      camera.updateProjectionMatrix();
-      camera.updateMatrixWorld();
-      for (const m of [lamps.flames.mesh, lamps.halos.mesh]) if (m.parent !== root) root.add(m);
-      const look = filmFx(fx, set.light);
-      focus.set(...lens.at);
-      updateWorldUniforms(look, time, camera.position, glow, pipeline.size);
-      worldUniforms.uNearRelief.value.w = 0;
-      worldUniforms.uWind.value = 0.4;
-      const p = pipeline.post.uniforms;
-      for (const [name, value] of Object.entries(PLAIN)) (p as unknown as Record<string, { value: { fromArray(a: readonly number[]): unknown } }>)[name].value.fromArray(value);
-      p.uFade.value = p.uCrust.value = p.uWakeCount.value = p.uBlur.value = 0;
-      cast!.lamps.enabled = true;
-      cast!.lamps.update(lamps.apply(set.light, time, camera, pipeline.post, bloom), dt);
-      updatePostUniforms(pipeline.post, look, time, pipeline.size);
-      if (printed) worldUniforms.uGradeShare.value = 0; // (the print lays its inks over all light alike: nothing is written proof against them)
-      finish.set(lens, set.light, time, pipeline.post.uniforms.uGamma.value);
-      finish.first = (_camera, renderer, width, height) => {
-        lamps.halos.mesh.visible = false; // (softened by what the picture has before them, and by nothing else)
-        for (const pane of set.panes ?? []) pane.draw(renderer, root, camera, width, height, ground);
-        lamps.halos.mesh.visible = true;
-      };
-      ground.draw(pipeline.renderer, root, ...floorSeen(lens, set.floor ?? 0));
-      lamps.halos.mesh.visible = false;
-      around.draw(pipeline.renderer, root, beforeIt(lens), fresh);
-      lamps.halos.mesh.visible = true;
-      pipeline.render(root, camera, focus, Math.max(...set.light.sun.tone) > 0.001);
+      if (ending && !(ending.still && kept === ending.scene.id)) {
+        finish.lay('kept');
+        paint(ending.scene, ending.t, time, unrest, false);
+        kept = ending.scene.id;
+      }
+      finish.lay(ending && { join: ending.join, k: ending.k });
+      if (!ending) kept = '';
+      paint(scene, t, time, unrest, !ending);
     },
     end() {
       restore?.();
       restore = null;
-      last = '';
+      for (const v of views) [v.scene, v.cut] = ['', ''];
       for (const { set, scene } of sets.values()) {
         letGo(scene);
         set.dispose();
@@ -176,7 +200,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       sets.clear();
       finish.dispose();
       ground.dispose();
-      around.dispose();
+      for (const v of views) v.around.dispose();
     },
   };
   return stage;

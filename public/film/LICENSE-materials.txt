@@ -17,6 +17,8 @@ These surfaces are photographed ones from Poly Haven (https://polyhaven.com), ea
   flags         Monastery Stone Floor (https://polyhaven.com/a/monastery_stone_floor), by Amal Kumar
   bricks        Red Brick 03 (https://polyhaven.com/a/red_brick_03), by Rob Tuytel
   tiles         Grey Roof Tiles 02 (https://polyhaven.com/a/grey_roof_tiles_02), by Rob Tuytel
+  crag          Rock Boulder Dry (https://polyhaven.com/a/rock_boulder_dry), by Dimitrios Savva (photography) and Rico Cilliers (processing)
+  basalt        Seaside Rock (https://polyhaven.com/a/seaside_rock), by Dimitrios Savva
 
 Each was brought to the films' own two pictures (<name>.jpg, its colour, and <name>.form.jpg, its slope and its gloss) by tools/film/scans.py.
 The other pictures in this folder are drawn by tools/film/materials.py and tools/film/grain.py.

@@ -18,9 +18,9 @@ export const FILM_STOCK = {
   modelling: 1.38, // the light and shade of each part of it, brought out
   halation: 0.05,
   glare: [0.05, 0.62], // the share of the light the glass scatters, and how much of that goes wide
-  grain: 0.042,
+  grain: 0.0165, // how far the silver in it takes a middle tone up or down, on the whole
   falloff: 0.58, // the light the corners lose
-  fringe: 0.006, // how far the colours part toward the corners
+  fringe: 0.0024, // how far the colours part toward the corners
   cool: [0.93, 1.0, 1.07], // the shadows' tint...
   warm: [1.03, 1.0, 0.94], // ...and the lights'
   keen: 0.6, // how much finer than drawn what is sharp is printed

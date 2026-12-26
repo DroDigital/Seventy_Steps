@@ -16,8 +16,8 @@ const ease = (x: number, from: number, to: number): number => {
   return k * k * (3 - 2 * k);
 };
 
-/** `on`: the mattress's height in the sleeper's own metres; `up`: how far they have come; `turn`: where they look then. */
-export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: number, seed: number, turn: number): void {
+/** `on`: the mattress's height in the sleeper's own metres; `up`: how far they have come; `turn`: where they look then; `shades`: a hand held up between their eyes and the light. */
+export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: number, seed: number, turn: number, shades = 0): void {
   const f = lie(a, time, on, seed, true);
   const [first, rise, after] = [ease(up, 0, 0.35), ease(up, 0.12, 0.8), ease(up, 0.72, 1)];
   const back = (-Math.PI / 2) * (1 - rise) - 0.2 * rise + 0.1 * after;
@@ -47,6 +47,10 @@ export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: num
     const joint = f.head;
     if (toEyes) hold(a, side, { at: spot(joint, s * 0.03, 0.15, 0.13), palm: way(joint, 0, 0.1, -1), along: way(joint, -s * 0.5, 0.9, 0), elbow: [-0.8, -0.7, 0.3], wrist: 1 }, after);
     else hold(a, side, { at: lap(s), palm: flat, along: way(a.place, -s * 0.7, 0, 1), elbow: [-0.8, -0.5, -0.4] }, after);
+    if (shades > 0 && side === 'R') {
+      a.hands.R.shape('loose', 'open', shades);
+      hold(a, 'R', { at: spot(joint, -0.13, 0.2, 0.27), palm: way(joint, 0.15, 0.2, 1), along: way(joint, 0.5, 0.85, 0.1) }, shades);
+    }
   }
   lids(a, 0.12 + 0.6 * (1 - first));
   alive(a, time, seed, { head: after });

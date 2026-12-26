@@ -14,7 +14,7 @@ import type { Rgb } from '../palette';
 import type { PropMat } from '../propShapes';
 import type { FineLook, FineName } from '../../data/filmMatter';
 import { CLEAR_GLASS, createWorldMaterial, type WorldMaterialOptions } from '../worldMaterial';
-import { filmed, fineMaterial } from './fine';
+import { filmed, fineMaterial, smoothMaterial } from './fine';
 
 /** The fine ones (fine.ts), by what a set calls them. */
 const FINE_OF = {
@@ -32,6 +32,10 @@ const FINE_OF = {
   marble: ['marble'],
   brick: ['bricks'],
   shingle: ['tiles'],
+  crag: ['crag'],
+  trodden: ['crag', { gloss: [0.36, 24, 0], polish: 0.5 }], // the same, worn smooth by feet
+  basalt: ['basalt'],
+  onyx: ['basalt', { gloss: [0.8, 70, 0], polish: 1 }], // the same, polished until it is a mirror
   cloth: ['sheeting'],
   wool: ['blanket'],
   baize: ['baize'],
@@ -53,13 +57,19 @@ const PLAIN = {
   faint: { texture: 'cloth', emissive: 0.4, ...still },
   glass: { ...CLEAR_GLASS, ...still },
 } as const satisfies Record<string, WorldMaterialOptions>;
-export type Matter = keyof typeof FINE_OF | keyof typeof PLAIN;
+/** What is smooth and has no picture (fine.ts `smoothMaterial`): its gloss, how clear a mirror it is, how much of its own light. */
+const SMOOTH = {
+  shade: [[0.9, 90, 0], 0.95, 0.62], // glass about a light
+  enamel: [[0.5, 40, 0], 0.72, 0],
+} as const satisfies Record<string, Parameters<typeof smoothMaterial>>;
+export type Matter = keyof typeof FINE_OF | keyof typeof PLAIN | keyof typeof SMOOTH;
 
 const made = new Map<Matter, THREE.ShaderMaterial>();
 export function matter(m: Matter): THREE.ShaderMaterial {
   let mat = made.get(m);
   if (!mat) {
     if (m in PLAIN) mat = filmed(createWorldMaterial(PLAIN[m as keyof typeof PLAIN]));
+    else if (m in SMOOTH) mat = smoothMaterial(...(SMOOTH[m as keyof typeof SMOOTH] as Parameters<typeof smoothMaterial>));
     else {
       const [name, more] = FINE_OF[m as keyof typeof FINE_OF] as readonly [FineName, Partial<FineLook>?];
       mat = fineMaterial(name, OWN_UV.has(m) ? { ...more, metres: 1 } : more);
@@ -74,7 +84,7 @@ const OWN_UV: ReadonlySet<Matter> = new Set(['spines', 'runner']);
 /** Those with a grain, laid along each piece. */
 const SAWN: ReadonlySet<Matter> = new Set(['wood', 'polish', 'boards']);
 const BOARD = 0.4; // metres across one board of the joinery's picture: a piece narrower than one shows no joint
-const CASTS_NOT: ReadonlySet<Matter> = new Set(['glow', 'faint', 'glass']);
+const CASTS_NOT: ReadonlySet<Matter> = new Set(['glow', 'faint', 'glass', 'shade']);
 const OF_MODEL: Readonly<Partial<Record<PropMat, Matter>>> = { stone: 'stone', wood: 'polish', metal: 'metal', cloth: 'cloth', glow: 'glow', glass: 'glass', wax: 'wax', slab: 'slab', brick: 'brick' };
 
 /** Puts `o` among what casts a shadow, in the sun's map and in the lamps'. */

@@ -1,7 +1,7 @@
 /**
  * Shows a film (2026-12-25; data/film.ts, render/film): over a black that is there at once, its sets are made ready, and then its scenes run one
- * after another on the game's own canvas, with the bars and the words of a cutscene (ui/cinemaUi.ts), the narrator's voice where he has one, a loop
- * beneath and the sounds of what happens. The world stands still meanwhile and none of it is drawn (main.ts). E, Enter or Space (pad A)
+ * after another on the game's own canvas, each coming in over the end of the last where it says so, with the bars and the words of a cutscene
+ * (ui/cinemaUi.ts), the narrator's voice where he has one, a loop beneath and the sounds of what happens. The world stands still meanwhile and none of it is drawn (main.ts). E, Enter or Space (pad A)
  * goes on to the next scene, Esc (pad B) to the end. When it is over the picture is left dark until `lift`.
  */
 
@@ -14,7 +14,7 @@ import type { SampleSetId } from '../data/samples';
 import type { AudioEngine } from '../render/audio/engine';
 import { createFilmBed } from '../render/audio/filmBed';
 import { createSpeech } from '../render/audio/speech';
-import { createFilmStage, type FilmStage } from '../render/film/filmStage';
+import { createFilmStage, type Ending, type FilmStage } from '../render/film/filmStage';
 import { SETS } from '../render/film/sets';
 import type { Pipeline } from '../render/pipeline';
 import { createCinemaUi } from './cinemaUi';
@@ -49,11 +49,12 @@ export interface FilmPlayerParts {
   calm(): boolean;
 }
 
-const LEAVE = 0.45; // seconds to black when a scene is passed over...
+const LEAVE = 0.45; // seconds to black when a scene is passed over, and out of it again...
 const END = 0.8; // ...and when the rest is
 const KEYS_UP = 6000; // ms what the keys do stays shown, at the beginning and after any stir
 const BEDS_WAIT = 1500; // ms the loops may keep a film waiting once its sets stand (they come only when sound has started)
 const DATE = { at: 700, hold: 4200, fade: 1100 }; // ms
+const SLOW = 1 / 32; // seconds a frame takes, on the whole, from which only one of two scenes that go over into each other is drawn anew
 
 /** A scene in the language shown, its words cut into sentences. */
 const told = (s: FilmScene): FilmScene & { lines: string[] } => {
@@ -73,6 +74,8 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
   let scenes: ReturnType<typeof told>[] = [];
   let [index, at, clock, last] = [0, 0, 0, 0];
   let done = new Set<unknown>(); // what this scene has said and sounded so far
+  let ending: { scene: ReturnType<typeof told>; at: number; done: Set<unknown> } | null = null; // the one before it, until it is over
+  let pacing = 0; // seconds a frame has taken of late
   let leaving: { to: number; left: number } | null = null;
   let rolling = false;
   let passed = false; // passed over before it began
@@ -94,9 +97,11 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     else ui.fade(b.fade, b.secs);
   };
 
-  const begin = (i: number): void => {
+  /** Scene `i` begins: over the end of the one that is on (`across`), or by itself. */
+  const begin = (i: number, across = false): void => {
     pace.clear();
     wait(false);
+    ending = across ? { scene: scenes[index], at, done } : null;
     [index, at, leaving, done] = [i, 0, null, new Set()];
     const s = scenes[i];
     if (!s.beats?.some((b) => 'bed' in b)) bed.play(null, 0, 1);
@@ -110,7 +115,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
 
   const finish = (shown: Shown): void => {
     const tell = over;
-    [over, rolling, leaving] = [null, false, null];
+    [over, rolling, leaving, ending] = [null, false, null, null];
     if (!tell) return;
     voice.stop();
     held = false;
@@ -124,6 +129,15 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     tell(shown); // (told before the screen goes: a card that follows is up before the mouse would be taken back)
     screen.close(true);
     muteMenus(false);
+  };
+
+  /** What a scene sounds and fades by `now`, that it has not yet. */
+  const due = (s: FilmScene, now: number, had: Set<unknown>): void => {
+    for (const b of s.beats ?? [])
+      if (now >= b.at && !had.has(b)) {
+        had.add(b);
+        perform(b);
+      }
   };
 
   /** Out of this scene, into `to` or, past the last, to the end. */
@@ -173,6 +187,15 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     },
   };
 
+  /** The scene this one comes in over, `dt` seconds on. */
+  const under = (dt: number): Ending | null => {
+    const join = scenes[index].into;
+    if (!ending || !join || at >= join.secs) return (ending = null);
+    ending.at += dt;
+    if (!leaving) due(ending.scene, ending.at, ending.done);
+    return { scene: ending.scene, t: Math.min(ending.at, lengthOf(ending.scene)), k: at / join.secs, join, still: pacing > SLOW };
+  };
+
   const player: FilmPlayer = {
     get open() {
       return over !== null;
@@ -201,7 +224,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
       const roll = (): void => {
         if (!over) return;
         if (passed) return finish('skipped');
-        [rolling, clock, last] = [true, 0, performance.now()];
+        [rolling, clock, last, pacing] = [true, 0, performance.now(), 0];
         begin(0);
         stir();
       };
@@ -222,18 +245,15 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
       if (leaving) {
         leaving.left -= dt;
         if (leaving.left <= 0) {
-          if (leaving.to >= scenes.length) finish('skipped');
-          else begin(leaving.to);
+          if (leaving.to >= scenes.length) return finish('skipped');
+          begin(leaving.to);
+          ui.fade('clear', LEAVE);
           return;
         }
       }
       at += dt;
       if (!leaving) {
-        for (const b of s.beats ?? [])
-          if (at >= b.at && !done.has(b)) {
-            done.add(b);
-            perform(b);
-          }
+        due(s, at, done);
         for (const w of s.words)
           if (at >= w.at && !done.has(w)) {
             done.add(w);
@@ -243,13 +263,15 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
           done.add(s.say);
           voice.say(NARRATOR, s.say); // (he reads the English)
         }
-        if (at >= length) {
-          if (index + 1 >= scenes.length) finish('seen');
-          else begin(index + 1);
+        const next = scenes[index + 1];
+        if (at >= length - (next?.into?.secs ?? 0)) {
+          if (!next) return finish('seen');
+          begin(index + 1, !!next.into);
           return;
         }
       }
-      stage.draw(s, Math.min(at, length), clock, calm() ? 0 : 1);
+      pacing += (Math.min(dt, 0.25) - pacing) * 0.06;
+      stage.draw(s, Math.min(at, length), clock, calm() ? 0 : 1, under(dt));
     },
     lift(seconds = 0) {
       const gone = (): void => void (over || ui.wipe());

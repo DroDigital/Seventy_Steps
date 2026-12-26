@@ -23,7 +23,7 @@ STUFFS = {
     'planks': dict(of='wood_floor_worn', mean=(.60, .52, .44), gloss=(.45, 1.0), size=2048, turn=True, own=.45),
     'herringbone': dict(of='herringbone_parquet', mean=(.67, .58, .46), gloss=(.62, 1.0), size=2048, tone=1.25),
     'quarry': dict(of='floor_tiles_06', mean=(.64, .64, .61), gloss=(.56, 1.2), size=2048, own=.7),
-    'glazed': dict(of='long_white_tiles', mean=(.76, .76, .73), gloss=(.78, 1.0), size=1024, own=.6),
+    'glazed': dict(of='long_white_tiles', mean=(.76, .76, .73), gloss=(.78, 1.0), size=1024, own=.6, turn=True),
     'distemper': dict(of='painted_plaster_wall', mean=(.83, .81, .78), gloss=(.24, .4), size=1024, tone=1.5),
     'blanket': dict(of='poly_wool_herringbone', mean=(.60, .59, .57), gloss=(.09, .3), size=1024, deep=.35),
     'sheeting': dict(of='rough_linen', mean=(.85, .84, .81), gloss=(.12, .3), size=1024, own=.1, deep=.2, tone=1.3),
@@ -35,6 +35,8 @@ STUFFS = {
     'flags': dict(of='monastery_stone_floor', mean=(.63, .625, .60), gloss=(.26, .8), size=2048, own=.55),
     'bricks': dict(of='red_brick_03', mean=(.60, .48, .43), gloss=(.15, .5), size=1024, own=.8),
     'tiles': dict(of='grey_roof_tiles_02', mean=(.45, .465, .50), gloss=(.39, .8), size=1024, own=.8),
+    'crag': dict(of='rock_boulder_dry', mean=(.62, .615, .60), gloss=(.2, .8), size=2048, own=.5),
+    'basalt': dict(of='seaside_rock', mean=(.50, .50, .51), gloss=(.42, 1.0), size=1024, own=.4, tone=1.4),
 }
 
 

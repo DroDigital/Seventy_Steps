@@ -32,6 +32,7 @@ uniform sampler2D uLSMap[3];
 uniform mat4 uLSView[3];
 uniform mat4 uLSProj[3];
 uniform vec4 uLSInfo[3];
+uniform vec3 uHood[3]; // the shades over them (filmLit.ts)
 
 const int STEPS = 22;
 const float SUN_GAIN = 0.2; // the sun's light in the air, to what it throws on a wall: a beam is seen, and what lies beyond it is too
@@ -110,7 +111,10 @@ void main() {
       float x = d / l.w;
       float win = 1.0 - x * x * x * x;
       float reach = win * win / (1.0 + uLanternDecay * d * d);
-      if (uLampSlot[k] > -0.5) reach *= lampReaches(int(uLampSlot[k] + 0.5), at);
+      if (uLampSlot[k] > -0.5) {
+        int m = int(uLampSlot[k] + 0.5);
+        reach *= lampReaches(m, at) * mix(uHood[m].z, 1.0, smoothstep(uHood[m].y, uHood[m].x, to.y / max(d, 1e-3)));
+      }
       here += lightOf(uLampColors[k]) * reach * reach * thrown(dot(dir, to / max(d, 1e-3))) * uLampAir[k];
     }
     float keep = exp(-thick * step_);

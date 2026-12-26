@@ -1,0 +1,17 @@
+The far views past the films' windows (2026-12-26; src/render/film/matteView.ts)
+
+town_a..d.webp, town_a..d.data.webp   the town that is not Arkham: built from nothing and photographed in Blender by tools/film/matte/town.py and paint.py
+moon.jpg                              its moon: drawn from nothing by tools/film/matte/moon.py
+
+What the town's walls and roofs wear was photographed by others, and given to everyone by Poly Haven under CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/): free to use, change and sell, with no credit asked. They are named here all the same.
+
+  Red Brick 03 (https://polyhaven.com/a/red_brick_03), by Rob Tuytel
+  Plastered Wall 04 (https://polyhaven.com/a/plastered_wall_04), by Rob Tuytel
+  Medieval Blocks 03 (https://polyhaven.com/a/medieval_blocks_03), by Rob Tuytel
+  Plank Flooring 04 (https://polyhaven.com/a/plank_flooring_04), by Dimitrios Savva
+  Roof Slates 03 (https://polyhaven.com/a/roof_slates_03), by Rob Tuytel
+  Grey Roof Tiles 02 (https://polyhaven.com/a/grey_roof_tiles_02), by Rob Tuytel
+  Dark Wood (https://polyhaven.com/a/dark_wood), by Dario Barresi (baking), Dimitrios Savva (photography), Rico Cilliers (tiling)
+  Monastery Stone Floor (https://polyhaven.com/a/monastery_stone_floor), by Amal Kumar
+  Castle Brick 01 (https://polyhaven.com/a/castle_brick_01), by Rob Tuytel

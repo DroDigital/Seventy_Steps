@@ -6,10 +6,10 @@
 
 import * as THREE from 'three';
 import { createRng } from '../../core/rng';
-import { box, tint } from '../meshKit';
+import { tint } from '../meshKit';
 import { readerChair } from '../npcFurniture';
 import type { Rgb } from '../palette';
-import { drawnOn, drawnSheet, type Drawn } from './paper';
+import { drawnOn } from './paper';
 import { printed } from './print';
 import { partOf, prop } from './propModel';
 import { casts, placed, sheet, slab, type Kit, type Place } from './setKit';
@@ -28,16 +28,6 @@ export const rod = (a: readonly [number, number, number], b: readonly [number, n
   const g = new THREE.CylinderGeometry(r, r, way.length(), n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()));
   return tint(g.translate(...from.add(to).multiplyScalar(0.5).toArray()), c);
 };
-
-/** More points along the same curve: what was blown, spun or cast has no corners in it. */
-const eased = (points: readonly P[], n = 5): P[] =>
-  new THREE.SplineCurve(points.map(([r, y]) => new THREE.Vector2(r, y))).getPoints((points.length - 1) * n).map(({ x, y }) => [Math.max(0, x), y] as const);
-
-/** A brass table lamp under a green glass shade: its light is at `y` + 0.36 over where it stands. */
-export function tableLamp(kit: Kit, p: Place, shade: Rgb = [0.2, 0.52, 0.3]): void {
-  kit.put('metal', p, turned([[0, 0], [0.1, 0], [0.105, 0.015], [0.06, 0.03], [0.025, 0.045], [0.018, 0.07], [0.026, 0.1], [0.014, 0.13], [0.012, 0.4], [0.02, 0.41], [0.02, 0.44], [0, 0.45]], BRASS), rod([0.05, 0.36, 0], [0.05, 0.24, 0], 0.002, BRASS, 4));
-  kit.put('faint', p, turned(eased([[0.045, 0.445], [0.09, 0.43], [0.15, 0.385], [0.178, 0.325]]), shade, 56), turned(eased([[0.172, 0.325], [0.145, 0.38], [0.088, 0.424], [0.045, 0.438]]), [0.86, 0.84, 0.7], 56));
-}
 
 /** A long table of polished oak on turned legs, `w` by `d`, 0.76 m high. */
 export function readingTable(kit: Kit, p: Place, w = 3, d = 1.2, c: Rgb = WALNUT): void {
@@ -159,82 +149,6 @@ export function blanketed(size: number, c: Rgb, seed: number, thrown = false): T
     const out = swing + off * Math.sin(round);
     return [x + Math.sign(x) * out, 0.58 + hump + fold * (1 - drop) + Math.abs(fold) * 0.4 + off * Math.cos(round) - falls * (1 - 0.06 * Math.sin(down * 4 + seed)), from + down];
   }, (_u, v) => (v > 0.9 ? [0.8, 0.79, 0.76] : c)); // (the sheet turned down over its edge)
-}
-
-export interface Clock {
-  root: THREE.Group;
-  /** Its hands at an hour (11.07 is four minutes past eleven) and its pendulum. */
-  at(hour: number, time: number): void;
-}
-
-/** A longcase clock, 2.5 m high, facing +z. */
-export function longcase(kit: Kit): Clock {
-  const root = new THREE.Group();
-  kit.root.add(root);
-  const c: Rgb = [0.34, 0.2, 0.12];
-  const d: Rgb = [0.24, 0.14, 0.09];
-  kit.thing('polish', [
-    slab(-0.3, 0.3, 0, 0.5, -0.2, 0.2, c), slab(-0.33, 0.33, 0, 0.1, -0.22, 0.22, d), slab(-0.32, 0.32, 0.5, 0.55, -0.21, 0.21, d),
-    slab(-0.23, -0.17, 0.55, 1.65, -0.17, 0.17, c), slab(0.17, 0.23, 0.55, 1.65, -0.17, 0.17, c), slab(-0.23, 0.23, 0.55, 1.65, -0.17, -0.14, d), slab(-0.17, 0.17, 0.55, 0.64, 0.08, 0.17, c), slab(-0.17, 0.17, 1.56, 1.65, 0.08, 0.17, c),
-    slab(-0.32, 0.32, 1.65, 1.72, -0.21, 0.21, d), slab(-0.3, 0.3, 1.72, 2.3, -0.2, 0.1, c), slab(-0.3, -0.25, 1.72, 2.3, 0.1, 0.2, c), slab(0.25, 0.3, 1.72, 2.3, 0.1, 0.2, c), slab(-0.3, 0.3, 2.24, 2.3, 0.1, 0.2, c), slab(-0.3, 0.3, 1.72, 1.77, 0.1, 0.2, c),
-    slab(-0.34, 0.34, 2.3, 2.36, -0.22, 0.22, d), box(0.36, 0.07, 0.34, -0.15, 2.45, 0, c), turned([[0, 0], [0.04, 0], [0.05, 0.03], [0.02, 0.06], [0.035, 0.1], [0, 0.16]], BRASS, 10).translate(0, 2.36, 0.1),
-  ], root);
-  const dial: Drawn = drawnSheet(0.5, 0.5, 1800, 0, { gloss: [0.12, 18] });
-  const { ctx } = dial;
-  const n = ctx.canvas.width;
-  ctx.fillStyle = '#4a3520';
-  ctx.fillRect(0, 0, n, n);
-  ctx.translate(n / 2, n / 2);
-  const face = ctx.createRadialGradient(0, 0, 0, 0, 0, n * 0.46);
-  face.addColorStop(0, '#efe6cd');
-  face.addColorStop(0.8, '#e0d3b0');
-  face.addColorStop(1, '#b89f6d');
-  ctx.fillStyle = face;
-  ctx.beginPath();
-  ctx.arc(0, 0, n * 0.46, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = '#1c130a';
-  ctx.fillStyle = '#1c130a';
-  for (const [r, w] of [[0.455, 0.008], [0.43, 0.004], [0.3, 0.003]]) {
-    ctx.lineWidth = n * w;
-    ctx.beginPath();
-    ctx.arc(0, 0, n * r, 0, 7);
-    ctx.stroke();
-  }
-  for (let i = 0; i < 60; i++) {
-    ctx.save();
-    ctx.rotate((i / 60) * Math.PI * 2);
-    ctx.fillRect(-n * 0.0015, -n * 0.45, n * (i % 5 ? 0.003 : 0.007), n * 0.022);
-    ctx.restore();
-  }
-  ctx.font = `${Math.round(n * 0.105)}px "IM Fell English", Georgia, serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((s, i) => {
-    ctx.save();
-    ctx.rotate((i / 12) * Math.PI * 2);
-    ctx.fillText(s, 0, -n * 0.365);
-    ctx.restore();
-  });
-  dial.changed();
-  dial.mesh.position.set(0, 2.01, 0.115);
-  root.add(dial.mesh);
-  const hand = (long: number, wide: number): THREE.Mesh => kit.thing('metal', [box(wide, long, 0.006, 0, long / 2 - 0.02, 0, [0.07, 0.06, 0.07]), tint(new THREE.CylinderGeometry(wide * 0.9, wide * 0.9, 0.007, 28).rotateX(Math.PI / 2).translate(0, long * 0.72, 0), [0.07, 0.06, 0.07])], root);
-  const [hours, minutes] = [hand(0.125, 0.014), hand(0.19, 0.009)];
-  hours.position.set(0, 2.01, 0.13);
-  minutes.position.set(0, 2.01, 0.14);
-  const bob = new THREE.Group();
-  bob.position.set(0, 1.6, 0);
-  root.add(bob);
-  kit.thing('metal', [rod([0, 0, 0], [0, -0.78, 0], 0.006, BRASS), tint(new THREE.CylinderGeometry(0.085, 0.085, 0.025, 28).rotateX(Math.PI / 2).translate(0, -0.8, 0), [0.95, 0.72, 0.36])], bob);
-  return {
-    root,
-    at(hour, time) {
-      hours.rotation.z = -(hour / 12) * Math.PI * 2;
-      minutes.rotation.z = -hour * Math.PI * 2;
-      bob.rotation.z = 0.075 * Math.sin(time * Math.PI);
-    },
-  };
 }
 
 /** A book lying open, its spine along z, `w` metres across both pages: its leaves in their two heaps, and the pages it is open at. */
