@@ -91,6 +91,9 @@ export const KEEP = {
  */
 export const OPENING_CAST = ['willett', 'zamacona', 'carter', 'wilmarth', 'nathaniel'] as const;
 
+/** The opening's scenes (data/filmsIntro.ts), each of which has its sound (public/audio/film): the demo ships these and none of the endings'. */
+export const OPENING_SCENES = ['train', 'ward', 'library', 'desk', 'bench'] as const;
+
 export type KeepKind = keyof typeof KEEP;
 
 /** The ids of one kind, as a set to ask of. */

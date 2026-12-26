@@ -17,7 +17,7 @@ vi.mock('../src/ui/titleSlots', () => ({ slotLines: () => [] }));
 import { title } from '../src/ui/titleFlow';
 
 const pending = (): Promise<void> => new Promise(() => {});
-const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), fadeOut: vi.fn() });
+const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), lay: vi.fn(), fadeOut: vi.fn() });
 const shell = (): Shell => ({
   engine: {}, settings: { volume: 1 },
   veil: { darken: vi.fn(), haunt: vi.fn() },

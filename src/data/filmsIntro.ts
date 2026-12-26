@@ -1,7 +1,8 @@
 /**
  * The opening, filmed (2026-12-25): the five cards of data/intro.ts, each a scene in a set of its own, cut to the narrator's own
  * recordings: a scene's times are seconds from its beginning, and its words, its marks and its cuts are laid where he says them (`V`
- * is when he begins). The words themselves are the cards', in whatever language they are shown. Data only.
+ * is when he begins). The words themselves are the cards', in whatever language they are shown. The title's theme plays on beneath all of it from
+ * wherever it has come to (`score`), and is itself again as the lens goes out over the town. Data only.
  */
 
 import { INTRO, introText } from './intro';
@@ -24,7 +25,8 @@ const TRAIN: FilmScene = {
     { dur: 4.6, eye: [0.78, 1.5, 1.02], eyeTo: [0.62, 1.44, 0.86], at: [-0.62, 1.08, -0.62], atTo: [-0.66, 1.12, -0.62], fov: 46 },
     { dur: 5.0, eye: [0.52, 1.27, -0.3], eyeTo: [0.82, 1.3, 0.16], at: [-1, 1.24, -0.38], atTo: [-1, 1.22, 0.06], fov: 36, fovTo: 44, ease: 'settle' },
   ],
-  beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }, { at: 0, bed: 'ride_wagon_hard', gain: 0.5 }, { at: 0.3, sound: 'alertWhistle', gain: 0.2, pitch: 0.8 }],
+  beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }],
+  score: [{ at: 0, level: 0.62, tone: 5000, secs: 1.4 }, { at: V - 0.5, level: 0.3, tone: 2200, secs: 1.6 }, { at: V + 11.7, level: 0.15, tone: 700, secs: 0.6 }, { at: V + 13.1, level: 0.25, tone: 480, secs: 1.6 }],
 };
 
 const WARD: FilmScene = {
@@ -40,7 +42,7 @@ const WARD: FilmScene = {
     { dur: 1.35, set: 'key', eye: [0.02, 0.05, 0.5], eyeTo: [0, 0.03, 0.4], at: [0, -0.018, 0], fov: 42, fovTo: 40, ease: 'glide' },
     { dur: 4.6, eye: [0.25, 1.2, -1.2], eyeTo: [0.08, 1.3, -5.4], at: [0, 1.32, -11], atTo: [0.04, 1.42, -11.4], fov: 34, fovTo: 29, ease: 'gather' },
   ],
-  beats: [{ at: 0, bed: 'wind', gain: 0.32 }, { at: V + 4.4, sound: 'whisper', gain: 0.5 }, { at: V + 11.6, sound: 'boom', gain: 0.35, pitch: 0.7 }, { at: V + 13.9, sound: 'yogGlass', gain: 0.4 }, { at: V + 15.1, sound: 'boom', gain: 0.6, pitch: 0.55 }],
+  score: [{ at: 0, level: 0.25, tone: 1100, secs: 2 }, { at: V + 9, level: 0.3, tone: 1500, secs: 2.5 }, { at: V + 11.7, level: 0.53, tone: 2600, secs: 0.25 }, { at: V + 13.85, level: 0.06, tone: 3000, secs: 0.12 }, { at: V + 15.25, level: 0.33, tone: 700, secs: 1.2 }, { at: V + 17.6, level: 0.53, tone: 1300, secs: 2 }],
 };
 
 const LIBRARY: FilmScene = {
@@ -54,7 +56,7 @@ const LIBRARY: FilmScene = {
     { dur: 3.9, eye: [-3.6, 2.75, -3.55], eyeTo: [-3.4, 7.4, -2.7], at: [-3.6, 0.8, -4.95], atTo: [-3.6, 0.0, -4.9], fov: 44, fovTo: 56, roll: -2, rollTo: 16, ease: 'gather' },
     { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36 },
   ],
-  beats: [{ at: 0, bed: 'murmur', gain: 0.22 }, { at: V + 4.4, sound: 'zannPaper', gain: 0.6 }, { at: V + 5, sound: 'boom', gain: 0.4, pitch: 0.6 }],
+  score: [{ at: 0, level: 0.25, tone: 1400, secs: 1.4 }, { at: V + 4.95, level: 0.53, tone: 2200, secs: 0.3 }, { at: V + 8.9, level: 0.11, tone: 900, secs: 0.12 }, { at: V + 10, level: 0.25, tone: 1500, secs: 2.4 }],
 };
 
 const DESK: FilmScene = {
@@ -67,7 +69,7 @@ const DESK: FilmScene = {
     { dur: 5.0, eye: [-0.56, 1.2, 1.08], eyeTo: [-0.34, 1.12, 0.86], at: [0.12, 1.2, -0.42], atTo: [0.13, 1.12, -0.34], fov: 44, fovTo: 40 },
     { dur: 4.2, eye: [-0.04, 1.2, 1.1], eyeTo: [0.07, 1.12, 0.84], at: [0.1, 1.2, -0.1], atTo: [0.13, 1.147, 0.2], fov: 46, fovTo: 42, ease: 'gather' },
   ],
-  beats: [{ at: 0, bed: 'wind', gain: 0.2 }, { at: V + 0.4, sound: 'page', gain: 0.5 }, { at: V + 5.3, sound: 'whisper', gain: 0.4 }, { at: V + 8.3, sound: 'match', gain: 0.8 }],
+  score: [{ at: 0, level: 0.25, tone: 1500, secs: 1.4 }, { at: V + 4.4, level: 0.38, tone: 3000, secs: 1.6 }, { at: V + 7.6, level: 0.25, tone: 1600, secs: 1.6 }, { at: V + 13.2, level: 0.4, tone: 2400, secs: 2.2 }],
 };
 
 const BENCH: FilmScene = {
@@ -82,7 +84,8 @@ const BENCH: FilmScene = {
     { dur: 2.0, eye: [-2.6, 1.35, 4.9], eyeTo: [-2.45, 1.32, 4.6], at: [0.6, 2.0, -6], atTo: [0.6, 2.0, -6], fov: 52, sharp: 11, open: 0.4 },
     { dur: 8.6, eye: [-0.55, 1.22, -4.9], eyeBy: [-0.32, 1.64, -7.3], eyeTo: [-0.1, 2.3, -9.8], at: [0.1, 1.95, -9], atBy: [0.15, 1.5, -14.5], atTo: [0.6, 4.2, -22], fov: 46, fovTo: 58, ease: 'glide', sharp: 3.6, sharpTo: 210, pull: [2.4, 4.6], open: 0.4 }, // past whoever stands there, through the muslin and out over the sill
   ],
-  beats: [{ at: 0, bed: 'murmur', gain: 0.18 }, { at: V + 4.3, sound: 'bell', gain: 0.8 }, { at: V + 6.2, sound: 'bell', gain: 0.45 }, { at: V + 8.5, sound: 'click', gain: 0.6 }, { at: V + 10.2, bed: 'wind_ghost', gain: 0.4, secs: 1.2 }, { at: V + 10.3, sound: 'choral', gain: 0.5 }, { at: 19.7, fade: 'white', secs: 0.95 }],
+  beats: [{ at: 19.7, fade: 'white', secs: 0.95 }],
+  score: [{ at: 0, level: 0.3, tone: 1800, secs: 1.4 }, { at: V + 2.7, level: 0.16, tone: 900, secs: 0.4 }, { at: V + 8.4, level: 0.07, tone: 600, secs: 1.4 }, { at: V + 10.6, level: 0.43, tone: 3600, secs: 2.4 }, { at: V + 14.5, level: 0.95, tone: 20000, secs: 3.6 }],
 };
 
 export const INTRO_FILM: Film = { id: 'intro', scenes: [TRAIN, WARD, LIBRARY, DESK, BENCH] };

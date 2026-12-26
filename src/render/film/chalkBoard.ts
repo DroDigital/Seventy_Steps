@@ -168,12 +168,15 @@ export interface Blackboard {
   show(done: number): void;
 }
 
+/** The chalk's way over it (tools/film/sound reads it too, for its squeak and its knocks). */
+export const chalkGoes = (): ReturnType<typeof writing> => writing(DRAWING, { pace: 1.15, gap: 0.2, up: 0.03 });
+
 export function blackboard(): Blackboard {
   const slate = drawnSheet(BOARD.w, BOARD.h, GROUND, 0, { grain: ['rubbed', 0.5, 0.35], gloss: [0.16, 9] });
   wiped(slate.ctx);
   slate.changed();
   const [before, whole] = [LESSON, [...LESSON, ...DRAWING]].map(lengthOfAll);
   const mark = written(slate, inkPage(BOARD.w, BOARD.h, FINE, [...LESSON, ...DRAWING], 'chalk'), [0.93, 0.93, 0.88], [0, 0, 0], 0.0005);
-  const hand = writing(DRAWING, { pace: 1.15, gap: 0.2, up: 0.03 });
+  const hand = chalkGoes();
   return { mesh: slate.mesh, at: hand.at, secs: hand.secs, show: (done) => mark.show((before + done * (whole - before)) / whole) };
 }

@@ -6,7 +6,7 @@
  *     them, though the car itself is the full game's), and of what the settings change;
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
  *   - every recorded sound (public/audio) but the motor car's (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's; of the
- *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives';
+ *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives'; of the films' (public/audio/film) the opening's (OPENING_SCENES);
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
@@ -19,7 +19,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { KEEP, OPENING_CAST } from '../../src/data/demoContent.ts';
+import { KEEP, OPENING_CAST, OPENING_SCENES } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { clipOf } from '../../src/data/speech.ts';
@@ -101,6 +101,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...listed(join(pub, 'audio', 'sfx'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/sfx/${f}`),
     ...listed(join(pub, 'audio', 'foes'), /^[a-z_]+$/).filter(hasVoice).flatMap((who) => listed(join(pub, 'audio', 'foes', who), /\.mp3$/).map((f) => `audio/foes/${who}/${f}`)),
     ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/amb/${f}`),
+    ...OPENING_SCENES.map((id) => `audio/film/${id}.mp3`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),

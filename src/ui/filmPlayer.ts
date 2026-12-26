@@ -1,18 +1,18 @@
 /**
  * Shows a film (2026-12-25; data/film.ts, render/film): over a black that is there at once, its sets are made ready, and then its scenes run one
  * after another on the game's own canvas, each coming in over the end of the last where it says so, with the bars and the words of a cutscene
- * (ui/cinemaUi.ts), the narrator's voice where he has one, a loop beneath and the sounds of what happens. The world stands still meanwhile and none of it is drawn (main.ts). E, Enter or Space (pad A)
+ * (ui/cinemaUi.ts), the narrator's voice where he has one, the sound of what happens (render/audio/filmTrack.ts) and the title's theme gone on beneath. The world stands still meanwhile and none of it is drawn (main.ts). E, Enter or Space (pad A)
  * goes on to the next scene, Esc (pad B) to the end. When it is over the picture is left dark until `lift`.
  */
 
 import { keyLayout } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import { PAD_BUTTON } from '../core/padMap';
-import { lengthOf, sentencesOf, type Film, type FilmBeat, type FilmScene } from '../data/film';
+import { lengthOf, sentencesOf, type Film, type FilmScene } from '../data/film';
 import { NARRATOR } from '../data/intro';
-import type { SampleSetId } from '../data/samples';
 import type { AudioEngine } from '../render/audio/engine';
-import { createFilmBed } from '../render/audio/filmBed';
+import { createFilmTrack } from '../render/audio/filmTrack';
+import type { Music } from '../render/audio/music';
 import { createSpeech } from '../render/audio/speech';
 import { createFilmStage, type Ending, type FilmStage } from '../render/film/filmStage';
 import { SETS } from '../render/film/sets';
@@ -44,7 +44,8 @@ export interface FilmPlayer {
 export interface FilmPlayerParts {
   pipeline: Pipeline;
   engine: AudioEngine;
-  sample(set: SampleSetId, o: { gain?: number; pitch?: number }): void;
+  /** The title's theme, while it plays: it goes on under the opening. */
+  theme(): Music | undefined;
   /** Reduced motion: the lens keeps still but for its own moves. */
   calm(): boolean;
 }
@@ -52,7 +53,8 @@ export interface FilmPlayerParts {
 const LEAVE = 0.45; // seconds to black when a scene is passed over, and out of it again...
 const END = 0.8; // ...and when the rest is
 const KEYS_UP = 6000; // ms what the keys do stays shown, at the beginning and after any stir
-const BEDS_WAIT = 1500; // ms the loops may keep a film waiting once its sets stand (they come only when sound has started)
+const NARRATED = 0.6; // how loud the narrator is against the game's own voices: a film's sound is heard beneath him
+const SOUND_WAITS = 1500; // ms its sound may keep a film waiting once its sets stand (it comes only when sound has started)
 const DATE = { at: 700, hold: 4200, fade: 1100 }; // ms
 const SLOW = 1 / 32; // seconds a frame takes, on the whole, from which only one of two scenes that go over into each other is drawn anew
 
@@ -62,13 +64,13 @@ const told = (s: FilmScene): FilmScene & { lines: string[] } => {
   return { ...s, text, date: s.date && story(s.date), lines: text ? sentencesOf(text) : [] };
 };
 
-export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerParts): FilmPlayer {
+export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerParts): FilmPlayer {
   const ui = createCinemaUi();
   const screen = createScreen(9, 'transparent', 'inset:0;cursor:none');
-  const bed = createFilmBed(engine);
-  const voice = createSpeech(engine);
+  const track = createFilmTrack(engine);
+  const voice = createSpeech(engine, undefined, undefined, NARRATED);
   const pace = createFilmClock();
-  let held = false; // the voice waits for the film
+  let held = false; // the voice and the sound wait for the film
   let stage: FilmStage | null = null;
   let ready: string | null = null; // the film whose sets stand
   let scenes: ReturnType<typeof told>[] = [];
@@ -89,12 +91,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     if (on === held) return;
     held = on;
     voice.hold(on || document.hidden);
-  };
-
-  const perform = (b: FilmBeat): void => {
-    if ('sound' in b) sample(b.sound as SampleSetId, { gain: b.gain, pitch: b.pitch });
-    else if ('bed' in b) bed.play(b.bed, b.gain ?? 0.4, b.secs ?? 1.2);
-    else ui.fade(b.fade, b.secs);
+    track.hold(on || document.hidden);
   };
 
   /** Scene `i` begins: over the end of the one that is on (`across`), or by itself. */
@@ -104,7 +101,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     ending = across ? { scene: scenes[index], at, done } : null;
     [index, at, leaving, done] = [i, 0, null, new Set()];
     const s = scenes[i];
-    if (!s.beats?.some((b) => 'bed' in b)) bed.play(null, 0, 1);
+    track.play(s.id, across);
     if (s.date && date) {
       date.textContent = s.date;
       date.getAnimations().forEach((a) => a.cancel());
@@ -118,9 +115,10 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     [over, rolling, leaving, ending] = [null, false, null, null];
     if (!tell) return;
     voice.stop();
+    track.play(null, shown === 'seen');
     held = false;
+    track.hold(false);
     engine.setAside(false);
-    bed.play(null, 0, 1.4);
     stage?.end();
     [stage, ready] = [null, null];
     clearTimeout(hide);
@@ -131,12 +129,17 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     muteMenus(false);
   };
 
-  /** What a scene sounds and fades by `now`, that it has not yet. */
+  /** What a scene fades by `now`, and has the theme do, that it has not yet. */
   const due = (s: FilmScene, now: number, had: Set<unknown>): void => {
     for (const b of s.beats ?? [])
       if (now >= b.at && !had.has(b)) {
         had.add(b);
-        perform(b);
+        ui.fade(b.fade, b.secs);
+      }
+    for (const m of s.score ?? [])
+      if (now >= m.at && !had.has(m)) {
+        had.add(m);
+        theme()?.lay(m.level, m.tone, m.secs);
       }
   };
 
@@ -147,6 +150,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
     const secs = to >= scenes.length ? END : LEAVE;
     leaving = { to, left: secs };
     voice.stop();
+    track.play(null);
     ui.hush?.();
     date?.getAnimations().forEach((a) => a.cancel());
     ui.fade('black', secs);
@@ -162,7 +166,8 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
   const seen = (): void => {
     last = performance.now(); // (the time it was away is not the film's)
     voice.hold(document.hidden || held);
-  }; // a window put away stops the frames, and so the film: its voice waits with it
+    track.hold(document.hidden || held);
+  }; // a window put away stops the frames, and so the film: its voice and its sound wait with it
 
   const page: Page = {
     back: () => leave(scenes.length),
@@ -204,11 +209,10 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
       if (ready === film.id) return;
       stage?.end();
       stage = createFilmStage(pipeline, SETS);
-      const beds = film.scenes.flatMap((s) => (s.beats ?? []).flatMap((b) => ('bed' in b && b.bed ? [b.bed] : [])));
-      const heard = bed.load([...new Set(beds)]);
+      const heard = track.load(film.scenes.map((s) => s.id));
       voice.ahead(NARRATOR, film.scenes.flatMap((s) => (s.say ? [s.say] : [])));
       await stage.prepare(film, async (share) => made?.(share));
-      await Promise.race([heard, new Promise((late) => setTimeout(late, BEDS_WAIT))]);
+      await Promise.race([heard, new Promise((late) => setTimeout(late, SOUND_WAITS))]);
       ready = film.id;
     },
     play(film) {
@@ -253,6 +257,7 @@ export function createFilmPlayer({ pipeline, engine, sample, calm }: FilmPlayerP
       }
       at += dt;
       if (!leaving) {
+        track.follow(at);
         due(s, at, done);
         for (const w of s.words)
           if (at >= w.at && !done.has(w)) {

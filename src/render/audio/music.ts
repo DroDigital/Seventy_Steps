@@ -34,6 +34,8 @@ export interface Music {
   /** Resolves if the browser refused it before a key press or click (it sounds on the first). */
   readonly refused: Promise<void>;
   setVolume(v: number): void;
+  /** Goes to a share of its level (1: all of it) over `seconds`, dulled above `tone` hertz: it gives way to a film's voices and comes up again between them, and never begins anew. */
+  lay(share: number, tone: number, seconds: number): void;
   /** Sinks away over `seconds`, then stops. */
   fadeOut(seconds?: number): void;
 }
@@ -50,6 +52,7 @@ export const leapAt = (duration: number): number => duration - THEME.leap[0];
 
 export function playMenuMusic(engine: AudioEngine, volume: number): Music {
   let level = volume;
+  let share = 1; // of that level, under a film
   let state: 'waiting' | 'playing' | 'sinking' = 'waiting';
   let route: { ctx: AudioContext; gain: GainNode; tone: BiquadFilterNode; seam: GainNode } | null = null;
   const audio = new Audio(MENU_MUSIC);
@@ -86,14 +89,14 @@ export function playMenuMusic(engine: AudioEngine, volume: number): Music {
       audio.volume = 1; // the graph sets the level (browsers differ on whether the element's volume reaches it)
       const { ctx, gain } = route;
       gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(1, ctx.currentTime + THEME.fadeIn);
+      gain.gain.linearRampToValueAtTime(share, ctx.currentTime + THEME.fadeIn);
       return;
     }
     const start = performance.now();
     const step = (): void => {
       if (state !== 'playing') return;
       const t = Math.min(1, (performance.now() - start) / (THEME.fadeIn * 1000));
-      audio.volume = level * t;
+      audio.volume = level * share * t;
       if (t < 1) requestAnimationFrame(step);
     };
     step();
@@ -213,7 +216,30 @@ export function playMenuMusic(engine: AudioEngine, volume: number): Music {
     refused,
     setVolume(v) {
       level = v;
-      if (state === 'playing' && !route) audio.volume = v; // through the graph, the master carries the setting
+      if (state === 'playing' && !route) audio.volume = v * share; // through the graph, the master carries the setting
+    },
+    lay(to, tone, seconds) {
+      const from = share;
+      share = to;
+      if (state !== 'playing') return;
+      if (route) {
+        const now = route.ctx.currentTime;
+        for (const p of [route.gain.gain, route.tone.frequency]) {
+          p.cancelScheduledValues(now);
+          p.setValueAtTime(p.value, now);
+        }
+        route.gain.gain.linearRampToValueAtTime(to, now + seconds);
+        route.tone.frequency.exponentialRampToValueAtTime(Math.min(tone, route.ctx.sampleRate / 2), now + seconds);
+        return;
+      }
+      const start = performance.now();
+      const step = (): void => {
+        if (state !== 'playing' || share !== to) return;
+        const k = Math.min(1, (performance.now() - start) / Math.max(1, seconds * 1000));
+        audio.volume = level * (from + (to - from) * k);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      step();
     },
     fadeOut(seconds = THEME.sink) {
       const was = state;

@@ -5,15 +5,16 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
 const only = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await b.newPage({ viewport: { width: 320, height: 180 } });
+page.setDefaultNavigationTimeout(110000);
 page.on('pageerror', (e) => console.error(String(e).slice(0, 400)));
 await page.goto(`http://127.0.0.1:${process.env.PORT ?? 5173}/tools/film_shots.html?res=0.5`);
-await page.waitForFunction('window.labReady || window.labError', null, { timeout: 60000 });
+await page.waitForFunction('window.labReady || window.labError', null, { timeout: 110000 });
 const found = await page.evaluate(async (only) => {
   const { FILMS } = await import('/src/data/films.ts');
   const { SETS } = await import('/src/render/film/sets.ts');
   const { shotAt } = await import('/src/data/film.ts');
   const { momentOf } = await import('/src/render/film/filmSet.ts');
-  await Promise.all([(await import('/src/render/film/handModel.ts')).bringHands(), (await import('/src/render/film/moves.ts')).bringMoves(), (await import('/src/render/film/propModel.ts')).bringProps(Object.values(SETS).flatMap((s) => s.things ?? []))]);
+  await Promise.all([(await import('/src/render/film/handModel.ts')).bringHands(), (await import('/src/render/film/moves.ts')).bringMoves(), (await import('/src/render/film/propModel.ts')).bringProps(Object.values(SETS).flatMap((s) => s.things ?? [])), (await import('/src/render/models/modelLoad.ts')).loadCreatureModels(Object.values(SETS).flatMap((s) => s.bodies ?? []))]);
   const { strain } = await import('/src/render/film/necks.ts');
   const { wristStrain } = await import('/src/render/film/filmReach.ts');
   const bent = new Map();

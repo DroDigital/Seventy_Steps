@@ -36,12 +36,15 @@ const SIGN: readonly Stroke[] = STROKES.map(([x, y, lean, long]) => ({
   wide: (k) => 0.0021 + 0.0007 * Math.sin(k * 3.1) + 0.0009 * Math.exp(-(((k - 0.02) / 0.05) ** 2)) - 0.0011 * Math.max(0, k - 0.82) * 5, // (the nib: heavy where it is set down, thin where it lifts)
 }));
 
+/** The pen's way over it (tools/film/sound reads it too, for the scratching). */
+export const penGoes = (): ReturnType<typeof writing> => writing(SIGN, { pace: 0.21, gap: 0.36, up: 0.012 });
+
 /** The sheet, and the pen's way over it: `s` seconds after it is first set down. */
 function signSheet(): { mesh: THREE.Mesh; at(s: number): Point; secs: number; show(done: number, glow?: number): void } {
   const paper = drawnSheet(PAPER.w, PAPER.h, 3000, 0.0025);
   agedPaper(paper.ctx, '#e6dabb', false);
   paper.changed();
-  const pen = writing(SIGN, { pace: 0.21, gap: 0.36, up: 0.012 });
+  const pen = penGoes();
   const ink = written(paper, inkPage(PAPER.w, PAPER.h, 5200, SIGN, 'ink'), [0.02, 0.026, 0.05], [0.25, 1.25, 1.5], 0.3);
   return { mesh: paper.mesh, at: pen.at, secs: pen.secs, show: ink.show };
 }

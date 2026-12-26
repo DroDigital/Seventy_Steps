@@ -53,7 +53,8 @@ interface Voice {
   held: boolean;
 }
 
-export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker: string, text: string, buf: AudioBuffer, rate: number) => void): Speech {
+/** `share`: how loud its voices are against the game's others (a film's narrator lies in its sound, not over it). */
+export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker: string, text: string, buf: AudioBuffer, rate: number) => void, share = 1): Speech {
   let index: ReadonlySet<string> | null = null; // the recordings that exist (public/voice/index.json); none until it is read
   let listing: Promise<void> | undefined;
   const buffers = new Map<string, AudioBuffer | null>(); // null: it would not load
@@ -117,8 +118,17 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
   };
 
   function play(speaker: string, text: string, buf: AudioBuffer): void {
-    const { ctx, speech } = e;
+    const { ctx } = e;
+    let { speech } = e;
     if (!ctx || !speech) return;
+    const hall: AudioNode[] = [];
+    if (share !== 1) {
+      const level = ctx.createGain();
+      level.gain.value = share;
+      level.connect(speech);
+      hall.push(level);
+      speech = level;
+    }
     const m = mannerOf(speaker);
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -126,7 +136,6 @@ export function createSpeech(e: AudioEngine, base = VOICE_BASE, began?: (speaker
     const out = ctx.createGain();
     out.gain.value = m.gain;
     src.connect(out);
-    const hall: AudioNode[] = [];
     const room = !!CAST[speaker]?.room;
     if (room) hall.push(...roomBetween(ctx, out, speech)); // the voice goes through the room, not straight to the bus
     else out.connect(speech);

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { demoShip } from '../tools/demo/assets';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, story } from '../src/core/i18n';
@@ -8,7 +8,6 @@ import { filmAt, filmLength, lengthOf, lensOf, markAt, sentencesOf, shotAt, star
 import { FILMS } from '../src/data/films';
 import { INTRO_FILM, READ_SECONDS, introRoom } from '../src/data/filmsIntro';
 import { INTRO, NARRATOR } from '../src/data/intro';
-import { SAMPLE_SETS } from '../src/data/samples';
 import { clipOf } from '../src/data/speech';
 
 /** 2026-12-25: the opening and the endings are films (data/film.ts): their plans are held to the words, the recordings and the sounds there are. */
@@ -77,17 +76,32 @@ describe('the films', () => {
     for (const id of ENDING_IDS) expect([...new Set(FILMS[id].scenes.map((s) => s.text))]).toEqual([...ENDINGS[id].lines]);
   });
 
-  it('only sounds and loops that exist', () => {
-    for (const s of SCENES)
-      for (const b of s.beats ?? []) {
-        if ('sound' in b) expect(SAMPLE_SETS, `${s.id} ${b.sound}`).toHaveProperty(b.sound);
-        if ('bed' in b && b.bed) expect(existsSync(`public/audio/amb/${b.bed}.mp3`), `${s.id} ${b.bed}`).toBe(true);
+  it('every scene has its own sound, as long as it is and a little longer', () => {
+    for (const s of SCENES) {
+      const secs = secondsOf(`public/audio/film/${s.id}.mp3`);
+      expect(secs, s.id).toBeGreaterThan(lengthOf(s));
+      expect(secs, s.id).toBeLessThan(lengthOf(s) + 4.5);
+    }
+    expect(new Set(SCENES.map((s) => s.id)).size).toBe(SCENES.length); // (they are named for their scenes)
+  });
+
+  it('has the theme go on under all of the opening, low where the narrator speaks, and whole again as it ends', () => {
+    for (const s of INTRO_FILM.scenes) {
+      expect(s.score?.[0].at, s.id).toBe(0); // (a scene passed over to begins with the theme where it should be)
+      for (const m of s.score ?? []) {
+        expect(m.at, s.id).toBeLessThan(lengthOf(s));
+        expect(m.level, s.id).toBeGreaterThan(0);
       }
+    }
+    const last = INTRO_FILM.scenes.at(-1)!;
+    const spoken = last.voice! + READ_SECONDS.at(-1)!;
+    for (const m of last.score!.filter((x) => x.at < spoken)) expect(m.level).toBeLessThan(0.5);
+    expect(last.score!.at(-1)).toMatchObject({ tone: 20000 });
   });
 
   it('opens out of the dark and ends in it, or in the light the game begins from', () => {
     for (const f of Object.values(FILMS)) {
-      const fades = (s: FilmScene): string[] => (s.beats ?? []).flatMap((b) => ('fade' in b ? [b.fade] : []));
+      const fades = (s: FilmScene): string[] => (s.beats ?? []).map((b) => b.fade);
       expect(fades(f.scenes[0]), f.id).toContain('clear');
       expect(fades(f.scenes[f.scenes.length - 1]).pop(), f.id).toBe(f.id === 'intro' ? 'white' : 'black');
     }
@@ -96,13 +110,13 @@ describe('the films', () => {
   it('goes over from each scene into the next, with neither gone dark on the way', () => {
     for (const f of Object.values(FILMS))
       f.scenes.forEach((s, i) => {
-        const fades = (s.beats ?? []).filter((b) => 'fade' in b);
+        const fades = s.beats ?? [];
         const [first, last] = [i === 0, i === f.scenes.length - 1];
         if (!first) {
           expect(s.into, s.id).toBeDefined();
           expect(s.into!.secs, s.id).toBeLessThan(Math.min(lengthOf(s), lengthOf(f.scenes[i - 1])) / 2);
         }
-        expect(fades.filter((b) => (b as { fade: string }).fade === 'clear').length > 0, s.id).toBe(first);
+        expect(fades.some((b) => b.fade === 'clear'), s.id).toBe(first);
         expect(fades.some((b) => b.at > lengthOf(s) / 2), s.id).toBe(last);
       });
   });

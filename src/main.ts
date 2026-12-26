@@ -307,7 +307,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const echoFx = createEchoFx(game, particles, audio); // round 20: a slain foe's Echoes leave the body and are drawn into the investigator
   const lootTake = createLootTake(scene, game, { particles, audio }); // 2026-12-10: a find taken up lifts, turns and is drawn in
   const cinema = createCinema(game, createCinemaUi(), audio, particles, { enabled: () => true, rise: views.rise, figure: creatures.figure }); // round 20: wake, arrivals, falls, endings
-  const films = createFilmPlayer({ pipeline, engine: shell.engine, sample: (set, o) => audio.sample(set, o), calm: () => settings.reducedMotion > 0.5 });
+  const films = createFilmPlayer({ pipeline, engine: shell.engine, theme: () => shell.music, calm: () => settings.reducedMotion > 0.5 });
   const director = createDirector(game, cinema, (id) => { // an ending's scene is over: its closing words, filmed, and then its card
     const film = FILMS[id];
     const close = (told?: Shown): void => (ending.show(id, told === 'seen'), films.lift());

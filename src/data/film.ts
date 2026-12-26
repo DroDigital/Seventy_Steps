@@ -34,10 +34,19 @@ export interface FilmShot {
 }
 
 /** Something that happens at `at` seconds into a scene. */
-export type FilmBeat =
-  | { at: number; sound: string; gain?: number; pitch?: number } // a set of recordings (data/samples.ts)
-  | { at: number; bed: string | null; gain?: number; secs?: number } // a loop under the scene from here on (public/audio/amb), or none
-  | { at: number; fade: FilmTint; secs: number };
+export interface FilmBeat {
+  at: number;
+  fade: FilmTint;
+  secs: number;
+}
+
+/** From `at` seconds into a scene, the title's theme, which has played on from the title, goes to `level` (1: as loud as there) over `secs`, dulled above `tone` hertz. */
+export interface FilmScore {
+  at: number;
+  level: number;
+  tone: number;
+  secs: number;
+}
 
 /** Words on the screen: sentences `from` up to `to` of the scene's text, or `text` itself, for `hold` seconds. */
 export interface FilmWords {
@@ -71,6 +80,8 @@ export interface FilmScene {
   /** What happens in the set, each from one second to another of the scene: a set asks how far a mark has gone (0 before it, 1 after). */
   marks?: Readonly<Record<string, readonly [from: number, to: number]>>;
   beats?: readonly FilmBeat[];
+  /** What the title's theme does under it (2026-12-26); where a film says nothing of it, it is left as it is. What else is heard is one recording to a scene (render/audio/filmTrack.ts). */
+  score?: readonly FilmScore[];
 }
 
 export interface Film {
