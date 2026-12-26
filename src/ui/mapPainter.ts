@@ -5,11 +5,13 @@
  * behind), the names (sign, then region, gate and dungeon, person, place) and the investigator's arrow. North is up. It hands back the
  * marks it drew, for the screen to pick among (round 60). 2026-12-25: the ground of a view is laid out once, on a canvas of its own, and
  * stamped until the view moves or more of the land is known: the full map stands open while nothing on it changes but a mark or two.
+ * 2026-12-26: a region's art and its veil are asked for only once it comes into view, and the ground at the middle of the view is drawn first.
  */
 
 import type { RegionDef } from '../data/regions';
 import type { Game } from '../systems/components';
-import { artOf, type Art } from './mapArt';
+import { rectDistance, regionRect } from '../world/worldMap';
+import { artFirst, artOf, type Art } from './mapArt';
 import { bareChart, createFog, type MapFog } from './mapFog';
 import { sheetOf } from './mapGround';
 import { drawMark } from './mapIcons';
@@ -32,6 +34,13 @@ const BARE = '#1a1614'; // the chart where its skin cannot be painted
 const GRATICULE = 256; // metres between the lines a survey is squared with
 
 type Ink = CanvasRenderingContext2D;
+/** A region's sheet in view: what is drawn and what is known of it, and where it falls on the view (its pixels). */
+interface Sheet {
+  r: RegionDef;
+  art: Art;
+  fog: MapFog;
+  at: readonly [x: number, y: number, w: number, h: number];
+}
 interface Layer {
   canvas: HTMLCanvasElement;
   g: Ink;
@@ -108,15 +117,11 @@ export function createMapPainter(g: Game): MapPainter {
     return f.fog;
   }
 
-  /** The known land of `realm` on `view`, on the `land` layer, `fine` pixels to each of the view's; false where none of it is in sight. */
-  function layLand(view: MapView, sheets: readonly { r: RegionDef; art: Art; fog: MapFog }[], fine: number): boolean {
+  /** The known land in view, on the `land` layer, `fine` pixels to each of the view's; false where none of it is in sight. */
+  function layLand(view: MapView, sheets: readonly Sheet[], fine: number): boolean {
+    if (!sheets.length) return false;
+    const boxes = sheets.map(({ art, fog, at: [x, y, w, h] }) => ({ art, fog, at: [x * fine, y * fine, w * fine, h * fine] as const }));
     const [w, h] = [Math.ceil(view.w * fine), Math.ceil(view.h * fine)];
-    const boxes = sheets.flatMap(({ r, art, fog }) => {
-      const rc = sheetOf(r);
-      const [x0, y0, x1, y1] = [screenX(view, rc.x1), screenY(view, rc.z1), screenX(view, rc.x0), screenY(view, rc.z0)].map((v) => v * fine);
-      return x1 < 0 || y1 < 0 || x0 > w || y0 > h ? [] : [{ art, fog, at: [x0, y0, x1 - x0, y1 - y0] as const }];
-    });
-    if (!boxes.length) return false;
     const a = sized(land, w, h);
     const m = sized(veil, w, h);
     for (const { art, fog, at } of boxes) {
@@ -130,11 +135,19 @@ export function createMapPainter(g: Game): MapPainter {
     return true;
   }
 
-  const sheetsOf = (realm: readonly RegionDef[]): { r: RegionDef; art: Art; fog: MapFog }[] =>
-    realm.flatMap((r) => {
+  /** The known regions of `realm` that `view` shows, and no others: their art is what is drawn next, the ground at the middle of the view first. */
+  function sheetsOf(view: MapView, realm: readonly RegionDef[]): Sheet[] {
+    const sheets = realm.flatMap((r): Sheet[] => {
+      const rc = sheetOf(r);
+      const [x0, y0, x1, y1] = [screenX(view, rc.x1), screenY(view, rc.z1), screenX(view, rc.x0), screenY(view, rc.z0)];
+      if (x1 < 0 || y1 < 0 || x0 > view.w || y0 > view.h) return [];
       const fog = fogOf(r);
-      return fog ? [{ r, art: artOf(r), fog }] : [];
+      return fog ? [{ r, art: artOf(r), fog, at: [x0, y0, x1 - x0, y1 - y0] }] : [];
     });
+    const off = (s: Sheet): number => rectDistance(regionRect(s.r), view.cx, view.cz);
+    artFirst([...sheets].sort((a, b) => off(a) - off(b)).map((s) => s.art));
+    return sheets;
+  }
 
   /** The bare chart, which moves with the land on it. */
   function layChart(to: Ink, view: MapView, px: number): void {
@@ -156,7 +169,7 @@ export function createMapPainter(g: Game): MapPainter {
 
   /** The full map's ground, laid out anew only when it is not as it was. */
   function layFull(view: MapView, realm: readonly RegionDef[], px: number): void {
-    const sheets = sheetsOf(realm);
+    const sheets = sheetsOf(view, realm);
     const now = [view.cx, view.cz, view.scale, view.w, view.h, px, realm[0]?.id, ...sheets.map((s) => `${s.r.id}${s.art.version}.${s.fog.version}`)].join();
     if (now === laid) return;
     laid = now;
@@ -189,7 +202,7 @@ export function createMapPainter(g: Game): MapPainter {
         ctx.drawImage(chart.canvas, 0, 0);
       } else {
         layChart(ctx, view, px);
-        if (layLand(view, sheetsOf(realm), fine)) ctx.drawImage(land.canvas, 0, 0, land.canvas.width / fine, land.canvas.height / fine);
+        if (layLand(view, sheetsOf(view, realm), fine)) ctx.drawImage(land.canvas, 0, 0, land.canvas.width / fine, land.canvas.height / fine);
       }
       const k = uiScale() * px; // the names and the marks of the full map grow with the UI
       const unit = full ? UNIT.full * k : UNIT.mini;

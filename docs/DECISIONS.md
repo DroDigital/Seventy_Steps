@@ -8015,6 +8015,21 @@ Asked for: "continue with the rebalance".
   has no more room for, so `BOSS_STANDING` has a sixth number: none before the Haunter of the Dark, all five from Wilbur Whateley on (four at Dagon and Hydra), where the gun does what it did.
   `docs/BALANCE.md` and `docs/NGPLUS_RESULTS.md` are fought again: nothing moved at a horror's standing, and past it a fight by a few seconds (the three players shoot, from a gun with no levels, at what keeps away).
 
+## 2026-12-26, ranged enemies that walked in, openings lost to fire, and a map blank underfoot (from a review of pull requests 487 to 510)
+
+- **Those that work from afar keep their distance between shots again.** Since the rebalance the rest after a shot holds back the next shot alone, so that one closed in on may use its hands. It also made them ready for
+  their hands at 10 m, and they walked in to use them: alone against one who stands still, a Yithian averaged 6.8 m where it keeps 7 to 13, a serpent man 5.2 where it keeps 5 to 10. One that has a shot for where it
+  stands, a clear line, and only its waits to keep, now holds its ring (`bidesAfar`). With something in the way of the shot it still comes on.
+- **Only for those whose hands do not reach the ring they keep** (`keepsOff`): the Dagon priest, the Mi-Go, the Moon-Bog wraith, the serpent man, the man-lizard, the Yekubian and the Yithian. Asked of every enemy with a shot, it
+  took the hands from the skirmishers: three Innsmouth hybrids or three K'n-yan dwellers struck 27 and 24 blows a minute each and then none. They, and what swoops, fight as they did.
+- **Three together hold their ring too**, which they did not before the rebalance either: each walked in while another shot. They take turns from where they stand, and cost a person less for it (three Mi-Go
+  1.1 bars of health → 0.6 for one still learning; alone about the same). The bands hold (`tests/bandsFoes.test.ts`). The Whisperer, who calls Mi-Go, is easier for one still learning (50% → 92% won at its standing), the Terrible
+  Old Man, who calls the wraith, a little harder (92% → 75%), a dozen fights each and both within their bands; no other horror's figures moved for it (`docs/BALANCE.md`, `docs/NGPLUS_RESULTS.md`).
+- **An opening is the hand's to take.** It was so for a shot (round 60); now for a pool's tick, a flask, what goes up of a salted one, and any bolt. Burning oil under a horror took the critical blow a frame after its stance
+  broke (Cthulhu's row for the seventh journey is a second longer: in one of its fights a thing thrown had been taking one). A trap's blow and the sky's still take one: they are no one's fire, and were not in question.
+- **The map draws what is in view, and the ground at its middle first.** Every region known had been queued in the realm's order, so with all of the waking world known Vermont came last: 17 to 19 s blank underfoot on this
+  machine, now 1. The first painting takes 70 ms where it took 110; what is left is mostly the vellum's own grain, made once. The finished maps are the same to the pixel.
+
 ## 2026-12-26, the opening and the endings filmed (asked for: "completely visualized and cinematic intro and endings")
 
 - **The opening is a film of five scenes, and each ending goes on into one** (`data/film*.ts`, `render/film`, `ui/filmPlayer.ts`): the train and the telegram, the ward, the reading room, Armitage's desk, the bench

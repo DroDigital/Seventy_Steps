@@ -25,7 +25,7 @@ import { evade, holdInside, rimGap } from './bossArena';
 import { isAbsent, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
 import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
-import { chooseOwn, isAfar } from './foeChoice';
+import { afarFits, chooseOwn, isAfar, keepsOff } from './foeChoice';
 import { hasLineOfSight } from '../world/colliders';
 import { isPilot, standingPilots } from './seats';
 
@@ -149,6 +149,9 @@ const packFree = new WeakMap<Game, number>();
 const closesIn = (br: Brain): boolean => br.def.params.range[1] <= AI.wait;
 const packBusy = (g: Game, br: Brain): boolean => closesIn(br) && g.frame < (packFree.get(g) ?? 0);
 
+/** Whether a standard enemy's blow from afar at the investigator may begin now by every clock it keeps: its own wait, its rest from the last it loosed, the turns all of them take, and its pack's long breath. */
+const inTurn = (g: Game, id: Entity, br: Brain): boolean => br.cooldown === 0 && loosed(g, br) && !volleyBusy(g, id) && !packBusy(g, br);
+
 /** A horror's wait between blows in its arena: its band's gap (data/bossPunish.ts), else `BOSS.gap`, never under its own pace. */
 const gapFor = (own: readonly [number, number], boss: string | undefined): [number, number] => {
   const gap = (boss && bandOf(boss) && PUNISH[bandOf(boss)!].gap) || BOSS.gap;
@@ -175,9 +178,17 @@ function situation(g: Game, id: Entity, br: Brain, target: Entity): Situation {
  * clear line; `apart`: it waits out of reach, and strikes nothing else.
  */
 function ownBlow(g: Game, id: Entity, br: Brain, target: Entity, d: number, apart: boolean): string | null {
-  const shoot = (): boolean => (!isPilot(g, target) || (br.cooldown === 0 && loosed(g, br) && !volleyBusy(g, id) && !packBusy(g, br))) && clearLine(g, id, target);
+  const shoot = (): boolean => (!isPilot(g, target) || inTurn(g, id, br)) && clearLine(g, id, target);
   return chooseOwn(br.def, d, g.rng, br.def.params.mobile, { last: br.recent?.[0], only: apart, shoot });
 }
+
+/**
+ * Whether one that keeps its distance has a blow from afar for where it stands, and only the clocks hold it back (2026-12-26: it counted as ready
+ * for its hands alone, and walked in at the investigator between one shot and the next). It holds its ring; with something in the way of its shot it
+ * does not, but comes on till it has a clear line.
+ */
+const bidesAfar = (g: Game, id: Entity, br: Brain, target: Entity, d: number): boolean =>
+  isPilot(g, target) && keepsOff(br.def) && afarFits(br.def, d) && !inTurn(g, id, br) && clearLine(g, id, target);
 
 export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, arena: ArenaCircle | undefined): void {
   const c = g.ecs.c;
@@ -211,6 +222,7 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
     let attack = own ? ownBlow(g, id, br, target, d, apart) : chooseAttack(br.def, d, g.rng, p.mobile, arena && { ...situation(g, id, br, target), answering });
     const shooting = attack !== null && isRanged(g, id, attack) && !arena && isPilot(g, target);
     if (shooting && (br.cooldown > 0 || !loosed(g, br) || volleyBusy(g, id) || (own && packBusy(g, br)))) [attack, held] = [null, true]; // a ranged blow is never struck into an opening, and waits its turn behind another's
+    else if (own && !attack) held = bidesAfar(g, id, br, target, d);
     if (attack) {
       startMove(c.actor.get(id)!, attack);
       if (arena || own) Object.assign(br, remember(br.recent, br.usedAt, attack, g.frame));

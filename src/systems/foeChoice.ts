@@ -21,6 +21,16 @@ import { fits } from './attackChoice';
 /** Whether `move` is a standard enemy's own blow from afar (a thrown thing, a bolt, a cry): the ones that take turns in a pack. */
 export const isAfar = (move: string): boolean => isFoeBlow(move) && fromAfar(ATTACKS[move as keyof typeof ATTACKS]);
 
+/** Whether one of its blows from afar fits `d` metres. */
+export const afarFits = (def: BrainDef, d: number): boolean => def.attacks.some((a) => isAfar(a.move) && fits(a, d, def.params.mobile));
+
+/**
+ * Whether a creature works from where it stands off (a caster, a Mi-Go, a mind-thief): it strikes from afar, and no blow of its hands reaches out to
+ * the ring it keeps. One whose hands do (a skirmisher, a thing that swoops) darts in between its shots.
+ */
+export const keepsOff = (def: BrainDef): boolean =>
+  def.attacks.some((a) => isAfar(a.move)) && def.attacks.every((a) => isAfar(a.move) || a.range[1] < def.params.range[0]);
+
 /** What bears on the choice besides the distance. */
 export interface OwnTurn {
   last?: string; // the blow it struck last

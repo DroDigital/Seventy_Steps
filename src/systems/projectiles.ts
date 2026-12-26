@@ -155,7 +155,7 @@ export function boltSystem(g: Game): void {
         b.passed.push(t); // hard on the last from the same hand: it passes by
         continue;
       }
-      const outcome = strike(g, b.owner, t, { damage: b.damage * flameWeight(g, { owner: b.owner, fire: b.pool?.fire, salt: b.salt }, t), enemyScale: b.enemyScale, poise: b.poise, guard: b.damage, hitstop: 2, parryable: false, interrupts: false }, from);
+      const outcome = strike(g, b.owner, t, { damage: b.damage * flameWeight(g, { owner: b.owner, fire: b.pool?.fire, salt: b.salt }, t), enemyScale: b.enemyScale, poise: b.poise, guard: b.damage, hitstop: 2, parryable: false, interrupts: false, thrown: true }, from);
       if (outcome === 'dodged') {
         b.passed.push(t); // it flies on through the roll
         continue;
