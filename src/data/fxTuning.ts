@@ -200,6 +200,7 @@ export const PLAYER_LIGHT = {
   own: [0.5, 1.9] as const, // his own lantern's light (LANTERN.self), from its flame at his hip...
   near: [1.7, 0.75, 1.1] as const, // ...which is this much stronger on the cloth beside it, and this much weaker by so many metres off: his hem and his boots are in it, his hat is not
   lamps: [0.35, 2.1] as const, // a lamp's, a fire's, a window's
+  filmed: [0.05, 1.9] as const, // ...and a film's lamps (render/film), on whoever is in it: a face has a lit side and a dark one
   shoulder: 0.7, // the brightness (a lit colour's brightest channel) past which he is held back softly, never past LANTERN.selfMax: his brightest side keeps its shape
   bounce: 0.06, // what the ground he lights throws back at what of him faces down
   power: [5, 46] as const, // how tight a highlight is on dull wool, and on polished metal

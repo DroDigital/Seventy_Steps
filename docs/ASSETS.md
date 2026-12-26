@@ -13,3 +13,9 @@ made on (Starter) grants commercial use; that it still does is the author's to c
 
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
+
+Since 2026-12-25 the materials the opening and the endings are filmed in are pictures, `public/film/<name>.jpg` and `<name>.form.jpg` (its slopes and gloss), written by this
+repository's own `tools/film/materials.py` from no source: there is nothing to credit.
+
+The hands everyone in the films has (since 2026-12-26: `public/film/hand.*`, bare, and `glove.*`, the investigator's) are made by `tools/film/hand.py` from the "generic hand" of the WebXR Input Profiles
+(`tools/film/hand/generic-hand-right.glb`; MIT, © 2019 Amazon), bent to a natural rest and painted here. Its licence ships beside them, in the demo as well: `public/film/LICENSE-hand.txt`.

@@ -5,6 +5,7 @@
  * far realms are in npcsFar.ts. Data only.
  */
 
+import { NPC_LOOKS, type NpcLook } from './npcLooks';
 import { FAR_NPCS } from './npcsFar';
 import { planTraders } from './traders';
 
@@ -16,15 +17,6 @@ export interface Topic {
   slain?: string; // a horror (its roster id) already put down: said by one who knows it (round 70: Keziah gone before Gilman was asked)
   starts?: string; // hearing it begins this quest
   lines: readonly string[];
-}
-
-export interface NpcLook {
-  coat: 'tweed' | 'black' | 'grey' | 'rust' | 'robe';
-  hat: 'none' | 'fedora' | 'bowler' | 'cap' | 'band';
-  hair: 'grey' | 'dark' | 'white';
-  beard?: boolean;
-  glasses?: boolean;
-  stoop?: number; // resting forward lean, radians
 }
 
 export interface NpcDef {
@@ -55,12 +47,11 @@ const WAY_DOWN: readonly string[] = __DEMO__ ? [
 
 /** What Morgan says at his stall, shared with the trader at the lamps, who has no words of his own (a line changed in a word has no recording: speech.test.ts). */
 const MORGAN_SHOWS = 'Here, see what I have. It all costs something, even here.';
-const MORGAN_LOOK: NpcLook = { coat: 'grey', hat: 'bowler', hair: 'dark', glasses: true };
 
 const NEAR_NPCS: readonly NpcDef[] = [
   {
     id: 'peaslee', name: 'Wingate Peaslee', title: 'Professor of Psychology', sign: 'hub_quad', side: 1,
-    look: { coat: 'tweed', hat: 'none', hair: 'grey', glasses: true },
+    look: NPC_LOOKS.peaslee,
     topics: [
       { when: [at('sleepers', 'unstarted')], starts: 'sleepers', lines: [
         "You came in through the reading room, didn't you? Armitage sent you. He always did like sending other people.",
@@ -76,7 +67,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'gilman', name: 'Walter Gilman', title: 'Student of Mathematics', sign: 'arkham_streets', side: -1,
-    look: { coat: 'black', hat: 'cap', hair: 'dark' },
+    look: NPC_LOOKS.gilman,
     topics: [
       { when: [at('sleepers', 'unstarted')], lines: [
         "You're from the waking side? Then you want Professor Peaslee first. He's on the university grounds, east of here, by the carved sign on the quad.",
@@ -109,7 +100,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'morgan', name: 'Dr. Francis Morgan', title: 'Professor of Medicine and Comparative Anatomy', sign: 'hub_quad', side: -1, shop: 'morgan',
-    look: MORGAN_LOOK,
+    look: NPC_LOOKS.morgan,
     topics: [
       ...(__DEMO__ ? [] : [{ when: [at('dunwich', 'done')], lines: ["Armitage will want to hear the Horror's gone. I carried the sprayer that night, you know. The powder worked then too.", MORGAN_SHOWS] }]),
       { lines: [
@@ -120,7 +111,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'kuranes', name: 'Kuranes', title: 'A dreamer who stayed', sign: 'dream_wood', side: 1,
-    look: { coat: 'robe', hat: 'band', hair: 'white', beard: true },
+    look: NPC_LOOKS.kuranes,
     topics: [
       { when: [at('kadath', 'unstarted')], starts: 'kadath', lines: [
         'Another one from the waking world. You have the look. Tired, and very careful.',
@@ -137,7 +128,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'zadok', name: 'Zadok Allen', title: 'Of Innsmouth, ninety-six years old', sign: 'innsmouth_square', side: -1,
-    look: { coat: 'rust', hat: 'cap', hair: 'white', beard: true, stoop: 0.35 },
+    look: NPC_LOOKS.zadok,
     topics: [
       { when: [at('zadok', 'unstarted')], starts: 'zadok', lines: [
         "Heh. Ain't seen a dry face in this town in a month. You from Arkham? You look Arkham.",
@@ -156,7 +147,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'wilmarth', name: 'Albert Wilmarth', title: 'Instructor of Folklore', sign: 'vermont_road', side: 1,
-    look: { coat: 'grey', hat: 'bowler', hair: 'dark', glasses: true },
+    look: NPC_LOOKS.wilmarth,
     topics: [
       { when: [at('akeley', 'unstarted')], starts: 'akeley', lines: [
         'Wilmarth. I teach folklore at the university, or I did. I came up here to see a man named Akeley, who wrote to me about things in these hills.',
@@ -173,7 +164,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'willett', name: 'Dr. Marinus Willett', title: 'Physician to the Ward family', sign: 'prov_benefit', side: -1,
-    look: { coat: 'black', hat: 'bowler', hair: 'grey', beard: true },
+    look: NPC_LOOKS.willett,
     topics: [
       { when: [at('curwen', 'unstarted')], starts: 'curwen', lines: [
         "Willett. I was the Ward family's doctor, for my sins. You've heard of young Charles Ward? No? Good. Nobody should have to.",
@@ -190,7 +181,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'curtis', name: 'Curtis Whateley', title: 'Of the undecayed Whateleys', sign: 'dunwich_village', side: 1, shop: 'curtis',
-    look: { coat: 'rust', hat: 'fedora', hair: 'dark', beard: true },
+    look: NPC_LOOKS.curtis,
     topics: [
       { when: [at('dunwich', 'unstarted')], starts: 'dunwich', lines: [
         "You ain't from Dunwich. Nobody comes to Dunwich.",
@@ -205,7 +196,7 @@ const NEAR_NPCS: readonly NpcDef[] = [
   },
   {
     id: 'dyer', name: 'William Dyer', title: 'Professor of Geology', sign: 'mountains_camp', side: -1, shop: 'dyer',
-    look: { coat: 'grey', hat: 'fedora', hair: 'grey', glasses: true },
+    look: NPC_LOOKS.dyer,
     topics: [
       { when: [at('elder_city', 'unstarted')], starts: 'elder_city', lines: [
         "Dyer, geology, Miskatonic. Don't ask me how I'm here. The university hasn't sent this expedition yet. I checked the date in my own notebook and it says 1931.",
@@ -224,7 +215,7 @@ export const NPCS: readonly NpcDef[] = [...NEAR_NPCS, ...FAR_NPCS]; // and the f
 /** Where the trader at the lamps may stand at each second sign (data/traders.ts), and he as a person: not among the people met (NPCS: the achievement, the epilogues and the map count those). */
 export const TRADER_SITES = planTraders(NPCS);
 export const TRADERS: readonly NpcDef[] = TRADER_SITES.map((t) => ({
-  id: t.id, name: 'Dr. Francis Morgan', title: 'Trading by the lamps', sign: t.sign, side: t.tries[0]?.side ?? 1, look: MORGAN_LOOK, shop: 'wayside', voice: 'morgan', figure: 'morgan',
+  id: t.id, name: 'Dr. Francis Morgan', title: 'Trading by the lamps', sign: t.sign, side: t.tries[0]?.side ?? 1, look: NPC_LOOKS.morgan, shop: 'wayside', voice: 'morgan', figure: 'morgan',
   topics: [{ lines: [MORGAN_SHOWS] }],
 }));
 

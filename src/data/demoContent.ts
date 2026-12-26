@@ -85,6 +85,12 @@ export const KEEP = {
   voices: ['narrator:intro', 'npc:peaslee', 'npc:gilman', 'npc:morgan', 'boss:keziah_mason', 'boss:black_man', 'boss:voice_in_the_tomb', 'boss:dr_munoz', 'boss:charles_le_sorcier'],
 } as const satisfies Record<string, readonly string[]>;
 
+/**
+ * Who the opening's film shows asleep, or by the desk, and the demo never meets (2026-12-25, asked for: the opening may show what the demo does
+ * not include): their bodies ship, and nothing of theirs besides. Not in `KEEP`, so their names, their words and their stories stay cut.
+ */
+export const OPENING_CAST = ['willett', 'zamacona', 'carter', 'wilmarth', 'nathaniel'] as const;
+
 export type KeepKind = keyof typeof KEEP;
 
 /** The ids of one kind, as a set to ask of. */

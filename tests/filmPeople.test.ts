@@ -1,0 +1,156 @@
+/**
+ * The people of the films (render/film/filmCast.ts and what poses them), without a picture: every one the sets ask for is built on their own baked
+ * body, a hand gets to what it holds and no wrist or neck goes further than one does, feet stay where they are planted, an empty-handed walk swings its arms, the coat of whoever sits lies
+ * over their knees, and nobody is ever quite still.
+ */
+
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { KEEP, OPENING_CAST } from '../src/data/demoContent';
+import { npcLook } from '../src/data/npcLooks';
+import { actor, type Actor } from '../src/render/film/filmCast';
+import { alive } from '../src/render/film/filmLife';
+import { emptyHanded } from '../src/render/film/filmCast';
+import { lookAt, sit, stand, walk } from '../src/render/film/filmPoses';
+import { hold, plant, wristStrain } from '../src/render/film/filmReach';
+import { giveHand, readHand } from '../src/render/film/handModel';
+import { strain } from '../src/render/film/necks';
+import { loadFigureModels } from '../src/render/figureModels';
+
+const CAST = [...KEEP.npcs, ...OPENING_CAST];
+
+vi.mock('../src/render/film/fine', async (own) => {
+  const { createWorldMaterial } = await import('../src/render/worldMaterial');
+  const { DataTexture } = await import('three');
+  const picture = (): THREE.Texture => new DataTexture(new Uint8Array(4).fill(128), 1, 1);
+  return { ...(await own<object>()), fineMaterial: () => createWorldMaterial({ texture: 'cloth' }), finePicture: picture, grainPicture: picture, grained: () => undefined }; // (its pictures come to a page, and there is none here)
+});
+
+beforeAll(async () => {
+  for (const kind of ['hand', 'glove'] as const) giveHand(kind, readHand(Uint8Array.from(readFileSync(`public/film/${kind}.bin`)).buffer));
+  vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(`public/people/${url.split('/').pop()}`)).buffer));
+  try {
+    await loadFigureModels(['investigator', ...CAST]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+const where = (o: THREE.Object3D): THREE.Vector3 => o.getWorldPosition(new THREE.Vector3());
+/** As they are at a moment, breathing. */
+function at(a: Actor, time: number): Actor {
+  stand(a, time);
+  alive(a, time, 3);
+  a.place.updateMatrixWorld(true);
+  return a;
+}
+
+describe('the people of the films', () => {
+  it('stands each in the body made for them, in either edition', () => {
+    for (const id of CAST) {
+      expect(npcLook(id), id).toBeDefined();
+      expect(actor(id).f.skin?.fitted, id).toBe(true);
+    }
+    expect(actor('player').f.skin?.fitted).toBe(true);
+  });
+
+  it('puts a hand where what it holds is', () => {
+    for (const who of ['player', 'peaslee', 'willett']) {
+      const a = at(actor(who), 1);
+      for (const side of ['R', 'L'] as const) {
+        const s = side === 'R' ? -1 : 1;
+        for (const [x, y, z] of [[0.12, 1.15, 0.38], [0.3, 1.35, 0.25], [0.2, 0.95, 0.3]]) {
+          const to = new THREE.Vector3(s * x, y, z);
+          a.hands[side].shape('loose');
+          hold(a, side, { at: to, by: 'palm', palm: [0, 1, 0], along: [0, 0, 1] });
+          a.place.updateMatrixWorld(true);
+          expect(a.hands[side].wrist.localToWorld(a.hands[side].at('palm').clone()).distanceTo(to), `${who} ${side} ${x} ${y} ${z}`).toBeLessThan(0.012);
+        }
+      }
+    }
+  });
+
+  it('asks no wrist and no neck for more than one has, whatever a hand is put to and wherever they look', () => {
+    for (const who of ['player', 'willett']) {
+      const a = at(actor(who), 1);
+      for (const [x, y, z] of [[0.12, 1.15, 0.38], [-0.2, 0.9, 0.3], [0.45, 1.5, 0.1]])
+        for (const along of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, -1]] as const) {
+          hold(a, 'R', { at: [-x, y, z], palm: [0.2, -0.3, 1], along });
+          expect(wristStrain(a.f.handR).bend, `${who}, at ${x} ${y} ${z}, along ${along}`).toBeLessThanOrEqual(1);
+        }
+      for (const [x, y, z] of [[0, 0, 0.3], [0, 4, 0.2], [3, 1.5, -2], [-2, 0, -3]]) {
+        stand(a, 1);
+        lookAt(a, x, y, z);
+        alive(a, 1, 3);
+        expect(strain(a.f.head), `${who}, looking to ${x} ${y} ${z}`).toBeLessThanOrEqual(1.001);
+      }
+    }
+  });
+
+  it('walks with empty arms that hang at the sides and swing against the legs', () => {
+    const a = emptyHanded();
+    const [hands, feet] = [[], []] as number[][];
+    for (let gone = 0; gone < 1.4; gone += 0.1) {
+      walk(a, gone, 0.95, gone);
+      a.place.updateMatrixWorld(true);
+      const [r, l, footR, footL] = [a.f.handR, a.f.handL, a.f.footR!, a.f.footL!].map(where);
+      for (const [hand, s] of [[r, -1], [l, 1]] as const) {
+        expect(s * hand.x, `a hand at ${gone}`).toBeGreaterThan(0.2); // clear of the coat
+        expect(hand.y, `a hand at ${gone}`).toBeLessThan(1.02); // and down by it
+      }
+      hands.push(r.z - l.z);
+      feet.push(footR.z - footL.z);
+    }
+    expect(Math.max(...feet) - Math.min(...feet)).toBeGreaterThan(0.7);
+    expect(Math.max(...hands) - Math.min(...hands)).toBeGreaterThan(0.3);
+    expect(hands.reduce((sum, h, i) => sum + h * feet[i], 0)).toBeLessThan(0);
+  });
+
+  it('lays his coat over his knees as he sits, and no knee comes through it', () => {
+    const a = emptyHanded();
+    for (const time of [1, 3]) {
+      sit(a, time, { height: 0.475 });
+      a.coat!(time, true);
+      const { now } = a.f.skin!.coat!;
+      const nodes = Array.from({ length: now.length / 3 }, (_, i) => new THREE.Vector3().fromArray(now, 3 * i));
+      expect(nodes.every((p) => Number.isFinite(p.x + p.y + p.z))).toBe(true);
+      for (const [knee, foot, sheet] of [[a.f.kneeR, a.f.footR!, 0], [a.f.kneeL, a.f.footL!, 1]] as const) {
+        const [k, f] = [where(knee), where(foot)];
+        const its = nodes.slice((sheet * nodes.length) / 2, ((sheet + 1) * nodes.length) / 2);
+        const [shin, near] = [new THREE.Line3(k, f), new THREE.Vector3()];
+        for (const p of its) expect(shin.closestPointToPoint(p, true, near).distanceTo(p), `a node off the ${sheet ? 'left' : 'right'} shin`).toBeGreaterThan(0.075);
+        const over = its.filter((p) => p.z > k.z && p.distanceTo(k) < 0.24);
+        expect(over.length, 'nodes past the knee').toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keeps a planted foot where it is while they shift about it', () => {
+    const a = actor('player');
+    const steps = [0, 1.3, 2.9, 4.4].map((time) => {
+      at(a, time);
+      plant(a, 'R', -0.12, 0, 0.1);
+      a.place.updateMatrixWorld(true);
+      return where(a.f.footR!);
+    });
+    for (const p of steps) expect(p.distanceTo(steps[0])).toBeLessThan(0.004);
+  });
+
+  it('never leaves anyone stiff: the head, the chest and the hands move from one second to the next', () => {
+    for (const who of ['player', 'peaslee']) {
+      const a = actor(who);
+      for (const pose of [(t: number) => stand(a, t), (t: number) => sit(a, t, { height: 0.46 })]) {
+        for (let t = 0; t < 12; t += 2) {
+          const seen = [t, t + 0.8].map((time) => {
+            pose(time);
+            alive(a, time, 3);
+            a.place.updateMatrixWorld(true);
+            return [a.f.head, a.f.chest ?? a.f.torso, a.hands.R.wrist].map((o) => new THREE.Matrix4().copy(o.matrixWorld).elements);
+          });
+          seen[0].forEach((was, i) => expect(Math.hypot(...was.map((v, k) => v - seen[1][i][k])), `${who} at ${t}, part ${i}`).toBeGreaterThan(0.0004));
+        }
+      }
+    }
+  });
+});

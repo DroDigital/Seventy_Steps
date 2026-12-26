@@ -1,0 +1,53 @@
+/**
+ * Someone who has slept for years sits up in their bed (2026-12-25): the head comes off the pillow first, the back curls after it, the hands push from beside the hips, and once
+ * they are up the blanket lies in their lap and a hand goes to their eyes, or to the blanket. It begins as they lie (filmPoses.ts `lie`) and is carried to its end by one number.
+ * Render only.
+ */
+
+import * as THREE from 'three';
+import type { Actor } from './filmCast';
+import { alive } from './filmLife';
+import { armOf, bend, lean, legOf, lids, lie } from './filmPoses';
+import { necks } from './necks';
+import { hold, leanTo, spot, way, type V3 } from './filmReach';
+
+const ease = (x: number, from: number, to: number): number => {
+  const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return k * k * (3 - 2 * k);
+};
+
+/** `on`: the mattress's height in the sleeper's own metres; `up`: how far they have come; `turn`: where they look then. */
+export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: number, seed: number, turn: number): void {
+  const f = lie(a, time, on, seed, true);
+  const [first, rise, after] = [ease(up, 0, 0.35), ease(up, 0.12, 0.8), ease(up, 0.72, 1)];
+  const back = (-Math.PI / 2) * (1 - rise) - 0.2 * rise + 0.1 * after;
+  f.root.position.set(0, 0, 0);
+  f.root.rotation.set(0, 0, 0);
+  f.body.position.set(0, on + 0.13 - 0.01 * rise, -0.2 * rise);
+  bend(f.body, [back, 0, 0.03 * Math.sin(seed * 5) * rise]);
+  const curl = Math.sin(Math.PI * Math.min(1, up * 1.15)) * 0.34;
+  bend(f.torso, [curl + 0.16 * after, 0.1 * Math.sin(seed * 3) * curl]);
+  bend(f.head, [0.16 + 0.5 * first * (1 - rise) + 0.12 * after, turn * after, 0.08 * Math.sin(seed * 4) * after]);
+  necks(a); // (before a hand goes to the eyes)
+  const lap = (s: number): THREE.Vector3 => spot(a.place, s * 0.12, lapAt + 0.012, 0.12);
+  leanTo(a, [['R', lap(-1)], ['L', lap(1)]], 0.5 * after);
+  const lifted = ease(up, 0.42, 0.72); // the hands leave the bed as the back comes up over them
+  for (const [side, s] of [['R', -1], ['L', 1]] as const) {
+    const [leg, knee, foot] = legOf(f, side);
+    bend(leg, [-(Math.PI / 2 + back) - 0.03 * rise, 0, s * 0.09]);
+    bend(knee, [0.05 + 0.06 * rise]);
+    bend(foot, [0.8, s * 0.25]);
+    const beds = (x: number, y: number, z: number): THREE.Vector3 => spot(a.place, x, y, z);
+    const flat: V3 = [0, -1, 0];
+    a.hands[side].shape('flat', 'loose', after);
+    const [, elbow] = armOf(f, side);
+    lean(elbow, [-0.3, 0, 0], first);
+    hold(a, side, { at: beds(s * (0.3 - 0.06 * lifted), on + 0.045 + 0.13 * lifted, -0.25 - 0.06 * rise + 0.1 * lifted), palm: flat, along: way(a.place, s * 0.45, 0, 1), elbow: [-0.7, 0.1, -0.9], wrist: 1.2 }, ease(up, 0.08, 0.3) * (1 - after));
+    const toEyes = (seed % 3 === 0 && side === 'R') || (seed % 3 === 1 && side === 'L');
+    const joint = f.head;
+    if (toEyes) hold(a, side, { at: spot(joint, s * 0.03, 0.15, 0.13), palm: way(joint, 0, 0.1, -1), along: way(joint, -s * 0.5, 0.9, 0), elbow: [-0.8, -0.7, 0.3], wrist: 1 }, after);
+    else hold(a, side, { at: lap(s), palm: flat, along: way(a.place, -s * 0.7, 0, 1), elbow: [-0.8, -0.5, -0.4] }, after);
+  }
+  lids(a, 0.12 + 0.6 * (1 - first));
+  alive(a, time, seed, { head: after });
+}

@@ -14,6 +14,10 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
 `p_edge`, `v_edge` in `regions.ts`), and `full_game` is the edge where the demo's end is said (`sites.ts`).
 `tests/demoContent.test.ts` holds each list to the full game's data from the other side: a kept id the data lacks fails it.
 
+`OPENING_CAST`, beside it, are the people the opening's film shows asleep whom the demo never meets (2026-12-25, asked for): their
+bodies (`public/people`), their looks (`data/npcLooks.ts`) and their figures' parts ship, and nothing they say or are asked.
+The films' materials, their hands and the hands' licence (`public/film`) ship too.
+
 ## How the build cuts
 
 1. **`__DEMO__`.** Vite defines it as `true` in `--mode demo` only (`tools/demo/config.ts`, used by `vite.config.ts` and

@@ -25,6 +25,20 @@ import { halosIn } from './halos';
 import { createSoftDepth, drawSoft, softenedIn } from './softParticles';
 import { worldUniforms } from './worldMaterial';
 
+/** A pass over the finished picture, and what it is shown as (render/film/filmFinish.ts). */
+export interface Finish {
+  readonly target: THREE.WebGLRenderTarget;
+  readonly scene: THREE.Scene;
+  /** What it is made from this frame: the finished picture, and the scene as it was drawn. */
+  take(from: { picture: THREE.Texture; scene: THREE.Texture; depth: THREE.Texture; glow: THREE.Texture; width: number; height: number }, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
+}
+
+/** How much finer than the game's a picture is drawn: so many times the player's own scale, and at most so many lines (and never more than the screen has). */
+export interface Finer {
+  times: number;
+  lines: number;
+}
+
 export interface Pipeline {
   renderer: THREE.WebGLRenderer;
   post: PostPass;
@@ -55,6 +69,8 @@ export interface Pipeline {
   softParticles(mesh: THREE.Mesh | undefined): void;
   /** The faces near the eye displaced (2026-12-22: render/displaceField.ts): what the camera sees of them drawn before the world is, for it to light. */
   nearField(field: NearField): void;
+  /** Sets the world's own particles, near field, sea and mirrors aside, for a scene that is none of the world's (render/film), and has its picture finished by a pass of its own; the answer brings them back. */
+  alone(finish?: Finish, shadows?: { sun: MoonShadow; lamps: LampShadows }, finer?: Finer): () => void;
   /** Starts compiling every shader the scene and the post pass need; resolves once they can be drawn without a stall. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The same for what draws `o` alone, whatever scene it comes to stand in (three's lights and fog are used by none; 2026-12-21: the near field's programs, render/displaceField.ts). */
@@ -95,6 +111,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
   let near: NearField | null = null;
+  let finish: Finish | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
   const present = createPresent(picture.texture);
   const canvasSize = new THREE.Vector2(RENDER.width, RENDER.height);
@@ -102,6 +119,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const shadow = createMoonShadow();
   const lantern = createLanternShadow();
   const lamps = createLampShadows();
+  let cast = { sun: shadow, lamps }; // the maps drawn now: the world's, or a film's
   const reflection = createReflection();
   const mirror = createMirrorView();
   const moments = createMoments();
@@ -116,13 +134,13 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     if (auto) scene.updateMatrixWorld();
     scene.matrixWorldAutoUpdate = false;
     try {
-      if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
-      shadow.enabled = !!shadowAt && moon;
-      shadow.render(renderer, scene);
+      if (shadowAt) cast.sun.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
+      cast.sun.enabled = !!shadowAt && moon;
+      cast.sun.render(renderer, scene);
       lantern.enabled = !!shadowAt;
-      lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
-      lamps.enabled = !!shadowAt;
-      lamps.render(renderer, scene, shadowAt ?? shadow.focus);
+      lantern.render(renderer, scene, camera, shadowAt ?? cast.sun.focus);
+      cast.lamps.enabled = !!shadowAt;
+      cast.lamps.render(renderer, scene, shadowAt ?? cast.sun.focus);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
       const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
@@ -149,6 +167,11 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
+    if (finish) {
+      finish.take({ picture: picture.texture, scene: target.texture, depth: target.depthTexture!, glow: bloom.wide, width: picture.width, height: picture.height }, camera, renderer);
+      renderer.setRenderTarget(finish.target);
+      renderer.render(finish.scene, post.camera);
+    }
     renderer.setRenderTarget(null);
     renderer.render(present.scene, present.camera);
   };
@@ -162,7 +185,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     for (const root of [scene, post.scene, present.scene, castSilhouettes.scene]) use(root);
   };
 
-  return {
+  let finer: Finer | null = null;
+  let asked: Parameters<Pipeline['resize']> | null = null; // the size the game last asked for
+  const self: Pipeline = {
     renderer,
     post,
     shadow,
@@ -188,6 +213,22 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     nearField(field) {
       near = field;
     },
+    alone(finishing, shadows, detail) {
+      const [particles, field, sea] = [soft, near, reflection.enabled];
+      [soft, near, reflection.enabled] = [null, null, false];
+      finish = finishing ?? null;
+      cast = shadows ?? { sun: shadow, lamps };
+      finer = detail ?? null;
+      if (finer && asked) self.resize(...asked);
+      present.show(finish?.target.texture ?? picture.texture);
+      return () => {
+        [soft, near, reflection.enabled] = [particles, field, sea];
+        finish = null;
+        cast = { sun: shadow, lamps };
+        if (finer && ((finer = null), asked)) self.resize(...asked);
+        present.show(picture.texture);
+      };
+    },
     async warm(scene, camera) {
       await compile(scene, camera);
       render(scene, camera);
@@ -207,7 +248,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     shot() {
       const [width, height] = [picture.width, picture.height];
       const data = new Uint8Array(width * height * 4);
-      renderer.readRenderTargetPixels(picture, 0, 0, width, height, data);
+      renderer.readRenderTargetPixels(finish?.target ?? picture, 0, 0, width, height, data);
       const image = new ImageData(width, height);
       for (let y = 0; y < height; y++) image.data.set(data.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4); // (its rows come from the bottom)
       const canvas = Object.assign(document.createElement('canvas'), { width, height });
@@ -215,14 +256,16 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       return canvas;
     },
     resize(lowRes, scale = SETTINGS.resolution[3], even = true) {
+      asked = [lowRes, scale, even];
       const aspect = RENDER.width / RENDER.height;
       const cssW = Math.min(innerWidth, innerHeight * aspect);
       const cssH = cssW / aspect;
       dpr = devicePixelRatio || 1;
       const screenW = Math.max(1, Math.round(cssW * dpr)); // the screen's pixels in the box
       const screenH = Math.max(1, Math.round(cssH * dpr));
-      const w = lowRes ? Math.round(RENDER.width * scale) : screenW;
-      const h = lowRes ? Math.round(RENDER.height * scale) : screenH;
+      const fine = finer ? Math.max(scale, Math.min(scale * finer.times, finer.lines / RENDER.height, screenH / RENDER.height)) : scale;
+      const w = lowRes ? Math.round(RENDER.width * fine) : screenW;
+      const h = lowRes ? Math.round(RENDER.height * fine) : screenH;
       const spread = lowRes && even;
       canvasSize.set(spread ? screenW : w, spread ? screenH : h);
       renderer.setSize(canvasSize.x, canvasSize.y, false);
@@ -238,4 +281,5 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       present.set(size, canvasSize, spread);
     },
   };
+  return self;
 }

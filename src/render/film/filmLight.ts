@@ -1,0 +1,152 @@
+/**
+ * The light of a film's set (2026-12-25): the sun or the moon through its windows, what the air gives back, its lamps with their flames
+ * and halos, the bodies of light in its dust, the far haze and the grade of the picture. A set writes these numbers as its scene goes;
+ * `apply` puts them where the game's own shaders read them (worldUniforms, the post pass), whose own values the stage keeps meanwhile
+ * (filmStage.ts). Render only.
+ */
+
+import * as THREE from 'three';
+import type { V3 } from '../../data/film';
+import { createFlames, type FlameForm, type FlameHue, type Flames } from '../flames';
+import { createHalos, type Halos } from '../halos';
+import type { Caster } from '../lampShadows';
+import { createShaftBatch, type ShaftBatch } from '../lightShafts';
+import type { FxParams } from '../fx';
+import type { PostPass } from '../postPass';
+import { LAMP_SLOTS } from '../shaders/common';
+import { worldUniforms } from '../worldMaterial';
+
+export interface FilmLamp {
+  at: [number, number, number];
+  range: number;
+  tone: [number, number, number];
+  power: number; // the dial: 0 out, 1 as it was made
+  flicker?: number; // the share of it that wavers
+  shadow?: boolean; // one of the three whose shadows are drawn
+  aim?: V3; // the way its map looks (down by default)
+  wide?: number; // degrees its map takes in, where all it lights is before it: the narrower, the finer the shadows
+  flame?: { tall: number; form?: FlameForm; hue?: FlameHue; at?: V3 }; // the fire seen in it, standing on `at` (its own place by default)
+  halo?: number; // the radius of the glow about it
+}
+
+/** Metres a shaft goes on into what it falls on: its end is a flat disc, whose rim would show as a line on the floor. */
+const BELOW = 2;
+
+export interface FilmShaft {
+  from: V3;
+  to: V3;
+  wide: number;
+  ends: number;
+  tone: V3;
+}
+
+export interface FilmLight {
+  sun: { to: [number, number, number]; tone: [number, number, number] }; // toward it, and its colour (black: none)
+  air: [number, number, number]; // the light from everywhere
+  hemi: [down: number, up: number]; // the share of it on what faces down and up
+  lamps: FilmLamp[];
+  shafts: FilmShaft[];
+  shine: number; // the share of the shafts that shows
+  haze: { tone: [number, number, number]; near: number; far: number; most: number };
+  grade: [V3, V3, V3, V3]; // the picture's inks, from its darks to its lights...
+  graded: number; // ...and the share of it they take
+  bloom: number; // over the game's own
+}
+
+export const newLight = (o: Partial<FilmLight> = {}): FilmLight => ({
+  sun: { to: [0, 1, 0], tone: [0, 0, 0] },
+  air: [0.1, 0.1, 0.14],
+  hemi: [0.55, 1],
+  lamps: [],
+  shafts: [],
+  shine: 1,
+  haze: { tone: [0.02, 0.02, 0.03], near: 30, far: 90, most: 1 },
+  grade: [[0.012, 0.012, 0.024], [0.16, 0.17, 0.25], [0.56, 0.52, 0.5], [1, 0.95, 0.84]],
+  graded: 0.35,
+  bloom: 1,
+  ...o,
+});
+
+/** A lamp's dial at 1, in the shader's own measure: a room is lit by it as the world's rooms are. */
+const LAMP_GAIN = 3.4;
+
+/** A flame's waver, slow and quick together: about 1. */
+export const waver = (time: number, seed: number, share: number): number => 1 - share * (0.5 + 0.28 * Math.sin(time * 7.3 + seed * 9) + 0.22 * Math.sin(time * 17.9 + seed * 5) * Math.sin(time * 3.1 + seed));
+
+export interface FilmLamps {
+  readonly flames: Flames;
+  readonly halos: Halos;
+  readonly shafts: ShaftBatch;
+  /** Lays this frame's light. Answers the lamps whose shadows are drawn. */
+  apply(l: FilmLight, time: number, camera: THREE.PerspectiveCamera, post: PostPass, bloom: number): Caster[];
+}
+
+export function createFilmLamps(): FilmLamps {
+  const [flames, halos, shafts] = [createFlames(24), createHalos(32, 0.4, true), createShaftBatch(12)];
+  return {
+    flames,
+    halos,
+    shafts,
+    apply(l, time, camera, post, bloom) {
+      const u = worldUniforms;
+      u.uLightDir.value.set(...l.sun.to).normalize();
+      u.uLightColor.value.set(...l.sun.tone);
+      u.uAmbient.value.set(...l.air);
+      u.uHemi.value.set(...l.hemi);
+      u.uFill.value.set(0, 0, 0);
+      u.uFogColor.value.set(...l.haze.tone);
+      u.uGlowColor.value.set(0, 0, 0);
+      u.uLanternColor.value.set(0, 0, 0);
+      const casters: Caster[] = [];
+      flames.begin(camera.position);
+      halos.begin();
+      let slot = 0;
+      l.lamps.forEach((lamp, i) => {
+        const power = lamp.power * waver(time, i, lamp.flicker ?? 0);
+        const [x, y, z] = lamp.at;
+        const tone = lamp.tone;
+        if (power > 0.004) {
+          if (lamp.flame) {
+            const f = lamp.flame;
+            const [fx, fy, fz] = f.at ?? lamp.at;
+            flames.put(fx, fy, fz, f.tall * Math.min(1, 0.35 + 0.65 * lamp.power), (i * 0.37) % 1, i % 2 ? -1 : 1, f.hue ?? 'warm', Math.min(1, lamp.power * 1.4), f.form ?? 'wick', -1, undefined, 1, undefined, f.tall);
+          }
+          if (lamp.halo) halos.put(x, y, z, lamp.halo, tone, 0.34 * Math.min(1.4, power));
+        }
+        if (slot >= LAMP_SLOTS) return;
+        u.uLamps.value[slot].set(x, y, z, power > 0.004 ? lamp.range : 0);
+        u.uLampColors.value[slot].set(tone[0] * power, tone[1] * power, tone[2] * power).multiplyScalar(LAMP_GAIN);
+        u.uLampPlane.value[slot].set(0, 0, 0, 0);
+        u.uLampWindows.value[slot].set(0, 0, 0, 0);
+        if (lamp.shadow && power > 0.004) casters.push({ slot, x, y, z, key: `film:${i}`, aim: lamp.aim ? { x: lamp.aim[0], y: lamp.aim[1], z: lamp.aim[2] } : { x: 0.01, y: -1, z: 0.02 }, wide: lamp.wide, far: lamp.range + 2 });
+        slot++;
+      });
+      for (; slot < LAMP_SLOTS; slot++) {
+        u.uLamps.value[slot].set(0, 0, 0, 0);
+        u.uLampColors.value[slot].set(0, 0, 0);
+      }
+      flames.end();
+      halos.end();
+      shafts.begin();
+      for (const s of l.shafts) {
+        const on = 1 + BELOW / Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1], s.to[2] - s.from[2]);
+        const past = (i: 0 | 1 | 2): number => s.from[i] + (s.to[i] - s.from[i]) * on;
+        shafts.put({ x: s.from[0], y: s.from[1], z: s.from[2] }, s.wide / 2, { x: past(0), y: past(1), z: past(2) }, (s.wide + (s.ends - s.wide) * on) / 2, ...s.tone);
+      }
+      shafts.end();
+      shafts.show(l.shine, time, camera);
+      const p = post.uniforms;
+      p.uInk.value.set(...l.grade[0]);
+      p.uShade.value.set(...l.grade[1]);
+      p.uMid.value.set(...l.grade[2]);
+      p.uHigh.value.set(...l.grade[3]);
+      p.uBloom.value.x = bloom * l.bloom;
+      return casters;
+    },
+  };
+}
+
+/** What the picture is drawn with for a film: no madness in it, its grade the set's. */
+export function filmFx(fx: FxParams, l: FilmLight): FxParams {
+  return { ...fx, fogNear: l.haze.near, fogFar: l.haze.far, fogAmount: l.haze.most, isolate: true, desaturate: l.graded };
+}

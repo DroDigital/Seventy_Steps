@@ -1,0 +1,137 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { demoShip } from '../tools/demo/assets';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale, story } from '../src/core/i18n';
+import { LANGS } from '../src/data/lang';
+import { ENDING_IDS, ENDINGS } from '../src/data/endings';
+import { lengthOf, lensOf, markAt, sentencesOf, shotAt, type FilmScene } from '../src/data/film';
+import { FILMS } from '../src/data/films';
+import { READ_SECONDS, introRoom } from '../src/data/filmsIntro';
+import { INTRO, NARRATOR } from '../src/data/intro';
+import { SAMPLE_SETS } from '../src/data/samples';
+import { clipOf } from '../src/data/speech';
+
+/** 2026-12-25: the opening and the endings are films (data/film.ts): their plans are held to the words, the recordings and the sounds there are. */
+
+const SCENES = Object.values(FILMS).flatMap((f) => f.scenes);
+const RATES = [44100, 48000, 32000];
+/** Seconds of sound in an MP3 of MPEG 1 or 2, layer III, counted by its frames. */
+function secondsOf(file: string): number {
+  const b = readFileSync(file);
+  let at = b.subarray(0, 3).toString() === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
+  let seconds = 0;
+  while (at + 4 <= b.length) {
+    if (b[at] !== 0xff || (b[at + 1] & 0xe0) !== 0xe0) {
+      at++;
+      continue;
+    }
+    const first = ((b[at + 1] >> 3) & 3) === 3;
+    const kbps = (first ? [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] : [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[b[at + 2] >> 4];
+    const rate = RATES[(b[at + 2] >> 2) & 3] / (first ? 1 : 2);
+    const samples = first ? 1152 : 576;
+    if (!kbps || !rate) break;
+    seconds += samples / rate;
+    at += Math.floor((samples / 8) * ((kbps * 1000) / rate)) + ((b[at + 2] >> 1) & 1);
+  }
+  return seconds;
+}
+
+describe('the films', () => {
+  afterEach(() => setLocale(0));
+
+  it('there is one for the opening and one for every ending', () => {
+    expect(Object.keys(FILMS).sort()).toEqual(['intro', ...ENDING_IDS].sort());
+  });
+
+  it('every shot has a length, and what a scene says, sounds and does falls within it', () => {
+    for (const s of SCENES) {
+      const length = lengthOf(s);
+      for (const shot of s.shots) expect(shot.dur, s.id).toBeGreaterThan(0.8);
+      for (const w of s.words) expect(w.at + w.hold, `${s.id} words at ${w.at}`).toBeLessThanOrEqual(length + 0.5);
+      for (const b of s.beats ?? []) expect(b.at, s.id).toBeLessThan(length);
+      for (const [name, [from]] of Object.entries(s.marks ?? {})) expect(from, `${s.id} ${name}`).toBeLessThan(length);
+    }
+  });
+
+  it('a scene the narrator reads outlasts his reading, as long as his recordings are', () => {
+    INTRO.forEach((card, i) => expect(secondsOf(`public/voice/${clipOf(NARRATOR, card.say)}.mp3`), `card ${i + 1}`).toBeCloseTo(READ_SECONDS[i], 0));
+    for (const room of introRoom()) expect(room).toBeGreaterThan(0);
+  });
+
+  it('every sentence is shown once, in order, in every language', () => {
+    LANGS.forEach((lang, i) => {
+      setLocale(i);
+      for (const text of new Set(SCENES.map((s) => s.text!))) { // (one line may be told over two scenes)
+        const count = sentencesOf(story(text)).length;
+        let next = 0;
+        for (const w of SCENES.filter((s) => s.text === text).flatMap((s) => s.words)) {
+          expect(w.from ?? 0, `${lang.id} "${text}"`).toBe(next);
+          next = w.to ?? count;
+        }
+        expect(next, `${lang.id} "${text}": ${count} sentences`).toBe(count);
+      }
+    });
+  });
+
+  it('an ending shows every one of its closing lines', () => {
+    for (const id of ENDING_IDS) expect([...new Set(FILMS[id].scenes.map((s) => s.text))]).toEqual([...ENDINGS[id].lines]);
+  });
+
+  it('only sounds and loops that exist', () => {
+    for (const s of SCENES)
+      for (const b of s.beats ?? []) {
+        if ('sound' in b) expect(SAMPLE_SETS, `${s.id} ${b.sound}`).toHaveProperty(b.sound);
+        if ('bed' in b && b.bed) expect(existsSync(`public/audio/amb/${b.bed}.mp3`), `${s.id} ${b.bed}`).toBe(true);
+      }
+  });
+
+  it('opens out of the dark and ends in it', () => {
+    for (const f of Object.values(FILMS)) {
+      const fades = (s: FilmScene): string[] => (s.beats ?? []).flatMap((b) => ('fade' in b ? [b.fade] : []));
+      expect(fades(f.scenes[0]), f.id).toContain('clear');
+      expect(fades(f.scenes[f.scenes.length - 1]).pop(), f.id).toBe('black');
+    }
+  });
+});
+
+describe('a shot and its lens (data/film.ts)', () => {
+  const scene: FilmScene = {
+    id: 'x', set: 'train', words: [], marks: { open: [1, 3], struck: [2, 2] },
+    shots: [{ dur: 2, eye: [0, 1, 0], eyeTo: [0, 1, 4], at: [0, 1, 8], fov: 40, fovTo: 30 }, { dur: 3, eye: [5, 1, 0], at: [5, 1, 3], fov: 50, sharp: 1.5, light: 2 }],
+  };
+
+  it('cuts where one ends, and rests in the last', () => {
+    expect(shotAt(scene, 1.99).index).toBe(0);
+    expect(shotAt(scene, 2)).toMatchObject({ index: 1, k: 0 });
+    expect(shotAt(scene, 99)).toMatchObject({ index: 1, k: 1 });
+  });
+
+  it('goes from its first place to its last, sharp at what it looks at unless told', () => {
+    const [from, to] = [lensOf(scene, 0, 0), lensOf(scene, 1.9999, 0)];
+    expect(from.eye[2]).toBeCloseTo(0, 2);
+    expect(from.focus).toBeCloseTo(8, 2);
+    expect(to.eye[2]).toBeCloseTo(4, 1);
+    expect(to.fov).toBeCloseTo(30, 0);
+    expect(lensOf(scene, 3, 0)).toMatchObject({ focus: 1.5, light: 2, open: 1 });
+  });
+
+  it('keeps still under reduced motion but for its own moves', () => {
+    expect(lensOf(scene, 2.4, 0).eye).toEqual(lensOf(scene, 4.1, 0).eye);
+    expect(lensOf(scene, 2.4, 1).eye).not.toEqual(lensOf(scene, 4.1, 1).eye);
+  });
+
+  it('tells how far a mark has gone', () => {
+    expect([markAt(scene, 'open', 0.5), markAt(scene, 'open', 2), markAt(scene, 'open', 9)]).toEqual([0, 0.5, 1]);
+    expect([markAt(scene, 'struck', 1.99), markAt(scene, 'struck', 2), markAt(scene, 'none', 5)]).toEqual([0, 1, 0]);
+  });
+
+  it('cuts a text into its sentences, and not at a shortened title or a pause within one', () => {
+    expect(sentencesOf('Come at once. It is Dr. Armitage. He said... nothing at all!')).toEqual(['Come at once.', 'It is Dr. Armitage.', 'He said... nothing at all!']);
+  });
+
+  it('ships whole with the demo, whose opening it is: every picture, both hands and their licence', () => {
+    const shipped = demoShip('.', new Set()).files;
+    for (const f of readdirSync('public/film')) expect(shipped, f).toContain(`film/${f}`);
+    expect(shipped).toContain('film/LICENSE-hand.txt');
+  });
+});

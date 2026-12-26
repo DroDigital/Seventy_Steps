@@ -1,0 +1,212 @@
+/**
+ * How the people of a film are posed (2026-12-25), where the game has no pose for it: stood with their weight on one leg, sat with both feet on the floor, laid on a back, asleep over a
+ * table. Each is posed afresh every frame from its rest, then bent; a hand is put to a thing after that (filmReach.ts), and what is alive about them is laid over it (filmLife.ts).
+ * Render only.
+ */
+
+import * as THREE from 'three';
+import type { Figure } from '../figures';
+import { pose, type PoseInput } from '../poses';
+import { cadence } from '../stridePhase';
+import type { Actor } from './filmCast';
+import { hold, plant, spot, way } from './filmReach';
+import { NECK } from './necks';
+
+const REST: Omit<PoseInput, 'time'> = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0 };
+
+/** The game's own rest: where every pose here begins. */
+export function rest(a: Actor, time: number, more: Partial<PoseInput> = {}): Figure {
+  pose(a.f, { ...REST, time, weapon: 'none', ...more });
+  lids(a, 0);
+  a.seat = a.bed = undefined;
+  for (const side of ['R', 'L'] as const) a.hands[side].shape('loose');
+  return a.f;
+}
+
+type Turn = readonly [x: number, y?: number, z?: number];
+export const bend = (j: THREE.Object3D | undefined, [x, y = 0, z = 0]: Turn): void => void j?.rotation.set(x, y, z);
+/** Leans joint `j` from where it is toward `t` by `k`. */
+export const lean = (j: THREE.Object3D, [x, y = 0, z = 0]: Turn, k: number): void => void j.rotation.set(j.rotation.x + (x - j.rotation.x) * k, j.rotation.y + (y - j.rotation.y) * k, j.rotation.z + (z - j.rotation.z) * k);
+
+/** The eyes: 0 open, 1 shut. */
+export function lids(a: Actor, shut: number): void {
+  a.shut = shut;
+  if (a.f.skin) a.f.skin.blink = shut; // (the investigator's own)
+  if (a.f.loose?.eyes) a.f.loose.eyes.scale.y = 1 - 0.92 * shut; // (everyone else's: figureModels.ts)
+}
+
+/** Down on one knee with the head bowed, as before a sign (the investigator's own clip: playerPose.ts); `k`: how far down. */
+export const kneel = (a: Actor, time: number, k: number): Figure => rest(a, time, { weapon: 'cane', kneel: k });
+
+/** Straightens what the game's rest bends, so that a pose begins from a body upright and square. */
+function squared(f: Figure): void {
+  f.root.position.set(0, 0, 0);
+  f.root.rotation.set(0, 0, 0);
+  f.body.rotation.set(0, 0, 0);
+  for (const j of [f.torso, f.chest, f.clavL, f.clavR, f.head, f.toeL, f.toeR]) bend(j, [0]);
+}
+
+const SIDES = [['R', -1], ['L', 1]] as const;
+type Limb = readonly [THREE.Object3D, THREE.Object3D, THREE.Object3D];
+export const armOf = (f: Figure, side: 'R' | 'L'): Limb => (side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL]);
+export const legOf = (f: Figure, side: 'R' | 'L'): Limb => (side === 'R' ? [f.legR, f.kneeR, f.footR] : [f.legL, f.kneeL, f.footL]);
+/** The coat's panels go with the thighs (the investigator's coat hangs by itself: playerBody.ts). */
+const skirts = (f: Figure): void => f.skirt.forEach((panel, i) => bend(panel, [Math.max(-1.5, (i % 2 ? f.legL : f.legR).rotation.x * 0.9)]));
+
+export interface Stance {
+  weight?: number; // which leg bears it: -1 the right, 1 the left
+  apart?: number; // metres between the heels
+  before?: number; // how far the free foot is before the other
+  seed?: number;
+}
+
+/** Stood at ease: the weight on one leg and the other knee loose, the shoulders level over tilted hips, the arms hanging from them, the feet staying where they are as the body sways over them. */
+export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before = 0.07, seed = 0 }: Stance = {}): Figure {
+  const f = rest(a, time);
+  squared(f);
+  const sway = 0.16 * Math.sin(time * 0.52 + seed) + 0.09 * Math.sin(time * 0.83 + seed * 2.3);
+  const w = weight * 0.85 + sway;
+  f.body.position.set(0.042 * w, f.hip - 0.022 - 0.004 * Math.sin(time * 1.55 + seed * 2.1), -0.012 + 0.006 * Math.sin(time * 0.61 + seed));
+  bend(f.body, [0.01, -0.05 * weight, 0.045 * w]);
+  bend(f.torso, [0.035, 0.03 * weight, -0.06 * w]);
+  bend(f.chest, [-0.03, 0.035 * weight, 0.022 * w]);
+  bend(f.head, [0.03, 0.02 * weight, 0.01 * w]);
+  for (const [side, s] of SIDES) {
+    const free = s * weight < 0;
+    plant(a, side, s * apart * 0.5, 0, free ? before : -0.015, free ? 0.34 : 0.14);
+    const swing = 0.02 * Math.sin(time * 0.52 + seed - 0.5 + s * 0.4);
+    const [arm, elbow, hand] = armOf(f, side);
+    bend(arm, [0.05 + swing + (free ? -0.05 : 0.02), s * 0.12, s * 0.115 - 0.04 * w]);
+    bend(elbow, [-0.3 - swing * 1.5 - (free ? 0.06 : 0), 0, 0]);
+    bend(hand, [0.02, -s * 0.28, -s * 0.03]);
+  }
+  skirts(f);
+  return f;
+}
+
+const SWING = { arm: 0.24, ahead: 0.03, elbow: 0.2, more: 0.2, late: 0.35 }; // radians: an empty arm's at a walk, a little further ahead than back; the elbow's bend, and how much it gains as it comes forward; how long after the arm
+
+/**
+ * The investigator walking at `pace` metres a second, `gone` metres on his way: his own walk in the world, the one he has with a stick (with nothing in his hand he has none there), but
+ * for his arms, which carry nothing here: they hang from his shoulders and swing against his legs.
+ */
+export function walk(a: Actor, time: number, pace: number, gone: number): Figure {
+  const phase = (gone / pace) * cadence(pace) * 2 * Math.PI; // the right heel comes down at 0
+  const f = rest(a, time, { weapon: 'cane', speed: pace, stride: phase });
+  for (const [side, s] of SIDES) {
+    const [arm, elbow, hand] = armOf(f, side);
+    const back = -s * Math.cos(phase); // 1: as far back as it goes, its own leg ahead
+    const bent = 0.5 - 0.5 * -s * Math.cos(phase - SWING.late);
+    bend(side === 'R' ? f.clavR : f.clavL, [0]);
+    bend(arm, [SWING.arm * back - SWING.ahead, s * 0.12, s * 0.12]);
+    bend(elbow, [-SWING.elbow - SWING.more * bent]);
+    bend(hand, [0.02 - 0.06 * -s * Math.cos(phase - 2 * SWING.late), -s * 0.28, -s * 0.03]);
+  }
+  return f;
+}
+
+export interface Seat {
+  height: number; // of what is sat on, over the floor
+  feet?: readonly [right: readonly [x: number, z: number], left: readonly [x: number, z: number]]; // where they are planted, from under the hips
+  lean?: number; // of the back, forward
+  apart?: number; // the knees
+}
+
+/** Sat with the feet on the floor, the hips over the figure's own place, the hands lying on the thighs. */
+export function sit(a: Actor, time: number, { height, feet = [[-0.13, 0.47], [0.13, 0.4]], lean: over = 0.05, apart = a.coat ? 0.12 : 0.3 }: Seat): Figure {
+  const f = rest(a, time);
+  a.seat = height;
+  squared(f);
+  f.body.position.set(0, height + 0.1, 0);
+  bend(f.body, [-0.06]);
+  bend(f.torso, [over + 0.06, 0.015, 0.012]);
+  bend(f.chest, [0.02]);
+  bend(f.head, [0.02 - over * 0.4]);
+  for (const [i, [side]] of SIDES.entries()) plant(a, side, feet[i][0], 0, feet[i][1], 0.16, 0, [apart, 0.7, 1]);
+  skirts(f);
+  for (const [side] of SIDES) onThigh(a, side);
+  return f;
+}
+
+const SKIRT = 0.128; // a coat's skirt lies so high over the middle of the thigh under it, metres
+
+/** A hand laid on its own thigh, on the coat that lies over it, `down` of the way to the knee. */
+export function onThigh(a: Actor, side: 'R' | 'L', down = 0.62, k = 1, over = SKIRT): void {
+  const { f } = a;
+  const s = side === 'R' ? -1 : 1;
+  const [leg] = legOf(f, side);
+  a.hands[side].shape('rests');
+  hold(a, side, { at: spot(leg, -s * 0.008, -f.thigh * (down + (s > 0 ? 0.07 : 0)), over), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * 0.42, -1, -0.1), elbow: [-0.75, -0.6, -0.4] }, k);
+}
+
+/** Laid on their back, asleep, along the place's -z (the feet at +z, the face up), `on` metres over the floor, the hands folded on the breast or (`straight`) down by the sides. */
+export function lie(a: Actor, time: number, on: number, seed = 0, straight = false): Figure {
+  const f = rest(a, time);
+  squared(f);
+  const b = Math.sin(time * 1.15 + seed * 2.3);
+  f.root.position.set(0, on + 0.13, f.hip);
+  f.root.rotation.set(-Math.PI / 2, 0, 0);
+  a.bed = on;
+  f.body.position.set(0, f.hip, 0);
+  bend(f.torso, [0.015 * b]);
+  bend(f.chest, [-0.03 * b]);
+  bend(f.head, [0.16, 0.16 * Math.sin(seed * 7.1), 0.05 * Math.sin(seed * 3.3)]);
+  for (const [side, s] of SIDES) {
+    const [leg, knee, foot] = legOf(f, side);
+    const loose = s > 0 ? 1 : 0.4;
+    bend(leg, [-0.03 - 0.09 * loose, s * 0.12, s * (0.06 + 0.05 * loose)]);
+    bend(knee, [0.05 + 0.2 * loose]);
+    bend(foot, [0.42, s * 0.3]);
+  }
+  for (const panel of f.skirt) bend(panel, [0.02]);
+  if (straight) {
+    for (const [side, s] of SIDES) {
+      const [arm, elbow, hand] = armOf(f, side);
+      bend(arm, [0.17, 0, s * 0.03]); // (into the mattress, under the blanket)
+      bend(elbow, [-0.04]);
+      bend(hand, [0]);
+    }
+  } else {
+    const on_ = f.chest ?? f.torso;
+    const low = f.chest ? 0.02 : 0.24;
+    hold(a, 'L', { at: spot(on_, -0.03, low, 0.165), palm: way(on_, 0, 0, -1), along: way(on_, -1, 0.12, 0), elbow: [-0.9, -0.4, -0.1] });
+    hold(a, 'R', { at: spot(on_, 0.02, low + 0.05, 0.2), palm: way(on_, 0, 0, -1), along: way(on_, 1, 0.22, 0), elbow: [-0.9, -0.4, -0.1] });
+  }
+  lids(a, 1);
+  return f;
+}
+
+/** Sat at a table `top` metres high, asleep over it: the head down on the one forearm, the other hand lying where it fell. The table is before them. */
+export function slump(a: Actor, time: number, seat: Seat, top: number): Figure {
+  const f = sit(a, time, seat);
+  const b = Math.sin(time * 1.1);
+  bend(f.body, [0.16]);
+  bend(f.torso, [0.56 + 0.012 * b, 0.05, 0.05]);
+  bend(f.chest, [0.2 - 0.02 * b, 0, 0.03]);
+  bend(f.head, [0.2, 0.55, 0.1]);
+  a.hands.R.shape('loose');
+  a.hands.L.shape('flat', 'loose', 0.55);
+  const [x, z] = [a.place.position.x, a.place.position.z];
+  hold(a, 'L', { at: [x - 0.17, top + 0.032, z + 0.57], palm: [0, -1, 0], along: [-1, 0, 0.12], elbow: [-1, -0.2, 0.35] });
+  hold(a, 'R', { at: [x - 0.3, top + 0.03, z + 0.72], palm: [0, -1, 0.1], along: [0.25, 0, 1], elbow: [-1, -0.25, 0.2] });
+  lids(a, 1);
+  return f;
+}
+
+const [W0, L0] = [new THREE.Vector3(), new THREE.Vector3()];
+/** Turns someone to look at a point of the world, by `k`: the back and the ribs take their share of what is to a side, and the head the rest, no further than a neck goes (necks.ts). */
+export function lookAt(a: Actor, x: number, y: number, z: number, k = 1): void {
+  const { head, chest, torso } = a.f;
+  const seen = (): [yaw: number, pitch: number] => {
+    head.parent!.updateWorldMatrix(true, false);
+    L0.set(x, y, z);
+    head.parent!.worldToLocal(L0).sub(W0.copy(head.position)).y -= 0.14;
+    return [Math.atan2(L0.x, L0.z), -Math.atan2(L0.y, Math.hypot(L0.x, L0.z))];
+  };
+  const { clamp } = THREE.MathUtils;
+  torso.rotation.y += clamp(seen()[0] * 0.16, -0.24, 0.24) * k;
+  if (chest) chest.rotation.y += clamp(seen()[0] * 0.3, -0.32, 0.32) * k;
+  const [yaw, pitch] = seen();
+  const turn = clamp(yaw, -NECK.turn, NECK.turn);
+  lean(head, [clamp(pitch, -NECK.nod, NECK.nod), turn, -0.06 * turn], k);
+}

@@ -10,6 +10,7 @@
  */
 
 import { PLAYER_LIGHT } from '../../data/fxTuning';
+import { FIGURE_GRAIN, GRAIN, GRAIN_SLOPE } from '../../data/filmMatter';
 
 const N = (v: number): string => v.toFixed(4);
 
@@ -30,15 +31,40 @@ export const PLAYER_SHADE_PLACE = /* glsl */ `
 `;
 
 export const PLAYER_SHADE_FRAG = /* glsl */ `
+#if defined(FILM) && defined(FITTED_FIGURE)
+// A painted body as a film's lens comes close to it (2026-12-25): its page has a few dozen colours, and a cheek goes from light to dark by four of them. Each place takes the
+// mean of what lies about it that is within a step or so of its own colour, so that the steps are lost and the eyes, the seams and the edges of things are not.
+vec3 filmPaint(vec2 uv, vec2 gx, vec2 gy) {
+  vec3 own = textureGrad(uMap, uv, gx, gy).rgb;
+  vec2 texel = 1.0 / vec2(textureSize(uMap, 0));
+  vec4 sum = vec4(own, 1.0);
+  for (int i = 0; i < 16; i++) {
+    float a = float(i) * 2.399963;
+    vec3 c = textureGrad(uMap, uv + vec2(cos(a), sin(a)) * texel * 5.0 * sqrt((float(i) + 0.5) / 16.0), gx, gy).rgb;
+    sum += vec4(c, 1.0) * smoothstep(0.27, 0.11, distance(c, own));
+  }
+  return mix(sum.rgb / sum.a, own, 0.5); // (and half of the brush is left: skin with none of it is wax)
+}
+#endif
 #ifdef FIGURE_LIT
 #define TINT_GIVEN
+#ifdef FILM
+#define PLAYER_LAMPS ${N(PLAYER_LIGHT.filmed[0])}, ${N(PLAYER_LIGHT.filmed[1])}
+#else
 #define PLAYER_LAMPS ${N(PLAYER_LIGHT.lamps[0])}, ${N(PLAYER_LIGHT.lamps[1])}
+#endif
 #define PLAYER_SHOULDER ${N(PLAYER_LIGHT.shoulder)}
 #define PLAYER_BOUNCE ${N(PLAYER_LIGHT.bounce)}
 #define PLAYER_POWER ${N(PLAYER_LIGHT.power[0])}, ${N(PLAYER_LIGHT.power[1])}
 #define PLAYER_GLOSS ${N(PLAYER_LIGHT.gloss)}
 #define PLAYER_METAL ${N(PLAYER_LIGHT.metal[0])}, ${N(PLAYER_LIGHT.metal[1])}
 #define PLAYER_GLINT ${N(PLAYER_LIGHT.glint)}
+#define GRAIN_SKIN ${N(1 / GRAIN.skin.metres)}
+#define GRAIN_SKIN_LAID ${N(FIGURE_GRAIN.skin[0] * GRAIN_SLOPE)}
+#define GRAIN_SKIN_TONE ${N(FIGURE_GRAIN.skin[1])}
+#define GRAIN_CLOTH ${N(1 / GRAIN.twill.metres)}
+#define GRAIN_CLOTH_LAID ${N(FIGURE_GRAIN.cloth[0] * GRAIN_SLOPE)}
+#define GRAIN_CLOTH_TONE ${N(FIGURE_GRAIN.cloth[1])}
 vec3 vLight;
 vec3 vMoon;
 vec3 vGlow; // (found at the pixel: gouraud, in lit())
@@ -68,6 +94,9 @@ vec3 figureForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, out vec2 gloss) {
 #ifdef FIGURE_FORM
   vec4 form = textureGrad(uForm, uv, gx, gy);
   vec3 way = form.xyz * 2.0 - 1.0;
+#ifdef FORM_MIRRORED
+  way.x = -way.x; // (a left hand is the right one in a mirror: render/film/filmHands.ts)
+#endif
   float agree = clamp(length(way), 0.05, 1.0);
   vec3 x = normalize(vFormX), y = normalize(vFormY);
   float power = mix(PLAYER_POWER, form.a * form.a);
@@ -78,6 +107,36 @@ vec3 figureForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, out vec2 gloss) {
   return n;
 #endif
 }
+
+#ifdef FIGURE_GRAIN
+// 2026-12-26: what someone's skin and cloth are from a hand's breadth (tools/film/grain.py: uMap3 the pores of a skin, uMap4 the twill of a coat), laid on them from three sides as
+// they were made. Bends \`n\` by it, and gives how much lighter or darker it is there. Hair, and what is lacquered or metal, has none.
+vec3 reliefGradient(vec3 n, vec2 gx, vec2 gy, vec3 dpx, vec3 dpy, vec2 s); // (shaders/relief.ts)
+float figureGrain(inout vec3 n, vec3 painted, float gloss, vec3 dpx, vec3 dpy) {
+  vec3 bx = dFdx(vBind), by = dFdy(vBind);
+  vec3 side = pow(abs(normalize(cross(bx, by) + 1e-9)), vec3(5.0));
+  side /= side.x + side.y + side.z;
+  float most = max(painted.r, 0.01);
+  float drawn = (painted.r - painted.b) / most;
+  float flesh = smoothstep(0.1, 0.2, drawn) * smoothstep(0.62, 0.5, drawn) * smoothstep(0.3, 0.42, painted.r) * smoothstep(0.52, 0.62, painted.g / most);
+  float cloth = (1.0 - flesh) * smoothstep(1.52, 1.48, vBind.y) * (1.0 - smoothstep(0.42, 0.58, gloss));
+  flesh *= smoothstep(1.44, 1.48, vBind.y);
+  if (flesh + cloth < 0.01) return 1.0;
+  vec3 bent = vec3(0.0);
+  float tone = 0.0;
+  for (int k = 0; k < 3; k++) {
+    if (side[k] < 0.03) continue;
+    vec2 at = k == 0 ? vBind.zy : k == 1 ? vBind.xz : vBind.xy;
+    vec2 ax = k == 0 ? bx.zy : k == 1 ? bx.xz : bx.xy, ay = k == 0 ? by.zy : k == 1 ? by.xz : by.xy;
+    vec3 g = (textureGrad(uMap3, at * GRAIN_SKIN, ax * GRAIN_SKIN, ay * GRAIN_SKIN).rgb * 2.0 - 1.004) * vec3(vec2(GRAIN_SKIN_LAID), GRAIN_SKIN_TONE) * flesh
+           + (textureGrad(uMap4, at * GRAIN_CLOTH, ax * GRAIN_CLOTH, ay * GRAIN_CLOTH).rgb * 2.0 - 1.004) * vec3(vec2(GRAIN_CLOTH_LAID), GRAIN_CLOTH_TONE) * cloth;
+    bent += side[k] * reliefGradient(n, ax, ay, dpx, dpy, g.xy);
+    tone += side[k] * g.z;
+  }
+  n = normalize(n - bent);
+  return max(1.0 + tone, 0.0);
+}
+#endif
 
 // What he carries shares one drawn pattern to a part, wood's or cloth's: what is lacquered or metal shows none of it.
 vec3 plainMetal(vec3 tex) {
