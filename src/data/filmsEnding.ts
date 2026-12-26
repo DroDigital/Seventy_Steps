@@ -48,7 +48,7 @@ const GATE = (): FilmScene => ({
   marks: { light: [6.2, 10.4] },
   shots: [
     { dur: 5.0, eye: [1.9, 0.75, 4.4], eyeTo: [1.5, 1.05, 1.0], at: [-0.1, 1.5, -4], atTo: [-0.1, 1.6, -9], fov: 50, fovTo: 46, sharp: 3.1, sharpTo: 4.4, open: 0.6 },
-    { dur: 5.4, eye: [1.5, 3.0, 1.2], eyeTo: [0.9, 5.2, 6.4], at: [0, 1.1, -8], atTo: [0, 2.6, -24], fov: 50, fovTo: 58 },
+    { dur: 5.4, eye: [1.5, 3.0, 1.2], eyeTo: [0.9, 5.2, 6.4], at: [0, 1.1, -8], atTo: [0, 2.6, -24], fov: 50, fovTo: 58, sharp: 4.8, sharpTo: 15, open: 0.4 },
   ],
   beats: [{ ...CLEAR, secs: 2 }, { at: 0, bed: 'wind_ghost', gain: 0.4 }, { at: 0.8, sound: 'choral', gain: 0.6 }, { at: 6, sound: 'choral', gain: 0.6, pitch: 1.12 }, { at: 8.6, fade: 'white', secs: 1.7 }],
 });
