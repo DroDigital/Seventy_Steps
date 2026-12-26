@@ -1,4 +1,4 @@
-/** The camera's three looks, including size-aware framing for Classic's locks. */
+/** The camera's two looks, including size-aware framing for Classic's locks. */
 
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
@@ -137,11 +137,11 @@ function up(rig: CameraRig, pivot: V3, p: V3): number {
 }
 
 describe('the setting', () => {
-  it('names a look for each value, Classic for the default and Tight shoulder for what is out of range', () => {
-    expect(CAMERA_MODE_IDS.map((_, i) => cameraModeOf(i))).toEqual(['classic', 'hero', 'shoulder']);
-    expect(cameraModeOf(SETTINGS.camera[3])).toBe('classic');
-    expect(cameraModeOf(-4)).toBe('classic');
-    expect(cameraModeOf(99)).toBe('shoulder');
+  it('names a look for each value: the one over the shoulder is the default, and Classic is the other', () => {
+    expect(CAMERA_MODE_IDS.map((_, i) => cameraModeOf(i))).toEqual(['shoulder', 'classic']);
+    expect(cameraModeOf(SETTINGS.camera[3])).toBe('shoulder');
+    expect(cameraModeOf(-4)).toBe('shoulder');
+    expect(cameraModeOf(99)).toBe('classic');
     expect(SETTINGS.camera[1]).toBe(CAMERA_MODE_IDS.length - 1);
   });
 
@@ -211,10 +211,21 @@ describe('Classic', () => {
   });
 });
 
+describe('over the shoulder, the default', () => {
+  it('keeps its own short boom on a lock, with a person and the investigator both in the picture', () => {
+    const tune = CAMERA_MODES.shoulder;
+    const pivot = v3(0, tune.pivotHeight, 0);
+    const rig = createCameraRig(0, 'shoulder');
+    run(rig, 400, pivot, { feet: v3(0, 0, 5), height: 1.8 });
+    expect([rig.lead, rig.rise, rig.reach, rig.fov]).toEqual([0, 0, tune.distance, tune.fov]);
+    for (const p of [v3(0, 0, 5), v3(0, 1.8, 5), v3(0, 1.8, 0)]) expect(seen(rig, pivot, p), JSON.stringify(p)).toBe(true);
+  });
+});
+
 describe('the looks that frame a foe', () => {
   const colossus: Frame = { feet: v3(0, 0, 8), height: 14 };
   const person: Frame = { feet: v3(0, 0, 5), height: 1.8 };
-  const looks: CameraMode[] = ['hero'];
+  const looks: CameraMode[] = ['classic'];
 
   for (const mode of looks) {
     const tune = CAMERA_MODES[mode];
@@ -223,7 +234,7 @@ describe('the looks that frame a foe', () => {
     it(`${mode}: stands back and takes in all of a colossus`, () => {
       const rig = createCameraRig(0, mode);
       run(rig, 400, pivot, colossus);
-      expect(rig.lead).toBeCloseTo(4, 0); // half the way to it
+      expect(rig.lead).toBeCloseTo(8 * tune.frame!.lead, 1); // its share of the way to it
       expect(rig.rise).toBeGreaterThan(2); // up toward its middle
       expect(horizontal(rig.pos, pivot)).toBeGreaterThan(CAMERA.distance * 1.6);
       const top = v3(0, 14, 8);
@@ -278,12 +289,12 @@ describe('the looks that frame a foe', () => {
   }
 
   it('a talk, a rig driven: no frame is asked of them (the frame comes only with a lock)', () => {
-    const rig = createCameraRig(0, 'hero');
-    for (let i = 0; i < 300; i++) stepCamera(rig, { ...still, pivot: v3(0, 1.05, 0), focus: { x: 0, y: 1.5, z: 4 } }, open, 1 / 60);
+    const rig = createCameraRig(0, 'classic');
+    for (let i = 0; i < 300; i++) stepCamera(rig, { ...still, pivot: v3(0, CAMERA_MODES.classic.pivotHeight, 0), focus: { x: 0, y: 1.5, z: 4 } }, open, 1 / 60);
     expect([rig.lead, rig.rise]).toEqual([0, 0]);
   });
 
-  it.each(['classic', 'hero'] as const)('%s: a wall stops the anchor short, as it stops the boom', (mode) => {
+  it.each(looks)('%s: a wall stops the anchor short, as it stops the boom', (mode) => {
     const w = createArenaWorld();
     const rig = createCameraRig(0, mode);
     const pivot = v3(-8, CAMERA_MODES[mode].pivotHeight, -2); // the pillar at (-8, 1) is between it and a foe beyond
@@ -295,7 +306,7 @@ describe('the looks that frame a foe', () => {
 describe('a giant: its top and the investigator in the picture together (round 104)', () => {
   // Framed as 24 m before, Cthulhu's (40 m) top fell out of the picture, and the investigator's feet with it. The investigator
   // stands at a giant's body's edge, about 12 m off or more, so the cases are 14 m off.
-  for (const mode of ['classic', 'hero'] as const) {
+  for (const mode of ['classic'] as const) {
     for (const height of [24, 30, 40]) {
       it(`${mode}: a ${height} m horror is seen whole, with the investigator's feet and head`, () => {
         const pivot = v3(0, CAMERA_MODES[mode].pivotHeight, 0);
@@ -335,10 +346,10 @@ describe('fitting a foe in the lens', () => {
   });
 
   it('widens the lens as a framed foe comes near, so the whole of it stays in the picture', () => {
-    const tune = CAMERA_MODES.hero;
+    const tune = CAMERA_MODES.classic;
     const pivot = v3(0, tune.pivotHeight, 0);
     for (const gap of [10, 5, 3]) {
-      const rig = createCameraRig(0, 'hero');
+      const rig = createCameraRig(0, 'classic');
       const foe: Frame = { feet: v3(0, 0, gap), height: 14 };
       run(rig, 500, pivot, foe);
       expect(seen(rig, pivot, v3(0, 14, gap), 1), `${gap} m`).toBe(true);
@@ -354,8 +365,8 @@ describe('changing the look', () => {
     rig.pitch = 0.9;
     setCameraMode(rig, 'classic');
     expect(rig.pitch).toBe(0.9);
-    setCameraMode(rig, 'hero');
-    expect([rig.mode, rig.pitch, rig.prevPitch, rig.dist, rig.reach, rig.fov, rig.yaw]).toEqual(['hero', CAMERA_MODES.hero.pitch, CAMERA_MODES.hero.pitch, 4.4, 4.4, 76, rig.yaw]);
+    setCameraMode(rig, 'shoulder');
+    expect([rig.mode, rig.pitch, rig.prevPitch, rig.dist, rig.reach, rig.fov, rig.yaw]).toEqual(['shoulder', CAMERA_MODES.shoulder.pitch, CAMERA_MODES.shoulder.pitch, 3, 3, 60, rig.yaw]);
     expect(rig.yaw).toBeCloseTo(1, 1);
   });
 
@@ -381,14 +392,12 @@ describe('what the game gives the camera', () => {
     expect(size('edward_hutchinson')).toBeLessThan(3);
   });
 
-  it('a lock held in the game is framed in Low hero and Classic', () => {
-    for (const mode of ['hero', 'classic'] as const) {
-      const { g, deepOne } = scriptedGame();
-      setCameraMode(g.camera, mode);
-      setLock(g, deepOne);
-      steps(g, 240);
-      expect(g.camera.lead, mode).toBeGreaterThan(0.5);
-    }
+  it('a lock held in the game is framed in Classic', () => {
+    const { g, deepOne } = scriptedGame();
+    setCameraMode(g.camera, 'classic');
+    setLock(g, deepOne);
+    steps(g, 240);
+    expect(g.camera.lead).toBeGreaterThan(0.5);
   });
 
   it('keeps the world\'s clear zone and the listener within reach of the investigator when the boom runs long', () => {

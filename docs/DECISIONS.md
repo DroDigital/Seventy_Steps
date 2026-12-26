@@ -8029,3 +8029,16 @@ Asked for: "continue with the rebalance".
   broke (Cthulhu's row for the seventh journey is a second longer: in one of its fights a thing thrown had been taking one). A trap's blow and the sky's still take one: they are no one's fire, and were not in question.
 - **The map draws what is in view, and the ground at its middle first.** Every region known had been queued in the realm's order, so with all of the waking world known Vermont came last: 17 to 19 s blank underfoot on this
   machine, now 1. The first painting takes 70 ms where it took 110; what is left is mostly the vellum's own grain, made once. The finished maps are the same to the pixel.
+
+## 2026-12-26, the camera's looks are two (asked: "remove the "low hero" camera option, make the "tight shoulder" the default but name it "Default"")
+
+- **Low hero is gone, and Tight shoulder is the default, called Default** (Standard, Par défaut, Predeterminada). Its numbers are as they were, and its id in the code stays `shoulder`. The menu has Default, then Classic, so
+  `SETTINGS.camera` is 0 or 1; the menu's two pictures (`public/plates/set_camera_*`) are renumbered with them.
+- **A camera saved before this goes to the default once** (settings version 25). Every save of the settings keeps the camera, chosen or not, so a Classic chosen cannot be told from one never touched: the way the picture's, the
+  sound's and the typeface's earlier defaults were moved. A choice of Low hero goes there too. The step of version 21 (the Long lens) is covered by it and is taken out.
+- **`createCameraRig` still starts from Classic**, so the simulation, its bots and its audits are what they were; `main.ts` takes up the setting's look.
+- **Not changed, and worth knowing:** the look over the shoulder does not frame a lock (round 77), and it is now what most see. A foe up to about 9 m is seen whole. Of a giant of 30 to 40 m (Azathoth, Cthulhu) the
+  picture holds the lowest 11 m from 6 m off, and 16 m from 14 m off, where Classic holds the whole.
+- The tools that take the menus' plates hold Classic themselves now (`menu_plates.mjs`, `realm_plates.mjs`): their views were chosen through it.
+- **The Intel Mac app has fifteen minutes to start under Rosetta on GitHub's runner, not ten** (`release-builds.yml`). It passed in 153 to 556 s over 22 runs, and this change's own run was cut off at 600 s some fifteen seconds short of its
+  title, by the marks its log shares with the runs that passed. It must still reach the title.
