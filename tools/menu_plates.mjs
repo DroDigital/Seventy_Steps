@@ -1,7 +1,7 @@
 /**
  * The menus' other plates (2026-12-23, asked for: every menu made to look better), beside the realms' (tools/realm_plates.mjs): the two
  * mounts before the coach house, for the Elder Sign's Mounts tab, and what a setting changes, seen in the game itself, for the Settings page
- * (the camera's three looks, the surface relief on and off, a failing mind's effects on and off). Needs Playwright with a Chromium
+ * (the camera's two looks, the surface relief on and off, a failing mind's effects on and off). Needs Playwright with a Chromium
  * (`PLAYWRIGHT_MODULE`) and the dev server running (`npm run dev`); then `python3 -I tools/realm_plates.py <out dir>` packs them into public/plates.
  *
  *   node tools/menu_plates.mjs <out dir> mounts|settings [name ...] [--url http://127.0.0.1:5173]
@@ -39,7 +39,6 @@ if (what === 'mounts') {
   const VIEWS = {
     set_camera_0: { ...ROAD, settings: { camera: 0 } },
     set_camera_1: { ...ROAD, settings: { camera: 1 } },
-    set_camera_2: { ...ROAD, settings: { camera: 2 } },
     set_relief_0: { ...ROAD, cam: 0.5, pitch: 0.62, crop: [160, 150], settings: { relief: 0 } },
     set_relief_1: { ...ROAD, cam: 0.5, pitch: 0.62, crop: [160, 150], settings: { relief: 1 } },
     set_fx_0: { ...ROAD, cam: 0.25, pitch: 0.02, mind: 6, settings: { fxCap: 0 } },
@@ -73,7 +72,8 @@ if (what === 'mounts') {
       const { teleport, signPlace, discover } = await import('/src/systems/checkpoints.ts');
       const sign = signPlace(view.sign);
       discover(g, view.sign);
-      Object.assign(window.settings, { fxCap: 0, relief: 1, camera: 0 }, view.settings);
+      // (seen through Classic, unless the view is of a look: what the crops and pitches above were chosen in)
+      Object.assign(window.settings, { fxCap: 0, relief: 1, camera: 1 }, view.settings);
       const dir = Math.atan2(sign.x - sign.rest.x, sign.z - sign.rest.z) + Math.PI + (view.bear ?? 0);
       const [x, z] = [sign.rest.x + Math.sin(dir) * view.dist, sign.rest.z + Math.cos(dir) * view.dist];
       teleport(g, { x, z, yaw: dir + (view.turn ?? 0) });

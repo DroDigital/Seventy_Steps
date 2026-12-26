@@ -74,20 +74,6 @@ describe('settings', () => {
     expect(clampSetting('volume', '0.5')).toBe(SETTINGS.volume[3]);
   });
 
-  it('moves a camera look saved before the Long lens was taken out: Long lens to Classic, Tight shoulder to its new place, the rest kept', () => {
-    const saved = (camera: number, v: number) => JSON.stringify({ camera, v });
-    expect(parseSettings(saved(2, 19)).camera).toBe(0); // Long lens: Classic
-    expect(parseSettings(saved(3, 19)).camera).toBe(2); // Tight shoulder
-    expect(parseSettings(saved(1, 19)).camera).toBe(1); // Low hero
-    expect(parseSettings(saved(0, 18)).camera).toBe(0); // the original Classic choice is preserved
-    expect(parseSettings(saved(2, 20)).camera).toBe(0); // round 82's numbering: 2 was the Long lens
-    expect(parseSettings(saved(2, 21)).camera).toBe(2); // this version's own 2 is Tight shoulder
-    expect(SETTINGS.camera[1]).toBe(2);
-    const store = memoryStore();
-    storeSettings(store, { ...defaultSettings(), camera: 2 });
-    expect(loadSettings(store).camera).toBe(2); // kept as it was stored
-  });
-
   it('a broken, partial or hostile entry parses to sane settings', () => {
     expect(parseSettings(null)).toEqual(defaultSettings());
     expect(parseSettings('{not json')).toEqual(defaultSettings());
@@ -131,7 +117,7 @@ describe('settings', () => {
     for (const resolution of HIGH_RESOLUTIONS) {
       expect(clampSetting('resolution', resolution)).toBe(resolution);
       storeSettings(store, { ...defaultSettings(), resolution });
-      expect(JSON.parse(store.getItem(SETTINGS_KEY)!).v).toBe(24);
+      expect(JSON.parse(store.getItem(SETTINGS_KEY)!).v).toBe(25);
       expect(loadSettings(store).resolution).toBe(resolution);
     }
     expect(clampSetting('resolution', 99)).toBe(2.4);
@@ -186,20 +172,16 @@ describe('settings', () => {
     expect(parseSettings(JSON.stringify({ ...round59, resolution: 1.6, v: 17 })).resolution).toBe(1.6); // 17's choice of picture is still its own
   });
 
-  it('defaults to Classic while preserving saved camera choices', () => {
-    const camera = (o: object, v: number) => parseSettings(JSON.stringify({ ...defaultSettings(), ...o, v })).camera;
+  it('opens over the shoulder, moves whatever camera was kept before to it once, and keeps a choice made since', () => {
+    const camera = (kept: number, v: number) => parseSettings(JSON.stringify({ ...defaultSettings(), camera: kept, v })).camera;
     expect(defaultSettings().camera).toBe(0);
-    expect(parseSettings(null).camera).toBe(0);
-    expect(parseSettings(JSON.stringify({ volume: 0.5, v: 19 })).camera).toBe(0);
-    for (const version of [19, 20]) {
-      expect(camera({ camera: 0 }, version)).toBe(0);
-      expect(camera({ camera: 1 }, version)).toBe(1);
-      expect(camera({ camera: 2 }, version)).toBe(0); // removed Long lens
-      expect(camera({ camera: 3 }, version)).toBe(2); // Tight shoulder's new index
-    }
-    for (const choice of [0, 1, 2]) expect(camera({ camera: choice }, 21)).toBe(choice);
+    expect(SETTINGS.camera[1]).toBe(1);
+    // Classic (0: the default before, kept by every save), Low hero (1), the Long lens or the one over the shoulder (2, by the version), that one before 21 (3)
+    for (const v of [19, 20, 21, 24]) for (const kept of [0, 1, 2, 3]) expect(camera(kept, v), `${kept} at ${v}`).toBe(0);
     const store = memoryStore();
-    storeSettings(store, { ...defaultSettings(), camera: 1 });
-    expect(loadSettings(store).camera).toBe(1);
+    for (const choice of [0, 1]) {
+      storeSettings(store, { ...defaultSettings(), camera: choice });
+      expect(loadSettings(store).camera).toBe(choice);
+    }
   });
 });

@@ -1,18 +1,18 @@
 /**
- * The gameplay camera's three looks (Settings › Play). Classic is the default: a little lower, further back and narrower than the original
- * (2026-11-27), so the land ahead and the skyline fill the picture rather than the paving at the investigator's feet, and he stands a little
- * left of the middle.
- * Low hero hangs lower and closer behind the shoulder with a wider lens. Tight shoulder hangs close and over the shoulder.
- * Classic and Low hero frame locked foes by size, moving the lens back and aiming between the investigator and the foe (a tall one at the
- * middle of the band from the investigator's feet to its top, round 104).
+ * The gameplay camera's two looks (Settings › Play). `shoulder`, called Default there, hangs close and over the shoulder (it was Tight
+ * shoulder until 2026-12-26).
+ * Classic, the default before it, is a little lower, further back and narrower than the original (2026-11-27), so the land ahead and the
+ * skyline fill the picture rather than the paving at the investigator's feet, and he stands a little left of the middle.
+ * Classic frames locked foes by size, moving the lens back and aiming between the investigator and the foe (a tall one at the middle of the
+ * band from the investigator's feet to its top, round 104).
  * Every boom stays on the line the picture looks along (`rig.yaw`), which the sticks, the lock, the hurt edge and the minimap read.
  */
 
 import { CAMERA, RENDER } from './tuning';
 
-export type CameraMode = 'classic' | 'hero' | 'shoulder';
-/** In the order of the setting's values: 0 is Classic, the default, 1 Low hero, and 2 Tight shoulder. */
-export const CAMERA_MODE_IDS: readonly CameraMode[] = ['classic', 'hero', 'shoulder'];
+export type CameraMode = 'shoulder' | 'classic';
+/** In the order of the setting's values: 0 is the one over the shoulder, the default, and 1 Classic. */
+export const CAMERA_MODE_IDS: readonly CameraMode[] = ['shoulder', 'classic'];
 
 /** How a locked-on foe is framed: its height `H` in metres (clamped to `height`) sets everything. */
 export interface FrameTuning {
@@ -84,32 +84,6 @@ export const CAMERA_MODES: Record<CameraMode, CameraTuning> = {
       fovMost: 72,
     },
   },
-  hero: {
-    ...BASE,
-    pivotHeight: 1.05, // the figure's chest: the horizon sits near the middle of the picture
-    distance: 4.4,
-    mountDistance: 8,
-    shoulder: 0.75,
-    pitch: 0.04,
-    lockPitch: 0.04,
-    lockLift: 0.1,
-    lockPitchMax: 0.3,
-    easeOut: 6,
-    fov: 76,
-    frame: {
-      follow: 2.5,
-      height: [1.6, 40],
-      lead: 0.5,
-      leadMax: 9,
-      back: [2.4, 0.6, 4.4, 20], // round 104: as Classic's, for a giant (was 12)
-      aim: [0.42, 1.5, 9],
-      lensUp: [0.65, 0.22, 0.75, 3.45],
-      pitchMost: 0.35,
-      tall: [3, 14],
-      fovTall: 62,
-      fovMost: 80,
-    },
-  },
   shoulder: {
     ...BASE,
     pivotHeight: 1.45,
@@ -125,5 +99,5 @@ export const CAMERA_MODES: Record<CameraMode, CameraTuning> = {
   },
 };
 
-/** The look a setting's value names (0: Classic, the default; 1: Low hero). */
+/** The look a setting's value names (0: over the shoulder, the default; 1: Classic). */
 export const cameraModeOf = (setting: number): CameraMode => CAMERA_MODE_IDS[Math.min(CAMERA_MODE_IDS.length - 1, Math.max(0, Math.round(setting)))]!;

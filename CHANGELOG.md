@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **The camera comes in close.** The view over the shoulder is the default now, and is called that in Settings › Play › Camera; it was Tight shoulder. Classic is still there. Low hero is gone. Whatever you had goes to the new default once: choose Classic again if you liked it.
 - **Easier, most of all in the first hours.** The last rebalance made the game too hard, above all early on. Ordinary enemies and the horrors hit less hard and many have less health: the university, Arkham and their first bosses the most, the last gods a little. What a dodge used to be caught by (the second blow of a string, a burst's edge) hurts less, so dodging pays. Trading blows without ever dodging still loses nearly every fight, and Azathoth is still the hardest.
 - **Fewer enemies at once.** Dungeons, camps and guarded places held crowds. There are never more than two in a corridor or on a stair, or three in a hall, and there is a quiet room after every two that are held. In the open a fight no longer draws in the next camp and the one after it. In all about one enemy in seven is gone, and no place that was guarded stands empty.
 - **The Mi-Go come within reach.** On Yuggoth they hung so high that a cane found them one time in four. They hover lower now.
