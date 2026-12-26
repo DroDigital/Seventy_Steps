@@ -53,8 +53,8 @@ export const FIRST_MOVES = {
     ephraim_knock: own('combo', { windup: 18, power: 0.55, arc: [20, -20], follow: 'ephraim_knock_2', by: 'handR' }, 'Three knocks of her knuckles, a pause, then her nails twice. Guard the knocks; roll the claws that follow.'),
     ephraim_knock_2: link('combo_2', { windup: 23, power: 0.55, arc: [-20, 20], follow: 'ephraim_knock_3', by: 'handL' }),
     ephraim_knock_3: link('combo_2', { windup: 23, power: 0.55, arc: [20, -20], recovery: 24, follow: 'ephraim_knock_4', by: 'handR' }), // (2026-12-25, the rebalance: both windups 12, paced to 18, to 23. A knock came before a roll out of the last was over: nobody could roll them both)
-    ephraim_knock_4: link('combo_2', { windup: 24, power: 0.7, arc: [0, 0], reach: 1.5, follow: 'ephraim_knock_5', by: 'handL' }), // the nails: "it's tugging—from beyond—knocking—clawing"
-    ephraim_knock_5: link('combo_3', { windup: 32, radius: 0.9, lunge: 1, by: 'handR' }), // (2026-12-25, the rebalance: windup 14, paced to 26, to 32; radius 0.8 to 0.9, the hand spread)
+    ephraim_knock_4: link('combo_2', { windup: 24, power: 0.55, arc: [0, 0], reach: 1.5, follow: 'ephraim_knock_5', by: 'handL' }), // the nails: "it's tugging—from beyond—knocking—clawing" (2026-12-25, eased after it was played: power 0.7 to 0.55, what catches a dodge weighs less)
+    ephraim_knock_5: link('combo_3', { power: 0.55, timed: 1.5, windup: 32, radius: 0.9, lunge: 1, by: 'handR' }), // (2026-12-25, the rebalance: windup 14, paced to 26, to 32; radius 0.8 to 0.9, the hand spread) (2026-12-25, eased after it was played: power 1.5 to 0.55, what catches a dodge weighs less)
     ephraim_drawn: own('vortex', { windup: 28, active: 48, pull: { speed: 2.4, range: 10 }, follow: 'ephraim_drawn_out', by: 'handR' }, 'The soul is drawn out of the body toward him. Run out of the pull, then roll as it breaks.'), // "certain motions of her right hand"
     ephraim_drawn_out: link('vortex_burst', { windup: 10, radius: 3.4, by: 'chest' }), // "through the whole body there passed a shivering motion"
   },
@@ -90,7 +90,7 @@ export const FIRST_MOVES = {
     hound_dive: own('dive', { windup: 56, aloft: [6, 52], lunge: 7, power: 1.3, by: 'fore' }, "Its web-wings whir it up past any blade's reach, and it drops on you. A shot brings it down; else roll as it falls."), // (2026-12-04, asked: "shouldn't the hound ... have at least 1 flying attack": "the stealthy whirring and flapping of those accursed web-wings")
     hound_maul: own('combo', { arc: [60, -60], follow: 'hound_maul_2', by: 'foreR' }, 'Claw, claw, and the jaws. Guard the claws; roll the bite.'),
     hound_maul_2: link('combo_2', { arc: [-60, 60], follow: 'hound_maul_3', by: 'foreL' }),
-    hound_maul_3: link('combo_3', { windup: 28, reach: 1.3, radius: 0.6, lunge: 2, by: 'jaw' }),
+    hound_maul_3: link('combo_3', { power: 0.9, timed: 1.5, windup: 28, reach: 1.3, radius: 0.6, lunge: 2, by: 'jaw' }), // (2026-12-25, eased after it was played: power 1.5 to 0.9, what catches a dodge weighs less)
     hound_bay: own('roar', { windup: 32, active: 18, range: [0, 18], sanity: 1.2, by: 'head', from: 'mouth' }, 'The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.'),
   },
   the_unnamable: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §8, "Decided" 6-7: no tentacles; the lash is the threshing, the boards are falling bricks and plaster, the maw ends in the horns. Every number is as it was: each blow is given the part that does it, and that part alone is seen, as it strikes)
@@ -119,7 +119,7 @@ export const FIRST_MOVES = {
     haunter_talon: own('grab', { reach: 1.1, height: 0.9, by: 'mass' }, 'Its blackness comes down over you, its wings closing about you, hot. A guard will not hold it: roll.'), // "a hot, searing blast beat down against him"
     haunter_snuff: own('darkness', { windup: 30, follow: 'haunter_plunge', by: 'wingL' }, 'It puts out the light and drops out of the dark at once. Roll the moment the light dies.'), // "A rising wind blew out most of the candles"
     haunter_plunge: link('dive', { windup: 20, lunge: 3.5, radius: 0.8, power: 0.6, by: 'mass' }),
-    haunter_foetor: own('toxic_cloud', { windup: 40, rest: 300, cloud: { count: 1, radius: 2.2, life: 240, drift: 0.5, power: 0.125, over: true, look: 'miasma' }, by: 'mass', from: 'mouth' }, 'Its foetor wells out of it and sinks over the floor. Walk out of it, and keep out until it thins.'), // "an utterly unbearable foetor welled forth from the unseen heights, choking and sickening the trembling watchers"
+    haunter_foetor: own('toxic_cloud', { windup: 40, rest: 300, cloud: { count: 1, radius: 2.2, life: 240, drift: 0.5, power: 0.12, over: true, look: 'miasma' }, by: 'mass', from: 'mouth' }, 'Its foetor wells out of it and sinks over the floor. Walk out of it, and keep out until it thins.'), // "an utterly unbearable foetor welled forth from the unseen heights, choking and sickening the trembling watchers" (2026-12-25, eased after it was played: the cloud 0.125 to 0.12, so that all of it still weighs no more than one whole blow)
     haunter_wingbeat: own('wind_push', { windup: 28, arc: [70, -70], push: 4, power: 0.5, by: 'wings' }, 'Its wings drive you back into the dark. Guard, and keep to the light.'), // "the air trembled with a vibration as of flapping wings"
     haunter_eclipse: own('closing_walls', { marks: { radius: 1.6, stagger: 2 }, by: 'mass', from: 'core' }, "The dark runs round the steeple's walls, fast. Come in toward it until the fuse has passed."), // "a great spreading blur of denser blackness"
   },

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { HEFT } from '../src/data/heft';
 import { ATTACKS, compileAttack, pacedAttack } from '../src/data/attacks';
-import { quickWeight } from '../src/data/bossPace';
+import { leastWindup, quickWeight } from '../src/data/bossPace';
 import { BOSS_BAND, PUNISH, bandOf, blowWeight, recoveryFor, type PunishBand } from '../src/data/bossPunish';
 import { BOSS_STANDING } from '../src/data/bossStanding';
 import { PLAYER_MOVES } from '../src/data/moves';
@@ -85,6 +85,19 @@ describe('the punish windows (round 83)', () => {
         }
         expect(recovery, `${def.id} ${id}`).toBe(recoveryFor(a, band));
         expect(recovery, `${def.id} ${id}`).toBeGreaterThanOrEqual(Math.max(a.recovery, p.least + p.heavy * Math.max(0, a.power - 1) - 1));
+      }
+    }
+  });
+
+  it('shows and holds a blow made lighter for the time its clip was cut to, and never one made heavier for less than its weight asks (2026-12-25)', () => {
+    const timed = Object.entries(ATTACKS).filter(([, a]) => a.timed !== undefined);
+    expect(timed.length).toBeGreaterThan(0);
+    for (const [id, a] of timed) {
+      expect(a.timed!, id).toBeGreaterThan(Math.max(1, a.power));
+      const as = { ...a, power: a.timed!, timed: undefined };
+      for (const band of Object.keys(PUNISH) as PunishBand[]) {
+        expect(recoveryFor(a, band), id).toBe(recoveryFor(as, band));
+        expect(leastWindup(a, undefined, band, 1), id).toBe(leastWindup(as, undefined, band, 1));
       }
     }
   });

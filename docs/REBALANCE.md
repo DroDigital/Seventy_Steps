@@ -6,7 +6,10 @@ be as demanding as Elden Ring's and still beatable. A player who has levelled or
 but never so much that a boss falls to blows struck without dodging. On 2026-12-22: "all the enemies" get this rebalance, so the
 ordinary enemies are in it too.
 
-**Built on 2026-12-25**: what it came to stands below, under "Where it came to". What is left is the author's own judgement of three fights.
+**Built on 2026-12-25, played, and eased the same day.** The author: "It feels like #487 made the game a little too hard now", "especially
+early on", and "I feel like in some dungeons or POIs the enemy density is too high and can be frustrating". So the difficulty rises with the
+journey now: gentle in the first hours, hard at the end. What it came to stands below, under "Where it came to". How many enemies may stand
+together is [LEVEL_DESIGN.md](LEVEL_DESIGN.md), "How thick the enemies stand".
 
 Written on 2026-12-19, reviewed and written again on 2026-12-25 against the code of that day. What the review changed:
 
@@ -75,24 +78,35 @@ bought ("the cap"). *Lives*: 1 is a person's whole health and all the Reagent th
 
 Twelve fights a figure, the same twelve every time (seeded), so a figure moves only when the game does.
 
-| Bosses | At the standing | At the cap |
-|---|---|---|
-| Masher | wins at most 1 fight in 10 | wins at most 1 in 10: levels never replace the dodge |
-| Learner | wins 1 in 10 to 6 in 10 | wins at least half |
-| Adept | wins at least 8 in 10, in 90 to 300 s, spending 0.3 to 0.85 lives | wins 9 in 10, in 45 to 200 s, spending at most 0.55 |
+The bands rise with the journey (`WHOLE`, `tests/bands.ts`). As first built, one set held every boss, and the learner was to win 1 fight in 10 to 6 in
+10 at the standing: a first boss was as hard for its hour as a last one.
+
+| Bosses | At | Masher wins | Learner wins | Adept wins |
+|---|---|---|---|---|
+| **First**: the university, Arkham, the waking roads' first | the standing | up to 6% | 70% to 92% | 90% or more |
+| | the cap | up to 25% | 85% or more | 95% or more |
+| **Middle**: the waking world beyond, and the first realms | the standing | up to 6% | 47% to 72% | 90% or more |
+| | the cap | up to 25% | 75% or more | 95% or more |
+| **Deep**: the gods of the realms | the standing | up to 6% | 45% to 72% | 90% or more |
+| | the cap | up to 20% | 75% or more | 95% or more |
+| **Last**: beyond the Gate | the standing | up to 6% | 30% to 60% | 90% or more |
+| | the cap | up to 20% | 70% or more | 95% or more |
 
 | Ordinary enemies (health bars lost) | Masher | Learner | Adept |
 |---|---|---|---|
-| A lesser one alone | 0.1 to 0.5 | at most 0.35 | at most 0.15 |
-| Three lesser ones together | at least 0.7 | at most 1.2 | at most 0.8 |
-| A greater one alone | at least 0.6 | at most 0.8 | at most 0.4 |
+| A lesser one alone | 0.05 to 0.3 | up to 0.2 | up to 0.1 |
+| Three lesser ones together | 0.4 or more | up to 0.75 | up to 0.6 |
+| A greater one alone | 0.3 or more | up to 0.55 | up to 0.4 |
 
 - These are what all of a rank come to together. A dozen fights are few, and any change to the game deals them anew, so one enemy alone may
-  stray a little further (`EACH` and `COMMON_EACH`, `tests/bands.ts`).
+  stray further (`EACH` and `COMMON_EACH`, `tests/bands.ts`).
+- **Levels do not replace the dodge.** One who never dodges is to lose, whatever they have bought: 12% of all fights at the cap are won so.
+- **Three fights stand apart** (`OWN`): Cthulhu, the Dunwich Horror, and Dagon with Hydra. Their blows fall so slowly and so broadly that dodging half
+  of them is worth little: one who has bought everything and never dodges wins about half of them, and one still learning no more at the standing. They
+  were tried longer and lighter, shorter and heavier, with other weights to their blows and with quicker answers to greed; none of it parts the two.
 - **Azathoth has bands of its own** (`OWN`): it is to be the hardest fight of all (asked, 2026-10-29). The adept needs 200 to 400 s, and a
   learner with everything bought may still lose more of the fights than they win.
 - Vermin (rats, zoogs, wamps, cats from Saturn, the children of Yig) are outside the bands: they are there to be swept aside.
-- The bosses' length and cost rise with their band (`first`, `middle`, `deep`, `last`). The final gods take the upper halves.
 - A fight whose mechanic the players cannot play keeps its waiver (`tests/bandRuns.ts` `WAIVES`), and every waiver says why.
 
 ## The rules, in the order they are built
@@ -137,22 +151,37 @@ players apart, and the numbers then need to move less.
    before it raised a hand.
 9. **What a horror calls to its side** (`BOSS.servantDamage`) strikes with 0.3 of its kind's weight, 0.6 before: its kind's weighs about
    twice what it did. What one has past the horror's standing counts less against its servants too.
+10. **What catches a dodge weighs less** (after it was played). In the fights where dodging helped least it was asked of each blow what share it had of the
+    learner's losses and what of the masher's. The second and last links of strings, and some bursts, took more from whoever had just dodged than from whoever had not.
+    Those weigh a third to four fifths of what they did, and in two fights the slow blow that only a dodge escapes weighs more (Hydra's clasp, Cthulhu's
+    claw). Then damage came down for nearly all of them, and for five health too, most for the first bosses and least for the last. No rule above was changed, and
+    no blow's timing: a horror's windups and recoveries grow with a blow's weight, so one made lighter keeps the time of the weight it had (`timed`,
+    `data/attacks.ts`). The player loses no warning and no opening by it, and its clip still fits.
 
 Left out: **the rally** (health won back by striking, paid in sanity). It would make the game easier for the masher. It stays an idea
 for the author to call for.
 
-## Where it came to (2026-12-25, after)
+## Where it came to (2026-12-25, eased after it was played)
 
 ### The bosses: 47 fights, twelve a figure (docs/BALANCE.md has each)
 
-The Elder Shoggoth and the Polyp Swarm, which two dungeons hold, were in no table before, and one who never dodges beat them nine times in
+The Elder Shoggoth and the Polyp Swarm, which two dungeons hold, were in no table before the rebalance, and one who never dodges beat them nine times in
 ten. They are among the 47 now; Dagon and Hydra, and Keziah and Brown Jenkin, are one fight each.
 
 | | Won at the standing | Lives spent (median) | Seconds (median) | Won at the cap | Lives | Seconds |
 |---|---|---|---|---|---|---|
-| Masher | 0.2% | 1.54 | 65 | 5% | 1.30 | 76 |
-| Learner | 43% | 0.99 | 141 | 73% | 0.85 | 128 |
-| Adept | 96% | 0.35 | 161 | 99% | 0.28 | 135 |
+| Masher | 1.8% | 1.42 | 76 | 12% | 1.22 | 82 |
+| Learner | 63% | 0.93 | 138 | 87% | 0.75 | 131 |
+| Adept | 99% | 0.31 | 148 | 100% | 0.24 | 134 |
+
+What the easing did, band by band (as first built → now):
+
+| | Learner at the standing | Learner at the cap | Masher at the cap | Adept at the standing |
+|---|---|---|---|---|
+| First | 51% → 85% | 78% → 94% | 2% → 15% | 97% → 99% |
+| Middle | 42% → 59% | 72% → 84% | 7% → 16% | 92% → 99% |
+| Deep | 44% → 64% | 79% → 89% | 5% → 11% | 99% → 100% |
+| Last | 33% → 40% | 62% → 79% | 2% → 5% | 98% → 98% |
 
 ### The bosses on later journeys (docs/NGPLUS_RESULTS.md has each)
 
@@ -161,24 +190,48 @@ alone makes it hardier and its blows heavier (docs/NGPLUS.md). NG+1 and NG+7 are
 
 | | NG+1: won | Lives (median) | NG+7: won | Lives | NG+7 with everything bought: won | Lives |
 |---|---|---|---|---|---|---|
-| Masher | 0.2% | 1.71 | 0% | 2.52 | 0% | 2.40 |
-| Learner | 31% | 1.13 | 3% | 1.73 | 4% | 1.52 |
-| Adept | 97% | 0.40 | 80% | 0.67 | 84% | 0.64 |
+| Masher | 1.1% | 1.53 | 0% | 2.31 | 0% | 2.26 |
+| Learner | 44% | 1.01 | 6.4% | 1.49 | 5.9% | 1.41 |
+| Adept | 98% | 0.33 | 88% | 0.56 | 90% | 0.52 |
 
-The hardest is the Daemon Pipers: the adept with everything bought wins three of twelve on NG+7.
+The hardest on NG+7 are Ephraim Waite and the Daemon Pipers: over 48 fights each, the adept with everything bought wins about four in ten against either
+(a dozen is few: in the table's, Ephraim fell to them once and the Polyp Swarm three times). Against every other boss they win most.
 
 ### The ordinary enemies: 38 kinds, vermin left out (health bars lost; mean, and from the mildest kind to the hardest)
 
 | | Masher | Learner | Adept |
 |---|---|---|---|
-| A lesser one alone | 0.14 (0.01 to 0.22) | 0.09 (0.01 to 0.21) | 0.05 (0 to 0.14) |
-| Three lesser ones together | 0.84 (0.22 to 1.63) | 0.74 (0.29 to 1.04) | 0.60 (0.22 to 0.98) |
-| A greater one alone | 0.74 (0.26 to 1.36) | 0.53 (0.16 to 0.93) | 0.35 (0.15 to 0.67) |
+| A lesser one alone | 0.10 (0.00 to 0.19) | 0.07 (0.00 to 0.15) | 0.03 (0.00 to 0.11) |
+| Three lesser ones together | 0.54 (0.19 to 1.04) | 0.46 (0.15 to 0.87) | 0.38 (0.12 to 0.77) |
+| A greater one alone | 0.43 (0.14 to 1.04) | 0.34 (0.12 to 0.82) | 0.22 (0.10 to 0.50) |
 
 - **The mildest are so on purpose, or by what they are.** The university's creatures are the first anyone meets. A cultist, a troglodyte and
   a Martense are men who fall in one string of blows, and the first two open with a cry at the mind, which costs sanity, not health.
-- **Three greater ones together** kill whoever stands and fights them, however well: 2.9 bars for the adept. That is one to lead away, or to
-  leave.
+- **Three greater ones together** kill whoever stands and fights them, however well: 1.48 (0.63 to 2.85) bars for the adept. That is one to lead away, or to
+  leave. No camp, place or room holds three any more (docs/LEVEL_DESIGN.md).
+
+### The road between the bosses
+
+The learner was walked through every camp, guarded place and dungeon room, each from full health with the levels, the cane and the doses a person has there, and
+through the first two regions again as a brand-new character. The bars of health a fight cost them, and how often it killed them:
+
+| | | As first built | Now |
+|---|---|---|---|
+| The university, a brand-new character | a camp | 1.50, 17% | 0.53, never |
+| | a guarded place | 1.02, 38% | 0.53, never |
+| | a room | 0.90, 13% | 0.27, 5% |
+| Arkham, a brand-new character | a camp | 1.75, 75% | 0.61, never |
+| | a guarded place | 1.35, 67% | 1.23, 22% |
+| | a room | 0.82, 24% | 0.40, 6% |
+| The waking world beyond | a camp | 1.22, 38% | 0.53, never |
+| | a guarded place | 2.03, 41% | 0.69, never |
+| | a room | 0.61, 11% | 0.22, 6% |
+| The later realms | a camp | 1.96, 19% | 0.88, 1% |
+| | a guarded place | 1.60, 31% | 0.68, 1% |
+| | a room | 0.91, 15% | 0.41, 3% |
+
+- **What still kills in the rooms is mostly a fall**, eighteen times in twenty-two: the test player is careless at the edge of a pit, and the pits are as they were.
+- **Arkham stays a step up** for whoever walks in with nothing bought: its ghoul warren, its illegible tomb and the Hound's churchyard are places to come back to.
 
 ## Done when
 
@@ -186,7 +239,9 @@ The hardest is the Daemon Pipers: the adept with everything bought wins three of
   own. The audits that hold them are split by band (`tests/bandsFirst`, `Middle`, `Deep`, `Last`, and `Foes`), so that GitHub runs them side by side.
 - Done: the checks loosened for the weight pass are gone (`LOOSE`): the bands hold what they held, and more tightly.
 - Done: docs/BALANCE.md is written again, and docs/DECISIONS.md lists what each boss's numbers were and are.
-- **Open:** the author plays three bosses, an early, a middle and a late one, and judges them.
+- Done: the author played it and judged it (2026-12-25): "a little too hard now", "especially early on", with too many enemies together in some dungeons and
+  places. It was eased by that, and the bands with it.
+- **Open:** the author plays it again, and says whether the first hours are right now.
 
 ## Sources
 

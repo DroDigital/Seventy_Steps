@@ -22,6 +22,7 @@ export interface AttackDef {
   active: number;
   recovery: number;
   power: number; // damage = power × stats.damage
+  timed?: number; // (2026-12-25) the power a horror's blow has its time from (its least wind-up, data/bossPace.ts; its recovery, data/bossPunish.ts), where that is more than its own: one made lighter keeps the length its clip was cut to
   poise: number; // poise damage = poise × stats.damage
   range: readonly [min: number, max: number]; // metres, for a human-sized body; the AI's bracket
   far?: number; // metres its bolts, barrage, effect and dread carry, when not the bracket's far end: a chained link's bracket is none, its base's carry is kept (resolveOwn)

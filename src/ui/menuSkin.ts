@@ -44,6 +44,7 @@ export interface Skin {
   openMs: number;
   fullViewport?: boolean; // covers the entire layer so no canvas edge can ever be visible
   maxRatio?: number; // the most the canvas is drawn finer than the layout (else 2)
+  restFps?: number; // how often it is drawn once it is open and nothing stirs it (else each frame)
   maxVh?: number; // the most of the window's height the panel may take (else 95)
   build(w: number, h: number): SkinArt;
 }
@@ -142,9 +143,15 @@ export function attachSkin(layer: HTMLElement, panel: HTMLElement, skin: Skin): 
       end?.();
     }
   };
+  /** Open, and only drifting: no opening, closing, surge or offering plays. */
+  const atRest = (now: number): boolean => closeAt < 0 && elapsed() > skin.openMs && stirLevel === 0 && now >= stirUntil && now - pulseAt > PULSE_MS;
+  let drawnAt = -1e9;
   const loop = (): void => {
     if (useRaf) rafId = window.requestAnimationFrame(loop);
     else timer = window.setTimeout(loop, 1000 / FPS);
+    const now = performance.now();
+    if (skin.restFps && now - drawnAt < 1000 / skin.restFps - 4 && atRest(now)) return;
+    drawnAt = now;
     frame();
   };
   const fit = (): void => {

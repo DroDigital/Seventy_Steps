@@ -12,7 +12,7 @@ let renderer: THREE.WebGLRenderer | null | undefined;
 export function showRenderer(): THREE.WebGLRenderer | null {
   if (renderer !== undefined) return renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setPixelRatio(1);
     renderer.setClearColor(0x000000, 0);

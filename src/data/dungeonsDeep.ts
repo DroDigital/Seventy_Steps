@@ -30,13 +30,13 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       stair('spire', 'arcade', 'w', 4),
       room('observatory', 'hall', 'spire', 'w', { spawns: ['gnoph_keh'], words: 'THE STAR-HEADED CITY' }),
       stair('deep_stair', 'observatory', 'n', -8, { spawns: ['elder_thing'] }),
-      room('hatchery', 'pit', 'deep_stair', 'n', { spawns: ['elder_thing'] }),
-      room('tunnels', 'corridor', 'hatchery', 'e', { spawns: ['albino_penguin', 'albino_penguin', 'albino_penguin'] }),
+      room('hatchery', 'pit', 'deep_stair', 'n'),
+      room('tunnels', 'corridor', 'hatchery', 'e', { spawns: ['albino_penguin', 'albino_penguin'] }),
       room('warren', 'corridor', 'tunnels', 'e', { lurk: ['elder_thing'] }),
-      room('gallery', 'corridor', 'warren', 'e', { spawns: ['albino_penguin', 'albino_penguin'] }),
+      room('gallery', 'corridor', 'warren', 'e'),
       room('span', 'bridge', 'gallery', 'n'),
       room('abyss', 'hall', 'span', 'n', { wide: true, boss: ['shoggoth'], variant: 'boss' }),
-      stair('ramp', 'gallery', 's', 4, { spawns: ['elder_thing', 'elder_thing'] }), // up to its barred head in the plaza
+      stair('ramp', 'gallery', 's', 4), // up to its barred head in the plaza
       room('murals', 'hall', 'plaza', 'e', { tome: { name: 'Elder Thing Murals', insight: 1 }, spawns: ['gnoph_keh'] }),
       room('frieze', 'corridor', 'murals', 'n', { spawns: ['elder_thing'] }),
       room('sketches', 'hall', 'frieze', 'n', { hidden: { minInsight: 20 }, tome: { name: "Danforth's Sketches", insight: 1 }, hoard: { echoes: 3800, stones: 2 } }),
@@ -49,19 +49,19 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
     // trapdoor are a corner of their own). From the deep passage the return stair climbs to a door barred into the reading hall.
     id: 'archives', name: 'Archives of the Great Race', region: 'pnakotus', rooms: [
       room('stacks', 'corridor', undefined, 'e'),
-      room('annex', 'corridor', 'stacks', 'n', { spawns: ['nameless_city_reptile'] }),
+      room('annex', 'corridor', 'stacks', 'n', { lurk: ['nameless_city_reptile'] }),
       room('reading', 'hall', 'stacks', 'w', { sign: { id: 'pnakotus_archives', name: 'Archive Reading Hall' }, ally: 'yithian_archivist' }),
       room('shelves', 'corridor', 'reading', 's', { spawns: ['nameless_city_reptile', 'nameless_city_reptile'] }),
       room('earth_race', 'hall', 'shelves', 's', { hidden: { minInsight: 22 }, tome: { name: 'The Case of the Earth Race', insight: 1 }, hoard: { echoes: 4200, stones: 2 } }),
       room('catalogue', 'corridor', 'reading', 'n', { spawns: ['yithian'] }),
       room('machines', 'hall', 'catalogue', 'n', { spawns: ['yithian', 'hybrid_mummy'], words: 'THE HALL OF MACHINES' }),
-      room('gallery', 'corridor', 'machines', 'w', { lurk: ['nameless_city_reptile'] }),
+      room('gallery', 'corridor', 'machines', 'w'),
       room('trapdoor', 'well', 'gallery', 'w', { spawns: ['flying_polyp'] }),
-      stair('shaft', 'trapdoor', 'n', -8, { spawns: ['hybrid_mummy'] }),
+      stair('shaft', 'trapdoor', 'n', -8),
       room('basalt', 'corridor', 'shaft', 'n', { spawns: ['hybrid_mummy', 'hybrid_mummy'], words: 'THE BASALT DEEPS' }),
-      stair('down', 'trapdoor', 's', -4, { spawns: ['yithian'] }),
+      stair('down', 'trapdoor', 's', -4),
       room('deep', 'corridor', 'down', 's', { spawns: ['nameless_city_reptile'], tome: { name: 'Pnakotic Manuscripts', insight: 1 } }),
-      room('sill', 'corridor', 'deep', 's', { spawns: ['nameless_city_reptile'] }), // (the vault a cell south of the stair: a wall between a sunk hall and a stair rose over the hall's heap)
+      room('sill', 'corridor', 'deep', 's'), // (the vault a cell south of the stair: a wall between a sunk hall and a stair rose over the hall's heap)
       room('vault', 'hall', 'sill', 'w', { wide: true, boss: ['flying_polyp'], variant: 'boss' }),
       stair('return', 'deep', 'e', 4), // up to its barred head in the reading hall
     ],
@@ -72,13 +72,13 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
     // down through Yoth and red-litten Yoth, along the dark way and up into the cloister, where the serpent folk wait (a grille in the
     // cloister looks down into the Yoth pit). Past the temple, the temple stair and the span go down to N'kai, as Zamacona says.
     id: 'tsath', name: 'Tsath', region: 'kn_yan', rooms: [
-      room('blue_gate', 'corridor', undefined, 's', { spawns: ['kn_yan_dweller', 'kn_yan_dweller'] }),
+      room('blue_gate', 'corridor', undefined, 's', { spawns: ['kn_yan_dweller'] }),
       room('guardhouse', 'hall', 'blue_gate', 'w', { spawns: ['ym_bhi', 'kn_yan_dweller'] }),
       room('avenue', 'hall', 'blue_gate', 'n', { sign: { id: 'knyan_tsath', name: 'Avenue of Tsath' } }),
-      room('market', 'hall', 'avenue', 'e', { spawns: ['kn_yan_dweller', 'kn_yan_dweller', 'ym_bhi'] }),
+      room('market', 'hall', 'avenue', 'e', { spawns: ['kn_yan_dweller', 'ym_bhi'] }),
       room('baths', 'corridor', 'market', 'e', { spawns: ['serpent_man'] }),
       room('yoth', 'pit', 'avenue', 'w', { spawns: ['gyaa_yothn'] }),
-      stair('yoth_steps', 'yoth', 'w', -4, { spawns: ['beast_in_the_cave'] }),
+      stair('yoth_steps', 'yoth', 'w', -4),
       room('red_yoth', 'hall', 'yoth_steps', 'w', { spawns: ['gyaa_yothn', 'serpent_man'], words: 'RED-LITTEN YOTH' }),
       room('serpent_vault', 'corridor', 'red_yoth', 'w', { hidden: { minInsight: 24 }, tome: { name: "Zamacona's Manuscript", insight: 1 }, hoard: { echoes: 4600, stones: 2 } }),
       room('dark_way', 'corridor', 'red_yoth', 'n', { spawns: ['beast_in_the_cave'] }),
@@ -98,7 +98,8 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       // seventy (two flights of 35, risers of 16 cm) to the Cavern of Flame, then seven hundred (fourteen flights of 50) down a
       // switchback, across a span over the dreamless dark, to the Gate of Deeper Slumber. Round 120 (asked: the 44 foes made the
       // descent a gauntlet run at a sprint on potions) left six lone things in the mist; round 121 (asked: "way too few", 15 to 25)
-      // sets twenty: one or two on a flight, three at a landing, worse the deeper, and never more than two rooms in a row hold any. Round 122
+      // sets twenty: one or two on a flight, three at a landing, worse the deeper, and never more than two rooms in a row hold any (2026-12-25:
+      // nineteen; a moon-beast and two ghasts at the lower landing had come to be the hardest fight of the whole descent). Round 122
       // (asked: no notice every fifty steps, only at the important places): the words name the two stairs, the cavern and the gate alone.
       room('threshold', 'hall', undefined, 'n'),
       stair('light_1', 'threshold', 'n', LIGHT_FLIGHT, { steps: 35, abyss: true, words: 'THE SEVENTY STEPS OF LIGHT SLUMBER', spawns: ['zoog'] }),
@@ -121,7 +122,7 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       deep('deep_8', 'turn_2', 's', { kit: 'dreamabyss', foes: ['ghast'] }),
       deep('deep_9', 'deep_8', 's', { kit: 'dreamabyss' }),
       deep('deep_10', 'deep_9', 's', { kit: 'dreamabyss', foes: ['being_of_ib'] }),
-      room('landing_2', 'hall', 'deep_10', 's', { kit: 'dreamabyss', spawns: ['moon_beast', 'ghast', 'ghast'] }),
+      room('landing_2', 'hall', 'deep_10', 's', { kit: 'dreamabyss', spawns: ['moon_beast', 'ghast'] }),
       deep('deep_11', 'landing_2', 's', { kit: 'dreamabyss' }),
       deep('deep_12', 'deep_11', 's', { kit: 'dreamabyss', foes: ['man_of_leng', 'ghoul'] }),
       deep('deep_13', 'deep_12', 's', { kit: 'dreamabyss' }),
@@ -137,19 +138,19 @@ export const DEEP_DUNGEONS: readonly DungeonDef[] = [
       room('elder_temple', 'hall', 'cats_lane', 'w', { tome: { name: 'The Pnakotic Fragments', insight: 1 }, spawns: ['zoog', 'zoog'], words: 'THE TEMPLE OF THE ELDER ONES' }),
       // Round 127: the road north out of Ulthar is barred on the road's side; the way to it is east by the docks and the wharf, where the
       // black galleys of the men of Leng tie up, and through Dylath-Leen. Lifted, Leng is a climb from Ulthar's sign.
-      room('docks', 'corridor', 'ulthar', 'e', { spawns: ['zoog'] }),
+      room('docks', 'corridor', 'ulthar', 'e'),
       room('wharf', 'hall', 'docks', 'e', { spawns: ['moon_beast', 'zoog'] }),
-      room('galleys', 'corridor', 'wharf', 'n', { lurk: ['man_of_leng'], words: 'THE BLACK GALLEYS' }),
+      room('galleys', 'corridor', 'wharf', 'n', { words: 'THE BLACK GALLEYS' }),
       room('dylath_leen', 'hall', 'galleys', 'w', { spawns: ['moon_beast', 'man_of_leng'], words: 'DYLATH-LEEN' }),
       room('road', 'corridor', 'dylath_leen', 'w', { spawns: ['zoog', 'zoog'] }),
       stair('leng_climb', 'road', 'n', 5),
       room('leng', 'hall', 'leng_climb', 'n', { wide: true, boss: ['high_priest'], spawns: ['man_of_leng'] }),
-      room('monastery', 'corridor', 'leng', 'n', { spawns: ['man_of_leng', 'man_of_leng'] }),
-      room('zin_steps', 'stair', 'leng', 'e', { rise: -5, spawns: ['gug', 'ghast'] }),
+      room('monastery', 'corridor', 'leng', 'n', { lurk: ['man_of_leng'] }),
+      room('zin_steps', 'stair', 'leng', 'e', { rise: -5, spawns: ['gug'] }),
       room('zin', 'hall', 'zin_steps', 'e', { sign: { id: 'dream_zin', name: 'Vaults of Zin', rest: [0, -6.25] }, ally: 'pickman' }),
       room('gug_city', 'hall', 'zin', 's', { spawns: ['gug', 'ghast', 'ghast'], words: 'THE CITY OF THE GUGS' }),
-      stair('koth', 'gug_city', 's', 5, { spawns: ['ghast'], words: 'THE TOWER OF KOTH' }),
-      room('koth_top', 'corridor', 'koth', 's', { spawns: ['zoog', 'zoog', 'ghoul'] }),
+      stair('koth', 'gug_city', 's', 5, { words: 'THE TOWER OF KOTH' }),
+      room('koth_top', 'corridor', 'koth', 's', { spawns: ['zoog', 'ghoul'] }),
       room('zin_span', 'bridge', 'zin', 'e'),
       stair('kadath_climb', 'zin_span', 'e', 6),
       room('kadath', 'hall', 'kadath_climb', 'e', {

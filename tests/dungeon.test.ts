@@ -88,7 +88,7 @@ describe('the dungeon kit', () => {
     expect(room(d, 'cavern').level - d.base).toBeCloseTo(-70 * SLUMBER_STEPS.riser);
     expect(room(d, 'deeper').level - room(d, 'cavern').level).toBeCloseTo(-700 * SLUMBER_STEPS.riser);
     // Round 120 (asked: the 44 foes made the descent a gauntlet run at a sprint on potions) left six; round 121 (asked: "way too few", 15 to 25):
-    // twenty, one or two on a flight (a narrow lane over the void) and three at most in a hall, with breathers between and none where one rests or arrives.
+    // twenty (nineteen since 2026-12-25), one or two on a flight (a narrow lane over the void) and three at most in a hall, with breathers between and none where one rests or arrives.
     const foes = d.rooms.flatMap((r) => r.def.spawns ?? []);
     expect(foes.length).toBeGreaterThanOrEqual(15);
     expect(foes.length).toBeLessThanOrEqual(25);

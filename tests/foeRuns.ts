@@ -1,6 +1,7 @@
 /**
  * The ordinary enemies' fights the bands are measured on (docs/REBALANCE.md): each creature alone and, where the world stands it so, three
  * at once, in the first realm a person meets it in and in the hardest it lives in, at the standing they have halfway through that realm's ring.
+ * One that flies only in some realms (`fliesIn`: the Mi-Go on Yuggoth) is fought in the air of those too.
  */
 
 import { ENTITIES, type Variant } from '../src/data/registry';
@@ -19,6 +20,7 @@ export interface FoePlace {
   land: number;
   count: number;
   kit: Kit;
+  flies: boolean; // in this realm it flies, and on the ground of the others it walks
 }
 
 /** What a person carries halfway through each ring: what they bring to the middle one of its horrors. */
@@ -42,16 +44,16 @@ export function foePlaces(): FoePlace[] {
     if (!['lesser', 'greater'].includes(e.tier) || HARMLESS.has(e.id) || e.bossScript) continue;
     const lands = e.regions.filter((r) => RINGS.some((x) => x.includes(r))).sort((a, b) => pressOf(a) - pressOf(b));
     if (!lands.length) continue;
-    const at = [...new Set([lands[0], lands[lands.length - 1]])];
+    const at = [...new Set([lands[0], lands[lands.length - 1], ...(e.fliesIn ?? [])])];
     for (const region of at) {
       const ring = RINGS.findIndex((r) => r.includes(region));
       const land = landScale(e.regions, region, e.tier, capFor(e.id, e.tier));
-      for (const count of PACK.has(e.id) ? [1, 3] : [1]) out.push({ key: `${e.id}@${region}${count > 1 ? ` x${count}` : ''}`, id: e.id, tier: e.tier, region, ring, land, count, kit: ringKit(ring) });
+      for (const count of PACK.has(e.id) ? [1, 3] : [1]) out.push({ key: `${e.id}@${region}${count > 1 ? ` x${count}` : ''}`, id: e.id, tier: e.tier, region, ring, land, count, kit: ringKit(ring), flies: !!e.fliesIn?.includes(region) });
     }
   }
   return out;
 }
 
 export function measureFoe(f: FoePlace, who: PersonaId, fights: number, from = 0, tried?: Tried): Outcome[] {
-  return Array.from({ length: fights }, (_, i) => foeFight({ id: f.id, variant: f.variant, kit: f.kit, persona: PERSONAS[who], seed: from + i, count: f.count, land: f.land, frames: 60 * 180, tried }));
+  return Array.from({ length: fights }, (_, i) => foeFight({ id: f.id, variant: f.variant, kit: f.kit, persona: PERSONAS[who], seed: from + i, count: f.count, land: f.land, flies: f.flies, frames: 60 * 180, tried }));
 }

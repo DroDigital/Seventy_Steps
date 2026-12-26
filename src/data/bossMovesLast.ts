@@ -44,11 +44,11 @@ export const LAST_MOVES = {
     // second answers: five notes across 40 degrees, each in a gap of the six across 50
     pipers_drone: own('roar', { windup: 20, active: 40, by: 'flutes', from: 'flute_a' }, 'The thin, monotonous piping takes the mind while it lasts. Steady yourself.'),
     pipers_phrase: own('projectile', { recovery: 10, range: [0, 18], bolts: { speed: 10, radius: 0.4, at: [-0.44, 1.19, 1.62] }, follow: 'pipers_phrase_2', by: 'flute_a', from: 'flute_a' }, 'A phrase of three notes, one after another. Step off each line.'),
-    pipers_phrase_2: link('projectile', { windup: 14, recovery: 10, power: 0.6, bolts: { speed: 11, radius: 0.4, at: [0.38, 1.57, 1.24] }, follow: 'pipers_phrase_3', by: 'flute_b', from: 'flute_b' }),
+    pipers_phrase_2: link('projectile', { windup: 14, recovery: 10, power: 0.35, bolts: { speed: 11, radius: 0.4, at: [0.38, 1.57, 1.24] }, follow: 'pipers_phrase_3', by: 'flute_b', from: 'flute_b' }), // (2026-12-25, eased after it was played: power 0.6 to 0.35, what catches a dodge weighs less)
     pipers_phrase_3: link('projectile', { windup: 14, power: 0.6, bolts: { speed: 12, radius: 0.4, at: [-0.43, 1.44, 1.42] }, by: 'flute_a', from: 'flute_a' }),
     pipers_whirl: own('barrage', { barrage: { every: 11, spin: 21, speed: 7 }, by: 'flutes', from: 'parting' }, 'The pipers whirl, and notes go out every way. Weave between them.'),
     pipers_chord: own('projectile_fan', { windup: 44, recovery: 10, range: [0, 14], bolts: { count: 6, spread: 50, speed: 11, at: [-0.04, 1.27, 1.38] }, follow: 'pipers_chord_2', by: 'flute_a', from: 'flute_a' }, 'A chord of six notes in a fan. Find the gap.'),
-    pipers_chord_2: link('projectile_fan', { windup: 22, power: 0.5, bolts: { count: 5, spread: 40, speed: 11, at: [-0.01, 1.62, 1.14] }, by: 'flute_b', from: 'flute_b' }, 'The second flute answers, and its notes come where the gaps were. Step again.'),
+    pipers_chord_2: link('projectile_fan', { windup: 22, power: 0.3, bolts: { count: 5, spread: 40, speed: 11, at: [-0.01, 1.62, 1.14] }, by: 'flute_b', from: 'flute_b' }, 'The second flute answers, and its notes come where the gaps were. Step again.'), // (2026-12-25, eased after it was played: power 0.5 to 0.3, what catches a dodge weighs less)
     pipers_hush: own('darkness', { windup: 18, follow: 'pipers_phrase', by: 'flutes' }, 'The dark comes, and a phrase of notes out of it. Step off each line.'),
     pipers_echo: own('rebound', { windup: 44, bolts: { count: 2, spread: 90, bounces: 4 }, by: 'flutes', from: 'parting' }, 'Two notes echo off the walls, four times. Watch where they glance.'),
   },
@@ -80,9 +80,9 @@ export const LAST_MOVES = {
     othergods_smite: own('slam', { windup: 38, recovery: 14, power: 1, follow: 'othergods_smite_2', by: 'pawR' }, 'They smite twice from above. Roll the first, then the second.'),
     othergods_smite_2: link('slam', { reach: 2.7, radius: 1.5, tight: true, by: 'pawL' }),
     othergods_scream: own('roar', { windup: 32, active: 40, range: [0, 20], pull: { speed: 2.6, range: 8.4 }, by: 'arms', from: 'crown' }, "A man's scream goes up past you, and the sky draws you after it. Walk against it, and steady yourself."),
-    othergods_eclipse: own('aoe_ring', { windup: 54, radius: 3.4, by: 'trunk' }, 'The moon goes dark and a great ring bursts. Be beyond it, or roll as it breaks.'),
-    othergods_tremor: own('quake', { windup: 38, recovery: 10, wave: { width: 0.8 }, follow: 'othergods_tremor_2', by: 'footR' }, 'One foot comes down, and then the other, and a ring runs out from each. Roll them both.'),
-    othergods_tremor_2: link('quake', { windup: 30, power: 0.9, wave: { speed: 10, width: 0.8 }, by: 'footL' }),
+    othergods_eclipse: own('aoe_ring', { power: 0.8, windup: 54, radius: 3.4, by: 'trunk' }, 'The moon goes dark and a great ring bursts. Be beyond it, or roll as it breaks.'), // (2026-12-25, eased after it was played: power 1.3 to 0.8, what catches a dodge weighs less)
+    othergods_tremor: own('quake', { power: 1.25, windup: 38, recovery: 10, wave: { width: 0.8 }, follow: 'othergods_tremor_2', by: 'footR' }, 'One foot comes down, and then the other, and a ring runs out from each. Roll them both.'), // (2026-12-25, eased after it was played: power 1.1 to 1.25, so that it weighs on a guard what it did while their other blows came down: tests/bossStamina.test.ts)
+    othergods_tremor_2: link('quake', { windup: 30, power: 1.02, wave: { speed: 10, width: 0.8 }, by: 'footL' }), // (2026-12-25, eased after it was played: power 0.9 to 1.02, for the same reason)
     othergods_fall: own('charge', { windup: 45, active: 41, range: [2, 6.75], height: 0.8, by: 'trunk' }, 'They fall upon you across the summit. Step aside at the last.'),
     othergods_spokes: own('eruption', { windup: 34, range: [0, 3.35], marks: { pattern: 'spokes', spokes: 8, count: 8, ring: [3.6, 3.6], delay: 44, radius: 1 }, by: 'paws' }, 'The ground breaks in a ring of eight about them. Stand between the marks.'),
   },
@@ -96,9 +96,9 @@ export const LAST_MOVES = {
     yog_spheres: own('aoe_ring', { windup: 32, radius: 5.1998, range: [0, 1.64], tight: true, by: 'globes' }, 'The spheres swell about it and burst. Be beyond them, or roll.'),
     yog_quarters: own('quartering', { marks: { spokes: 10, delay: 40 }, by: 'globes' }, 'The floor breaks in ten, half and then half. Step onto the broken pieces.'),
     yog_storm: own('thunderfall', { marks: { ring: [0, 10], stagger: 9, radius: 1.4 }, by: 'globes' }, 'Lightning falls on the marks about you. Leave each as it flares.'),
-    yog_keeper: own('crushing_blow', { windup: 72, range: [0, 1.7], reach: 3.6987, radius: 1.7014, tight: true, by: 'globe_0' }, 'The Guardian of the Gate brings its weight down on any who stand at its edge. Roll as it falls.'),
+    yog_keeper: own('crushing_blow', { power: 1.6, timed: 2.4, windup: 72, range: [0, 1.7], reach: 3.6987, radius: 1.7014, tight: true, by: 'globe_0' }, 'The Guardian of the Gate brings its weight down on any who stand at its edge. Roll as it falls.'), // (2026-12-25, eased after it was played: power 2.4 to 1.6, what catches a dodge weighs less)
     yog_volley: own('projectile_fan', { range: [0.95, 3.27], bolts: { count: 6, spread: 64 }, by: 'small', from: 'middle' }, 'Six bolts out of the spheres. Stand in a gap.'),
-    yog_iris_sweep: own('sweep_beam', { windup: 50, range: [0, 3.27], sweep: { arms: 4, arc: [45, -45], length: 15 }, by: 'globes', from: 'middle' }, 'Four rays sweep a short arc together. Roll through the one that reaches you.'),
+    yog_iris_sweep: own('sweep_beam', { power: 0.7, timed: 1.2, windup: 50, range: [0, 3.27], sweep: { arms: 4, arc: [45, -45], length: 15 }, by: 'globes', from: 'middle' }, 'Four rays sweep a short arc together. Roll through the one that reaches you.'), // (2026-12-25, eased after it was played: power 1.2 to 0.7, what catches a dodge weighs less)
     yog_globes: own('barrage', { barrage: { arms: 2, every: 6, spin: 9, speed: 9 }, by: 'small', from: 'middle' }, 'Globes stream out of it, turning. Weave between them.'),
     yog_starfall: own('starfall', { marks: { count: 10, ring: [0, 10], stagger: 6 }, by: 'globes' }, 'Stars fall from beyond, quick and many. Keep moving between the marks.'),
     yog_maw: own('vortex', { windup: 26, active: 60, range: [0.95, 3.27], pull: { speed: 3.6, range: 3.3 }, follow: 'yog_maw_burst', by: 'globes' }, 'All draws toward the gate. Run, then roll as it breaks.'),

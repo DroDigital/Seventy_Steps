@@ -966,9 +966,11 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   lit += uCoatCol * coated * 0.14;
 ${EMBER_FRAG}
   if (character > 0.5 && uEmissive < 0.5) {
-    // Cool moonlight rim on shoulders/hat brim + warm hip-lantern up-bounce on coat folds so the investigator never merges into dark houses.
-    float rim = pow(1.0 - max(dot(fn, toEye), 0.0), 2.4) * (0.45 + 0.55 * max(fn.y, 0.0));
-    lit += (uLightColor * 0.36 + uFogColor * 0.28) * rim;
+    // 2026-12-25 (asked for): moonlight along the edge the moon is on, and the sky's on what faces up. It ran the whole way round him by how
+    // aslant he was seen, moon or no moon, and drew a thin pale line about him.
+    float aslant = pow(1.0 - max(dot(fn, toEye), 0.0), 2.4);
+    lit += uLightColor * 0.4 * aslant * smoothstep(0.1, 0.8, dot(fn, uLightDir)) * moonVis;
+    lit += uFogColor * 0.2 * aslant * smoothstep(0.35, 0.95, fn.y);
 #ifdef FIGURE_LIT
     lit += uLanternColor * falloff * PLAYER_BOUNCE * (0.5 - 0.5 * fn.y) * self; // (the pool he stands in, thrown back up at him)
 #else

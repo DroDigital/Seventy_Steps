@@ -24,12 +24,15 @@ import { realmOf } from '../world/mapData';
 import { realmAt } from '../world/worldMap';
 import { HOUR_LABEL } from './hourCards';
 import { BLOOD } from './hudKit';
-import { icon, picture } from './leafArt';
+import { icon, picture, warmArt } from './leafArt';
 import { box, el, titled } from './menuParts';
 import type { PauseFacts } from './pauseMenu';
 import { SIGNS, type SignName } from './signs';
+import { sharpness } from './uiScale';
 
 const BAND_COLOURS: Record<Band, string> = { lucid: '#5f94b8', uneasy: '#8690c8', fractured: '#9c66c2', unmoored: '#b04a82' };
+const HELD_ICON = 34; // the height of what is carried beside its name, in pixels
+const WARM_EVERY = 1500; // ms between looks at whether what is held has changed (`keepWarm`)
 const LOW = 0.35; // the share of health under which its bar goes to the colour of a warning
 
 export interface PauseLedger {
@@ -133,13 +136,39 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
   const held = box(page, 'pause-held');
   const line = (id: string, name: string): void => {
     const row = box(held, '');
-    row.append(icon(id, false, 34));
+    row.append(icon(id, false, HELD_ICON));
     el(row, 'span', name);
   };
   line(d.weaponId, d.weapon);
   line('gun', d.revolver);
   for (const id of d.relics) line(id, story(RELICS[id].name));
   return [figure, page];
+}
+
+/**
+ * Makes the menu's pictures ready before it is opened (2026-12-25): the figure with the weapon in hand and the small pictures of what is
+ * carried, each built from its model the first time it is shown, which held the menu's first frame. One in each idle moment, and again
+ * whenever another weapon or relic is taken up. Without idle callbacks (Safari) they are made as they are asked for, as before.
+ */
+export function keepWarm(g: Game): void {
+  if (typeof requestIdleCallback !== 'function') return;
+  const queue: (() => void)[] = [];
+  let known = '';
+  const next = (): void => {
+    queue.shift()?.();
+    if (queue.length) requestIdleCallback(next);
+  };
+  const look = (): void => {
+    const ids = [g.player.weapon, 'gun', ...slotsOf(g).filter((r) => r !== null)];
+    const held = `${ids.join()}|${sharpness()}`;
+    if (held === known) return;
+    known = held;
+    const idle = !queue.length;
+    queue.push(...warmArt(g.player.weapon).slice(0, 1), ...ids.map((id) => () => void icon(id, false, HELD_ICON)));
+    if (idle) requestIdleCallback(next);
+  };
+  look();
+  setInterval(look, WARM_EVERY);
 }
 
 /** What stands at the end of the pause menu's lines: how far each thing has come. */

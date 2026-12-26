@@ -25,7 +25,7 @@ import type { MapPlace } from '../world/mapData';
 import { realmAt } from '../world/worldMap';
 import { drawBeacon } from './leadMark';
 import { workArt } from './mapArt';
-import { buildCard, buildHints, buildKey, drawCompass, drawCrosshair, drawTip, keyOpenPref, rememberKeyOpen, type KeyPanel, type SignCard } from './mapChrome';
+import { buildCard, buildHints, buildKey, drawCompass, drawCrosshair, drawScale, drawTip, keyOpenPref, rememberKeyOpen, type KeyPanel, type SignCard } from './mapChrome';
 import { realmOpening } from './mapFit';
 import { markAt, type Mark } from './mapMarks';
 import { buildRealmBar, knownRealms, realmAnchor, realmHeading, realmHere, realmTurn, type RealmBar } from './mapRealms';
@@ -39,7 +39,7 @@ import { keyLayout, keyName } from '../core/bindings';
 import { deviceInUse, useDevice } from '../core/device';
 const ZOOM = [1, 10] as const;
 const PAN = 0.6; // screen widths a second, held
-const ART_MS = 6; // milliseconds a frame for drawing the map's art while the map is open
+const ART_MS = 11; // milliseconds a frame for drawing the map's art while the map is open: the world behind it is not drawn meanwhile (render/heldPicture.ts)
 const CLEAR_AGAIN = 3000; // ms between the two presses that clear every marker
 /** UI pixels from the right and from the top that a sign's card lies over, and what it lies over in a window lower than `LOW` (ui/menuCss.ts, `@container chart`). */
 const [CARD, CARD_LOW, LOW] = [[390, 430], [300, 270], 620] as const;
@@ -165,6 +165,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const [reach, deep] = view.h / k > LOW ? CARD : CARD_LOW;
     if (target) card?.aside(screenX(view, target.x) > view.w - reach * k && screenY(view, target.z) < deep * k); // (never over the sign it is of)
     drawCompass(ctx, view.w - 62 * k, 74 * k, 30 * k);
+    drawScale(ctx, view.w - 62 * k, 122 * k, view.scale, k);
     if (pad) drawCrosshair(ctx, view.aim.x, view.aim.y, 9 * k);
     const tip = !pad && pointer && !drag ? markAt(marks, pointer.x, pointer.y, 4 * k) : null;
     if (tip) drawTip(ctx, tip, view.w, view.h, k);
