@@ -116,6 +116,9 @@ void lampShades(vec3 p, vec3 n) {
     vec4 l = uLamps[i];
     float slot = uLampSlot[i];
     if (!away && slot > -0.5 && l.w > 0.0 && length(l.xyz - p) < l.w) lampShade[i] = lampShadowOf(int(slot + 0.5), p, n); // (as lampLightGloss reaches a lamp: in its range)
+#ifdef FILM
+    else lampShade[i] = mix(1.0, filmOpen, 0.7); // (a lamp with no map: a corner is dark to it all the same)
+#endif
   }
 }
 

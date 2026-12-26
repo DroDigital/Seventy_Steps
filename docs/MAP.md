@@ -881,6 +881,11 @@ New work adds its line here, not to CLAUDE.md.
 - 2026-12-26, in `render/film` too: `handModel.ts` (the hands, made by `tools/film/hand.py`), `sleeves.ts` and `drape.ts` (a sleeve's end that falls on what is under it), `filmCoat.ts` (the investigator's coat as cloth; seated:
   `render/coatLap.ts`), `necks.ts` (how far a head goes), `finer.ts` (bodies cut finer for a near lens), `print.ts` and `shelves.ts` (pages and books), `views.ts` (the prints and the linen of a train's compartment), `filmGround.ts` (the shade under what stands, with `shaders/filmGround.ts`);
   `render/finaleEyes.ts` (the eyes and the mouth on the tall man; `finaleGrowth.ts`); `tools/film/grain.py`; `tools/film_close.mjs` and `tools/film_reach.mjs` (what to look at them with).
+- 2026-12-26, how a film's picture is made: `render/film/filmFinish.ts` (the order of it), `filmPass.ts` (a pass over the picture), `filmShades.ts` (what is shut off from the light, and the soft shadows), `filmGlass.ts` (clear glass on a thing),
+  `filmAround.ts` (what a polished thing mirrors), `filmPane.ts` (a window at night: a true mirror), each with its `render/shaders/film*.ts`; the stock's numbers `data/filmStock.ts`. How people move in them: `filmMotion.ts` (tracks, what hangs),
+  `moves.ts` (recorded ways of standing and sitting: `public/film/motion.bin`, `tools/film/motion.py`), `filmArm.ts` (where an elbow goes). What is on the sets: `propModel.ts` (things modelled from real ones, `public/film/props`,
+  `tools/film/props.py` and `props.json`), `carriage.ts` and `panelling.ts` (the compartment; joiner's work), `nightCountry.ts` (what goes by its window), `ink.ts` (ink that is wet where it was just drawn), `tools/film/scans.py` (the photographed
+  materials), `tools/film/upscale.py` (a picture enlarged by Real-ESRGAN).
 - 2026-12-25, how each person of the dream is built and dressed: `data/npcLooks.ts` (out of `npcs.ts`). Who the demo's opening shows and the demo never meets: `OPENING_CAST`, `data/demoContent.ts`.
 - 2026-12-26, two mends to the fighting: which enemies keep their distance between shots (`systems/foeChoice.ts` `keepsOff`, `systems/tactics.ts` `bidesAfar`; `tests/foeDistance.test.ts`), and what takes the critical blow into an opening
   (`systems/combat.ts` `byHand`: no shot, pool, flask or bolt; `tests/openingHeld.test.ts`).

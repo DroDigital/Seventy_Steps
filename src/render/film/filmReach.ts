@@ -5,10 +5,13 @@
  */
 
 import * as THREE from 'three';
+import type { V3 } from '../../data/film';
 import type { Actor } from './filmCast';
 import type { Grip, Side } from './filmHands';
+import { elbowOf, shoulderOf } from './filmArm';
+import { track } from './filmMotion';
 
-export type V3 = readonly [number, number, number];
+export type { V3 };
 const vec = (p: V3 | THREE.Vector3): THREE.Vector3 => (p instanceof THREE.Vector3 ? p.clone() : new THREE.Vector3(...p));
 
 interface Bent {
@@ -55,7 +58,7 @@ export interface Hold {
   /** The way the palm looks, and the way the fingers lie (as the forearm does, if it is not said), in the world. */
   palm: V3 | THREE.Vector3;
   along?: V3 | THREE.Vector3;
-  /** Where the elbow falls, in the chest's frame, for a right arm (a left one's is its mirror). */
+  /** Where the elbow is wanted, if not where it falls by itself (filmArm.ts), in the chest's frame, for a right arm (a left one's is its mirror). */
   elbow?: V3;
   /** The most the wrist bends out of the forearm's line, to the palm or the back, radians; to a side it goes half as far. */
   wrist?: number;
@@ -86,7 +89,6 @@ function within(fore: THREE.Vector3, along: THREE.Vector3, palm: THREE.Vector3, 
 }
 
 const DOWN = new THREE.Vector3(0, -1, 0);
-const ELBOW: V3 = [-0.5, -0.8, -0.35];
 
 /** Brings a hand to a thing and closes the wrist on it, by `k` from where the pose has them. Its fingers' shape must have been laid. */
 export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
@@ -95,6 +97,8 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   const [arm, elbow, hand] = side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL];
   const s = side === 'R' ? 1 : -1;
   const parent = arm.parent!;
+  const chest = f.chest ?? f.torso;
+  shouldered(a, side, h, k);
   parent.updateWorldMatrix(true, false);
   const [at0, turn, size] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
   parent.matrixWorld.decompose(at0, turn, size);
@@ -104,9 +108,19 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   const [palm, along] = [into(h.palm), h.along && into(h.along)];
   const grip = a.hands[side].at(h.by ?? 'palm');
   const [upper, fore] = [elbow.position.length(), hand.position.length()];
-  const pole = new THREE.Vector3(...(h.elbow ?? ELBOW));
-  pole.x *= s;
   const most = h.wrist ?? WRIST;
+  const wanted = h.elbow && way(chest, h.elbow[0] * s, h.elbow[1], h.elbow[2]).applyQuaternion(home).normalize();
+  const axes = { down: into([0, -1, 0]), back: way(chest, 0, 0, -1).applyQuaternion(home), out: way(chest, -s, 0, 0).applyQuaternion(home) };
+  const ribs = a.coat ? RIBS.coat : RIBS.suit;
+  const { table } = a;
+  /** How deep a place of the arm would be in the table before them. */
+  const inTable = table && ((p: THREE.Vector3): number => {
+    const { x, y, z } = parent.localToWorld(p.add(arm.position));
+    return Math.max(0, Math.min(table.top + SLEEVE - y, x - table.x[0], table.x[1] - x, z - table.z[0] + SLEEVE, table.z[1] - z));
+  });
+  /** Where the elbow falls with the wrist there. */
+  const falls = (to: THREE.Vector3): THREE.Vector3 => elbowOf({ to, upper, fore, palm, along, ...axes, ribs, within: inTable }, wanted);
+  let pole = falls(at);
   let bent = solve(at, upper, fore, pole, -1);
   const wrist = new THREE.Quaternion();
   for (let i = 0; i < 10; i++) { // (where the wrist is hangs on how the hand lies, and how it lies on where the wrist is)
@@ -116,7 +130,9 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
     if (x.lengthSq() < 1e-6) x.set(1, 0, 0);
     x.normalize();
     wrist.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
-    bent = solve(at.clone().sub(grip.clone().applyQuaternion(wrist)), upper, fore, pole, -1);
+    const to = at.clone().sub(grip.clone().applyQuaternion(wrist));
+    if (i === 1 || i === 4) pole = falls(to);
+    bent = solve(to, upper, fore, pole, -1);
   }
   const local = bent.upper.clone().multiply(bent.lower).invert().multiply(wrist);
   if (f.character !== 'player') { // the roll of an upper arm about its own length is given to the elbow, but for a third of it: a sleeve sewn to the shoulder would be wrung by it (his are swung, not rolled: playerHands.ts)
@@ -133,25 +149,68 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   if (import.meta.env.DEV && k > 0.98) told(a, side, h);
 }
 
+const SLEEVE = 0.052; // metres: half of what an elbow in its sleeve is through
+/** Half of what stands between a shoulder's line and the middle, and how broad and deep that is, metres: a man in a suit, and one in a greatcoat. */
+const RIBS = { suit: [0.19, 0.2, 0.15], coat: [0.18, 0.235, 0.19] } as const;
+
+/** The shoulder goes with the hand, by `k`. */
+function shouldered(a: Actor, side: Side, h: Hold, k: number): void {
+  const [clav, arm, elbow, hand] = side === 'R' ? [a.f.clavR, a.f.armR, a.f.elbowR, a.f.handR] : [a.f.clavL, a.f.armL, a.f.elbowL, a.f.handL];
+  if (!clav || arm.parent !== clav) return;
+  const s = side === 'R' ? 1 : -1;
+  const chest = clav.parent!;
+  chest.updateWorldMatrix(true, false);
+  const to = chest.worldToLocal(vec(h.at)).sub(clav.position).sub(arm.position);
+  const [up, forward] = shoulderOf(to, elbow.position.length() + hand.position.length());
+  clav.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(clav.rotation.x, forward * s, -up * s)), k);
+}
+
+const EASY = 0.05; // radians: how softly a back begins to give, before it must
 /**
  * Leans the back forward until each of these places in the world is within its arm's reach, as anyone does without a thought, by `most` at the most
- * (radians); before `hold`, and for what is not on them.
+ * (radians); before `hold`, and for what is not on them. It gives a little before it must and never all at once.
  */
 export function leanTo(a: Actor, places: readonly (readonly [Side, V3 | THREE.Vector3])[], most = 0.45): void {
+  if (most <= 0) return;
   const f = a.f;
-  let left = most;
-  for (let i = 0; i < 8 && left > 0; i++) {
-    const short = Math.max(...places.map(([side, at]) => {
+  const from = f.torso.rotation.x;
+  /** How much further than their arms the furthest of them is, the back leant so. */
+  const short = (by: number): number => {
+    f.torso.rotation.x = from + by;
+    return Math.max(...places.map(([side, at]) => {
       const [arm, elbow, hand] = side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL];
       const palm = a.hands[side].at('palm').length() * 0.75; // (the wrist stops short of a thing by the hand)
-      return spot(arm.parent!, arm.position.x, arm.position.y, arm.position.z).distanceTo(vec(at)) - (elbow.position.length() + hand.position.length()) * 0.985 - palm;
+      return spot(arm.parent!, arm.position.x, arm.position.y, arm.position.z).distanceTo(vec(at)) - (elbow.position.length() + hand.position.length()) * 0.97 - palm;
     }));
-    if (short <= 0) return;
-    const by = Math.min(left, short * 1.6);
-    f.torso.rotation.x += by;
-    f.head.rotation.x -= by * 0.5;
-    left -= by;
+  };
+  let [low, high] = [-0.4, most];
+  if (short(high) > 0) low = high;
+  else if (short(low) < 0) high = low;
+  for (let i = 0; i < 14 && high > low; i++) {
+    const by = (low + high) / 2;
+    if (short(by) > 0) low = by;
+    else high = by;
   }
+  const by = Math.min(most, EASY * Math.log1p(Math.exp(high / EASY)));
+  f.torso.rotation.x = from + by;
+  f.head.rotation.x -= by * 0.5;
+}
+
+/** Where a hand is at a moment of its way, which way its palm looks and its fingers lie. */
+export type HandKey = readonly [at: number, place: V3, palm: V3, along: V3];
+/** The way of a hand through such moments (filmMotion.ts): it goes first, and turns a little after. */
+export function gesture(keys: readonly HandKey[], late = 0.05): (t: number) => { at: V3; palm: V3; along: V3 } {
+  const go = track(keys.map(([t, place]) => [t, ...place]));
+  const turn = track(keys.map(([t, , palm, along]) => [t, ...palm, ...along]));
+  return (t) => {
+    const [at, ways] = [go(t), turn(t - late)];
+    return { at: at as unknown as V3, palm: ways.slice(0, 3) as unknown as V3, along: ways.slice(3) as unknown as V3 };
+  };
+}
+/** One hold on the way to another. */
+export function between(a: Hold, b: Hold, k: number): Hold {
+  const mix = (p: V3 | THREE.Vector3, q: V3 | THREE.Vector3): THREE.Vector3 => vec(p).lerp(vec(q), k);
+  return { ...a, at: mix(a.at, b.at), palm: mix(a.palm, b.palm), along: a.along && b.along ? mix(a.along, b.along) : a.along, elbow: a.elbow && b.elbow ? (a.elbow.map((x, i) => x + (b.elbow![i] - x) * k) as unknown as V3) : a.elbow };
 }
 
 /** Says, while the films are being made, whose hand does not get to its thing: from most sides it looks as if it did (tools/film_reach.mjs). */

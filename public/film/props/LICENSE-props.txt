@@ -1,0 +1,10 @@
+The things in this folder are models of Poly Haven (https://polyhaven.com), each released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+nobody's permission is needed for any use of them, and no credit. It is given all the same:
+
+  lantern      Lantern 01 (https://polyhaven.com/a/Lantern_01), by Rajil Jose Macatangay
+  clock        Vintage Grandfather Clock 01 (https://polyhaven.com/a/vintage_grandfather_clock_01), by James Ray Cock and Yann Kervran
+  spectacles   Round Spectacles (https://polyhaven.com/a/round_spectacles), by Sean Buckley
+  suitcase     Vintage Suitcase (https://polyhaven.com/a/vintage_suitcase), by Maximilian Schuster
+
+Each was cut into the parts that move, its pictures laid into two (its colour; its slope, gloss and metal) and written in the films' own form by
+tools/film/props.py, as tools/film/props.json says.

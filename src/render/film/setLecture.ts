@@ -139,8 +139,6 @@ export function lecture(): FilmSet {
     grade: [[0.03, 0.022, 0.018], [0.29, 0.22, 0.17], [0.74, 0.6, 0.45], [1.02, 0.97, 0.86]],
     graded: 0.3,
     bloom: 1.15,
-    shafts: WINDOWS.map((o) => ({ from: [LEFT, 3.6, -o.x], to: [0.3, 0, -o.x - 0.64], wide: 1.5, ends: 2.1, tone: [0.75, 0.56, 0.36] })),
-    shine: 0.6,
     lamps: [
       { at: [0.6, 3.0, -1.0], range: 6, tone: [1.0, 0.9, 0.76], power: 0.75 }, // the day off the ceiling, onto the board
       { at: [-1.5, 3.4, 3.4], range: 8, tone: [1.0, 0.86, 0.7], power: 0.45 },

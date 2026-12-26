@@ -186,8 +186,6 @@ export function ward(): FilmSet {
         light.grade = [[0.03, 0.022, 0.02], [0.3, 0.23, 0.2], [0.76, 0.62, 0.48], [1.02, 0.98, 0.88]];
         light.graded = 0.3;
         light.bloom = 1.35;
-        light.shafts = WINDOWS.map((o) => ({ from: [-HALF, 3.4, o.x], to: [HALF - 2.4, 0, o.x - 1.9], wide: 1.3, ends: 1.9, tone: [0.9, 0.66, 0.4] }));
-        light.shine = 0.42;
         s.uTop.value.set(0.24, 0.28, 0.36);
         s.uLow.value.set(0.74, 0.56, 0.37);
         s.uMoonTone.value.set(1.6, 1.2, 0.7);
@@ -220,8 +218,6 @@ export function ward(): FilmSet {
       light.grade = [[0.012, 0.016, 0.03], [0.14, 0.19, 0.27], [0.5, 0.58, 0.62], [0.96, 1, 0.95]];
       light.graded = 0.42;
       light.bloom = 1.1;
-      light.shafts = WINDOWS.map((o) => ({ from: [-HALF, 3.5, o.x], to: [0.7, 0, o.x - 1.4], wide: 1.3, ends: 1.8, tone: [0.17, 0.24, 0.4] }));
-      light.shine = 0.85;
       s.uTop.value.set(0.012, 0.02, 0.05);
       s.uLow.value.set(0.06, 0.08, 0.14);
       s.uMoon.value.set(-1, 0.72, 0.3, 0.02);

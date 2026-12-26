@@ -8103,3 +8103,22 @@ Asked for: "continue with the rebalance".
 - **The world's ambience, drones and scores are put by under a film** (`engine.ts` `setAside`), which has a bus of its own at the ambience's level: at an ending the Court was still heard under the reading room.
 - **The world's textures keep their texels**: a film read some of them smoothly, and they stayed so in the world. It reads copies now (`filmCast.ts` `closely`).
 - **The film keeps to its narrator** (`ui/filmClock.ts`): under eight frames a second it had run slower than he spoke. It now goes at the clock's pace down to two, and over a stall longer than half a second the voice waits as long as the film does.
+
+### The films made better in every way (asked, of all four as videos, 2026-12-26)
+
+- **Nobody in the films is anyone but the game's own.** People built from MakeHuman's were tried in the films and taken out again at the author's word ("the old peaslee and armitage looked way more charming"): Dr. Armitage is Dr. Willett's
+  figure once more, Peaslee his own, the sleepers the dream's townsfolk. The investigator's model is not touched ("don't change the investigator model").
+- **The picture is made in passes** (`render/film/filmFinish.ts` with `filmShades.ts`, `filmGlass.ts`, `filmAround.ts`; `render/shaders/film*.ts`): the scene's depth first, then what is shut off from the light (a gathered occlusion with the way
+  still open) and soft shadows of the sun and each lamp found on the picture itself, the scene lit by those at four samples, one bounce of its own light, a floor's mirror, the lit air marched through, a lens whose blur has a shape, glare, local
+  contrast, and one print. All of it keeps the rule that the same moment is the same picture, so a film can be photographed a frame at a time.
+- **The print is darker and has one key** (asked: "add more shadows and make everything darker, but not too dark", "it all looks too evenly lit"): less ambient, a shoulder and a toe in `data/filmStock.ts`, and each set lit from one side.
+- **Motion is drawn through points, not eased from pose to pose** (`filmMotion.ts`): a hand passes through its places at the least jerk there is, what hangs swings (`hung`), and over it lies a thin share of how people were recorded to stand and
+  sit (`moves.ts`, `public/film/motion.bin`, made by `tools/film/motion.py` from the CMU motion capture database, free for any use: `public/film/LICENSE-motion.txt`). Dr. Armitage's handing over of the lantern was staged anew on it: he stands.
+- **An elbow is found, not hinted** (`filmArm.ts`): of all the ways an arm can reach a thing the one that hangs best is taken, the wrist gives a little, and a table is known to be in the way.
+- **What stands on the sets was modelled from real things** (`propModel.ts`, `tools/film/props.py`; Poly Haven, CC0): the lantern and the suitcases so far.
+- **What the sets are made of was photographed** (`tools/film/scans.py`; Poly Haven, CC0: `public/film/LICENSE-materials.txt`): sixteen of the pictures `materials.py` drew (wood, plaster, tile, stone, cloth, leather) are scans now. It draws what
+  nobody has photographed as the films need it: chalk, spines, the Turkey runner, laid paper, hair, brass.
+- **The train's window is a mirror over a country** (`filmPane.ts`, `nightCountry.ts`; "the reflections pop in instantly"): the reflection was a second pair of people let in by an opacity. Now the compartment is drawn from behind the glass and
+  lies on it from the first frame, as faint as a lit room's is over moonlight, and grows as the country goes dark; what is beyond is sky, hills, marsh, woods and farms at their true distances. Who sits across from him is seen in the glass alone.
+- **A shot can pull its focus** (`data/film.ts` `pull`), here from the country to the face in the glass.
+- What helps from outside was weighed by its licence first: nothing is in the films that may not be shipped with a game that is sold. `numpy`, `scipy` and `pillow` make the files; the game itself has no new dependency.

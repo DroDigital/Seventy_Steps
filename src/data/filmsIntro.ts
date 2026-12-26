@@ -17,11 +17,12 @@ const card = (i: number): Pick<FilmScene, 'date' | 'say' | 'text' | 'voice'> => 
 const TRAIN: FilmScene = {
   id: 'train', set: 'train', ...card(0),
   words: [{ at: V, hold: 1.3, from: 0, to: 1 }, { at: V + 1.95, hold: 4.4, from: 1, to: 2 }, { at: V + 7, hold: 2.6, from: 2, to: 3 }, { at: V + 10.3, hold: 1.9, from: 3, to: 4 }, { at: V + 13.4, hold: 1.5, from: 4, to: 5 }],
-  marks: { type: [V, V + 14.3], fold: [V + 7, V + 8.2], look: [V + 7.6, V + 9], tunnel: [V + 11.7, V + 11.9], beside: [V + 12.6, V + 13.6] },
+  marks: { glass: [1.6, 2.6], fold: [V + 7, V + 8.2], look: [V + 7.6, V + 9], tunnel: [V + 11.9, V + 12], beside: [V + 13.1, V + 14.3] },
   shots: [
-    { dur: 8.2, eye: [-0.34, 1.3, -0.5], eyeTo: [-0.39, 1.2, -0.46], at: [-0.42, 0.84, -0.21], atTo: [-0.42, 0.84, -0.22], fov: 44, fovTo: 36, roll: -4, rollTo: 0 },
+    { dur: 3.3, eye: [0.42, 1.36, 0.62], eyeTo: [0.3, 1.33, 0.5], at: [-1, 1.36, -0.2], atTo: [-1, 1.31, -0.26], fov: 36, fovTo: 33, sharp: 60, sharpTo: 2.5, pull: [1.6, 2.6] },
+    { dur: 4.9, eye: [-0.36, 1.27, -0.5], eyeTo: [-0.4, 1.18, -0.44], at: [-0.42, 0.845, -0.21], atTo: [-0.42, 0.84, -0.22], fov: 42, fovTo: 35, roll: -3, rollTo: 0 },
     { dur: 4.6, eye: [0.78, 1.5, 1.02], eyeTo: [0.62, 1.44, 0.86], at: [-0.62, 1.08, -0.62], atTo: [-0.66, 1.12, -0.62], fov: 46 },
-    { dur: 4.4, eye: [0.95, 1.3, 0.1], eyeTo: [0.72, 1.3, 0.12], at: [-1, 1.2, 0.08], atTo: [-1, 1.2, 0.12], fov: 46, fovTo: 43, ease: 'settle' },
+    { dur: 4.4, eye: [0.52, 1.27, -0.3], eyeTo: [0.82, 1.3, 0.16], at: [-1, 1.24, -0.38], atTo: [-1, 1.22, 0.06], fov: 36, fovTo: 44, ease: 'settle' },
   ],
   beats: [{ at: 0, fade: 'black', secs: 0 }, { at: 0.1, fade: 'clear', secs: 2.2 }, { at: 0, bed: 'ride_wagon_hard', gain: 0.5 }, { at: 0.3, sound: 'alertWhistle', gain: 0.2, pitch: 0.8 }, { at: 16.3, fade: 'black', secs: 0.65 }],
 };
@@ -57,11 +58,11 @@ const LIBRARY: FilmScene = {
 const DESK: FilmScene = {
   id: 'desk', set: 'desk', ...card(3),
   words: [{ at: V, hold: 6.8, from: 0, to: 1 }, { at: V + 7.85, hold: 1.7, from: 1, to: 2 }, { at: V + 10.8, hold: 2.3, from: 2, to: 3 }],
-  marks: { draw: [V + 0.2, V + 5.4], glow: [V + 5.2, V + 7], leave: [V + 5.5, V + 6.4], give: [V + 6.9, V + 8.1], takes: [V + 7.3, V + 8.5], lit: [V + 8.4, V + 9.6], laid: [V + 9.55, V + 10.7], hush: [V + 11, V + 13.6] },
+  marks: { draw: [0.9, 6.3], glow: [5.9, 7.4], give: [8, 16.3] }, // (what the hands do from these seconds on is told in setDesk.ts)
   shots: [
     { dur: V + 5.6, eye: [0.42, 1.2, 0.3], eyeTo: [0.3, 1.08, 0.06], at: [0, 0.79, -0.05], atTo: [-0.02, 0.8, -0.07], fov: 32, fovTo: 27, roll: 4, rollTo: 0 },
-    { dur: 5.0, eye: [-0.5, 1.12, 0.98], eyeTo: [-0.3, 1.08, 0.86], at: [0.1, 1.0, -0.3], atTo: [0.13, 1.0, -0.3], fov: 42 },
-    { dur: 4.2, eye: [0.16, 1.02, 0.86], eyeTo: [0.2, 0.93, 0.36], at: [0.19, 0.98, -0.2], atTo: [0.215, 0.875, -0.08], fov: 38, fovTo: 27, ease: 'gather' },
+    { dur: 5.0, eye: [-0.56, 1.2, 1.08], eyeTo: [-0.34, 1.12, 0.86], at: [0.12, 1.2, -0.42], atTo: [0.13, 1.12, -0.34], fov: 44, fovTo: 40 },
+    { dur: 4.2, eye: [-0.04, 1.2, 1.1], eyeTo: [0.07, 1.12, 0.84], at: [0.1, 1.2, -0.1], atTo: [0.13, 1.147, 0.2], fov: 46, fovTo: 42, ease: 'gather' },
   ],
   beats: [{ at: 0, fade: 'clear', secs: 1.1 }, { at: 0, bed: 'wind', gain: 0.2 }, { at: V + 0.4, sound: 'page', gain: 0.5 }, { at: V + 5.3, sound: 'whisper', gain: 0.4 }, { at: V + 8.3, sound: 'match', gain: 0.8 }, { at: 15.7, fade: 'black', secs: 0.6 }],
 };

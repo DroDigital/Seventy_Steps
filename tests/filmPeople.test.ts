@@ -15,6 +15,7 @@ import { emptyHanded } from '../src/render/film/filmCast';
 import { lookAt, sit, stand, walk } from '../src/render/film/filmPoses';
 import { hold, plant, wristStrain } from '../src/render/film/filmReach';
 import { giveHand, readHand } from '../src/render/film/handModel';
+import { giveMoves, readMoves } from '../src/render/film/moves';
 import { strain } from '../src/render/film/necks';
 import { letGo, matter } from '../src/render/film/setKit';
 import { loadFigureModels } from '../src/render/figureModels';
@@ -30,7 +31,9 @@ vi.mock('../src/render/film/fine', async (own) => {
 });
 
 beforeAll(async () => {
-  for (const kind of ['hand', 'glove'] as const) giveHand(kind, readHand(Uint8Array.from(readFileSync(`public/film/${kind}.bin`)).buffer));
+  const film = (name: string): ArrayBuffer => Uint8Array.from(readFileSync(`public/film/${name}.bin`)).buffer;
+  for (const kind of ['hand', 'glove'] as const) giveHand(kind, readHand(film(kind)));
+  giveMoves(readMoves(film('motion')));
   vi.stubGlobal('fetch', async (url: string) => new Response(Uint8Array.from(readFileSync(`public/people/${url.split('/').pop()}`)).buffer));
   try {
     await loadFigureModels(['investigator', ...CAST]);

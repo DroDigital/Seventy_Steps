@@ -11,7 +11,8 @@ import { readerChair } from '../npcFurniture';
 import type { Rgb } from '../palette';
 import { drawnOn, drawnSheet, type Drawn } from './paper';
 import { printed } from './print';
-import { placed, sheet, slab, type Kit, type Place } from './setKit';
+import { partOf, prop } from './propModel';
+import { casts, placed, sheet, slab, type Kit, type Place } from './setKit';
 
 export const WALNUT: Rgb = [0.4, 0.25, 0.15];
 export const OAK: Rgb = [0.52, 0.36, 0.21];
@@ -178,7 +179,7 @@ export function longcase(kit: Kit): Clock {
     slab(-0.32, 0.32, 1.65, 1.72, -0.21, 0.21, d), slab(-0.3, 0.3, 1.72, 2.3, -0.2, 0.1, c), slab(-0.3, -0.25, 1.72, 2.3, 0.1, 0.2, c), slab(0.25, 0.3, 1.72, 2.3, 0.1, 0.2, c), slab(-0.3, 0.3, 2.24, 2.3, 0.1, 0.2, c), slab(-0.3, 0.3, 1.72, 1.77, 0.1, 0.2, c),
     slab(-0.34, 0.34, 2.3, 2.36, -0.22, 0.22, d), box(0.36, 0.07, 0.34, -0.15, 2.45, 0, c), turned([[0, 0], [0.04, 0], [0.05, 0.03], [0.02, 0.06], [0.035, 0.1], [0, 0.16]], BRASS, 10).translate(0, 2.36, 0.1),
   ], root);
-  const dial: Drawn = drawnSheet(0.5, 0.5, 900);
+  const dial: Drawn = drawnSheet(0.5, 0.5, 1800, 0, { gloss: [0.12, 18] });
   const { ctx } = dial;
   const n = ctx.canvas.width;
   ctx.fillStyle = '#4a3520';
@@ -255,7 +256,7 @@ export function openBook(kit: Kit, p: Place, w = 0.5): void {
     const x = Math.abs(u - 0.5) * 2;
     return [(u - 0.5) * w, rise(x) + 0.0006, (0.5 - v) * long];
   }, [1, 1, 1]);
-  const print = drawnOn(placed(page, p), 1536, 1536 * 0.68);
+  const print = drawnOn(placed(page, p), 2048, 2048 * 0.68, w);
   printed(print.ctx);
   print.changed();
   kit.root.add(print.mesh);
@@ -265,24 +266,20 @@ export interface HandLamp {
   root: THREE.Group;
   /** Where its flame stands, in the world. */
   flame(): THREE.Vector3;
+  /** Its bail: 0 upright over it; let go of, it falls to a side by its turn about x. */
+  bail: THREE.Object3D;
+  /** The little wheel its wick is turned up by. */
+  wheel: THREE.Object3D;
 }
+/** The measures of it, metres: the flame over its foot, the top of its bail, what the bail turns in and hangs from; where the wheel is, and the way of its shaft. */
+export const LAMP = { flame: 0.099, top: 0.344, ears: 0.1923, wheel: [0.0505, 0.0555, 0.0335], shaft: [0.83, 0, 0.56] } as const;
 
-/** The lamp the investigator is given: a brass lantern with four panes, standing on its foot, 0.34 m high. */
+/** The lamp the investigator is given: an old tubular lantern of brass gone brown, standing on its foot (a scanned one: propModel.ts). */
 export function handLamp(kit: Kit, parent: THREE.Object3D = kit.root): HandLamp {
-  const root = new THREE.Group();
-  parent.add(root);
-  const [r, lo, hi] = [0.066, 0.05, 0.215];
-  const posts = [0, 1, 2, 3].map((i) => (i + 0.5) * (Math.PI / 2)).map((a) => rod([Math.sin(a) * r, lo, Math.cos(a) * r], [Math.sin(a) * r, hi, Math.cos(a) * r], 0.005, BRASS, 12));
-  kit.thing('metal', [
-    turned([[0, 0], [0.085, 0], [0.09, 0.012], [0.078, 0.03], [0.074, 0.05], [0, 0.05]], BRASS, 40), ...posts,
-    turned([[0, 0.3], [0.018, 0.292], [0.022, 0.27], [0.04, 0.255], [0.085, 0.222], [0.088, 0.212], [0.04, 0.215]], BRASS, 40),
-    turned([[0, 0.05], [0.026, 0.05], [0.03, 0.066], [0.012, 0.078], [0, 0.078]], [0.6, 0.44, 0.24], 12),
-    ...[-1, 1].map((s) => rod([s * 0.072, 0.232, 0], [s * 0.086, 0.236, 0], 0.0055, IRON, 10)), // the ears its bail turns in
-    tint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-1, -0.98, -0.8, -0.45, 0, 0.45, 0.8, 0.98, 1].map((x) => new THREE.Vector3(x * 0.082, 0.234 + 0.102 * Math.sqrt(Math.max(0, 1 - x * x)) ** 1.1, 0))), 40, 0.0032, 8), IRON),
-  ], root);
-  kit.thing('glass', [0, 1, 2, 3].map((i) => box(0.092, hi - lo, 0.002, 0, (lo + hi) / 2, 0.05, [0.9, 0.85, 0.7]).rotateY((i * Math.PI) / 2)), root);
+  const root = prop('lantern');
+  parent.add(casts(root));
   const at = new THREE.Vector3();
-  return { root, flame: () => root.localToWorld(at.set(0, 0.078, 0)) };
+  return { root, flame: () => (root.updateWorldMatrix(true, false), root.localToWorld(at.set(0, LAMP.flame, 0))), bail: partOf(root, 'bail'), wheel: partOf(root, 'wheel') };
 }
 
 /** A felt hat lying where it was put down. */

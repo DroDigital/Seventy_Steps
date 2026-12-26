@@ -5,8 +5,8 @@
  */
 
 import * as THREE from 'three';
-import { lensOf, markAt, shotAt, type Film, type FilmScene, type SetId } from '../../data/film';
-import { FILM_DETAIL, FILM_LIGHTING, FILM_SHADOWS } from '../../data/filmStock';
+import { lensOf, shotAt, type Film, type FilmScene, type SetId, type V3 } from '../../data/film';
+import { FILM_DETAIL, FILM_SHADOWS } from '../../data/filmStock';
 import { RENDER } from '../../data/tuning';
 import { allEffectsOn, computeFx } from '../fx';
 import { createLampShadows, type LampShadows } from '../lampShadows';
@@ -17,14 +17,18 @@ import { castSilhouettes } from '../silhouetteCasters';
 import { updateWorldUniforms, worldUniforms } from '../worldMaterial';
 import { finePictures } from './fine';
 import { bringHands } from './handModel';
+import { createFilmAround } from './filmAround';
 import { createFilmFinish } from './filmFinish';
 import { createFilmGround } from './filmGround';
 import { createFilmLamps, filmFx } from './filmLight';
-import type { FilmSet } from './filmSet';
+import { momentOf, type FilmSet } from './filmSet';
 import { cleanSlate } from './filmSlate';
+import { bringMoves } from './moves';
+import { bringProps, type PropName } from './propModel';
 import { letGo } from './setKit';
 
-export type SetMakers = Readonly<Partial<Record<SetId, () => FilmSet>>>;
+/** How each set is built, and what is waited for before it is (propModel.ts). */
+export type SetMakers = Readonly<Partial<Record<SetId, { make(): FilmSet; things?: readonly PropName[] }>>>;
 
 export interface FilmStage {
   /** Builds the sets of a film, a set to a frame, and readies what draws them. */
@@ -36,8 +40,15 @@ export interface FilmStage {
 }
 
 const PLAIN: Readonly<Record<string, readonly number[]>> = { // the post pass with none of the world's mist, hurt or gaze in it
-  uFog: [0, 1, 0, 0], uFogAir: [0, 1, 0, 0], uShaft: [0, 0, 1, 0], uLanternShaft: [0, 0, 0, 0], uBank: [0, 1, 1, 1 / 60], uHurt: [0, 0, 0, 0], uFaint: [0, 0], uGaze: [0, 0, 0, 0], uWetMirror: FILM_LIGHTING.mirror, uAo: FILM_LIGHTING.ao, uGi: FILM_LIGHTING.gi, uFogDrift: [0, 0, 0],
+  uFog: [0, 1, 0, 0], uFogAir: [0, 1, 0, 0], uShaft: [0, 0, 1, 0], uLanternShaft: [0, 0, 0, 0], uBank: [0, 1, 1, 1 / 60], uHurt: [0, 0, 0, 0], uFaint: [0, 0], uGaze: [0, 0, 0, 0], uFogDrift: [0, 0, 0],
 };
+
+/** Where what stands about the thing looked at is seen from: a step before it, on the way to the lens. */
+function beforeIt({ eye, at }: { eye: V3; at: V3 }): V3 {
+  const far = Math.hypot(...eye.map((x, i) => at[i] - x));
+  const step = Math.min(0.45, far * 0.4) / Math.max(1e-3, far);
+  return at.map((x, i) => x + (eye[i] - x) * step) as unknown as V3;
+}
 
 /** The point of a floor `y` high the lens is over most of: ahead of it, half as far again as what it looks at, but no further than the half of what is looked at from under. */
 function floorSeen({ eye, at }: { eye: readonly number[]; at: readonly number[] }, y: number): [x: number, y: number, z: number] {
@@ -50,6 +61,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
   const camera = new THREE.PerspectiveCamera(40, RENDER.width / RENDER.height, 0.04, 220);
   const lamps = createFilmLamps();
   const ground = createFilmGround();
+  const around = createFilmAround();
   const finish = createFilmFinish(ground);
   const sets = new Map<SetId, { set: FilmSet; scene: THREE.Scene }>();
   const enabled = allEffectsOn();
@@ -64,9 +76,9 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
   const setOf = (id: SetId): { set: FilmSet; scene: THREE.Scene } => {
     let s = sets.get(id);
     if (!s) {
-      const make = makers[id];
-      if (!make) throw new Error(`no film set ${id}`);
-      const set = make();
+      const maker = makers[id];
+      if (!maker) throw new Error(`no film set ${id}`);
+      const set = maker.make();
       const scene = new THREE.Scene();
       scene.add(set.root);
       sets.set(id, (s = { set, scene }));
@@ -94,19 +106,19 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
 
   const stage: FilmStage = {
     async prepare(film, made = () => Promise.resolve()) {
-      await bringHands(); // (whoever stands in a set is built with hands)
       const ids = [...new Set(film.scenes.flatMap((s) => [s.set, ...s.shots.map((shot) => shot.set ?? s.set)]))];
+      await Promise.all([bringHands(), bringMoves(), bringProps(ids.flatMap((id) => makers[id]?.things ?? []))]); // (whoever stands in a set is built with hands, and it with its things)
       for (const [i, id] of ids.entries()) {
         const { set, scene } = setOf(id);
         for (const s of film.scenes) { // whoever any of its shots asks for is made now, and not on their cue
           let t = 0;
           for (const [shot, { dur, set: its }] of s.shots.entries()) {
-            if ((its ?? s.set) === id) set.tick({ scene: s, t, time: t, dt: 0, shot, k: (mark) => markAt(s, mark, t) });
+            if ((its ?? s.set) === id) set.tick(momentOf(s, t, t, 0, shot));
             t += dur;
           }
         }
         await pipeline.prepare(scene, camera);
-        if (!i) await pipeline.prepare(finish.scene, camera);
+        if (!i) await pipeline.prepare(finish.passes, camera);
         await made((i + 1) / ids.length);
       }
       await finePictures();
@@ -116,9 +128,10 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       const { index } = shotAt(scene, t);
       const { set, scene: root } = setOf(scene.shots[index].set ?? scene.set);
       const cut = `${scene.id}:${index}`;
-      const dt = cut === last ? Math.min(0.1, Math.max(0, time - lastAt)) : 1; // (a cut: the shadows are there at once)
+      const fresh = cut !== last || time < lastAt || time - lastAt > 0.5; // (a cut, or somewhere else in the film)
+      const dt = fresh ? 1 : Math.min(0.1, time - lastAt); // (the shadows are there at once then)
       [last, lastAt] = [cut, time];
-      set.tick({ scene, t, time, dt, shot: index, k: (mark) => markAt(scene, mark, t) });
+      set.tick(momentOf(scene, t, time, dt, index));
       set.cast?.dress(time, !set.windy);
       const lens = lensOf(scene, t, unrest);
       camera.position.set(...lens.eye);
@@ -127,7 +140,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       camera.fov = lens.fov;
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      for (const m of [lamps.flames.mesh, lamps.halos.mesh, lamps.shafts.mesh]) if (m.parent !== root) root.add(m);
+      for (const m of [lamps.flames.mesh, lamps.halos.mesh]) if (m.parent !== root) root.add(m);
       const look = filmFx(fx, set.light);
       focus.set(...lens.at);
       updateWorldUniforms(look, time, camera.position, glow, pipeline.size);
@@ -139,8 +152,17 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       cast!.lamps.enabled = true;
       cast!.lamps.update(lamps.apply(set.light, time, camera, pipeline.post, bloom), dt);
       updatePostUniforms(pipeline.post, look, time, pipeline.size);
-      finish.set(lens, time);
+      if (printed) worldUniforms.uGradeShare.value = 0; // (the print lays its inks over all light alike: nothing is written proof against them)
+      finish.set(lens, set.light, time, pipeline.post.uniforms.uGamma.value);
+      finish.first = (_camera, renderer, width, height) => {
+        lamps.halos.mesh.visible = false; // (softened by what the picture has before them, and by nothing else)
+        for (const pane of set.panes ?? []) pane.draw(renderer, root, camera, width, height, ground);
+        lamps.halos.mesh.visible = true;
+      };
       ground.draw(pipeline.renderer, root, ...floorSeen(lens, set.floor ?? 0));
+      lamps.halos.mesh.visible = false;
+      around.draw(pipeline.renderer, root, beforeIt(lens), fresh);
+      lamps.halos.mesh.visible = true;
       pipeline.render(root, camera, focus, Math.max(...set.light.sun.tone) > 0.001);
     },
     end() {
@@ -154,6 +176,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       sets.clear();
       finish.dispose();
       ground.dispose();
+      around.dispose();
     },
   };
   return stage;

@@ -1,187 +1,262 @@
 /**
- * The films' print (2026-12-25, asked for: nothing flat, plastic, washed out, too bright or crude, and every scene of one piece). What the post pass
- * leaves is taken as a negative and printed: the lens's depth of field, the glow a bright thing throws back through the stock (halation), the
- * modelling of light over a hand's breadth brought up, a film's curve (a toe that holds its blacks, a shoulder nothing bright climbs over),
- * colours that grow denser and not lighter as they deepen, cool in the shadows and warm in the lights, the lens's falloff, and grain.
- * Its edges are drawn out smooth first (after Lottes's FXAA). One pass over the picture, in the picture's own pixels, which are finer than the game's (data/filmStock.ts).
+ * The films' print (2026-12-25, asked for: nothing flat, plastic, washed out, too bright or crude, and every scene of one piece; 2026-12-26, asked for: better post-processing: from the
+ * scene's own light and not from the world's finished picture, which is made for coarse pixels). `GATHER_FRAG` puts the scene together in light: as it was drawn, lit by
+ * what is about it (shaders/filmShade.ts), a waxed floor with the room in it, the air before it all (shaders/filmAir.ts). The lens (filmLens.ts) and its glare (filmGlare.ts) come
+ * after it, and `PRINT_FRAG` is the paper: light and shade evened over the whole of the picture and brought out in each part of it, a film's curve (a toe that holds its blacks, a shoulder
+ * nothing bright climbs over), the scene's inks, colours that grow denser and not lighter as they deepen. `SHOW_FRAG` throws it on the screen: its edges, the lens's falloff, and grain.
  */
 
-import { TONE_GLSL } from './tone';
+import { HASH_GLSL, LIGHT_GLSL, VIEW_GLSL } from './filmView';
+import { SPREAD_GLSL } from './filmLens';
 
-export const FINISH_VERT = /* glsl */ `
+export const GATHER_FRAG = /* glsl */ `
+${VIEW_GLSL}
+${LIGHT_GLSL}
+uniform sampler2D tScene; // as it was drawn, and what each pixel is (its alpha: over 1 a flame, 0.92 to 1 how waxed it is, 0.75 somebody)
+uniform sampler2D tRoom; // the light thrown on it by what stands about it, and the air before it: at half the size
+uniform sampler2D tMirror;
+uniform sampler2D tAir;
+uniform vec2 uAirRes;
+uniform vec2 uKeep; // how much of the light thrown on it it gives back, and how pale the darkest thing is taken to be
 void main() {
-  gl_Position = vec4(position.xy, 0.0, 1.0);
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec4 s = texture(tScene, uv);
+  vec3 c = lightOf(max(s.rgb, 0.0));
+  float z = metres(uv);
+  // from the four places about this one that stand about as far
+  vec2 at = uv * uAirRes - 0.5, f = fract(at), px = 1.0 / uAirRes, lo = (floor(at) + 0.5) * px;
+  vec4 air = vec4(0.0);
+  vec3 thrown = vec3(0.0);
+  float count = 1e-4;
+  for (int i = 0; i < 4; i++) {
+    vec2 o = vec2(float(i & 1), float(i >> 1));
+    vec2 q = lo + o * px;
+    float w = mix(1.0 - f.x, f.x, o.x) * mix(1.0 - f.y, f.y, o.y) * (0.002 + smoothstep(0.2, 0.02, abs(metres(q) - z) / z));
+    air += texture(tAir, q) * w;
+    thrown += texture(tRoom, q).rgb * w;
+    count += w;
+  }
+  float flame = smoothstep(1.02, 1.3, s.a), body = smoothstep(0.93, 0.88, s.a) * (1.0 - flame);
+  vec3 pale = c / (max(max(c.r, c.g), c.b) + uKeep.y); // (what a thing is made of, from how it looks: near enough for light that has been thrown once already)
+  c += pale * thrown / count * uKeep.x * (1.0 - flame) * mix(1.0, 0.6, body);
+  vec4 mirror = texture(tMirror, uv);
+  c = mix(c, mirror.rgb / max(mirror.a, 1e-4), min(mirror.a, 1.0));
+  air /= count;
+  gl_FragColor = vec4(c * air.a + air.rgb, 1.0);
 }
 `;
 
-export const FINISH_FRAG = /* glsl */ `
-uniform sampler2D tPicture;
-uniform sampler2D tScene; // what the post pass made it from, with none of its patterns
-uniform sampler2D tDepth;
-uniform sampler2D tShade; // how much of its light a place keeps that lies close under another thing (shaders/filmShade.ts)
-uniform sampler2D tGlow; // what shines, spread wide (render/bloom.ts)
-uniform vec2 uRes;
-uniform mat4 uProjInv;
-uniform float uBeat; // the frame of film it is, twenty-four a second
-uniform vec3 uLens; // metres to what is sharp, how wide the lens is open (a share of the picture's height), and how far from it still counts as sharp
+/** The room as a waxed floor has it: what the picture shows of it, found along the way the light goes on from the floor, less keen the further it stands from it. */
+export const MIRROR_FRAG = /* glsl */ `
+${VIEW_GLSL}
+uniform sampler2D tScene;
+uniform sampler2D tFacing;
+uniform sampler2D tLight;
+uniform mat4 uProj;
+uniform mat4 uView;
+uniform vec3 uMirror; // how much, metres it looks, how thick a thing is taken to be
+float past(vec3 q, out vec2 s) {
+  vec4 c = uProj * vec4(q, 1.0);
+  s = c.xy / max(c.w, 1e-4) * 0.5 + 0.5;
+  return viewAt(s).z - q.z;
+}
+void main() {
+  gl_FragColor = vec4(0.0);
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float is = texture(tScene, uv).a; // (an edge's mean of a floor and of somebody is neither)
+  float wax = is > 0.915 && is < 0.9985 && dot(texture(tFacing, uv).xyz, mat3(uView) * vec3(0.0, 1.0, 0.0)) > 0.9 ? (1.0 - is) / 0.08 : 0.0;
+  if (wax <= 0.01) return;
+  vec3 p = viewAt(uv);
+  vec3 up = mat3(uView) * vec3(0.0, 1.0, 0.0);
+  vec3 v = normalize(p), r = reflect(v, up);
+  float fresnel = 0.1 + 0.9 * pow(1.0 - clamp(dot(-v, up), 0.0, 1.0), 4.0);
+  p += up * (0.006 - 0.0016 * p.z);
+  float lo = 0.0, jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  for (int i = 1; i <= 20; i++) {
+    float k = (float(i) - jitter) / 20.0, hi = uMirror.y * k * k;
+    vec3 q = p + r * hi;
+    if (q.z >= -0.05) return;
+    vec2 s;
+    float gap = past(q, s);
+    if (any(lessThanEqual(s, vec2(0.0))) || any(greaterThanEqual(s, vec2(1.0)))) return;
+    if (gap < 0.0) {
+      lo = hi;
+      continue;
+    }
+    for (int j = 0; j < 5; j++) {
+      float mid = 0.5 * (hi + lo);
+      vec2 m;
+      float g = past(p + r * mid, m);
+      if (g < 0.0) lo = mid;
+      else { hi = mid; s = m; gap = g; }
+    }
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.1), min(s, 1.0 - s));
+    float share = uMirror.x * wax * fresnel * edge.x * edge.y * (1.0 - smoothstep(0.4, 1.0, hi / uMirror.y)) * (1.0 - smoothstep(0.3 * uMirror.z, uMirror.z, gap));
+    gl_FragColor = vec4(min(texture(tLight, s).rgb, vec3(4.0)) * share, share);
+    return;
+  }
+}
+`;
+
+/** The picture's light by its powers of two, and its square: what the evening of it is found from. */
+export const LEVEL_FRAG = /* glsl */ `
+uniform sampler2D tFrom;
+uniform vec2 uRes; // its own
+uniform vec2 uTexel;
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+float level(vec2 uv) { return log2(dot(max(texture(tFrom, uv).rgb, 0.0), LUMA) + 0.0006); }
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float l = 0.25 * (level(uv + uTexel) + level(uv - uTexel) + level(uv + vec2(uTexel.x, -uTexel.y)) + level(uv + vec2(-uTexel.x, uTexel.y)));
+  gl_FragColor = vec4(l, l * l, 0.0, 1.0);
+}
+`;
+export const LEVEL_CALM_FRAG = /* glsl */ `
+uniform sampler2D tFrom;
+uniform vec2 uRes; // its own
+uniform vec2 uWay;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec4 sum = vec4(0.0);
+  float count = 0.0;
+  for (int i = -6; i <= 6; i++) {
+    float w = exp(-0.055 * float(i * i));
+    sum += w * texture(tFrom, uv + uWay * (float(i) * 1.5) / uRes);
+    count += w;
+  }
+  gl_FragColor = sum / count;
+}
+`;
+/** Where the light changes much it is an edge, and the evening keeps it; where little, it is the shape of a thing. (After He, Sun and Tang's guided filter.) */
+export const LEVEL_EDGE_FRAG = /* glsl */ `
+uniform sampler2D tFrom;
+uniform vec2 uRes; // its own
+uniform float uEdge;
+void main() {
+  vec2 m = texture(tFrom, gl_FragCoord.xy / uRes).rg;
+  float a = max(m.y - m.x * m.x, 0.0);
+  a = a / (a + uEdge);
+  gl_FragColor = vec4(a, m.x * (1.0 - a), 0.0, 1.0);
+}
+`;
+
+export const PRINT_FRAG = /* glsl */ `
+${VIEW_GLSL}
+${LIGHT_GLSL}
+${SPREAD_GLSL}
+uniform sampler2D tPicture; // sharp, in light
+uniform sampler2D tSpread; // what the lens has spread, and how much of it lies before what is sharp
+uniform sampler2D tGlare;
+uniform sampler2D tNear; // the glare's narrower part, of what is brightest
+uniform sampler2D tLevel;
 uniform vec4 uPrint; // exposure, contrast about uPivot, the most a white reaches, how much colour is kept
 uniform float uPivot;
+uniform float uGamma; // the brightness the player asked for
+uniform vec3 uInks[4]; // the scene's, from its darks to its lights...
+uniform float uGraded; // ...and the share of the picture's colour they take
 uniform vec3 uCool; // over the shadows...
 uniform vec3 uWarm; // ...and over the lights
-uniform vec4 uStock; // halation, local contrast, colour density, grain
-uniform float uKeen; // how much finer than drawn what is sharp is printed
-uniform vec2 uFall; // how much light the corners lose, and how far the colours part there (a share of the height)
+uniform vec3 uStock; // halation, glare, colour density
+uniform vec3 uEven; // the light over the whole of the picture that is kept, how much each part's own is brought out, and the level it is evened to
 
-${TONE_GLSL}
-const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
-
-float hash(vec3 p) {
-  p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-  p += dot(p, p.yxz + 33.33);
-  return fract((p.x + p.y) * p.z);
+float shoulder(float c) {
+  const float FROM = 0.5;
+  float room = uPrint.z - FROM;
+  return c <= FROM ? c : FROM + room * (1.0 - exp(-(c - FROM) / room));
 }
 
-float metres(vec2 uv) {
-  vec4 v = uProjInv * vec4(uv * 2.0 - 1.0, texture(tDepth, uv).r * 2.0 - 1.0, 1.0);
-  return -v.z / v.w;
-}
-
-// How wide a point at z metres is spread, 0..1 of the lens's widest.
-float spread(float z) {
-  return clamp((abs(z - uLens.x) / max(z, 0.05) - uLens.z) * 1.4, 0.0, 1.0);
-}
-
-vec3 taken(vec2 uv) { // the picture through the glass: the colours a little apart toward the corners
-  vec2 off = (uv - 0.5) * dot(uv - 0.5, uv - 0.5) * uFall.y;
-  return vec3(texture(tPicture, uv + off).r, texture(tPicture, uv).g, texture(tPicture, uv - off).b);
-}
-
-vec3 shoulder(vec3 c) {
-  float room = uPrint.z - 0.42;
-  return min(c, vec3(0.42)) + room * (1.0 - exp(-max(c - 0.42, 0.0) / room));
-}
-
-// An edge of a form, where a step nearer or farther breaks: a pattern painted on a thing is none, however strong it is.
-float edgeAt(vec2 uv, float z) {
-  vec2 px = 1.0 / uRes;
-  float e = metres(uv + vec2(px.x, 0.0)), w = metres(uv - vec2(px.x, 0.0)), n = metres(uv + vec2(0.0, px.y)), s = metres(uv - vec2(0.0, px.y));
-  return smoothstep(0.0025, 0.007, max(abs(e + w - 2.0 * z), abs(n + s - 2.0 * z)) / max(z, 0.05));
-}
-
-// A stair of pixels along an edge drawn out into a line: the picture read along it, as far as it is steep (after Lottes's FXAA).
-vec3 lined(vec2 uv, vec3 own) {
-  vec2 h = 0.5 / uRes;
-  float ln = dot(taken(uv + h), LUMA), ls = dot(taken(uv - h), LUMA), le = dot(taken(uv + vec2(h.x, -h.y)), LUMA), lw = dot(taken(uv + vec2(-h.x, h.y)), LUMA), here = dot(own, LUMA);
-  float low = min(here, min(min(ln, ls), min(le, lw))), high = max(here, max(max(ln, ls), max(le, lw)));
-  if (high - low < max(0.03, 0.12 * high)) return own;
-  vec2 along = vec2(-((lw + ln) - (ls + le)), (lw + ls) - (ln + le));
-  float least = 1.0 / (min(abs(along.x), abs(along.y)) + max((ln + ls + le + lw) * 0.03, 0.008));
-  along = clamp(along * least, vec2(-8.0), vec2(8.0)) / uRes;
-  vec3 near = 0.5 * (taken(uv + along * (1.0 / 3.0 - 0.5)) + taken(uv + along * (2.0 / 3.0 - 0.5)));
-  vec3 wide = near * 0.5 + 0.25 * (taken(uv - along * 0.5) + taken(uv + along * 0.5));
-  float l = dot(wide, LUMA);
-  return l < low || l > high ? near : wide;
-}
-
-const float LEAST = 0.02;
-vec3 drawn(vec2 uv) {
-  return toneMap(max(texture(tScene, uv).rgb, 0.0)) + LEAST;
-}
-
-// What stands here. The pass before this one shades by a pattern of four by four: what it made of the scene, over one whole block of it, is put on the scene as it was drawn
-// here, so that the pattern goes and nothing painted does. Then the shade of close things over the same block, none taken from across an edge; and what is finer than its four
-// neighbours is brought up, but no further than they reach.
-vec3 still(vec2 uv, float z, out float shade) {
-  vec2 px = 1.0 / uRes;
-  vec3 made = vec3(0.0), from = vec3(1e-4);
-  float sum = 0.0, count = 1e-4;
-  for (int y = 0; y < 4; y++)
-    for (int x = 0; x < 4; x++) {
-      vec2 at = uv + (vec2(float(x), float(y)) - 1.0) * px;
-      float w = smoothstep(0.05, 0.01, abs(metres(at) - z) / max(z, 0.05));
-      made += w * (texture(tPicture, at).rgb + LEAST);
-      from += w * drawn(at);
-      sum += w * texture(tShade, at).r;
-      count += w;
-    }
-  shade = count > 0.5 ? sum / count : 1.0;
-  vec3 own = drawn(uv);
-  vec3 share = made / from;
-  vec3 e = drawn(uv + vec2(px.x, 0.0)), w = drawn(uv - vec2(px.x, 0.0)), n = drawn(uv + vec2(0.0, px.y)), s = drawn(uv - vec2(0.0, px.y));
-  vec3 low = min(own, min(min(e, w), min(n, s))), high = max(own, max(max(e, w), max(n, s)));
-  vec3 keen = clamp(own + uKeen * (own - 0.25 * (e + w + n + s)), low * 0.9, high * 1.1);
-  float edge = edgeAt(uv, z);
-  vec3 fine = count > 1.5 ? keen * share - LEAST : texture(tPicture, uv).rgb;
-  return edge > 0.01 ? mix(fine, lined(uv, texture(tPicture, uv).rgb), edge) : fine;
+vec3 ink(float l) {
+  vec3 t = mix(uInks[0], uInks[1], smoothstep(0.0, 0.08, l));
+  t = mix(t, uInks[2], smoothstep(0.08, 0.35, l));
+  t = mix(t, uInks[3], smoothstep(0.35, 0.8, l));
+  return t / max(dot(t, LUMA), 1e-3);
 }
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
-  float ratio = uRes.y / uRes.x;
-  float turn = hash(vec3(gl_FragCoord.xy, 7.0)) * 6.2832;
 
-  // 1. Depth of field: thirty points over the lens, each counted by whether its own spread reaches here.
-  float z = metres(uv);
-  float here = spread(z);
-  float shade;
-  vec3 sum = still(uv, z, shade);
-  float weight = 1.0;
-  if (uLens.y > 0.0) {
-    for (int i = 0; i < 30; i++) {
-      float k = sqrt((float(i) + 0.5) / 30.0);
-      float a = float(i) * 2.399963 + turn * 0.35;
-      vec2 at = uv + vec2(cos(a) * ratio, sin(a)) * k * uLens.y;
-      float there = metres(at);
-      float reach = spread(there);
-      if (there > z) reach = min(reach, here * 1.3); // (what lies behind does not wash over the edge of what is sharp)
-      float w = smoothstep(k - 0.12, k + 0.12, reach);
-      vec3 c = taken(at);
-      w *= 1.0 + 1.6 * smoothstep(0.55, 0.95, dot(c, LUMA)); // a light far out of focus opens into a disc
-      sum += c * w;
-      weight += w;
-    }
-  }
-  vec3 c = sum / weight;
+  // 1. What is sharp, with the lens's own spread laid over it; what the glass scatters; and what goes through the stock, comes back off the film's base, and is red.
+  vec4 wide = texture(tSpread, uv);
+  float s = spreadAt(metres(uv)) * uRes.y;
+  vec3 c = mix(texture(tPicture, uv).rgb, wide.rgb, max(smoothstep(0.6, 2.2, abs(s)), wide.a));
+  c = mix(c, texture(tGlare, uv).rgb, uStock.y);
+  c += max(texture(tNear, uv).rgb - 0.25, 0.0) * vec3(1.0, 0.24, 0.05) * uStock.x / (1.0 + 2.0 * dot(c, LUMA));
 
-  // And what lies close under another thing loses its light, but not what shines of itself.
-  c *= mix(shade, 1.0, smoothstep(0.5, 0.95, dot(c, LUMA)));
+  // 2. Light and shade: evened over the whole of the picture, so that a lamp and what is beyond it are both seen, and brought out in each part of it.
+  float l = log2(dot(c, LUMA) + 0.0006);
+  vec2 g = texture(tLevel, uv).rg;
+  float about = g.x * l + g.y;
+  c *= exp2((about - uEven.z) * (uEven.x - 1.0) + (l - about) * (uEven.y - 1.0));
 
-  // 2. The modelling of light over a hand's breadth: what is a little darker than what is about it is printed darker.
-  float around = 0.0;
-  for (int i = 0; i < 14; i++) {
-    float k = sqrt((float(i) + 0.5) / 14.0);
-    float a = float(i) * 2.399963 + turn;
-    around += dot(texture(tPicture, uv + vec2(cos(a) * ratio, sin(a)) * k * 0.055).rgb, LUMA);
-  }
-  around /= 14.0;
-  float l = dot(c, LUMA);
-  c *= 1.0 + uStock.y * clamp((l - around) / (around + 0.12), -0.55, 0.55);
+  // 3. The print: the scene's inks by a share, the brightness the player asked for, exposure, a curve about its middle, and a shoulder, mostly by the brightest colour, so that skin in the
+  // sun stays skin.
+  vec3 p = shownOf(c);
+  float lum = dot(p, LUMA);
+  p = pow(max(mix(p, lum * ink(lum), uGraded), 0.0), vec3(uGamma)) * uPrint.x;
+  vec3 to = p / uPivot;
+  p = uPivot * pow(max(to, 0.0), mix(vec3(uPrint.y), vec3(1.0), smoothstep(1.0, 2.6, to)));
+  float most = max(max(p.r, p.g), max(p.b, 1e-4));
+  vec3 each = vec3(shoulder(p.r), shoulder(p.g), shoulder(p.b));
+  p = mix(each, p * (shoulder(most) / most), 0.72);
 
-  // 3. Halation: the light that goes through the stock and comes back red.
-  c += texture(tGlow, uv).rgb * vec3(1.0, 0.34, 0.12) * uStock.x * (1.0 - min(c, vec3(1.0)));
+  // 4. Colour: kept by a share, denser where it is strong, cool below and warm above.
+  lum = dot(p, LUMA);
+  p = max(mix(vec3(lum), p, uPrint.w), 0.0);
+  float strong = max(max(p.r, p.g), p.b) - min(min(p.r, p.g), p.b);
+  p *= 1.0 - uStock.z * strong * strong;
+  p *= mix(uCool, uWarm, smoothstep(0.03, 0.5, lum));
+  gl_FragColor = vec4(p, dot(p, LUMA));
+}
+`;
 
-  // 4. The print: exposure, a curve about its middle, and a shoulder.
-  c *= uPrint.x;
-  vec3 to = max(c, 0.0) / uPivot;
-  c = uPivot * pow(to, mix(vec3(uPrint.y), vec3(1.0), smoothstep(1.0, 2.4, to)));
-  float most = max(max(c.r, c.g), max(c.b, 1e-4));
-  c = mix(shoulder(c), c * (shoulder(vec3(most)).r / most), 0.7); // (mostly by its brightest colour, so that skin in the sun stays skin)
+/**
+ * The print as it is thrown on the screen. What is left of an edge's steps (where a bright pane meets a dark bar, the mean of a pixel's points is still a step) is laid along it (after
+ * Lottes's FXAA); what is sharp is brought up to its neighbours' measure and no further (after AMD's CAS); the colours part a little toward the corners, which lose some light; and then the grain:
+ * most in the middle tones, none in a clear black, in clumps of about a pixel and a half, and a little of its own in each colour.
+ */
+export const SHOW_FRAG = /* glsl */ `
+${LIGHT_GLSL}
+${HASH_GLSL}
+uniform sampler2D tPrint;
+uniform vec2 uRes;
+uniform float uBeat; // the frame of film it is, twenty-four a second
+uniform float uKeen; // how much finer than drawn what is sharp is shown
+uniform vec2 uFall; // how much light the corners lose, and how far the colours part there (a share of the height)
+uniform float uGrain;
 
-  // 5. Colour: kept by a share, denser where it is strong, cool below and warm above.
-  l = dot(c, LUMA);
-  c = max(mix(vec3(l), c, uPrint.w), 0.0);
-  float strong = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
-  c *= 1.0 - uStock.z * strong * strong;
-  c *= mix(uCool, uWarm, smoothstep(0.03, 0.5, l));
+vec3 edged(vec2 uv, vec2 px) {
+  vec4 m = texture(tPrint, uv);
+  float nw = texture(tPrint, uv + vec2(-1.0, 1.0) * px).a, ne = texture(tPrint, uv + px).a, sw = texture(tPrint, uv - px).a, se = texture(tPrint, uv + vec2(1.0, -1.0) * px).a;
+  float low = min(m.a, min(min(nw, ne), min(sw, se))), high = max(m.a, max(max(nw, ne), max(sw, se)));
+  if (high - low < max(0.045, high * 0.14)) return m.rgb;
+  vec2 way = vec2(-(nw + ne) + (sw + se), (nw + sw) - (ne + se));
+  way = clamp(way / (min(abs(way.x), abs(way.y)) + max((nw + ne + sw + se) * 0.03125, 0.0078)), -8.0, 8.0) * px;
+  vec3 a = 0.5 * (texture(tPrint, uv - way / 6.0).rgb + texture(tPrint, uv + way / 6.0).rgb);
+  vec3 b = 0.5 * a + 0.25 * (texture(tPrint, uv - 0.5 * way).rgb + texture(tPrint, uv + 0.5 * way).rgb);
+  float l = dot(b, LUMA);
+  return l < low || l > high ? a : b;
+}
 
-  // 6. The lens's falloff, then grain: most in the middle tones, none in a clear black, and a little of its own in each colour.
-  vec2 off = (uv - 0.5) * vec2(1.0, 0.86);
-  c *= 1.0 - uFall.x * smoothstep(0.05, 0.62, dot(off, off) * 1.9);
-  vec3 p = vec3(gl_FragCoord.xy, uBeat);
-  float g = hash(p) + hash(p + 19.7) + hash(p + 47.1) - 1.5;
-  vec3 own = vec3(hash(p + 3.1), hash(p + 5.7), hash(p + 9.2)) - 0.5;
-  l = dot(c, LUMA);
-  c += (g + 0.45 * own) * uStock.w * sqrt(max(l, 0.0)) * (1.0 - 0.75 * l);
-  gl_FragColor = vec4(max(c, 0.0) + (hash(p + 71.3) - 0.5) / 255.0, 1.0);
+void main() {
+  vec2 px = 1.0 / uRes;
+  vec2 uv = gl_FragCoord.xy * px;
+  vec3 c = edged(uv, px);
+  vec3 e = texture(tPrint, uv + vec2(px.x, 0.0)).rgb, w = texture(tPrint, uv - vec2(px.x, 0.0)).rgb, n = texture(tPrint, uv + vec2(0.0, px.y)).rgb, s = texture(tPrint, uv - vec2(0.0, px.y)).rgb;
+  vec3 low = min(c, min(min(e, w), min(n, s))), high = max(c, max(max(e, w), max(n, s)));
+  vec3 room = sqrt(clamp(min(low, 1.0 - high) / max(high, 1e-3), 0.0, 1.0));
+  c = clamp(c + dot(room, vec3(0.3333)) * uKeen * (c - 0.25 * (e + w + n + s)), low * 0.95, high * 1.05);
+  vec2 off = (uv - 0.5) * dot(uv - 0.5, uv - 0.5) * uFall.y;
+  c.r += texture(tPrint, uv + off).r - texture(tPrint, uv).r;
+  c.b += texture(tPrint, uv - off).b - texture(tPrint, uv).b;
+  vec2 far = (uv - 0.5) * vec2(1.0, 0.86);
+  c = max(c, 0.0) * (1.0 - uFall.x * smoothstep(0.05, 0.62, dot(far, far) * 1.9));
+  vec3 at = vec3(gl_FragCoord.xy, uBeat);
+  float fine = hash(at) + hash(at + 19.7) - 1.0;
+  vec3 clump = floor(vec3(gl_FragCoord.xy / 1.7, uBeat));
+  fine = 0.62 * fine + 0.62 * (hash(clump + 3.3) + hash(clump + 47.1) - 1.0);
+  vec3 own = vec3(hash(at + 3.1), hash(at + 5.7), hash(at + 9.2)) - 0.5;
+  float lum = dot(c, LUMA);
+  c += (fine + 0.35 * own) * uGrain * sqrt(lum) * (1.0 - 0.75 * lum);
+  gl_FragColor = vec4(max(c, 0.0) + (hash(at + 71.3) - 0.5) / 255.0, 1.0);
 }
 `;

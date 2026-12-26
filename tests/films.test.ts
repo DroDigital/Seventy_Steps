@@ -129,9 +129,10 @@ describe('a shot and its lens (data/film.ts)', () => {
     expect(sentencesOf('Come at once. It is Dr. Armitage. He said... nothing at all!')).toEqual(['Come at once.', 'It is Dr. Armitage.', 'He said... nothing at all!']);
   });
 
-  it('ships whole with the demo, whose opening it is: every picture, both hands and their licence', () => {
+  it('ships whole with the demo, whose opening it is: every picture, every thing and every body, each with its licence', () => {
     const shipped = demoShip('.', new Set()).files;
-    for (const f of readdirSync('public/film')) expect(shipped, f).toContain(`film/${f}`);
-    expect(shipped).toContain('film/LICENSE-hand.txt');
+    const made = readdirSync('public/film').flatMap((f) => (f.includes('.') ? [f] : readdirSync(`public/film/${f}`).map((of) => `${f}/${of}`)));
+    for (const f of made) expect(shipped, f).toContain(`film/${f}`);
+    for (const of of ['LICENSE-hand', 'LICENSE-materials', 'LICENSE-motion', 'props/LICENSE-props']) expect(shipped).toContain(`film/${of}.txt`);
   });
 });

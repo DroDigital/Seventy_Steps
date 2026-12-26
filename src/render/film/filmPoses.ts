@@ -10,6 +10,7 @@ import { pose, type PoseInput } from '../poses';
 import { cadence } from '../stridePhase';
 import type { Actor } from './filmCast';
 import { hold, plant, spot, way } from './filmReach';
+import { swaying } from './moves';
 import { NECK } from './necks';
 
 const REST: Omit<PoseInput, 'time'> = { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, flinch: 0, rollYaw: 0 };
@@ -60,13 +61,14 @@ export interface Stance {
   seed?: number;
 }
 
-/** Stood at ease: the weight on one leg and the other knee loose, the shoulders level over tilted hips, the arms hanging from them, the feet staying where they are as the body sways over them. */
+/** Stood at ease: the weight on one leg and the other knee loose, the shoulders level over tilted hips, the arms hanging from them, the feet staying where they are as the body goes a little over them. */
 export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before = 0.07, seed = 0 }: Stance = {}): Figure {
   const f = rest(a, time);
   squared(f);
-  const sway = 0.16 * Math.sin(time * 0.52 + seed) + 0.09 * Math.sin(time * 0.83 + seed * 2.3);
-  const w = weight * 0.85 + sway;
-  f.body.position.set(0.042 * w, f.hip - 0.022 - 0.004 * Math.sin(time * 1.55 + seed * 2.1), -0.012 + 0.006 * Math.sin(time * 0.61 + seed));
+  const [gone, sunk, ahead] = swaying(time, seed); // (as people were recorded to: moves.ts)
+  const { clamp } = THREE.MathUtils;
+  const w = weight * 0.85 + clamp(gone / 0.042, -1.1, 1.1);
+  f.body.position.set(0.042 * w, f.hip - 0.024 + clamp(sunk, -0.02, 0.004), -0.012 + clamp(ahead, -0.04, 0.04));
   bend(f.body, [0.01, -0.05 * weight, 0.045 * w]);
   bend(f.torso, [0.035, 0.03 * weight, -0.06 * w]);
   bend(f.chest, [-0.03, 0.035 * weight, 0.022 * w]);
@@ -74,7 +76,7 @@ export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before
   for (const [side, s] of SIDES) {
     const free = s * weight < 0;
     plant(a, side, s * apart * 0.5, 0, free ? before : -0.015, free ? 0.34 : 0.14);
-    const swing = 0.02 * Math.sin(time * 0.52 + seed - 0.5 + s * 0.4);
+    const swing = clamp(ahead, -0.04, 0.04) * 0.9 + 0.012 * s * clamp(gone / 0.042, -1, 1); // (they hang a little behind what carries them)
     const [arm, elbow, hand] = armOf(f, side);
     bend(arm, [0.05 + swing + (free ? -0.05 : 0.02), s * 0.12, s * 0.115 - 0.04 * w]);
     bend(elbow, [-0.3 - swing * 1.5 - (free ? 0.06 : 0), 0, 0]);
@@ -194,19 +196,20 @@ export function slump(a: Actor, time: number, seat: Seat, top: number): Figure {
 }
 
 const [W0, L0] = [new THREE.Vector3(), new THREE.Vector3()];
-/** Turns someone to look at a point of the world, by `k`: the back and the ribs take their share of what is to a side, and the head the rest, no further than a neck goes (necks.ts). */
-export function lookAt(a: Actor, x: number, y: number, z: number, k = 1): void {
+/** Turns someone to look at a point of the world, by `k`: the back and the ribs take their share of what is to a side, and the head the rest, no further than a neck goes (necks.ts). `slow`: where
+ *  the back still looks, that comes after the eyes. */
+export function lookAt(a: Actor, x: number, y: number, z: number, k = 1, slow: readonly number[] = [x, y, z]): void {
   const { head, chest, torso } = a.f;
-  const seen = (): [yaw: number, pitch: number] => {
+  const seen = (to: readonly number[] = slow): [yaw: number, pitch: number] => {
     head.parent!.updateWorldMatrix(true, false);
-    L0.set(x, y, z);
+    L0.set(to[0], to[1], to[2]);
     head.parent!.worldToLocal(L0).sub(W0.copy(head.position)).y -= 0.14;
     return [Math.atan2(L0.x, L0.z), -Math.atan2(L0.y, Math.hypot(L0.x, L0.z))];
   };
   const { clamp } = THREE.MathUtils;
   torso.rotation.y += clamp(seen()[0] * 0.16, -0.24, 0.24) * k;
   if (chest) chest.rotation.y += clamp(seen()[0] * 0.3, -0.32, 0.32) * k;
-  const [yaw, pitch] = seen();
+  const [yaw, pitch] = seen([x, y, z]);
   const turn = clamp(yaw, -NECK.turn, NECK.turn);
   lean(head, [clamp(pitch, -NECK.nod, NECK.nod), turn, -0.06 * turn], k);
 }

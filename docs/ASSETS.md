@@ -14,8 +14,11 @@ made on (Starter) grants commercial use; that it still does is the author's to c
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 
-Since 2026-12-25 the materials the opening and the endings are filmed in are pictures, `public/film/<name>.jpg` and `<name>.form.jpg` (its slopes and gloss), written by this
-repository's own `tools/film/materials.py` from no source: there is nothing to credit.
+Since 2026-12-25 the materials the opening and the endings are filmed in are pictures, `public/film/<name>.jpg` and `<name>.form.jpg` (its slopes and gloss). Sixteen of them (since 2026-12-26) are photographed surfaces of Poly Haven's (CC0 1.0),
+each named with who made it in `public/film/LICENSE-materials.txt` and converted by `tools/film/scans.py`; the others are drawn by `tools/film/materials.py` and `grain.py` from no source.
+
+The things on the films' sets that were modelled from real ones (`public/film/props`; since 2026-12-26) are Poly Haven's too (CC0 1.0): `public/film/props/LICENSE-props.txt` names each. How people move in the films is in a small part how
+people were recorded to (`public/film/motion.bin`): the CMU Graphics Lab Motion Capture Database, free for research and commercial use, its notice in `public/film/LICENSE-motion.txt`.
 
 The hands everyone in the films has (since 2026-12-26: `public/film/hand.*`, bare, and `glove.*`, the investigator's) are made by `tools/film/hand.py` from the "generic hand" of the WebXR Input Profiles
 (`tools/film/hand/generic-hand-right.glb`; MIT, © 2019 Amazon), bent to a natural rest and painted here. Its licence ships beside them, in the demo as well: `public/film/LICENSE-hand.txt`.

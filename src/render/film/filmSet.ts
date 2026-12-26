@@ -2,8 +2,9 @@
 
 import type { Cast } from './filmCast';
 import type * as THREE from 'three';
-import type { FilmScene } from '../../data/film';
+import { markAt, type FilmScene } from '../../data/film';
 import type { FilmLight } from './filmLight';
+import type { FilmPane } from './filmPane';
 
 /** A moment of a scene, as its set is told of it. */
 export interface Moment {
@@ -14,13 +15,23 @@ export interface Moment {
   shot: number;
   /** How far a mark of the scene has gone, 0 to 1. */
   k(mark: string): number;
+  /** The seconds since a mark began: below 0 before it, and far below where the scene has none such. */
+  since(mark: string): number;
 }
+
+export const momentOf = (scene: FilmScene, t: number, time: number, dt: number, shot: number): Moment => ({
+  scene, t, time, dt, shot,
+  k: (mark) => markAt(scene, mark, t),
+  since: (mark) => t - (scene.marks?.[mark]?.[0] ?? 1e4),
+});
 
 export interface FilmSet {
   readonly root: THREE.Object3D;
   readonly light: FilmLight;
   /** How high its floor lies (0, if it is not said): what stands on it keeps a shade there (filmGround.ts). */
   readonly floor?: number;
+  /** Its windows by night, that have the room in them. */
+  readonly panes?: readonly FilmPane[];
   /** Its people, whose clothes fall as they will once they are posed. */
   readonly cast?: Cast;
   /** Under an open sky, or none: a wind goes through their clothes. */

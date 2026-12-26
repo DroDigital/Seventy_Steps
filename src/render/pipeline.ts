@@ -25,18 +25,30 @@ import { halosIn } from './halos';
 import { createSoftDepth, drawSoft, softenedIn } from './softParticles';
 import { worldUniforms } from './worldMaterial';
 
-/** A pass over the finished picture, and what it is shown as (render/film/filmFinish.ts). */
-export interface Finish {
-  readonly target: THREE.WebGLRenderTarget;
-  readonly scene: THREE.Scene;
-  /** What it is made from this frame: the finished picture, and the scene as it was drawn. */
-  take(from: { picture: THREE.Texture; scene: THREE.Texture; depth: THREE.Texture; glow: THREE.Texture; width: number; height: number }, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
+/** A scene as it has been drawn. */
+export interface Drawn {
+  scene: THREE.Texture;
+  depth: THREE.Texture;
+  width: number;
+  height: number;
 }
 
-/** How much finer than the game's a picture is drawn: so many times the player's own scale, and at most so many lines (and never more than the screen has). */
+/** What finishes a picture in place of the world's own post pass, and what it is then shown as (render/film/filmFinish.ts). */
+export interface Finish {
+  readonly target: THREE.WebGLRenderTarget;
+  /** What must be drawn before the scene is, a picture `width` by `height`: its lights' shadows are there by then. */
+  first?(camera: THREE.Camera, renderer: THREE.WebGLRenderer, width: number, height: number): void;
+  /** Told the scene's depth alone, before it is lit (shaders/filmLook.ts). */
+  before(from: Drawn, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
+  /** Made from the scene as it was lit. */
+  finish(from: Drawn, camera: THREE.Camera, renderer: THREE.WebGLRenderer): void;
+}
+
+/** How much finer than the game's a picture is drawn: so many times the player's own scale, and at most so many lines (and never more than the screen has); `edges`: at how many points of a pixel an edge is asked for. */
 export interface Finer {
   times: number;
   lines: number;
+  edges: number;
 }
 
 export interface Pipeline {
@@ -123,6 +135,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const reflection = createReflection();
   const mirror = createMirrorView();
   const moments = createMoments();
+  const drawn = (): Drawn => ({ scene: target.texture, depth: target.depthTexture!, width: target.width, height: target.height });
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 
@@ -158,19 +171,29 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uProj.value.copy(camera.projectionMatrix);
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
+      finish?.first?.(camera, renderer, target.width, target.height);
       renderer.setRenderTarget(target);
-      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => renderer.render(scene, camera));
+      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => {
+        if (finish) { // twice: its depth, and then, lit by what is found from that, what is nearest and no more
+          worldUniforms.uDepthOnly.value = 1;
+          renderer.render(scene, camera);
+          worldUniforms.uDepthOnly.value = 0;
+          finish.before(drawn(), camera, renderer);
+          renderer.setRenderTarget(target);
+          renderer.autoClearDepth = false;
+        }
+        renderer.render(scene, camera);
+        renderer.autoClearDepth = true;
+      });
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
-    moments.take(renderer, target.texture);
-    bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
-    renderer.setRenderTarget(picture);
-    renderer.render(post.scene, post.camera);
-    if (finish) {
-      finish.take({ picture: picture.texture, scene: target.texture, depth: target.depthTexture!, glow: bloom.wide, width: picture.width, height: picture.height }, camera, renderer);
-      renderer.setRenderTarget(finish.target);
-      renderer.render(finish.scene, post.camera);
+    if (finish) finish.finish(drawn(), camera, renderer);
+    else {
+      moments.take(renderer, target.texture);
+      bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
+      renderer.setRenderTarget(picture);
+      renderer.render(post.scene, post.camera);
     }
     renderer.setRenderTarget(null);
     renderer.render(present.scene, present.camera);
@@ -186,6 +209,12 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   };
 
   let finer: Finer | null = null;
+  /** The world is drawn with one point to a pixel; its edges are its pixels'. */
+  const points = (n: number): void => {
+    if (target.samples === n) return;
+    target.samples = hdr ? Math.min(n, renderer.capabilities.maxSamples) : 0;
+    target.dispose(); // (it is made anew, with as many)
+  };
   let asked: Parameters<Pipeline['resize']> | null = null; // the size the game last asked for
   const self: Pipeline = {
     renderer,
@@ -219,11 +248,13 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       finish = finishing ?? null;
       cast = shadows ?? { sun: shadow, lamps };
       finer = detail ?? null;
+      points(finer?.edges ?? 0);
       if (finer && asked) self.resize(...asked);
       present.show(finish?.target.texture ?? picture.texture);
       return () => {
         [soft, near, reflection.enabled] = [particles, field, sea];
         finish = null;
+        points(0);
         cast = { sun: shadow, lamps };
         if (finer && ((finer = null), asked)) self.resize(...asked);
         present.show(picture.texture);

@@ -68,6 +68,28 @@ def twill(f):  # a coat's wool: its ribs aslant, each a yarn of many hairs, unde
     return 0.00016 * h + 0.000012 * hair + 0.00004 * nap, 0.46 * (h - h.mean()) + 0.08 * hair + 0.22 * (nap - nap.mean()) + 0.3 * fleck
 
 
+@grain(0.064, 51)
+def tweed(f):  # a herringbone: ribs aslant one way and then the other, a light yarn over a dark one, hairy, with a coloured one here and there
+    columns, n = 8, 44
+    wob = f.cloud(2, 30, 1.0)
+    u, v = f.u + 0.0016 * f.cloud(3, 24, 1.0), f.v
+    col = np.floor(u * columns).astype(int) % columns
+    within = u * columns - np.floor(u * columns)
+    d = v * n + np.where(col % 2 == 0, within, 1 - within) * n / columns + 0.5 * (col % 2) + 0.10 * wob
+    lay = np.floor(d).astype(int)
+    rib = np.abs(np.sin(np.pi * d)) ** 0.8
+    along = u * 96  # each rib goes over two threads and under two
+    bead = 0.5 + 0.5 * np.cos(2 * np.pi * (along + 0.25 * lay))
+    yarn = np.random.default_rng(8).normal(0, 1, (columns, n * 2))[col, lay % (n * 2)]
+    hair = f.cloud(80, 512, 0.25)
+    nap = f.scratches(3200, 0.05, 0.6, bend=2.4)
+    fleck = step(2.0, 2.9, f.cloud(16, 130, 0.5))
+    seam = np.exp(-((np.minimum(within, 1 - within)) / 0.045) ** 2)
+    h = rib * (0.72 + 0.28 * bead) * (1 - 0.3 * seam)
+    warp = (lay % 2 == 0) * 1.0
+    return 0.00019 * h + 0.000014 * hair + 0.00005 * nap, 0.40 * (h - h.mean()) + 0.16 * (warp - 0.5) + 0.05 * yarn + 0.08 * hair + 0.30 * (nap - nap.mean()) + 0.34 * fleck
+
+
 @grain(0.07, 44)
 def felted(f):  # baize, blanket, felt: hairs lying every way, matted
     a, b, c = f.scratches(5200, 0.05, 0.6, bend=2.6), f.scratches(3400, 0.035, 0.5, bend=3.0), f.cloud(24, 420, 0.35)

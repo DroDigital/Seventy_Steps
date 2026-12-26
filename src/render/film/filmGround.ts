@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { FILM_GROUND } from '../../data/filmStock';
 import { LANTERN_CASTER } from '../colliderShadow';
-import { FINISH_VERT } from '../shaders/filmFinish';
+import { VIEW_VERT } from '../shaders/filmView';
 import { GROUND_FRAG, UNDER_FRAG, UNDER_VERT } from '../shaders/filmGround';
 
 /** What is drawn from under the floor alone: whoever is bent on bones (filmShadow.ts). */
@@ -38,7 +38,7 @@ export function createFilmGround(): FilmGround {
   const thing = underMaterial();
   const material = new THREE.ShaderMaterial({
     uniforms: { tUnder: { value: under.texture }, uFloor: floor, uAcross: { value: new THREE.Vector2(across, 1 / fine) } },
-    vertexShader: FINISH_VERT, fragmentShader: GROUND_FRAG, depthTest: false, depthWrite: false,
+    vertexShader: VIEW_VERT, fragmentShader: GROUND_FRAG, depthTest: false, depthWrite: false,
   });
   const triangle = new THREE.BufferGeometry();
   triangle.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));

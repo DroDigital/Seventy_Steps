@@ -10,7 +10,8 @@ import { createWorldMaterial } from '../worldMaterial';
 
 const pictures = new Map<string, THREE.Texture>();
 const coming = new Set<Promise<void>>();
-const WITH_ALPHA = new Set(['hand.form', 'glove.form']); // (a picture of four numbers a texel)
+/** A picture of four numbers a texel. */
+const withAlpha = (file: string): boolean => file === 'hand.form' || file === 'glove.form' || (file.startsWith('props/') && file.endsWith('.form'));
 
 /** One of the films' pictures (public/film), by its name; `blank`: what it is until its file has come. */
 export function finePicture(file: string, blank: readonly [number, number, number]): THREE.Texture {
@@ -43,7 +44,7 @@ export function finePicture(file: string, blank: readonly [number, number, numbe
       done();
     };
   });
-  image.src = `${import.meta.env.BASE_URL}film/${file}.${WITH_ALPHA.has(file) ? 'webp' : 'jpg'}`;
+  image.src = `${import.meta.env.BASE_URL}film/${file}.${withAlpha(file) ? 'webp' : 'jpg'}`;
   coming.add(come);
   void come.then(() => coming.delete(come));
   return t;
@@ -72,6 +73,7 @@ export function fineMaterial(name: FineName, more: Partial<FineLook> = {}): THRE
   m.uniforms.uMap2.value = finePicture(`${name}.form`, [0.5, 0.5, 0.3]);
   m.uniforms.uUvScale.value.set(1 / look.metres, 1 / look.metres);
   m.uniforms.uPolish = { value: look.polish ?? 0 };
+  m.uniforms.uMetal = { value: look.metal ?? 0 };
   const [grain, slope, tone] = look.near ?? [null, 0, 0];
   if (grain) m.uniforms.uMap3.value = grainPicture(grain);
   m.uniforms.uGrain = { value: new THREE.Vector3(grain ? look.metres / GRAIN[grain].metres : 0, slope, tone) };

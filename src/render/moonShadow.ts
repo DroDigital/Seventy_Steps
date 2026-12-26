@@ -104,11 +104,19 @@ export interface FarShadowTune extends Record<'size' | 'range' | 'depth' | 'ever
 export interface SunShadowTune extends Record<'size' | 'range' | 'depth' | 'strength' | 'bias' | 'offset', number> {
   soft?: number;
   far: FarShadowTune;
+  /** 2026-12-26: its maps are read as they are and not compared (a film's: shaders/filmLit.ts). */
+  plain?: boolean;
 }
+
+const plainMap = (size: number): THREE.DepthTexture => {
+  const map = new THREE.DepthTexture(size, size);
+  map.minFilter = map.magFilter = THREE.NearestFilter;
+  return map;
+};
 
 export function createMoonShadow(tune: SunShadowTune = SHADOW): MoonShadow {
   const { size, range, depth } = tune;
-  const depthTexture = comparisonMap(size);
+  const depthTexture = tune.plain ? plainMap(size) : comparisonMap(size);
   const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
   const camera = new THREE.OrthographicCamera(-range, range, range, -range, 1, depth);
   camera.layers.set(CASTER);
@@ -117,7 +125,7 @@ export function createMoonShadow(tune: SunShadowTune = SHADOW): MoonShadow {
   u.uShadow.value.set(0, (tune.soft ?? 1) / size, tune.bias / (depth - 1), tune.offset);
   const [focus, toMoon, aim] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const texel = (2 * range) / size;
-  const far = createFarShadow(tune.far, range);
+  const far = createFarShadow(tune.far, range, tune.plain);
   let lit = false; // drawn last frame (a map taken up again is drawn whole at once)
   const shadow: MoonShadow = {
     focus,
@@ -138,7 +146,7 @@ export function createMoonShadow(tune: SunShadowTune = SHADOW): MoonShadow {
       const [was, material] = [renderer.getRenderTarget(), scene.overrideMaterial];
       scene.overrideMaterial = DEPTH_ONLY;
       renderer.setRenderTarget(target);
-      u.uShadowMap.value = depthTexture;
+      (tune.plain ? u.uSunMap : u.uShadowMap).value = depthTexture;
       renderer.render(scene, camera);
       scene.overrideMaterial = material;
       castFoliage(renderer, scene, camera); // (round 125: the leaves, cut out and blown as they are drawn)
@@ -163,9 +171,9 @@ interface FarShadow {
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, toMoon: THREE.Vector3, focus: THREE.Vector3, fresh: boolean): void;
   dispose(): void;
 }
-function createFarShadow(tune: FarShadowTune, near: number): FarShadow {
+function createFarShadow(tune: FarShadowTune, near: number, plain = false): FarShadow {
   const { size, range, depth, every, bias, offset } = tune;
-  const depthTexture = comparisonMap(size);
+  const depthTexture = plain ? plainMap(size) : comparisonMap(size);
   const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
   const camera = new THREE.OrthographicCamera(-range, range, range, -range, 1, depth);
   camera.layers.set(CASTER);
@@ -193,7 +201,7 @@ function createFarShadow(tune: FarShadowTune, near: number): FarShadow {
     renderer.render(scene, camera);
     scene.overrideMaterial = material;
     castFoliage(renderer, scene, camera);
-    u.uShadowFarMap.value = depthTexture;
+    (plain ? u.uSunFarMap : u.uShadowFarMap).value = depthTexture;
     u.uShadowFar.value.x = 1;
   };
   return { render, dispose: () => target.dispose() };

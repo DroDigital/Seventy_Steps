@@ -4,35 +4,53 @@
  */
 
 import * as THREE from 'three';
+import { GRAIN, type GrainName } from '../../data/filmMatter';
+import type { Rgb } from '../palette';
 import { createWorldMaterial } from '../worldMaterial';
-import { filmed } from './fine';
+import { filmed, grainPicture } from './fine';
 
 export interface Drawn {
   readonly mesh: THREE.Mesh;
   readonly ctx: CanvasRenderingContext2D;
+  readonly material: THREE.ShaderMaterial;
   /** The canvas has been drawn on. */
   changed(): void;
 }
 
-/** `geo` with a picture on it, `wide` by `high` pixels. `glow`: how much light of its own it gives. */
-export function drawnOn(geo: THREE.BufferGeometry, wide: number, high: number, glow = 0): Drawn {
+/** What a picture lies on, from a hand's breadth (data/filmMatter.ts `GRAIN`), and how it shines. */
+export interface Ground {
+  grain?: readonly [name: GrainName, slope: number, tone: number];
+  gloss?: readonly [strength: number, tight: number];
+}
+const PAPER: Ground = { grain: ['fibre', 0.8, 0.5], gloss: [0.06, 6] };
+
+/** `geo` (whose UVs go once over it) with a picture on it, `wide` by `high` pixels, `across` metres from side to side. */
+export function drawnOn(geo: THREE.BufferGeometry, wide: number, high: number, across: number, { grain, gloss = [0.05, 5] }: Ground = PAPER): Drawn {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [Math.round(wide), Math.round(high)];
   const ctx = canvas.getContext('2d')!;
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.NoColorSpace;
-  texture.anisotropy = 8;
-  const material = filmed(createWorldMaterial({ texture: 'cloth', neutralCloth: true, coat: false, vertexSnap: false, emissive: glow, vertexColors: false, grime: [0, 0], gloss: [0, 1, 0] }));
-  material.defines.FINE_PAGE = '';
-  material.uniforms.uMap.value = texture;
-  material.uniforms.uUvScale.value.set(1, 1);
+  texture.anisotropy = 16;
+  const material = filmed(createWorldMaterial({ texture: 'cloth', neutralCloth: true, coat: false, vertexSnap: false, vertexColors: false, grime: [0, 0], gloss: [...gloss, 0] }));
+  material.defines.FINE = material.defines.SHEET = '';
+  const u = material.uniforms;
+  u.uMap.value = texture;
+  u.uUvScale.value.set(1, 1);
+  u.uPolish = { value: 0 };
+  u.uMetal = { value: 0 };
+  u.uGrain = { value: new THREE.Vector3() };
+  if (grain) {
+    u.uMap3.value = grainPicture(grain[0]);
+    u.uGrain.value.set(across / GRAIN[grain[0]].metres, grain[1], grain[2]);
+  }
   material.side = THREE.DoubleSide;
   material.addEventListener('dispose', () => texture.dispose());
-  return { mesh: new THREE.Mesh(geo, material), ctx, changed: () => void (texture.needsUpdate = true) };
+  return { mesh: new THREE.Mesh(geo, material), ctx, material, changed: () => void (texture.needsUpdate = true) };
 }
 
 /** A flat sheet `w` by `h` metres facing +z, its picture `px` pixels to the metre. */
-export function drawnSheet(w: number, h: number, px: number, glow = 0, bent = 0): Drawn {
+export function drawnSheet(w: number, h: number, px: number, bent = 0, ground: Ground = PAPER): Drawn {
   const geo = new THREE.PlaneGeometry(w, h, bent ? 10 : 1, bent ? 10 : 1);
   if (bent) {
     const pos = geo.getAttribute('position');
@@ -42,7 +60,23 @@ export function drawnSheet(w: number, h: number, px: number, glow = 0, bent = 0)
     }
     geo.computeVertexNormals();
   }
-  return drawnOn(geo, w * px, h * px, glow);
+  return drawnOn(geo, w * px, h * px, w, ground);
+}
+
+export interface Written {
+  /** As much of it as has come, 0 to 1; and how much light it gives of itself. */
+  show(done: number, glow?: number): void;
+}
+/** What is written on such a sheet as a pen goes over it (ink.ts), `tone` its colour, `glow` that of the light in it. */
+export function written(on: Drawn, page: THREE.Texture, tone: Rgb, glow: Rgb = [0, 0, 0], wet = 0.1): Written {
+  const u = on.material.uniforms;
+  on.material.defines.INKED = '';
+  u.uMap2.value = page;
+  u.uInk = { value: new THREE.Vector3(0, wet, 0) };
+  u.uInkTone = { value: new THREE.Vector3(...tone) };
+  u.uInkGlow = { value: new THREE.Vector3(...glow) };
+  on.material.addEventListener('dispose', () => page.dispose());
+  return { show: (done, lit = 0) => void u.uInk.value.set(done > 0 ? done : -1, wet, lit) };
 }
 
 /** Old paper: a tone, its foxing and its folds. */

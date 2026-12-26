@@ -155,7 +155,7 @@ export function letGo(root: THREE.Object3D): void {
   const own = new Set<THREE.Material>(); // (a body's finer and coarser cuts wear one)
   root.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
-    for (const m of [o.material].flat() as THREE.Material[]) if (!shared.has(m)) own.add(m);
+    for (const m of [o.material].flat() as THREE.Material[]) if (!shared.has(m) && !m.userData.kept) own.add(m);
   });
   for (const m of own) m.dispose();
 }

@@ -183,7 +183,7 @@ export function headCloth(w: number, h: number, lies: (x: number, y: number) => 
     pos.setZ(i, lies(x, hem) + 0.004 + 0.0035 * low * (1 + Math.sin(x * 61 + 0.8 * Math.sin(y * 22))) + 0.002 * Math.sin(x * 23 + y * 31));
   }
   geo.computeVertexNormals();
-  const drawn = drawnOn(geo, w * 2600, h * 2600);
+  const drawn = drawnOn(geo, w * 2600, h * 2600, w);
   const { ctx } = drawn;
   const [W, H, rng] = [ctx.canvas.width, ctx.canvas.height, createRng(77)];
   ctx.fillStyle = 'rgb(200,192,170)';

@@ -1,11 +1,15 @@
 /**
- * What keeps anybody from standing like a post (2026-12-25, asked for: "the characters including the investigator should never look stiff"): a breath that lifts the ribs and the
- * collarbones, a head that is never held quite still and settles anew every few seconds, eyes that blink, fingers that stir. It is laid over a pose, before the hands take hold of
- * anything, and is the same at the same moment, so a film can be begun anywhere. Render only.
+ * What keeps anybody from standing like a post (2026-12-25, asked for: "the characters including the investigator should never look stiff"; 2026-12-26: "avoid stiffness in
+ * characters"): the small movement of a back, a neck and two arms as it was recorded from people who wait, sit and listen (moves.ts), a breath that comes in quicker than it goes and
+ * is never twice the same, eyes that blink, most of all as the head turns, fingers that stir. It is laid over a pose, before the hands take hold of anything, and is the same at the
+ * same moment, so a film can be begun anywhere. Render only.
  */
 
+import * as THREE from 'three';
+import type { V3 } from '../../data/film';
 import type { Actor } from './filmCast';
 import { lids } from './filmPoses';
+import { moving, SHARE, type MoveName } from './moves';
 import { necks } from './necks';
 
 /** A number of its own for each beat of a clock, 0 to 1. */
@@ -13,13 +17,15 @@ const chance = (beat: number, seed: number): number => {
   const x = Math.sin(beat * 127.1 + seed * 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
-/** A slow wander, about -1 to 1, that rests a while at each place and then goes to another. */
-export function wander(time: number, seed: number, every = 2.6): number {
-  const at = time / every + seed * 3.7;
+const soft = (k: number): number => k * k * k * (k * (6 * k - 15) + 10);
+
+/** How full somebody's chest is, 0 to about 1: in over two fifths of a breath, out over half of it, and a rest; each as deep as it happens to be. */
+export function breath(time: number, seed: number, every = 4.3): number {
+  const at = time / every + 0.09 * Math.sin(time * 0.37 + seed * 5.1) + seed * 0.618;
   const beat = Math.floor(at);
-  const [from, to] = [chance(beat, seed), chance(beat + 1, seed)];
-  const k = Math.min(1, Math.max(0, (at - beat - 0.62) / 0.38));
-  return 2 * (from + (to - from) * k * k * (3 - 2 * k)) - 1;
+  const x = at - beat;
+  const deep = 0.72 + 0.5 * chance(beat, seed + 3);
+  return deep * (x < 0.4 ? soft(x / 0.4) : x < 0.9 ? 1 - soft((x - 0.4) / 0.5) : 0);
 }
 
 /** How far shut the eyes are for a blink, 0 to 1: one every few seconds, now and then two together. */
@@ -30,28 +36,49 @@ function blink(time: number, seed: number): number {
   const start = 0.2 + 0.6 * chance(beat, seed + 5);
   const one = (s: number): number => {
     const since = (at - beat - s) * every;
-    return since < 0 || since > 0.2 ? 0 : since < 0.07 ? since / 0.07 : 1 - (since - 0.07) / 0.13;
+    return since < 0 || since > 0.24 ? 0 : since < 0.08 ? soft(since / 0.08) : 1 - soft((since - 0.08) / 0.16);
   };
-  return Math.max(one(start), chance(beat, seed + 9) > 0.75 ? one(start + 0.085) : 0);
+  return Math.max(one(start), chance(beat, seed + 9) > 0.75 ? one(start + 0.1) : 0);
+}
+
+const [Q, AXIS] = [new THREE.Quaternion(), new THREE.Vector3()];
+/** Turns a joint further about its parent's own axes, by a turn's axis times its angle. */
+export function lay(j: THREE.Object3D, turns: readonly V3[], k: number): void {
+  AXIS.set(0, 0, 0);
+  for (const [x, y, z] of turns) AXIS.set(AXIS.x + x * k, AXIS.y + y * k, AXIS.z + z * k);
+  const angle = AXIS.length();
+  if (angle > 1e-6) j.quaternion.premultiply(Q.setFromAxisAngle(AXIS.divideScalar(angle), angle));
 }
 
 export interface Life {
   breath?: number; // how deep, 1 at rest
-  head?: number; // how much the head wanders
+  head?: number; // how much the head moves of itself
+  back?: number; // and the back
   hands?: number; // and the fingers
+  /** Whose movement it is: somebody's who sits, if they do, or who stands about. */
+  as?: MoveName;
 }
 
-export function alive(a: Actor, time: number, seed: number, { breath = 1, head = 1, hands = 1 }: Life = {}): void {
+export function alive(a: Actor, time: number, seed: number, { breath: deep = 1, head = 1, back = 1, hands = 1, as }: Life = {}): void {
   const { f } = a;
-  const b = Math.sin(time * 1.55 + seed * 2.1);
-  const in_ = (b + 0.35 * Math.sin(2 * (time * 1.55 + seed * 2.1) + 0.6)) * breath;
-  f.torso.rotation.x += 0.006 * in_;
-  if (f.chest) f.chest.rotation.x -= 0.014 * in_;
-  if (f.clavR) f.clavR.rotation.z -= 0.022 * in_;
-  if (f.clavL) f.clavL.rotation.z += 0.022 * in_;
-  f.head.rotation.x += 0.007 * in_ + head * 0.03 * wander(time, seed + 2, 3.1);
-  f.head.rotation.y += head * 0.055 * wander(time, seed);
-  f.head.rotation.z += head * 0.025 * wander(time, seed + 1, 3.7);
+  if (a.bed === undefined) {
+    const name = as ?? (a.seat === undefined ? 'idles' : 'sits');
+    const [m, share] = [moving(name, time, seed), SHARE[name]];
+    if (f.chest) {
+      lay(f.torso, [m.of('torso')], share.back * back);
+      lay(f.chest, [m.of('chest')], share.back * back);
+    } else lay(f.torso, [m.of('torso'), m.of('chest')], share.back * back);
+    lay(f.head, [m.of('head')], share.head * head);
+    lay(f.armR, [m.of('armR')], share.arms * back);
+    lay(f.armL, [m.of('armL')], share.arms * back);
+  }
+  const full = (breath(time, seed) - 0.35) * deep;
+  f.torso.rotation.x += 0.012 * full;
+  if (f.chest) f.chest.rotation.x -= 0.034 * full;
+  else f.torso.rotation.x -= 0.02 * full;
+  if (f.clavR) f.clavR.rotation.z -= 0.05 * full;
+  if (f.clavL) f.clavL.rotation.z += 0.05 * full;
+  f.head.rotation.x += 0.016 * full;
   necks(a);
   if (a.shut < 0.5) lids(a, Math.max(a.shut, blink(time, seed)));
   for (const side of ['R', 'L'] as const) a.hands[side].stir(time, seed + (side === 'R' ? 0 : 1.3), hands);

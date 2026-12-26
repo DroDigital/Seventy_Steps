@@ -227,15 +227,14 @@ export function readingRoom(): FilmSet {
 
   const night = (dream: number): void => { // the college under the moon, or the town that is not Arkham
     light.sun.to = [dream ? 0.05 : -0.32, 0.62, -1];
-    light.sun.tone = [1.05 + 0.6 * dream, 1.35 + 0.9 * dream, 2.1 + 0.4 * dream];
-    light.air = [0.3 + 0.06 * dream, 0.29 + 0.16 * dream, 0.38 + 0.22 * dream];
+    light.sun.tone = [0.86 + 0.5 * dream, 1.3 + 0.86 * dream, 2.05 + 0.4 * dream];
+    light.air = [0.17 + 0.05 * dream, 0.18 + 0.12 * dream, 0.27 + 0.16 * dream];
+    light.mist = [0.009, 0.3, 0.6];
     light.hemi = [0.6, 1];
     light.haze = { tone: [0.028 + 0.02 * dream, 0.036 + 0.05 * dream, 0.07 + 0.07 * dream], near: 16, far: dream > 0.5 ? 105 : 80, most: 1 };
-    light.grade = dream > 0.5 ? [[0.012, 0.012, 0.03], [0.12, 0.17, 0.27], [0.45, 0.6, 0.6], [0.94, 1, 0.88]] : [[0.016, 0.012, 0.02], [0.22, 0.16, 0.18], [0.66, 0.5, 0.36], [1, 0.93, 0.76]];
-    light.graded = 0.4;
+    light.grade = dream > 0.5 ? [[0.012, 0.012, 0.03], [0.12, 0.17, 0.27], [0.45, 0.6, 0.6], [0.94, 1, 0.88]] : [[0.014, 0.012, 0.022], [0.19, 0.16, 0.2], [0.62, 0.52, 0.42], [1, 0.94, 0.8]];
+    light.graded = 0.2;
     light.bloom = 1.15;
-    light.shafts = WINDOWS.map((o) => ({ from: [o.x, 3.7, BACK - 0.2], to: [o.x + (dream ? -0.3 : 1.9), 0.1, BACK + 6.6], wide: 2, ends: 3.1, tone: [0.1 + 0.05 * dream, 0.14 + 0.12 * dream, 0.24 + 0.1 * dream] }));
-    light.shine = 0.4 + 0.6 * dream;
     const s = sky.look;
     s.uTop.value.set(0.006 + 0.014 * dream, 0.009 + 0.012 * dream, 0.026 + 0.04 * dream);
     s.uLow.value.set(0.03 + 0.06 * dream, 0.04 + 0.13 * dream, 0.075 + 0.1 * dream);
@@ -254,13 +253,12 @@ export function readingRoom(): FilmSet {
     light.sun.tone = [3.2 * on * warm, (2.5 - 0.9 * rise) * on * warm, (1.8 - 1.1 * rise) * on * warm];
     light.air = [0.17 + 0.22 * on, 0.18 + 0.2 * on, 0.26 + 0.13 * on];
     light.hemi = [0.75, 1];
+    light.mist = [0.0085, 0.35, 0.6];
     light.haze = { tone: [0.22 * on + 0.03, 0.17 * on + 0.03, 0.12 * on + 0.06], near: 16, far: 80, most: 0.6 };
     light.grade = [[0.02, 0.014, 0.018], [0.27, 0.19, 0.16], [0.72, 0.56, 0.4], [1.02, 0.97, 0.84]];
     light.graded = 0.34;
     light.bloom = 1.3;
     const [dx, dy] = [light.sun.to[0], light.sun.to[1]];
-    light.shafts = WINDOWS.map((o) => ({ from: [o.x, 3.4, BACK - 0.1], to: [o.x - dx * (3.4 / dy) * 0.98, 0.05, BACK + 3.4 / dy], wide: 2.2, ends: 2.8, tone: [0.95 * on, 0.68 * on, 0.38 * on] }));
-    light.shine = 0.4;
     const s = sky.look;
     s.uTop.value.set(0.2 * on + 0.01, 0.24 * on + 0.012, 0.32 * on + 0.03);
     s.uLow.value.set(0.74 * on + 0.03, (0.58 - 0.16 * rise) * on + 0.04, (0.42 - 0.2 * rise) * on + 0.07);
@@ -319,7 +317,6 @@ export function readingRoom(): FilmSet {
         for (const [i, y] of [[2, -7], [3, -19], [4, -34]] as const) [lamps[i].at, lamps[i].power, lamps[i].range, lamps[i].tone, lamps[i].halo] = [[-3.7, y, -4.7], 2.2, 15 - y * 0.2, [0.34, 1.0, 0.84], 0]; // what light there is comes up the stair
         light.haze = { tone: [0.03, 0.075, 0.09], near: 7, far: 58, most: 1 };
         light.air = [0.26, 0.31, 0.42];
-        light.shine = 0;
         light.sun = { to: [0.3, 1, 0.2], tone: [0.12, 0.34, 0.32] };
         sky.look.uRound.value = 1;
         sky.look.uStars.value = 1.5;
@@ -428,7 +425,6 @@ export function readingRoom(): FilmSet {
       clock.at(7.4, m.time);
       const [up, f] = [m.shot === 2, me()];
       if (up) light.sun.tone = light.sun.tone.map((v) => v * 0.62) as [number, number, number];
-      if (up) light.shafts = []; // the wall by the sun alone: the light in the air would lie over the shadow
       lit(() => 0);
       if (m.shot < 2) fill(1.3, 1.9, 2.4, 0.2);
       setLamp(-0.62, 0.6, 0);

@@ -19,6 +19,13 @@ import { filmed, grained } from './fine';
 import { castsAsItIs } from './filmShadow';
 import { coatOf, type Coat } from './filmCoat';
 
+/** A table's top: how high, and from where to where, metres. */
+export interface Table {
+  top: number;
+  x: readonly [number, number];
+  z: readonly [number, number];
+}
+
 export interface Actor {
   f: Figure;
   place: THREE.Group;
@@ -26,6 +33,7 @@ export interface Actor {
   shut: number; // how far the eyes are (filmPoses.ts `lids`)
   seat?: number; // the height of what they sit on, while they do
   bed?: number; // ...or of what they lie on
+  table?: Table; // what their elbows lie on, and do not go through
   coat?: Coat; // the investigator's, solved as cloth
 }
 
@@ -51,6 +59,7 @@ export interface Look {
   worn?: Dye; // their clothes dyed, whatever the world dresses them in
   cuff?: Rgb; // the linen at their wrists
   table?: number; // the height of the one their arms lie on
+  own?: boolean; // the picture is what they see: of themselves, a right forearm
 }
 
 /** The investigator ('player') or a person of the world's, by their id (data/npcs.ts), with nothing in their hands. */
@@ -70,6 +79,7 @@ export function actor(who: 'player' | string, look: Look = {}): Actor {
     dropBound(f, (name) => name === 'flask', 0.4); // (the loop at his belt that his oil hangs in: there is none in it)
     dropApart(f, ([x, y]) => x > 0.165 && y > 0.8 && y < 1.2); // (and the hook at his side for the lantern: it came through his sleeve)
   }
+  if (look.own) dropBound(f, (name) => !/^(elbow|forearm|hand|palm|thumb|index|middle|ring|little)\w*R/.test(name), 0.3, true);
   const hands = handsOf(f);
   if (who === 'player') evened(f.skin);
   const of = f.skin!.mesh.geometry;

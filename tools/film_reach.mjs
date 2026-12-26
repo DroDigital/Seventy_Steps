@@ -11,8 +11,9 @@ await page.waitForFunction('window.labReady || window.labError', null, { timeout
 const found = await page.evaluate(async (only) => {
   const { FILMS } = await import('/src/data/films.ts');
   const { SETS } = await import('/src/render/film/sets.ts');
-  const { markAt, shotAt } = await import('/src/data/film.ts');
-  await (await import('/src/render/film/handModel.ts')).bringHands();
+  const { shotAt } = await import('/src/data/film.ts');
+  const { momentOf } = await import('/src/render/film/filmSet.ts');
+  await Promise.all([(await import('/src/render/film/handModel.ts')).bringHands(), (await import('/src/render/film/moves.ts')).bringMoves(), (await import('/src/render/film/propModel.ts')).bringProps(Object.values(SETS).flatMap((s) => s.things ?? []))]);
   const { strain } = await import('/src/render/film/necks.ts');
   const { wristStrain } = await import('/src/render/film/filmReach.ts');
   const bent = new Map();
@@ -35,9 +36,9 @@ const found = await page.evaluate(async (only) => {
     for (at = 0; at < length; at += 0.25) {
       const { index } = shotAt(scene, at);
       const id = scene.shots[index].set ?? scene.set;
-      if (!sets.has(id)) sets.set(id, SETS[id]());
+      if (!sets.has(id)) sets.set(id, SETS[id].make());
       where = `${scene.id} shot ${index}`;
-      sets.get(id).tick({ scene, t: at, time: 10 + at, dt: 0.25, shot: index, k: (mark) => markAt(scene, mark, at) });
+      sets.get(id).tick(momentOf(scene, at, 10 + at, 0.25, index));
       (function heads(o) {
         if (!o.visible) return;
         if (o.userData.neck && strain(o) > 1) bent.set(where, Math.max(bent.get(where) ?? 0, strain(o)));

@@ -94,7 +94,7 @@ function turns(side: Side, name: ShapeName): readonly THREE.Quaternion[] {
   return t;
 }
 
-export type Grip = 'pinch' | 'palm' | 'web' | 'nib';
+export type Grip = 'pinch' | 'palm' | 'web' | 'nib' | 'hook';
 
 export interface Hand {
   readonly side: Side;
@@ -110,7 +110,7 @@ export interface Hand {
   shape(from: ShapeName, to?: ShapeName, k?: number): void;
   /** Bends the fingers a little more or less, degrees at the knuckle: a hand is never quite still. */
   stir(time: number, seed: number, much?: number): void;
-  /** Where its shape holds things, in the wrist's own frame: between the thumb's tip and the first finger's, in the crook of the thumb, in the middle of the palm; `nib`: where a pen it holds writes. */
+  /** Where its shape holds things, in the wrist's own frame: between the thumb's tip and the first finger's, in the crook of the thumb, in the middle of the palm, in the crook of its fingers; `nib`: where a pen it holds writes. */
   at(where: Grip): THREE.Vector3;
   /** The way up the shaft of a pen it holds, in the same frame. */
   shaft(): THREE.Vector3;
@@ -190,6 +190,7 @@ function handOf(side: Side, wrist: THREE.Object3D, joints: readonly THREE.Object
       const t = tipsOf(side);
       if (where === 'nib') return PEN.nib.clone().multiply(new THREE.Vector3(s, 1, 1)).multiplyScalar(skin?.root.scale.x ?? 1);
       if (where === 'pinch') return from(4, t.index).lerp(from(THUMB + 1, t.thumb), 0.5);
+      if (where === 'hook') return from(5, ORIGIN).add(from(6, ORIGIN)).add(from(7, ORIGIN)).add(from(7, t.middle)).multiplyScalar(0.25);
       if (where === 'web') return from(2, ORIGIN).lerp(from(THUMB, ORIGIN), 0.34);
       return from(5, ORIGIN).multiplyScalar(0.72).add(new THREE.Vector3(s * 0.03, 0, 0));
     },

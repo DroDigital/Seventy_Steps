@@ -26,6 +26,7 @@ export interface FilmShot {
   set?: SetId; // seen in another set than the scene's own
   sharp?: number; // metres from the lens to what is sharp (as far as what it looks at, by default)...
   sharpTo?: number;
+  pull?: readonly [from: number, to: number]; // ...and between which seconds of the shot it goes from the one to the other (all through it, by default)
   open?: number; // how open the lens is: 1 by default, 0 for a picture sharp all through
   light?: number; // the exposure: 1 by default
 }
@@ -83,6 +84,9 @@ const EASES: Readonly<Record<NonNullable<FilmShot['ease']>, (k: number) => numbe
   gather: (k) => k ** 2.2,
 };
 
+/** A focus pulled by hand: slow to leave and slow to come, and by the ring's own measure, on which a far thing is next to one further off still. */
+const pulled = (from: number, to: number, k: number): number => 1 / (1 / from + (1 / to - 1 / from) * smooth(Math.min(1, Math.max(0, k))));
+
 export interface Lens {
   eye: [number, number, number];
   at: [number, number, number];
@@ -95,7 +99,7 @@ export interface Lens {
 
 /** Where the lens is, `t` seconds into a scene. `unrest`: the share of the hand's sway that is let in (0 for reduced motion). */
 export function lensOf(s: FilmScene, t: number, unrest = 1): Lens {
-  const { index, k } = shotAt(s, t);
+  const { index, k, since } = shotAt(s, t);
   const shot = s.shots[index];
   const e = EASES[shot.ease ?? 'even'](k);
   const mix = (a: number, b: number): number => a + (b - a) * e;
@@ -108,7 +112,7 @@ export function lensOf(s: FilmScene, t: number, unrest = 1): Lens {
     at: [0, 1, 2].map((i) => mix(shot.at[i], atTo[i]) + wander(i)) as Lens['at'],
     fov: mix(shot.fov, shot.fovTo ?? shot.fov),
     roll: mix(shot.roll ?? 0, shot.rollTo ?? shot.roll ?? 0),
-    focus: shot.sharp === undefined ? far : mix(shot.sharp, shot.sharpTo ?? shot.sharp),
+    focus: shot.sharp === undefined ? far : shot.pull ? pulled(shot.sharp, shot.sharpTo ?? shot.sharp, (since - shot.pull[0]) / (shot.pull[1] - shot.pull[0])) : mix(shot.sharp, shot.sharpTo ?? shot.sharp),
     open: shot.open ?? 1,
     light: shot.light ?? 1,
   };
