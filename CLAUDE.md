@@ -27,6 +27,8 @@ where a line about how to work stands in the way of a better result, do the bett
 - `grep -n "<subject>" docs/DECISIONS.md` (2 MB: never read it whole): what the author asked for, liked, disliked and had put back. Do not bring
   back what they rejected, and do not mend one complaint into its opposite (too dark into too bright).
 - `grep -n "<name>" docs/MAP.md`: where it lives. Then the subject's own doc, from the table below.
+- Other sessions work on this repository at the same time. Before large work, see what they are changing (the open pull requests, the running
+  sessions, `git fetch && git branch -r --sort=-committerdate | head`), so that no two build the same thing or rewrite the same files unawares.
 - Photograph it as it is now, from the views you will use afterwards. An edit reloads the page and spoils a picture being taken (or a check being
   run): take the "before" from a copy, as shown under the table.
 - For a new look, start from the tale's own words and real references (period photographs, films, the best games of the kind), not from memory.
@@ -48,8 +50,8 @@ where a line about how to work stands in the way of a better result, do the bett
 - `docs/DECISIONS.md`, at its end: the date, the author's words, what you chose and why, what you measured, what fell short.
 - `CHANGELOG.md`, under Unreleased: what a player would notice, in a player's words.
 - A new file gets a line in `docs/MAP.md`, a new command one in `docs/TOOLS.md`: neither goes here.
-- Commit. Other sessions work on this repository at the same time: merge `main` before you push. Where `docs/DECISIONS.md` clashes keep both entries.
-  What a tool wrote (a `.s7m` model, `docs/BALANCE.md`, `bossStanding.ts`) cannot be merged by hand: take `main`'s and run your tool again on it.
+- Commit, and merge `main` before you push. Where `docs/DECISIONS.md` clashes keep both entries. What a tool wrote (a `.s7m` model,
+  `docs/BALANCE.md`, `bossStanding.ts`) cannot be merged by hand: take `main`'s and run your tool again on it.
 - **Tell the author in plain words, as long as it needs:** what is different in the game, with the before and after pictures; how you checked it;
   what fell short; what you could not judge here (sound by ear, feel in the hand, frame rate on a real graphics card); what to look at first. No
   file dumps or long diffs.
@@ -104,7 +106,8 @@ several views in one run. `--bright` and `--gain` are for seeing form, never for
 ```bash
 npm ci                                             # first: a fresh checkout has no node_modules
 npm run dev                                        # the game, at http://localhost:5173
-npm run check                                      # the typechecks and the everyday tests: must pass before every commit
+npm run check                                      # the typechecks and the everyday tests: must pass before every commit. 25 to 30 minutes in the
+                                                   # cloud container: in the background with an hour's limit, or it is cut off with no result
 npx tsc --noEmit && npm run check:shell            # the typechecks alone
 npx vitest run tests/<name>.test.ts                # one test file
 npx vitest run --mode audit tests/<name>.test.ts   # one of the slow audits

@@ -8062,11 +8062,13 @@ Asked for: "continue with the rebalance".
 - **Mine, to strike if unwanted:** the brief's order for the creatures (fair play, the tale, the resolution, detail) and its "any other game's" now hold for everything; at least three rounds of photographs for what is new; what is still
   asked first (a merge, a release, credits past what a doc allows, the lore's words, replacing what the author said they like); the order in which sources count.
 - **Out of date, put right:** the list of dependencies (package.json has it), "every material is a `ShaderMaterial`" (a few helper passes are not), the tuning files. New in it are traps that the tests hold and the file never said: the
-  picture's alpha, the shader functions some Macs fail, the four languages, old saves. And two that parallel work brought up: the "before" pictures are taken from a second checkout, since an edit reloads the page under
-  them (three sessions met it that day), and what a tool wrote (a model, the standings) is made again after a merge, not merged.
+  picture's alpha, the shader functions some Macs fail, the four languages, old saves. And four that the day itself brought up: the "before" pictures are taken from a second checkout, since an edit reloads the page under
+  them (three sessions met it); what a tool wrote (a model, the standings) is made again after a merge, not merged; before large work one looks at what the others are changing (two sessions were each building a way
+  to wear a full-colour picture, one for the creatures, one for the mounts, and three were in `shaders/world.ts`); and `npm run check` needs an hour's limit in the cloud (two runs were cut off with no result).
 - **The spec:** §0 only points to CLAUDE.md now, since every session was told to read it first and it held the same limits in full. In §2 three old numbers were read as rules, and say what the game does today: textures (128 and 256, not 64),
   the palette (240 colours, counted from the code over all twenty looks, not 64), the light. §5 is marked as built. The rest of §2, the author's art direction, is not touched.
 - **Checked:** every file, tool, script and URL flag the new file names exists; both photograph recipes were run, the plain one and the one from a second checkout. The tools read Playwright in two ways, and only its `index.mjs` suits them all.
-  GitHub's whole run, audits included, had passed on the code this sits on (8e80587b); on top of it the typechecks and the fifty test files that read a document pass (1,327 tests). Nothing in the game changes.
-- **What it does not reach by itself:** a session already open works by the file it was given. Those open that day are told of it separately, each for its own work (asked for: "please ensure the best communication
-  (for their active purpose) with them upon your completion").
+  One audit and one measure of a fight were run as it prints them. The whole everyday check passes: 784 files, 8,942 tests, 24½ minutes. GitHub's run, audits included, had passed on the code this sits on (8e80587b).
+  Nothing in the game changes.
+- **What it does not reach by itself:** a session already open works by the file it was given, and reads the old one again until `main` holds this. The six at work that evening were told, each for its own work (asked for: "please
+  ensure the best communication (for their active purpose) with them upon your completion"). The one that made the opening and the endings into films could not be reached.
