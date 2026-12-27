@@ -8080,3 +8080,35 @@ Asked for: "continue with the rebalance".
 - **Now he gets down from how he sat in the last picture of the ride** (`mountViews.ts` `sat`), and the rig left behind has no more say in it. His hands too: they no longer go back after the reins or the wheel. Getting up is as it was.
 - **Found beside it, local co-op:** the companion's seat was written over the driver's own, so as they got down together the driver was drawn hundreds of metres off for that moment. Each has their own now.
 - `tests/mountStep.test.ts` gets up and down through the game's own order, stood and going, on both mounts. `tests/mountViews.test.ts` now expects the descent to begin at the height the stride last had him, not at the seat's height at rest.
+
+## 2026-12-27, the chariot's surface (asked: "It feels like the wagon and horse of the chariot mount are colored/textured crudely and look flat and out of place. Review and fix that.")
+
+- **What was wrong, by the review.** The horse's picture had been baked onto a page of 1024 in 256 colours, which left flat orange hide and holes in the mane. The wagon and the harness were coloured in code. All of it was lit
+  at its vertices and evenly, beside a driver lit at every pixel. And every flat strap and bar was wound inside out, so it took the light of its other side.
+- **The horse is not baked any more**: it wears the Studio's picture itself, on the sculpt's own unwrap, by the author's rule of this day (textures as Tripo made them, only small changes where needed, the game's filter does the
+  rest). A graded one, a browner liver chestnut, was tried first and dropped for it: the original has more in it.
+- **The wagon and the harness have no picture of the Studio's to wear**: they are forged in code, and their shapes were approved. Their oak, iron and leather are cut from sculpts already made, two of them set aside for their shapes in
+  December's first round, and laid along each piece's grain. No new texture could be made: the Studio account has no credits left (exports are free). Brass, rope and canvas are still painted in code: no sculpt had a sample worth cutting.
+- **No palette**: every colour is kept, deflated in the file (`DecompressionStream`, as the fires' book already is).
+- **The horse's skin has 40,000 triangles at its nearest, where it had 22,000**, since it is the sculpt's own surface now; half its points lie within 1.5 mm of the body it had. The harness still lies on that body.
+- **The page of forms holds leans, not ways** (`MOUNT_FORM`): a wheel and its twin are one place on a mount's page and look different ways. The page's own right and up are found from the pixel's steps, so no tangents are kept.
+- **Kept to the rule on highlights and detail**, by the same five views of the coach house, old and new: local contrast up 31 % (the head), 28 % (the collar), 23 % (the whole chariot), 42 % (the seat) and 41 % (the bed); the
+  brightest highlights (the 99.5th hundredth of the light, of 255) 128 → 142, 112 → 134, 126 → 137, 114 → 134 and 103 → 109.
+  The car by five of its own: local contrast up 12 % (the whole of it), 18 % (the nose), 8 % (the seats), 14 % (the flank), and level from behind (1 % less); highlights 218 → 218, 219 → 219, 137 → 158, 158 → 160, 107 → 132.
+- **The motor car had the same faults and had the same done** (the author asked of the chariot; one example stands for every place with the fault). Its coachwork had been looked up onto 256 colours and toned to a
+  palette: enamel gone navy, brass one flat yellow, ragged edges where two colours met. It wears the Studio's picture now, which is also what the shop's text says it is: "black enamel and aged brass". Its forged wheels,
+  axles and springs take their hickory and rubber from that picture, their brass is brought to the coachwork's, their iron is blacked as the frame is, and the tyres have the bars their tracks leave in the snow.
+- **Metal shows the land about it** (`mountMirror`): the Studio's brass, honestly worn, still looked like paint, since only its highlight told it was metal. It takes most of its light by where its mirror looks now: dark ground,
+  the pale edge of the sky, the sky. Enamel has a film of the same. It is reckoned from a few numbers, not from a picture of the place, so a wall beside the car is not in its brass.
+- **The car's first bake flew apart**: 83,226 points at its nearest, and the container tells a triangle's corner in two bytes. Its coachwork has 44,000 triangles at its nearest (68,207 with the forged pieces, 64,969 points),
+  `s7m.py` refuses more, and a test looks for a long edge.
+- **The magenta of the horse's eyes lies on its eyes** (Round 84's glow, kept as it was). The old page had no eye to be seen, and the glow lay 21 and 32 mm before the two that are in the Studio's picture; the wet shine meant
+  for them lay there with it. Each has its own place now (they are not quite alike), and a test looks at the picture's colour there. The blinkers had been hung for the wrong place too and covered the eye from the side: they
+  are hinged 2 cm farther back, a little shorter and flared more, so the eye and its glow are seen from the side and from before, with dark leather behind them.
+- **A first bake and a second differed** by a level of 255 here and there on the harness: a swatch just made was used as it was reckoned, one read back from `build/` was rounded. It is rounded always, and all three bake to the same file.
+- **What it costs**: 13.6, 9.7 and 14.9 MB on disk (2.4, 3.7 and 3.6 before: 28.4 MB more in all, read as the game loads); on the graphics card about 90 MB each for the horse's and the car's two textures and 45 for the
+  wagon's (about 6 each before). No more draws. The car's nearest level has 68,207 triangles.
+- **What fell short.** The car's coachwork is a sculpt with ragged edges where two parts meet (under the seat, at the running board), and they show from very near. The
+  frame rate on a real graphics card could not be measured here (the pictures are drawn in software).
+- **The Mounts page's two pictures** (`public/plates/mount_*.webp`) are taken anew. The car's shop pictures and covers are too, but they are not in the repository: whoever keeps the store pages has to put them there.
+- The Studio writes the same model in other bytes at each export, so `sources.json` records this day's exports (from them the old tools baked the car to the very file that shipped until now).

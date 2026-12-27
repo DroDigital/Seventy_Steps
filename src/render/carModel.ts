@@ -20,7 +20,6 @@ import type { Rgb } from './palette';
 import { rigFlame } from './rigLamps';
 import { CAR, createRigMotion, stepRig, trailing } from './rigSprings';
 
-const GLOSS = [0.75, 38, 0.7] as const; // of what the page says shines: brass, then enamel, then leather
 const SEAT_BACK: Slab = Object.freeze({ halfX: 0.6, y0: 1.3, y1: 1.84, z: -0.68 });
 const PACE = 1.1; // rad/s a whole `steer` is (mountViews.ts)
 const PIN = 0.642, ARM = 0.159; // metres: a king pin from the middle, and its steering arm
@@ -35,7 +34,7 @@ export function modelledCar(b: MountBuilder, root: THREE.Group, model: CreatureM
   const rig = new THREE.Group(); // hangs back in a turn, so that the hind wheels roll
   rig.name = 'motor-car';
   root.add(rig);
-  const { bones, anchors, at } = mountSkin(b, rig, model, GLOSS);
+  const { bones, anchors, at } = mountSkin(b, rig, model);
   const body = new THREE.Group(); // the body's own frame, with the mount's origin
   body.position.set(-at.body[0], -at.body[1], -at.body[2]);
   bones.body.add(body);

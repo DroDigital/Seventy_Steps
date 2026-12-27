@@ -81,7 +81,7 @@ node tools/dlc_car_art.mjs
 - **Languages:** Interface in English, German, French, and Spanish (matches base game; the DLC introduces no new spoken dialogue).
 - **Content Notes:** Same rating/advisories as the base game (`Seventy Steps`). No additional violence, gore, or flashing effects beyond base-game settings (FX intensity cap remains respected).
 - **AI-Generated Content Disclosure (Steam & itch.io)** (changed on 2026-12-23: the listing said "zero AI-generated assets", which is no longer true):
-  - **The car's body began as an AI-generated model:** its coachwork was generated with Tripo Studio, then cut, recoloured and given its bones for the game. Its wheels, axles, springs, steering and lamps, and all of its animation, are made in code written with the help of Claude (Anthropic).
+  - **The car's body began as an AI-generated model:** its coachwork and the picture it wears were generated with Tripo Studio, then cut and given its bones for the game (2026-12-27: no longer recoloured). Its wheels, axles, springs, steering and lamps, and all of its animation, are made in code written with the help of Claude (Anthropic).
   - **Its sounds are not AI-generated:** they are CC0 recordings of real vehicles, cut for the game (`public/audio/CREDITS.md`).
   - **Base game disclosure:** Keep aligned with `docs/STORE_PAGE.md`.
 
