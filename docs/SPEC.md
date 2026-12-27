@@ -1,18 +1,9 @@
 # [WORKING TITLE] — Technical Spec
 A Lovecraftian open-world soulslike in retro 3D (Doom sprites + PS1-era worlds).
-Built with Claude Code, one phase per session. At the start of each session, read this file and CLAUDE.md, then do only the phase named in the message.
+Built with Claude Code. This is the game's design: what it is and how its systems behave, as it was first written and has been amended since. How the work is done is CLAUDE.md's. Where this file and the author's newer words disagree, theirs hold, and this file is corrected; its numbers say where the game began and are no ceiling (2026-12-27).
 
-## 0. Working rules (these keep cost down)
-- Do only the requested phase. Never scaffold later phases "in advance."
-- Write a plan of 15 lines or fewer, then execute without asking for confirmation. Stop only if blocked.
-- If something is ambiguous, pick the simplest option that fits this spec, log it as one line in `docs/DECISIONS.md`, and keep going.
-- Never echo file contents or large diffs in chat. End each phase with a summary of 10 lines or fewer, plus a git commit.
-- Make surgical edits. Never rewrite a whole file for a small change. Keep one responsibility to a file (2026-12-12: the 300-line limit was taken out): split a file when it does two jobs, not at a line count. Data tables and generated files have no limit. Never pack several statements onto a line to save lines (2026-12-09, the author).
-- Verify with `npm run check` (typecheck + tests). Read only the failing output. Never open `node_modules/` or `dist/`.
-- Assets (2026-12-12: the rule 'no asset files' was taken out): a thing may be made in code or brought in as a file, whichever makes it best; what is brought in is credited with its licence, and nothing ships whose licence forbids it.
-- Creatures are data, not classes (2026-12-12: of whatever length they need). Bosses get phase scripts, and those are data too.
-- Dependencies (2026-12-12: no asking first): add what the work needs and say in `docs/DECISIONS.md` what was added and why.
-- Nothing is out of scope by rule (2026-12-12: the list was taken out): online play and mobile are not built yet, and may be (local co-op is in: 2026-11-30, docs/COOP.md; the adversaries are skinned meshes on skeletons: 2026-11-29, `docs/CREATURE_MODELS.md` §4 and §5; and so are the investigator and the people: `docs/PLAYER.md`, `docs/FIGURE_MODELS.md`).
+## 0. Working rules
+They are in CLAUDE.md, and only there (2026-12-27). The list that stood here was written to keep the cost of the first build down: one phase at a time, a plan of 15 lines, the simplest option, small edits, a summary of 10 lines. It outlived that build and held the game back (docs/DECISIONS.md, 2026-12-27).
 
 ## 1. Stack & architecture
 - TypeScript (strict) + Three.js (WebGL2) + Vite, with Vitest for tests. Runs in the browser, with keyboard/mouse and the Gamepad API for input.
@@ -39,8 +30,8 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
 
 - **Resolution:** render to a low-res target (640×360 by default, 800×450 at the standard maximum) and upscale it so every low-res pixel is drawn the same size (sharp bilinear; nearest-neighbor where the screen holds it a whole number of times, or when Even pixels is off). Lower resolutions remain configurable; an optional higher resolution (960×540) sits behind a collapsed choice with an immersion warning.
 - **World geometry:**
-  - low-poly and vertex-lit
-  - procedural 64×64 textures: stone, wood, rot, wet flesh, water
+  - low-poly and vertex-lit at first (2026-12-27, as it stands: the ambient light and the moon per vertex, the lantern and the nearest lamps per pixel; neither is a rule)
+  - procedural textures: stone, wood, rot, wet flesh, water (64×64 at first, 128 and 256 texels a side now)
   - vertex snapping
   - affine texture wobble, emulated because WebGL2 has no `noperspective`: pass uv·w and divide in the fragment shader
   - dense fog fading to near-black, which also hides chunk streaming
@@ -51,7 +42,7 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
 - **Palette:** charcoal, bone, rust, sea-grey. The saturated anomaly colors are Eldritch Magenta `#D80073`, Cosmic Purple `#6A0DAD`, and Void Green `#2BFFA0`, and nothing else in the world gets saturation.
 - **Post-processing:** one fullscreen post pass handles everything:
   1. Color isolation: desaturate toward bone/sepia, except hues near the anomaly colors, which get boosted by an `anomalyProximity` uniform.
-  2. Palette quantization (64 colors or fewer) with 4×4 Bayer dithering.
+  2. Palette quantization with 4×4 Bayer dithering (64 colors at first, 240 now, each realm's own).
   3. Sanity warp: UV ripple and chromatic split, scaled by (1 − sanity/100).
   4. (2026-12-12) The scene is drawn brighter than white where something shines and toned back before step 1, with a bloom of its brightest; what a lamp lit keeps its own colour through step 1 (the realm's hue is the night's), short of the anomaly hues, which stay the anomalies' alone.
 - **Non-Euclidean distortion:** sanity-driven vertex displacement is injected into all world materials, plus camera FOV "breathing" and a slight projection skew. Clamp it so combat stays readable, and expose an intensity cap in settings for accessibility.
@@ -209,7 +200,9 @@ Sanity variants and boss variants are overrides on existing entries, not new ros
 **ally (non-hostile by default):** Nodens · Tritons of Nodens' Court · Cats of Ulthar · Richard Upton Pickman (ghoul) · Nasht & Kaman-Thah · The Light-Being from Algol · Yithian Archivist
 
 ## 5. Phases
-Each phase is one session, and each ends with `npm run check` passing and a commit.
+All built: this is the record of how the game was first made (2026-12-27). The work since is asked for message by message, and CLAUDE.md says how it is done.
+
+Each phase was one session, and each ended with `npm run check` passing and a commit.
 
 - **Phase 0: Scaffold & look**
   - Set up Vite/TS/Three/Vitest with `npm run dev | check | build`.

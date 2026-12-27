@@ -3,7 +3,7 @@
  * Three.js, and nothing said which of the systems no test had ever loaded). 2026-12-12: the limit of 300 lines to a file was taken
  * out at the author's word (docs/DECISIONS.md): a file is as long as its one responsibility needs.
  *
- * - Simulation code (combat, stamina, sanity, AI, registry, streaming math) must not import Three.js (CLAUDE.md, spec §0).
+ * - Simulation code (combat, stamina, sanity, AI, registry, streaming math) must not import Three.js (CLAUDE.md, spec §1).
  *   `src/world/testScene.ts` and `src/world/arenaScene.ts` build scenes and are render code living under world/: not asked here.
  * - No shader calls a built-in function that some cards answer wrongly.
  * - Every file of `src/systems` is loaded by some test: the list of those that are not may only shrink.
