@@ -23,8 +23,9 @@ vec3 contactNormal(vec2 uv, vec3 p) {
   vec2 r = vec2(textureLod(tDepth, uv + vec2(px.x, 0.0), 0.0).r, textureLod(tDepth, uv + vec2(2.0 * px.x, 0.0), 0.0).r);
   vec2 d = vec2(textureLod(tDepth, uv - vec2(0.0, px.y), 0.0).r, textureLod(tDepth, uv - vec2(0.0, 2.0 * px.y), 0.0).r);
   vec2 u = vec2(textureLod(tDepth, uv + vec2(0.0, px.y), 0.0).r, textureLod(tDepth, uv + vec2(0.0, 2.0 * px.y), 0.0).r);
-  vec3 dx = abs(2.0 * r.x - r.y - c) < abs(2.0 * l.x - l.y - c) ? contactView(uv + vec2(px.x, 0.0), r.x) - p : p - contactView(uv - vec2(px.x, 0.0), l.x);
-  vec3 dy = abs(2.0 * u.x - u.y - c) < abs(2.0 * d.x - d.y - c) ? contactView(uv + vec2(0.0, px.y), u.x) - p : p - contactView(uv - vec2(0.0, px.y), d.x);
+  vec4 miss = abs(vec4(2.0 * l.x - l.y, 2.0 * r.x - r.y, 2.0 * d.x - d.y, 2.0 * u.x - u.y) - c) + vec4(lessThan(vec4(uv, 1.0 - uv).xzyw, 2.0 * px.xxyy)); // (past the picture's rim there is no neighbour)
+  vec3 dx = miss.y < miss.x ? contactView(uv + vec2(px.x, 0.0), r.x) - p : p - contactView(uv - vec2(px.x, 0.0), l.x);
+  vec3 dy = miss.w < miss.z ? contactView(uv + vec2(0.0, px.y), u.x) - p : p - contactView(uv - vec2(0.0, px.y), d.x);
   vec3 normal = cross(dx, dy);
   vec3 n = dot(normal, normal) > 1e-18 ? normalize(normal) : normalize(-p);
   return dot(n, p) > 0.0 ? -n : n; // (toward the lens)

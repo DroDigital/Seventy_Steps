@@ -1,11 +1,13 @@
 /**
  * WebGL fixture for groundedWebGL.test.ts: a pillar on a flat floor, through the game's own pipeline (the shadow maps, the world shader, the grounding laid over it), in
  * each light there is by itself. A point of the floor is measured against the same point with the pillar gone, so neither the floor's own grain nor the light's falling off counts.
+ * And two more: a dais far off, its steps a few pixels high; and a slab that turns of itself (render/motion.ts), half a turn on.
  */
 import * as THREE from 'three';
 import { LAMP_SHADOWS } from '../src/data/fxTuning';
 import { LIGHTING } from '../src/data/tuning';
 import { casting } from '../src/render/moonShadow';
+import { moving } from '../src/render/motion';
 import { createPipeline } from '../src/render/pipeline';
 import { createWorldMaterial, worldUniforms as w } from '../src/render/worldMaterial';
 
@@ -25,6 +27,10 @@ export interface Grounded {
   hollow: number[];
   /** The most that a pixel of the bare floor is changed by what seats things on it: nothing stands there. */
   bare: number;
+  /** How many pixels of a dais far off, its steps two or three pixels high, are far darker than those two rows or columns either side of them. */
+  lone: number;
+  /** The share of its light the floor keeps under a slab that has turned half about its post since it was built: where it is now, and where it was made. */
+  turned: Record<'moon' | 'lamp', { now: number; before: number }>;
 }
 
 export function renderGrounded(): Grounded {
@@ -37,7 +43,12 @@ export function renderGrounded(): Grounded {
   const stone = createWorldMaterial({ texture: 'cloth', neutralCloth: true });
   const floor = casting(new THREE.Mesh(new THREE.BoxGeometry(40, 0.5, 40).translate(0, -0.25, 0), stone));
   const pillar = casting(new THREE.Mesh(new THREE.BoxGeometry(HALF * 2, 3, HALF * 2).translate(0, 1.5, 0), stone));
-  const scene = new THREE.Scene().add(floor, pillar);
+  const dais = new THREE.Group().add(...[0, 1, 2].map((i) => casting(new THREE.Mesh(new THREE.BoxGeometry(16 - 1.2 * i, 0.18, 12 - 1.2 * i).rotateY(0.1).translate(0, 0.09 + 0.18 * i, -13), stone))));
+  const SLAB = { out: 1.2, up: 1.2 };
+  const slab = casting(new THREE.Mesh(moving(new THREE.BoxGeometry(0.8, 0.1, 0.8).translate(SLAB.out, SLAB.up, 0), { pivot: [0, SLAB.up, 0], spin: 1 }), createWorldMaterial({ texture: 'cloth', neutralCloth: true, move: true })));
+  slab.frustumCulled = false;
+  dais.visible = slab.visible = false;
+  const scene = new THREE.Scene().add(floor, pillar, dais, slab);
 
   const draw = (stands: boolean): ((x: number, z: number) => number) => {
     pillar.visible = stands;
@@ -83,11 +94,52 @@ export function renderGrounded(): Grounded {
 
   lights.lantern();
   const seated = draw(false);
+  const [contact, seat, given] = [LIGHTING.contact.strength, pipe.grounding.uniforms.uSeat.value.clone(), pipe.grounding.uniforms.uHollow.value.w];
   LIGHTING.contact.strength = 0;
   pipe.grounding.uniforms.uSeat.value.set(0, 0, 1);
   pipe.grounding.uniforms.uHollow.value.w = 0;
   const plain = draw(false);
   let bare = 0;
   for (let x = -2; x <= 3; x += 0.05) for (let z = -4; z <= 2; z += 0.05) bare = Math.max(bare, Math.abs(seated(x, z) / plain(x, z) - 1));
-  return { shadow, beside, hollow, bare };
+
+  // The dais, with nothing seated yet, then as it is in the game.
+  dais.visible = true;
+  camera.position.set(0, 1.9, 5);
+  camera.lookAt(0, 0.5, -15);
+  camera.updateMatrixWorld();
+  draw(false);
+  const unseated = new Uint8ClampedArray(pipe.grab().data);
+  LIGHTING.contact.strength = contact;
+  pipe.grounding.uniforms.uSeat.value.copy(seat);
+  pipe.grounding.uniforms.uHollow.value.w = given;
+  draw(false);
+  const { data: stepped } = pipe.grab();
+  const kept = (x: number, y: number): number => (stepped[(y * width + x) * 4 + 1]! + 1) / (unseated[(y * width + x) * 4 + 1]! + 1);
+  let lone = 0;
+  for (let y = 2; y < height - 2; y++) for (let x = 2; x < width - 2; x++) {
+    const about = Math.max(Math.min(kept(x, y - 2), kept(x, y + 2)), Math.min(kept(x - 2, y), kept(x + 2, y)));
+    if (kept(x, y) < about - 0.25) lone++;
+  }
+  dais.visible = false;
+  camera.position.set(0.8, 2.6, 5);
+  camera.lookAt(0.5, 0.2, 0);
+  camera.updateMatrixWorld();
+
+  w.uTime.value = Math.PI; // (half a turn)
+  const turned = {} as Grounded['turned'];
+  const over = { moon: 1, lamp: 4 / (4 - SLAB.up) }; // (how much farther out than itself its shadow falls)
+  for (const name of ['moon', 'lamp'] as const) {
+    dark();
+    if (name === 'moon') { w.uLightDir.value.set(0.001, 1, 0).normalize(); w.uLightColor.value.setScalar(0.9); }
+    else { w.uLamps.value[0]!.set(0, 4, 0, 12); w.uLampColors.value[0]!.setScalar(1.6); }
+    draw(false);
+    pipe.lamps.update(name === 'lamp' ? [{ slot: 0, x: 0, y: 4, z: 0, key: 'over' }] : [], 1);
+    slab.visible = true;
+    const hung = draw(false);
+    slab.visible = false;
+    const gone = draw(false);
+    const at = (x: number): number => hung(x, -0.3 * over[name]) / gone(x, -0.3 * over[name]); // (a little back from the middle, where the slab itself does not stand before it)
+    turned[name] = { now: at(-SLAB.out * over[name]), before: at(SLAB.out * over[name]) };
+  }
+  return { shadow, beside, hollow, bare, lone, turned };
 }

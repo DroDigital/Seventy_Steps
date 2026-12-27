@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH } from '../data/groundSkin';
 import { WIND } from '../data/windTuning';
+import { isMoving } from './motion';
 import { worldUniforms as u } from './worldMaterial';
 
 const BLOCK = 256 * 3;
@@ -27,7 +28,7 @@ function bounds(mesh: THREE.Mesh): Batch | null {
   const pos = geo.getAttribute('position');
   const index = geo.index;
   const count = index?.count ?? pos.count;
-  if (count < GAP || geo.groups.length || Array.isArray(mesh.material) || mesh.material.transparent) return null;
+  if (count < GAP || geo.groups.length || Array.isArray(mesh.material) || mesh.material.transparent || isMoving(geo)) return null; // (what moves of itself is not where its boxes would say)
   const sway = geo.getAttribute('aSway');
   const boxes: THREE.Box3[] = [];
   const point = new THREE.Vector3();

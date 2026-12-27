@@ -192,7 +192,10 @@ describe('the lamps cast shadows (round 35)', () => {
     expect(slots.slice(0, lamps.length).filter((v) => v >= 0)).toHaveLength(LAMP_SHADOWS.count);
     const first = slots[0]!;
     expect(first).toBeGreaterThanOrEqual(0);
+    expect(fadeOf(first), 'before its map is drawn, what stands there is another lamp\'s').toBe(0);
+    s.render(fake().renderer, new THREE.Scene(), eye({ x: 4, y: 2, z: 16 }, { x: 4, y: 2, z: 0 }));
     const fade0 = fadeOf(first);
+    expect(fade0).toBeGreaterThan(0);
     s.update([lamps[3]!, lamps[0]!, lamps[1]!, lamps[2]!, ...lamps.slice(4)].map((c, i) => ({ ...c, slot: i })), 0.05); // the order changes, the lamps do not
     expect(slots[1]).toBe(first); // lamp 1 (now slot 1) has the same map as before
     expect(fadeOf(first)).toBeGreaterThan(fade0);

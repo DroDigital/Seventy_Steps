@@ -218,7 +218,7 @@ describe('the shadow passes', () => {
     moon.enabled = true;
     worldUniforms.uLightDir.value.set(0.3, 0.8, 0.2).normalize();
     moon.render(renderer, new THREE.Scene());
-    expect(calls()).toEqual(['solids', 'leaves', 'foes', 'solids', 'leaves']); // (round 113: then the far map's solids, none of the foes; round 125: the leaves after each map's solids, cut out and blown)
+    expect(calls()).toEqual(['solids', 'leaves', 'foes', 'solids', 'leaves', 'foes']); // (round 113: then the far map's solids, and since 2026-12-27 the foes there too; round 125: the leaves after each map's solids, cut out and blown)
     intoTheMap(log.filter((l) => l.what !== 'leaves'));
     expect(log.filter((l) => l.what === 'leaves').map((l) => l.target)).toEqual(log.filter((l) => l.what === 'solids').map((l) => l.target)); // into the same maps
     const to = worldUniforms.uLightDir.value.clone().normalize();

@@ -23,7 +23,7 @@ import { planeOf, type MirrorSpot } from './mirrorMath';
 import { mixRgb, type Rgb } from './palette';
 import { BURNS_THROUGH } from '../data/fxTuning';
 import { ownNumber } from './casterScene';
-import { shadowMesh } from './moonShadow';
+import { casting, shadowMesh } from './moonShadow';
 import { propPieces, type Piece, type PropMat } from './propShapes';
 import { settleOnLand } from './propSettle';
 import { surface } from '../world/terrain';
@@ -251,7 +251,10 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
       const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls, batch === movers, batch === laid));
-      if (batch === movers) mesh.frustumCulled = false; // (its points are not where its box says)
+      if (batch === movers) {
+        mesh.frustumCulled = false; // (its points are not where its box says)
+        if (CASTS.has(m)) casting(mesh); // (and it casts as it moves: render/casterScene.ts)
+      }
       if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
       if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
       if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds

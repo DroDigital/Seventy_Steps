@@ -8,7 +8,7 @@ import { ABOUT, OUT, type renderGrounded } from './renderGrounded';
 // surface and was drawn of blocks, not of things, so a line of light ran under whatever stood there; the lamps but for three threw no shadow, and the dark of a corner was one part in a hundred.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shadow begins at its foot in every light, the light from all round thins toward it, and bare ground is as it was', async () => {
+it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shadow begins at its foot in every light and turns as it turns, the light from all round thins toward it, and bare ground is as it was', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderGrounded.ts', name: 'fixture', formats: ['iife'] } },
@@ -34,6 +34,11 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
     expect(r.hollow[0]).toBeLessThan(0.75);
     expect(r.hollow.at(-1)).toBeGreaterThan(0.97);
     expect(r.bare, 'ground on which nothing stands').toBeLessThan(0.03);
+    expect(r.lone, 'steps far off, a few pixels high: no dark dashes along them').toBeLessThan(5);
+    for (const [light, { now, before }] of Object.entries(r.turned)) { // (what turns, swings or bobs of itself cast nothing, 2026-12-27: a statue's arm, a censer, a hanged thing)
+      expect(now, `the ${light}'s shadow of a thing that has turned`).toBeLessThan(0.6);
+      expect(before, `where the ${light} would have had it as it was built`).toBeGreaterThan(0.95);
+    }
   } finally {
     await browser.close();
   }

@@ -180,7 +180,7 @@ export function createLampShadows(): LampShadows {
         h.broad = c.broad ?? broad.torch;
         h.own = c.own ?? 0;
         slots[c.slot] = k;
-        u.uLSAt.value[k].w = h.fade;
+        u.uLSAt.value[k].w = h.have ? h.fade : 0; // (till a face of it is drawn, what stands there is the lamp's before it)
       });
     },
     render(renderer, scene, camera) {

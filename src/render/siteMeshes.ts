@@ -401,8 +401,8 @@ function standing(geo: THREE.BufferGeometry): WaterSheet {
   return boxSheet({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, max.y, Math.min(max.x - min.x, max.z - min.z) > DUNGEON.well * 2 + 0.5);
 }
 
-/** Which groups of a dungeon stand in a flame's way (2026-12-27: the plain boxes of its walls and pillars did, and none of what was built on them): all but what is light, clear, water, a sheet laid flat, or never still. */
-const STOPS_LIGHT = (t: Group): boolean => !/^(glow|faint|glassware|pool|paper|libraryRunner)|[~^]$/.test(t);
+/** Which groups of a dungeon stand in a flame's way (2026-12-27: the plain boxes of its walls and pillars did, and none of what was built on them): all but what is light, clear, water, or a sheet laid flat. What moves of itself (`~`) casts as it moves. */
+const STOPS_LIGHT = (t: Group): boolean => !/^(glow|faint|glassware|pool|paper|libraryRunner)|\^$/.test(t);
 
 /** Merges geometry by material into meshes, one a step; those that are standing water go on `waters`, with where they lie. */
 function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.Mesh, WaterSheet[]>): Generator<void, THREE.Mesh[]> {

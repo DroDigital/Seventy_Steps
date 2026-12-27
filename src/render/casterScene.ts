@@ -7,22 +7,53 @@
  */
 
 import * as THREE from 'three';
+import { MOVE_APPLY_GLSL, MOVE_GLSL } from './motion';
+import { worldUniforms } from './worldMaterial';
 
 /** The layer of what stands in the way of the lantern and the lamps: their cameras see it, the investigator's does not look. */
 export const LANTERN_CASTER = 2;
 /** The layer of what the lamps see and the lantern does not: whoever carries it, and what they ride. */
 export const LAMP_CASTER = 4;
 
-/** The vertex shader of the shadow passes' own materials: a body's position in the light's clip, and, for an instanced mesh, by its instance's matrix. */
-export const INSTANCED_POSITION = /* glsl */ `
-void main() {
-  vec4 p = vec4(position, 1.0);
+/** Where a caster's point stands in its mesh's own frame: by its instance's matrix if it is one of a crowd, and moved as it is drawn if it moves of itself (render/motion.ts), so what hangs and swings swings on the wall behind it too. */
+const CASTER_POINT = /* glsl */ `
+uniform float uTime;
+${MOVE_GLSL}
+vec4 casterPoint() {
+  vec3 pos = position;
+  if (aMove.x != 0.0 || aMove.y != 0.0 || aBob.x != 0.0) {
+    vec3 nrm = vec3(0.0, 1.0, 0.0);
+    ${MOVE_APPLY_GLSL}
+  }
 #ifdef USE_INSTANCING
-  p = instanceMatrix * p;
+  return instanceMatrix * vec4(pos, 1.0);
+#else
+  return vec4(pos, 1.0);
 #endif
-  gl_Position = projectionMatrix * modelViewMatrix * p;
 }
 `;
+
+/** What a point reads whose mesh does not move, or holds no flame: most of what casts. */
+const STILL = { aPivot: [0, 0, 0], aAxis: [0, 1, 0], aMove: [0, 0, 0, 0], aBob: [0, 0] };
+const restingAt = (m: THREE.ShaderMaterial, values: Readonly<Record<string, readonly number[]>>): void => {
+  m.defaultAttributeValues = { ...values } as unknown as typeof m.defaultAttributeValues;
+};
+
+/** The solids as the moon's maps see them (render/moonShadow.ts). */
+export const DEPTH_ONLY = new THREE.ShaderMaterial({
+  uniforms: { uTime: worldUniforms.uTime },
+  vertexShader: /* glsl */ `
+${CASTER_POINT}
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * casterPoint();
+}
+`,
+  fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
+  side: THREE.DoubleSide,
+  colorWrite: false,
+});
+DEPTH_ONLY.name = 'moon-cast';
+restingAt(DEPTH_ONLY, STILL);
 
 let numbered = 1000; // (far from any an attribute that was never given could read as)
 /** A number for a thing a flame burns within, its own among all that stand (`aOwn`). */
@@ -30,16 +61,13 @@ export const ownNumber = (): number => ++numbered;
 
 /** The solids as the flames' maps see them. `uOwn`: the thing that holds the flame, where that burns through it (a pyre): it throws no shadow of its light. */
 export const SOLID = new THREE.ShaderMaterial({
-  uniforms: { uOwn: { value: 0 } },
+  uniforms: { uOwn: { value: 0 }, uTime: worldUniforms.uTime },
   vertexShader: /* glsl */ `
 attribute float aOwn;
 uniform float uOwn;
+${CASTER_POINT}
 void main() {
-  vec4 p = vec4(position, 1.0);
-#ifdef USE_INSTANCING
-  p = instanceMatrix * p;
-#endif
-  gl_Position = uOwn > 0.5 && abs(aOwn - uOwn) < 0.5 ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * modelViewMatrix * p;
+  gl_Position = uOwn > 0.5 && abs(aOwn - uOwn) < 0.5 ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * modelViewMatrix * casterPoint();
 }
 `,
   fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
@@ -47,7 +75,7 @@ void main() {
   colorWrite: false,
 });
 SOLID.name = 'solid-cast';
-SOLID.defaultAttributeValues = { aOwn: [0] } as unknown as typeof SOLID.defaultAttributeValues; // (most of what casts has none)
+restingAt(SOLID, { ...STILL, aOwn: [0] });
 
 const FLAMES = (1 << LANTERN_CASTER) | (1 << LAMP_CASTER);
 const flat = new THREE.Scene();
