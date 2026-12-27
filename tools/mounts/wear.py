@@ -1,6 +1,6 @@
 """
-The chariot's surface (docs/MOUNTS.md "The surface"): the wagon's oak and iron and the harness's leather in the Studio's own paint (swatches.py),
-laid along each piece's grain, and on it what years and the road have done: arrises rubbed pale, iron bare along its edges and rusted in its
+What was forged for the mounts, as it is painted (docs/MOUNTS.md "The surface"): oak, iron, leather, hickory and rubber in the Studio's own paint
+(swatches.py), laid along each piece's grain, and on it what years and the road have done: arrises rubbed pale, iron bare along its edges and rusted in its
 corners, brass gone brown but where a hand keeps it bright, dust where nothing reaches, mud as high as the wheels throw it. Each painter gives
 colours, gloss and a height in texels (relief.py).
 """
@@ -11,12 +11,13 @@ from horse_shape import ramp
 from relief import noise
 
 LUMA = np.array([.2126, .7152, .0722])
-OAK, DARK, ASH, IRON, BRASS, HIDE, TAN, BLACK, STUFFED, CLOTH, ROPE, GLASS = range(100, 112)  # (BLACK: a harness's straps; STUFFED: its collar and pad)
+OAK, DARK, ASH, IRON, BRASS, HIDE, TAN, BLACK, STUFFED, CLOTH, ROPE, GLASS, HICKORY, RUBBER = range(100, 114)  # (BLACK: a harness's straps; STUFFED: its collar and pad)
 STEEL, RUST, DUST, MUD = np.array([.62, .61, .59]), np.array([.262, .140, .078]), np.array([.232, .190, .140]), np.array([.176, .134, .094])
 PALE = np.array([.62, .485, .35])  # oak rubbed to the wood
 GILT, TARNISH, VERDIGRIS = np.array([.93, .72, .36]), np.array([.255, .180, .092]), np.array([.150, .195, .150])
 RUBBED = np.array([.345, .235, .155])  # black leather worn through its dye
 DYED = {HIDE: (.86, .72, .64), TAN: (2.05, 1.32, .92), BLACK: (.52, .45, .42), STUFFED: (.50, .43, .39)}  # what each leather makes of the Studio's; a harness is black, to stand out from the coat across a street
+BARS, TREAD = 24, .052  # a tyre's bars, all round it; and how far from its crown they go (metres along its section)
 CANVAS, HEMP = np.array([.545, .485, .370]), np.array([.560, .450, .300])
 
 
@@ -48,8 +49,8 @@ def painted(sw, matter, u, edge, piece, pos, nrm, open_, texel):
         U, V, W, R, B, F, S, P = u[of], v[of], 2 * half[of], rim[of], broad[of], fine[of], shut[of], piece[of]
         flat, facing = what[of] == ht.FLAT, nrm[of][:, 1]
         chip = ramp(.30, .62, F)
-        if m in (OAK, DARK, ASH):
-            col = sw.lay({OAK: 'oak', DARK: 'dark', ASH: 'ash'}[m], U, V, W, P)
+        if m in (OAK, DARK, ASH, HICKORY):
+            col = sw.lay({OAK: 'oak', DARK: 'dark', ASH: 'ash', HICKORY: 'hickory'}[m], U, V, W, P)
             light = np.log(col @ LUMA + .02)
             light -= light.mean()
             col = col * np.exp(.28 * light)[:, None] * [1.10, 1.04, .95]  # (the grain a little deeper: it is seen from farther off than the Studio's)
@@ -89,6 +90,17 @@ def painted(sw, matter, u, edge, piece, pos, nrm, open_, texel):
             col[thread] = [.40, .335, .245]
             h = .8 * np.clip(light, -.5, .5) + .55 * (F - .5) - .22 * crease ** 8 - .5 * edges + .5 * thread
             g = np.where(m == STUFFED, .40, .47) + .10 * (.5 - B) - .20 * rub
+        elif m == RUBBER:  # a tyre: its bars slant to the middle as its tracks do in the snow (src/render/snowPrints.ts), worn down along the crown
+            col = sw.lay('rubber', U, V, W, P)
+            light = np.log(col @ LUMA + .02)
+            light -= light.mean()
+            out = np.abs(a[of])  # metres from the crown
+            bar = (U / np.maximum(long[of], 1e-6) * BARS + out * 9) % 1
+            cut = ramp(.0, .05, bar) * ramp(.47, .42, bar) * ramp(TREAD, TREAD - .006, out)
+            col = col * np.exp(.35 * light)[:, None] * (1 + .22 * ramp(.020, .004, out) * (1 - cut))[:, None]
+            col = mixed(col, DUST * (.55 + .4 * F)[:, None], .55 * cut)
+            h = .9 * np.clip(light, -.5, .5) - 2.6 * cut
+            g = .30 - .14 * cut - .10 * B
         elif m == CLOTH:
             col = sw.lay('cloth', U, V, W, P)
             light = np.log(col @ LUMA + .02)

@@ -7,7 +7,10 @@ import zlib
 from multiprocessing import get_context
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
 
+import mesh_ops as mo
 import paint
 import s7m
 
@@ -37,6 +40,11 @@ class Relief:
         out = np.zeros((self.size, self.size) + f.shape[1:])
         out[self.at] = f
         return out
+
+    def grain(self, light):
+        """How far each texel is lighter than what lies about it: the hairs of a coat, the creases of leather."""
+        about = gaussian_filter(self.page(light), 5) / np.maximum(gaussian_filter(self.mask.astype(float), 5), 1e-6)
+        return light - about[self.at]
 
     def leaned(self, nrm, height, most=1.1):
         """Normals `nrm` (one for each used texel) leaned by a `height` in texels, so that a mark is as steep on a small page as on a large."""
@@ -105,6 +113,17 @@ def _open(points, normals, reach):
             clear += c if far is None else c * far / reach
         out[i] = clear / max(total, 1e-9)
     return out
+
+
+def finer(p, t, points, normals):
+    """The way a sculpt's own surface looks at each place, where it is the same surface: it has many times the faces of the model made of it."""
+    whole, first, back = np.unique(np.round(p / 1e-5).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    p, t = p[first], back.reshape(-1)[t]
+    n = mo.normals(p, t)
+    far, at = cKDTree(p).query(points, k=4, workers=-1)
+    w = 1 / np.maximum(far, 1e-4) ** 2 * ((n[at] * normals[:, None]).sum(2) > .3)
+    out = (n[at] * w[..., None]).sum(1) + normals * 40
+    return out / np.linalg.norm(out, axis=1, keepdims=True)
 
 
 def noise(p, size, seed=0, octaves=3):

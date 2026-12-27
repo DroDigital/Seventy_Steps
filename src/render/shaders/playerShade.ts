@@ -11,7 +11,7 @@
  * from its skin, along the page (render/mountPages.ts), and the page's own ways in the world are found from the pixels.
  */
 
-import { MOUNT_LEAN, PLAYER_LIGHT } from '../../data/fxTuning';
+import { MOUNT_LEAN, MOUNT_MIRROR, PLAYER_LIGHT } from '../../data/fxTuning';
 
 const N = (v: number): string => v.toFixed(4);
 
@@ -93,6 +93,18 @@ vec3 mountForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, vec3 px, vec3 py, out vec2 glo
   vec3 u = a * gx.x + b * gy.x, v = a * gx.y + b * gy.y;
   gloss = vec2(form.a, mix(PLAYER_POWER, form.a * form.a));
   return normalize(n - way * (lean.x * u / max(length(u), 1e-12) + lean.y * v / max(length(v), 1e-12)));
+}
+
+// What it shows of the land about it, on its own colour \`tex\`: brass hardly anything else, enamel a film of it, dull cloth none (data/fxTuning.ts MOUNT_MIRROR).
+vec3 mountMirror(vec3 tex, vec3 n, vec3 toEye, float gloss) {
+  float up = reflect(-toEye, n).y;
+  float ground = mix(${N(MOUNT_MIRROR.ground[0])}, ${N(MOUNT_MIRROR.ground[1])}, smoothstep(-1.0, 0.0, up));
+  float sky = mix(${N(MOUNT_MIRROR.sky[0])}, ${N(MOUNT_MIRROR.sky[1])}, smoothstep(0.0, 0.9, up));
+  float seen = mix(ground, sky, smoothstep(${N(-MOUNT_MIRROR.soft)}, ${N(MOUNT_MIRROR.soft)}, up));
+  float metal = smoothstep(PLAYER_METAL, gloss) * ${N(MOUNT_MIRROR.metal)};
+  float aslant = pow(1.0 - max(dot(n, toEye), 0.0), 4.0);
+  vec3 own = tex * mix(vec3(1.0), tex / max(max(tex.r, tex.g), max(tex.b, 0.001)), metal * ${N(MOUNT_MIRROR.deeper)});
+  return own * mix(1.0, seen, metal) + seen * gloss * gloss * (1.0 - metal) * mix(${N(MOUNT_MIRROR.lacquer[0])}, ${N(MOUNT_MIRROR.lacquer[1])}, aslant);
 }
 #endif
 

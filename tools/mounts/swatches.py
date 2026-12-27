@@ -1,6 +1,6 @@
 """
-What the chariot is made of, cut out of the Studio's own sculpts (docs/MOUNTS.md "The surface"): the wagon and its harness are forged piece by
-piece, but their oak, iron and leather are the paint Tripo laid on the wagons and the harnessed horse it made for them (sources.json). A sculpt
+What the mounts are made of, cut out of the Studio's own sculpts (docs/MOUNTS.md "The surface"): the wagon, the harness and the car's wheels are forged
+piece by piece, but their oak, iron, leather, hickory and rubber are the paint Tripo laid on what it made for them (sources.json). A sculpt
 is looked at straight on, unlit, and pieces of a board, a strap or a flap are cut from the picture and laid along the forged pieces' own grain.
 Colours are 0..1; along (`u`) and across (`v`) are metres on the forged piece.
 """
@@ -14,6 +14,7 @@ from glb import BUILD, Sculpt, painted
 PX = 1500  # of a view, to the sculpt's own unit (its longest side); a little finer than the Studio's texture is there
 WAGON = 4.2  # metres a unit is on the wagon's sculpts (their rear wheel is .34 across, and stands 1.44 m)
 HORSE = 2.9  # ...and on the harnessed horse's
+CAR = 3.5  # ...and on the motor car's
 VIEWS = {'left': ((0, 0, -1), (0, 1, 0), (1, 0, 0)), 'top': ((-1, 0, 0), (0, 0, 1), (0, 1, 0))}  # right, up and toward the eye
 
 # (view, the box cut from it in its pixels, whether the grain or the strap's length runs down it, how far it leans: pixels right for each down)
@@ -26,6 +27,8 @@ CUTS = {
     'strap': (WAGON, [('wagon1:left', (618, 533, 644, 612), 1, 0), ('wagon1:left', (619, 489, 645, 521), 1, 0)]),
     'hide': (HORSE, [('horse_harness:left', (580, 380, 632, 440), 0, 0), ('horse_harness:left', (674, 304, 745, 342), 0, 0)]),
     'rein': (HORSE, [('horse_harness:left', (648, 440, 696, 508), 1, -.085)]),
+    'hickory': (CAR, [('car1:left', (199, 812, 216, 903), 1, .26), ('car1:left', (1229, 815, 1246, 903), 1, .24), ('car1:left', (187, 645, 203, 722), 1, .05), ('car1:left', (1190, 637, 1206, 726), 1, .237)]),
+    'rubber': (CAR, [('car1:left', (1200, 932, 1270, 955), 0, 0), ('car1:left', (8, 748, 34, 792), 1, 0), ('car1:left', (1038, 742, 1064, 796), 1, 0)]),
     'cloth': (WAGON, [('wagon1:top', (150, 812, 245, 958), 1, 0)]),
 }
 
@@ -35,9 +38,9 @@ def view(file, name):
     kept, made = BUILD / f'{file}.{name}.npy', BUILD / f'{file}.glb'
     if kept.exists() and kept.stat().st_mtime > max(made.stat().st_mtime, Path(__file__).stat().st_mtime):
         return np.load(kept).astype(float) / 255
-    out = _seen(Sculpt(painted(file)), name)
-    np.save(kept, np.round(np.clip(out, 0, 1) * 255).astype(np.uint8))
-    return out
+    out = np.round(np.clip(_seen(Sculpt(painted(file)), name), 0, 1) * 255).astype(np.uint8)
+    np.save(kept, out)
+    return out.astype(float) / 255  # (as it is when it is read again, so that every bake writes the same file)
 
 
 def _seen(s, name):

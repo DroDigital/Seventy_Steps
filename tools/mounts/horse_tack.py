@@ -382,21 +382,21 @@ def harness(points, tris, hair, names):
     t.strap(face, .018, .007, bone='head', step=.03)
     for s in (1, -1):
         flip = np.array([s, 1, 1])
-        cheek = [t.hit([.5, y_, z_], [-1, 0, 0])[0] for y_, z_ in ((2.185, 1.075), (2.08, 1.115), (1.99, 1.165), (1.90, 1.21), (1.82, 1.255))]
+        cheek = [t.hit([.5, y_, z_], [-1, 0, 0])[0] for y_, z_ in ((2.185, 1.075), (2.08, 1.100), (1.99, 1.145), (1.90, 1.20), (1.82, 1.255))]
         cheek = np.array(cheek + [BIT + [.004, .03, -.012]]) * flip
         t.strap(cheek, .022, .008, bone='head', step=.035, free=[0, 0, 0, 0, 0, 1])
         ros = t.hit([.5 * s, 2.185, 1.075], [-s, 0, 0])
         t.ball(ros[0] + ros[1] * .012, .024, BRASS, 'head', rings=5, sides=12, squash=(.45, 1, 1))
         t.ring(BIT * flip + [.006 * s, 0, 0], [1, 0, .15], .033, .0055, BRASS, 'head', around=18)
         t.ball(BIT * flip, .012, IRON, 'head', rings=4, sides=8)
-        # the blinker: a cupped square of stiff leather on the cheekpiece, standing out ahead of the eye
-        q, n = t.hit([.5 * s, 2.035, 1.135], [-s, 0, 0])
-        o = q + np.array([.012 * s, 0, 0])
-        aim = unit(np.array([.42 * s, 0, 1]))
+        # the blinker: a cupped square of stiff leather on the cheekpiece, standing out behind the eye, whose middle is at 1.20: the glow of it is seen before the leather
+        q, n = t.hit([.5 * s, 2.035, 1.115], [-s, 0, 0])
+        o = q + np.array([.022 * s, 0, 0])  # (clear of the lock that lies on the cheekpiece)
+        aim = unit(np.array([.62 * s, 0, 1]))
         h = .066
-        rim = [(-.004, -.75), (.02, -1), (.095, -.9), (.118, -.5), (.122, .35), (.10, .85), (.03, 1), (-.004, .8)]
+        rim = [(-.004, -.75), (.016, -1), (.074, -.9), (.092, -.5), (.095, .35), (.078, .85), (.024, 1), (-.004, .8)]
         t.plate([o + aim * a_ + np.array([.006 * s * abs(b_), b_ * h, 0]) + np.array([0, .0, .0]) for a_, b_ in rim], np.cross(aim, up) * -s, .010, LEATHER, 'head')
-        t.ball(o + aim * .058 + unit(np.cross(aim, up) * -s) * (.006 if s > 0 else -.006) * s, .018, BRASS, 'head', rings=5, sides=10, squash=(.4, 1, 1))
+        t.ball(o + aim * .045 + unit(np.cross(aim, up) * -s) * (.006 if s > 0 else -.006) * s, .018, BRASS, 'head', rings=5, sides=10, squash=(.4, 1, 1))
     t.rod([BIT * [-1, 1, 1], BIT + [-.08, -.004, .012], BIT], .0075, IRON, 'head', sides=6)
     for s, side in ((1, 'L'), (-1, 'R')):
         flip = np.array([s, 1, 1])

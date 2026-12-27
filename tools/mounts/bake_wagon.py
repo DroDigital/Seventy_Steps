@@ -317,7 +317,7 @@ def main():
     lods = [first] + [page.level(s, rays=r)[0] for s, r in ((.42, 8), (.15, 6))]
     marks = [('seat', 'body', (0, .79, .08)), ('mate', 'body', (-.47, .82, -.74)), ('singleL', 'tree', (.40, .66, 1.05)), ('singleR', 'tree', (-.40, .66, 1.05)), ('tugL', 'shafts', TUG), ('tugR', 'shafts', TUG * [-1, 1, 1]),
              ('flameL', 'lampL', LAMP - [0, .26, 0]), ('flameR', 'lampR', LAMP * [-1, 1, 1] - [0, .26, 0])]
-    write(DEST, 'wagon', names, [b[1] for b in BONES], [b[2] for b in BONES], lods, .0, None, None, marks, maps=lambda blob: relief.pages(blob, [(r, worn, form, gloss)]))
+    write(DEST, 'wagon', names, [b[1] for b in BONES], [b[2] for b in BONES], lods, [(r, worn, form, gloss)], marks)
     np.savez(BUILD / 'wagon_baked.npz', **{k: first[k] for k in ('pos', 'tris', 'uv', 'nrm', 'ao', 'bi', 'bw')}, page=worn)
 
 

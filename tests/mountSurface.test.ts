@@ -1,4 +1,4 @@
-/** The surface of the chariot's horse and wagon (docs/MOUNTS.md "The surface"; tools/mounts/relief.py): their pictures whole, a page of how each texel leans and shines, and the light that reads it. */
+/** The surface of the mounts (docs/MOUNTS.md "The surface"; tools/mounts/relief.py): their pictures whole, a page of how each texel leans and shines, and the light that reads it. */
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,9 @@ function volumes(lod: ModelLod, only: (vertex: number) => boolean): number[] {
   return [...whole.values()];
 }
 
-describe.each(['horse', 'wagon'] as const)("the chariot's %s", (id) => {
+const FORGED = { horse: 50, wagon: 300, car: 150 } as const; // at least how many pieces of each were made in code
+
+describe.each(['horse', 'wagon', 'car'] as const)('the %s', (id) => {
   const lean = (page: Uint8Array, i: number): number => Math.hypot(page[i * 4]! - 127.5, page[i * 4 + 1]! - 127.5) / 127.5;
   /** The share of the page's texels of which something is so. */
   const share = (is: (texel: number) => boolean): number => {
@@ -72,9 +74,41 @@ describe.each(['horse', 'wagon'] as const)("the chariot's %s", (id) => {
   it('has no piece wound inside out: a strap was lit as if from behind until 2026-12-27', () => {
     const lod = mountModel(id)!.lods[0]!;
     const pieces = volumes(lod, (v) => id === 'wagon' || lod.part[v] === 1).filter((v) => Math.abs(v) > 1e-7);
-    expect(pieces.length).toBeGreaterThan(id === 'wagon' ? 300 : 50);
+    expect(pieces.length).toBeGreaterThan(FORGED[id]);
     expect(pieces.filter((v) => v < 0)).toEqual([]);
   });
+
+  it('has every triangle on its own points: past 65,535 of them a corner told in two bytes is another one, and the car flew apart in its first bake', () => {
+    for (const lod of mountModel(id)!.lods) {
+      let long = 0;
+      for (let t = 0; t < lod.tris * 3; t++) {
+        const [a, b] = [lod.index[t]!, lod.index[t % 3 === 2 ? t - 2 : t + 1]!];
+        long = Math.max(long, Math.hypot(...[0, 1, 2].map((k) => lod.pos[a * 3 + k]! - lod.pos[b * 3 + k]!)));
+      }
+      expect(lod.verts).toBeLessThan(65536);
+      expect(long, 'metres along its longest edge').toBeLessThan(id === 'wagon' ? 3 : 1.6);
+    }
+  });
+});
+
+it('has the glow of its eyes on the eyes in its picture, which no coat is as cold as: it lay a finger before them until 2026-12-27', () => {
+  const horse = mountModel('horse')!, lod = horse.lods[0]!, { colour, width, height } = mountPages(horse)!;
+  for (const name of ['eyeL', 'eyeR']) {
+    const eye = horse.anchors.find((a) => a.name === name)!, cold: boolean[] = [];
+    for (let t = 0; t < lod.tris; t++) {
+      const corners = [0, 1, 2].map((k) => lod.index[t * 3 + k]!) as [number, number, number];
+      if (lod.part[corners[0]] === 1) continue; // the harness
+      for (const share of [[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) { // four places on each triangle
+        const whole = share[0]! + share[1]! + share[2]!;
+        const at = (from: ArrayLike<number>, wide: number, k: number): number => corners.reduce((sum, v, i) => sum + from[v * wide + k]! * share[i]! / whole, 0);
+        if (Math.hypot(...[0, 1, 2].map((k) => at(lod.pos, 3, k) - eye.at[k]!)) > 0.012) continue;
+        const texel = Math.floor((at(lod.uv, 2, 1) / 65536) * height) * width + Math.floor((at(lod.uv, 2, 0) / 65536) * width);
+        cold.push(colour[texel * 4]! < 1.35 * colour[texel * 4 + 2]!); // (chestnut and flax are far redder than they are blue)
+      }
+    }
+    expect(cold.length, name).toBeGreaterThan(5);
+    expect(cold.filter(Boolean).length / cold.length, `${name}: the share of an eye within 12 mm of it`).toBeGreaterThan(0.7);
+  }
 });
 
 it('takes the graphics card once, however many ride: two of a mount wear the same pages', () => {
@@ -88,18 +122,17 @@ it('takes the graphics card once, however many ride: two of a mount wear the sam
   expect(first.every((page, i) => page === second[i])).toBe(true);
 });
 
-it('is lit at every pixel as its driver is, and the car, which has no such page, by its gloss alone', () => {
+it('is lit at every pixel as its driver is', () => {
   const lit = (id: MountId): Record<string, unknown>[] => {
     const seen: Record<string, unknown>[] = [];
     createMount(id).root.traverse((o) => { if (o instanceof THREE.Mesh && 'FITTED_FIGURE' in ((o.material as THREE.ShaderMaterial).defines ?? {})) seen.push((o.material as THREE.ShaderMaterial).defines); });
     return seen;
   };
-  for (const d of lit('grey')) {
-    expect(d).toHaveProperty('MOUNT_FORM');
-    expect(d).toHaveProperty('FIGURE_LIT');
-    expect(d).not.toHaveProperty('MOUNT_PAGE');
+  for (const id of ['grey', 'automobile'] as const) {
+    expect(lit(id).length).toBeGreaterThan(0);
+    for (const d of lit(id)) {
+      expect(d).toHaveProperty('MOUNT_FORM');
+      expect(d).toHaveProperty('FIGURE_LIT');
+    }
   }
-  expect(lit('grey').length).toBeGreaterThan(0);
-  for (const d of lit('automobile')) expect([d.MOUNT_PAGE, d.MOUNT_FORM]).toEqual(['', undefined]);
-  expect(lit('automobile').length).toBeGreaterThan(0);
 });

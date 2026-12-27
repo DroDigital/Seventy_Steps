@@ -107,7 +107,7 @@ def main(argv):
         return r, i[corner] - body * tack, _closest(r.pos, first['pos'][corner])
 
     r, at_, share = sheet(0)
-    eyes = [np.array(ht.BVHTree.FromPolygons([ht.Vector(v) for v in p], [tuple(int(v) for v in f) for f in t]).ray_cast(ht.Vector((s * .6, 2.022, 1.228)), ht.Vector((-s, 0, 0)))[0]) for s in (1, -1)]
+    eyes = [np.array(ht.BVHTree.FromPolygons([ht.Vector(v) for v in p], [tuple(int(v) for v in f) for f in t]).ray_cast(ht.Vector((s * .6, 2.021, z)), ht.Vector((-s, 0, 0)))[0]) for s, z in ((1, 1.207), (-1, 1.196))]  # the middles of the eyes in the picture
     much = np.zeros(body)
     much[i[i < body]] = hs.carried(first['pos'][i < body], p, t, hair)[0]
     strands = (share * much[at_]).sum(1)

@@ -27,10 +27,9 @@ async function taken(model: CreatureModel, { at, bytes }: Shelf, across: number,
   return page;
 }
 
-/** Opens the pages of a model that has them. */
+/** Opens a mount's pages. */
 export async function openMountPages(model: CreatureModel): Promise<void> {
-  const maps = model.meta.maps as Maps | undefined;
-  if (!maps) return;
+  const maps = model.meta.maps as Maps;
   const { width, height } = maps;
   const [rgb, lean, sheen] = await Promise.all([taken(model, maps.colour, width * 3, height), taken(model, maps.lean, width * 2, height), taken(model, maps.sheen, width / 2, height / 2)]);
   const colour = new Uint8Array(width * height * 4), form = new Uint8Array(width * height * 4);
@@ -64,9 +63,9 @@ function texture(name: string, data: Uint8Array, { width, height }: MountPages):
 
 /** The two as every mount of the model wears them, made once: another rider's, or the menu's, takes no more of the graphics card. (One let go while another is
  * worn is laid there again by itself.) */
-export function mountTextures(model: CreatureModel): MountTextures | undefined {
+export function mountTextures(model: CreatureModel): MountTextures {
   const pages = opened.get(model);
-  if (!pages) return;
+  if (!pages) throw new Error(`the pages of ${model.id} are not open`);
   let both = made.get(model);
   if (!both) made.set(model, (both = { colour: texture(`mount:${model.id}`, pages.colour, pages), form: texture(`mount:${model.id}:form`, pages.form, pages) }));
   return both;
