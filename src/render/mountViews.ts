@@ -12,13 +12,14 @@ import { createMount, riderCue, type MountVisual } from './mounts';
 import { afoot, benchOf, cushionOf, lampOf, poseDriver, poseMate, REIN, stow } from './mountSeats';
 import { lowAbout, riseOver } from '../systems/mountJolts';
 import { poseJoints } from './poseBlend';
+import { aboard } from './riderPose';
 import { rollOn } from './rolling';
 import { burnRigLamps } from './rigLamps';
 import { rutOf } from './snowPrints';
 import { worldUniforms } from './worldMaterial';
 
 /** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
-export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): number | undefined; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, aboard: boolean): number | undefined } {
+export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): number | undefined; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, rides: boolean): number | undefined } {
   const visuals = new Map<string, MountVisual>();
   let current: MountVisual | null = null;
   let shown = 0;
@@ -27,6 +28,7 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
   // over the same interval and unfold them again on an ordinary dismount.
   const standing = new THREE.Vector3();
   const turns: THREE.Quaternion[] = [];
+  const sat = { at: new THREE.Vector3(), turns: [] as THREE.Quaternion[] }; // how the driver sat in the last picture of the ride: what they get down from
   const seatOffset = new THREE.Vector3();
   const seatTurn = new THREE.Quaternion();
   const fist = new THREE.Vector3(); // where a rein leaves a hand: the front of the fist, in the wrist's own frame
@@ -34,6 +36,8 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
   // One who comes along (local co-op): the ride's figures for them, and where they stood when it came.
   const ride = { speed: 0, turn: 0, cycle: 0 };
   const from = { at: new THREE.Vector3(), turn: new THREE.Quaternion() };
+  const mateAt = new THREE.Vector3(); // (their own: the driver gets down by `seatOffset`)
+  const mateTurn = new THREE.Quaternion();
   const [beam, far] = [new THREE.Vector3(), new THREE.Vector3()];
   /** Lays the light of the mount's lamps on the world: as far before each as nothing stands in its way. */
   const shine = (visual: MountVisual, there: number): void => {
@@ -125,13 +129,24 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       const blend = shown * shown * (3 - 2 * shown);
       f.root.position.addScaledVector(seatOffset, blend);
       f.root.quaternion.slerp(seatTurn, blend);
-      const joints = blend < 1 ? poseJoints(f) : undefined;
-      if (joints) {
+      const joints = poseJoints(f);
+      const between = !id || blend < 1;
+      if (between) {
         standing.copy(f.body.position);
         joints.forEach((j, i) => (turns[i] ??= new THREE.Quaternion()).copy(j.quaternion));
       }
-      poseDriver(f, current, seat, time, speed, id ? turn : 0, cue, g.player.mount.phase);
-      if (joints) {
+      if (id) {
+        poseDriver(f, current, id, time, speed, turn, cue, g.player.mount.phase);
+        sat.at.copy(f.body.position);
+        joints.forEach((j, i) => (sat.turns[i] ??= new THREE.Quaternion()).copy(j.quaternion));
+      } else {
+        // The rig stands where it was left. Boots and hands still put to its footboard and reins would be drawn
+        // out after it, knees and all, as the driver comes down and walks on (2026-12-27).
+        aboard(f);
+        f.body.position.copy(sat.at);
+        joints.forEach((j, i) => j.quaternion.copy(sat.turns[i]));
+      }
+      if (between) {
         joints.forEach((j, i) => j.quaternion.slerp(turns[i], 1 - blend));
         f.body.position.lerp(standing, 1 - blend);
         stow(f, lampOf(seat, current.holds), blend); // (the lantern goes from the belt to its hook as they sit down)
@@ -152,8 +167,8 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       return f.root.matrixWorld.elements[13] + blend * cushionOf(id, current.holds);
     },
     /** Seats one who comes along (their figure posed standing already), or keeps where they stand for when the mount comes. */
-    mate(f, time, aboard) {
-      if (!aboard || !current) {
+    mate(f, time, rides) {
+      if (!rides || !current) {
         from.at.copy(f.root.position);
         from.turn.copy(f.root.quaternion);
         afoot(f);
@@ -161,10 +176,10 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       }
       const blend = shown * shown * (3 - 2 * shown);
       const { at } = current.mate;
-      at.getWorldPosition(seatOffset);
-      at.getWorldQuaternion(seatTurn);
-      f.root.position.copy(from.at).lerp(seatOffset, blend);
-      f.root.quaternion.copy(from.turn).slerp(seatTurn, blend);
+      at.getWorldPosition(mateAt);
+      at.getWorldQuaternion(mateTurn);
+      f.root.position.copy(from.at).lerp(mateAt, blend);
+      f.root.quaternion.copy(from.turn).slerp(mateTurn, blend);
       const joints = blend < 1 ? poseJoints(f) : undefined;
       if (joints) {
         standing.copy(f.body.position);
