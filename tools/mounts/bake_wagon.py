@@ -1,7 +1,8 @@
 """
 Forges the chariot's wagon (docs/MOUNTS.md) after the Studio's sculpt of it (sources.json: a small oak delivery wagon with a sprung
 driver's bench): every board, strap, spoke and spring a piece of its own, on the bones the game moves it by, into public/mounts/wagon.s7m.
-The sculpt was drawn from and not baked: its wheels were not round and its boards not straight, and all of this turns, hinges or springs.
+The sculpt's shape was drawn from and not baked: its wheels were not round and its boards not straight, and all of this turns, hinges or
+springs. Its paint is kept: the oak, the iron and the leather are cut from the Studio's sculpts and laid along the pieces (swatches.py, wear.py).
 `python -I tools/mounts/bake_wagon.py`.
 """
 import sys
@@ -12,12 +13,15 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from glb import BUILD  # noqa: E402  (it also finds tools/creatures)
 import forge as F  # noqa: E402
-from forge import BRASS, CANVAS, DARKWOOD, IRON, LEATHER, PALE, ROPE, WOOD, Forge, Page, write  # noqa: E402
-from horse_tack import unit  # noqa: E402
-from materials import painter  # noqa: E402
+from forge import BRASS, CANVAS, DARKWOOD, IRON, LEATHER, PALE, ROPE, TAN, WOOD, Forge, Page, write  # noqa: E402
+from horse_tack import ROUND, unit  # noqa: E402
+import relief  # noqa: E402
+import wear  # noqa: E402
+from swatches import Swatches  # noqa: E402
 
 DEST = Path(__file__).resolve().parents[2] / 'public' / 'mounts' / 'wagon.s7m'
-SIZE = 1024
+PACKED, SIZE = 1024, 2048  # the page its islands' gaps are cut for, and the page it is painted at
+MATTER = {WOOD: wear.OAK, DARKWOOD: wear.DARK, PALE: wear.ASH, IRON: wear.IRON, BRASS: wear.BRASS, LEATHER: wear.HIDE, TAN: wear.TAN, CANVAS: wear.CLOTH, ROPE: wear.ROPE}
 REAR, FRONT = np.array([.96, .72, -1.16]), np.array([.91, .51, .52])  # the wheels, where the ride's own numbers have them (render/mountCarriage.ts)
 R_REAR, R_FRONT = .72, .51
 LAMP = np.array([1.0, 1.42, -.30])
@@ -102,7 +106,8 @@ def forge():
         t = [q for i in range(14) for q in ((i, i + 1, i + 16), (i, i + 16, i + 15))]
         t = np.array(t)
         n = np.cross(p[t[0][1]] - p[t[0][0]], p[t[0][2]] - p[t[0][0]])
-        f.add(p, t if n[0] * s > 0 else t[:, ::-1], np.stack([p[:, 2] + .2, np.clip((p[:, 1] - .70) / .42, 0, 1)], 1), WOOD, B)
+        f.add(p, t if n[0] * s > 0 else t[:, ::-1], np.stack([p[:, 2] + .2, np.clip((p[:, 1] - .70) / .42, 0, 1)], 1), WOOD, B,
+              edge=np.stack([p[:, 1] - .91, np.full(30, .21), np.full(30, ROUND), np.full(30, .97)], 1))
     f.bar(np.stack([np.full(15, foot + .012), top + .004, zs], 1), .044, .012, up, IRON, B)
     f.bar([(foot + .012, .712, -.19), (foot + .012, .712, .78)], .034, .010, -up, IRON, B)
     for z in (-.02, .34, .66):
@@ -202,7 +207,7 @@ def forge():
     f.box((-.27, 1.075, -1.46), (.66, .30, .40), LEATHER, B, bevel=.02)
     f.box((-.27, 1.245, -1.46), (.67, .06, .41), LEATHER, B, bevel=.028)
     for x in (-.47, -.27, -.07):
-        f.bar([(x, .925, -1.255), (x, 1.225, -1.252), (x, 1.279, -1.30), (x, 1.279, -1.62), (x, 1.225, -1.668), (x, .925, -1.665)], .040, .010, [ahead, unit([0, .3, 1]), unit([0, 1, .4]), unit([0, 1, -.4]), unit([0, .3, -1]), -ahead], PALE, B)
+        f.bar([(x, .925, -1.255), (x, 1.225, -1.252), (x, 1.279, -1.30), (x, 1.279, -1.62), (x, 1.225, -1.668), (x, .925, -1.665)], .040, .010, [ahead, unit([0, .3, 1]), unit([0, 1, .4]), unit([0, 1, -.4]), unit([0, .3, -1]), -ahead], TAN, B)
     for x in (-.594, .054):
         for y in (.945, 1.255):
             for z in (-1.274, -1.646):
@@ -293,19 +298,27 @@ def forge():
     return f
 
 
+def painter(swatches):
+    def paint(kind, u, edge, piece, pos, nrm, open_, texel):
+        matter = np.select([kind == k for k in MATTER], list(MATTER.values()), wear.GLASS)
+        return wear.muddied(*wear.painted(swatches, matter, u, edge, piece, pos, nrm, open_, texel), pos, nrm, .62)
+    return paint
+
+
 def main():
     names = [b[0] for b in BONES]
     f = forge()
     print('forged', f.tris, 'triangles in', f.pieces, 'pieces', flush=True)
-    page = Page(f, SIZE, names)
+    page = Page(f, PACKED, names)
     first, K, U = page.level(rays=12)
-    pal, idx = page.paint(first, K, U, painter())
-    print('stretch', page.surf.stretch(), flush=True)
+    r, rgb, gloss, form = page.dress(first, K, U, painter(Swatches()), SIZE)
+    worn = relief.picture(r, rgb)
+    print('stretch', r.surf.stretch(), flush=True)
     lods = [first] + [page.level(s, rays=r)[0] for s, r in ((.42, 8), (.15, 6))]
     marks = [('seat', 'body', (0, .79, .08)), ('mate', 'body', (-.47, .82, -.74)), ('singleL', 'tree', (.40, .66, 1.05)), ('singleR', 'tree', (-.40, .66, 1.05)), ('tugL', 'shafts', TUG), ('tugR', 'shafts', TUG * [-1, 1, 1]),
              ('flameL', 'lampL', LAMP - [0, .26, 0]), ('flameR', 'lampR', LAMP * [-1, 1, 1] - [0, .26, 0])]
-    write(DEST, 'wagon', names, [b[1] for b in BONES], [b[2] for b in BONES], lods, .0, pal, idx, marks)
-    np.savez(BUILD / 'wagon_baked.npz', **{k: first[k] for k in ('pos', 'tris', 'uv', 'nrm', 'ao', 'bi', 'bw')}, page=pal[idx][..., :3], gloss=pal[idx][..., 3])
+    write(DEST, 'wagon', names, [b[1] for b in BONES], [b[2] for b in BONES], lods, .0, None, None, marks, maps=lambda blob: relief.pages(blob, [(r, worn, form, gloss)]))
+    np.savez(BUILD / 'wagon_baked.npz', **{k: first[k] for k in ('pos', 'tris', 'uv', 'nrm', 'ao', 'bi', 'bw')}, page=worn)
 
 
 if __name__ == '__main__':

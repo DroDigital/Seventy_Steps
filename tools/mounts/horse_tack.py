@@ -10,6 +10,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 LEATHER, COLLAR, BRASS, IRON, PAD, ROPE = range(6)  # what a piece is made of (the page is painted by it)
+ROUND, FLAT, BOARD, SAWN = range(4)  # what a piece's edges are: none, a strap's or a bar's, a board's, a board's sawn end
 SHAFT = np.array([.47, 1.30, .06])  # where a shaft lies in its tug: the wagon's run through here (src/render/mountWagon.ts)
 BIT = np.array([.082, 1.735, 1.315])
 
@@ -26,6 +27,7 @@ class Tack:
         tree = lambda which: BVHTree.FromPolygons([Vector(p) for p in points], [tuple(int(i) for i in t) for t in which])  # noqa: E731
         self.skin, self.whole = tree(tris[bare]), tree(tris)
         self.P, self.T, self.U, self.kind, self.bone = [], [], [], [], []
+        self.E = []  # for each point: metres across its piece from the middle, half the piece's width there, what its edges are (ROUND...), the piece's length
         self.count = 0
         self.marks = []  # (name, bone, place): where the game hangs a rein, a trace, a shaft
 
@@ -60,8 +62,9 @@ class Tack:
         return np.array(out)
 
     # -- the pieces -----------------------------------------------------------------------------------------------------------------
-    def add(self, p, t, uv, kind, bone=None):
+    def add(self, p, t, uv, kind, bone=None, edge=None):
         self.P.append(np.asarray(p, float))
+        self.E.append(np.zeros((len(p), 4)) if edge is None else np.asarray(edge, float))
         self.T.append(np.asarray(t, int) + self.count)
         self.U.append(np.asarray(uv, float))
         self.kind += [kind] * len(p)
@@ -77,8 +80,9 @@ class Tack:
         normals = unit(normals - (normals * ahead).sum(1, keepdims=True) * ahead)
         across = np.cross(ahead, normals)
         length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-        p, uv = [], []
+        p, uv, edge = [], [], []
         rows = n + (1 if closed else 0)
+        wide, deep = np.abs(np.array(profile)[:, 0]).max(), np.ptp(np.array(profile)[:, 1])
         total = length[-1] + (np.linalg.norm(line[0] - line[-1]) if closed else 0)
         for i in range(rows):
             k = i % n
@@ -86,12 +90,15 @@ class Tack:
             for j, (a, o) in enumerate(profile):
                 p.append(line[k] + across[k] * a * f + normals[k] * o * f)
                 uv.append((total if i == n else length[k], j / (m - 1)))
+                edge.append((a * f, wide * f, FLAT if wide > deep else ROUND, total))
+        x, y = np.array(profile, float).T
+        round_ = (x * np.roll(y, -1) - np.roll(x, -1) * y).sum() >= 0  # (which way about the profile is told: a strap's was told the other way from a rod's, and lay inside out until 2026-12-27)
         t = []
         for i in range(rows - 1):
             for j in range(m - 1):
                 a, b, c, d = i * m + j, i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1
-                t += [(a, c, b), (b, c, d)]
-        self.add(p, t, uv, kind, bone)
+                t += [(a, c, b), (b, c, d)] if round_ else [(a, b, c), (b, d, c)]
+        self.add(p, t, uv, kind, bone, edge=edge)
 
     def strap(self, guide, width, thick=.009, lift=.004, kind=LEATHER, closed=False, step=.045, bone=None, lay=True, free=None):
         """A strap along `guide`, laid on the skin (`lay`), its two edges lying on it as its middle does. `free`: a guide point's own
@@ -181,6 +188,8 @@ class Tack:
         for ring_, sign in ((rows, 1), (back, -1)):
             p = np.vstack(ring_ + [ring_[-1].mean(0, keepdims=True)])
             uv = np.stack([(p - mid) @ flat + .2, .5 + (p - mid) @ other * 3], 1)
+            across = (p - mid) @ other
+            edge = np.stack([across, np.full(len(p), np.abs(across).max()), np.full(len(p), ROUND), np.full(len(p), np.ptp((p - mid) @ flat))], 1)
             t = []
             for r in range(len(ring_) - 1):
                 for i in range(k):
@@ -190,7 +199,7 @@ class Tack:
             t += [(last + i, last + (i + 1) % k, len(p) - 1) for i in range(k)]
             t = np.array(t)
             f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]).sum(0)
-            self.add(p, t if f @ n * sign > 0 else t[:, ::-1], uv, kind, bone)
+            self.add(p, t if f @ n * sign > 0 else t[:, ::-1], uv, kind, bone, edge=edge)
 
     def buckle(self, at, normal, along, size, bone, kind=BRASS):
         n, a = unit(normal), unit(along)
@@ -203,7 +212,8 @@ class Tack:
         self.sweep(line, out, [(.004 * np.cos(x), .004 * np.sin(x)) for x in t], kind, True, bone)
 
     def done(self):
-        return np.concatenate(self.P), np.concatenate(self.T), np.concatenate(self.U), np.array(self.kind), self.bone
+        piece = np.repeat(np.arange(len(self.P)), [len(p) for p in self.P])
+        return np.concatenate(self.P), np.concatenate(self.T), np.concatenate(self.U), np.array(self.kind), self.bone, np.concatenate(self.E), piece
 
 
 def _spline(d, g, s, closed):

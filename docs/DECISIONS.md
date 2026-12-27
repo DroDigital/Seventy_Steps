@@ -8042,3 +8042,20 @@ Asked for: "continue with the rebalance".
 - The tools that take the menus' plates hold Classic themselves now (`menu_plates.mjs`, `realm_plates.mjs`): their views were chosen through it.
 - **The Intel Mac app has fifteen minutes to start under Rosetta on GitHub's runner, not ten** (`release-builds.yml`). It passed in 153 to 556 s over 22 runs, and this change's own run was cut off at 600 s some fifteen seconds short of its
   title, by the marks its log shares with the runs that passed. It must still reach the title.
+
+## 2026-12-27, the chariot's surface (asked: "It feels like the wagon and horse of the chariot mount are colored/textured crudely and look flat and out of place. Review and fix that.")
+
+- **What was wrong, by the review.** The horse's picture had been baked onto a page of 1024 in 256 colours, which left flat orange hide and holes in the mane. The wagon and the harness were coloured in code. All of it was lit
+  at its vertices and evenly, beside a driver lit at every pixel. And every flat strap and bar was wound inside out, so it took the light of its other side.
+- **The horse is not baked any more**: it wears the Studio's picture itself, on the sculpt's own unwrap, by the author's rule of this day (textures as Tripo made them, only small changes where needed, the game's filter does the
+  rest). A graded one, a browner liver chestnut, was tried first and dropped for it: the original has more in it.
+- **The wagon and the harness have no picture of the Studio's to wear**: they are forged in code, and their shapes were approved. Their oak, iron and leather are cut from sculpts already made, two of them set aside for their shapes in
+  December's first round, and laid along each piece's grain. No new texture could be made: the Studio account has no credits left (exports are free). Brass, rope and canvas are still painted in code: no sculpt had a sample worth cutting.
+- **No palette** on either: every colour is kept, deflated in the file (`DecompressionStream`, as the fires' book already is). The car keeps the older page.
+- **The horse's skin has 40,000 triangles at its nearest, where it had 22,000**, since it is the sculpt's own surface now; half its points lie within 1.5 mm of the body it had. The harness still lies on that body.
+- **The page of forms holds leans, not ways** (`MOUNT_FORM`): a wheel and its twin are one place on a mount's page and look different ways. The page's own right and up are found from the pixel's steps, so no tangents are kept.
+- **Kept to the rule on highlights and detail**, by the same five views of the coach house, old and new: local contrast up 9 % (the head), 11 % (the collar), 15 % (the whole horse), 29 % (the seat) and 35 % (the bed); the
+  brightest highlights (the 99.5th hundredth of the light, of 255) 145 → 170, 117 → 137, 138 → 161, 126 → 135 and 107 → 123.
+- **The motor car is untouched**: it was not asked about. It has the same straps inside out, the same page and the same even light, and could have the same done.
+- **What it costs**: 13.7 and 9.7 MB on disk (2.4 and 3.7 before); on the graphics card about 90 MB for the horse's two textures and 45 for the wagon's (about 6 each before). No more draws.
+- The Studio writes the same model in other bytes at each export, so `sources.json` records this day's exports (the car's bakes to the very file that ships).

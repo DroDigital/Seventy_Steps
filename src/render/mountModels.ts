@@ -4,13 +4,16 @@
  * beside the people's as the game loads; a file that is missing or of another make leaves the mount built in code (draftHorse.ts,
  * mountCarriage.ts, mountAutomobile.ts), so nothing waits on them. A wheel, a lamp or a hoof is a bone: a mount is one draw.
  *
- * The page's alpha is the gloss of a texel (`MOUNT_PAGE`, shaders/world.ts): brass and enamel take a highlight, hair and oak hardly any.
+ * The horse and the wagon wear their pictures whole, a page of their forms beside the colours (mountPages.ts), and are lit by it at every pixel, as the investigator on
+ * their seat is (`FIGURE_LIT`, `MOUNT_FORM`: shaders/playerShade.ts). The car's page has only each texel's gloss, its alpha (`MOUNT_PAGE`, shaders/world.ts):
+ * brass and enamel take a highlight, oak hardly any.
  * The depth passes place no skin, so each bone carries its own piece of the lightest level, drawn in the moon's map alone.
  */
 import * as THREE from 'three';
 import { attachBones } from './figureBones';
 import type { FigureSkin } from './figureSkin';
 import type { MountBuilder } from './mountKit';
+import { mountTextures, openMountPages } from './mountPages';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
 import { CASTER } from './moonShadow';
@@ -31,7 +34,7 @@ const models = new Map<MountModelId, CreatureModel>();
 function checked(id: MountModelId, model: CreatureModel): CreatureModel {
   const names = new Set([...model.bones, ...model.anchors].map((b) => b.name));
   const missing = NEEDS[id].filter((n) => !names.has(n));
-  if (model.id !== id || model.plan !== 'mount' || model.pages.length !== 1 || model.lods.length !== 3) throw new Error('not three levels of one mount on one page');
+  if (model.id !== id || model.plan !== 'mount' || model.pages.length + (model.meta.maps ? 1 : 0) !== 1 || model.lods.length !== 3) throw new Error('not three levels of one mount on one page');
   if (missing.length) throw new Error(`it has no ${missing.join(', ')}`);
   for (const l of model.lods) if (l.bones.some((b) => b >= model.bones.length)) throw new Error('a point of it is on no bone');
   return model;
@@ -44,7 +47,9 @@ export async function loadMountModels(ids: readonly MountModelId[] = MOUNT_MODEL
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}mounts/${id}.s7m`);
       if (!response.ok) throw new Error(String(response.status));
-      models.set(id, checked(id, parseModel(await response.arrayBuffer())));
+      const model = checked(id, parseModel(await response.arrayBuffer()));
+      await openMountPages(model);
+      models.set(id, model);
     } catch (error) {
       console.warn(`Using the mount built in code for ${id}`, error);
     }
@@ -121,8 +126,8 @@ function casts(model: CreatureModel): Map<number, THREE.BufferGeometry> {
 
 const UNSEEN = new THREE.MeshBasicMaterial(); // of the moon's depth pass alone, which draws it in a material of its own
 
-/** Builds a mount's model under `parent`, its bones at rest. The material and its texture are let go with the builder's. */
-export function mountSkin(b: MountBuilder, parent: THREE.Object3D, model: CreatureModel, gloss: readonly [number, number, number]): MountSkin {
+/** Builds a mount's model under `parent`, its bones at rest. The material and its textures are let go with the builder's. `gloss`: of a page that has only its alpha to say what shines. */
+export function mountSkin(b: MountBuilder, parent: THREE.Object3D, model: CreatureModel, gloss?: readonly [number, number, number]): MountSkin {
   const root = new THREE.Group();
   root.name = `mount-model-${model.id}`;
   parent.add(root);
@@ -134,14 +139,15 @@ export function mountSkin(b: MountBuilder, parent: THREE.Object3D, model: Creatu
     return bone;
   });
   list.forEach((bone, i) => (model.bones[i].parent >= 0 ? list[model.bones[i].parent] : root).add(bone));
-  const material = createWorldMaterial({ texture: 'cloth', vertexColors: true, character: 'player', figure: true, gloss });
-  const texture = page(model);
+  const whole = mountTextures(model), texture = whole?.colour ?? page(model), form = whole?.form;
+  const material = createWorldMaterial({ texture: 'cloth', vertexColors: true, character: 'player', figure: true, faced: !!form, gloss: form ? undefined : gloss });
   material.uniforms.uMap.value = texture;
   material.uniforms.uUvScale.value.set(1, 1);
   material.defines.FITTED_FIGURE = '';
-  material.defines.MOUNT_PAGE = '';
+  material.defines[form ? 'MOUNT_FORM' : 'MOUNT_PAGE'] = '';
+  if (form) material.uniforms.uMap2.value = form;
   material.side = THREE.DoubleSide;
-  material.addEventListener('dispose', () => texture.dispose());
+  material.addEventListener('dispose', () => (texture.dispose(), form?.dispose()));
   b.materials.push(material);
   const [x0, y0, z0, x1, y1, z1] = model.box;
   const sphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 0.5);

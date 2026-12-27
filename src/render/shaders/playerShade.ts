@@ -7,9 +7,11 @@
  * `FIGURE_LIT`: he and what he carries: the moon's, the sky's and the flames' light found at each pixel, and a glint on what is metal (a face's own, `aSplat`:
  * render/playerParts.ts). `FIGURE_FORM`: his body: which way each texel looks, its folds and seams and stitches with it, and its gloss, from the page of his forms
  * (tools/player/body/surface.py; render/playerBody.ts `formTexture`), which his bones have turned as they turn his skin.
+ * `MOUNT_FORM` (2026-12-27): the horse and the wagon he drives stand in the same light and take it the same way; their page says how each texel leans
+ * from its skin, along the page (render/mountPages.ts), and the page's own ways in the world are found from the pixels.
  */
 
-import { PLAYER_LIGHT } from '../../data/fxTuning';
+import { MOUNT_LEAN, PLAYER_LIGHT } from '../../data/fxTuning';
 
 const N = (v: number): string => v.toFixed(4);
 
@@ -46,6 +48,8 @@ uniform vec3 uFlamePos; // his lantern's flame, where it swings (the light it th
 #ifdef FIGURE_FORM
 varying vec3 vFormX;
 varying vec3 vFormY;
+#endif
+#if defined(FIGURE_FORM) || defined(MOUNT_FORM)
 #define uForm uMap2 // a texel's way (rgb) and its gloss (a): it comes where the ground has its road's texture, which no body has (WebGL2 promises sixteen, and the shader declares as many)
 #endif
 
@@ -79,9 +83,22 @@ vec3 figureForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, out vec2 gloss) {
 #endif
 }
 
+#ifdef MOUNT_FORM
+// The same of a mount: its page's right and up as they lie in the world here (\`px\`, \`py\`: the pixel's own steps over it), and the skin leaned along them.
+vec3 mountForm(vec3 n, vec2 uv, vec2 gx, vec2 gy, vec3 px, vec3 py, out vec2 gloss) {
+  vec4 form = textureGrad(uForm, uv, gx, gy);
+  vec2 lean = (form.xy * 2.0 - 1.0) * ${N(MOUNT_LEAN)};
+  vec3 a = cross(py, n), b = cross(n, px);
+  float way = dot(px, a) < 0.0 ? -1.0 : 1.0;
+  vec3 u = a * gx.x + b * gy.x, v = a * gx.y + b * gy.y;
+  gloss = vec2(form.a, mix(PLAYER_POWER, form.a * form.a));
+  return normalize(n - way * (lean.x * u / max(length(u), 1e-12) + lean.y * v / max(length(v), 1e-12)));
+}
+#endif
+
 // What he carries shares one drawn pattern to a part, wood's or cloth's: what is lacquered or metal shows none of it.
 vec3 plainMetal(vec3 tex) {
-#ifdef FIGURE_FORM
+#if defined(FIGURE_FORM) || defined(MOUNT_FORM)
   return tex;
 #else
   return mix(tex, vec3(0.5), smoothstep(${N(PLAYER_LIGHT.plain[0])}, ${N(PLAYER_LIGHT.plain[1])}, vSplat));

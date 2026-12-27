@@ -625,7 +625,11 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   vec3 fn = n; // which way a lit point looks: the face's own way, but the investigator's by the page of his forms (shaders/playerShade.ts)
 #ifdef FIGURE_LIT
   vec2 sheen; // (how glossy he is there, and how tight the gloss)
+#ifdef MOUNT_FORM
+  fn = mountForm(n, uv, gx, gy, dpx, dpy, sheen);
+#else
   fn = figureForm(n, uv, gx, gy, sheen);
+#endif
   gouraud(fn, vWorld, uLightColor * max(dot(fn, uLightDir), 0.0), vTint);
 #endif
   float falloff = lanternFalloff(ld);

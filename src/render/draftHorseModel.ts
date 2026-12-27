@@ -20,7 +20,6 @@ export interface ModelledHorse extends DraftHorse {
   hitch(ends: readonly [THREE.Vector3, THREE.Vector3]): void;
 }
 
-const HIDE_GLOSS = [0.5, 22, 0.7] as const; // of what the page says shines: brass, and less the leather and a brushed coat
 const PACE = 1.1; // rad/s a whole `turn` is (mountViews.ts)
 
 /** `place`: where it stands in the mount's frame; `pivot`: the upright its shafts come round about, there. */
@@ -29,7 +28,7 @@ export function modelledHorse(b: MountBuilder, parent: THREE.Object3D, model: Cr
   root.name = 'draft-horse';
   root.position.set(place.x, 0, place.z);
   parent.add(root);
-  const skin = mountSkin(b, root, model, HIDE_GLOSS);
+  const skin = mountSkin(b, root, model);
   const { bones, anchors, at } = skin;
   const pose = createHorsePose(bones, at);
   const eyes = createDraftEyes();
