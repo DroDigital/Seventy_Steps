@@ -8043,6 +8043,36 @@ Asked for: "continue with the rebalance".
 - **The Intel Mac app has fifteen minutes to start under Rosetta on GitHub's runner, not ten** (`release-builds.yml`). It passed in 153 to 556 s over 22 runs, and this change's own run was cut off at 600 s some fifteen seconds short of its
   title, by the marks its log shares with the runs that passed. It must still reach the title.
 
+## 2026-12-27, CLAUDE.md written anew (asked: "I believe the claude.md file is currently limiting the quality of my game and the associated prompt requests and outputs. Please review and revise it accordingly", then "I also think the 15 line rule and plan briefly, etc. is part of the problem")
+
+- **It did limit it.** Its rules were the short form of the spec's §0, which was titled "Working rules (these keep cost down)": a list for the first build, phase by phase, still in force long after that build was done. What did the harm:
+  - *"Plan in ≤15 lines"*: a request for a whole kind of thing to be better in every way was planned like a small fix.
+  - *"Pick the simplest option that fits the spec"*: on 2026-11-28 a less stiff walk was asked for, and the entry here says "Simplest option taken over new recordings … and over re-keying the gaits"; on 2026-12-23 it had to be
+    asked for again, "dramatically better in every way".
+  - *"Do only the requested phase"*: every phase it meant is built; what it still did was to have a wide request read narrowly.
+  - *"Surgical edits"* and *"a ≤10-line summary"*: patches where a rework was due, and no room in the report for what fell short. "Fix what fell short" and "fix the compromises" had to be asked for more than once.
+  - *"Verify with `npm run check`"*: the tests say that nothing broke, and none can say that a hall is too bright or a pillar stands on no shadow. Twenty-two tools photograph the game; the file named two, by a command that fails in a
+    fresh container.
+- **In their place:** a request is read at full width; the plan is made in full and has no cap, and is still carried out without waiting for approval; where a choice is open the better game wins, not the simpler way; the cause is reworked where
+  it lies; a thing is done when it has been seen in the running game before and after and beats what it replaces; the report is as long as it needs and says what fell short. A table says, for each subject, which doc to read and which
+  tool shows it.
+- **The author's own rules stay as they were**, each with its date: no budgets, assets, dependencies, files, long checks, merging. Two more stand with them now. One no doc here held: "Make sure no animation (for this and future ones) ever
+  looks stiff" (2026-12-20). The other had to be asked for twice: "formalize this as a standard decision for future projects" (2026-12-24, of Tripo's original textures), and today "apply the original Tripo textures to all in-game enemies
+  without baking them. Instead, apply minor optimizations only where necessary, as the in-game retro filter will handle the remaining stylistic processing". How it is done is `docs/CREATURE_MODELS.md` §6, which the session at that work brings up to the new word.
+- **Mine, to strike if unwanted:** the brief's order for the creatures (fair play, the tale, the resolution, detail) and its "any other game's" now hold for everything; at least three rounds of photographs for what is new; what is still
+  asked first (a merge, a release, credits past what a doc allows, the lore's words, replacing what the author said they like); the order in which sources count.
+- **Out of date, put right:** the list of dependencies (package.json has it), "every material is a `ShaderMaterial`" (a few helper passes are not), the tuning files. New in it are traps that the tests hold and the file never said: the
+  picture's alpha, the shader functions some Macs fail, the four languages, old saves. And four that the day itself brought up: the "before" pictures are taken from a second checkout, since an edit reloads the page under
+  them (three sessions met it); what a tool wrote (a model, the standings) is made again after a merge, not merged; before large work one looks at what the others are changing (two sessions were each building a way
+  to wear a full-colour picture, one for the creatures, one for the mounts, and three were in `shaders/world.ts`); and `npm run check` needs an hour's limit in the cloud (two runs were cut off with no result).
+- **The spec:** §0 only points to CLAUDE.md now, since every session was told to read it first and it held the same limits in full. In §2 three old numbers were read as rules, and say what the game does today: textures (128 and 256, not 64),
+  the palette (240 colours, counted from the code over all twenty looks, not 64), the light. §5 is marked as built. The rest of §2, the author's art direction, is not touched.
+- **Checked:** every file, tool, script and URL flag the new file names exists; both photograph recipes were run, the plain one and the one from a second checkout. The tools read Playwright in two ways, and only its `index.mjs` suits them all.
+  One audit and one measure of a fight were run as it prints them. The whole everyday check passes: 784 files, 8,942 tests, 24½ minutes. GitHub's run, audits included, had passed on the code this sits on (8e80587b).
+  Nothing in the game changes.
+- **What it does not reach by itself:** a session already open works by the file it was given, and reads the old one again until `main` holds this. The six at work that evening were told, each for its own work (asked for: "please
+  ensure the best communication (for their active purpose) with them upon your completion"). The one that made the opening and the endings into films could not be reached.
+
 ## 2026-12-27, getting down from a mount (asked: "the player character's legs are glitching and flopping around when getting off the mount; fix that")
 
 - **What it was:** for the third of a second in which the rig fades and the driver comes down, he was still seated each frame by the rig's own holds (`mountSeats.ts`), which put his boots to its footboard in the world. The rig
