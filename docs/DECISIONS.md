@@ -8042,3 +8042,11 @@ Asked for: "continue with the rebalance".
 - The tools that take the menus' plates hold Classic themselves now (`menu_plates.mjs`, `realm_plates.mjs`): their views were chosen through it.
 - **The Intel Mac app has fifteen minutes to start under Rosetta on GitHub's runner, not ten** (`release-builds.yml`). It passed in 153 to 556 s over 22 runs, and this change's own run was cut off at 600 s some fifteen seconds short of its
   title, by the marks its log shares with the runs that passed. It must still reach the title.
+
+## 2026-12-27, getting down from a mount (asked: "the player character's legs are glitching and flopping around when getting off the mount; fix that")
+
+- **What it was:** for the third of a second in which the rig fades and the driver comes down, he was still seated each frame by the rig's own holds (`mountSeats.ts`), which put his boots to its footboard in the world. The rig
+  stays where it was left; he walks on. So his legs were drawn out sideways and behind him after it: knees half a metre out, ankles as high as his hips, a joint turning up to 119 degrees in one picture.
+- **Now he gets down from how he sat in the last picture of the ride** (`mountViews.ts` `sat`), and the rig left behind has no more say in it. His hands too: they no longer go back after the reins or the wheel. Getting up is as it was.
+- **Found beside it, local co-op:** the companion's seat was written over the driver's own, so as they got down together the driver was drawn hundreds of metres off for that moment. Each has their own now.
+- `tests/mountStep.test.ts` gets up and down through the game's own order, stood and going, on both mounts. `tests/mountViews.test.ts` now expects the descent to begin at the height the stride last had him, not at the seat's height at rest.
