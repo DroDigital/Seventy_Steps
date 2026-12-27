@@ -9,7 +9,7 @@ import { KEY, STAGE_LIGHTS, type KeyLight } from '../data/keyLights';
 import { LANTERN, type Vec3 } from '../data/tuning';
 import { bossStages, stageAbout, type BossStage } from '../world/bossStages';
 import { kitOfRoom, roomAt } from '../world/dungeonKit';
-import { hexToRgb, luma } from './palette';
+import { hexToRgb } from './palette';
 import type { LightSpot, Lit } from './worldLights';
 
 /** What a light spot is besides, that is a stage's great light. */
@@ -17,13 +17,16 @@ export interface KeySpot {
   readonly colour: Vec3; // its own, at its whole strength
   readonly reach: number;
   readonly spared: number; // the share of the lantern's falloff it is spared (shaders/common.ts lampDecay)
+  readonly way: V3; // the way its beam points, a unit vector, never up...
+  readonly edge: number; // ...and the cosine at the beam's edge (0: it is a fire, and shines all round)
   readonly waver: number;
-  /** The shadows it throws: the way its map looks, and how far. */
-  readonly casts?: { readonly aim: V3; readonly far: number };
 }
 
 /** Metres over its floor and under it a stage is lit within: what stands on the land over a hall is not in it. */
 const [OVER, UNDER] = [22, 8];
+
+/** How much of a lamp's light goes by the way a face of the world is turned to it (shaders/world.ts, at its lampLightGloss). */
+const TURNED = 0.92;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const smooth = (v: number): number => v * v * (3 - 2 * v);
@@ -41,35 +44,40 @@ export function stageLit(stage: BossStage, p: XZ): number {
   return stageShare(stage.kind, stage.gap(p));
 }
 
+/** What share of the light at `source` falls at `p`, in a beam as the shader's slot holds it (shaders/windowLight.ts `beamAt`, the same sum): `beam`'s x and y the way it points along the ground, its z the cosine at its edge. */
+export function beamShare(p: V3, source: V3, beam: V3): number {
+  const [x, y, z] = [p.x - source.x, p.y - source.y, p.z - source.z];
+  const down = -Math.sqrt(Math.max(0, 1 - beam.x * beam.x - beam.y * beam.y));
+  const c = (x * beam.x + y * down + z * beam.y) / (Math.hypot(x, y, z) || 1);
+  const { spill, edge } = KEY.beam;
+  return spill + (1 - spill) * smooth(clamp01((c - beam.z) / ((1 - beam.z) * edge)));
+}
+
+/** Of a light's strength at its source, what a floor `drop` metres under it and `off` to the side of it takes (shaders/common.ts lampLight, for a face turned up). */
+function laid(drop: number, off: number, reach: number, soft: number): number {
+  const d = Math.hypot(drop, off);
+  return Math.max(0, 1 - (d / reach) ** 4) ** 2 / (1 + LANTERN.decay * soft * d * d) * (1 - TURNED + TURNED * (drop / (d || 1)));
+}
+
 function spotOf(stage: BossStage, k: KeyLight): LightSpot {
   const at = stage.at(...k.at);
+  const there = stage.at(...(k.to ?? [k.at[0], k.at[1], 0]));
+  const [dx, dy, dz] = [there.x - at.x, there.y - at.y, there.z - at.z];
+  const run = Math.hypot(dx, dy, dz);
   const [r, g, b] = hexToRgb(k.tone);
-  const soft = k.soft ?? KEY.soft;
-  const under = Math.max(0, 1 - (k.at[2] / k.reach) ** 4) ** 2 / (1 + LANTERN.decay * soft * k.at[2] ** 2); // the share of it the floor right under it has (shaders/common.ts lampLight)
-  const power = Math.min(k.power * KEY.gain * (stage.kind === 'court' ? KEY.open : 1), KEY.pool[stage.kind] / under);
-  const mid = stage.at(0, 0, 0.5);
-  const aim = { x: mid.x - at.x, y: mid.y - at.y, z: mid.z - at.z };
-  const long = Math.hypot(aim.x, aim.y, aim.z) || 1;
+  const soft = k.soft ?? (k.to ? KEY.beam.soft : KEY.fire.soft);
+  const power = k.lays / laid(-dy, Math.hypot(dx, dz), k.reach, soft);
   return {
     ...at, kind: 'lamp', slight: true, mendsSanity: false,
     key: {
       colour: [r * power, g * power, b * power],
       reach: k.reach,
       spared: 1 - soft,
+      way: { x: dx / run, y: dy / run, z: dz / run },
+      edge: k.to ? run / Math.hypot(run, k.ends ?? KEY.beam.ends) : 0,
       waver: k.waver ?? 0,
-      casts: k.casts && { aim: { x: aim.x / long, y: aim.y / long, z: aim.z / long }, far: long + stage.reach * 1.2 },
     },
   };
-}
-
-/** The light within a great hall's door: what is thrown back there of the one over its fight, half as deep a colour. */
-function porchOf(stage: BossStage, keys: readonly KeyLight[]): KeyLight[] {
-  const main = keys.find((k) => k.casts);
-  if (!main || stage.kind !== 'hall' || stage.reach < 20) return [];
-  const rgb = hexToRgb(main.tone);
-  const grey = luma(rgb);
-  const [r, g, b] = rgb.map((c) => Math.round(255 * (c + grey) / 2).toString(16).padStart(2, '0'));
-  return [{ ...KEY.porch, tone: `#${r}${g}${b}` }];
 }
 
 const made = new Map<BossStage, readonly LightSpot[]>();
@@ -79,7 +87,7 @@ export function stageKeys(stage: BossStage): readonly LightSpot[] {
   let spots = made.get(stage);
   if (!spots) {
     const keys = STAGE_LIGHTS[stage.boss]?.keys ?? [];
-    made.set(stage, (spots = [...keys, ...porchOf(stage, keys)].map((k) => spotOf(stage, k))));
+    made.set(stage, (spots = keys.map((k) => spotOf(stage, k))));
   }
   return spots;
 }

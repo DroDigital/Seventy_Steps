@@ -11,12 +11,14 @@ import { worldUniforms as u } from './worldMaterial';
 
 const BLOCK = 256 * 3;
 const GAP = 2048 * 3;
+const BAND = 16; // runs looked at together first (2026-12-27: a lamp's six faces ask it six times over, and most of a mesh is before none of them)
 const IDENTITY = new THREE.Matrix4();
 
 interface Batch {
   mesh: THREE.Mesh;
   count: number;
   boxes: THREE.Box3[];
+  bands: THREE.Box3[]; // each `BAND` of the boxes in one
   sway: number | null;
 }
 
@@ -40,10 +42,15 @@ function bounds(mesh: THREE.Mesh): Batch | null {
     }
     boxes.push(box);
   }
+  const bands: THREE.Box3[] = [];
+  boxes.forEach((box, i) => {
+    if (i % BAND) bands[bands.length - 1]!.union(box);
+    else bands.push(box.clone());
+  });
   // Three draws the groups in order with the same material and the original sort key.
   mesh.material = [mesh.material];
   geo.addGroup(0, count, 0);
-  return { mesh, count, boxes, sway: sway ? max : null };
+  return { mesh, count, boxes, bands, sway: sway ? max : null };
 }
 
 /** Conservative per-axis travel from shaders/wind.ts, the SWAY block and blast.ts.
@@ -66,9 +73,15 @@ export function streamCulling(scene: THREE.Scene) {
   const view = new THREE.Frustum();
   const padded = new THREE.Box3();
   const eye = new THREE.Plane();
+  // Only vertices in front of the eye snap. Keep runs crossing the eye plane,
+  // where widening the perspective frustum moves the rear half the other way.
+  const reaches = (box: THREE.Box3, margin: number, snap: number): boolean => {
+    padded.copy(box).expandByScalar(margin);
+    return view.intersectsBox(padded) || (snap > 0 && padded.intersectsPlane(eye));
+  };
 
-  scene.onBeforeRender = (_renderer, _scene, camera) => {
-    const shadow = !!scene.overrideMaterial;
+  scene.onBeforeRender = (_renderer, drawn, camera) => {
+    const shadow = !!(drawn as THREE.Scene).overrideMaterial; // (a flame's maps are drawn of a scene of their own: render/casterScene.ts)
     clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     // Snapping can move a vertex by half a grid step across a side plane.
     const snap = shadow ? 0 : u.uSnap.value;
@@ -81,7 +94,7 @@ export function streamCulling(scene: THREE.Scene) {
       }
     }
     view.setFromProjectionMatrix(clip);
-    for (const { mesh, count, boxes, sway } of batches.values()) {
+    for (const { mesh, count, boxes, bands, sway } of batches.values()) {
       if (!mesh.layers.test(camera.layers)) continue;
       const geo = mesh.geometry;
       geo.clearGroups();
@@ -94,10 +107,11 @@ export function streamCulling(scene: THREE.Scene) {
       let start = -1;
       let end = 0;
       for (let i = 0; i < boxes.length; i++) {
-        padded.copy(boxes[i]).expandByScalar(margin);
-        // Only vertices in front of the eye snap. Keep runs crossing the eye plane,
-        // where widening the perspective frustum moves the rear half the other way.
-        if (!view.intersectsBox(padded) && !(snap > 0 && padded.intersectsPlane(eye))) continue;
+        if (i % BAND === 0 && !reaches(bands[i / BAND]!, margin, snap)) {
+          i += BAND - 1;
+          continue;
+        }
+        if (!reaches(boxes[i]!, margin, snap)) continue;
         const at = i * BLOCK;
         if (start >= 0 && at - end >= GAP) {
           geo.addGroup(start, end - start, 0);

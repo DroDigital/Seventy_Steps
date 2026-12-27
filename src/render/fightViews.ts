@@ -25,6 +25,7 @@ import { globeOrb } from './globeOrb';
 import { createGroundLie, riseOf } from './groundLie';
 import { kindle, standFire } from './looseFires';
 import { tileUv, tint } from './meshKit';
+import { casting } from './moonShadow';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { cyl, join } from './propKit';
@@ -64,7 +65,7 @@ function lamp(): THREE.Group {
     cyl(0.085, 0.085, 0.06, 12, IRON).translate(0, 1.4, 0), cyl(0.05, 0.075, 0.1, 12, IRON).translate(0, REALITY.lampPost - 0.1, 0), // a collar, and the neck under the lantern
     iron,
   ]);
-  root.add(new THREE.Mesh(tileUv(post, 1, 1), createWorldMaterial({ texture: 'cloth', finish: 'metal', seed: 8, vertexColors: true, vary: 0.2, neutralCloth: true })));
+  root.add(casting(new THREE.Mesh(tileUv(post, 1, 1), createWorldMaterial({ texture: 'cloth', finish: 'metal', seed: 8, vertexColors: true, vary: 0.2, neutralCloth: true }))));
   const panes = new THREE.Mesh(glass, createWorldMaterial({ texture: 'cloth', emissive: 0.1, vertexColors: true, opacity: 0.28, surface: 'glass' }));
   panes.renderOrder = 2; // (over what it holds)
   root.add(panes);
@@ -137,7 +138,7 @@ function root(): THREE.Group {
     return tint(new THREE.ConeGeometry(0.55 - k * 0.05, 3.4 + (k % 3) * 0.7, 6, 3).rotateZ(0.3 * Math.sin(t)).rotateX(0.3 * Math.cos(t)).translate(Math.sin(t) * 0.5, 1.8, Math.cos(t) * 0.5), flesh);
   });
   const root = new THREE.Group();
-  root.add(new THREE.Mesh(mergeGeometries(stalks), createWorldMaterial({ texture: 'flesh', uvScale: [0.5, 0.5], vertexColors: true })));
+  root.add(casting(new THREE.Mesh(mergeGeometries(stalks), createWorldMaterial({ texture: 'flesh', uvScale: [0.5, 0.5], vertexColors: true }))));
   return root;
 }
 

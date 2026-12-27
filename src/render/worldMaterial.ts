@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
-import { FX, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
+import { FX, LAMP_SHADOWS, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
 import { NIGHT } from '../systems/clock';
 import type { FxParams } from './fx';
@@ -68,7 +68,7 @@ export const worldUniforms = {
   uLanternFacing: { value: LANTERN.facing },
   uLampBounds: { value: new THREE.Vector4(-1e9, -1e9, 1e9, 1e9) }, // unrestricted for standalone scenes
   uLamps: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // the world's nearest lights (worldLights.ts)
-  uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point light
+  uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point (said in full: a Vector4's own w is 1, and a lamp of a scene that lays none was a window that lit nothing) light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
@@ -81,10 +81,9 @@ export const worldUniforms = {
   uMirrorGain: { value: 3 }, // a dim room is dimmer still in a mirror, and a mirror that shows nothing reads as a hole: what it shows is lifted
   uTwitch: { value: new THREE.Vector4() }, // the boughs that move with no wind: the yard's middle (x, z), its reach, how hard (shaders/twitch.ts, atm/boughs.ts; 0: none)
   uLampSlot: { value: Array.from({ length: LAMP_SLOTS }, () => -1) }, // the lamp shadow map each lamp has, or -1 (lampShadows.ts; round 35)
-  uLSMap: { value: [null, null, null] as (THREE.Texture | null)[] },
-  uLSView: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
-  uLSProj: { value: [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()] },
-  uLSInfo: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
+  uLSAtlas: { value: null as THREE.Texture | null }, // 2026-12-27: the depths about each of them, six faces to a lamp (lampShadows.ts)
+  uLSAt: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
+  uLSInfo: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
   uLSBias: { value: new THREE.Vector4() },
   uLampColors: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) },
   uLampPlane: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // windows shine out from their glass (x, z, w); zero leaves other lights omnidirectional; y: the share of the falloff a stage's great light is spared (keyLights.ts)

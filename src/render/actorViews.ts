@@ -39,6 +39,7 @@ import { FX_PREFIX } from './fightViews';
 import { SHRINE_MODEL } from './signViews';
 import { box } from './meshKit';
 import { personShadow } from './moonShadow';
+import { castParts, castSkin } from './personCast';
 import { BASE } from './palette';
 import { clipOf } from './playerClips';
 import { createPoseBlend, type PoseBlend } from './poseBlend';
@@ -85,6 +86,7 @@ interface View {
   travelX: number;
   travelZ: number;
   sunk: number; // metres the figure is down in the snow it stands in (2026-12-23)
+  uncast?: () => void; // takes their shape out of the shadow maps (2026-12-27, personCast.ts)
 }
 
 export interface ActorViews {
@@ -168,22 +170,18 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       if (model.startsWith(GATE_PREFIX) && !gateNear(id, model.slice(GATE_PREFIX.length))) continue;
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') {
-        const shadow = personShadow(figure.hip, id !== g.player.id);
-        const npc = g.ecs.c.npc.get(id);
-        if (npc && isPostLean(actFor(npc)?.kind)) {
-          // An upright caster would stand between the lantern and the leaning trader's face.
-          // The proxy starts at the soles, but the body pivots at the hips.
-          shadow.position.y = -figure.hip;
-          figure.body.add(shadow);
-        } else figure.root.add(shadow);
+        castParts(figure, id === g.player.id);
+        if (!figure.skin) figure.root.add(personShadow(figure.hip, id !== g.player.id));
       }
+      const uncast = figure.rig === 'humanoid' && figure.skin ? castSkin(figure.skin, () => figure.root.visible, id === g.player.id) : undefined;
       scene.add(figure.root);
       // One who is on the knee as they are first drawn is down already (2026-12-25: a new game's investigator is set kneeling before he has a figure, and got down on it as the picture opened).
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0 });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
       scene.remove(v.figure.root);
+      v.uncast?.();
       dispose(v.figure);
       views.delete(id);
     }

@@ -1,8 +1,13 @@
 /** Soft two-cascade moon shadows, plus the carried lantern. */
+import { LANTERN_SHADOW as L } from '../../data/fxTuning';
 import { MOON_MAPS } from './moonMaps';
+import { SOFT_SHADOW_GLSL } from './softShadow';
+
+const f = (n: number): string => n.toFixed(4);
 
 export const SHADOW_GLSL = /* glsl */ `
 ${MOON_MAPS}
+${SOFT_SHADOW_GLSL}
 
 // Nine bilinear comparison taps reconstruct a separable tent. Smooth sub-texel motion
 // and a heavier centre keep a contact edge attached to its caster on both cascades.
@@ -38,17 +43,11 @@ float moonLit(vec3 wp, vec3 n, float ndl) {
   return mix(moonLitFar(wp, n, ndl), nearLit, weight);
 }
 
-uniform sampler2D uLShadowMap;
+uniform highp sampler2D uLShadowMap;
 uniform mat4 uLShadowView; // world to the lantern's view
 uniform mat4 uLShadowProj; // and its view to the map's clip
 uniform vec2 uLShadowNF; // near and far
 uniform vec4 uLShadow; // strength (0: no shadows), a texel, the bias in metres, the offset along the normal (metres)
-
-// The lantern's depth map holds the window depth of what stands nearest in each direction; the metres it is, along the map's axis.
-float lanternDepth(vec2 uv) {
-  float d = textureLod(uLShadowMap, uv, 0.0).r; // (its one level, said outright: a read that leaves it to the GPU keeps some from running a branch alone, shaders/displace.ts nearLeft)
-  return uLShadowNF.x * uLShadowNF.y / (uLShadowNF.y - d * (uLShadowNF.y - uLShadowNF.x));
-}
 
 uniform vec4 uLSlab; // the seat back of a rig being ridden, a thin slab in the carriage's frame: half-width (0: no slab), low edge, high edge, the z of its middle plane
 uniform mat4 uLSlabInv; // world to that frame
@@ -68,23 +67,21 @@ float lanternSlab(vec3 wp) {
   return 1.0 - 0.85 * cover * reach;
 }
 
-// 1 where the lantern reaches wp (surface normal n), 0 where something solid stands between: four taps, turned, over a map drawn from the far faces of what is solid.
+// 1 where the lantern reaches wp (surface normal n), 0 where something solid stands between, and by and by from the one to the other the farther behind it (shaders/softShadow.ts).
 float lanternLit(vec3 wp, vec3 n) {
   if (uLShadow.x <= 0.0) return 1.0;
-  vec4 lp = uLShadowView * vec4(wp + n * uLShadow.w, 1.0);
-  float z = -lp.z;
+  vec3 v = (uLShadowView * vec4(wp, 1.0)).xyz, m = mat3(uLShadowView) * n;
+  float s = uLShadowProj[0][0];
+  v += m * (uLShadow.w - uLShadow.y * v.z / s); // (half a texel more, which grows with the metres)
+  float z = -v.z;
   if (z <= uLShadowNF.x || z >= uLShadowNF.y) return 1.0;
-  vec4 cl = uLShadowProj * lp;
-  vec2 uv = cl.xy / cl.w * 0.5 + 0.5;
-  float e = max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.0;
+  vec2 c = v.xy / z * s;
+  float e = max(abs(c.x), abs(c.y));
   if (e >= 1.0) return 1.0;
-  float b = z - (uLShadow.z + 0.01 * z);
-  vec2 t = vec2(uLShadow.y) * 1.25;
-  // Eight taps in two turns (round 35: four, nearest, made an edge a staircase that crawled as the light moved): the same eight every pixel, so nothing shimmers.
-  float lit = step(b, lanternDepth(uv + t * vec2(-0.9, -0.3))) + step(b, lanternDepth(uv + t * vec2(-0.3, -0.9)))
-            + step(b, lanternDepth(uv + t * vec2(0.3, -0.9))) + step(b, lanternDepth(uv + t * vec2(0.9, -0.3)))
-            + step(b, lanternDepth(uv + t * vec2(0.9, 0.3))) + step(b, lanternDepth(uv + t * vec2(0.3, 0.9)))
-            + step(b, lanternDepth(uv + t * vec2(-0.3, 0.9))) + step(b, lanternDepth(uv + t * vec2(-0.9, 0.3)));
-  return mix(1.0, 0.125 * lit, 1.0 - smoothstep(0.72, 0.98, e));
+  float off = dot(m, v); // the lens's distance from the surface the point is on
+  vec2 slope = m.xy / (s * (abs(off) < 0.01 ? (off < 0.0 ? -0.01 : 0.01) : off));
+  float near1 = 1.0 / z + (uLShadow.z + 0.004 * z) / (z * z) + (abs(slope.x) + abs(slope.y)) * uLShadow.y;
+  float lit = softLit(uLShadowMap, vec4(0.5), c, near1, slope, uLShadowNF, ${f(L.broad)} * s, vec2(${f(L.edge[0])} * uLShadow.y * 2.0, ${f(L.edge[1])}), softTurn());
+  return mix(1.0, lit, 1.0 - smoothstep(0.72, 0.98, e));
 }
 `;

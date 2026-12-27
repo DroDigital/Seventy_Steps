@@ -39,7 +39,8 @@ import { surface } from '../world/terrain';
 import { hillCover } from './hillCover';
 import { hillTiles } from './hillMesh';
 import { hillWorks } from './hillWorks';
-import { shadowMesh } from './moonShadow';
+import { LANTERN_CASTER } from './casterScene';
+import { casting, shadowMesh } from './moonShadow';
 import { groundMaterial } from './terrainMesh';
 import { groundFace } from './groundFaces';
 import { floorInlay, inlayLay, parquetUv, type InlayKind, type Lay } from './floorInlay';
@@ -400,6 +401,9 @@ function standing(geo: THREE.BufferGeometry): WaterSheet {
   return boxSheet({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, max.y, Math.min(max.x - min.x, max.z - min.z) > DUNGEON.well * 2 + 0.5);
 }
 
+/** Which groups of a dungeon stand in a flame's way (2026-12-27: the plain boxes of its walls and pillars did, and none of what was built on them): all but what is light, clear, water, a sheet laid flat, or never still. */
+const STOPS_LIGHT = (t: Group): boolean => !/^(glow|faint|glassware|pool|paper|libraryRunner)|[~^]$/.test(t);
+
 /** Merges geometry by material into meshes, one a step; those that are standing water go on `waters`, with where they lie. */
 function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.Mesh, WaterSheet[]>): Generator<void, THREE.Mesh[]> {
   const out: THREE.Mesh[] = [];
@@ -410,6 +414,7 @@ function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.M
     if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
     if (t === 'pool+') waters.set(mesh, g.map(standing));
     if (t.endsWith('~')) mesh.frustumCulled = false; // (a moving mesh's points are not where its box says)
+    if (STOPS_LIGHT(t)) mesh.layers.enable(LANTERN_CASTER);
     out.push(mesh);
     yield;
   }
@@ -612,7 +617,7 @@ export function* arenaJob(a: ArenaPlace, done: (meshes: THREE.Mesh[], lights: Li
   });
   yield;
   if (a.well) parts.push(...well(a.x, a.z, DUNGEON.well + 0.35, a.y + 0.9, c));
-  const out: THREE.Mesh[] = parts.length ? [new THREE.Mesh(mergeGeometries(parts), material('stone'))] : [];
+  const out: THREE.Mesh[] = parts.length ? [casting(new THREE.Mesh(mergeGeometries(parts), material('stone')))] : [];
   const lights: LightSpot[] = [];
   const region = getRegion(a.region);
   if (a.decor.length && region) yield* propJob(a.decor, region, (m, l) => void (out.push(...m), lights.push(...l))); // its style's ring, heart and braziers (round 13)

@@ -3,6 +3,7 @@ import { MathUtils, Vector3 } from 'three';
 import type { V3 } from '../core/geom';
 import { LANTERN, SKY } from '../data/tuning';
 import { roofedAt } from '../world/terrain';
+import { beamShare } from './keyLights';
 import { LIGHT_VIEW } from './worldLights';
 import { worldUniforms as u } from './worldMaterial';
 
@@ -21,7 +22,8 @@ function roomLight(at: V3): number {
     if (plane.x * at.x + plane.z * at.z + plane.w < 0) continue;
     const c = u.uLampColors.value[i];
     const win = 1 - (d / range) ** 4;
-    sum += c.dot(LUMA) * win * win / (1 + LANTERN.decay * (1 - plane.y) * d * d);
+    const beam = u.uLampWindows.value[i];
+    sum += c.dot(LUMA) * win * win / (1 + LANTERN.decay * (1 - plane.y) * d * d) * (beam.w === 0 && beam.z > 0 ? beamShare(at, lamps[i], beam) : 1);
   }
   return sum;
 }

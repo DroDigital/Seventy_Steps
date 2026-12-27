@@ -21,6 +21,8 @@ import { housePieces } from './houseMesh';
 import { groundShade } from './meshKit';
 import { planeOf, type MirrorSpot } from './mirrorMath';
 import { mixRgb, type Rgb } from './palette';
+import { BURNS_THROUGH } from '../data/fxTuning';
+import { ownNumber } from './casterScene';
 import { shadowMesh } from './moonShadow';
 import { propPieces, type Piece, type PropMat } from './propShapes';
 import { settleOnLand } from './propSettle';
@@ -128,8 +130,8 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
   geo.setAttribute('aSway', new THREE.BufferAttribute(sway, 1));
 }
 
-/** What casts the moon's shadow (round 34): the bodies of things, not their lights, windows and trim. */
-const CASTS: ReadonlySet<Mat> = new Set(['stone', 'wood', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'metal', 'bone', 'wax']);
+/** What casts shadows (round 34: the moon's; 2026-12-27: the lantern's and the lamps' too): the bodies of things, not their lights, their windows or their glass (nor, till 2026-12-27, their cloth and trim: a tent threw no shadow, a sheeted body none). */
+const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
 const UNSHADED: ReadonlySet<Mat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
@@ -156,7 +158,7 @@ function placed(geo: THREE.BufferGeometry, piece: Piece, p: Prop): THREE.BufferG
 }
 
 /** One prop's pieces on their own, about its foot, for what moves it (render/courtPlays.ts). */
-export function standingPieces(p: Prop, region: RegionDef): { geo: THREE.BufferGeometry; material: THREE.ShaderMaterial }[] {
+export function standingPieces(p: Prop, region: RegionDef): { geo: THREE.BufferGeometry; material: THREE.ShaderMaterial; casts: boolean }[] {
   const pieces = propPieces(p, regionStone(region), region.id);
   const local = localStone(region.id, p.x, p.z);
   const mats = pieces.map((piece) => matOf(piece, p, local)); // (its textures laid at their true size and in the stone of its place, as `propJob` has them)
@@ -166,7 +168,7 @@ export function standingPieces(p: Prop, region: RegionDef): { geo: THREE.BufferG
     const geo = put[k];
     if (!geo) return [];
     if (SWAYS.has(piece.mat)) addSway(geo, p);
-    return [{ geo: geo.translate(-p.x, propDrop(p) - p.y, -p.z), material: propMaterial(mats[k]) }];
+    return [{ geo: geo.translate(-p.x, propDrop(p) - p.y, -p.z), material: propMaterial(mats[k]), casts: CASTS.has(piece.mat) }];
   });
 }
 
@@ -184,7 +186,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const lights: LightSpot[] = [];
   const mirrors: MirrorSpot[] = []; // where the glass of a mirror stands, for the one that is drawn (mirrorView.ts; round 79)
   const chimneys: Top[] = []; // where smoke goes up
-  const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the moon's shadow
+  const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the shadows of the moon and of every flame
+  const own = new Map<THREE.BufferGeometry, number>(); // and which of them a flame burns within (render/casterScene.ts)
   let spent = 0;
   for (const p of props) {
     if (p.set?.standsFor && seatsItself(p.set.standsFor)) continue; // (the creature it stands for sits there itself: render/models/modelSeated.ts)
@@ -193,6 +196,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     const id = p.set?.id;
     const wall = p.kind === 'house' || p.kind === 'wall' || p.kind === 'ruin' || !!id && (id.startsWith('house_') || isWallModel(id));
     const batch = p.laid ? laid : wall ? walls : groups;
+    const around = BURNS_THROUGH.has(id ?? p.kind) ? ownNumber() : undefined;
     const pieces = p.kind === 'house' ? housePieces(p, c, region.id) : propPieces(p, c, region.id); // in the realm's own forms (round 111)
     const local = localStone(region.id, p.x, p.z);
     const mats = pieces.map((piece) => matOf(piece, p, local));
@@ -210,17 +214,20 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
           if (spot) mirrors.push(spot);
         }
         batch.get(mats[k])?.push(geo) ?? batch.set(mats[k], [geo]);
-        if (CASTS.has(piece.mat)) casters.push(geo);
+        if (CASTS.has(piece.mat)) {
+          casters.push(geo);
+          if (around) own.set(geo, around);
+        }
       }
       for (const [x, y, z] of piece.smoke ?? []) chimneys.push({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was, then placed
       if (!piece.light) continue;
       if (piece.at) {
         const place = ([x, y, z]: readonly [number, number, number]): { x: number; y: number; z: number } => ({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was (rotateY), then placed
-        lights.push({ ...place(piece.at), kind: piece.light, glass: piece.glass && place(piece.glass), pane: piece.pane, halo: piece.halo, haloGain: piece.haloGain, flame: piece.flame, power: piece.power, wide: piece.wide, seat: piece.seat, burns: piece.burns, bed: piece.bed, wicks: piece.wicks?.map(([x, y, z, k]) => { const q = place([x, y, z]); return [q.x, q.y, q.z, k] as const; }), leans: piece.leans && [piece.leans[0] * cs + piece.leans[2] * s, piece.leans[1], -piece.leans[0] * s + piece.leans[2] * cs], hue: piece.hue ?? p.set?.hue, swings: piece.swings && carried(piece.swings, p.yaw, p.x, p.y - propDrop(p), p.z) });
+        lights.push({ ...place(piece.at), own: around, kind: piece.light, glass: piece.glass && place(piece.glass), pane: piece.pane, halo: piece.halo, haloGain: piece.haloGain, flame: piece.flame, power: piece.power, wide: piece.wide, seat: piece.seat, burns: piece.burns, bed: piece.bed, wicks: piece.wicks?.map(([x, y, z, k]) => { const q = place([x, y, z]); return [q.x, q.y, q.z, k] as const; }), leans: piece.leans && [piece.leans[0] * cs + piece.leans[2] * s, piece.leans[1], -piece.leans[0] * s + piece.leans[2] * cs], hue: piece.hue ?? p.set?.hue, swings: piece.swings && carried(piece.swings, p.yaw, p.x, p.y - propDrop(p), p.z) });
       } else if (geo) {
         geo.computeBoundingBox();
         const m = geo.boundingBox!.getCenter(new THREE.Vector3());
-        lights.push({ x: m.x, y: m.y, z: m.z, kind: piece.light, flame: piece.flame, seat: piece.seat });
+        lights.push({ x: m.x, y: m.y, z: m.z, own: around, kind: piece.light, flame: piece.flame, seat: piece.seat });
       }
     }
     spent += p.set?.paves ? BUDGET : p.kind === 'house' ? 4 : 1;
@@ -252,7 +259,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       yield;
     }
   }
-  const shadow = shadowMesh(casters);
+  const shadow = shadowMesh(casters, own);
   if (shadow) meshes.push(shadow);
   done(meshes, lights, chimneys);
 }

@@ -23,9 +23,9 @@ export const HALL_LOOKS: Readonly<Record<string, HallLook>> = __DEMO__ ? HOUSE_L
   ghatanothoa: {
     look: look({
       grade: ['#0a0708', '#3a1e18', '#7c706a', '#f6d8b8'], native: 0.78, accents: ['#c85c26', '#3e7464'], mist: '#50605a',
-      sky: ['#6c988a', '#18221f'], ambient: ['#8c9690', 0.95], moon: ['#a8c4bc', 1.3], far: '#1c2220',
+      sky: ['#6c988a', '#18221f'], ambient: ['#8c9690', 0.95], moon: ['#a8c4bc', 0.65], far: '#1c2220',
     }),
-    dark: 0.62,
+    dark: 0.91,
     air: true,
     mist: { density: 0.045, height: 1.9, haze: 0.004, patchy: 0.7, wind: [0.35, 0.2] },
   },

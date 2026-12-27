@@ -117,6 +117,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
   let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
+  let veil = 1; // the share of its own light it keeps: less where a horror is fought (FOG.stage), eased the same way
   let wood = 0; // woodOf can switch from zero to a full thicket when the region changes under the player
   let last = -1;
   let [dx, dz] = [0, 0]; // how far the wind has carried the mist
@@ -133,6 +134,8 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const fade = Math.min(1, dt * FOG.ease);
       roof = now ? mix(roof, f.enclosed ? 1 : 0, fade) : f.enclosed ? 1 : 0;
       wood = now ? mix(wood, f.wood ?? 0, fade) : f.wood ?? 0;
+      const kept = mix(1, FOG.stage, f.hall ? 1 : f.court?.share ?? 0);
+      veil = now ? mix(veil, kept, fade) : kept;
       now = now ? easeFog(now, want, fade) : want; // the first frame takes the place's own at once
       const leapt = Math.abs(f.ground - feet) > LEAP; // a journey: the low mist and the ceiling hang over the new ground at once, not a slow climb from the old
       feet = f.ground;
@@ -150,7 +153,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFog.value.set(now.density * thick, now.height + SLUMBER.mist.height * rise, ground - 0.3, now.patchy * (1 - SLUMBER.mist.patchy * rise));
       MIST.thickness = f.enclosed ? 0 : now.density * thick;
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, f.enclosed ? 0 : LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
-      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof));
+      u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof) * veil);
       u.uFogDrift.value.set(dx, dz, time);
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
       const wantBanks = banksOf(f.region, f.enclosed, f.court);

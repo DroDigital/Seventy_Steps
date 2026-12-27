@@ -19,6 +19,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { doorParts, GRILLE_DEPTH } from './doorShapes';
 import { pose } from './doorViews';
 import { box } from './meshKit';
+import { casting } from './moonShadow';
 import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -54,7 +55,7 @@ function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.
   const material = look.bar === 'beam' ? (beamMaterial ??= createWorldMaterial(barOptions)) : iron;
   const g = new THREE.Group();
   const fixed = new THREE.Group(); // what stays on the wall when the bar is worked (2026-12-14: a beam's brackets had gone with it, and hung in the air)
-  const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(geo, material));
+  const add = (geo: THREE.BufferGeometry): void => void g.add(casting(new THREE.Mesh(geo, material)));
   if (look.bar === 'beam') {
     add(trueUv(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD), barOptions.seed));
     const home = barHome(look, w);
@@ -126,14 +127,14 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
     const leaf = (part: { geo: THREE.BufferGeometry; glow?: THREE.BufferGeometry }, x: number): THREE.Group => {
       const pivot = new THREE.Group();
       pivot.position.x = x;
-      pivot.add(new THREE.Mesh(part.geo, parts.solid));
+      pivot.add(casting(new THREE.Mesh(part.geo, parts.solid)));
       if (part.glow) pivot.add(new THREE.Mesh(part.glow, parts.shine));
       group.add(pivot);
       return pivot;
     };
     v.leaves = [leaf(parts.left, slab ? 0 : -s.width / 2), leaf(parts.right, s.width / 2)];
     if (slab) v.leaves[1].visible = false;
-    if (parts.frame) group.add(new THREE.Mesh(parts.frame, parts.solid));
+    if (parts.frame) group.add(casting(new THREE.Mesh(parts.frame, parts.solid)));
     const made = barOf(look, s.width);
     v.bar = made.bar;
     v.fixed = made.fixed;

@@ -138,7 +138,8 @@ void shadeWater(vec3 p, vec3 v, vec3 n, vec3 flat0, float s2, float open, vec3 b
     if (l.w <= 0.0) continue;
     vec3 to = l.xyz - p;
     float d = length(to);
-    glint += uLampColors[i] * windowLight(i, p) * glitter(v, n, to / max(d, 0.001), spread + 0.02 / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
+    float reached = uLampWindows[i].w == 0.0 ? windowLightAt(p, l.xyz, uLampWindows[i]) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
+    glint += uLampColors[i] * reached * windowLight(i, p) * glitter(v, n, to / max(d, 0.001), spread + 0.02 / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
   }
   vec3 toLantern = uLanternPos - p;
   float dl = length(toLantern);

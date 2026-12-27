@@ -92,31 +92,42 @@ export const FLASK = {
 
 /** The lantern's shadows (round 34, render/lanternShadow.ts): where the moon casts none (under a roof, in a dungeon, a moon below the horizon), one depth map is drawn from the investigator's chest in the way the camera looks, of the solid things about them. Lengths in metres. */
 export const LANTERN_SHADOW = {
-  size: 1024, // texels a side
+  size: 2048, // texels a side (2026-12-27: it was half that, and its solids were the plain boxes a body walks into)
   fov: 150, // degrees the map looks through: outside it a surface is lit (and the shadows fade out toward its edge)
   notch: (10 * Math.PI) / 180, // radians the map's aim steps by, and...
   hold: (17 * Math.PI) / 180, // ...how far the look must go from the aim held before it steps (round 35: so the shadows' edges do not crawl)
   near: 0.35,
   reach: 2, // how far past the lantern's own range the map looks
   height: 1.25, // above the investigator's feet that the map is drawn from: their chest, which is never inside a wall
-  strength: 0.88, // the share of the lantern's light a shadow takes away (the rest leaks round: a wall is not black)
-  bias: 0.06, // metres a surface is held from its own shadow, and 1 cm more for each metre from the lantern (a texel grows so)
-  offset: 0.04, // metres a point is pushed off its surface along the normal before it is looked up
+  strength: 0.92, // the share of the lantern's light a shadow takes away (the rest leaks round: a wall is not black)
+  bias: 0.012, // metres a surface is held from its own shadow (shaders/softShadow.ts: it is read along the surface, so it needs no more)
+  offset: 0.012, // metres a point is pushed off its surface along the normal before it is looked up
+  edge: [1.2, 0.05], // a shadow's edge: texels at the least, the share of half the map at the most
+  broad: 0.05, // the half of its flame's breadth, metres: how soon the edge of a shadow goes soft behind what throws it
 };
 
-/** The lamps' shadows (round 35, render/lampShadows.ts): the nearest few torches, braziers and street lamps each cast. */
+/** What a flame burns within, so that it throws no shadow of its own light: the fire shows between the brands of a pyre and over a censer's rim, and is wider than any point its map could be drawn from. By a set piece's name (tests/lampShadows.test.ts finds any that is not here). */
+export const BURNS_THROUGH: ReadonlySet<string> = new Set(['firepit', 'bm_pyre', 'wa_sen_pyre', 'col_censer', 'cleft', 'vent']);
+
+/**
+ * The lamps' shadows (round 35, render/lampShadows.ts): the nearest torches, braziers, street lamps, lit windows and a stage's great lights each
+ * cast, all round (2026-12-27: it was three of them at a time, each toward the investigator alone, so most of a hall's light went through
+ * its pillars). Six faces about each, all in one atlas.
+ */
 export const LAMP_SHADOWS = {
-  count: 3, // lamps at a time
-  size: 512, // texels a side
-  fov: 150, // degrees, drawn from the flame toward the investigator
-  great: 128, // degrees, of a stage's great light (render/keyLights.ts), drawn from it over the whole of the fight
-  near: 0.3,
-  reach: 2, // metres past the lamp's own range the map looks
-  strength: 0.85, // the share of that lamp's light a shadow takes
-  bias: 0.08, // metres a surface is held from its own shadow
-  offset: 0.05, // metres a point is pushed off its surface before it is looked up
-  fade: 0.35, // seconds a lamp's shadow takes to come in
-  every: 2, // frames between one lamp's maps: each is drawn on its own frame, half of them each frame (the moon's far map does the like)
+  count: 8, // lamps at a time
+  size: 512, // texels a side of one face
+  fov: 100, // degrees a face looks through: a little past the ninety it answers for, so that what is looked up about a point lies on the one face
+  near: 0.3, // metres from the flame before which nothing casts: what it burns in
+  reach: 2, // metres past the lamp's own range a face looks
+  strength: 0.94, // the share of that lamp's light a shadow takes
+  bias: 0.012, // metres a surface is held from its own shadow (shaders/softShadow.ts: it is read along the surface, so it needs no more)...
+  offset: 0.012, // ...and is pushed off itself along its normal
+  edge: [1.1, 0.14], // a shadow's edge: texels at the least, the share of half a face at the most
+  broad: { torch: 0.07, lamp: 0.06, fire: 0.16, window: 0.24, great: 0.34 }, // the half of a flame's breadth, metres: how soon the edge of a shadow goes soft behind what throws it
+  fade: 0.35, // seconds a lamp's shadow takes to come in, and to go
+  budget: 9, // faces drawn in a frame, at the least a whole lamp's
+  every: [2, 4], // frames between one lamp's drawings: the nearest two, and the rest
 };
 
 /** The moon's shadows (round 34, render/moonShadow.ts): one depth map drawn from the moon over the investigator. Lengths in metres. */
@@ -158,15 +169,25 @@ export const INDICATOR = {
   hold: 0.6, // a held ring's life (the ways' wearing ground): drawn in, held and let go
 };
 
+/** The passes that seat a thing on its ground (render/grounding.ts, shaders/grounding.ts; 2026-12-27). How strong they are: LIGHTING.ao, .gi and .contact. */
+export const GROUNDING = {
+  lines: 3, // the lines through a point along which its horizon is looked for, either way...
+  steps: 6, // ...in so many steps, closer together the nearer to it
+  widest: 0.28, // the most of the picture's height a line may run
+  march: 12, // the steps of the way to a light
+  body: 0.45, // how much of the dark where things meet a body takes: it has a light of its own to be read by (data/bodyLight.ts), and no shadow at its foot is laid on it
+  shines: [1.6, 2.4] as const, // the brightness (a pixel's brightest channel) over which what shines of itself is spared
+} as const;
+
 /** How the picture is lit and finished (round 39, render/shaders/post.ts and world.ts): what the shadow maps cannot give. */
 /** Round 113: metres over which a particle thins out before the ground or wall behind it, so a cloud of dust or smoke meets it softly (render/softParticles.ts). */
 export const PARTICLE_SOFT = 0.45;
 
 export const LIGHTING = {
-  ao: { strength: 0.85, radius: 0.75, reach: 55 }, // contact shadow: the share of light a crease, a foot, the base of a wall loses at most; metres it looks about; metres from the lens it fades out by
-  gi: { strength: 1.25, radius: 1.65 }, // diffuse colour returned by nearby visible surfaces, radius in metres
+  ao: { strength: 0.95, direct: 0.62, power: 1.5, radius: 2.4, reach: 60 }, // the dark where things meet (2026-12-27: render/grounding.ts; it was 0.85 over 0.75 m, and one part in a hundred of the picture): the share of the light from all round that a point shut in on every side loses, and of a light's own; the power that deepens it; metres it looks about; metres from the lens it is gone by
+  gi: { strength: 1.1 }, // how much of its own light what stands near gives back to a point it rises over
   sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.025 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the rain ripples it
-  contact: { strength: 0.6, reach: 0.6, depth: 0.3, far: 45 }, // round 113, fine shadows: the share of the moon's or lantern's light a point loses at most to what stands across its way to it; metres the way is followed; metres deep a thing is taken to be; metres from the lens they are gone by
+  contact: { strength: 0.92, reach: 0.7, lamps: 1.1, depth: 0.32, far: 48 }, // the shadow at a thing's foot (round 113; 2026-12-27: from every light, not the moon and the lantern alone): the share of a light a point loses at most to what stands across its way to it; metres the way is followed to the moon and the lantern, and to a lamp or a great light; metres deep a thing is taken to be; metres from the lens it is gone by
   bloom: { strength: 0.55, from: 0.8, knee: 0.7, wide: 0.62 }, // what shines bleeds into what is about it (2026-12-12: gathered from the scene's true brightness over five scales, render/bloom.ts; it was twelve taps in two rings from 0.58, which took a pale lit wall for a light): the strength, the brightness it begins at, how soft the start is, the share each wider scale keeps of the one within it
   vignette: 0.42, // how much the picture's corners darken, so the eye is kept toward the middle
   sky: 1.05, // the ambient on a surface facing straight up (the sky's), against... (round 54: 1.3 and 0.55, which left shade too bright against what the light reaches)

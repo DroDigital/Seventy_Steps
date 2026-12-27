@@ -1,99 +1,106 @@
 /**
- * What stands in the way of the lantern (round 34): the colliders the simulation holds are drawn into a depth map from the
- * investigator by their far faces; a point lies in a shadow when that map's nearest far face is nearer to the lantern than the
- * point is. The same is checked here with rays (a back-face ray hit is what the depth pass draws): the solids look outwards,
- * the surface a room shows is lit and what lies behind it is not, and the depth a shader reads back is the metres it was drawn at.
+ * What stands in the way of the lantern (round 34; its own shape since 2026-12-27: render/casterScene.ts): what casts is looked out of the
+ * world once a frame, whatever holds it, and drawn by both its faces into a map of depths from the investigator; the shaders read that map back in
+ * metres, and take what it hides out of the lantern's light alone. How the shadows fall is looked at in groundedWebGL.test.ts.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_SHADOW } from '../src/data/fxTuning';
 import { LANTERN } from '../src/data/tuning';
-import { colliderShadowMesh, LANTERN_CASTER, solidOf } from '../src/render/colliderShadow';
+import { castersIn, LAMP_CASTER, LANTERN_CASTER, SOLID } from '../src/render/casterScene';
+import { createLanternShadow } from '../src/render/lanternShadow';
+import { CASTER, casting, shadowMesh } from '../src/render/moonShadow';
 import { SHADOW_GLSL } from '../src/render/shaders/shadow';
 import { SPRITE_FRAG, SPRITE_VERT } from '../src/render/shaders/sprite';
 import { WORLD_FRAG } from '../src/render/shaders/world';
-import { toBoxFrame, type Collider } from '../src/world/colliders';
 
-const WALL: Collider = { kind: 'box', min: { x: 5, y: 0, z: -1 }, max: { x: 6, y: 3, z: 1 } };
-const SLAB: Collider = { kind: 'obox', x: 5.5, z: 0, hx: 0.5, hz: 1, yaw: 0.6, y0: 0, y1: 3 };
-const PILLAR: Collider = { kind: 'cylinder', x: 5.5, z: 0, radius: 0.5, y0: 0, y1: 3 };
-const SOLIDS: readonly [string, Collider][] = [['a box', WALL], ['a turned box', SLAB], ['a round pillar', PILLAR]];
-const LAMP = new THREE.Vector3(0, 1.25, 0);
-
-/** The distance along the ray from the lantern to `to` at which the lantern's map would hold the first far face of `c` (null: the ray passes it by). */
-function farFace(c: Collider, to: THREE.Vector3): number | null {
-  const mesh = colliderShadowMesh([c])!;
-  const seen = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ side: THREE.BackSide }));
-  const ray = new THREE.Raycaster(LAMP, to.clone().sub(LAMP).normalize());
-  ray.layers.set(LANTERN_CASTER);
-  seen.layers.set(LANTERN_CASTER);
-  return ray.intersectObject(seen)[0]?.distance ?? null;
-}
-const lit = (c: Collider, to: THREE.Vector3): boolean => {
-  const hit = farFace(c, to);
-  return hit === null || hit >= to.distanceTo(LAMP) - LANTERN_SHADOW.bias;
+const thing = (...layers: number[]): THREE.Mesh => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
+  for (const l of layers) mesh.layers.enable(l);
+  return mesh;
 };
 
-describe('the lantern\'s solids', () => {
-  it.each(SOLIDS)('are closed and look outwards, for %s', (_, c) => {
-    const { corners, faces } = solidOf(c);
-    const mid = [0, 1, 2].map((a) => corners.filter((_, i) => i % 3 === a).reduce((s, v) => s + v, 0) / (corners.length / 3));
-    expect(faces.length % 3).toBe(0);
-    for (let f = 0; f < faces.length; f += 3) {
-      const [a, b, d] = [0, 1, 2].map((k) => new THREE.Vector3(corners[faces[f + k] * 3], corners[faces[f + k] * 3 + 1], corners[faces[f + k] * 3 + 2]));
-      const normal = b.clone().sub(a).cross(d.clone().sub(a));
-      const out = a.clone().add(b).add(d).divideScalar(3).sub(new THREE.Vector3(...mid));
-      expect(normal.dot(out), `triangle ${f / 3}`).toBeGreaterThan(0);
-    }
+describe('what casts', () => {
+  it('is looked out of the world wherever it hangs, but not where it is put away', () => {
+    const scene = new THREE.Scene();
+    const [plain, wall, chair, carried, hidden] = [thing(), thing(LANTERN_CASTER), thing(LANTERN_CASTER), thing(LAMP_CASTER), thing(LANTERN_CASTER)];
+    const [room, seat, away] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+    away.visible = false;
+    away.add(hidden);
+    seat.position.set(3, 0, 0);
+    seat.add(chair);
+    room.add(plain, wall, seat);
+    scene.add(room, away, carried);
+    scene.updateMatrixWorld();
+    const casters = castersIn(scene);
+    expect(new Set(casters.children)).toEqual(new Set([wall, chair, carried]));
+    expect(chair.parent).toBe(seat); // (it is only pointed at: it stands where its own scene has it)
+    expect(new THREE.Vector3().setFromMatrixPosition(chair.matrixWorld).x).toBe(3);
+    casters.updateMatrixWorld(true);
+    expect(new THREE.Vector3().setFromMatrixPosition(chair.matrixWorld).x).toBe(3);
+    away.visible = true;
+    expect(castersIn(scene).children).toHaveLength(4); // afresh each time
+    expect(castersIn(new THREE.Scene()).children).toHaveLength(0);
   });
 
-  it('a turned box stands where the collision puts it', () => {
-    const { corners } = solidOf(SLAB);
-    for (let i = 0; i < corners.length; i += 3) {
-      const at = toBoxFrame(SLAB as Extract<Collider, { kind: 'obox' }>, corners[i], corners[i + 2]);
-      expect(Math.abs(at.x)).toBeCloseTo(0.5, 5);
-      expect(Math.abs(at.z)).toBeCloseTo(1, 5);
-    }
+  it('is on the moon\'s layer and the flames\', whether a chunk\'s one mesh or a door by itself, and not before the eye', () => {
+    const eye = new THREE.Layers();
+    const mesh = shadowMesh([new THREE.BoxGeometry(1, 1, 1)])!;
+    const door = casting(new THREE.Group().add(thing()));
+    for (const o of [mesh, door.children[0]!]) for (const l of [CASTER, LANTERN_CASTER]) expect(o.layers.isEnabled(l)).toBe(true);
+    expect(mesh.layers.test(eye)).toBe(false);
+    expect(door.children[0]!.layers.test(eye)).toBe(true); // (a door is seen as well)
+    expect(shadowMesh([])).toBeNull();
   });
 
-  it.each(SOLIDS)('leave the surface a room shows lit and what lies behind it in the dark, for %s', (_, c) => {
-    expect(lit(c, new THREE.Vector3(4.4, 1.25, 0)), 'the face toward the lantern').toBe(true);
-    expect(lit(c, new THREE.Vector3(5.3, 1.25, 0)), 'a point against that face, inside the solid\'s near edge').toBe(true);
-    expect(lit(c, new THREE.Vector3(8, 1.25, 0)), 'behind it').toBe(false);
-    expect(lit(c, new THREE.Vector3(8, 0.2, 0)), 'behind it, low').toBe(false);
-    expect(lit(c, new THREE.Vector3(8, 1.25, 4)), 'beside it').toBe(true);
-    expect(lit(c, new THREE.Vector3(8, 6, 0)), 'over it').toBe(true);
-  });
-
-  it('are one mesh a chunk that only the lantern\'s camera sees, and none where nothing stands', () => {
-    expect(colliderShadowMesh([])).toBeNull();
-    const mesh = colliderShadowMesh([WALL, SLAB, PILLAR])!;
-    const faces = (mesh.geometry.index?.count ?? 0) / 3;
-    expect(faces).toBe(12 + 12 + 28);
-    expect(mesh.layers.test(new THREE.Layers())).toBe(false); // the investigator's camera, on layer 0, does not see it
-    const lens = new THREE.Layers();
-    lens.set(LANTERN_CASTER);
-    expect(mesh.layers.test(lens)).toBe(true);
-    const index = mesh.geometry.index!.array;
-    const vertices = mesh.geometry.getAttribute('position').count;
-    expect(Math.max(...index)).toBeLessThan(vertices);
+  it('is drawn by both its faces and by nothing but its depth, a thing a flame burns within being left out of that flame\'s', () => {
+    expect(SOLID.side).toBe(THREE.DoubleSide); // (by the far ones alone a shadow began a wall's thickness from its foot)
+    expect(SOLID.colorWrite).toBe(false);
+    const [pyre, post] = [new THREE.BoxGeometry(1, 1, 1), new THREE.BoxGeometry(1, 1, 1)];
+    const own = shadowMesh([pyre, post], new Map([[pyre, 7]]))!.geometry.getAttribute('aOwn');
+    expect(new Set(Array.from(own.array).slice(0, 24))).toEqual(new Set([7]));
+    expect(new Set(Array.from(own.array).slice(24))).toEqual(new Set([0]));
+    expect(shadowMesh([post])!.geometry.getAttribute('aOwn')).toBeUndefined(); // (most chunks hold none, and pay nothing for it)
   });
 });
 
 describe('the lantern\'s map', () => {
-  it('reads back, in metres, the depth a perspective camera drew', () => {
+  it('is drawn of what casts with the one material, and gives the scene and the screen back', () => {
+    const lantern = createLanternShadow();
+    const scene = new THREE.Scene();
+    const drawn: { by: THREE.Material | null; into: unknown; from: number[] }[] = [];
+    let bound: unknown = null;
+    const renderer = {
+      autoClear: true,
+      getRenderTarget: () => bound,
+      setRenderTarget: (t: unknown) => void (bound = t),
+      render: (s: THREE.Scene, lens: THREE.Camera) => void drawn.push({ by: s.overrideMaterial, into: bound, from: lens.position.toArray() }),
+    } as unknown as THREE.WebGLRenderer;
+    lantern.render(renderer, scene, new THREE.PerspectiveCamera(), { x: 1, y: 2, z: 3 });
+    expect(drawn).toHaveLength(0); // (the setting is off)
+    lantern.enabled = true;
+    lantern.render(renderer, scene, new THREE.PerspectiveCamera(), { x: 1, y: 2, z: 3 });
+    expect(drawn[0]!.by).toBe(SOLID);
+    expect(drawn[0]!.into).not.toBeNull();
+    expect(drawn[0]!.from).toEqual([1, 2 + LANTERN_SHADOW.height, 3]);
+    expect(scene.overrideMaterial).toBeNull();
+    expect(bound).toBeNull();
+  });
+
+  it('holds the depths a perspective camera draws, which the shaders reckon with one over the metres', () => {
     const near = LANTERN_SHADOW.near;
     const far = LANTERN.range + LANTERN_SHADOW.reach;
     const lens = new THREE.PerspectiveCamera(LANTERN_SHADOW.fov, 1, near, far);
     lens.position.set(1, 2, 3);
     lens.lookAt(4, 2, 3);
     lens.updateMatrixWorld(true);
-    for (const metres of [0.5, 2, 5.5, 11, 12.9]) {
+    const a = far / (far - near), b = near * a; // (softLit in shaders/softShadow.ts)
+    for (const metres of [0.5, 2, 5.5, 9, 10.4]) {
       const p = new THREE.Vector3(1 + metres, 2, 3).applyMatrix4(lens.matrixWorldInverse).applyMatrix4(lens.projectionMatrix);
-      const d = p.z * 0.5 + 0.5; // window depth, as the depth texture holds it
-      expect((near * far) / (far - d * (far - near))).toBeCloseTo(metres, 3); // lanternDepth in shaders/shadow.ts
+      expect(a - b / metres).toBeCloseTo(p.z * 0.5 + 0.5, 6); // window depth, as the depth texture holds it
     }
-    expect(SHADOW_GLSL).toContain('uLShadowNF.x * uLShadowNF.y / (uLShadowNF.y - d * (uLShadowNF.y - uLShadowNF.x))');
+    expect(SHADOW_GLSL).toContain('float a = span.y / (span.y - span.x), b = span.x * a;');
+    expect(SHADOW_GLSL).toContain('softLit(uLShadowMap, vec4(0.5), c, near1, slope, uLShadowNF,');
   });
 
   it('looks as far as the lantern shines, and no wider than a picture can be', () => {
@@ -101,6 +108,8 @@ describe('the lantern\'s map', () => {
     expect(LANTERN_SHADOW.fov).toBeLessThan(180);
     expect(LANTERN_SHADOW.height).toBeGreaterThan(LANTERN.height); // from the chest, not from the belt where the lantern hangs
     expect(LANTERN_SHADOW.strength).toBeLessThan(1); // a wall is not black: the rest of the light leaks round
+    expect(LANTERN_SHADOW.bias).toBeLessThan(0.03); // what stands on the ground shades it from its very foot: a hand's breadth of light there and it floats
+    expect(LANTERN_SHADOW.offset).toBeLessThan(0.03);
   });
 
   it('takes the shadow out of the lantern\'s light alone, in the world and on the sprites', () => {

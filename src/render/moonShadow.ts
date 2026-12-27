@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SHADOW } from '../data/tuning';
-import { INSTANCED_POSITION, LANTERN_CASTER } from './colliderShadow';
+import { INSTANCED_POSITION, LANTERN_CASTER } from './casterScene';
 import { box } from './meshKit';
 import { moonFrame } from './moonFrame';
 import { castSilhouettes } from './silhouetteCasters';
@@ -20,9 +20,12 @@ import { blankMoonMap, comparisonMap, worldUniforms } from './worldMaterial';
 /** The layer a body that casts a shadow is on (the camera sees layer 0, which it keeps). */
 export const CASTER = 1;
 
-/** Puts `o` and everything it holds among the bodies that cast shadows. */
+/** Puts `o` and everything it holds among the bodies that cast shadows: the moon's, the lantern's and the lamps' (2026-12-27: a gate, a door or a sign's stone threw the moon's alone, or none). */
 export function casting<T extends THREE.Object3D>(o: T): T {
-  o.traverse((c) => c.layers.enable(CASTER));
+  o.traverse((c) => {
+    c.layers.enable(CASTER);
+    c.layers.enable(LANTERN_CASTER);
+  });
   return o;
 }
 
@@ -31,19 +34,22 @@ const HIDDEN = new THREE.MeshBasicMaterial(); // never drawn by the investigator
 /**
  * One mesh of the shapes of whatever casts in a chunk (their positions only), seen by the moon's camera and
  * not by the investigator's, so a chunk costs the shadow pass one draw and not one for each material its
- * trees and houses are made of. Null when nothing casts.
+ * trees and houses are made of. Null when nothing casts. 2026-12-27: the lantern's and the lamps' cameras see it too, which had
+ * the plain boxes a body walks into for all of it. `own`: the number of a shape a flame burns within, whose light it does not stop (render/casterScene.ts).
  */
-export function shadowMesh(geos: readonly THREE.BufferGeometry[]): THREE.Mesh | null {
+export function shadowMesh(geos: readonly THREE.BufferGeometry[], own?: ReadonlyMap<THREE.BufferGeometry, number>): THREE.Mesh | null {
   if (!geos.length) return null;
   const bare = geos.map((g) => {
     const b = new THREE.BufferGeometry();
     const at = g.getAttribute('position');
     b.setAttribute('position', at);
+    if (own?.size) b.setAttribute('aOwn', new THREE.BufferAttribute(new Float32Array(at.count).fill(own.get(g) ?? 0), 1));
     b.setIndex(g.index ?? [...Array(at.count).keys()]);
     return b;
   });
   const mesh = new THREE.Mesh(mergeGeometries(bare), HIDDEN);
   mesh.layers.set(CASTER);
+  mesh.layers.enable(LANTERN_CASTER);
   return mesh;
 }
 
