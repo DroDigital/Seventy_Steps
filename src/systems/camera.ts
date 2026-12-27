@@ -4,7 +4,7 @@
  * ground (then eases back out). The boom hangs slightly over the right shoulder. Pure: the renderer
  * applies it to a Three.js camera.
  *
- * Three looks (data/cameraModes.ts). The rig keeps the mode's numbers; Classic and Low hero frame a locked-on foe: the point the boom
+ * Two looks (data/cameraModes.ts). The rig keeps the mode's numbers; Classic frames a locked-on foe: the point the boom
  * hangs from (the anchor) moves toward the foe and up to where the lens should look, and the boom lengthens with the foe's height, so
  * the lens stays on the line `yaw` looks along (the sticks, the lock and the minimap read it) but stands back far enough to see the whole.
  * For a tall foe the lens looks at the middle of the band from the investigator's feet to the foe's top (round 104), so a giant's head
@@ -60,6 +60,7 @@ export interface CameraInput {
   sea?: boolean; // the fall is into the sea: the camera follows the body down and looks down at it, not straight down (round 55)
 }
 
+/** Classic unless told otherwise: what the simulation's bots and audits are measured through. The game takes up the setting's look (main.ts). */
 export function createCameraRig(yaw: number, mode: CameraMode = 'classic'): CameraRig {
   const { pitch, distance, fov } = CAMERA_MODES[mode];
   return { mode, yaw, pitch, dist: distance, prevYaw: yaw, prevPitch: pitch, prevDist: distance, pos: { x: 0, y: 0, z: 0 }, recenter: 0, mountLift: 0, prevMountLift: 0, lead: 0, prevLead: 0, rise: 0, prevRise: 0, reach: distance, fov, prevFov: fov };
@@ -156,7 +157,7 @@ const RAD = Math.PI / 180;
 const FIT = 1.15; // the room left about a foe the lens widens to fit
 const FOV_FOLLOW = 6; // 1/s: how fast the lens widens where a wall cuts the boom short, and narrows again
 
-/** What a lock on `foe` asks of the camera, in the looks that frame one: where the anchor stands, how long the boom, how wide the lens, and the pitch that puts the lens at a low height below what it looks at. */
+/** What a lock on `foe` asks of the camera, in a look that frames one: where the anchor stands, how long the boom, how wide the lens, and the pitch that puts the lens at a low height below what it looks at. */
 export function framing(f: FrameTuning, tune: CameraTuning, foe: Frame, pivot: V3): { lead: number; rise: number; reach: number; fov: number; pitch: number } {
   const h = clamp(foe.height, f.height[0], f.height[1]);
   const away = Math.hypot(foe.feet.x - pivot.x, foe.feet.z - pivot.z); // how far the foe stands from the investigator

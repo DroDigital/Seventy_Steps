@@ -104,7 +104,7 @@ export const SETTINGS = {
   captionBack: [0, 1, 1, 0], // 1: a dark band behind them
   gore: [0, 1, 1, 1], // 0: no blade cuts a creature apart and nothing bleeds (round 113: render/gore.ts, render/blood.ts); a creature dies as it did before
   flashes: [0, 1, 0.25, 1], // lightning's brightness; below 1 its strobe softens into one swell (photosensitivity)
-  camera: [0, 2, 1, 0], // 0 Classic (default); 1 Low hero; 2 Tight shoulder (older saved values are migrated in ui/settings.ts)
+  camera: [0, 1, 1, 0], // 0 over the shoulder, called Default; 1 Classic (older saved values are migrated in ui/settings.ts)
   minimap: [0, 1, 1, 0], // 0: the minimap turns with the camera, what lies ahead up; 1: north up, the investigator's arrow turning instead (a first public playthrough: "I don't know anyone who likes spinning maps")
   controlTips: [0, 1, 1, 1], // 0: the first steps' controls are not written on the screen as each is first needed (round 102: ui/firstSteps.ts)
   devRevealed: [0, 1, 1, 0], // 1: the developer options are shown in Settings › Play (revealed and hidden again by Ctrl+Alt+Shift+D: ui/devReveal.ts); never drawn as a slider
