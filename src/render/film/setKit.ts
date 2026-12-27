@@ -177,6 +177,7 @@ export function createKit(): Kit {
   const mesh = (m: Matter, geo: THREE.BufferGeometry): THREE.Mesh => {
     own.push(geo);
     const o = new THREE.Mesh(geo, matter(m));
+    o.name = m; // (by which a check says what it found: tools/film_clips.mjs)
     if (m === 'glass') o.renderOrder = 2;
     return CASTS_NOT.has(m) ? o : casts(o);
   };

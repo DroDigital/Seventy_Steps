@@ -1,0 +1,31 @@
+/**
+ * Who is asleep at St. Mary's (2026-12-26; they were the ward's own): eleven of the town, two of them children, bare-headed and in the hospital's linen. They lie in the ward (setWard.ts), and go
+ * down the stair they all speak of (descent.ts). Render only.
+ */
+
+import type { Rgb } from '../palette';
+import { actor, type Actor } from './filmCast';
+import { linen } from './redress';
+
+export interface Sleeper {
+  who: string;
+  child?: boolean;
+  hair?: Rgb;
+  hatless?: boolean; // they wear none in the world either
+  dressed?: boolean; // as they were found
+}
+
+/** Down the window side from the near end, then down the other. The last bed has nobody in it. */
+export const ASLEEP: readonly (Sleeper | null)[] = [
+  { who: 'willett', hair: [0.3, 0.24, 0.19] }, { who: 'carter', child: true }, { who: 'zamacona' }, { who: 'nathaniel', hair: [0.6, 0.58, 0.54] }, { who: 'wilmarth' }, { who: 'zamacona' },
+  { who: 'wilmarth', hair: [0.42, 0.34, 0.26] }, { who: 'willett', hair: [0.56, 0.54, 0.5] }, { who: 'gilman', hatless: true }, { who: 'nathaniel', hair: [0.64, 0.62, 0.58] }, { who: 'carter', child: true, hair: [0.4, 0.27, 0.16] }, null,
+];
+
+/** And Nathaniel Peaslee, over his book in the library (setReading.ts). */
+export const PEASLEE: Sleeper = { who: 'peaslee', hatless: true, dressed: true };
+
+/** A child's share of a man's height. */
+export const CHILD = 0.68;
+const NIGHTSHIRT: Rgb = [0.62, 0.6, 0.55];
+
+export const sleeper = (s: Sleeper): Actor => actor(s.who, s.dressed ? {} : { worn: linen(NIGHTSHIRT), cuff: NIGHTSHIRT, bare: s.hatless ? undefined : (s.hair ?? [0.3, 0.24, 0.19]) });

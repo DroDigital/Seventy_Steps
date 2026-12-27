@@ -5,47 +5,56 @@
 
 import * as THREE from 'three';
 import { createRng } from '../../core/rng';
-import { tint } from '../meshKit';
+import { procession } from './descent';
+import { createCast } from './filmCast';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet } from './filmSet';
 import { createKit } from './setKit';
 import { silverKey } from './silverKey';
-import { walkers, wellStair, type Well } from './wellStair';
+import { ASLEEP, PEASLEE } from './sleepers';
+import { deepLight, wellStair, type Well } from './wellStair';
 
-const WELL: Well = { inner: 1.45, outer: 3.2, round: 24, rise: 0.17, steps: 250, top: 0, high: 4, walled: 38 };
+const WELL: Well = { inner: 1.45, outer: 3.2, round: 34, rise: 0.15, steps: 250, top: 0, high: 4, walled: 38 };
 const LIT = [1, 2, 3, 4, 9, 14] as const; // whose lights light anything: those near the lens, and two for all who are far down
+
+const DOWN = [8, 2, -1, 1, 5, 8, 10, 3, 7] as const; // who goes down it, by their beds, and he who was found in the library
+const APART = 6; // steps
+
+const FLAMES = 4; // of those lights that are drawn as flames
 
 export function stair(): FilmSet {
   const kit = createKit();
   wellStair(kit, createRng(70), WELL);
-  const crowd = walkers(kit, WELL, 26, 4.2, 1.5);
-  kit.put('glow', { y: -39 }, tint(new THREE.CircleGeometry(WELL.outer, 40).rotateX(-Math.PI / 2), [0.035, 0.19, 0.155])); // (there is a light under all of it)
+  const cast = createCast(kit.root);
+  const crowd = procession(cast, kit, WELL, DOWN.map((i) => (i < 0 ? PEASLEE : ASLEEP[i]!)), 17, APART, 2.2, LIT.slice(0, FLAMES));
+  deepLight(kit, WELL, -39, 1.4);
   kit.build();
   const at = new THREE.Vector3();
   const lamps: FilmLamp[] = [
     { at: [1.4, 6.5, 1.2], range: 17, tone: [0.5, 0.7, 1.05], power: 4.6, shadow: true, aim: [-0.16, -1, -0.14], wide: 74, air: 0.9 }, // the night they come from
-    { at: [0, -31, 0], range: 30, tone: [0.26, 1.0, 0.78], power: 5, halo: 0, air: 1.4 }, // and what is under all of it
-    ...LIT.map((_, i): FilmLamp => ({ at: [0, 0, 0], range: i < 4 ? 3.5 : 7, tone: [1.05, 0.58, 0.22], power: i < 4 ? 0.95 : 1.5, flicker: 0.1, halo: i < 4 ? 0.34 : 0, shadow: i === 1 || i === 2, flame: i < 4 ? { tall: 0.05, form: 'wick' } : undefined })),
+    { at: [0, -31, 0], range: 30, tone: [0.26, 1.0, 0.78], power: 5, halo: 0, air: 0.12 }, // and what is under all of it
+    ...LIT.map((_, i): FilmLamp => ({ at: [0, 0, 0], range: i < FLAMES ? 3.5 : 7, tone: [1.05, 0.58, 0.22], power: i < FLAMES ? 0.95 : 1.5, flicker: 0.1, halo: i < FLAMES ? 0.42 : 0, shadow: i === 1 || i === 2, flame: i < FLAMES ? { tall: 0.066, form: 'wick' } : undefined })),
   ];
   const light = newLight({
     air: [0.075, 0.1, 0.12],
     mist: [0.012, 0.5, 0.7, 30],
-    haze: { tone: [0.012, 0.05, 0.045], near: 6, far: 46, most: 0.96 },
+    haze: { tone: [0.013, 0.062, 0.055], near: 5, far: 42, most: 0.97 },
     grade: [[0.006, 0.012, 0.018], [0.08, 0.15, 0.17], [0.46, 0.58, 0.52], [0.98, 1, 0.9]],
     graded: 0.25,
     lamps,
   });
   return {
     root: kit.root,
+    cast,
     light,
     floor: -200,
     tick(m) {
-      crowd.tick(Math.max(0, m.since('stair')) * 1.25);
+      crowd.tick(Math.max(0, m.since('stair')) * 1.4);
       lamps[1].power = 5 + Math.sin(m.time * 2.1);
       LIT.forEach((who, i) => {
         const lamp = lamps[2 + i];
         lamp.at = crowd.light(who, at).toArray();
-        if (lamp.flame) lamp.flame.at = [at.x, at.y - 0.085, at.z];
+        if (lamp.flame) lamp.flame.at = [at.x, at.y - (who < DOWN.length ? 0.036 : 0.085), at.z];
       });
     },
     dispose: () => kit.dispose(),

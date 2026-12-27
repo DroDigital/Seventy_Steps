@@ -8,7 +8,8 @@
 import * as THREE from 'three';
 import type { V3 } from '../../data/film';
 import type { Actor } from './filmCast';
-import { lids } from './filmPoses';
+import { lids, onThigh } from './filmPoses';
+import { standsOff } from './filmReach';
 import { moving, SHARE, type MoveName } from './moves';
 import { necks } from './necks';
 
@@ -61,6 +62,7 @@ export interface Life {
 
 export function alive(a: Actor, time: number, seed: number, { breath: deep = 1, head = 1, back = 1, hands = 1, as }: Life = {}): void {
   const { f } = a;
+  const [slides, turns] = [{ R: 0, L: 0 }, { R: 0, L: 0 }];
   if (a.bed === undefined) {
     const name = as ?? (a.seat === undefined ? 'idles' : 'sits');
     const [m, share] = [moving(name, time, seed), SHARE[name]];
@@ -71,6 +73,11 @@ export function alive(a: Actor, time: number, seed: number, { breath: deep = 1, 
     lay(f.head, [m.of('head')], share.head * head);
     lay(f.armR, [m.of('armR')], share.arms * back);
     lay(f.armL, [m.of('armL')], share.arms * back);
+    for (const [i, side] of (['R', 'L'] as const).entries()) { // (a hand on a thigh goes along it, as its arm would swing, and is never quite at rest)
+      const slow = time * 0.83 + seed * 2.1 + i * 1.9 + 0.5 * Math.sin(time * 0.31 + seed);
+      slides[side] = back * (0.012 * Math.sin(slow) - 1.2 * share.arms * m.of(`arm${side}`)[0]);
+      turns[side] = back * 0.03 * Math.cos(slow);
+    }
   }
   const full = (breath(time, seed) - 0.35) * deep;
   f.torso.rotation.x += 0.012 * full;
@@ -79,6 +86,11 @@ export function alive(a: Actor, time: number, seed: number, { breath: deep = 1, 
   if (f.clavR) f.clavR.rotation.z -= 0.05 * full;
   if (f.clavL) f.clavL.rotation.z += 0.05 * full;
   f.head.rotation.x += 0.016 * full;
+  for (const side of ['R', 'L'] as const) { // (what hangs keeps clear of the body it hangs by, and what lies on a knee stays on it)
+    const lap = a.laps?.[side];
+    if (a.hangs?.[side]) standsOff(a, side);
+    if (lap) onThigh(a, side, lap[0] + slides[side], 1, lap[1], turns[side]);
+  }
   necks(a);
   if (a.shut < 0.5) lids(a, Math.max(a.shut, blink(time, seed)));
   for (const side of ['R', 'L'] as const) a.hands[side].stir(time, seed + (side === 'R' ? 0 : 1.3), hands);

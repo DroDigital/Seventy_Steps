@@ -114,6 +114,8 @@ export interface Hand {
   at(where: Grip): THREE.Vector3;
   /** The way up the shaft of a pen it holds, in the same frame. */
   shaft(): THREE.Vector3;
+  /** Places all over it as it is shaped, in the same frame, and half of what it is through at each, metres: what must not go into a thing it lies on. */
+  places(): readonly (readonly [at: THREE.Vector3, thick: number])[];
 }
 
 type Tips = Record<'index' | 'middle' | 'thumb', THREE.Vector3>;
@@ -195,10 +197,21 @@ function handOf(side: Side, wrist: THREE.Object3D, joints: readonly THREE.Object
       return from(5, ORIGIN).multiplyScalar(0.72).add(new THREE.Vector3(s * 0.03, 0, 0));
     },
     shaft: () => PEN.up.clone().multiply(new THREE.Vector3(s, 1, 1)),
+    places() {
+      const size = skin?.root.scale.x ?? 1;
+      const all: [THREE.Vector3, number][] = [[new THREE.Vector3(0, -0.035, 0), 0.016 * size]];
+      joints.forEach((_, i) => {
+        const [knuckle, end] = [i >= 2 && i < THUMB && (i - 2) % 3 === 0, i === THUMB + 1 || (i < THUMB && i > 1 && (i - 2) % 3 === 2)];
+        if (i > 0) all.push([from(i, ORIGIN), (i === 1 ? 0.016 : knuckle ? 0.0125 : 0.0095) * size]);
+        if (end) all.push([from(i, TIP), 0.0075 * size]);
+      });
+      return all;
+    },
   };
 }
 const Z = new THREE.Vector3(0, 0, 1);
 const ORIGIN = new THREE.Vector3();
+const TIP = new THREE.Vector3(0, -0.017, 0); // a finger's end, from its last joint
 const blankTurns = (): { now: THREE.Quaternion[] } => ({ now: Array.from({ length: JOINTS }, () => new THREE.Quaternion()) });
 
 const FIST = /^(palm|thumb|index|middle|ring|little)/;

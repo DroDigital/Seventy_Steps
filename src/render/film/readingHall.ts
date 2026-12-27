@@ -11,7 +11,10 @@ import { BRASS, chair, openBook, readingTable, rod, turned, WALNUT } from './fur
 import { switchedLamp } from './lamps';
 import { cases } from './shelves';
 import { createKit, pierced, sash, sheet, slab, type Kit, type Opening } from './setKit';
-import { walkers, wellStair, type Walkers, type Well } from './wellStair';
+import { procession } from './descent';
+import { createCast } from './filmCast';
+import { ASLEEP } from './sleepers';
+import { deepLight, wellStair, type Walkers, type Well } from './wellStair';
 
 export const WIDE = 14;
 export const LONG = 18;
@@ -48,7 +51,7 @@ export function island(root: THREE.Object3D): Kit & { lamps: readonly ((on: bool
   const [x, z] = TABLES[0];
   readingTable(kit, { x, z });
   const lamps = LAMPS.slice(0, 2).map(([lx, lz]) => switchedLamp(kit, { x: lx, y: 0.765, z: lz }));
-  chair(kit, { x: PEASLEE.x, z: PEASLEE.z - 0.06 });
+  chair(kit, { x: PEASLEE.x, z: PEASLEE.z - 0.16, scale: [1.14, 1, 1.04] }); // (it is a broad coat)
   chair(kit, { x: x - 0.7, z: z + 0.85, yaw: Math.PI - 0.1 });
   chair(kit, { x: x + 0.8, z: z + 0.9, yaw: Math.PI + 0.12 });
   openBook(kit, { x: -2.62, y: 0.765, z: -4.2, yaw: Math.PI + 0.25 });
@@ -57,14 +60,15 @@ export function island(root: THREE.Object3D): Kit & { lamps: readonly ((on: bool
   return { ...kit, lamps };
 }
 
+const BELOW = [8, 2, 1, 5, 10, 3] as const; // who is seen on it, by their beds at St. Mary's (sleepers.ts)
 /** What is under it then: the stair the sleepers go down (wellStair.ts), wide enough for the table to hang in. */
 export function abyss(root: THREE.Object3D): Kit & { crowd: Walkers } {
   const kit = createKit();
   root.add(kit.root);
   const well: Well = { inner: 3.1, outer: 5.0, round: 40, rise: 0.16, steps: 250, top: -1.7, high: 1.6, walled: 36 };
   wellStair(kit, createRng(12), well);
-  const crowd = walkers(kit, well, 30, 5, 2);
-  kit.put('glow', { y: -40 }, tint(new THREE.CircleGeometry(well.outer, 40).rotateX(-Math.PI / 2), [0.035, 0.19, 0.155]));
+  const crowd = procession(createCast(kit.root), kit, well, BELOW.map((i) => ASLEEP[i]!), 24, 5, 2);
+  deepLight(kit, well, -31, 3.2);
   kit.root.position.set(-3.7, 0, -4.7);
   kit.build();
   return { ...kit, crowd };

@@ -26,16 +26,18 @@ export interface Ask {
   down: THREE.Vector3;
   back: THREE.Vector3;
   out: THREE.Vector3;
-  /** How far the shoulder is from the middle of the body, and how broad and deep that is, metres. */
-  ribs: readonly [from: number, wide: number, deep: number];
+  /** How deep a place, from the shoulder, is in their own trunk and what they wear on it, metres: below nothing outside of it (girth.ts). */
+  trunk: (p: THREE.Vector3) => number;
+  sleeve: readonly number[]; // metres from the bone to the cloth over it: at the elbow, and three places down the forearm
   /** How deep a place, from the shoulder, is in what stands there (a table), metres: nothing outside it. */
   within?: (p: THREE.Vector3) => number;
 }
 
 const TRIES = 30;
 /** What each thing weighs: a forearm's length of height; a wrist bent to its palm and to its side, a forearm turned over and an upper arm rolled in, each as a share of what is easy; and ribs in the way. */
-const WEIGHT = { high: 2.1, nod: 0.8, lean: 1.3, turn: 0.9, roll: 0.9, ribs: 26, behind: 1.1, table: 30 } as const;
+const WEIGHT = { high: 2.1, nod: 0.8, lean: 1.3, turn: 0.9, roll: 0.9, behind: 1.1, table: 75, ribs: 620 } as const;
 const EASY = { nod: 0.95, lean: 0.42, turn: 1.25, roll: 1.25, behind: 0.62 } as const; // radians
+const TOUCH = 0.01; // metres: an arm lies against its own side, and both of them give
 const SURE = 0.055; // how much less one place must weigh than another to be the one
 /** The most a wrist weighs: past what is easy for it a hand gives way to its forearm, and nobody lifts an elbow to their ear for it. */
 const GIVES = 1.1;
@@ -55,7 +57,7 @@ function placed({ to, upper, fore }: Ask, turn: number): number {
 }
 
 function weight(ask: Ask): number {
-  const { palm, along, down, back, out, ribs: [from, wide, deep] } = ask;
+  const { palm, along, down, back, out } = ask;
   let sum = -WEIGHT.high * E.dot(down) / ask.upper;
   // the wrist: how far the fingers would have to go from the forearm's own way, toward the palm and to a side
   FACE.copy(palm).addScaledVector(F, -palm.dot(F));
@@ -86,11 +88,9 @@ function weight(ask: Ask): number {
   }
   const gone = Math.asin(THREE.MathUtils.clamp(U.dot(back), -1, 1)); // (an upper arm goes a little way behind the back, and no further)
   if (gone > EASY.behind) sum += WEIGHT.behind * ((gone - EASY.behind) / 0.4) ** 2;
-  for (const share of [0.55, 1, 1.45]) { // the ribs: half way down the upper arm, the elbow, half way along the forearm
-    const [x, z, y] = [out, back, down].map((axis) => (share <= 1 ? E.dot(axis) * share : E.dot(axis) + F.dot(axis) * ask.fore * (share - 1)));
-    if (y < 0.05) continue;
-    const near = Math.hypot((from + x) / wide, z / deep);
-    if (near < 1) sum += WEIGHT.ribs * (1 - near) ** 2 * Math.min(1, (y - 0.05) / 0.08);
+  for (const share of [0.7, 1, 1.3, 1.6]) { // their own ribs: down the upper arm, at the elbow, and along the forearm
+    const into = ask.trunk(share <= 1 ? CROSS.copy(E).multiplyScalar(share) : CROSS.copy(E).addScaledVector(F, ask.fore * (share - 1))) + ask.sleeve[share <= 1 ? 0 : share < 1.5 ? 1 : 2];
+    if (into > TOUCH) sum += WEIGHT.ribs * (into - TOUCH) ** 2 * (share < 1 ? 0.5 : 1);
   }
   if (ask.within) for (const share of [1, 0.5]) sum += WEIGHT.table * ask.within(CROSS.copy(E).addScaledVector(F, ask.fore * (1 - share))); // (a table: the elbow lies on it, and not in it)
   return sum;

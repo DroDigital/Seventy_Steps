@@ -57,6 +57,12 @@ export function wellStair(kit: Kit, rng: () => number, w: Well): void {
   kit.put('crag', {}, tint(behind, times(STONE, 0.12))); // (what is seen in its joints)
 }
 
+/** What is under all of it, `y` metres down: a light with no edge to it, `k` of its strength. */
+export function deepLight(kit: Kit, w: Well, y: number, k = 1): void {
+  const at = (u: number, v: number): readonly [number, number, number] => [Math.cos(2 * Math.PI * u) * v * w.outer * 1.3, 0, Math.sin(2 * Math.PI * u) * v * w.outer * 1.3];
+  kit.put('glow', { y }, sheet(48, 24, at, (_, v) => times([0.03, 0.18, 0.145], k * Math.exp(-((v / 0.36) ** 2)))));
+}
+
 /** Of someone's height: how broad and how deep a blanket hangs about them. */
 const FALL: readonly (readonly [y: number, broad: number, deep: number])[] = [
   [1.735, 0, 0], [1.725, 0.045, 0.055], [1.69, 0.092, 0.108], [1.62, 0.122, 0.142], [1.53, 0.125, 0.145], [1.45, 0.128, 0.138], [1.4, 0.16, 0.142], [1.35, 0.212, 0.152], [1.27, 0.25, 0.166], [1.1, 0.262, 0.184], [0.7, 0.262, 0.2], [0.03, 0.295, 0.25],

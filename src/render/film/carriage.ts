@@ -20,15 +20,22 @@ const STRING: Rgb = [0.5, 0.42, 0.3];
 const [MID, WIDE] = [(LEFT + RIGHT) / 2, RIGHT - LEFT];
 const [SEAT, TOP] = [0.44, 1.34]; // the foot of a seat's back, and its head
 
-/** How far from the compartment's middle a seat's back stands, at `x` along it and `y` over the floor: in flutes from its seat to the roll along its head (`fluted`: how deep). */
-function back(x: number, y: number, fluted = 1): number {
+/** How far from the compartment's middle a seat's back stands, at `x` along it and `y` over the floor: in flutes from its seat to the roll along its head. */
+function back(x: number, y: number): number {
   const [u, v] = [(x - LEFT) / WIDE, (y - SEAT) / (TOP - SEAT)];
   const e = Math.min(1, Math.min(u, 1 - u) * 26, v * 14);
   const roll = 0.045 * Math.exp(-(((v - 0.92) / 0.075) ** 2)); // the roll
   const seam = 0.02 * Math.exp(-(((v - 0.82) / 0.012) ** 2));
   const flutes = v < 0.82 ? 0.017 * Math.abs(Math.sin((x - LEFT) * (Math.PI / 0.115))) ** 0.55 * Math.min(1, (0.82 - v) * 16) : 0;
   const rounds = v > 0.9 ? 0.075 * (1 - Math.sqrt(Math.max(0, 1 - ((v - 0.9) / 0.1) ** 2))) : 0;
-  return END - 0.035 - 0.115 * Math.sqrt(Math.max(0, e)) - roll + seam - fluted * flutes + rounds + 0.012 * Math.sin(Math.PI * v) * -1;
+  return END - 0.035 - 0.115 * Math.sqrt(Math.max(0, e)) - roll + seam - flutes + rounds + 0.012 * Math.sin(Math.PI * v) * -1;
+}
+
+/** Where linen hung over it lies: on the crests of its flutes, sinking a little between them, and over its seam. */
+function draped(x: number, y: number): number {
+  let crest = Infinity;
+  for (let i = -3; i <= 3; i++) for (const dy of [-0.014, 0, 0.014]) crest = Math.min(crest, back(x + i * 0.02, Math.min(TOP - 0.004, y + dy)));
+  return crest + 0.15 * (back(x, Math.min(TOP - 0.004, y)) - crest);
 }
 
 /** The net of a rack: cords both ways aslant from its rail to the wall, hanging a little. */
@@ -94,7 +101,7 @@ function trimmings(root: THREE.Object3D): void {
     wall.rotation.y = turn;
     const along = (x: number): number => (turn ? LEFT + RIGHT - x : x);
     for (const x of [-0.42, 0.62].map(along)) {
-      const cloth = headCloth(0.4, 0.25, (dx, dy) => -back(x + dx, Math.min(TOP - 0.004, CLOTH_Y + dy), 0.35));
+      const cloth = headCloth(0.4, 0.25, (dx, dy) => -draped(x + dx, CLOTH_Y + dy));
       cloth.mesh.position.set(x, CLOTH_Y, 0);
       wall.add(cloth.mesh);
     }

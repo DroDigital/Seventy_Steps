@@ -9,7 +9,7 @@ import type { Figure } from '../figures';
 import { pose, type PoseInput } from '../poses';
 import { cadence } from '../stridePhase';
 import type { Actor } from './filmCast';
-import { hold, plant, spot, way } from './filmReach';
+import { hold, plant, spot, standsOff, way } from './filmReach';
 import { swaying } from './moves';
 import { NECK } from './necks';
 
@@ -19,7 +19,7 @@ const REST: Omit<PoseInput, 'time'> = { move: null, def: undefined, frame: 0, sp
 export function rest(a: Actor, time: number, more: Partial<PoseInput> = {}): Figure {
   pose(a.f, { ...REST, time, weapon: 'none', ...more });
   lids(a, 0);
-  a.seat = a.bed = undefined;
+  a.seat = a.bed = a.hangs = a.laps = undefined;
   for (const side of ['R', 'L'] as const) a.hands[side].shape('loose');
   return a.f;
 }
@@ -68,13 +68,15 @@ const [OUTWARD, DOWN, ROUND] = [new THREE.Quaternion(), new THREE.Quaternion(), 
  * An arm that hangs: `out` from the side and `back` behind it, radians, turned in upon itself by `turn` as an arm at rest is (the crook of its elbow looks inward), and `bent` at the elbow, so that the forearm falls
  * back toward the thigh the elbow has gone out from. The hand follows it, its palm to the thigh.
  */
-export function hang(f: Figure, side: 'R' | 'L', { out = 0.17, back = 0.03, turn = 0.42, bent = 0.32, hand = 0 }: { out?: number; back?: number; turn?: number; bent?: number; hand?: number } = {}): void {
-  const [arm, elbow, wrist] = armOf(f, side);
+export function hang(a: Actor, side: 'R' | 'L', { out = 0.17, back = 0.03, turn = 0.42, bent = 0.32, hand = 0 }: { out?: number; back?: number; turn?: number; bent?: number; hand?: number } = {}): void {
+  const [arm, elbow, wrist] = armOf(a.f, side);
   const s = side === 'R' ? -1 : 1;
   OUTWARD.setFromEuler(ROUND.set(back, 0, s * out));
   arm.quaternion.copy(OUTWARD).multiply(DOWN.setFromEuler(ROUND.set(0, -s * turn, 0)));
   bend(elbow, [-bent]);
   bend(wrist, [0.03 + hand, s * (turn * 0.55 - 0.28), -s * 0.04]);
+  (a.hangs ??= {})[side] = true;
+  standsOff(a, side);
 }
 
 /** Stood at ease: the weight on one leg and the other knee loose, the shoulders level over tilted hips, the arms hanging from them, the feet staying where they are as the body goes a little over them. */
@@ -93,7 +95,7 @@ export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before
     const free = s * weight < 0;
     plant(a, side, s * apart * 0.5, 0, free ? before : -0.015, free ? 0.34 : 0.14);
     const swing = clamp(ahead, -0.04, 0.04) * 0.9 + 0.012 * s * clamp(gone / 0.042, -1, 1); // (they hang a little behind what carries them)
-    hang(f, side, { out: 0.16 * clear - 0.04 * s * w, back: 0.05 + swing + (free ? -0.05 : 0.02), turn: 0.3 + 0.12 * clear, bent: 0.2 + 0.12 * clear + swing * 1.5 + (free ? 0.06 : 0) });
+    hang(a, side, { out: 0.16 * clear - 0.04 * s * w, back: 0.05 + swing + (free ? -0.05 : 0.02), turn: 0.3 + 0.12 * clear, bent: 0.2 + 0.12 * clear + swing * 1.5 + (free ? 0.06 : 0) });
   }
   skirts(f);
   return f;
@@ -112,7 +114,7 @@ export function walk(a: Actor, time: number, pace: number, gone: number): Figure
     const back = -s * Math.cos(phase); // 1: as far back as it goes, its own leg ahead
     const bent = 0.5 - 0.5 * -s * Math.cos(phase - SWING.late);
     bend(side === 'R' ? f.clavR : f.clavL, [0, -s * 0.05 * back]);
-    hang(f, side, { out: 0.15, back: SWING.arm * back - SWING.ahead, turn: 0.38, bent: SWING.elbow + SWING.more * bent, hand: -0.07 * -s * Math.cos(phase - 2 * SWING.late) });
+    hang(a, side, { out: 0.15, back: SWING.arm * back - SWING.ahead, turn: 0.38, bent: SWING.elbow + SWING.more * bent, hand: -0.07 * -s * Math.cos(phase - 2 * SWING.late) });
   }
   bend(f.chest, [f.chest?.rotation.x ?? 0, SWING.round * Math.cos(phase - 0.2), 0.02 * Math.sin(phase)]); // (the arm that comes forward brings its shoulder)
   return f;
@@ -125,8 +127,9 @@ export interface Seat {
   apart?: number; // the knees
 }
 
+const FEET: NonNullable<Seat['feet']> = [[-0.13, 0.47], [0.13, 0.4]];
 /** Sat with the feet on the floor, the hips over the figure's own place, the hands lying on the thighs. */
-export function sit(a: Actor, time: number, { height, feet = [[-0.13, 0.47], [0.13, 0.4]], lean: over = 0.05, apart = a.coat ? 0.12 : 0.3 }: Seat): Figure {
+export function sit(a: Actor, time: number, { height, feet = FEET, lean: over = 0.05, apart = a.coat ? 0.12 : 0.3 }: Seat): Figure {
   const f = rest(a, time);
   a.seat = height;
   squared(f);
@@ -143,13 +146,25 @@ export function sit(a: Actor, time: number, { height, feet = [[-0.13, 0.47], [0.
 
 const SKIRT = 0.128; // a coat's skirt lies so high over the middle of the thigh under it, metres
 
-/** A hand laid on its own thigh, on the coat that lies over it, `down` of the way to the knee. */
-export function onThigh(a: Actor, side: 'R' | 'L', down = 0.62, k = 1, over = SKIRT): void {
+/** A hand laid on its own thigh, on the coat that lies over it, `down` of the way to the knee; `turned`: its fingers inward, radians. */
+export function onThigh(a: Actor, side: 'R' | 'L', down = 0.62, k = 1, over = SKIRT, turned = 0): void {
   const { f } = a;
   const s = side === 'R' ? -1 : 1;
   const [leg] = legOf(f, side);
+  const [arm, elbow, wrist] = armOf(f, side);
   a.hands[side].shape('rests');
-  hold(a, side, { at: spot(leg, -s * 0.008, -f.thigh * (down + (s > 0 ? 0.07 : 0)), over), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * 0.42, -1, -0.1) }, k);
+  const at = (d: number): THREE.Vector3 => spot(leg, -s * 0.008, -f.thigh * (d + (s > 0 ? 0.07 : 0)), over);
+  // no further down than the arm goes: a hand held out for would be drawn through the thigh
+  const [from, long] = [spot(arm.parent!, arm.position.x, arm.position.y, arm.position.z), ((elbow.position.length() + wrist.position.length()) * 0.965 + 0.06) * a.place.scale.x];
+  let [near, far] = [0, 1.1];
+  for (let i = 0; i < 12; i++) {
+    const mid = (near + far) / 2;
+    if (at(mid).distanceTo(from) < long) near = mid;
+    else far = mid;
+  }
+  const to = -Math.log(Math.exp(-down * 24) + Math.exp(-near * 24)) / 24;
+  hold(a, side, { at: at(to), palm: way(leg, -s * 0.04, 0.1, -1), along: way(leg, -s * (0.42 + turned), -1, -0.1) }, k);
+  if (k >= 1) (a.laps ??= {})[side] = [down, over];
 }
 
 /** Laid on their back, asleep, along the place's -z (the feet at +z, the face up), `on` metres over the floor, the hands folded on the breast or (`straight`) down by the sides. */
@@ -182,8 +197,10 @@ export function lie(a: Actor, time: number, on: number, seed = 0, straight = fal
   } else {
     const on_ = f.chest ?? f.torso;
     const low = f.chest ? 0.02 : 0.24;
-    hold(a, 'L', { at: spot(on_, -0.03, low, 0.165), palm: way(on_, 0, 0, -1), along: way(on_, -1, 0.12, 0), elbow: [-0.9, -0.4, -0.1] });
-    hold(a, 'R', { at: spot(on_, 0.02, low + 0.05, 0.2), palm: way(on_, 0, 0, -1), along: way(on_, 1, 0.22, 0), elbow: [-0.9, -0.4, -0.1] });
+    a.hands.L.shape('rests');
+    a.hands.R.shape('rests', 'flat', 0.3);
+    hold(a, 'L', { at: spot(on_, 0.05, low - 0.005, 0.165), palm: way(on_, 0, 0, -1), along: way(on_, -1, 0.1, 0) });
+    hold(a, 'R', { at: spot(on_, -0.012, low + 0.03, 0.258), palm: way(on_, 0.1, 0, -1), along: way(on_, 1, 0.2, 0) }); // (over the other's fingers, its cuff short of their ends)
   }
   lids(a, 1);
   return f;
@@ -194,14 +211,16 @@ export function slump(a: Actor, time: number, seat: Seat, top: number): Figure {
   const f = sit(a, time, seat);
   const b = Math.sin(time * 1.1);
   bend(f.body, [0.16]);
+  for (const [i, [side]] of SIDES.entries()) plant(a, side, (seat.feet ?? FEET)[i][0], 0, (seat.feet ?? FEET)[i][1], 0.16, 0, [0.3, 0.7, 1]);
+  skirts(f);
   bend(f.torso, [0.56 + 0.012 * b, 0.05, 0.05]);
   bend(f.chest, [0.2 - 0.02 * b, 0, 0.03]);
   bend(f.head, [0.2, 0.55, 0.1]);
   a.hands.R.shape('loose');
   a.hands.L.shape('flat', 'loose', 0.55);
   const [x, z] = [a.place.position.x, a.place.position.z];
-  hold(a, 'L', { at: [x - 0.17, top + 0.032, z + 0.57], palm: [0, -1, 0], along: [-1, 0, 0.12], elbow: [-1, -0.2, 0.35] });
-  hold(a, 'R', { at: [x - 0.3, top + 0.03, z + 0.72], palm: [0, -1, 0.1], along: [0.25, 0, 1], elbow: [-1, -0.25, 0.2] });
+  hold(a, 'L', { at: [x - 0.17, top + 0.032, z + 0.57], palm: [0, -1, 0], along: [-1, 0, 0.12], on: top + 0.001 });
+  hold(a, 'R', { at: [x - 0.3, top + 0.03, z + 0.72], palm: [0, -1, 0.1], along: [0.25, 0, 1], on: top + 0.001 });
   lids(a, 1);
   return f;
 }

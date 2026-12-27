@@ -70,7 +70,7 @@ const [WX, WY, WZ] = LAMP.wheel;
 const KNOB: V3 = [DOWN[0] - WX, DOWN[1] + WY, DOWN[2] - WZ]; // (it stands turned half round)
 
 /** Over his right hand's way it is the ends of the thumb and the first finger that are told of: by his side, at the wheel, and then on the table, where he leans on it. */
-const LEANS: HandKey = [5.35, [-0.2, TOP + 0.016, -0.2], [0.1, -0.98, 0.15], [0.2, -0.12, 0.97]];
+const LEANS: HandKey = [5.35, [-0.2, TOP + 0.027, -0.2], [0.1, -0.98, 0.15], [0.2, -0.12, 0.97]];
 const RIGHT = gesture([
   [0.9, [-0.24, TOP + 0.02, -0.6], [0.85, -0.3, -0.2], [0.1, -0.95, 0.3]],
   [1.75, [-0.12, TOP + 0.13, -0.36], [0.62, -0.72, 0.1], [0.3, -0.6, 0.74]],
@@ -166,9 +166,9 @@ export function desk(): FilmSet {
     tip.z -= off * 0.5;
     const seen = [-0.15, 0.05, 0.25, 0.45].map((late) => pointAt(s + late)).reduce((sum, q) => sum.add(q), new THREE.Vector3()).multiplyScalar(0.25); // the eyes a little ahead of the pen
     const [aside, near] = [tip.x - PAPER.x, tip.z - PAPER.z];
-    const bent = 0.42 + 0.1 * near;
-    a.place.position.set(0.02, 0, -0.71); // (bent over the sheet he sits forward)
-    sit(a, m.time, { height: 0.48, lean: bent });
+    const bent = 0.36 + 0.1 * near;
+    a.place.position.set(0.02, 0, -0.76); // (bent over the sheet he sits forward)
+    sit(a, m.time, { height: 0.52, lean: bent });
     bend(a.f.chest, [0.08]);
     a.f.torso.rotation.y += 0.35 * aside;
     lookAt(a, seen.x, TOP, seen.z, 0.92, [0.5 * seen.x, TOP, 0.03 + 0.4 * (seen.z - 0.03)]);
@@ -181,11 +181,11 @@ export function desk(): FilmSet {
     const swing = -1.5 * aside + 0.05 * Math.sin(s * 2.9) * Math.min(1, 1 - off * 12); // (the hand turns with the forearm it is on)
     const [cos, sin] = [Math.cos(swing), Math.sin(swing)];
     const round = ([x, up, z]: V3): V3 => [x * cos + z * sin, up, z * cos - x * sin];
-    hold(a, 'R', { at: tip, by: 'nib', palm: round([0.676, -0.63 - 0.6 * near, -0.381]), along: round([0.276, -0.263 + 0.7 * off, 0.924]), elbow: [-0.9, -0.5, -0.3] }); // the side of the little finger on the sheet, the pen at half a right angle
+    hold(a, 'R', { at: tip, by: 'nib', palm: round([0.676, -0.63 - 0.6 * near, -0.381]), along: round([0.276, -0.263 + 0.7 * off, 0.924]) }); // the side of the little finger on the sheet, the pen at half a right angle
     wrist.updateWorldMatrix(true, false);
     pen.position.copy(at('nib').applyMatrix4(wrist.matrixWorld)); // (where the hand has it, wherever that is)
     pen.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shaft().transformDirection(wrist.matrixWorld));
-    hold(a, 'L', { at: keeps, palm: [0, -1, 0], along: [-0.55, 0, 0.85], elbow: [-1, -0.5, -0.1] });
+    hold(a, 'L', { at: keeps, palm: [0, -1, 0], along: [-0.55, 0, 0.85], on: TOP + 0.007 });
   };
 
   /** The lantern, wherever it is: hung from a hand, or stood. */
@@ -253,7 +253,7 @@ export function desk(): FilmSet {
     const at = new THREE.Vector3(...way.at).lerp(foot, during(s, 6.0, 6.4));
     leanTo(f, [['R', at]], 0.5);
     f.hands.R.shape('open', 'cup', 0.35 + 0.65 * during(s, 6.4, 7));
-    hold(f, 'R', { at, palm: way.palm, along: way.along, elbow: [-0.6, -0.8, 0.1], wrist: 1 });
+    hold(f, 'R', { at, palm: way.palm, along: way.along, wrist: 1 });
     f.hands.L.shape('rests');
   };
 

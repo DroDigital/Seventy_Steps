@@ -12,7 +12,7 @@ import { alive } from './filmLife';
 import { newLight } from './filmLight';
 import { during, track } from './filmMotion';
 import { hang, lids, lookAt, sit, stand } from './filmPoses';
-import { carry, hold, type Hold } from './filmReach';
+import { between, carry, hold, leanTo, spot, way, type Hold } from './filmReach';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
 import { rod } from './furnish';
@@ -28,6 +28,7 @@ const BLINKS = [1.25, 2.4, 3.6, 5.65, 7.45, 10.05, 11.6];
 /** How he is turned: to the class, then along the slate, and full to it when he has seen. */
 const TURNS = track([[1.9, -0.42], [3.1, -0.95], [9.9, -0.95], [11.5, -1.55]]);
 const STEPS_BACK = [11.0, 12.3] as const;
+const LOWERS = [10.7, 11.9] as const; // ...and lets his hand down
 const FALLS = 11.35; // the second the chalk leaves his fingers
 const THICK = [0.013, 0.0028, 0.006]; // the dust in the sun, by the shot: less of it where the lens looks into the light
 const CLASS: readonly (readonly [who: string, row: 0 | 1, seat: number, hair: Rgb])[] = [
@@ -78,8 +79,9 @@ export function lecture(): FilmSet {
   const professor = (m: Moment): void => {
     const p = cast.on('peaslee', () => actor('peaslee'));
     const s = m.since('draw');
-    const [writes, back] = [m.k('reach') * (1 - during(m.t, 10.7, 11.9)), during(m.t, ...STEPS_BACK)];
-    p.place.position.set(standsAt(s) + 0.3 * back, ROOM.step, ROOM.back + 0.57 + 0.34 * back);
+    const [falling, back] = [during(m.t, ...LOWERS), during(m.t, ...STEPS_BACK)];
+    const writes = m.k('reach') * (1 - falling);
+    p.place.position.set(standsAt(s) + 0.3 * back - 0.13 * writes * (1 - during(s, 0.2, 1.5)), ROOM.step, ROOM.back + 0.57 + 0.34 * back);
     p.place.rotation.y = TURNS(m.t)[0];
     stand(p, m.time, { weight: 0.55, apart: 0.27, before: 0.1, seed: 3 });
     const says = 1 - during(m.t, 9.3, 9.8);
@@ -91,7 +93,7 @@ export function lecture(): FilmSet {
     p.f.head.rotation.z += 0.02 * says * Math.sin(m.time * 1.1);
     lids(p, Math.max(...BLINKS.map((at) => during(m.t, at, at + 0.09) * (1 - during(m.t, at + 0.11, at + 0.3)))));
     alive(p, m.time, 3, { head: 0.5, breath: 1.15, back: 0.7 });
-    hang(p.f, 'L', { out: 0.2, bent: 0.5 + 0.09 * beat + 0.1 * says, turn: 0.5, back: 0.02 });
+    hang(p, 'L', { out: 0.2, bent: 0.5 + 0.09 * beat + 0.1 * says, turn: 0.5, back: 0.02 });
     p.hands.L.shape('clasp');
     carry(p, 'L', notes, 'palm', new THREE.Euler(0, 0, 0));
     // the hand that draws: a gesture with the chalk in it to them, and then to the slate
@@ -99,11 +101,17 @@ export function lecture(): FilmSet {
     const tip = onSlate(s);
     tip.z += 0.1 * (1 - during(s, -0.5, 0));
     const held: Hold = { at: [tip.x + 0.02, tip.y - 0.012, tip.z + 0.043], by: 'pinch', palm: [-0.35, -0.5, -0.8], along: [-0.5, 0.5, -0.7], wrist: 0.8 };
-    hold(p, 'R', held, writes);
+    /** Down from the slate to his side, out round the board's ledge. */
+    const lowered = (k: number): Hold => {
+      const way_ = between(held, { ...held, at: spot(p.place, -0.33, 0.9, 0.13), palm: way(p.place, 1, 0, 0.25), along: way(p.place, -0.05, -1, 0.2) }, k);
+      (way_.at as THREE.Vector3).z += 0.12 * Math.sin(Math.PI * k);
+      return way_;
+    };
+    hold(p, 'R', lowered(falling), m.k('reach') * (1 - during(m.t, LOWERS[1] - 0.35, LOWERS[1] + 0.5)));
     const falls = m.t - FALLS;
     carry(p, 'R', chalk, 'pinch', new THREE.Euler(1.9, 0, 0));
     if (falls > 0) { // out of his fingers, and away over the boards
-      const { x, z } = chalk.position;
+      const { x, z } = lowered(during(FALLS, ...LOWERS)).at as THREE.Vector3;
       const from = 1.12 + ROOM.step;
       const down = Math.min(falls, Math.sqrt((2 * (from - ROOM.step)) / 9.81));
       const rolls = Math.max(0, falls - down);
@@ -121,7 +129,7 @@ export function lecture(): FilmSet {
     a.place.rotation.y = Math.PI;
     a.table = { top: DESK_TOP, x: [-3.85, 2.95], z: [z - 0.24, z + 0.24] };
     const seed = i * 1.7 + 2;
-    sit(a, m.time, { height: 0.44, lean: 0.24 + 0.1 * Math.sin(i * 2.3) });
+    sit(a, m.time, { height: 0.51, lean: 0.24 + 0.1 * Math.sin(i * 2.3), ...(x === SEATS[2] && { feet: [[-0.21, 0.45], [0.2, 0.4]], apart: 0.55 }) }); // (the one in the middle has the desk's leg between his own)
     const hushed = during(m.t, 9.6 + 0.12 * i, 10.4 + 0.12 * i);
     const every = 5.2 + 0.7 * Math.sin(i * 4);
     const at = (m.t + i * 2.1) % every;
@@ -130,11 +138,12 @@ export function lecture(): FilmSet {
     const to = teacher.map((v, k) => v + (page[k] - v) * writes);
     lookAt(a, to[0], to[1], to[2], 0.92);
     alive(a, m.time, seed, { head: 0.7, hands: 0.5 });
-    a.hands.L.shape('flat', 'loose', 0.45);
-    hold(a, 'L', { at: [x - 0.15, DESK_TOP + 0.022, z + 0.05], palm: [0, -1, 0], along: [0.62, 0, -0.78] });
-    a.hands.R.shape('pen');
     const run = m.time * 1.3 + i;
     const pen: V3 = [x + 0.09 + writes * (0.055 * ((run % 1) - 0.5) + 0.003 * Math.sin(m.time * 17)), DESK_TOP + 0.03 + 0.012 * (1 - writes), z - 0.02 + writes * 0.003 * Math.cos(m.time * 19)];
+    leanTo(a, [['R', [x + 0.09, pen[1], z + 0.02]]], 0.4);
+    a.hands.L.shape('flat', 'loose', 0.45);
+    hold(a, 'L', { at: [x - 0.15, DESK_TOP + 0.022, z + 0.05], palm: [0, -1, 0], along: [0.62, 0, -0.78], on: DESK_TOP + 0.001 });
+    a.hands.R.shape('pen');
     hold(a, 'R', { at: pen, by: 'nib', palm: [-0.62, -0.72, 0.2], along: [-0.35, -0.3, -0.88] });
   };
 

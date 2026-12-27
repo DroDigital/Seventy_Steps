@@ -8,12 +8,12 @@ import * as THREE from 'three';
 import { createRng } from '../../core/rng';
 import { box } from '../meshKit';
 import type { Rgb } from '../palette';
-import { actor, createCast, type Actor } from './filmCast';
+import { createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { boundTo, figureMeshes } from '../figureModels';
 import { bend, hang, lean, lids, lie, lookAt, stand } from './filmPoses';
 import { sitUp } from './sitUp';
-import { linen } from './redress';
+import { ASLEEP, CHILD, sleeper } from './sleepers';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet, Moment } from './filmSet';
 import { filmSky } from './filmSky';
@@ -23,18 +23,6 @@ import { createKit, slab } from './setKit';
 import { FAR, FRAME, HALF, PASSAGE_LAMP, wardDoor, wardRoom } from './wardRoom';
 
 const BEDS_Z = [6.4, 3.7, 1.0, -1.7, -4.4, -7.1] as const;
-
-interface Bed {
-  who: string;
-  child?: boolean;
-  hair?: Rgb;
-  hatless?: boolean; // they wear none in the world either
-}
-/** Down the window side from the near end, then down the other. The last has nobody in it. */
-const ASLEEP: readonly (Bed | null)[] = [
-  { who: 'willett', hair: [0.3, 0.24, 0.19] }, { who: 'carter', child: true }, { who: 'zamacona' }, { who: 'nathaniel', hair: [0.6, 0.58, 0.54] }, { who: 'wilmarth' }, { who: 'zamacona' },
-  { who: 'wilmarth', hair: [0.42, 0.34, 0.26] }, { who: 'willett', hair: [0.56, 0.54, 0.5] }, { who: 'gilman', hatless: true }, { who: 'nathaniel', hair: [0.64, 0.62, 0.58] }, { who: 'carter', child: true, hair: [0.4, 0.27, 0.16] }, null,
-];
 
 /** Draws a cloth into another of the same faces, by `k`. */
 function drawnInto(cloth: THREE.BufferGeometry, other: THREE.BufferGeometry): (k: number) => void {
@@ -75,7 +63,7 @@ export function ward(): FilmSet {
       kit.put('cloth', at, slab(-0.48, 0.48, 0.585, 0.605, -0.22, 0.06, LINEN));
       return null;
     }
-    const size = bed.child ? 0.68 : 1;
+    const size = bed.child ? CHILD : 1;
     const holder = new THREE.Group();
     holder.position.set(x, 0, z);
     holder.rotation.y = yaw;
@@ -106,7 +94,7 @@ export function ward(): FilmSet {
   light.lamps = lamps;
   const asleep = (b: NonNullable<(typeof beds)[number]>): Actor => {
     const a = cast.on(`bed${b.i}`, () => {
-      const made = actor(b.bed.who, { worn: linen([0.62, 0.6, 0.55]), cuff: [0.62, 0.6, 0.55], bare: b.bed.hatless ? undefined : (b.bed.hair ?? [0.3, 0.24, 0.19]) });
+      const made = sleeper(b.bed);
       made.place.position.set(b.x, 0, b.z);
       made.place.rotation.y = b.yaw;
       return made;
@@ -220,8 +208,8 @@ export function ward(): FilmSet {
       const man = cast.man();
       man.place.position.set(0.04, 0, FAR - 0.75);
       stand(man, m.time * 0.7, { weight: 0.7, apart: 0.27, before: 0.05 });
-      hang(man.f, 'R', { out: 0.34, back: 0.05, turn: 0.2, bent: 0.24 }); // (they stand off from his coat, or he has none against the light)
-      hang(man.f, 'L', { out: 0.31, back: -0.02, turn: 0.25, bent: 0.34 });
+      hang(man, 'R', { out: 0.34, back: 0.05, turn: 0.2, bent: 0.24 }); // (they stand off from his coat, or he has none against the light)
+      hang(man, 'L', { out: 0.31, back: -0.02, turn: 0.25, bent: 0.34 });
       lookAt(man, 0, 1.6 - 0.35 * (1 - near), 0, 0.8);
       man.f.head.rotation.z += 0.16 * near; // (as one looks at a thing in a case)
       man.hands.R.shape('loose', 'open', near);

@@ -87,7 +87,7 @@ const LESSON: readonly Stroke[] = [
 ];
 
 /** And what the hand draws, that he does not look at: the stair, some steps at a time, and the key. */
-const [TOP, STEP]: readonly [P2, P2] = [[0.34, 0.47], [0.082, 0.077]];
+const [TOP, STEP]: readonly [P2, P2] = [[0.34, 0.35], [0.082, 0.077]];
 const STEPS = 11;
 const corners: readonly P2[] = Array.from({ length: STEPS * 2 + 1 }, (_, i) => [TOP[0] + Math.ceil(i / 2) * STEP[0] + 0.004 * Math.sin(i * 2.7), TOP[1] - Math.floor(i / 2) * STEP[1] + 0.004 * Math.sin(i * 4.1)] as const);
 /** The corners `from` to `to` of it, each a little rounded, as they are when they are not lifted between. */

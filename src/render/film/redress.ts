@@ -90,6 +90,7 @@ export function redress(skin: FigureSkin | undefined, dye: Dye): void {
   const head = new THREE.Vector3().setFromMatrixPosition(skin.inverseBind[at].clone().invert()); // the nape, a hand's breadth under the ears
   repaint(skin, (bare) => bare.every((b) => b < 0.5), BARE, (was, x, y, z) => {
     const [up, before] = [y - head.y, z - head.z];
+    if (y < 0.1) return null; // what is on their feet
     if (up > -0.1 && Math.hypot(x - head.x, before) < 0.09 && flesh(was)) return null; // the throat
     const dyed = dye(lightOf(was));
     const [most, least] = [Math.max(...was), Math.min(...was)];

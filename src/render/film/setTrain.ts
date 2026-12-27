@@ -232,7 +232,7 @@ export function train(): FilmSet {
       const me = cast.on('me', () => emptyHanded());
       const [fold, look] = [m.k('fold'), m.k('look')];
       seated(me, -1, time, look);
-      const sheetAt: [number, number, number] = [-0.42, 0.85 - 0.16 * fold + jolt, -0.22 - 0.06 * fold];
+      const sheetAt: [number, number, number] = [-0.42, 0.85 - 0.143 * fold + jolt, -0.22 - 0.06 * fold];
       const tilt = 0.86 + 0.5 * fold;
       wire.mesh.position.set(...sheetAt);
       wire.mesh.rotation.set(tilt, Math.PI, 0);

@@ -9,8 +9,9 @@ import { attachGrowth, type Growth } from '../finaleGrowth';
 import { voidSun } from './cosmos';
 import { createCast } from './filmCast';
 import { alive } from './filmLife';
+import { during } from './filmMotion';
 import { bend, kneel, lean, lookAt, onThigh, stand } from './filmPoses';
-import { hold, spot, way } from './filmReach';
+import { hold, leanTo, spot, way } from './filmReach';
 import { fineMaterial } from './fine';
 import { newLight, type FilmLamp } from './filmLight';
 import type { FilmSet } from './filmSet';
@@ -94,17 +95,19 @@ export function court(): FilmSet {
       const shut = Math.max(0, Math.min(1, (m.k('takes') - 0.7) / 0.3 + m.k('up') * 3));
       if (reach < 1) man.hands.L.shape('loose', 'open', reach);
       else man.hands.L.shape('open', 'clasp', shut);
-      hold(man, 'L', { at: [at[0], at[1] - 0.1 * (1 - reach), at[2] - 0.1 * (1 - reach)], palm: [-0.35, 1, 0.25], along: [-0.12, -0.2, 1], elbow: [-0.8, -0.5, -0.5] }, reach);
+      const gives: V3 = [at[0], at[1] - 0.1 * (1 - reach), at[2] - 0.1 * (1 - reach)];
+      leanTo(man, [['L', gives]], 0.3 * reach);
+      hold(man, 'L', { at: gives, palm: [-0.35, 1, 0.25], along: [-0.12, -0.2, 1] }, reach);
       const low = 1 - up; // on the one knee: the left arm over the thigh that is up, the right hanging by the other
-      onThigh(me, 'L', 0.86, low);
-      hold(me, 'R', { at: spot(me.f.legR, -0.13, -0.07, 0.03), palm: way(me.f.legR, 1, 0, 0), along: way(me.place, 0.1, -1, 0.25), elbow: [-0.7, -0.4, -0.7] }, low);
+      onThigh(me, 'L', 0.86, 1 - during(up, 0.02, 0.5));
+      hold(me, 'R', { at: spot(me.f.legR, -0.13, -0.07, 0.03), palm: way(me.f.legR, 1, 0, 0), along: way(me.place, 0.1, -1, 0.25) }, low * (1 - takes));
       for (const [arm, elbow, hand, s] of [[me.f.armR, me.f.elbowR, me.f.handR, -1], [me.f.armL, me.f.elbowL, me.f.handL, 1]] as const) { // and by his sides as he stands
         lean(arm, [0.05, s * 0.12, s * 0.1], up);
         lean(elbow, [-0.3, 0, 0], up);
         lean(hand, [0.02, -s * 0.28, 0], up);
       }
       me.hands.R.shape('loose', 'clasp', 0.3 + 0.7 * shut);
-      hold(me, 'R', { at: [at[0], at[1] + 0.03, at[2]], palm: [0.35, -1, -0.25], along: [-0.12, 0.1, -1], elbow: [-0.8, -0.6, -0.3] }, takes);
+      hold(me, 'R', { at: [at[0], at[1] + 0.03, at[2]], palm: [0.35, -1, -0.25], along: [-0.12, 0.1, -1] }, takes);
       if (!growth) {
         const his = new Set<THREE.Object3D>();
         man.f.root.traverse((o) => his.add(o));

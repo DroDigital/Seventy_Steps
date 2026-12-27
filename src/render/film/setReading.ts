@@ -20,7 +20,7 @@ import { filmSky } from './filmSky';
 import { longcase } from './clock';
 import { bench, chair, feltHat, handLamp } from './furnish';
 import { TABLE_HOOD, TABLE_LAMP } from './lamps';
-import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash } from './readingHall';
+import { abyss, BACK, elms, hall, island, LAMPS, PEASLEE, shutSash, WINDOWS } from './readingHall';
 import { casts, createKit } from './setKit';
 
 /** What is seen of someone only in their shadow: a hat's brim, and limbs that hang on their back, drawn by the shadow maps' cameras and by no other. */
@@ -179,9 +179,10 @@ export function readingRoom(): FilmSet {
       setLamp(0, 40, 0);
       lamp.root.visible = false;
       const p = peaslee();
-      p.place.position.set(PEASLEE.x, 0, PEASLEE.z);
+      p.place.position.set(PEASLEE.x, 0, PEASLEE.z - 0.13);
+      p.table = { top: 0.765, x: [PEASLEE.x - 1.5, PEASLEE.x + 1.5], z: [-5.2, -4] };
       p.place.rotation.set(0, 0, 0);
-      slump(p, m.time, { height: 0.48 }, 0.765);
+      slump(p, m.time, { height: 0.5 }, 0.765);
       const flick = m.k('flick');
       if (flick > 0 && flick < 1) for (const l of lamps) l.power *= Math.abs(Math.sin(flick * 9)) < 0.6 ? 0.04 : 0.8; // the lamps fail, and when they burn again the floor is not there
       if (gone > 0 && !two) {
@@ -212,7 +213,7 @@ export function readingRoom(): FilmSet {
       alive(a, m.time, 2);
       const breast = a.f.torso;
       a.hands.R.shape('loose', 'open', turn); // a hand put out toward the one who sleeps
-      hold(a, 'R', { at: spot(breast, -0.2 - 0.1 * turn, 0.17 + 0.02 * turn, 0.26 + 0.06 * turn), palm: way(breast, 0.5, 1, 0.1), along: way(breast, -0.45 * turn, 0.12, 1), elbow: [-0.6, -0.9, -0.2] }, 0.35 + 0.65 * turn);
+      hold(a, 'R', { at: spot(breast, -0.2 - 0.1 * turn, 0.17 + 0.02 * turn, 0.26 + 0.06 * turn), palm: way(breast, 0.5, 1, 0.1), along: way(breast, -0.45 * turn, 0.12, 1) }, 0.35 + 0.65 * turn);
       const f = me();
       f.place.position.set(-0.82, 0, -4.35);
       f.place.rotation.set(0, -2.2, 0);
@@ -244,7 +245,7 @@ export function readingRoom(): FilmSet {
         lookAt(f, -1.5 + 1.5 * look, -9 + 27 * look, -60, 0.95);
         alive(f, m.time, 1, { breath: 1.25 });
         f.hands.R.shape('rests');
-        hold(f, 'R', { at: [0.78, 1.163, BACK + 0.07], palm: [0, -1, 0.05], along: [-0.18, -0.06, -1] });
+        hold(f, 'R', { at: [0.78, 1.163, BACK + 0.07], palm: [0, -1, 0.05], along: [-0.18, -0.06, -1], on: WINDOWS[1].sill });
         return;
       }
       setLamp(-0.62, 0.6, 1.0 * (1 - m.k('own')));
@@ -322,7 +323,7 @@ export function readingRoom(): FilmSet {
       a.hands.R.shape('clasp');
       leanTo(a, [['L', spot(lap, 0.06, 0.13, 0.25)], ['R', spot(lap, -0.04, 0.14, 0.29)]]);
       hold(a, 'L', { at: spot(lap, 0.03, 0.13, 0.25), palm: way(lap, -0.3, -0.2, -1), along: way(lap, -1, -0.35, 0.1) });
-      hold(a, 'R', { at: spot(lap, -0.01, 0.14, 0.295), palm: way(lap, 0.2, -0.3, -1), along: way(lap, 1, -0.4, 0) });
+      hold(a, 'R', { at: spot(lap, -0.01, 0.145, 0.314), palm: way(lap, 0.2, -0.3, -1), along: way(lap, 1, -0.4, 0) });
     },
     /** Rested, and with company: what the investigator's shadow does while Armitage looks out of the window. */
     rested(m) {
@@ -341,15 +342,16 @@ export function readingRoom(): FilmSet {
       if (up) stand(f, m.time, { weight: 0.8, seed: 1 });
       else {
         const look = m.k('look');
-        sit(f, m.time, { height: 0.475, lean: 0.24 - 0.14 * look, feet: [[-0.2, 0.52], [0.1, 0.32]] });
+        sit(f, m.time, { height: 0.475, lean: 0.24 - 0.14 * look, feet: [[-0.2, 0.52], [0.1, 0.46]] });
         lean(f.f.torso, [0, 0.07, -0.07], 1); // (the weight on the one hand, that lies on the bench beside them)
         lean(f.f.head, [0.3 * (1 - look), 0, 0.05], 1);
         lookAt(f, m.shot ? -0.6 : 0.6, m.shot ? 1.5 : 1.45, m.shot ? -6 : 6, m.shot ? 0.8 : look);
-        onThigh(f, 'R', 0.7 + 0.06 * look);
+        alive(f, m.time, 1);
+        onThigh(f, 'R', 0.7 + 0.06 * look, 1, 0.15);
         f.hands.L.shape('flat', 'rests', 0.6);
-        hold(f, 'L', { at: spot(f.place, 0.33, 0.502, -0.02), palm: [0, -1, 0], along: way(f.place, 0.5, 0, 1) });
+        hold(f, 'L', { at: spot(f.place, 0.33, 0.502, -0.02), palm: [0, -1, 0], along: way(f.place, 0.5, 0, 1), on: 0.488 });
       }
-      alive(f, m.time, 1);
+      if (up) alive(f, m.time, 1);
       (shade ??= wrongShadow(f.f)).stir(m.time, m.k('shadow'));
       const a = armitage();
       a.place.position.set(0.12, 0, -6.7);
@@ -360,8 +362,8 @@ export function readingRoom(): FilmSet {
       const small = a.f.torso; // the hands clasped behind him
       a.hands.L.shape('clasp');
       a.hands.R.shape('loose');
-      hold(a, 'R', { at: spot(small, 0.0, 0.07, -0.18), palm: way(small, 0.1, 0.1, -1), along: way(small, 0.9, -0.5, 0), wrist: 0.6 });
-      hold(a, 'L', { at: spot(small, -0.03, 0.09, -0.215), palm: way(small, 0, 0, 1), along: way(small, -0.9, -0.5, 0), wrist: 0.6 });
+      hold(a, 'R', { at: spot(small, 0.0, 0.185, -0.19), palm: way(small, 0.1, 0.1, -1), along: way(small, 0.9, -0.5, 0), wrist: 0.6 });
+      hold(a, 'L', { at: spot(small, -0.03, 0.15, -0.262), palm: way(small, -0.1, 0.1, -1), along: way(small, -0.9, -0.5, 0), wrist: 0.6 });
     },
   };
 

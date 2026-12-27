@@ -9,6 +9,7 @@ import type { V3 } from '../../data/film';
 import type { Actor } from './filmCast';
 import type { Grip, Side } from './filmHands';
 import { elbowOf, shoulderOf } from './filmArm';
+import { DOWN as DOWN_THE_ARM, girthOf, sleeveOf, type Girth } from './girth';
 import { track } from './filmMotion';
 
 export type { V3 };
@@ -60,6 +61,8 @@ export interface Hold {
   along?: V3 | THREE.Vector3;
   /** Where the elbow is wanted, if not where it falls by itself (filmArm.ts), in the chest's frame, for a right arm (a left one's is its mirror). */
   elbow?: V3;
+  /** How high what it is laid on lies, in the world: the lowest of its fingers or its palm comes down on that, and `at` says where over it. */
+  on?: number;
   /** The most the wrist bends out of the forearm's line, to the palm or the back, radians; to a side it goes half as far. */
   wrist?: number;
 }
@@ -93,6 +96,8 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 /** Brings a hand to a thing and closes the wrist on it, by `k` from where the pose has them. Its fingers' shape must have been laid. */
 export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   if (k <= 0) return;
+  if (a.hangs) a.hangs[side] = false;
+  if (a.laps) a.laps[side] = undefined;
   const f = a.f;
   const [arm, elbow, hand] = side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL];
   const s = side === 'R' ? 1 : -1;
@@ -104,26 +109,46 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   parent.matrixWorld.decompose(at0, turn, size);
   const home = turn.clone().invert();
   const into = (v: V3 | THREE.Vector3): THREE.Vector3 => vec(v).applyQuaternion(home).normalize();
-  const at = parent.worldToLocal(vec(h.at)).sub(arm.position);
+  const girth = girthOf(a);
+  const lies = (h.by ?? 'palm') === 'palm'; // (what is held by the fingers' ends stays where it is)
+  const place = lies ? laidOn(girth, vec(h.at), vec(h.palm)) : vec(h.at);
+  const at = parent.worldToLocal(place.clone()).sub(arm.position);
   const [palm, along] = [into(h.palm), h.along && into(h.along)];
   const grip = a.hands[side].at(h.by ?? 'palm');
   const [upper, fore] = [elbow.position.length(), hand.position.length()];
   const most = h.wrist ?? WRIST;
   const wanted = h.elbow && way(chest, h.elbow[0] * s, h.elbow[1], h.elbow[2]).applyQuaternion(home).normalize();
   const axes = { down: into([0, -1, 0]), back: way(chest, 0, 0, -1).applyQuaternion(home), out: way(chest, -s, 0, 0).applyQuaternion(home) };
-  const ribs = a.coat ? RIBS.coat : RIBS.suit;
+  /** How deep a place of the arm would be in their own trunk. */
+  const trunk = (p: THREE.Vector3): number => girth(parent.localToWorld(AT.copy(p).add(arm.position))) / a.place.scale.x;
+  const sleeve = sleeveOf(a);
   const { table } = a;
+  const thick = Math.max(SLEEVE, sleeve[0]);
   /** How deep a place of the arm would be in the table before them. */
   const inTable = table && ((p: THREE.Vector3): number => {
     const { x, y, z } = parent.localToWorld(p.add(arm.position));
-    return Math.max(0, Math.min(table.top + SLEEVE - y, x - table.x[0], table.x[1] - x, z - table.z[0] + SLEEVE, table.z[1] - z));
+    return Math.max(0, Math.min(table.top + thick - y, x - table.x[0], table.x[1] - x, z - table.z[0] + thick, table.z[1] - z));
   });
   /** Where the elbow falls with the wrist there. */
-  const falls = (to: THREE.Vector3): THREE.Vector3 => elbowOf({ to, upper, fore, palm, along, ...axes, ribs, within: inTable }, wanted);
+  const falls = (to: THREE.Vector3): THREE.Vector3 => elbowOf({ to, upper, fore, palm, along, ...axes, trunk, sleeve, within: inTable }, wanted);
   let pole = falls(at);
   let bent = solve(at, upper, fore, pole, -1);
   const wrist = new THREE.Quaternion();
-  for (let i = 0; i < 10; i++) { // (where the wrist is hangs on how the hand lies, and how it lies on where the wrist is)
+  const all = a.hands[side].places();
+  /** Brings the hand to where none of it is in what it lies on, nor in themselves. */
+  const clears = (to: THREE.Vector3): void => {
+    let [low, most] = [1e9, 0];
+    for (const [p, thick] of all) {
+      const q = parent.localToWorld(AT.copy(p).applyQuaternion(wrist).add(to).add(arm.position));
+      low = Math.min(low, q.y - thick);
+      const deep = girth(q, OUT) + thick;
+      if (deep > most) [most] = [deep, AWAY.copy(OUT)];
+    }
+    if (most > 0) place.addScaledVector(AWAY, Math.min(0.06, most));
+    if (h.on !== undefined) place.y += h.on - low;
+    at.copy(parent.worldToLocal(AT.copy(place))).sub(arm.position);
+  };
+  for (let i = 0; i < 12; i++) { // (where the wrist is hangs on how the hand lies, and how it lies on where the wrist is)
     const lies = along ? within(bent.along, along, palm, most) : bent.along.clone();
     const y = lies.negate();
     const x = palm.clone().multiplyScalar(s).addScaledVector(y, -palm.dot(y) * s);
@@ -131,8 +156,9 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
     x.normalize();
     wrist.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
     const to = at.clone().sub(grip.clone().applyQuaternion(wrist));
-    if (i === 1 || i === 4) pole = falls(to);
+    if (i === 1 || i === 4 || i === 7) pole = falls(to);
     bent = solve(to, upper, fore, pole, -1);
+    if (lies && (i === 2 || i === 5 || i === 8)) clears(to);
   }
   const local = bent.upper.clone().multiply(bent.lower).invert().multiply(wrist);
   if (f.character !== 'player') { // the roll of an upper arm about its own length is given to the elbow, but for a third of it: a sleeve sewn to the shoulder would be wrung by it (his are swung, not rolled: playerHands.ts)
@@ -146,12 +172,46 @@ export function hold(a: Actor, side: Side, h: Hold, k = 1): void {
   elbow.quaternion.slerp(bent.lower, k);
   hand.quaternion.slerp(local, k);
   roll(a, side);
-  if (import.meta.env.DEV && k > 0.98) told(a, side, h);
+  if (import.meta.env.DEV && k > 0.98) told(a, side, { ...h, at: place });
 }
 
 const SLEEVE = 0.052; // metres: half of what an elbow in its sleeve is through
-/** Half of what stands between a shoulder's line and the middle, and how broad and deep that is, metres: a man in a suit, and one in a greatcoat. */
-const RIBS = { suit: [0.19, 0.2, 0.15], coat: [0.18, 0.235, 0.19] } as const;
+const [AT, OUT, AWAY] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const BACK = 0.03; // metres: from the middle of a palm through to the back of it
+
+/** A hand goes to somebody's own trunk and not into it: the place comes out to where their clothes are, and by a hand's thickness where the back of it is to them. */
+function laidOn(girth: Girth, at: THREE.Vector3, palm: THREE.Vector3): THREE.Vector3 {
+  const deep = girth(at, OUT);
+  const into = deep + 0.004 + BACK * Math.max(0, OUT.dot(palm) / (palm.length() || 1));
+  return into > 0 ? at.addScaledVector(OUT, into) : at;
+}
+
+const [HINGE, REACH] = [new THREE.Vector3(), new THREE.Vector3()];
+const GIVES = 0.006; // metres a sleeve gives, where it lies against the coat
+/** Swings an arm that hangs out from the shoulder until neither its elbow nor what is under it is in the trunk, nor in what is worn on it. */
+export function standsOff(a: Actor, side: Side): void {
+  const [arm, elbow, hand] = side === 'R' ? [a.f.armR, a.f.elbowR, a.f.handR] : [a.f.armL, a.f.elbowL, a.f.handL];
+  const fore = hand.position.length();
+  const girth = girthOf(a);
+  const size = a.place.scale.x;
+  const sleeve = sleeveOf(a);
+  const places = [...DOWN_THE_ARM.map((k, n) => [elbow, k * fore, (sleeve[n] - GIVES) * size] as const), [hand, 0.09, 0.022 * size] as const];
+  for (let i = 0; i < 5; i++) {
+    const from = spot(arm, 0, 0, 0);
+    let most = 0;
+    for (const [joint, down, thick] of places) {
+      const p = spot(joint, 0, -down, 0);
+      const deep = girth(p, OUT) + thick;
+      REACH.copy(p).sub(from);
+      if (deep <= 0 || deep / REACH.length() <= most) continue;
+      most = deep / REACH.length();
+      HINGE.crossVectors(REACH, OUT).normalize();
+    }
+    if (most < 0.003) return;
+    const home = arm.parent!.getWorldQuaternion(new THREE.Quaternion()).invert();
+    arm.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(HINGE.applyQuaternion(home), Math.min(0.2, most)));
+  }
+}
 
 /** The shoulder goes with the hand, by `k`. */
 function shouldered(a: Actor, side: Side, h: Hold, k: number): void {
@@ -222,7 +282,7 @@ function told(a: Actor, side: Side, h: Hold): void {
   const [arm, elbow, hand] = side === 'R' ? [a.f.armR, a.f.elbowR, a.f.handR] : [a.f.armL, a.f.elbowL, a.f.handL];
   const mm = (m: number): number => Math.round(m * 1000);
   const far = arm.getWorldPosition(new THREE.Vector3()).distanceTo(vec(h.at));
-  console.warn(`film: ${a.f.character} ${side} is ${mm(off)} mm from what it holds (that is ${mm(far)} from a shoulder with an arm of ${mm(elbow.position.length() + hand.position.length())})`);
+  console.warn(`film: ${a.place.userData.actor.who} ${side} is ${mm(off)} mm from what it holds (that is ${mm(far)} from a shoulder with an arm of ${mm(elbow.position.length() + hand.position.length())})`);
 }
 
 /** Half of a wrist's turn goes into the forearm (the investigator's own sleeves see to it themselves: playerHands.ts). */
@@ -251,13 +311,16 @@ export function plant(a: Actor, side: Side, x: number, y: number, z: number, out
   }
   const back = chain.clone().invert();
   const turned = new THREE.Quaternion().setFromRotationMatrix(back);
-  const to = new THREE.Vector3(x, y + f.ankle + 0.1 * Math.sin(heel), z).applyMatrix4(back).sub(leg.position);
+  const toe = side === 'R' ? f.toeR : f.toeL; // (with a joint there the foot goes up from its ball, and without from the end of the shoe)
+  const up = heel > 0 ? (toe ? 0.105 : 0.205) * Math.sin(heel) - f.ankle * (1 - Math.cos(heel)) : 0.055 * Math.sin(-heel);
+  const to = new THREE.Vector3(x, y + f.ankle + up, z).applyMatrix4(back).sub(leg.position);
   const pole = new THREE.Vector3(knee[0] * s + s * Math.sin(out) * 0.8, knee[1], knee[2]).applyQuaternion(turned);
   const bent = solve(to, shin.position.length(), foot.position.length(), pole, 1);
   leg.quaternion.copy(bent.upper);
   shin.quaternion.copy(bent.lower);
   const flat = turned.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(heel, s * out, 0, 'YXZ')));
   foot.quaternion.copy(bent.upper.clone().multiply(bent.lower).invert().multiply(flat));
+  toe?.rotation.set(-Math.max(0, heel), 0, 0);
 }
 
 const [P, Q, S] = [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
