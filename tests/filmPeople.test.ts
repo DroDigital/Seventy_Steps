@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { KEEP, OPENING_CAST } from '../src/data/demoContent';
 import { npcLook } from '../src/data/npcLooks';
+import { forgetBodies } from '../src/render/film/bodies';
 import { actor, type Actor } from '../src/render/film/filmCast';
 import { alive } from '../src/render/film/filmLife';
 import { emptyHanded } from '../src/render/film/filmCast';
@@ -68,6 +69,7 @@ describe('the people of the films', () => {
   });
 
   it('lets go of a person’s own page and joints with the set, and keeps what the sets share', () => {
+    forgetBodies(); // (whoever comes a second time wears the page of the first: bodies.ts)
     const a = actor('peaslee');
     const own = a.f.skin!.mesh.material as THREE.ShaderMaterial;
     const shared = matter('cloth');

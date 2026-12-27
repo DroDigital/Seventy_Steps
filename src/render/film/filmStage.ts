@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { lensOf, shotAt, type Film, type FilmJoin, type FilmScene, type SetId, type V3 } from '../../data/film';
+import { clockAt, lensOf, shotAt, type Film, type FilmJoin, type FilmScene, type SetId, type V3 } from '../../data/film';
 import { FILM_DETAIL, FILM_SHADOWS } from '../../data/filmStock';
 import { RENDER } from '../../data/tuning';
 import { allEffectsOn, computeFx } from '../fx';
@@ -18,6 +18,8 @@ import { castSilhouettes } from '../silhouetteCasters';
 import { updateWorldUniforms, worldUniforms } from '../worldMaterial';
 import { finePictures } from './fine';
 import { bringHands } from './handModel';
+import { laidAt } from './clothTrack';
+import { bringLaid } from './laid';
 import { createFilmAround } from './filmAround';
 import { createFilmFinish } from './filmFinish';
 import { createFilmGround } from './filmGround';
@@ -27,6 +29,7 @@ import { cleanSlate } from './filmSlate';
 import { bringMoves } from './moves';
 import { bringProps, type PropName } from './propModel';
 import { letGo } from './setKit';
+import { forgetBodies } from './bodies';
 
 /** How each set is built, and what is waited for before it is (propModel.ts). */
 export type SetMakers = Readonly<Partial<Record<SetId, { make(): FilmSet; things?: readonly PropName[]; bodies?: readonly string[] }>>>; // (`bodies`: the game's creatures who are in it)
@@ -43,8 +46,8 @@ export interface Ending {
 export interface FilmStage {
   /** Builds the sets of a film, a set to a frame, and readies what draws them. */
   prepare(film: Film, made?: (share: number) => Promise<void>): Promise<void>;
-  /** Draws a scene as it is `t` seconds in. `time`: a clock that runs on through the film; `unrest`: the share of the hand's sway in the lens; `ending`: the one it comes in over. */
-  draw(scene: FilmScene, t: number, time: number, unrest?: number, ending?: Ending | null): void;
+  /** Draws a scene as it is `t` seconds in. `unrest`: the share of the hand's sway in the lens; `ending`: the one it comes in over. */
+  draw(scene: FilmScene, t: number, unrest?: number, ending?: Ending | null): void;
   /** The world's own picture again. */
   end(): void;
 }
@@ -72,7 +75,8 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
   const lamps = createFilmLamps();
   const ground = createFilmGround();
   /** What is kept from frame to frame of a scene that is on: two, since one may come in over another. */
-  const views = [0, 1].map(() => ({ around: createFilmAround(), scene: '', cut: '', at: 0 }));
+  const views = [0, 1].map(() => ({ around: createFilmAround(), scene: '', cut: '', at: 0, used: 0 }));
+  let frames = 0;
   const finish = createFilmFinish(ground);
   const sets = new Map<SetId, { set: FilmSet; scene: THREE.Scene }>();
   const enabled = allEffectsOn();
@@ -116,16 +120,17 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
     };
   };
 
-  const paint = (scene: FilmScene, t: number, time: number, unrest: number, alone: boolean): void => {
+  const paint = (scene: FilmScene, t: number, unrest: number, alone: boolean): void => {
+    const time = clockAt(t);
     const { index } = shotAt(scene, t);
     const { set, scene: root } = setOf(scene.shots[index].set ?? scene.set);
     const cut = `${scene.id}:${index}`;
-    const view = views.find((v) => v.scene === scene.id) ?? views.reduce((a, b) => (b.at < a.at ? b : a));
+    const view = views.find((v) => v.scene === scene.id) ?? views.reduce((a, b) => (b.used < a.used ? b : a));
     const fresh = cut !== view.cut || time < view.at || time - view.at > 0.5; // (a cut, or somewhere else in the film)
     const dt = fresh || !alone ? 1 : Math.min(0.1, time - view.at); // (the shadows are there at once then)
-    [view.scene, view.cut, view.at] = [scene.id, cut, time];
-    set.tick(momentOf(scene, t, time, dt, index));
-    set.cast?.dress(time, !set.windy);
+    [view.scene, view.cut, view.at, view.used] = [scene.id, cut, time, ++frames];
+    set.tick(momentOf(scene, t, dt, index));
+    set.cast?.dress(time, !set.windy, laidAt(scene.id, t));
     const lens = lensOf(scene, t, unrest);
     camera.position.set(...lens.eye);
     camera.up.set(Math.sin((lens.roll * Math.PI) / 180), Math.cos((lens.roll * Math.PI) / 180), 0);
@@ -162,13 +167,13 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
   const stage: FilmStage = {
     async prepare(film, made = () => Promise.resolve()) {
       const ids = [...new Set(film.scenes.flatMap((s) => [s.set, ...s.shots.map((shot) => shot.set ?? s.set)]))];
-      await Promise.all([bringHands(), bringMoves(), bringProps(ids.flatMap((id) => makers[id]?.things ?? [])), loadCreatureModels(ids.flatMap((id) => makers[id]?.bodies ?? []))]); // (whoever stands in a set is built with hands, and it with its things)
+      await Promise.all([bringHands(), bringMoves(), bringLaid(film.scenes.map((s) => s.id)), bringProps(ids.flatMap((id) => makers[id]?.things ?? [])), loadCreatureModels(ids.flatMap((id) => makers[id]?.bodies ?? []))]); // (whoever stands in a set is built with hands, and it with its things)
       for (const [i, id] of ids.entries()) {
         const { set, scene } = setOf(id);
         for (const s of film.scenes) { // whoever any of its shots asks for is made now, and not on their cue
           let t = 0;
           for (const [shot, { dur, set: its }] of s.shots.entries()) {
-            if ((its ?? s.set) === id) set.tick(momentOf(s, t, t, 0, shot));
+            if ((its ?? s.set) === id) set.tick(momentOf(s, t, 0, shot));
             t += dur;
           }
         }
@@ -178,16 +183,16 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
       }
       await finePictures();
     },
-    draw(scene, t, time, unrest = 1, ending = null) {
+    draw(scene, t, unrest = 1, ending = null) {
       begin();
       if (ending && !(ending.still && kept === ending.scene.id)) {
         finish.lay('kept');
-        paint(ending.scene, ending.t, time, unrest, false);
+        paint(ending.scene, ending.t, unrest, false);
         kept = ending.scene.id;
       }
       finish.lay(ending && { join: ending.join, k: ending.k });
       if (!ending) kept = '';
-      paint(scene, t, time, unrest, !ending);
+      paint(scene, t, unrest, !ending);
     },
     end() {
       restore?.();
@@ -198,6 +203,7 @@ export function createFilmStage(pipeline: Pipeline, makers: SetMakers, printed =
         set.dispose();
       }
       sets.clear();
+      forgetBodies();
       finish.dispose();
       ground.dispose();
       for (const v of views) v.around.dispose();

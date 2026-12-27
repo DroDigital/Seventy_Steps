@@ -1,25 +1,27 @@
 /**
  * The sleeves of the people of the films (2026-12-25): a lent hand (filmHands.ts) comes out of a sleeve that was painted closed about another one, and what is
- * left of that one's edge is torn. So the sleeve ends in a turned-up end of its own cloth, as wide as it is there, and out of that comes a shirt's
- * cuff. Both turn with the forearm and not with the hand, and hang from it (drape.ts). The investigator's coat has an end of its own; what was missing in it was the shirt.
- * Render only.
+ * left of that one's edge is torn. So the sleeve ends in a turned-up end of its own cloth, as wide as it is there, and out of that comes a shirt's sleeve (2026-12-27: a whole one, and
+ * the turned-up end is sewn on: it is a part of the skin and painted with the sleeve's own spot of its page, or it was another cloth in another light). Both turn with the forearm and not
+ * with the hand, and hang from it (drape.ts). The investigator's coat has an end of its own; what was missing in it was the shirt. Render only.
  */
 
 import * as THREE from 'three';
 import { boundTo, figureMeshes } from '../figureModels';
+import { hanging } from './armsOut';
 import type { Figure } from '../figures';
 import type { Rgb } from '../palette';
-import { drape, type Falls } from './drape';
+import { drape } from './drape';
 import type { Hand } from './filmHands';
 import { cutAway } from './finer';
-import { paintedTone } from './redress';
+import { lightOf, repaint, wholeOf } from './redress';
 import { casts, matter } from './setKit';
+import { sleeveSpot } from './woollen';
 
-const SHIRT = { along: [[0.029, 0.0365]], cloth: 0.0016, from: 0.014, to: 0.075, crease: 0.0009, flare: 0.04 } as const; // a cuff, buttoned: a finger goes in it, no more
+const SHIRT = { along: [[0.03, 0.0372], [0.0325, 0.0385], [0.036, 0.041]], cloth: 0.0016, from: 0.01, to: 0.2, crease: 0.0009, flare: 0.03 } as const; // buttoned at the wrist: a finger goes in it, no more; and up there no wider than the arm the coat's sleeve lies on (tools/film_lay.page.js THICK)
 const GLOVED = { along: [[0.0262, 0.0332], [0.02, 0.021]], cloth: 0.0018, from: 0.036, to: 0.13, crease: 0.0011, flare: 0.02 } as const; // his, over the ends of his gloves and as far up the coat's sleeve as anyone sees
-const HEM = { cloth: 0.0032, from: 0.016, to: 0.12, over: 0.0052, crease: 0.0019, flare: 0.03 };
+export const HEM = { cloth: 0.0032, from: 0.02, to: 0.12, over: 0.0018, crease: 0.0007, flare: 0 };
 const TAKEN = { by: 0.13, from: 0.114, to: 0.15 }; // the old sleeve is taken in by so much under the hem's upper edge, and not at all higher up: the arm turns it another way than it turns the hem
-const WOOL = 1.9; // the hem's tone over the sleeve's painted one: the cloth it is drawn with takes about half away
+const LINEN = { drawn: [0.85, 0.84, 0.81], plain: [0.8, 0.77, 0.7], least: 24 } as const; // the mean of the picture a shirt is drawn with (tools/film/scans.py 'sheeting'); what it is where nobody painted one; and how many texels tell of one
 
 /** The investigator's shirt sleeves, buttoned over the ends of his gloves. */
 export function shirted(hands: Readonly<Record<'R' | 'L', Hand>>, linen: Rgb): void {
@@ -31,13 +33,17 @@ const [LOW, HIGHEST, RINGS, RAYS] = [0.05, HEM.to + 0.004, 5, 48]; // (lower tha
  *  that lies from the wrist. */
 function outline(g: THREE.BufferGeometry, is: (v: number) => boolean, p: THREE.Vector3): (y: number, turn: number) => readonly [x: number, z: number] {
   const index = g.index!.array;
+  const faces: THREE.Vector3[][] = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const face: THREE.Vector3[] = [];
+    for (let k = 0; k < 3 && is(index[i + k]); k++) face.push(p.clone());
+    if (face.length === 3) faces.push(face);
+  }
   const rings = Array.from({ length: RINGS }, (_, r) => {
     const y = LOW + ((HIGHEST - LOW) * r) / (RINGS - 1);
     const cuts: [ax: number, az: number, bx: number, bz: number][] = []; // the faces, cut through at that height
-    for (let i = 0; i < index.length; i += 3) {
-      const face: THREE.Vector3[] = [];
-      for (let k = 0; k < 3 && is(index[i + k]); k++) face.push(p.clone());
-      if (face.length < 3 || Math.min(face[0].y, face[1].y, face[2].y) > y || Math.max(face[0].y, face[1].y, face[2].y) < y) continue;
+    for (const face of faces) {
+      if (Math.min(face[0].y, face[1].y, face[2].y) > y || Math.max(face[0].y, face[1].y, face[2].y) < y) continue;
       const ends = [0, 1, 2].flatMap((k) => {
         const [a, b] = [face[k], face[(k + 1) % 3]];
         if (a.y < y === b.y < y) return [];
@@ -72,24 +78,81 @@ function outline(g: THREE.BufferGeometry, is: (v: number) => boolean, p: THREE.V
   };
 }
 
-/** Ends both sleeves in cloth of their own that hangs and puts a cuff of `linen` in each. `falls`: how far the sleeves themselves do (sleeves.ts); `rests`: the height of a table they lie on. */
-export function cuffed(f: Figure, linen: Rgb, falls: Readonly<Record<'R' | 'L', Falls>>, coat: 'wool' | 'cloth', rests?: number): void {
+/** The linen somebody's shirt was painted, at the throat: what comes out of their sleeves is the same shirt. */
+function linenOf(skin: NonNullable<Figure['skin']>): Rgb {
+  const sum = [0, 0, 0, 0];
+  repaint(skin, (torso) => torso.every((s) => s > 0.4), /^(torso|chest|head)/, (was, x, y, z) => {
+    const [most, least] = [Math.max(...was), Math.min(...was)];
+    if (z < 0.03 || y < 1.25 || y > 1.52 || Math.abs(x) > 0.07 || lightOf(was) < 0.4 || least / most < 0.72) return null;
+    was.forEach((c, k) => (sum[k] += c));
+    sum[3]++;
+    return null;
+  });
+  return (sum[3] < LINEN.least ? LINEN.plain : LINEN.drawn.map((c, k) => Math.min(1, sum[k] / sum[3] / c))) as Rgb;
+}
+
+/** Something to be sewn to a skin: its form, the one spot of the skin's page it wears, and the joint it goes with. */
+interface Sewn {
+  its: THREE.BufferGeometry;
+  spot: readonly [number, number];
+  joint: number;
+}
+/** `g` with their corners and faces too. */
+function sewnOn(g: THREE.BufferGeometry, ends: readonly Sewn[]): THREE.BufferGeometry {
+  const count = g.getAttribute('position').count;
+  const more = ends.reduce((sum, { its }) => sum + its.getAttribute('position').count, 0);
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(g.attributes)) {
+    const was = g.getAttribute(name) as THREE.BufferAttribute;
+    const array = new (was.array.constructor as new (n: number) => THREE.TypedArray)((count + more) * was.itemSize);
+    array.set(was.array.subarray(0, count * was.itemSize) as never);
+    const now = new THREE.BufferAttribute(array, was.itemSize, was.normalized);
+    out.setAttribute(name, now);
+    let v = count;
+    for (const { its, spot, joint } of ends) {
+      const of = its.getAttribute(name);
+      for (let i = 0; i < its.getAttribute('position').count; i++, v++) for (let k = 0; k < was.itemSize; k++) {
+        if (name === 'aSkinIndex') array[v * was.itemSize + k] = joint;
+        else if (name === 'aSkinWeight') array[v * was.itemSize + k] = k ? 0 : wholeOf(was);
+        else now.setComponent(v, k, name === 'uv' ? spot[k] : of && k < of.itemSize ? of.getComponent(i, k) : 0);
+      }
+    }
+  }
+  const [index, faces] = [g.index!.array, ends.map(({ its }) => its.index!.array)];
+  const all = new Uint32Array(faces.reduce((sum, f) => sum + f.length, index.length));
+  all.set(index);
+  let [at, first] = [index.length, count];
+  ends.forEach(({ its }, n) => {
+    for (const v of faces[n]) all[at++] = v + first;
+    first += its.getAttribute('position').count;
+  });
+  out.setIndex(new THREE.BufferAttribute(all, 1));
+  [out.boundingSphere, out.boundingBox] = [g.boundingSphere, g.boundingBox];
+  return out;
+}
+
+/** Ends both sleeves in their own cloth, and puts a shirt's in each, unless they are `bare` under it. `linen`: its colour, if not the one at their throat; `rests`: the height of a table they lie on.
+ *  It gives back from which of the skin's corners on they are what was sewn to it. */
+export function cuffed(f: Figure, bare: boolean, linen?: Rgb, rests?: number): number {
   const skin = f.skin;
-  if (!skin) return;
+  if (!skin) return Infinity;
   f.root.updateMatrixWorld(true);
   const p = new THREE.Vector3();
+  const shirt = linen ?? linenOf(skin);
+  const ends: [its: THREE.BufferGeometry, side: 'R' | 'L', joint: number][] = [];
   for (const [hand, side, seed] of [[f.handR, 'R', 0.7], [f.handL, 'L', 3.2]] as const) {
     const at = skin.names.indexOf(`forearmRoll${side}`);
     if (at < 0) continue;
     const roll = skin.bones[at];
     const wrist = roll.worldToLocal(hand.getWorldPosition(new THREE.Vector3()));
     const bound = boundTo(f, (name) => /^(elbow|forearm|hand|palm)/.test(name) && name.endsWith(side));
-    /** Whether a corner is of this sleeve; where it lies from the wrist is left in `p`. */
+    /** Whether a corner is of this sleeve; if it is, where it lies from the wrist is left in `p`. */
     const sleeve = (g: THREE.BufferGeometry): ((v: number) => boolean) => {
       const [arm, pos] = [bound(g), g.getAttribute('position')];
       return (v) => {
+        if (arm(v) < 0.6) return false;
         p.fromBufferAttribute(pos, v).applyMatrix4(skin.inverseBind[at]).sub(wrist);
-        return arm(v) >= 0.6;
+        return true;
       };
     };
     const finest = skin.mesh.geometry;
@@ -112,14 +175,18 @@ export function cuffed(f: Figure, linen: Rgb, falls: Readonly<Record<'R' | 'L', 
         pos.setXYZ(v, p.x, p.y, p.z);
       }
     }
-    const [thick, wide] = SHIRT.along[0];
-    const least = Math.min(1, ...mouth.map(([x, z]) => Math.hypot(x / thick, z / wide) - (HEM.cloth + SHIRT.cloth + 0.003) / wide)); // (what of it goes into the narrowest of the sleeve)
-    const cuff = casts(drape({ ...SHIRT, along: [[thick * least, wide * least]], rests }, linen, matter('cloth'), seed));
-    const tone = paintedTone(skin, /^(elbow|forearm)/).map((x) => x * WOOL) as unknown as Rgb;
-    const end = casts(drape({ ...HEM, along, about, rests, falls: falls[side], turned: () => 2 * Math.atan2(roll.quaternion.y, roll.quaternion.w), over: SHIRT.cloth + 0.0045 }, tone, matter(coat), seed + 1));
-    for (const o of coat === 'cloth' ? [end] : [cuff, end]) { // (nobody wears a shirt under a nightshirt)
-      o.position.copy(wrist);
-      roll.add(o);
+    if (!bare) {
+      const its = casts(drape({ ...SHIRT, rests }, shirt, matter('cloth'), seed));
+      its.position.copy(wrist);
+      roll.add(its);
     }
+    const end = drape({ ...HEM, along, about, still: true }, [1, 1, 1], matter('cloth'), seed + 1).geometry;
+    end.translate(wrist.x, wrist.y, wrist.z).applyMatrix4(out);
+    const places = end.getAttribute('position');
+    end.setAttribute('aHung', new THREE.Float32BufferAttribute(Array.from({ length: places.count }, (_, v) => hanging(f, side, p.fromBufferAttribute(places, v)).toArray()).flat(), 3));
+    ends.push([end, side, at]);
   }
+  const first = skin.mesh.geometry.getAttribute('position').count;
+  skin.mesh.geometry = sewnOn(skin.mesh.geometry, ends.map(([its, side, joint]) => ({ its, spot: sleeveSpot(skin, side), joint })));
+  return first;
 }

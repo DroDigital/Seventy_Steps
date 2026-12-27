@@ -118,7 +118,7 @@ export function gate(): FilmSet {
     windy: true,
     light,
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       const [gone, swell] = [PACE * m.t, m.k('light')];
       sky.uniforms.uTime.value = m.time;
       sky.uniforms.uSwell.value = swell;

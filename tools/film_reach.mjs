@@ -14,7 +14,7 @@ const found = await page.evaluate(async (only) => {
   const { SETS } = await import('/src/render/film/sets.ts');
   const { shotAt } = await import('/src/data/film.ts');
   const { momentOf } = await import('/src/render/film/filmSet.ts');
-  await Promise.all([(await import('/src/render/film/handModel.ts')).bringHands(), (await import('/src/render/film/moves.ts')).bringMoves(), (await import('/src/render/film/propModel.ts')).bringProps(Object.values(SETS).flatMap((s) => s.things ?? [])), (await import('/src/render/models/modelLoad.ts')).loadCreatureModels(Object.values(SETS).flatMap((s) => s.bodies ?? []))]);
+  await Promise.all([(await import('/src/render/film/handModel.ts')).bringHands(), (await import('/src/render/film/moves.ts')).bringMoves(), (await import('/src/render/film/laid.ts')).bringLaid(Object.values(FILMS).flatMap((f) => f.scenes.map((s) => s.id))), (await import('/src/render/film/propModel.ts')).bringProps(Object.values(SETS).flatMap((s) => s.things ?? [])), (await import('/src/render/models/modelLoad.ts')).loadCreatureModels(Object.values(SETS).flatMap((s) => s.bodies ?? []))]);
   const { strain } = await import('/src/render/film/necks.ts');
   const { wristStrain } = await import('/src/render/film/filmReach.ts');
   const bent = new Map();
@@ -39,7 +39,7 @@ const found = await page.evaluate(async (only) => {
       const id = scene.shots[index].set ?? scene.set;
       if (!sets.has(id)) sets.set(id, SETS[id].make());
       where = `${scene.id} shot ${index}`;
-      sets.get(id).tick(momentOf(scene, at, 10 + at, 0.25, index));
+      sets.get(id).tick(momentOf(scene, at, 0.25, index));
       (function heads(o) {
         if (!o.visible) return;
         if (o.userData.neck && strain(o) > 1) bent.set(where, Math.max(bent.get(where) ?? 0, strain(o)));

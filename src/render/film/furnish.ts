@@ -151,8 +151,8 @@ export function blanketed(size: number, c: Rgb, seed: number, thrown = false): T
   }, (_u, v) => (v > 0.9 ? [0.8, 0.79, 0.76] : c)); // (the sheet turned down over its edge)
 }
 
-/** A book lying open, its spine along z, `w` metres across both pages: its leaves in their two heaps, and the pages it is open at. */
-export function openBook(kit: Kit, p: Place, w = 0.5): void {
+/** A book lying open, its spine along z, `w` metres across both pages: its leaves in their two heaps, and the pages it is open at (`pages` draws them). */
+export function openBook(kit: Kit, p: Place, w = 0.5, pages: (ctx: CanvasRenderingContext2D) => void = printed): void {
   const rise = (x: number): number => 0.016 + 0.034 * Math.sin(Math.min(1, x * 1.7) * Math.PI) ** 0.8 * (1 - x * 0.55) + 0.006 * (1 - x);
   const long = w * 0.68;
   kit.put('leather', p, slab(-w / 2 - 0.012, w / 2 + 0.012, 0, 0.007, -w * 0.355, w * 0.355, [0.22, 0.1, 0.08]));
@@ -171,7 +171,7 @@ export function openBook(kit: Kit, p: Place, w = 0.5): void {
     return [(u - 0.5) * w, rise(x) + 0.0006, (0.5 - v) * long];
   }, [1, 1, 1]);
   const print = drawnOn(placed(page, p), 2048, 2048 * 0.68, w);
-  printed(print.ctx);
+  pages(print.ctx);
   print.changed();
   kit.root.add(print.mesh);
 }

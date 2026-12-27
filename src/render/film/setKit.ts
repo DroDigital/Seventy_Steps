@@ -67,16 +67,16 @@ export type Matter = keyof typeof FINE_OF | keyof typeof PLAIN | keyof typeof SM
 const made = new Map<Matter, THREE.ShaderMaterial>();
 export function matter(m: Matter): THREE.ShaderMaterial {
   let mat = made.get(m);
-  if (!mat) {
-    if (m in PLAIN) mat = filmed(createWorldMaterial(PLAIN[m as keyof typeof PLAIN]));
-    else if (m in SMOOTH) mat = smoothMaterial(...(SMOOTH[m as keyof typeof SMOOTH] as Parameters<typeof smoothMaterial>));
-    else {
-      const [name, more] = FINE_OF[m as keyof typeof FINE_OF] as readonly [FineName, Partial<FineLook>?];
-      mat = fineMaterial(name, OWN_UV.has(m) ? { ...more, metres: 1 } : more);
-    }
-    made.set(m, mat);
-  }
+  if (!mat) made.set(m, (mat = ownMatter(m)));
   return mat;
+}
+
+/** The same, and nobody else's: for what is drawn in a way of its own (filmCloth.ts). */
+export function ownMatter(m: Matter): THREE.ShaderMaterial {
+  if (m in PLAIN) return filmed(createWorldMaterial(PLAIN[m as keyof typeof PLAIN]));
+  if (m in SMOOTH) return smoothMaterial(...(SMOOTH[m as keyof typeof SMOOTH] as Parameters<typeof smoothMaterial>));
+  const [name, more] = FINE_OF[m as keyof typeof FINE_OF] as readonly [FineName, Partial<FineLook>?];
+  return fineMaterial(name, OWN_UV.has(m) ? { ...more, metres: 1 } : more);
 }
 
 /** Those whose pieces say themselves what of the picture they wear (a book its spine, a runner its breadth). */

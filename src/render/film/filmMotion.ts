@@ -13,6 +13,11 @@ export const reach = (x: number): number => {
   const k = Math.min(1, Math.max(0, x));
   return k * k * k * (k * (6 * k - 15) + 10);
 };
+/** From 0 up to 1, half-way, and down to 0 again: a foot lifted and set down. */
+export const over = (x: number): number => {
+  const k = Math.min(1, Math.max(0, x));
+  return 64 * (k * (1 - k)) ** 3;
+};
 /** How far of the way from second `a` to second `b` it is, eased so. */
 export const during = (t: number, a: number, b: number): number => (b <= a ? (t >= a ? 1 : 0) : reach((t - a) / (b - a)));
 

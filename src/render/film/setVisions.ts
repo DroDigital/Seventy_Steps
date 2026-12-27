@@ -49,6 +49,7 @@ export function stair(): FilmSet {
     light,
     floor: -200,
     tick(m) {
+      cast.begin(m);
       crowd.tick(Math.max(0, m.since('stair')) * 1.4);
       lamps[1].power = 5 + Math.sin(m.time * 2.1);
       LIT.forEach((who, i) => {

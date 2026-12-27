@@ -138,7 +138,7 @@ export function ward(): FilmSet {
     cast,
     light,
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       sky.look.uTime.value = m.time;
       const s = sky.look;
       if (m.scene.id === 'woken') { // the morning they wake

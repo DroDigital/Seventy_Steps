@@ -74,7 +74,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
   let stage: FilmStage | null = null;
   let ready: string | null = null; // the film whose sets stand
   let scenes: ReturnType<typeof told>[] = [];
-  let [index, at, clock, last] = [0, 0, 0, 0];
+  let [index, at, last] = [0, 0, 0];
   let done = new Set<unknown>(); // what this scene has said and sounded so far
   let ending: { scene: ReturnType<typeof told>; at: number; done: Set<unknown> } | null = null; // the one before it, until it is over
   let pacing = 0; // seconds a frame has taken of late
@@ -228,7 +228,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
       const roll = (): void => {
         if (!over) return;
         if (passed) return finish('skipped');
-        [rolling, clock, last, pacing] = [true, 0, performance.now(), 0];
+        [rolling, last, pacing] = [true, performance.now(), 0];
         begin(0);
         stir();
       };
@@ -243,7 +243,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
       const now = performance.now();
       const dt = pace.step((now - last) / 1000, voice.speaking);
       wait(pace.waits);
-      [last, clock] = [now, clock + dt];
+      last = now;
       const s = scenes[index];
       const length = lengthOf(s);
       if (leaving) {
@@ -276,7 +276,7 @@ export function createFilmPlayer({ pipeline, engine, theme, calm }: FilmPlayerPa
         }
       }
       pacing += (Math.min(dt, 0.25) - pacing) * 0.06;
-      stage.draw(s, Math.min(at, length), clock, calm() ? 0 : 1, under(dt));
+      stage.draw(s, Math.min(at, length), calm() ? 0 : 1, under(dt));
     },
     lift(seconds = 0) {
       const gone = (): void => void (over || ui.wipe());

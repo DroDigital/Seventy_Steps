@@ -27,5 +27,6 @@ export const PEASLEE: Sleeper = { who: 'peaslee', hatless: true, dressed: true }
 /** A child's share of a man's height. */
 export const CHILD = 0.68;
 const NIGHTSHIRT: Rgb = [0.62, 0.6, 0.55];
+const WASHED = linen(NIGHTSHIRT);
 
-export const sleeper = (s: Sleeper): Actor => actor(s.who, s.dressed ? {} : { worn: linen(NIGHTSHIRT), cuff: NIGHTSHIRT, bare: s.hatless ? undefined : (s.hair ?? [0.3, 0.24, 0.19]) });
+export const sleeper = (s: Sleeper): Actor => actor(s.who, s.dressed ? {} : { worn: WASHED, cuff: NIGHTSHIRT, bare: s.hatless ? undefined : (s.hair ?? [0.3, 0.24, 0.19]) });

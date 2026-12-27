@@ -91,7 +91,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const files = [
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
-    ...['film', 'film/props', 'film/people', 'film/views'].flatMap((dir) => listed(join(pub, dir), /\.(jpg|webp|bin|txt)$/).map((f) => `${dir}/${f}`)), // (what the opening's film is made of: its materials, its things and people, how they move, and the licence of each)
+    ...['film', 'film/props', 'film/people', 'film/views', 'film/laid'].flatMap((dir) => listed(join(pub, dir), /\.(jpg|webp|bin|txt)$/).map((f) => `${dir}/${f}`)), // (what the opening's film is made of: its materials, its things and people, how they move, and the licence of each)
     ...MOUNTS,
     ...plates(pub),
     'RENDERER-LICENSES.txt',

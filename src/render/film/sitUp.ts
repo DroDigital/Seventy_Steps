@@ -21,10 +21,10 @@ export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: num
   const f = lie(a, time, on, seed, true);
   const [first, rise, after] = [ease(up, 0, 0.35), ease(up, 0.12, 0.8), ease(up, 0.72, 1)];
   const back = (-Math.PI / 2) * (1 - rise) - 0.2 * rise + 0.1 * after;
-  f.root.position.set(0, 0, 0);
-  f.root.rotation.set(0, 0, 0);
-  f.body.position.set(0, on + 0.13 - 0.01 * rise, -0.2 * rise);
-  bend(f.body, [back, 0, 0.03 * Math.sin(seed * 5) * rise]);
+  const tall = f.hip * f.root.scale.y; // (it is all of them that turns, as they lay: they are not made as broad as high, and turned at the hips they grew by a tenth at once)
+  f.root.position.set(0, on + 0.13 - 0.01 * rise - tall * Math.cos(back), (f.hip - tall) * (1 - rise) - 0.2 * rise - tall * Math.sin(back));
+  f.root.rotation.set(back, 0, 0);
+  bend(f.body, [0, 0, 0.03 * Math.sin(seed * 5) * rise]);
   const curl = Math.sin(Math.PI * Math.min(1, up * 1.15)) * 0.34;
   bend(f.torso, [curl + 0.16 * after, 0.1 * Math.sin(seed * 3) * curl]);
   bend(f.head, [0.16 + 0.5 * first * (1 - rise) + 0.12 * after, turn * after, 0.08 * Math.sin(seed * 4) * after]);
@@ -34,9 +34,9 @@ export function sitUp(a: Actor, time: number, up: number, on: number, lapAt: num
   const lifted = ease(up, 0.42, 0.72); // the hands leave the bed as the back comes up over them
   for (const [side, s] of [['R', -1], ['L', 1]] as const) {
     const [leg, knee, foot] = legOf(f, side);
-    bend(leg, [-(Math.PI / 2 + back) - 0.03 * rise, 0, s * 0.09]);
-    bend(knee, [0.05 + 0.06 * rise]);
-    bend(foot, [0.8, s * 0.25]);
+    lean(leg, [-(Math.PI / 2 + back) - 0.03 * rise, 0, s * 0.09], first);
+    lean(knee, [0.05 + 0.06 * rise], first);
+    lean(foot, [0.8, s * 0.25], first);
     const beds = (x: number, y: number, z: number): THREE.Vector3 => spot(a.place, x, y, z);
     const flat: V3 = [0, -1, 0];
     a.hands[side].shape('flat', 'loose', after);

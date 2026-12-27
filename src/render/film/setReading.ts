@@ -10,6 +10,7 @@ import type { Figure } from '../figures';
 import { box } from '../meshKit';
 import { actor, armitage as makeArmitage, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
+import { reach } from './filmMotion';
 import { lean, lids, lie, lookAt, onThigh, sit, slump, stand } from './filmPoses';
 import { hold, leanTo, spot, way } from './filmReach';
 import { keyAsh } from './keyAsh';
@@ -66,7 +67,8 @@ export function readingRoom(): FilmSet {
   all.add(kit.root);
   const shades = hall(kit);
   bench(kit);
-  const [found, under] = [island(all), abyss(all)]; // ...the table that stays when it goes, and what is under that
+  const cast = createCast(all);
+  const [found, under] = [island(all), abyss(all, cast)]; // ...the table that stays when it goes, and what is under that
   const clock = longcase(kit);
   clock.root.position.set(2.15, 0, BACK + 0.3);
   const lamp = handLamp(kit);
@@ -85,7 +87,6 @@ export function readingRoom(): FilmSet {
   const key = keyAsh(kit);
   kit.build();
 
-  const cast = createCast(all);
   const me = (): Actor => cast.me();
   const peaslee = (): Actor => cast.on('peaslee', () => actor('peaslee', { table: 0.766 }));
   const armitage = (): Actor => cast.on('armitage', makeArmitage);
@@ -179,7 +180,7 @@ export function readingRoom(): FilmSet {
       setLamp(0, 40, 0);
       lamp.root.visible = false;
       const p = peaslee();
-      p.place.position.set(PEASLEE.x, 0, PEASLEE.z - 0.13);
+      p.place.position.set(PEASLEE.x, 0, PEASLEE.z - 0.34);
       p.table = { top: 0.765, x: [PEASLEE.x - 1.5, PEASLEE.x + 1.5], z: [-5.2, -4] };
       p.place.rotation.set(0, 0, 0);
       slump(p, m.time, { height: 0.5 }, 0.765);
@@ -313,9 +314,13 @@ export function readingRoom(): FilmSet {
       a.place.position.set(1.28 - 0.06, 0, -1.0 + 0.04);
       a.place.rotation.set(0, -0.95, 0);
       sit(a, m.time, { height: 0.48, lean: 0.12, feet: [[-0.14, 0.5], [0.12, 0.34]] });
-      const nod = last ? 1 : 0.35 + 0.35 * Math.sin(Math.floor(days) * 2.4);
+      const night = Math.max(1, Math.round(days)); // the one nearest
+      const gone = reach((days - night + 0.24) / 0.48);
+      /** What is so on each of the days: it goes over in the night between. */
+      const today = (of: (day: number) => number): number => of(night - 1) + (of(night) - of(night - 1)) * gone;
+      const nod = last ? 1 : today((d) => 0.35 + 0.35 * Math.sin(d * 2.4));
       lean(a.f.torso, [0.17 + 0.12 * nod, 0.05, 0.05 * nod], 1);
-      lean(a.f.head, [0.22 + 0.36 * nod, 0.12 * Math.sin(Math.floor(days) * 1.7), 0.12 * nod], 1);
+      lean(a.f.head, [0.22 + 0.36 * nod, 0.12 * today((d) => Math.sin(d * 1.7)), 0.12 * nod], 1);
       lids(a, last ? 1 : 0.3);
       alive(a, m.time, 2, { breath: last ? 1.6 : 1, head: last ? 0.2 : 1 });
       const lap = a.f.body; // his hands folded in his lap
@@ -372,7 +377,7 @@ export function readingRoom(): FilmSet {
     cast,
     light,
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       unfill();
       seat.visible = left.root.visible = false;
       key.hide();

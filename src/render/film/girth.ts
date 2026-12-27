@@ -5,6 +5,7 @@
  */
 
 import * as THREE from 'three';
+import type { Figure } from '../figures';
 import type { Actor } from './filmCast';
 
 /** Its outline as it rests: in rows up from `LOW`, each the way round it from the front, over the left side. */
@@ -21,8 +22,8 @@ const [ROWS, ROUND, LOW, STEP] = [38, 36, 0.42, 0.03];
 const OF_TRUNK = /^(body|torso|chest|scarf|coat|skirt|satchel|holster)/;
 const FINE = 0.012; // metres between the places of a face that are measured
 
-function outlineOf(a: Actor): Outline {
-  const { names, mesh } = a.f.skin!;
+function outlineOf(skin: NonNullable<Figure['skin']>): Outline {
+  const { names, mesh } = skin;
   const g = mesh.geometry;
   const [pos, joint, weight] = ['position', 'aSkinIndex', 'aSkinWeight'].map((n) => g.getAttribute(n));
   const index = g.index;
@@ -47,7 +48,7 @@ function outlineOf(a: Actor): Outline {
   }
   const middle = (front + back) / 2;
   // the sleeve: how far most of it is from the forearm's bone
-  const place = (name: string): THREE.Vector3 => new THREE.Vector3().setFromMatrixPosition(a.f.skin!.inverseBind[names.indexOf(name)].clone().invert());
+  const place = (name: string): THREE.Vector3 => new THREE.Vector3().setFromMatrixPosition(skin.inverseBind[names.indexOf(name)].clone().invert());
   const [elbow, wrist] = [place('elbowR'), place('handR')];
   const long = wrist.clone().sub(elbow);
   const thick: number[][] = DOWN.map(() => []);
@@ -107,12 +108,11 @@ function evened(far: Float32Array): Float32Array {
 }
 
 const outlines = new Map<string, Outline>();
-const known = (a: Actor): Outline => {
-  const { who } = a.place.userData.actor as { who: string };
-  let o = outlines.get(who);
-  if (!o) outlines.set(who, (o = outlineOf(a)));
-  return o;
-};
+/** Measures somebody, once: while they are whole (one whose own arm is all that is seen of them has a trunk as well, and keeps it out of it). */
+export function measured(who: string, f: Figure): void {
+  if (f.skin && !outlines.has(who)) outlines.set(who, outlineOf(f.skin));
+}
+const known = (a: Actor): Outline => outlines.get((a.place.userData.actor as { who: string }).who)!;
 
 /** How thick somebody's sleeve is at each of `DOWN`: metres from its bone. */
 export const sleeveOf = (a: Actor): readonly number[] => known(a).sleeve;

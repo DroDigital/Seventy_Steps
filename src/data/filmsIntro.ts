@@ -52,8 +52,8 @@ const LIBRARY: FilmScene = {
   marks: { flick: [V + 4.7, V + 5.15], gone: [V + 5.0, V + 5.0], look: [V + 9.2, V + 10.4] },
   shots: [
     { dur: V + 3.9, eye: [-1.5, 1.95, -2.2], eyeTo: [-2.35, 1.42, -3.25], at: [-3.4, 0.9, -5.0], atTo: [-3.6, 0.9, -5.05], fov: 40, fovTo: 34 },
-    { dur: 1.1, eye: [-3.62, 2.5, -3.6], eyeTo: [-3.6, 2.75, -3.55], at: [-3.6, 0.8, -4.95], fov: 44, roll: -3, rollTo: -2 },
-    { dur: 3.9, eye: [-3.6, 2.75, -3.55], eyeTo: [-3.4, 7.4, -2.7], at: [-3.6, 0.8, -4.95], atTo: [-3.6, 0.0, -4.9], fov: 44, fovTo: 56, roll: -2, rollTo: 16, ease: 'gather' },
+    { dur: 1.1, eye: [-3.8, 2.5, -6.55], eyeTo: [-3.75, 2.75, -6.3], at: [-3.62, 0.78, -4.75], fov: 44, roll: 3, rollTo: 2 }, // (from behind him and over him, as he would see it: the sign on the open page stands upright over his head)
+    { dur: 3.9, eye: [-3.75, 2.75, -6.3], eyeTo: [-3.9, 7.4, -7.1], at: [-3.62, 0.78, -4.75], atTo: [-3.65, 0.0, -4.7], fov: 44, fovTo: 56, roll: 2, rollTo: -16, ease: 'gather' },
     { dur: 3.4, eye: [-0.1, 1.42, -2.45], eyeTo: [-0.25, 1.46, -2.75], at: [-1.55, 1.42, -5.0], atTo: [-1.45, 1.46, -4.9], fov: 36 },
   ],
   score: [{ at: 0, level: 0.25, tone: 1400, secs: 1.4 }, { at: V + 4.95, level: 0.53, tone: 2200, secs: 0.3 }, { at: V + 8.9, level: 0.11, tone: 900, secs: 0.12 }, { at: V + 10, level: 0.25, tone: 1500, secs: 2.4 }],
@@ -65,7 +65,7 @@ const DESK: FilmScene = {
   words: [{ at: V, hold: 6.8, from: 0, to: 1 }, { at: V + 7.85, hold: 1.7, from: 1, to: 2 }, { at: V + 10.8, hold: 2.3, from: 2, to: 3 }],
   marks: { draw: [0.9, 6.3], glow: [5.9, 7.4], give: [8, 16.3] }, // (what the hands do from these seconds on is told in setDesk.ts)
   shots: [
-    { dur: V + 5.6, eye: [0.42, 1.2, 0.3], eyeTo: [0.3, 1.08, 0.06], at: [0, 0.79, -0.05], atTo: [-0.02, 0.8, -0.07], fov: 32, fovTo: 27, roll: 4, rollTo: 0 },
+    { dur: V + 5.6, eye: [0.26, 1.36, 0.5], eyeTo: [0.08, 1.17, 0.12], at: [-0.03, 0.84, -0.31], atTo: [-0.005, 0.785, -0.15], fov: 36, fovTo: 29, roll: 3, rollTo: 0 }, // (from before him: the elbow of the hand that draws goes out to his right, and the sign stands upright)
     { dur: 5.0, eye: [-0.56, 1.2, 1.08], eyeTo: [-0.34, 1.12, 0.86], at: [0.12, 1.2, -0.42], atTo: [0.13, 1.12, -0.34], fov: 44, fovTo: 40 },
     { dur: 4.2, eye: [-0.04, 1.2, 1.1], eyeTo: [0.07, 1.12, 0.84], at: [0.1, 1.2, -0.1], atTo: [0.13, 1.147, 0.2], fov: 46, fovTo: 42, ease: 'gather' },
   ],

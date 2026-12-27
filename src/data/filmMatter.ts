@@ -23,6 +23,18 @@ export type GrainName = keyof typeof GRAIN;
 /** How much of its slope, and of its light and dark, lies on the people of the films. */
 export const FIGURE_GRAIN = { skin: [0.32, 0.42], cloth: [0.85, 0.8] } as const;
 
+/**
+ * What two men's clothes are woven of (2026-12-27, asked for: "fitting HQ cloth texture on his and armitages clothing", of "the same or almost the same color"; tools/film/scans.py,
+ * render/film/woollen.ts): the breadth of its picture in metres, and how much of its slope and of its threads' own colours is laid on what was painted there.
+ */
+export const WOOLS = {
+  homespun: { metres: 0.14, slope: 0.7, tone: 0.9 },
+  serge: { metres: 0.2, slope: 0.5, tone: 1 },
+} as const;
+export type WoolName = keyof typeof WOOLS;
+/** Their threads are about a grey of `mean`; how it shines (hardly: what shines is white, and takes a cloth its colour), and how much lighter its nap is where one looks along it. */
+export const WOOL = { mean: 0.47, gloss: [0.03, 4], nap: 0.22 } as const;
+
 export interface FineLook {
   metres: number; // the tile's breadth (materials.py)
   gloss: readonly [strength: number, tight: number, own: number]; // its highlight, and the share of its own colour that keeps (a metal's)

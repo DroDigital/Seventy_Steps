@@ -2,7 +2,7 @@
 
 import type { Cast } from './filmCast';
 import type * as THREE from 'three';
-import { markAt, type FilmScene } from '../../data/film';
+import { clockAt, markAt, type FilmScene } from '../../data/film';
 import type { FilmLight } from './filmLight';
 import type { FilmPane } from './filmPane';
 
@@ -10,7 +10,7 @@ import type { FilmPane } from './filmPane';
 export interface Moment {
   scene: FilmScene;
   t: number; // seconds into the scene
-  time: number; // a clock that never goes back (breath, flames, dust)
+  time: number; // the scene's own clock (breath, flames, dust)
   dt: number;
   shot: number;
   /** How far a mark of the scene has gone, 0 to 1. */
@@ -19,8 +19,8 @@ export interface Moment {
   since(mark: string): number;
 }
 
-export const momentOf = (scene: FilmScene, t: number, time: number, dt: number, shot: number): Moment => ({
-  scene, t, time, dt, shot,
+export const momentOf = (scene: FilmScene, t: number, dt: number, shot: number): Moment => ({
+  scene, t, time: clockAt(t), dt, shot,
   k: (mark) => markAt(scene, mark, t),
   since: (mark) => t - (scene.marks?.[mark]?.[0] ?? 1e4),
 });

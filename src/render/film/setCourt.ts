@@ -67,7 +67,7 @@ export function court(): FilmSet {
     cast,
     light,
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       const to = SUN[Math.min(m.shot, SUN.length - 1)];
       sky.uniforms.uTime.value = 20 + m.t;
       sky.uniforms.uHole.value.set(...to, BROAD);

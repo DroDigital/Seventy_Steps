@@ -23,8 +23,8 @@ import { cases } from './shelves';
 import { createKit, slab } from './setKit';
 
 const TOP = 0.765;
-const INK = { x: 0.33, y: TOP + 0.004, z: 0.36 };
-const PAPER = { w: 0.27, h: 0.36, x: 0, z: 0.03, yaw: -0.07 };
+const INK = { x: -0.31, y: TOP + 0.004, z: 0.12 }; // (by the hand that dips)
+const PAPER = { w: 0.27, h: 0.36, x: 0, z: -0.12, yaw: 0.16 }; // (near him, and turned a little as a right hand has it)
 const SIZE = 0.19 / 1.35; // metres on the sheet to one of the sign's
 
 /** The sign as a pen makes it: the stem, and then each branch out of it, none quite straight. */
@@ -70,7 +70,7 @@ const [WX, WY, WZ] = LAMP.wheel;
 const KNOB: V3 = [DOWN[0] - WX, DOWN[1] + WY, DOWN[2] - WZ]; // (it stands turned half round)
 
 /** Over his right hand's way it is the ends of the thumb and the first finger that are told of: by his side, at the wheel, and then on the table, where he leans on it. */
-const LEANS: HandKey = [5.35, [-0.2, TOP + 0.027, -0.2], [0.1, -0.98, 0.15], [0.2, -0.12, 0.97]];
+const LEANS: HandKey = [5.35, [-0.22, TOP + 0.027, -0.2], [0.1, -0.98, 0.15], [0.2, -0.12, 0.97]];
 const RIGHT = gesture([
   [0.9, [-0.24, TOP + 0.02, -0.6], [0.85, -0.3, -0.2], [0.1, -0.95, 0.3]],
   [1.75, [-0.12, TOP + 0.13, -0.36], [0.62, -0.72, 0.1], [0.3, -0.6, 0.74]],
@@ -98,6 +98,8 @@ const SLOW = track([[-0.5, 0.36, TOP + 0.2, -0.3], [1.9, 0.2, TOP + 0.12, -0.09]
 const BLINKS = [4.42, 6.02, 7.4];
 /** His back over the table: how far it is bent, turned and leant to a side. */
 const BACK = track([[-0.5, 0.1, -0.12, -0.03], [0.7, 0.24, -0.1, 0], [1.6, 0.36, -0.02, 0.02], [2.6, 0.5, 0.05, 0.02], [3.95, 0.5, 0.05, 0.02], [4.8, 0.36, -0.04, 0.03], [6.1, 0.52, -0.14, 0.03], [7.1, 0.52, -0.14, 0.03], [8.8, 0.24, 0, 0]]);
+/** How he draws (2026-12-27, asked for: "his right arm's elbow should be more to his right because then the pose will look way more natural"): the hand turned in from the right, as the forearm it is on comes from there, and the elbow out by the table's edge. */
+export const DRAWS: { swing: number; elbow: V3; firm: number; bent: number; back: number; seat: V3; lamp: [number, number, number] } = { swing: 0.45, elbow: [-1, -0.45, -0.1], firm: 2.5, bent: 0.47, back: -0.79, seat: [0.12, 0, -0.84], lamp: [-0.52, TOP + 0.6, 0.12] };
 /** Where he stands: the last two steps to the table's edge, from beside his chair. */
 const COMES = track([[-1.6, 0.42, -1.02], [0.55, 0.05, -0.73]]);
 const STEPS = 0.62; // seconds to each
@@ -110,9 +112,12 @@ export function desk(): FilmSet {
   kit.lay('polish', slab(-7, 7, 0, 4, -2.75, -2.6, WALNUT));
   cases(kit, { z: -2.6 }, 5, 3.1, 60, WALNUT);
   readingTable(kit, {}, 1.9, 1.05, [0.42, 0.24, 0.14]);
-  kit.lay('baize', slab(-0.42, 0.42, TOP, TOP + 0.004, -0.2, 0.42, [0.34, 0.46, 0.33])); // the blotter
+  kit.lay('baize', slab(-0.42, 0.42, TOP, TOP + 0.004, -0.35, 0.27, [0.34, 0.46, 0.33])); // the blotter
   tableLamp(kit, { x: -0.62, y: TOP, z: -0.2 });
-  chair(kit, { x: -0.34, z: -1.24, yaw: 0.5 }); // (pushed back, as he left it)
+  const seat = createKit(); // his own chair: under him as he draws, and pushed back as he left it
+  chair(seat, { scale: [1.08, 1, 1] });
+  seat.build();
+  kit.root.add(seat.root);
   chair(kit, { x: -0.1, z: 1.26, yaw: Math.PI });
   openBook(kit, { x: 0.68, y: TOP, z: 0.12, yaw: -0.4 }, 0.36);
   let y = TOP;
@@ -166,22 +171,22 @@ export function desk(): FilmSet {
     tip.z -= off * 0.5;
     const seen = [-0.15, 0.05, 0.25, 0.45].map((late) => pointAt(s + late)).reduce((sum, q) => sum.add(q), new THREE.Vector3()).multiplyScalar(0.25); // the eyes a little ahead of the pen
     const [aside, near] = [tip.x - PAPER.x, tip.z - PAPER.z];
-    const bent = 0.36 + 0.1 * near;
-    a.place.position.set(0.02, 0, -0.76); // (bent over the sheet he sits forward)
+    const bent = DRAWS.bent + 0.1 * near;
+    a.place.position.set(0.12, 0, DRAWS.back); // (bent over the sheet he sits forward, and has it before his right half, or the elbow of the hand that draws has no room but across his own ribs)
     sit(a, m.time, { height: 0.52, lean: bent });
     bend(a.f.chest, [0.08]);
     a.f.torso.rotation.y += 0.35 * aside;
-    lookAt(a, seen.x, TOP, seen.z, 0.92, [0.5 * seen.x, TOP, 0.03 + 0.4 * (seen.z - 0.03)]);
+    lookAt(a, seen.x, TOP, seen.z, 0.92, [PAPER.x + 0.5 * (seen.x - PAPER.x), TOP, PAPER.z + 0.4 * (seen.z - PAPER.z)]);
     alive(a, m.time, 2, { hands: 0.2, head: 0.3, back: 0.4 });
     a.hands.R.shape('pen');
     a.hands.L.shape('flat');
-    const keeps: V3 = [0.15 + 0.02 * during(s, 1.5, 2.2), TOP + 0.022, -0.1 + 0.015 * during(s, 1.5, 2.2)]; // the left keeps the sheet
+    const keeps: V3 = [PAPER.x + 0.15 + 0.02 * during(s, 1.5, 2.2), TOP + 0.022, PAPER.z - 0.11 + 0.015 * during(s, 1.5, 2.2)]; // the left keeps the sheet
     leanTo(a, [['R', tip], ['L', keeps]]);
     const { wrist, at, shaft } = a.hands.R;
-    const swing = -1.5 * aside + 0.05 * Math.sin(s * 2.9) * Math.min(1, 1 - off * 12); // (the hand turns with the forearm it is on)
+    const swing = DRAWS.swing - 1.5 * aside + 0.05 * Math.sin(s * 2.9) * Math.min(1, 1 - off * 12); // (the hand turns with the forearm it is on)
     const [cos, sin] = [Math.cos(swing), Math.sin(swing)];
     const round = ([x, up, z]: V3): V3 => [x * cos + z * sin, up, z * cos - x * sin];
-    hold(a, 'R', { at: tip, by: 'nib', palm: round([0.676, -0.63 - 0.6 * near, -0.381]), along: round([0.276, -0.263 + 0.7 * off, 0.924]) }); // the side of the little finger on the sheet, the pen at half a right angle
+    hold(a, 'R', { at: tip, by: 'nib', palm: round([0.676, -0.63 - 0.6 * near, -0.381]), along: round([0.276, -0.263 + 0.7 * off, 0.924]), elbow: DRAWS.elbow, firm: DRAWS.firm }); // the side of the little finger on the sheet, the pen at half a right angle
     wrist.updateWorldMatrix(true, false);
     pen.position.copy(at('nib').applyMatrix4(wrist.matrixWorld)); // (where the hand has it, wherever that is)
     pen.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shaft().transformDirection(wrist.matrixWorld));
@@ -262,12 +267,14 @@ export function desk(): FilmSet {
     cast,
     light,
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       const a = cast.on('armitage', () => armitage(TOP + 0.006));
       a.table = TABLE;
       const drawing = m.shot === 0;
       const s = m.since('give');
       lamp.root.visible = !drawing;
+      seat.root.position.set(drawing ? DRAWS.seat[0] : -0.34, 0, drawing ? DRAWS.seat[2] : -1.24);
+      seat.root.rotation.y = drawing ? 0 : 0.5;
       if (drawing) draws(a, m);
       else {
         sheet.show(1);
@@ -279,7 +286,7 @@ export function desk(): FilmSet {
       lamps[1].at = [f.x, f.y + 0.02, f.z];
       lamps[1].flame = { tall: 0.018 + 0.026 * wick, form: 'wick', at: [f.x, f.y, f.z] };
       lamps[1].power = drawing ? 0 : 0.1 + 0.95 * wick;
-      lamps[0].at = drawing ? [-0.64, TOP + 0.46, 0.08] : [-0.62, TOP + 0.3, -0.2]; // (over his writing it is drawn nearer, or his own sleeve would lie across the page)
+      lamps[0].at = drawing ? DRAWS.lamp : [-0.62, TOP + 0.3, -0.2]; // (over his writing it is drawn nearer, or his own sleeve would lie across the page)
       lamps[0].power = 1 - 0.5 * during(s, 2.6, 6);
     },
     dispose: () => kit.dispose(),

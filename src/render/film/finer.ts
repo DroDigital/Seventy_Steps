@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { figureMeshes } from '../figureModels';
 import type { Figure } from '../figures';
+import { placesOf } from './places';
 
 const ROUND = 0.62; // how far toward the round
 
@@ -16,15 +17,8 @@ export function finer(g: THREE.BufferGeometry, flat: (v: number) => boolean = ()
   const index = g.index!.array;
   const count = pos.count;
   // one normal for each place, whatever its corners' own are: what an edge is rounded by
-  const placeOf = new Uint32Array(count);
-  const places = new Map<string, number>();
-  for (let v = 0; v < count; v++) {
-    const key = `${Math.round(pos.getX(v) * 2e4)},${Math.round(pos.getY(v) * 2e4)},${Math.round(pos.getZ(v) * 2e4)}`;
-    let at = places.get(key);
-    if (at === undefined) places.set(key, (at = places.size));
-    placeOf[v] = at;
-  }
-  const way = new Float32Array(places.size * 3);
+  const { of: placeOf, first } = placesOf(pos);
+  const way = new Float32Array(first.length * 3);
   for (let v = 0; v < count; v++) for (let k = 0; k < 3; k++) way[placeOf[v] * 3 + k] += nrm.getComponent(v, k);
   for (let i = 0; i < way.length; i += 3) {
     const l = Math.hypot(way[i], way[i + 1], way[i + 2]) || 1;
@@ -70,6 +64,57 @@ export function finer(g: THREE.BufferGeometry, flat: (v: number) => boolean = ()
   return out;
 }
 
+/** `g`, with every edge between two corners that `is` holds for cut until none is longer than `most` metres: what is to fold needs corners to fold at. */
+export function divided(g: THREE.BufferGeometry, is: (v: number) => boolean, most: number): THREE.BufferGeometry {
+  let out = g;
+  const held = Array.from({ length: g.getAttribute('position').count }, (_, v) => is(v));
+  for (let round = 0; round < 5; round++) {
+    const [{ array: p, itemSize: n3, count }, index] = [out.getAttribute('position') as THREE.BufferAttribute, out.index!.array];
+    const cuts = new Map<number, number>();
+    const pairs: Between[] = [];
+    const cut = (a: number, b: number): number => {
+      if (!held[a] || !held[b]) return -1;
+      const [i, j] = [a * n3, b * n3];
+      const [x, y, z] = [p[i] - p[j], p[i + 1] - p[j + 1], p[i + 2] - p[j + 2]];
+      if (x * x + y * y + z * z <= most * most) return -1;
+      const [low, high] = a < b ? [a, b] : [b, a];
+      const key = low * count + high;
+      let m = cuts.get(key);
+      if (m === undefined) {
+        cuts.set(key, (m = count + pairs.length));
+        pairs.push([low, high]);
+      }
+      return m;
+    };
+    const faces: number[] = [];
+    for (let i = 0; i < index.length; i += 3) {
+      const [v0, v1, v2] = [index[i], index[i + 1], index[i + 2]];
+      const [m0, m1, m2] = [cut(v0, v1), cut(v1, v2), cut(v2, v0)];
+      if (m0 < 0 && m1 < 0 && m2 < 0) {
+        faces.push(v0, v1, v2);
+        continue;
+      }
+      const [at, mids] = [[v0, v1, v2], [m0, m1, m2]];
+      const n = mids.filter((m) => m >= 0).length;
+      if (n === 3) faces.push(at[0], mids[0], mids[2], mids[0], at[1], mids[1], mids[2], mids[1], at[2], mids[0], mids[1], mids[2]);
+      else {
+        const s = n === 1 ? mids.findIndex((m) => m >= 0) : (mids.findIndex((m) => m < 0) + 1) % 3; // turned so that the first edge is cut, and of two the second
+        const [a, b, c] = [at[s], at[(s + 1) % 3], at[(s + 2) % 3]];
+        const [ab, bc] = [mids[s], mids[(s + 1) % 3]];
+        if (n === 1) faces.push(a, ab, c, ab, b, c);
+        else faces.push(ab, b, bc, a, ab, bc, a, bc, c);
+      }
+    }
+    if (!pairs.length) break;
+    out = withPoints(out, pairs);
+    out.setIndex(faces);
+    for (let i = 0; i < pairs.length; i++) held.push(true);
+  }
+  out.boundingSphere = g.boundingSphere;
+  out.boundingBox = g.boundingBox;
+  return out;
+}
+
 /** Cuts away of a figure's forms all that `keep` is below nought for, through its faces, so that the edge left is a clean one. */
 export function cutAway(f: Figure, keep: (g: THREE.BufferGeometry) => (v: number) => number): void {
   for (const o of figureMeshes(f)) {
@@ -92,6 +137,10 @@ export function cutAway(f: Figure, keep: (g: THREE.BufferGeometry) => (v: number
     };
     const faces: number[] = [];
     for (let i = 0; i < index.length; i += 3) {
+      if (worth(index[i]) >= 0 && worth(index[i + 1]) >= 0 && worth(index[i + 2]) >= 0) {
+        faces.push(index[i], index[i + 1], index[i + 2]);
+        continue;
+      }
       const around: number[] = [];
       for (let k = 0; k < 3; k++) {
         const [a, b] = [index[i + k], index[i + ((k + 1) % 3)]];
@@ -111,7 +160,7 @@ export function cutAway(f: Figure, keep: (g: THREE.BufferGeometry) => (v: number
 type Between = readonly [a: number, b: number, share?: number];
 
 /** `g`'s corners, and after them these points between them; it has no faces yet. */
-function withPoints(g: THREE.BufferGeometry, pairs: readonly Between[]): THREE.BufferGeometry {
+export function withPoints(g: THREE.BufferGeometry, pairs: readonly Between[]): THREE.BufferGeometry {
   const count = g.getAttribute('position').count;
   const out = new THREE.BufferGeometry();
   for (const name of Object.keys(g.attributes)) {
@@ -122,9 +171,14 @@ function withPoints(g: THREE.BufferGeometry, pairs: readonly Between[]): THREE.B
     array.set(was.array.subarray(0, count * itemSize) as never);
     out.setAttribute(name, new THREE.BufferAttribute(array, itemSize, normalized));
     if (name === 'aSkinIndex' || name === 'aSkinWeight') continue;
-    pairs.forEach(([a, b, share = 0.5], i) => {
-      for (let k = 0; k < itemSize; k++) array[(count + i) * itemSize + k] = was.array[a * itemSize + k] * (1 - share) + was.array[b * itemSize + k] * share;
-    });
+    for (let i = 0; i < pairs.length; i++) {
+      const pair = pairs[i];
+      const a = pair[0] * itemSize;
+      const b = pair[1] * itemSize;
+      const share = pair[2] ?? 0.5;
+      const at = (count + i) * itemSize;
+      for (let k = 0; k < itemSize; k++) array[at + k] = was.array[a + k] * (1 - share) + was.array[b + k] * share;
+    }
   }
   const n = out.getAttribute('normal');
   for (let v = count; v < n.count; v++) {
@@ -141,22 +195,37 @@ function weigh(g: THREE.BufferGeometry, count: number, pairs: readonly Between[]
   if (!bones) return;
   const [ids, raw] = [bones.array, weights.array];
   const whole = raw instanceof Float32Array ? 1 : raw instanceof Uint16Array ? 65535 : 255;
-  const held = new Map<number, number>();
-  pairs.forEach(([a, b, share = 0.5], i) => {
-    held.clear();
-    for (const [v, part] of [[a, 1 - share], [b, share]]) {
-      for (let k = v * 4; k < v * 4 + 4; k++) if (raw[k] > 0) held.set(ids[k], (held.get(ids[k]) ?? 0) + raw[k] * part);
+  const [bone, held] = [new Int32Array(8), new Float64Array(8)]; // whoever has hold of either end, and how much
+  for (let i = 0; i < pairs.length; i++) {
+    const pair = pairs[i];
+    const share = pair[2] ?? 0.5;
+    let n = 0;
+    for (let end = 0; end < 2; end++) for (let k = pair[end as 0 | 1] * 4, to = k + 4; k < to; k++) {
+      if (raw[k] <= 0) continue;
+      let at = 0;
+      while (at < n && bone[at] !== ids[k]) at++;
+      if (at === n) {
+        bone[n] = ids[k];
+        held[n++] = 0;
+      }
+      held[at] += raw[k] * (end ? share : 1 - share);
     }
-    const most = [...held].sort((x, y) => y[1] - x[1]).slice(0, 4);
-    const sum = most.reduce((s, x) => s + x[1], 0) || 1;
+    for (let k = 1; k < n; k++) { // the one that has most of it first
+      const [b, w] = [bone[k], held[k]];
+      let at = k;
+      for (; at > 0 && held[at - 1] < w; at--) [bone[at], held[at]] = [bone[at - 1], held[at - 1]];
+      [bone[at], held[at]] = [b, w];
+    }
+    n = Math.min(4, n);
+    let sum = 0;
+    for (let k = 0; k < n; k++) sum += held[k];
     let left = whole;
     const at = (count + i) * 4;
-    most.forEach(([bone, w], k) => {
-      const its = whole === 1 ? w / sum : k === most.length - 1 ? left : Math.round((w / sum) * whole);
+    for (let k = 0; k < 4; k++) {
+      const its = k >= n ? 0 : whole === 1 ? held[k] / (sum || 1) : k === n - 1 ? left : Math.min(left, Math.round((held[k] / (sum || 1)) * whole)); // (no more than is left: under nought it would be all of it)
       left -= its;
-      ids[at + k] = bone;
+      ids[at + k] = n ? bone[k < n ? k : 0] : 0;
       raw[at + k] = its;
-    });
-    for (let k = most.length; k < 4; k++) [ids[at + k], raw[at + k]] = [most[0]?.[0] ?? 0, 0];
-  });
+    }
+  }
 }

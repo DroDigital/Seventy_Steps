@@ -5,7 +5,7 @@
  */
 
 import * as THREE from 'three';
-import { FINE, GRAIN, type FineLook, type FineName, type GrainName } from '../../data/filmMatter';
+import { FINE, GRAIN, WOOL, WOOLS, type FineLook, type FineName, type GrainName, type WoolName } from '../../data/filmMatter';
 import { createWorldMaterial } from '../worldMaterial';
 
 const pictures = new Map<string, THREE.Texture>();
@@ -58,13 +58,20 @@ export function finePicture(file: string, blank: readonly [number, number, numbe
 /** What a stuff is from a hand's breadth (tools/film/grain.py). */
 export const grainPicture = (name: GrainName): THREE.Texture => finePicture(`${name}.grain`, [0.5, 0.5, 0.5]);
 
-/** Gives a person's own body the pores of a skin and the twill of a coat (shaders/playerShade.ts `figureGrain`). */
-export function grained(m: THREE.ShaderMaterial): void {
+/** Gives a person's own body the pores of a skin and the twill of a coat (shaders/playerShade.ts `figureGrain`), or the `wool` their clothes are of (woollen.ts). */
+export function grained(m: THREE.ShaderMaterial, wool?: WoolName): void {
   if (!('FIGURE_BIND' in m.defines) || 'FINE_PAGE' in m.defines) return; // (a hand's own pages have them: tools/film/hand.py)
   m.uniforms.uMap3.value = grainPicture('skin');
   m.uniforms.uMap4.value = grainPicture('twill');
   m.uniforms.uHasMap3.value = m.uniforms.uHasMap4.value = 0;
   m.defines.FIGURE_GRAIN = '';
+  if (!wool) return;
+  const { metres, slope, tone } = WOOLS[wool];
+  m.uniforms.uMap4.value = finePicture(`${wool}.form`, [0.5, 0.5, 0.1]);
+  m.uniforms.uMap5.value = finePicture(wool, [WOOL.mean, WOOL.mean, WOOL.mean]);
+  m.uniforms.uHasMap5.value = 0;
+  m.uniforms.uGrain = { value: new THREE.Vector3(1 / metres, slope, tone) };
+  m.defines.FIGURE_WOOL = '';
 }
 
 /** Every picture asked for so far has come, or will not. */

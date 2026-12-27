@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { createRng } from '../../core/rng';
+import { over } from './filmMotion';
 
 export type P2 = readonly [x: number, y: number];
 export interface Stroke {
@@ -49,47 +50,104 @@ const lengthOf = (s: Stroke): number => s.way.slice(1).reduce((sum, p, i) => sum
 /** How long all of it is, by the measure that `done` goes by. */
 export const lengthOfAll = (strokes: readonly Stroke[]): number => strokes.reduce((sum, s) => sum + lengthOf(s) + PAUSE, 0);
 
-const LEAVES = 0.45; // the share of its quickest pace a stroke still has where the point leaves the sheet
+const LEAVES = 0.45; // the share of its middling pace a stroke still has where the point leaves the sheet
+const HURRIES = 4.5; // metres a second, each second: how hard a hand turns and hurries, before all of a stroke is set to the time it takes
+const TICKS = 240; // a second
+const ROUNDS = [0.3, 0.2, 0.1, 0.04] as const; // how much of the places before and after it a place is made of: a corner is a little rounder than it is drawn
+
+/** Places along a stroke, each as far from the last. */
+function evenly({ way }: Stroke, cells: number, step: number): P2[] {
+  const out: P2[] = [way[0]];
+  let [i, gone] = [1, 0]; // the piece it is on, and how far along the stroke that begins
+  for (let n = 1; n <= cells; n++) {
+    const want = n * step;
+    let long = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
+    while (gone + long < want && i < way.length - 1) {
+      gone += long;
+      i++;
+      long = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
+    }
+    const k = Math.min(1, (want - gone) / Math.max(long, 1e-9));
+    out.push([way[i - 1][0] + (way[i][0] - way[i - 1][0]) * k, way[i - 1][1] + (way[i][1] - way[i - 1][1]) * k]);
+  }
+  return out;
+}
+
+/** How much a way turns at `b`, from `a` and on to `c`. */
+const bendAt = (a: P2, b: P2, c: P2): number => {
+  const [x, y, u, v] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]];
+  return Math.abs(Math.atan2(x * v - y * u, x * u + y * v));
+};
+
+/**
+ * A stroke tick by tick, `secs` of it (2026-12-27: at one pace round every corner, the arm was flung about by the chalk): [x, y, how far along it that is]. Slow into its bends and round its corners and quick
+ * where it is straight, as hands go; it ends at rest, or, if the point `leaves` the sheet there, on its way.
+ */
+function drawnOut(s: Stroke, long: number, pace: number, secs: number, leaves: boolean): number[][] {
+  const cells = Math.max(12, Math.ceil(long / 0.001));
+  const step = long / cells;
+  const places = evenly(s, cells, step);
+  const wide = Math.max(1, Math.round(Math.min(0.006, long * 0.05) / step)); // cells: what a bend is judged by
+  const most = 1.25 * pace;
+  const speed = places.map((p, i) => {
+    const turn = i < wide || i > cells - wide ? 0 : bendAt(places[i - wide], p, places[i + wide]);
+    return Math.min(most, Math.sqrt((HURRIES * wide * step) / Math.max(turn, 1e-4)));
+  });
+  speed[0] = 0;
+  speed[cells] = leaves ? LEAVES * (long / secs) : 0;
+  for (let i = 1; i <= cells; i++) speed[i] = Math.min(speed[i], Math.sqrt(speed[i - 1] ** 2 + 2 * HURRIES * step));
+  for (let i = cells - 1; i >= 0; i--) speed[i] = Math.min(speed[i], Math.sqrt(speed[i + 1] ** 2 + 2 * HURRIES * step));
+  const when = [0];
+  for (let i = 0; i < cells; i++) when.push(when[i] + (2 * step) / (speed[i] + speed[i + 1]));
+  const ticks = Math.max(8, Math.round(secs * TICKS));
+  let i = 0;
+  let row = Array.from({ length: ticks + 1 }, (_, n) => {
+    const t = (when[cells] * n) / ticks;
+    while (i < cells - 1 && when[i + 1] < t) i++;
+    const hurries = (speed[i + 1] ** 2 - speed[i] ** 2) / (2 * step);
+    const on = Math.min(step, speed[i] * (t - when[i]) + 0.5 * hurries * (t - when[i]) ** 2);
+    const [a, b, k] = [places[i], places[i + 1], on / step];
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, i * step + on];
+  });
+  /** What `was` told at a tick; before its beginning and after its end, as if it had come and went on as it goes there. */
+  const at = (was: number[][], n: number, c: number): number => {
+    if (n < 0) return 2 * was[0][c] - was[Math.min(ticks, -n)][c];
+    if (n > ticks) return 2 * was[ticks][c] - was[Math.max(0, 2 * ticks - n)][c];
+    return was[n][c];
+  };
+  const all = ROUNDS.reduce((sum, w, d) => sum + (d ? 2 * w : w), 0);
+  for (const apart of [1, 2, 3]) {
+    const was = row;
+    row = was.map((_, n) => [0, 1, 2].map((c) => ROUNDS.reduce((sum, w, d) => sum + (d ? w * (at(was, n - d * apart, c) + at(was, n + d * apart, c)) : w * was[n][c]), 0) / all));
+  }
+  return row;
+}
 
 /** The way of a hand that writes `strokes`: where its point is so many seconds after it is first set down, and how long all of it takes. */
 export function writing(strokes: readonly Stroke[], hand: Hand): { at(t: number): Point; secs: number } {
   const lengths = strokes.map(lengthOf);
   const whole = lengthOfAll(strokes);
-  /** The place and the way there `gone` metres along a stroke. */
-  const along = (s: Stroke, gone: number): { p: P2; way: P2 } => {
-    let left = gone;
-    for (let i = 1; i < s.way.length; i++) {
-      const [a, b] = [s.way[i - 1], s.way[i]];
-      const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (left <= long || i === s.way.length - 1) {
-        const k = left / Math.max(long, 1e-9);
-        return { p: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], way: [(b[0] - a[0]) / Math.max(long, 1e-9), (b[1] - a[1]) / Math.max(long, 1e-9)] };
-      }
-      left -= long;
-    }
-    return { p: s.way[0], way: [0, 0] };
-  };
   interface Piece { from: number; secs: number; at(t: number): Point }
   const pieces: Piece[] = [];
   let [now, before] = [0, 0];
   strokes.forEach((s, i) => {
     const [long, start] = [lengths[i], before];
     const secs = 0.12 + (long / hand.pace) * 1.55; // (a short one is no quicker than a finger is)
-    const off = i < strokes.length - 1 ? (LEAVES * long) / secs : 0;
-    const gone = quintic(0, 0, 0, long, off, 0, secs);
+    const row = drawnOut(s, long, hand.pace, secs, i < strokes.length - 1);
+    const ticks = row.length - 1;
     pieces.push({ from: now, secs, at: (t) => {
-      const g = Math.min(long, Math.max(0, gone(t)));
-      const { p } = along(s, g);
-      return { x: p[0], y: p[1], up: 0, done: (start + g) / whole };
+      const n = Math.min(ticks, Math.max(0, (t / secs) * ticks));
+      const j = Math.min(ticks - 1, Math.floor(n));
+      const [x, y, gone] = row[j].map((v, c) => v + (row[j + 1][c] - v) * (n - j));
+      return { x, y, up: 0, done: (start + Math.min(long, Math.max(0, gone))) / whole };
     } });
     now += secs;
     before += long + PAUSE;
     const next = strokes[i + 1];
     if (!next) return;
-    const { p, way } = along(s, long);
-    const [x, y] = [0, 1].map((k) => quintic(p[k], way[k] * off, 0, next.way[0][k], 0, 0, hand.gap));
+    const [x, y] = [0, 1].map((c) => quintic(row[ticks][c], ((row[ticks][c] - row[ticks - 1][c]) * ticks) / secs, 0, next.way[0][c], 0, 0, hand.gap));
     const done = (before - PAUSE) / whole;
-    pieces.push({ from: now, secs: hand.gap, at: (t) => ({ x: x(t), y: y(t), up: hand.up * Math.sin(Math.PI * Math.min(1, t / hand.gap)) ** 1.5, done }) });
+    pieces.push({ from: now, secs: hand.gap, at: (t) => ({ x: x(t), y: y(t), up: hand.up * over(t / hand.gap), done }) });
     now += hand.gap;
   });
   return {

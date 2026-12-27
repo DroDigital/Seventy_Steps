@@ -96,12 +96,33 @@ function weight(ask: Ask): number {
   return sum;
 }
 
-/** The way from the line between shoulder and wrist to where the elbow falls, in the frame the arm hangs in. `hint`: where it is wanted besides, and how much. */
-export function elbowOf(ask: Ask, hint?: THREE.Vector3, much = 0.35): THREE.Vector3 {
-  WAY.copy(ask.to).normalize();
-  P.copy(ask.down).addScaledVector(ask.back, 0.4).addScaledVector(ask.out, 0.16);
+type Axes = Pick<Ask, 'down' | 'back' | 'out'>;
+/** The two ways across the line to the wrist that a turn of the elbow round it is told by. */
+function across({ down, back, out }: Axes, to: THREE.Vector3): void {
+  WAY.copy(to).normalize();
+  P.copy(down).addScaledVector(back, 0.4).addScaledVector(out, 0.16);
   P.addScaledVector(WAY, -P.dot(WAY)).normalize();
   Q.crossVectors(WAY, P);
+}
+/** The way out to the elbow at a turn, with the wrist at `to`; and the turn of an elbow that is there. */
+export function poleAt(axes: Axes, to: THREE.Vector3, turn: number): THREE.Vector3 {
+  across(axes, to);
+  return new THREE.Vector3().addScaledVector(P, Math.cos(turn)).addScaledVector(Q, Math.sin(turn));
+}
+export function turnOf(axes: Axes, to: THREE.Vector3, elbow: THREE.Vector3): number {
+  across(axes, to);
+  return Math.atan2(elbow.dot(Q), elbow.dot(P));
+}
+
+/** The way from the line between shoulder and wrist to where the elbow falls, in the frame the arm hangs in. `hint`: where it is wanted besides, and `much` what that weighs. `known`: its turn, where
+ *  it was found ahead of time (elbowTrack.ts). `heard`: told what each place round weighs. */
+export function elbowOf(ask: Ask, hint?: THREE.Vector3, much?: number, known?: number, heard?: (all: readonly number[]) => void): THREE.Vector3 {
+  across(ask, ask.to);
+  return poleAt(ask, ask.to, known ?? fallen(ask, hint, much, heard));
+}
+
+/** The turn it falls to by itself. */
+function fallen(ask: Ask, hint?: THREE.Vector3, much = 0.35, heard?: (all: readonly number[]) => void): number {
   const all: number[] = [];
   const toward = hint ? Math.atan2(hint.dot(Q), hint.dot(P)) : 0;
   for (let i = 0; i < TRIES; i++) {
@@ -109,6 +130,7 @@ export function elbowOf(ask: Ask, hint?: THREE.Vector3, much = 0.35): THREE.Vect
     const r = placed(ask, turn);
     all.push(weight(ask) + (hint ? much * (1 - Math.cos(turn - toward)) * Math.min(1, r * 2.5) : 0) + 0.05 * (1 - Math.cos(turn)));
   }
+  heard?.(all);
   const least = Math.min(...all);
   let [x, y] = [0, 0];
   for (const [i, e] of all.entries()) {
@@ -117,8 +139,7 @@ export function elbowOf(ask: Ask, hint?: THREE.Vector3, much = 0.35): THREE.Vect
     x += k * Math.cos(turn);
     y += k * Math.sin(turn);
   }
-  const turn = Math.atan2(y, x);
-  return new THREE.Vector3().addScaledVector(P, Math.cos(turn)).addScaledVector(Q, Math.sin(turn));
+  return Math.atan2(y, x);
 }
 
 /** How a shoulder goes with its hand, radians: up, and forward. `to`: from the shoulder to the hand, in the chest's frame; `long`: the arm. */

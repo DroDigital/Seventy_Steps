@@ -96,6 +96,10 @@ export function startsOf(f: Film): number[] {
   f.scenes.forEach((s, i) => out.push(i ? out[i - 1] + lengthOf(f.scenes[i - 1]) - (s.into?.secs ?? 0) : 0));
   return out;
 }
+/** A scene's own clock at `t` seconds of it, for breath and flames and dust, which nobody sees begin: the same moment always has the same, however a film came to it, so what is seen is what
+ *  was looked at in the making, and cloth that was laid ahead of time (render/film/clothTrack.ts) lies on the body it was laid on. */
+export const clockAt = (t: number): number => 10 + t;
+
 export const filmLength = (f: Film): number => startsOf(f).at(-1)! + lengthOf(f.scenes.at(-1)!);
 
 /** What a film shows `t` seconds in: a scene and how far into it that is, and, while it still comes in, the one it comes in over. */

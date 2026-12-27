@@ -36,8 +36,6 @@ export function downOf(m: THREE.Matrix4, out: Down): Down {
   return out;
 }
 
-/** Metres a sleeve comes down to rest on what is in it, where down is (x, z) across the arm. */
-export type Falls = (x: number, z: number) => number;
 /** How far an oval of these half-breadths goes the way (x, z). */
 export const reaches = ([thick, wide]: readonly [number, number], x: number, z: number): number => Math.hypot(thick * x, wide * z);
 /** The breadths `k` of the way (0..1) along such a row of them. */
@@ -62,16 +60,9 @@ export interface Drape {
   /** How deep its creases are, metres, and how much wider its mouth is than the rest, a share. */
   crease: number;
   flare: number;
-  /** How far the sleeve it is sewn to falls (`hungSleeves`), by which way is down; none: it falls by its own slack alone. */
-  falls?: Falls;
-  /** How far the forearm is turned about its length, radians: a sleeve goes with that at the wrist, and less and less toward the elbow. */
-  turned?: () => number;
-  /** What lies between it and the arm, metres: a cuff in a coat's sleeve. */
-  over?: number;
+  /** It is part of a sleeve that is solved as cloth and goes with that (filmCloth.ts): laid once, as it hangs from an arm that hangs. */
+  still?: boolean;
 }
-
-/** The share of a sleeve `y` metres over the wrist that the elbow keeps from turning with the wrist (as the world's people are bound: figureGrip.ts). */
-const keptAt = (y: number): number => 0.75 * THREE.MathUtils.smoothstep(y, 0.03, 0.19);
 
 const [ROUND, ROWS, LIP] = [60, 20, 3];
 
@@ -95,11 +86,11 @@ function onTable(position: Float32Array, m: THREE.Matrix4, high: number): void {
 export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: number): THREE.Mesh {
   // rows of points from high inside, down to the mouth, round its lip and up the outside
   const rows: [y: number, deep: number][] = [];
-  rows.push([d.from + (d.to - d.from) * 0.8 + 0.0012, 1]); // (drawn in about the arm up there: nobody looks up a sleeve and out at the shoulder)
+  if (!d.still) rows.push([d.from + (d.to - d.from) * 0.8 + 0.0012, 1]); // (drawn in about the arm up there: nobody looks up a sleeve and out at the shoulder; one that goes with its own sleeve would come out of the folds of that)
   for (let i = 0; i <= 5; i++) rows.push([d.from + (d.to - d.from) * (1 - i / 5) * 0.8 + 0.0012, 1]);
   for (let i = 1; i < LIP; i++) rows.push([d.from + 0.0012 * (1 - Math.sin((Math.PI * i) / LIP)), 1 - i / LIP]);
   for (let i = 0; i <= ROWS; i++) rows.push([d.from + 0.0012 + (d.to - d.from) * (i / ROWS), 0]);
-  if (d.about) rows.push([d.to + 0.0018, 0.5], [d.to + 0.0012, 1.4], [d.to - 0.004, 5]); // (turned up: its edge goes in to the sleeve it is turned up on, or one would see down between them)
+  if (d.about) rows.push([d.to + 0.0018, 0.5], [d.to + 0.0012, 1.4], [d.to - 0.003, 2.4]); // (turned up: its edge goes in to the sleeve it is turned up on, or one would see down between them)
   const count = rows.length * (ROUND + 1);
   const [position, uv] = [new Float32Array(count * 3), new Float32Array(count * 2)];
   const index: number[] = [];
@@ -117,12 +108,13 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
   g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(index);
+  if (d.still) g.setAttribute('aWorn', new THREE.BufferAttribute(new Float32Array(count * 2).fill(1), 2)); // (all of it goes with the sleeve's cloth: wornCoat.ts)
   tint(g, tone);
   const colour = g.getAttribute('color');
   for (let i = 0; i < 3 * (ROUND + 1); i++) for (let k = 0; k < 3; k++) colour.setComponent(i, k, tone[k] * (i < 2 * (ROUND + 1) ? 0.06 : 0.4)); // (and it is dark)
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (d.from + d.to) / 2, 0), 0.2);
 
-  const lay = ({ x: gx, z: gz, slide }: Down, turn: number): void => {
+  const lay = ({ x: gx, z: gz, slide }: Down): void => {
     const m = Math.hypot(gx, gz);
     const [nx, nz] = m > 1e-4 ? [gx / m, gz / m] : [1, 0]; // down, across the arm
     rows.forEach(([y, deep], r) => {
@@ -132,21 +124,7 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
       const broad = breadthAt(d.along, (y - d.from) / (d.to - d.from));
       const [tx, tz] = [broad[0] * wider, broad[1] * wider];
       // the slack over the arm: it falls by that, until some of its upper side rests on what is in it
-      const [rise, wide] = [reaches(armAt(y), nx, nz) + (d.over ?? 0), reaches(armAt(y), -nz, nx) + (d.over ?? 0)];
-      let own = Math.max(0, reaches([tx, tz], nx, nz) * long - d.cloth - rise);
-      if (d.about) {
-        own = 1;
-        for (let i = 0; i < ROUND; i++) {
-          const [px, pz] = d.about(y, i / ROUND);
-          const [up, aside] = [-(px * nx + pz * nz) * wider * long - d.cloth, ((pz * nx - px * nz) * wider * narrow) / wide];
-          if (up > 0 && Math.abs(aside) < 0.95) own = Math.min(own, up - rise * Math.sqrt(1 - aside * aside));
-        }
-        own = own === 1 ? 0 : Math.max(0, own);
-      }
-      const sewn = d.falls === undefined ? own : d.falls(nx, nz) * fallAt(y);
-      const fall = (own * mouth + sewn * (1 - mouth)) * m;
-      const kept = turn ? keptAt(y) : 0;
-      const [stays, goes] = [1 - kept + kept * Math.cos(turn), kept * Math.sin(turn)];
+      const fall = Math.max(0, reaches([tx, tz], nx, nz) * long - d.cloth - reaches(armAt(y), nx, nz)) * m;
       for (let i = 0; i <= ROUND; i++) {
         const a = ((i % ROUND) / ROUND) * Math.PI * 2;
         const [c, s] = [Math.cos(a), Math.sin(a)];
@@ -158,13 +136,13 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
         const fold = d.crease * (0.35 + 0.65 * under * m) * (0.55 + 0.45 * mouth) * (
           Math.sin(y * 300 + 1.5 * Math.sin(a * 2 + seed) + seed * 3) * (0.55 + 0.45 * Math.sin(a * 3 + y * 60 + seed * 1.7))
           + 0.6 * Math.sin(a * 5 + y * 95 + seed * 2.3) * (0.4 + 0.6 * mouth));
-        const inset = r ? 1 - (deep * d.cloth - fold) / Math.max(0.01, Math.hypot(px, pz)) : 0.3;
+        const inset = r || d.still ? 1 - (deep * d.cloth - fold) / Math.max(0.01, Math.hypot(px, pz)) : 0.3;
         const [l, q] = [low * long * inset, side * narrow * inset];
         const [x, z] = [l * nx - q * nz, l * nz + q * nx];
         const n = (r * (ROUND + 1) + i) * 3;
-        position[n] = x * stays - z * goes + fall * nx;
+        position[n] = x + fall * nx;
         position[n + 1] = y + slide * fallAt(y) + 0.004 * under * m * mouth * -1; // (the mouth's under side hangs a little toward the hand)
-        position[n + 2] = z * stays + x * goes + fall * nz;
+        position[n + 2] = z + fall * nz;
       }
     });
     if (d.rests !== undefined) onTable(position, mesh.matrixWorld, d.rests);
@@ -180,16 +158,17 @@ export function drape(d: Drape, tone: Rgb, material: THREE.Material, seed: numbe
   };
 
   const mesh = new THREE.Mesh(g, material);
+  if (d.still) {
+    lay({ x: 0, z: 0, slide: 0 });
+    return mesh;
+  }
   const [was, now]: [Down, Down] = [{ x: 9, z: 9, slide: 9 }, { x: 0, z: 0, slide: 0 }];
-  let turnedWas = 9;
   mesh.updateMatrixWorld = (force) => {
     THREE.Mesh.prototype.updateMatrixWorld.call(mesh, force);
     downOf(mesh.matrixWorld, now);
-    const turn = d.turned?.() ?? 0;
-    if (Math.hypot(now.x - was.x, now.z - was.z, (now.slide - was.slide) * 20, turn - turnedWas) < 0.004) return;
+    if (Math.hypot(now.x - was.x, now.z - was.z, (now.slide - was.slide) * 20) < 0.004) return;
     Object.assign(was, now);
-    turnedWas = turn;
-    lay(now, turn);
+    lay(now);
   };
   return mesh;
 }

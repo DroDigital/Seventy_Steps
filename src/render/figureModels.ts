@@ -105,7 +105,11 @@ export function boundTo(f: Figure, is: (name: string) => boolean): (g: THREE.Buf
   const names = f.skin!.names.map(is);
   return (g) => {
     const [bones, weights] = [g.getAttribute('aSkinIndex'), g.getAttribute('aSkinWeight')];
-    return (v) => [0, 1, 2, 3].reduce((sum, k) => sum + (names[bones.getComponent(v, k)] ? weights.getComponent(v, k) : 0), 0);
+    return (v) => {
+      let sum = 0;
+      for (let k = 0; k < 4; k++) if (names[bones.getComponent(v, k)]) sum += weights.getComponent(v, k);
+      return sum;
+    };
   };
 }
 
@@ -121,12 +125,14 @@ export function dropBound(f: Figure, is: (name: string) => boolean, from: number
 /** Which whole piece of a form (what no face joins to the rest) each of its corners is of, by one corner of that. */
 function pieceOf(g: THREE.BufferGeometry): (v: number) => number {
   const [pos, index] = [g.getAttribute('position'), g.index!];
-  const at = new Map<string, number>();
-  const same = Array.from({ length: pos.count }, (_, v) => { // (a point is there once for each of its places on the page)
-    const key = [pos.getX(v), pos.getY(v), pos.getZ(v)].map((x) => Math.round(x * 1e5)).join();
+  const at = new Map<number, number>();
+  const same = new Int32Array(pos.count);
+  for (let v = 0; v < pos.count; v++) { // (a point is there once for each of its places on the page)
+    const [x, y, z] = [Math.round(pos.getX(v) * 5e4), Math.round(pos.getY(v) * 5e4), Math.round(pos.getZ(v) * 5e4)];
+    const key = ((x + 65536) * 262144 + y + 65536) * 131072 + z + 65536; // (one number: a body is no wider than two and a half metres)
     if (!at.has(key)) at.set(key, v);
-    return at.get(key)!;
-  });
+    same[v] = at.get(key)!;
+  }
   const root = (v: number): number => {
     while (same[v] !== v) v = same[v] = same[same[v]];
     return v;

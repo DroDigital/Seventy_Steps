@@ -1,10 +1,10 @@
-"""The films' stuffs from real ones (2026-12-26, asked for: "every texture should have way more detail", "hyper-realistic"): photographed surfaces from Poly Haven (CC0), each brought to the
+"""The films' stuffs from real ones (2026-12-26, asked for: "every texture should have way more detail", "hyper-realistic"): surfaces from Poly Haven and ambientCG (CC0), each brought to the
 two pictures a fine material wears (render/film/fine.ts): its colour, about the mean the sets' own tints are laid over, and its form: the slope of its surface along u and v as a share of
 FINE_SLOPE, and how glossy it is there.
 
   python3 -I tools/film/scans.py <folder of downloads> [name ...]
 
-The folder holds one folder a scan, by Poly Haven's own name for it, with its maps in it as they come: Diffuse, nor_gl, Rough, AO and Displacement (2k). Who made each, and under what licence it
+The folder holds one folder a scan, by its maker's own name for it, with its maps in it, named as Poly Haven names them: Diffuse, nor_gl, Rough, AO and Displacement (2k). Who made each, and under what licence it
 is here: public/film/LICENSE-materials.txt."""
 import json
 import os
@@ -37,6 +37,10 @@ STUFFS = {
     'tiles': dict(of='grey_roof_tiles_02', mean=(.45, .465, .50), gloss=(.39, .8), size=1024, own=.8),
     'crag': dict(of='rock_boulder_dry', mean=(.62, .615, .60), gloss=(.2, .8), size=2048, own=.5),
     'basalt': dict(of='seaside_rock', mean=(.50, .50, .51), gloss=(.42, 1.0), size=1024, own=.4, tone=1.4),
+    # what two men's coats are of (render/film/woollen.ts): about a grey of a half, since a coat keeps the colour it was painted; `flat`: the share of its breadth over which no part of it is lighter
+    # than another, or what is laid again and again shows; `plain`: how far a yarn of a loud colour goes to that of the others, and `loud`: how far off theirs it is where that begins, and where it is all of it
+    'homespun': dict(of='dirty_carpet', mean=(.47, .47, .47), gloss=(.07, .2), size=1024, own=.7, tone=.8, flat=.03, plain=1, loud=(.05, .16)),
+    'serge': dict(of='Fabric029', mean=(.47, .47, .47), gloss=(.09, .3), size=1024, own=.6, tone=.62, flat=.16, plain=.5, loud=(.12, .37)),
 }
 
 
@@ -58,6 +62,12 @@ def saved(a, file):
     print(os.path.basename(file), a.shape[:2], os.path.getsize(file) // 1024, 'KB')
 
 
+def spread(a, share):
+    """`a`, which meets itself at its edges, softened over so much of its breadth."""
+    ways = [np.exp(-2 * (np.pi * share * np.fft.fftfreq(n) * n) ** 2) for n in a.shape[:2]]
+    return np.real(np.fft.ifft2(np.fft.fft2(a, axes=(0, 1)) * (ways[0][:, None] * ways[1][None])[..., None], axes=(0, 1))).astype(np.float32)
+
+
 def make(folder, name):
     s = STUFFS[name]
     d = os.path.join(folder, s['of'])
@@ -68,6 +78,14 @@ def make(folder, name):
     slope = np.stack([-way[..., 0] / up, way[..., 1] / up], 2) * s.get('slope', 1)  # (its first row is v 0, and v goes down the picture)
     rough = rough[..., :1]
     # its colour: as much of its own hue as it is to keep, about the mean the tints are laid over
+    if 'plain' in s:
+        mean = colour.mean((0, 1))
+        own = colour / np.maximum(colour.mean(2, keepdims=True), 1e-3)
+        off = np.abs(own - mean / mean.mean()).max(2, keepdims=True)
+        loud = np.clip((off - s['loud'][0]) / (s['loud'][1] - s['loud'][0]), 0, 1) * s['plain']
+        colour = colour * (1 - loud) + colour.mean(2, keepdims=True) * mean / mean.mean() * loud
+    if 'flat' in s:
+        colour = colour / np.maximum(spread(colour.mean(2, keepdims=True), s['flat']), 1e-3)
     grey = (colour @ np.array([.2126, .7152, .0722], np.float32))[..., None]
     even = grey / grey.mean()
     hued = colour / colour.mean((0, 1))

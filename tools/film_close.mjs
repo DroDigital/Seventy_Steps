@@ -31,8 +31,7 @@ for (const spec of scenes) {
     [small.width, small.height] = [960, 540];
     const draw = small.getContext('2d');
     for (let t = t0; t <= (t1 ?? t0); t += every) {
-      stage.draw(scene, Math.max(0, t - 0.05), 10 + t - 0.05, 0);
-      stage.draw(scene, t, 10 + t, 0);
+      for (const back of [0.05, 0]) stage.draw(scene, Math.max(0, t - back), 0);
       const { index } = shotAt(scene, t);
       const shot = scene.shots[index];
       const part = Math.min(1, Math.max(0, (t - scene.shots.slice(0, index).reduce((sum, s) => sum + s.dur, 0)) / shot.dur));
@@ -65,7 +64,7 @@ for (const spec of scenes) {
         if (from === 'side') way = [way[2], way[1] + 0.25, -way[0]];
         const l = Math.hypot(...way);
         const mine = { ...shot, eye: p.map((x, i) => x + (way[i] / l) * off), at: p, eyeTo: undefined, atTo: undefined, fovTo: undefined, roll: 0, rollTo: 0, sharp: undefined, sharpTo: undefined, open: 0.05, sway: 0, fov: 30 / zoom, light: (shot.light ?? 1) * 1.8 };
-        stage.draw({ ...scene, shots: scene.shots.map((s, i) => (i === index ? mine : s)) }, t, 10 + t, 0);
+        stage.draw({ ...scene, shots: scene.shots.map((s, i) => (i === index ? mine : s)) }, t, 0);
         draw.drawImage(pipeline.shot(), 0, 0, 960, 540);
         found.push({ name: `${id} ${t.toFixed(1)} ${who} ${name}`, png: small.toDataURL('image/jpeg', 0.9) });
       }

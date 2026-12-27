@@ -10,6 +10,7 @@ import { attachBones } from '../figureBones';
 import { dropBound, dropPieces } from '../figureModels';
 import type { FigureSkin } from '../figureSkin';
 import { partMaterial, type Figure } from '../figures';
+import type { Rgb } from '../palette';
 import { finePicture } from './fine';
 import { handBind, handGeometry, handModel } from './handModel';
 import { paintedTone } from './redress';
@@ -229,14 +230,19 @@ function page(name: string): THREE.Texture {
   return t;
 }
 
-/** The hand (handModel.ts) on both of someone's wrists, in their own skin's colour. */
-export function handsOf(f: Figure): Record<Side, Hand> {
-  const kind = f.character === 'player' ? 'glove' : 'hand';
-  const m = handModel(kind);
+/** Takes somebody's own fists off them, and gives the colour those were painted. */
+export function handless(f: Figure): Rgb {
   const theirs = paintedTone(f.skin!, FIST);
-  const tint = theirs.map((x, k) => Math.min(1.5, Math.max(0.4, x / m.tone[k]))) as [number, number, number];
   if (f.character === 'player') dropPieces(f, (name) => FIST.test(name), 0.35); // (his gloves are pieces of their own)
   else dropBound(f, (name) => FIST.test(name) || /^hand/.test(name), 0.35, true); // (and whatever joined them to the sleeve: a cuff goes there, cuffs.ts)
+  return theirs;
+}
+
+/** The hand (handModel.ts) on both of someone's wrists, in the colour `theirs` were. */
+export function handsOf(f: Figure, theirs: Rgb): Record<Side, Hand> {
+  const kind = f.character === 'player' ? 'glove' : 'hand';
+  const m = handModel(kind);
+  const tint = theirs.map((x, k) => Math.min(1.5, Math.max(0.4, x / m.tone[k]))) as [number, number, number];
   const hand = (side: Side): Hand => {
     const left = side === 'L';
     const wrist = left ? f.handL : f.handR;

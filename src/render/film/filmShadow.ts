@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import type { FigureSkin } from '../figureSkin';
+import { CLOTH_VERT } from '../shaders/cloth';
 import { SKIN_BLEND, SKIN_PARTS } from '../shaders/skin';
 import { FROM_UNDER, underMaterial } from './filmGround';
 import { casts } from './setKit';
@@ -17,9 +18,15 @@ attribute vec4 aSkinIndex;
 attribute vec4 aSkinWeight;
 varying float vHigh;
 ${SKIN_BLEND}
+${CLOTH_VERT}
 void main() {
   vec3 at, turned;
   skinBlend(position, normal, 0, aSkinIndex, aSkinWeight, 1.0, at, turned);
+  if (aCloth.w < 1.0) { // (a form with no cloth has none of this, and it reads as 1)
+    vec3 laid;
+    clothPlace(laid, turned);
+    at = mix(laid, at, aCloth.w);
+  }
   vec4 there = modelMatrix * vec4(at, 1.0);
   vHigh = there.y;
   gl_Position = projectionMatrix * viewMatrix * there;
@@ -31,22 +38,47 @@ export function castsAsItIs(skin: FigureSkin): THREE.Object3D {
   const { mesh } = skin;
   const own = (mesh.material as THREE.ShaderMaterial).uniforms;
   const material = new THREE.ShaderMaterial({
-    uniforms: { uBones: own.uBones, uJoint: own.uJoint ?? { value: Array.from({ length: SKIN_PARTS.most }, () => new THREE.Vector4()) } },
+    uniforms: { uBones: own.uBones, uJoint: own.uJoint ?? { value: Array.from({ length: SKIN_PARTS.most }, () => new THREE.Vector4()) }, uCloth: own.uCloth ?? { value: null } },
     vertexShader: VERT,
     fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
     side: THREE.BackSide,
     colorWrite: false,
   });
+  if ('CLOTH_FACES' in ((mesh.material as THREE.ShaderMaterial).defines ?? {})) material.defines = { CLOTH_FACES: '' };
+  return castBy(mesh, VERT, material, (...with_) => mesh.onBeforeRender(...with_)); // (the maps are drawn before the picture: the joints are laid for them)
+}
+
+const CLOTH = /* glsl */ `
+varying float vHigh;
+${CLOTH_VERT}
+void main() {
+  vec3 at, way;
+  clothPlace(at, way);
+  vec4 there = modelMatrix * vec4(at, 1.0);
+  vHigh = there.y;
+  gl_Position = projectionMatrix * viewMatrix * there;
+}
+`;
+
+/** The shadow of a piece of cloth that is laid by its net (filmCloth.ts), both its sides: it is thin. */
+export function castsAsItLies(mesh: THREE.Mesh, uCloth: THREE.IUniform): THREE.Object3D {
+  const material = new THREE.ShaderMaterial({ uniforms: { uCloth }, vertexShader: CLOTH, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
+  return castBy(mesh, CLOTH, material);
+}
+
+/** What casts for `mesh`, by a vertex stage of its own, in the maps and to what looks up from under the floor (filmGround.ts). */
+function castBy(mesh: THREE.Mesh, vertex: string, material: THREE.ShaderMaterial, before?: THREE.Object3D['onBeforeRender']): THREE.Object3D {
   material.allowOverride = false; // (the maps' own material knows of no bones)
   const cast = casts(new THREE.Mesh(mesh.geometry, material));
   cast.layers.disable(0);
-  cast.frustumCulled = false;
-  cast.onBeforeRender = (...with_) => mesh.onBeforeRender(...with_); // (the maps are drawn before the picture: the joints are laid for them)
-  const under = new THREE.Mesh(mesh.geometry, underMaterial(VERT, material.uniforms)); // (and by what is seen of it from under the floor: filmGround.ts)
+  const under = new THREE.Mesh(mesh.geometry, underMaterial(vertex, material.uniforms));
+  (under.material as THREE.ShaderMaterial).defines = { ...material.defines };
   (under.material as THREE.ShaderMaterial).allowOverride = false;
   under.layers.set(FROM_UNDER);
-  under.frustumCulled = false;
-  under.onBeforeRender = cast.onBeforeRender;
+  for (const o of [cast, under]) {
+    o.frustumCulled = false;
+    if (before) o.onBeforeRender = before;
+  }
   mesh.parent!.add(cast, under);
   return cast;
 }

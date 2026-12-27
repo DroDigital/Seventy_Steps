@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import type { Actor, Cast } from './filmCast';
 import { alive } from './filmLife';
-import { reach } from './filmMotion';
+import { over, reach } from './filmMotion';
 import { bend, hang, lids, rest } from './filmPoses';
 import { hold, plant, type V3 } from './filmReach';
 import { turned } from './furnish';
@@ -38,7 +38,7 @@ function descent(cast: Cast, kit: Kit, w: Well, who: readonly Sleeper[], apart: 
   const each = (2 * Math.PI) / w.round;
   const middle = w.inner + 0.4 * (w.outer - w.inner); // (where a tread is as deep as a slow step)
   const all = who.map((s, i): Walker => {
-    const a = cast.on(`down${i}`, () => sleeper(s));
+    const a = cast.on(`down${i}`, () => sleeper(s), kit.root);
     const candle = new THREE.Group();
     kit.root.add(candle);
     const wax = turned([[0, -0.055], [0.0105, -0.054], [0.0112, 0], [0.0108, TALL - 0.062], [0.0122, TALL - 0.057], [0.0085, TALL - 0.059], [0, TALL - 0.064]], [0.84, 0.79, 0.66], 16);
@@ -63,10 +63,10 @@ function descent(cast: Cast, kit: Kit, w: Well, who: readonly Sleeper[], apart: 
     const j = Math.floor((u - odd) / 2) * 2 + odd; // the step it came down on last
     const q = near((u - (j + 1 + BOTH)) / (1 - BOTH)); // on its way to the next but one
     const gone = j + 2 * reach(near(q * 1.06));
-    const down = w.rise * (j + 2 * reach(near((q - 0.26) / 0.72))) - 0.08 * Math.sin(Math.PI * Math.sqrt(q)) * (1 - q * 0.4);
+    const down = w.rise * (j + 2 * reach(near((q - 0.26) / 0.72))) - 0.072 * over(q * (1.35 - 0.35 * q));
     const laid = 1 - reach((u - j) / 0.24); // toes first...
     const off = 0.62 * reach(near((u - j - 0.72) / (0.3 + BOTH))); // ...and off them last
-    const heel = q > 0 ? 0.62 + (0.4 - 0.62) * reach(q) - 0.3 * Math.sin(Math.PI * q) : Math.max(0.4 * laid, off);
+    const heel = q > 0 ? 0.62 + (0.4 - 0.62) * reach(q) - 0.3 * over(q) : Math.max(0.4 * laid, off);
     const r = middle + p.off + (side === 'L' ? WIDE : -WIDE) * Math.min(1, p.size * 1.1);
     on(gone + 0.1, r, at); // (the toes to the edge: the step over it stands out over its back)
     at.y = w.top - down;

@@ -9,7 +9,8 @@ import type { Figure } from '../figures';
 import { pose, type PoseInput } from '../poses';
 import { cadence } from '../stridePhase';
 import type { Actor } from './filmCast';
-import { hold, plant, spot, standsOff, way } from './filmReach';
+import { breath } from './filmLife';
+import { hold, plant, spot, standsOff, way, type V3 } from './filmReach';
 import { swaying } from './moves';
 import { NECK } from './necks';
 
@@ -20,14 +21,18 @@ export function rest(a: Actor, time: number, more: Partial<PoseInput> = {}): Fig
   pose(a.f, { ...REST, time, weapon: 'none', ...more });
   lids(a, 0);
   a.seat = a.bed = a.hangs = a.laps = undefined;
-  for (const side of ['R', 'L'] as const) a.hands[side].shape('loose');
+  for (const side of ['R', 'L'] as const) {
+    a.hands[side].shape('loose');
+    if (a.shoulders) armOf(a.f, side)[0].position.copy(a.shoulders[side]);
+  }
   return a.f;
 }
 
 type Turn = readonly [x: number, y?: number, z?: number];
 export const bend = (j: THREE.Object3D | undefined, [x, y = 0, z = 0]: Turn): void => void j?.rotation.set(x, y, z);
-/** Leans joint `j` from where it is toward `t` by `k`. */
-export const lean = (j: THREE.Object3D, [x, y = 0, z = 0]: Turn, k: number): void => void j.rotation.set(j.rotation.x + (x - j.rotation.x) * k, j.rotation.y + (y - j.rotation.y) * k, j.rotation.z + (z - j.rotation.z) * k);
+const [TO, WAY_THERE] = [new THREE.Quaternion(), new THREE.Euler()];
+/** Leans joint `j` from where it is toward `t` by `k`: in one turn, the shortest there is (its three angles taken each by itself, an arm that lay in a hold went round the other way at once). */
+export const lean = (j: THREE.Object3D, [x, y = 0, z = 0]: Turn, k: number): void => void j.quaternion.slerp(TO.setFromEuler(WAY_THERE.set(x, y, z, j.rotation.order)), k);
 
 /** The eyes: 0 open, 1 shut. */
 export function lids(a: Actor, shut: number): void {
@@ -86,7 +91,7 @@ export function stand(a: Actor, time: number, { weight = 1, apart = 0.24, before
   const [gone, sunk, ahead] = swaying(time, seed); // (as people were recorded to: moves.ts)
   const { clamp } = THREE.MathUtils;
   const w = weight * 0.85 + clamp(gone / 0.042, -1.1, 1.1);
-  f.body.position.set(0.042 * w, f.hip - 0.024 + clamp(sunk, -0.02, 0.004), -0.012 + clamp(ahead, -0.04, 0.04));
+  f.body.position.set(0.042 * w, f.hip - 0.03 + clamp(sunk, -0.02, 0.004), -0.012 + clamp(ahead, -0.04, 0.04));
   bend(f.body, [0.01, -0.05 * weight, 0.045 * w]);
   bend(f.torso, [0.035, 0.03 * weight, -0.06 * w]);
   bend(f.chest, [-0.03, 0.035 * weight, 0.022 * w]);
@@ -206,21 +211,28 @@ export function lie(a: Actor, time: number, on: number, seed = 0, straight = fal
   return f;
 }
 
-/** Sat at a table `top` metres high, asleep over it: the head down on the one forearm, the other hand lying where it fell. The table is before them. */
+/** How somebody lies over a table: the hips and the back forward, turned and leant to their right, radians; the head's nod, its turn to their left and how far it is tilted; where the palms lie, from where they sit; which way the fingers go; and where the elbows are wanted. */
+export const OVER: { body: number; torso: V3; head: V3; under: [number, number]; out: [number, number]; ways: [V3, V3]; elbows: [V3, V3]; firm: number } = {
+  body: 0.3, torso: [0.74, 0.3, 0.2], head: [0.42, 0.8, 0.1],
+  under: [0.02, 0.655], out: [0.3, 0.9], ways: [[1, 0, -0.22], [-0.5, 0, 0.85]], elbows: [[-1, 0.1, 0.5], [-1, 0.1, 0.2]], firm: 3,
+};
+/**
+ * Sat at a table `top` metres high, asleep over it (2026-12-27, asked for: "peaslee isn't laying on the desk correctly when he is sleeping"): the breast to its edge, the right arm folded before them and lying
+ * flat, the cheek on its sleeve and the face to their left; the other arm lies out where it fell, by what was read last. The table is before them.
+ */
 export function slump(a: Actor, time: number, seat: Seat, top: number): Figure {
   const f = sit(a, time, seat);
-  const b = Math.sin(time * 1.1);
-  bend(f.body, [0.16]);
+  const b = breath(time, 5, 5.2);
+  bend(f.body, [OVER.body]);
   for (const [i, [side]] of SIDES.entries()) plant(a, side, (seat.feet ?? FEET)[i][0], 0, (seat.feet ?? FEET)[i][1], 0.16, 0, [0.3, 0.7, 1]);
   skirts(f);
-  bend(f.torso, [0.56 + 0.012 * b, 0.05, 0.05]);
-  bend(f.chest, [0.2 - 0.02 * b, 0, 0.03]);
-  bend(f.head, [0.2, 0.55, 0.1]);
+  bend(f.torso, [OVER.torso[0] - 0.007 * b, OVER.torso[1], OVER.torso[2]]);
+  bend(f.head, [OVER.head[0] + 0.007 * b, OVER.head[1], OVER.head[2]]);
   a.hands.R.shape('loose');
-  a.hands.L.shape('flat', 'loose', 0.55);
-  const [x, z] = [a.place.position.x, a.place.position.z];
-  hold(a, 'L', { at: [x - 0.17, top + 0.032, z + 0.57], palm: [0, -1, 0], along: [-1, 0, 0.12], on: top + 0.001 });
-  hold(a, 'R', { at: [x - 0.3, top + 0.03, z + 0.72], palm: [0, -1, 0.1], along: [0.25, 0, 1], on: top + 0.001 });
+  a.hands.L.shape('flat', 'loose', 0.7);
+  const on = (x: number, z: number): THREE.Vector3 => spot(a.place, x, top + 0.03, z);
+  hold(a, 'R', { at: on(OVER.under[0], OVER.under[1]), palm: [0, -1, 0], along: way(a.place, ...OVER.ways[0]), elbow: OVER.elbows[0], firm: OVER.firm, on: top + 0.001 });
+  hold(a, 'L', { at: on(OVER.out[0], OVER.out[1]), palm: [0, -1, 0], along: way(a.place, ...OVER.ways[1]), elbow: OVER.elbows[1], firm: OVER.firm, on: top + 0.001 });
   lids(a, 1);
   return f;
 }

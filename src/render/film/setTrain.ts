@@ -211,7 +211,7 @@ export function train(): FilmSet {
     light,
     panes: [pane],
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       const { t, time } = m;
       const jolt = 0.006 * Math.sin(time * 11.3) * Math.sin(time * 2.7) + 0.003 * Math.sin(time * 23);
       const into = m.since('tunnel'); // seconds since its mouth came by the window

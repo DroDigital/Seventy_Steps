@@ -1,3 +1,4 @@
+import { CLOTH_VERT } from './cloth';
 import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
@@ -201,6 +202,8 @@ varying float vCard; // 2026-12-23: 1 on a crown's leaf cards, which thin out as
 ${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
+#elif defined(FILM_CLOTH)
+${CLOTH_VERT}
 #endif
 #ifdef NEAR_RELIEF
 void main() { // 2026-12-21: a point of the near field's patch, displaced, and carried as its flat face is blown and warped (shaders/displace.ts)
@@ -222,6 +225,11 @@ void main() {
 #endif
 #elif defined(FIGURE_SKIN)
 ${FIGURE_SKIN_PLACE}
+#elif defined(FILM_CLOTH)
+  vec3 clothAt, wn; // 2026-12-27: a hem, a scarf, a blanket, as a solver laid it (render/film/filmCloth.ts)
+  clothPlace(clothAt, wn);
+  vec4 wp = modelMatrix * vec4(clothAt, 1.0);
+  wn = normalize(mat3(modelMatrix) * wn);
 #elif defined(MOVE)
   vec3 pos = position;
   vec3 nrm = normal;
@@ -643,6 +651,13 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY) discard; // under the sea's surface,
   vec3 toLamp = uLanternPos - vWorld;
   float ld = length(toLamp);
   vec3 n = normalize(vNormal);
+#ifdef FIGURE_CLOTH
+  { // 2026-12-27: cloth that was laid in folds is seen from both its sides, and a face that lies across a sharp one looks away from whoever sees it: neither is black
+    vec3 seen = normalize(cameraPosition - vWorld);
+    if (!gl_FrontFacing) n = -n;
+    n = normalize(n + seen * max(0.0, 0.06 - dot(n, seen)));
+  }
+#endif
 ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   float character = min(uCharacter, 1.0);
   vec3 fn = n; // which way a lit point looks: the face's own way, but the investigator's by the page of his forms (shaders/playerShade.ts)
@@ -650,7 +665,7 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   vec2 sheen; // (how glossy he is there, and how tight the gloss)
   fn = figureForm(n, uv, gx, gy, sheen);
 #ifdef FIGURE_GRAIN
-  float worn = figureGrain(fn, textureGrad(uMap, uv, gx, gy).rgb, sheen.x, dpx, dpy);
+  vec3 worn = figureGrain(fn, textureGrad(uMap, uv, gx, gy), sheen, dpx, dpy);
 #endif
   gouraud(fn, vWorld, uLightColor * max(dot(fn, uLightDir), 0.0), vTint);
 #endif

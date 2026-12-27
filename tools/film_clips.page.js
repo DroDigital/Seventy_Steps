@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { lengthOf, lensOf, shotAt } from '../src/data/film';
 import { FILMS } from '../src/data/films';
 import { bringHands } from '../src/render/film/handModel';
+import { bringLaid } from '../src/render/film/laid';
 import { bringMoves } from '../src/render/film/moves';
 import { bringProps } from '../src/render/film/propModel';
 import { momentOf } from '../src/render/film/filmSet';
@@ -15,7 +16,7 @@ import { SETS } from '../src/render/film/sets';
 import { bonesNow } from '../src/render/figureBones';
 import { loadCreatureModels } from '../src/render/models/modelLoad';
 
-const SEE_THROUGH = new Set(['glass', 'glow', 'faint', 'shade']);
+export const SEE_THROUGH = new Set(['glass', 'glow', 'faint', 'shade']);
 /** What gives way to whoever lies in it or under it: a mattress, a pillow and a blanket (drape.ts lays that over them). */
 const BEDDING = (name, wide) => (name === 'cloth' && wide > 0.5) || (name === 'wool' && wide > 1.2);
 /** How far whoever sits on a thing goes into it, metres: a stuffed seat. */
@@ -23,7 +24,7 @@ const SOFT = (name, wide) => (/^(plush|leather|felt)$/.test(name) && wide > 0.3 
 const CELL = 0.05;
 
 /** Pieces of a mesh that hang together, each with its own box: a thousand things are one mesh. */
-function piecesOf(geo) {
+export function piecesOf(geo) {
   const pos = geo.getAttribute('position').array;
   const n = pos.length / 3;
   const index = geo.index ? geo.index.array : Uint32Array.from({ length: n }, (_, i) => i);
@@ -87,7 +88,7 @@ function piecesOf(geo) {
 }
 
 /** Whether a piece has an inside: a sheet has edges, that only one of its faces is at. */
-function shut(T) {
+export function shut(T) {
   const edges = new Map();
   const key = (i) => `${Math.round(T[i] * 5000)},${Math.round(T[i + 1] * 5000)},${Math.round(T[i + 2] * 5000)}`;
   for (let i = 0; i < T.length; i += 9) {
@@ -104,7 +105,7 @@ function shut(T) {
 }
 
 /** How many times the surface of `T` goes round a point (1 inside of it), and how far the nearest of it is, squared. */
-function about(T, x, y, z) {
+export function about(T, x, y, z) {
   let turns = 0;
   let near = 1e9;
   for (let i = 0; i < T.length; i += 9) {
@@ -122,7 +123,7 @@ function about(T, x, y, z) {
 
 const P = [0, 0, 0]; // the point of the triangle last asked about that was nearest to the origin
 /** The squared distance from the origin to a triangle. */
-function toTriangle(ax, ay, az, bx, by, bz, cx, cy, cz) {
+export function toTriangle(ax, ay, az, bx, by, bz, cx, cy, cz) {
   const [abx, aby, abz] = [bx - ax, by - ay, bz - az];
   const [acx, acy, acz] = [cx - ax, cy - ay, cz - az];
   const at = (u, v) => {
@@ -154,7 +155,7 @@ function toTriangle(ax, ay, az, bx, by, bz, cx, cy, cz) {
 }
 
 /** Every point of a skin where its joints carry it, in the world. */
-function carried(skin, into) {
+function carried(skin, into, clothes) {
   const bones = bonesNow(skin);
   const g = skin.mesh.geometry;
   const [pos, si, sw] = [g.getAttribute('position'), g.getAttribute('aSkinIndex'), g.getAttribute('aSkinWeight')];
@@ -188,6 +189,13 @@ function carried(skin, into) {
     const x = px + 2 * (by * iz - bz * iy) + 2 * (bw * ex - ew * bx + by * ez - bz * ey);
     const y = py + 2 * (bz * ix - bx * iz) + 2 * (bw * ey - ew * by + bz * ex - bx * ez);
     const z = pz + 2 * (bx * iy - by * ix) + 2 * (bw * ez - ew * bz + bx * ey - by * ex);
+    out[i * 3] = x;
+    out[i * 3 + 1] = y;
+    out[i * 3 + 2] = z;
+  }
+  clothes?.over(out); // (what is cloth on them lies as it was laid, and not as the skin under it would)
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = [out[i * 3], out[i * 3 + 1], out[i * 3 + 2]];
     out[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12];
     out[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
     out[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
@@ -357,7 +365,7 @@ export async function clips(id, { every = 0.5, from = 0, to = 1e9, least = 0.01,
   for (const k of Object.keys(took)) delete took[k];
   const scene = Object.values(FILMS).flatMap((f) => f.scenes).find((s) => s.id === id);
   const ids = [...new Set([scene.set, ...scene.shots.map((s) => s.set ?? scene.set)])];
-  await Promise.all([bringHands(), bringMoves(), bringProps(ids.flatMap((i) => SETS[i].things ?? [])), loadCreatureModels(ids.flatMap((i) => SETS[i].bodies ?? []))]);
+  await Promise.all([bringHands(), bringMoves(), bringLaid([id]), bringProps(ids.flatMap((i) => SETS[i].things ?? [])), loadCreatureModels(ids.flatMap((i) => SETS[i].bodies ?? []))]);
   const sets = new Map();
   const pieces = new Map(); // by geometry
   const found = new Map();
@@ -382,8 +390,9 @@ export async function clips(id, { every = 0.5, from = 0, to = 1e9, least = 0.01,
     if (!sets.has(its)) sets.set(its, SETS[its].make());
     const set = sets.get(its);
     where = `${id} shot ${index}`;
-    set.tick(momentOf(scene, t, 10 + t, every, index));
-    set.cast?.dress(10 + t, !set.windy);
+    const m_ = momentOf(scene, t, every, index);
+    set.tick(m_);
+    set.cast?.dress(m_.time, !set.windy);
     set.root.updateMatrixWorld(true);
     const lens = lensOf(scene, t, 1);
     camera.position.set(...lens.eye);
@@ -408,7 +417,7 @@ export async function clips(id, { every = 0.5, from = 0, to = 1e9, least = 0.01,
     for (const a of people) {
       for (const part of a.parts) {
         part.map = mapped(part.skin);
-        part.at = timed('skins', () => carried(part.skin));
+        part.at = timed('skins', () => carried(part.skin, null, part.skin.mesh.geometry.getAttribute('aCloth') && a.place.userData.actor.clothes));
       }
       const boxes = a.parts.map((part) => boxOf(part.at, part.map.drawn));
       a.box = [boxes.reduce((lo, [b]) => lo.map((v, i) => Math.min(v, b[i])), [1e9, 1e9, 1e9]), boxes.reduce((hi, [, b]) => hi.map((v, i) => Math.max(v, b[i])), [-1e9, -1e9, -1e9])];

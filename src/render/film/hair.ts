@@ -155,12 +155,14 @@ function joined(g: THREE.BufferGeometry, rim: readonly (readonly [number, number
     for (let i = 0; i < more; i++) of(i).forEach((x, k) => now.setComponent(was + i, k, x));
     out.setAttribute(name, now);
   };
-  grown('position', (i) => [p.getX(i), p.getY(i), p.getZ(i)]);
+  const place = (i: number): readonly number[] => [p.getX(i), p.getY(i), p.getZ(i)];
+  grown('position', place);
   grown('normal', (i) => [n.getX(i), n.getY(i), n.getZ(i)]);
   grown('uv', (i) => [u0 + (n.getX(i) * 3) / page.width, v0 + (n.getY(i) * 3) / page.height]);
   grown('color', () => [shade, shade, shade]);
   grown('aSkinIndex', () => [head, 0, 0, 0]);
   grown('aSkinWeight', () => [1, 0, 0, 0]);
+  for (const [name, of] of [['aHung', place], ['aWorn', () => [0, 0]], ['aFar', () => [0]]] as const) if (g.getAttribute(name)) grown(name, of); // (nothing of a head is of a coat, nor swings with an arm)
   for (const name of Object.keys(g.attributes)) if (!out.getAttribute(name)) throw Error(`A bare head knows nothing of ${name}`);
   out.setIndex([...g.index!.array, ...[...dome.index!.array, ...sewn].map((i) => i + was)]);
   out.boundingSphere = g.boundingSphere;

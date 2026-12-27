@@ -10,7 +10,7 @@ import { blackboard, BOARD } from './chalkBoard';
 import { actor, createCast, type Actor } from './filmCast';
 import { alive } from './filmLife';
 import { newLight } from './filmLight';
-import { during, track } from './filmMotion';
+import { during, reach, track } from './filmMotion';
 import { hang, lids, lookAt, sit, stand } from './filmPoses';
 import { between, carry, hold, leanTo, spot, way, type Hold } from './filmReach';
 import type { FilmSet, Moment } from './filmSet';
@@ -138,8 +138,9 @@ export function lecture(): FilmSet {
     const to = teacher.map((v, k) => v + (page[k] - v) * writes);
     lookAt(a, to[0], to[1], to[2], 0.92);
     alive(a, m.time, seed, { head: 0.7, hands: 0.5 });
-    const run = m.time * 1.3 + i;
-    const pen: V3 = [x + 0.09 + writes * (0.055 * ((run % 1) - 0.5) + 0.003 * Math.sin(m.time * 17)), DESK_TOP + 0.03 + 0.012 * (1 - writes), z - 0.02 + writes * 0.003 * Math.cos(m.time * 19)];
+    const line = (m.time * 0.42 + i * 0.37) % 1; // (a line, and back to the next)
+    const across = line < 0.84 ? line / 0.84 : 1 - reach((line - 0.84) / 0.16);
+    const pen: V3 = [x + 0.09 + writes * (0.055 * (across - 0.5) + 0.003 * Math.sin(m.time * 17)), DESK_TOP + 0.03 + 0.012 * (1 - writes), z - 0.02 + writes * 0.003 * Math.cos(m.time * 19)];
     leanTo(a, [['R', [x + 0.09, pen[1], z + 0.02]]], 0.4);
     a.hands.L.shape('flat', 'loose', 0.45);
     hold(a, 'L', { at: [x - 0.15, DESK_TOP + 0.022, z + 0.05], palm: [0, -1, 0], along: [0.62, 0, -0.78], on: DESK_TOP + 0.001 });
@@ -152,7 +153,7 @@ export function lecture(): FilmSet {
     cast,
     light,
     tick(m) {
-      cast.begin();
+      cast.begin(m);
       sky.look.uTime.value = m.time;
       const s = m.since('draw');
       light.mist = [THICK[Math.min(m.shot, THICK.length - 1)], 0.5, 0.55, 14];
