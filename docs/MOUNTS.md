@@ -86,7 +86,7 @@ How they move:
   on the wagon it swings from a hook over the driver's arm rail and stands on the end of the companion's bench, in the car it stands between the two. Their
   coats lie in their laps (docs/PLAYER.md), and a hand with nothing to hold lies open on the thigh. The reins are
   ribbons from the hands to the bit (`reinRibbons.ts`). A companion (local co-op) sits **sideways on the bench along the wagon's bed**, a hand on the rail, or
-  **in the passenger's seat of the car**.
+  **in the passenger's seat of the car**. The driver gets down from how they last sat, not by the holds of a rig already left behind (`mountViews.ts`).
 - **The lamps** light the world: the two lanterns that swing on the wagon and the two oil lamps by the car's screen have a flame each behind clear glass
   (`rigLamps.ts`), the car's headlamps throw their light ahead (`flashLights.ts` `carriedLight`), and its tail lamps brighten as it brakes.
 
