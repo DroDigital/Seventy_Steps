@@ -61,10 +61,19 @@ class Sculpt(tripo.Body):
 
 def checked(mount):
     """The name of a mount's export in `build/`, once it is the very file sources.json records."""
-    source = json.loads((HERE / 'sources.json').read_text())['mounts'][mount]
+    return _recorded(json.loads((HERE / 'sources.json').read_text())['mounts'][mount], mount)
+
+
+def painted(file):
+    """...and of a sculpt whose paint alone is used (`paint_only`), or whose paint another's pieces wear."""
+    kept = json.loads((HERE / 'sources.json').read_text())
+    return _recorded(next((m for m in kept['mounts'].values() if m['file'] == file), None) or {'file': file, **kept['paint_only'][file]}, file)
+
+
+def _recorded(source, name):
     path = BUILD / (source['file'] + '.glb')
     if not path.exists():
         raise SystemExit(f"{path} is not here: export model {source['model_id']} from the Studio as a GLB, texture 2048 (docs/MOUNTS.md)")
     if hashlib.sha256(path.read_bytes()).hexdigest() != source['sha256']:
-        raise SystemExit(f'{path} is not the export sources.json records')
+        raise SystemExit(f'{path} is not the export sources.json records for {name} (the Studio writes a model in other bytes at each export: if it is the same model, record this one)')
     return source['file']

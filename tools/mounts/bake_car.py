@@ -1,7 +1,8 @@
 """
-Bakes the Brassbound Motor Car (docs/MOUNTS.md): the Studio's sculpt of a brass-era roadster (sources.json) for its coachwork, cut free of
-its wheels, axles and steering wheel, which are forged true here (forge.py) so that they turn, steer and spring; one skin on the bones the
-game moves it by, on one page, at three levels of detail, into public/mounts/car.s7m. `python -I tools/mounts/bake_car.py [--quick]`.
+Bakes the Brassbound Motor Car (docs/MOUNTS.md): the Studio's sculpt of a brass-era roadster (sources.json) for its coachwork, in its own picture
+as it came (car_coat.py), cut free of its wheels, axles and steering wheel, which are forged true here (forge.py) so that they turn, steer and
+spring, and painted from the same picture (swatches.py, wear.py); one skin on the bones the game moves it by, on one page of two sheets, at three
+levels of detail, into public/mounts/car.s7m. `python -I tools/mounts/bake_car.py [--quick]`.
 """
 import sys
 from pathlib import Path
@@ -9,18 +10,22 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from glb import BUILD, Sculpt, checked  # noqa: E402
-import forge as F  # noqa: E402
+from glb import BUILD, Sculpt, checked  # noqa: E402  (it also finds tools/creatures)
 import mesh_ops as mo  # noqa: E402
-from forge import BRASS, DARKWOOD, ENAMEL, IRON, LEATHER, PALE, WOOD, Forge, Page, write  # noqa: E402
+import car_coat  # noqa: E402
+import relief  # noqa: E402
+import wear  # noqa: E402
+from forge import BRASS, DARKWOOD, IRON, RUBBER, WOOD, Forge, Page, write  # noqa: E402
 from horse_shape import ramp, smooth  # noqa: E402
 from horse_tack import unit  # noqa: E402
-from materials import painter  # noqa: E402
+from swatches import Swatches  # noqa: E402
 
 DEST = Path(__file__).resolve().parents[2] / 'public' / 'mounts' / 'car.s7m'
-SIZE = 1024
+PACKED, SIZE = 1024, 2048  # the page its forged islands' gaps are cut for, and the size of each sheet: the Studio's picture is one
+MATTER = {WOOD: wear.HICKORY, DARKWOOD: wear.DARK, IRON: wear.IRON, BRASS: wear.BRASS, RUBBER: wear.RUBBER}
+BLACKED = np.array([.60, .62, .60])  # its ironwork is blacked, as the frame it hangs from is
 SCALE = 3.5  # metres: the seat then stands as high over the floor as the driver sits
-BODY = (26000, 10500, 3800)
+BODY = (44000, 18000, 7000)  # triangles of its coachwork at each level of detail
 FRONT, REAR, RADIUS = np.array([.713, .457, 1.254]), np.array([.713, .457, -1.148]), .457  # its wheels
 WHEEL, COLUMN = np.array([.30, 1.585, .165]), unit([0, .56, -.83])  # the steering wheel's hub, and the way it faces
 SEAT = np.array([.30, .885, -.40])
@@ -33,8 +38,8 @@ BONES = [
 ]
 
 
-def coachwork(p, t):
-    """The sculpt's faces that are kept: not its wheels and hubs, its axles, its steering wheel, nor the box on its floor."""
+def coachwork(p, t, uv):
+    """The sculpt's faces that are kept, each corner in its place on the picture: not its wheels and hubs, its axles, its steering wheel, nor the box on its floor."""
     c = p[t].mean(1)
     x, y, z = np.abs(c[:, 0]), c[:, 1], c[:, 2]
     gone = np.zeros(len(t), bool)
@@ -45,16 +50,16 @@ def coachwork(p, t):
         gone |= (x < .70) & (y < .60) & (np.abs(z - w[2]) < .20)
     gone |= (c[:, 0] > .20) & (c[:, 0] < .60) & (y > 1.325) & (z > .06) & (z < .392)
     gone |= (x < .52) & (y > .895) & (y < 1.05) & (z > -.165) & (z < .165)
-    t = t[~gone]
+    t, uv = t[~gone], uv[~gone]
     # what the cuts left hanging in the air
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     a, b = t.ravel(), np.roll(t, 1, 1).ravel()
     _, label = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(len(p),) * 2), directed=False)
     size = np.bincount(label[t[:, 0]], minlength=label.max() + 1)
-    t = t[size[label[t[:, 0]]] > 220]
-    used, inverse = np.unique(t, return_inverse=True)
-    return p[used], inverse.reshape(-1, 3)
+    whole = size[label[t[:, 0]]] > 220
+    used, inverse = np.unique(t[whole], return_inverse=True)
+    return p[used], inverse.reshape(-1, 3), uv[whole]
 
 
 def weights(p, t, names):
@@ -144,26 +149,15 @@ def _turn(normal):
     return np.stack([x, np.cross(n, x), n], 1)
 
 
-def coat(sculpt):
-    """The sculpt's colours as the car's own: enamel black with a breath of blue, brass a truer brass, the leather oxblood; and their shine."""
-    def paint(pos, nrm):
-        rgb = sculpt.colour(pos)
-        most, least = rgb.max(1), rgb.min(1)
-        sat = most - least
-        brass = ramp(.20, .34, sat) * ramp(.36, .52, rgb[:, 1])
-        red = ramp(.10, .18, rgb[:, 0] - rgb[:, 1]) * (1 - brass)
-        dark = ramp(.36, .24, most) * (1 - red) * (1 - brass)
-        light = rgb @ [.3, .55, .15]
-        canvas = ramp(1.40, 1.52, pos[:, 1]) * ramp(-.55, -.80, pos[:, 2]) + ramp(1.30, 1.42, pos[:, 1]) * ramp(.66, .74, np.abs(pos[:, 0]))
-        canvas = np.clip(canvas, 0, 1) * dark
-        out = rgb.copy()
-        for share, colour in ((dark, light[:, None] * np.array([.80, .86, 1.0]) * 1.02), (brass, rgb * [1.04, .90, .62]), (red, rgb * [.88, .86, .80]), (canvas, light[:, None] * np.array([1.12, 1.02, .90]) * 1.15)):
-            out = out * (1 - share[:, None]) + colour * share[:, None]
-        gloss = np.maximum.reduce([brass, .78 * dark * (1 - canvas), .34 * red, .10 * np.ones(len(rgb))])
-        gloss *= np.where(pos[:, 1] < .62, .5, 1)
-        dirt = ramp(.62, .30, pos[:, 1]) * .35
-        out = out * (1 - dirt[:, None]) + np.array([.165, .128, .092]) * dirt[:, None]
-        return out, gloss * (1 - dirt)
+def painter(swatches, brass):
+    """`brass`: the coachwork's, which the forged is brought to."""
+    def paint(kind, u, edge, piece, pos, nrm, open_, texel):
+        matter = np.select([kind == k for k in MATTER], list(MATTER.values()), wear.GLASS)
+        rgb, gloss, height = wear.painted(swatches, matter, u, edge, piece, pos, nrm, open_, texel)
+        of = matter == wear.BRASS
+        rgb[of] = np.clip(rgb[of] * brass / np.median(rgb[of], axis=0), 0, 1)
+        rgb[matter == wear.IRON] *= BLACKED
+        return wear.muddied(rgb, gloss, height, pos, nrm, .40)
     return paint
 
 
@@ -173,26 +167,28 @@ def main(argv):
     cache = BUILD / 'car_shape.npz'
     if '--quick' in argv and cache.exists():
         d = np.load(cache)
-        p, t, cuv = d['p'], d['t'], d['cuv']
+        p, t, uv = d['p'], d['t'], d['uv']
     else:
-        p, t = coachwork(*sculpt.welded())
+        p, t, uv = coachwork(*sculpt.welded(), sculpt.UV)
         print('kept', len(t), 'faces of the sculpt', flush=True)
-        spare = np.maximum.reduce([.7 * (p[:, 1] > 1.33) * (p[:, 2] > .3), .5 * (p[:, 2] > 1.25), np.full(len(p), .1)])
-        p, t = mo.decimate(p, t, BODY[0], spare=spare, first=2.0, factor=.4)
-        p, t, cuv = mo.unwrap(p, t, gutter=2 / SIZE)
-        np.savez(cache, p=p, t=t, cuv=cuv)
+        p, t, uv = mo.lighter(p, t, uv, BODY[0])
+        np.savez(cache, p=p, t=t, uv=uv)
     f = forge()
-    print('forged', f.tris, 'triangles in', f.pieces, 'pieces', flush=True)
-    page = Page(f, SIZE, names, dict(p=p, t=t, cuv=cuv, w=weights(p, t, names), rgb=coat(sculpt), crease=42, boost=1.0))
+    print('coachwork', len(t), 'triangles; forged', f.tris, 'in', f.pieces, 'pieces', flush=True)
+    page = Page(f, PACKED, names, dict(p=p, t=t, uv=uv, w=weights(p, t, names), crease=42))
     first, K, U = page.level(rays=12)
-    pal, idx = page.paint(first, K, U, painter(mud=.62, colours={WOOD: (.36, .205, .125), DARKWOOD: (.20, .125, .085), IRON: (.105, .108, .120)}))
-    print('stretch', page.surf.stretch(), flush=True)
-    lods = [first] + [page.level(s, n, rays=r)[0] for s, n, r in ((.40, BODY[1], 8), (.13, BODY[2], 6))]
+    body = page.worn(first, SIZE)
+    form, gloss = car_coat.coat(body, sculpt.tex, sculpt, body.opened([(first['pos'], first['tris'])], .05))
+    sheets = [(body, sculpt.tex, form, gloss)]
+    r, rgb, gloss, form = page.dress(first, K, U, painter(Swatches(), car_coat.brass(body, sculpt.tex)), SIZE)
+    sheets.append((r, relief.picture(r, rgb), form, gloss))
+    print('stretch', r.surf.stretch(), flush=True)
+    lods = [first] + [page.level(s, n, rays=r_)[0] for s, n, r_ in ((.40, BODY[1], 8), (.13, BODY[2], 6))]
     m = np.array([-1, 1, 1])
     marks = [('seat', 'body', SEAT), ('mate', 'body', SEAT * [-1, 1, 1]), ('hub', 'steering', WHEEL), ('column', 'body', WHEEL + COLUMN), ('headL', 'bonnet', (.363, 1.026, 1.512)), ('headR', 'bonnet', (-.363, 1.026, 1.512)),
              ('cowlL', 'body', (.540, 1.449, .650)), ('cowlR', 'body', (-.537, 1.445, .650)), ('tail', 'body', (.27, .957, -1.403)), ('tailR', 'body', np.array((.27, .957, -1.403)) * m), ('pipe', 'body', (-.31, .53, -1.43))]
-    write(DEST, 'car', names, [b[1] for b in BONES], [b[2] for b in BONES], lods, .0, pal, idx, marks)
-    np.savez(BUILD / 'car_baked.npz', **{k: first[k] for k in ('pos', 'tris', 'uv', 'nrm', 'ao', 'bi', 'bw')}, page=pal[idx][..., :3], gloss=pal[idx][..., 3])
+    write(DEST, 'car', names, [b[1] for b in BONES], [b[2] for b in BONES], lods, sheets, marks)
+    np.savez(BUILD / 'car_baked.npz', **{k: first[k] for k in ('pos', 'tris', 'uv', 'nrm', 'ao', 'bi', 'bw')}, page=np.concatenate([picture for _, picture, _, _ in sheets], 1))
 
 
 if __name__ == '__main__':

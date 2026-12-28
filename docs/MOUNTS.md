@@ -31,9 +31,8 @@ resolution controls. It never opens a save or grants DLC access.
 ## The models (2026-12-23)
 
 Asked: "make the models and animations of both mounts dramatically better in every way". Both are baked models now, `public/mounts/horse.s7m`,
-`wagon.s7m` and `car.s7m`, in the creatures' container: one skin on its own bones, one page of texture whose alpha is the gloss of each texel
-(brass and enamel take a highlight, hair and oak hardly any), three levels of detail. A wheel, a lamp, a hoof or a trace is a bone, so a mount is one
-draw. What was built in code (`draftHorse.ts`, `mountCarriage.ts`, `mountAutomobile.ts`) stays as the fallback where a file cannot be read, and is
+`wagon.s7m` and `car.s7m`, in the creatures' container: one skin on its own bones, its pictures whole with a page of their forms beside them ("The surface"
+below), three levels of detail. A wheel, a lamp, a hoof or a trace is a bone, so a mount is one draw. What was built in code (`draftHorse.ts`, `mountCarriage.ts`, `mountAutomobile.ts`) stays as the fallback where a file cannot be read, and is
 still the shelved Spectral Chariot.
 
 | Model | What it is | Baked by |
@@ -42,9 +41,38 @@ still the shelved Spectral Chariot.
 | wagon | an open spring wagon: planks, iron straps and bolts, elliptical springs, a turntable, spoked wheels, a bench on seat springs, lanterns on brackets. Carpentry in code after a Tripo sculpt's design | `tools/mounts/bake_wagon.py` |
 | car | the touring car of about 1914: its coachwork a Tripo sculpt, its wheels, axles, springs, steering and lamps forged in code so that they turn | `tools/mounts/bake_car.py` |
 
-`forge.py` and `materials.py` are what the bakers build and paint with, `glb.py` reads the sculpts, `sources.json` holds each sculpt's prompt, settings,
-Studio ids and SHA-256. Five were generated, three are used. To bake again: put the GLB files `sources.json` names into `tools/mounts/build/` (not
-committed) and run `python3 -I tools/mounts/bake_<which>.py` (needs `pip install numpy scipy pillow`).
+`forge.py` is what the bakers build with, `wear.py` what the forged pieces are painted with, `glb.py` reads the sculpts,
+`sources.json` holds each sculpt's prompt, settings, Studio ids and SHA-256. Five were generated: three are models, two are worn as paint. To bake again: put the GLB files `sources.json` names into `tools/mounts/build/` (not
+committed) and run `python3 -I tools/mounts/bake_<which>.py` (needs `pip install bpy numpy scipy pillow`).
+
+### The surface (2026-12-27)
+
+Asked: "It feels like the wagon and horse of the chariot mount are colored/textured crudely and look flat and out of place." The bones, the ride and the
+carpentry are as they were. The motor car had the same faults and had the same done. What changed:
+
+- **The horse wears the Studio's own picture, as it came**, by the author's rule of the same day (no baking; the game's filter does the rest). Its skin is the
+  sculpt's own surface collapsed along the cuts of its own unwrap (`horse_shape.py` `skin`), so each texel lies where the Studio laid it. Before, the picture
+  was looked up onto a page of 1024 in 256 colours, on a body closed by voxels: the locks of the mane had holes of dark hide in them. That closed body is
+  still what the harness is laid on and the bones are weighed by.
+- **The car's coachwork wears it too** (`car_coat.py`): black enamel, creased oxblood leather, a hood of dark red canvas, brass. It had been looked up onto a page of 256
+  colours and toned toward a palette, which made the enamel navy, the brass one yellow and the edges of every colour ragged. Its wheels, axles, springs and
+  steering are forged, so their hickory and rubber are cut from the same picture, their brass is brought to the coachwork's, and their iron is blacked as the frame is.
+- **The wagon and the harness wear the Studio's paint.** They are forged in code, so the Studio has no picture of them, and they had been coloured in code. Their
+  oak, iron and leather are now cut from its two wagons and its harnessed horse (`swatches.py`) and laid along each board, strap and spoke by its own grain,
+  then worn (`wear.py`): arrises rubbed pale, iron bare at its edges and rusted in its corners, brass brown but where it is handled, stitching, dust, and
+  mud from the road up.
+- **Every colour is kept** (`relief.py` `pages`; `meta.maps`, opened by `src/render/mountPages.ts`): pages of 2048 with no palette, deflated in the file. The horse has
+  two side by side, the Studio's picture and the harness's; the car the Studio's and the forged pieces'.
+- **A page of forms** beside them: how each texel leans from its skin and how glossy it is, from the grain in the picture and, on the horse, from the finer
+  sculpt. It is light alone and colours nothing. `MOUNT_FORM` (`shaders/playerShade.ts`) lights them at every pixel by the investigator's own light, so the
+  mount and its driver look like one picture. A lean, not a way in the bind as the investigator has: a wheel and its twin share a place on the page.
+- **Brass and enamel give back the land about them** (`mountMirror`; `data/fxTuning.ts` `MOUNT_MIRROR`): brass was as bright on every side as yellow paint. By where the mirror
+  of a point looks it shows the dark ground, the pale edge of the sky or the sky above, in its own colour, and enamel a film of the same, most where it is seen aslant.
+- **Straps were lit as if from behind.** Every flat strap and bar was wound inside out, so its outside took the light of its inside and its shade was found on the
+  wrong side. `sweep` winds by the profile; `tests/mountSurface.test.ts` holds it.
+
+A level of detail has at most 65,535 points: the container tells a triangle's corner in two bytes (`s7m.py` says so if it is asked for more). The files are 13.7 MB
+(horse), 9.7 (wagon) and 14.9 (car); they were 2.4, 3.7 and 3.6.
 
 How they move:
 
@@ -58,11 +86,11 @@ How they move:
   on the wagon it swings from a hook over the driver's arm rail and stands on the end of the companion's bench, in the car it stands between the two. Their
   coats lie in their laps (docs/PLAYER.md), and a hand with nothing to hold lies open on the thigh. The reins are
   ribbons from the hands to the bit (`reinRibbons.ts`). A companion (local co-op) sits **sideways on the bench along the wagon's bed**, a hand on the rail, or
-  **in the passenger's seat of the car**.
+  **in the passenger's seat of the car**. The driver gets down from how they last sat, not by the holds of a rig already left behind (`mountViews.ts`).
 - **The lamps** light the world: the two lanterns that swing on the wagon and the two oil lamps by the car's screen have a flame each behind clear glass
   (`rigLamps.ts`), the car's headlamps throw their light ahead (`flashLights.ts` `carriedLight`), and its tail lamps brighten as it brakes.
 
-`tests/horseMotion.test.ts`, `tests/mountModels.test.ts`, `tests/riderKit.test.ts`, `tests/rigLamps.test.ts` and `tests/mountWebGL.test.ts` (every mount drawn in a browser) hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
+`tests/horseMotion.test.ts`, `tests/mountModels.test.ts`, `tests/mountSurface.test.ts`, `tests/riderKit.test.ts`, `tests/rigLamps.test.ts` and `tests/mountWebGL.test.ts` (every mount drawn in a browser) hold this. `node tools/mount_shots.mjs <out> <sheet> ...` photographs it
 (views, gaits, rides, the companion).
 
 ## What the wheels leave and raise (2026-12-23)

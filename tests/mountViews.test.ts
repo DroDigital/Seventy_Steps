@@ -47,7 +47,7 @@ describe('mount presentation lifecycle', () => {
     expect(down.elbow - up.elbow).toBeGreaterThan(0.08);
     g.player.mount.active = null;
     const descent = takeSeat(0.655, 0.175, 0.375);
-    expect(descent.height).toBeCloseTo((descent.standing + seated) / 2, 6);
+    expect(descent.height).toBeCloseTo((descent.standing + down.height) / 2, 6); // (from where the stride last had him)
     g.ecs.c.actor.get(g.player.id)!.move = 'roll';
     const interrupted = takeSeat(0.67, 0.015, 0.375);
     expect(interrupted.height).toBe(interrupted.standing);
