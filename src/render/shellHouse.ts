@@ -32,10 +32,20 @@ function storeyOf(look: HouseShell, r: RoomLayout, seed: number, entrance: boole
   return lo + (hi - lo) * roll(seed, r, 2);
 }
 
-/** A room's roof, attic storey, ridge board, chimney and (over the entrance) tower. */
-export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, seed: number, entrance: boolean): ShellPiece[] {
-  const out: ShellPiece[] = [];
-  const next = (dx: number, dz: number): boolean => roomAt(d, r.x + dx * (r.half + DUNGEON.wall + 0.6), r.z + dz * (r.half + DUNGEON.wall + 0.6)) !== undefined;
+/** A room's roof as it is planned: where it stands, its form and its rise, over an attic `storey` high. */
+export interface RoomRoof {
+  spot: RoofSpot;
+  form: RoofForm;
+  rise: number;
+  storey: number;
+}
+
+/** Whether a room of the house lies past a room's side. */
+const beside = (d: DungeonLayout, r: RoomLayout) => (dx: number, dz: number): boolean => roomAt(d, r.x + dx * (r.half + DUNGEON.wall + 0.6), r.z + dz * (r.half + DUNGEON.wall + 0.6)) !== undefined;
+
+/** A room's roof planned (2026-12-28: before any is built, so that a room's attic windows know the roofs beside them). */
+export function planRoof(d: DungeonLayout, r: RoomLayout, look: HouseShell, seed: number, entrance: boolean): RoomRoof {
+  const next = beside(d, r);
   const reach = (dx: number, dz: number): number => r.half + (next(dx, dz) ? DUNGEON.wall : DUNGEON.wall / 2 + OVER);
   const face = r.half + DUNGEON.wall / 2; // the walls' outer faces, from the room's middle
   const [ex, wx, ez, wz] = [reach(1, 0), reach(-1, 0), reach(0, 1), reach(0, -1)];
@@ -49,11 +59,28 @@ export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, see
   const spot: RoofSpot = { x: r.x, z: r.z, alongX, a0, a1, b0, b1, y0, gable0: -face, gable1: face };
   const [pitch, most] = PITCH[form];
   const rise = Math.min(most * (big ? 1.25 : 1), ((b1 - b0) / 2) * pitch * (0.9 + 0.25 * roll(seed, r, 5)));
+  return { spot, form, rise, storey };
+}
+
+/** Whether a room or its roof takes any of the heights `y0`..`y1` over the point (x, z) of the land: all that is under its roof within its walls, the roof alone under its eaves. */
+function roofMeets({ spot: s, form, rise }: RoomRoof, x: number, z: number, y0: number, y1: number): boolean {
+  const [a, b] = s.alongX ? [x - s.x, z - s.z] : [z - s.z, x - s.x];
+  if (a < s.a0 || a > s.a1 || b < s.b0 || b > s.b1) return false;
+  const roof = roofHeightAt(s, form, rise, a, b);
+  return roof > y0 && (roof < y1 || Math.max(Math.abs(a), Math.abs(b)) <= s.gable1);
+}
+
+/** A room's roof, attic storey, ridge board, chimney and (over the entrance) tower. `roofs`: every room's of the house, planned. */
+export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, seed: number, entrance: boolean, roofs: ReadonlyMap<RoomLayout, RoomRoof>): ShellPiece[] {
+  const out: ShellPiece[] = [];
+  const { spot, form, rise, storey } = roofs.get(r)!;
+  const { alongX, a0, a1, b0, b1, y0 } = spot;
+  const face = r.half + DUNGEON.wall / 2; // the walls' outer faces, from the room's middle
   const pieces = roofPieces(spot, form, rise);
   out.push({ texture: 'shingle', geo: twoSided(pieces.roof, look.roof) });
   const cladTex = look.clad;
   if (pieces.gables.length) out.push({ texture: cladTex, geo: twoSided(pieces.gables, scaleRgb(look.cladTint, 0.92), 2) });
-  if (storey > 0.2) out.push(...attic(r, face, top(r), y0, look, seed, next));
+  if (storey > 0.2) out.push(...attic(r, face, top(r), y0, look, seed, beside(d, r), [...roofs].filter(([q]) => q !== r).map(([, roof]) => roof)));
   const at = (a: number, b: number): [number, number] => (alongX ? [r.x + a, r.z + b] : [r.x + b, r.z + a]);
   if (pieces.ridge) {
     const [ra0, ra1, rb, ry] = pieces.ridge;
@@ -75,8 +102,13 @@ export function houseRoom(d: DungeonLayout, r: RoomLayout, look: HouseShell, see
   return out;
 }
 
-/** An attic storey's walls over a room's own, `face` out from its middle, from the walls' top to its roof's eaves; windows on the sides with outside beyond. */
-function attic(r: RoomLayout, face: number, from: number, to: number, look: HouseShell, seed: number, next: (dx: number, dz: number) => boolean): ShellPiece[] {
+/** The places along an attic's window, from its middle, where what may stand before it is looked for, every hand's breadth: over its frame and its sill, and over its shutters. */
+const places = (half: number): number[] => Array.from({ length: Math.round(half * 20) + 1 }, (_, k) => k * 0.1 - half);
+const FRAMED = places(0.75);
+const SHUTTERED = places(1.4);
+
+/** An attic storey's walls over a room's own, `face` out from its middle, from the walls' top to its roof's eaves; windows on the sides with outside beyond, but where a lower roof beside it runs up before one (`others`; 2026-12-28). */
+function attic(r: RoomLayout, face: number, from: number, to: number, look: HouseShell, seed: number, next: (dx: number, dz: number) => boolean, others: readonly RoomRoof[]): ShellPiece[] {
   const out: ShellPiece[] = [];
   const cladTex = look.clad;
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -89,7 +121,13 @@ function attic(r: RoomLayout, face: number, from: number, to: number, look: Hous
     const f: WallFrame = { alongX, face: fixed, sign: alongX ? dz : dx, a0: m0, a1: m1, y0: from, y1: to };
     const y = from + Math.min(1.25, (to - from) / 2);
     const h = Math.min(1.2, to - from - 0.6);
-    for (const a of windowSlots(m0, m1, 2.2, 4.2)) if (hash2(seed, Math.round(a * 5), 401) < look.windows) windowAt(f, a, y, 0.9, h, look, seed, out, 0.02);
+    const covered = (a: number, across: readonly number[]): boolean => across.some((da) => [0.1, 0.3, 0.5, 0.7].some((o) => {
+      const [x, z] = alongX ? [a + da, fixed + dz * o] : [fixed + dx * o, a + da];
+      return others.some((q) => roofMeets(q, x, z, y - h / 2 - 0.25, y + h / 2 + 0.2));
+    }));
+    for (const a of windowSlots(m0, m1, 2.2, 4.2)) {
+      if (!covered(a, FRAMED) && hash2(seed, Math.round(a * 5), 401) < look.windows) windowAt(f, a, y, 0.9, h, look, seed, out, 0.02, !covered(a, SHUTTERED));
+    }
   }
   return out;
 }

@@ -13,7 +13,7 @@ import { colliderGap } from './colliders';
 import { houseFrame, houseHalf, STEP } from './houseAddons';
 import type { SpawnPoint } from './placements';
 import { propColliders, type Prop } from './props';
-import { LEAF_IN, shutFront } from './shutInHouse';
+import { LEAF_IN, shutFront, type ShutFront } from './shutInHouse';
 import { surface } from './terrain';
 import { toWorld } from './worldMap';
 
@@ -30,7 +30,7 @@ export interface ShutInSpot {
 const HARD: ReadonlySet<Prop['kind']> = new Set(['house', 'set']);
 
 /** The spots before a front that are walked or looked over, in the house's frame: metres along it, and out from it. */
-const before = (side: number): readonly (readonly [number, number])[] => [[0, 1.6], [0, 3], [0, 4.4], [side * 1.7, 1.2], [side * 1.7, 2.6], [side * 1.2, 4], [-side, 1.4], [-side, 2.8]];
+const before = ({ side, window: { x } }: ShutFront): readonly (readonly [number, number])[] => [[0, 1.6], [0, 3], [0, 4.4], [side * 1.7, 1.2], [side * 1.7, 2.6], [x, 1.2], [x, 2.6], [side * 1.2, 4], [-side, 1.4], [-side, 2.8]]; // (2026-12-28: and before the window itself, which is not always 1.7 m from the door)
 
 /** The region's shut-ins, each in a house of `props`, which it marks as theirs; clears the way to their doors of `props` and `spawns`. */
 export function planShutIns(region: RegionDef, props: Prop[], spawns: SpawnPoint[]): ShutInSpot[] {
@@ -44,7 +44,7 @@ export function planShutIns(region: RegionDef, props: Prop[], spawns: SpawnPoint
     if (!house || !front) continue; // (tests/shutIns.test.ts holds every one of them to a house)
     house.shutIn = who.id;
     const [in_, d] = [houseFrame(house), houseHalf(house)[1]];
-    const clear = before(front.side).map(([x, z]) => in_(x, d + z));
+    const clear = before(front).map(([x, z]) => in_(x, d + z));
     for (let i = props.length - 1; i >= 0; i--) {
       const p = props[i]!;
       if (HARD.has(p.kind)) continue;
