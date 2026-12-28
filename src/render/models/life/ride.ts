@@ -24,6 +24,7 @@ interface Rider {
   foot: readonly [number, number, number]; // where it goes into that skin, at rest...
   tall: readonly [number, number, number]; // ...and from there to the furthest of it
   round: readonly [number, number, number]; // and what it turns about, at rest: the middle of an eye; of what stands on a stalk the end of that, deep in the skin, so that its root never shows
+  sits: readonly [number, number, number]; // how far it is set down into it from where its clips have it, metres, as that skin lies at rest
   hosts: readonly (readonly [bone: number, share: number])[];
   shapes: readonly (readonly [morph: number, x: number, y: number, z: number])[]; // and how far each of its morphs moves that skin, at rest
 }
@@ -36,7 +37,7 @@ export interface Riders {
 }
 
 /** Whose skin lies round the foot of what `which` names, by the model's own mesh: the points of it nearest to each that are not theirs, nor a limb's (`limbs`), that starts there and goes its own way. */
-export function ridersOf(model: CreatureModel, { rides: which, limbs }: MotionRig = {}, made: Made): Riders | null {
+export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seats = [] }: MotionRig = {}, made: Made): Riders | null {
   const lod = model.lods[0];
   if (!which || !lod) return null;
   const rides = Uint8Array.from(model.bones, (b) => (which.test(b.name) ? 1 : 0));
@@ -67,6 +68,8 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs }: MotionRi
     const up = [0, 1, 2].reduce((sum, c) => sum + (joint[c] - foot[c]) * tall[c], 0) / (Math.hypot(...tall) || 1);
     const within = up >= -Math.hypot(...deep) - LEAST * model.height && up <= Math.hypot(...tall);
     const round = within ? joint : ([0, 1, 2].map((c) => foot[c] + deep[c]) as [number, number, number]);
+    const by = seats.find((s) => s.bones.test(model.bones[lead].name))?.by ?? [0, 0, 0];
+    const sits = [by[0] * model.height, by[1] * model.height, by[2] * model.height] as const;
     const near = nearest(lod.pos, skin, foot);
     const holds = new Map<number, number>();
     for (const v of near) for (let k = 0; k < 4; k++) if (lod.weights[v * 4 + k]) holds.set(lod.bones[v * 4 + k], (holds.get(lod.bones[v * 4 + k]) ?? 0) + lod.weights[v * 4 + k] / 255 / near.length);
@@ -76,7 +79,7 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs }: MotionRi
     const moved = (by: Float32Array, c: number): number => near.reduce((sum, v) => sum + by[v * 3 + c], 0) / near.length;
     const shapes = morphs.map((by, k) => [k, moved(by, 0), moved(by, 1), moved(by, 2)] as const).filter(([, x, y, z]) => Math.hypot(x, y, z) > 1e-4 * model.height);
     const its = made.sets.find((set) => set[0] === lead) ?? [lead];
-    for (const bone of its) list.push({ bone, lead, foot, tall, round, hosts: hosts.map(([b, share]) => [b, share / all] as const), shapes });
+    for (const bone of its) list.push({ bone, lead, foot, tall, round, sits, hosts: hosts.map(([b, share]) => [b, share / all] as const), shapes });
   });
   if (!list.length) return null;
   return { list, bones: [...new Set(list.flatMap((r) => r.hosts.map(([b]) => b)))], scl: new Float32Array(model.bones.length * 3).fill(1), morph: new Float32Array(morphs.length) };
@@ -152,9 +155,9 @@ function skinAt(model: CreatureModel, stand: Stand, scl: Float32Array, b: number
 /** Whether bone `b` stands so. */
 export const standsIn = ({ list }: Riders, b: number): boolean => list.some((r) => r.bone === b);
 
-/** Every one of them set where the skin round it has gone: `clip`, the body as its clip has it, `stand` as it is about to be drawn; what `lay` asks of it itself it does there. `under`: how much of its height each is drawn under by a wound, `amount` of it. */
-export function layRiders({ list, scl, morph }: Riders, model: CreatureModel, pose: Pose, clip: Stand, stand: Stand, { turn, bend }: Lay, under: (bone: number) => number, amount: number): void {
-  for (const { bone, lead, foot, tall, round, hosts, shapes } of list) {
+/** Every one of them set where the skin round it has gone: `clip`, the body as its clip has it, `stand` as it is about to be drawn; what `lay` asks of it itself it does there. `under`: how much of its height each is drawn under by a wound, `amount` of it; `seated`: how far it is set down into the skin at all. */
+export function layRiders({ list, scl, morph }: Riders, model: CreatureModel, pose: Pose, clip: Stand, stand: Stand, { turn, bend }: Lay, under: (bone: number) => number, amount: number, seated: number): void {
+  for (const { bone, lead, foot, tall, round, sits, hosts, shapes } of list) {
     WAS.fill(0);
     NOW.fill(0);
     Q.fill(0);
@@ -173,6 +176,8 @@ export function layRiders({ list, scl, morph }: Riders, model: CreatureModel, po
     placeOn(model, clip, lead, round, ROUND_AT, 0);
     turnedBy(Q, 0, [FOOT[0] - WAS[0], FOOT[1] - WAS[1], FOOT[2] - WAS[2]], OFF); // (what its clip has it out by from there)
     for (let c = 0; c < 3; c++) NOW[c] += OFF[c];
+    turnedBy(H, 0, sits, OFF);
+    for (let c = 0; c < 3; c++) NOW[c] += OFF[c] * seated;
     for (const [k, dx, dy, dz] of shapes) {
       const more = pose.morph[k] - morph[k];
       if (Math.abs(more) < 1e-4) continue;

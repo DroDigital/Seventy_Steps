@@ -37,7 +37,15 @@ const snatched = (hand: 'L' | 'R', way: 1 | -1): MotionWince => ({
 
 export const MOTION: Motion = {
   ...MASS,
-  rig: { hips: 'bulk', trunk: ['top'], limbs: SHAPES, together: [/^horns/, /^hoof/, /^handL/, /^handR/], rides: /^(horns|hoof|hand[LR]|eye\d)/ },
+  rig: {
+    hips: 'bulk', trunk: ['top'], limbs: SHAPES, together: [/^horns/, /^hoof/, /^handL/, /^handR/], rides: /^(horns|hoof|hand[LR]|eye\d)/,
+    sits: [ // (its model has the end of each standing clear of the bulk by a hand's breadth or two)
+      { bones: HORNS, by: [-0.02, -0.06, -0.1] },
+      { bones: HOOF, by: [0.02, 0.035, 0.065] },
+      { bones: /^handL/, by: [0.025, -0.04, 0.045] },
+      { bones: /^handR/, by: [0.03, 0.035, 0.07] },
+    ],
+  },
   gaze: { chest: 0, yaw: 0, up: 0, down: 0, hz: 1, plumb: /^base$/ }, // (it looks at nothing: this only keeps the foot of it on the floor as the rest leans)
   lean: { start: 0.6, pace: 3.5, most: 11 },
   slips: 0.45, // it is not thrown aside, it pours

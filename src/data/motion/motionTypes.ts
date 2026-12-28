@@ -19,6 +19,7 @@ export interface MotionRig {
   rigid?: RegExp; // what is of wood and does not bend: a blow on it is passed on to what bears it
   hinges?: readonly MotionHinge[]; // what turns about one line only
   rides?: RegExp; // what lies in the skin of others than the bone it hangs from (an eye in a mass of jelly): it goes with the skin round it
+  sits?: readonly { bones: RegExp; by: readonly [left: number, up: number, ahead: number] }[]; // and where its maker left it standing off that skin, how far it is set down into it (shares of the height), but as a blow of its own strikes with it
 }
 
 /** A casement, a shutter, a lid: nothing takes it off its hinge, and a blow on it flings it round on that (render/models/life/hinge.ts). */

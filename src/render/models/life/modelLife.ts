@@ -431,7 +431,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         layOn(model, pose, stand, i, lay);
         if (was) led(made, stand, i, was);
       }
-      if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer);
+      if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer, 1 - strike);
       legs?.lay(pose, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
       keepSwing(softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer);
