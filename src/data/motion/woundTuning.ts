@@ -28,7 +28,7 @@ export const THROW = {
   furthest: 0.3, // ...nor the end of what hangs from them, of the height
   hz: 1.75, // how quickly a man's trunk is back, turns of its spring a second...
   light: 0.12, // ...and how much quicker what is lighter is
-  within: [0.9, 6] as const,
+  within: [0.9, 4.5] as const, // (quicker than that a thing shivers from picture to picture)
   damp: [0.86, 0.42] as const, // how a trunk swings past, and a finger
   passes: 0.018, // seconds the shock takes from one joint to the next
   lags: 0.5, // what hangs from the struck part is left behind by so much of what that is thrown
@@ -148,11 +148,38 @@ export const LAMED = {
 /** Its hands about a wound (render/models/life/guard.ts). */
 export const HANDS = {
   off: 0.018, // of the height: how far off the skin a palm is laid
-  reach: [0.96, 1.2] as const, // of the arm: a place no further than this it lays its hand on, and one further than that it does not try for
+  reach: [0.96, 1.2] as const, // of the arm, to the palm: a place no further than this it lays its hand on, and one further than that it does not try for
+  across: [0.12, 0.5] as const, // how much rather the hand of the wound's own side goes than the other: to its body, and to its head
+  later: 0.07, // seconds the second hand comes after the first, where both go
   behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
-  turns: 70, // degrees a palm is turned to the place at the most
-  along: 0.35, // a wound on the trunk that faces up along it by more than this (the cosine) is on one that is bent over: its front is held
+  girdle: 0.09, // of the arm's length: how far its shoulder comes along with it
+  rolls: 140, // degrees a forearm is rolled for its palm to come to the place, at the most, off how its clip has it...
+  half: 0.5, // ...so much of it from the elbow on, the rest at the wrist
+  turns: 70, // and degrees the wrist is turned for it...
+  bends: 66, // ...with the hand no further off the forearm's line than this
+  round: { own: 100, across: 48, face: 55, inner: -8, over: 0.5 }, // how far round its chest from straight ahead the flesh may face that a hand is laid on, degrees: on the hand's own side, on the other, the other side of its head, and of its other arm the side that is turned to the body (so much short of straight ahead); and how much rather that is taken from above
+  beside: 18, // degrees further round, on its own side, where another hand lies on the spot already
+  keeps: 0.3, // how much its fingers keep to the way they lie already, against the way its forearm points
+  gathers: 14000, // degrees a second, each second: how quickly its turning may change (four a frame each frame)
+  over: 0.3, // seconds, struck a second time somewhere else, in which a hand goes over from the one place to the other...
+  runs: 0.07, // ...and in which it loses what way it had on it
+  along: [0.15, 0.5] as const, // a wound on the trunk that faces up along it by more than this (the cosine) is on one that is bent over, and the half of its height is held instead: from the first on, and quite from the second
   free: 0.5, // an arm that swings less than this in its walk carries something, and does not let it go
-  much: [0.42, 1.25] as const, // how far a hand goes to the place by how hard it was struck: from this on, and the whole way so many times sooner than at a heavy blow
+  much: [0.42, 1.9] as const, // how far a hand goes to the place by how hard it was struck: from this on, and the whole way so many times sooner than at a heavy blow
   drawn: [0.3, 0.5, 0.42] as const, // where a struck arm is drawn in to, of the arm's length from its shoulder: inward, down, ahead
+} as const;
+
+/** Which way an elbow goes while its hand is about a wound. What pulls at it is weighed against its hanging. */
+export const ELBOW = {
+  out: 0.45, // which way it hangs: so much out from the body...
+  back: 0.1, // ...and so much back, for one part down
+  hangs: 0.5, // how much it wants to
+  clears: 9, // how much it shuns the breast, the belly and the head, by how deep it would be in them, in arms' lengths
+  thick: 0.09, // of the arm's length: how thick it is there
+  turns: [95, 70] as const, // degrees an arm turns in its shoulder: inward (the hand to the belly and round to the back of the hip) and outward...
+  shuns: 4, // ...and how much it shuns more than that
+  easy: 22, // degrees a hand is bent back at the wrist with no pains...
+  bends: 1.6, // ...and how much it shuns more than that
+  keeps: 0.18, // how much it stays where it is
+  straight: 0.08, // an elbow no further off the arm's line than this, of its length, is let be by and by
 } as const;

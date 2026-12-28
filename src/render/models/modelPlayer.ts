@@ -14,6 +14,7 @@
 
 import { clipBase, staged } from '../../data/modelStages';
 import type { Cast } from '../../data/motion/casts';
+import { WHEEL } from '../../data/motion/motionTuning';
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import { createBlend } from './life/blend';
 import type { Wound } from './life/hurt';
@@ -42,6 +43,7 @@ export const MODEL_PLAY = {
 };
 
 export const OWN_STEP = 'step'; // the clip a foot is said to be of that comes down in a step no clip takes (life/feet.ts)
+const TURNS = 2.7; // how many times quicker than a change of clip a body with a life takes up its turning loop where it stands, so that it is as good as whole in that time and a half
 const WHOLE = '+act'; // marks the carried state in which an act has the whole body
 
 export type MoveKind = 'carried' | 'attack' | 'reaction' | 'death' | 'evade';
@@ -142,6 +144,8 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   let rested: { clip: ModelClip; frame: number } | null = null; // the loop it stood or flew in when last drawn, and how far it was: its sounds are heard from there on (2026-12-25)
   let cycle = 0; // the gaits' phase, in cycles of ground covered
   let turnCycle = 0;
+  let wheels = false; // it steps round where it stands
+  let vTurn = 0; // and how fast its turning loop is being taken up, of a body with a life
   let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
   let flinch: { clip: ModelClip; at: number; heard: number } | null = null; // (`heard`: the frame its markers are heard to)
@@ -164,7 +168,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
   const play = life ? life.sample : sampleClip; // (its clips as curves, each part of it in its own time: life/curve.ts)
   const blend = life ? createBlend(n) : null; // (and one gone over to from another with the speed of both: life/blend.ts)
-  const doing: Playing = { gait: null, clip: null, frame: 0, strikes: false, cast: null, slip: null, whole: false, act: null, words: null, dying: false, aloft: false, bowed: 0 }; // what `life` is told of what plays
+  const doing: Playing = { gait: null, turn: null, clip: null, frame: 0, strikes: false, cast: null, slip: null, whole: false, act: null, words: null, dying: false, aloft: false, bowed: 0 }; // what `life` is told of what plays
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string, clip: string) => void): void => {
     for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name, c.name); // (a loop that wrapped passes what lies beyond its end and before its start)
@@ -286,7 +290,14 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         else wRun += (fast * moving - wRun) * Math.min(1, MODEL_PLAY.ease * dt);
         wWalk = moving;
         const turning = turn && !moving ? Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn) : 0;
-        wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
+        if (life) { // (taken up from rest and let go to rest, in a time that fits its size: the loop is somewhere else in itself than it stands)
+          const pulls = TURNS / life.over(0, Infinity);
+          const off = wTurn - turning;
+          const k = (vTurn + pulls * off) * dt;
+          const e = Math.exp(-pulls * dt);
+          wTurn = Math.min(1, Math.max(0, turning + (off + k) * e));
+          vTurn = (vTurn - pulls * k) * e;
+        } else wTurn += (turning - wTurn) * Math.min(1, 10 * dt);
         const stride = walk.stride + (run.stride - walk.stride) * wRun || 1;
         let was = cycle;
         if (!life) cycle += input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
@@ -301,12 +312,15 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         else if (under && !flying) play(under.clip, under.swapped ? under.clip.frames : 0, target); // (2026-12-22, Ghatanothoa's change) it stands in the pose the act goes from, so that no limb idly curling is curled twice; a step and a turn go on under it
         else play(flying || idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
         if (flying || risen) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat; nor over what is still half under the ground)
-        if (wTurn > 0.01 && turn && !flying) {
+        const treads = !!life && !flying && !risen && turning > (wheels ? WHEEL.ends : WHEEL.begins); // it comes round fast enough to step round by its turning loop
+        const begins = treads && !wheels;
+        wheels = treads;
+        if (turn && !flying && (wTurn > 0.01 || wheels)) {
           const wasTurned = turnCycle;
-          turnCycle += input.turned / (turn.stride || 1);
+          turnCycle = life ? life.wheel(turn, turnCycle, dt, begins) : turnCycle + input.turned / (turn.stride || 1);
           play(turn, (((turnCycle % 1) + 1) % 1) * turn.frames, mixed);
           mixPose(target, mixed, wTurn, target);
-          if (marker && wTurn > 0.5) round(turn, wasTurned, turnCycle, aside(marker));
+          if (marker && wTurn > 0.5) round(turn, begins ? turnCycle : wasTurned, turnCycle, aside(marker));
         }
         if (wWalk > 0.01) {
           gaitAt(cycle, mixed);
@@ -322,7 +336,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         state.clip = flying ? 'fly' : wWalk > 0.5 ? (wRun > 0.5 ? 'run' : 'walk') : wTurn > 0.5 ? 'turn' : 'idle';
         frame = cycle;
       } else {
-        rested = null;
+        [rested, wheels, vTurn] = [null, false, 0];
         const c = (input.kind === 'death' ? clip('death') : of(input.move) ?? (input.kind === 'reaction' ? clip('stagger') : undefined)) ?? idle;
         now = `${input.kind}:${input.move}@${shown}`;
         frame = input.kind === 'attack' ? clipFrame(c, input.frame, input.frames, input.window) : (input.frame / Math.max(1, input.frames)) * c.frames;
@@ -338,7 +352,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
           play(c, clipFrame(c, held.until, input.frames, input.window), layer);
           layPose(target, from, layer, swell * MODEL_PLAY.held.deeper);
         }
-        if (steps && turn && input.kind === 'attack') { // (2026-12-13) a blow's track turns it as its feet stand planted (systems/movement.ts): its legs shuffle round as the
+        if (steps && turn && input.kind === 'attack' && !life?.treads) { // (2026-12-13) a blow's track turns it as its feet stand planted (systems/movement.ts): its legs shuffle round as the
           // turn loop's, matched to the turn as a carried turn is, laid over the blow from its standing pose (so a crouch keeps its height)
           const turning = Math.min(1, Math.abs(input.turned) / Math.max(dt, 1e-4) / MODEL_PLAY.turn);
           wStep += (turning - wStep) * Math.min(1, 10 * dt);
@@ -460,6 +474,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
       tracker?.lay(out, input.look ?? 0, clipBase(state.clip), input.kind === 'death', dt); // (after `drawn`: a change of clip blends the clips' poses, not the turn)
       if (life) { // (last of all, and after `drawn` too: what it lays goes on by itself from picture to picture, through a change of clip as through anything)
         doing.gait = wWalk > 0.5 ? { clip: wRun > 0.5 ? run : walk, phase: cycle } : null;
+        doing.turn = turn && wheels ? { clip: turn, phase: turnCycle } : null;
         doing.clip = playing?.clip ?? null;
         doing.frame = playing?.frame ?? 0;
         doing.strikes = input.kind === 'attack';

@@ -28,6 +28,7 @@ export const MOTION: Motion = {
       { at: /^arm$/, over: 1.5, does: [{ bones: /^arm[LR]$/, turn: [-14, 0, 34], hold: 0.2 }, { bones: /^fore[LR]$/, turn: [-22, 18, 0], hold: 0.2, late: 0.08 }] }, // (an empty sleeve goes up as one does on a line)
     ],
   },
+  holds: [{ thing: 'sign', by: ['palmL', 'palmR'], near: 0.08 }], // the Sign, worn at the breast, held out on a palm, and at the last carried on it
   habits: [ // The cowl comes round by itself; an empty sleeve is lifted as by a wind; the wind goes down the tatters.
     { every: [3, 6.5], over: 2.4, does: [{ bones: /^hood$/, turn: [2, 18, 7], hold: 0.5 }] },
     { every: [4, 8], over: 2.2, does: [{ bones: ARM, turn: [-12, 0, 22] }, { bones: FORE, turn: [-18, 10, 0], from: 0.06 }, { bones: /^palm[LR]$/, turn: [-14, 0, 0], from: 0.12 }] },

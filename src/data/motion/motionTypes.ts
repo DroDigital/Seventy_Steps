@@ -197,6 +197,13 @@ export interface MotionAdd {
   does: readonly MotionStroke[]; // the times of each are shares of that
 }
 
+/** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
+export interface MotionHold {
+  thing: string; // its bone
+  by: readonly string[]; // the bones that may have hold of it: whichever is at it in the clip carries it
+  near?: number; // of the height: how far off a palm's middle it still lies in it (`HELD.near`)
+}
+
 /** Something it does now and then of its own accord, between its blows: as it stands, and as it goes round its quarry. */
 export interface MotionHabit {
   every: readonly [number, number]; // seconds from one time to the next, of those it is about no blow in
@@ -280,6 +287,7 @@ export interface Motion {
   waves?: readonly MotionWave[];
   swells?: readonly MotionSwell[];
   habits?: readonly MotionHabit[];
+  holds?: readonly MotionHold[];
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
   late?: { head: number; fore: number; hand: number; digits: number } | null;

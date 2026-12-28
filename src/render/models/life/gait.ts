@@ -18,6 +18,8 @@ export interface FootLine {
   z: Float32Array;
   down: Uint8Array; // whether it bears weight, by beat
   through: Float32Array; // how far through its swing it is (0 to 1), by beat; 0 where it stands
+  on: Float32Array; // how far through its stance, by beat; 0 where it is in the air
+  stay: Float32Array; // and how much of the loop that stance takes; of one in the air, the stance it comes down into
   mid: readonly [x: number, z: number]; // the middle of its ground line
   floor: number; // the height it stands at
   lands: number; // the phase it comes down at, 0 to 1
@@ -27,7 +29,8 @@ export interface FootLine {
   half: number; // half the length of its ground line, metres
   bears: boolean; // it is set down and the body goes over it: not a cane carried at a run, nor a foot that only stirs under a robe
   once: boolean; // and that once a loop, so that its stance may be shortened
-  aims: boolean; // its end is never turned over: it points somewhere (the tip of an arm that curls under does not)
+  aims: boolean; // its end is never turned over: it points somewhere (the tip of an arm that curls under does not)...
+  faces: number; // ...and that way through its stance, radians to its left, in the middle of it
   hip: readonly [x: number, y: number, z: number]; // where its hip is through its stance, in the middle of it
   ankle: readonly [x: number, y: number, z: number]; // its ankle then, off its point
   span: number; // its thigh and its shin together
@@ -59,6 +62,7 @@ const TURNED = 0.6; // (the cosine of half of it) how far a foot is tipped over 
 const ROLLED = (38 * Math.PI) / 180; // how far up on its toes a foot is thought to be as it is taken up
 const LOWER = 0.45; // of its height's range in a loop: a foot further than this from where it stands is off the ground
 const SHORTEST = 0.12; // of a loop: a foot that stands for less than this does not bear weight
+const DIPS = 0.2; // of a loop: what is in the ground for less than this only dips into it, and does not stand there
 
 /** The rhythm of `v`, by beat, from the phase `from`: how much of it goes round once a loop (or `times`). */
 function swingOf(v: ArrayLike<number>, from: number, times = 1): Swing {
@@ -72,6 +76,18 @@ function swingOf(v: ArrayLike<number>, from: number, times = 1): Swing {
 }
 
 /**
+ * The height a foot stands at in a loop on the spot: its lowest, unless that is only a dip into the ground on its way from one stance to
+ * the next (the hind feet of a seated toad step so: the clip has them go under where they should go over). `near`: how close is level.
+ */
+function levelOf(y: Float32Array, near: number): number {
+  const least = Math.min(...y);
+  if (least > -near || y.filter((h) => h <= least + near).length > DIPS * BEATS) return least;
+  const over = Array.from(y).filter((h) => h > -near / 2);
+  const about = over.filter((h) => h <= Math.min(...over) + near).sort((a, b) => a - b);
+  return about.length ? about[about.length >> 1] : least;
+}
+
+/**
  * When a foot bears weight: while the ground carries it back under the body at its own pace, and it is not lifted. (By its height alone it
  * cannot be told: some are set down on their toes, some dip in the swing.) In a loop that turns or stands on the spot, whenever it is
  * down. `stride`: how far its loop carries it, nought if nowhere.
@@ -81,11 +97,12 @@ function standsOf(x: Float32Array, y: Float32Array, z: Float32Array, length: num
   const range = Math.max(...y) - Math.min(...y);
   const goes = (k: number): number => (z[k] - z[(k + 1) % BEATS]) / (stride / BEATS); // back, against the ground's own pace
   const paced = travels ? Array.from(y).filter((_, k) => Math.abs(goes(k) - 1) < CARRIED).sort((a, b) => a - b) : [];
-  const level = paced.length ? paced[paced.length >> 1] : Math.min(...y); // the height it stands at
+  const near = Math.max(0.012 * length, 0.16 * range);
+  const level = paced.length ? paced[paced.length >> 1] : levelOf(y, near); // the height it stands at
   const down = new Uint8Array(BEATS);
   for (let k = 0; k < BEATS; k++) {
     const off = Math.abs(y[k] - level);
-    const flat = off <= Math.max(0.012 * length, 0.16 * range);
+    const flat = off <= near;
     down[k] = travels ? ((Math.abs(goes(k) - 1) < CARRIED && off <= LOWER * range) || (goes(k) > 0.1 && flat) ? 1 : 0) : flat ? 1 : 0;
   }
   // a beat alone against its neighbours is the measure's, not the foot's
@@ -116,6 +133,16 @@ function standsOf(x: Float32Array, y: Float32Array, z: Float32Array, length: num
       stands = ((k + n + on / 2) / BEATS) % 1;
     }
   }
+  const [on, stay] = [new Float32Array(BEATS), new Float32Array(BEATS).fill(1)];
+  if (standing && standing < BEATS && !stirs) for (let k = 0; k < BEATS; k++) {
+    let [behind, before, air] = [0, 0, 0];
+    while (!down[(k + air) % BEATS]) air++; // (one in the air: to where it comes down)
+    const at = (k + air) % BEATS;
+    while (down[(at + before) % BEATS]) before++;
+    if (!air) while (down[(at + BEATS - 1 - behind) % BEATS]) behind++;
+    stay[k] = (behind + before) / BEATS;
+    on[k] = air ? 0 : (behind + 0.5) / (behind + before);
+  }
   let [mx, mz, floor, n] = [0, 0, 0, 0];
   let [back, beats, first, last] = [0, 0, Infinity, -Infinity];
   for (let k = 0; k < BEATS; k++) if (down[k]) {
@@ -125,7 +152,7 @@ function standsOf(x: Float32Array, y: Float32Array, z: Float32Array, length: num
     if (down[next]) [back, beats] = [back + z[k] - z[next], beats + 1];
   }
   const bears = !travels || (!stirs && standing < BEATS && beats > 0 && Math.abs(back / beats / (stride / BEATS) - 1) < CARRIED);
-  return { x, z, down, through, mid: [mx / n, mz / n], floor: floor / n, lands, stands, duty: n / BEATS, air: longest / BEATS, half: (last - first) / 2, bears, once: bears && travels && swings === 1, aims: true, hip: [0, 0, 0], ankle: [0, 0, 0], span: length, rolls: [0, 0] };
+  return { x, z, down, through, on, stay, mid: [mx / n, mz / n], floor: floor / n, lands, stands, duty: n / BEATS, air: longest / BEATS, half: (last - first) / 2, bears, once: bears && travels && swings === 1, aims: true, faces: 0, hip: [0, 0, 0], ankle: [0, 0, 0], span: length, rolls: [0, 0] };
 }
 
 /** How far the line from `a` through `b` is bent at `b` on its way to `c`, radians. */
@@ -153,6 +180,7 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
   const elbows = rig.arms.map(line);
   const v = new Float32Array(3);
   const aims = rig.legs.map(() => true);
+  const facing = rig.legs.map(() => new Float32Array(BEATS)); // the way each foot points, by beat
   const posed = rig.legs.map(() => new Float32Array(BEATS * 7)); // each leg's hip, its ankle, and how long it is between them with its knee straight, by beat
   for (let k = 0; k < BEATS; k++) {
     sampleClip(clip, (k / BEATS) * clip.frames, pose);
@@ -164,6 +192,7 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
       const { p, q } = stand;
       const e = leg.bones[leg.bones.length - 1] * 4;
       if (Math.hypot(q[e + 1], q[e + 3]) < TURNED) aims[i] = false;
+      facing[i][k] = wrap(2 * Math.atan2(q[e + 1], q[e + 3]));
       for (let c = 0; c < 3; c++) [posed[i][k * 7 + c], posed[i][k * 7 + 3 + c]] = [p[h + c], p[a + c] - v[c]];
       posed[i][k * 7 + 6] = Math.hypot(p[b] - p[h], p[b + 1] - p[h + 1], p[b + 2] - p[h + 2]) + Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]);
     });
@@ -190,10 +219,13 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
     const foot = standsOf(feet[i][0], feet[i][1], feet[i][2], leg.length, travels ? clip.stride : 0, (clip.markers[leg.foot] ?? []).map((f) => f / clip.frames));
     const mean = new Float32Array(7);
     for (let k = 0; k < BEATS; k++) if (foot.down[k]) for (let c = 0; c < 7; c++) mean[c] += posed[i][k * 7 + c] / (foot.duty * BEATS);
-    if (leg.bones.length < 3) return { ...foot, aims: aims[i], once: false }; // (one with no leg to it reaches as far as it likes)
+    let [sin, cos] = [0, 0];
+    if (aims[i]) for (let k = 0; k < BEATS; k++) if (foot.down[k]) [sin, cos] = [sin + Math.sin(facing[i][k]), cos + Math.cos(facing[i][k])];
+    const faces = Math.atan2(sin, cos);
+    if (leg.bones.length < 3) return { ...foot, aims: aims[i], faces, once: false }; // (one with no leg to it reaches as far as it likes)
     const [behind, over] = [Math.max(0, leg.toes.at[2]), Math.max(0, -leg.toes.at[1])]; // its ankle, back from what it rolls over, and above it
     return {
-      ...foot, aims: aims[i], hip: [mean[0], mean[1], mean[2]], ankle: [mean[3], mean[4], mean[5]], span: mean[6],
+      ...foot, aims: aims[i], faces, hip: [mean[0], mean[1], mean[2]], ankle: [mean[3], mean[4], mean[5]], span: mean[6],
       rolls: [behind * (1 - Math.cos(ROLLED)) + over * Math.sin(ROLLED), Math.max(0, behind * Math.sin(ROLLED) - over * (1 - Math.cos(ROLLED)))],
     };
   });

@@ -26,6 +26,7 @@ export const MOTION: Motion = {
       { at: /^(hips|feelers|trunk)$/, not: /^chest$/, over: 1, does: [{ bones: /^foreL$/, turn: [-16, -14, 0], side: 'own' }] },
     ],
   },
+  holds: [{ thing: 'book', by: ['handL'] }], // (later under his arm: there it goes with his breast)
   habits: [ // He snuffs the air as his grandfather's cattle did, rolls his great shoulders, and hitches the book up.
     { every: [4, 8], over: 2, does: [{ bones: HEAD, turn: [-9, 0, 0], hold: 0.45 }, { bones: /^head$/, turn: [-4, 0, 0], beats: 4, from: 0.15, to: 0.9 }, { bones: COLLAR, turn: [0, 0, 7], side: 'pair', hold: 0.4 }, { bones: TRUNK, turn: [-3, 0, 0], hold: 0.4 }] },
     { every: [5, 10], over: 1.9, does: [{ bones: /^chest$/, turn: [0, 6, 6], beats: 1 }, { bones: COLLAR, turn: [0, 9, 7], side: 'pair', beats: 1 }, { bones: HEAD, turn: [3, -7, -7], beats: 1, late: 0.06 }] },

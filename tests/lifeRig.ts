@@ -16,7 +16,7 @@ import { modelOf } from './modelRig';
 /** Every model file a great adversary is drawn as, in any of its forms and phases. */
 export const ADVERSARIES: readonly string[] = [...new Set(ENTITIES.filter((d) => d.bossScript || d.bossVariant).flatMap((d) => assetsOf(d)))].sort();
 
-export interface Tick { p: Float32Array; q: Float32Array; feet: number[][] } // every joint's place, metres from between its feet, and how it is turned; and the soles, over the ground
+export interface Tick { p: Float32Array; q: Float32Array; feet: number[][] } // every joint's place, metres from between its feet, and how it is turned, as its body faces; and the soles, over the ground
 
 export interface Living {
   model: CreatureModel;
@@ -40,7 +40,7 @@ export function living(id: string, life = true, seed = 0.3): Living {
   const at = new Float32Array(3);
   const hangs = new Set([...model.chains.flatMap((c) => [...c.bones]), ...model.drapes.flatMap((d) => d.columns.flat())]);
   let time = 1;
-  let [x, z] = [0, 0];
+  let [x, z, yaw] = [0, 0, 0];
   return {
     model, motion, rig, player, regions: regionsOf(model, rig, hangs),
     play(ticks, each) {
@@ -51,12 +51,15 @@ export function living(id: string, life = true, seed = 0.3): Living {
           time, dt: TICK, kind: 'carried', move: null, frame: 0, frames: 1, travelled: 0, moved: { left: 0, ahead: 0 }, turned: 0, seed, stage: 0,
           quarry: { left: 0, up: 1.45, ahead: 2 + 0.7 * model.height }, ...each?.(k),
         };
-        if (told.moved) [x, z] = [x + told.moved.left, z + told.moved.ahead];
+        const { left, ahead } = told.moved ?? { left: 0, ahead: 0 };
+        [x, z] = [x + left * Math.cos(yaw) + ahead * Math.sin(yaw), z + ahead * Math.cos(yaw) - left * Math.sin(yaw)];
+        yaw += told.turned;
+        const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
         const pose = player.update({ ...told, travelled: told.moved ? Math.hypot(told.moved.left, told.moved.ahead) : 0 });
         solveStand(model, pose, stand);
         const feet = rig.legs.map((leg) => {
           placeOn(model, stand, leg.point.bone, leg.point.at, at, 0);
-          return [at[0] + x, at[1], at[2] + z];
+          return [at[0] * c + at[2] * s + x, at[1], at[2] * c - at[0] * s + z];
         });
         out.push({ p: stand.p.slice(), q: stand.q.slice(), feet });
       }
@@ -84,4 +87,36 @@ export function blowOn(l: Living, tick: Tick, bone: number, from: readonly [numb
     part: part?.name ?? '', bone, at: [tick.p[o] + x * skin, tick.p[o + 1], tick.p[o + 2] + z * skin], out, way: [way[0] / n, 0, way[2] / n],
     weight: heavy ? 0.75 : 0.37, heavy, kill: false, kind: 'cut',
   };
+}
+
+/** How bone `b` turned against what bears it from one tick to the next: a vector of degrees. */
+function turned(model: CreatureModel, a: Tick, c: Tick, b: number): [number, number, number] {
+  const own = (t: Tick): [number, number, number, number] => {
+    const { q } = t;
+    const [o, u] = [b * 4, Math.max(0, model.bones[b].parent) * 4];
+    const [px, py, pz, pw] = model.bones[b].parent < 0 ? [0, 0, 0, 1] : [-q[u], -q[u + 1], -q[u + 2], q[u + 3]];
+    const [x, y, z, w] = [q[o], q[o + 1], q[o + 2], q[o + 3]];
+    return [pw * x + px * w + py * z - pz * y, pw * y - px * z + py * w + pz * x, pw * z + px * y - py * x + pz * w, pw * w - px * x - py * y - pz * z];
+  };
+  const [ax, ay, az, aw] = own(a);
+  const [x, y, z, w] = own(c);
+  const v = [-w * ax + x * aw - y * az + z * ay, -w * ay + x * az + y * aw - z * ax, -w * az - x * ay + y * ax + z * aw] as const;
+  const s = Math.hypot(...v);
+  const k = s > 1e-9 ? (360 * Math.atan2(s, Math.abs(w * aw + x * ax + y * ay + z * az)) * Math.sign(w * aw + x * ax + y * ay + z * az || 1)) / (Math.PI * s) : 0;
+  return [v[0] * k, v[1] * k, v[2] * k];
+}
+
+/** The most that how fast any of `bones` turns changes from one tick to the next, degrees a frame each frame, and where. */
+export function sharpest(l: Living, ticks: readonly Tick[], bones: readonly number[]): { much: number; bone: string; at: number } {
+  let worst = { much: 0, bone: '', at: 0 };
+  for (const b of bones) {
+    let was: [number, number, number] | null = null;
+    for (let k = 1; k < ticks.length; k++) {
+      const now = turned(l.model, ticks[k - 1], ticks[k], b);
+      const much = was ? Math.hypot(now[0] - was[0], now[1] - was[1], now[2] - was[2]) : 0;
+      if (much > worst.much) worst = { much, bone: l.model.bones[b].name, at: k };
+      was = now;
+    }
+  }
+  return worst;
 }

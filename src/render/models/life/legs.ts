@@ -32,6 +32,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   const need: Roll = { by: 0, x: 1, z: 0 };
   const [over, ankle, turn, v] = [new Float32Array(3), new Float32Array(3), new Float32Array(4), new Float32Array(3)];
   const F: [number, number] = [0, 0];
+  const clips4 = new Float32Array(Math.max(1, ...legs.map((l) => l.bones.length + l.below.length)) * 4); // a leg's joints as its clip has them
   let drop = 0; // how far the hips are brought down
 
   /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
@@ -116,6 +117,26 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     for (let c = 0; c < 4; c++) turn[c] *= by;
   };
 
+  /** Every joint of a leg nearly let go of brought `lets` of the way from how its clip has it (`clips4`) to how it was just laid: a knee that is all but straight, or bent the wrong way, would else leap over as the last of it is let go. */
+  const goesOver = (pose: Pose, stand: Stand, leg: Rig['legs'][number], lets: number): void => {
+    let o = 0;
+    const bring = (b: number): void => {
+      const r = b * 4;
+      const same = clips4[o] * pose.rot[r] + clips4[o + 1] * pose.rot[r + 1] + clips4[o + 2] * pose.rot[r + 2] + clips4[o + 3] * pose.rot[r + 3] < 0 ? -1 : 1;
+      let n = 0;
+      for (let c = 0; c < 4; c++) {
+        pose.rot[r + c] = clips4[o + c] + (pose.rot[r + c] * same - clips4[o + c]) * lets;
+        n += pose.rot[r + c] ** 2;
+      }
+      n = 1 / Math.sqrt(n);
+      for (let c = 0; c < 4; c++) pose.rot[r + c] *= n;
+      o += 4;
+      solveBone(model, pose, stand, b);
+    };
+    leg.bones.forEach(bring);
+    leg.below.forEach(bring);
+  };
+
   return {
     forget() {
       drop = 0;
@@ -160,9 +181,12 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
         const holds = feet.held[i];
         if (holds < 0.001) return; // (it goes with the body, as its clip has it)
         if (holds < 0.999) goesWith(stand, leg.bones[leg.bones.length - 1], holds);
-        reach(model, pose, stand, leg, hinges[i], ankle[0], ankle[1], ankle[2], turn, 0, most, L[2]);
+        const lets = holds / FEET.lets;
+        if (lets < 1) [...leg.bones, ...leg.below].forEach((b, k) => clips4.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
+        reach(model, pose, stand, leg, hinges[i], ankle[0], ankle[1], ankle[2], turn, 0, most, 1 - (1 - L[2]) * holds); // (and the less it is held the straighter it may be, as its clip has it)
         if (knees && Math.abs(knees[i] * knocked) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked, turn, 0);
         keepToes(model, pose, stand, leg, rolls[i]);
+        if (lets < 1) goesOver(pose, stand, leg, lets);
       });
     },
   };

@@ -7,7 +7,7 @@
 
 import { GAZE } from '../../../data/motion/motionTuning';
 import type { MotionGaze } from '../../../data/motion/motionTypes';
-import { drift, near, smooth } from './drift';
+import { chase, drift, near, smooth } from './drift';
 import { add, type Posture } from './posture';
 import type { Rig } from './rig';
 import { faceOf, type Stand } from './stand';
@@ -24,11 +24,13 @@ export interface Look {
   next: number;
   glances: number;
   aside: [yaw: number, up: number];
+  laid: Float32Array; // what its head was last turned by for it, down and round, and how fast that changes
 }
-export const createLook = (seed: number): Look => ({ yaw: 0, up: 0, vYaw: 0, vUp: 0, on: 0, at: 0, next: 1 + 2 * seed, glances: Math.floor(seed * 89), aside: [0, 0] });
+export const createLook = (seed: number): Look => ({ yaw: 0, up: 0, vYaw: 0, vUp: 0, on: 0, at: 0, next: 1 + 2 * seed, glances: Math.floor(seed * 89), aside: [0, 0], laid: new Float32Array(4) });
 
 export interface Quarry { left: number; up: number; ahead: number } // where it is from the body's feet, metres in the model's size
 
+const BEHIND = 1.1; // radians short of straight behind it: from there on a look that way is given up little by little
 const F = new Float32Array(3);
 const clamp = (v: number, low: number, high: number): number => Math.min(high, Math.max(low, v));
 
@@ -44,9 +46,10 @@ function follow(x: number, v: number, to: number, w: number, dt: number): [x: nu
 function turnTo(x: number, y: number, z: number, out: [number, number]): void {
   const across = Math.hypot(x, y);
   const off = Math.acos(clamp(z, -1, 1));
-  const k = across > 1e-4 ? (off * smooth((Math.PI - off) / 0.5)) / across : 0; // (straight behind there is no one way round: nothing)
+  const k = across > 1e-4 ? (off * smooth((Math.PI - off) / BEHIND)) / across : 0; // (straight behind there is no one way round: nothing)
   [out[0], out[1]] = [-y * k, x * k];
 }
+const C: [number, number] = [0, 0];
 const own: [number, number] = [0, 0];
 const to: [number, number] = [0, 0];
 
@@ -74,14 +77,22 @@ export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stan
     [look.up, look.vUp] = follow(look.up, look.vUp, clamp(up, -spec.down * DEG, spec.up * DEG), w, dt);
   }
   const much = look.on * amount;
-  if (much < 1e-3) return;
+  if (much < 1e-3) {
+    look.laid.fill(0);
+    return;
+  }
   faceOf(stand, rig.head, 0, 0, 1, F);
   turnTo(F[0], F[1], F[2], own);
   const level = Math.cos(look.up);
   turnTo(Math.sin(look.yaw) * level, Math.sin(look.up), Math.cos(look.yaw) * level, to);
   const share = much * (1 + (GAZE.busy - 1) * busy);
   const lost = 1 - (spec.keep ?? GAZE.keep) * (1 - busy);
-  const [down, round] = [(to[0] - lost * own[0]) * share, (to[1] - lost * own[1]) * share];
+  const { laid } = look;
+  for (const c of [0, 1]) { // (where its clip flings its head about, tumbling out of the air or thrown back, its look cannot be kept against that from one picture to the next: it comes back to it as a neck can)
+    chase(C, laid[c], laid[c + 2], (to[c] - lost * own[c]) * share, GAZE.gathers / root, dt);
+    [laid[c], laid[c + 2]] = C;
+  }
+  const [down, round] = laid;
   const { chest } = spec;
   add(p.chest, down * chest * 0.6, round * chest, 0);
   add(p.head, down, round, -0.12 * round); // (a head turned is a little tilted)

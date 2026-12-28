@@ -4,6 +4,7 @@
  */
 
 const BLADE = 311.8; // pixels a metre is high a metre before the game's lens, at its 360 lines (data/cameraModes.ts: 60 degrees)
+const NOTHING = 0.06; // of its own size: a bone drawn in to less than this is seen by no one, however it turns
 const STILL = 0.0006; // of the height a frame, in its own time: less than this and nothing is seen to move
 
 const pct = (v, of) => (100 * v) / of;
@@ -38,6 +39,12 @@ function spin(a, b, bone) {
   return v.map((x) => x * k);
 }
 
+/** Whether bone `b`, or what bears it, is drawn in to nothing. */
+function shrunk(model, size, b) {
+  for (let at = b; at >= 0; at = model.bones[at].parent) if (Math.max(size[at * 3], size[at * 3 + 1], size[at * 3 + 2]) < NOTHING) return true;
+  return false;
+}
+
 /** The numbers of `ticks`, the part of a row that is photographed. */
 export function measured({ game, model }, rig, ticks) {
   const H = model.height;
@@ -58,7 +65,7 @@ export function measured({ game, model }, rig, ticks) {
       gone += Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
       held++;
       now[b] = spin(ticks[k - 1], ticks[k], b);
-      if (!was) continue;
+      if (!was || shrunk(model, ticks[k].size, b)) continue;
       const much = (Math.hypot(...now[b].map((v, i) => v - was[b][i])) * 180) / Math.PI;
       if (much > snap.much) snap = { much, bone: b, at: ticks[k].f };
     }

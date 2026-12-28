@@ -10,7 +10,7 @@
  */
 
 import type { Cast } from '../../../data/motion/casts';
-import { BLEND, FEET, GAZE, HOLD, PACE, SLIP, STRIKE } from '../../../data/motion/motionTuning';
+import { BLEND, FEET, GAZE, HOLD, PACE, SLIP, STRIKE, SWUNG } from '../../../data/motion/motionTuning';
 import type { Motion, MotionManner } from '../../../data/motion/motionTypes';
 import { ANSWER } from '../../../data/motion/woundTuning';
 import { clipBase } from '../../../data/modelStages';
@@ -28,9 +28,10 @@ import { createLook, layGaze, type Quarry } from './gaze';
 import { addsOf, layAdds } from './gesture';
 import { habitsOf, layHabits, type Habits } from './habit';
 import { createHeft, layHeft, stepHeft } from './heft';
+import { heldOf, holderOf, layHeld } from './held';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLegs } from './legs';
-import { mendLoops } from './mend';
+import { mendClips, mendNext } from './mend';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { rigOf, underneath } from './rig';
@@ -42,10 +43,12 @@ import { clearOf, momentsOf, strikeAt } from './strike';
 import { surgeOf, turnSurge } from './surge';
 import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
 import { layWaves, wavesOf, type Wave } from './wave';
+import { wheelAt, wheelsFrom, type Wheel } from './wheel';
 
 /** What the player has just made its pose of. */
 export interface Playing {
   gait: { clip: ModelClip; phase: number } | null; // the loop its legs walk it by
+  turn: { clip: ModelClip; phase: number } | null; // or the one they turn it by where it stands
   clip: ModelClip | null; // a move's clip...
   frame: number; // ...and how far into it
   strikes: boolean; // that move is a blow
@@ -75,6 +78,8 @@ export interface Life {
   quick(went: Went, dt: number): number;
   /** Where its walk's loop is now, in turns of it, `cycle` having been where it was; `most`: the turns a second its maker allows. */
   tread(went: Went, dt: number, moving: boolean, walk: ModelClip, run: ModelClip, mix: number, cycle: number, most: number): number;
+  /** The same of its turning loop, as it comes round where it stands; `begins`: it has not been turning till now. */
+  wheel(clip: ModelClip, cycle: number, dt: number, begins: boolean): number;
   /** A clip's pose at a frame, as curves, each part in its own time. */
   sample(clip: ModelClip, frame: number, out: Pose): void;
   /** How fast that goes round, turns a second (backward: less than nought). */
@@ -93,6 +98,8 @@ export interface Life {
   readonly springs: number;
   /** Whether it sets a foot down there itself (the name of an anchor): its loops' own steps on the spot are not to be told of. */
   sets(foot: string): boolean;
+  /** Whether it has feet that it steps with itself: no loop is to shuffle them round as a blow turns it. */
+  readonly treads: boolean;
   /** Tells of each foot that has just come down in a step of its own. */
   landed(tell: (foot: string) => void): void;
 }
@@ -112,7 +119,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const n = model.bones.length;
   const root = Math.sqrt(Math.max(PACE.smallest, size) / PACE.man); // the time its size takes, against a man's
   const rig = rigOf(model, motion);
-  mendLoops(model, new Set(rig.legs.flatMap((l) => [...l.bones, ...l.below])), motion.trembles);
+  mendClips(model, rig, motion.trembles);
   const [idle, walkClip] = [model.clips.get('idle')!, model.clips.get('walk')];
   const stood = gaitOf(model, rig, idle, false);
   const steps = motion.steps ?? null;
@@ -141,6 +148,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const heft = createHeft();
   const casting = createCasting();
   const adds = motion.adds ? addsOf(model, motion.adds) : null;
+  const things = motion.holds ? heldOf(model, rig, motion.holds) : null;
   const look = createLook(seed);
   const lungs = createLungs(seed);
   const weight = createWeight(seed);
@@ -161,6 +169,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   let legsAre = ''; // what its legs were about when last drawn
   let rate = 0; // the turns a second its walk's loop goes round
   let glides = false; // it is carried quicker than its legs can go
+  const wheel: Wheel = { rate: 0, round: 0 }; // and how its turning loop goes round, where it stands
+  const strode: { clip: ModelClip | null; phase: number; rate: number } = { clip: null, phase: 0, rate: 0 }; // the loop it walks by, or walked by till now, and the turns a second that goes round
   let [surged, surges] = [0, 0]; // the way a mass surges, off its facing, and how far that is so
   let [alive, held, within, still, eased, walks, runs, busy] = [1, 1, 1, 1, 1, 0, 0, 0]; // how much of the life is on: less as it dies, under an act (of the feet, and of the rest of it); how far it stands, is about no move and no act, walks, runs, and is about a move of its own
 
@@ -241,6 +251,11 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       glides = wants > FEET.glides * gone;
       return cycle + (pace.back ? -gone : gone);
     },
+    wheel(clip, cycle, dt, begins) {
+      wheelAt(clip, pace.yaw, wheel);
+      const from = begins && feet ? wheelsFrom(gaitOf(model, rig, clip, false), rig, Math.sign(wheel.round) || 1) : cycle;
+      return from + Math.sign(wheel.round) * wheel.rate * dt;
+    },
     sample(clip, frame, out) {
       if (!latest) return sampleCurve(clip, frame, out);
       const much = clip.loop ? 1 : lateness(clearOf(momentsOf(rig, clip), frame, clip.frames), latest);
@@ -250,7 +265,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
     wound(w) {
       if (drawnAt === -Infinity) return;
       const { hurting } = mannerAt(stageNow);
-      wounded(hurt, hurting, model, rig, stand, w, feet, stepsFree, standing, size, root);
+      const holder = things ? holderOf(things, w.bone) : -1;
+      wounded(hurt, hurting, model, rig, stand, holder < 0 ? w : { ...w, bone: holder }, feet, stepsFree, standing, size, root);
       lungs.effort = Math.min(1, lungs.effort + ANSWER.labours * (0.4 + w.weight) * (hurting.spec.pain ?? 1));
     },
     get flinch() {
@@ -258,11 +274,13 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
     },
     slips: strides,
     springs: (SLIP.spring.rounds * 60) / SLIP.carried,
+    treads: !!feet,
     sets: (foot) => !!feet && rig.legs.some((l) => l.foot === foot),
     landed(tell) {
       if (feet) for (const i of feet.landed) tell(rig.legs[i].foot);
     },
     lay(pose, { time, dt, went, quarry, stage }, now) {
+      mendNext(model);
       const fresh = time - drawnAt > 0.25 || !went;
       const gone = went ?? IDLE;
       const manner = mannerAt(stage);
@@ -297,10 +315,13 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       still += (stands - still) * near(stands ? 0.5 * root : 0.12 * root, dt);
       const atEase = !now.clip && !now.aloft && !now.act && now.slip === null ? 1 : 0;
       eased += (atEase - eased) * near(atEase ? 0.3 * root : 0.12 * root, dt);
-      walks += ((now.gait ? 1 : 0) - walks) * near(0.1 * root, dt);
+      walks += ((now.gait ? 1 : 0) - walks) * near((now.gait || now.clip ? 0.1 : SWUNG.stops) * root, dt);
       busy += ((now.clip ? 1 : 0) - busy) * near(0.12 * root, dt);
-      if (now.gait) runs += ((clipBase(now.gait.clip.name) === 'run' ? 1 : 0) - runs) * (carriage.live ? near(0.16 * root, dt) : 1);
-      else if (walks < 0.02) carriage.live = false;
+      if (now.gait) {
+        runs += ((clipBase(now.gait.clip.name) === 'run' ? 1 : 0) - runs) * (carriage.live ? near(0.16 * root, dt) : 1);
+        [strode.clip, strode.phase, strode.rate] = [now.gait.clip, now.gait.phase, pace.back ? -rate : rate];
+      } else if (walks < 0.005 || fresh) [strode.clip, carriage.live] = [null, false];
+      else strode.phase += strode.rate * dt; // (its arms swing on as it stops, less and less)
       const living = alive * held;
       const clear = (1 - strike) * (1 - now.bowed);
       const free = living * clear;
@@ -336,9 +357,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       const [swungX, swungZ] = steps ? aside(pace.hips * living, pace.chest * living) : [0, 0];
       posture.move[0] += swungX;
       posture.move[2] += swungZ;
-      if (manner.carriage && now.gait) {
-        const much = walks * living * Math.min(1.25, pace.stride) * (1 - 0.35 * Math.abs(Math.sin(pace.path)));
-        layCarriage(posture, rig, manner.carriage, carriage, gaitOf(model, rig, now.gait.clip, true), now.gait.phase, much, runs, height, dt, root);
+      if (manner.carriage && strode.clip) {
+        const much = walks * free * Math.min(1.25, pace.stride) * (1 - 0.35 * Math.abs(Math.sin(pace.path)));
+        layCarriage(posture, rig, manner.carriage, carriage, gaitOf(model, rig, strode.clip, true), strode.phase, much, runs, height, dt, root);
       }
       if (manner.breath) {
         const labour = now.clip ? (now.strikes ? 0.9 : 0.8) : now.gait ? Math.min(1, 0.2 + (0.5 * pace.speed) / quickest) : 0;
@@ -374,9 +395,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
 
       // where its feet are, by its clip, by the way it goes and by where they stood
       if (feet) {
-        const legsDo = now.gait ? (pace.back ? 'back' : 'go') : 'stand';
+        const wheels = now.turn && wheel.round ? now.turn : null;
+        const legsDo = now.gait ? (pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
         const footing: Footing = {
-          loop: now.gait ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate } : null,
+          loop: now.gait ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0 } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round },
           clip: now.clip ? { work: footworkOf(model, rig, now.clip, ground), frame: now.frame } : null, skim: steppedAt !== null ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: now.aloft || now.whole || now.dying || (!!now.gait && glides), begun: legsDo !== legsAre, swung: [swungX, swungZ],
         };
         legsAre = legsDo;
@@ -394,6 +416,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       legs?.lay(pose, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
       keepSwing(softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer);
+      if (things) layHeld(things, model, pose, clipStand, stand);
     },
   };
 }

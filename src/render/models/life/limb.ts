@@ -20,6 +20,7 @@ const FOLDED = 0.3; // how short it folds
 const FOLDS = 0.45; // and a foot nearer its hip than this is brought down from it
 const SEEN = 16; // the frames of a clip a knee's way of bending is read at
 const PLAIN = 0.55; // a knee bent further than this (the sine of it) says itself about what it bends; the nearer straight one is, the more it goes by its own hinge
+const SURE = 3; // over the last third of the way to that, one bent to its side comes to say so
 const SHUT = 5; // and one folded right up is that much surer of it than one as near to straight
 const TRUE = [0.8, 0.95] as const; // how much of all its bending has to be one way for a limb to have a knee, and to be sure of it
 const BENDS = 0.2; // and one opened or closed by this much against its clip (radians) is quite in its own plane, if it was nearly straight there
@@ -116,7 +117,8 @@ export function reach(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb
   let own = Math.max(0, 1 - (Math.min(1, shut ? bent * SHUT : bent) / PLAIN) ** 2);
   if (own > 0) {
     turnedBy(stand.q, hip * 4, [hinge[0], hinge[1], hinge[2]], V);
-    const plain = bent > 1e-5 ? 1 - hinge[3] * (1 - Math.max(0, (ax * V[0] + ay * V[1] + az * V[2]) / bent)) : 1; // (a true knee bent a little to its side says nothing)
+    const aside = bent > 1e-5 ? hinge[3] * (1 - Math.max(0, (ax * V[0] + ay * V[1] + az * V[2]) / bent)) : 0;
+    const plain = 1 - aside * Math.min(1, own * SURE); // (a true knee bent a little to its side says nothing; one bent as far as it need be says itself, whatever its side)
     own = 1 - (1 - own) * plain;
     const says = (bent * plain) / PLAIN ** 2; // (by the square of how far it is bent)
     [ax, ay, az] = [ax * says + V[0] * own, ay * says + V[1] * own, az * says + V[2] * own];

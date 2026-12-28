@@ -22,6 +22,8 @@ import { createStand, product, solveStand, vectorOf } from './stand';
 
 const DEG = Math.PI / 180;
 const EVERY = 2; // frames: how close together a clip's own body is measured
+const ABOUT = 4; // how many of those before and after a moment say how much of itself a clip does there...
+const EVENS = 3; // ...and over how many more that is evened out
 
 /** What a clip's own trunk and head may have of a pose already. */
 const OWN = ['ahead', 'up', 'aside', 'lean', 'turn', 'tilt', 'nod', 'cock'] as const;
@@ -35,6 +37,7 @@ interface Track { at: readonly number[]; is: readonly number[]; goes: readonly n
 /** How a clip's own body goes in it: off its first frame, every other one, shares of the height and degrees about the body's own axes. */
 interface Body {
   own: Readonly<Record<Own, Float32Array>>;
+  busy: Readonly<Record<Own, Float32Array>>; // and how far it is off that at its furthest about each moment
   side: 1 | -1 | 0; // the arm that casts: 1 its left, -1 its right, 0 both or neither
   arms: readonly number[]; // how far each hand goes, off the chest: shares of the height
 }
@@ -106,9 +109,29 @@ function bodyOf(model: CreatureModel, rig: Rig, clip: ModelClip, from: number): 
   const quick = [1, -1].map((side) => Math.max(0, ...hands.filter((_, k) => rig.arms[k].side === side).map((h) => h.fast)));
   const most = Math.max(...quick);
   const side = most < 0.002 * model.height || Math.min(...quick) > 0.68 * most ? 0 : quick[0] > quick[1] ? 1 : -1;
-  body = { own, side, arms: hands.map((h) => h.far) };
+  const busy = Object.fromEntries(OWN.map((k) => [k, busyOf(own[k])])) as Record<Own, Float32Array>;
+  body = { own, busy, side, arms: hands.map((h) => h.far) };
   bodies.set(clip, body);
   return body;
+}
+
+/** How far `own` is off nought at its furthest about each moment, evened out: a body that swings through where it began, or spins, is not still as it does, and what it is lent does not leap where its clip does. */
+function busyOf(own: Float32Array): Float32Array {
+  const at = (v: ArrayLike<number>, i: number): number => v[Math.min(v.length - 1, Math.max(0, i))];
+  const most = own.map((_, i) => {
+    let far = 0;
+    for (let d = -ABOUT; d <= ABOUT; d++) far = Math.max(far, Math.abs(at(own, i + d)));
+    return far;
+  });
+  return most.map((_, i) => {
+    let [sum, all] = [0, 0];
+    for (let d = -EVENS; d <= EVENS; d++) {
+      const share = EVENS + 1 - Math.abs(d);
+      sum += share * at(most, i + d);
+      all += share;
+    }
+    return sum / all;
+  });
 }
 
 /** A track through `keys`: smooth, and never past any of them. */
@@ -185,8 +208,8 @@ function courseOf(clip: ModelClip, cast: Cast, poses: readonly MotionPose[], bod
   return course;
 }
 
-/** What a body is lent to be at `pose`, where its clip has it at `own`: all of it where the clip does nothing, none where it goes as far of itself, the one way or the other, and no jolt between. */
-const lent = (pose: number, own: number): number => (Math.abs(own) >= Math.abs(pose) ? 0 : pose * (1 - smooth(Math.abs(own / pose))));
+/** What a body is lent to be at `pose`, where its clip has it `busy` far off how it stood: all of it where the clip does nothing, none where it goes as far of itself, the one way or the other, and no jolt between. */
+const lent = (pose: number, busy: number): number => (busy >= Math.abs(pose) ? 0 : pose * (1 - smooth(Math.abs(busy / pose))));
 
 /** Which foot steps: across from the arm that casts; of a cast with no arm to it, the one that stands further ahead or behind, as the step goes. */
 function footOf(rig: Rig, feet: Feet, side: number, ahead: number): number {
@@ -240,7 +263,7 @@ export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: Motion
     const track = tracks[channel];
     if (!track) return 0;
     const pose = valueOf(track, frame - CASTS.behind[channel] * root) * goes * (WAY[channel] ? WAY[channel] * side : 1);
-    return lent(pose, ownAt(body.own[channel], frame)) * much;
+    return lent(pose, ownAt(body.busy[channel], frame)) * much;
   };
   const h = model.height;
   p.move[0] += lends('aside') * h;

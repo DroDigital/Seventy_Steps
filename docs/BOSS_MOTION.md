@@ -23,6 +23,11 @@ the blows most of all, which the last rounds keyed one by one. What was missing 
 - **No weight.** The simulation has a boss at full pace from one frame to the next and stops it as short. So was the picture.
 - **They looked past you**, over your head or through you, the tall ones most.
 - **Every wound was the same.** One flinch for the side it was struck from, whatever was struck: a cut in the shin, the hand or the face threw back the same head.
+- **Whatever struck at nothing moved nothing.** Of the 465 blows the fifty have, 264 are casts: a bolt, a call, a cry, a stare. In 187 of these no clip had so much as a mark for the body to go by, and an arm went up on a statue.
+- **Joints were put over in one frame.** The maker of the clips kept every part off the others key by key, so an elbow or a feeler goes over by up to 80 degrees between one frame and the next and lies still again: 11,135 times in
+  the shipped clips, 2,965 of these far from any blow.
+- **They pattered round on the spot.** The simulation brings a boss about by up to 290 degrees a second, and the clip for turning was simply run as fast as that asks: up to nine rounds of it a second, on feet that slid.
+- **What swelled was not drawn swelling** on eight of them (the Colour, the Unnamable, the Haunter, Bokrug, the gills of the Beach's horror …): the picture took a bone's swell only from the bodies whose clips have one.
 - Some faults of single clips: the Other Gods' trunks jolted by 30 degrees once a round, Wilbur Whateley's feelers shook by 20 to 47 degrees a frame, the
   hanging ends of tall bodies (Dagon's tail, Bokrug's beards, the ropes of Shub-Niggurath) flicked through their own joints.
 
@@ -43,11 +48,13 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
 
 1. **The clip itself, as curves** (`curve.ts`, `blend.ts`, `mend.ts`). A smooth line through the same keys, never past them. The forearm comes a frame or two
    after the arm, the hand after it, the head after the chest. One clip goes over into the next with the speed of both: an arm that swung goes on a little and
-   comes back. The few loops whose closing key was a jolt are mended in memory.
+   comes back. **The jolts are drawn out** (`steady.ts`): how fast a joint turns may change by only so much from frame to frame (12 degrees a frame in an act, 3 in a loop), and where it changes by more, that turn is spread over the few
+   frames about it. Not near a frame that must be as it was made (what strikes, what is thrown, a hand that lands), not in the legs of a gait, and not where a bone is put elsewhere on purpose at that very frame.
 2. **Which way it goes** (`pace.ts`, `gait.ts`, `course.ts`, `feet.ts`, `legs.ts`, `limb.ts`, `roll.ts`). Each foot's line over the ground is turned to the way the body truly goes, and
    the foot stays where it comes down until its next step, whichever way that is. The heel comes up over the toes as the body goes on past it. Backward is walked backward.
+   **Turning on the spot** (`wheel.ts`) is stepped too, at a pace that fits the size: what the simulation asks is made up half by quicker steps and half by longer ones, never more than 2.2 times as quick as the clip was made.
 3. **Weight** (`heft.ts`). The hips are left behind as it starts and ride on past as it stops; it leans into what it gathers. When it turns its look leads, the chest
-   follows and the hips come last.
+   follows and the hips come last. The swing of a walk does not stop with it, but swings out.
 4. **The step aside** (`slip.ts`): it sinks, the foot behind drives it off, both feet skim the ground, the one in front takes the landing and the body goes on over it
    into bent knees. Its feet are told of to the prints, the dust and the sounds. The rat springs instead.
 5. **The walk carried through the trunk** (`carriage.ts`): pelvis with the leading leg, chest against it, the hip dropped on the side whose foot is in the air, the arms
@@ -56,8 +63,13 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
    a mass that is never of one shape and rolls the way it goes. The same goes on under a pose held in a blow.
 7. **It looks at you** (`gaze.ts`): eyes first, then the neck, then a little of the chest, up and down as far as such a neck goes, and now and then a hair aside.
 8. **The body behind a blow** (`drive.ts`): each clip is measured for how much its hips and trunk go into it, and is lent what it lacks before the strike and after it.
+   **And behind a cast** (`cast.ts`, `data/motion/casts.ts`, `castPoses.ts`): nine kinds of them, by what the simulation says the blow does (a throw, a ray held, a call, a cry, a stare, something drawn in, a stamp, a passing away, a storm), each a
+   course of the whole body: gathered, let go of, spent. It is lent only while the clip's own body does little, and a boss may have its own for any kind or any one blow (`casts`).
+   What a single clip still leaves frozen (a long arrival, a speech, an arm held up for forty frames) is given strokes of its own laid over it (`adds`).
 9. **The wound** (`hurt.ts` and what follows below).
 10. **What follows on** (`soft.ts`): heads, hands, fingers, tails' ends are weights on springs; they are left behind, swing past and settle.
+11. **What lies in a hand** (`held.ts`, `holds` in the data): Wilbur's book hangs from his breast, the High Priest's flute from the floor and Hastur's Sign from the mantle, and each clip was made so that the hand is there. Since the arm goes
+    its own way now, the thing goes with the hand wherever the clip has it in one, and a blow on it is a blow on the hand that holds it.
 
 Everything is timed by the root of the height, as a pendulum is: a giant's breath, step and stop are slow because his limbs are long.
 
@@ -69,9 +81,9 @@ nor Nyarlathotep, whose "stillness is quite complete". 'Umr at-Tawil and the Anc
 What the blow did is told by the game (`modelBlows.ts`): the part, the place, the way it drove, how heavy, blade or club or shot. Then, in this order:
 
 1. **The struck part is thrown** (`throw.ts`). Every joint between the place and the hips is turned by the lever it has there against the weight that hangs from it
-   (`mass.ts`, read off the body's own volumes): a hand is flung, a head whipped aside, a trunk gives a little. The nearest joint first, the next one after it.
+   (`mass.ts`, read off the body's own volumes): a hand is flung, a head whipped aside, a trunk gives a little. The nearest joint first, the next one after it. The lightest ends shiver no quicker than an end does (4.5 times a second).
 2. **All of it is driven** over its feet (`KNOCK`). By a heavy blow a man is driven further than he will bear, and **a foot goes out to catch him**. What hangs in the air
-   is spun about its own middle by the lever the blow had.
+   is spun about its own middle by the lever the blow had. One that a blow takes off the ground (the rat) leaves it with its feet, and has them under it again when it is down.
 3. **Flesh with no bone in it is dented** (`flesh.ts`): in where the blade went, and a ring runs out through it; a vapour opens round the blade and closes. Feelers, eyes and pods near the place shrink from it.
    **What hangs loose there is knocked** (`render/models/modelKnock.ts`): hair, cords, a tail's end and the skirts of a coat fly the way the blow drove, and swing back of themselves, as chains and as cloth.
 4. **The body answers for that part** (`UPRIGHT`, `LEVEL`, `SOFT` in `woundTuning.ts`).
@@ -88,6 +100,11 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
 | a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls | the same |
 
 5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go.
+   - It takes hold where a hand can (`hold.ts`): of what faces the front of its own body, square to the way the part runs, never behind the back or up between an arm and the ribs. Of a body bent double it takes the breast, not the top of the shoulders under the chin.
+   - It goes round its shoulder and before the breast, never through the body, and struck again elsewhere it goes over from the one place to the other the same way. The shoulder comes along with a long reach.
+   - The forearm rolls so that the palm comes to lie on the flesh (80 degrees each way), the wrist bends no further than a wrist does (66), and the elbow finds its own way (`elbow.ts`): hanging, clear of the ribs and the head, the arm turned in its
+     shoulder no further than an arm can be (95 degrees in, 70 out).
+   - Which hand goes is whichever has the shorter way, but the head is held by the hand of its own side; a heavy blow in the trunk takes both, the second a little after the first.
 6. **What this one alone does** (`hurt.own`): the table below.
 
 While it is about a blow of its own, less than a third of the answer is left, and in the frames that strike almost none, so a blow can be read as before. No part takes more harm than another: that is
@@ -163,7 +180,19 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `rig`: what its bones are to its motion (hips, trunk, neck, head, arms, legs, other limbs). Everything else hangs on this.
 - `steps`, `carriage`, `breath`, `shift`, `gaze`, `lean`, `drive`, `hover`: how it goes and stands. `waves`, `swells`, `surges`, `soft`: what in it is never still, never of one shape, and follows on.
 - `habits`: a small thing it does now and then of its own accord.
+- `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames. `holds`: what lies in which hand.
 - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
 - `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise.
 
 A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored.
+
+**Look at it as you write.** `tools/motion_strips.mjs` draws any row of any body in a few seconds, without a browser: `node tools/motion_strips.mjs out.png simon_orne stand:6 aside blow:orne_thrust chest:front:heavy --pair` is each of these by its
+clips alone and then with its life; `--was <file or folder>` sets it beside an older file of its motion; `--measure` says it in numbers: how far each part goes, what never moves, how far the feet slide, the sharpest jerk and where it is, and for a
+wound how many pixels of the game's picture the struck place and the whole body go. What it does not draw is the game's light, its mist, and how a vapour parts: `tools/life_shots.mjs` films those in the running game.
+
+## What holds it
+
+- `tests/bossMotion.test.ts`: every name in the data is a bone or a clip of that body; it stands alive or is still on purpose; its feet stand whichever way it goes; in the frames that strike, its trunk and head are where its clip has them.
+- `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
+- `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
+- `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.

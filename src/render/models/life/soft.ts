@@ -17,6 +17,8 @@ const FAST = 26; // radians a second: what is flung quicker than this is a jump 
 const FLING = 30; // metres a second gained in one picture, of a man's size
 const HELD = 0.13; // metres, of a man's size: a part shorter than this is flung no more than one so long (a finger is held by its sinews, it does not dangle)
 const THROUGH = 0.045; // seconds a jerk takes to come through to it
+const GIVES = 0.55; // of the furthest it may be off: from there on it goes the less further the further it is
+const PAST = 2.5; // and how many times that it is let go by what flings it, with nothing seen of it
 
 interface Loose {
   bone: number;
@@ -104,12 +106,16 @@ export function swingOn(s: Softs, stand: Stand, i: number, lay: Lay, went: Went,
       b.off[c] += b.v[c] * h;
     }
     const far = Math.hypot(b.off[0], b.off[1], b.off[2]);
-    if (far > b.most) for (let c = 0; c < 3; c++) [b.off[c], b.v[c]] = [(b.off[c] * b.most) / far, b.v[c] * 0.5];
+    if (far > PAST * b.most) for (let c = 0; c < 3; c++) [b.off[c], b.v[c]] = [(b.off[c] * PAST * b.most) / far, b.v[c] * 0.5];
   } else {
     for (const v of [b.off, b.v, b.spun, b.went]) v.fill(0);
   }
-  for (let c = 0; c < 3; c++) lay.turn[i * 3 + c] += b.off[c] * amount;
+  const by = within(Math.hypot(b.off[0], b.off[1], b.off[2]) / b.most) * amount;
+  for (let c = 0; c < 3; c++) lay.turn[i * 3 + c] += b.off[c] * by;
 }
+
+/** What is seen of a swing `x` times as wide as it may be: all of it at first, and from `GIVES` on less and less, so that it comes to its end and is not stopped there. */
+const within = (x: number): number => (x <= GIVES ? 1 : (GIVES + (1 - GIVES) * Math.tanh((x - GIVES) / (1 - GIVES))) / x);
 
 /** The arm `v` as the turn at `o` of `q` has it. */
 function turned(q: Float32Array, o: number, v: readonly [number, number, number]): [number, number, number] {

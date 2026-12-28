@@ -6,11 +6,14 @@
  */
 
 import { ANSWER, HANDS } from '../../../data/motion/woundTuning';
-import type { CreatureModel, ModelClip } from '../modelFormat';
+import type { CreatureModel, ModelClip, ModelPart } from '../modelFormat';
 import type { Pose } from '../modelPose';
-import { hingesOf, reach, type Limb } from './limb';
+import { chase, smooth } from './drift';
+import { bulkOf, elbowTo } from './elbow';
+import { holdAt, type Hold } from './hold';
+import { hingesOf, reach, twist, type Limb } from './limb';
 import { underneath, type Rig } from './rig';
-import { placeOn, product, turnedBy, turnOf, vectorOf, type Stand } from './stand';
+import { product, solveBone, turnedBy, turnOf, vectorOf, writeLocal, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
 const [THUMB, DIGIT] = [/^(th|tb)/, /^(th|tb|f\d|ix|md|rg|pk|in|mi|ri|pi)/];
@@ -22,7 +25,7 @@ interface Palm {
 }
 
 /** Where a palm is and which way it faces, by its thumb and its fingers at rest (null: it has none). */
-function palmOf(model: CreatureModel, hand: number, side: 1 | -1): Palm | null {
+export function palmOf(model: CreatureModel, hand: number, side: 1 | -1): Palm | null {
   const at = model.bones[hand].at;
   const off = (b: number): [number, number, number] => [0, 1, 2].map((c) => model.bones[b].at[c] - at[c]) as [number, number, number];
   const digits = model.bones.flatMap((b, i) => (b.parent === hand && DIGIT.test(b.name) ? [i] : []));
@@ -43,7 +46,9 @@ function palmOf(model: CreatureModel, hand: number, side: 1 | -1): Palm | null {
 interface Hand {
   limb: Limb;
   long: number; // the arm, shoulder to wrist
+  all: number; // and to the middle of its palm
   free: boolean;
+  girdle: readonly number[]; // its shoulder (the collar bone and the blade), and all that this carries
   palm: Palm | null;
   on: number; // how far it is there, 0 to 1...
   v: number; // ...and how fast that changes
@@ -51,53 +56,88 @@ interface Hand {
   waits: number; // seconds until it goes, and until it lets go
   stays: number;
   slow: number;
-  to: { bone: number; at: readonly [number, number, number]; out: readonly [number, number, number] } | null; // the place, as that bone has it at rest (null: drawn in to the body)
+  elbow: [number, number]; // how far its elbow is swung round for it to hang, radians, and how fast that changes
+  roll: [number, number]; // how far its forearm is rolled for the palm to come to the place, radians, and how fast that changes
+  turn: Float32Array; // and how its wrist is bent for it, a rotation vector, and how fast that changes
+  to: Hold | null; // what it holds (null: it is drawn in to the body)
+  round: number; // how far round the chest that faces
+  beside: boolean; // the other hand lies on the very spot
+  along: Float32Array; // the way its fingers lie on the flesh
+  is: Float32Array; // where its wrist is, off the chest and as that is turned, and how fast it goes there
+  from: Float32Array; // where it was, and how fast it went, when it was sent somewhere else from where it lay
+  over: number; // how far it has gone over from there, 0 to 1 (1: it came from no other place)
 }
 
-export interface Guard { hands: readonly Hand[]; hinges: readonly Float32Array[]; live: boolean }
+export interface Guard { hands: readonly Hand[]; hinges: readonly Float32Array[]; bulk: readonly ModelPart['capsules'][number][]; live: boolean }
 
 export function createGuard(model: CreatureModel, rig: Rig, clips: readonly ModelClip[]): Guard | null {
   const hands = rig.arms.map((a): Hand => {
+    const palm = palmOf(model, a.hand, a.side);
     const bones = [a.hand];
     while (bones[0] !== a.upper && bones[0] >= 0) bones.unshift(model.bones[bones[0]].parent);
     const span = (i: number): number => Math.hypot(...[0, 1, 2].map((c) => model.bones[bones[i]].at[c] - model.bones[bones[i - 1]].at[c]));
+    const long = bones.slice(1).reduce((sum, _, i) => sum + span(i + 1), 0);
     return {
       limb: { bones, knee: Math.max(1, bones.indexOf(a.fore)), below: underneath(model, a.hand), point: { bone: a.hand, at: model.bones[a.hand].at } },
-      long: bones.slice(1).reduce((sum, _, i) => sum + span(i + 1), 0), free: a.swing >= HANDS.free, palm: palmOf(model, a.hand, a.side), on: 0, v: 0, much: 0, waits: 0, stays: 0, slow: 1, to: null,
+      long, all: long + (palm ? Math.hypot(...palm.middle) : 0), free: a.swing >= HANDS.free, girdle: a.shoulder >= 0 ? [a.shoulder, ...underneath(model, a.shoulder)] : [], palm, on: 0, v: 0, much: 0, waits: 0, stays: 0, slow: 1, elbow: [0, 0], roll: [0, 0], turn: new Float32Array(6), to: null, round: NaN, beside: false, along: new Float32Array(3), is: new Float32Array(6), from: new Float32Array(6), over: 1,
     };
   });
   if (!hands.some((h) => h.free && h.limb.bones[0] >= 0 && h.limb.bones.length >= 3)) return null;
-  return { hands, hinges: hingesOf(model, hands.map((h) => h.limb), clips), live: false };
+  return { hands, hinges: hingesOf(model, hands.map((h) => h.limb), clips), bulk: bulkOf(model, rig), live: false };
 }
 
 const P = new Float32Array(3);
 
 /**
- * Sends what hands may go to the place `to`, of a body as it stands in `stand`. `struck`: which arm it is that was struck (-1: none), `both`: it takes
- * both hands; `behind`: it was struck there, where no hand comes; `slow`: the time it takes about it, against a man.
+ * Sends what hands may go to hold `to`, of a body as it stands in `stand`, struck on `side`. `struck`: which arm it is that was struck (-1: none),
+ * `both`: it takes both hands; `behind`: it was struck there, where no hand comes; `slow`: the time it takes about it, against a man.
  */
-export function sendHands(g: Guard, model: CreatureModel, stand: Stand, to: NonNullable<Hand['to']>, side: number, struck: number, both: boolean, behind: boolean, much: number, slow: number): void {
+export function sendHands(g: Guard, model: CreatureModel, rig: Rig, stand: Stand, to: Hold, side: number, struck: number, both: boolean, behind: boolean, much: number, slow: number): void {
   const { waits, stays } = ANSWER.hands;
-  placeOn(model, stand, to.bone, to.at, P, 0);
-  const go = (h: Hand, where: Hand['to'], share: number): void => {
-    Object.assign(h, { to: where, much: Math.max(share, h.stays > 0 ? h.much : 0), waits: h.on > 0.2 ? 0 : waits * slow, stays: (waits + stays) * slow, slow });
+  const go = (h: Hand, where: Hold | null, beside = false): void => {
+    const about = h.on > 0.02; // (it is at another place already, and goes over from that to this one)
+    if (about) h.from.set(h.is);
+    Object.assign(h, { to: where, round: NaN, beside, much: Math.max(much, h.stays > 0 ? h.much : 0), waits: h.on > 0.2 ? 0 : (waits + (beside ? HANDS.later : 0)) * slow, stays: (waits + stays) * slow, slow, over: about ? 0 : 1 });
     g.live = true;
   };
   const cost = (h: Hand, k: number): number => {
     const s = h.limb.bones[0] * 3;
-    const far = Math.hypot(P[0] - stand.p[s], P[1] - stand.p[s + 1], P[2] - stand.p[s + 2]) / h.long;
+    holdAt(to, rig.arms[k].side, model, rig, stand, NaN, false, P, V);
+    const far = Math.hypot(P[0] - stand.p[s], P[1] - stand.p[s + 1], P[2] - stand.p[s + 2]) / h.all;
     if (!h.free || k === struck || far > HANDS.reach[1]) return Infinity;
-    return Math.abs(far - 0.7) + (Math.sign(stand.p[s]) * side < 0 ? 0.12 : 0);
+    return Math.abs(far - 0.7) + (Math.sign(stand.p[s]) * side < 0 ? HANDS.across[to.region.of === 'head' ? 1 : 0] : 0);
   };
-  if (struck >= 0 && g.hands[struck].free) go(g.hands[struck], null, much);
+  if (struck >= 0 && g.hands[struck].free) go(g.hands[struck], null);
   if (behind) return;
   const order = g.hands.map((h, k) => ({ h, c: cost(h, k) })).filter(({ c }) => c < Infinity).sort((a, b) => a.c - b.c);
-  if (order.length) go(order[0].h, to, much);
-  if (both && order.length > 1) go(order[1].h, to, much * 0.85);
+  if (order.length) go(order[0].h, to);
+  if (both && order.length > 1) go(order[1].h, to, true);
 }
 
 const [Q, L, T, V] = [new Float32Array(4), new Float32Array(4), new Float32Array(4), new Float32Array(3)];
-const [WAS, NOW, OUT, REST] = [new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(4)];
+const C: [number, number] = [0, 0];
+const [WAS, NOW, OUT, GOES, LAY, FACE, REST] = [new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(3), new Float32Array(4)];
+
+/**
+ * `to` set `on` of the way there from `from`, as a hand goes: round the shoulder (at `s` of `p`), nearer to it or further from it by and
+ * by, never past it, and by the side `out` lies to (before the breast): the more so the further round it is.
+ */
+function swung(from: Float32Array, to: Float32Array, out: Float32Array, p: Float32Array, s: number, on: number): void {
+  let [la, lb, dot] = [0, 0, 0];
+  for (let c = 0; c < 3; c++) {
+    const [a, b] = [from[c] - p[s + c], to[c] - p[s + c]];
+    [la, lb, dot] = [la + a * a, lb + b * b, dot + a * b];
+  }
+  [la, lb] = [Math.sqrt(la) || 1, Math.sqrt(lb) || 1];
+  const by = 2 * on * (1 - on) * (1 - dot / (la * lb)); // (nought where the two ways are one, the most where they are opposite)
+  let n = 0;
+  for (let c = 0; c < 3; c++) {
+    to[c] = ((from[c] - p[s + c]) / la) * (1 - on) + ((to[c] - p[s + c]) / lb) * on + out[c] * by;
+    n += to[c] * to[c];
+  }
+  const long = (la + (lb - la) * (1 - (1 - on) * (1 - on))) / (Math.sqrt(n) || 1); // (an elbow bends before the arm is swung)
+  for (let c = 0; c < 3; c++) to[c] = p[s + c] + to[c] * long;
+}
 
 /** The turn that brings a palm's own two directions onto `along` and `out`, into `Q`. */
 function facing(p: Palm, ax: number, ay: number, az: number, ox: number, oy: number, oz: number): void {
@@ -118,10 +158,55 @@ function facing(p: Palm, ax: number, ay: number, az: number, ox: number, oy: num
   for (let c = 0; c < 4; c++) Q[c] *= l;
 }
 
+/** Where hand `k` is on its way to where it is bound, `on` of it, its wrist off the place by `f`, into `GOES`. */
+function wayOf(g: Guard, k: number, rig: Rig, stand: Stand, height: number, on: number, f: ArrayLike<number>): void {
+  const h = g.hands[k];
+  const s = h.limb.bones[0] * 3;
+  const chest = Math.max(0, rig.chest);
+  turnedBy(stand.q, chest * 4, [0, 0, 1], FACE);
+  if (h.to) {
+    const lies = HANDS.off * height;
+    const wide = 0.3 * h.long * on * (1 - on); // (it comes to the place from without, not through the body)
+    for (let c = 0; c < 3; c++) GOES[c] = NOW[c] + OUT[c] * lies - f[c];
+    swung(WAS, GOES, FACE, stand.p, s, on);
+    for (let c = 0; c < 3; c++) GOES[c] += OUT[c] * wide;
+  } else for (let c = 0; c < 3; c++) GOES[c] = WAS[c] + (NOW[c] - WAS[c]) * on;
+  if (h.over >= 1) return;
+  // from where it lay before, round before the breast
+  const u = smooth(h.over);
+  const ran = HANDS.runs * (1 - Math.exp(-(h.over * HANDS.over) / HANDS.runs)) * h.slow; // (what way it had on it, it does not lose at once)
+  const o = chest * 3;
+  turnedBy(stand.q, chest * 4, [h.from[0] + h.from[3] * ran, h.from[1] + h.from[4] * ran, h.from[2] + h.from[5] * ran], LAY);
+  for (let c = 0; c < 3; c++) LAY[c] += stand.p[o + c];
+  const far = Math.hypot(GOES[0] - LAY[0], GOES[1] - LAY[1], GOES[2] - LAY[2]);
+  swung(LAY, GOES, FACE, stand.p, s, u);
+  for (let c = 0; c < 3; c++) GOES[c] += FACE[c] * Math.min(0.5 * h.long, far) * u * (1 - u);
+}
+
+/** The shoulder comes along with a hand that is `on` the way to its place: forward and in for one that goes across, up for one that goes to the head. */
+function comesAlong(model: CreatureModel, pose: Pose, stand: Stand, { girdle, limb, long }: Hand, on: number): void {
+  if (!girdle.length) return;
+  const { p, q } = stand;
+  const [c, s] = [girdle[0], limb.bones[0] * 3];
+  const [ax, ay, az] = [p[s] - p[c * 3], p[s + 1] - p[c * 3 + 1], p[s + 2] - p[c * 3 + 2]];
+  const span = Math.hypot(ax, ay, az);
+  const far = Math.hypot(NOW[0] - p[s], NOW[1] - p[s + 1], NOW[2] - p[s + 2]) || 1;
+  if (span < 1e-4) return;
+  const k = (HANDS.girdle * long * on) / (far * span * span); // (square to the collar bone, as far as it goes)
+  const [dx, dy, dz] = [(NOW[0] - p[s]) * k, (NOW[1] - p[s + 1]) * k, (NOW[2] - p[s + 2]) * k];
+  turnOf(L, 0, ay * dz - az * dy, az * dx - ax * dz, ax * dy - ay * dx);
+  product(q, c * 4, L[0], L[1], L[2], L[3], q[c * 4], q[c * 4 + 1], q[c * 4 + 2], q[c * 4 + 3]);
+  writeLocal(model, pose, stand, c);
+  for (let i = 1; i < girdle.length; i++) solveBone(model, pose, stand, girdle[i]);
+}
+
+const NONE = [0, 0, 0] as const;
+
 /** Every hand that is about a wound brought there, `amount` of it. `stand` has the whole body as it is posed now, and is left true. */
 export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, stand: Stand, dt: number, amount: number): void {
   if (!g.live) return;
   const { p, q } = stand;
+  const chest = Math.max(0, rig.chest);
   let any = false;
   // (the arm that was struck first: the other goes to it where it is drawn to)
   const order = g.hands.length === 2 && g.hands[1].to === null && (g.hands[1].stays > 0 || g.hands[1].on > 1e-3) ? [1, 0] : g.hands.map((_, k) => k);
@@ -136,52 +221,111 @@ export function layGuard(g: Guard, model: CreatureModel, rig: Rig, pose: Pose, s
     const step = (h.v + w * off) * dt;
     [h.on, h.v] = [want + (off + step) * e, (h.v - w * step) * e];
     if (h.stays > 0 || h.on > 1e-3) any = true;
-    let on = Math.min(1, Math.max(0, h.on)) * amount;
-    if (on < 1e-3) continue;
+    let on = Math.min(1, Math.max(0, h.on));
+    if (on < 1e-3 || amount < 1e-3) {
+      for (const list of [h.elbow, h.roll, h.turn, h.along, h.is]) list.fill(0);
+      h.over = 1;
+      continue;
+    }
+    h.over = Math.min(1, h.over + dt / (HANDS.over * h.slow));
     const [s, a] = [h.limb.bones[0] * 3, h.limb.bones[h.limb.bones.length - 1]];
     const o = a * 3;
     WAS.set([p[o], p[o + 1], p[o + 2]]);
     REST.set(pose.rot.subarray(a * 4, a * 4 + 4));
     const hinge = g.hinges[k];
-    if (!h.to) { // drawn in, before the breast or the belly
+    if (h.to) {
+      h.round = holdAt(h.to, rig.arms[k].side, model, rig, stand, h.round, h.beside, NOW, OUT);
+      comesAlong(model, pose, stand, h, on * amount);
+      const far = Math.hypot(NOW[0] - p[s], NOW[1] - p[s + 1], NOW[2] - p[s + 2]) / h.all;
+      on *= Math.min(1, Math.max(0, (HANDS.reach[1] - far) / (HANDS.reach[1] - HANDS.reach[0])));
+    } else { // drawn in, before the breast or the belly
       const [inward, down, ahead] = HANDS.drawn;
-      turnedBy(q, Math.max(0, rig.chest) * 4, [-rig.arms[k].side * inward * h.long, -down * h.long, ahead * h.long], V);
-      const to = (c: number): number => WAS[c] + (p[s + c] + V[c] - WAS[c]) * on;
-      reach(model, pose, stand, h.limb, hinge, to(0), to(1), to(2), follow(stand, h.limb), 0, HANDS.reach[0], 1 - on);
-      continue;
+      turnedBy(q, chest * 4, [-rig.arms[k].side * inward * h.long, -down * h.long, ahead * h.long], NOW);
+      for (let c = 0; c < 3; c++) NOW[c] += p[s + c];
     }
-    placeOn(model, stand, h.to.bone, h.to.at, NOW, 0);
-    turnedBy(q, h.to.bone * 4, h.to.out, OUT);
-    const far = Math.hypot(NOW[0] - p[s], NOW[1] - p[s + 1], NOW[2] - p[s + 2]) / h.long;
-    on *= Math.min(1, Math.max(0, (HANDS.reach[1] - far) / (HANDS.reach[1] - HANDS.reach[0])));
-    if (on < 1e-3) continue;
-    const lies = HANDS.off * model.height;
-    const wide = 0.5 * h.long * on * (1 - on); // (it comes round to the place, not through the body)
-    const bring = (fx: number, fy: number, fz: number, turn: ArrayLike<number>): void => {
-      const to = (c: number, f: number): number => WAS[c] + (NOW[c] + OUT[c] * lies - f - WAS[c]) * on + OUT[c] * wide;
-      reach(model, pose, stand, h.limb, hinge, to(0, fx), to(1, fy), to(2, fz), turn, 0, HANDS.reach[0], 1 - on);
+    const away = Math.max(on, 1 - smooth(h.over)) * amount;
+    const bring = (f: ArrayLike<number>, turn: ArrayLike<number>): void => {
+      wayOf(g, k, rig, stand, model.height, on, f);
+      if (amount < 1) for (let c = 0; c < 3; c++) GOES[c] = WAS[c] + (GOES[c] - WAS[c]) * amount;
+      reach(model, pose, stand, h.limb, hinge, GOES[0], GOES[1], GOES[2], turn, 0, HANDS.reach[0], 1 - away);
     };
-    bring(0, 0, 0, follow(stand, h.limb));
-    if (!h.palm) continue;
-    // the palm to the flesh, the fingers on from the forearm, as far as a wrist lets them
-    const elbow = h.limb.bones[h.limb.knee] * 3;
-    let [ax, ay, az] = [NOW[0] - p[elbow], NOW[1] - p[elbow + 1], NOW[2] - p[elbow + 2]];
-    const into = ax * OUT[0] + ay * OUT[1] + az * OUT[2];
-    [ax, ay, az] = [ax - OUT[0] * into, ay - OUT[1] * into, az - OUT[2] * into];
-    const n = Math.hypot(ax, ay, az);
-    if (n < 1e-4) continue;
-    facing(h.palm, ax / n, ay / n, az / n, -OUT[0], -OUT[1], -OUT[2]);
-    const own = follow(stand, h.limb);
-    product(L, 0, Q[0], Q[1], Q[2], Q[3], -own[0], -own[1], -own[2], own[3]);
-    vectorOf(L, 0, V, 0);
-    const turned = Math.hypot(V[0], V[1], V[2]);
-    const share = on * Math.min(1, (HANDS.turns * DEG) / Math.max(1e-4, turned));
-    turnOf(L, 0, V[0] * share, V[1] * share, V[2] * share);
-    product(T, 0, L[0], L[1], L[2], L[3], own[0], own[1], own[2], own[3]);
-    turnedBy(T, 0, h.palm.middle, V);
-    bring(V[0], V[1], V[2], T);
+    bring(NONE, follow(stand, h.limb));
+    const quick = (HANDS.gathers * DEG) / h.slow;
+    chase(h.elbow, h.elbow[0], h.elbow[1], elbowTo(model, g.bulk, stand, chest, h.limb, rig.arms[k].side, h.long, h.to ? OUT : null, h.elbow[0]) * away, quick, dt);
+    twist(model, pose, stand, h.limb, h.elbow[0], Float32Array.from(follow(stand, h.limb)), 0);
+    // the palm to the flesh, the fingers on from the forearm: the forearm rolls for it, and the wrist bends as far as a wrist does
+    if (h.palm) {
+      const own = follow(stand, h.limb);
+      const [roll, bends] = h.to ? palmed(h, h.palm, stand, own) : [0, 0];
+      chase(h.roll, h.roll[0], h.roll[1], roll * on * amount, quick, dt);
+      for (let c = 0; c < 3; c++) {
+        chase(C, h.turn[c], h.turn[c + 3], V[c] * bends * on * amount, quick, dt);
+        [h.turn[c], h.turn[c + 3]] = C;
+      }
+      turnOf(L, 0, h.turn[0], h.turn[1], h.turn[2]);
+      rolled(stand, h.limb, h.roll[0]);
+      product(T, 0, Q[0], Q[1], Q[2], Q[3], own[0], own[1], own[2], own[3]);
+      product(T, 0, L[0], L[1], L[2], L[3], T[0], T[1], T[2], T[3]);
+      if (h.to) turnedBy(T, 0, h.palm.middle, V);
+      bring(h.to ? V : NONE, T);
+      // (half the roll is the forearm's own, from the elbow on)
+      const f = h.limb.bones[h.limb.bones.length - 2];
+      rolled(stand, h.limb, h.roll[0] * HANDS.half);
+      product(q, f * 4, Q[0], Q[1], Q[2], Q[3], q[f * 4], q[f * 4 + 1], q[f * 4 + 2], q[f * 4 + 3]);
+      writeLocal(model, pose, stand, f);
+      writeLocal(model, pose, stand, a);
+    }
+    // where it is now, off the chest
+    turnedBy([-q[chest * 4], -q[chest * 4 + 1], -q[chest * 4 + 2], q[chest * 4 + 3]], 0, [p[o] - p[chest * 3], p[o + 1] - p[chest * 3 + 1], p[o + 2] - p[chest * 3 + 2]], V);
+    const went = h.along[0] || h.along[1] || h.along[2] || h.is[0] || h.is[1] || h.is[2] ? 1 / Math.max(1e-4, dt) : 0;
+    for (let c = 0; c < 3; c++) [h.is[c], h.is[c + 3]] = [V[c], (V[c] - h.is[c]) * went];
   }
   if (!any) g.live = false;
+}
+
+/** The turn of `angle` about the line of its forearm, from the elbow to the wrist, into `Q`. */
+function rolled({ p }: Stand, { bones }: Limb, angle: number): void {
+  const [e, w] = [bones[bones.length - 2] * 3, bones[bones.length - 1] * 3];
+  const [x, y, z] = [p[w] - p[e], p[w + 1] - p[e + 1], p[w + 2] - p[e + 2]];
+  const k = angle / (Math.hypot(x, y, z) || 1);
+  turnOf(Q, 0, x * k, y * k, z * k);
+}
+
+/**
+ * What lays the palm of `h` to the flesh, from the way its arm has the hand (`own`): how far the forearm is rolled (radians), and then the
+ * turn of the wrist, into `V`, with how much of it a wrist can do.
+ */
+function palmed(h: Hand, palm: Palm, stand: Stand, own: Float32Array): [number, number] {
+  const { p } = stand;
+  const { bones } = h.limb;
+  const [elbow, wrist] = [bones[bones.length - 2] * 3, bones[bones.length - 1] * 3];
+  let [ax, ay, az] = [NOW[0] - p[elbow], NOW[1] - p[elbow + 1], NOW[2] - p[elbow + 2]];
+  const fore = Math.hypot(ax, ay, az) || 1;
+  // (an arm that points straight at the flesh says nothing of which way its fingers lie: as they did)
+  [ax, ay, az] = [ax / fore + h.along[0] * HANDS.keeps, ay / fore + h.along[1] * HANDS.keeps, az / fore + h.along[2] * HANDS.keeps];
+  const into = ax * OUT[0] + ay * OUT[1] + az * OUT[2];
+  [ax, ay, az] = [ax - OUT[0] * into, ay - OUT[1] * into, az - OUT[2] * into];
+  const n = Math.hypot(ax, ay, az);
+  if (n < 1e-4) return [h.roll[0], 0];
+  h.along.set([ax / n, ay / n, az / n]);
+  facing(palm, ax / n, ay / n, az / n, -OUT[0], -OUT[1], -OUT[2]);
+  product(L, 0, Q[0], Q[1], Q[2], Q[3], -own[0], -own[1], -own[2], own[3]);
+  // the part of it about the forearm's own line, the way round that is nearer to how it is rolled already...
+  const [lx, ly, lz] = [p[wrist] - p[elbow], p[wrist + 1] - p[elbow + 1], p[wrist + 2] - p[elbow + 2]];
+  const long = Math.hypot(lx, ly, lz) || 1;
+  let roll = 2 * Math.atan2((L[0] * lx + L[1] * ly + L[2] * lz) / long, L[3]);
+  roll -= 2 * Math.PI * Math.round((roll - h.roll[0]) / (2 * Math.PI));
+  const most = HANDS.rolls * DEG;
+  if (Math.abs(roll) > Math.PI + 0.35) roll -= Math.sign(roll) * 2 * Math.PI; // (it does not wind itself up)
+  roll = Math.min(most, Math.max(-most, roll));
+  // ...and what is left of it
+  rolled(stand, h.limb, -roll);
+  product(L, 0, L[0], L[1], L[2], L[3], Q[0], Q[1], Q[2], Q[3]);
+  vectorOf(L, 0, V, 0);
+  // (a hand on flesh that its forearm points straight at is bent back as far as it goes, and lies on it with its fingers' ends)
+  const bent = Math.acos(Math.min(1, Math.max(-1, (h.along[0] * lx + h.along[1] * ly + h.along[2] * lz) / long))) / DEG;
+  const turned = Math.hypot(V[0], V[1], V[2]) / DEG;
+  return [roll, Math.min(1, HANDS.turns / Math.max(1e-3, turned), HANDS.bends / Math.max(1e-3, bent))];
 }
 
 const F = new Float32Array(4);
@@ -195,6 +339,6 @@ function follow(stand: Stand, limb: Limb): Float32Array {
 
 /** Every hand is let go of at once. */
 export function dropHands(g: Guard): void {
-  for (const h of g.hands) Object.assign(h, { on: 0, v: 0, much: 0, waits: 0, stays: 0 });
+  for (const h of g.hands) Object.assign(h, { on: 0, v: 0, much: 0, waits: 0, stays: 0, over: 1 });
   g.live = false;
 }

@@ -51,7 +51,7 @@ function woundRow(body, text, slow) {
   if (!(from in FROM)) throw new Error(`struck from ${from}? from front, left, back or right`);
   const heavy = said.includes('heavy');
   const wound = {
-    part: k, whole, share: Number(share ?? 0.5), side: from, from: FROM[from], heavy, kill: said.includes('kill'), weight: heavy ? 0.75 : 0.37,
+    part: k, whole, share: share === undefined ? null : Number(share), side: from, from: FROM[from], heavy, kill: said.includes('kill'), weight: heavy ? 0.75 : 0.37,
     kind: KINDS.find((w) => said.includes(w)) ?? 'cut', across: said.includes('other') ? -1 : 1, down: said.includes('down') ? -0.8 : said.includes('up') ? 0.8 : 0,
   };
   const way = WAYS.find((w) => said.includes(w));
@@ -76,6 +76,7 @@ export function spelled(rows, body) {
   };
   return rows.flatMap((row) => {
     const [what, ...rest] = row.split(':');
+    if (what === 'speak' && !model.clips.has('speak')) return []; // (not every one of them talks)
     return all[what]?.(...rest) ?? [row];
   });
 }

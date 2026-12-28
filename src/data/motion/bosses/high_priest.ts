@@ -34,6 +34,7 @@ export const MOTION: Motion = {
       { at: /^arm$/, over: 1.2, does: [{ bones: /^(spine|chest)$/, turn: [4, 6, 4], hold: 0.25 }] },
     ],
   },
+  holds: [{ thing: 'flute', by: ['pawL', 'pawR'] }, { thing: 'bare', by: ['pawL'] }], // (`bare`: the paw that shows out of its sleeve as he comes)
   habits: [ // Something stirs behind the silk; it is inclined to you; and under the robe a thing goes over from one side to the other.
     { every: [2.5, 5.5], over: 1.4, does: [{ bones: /^stir[123]$/, turn: [8, 12, 0], beats: 3 }] },
     { every: [4, 9], over: 2.4, does: [{ bones: HEAD, turn: [7, 5, 10], hold: 0.5, late: 0.06 }, { bones: /^chest$/, turn: [3, 0, 0], hold: 0.4 }] },

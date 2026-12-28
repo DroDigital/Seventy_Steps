@@ -7,18 +7,26 @@ const DT = 1 / 60;
 const SEED = 0.3; // its own place in its breath and its small stirrings: the same each time
 const EYES = 1.45; // metres over his feet: what it looks at on who it fights
 
+/** Which of a part's volumes is struck, and how far along it: `share` of the way along them all, or, where none is said, the middle of the biggest (a breast, and not the collar bone). */
+function struckAt(caps, share) {
+  if (share !== null) {
+    const along = Math.min(0.999, Math.max(0, share)) * caps.length;
+    return [caps[Math.floor(along)], caps.length > 1 ? along % 1 : share];
+  }
+  const size = ([, ax, ay, az, bx, by, bz, r]) => (Math.hypot(bx - ax, by - ay, bz - az) + 1.33 * r) * r * r;
+  return [caps.reduce((a, b) => (size(b) > size(a) ? b : a)), 0.5];
+}
+
 /** The blow that lands where `w` says (a part, how far along it, from which side), as the game's own reading of it. */
 function landed(game, model, mats, place, w) {
-  const caps = model.parts[w.part].capsules;
-  const along = Math.min(0.999, Math.max(0, w.share)) * caps.length;
-  const cap = caps[Math.floor(along)];
+  const [cap, t] = struckAt(model.parts[w.part].capsules, w.share);
   const [a, b] = [{}, {}];
   game.pointOn(mats, 0, cap[0], cap.slice(1, 4), a);
   game.pointOn(mats, 0, cap[0], cap.slice(4, 7), b);
-  const t = caps.length > 1 ? along % 1 : w.share;
   const [ax, az] = [Math.sin(w.from + place.yaw), Math.cos(w.from + place.yaw)]; // from the body to who strikes
   const near = [a.x + (b.x - a.x) * t + ax, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t + az]; // a metre off it, on his side
-  const hit = game.partNear(model, mats, place.scale, ...near, (p) => p === w.part);
+  const only = { ...model, parts: model.parts.map((p, i) => (i === w.part ? { ...p, capsules: [cap] } : p)) }; // (that volume, and not the collar bone beside it)
+  const hit = game.partNear(only, mats, place.scale, ...near, (p) => p === w.part);
   const out = [near[0] - hit.nx, near[1] - hit.ny, near[2] - hit.nz];
   const far = Math.hypot(...out) || 1;
   const skin = out.map((v) => v / far);
@@ -70,7 +78,7 @@ export function played(body, row, motion, kept = new Set()) {
         player.wound?.(wound);
         if (player.wound) game.knockLoose(model, chains, place, wound);
       }
-      ticks.push({ at: scratch.wp.slice(), turn: scratch.wq.slice(), place: { ...place }, him: { ...him }, beat, f, clip: player.state.act?.clip ?? player.state.clip });
+      ticks.push({ at: scratch.wp.slice(), turn: scratch.wq.slice(), size: scratch.ws.slice(), place: { ...place }, him: { ...him }, beat, f, clip: player.state.act?.clip ?? player.state.clip });
       if (kept.has(k)) {
         const texels = new Float32Array(n * 16);
         game.skinTexels(model, scratch, place, texels, 0);

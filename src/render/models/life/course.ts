@@ -5,8 +5,9 @@
  * down later and is taken up sooner, and is that much longer in the air, as a walk becomes a run. Pure numbers, no Three.js.
  */
 
-import { FEET } from '../../../data/motion/motionTuning';
+import { FEET, WHEEL } from '../../../data/motion/motionTuning';
 import type { CreatureModel } from '../modelFormat';
+import { smooth } from './drift';
 import { BEATS, beatAt, type FootLine } from './gait';
 import { wrap, type Pace } from './pace';
 import type { Rig } from './rig';
@@ -19,6 +20,7 @@ export interface Course {
   air: number; // the turns of its loop its swing takes, and its stance...
   stance: number;
   left: number; // ...and what is left of that
+  turn: number; // how far round it is set down ahead of where it is to be, or left behind it: of a body that turns where it stands
 }
 
 /** What is left of a turn past the last whole one. */
@@ -37,12 +39,14 @@ export interface Courses {
   readonly now: Course;
   /** Leg `i`'s foot, its clip having it at (`x`, `z`), into `now`. `phase`: where in its loop it is (null: it stands); `swung`: how far its hips are carried round to the side; `points`: how its foot is turned. */
   set(i: number, line: FootLine, x: number, z: number, phase: number | null, pace: Pace, swung: readonly [x: number, z: number], points: number): void;
+  /** The same of one that comes round where it stands by the turning loop `line` is of, `wheels` radians in each turn of that (less than nought: to its right, the loop going backward). */
+  wheel(line: FootLine, phase: number, wheels: number): void;
 }
 
 export function createCourses(model: CreatureModel, rig: Rig): Courses {
   const pivot = rig.hips >= 0 ? model.bones[rig.hips].at : ([0, 0, 0] as const);
   const breast = rig.chest >= 0 ? model.bones[rig.chest].at : pivot;
-  const now: Course = { x: 0, z: 0, down: true, through: 0, air: 1, stance: 1, left: 1 };
+  const now: Course = { x: 0, z: 0, down: true, through: 0, air: 1, stance: 1, left: 1, turn: 0 };
 
   /** How far along (`dx`, `dz`) from (`x`, `z`) the foot may be set down ahead of the middle of its line, or behind it, for its ankle to be in its hip's reach. */
   const reach = (hx: number, hy: number, hz: number, x: number, y: number, z: number, dx: number, dz: number, long: number, least: number): number => {
@@ -54,7 +58,23 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
 
   return {
     now,
+    wheel(line, phase, wheels) { // (as a man does it: the foot is set down as far round ahead of the middle of its stance as it is left behind by the end of it, and swings from the one to the other)
+      const k = beatAt(phase);
+      const back = wheels < 0;
+      const half = Math.min(FEET.twist * WHEEL.turned, (Math.abs(wheels) * line.stay[k]) / 2);
+      const on = back ? 1 - line.on[k] : line.on[k];
+      const through = throughAt(line, phase);
+      now.down = !!line.down[k];
+      now.through = now.down ? 0 : back ? 1 - through : through;
+      [now.air, now.stance, now.left] = [line.air, line.stay[k], (1 - on) * line.stay[k]];
+      now.turn = (back ? -half : half) * (now.down ? 1 - 2 * on : 2 * smooth(now.through) - 1);
+      const [c, s] = [Math.cos(now.turn), Math.sin(now.turn)];
+      const [mx, mz] = line.mid;
+      now.x = mx * c + mz * s;
+      now.z = mz * c - mx * s;
+    },
     set(i, line, x, z, phase, pace, swung, points) {
+      now.turn = 0;
       const leg = rig.legs[i];
       const [mx, mz] = line.mid;
       const [about, round, sx, sz] = leg.fore ? [breast, pace.chest, 0, 0] : [pivot, pace.hips, swung[0], swung[1]];
