@@ -4,14 +4,16 @@
  * points of hysteresis, sanity.ts, keep it from kindling and guttering at the edge), then catches at the light its sanity permits. The light,
  * halo and belt flame share the same gain. The mind's mending never counted the lantern (`lightAt`), so a dark lantern is no trap.
  * A function of sanity and the game's own time, so a pause holds it and a save loaded Unmoored begins dark.
+ * 2026-12-28: and its hood. A flame under it burns on, small (`flameGain`), and lets none of its light out (`lanternGain`).
  * Presentation only; the render side keeps it, per game.
  */
 import { SANITY } from '../data/tuning';
 import type { Game } from '../systems/components';
+import { lanternOf } from '../systems/lanternLight';
 
 const GUTTER_SECONDS = 1.8;
 
-interface Life { out: boolean; since: number }
+interface Life { out: boolean; since: number; hooded: boolean; slid: number }
 const lives = new WeakMap<Game, Life>();
 
 const clamp = (v: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, v));
@@ -32,6 +34,7 @@ export function gutterGain(age: number): number {
 export const LANTERN_LIFE = Object.freeze({
   gutter: GUTTER_SECONDS, // seconds it flickers before it is out
   kindle: 1.6, // seconds it takes to catch and steady
+  slides: 0.26, // seconds its shutter takes, down or up
   minGain: gutterGain(0.5), // meet the first low flicker dip before the final gutter (about 3% light)
   dimPower: 2.5, // retain useful light at high sanity; the decline steepens near blackout
 });
@@ -49,11 +52,14 @@ export function kindleGain(age: number): number {
 function lifeOf(g: Game): Life {
   let life = lives.get(g);
   if (!life) {
-    const l: Life = { out: g.mind.band === 'unmoored', since: -Infinity };
+    const l: Life = { out: g.mind.band === 'unmoored', since: -Infinity, hooded: lanternOf(g).hooded, slid: -Infinity };
     lives.set(g, life = l);
     g.events.on('SanityBandChanged', (e) => {
       const out = e.to === 'unmoored';
       if (out !== l.out) [l.out, l.since] = [out, g.frame / 60];
+    });
+    g.events.on('LanternHooded', (e) => {
+      if (e.hooded !== l.hooded) [l.hooded, l.slid] = [e.hooded, g.frame / 60];
     });
   }
   return life;
@@ -66,10 +72,20 @@ export function lanternLifeGain(g: Game, alpha = 0): number {
   return life.out ? gutterGain(age) : kindleGain(age);
 }
 
-/** The share of the lantern's light that burns now, 0 to 1, `alpha` of the way from this step to the next. */
-export function lanternGain(g: Game, alpha = 0): number {
+/** How far its shutter is down, 0 to 1: it falls by its weight, and is drawn up. */
+export function hoodShare(g: Game, alpha = 0): number {
+  const life = lifeOf(g);
+  const k = clamp(((g.frame + alpha) / 60 - life.slid) / LANTERN_LIFE.slides);
+  return life.hooded ? k * k : 1 - k * (2 - k);
+}
+
+/** How much of the flame the mind that holds it lets burn, 0 to 1, whether it is hooded or not. */
+export function flameGain(g: Game, alpha = 0): number {
   const floor = SANITY.bands[2];
   const lost = clamp((SANITY.max - g.mind.sanity) / (SANITY.max - floor));
   const steady = 1 - (1 - LANTERN_LIFE.minGain) * Math.pow(lost, LANTERN_LIFE.dimPower);
   return steady * lanternLifeGain(g, alpha);
 }
+
+/** The share of the lantern's light that falls now, 0 to 1, `alpha` of the way from this step to the next. */
+export const lanternGain = (g: Game, alpha = 0): number => flameGain(g, alpha) * (1 - hoodShare(g, alpha));

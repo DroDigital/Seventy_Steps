@@ -198,7 +198,7 @@ export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: num
 export function onShow(root: THREE.Object3D, paint = 1): void {
   const made = new Map<THREE.Material, THREE.ShaderMaterial>();
   root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh) || o.userData.lantern) return; // (his lantern is lit for a page as it is built: lanternBody.ts)
     const was = o.material as THREE.ShaderMaterial;
     let m = made.get(was);
     if (!m) {

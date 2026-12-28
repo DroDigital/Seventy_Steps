@@ -209,7 +209,7 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   const key = `${who}:${frame}`;
   let p = people.get(key);
   if (!p) {
-    const f = who === 'companion' ? companionFigure() : investigator();
+    const f = who === 'companion' ? companionFigure(true) : investigator(true);
     const painted = paintedIn(f.skin?.mesh);
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
     const [low, high] = FRAMES[frame];

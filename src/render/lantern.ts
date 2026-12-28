@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import { LANTERN, LIGHT, LIGHTING } from '../data/tuning';
+import { LANTERN_LIGHTS } from '../data/lanternLook';
 import type { Game } from '../systems/components';
 import { lanternGain } from './lanternLife';
+import type { LanternState } from './lanternView';
 import { standFire } from './looseFires';
 import { worldUniforms } from './worldMaterial';
 
@@ -15,6 +17,13 @@ export function lightNight(): void {
   u.uLightColor.value.set(...LIGHT.nightMoon);
   u.uAmbient.value.set(...LIGHT.nightAmbient);
   u.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity);
+}
+
+/** The light of the lantern from where its flame is, as strong as that burns (2026-12-28: it hung at a place of its own by his hip till then, and flickered by three waves that knew nothing of the flame). */
+export function throwLight(lamp: LanternState): void {
+  const look = LANTERN_LIGHTS[lamp.oil ?? 'plain'];
+  worldUniforms.uLanternPos.value.copy(lamp.flame);
+  worldUniforms.uLanternColor.value.set(...look.near).multiplyScalar(LANTERN.intensity * look.gain * lamp.fire.cast * (1 - lamp.hood));
 }
 
 /** Hangs the light at the player's left hip, where the lantern is, at this frame's interpolated pose. */
