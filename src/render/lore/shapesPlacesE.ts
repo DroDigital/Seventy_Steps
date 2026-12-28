@@ -6,7 +6,7 @@
  * placesEKit.ts). Render only.
  */
 
-import { azaDancer, azaSeams, azaVortex } from './placesEAzathoth';
+import { azaDancer, azaSeams } from './placesEAzathoth';
 import { nyaPharaoh, nyaSlave } from './placesENyarlathotep';
 import { pipDrum, pipFlute, pipPlayer } from './placesEPipers';
 import { yogCongeries, yogGlobe, yogKey, yogRings } from './placesEYog';
@@ -14,7 +14,7 @@ import type { ShapeFn } from './types';
 
 export const SHAPES: Readonly<Record<string, ShapeFn>> = {
   yog_globe: yogGlobe, yog_congeries: yogCongeries, yog_rings: yogRings, yog_key: yogKey,
-  aza_vortex: azaVortex, aza_seams: azaSeams, aza_dancer: azaDancer,
+  aza_seams: azaSeams, aza_dancer: azaDancer,
   pip_player: pipPlayer, pip_drum: pipDrum, pip_flute: pipFlute,
   nya_slave: nyaSlave, nya_pharaoh: nyaPharaoh,
 };

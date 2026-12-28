@@ -7,15 +7,21 @@
  * asked: "remove the option and indicator for pressing E to move through portals, except boss fogs"): nearing one says where it
  * leads (`gateNear`, the HUD's line). One riding is kept in the saddle through it (`mountPortal.ts`): the pace they
  * had is the pace they come out at, for a moment, and longer if the stick stays taken. A boss fight still holds every
- * gate shut, and the demo's edge still turns them back, each said as they step in. Pure: no Three.js.
+ * gate shut, and the demo's edge still turns them back, each said as they step in. A gate into a realm whose horrors are beyond
+ * them holds them at its veil at the first step in and says so, with what is nearer their strength; who presses on for a few seconds, or
+ * comes back to it, goes through, and whoever has been in that realm is not held again (2026-12-27, asked: "players frequently enter
+ * high-level regions and perish": the university's gates open on the far realms from the first hour). Pure: no Three.js.
  */
 
 import { distXZ, type XZ } from '../core/geom';
+import { story, t as say } from '../core/i18n';
+import { GUIDE, SIM } from '../data/tuning';
 import { worldLayout, type GatePlace } from '../world/placements';
 import { regionAt, yawOfDir } from '../world/worldMap';
 import { gateBarred, gateBeyondDemo, gatePlace, passGate } from './checkpoints';
 import type { Game } from './components';
 import { walkAlong } from './fogGates';
+import { warn } from './guidance';
 import { landGrade, type Grade } from './threat';
 import { clearPortalRide, notePortalRide } from './mountPortal';
 
@@ -96,6 +102,37 @@ export function gateNear(g: Game): { id: string; leads: string } | null {
   return best ? { id: best.id, leads: leadsTo(best) } : null;
 }
 
+const warned = new WeakMap<Game, Map<string, number>>(); // when each gate last warned that what lies beyond it is past the investigator
+
+/**
+ * Whether `gate` holds them to say that the realm beyond is past their strength: from the first step in until `GUIDE.hold`, and again only once
+ * the warning has grown old. A realm they have come into so, and been told of there (`deep:<region>`: journey.ts), they know: its gates hold them no more.
+ */
+function gateWarns(g: Game, gate: GatePlace): boolean {
+  const twin = gatePlace(gate.to);
+  const beyond = twin && regionAt(twin.x, twin.z)?.id;
+  if (!beyond || gateGrade(g, gate.id) !== 'beyond' || g.overworld!.told.has(`deep:${beyond}`)) return false;
+  const at = warned.get(g) ?? new Map<string, number>();
+  warned.set(g, at);
+  const since = g.frame - (at.get(gate.id) ?? -Infinity);
+  if (since >= GUIDE.hold && since < GUIDE.gate * SIM.hz) return false;
+  if (since >= GUIDE.hold) {
+    at.set(gate.id, g.frame);
+    warn(g, say('threat.gate', { realm: story(leadsTo(gate)) }), beyond);
+  }
+  holdAt(g);
+  return true;
+}
+
+/** The step just taken into a veil is taken back, as a boss's fog takes one (fogGates.ts `fogBlockSystem`); a mount stands. */
+function holdAt(g: Game): void {
+  const [tr, m] = [g.ecs.c.transform.get(g.player.id)!, g.ecs.c.mover.get(g.player.id)];
+  [tr.pos.x, tr.pos.z] = [tr.prev.x, tr.prev.z];
+  tr.pos.y = g.world.ground(tr.pos.x, tr.pos.z);
+  if (m) m.vx = m.vz = 0;
+  g.player.mount.speed = 0;
+}
+
 /** One step, after movement: a free investigator on foot who has just stepped into a gate's veil is drawn on into it; one held from it is told why. */
 export function gateStepSystem(g: Game): void {
   const p = g.player;
@@ -105,7 +142,7 @@ export function gateStepSystem(g: Game): void {
   const tr = c.transform.get(p.id)!;
   const gate = gateStepped(tr.prev, tr.pos);
   if (!gate) return;
-  if (!gateBarred(g) && !gateBeyondDemo(g, gate.id)) return enterGate(g, gate);
+  if (!gateBarred(g) && !gateBeyondDemo(g, gate.id)) return gateWarns(g, gate) ? undefined : enterGate(g, gate);
   if (g.frame - (told.get(g) ?? -Infinity) < GATE_WALK.told) return;
   told.set(g, g.frame);
   passGate(g, gate.id); // refused, and it says why: a fight holds it, or the demo ends there

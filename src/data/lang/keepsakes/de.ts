@@ -4,6 +4,11 @@ import type { KeepsakeKey } from './en';
 
 export const DE_KEEPSAKES: Readonly<Record<KeepsakeKey, string>> = {
   'n.keepsake': "ANDENKEN GEFUNDEN · {name}",
+  'n.errand': "GEFUNDEN · {name}",
+  'find.errandFor': "ERBETEN VON: {name}",
+  'find.errandLost': "DAS HAT JEMAND VERLOREN",
+  'find.errandTake': "Es ist bestimmt für: {name}. Euer Tagebuch führt euch hin.",
+  'find.errandKeep': "Noch hat euch niemand danach gefragt. Ihr behaltet es, bis es jemand tut: Achtet auf eine Lampe neben einer Tür.",
   'find.keepsake': "ANDENKEN GEFUNDEN",
   'find.keepsakeAt': "Gefunden: {name}",
   'find.keepsakeNote': "Andenken wirken, sobald ihr sie findet. Ihr habt {n} von {of} gefunden.",

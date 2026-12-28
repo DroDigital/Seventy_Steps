@@ -9,13 +9,13 @@
 import { grouped, story, t } from '../core/i18n';
 import { TEMPERS } from '../data/relics';
 import { FINDS } from '../data/tuning';
-import { WEAPONS, type WeaponId } from '../data/weapons';
+import { WEAPONS, type Keen, type WeaponId } from '../data/weapons';
 import { edgeAt } from './arms';
 import { travelBar } from './checkpoints';
 import type { Game } from './components';
 import { might } from './levels';
 
-export type FindKind = 'weapon' | 'relic' | 'keepsake';
+export type FindKind = 'weapon' | 'relic' | 'keepsake' | 'errand';
 
 const NEW = 'new:';
 const keyOf = (kind: FindKind, id: string): string => `${NEW}${kind}:${id}`;
@@ -46,7 +46,7 @@ export function free(g: Game): boolean {
 }
 
 /** The figures of weapon `id` as the investigator would swing it: the Might and its reinforcement counted, as the Arms page shows them. */
-export function weaponFigures(g: Game, id: WeaponId): { light: number; heavy: number; lands: number; reach: number; stamina: number } {
+export function weaponFigures(g: Game, id: WeaponId): { light: number; heavy: number; lands: number; reach: number; stamina: number; keen: Keen } {
   const [w, k] = [WEAPONS[id], might(g, g.player.id) * edgeAt(g.player.reinforced[id])];
   const [light, heavy] = [w.moves.light1, w.moves.heavy1];
   return {
@@ -55,13 +55,20 @@ export function weaponFigures(g: Game, id: WeaponId): { light: number; heavy: nu
     lands: Math.round(((light?.hit?.window[0] ?? 0) / 60) * 100) / 100,
     reach: Math.round((light?.hit?.reach ?? 0) * 10) / 10,
     stamina: light?.stamina ?? 0,
+    keen: w.keen,
   };
 }
+
+/** Critical strikes in words: how many blows in a hundred, and what one weighs (systems/keen.ts). */
+export const keenWords = (k: Keen): string => t('fig.keen', { chance: Math.round(k.chance * 100), weight: grouped(k.weight, 1) });
 
 export interface Figure {
   text: string;
   tone: 'good' | 'bad' | 'dim';
 }
+
+/** What critical strikes add to a weapon's blows, taken together. */
+const gain = (k: Keen): number => Math.round(1000 * k.chance * (k.weight - 1));
 
 const signed = (d: number): string => (d === 0 ? '' : ` (${d > 0 ? '+' : '−'}${grouped(Math.abs(Math.round(d * 100) / 100))})`);
 
@@ -76,6 +83,7 @@ export function weaponFigureList(g: Game, id: WeaponId): Figure[] {
     { text: `${t('fig.lands', { n: grouped(a.lands, 2) })}${signed(a.lands - b.lands)}`, tone: tone(a.lands - b.lands, false) },
     { text: `${t('fig.reach', { n: grouped(a.reach, 1) })}${signed(a.reach - b.reach)}`, tone: tone(a.reach - b.reach, true) },
     { text: `${t('fig.stamina', { n: a.stamina })}${signed(a.stamina - b.stamina)}`, tone: tone(a.stamina - b.stamina, false) },
+    { text: keenWords(a.keen), tone: tone(gain(a.keen) - gain(b.keen), true) },
   ];
   return rows;
 }

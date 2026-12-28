@@ -8,11 +8,31 @@ every demo. `npm run check:demo` proves what the demo's build holds and fails wh
 ## What the demo keeps
 
 `src/data/demoContent.ts` (`KEEP`) lists the ids the demo keeps, by kind: the realms (`regions`), signs and gates, dungeons,
-room sets, arenas, kits, creatures (`entities`), the horrors and their halls, the people (`npcs`), quests, documents, points
-of interest, wanderings, achievements, weapons, the hints left out, the realm and boss tracks, models, set kits and voices.
+room sets, arenas, kits, creatures (`entities`), the horrors and their halls, the people (`npcs`), those shut in behind the lit
+doors (`shutIns`), quests, the things those send one to fetch (`errands`), documents, points of interest, wanderings, achievements, weapons, the hints left out, the realm and boss tracks, models, set kits and voices.
 The demo's realms are the university, Arkham and the Blasted Heath. Their borders are edge stubs (`d_edge`, `i_edge`,
 `p_edge`, `v_edge` in `regions.ts`), and `full_game` is the edge where the demo's end is said (`sites.ts`).
 `tests/demoContent.test.ts` holds each list to the full game's data from the other side: a kept id the data lacks fails it.
+
+### The lit doors (2026-12-28)
+
+Of the 21 people shut in (`docs/SIDE_QUESTS.md`) the demo keeps the nine of its two realms, their nine favours and the six things
+those send one to fetch. A person is cut in every table of theirs at once: `src/data/shutIns.ts` (an array to a realm: those of the
+other realms are emptied, so the nine keep their numbers), what they say, their quest, their mutterings, and each language's tables
+of these. `src/systems/guidance.ts` reads a person and their quest together, so the two must be cut alike: `tests/demo/shutIns.test.ts`
+holds that, and plays the chain from the first door to its end. `tests/demoContent.test.ts` holds the lists from the other side:
+whoever is added to the university or Arkham has to be added to `KEEP` with their quest, their thing and their voice.
+
+What differs in the demo's words (`__DEMO__` in the data):
+
+- the chain ends with Elwood (`black_book` has no `next`), and his last line sends nobody to Providence;
+- Manton does not name Carter, who is nobody the demo has: he told "a friend" that nothing was unnamable, and it was "my friend" who was right.
+  Those two lines and Elwood's stand by themselves (`DEMO_OWN` in `src/data/speechShutIns.ts`), and each has a recording of its own beside the
+  full game's (`demoLines` in `src/data/speechLines.ts`, held by `tests/voiceCoverage.test.ts`);
+- what lies on Hangman's Hill is "The Field Telephone", and not Carter's.
+
+A translation is keyed by its English line, so a line only the full game says is written under `__DEMO__` in the translations too, as
+in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak check finds a line that was forgotten.
 
 ## How the build cuts
 
@@ -21,7 +41,7 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (133 of them: world 70, creatures 51, render 4, story 3, ui 3, assets 2). A rule
+   name. The rules are in `tools/demo/rules/` (389 of them: world 114, creatures 128, story 108, assets 23, render 11, ui 5). A rule
    names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule.

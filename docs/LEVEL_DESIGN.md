@@ -100,19 +100,20 @@ What a link changes elsewhere:
 | Every other realm | 5 | 10 |
 
 - A creature calls its kind from 16 m (`AI.call`), so all that stand within that come to one fight. Whoever gives ground in it is driven on into the next group: a camp 24 m from Brown Jenkin's Run made its four swarms a fight of seven, and patrols between the Mill at the Falls and the farmhouse 42 m off made one of nine.
-- **A place's guard is written within the measure** (`foes`, `data/pois*.ts` and `data/monuments*.ts`).
+- **A place's guard is less than that** (2026-12-27, asked again: "the high density of enemies at points of interest (POIs) results in frustrating combat encounters"; nearly every place had been given all its region allows): **2** at the university and in Arkham, **3** everywhere else (`CROWD.guard`, `guardBeyond`; `guardMost`), so a pair in the first hours, and after them three, or a greater creature and one more. It is written so (`foes`, `data/pois*.ts` and `data/monuments*.ts`), and the land's posts near a place keep to its guard's measure, not to the land's.
+- **Nobody stands by a lit door.** Within 14 m of one (`SHUT_IN.peace`, [SIDE_QUESTS.md](SIDE_QUESTS.md)) no foe has a post, of the land or of a place.
 - **The land gives way.** Camps, patrols and scatter are laid as they always were, then gone through in that order, and a post that would crowd the ones before it, or a place's guard, is left out (`world/crowds.ts`). Nothing is moved, nobody's id changes, and nothing is drawn from the plan's stream, so the rest of the world stands where it stood.
 - **Nothing is emptied.** Three rooms in ten hold someone at the least, and every place that had a guard has one.
 
 The numbers live in `src/data/crowdTuning.ts` (`CROWD`). What it came to:
 
-| | Before | After |
-|---|---|---|
-| The land | 1489 | 1357 |
-| 110 guarded places | 563 | 407 |
-| 395 rooms of the 28 dungeons | 347 | 268 |
+| | Before | 2026-12-25 | 2026-12-27 |
+|---|---|---|---|
+| The land | 1489 | 1357 | 1347 |
+| 110 guarded places | 563 | 407 | 287 |
+| 395 rooms of the 28 dungeons | 347 | 268 | 268 |
 
-The test player, walked twice through every camp and guarded place of the waking world, had six or more on them at once in 31% of them before, eleven at the worst; now in 3%, and never more than six.
+The test player, walked twice through every camp and guarded place of the waking world, had six or more on them at once in 31% of them before, eleven at the worst; on 2026-12-25 in 3%, and never more than six. (It has not been walked again since the guards were cut to 287.)
 
 ## The audits
 

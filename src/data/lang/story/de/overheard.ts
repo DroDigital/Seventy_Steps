@@ -78,4 +78,88 @@ export const DE_OVERHEARD: StoryTable = {
     "Those who seek Kadath are told. They go on.": "Wer Kadath sucht, wird gewarnt. Sie gehen trotzdem weiter.",
     "The flame knows who has passed it.": "Die Flamme weiß, wer an ihr vorüberkam.",
   },
+  herrero: {
+    "There was ice on my ceiling every summer. I had stopped wiping it.": "Jeden Sommer war Eis an meiner Zimmerdecke. Zuletzt habe ich es gar nicht mehr weggewischt.",
+    "He is a good lodger. He pays. He is a good lodger.": "Er ist ein guter Mieter. Er zahlt. Er ist ein guter Mieter.",
+  },
+  comte: {
+    "Four minutes past. Five. I have had longer minutes.": "Vier Minuten nach. Fünf. Ich hatte schon längere Minuten.",
+    "Grandfather had a cough that week. He thought it would be the cough.": "Großvater hatte in jener Woche einen Husten. Er dachte, es würde der Husten sein.",
+  },
+  assistant: {
+    "They are slow on the stairs. They were always slow on the stairs.": "Sie sind langsam auf der Treppe. Sie waren schon immer langsam auf der Treppe.",
+    "Wash. Rinse. West used to say that I had a good pair of hands.": "Waschen. Spülen. West sagte immer, ich hätte gute Hände.",
+  },
+  operator: {
+    "Number, please. Number, please. Somebody say a number.": "Welche Nummer, bitte? Welche Nummer, bitte? Sagt doch jemand eine Nummer.",
+    "One word left in this crossword, and I don't care for the word.": "Ein Wort fehlt noch in diesem Kreuzworträtsel, und das Wort gefällt mir nicht.",
+  },
+  mazurewicz: {
+    "A rat with hands, I tell the landlord. So charge him rent, he says.": "Eine Ratte mit Händen, sage ich dem Hauswirt. Dann soll sie Miete zahlen, sagt er.",
+    "Saint Stanislaus, it is in the wall by the bed again.": "Heiliger Stanislaus, sie ist wieder in der Wand neben dem Bett.",
+  },
+  ammi: {
+    "There's no wind, and the trees are moving.": "Es geht kein Wind, und die Bäume bewegen sich.",
+    "Forty years, and I still don't draw from that well.": "Vierzig Jahre, und aus dem Brunnen schöpfe ich noch immer nicht.",
+  },
+  robber: {
+    "That was a hinge. It was only a hinge.": "Das war eine Türangel. Es war nur eine Türangel.",
+    "St. John would have laughed. That is where they found him.": "St. John hätte gelacht. Dort hat man ihn gefunden.",
+  },
+  manton: {
+    "A noun is the name of a person, a place or a thing. It was none of them.": "Ein Hauptwort benennt eine Person, einen Ort oder eine Sache. Es war nichts davon.",
+    "The night nurse says there's nothing at the window. She says it with her back to it.": "Die Nachtschwester sagt, am Fenster sei nichts. Sie sagt es mit dem Rücken zum Fenster.",
+  },
+  elwood: {
+    "Violet light is only light. It doesn't come through walls.": "Violettes Licht ist nur Licht. Es kommt nicht durch Wände.",
+    "I ought to have knocked. I had my hand up to knock.": "Ich hätte klopfen sollen. Ich hatte die Hand schon erhoben.",
+  },
+  merluzzo: {
+    "One candle. The Lord has done more with less. I would not mind two.": "Eine Kerze. Der Herr hat mit weniger mehr vollbracht. Gegen zwei hätte ich nichts.",
+    "It is afraid of a match, and the whole hill is afraid of it.": "Es fürchtet sich vor einem Streichholz, und der ganze Hügel fürchtet sich vor ihm.",
+  },
+  czanek: {
+    "I kept the motor running. That was all I did.": "Ich hab den Motor laufen lassen. Mehr hab ich nicht getan.",
+    "Angelo owes me four dollars. Angelo's in a bottle.": "Angelo schuldet mir vier Dollar. Angelo steckt in einer Flasche.",
+  },
+  nephew: {
+    "The mould has a shape. I've stopped telling people what shape.": "Der Schimmel hat eine Form. Ich erzähle niemandem mehr, welche.",
+    "Uncle packed camp chairs, sandwiches and a flame-thrower. He was a thorough man.": "Onkel hat Klappstühle, belegte Brote und einen Flammenwerfer eingepackt. Er war ein gründlicher Mann.",
+  },
+  malone: {
+    "Low roofs, they promised me. Low roofs and cows.": "Niedrige Dächer haben sie mir versprochen. Niedrige Dächer und Kühe.",
+    "I'll not sit with my back to a cellar door again.": "Mit dem Rücken zu einer Kellertür setze ich mich nie wieder.",
+  },
+  derby: {
+    "Count to ten. If I get to ten it is still me.": "Bis zehn zählen. Wenn ich bis zehn komme, bin ich es noch.",
+    "That is my handwriting, and I did not write it.": "Das ist meine Handschrift, und ich habe es nicht geschrieben.",
+  },
+  widow: {
+    "Tide's turned. I can hear it in the rope.": "Die Flut kehrt um. Ich höre es am Seil.",
+    "Twelve strong men, and every one of them in step.": "Zwölf starke Männer, und jeder einzelne im Gleichschritt.",
+  },
+  derussy: {
+    "She used to sit just there of an evening, brushing it.": "Sie saß abends immer genau dort und bürstete es.",
+    "A gentleman does not discuss what is under his own floor.": "Ein Herr spricht nicht darüber, was unter seinem eigenen Boden liegt.",
+  },
+  mamie: {
+    "Talking at eleven months and shaving at four. I said it was peculiar. They said I was.": "Mit elf Monaten hat er geredet und mit vier sich rasiert. Ich hab gesagt, das ist sonderbar. Sie haben gesagt, ich wär's.",
+    "That dog hasn't barked in an hour. I'd sooner it barked.": "Der Hund hat seit einer Stunde nicht gebellt. Mir wär's lieber, er tät's.",
+  },
+  munroe: {
+    "It's all right. I'm facing the wall. It's all right.": "Es ist alles gut. Ich stehe mit dem Gesicht zur Wand. Es ist alles gut.",
+    "Don't turn me round.": "Drehen Sie mich nicht um.",
+  },
+  atal: {
+    "Yes, yes, you may have the cushion. You had it yesterday as well.": "Ja, ja, du kannst das Kissen haben. Gestern hattest du es auch schon.",
+    "Barzai went up to look at the gods. I held the lantern. That was my whole career.": "Barzai stieg hinauf, um die Götter zu sehen. Ich hielt die Laterne. Das war meine ganze Laufbahn.",
+  },
+  sculptor: {
+    "Every time I blink I count. Four hundred and nine.": "Jedes Mal, wenn ich blinzle, zähle ich. Vierhundertneun.",
+    "The Northern Crown is up. I can feel it through the shutters.": "Die Nördliche Krone steht am Himmel. Ich spüre sie durch die Fensterläden.",
+  },
+  ilarnek: {
+    "Dry. Dry. Dry. There was a damp one here a moment ago.": "Trocken. Trocken. Trocken. Eben war hier noch eine feuchte.",
+    "He was only a small god. Somebody ought to have minded him.": "Er war nur ein kleiner Gott. Jemand hätte auf ihn aufpassen sollen.",
+  },
 };

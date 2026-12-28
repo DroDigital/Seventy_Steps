@@ -1,5 +1,7 @@
 /** DOM helpers and colours shared by the HUD's halves. */
 
+import { reducedMotion } from './menuFx';
+
 export const BONE = '#d9d0b8';
 export const RUST = '#74493a';
 export const SEA = '#5d6c70';
@@ -72,13 +74,13 @@ export function setText(e: HTMLElement, text: string): void {
   if (e.textContent !== text) e.textContent = text;
 }
 
-export function setStyle(e: HTMLElement, key: 'width' | 'background' | 'opacity' | 'display' | 'left' | 'top' | 'bottom' | 'visibility' | 'color' | 'boxShadow', value: string): void {
+export function setStyle(e: HTMLElement, key: 'width' | 'background' | 'opacity' | 'display' | 'left' | 'top' | 'bottom' | 'visibility' | 'color' | 'boxShadow' | 'transform', value: string): void {
   if (e.style[key] !== value) e.style[key] = value;
 }
 
 /** A bar or a row starts and reddens for a moment: a press asked for what it has not got (2026-12-23). Pressed again, it starts again. */
 export function flinch(e: HTMLElement): void {
-  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = reducedMotion();
   const at = (x: number, glow: number): Keyframe => ({ transform: still ? 'none' : `translateX(${x}px)`, filter: `brightness(${1 + 0.7 * glow}) drop-shadow(0 0 ${5 * glow}px rgba(236,88,66,${glow}))` });
   e.animate([at(0, 1), at(-3, 1), at(3, 0.8), at(-2, 0.55), at(1, 0.3), at(0, 0)], { duration: 420, easing: 'ease-out' });
 }

@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import type { LootId } from '../data/foeLoot';
 import { SALTS, type SaltId } from '../data/salts';
-import { curio, type CurioPart } from './curios';
+import type { CurioPart } from './curioKit';
+import { curio } from './curios';
 import type { Figure } from './figures';
 import { cyl, gem, jitter, lathe, lootSkeleton, merge, named, put, ring, rivet, type LootMat } from './lootKit';
 import { bottle, round } from './lootSupplies';

@@ -119,7 +119,7 @@ export type RealityHook = (typeof REALITY_HOOKS)[number];
 export const ARENA_CHANGES = ['lamps', 'monoliths', 'ship', 'roots', 'spheres'] as const;
 export type ArenaChange = (typeof ARENA_CHANGES)[number];
 
-export const DAMAGE_TYPES = ['slash', 'blunt', 'shot', 'fire', 'light', 'arcane'] as const;
+export const DAMAGE_TYPES = ['slash', 'blunt', 'shot', 'fire', 'light', 'silver', 'arcane'] as const;
 export type DamageType = (typeof DAMAGE_TYPES)[number];
 
 /** Body plans the sprite generator can draw. */

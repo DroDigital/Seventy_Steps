@@ -1,17 +1,19 @@
 /**
  * Where the points of interest stand (round 61; data/pois.ts): each at the ground laid for it (a monument's: monumentPlan.ts; a secret's
  * scene: scenePlan.ts) or, with none, at its spot on the land (poiSpots.ts), with the guard that stands about it (posts like any other foe's, and so kept, rested and saved as theirs are), the place its chest
- * is set down, its maze of walls, and what else is raised about it. Planned after everything else in the region, on streams of its own,
+ * is set down, its maze of walls, what else is raised about it, and the thing somebody sends one there for (errandSpots.ts). Planned after everything else in the region, on streams of its own,
  * so that no earlier prop, post or id moves. Pure: no Three.js.
  */
 
 import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
+import { errandAt } from '../data/errands';
 import { poisOf, type PoiDef } from '../data/pois';
 import type { RegionDef } from '../data/regions';
 import { getEntity } from '../data/registry';
 import { START_SIGN } from '../data/sites';
 import { POI, WORLD } from '../data/tuning';
+import { errandSpot } from './errandSpots';
 import type { Feature } from './features';
 import { monumentOf, type MonumentPlace } from './monumentPlan';
 import { FIRST_HOUR, gentle, groundOf } from './planSpawns';
@@ -30,6 +32,7 @@ export interface PoiSite {
   chest: XZ | null; // where the hoard is set down, if it has one
   flask: XZ | null; // where its flasks of lamp oil lie, if it has any (round 106)
   keep: XZ | null; // where its keepsake lies, if it has one (data/keepsakes.ts)
+  errand: XZ | null; // where the thing somebody sends one here for lies (data/errands.ts; 2026-12-27)
   yaw: number; // the way it looks
   fx?: { x: number; y: number; z: number; r?: number }; // where its phenomenon stands, if its scene says (world/sceneKit.ts `fx`), and how far that reaches
 }
@@ -142,14 +145,14 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       const spots = [...(work?.flask ? [work.flask] : []), ...Array.from({ length: 48 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1), z: z + Math.sin(k * 2.3 + 0.7) * (2.5 + (k % 6) * r * 0.1) }))];
       flask = spots.find((p) => free(p, work?.flask) && (!chest || Math.hypot(p.x - chest.x, p.z - chest.z) > 2)) ?? null;
     }
+    const apart = (p: XZ, q: XZ | null): boolean => !q || Math.hypot(p.x - q.x, p.z - q.z) > 2;
     let keep: XZ | null = null;
     if (def.keep) { // its keepsake lies at the heart too, clear of the chest and the flasks (no foe's post is moved for it: the land is as it was)
       const mid = CELLS >> 1;
-      const apart = (p: XZ, q: XZ | null): boolean => !q || Math.hypot(p.x - q.x, p.z - q.z) > 2;
       const spots = maze ? [maze.cell(mid, mid + 1), maze.cell(mid + 1, mid), maze.cell(mid - 1, mid), maze.cell(mid, mid - 1), maze.cell(mid, mid)] : [...(work?.keep ? [work.keep] : []), ...Array.from({ length: 96 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1), z: z + Math.sin(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1) }))];
       keep = spots.find((p) => free(p, work?.keep) && apart(p, chest) && apart(p, flask)) ?? null;
     }
-    plan.sites.push({ def, x, z, r, chest, flask, keep, yaw, ...(work?.fx && { fx: work.fx }) });
+    plan.sites.push({ def, x, z, r, chest, flask, keep, errand: null, yaw, ...(work?.fx && { fx: work.fx }) });
     const foes = def.foes;
     if (!foes) continue;
     const cells = maze ? Array.from({ length: CELLS * CELLS }, (_, k) => maze.cell(k % CELLS, Math.floor(k / CELLS))).filter((p) => Math.hypot(p.x - x, p.z - (z - MAZE_HALF)) > 6) : null;
@@ -164,6 +167,17 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       plan.spawns.push({ id: `poi:${def.id}:${placed}`, entity: id, region: region.id, at: { x: at.x, z: at.z, yaw: a }, unique: false });
       placed++;
     }
+  }
+  const stand = [...props, ...plan.props];
+  for (const site of plan.sites) { // and, once every guard is posted, what somebody sends one here to fetch (2026-12-27; no draw, no post moved)
+    if (!errandAt(site.def.id)) continue;
+    const clear = 'near' in site.def.at && site.def.at.as === 'shore' ? set.ashore : set.clear;
+    site.errand = errandSpot(site, {
+      props: stand,
+      posts: [...posts, ...plan.spawns].map((p) => p.at),
+      others: [site.chest, site.flask, site.keep],
+      free: (p) => clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z),
+    });
   }
   return plan;
 }

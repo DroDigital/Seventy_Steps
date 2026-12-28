@@ -34,7 +34,7 @@ export function bossRing(r: RoomLayout, at: XZ): { x: number; z: number; radius:
 }
 
 /** What stands in a dungeon room: its Elder Sign, gate, tome or Echo cache, a weapon, bosses, allies and spawns. */
-export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: RoomLayout, sign: SignFn, gate: GateFn, spawn: (s: SpawnPoint) => void, parts: readonly Part[], cache?: number, boxed?: number): Prop[] {
+export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: RoomLayout, sign: SignFn, gate: GateFn, spawn: (s: SpawnPoint) => void, parts: readonly Part[], cache?: number, boxed?: number, silver = false): Prop[] {
   const s = roomSpots(r);
   const pt = ([u, v]: readonly [number, number]) => {
     const p = roomPoint(r, u, v);
@@ -64,7 +64,7 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
   }
   if (boxed) {
     const p = pt([s.tome[0], -s.tome[1]]);
-    w.tomes.push({ name: `Cartridges: ${dungeon}/${d.id}`, insight: 0, rounds: boxed, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
+    w.tomes.push({ name: `Cartridges: ${dungeon}/${d.id}`, insight: 0, rounds: boxed, ...(silver && { silver }), region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
   if (d.weapon && isWeapon(d.weapon)) {
     const p = pt([s.tome[0], -s.tome[1]]);

@@ -78,4 +78,88 @@ export const FR_OVERHEARD: StoryTable = {
     "Those who seek Kadath are told. They go on.": "Ceux qui cherchent Kadath sont prévenus. Ils continuent.",
     "The flame knows who has passed it.": "La flamme sait qui est passé devant elle.",
   },
+  herrero: {
+    "There was ice on my ceiling every summer. I had stopped wiping it.": "Tous les étés, il y avait de la glace à mon plafond. J'avais cessé de l'essuyer.",
+    "He is a good lodger. He pays. He is a good lodger.": "C'est un bon locataire. Il paie. C'est un bon locataire.",
+  },
+  comte: {
+    "Four minutes past. Five. I have had longer minutes.": "Quatre minutes après l'heure. Cinq. J'ai connu des minutes plus longues.",
+    "Grandfather had a cough that week. He thought it would be the cough.": "Grand-père toussait, cette semaine-là. Il croyait que ce serait la toux.",
+  },
+  assistant: {
+    "They are slow on the stairs. They were always slow on the stairs.": "Ils sont lents dans l'escalier. Ils ont toujours été lents dans l'escalier.",
+    "Wash. Rinse. West used to say that I had a good pair of hands.": "Laver. Rincer. West disait que j'avais de bonnes mains.",
+  },
+  operator: {
+    "Number, please. Number, please. Somebody say a number.": "Numéro, s'il vous plaît. Numéro, s'il vous plaît. Que quelqu'un dise un numéro.",
+    "One word left in this crossword, and I don't care for the word.": "Plus qu'un mot dans cette grille, et c'est un mot qui ne me plaît pas.",
+  },
+  mazurewicz: {
+    "A rat with hands, I tell the landlord. So charge him rent, he says.": "Un rat avec des mains, je dis au propriétaire. Alors faites-lui payer un loyer, il dit.",
+    "Saint Stanislaus, it is in the wall by the bed again.": "Saint Stanislas, il est encore dans le mur près du lit.",
+  },
+  ammi: {
+    "There's no wind, and the trees are moving.": "Y a pas d'vent, et les arbres bougent.",
+    "Forty years, and I still don't draw from that well.": "Quarante ans, et j'tire toujours pas d'eau à c'puits-là.",
+  },
+  robber: {
+    "That was a hinge. It was only a hinge.": "C'était un gond. Ce n'était qu'un gond.",
+    "St. John would have laughed. That is where they found him.": "St. John en aurait ri. C'est là qu'on l'a retrouvé.",
+  },
+  manton: {
+    "A noun is the name of a person, a place or a thing. It was none of them.": "Un nom désigne une personne, un lieu ou une chose. Ce n'était rien de tout cela.",
+    "The night nurse says there's nothing at the window. She says it with her back to it.": "L'infirmière de nuit dit qu'il n'y a rien à la fenêtre. Elle le dit en lui tournant le dos.",
+  },
+  elwood: {
+    "Violet light is only light. It doesn't come through walls.": "La lumière violette n'est que de la lumière. Elle ne traverse pas les murs.",
+    "I ought to have knocked. I had my hand up to knock.": "J'aurais dû frapper. J'avais la main levée pour frapper.",
+  },
+  merluzzo: {
+    "One candle. The Lord has done more with less. I would not mind two.": "Un cierge. Le Seigneur a fait plus avec moins. Je n'en refuserais pas deux.",
+    "It is afraid of a match, and the whole hill is afraid of it.": "Cette chose a peur d'une allumette, et toute la colline a peur d'elle.",
+  },
+  czanek: {
+    "I kept the motor running. That was all I did.": "J'ai laissé tourner l'moteur. C'est tout c'que j'ai fait.",
+    "Angelo owes me four dollars. Angelo's in a bottle.": "Angelo m'doit quatre dollars. Angelo est dans une bouteille.",
+  },
+  nephew: {
+    "The mould has a shape. I've stopped telling people what shape.": "La moisissure a une forme. J'ai cessé de dire aux gens laquelle.",
+    "Uncle packed camp chairs, sandwiches and a flame-thrower. He was a thorough man.": "Mon oncle avait emporté des sièges pliants, des sandwichs et un lance-flammes. C'était un homme méthodique.",
+  },
+  malone: {
+    "Low roofs, they promised me. Low roofs and cows.": "Des toits bas, qu'ils m'avaient promis. Des toits bas et des vaches.",
+    "I'll not sit with my back to a cellar door again.": "On ne me reprendra plus assis dos à une porte de cave.",
+  },
+  derby: {
+    "Count to ten. If I get to ten it is still me.": "Compter jusqu'à dix. Si j'arrive à dix, c'est encore moi.",
+    "That is my handwriting, and I did not write it.": "C'est mon écriture, et ce n'est pas moi qui ai écrit ça.",
+  },
+  widow: {
+    "Tide's turned. I can hear it in the rope.": "La marée a tourné. Je l'entends dans la corde.",
+    "Twelve strong men, and every one of them in step.": "Douze hommes solides, et tous au pas.",
+  },
+  derussy: {
+    "She used to sit just there of an evening, brushing it.": "Le soir, elle s'asseyait juste là, à se brosser les cheveux.",
+    "A gentleman does not discuss what is under his own floor.": "Un gentleman ne parle pas de ce qu'il y a sous son propre plancher.",
+  },
+  mamie: {
+    "Talking at eleven months and shaving at four. I said it was peculiar. They said I was.": "Il parlait à onze mois et s'rasait à quatre ans. J'ai dit qu'c'était bizarre. Ils ont dit qu'c'était moi.",
+    "That dog hasn't barked in an hour. I'd sooner it barked.": "Ce chien a pas aboyé d'puis une heure. J'aimerais mieux qu'il aboie.",
+  },
+  munroe: {
+    "It's all right. I'm facing the wall. It's all right.": "Tout va bien. Je suis face au mur. Tout va bien.",
+    "Don't turn me round.": "Ne me retournez pas.",
+  },
+  atal: {
+    "Yes, yes, you may have the cushion. You had it yesterday as well.": "Oui, oui, tu peux avoir le coussin. Tu l'as déjà eu hier.",
+    "Barzai went up to look at the gods. I held the lantern. That was my whole career.": "Barzai est monté voir les dieux. Je tenais la lanterne. Voilà toute ma carrière.",
+  },
+  sculptor: {
+    "Every time I blink I count. Four hundred and nine.": "Chaque fois que je cligne des yeux, je compte. Quatre cent neuf.",
+    "The Northern Crown is up. I can feel it through the shutters.": "La Couronne boréale est levée. Je la sens à travers les volets.",
+  },
+  ilarnek: {
+    "Dry. Dry. Dry. There was a damp one here a moment ago.": "Sèche. Sèche. Sèche. Il y en avait une humide ici, il y a un instant.",
+    "He was only a small god. Somebody ought to have minded him.": "Ce n'était qu'un petit dieu. Quelqu'un aurait dû veiller sur lui.",
+  },
 };

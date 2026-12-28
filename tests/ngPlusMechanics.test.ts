@@ -5,6 +5,7 @@ import { ENTITIES, getEntity } from '../src/data/registry';
 import { BOSS, DIFFICULTIES, NEW_GAME_PLUS, SHUB } from '../src/data/tuning';
 import { applyChange } from '../src/systems/arenaChanges';
 import { balanceBackupKey } from '../src/systems/balanceMigration';
+import { paidFor } from '../src/systems/bounty';
 import { strike } from '../src/systems/combat';
 import { morph, spawnCreature } from '../src/systems/creatures';
 import { foeBounty, foeDamage } from '../src/systems/cycles';
@@ -65,7 +66,7 @@ describe('regional journeys', () => {
     expect(foeDamage(g, early)).toBe(damage);
     expect(h.hp / h.max).toBeCloseTo(0.4);
     expect(g.ecs.c.journey.get(early)?.profile).toBe('early');
-    expect(g.ecs.c.combatant.get(early)!.bounty).toBe(Math.round(getEntity('ghoul')!.drops.echoes * foeBounty(g)));
+    expect(g.ecs.c.combatant.get(early)!.bounty).toBe(Math.round(paidFor(getEntity('ghoul')!) * foeBounty(g)));
   });
 
   it('assigns the southern Dreamlands approach separately from the northern dream', () => {

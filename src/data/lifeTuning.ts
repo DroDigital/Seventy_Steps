@@ -201,6 +201,18 @@ export const HEARD = {
   shown: 6, // seconds a line is shown
 };
 
+/** The people shut in behind their doors (2026-12-27; data/shutIns.ts, world/shutInPlan.ts). */
+export const SHUT_IN = {
+  clear: 0.75, // metres kept clear before their door and their window: nothing strewn stands in the way to either
+  arm: 0.56, // metres from the wood one stands to knock at it: as far as the knuckles come (`DOOR` in tools/player/clips/items.py)
+  pace: 2.6, // m/s, the last of the way up to it...
+  give: 200, // ...and frames after which he lets it be, if something has kept him from it: enough to go round a porch's post
+  stride: 0.33, // metres the stone at the door may stand over the land before it: where it is more, a lower one is laid before it
+  answer: 17, // frames from the last of the raps to the voice within
+  heard: 6, // metres from the door at which whoever is within hears somebody come, and stands still
+  peace: 14, // metres about a lit door that no foe keeps a post in: nobody is set upon while they talk
+};
+
 /** The sights that cross the dream (round 26; data/wanderers.ts, systems/wanderers.ts). */
 export const WANDER = {
   every: 600, // frames between looks for a moment to send one

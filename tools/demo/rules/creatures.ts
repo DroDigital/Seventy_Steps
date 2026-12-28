@@ -10,6 +10,7 @@ const entities = kept('entities');
 const arenas = kept('arenas');
 const halls = kept('halls');
 const npcs = kept('npcs');
+const shutIns = kept('shutIns');
 const weapons = kept('weapons');
 const achievements = kept('achievements');
 const voices = kept('voices');
@@ -122,7 +123,11 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/npcsFar.ts', decl: 'FAR_NPCS', shape: 'elements', by: 'id', keep: npcs },
   { file: 'src/data/epilogues.ts', decl: 'FATES', shape: 'properties', keep: npcs },
   { file: 'src/data/npcActs.ts', decl: 'ACTS', shape: 'properties', keep: npcs },
-  { file: 'src/data/overheard.ts', decl: 'OVERHEARD', shape: 'properties', keep: npcs },
+  { file: 'src/data/overheard.ts', decl: 'OVERHEARD', shape: 'properties', keep: (id) => npcs(id) || shutIns(id) },
+  // those shut in behind the lit doors (data/shutIns.ts, 2026-12-27): the arrays of the realms the demo has not are cut whole, and those of its own two (HUB, ARKHAM) stand
+  ...['PROVIDENCE', 'COAST', 'HILLS', 'DREAM'].map((decl): PruneRule => ({ file: 'src/data/shutIns.ts', decl, shape: 'elements', by: 'id', keep: shutIns })),
+  { file: 'src/data/speechShutIns.ts', decl: 'NEAR_THROUGH', shape: 'properties', keep: shutIns },
+  { file: 'src/data/speechShutInsFar.ts', decl: 'FAR_THROUGH', shape: 'properties', keep: shutIns },
   // (the people's shops, and 'wayside': the lamp traders of data/npcs.ts sell from it, so a cut would leave them selling nothing)
   { file: 'src/data/wares.ts', decl: 'SHOPS', shape: 'properties', keep: (id) => npcs(id) || id === 'wayside' },
   // the things the player finds and keeps

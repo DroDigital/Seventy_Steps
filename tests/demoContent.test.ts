@@ -15,6 +15,8 @@ import { ENTITIES } from '../src/data/registry.ts';
 import { KITS } from '../src/data/kits.ts';
 import { MODEL_INFO } from '../src/data/models/index.ts';
 import { NPCS } from '../src/data/npcs.ts';
+import { SHUT_INS } from '../src/data/shutIns.ts';
+import { ERRANDS } from '../src/data/errands.ts';
 import { POIS } from '../src/data/pois.ts';
 import { QUESTS } from '../src/data/quests.ts';
 import { REALM_TRACKS } from '../src/data/realmMusic.ts';
@@ -45,6 +47,8 @@ describe('the keep lists name what the full game has', () => {
   it('bosses', () => expect(missing(KEEP.bosses, entityIds)).toEqual([]));
   it('halls', () => expect(missing(KEEP.halls, entityIds)).toEqual([]));
   it('npcs', () => expect(missing(KEEP.npcs, NPCS.map((n) => n.id))).toEqual([]));
+  it('those shut in', () => expect(missing(KEEP.shutIns, SHUT_INS.map((s) => s.id))).toEqual([]));
+  it('things to fetch', () => expect(missing(KEEP.errands, Object.keys(ERRANDS))).toEqual([]));
   it('quests', () => expect(missing(KEEP.quests, Object.keys(QUESTS))).toEqual([]));
   it('points of interest', () => expect(missing(KEEP.pois, POIS.map((p) => p.id))).toEqual([]));
   it('wanderings', () => expect(missing(KEEP.wanderings, WANDERINGS.map((w) => w.id))).toEqual([]));
@@ -55,6 +59,17 @@ describe('the keep lists name what the full game has', () => {
   it('boss tracks', () => expect(missing(KEEP.bossTracks, Object.keys(BOSS_TRACKS))).toEqual([]));
   it('models', () => expect(missing(KEEP.models, Object.keys(MODEL_INFO))).toEqual([]));
   it('voices', () => expect(missing(KEEP.voices, Object.keys(CAST))).toEqual([]));
+
+  // (from the other side: whoever is added to a realm of the demo, with the favour they ask and what it sends one for, is added to its lists too)
+  it('everyone shut in within its realms, their favours, and the things those send one to fetch', () => {
+    const near = SHUT_INS.filter((s) => (KEEP.regions as readonly string[]).includes(s.region));
+    expect(KEEP.shutIns).toEqual(near.map((s) => s.id));
+    expect(missing(near.map((s) => s.quest), KEEP.quests)).toEqual([]);
+    const fetched = near.flatMap((s) => QUESTS[s.quest].stages.flatMap(({ goal }) => (goal.kind === 'fetch' ? [goal.thing] : [])));
+    expect([...KEEP.errands]).toEqual(fetched);
+    expect(missing(fetched.map((id) => ERRANDS[id].poi), KEEP.pois)).toEqual([]);
+    expect(missing(KEEP.shutIns.map((id) => `npc:${id}`), KEEP.voices)).toEqual([]);
+  });
 
   it('the realms and weapons the prune rules list are the data\'s', () => {
     expect([...ALL_REALMS].sort()).toEqual([...REGION_IDS].sort());

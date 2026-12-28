@@ -5,7 +5,7 @@
  * boss's flood (spec §3E) slows the investigator. No physics engine.
  */
 
-import { turnToward } from '../core/geom';
+import { turnToward, type V3 } from '../core/geom';
 import { STANCE } from '../data/bossTuning';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
@@ -107,6 +107,21 @@ export function movementSystem(g: Game, dt: number): void {
 /** What a body weighs in a shove (round 24): by its footprint, so a colossus is not pushed about at half the pace of the man who bumps it. */
 const mass = (radius: number): number => Math.max(radius, 0.3) ** 2;
 
+const ASIDE = 0.07; // metres a step a companion makes room by
+
+/**
+ * A companion in the way of the one who goes up to a lit door (knock.ts; local co-op) makes room for them: aside, across their way, and is not pushed
+ * before them against the door, where neither could come to it.
+ */
+function makeRoom(from: V3, yaw: number, mate: V3, reach: number): void {
+  const [dx, dz] = [mate.x - from.x, mate.z - from.z];
+  const [ahead, across] = [dx * Math.sin(yaw) + dz * Math.cos(yaw), dz * Math.sin(yaw) - dx * Math.cos(yaw)];
+  if (Math.hypot(ahead, across) >= reach) return;
+  const step = Math.min(ASIDE, Math.sqrt(reach * reach - ahead * ahead) - Math.abs(across)) * (across < 0 ? -1 : 1);
+  mate.x -= Math.cos(yaw) * step;
+  mate.z += Math.sin(yaw) * step;
+}
+
 /** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move, nor one that cannot walk (2026-12-28, placed.ts: a window, a growth in the earth, a man in his chair). A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
@@ -117,6 +132,7 @@ function separate(g: Game): void {
     if (!tr || isAbsent(g, id)) continue;
     bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || !!b.placed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
+  const [me, mate] = [g.player.id, g.player.knock && g.coop ? g.coop.seat.id : undefined];
   for (let i = 0; i < bodies.length; i++) {
     const ba = bodies[i];
     const { pos: pa, fixed: fixedA } = ba;
@@ -124,6 +140,10 @@ function separate(g: Game): void {
       const bb = bodies[j];
       const { pos: pb, fixed: fixedB } = bb;
       if (fixedA && fixedB) continue;
+      if (mate !== undefined && ((ba.id === me && bb.id === mate) || (ba.id === mate && bb.id === me))) {
+        makeRoom(ba.id === me ? pa : pb, transform.get(me)!.yaw, ba.id === me ? pb : pa, ba.radius + bb.radius);
+        continue;
+      }
       let [nx, nz, push] = [1, 0, 0];
       if (ba.stands !== bb.stands) { // one of them a colossus that keeps the other off its legs only (stance.ts)
         const out = ba.stands ? stancePush(g, ba.id, pb, bb.radius, bb.height) : stancePush(g, bb.id, pa, ba.radius, ba.height);

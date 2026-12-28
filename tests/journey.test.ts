@@ -3,6 +3,7 @@ import { BOSS_STANDING } from '../src/data/bossStanding';
 import { PARTS, REALM_RING } from '../src/data/journey';
 import { LANGS } from '../src/data/lang';
 import { QUESTS } from '../src/data/quests';
+import { SHUT_INS } from '../src/data/shutIns';
 import { REGIONS, LANDLESS } from '../src/data/regions';
 import { THREAT } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
@@ -93,7 +94,7 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
   });
 
   describe('what is said to one out of their depth', () => {
-    it('coming into a realm beyond them says so once, and where to look', () => {
+    it('coming into a realm beyond them says so once, and what to turn to instead', () => {
       const g = createWorldGame();
       const notices = record(g, 'Notice');
       g.events.emit('RegionEntered', { region: 'arkham', name: 'Arkham' });
@@ -103,8 +104,18 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
       g.events.emit('RegionEntered', { region: 'innsmouth', name: 'Innsmouth' });
       expect(notices).toHaveLength(0); // not under the veil a gate lays: once they stand in the realm
       soon(g);
-      expect(notices.map((n) => n.text)).toEqual(["This realm’s horrors are beyond you yet. The Journal’s Journey lists the realms as they deepen."]);
+      expect(notices.map((n) => n.text)).toEqual(['This realm’s horrors are beyond you yet.', 'Nearer your strength: someone behind a lit door, to the south-west.']);
       expect(g.overworld!.told.has('deep:innsmouth')).toBe(true);
+    });
+
+    it('where nothing nearer their strength can be named, it is the journal that is', () => {
+      const g = createWorldGame();
+      for (const s of SHUT_INS) g.overworld!.met.add(s.id);
+      for (const r of REGIONS) if (r.id !== 'innsmouth') for (const b of r.bosses) g.overworld!.slain.add(`boss:${b}`);
+      const notices = record(g, 'Notice');
+      g.events.emit('RegionEntered', { region: 'innsmouth', name: 'Innsmouth' });
+      soon(g);
+      expect(notices.map((n) => n.text)).toEqual(['This realm’s horrors are beyond you yet.', 'Open Journey in the Journal to find a realm closer to your standing.']);
     });
 
     it('rising after a fall to a horror beyond them names it: at the first fall, and every few after', () => {
@@ -119,9 +130,10 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
         g.events.emit('Respawned', { entity: g.player.id });
         soon(g);
       };
-      const said = (): number => notices.filter((n) => n.text.startsWith('Keziah Mason is beyond your current strength.')).length;
+      const said = (): number => notices.filter((n) => n.text === 'Keziah Mason is beyond your current strength.').length;
       fall();
       expect(said()).toBe(1);
+      expect(notices.at(-1)!.text).toMatch(/^Nearer your strength: /); // and what to turn to instead, in a notice after it
       for (let i = 1; i < THREAT.again; i++) fall();
       expect(said()).toBe(1);
       fall();
@@ -146,7 +158,7 @@ describe('2026-11-28: the journey has a shape, and says what a realm or a horror
     g.events.emit('Respawned', { entity: g.player.id });
     expect(shown).toHaveLength(0);
     soon(g);
-    expect(shown.some((x) => x.startsWith('Keziah Mason is beyond your current strength.'))).toBe(true);
+    expect(shown).toContain('Keziah Mason is beyond your current strength.');
   });
 
   describe('the parts', () => {

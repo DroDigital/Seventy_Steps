@@ -6,7 +6,7 @@ import { metAs } from '../src/systems/threat';
 import { dosesAt, standings, type Standing } from './balanceModel';
 import { MATES, PERSONAS, personaFight, type Kit, type Outcome, type PersonaId, type Tried, type Waiver } from './personas';
 
-export type Place = 'standing' | 'cap' | 'met' | Later; // met: an ordinary enemy's (foeRuns.ts)
+export type Place = 'standing' | 'cap' | 'short' | 'met' | Later; // short: come too early, with half of what it is met with (2026-12-27); met: an ordinary enemy's (foeRuns.ts)
 /** A later journey, met with what a person has as the first one ends (the last horror's standing), or with everything bought. */
 type Later = 'ng1' | 'ng7' | 'ng7cap';
 const journeyOf = (place: Place): number => (place.startsWith('ng') ? parseInt(place.slice(2), 10) : 0);
@@ -27,8 +27,16 @@ export { MATES };
 export function kitAt(s: Standing, place: Place): Kit {
   if (place === 'ng1' || place === 'ng7') return kitAt(bosses().at(-1)!, 'standing');
   if (place === 'standing') return { levels: s.levels, reinforced: s.reinforced, doses: dosesAt(s.rank, bosses().length) };
+  if (place === 'short') return halfOf(kitAt(s, 'standing'));
   return { levels: { vigour: LEVELS.vigour.max, endurance: LEVELS.endurance.max, might: LEVELS.might.max }, reinforced: REINFORCE.max, doses: REAGENT.maxDoses };
 }
+
+/** Half of what `kit` has: of its levels and its reinforcement, and of the doses found past the first kit's. */
+const halfOf = ({ levels, reinforced, doses }: Kit): Kit => ({
+  levels: { vigour: levels.vigour >> 1, endurance: levels.endurance >> 1, might: levels.might >> 1 },
+  reinforced: reinforced >> 1,
+  doses: REAGENT.doses + ((doses - REAGENT.doses) >> 1),
+});
 
 export interface Tally {
   id: string;
