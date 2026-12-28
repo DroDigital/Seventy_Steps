@@ -41,6 +41,10 @@ const tremolo = (beats: number, from: number, to: number): MotionStroke[] => [
 export const MOTION: Motion = {
   rig: { hips: 'frame', trunk: ['spine', 'chest'], neck: ['neck'], head: 'head' }, // (what a blow drives is the window itself, and he goes with it in his chair)
   steps: null,
+  place: { // it has no hinge to the floor: it comes round as a wardrobe is walked, corner by corner; and what throws it rocks it on them
+    walks: { bone: 'root', half: 0.84, deep: 0.44, knock: 'snd_knock' },
+    stands: { bone: 'frame', feet: [[0.84, 0.44], [-0.84, 0.44], [0.84, -0.44], [-0.84, -0.44]], sits: 0.9, knock: 'snd_rap' },
+  },
   waves: [
     { bones: CURTAINS, deg: 2.6, every: 4.4, late: 0.11, deeper: 1.08, still: 0.5 },
     { bones: /^fume\d\d$/, deg: 5, every: 4, late: 0.17 },

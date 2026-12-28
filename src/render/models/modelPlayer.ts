@@ -19,6 +19,7 @@ import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import { createBlend } from './life/blend';
 import type { Wound } from './life/hurt';
 import type { Life, Playing } from './life/modelLife';
+import type { InPlace } from './life/place';
 import { createAdrift } from './modelAdrift';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { MORPHS_MOST } from './modelMorphs';
@@ -68,6 +69,7 @@ export interface PlayInput {
   aloft?: boolean; // (2026-12-11) a body that flies where it is (systems/components.ts `hoverOf`, the Mi-Go on Yuggoth): a model with a `fly` loop plays it in place of standing, walking and running
   stoop?: boolean; // a colossus stooped, its head within a blade's reach (systems/hurt.ts): a model with a `stoop` loop comes down into it, whatever plays
   look?: number; // (2026-12-14) a body held at its post (`posted`): how far the way it faces is off the yaw it is drawn at, radians; its track comes round by it (modelTrack.ts)
+  placed?: InPlace; // (2026-12-28) a body that cannot walk: how the simulation has it stand in its place (life/place.ts); without it, it keeps that itself
   stage?: number; // (2026-12-12) its fight's phase, from nought (systems/bossFight.ts): a model with clips for a later phase (`idle@1`, data/modelStages.ts) plays them from it on
 }
 
@@ -487,7 +489,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         doing.dying = input.kind === 'death';
         doing.aloft = !!input.aloft;
         doing.bowed = bowed;
-        life.lay(out, { time, dt, went, quarry: input.quarry ?? null, stage: shown }, doing);
+        life.lay(out, { time, dt, went, quarry: input.quarry ?? null, stage: shown, placed: input.placed }, doing);
         if (marker) life.landed((foot) => marker(foot, OWN_STEP));
       }
       drawnAt = time;

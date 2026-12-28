@@ -8,6 +8,10 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   rig: { hips: 'seat', trunk: ['spine1', 'spine2', 'spine3', 'spine4'], neck: ['spine5', 'spine6'], head: 'head' },
   steps: null,
+  place: { // it turns upon its stone, and the stone does not turn: the cloth over it is dragged round after the Shape, and rides over its six corners
+    lies: /^stone$/, lain: ['stone'],
+    trails: { bones: /^hem\d+[ab]$/, over: 'stone', most: 13, after: 0.26, within: [0.3, 0.66], clear: 0.03 },
+  },
   waves: [{ bones: /^spine[1-6]$/, deg: 0.55, every: 6.4, late: 0.1 }],
   soft: [
     { bones: /^head$/, hz: 1.5, damp: 0.42, share: 0.3, most: 7 },

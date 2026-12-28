@@ -22,6 +22,7 @@ import { moveDef } from './actions';
 import { hoverOf, type Body, type Game } from './components';
 import { actBegins } from './fightPhase';
 import { stooped } from './hurt';
+import { standsAt, turnApart } from './placed';
 import { roomOf } from './squeeze';
 import { pressCaps } from './squeezeLimbs';
 
@@ -75,7 +76,7 @@ export function hurtPose(g: Game, e: Entity, s: HurtShape): { clip: HurtClip; na
   return { clip, name, frame: inBlow(a.move) ? hurtFrame(clip, a.frame, def.frames, def.hit?.window) : (a.frame / Math.max(1, def.frames)) * clip.frames };
 }
 
-interface Posed { caps: Float32Array; n: number; frame: number; felt: number; clip: HurtClip | null; at: number; x: number; y: number; z: number; yaw: number; scale: number; top: number }
+interface Posed { caps: Float32Array; n: number; frame: number; felt: number; clip: HurtClip | null; at: number; x: number; y: number; z: number; yaw: number; risen?: number; scale: number; top: number }
 const posed = new WeakMap<Body, Posed>();
 
 /**
@@ -92,26 +93,28 @@ export function partsNow(g: Game, e: Entity): Posed | null {
   const y0 = tr.pos.y + hoverOf(g.ecs.c.brain.get(e)); // (2026-12-08) a hovering body's parts stand where it is drawn (render/creatureViews.ts), not on the ground under it
   let p = posed.get(body);
   if (!p || p.n !== s.radius.length) posed.set(body, (p = { caps: new Float32Array(s.radius.length * 7), n: s.radius.length, frame: -1, felt: 0, clip: null, at: -1, x: 0, y: 0, z: 0, yaw: 0, scale: 0, top: 0 }));
-  const yaw = body.post ?? tr.yaw; // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone)
+  const { x: x0, z: z0, yaw } = standsAt(body, tr); // (2026-12-14) a body held at its post is struck where it is drawn: at its post's yaw (its head's turn to its facing is the picture's alone); (2026-12-28) one walked round on its corners, as it stands on them
+  const risen = body.placed?.risen; // (2026-12-28) and what of it is part of the floor, or came up through it, where that is (placed.ts)
   const room = roomOf(body); // (2026-12-22) the walls about a body with no bones in it (squeeze.ts)
   const felt = room?.felt ?? 0;
-  if (p.clip === clip && p.at === frame && p.felt === felt && p.x === tr.pos.x && p.y === y0 && p.z === tr.pos.z && p.yaw === yaw && p.scale === scale) return p;
+  if (p.clip === clip && p.at === frame && p.felt === felt && p.x === x0 && p.y === y0 && p.z === z0 && p.yaw === yaw && p.risen === risen && p.scale === scale) return p;
   capsulesAt(s, clip, frame, p.caps);
   if (room) pressCaps(s, body.squeeze!, p.caps, room, inBlow(g.ecs.c.actor.get(e)?.move), scale);
+  if (body.placed) turnApart(body, s, p.caps, yaw);
   const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
   let top = -Infinity;
   for (let i = 0; i < p.n; i++) {
     const o = i * 7;
     for (const k of [o, o + 3]) {
       const [x, y, z] = [p.caps[k] * scale, p.caps[k + 1] * scale, p.caps[k + 2] * scale];
-      p.caps[k] = tr.pos.x + x * cos + z * sin;
+      p.caps[k] = x0 + x * cos + z * sin;
       p.caps[k + 1] = y0 + y;
-      p.caps[k + 2] = tr.pos.z - x * sin + z * cos;
+      p.caps[k + 2] = z0 - x * sin + z * cos;
     }
     p.caps[o + 6] *= scale;
     top = Math.max(top, p.caps[o + 1] + p.caps[o + 6], p.caps[o + 4] + p.caps[o + 6]);
   }
-  Object.assign(p, { clip, at: frame, felt, x: tr.pos.x, y: y0, z: tr.pos.z, yaw, scale, top });
+  Object.assign(p, { clip, at: frame, felt, x: x0, y: y0, z: z0, yaw, risen, scale, top });
   return p;
 }
 

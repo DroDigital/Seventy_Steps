@@ -41,7 +41,7 @@ import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
 import { knockLoose } from './modelKnock';
-import { livingChains, livingPlayer, movedOf, quarryOf, woundOf } from './modelLiving';
+import { inPlace, livingChains, livingPlayer, movedOf, quarryOf, woundOf } from './modelLiving';
 import { OWN_STEP, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
@@ -335,7 +335,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         moved: movedOf(body, d, model, bodyOf(d.def).height), quarry: quarryOf(g, d.id, d, model, bodyOf(d.def).height), // which way that was, and who it looks at (the life of a great adversary: docs/BOSS_MOTION.md)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,
-        voice: d.voice ?? 0,
+        voice: d.voice ?? 0, placed: inPlace(g, d.id, d.yaw, d.alpha),
         aloft: hoverOf(g.ecs.c.brain.get(d.id)) > 0, // it flies where it is: a model with a `fly` loop beats its wings (the Mi-Go on Yuggoth)
         stoop: model.clips.has('stoop') && stooped(g, d.id), // a colossus's head is down (systems/hurt.ts): its model comes down with it
         look: d.facing === undefined ? 0 : Math.atan2(Math.sin(d.facing - d.yaw), Math.cos(d.facing - d.yaw)),

@@ -46,6 +46,10 @@ const seethes = (far: number, quicker: number): readonly MotionWave[] => [
 export const MOTION: Motion = {
   rig: { hips: 'reek', trunk: ['v1', 'v2', 'v3', 'v4'], head: 'head', limbs: /^grope[LR][abc]$/ },
   steps: null,
+  place: { // what it feeds on is the cellar's own floor: the figure of nitre and the fungi lie where they grew, and its vapour drifts round over them. What it truly is comes up through the earth where he stood, and goes over on its foot after him
+    lies: /^(nitre|fungus\d)$/, lain: ['nitre', 'fungi'],
+    heaves: { bone: 'elbow', part: 'elbow', top: 1.64, out: { shunned_elbow: [11, 69], shunned_tremor: [12, 50] }, leans: 48 },
+  },
   gaze: { chest: 0.4, yaw: 48, up: 18, down: 44, hz: 0.55 },
   drive: { back: 0.03, down: 0.03, pitch: 6, twist: 0 },
   hover: { far: 0.014, up: 0.045, every: 5.5 }, // it wells up out of the floor, and sinks a little

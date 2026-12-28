@@ -78,6 +78,11 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
     (48 degrees at a joint) and not wrung round, and is drawn after by what goes before it. Before, the rat's tail was under the floor in half of all pictures and Dagon's in a tenth.
 14. **Skin hangs on the bones it belongs to** (`skinStray.ts`, `skin` in the data): a model's maker had hung some of it by nearness alone, so that Dagon's tail was dragged about by his thighs and Nug's flank by its forelegs. It is let go as the model is loaded,
     not in the files; and between Nug's raised foreleg and its flank the hide gives in one broad fold.
+15. **What is set in its place stays in it** (`place` in the data; `place.ts`, `grips.ts`; `systems/placed.ts`, `systems/wardrobe.ts`). Five of them cannot walk, and the game yet turned them where they stood as if on a turntable, with the floor they are part of, and let the
+    investigator push them metres through their own rooms. Now nothing pushes a body that cannot walk; and the way it was set down, what of it is up out of the ground and how it stands on its corners are kept by the simulation (`Body.placed`), so that the picture and
+    the blade that looks for it go by the same. What each does about being turned is its own: the nitre on a cellar's floor lies as it lay and only the vapour over it comes round, and the elbow stays where it broke the earth (`lies`, `heaves`); a Shape's stone does not turn under
+    it, and its cloth trails after (`trails`); a window is walked round on its lower corners as a wardrobe is, heard at each, and is true again by the time a blow of its strikes (`walks`); a chair rocks on its feet the way it was struck (`stands`); what lies down a well
+    hauls itself round by its hands, one always bearing (`grips`). The numbers are in `data/motion/placeTuning.ts`.
 
 Everything is timed by the root of the height, as a pendulum is: a giant's breath, step and stop are slow because his limbs are long.
 
@@ -191,6 +196,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `lies`: what of it reaches the ground and is to lie on it. `skin`: which of its skin hangs on bones it has nothing to do with.
 - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames. `holds`: what lies in which hand.
 - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
+- `place`: how it stands, if it cannot walk: what of it is part of the floor, what it stands or is walked on, by what it hauls itself round (`placeTypes.ts`).
 - `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise.
 
 A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored.
@@ -205,5 +211,6 @@ wound how many pixels of the game's picture the struck place and the whole body 
 - `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
 - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
 - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
+- `tests/bossPlace.test.ts`: nothing pushes what cannot walk; what is part of its place lies as it lay; a corner, a chair's foot or a hand that bears goes nowhere, and one always bears; and each is struck where it is drawn.
 - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
 - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.

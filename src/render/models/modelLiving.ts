@@ -10,6 +10,7 @@ import type { Game } from '../../systems/components';
 import { THROW } from '../../data/motion/woundTuning';
 import type { Wound } from './life/hurt';
 import { createLife } from './life/modelLife';
+import type { InPlace } from './life/place';
 import type { Blow } from './modelBlows';
 import type { CreatureModel } from './modelFormat';
 import type { PartHit } from './modelParts';
@@ -49,6 +50,12 @@ export function quarryOf(g: Game, id: Entity, at: Placed & { y: number }, model:
   const [sin, cos] = [Math.sin(at.yaw), Math.cos(at.yaw)];
   const scale = size / model.height;
   return { left: (dx * cos - dz * sin) / scale, up: (pos.y + EYES - at.y) / scale, ahead: (dx * sin + dz * cos) / scale };
+}
+
+/** How `id`, if it cannot walk, stands in its place (systems/placed.ts), drawn facing `yaw`, `alpha` of the way from the last tick to this. */
+export function inPlace(g: Game, id: Entity, yaw: number, alpha: number): InPlace | undefined {
+  const place = g.ecs.c.body.get(id)?.placed;
+  return place && { place, faced: yaw, back: (1 - alpha) / 60 };
 }
 
 type Point = readonly [x: number, y: number, z: number];

@@ -28,6 +28,7 @@ export { BANDS, type Band, type GameEvents, type HitOutcome } from './gameEvents
 import type { InputBuffer } from './inputBuffer';
 import type { LockState } from './lockOn';
 import type { MountState } from './mounts';
+import type { Placed } from './placed';
 
 export interface Transform {
   pos: V3; // feet
@@ -45,6 +46,7 @@ export interface Body {
   fixed: boolean;
   assembly?: AssemblyRecipe; // a colossus's shape: its hurt zones follow it (hurt.ts)
   post?: number; // (2026-12-14) the yaw a body held at its post (its model's `posted`) is drawn and struck at, whichever way it faces (creatures.ts)
+  placed?: Placed; // (2026-12-28) of a body that cannot walk: how it was set down in its place, and stands there; nothing pushes it about (placed.ts)
   hurt?: string; // its model's file: where that model's baked parts are, it is struck (hurtParts.ts), not along its capsule or its zones
   squeeze?: Squeeze; // a body with no bones in it: what it gives to the walls about it (squeeze.ts)
 }
