@@ -4,8 +4,8 @@ page is dressed in what the generator made for others (wear_swatch.py, 2026-12-2
 mantle, gone a diseased yellow and lit of themselves, paler and thinner toward its crown where it "dissolved at the top to a thin stream of mist", darker in
 its folds and its mouthparts. Its eyes, "all eyes -- wolfish and mocking": a yellow light with a dark slit and a dark rim, each eye its own (until 2026-12-28
 only one of those that share a bone was painted, and the others were left dark). The titan elbow, "a kind of semi-putrid congealed jelly with suggestions of
-translucency", "a mammoth soft blue-white stovepipe": the dripping folds of the daemon pipers, blue-white, with a moon-beast's wet gleam over them, bluer where one
-sees into them, the cellar's earth smeared on it from below. The "white fungous growths": an albino penguin's cracked white hide, faintly phosphorescent.
+translucency", "a mammoth soft blue-white stovepipe": the dripping folds of the daemon pipers, blue-white, with a moon-beast's wet gleam over them, bluer where
+one sees into them, the cellar's earth smeared on it from below. The "white fungous growths": an albino penguin's cracked white hide, faintly phosphorescent.
 The nitre, "a vague, shifting deposit": the Gnoph-keh's rime, thicker where the doubled-up figure is densest, thinning to the bare earth at its edge.
 The veils' page is painted in code: the yellow of corpse-light, densest at the axis, thinning toward each hem and tip, a greener thread in it
 ("greenish-yellow vapour"), all lit of itself. Its left is +x; metres.
@@ -38,7 +38,7 @@ IRIS = np.array([0.98, 0.90, 0.48])  # an eye's yellow light
 AMBER = np.array([0.95, 0.76, 0.26])  # about its slit
 SLIT = np.array([0.05, 0.04, 0.02])
 RIM = np.array([0.20, 0.17, 0.08])
-JELLY = np.array([0.66, 0.70, 0.745])  # the elbow: "blue-white", a half-putrid jelly; pale, for the moon makes a bluer page a bright blue
+JELLY = np.array([0.73, 0.775, 0.82])  # the elbow: "blue-white", a half-putrid jelly; pale, for the moon makes a bluer page a bright blue
 DEEP = np.array([0.31, 0.36, 0.45])  # what is seen into it
 EARTH = np.array([0.24, 0.20, 0.15])
 FUNGUS = np.array([0.86, 0.86, 0.80])
@@ -67,8 +67,8 @@ def about(p, n):
 
 
 def heaped(surf, kind, size, p):
-    """A kind of matter wound once about the doubled tube, its top at the bend and its foot in the earth on either leg, each leg from another part of it; its ends
-    meet on the inside, where the legs hide them. Oklab, one row a place."""
+    """A kind of matter wound once about the doubled tube, its top at the bend and its foot in the earth on either leg, each leg from another part of it;
+    its ends meet on the inside, where the legs hide them. Oklab, one row a place."""
     (a0, a1, _, _), (b0, b1, _, _) = shape.LEG_A, shape.LEG_B
     bend = [shape.BEND + shape.BEND_R * np.array([0.0, np.sin(t), -np.cos(t)]) for t in np.linspace(0.0, np.pi, 40)]
     line = np.concatenate([np.linspace(a0, a1, 40), bend[1:-1], np.linspace(b0, b1, 40)])
@@ -152,7 +152,7 @@ def paint(surf, kit, skin, mod, sk):
     jelly = jelly + 2.4 * np.clip(gleam - 0.05, 0.0, 0.4)[..., None]
     jelly = mix(jelly, EARTH * (0.7 + 0.6 * fine)[..., None], 0.85 * smooth(0.55, 0.2, p[..., 1] + 0.25 * swirl + 0.2 * (fine - 0.5)))
     col = np.where(elbow[..., None], jelly, col)
-    glow = np.where(elbow, 0.05 + 0.13 * smooth(0.45, 0.85, light(jelly)), glow)  # (glassy: a little of the light it stands in is held in it, most in its gleams)
+    glow = np.where(elbow, 0.07 + 0.17 * smooth(0.50, 0.90, light(jelly)), glow)  # (glassy: a little light is held in it, most in its gleams)
 
     # 4. the fungi: white and cracked, gilled darker under their caps, faintly phosphorescent
     fungi = np.char.startswith(names.astype(str), 'fungus') & on

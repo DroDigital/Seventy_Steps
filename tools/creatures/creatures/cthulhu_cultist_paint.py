@@ -38,7 +38,7 @@ def _under(body, p):
 def paint(surf, kit, skin_name, mod, sk):
     body = mod.made()
     m, p = surf.mask, surf.pos
-    under = surf.tri[m] >= len(surf.lod['tris']) - hair.BACK_TRIS  # (the last triangles)
+    under = surf.last[m] >= -hair.BACK_TRIS  # (the last triangles)
 
     def find(q, n):
         c = body.colour(q)

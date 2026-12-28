@@ -25,11 +25,11 @@ import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, PICTURE_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, PICTURE_LIGHT, PICTURE_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
 import { SIM, WORLD } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
-import { PLAIN, toneForForm } from '../spriteTone';
+import { PLAIN, toneForForm, type Tone } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
 import type { Posed } from './bodyPoints';
@@ -67,6 +67,9 @@ const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`b
 export { MODEL_LOD };
 /** The share of its realm's colour a creature's model takes. */
 const toneShare = (id: string, model: CreatureModel): number => MODEL_TONE_SHARE[id] ?? (model.sheet ? PICTURE_TONE_SHARE : 1);
+/** How a creature's model is given to the realm it stands in, `sky` of the way (0: under a roof): toned from its page's own measured colour, else its sprite's, and crossed, not turned, toward a realm of another colour altogether (render/spriteTone.ts). */
+const toned = (id: string, key: string, model: CreatureModel, realm: ModelDraw['realm'], sky: number): Tone =>
+  toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * sky * toneShare(id, model), true, model.sheet ? PICTURE_LIGHT.lift : undefined);
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
 
 export interface ModelDraw {
@@ -205,7 +208,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   /** HEAD as a body has it that only stands there, whole and unstruck: a first body left behind, one that sits and keeps time. */
   const whole = (def: EntityDef, model: CreatureModel, x: number, y: number, z: number, scale: number, realm: ModelDraw['realm'], sky: number, weird: number, seed: number): void => {
     const key = spriteKey(def.id, undefined);
-    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * sky * toneShare(def.id, model), true);
+    const tone = toned(def.id, key, model, realm, sky);
     HEAD[0] = HEAD[1] = HEAD[2] = 0; HEAD[3] = weird;
     HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
     HEAD[8] = model.height * scale; HEAD[9] = y; HEAD[10] = (seed * 12.9898) % 6.2832; HEAD[11] = artTexel(def, model.height * scale);
@@ -272,7 +275,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const model = def?.model && loadedModel(def.model.asset);
     if (!def?.model || !model) return false;
     const [key, scale] = [spriteKey(def.id, undefined), bodyOf(def).height / model.height];
-    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * toneShare(def.id, model), true);
+    const tone = toned(def.id, key, model, d.realm, d.sky);
     LENT.set(HEAD);
     LENT[4] = tone.cos; LENT[5] = tone.sin; LENT[6] = tone.boost; LENT[7] = tone.fill;
     LENT[8] = model.height * scale; LENT[11] = artTexel(def, model.height * scale);
@@ -380,7 +383,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const key = spriteKey(d.cid, d.variant);
       const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
       if (own) drawnMatter(g).set(d.id, own);
-      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * toneShare(d.cid, model), true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toned(d.cid, key, model, d.realm, d.sky); // (a block-out stays grey)
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)

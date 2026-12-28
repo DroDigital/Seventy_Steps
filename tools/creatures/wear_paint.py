@@ -32,8 +32,8 @@ def covered(at, size):
 
 def painted(mod, sk, lod, corners, at, size, skins):
     """Triangles painted where they lie on a page of `size`: `corners` (T, 3) into `lod`, or a dict of their own arrays by corner; `at` (T, 3, 2) texels right
-    and down; `lod` is the whole body they are of. Returns the patches ([(x, y, w, h)], and for each its colours in every skin) and which of them each
-    triangle is on."""
+    and down; `lod` is the whole body they are of. `corners` may name the `last` of each triangle: how far from the end of its shipped level the one it was cut
+    from comes (paint_surface.py). Returns the patches ([(x, y, w, h)], and for each its colours in every skin) and which of them each triangle is on."""
     patches = boxes(covered(at, size), EDGE)
     mid, near = at.mean(1), np.full(len(at), np.inf)
     on = np.zeros(len(at), int)
@@ -55,6 +55,8 @@ def painted(mod, sk, lod, corners, at, size, skins):
     canvas = {**flat, 'uv': np.stack([there[..., 0] / side, 1.0 - there[..., 1] / side], -1).reshape(-1, 2), 'tris': np.arange(3 * n).reshape(n, 3)}
     surf = Surface(canvas, side)
     surf.first = len(at)  # (how fine it is, is asked of the patches, not of the body beside them)
+    last = corners['last'] if isinstance(corners, dict) else np.full(len(at), -len(body))
+    surf.back = np.concatenate([last, np.arange(-len(body), 0)])
     painter, kit = mod if hasattr(mod, 'paint') else importlib.import_module(f'{mod.ID}_paint'), paint.Kit(mod.ID, surf)
     inks = [{} for _ in patches]
     for skin in skins:

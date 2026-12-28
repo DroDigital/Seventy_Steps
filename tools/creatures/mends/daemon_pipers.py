@@ -1,5 +1,6 @@
 """
-The three pieces the Daemon Pipers are laid of (tools/creatures/wear_retouch.py): the mass, the paws, the flutes. They came lilac, blue-grey and orange.
+The three pieces the Daemon Pipers are laid of (tools/creatures/wear_retouch.py): the mass, the paws, the flutes. They came lilac, blue-grey and orange,
+and the flute whole.
 """
 
 from __future__ import annotations
@@ -30,8 +31,18 @@ def _paw(p):
 
 
 def _flute(p):
-    """“the flutes old ivory, the crack black with a pale edge”: they came the orange of bamboo."""
-    p.dye((214, 198, 158), 0.72).light(1.10, ramp(0.25, 0.5, p.L), about=0.80)
+    """“the high, thin whining / Of a cracked flute clutched in a monstrous paw” (Azathoth): it came whole, and the orange of bamboo. Old ivory, and down
+    one side of it, from its foot to half its length, the crack as it goes in bone: black, and its edges pale."""
+    p.dye((222, 208, 168), 0.66).light(1.18, ramp(0.25, 0.5, p.L), about=0.84)
+    q = p.at[0]
+    middle = 0.5 * (q.reshape(-1, 3).min(0) + q.reshape(-1, 3).max(0))
+    x, up, z = q[..., 0] - middle[0], q[..., 1], q[..., 2] - middle[2]
+    goes = 0.62 + 0.16 * np.sin(23.0 * up) + 0.10 * np.sin(61.0 * up + 1.0) + 0.05 * np.sin(139.0 * up)
+    off = np.abs((np.arctan2(z, x) - goes + np.pi) % (2.0 * np.pi) - np.pi) * np.hypot(x, z)
+    wide = 0.0062 * ramp(0.56, 0.10, up)
+    p.light(1.22, ramp(wide + 0.0070, wide + 0.0015, off) * (up < 0.55))
+    split = ramp(wide + 0.0012, wide - 0.0004, off) * (up < 0.55)
+    p.over(0.10, np.array([0.002, 0.004], np.float32), split)
 
 
 MENDED = {'daemon_pipers_a4': _mass, 'daemon_pipers_paw3': _paw, 'daemon_pipers_flute': _flute}

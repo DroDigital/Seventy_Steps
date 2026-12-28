@@ -37,7 +37,8 @@ def _corners(worn, lod, some, asks):
     """What a painter is told of the corners of the triangles `some` of a worn level."""
     share, of = worn.share[some], lod['tris'][worn.tri[some]]
     nearest = np.take_along_axis(of, share.argmax(2), 1)  # (a corner between others takes the bones of the one it is nearest)
-    told = {'pos': worn.pos[some], 'nrm': worn.nrm[some], 'ao': np.einsum('tcv,tv->tc', share, lod['ao'][of]), 'was': worn.old[some]}
+    told = {'pos': worn.pos[some], 'nrm': worn.nrm[some], 'ao': np.einsum('tcv,tv->tc', share, lod['ao'][of]), 'was': worn.old[some],
+            'last': worn.tri[some] - len(lod['tris'])}
     return {**told, **{k: lod[k][nearest] for k in ('bi', 'bw', 'part', *asks) if k not in told}}
 
 

@@ -27,7 +27,7 @@ SHEEN = 0.45  # how far each spot glows (its middle)
 MAW = np.array([0x05, 0x03, 0x04]) / 255
 LIPS = 0.016  # the slit's half-height ahead (m), narrowing to two-thirds at the corners
 TOOTH = np.array([0xd6, 0xcc, 0xa8]) / 255  # stained ivory
-STAIN = np.array([0x5a, 0x46, 0x2c]) / 255
+STAIN = np.array([0x7c, 0x62, 0x3e]) / 255
 
 
 def _fangs(p, m):
@@ -64,7 +64,7 @@ def paint(surf, kit, skin, mod, sk):
     lips = LIPS * (1.0 - np.clip(np.abs(a) / maw.WIDE, 0.0, 1.0) ** 2 / 3)
     slit = m & ~fang & (np.abs(p[..., 1] - mod.made_by.SLIT) < lips) & (p[..., 2] > maw.MIDDLE) & (np.abs(a) < maw.WIDE + 4)
     col = np.where(slit[..., None], MAW, col)
-    stain = STAIN + (TOOTH - STAIN) * tp.ramp(0.15, 0.75, tip + 0.25 * (kit.noise(140.0, 7) - 0.5))[..., None]  # brown at the root, old ivory to the point
+    stain = STAIN + (TOOTH - STAIN) * tp.ramp(0.0, 0.32, tip + 0.12 * (kit.noise(140.0, 7) - 0.5))[..., None]  # brown in the gum, old ivory from there to the point
     col = np.where(fang[..., None], stain * (0.8 + 0.3 * kit.noise(420.0, 3))[..., None], col)
     glow = np.zeros(m.shape)
     for k in range(6):

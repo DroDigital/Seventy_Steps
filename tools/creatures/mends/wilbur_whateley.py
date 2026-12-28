@@ -6,12 +6,14 @@ of the tentacle his feelers and his trunk are both cut from, one plain grey-gree
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 from paint import _value_noise
 from wear_retouch import ramp
 
 SALLOW = (196, 170, 104)
 EYES = ((0.0650, 0.8890), (0.0035, 0.8893))  # the middle of each iris, across and up
+HAIR = ('wilbur_whateley', 180, (-0.090, 0.050, 0.938, 0.980), -90)  # (wear_swatch.py: the back of his head as it is seen from behind, the locks hanging)
 PURPLE = (104, 54, 110)
 RING = 0.085  # from one ring to the next, of the tentacle's height: nine to the trunk
 AXIS = np.array([0.0, 0.764, 0.644], np.float32)  # the way the straight of the tentacle goes
@@ -28,9 +30,11 @@ def _wilbur(p):
     hand = ramp(0.590, 0.575, y) * ramp(0.30, 0.32, y) * ramp(0.290, 0.305, np.abs(x)) * np.maximum(ramp(0.550, 0.535, y), ramp(0.40, 0.48, p.L))
     flesh = np.maximum(head * np.maximum(ramp(0.036, 0.046, p.strength), ramp(0.55, 0.62, p.L)), hand * ramp(0.24, 0.30, p.L) * ramp(0.018, 0.028, p.strength))
     line = 0.948 + 0.10 * (x - 0.030) ** 2 / 0.05 ** 2 * -0.12 + 0.010 * fine  # (where his hair begins: lower at the temples)
-    scalp = head * ramp(line - 0.004, line + 0.004, y) * ramp(0.030, 0.040, p.strength)
+    bald = head * ramp(0.030, 0.040, p.strength)
     p.dye(SALLOW, 0.66, flesh)
-    p.taken(scalp, _behind)
+    light, colour = p.covered((bald > 0.0) & (y > line - 0.02), HAIR, _combed, seed=4, wide=0.030, even=0.4)
+    lock = gaussian_filter(light, 0.8) - gaussian_filter(light, 7)
+    p.over(light, colour, bald * ramp(line - 0.006, line + 0.004, y + 0.004 * np.clip(lock / max(float(lock[bald > 0.0].std()), 1e-6), -1.5, 1.5)))
     for eye in EYES:
         d = np.hypot((x - eye[0]) / 0.0110, (y - eye[1]) / 0.0085)
         ball = ramp(1.0, 0.70, d) * ramp(0.19, 0.20, z) * ramp(0.0, 0.2, n[..., 2])
@@ -40,13 +44,9 @@ def _wilbur(p):
         p.L = p.L + (0.78 - p.L) * glint
 
 
-def _behind(q, n):
-    """The place at the back of his head whose hair is laid at a place of his scalp: down it and up again, as often as the way from his crown to his brow is
-    longer than that hair is seen to hang."""
-    down = np.abs(np.mod((0.26 - q[:, 2]) + 0.6 * (0.99 - q[:, 1]), 0.072) - 0.036)
-    across, high = -(q[:, 0] - 0.030), 0.953 + down
-    at = np.stack([0.030 + across, high, 0.070 + 1.15 * (high - 0.95) + 7.0 * across ** 2], 1)
-    return at, np.broadcast_to(np.array([0.0, 0.2, -0.98], np.float32), q.shape)
+def _combed(q, n):
+    """The way his hair lies on his scalp: from the crown forward to the brow, and out over the temples."""
+    return np.stack([1.6 * (q[:, 0] - 0.030) / 0.06, np.full(len(q), -0.5), np.full(len(q), 1.0)], 1).astype(np.float32)
 
 
 def _trunk(p):

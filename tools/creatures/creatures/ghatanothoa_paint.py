@@ -320,13 +320,13 @@ def _of_mouth(surf, sk):
     """The texels of the trunk's lip and throat, and of its teeth: told by the triangle they lie on, for the throat is held by the trunk's own links."""
     made = pieces.pieces()
     total = sum(len(e['tris']) for e in made)
-    first = len(surf.lod['tris']) - total
-    kind = np.zeros(len(surf.lod['tris']), int)
-    at = first
+    kind = np.zeros(total, int)
+    at = 0
     for e in made:
         n = len(e['tris'])
         if 'lip' in e['bones']:
             kind[at:at + n] = 2 if len(e['points']) < 20 else 1
         at += n
-    on = np.where(surf.mask, kind[np.maximum(surf.tri, 0)], 0)
+    from_first = surf.last + total  # (they are the last of its triangles)
+    on = np.where(surf.mask & (from_first >= 0), kind[np.clip(from_first, 0, total - 1)], 0)
     return on > 0, on == 2

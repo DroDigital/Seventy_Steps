@@ -14,6 +14,7 @@ class Surface:
     def __init__(self, lod, size):
         self.size = size
         self.first = None  # how many of its triangles are what is asked for, where a whole body lies beside them for the painter's sake (wear_paint.painted)
+        self.back = None  # and how far from the end of the level build.py wrote each of them comes, where they are not that level itself (`last`)
         pos, nrm, uv, tris = lod['pos'], lod['nrm'], lod['uv'], lod['tris']
         self.lod = lod
         self.mask = np.zeros((size, size), bool)
@@ -48,6 +49,13 @@ class Surface:
             self.tri[box][take] = t
             self.bone[box][take] = owner[[a, b, c]][w.argmax(-1)][take]
             self.ao[box][take] = (w @ lod['ao'][[a, b, c]])[take]
+
+    @property
+    def last(self):
+        """How far from the end of its level, as build.py wrote it, the triangle under each texel comes: -1 the last of all; 0 where there is none. What a creature's
+        code added by hand comes last at every level. (`tri` counts among the triangles given: a model in its originals is cut finer, and its painter given a few.)"""
+        back = np.arange(-len(self.lod['tris']), 0) if self.back is None else self.back
+        return np.where(self.tri >= 0, back[np.maximum(self.tri, 0)], 0)
 
     def stretch(self):
         """How many times more (or fewer) texels a triangle has to the metre than the page's median (reported, not capped: 2026-12-19)."""

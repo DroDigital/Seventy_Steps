@@ -55,9 +55,10 @@ LEATHER = np.array([0.20, 0.12, 0.08])
 LEAVES = np.array([0.62, 0.55, 0.40])  # the old pages' edges
 
 
-def _ranges(n):
-    """The triangle index each of wilbur_whateley.extras' pieces starts at, in build order (after the body, its legs and tentacles)."""
-    at = n - (coat.UNDER_TRIS + beast.EYE_TRIS + book.TRIS)
+def _ranges():
+    """Which triangles, told from the end of a level (paint_surface.Surface.last), each of wilbur_whateley.extras' pieces has: they come after the body, its legs and
+    its tentacles, in build order."""
+    at = -(coat.UNDER_TRIS + beast.EYE_TRIS + book.TRIS)
     out = {'under': (at, at + coat.UNDER_TRIS)}
     at += coat.UNDER_TRIS
     for s in 'LR':
@@ -67,13 +68,12 @@ def _ranges(n):
     return out
 
 
-def _groups(surf, sk, n_body):
+def _groups(surf, sk, last):
     """The piece each texel lies on (wilbur_whateley_pieces.groups, told by the level's faces): only the body's triangles asked."""
     lod = surf.lod
     g = pieces.groups(sk, lod['pos'], lod['tris'])
     tri_g = g[lod['tris'][:, 0]]
-    tri_g[n_body:] = pieces.OTHER
-    return np.where(surf.tri >= 0, tri_g[np.maximum(surf.tri, 0)], pieces.OTHER)
+    return np.where((surf.tri >= 0) & (surf.last < last), tri_g[np.maximum(surf.tri, 0)], pieces.OTHER)
 
 
 def _cells(p, size, seed=0):
@@ -98,9 +98,8 @@ def _cells(p, size, seed=0):
 def paint(surf, kit, skin, mod, sk):
     body = mod.made()
     m, p = surf.mask, surf.pos
-    n = len(surf.lod['tris'])
-    r = _ranges(n)
-    tri = surf.tri
+    r = _ranges()
+    tri = surf.last
     within = lambda key: m & (tri >= r[key][0]) & (tri < r[key][1])  # noqa: E731
     group = _groups(surf, sk, r['under'][0])
     made = m & (tri < r['under'][0]) & (group == pieces.BODY)

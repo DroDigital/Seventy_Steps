@@ -74,7 +74,8 @@ def _segment_d(p, a, b):
 
 
 def _fine(surf):
-    """How many texels of the page there are to a metre where it is painted: a dressed creature's painter has only its patches' texels, finer than its body's."""
+    """How many texels of the page there are to a metre where it is painted: a dressed creature's painter has only its patches' texels, finer than those of its
+    body."""
     here = surf.mask[:, :-1] & surf.mask[:, 1:] & (surf.tri[:, :-1] == surf.tri[:, 1:])
     step = np.linalg.norm(surf.pos[:, 1:][here] - surf.pos[:, :-1][here], axis=-1)
     return 1.0 / max(float(np.median(step)), 1e-5)
@@ -121,8 +122,9 @@ def _toned(col, colour, contrast=1.0, hues=1.0):
 
 def _table(surf, table):
     """The table and what stands on it, each piece by its place in the matter of what is most like it among the originals (wear_swatch.py): the table of old
-    boards stained as dark as the chair's wood; the instruments' cases of the Yithians' riveted iron and of black carved wood; the lenses a real lens in its ring; the
-    vacuum tubes glass bulbs with their wires; the sounding-board a viol's belly; the disc a clock's face, the cylinder a bright metal drawn round."""
+    boards stained as dark as the chair's wood; the instruments' cases of the Yithians' riveted iron and of black carved wood; the lenses a real lens in its
+    ring; the vacuum tubes glass bulbs with their wires; the sounding-board a viol's belly; the disc a clock's face, the cylinder a bright metal drawn
+    round."""
     pos, nrm = surf.pos, _faced(surf)
     x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
     col = np.zeros(pos.shape)

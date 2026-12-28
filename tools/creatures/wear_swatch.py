@@ -48,8 +48,8 @@ def _body(piece):
     return P / P[:, 1].max(), T, UV if UV.ndim == 3 else UV[T]
 
 
-def _looked(piece, view, box, tall):
-    """The piece as it is seen: its colours, 0..255, and where there is any of it."""
+def _looked(piece, view, box, tall, ink=None):
+    """The piece as it is seen: its colours, 0..255, and where there is any of it. `ink`: the picture, where it is not the one that is worn."""
     import bpy  # noqa: F401  (mathutils is found only once Blender's module is in)
     from mathutils.bvhtree import BVHTree
 
@@ -76,7 +76,7 @@ def _looked(piece, view, box, tall):
     s0 = ((b[:, 0] - p[:, 0]) * (d[:, 1] - p[:, 1]) - (d[:, 0] - p[:, 0]) * (b[:, 1] - p[:, 1])) / area
     s1 = ((d[:, 0] - p[:, 0]) * (a[:, 1] - p[:, 1]) - (a[:, 0] - p[:, 0]) * (d[:, 1] - p[:, 1])) / area
     uv = np.einsum('nk,nkd->nd', np.stack([s0, s1, 1.0 - s0 - s1], 1), UV[who[on]])
-    seen = Seen(piece)
+    seen = Seen(piece, ink)
     e, g = UV[:, 1] - UV[:, 0], UV[:, 2] - UV[:, 0]
     there = np.sqrt(np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]).sum() / np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1).sum())
     rgb = np.zeros((h * w, 3), np.float32)
@@ -100,9 +100,13 @@ class Matter:
 
 
 def matter(piece, view, box, lie=0.0, tall=TALL):
-    """That matter, `tall` texels to the height of the body it is taken from; kept once it is made."""
+    """That matter, `tall` texels to the height of the body it is taken from; kept once it is made, and made again when its picture's mend is changed."""
     with open(os.path.join(HERE, 'build', wear_retouch.source_of(piece), 'body.npz'), 'rb') as f:
         mark = hashlib.sha1(repr((piece, view, tuple(box), tall, os.fstat(f.fileno()).st_size, os.fstat(f.fileno()).st_mtime_ns)).encode())
+    mend = wear_retouch.MENDED.get(piece)
+    if mend:
+        with open(mend.__code__.co_filename, 'rb') as f:
+            mark.update(f.read())
     path = os.path.join(KEPT, f'{piece}_{mark.hexdigest()[:12]}.npz')
     if not os.path.exists(path):
         os.makedirs(KEPT, exist_ok=True)
@@ -123,19 +127,22 @@ def _apart(points, least, rng, some=60000):
     return np.array(taken)
 
 
-def _grained(surf, kind, size):
+def _grained(surf, kind, size, ink=None):
     """A kind of matter as fine as the page can show it where the body it is from is laid `size` metres high; and its texels to the metre."""
     page = surf.stretch()['texels_per_metre']
     tall = int(np.ceil(min(TALL, 1.2 * page * size) / 50.0)) * 50
+    if ink is not None:
+        return Matter(*_looked(*kind[:3], tall, ink), *kind[3:]), tall / size
     return matter(*kind, tall=tall), tall / size
 
 
-def laid(surf, kind, size, way, seed=0, on=None, wide=None, even=0.7, crisp=0.35):
+def laid(surf, kind, size, way, seed=0, on=None, wide=None, even=0.7, crisp=0.35, ink=None):
     """A kind of matter laid over a body (paint_surface.Surface) in laps, as large as it is where the body it is from stands `size` metres high: display
     colours, 0..1, one to each texel of the page (or of the part of it that is `on`: the rest is black). `way`: which way the hair runs, one direction for the
     whole body or a function of the places and their normals. `wide`: how far, in metres, one lap reaches from its middle; `even`: how much of what the piece has of light and dark patches wider than a lap
-    is taken out, so that no patchwork shows; `crisp`: how much the higher of two laps lies over the lower where they meet, against a mere mix."""
-    what, per = _grained(surf, kind, size)
+    is taken out, so that no patchwork shows; `crisp`: how much the higher of two laps lies over the lower where they meet, against a mere mix. `ink`: the
+    picture the piece is taken from, where that is not the one its body wears."""
+    what, per = _grained(surf, kind, size, ink)
     rng, on = np.random.default_rng(seed), surf.mask if on is None else on & surf.mask
     p, n = surf.pos[on].astype(np.float32), surf.nrm[on].astype(np.float32)
     h, w = what.on.shape

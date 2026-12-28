@@ -52,7 +52,7 @@ def paint(surf, kit, skin, mod, sk):
         said = _passing((p[..., 1] - 0.9) * 1.5 + 0.9 * kit.noise(5.0, seed=4) + 0.12 * np.sin(np.arctan2(p[..., 0], p[..., 2])))
         said = said / tp.luma(said)[..., None] * (0.03 + 1.05 * lum * tp.ramp(0.05, 0.55, lum))[..., None]  # (the hollows between the cords darker yet)
         col = col + (np.clip(said, 0.0, 1.0) - col) * (0.72 * head)[..., None]
-    nip = m & (surf.tri >= len(surf.lod['tris']) - nippers.TRIS)
+    nip = m & (surf.last >= -nippers.TRIS)
     shut = tp.ramp(0.75, 0.35, surf.ao)  # (the teeth's gaps and the blade's under-edge, where the light is least)
     col = np.where(nip[..., None], HORN + (TOOTH - HORN) * shut[..., None], col)
     return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

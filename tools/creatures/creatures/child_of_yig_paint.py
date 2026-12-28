@@ -20,10 +20,10 @@ PLATES = ('yig_a4', 0, (-0.049, 0.032, 0.30, 0.52), 270)  # the plates down his 
 SCALE, PLATE = 0.40, 0.17  # metres he would stand, as large as his scales and his plates are laid here (where the snake is THICK)
 THICK, THIN = 0.02, 0.011  # half its thickness there, and where its scales grow no smaller
 
-TAN = np.array([0.560, 0.450, 0.300])
+TAN = np.array([0.660, 0.545, 0.375])
 BROWN = np.array([0.285, 0.190, 0.118])  # the blotches down the back, and the speckles
 DARK = np.array([0.130, 0.088, 0.058])  # each blotch's edge
-PALE = np.array([0.760, 0.665, 0.470])  # the line about it
+PALE = np.array([0.850, 0.760, 0.565])  # the line about it
 BELLY = np.array([0.800, 0.735, 0.560])
 CHIN = np.array([0.880, 0.830, 0.680])
 HORN = np.array([0.700, 0.600, 0.420])  # the rattle

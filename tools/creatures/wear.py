@@ -145,6 +145,7 @@ class CodeMade:
         self.old = [np.stack([w.old[o][..., 0], 1.0 - w.old[o][..., 1]], -1) * grain for w, o in zip(worn, self.own)]
         self.every = {k: np.concatenate([l[k][l['tris'][w.tri[o]]] for l, w, o in zip(lods, worn, self.own)]) for k in (*wear_paint.ASKED, *getattr(mod, 'ASKS', ()))}
         self.every['was'] = np.concatenate([w.old[o] for w, o in zip(worn, self.own)])
+        self.every['last'] = np.concatenate([w.tri[o] - len(l['tris']) for l, w, o in zip(lods, worn, self.own)])
         self.patches, self.inks, self.on = wear_paint.painted(mod, sk, lods[0], self.every, np.concatenate(self.old), (grain, grain), skins)
         self.sizes = [(w, h) for _, _, w, h in self.patches]
 

@@ -49,8 +49,8 @@ def raster(at, size):
 class Seen:
     """An original's colours as they are seen at a coarser grain than its own: the picture halved as often as it can be and still be the finer."""
 
-    def __init__(self, piece):
-        self.halves = [original(piece).astype(np.float32)]
+    def __init__(self, piece, ink=None):
+        self.halves = [(original(piece) if ink is None else ink).astype(np.float32)]
 
     def __call__(self, uv, finer):
         """The colour at each place (v up), where the original has `finer` times the texels of the picture it is for."""

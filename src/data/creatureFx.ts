@@ -110,10 +110,13 @@ export const PICTURE_TONE_SHARE = 0.2;
 /**
  * And how such a body takes the light (2026-12-27). The baked pages had been held dark, and what FX.spriteVivid adds on the way to the screen (more
  * colour, and more light again in the high lights) was set for them; the generator's pictures come as bright as they were made, highlights and all, and by a
- * full moon a pale head burnt out to white. So they are given less of it, and from `shoulder` (of white) up their light comes on ever more softly, as the
- * investigator's does (PLAYER_SHOULDER): the brightest side keeps its shape and its colour.
+ * full moon a pale head burnt out to white. So they are given less colour, and from `shoulder` (of white) up their light comes on ever more softly, as the
+ * investigator's does (PLAYER_SHOULDER): the brightest side keeps its shape and its colour. (2026-12-28: the light in their high lights had been left out
+ * altogether and the shoulder begun at 0.55, and by lantern a pale thing's face was a tenth to a fifth duller than its old one's.) `lift`: the most their
+ * colour is raised where a realm's tone is laid on them (render/spriteTone.ts BOOST_MOST: 2.5 for the dull forms of the older art, the more the greyer
+ * they are): not at all, for a faint tint the generator put into a grey fur came out cobalt.
  */
-export const PICTURE_LIGHT = { vivid: [1.1, 0] as readonly [colour: number, light: number], shoulder: 0.55 };
+export const PICTURE_LIGHT = { vivid: [1.1, 0.24] as readonly [colour: number, light: number], shoulder: 0.66, lift: 1 };
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
   dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
@@ -213,10 +216,13 @@ export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { ha
  */
 export const MODEL_EYES: Readonly<Record<string, readonly [r: number, g: number, b: number] | null>> = {
   ghoul: [0.72, 0.15, 0.09], // "glaring red eyes", "bloodshot eyes" ("Pickman's Model"), where its frames have small pale ones
+  'ghoul#eldritch': [0.72, 0.15, 0.09], // its own two are a ghoul's still; the green is in the third and in its growths (2026-12-28)
   charles_le_sorcier: null, // "twin caves of abysmal blackness" ("The Alchemist"): no light in them, where his frames have magenta ones in a hood
   black_man: null, // "no trace of expression on his small, regular features" ("The Dreams in the Witch House"): nothing lit in them, where his frames have violet eyes in a hood (2026-12-05)
   ...(__DEMO__ ? {} : {
     albino_penguin: null, // "atrophied their eyes to mere useless slits" ("At the Mountains of Madness"): no eyeballs and no glow (2026-12-16, Phase 13a)
+    martense_degenerate: [0.42, 0.42, 0.39], // "one eye was blue, the other brown" ("The Lurking Fear"): a pale catch of the light that lets each be its colour, where its frames' amber hid both (2026-12-28)
+    medusa_gorgon: null, // "large and very dark" ("Medusa's Coil"): nothing lit in them, where her frames have a pale rose light (2026-12-28)
     gnoph_keh: null, // deep-set animal eyes under matted polar fur, no eye glow ("Polaris" / "The Horror in the Museum"; 2026-12-16, Phase 13a)
     nameless_city_reptile: null, // small slit-pupil amber reptile eyes under the horned brow, specular glint only, zero glow ("The Nameless City"; 2026-12-17, Phase 14a)
     hybrid_mummy: null, // sunken empty pitch-crusted mummy crocodile sockets, zero glow ("Under the Pyramids"; 2026-12-17, Phase 14a)

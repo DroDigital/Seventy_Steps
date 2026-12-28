@@ -151,7 +151,8 @@ def paint(surf, kit, skin, mod, sk):
         at, sure = bone(left, line, way, wide)
         skin_ = mix(skin_, look(at), sure)
         hem = hem * (1 - sure)
-    hem = hem * smooth(0.45, 0.80, np.linalg.norm(left - np.array(wings.WRIST), axis=1))  # (at the wrist, where that one's thumb stands clear of its web, it is whole)
+    # (at the wrist, where that one's thumb stands clear of its web, it is whole)
+    hem = hem * smooth(0.45, 0.80, np.linalg.norm(left - np.array(wings.WRIST), axis=1))
     ink = np.zeros((*on.shape, 3), np.float32)
     ink[is_wing] = shown(skin_) / 255.0
     ink = swatch.toned(ink, is_wing, CHAR, contrast=1.25, hues=0.35)

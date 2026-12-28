@@ -137,6 +137,25 @@ class Picture:
             flat[at] += (took if fine else took - flat[at]) * much
         return self
 
+    def covered(self, on, kind, way, **how):
+        """A piece of a generator's picture laid over the places `on` as a furrier lays skins, its hair the `way` theirs runs (wear_swatch.py `laid`, the body one
+        high): the light and the colour of it at each texel (elsewhere, and between the picture's islands, those of the nearest), to be drawn from as the mend sees
+        fit (`over`). A pelt that came on the neck alone carried on down the back."""
+        import wear_swatch
+        seen = self.at
+        body = _Skin(seen[0], seen[1], np.asarray(on) & self._at[2], _density(self.piece, self.L.shape))
+        own = self.rgb() if kind[0] == self.piece else None  # (of itself: as it is by now)
+        ok = lab(wear_swatch.laid(body, kind, how.pop('size', 1.0), way, ink=own, **how) * 255.0)
+        ok = ok[tuple(distance_transform_edt(~body.mask, return_distances=False, return_indices=True))]
+        return ok[..., 0], ok[..., 1:]
+
+    def over(self, light, colour, where):
+        """Another light and colour laid over it, `where` (0..1)."""
+        much = np.asarray(where, np.float32)
+        self.L = self.L + (light - self.L) * much
+        self.ab = self.ab + (colour - self.ab) * much[..., None]
+        return self
+
     def _bands(self):
         """Its light and its colour, texel after texel: what is written in them is written in the picture."""
         return [band.reshape(-1, band.shape[-1]) for band in (self.L[..., None], self.ab)]
@@ -213,6 +232,26 @@ class Picture:
 
     def rgb(self):
         return shown(np.concatenate([self.L[..., None], self.ab], -1))
+
+
+class _Skin:
+    """What wear_swatch.py asks of a body it lays matter over: where each texel is, how it faces, which are wanted and how many there are to its height."""
+
+    def __init__(self, pos, nrm, mask, density):
+        self.pos, self.nrm, self.mask, self.density = pos, nrm, mask, density
+
+    def stretch(self):
+        return {'texels_per_metre': self.density}
+
+
+def _density(piece, shape):
+    """How many texels of its picture go to the height of a body, on the whole of it."""
+    d = np.load(os.path.join(HERE, 'build', source_of(piece), 'body.npz'))
+    P, T, UV = d['P'].astype(float) / float(d['P'][:, 1].max()), d['T'], d['UV'].astype(float)
+    uv = UV[T] if UV.shape[0] != len(T) or UV.ndim == 2 else UV
+    e, f = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
+    skin = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1).sum()
+    return float(np.sqrt(np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]).sum() * shape[0] * shape[1] / skin))
 
 
 def _places(piece, shape):

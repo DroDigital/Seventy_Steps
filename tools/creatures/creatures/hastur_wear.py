@@ -1,7 +1,7 @@
 """
-Hastur's originals where they lie on him (tools/creatures/wear.py): the mantle, the sleeve and the hand on either side; and the torn strip, whose near face
-every tatter of his hem and every curtain within the mantle was cut from. The dark in the hood, the sign on his breast and the light behind it all are the
-repository's own; so is the colour of the pallid face, which came as white and as blank as a shop's dummy, and whose sockets and cracks his painter drew.
+Hastur's originals where they lie on him (tools/creatures/wear.py): the mantle, the sleeve and the hand on either side; the torn strip, whose near face
+every tatter of his hem and every curtain within the mantle was cut from; the pallid face, which came as blank as a shop's dummy, and the clasp, a plain
+black stone (their sockets, cracks and Sign: mends/hastur.py). The dark in the hood and the light behind it all are the repository's own.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ def laid(mod, sk):
     for k in range(len(strips.CURTAINS)):
         for s in 'LR':
             out[f'in{k}{s}'] = _strip(*strips.curtain(k, s)[:3])
+    out['face'], out['sign'] = laid_by(original('hastur_face'), made.face_place), laid_by(original('hastur_clasp'), made.sign_place)
     names = list(out)
     parts = [(P, names.index(name) if name in out else -2) for name, P, _, _ in made.meshes()]
     return as_told(Body(out.values(), mod.HEIGHT, apart=True), parts)
