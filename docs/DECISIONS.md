@@ -8146,3 +8146,11 @@ The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else
 - **The same cause in two more places, mended with it.** The second roll asked only the host's pocket whether there was room, so with a full host no dose ever fell for the companion: a standing companion's own pocket counts too. And the HUD's list always told the host's count, also
   of what had gone into the companion's pocket: `Looted` says now whose pocket it was (`into`), and such a line bears the companion's mark, "II", and its count.
 - **Found on the way: the list lay over the companion's vitals.** Both stood 75 pixels over the lower right corner. In co-op the list now stands above them (`LOOT_FEED.bottom`), seen with `node tools/hud_shots.mjs <out> coopLoot`.
+
+## 2026-12-28, nothing hangs over Azathoth's court (asked: "remove the recently implemented new prop over azathoths arena, it blocks the view on the black hole/star")
+
+- **What it was**: the vortex (`aza_vortex`, 2026-12-12), seven black arms seventy metres long and five shorter ones, wheeling 26 to 50 metres over the fight about a throat that hung to 17. Photographed first from the approach, the court's near side, the
+  fight and above: from the approach its arms and throat covered nearly the whole of the sky's black hole (`render/shaders/skyCosmos.ts` `hole`), and from the court's near side its jet and the sky over it.
+- **Taken out whole**, not thinned, lifted or made clear: its builder, its size and its place are gone. **Do not hang anything over this court again**: its sky is what is over it.
+- **Left as it was**: the seven arms on the ground (`aza_seams`, the spires, the drums), the dancers, the throne and its four flutes. Two of the flutes stand before the hole's lower half as seen from the middle of the fight, as thin posts; they were not what was asked about.
+- **Seen after, from the same views**: the hole, its ring, its disc and its jet are whole from the approach and from inside. No rule, collider or blow is touched (the vortex was walked under and had no solid).
