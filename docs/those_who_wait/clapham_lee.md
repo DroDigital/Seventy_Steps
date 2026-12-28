@@ -8,7 +8,7 @@
 
 Years later he comes for West with all of West's dead behind him, “a menacing military figure who talked without moving his lips and whose voice seemed almost ventriloquially connected with an immense black case he carried” [hwr]. They tear West to pieces, and “West’s head was carried off by the wax-headed leader” [hwr].
 
-**What he wants:** to put the case down. He has carried his own head for thirteen years, and for seven of them West's beside it, and West talks. He is an officer and a surgeon, and he would like both his hands.
+**What he wants:** to put the case down. He has carried his own head for thirteen years, and for seven of them West's beside it, and West talks. Once he put it down by himself, to sit, and it took the hands a week to find it again. His man will not touch it. So somebody else must do it, somebody with eyes.
 
 **The time.** 1928. The tale's last night is seven years back. It is all his past.
 
@@ -25,7 +25,7 @@ A body of about fifty under a head of twenty-five: a surgeon's shoulders, a litt
 
 **His man** (`majors_man`, company, no words): “A larger man guided his steps; a repellent hulk whose bluish face seemed half eaten away by some unknown malady.” [hwr] Well over two metres, a private's greatcoat without badges, the collar turned up over the worst of the face, big quiet hands. He stands in the dark by the chimney, behind the iron bed, and faces the Major.
 
-**The light:** a lamp at the Major's foot, and behind him the green of the phials.
+**The light:** a lamp at the Major's foot, and behind him the green of the phials. The lamp is for whoever comes. Neither of them needs it.
 
 **Never seen:** what is in the case, and what is under the wax.
 
@@ -62,7 +62,7 @@ He is blind, and it is only ever said sideways.
 | The case goes | What happens | Afterwards |
 |---|---|---|
 | **on his own knees** | he feels his own hands on the lid | he sits, and talks, and West does not. If he has learned what became of Hill, he writes to Hill's mother |
-| **into the furnace**, as the Assistant would wish | “Good night.” A green fire, and nobody calls out | the body rests, and still finds its cap. The Assistant listens for a sound that did not come, as he does since the box they burned |
+| **into the furnace**, as the Assistant would wish | “Good night.” A green fire, and nobody calls out | the body sits, and still finds its cap. The Assistant listens for a sound that did not come, as he does since the box they burned |
 | **on the Assistant's step** (a deed: `on_his_step`) | he says that the light was held very steady | there are two of them in there, and it is not the Major who asks for the doses. The Assistant has put his boots by the door |
 
 Hill is a second thread for whoever asks: the Major does not know whether Hill jumped, the Assistant does. Told, he understands why he himself came down nearly whole.
@@ -71,10 +71,11 @@ Hill is a second thread for whoever asks: the Major does not know whether Hill j
 
 - That he is at the laboratory of the grounds, and that he waits. The tale loses him in the vault with West's head.
 - That West's head is in the case beside his own, and talks.
-- That the wax has Hill's face. The tale says only that it was beautiful.
+- That the wax has Hill's face, and how: the maker in Paris wanted a photograph, and the Major had one of Hill's in his pocket, to be posted to Hill's mother. The tale says only that the face was beautiful.
 - That the Assistant held the lamp: in the tale he stood by, and shuddered.
 - That Hill never let go of the stick, and has a mother.
-- That it was thirteen years, and that he bites his nails.
+- That the others of West's dead were told to dismiss when West was done with, and have nowhere to go.
+- That he put the case down once and lost it for a week, that his man will not touch it, and that he bites his nails.
 
 ## 7. What must not go wrong
 
@@ -82,5 +83,6 @@ Hill is a second thread for whoever asks: the Major does not know whether Hill j
 - He must not be funny to look at. Everything about the body is correct.
 - Nobody may take him or his man for a foe: a lamp at his foot, a salute, and the big one never moves toward the investigator.
 - The furnace is sleep: he says that he is owed it. He asks for nothing worse, and no line of his may sound as if he did.
+- The Assistant only mentions the furnace. He has an interest in it, and he does not recommend it.
 - The Assistant must not say who it is, nor that there is a head in the case.
 - The demo has all of it. Nothing here names another land.

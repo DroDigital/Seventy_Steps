@@ -2,8 +2,9 @@
  * What the map marks, and how it reads (round 60): the figures that are shown, the words each has, and what the zoom holds.
  */
 import { describe, expect, it } from 'vitest';
+import { asksOf } from '../src/data/asks';
 import { NPCS } from '../src/data/npcs';
-import { markedKey } from '../src/data/outsideKeys';
+import { markedKey, replyKey } from '../src/data/outsideKeys';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { REGIONS } from '../src/data/regions';
 import { explore } from '../src/systems/exploration';
@@ -16,6 +17,7 @@ import { DETAIL, gatherMarks, markAt, type Mark } from '../src/ui/mapMarks';
 import type { MapView } from '../src/ui/mapView';
 import { mapPlaces, realmOf } from '../src/world/mapData';
 import { placesOf } from '../src/world/namedPlaces';
+import { personSpot } from '../src/world/personAt';
 import { realmAt } from '../src/world/worldMap';
 
 /** A world game, the ground about the first Elder Sign not yet found seen (the one it begins at is found at once). */
@@ -101,7 +103,7 @@ describe('what the map marks (round 60)', () => {
 
       const marked = createWorldGame();
       marked.overworld!.explored.clear();
-      const poi = p.at[0]!.poi;
+      const poi = personSpot(p.id, marked)!.poi; // (where they stand at the start)
       marked.overworld!.told.add(markedKey(poi));
       const all = gatherMarks(marked, v(3), realm, true, 7, 1).marks;
       const [who, place] = [theirs(marked)!, of(all, 'secret').sort((a, b) => Math.hypot(a.x - 640, a.y - 360) - Math.hypot(b.x - 640, b.y - 360))[0]!];
@@ -116,19 +118,24 @@ describe('what the map marks (round 60)', () => {
     for (const p of PLACE_PEOPLE)
       for (const [i, { goal }] of p.tale.stages.entries()) {
         if (goal.kind !== 'lay') continue;
-        const g = createWorldGame();
-        g.overworld!.quests.set(p.quest, i);
-        track(g, p.quest);
-        const places = layPlaces(g, goal);
-        expect(places.length, p.quest).toBeGreaterThan(0);
-        for (const l of places)
-          for (const scale of [0.2, 0.8, 3]) {
-            const realm = realmOf(realmAt(l.at.x, l.at.z)!.id);
-            const { marks, labels } = gatherMarks(g, { cx: l.at.x, cz: l.at.z, scale, w: 1280, h: 720 }, realm, true, 7, 1);
-            expect(marks.some((m) => m.kind === 'lead' && m.name === l.name), `${l.id} at ${scale}`).toBe(true);
-            expect(labels.some((x) => x.text === l.name)).toBe(true);
-            seen++;
-          }
+        const before = p.tale.stages[i - 1]?.goal; // (what was answered a stage before may decide where it can be laid: every answer in its turn)
+        const asked = before?.kind === 'answer' ? asksOf(before.npc)!.questions.find((q) => q.id === before.question)! : null;
+        for (const reply of asked?.replies ?? [null]) {
+          const g = createWorldGame();
+          g.overworld!.quests.set(p.quest, i);
+          if (asked && reply) g.overworld!.told.add(replyKey(p.id, asked.id, reply.id));
+          track(g, p.quest);
+          const places = layPlaces(g, goal);
+          expect(places.length, `${p.quest}, answered ${reply?.id ?? 'nothing'}`).toBeGreaterThan(0);
+          for (const l of places)
+            for (const scale of [0.2, 0.8, 3]) {
+              const realm = realmOf(realmAt(l.at.x, l.at.z)!.id);
+              const { marks, labels } = gatherMarks(g, { cx: l.at.x, cz: l.at.z, scale, w: 1280, h: 720 }, realm, true, 7, 1);
+              expect(marks.some((m) => m.kind === 'lead' && m.name === l.name), `${l.id} at ${scale}`).toBe(true);
+              expect(labels.some((x) => x.text === l.name)).toBe(true);
+              seen++;
+            }
+        }
       }
     expect(seen).toBeGreaterThan(0);
   });

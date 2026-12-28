@@ -72,62 +72,103 @@ export interface HandAt {
   fingers?: THREE.Vector3;
   /** The way the palm looks... */
   palm?: THREE.Vector3;
+  /** How much the fingers are where they are wanted, 0 to 1 (else wholly): the rest of the way they lie as the forearm does, so that a hand closes and opens in its time. */
+  much?: number;
   /** ...or the thumb's side of the hand: along a rod that is held, toward the end that comes out by the thumb. */
   thumb?: THREE.Vector3;
   /** Where the elbow goes: else down, a little out and back. */
   elbow?: THREE.Vector3;
 }
 
-/** How far each hand was last turned on its forearm, radians; and the most it turns in a second. Where the palm is wanted passes behind the hand, the shorter way round is suddenly the other one: the hand goes there as a hand does, and does not flick over. */
-const turned = new WeakMap<THREE.Object3D, number>();
-const TWIST = { most: 2.3, speed: 9 } as const;
+/** What an arm was at when it was last set, in the chest's frame: which way its hand lay from the shoulder, where its elbow stood, how the fingers pointed, and how far the hand was turned on its forearm (radians). */
+interface Kept {
+  axis: THREE.Vector3;
+  aside: THREE.Vector3;
+  fingers: THREE.Vector3;
+  turn: number;
+}
+const arms = new WeakMap<THREE.Object3D, Kept>();
+/**
+ * How far each of them goes in a second at the most, radians, and the most a hand is turned at all. A hand that passes close by its own shoulder, an
+ * elbow whose way out swings to the other side, fingers that are to point the other way, a palm wanted behind the hand: each would be somewhere else
+ * from one picture to the next, and goes there as an arm does. All that is slower than this is where it is wanted, to the point. (The hand's own way
+ * is as free as it is far from the shoulder: `axis` at a quarter of a metre, four times that at half a metre. A blow is not held back.)
+ */
+const PACE = { axis: 10, aside: 6, fingers: 9, turn: 9, most: 2.3 } as const;
+const FOLDED = 2.55; // radians: the most an elbow is bent
 
-/** Puts a hand where it is wanted: shoulder and elbow bend to it, the forearm takes half the turn of the hand on it, as an arm's two bones do, and the wrist no more than a wrist can. What is out of reach is reached for. `dt`: seconds since it was last set, so that the hand comes round in its time (else at once). */
+/** `to`, or as far toward it from `from` as `most` radians go: unit vectors. */
+function toward(from: THREE.Vector3, to: THREE.Vector3, most: number): THREE.Vector3 {
+  const angle = from.angleTo(to);
+  if (angle <= most) return to.clone();
+  const about = V().crossVectors(from, to);
+  if (about.lengthSq() < 1e-8) about.crossVectors(from, Math.abs(from.y) < 0.9 ? V(0, 1, 0) : V(1, 0, 0)); // right behind: round one side, and always the same
+  return from.clone().applyAxisAngle(about.normalize(), most).normalize();
+}
+
+/** Which way the elbow of an arm along `axis` stands off it, where it is to go toward `pole`. Where the arm goes that very way itself the elbow goes back and out, or it would swing from one side to the other. */
+function elbowOff(axis: THREE.Vector3, pole: THREE.Vector3, out: number): THREE.Vector3 {
+  const aside = pole.clone().normalize();
+  aside.addScaledVector(axis, -aside.dot(axis));
+  const back = V(out * 0.4, 0, -1).addScaledVector(axis, axis.z - out * 0.4 * axis.x);
+  return aside.addScaledVector(back, clamp(1 - aside.length() / 0.6)).normalize();
+}
+
+/** An arm of two bones, its hand `d` metres from the shoulder along `axis`, its elbow off to `aside`: the way to the elbow, and the forearm's from there. */
+function bones(axis: THREE.Vector3, aside: THREE.Vector3, d: number, upper: number, reach: number): [THREE.Vector3, THREE.Vector3] {
+  const far = clamp(d, Math.sqrt(upper * upper + reach * reach + 2 * upper * reach * Math.cos(FOLDED)), upper + reach - 0.004);
+  const along = (upper * upper + far * far - reach * reach) / (2 * far);
+  const toElbow = axis.clone().multiplyScalar(along).addScaledVector(aside, Math.sqrt(Math.max(0, upper * upper - along * along)));
+  return [toElbow, axis.clone().multiplyScalar(far).sub(toElbow).normalize()];
+}
+
+/** Puts a hand where it is wanted: shoulder and elbow bend to it, the forearm takes half the turn of the hand on it, as an arm's two bones do, and the wrist no more than a wrist can. What is out of reach is reached for. `dt`: seconds since it was last set, so that all of it comes round in its time (else at once). */
 export function armTo(f: Figure, side: Side, h: HandAt, dt?: number): void {
   const [arm, elbow, wrist] = side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL];
   const [upper, fore] = [-elbow.position.y, -wrist.position.y];
   const out = side === 'R' ? -1 : 1;
   const chest = turnOf(f, f.torso);
   const toChest = chest.clone().invert();
-  const shoulder = arm.position.clone();
-  const goal = into(f, f.torso, h.at.clone());
-  const fingers = h.fingers?.clone().normalize().applyQuaternion(toChest);
+  const goal = into(f, f.torso, h.at.clone()).sub(arm.position); // from the shoulder
   const pole = (h.elbow ?? V(out * 0.5, -1, -0.45)).clone().applyQuaternion(toChest);
-  const reach = fingers ? fore : fore + KNUCKLES;
-  if (fingers) goal.addScaledVector(fingers, -KNUCKLES);
-  const axis = goal.sub(shoulder);
-  const d = clamp(axis.length(), Math.abs(upper - reach) + 0.02, upper + reach - 0.004);
-  axis.normalize();
-  // Where the arm goes the very way its elbow is to go, the elbow goes back and out, or it would swing from one side to the other.
-  pole.normalize().addScaledVector(axis, -pole.dot(axis));
-  const back = V(out * 0.4, 0, -1).addScaledVector(axis, axis.z - out * 0.4 * axis.x);
-  pole.addScaledVector(back, clamp(1 - pole.length() / 0.6)).normalize();
-  const along = (upper * upper + d * d - reach * reach) / (2 * d);
-  const bend = Math.sqrt(Math.max(0, upper * upper - along * along));
-  const toElbow = axis.clone().multiplyScalar(along).addScaledVector(pole, bend);
-  const toWrist = axis.clone().multiplyScalar(d).sub(toElbow).normalize();
+  const last = dt === undefined ? undefined : arms.get(wrist);
+  const step = (pace: number): number => pace * dt!; // radians, since it was last set
+  // The fingers first, for the wrist is behind them; where nothing asks for them they go on along the forearm.
+  const straight = goal.clone().normalize();
+  const along = bones(straight, elbowOff(straight, pole, out), goal.length(), upper, fore + KNUCKLES)[1];
+  const much = h.fingers ? (h.much ?? 1) : 0;
+  let fingers = much > 0 ? along.clone().lerp(h.fingers!.clone().normalize().applyQuaternion(toChest), much).normalize() : along;
+  if (last) fingers = toward(last.fingers, fingers, step(PACE.fingers));
+  goal.addScaledVector(fingers, -KNUCKLES);
+  let axis = goal.clone().normalize();
+  if (last) axis = toward(last.axis, axis, step(PACE.axis * (goal.length() / 0.25) ** 2));
+  let aside = elbowOff(axis, pole, out);
+  if (last) {
+    const was = last.aside.clone().addScaledVector(axis, -last.aside.dot(axis));
+    if (was.lengthSq() > 1e-4) aside = toward(was.normalize(), aside, step(PACE.aside));
+    aside.addScaledVector(axis, -aside.dot(axis)).normalize();
+  }
+  const [toElbow, toWrist] = bones(axis, aside, goal.length(), upper, fore);
   const upperWay = toElbow.normalize();
-  // The elbow is a hinge: its forearm bends toward where the upper arm's front looks.
-  const front = toWrist.clone().addScaledVector(upperWay, -toWrist.dot(upperWay));
-  arm.quaternion.copy(facing(upperWay, front.lengthSq() > 1e-6 ? front : V(0, 0, 1)));
+  // The elbow is a hinge: its forearm bends toward where the upper arm's front looks, away from where the elbow stands.
+  arm.quaternion.copy(facing(upperWay, aside.clone().negate()));
   const foreHeld = arm.quaternion.clone().invert();
   const foreWay = toWrist.clone().applyQuaternion(foreHeld);
   elbow.quaternion.setFromUnitVectors(DOWN, foreWay.normalize());
   // The hand: its fingers' way, then its turn on it, half of that in the forearm.
   const held = arm.quaternion.clone().multiply(elbow.quaternion);
   const toArm = held.clone().invert();
-  const way = (fingers ? fingers.clone() : toWrist.clone()).applyQuaternion(toArm).normalize();
+  const way = fingers.clone().applyQuaternion(toArm).normalize();
   const angle = Math.acos(clamp(way.dot(DOWN), -1, 1));
-  if (angle > WRIST) way.lerpVectors(DOWN, way, WRIST / angle).normalize();
+  if (angle > WRIST) way.copy(toward(DOWN, way, WRIST));
   const tip = new THREE.Quaternion().setFromUnitVectors(DOWN, way);
   const now = (h.palm ? PALM : THUMB)[side].clone().applyQuaternion(tip);
   const to = (h.palm ?? h.thumb ?? V(0, 1, 0)).clone().applyQuaternion(toChest).applyQuaternion(toArm);
   for (const t of [now, to]) t.addScaledVector(way, -t.dot(way));
-  let turn = to.lengthSq() < 1e-5 ? 0 : Math.atan2(V().crossVectors(now, to).dot(way), now.dot(to));
-  const last = dt === undefined ? undefined : turned.get(wrist);
-  turn = clamp(turn, -TWIST.most, TWIST.most);
-  if (last !== undefined) turn = last + clamp(turn - last, -TWIST.speed * dt!, TWIST.speed * dt!);
-  turned.set(wrist, turn);
+  let turn = to.lengthSq() < 1e-5 ? (last?.turn ?? 0) : Math.atan2(V().crossVectors(now, to).dot(way), now.dot(to));
+  turn = clamp(turn, -PACE.most, PACE.most);
+  if (last) turn = last.turn + clamp(turn - last.turn, -step(PACE.turn), step(PACE.turn));
+  arms.set(wrist, { axis, aside, fingers, turn });
   const twist = new THREE.Quaternion().setFromAxisAngle(DOWN, turn * 0.5);
   elbow.quaternion.multiply(twist);
   wrist.quaternion.copy(twist.clone().invert()).multiply(new THREE.Quaternion().setFromAxisAngle(way, turn)).multiply(tip);
@@ -205,6 +246,12 @@ export class Feet {
   /** Whether one is off the ground, and which. */
   get stepping(): Side | null {
     return !this.feet ? null : this.feet.R.t < 1 ? 'R' : this.feet.L.t < 1 ? 'L' : null;
+  }
+
+  /** How far a step is under way: 0 with both feet down, and at its height 1 with the right one up, -1 with the left. */
+  get swing(): number {
+    const up = (foot: Foot | undefined): number => (foot && foot.t < 1 ? Math.sin(Math.PI * foot.t) ** 2 : 0);
+    return up(this.feet?.R) - up(this.feet?.L);
   }
 
   /** Sets both legs. `spread`: how much wider than they stand (a stoop). */

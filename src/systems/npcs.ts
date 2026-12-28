@@ -25,6 +25,7 @@ import { actFor } from './actFor';
 import { hunted } from './checkpoints';
 import type { Game } from './components';
 import { stands } from './conditions';
+import { greet } from './meetings';
 import { atAct, managed } from './npcLife';
 import { rumorFor } from './omens';
 import { asked, isDone, talked } from './quests';
@@ -129,6 +130,7 @@ export function talk(g: Game, id: string): void {
   if (topic.starts) asked(g, topic.starts, id);
   if (topic.keeps) g.overworld?.told.add(topic.keeps);
   if (topic.page) g.overworld?.told.add(handedKey(id, topic.page.title));
+  greet(g, id);
   g.overworld?.met.add(id);
   g.player.listening = npcEntity(g, id) ?? null; // turned to them, the camera framing them (round 12) until the hand turns it (round 68)
   g.player.glance = false;

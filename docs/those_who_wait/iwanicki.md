@@ -11,7 +11,7 @@ A parish priest said a few words over a thing worth five cents, and it killed a 
 
 **What he wants:** a letter. He sends things out of the door with a blessing, and never hears what became of them.
 
-**The time.** 1928, some months after the spring in which Gilman died.
+**The time.** October 1928. He blessed the cross in the spring. In the tale Gilman dies of that spring; in this game he is asleep, and stands in the streets of Arkham. So he says “a student” and no more.
 
 ## 2. How it looks
 
@@ -37,7 +37,7 @@ The place is noisy with rats inside; outside there is one regular, sensible soun
 **When somebody comes:** he lifts the trowel, as another man would lift his hat, and finishes the brick.
 **Spoken with:** he wipes his hands on the cassock before he takes anything. When the cross is in his palm he looks at the chain and not at the cross.
 **After "the wall":** one place in the wall is of four new bricks, beside the door at the height of a hand; the lantern stays under it; he sits on the bricks that are left.
-**After "the bullets":** he goes on with the wall. A cartridge box stands on it.
+**After "the bullets":** he goes on with the wall. A cartridge box stands on it, and beside it lies the book of letters. He wears the cross under his collar, where it does not show.
 
 **What is heard:** the trowel, the knocks, from thirty metres off. Rats, which leave off when he has walled the cross in.
 
@@ -54,8 +54,8 @@ He is kind to Joe, and strict with himself. He does not preach.
 
 | He is told | What happens | Afterwards |
 |---|---|---|
-| **the bullets** | Joe's cousins have to walk home from the mill; he blesses a box, slowly, and gives six rounds of it | he asks at every meeting what they did. The nave stays as it is |
-| **the wall** | he mortars the cross in beside the door and says the words over again; he will bless nothing more that is carried away | the nave is quiet, and nothing hunts there. People sleep in it |
+| **the bullets** | Joe's cousins have to walk home from the mill; he blesses a box, slowly, and gives six rounds of it | he wears the cross himself. He asks at every meeting what the rounds did, and writes down what he is told: his letter, at last. The nave stays as it is |
+| **the wall** | he mortars the cross in beside the door and says the words over again; he will bless nothing more that is carried away | the nave is quiet, and nothing hunts there. People sleep in it. Joe's cousins get no bullets, and walk home all together |
 
 Both ends are worth the same, and neither is the Tall Man's. If the witch still lives, he only says that he has had no letter, and asks one to come back.
 **The demo** has all of it.
@@ -63,10 +63,10 @@ Both ends are worth the same, and neither is the Tall Man's. If the witch still 
 ## 6. What we filled in
 
 - His face, his age, his boots, his English and where he had it from.
-- That he builds at the church nobody would finish: the game's own place, and its parish prays in a cellar.
+- That he builds at the church nobody would finish: the game's own place. His parish has paid for the bricks, and the masons went home when they saw the light in the window.
 - That the rats took the cross to their ruin. In the tale “some believe this crucifix was dragged up to the sealed loft by rats” [dwh].
 - That he blessed it quickly, to send Joe home. The game has him bless the silver quickly.
-- Joe's cousins, and that the parish needs bullets. The mill is ours.
+- Joe's cousins, and that they ask for bullets. The mill is the tale's: Joe comes home from it with what “people at the mill were whispering” [dwh].
 - In the tale Gilman's hand drew the chain; in the game the chain takes her by the throat when the investigator brings her down.
 
 ## 7. What must not go wrong

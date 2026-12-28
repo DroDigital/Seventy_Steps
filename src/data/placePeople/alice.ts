@@ -108,6 +108,7 @@ export const ALICE: PlacePerson = {
           id: 'your_own_people',
           say: 'Is anybody of your own here?',
           first: true,
+          again: true, // (he would not say it to somebody he has only just met; and the first minutes have one way to go)
           when: [at(QUEST, 'unstarted')],
           starts: QUEST,
           marks: 'hub_theatre',
@@ -128,13 +129,31 @@ export const ALICE: PlacePerson = {
           id: `she_was_spoken_with_${stage}`,
           say: 'I have spoken with your mother.',
           when: [at(QUEST, stage)],
+          untold: askedKey(ID, 'warm_enough'),
           then: ["[quickly] Is she warm enough? [pause] Did she ask to see your hands? [quietly] She used to ask me."],
         })),
-      ],
-      after: [
+        {
+          id: 'put_on_a_scarf',
+          say: 'She is warm enough. She says to put on a scarf.',
+          first: true,
+          once: true,
+          told: askedKey(ID, 'warm_enough'),
+          then: ["[dryly] I haven't got one with me.", seen('But he turns up his collar.')],
+        },
         ...(__DEMO__
           ? []
-          : [{ told: left('nathaniel'), lines: ["[puzzled] My mother has asked after Father. By his NAME. I told her that he was well. I haven't heard from him since I came here."] }]),
+          : [
+              {
+                id: 'how_is_she', // (only once she has been told: he can be come upon before her)
+                say: 'How is your mother?',
+                first: true as const,
+                once: true as const,
+                told: [left('nathaniel'), TOLD],
+                then: ["[puzzled] She has asked after Father. By his NAME. I told her that he was well. I haven't heard from him since I came here."],
+              },
+            ]),
+      ],
+      after: [
         { told: left('wingate'), lines: ["[dryly] I went over. I sat two rows from her. She says that my shoes are a disgrace."] },
         { lines: ["[gently] She isn't cold? Then I won't trouble her."] },
       ],
@@ -145,7 +164,7 @@ export const ALICE: PlacePerson = {
     ...(__DEMO__
       ? []
       : [
-          { told: [left('nathaniel'), TOLD], lines: ["[softly] The brown suit, and no umbrella. I'm getting him back a piece at a time."] },
+          { told: [left('nathaniel'), TOLD], lines: ["[softly] It was the brown suit. I'd put a clean handkerchief in it."] },
           {
             told: left('nathaniel'),
             keeps: TOLD,
@@ -168,12 +187,13 @@ export const ALICE: PlacePerson = {
       ],
     },
     { told: left('hers'), lines: ["[evenly] Sit down, if you like. You needn't show me your hands."] },
+    { when: [at(QUEST, 1)], lines: ["[evenly] You haven't answered me yet."] },
     { when: [at(QUEST, 2)], lines: ["[evenly] You have it still. Mind the thumb, I've mended that twice."] },
     ...asks(QUEST, [
       seen('A small woman sits very upright on the last chair, with her hat on and her handbag on her knees. She looks at my eyes, then at my mouth, then at my hands.'),
       "[crisply] Sit where I can see your hands. [pause] Thank you. His had to be taught which way up to hold a fork.",
       "[evenly] I'm Alice Keezar. In May of nineteen eight my husband fell down in front of his class, and at three the next morning something else opened his eyes.",
-      "[dryly] Four doctors told me that it was my nerves. It stayed five years. They say that it was my husband who woke up afterwards. [pause] I never went to see.",
+      "[dryly] Four doctors told me that it was my nerves. It stayed five years. They say that it was my husband who woke up afterwards. [pause] He asked to see me. I wouldn't have it.",
     ]),
   ],
 
@@ -184,7 +204,7 @@ export const ALICE: PlacePerson = {
         told: askedKey('peaslee', 'your_own_people'), first: true, once: true,
       },
       ask('how_did_you_know', 'How did you know that it was not him?', "[precisely] It asked the children what day it was, and wrote the answer down. [dryly] My husband never knew what day it was. He asked me."),
-      ask('what_it_wanted', 'What did it want?', "[crisply] To be told things. [lower] It had a saying that none of us could make out. I heard it on the wireless, this September. Everybody laughed."),
+      ask('what_it_wanted', 'What did it want?', "[crisply] To be told things. [lower] It said something that first night which none of us could make out. This September I heard it on the radio, word for word."),
       ask('the_last_chair', 'Why do you sit so far back?', "[evenly] The front row is for the wives of the faculty. [softly] He used to look down from the platform, to see whether I was awake."),
       ask('the_rats', 'What do you do about the rats?', "[dryly] I lift my feet. They can't bear fire, and nor can the poor creature who goes about with them."),
     ],

@@ -11,15 +11,15 @@ import { t } from '../core/i18n';
 import { asksOf } from '../data/asks';
 import type { HandedPage, Inquiry, Question, Reply } from '../data/asks/types';
 import { LEAN } from '../data/outside';
-import { askedKey, handedKey, laidKey, markedKey, replyKey } from '../data/outsideKeys';
+import { askedKey, handedKey, laidKey, markedKey, replyKey, tokenKey } from '../data/outsideKeys';
 import { QUESTS, type LayWith } from '../data/quests';
 import { speakerDef } from '../data/speakers';
 import type { Game } from './components';
 import { stands } from './conditions';
+import { wordWith } from './meetings';
 import { canTurn, deed, outsideStage, remeasure, signed, standBy, takeStep, turn } from './outsideness';
 import { give } from './questGifts';
 import { answered, asked, laid, settled } from './quests';
-import { wordWith } from './remarks';
 import { setSanity } from './sanity';
 import { stepDue } from './steps';
 
@@ -67,7 +67,7 @@ export function openQuestion(g: Game, who: string): Question | null {
   if (!told) return null;
   const done = (q: Question): boolean => q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
   const due = (q: Question): boolean => !stepAsked(q) || stepAsked(q) === stepDue(g);
-  return asksOf(who)?.questions.find((q) => stands(g, q) && due(q) && !done(q) && repliesOf(g, q).length > 0) ?? null;
+  return asksOf(who)?.questions.find((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, q).length > 0) ?? null;
 }
 
 /** Forgets the no that a step was answered with, so that it can be asked for once more: at another meeting, and not at the same (systems/tallMan.ts). */
@@ -87,7 +87,7 @@ function holdOf(r: Reply, his: Reply | undefined, stage: number): number {
 }
 
 /** Whether an inquiry can be put now. One that takes a deed back stands while the deed does, and is gone with it. */
-const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
+const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
 
 /** The inquiries that stand now: what takes a deed back, then those not put yet (the head of the list first), then those put before; three at most. */
 function inquiries(g: Game, who: string): Row[] {
@@ -182,7 +182,8 @@ export function answer(g: Game, who: string, row: Row): Answer {
   if (r.deed) deed(g, r.deed);
   if (r.turn) turn(g, r.turn);
   if (r.step) takeStep(g, r.step);
-  if (r.stood) standBy(g, who);
+  if (r.stood || r.token) standBy(g, who);
+  if (r.token) told.add(tokenKey(who));
   if (r.gives) give(g, r.gives, speakerDef(who)?.name ?? '');
   if (r.starts) asked(g, r.starts, who);
   if (r.closes) settled(g, r.closes, who, true);

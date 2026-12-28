@@ -25,7 +25,7 @@ const guest = vi.hoisted(() => ({
   quietAfter: { told: 'helped' },
   placeSays: [{ told: 'helped', line: 'The burrow is empty.' }],
   leads: [{ by: 'operator', asks: [], after: [] }],
-  asks: { ask: [], questions: [] },
+  asks: { inquiries: [], questions: [] },
   company: [
     { id: 'guest_dog', name: 'The Dog', title: '', topics: [], at: [{ poi: 'arkham_brown_jenkin', spot: [9.8, 1.4], untold: ['moved', 'gone'] }], body: { kind: 'creature', of: 'ghoul' }, act: { kind: 'still', calm: true } },
   ],

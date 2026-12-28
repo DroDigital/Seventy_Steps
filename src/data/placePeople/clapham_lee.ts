@@ -204,7 +204,7 @@ export const CLAPHAM_LEE: PlacePerson = {
       "[courteously] Don't trouble with the face. It's only wax. [pause] Down here, in the case.",
       "[crisply] Clapham-Lee, Major, Medical Corps. I was shot down over St. Eloi, in 'fifteen, and a friend had my head off while I was still warm. [dryly] He had a theory.",
       "[ruefully] I've not had both hands free in thirteen years. I did put it down once, to sit, and the hands were a WEEK finding it again.",
-      "[lightly] My man there shows me the way, but he won't touch it. You have eyes. Would you take it? By the handle, if you'd be so good.",
+      "[lightly] My man there finds me the way, but he won't touch it. You have eyes. Would you take it? By the handle, if you'd be so good.",
       "[thoughtfully] On my own knees would do. Or there's the furnace behind me, and I'm owed a great deal of sleep. [pause] Or there's a man near here who held the lamp while it was done. I never can find his door. I should like a word with him.",
     ]),
   ],

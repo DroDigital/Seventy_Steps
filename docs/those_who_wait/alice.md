@@ -7,7 +7,7 @@
 *The Shadow out of Time* (text `sot`). “I married Alice Keezar of Haverhill in 1896” [sot], her husband says, and that they had three children. On a Thursday in May 1908 he fell down before his class, and at three the next morning his eyes opened. “From the moment of my strange waking my wife had regarded me with extreme horror and loathing, vowing that I was some utter alien usurping the body of her husband.” [sot] She was the only person in the tale who was right, and she was right on the first night.
 “In 1910 she obtained a legal divorce, nor would she ever consent to see me even after my return to normalcy in 1913.” [sot] Two of the children went with her. The third, Wingate, eight years old, “held fast to a faith that my proper self would return” [sot], and when he was thirteen “the courts gave me his custody” [sot]. He sits on the quad of this game, reading.
 
-**What she wants:** to be told whether the man who woke up in 1913 was her husband. She has never asked anybody it. She asks everybody something else.
+**What she wants:** to be told whether the man who woke up in 1913 was her husband. He asked to see her, and she would not have it. She has never asked anybody. She asks everybody something else.
 
 **The time.** 1928. She lives in Haverhill again, under her own name, and went to sleep there.
 
@@ -41,7 +41,7 @@ She waits as one waits for somebody else's train. An act of her own, about twent
 
 ## 4. How it talks
 
-Exact, tart, a schoolroom's English from an old mill town. She was called nervous by four doctors, and since then she weighs a word before she lets it out. She corrects by example. She does not say *amnesia*; she says *it* and *the other one*. She never says that she misses him. What gives her away is small and practical: a door that banged, the brown suit, a scarf.
+Exact, tart, a schoolroom's English from an old mill town. She was called nervous by four doctors, and since then she weighs a word before she lets it out. She corrects by example. She does not say *amnesia*; she says *it* and *the other one*. She never says that she misses him. What gives her away is small and practical: a door that banged, a clean handkerchief in the brown suit, a scarf.
 She is dry, never bitter about the boy.
 
 ## 5. What there is to do, and to decide
@@ -65,8 +65,9 @@ No end of it is the Tall Man's.
 - The glove, the newel post, and what was called up the stairs.
 - That the lodger could not manage a fork: the tale has “an odd amount of re-education in the use of my hands” [sot].
 - That it asked the children for the day of the month, and wrote the answer down.
-- The saying on the wireless is the tale's: a phrase of the stranger's which twenty years later “began to have an actual currency” [sot]. Twenty years later is this autumn.
-- The brown suit, and that he took no umbrella.
+- That it was on the radio that she heard the saying. The rest is the tale's: a phrase of the stranger's, on its first night, which twenty years later “began to have an actual currency” [sot]. Twenty years later is this autumn.
+- That he asked to see her. The tale only has that she would not consent to it.
+- The brown suit, and the handkerchief.
 
 ## 7. What must not go wrong
 

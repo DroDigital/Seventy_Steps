@@ -4,7 +4,7 @@
  * would finish, and he asks what he is to bless from now on. In the demo as in the whole game: nothing here is of another land.
  */
 
-import { heardKey, replyKey } from '../outsideKeys';
+import { askedKey, heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -13,6 +13,8 @@ import type { PlacePerson } from './types';
 const [ID, QUEST, CROSS] = ['iwanicki', 'what_did_they_do', 'nickel_cross'];
 /** Spoken with while the witch was still up there. */
 const BEFORE = heardKey(ID, 'before');
+/** The cross has been handed over, and how she fell has been told: once. */
+const HANDED = heardKey(ID, 'handed_over');
 const [BULLETS, WALL] = [replyKey(ID, 'what_to_bless', 'bullets'), replyKey(ID, 'what_to_bless', 'the_wall')];
 
 const TALE: QuestDef = {
@@ -80,9 +82,9 @@ export const IWANICKI: PlacePerson = {
           starts: QUEST,
           marks: 'arkham_roofless_nave',
           then: [
-            "[hoarsely] No. It was his cross, he blessed it, for the young gentleman. Every Sunday he asks me, Joe, what did they do with it?",
+            "[hoarsely] No. It was his cross, he blessed it, for the young gentleman. He asks me, Joe, what did they do with it?",
             "I say, Father, it WORKED. [uneasily] He doesn't like how I say it.",
-            "He's at the church with no roof, laying bricks. At night, alone, a PRIEST. [firmly] You were in that garret. You tell him.",
+            "He's at the church with no roof, laying bricks. In the dark, alone, a PRIEST. [firmly] You were in that garret. You tell him.",
           ],
         },
         {
@@ -110,17 +112,20 @@ export const IWANICKI: PlacePerson = {
         },
       ],
       after: [
-        { told: BULLETS, lines: ["[proudly] He did a whole box, for my cousins at the mill. And SLOWLY! I stood there an hour with my hat in my hands."] },
-        { lines: ["[softly] He put it in the wall. Paul Choynski sleeps there now, right beside it. The rats go round, he says. [dryly] Me, I still pray loud."] },
+        { told: BULLETS, lines: ["[proudly] My cousins at the mill have their box. And he did it SLOWLY! They stood there an hour with their hats in their hands."] },
+        { lines: ["[softly] He put it in the wall. Paul Choynski sleeps there now, and the rats go round him, he says. [plainly] My cousins walk home all together now. It takes longer."] },
       ],
     },
   ],
 
   topics: [
+    { told: [BULLETS, askedKey(ID, 'used_one')], lines: ["[evenly] Good evening. There are five that I have not heard of."] },
     { told: BULLETS, lines: ["[evenly] Good evening. Six rounds went out with you, and I have had no letter. Kindly tell me what they did."] },
-    { told: WALL, lines: ["[warmly] Good evening. Mind the wall, it is still wet. [quietly] Three people have slept here."] },
+    { told: WALL, lines: ["[warmly] Good evening. Sit down, there is room by the wall. [quietly] Three people have slept here."] },
+    { when: [at(QUEST, 2)], told: HANDED, lines: ["[evenly] You have thought about it?"] },
     {
       when: [at(QUEST, 2)],
+      keeps: HANDED,
       lines: [
         seen('He wipes his hands before he takes it. I tell him how she fell. He looks for a long time at the chain.'),
         "[slowly] Round her NECK. A thing of five cents.",
@@ -139,9 +144,12 @@ export const IWANICKI: PlacePerson = {
   asks: {
     inquiries: [
       { ...ask('was_it_the_cross', 'Do you believe that it was the cross?', "[slowly] I believe that it was my words, and Joe's five cents. The proportion I cannot tell you."), when: [at(QUEST, 'done')], first: true },
-      ask('why_alone', 'Why do you build it alone?', "[dryly] The masons saw a light in that window, and they went home. [evenly] A hundred bricks a night. I have made the calculation. Nine years."),
-      ask('what_walks_inside', 'What is it that walks in the nave?', "[evenly] One of them is only mist, and a blow is wasted on it. It cannot bear a light. Silver, also."),
-      ask('how_joe_prays', 'Does Joe always pray so loudly?', "[warmly] The whole litany, and flat. The neighbours complained to me. I said, learn it, and then it is a choir."),
+      {
+        ...ask('used_one', 'I have used one of your bullets.', "[quickly] Were you hurt? [pause] Good. Now tell me slowly.", seen('I tell him. He writes it down in the back of his book of letters, and reads it over to me.')),
+        told: BULLETS, once: true,
+      },
+      ask('why_alone', 'Why do you build it alone?', "[dryly] The parish has paid for the bricks. The masons saw a light in that window, and they went home. [evenly] A hundred bricks a night. I have made the calculation. Nine years."),
+      { ...ask('what_walks_inside', 'What is it that walks in the nave?', "[evenly] One of them is only mist, and a blow is wasted on it. But it cannot bear a light, and it does not like silver."), untold: WALL },
     ],
     questions: [
       {
@@ -159,8 +167,8 @@ export const IWANICKI: PlacePerson = {
             gives: { silver: 6 },
             then: [
               "[heavily] Yes. They do. But slowly, this time.",
-              seen('He says the words over every round by itself, with his hand on it. It takes most of an hour. He gives me six.'),
-              "[firmly] And kindly write to me. I mean this. Come and tell me what they did.",
+              seen('He picks the grey hairs out of the chain, knots it, and puts the cross on under his collar. Then he says the words over every round by itself. It takes most of an hour. He gives me six.'),
+              "[firmly] And kindly tell me what they did. I mean this.",
             ],
           },
           {
@@ -169,7 +177,7 @@ export const IWANICKI: PlacePerson = {
             gives: { echoes: 300 },
             then: [
               "[slowly] Yes. Here, beside the door, where a hand can reach it.",
-              seen('He sets it in the wet mortar, closes four bricks over it, and says the words as if each of them had a weight. In the nave something that was scratching leaves off.'),
+              seen('He sets it in the wet mortar, closes four bricks over it, and says the words. It takes a long time. In the nave something that was scratching leaves off.'),
               "[quietly] Now nobody has to carry it. Sit down, if you are tired. They will not come in, I think.",
             ],
           },

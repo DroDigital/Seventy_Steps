@@ -27,6 +27,7 @@ export interface Cond {
   untold?: Ids; // none of these
   met?: Ids; // people spoken with before
   unmet?: Ids; // not one of these yet
+  again?: true; // (of what somebody can be asked, or asks) not at the meeting at which one first met them (systems/meetings.ts)
   claimed?: boolean; // the thing in the night sky has been seen (true), or not yet (false)
   from?: Stage; // this far along at least
   upto?: Stage; // and no farther than this
@@ -67,6 +68,7 @@ export interface Reply extends Cond {
   passes?: string; // that stage is over without its gift: they were told that there is nothing to wait for, and the quest goes on
   keeps?: string; // a key kept with it (data/outsideKeys.ts), beside its own
   stood?: true; // they were stood by
+  token?: true; // and they give with it the one thing they give (`Remark.token`, below)
   gives?: QuestGift; // and this is had for it
   costs?: { echoes?: number; laudanum?: number; doses?: number; mind?: number }; // or given
   starts?: string; // it begins this quest

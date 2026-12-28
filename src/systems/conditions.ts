@@ -7,6 +7,7 @@ import type { Cond, Ids } from '../data/asks/types';
 import type { When } from '../data/npcs';
 import { QUESTS } from '../data/quests';
 import type { Game } from './components';
+import { firstMeeting } from './meetings';
 import { claimed, outsideStage } from './outsideness';
 import { stageOf, UNSTARTED } from './quests';
 
@@ -19,8 +20,8 @@ export function holds(g: Game, w: When): boolean {
   return w.at === 'unstarted' ? s === UNSTARTED : w.at === 'done' ? s >= n : s === w.at;
 }
 
-/** Whether all of it holds. */
-export function stands(g: Game, c: Cond): boolean {
+/** Whether all of it holds. `who`: whose it is, for what they would not say at a first meeting (`again`); without them that never holds. */
+export function stands(g: Game, c: Cond, who?: string): boolean {
   const ow = g.overworld;
   const down = (id: string): boolean => !!ow?.slain.has(`boss:${id}`);
   const told = (key: string): boolean => !!ow?.told.has(key);
@@ -29,6 +30,7 @@ export function stands(g: Game, c: Cond): boolean {
   if (!list(c.slain).every(down) || list(c.alive).some(down)) return false;
   if (!list(c.told).every(told) || list(c.untold).some(told)) return false;
   if (!list(c.met).every(met) || list(c.unmet).some(met)) return false;
+  if (c.again && (who === undefined || firstMeeting(g, who))) return false;
   if (c.has === 'laudanum' && g.player.laudanum <= 0) return false;
   if (c.claimed !== undefined && c.claimed !== claimed(g)) return false;
   if (c.from === undefined && c.upto === undefined) return true;

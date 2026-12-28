@@ -194,6 +194,7 @@ export function ed(f: Figure): PersonAct {
   let out = 0; // 0 to 1: the sheet held out to somebody
   let shown = 0; // seconds it has been held out since it was last lifted
   let fallen: { at: THREE.Vector3; turn: THREE.Quaternion; spin: THREE.Vector3; for: number } | null = null; // the pencil, let slip
+  let lay = V(-0.2, 0.02, 0.4); // and where it last lay
   let lifted = true; // the knuckles have been off the wood since they last met it
   let drawnAt = V();
   const joints = [f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt];
@@ -270,8 +271,8 @@ export function ed(f: Figure): PersonAct {
     const h = f.hunch;
     const pitch = 0.14 * h + 0.05 * now.lean * at + 0.16 * low - 0.04 * out;
     const shifts = 0.035 * out * w(30, 0.42); // its weight, from one shoe to the other
-    f.body.position.set(0.02 * w(1, 0.7) + 0.05 * now.ear * at + shifts, f.hip - 0.135 - drop - 0.02 * sinks - 0.42 * low - 0.006 * Math.abs(w(2, 1.3)) - (feet.stepping ? 0.012 : 0), -0.1 + 0.12 * now.lean * at - 0.06 * low - 0.025 * now.away * wood);
-    f.body.rotation.set(pitch, hipTurn, 0.022 * w(4, 0.6) - 0.9 * shifts + (feet.stepping ? (feet.stepping === 'R' ? 1 : -1) * 0.05 : 0), 'YXZ');
+    f.body.position.set(0.02 * w(1, 0.7) + 0.05 * now.ear * at + shifts, f.hip - 0.135 - drop - 0.02 * sinks - 0.42 * low - 0.006 * Math.abs(w(2, 1.3)) - 0.014 * Math.abs(feet.swing), -0.1 + 0.12 * now.lean * at - 0.06 * low - 0.025 * now.away * wood);
+    f.body.rotation.set(pitch, hipTurn, 0.022 * w(4, 0.6) - 0.9 * shifts + 0.05 * feet.swing, 'YXZ');
     f.torso.rotation.set(
       0.43 * h + 0.12 * late.lean * at + 0.14 * low + 0.1 * late.desk * at + 0.09 * again - 0.1 * out - 0.08 * late.away * late.wood * at + 0.05 * late.pull * at + 0.012 * bubble + shiver + 0.03 * late.slump * at + 0.085 * sinksLate,
       coatTurn + 0.04 * w(6, 0.5) - 0.16 * late.wood * at * (1 - 0.6 * late.ear) - 0.09 * late.away * late.wood * at,
@@ -346,22 +347,26 @@ export function ed(f: Figure): PersonAct {
     const writes: Hold = { hand: nib.addScaledVector(toward(slant.up, slant.left), -PENCIL.writes), ...slant, grip };
     let has = between(held, writes, desk);
     // Lost: it looks at its hand, goes down, and feels about on the ground, nearer each time.
-    const ground = fallen?.at ?? V(-0.2, 0.02, 0.4);
+    if (fallen) lay = fallen.at.clone();
     if (now.look * at > 0) has = between(has, { hand: chestAt(-0.2, 0.36, 0.34), up: 0.4, left: 0.3, grip }, now.look * at);
     if (low > 0) {
       const near = 1 - ramp(t, r.feel, r.find);
       const pats = t > r.feel && t < r.find ? Math.abs(Math.sin((t - r.feel) * 7.5)) : 0;
-      const feels = ground.clone().add(V((0.2 * Math.cos((t - r.feel) * 3.1) + 0.05) * near, 0.035 + 0.05 * pats * near, -0.13 * near * Math.sin((t - r.feel) * 2.3)));
+      const feels = lay.clone().add(V((0.2 * Math.cos((t - r.feel) * 3.1) + 0.05) * near, 0.035 + 0.05 * pats * near, -0.13 * near * Math.sin((t - r.feel) * 2.3)));
       const down = r.loses ? ramp(t, r.stoop + 0.1, r.feel) * (1 - ramp(t, r.up, r.up + 0.75)) : 0;
       has = between(has, { hand: feels, up: 0.05, left: 1.1, grip }, down * at);
     }
     const pointing = toward(has.up, has.left);
-    const empty = lost && t < r.find ? 1 : 0;
-    const reaching = empty * low;
+    // The empty hand is looked at, then feels about; and closes on the pencil it has found. The fingers open and come round in their time.
+    const empty = lost ? 1 - ramp(t, r.find - 0.05, r.find + 0.3) : 0;
+    const down = ramp(low, 0.2, 0.6);
+    const [sees, feels] = [empty * ramp(now.look * at, 0.1, 0.7) * (1 - down), empty * down];
+    const open = clamp(sees + feels);
     const rod = pointing.clone().multiplyScalar(desk > 0.5 || low > 0.2 ? -1 : 1); // held out, the point is by the thumb; writing, in the fist as a child has it, the butt is
     armTo(f, 'R', {
       at: has.hand,
-      ...(now.look * at > 0.4 && empty && low < 0.4 ? { fingers: V(0.35, 0.35, 0.8), palm: V(0.1, 0.75, -0.65) } : reaching > 0.4 ? { fingers: V(0.15, -0.75, 0.6), palm: V(0, -0.6, -0.8) } : { thumb: rod }),
+      ...(open > 0.001 && { fingers: V(0.35, 0.35, 0.8).multiplyScalar(sees).addScaledVector(V(0.15, -0.75, 0.6), feels), much: open }),
+      ...(open > 0.5 ? { palm: V(0.1, 0.75, -0.65).multiplyScalar(sees).addScaledVector(V(0, -0.6, -0.8), feels) } : { thumb: rod }),
       elbow: V(-0.75, -1, -0.35),
     }, dt);
 

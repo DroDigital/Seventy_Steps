@@ -4,8 +4,14 @@
  */
 
 import type { ThreeTongues } from '../tongues';
+import { CLAPHAM_LEE_TALK } from './clapham_lee';
+import { ALICE_TALK } from './alice';
 import { ED_TALK } from './ed';
+import { IWANICKI_TALK } from './iwanicki';
 
 export const TALKS: Readonly<Record<string, ThreeTongues>> = {
+  clapham_lee: CLAPHAM_LEE_TALK,
+  alice: ALICE_TALK,
   ed: ED_TALK,
+  iwanicki: IWANICKI_TALK,
 };

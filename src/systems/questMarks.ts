@@ -16,7 +16,7 @@ import { isDone, stageOf, UNSTARTED } from './quests';
 export type Mark = 'ask' | 'answer';
 
 /** Whether `id` can be asked something that begins a quest, for they would send one to somebody (2026-12-28; data/asks/types.ts). */
-const sends = (g: Game, id: string): boolean => !!asksOf(id)?.inquiries.some((q) => q.starts && stageOf(g, q.starts) === UNSTARTED && stands(g, q));
+const sends = (g: Game, id: string): boolean => !!asksOf(id)?.inquiries.some((q) => q.starts && stageOf(g, q.starts) === UNSTARTED && stands(g, q, id));
 
 /** Each person with a mark, by id. */
 export function questMarks(g: Game): Map<string, Mark> {

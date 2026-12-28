@@ -262,7 +262,7 @@ describe('what can be done now', () => {
 
   it('knows somebody who waits at a place only while they stand there', () => {
     const g = begun();
-    const [ed] = PLACE_PEOPLE;
+    const ed = PLACE_PEOPLE.find((p) => p.id === 'ed');
     expect(foundIn(g, 'ed')).toBe(ed!.region);
     // (they are gone from every one of their spots: none of its conditions holds)
     const gone = ed!.at.flatMap((s) => [s.untold ?? []].flat());
