@@ -8,8 +8,9 @@
  */
 
 import * as THREE from 'three';
-import { PLAYER_EYES_FRAG } from './shaders/figureSkin';
+import { FIGURE_TINT_GLSL, PLAYER_EYES_FRAG } from './shaders/figureSkin';
 import { SKIN_BLEND } from './shaders/skin';
+import { sheetsOf } from './models/modelSheet';
 import { showRenderer } from './showRenderer';
 import { UV_PER_TEXTURE } from './textures';
 
@@ -115,12 +116,18 @@ uniform sampler2D uForm; // which way a texel looks, its folds and seams with it
 #ifdef FIGURE_LIT
 varying float vGloss;
 #endif
-const vec3 KEY = normalize(vec3(-0.62, 0.78, 0.66));
+#ifdef FIGURE_TINT
+uniform sampler2D uTint; // what each of a body's colours is shown as
+#endif
+${FIGURE_TINT_GLSL}const vec3 KEY = normalize(vec3(-0.62, 0.78, 0.66));
 const vec3 RIM = normalize(vec3(0.7, 0.35, -0.78));
 void main() {
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 v = normalize(cameraPosition - vP);
   vec3 tex = texture2D(uMap, vUv).rgb;
+#ifdef FIGURE_TINT
+  tex = figureTint(uTint, tex);
+#endif
 #ifdef PLAYER_EYES
 ${PLAYER_EYES_FRAG}
 #endif
@@ -209,8 +216,9 @@ export function onShow(root: THREE.Object3D, paint = 1): void {
       (m.uniforms.uUvScale.value as THREE.Vector2).copy(u.uUvScale.value as THREE.Vector2);
       m.uniforms.uPaint.value = paint;
       for (const name of ['uBones', 'uEyes', 'uBlink', 'uGaze']) if (u[name]) m.uniforms[name] = u[name];
-      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
+      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT', 'FIGURE_TINT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
       if (m.defines.FIGURE_FORM !== undefined) m.uniforms.uForm = u.uMap2; // (his page of forms comes where the ground has its road's texture)
+      if (m.defines.FIGURE_TINT !== undefined) m.uniforms.uTint = u.uMap3; // (and what his colours become where it has its patches')
       made.set(was, m);
     }
     o.material = m;
@@ -287,10 +295,17 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   x.scene.updateMatrixWorld(true);
   if (lit) lamp.copy(lit);
   else lamp.w = 0;
+  sheetsOf(r).lacking = false;
   r.render(x.scene, x.camera);
   ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(r.domElement, 0, 0, w, h);
   return true;
+}
+
+/** When what was drawn last can be drawn anew in the whole of its pictures (models/modelSheet.ts); null where it was, or has none to wait for. */
+export function dressed(): Promise<void> | null {
+  const r = showRenderer();
+  return r && sheetsOf(r).lacking ? sheetsOf(r).settled() : null;
 }

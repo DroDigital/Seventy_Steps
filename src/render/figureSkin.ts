@@ -19,11 +19,13 @@ import { HUMAN_BLENDS, type JointBlend, type PlacedBlend } from './figureJoints'
 import { madeNames } from './figureSwing';
 import { buildSkinData, keptSkin, skinKey, type SkinPart } from './figureSkinData';
 import { partMaterial, type Figure } from './figures';
+import type { Rgb } from './palette';
 import type { TextureKind } from './textures';
 
 /** A figure's skin: its one mesh, the joints that carry it in the order its points name them, and each joint's place at rest, inverted. */
 export interface FigureSkin {
   fitted?: boolean;
+  tint?: (color: Rgb) => Rgb; // what each colour of its body is shown as (the companion, the tall man: figureModels.ts `tintFitted`)
   grip?: () => void;
   hands?: HandPoses;
   breathing?: number; // effort at the collar and spine

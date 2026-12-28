@@ -27,6 +27,7 @@ import { formOf, isForm } from './models/formRibbons';
 import { adriftOf } from './models/modelAdrift';
 import type { CreatureModel } from './models/modelFormat';
 import { loadCreatureModels, loadedModel } from './models/modelLoad';
+import { sheetsOf } from './models/modelSheet';
 import { MODELS } from './models/modelSwitch';
 import { createModelViews, type ModelViews } from './models/modelViews';
 import { TONE_GLSL } from './shaders/tone';
@@ -109,6 +110,7 @@ interface Body {
   skin: Skin | null; // the points the eye is held by; a swarm has none, and goes by its volumes
   beyond: Frame[]; // how far past those it is seen, by the quarter it is seen from
   round: Float32Array | null; // the outermost of it in all of its idle (x, y, z and a radius each), once it has gone through that
+  undressed: boolean; // a still of it waits for the pictures it wears (models/modelSheet.ts)
 }
 
 /* The small world the models' drawing reads. */
@@ -304,7 +306,7 @@ function bodyOf(key: string): Body | null {
   const first = ID + bodies.size * 2;
   const b: Body = {
     key, def, variant, asset, held: { id: first, clock: 0 }, live: { id: first + 1, clock: 0 }, state: 'known', asked: 0, leaf: false, time: 0, seen: 0,
-    light: 1, black: 1, veiled: null, fine: false, shown: 1, astray: new Set(), flown: false, skin: null, beyond: [], round: null,
+    light: 1, black: 1, veiled: null, fine: false, shown: 1, astray: new Set(), flown: false, skin: null, beyond: [], round: null, undressed: false,
   };
   bodies.set(key, b);
   return b;
@@ -695,6 +697,9 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   if (!b || b.state === 'none') return false;
   const figure = shot.still || shot.small ? b.held : b.live;
   if (b.state !== 'ready' || (figure === b.live && !b.round)) return ask(b, !shot.small), false;
+  if (figure === b.held && b.undressed) return false;
+  const sheets = sheetsOf(showRenderer()!);
+  sheets.lacking = false;
   const middle = STAGE.from + (shot.turned ?? 0);
   let turn = middle;
   if (figure === b.live) {
@@ -718,7 +723,10 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   else if (b.veiled) for (let i = 0; i < STAGE.solid; i++) ctx.drawImage(ctx.canvas, 0, 0);
   clear();
   keep(b);
-  return true;
+  if (figure === b.live || !sheets.lacking) return true;
+  b.undressed = true; // (a still is drawn once: not in the small picture that stands in for its own)
+  void sheets.settled().then(() => (b.undressed = false));
+  return false;
 }
 
 /** Takes this view of a body into the page's canvas. */

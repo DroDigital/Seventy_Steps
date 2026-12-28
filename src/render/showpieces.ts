@@ -11,12 +11,14 @@ import { WEAPONS, type WeaponId } from '../data/weapons';
 import { ARMS } from './armsMeshes';
 import { companionFigure } from './companionFigure';
 import { curio, isCurio, type CurioId } from './curios';
+import type { FigureSkin } from './figureSkin';
 import type { Figure } from './figures';
 import { investigator } from './investigator';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
 import { vialFigure } from './lootVial';
+import type { Rgb } from './palette';
 import { partGeometry } from './playerParts';
 import { playerStride } from './playerPose';
 import { pose } from './poses';
@@ -161,8 +163,9 @@ const LANTERN = new THREE.Vector3();
 /** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
 const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
 
-/** The mean brightness of the page a body is painted from, by the area of its faces; undefined where the page cannot be read. */
-function paintedIn(mesh: THREE.Mesh | undefined): number | undefined {
+/** The mean brightness of the page a body is painted from, by the area of its faces, as it is shown; undefined where the page cannot be read. */
+function paintedIn(skin: FigureSkin | undefined): number | undefined {
+  const mesh = skin?.mesh;
   const map = (mesh?.material as THREE.ShaderMaterial | undefined)?.uniforms?.uMap?.value as THREE.DataTexture | undefined;
   const { data, width, height } = (map?.image ?? {}) as { data?: ArrayLike<number>; width: number; height: number };
   const [pos, uv, index] = [mesh?.geometry.getAttribute('position'), mesh?.geometry.getAttribute('uv'), mesh?.geometry.index];
@@ -174,7 +177,9 @@ function paintedIn(mesh: THREE.Mesh | undefined): number | undefined {
     const area = b.fromBufferAttribute(pos, q).sub(a.fromBufferAttribute(pos, p)).cross(c.fromBufferAttribute(pos, r).sub(a)).length();
     const [u, v] = [(uv.getX(p) + uv.getX(q) + uv.getX(r)) / 3, (uv.getY(p) + uv.getY(q) + uv.getY(r)) / 3];
     const at = 4 * (Math.min(height - 1, Math.max(0, Math.floor(v * height))) * width + Math.min(width - 1, Math.max(0, Math.floor(u * width))));
-    sum += ((0.299 * data[at] + 0.587 * data[at + 1] + 0.114 * data[at + 2]) / 255) * area;
+    const painted: Rgb = [data[at] / 255, data[at + 1] / 255, data[at + 2] / 255];
+    const [red, green, blue] = skin?.tint?.(painted) ?? painted;
+    sum += (0.299 * red + 0.587 * green + 0.114 * blue) * area;
     all += area;
   }
   return all > 0 ? sum / all : undefined;
@@ -191,7 +196,7 @@ export function person(id: string, frame: 'bust' | 'face' = 'bust'): Exhibit {
   if (!x) {
     const f = npcFigure(id);
     pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time: 0, flinch: 0, rollYaw: 0 });
-    const painted = paintedIn(f.skin?.mesh);
+    const painted = paintedIn(f.skin);
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE.companion / painted, 0.5, 1.3) : 1);
     const [below, above] = PORTRAITS[frame];
     const half = (below + above) / 2;
@@ -210,7 +215,7 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   let p = people.get(key);
   if (!p) {
     const f = who === 'companion' ? companionFigure() : investigator();
-    const painted = paintedIn(f.skin?.mesh);
+    const painted = paintedIn(f.skin);
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
     const [low, high] = FRAMES[frame];
     const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: 0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));

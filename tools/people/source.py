@@ -12,7 +12,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / 'build'
 CREATURES = HERE.parent / 'creatures'
-sys.path.insert(0, str(CREATURES))
+sys.path.append(str(CREATURES))  # (after this folder: both have a lids.py)
 import tripo
 
 
@@ -47,7 +47,8 @@ class Source(tripo.Body):
         self.UV[:, :, 1] = 1 - self.UV[:, :, 1]
         tex = glb['materials'][prim['material']]['pbrMetallicRoughness']['baseColorTexture']['index']
         image = glb['images'][glb['textures'][tex]['source']]
-        self.tex = np.asarray(Image.open(io.BytesIO(view(image['bufferView']))).convert('RGB'))
+        self.picture = bytes(view(image['bufferView']))  # (its texture as it was downloaded)
+        self.tex = np.asarray(Image.open(io.BytesIO(self.picture)).convert('RGB'))
         self._tree = self._tris = None
 
 

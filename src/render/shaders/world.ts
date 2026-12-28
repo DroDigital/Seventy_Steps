@@ -1,4 +1,4 @@
-import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
+import { FIGURE_SKIN_PLACE, FIGURE_SKIN_VERT, FIGURE_TINT_GLSL, PLAYER_EYES_FRAG, UNDER_COAT_PLACE } from './figureSkin';
 /**
  * World material GLSL (spec §2): Gouraud vertex lighting (ambient, moon, glow), the player's lantern
  * and the world's nearest lamps per pixel with a smooth falloff, PS1 vertex snapping, affine texture wobble (uv·w passed through,
@@ -409,8 +409,7 @@ FROM_VERTEX float vCard;
 #endif
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
-${PLAYER_SHADE_FRAG}
-${LAMPS_GLSL}
+${PLAYER_SHADE_FRAG}${FIGURE_TINT_GLSL}${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${NOISE_GLSL}
 ${SHADOW_GLSL}
@@ -672,6 +671,9 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   vec3 tex = sampleMap(uMap, baseUv, gx, gy, uReliefSlot[0], reliefKey, rel, relH);
   if (reliefK > 0.0) relMean = reliefMean(uReliefSlot[0]);
   relPool = uReliefSlot[0].w;
+#endif
+#ifdef FIGURE_TINT
+  tex = figureTint(uMap3, tex); // (its table comes where the ground has its patches' texture, which no body has)
 #endif
 #ifdef FIGURE_LIT
   tex = plainMetal(tex);

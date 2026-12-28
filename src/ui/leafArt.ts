@@ -13,7 +13,7 @@ import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
-import { canShow, paint } from '../render/showcase';
+import { canShow, dressed, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, person, showpiece, standing, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
@@ -167,7 +167,8 @@ export function showArt(host: HTMLElement, a: LeafArt | undefined): void {
   shown.set(host, { key, now });
 }
 
-const stills = new Map<string, HTMLCanvasElement>();
+interface Still { canvas: HTMLCanvasElement; copies: HTMLCanvasElement[] | null } // its copies so far, while it is to be painted anew
+const stills = new Map<string, Still>();
 const LONG = new Set<string>([...Object.keys(WEAPONS), 'gun', 'reagent']);
 const ICON = 46;
 
@@ -186,23 +187,36 @@ export function icon(id: string, dark = false, size = ICON): HTMLElement {
   return stillOf(`${id}|${dark}`, () => showpiece(id), w, h, dark);
 }
 
-/** A picture of a thing in the round, `w` by `h` layout pixels, painted once and stamped wherever it is asked for. */
+/** A picture of a thing in the round, `w` by `h` layout pixels, painted once and stamped wherever it is asked for: someone first in the small picture of them that is at hand, and anew when their whole one is. */
 function stillOf(name: string, of: () => Exhibit, w: number, h: number, dark = false): HTMLCanvasElement {
   const [width, height] = [Math.round(w * sharpness()), Math.round(h * sharpness())];
   const key = `${name}|${width}|${height}`;
   let still = stills.get(key);
   if (!still) {
-    still = Object.assign(document.createElement('canvas'), { width, height });
-    const ctx = still.getContext('2d')!;
-    paint(ctx, of(), width, height, 0, 0);
-    if (dark) shade(ctx, width, height);
-    stills.set(key, still);
+    stills.set(key, (still = { canvas: Object.assign(document.createElement('canvas'), { width, height }), copies: [] }));
+    paintStill(still, of(), dark);
   }
   const copy = document.createElement('canvas');
-  Object.assign(copy, { width: still.width, height: still.height, className: 'icon' });
+  Object.assign(copy, { width, height, className: 'icon' });
   copy.style.cssText = `width:${w}px;height:${h}px`;
-  copy.getContext('2d')?.drawImage(still, 0, 0);
+  copy.getContext('2d')?.drawImage(still.canvas, 0, 0);
+  still.copies?.push(copy);
   return copy;
+}
+
+function paintStill(still: Still, x: Exhibit, dark: boolean): void {
+  const { width, height } = still.canvas;
+  const ctx = still.canvas.getContext('2d')!;
+  paint(ctx, x, width, height, 0, 0);
+  const whole = dressed();
+  if (dark) shade(ctx, width, height);
+  for (const copy of still.copies!) {
+    const on = copy.getContext('2d');
+    on?.clearRect(0, 0, width, height);
+    on?.drawImage(still.canvas, 0, 0);
+  }
+  if (whole) void whole.then(() => paintStill(still, x, dark));
+  else still.copies = null;
 }
 
 /** Someone's face, small, before what they have asked. */
