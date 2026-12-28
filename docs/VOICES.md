@@ -34,6 +34,7 @@ All 400 authored lines of the people have recordings, the demo's three too, requ
 | `data/speechLines.ts` | every line said aloud, gathered (`speechLines()`, and the demo's own `demoLines()`); `spokenFor`: how long a caption is held |
 | `render/audio/throughDoor.ts` | what a door does to a voice (`door: true` in the cast) |
 | `tools/voices/doors.json`, `tools/voice_lines.py` | the twenty-one designs, and the tool that asks for a new line of one and cuts a take of several |
+| `tools/voices/people.json` | the designs of the people at the signs whose voices were made anew (Zadok, 28 December 2026): description, seed, preview |
 | `data/speechCast.ts` | who speaks in which voice, and how the game plays it |
 | `render/audio/speech.ts` | the player: `public/voice/index.json` once, a recording fetched and decoded when its line is first said (a talk's next five are fetched ahead, a horror's two on first sight or engagement), ten decoded ones kept, one voice at a time (the next cuts off the last in 0.14 s), the cast's playback rate (lowers and slows a great voice) and echo |
 | `render/audio/engine.ts`, `gameAudio.ts` | the speech bus (before the limiter, after the sanity shaper and the muffle, so a failing mind does not smear the voices; `AUDIO.speech`, a make-up gain of 1.5); the `Said`, `Silenced` and `Talked` events |
@@ -94,7 +95,7 @@ the game's, applied at playback, so a recast does not need them again.
 | `npc:gilman` | Will - Relaxed Optimist (premade) | `bIHbv24MWmeRgasZH58o` | — |
 | `npc:morgan` | Josef Hammer - Deep & Expressive (library; the author's pick after auditioning it against Julian and Jay Anderson) | `AFtA63zAzQAlNDuzSRKy` | clips as recorded, ~105 Hz (round 45). Its licence was not readable through the tools: confirm it, and its notice period, on its library page |
 | `npc:kuranes` | Kuranes (designed) | `bY8puK6S3RGlr0wikENe` | — |
-| `npc:zadok` | Zadok Allen (designed) | `oS1Ldc1OhmULV32wNtyv` | — |
+| `npc:zadok` | Zadok Allen (designed anew, 28 December 2026) | `OLKOeJrnXGpZzBU9CCIu` | — |
 | `npc:wilmarth` | Roger - Laid-Back, Casual, Resonant (premade) | `CwhRBWXzGAHq8TQ4Fs17` | — |
 | `npc:willett` | Brian - Deep, Resonant and Comforting (premade) | `nPczCjzI2devNBz1zQrb` | — |
 | `npc:curtis` | Callum - Husky Trickster (premade) | `N2lVS1w4EtoT3dr4eOWO` | — |
@@ -264,6 +265,12 @@ better, and one (`npc-gilman-155qy3l`) says "She's in the garret" for "She is in
 
 **Peaslee's clips are treated** (round 42; `tools/voice_process.py`, made 14 October 2026 because the round left no script): a take is played at 0.91 (his pitch and pace fall), sped by WSOLA (x1.26: about 12% brisker than the take), every silence over 0.4 s cut to 0.22 s (`--hold START:LEN` keeps one), levelled to a peak of 0.87 and written at 56 kbit/s mono. The numbers were fitted, not recovered: run on the unprocessed take of a line still in the history (698a0e2) they give the clip that shipped, to the same length, its pauses within 0.1 s and its spectrum within 0.3 dB a band to 6.4 kHz. **To make a Peaslee line again, run the take through it** before it goes into `public/voice`: a raw take is a different, higher and slower, voice.
 
+**28 December 2026 (Zadok without the telephone).** The author heard him "like its coming from an old radio or telephone". Nothing in the game did that to him: his voice itself was designed so, and every clip of it ended at some 3.4 kHz with next to nothing under
+300 Hz, which is a telephone's band (the share of his sound between 5.5 and 8 kHz lay 35 to 53 dB under his middle; it lies 10 to 21 dB under it now). A clone of him kept the band, so he was designed again, in Voice Design (`eleven_ttv_v4`), from the same man:
+ninety-six, cracked, wheezing, loose with whiskey, New England. Of the previews the one nearest to the old voice was kept, compared inside the telephone's band only (0.64 by a speaker model, where two different people come to 0.15 to 0.4). His nine lines are said word for
+word as they were, one take each (`eleven_v4`, 633 credits), levelled to the old ones; a whisper that was softer than the sea is lifted 3 dB. Read back by machine, every word is right but one name no machine knows (Y'ha-nthlei). His description, seed and preview are in
+`tools/voices/people.json`. **Not heard here:** whether he is still the Zadok one knew is the author's to say.
+
 The takes were made on 1 October 2026 on a Creator plan; v4 then cost no credits.
 
 - Every file is an MP3 of 3.4 to 20.7 seconds (23.6 minutes in all) and at most 350 KB (25.7 MB in all); its
@@ -291,7 +298,7 @@ failed take from the free plan, a transcription node):
 | Gilman | https://elevenlabs.io/app/flows/i7qeWNwDSuXuJIcXHnpx |
 | Morgan | https://elevenlabs.io/app/flows/WyzCqqSa5kd4vnsoN4qK |
 | Kuranes | https://elevenlabs.io/app/flows/0Jj6WIeAKV52w3MwMK3o |
-| Zadok | https://elevenlabs.io/app/flows/IAH3scJorZ5JL0RpNfzs |
+| Zadok | https://elevenlabs.io/app/flows/7XCVhnhl6ZAZsVqw2r1e (until 28 December 2026: https://elevenlabs.io/app/flows/IAH3scJorZ5JL0RpNfzs) |
 | Wilmarth | https://elevenlabs.io/app/flows/daiFFCALezrPVstxAD5R |
 | Willett | https://elevenlabs.io/app/flows/fGCpd3EC5aqNpuo8fOPw |
 | Curtis | https://elevenlabs.io/app/flows/Rox5Daq6zOrf9t72VRFE |

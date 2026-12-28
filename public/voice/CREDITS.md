@@ -14,7 +14,7 @@ cannot be read from here: Dr. Francis Morgan's (*Josef Hammer*). What each says,
 
 The twenty-one people behind the lit doors (Señora Herrero to the priest of Ilarnek) have a voice each that was designed for them
 for this game, and their lines were recorded in Voice Design itself (`eleven_ttv_v4`, 28 December 2026): each voice's description
-and seed are in `tools/voices/doors.json`.
+and seed are in `tools/voices/doors.json`. Zadok Allen's voice was designed again on the same day, for the first had the sound of a telephone in it: `tools/voices/people.json`.
 
 A file is named by who says the line and a hash of its words (`src/data/speech.ts`, `clipOf`), so a line
 whose words change needs a new recording, and one whose capitals or marks change does not.

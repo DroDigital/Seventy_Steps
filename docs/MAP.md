@@ -887,7 +887,7 @@ New work adds its line here, not to CLAUDE.md.
   on their doors and by the things to fetch), `render/shutPane.ts` (the curtained window and the dimness in it; `SHUT_PANE`, the GLSL and its twin), `render/shutInLife.ts` (what the dimness does as somebody comes),
   `render/doorShown.ts` (`theirDoor`: their door in the menus, where another would have a portrait), `render/showLay.ts` (`layAt`: a shown thing's texture laid by its faces); heard: `RAPS` in `data/doorSounds.ts`,
   `render/audio/throughDoor.ts` (a voice through the wood). Pictures: `tools/door_shots.mjs`, `tools/poi_studio.mjs --doors`. Their voices: `through` in `data/speechCast.ts`, `tools/voices/doors.json` (each one's design,
-  and every take as it was asked for), `tools/voice_lines.py` (new lines in them, and a take cut into its lines; docs/VOICES.md).
+  and every take as it was asked for), `tools/voice_lines.py` (new lines in them, and a take cut into its lines; docs/VOICES.md). `tools/voices/people.json`: the designs of those at the signs whose voices were made anew (Zadok Allen).
 - 2026-12-27, the things to fetch, modelled: `render/errandCurios.ts` (`errandForm`; `live`, those not quite still), `render/errandFigures.ts` (as one lies in the world, in its ring of chalk), made with `render/curioKit.ts` (parts,
   metals and forms, out of `render/curios.ts`) and `render/carve.ts` (small sculptures in code, coloured) over `render/carveShape.ts` (the solids, melted together, cut and drawn as one skin: numbers alone). Laid by `world/poiPlan.ts`
   (`PoiSite.errand`), looked up by `world/poiSites.ts`. Since 2026-12-28 where one lies is chosen by `world/errandSpots.ts` (`ERRAND_SPOT`: even ground, off the boards, clear of foes, seen from the sides one comes from), its sign
