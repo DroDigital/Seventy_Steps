@@ -6,7 +6,7 @@
  *    so a walk passes from clear air into a bank and out again;
  *  - a ceiling: a deck of cloud hung over the land at a height of its own, that the tops of trees, steeples
  *    and the hills climb into, and that hides the sky's lower reaches. Its underside is dark.
- * Neither is under a roof, nor (but faintly) in a horror's court: a fight is kept readable (FORMATION.court).
+ * Neither is under a roof, nor (but faintly) where a horror is fought under the sky, in a court or a hall without a roof: a fight is kept readable (FORMATION.court).
  * The Outer Dark has banks but no ceiling: the cosmos it is under (render/skyCosmos.ts) stays seen.
  */
 

@@ -22,6 +22,7 @@ import type { Particles } from './particles';
 import { oilSmoke } from './poolFire';
 import { ball, beam, dart, eye, grate, nozzle, pendulum, plate, slab, slot, spikes, vent } from './trapShapes';
 import { wayLook } from './wayFx';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 export interface TrapViews {
@@ -50,6 +51,7 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
   const halos = createHalos(32, 0.5);
   scene.add(halos.mesh);
   const stone = createWorldMaterial({ texture: 'hewn', seed: 11, vertexColors: true, vary: 0.3 });
+  const cut = (geo: THREE.BufferGeometry): THREE.Mesh => casting(new THREE.Mesh(geo, stone));
   const shine = (): THREE.ShaderMaterial => createWorldMaterial({ texture: 'cloth', seed: 5, vertexColors: true, emissive: 0.3 });
   const dartGeo = dart();
   let built: TrapRun | null = null;
@@ -82,15 +84,15 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
     root.position.set(p.at.x, p.at.y, p.at.z);
     switch (p.kind) {
       case 'spikes': {
-        root.add(new THREE.Mesh(grate(TRAP.spikes.half), stone));
-        v.moving = new THREE.Mesh(spikes(TRAP.spikes.half), stone);
+        root.add(cut(grate(TRAP.spikes.half)));
+        v.moving = cut(spikes(TRAP.spikes.half));
         root.add(v.moving);
         break;
       }
       case 'darts':
       case 'boulder': {
         const pl = plate(p.kind === 'darts' ? 1 : 2);
-        root.add(new THREE.Mesh(pl.stone, stone), lit(pl.sign));
+        root.add(cut(pl.stone), lit(pl.sign));
         const mouth = new THREE.Group();
         mouth.position.set(p.from!.x - p.at.x, p.from!.y - p.at.y, p.from!.z - p.at.z);
         mouth.rotation.y = yawOf(p.to!.x - p.from!.x, p.to!.z - p.from!.z);
@@ -98,15 +100,15 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
           const s = slot();
           mouth.position.x -= Math.sin(mouth.rotation.y) * 0.32; // (set into the wall the mouth looks out of)
           mouth.position.z -= Math.cos(mouth.rotation.y) * 0.32;
-          mouth.add(new THREE.Mesh(s.head, stone), new THREE.Mesh(tint(s.mouth, hue), v.glow!));
+          mouth.add(cut(s.head), new THREE.Mesh(tint(s.mouth, hue), v.glow!));
           for (let i = 0; i < TRAP.darts.volley; i++) {
-            const d = new THREE.Mesh(dartGeo, stone);
+            const d = cut(dartGeo);
             d.visible = false;
             v.darts.push(d);
             root.add(d);
           }
         } else {
-          v.moving = new THREE.Mesh(ball(TRAP.boulder.radius), stone);
+          v.moving = cut(ball(TRAP.boulder.radius));
           v.moving.visible = false;
           root.add(v.moving);
         }
@@ -116,14 +118,14 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
       case 'blades': {
         const len = Math.max(1.6, p.top - p.at.y - 1.1);
         const swing = new THREE.Vector3(p.to!.x - p.from!.x, 0, p.to!.z - p.from!.z).normalize();
-        const bar = new THREE.Mesh(beam(3.4), stone);
+        const bar = cut(beam(3.4));
         bar.position.set(0, p.top - p.at.y, 0);
         bar.rotation.y = Math.atan2(-swing.x, -swing.z); // along the hinge, square to the swing: the beam its pivot hangs from
         const pivot = new THREE.Group();
         pivot.position.set(0, p.top - p.at.y - 0.1, 0);
         pivot.rotation.order = 'YXZ';
         pivot.rotation.y = Math.atan2(-swing.z, swing.x); // its local x along the swing
-        pivot.add(new THREE.Mesh(pendulum(len), stone));
+        pivot.add(cut(pendulum(len)));
         pivot.userData.len = len;
         root.add(bar, pivot);
         v.moving = pivot;
@@ -138,16 +140,16 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
         mouth.position.z -= Math.cos(mouth.rotation.y) * JET.mouth;
         v.glow = shine();
         own.push(v.glow);
-        mouth.add(new THREE.Mesh(n.body, stone), new THREE.Mesh(n.throat, v.glow));
+        mouth.add(cut(n.body), new THREE.Mesh(n.throat, v.glow));
         root.add(mouth);
         break;
       }
       case 'crusher': {
         const s = slab(TRAP.crusher.half);
-        const slabMesh = new THREE.Mesh(s.stone, stone);
+        const slabMesh = cut(s.stone);
         v.moving = slabMesh;
         v.chains = [-1, 1].flatMap((a) => [-1, 1].map((b) => {
-          const c = new THREE.Mesh(s.chain, stone);
+          const c = cut(s.chain);
           c.position.set(a * TRAP.crusher.half * 0.7, 0, b * TRAP.crusher.half * 0.7);
           root.add(c);
           return c;
@@ -161,7 +163,7 @@ export function createTrapViews(scene: THREE.Scene, g: Game, particles: Particle
       case 'watcher': {
         const e = eye();
         const ball = new THREE.Group();
-        ball.add(new THREE.Mesh(e.white, stone), lit(e.iris));
+        ball.add(cut(e.white), lit(e.iris));
         v.moving = ball;
         root.add(ball);
         break;

@@ -10,6 +10,7 @@ import { dread } from './finaleDread';
 import { attachGrowth, type Growth } from './finaleGrowth';
 import { investigator } from './investigator';
 import { rotateHue } from './palette';
+import { castParts, castSkin } from './personCast';
 
 export interface TallMan {
   root: THREE.Group;
@@ -37,6 +38,8 @@ export function tallMan(): TallMan {
     if (o instanceof THREE.Mesh && o.material !== fitted) hue(o);
   });
   const growth = attachGrowth(f);
+  castParts(f, false);
+  if (f.skin) castSkin(f.skin, () => f.root.visible, false);
   return {
     root: f.root,
     writhe: (time, grown) => {

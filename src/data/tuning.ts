@@ -102,6 +102,7 @@ export const LANTERN = {
     reach: 0.7, // share of the current range, including the lens and supernatural darkness
     ease: 4, // per second, across thresholds and between pools of light
   },
+  court: 0.45, // and in the open, in a horror's court, where that court's great lights light the way (2026-12-27: it burnt whole on top of them, and the ground at the investigator's feet outshone the horror)
   range: 8.5, // metres: the light fades smoothly to nothing here (no hard edge) (round 58: 11)
   decay: 0.12, // inverse-square falloff, per m², so the pool is brightest at the player
   facing: 0.5, // weight of N·L: surfaces turned away keep 1 - facing of the light

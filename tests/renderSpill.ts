@@ -22,9 +22,7 @@ export function renderSpill(): Spilled {
   const pipe = createPipeline(document.body);
   const { width: w, height: h } = pipe.shot();
   const u = pipe.post.uniforms;
-  u.uVig.value = 0; // (the light alone: no dark corners, no creases)
-  u.uAo.value.set(0, 0, 0);
-  u.uGi.value.set(0, 0);
+  u.uVig.value = 0; // (the light alone: no dark corners, and the ground is flat, so the grounding leaves it as it is: groundedWebGL.test.ts)
   u.uGamma.value = 1;
   u.uRes.value.set(w, h);
   const n = (v: readonly number[]): string => `vec3(${v.map((x) => x.toFixed(4)).join(', ')})`;

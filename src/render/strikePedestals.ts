@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Game } from '../systems/components';
 import type { Rgb } from './palette';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 export const PEDESTALS = {
@@ -77,7 +78,7 @@ export function createStrikePedestals(scene: THREE.Scene, g: Game): StrikePedest
     if (idle || meshes.length >= PEDESTALS.pool) return idle;
     geometry ??= pedestalGeometry();
     material ??= createWorldMaterial({ texture: 'rock', uvScale: [2, 1], vertexColors: true, seed: 23 });
-    const m = new THREE.Mesh(geometry, material);
+    const m = casting(new THREE.Mesh(geometry, material));
     m.frustumCulled = false;
     m.visible = false;
     scene.add(m);

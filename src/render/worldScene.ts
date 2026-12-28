@@ -17,7 +17,7 @@ import { worldLayout } from '../world/placements';
 import { chunkSpan, streamDiff } from '../world/streaming';
 import { chunkKey, chunkOf, keyChunk, type Rect } from '../world/worldMap';
 import { chimneyTops } from './chimneys';
-import { colliderShadowMesh } from './colliderShadow';
+import { colliderMesh } from './colliderMesh';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { baseCoverJob, mergeCover } from './baseCover';
 import { dungeonContactsNear } from '../world/dungeonContacts';
@@ -119,7 +119,11 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
       add(list, mesh);
     };
     yield* terrainJob(cx, cz, solid);
-    solid(colliderShadowMesh(content.colliders));
+    const plain = colliderMesh(content.colliders); // never drawn, and nothing's shadow since 2026-12-27: what a fallen thing comes to rest on (render/debris.ts)
+    if (plain) {
+      debrisSurfaces.add(plain.geometry);
+      list.push(plain);
+    }
     yield;
     const realm = content.region ?? content.coast; // (2026-12-22: what grows and lies on the land goes on over its coast)
     if (!realm) return;

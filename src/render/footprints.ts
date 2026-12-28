@@ -1,6 +1,6 @@
 /**
  * Footprints (round 80): flat prints on the ground, one instanced batch of 128 quads that the ground keeps and then lets go. A print is a
- * dark (or, at its lip, pale) film laid over the ground drawn beneath, lit as the particles are (the ambient, the moon and the lantern), so it
+ * dark (or, at its lip, pale) film laid over the ground drawn beneath, lit by the ambient, the moon and the lantern where they reach it, so it
  * is as dark by night as the land it lies on and keeps its shape in the lantern's glare: snow takes a dark print with a pale lip, mud a
  * near-black wet one with a gleam on its far wall, sand a shallow one. Its fade is ordered-dithered like the shadows' and the fog's, and it
  * follows the three heights it is laid on. Render only; what lays them is render/atm/steps.ts.
@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import { STEPS } from '../data/bodyTuning';
 import type { Laid } from './footprintPlan';
-import { LANTERN_GLSL } from './shaders/world';
+import { LANTERN_GLSL } from './shaders/common';
+import { FILM_LIGHT_GLSL } from './shaders/shadow';
 import { worldUniforms } from './worldMaterial';
 
 const VERT = /* glsl */ `
@@ -17,20 +18,19 @@ uniform vec2 uRes;
 uniform float uSnap;
 uniform float uFogNear;
 uniform float uFogFar;
-uniform vec3 uAmbient;
-uniform vec3 uLightColor;
 attribute vec4 aPrint; // look, shape (0 a boot, 1 bare), strength, side
 varying vec2 vP;
 varying vec4 vPrint;
 varying vec3 vLight;
 varying float vFog;
 ${LANTERN_GLSL}
+${FILM_LIGHT_GLSL}
 void main() {
   vP = vec2(position.x * aPrint.w, position.z);
   vPrint = aPrint;
   vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
   vec4 vp = viewMatrix * wp;
-  vLight = uAmbient + (uLightColor + uLanternColor * lanternAt(uLanternPos - wp.xyz)) * 0.8;
+  vLight = filmLight((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, normalize(mat3(instanceMatrix) * vec3(0.0, 1.0, 0.0)), 0.8); // (the whole print by its middle)
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   vec4 clip = projectionMatrix * vp;
   if (uSnap > 0.0 && clip.w > 0.0) {

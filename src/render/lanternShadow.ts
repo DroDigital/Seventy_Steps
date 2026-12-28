@@ -1,16 +1,16 @@
 /**
  * The lantern's shadows (round 34): a pillar, a wall's end, a trunk or a house throws the lantern's light back, and what
  * stands behind it is left in the dark, in a dungeon and under the open night alike. One depth map is drawn each frame from
- * the investigator's chest, in the way the camera looks, of the solid things about them (render/colliderShadow.ts: what the
- * simulation already holds as a collider, on the LANTERN_CASTER layer, drawn by its far faces so that the face a room shows
- * is never in its own shadow); the world and sprite shaders (shaders/shadow.ts) take what stands behind one of them out of
- * the lantern's share of the light. The world's lamps and the moon are not shadowed here. Render only.
+ * the investigator's chest, in the way the camera looks, of the things about them in their own shapes (render/casterScene.ts; till
+ * 2026-12-27 of the plain blocks a body walks into, so a table threw a crate's shadow and began it a hand's breadth from its foot);
+ * the world and sprite shaders (shaders/shadow.ts) take what stands behind one of them out of the lantern's share of the light.
+ * The lamps' shadows are render/lampShadows.ts's, the moon's render/moonShadow.ts's. Render only.
  */
 
 import * as THREE from 'three';
 import { LANTERN_SHADOW } from '../data/fxTuning';
 import { LANTERN } from '../data/tuning';
-import { INSTANCED_POSITION, LANTERN_CASTER } from './colliderShadow';
+import { LANTERN_CASTER, SOLID } from './casterScene';
 import { castSilhouettes } from './silhouetteCasters';
 import { worldUniforms } from './worldMaterial';
 
@@ -20,13 +20,6 @@ export interface LanternShadow {
   /** Draws the map from `from` (the investigator's feet) in the way `camera` looks (before the world is), and tells the shaders whether to use it. */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, from: { x: number; y: number; z: number }): void;
 }
-
-export const FAR_SIDE = new THREE.ShaderMaterial({
-  vertexShader: INSTANCED_POSITION, // (whatever is instanced and stands on a caster layer: the creatures are not, since round 94 they cast from a scene of their own: render/silhouetteCasters.ts)
-  fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
-  side: THREE.BackSide,
-  colorWrite: false,
-});
 
 export function createLanternShadow(): LanternShadow {
   const { size, fov, near, reach, height, bias, offset } = LANTERN_SHADOW;
@@ -61,7 +54,7 @@ export function createLanternShadow(): LanternShadow {
       lens.updateMatrixWorld(true);
       u.uLShadowMat.value.multiplyMatrices(lens.projectionMatrix, lens.matrixWorldInverse); // (round 116: for the mist, shaders/fogLantern.ts)
       const [was, material] = [renderer.getRenderTarget(), scene.overrideMaterial];
-      scene.overrideMaterial = FAR_SIDE;
+      scene.overrideMaterial = SOLID;
       renderer.setRenderTarget(target);
       renderer.render(scene, lens);
       scene.overrideMaterial = material;

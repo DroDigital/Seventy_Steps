@@ -1,34 +1,18 @@
 /**
- * What stands in the way of the lantern (round 34): every wall, pillar, trunk and stone a chunk holds is a collider the
- * simulation already knows, a closed solid, so the shape of what blocks light is built from them: boxes, turned boxes and
- * eight-sided prisms for the round ones, merged into one mesh a chunk that only the lantern's map sees
- * (render/lanternShadow.ts). Closed solids are drawn by their far faces into the map, so the surface a wall shows the room
- * is never in its own shadow. Render only.
+ * What a chunk holds that a body walks into, as one mesh of closed solids: every wall, pillar, trunk and stone is a collider the
+ * simulation already knows, a box, a turned box or, for the round ones, an eight-sided prism. Nobody sees it: a thing broken off comes to rest on it
+ * (render/debris.ts). From round 34 to 2026-12-27 it was what threw the lantern's and the lamps' shadows as well, so a table threw a block's
+ * and a chair none; the true shapes do now (render/casterScene.ts). Render only.
  */
 
 import * as THREE from 'three';
-import type { V3 } from '../core/geom';
 import type { Collider } from '../world/colliders';
 
-/** The vertex shader of the shadow passes' own materials: a body's position in the light's clip, and, for an instanced mesh, by its instance's matrix. */
-export const INSTANCED_POSITION = /* glsl */ `
-void main() {
-  vec4 p = vec4(position, 1.0);
-#ifdef USE_INSTANCING
-  p = instanceMatrix * p;
-#endif
-  gl_Position = projectionMatrix * modelViewMatrix * p;
-}
-`;
-
-/** The layer these meshes are on: the lantern's camera sees it, the investigator's does not. */
-export const LANTERN_CASTER = 2;
-
 const SIDES = 8; // of the prism a round thing is
-const HIDDEN = new THREE.MeshBasicMaterial(); // never drawn by the investigator's camera (layer 2 alone); the lantern's pass draws it with its own
+const UNDRAWN = new THREE.MeshBasicMaterial();
 
 // Corners 0-3 are the bottom's (x0 z0, x1 z0, x1 z1, x0 z1), 4-7 the top's over them; each triangle is wound to look out of the solid
-// (tests/lanternShadow.test.ts checks every one), which is what makes the far faces the ones the lantern's map is drawn from.
+// (tests/colliderMesh.test.ts checks every one).
 const BOX_FACES: readonly (readonly [number, number, number])[] = [
   [0, 1, 2], [0, 2, 3], // bottom
   [4, 6, 5], [4, 7, 6], // top
@@ -60,20 +44,12 @@ export function solidOf(c: Collider): { corners: number[]; faces: number[] } {
   return { corners, faces };
 }
 
-/** How far a collider's solid reaches from a point along a direction (a unit vector), metres. */
-export function reachAlong(c: Collider, from: V3, dir: V3): number {
-  const { corners } = solidOf(c);
-  let most = 0;
-  for (let i = 0; i < corners.length; i += 3) most = Math.max(most, (corners[i]! - from.x) * dir.x + (corners[i + 1]! - from.y) * dir.y + (corners[i + 2]! - from.z) * dir.z);
-  return most;
-}
-
-/** One mesh of the solids of `colliders`, for the lantern's map alone; null when there are none. */
-export function colliderShadowMesh(colliders: readonly Collider[]): THREE.Mesh | null {
+/** One mesh of the solids of `colliders`; null when there are none. */
+export function colliderMesh(colliders: readonly Collider[]): THREE.Mesh | null {
   if (!colliders.length) return null;
   const [positions, indices]: [number[], number[]] = [[], []];
   for (const c of colliders) {
-    if (c.lightPass) continue; // a lantern's closed movement proxy must not seal its flame inside an opaque solid
+    if (c.lightPass) continue; // (a lamp's closed block, for bodies alone: nothing rests on its glass)
     const { corners, faces } = solidOf(c);
     const base = positions.length / 3;
     positions.push(...corners);
@@ -83,7 +59,5 @@ export function colliderShadowMesh(colliders: readonly Collider[]): THREE.Mesh |
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setIndex(indices);
-  const mesh = new THREE.Mesh(geo, HIDDEN);
-  mesh.layers.set(LANTERN_CASTER);
-  return mesh;
+  return new THREE.Mesh(geo, UNDRAWN);
 }

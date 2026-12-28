@@ -10,6 +10,7 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { casting } from './moonShadow';
 import { SHOT_FRAG, SHOT_VERT } from './shaders/shotMatter';
 import { bodyOf } from './shotBodies';
 import { shotLook } from './shotLook';
@@ -52,7 +53,7 @@ export function createFallenJavelins(scene: THREE.Scene, g: Game): FallenJavelin
     const geo = bodyOf('javelin');
     geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(J.pool), 1));
     const material = new THREE.ShaderMaterial({ uniforms: { ...worldUniforms }, vertexShader: SHOT_VERT, fragmentShader: SHOT_FRAG, side: THREE.DoubleSide });
-    const made = new THREE.InstancedMesh(geo, material, J.pool);
+    const made = casting(new THREE.InstancedMesh(geo, material, J.pool));
     made.frustumCulled = false;
     made.count = 0;
     made.setColorAt(0, new THREE.Color(1, 1, 1));

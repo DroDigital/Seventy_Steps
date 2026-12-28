@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { LIGHTS } from '../src/data/tuning';
-import { colliderShadowMesh } from '../src/render/colliderShadow';
+import { colliderMesh } from '../src/render/colliderMesh';
 import { clearOf, createLightSight, type Sighted } from '../src/render/lightSight';
 import { setPiece } from '../src/world/arenaSet';
 import { raycast, resolveCapsule, type Collider, type CollisionWorld } from '../src/world/colliders';
@@ -30,10 +30,10 @@ describe('lantern cages transmit light while retaining their movement colliders'
       const pos = { x: 0, y: 0, z: 0 };
       resolveCapsule(w, pos, 0.2, 1.7);
       expect(Math.hypot(pos.x, pos.z)).toBeGreaterThan(0.2);
-      expect(colliderShadowMesh([collider])).toBeNull(); // no sealed shadow volume around the lamp
-      const shadow = colliderShadowMesh([collider, wall]);
-      expect(shadow).not.toBeNull();
-      shadow!.geometry.dispose();
+      expect(colliderMesh([collider])).toBeNull(); // nothing comes to rest on its glass
+      const solid = colliderMesh([collider, wall]);
+      expect(solid).not.toBeNull();
+      solid!.geometry.dispose();
       expect(clearOf(world([collider, wall], streamed), { x: 0, y: 1.7, z: 5 }, flame, LIGHTS.sight.pull, LIGHTS.sight.lift)).toBe(false);
     }
   });

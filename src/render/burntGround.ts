@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { HDR } from '../data/fxTuning';
 import { BODY_FROM, FLAME_HIDES_GLSL, FLAME_RAMP_GLSL, flameRampValues, HUE_ORDER, type FlameHue } from './flameRamp';
 import { FLAME_MARK } from './flames';
+import { LAYERS } from './groundLayers';
 import { NOISE_GLSL } from './shaders/common';
 import { LIGHT_KEEP_GLSL } from './shaders/lightKeep';
 import { TONE_GLSL } from './shaders/tone';
@@ -142,7 +143,7 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
     geo.setIndex(index);
     const both = {
       uniforms: { ...shared, uMark: { value: new THREE.Vector4() }, uHeat: { value: new THREE.Vector3() } }, vertexShader: VERT,
-      transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8,
+      transparent: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8,
     } as const;
     // (its light is added, its soot takes from what is under it, and the surface's own tag stays: a wet floor is wet round it; what glows is tagged after it)
     const material = new THREE.ShaderMaterial({ ...both, fragmentShader: FRAG, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
@@ -150,8 +151,8 @@ export function createBurntGround(scene: THREE.Scene, ground: (x: number, z: num
     const mesh = new THREE.Mesh(geo, material);
     const stamp = new THREE.Mesh(geo, mark);
     mesh.frustumCulled = stamp.frustumCulled = false;
-    mesh.renderOrder = 1; // (under every flame)
-    stamp.renderOrder = 1.1;
+    mesh.renderOrder = LAYERS.burnt; // (under every flame, and under the marks of coming blows)
+    stamp.renderOrder = LAYERS.burning;
     mesh.name = 'burnt';
     mesh.add(stamp);
     return mesh;
