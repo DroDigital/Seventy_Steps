@@ -38,6 +38,8 @@ const STATES = {
   buildup: { scene: 'sign', hold: { hp: 0.6, st: 0.6, san: 60, oil: 3, gaze: 0.6, petrify: 0.35 } },
   salt: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper' } },
   saltKnown: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 4, salts: { copper: 0, verdigris: 2, potash: 0 }, salt: 'verdigris', known: ['verdigris'] } },
+  loot: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 3, rounds: 15, echoes: 1240, insight: 6 }, events: [['LootRefused', { item: 'oil' }], ['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'rounds', n: 3, worth: 0 }], ['Looted', { item: 'gold', n: 1, worth: 60 }], ['Echoes', { change: 'earned', amount: 60, total: 1240, on: 'foe' }], ['Looted', { item: 'leaf', n: 1, worth: 0 }]], wait: 500 },
+  lootSalts: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper', echoes: 1240, insight: 6 }, events: [['Looted', { item: 'copper', n: 1, worth: 0 }], ['Looted', { item: 'verdigris', n: 1, worth: 0 }], ['Looted', { item: 'ruby', n: 1, worth: 180 }], ['Looted', { item: 'laudanum', n: 1, worth: 0 }], ['Looted', { item: 'star_stone', n: 1, worth: 0 }], ['Notice', { text: 'A STAR-STONE' }]], wait: 500 },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };

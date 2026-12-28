@@ -34,6 +34,7 @@ import { createShortcutViews } from './shortcutViews';
 import { createLurkFx } from './lurkFx';
 import { createFauna, type Fauna } from './fauna';
 import { createCandleViews } from './candleViews';
+import { createFoeLootViews, type FoeLootViews } from './foeLootViews';
 import { createGlints } from './glints';
 import { LIGHT_NERVES } from './worldLights';
 import { createLandings } from './landings';
@@ -68,6 +69,7 @@ export interface WorldLife {
   /** Each drawn frame, once the night's light is set; `enclosed`: under a dungeon's roof; `alpha`: how far the picture is from the last step to the next, as the bodies are drawn at it. */
   update(camera: THREE.Camera, time: number, enclosed: boolean, alpha: number, gloom?: number): void;
   readonly fauna: Fauna;
+  readonly foeLoot: FoeLootViews;
   /** The sky's flash and its thunder (a horror's death may call it down: render/bossDeathFx.ts). */
   readonly lightning: Lightning;
 }
@@ -92,6 +94,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const lightning = createLightning(parts.sky, parts.post, (gain) => audio.thunder(gain), (far) => void (eye && strikes?.distant(far, eye)));
   strikes = createSkyStrikeFx(g, parts.particles, parts.ground, parts.beams, lightning); // round 52: a thunderstorm's bolts on the ground, a ring of light before them
   const glints = createGlints(scene, g);
+  const foeLoot = createFoeLootViews(scene, g, { particles: parts.particles, audio }); // 2026-12-28: what the ordinary foes leave
   const candles = createCandleViews(scene, g); // the candles before the horrors' fog (round 45)
   const watchers = createWatchers(scene, g);
   const omens = createOmenFx(g, parts.sky, parts.post, audio);
@@ -130,6 +133,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const dancers = __DEMO__ ? null : createDarkDancers(scene, g, parts.sky); // 2026-12-24: others like it, seen all round a horror's place (data/darkDancers.ts)
   return {
     fauna,
+    foeLoot,
     lightning,
     update(camera, time, enclosed, alpha, gloom) {
       eye = camera;
@@ -169,6 +173,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       doors.update(camera, time, !g.overworld);
       shortcuts.update(camera, time, !g.overworld);
       glints.update(camera.position, time, !g.overworld);
+      foeLoot.update(camera.position, time, alpha);
       candles.update(camera.position, time, !g.overworld);
       landings.update(camera.position, time);
       presence.update(camera, time);

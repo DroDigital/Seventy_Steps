@@ -3,8 +3,9 @@
  * of the investigator's side with a hand of its own (`Coop.seat`, a `Pilot`): it walks, strikes, guards, parries, rolls, shoots and
  * heals through the very systems the investigator does, run as its seat (seats.ts `asSeat`). Its levels, arms and their reinforcement
  * are the host's own; its weapon, cylinder, spare rounds, Reagent and lock are its own. The world, the purse, the mind and the menus
- * stay the host's: the companion's kills pay into the one purse, and it touches no sign, door, person or page. Its life (struck down,
- * raised, bled out, back) and where it stands (the tether, the warp, aboard a rig) are coopLife.ts. Pure: no Three.js.
+ * stay the host's: the companion's kills pay into the one purse, and it touches no sign, door, person or page (what the slain leave it
+ * takes up for both: foeLoot.ts). Its life (struck down, raised, bled out, back) and where it stands (the tether, the warp, aboard a rig)
+ * are coopLife.ts. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';

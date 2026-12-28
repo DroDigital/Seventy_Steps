@@ -38,6 +38,7 @@ import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
 import { BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
+import { createLootFeed } from './lootFeed';
 import { bleeding } from '../systems/sanity';
 import { oilCarry } from '../systems/keepsakes';
 import { saltColour, saltName } from '../systems/salts';
@@ -132,6 +133,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const hours = createHourCards(g, (title, note) => great.show(title, 'hour', undefined, note), () => !dying && !cardsHeld());
   const calm = createCalm(g, () => !dying && !screenHeld && !menuOpen() && !opts.held?.() && (opts.quiet?.() ?? true));
   let calmNow = { hud: 0, camera: 0 };
+  const lootFeed = createLootFeed(g, dim, () => calm.poke()); // what is picked up from the slain (2026-12-28), over the counts at the lower right
   const foes = createFoeBars(g, root);
   const tipCard = createTipCard(root); // the first steps' controls, as each is first needed (round 102)
   const tipsOn = (): boolean => opts.tips?.() ?? true;
@@ -176,6 +178,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   g.events.on('DryFire', (e) => e.entity === me && (calm.poke(), flinch(vitals.gun.row)));
   g.events.on('Died', (e) => {
     if (e.entity !== me) return;
+    lootFeed.clear();
     dying = true; // UNMADE alone: the bars, notices and plates fade, and no other great words are shown over it
     board.clear(); // (and the notice that is up goes, not to be seen again at the waking)
     banner.show(tr('hud.unmade'), 'death');
@@ -296,6 +299,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(echoesRow.extra, ready ? '▲' : '');
       setStyle(echoesRow.extra, 'display', ready ? 'inline' : 'none');
       const now = performance.now();
+      lootFeed.update(now);
       board.step(now);
       const mot = board.motion(now);
       setStyle(notice, 'opacity', (mot.opacity * 0.9).toFixed(2));
