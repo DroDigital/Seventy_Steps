@@ -22,7 +22,7 @@ export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'base', trunk: ['core', 'mid', 'crown'], limbs: /^pod[LR]\d_\d$/ },
   hover: { far: 0.018, up: 0.014, every: 4.6 },
-  borne: { high: 0.075, toes: /^pad\d$/, stays: /^v_hub$/ },
+  borne: { high: 0.075, heaves: 1, toes: /^pad\d$/, lands: /^polyp_stamp$/, stays: /^v_hub$/ }, // ("its five circular toe-pads drop hard onto the stone")
   toes: { bones: /^pad\d$/, under: 0.04, over: 0.135, round: 27 },
   slips: 0.5, // (carried aside whole: thrown about in it as a legged thing is, it was tossed to and fro in a tenth of a second)
   lean: { start: 1.1, pace: 11, most: 18 },

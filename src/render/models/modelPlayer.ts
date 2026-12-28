@@ -422,7 +422,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
           for (let i = 0; i < MORPHS_MOST; i++) out.morph[i] += slide[n * 6 + i] * left;
         }
       }
-      copyPose(last, before);
+      copyPose(fresh ? out : last, before); // (drawn for the first time, it was on its way from nowhere: a blow begun in the next picture flung its limbs through the floor, 2026-12-28)
       copyPose(out, last);
       if (stoop) { // stooped: down into its stoop's loop over whatever plays, and up out of it again when the simulation lets it rise
         const [down, up] = stoopSeconds(stoop);
@@ -471,7 +471,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         layPose(out, from, layer, Math.min(1, voice * MODEL_PLAY.speak));
       }
       adrift?.lay(out, acting && state.act ? { clip: acting.clip, frame: state.act.frame } : null, playing, dt);
-      copyPose(drawn, drawnBefore);
+      copyPose(fresh ? out : drawn, drawnBefore);
       copyPose(out, drawn);
       tracker?.lay(out, input.look ?? 0, clipBase(state.clip), input.kind === 'death', dt); // (after `drawn`: a change of clip blends the clips' poses, not the turn)
       if (life) { // (last of all, and after `drawn` too: what it lays goes on by itself from picture to picture, through a change of clip as through anything)

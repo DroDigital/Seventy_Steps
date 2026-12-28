@@ -20,8 +20,11 @@ export const BORNE = {
   upDamp: 0.86,
   down: 8, // ...and how slowly it comes down: it sinks past where it will stand, on its toes, and settles
   downDamp: 0.4,
+  drops: 0.2, // seconds before a blow that is to land on the ground (`MotionBorne.lands`) in which its wind lets go of it, however it was borne till then...
+  drop: 15, // ...and how quickly that is, radians a second
   strikes: 0.4, // of its height in the air, what it has left as it strikes: it can be struck where it is drawn...
   sinks: 0.3, // ...and the seconds before that in which it sinks to it, into the blow
+  heaves: { every: 2.3, up: 0.02, far: 0.016, rolls: 4 }, // what the wind does with one it has up (`MotionBorne.heaves`), never twice alike: seconds from one swell of it to the next, how far that has it up and down and aside (shares of its height), and over, degrees
   low: 0.45, // of its wandering in the air, what is left of it as it stands on its toes
 } as const;
 
@@ -40,7 +43,8 @@ export const TOES = {
   leads: 0.55, // of a step's time, how much of the turn to come it is set down ahead for
   raised: 0.036, // how far its clip, or what is laid on that, has to lift the body for the toes to be off the ground with it...
   set: 0.02, // ...and how near the ground they are down again
-  slams: 0.035, // seconds they then take: it comes down on all of them at once
+  slams: 0.035, // seconds they then take: it comes down on all of them at once...
+  carries: { for: 0.085, most: 0.085 }, // ...and so many seconds ahead of itself, if it is carried on as it lands, for its weight to come over them: never further than this share of the height
   frees: 0.05, // seconds after it is let go in which a toe is clear of the ground, by itself, though the body is hardly up yet
   clear: 0.035, // and nothing of it is ever nearer the ground than this
   peels: 0.007, // how far off the ground a toe is before it is carried along with the body: till then it is where it stood

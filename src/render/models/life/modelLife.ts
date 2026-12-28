@@ -168,7 +168,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, root) : null; // what goes in the air, and stands between whiles
-  const airing: Airing = { went: IDLE, time: 0, dt: 0, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
+  const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
   const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
   const beside = motion.rig?.beside && rig.hips >= 0 ? besideOf(model, motion.rig.beside, [rig.hips, ...rig.trunk]) : null;
@@ -386,7 +386,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       if (manner.shift) layShift(posture, manner.shift, weight, dt, free * still * statue, height, root);
       if (air) {
-        [airing.went, airing.time, airing.dt, airing.moments, airing.frame, airing.strike, airing.amount, airing.alive, airing.fresh] = [gone, time + seed * 60, dt, now.strikes ? moments : null, now.frame, strike, living, alive, fresh];
+        [airing.went, airing.time, airing.dt, airing.move, airing.moments, airing.frame, airing.strike, airing.amount, airing.alive, airing.fresh] = [gone, time + seed * 60, dt, now.clip?.name ?? null, now.strikes ? moments : null, now.frame, strike, living, alive, fresh];
         air.bear(posture, airing);
       }
       if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue * (air?.loose ?? 1), living, height, root);

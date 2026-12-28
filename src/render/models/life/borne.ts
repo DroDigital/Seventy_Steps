@@ -32,6 +32,7 @@ export interface Bearing {
   blow: boolean; // it is about a move of its own
   soon: number; // seconds until it strikes (Infinity: it is about to strike at nothing)
   strike: number; // how near that is: 0 to 1
+  lands: boolean; // that is to strike the ground, or has: its wind has let go of it
 }
 
 const S: [number, number] = [0, 0];
@@ -58,7 +59,8 @@ export function stepBorne(b: Borne, spec: MotionBorne, on: Bearing, dt: number, 
   b.goes += (on.goes - b.goes) * hears;
   b.spins += (on.turns - b.spins) * near(BORNE.feels * root, dt);
   const most = Math.max(b.goes / (BORNE.goes * root), (Math.abs(b.spins) * root) / (BORNE.turns * DEG));
-  if (most > (b.up ? BORNE.ends : 1) || on.drawn) {
+  if (on.lands) b.up = false;
+  else if (most > (b.up ? BORNE.ends : 1) || on.drawn) {
     b.stood = 0;
     b.up = true;
   } else {
@@ -68,7 +70,7 @@ export function stepBorne(b: Borne, spec: MotionBorne, on: Bearing, dt: number, 
   }
   const sinks = Math.max(on.strike, 1 - on.soon / (BORNE.sinks * root), 0);
   const to = (b.up ? spec.high * (1 - (1 - BORNE.strikes) * sinks) : spec.low ?? 0) * height;
-  const [w, z] = b.up ? [BORNE.up, BORNE.upDamp] : [BORNE.down, BORNE.downDamp];
+  const [w, z] = b.up ? [BORNE.up, BORNE.upDamp] : on.lands ? [BORNE.drop, 0.99] : [BORNE.down, BORNE.downDamp];
   sprung(S, b.high, b.v, to, w / root, z, dt);
   [b.high, b.v] = S;
 }

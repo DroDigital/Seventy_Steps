@@ -129,8 +129,10 @@ export interface MotionHover {
 export interface MotionBorne {
   high: number; // how far it is borne up as it goes (a share of the height)
   low?: number; // and as it stands, of one that never comes down to the ground (none: it stands on its `toes`)
+  heaves?: number; // how much it is tossed about in the air by what bears it (1: a great wind's own way, airTuning.ts; none: it hangs still)
   clear?: number; // nothing of its trunk is ever nearer the ground than this, however it leans (a share of the height; none: its toes see to that)
   toes?: RegExp; // the bones of what it stands on: each stays where it was set down, and is let go, hangs and is set down again by itself (render/models/life/toes.ts)
+  lands?: RegExp; // the moves that strike the ground itself (a stamp): however it was borne till then, it comes down to them, and stands there till they are over
   stays?: RegExp; // what hangs from its hips and stands on the ground about it, upright however it leans or rises: the gusts its wind drives round it
 }
 

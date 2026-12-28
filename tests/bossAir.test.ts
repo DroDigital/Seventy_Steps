@@ -227,6 +227,33 @@ describe('a flying polyp', () => {
     }
   });
 
+  it('comes down on all five toes to stamp, out of the air too, and stands on them where they fell', () => {
+    const f = flier('flying_polyp');
+    const { frames, hit, motion } = numbers('flying_polyp').moves.polyp_stamp!;
+    f.goes(60, 0, step, 0);
+    const stamps: Drawn[] = [];
+    for (let k = 0; k < frames; k++) stamps.push(...f.goes(1, 0, stepAt(motion!, k), 0, () => ({ kind: 'attack', move: 'polyp_stamp', frame: k, frames, window: hit!.window })));
+    const down = (d: Drawn): number => PADS.filter((name) => d.p[f.bone(name) * 3 + 1]! < f.model.bones[f.bone(name)]!.at[1] + 0.012 * f.model.height).length;
+    expect(down(stamps[8]!)).toBe(0); // (it is up as it draws itself in)
+    for (let k = hit!.window[0]; k < hit!.window[1]; k++) expect(down(stamps[k]!), `${k}`).toBe(5);
+    for (let k = hit!.window[1]; k < frames; k++) expect(dragged(f.model, stamps[k - 1]!, stamps[k]!), `${k}`).toBeLessThan(0.002);
+  });
+
+  it('is tossed about by its wind as it goes, never twice alike', () => {
+    const [f, rail] = [flier('flying_polyp'), flier('flying_polyp', { ...motionOf('flying_polyp')!, borne: { ...motionOf('flying_polyp')!.borne!, heaves: 0 } })];
+    const [base, crown] = [f.bone('base') * 3, f.bone('crown') * 3];
+    const [flown, railed] = [f, rail].map((one) => one.goes(660, 0, step, 0).slice(60)) as [Drawn[], Drawn[]];
+    const by = (c: number, from: number): number[] => flown.map((d, k) => (d.p[c]! - d.p[from]! - railed[k]!.p[c]! + railed[k]!.p[from]!) / f.model.height);
+    const up = flown.map((d, k) => (d.p[base + 1]! - railed[k]!.p[base + 1]!) / f.model.height);
+    expect(Math.max(...up) - Math.min(...up)).toBeGreaterThan(0.02);
+    expect(Math.max(...up.map(Math.abs))).toBeLessThan(0.03); // (and never down on to the ground by it)
+    expect(Math.max(...by(crown, base)) - Math.min(...by(crown, base))).toBeGreaterThan(0.04); // (over, to one side and the other)
+    for (let lag = 60; lag <= 300; lag += 10) { // (there is no lag at which it comes round again)
+      const apart = up.slice(lag).reduce((sum, v, k) => sum + Math.abs(v - up[k]!), 0) / (up.length - lag);
+      expect(apart, `${lag}`).toBeGreaterThan(0.001);
+    }
+  });
+
   it('has the gusts about it go along with it, and stand on the ground', () => {
     const f = flier('flying_polyp');
     const [hub, base] = [f.bone('v_hub') * 3, f.bone('base') * 3];
@@ -349,7 +376,7 @@ describe('a cast that runs into its own blow', () => {
     const cast = castOf(gale)!;
     expect(cast.leads).toBe('polyp_gale_burst');
     const own = motionOf('flying_polyp_boss')!;
-    const still = { waves: [], habits: [], soft: [], hover: null, gaze: null, breath: null };
+    const still = { waves: [], habits: [], soft: [], hover: null, gaze: null, breath: null, borne: null }; // (and no wind of its own: that has it up and down for reasons of its own)
     /** How far its joints are, one with another, from where they are without its cast: in each picture of the first, and of the second until that strikes. */
     const thrown = (casts: Motion['casts']): [number[], number[]] => {
       const [with_, without] = [casts, null].map((c) => {
@@ -370,6 +397,24 @@ describe('a cast that runs into its own blow', () => {
     expect(then[3]!).toBeGreaterThan(0.6 * end); // (nothing is let go of between the two...)
     expect(loose[3]!).toBeLessThan(0.4 * end); // (...as it was, before it had burst)
     expect(then.at(-1)!).toBeLessThan(0.4 * end); // (and it strikes where its clip has it)
+  });
+});
+
+describe('a body only just come into sight', () => {
+  it('is not flung about by a blow it begins in the next picture', () => {
+    const { moves } = numbers('flying_polyp_boss');
+    const { frames, hit } = moves.polyp_lash!;
+    const lashes = (before: number): Drawn[] => {
+      const f = flier('flying_polyp_boss');
+      f.goes(before, 0, 0, 0);
+      return f.goes(30, 0, 0, 0, (k) => ({ kind: 'attack', move: 'polyp_lash', frame: k, frames, window: hit!.window }));
+    };
+    const { height } = modelFor('flying_polyp_boss');
+    const [at, later] = [lashes(1), lashes(40)];
+    at.forEach((d, k) => {
+      const most = d.p.reduce((far, v, i) => Math.max(far, Math.abs(v - later[k]!.p[i]!)), 0) / height;
+      expect(most, `${k}`).toBeLessThan(0.3); // (the end of a limb by more than all its height, before: the way there from its bind pose was taken for its own speed)
+    });
   });
 });
 

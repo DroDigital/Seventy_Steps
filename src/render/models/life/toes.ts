@@ -223,7 +223,8 @@ export function createToes(model: CreatureModel, which: RegExp, body: number, ro
         const [cos, sin] = [Math.cos(went.yaw), Math.sin(went.yaw)];
         const far = Math.hypot(went.left, went.ahead);
         if (far > 1e-4) [goes[0], goes[1]] = [went.left / far, went.ahead / far];
-        if (borneUp && !borne.up) { // let down: one toe after another, the one in front first
+        const leads = far > 1e-6 ? Math.min(TOES.carries.for / dt, (TOES.carries.most * height) / far) : 0; // how many times what it has gone in this picture its toes are set down ahead of it
+        if (borneUp && !borne.up && rises < TOES.raised * height) { // let down: one toe after another, the one in front first
           const front = (i: number): number => out[i][0] * goes[0] + out[i][1] * goes[1];
           const order = ring.filter((i) => is[i] === Is.aloft).sort((i, j) => front(j) - front(i));
           order.forEach((i, k) => reach(i, (TOES.first + TOES.next * k) * root, TOES.lands * root, 0, homeX, homeZ, 0));
@@ -231,7 +232,7 @@ export function createToes(model: CreatureModel, which: RegExp, body: number, ro
         for (let i = 0; i < n; i++) {
           const [o, h] = [i * 3, list[i] * 3];
           if (is[i] !== Is.aloft && (borne.up || rises > TOES.raised * height)) letGo(i);
-          else if (is[i] === Is.aloft && !borne.up && rises < TOES.set * height) reach(i, 0, TOES.slams * root, 0, homeX, homeZ, 0); // (its clip sets it down: on all of them at once)
+          else if (is[i] === Is.aloft && !borne.up && rises < TOES.set * height) reach(i, 0, TOES.slams * root, 0, homeX + went.left * leads, homeZ + went.ahead * leads, 0); // (its clip sets it down: on all of them at once)
           if (is[i] === Is.reaching) for (const v of [from, to]) passes(v, o, v === to ? 1 : 2, went, cos, sin);
           if (is[i] === Is.reaching) [fromTurn[o + 1], to[o + 2]] = [fromTurn[o + 1] - went.yaw, to[o + 2] - went.yaw];
           if (is[i] === Is.reaching) since[i] += dt;
