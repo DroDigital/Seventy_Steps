@@ -53,7 +53,8 @@ other forty-seven has now, and where it is told (all of it data, by the boss's i
 | Mist | the look's `mist` | `data/arenaMists.ts` |
 
 A new roof: a `form`, the height it springs at and its crown.
-A new floor: a `form`, a stone's size, how far past the ring it goes, two tones.
+A new floor: a `form`, a stone's size, how far past the ring it goes, two tones. Its stones lie in a bed less than half as bright as they are, seen in the joints and where one is gone (`BED`, laid by the land's own mesh;
+`bed: 0` where the land's turf is the bed).
 
 ### How a place is lit (2026-12-27)
 

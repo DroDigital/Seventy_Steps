@@ -22,10 +22,14 @@ export interface CourtFloor {
   lift?: number; // metres: how unevenly they lie (0.012)
   lean?: number; // how far one is out of level, metres to the metre (0.008)
   lost?: number; // the share that is gone
+  bed?: number; // × its dark tone: what the stones are laid in, seen between them and where one is gone (BED; 0: the land's own turf)
 }
 
+/** 2026-12-28: a bed is well darker than the stones in it. The land under the floors kept the pale paving it was painted with before there were stones, and shone through their joints like snow and out of each gap like a sheet of paper. */
+export const BED = 0.42;
+
 const EARTH: Readonly<Record<string, CourtFloor>> = {
-  simon_orne: { form: 'ledgers', size: 2.1, reach: 5, tones: [[0.4, 0.42, 0.46], [0.66, 0.68, 0.7]], lift: 0.02, lean: 0.03, lost: 0.24 }, // the old dead lie under the green: their slabs flush in the turf
+  simon_orne: { form: 'ledgers', size: 2.1, reach: 5, tones: [[0.4, 0.42, 0.46], [0.66, 0.68, 0.7]], lift: 0.02, lean: 0.03, lost: 0.24, bed: 0 }, // the old dead lie under the green: their slabs flush in the turf
   edward_hutchinson: { form: 'setts', size: 0.7, reach: 7, tones: [[0.34, 0.36, 0.42], [0.62, 0.62, 0.64]], accent: [0.8, 0.8, 0.78], joint: 0.045, lost: 0.03 }, // the castle's bailey
   medusa_gorgon: { form: 'herringbone', size: 0.86, reach: 6, tones: [[0.52, 0.38, 0.32], [0.94, 0.66, 0.52]], joint: 0.03, lift: 0.01, lost: 0.1 }, // Riverside's drive of burnt brick
   colossus_pyramids: { form: 'courses', size: 2.6, reach: 9, tones: [[0.33, 0.28, 0.22], [0.55, 0.48, 0.37]], joint: 0.06, lean: 0.012, lost: 0.08 },

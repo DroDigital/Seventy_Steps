@@ -104,10 +104,9 @@ export function createMount(id: MountId): MountVisual {
     ...(coach ? coach.horses.map((horse) => horse.flame.material) : []),
     ...(car ? [car.beamMaterial, car.halos.mesh.material as THREE.ShaderMaterial] : []),
   ];
-  // The global depth-only shadow shader has no instance transform. Ordinary coachwork casts;
-  // animated limb instances and transparent beams/halos stay out of that pass.
+  // All of it casts, the horses' legs as they run with it (2026-12-28: a pair threw the shadow of two bodies and no legs), but for the beams and the halos.
   root.traverse(o => {
-    if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && ![o.material].flat().some(m => m.transparent)) {
+    if (o instanceof THREE.Mesh && ![o.material].flat().some(m => m.transparent)) {
       o.layers.enable(CASTER);
       o.layers.enable(LAMP_CASTER);
     }

@@ -38,6 +38,9 @@ export interface Caster {
 
 export interface LampShadows {
   enabled: boolean;
+  /** How many lamps throw any, and how many faces of their maps are drawn afresh in a frame: fewer on a slow machine (render/autoQuality.ts `LAMP_RUNGS`). */
+  most: number;
+  budget: number;
   /** The lamps that may cast this frame, the first to be served first (worldLights.ts). */
   update(casters: readonly Caster[], dt: number): void;
   /** Draws what is due of them, of the casters in `scene`, for what `camera` sees. */
@@ -81,7 +84,7 @@ export function fallsIn(f: (typeof FACES)[number], aim: V3, open: number): boole
 const WIDER = 1.2;
 
 export function createLampShadows(): LampShadows {
-  const { count, size, fov, near, reach, strength, bias, offset, fade, broad, budget, every } = LAMP_SHADOWS;
+  const { count, size, fov, near, reach, strength, bias, offset, fade, broad, every } = LAMP_SHADOWS;
   const FAR = 12 + reach; // (a stage's great light looks farther)
   const [across, down] = [LAMP_BLOCKS[0] * 3 * size, LAMP_BLOCKS[1] * 2 * size];
   const atlas = new THREE.WebGLRenderTarget(across, down, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture: new THREE.DepthTexture(across, down) });
@@ -140,7 +143,10 @@ export function createLampShadows(): LampShadows {
 
   const self: LampShadows = {
     enabled: false,
+    most: count,
+    budget: LAMP_SHADOWS.budget,
     update(casters, dt) {
+      const { most } = self;
       const slots = u.uLampSlot.value as number[];
       slots.fill(-1);
       if (!self.enabled) {
@@ -154,13 +160,13 @@ export function createLampShadows(): LampShadows {
         else if (h) h.rank = inLine.get(h.key)!;
       });
       let waiting = 0;
-      for (const [rank, c] of casters.slice(0, count).entries()) {
+      for (const [rank, c] of casters.slice(0, most).entries()) {
         if (held.some((h) => h?.key === c.key)) continue;
         const free = held.indexOf(null);
-        if (free < 0) waiting++;
+        if (free < 0 || free >= most) waiting++;
         else held[free] = { key: c.key, rank, fade: 0, at: new THREE.Vector3(), open: 0, far: FAR, broad: broad.torch, own: 0, drawn: -Infinity, have: 0, turn: 0 };
       }
-      const last = held.filter((h) => h && h.rank >= count).sort((a, b) => b!.rank - a!.rank).slice(0, waiting); // the farthest give theirs up to those that wait
+      const last = held.slice(0, most).filter((h) => h && h.rank >= most).sort((a, b) => b!.rank - a!.rank).slice(0, waiting).concat(held.slice(most)); // the farthest give theirs up to those that wait, and so do all there are too many of
       held.forEach((h, k) => {
         if (!h) {
           u.uLSAt.value[k].w = 0;
@@ -202,9 +208,9 @@ export function createLampShadows(): LampShadows {
       if (!due.length) return;
       const [was, material] = [renderer.getRenderTarget(), scene.overrideMaterial];
       scene.overrideMaterial = SOLID;
-      let left = budget;
+      let left = self.budget;
       for (const { h, k, faces, rest, age } of due) {
-        if (age < Infinity && faces.length > left && left < budget) continue;
+        if (age < Infinity && faces.length > left && left < self.budget) continue;
         const one = rest.find((i) => i >= h.turn); // and one the eye does not see, for a mirror to show, and for when it turns there
         h.turn = one === undefined ? 0 : one + 1;
         draw(renderer, scene, h, k, age < Infinity && one !== undefined ? [...faces, one] : faces);

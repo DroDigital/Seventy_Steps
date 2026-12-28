@@ -209,6 +209,29 @@ describe('the lamps cast shadows (round 35)', () => {
     expect(slots[LAMP_SHADOWS.count]).toBe(-1);
   });
 
+  it('fewer throw any on a slow machine, and those it had too many of go by and by (2026-12-28)', () => {
+    const s = createLampShadows();
+    s.enabled = true;
+    const slots = worldUniforms.uLampSlot.value as number[];
+    const lamps = Array.from({ length: LAMP_SHADOWS.count }, (_, i) => lamp(i, i * 1.5 - 5));
+    const at = eye({ x: 0, y: 2, z: 16 }, { x: 0, y: 2, z: 0 });
+    for (let i = 0; i < 12; i++) (s.update(lamps, 0.05), s.render(fake().renderer, new THREE.Scene(), at));
+    expect(slots.filter((v) => v >= 0)).toHaveLength(LAMP_SHADOWS.count);
+    Object.assign(s, { most: 4, budget: 4 });
+    s.update(lamps, 0.05);
+    expect(slots.filter((v) => v >= 0), 'none is put out at a stroke').toHaveLength(LAMP_SHADOWS.count);
+    for (let i = 0; i < 24; i++) (s.update(lamps, 0.05), s.render(fake().renderer, new THREE.Scene(), at));
+    expect(slots.map((v, i) => (v >= 0 ? i : -1)).filter((i) => i >= 0), 'the nearest keep theirs').toEqual([0, 1, 2, 3]);
+    const frames: number[] = [];
+    for (let i = 0; i < 32; i++) {
+      const { renderer, drawn } = fake();
+      s.render(renderer, new THREE.Scene(), at);
+      frames.push(drawn.length);
+    }
+    expect(Math.max(...frames)).toBeLessThanOrEqual(7); // (one lamp at a time, whole)
+    expect(Math.min(...[0, 1].map((i) => frames.filter((n, k) => k % 2 === i && n > 0).length))).toBeGreaterThan(0);
+  });
+
   it('none cast when shadows are off', () => {
     const s = createLampShadows();
     s.enabled = false;

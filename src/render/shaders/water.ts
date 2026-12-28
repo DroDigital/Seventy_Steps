@@ -103,6 +103,22 @@ vec3 heldGlitter(vec3 c, float most) {
   return c / (1.0 + max(max(c.r, c.g), c.b) / most);
 }
 
+// The lamps and the lantern as such a surface throws them back; wide: how wide their flames are seen from a metre off.
+vec3 lampGlints(vec3 p, vec3 v, vec3 n, float spread, float wide) {
+  vec3 glint = vec3(0.0);
+  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
+    vec4 l = uLamps[i];
+    if (l.w <= 0.0) continue;
+    vec3 to = l.xyz - p;
+    float d = length(to);
+    float reached = uLampWindows[i].w == 0.0 ? windowLightAt(p, l.xyz, uLampWindows[i]) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
+    glint += uLampColors[i] * reached * windowLight(i, p) * glitter(v, n, to / max(d, 0.001), spread + wide / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
+  }
+  vec3 toLantern = uLanternPos - p;
+  float dl = length(toLantern);
+  return glint + uLanternColor * glitter(v, n, toLantern / max(dl, 0.001), spread + wide / (1.0 + dl * dl)) / (1.0 + 0.02 * dl * dl);
+}
+
 // What the water shows of itself and gives back. n: its normal with the waves drawn; flat0: without the small ones; s2: the slopes too small to
 // draw; open: the share of the moon that is there to be thrown back; body: the water's own colour as the moon and the sky light it; scatter: the share of a lamp's light it gives back from within; foam: 0..1.
 // cold and warm: the picture by the night's light and by the lamps'; fres: how much of a mirror it is there.
@@ -132,18 +148,7 @@ void shadeWater(vec3 p, vec3 v, vec3 n, vec3 flat0, float s2, float open, vec3 b
   if (glit > 0.01) moon *= moonOnWater(p);
 
   vec3 lamp = lampLight(p, n, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - p));
-  vec3 glint = vec3(0.0);
-  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
-    vec4 l = uLamps[i];
-    if (l.w <= 0.0) continue;
-    vec3 to = l.xyz - p;
-    float d = length(to);
-    float reached = uLampWindows[i].w == 0.0 ? windowLightAt(p, l.xyz, uLampWindows[i]) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
-    glint += uLampColors[i] * reached * windowLight(i, p) * glitter(v, n, to / max(d, 0.001), spread + 0.02 / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
-  }
-  vec3 toLantern = uLanternPos - p;
-  float dl = length(toLantern);
-  glint += uLanternColor * glitter(v, n, toLantern / max(dl, 0.001), spread + 0.02 / (1.0 + dl * dl)) / (1.0 + 0.02 * dl * dl);
+  vec3 glint = lampGlints(p, v, n, spread, 0.02);
 
   cold = mix(body, mirror, fres) * (1.0 - min(1.0, 1.7 * max(max(moon.r, moon.g), moon.b) / ${f(WATER_LIGHT.most[0])})) + moon; // (what throws the moon back shows the moon, and not the sky as well)
   warm = lamp * scatter * (1.0 - fres) + heldGlitter(glint * ${f(WATER_LIGHT.lamp)}, ${f(WATER_LIGHT.most[1])});

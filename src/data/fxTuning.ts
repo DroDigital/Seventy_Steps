@@ -170,6 +170,43 @@ export const INDICATOR = {
   hold: 0.6, // a held ring's life (the ways' wearing ground): drawn in, held and let go
 };
 
+/** The pools a blow leaves on the ground (render/spatPools.ts, shaders/spatPool.ts; 2026-12-28): all of the hurtful round is covered, but for a few hands' breadths at its edge. */
+export const SPAT = {
+  bare: 0.07, // the most of the round it hurts on that its edge leaves bare, as a share of its radius...
+  tongues: [0.26, 0.5], // ...and how far the tongues reach beyond that in which it ran out: a share of its radius, and the most metres
+  creeks: 0.06, // the small bays and points between them
+  torn: [0.09, 0.2], // the metres its edge is torn in and out besides: a share of its radius, and the most
+  flung: [0.3, 0.7], // how far beyond its edge drops lie: a share of its radius, and the most metres
+  soaks: 0.16, // metres of ground about it that are soaked...
+  soaked: 0.5, // ...and how dark they are beside it
+  lies: 0.048, // metres over the floor: over a carpet (render/floorInlay.ts), under the marks of a coming blow (render/decals.ts)
+  drops: 0.34, // metres of its edge to a drop, where there is one
+  lip: 0.16, // metres from its edge over which its lip is round
+  thins: 0.4, // metres from its edge to where it hides the floor...
+  thin: 0.4, // ...and how much of it is hidden at its very edge
+  uneven: 0.05, // metres it lies thicker here than there: what breaks a light in it into gleams
+  gleams: [0.0001, 0.004], // the spread of its slopes: how small a gleam is at the investigator's feet, and across a court
+  gleam: 0.22, // how brightly it gleams...
+  most: 1.2, // ...and the most
+  mirror: 0.5, // how much of a mirror it is seen along itself: thicker stuff than water
+  runs: 14, // frames it takes to run out to its edge
+  dries: 18, // and those over which it thins away at its end
+  palest: 0.1, // the brightest its stuff may be of itself: wet and darker than the flags it lies on...
+  dust: 0.2, // ...but for dust
+  rim: 0.6, // the light it gives of itself, along its edge...
+  within: 0.2, // ...and in it, less and less toward its middle
+  shine: 0.62, // both against its maker's lifted colour
+} as const;
+
+/** 2026-12-28, the round of floor a lamp guards from a horror that cannot bear the light (render/lampRound.ts): light on the hall's own floor. */
+export const LAMP_ROUND = {
+  lift: 0.45, // how much more of the floor is seen within it
+  soft: 0.5, // metres from its edge over which that comes in
+  hem: 0.2, // metres in from its edge to the middle of its bright hem, which is about that wide...
+  bright: 0.16, // ...and the light of it
+  veil: 0.006, // light on what is within, however black the floor
+} as const;
+
 /** The passes that seat a thing on its ground (render/grounding.ts, shaders/grounding.ts; 2026-12-27). How strong they are: LIGHTING.ao, .gi and .contact. */
 export const GROUNDING = {
   lines: 3, // the lines through a point along which its horizon is looked for, either way...
