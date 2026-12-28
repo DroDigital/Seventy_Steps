@@ -10,6 +10,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...GIANT,
+  skin: [{ of: /^wing/, not: /^nape$/ }], // (its maker hung the wings' ends in part on the nape)
   rig: { hips: 'hips', trunk: ['spine', 'chest'], neck: ['neck', 'nape'], head: 'head', arms: arms('scap*', 'arm*', 'fore*', 'hand*', [0.6, 0.6]), base: 'coil1' },
   steps: { turn: { hips: 0.12, chest: 0.05, feet: 0.72 }, stride: [0.8, 1.35] },
   carriage: { hips: 6, chest: 6, list: 3, sway: 0.014, bob: 0.006, arms: 9, elbow: 7 },

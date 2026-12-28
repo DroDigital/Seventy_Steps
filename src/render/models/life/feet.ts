@@ -315,7 +315,8 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         passed[i] = down[i] && loop ? 1 - course.left / course.stance : 0;
         through[i] = down[i] ? 0 : foot.step ? foot.step.was + (1 - foot.step.was) * foot.step.at : u;
         left[i] = down[i] ? 0 : foot.step ? (1 - foot.step.at) * foot.step.over : loop ? ((1 - swung) * course.air) / Math.max(1e-3, loop.rate) : skim ? skim.left[i] : FEET.air * root;
-        const holds = footing.springs || thrown > 0 || (footing.free && !loop) || grown < 0.5 ? 0 : loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - line.floor) / long - FEET.raised[0]) / (FEET.raised[1] - FEET.raised[0]));
+        const rears = leg.fore && !loop && !skim ? 1 - smooth((strain[i] - FEET.rears[0]) / (FEET.rears[1] - FEET.rears[0])) : 1; // (a forepaw is let go of the ground by a trunk that has risen away from it)
+        const holds = footing.springs || thrown > 0 || (footing.free && !loop) || grown < 0.5 ? 0 : rears * (loop || skim || foot.down || foot.step ? 1 : 1 - smooth(((sy - line.floor) / long - FEET.raised[0]) / (FEET.raised[1] - FEET.raised[0])));
         held[i] = begun || thrown > 0 ? holds : held[i] + (holds - held[i]) * near((thrown > -FEET.picks * root ? 0.1 : 0.04) * root, dt);
       }
       thrown -= dt;

@@ -9,6 +9,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...MAN,
+  skin: [{ of: /^thigh/, not: /^f\d/ }], // (its maker hung its thighs in part on its fingers)
   steps: { turn: { hips: 0.5, chest: 0.14, feet: 0.56 }, stride: [0.72, 1.3], lift: 0.05, quick: 1.15 },
   carriage: { hips: 7, chest: 5, list: 8, sway: 0.027, bob: 0.017, arms: 16, elbow: 5 },
   breath: { every: 4.6, chest: 4.8, shoulders: 5, belly: 1.2, winded: 0.9 },

@@ -8144,6 +8144,14 @@ The whole of it, with what was found of each boss and what each does now: [docs/
 - **Swelling flesh is drawn on every body whose data has it.** Eight whose clips have none (the Colour, the pit's thing, the Haunter, the Unnamable, the Shunned House's, the Beach's horror, Mother Hydra, Bokrug) read two more texels for each of a corner's bones now.
 - **Yog-Sothoth's globe is pressed small by a blow and not flat**: a flattened ball read as a plate. **The Shunned House's vapour is drawn along after the blade**, as smoke is, and does not flinch from it.
 - **A strip of pictures without a browser** (`tools/motion_strips.mjs`): it plays the game's own player and draws the game's own mesh in seconds, where the running game takes minutes a boss here. The running game stays the last word.
+- **The robes' cloth was rebuilt** (`modelDrape.ts`, `drapeLegs.ts`), for the author's word of 2026-12-06 that "they should have a cloth-simulation" and "robes that are hanging and otherwise would look stiff". It pushed a fold out of a leg by the nearest way, so
+  a leg that swung past took the fold round with it: half of a robe hung behind the thigh it should lie on, in 20 to 100 % of the pictures of a walk aside or backward. Each fold keeps to its own side now. Measured on all twenty garments: none on the wrong side at a run,
+  aside, backward, at a stop, in a dodge, in any blow or wound; the sharpest jerk of a hem falls from 32-63 cm a frame squared to 9-20. It costs what the old one did (70 to 130 microseconds a robe a frame here).
+- **What reaches the ground is laid on it as it is drawn** (`lying.ts`), and not keyed again: a tail's end is a hanging chain that no clip places. Eight of the fifty say so. Left as they are, with the reason in the measure: what comes up out of the ground (the pit's thing, the Shunned House's,
+  Zann's, the Beach's horror) is meant to go under it.
+- **Skin let go of stray bones is mended as the model is loaded** (`skinStray.ts`), and not in the `.s7m` files, which another session was writing anew that week: it holds for whichever file ships. Eleven say what is stray. It is plain to see on Father Dagon (his tail) and on Nug (a flat curtain
+  between a raised foreleg and the flank is a fold of hide now); on the others it is slight or not seen.
+- **A beast's forepaws are let go of the ground as it rears.** Feet stay where they are set down, and the rat's did so too as he reared up to gnaw: his forelegs were held to the floor until they could reach no further and were then wrenched off it.
 
 ## 2026-12-28, what the ordinary foes leave (asked: "Implement a diverse range of loot drops from standard enemies, including reagents, laudanum, oil flasks, salts, shards, and star stones, and more. Establish a primary probability threshold to determine if a drop occurs, followed by secondary probabilities to define the specific item(s) dropped.")
 

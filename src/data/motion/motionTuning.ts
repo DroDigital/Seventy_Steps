@@ -64,6 +64,7 @@ export const FEET = {
   swift: [3, 4.5] as const, // carried so fast that the ground goes by further than a foot may be left behind in so many pictures, no foot stands on it; and one in the air is not set down until it would last so many
   raised: [0.12, 0.4] as const, // of the leg: how high off the ground a limb its clip lifts outside a gait begins to go with the body, and from where on it wholly does
   lets: 0.25, // held to the ground less than so far, a leg goes over to how its clip has it
+  rears: [0.04, 0.16] as const, // of the leg: how far out of its reach the spot of a forefoot is as a beast that goes nowhere rears up off it before the foot begins to go with the body, and from where on it wholly does
   picks: 0.5, // seconds one that was thrown off its feet takes to have them under it again
   grown: [0.5, 0.85] as const, // of its own length: a leg its clip draws in shorter than this is none to stand on
   strain: 0.012, // of the leg: further out of its reach than this a foot is picked up before its loop would, or, that long before, takes a step of its own
@@ -220,7 +221,7 @@ export const JOLT = {
   over: 1.25, // how far past that it is let go
   wide: 3, // frames about a moment that it is drawn through, at the most (the width of a bell curve)
   wideLoop: 6, // and in a loop
-  eases: 4, // frames over which it goes from the one to the other
+  eases: 24, // frames over which it goes from the one to the other
   elsewhere: 0.06, // of the height: what is put further than this in one frame is put somewhere else
   trembles: 4, // frames about each moment that what trembles is drawn through, all the way
 } as const;
@@ -240,6 +241,27 @@ export const BLEND = {
 export const HELD = {
   near: 0.025, // of the height: how far off the middle of a palm a thing may be and still lie in it
   lets: 0.03, // and over how much further than that it is let go of
+} as const;
+
+/** What of it lies on the ground where it comes down to it (`Motion.lies`: render/models/lying.ts). */
+export const LIES = {
+  sinks: 0.7, // of its own thickness: how high over the ground the middle of a limb lies that gives a little under its own weight
+  least: 0.004, // of the height: what no volume tells the thickness of is taken to lie so high
+  rises: 0.55, // the sine of how steeply a link comes up again whose joint its clip has under the ground
+  bows: 35, // degrees at a joint: the bow in which one that hangs from above comes down to lie
+  bends: 48, // and the most it is bent at any one joint
+  follows: 0.8, // how far a link that falls over goes the way of the one that bears it, and not its own
+  swings: 9, // how quickly the end of one that hangs is dragged round on the ground to the side it would fall to, radians a second (halfway from straight down to where it lies; at once from there)
+  eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
+} as const;
+
+/** Skin hung in part on a bone it has nothing to do with (`Motion.skin`: render/models/skinStray.ts). */
+export const STRAY = {
+  near: 0.03, // of the height: how far off that bone's flesh it still keeps to it...
+  far: 0.12, // ...and from where on it is let go
+  least: 0.1, // how much of it has to hang on the limb it is of for it to be let go at all...
+  whole: 0.6, // ...and wholly
+  gives: 0.6, // where two were made as one (`folds`): how far each point at the seam comes to hang as those about it do, a round
 } as const;
 
 /** What takes hold of it and lets it go, seconds: the life laid over it goes as it dies and in an act of its whole body. */

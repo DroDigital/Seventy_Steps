@@ -77,7 +77,8 @@ export function paint(w, h, lens, layers, points, ground) {
       const len = Math.hypot(nx, ny, nz);
       if (len < 1e-12) continue;
       const toward = flat ? -(nx * ahead[0] + ny * ahead[1] + nz * ahead[2]) : nx * (eye[0] - pos[p0]) + ny * (eye[1] - pos[p0 + 1]) + nz * (eye[2] - pos[p0 + 2]);
-      const side = (toward < 0 ? -1 : 1) / len; // (either face of it is lit)
+      if (toward < 0 && !veil) continue; // (the game draws a skin's outer face alone, and a veil's both)
+      const side = (toward < 0 ? -1 : 1) / len;
       nx *= side; ny *= side; nz *= side;
       const light = (0.42 + 0.2 * ny + 0.85 * Math.max(0, nx * sun[0] + ny * sun[1] + nz * sun[2])) * (0.45 + (0.55 * (ao[i0] + ao[i1] + ao[i2])) / 765);
       fill(s, i0, i1, i2, (o, a, b, c, x, y) => {

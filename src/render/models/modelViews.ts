@@ -41,9 +41,9 @@ import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
 import { knockLoose } from './modelKnock';
-import { livingPlayer, movedOf, quarryOf, woundOf } from './modelLiving';
+import { livingChains, livingPlayer, movedOf, quarryOf, woundOf } from './modelLiving';
 import { OWN_STEP, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
-import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
+import { boneMatrices, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
 import { fillShown, showBody, unseenOf } from './modelShows';
@@ -316,7 +316,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       let body = bodies.get(d.id);
       const spec = swarmOf(model);
       if (!body || body.model !== model) {
-        bodies.set(d.id, (body = { player: livingPlayer(model, bodyOf(d.def).height, (d.id * 0.6180339887) % 1), chains: createChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
+        bodies.set(d.id, (body = { player: livingPlayer(model, bodyOf(d.def).height, (d.id * 0.6180339887) % 1), chains: livingChains(model, (d.id * 0.6180339887) % 1), model, x: d.x, z: d.z, yaw: d.yaw, at: -Infinity, seen: true, ghost: 0, dissolve: 0, swarm: spec ? createSwarmBody(model, spec, d.x, d.z, d.yaw, (d.id * 0.6180339887) % 1) : undefined }));
         if (fight && fight.phase > 0 && fight.phasedAt !== undefined) body.player.act('phase', actsAt(fight), fight.phase); // a phase's act begun in the body it leaves goes on in the new one (an act long over is let go at once)
         const bid = bidden.get(d.id);
         if (bid) body.player.act(bid.act, bid.at);

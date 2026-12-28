@@ -148,7 +148,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
       const { p } = stand;
       let lacks = 0;
       legs.forEach((leg, i) => {
-        if (leg.bones.length < 3 || !feet.down[i] || feet.stood[i] > FEET.folds) return; // (for one about to go they are not)
+        if (leg.bones.length < 3 || !feet.down[i] || feet.held[i] < 0.5 || feet.stood[i] > FEET.folds) return; // (for one about to go they are not)
         lengths(stand, i);
         wanted(stand, i);
         const long = may(FEET.straight[0]);

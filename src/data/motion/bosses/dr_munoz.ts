@@ -10,6 +10,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...MAN,
+  skin: [{ of: /^(thigh|tail)/, not: /^f\d/ }], // (its maker hung his coat in part on his fingers)
   rig: man([0.12, 0.85]),
   carriage: { hips: 5.5, chest: 4.5, list: 3, sway: 0.011, bob: 0.009, arms: 15, elbow: 11 },
   breath: null,

@@ -48,6 +48,7 @@ function woundRow(body, text, slow) {
   const whole = part === 'whole'; // (a blow that goes by over the whole of it, as one does over the rat)
   const k = whole ? 0 : body.model.parts.findIndex((p) => p.name === part);
   if (k < 0) throw new Error(`no row and no part ${part}; its parts are ${body.model.parts.map((p) => p.name).join(' ')}`);
+  if (!whole && !body.model.parts[k].capsules.length) throw new Error(`nothing can land on ${part}: it has no volume of its own`);
   if (!(from in FROM)) throw new Error(`struck from ${from}? from front, left, back or right`);
   const heavy = said.includes('heavy');
   const wound = {
@@ -56,9 +57,16 @@ function woundRow(body, text, slow) {
   };
   const way = WAYS.find((w) => said.includes(w));
   const going = way && gaitOf(body, way);
-  const first = way ? STRIDES : BEFORE;
+  const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
+  const first = amid ? BEFORE + Number(amid[1]) : way ? STRIDES : BEFORE;
   const at = WOUND.map((f) => first + Math.round(f * slow));
-  return { beats: [{ ticks: first, go: going }, { ticks: at.at(-1) - first + 2, wound, go: going }], at, first };
+  const ends = at.at(-1) + 2;
+  if (amid) { // (its own blow goes on under it)
+    const { beats: [, blow], stage } = blowRow(body, amid[0], 2);
+    const rest = Math.max(1, ends - BEFORE - blow.ticks);
+    return { beats: [{ ticks: BEFORE }, { ...blow, frames: blow.ticks, ticks: Number(amid[1]) }, { ...blow, frames: blow.ticks, from: Number(amid[1]), ticks: blow.ticks - Number(amid[1]), wound, go: (f) => blow.go(f + Number(amid[1])) }, { ticks: rest }], at, first, stage };
+  }
+  return { beats: [{ ticks: first, go: going }, { ticks: ends - first, wound, go: going }], at, first };
 }
 
 /** Rows that stand for several, spelled out. */
@@ -71,7 +79,7 @@ export function spelled(rows, body) {
     hits: () => blows.filter((b) => moves[b].hit).map((b) => `blow:${b}`),
     acts: () => [...model.clips.keys()].filter((c) => /^(arrive|phase|howl)(@\d)?$/.test(c)).map((c) => `act:${c}`),
     reactions: () => ['stagger', 'guardBreak', 'parried', 'burst'].filter((m) => model.clips.has(m)).map((m) => `react:${m}`),
-    parts: (from = 'front') => model.parts.map((p) => `${p.name}:${from}`),
+    parts: (from = 'front') => model.parts.filter((p) => p.capsules.length).map((p) => `${p.name}:${from}`),
     round: (part, ...more) => Object.keys(FROM).map((from) => [part, from, ...more].join(':')),
   };
   return rows.flatMap((row) => {
@@ -81,8 +89,20 @@ export function spelled(rows, body) {
   });
 }
 
-/** A row by its words. `per`: how many pictures across. */
+/** A row by its words. `per`: how many pictures across. `#40-70` at its end: no more of it than those frames of what it is of. */
 export function rowOf(text, body, per) {
+  const [whole, only] = text.split('#');
+  const row = wholeRow(whole, body, per);
+  if (!only) return row;
+  const [from, to] = only.split('-').map(Number);
+  const its = Math.max(0, row.beats.findLastIndex((b) => b.kind || b.act || b.wound || b.voice || b.go));
+  const begins = row.first ?? total(row.beats.slice(0, its));
+  const start = row.beats.length > 1 ? begins : 0; // (a row of one beat counts from where that began)
+  const at = spread(start + from, Math.min(total(row.beats) - 1, start + to), per);
+  return { ...row, at: [...new Set(at)] };
+}
+
+function wholeRow(text, body, per) {
   const { model, moves } = body;
   const [what, a, b] = text.split(':');
   const slow = Math.sqrt(Math.max(1, model.height / 1.8)); // a great body's own time is longer

@@ -9,6 +9,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...BEAST,
+  lies: /^tail\d/,
   rig: { hips: 'hips', trunk: ['spine', 'chest'], neck: ['neck', 'nape'], head: 'head', legs: [...legs('hand*', 'arm*', 'paw*'), ...legs('foot*', 'thigh*', 'foot*')] },
   carriage: { hips: 8, chest: 6, list: 4, sway: 0.018, bob: 0.012, arms: 0, elbow: 0, arch: 6 },
   breath: { every: 3.4, chest: 1.6, shoulders: 0, belly: 1.4, winded: 1.2 },

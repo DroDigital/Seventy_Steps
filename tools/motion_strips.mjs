@@ -4,7 +4,7 @@
  * running game has (its light, its effects, the lens as it moves) is tools/life_shots.mjs's.
  *
  *   node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file or folder>] [--measure]
- *                                [--view near[,side ...]] [--size 150] [--per 12] [--trail handR,head]
+ *                                [--view near[,side ...]] [--size 150] [--per 12] [--fit <bones>] [--trail handR,head]
  *
  * A body goes by its model's name (`wilbur_whateley`, `zkauba_eldritch`), `@2` in the third phase of its fight. A row is one of
  *   stand[:seconds]           it waits
@@ -16,14 +16,15 @@
  *   speak[:seconds]           it talks
  *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them
  *   death
- *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back]
+ *   <part>[/share]:<from>[:heavy][:stab|crush|shot|burn][:other|:down|:up][:aside|:ahead|:back][:in=<move>/<frame>]
  *                             it is struck there, `share` of the way along the part (0 to 1), from its front, left, back or right; the last words: the
- *                             blade goes the other way, or down, or up; it is walking so. `round:<part>`: from all four; `parts`: every part, from the
- *                             front; `whole:front`: the blow goes by over all of it
+ *                             blade goes the other way, or down, or up; it is walking so; or it is that far into a blow of its own. `round:<part>`: from
+ *                             all four; `parts`: every part, from the front; `whole:front`: the blow goes by over all of it
+ *   <any of these>#40-70      no more of it than from its frame 40 to its frame 70
  * `--pair`: each row twice, first its clips alone (as it was before it had a life). `--was <file>`: a row between them, by an older file of its
  * motion (`git show HEAD:src/data/motion/bosses/x.ts > /tmp/x.ts`; of the first body named, or a folder with a file for each). `--view`: near (from ahead and to its left), front, side, back, top, or player:
- * what the investigator sees at the game's own 640 by 360, cut to the body; several of them with commas, each a row of its own. `--trail`: the ways these bones go, a dot every other frame, on a
- * last picture. `--measure`: the numbers too (with `-` for the sheet, the numbers alone). A frame in red: the blow strikes, or the cast goes off.
+ * what the investigator sees at the game's own 640 by 360, cut to the body; several of them with commas, each a row of its own. `--fit`: the picture holds these bones (a pattern: `tail`,
+ * `^(fore|hand)L`) and not the whole of it. `--trail`: the ways these bones go, a dot every other frame, on a last picture. `--as-made`: its skin as its maker hung it, none of it let go (render/models/skinStray.ts). `--measure`: the numbers too (with `-` for the sheet, the numbers alone). A frame in red: the blow strikes, or the cast goes off.
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -51,6 +52,7 @@ const has = (name) => {
 };
 const [pair, measure, was, views] = [has('--pair'), has('--measure'), flag('--was', ''), flag('--view', 'near').split(',')];
 const [size, per, trail] = [Number(flag('--size', 150)), Number(flag('--per', 12)), flag('--trail', '').split(',').filter(Boolean)];
+const [fit, asMade] = [flag('--fit', ''), has('--as-made')];
 const out = args.shift();
 const asked = args.join(' ').split(' -- ').map((s) => s.split(' ').filter(Boolean)).filter((s) => s.length > 1);
 if (!out || !asked.length || !views.every((v) => v in VIEWS || v === 'player')) throw new Error('usage: motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] (the head of the file says the rows)');
@@ -63,7 +65,8 @@ const game = await gameOf(ids, Object.fromEntries(older));
 function bodyOf(who) {
   const [id, phase = '0'] = who.split('@');
   const file = readFileSync(`${ROOT}/public/creatures/models/${id}.s7m`);
-  const model = game.parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+  const read = game.parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
+  const model = asMade ? read : game.tidied(read);
   const [, base, form] = NAMES.exec(id);
   const def = game.resolveCreature(base, form);
   const { moves, speed, brain } = game.toCombatant(def);
@@ -73,16 +76,21 @@ function bodyOf(who) {
     const from = phases.findIndex((p, k) => k >= Number(phase) && p.attacks.some((a) => a.id === name));
     return from < 0 ? Number(phase) : from;
   };
-  return { id, game, model, moves, speed, blows, stageOf, strafe: brain.params.strafe, stage: Number(phase), away: 2 + 0.7 * model.height };
+  return { id, game, model, moves, speed, blows, stageOf, strafe: brain.params.strafe, stage: Number(phase), hover: brain.params.hover ?? 0, away: 2 + 0.7 * model.height };
 }
 
 const turned = ([x, y, z], yaw) => [x * Math.cos(yaw) + z * Math.sin(yaw), y, z * Math.cos(yaw) - x * Math.sin(yaw)];
 
-/** The box about what is drawn over the ground, each point by the way its body faces. */
-function boxOf(shots) {
+/** The box about what is drawn over the ground, each point by the way its body faces: all of it, or the joints of the bones asked for (`--fit`) and as much about them as a hand is about its wrist. */
+function boxOf(body, shots) {
   const [lo, hi] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
-  for (const { points, yaw } of shots) {
-    for (const p of points) {
+  const only = body.model.bones.flatMap((b, i) => (fit && new RegExp(fit).test(b.name) ? [i] : []));
+  if (fit && !only.length) throw new Error(`no bone ${fit}: ${body.model.bones.map((b) => b.name).join(' ')}`);
+  const about = 0.06 * body.model.height;
+  const near = ({ at, place }) => only.flatMap((b) => [-about, about].map((o) => [at[b * 3] - place.x + o, at[b * 3 + 1] - place.y + o, at[b * 3 + 2] - place.z + o]));
+  for (const shot of shots) {
+    const { points, yaw } = shot;
+    for (const p of only.length ? near(shot) : points) {
       for (let v = 0; v < p.length; v += 3) {
         turned([p[v], p[v + 1], p[v + 2]], -yaw).forEach((q, i) => {
           lo[i] = Math.min(lo[i], q);
@@ -170,14 +178,14 @@ function say(body, row, takes) {
   const rig = game.rigOf(body.model, game.motionOf(body.id));
   for (const { name, ticks } of takes) {
     const m = measured(body, rig, ticks.slice(row.at[0], row.at.at(-1) + 1));
-    console.log(`  ${name.padEnd(7)} goes ${f1(m.goes)}% (dead bones ${m.dead.toFixed(0)}%) hips ${f1(m.hips)} chest ${f1(m.chest)} head ${f1(m.head)} hands ${m.hands.map(f1).join('/') || '-'} | still ${m.still.toFixed(0)}% of it | snap ${m.snap.much.toFixed(0)} ${m.snap.bone}@${m.snap.at} | feet slid ${m.slid.toFixed(2)} m`);
+    console.log(`  ${name.padEnd(7)} goes ${f1(m.goes)}% (dead bones ${m.dead.toFixed(0)}%) hips ${f1(m.hips)} chest ${f1(m.chest)} head ${f1(m.head)} hands ${m.hands.map(f1).join('/') || '-'} | still ${m.still.toFixed(0)}% of it | snap ${m.snap.much.toFixed(0)} ${m.snap.bone}@${m.snap.at} | feet slid ${m.slid.toFixed(2)} m${m.under.much > 1 ? ` | under the floor ${f1(m.under.much)}% ${m.under.bone}@${m.under.at}` : ''}`);
   }
 }
 
 const sheet = [];
 /** A row as one view has it, one way of it under another. */
 function film(who, body, skin, text, row, takes, view) {
-  const box = view === 'player' ? null : boxOf(takes.flatMap((t) => t.shots));
+  const box = view === 'player' ? null : boxOf(body, takes.flatMap((t) => t.shots));
   const every = takes.flatMap((t) => t.shots);
   if (row.stays && box) for (const s of every) s.yaw = 0; // (the lens stays where it is, and the body comes round)
   for (const s of every) s.lens = lensTo(body, box, s, view);
@@ -214,7 +222,7 @@ for (const [who, ...texts] of asked) {
       if (wound) {
         for (const { name, motion, ticks } of takes) {
           const { ticks: well } = played(body, { ...row, beats: row.beats.map((b) => ({ ...b, wound: undefined })) }, motion);
-          const seen = moved(body, ticks.slice(row.at[0]), well.slice(row.at[0]), body.model.parts[wound.part].capsules[0]?.[0] ?? body.model.parts[wound.part].bones[0]);
+          const seen = moved(body, ticks.slice(row.at[0]), well.slice(row.at[0]), ticks[row.at[0]].struck);
           console.log(`  ${name.padEnd(7)} by the wound, in the game's pixels: the struck place ${f1(seen.struck)} soon, the whole body ${f1(seen.mean)} soon and ${f1(seen.late)} at most`);
         }
       }

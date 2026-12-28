@@ -10,6 +10,8 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...GIANT,
+  lies: /^tail\d/,
+  skin: [{ of: /^tail/, not: /^thigh/ }, { of: /^(head|neck|spine|chest)$/, not: /^arm/ }], // (its maker hung a quarter of the tail on his thighs, to the very tip, and his head in part on his arms)
   gaze: { chest: 0.16, yaw: 46, up: 22, down: 48, hz: 1.5, keep: 0.8 },
   carriage: { hips: 9, chest: 9, list: 6, sway: 0.021, bob: 0.014, arms: 18, elbow: 13 },
   waves: [{ bones: /^tail[12]$/, deg: 3.2, every: 4.6, late: 0.2 }],

@@ -35,15 +35,26 @@ function landed(game, model, mats, place, w) {
   return game.woundOf(model, place, blow, { ...hit, gap: w.whole ? Infinity : 0 }, [hit.nx + skin[0] * hit.r, hit.ny + skin[1] * hit.r, hit.nz + skin[2] * hit.r], skin);
 }
 
+/** How far off its bone's joint a wound is, as that bone is at rest. */
+function offOf(scratch, place, { bone, at }) {
+  const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
+  const j = bone * 3;
+  const v = [place.x + at[0] * c + at[2] * s - scratch.wp[j], place.y + at[1] - scratch.wp[j + 1], place.z + at[2] * c - at[0] * s - scratch.wp[j + 2]];
+  const [qx, qy, qz, qw] = scratch.wq.subarray(bone * 4, bone * 4 + 4);
+  const [x, y, z] = [-qx, -qy, -qz];
+  const t = [y * v[2] - z * v[1], z * v[0] - x * v[2], x * v[1] - y * v[0]];
+  return [y * t[2] - z * t[1], z * t[0] - x * t[2], x * t[1] - y * t[0]].map((u, i) => v[i] + 2 * (qw * t[i] + u));
+}
+
 /** Plays `row` with the life `motion` (null: its clips alone). `kept`: the ticks whose whole pose is wanted. Answers every tick's joints and turns, and those poses. */
 export function played(body, row, motion, kept = new Set()) {
   const { game, model } = body;
   const n = model.bones.length;
   const player = game.createModelPlayer(model, motion ? game.createLife(model, motion, model.height, SEED) : undefined);
-  const chains = game.createChains(model, SEED);
+  const chains = game.createChains(model, SEED, motion?.lies);
   const scratch = game.createScratch(n);
   const mats = new Float32Array(n * 12);
-  const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+  const place = { x: 0, y: body.hover, z: 0, yaw: 0, scale: 1 }; // (one that flies is drawn as high as it flies)
   const him = { x: 0, z: body.away };
   const ticks = [];
   const poses = new Map();
@@ -68,17 +79,19 @@ export function played(body, row, motion, kept = new Set()) {
       const [hx, hz] = [him.x - place.x, him.z - place.z];
       const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
       const pose = player.update({
-        time, dt: DT, kind: beat.kind ?? 'carried', move: beat.move ?? null, frame: beat.move ? f : 0, frames: beat.move ? beat.ticks : 1, window: beat.window, cast: beat.cast ?? null,
+        time, dt: DT, kind: beat.kind ?? 'carried', move: beat.move ?? null, frame: beat.move ? (beat.from ?? 0) + f : 0, frames: beat.move ? beat.frames ?? beat.ticks : 1, window: beat.window, cast: beat.cast ?? null,
         travelled: Math.hypot(dx, dz), moved: { left, ahead }, turned: turn, seed: SEED, voice: beat.voice?.(f) ?? 0, stage,
-        quarry: { left: hx * c - hz * s, up: EYES, ahead: hx * s + hz * c },
+        quarry: { left: hx * c - hz * s, up: EYES - place.y, ahead: hx * s + hz * c },
       });
       game.boneMatrices(model, pose, place, scratch, mats, 0, chains, DT, time);
+      let struck;
       if (f === 0 && beat.wound) {
         const wound = landed(game, model, mats, place, beat.wound);
+        struck = { bone: wound.bone, off: offOf(scratch, place, wound) };
         player.wound?.(wound);
         if (player.wound) game.knockLoose(model, chains, place, wound);
       }
-      ticks.push({ at: scratch.wp.slice(), turn: scratch.wq.slice(), size: scratch.ws.slice(), place: { ...place }, him: { ...him }, beat, f, clip: player.state.act?.clip ?? player.state.clip });
+      ticks.push({ struck, at: scratch.wp.slice(), turn: scratch.wq.slice(), size: scratch.ws.slice(), place: { ...place }, him: { ...him }, beat, f, clip: player.state.act?.clip ?? player.state.clip });
       if (kept.has(k)) {
         const texels = new Float32Array(n * 16);
         game.skinTexels(model, scratch, place, texels, 0);

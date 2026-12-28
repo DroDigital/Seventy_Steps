@@ -270,6 +270,13 @@ export interface MotionHurt {
   own?: readonly MotionWince[];
 }
 
+/**
+ * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
+ * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
+ * after it).
+ */
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number }
+
 export interface Motion {
   rig?: MotionRig;
   steps?: MotionSteps | null; // null: it has no feet, or none that show
@@ -295,6 +302,10 @@ export interface Motion {
   surges?: RegExp;
   /** Bones whose keys in its loops tremble (each kept off its neighbours key by key as it was made): drawn through the middle of it (render/models/life/mend.ts). */
   trembles?: RegExp;
+  /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
+  lies?: RegExp;
+  /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
+  skin?: readonly SkinStray[];
   /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */
   still?: { share: number; why: string } | null;
   /** What is otherwise from a later phase of its fight on (counted from nought): one that has woken, one that has stopped. */

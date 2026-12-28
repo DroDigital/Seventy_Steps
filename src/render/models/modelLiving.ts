@@ -14,7 +14,7 @@ import type { Blow } from './modelBlows';
 import type { CreatureModel } from './modelFormat';
 import type { PartHit } from './modelParts';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from './modelPlayer';
-import type { Placement } from './modelPose';
+import { createChains, type ChainState, type Placement } from './modelPose';
 import { MODELS } from './modelSwitch';
 
 const EYES = 1.45; // metres over its feet: what it looks at on who it fights
@@ -27,6 +27,9 @@ export function livingPlayer(model: CreatureModel, size: number, seed: number): 
   const motion = MODELS.life ? motionOf(model.id) : undefined;
   return createModelPlayer(model, motion && createLife(model, motion, size, seed));
 }
+
+/** And what hangs loose from it, or lies on the ground. */
+export const livingChains = (model: CreatureModel, seed: number): ChainState => createChains(model, seed, MODELS.life ? motionOf(model.id)?.lies : undefined);
 
 /** How a body went from where it was last drawn, `from`, to where it is drawn now. */
 export function movedOf(from: Placed, to: Placed, model: CreatureModel, size: number): PlayInput['moved'] {

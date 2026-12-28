@@ -18,6 +18,7 @@ const TAKEN = {
   'render/models/modelFormat': 'parseModel',
   'render/models/modelPose': 'boneMatrices, createChains, createScratch, pointOn, skinTexels, swells',
   'render/models/modelPlayer': 'createModelPlayer',
+  'render/models/skinStray': 'tidied',
   'render/models/modelMorphs': 'morphOffsets',
   'render/models/formRibbons': 'formOf, hasVeils, isForm, veilPage',
   'render/models/modelKnock': 'knockLoose',

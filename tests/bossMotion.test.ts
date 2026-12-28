@@ -32,16 +32,37 @@ describe('the motion of the great adversaries', () => {
     expect(rig.crown.length).toBe((want.neck?.length ?? 0) + (want.head ? 1 : 0));
     expect(rig.arms.length).toBe(want.arms?.length ?? 0);
     expect(rig.legs.length).toBe(want.legs?.length ?? 0);
-    const strokes = (all: readonly { does: readonly MotionStroke[] }[] = []): RegExp[] => all.flatMap((a) => a.does.map((d) => d.bones));
+    const strokes = (all: readonly { does: readonly MotionStroke[] }[] = []): RegExp[] => all.flatMap((a) => a.does.filter((d) => !d.move || d.bones.source !== '^$').map((d) => d.bones)); // (one that only moves the hips names none)
     const said = (m: MotionManner): (RegExp | undefined)[] => [
       ...(m.waves ?? []).map((w) => w.bones), ...(m.swells ?? []).map((w) => w.bones), ...strokes(m.hurt?.own),
       ...(m.hurt?.shy ?? []).map((s) => s.bones), m.hurt?.dent?.bones, m.gaze?.plumb,
     ];
-    const every = [want.limbs, motion.surges, motion.trembles, ...strokes(motion.habits), ...(motion.soft ?? []).map((s) => s.bones), ...said(motion), ...(motion.later ?? []).flatMap(said)];
+    const every = [
+      want.limbs, motion.surges, motion.trembles, motion.lies, ...(motion.skin ?? []).flatMap(({ of, not }) => [of, not]), ...(motion.holds ?? []).flatMap(({ thing, by }) => [thing, ...by].map((b) => new RegExp(`^${b}$`))),
+      ...Object.values(motion.adds ?? {}).flatMap(strokes), ...strokes(motion.habits), ...(motion.soft ?? []).map((s) => s.bones), ...said(motion), ...(motion.later ?? []).flatMap(said),
+    ];
     expect(every.filter((r) => r && !names.some((n) => r.test(n))).map(String)).toEqual([]);
     const parts = [...model.parts.map((p) => p.name), 'head', 'trunk', 'arm', 'leg', 'limb', 'tail', 'wing', 'mass'];
     const wounds = [motion, ...(motion.later ?? [])].flatMap((m) => m.hurt?.own ?? []).flatMap(({ at, not }) => [at, not]);
     expect(wounds.filter((r) => r && !parts.some((p) => r.test(p))).map(String)).toEqual([]);
+  });
+
+  it.each(BODIES.filter((id) => motionOf(id)!.adds || motionOf(id)!.casts?.blows))('lays over the clips of %s only what they last', (id) => {
+    const model = modelOf(id);
+    const { adds = {}, casts } = motionOf(id)!;
+    for (const [name, list] of Object.entries(adds)) {
+      const clip = model.clips.get(name) ?? model.clips.get(`${name}@1`);
+      expect(clip, name).toBeDefined();
+      for (const { from, to } of list) {
+        expect(from, name).toBeGreaterThanOrEqual(0);
+        expect(from, name).toBeLessThan(clip!.frames);
+        expect(to, name).toBeGreaterThan(from);
+        if (!clip!.loop && name !== 'death') expect(to, name).toBeLessThanOrEqual(clip!.frames); // (one that lies dead goes on lying as it fell)
+      }
+    }
+    const [, base, form] = /^(.+?)(?:_(eldritch|boss))?$/.exec(id)!;
+    const { moves } = toCombatant((resolveCreature(id) ?? resolveCreature(base!, form as Variant | undefined))!);
+    expect(Object.keys(casts?.blows ?? {}).filter((name) => !moves[name])).toEqual([]);
   });
 
   it('steps aside from a blow as far, and for as long, as the simulation carries it', () => {

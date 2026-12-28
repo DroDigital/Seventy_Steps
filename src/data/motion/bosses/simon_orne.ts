@@ -9,6 +9,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...MAN,
+  skin: [{ of: /^shinL/, not: /^(shin|thigh)R/ }, { of: /^shinR/, not: /^(shin|thigh)L/ }], // (its maker hung each shin in part on the other)
   rig: man([0.8, 0.15]),
   steps: { turn: { hips: 0.6, chest: 0.2, feet: 0.62 }, stride: [0.72, 1.32], quick: 0.85 },
   breath: { every: 4.4, chest: 2.5, shoulders: 2.8, belly: 0.4, winded: 1 },

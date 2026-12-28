@@ -9,6 +9,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...MAN,
+  skin: [{ of: /^(arm|chest)/, not: /^thigh/ }],
   rig: man([0.8, 0.7]),
   carriage: { hips: 8, chest: 6, list: 4.5, sway: 0.013, bob: 0.01, arms: 16, elbow: 14 },
   breath: { every: 4.6, chest: 2.1, shoulders: 2.4, winded: 1.1 },

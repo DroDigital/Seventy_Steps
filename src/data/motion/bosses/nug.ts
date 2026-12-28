@@ -9,6 +9,10 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...BEAST,
+  skin: [ // (its maker hung its forefeet and its beaks in part on its hind end, and made the forelegs and the flanks they lay against as one)
+    { of: /^(fore|arm)[LR]/, not: /^(hips|spine|thigh[LR])$/, folds: 12 },
+    { of: /^beak/, not: /^(hips|spine)$/ },
+  ],
   rig: { ...beast('hand*'), neck: [], limbs: /^((bel|rump)[LR]\d|feel\d\d|eye[LR]\d)$/ },
   carriage: { hips: 6, chest: 5, list: 4.5, sway: 0.018, bob: 0.014, arms: 0, elbow: 0, arch: 6 },
   breath: { every: 2.9, chest: 1.8, shoulders: 0, belly: 1.6, winded: 1.2 },
