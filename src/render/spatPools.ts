@@ -27,7 +27,7 @@ type Pool = THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 
 const AROUND = 112; // points of its edge
 const RINGS = [0.3, 0.55, 0.75, 0.9, 1] as const; // of the way out: they lie on the land's slope, each at its own height (and one more beyond them, for the drops)
-const DUST: ReadonlySet<string> = new Set(['hybrid_mummy']); // whose jar holds "tomb-dust"
+const DUST: ReadonlySet<string> = new Set(__DEMO__ ? [] : ['hybrid_mummy']); // whose jar holds "tomb-dust" (it is not in the demo)
 const PLAIN: Rgb = scaleRgb(mixRgb(BASE.rust, BASE.seaGrey, 0.5), 0.9); // of no known maker's
 
 /** What roster id `who`, whose blows look as `look` says, leaves lying: its own dark, no paler than the floor may be, and its colour lifted for the light in it. */
