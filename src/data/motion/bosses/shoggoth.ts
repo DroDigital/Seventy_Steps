@@ -112,7 +112,7 @@ export const MOTION: Motion = {
         { bones: /^core$/, turn: [0, -11, 4], hold: 0.3 },
         { bones: /^belly$/, turn: [0, 5, -4], hold: 0.3 },
         { bones: /^flank[LR]$/, turn: [0, 24, -14], hold: 0.3 },
-        { bones: /^crown$/, turn: [-4, 8, 12], hold: 0.25, from: 0.06 },
+        { bones: /^crown$/, turn: [-15, 8, 0], toward: true, hold: 0.25, from: 0.06 }, // (and the top of it leans away from the place, wherever round it that is)
       ] },
     ],
   },

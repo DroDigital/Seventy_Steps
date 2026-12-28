@@ -242,12 +242,15 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
   if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root);
   const way = Math.hypot(w.way[0], w.way[2]) > 0.1 ? Math.atan2(-w.way[0], -w.way[2]) : 0; // how far round it whence it came is from straight ahead, to its left
+  const { middle } = massesOf(model);
+  const [mx, mz] = [w.at[0] - middle[0], w.at[2] - middle[2]];
+  const place = Math.hypot(mx, mz) > 0.02 * model.height ? Math.atan2(mx, mz) : way; // (in the very middle of it: it was struck where the blow came from)
   for (const { at, not, gesture } of m.own) {
     const says = (r: RegExp): boolean => r.test(w.part) || r.test(of);
     if ((at && !says(at)) || (not && says(not))) continue;
     const under = h.acts.filter((a) => a.gesture === gesture);
     if (under.length > 1) continue;
-    h.acts.push({ gesture, at: -0.4 * ANSWER.waits * slow, side: side < 0 ? -1 : 1, much: Math.min(1.3, force) * (under.length ? 0.6 : 1), way });
+    h.acts.push({ gesture, at: -0.4 * ANSWER.waits * slow, side: side < 0 ? -1 : 1, much: Math.min(1.3, force) * (under.length ? 0.6 : 1), way, place });
   }
 }
 

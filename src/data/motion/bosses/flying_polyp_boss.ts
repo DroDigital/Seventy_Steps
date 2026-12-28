@@ -149,10 +149,10 @@ export const MOTION: Motion = {
         shaped({ gape: 0.4 }, { to: 0.3, hold: 0.1 }), // (that knocks its mouth to, and then it cries out)
         shaped({ gape: -1 }, { from: 0.22, to: 0.95, hold: 0.4 }),
       ] },
-      { at: /^limb$/, over: 1, does: [ // (that side of it is wrung round before the blade, whichever way that came, and it goes over the way it was driven)
-        { bones: /^base$/, turn: [-5, 5, -3], along: true, move: [0, 0.03, 0], hold: 0.2, to: 0.35 },
-        { bones: /^base$/, turn: [-9, 13, -13], along: true, move: [0.02, 0.03, -0.02], hold: 0.25, to: 0.8 },
-        { bones: /^(core|mid|crown)$/, turn: [-3, 5, -4], along: true, late: 0.05, hold: 0.2 },
+      { at: /^limb$/, over: 1, does: [ // (that side of it is wrung round before the blade, whichever way that came, and it goes down over the limb that was cut, wherever round it that hangs)
+        { bones: /^base$/, turn: [-7, 8, 0], along: true, move: [0, 0.03, -0.02], hold: 0.2, to: 0.38 },
+        { bones: /^base$/, turn: [17, 7, 0], toward: true, move: [0, 0.03, 0.02], hold: 0.25, from: 0.03, to: 0.82 },
+        { bones: /^(core|mid|crown)$/, turn: [6, 4, 0], toward: true, late: 0.05, from: 0.06, hold: 0.2 },
         { bones: /^(core|mid|crown)$/, turn: [0, 2, 3], beats: 2.5, from: 0.1, late: 0.04 },
         shaped({ gape: -1 }, { to: 0.7, hold: 0.35 }), // (and its great mouth, which that shape shuts, stands wide open)
       ] },

@@ -30,7 +30,8 @@ export interface Acted {
   at: number; // seconds into it
   side: 1 | -1;
   much: number;
-  way?: number; // of a wound: how far round the way it came is from straight ahead, radians, to its left
+  way?: number; // of a wound: how far round the way it came is from straight ahead, radians, to its left...
+  place?: number; // ...and how far round where it landed is
 }
 
 export function gestureOf(model: CreatureModel, does: readonly MotionStroke[], over: number): Gesture {
@@ -60,14 +61,16 @@ function far(spec: MotionStroke, u: number): number {
   return spec.beats ? Math.min(1, env * 1.15) * Math.sin(2 * Math.PI * spec.beats * u) : env;
 }
 
-/** Lays a gesture as it is `t` through its time, `much` of it, `way` the way it is turned (`Acted`); what it moves the hips by goes into `move`. Says when the last of it is over. */
-function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: number, lay: Lay, move: Float32Array, way = 0): number {
+/** Lays a gesture as it is `t` through its time, `much` of it, `way` and `place` how it is turned (`Acted`); what it moves the hips by goes into `move`. Says when the last of it is over. */
+function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: number, lay: Lay, move: Float32Array, way = 0, place = 0): number {
   let last = 1;
   for (const { spec, joints, shapes } of strokes) {
     const [from, to] = [spec.from ?? 0, spec.to ?? 1];
     const whose = spec.side ?? 'struck';
     const over = Math.max(1e-3, to - from);
-    const [s, c] = spec.along && way ? [Math.sin(way), Math.cos(way)] : [0, 1]; // (from behind a shoulder is driven forward: what it is turned by goes the other way about)
+    const round = spec.toward ? place : spec.along ? way : 0;
+    const [s, c] = round ? [Math.sin(round), Math.cos(round)] : [0, 1];
+    const wrung = spec.along ? Math.cos(way) : 1; // (from behind a shoulder is driven forward: what it is turned by goes the other way about)
     if (spec.move) {
       const k = far(spec, (t - from) / over) * much * tall;
       const [x, z] = [spec.move[0] * (whose === 'struck' ? side : whose === 'far' ? -side : 1), spec.move[2]];
@@ -98,7 +101,7 @@ function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: n
       const o = j.bone * 3;
       const [x, z] = [spec.turn[0], spec.turn[2] * about];
       lay.turn[o] += (x * c + z * s) * k;
-      lay.turn[o + 1] += spec.turn[1] * k * about * c;
+      lay.turn[o + 1] += spec.turn[1] * k * about * wrung;
       lay.turn[o + 2] += (z * c - x * s) * k;
     }
   }
@@ -108,9 +111,9 @@ function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: n
 /** Lays all that is under way, `amount` of it, `dt` on; what is over is let go. */
 export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number, amount: number): void {
   for (let i = acts.length - 1; i >= 0; i--) {
-    const { gesture, side, much, way } = acts[i];
+    const { gesture, side, much, way, place } = acts[i];
     const t = (acts[i].at += dt) / gesture.over;
-    if (t >= layGesture(gesture, t, side, much * amount, lay, move, way)) acts.splice(i, 1);
+    if (t >= layGesture(gesture, t, side, much * amount, lay, move, way, place)) acts.splice(i, 1);
   }
 }
 

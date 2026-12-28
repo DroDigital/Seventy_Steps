@@ -5,13 +5,15 @@
  * wherever that came; its mouths, its eyes and its boils answer too; and what lies in its skin goes with that.
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { motionOf } from '../src/data/motion/bossMotion';
 import type { Motion, MotionStroke } from '../src/data/motion/motionTypes';
 import { bentLess } from '../src/render/models/modelBend';
-import type { CreatureModel } from '../src/render/models/modelFormat';
+import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
 import { livingChains } from '../src/render/models/modelLiving';
 import { boneMatrices, createScratch } from '../src/render/models/modelPose';
+import { tidied } from '../src/render/models/skinStray';
 import { ADVERSARIES, blowOn, living, type Living, type Tick } from './lifeRig';
 import { modelOf } from './modelRig';
 
@@ -80,9 +82,9 @@ describe('what a body is made of', () => {
   it.each(BODIES)('is named in the data of %s as its model has it', (id) => {
     const model = modelOf(id);
     const motion = motionOf(id)!;
-    const { together = [], rigid, hinges = [], rides } = motion.rig ?? {};
+    const { together = [], rigid, hinges = [], rides, apart, sits = [] } = motion.rig ?? {};
     const manners = [motion, ...(motion.later ?? [])];
-    const names = [...together, rigid, rides, ...hinges.map((h) => h.bones), ...(motion.bends ?? []).map((b) => b.bones), ...manners.flatMap((m) => m.hurt?.shrinks ?? []).map((s) => s.bones)];
+    const names = [...together, rigid, rides, apart, ...sits.map((seat) => seat.bones), ...(motion.skin ?? []).flatMap(({ of, not }) => [of, not]), ...hinges.map((h) => h.bones), ...(motion.bends ?? []).map((b) => b.bones), ...manners.flatMap((m) => m.hurt?.shrinks ?? []).map((s) => s.bones)];
     expect(names.filter((r) => r && !model.bones.some((b) => r.test(b.name))).map(String)).toEqual([]);
     const strokes: MotionStroke[] = [...manners.flatMap((m) => m.hurt?.own ?? []), ...(motion.habits ?? []), ...Object.values(motion.adds ?? {}).flat()].flatMap((a) => [...a.does]);
     const shapes = ((model.meta.morphs ?? []) as { name: string }[]).map((m) => m.name);
@@ -110,6 +112,38 @@ describe('what a body is made of', () => {
       const well = struck('whisperer', null, from, 60).ticks;
       expect(Math.max(...ticks.map((t, k) => between(points(t, root, [0, 1, 0]), points(well[k], root, [0, 1, 0])))), from).toBeGreaterThan(1.5);
     }
+  });
+
+  it('leaves the table standing that is beside the chair of the whisperer', () => {
+    for (const from of ['front', 'left', 'back']) {
+      const { l, ticks } = struck('whisperer', 'chairBack', from, 60, true);
+      const well = struck('whisperer', null, from, 60).ticks;
+      const table = boneOf(l.model, 'table');
+      const goes = ticks.map((t, k) => Math.hypot(...[0, 1, 2].map((c) => t.p[table * 3 + c] - well[k].p[table * 3 + c])));
+      expect(Math.max(...goes), from).toBeLessThan(0.002);
+      expect(Math.max(...ticks.map((t, k) => between(points(t, table, [0, 1, 0]), points(well[k], table, [0, 1, 0])))), from).toBeLessThan(0.2);
+    }
+  });
+
+  it('hangs no point of the gown of the whisperer on the end of its scarf', () => {
+    const file = readFileSync('public/creatures/models/whisperer.s7m');
+    const read = (): CreatureModel => parseModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
+    /** How many points hang on the scarf that are further from it than a quarter of how tall it is. */
+    const strays = (model: CreatureModel): number => {
+      const scarf = model.bones.flatMap((b, i) => (/^scarf/.test(b.name) ? [i] : []));
+      const { pos, bones, weights, verts } = model.lods[0];
+      let far = 0;
+      for (let v = 0; v < verts; v++) {
+        if (![0, 1, 2, 3].some((k) => weights[v * 4 + k] > 5 && scarf.includes(bones[v * 4 + k]))) continue;
+        if (scarf.every((b) => Math.hypot(...[0, 1, 2].map((c) => pos[v * 3 + c] - model.bones[b].at[c])) > 0.25 * model.height)) far++;
+      }
+      return far;
+    };
+    expect(strays(read())).toBeGreaterThan(4);
+    const mended = tidied(read());
+    expect(strays(mended)).toBe(0);
+    const { verts, weights } = mended.lods[0];
+    for (let v = 0; v < verts; v++) if (weights[v * 4] + weights[v * 4 + 1] + weights[v * 4 + 2] + weights[v * 4 + 3] !== 255) throw new Error(`point ${v} hangs by more or less than all of it`);
   });
 
   it.each([['caseL', 'left'], ['caseL', 'front'], ['caseR', 'front'], ['caseR', 'back'], ['shut', 'right']])('swings the %s of the window on its hinge, struck from the %s', (on, from) => {
@@ -150,6 +184,20 @@ describe('a blow', () => {
       const top = l.rig.trunk[l.rig.trunk.length - 1] * 3;
       const gone = Math.max(...ticks.map((t, k) => way[0] * (t.p[top] - well[k].p[top]) + way[2] * (t.p[top + 2] - well[k].p[top + 2]))) / l.model.height;
       expect(gone, `${on} from the ${from}`).toBeGreaterThan(0.15);
+    }
+  });
+
+  it.each(['flying_polyp', 'flying_polyp_boss'])('brings %s down over the limb that was cut, wherever round it that hangs', (id) => {
+    const { model, rig } = living(id);
+    const [foot, top] = [boneOf(model, 'base') * 3, rig.trunk[rig.trunk.length - 1] * 3];
+    const leans = (t: Tick, c: number): number => t.p[top + c] - t.p[foot + c];
+    for (const on of ['podL0_1', 'podL3_1', 'podR0_1']) {
+      const [x, , z] = model.bones[boneOf(model, on)].at;
+      const goes = (from: string): number => { // how far its top goes out over that side, summed over all of it
+        const [cut, well] = [struck(id, on, from, 80).ticks, struck(id, null, from, 80).ticks];
+        return cut.reduce((sum, t, k) => sum + (x * (leans(t, 0) - leans(well[k], 0)) + z * (leans(t, 2) - leans(well[k], 2))) / Math.hypot(x, z), 0) / 80 / model.height;
+      };
+      expect(['front', 'back', 'left', 'right'].reduce((sum, from) => sum + goes(from), 0) / 4, on).toBeGreaterThan(0.02);
     }
   });
 
@@ -202,6 +250,36 @@ describe('a blow', () => {
 });
 
 describe('an eye in a mass of jelly', () => {
+  it('and a horn, a hoof and a hand too stand in the skin of the Unnamable, and not over it', () => {
+    const { model } = living('the_unnamable');
+    const { pos, bones, weights, verts } = model.lods[0];
+    const [bare, well] = [living('the_unnamable', false), living('the_unnamable')];
+    bare.play(BEFORE);
+    well.play(BEFORE);
+    const [made, now] = [drawn(bare, 1)[0], drawn(well, 1)[0]];
+    const shape = model.bones.map((b) => /^(horns|hoof|hand[LR])/.test(b.name));
+    const at = (t: Drawn, v: number): number[] => {
+      const out = [0, 0, 0];
+      for (let k = v * 4; k < v * 4 + 4; k++) {
+        const b = bones[k];
+        if (!weights[k]) continue;
+        const rest = [0, 1, 2].map((c) => (pos[v * 3 + c] - model.bones[b].at[c]) * t.scl[b * 3 + c]) as [number, number, number];
+        points(t, b, rest).forEach((x, c) => (out[c] += (weights[k] / 255) * (x + t.p[b * 3 + c])));
+      }
+      return out;
+    };
+    const holds = (v: number, which: (b: number) => boolean): number => [0, 1, 2, 3].reduce((sum, k) => sum + (which(bones[v * 4 + k]) ? weights[v * 4 + k] : 0), 0);
+    const skin = Array.from({ length: verts }, (_, v) => v).filter((v) => holds(v, (b) => shape[b]) < 5);
+    for (const which of ['hoof', 'handL', 'handR']) {
+      const its = Array.from({ length: verts }, (_, v) => v).filter((v) => holds(v, (b) => model.bones[b].name.startsWith(which)) > 127);
+      const clear = (t: Drawn): number => {
+        const [bulk, own] = [skin.map((v) => at(t, v)), its.map((v) => at(t, v))];
+        return Math.min(...own.map((a) => bulk.reduce((least, b) => Math.min(least, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])), Infinity))) / model.height;
+      };
+      expect(clear(now), which).toBeLessThan(0.6 * clear(made));
+    }
+  });
+
   it.each([['shoggoth', 'core'], ['shoggoth', 'eye3'], ['shoggoth_boss', 'crown'], ['the_unnamable', 'foreL']])('stays in the skin of %s, struck on the %s', (id, on) => {
     const { model } = living(id);
     const lod = model.lods[0];

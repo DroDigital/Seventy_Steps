@@ -207,6 +207,7 @@ export interface MotionStroke {
   side?: 'struck' | 'far' | 'pair' | 'own';
   move?: readonly [aside: number, up: number, ahead: number]; // and moved so far (shares of the height; aside: to its left, or to the side it is done on): for the hips, its feet staying where they stand
   along?: boolean; // of a wound's answer: it is said for a blow from in front, and turned to the way each one came: what leans back from that leans ahead from one from behind, and aside from one on the flank
+  toward?: true; // of a wound's answer: it is said for what is struck at the front of it, and turned to where on it each part stands: a round body with limbs all about it sinks over the one that is cut, whichever that is
   /**
    * And its shapes (its model's morphs, by name) drawn so far: 1 all the way from where its clip has it, 0.5 half of what is left; less than
    * nought, so much of what its clip has of it taken away. A mouth gapes or is shut, an eye is screwed up. It has no side.
