@@ -16,7 +16,7 @@ const [ENTRY, WAS] = ['\0motion-entry', '\0motion-was/'];
 /** What the tool takes of the game: the module, and the names out of it. */
 const TAKEN = {
   'render/models/modelFormat': 'parseModel',
-  'render/models/modelPose': 'boneMatrices, createChains, createScratch, pointOn, skinTexels, swells',
+  'render/models/modelPose': 'boneMatrices, createChains, createScratch, pointOn, sampleClip, skinTexels, swells',
   'render/models/modelPlayer': 'createModelPlayer',
   'render/models/skinStray': 'tidied',
   'render/models/modelMorphs': 'morphOffsets',

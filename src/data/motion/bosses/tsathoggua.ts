@@ -9,8 +9,12 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...BEAST,
-  skin: [{ of: /^(arm|ear)/, not: /^(spine|hips)$/ }],
+  skin: [
+    { of: /^(arm|ear)/, not: /^(spine|hips)$/ },
+    { of: /^(hand|foot)/, not: /^(hips|spine|chest|belly)$/, claims: true }, // (some of his claws hung on his rump, and were drawn out like thorns at every step)
+  ],
   rig: { ...beast('hand*'), neck: [] },
+  sole: { of: /^(hips|spine|belly)$/, lobes: 4, begins: 45, high: 0.24, rim: 0.06, far: 1.5, pulled: { by: /^foot[LR]$/, round: true } },
   steps: { turn: { hips: 0.25, chest: 0.1, feet: 0.45 }, stride: [0.75, 1.25], lift: 0.06, quick: 1.2 },
   carriage: { hips: 4, chest: 4, list: 3.5, sway: 0.016, bob: 0.01, arms: 0, elbow: 0 },
   breath: { every: 5, chest: 1.5, shoulders: 0, belly: 1.6, winded: 0.8 },

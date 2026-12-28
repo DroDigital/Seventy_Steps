@@ -16,8 +16,11 @@ import { ANSWER } from '../../../data/motion/woundTuning';
 import { clipBase } from '../../../data/modelStages';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import type { Pose } from '../modelPose';
+import { soleOf } from '../skinSole';
 import { createCarriage, layCarriage } from './carriage';
 import { createCasting, layCast } from './cast';
+import { createBorne } from './borne';
+import { createCreep, pullsOf } from './creep';
 import { lateness, sampleCurve } from './curve';
 import { layDrive } from './drive';
 import { near } from './drift';
@@ -159,6 +162,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const taking: Taking = { dying: false, blow: false, spent: false, reels: false, living: 1, strike: 0, bowed: 0 };
   const share: [answer: number, thrown: number] = [0, 0];
   const scale = size / model.height;
+  const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
+  const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
+  const bears = motion.sole?.clears && createBorne(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   let slips = 0; // how far it is about a step aside
@@ -414,6 +420,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         layOn(model, pose, stand, i, lay);
       }
       legs?.lay(pose, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
+      if (creep) {
+        const aside = now.slip ?? (now.clip && clipBase(now.clip.name) === 'evade' ? now.frame : SLIP.carried);
+        const [past, left] = [aside, SLIP.carried - aside].map((f) => ((f / SLIP.carried) * SLIP.far) / scale);
+        creep.lay(pose, stand, { went: gone, dt, fresh, moves: !!now.clip || !!now.act || now.whole || now.dying, dies: now.dying, free: now.aloft, pours: left > 0 ? { past, left, soon: (SLIP.carried - aside) / 60 } : null });
+      }
+      bears?.(pose, stand);
       keepSwing(softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer);
       if (things) layHeld(things, model, pose, clipStand, stand);

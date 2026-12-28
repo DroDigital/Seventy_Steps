@@ -10,6 +10,7 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'mass', trunk: ['heap1', 'heap2', 'heap3'], limbs: /^((neck|arm)_[ab]\d(_\d)?|(paw|flute)_[ab]\d?)$/ },
   surges: /^(mass|heap[123]|lobe\d+|fold\d)$/,
+  sole: { of: /^(root|mass|heap[123]|lobe\d+|fold\d)$/, lobes: 10, high: 0.2 },
   waves: [{ bones: /^heap[12]$/, deg: 1.5, every: 5.4, late: 0.2 }],
   swells: [{ bones: /^(mass|heap[123]|lobe\d+|fold\d)$/, much: 0.05, every: 3.8, late: 0.16 }],
   soft: [{ bones: /^(heap3|lobe\d+|fold\d)$/, hz: 2, damp: 0.32, share: 0.26, most: 8 }],

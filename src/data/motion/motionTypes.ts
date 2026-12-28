@@ -273,9 +273,33 @@ export interface MotionHurt {
 /**
  * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
  * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
- * after it).
+ * after it). `claims`: skin far from all of the bones `not` that it hangs on is wholly that one's of the bones `of` which it lies by, even
+ * where it had none of it (a claw that was hung on the rump).
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; claims?: boolean }
+
+/**
+ * The foot of a mass that has no feet (2026-12-28, the author: "make sure the bosses feet/grounding never slides even when it turns on the
+ * spot"): the rim of what lies on the ground is parted into lobes, and each of them stands in the world where it came down while the body
+ * goes and turns over it, is let go when the body has left it, and is put out again ahead (render/models/skinSole.ts, life/creep.ts;
+ * what is the same for all of them: soleTuning.ts).
+ */
+export interface MotionSole {
+  of: RegExp; // the bones whose skin it is: what of that is near the floor goes with the lobes
+  by?: RegExp; // those of them that a lobe has its place by, where it is not all (the silk, and not the body heaving in it)
+  within?: RegExp; // those of them that lie inside the ring of it: what of them is near the floor goes as its lobes do in the mean, and comes out between no two of them
+  lobes: number; // how many of them there are round it, about: they part where the rim of it folds in...
+  begins?: number; // ...or evenly, the first of them from so many degrees to its left on: a body with two halves that are to be alike
+  high: number; // of the height: from there up the skin goes with its own bones as it did, and less and less from the floor
+  flat?: number; // of the height: and up to there wholly with the lobes (.02)
+  rim?: number; // of the height: how high over the floor its rim is looked for: a thing that lies on it as a drop does bulges out over what it stands on (.03)
+  far?: number; // how far a lobe reaches out against another mass's: a thing that runs is drawn out further (1)
+  slow?: number; // how many times longer it is about each than its size would have it (1)
+  lift?: number; // how high a lobe comes off the floor, against another mass's (1)
+  pulled?: { by: RegExp; round?: boolean }; // it is hauled along by these feet of its rig (their anchors): as one has come down and takes hold, the lobes are heaved after it, all together or (`round`) one after the other round it; between two pulls they stand
+  bears?: readonly { bones: RegExp; by: number }[]; // what of the body goes after its foot, and by how much of what that is off its place (what hangs on it as it does): the hinder end that stays behind and is hauled up again
+  clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
+}
 
 export interface Motion {
   rig?: MotionRig;
@@ -306,6 +330,8 @@ export interface Motion {
   lies?: RegExp;
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
+  /** The foot of a mass that has none: a ring of lobes that stand where they are set down. */
+  sole?: MotionSole | null;
   /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */
   still?: { share: number; why: string } | null;
   /** What is otherwise from a later phase of its fight on (counted from nought): one that has woken, one that has stopped. */

@@ -261,6 +261,7 @@ export const STRAY = {
   far: 0.12, // ...and from where on it is let go
   least: 0.1, // how much of it has to hang on the limb it is of for it to be let go at all...
   whole: 0.6, // ...and wholly
+  takes: 0.1, // of the height: skin that is far from the bones it strays on is that limb's whose flesh is no further off (`claims`)
   gives: 0.6, // where two were made as one (`folds`): how far each point at the seam comes to hang as those about it do, a round
 } as const;
 
