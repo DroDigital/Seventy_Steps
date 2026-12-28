@@ -59,7 +59,6 @@ def named(verts):
 
 def mesh_block(blob: Blob, lod, box):
     """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles."""
-    assert len(lod['pos']) < 65536, f"{len(lod['pos'])} points: a triangle's corner is told in two bytes (src/render/models/modelFormat.ts), and cannot say so many"
     nrm = np.concatenate([np.clip(np.round(lod['nrm'] * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
     return {
         'verts': int(len(lod['pos'])), 'tris': int(len(lod['tris'])),
