@@ -33,6 +33,8 @@ export interface Creeping {
 export interface Creep {
   /** Its lobes laid on the pose about to be drawn, whose joints are in `stand`. */
   lay(pose: Pose, stand: Stand, now: Creeping): void;
+  /** And where its clip alone, in `pose` till now, has them, by the bones their skin hung on: into `clip`, whose joints are the clip's, and how wide those are into `scl`. */
+  clipped(pose: Pose, clip: Stand, scl: Float32Array): void;
   /** Whether lobe `i` is on the ground, and where it is, metres to the left and ahead. */
   readonly stands: Uint8Array;
   readonly at: Float32Array;
@@ -251,6 +253,17 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   return {
     stands,
     at,
+    clipped(pose, clip, scl) {
+      for (let i = 0; i < rest.length; i++) {
+        homeOf(i, pose, clip);
+        const b = first + i;
+        for (let c = 0; c < 4; c++) clip.q[b * 4 + c] = homeQ[i * 4 + c];
+        for (let c = 0; c < 3; c++) {
+          clip.p[b * 3 + c] = homeP[i * 3 + c];
+          scl[b * 3 + c] = wide[i * 3 + c];
+        }
+      }
+    },
     lay(pose, stand, { went, dt, fresh, moves, dies, free, pours }) {
       for (let i = 0; i < rest.length; i++) homeOf(i, pose, stand);
       const gone = Math.hypot(went.left, went.ahead);

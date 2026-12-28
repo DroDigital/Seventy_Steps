@@ -31,6 +31,7 @@ export const THROW = {
   within: [0.9, 4.5] as const, // (quicker than that a thing shivers from picture to picture)
   damp: [0.86, 0.42] as const, // how a trunk swings past, and a finger
   passes: 0.018, // seconds the shock takes from one joint to the next
+  stands: 1.6, // what stands in jelly, a horn, a hoof (`MotionRig.rides`), goes over so much further than what has a joint
   lags: 0.5, // what hangs from the struck part is left behind by so much of what that is thrown
 } as const;
 
@@ -123,6 +124,9 @@ export const WITHDRAWN = {
   comes: 0.13,
   stays: 0.22,
   goes: 0.75,
+  spurts: 2, // it is drawn in, or starts out, so much quicker than it bends
+  shortest: 0.75, // of its length, the most of it that is drawn in (`hurt.shrinks`)...
+  thickens: 0.35, // ...and how much wider it is for each part of that
   tail: { bends: 22, curls: 58, most: 20, up: 0.35 },
 } as const;
 

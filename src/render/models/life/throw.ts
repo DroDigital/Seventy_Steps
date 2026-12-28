@@ -7,8 +7,10 @@
 
 import { THROW } from '../../../data/motion/woundTuning';
 import type { CreatureModel } from '../modelFormat';
+import type { Made } from './made';
 import { massesOf } from './mass';
-import type { Lay, Stand } from './stand';
+import type { Riders } from './ride';
+import { placeOn, type Lay, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
 const STEP = 1 / 120;
@@ -27,9 +29,8 @@ export interface Thrown {
   due: Due[]; // what the shock has not come to yet
 }
 
-export function createThrown(model: CreatureModel, root: number): Thrown {
+export function createThrown(model: CreatureModel, root: number, { turns }: Made): Thrown {
   const n = model.bones.length;
-  const { turns } = massesOf(model);
   const [w, damp] = [new Float32Array(n), new Float32Array(n)];
   const all = Math.log(TRUNK / FINGER);
   for (let i = 0; i < n; i++) {
@@ -61,26 +62,33 @@ export interface Push {
   hard: number; // against a plain blow on a man
   passes: number; // seconds the shock takes from joint to joint
   bears: (bone: number) => number; // how much of it each joint has to bear (1: all)
+  turns: Float32Array; // how hard each is to turn (made.ts)
+  feet?: Riders | null; // and what is turned not at its joint but where it stands in the skin (ride.ts)
 }
 
 /** What is left of `v` where no more than `most` of it can be: it comes to that little by little. */
 const kept = (v: number, most: number): number => (v > 1e-6 ? (most * Math.tanh(v / most)) / v : 1);
 
+const F = new Float32Array(3);
+
 /** Throws every joint from `push.bone` up to `top` (with it), but those `held` says are not free; `spared`: those that already follow by themselves. */
 export function throwBy(t: Thrown, model: CreatureModel, stand: Stand, push: Push, top: number, held: (bone: number) => boolean, spared: (bone: number) => boolean): void {
-  const { turns, reach } = massesOf(model);
-  const { at, way, hard } = push;
+  const { reach } = massesOf(model);
+  const { at, way, hard, turns } = push;
   const { p } = stand;
   const joints: Due[] = [];
   let [turned, gone, wait] = [0, 0, 0];
   for (let b = push.bone; b >= 0; b = model.bones[b].parent) {
     if (!held(b)) {
-      const [lx, ly, lz] = [at[0] - p[b * 3], at[1] - p[b * 3 + 1], at[2] - p[b * 3 + 2]];
+      const stands = push.feet?.list.find((r) => r.bone === b);
+      if (stands) placeOn(model, stand, b, stands.round, F, 0);
+      else F.set(p.subarray(b * 3, b * 3 + 3));
+      const [lx, ly, lz] = [at[0] - F[0], at[1] - F[1], at[2] - F[2]];
       const [x, y, z] = [ly * way[2] - lz * way[1], lz * way[0] - lx * way[2], lx * way[1] - ly * way[0]];
       const lever = Math.hypot(x, y, z);
       if (lever > 1e-6) {
         const gives = (THROW.gives * hard * lever) / model.height / Math.max(1e-7, turns[b]);
-        const angle = ((THROW.most * DEG * gives) / (1 + gives)) * push.bears(b);
+        const angle = ((THROW.most * DEG * gives) / (1 + gives)) * push.bears(b) * (stands ? THROW.stands : 1);
         joints.push({ bone: b, x: (x / lever) * angle, y: (y / lever) * angle, z: (z / lever) * angle, in: wait });
         turned += angle;
         gone += (angle * reach[b]) / model.height;

@@ -35,18 +35,7 @@ function landed(game, model, mats, place, w) {
   return game.woundOf(model, place, blow, { ...hit, gap: w.whole ? Infinity : 0 }, [hit.nx + skin[0] * hit.r, hit.ny + skin[1] * hit.r, hit.nz + skin[2] * hit.r], skin);
 }
 
-/** How far off its bone's joint a wound is, as that bone is at rest. */
-function offOf(scratch, place, { bone, at }) {
-  const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
-  const j = bone * 3;
-  const v = [place.x + at[0] * c + at[2] * s - scratch.wp[j], place.y + at[1] - scratch.wp[j + 1], place.z + at[2] * c - at[0] * s - scratch.wp[j + 2]];
-  const [qx, qy, qz, qw] = scratch.wq.subarray(bone * 4, bone * 4 + 4);
-  const [x, y, z] = [-qx, -qy, -qz];
-  const t = [y * v[2] - z * v[1], z * v[0] - x * v[2], x * v[1] - y * v[0]];
-  return [y * t[2] - z * t[1], z * t[0] - x * t[2], x * t[1] - y * t[0]].map((u, i) => v[i] + 2 * (qw * t[i] + u));
-}
-
-/** Plays `row` with the life `motion` (null: its clips alone). `kept`: the ticks whose whole pose is wanted. Answers every tick's joints and turns, and those poses. */
+/** Plays `row` with the life `motion` (null: its clips alone). `kept`: the ticks whose whole pose is wanted. Answers every tick's joints and turns, and those poses; of the tick a blow lands in, the place on the skin that was `struck`, as the body has it. */
 export function played(body, row, motion, kept = new Set()) {
   const { game, model } = body;
   const n = model.bones.length;
@@ -87,7 +76,7 @@ export function played(body, row, motion, kept = new Set()) {
       let struck;
       if (f === 0 && beat.wound) {
         const wound = landed(game, model, mats, place, beat.wound);
-        struck = { bone: wound.bone, off: offOf(scratch, place, wound) };
+        struck = wound.at;
         player.wound?.(wound);
         if (player.wound) game.knockLoose(model, chains, place, wound);
       }

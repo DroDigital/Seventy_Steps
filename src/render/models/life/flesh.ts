@@ -13,6 +13,7 @@ const DEG = Math.PI / 180;
 const RINGS = 4; // at once
 const OUTWARD = 0.4; // how much of the push goes out from the spot, the rest the way the blow went (its own: `out`)
 const PRESSED = 0.45; // and the most a ball is pressed flat
+const CLINGS = 0.08; // how much of its way along the ground what lies on it still goes (its own: `lies`)
 const WAY = new Float32Array(3);
 
 interface Ring { at: readonly [number, number, number]; way: readonly [number, number, number]; hard: number; age: number }
@@ -21,12 +22,13 @@ export interface Flesh {
   spec: MotionDent;
   lobes: readonly number[];
   globes: boolean; // each of them is a ball of one size every way (shaders/globes.ts): it is pressed smaller, not flat
+  goes: Float32Array; // how much of its way along the ground each goes: all of it, but what clings there
   rings: Ring[];
   by: Float32Array; // how far each lobe is off by them, metres
 }
 
 export function fleshOf(model: CreatureModel, spec: MotionDent): Flesh {
-  return { spec, lobes: model.bones.flatMap((b, i) => (spec.bones.test(b.name) ? [i] : [])), globes: isGlobes(model), rings: [], by: new Float32Array(model.bones.length * 3) };
+  return { spec, lobes: model.bones.flatMap((b, i) => (spec.bones.test(b.name) ? [i] : [])), globes: isGlobes(model), goes: Float32Array.from(model.bones, (b) => (spec.lies?.test(b.name) ? CLINGS : 1)), rings: [], by: new Float32Array(model.bones.length * 3) };
 }
 
 export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): void {
@@ -37,7 +39,7 @@ export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): 
 /** `root`: the time its size takes. `stand`: its joints as its clip has them. */
 export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stand, dt: number, amount: number, root: number): void {
   if (!f.rings.length) return;
-  const { spec, lobes, globes, by } = f;
+  const { spec, lobes, globes, goes, by } = f;
   const { p, q } = stand;
   const height = model.height;
   const outward = spec.out ?? (spec.parts ? 1 : OUTWARD);
@@ -78,10 +80,11 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
       turnedBy([-q[b * 4], -q[b * 4 + 1], -q[b * 4 + 2], q[b * 4 + 3]], 0, r.way, WAY);
       for (const c of [0, 1, 2] as const) flat[c] += spec.ball * fall * k * (0.5 - 1.5 * WAY[c] * WAY[c]);
     }
-    if (spec.ball) for (const c of globes ? [0] : [0, 1, 2]) pose.scl[o + c] *= 1 + Math.max(-PRESSED, Math.min(PRESSED, flat[c]));
-    [by[o], by[o + 1], by[o + 2]] = [x, y, u];
+    const go = goes[b];
+    if (spec.ball) for (const c of globes ? [0] : [0, 1, 2]) pose.scl[o + c] *= 1 + Math.max(-PRESSED, Math.min(PRESSED, flat[c])) * go;
+    [by[o], by[o + 1], by[o + 2]] = [x * go, y, u * go];
     if (wide) {
-      const s = Math.max(-0.45, Math.min(0.45, wide));
+      const s = Math.max(-0.45, Math.min(0.45, wide)) * go;
       pose.scl[o] *= 1 + s;
       pose.scl[o + 1] *= 1 - 0.6 * s;
       pose.scl[o + 2] *= 1 + s;

@@ -5,6 +5,7 @@
 
 import { MASS } from '../motionKinds';
 import { many, run } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion, MotionAdd, MotionWince } from '../motionTypes';
 
 const EGG = /^(belly|waist|chest|crown)$/;
@@ -150,6 +151,8 @@ export const MOTION: Motion = {
         { bones: /^brow$/, turn: [9, 0, 0], to: 0.8, hold: 0.45 },
         { bones: LOW, turn: [0, 0, -7], side: 'pair', to: 0.6, late: 0.02 },
         { bones: HIGH, turn: [0, 0, 8], side: 'pair', from: 0.06, late: 0.025 },
+        shaped({ spread: 0.5 }, { to: 0.42, hold: 0.15 }), // (so much jelly: it is driven out flat, and drawn up out of that)
+        shaped({ gather: 0.6 }, { from: 0.34, to: 0.9, hold: 0.15 }),
       ] },
       { at: /^face$/, over: 1.4, does: [
         { bones: /^jaw$/, turn: [24, 0, 0], to: 0.8, hold: 0.55 },

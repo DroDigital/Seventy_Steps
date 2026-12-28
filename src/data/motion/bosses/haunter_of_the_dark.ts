@@ -256,6 +256,10 @@ export const MOTION: Motion = {
       { at: /^head$/, over: 1.35, does: [ // struck about the eye: that is snatched back and shaken, and both wings are snapped before it
         { bones: /^hood$/, turn: [-34, 0, 0], to: 0.5, hold: 0.45 },
         { bones: /^hood$/, turn: [0, 15, 9], from: 0.08, to: 0.6, beats: 2.5, hold: 0.2 },
+        { bones: /^eyeA$/, turn: [0, 0, 0], side: 'own', size: [0, -0.74, 0], to: 0.46, hold: 0.55 }, // (its three lobes are pinched to slits, one after another, and burn up again wider than they were)
+        { bones: /^eyeB$/, turn: [0, 0, 0], side: 'own', size: [0, -0.74, 0], from: 0.015, to: 0.54, hold: 0.55 },
+        { bones: /^eyeC$/, turn: [0, 0, 0], side: 'own', size: [0, -0.74, 0], from: 0.03, to: 0.6, hold: 0.55 },
+        { bones: /^eye[ABC]$/, turn: [0, 0, 0], side: 'own', size: [0.35, 0.35, 0.2], from: 0.56, to: 1, hold: 0.15 },
         { bones: ARM, turn: [0, -36, 0], side: 'pair', to: 0.5, hold: 0.45 },
         { bones: WRIST, turn: [0, -30, -10], side: 'pair', from: 0.03, to: 0.54, hold: 0.45 },
         ...beat(-22, 1.5, 0.5, 1),

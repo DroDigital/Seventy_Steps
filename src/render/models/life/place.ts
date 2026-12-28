@@ -31,8 +31,6 @@ export interface Place {
   lay(pose: Pose, given: InPlace | undefined, went: Went | null, due: number, dt: number): void;
   /** What is to be laid on what stands on feet, which its clip has as `stand`: rocked on them, and not moved. */
   rock(lay: Lay, move: Float32Array, stand: Stand): void;
-  /** Bone `i` of `stand`, just carried there by its parent: put back where it stands by itself, if it does. */
-  apart(pose: Pose, stand: Stand, i: number): void;
   /** What it is hauled round by, before the whole is laid: on `lay`. `busy`: it is about a move of its own. */
   haul(lay: Lay, dying: boolean, busy: boolean): void;
   /** And its arms brought to where its hands lie, when all of it is. `thrown`: where its clip had it, if a wound throws it. */
@@ -90,14 +88,13 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
   const heaved = by(spec.heaves?.bone);
   const walked = by(spec.walks?.bone);
   const based = by(spec.stands?.bone);
-  const apart = model.bones.map((b) => !!spec.stands?.apart?.test(b.name));
   // the bones that go another way than what bears them, and all those above them: what of the clip's pose has to be known
   const trails = spec.trails;
   const trailing = model.bones.map((b) => !!trails?.bones.test(b.name));
   const round = trails ? roundOf(model, by(trails.over), trails.within) : null;
   const moved = model.bones.flatMap((b, i) => (i === heaved || i === walked || trailing[i] || lies[i] !== (b.parent >= 0 && lies[b.parent]) ? [i] : []));
   const known = new Set<number>();
-  for (const i of [...moved, ...apart.flatMap((on, i) => (on ? [i] : []))]) for (let u = i; u >= 0; u = model.bones[u].parent) known.add(u);
+  for (const i of moved) for (let u = i; u >= 0; u = model.bones[u].parent) known.add(u);
   const order = [...known].sort((a, b) => a - b); // (parents come before what they bear)
   const clip = createStand(n);
   const scale = size / model.height;
@@ -259,23 +256,6 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
     },
     hold(pose, stand, thrown) {
       grips?.hold(pose, stand, thrown);
-    },
-    apart(pose, stand, i) {
-      if (!apart[i]) return;
-      const { q, p } = clip;
-      const up = model.bones[i].parent;
-      if (up < 0) return;
-      const [r, t, u] = [i * 4, i * 3, up * 4];
-      const [at, from] = [model.bones[i].at, model.bones[up].at];
-      const [bx, by, bz, bw] = [-stand.q[u], -stand.q[u + 1], -stand.q[u + 2], stand.q[u + 3]];
-      const [dx, dy, dz] = [p[t] - stand.p[up * 3], p[t + 1] - stand.p[up * 3 + 1], p[t + 2] - stand.p[up * 3 + 2]];
-      const [cx, cy, cz] = [by * dz - bz * dy, bz * dx - bx * dz, bx * dy - by * dx];
-      pose.pos[t] = dx + 2 * (bw * cx + by * cz - bz * cy) - at[0] + from[0];
-      pose.pos[t + 1] = dy + 2 * (bw * cy + bz * cx - bx * cz) - at[1] + from[1];
-      pose.pos[t + 2] = dz + 2 * (bw * cz + bx * cy - by * cx) - at[2] + from[2];
-      product(pose.rot, r, bx, by, bz, bw, q[r], q[r + 1], q[r + 2], q[r + 3]);
-      for (let c = 0; c < 4; c++) stand.q[r + c] = q[r + c];
-      for (let c = 0; c < 3; c++) stand.p[t + c] = p[t + c];
     },
   };
 }

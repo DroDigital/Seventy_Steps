@@ -5,6 +5,7 @@
 
 import { BEAST } from '../motionKinds';
 import { legs } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -29,8 +30,8 @@ export const MOTION: Motion = {
     dent: { bones: /^(low|breast|fur[BHTM])$/, push: 0.022, girth: 0.08, reach: 0.25, speed: 1.6, hz: 2.2, damp: 0.24, over: true },
     shy: [{ bones: /^prob\d$/, deg: 15, reach: 0.7 }, { bones: /^lock\d[ab]$/, deg: 10, reach: 0.3 }],
     own: [
-      { over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 22, 0], side: 'pair', beats: 1.5 }] },
-      { at: /^(proboscis|head)$/, over: 1.1, does: [{ bones: /^head$/, turn: [-10, -9, 5], hold: 0.2 }, { bones: /^prob[0-2]$/, turn: [15, 0, 0], hold: 0.35, late: 0.04 }] },
+      { over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 22, 0], side: 'pair', beats: 1.5 }, shaped({ gill: 0.75 }, { hold: 0.35 })] },
+      { at: /^(proboscis|head)$/, over: 1.1, does: [{ bones: /^head$/, turn: [-10, -9, 5], hold: 0.2 }, { bones: /^prob[0-2]$/, turn: [15, 0, 0], hold: 0.35, late: 0.04 }, shaped({ lid0: 0.95, lid1: 0.95, lid2: 0.95 }, { to: 0.65, hold: 0.55 })] },
     ],
   },
   habits: [ // The snout goes out and smells you; the gills flare; the claws of a spare limb open and shut.

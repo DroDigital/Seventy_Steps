@@ -14,7 +14,7 @@ const HORNS = /^horns(Root)?$/;
 const HOOF = /^hoof(Root)?$/;
 const HANDS = /^hand[LR](Root)?$/;
 
-type When = Pick<MotionStroke, 'from' | 'to' | 'hold' | 'beats' | 'side' | 'move'>;
+type When = Pick<MotionStroke, 'from' | 'to' | 'hold' | 'beats' | 'side' | 'move' | 'along'>;
 
 /** The bulk of it goes over, and what it lies on stays flat to the floor: jelly shears, it does not tip as a boulder does. */
 const over = (turn: MotionStroke['turn'], { move, ...when }: When = {}): MotionStroke[] => [
@@ -37,7 +37,15 @@ const snatched = (hand: 'L' | 'R', way: 1 | -1): MotionWince => ({
 
 export const MOTION: Motion = {
   ...MASS,
-  rig: { hips: 'bulk', trunk: ['top'], limbs: SHAPES },
+  rig: {
+    hips: 'bulk', trunk: ['top'], limbs: SHAPES, together: [/^horns/, /^hoof/, /^handL/, /^handR/], rides: /^(horns|hoof|hand[LR]|eye\d)/,
+    sits: [ // (its model has the end of each standing clear of the bulk by a hand's breadth or two)
+      { bones: HORNS, by: [-0.02, -0.06, -0.1] },
+      { bones: HOOF, by: [0.02, 0.035, 0.065] },
+      { bones: /^handL/, by: [0.025, -0.04, 0.045] },
+      { bones: /^handR/, by: [0.03, 0.035, 0.07] },
+    ],
+  },
   gaze: { chest: 0, yaw: 0, up: 0, down: 0, hz: 1, plumb: /^base$/ }, // (it looks at nothing: this only keeps the foot of it on the floor as the rest leans)
   lean: { start: 0.6, pace: 3.5, most: 11 },
   slips: 0.45, // it is not thrown aside, it pours
@@ -185,7 +193,7 @@ export const MOTION: Motion = {
     ],
   },
   hurt: { // "a gelatin, a slime, yet it had shapes": the blade goes into it as into a bog, the ring of it runs out to the far side, and it has closed over the place; the horns, the hoof and the hands near there are drawn under
-    guard: 0, give: 1.3, pain: 0.7, draws: 0, damp: 0.7,
+    guard: 0, give: 1.3, pain: 0.7, draws: 0, damp: 0.7, shrinks: [{ bones: SHAPES, by: 0.6 }],
     knock: { far: 0.055, hz: 1.2, damp: 0.45, tilt: 7 },
     dent: { bones: /^(bulk|base|fore[LR]|lip|back|side[LR]|top|eye\d)$/, push: 0.12, girth: 0.12, ball: 0.42, reach: 0.36, speed: 1.7, hz: 1.3, damp: 0.2 },
     shy: [{ bones: SHAPES, deg: 32, reach: 0.8 }],
@@ -195,9 +203,9 @@ export const MOTION: Motion = {
         ...over([0, 6, -11], { from: 0.3, hold: 0.2, move: [0.03, 0, 0] }),
         { bones: /^top$/, turn: [0, 14, -24], from: 0.3, hold: 0.2 },
       ] },
-      { at: /^mass$/, not: /^(bulk|eyes|eyesFore)$/, over: 1.15, does: [ // its fore is snatched up off the blade, and slapped down again
-        ...over([-11, 0, 0], { to: 0.5, hold: 0.2, move: [0, 0.012, -0.04] }),
-        ...over([13, 0, 0], { from: 0.42, hold: 0.15, move: [0, -0.045, 0.03] }),
+      { at: /^mass$/, not: /^(bulk|eyes|eyesFore)$/, over: 1.15, does: [ // what of it was towards the blade is snatched up off that, and slapped down again
+        ...over([-11, 0, 0], { along: true, to: 0.5, hold: 0.2, move: [0, 0.012, -0.04] }),
+        ...over([13, 0, 0], { along: true, from: 0.42, hold: 0.15, move: [0, -0.045, 0.03] }),
         { bones: /^lip$/, turn: [-9, 0, 0], to: 0.55, hold: 0.25 },
         { bones: /^fore[LR]$/, turn: [-12, 16, 0], side: 'pair', to: 0.6, hold: 0.2 },
       ] },
@@ -223,7 +231,7 @@ export const MOTION: Motion = {
       snatched('L', 1),
       snatched('R', -1),
       { at: /^roots$/, over: 1.05, does: [ // the stalk of a thing is cut through: it sinks away under it, and what stood on it rocks
-        ...over([-10, 12, 0], { to: 0.55, hold: 0.25, move: [0, -0.06, -0.02] }),
+        ...over([-10, 12, 0], { along: true, to: 0.55, hold: 0.25, move: [0, -0.06, -0.02] }),
         ...over([0, 0, 11], { beats: 1.5, from: 0.25 }),
         { bones: SHAPES, turn: [-22, 0, 0], hold: 0.35, side: 'own' },
       ] },

@@ -121,11 +121,11 @@ export const MOTION: Motion = {
         { bones: /^(base|core|mid)$/, turn: [-4, 9, 6], beats: 2, late: 0.07, hold: 0.1 },
         { bones: /^siphon$/, turn: [14, 0, 9], beats: 3 },
       ] },
-      { at: /^limb$/, over: 1.35, does: [
-        { bones: /^base$/, turn: [0, 0, -2], move: [0, 0.05, 0], hold: 0.2, to: 0.3 },
-        { bones: /^base$/, turn: [0, 5, -9], move: [0.02, 0.055, 0], hold: 0.25, to: 0.72 },
-        { bones: /^(core|mid)$/, turn: [1, 0, -3], hold: 0.2, from: 0.04, to: 0.8 },
-        { bones: /^base$/, turn: [0, 4, -7], beats: 2.5, from: 0.12 },
+      { at: /^limb$/, over: 1.35, does: [ // (jerked up the way it was driven, it then goes down over the limb that was cut, wherever round it that hangs, and rocks on that side as it rights itself)
+        { bones: /^base$/, turn: [-7, 27, 0], along: true, move: [0, 0.05, -0.02], hold: 0.15, to: 0.42 },
+        { bones: /^base$/, turn: [17, 9, 0], toward: true, move: [0, 0.055, 0.02], hold: 0.2, from: 0.24, to: 0.94 },
+        { bones: /^(core|mid)$/, turn: [5, 3, 0], toward: true, hold: 0.2, from: 0.3, to: 1 },
+        { bones: /^base$/, turn: [5, 0, 3], toward: true, beats: 1.5, from: 0.5 },
       ] },
     ],
   },

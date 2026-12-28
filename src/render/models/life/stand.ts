@@ -24,11 +24,35 @@ export const createStand = (bones: number): Stand => {
 export interface Lay {
   turn: Float32Array; // three to a bone, about the body's axes
   bend: Float32Array; // three to a bone, about its own
+  shapes: Shapes | null; // and how its morphs are drawn on (null: nothing of it does that)
+  sizes: { by: Float32Array; any: boolean }; // and each bone's own size against what it has: three to a bone, 1 for as it is
 }
-export const createLay = (bones: number): Lay => ({ turn: new Float32Array(bones * 3), bend: new Float32Array(bones * 3) });
+/** What is asked of a body's morphs beyond its clip: of what is left of each, and then of what there is, how much stays (1: all of it). */
+export interface Shapes { left: Float32Array; stays: Float32Array; any: boolean }
+export const createLay = (bones: number, morphs = 0): Lay => ({
+  turn: new Float32Array(bones * 3), bend: new Float32Array(bones * 3),
+  shapes: morphs ? { left: new Float32Array(morphs).fill(1), stays: new Float32Array(morphs).fill(1), any: false } : null,
+  sizes: { by: new Float32Array(bones * 3).fill(1), any: false },
+});
 export function clearLay(lay: Lay): void {
   lay.turn.fill(0);
   lay.bend.fill(0);
+  if (lay.sizes.any) lay.sizes.by.fill(1);
+  lay.sizes.any = false;
+  if (!lay.shapes?.any) return;
+  lay.shapes.left.fill(1);
+  lay.shapes.stays.fill(1);
+  lay.shapes.any = false;
+}
+/** The morphs of `pose` as they are asked to be: between nought and whole, whatever is asked at once (or where the clip itself has them further); and the sizes of its bones. */
+export function layShapes({ morph, scl }: Pose, { shapes, sizes }: Lay): void {
+  if (sizes.any) for (let i = 0; i < scl.length; i++) scl[i] *= sizes.by[i];
+  if (!shapes?.any) return;
+  const { left, stays } = shapes;
+  for (let k = 0; k < left.length; k++) {
+    if (left[k] < 1) morph[k] += Math.max(0, 1 - morph[k]) * (1 - left[k]);
+    if (stays[k] < 1) morph[k] *= stays[k];
+  }
 }
 
 /** `a` and `b`, one turn after the other (`b` first), into `out` at `o`. */

@@ -31,7 +31,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gameOf, ROOT } from './motion/game.mjs';
-import { measured, moved } from './motion/measure.mjs';
+import { measured, moved, soonOf } from './motion/measure.mjs';
 import { enlarged, halved, lensOf, paint } from './motion/paint.mjs';
 import { played } from './motion/play.mjs';
 import { rowOf, spelled } from './motion/rows.mjs';
@@ -210,7 +210,14 @@ for (const [who, ...texts] of asked) {
   const skin = createSkin(game, body.model, views.every((v) => v === 'player') ? 0 : size);
   const lives = [...(pair ? [['before', null]] : []), ...(game.WAS[body.id] ? [['was', game.WAS[body.id]]] : []), [pair || was ? 'now' : '', game.motionOf(body.id)]];
   for (const text of spelled(texts, body)) {
-    const row = rowOf(text, body, per);
+    let row;
+    try {
+      row = rowOf(text, body, per);
+    } catch (wrong) { // (a row that cannot be is told of, and the others are filmed)
+      console.error(`${who} ${text}: ${wrong.message}`);
+      process.exitCode = 1;
+      continue;
+    }
     const takes = lives.map(([name, motion]) => {
       const { ticks, poses } = played(body, row, motion, new Set(row.at));
       const shots = row.at.map((k) => ({ ...ticks[k], yaw: ticks[k].place.yaw, points: out === '-' ? [] : skin.at(poses.get(k).texels, poses.get(k).morph) }));
@@ -219,11 +226,16 @@ for (const [who, ...texts] of asked) {
     if (measure) {
       console.log(`${who} ${text}${row.note ? ` (${row.note})` : ''}`);
       say(body, row, takes);
-      const wound = row.beats.find((b) => b.wound)?.wound;
-      if (wound) {
-        for (const { name, motion, ticks } of takes) {
-          const { ticks: well } = played(body, { ...row, beats: row.beats.map((b) => ({ ...b, wound: undefined })) }, motion);
-          const seen = moved(body, ticks.slice(row.at[0]), well.slice(row.at[0]), ticks[row.at[0]].struck);
+      if (row.beats.some((b) => b.wound)) {
+        const from = row.first; // (the tick it lands in, whatever stretch of it is photographed)
+        const soon = new Set(Array.from({ length: soonOf(body.model) + 1 }, (_, k) => from + k));
+        for (const { name, motion } of takes) {
+          const [hurt, well] = [row, { ...row, beats: row.beats.map((b) => ({ ...b, wound: undefined })) }].map((r) => played(body, r, motion, soon));
+          const at = hurt.poses.get(from);
+          const struck = turned(hurt.ticks[from].struck, hurt.ticks[from].place.yaw);
+          const spot = skin.about(struck, at.texels, at.morph);
+          const [stricken, whole] = [hurt, well].map(({ poses }) => [...soon].filter((k) => poses.has(k)).map((k) => spot(poses.get(k).texels, poses.get(k).morph)));
+          const seen = moved(body, hurt.ticks.slice(from), well.ticks.slice(from), { hurt: stricken, whole });
           console.log(`  ${name.padEnd(7)} by the wound, in the game's pixels: the struck place ${f1(seen.struck)} soon, the whole body ${f1(seen.mean)} soon and ${f1(seen.late)} at most`);
         }
       }

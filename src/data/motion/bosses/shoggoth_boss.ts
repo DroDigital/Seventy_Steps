@@ -6,6 +6,7 @@
  */
 
 import { MASS } from '../motionKinds';
+import { putOut, shaped } from '../motionShapes';
 import type { Motion, MotionStroke, MotionWince } from '../motionTypes';
 
 /** The hill of it is heaved over its foot: the bulk first, what stands on that after, and the top of it last. (Most of it is the bulk's: the eyes of its shoulders lie in the bulk's skin, and would come out of it.) */
@@ -30,7 +31,7 @@ const rolledIn = (n: string, [x, y, z]: MotionStroke['turn'], [u, v, w]: MotionS
 
 export const MOTION: Motion = {
   ...MASS,
-  rig: { hips: 'core', trunk: ['chest'], head: 'crown', limbs: /^pod[LR]\d_\d$/ }, // (what it leans, sinks and is thrown by is the hill of it: the foot under that stays on the floor)
+  rig: { hips: 'core', trunk: ['chest'], head: 'crown', limbs: /^pod[LR]\d_\d$/, rides: /^eye\d+$/ }, // (what it leans, sinks and is thrown by is the hill of it: the foot under that stays on the floor)
   surges: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/,
   sole: { of: /^(root|belly|core|flank(L|R|FL|FR)|skirt[FBLR])$/, lobes: 8, high: 0.3 },
   waves: [
@@ -114,24 +115,29 @@ export const MOTION: Motion = {
     ],
   },
   hurt: { // nothing in it to break, and the size of a house: the blade sinks in, the ring runs out round it and is long about it, and the eyes on the way ride over it
-    guard: 0, give: 1.4, draws: 1.25, pain: 0.9, clip: 0.7, slow: 0.75,
+    guard: 0, give: 1.4, draws: 1.25, pain: 0.9, clip: 0.35, slow: 0.75,
     knock: { far: 0.02, hz: 0.9, damp: 0.35, tilt: 8 },
-    dent: { bones: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/, push: 0.24, girth: 0.12, reach: 0.34, speed: 4.5, hz: 2, damp: 0.14, out: 0.12 },
+    dent: { bones: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/, lies: /^skirt[FBLR]$/, push: 0.52, girth: 0.16, ball: 0.6, reach: 0.28, speed: 4, hz: 1.8, damp: 0.16, out: 0.12 },
+    shrinks: [{ bones: /^pod[LR]\d_\d$/, by: 0.55, starts: 0.75 }], // (what was a bud in its side starts out of it as it is cut; a feeler that was out is drawn in)
     shy: [{ bones: /^pod[LR]\d_\d$/, deg: 13, reach: 0.4 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
     own: [
       { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.3, does: [ // the side of it that was cut is heaved up over the place, and that lap of its foot drawn in
         { bones: /^flank(L|R|FL|FR)$/, turn: [0, 12, 9], hold: 0.2 },
         { bones: /^flank(L|R|FL|FR)$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
         { bones: /^skirt[LR]$/, turn: [0, 18, 0], hold: 0.25, from: 0.04 },
+        shaped({ pustules: 0.6, mouths: 0.8 }, { from: 0.06, to: 0.7, hold: 0.1 }), // (it boils up, and all the mouths in it cry out)
       ] },
       { at: /^maw$/, over: 1.35, does: [ // the top of it comes down over the mouth, and the sides are drawn in to it
         ...heaved(33, 0, 0, { side: 'own', hold: 0.35 }),
         { bones: /^flankF[LR]$/, turn: [0, -15, 0], side: 'pair', hold: 0.35, from: 0.05 },
+        shaped({ maw: 0.95 }, { to: 0.34, hold: 0.4 }), // (cut, it gapes; and it is shut under that; and it has to gape once more)
+        shaped({ maw: 0.45 }, { from: 0.55, to: 0.95, hold: 0.1 }),
       ] },
       { at: /^eyes$/, over: 1.25, does: [ // it snatches back at once from the blade, and the top of it is wrung away
-        { bones: /^core$/, turn: [-15, 0, 0], side: 'own', to: 0.36 },
+        { bones: /^core$/, turn: [-15, 0, 0], side: 'own', along: true, to: 0.36 },
         ...heaved(-10, -32, 20, { hold: 0.3 }),
         { bones: /^core$/, turn: [0, 0, 4], beats: 3, from: 0.15 },
+        ...putOut(), // (and the eyes in it go out, and form again)
       ] },
       rolledIn('0', [-8, 0, 12], [-14, 0, 12]), // (the crests are up at its top: they are snatched back over it)
       rolledIn('[12]', [6, -12, 0], [-9, 12, 12]), // (those in front, in upon it)

@@ -176,6 +176,7 @@ const DIPS: readonly MotionStroke[] = [
 export const MOTION: Motion = {
   ...BEAST,
   lies: /^tail\d/,
+  bends: [{ bones: /^tail[2-6]$/, most: 24 }],
   skin: [{ of: /^wing[LR][3-5]/, not: /^(chest|spine|hips)$/ }],
   carriage: { hips: 6, chest: 5, list: 4, sway: 0.014, bob: 0.016, arms: 0, elbow: 0, arch: 13 },
   breath: null,
@@ -229,8 +230,8 @@ export const MOTION: Motion = {
         { bones: /^jaw$/, turn: [24, 0, 0], hold: 0.05, from: 0.48, to: 0.66 },
         { bones: /^jaw$/, turn: [20, 0, 0], hold: 0.05, from: 0.66, to: 0.82 },
       ] },
-      { at: /^(head|jaw|neck)$/, over: 1.35, does: [ // in the head: it is flung back on its haunches with its forelegs braced, both wings thrown open, and shakes it out hard and low
-        { bones: /^hips$/, turn: [-12, 0, 0], move: [0, -0.17, -0.16], hold: 0.5, to: 0.56 },
+      { at: /^(head|jaw|neck)$/, over: 1.35, does: [ // in the head: it is flung from the blade, back on its haunches with its forelegs braced where that came from in front, both wings thrown open, and shakes it out hard and low
+        { bones: /^hips$/, turn: [-12, 0, 0], along: true, move: [0, -0.17, -0.16], hold: 0.5, to: 0.56 },
         { bones: /^wing[LR]1$/, turn: [0, 4, 24], side: 'pair', hold: 0.45, to: 0.58 },
         { bones: /^wing[LR][2-5]$/, turn: [0, 4, 8], side: 'pair', hold: 0.4, to: 0.62, late: 0.04 },
         { bones: /^neck$/, turn: [17, 0, 0], hold: 0.35, from: 0.34 },

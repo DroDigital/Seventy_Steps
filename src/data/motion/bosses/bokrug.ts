@@ -5,6 +5,7 @@
 
 import { BEAST, HEAD_SOFT, TAIL_SOFT } from '../motionKinds';
 import { legs } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -26,7 +27,7 @@ export const MOTION: Motion = {
     own: [
       { over: 1, does: [{ bones: /^jaw$/, turn: [15, 0, 0], from: 0.1, hold: 0.35 }] },
       { not: /^tail$/, over: 1.2, does: [{ bones: /^tail[1-5]$/, turn: [0, -11, 0], hold: 0.1, late: 0.07 }] },
-      { at: /^head$/, over: 1, does: [{ bones: /^(neck|nape|head)$/, turn: [0, 6, 6], beats: 2, from: 0.15 }] },
+      { at: /^head$/, over: 1, does: [{ bones: /^(neck|nape|head)$/, turn: [0, 6, 6], beats: 2, from: 0.15 }, { bones: /^(neck|nape)$/, turn: [-8, 0, 0], from: 0.02, to: 0.92, hold: 0.35 }, shaped({ pouch: 0.62 }, { from: 0.04, to: 0.9, hold: 0.3 })] }, // (and it lifts its head to blow out the pouch of its throat, clear of the ground)
       { over: 0.9, does: [{ bones: /^fin\d+$/, turn: [9, 0, 0], beats: 3 }] },
     ],
   },

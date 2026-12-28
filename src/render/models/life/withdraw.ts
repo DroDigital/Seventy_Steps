@@ -1,12 +1,14 @@
 /**
  * A limb that is neither an arm nor a leg drawn back from a wound in it (docs/BOSS_MOTION.md): a tentacle, a feeler, a spare arm, a tail.
  * It is thrown by the blow first (throw.ts); then it shrinks from it as such limbs do, from the body outward: it bends away from where the
- * blow came from, what lies beyond the wound curls up on itself, and then it uncurls again, slowly. Pure numbers, no Three.js.
+ * blow came from, what lies beyond the wound curls up on itself, and then it uncurls again, slowly. One that has no bone in it is drawn
+ * in as well, as a snail's horn is, or starts out of the body where it was no more than a bud (`hurt.shrinks`). Pure numbers, no Three.js.
  */
 
-import type { WoundRegion } from '../../../data/motion/motionTypes';
+import type { MotionShrinks, WoundRegion } from '../../../data/motion/motionTypes';
 import { WITHDRAWN } from '../../../data/motion/woundTuning';
 import type { CreatureModel } from '../modelFormat';
+import type { Pose } from '../modelPose';
 import type { Region } from './region';
 import type { Lay, Stand } from './stand';
 
@@ -23,6 +25,10 @@ export interface Withdrawn {
   waits: Float32Array; // seconds until it goes, and until it lets go
   stays: Float32Array;
   live: Set<number>; // the runs that are drawn back at all
+  asked: (MotionShrinks | null)[]; // of each run: how it shrinks, or starts out of the body
+  short: Float32Array; // how far each bone is about that (1: all the way)...
+  slides: Float32Array; // ...how fast that changes...
+  goal: Float32Array; // ...and what it comes to
 }
 
 export function withdrawnOf(model: CreatureModel, regions: readonly Region[]): Withdrawn {
@@ -44,11 +50,11 @@ export function withdrawnOf(model: CreatureModel, regions: readonly Region[]): W
     while (joints[0] !== root) joints.unshift(model.bones[joints[0]].parent);
     return { joints, of: regions[root].of };
   });
-  return { runs, by, off: new Float32Array(n * 3), v: new Float32Array(n * 3), to: new Float32Array(n * 3), waits: new Float32Array(n), stays: new Float32Array(n), live: new Set() };
+  return { runs, by, off: new Float32Array(n * 3), v: new Float32Array(n * 3), to: new Float32Array(n * 3), waits: new Float32Array(n), stays: new Float32Array(n), live: new Set(), asked: runs.map(() => null), short: new Float32Array(n), slides: new Float32Array(n), goal: new Float32Array(n) };
 }
 
-/** The limb that `bone` is of draws back from a blow at `at` that drove `way`, `much` against a plain one; `time`: what its size takes, against a man. */
-export function withdraw(d: Withdrawn, model: CreatureModel, stand: Stand, bone: number, at: readonly [number, number, number], way: readonly [number, number, number], much: number, time: number): void {
+/** The limb that `bone` is of draws back from a blow at `at` that drove `way`, `much` against a plain one, and `shrinks` as its data has it, `whole` of that (1: all of it); `time`: what its size takes, against a man. */
+export function withdraw(d: Withdrawn, model: CreatureModel, stand: Stand, bone: number, at: readonly [number, number, number], way: readonly [number, number, number], much: number, time: number, shrinks: MotionShrinks | null, whole: number): void {
   const k = d.by[bone];
   if (k < 0) return;
   const { joints, of } = d.runs[k];
@@ -73,13 +79,15 @@ export function withdraw(d: Withdrawn, model: CreatureModel, stand: Stand, bone:
   const { curls, bends, most } = of === 'tail' ? WITHDRAWN.tail : WITHDRAWN;
   const beyond = joints.length - struck;
   joints.forEach((j, i) => {
-    const whole = i <= struck ? bends / (struck + 1) : curls / beyond;
-    const turn = (Math.min(most, whole) * DEG * much) / n;
+    const far = i <= struck ? bends / (struck + 1) : curls / beyond;
+    const turn = (Math.min(most, far) * DEG * much) / n;
     const o = j * 3;
     [d.to[o], d.to[o + 1], d.to[o + 2]] = [x * turn, y * turn, z * turn];
     d.waits[j] = (WITHDRAWN.waits + WITHDRAWN.passes * i) * time;
     d.stays[j] = d.waits[j] + (WITHDRAWN.stays + 0.6 * WITHDRAWN.passes * (joints.length - i)) * time;
+    d.goal[j] = shrinks ? Math.min(1.2, whole) : 0;
   });
+  if (shrinks) d.asked[k] = shrinks;
   d.live.add(k);
 }
 
@@ -102,12 +110,63 @@ export function layWithdrawn(d: Withdrawn, lay: Lay, dt: number, amount: number,
         if (Math.abs(d.off[o]) > 1e-4) any = true;
         lay.turn[o] += d.off[o] * amount;
       }
+      if (!d.goal[j]) continue;
+      const to = drawn ? d.goal[j] : 0;
+      const [x, v] = [d.short[j] - to, d.slides[j]];
+      const u = drawn ? w * WITHDRAWN.spurts : w;
+      const by = (v + u * x) * dt;
+      const f = Math.exp(-u * dt);
+      [d.short[j], d.slides[j]] = [to + (x + by) * f, (v - u * by) * f];
+      if (Math.abs(d.short[j]) > 1e-3) any = true;
+      else if (d.stays[j] <= 0) d.goal[j] = d.short[j] = d.slides[j] = 0;
     }
     if (!any) d.live.delete(k);
   }
 }
 
+/** How much shorter bone `b` is drawn, of its length. */
+export const shortOf = ({ by, asked, short }: Withdrawn, b: number): number => (by[b] < 0 ? 0 : Math.min(WITHDRAWN.shortest, short[b] * (asked[by[b]]?.by ?? 0)));
+
+/**
+ * What is drawn in is shorter and the thicker for it: each bone of it by its own swell along the way it lies at rest, and what hangs from
+ * it brought so much nearer, `amount` of it. What was only a bud grows out of the body every way at once, as its clips have it grow. (What
+ * `stands` in the skin of the rest goes under it whole: ride.ts.)
+ */
+export function layShrunk(d: Withdrawn, model: CreatureModel, pose: Pose, stands: (bone: number) => boolean, amount: number): void {
+  for (const k of d.live) {
+    const { joints } = d.runs[k];
+    const { starts = 0 } = d.asked[k] ?? {};
+    if (!d.asked[k] || stands(joints[0])) continue;
+    for (let i = 0; i < joints.length; i++) {
+      const j = joints[i];
+      const o = j * 3;
+      if (Math.abs(d.short[j] * amount) < 1e-3) continue;
+      const small = Math.max(1e-3, (pose.scl[o] + pose.scl[o + 1] + pose.scl[o + 2]) / 3);
+      let nearer = 0; // what hangs from it, of how far that is off
+      if (small < starts) {
+        const by = 1 + ((starts - small) * d.short[j] * amount) / small;
+        for (let c = 0; c < 3; c++) pose.scl[o + c] *= by;
+        nearer = 1 - by;
+      } else {
+        nearer = shortOf(d, j) * amount;
+        const [a, b] = i + 1 < joints.length ? [model.bones[j].at, model.bones[joints[i + 1]].at] : [model.bones[Math.max(0, model.bones[j].parent)].at, model.bones[j].at];
+        const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
+        const thick = 1 + WITHDRAWN.thickens * nearer;
+        for (let c = 0; c < 3; c++) {
+          const lies = ((b[c] - a[c]) / long) ** 2;
+          pose.scl[o + c] *= thick + (1 - nearer - thick) * lies;
+        }
+      }
+      for (let n = j + 1; n < model.bones.length; n++) {
+        if (model.bones[n].parent !== j) continue;
+        for (let c = 0; c < 3; c++) pose.pos[n * 3 + c] -= nearer * (model.bones[n].at[c] - model.bones[j].at[c] + pose.pos[n * 3 + c]);
+      }
+    }
+  }
+}
+
 export function stillWithdrawn(d: Withdrawn): void {
   d.live.clear();
-  for (const v of [d.off, d.v, d.to, d.waits, d.stays]) v.fill(0);
+  d.asked.fill(null);
+  for (const v of [d.off, d.v, d.to, d.waits, d.stays, d.short, d.slides, d.goal]) v.fill(0);
 }

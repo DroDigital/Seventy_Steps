@@ -154,6 +154,7 @@ export const MOTION: Motion = {
   lies: /^tail\d/,
   skin: [{ of: /^(hips|spine)$/, not: /^thigh/, folds: 6 }], // (his belly hung half on his thighs: as both went back together it was drawn after them to the floor like an apron)
   steps: { turn: { hips: 0.85, chest: 0.85, feet: 0.85 }, stride: [0.7, 1.35], most: 76, about: 0.5, bounds: { past: 2.3, long: 0.92, at: 5.5, rise: 0.12, pitch: 10, arch: 17 } }, // (he runs the way he goes, his face to you; and at the pace he is carried he leaps along as a rat does)
+  bends: [{ bones: /^tail[2-5]$/, most: 24 }],
   carriage: { hips: 8, chest: 6, list: 4, sway: 0.02, bob: 0.02, arms: 0, elbow: 0, arch: 12 },
   breath: { every: 2, chest: 3, shoulders: 1, belly: 2.4, winded: 1.2 },
   gaze: { chest: 0.12, yaw: 66, up: 50, down: 20, hz: 2.2 },
@@ -188,9 +189,9 @@ export const MOTION: Motion = {
         { bones: /^hips$/, turn: [0, 14, -8], move: [0.1, 0.03, 0], beats: 2, from: 0.24, to: 0.62 },
         { bones: /^(hips|chest)$/, turn: [2, 0, 5], beats: 7, from: 0.4, to: 0.95 },
       ] },
-      { at: /^(head|jaw)$/, over: 1.3, does: [ // in the head: it goes over backward with him, and he comes up low, shaking it, his ears flat
-        { bones: /^hips$/, turn: [-26, -24, 0], to: 0.34, hold: 0.15 },
-        { bones: /^hips$/, turn: [5, 0, 0], move: [0, 0, -0.12], hold: 0.4, from: 0.26 },
+      { at: /^(head|jaw)$/, over: 1.3, does: [ // in the head: it goes over with him, backward from a blow in the face, and he comes up low, shaking it, his ears flat
+        { bones: /^hips$/, turn: [-26, -24, 0], along: true, to: 0.34, hold: 0.15 },
+        { bones: /^hips$/, turn: [5, 0, 0], along: true, move: [0, 0, -0.12], hold: 0.4, from: 0.26 },
         { bones: /^(neck|head)$/, turn: [15, 0, 0], hold: 0.45, from: 0.28 },
         { bones: /^(neck|head)$/, turn: [0, 9, 17], beats: 4, from: 0.3, to: 0.95 },
         { bones: /^ear/, turn: [-35, 0, 0], hold: 0.7 },

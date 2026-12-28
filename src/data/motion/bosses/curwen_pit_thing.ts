@@ -24,6 +24,7 @@ export const MOTION: Motion = {
     { bones: /^crown$/, hz: 1.9, damp: 0.42, share: 0.3, most: 10 },
     { bones: /^(long[BC]|hand[ABC])$/, hz: 2.6, damp: 0.36, share: 0.4, most: 14 },
   ],
+  bends: [{ bones: /^long[DE]$/, most: 32 }], // (the end of the long arm hangs loose, but it is an arm, and no whip)
   adds: {
     // Crouched, it shudders and turns its head about after what it has heard, and its fingers go along the brick.
     arrive: [

@@ -149,6 +149,14 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
      shoulder no further than an arm can be (95 degrees in, 70 out).
    - Which hand goes is whichever has the shorter way, but the head is held by the hand of its own side; a heavy blow in the trunk takes both, the second a little after the first.
 6. **What this one alone does** (`hurt.own`): the table below.
+7. **What is not made like a man says so in its `rig`** (`made.ts`), and is struck as the thing it is:
+   - what is one thing though it has several bones (`together`): the Unnamable's horns, hoof and hands go with the stalk of jelly each stands on, and are set down into the bulk (`sits`), off which its model had them standing by 4 to 12 % of its height;
+   - wood, which does not bend (`rigid`): a blow on the Whisperer's chair goes into what bears it, and all of the chair rocks on its feet; and what only stands beside it (`apart`): his table has no part in it;
+   - a leaf on its hinge (`hinges`, `hinge.ts`): the casements and the shutter of Zann's window turn about one line only, bang against frame or wall, bounce and swing back, and the bang jars the frame. A curtain or a leaf hardly drives the house behind it (`hurt.light`);
+   - what lies in the skin of others than the bone it hangs from (`rides`, `ride.ts`): the eyes in a mass of jelly, Azathoth's domes and mouths. They go with the skin that is really about them, the lobes of its foot and all;
+   - a limb of jelly, which is drawn into the body where it is cut, or starts out of it where it was a bud (`hurt.shrinks`), and jelly that clings to the floor while the mass is driven over it (`dent.lies`);
+   - a mouth that gapes and an eye that goes out and forms again (`motionShapes.ts`: a stroke may draw the model's own shapes, always within what they were made for).
+   And **a stroke may go by the way the blow came** (`along`) **or by where on the body it landed** (`toward`): a flying polyp is wrung round and driven off, and then goes down over the limb that was cut, wherever that hangs.
 
 While it is about a blow of its own, less than a third of the answer is left, and in the frames that strike almost none, so a blow can be read as before. No part takes more harm than another: that is
 as it was decided ("no weak points").
@@ -227,10 +235,12 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
 - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames. `holds`: what lies in which hand.
 - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
+- `bends`: how far a link of what hangs in a chain may stand bent against the one before it.
 - `place`: how it stands, if it cannot walk: what of it is part of the floor, what it stands or is walked on, by what it hauls itself round (`placeTypes.ts`).
 - `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise.
 
-A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored.
+A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored. One with `along` is said for a blow from in front, and turned to the way each came;
+one with `toward` is said for what is struck at the front, and turned to where the struck part is. `morph` draws the model's own shapes and `size` its bones.
 
 **Look at it as you write.** `tools/motion_strips.mjs` draws any row of any body in a few seconds, without a browser: `node tools/motion_strips.mjs out.png simon_orne stand:6 aside blow:orne_thrust chest:front:heavy --pair` is each of these by its
 clips alone and then with its life; `--was <file or folder>` sets it beside an older file of its motion; `--measure` says it in numbers: how far each part goes, what never moves, how far the feet slide, the sharpest jerk and where it is, and for a
@@ -240,6 +250,8 @@ wound how many pixels of the game's picture the struck place and the whole body 
 
 - `tests/bossMotion.test.ts`: every name in the data is a bone or a clip of that body; it stands alive or is still on purpose; its feet stand whichever way it goes; in the frames that strike, its trunk and head are where its clip has them.
 - `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
+- `tests/bossMade.test.ts`: what is one thing stays one, wood does not bend, a leaf keeps to its hinge, a curtain does not throw the house; a polyp goes the way it was driven and down over the limb that was cut; a mouth gapes, an eye goes out and comes again, and no shape goes further
+  than it goes; eyes stay in the skin, jelly clings to the floor, and no tail cracks like a whip at its end.
 - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
 - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
 - `tests/bossPlace.test.ts`: nothing pushes what cannot walk; what is part of its place lies as it lay; a corner, a chair's foot or a hand that bears goes nowhere, and one always bears; and each is struck where it is drawn.

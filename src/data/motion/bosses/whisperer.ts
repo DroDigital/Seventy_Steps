@@ -7,9 +7,10 @@ import { arms } from '../motionRigs';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
-  rig: { hips: 'root', trunk: ['hips', 'belly', 'chest'], neck: ['neck'], head: 'head', arms: arms(null, 'upperArm*', 'foreArm*', 'hand*', [0, 0]), limbs: /^(thigh|shin|foot)[LR]$/ }, // (what a blow rocks is the chair, and all that is in it)
+  rig: { hips: 'root', trunk: ['hips', 'belly', 'chest'], neck: ['neck'], head: 'head', arms: arms(null, 'upperArm*', 'foreArm*', 'hand*', [0, 0]), limbs: /^(thigh|shin|foot)[LR]$/, rigid: /^chair/, apart: /^table$/ }, // (what a blow rocks is the chair, and all that is in it)
+  skin: [{ of: /^(thigh|shin|foot|foreArm|hand|chairArm)[LR]$/, not: /^scarf/, lone: true }], // (its maker hung five points of the gown on the ends of the scarf)
   steps: null,
-  place: { stands: { bone: 'root', feet: [[0.35, 0.13], [-0.35, 0.13], [0.31, -0.29], [-0.31, -0.29]], sits: 0.3, apart: /^table$/, knock: 'snd_chair' } }, // what throws it rocks the great chair on its feet; the table beside it has no part in that
+  place: { stands: { bone: 'root', feet: [[0.35, 0.13], [-0.35, 0.13], [0.31, -0.29], [-0.31, -0.29]], sits: 0.3, knock: 'snd_chair' } }, // what throws it rocks the great chair on its feet
   late: { head: 1.6, fore: 1.2, hand: 2.4, digits: 3.6 },
   soft: [
     { bones: /^head$/, hz: 2.2, damp: 0.3, share: 0.55, most: 14 },
@@ -93,8 +94,8 @@ export const MOTION: Motion = {
     give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 5.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
     own: [
       { at: /^chair$/, over: 1.35, does: [ // who sits in it nods to it, as it goes up and as it comes down
-        { bones: /^(neck|head)$/, turn: [8, 0, -2], from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
-        { bones: /^(neck|head)$/, turn: [-5, 0, 3], from: 0.3, to: 0.66, hold: 0.05, late: 0.03 },
+        { bones: /^(neck|head)$/, turn: [8, 0, -2], along: true, from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
+        { bones: /^(neck|head)$/, turn: [-5, 0, 3], along: true, from: 0.3, to: 0.66, hold: 0.05, late: 0.03 },
       ] },
       { at: /^trunk$/, not: /^chair$/, over: 2.1, does: [ // it sinks over the way it was driven, and lies so; then it is drawn up straight, in jerks
         { bones: /^(belly|chest)$/, turn: [5, -3, 6], from: 0.05, hold: 0.5, late: 0.03 },

@@ -32,7 +32,7 @@ describe('the motion of the great adversaries', () => {
     expect(rig.crown.length).toBe((want.neck?.length ?? 0) + (want.head ? 1 : 0));
     expect(rig.arms.length).toBe(want.arms?.length ?? 0);
     expect(rig.legs.length).toBe(want.legs?.length ?? 0);
-    const strokes = (all: readonly { does: readonly MotionStroke[] }[] = []): RegExp[] => all.flatMap((a) => a.does.filter((d) => !d.move || d.bones.source !== '^$').map((d) => d.bones)); // (one that only moves the hips names none)
+    const strokes = (all: readonly { does: readonly MotionStroke[] }[] = []): RegExp[] => all.flatMap((a) => a.does.filter((d) => (!d.move && !d.morph) || d.bones.source !== '^$').map((d) => d.bones)); // (one that only moves the hips names none)
     const said = (m: MotionManner): (RegExp | undefined)[] => [
       ...(m.waves ?? []).map((w) => w.bones), ...(m.swells ?? []).map((w) => w.bones), ...strokes(m.hurt?.own),
       ...(m.hurt?.shy ?? []).map((s) => s.bones), m.hurt?.dent?.bones, m.gaze?.plumb,

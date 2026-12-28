@@ -6,6 +6,7 @@
 
 import { cries, MAN } from '../motionKinds';
 import { COLLAR, HEAD, man, TRUNK } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -25,7 +26,7 @@ export const MOTION: Motion = {
     own: [
       cries(16, 0.9),
       { at: /^head$/, over: 1.1, does: [{ bones: /^(neck|head)$/, turn: [0, 13, 5], beats: 1.5, from: 0.2, late: 0.06 }] },
-      { at: /^(hips|feelers|trunk)$/, not: /^chest$/, over: 1, does: [{ bones: /^foreL$/, turn: [-16, -14, 0], side: 'own' }] },
+      { at: /^(hips|feelers|trunk)$/, not: /^chest$/, over: 1, does: [{ bones: /^foreL$/, turn: [-16, -14, 0], side: 'own' }, shaped({ eyes: 0.95 }, { to: 0.7, hold: 0.5 })] }, // (and the eyes in his hips are screwed up)
     ],
   },
   holds: [{ thing: 'book', by: ['handL'] }], // (later under his arm: there it goes with his breast)

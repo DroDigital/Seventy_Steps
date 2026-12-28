@@ -33,7 +33,6 @@ export interface PlaceStand {
   bone: string; // all of it (its hips, to its rig)
   feet: readonly (readonly [x: number, z: number])[]; // four at the most
   sits: number; // degrees: what would tip it by less than this, it sits through, flat on its feet
-  apart?: RegExp; // what its model hangs from that, and stands on the floor by itself
   knock?: string; // the marker told as its feet come down again, heard as those of its clips are (data/creatureFoley.ts)
 }
 

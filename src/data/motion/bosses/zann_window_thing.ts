@@ -39,7 +39,14 @@ const tremolo = (beats: number, from: number, to: number): MotionStroke[] => [
 ];
 
 export const MOTION: Motion = {
-  rig: { hips: 'frame', trunk: ['spine', 'chest'], neck: ['neck'], head: 'head' }, // (what a blow drives is the window itself, and he goes with it in his chair)
+  rig: {
+    hips: 'frame', trunk: ['spine', 'chest'], neck: ['neck'], head: 'head',
+    hinges: [ // from shut, inward into the room and round to the wall: on that they bang, and as near shut as the curtains and he let them
+      { bones: /^caseL$/, within: [66, 173], gives: 230, hz: 1, damp: 0.17, bounces: 0.42, jars: 0.35 },
+      { bones: /^caseR$/, within: [-173, -66], gives: 230, hz: 1, damp: 0.17, bounces: 0.42, jars: 0.35 },
+      { bones: SHUTTER, within: [0, 168], gives: 340, hz: 0.8, damp: 0.14, bounces: 0.35, jars: 0.4 },
+    ],
+  }, // (what a blow drives is the window itself, and he goes with it in his chair)
   steps: null,
   place: { // it has no hinge to the floor: it comes round as a wardrobe is walked, corner by corner; and what throws it rocks it on them
     walks: { bone: 'root', half: 0.84, deep: 0.44, knock: 'snd_knock' },
@@ -107,25 +114,24 @@ export const MOTION: Motion = {
   },
   hurt: { // it is the window that takes it: it rocks on its sill the way the blow went and rights itself; whatever was struck of it billows or bangs, and the rest rattles; he is jolted in his chair, his head goes over, and he does not stop playing
     clip: 0.3, guard: 0, give: 0.5, pain: 0, looks: 0, knock: { far: 0.006, hz: 1.6, damp: 0.3, tilt: 13 },
+    light: [{ at: /^curtain[LR]$/, share: 0.1 }, { at: /^(casement[LR]|shutter)$/, share: 0.4 }], // (cloth on a rod, leaves on hinges: they go, and the wood hardly feels it)
     dent: { bones: CURTAINS, push: 0.52, girth: 0.5, reach: 0.14, speed: 2.2, hz: 2.6, damp: 0.24, out: 0.25 },
     own: [
       { at: /^frame$/, over: 1.1, does: [ // the wood itself: it jars from top to bottom, and everything on a hinge claps
-        { bones: FRAME, turn: [-1.2, 1.6, 0.8], beats: 4, hold: 0, side: 'own' },
+        { bones: FRAME, turn: [-1.2, 1.6, 0.8], along: true, beats: 4, hold: 0, side: 'own' },
         ...rattle(19, 2.5, 0, 1),
         ...flap(2.4, 2, 0.05, 1),
       ] },
-      { at: /^casement[LR]$/, over: 1.4, does: [
-        { bones: CASEMENTS, turn: [0, 42, 0], beats: 1.5, hold: 0.1 },
+      { at: /^casement[LR]$/, over: 1.4, does: [ // it is flung round on its hinges (rig.hinges), and the rest of the ironwork rattles to it
         { bones: CASEMENTS, turn: [0, 9, 0], side: 'far', from: 0.12, beats: 2, hold: 0.1 },
         { bones: SHUTTER, turn: [0, 7, 0], side: 'own', from: 0.15, beats: 2, hold: 0.1 },
       ] },
       { at: /^shutter$/, over: 1.6, does: [
-        { bones: SHUTTER, turn: [0, 38, 0], beats: 1.5, side: 'own', hold: 0.1 },
         { bones: /^caseR$/, turn: [0, -14, 0], side: 'own', from: 0.1, beats: 2, hold: 0.1 },
       ] },
       { at: /^curtain[LR]$/, over: 1.1, does: [ // it is driven in where it is struck, and flaps itself out; the other stirs with the draught of it
-        { bones: CURTAINS, turn: [-5, 0, 2.5], from: 0.12, beats: 1.5, hold: 0.1, late: 0.03 },
-        { bones: CURTAINS, turn: [-3, 0, 0], side: 'far', from: 0.2, hold: 0.15, late: 0.04 },
+        { bones: CURTAINS, turn: [-5, 0, 2.5], along: true, from: 0.12, beats: 1.5, hold: 0.1, late: 0.03 },
+        { bones: CURTAINS, turn: [-3, 0, 0], along: true, side: 'far', from: 0.2, hold: 0.15, late: 0.04 },
       ] },
       { at: /^(coat|arm[LR])$/, over: 1.2, does: [
         { bones: /^(spine|chest)$/, turn: [7, 9, 5], hold: 0.2 },

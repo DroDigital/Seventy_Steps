@@ -24,6 +24,24 @@ export interface MotionRig {
   /** What is hung from the hips and yet stands beside the trunk, or on it: it goes with whatever of the trunk is at its own height, as that bends (a column's flames, that are all rooted at its foot). */
   beside?: RegExp;
   follows?: number; // seconds each bone of a trunk, or of what hangs, comes after the one before it, at a man's size (none: all at once): the foot of a column goes first and its top last
+  together?: readonly RegExp[]; // bones that are one thing though they are several (a shape, and the stalk of jelly it stands on), all of a set hanging from the same one: what is done to one is done to all
+  rigid?: RegExp; // what is of wood and does not bend: a blow on it is passed on to what bears it
+  apart?: RegExp; // and what only stands beside it, though its model hangs it from the same bone (a table by a chair): nothing that is done to the rest of it stirs that
+  hinges?: readonly MotionHinge[]; // what turns about one line only
+  rides?: RegExp; // what lies in the skin of others than the bone it hangs from (an eye in a mass of jelly): it goes with the skin round it
+  sits?: readonly { bones: RegExp; by: readonly [left: number, up: number, ahead: number] }[]; // and where its maker left it standing off that skin, how far it is set down into it (shares of the height), but as a blow of its own strikes with it
+}
+
+/** A casement, a shutter, a lid: nothing takes it off its hinge, and a blow on it flings it round on that (render/models/life/hinge.ts). */
+export interface MotionHinge {
+  bones: RegExp;
+  about?: readonly [number, number, number]; // the line it turns about, as what bears it lies at rest (upright)
+  within: readonly [least: number, most: number]; // degrees from how it is at rest, between which it is stopped: by its frame, by the wall
+  gives: number; // degrees a plain blow at the edge of it would fling it, were nothing in the way
+  hz: number; // how quickly the wind has it back where it was
+  damp: number;
+  bounces: number; // of its speed, what is left it when it bangs against what stops it
+  jars?: number; // and what of that goes into what bears it, against a plain blow there (0)
 }
 
 export interface ArmRig {
@@ -232,6 +250,14 @@ export interface MotionStroke {
    */
   side?: 'struck' | 'far' | 'pair' | 'own';
   move?: readonly [aside: number, up: number, ahead: number]; // and moved so far (shares of the height; aside: to its left, or to the side it is done on): for the hips, its feet staying where they stand
+  along?: boolean; // of a wound's answer: it is said for a blow from in front, and turned to the way each one came: what leans back from that leans ahead from one from behind, and aside from one on the flank
+  toward?: true; // of a wound's answer: it is said for what is struck at the front of it, and turned to where on it each part stands: a round body with limbs all about it sinks over the one that is cut, whichever that is
+  /**
+   * And its shapes (its model's morphs, by name) drawn so far: 1 all the way from where its clip has it, 0.5 half of what is left; less than
+   * nought, so much of what its clip has of it taken away. A mouth gapes or is shut, an eye is screwed up. It has no side.
+   */
+  morph?: Readonly<Record<string, number>>;
+  size?: readonly [x: number, y: number, z: number]; // and its bones' own sizes, about their joints and along how they lie at rest: 0.3 so much larger, -0.8 so much smaller. A burning eye that no lid shuts is pinched to a slit
 }
 
 /** Something of its own laid over one of its clips, where that holds a pose too long, or moves one part and leaves out the rest. */
@@ -271,6 +297,7 @@ export interface MotionDent {
   size?: number; // how tall what is dented is, against the whole body: it gives and quivers as a thing of that size does (1)
   out?: number; // how much of the push goes out from the place, and the rest the way the blow drove (.4; 1 of what `parts`)
   ball?: number; // each of them is a ball: pressed flat the way the blow went, and wide across it, by so much of its width; then round again (a globe, that cannot be flat: pressed small)
+  lies?: RegExp; // and those of them that lie on the ground: they cling to it, and the mass goes over them; a blow shoves them along it, and spreads them there, but a little (2026-12-28)
   parts?: boolean; // no steel finds anything in it: it opens about the blade, and closes again
   over?: boolean; // it lies over bones: what is under it answers as such a body does (no: all of it is flesh, and draws back from the blade)
 }
@@ -281,6 +308,13 @@ export interface MotionShy {
   deg: number; // each joint, at the wound itself
   after?: 'place' | 'foe'; // not away from the wound: to the place itself, or for whoever dealt it
   reach: number; // how near it has to be (a share of the height)
+}
+
+/** A struck limb with no bone in it: a feeler, a hand of jelly (render/models/life/withdraw.ts). */
+export interface MotionShrinks {
+  bones: RegExp;
+  by: number; // it is drawn into what bears it, so much shorter, of its length
+  starts?: number; // but where its clip has it as a bud, smaller than this against how it was made, it starts out of the body to so much
 }
 
 /** What this one alone does about a wound, by the part that was struck. */
@@ -310,7 +344,9 @@ export interface MotionHurt {
   slow?: number; // how many times longer it is about all this than its size would have it (1)
   clip?: number; // how much of its own clip of being struck plays under it (1)
   loose?: number; // how much of an answer a blow calls for into what hangs loose from it (`ANSWER.loose`; 1: that is flesh of its own)
+  light?: readonly { at: RegExp; share: number }[]; // parts (a part's name, or its region) by which a blow drives the body little, however far it throws them: cloth, a leaf on a hinge
   draws?: number; // how far a struck limb of `MotionRig.limbs`, or a tail, is drawn back from the blow (1)
+  shrinks?: readonly MotionShrinks[]; // a limb with no bone in it that is drawn in as it is struck, or starts out
   dent?: MotionDent | null;
   shy?: readonly MotionShy[];
   own?: readonly MotionWince[];
@@ -335,9 +371,10 @@ export interface MotionSerpent {
  * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
  * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
  * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
- * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump).
+ * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump). `lone`:
+ * they are single points, and hang as those about them do on the bones `of`.
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean; lone?: boolean }
 
 /** The train of a robe, that its maker hung on the feet it lies about: what of it is further off each foot than so many of its radii goes with that foot's toes, that stay flat on the ground (render/models/skinTrain.ts). */
 export interface SkinTrain { feet: readonly { foot: RegExp; toe: RegExp }[]; beyond: number }
@@ -401,6 +438,8 @@ export interface Motion {
   trails?: MotionTrail;
   /** What of it is a serpent's body on the ground. */
   serpent?: MotionSerpent;
+  /** How far a link of what hangs in a chain may stand bent against the one before it, degrees, off how its clip has it: softly, so that no stop is seen (render/models/modelPose.ts). */
+  bends?: readonly { bones: RegExp; most: number }[];
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   train?: SkinTrain;
