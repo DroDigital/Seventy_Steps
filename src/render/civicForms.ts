@@ -10,6 +10,7 @@ import { PORTICO, porticoColumns } from '../world/houseAddons';
 import type { Prop } from '../world/props';
 import type { Extra } from './houseExtras';
 import { roofAt, type Profile } from './houseRoof';
+import { pedimentOf } from './houseShape';
 import { box, tileUv, tint } from './meshKit';
 import { scaleRgb, type Rgb } from './palette';
 
@@ -39,9 +40,10 @@ export function portico(p: Prop, wd: number, top: number, profile: Profile, trim
   }
   out.trim.push(box(span + 0.5, 0.5, 0.7, 0, top - 0.3, z, trim)); // the entablature over the columns
   for (const s of [-1, 1]) out.trim.push(box(0.5, 0.5, PORTICO.out - 0.3, s * (span / 2), top - 0.3, wd + (PORTICO.out - 0.3) / 2 + 0.02, trim)); // and back to the wall either side
-  const zb = pedimentBack(profile, wd, top - 0.06 + span * 0.2);
+  const gable = pedimentOf(p, top)!;
+  const zb = pedimentBack(profile, wd, gable.foot + gable.rise);
   const len = wd + PORTICO.out + 0.55 - zb; // its front where it was, its back inside the roof
-  out.roof.push(gablet(span / 2 + 0.45, span * 0.2, len).translate(0, top - 0.06, zb + len / 2));
+  out.roof.push(gablet(gable.half, gable.rise, len).translate(0, gable.foot, zb + len / 2));
   return out;
 }
 
