@@ -46,7 +46,7 @@ export const TOES = {
   slams: 0.035, // seconds they then take: it comes down on all of them at once...
   carries: { for: 0.085, most: 0.085 }, // ...and so many seconds ahead of itself, if it is carried on as it lands, for its weight to come over them: never further than this share of the height
   frees: 0.05, // seconds after it is let go in which a toe is clear of the ground, by itself, though the body is hardly up yet
-  clear: 0.035, // and nothing of it is ever nearer the ground than this
+  clear: 0.045, // and nothing of it is ever nearer the ground than this
   peels: 0.007, // how far off the ground a toe is before it is carried along with the body: till then it is where it stood
   trails: 0.24, // of the way the body goes in the air, how much a toe is left behind by...
   back: 13, // ...and how quickly it is drawn after it again, radians a second

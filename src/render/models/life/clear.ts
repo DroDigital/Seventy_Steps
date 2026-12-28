@@ -25,13 +25,16 @@ export function undersideOf(model: CreatureModel, which: (bone: number) => boole
   const skin = model.lods[0] ?? (model.meta.form ? formOf(model).lod : null); // (one that is no more than strips of light has them for a skin)
   if (!skin) return [];
   const { pos, bones, weights, verts } = skin;
+  const theirs = model.bones.map((_, b) => which(b));
+  const low: number[] = []; // (looked for once: the ways are many, and the skin of a great one is long)
+  for (let v = 0; v < verts; v++) if (theirs[bones[v * 4]] && pos[v * 3 + 1] <= HIGH * model.height) low.push(v);
   const found = new Map<number, Point>();
   for (const ring of RINGS) for (let w = 0; w < WAYS; w++) {
     const a = (2 * Math.PI * w) / WAYS;
+    const [sin, cos] = [Math.sin(a), Math.cos(a)];
     let [best, most] = [-1, -Infinity];
-    for (let v = 0; v < verts; v++) {
-      if (pos[v * 3 + 1] > HIGH * model.height || !which(bones[v * 4])) continue;
-      const out = ring * (pos[v * 3] * Math.sin(a) + pos[v * 3 + 2] * Math.cos(a)) - pos[v * 3 + 1];
+    for (const v of low) {
+      const out = ring * (pos[v * 3] * sin + pos[v * 3 + 2] * cos) - pos[v * 3 + 1];
       if (out > most) [best, most] = [v, out];
     }
     if (best < 0 || found.has(best)) continue;
