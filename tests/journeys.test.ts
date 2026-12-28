@@ -19,7 +19,8 @@ function fakeVeil() {
     cover: (words = '', _secs?: number, line?: string) => (asked.push(line ? `cover ${words} · ${line}` : `cover ${words}`), (fill = 0), new Promise<void>((r) => (finish = () => ((covered = true), r())))),
     lift: () => (asked.push('lift'), (covered = false), Promise.resolve()),
     darken: () => void (covered = true),
-    haunt: () => undefined,
+    alone: () => undefined,
+    settled: () => undefined,
     progress: (share) => void (fill = Math.max(fill, share)),
     get fill() {
       return fill;
@@ -174,6 +175,49 @@ describe('loading under the veil (playtest round 10)', () => {
     expect(veil.fill).toBeCloseTo(0.75);
     j.update(0);
     expect(veil.fill).toBe(1);
+  });
+
+  it('what is left to make only farther out, in the mist, is not told on the line, and holds the journey no longer than a moment (2026-12-28)', () => {
+    const { veil, j, asked } = arrived();
+    veil.progress(0.5);
+    j.arrive();
+    j.update(6, 2); // four jobs about the arrival, two sites farther out
+    expect(veil.fill).toBeCloseTo(0.5);
+    j.update(4, 2);
+    expect(veil.fill).toBeCloseTo(0.75);
+    j.update(2, 2);
+    expect(veil.fill).toBe(1);
+    at(1700);
+    j.update(1, 1);
+    expect(asked).not.toContain('lift');
+    at(1900);
+    j.update(1, 1);
+    expect(asked).toContain('lift');
+  });
+
+  it('and does not wait for them at all once they are made', () => {
+    const { j, asked } = arrived();
+    j.arrive();
+    j.update(2, 2);
+    at(1000);
+    j.update(0, 0);
+    expect(asked).toContain('lift');
+  });
+
+  it('what stands in the place of the veil\'s dark comes to its end before the veil draws back (2026-12-28)', async () => {
+    let whole = (): void => undefined;
+    const { j, asked, veil } = arrived(() => Promise.resolve());
+    veil.settled = () => new Promise<void>((r) => (whole = r));
+    j.arrive();
+    j.update(0);
+    at(1000);
+    j.update(0);
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(asked).not.toContain('lift'); // (the world is ready; the last of the seventy is not down yet)
+    expect(j.still).toBe(true);
+    whole();
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(asked).toContain('lift');
   });
 
   it('the hold counts from its first frame, so a slow making does not rob the chunks of their time', () => {

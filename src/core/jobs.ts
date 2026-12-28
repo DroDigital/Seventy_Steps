@@ -1,0 +1,99 @@
+/**
+ * Work done side by side, each piece once those it waits for are done (2026-12-28; docs/TITLE.md): what the game makes ready in the dark before
+ * its menu (ui/ready.ts). How much of the whole is done is told as it goes, by what each piece weighs, and never falls. A piece that throws is
+ * told of and counts as done: whoever needs what it would have made makes it then, and says so where it truly cannot be made. Pure: no page.
+ */
+
+export interface Job {
+  readonly name: string;
+  /** About how long it takes, beside the others. */
+  readonly weight: number;
+  /** Those that must be done before it. */
+  readonly after?: readonly string[];
+  /** `say` hears how much of it is done (0..1). */
+  run(say: (share: number) => void): unknown;
+}
+
+export interface Doing {
+  /** Every piece is done, or has failed. */
+  readonly done: Promise<void>;
+  /** When each began and was done, by `now`. */
+  readonly times: ReadonlyMap<string, { readonly from: number; readonly to: number }>;
+}
+
+export interface Hearers {
+  /** How much of the whole is done (0..1). */
+  made(share: number): void;
+  failed(name: string, error: unknown): void;
+  now?(): number;
+}
+
+/** Begins every piece that waits for nothing, and each of the rest as soon as those before it are done. */
+export function doJobs(jobs: readonly Job[], { made, failed, now = () => performance.now() }: Hearers): Doing {
+  const times = new Map<string, { from: number; to: number }>();
+  const shares = new Map(jobs.map((j) => [j.name, 0]));
+  const whole = jobs.reduce((sum, j) => sum + j.weight, 0);
+  let told = 0;
+  const say = (job: Job, share: number): void => {
+    shares.set(job.name, Math.max(shares.get(job.name)!, Math.min(1, share)));
+    const all = whole > 0 ? jobs.reduce((sum, j) => sum + j.weight * shares.get(j.name)!, 0) / whole : 1;
+    if (all <= told) return;
+    made((told = all > 1 - 1e-9 ? 1 : all));
+  };
+  const begun = new Map<string, Promise<void>>();
+  for (const job of jobs) { // (in their order: one can only wait for those named before it, so none waits for itself)
+    if (begun.has(job.name)) throw new Error(`two jobs are called ${job.name}`);
+    const before = (job.after ?? []).map((name) => {
+      const one = begun.get(name);
+      if (!one) throw new Error(`${job.name} waits for ${name}, which is not named before it`);
+      return one;
+    });
+    begun.set(job.name, Promise.all(before).then(async () => {
+      const from = now();
+      try {
+        await job.run((share) => say(job, share));
+      } catch (error) {
+        failed(job.name, error);
+      }
+      times.set(job.name, { from, to: now() });
+      say(job, 1);
+    }));
+  }
+  return { done: Promise.all(begun.values()).then(() => undefined), times };
+}
+
+let channel: MessageChannel | null = null;
+const waiting: (() => void)[] = [];
+
+/** Lets whatever else waits for the thread have its turn. (Not a timer, which waits four milliseconds more each time; nor a frame, of which a page that is put away has none.) */
+export function turn(): Promise<void> {
+  if (!channel) {
+    channel = new MessageChannel();
+    channel.port1.onmessage = () => waiting.shift()?.();
+  }
+  return new Promise((resolve) => {
+    waiting.push(resolve);
+    channel!.port2.postMessage(0);
+  });
+}
+
+/** What a long piece of work is told, and what it tells. */
+export interface Hearing {
+  /** Lets the thread go for a moment, when enough of it has been spent: `const pause = rest(); if (pause) await pause;` between its steps. */
+  rest(): Promise<void> | undefined;
+  /** How much of it is done (0..1). */
+  say(share: number): void;
+  /** False once nobody waits for it: it ends where it is. */
+  on(): boolean;
+}
+
+/** Cuts long work into slices: `await rest()` between its steps goes straight on until `ms()` have been spent, then lets the thread go by `pause`. */
+export function slices(ms: () => number, pause: () => Promise<void> = turn, now: () => number = () => performance.now()): () => Promise<void> | undefined {
+  let from = now();
+  return () => {
+    if (now() - from < ms()) return undefined;
+    return pause().then(() => {
+      from = now();
+    });
+  };
+}

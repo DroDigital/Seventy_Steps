@@ -219,14 +219,25 @@ export function grimeOf(o: WorldMaterialOptions): readonly [number, number] {
 }
 
 const textures = new Map<string, THREE.DataTexture>();
+const painted = new Map<string, Uint8Array>(); // off the page's thread, and not yet worn
+
+/** A surface's picture painted elsewhere (render/madeAhead.ts), its height in it: kept unless it was wanted before it came. */
+export function keepTexture(kind: TextureKind, seed: number, pixels: Uint8Array): void {
+  const key = `${kind}:${seed}`;
+  if (!textures.has(key)) painted.set(key, pixels);
+}
 
 /** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away. */
 export function createTexture(kind: TextureKind, seed: number, detail = true): THREE.DataTexture {
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
   if (cached) return cached;
-  const pixels = generateTexture(kind, seed, detail);
-  packHeight(pixels, kind, seed);
+  let pixels = painted.get(key);
+  painted.delete(key);
+  if (!pixels) {
+    pixels = generateTexture(kind, seed, detail);
+    packHeight(pixels, kind, seed);
+  }
   const size = texelsOf(kind);
   const tex = new THREE.DataTexture(pixels, size, size);
   tex.name = key; // the glitch hunts name what they find by it

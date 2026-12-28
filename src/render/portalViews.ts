@@ -16,12 +16,11 @@ import { PORTAL } from '../data/portalTuning';
 import { gatePlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { carriedLight } from './flashLights';
-import { GATE_OPENING } from './gateOpenings';
 import { createPacedClock, type PacedClock } from './pacedClock';
 import { ANOMALY, luma, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { createPortalAir } from './portalAir';
-import { outlineField, outlineTexture } from './portalOutline';
+import { openingOf, outlineTexture } from './portalOutline';
 import { portalWindow } from './portalWindow';
 import { PORTAL_FRAG, PORTAL_VERT } from './shaders/portal';
 import { worldUniforms } from './worldMaterial';
@@ -74,7 +73,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
   function paneOf(frame: string): { geo: THREE.PlaneGeometry; box: THREE.Vector4; tex: THREE.DataTexture } {
     let p = panes.get(frame);
     if (!p) {
-      const f = outlineField(GATE_OPENING[isGateFrame(frame) ? frame : 'miskatonic']);
+      const f = openingOf(isGateFrame(frame) ? frame : 'miskatonic');
       const geo = new THREE.PlaneGeometry(f.w, f.h).translate(f.x0 + f.w / 2, f.y0 + f.h / 2, 0);
       panes.set(frame, (p = { geo, box: new THREE.Vector4(f.x0, f.y0, 1 / f.w, 1 / f.h), tex: outlineTexture(f) }));
     }

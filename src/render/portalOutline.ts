@@ -5,6 +5,8 @@
  */
 
 import * as THREE from 'three';
+import { GATE_FRAMES, type GateFrame } from '../data/gateFrames';
+import { GATE_OPENING } from './gateOpenings';
 
 export type Outline = readonly (readonly [x: number, y: number])[];
 
@@ -46,6 +48,22 @@ export function outlineField(outline: Outline): OutlineField {
     data[j * cols + i] = Math.round(Math.min(1, Math.max(0, (d + FIELD.low) / FIELD.span)) * 255);
   }
   return { x0, y0, w, h, cols, rows, data };
+}
+
+const kept = new Map<GateFrame, OutlineField>();
+
+/** A frame's opening, measured once: ahead and off the page's own thread (2026-12-28; render/madeAhead.ts), or where it is first wanted. */
+export function openingOf(frame: GateFrame): OutlineField {
+  let f = kept.get(frame);
+  if (!f) kept.set(frame, (f = outlineField(GATE_OPENING[frame])));
+  return f;
+}
+
+export const everyOpening = (): (readonly [GateFrame, OutlineField])[] => GATE_FRAMES.map((frame) => [frame, outlineField(GATE_OPENING[frame])]);
+
+/** One measured ahead, kept unless it was wanted before it came. */
+export function keepOpening(frame: GateFrame, field: OutlineField): void {
+  if (!kept.has(frame)) kept.set(frame, field);
 }
 
 export function outlineTexture(f: OutlineField): THREE.DataTexture {

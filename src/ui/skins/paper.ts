@@ -1,6 +1,6 @@
 /**
  * Burnt paper: a leaf of old, smoke-dark paper whose edges have been burnt away, ragged and bitten, and still
- * glow where the fire is dying, in the haunt's purple; sparks lift from the rim. It opens by burning outward
+ * glow where the fire is dying, in the menus' purple; sparks lift from the rim. It opens by burning outward
  * from its middle: a bright front crosses the leaf and the words come up behind it.
  */
 

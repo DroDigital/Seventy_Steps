@@ -40,7 +40,7 @@ import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
 import { hillOver } from './moundHill';
 import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
-import { padDistance } from './sitePads';
+import { clearOf } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
 import { borderPoints, nearestOnStreets, planRoads, segmentDistance, streetEnds, type Road, type RoadTown } from './roads';
 import { chunkKey, chunkOf, rectDistance, regionRect, toWorld, type Rect } from './worldMap';
@@ -119,7 +119,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const go = stops(region, layout, roadTowns);
   const roads = [...planRoads(go.pts, roadTowns, layout.width, (rng() * 1e9) >>> 0, go.group), ...go.spurs];
   /** Clear of every site's pad by `m` metres (the occupancy's cells are too coarse to keep a lamp off a sign's; round 13). */
-  const offSites = (x: number, z: number, m: number): boolean => w.pads.every((p) => padDistance(p, x, z) > m);
+  const offSites = (x: number, z: number, m: number): boolean => w.pads.every((p) => clearOf(p, x, z, m));
   const roadClear = (x: number, z: number, m: number): boolean => {
     for (const r of roads) {
       const reach = r.width / 2 + m;

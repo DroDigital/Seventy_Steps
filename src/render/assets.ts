@@ -1,0 +1,37 @@
+/**
+ * All that the world is made of and that is read from a file, read once: the arenas' and the dungeons' models, the plants, the people, the mounts, the
+ * flames and the creatures (2026-12-28). It is begun before the menu (ui/ready.ts), and the game waits for whatever of it is still on its way (main.ts).
+ */
+
+import { loadFigureModels } from './figureModels';
+import { loadFireBook } from './fireBook';
+import { loadFlora } from './floraData';
+import { loadModels } from './modelKit';
+import { loadCreatureModels } from './models/modelLoad';
+import { MODELS } from './models/modelSwitch';
+import { loadMountModels } from './mountModels';
+
+const FILES = {
+  models: loadModels,
+  flora: loadFlora,
+  people: () => loadFigureModels(),
+  mounts: () => loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined),
+  fires: loadFireBook,
+  creatures: async () => (MODELS.on ? loadCreatureModels() : undefined),
+} satisfies Record<string, () => Promise<void>>;
+export type Asset = keyof typeof FILES;
+export const ASSETS = Object.keys(FILES) as Asset[];
+
+const reading = new Map<Asset, Promise<void>>();
+
+/** Read by whoever asks for it first; again, where that failed. */
+export function asset(name: Asset): Promise<void> {
+  let one = reading.get(name);
+  if (!one) {
+    reading.set(name, (one = FILES[name]()));
+    one.catch(() => reading.delete(name));
+  }
+  return one;
+}
+
+export const everyAsset = async (): Promise<void> => void (await Promise.all(ASSETS.map(asset)));

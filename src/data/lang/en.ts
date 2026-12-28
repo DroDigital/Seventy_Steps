@@ -27,6 +27,7 @@ export const EN = {
   'menu.credits': 'Credits',
   'menu.quit': 'Quit',
   'title.press': 'press any key',
+  'start.status': 'Seventy Steps is being made ready.',
   'title.continue': 'Continue',
   'title.new': 'New game',
   'title.load': 'Load',

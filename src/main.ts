@@ -19,6 +19,7 @@ import { EDITION } from './data/edition';
 import { cameraModeOf } from './data/cameraModes';
 import { setCameraMode } from './systems/camera';
 import { createActorViews } from './render/actorViews';
+import { everyAsset } from './render/assets';
 import { createGameAudio } from './render/audio/gameAudio';
 import { playMenuMusic } from './render/audio/music';
 import { createBossFx } from './render/bossFx';
@@ -63,7 +64,7 @@ import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
-import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
+import { MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { lampQuality, modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
@@ -81,7 +82,7 @@ import { lightNight, placeLantern } from './render/lantern';
 import { lanternGain } from './render/lanternLife';
 import { applyLens } from './render/lens';
 import { ANOMALY } from './render/palette';
-import { createPipeline } from './render/pipeline';
+import { createPipeline, type Pipeline } from './render/pipeline';
 import { updatePostUniforms } from './render/postPass';
 import { applyReality, lightReality } from './render/realityFx';
 import { updateWorldUniforms, worldUniforms } from './render/worldMaterial';
@@ -102,18 +103,13 @@ import { snowField } from './render/snowField';
 import { createSnowPrints } from './render/snowPrints';
 import { holdRelief, reliefFinish, reliefHeld, reliefIsOn, reliefStats, reliefTick, setRelief, setReliefView } from './render/reliefAtlas';
 import { createNearField, nearStats } from './render/displaceField';
-import { warmGrounds } from './render/groundWarm';
-import { warmShots } from './render/shotBodies';
-import { createEndingCard, NEW_GAME_FLAG } from './ui/endingCard';
+import { makeAhead } from './render/madeAhead';
+import { createEndingCard } from './ui/endingCard';
+import { entryOf, flagged, NEW_GAME_FLAG } from './ui/entry';
 import { createDemoEnd } from './ui/demoEnd';
 import { createHud } from './ui/hud';
 import { createPhoto } from './ui/photo';
 import { startLookTest } from './ui/lookTest';
-import { loadModels } from './render/modelKit';
-import { loadFigureModels } from './render/figureModels';
-import { loadMountModels } from './render/mountModels';
-import { loadFireBook } from './render/fireBook';
-import { loadFlora } from './render/floraData';
 import { warmArt } from './ui/leafArt';
 import { nextFrame, spriteAtlas } from './ui/loading';
 import { installGameEvidence } from './ui/gameEvidence';
@@ -139,7 +135,8 @@ import { keepScale } from './systems/keepsakes';
 import { createRiseMenu } from './ui/riseMenu';
 import { graphicsBegan, graphicsLost, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
 import { takeCarry } from './systems/records';
-import { takeFlag, title } from './ui/titleFlow';
+import { prepare } from './ui/ready';
+import { anew, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
@@ -180,9 +177,10 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (!veil.covered) veil.darken(); // the world is made out of sight
   const made = (share: number): Promise<void> => (veil.progress(share), nextFrame());
   const state: FxState = { sanity: 100, cap: settings.fxCap, anomalyProximity: 0, enabled: allEffectsOn() };
-  let pipeline: ReturnType<typeof createPipeline>;
+  const stage = opts.arena ? undefined : shell.stage; // set up before the menu, where there was one (render/stage.ts)
+  let pipeline: Pipeline;
   try {
-    pipeline = createPipeline(document.body);
+    pipeline = stage?.take(() => game.world) ?? createPipeline(document.body);
     graphicsBegan();
   } catch (e) {
     return showCrash('webgl', e instanceof Error ? e.message : String(e)); // no WebGL 2: say so, rather than black
@@ -234,11 +232,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
-  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine) : null; // the world is made behind it
+  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.alone) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
-  const lights = createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
-  const world = opts.arena ? null : createWorldScene(lights);
+  const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
+  const world = opts.arena ? null : stage?.world ?? createWorldScene(lights);
   const scene = world?.scene ?? createArenaScene(true);
   let debris: { update(time: number): void } | undefined;
   // Stream the optional physics module alongside the scene. The rest of the effects also work without WASM.
@@ -270,7 +268,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined), loadFireBook(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  await everyAsset(); // the arenas' models and (round 125) the flora library, read before the world is built about them
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
@@ -488,8 +486,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         rumble.update(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open); // (a talk, a trade, a sign's rest, the rise and an ending leave the world running, but the hands are at rest)
         const at = game.ecs.c.transform.get(game.player.id)!.pos;
         world?.update(free ? camera.position.x : at.x, free ? camera.position.z : at.z, journeys.budget);
-        journeys.update(world?.pending ?? 0);
-        views.update(alpha, time, enclosed);
+        journeys.update(world?.pending ?? 0, world?.farther(at.x, at.z));
+        views.update(alpha, time, enclosed, journeys.budget);
         finale?.update(time, game);
         notes.update(time, dialogue.reading, at);
         tomes.update(time, dialogue.reading, at);
@@ -583,12 +581,11 @@ const params = new URLSearchParams(location.search);
 const variant = params.get('variant');
 readModelSwitch(params, params.has('spawn') || params.has('bestiary')); // the one switch: every creature as its model since 2026-12-24, their sprites with `?models=off` (docs/CREATURE_MODELS.md §7)
 if (params.has('relief')) holdRelief(params.get('relief') !== '0'); // 2026-12-20: the surface relief held one way for the session, over Settings › Display (render/reliefAtlas.ts; docs/SURFACE_MAPS.md)
-if (params.has('mounts')) void startMountGallery().catch(failedStart);
-else if (params.has('look')) startLookTest();
-else if (params.has('bestiary')) void startBestiary().catch(failedStart);
+const entry = entryOf(params, flagged(NEW_GAME_FLAG, true));
+if (entry === 'mounts') void startMountGallery().catch(failedStart);
+else if (entry === 'look') startLookTest();
+else if (entry === 'bestiary') void startBestiary().catch(failedStart);
 else {
-  warmGrounds(); // 2026-12-23: the leaf atlas and the grounds painted off the frame while the title stands
-  warmShots(); // 2026-12-25: and the bodies of what is thrown
   const opts: StartOptions = {
     debug: params.has('debug'),
     arena: !__DEMO__ && (params.has('arena') || params.has('spawn')), // (the developers' combat arena: not in the demo)
@@ -601,10 +598,13 @@ else {
     hold: params.has('hold') ? Number(params.get('hold')) : undefined,
     edit: params.has('edit'),
   };
-  if (opts.arena || opts.fresh || (import.meta.env.DEV && opts.edit)) launch(opts, createShell()); // (the world editor's reload goes straight back to the world)
-  else if (takeFlag(NEW_GAME_FLAG)) launch({ ...opts, fresh: true, intro: true }, createShell()); // begun anew from an ending
-  else {
-    const shell = createShell();
-    title(shell, (fresh, difficulty) => launch({ ...opts, fresh, intro: fresh, difficulty }, shell));
+  const shell = createShell();
+  if (entry === 'world') { // (a developer's flag; the world editor's reload goes straight back to the world)
+    makeAhead(); // 2026-12-23, 2026-12-25: what is painted and sculpted, off the frame
+    launch(opts, shell);
+  } else {
+    const ready = prepare(shell); // 2026-12-28: in the dark before the menu, in silence (docs/TITLE.md)
+    if (entry === 'anew') anew(shell, ready, () => launch({ ...opts, fresh: true, intro: true }, shell)); // begun anew from an ending
+    else title(shell, ready, (fresh, difficulty) => launch({ ...opts, fresh, intro: fresh, difficulty }, shell));
   }
 }

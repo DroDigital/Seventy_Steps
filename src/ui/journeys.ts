@@ -32,14 +32,15 @@ export interface Journeys {
   arrive(then?: () => void): void;
   /** Before a step: the input the world steps with, or null while it stands still. */
   before(frame: InputFrame): InputFrame | null;
-  /** Each drawn frame, with the chunk jobs still pending. */
-  update(pending: number): void;
+  /** Each drawn frame, with the land's jobs still pending, and how many of them are of buildings too far off to be waited for as long. */
+  update(pending: number, farther?: number): void;
   readonly still: boolean; // the world waits (no step this frame)
   readonly busy: boolean; // a journey, an arrival or a fall is under way (the pause menu keeps out of it)
   readonly budget: number; // ms of chunk building this frame (and, under the veil, as many for the surface relief's sets: main.ts)
 }
 
 const HOLD_MS = [900, 4000] as const; // under the veil after a jump, from its first drawn frame: at least (the sign shows), and at most while chunks build
+const FARTHER_MS = 1800; // ...and at most while nothing is left but a building far off, which goes on being raised in sight (2026-12-28: one dungeon held a full sign its whole four seconds)
 const READ_MS = 3400; // under the veil at least, when it says a journey's own line (round 17: the descent's)
 const BUILD_MS = 24; // chunk building a frame while nothing shows (nothing is drawn under the veil, so it has the frame)
 export const DYING_MS = 2600; // the fall shows this long before the veil comes (round 14: UNMADE had a second, then was gone under the dark)
@@ -51,7 +52,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   let then: (() => void) | undefined;
   let fallen = false; // the veil has begun to fall on a death
   let rise = 0; // steps the world takes on arrival, before it waits
-  let [from, peak] = [0, 0]; // the hold's line: the share made before it, and the most chunk jobs it has seen pending
+  let [from, peak] = [0, 0]; // the hold's line: the share made before it, and the most jobs it has seen pending of what it waits for
   let least: number = HOLD_MS[0]; // this hold's shortest
 
   const hold = (after?: () => void): void => {
@@ -113,7 +114,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       if (self.still) return null;
       return frame;
     },
-    update(pending) {
+    update(pending, farther = 0) {
       const now = performance.now();
       if (phase === 'entering' && !g.player.gatePass) lift(); // the walk ended and no journey came of it (a fight took hold on the way): the veil draws back
       if (phase === 'dying' && !fallen && now - since > DYING_MS) {
@@ -123,11 +124,13 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       }
       if (phase !== 'holding') return;
       if (since < 0) [since, from, peak] = [now, veil.fill, 0];
-      peak = Math.max(peak, pending);
-      veil.progress(from + (1 - from) * (peak > 0 ? 1 - pending / peak : 1));
-      if (now - since < least || (pending > 0 && now - since < Math.max(least, HOLD_MS[1]))) return;
+      const near = pending - farther;
+      peak = Math.max(peak, near);
+      veil.progress(from + (1 - from) * (peak > 0 ? 1 - near / peak : 1));
+      if (now - since < Math.max(least, near > 0 ? HOLD_MS[1] : farther > 0 ? FARTHER_MS : 0)) return;
       [phase, least] = ['readying', HOLD_MS[0]];
-      if (ready) void ready().then(lift, lift);
+      const waits = [ready?.(), veil.settled()].filter((w) => w !== undefined); // (what stands in the veil's place comes to its end meanwhile: the last of the seventy)
+      if (waits.length) void Promise.all(waits).then(lift, lift);
       else lift();
     },
     get still() {

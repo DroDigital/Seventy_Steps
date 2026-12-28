@@ -18,6 +18,7 @@ import { createAudioEngine, type AudioEngine } from '../render/audio/engine';
 import type { Music } from '../render/audio/music';
 import { playSound } from '../render/audio/synth';
 import { createVarier } from '../render/audio/vary';
+import type { Stage } from '../render/stage';
 import type { SaveStore } from '../systems/save';
 import { browserStore } from './autosave';
 import { recallSlot } from '../systems/save';
@@ -38,6 +39,7 @@ export interface Shell {
   engine: AudioEngine;
   drones: Drones;
   veil: Veil;
+  stage?: Stage; // the world as it was set up before the menu (ui/ready.ts), for the game to take
 }
 
 /** Settings, the audio engine, the drones and the veil. */

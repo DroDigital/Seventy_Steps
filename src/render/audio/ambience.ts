@@ -23,7 +23,8 @@ import { SEA_PLACE } from '../../data/ambienceRoles';
 import { ROOM_SOUNDS } from '../../data/roomSounds';
 import { AMBIENCE, BED_MANNER, BED_TRIM, SAMPLE_SETS, SPOT_TRIM, type Ambience, type Spot } from '../../data/samples';
 import { AUDIO } from '../../data/tuning';
-import { bedTexture, GENERATED_BEDS, generatedOf, TEXTURE, type GeneratedBed } from './bedTextures';
+import { GENERATED_BEDS, generatedOf, TEXTURE, type GeneratedBed } from './bedTextures';
+import { soundOf } from './drawnSounds';
 import { shapeBed, spotPlace, type BedWorld } from './bedShape';
 import type { AudioEngine } from './engine';
 import { PLACED } from './exposure';
@@ -84,7 +85,7 @@ function madeBed(ctx: BaseAudioContext, id: GeneratedBed): AudioBuffer {
   if (!all) made.set(ctx, (all = new Map()));
   let buf = all.get(id);
   if (!buf) {
-    const x = bedTexture(id);
+    const [x] = soundOf(`bed:${id}`);
     buf = ctx.createBuffer(1, x.length, TEXTURE.rate);
     buf.copyToChannel(x, 0);
     all.set(id, buf);

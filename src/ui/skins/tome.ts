@@ -2,7 +2,7 @@
  * The grimoire (2026-11-29, asked: "the tomes ... should get a cool looking animated tome-like background as well like the notes"): a
  * tome is read from an open book. A leather board with brass corners lies under a leaf of dark vellum, its other leaves stacked at the
  * fore-edge, a silk marker hanging from its foot. The page lives: a gilt rule about the words catches a light that walks round it, the
- * glyphs down its margins wake one after another, an Elder Sign breathes behind the text, and motes of the haunt's violet lift from
+ * glyphs down its margins wake one after another, an Elder Sign breathes behind the text, and motes of the menus' violet lift from
  * the gutter. It opens as a book does: the front board, tooled with the Sign, swings back on its spine and the words stand behind it.
  */
 

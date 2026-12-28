@@ -11,7 +11,7 @@ import { HEARTH, type HearthKind } from '../../data/lightSounds';
 import type { AudioEngine } from './engine';
 import { hearthPlan, type Voicing } from './hearthPlan';
 import { spatialHearth, type SpatialVoice } from './hearthSpatial';
-import { flameTexture } from './hearthTexture';
+import { soundOf } from './drawnSounds';
 import type { HeardLight } from './heardLights';
 import { noiseSource } from './synth';
 
@@ -57,7 +57,7 @@ export function createHearth(e: AudioEngine): Hearth {
     if (!buf) {
       const { rate, seconds } = HEARTH.texture;
       buf = ctx.createBuffer(1, Math.round(rate * seconds), rate);
-      buf.getChannelData(0).set(flameTexture(HEARTH.flames[kind], rate, seconds, HEARTH.level));
+      buf.getChannelData(0).set(soundOf(`flame:${kind}`)[0]);
       textures.set(kind, buf);
     }
     return buf;

@@ -56,6 +56,15 @@ export function padDistance(p: Pad, x: number, z: number): number {
   }
 }
 
+/** Whether (x, z) lies more than `m` metres outside the pad. (An outline can have dozens of edges, and a search asks this of every pad in the world: far from its box, none is looked at.) */
+export function clearOf(p: Pad, x: number, z: number, m: number): boolean {
+  if (p.kind === 'shape') {
+    const b = p.shape.bounds;
+    if (x < b.x0 - m || x > b.x1 + m || z < b.z0 - m || z > b.z1 + m) return true;
+  }
+  return padDistance(p, x, z) > m;
+}
+
 /** Pulls a height toward a pad's level: wholly inside it, fading out over its blend. */
 export function flattenPad(p: Pad, h: number, x: number, z: number): number {
   // An outline can have dozens of edges. Outside its expanded bounds it cannot affect this sample.

@@ -6,6 +6,7 @@
  * E, Enter or Space (pad A) turns it sooner, Esc (pad B) skips to the end. With no recording to hear, a card waits
  * as long as it takes to read. One page throughout, its place never moving: the cards are its own to change (a
  * page change would drift the old words away over the new). The world waits until it is done (main.ts).
+ * 2026-12-28: its mist rises over the dark water we have sunk through (ui/deep.ts), which moves until it is hidden (`up`).
  */
 
 import { story, t } from '../core/i18n';
@@ -32,6 +33,7 @@ const LATE = 3; // a recording that has not begun this many seconds after it was
 const IN = 2400; // ms for a card's words to come back out of the ash
 const OUT = 2200; // ms for them to blow away
 const OVERLAP = 0.75; // the next card begins to gather when this much of the last one's blowing away is done: no mist alone between them
+const OPEN = 1500; // ms for the mist to come over the dark there was before it
 const CLOSE = 1800; // ms for the mist to fade to black after the last card (a skip: half of it)
 const PAD_A = PAD_BUTTON.a;
 const KEY_CSS = `display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:21px;padding:0 6px;box-sizing:border-box;border:1px solid ${ACCENT}70;border-radius:2px;background:rgba(10,8,16,.58);font-size:13px;letter-spacing:.4px;color:${BRIGHT}e8;text-shadow:0 1px 2px #000`;
@@ -46,7 +48,7 @@ function cornerPrompt(parent: HTMLElement, key: string, label: string, onClick: 
   return { box, text };
 }
 
-export function showIntro(done: () => void, engine?: AudioEngine): Intro {
+export function showIntro(done: () => void, engine?: AudioEngine, up?: () => void): Intro {
   muteMenus(true); // the opening has its theme and its narrator: the menus' sounds are not heard through it
   const screen = createScreen(9, '#000', undefined, true, false, introMist);
   let i = 0;
@@ -172,6 +174,7 @@ export function showIntro(done: () => void, engine?: AudioEngine): Intro {
     },
   };
   screen.show(page);
+  screen.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN, easing: 'ease-in-out' }).finished.catch(() => undefined).then(up);
   return {
     get open() {
       return screen.open;

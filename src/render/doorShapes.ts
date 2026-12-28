@@ -12,13 +12,14 @@ import type { DoorLook } from '../data/doors';
 import type { Vec3 } from '../data/tuning';
 import { at, engrave, faceZ, glyph, run } from './inscribe';
 import { box } from './meshKit';
+import { casting } from './moonShadow';
 import { trueUv } from './trueUv';
 import type { Rgb } from './palette';
 import { createWorldMaterial, type WorldMaterialOptions } from './worldMaterial';
 import type { TextureKind } from './textures';
 
 export interface LeafPart {
-  geo: THREE.BufferGeometry;
+  geo?: THREE.BufferGeometry; // none beside a slab, which is one leaf, nor in a curtained doorway, whose cloth is made for each (render/doorViews.ts)
   glow?: THREE.BufferGeometry; // what shines on it
 }
 
@@ -132,8 +133,8 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   const lw = w / 2 - 0.02;
   const build = { plank, grille, slab: null, membrane: valve, curtain: null }[look.kind];
   const [left, right]: [LeafPart, LeafPart] = build ? [build(look, lw, h - 0.03, 1), build(look, lw, h - 0.03, -1)]
-    : look.kind === 'curtain' ? [{ geo: new THREE.BufferGeometry() }, { geo: new THREE.BufferGeometry() }] // (its leaves are cloth, made for each doorway: render/doorViews.ts)
-    : [stone(look, w, h), { geo: new THREE.BufferGeometry() }];
+    : look.kind === 'curtain' ? [{}, {}]
+    : [stone(look, w, h), {}];
   const finish = FINISH[materialOf(given)];
   p = {
     left, right, frame: frameOf(look, w, h),
@@ -142,4 +143,13 @@ export function doorParts(given: DoorLook, w: number, h: number): DoorParts {
   };
   cache.set(key, p);
   return p;
+}
+
+/** A leaf on its hinge, `x` metres along its doorway. (2026-12-28: one that is not there hangs nothing: a mesh of no points still asked for a program of its own, and the first such door stopped the frame.) */
+export function hingedLeaf({ solid, shine }: DoorParts, { geo, glow }: LeafPart, x: number): THREE.Group {
+  const pivot = new THREE.Group();
+  pivot.position.x = x;
+  if (geo) pivot.add(casting(new THREE.Mesh(geo, solid)));
+  if (glow) pivot.add(new THREE.Mesh(glow, shine));
+  return pivot;
 }

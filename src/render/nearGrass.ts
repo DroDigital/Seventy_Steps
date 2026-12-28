@@ -90,11 +90,16 @@ export interface NearGrass {
   update(enclosed: boolean): void;
 }
 
+/** How far the clumps go, and what a layer that ends `field` metres off wears: how far that is, is written into its shader. */
+const REACH = (NEAR_GRASS.span * NEAR_GRASS.cell) / 2 - NEAR_GRASS.cell;
+const worn = (field: number): THREE.ShaderMaterial => createWorldMaterial({ texture: 'grass', foliage: true, seed: 9, vertexColors: true, vary: 0.4, sway: true, field, nearFade: true });
+/** What the clumps wear, and the blades close to: a program each, asked for before there is a game (render/kindsAhead.ts). */
+export const grassMaterials = (): THREE.ShaderMaterial[] => [REACH, NEAR_GRASS.close].map(worn);
+
 export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
   const { cell, span: n, perFrame } = NEAR_GRASS;
-  const reach = (n * cell) / 2;
   const layer = (geo: THREE.BufferGeometry, field: number, room: number): THREE.InstancedMesh => {
-    const mesh = new THREE.InstancedMesh(geo, createWorldMaterial({ texture: 'grass', foliage: true, seed: 9, vertexColors: true, vary: 0.4, sway: true, field, nearFade: true }), room);
+    const mesh = new THREE.InstancedMesh(geo, worn(field), room);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
     mesh.frustumCulled = false; // (the clumps lie all about; the shader sinks those past the edge)
     mesh.visible = false;
@@ -104,7 +109,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     scene.add(mesh);
     return mesh;
   };
-  const meshes = KINDS.map((make) => layer(built(make), reach - cell, n * n));
+  const meshes = KINDS.map((make) => layer(built(make), REACH, n * n));
   const within = Math.ceil(NEAR_GRASS.close / cell) + 1; // cells each way that may hold blades
   const close = layer(built(closeBlades), NEAR_GRASS.close, (2 * within + 1) ** 2);
   const all = [...meshes, close];

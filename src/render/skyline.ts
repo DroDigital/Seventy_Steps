@@ -23,11 +23,11 @@ import { SKYLINES, type Silhouette } from '../data/skylines';
 import { LIGHT, RENDER, SKY } from '../data/tuning';
 import { phaseOf } from '../systems/clock';
 import { regionRect } from '../world/worldMap';
-import { beamAt, domeStrength, glowGeometry, glows, lampFor, lampPlace } from './horizonGlow';
+import { FALSE_CITY, farShape } from './farShapes';
+import { beamAt, domeStrength, glows, lampFor } from './horizonGlow';
 import { ANOMALY } from './palette';
 import { night, type RealmLook } from './realmLook';
 import { SKYLINE_FRAG, SKYLINE_VERT } from './skylineShader';
-import { layersOf, stripGeometry, veilsOf } from './skylineMesh';
 import { titanGlow, type TitanGlow } from './titanGlow';
 import { worldUniforms } from './worldMaterial';
 
@@ -37,20 +37,6 @@ const GLOWS = { amber: [1, 0.78, 0.46], cyan: [0.5, 0.95, 1], gold: [1, 0.86, 0.
 /** The sky's uniforms a silhouette reads (sky.ts), so the air laid over it is the light of the sky behind it. */
 const SKY_KEYS = ['uHorizon', 'uZenith', 'uMoonColor', 'uMoonDir', 'uHaze', 'uFogColor', 'uHour', 'uHourGlow', 'uHourDawn', 'uFlash', 'uOver'] as const;
 type SkyUniforms = Record<(typeof SKY_KEYS)[number], THREE.IUniform>;
-
-/** A silhouette's geometry, once for every skyline made (it never changes): its layers, veils, glow and lamp (round 80, 117). */
-const built = new Map<string, { geometry: THREE.BufferGeometry; lampAt: { x: number; y: number } | null }>();
-function shape(region: string, def: Silhouette, lamp?: LampDef): { geometry: THREE.BufferGeometry; lampAt: { x: number; y: number } | null } {
-  const key = `${region}:${def.kind}:${def.seed}:${def.width}:${def.height}:${lamp ? 1 : 0}`;
-  const had = built.get(key);
-  if (had) return had;
-  const look = farLookOf(region, def.kind);
-  const { main, layers } = layersOf(def, look);
-  const lampAt = lamp ? lampPlace(main, lamp) : null;
-  const made = { geometry: glowGeometry(stripGeometry(layers), glows(def), lampAt, veilsOf(def.width, def.height, look)), lampAt };
-  built.set(key, made);
-  return made;
-}
 
 interface Far {
   mesh: THREE.Mesh;
@@ -153,7 +139,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
     const [cx, cz] = [(rc.x0 + rc.x1) / 2, (rc.z0 + rc.z1) / 2];
     for (const [index, def] of list.entries()) {
       const lamp = lampFor(id, index);
-      const outline = shape(id, def, lamp);
+      const outline = farShape(id, def, lamp);
       const material = silhouetteMaterial(tone, id, a, def, shared, outline.lampAt ? lamp : undefined);
       const mesh = new THREE.Mesh(outline.geometry, material);
       mesh.renderOrder = -999; // after the sky, before the world
@@ -171,8 +157,8 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
   let last = -1;
   // The false landmark: a city of towers where there is none, risen for a while at a bearing of its own.
   const fake = { value: 0 };
-  const fakeDef: Silhouette = { kind: 'towers', at: [0, 0], width: 700, height: 240, seed: 97 };
-  const fakeMesh = new THREE.Mesh(shape('beyond', fakeDef).geometry, silhouetteMaterial(tone, 'beyond', fake, fakeDef, shared));
+  const { region: fakeRegion, def: fakeDef } = FALSE_CITY;
+  const fakeMesh = new THREE.Mesh(farShape(fakeRegion, fakeDef).geometry, silhouetteMaterial(tone, fakeRegion, fake, fakeDef, shared));
   (fakeMesh.material as THREE.ShaderMaterial).uniforms.uFogAmount = { value: 0 }; // the fog a failing mind closes in does not hide what that mind sees
   fakeMesh.renderOrder = -999;
   fakeMesh.frustumCulled = false;

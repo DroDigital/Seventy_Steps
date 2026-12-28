@@ -90,8 +90,8 @@ interface View {
 }
 
 export interface ActorViews {
-  /** `sheltered`: the camera is under a roof, where there is no breeze to stir a person's cloth. */
-  update(alpha: number, time: number, sheltered?: boolean): void;
+  /** `sheltered`: the camera is under a roof, where there is no breeze to stir a person's cloth. `budget`: the ms a frame may spend on the figures of those too far off to be seen (all of them at once, unsaid). */
+  update(alpha: number, time: number, sheltered?: boolean, budget?: number): void;
   /** The investigator, up from the knee, takes `seconds` over it (a cutscene's slow rise); otherwise they rise as fast as they move. */
   rise(seconds: number): void;
   /** The figures drawn, posed as they are this frame. */
@@ -109,6 +109,8 @@ export interface ActorViews {
   /** The edge of the investigator's weapon in the world while a blow is cutting: its point and a point back along it; null the rest of the time (swingTrails.ts). */
   readonly swingEdge: { tip: THREE.Vector3; base: THREE.Vector3 } | null;
 }
+
+const SEEN = 100; // metres: past it a man is five pixels tall, in the mist
 
 function dispose(f: Figure): void {
   f.root.traverse((o) => {
@@ -164,10 +166,23 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     return !!at && !!me && Math.hypot(at.x - me.x, at.z - me.z) < PORTAL.ahead && frameReady(isGateFrame(frame) ? frame : 'miskatonic');
   }
 
-  function sync(): void {
+  /**
+   * A figure for everyone new: at once for those who can be seen, and for those farther off as the frames have time for it, one a frame at the least
+   * (2026-12-28: the first frame of a world built everyone there is in it, most of a second on a slow machine).
+   */
+  function sync(budget: number): void {
+    const began = performance.now();
+    const me = g.ecs.c.transform.get(g.player.id)?.pos;
+    let far = 0; // built this frame
+    const waits = (id: Entity): boolean => {
+      const at = g.ecs.c.transform.get(id)?.pos;
+      if (!at || !me || Math.hypot(at.x - me.x, at.z - me.z) <= SEEN) return false;
+      return far++ > 0 && performance.now() - began >= budget;
+    };
     for (const [id, model] of g.ecs.c.model) {
       if (views.has(id) || model.startsWith(MODEL_PREFIX) || model.startsWith(FX_PREFIX) || model === SHRINE_MODEL || PAPER_MODELS.has(model) || TOME_MODELS.has(model)) continue; // roster creatures: creatureViews; bolts, pools and props: fightViews; Elder Signs: signViews; notes: paperViews
       if (model.startsWith(GATE_PREFIX) && !gateNear(id, model.slice(GATE_PREFIX.length))) continue;
+      if (waits(id)) continue;
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') {
         castParts(figure, id === g.player.id);
@@ -385,9 +400,9 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     flameCover(eye) {
       return flame ? mounts.cover(eye, flame) : 0;
     },
-    update(alpha, time, shelter = false) {
+    update(alpha, time, shelter = false, budget = Infinity) {
       sheltered = shelter;
-      sync();
+      sync(budget);
       smokers = [];
       glow = null;
       flame = null;

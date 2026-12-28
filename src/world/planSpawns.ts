@@ -21,7 +21,7 @@ import type { Feature } from './features';
 import { worldLayout, type SpawnPoint } from './placements';
 import { propColliders, propWalls, type Prop } from './props';
 import type { Road } from './roads';
-import { padDistance } from './sitePads';
+import { clearOf } from './sitePads';
 import { standable } from './terrain';
 import { DIRS, realmAt, regionRect } from './worldMap';
 import { hillOver } from './moundHill';
@@ -64,18 +64,20 @@ function pick(table: Readonly<Record<string, number>>, roll: number): string | u
  * under INDEX and so finds that corner.
  */
 type Solid = (x: number, z: number, r?: number) => boolean;
-function solidsOf(colliders: readonly Collider[], margin: (r: number) => number, filed: number): Solid {
-  const near = colliderGrid(colliders, 8, filed); // colliders by 8 m cell, each filed `filed` metres past its bounds
+function solidsOf(colliders: () => readonly Collider[], margin: (r: number) => number, filed: number): Solid {
+  let near: ReturnType<typeof colliderGrid> | undefined; // colliders by 8 m cell, each filed `filed` metres past its bounds (when first asked: few who want ground ask every question of it)
   return (x, z, r = 0) => {
     const m = margin(r);
-    return near(x, z).some((c) => {
-      if (c.kind === 'cylinder') return Math.hypot(x - c.x, z - c.z) < c.radius + m;
-      if (c.kind === 'obox') {
+    near ??= colliderGrid(colliders(), 8, filed);
+    for (const c of near(x, z)) {
+      if (c.kind === 'cylinder') {
+        if (Math.hypot(x - c.x, z - c.z) < c.radius + m) return true;
+      } else if (c.kind === 'obox') {
         const l = toBoxFrame(c, x, z);
-        return Math.abs(l.x) < c.hx + m && Math.abs(l.z) < c.hz + m;
+        if (Math.abs(l.x) < c.hx + m && Math.abs(l.z) < c.hz + m) return true;
       }
-      return false;
-    });
+    }
+    return false;
   };
 }
 
@@ -94,15 +96,16 @@ export function groundOf(region: RegionDef, props: readonly Prop[]): Record<'cle
   const rect = regionRect(region);
   const safe = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
   const dressing = w.arenas.filter((a) => a.region === region.id).flatMap((a) => a.decor); // and an arena's dressing (round 13)
-  const walls = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => MARGIN, MARGIN);
-  const close = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => LAID, LAID);
-  const full = solidsOf([...props, ...dressing].flatMap((p) => propColliders(p)), marginOf, INDEX);
-  const beyond = solidsOf([...props, ...dressing].flatMap((p) => (p.kind === 'house' ? houseSolids(p) : [])), () => MARGIN, MARGIN); // a house's wing, bay and porch posts (round 110): not where a chest or flask is set (round 112)
+  const all = [...props, ...dressing]; // (as they stand now)
+  const walls = solidsOf(() => all.flatMap((p) => propWalls(p)), () => MARGIN, MARGIN);
+  const close = solidsOf(() => all.flatMap((p) => propWalls(p)), () => LAID, LAID);
+  const full = solidsOf(() => all.flatMap((p) => propColliders(p)), marginOf, INDEX);
+  const beyond = solidsOf(() => all.flatMap((p) => (p.kind === 'house' ? houseSolids(p) : [])), () => MARGIN, MARGIN); // a house's wing, bay and porch posts (round 110): not where a chest or flask is set (round 112)
   const inland = (x: number, z: number): boolean => x > rect.x0 + 6 && x < rect.x1 - 6 && z > rect.z0 + 6 && z < rect.z1 - 6;
   const coastal = (x: number, z: number): boolean => realmAt(x, z)?.id === region.id && ABOUT.every(([a, b]) => standable(x + a, z + b));
   const ground = (x: number, z: number, solid: Solid, r: number): boolean =>
     safe.every((p) => Math.hypot(p.x - x, p.z - z) >= SAFE) &&
-    w.pads.every((p) => padDistance(p, x, z) > (p.kind === 'rect' ? 5 : 1)) && hillOver(w.dungeons, x, z) < 0.1 && // clear of a dungeon's walls, and of the hill over it (round 13)
+    w.pads.every((p) => clearOf(p, x, z, p.kind === 'rect' ? 5 : 1)) && hillOver(w.dungeons, x, z) < 0.1 && // clear of a dungeon's walls, and of the hill over it (round 13)
     !solid(x, z, r) &&
     escapes((a, b) => solid(a, b, r), x, z); // and not shut in by walls: a foe inside a ring of ruin walls could not come out, nor the investigator in (round 49)
   return {

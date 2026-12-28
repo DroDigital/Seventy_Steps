@@ -41,6 +41,8 @@ export interface Pipeline {
   /** The sea's mirror (round 35): drawn before the frame when there is water about. */
   reflection: Reflection;
   mirror: MirrorView;
+  /** What it draws over the world's picture and out of it: scenes of its own. */
+  readonly passes: readonly THREE.Object3D[];
   /** Internal render size in pixels (low-res target, or full canvas when pixelation is off). */
   size: THREE.Vector2;
   /** `scale` multiplies the low-res target (the settings menu's resolution scale); `even`: the picture is spread over the screen's own pixels, each of its pixels drawn the same size (Settings › Display), or else blown up nearest-neighbour by the browser. */
@@ -69,6 +71,23 @@ export interface Pipeline {
   grab(): { data: Uint8Array; width: number; height: number };
 }
 
+/**
+ * What the world is drawn to. 2026-12-12: it holds more than white (half floats), so a flame, a lit pane and the moon are brighter than what they
+ * light, the bloom is gathered from their true brightness and the post pass rolls the highlights off with their hue kept (shaders/tone.ts). A device
+ * that cannot draw into one keeps the bytes it had: the picture is the same but for what is clipped at white.
+ */
+export function worldPicture(renderer: THREE.WebGLRenderer, width: number, height: number): THREE.WebGLRenderTarget {
+  const hdr = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
+  return new THREE.WebGLRenderTarget(width, height, {
+    type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+    generateMipmaps: false,
+    depthBuffer: true,
+    depthTexture: new THREE.DepthTexture(width, height), // read by the volumetric fog (round 16)
+  });
+}
+
 export function createPipeline(parent: HTMLElement): Pipeline {
   // Shaders work directly in display sRGB, so no colour-space conversions anywhere.
   THREE.ColorManagement.enabled = false;
@@ -79,19 +98,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   renderer.info.autoReset = false;
   parent.appendChild(renderer.domElement);
 
-  // 2026-12-12: the world is drawn into a target that holds more than white (half floats), so a flame, a lit pane and the moon are brighter than
-  // what they light, the bloom is gathered from their true brightness and the post pass rolls the highlights off with their hue kept
-  // (shaders/tone.ts). A device that cannot draw into one keeps the bytes it had: the picture is the same but for what is clipped at white.
-  const hdr = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
-  const sceneType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
-  const target = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, {
-    type: sceneType,
-    minFilter: THREE.NearestFilter,
-    magFilter: THREE.NearestFilter,
-    generateMipmaps: false,
-    depthBuffer: true,
-    depthTexture: new THREE.DepthTexture(RENDER.width, RENDER.height), // read by the volumetric fog (round 16)
-  });
+  const target = worldPicture(renderer, RENDER.width, RENDER.height);
+  const sceneType = target.texture.type;
+  const hdr = sceneType === THREE.HalfFloatType;
   const post = createPostPass(target.texture, target.depthTexture);
   const bloom = createBloom(RENDER.width, RENDER.height, sceneType);
   const grounding = createGrounding(RENDER.width, RENDER.height, sceneType);
@@ -165,8 +174,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
+  const passes = [...grounding.scenes, post.scene, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
-    const roots = [scene, castSilhouettes.scene, solidAhead(), ...grounding.scenes, post.scene, present.scene]; // (round 94: the foes' shapes in the shadow maps too)
+    const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
     await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));
     for (const root of roots) use(root);
   };
@@ -180,6 +190,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     grounding,
     reflection,
     mirror,
+    passes,
     size,
     get dpr() {
       return dpr;

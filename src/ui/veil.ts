@@ -3,18 +3,18 @@
  * elsewhere (journeys.ts). Ink creeps in from the edges along noise, its fringe dithered and
  * faintly Cosmic Purple; once it covers everything, Lovecraft's branch-like Elder Sign glows at the
  * centre over the name of where the investigator is bound; then it draws back. It is drawn at low
- * resolution and upscaled like the game, so it shares its look. Over the title it only haunts the
- * edges, breathing. While the world is made under it, a line beneath the name fills from its middle
- * outwards as the making goes (playtest round 10: a start was seconds of black with nothing to say
- * that anything was happening). Round 80: the name is larger and inks in a letter at a time once the dark covers all (ui/inkTitle.ts),
- * and the line beneath it comes a moment after the last letter. 2026-11-27: its breathing over the title begins from
- * nothing and grows in as the dark draws back (it began mid-swell, a step in the ink's edge as the first breath
- * took over: `hauntCoverage`), the receding dark leaves a brighter violet rim, its words fade rather than vanish,
- * and a call (the title's "press any key") is inked in like a name and then breathes.
+ * resolution and upscaled like the game, so it shares its look. While the world is made under it, a
+ * line beneath the name fills from its middle outwards as the making goes (playtest round 10: a start
+ * was seconds of black with nothing to say that anything was happening). Round 80: the name is larger
+ * and inks in a letter at a time once the dark covers all (ui/inkTitle.ts), and the line beneath it
+ * comes a moment after the last letter. 2026-11-27: its words fade rather than vanish as the dark
+ * breaks. 2026-12-28: it no longer hangs about the edges of the title, which stands in black water of
+ * its own (ui/deep.ts); and a dream begun from there is waited for in that water (`Under`), which moves
+ * when nothing on the page can: the veil has only its words over it, and its own dark as it draws back.
  */
 
 import { fbm } from '../core/noise';
-import { VEIL } from '../data/uiMood';
+import { INK, VEIL } from '../data/uiMood';
 import { nextLore } from './loreLine';
 import { BONE, PERIOD } from './hudKit';
 import { inkLetters, inkSeed, playIn } from './inkTitle';
@@ -22,21 +22,30 @@ import { inkLetters, inkSeed, playIn } from './inkTitle';
 const [W, H] = [240, 135]; // pixels, upscaled nearest-neighbour
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const FRINGE = 0.05; // field units of purple beyond the ink's edge
-const HAUNT = 0.24; // coverage while haunting the title's edges
-const LINE = { y: 97, half: 34, ease: 5 };
-const BREATH = { depth: 0.03, period: 900 }; // the haunting's swell: coverage either way, and ms per radian
-const RIM = 1.6; // how much wider the purple fringe is as the dark first draws back from the title (none once it rests)
-const WORDS_OUT = 0.4; // seconds the words take to fade as the dark breaks // the making's line: its row, half its length (pixels), how fast it follows (1/s)
+const LINE = { y: 97, half: 34, ease: 5 }; // the making's line: its row, half its length (pixels), how fast it follows (1/s)
+const WORDS_OUT = 0.4; // seconds the words take to fade as the dark breaks
+export const OVER = 0.3; // seconds the veil's own dark takes to come over what stood in its place, before it breaks (a third of a second into a lift)
+const PATIENCE = 1200; // ms that what stands in its place may take to come to its end, once the world is made
+
+/** What may stand in the dark's place while the world is made, moving of its own accord: the title's water, once we have sunk through it (ui/deep.ts). */
+export interface Under {
+  readonly stands: boolean; // it is there to be seen
+  kindle(share: number): void; // so much of the world is made (0..1)
+  again(): Promise<void>; // all that it shows of that is there
+  end(): void; // it is let go of: the veil's own dark stands over it
+}
 
 export interface Veil {
   /** Draws the dark over the screen; resolves once it covers everything and has been shown. */
   cover(words?: string, seconds?: number, line?: string, light?: Light): Promise<void>; // `line`: said under the words (else the next lore line: loreLine.ts); `light`: a gate's journey (round 60): the dark wells up from the middle of the screen behind a ring of that light, wound into a vortex
   /** Draws it back; resolves once it has gone. */
   lift(seconds?: number): Promise<void>;
-  /** Covers at once (over a screen that is already dark); `call`: the words ask for something (the title's key), and breathe once inked. */
-  darken(words?: string, call?: boolean): void;
-  /** Haunts the edges (the title) or stops. */
-  haunt(on: boolean): void;
+  /** Covers at once (over a screen that is already dark); with what has made it dark, where that goes on until the veil draws back. */
+  darken(words?: string, under?: Under): void;
+  /** Its own dark takes the place of what stood in it (which something else hides by now). */
+  alone(): void;
+  /** What stands in its place has come to its end, once the world is made (nothing, where nothing stands there: there is no end to wait for). */
+  settled(): Promise<unknown> | undefined;
   /** While it covers, the line beneath the name shows the making `share` (0..1) done; it never draws back until the next cover. */
   progress(share: number): void;
   readonly fill: number; // the share last shown (0 without a line)
@@ -105,12 +114,6 @@ function glyphMask(): Float32Array {
 
 const ease = (t: number): number => t * t * (3 - 2 * t);
 
-/** The haunting's coverage `ms` after it began, `p` (0..1) of the way from `from` to `to`: its breath grows in with the motion, so it starts from nothing and no step is seen where the motion gives way to it (both come to rest with no slope at p = 1). */
-export const hauntCoverage = (from: number, to: number, p: number, ms: number): number => {
-  const k = 1 - (1 - p) ** 3; // out at once, settling softly (a smoothstep held the screen black for a second after the key)
-  return from + (to - from) * k + BREATH.depth * Math.sin(ms / BREATH.period) * k;
-};
-
 export function createVeil(): Veil {
   const canvas = document.createElement('canvas');
   canvas.dataset.veil = '';
@@ -125,7 +128,6 @@ export function createVeil(): Veil {
   words.append(said, lore);
   let name = ''; // the words as said, inked in once the dark covers all
   let inked: Animation[] = [];
-  let beckon = false; // the words are a call, and breathe once inked
   const say = (text: string, line?: string): void => {
     for (const a of inked) a.cancel();
     inked = [];
@@ -136,8 +138,7 @@ export function createVeil(): Veil {
   /** The name comes out of the dark a letter at a time, and the line beneath it a moment after the last (round 80). */
   const ink = (): void => {
     for (const a of inked) a.cancel();
-    inked = playIn(inkLetters(said, name), inkSeed(name));
-    if (beckon && inked.length) inked.push(said.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: 1500, delay: VEIL.loreDelay + 400, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }));
+    inked = playIn(inkLetters(said, name), inkSeed(name), INK.span, 0, under ? 0 : INK.blur); // (over the water a world is being made: nothing there may wait for a frame)
     if (lore.textContent && inked.length) inked.push(lore.animate([{ opacity: 0 }, { opacity: 0.6 }], { duration: VEIL.loreRise, delay: VEIL.loreDelay, easing: 'ease-out', fill: 'both' }));
   };
   document.body.append(canvas, words);
@@ -152,14 +153,14 @@ export function createVeil(): Veil {
   let to = 0;
   let startedAt = 0;
   let seconds = 1;
-  let haunting = false;
   let shownAt = -1; // when full cover was first drawn (for the glyph's fade and the promise)
   let running = false;
   let settle: (() => void) | null = null;
-  let [made, shownMade, lastAt] = [-1, 0, 0];
+  let [made, shownMade, lastAt] = [-1, 0, 0]; // the making's share (-1: no line), as drawn, and the last frame's time
   let wordsShown = 0; // how far the words and the sign show (0..1)
-  let rim = 0; // the fringe's widening as the dark draws back (0..1) // the making's share (-1: no line), as drawn, and the last frame's time
   let light: Light | null = null; // a gate's journey: the dark wells up from the middle behind a ring of this light
+  let under: Under | null = null; // what stands in the dark's place
+  let signed = true; // whether the sign is the veil's to show, and its line: not where something else has shown one
 
   /** The line beneath the name: a dim purple track, lit bone from the middle outwards in a purple glow, its tips glinting. */
   function drawLine(px: Uint8ClampedArray, k: number): void {
@@ -184,8 +185,7 @@ export function createVeil(): Veil {
     const px = image.data;
     const t = now / 1000;
     const line = inkLine(coverage);
-    const fringe = FRINGE * (1 + RIM * rim);
-    const sign = wordsShown * (0.75 + 0.25 * Math.sin(t * 2.2)); // (it fades with the words as the dark breaks, where it went out in a frame)
+    const sign = signed ? wordsShown * (0.75 + 0.25 * Math.sin(t * 2.2)) : 0; // (it fades with the words as the dark breaks, where it went out in a frame)
     for (let y = 0, i = 0; y < H; y++) {
       for (let x = 0; x < W; x++, i++) {
         const dither = (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 0.05;
@@ -202,7 +202,7 @@ export function createVeil(): Veil {
         const g = Math.min(1, glyph[i] * sign * 1.6); // the sign: a bone core in a purple glow
         const k = g * g;
         if (v > 0) [px[o], px[o + 1], px[o + 2], px[o + 3]] = [(106 + 111 * k) * g, (13 + 195 * k) * g, (173 + 11 * k) * g, 255];
-        else if (v > -fringe) [px[o], px[o + 1], px[o + 2], px[o + 3]] = [106 + 60 * rim, 13 + 30 * rim, 173 + 40 * rim, 150 * (1 + v / fringe) * (1 + 0.5 * rim)];
+        else if (v > -FRINGE) [px[o], px[o + 1], px[o + 2], px[o + 3]] = [106, 13, 173, 150 * (1 + v / FRINGE)];
         else px[o + 3] = 0;
       }
     }
@@ -211,29 +211,38 @@ export function createVeil(): Veil {
   }
 
   function frame(now: number): void {
-    const p = Math.min(1, (now - startedAt) / (seconds * 1000));
+    const p = Math.min(1, Math.max(0, (now - startedAt) / (seconds * 1000))); // (a frame can bear a time from before it was asked for)
     const dt = Math.min(0.1, (now - lastAt) / 1000);
     shownMade += (Math.max(0, made) - shownMade) * Math.min(1, dt * LINE.ease);
     lastAt = now;
-    coverage = haunting ? hauntCoverage(from, to, p, now - startedAt) : from + (to - from) * ease(p);
-    rim = haunting && from > to ? Math.sin(Math.PI * Math.min(1, p * 1.4)) : 0; // a violet rim swells and fades on the dark's edge as it draws back
+    coverage = from + (to - from) * ease(p);
     const full = coverage >= 1;
     if (full && shownAt < 0) {
       shownAt = now;
       ink();
     } else if (!full) shownAt = -1;
     wordsShown = full ? Math.min(1, (now - shownAt) / 450) : Math.max(0, wordsShown - dt / WORDS_OUT);
-    words.style.opacity = `${wordsShown}`;
+    words.style.opacity = `${full && under && inked.length ? 1 : wordsShown}`; // (the letters come up of themselves)
     words.style.filter = full || !wordsShown ? '' : `blur(${(1 - wordsShown) * 4}px)`;
-    canvas.style.display = coverage > 0 ? 'block' : 'none';
-    if (coverage > 0) paint(now);
+    const over = to === 1 ? 0 : Math.min(1, (now - startedAt) / (OVER * 1000)); // how far its own dark has come over what stands in its place
+    if (under && (!under.stands || over >= 1)) alone(under.stands);
+    canvas.style.opacity = under ? `${over}` : '';
+    const drawn = coverage > 0 && (!under || over > 0);
+    canvas.style.display = drawn ? 'block' : 'none';
+    if (drawn) paint(now);
     if (p >= 1 && settle && (!full || now > shownAt)) {
       const done = settle; // a full cover resolves only once it has been shown
       settle = null;
       done();
     }
-    running = haunting || coverage > 0 || p < 1 || settle !== null || wordsShown > 0;
+    running = coverage > 0 || p < 1 || settle !== null || wordsShown > 0;
     if (running) requestAnimationFrame(frame);
+  }
+
+  /** `shown`: what stood there showed how far the world is made, so the veil's own sign is not to come up after it. */
+  function alone(shown = false): void {
+    under?.end();
+    [under, signed] = [null, !shown];
   }
 
   function go(target: number, secs: number): Promise<void> {
@@ -248,35 +257,31 @@ export function createVeil(): Veil {
 
   return {
     cover(text = '', secs = 0.9, line, through) {
-      haunting = false;
-      beckon = false;
+      alone();
       light = through ?? null;
       say(text, line);
       [made, shownMade] = [-1, 0];
       return go(1, secs * (1 - coverage));
     },
     lift(secs = 1.2) {
-      haunting = false;
-      beckon = false;
       light = null; // it opens as any journey does, from the middle out
       made = -1;
       return go(0, secs);
     },
-    darken(text = '', call = false) {
-      haunting = false;
-      beckon = call;
+    darken(text = '', through) {
+      if (through) [under, signed] = [through, false];
       say(text);
       if (shownAt >= 0 && text) ink(); // already dark: the words come out of it as a name does
+      coverage = 1; // at once: on its way there for a moment, it wrote the name twice where a frame came late
       void go(1, 0.01);
-    },
-    haunt(on) {
-      haunting = on;
-      void go(on ? HAUNT : 0, on ? 2.5 : 0.6);
     },
     progress(share) {
       if (made < 0) shownMade = 0;
       made = Math.max(made, Math.min(1, Math.max(0, share)));
+      under?.kindle(made);
     },
+    alone: () => alone(),
+    settled: () => (under?.stands ? Promise.race([under.again(), new Promise((resolve) => setTimeout(resolve, PATIENCE))]) : undefined),
     get fill() {
       return Math.max(0, made);
     },
@@ -284,7 +289,7 @@ export function createVeil(): Veil {
       return coverage >= 1 && to === 1;
     },
     get active() {
-      return coverage > 0 && !haunting;
+      return coverage > 0;
     },
   };
 }

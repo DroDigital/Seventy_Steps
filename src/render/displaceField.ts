@@ -141,6 +141,16 @@ function litMesh(material: THREE.ShaderMaterial): THREE.Mesh<THREE.BufferGeometr
   return mesh;
 }
 
+/** One of each mesh `material`'s faces are drawn with near the eye, to ask the driver for their programs by (here as they are first met; before the menu for all that will be: render/stage.ts). */
+export function nearAhead(material: THREE.ShaderMaterial): { told: THREE.Mesh; lit: THREE.Mesh } {
+  const m = nearMaterial(material);
+  return { told: patchMesh(m.told, 0, 1), lit: Object.assign(litMesh(m.lit), { visible: true }) };
+}
+
+/** What the patches are drawn to: what each pixel shows of them, as whole numbers. */
+export const toldPictures = (width: number, height: number): THREE.WebGLRenderTarget =>
+  new THREE.WebGLRenderTarget(width, height, { count: 2, format: THREE.RGBAIntegerFormat, type: THREE.UnsignedIntType, internalFormat: 'RGBA32UI', minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
+
 /** A mesh with no place of its own, drawn wherever the camera looks (what is drawn of it is chosen for the view already). */
 function still<T extends THREE.Mesh>(mesh: T): T {
   mesh.matrixAutoUpdate = false;
@@ -525,10 +535,9 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
 
   /** A material's near programs asked for. */
   function ask(material: THREE.ShaderMaterial): void {
-    const m = nearMaterial(material);
-    const o = patchMesh(m.told, 0, 1);
-    const done = (): void => (compiled.set(material, true), o.geometry.setIndex(null), o.geometry.dispose()) as unknown as void;
-    compiled.set(material, options.compile!(new THREE.Group().add(o, Object.assign(litMesh(m.lit), { visible: true }))).then(done, done));
+    const { told, lit } = nearAhead(material);
+    const done = (): void => (compiled.set(material, true), told.geometry.setIndex(null), told.geometry.dispose()) as unknown as void;
+    compiled.set(material, options.compile!(new THREE.Group().add(told, lit)).then(done, done));
   }
 
   /** Whether a material's near programs are ready to draw with; it is asked for the first time this is, one a frame (each takes some milliseconds to put together). */
@@ -762,7 +771,7 @@ export function createNearField(scene: THREE.Scene, options: NearFieldOptions = 
   function draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, width: number, height: number): void {
     if (see(camera) === 0) return;
     if (!target) {
-      target = new THREE.WebGLRenderTarget(width, height, { count: 2, format: THREE.RGBAIntegerFormat, type: THREE.UnsignedIntType, internalFormat: 'RGBA32UI', minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true });
+      target = toldPictures(width, height);
       [TOLD.uNearTold.value, TOLD.uNearBeside.value] = target.textures;
     }
     target.setSize(width, height);
