@@ -88,8 +88,14 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
   it('none under a roof or on the test ground; thinned in a horror court', () => {
     expect(banksOf('arkham', true)).toBe(NO_BANKS);
     expect(banksOf(null, false)).toBe(NO_BANKS);
-    const court = banksOf('arkham', false, { boss: Object.keys(BANKS)[0], share: 1 } as never);
-    expect(court.density).toBeLessThanOrEqual(BANKS.arkham.density);
+    for (const boss of ['simon_orne', 'colossus_pyramids', 'yig']) { // (the last two have no mist of their own: their air is the realm's, and as clear)
+      const court = banksOf('arkham', false, { boss, share: 1 });
+      expect(court.density, boss).toBeCloseTo(BANKS.arkham.density * FORMATION.court, 6);
+      expect(court.deck, boss).toBeCloseTo(BANKS.arkham.deck * FORMATION.court, 6);
+      expect(banksOf('arkham', false, { boss, share: 0 }), boss).toBe(BANKS.arkham);
+    }
+    expect(banksOf('dunwich', false, null, 'dunwich_horror').density, 'a boss hall on a hilltop').toBeCloseTo(BANKS.dunwich.density * FORMATION.court, 6);
+    expect(banksOf('dunwich', true, null, 'wilbur_whateley'), 'and one under a roof').toBe(NO_BANKS);
   });
 
   it('the frame sets the formations, follows the ground slowly into the ceiling, and keeps MIST.bank', () => {

@@ -67,6 +67,10 @@ each lit the vault over it, the walls behind it and the floor alike, and four at
    thing and not within its wall.
 3. **One or two small fires of the other temper in the corners.** The rest is dark.
 
+Dark, but not black: from the door, before any lantern, the nearest pillars, the vault and the floor beyond the pool must still be told from nothing. Eight of the houses' halls were not (2026-12-28: the whole picture at
+.033 to .042, near the .02 to .04 that had once been called too dark to see). What lifts that is the light from all round, and neither the pool nor the fires: the look's `ambient`, and `dark`, the most of the night's dark
+the hall takes (a roofed one takes .675 where it says no less). At .045 and over it is a dark room; under .04 it is a hole.
+
 The numbers. `lays` is what a light lays on the floor where it falls: what they lay together at the fight's middle comes to between .45 and 1.15 once it is eased, a pale floor wanting half of what a dark
 one does. `reach` is where it is at nothing, and wants to be about twice its run to where it falls. **A horror too dark on a floor too bright** is mended by where the light stands and not by how much there
 is of it: what comes down steeply lights the floor, what is laid low from before the horror and to one side (`[±15, -8, 14]` to `[0, 1, 1]`, `lays` .5 to 1) lights what stands half as much again as
@@ -74,6 +78,9 @@ what lies. No edge is brightened in a shader (the author turned a rim light down
 
 The investigator's lantern gives way where a great light falls, as it does to a room's own lamps: in an open court to `LANTERN.court` of itself (`render/dungeonLantern.ts`), and burns whole again
 in the dark of it. Before that it burnt whole on top of them, and the brightest thing in a court was the ground at his feet.
+
+The land's own mist thins out where a horror is fought (`FORMATION.court` in `data/fogBanks.ts`), so that it neither greys the picture nor hides the foot of a beam: in every court, and since 2026-12-28 in the nine halls that stand
+under the open sky too (`banksOf` in `render/volumetricFog.ts`), where it had rolled through at its full weight.
 
 To light a new place: a beam and two or three fires by the three above; `npx vitest run tests/bossStages.test.ts` (the pool, the dark on the way in, the reach, the hues that would read as an
 anomaly's); `node tools/great_lights.mjs <boss id>` (what each of them reaches, and what stands in its way: one set within a wall lights nothing, and no picture says that it is missing); then the

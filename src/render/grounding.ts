@@ -83,6 +83,7 @@ export function createGrounding(width: number, height: number, type: THREE.Textu
     scenes,
     setSize,
     render(renderer, target, camera, shadows) {
+      if (type === THREE.UnsignedByteType) return; // (a card that draws into bytes alone holds neither the marks over 1, a leaf's and a flame's, nor the metres these passes hand one another: it does without them)
       uniforms.tScene.value = target.texture;
       uniforms.tDepth.value = target.depthTexture;
       uniforms.uProj.value.copy(camera.projectionMatrix);

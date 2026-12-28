@@ -18,10 +18,11 @@ export const LAMP_CASTER = 4;
 /** Where a caster's point stands in its mesh's own frame: by its instance's matrix if it is one of a crowd, and moved as it is drawn if it moves of itself (render/motion.ts), so what hangs and swings swings on the wall behind it too. */
 const CASTER_POINT = /* glsl */ `
 uniform float uTime;
+uniform vec2 uHas; // whether this mesh was given a motion of its own, and the numbers of what flames burn within (asked, below)
 ${MOVE_GLSL}
 vec4 casterPoint() {
   vec3 pos = position;
-  if (aMove.x != 0.0 || aMove.y != 0.0 || aBob.x != 0.0) {
+  if (uHas.x > 0.5) {
     vec3 nrm = vec3(0.0, 1.0, 0.0);
     ${MOVE_APPLY_GLSL}
   }
@@ -33,15 +34,26 @@ vec4 casterPoint() {
 }
 `;
 
-/** What a point reads whose mesh does not move, or holds no flame: most of what casts. */
-const STILL = { aPivot: [0, 0, 0], aAxis: [0, 1, 0], aMove: [0, 0, 0, 0], aBob: [0, 0] };
-const restingAt = (m: THREE.ShaderMaterial, values: Readonly<Record<string, readonly number[]>>): void => {
-  m.defaultAttributeValues = { ...values } as unknown as typeof m.defaultAttributeValues;
-};
+/**
+ * Tells the shader, mesh by mesh, what the mesh was given. An attribute that a geometry has not been given reads as whatever some other program last
+ * left in its place on the graphics card, so a resting value written for one program (three's `defaultAttributeValues`) is another's nonsense: the
+ * lamps' maps left the axis a still thing would turn about where the moon's looked for its motion, and every wall and stone was drawn into
+ * the moon's maps at two thirds of its size, its shadow gone from its foot (2026-12-28; tests/groundedWebGL.test.ts).
+ */
+function asked(m: THREE.ShaderMaterial): THREE.ShaderMaterial {
+  const has = m.uniforms.uHas!.value as THREE.Vector2;
+  m.onBeforeRender = (_renderer, _scene, _camera, geometry) => {
+    const [moves, own] = [geometry.attributes.aMove ? 1 : 0, geometry.attributes.aOwn ? 1 : 0];
+    if (has.x === moves && has.y === own) return;
+    has.set(moves, own);
+    m.uniformsNeedUpdate = true;
+  };
+  return m;
+}
 
 /** The solids as the moon's maps see them (render/moonShadow.ts). */
-export const DEPTH_ONLY = new THREE.ShaderMaterial({
-  uniforms: { uTime: worldUniforms.uTime },
+export const DEPTH_ONLY = asked(new THREE.ShaderMaterial({
+  uniforms: { uTime: worldUniforms.uTime, uHas: { value: new THREE.Vector2() } },
   vertexShader: /* glsl */ `
 ${CASTER_POINT}
 void main() {
@@ -51,31 +63,29 @@ void main() {
   fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
   side: THREE.DoubleSide,
   colorWrite: false,
-});
+}));
 DEPTH_ONLY.name = 'moon-cast';
-restingAt(DEPTH_ONLY, STILL);
 
-let numbered = 1000; // (far from any an attribute that was never given could read as)
+let numbered = 0;
 /** A number for a thing a flame burns within, its own among all that stand (`aOwn`). */
 export const ownNumber = (): number => ++numbered;
 
 /** The solids as the flames' maps see them. `uOwn`: the thing that holds the flame, where that burns through it (a pyre): it throws no shadow of its light. */
-export const SOLID = new THREE.ShaderMaterial({
-  uniforms: { uOwn: { value: 0 }, uTime: worldUniforms.uTime },
+export const SOLID = asked(new THREE.ShaderMaterial({
+  uniforms: { uOwn: { value: 0 }, uTime: worldUniforms.uTime, uHas: { value: new THREE.Vector2() } },
   vertexShader: /* glsl */ `
 attribute float aOwn;
 uniform float uOwn;
 ${CASTER_POINT}
 void main() {
-  gl_Position = uOwn > 0.5 && abs(aOwn - uOwn) < 0.5 ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * modelViewMatrix * casterPoint();
+  gl_Position = uOwn > 0.5 && uHas.y > 0.5 && abs(aOwn - uOwn) < 0.5 ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * modelViewMatrix * casterPoint();
 }
 `,
   fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
   side: THREE.DoubleSide,
   colorWrite: false,
-});
+}));
 SOLID.name = 'solid-cast';
-restingAt(SOLID, { ...STILL, aOwn: [0] });
 
 const FLAMES = (1 << LANTERN_CASTER) | (1 << LAMP_CASTER);
 const flat = new THREE.Scene();

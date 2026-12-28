@@ -2,7 +2,7 @@ import { Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { STAGE_LIGHTS } from '../src/data/keyLights';
 import { KITS } from '../src/data/kits';
-import { LANTERN } from '../src/data/tuning';
+import { LAMP_SHADOWS, LANTERN } from '../src/data/tuning';
 import { createDungeonLantern } from '../src/render/dungeonLantern';
 import { keysAbout } from '../src/render/keyLights';
 import { libraryLamps } from '../src/render/libraryLamps';
@@ -24,10 +24,10 @@ function rig(spots: LightSpot[] = [], world: CollisionWorld | null = null) {
   const lights = createWorldLights(() => world);
   lights.add(1, spots);
   const apply = createDungeonLantern();
-  return (time: number, feet = at, gain = 1, reach = 1) => {
+  return (time: number, feet = at, gain = 1, reach = 1, room = false) => {
     u.uLanternColor.value.copy(base).multiplyScalar(gain);
     u.uLanternRange.value = LANTERN.range * reach;
-    lights.update(outside, time, null, { x: feet.x, y: feet.y + 1.25, z: feet.z });
+    lights.update(outside, time, null, { x: feet.x, y: feet.y + 1.25, z: feet.z }, 0, room);
     apply(time, feet);
     return { color: u.uLanternColor.value.clone(), range: u.uLanternRange.value };
   };
@@ -56,6 +56,17 @@ describe('lantern spill in the University Library', () => {
     expect(near.color.length()).toBeGreaterThan(0);
     expect(rig([{ ...spot, x: at.x + 15 }])(0)).toEqual(dark);
     expect(rig([spot])(0, outside)).toEqual({ color: base, range: LANTERN.range });
+  });
+
+  it("rises with an ordinary room's lamps and does not give way to them for it (2026-12-28)", () => {
+    const spot = { x: at.x + 1, y: at.y + 2, z: at.z, kind: 'lamp', mendsSanity: false } as const;
+    for (const spots of [[], [spot]]) {
+      const was = rig(spots)(0);
+      const now = rig(spots)(0, at, 1, 1, true);
+      expect(now.color.length() / was.color.length()).toBeCloseTo(LAMP_SHADOWS.rooms, 5);
+      expect(now.range).toBeCloseTo(was.range, 5);
+    }
+    expect(rig()(0, outside, 1, 1, true)).toEqual({ color: base, range: LANTERN.range }); // (the open land's is its own)
   });
 
   it('keeps the foyer pendant and the Elder Signs lit independently when either is refreshed', () => {

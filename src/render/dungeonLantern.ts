@@ -43,8 +43,9 @@ export function createDungeonLantern() {
     x = at.x;
     z = at.z;
     inside += ((roof ? 1 : 0) - inside) * ease;
-    const pool = roof || court ? MathUtils.smoothstep(roomLight(at), 0, kit.fullLight) : 0;
-    const target = roof ? MathUtils.lerp(kit.gain, kit.litGain, pool) : MathUtils.lerp(1, LANTERN.court, pool * court);
+    const { lift } = LIGHT_VIEW; // (under an ordinary room's roof its lamps burn a little higher and so does this: it does not give way to them for it)
+    const pool = roof || court ? MathUtils.smoothstep(roomLight(at) / lift, 0, kit.fullLight) : 0;
+    const target = roof ? MathUtils.lerp(kit.gain, kit.litGain, pool) * lift : MathUtils.lerp(1, LANTERN.court, pool * court);
     gain += (target - gain) * ease;
     if (inside < 0.001 && !roof && !court && gain > 0.999) { // out on the land it is what it was given
       inside = 0;

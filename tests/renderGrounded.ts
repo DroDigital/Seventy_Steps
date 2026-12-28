@@ -1,7 +1,7 @@
 /**
  * WebGL fixture for groundedWebGL.test.ts: a pillar on a flat floor, through the game's own pipeline (the shadow maps, the world shader, the grounding laid over it), in
  * each light there is by itself. A point of the floor is measured against the same point with the pillar gone, so neither the floor's own grain nor the light's falling off counts.
- * And three more: a dais far off, its steps a few pixels high; a slab that turns of itself (render/motion.ts), half a turn on; and a stand of grass.
+ * And four more: a dais far off, its steps a few pixels high; a slab that turns of itself (render/motion.ts), half a turn on; a still post, after a lamp has met it; and a stand of grass.
  */
 import * as THREE from 'three';
 import { createRng } from '../src/core/rng';
@@ -34,6 +34,8 @@ export interface Grounded {
   lone: number;
   /** The share of its light the floor keeps under a slab that has turned half about its post since it was built: where it is now, and where it was made. */
   turned: Record<'moon' | 'lamp', { now: number; before: number }>;
+  /** The same in the moon's shadow of a still post that stands well away from the middle of its own mesh, once a lamp's map has drawn that mesh for the first time. */
+  still: number;
   /**
    * A stand of grass with the dark where things meet laid on it, against the same without: the light its leaves keep, how far they still stand out from one another, and the light the ground among them keeps.
    * `lit`: the light they keep where the way to the lantern alone is followed; `under`: what the ground among them does.
@@ -55,11 +57,13 @@ export function renderGrounded(): Grounded {
   const SLAB = { out: 1.2, up: 1.2 };
   const slab = casting(new THREE.Mesh(moving(new THREE.BoxGeometry(0.8, 0.1, 0.8).translate(SLAB.out, SLAB.up, 0), { pivot: [0, SLAB.up, 0], spin: 1 }), createWorldMaterial({ texture: 'cloth', neutralCloth: true, move: true })));
   slab.frustumCulled = false;
+  const POST = { x: 1.6, high: 2, half: 0.25 };
+  const post = casting(new THREE.Mesh(new THREE.BoxGeometry(POST.half * 2, POST.high, POST.half * 2).translate(POST.x, POST.high / 2, 0), stone));
   const [stand, rng] = [new Builder(true), createRng(11)];
   for (let i = 0; i < 48; i++) clump(stand, rng, (i % 8) * 0.34 - 0.6, 0, Math.floor(i / 8) * 0.34 - 0.6, 0.55, 0.6, [1, 1, 1], ['grass', 'grass3'], 3, 0.5);
   const grass = new THREE.Mesh(stand.geometry()!, createWorldMaterial({ texture: 'grass', foliage: true, vertexColors: true, sway: true }));
-  dais.visible = slab.visible = grass.visible = false;
-  const scene = new THREE.Scene().add(floor, pillar, dais, slab, grass);
+  dais.visible = slab.visible = post.visible = grass.visible = false;
+  const scene = new THREE.Scene().add(floor, pillar, dais, slab, post, grass);
 
   const draw = (stands: boolean): ((x: number, z: number) => number) => {
     pillar.visible = stands;
@@ -97,6 +101,22 @@ export function renderGrounded(): Grounded {
     shadow[name] = OUT.map((d) => share(way.x * (foot + d), way.z * (foot + d)));
     beside[name] = share(way.x * 0.6 + way.z * -1.6, way.z * 0.6 + way.x * 1.6);
   }
+  // The post: the moon and a lamp both draw it, then the moon again. (Farther out than the contact shadow looks, so it is the moon's map that is judged.)
+  dark();
+  lights.moon();
+  lights.lamp();
+  pipe.lamps.update([{ slot: 0, x: FROM.x, y: 1.6, z: FROM.z, key: 'met' }], 1);
+  post.visible = true;
+  draw(false);
+  dark();
+  lights.moon();
+  pipe.lamps.update([], 1);
+  const stood = draw(false);
+  post.visible = false;
+  const off = draw(false);
+  const out = POST.half / Math.max(Math.abs(way.x), Math.abs(way.z)) + 1.2;
+  const still = stood(POST.x + way.x * out, way.z * out) / off(POST.x + way.x * out, way.z * out);
+
   dark();
   pipe.lamps.update([], 1);
   w.uAmbient.value.setScalar(0.7);
@@ -186,7 +206,7 @@ export function renderGrounded(): Grounded {
   }
   const spread = (one: number, two: number): number => Math.sqrt(Math.max(0, two / sums.n - (one / sums.n) ** 2)) / (one / sums.n);
   const [a, aa, b, bb] = sums.leaf as [number, number, number, number];
-  return { shadow, beside, hollow, bare, lone, turned, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
+  return { shadow, beside, hollow, bare, lone, turned, still, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
 }
 
 /** Which pixels of the last picture are marked a leaf's (red: 255), rows from the bottom. */

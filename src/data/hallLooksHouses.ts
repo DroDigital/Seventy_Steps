@@ -2,7 +2,8 @@
  * The looks of the boss halls of the settled lands, New England's houses, tombs and cellars (2026-12-25, asked: "review every boss arena
  * and boss room, and make them look significantly better"): each was its realm's look in a darker key, so that six halls were one brown
  * dark. By boss (data/hallLooks.ts says how a look is laid). Each is two lights: what the place is lit by, warm or cold, against the
- * other in its shadow (data/keyLightsHouses.ts are those lights). Data only.
+ * other in its shadow (data/keyLightsHouses.ts are those lights). The darkest eight take less of the night's dark and more light from all
+ * round (2026-12-28: from their doors the pillars, the vault and the floor beyond the pool were nothing but black). Data only.
  */
 
 import type { HallLook } from './hallLooks';
@@ -46,18 +47,18 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
   keziah_mason: {
     look: look({
       grade: ['#0b0a0c', '#3c3630', '#a2988a', '#fff0d8'], native: 0.76, accents: ['#c87838', '#7c8498'], mist: '#8c8a94',
-      sky: ['#9a98a8', '#181820'], ambient: ['#a0a0ac', 0.8], moon: ['#dcdcf0', 1], far: '#242228',
+      sky: ['#9a98a8', '#181820'], ambient: ['#a0a0ac', 1.2], moon: ['#dcdcf0', 1], far: '#242228',
     }),
-    dark: 0.88,
+    dark: 0.56,
     mist: { ...IN, density: 0.035, height: 1.4, haze: 0.005, patchy: 0.8 },
   },
   // The coffin under the Holland churchyard: bone ivory, grave earth, corpse-lanterns.
   the_hound: {
     look: look({
       grade: ['#0a0b05', '#2f3a1a', '#b08c50', '#fff0c4'], native: 0.74, accents: ['#b8782c', '#5c6a4c'], mist: '#84886a',
-      sky: ['#8c9074', '#161810'], ambient: ['#98a08c', 0.84], moon: ['#e4e8c8', 1], far: '#1f2118',
+      sky: ['#8c9074', '#161810'], ambient: ['#98a08c', 1.26], moon: ['#e4e8c8', 1], far: '#1f2118',
     }),
-    dark: 0.88,
+    dark: 0.56,
     mist: { ...IN, density: 0.05, height: 1.3, haze: 0.0045, patchy: 0.75 },
     cloth: [0.28, 0.3, 0.2], // grave-moss
   },
@@ -75,9 +76,9 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
   voice_in_the_tomb: {
     look: look({
       grade: ['#040a0a', '#163c38', '#a68a48', '#fff2c0'], native: 0.78, accents: ['#a8a03a', '#6a5238'], mist: '#74805a',
-      sky: ['#7e8a66', '#121710'], ambient: ['#98a094', 1.1], moon: ['#dce8b8', 1], far: '#1a2016',
+      sky: ['#7e8a66', '#121710'], ambient: ['#98a094', 1.5], moon: ['#dce8b8', 1], far: '#1a2016',
     }),
-    dark: 0.88,
+    dark: 0.56,
     mist: { ...IN, density: 0.06, height: 1.5, haze: 0.005, patchy: 0.7 },
     cloth: [0.3, 0.32, 0.2], // a pall gone to mildew
   },
@@ -95,9 +96,9 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
   wilbur_whateley: {
     look: look({
       grade: ['#0d0906', '#48321c', '#b0884c', '#ffe8b4'], native: 0.74, accents: ['#c07c30', '#54708c'], mist: '#8c7458',
-      sky: ['#a08260', '#1c1610'], ambient: ['#8894a8', 0.8], moon: ['#c8d8f4', 1], far: '#241d18',
+      sky: ['#a08260', '#1c1610'], ambient: ['#8894a8', 1.2], moon: ['#c8d8f4', 1], far: '#241d18',
     }),
-    dark: 0.88,
+    dark: 0.56,
     mist: { ...IN, density: 0.035, height: 1.4, haze: 0.0055, patchy: 0.6 },
     cloth: [0.44, 0.27, 0.15], // homespun
   },
@@ -144,28 +145,28 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
   shunned_house_entity: {
     look: look({
       grade: ['#090806', '#3a3420', '#9a8c54', '#fbf6b8'], native: 0.72, accents: ['#b0a838', '#7c4c3a'], mist: '#8a8458',
-      sky: ['#94906a', '#191710'], ambient: ['#a09c84', 0.8], moon: ['#ece8bc', 1], far: '#222018',
+      sky: ['#94906a', '#191710'], ambient: ['#a09c84', 1.2], moon: ['#ece8bc', 1], far: '#222018',
     }),
-    dark: 0.88,
-    mist: { ...IN, density: 0.06, height: 1.2, haze: 0.0055, patchy: 0.8 },
+    dark: 0.56,
+    mist: { ...IN, density: 0.048, height: 1.2, haze: 0.0055, patchy: 0.8 },
     cloth: [0.36, 0.34, 0.18], // mildew
   },
   // Lilith's shrine under Red Hook: brazier red on wet brick and gilding.
   lilith: {
     look: look({
       grade: ['#0e0504', '#5c1e14', '#b8704a', '#ffe0a0'], native: 0.76, accents: ['#e08030', '#3c6470'], mist: '#8c4e38',
-      sky: ['#a86040', '#1f100c'], ambient: ['#8c8a90', 0.78], moon: ['#ffd0a0', 1], far: '#2a1814',
+      sky: ['#a86040', '#1f100c'], ambient: ['#8c8a90', 1.17], moon: ['#ffd0a0', 1], far: '#2a1814',
     }),
-    dark: 0.88,
+    dark: 0.56,
     mist: { ...IN, density: 0.05, height: 1.2, haze: 0.005, patchy: 0.7 },
   },
   // The Terrible Old Man's room: lamplight through a hundred bottles, tarred oak, salt.
   terrible_old_man: {
     look: look({
       grade: ['#0a0a07', '#3a4022', '#b0904c', '#fff0b4'], native: 0.78, accents: ['#8ca43c', '#c87c34'], mist: '#807c5a',
-      sky: ['#8a907c', '#181812'], ambient: ['#929c98', 0.82], moon: ['#d0e0dc', 1], far: '#20211b',
+      sky: ['#8a907c', '#181812'], ambient: ['#929c98', 1.23], moon: ['#d0e0dc', 1], far: '#20211b',
     }),
-    dark: 0.88,
+    dark: 0.56,
     mist: { ...IN, density: 0.03, height: 1.2, haze: 0.005, patchy: 0.6 },
   },
   // Akeley's study: the hearth on pine panel, and what is not the moon at the panes.
@@ -181,9 +182,9 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
   zann_window_thing: {
     look: look({
       grade: ['#07070c', '#2c3044', '#a48c70', '#ffeccc'], native: 0.74, accents: ['#d08c38', '#546894'], mist: '#74748a',
-      sky: ['#7c84a4', '#0c0c14'], ambient: ['#8c90a8', 0.78], moon: ['#c8d4f8', 1], far: '#181822',
+      sky: ['#7c84a4', '#0c0c14'], ambient: ['#8c90a8', 1.17], moon: ['#c8d4f8', 1], far: '#181822',
     }),
-    dark: 0.89,
+    dark: 0.56,
     mist: { ...IN, density: 0.035, height: 1.7, haze: 0.0055, patchy: 0.8, wind: [0.6, 0.35] },
     cloth: [0.2, 0.25, 0.4], // midnight blue
   },

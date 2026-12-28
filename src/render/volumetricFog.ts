@@ -81,11 +81,13 @@ export function easeFog(from: FogDef, to: FogDef, k: number): FogDef {
   };
 }
 
-/** The banks and the ceiling wanted where the investigator stands (data/fogBanks.ts): none under a roof or on the arena's test ground, thinned to FORMATION.court in a horror's court. */
-export function banksOf(region: string | null, enclosed: boolean, court?: Court | null): BankDef {
+/** The banks and the ceiling wanted where the investigator stands (data/fogBanks.ts): none under a roof or on the arena's test ground, thinned to
+ * FORMATION.court where a horror is fought under the open sky: in its court, or in a boss's hall that has no roof (2026-12-28: the hilltop hall had
+ * the valley's banks whole, and so had the two courts whose own mist is the realm's; they stood before the light that falls there and hid its foot). */
+export function banksOf(region: string | null, enclosed: boolean, court?: Court | null, hall?: string | null): BankDef {
   if (enclosed || region === null) return NO_BANKS;
   const base = BANKS[region] ?? BANKS.hub;
-  const share = court && court.share > 0 && ARENA_MISTS[court.boss] ? court.share : 0;
+  const share = hall ? 1 : court?.share ?? 0;
   if (share <= 0) return base;
   const k = 1 + (FORMATION.court - 1) * share;
   return { ...base, density: base.density * k, deck: base.deck * k };
@@ -156,7 +158,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof) * veil);
       u.uFogDrift.value.set(dx, dz, time);
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
-      const wantBanks = banksOf(f.region, f.enclosed, f.court);
+      const wantBanks = banksOf(f.region, f.enclosed, f.court, f.hall);
       const scaleWas = banks ? 1 / banks.span : 0;
       banks = banks ? easeBanks(banks, wantBanks, fade) : wantBanks;
       const pivot = f.at ?? _camera.position; // (about the investigator, whom the low mist and the ceiling follow too: a cutscene's lens may stand far off)

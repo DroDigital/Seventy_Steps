@@ -39,6 +39,8 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
       expect(now, `the ${light}'s shadow of a thing that has turned`).toBeLessThan(0.6);
       expect(before, `where the ${light} would have had it as it was built`).toBeGreaterThan(0.95);
     }
+    // (2026-12-28: what the lamps' map left in place of an attribute it was not given, the moon's read as a motion, and drew every still wall and stone at two thirds of its size about its mesh's middle)
+    expect(r.still, "the moon's shadow of a still post that a lamp has met").toBeLessThan(0.6);
     // (2026-12-28: taken for stone, a stand of grass kept .74 of its light and .90 of its blades' contrast: a grey smudge)
     expect(r.grass.seen, 'pixels of grass to judge by').toBeGreaterThan(2000);
     expect(r.grass.leaves, 'the light the blades keep').toBeGreaterThan(0.94);
