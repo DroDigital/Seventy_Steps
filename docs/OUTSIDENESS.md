@@ -21,8 +21,8 @@ Nothing is said about it. But the next person he speaks to asks whether he was o
 others, and kind, and does harm. And when the first horror of a land falls, a tall man in a good coat is standing there. He says thank you. He would only like one small thing.
 
 What he is given stands in a book, line by line, in the investigator's own hand. When a page is full he asks for something greater: first an oath, then a name, then whether one will go with him to the throne. The lines show: first in the shadow, then at the
-cuff, then under the coat. With each step something is given and something is taken. And at the Court of Azathoth only one who has gone the whole way may kneel. The tale has the conditions in this order: "He must sign in his own blood the book of Azathoth
-and take a new secret name now that his independent delvings had gone so far" `[dwh]`, and then "go with them all to the throne of Azathoth" `[dwh]`.
+cuff, then under the coat. With each step something is given and something is taken. And at the Court of Azathoth only one who has gone the whole way may kneel. The tale has all three in one breath, the throne first, and what it takes to go there after it: "go with them all to the throne of Azathoth" `[dwh]`, "He must sign in
+his own blood the book of Azathoth and take a new secret name now that his independent delvings had gone so far" `[dwh]`. Here they are asked one at a time, and the throne last.
 
 The other road is as long and has its own reward: the people one stood by. They give things with a use, and they are there at the end.
 
@@ -63,7 +63,7 @@ Outsideness. He said the brother had the greater share. They were born with thei
 **The stage is the step taken; the sum only fills the page.** The three steps weigh 6, 10 and 15 themselves, and **`OUTSIDE.herald` is 70**: 55 and the last step. So the threshold for the herald's ending is a set number, and no heap of small wrongs passes it unasked. A step also waits for the lands: the first until the horrors of **one** land have seen him, the second of **two**, the third
 of **four** (the university is one). Never at the first meeting, never two at one meeting. What is gathered beyond a full page is not lost: it stands at the head of the next.
 
-The three steps are three different things, as the witch's confession has them, and not one scene three times:
+The three steps are three different things, and not one scene three times. The witch's confession has two of them, "her oath, and of her new secret name of Nahab" `[dwh]`; the throne is Gilman's dream:
 
 | | He says | What happens |
 |---|---|---|
@@ -359,8 +359,8 @@ A **free hand** is one with no step on his path that has not been undone (§3.3)
 
 ### 9.2 To shut it, and wake
 
-- **The words.** Dr. Willett gives them already, in his recorded thanks for Curwen: *Here is the formula I used on him. Read backwards, it puts a thing like Curwen back into dust. I pray you never need it.* This is where it is needed. The formula names Yog-Sothoth in both its halves `[cdw]`, and "Yog-Sothoth is the gate" `[dh]`; and what it does stands in the ending's own words, as they have always been: *The key in your hand has crumbled to ash.* Asked about it afterwards he says so himself, as a doctor does: he has wondered what it would do to a gate, if it were said standing in one.
-- **Seven voices**: somebody to wake for. Kuranes had nobody: "for he was the last of his family, and alone among the indifferent millions of London, so there were not many to speak to him and remind him who he had been" `[c]`. He asks for it himself, at the end of the first talk with him, which the main road passes: whether there is anybody who would notice, if one did not wake. A voice is everybody who was **stood by** in an answer, and everybody whose **favour was done** to its end and nothing of it kept back, less those one has wronged and not yet put it right with. There are some sixty in the game, sixteen of them within the first two lands. Seven are asked for: seventy steps, seven hundred steps, seven voices.
+- **The words.** Dr. Willett gives them already, in his recorded thanks for Curwen: *Here is the formula I used on him. Read backwards, it puts a thing like Curwen back into dust. I pray you never need it.* This is where it is needed. (The same half is on the leaf that Charles Ward gives: whoever has either has the words.) It is the right one of the two: "the second of that pair of formulae whose first had raised the writer" `[cdw]`. It names Yog-Sothoth, and "Yog-Sothoth is the gate" `[dh]`. **That it shuts a gate is ours**, and Willett, asked, only wonders. What the tales have for it is Sentinel Hill, where three men with their arms raised sent back what had come through: "most of it has gone back to him in some vague realm or dimension outside our material universe" `[dh]`. Dr. Morgan was one of the three; asked, he says so, and that it took all of them. The ash is the ending's own old word: *The key in your hand has crumbled to ash.*
+- **Seven voices**: somebody to wake for. Kuranes had hardly anybody: "for he was the last of his family, and alone among the indifferent millions of London, so there were not many to speak to him and remind him who he had been" `[c]`. He asks for it himself, at the end of the first talk with him, which the main road passes: whether there is anybody who would notice, if one did not wake. A voice is everybody who was **stood by** in an answer, and everybody whose **favour was done** to its end and nothing of it kept back, less those one has wronged and not yet put it right with. There are some sixty in the game, sixteen of them within the first two lands. Seven are asked for: seventy steps, seven hundred steps, seven voices.
 - **A free hand.**
 
 Each new voice is said once, in a line, as it is won (*Somebody who would call me back. Five of seven.*), from Kuranes on: what one does for people has a use in the main road, and one sees it grow.
@@ -369,29 +369,31 @@ Each new voice is said once, in a line, as it is won (*Somebody who would call m
 
 > "He knew now how it must be rotated, how it must be held up to the setting sun, and what syllables of ceremony must be intoned into the void at the ninth and last turning." `[tgsk]`
 
-- **Nine turnings.** Kuranes, asked what one does with a silver key, says that it is turned nine times, that each time is another thing, and that nobody has the whole of it: whoever has been near a gate knows a piece. From then on the same row stands on the list of each of them, in the same words, *What do you know of a silver key?*, and what they answer is one turning. **Eight of the nine can be had from any of these**, in any order:
+- **Nine turnings.** Kuranes, asked what one does with a silver key, has it from Carter: it is turned nine times, and each time is another thing. Carter had the whole of it, "the message he had deciphered months before from the arabesques of that tarnished and incredibly ancient Silver Key" `[tgsk]`; the key has been taken from him, and he will vouch only for the last. Whoever else has been near a gate knows a piece. From then on the same row stands on the list of each of them, in the same words, *What do you know of a silver key?* Most of them begin by saying that they know nothing of a key, and then tell what they know of going through, and that is one turning. **That each turning is another thing, and what the first eight are, is ours**; the rotation, the setting sun and the syllables are the tale's. It is the rite of the First Gate, and may be shown to the Guide because the one before the Ultimate Gate is "closely akin to that which had opened the Inner Gate" `[tgsk]`. **Eight of the nine can be had from any of these**, in any order:
 
 | Who | Where | What they know it from |
 |---|---|---|
-| Kuranes | the enchanted wood | "the only one who had ever returned sane from such a voyage" `[dq]` |
-| Gilman | Arkham | "Such a step, he said, would require only two stages" `[dwh]` |
-| Nasht and Kaman-Thah | the Cavern of Flame | what they tell whoever goes on |
-| Atal | Ulthar, behind his door | the Pnakotic Manuscripts and the Seven Cryptical Books of Hsan |
-| Charles Ward | Providence | the "Clauicle", which is a little key, and its ninth verse, said thrice `[cdw]` |
-| Old Whateley | Dunwich | "the long chant that ye'll find on page 751 of the _complete_ edition" `[dh]` |
-| the *Necronomicon* | the University Library, the restricted room | the page on HIM Who guardeth the Gateway |
-| Danforth | the mountains | what he saw when he looked back |
-| Nathaniel Peaslee, and Khephnes | the desert | that one goes, and the body stays |
-| Zamacona, and T'la-yub | K'n-yan | how one passes through what is solid, and what becomes of whoever does not think of the whole of himself |
-| Akeley | Yuggoth | how one is carried |
-| de Marigny | beyond the Gate, by the coffin-shaped clock | the photograph of the key: "Its curious arabesques were not letters" `[tgsk]` |
-| past the Guide: Edmund Carter, S'ngac, Benijah Corey | the Outer Dark | |
+| Kuranes | the enchanted wood | what Carter told him: "how it must be held up to the setting sun" `[tgsk]` |
+| Gilman | Arkham | "would require only two stages; first, a passage out of the three-dimensional sphere we know, and second, a passage back" `[dwh]` |
+| Nasht and Kaman-Thah | the Cavern of Flame | that "only three fully human souls since time began had ever crossed and recrossed the black impious gulfs to other dreamlands, and of that three two had come back quite mad" `[dq]`; and their blessing |
+| Atal | Ulthar, behind his door | "There were hints of it in the cryptical Pnakotic fragments" `[tgsk]`; and a tactful prayer, for he was some way below Barzai |
+| Charles Ward | Providence | the "Clauicle" in Curwen's letter `[cdw]`, a little key, made for fetching him; its verse is said thrice |
+| Old Whateley | Dunwich | not the chant, which is his own quest's: that one harks for the answer, "it being answerable from the hill and not from the air" `[dh]` |
+| the *Necronomicon* | the University Library, the restricted room | the page on HIM Who guardeth the Gateway, and the obeisance |
+| Danforth | the mountains | he is among "the few who have ever dared go completely through that worm-riddled copy of the _Necronomicon_" `[mm]`; he whispers of it, and takes it back. What he saw he never tells |
+| Nathaniel Peaslee | the desert | that the mind goes and the body stays, and must be kept |
+| Khephnes | the archives below | that one writes down first who one is |
+| Zamacona | K'n-yan | how one passes through what is solid, by the will alone, and must not let go of it on the way |
+| T'la-yub | K'n-yan, before the sealed gate | of a house that kept a gate, and told nobody |
+| Akeley | Yuggoth | how one is carried, and that one should not be |
+| de Marigny | beyond the Gate, by the coffin-shaped clock | the photograph of the key, which told him nothing, and the clock, which keeps "the dark cosmic rhythm which underlies all mystical gate-openings" `[tgsk]` |
+| past the Guide: Edmund Carter, S'ngac, Old Zebulon | the Outer Dark | the old owner of the key; one to whom it means nothing; one who remembers "chantings in the great stone circles" `[dh]` |
 
-  That is fourteen before the Guide and three after him, and eight are asked for, so that none can be missed for good. Some tell it at once and some once they have been helped. Nobody tells it to one who has wronged them and not put it right. Each leaves a line on a page of the notebook, short, in the tale's words wherever there are any, so that the page fills with a rite nobody in the game has whole.
-- **The ninth is Randolph Carter's**, and nobody else's: "what syllables of ceremony must be intoned into the void". He asks first what the tall man offered. Whoever tells him the truth, whatever it is, has the ninth; whoever says *Only what he offered you.* has not, until he takes it back.
+  That is fourteen before the Guide and three after him, and eight are asked for, so that none can be missed for good. They tell it as soon as they can be asked, Ward and Old Whateley also before anything between them and the player is decided. Nobody tells it to one who has wronged them and not put it right (the long chant does not count here: Old Whateley sold it). Each leaves one line on a page of the notebook, *One turn* and what goes with it, in the tale's words wherever there are any. The page stands there from Kuranes on with nine lines, eight that begin *One turn* and break off, the last *The ninth and last*: that is the gap one sees. What is told beyond eight goes below a rule, under *Told me besides*. The lines, with the passage each stands on: `data/turnings.ts`. Benijah Corey, the hired man, has never been shown a key and says so; he is a voice, and no turning.
+- **The ninth is Randolph Carter's**, and nobody else's: "what syllables of ceremony must be intoned into the void". He asks first what the tall man offered. Whoever tells him the truth, whatever it is, has the ninth; whoever says *Only what he offered you.* has not, until he takes it back. He says the syllables, and the investigator says them after him; they are written nowhere. He says too that this is all there is for going: what brings one back the same was on a parchment, and he left it in the car.
 - **A free hand.**
-- **The answer to the Guide.** His fight stays as it is, and he yields in it as he does now. But E at him is a talk then, and not yet a gate. He says what he says in the tale: "You are welcome, even though long delayed", and "If you fear, you need not advance" `[tgsk]`. The key is not in the investigator's hand (the tall man has it on his watch chain, and hangs it before the last sign): *The key is not with you. It is the hand that is asked.* There are two answers:
-  - **"I will advance," … "and I accept you as my Guide."** `[tgsk]` With all nine he shows them to him: held for three seconds, nine low notes, the hand turning on nothing. Then the Gate opens where it opens today, and E at it ends the dream as today. With fewer the Guide says how many he has heard, and of the ninth, whose it is. To a hand that has signed: *You are not come. You are sent.*
+- **The answer to the Guide.** His fight stays as it is, and he yields in it as he does now. But E at him is a talk then, and not yet a gate. He says what he says in the tale: "You are welcome" (and "even though long delayed" to whoever comes back to him later), and "If you fear, you need not advance. You may still go back unharmed the way you came. But if you choose to advance" `[tgsk]`. He asks for nothing but the Key, and the investigator has not got it (the tall man has it on his watch chain, and hangs it before the last sign). The tale has a way: the Companions dream it, "everything he required be materialised, through concentration" `[tgsk]`, and Carter too finds himself "of holding the fateful Silver Key in his hand" `[tgsk]`. There are two answers:
+  - **"I will advance," … "and I accept you as my Guide."** `[tgsk]` With all nine: *The Key is not with you. The Companions will dream it, and you will find it in your hand. Now the Ultimate Gate is ready for your trial.* Held for three seconds, nine low notes, and for so long a silver key is seen in the investigator's hand and turns there; then it is gone, and the real one hangs where it hung. The Gate opens where it opens today, and E at it ends the dream as today. With fewer the Guide says how many he has heard, and of the ninth, that it was read from the Key by one who has passed here before. To a hand that has signed: *This hand has written in another's book. It will not turn the Key. You may still go back unharmed the way you came.*
   - **Stand aside. I am going on.** He does, in his own recorded words, "Then I stand aside. The veil is yours to lift.", and it counts as his fall: the way to Yog-Sothoth is open and what he leaves is left. No blow need be struck at one who has stopped fighting. Whoever strikes him down all the same has the same of it.
 - **Afterwards he stands in his ring again**, calm, for the rest of the journey: he is "the Prolonged of Life", he says so himself. Whoever finds the last of the nine later goes back to him, and the same talk is there without the fight.
 
@@ -400,9 +402,9 @@ Each new voice is said once, in a line, as it is won (*Somebody who would call m
 Stage V, and `outsideness(g) >= OUTSIDE.herald` (70), as §3.1 has it. Two things belong to the Court itself.
 
 - **The names.** To whoever has gone the whole way and still has people standing by him the tall man says it there, beside the throne: *You have a list. You need only read it to me.* It is the page *Those I stood by*. They are read aloud, held for three seconds, once: they go out on the page one by one, and with each a low note. After that, or where there is nobody to name, he can be attended, and that is the ending. It weighs nothing and is no shorter way: it is the last thing one has.
-- **The hand can still be opened.** Beside *(I read him the names.)* stands the other answer, and it is the hardest in the game (§6.3): *No.* Held for three seconds: "he dropped the bowl with a resounding bell-like clangour" `[dwh]`; the limbs fall away, all three steps are struck, and from very far down something bellows, as "archaic Nodens was bellowing his guidance from unhinted deeps" `[dq]` for Carter. He is not angry. If the names were read he gives them back: *You had better keep it, then.* The deeds stay in the book, and can be put right now, one by one (§3.3): the way home is as long as the way here was, and it is open.
+- **The hand can still be opened.** Beside *(I read him the names.)* stands the other answer, and it is the hardest in the game (§6.3): *No.* Held for three seconds: "Turn—turn—blackness on every side, but Randolph Carter could turn." `[dq]` The limbs fall away, all three steps are struck, and from very far down something bellows, as "archaic Nodens was bellowing his guidance from unhinted deeps" `[dq]` for Carter. He is not angry. If the names were read he gives them back: *You had better keep it, then.* The deeds stay in the book, and can be put right now, one by one (§3.3): the way home is as long as the way here was, and it is open.
 
-Below V he can be spoken with at the Court like anywhere, and says why it is not to be: *You are very nearly human still. Up there it would be noticed, and we take great care that nothing is.* ("no beings as nearly human as these would dare approach the ultimate nighted throne" `[dq]`.) He also says how many lines the page wants.
+Below V he can be spoken with at the Court like anywhere, and says why it is not to be: *You are still very nearly human. Nothing so nearly human goes up to that throne. There are a few lines wanting. There is no hurry whatever.* ("no beings as nearly human as these would dare approach the ultimate nighted throne" `[dq]`.) He also says how many lines the page wants.
 
 ### 9.5 Earned, known in time, and never out of reach
 
@@ -410,7 +412,7 @@ Below V he can be spoken with at the Court like anywhere, and says why it is not
 
 - **Said early.** Kuranes, whom the main road passes at its first third, asks the one question and answers the other, and with them two quests begin: ***Somebody to Wake For*** (seven voices, then the words) and ***The Ninth Turning***. The third needs no quest: it has its own page, and somebody who sees to it that one is not lost (§5.4).
 - **One page of the journal, *Ways Out***, has the three side by side, each from when one has first heard of it, each with what is there and what is wanting, by name: whose voices, which turnings and from whom, how many lines. Nothing on it judges.
-- **At the Threshold**, before the last three horrors, Carter can be asked which way one should go, and says what is still wanting for each: *Go and get it first. The Court will keep.*
+- **At the Threshold**, before the last three horrors, Carter can be asked which way one should go, and says what is still wanting for each: *Go and get it first. The Court will keep.* His recorded word after Yog-Sothoth, *Go on to the Court. Whatever you decide there, you will have decided it.*, is said only to whoever has one of the three whole; before that he says what is wanting (an `instead` in `asks/carter.ts`; the recorded lines stay as they are).
 - **At the Court with none of the three**: the key turns as far as it will go and no farther, and one line says why (*There are words for this, and I do not have them.* · *I know the words. There is nobody yet who would hear me.* · *It will not turn in this hand.*). The tall man takes no notice, or is courteous. The quest's last stage, the sign's words, the prompts and the tracker name the nearest road and its nearest need, and lead there; the last sign and the way back stay open.
 - **Every road can be walked at any time**, whatever was done before: favours count that were done before Kuranes asked, and those whose horror fell first; a turning can be had from others; a wrong can be put right; a step can be undone; and whoever has refused him everything can still go up to Meadow Hill and say that he has thought about it, though he himself asks only once.
 - **An old save** has the favours it has done and the words if Curwen has fallen. **A new journey** begins with nothing of it, as it does with the quests.
@@ -422,7 +424,7 @@ A test walks each of the three from an empty save, from one that has done only t
 
 ```ts
 export type Need =
-  | { kind: 'words' } // Dr. Willett's
+  | { kind: 'words' } // Dr. Willett's thanks, or the leaf from Charles Ward
   | { kind: 'voices'; have: number; of: number }
   | { kind: 'turnings'; have: number; of: number } // of the eight that others know
   | { kind: 'ninth' } // Carter's

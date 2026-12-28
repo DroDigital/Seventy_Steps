@@ -39,7 +39,7 @@ They are always there. Whoever finds them first, unsent, is spoken to all the sa
 | Innsmouth | **Barnabas Marsh**, `innsmouth_refinery` | Zadok Allen | carry a note to his wife | which of two notes |
 | | **Pth'thya-l'yi**, `innsmouth_slip` | Zadok Allen | find who signed the register | the leaf, or "The page was torn out" |
 | Dunwich | **Lavinia Whateley**, `dunwich_whippoorwills` | Mamie Bishop | stand among the birds a moment | the truth, or a kindness |
-| | **Old Wizard Whateley**, `dunwich_old_plot` | Curtis Whateley | pay a debt with the old gold | learn the rest of the chant, call the birds on him, or tell him where she is |
+| | **Old Wizard Whateley**, `dunwich_old_plot` | Curtis Whateley | pay a debt with the old gold | learn the long chant, call the birds on him, or tell him where she is |
 | Vermont | **Mr. Noyes**, `vermont_farm` | Wilmarth | find the plates | give them, keep them, or break the record |
 | | **Jan Martense**, `vermont_martense` | Arthur Munroe | bring a tile, and the news | what is cut on the stone |
 | the Mountains | **the last of the Old Ones**, `mountains_wrecked_camp` | Dyer | bury what lies wrapped | whose grave it also is |
