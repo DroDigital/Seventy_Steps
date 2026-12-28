@@ -181,6 +181,22 @@ describe('the foot of a mass', () => {
     }
   });
 
+  it.each(CREEPERS)('of %s is drawn out behind it in no blow of its own, however far that throws it and however fast it whirls it', (id) => {
+    const model = loadedOf(id);
+    const { count, radius } = soleOf(model)!;
+    for (const [move, { frames, motion, hit }] of Object.entries(fighter(id).moves)) {
+      if (!model.clips.has(move) || move === 'evade') continue;
+      const [from, until] = motion?.window ?? [0, 1];
+      const way = ticks(frames, (frame) => ({ kind: 'attack', move, frame, frames, window: hit?.window, ahead: frame > from && frame <= until ? (motion?.distance ?? 0) / (until - from) : 0 }));
+      let far = 0;
+      for (const { lobes } of drawn(id, way)) {
+        const [x, z] = [0, 2].map((c) => Array.from({ length: count }, (_, i) => lobes[i * 3 + c]!).reduce((sum, v) => sum + v, 0) / count);
+        for (let i = 0; i < count; i++) far = Math.max(far, Math.hypot(lobes[i * 3]! - x!, lobes[i * 3 + 2]! - z!) / radius);
+      }
+      expect(far, `${move}: how far a lobe is from the middle of them, of the radius`).toBeLessThan(2.6);
+    }
+  });
+
   it.each(CREEPERS.filter((id) => fighter(id).moves.evade))('of %s skims no floor as it is carried aside from a blow', (id) => {
     const [from, until] = EVADE.motion!.window;
     const far = EVADE.motion!.distance / (until - from);
@@ -224,6 +240,20 @@ describe('the skin of a mass', () => {
     } finally {
       MODELS.life = true;
     }
+  });
+});
+
+describe('the High Priest’s second body', () => {
+  it('is not to be seen, nor its foot, till the first has gone out of its silk', () => {
+    const { frames } = fighter('high_priest_eldritch').moves.priest_slip!;
+    const { height } = loadedOf('high_priest_eldritch');
+    const drew = drawn('high_priest_eldritch', ticks(120, (frame) => ({ kind: 'attack', move: 'priest_slip', frame, frames })));
+    const wide = ({ skin }: Drawn): number => Math.max(...[0, 2].map((c) => {
+      const all = Array.from(skin).filter((_, i) => i % 3 === c);
+      return Math.max(...all) - Math.min(...all);
+    })) / height;
+    expect(wide(drew[40]!)).toBeLessThan(0.1);
+    expect(wide(drew[118]!)).toBeGreaterThan(0.3); // (and then all of it is there at once)
   });
 });
 

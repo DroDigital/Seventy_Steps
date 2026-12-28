@@ -10,7 +10,7 @@
  */
 
 import type { MotionSole } from '../../../data/motion/motionTypes';
-import { CREEP, HEAVES, LOBE, POURS, RISES } from '../../../data/motion/soleTuning';
+import { CREEP, HEAVES, LOBE, POURS, RISES, SWEPT } from '../../../data/motion/soleTuning';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import type { Sole } from '../skinSole';
@@ -61,14 +61,14 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const quickest = CREEP.quickest * Math.sqrt(root);
   const lifts = CREEP.lift * height * (spec.lift ?? 1);
   const sunk = CREEP.sinks * height;
-  const rest = hung.map((_, i) => model.bones[first + i].at);
-  const [cx, cz] = [0, 2].map((c) => rest.reduce((sum, at) => sum + at[c], 0) / n);
+  const rest = hung.map((_, i) => model.bones[first + i].at); // (of the lobes, and last of the middle)
+  const [cx, cz] = [0, 2].map((c) => rest.slice(0, n).reduce((sum, at) => sum + at[c], 0) / n);
   const own = Float32Array.from({ length: n }, (_, i) => 1 + CREEP.uneven * (2 * ((seed * 7.13 + (i + 1) * 0.6180339887) % 1) - 1));
   const apart = Float32Array.from({ length: n }, (_, i) => Math.hypot(rest[(i + 1) % n][0] - rest[i][0], rest[(i + 1) % n][2] - rest[i][2])); // to the next, at rest
 
   // where each has its place under the body, by the bones its skin hung on: now, and evened
-  const [homeQ, homeP] = [new Float32Array(n * 4), new Float32Array(n * 3)];
-  const wide = new Float32Array(n * 3); // and how those bones are swollen
+  const [homeQ, homeP] = [new Float32Array(rest.length * 4), new Float32Array(rest.length * 3)];
+  const wide = new Float32Array(rest.length * 3); // and how those bones are swollen
   const place = new Float32Array(n * 2);
   // where it is, on the ground: metres to the left and ahead, and how it is turned
   const at = new Float32Array(n * 2);
@@ -79,7 +79,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const [from, to] = [new Float32Array(n * 3), new Float32Array(n * 3)];
   const holds = new Float32Array(n).fill(1); // how far it is laid flat on the ground, and is not as high and as tipped as its clip has it
   const off = new Float32Array(n * 3); // how far from its place it was a picture ago, to the left and ahead, and turned
-  const lets = new Uint8Array(n); // its clip has it off the ground
+  const lets = new Uint8Array(n); // its clip has it off the ground (1), or has made it too small to be seen (2)
   const tall = new Float32Array(n).fill(1);
   const rested = new Float32Array(n).fill(9); // seconds it has stood
   const need = new Float32Array(n);
@@ -91,6 +91,8 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const whole = !!pulls && !spec.pulled!.round; // it is heaved along as one
   let drawn = 0; // how far the body has left them, the mean of them all: through how much of their stand they are
   let poured = false; // it was being carried aside a picture ago
+  const was = new Float32Array(n * 2); // where each had its place a picture ago
+  let [rushes, swept, flies] = [0, false, 0]; // how fast the ground goes by under its foot, the mean of the lobes, metres a second; whether that is too fast for any to stand; and how far it is borne up for that
   const bears = spec.bears ? model.bones.map(() => 0) : null; // how far each bone goes after its foot: those that are named by so much, and what hangs on them as they do
   if (bears) model.bones.forEach((b, i) => (bears[i] = spec.bears!.find(({ bones }) => bones.test(b.name))?.by ?? (b.parent < 0 ? 0 : bears[b.parent])));
   const [rises, tips] = [new Float32Array(n), new Float32Array(n)]; // how far up each is in its way through the air, and how it is tipped
@@ -124,13 +126,15 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     }
     const long = 1 / (Math.hypot(homeQ[r], homeQ[r + 1], homeQ[r + 2], homeQ[r + 3]) || 1);
     for (let c = 0; c < 4; c++) homeQ[r + c] *= long;
-    for (let k = 0; k < spreads.length; k++) {
+    for (let k = 0; i < n && k < spreads.length; k++) {
       const much = pose.morph[k];
       if (!much) continue;
       turned(homeQ, r, much * spreads[k][i * 2], 0, much * spreads[k][i * 2 + 1]);
       for (let c = 0; c < 3; c++) homeP[t + c] += V[c];
     }
   };
+  /** How high what its clip has at `y` is when it is borne up, by so `much`, clear of the floor. */
+  const borne = (y: number, much: number): number => y + Math.max(0, SWEPT.high * lifts - lowest - y) * much;
   const facing = (i: number): number => 2 * Math.atan2(homeQ[i * 4 + 1], homeQ[i * 4 + 3]);
 
   /** What was on the ground at (x, z) of `of` at `o` is there still: the body has gone and turned. */
@@ -248,23 +252,26 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     stands,
     at,
     lay(pose, stand, { went, dt, fresh, moves, dies, free, pours }) {
-      for (let i = 0; i < n; i++) homeOf(i, pose, stand);
+      for (let i = 0; i < rest.length; i++) homeOf(i, pose, stand);
       const gone = Math.hypot(went.left, went.ahead);
       const put = fresh || (gone > CREEP.leapt[0] * radius && gone > CREEP.leapt[1] * dt);
       if (put) {
         [pace.left, pace.ahead, pace.yaw] = [0, 0, 0];
+        [rushes, swept, flies] = [0, false, 0];
         tall.fill(1);
         for (let i = 0; i < n; i++) {
           home(i);
           [place[i * 2], place[i * 2 + 1]] = [at[i * 2], at[i * 2 + 1]];
-          lets[i] = free ? 1 : 0;
-          holds[i] = 1 - lets[i];
+          [was[i * 2], was[i * 2 + 1]] = [at[i * 2], at[i * 2 + 1]];
+          lets[i] = wide[i * 3] < RISES.none[0] ? 2 : free ? 1 : 0;
+          holds[i] = lets[i] ? 0 : 1;
           [since[i], every[i], waits[i]] = [9, 0, Infinity];
         }
       } else {
         const [sin, cos] = [Math.sin(went.yaw), Math.cos(went.yaw)];
         for (let i = 0; i < n; i++) {
           leave(at, i * 2, went, sin, cos);
+          leave(was, i * 2, went, sin, cos);
           turn[i] = wrap(turn[i] - went.yaw);
           if (stands[i]) continue;
           for (const of of [from, to]) {
@@ -280,15 +287,29 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         pace.ahead += (went.ahead / dt - pace.ahead) * even;
         pace.yaw += (went.yaw / dt - pace.yaw) * even;
         if (pulls) haul(dt, !moves && !free && !pours);
+        let speed = 0;
+        for (let i = 0; i < n; i++) {
+          speed += Math.hypot(homeP[i * 3] - was[i * 2], homeP[i * 3 + 2] - was[i * 2 + 1]) / dt / n;
+          [was[i * 2], was[i * 2 + 1]] = [homeP[i * 3], homeP[i * 3 + 2]];
+        }
+        rushes += (speed - rushes) * near(CREEP.evens * root, dt);
+        swept = !pours && moves && (rushes * quickest) / CREEP.off > SWEPT.goes[swept ? 1 : 0] * radius;
+        flies += ((swept ? 1 : 0) - flies) * near(SWEPT.rises * root, dt);
         const by = near(CREEP.homes * root, dt);
         for (let i = 0; i < n; i++) {
           place[i * 2] += (homeP[i * 3] - place[i * 2]) * by;
           place[i * 2 + 1] += (homeP[i * 3 + 2] - place[i * 2 + 1]) * by;
           const up = homeP[i * 3 + 1] / height;
+          const [had, none] = [lets[i], wide[i * 3] < RISES.none[lets[i] === 2 ? 1 : 0]];
           const runs = dies && wide[i * 3] > RISES.runs;
-          lets[i] = free || runs || (moves && up > (lets[i] ? RISES.comes : RISES.goes)) || (dies && up < -RISES.sunk) ? 1 : 0;
+          lets[i] = none ? 2 : free || runs || swept || (moves && up > (had ? RISES.comes : RISES.goes)) || (dies && up < -RISES.sunk) ? 1 : 0;
+          if (had === 2 && !lets[i]) { // (it is there all at once, and stands where it is)
+            home(i);
+            [place[i * 2], place[i * 2 + 1], holds[i]] = [at[i * 2], at[i * 2 + 1], 1];
+          }
           holds[i] += ((lets[i] ? 0 : 1) - holds[i]) * near((lets[i] ? RISES.lets : RISES.back) * root, dt);
-          if (lets[i]) follow(i, free || runs ? 1 : smooth((Math.abs(up) * (1 - holds[i]) - RISES.clears[0]) / (RISES.clears[1] - RISES.clears[0])), dt);
+          const clear = Math.max(dies ? Math.abs(up) : up, flies * SWEPT.high * CREEP.lift) * (1 - holds[i]);
+          if (lets[i]) follow(i, free || runs || none ? 1 : smooth((clear - RISES.clears[0]) / (RISES.clears[1] - RISES.clears[0])), dt);
         }
       }
 
@@ -405,7 +426,8 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         for (let c = 0; c < 4; c++) stand.q[bone * 4 + c] = D[c] * one;
         const p = bone * 3;
         stand.p[p] = at[i * 2];
-        stand.p[p + 1] = homeP[t + 1] + (y - lowest - sunk - homeP[t + 1]) * h;
+        const over = borne(homeP[t + 1], flies);
+        stand.p[p + 1] = over + (y - lowest - sunk - over) * h;
         stand.p[p + 2] = at[i * 2 + 1];
         [off[t], off[t + 1], off[t + 2]] = [at[i * 2] - homeP[t], at[i * 2 + 1] - homeP[t + 2], wrap(turn[i] - facing(i))];
         write(pose, stand, bone);
@@ -470,7 +492,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     for (let b = 1; b < first; b++) if (bears![b] || bears![model.bones[b].parent]) write(pose, stand, b);
   }
 
-  /** What lies within the ring goes as its lobes do in the mean. */
+  /** What lies within the ring goes as its lobes do in the mean; and where its clip has them off the floor, or not there yet, with the bones it hung on. */
   function inside(pose: Pose, stand: Stand): void {
     const { q, p } = stand;
     const [t, r] = [middle * 3, middle * 4];
@@ -492,8 +514,19 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         pose.scl[t + c] += pose.scl[i * 3 + c] / n;
       }
     }
-    const one = 1 / (Math.hypot(Q[0], Q[1], Q[2], Q[3]) || 1);
-    for (let c = 0; c < 4; c++) q[r + c] = Q[c] * one;
+    let h = 0;
+    for (let i = 0; i < n; i++) h += smooth(holds[i]) / n;
+    const one = h / (Math.hypot(Q[0], Q[1], Q[2], Q[3]) || 1);
+    const [hr, ht] = [n * 4, n * 3];
+    const same = Q[0] * homeQ[hr] + Q[1] * homeQ[hr + 1] + Q[2] * homeQ[hr + 2] + Q[3] * homeQ[hr + 3] < 0 ? h - 1 : 1 - h;
+    for (let c = 0; c < 4; c++) Q[c] = Q[c] * one + same * homeQ[hr + c];
+    const long = 1 / (Math.hypot(Q[0], Q[1], Q[2], Q[3]) || 1);
+    for (let c = 0; c < 4; c++) q[r + c] = Q[c] * long;
+    for (let c = 0; c < 3; c++) {
+      const clips = c === 1 ? borne(homeP[ht + 1], lets[0] === 2 ? 0 : SWEPT.within * (1 - h)) : homeP[ht + c];
+      p[t + c] = clips + (p[t + c] - clips) * h;
+      pose.scl[t + c] = wide[ht + c] + (pose.scl[t + c] - wide[ht + c]) * h;
+    }
     write(pose, stand, middle);
   }
 

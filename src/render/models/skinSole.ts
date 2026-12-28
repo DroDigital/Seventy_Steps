@@ -29,7 +29,7 @@ export interface Sole {
   first: number; // the first of its bones...
   count: number; // ...and how many of them there are, in order round it
   middle: number; // the bone after them, on which what lies within the ring hangs (-1: it has none), and goes as they do in the mean
-  hung: readonly Hung[]; // what each goes with when nothing else is asked of it
+  hung: readonly Hung[]; // what each goes with when nothing else is asked of it, and last what the middle does
   spreads: readonly Float32Array[]; // how far each of its morphs has each lobe's place, metres to the left and ahead
   radius: number; // of the foot, metres
   lowest: number; // how far over the floor its skin begins, at rest
@@ -169,10 +169,11 @@ function hang(model: CreatureModel, lod: ModelLod, sole: MotionSole, mine: reado
   }
 }
 
-/** What the skin of each lobe hung on till now, that of the bones it has its place by. */
-function hungOn(model: CreatureModel, lod: ModelLod, sole: MotionSole, edges: readonly number[], [cx, cz]: readonly [number, number]): Hung[] {
+/** What the skin of each lobe hung on till now, that of the bones it has its place by; and last, if there are any `within` the ring, what that of the middle did. */
+function hungOn(model: CreatureModel, lod: ModelLod, sole: MotionSole, within: readonly boolean[], edges: readonly number[], [cx, cz]: readonly [number, number]): Hung[] {
   const { pos, bones: on, weights, verts } = lod;
   const mine = model.bones.map((b) => (sole.by ?? sole.of).test(b.name));
+  const inner = new Map<number, number>();
   const by = edges.map(() => new Map<number, number>());
   for (let v = 0; v < verts; v++) {
     const much = held(sole, pos[v * 3 + 1] / model.height);
@@ -181,9 +182,10 @@ function hungOn(model: CreatureModel, lod: ModelLod, sole: MotionSole, edges: re
     for (let k = 0; k < 4; k++) {
       const b = on[v * 4 + k];
       if (mine[b] && weights[v * 4 + k]) by[lobe].set(b, (by[lobe].get(b) ?? 0) + weights[v * 4 + k] * most * much);
+      if (within[b] && weights[v * 4 + k]) inner.set(b, (inner.get(b) ?? 0) + weights[v * 4 + k] * much);
     }
   }
-  return by.map((of) => {
+  return (inner.size ? [...by, inner] : by).map((of) => {
     const four = [...of].sort((a, b) => b[1] - a[1]).slice(0, SOLE.follows);
     const all = four.reduce((sum, [, w]) => sum + w, 0);
     return four.length ? four.map(([b, w]) => [b, w / all] as const) : [[mine.indexOf(true), 1] as const];
@@ -256,7 +258,8 @@ export function soled(model: CreatureModel): void {
   const edges = borders(rim.far, sole.lobes, sole.begins);
   const n = edges.length;
   const [first, middle] = [model.bones.length, [rim.x, rim.z] as const];
-  const hung = hungOn(model, lod, sole, edges, middle);
+  const within = model.bones.map((b, i) => mine[i] && !!sole.within?.test(b.name));
+  const hung = hungOn(model, lod, sole, within, edges, middle);
   const lobes = edges.map((from, i): ModelBone => {
     const to = i + 1 < n ? edges[i + 1] : edges[0] + TURN;
     let [out, spokes] = [0, 0];
@@ -279,11 +282,10 @@ export function soled(model: CreatureModel): void {
     const [lobe, most, next] = shareOf(edges, Math.atan2(b.at[0] - rim.x, b.at[2] - rim.z), much);
     return [{ bone, by: lies[bone] ? [[lobe, 1]] : [[lobe, much * most], [next, much * (1 - most)]] }];
   });
-  const within = model.bones.map((b, i) => mine[i] && !!sole.within?.test(b.name));
-  const inner = within.indexOf(true);
-  if (inner >= 0) lobes.push({ name: `sole${n}`, parent: inner, at: [0, 1, 2].map((c) => lobes.reduce((sum, { at }) => sum + at[c], 0) / n) as [number, number, number] });
+  const inner = hung.length > n;
+  if (inner) lobes.push({ name: `sole${n}`, parent: hung[n][0][0], at: [0, 1, 2].map((c) => lobes.reduce((sum, { at }) => sum + at[c], 0) / n) as [number, number, number] });
   (model as { bones: readonly ModelBone[] }).bones = [...model.bones, ...lobes];
   for (const l of model.lods) hang(model, l, sole, mine, lies, within, edges, middle, first);
   const spreads = pin(model, first, n);
-  soles.set(model, { first, count: n, middle: inner < 0 ? -1 : first + n, hung, spreads, radius: rim.far.reduce((sum, r) => sum + r, 0) / SPOKES, lowest: rim.lowest, riders });
+  soles.set(model, { first, count: n, middle: inner ? first + n : -1, hung, spreads, radius: rim.far.reduce((sum, r) => sum + r, 0) / SPOKES, lowest: rim.lowest, riders });
 }

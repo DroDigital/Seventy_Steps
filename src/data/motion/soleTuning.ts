@@ -63,6 +63,7 @@ export const RISES = {
   clears: [0.008, 0.03] as const, // of the height: it stands while it is no higher than the first, and goes with its clip from the second on
   sunk: 0.1, // of the height: and what sinks so far under the floor as it dies has no foot any more...
   runs: 1.15, // ...nor what runs out flat over it then: its bones swollen to so much of their breadth
+  none: [0.5, 0.95] as const, // its bones shrunk to less than so much of their size, as those of what is not to be seen yet: the lobe goes with them, till they have come to so much of it again
   lets: 0.05, // seconds it takes to go over to it, and back
   back: 0.05,
 } as const;
@@ -74,6 +75,14 @@ export const POURS = {
   after: 0.09, // seconds behind the body that the last of it comes in
   least: 0.1, // seconds the quickest of them takes
   high: 1.5, // how much higher they go than in its creeping: nothing of it is to skim the floor
+} as const;
+
+/** A blow that throws the whole of it over the ground, or whirls it round, faster than any foot could be set down: it is torn loose and flung, clear of the floor, and takes hold again where it comes to rest. */
+export const SWEPT = {
+  goes: [1.7, 1.2] as const, // of the foot's radius: how far the ground goes by in the least time in which each lobe could be let go once. Over the first it is flung, and under the second it stands again
+  high: 0.8, // of `CREEP.lift`: how high it is borne up...
+  within: 2, // ...so many times as high what lies within the ring and sits deep in it...
+  rises: 0.05, // ...and the seconds it takes to
 } as const;
 
 /** One that is hauled along by feet of its own (`MotionSole.pulled`): each that has come down and takes hold calls on the lobes it pulls. */
