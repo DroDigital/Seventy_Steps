@@ -8249,3 +8249,23 @@ The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else
 - **Taken out whole**, not thinned, lifted or made clear: its builder, its size and its place are gone. **Do not hang anything over this court again**: its sky is what is over it.
 - **Left as it was**: the seven arms on the ground (`aza_seams`, the spires, the drums), the dancers, the throne and its four flutes. Two of the flutes stand before the hole's lower half as seen from the middle of the fight, as thin posts; they were not what was asked about.
 - **Seen after, from the same views**: the hole, its ring, its disc and its jet are whole from the approach and from inside. No rule, collider or blow is touched (the vortex was walked under and had no solid).
+
+## 2026-12-28: no window of a house runs into another, a door, a porch, a bay or a roof
+
+The author: "Some windows on the house models are overlapping/clipping with other windows, doors or apexes".
+
+- **What was wrong, counted on what is built.** Of the 549 town houses of the world 307 had the fault, and of the 2,148 windows of the twelve dungeon houses 153. All of it comes from one thing: each part of a house was placed by a rule of its own, and none asked where the others stood.
+  - *The front.* Windows hung on a grid of 2.3 m from one end of the wall to the other, whatever the door's place in it: a window ran into the door's case on 157 houses, and into the porch's roof on 64. The bay was set over that grid and lay over a window on 102, over the porch on 18, over the door on 5.
+  - *The sides.* A wing is built against a side of the house, and its walls or its gable ran up through the window there (92 of clapboard, 57 of brick, 24 more by the wing's roof). In a low wing the heads of the lower row stood on the sills of the upper.
+  - *The apex.* A hall's dormers stood behind its pediment, whose point seemed to cut them from the street.
+  - *The dungeon houses.* A room's outer wall runs on a metre behind the wall of the room beside it, and its windows were spaced over the whole: the last hung half in that wall. Attic windows were hung where the next room's roof ran up before them. And round an inner corner, or where two walls in one line met, the shutters of the last windows lay through each other.
+  - *Posts behind the windows.* A room's posts and pilasters run through its wall and stand up to 18 cm out of it on both sides (`DUNGEON.relief`). The boards or bricks outside stood 14 cm out, so the posts came through them, and up behind the windows (seen in the pictures, not by the count).
+- **What was done.** A front is planned as a whole now (`world/houseFront.ts`): door, porch, bay and windows together, with each part's true reach (its casing, its sill, its shutters). A front that was clear already keeps its windows where they were. One that was not is laid out from its door outward, as such houses were built: a window over the door, the others in even columns to either side,
+  and the bay in the place of the ground-floor windows of its half. The bay's collider moves with it (`world/houseAddons.ts` feeds both). A bay that has no room is not built; shutters hang only where they fit. Side windows behind a wing are left out, a low wing's two rows stand further apart, a hall has no dormer behind its pediment. A dungeon house's windows are spaced over what is free of each wall
+  (`render/shellFacade.ts`), and all its roofs are planned before the first attic window is hung (`render/shellHouse.ts`). Its facing stands
+  20 cm off the wall, past all a room's trim: what `world/dungeonContacts.ts` took it to be already.
+- **Why not simply move or drop the windows at fault.** That was the first version: nothing overlapped, but windows were left almost touching on one side of a door with a gap on the other. The even front was better beside it.
+- **Seen on the way and mended.** A bay whose window was dark was a black hole in the wall; it has the bars of a sash now, as every other window.
+- **What it changes besides.** The dungeon houses have 2,059 windows where they had 2,148. On a front laid out anew other windows may be lit than before; doors, colours, roofs and chimneys are as they were.
+- **How it is held.** `tests/houseWindows.test.ts` builds 1,050 town houses and halls, of every region and style, and every dungeon house, and looks at the space before each window, and at each one's casing against the door's, the porch, the corners' dressing and the other windows'. It fails on the old game and passes now.
+- **What fell short.** Fronts that were clear are still not all even (a narrow one may have a single window off its middle): they were not at fault, and were left. A house with a turret has no windows on the turret's side, as before.

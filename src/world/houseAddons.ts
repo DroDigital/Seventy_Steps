@@ -8,6 +8,7 @@
 import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import type { Collider } from './colliders';
+import { baySpot } from './houseFront';
 import type { Prop } from './props';
 
 /** The salt of a house's addon stream, apart from the stream its walls and roof are drawn on. */
@@ -38,12 +39,14 @@ export function houseAddons(p: Prop): HouseAddons {
   const ww = p.w * (0.45 + 0.2 * rng());
   const wwd = p.d * (0.6 + 0.15 * rng());
   const bayOn = rng() < 0.35;
-  const bx = (rng() < 0.5 ? -1 : 1) * p.w * 0.5;
+  const baySide = rng() < 0.5 ? -1 : 1;
   const porchOn = rng() < 0.45;
+  const porch = style === 'clapboard' && porchOn && !p.civic;
+  const bx = solid && bayOn ? baySpot(p.w, baySide, { porch, masonry: style === 'brick' }) : null; // (2026-12-28: clear of the door and in its windows' place: houseFront.ts. It stood at half the wall's breadth, over whatever window or door was there)
   return {
     wing: solid && wingOn && !p.noWing ? { side, ww, wwd, hw: Math.max(2.6, h * 0.72), at: side * (p.w + ww - 0.35), z0: -(p.d - wwd) + WING_BACK } : null,
-    bay: solid && bayOn ? { x: bx, by: 0.4 + h * 0.3 } : null,
-    porch: style === 'clapboard' && porchOn && !p.civic,
+    bay: bx === null ? null : { x: bx, by: 0.4 + h * 0.3 },
+    porch,
     rng,
   };
 }
