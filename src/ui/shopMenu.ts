@@ -60,7 +60,7 @@ export function createShopMenu(g: Game): ShopMenu {
           const b = option(list, nameOf(id), () => (buy(g, id), screen.pulse?.(), page.redraw?.()), ok, why);
           if (left) beside(b, t('shop.left', { n: left }));
           pictured(b, icon(id));
-          if (c) chips(b, [{ text: t(`shop.carried.${isSalt(id) ? 'salt' : isLanternOil(id) ? 'oil' : (id as 'oil' | 'rounds' | 'vial')}`, { have: c.have, most: c.most }), tone: 'dim' }]);
+          if (c) chips(b, [{ text: t(`shop.carried.${isSalt(id) ? 'salt' : isLanternOil(id) ? 'oil' : (id as 'oil' | 'rounds' | 'silver' | 'vial')}`, { have: c.have, most: c.most }), tone: 'dim' }]);
           if (left === 0) price(b, t('shop.soldOutChip'), 'max');
           else if (!room) price(b, t('shop.noRoomChip'), 'no');
           else price(b, t('sign.echoes', { n: grouped(priceOf(g, id)) }), ok ? 'ok' : 'no');

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_BAND, type PunishBand } from '../src/data/bossPunish';
 import { encounters, measure, tally, type Tally } from './bandRuns';
-import { bandsFor, LATER, misses, outside, WHOLE } from './bands';
+import { bandsFor, LATER, misses, outside, SHORT, WHOLE } from './bands';
 import type { PersonaId } from './personas';
 
 const FIGHTS = 12;
@@ -40,7 +40,26 @@ export function auditBand(band: PunishBand): void {
       }
     });
 
-    it('are lost by one who never dodges, however much they have, and won by one who does', () => {
+    const early = SHORT[band];
+    if (early) {
+      const soon: Tally[] = [];
+      const who = Object.keys(early) as PersonaId[];
+      it.each(list.map((s) => [s.id, s] as const))('%s, come upon with half of what it is met with', (_id, s) => {
+        const rows = who.map((w) => tally(s.id, w, 'short', measure(s, w, 'short', FIGHTS)));
+        soon.push(...rows);
+        expect(rows.filter((r) => outside(r.wins, early[r.who]!.each)).map((r) => `${r.id}, the ${r.who} at half its standing: ${percent(r.wins)} won`)).toEqual([]);
+      }, TIMEOUT);
+
+      it('are hard and no wall to one who comes too early', () => {
+        for (const w of who) {
+          const won = mean(soon.filter((r) => r.who === w), (r) => r.wins);
+          expect(won, `${w} at half the standing`).toBeGreaterThanOrEqual(early[w]!.whole[0]);
+          expect(won, `${w} at half the standing`).toBeLessThanOrEqual(early[w]!.whole[1]);
+        }
+      });
+    }
+
+    it('are lost at their standing by one who never dodges, and won by one who does; and what is bought past it counts', () => {
       const won = (who: PersonaId, place: string): number => mean(all.filter((r) => r.who === who && r.place === place), (r) => r.wins);
       const out: string[] = [];
       for (const place of ['standing', 'cap'] as const) {
@@ -51,7 +70,7 @@ export function auditBand(band: PunishBand): void {
         }
       }
       expect(out).toEqual([]);
-      expect(won('learner', 'cap')).toBeGreaterThan(won('learner', 'standing')); // more manageable to one who has grown
+      for (const who of ['masher', 'learner'] as const) expect(won(who, 'cap'), who).toBeGreaterThan(won(who, 'standing')); // more manageable to one who has grown
     });
   });
 }

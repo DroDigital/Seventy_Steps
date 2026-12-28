@@ -29,6 +29,7 @@ export interface Exhibit {
   camera: THREE.PerspectiveCamera;
   pose: Pose;
   half: THREE.Vector3; // half its bounds as it is shown, for the fit
+  lit?: THREE.Vector4; // the lantern that burns in it, where one does: where, and how strongly
   tick?: (time: number) => void;
 }
 
@@ -93,6 +94,7 @@ uniform float uGlow;
 uniform float uOpacity;
 uniform float uDim;
 uniform float uPaint;
+uniform float uRim;
 uniform vec3 uGloss;
 uniform vec4 uLamp;
 varying vec2 vUv;
@@ -150,7 +152,7 @@ ${PLAYER_EYES_FRAG}
   vec3 hr = normalize(RIM + v);
   spec += 0.5 * gloss.x * pow(max(dot(n, hr), 0.0), max(gloss.y * 0.6, 1.0));
   col += spec * mix(vec3(1.0, 0.95, 0.86), body * 2.4, gloss.z);
-  float edge = pow(1.0 - max(dot(n, v), 0.0), 2.6) * smoothstep(-0.25, 0.65, dot(n, RIM));
+  float edge = uRim * pow(1.0 - max(dot(n, v), 0.0), 2.6) * smoothstep(-0.25, 0.65, dot(n, RIM));
   col += (vec3(0.44, 0.38, 0.7) + body * 0.5) * edge * 0.85;
   col = mix(col, body * (1.15 + 0.55 * max(dot(n, v), 0.0)), uGlow);
   col = min(col, vec3(1.0) - exp(-col * 1.35)); // (bright faces roll off and keep their colour)
@@ -180,7 +182,8 @@ export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: num
       uGlow: { value: o.glow ?? (matter === 'glow' ? 1 : 0) },
       uOpacity: { value: o.opacity ?? (clear ? 0.34 : matter === 'liquid' ? 0.86 : 1) },
       uDim: { value: 1 },
-      uPaint: { value: 1 },
+      uPaint: { value: 1 }, // how much of its own brightness it is shown with
+      uRim: { value: 1 }, // and how much of the light from behind that rounds a thing off its page
       uGloss: { value: new THREE.Vector3(...(o.gloss ?? GLOSS[matter])) },
       uLamp: { value: lamp },
     },
@@ -285,7 +288,8 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   x.tick?.(time);
   place(x, w, h, angle);
   x.scene.updateMatrixWorld(true);
-  if (lit) lamp.copy(lit);
+  const burns = lit ?? x.lit;
+  if (burns) lamp.copy(burns);
   else lamp.w = 0;
   r.render(x.scene, x.camera);
   ctx.clearRect(0, 0, w, h);

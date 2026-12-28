@@ -1,16 +1,21 @@
 /**
  * What the menus can show in the round, by its id (2026-12-23, asked for: every menu made to look better): the investigator's weapons
  * (the very ones he carries: armsMeshes.ts), his revolver, the supplies as they lie on the ground (lootSupplies.ts, lootVial.ts), the
- * relics, keepsakes and stones (curios.ts), and the investigator and the companion themselves, standing with the weapon in hand and
+ * relics, keepsakes and stones (curios.ts), the things the side quests send one to fetch (errandCurios.ts), and the investigator and the companion themselves, standing with the weapon in hand and
  * breathing. Each is built the first time it is asked for and kept. Drawn by showcase.ts. Render only.
  */
 
 import * as THREE from 'three';
+import { shutIn } from '../data/shutIns';
 import type { WareId } from '../data/wares';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { ARMS } from './armsMeshes';
 import { companionFigure } from './companionFigure';
+import type { CurioPart } from './curioKit';
 import { curio, isCurio, type CurioId } from './curios';
+import { theirDoor } from './doorShown';
+import { formReady, whenForm } from './errandCarveAhead';
+import { errandForm, isErrandForm, live, livingParts, stillParts } from './errandCurios';
 import type { Figure } from './figures';
 import { investigator } from './investigator';
 import { driveLantern, newLanternState, type LanternState } from './lanternView';
@@ -22,36 +27,16 @@ import { partGeometry } from './playerParts';
 import { playerStride } from './playerPose';
 import { pose } from './poses';
 import { exhibit, onShow, showMaterial, type Exhibit, type Matter, type Pose } from './showcase';
+import { layAt } from './showLay';
 import type { TextureKind } from './textures';
 import { createTexture } from './worldMaterial';
 
-export type ShowId = CurioId | WeaponId | WareId | 'gun' | 'laudanum' | 'reagent';
+export type ShowId = CurioId | WeaponId | WareId | 'gun' | 'laudanum' | 'reagent' | `errand:${string}`;
 
 /** The texture each matter is drawn in, and how many of its repeats go to a metre of a small thing. */
 const TEXTURE: Readonly<Record<Matter, readonly [TextureKind, number]>> = {
   metal: ['cloth', 1], wood: ['wood', 5], stone: ['hewn', 4], cloth: ['cloth', 7], leather: ['cloth', 5], bone: ['cloth', 1], glass: ['cloth', 1], liquid: ['cloth', 1], glow: ['cloth', 1],
 };
-
-/** A part's texture laid by where each of its faces is, `per` repeats to the metre: a form's own UVs are of every scale. */
-function lay(from: THREE.BufferGeometry, per: number): THREE.BufferGeometry {
-  const geo = from.index ? from.toNonIndexed() : from;
-  const pos = geo.getAttribute('position');
-  const uv = new Float32Array(pos.count * 2);
-  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  for (let i = 0; i < pos.count; i += 3) {
-    a.fromBufferAttribute(pos, i);
-    b.fromBufferAttribute(pos, i + 1).sub(a);
-    c.fromBufferAttribute(pos, i + 2).sub(a);
-    b.cross(c);
-    const [x, y, z] = [Math.abs(b.x), Math.abs(b.y), Math.abs(b.z)];
-    for (let k = i; k < i + 3; k++) {
-      const [px, py, pz] = [pos.getX(k), pos.getY(k), pos.getZ(k)];
-      uv.set(y >= x && y >= z ? [px * per + 0.31, pz * per + 0.37] : x >= z ? [pz * per + 0.31, py * per + 0.37] : [px * per + 0.31, py * per + 0.37], k * 2);
-    }
-  }
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return geo;
-}
 
 /** The way a weapon lies in its own frame, from its grip (near the origin) to its business end: the line its faces are strung along, read from the form itself, whatever frame the hand has it in. */
 function lengthOf(geo: THREE.BufferGeometry): THREE.Vector3 {
@@ -118,16 +103,40 @@ function prop(id: string, pose: Pose): Exhibit {
   return exhibit(root, pose);
 }
 
+/** The parts of a curio, each in its own matter's material. */
+function assemble(root: THREE.Object3D, parts: readonly CurioPart[]): void {
+  for (const p of parts) {
+    const m = new THREE.Mesh(layAt(p.geo, TEXTURE[p.matter][1]), material(p.matter, p.glow, undefined, p.clear));
+    m.renderOrder = p.matter === 'glass' ? 2 : p.matter === 'liquid' ? 1 : 0;
+    root.add(m);
+  }
+}
+
+/** A thing somebody asked to have fetched, and what of it is not quite still (errandCurios.ts). */
+function errand(id: string): Exhibit {
+  const f = errandForm(id);
+  const root = new THREE.Group();
+  assemble(root, stillParts(f));
+  if (!f.alive) return exhibit(root, f.pose);
+  const moving = new THREE.Group();
+  moving.position.set(...f.alive.about);
+  assemble(moving, livingParts(f).map((p) => ({ ...p, geo: p.geo.translate(-f.alive!.about[0], -f.alive!.about[1], -f.alive!.about[2]) })));
+  root.add(moving);
+  const x = exhibit(root, f.pose);
+  x.tick = (time) => live(f.alive!.way, moving, time);
+  return x;
+}
+
+const ofErrand = (id: string): string | null => (id.startsWith('errand:') && isErrandForm(id.slice(7)) ? id.slice(7) : null);
+
 function build(id: ShowId): Exhibit {
   if (isWeapon(id)) return weapon(id);
+  const fetched = ofErrand(id);
+  if (fetched) return errand(fetched);
   if (isCurio(id)) {
     const c = curio(id);
     const root = new THREE.Group();
-    for (const p of c.parts) {
-      const m = new THREE.Mesh(lay(p.geo, TEXTURE[p.matter][1]), material(p.matter, p.glow, undefined, p.clear));
-      m.renderOrder = p.matter === 'glass' ? 2 : p.matter === 'liquid' ? 1 : 0;
-      root.add(m);
-    }
+    assemble(root, c.parts);
     return exhibit(root, c.pose);
   }
   switch (id) {
@@ -135,7 +144,8 @@ function build(id: ShowId): Exhibit {
     case 'laudanum': return prop('prop_laudanum', { way: 'stand', spin: 'round' });
     case 'reagent': return prop('prop_syringe', { way: 'lie', spin: 'round' });
     case 'vial': return loot(vialFigure(), ['vial-halo'], { way: 'stand', spin: 'round', pitch: 0.16 });
-    case 'rounds': return loot(ammoFigure(), ['ammo-gleam'], { way: 'stand', spin: 'round', pitch: 0.5, fill: 1.25 });
+    case 'rounds':
+    case 'silver': return loot(ammoFigure(id === 'silver'), ['ammo-gleam'], { way: 'stand', spin: 'round', pitch: 0.5, fill: 1.25 });
     case 'oil': return loot(oilFigure(), ['oil-drip', 'oil-ripple', 'oil-gleam'], { way: 'stand', spin: 'round', pitch: 0.4, fill: 1.2 });
   }
   throw new Error(`nothing to show for ${id as string}`);
@@ -150,8 +160,21 @@ export function showpiece(id: ShowId): Exhibit {
   return x;
 }
 
+/** Whether a thing can be stood ready at once: one that somebody sends for may still be in the making (errandCarveAhead.ts), and is asked for by this. */
+export function pieceReady(id: ShowId): boolean {
+  const fetched = ofErrand(id);
+  return !fetched || built.has(id) || formReady(fetched);
+}
+
+/** Calls `then` when it can. */
+export function whenPiece(id: ShowId, then: () => void): void {
+  const fetched = ofErrand(id);
+  if (fetched) whenForm(fetched, true, then);
+  else then();
+}
+
 /** Whether there is a thing to show by this id. */
-export const isShown = (id: string): id is ShowId => isWeapon(id) || isCurio(id) || ['gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', 'star_stone'].includes(id);
+export const isShown = (id: string): id is ShowId => isWeapon(id) || isCurio(id) || !!ofErrand(id) || ['gun', 'laudanum', 'reagent', 'vial', 'rounds', 'silver', 'oil', 'star_stone'].includes(id);
 
 export type Who = 'investigator' | 'companion';
 
@@ -184,10 +207,12 @@ function paintedIn(mesh: THREE.Mesh | undefined): number | undefined {
 const PORTRAITS: Readonly<Record<'bust' | 'face', readonly [below: number, above: number]>> = { bust: [0.56, 0.4], face: [0.08, 0.34] };
 const folk = new Map<string, Exhibit>();
 
-/** Someone met in the dream, by their id (data/npcs.ts), as they stand when nothing is in their hands. */
+/** Someone met in the dream, by their id (data/npcs.ts), as they stand when nothing is in their hands; of somebody shut in, who is never seen, their door (doorShown.ts). */
 export function person(id: string, frame: 'bust' | 'face' = 'bust'): Exhibit {
   const key = `${id}:${frame}`;
   let x = folk.get(key);
+  const behind = x ? undefined : shutIn(id);
+  if (behind) folk.set(key, (x = theirDoor(behind, frame)));
   if (!x) {
     const f = npcFigure(id);
     pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time: 0, flinch: 0, rollYaw: 0 });

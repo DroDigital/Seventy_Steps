@@ -94,15 +94,20 @@ export function groundOf(region: RegionDef, props: readonly Prop[]): Record<'cle
   const rect = regionRect(region);
   const safe = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
   const dressing = w.arenas.filter((a) => a.region === region.id).flatMap((a) => a.decor); // and an arena's dressing (round 13)
-  const walls = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => MARGIN, MARGIN);
-  const close = solidsOf([...props, ...dressing].flatMap((p) => propWalls(p)), () => LAID, LAID);
-  const full = solidsOf([...props, ...dressing].flatMap((p) => propColliders(p)), marginOf, INDEX);
-  const beyond = solidsOf([...props, ...dressing].flatMap((p) => (p.kind === 'house' ? houseSolids(p) : [])), () => MARGIN, MARGIN); // a house's wing, bay and porch posts (round 110): not where a chest or flask is set (round 112)
+  const standing = [...props, ...dressing]; // (as it is now: what is added to `props` later is not asked about)
+  const ofAll = (solids: (p: Prop) => Collider[], margin: (r: number) => number, filed: number): Solid => { // (filed when it is first asked for: a realm has thousands of solids, and hardly anyone asks for more than one kind of them)
+    let made: Solid | undefined;
+    return (x, z, r) => (made ??= solidsOf(standing.flatMap(solids), margin, filed))(x, z, r);
+  };
+  const walls = ofAll(propWalls, () => MARGIN, MARGIN);
+  const close = ofAll(propWalls, () => LAID, LAID);
+  const full = ofAll(propColliders, marginOf, INDEX);
+  const beyond = ofAll((p) => (p.kind === 'house' ? houseSolids(p) : []), () => MARGIN, MARGIN); // a house's wing, bay and porch posts (round 110): not where a chest or flask is set (round 112)
   const inland = (x: number, z: number): boolean => x > rect.x0 + 6 && x < rect.x1 - 6 && z > rect.z0 + 6 && z < rect.z1 - 6;
   const coastal = (x: number, z: number): boolean => realmAt(x, z)?.id === region.id && ABOUT.every(([a, b]) => standable(x + a, z + b));
   const ground = (x: number, z: number, solid: Solid, r: number): boolean =>
     safe.every((p) => Math.hypot(p.x - x, p.z - z) >= SAFE) &&
-    w.pads.every((p) => padDistance(p, x, z) > (p.kind === 'rect' ? 5 : 1)) && hillOver(w.dungeons, x, z) < 0.1 && // clear of a dungeon's walls, and of the hill over it (round 13)
+    w.padsNear(x, z, 5).every((p) => padDistance(p, x, z) > (p.kind === 'rect' ? 5 : 1)) && hillOver(w.dungeons, x, z) < 0.1 && // clear of a dungeon's walls, and of the hill over it (round 13)
     !solid(x, z, r) &&
     escapes((a, b) => solid(a, b, r), x, z); // and not shut in by walls: a foe inside a ring of ruin walls could not come out, nor the investigator in (round 49)
   return {

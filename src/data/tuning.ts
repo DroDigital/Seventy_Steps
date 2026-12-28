@@ -249,6 +249,7 @@ export const CAMERA = {
   distance: 5.6, // round 32: was 4.2: the investigator stands about a quarter of the picture's height, the land about them seen
   shoulder: 0.45, // metres the boom hangs to the right of the player, so a lock target is not hidden behind them
   margin: 0.3, // keeps the lens this far off walls
+  post: 0.18, // ...and this far off a porch's post or a portico's column, which it looks past (what the corners of its near plane need)
   clearance: 0.25, // metres above the ground
   pitch: 0.25, // rad, positive looks down
   pitchMin: -0.35,
@@ -257,6 +258,7 @@ export const CAMERA = {
   follow: 7, // 1/s: how fast the camera swings toward the lock target (or recentres)
   lockPitch: 0.15,
   talkTurn: 0.5, // radians the camera turns left of the one talking, so they stand clear of the investigator, on the right (round 12)
+  doorTurn: 0.32, // radians it turns from a lit door toward its window while the one behind it talks: the lantern is on one side of the investigator then, and the window on the other (2026-12-28)
   lockLift: 0.5, // metres: looks further down on close lock targets, to see them over the player...
   lockPitchMax: 0.8, // ...but never more steeply than this: a short foe close in is seen through the dithered investigator instead (round 12)
   recenterFrames: 20, // lock pressed with no target: swing behind the player

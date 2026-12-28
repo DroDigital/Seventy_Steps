@@ -6,8 +6,9 @@
  * its second line when one comes back. Looked for a few times a second. Pure: no Three.js.
  */
 
+import { errandAt, errandName } from '../data/errands';
 import { keepName } from '../data/keepsakes';
-import { flaskName, hoardName, poiDef, poiKey, vesselName } from '../data/pois';
+import { flaskName, hoardName, poiKey, vesselName } from '../data/pois';
 import { POI, SIM } from '../data/tuning';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
 import { realmAt } from '../world/worldMap';
@@ -17,6 +18,7 @@ import { isExplored } from './exploration';
 import { layFind } from './foeLoot';
 import { changeInsight, spawnTome } from './insight';
 import { setPlaceDread } from './placeAura';
+import { hasErrand } from './errands';
 import { hasKeepsake, keepScale } from './keepsakes';
 import { giveGifts } from './poiGifts';
 import { restoreSanity } from './sanity';
@@ -80,6 +82,11 @@ function setDown(g: Game, s: PoiSite): void {
     mine.add(kept);
     spawnTome(g, { x: s.keep.x, z: s.keep.z, yaw: (s.keep.x * 5.7 + s.keep.z) % 6.28, name: keepName(id), insight: 0, keep: s.def.keep });
   }
+  const thing = s.errand && errandAt(id); // what somebody sends one here for: there from the start, whoever has or has not asked (2026-12-27)
+  if (s.errand && thing && !mine.has(errandName(thing)) && !hasErrand(g, thing)) {
+    mine.add(errandName(thing));
+    spawnTome(g, { x: s.errand.x, z: s.errand.z, yaw: (s.errand.x * 4.3 + s.errand.z) % 6.28, name: errandName(thing), insight: 0, errand: thing });
+  }
 }
 
 export function poiSystem(g: Game): void {
@@ -125,8 +132,4 @@ export function poiSystem(g: Game): void {
   setPlaceDread(g, dread);
 }
 
-/** The place of a given id, resolved: for the tests and the map. */
-export const poiSite = (id: string): PoiSite | undefined => {
-  const def = poiDef(id);
-  return def ? poiSitesOf(def.region).find((s) => s.def.id === id) : undefined;
-};
+export { poiSite } from '../world/poiSites';

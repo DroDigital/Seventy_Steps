@@ -1,9 +1,9 @@
 /**
  * Photographs the HUD in the states it is read in (2026-12-23): at rest, wounded, spent, each band of the mind, out of rounds, a
- * prompt, a notice, a foe locked on to, a horror's fight. The world behind it is drawn once for each scene and then left standing
+ * prompt, a notice, what is followed and what is nearer their strength, a foe locked on to, a horror's fight. The world behind it is drawn once for each scene and then left standing
  * (tools/shot_page.mjs, `blind`), while the HUD goes on being written at sixty frames a second, so a state costs a second or two.
  *
- *   node tools/hud_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--size 1280x720] [--clip left|right|bottom] [--quick] [state ...]
+ *   node tools/hud_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--size 1280x720] [--clip left|right|bottom] [--lang de] [--quick] [state ...]
  *
  * No states: every one. Needs Playwright with a Chromium, and `npm run dev` running.
  */
@@ -45,6 +45,10 @@ const STATES = {
   lanternBurns: { scene: 'sign', hold: { hp: 0.6, st: 1, san: 100, oil: 3, lantern: { oil: 'olibanum', share: 0.62, flasks: { olibanum: 1, petrol: 1 }, next: 'petrol' }, burnt: ['olibanum'] } },
   lanternFails: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, lantern: { oil: 'ghazi', share: 0.05, flasks: {}, next: null }, burnt: ['ghazi'] } },
   lanternHooded: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, lantern: { oil: 'sanctuary', share: 0.8, hooded: true, flasks: { sanctuary: 2 }, next: 'sanctuary' }, burnt: ['sanctuary'] } },
+  // what they follow ends in a horror past them, and what is nearer their strength stands under it: someone behind a lit door, or a favour begun; and the longest notice of a deep land's border
+  nearer: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, wait: 600 },
+  favour: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4, cold_room: 1 }, wait: 600 },
+  border: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, ahead: { land: 'dunwich', nearer: 'hub', wind: 'sw' }, wait: 700 },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
@@ -124,7 +128,15 @@ for (const name of names) {
     if (!!st.joined !== !!window.game.coop) (st.joined ? coop.joinCompanion : coop.leaveCompanion)(window.game); // a companion beside them (local co-op), or none
     window.__hold = { ...usual, ...st.hold };
     (await import('/src/core/device.ts')).useDevice(st.pad ? 'pad' : 'keys');
+    for (const [id, stage] of Object.entries(st.quests ?? {})) window.game.overworld.quests.set(id, stage);
     if (st.say) window.game.events.emit('Notice', { text: st.say });
+    if (st.ahead) { // the longest two notices a border gives, in the language in use (systems/guidance.ts)
+      const { story, t } = await import('/src/core/i18n.ts');
+      const { getRegion } = await import('/src/data/regions.ts');
+      const name = (id) => story(getRegion(id).name);
+      const nearer = [t('threat.fit', { realm: name(st.ahead.nearer), wind: t(`wind.${st.ahead.wind}`) }), t('threat.fit.awake')].join(' ');
+      for (const text of [t('threat.ahead.beyond', { realm: name(st.ahead.land) }), nearer]) window.game.events.emit('Notice', { text });
+    }
     if (window.__foe && st.scene === 'foe') window.game.lock.target = window.__foe;
   }, { st: s, usual: USUAL });
   await page.waitForTimeout(1400);

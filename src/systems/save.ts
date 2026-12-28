@@ -32,7 +32,8 @@ import { changeInsight } from './insight';
 import { applyLevels, laudanumMax, LEVEL_IDS, savedHealth } from './levels';
 import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
-import { oilCarry, roundsCarry } from './keepsakes';
+import { pocketHolds } from './gun';
+import { oilCarry } from './keepsakes';
 import { lanternFrom, lanternKept, type KeptLantern } from './lanternOil';
 import { canTrack } from './quests';
 import { settleRelics } from './relics';
@@ -78,6 +79,8 @@ export interface SaveData {
   lantern?: KeptLantern; // what burns in the lantern, for how many steps more, and the flasks for it (2026-12-28; none in an older save: plain oil)
   ammo?: number; // the revolver's cylinder, the spare rounds and its levels (round 22)
   rounds?: number;
+  silver?: number; // the spare silver rounds, and whether the cylinder holds silver (2026-12-27)
+  silvered?: boolean;
   gun?: number;
   cycle?: number; // the journey through the dream (NG+; round 12)
   mount?: MountId; // preferred appearance only: active mounts and verified DLC ownership are never saved
@@ -89,6 +92,7 @@ export interface SaveData {
   ending?: string; // the ending chosen
   explored?: Record<string, string>; // the ground seen, as base64 bits by region (exploration.ts)
   quests?: Record<string, number>; // each quest begun: its stage (quests.ts)
+  hunted?: Record<string, number>; // how many have fallen of those a quest's open hunt asks (2026-12-27)
   tracked?: string; // the side quest followed on the minimap and the map
   marker?: { x: number; z: number }; // the place marked on the map (round 60; an older save's one, read as the first of `markers`)
   markers?: { x: number; z: number }[]; // the places marked on the map (round 68)
@@ -147,6 +151,8 @@ export function snapshot(g: Game): SaveData {
     lantern: lanternKept(g),
     ammo: g.player.ammo,
     rounds: g.player.rounds,
+    ...(g.player.silver > 0 && { silver: g.player.silver }),
+    ...(g.player.silvered && { silvered: true }),
     gun: g.player.gun,
     cycle: g.player.cycle,
     difficulty: g.player.difficulty,
@@ -158,6 +164,7 @@ export function snapshot(g: Game): SaveData {
     ...(ow.ending && { ending: ow.ending }),
     explored: packExplored(ow.explored),
     quests: Object.fromEntries(ow.quests),
+    ...(ow.hunted.size && { hunted: Object.fromEntries(ow.hunted) }),
     ...(ow.tracked && { tracked: ow.tracked }),
     ...(ow.markers.length && { markers: ow.markers.map((m) => ({ x: Math.round(m.x * 10) / 10, z: Math.round(m.z * 10) / 10 })) }),
     met: [...ow.met],
@@ -203,14 +210,15 @@ export function parseSave(json: string | null): SaveData | null {
   for (const k of ['discovered', 'slain', 'read', 'seen']) m[k] = strings(m[k]);
   m.upgrades = counts(m.upgrades) ?? {};
   for (const k of ['called', 'watched', 'candles', 'met', 'places', 'told', 'arms']) if (m[k] !== undefined) m[k] = strings(m[k]);
-  for (const k of ['levels', 'quests', 'sold', 'tally', 'reinforced', 'wounds', 'salts']) {
+  for (const k of ['levels', 'quests', 'hunted', 'sold', 'tally', 'reinforced', 'wounds', 'salts']) {
     if (m[k] === undefined) continue;
     const kept = counts(m[k]);
     if (kept) m[k] = kept;
     else leave(k);
   }
-  for (const k of ['named', 'ammo', 'rounds', 'gun', 'cycle', 'oil', 'stones', 'shards', 'reagent', 'reagentMax']) if (m[k] !== undefined && !isNum(m[k])) leave(k);
+  for (const k of ['named', 'ammo', 'rounds', 'silver', 'gun', 'cycle', 'oil', 'stones', 'shards', 'reagent', 'reagentMax']) if (m[k] !== undefined && !isNum(m[k])) leave(k);
   for (const k of ['sign', 'tracked', 'weapon', 'difficulty', 'made', 'salt']) if (m[k] !== undefined && typeof m[k] !== 'string') leave(k);
+  if (m.silvered !== undefined && typeof m.silvered !== 'boolean') leave('silvered');
   if (m.balance !== undefined && (!isNum(m.balance) || m.balance < 0 || !Number.isInteger(m.balance))) leave('balance');
   if (m.ending !== undefined && !(ENDING_IDS as readonly unknown[]).includes(m.ending)) leave('ending');
   if (m.explored !== undefined) {
@@ -282,6 +290,7 @@ export function applySave(g: Game, s: SaveData): void {
   ow.ending = s.ending ?? null;
   ow.explored = unpackExplored(s.explored);
   ow.quests = new Map(Object.entries(s.quests ?? {}).filter(([id]) => Object.hasOwn(QUESTS, id)).map(([id, n]) => [id, clampInt(n, -1, QUESTS[id].stages.length)]));
+  ow.hunted = new Map(Object.entries(s.hunted ?? {}).filter(([id, n]) => ow.quests.has(id) && n > 0).map(([id, n]) => [id, Math.floor(n)]));
   ow.tracked = s.tracked && canTrack(g, s.tracked) ? s.tracked : null;
   ow.markers = [...(s.markers ?? (s.marker ? [s.marker] : []))].slice(0, MARKER.most).map((m) => ({ x: m.x, z: m.z }));
   ow.met = new Set(s.met ?? []);
@@ -319,7 +328,9 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.salt = isSalt(s.salt) && g.player.salts[s.salt] > 0 ? s.salt : null;
   g.player.lantern = lanternFrom(s.lantern);
   g.player.gun = clampInt(s.gun ?? 0, 0, GUN.level.max);
-  g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, roundsCarry(g));
+  g.player.silvered = s.silvered === true;
+  g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, pocketHolds(g));
+  g.player.silver = clampInt(s.silver ?? 0, 0, pocketHolds(g, true));
   g.player.ammo = clampInt(s.ammo ?? GUN.chamber, 0, GUN.chamber); // a save from before the revolver's limits: a full cylinder
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
   if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });

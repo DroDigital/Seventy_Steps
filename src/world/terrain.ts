@@ -12,6 +12,7 @@ import { deckAt } from './harbours';
 import { coastGround, landHeight } from './land';
 import { worldLayout } from './placements';
 import { flattenPad } from './sitePads';
+import { overStoops } from './stoops';
 import { chunkOf, regionAt } from './worldMap';
 
 /** The terrain mesh's height: land flattened under sites (dungeon footprints included). */
@@ -72,13 +73,13 @@ export function lieAt(x: number, z: number): Lie | null {
   return { y: s.y, strand: s.beach };
 }
 
-/** Where feet stand: a dungeon room's floor, a pier's deck, else the surface. */
+/** Where feet stand: a dungeon room's floor, a pier's deck, the stone before a lit door (stoops.ts), else the surface. */
 export function ground(x: number, z: number): number {
   for (const d of worldLayout().chunk(chunkOf(x), chunkOf(z)).dungeons) {
     const r = roomAt(d, x, z);
     if (r) return floorAt(r, x, z);
   }
-  return deckAt(x, z) ?? surface(x, z);
+  return deckAt(x, z) ?? overStoops(x, z, surface(x, z));
 }
 
 /** The dungeon room whose floor is at (x, z), with its dungeon, if any. */

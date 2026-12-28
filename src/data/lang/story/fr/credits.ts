@@ -35,7 +35,7 @@ export const FR_CREDITS: StoryTable = {
     "\"Subterranean Pulse\"": "« Subterranean Pulse »",
     "Thank you for dreaming.": "Merci d'avoir rêvé.",
     "TOOLS": "OUTILS",
-    "the voices of the people and the horrors are synthesised voices, made with ElevenLabs (Eleven v4)": "les voix des personnages et des horreurs sont des voix de synthèse, réalisées avec ElevenLabs (Eleven v4)",
+    "the voices of the people and the horrors are synthesised voices, made with ElevenLabs (Eleven v4 and its Voice Design)": "les voix des personnages et des horreurs sont des voix de synthèse, réalisées avec ElevenLabs (Eleven v4 et son Voice Design)",
     "the fifteen tracks of the realms and the forty-eight boss themes were made with Suno": "les quinze morceaux des royaumes et les quarante-huit thèmes de boss ont été réalisés avec Suno",
     "the code was written with the help of Claude Code, from Anthropic; the text and dialogue with the help of Claude": "le code a été écrit avec l'aide de Claude Code, d'Anthropic ; le texte et les dialogues avec l'aide de Claude",
     "the pictures of the creatures were made with image-generation tools (ChatGPT, ElevenLabs), with frames the author drew afterwards": "les images des créatures ont été réalisées avec des outils de génération d'images (ChatGPT, ElevenLabs), avec des images que l'auteur a dessinées ensuite",

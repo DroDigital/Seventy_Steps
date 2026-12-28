@@ -8,33 +8,32 @@
 import { keyLayout } from '../core/bindings';
 import { story, t } from '../core/i18n';
 import { DOCUMENTS } from '../data/documents';
-import { NPCS } from '../data/npcs';
 import { QUESTS, type Goal } from '../data/quests';
+import { SPEAKERS } from '../data/speakers';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
 import { mainLead, underway } from '../systems/lead';
 import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
-import { sealsBroken } from '../systems/sealCount';
 import { beastIcon, isPictured } from './beastView';
 import { bestiaryTab } from './bestiaryPage';
 import { documentPage, showDocument } from './dialogue';
 import { fieldGuideTab } from './fieldGuide';
 import { empty } from './journalKit';
 import { journeyTab, partName, roman } from './journeyPage';
-import { mark, personIcon, sign, type LeafArt } from './leafArt';
+import { icon, item, mark, personIcon, sign, type LeafArt, type ShowId } from './leafArt';
 import { resources } from './menuChips';
 import type { Page } from './menuKit';
 import { box, button, columns, el, footer, heading, pictured, tabs, title } from './menuParts';
 import { plateOf } from './plates';
-import { briefLine } from './questBrief';
+import { briefLine, goalLine } from './questBrief';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 
 const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'), t('journal.tab.docs'), t('journal.tab.guide'), t('journal.tab.bestiary')];
 
-/** The horror a goal goes to, if one that has a picture: the seals' is the next of them (`boss`, systems/lead.ts). */
+/** The horror or the creature a goal goes to, if one that has a picture: the seals' is the next of them (`boss`, systems/lead.ts). */
 function horrorOf(goal: Goal, boss?: string): string | null {
-  const id = goal.kind === 'slay' || goal.kind === 'step' ? goal.boss : goal.kind === 'seals' ? boss : undefined;
+  const id = goal.kind === 'slay' || goal.kind === 'step' ? goal.boss : goal.kind === 'hunt' ? goal.kinds[0] : goal.kind === 'seals' ? boss : undefined;
   return id && isPictured(id) ? id : null;
 }
 
@@ -46,7 +45,9 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
     case 'talk':
     case 'give': return { kind: 'person', id: goal.npc };
     case 'slay':
+    case 'hunt':
     case 'step': return sign('horror');
+    case 'fetch': return item(`errand:${goal.thing}`); // (as it was told of: one is sent to look for it)
     case 'reach': return { kind: 'plate', src: plateOf(goal.sign) };
     case 'read': return sign('book');
     case 'seals': return sign('gate');
@@ -59,18 +60,19 @@ function goalIcon(g: Game, goal: Goal, boss?: string): HTMLElement {
   const horror = horrorOf(goal, boss);
   if (horror) return beastIcon(horror, 42, !g.mind.seen.has(horror));
   if (goal.kind === 'talk' || goal.kind === 'give') return personIcon(goal.npc);
+  if (goal.kind === 'fetch') return icon(`errand:${goal.thing}` satisfies ShowId, false, 42);
   return mark(goal.kind === 'read' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' ? 'key' : 'horror');
 }
 
 /** Who asked it of the investigator, if anyone did. */
-const giver = (id: string): string | undefined => NPCS.find((n) => n.topics.some((x) => x.starts === id))?.name;
+const giver = (id: string): string | undefined => SPEAKERS.find((n) => n.topics.some((x) => x.starts === id))?.name;
 
 /** The steps of a quest, those behind struck off and the one that is open last. */
 function steps(host: HTMLElement, g: Game, id: string): void {
   const [at, all] = [stageOf(g, id), QUESTS[id].stages];
   if (at < 1) return;
   const list = box(host, 'steps');
-  for (let i = Math.max(0, Math.min(at, all.length - 1) - 3); i <= Math.min(at, all.length - 1); i++) box(list, i < at ? 'done' : 'now', briefLine(all[i].goal, sealsBroken(g)));
+  for (let i = Math.max(0, Math.min(at, all.length - 1) - 3); i <= Math.min(at, all.length - 1); i++) box(list, i < at ? 'done' : 'now', i < at ? briefLine(all[i].goal, Infinity) : goalLine(g, all[i].goal, id)); // (what is behind was done in full)
 }
 
 function questsTab(p: HTMLElement, g: Game, again: () => void): void {
@@ -95,7 +97,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
       if (q.main ? !followed : !canTrack(g, id)) return;
       track(g, q.main ? followed! : id); // (the story leads whenever nothing else is followed)
       again();
-    }, true, led && !q.main ? t('journal.storyAgain') : q.main ? (followed ? t('journal.storyAgain') : '') : t('journal.leadsHere'), briefLine(goal, sealsBroken(g)));
+    }, true, led && !q.main ? t('journal.storyAgain') : q.main ? (followed ? t('journal.storyAgain') : '') : t('journal.leadsHere'), goalLine(g, goal, id));
     pictured(row, goalIcon(g, goal, boss));
     if (led || !q.main) box(row, led ? 'held on' : 'held', t(led ? 'journal.tracked' : 'journal.track'), 'span');
     const from = giver(id);
@@ -111,7 +113,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
   if (main.length || lead) heading(list, t('journal.story'));
   main.forEach(line);
   if (!main.length && lead) { // the story waits on someone to ask it, or on the next step of a part begun by itself
-    const row = button(list, story(lead.title), () => undefined, true, '', briefLine(lead.goal, sealsBroken(g)));
+    const row = button(list, story(lead.title), () => undefined, true, '', goalLine(g, lead.goal, lead.quest));
     pictured(row, goalIcon(g, lead.goal, lead.boss));
     put(row, { kicker: chapter, title: story(lead.title), art: goalArt(g, lead.goal, lead.boss), note: lead.text });
   }

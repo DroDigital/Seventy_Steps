@@ -47,6 +47,10 @@ export const FR_WARES: StoryTable = {
     "Box of cartridges": "Boîte de cartouches",
     "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.": "Six balles pour le revolver ({shoot}), qui en contient six ; {reload} le recharge. Une poche ne tient guère que quelques boîtes.",
   },
+  silver: {
+    "Silver rounds": "Balles d’argent",
+    "Six rounds cast in silver. They strike as lead does, and far harder what has been a man and is one no longer: ghouls, the risen dead, the witches and wizards who would not die. {reload} with a full cylinder changes lead for silver, and silver for lead.": "Six balles coulées en argent. Elles frappent comme le plomb, et bien plus fort ce qui fut un homme et ne l’est plus : goules, morts relevés, sorcières et sorciers qui n’ont pas voulu mourir. {reload}, barillet plein, change le plomb contre l’argent, et l’argent contre le plomb.",
+  },
   star_stone: {
     "Star-stone": "Pierre-étoile",
     "A five-pointed greenish soapstone from a drawer of the Exhibition Hall. Set into a weapon at an Elder Sign.": "Une stéatite verdâtre à cinq branches, tirée d'un tiroir de la Salle d'exposition. Se sertit dans une arme à un Signe des Anciens.",

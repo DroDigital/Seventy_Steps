@@ -65,6 +65,7 @@ export function createHints(g: Game): Hints {
   };
   g.events.on('Hit', (e) => {
     if (e.target === g.player.id && e.damage > 0) hint('fight');
+    if (e.attacker === g.player.id && e.keen) hint('keen');
     if (e.target === g.player.id && e.outcome === 'parried') hint('riposte');
     const by = g.ecs.c.actor.get(e.attacker);
     if (e.target === g.player.id && by && moveDef(by)?.hit?.unblockable) hint('grab');

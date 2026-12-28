@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import type { LootId } from '../data/foeLoot';
 import { isLanternOil, type LanternOilId } from '../data/lanternOils';
 import { SALTS, type SaltId } from '../data/salts';
-import { curio, type CurioPart } from './curios';
+import type { CurioPart } from './curioKit';
+import { curio } from './curios';
 import type { Figure } from './figures';
 import { cyl, gem, jitter, lathe, lootSkeleton, merge, named, put, ring, rivet, type LootMat } from './lootKit';
 import { bottle, round } from './lootSupplies';
@@ -102,7 +103,7 @@ function oil(f: Figure): void {
 }
 
 /** How much larger than the hand's an oil's vessel lies on the ground, and how brightly each of its parts shows by itself. */
-const VESSEL = { size: 1.42, shows: { liquid: 0.75, cloth: 0.14, metal: 0.24, stone: 0.12, glass: 0.12, glow: 1, wood: 0 } satisfies Record<LootMat, number> };
+const VESSEL = { size: 1.42, shows: { liquid: 0.75, cloth: 0.14, metal: 0.24, stone: 0.12, smooth: 0.12, glass: 0.12, glow: 1, wood: 0 } satisfies Record<LootMat, number> };
 const vessels = new Map<LanternOilId, Vessel & { y: number }>();
 
 /** How high a vessel's middle comes to lie, turned on its side: with its lowest edge on the ground. */

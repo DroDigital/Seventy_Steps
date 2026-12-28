@@ -69,6 +69,9 @@ import { DREAD_AIR } from '../shock';
 import { playSound } from './synth';
 import { createAtmosphereAudio } from './atmosphereAudio';
 import { createOcclusion, heard } from './occlusion';
+import { RAPS } from '../../data/doorSounds';
+import { speakerDef } from '../../data/speakers';
+import { topicOf } from '../../systems/npcs';
 import { MIND_TIDE } from './mindTide';
 import { soundscapeAt } from './soundscape';
 
@@ -169,6 +172,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     if (!landed) return;
     const where = g.ecs.c.transform.get(ev.target)?.pos ?? null;
     for (const l of impactLayers(landed)) recorded(l.set, where, AUDIO.eventRange, { gain: l.gain, pitch: l.pitch, delay: l.delay });
+  });
+  g.events.on('Knocked', ({ npc, at, nth }) => {
+    for (const l of RAPS[nth] ?? []) recorded(l.set, at, AUDIO.eventRange, { gain: l.gain, pitch: l.pitch * (0.98 + 0.04 * Math.random()), delay: l.at });
+    const who = nth === 0 && speakerDef(npc);
+    if (who) speech.ahead(`npc:${npc}`, topicOf(g, who).lines.slice(0, 2)); // the answer is ready before the third (2026-12-28)
   });
   g.events.on('BodyAct', ({ entity, act }) => void (act === 'flinch' && isLightShy(g, entity) && throats.recoils(entity))); // 2026-12-28: the lantern's light falls on what cannot bear it (systems/lightShy.ts)
   g.events.on('Foreboding', ({ sound, pitch }) => void recorded(sound, null, 1, { gain: 0.95, pitch })); // round 26: something vast, far off

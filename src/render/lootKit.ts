@@ -57,12 +57,13 @@ export function named(parent: THREE.Object3D, name: string, y = 0, x = 0, z = 0)
   return g;
 }
 
-export type LootMat = 'wood' | 'metal' | 'cloth' | 'stone' | 'glow' | 'glass' | 'liquid';
+export type LootMat = 'wood' | 'metal' | 'cloth' | 'stone' | 'smooth' | 'glow' | 'glass' | 'liquid';
 const MATS: Record<LootMat, WorldMaterialOptions> = {
   wood: { texture: 'wood' },
   metal: { texture: 'cloth', finish: 'metal', neutralCloth: true },
   cloth: { texture: 'cloth' },
   stone: { texture: 'hewn' },
+  smooth: { texture: 'cloth', finish: 'polished', neutralCloth: true }, // jade, marble, wax: no grain of its own
   glow: { texture: 'cloth', emissive: 1 },
   glass: { texture: 'cloth', emissive: 0.12, opacity: 0.3, surface: 'glass' },
   liquid: { texture: 'cloth', emissive: 0.55, opacity: 0.7, surface: 'liquid' },

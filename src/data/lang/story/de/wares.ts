@@ -47,6 +47,10 @@ export const DE_WARES: StoryTable = {
     "Box of cartridges": "Schachtel Patronen",
     "Six rounds for the revolver ({shoot}), which holds six; {reload} loads it. No more than a few boxes fit a pocket.": "Sechs Patronen für den Revolver ({shoot}), der sechs fasst; {reload} lädt ihn. Mehr als ein paar Schachteln passen nicht in eine Tasche.",
   },
+  silver: {
+    "Silver rounds": "Silberpatronen",
+    "Six rounds cast in silver. They strike as lead does, and far harder what has been a man and is one no longer: ghouls, the risen dead, the witches and wizards who would not die. {reload} with a full cylinder changes lead for silver, and silver for lead.": "Sechs Patronen, in Silber gegossen. Sie treffen wie Blei, und weit härter, was einmal ein Mensch war und keiner mehr ist: Ghule, die auferstandenen Toten, die Hexen und Zauberer, die nicht sterben wollten. {reload} bei voller Trommel tauscht Blei gegen Silber und Silber gegen Blei.",
+  },
   star_stone: {
     "Star-stone": "Sternstein",
     "A five-pointed greenish soapstone from a drawer of the Exhibition Hall. Set into a weapon at an Elder Sign.": "Ein fünfzackiger grünlicher Speckstein aus einer Schublade der Ausstellungshalle. An einem Ältesten Zeichen in eine Waffe gesetzt.",

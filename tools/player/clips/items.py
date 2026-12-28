@@ -379,5 +379,41 @@ def hood():
     return over_walk('hood', m, taken(t, it - 2, it + 4, 'match', about=SPARK, line=0.6, quick=2.2), props=[], marks={'item': it})
 
 
+DOOR = 0.56  # metres before his feet the leaf of the door is (`SHUT_IN.arm` in src/data/lifeTuning.ts)
+KNUCKLES = np.array([-0.022, -0.118, -0.01])  # where a closed left hand meets the wood, in the hand's own frame
+PALM_DOWN = (-0.78, 0.60, 0.10)  # which way his thumb is as he raps: the hand turned over far enough that its middle knuckles come to the wood before the little finger's
+
+
+def knock():
+    """At a lit door: his free hand up before his face and three raps of the knuckles, thrown from the wrist, each let spring back; then the hand waits by the wood, and his head goes over to it to hear
+    who is there."""
+    m = timing('cane', 'knock')
+    n, raps = m.frames, m.d['raps']
+    b = walking()
+
+    def hand(k, at, fingers, thumb=(-0.55, 0.80, 0.10), pole=(0.42, -0.88, -0.20)):
+        f, u = M.unit(np.array(fingers, float)), np.array(thumb, float)
+        k.hand['L'] = M.T(k.C) @ M.look(f[None], M.unit(u - f * (u @ f))[None])
+        k.pole['L'] = np.einsum('nji,nj->ni', k.C, M.unit(np.array([pole], float)))
+        return k.put_wrist('L', np.asarray(at, float)[None] - np.einsum('nij,j->ni', k.C @ k.hand['L'], KNUCKLES)).elbowed('L')
+
+    # (his hips stay where his stride has them: the reach is his ribs' and his arm's)
+    near = lambda lean=8.0, H=(2, 3, 0), turn=-10: bent(b, (0, -0.006, 0), T=(lean * 0.4, turn * 0.5, 0), C=(lean, turn, 0), H=H)
+    lift = hand(near(4, (3, 2, 0), -4), (0.21, 1.21, 0.33), (-0.34, 0.14, 0.93), pole=(0.25, -0.92, -0.30))  # (led by the wrist: the hand hangs back a little and no more)
+    cock = lambda y=1.50, off=0.115: hand(near(), (0.125, y, DOOR - off), (0.0, 0.90, 0.42), PALM_DOWN)
+    hit = lambda y=1.43, off=0.0: hand(near(9.5, (3, 3, 0), -12), (0.115, y, DOOR - off), (0.05, 0.44, 0.90), PALM_DOWN)
+    spring = lambda y=1.45: hand(near(8.8), (0.12, y, DOOR - 0.03), (0.03, 0.62, 0.78), PALM_DOWN)
+    wait = hand(near(6, (4, -10, 8), -6), (0.14, 1.40, DOOR - 0.12), (-0.05, 0.60, 0.80))
+    hear = hand(near(8, (5, -24, 13), -2), (0.155, 1.37, DOOR - 0.13), (-0.10, 0.54, 0.84))
+    keys = [(0, b), (7, lift), (raps[0] - 5, cock(1.505, 0.13))]
+    for i, r in enumerate(raps):
+        if i:
+            keys.append((r - 4.5, cock(1.485, 0.095)))
+        keys += [(r, hit(1.43 - 0.004 * i)), (r + 1.8, spring(1.45 - 0.004 * i))]
+    keys += [(raps[-1] + 7, wait), (raps[-1] + 13, hear), (n, b)]
+    t = Take.keyed(n, keys, lag={k: 0.0 for k in ('hips', 'B', 'T', 'C', 'H', 'R', 'L', 'hand')})
+    return over_walk('knock', m, t.elbowed('L', pin=(0, n)), marks={f'rap{i}': r for i, r in enumerate(raps)})
+
+
 def build():
-    return [c for w in WEAPONS for c in (shoot(w), throw(w), scatter(w), kindle(w))] + [drink(), inject(), pour(), hood()]
+    return [c for w in WEAPONS for c in (shoot(w), throw(w), scatter(w), kindle(w))] + [drink(), inject(), pour(), hood(), knock()]

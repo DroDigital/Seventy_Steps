@@ -14,6 +14,7 @@ import { hasLineOfSight } from '../world/colliders';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents, type Tome } from './components';
 import { aimPoint, playerEye, viewAngle } from './lockOn';
 import { giveStones, takeUp } from './arms';
+import { takeErrand } from './errands';
 import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
 import { isBared } from './lanternLight';
@@ -82,7 +83,9 @@ export function insightSystem(g: Game): void {
       continue;
     }
     takeAway(g, id, t);
-    if (t.keep) {
+    if (t.errand) {
+      takeErrand(g, t.errand);
+    } else if (t.keep) {
       grantKeepsake(g, t.keep);
       g.overworld?.read.add(t.name); // taken for good
     } else if (t.weapon) {
@@ -176,27 +179,27 @@ function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
 /** Takes a find off the ground; a thing of the loot (not a tome or a note) says so as it goes, for its picture to be drawn in (render/lootTake.ts; 2026-12-10). */
 function takeAway(g: Game, id: Entity, t: Tome): void {
   const at = g.ecs.c.transform.get(id);
-  const loot = !!(t.keep || t.weapon || t.rounds || t.echoes || t.vial || t.oil !== undefined);
+  const loot = !!(t.keep || t.errand || t.weapon || t.rounds || t.echoes || t.vial || t.oil !== undefined);
   if (loot && at) g.events.emit('Taken', { model: g.ecs.c.model.get(id) ?? '', at: { ...at.pos }, yaw: at.yaw, echoes: t.echoes });
   g.ecs.despawn(id);
 }
 
 /** A box of cartridges taken up if all its rounds can be carried; else it stays, and says so now and then. */
-function takeRounds(g: Game, t: { rounds?: number; warned?: number }): boolean {
-  if (giveRounds(g, t.rounds ?? 0)) return true;
+function takeRounds(g: Game, t: { rounds?: number; silver?: boolean; warned?: number }): boolean {
+  if (giveRounds(g, t.rounds ?? 0, t.silver)) return true;
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr('n.rounds') });
+    g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds') });
   }
   return false;
 }
 
 /** Puts a tome in the world. */
-export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; oil?: number; keep?: string }): Entity {
+export function spawnTome(g: Pick<Game, 'ecs' | 'world'>, t: { x: number; z: number; yaw: number; name: string; insight: number; vial?: boolean; note?: boolean; echoes?: number; stones?: number; shard?: boolean; weapon?: string; rounds?: number; silver?: boolean; oil?: number; keep?: string; errand?: string }): Entity {
   const e = g.ecs.spawn();
   const pos = { x: t.x, y: g.world.ground(t.x, t.z), z: t.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: t.yaw, prevYaw: t.yaw });
-  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, oil: t.oil, keep: t.keep });
-  g.ecs.c.model.set(e, t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? (t.shard ? 'shardCache' : 'cache') : t.rounds ? 'ammo' : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
+  g.ecs.c.tome.set(e, { name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver, oil: t.oil, keep: t.keep, errand: t.errand });
+  g.ecs.c.model.set(e, t.errand ? `errand:${t.errand}` : t.keep ? 'keepsake' : t.vial ? 'vial' : t.echoes ? (t.shard ? 'shardCache' : 'cache') : t.rounds ? (t.silver ? 'silverAmmo' : 'ammo') : t.oil !== undefined ? 'flask' : t.weapon ? `arm:${t.weapon}` : t.note ? 'note' : 'tome');
   return e;
 }

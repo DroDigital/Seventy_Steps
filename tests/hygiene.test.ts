@@ -82,10 +82,10 @@ describe('the rules the code is written by (2026-12-08)', () => {
       // (2026-12-28: `foeLootSystem` into it, once everyone has moved and before the finds that lie in rooms: docs/LOOT.md)
       // (2026-12-28: `lanternSystem` into it, after the hand's work at the flasks and before the horrors' own rules, which ask what its light does: docs/LANTERN.md)
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
-      'fightActionSystem', 'checkpointSystem', 'npcSystem', 'npcLife', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'movementSystem', 'fallSystem',
+      'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
       'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'lanternSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
-      'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'sealSystem', 'hallucinationSystem',
+      'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'guidanceSystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'sealSystem', 'hallucinationSystem',
       'coopSystem', 'deathSystem', 'populationSystem',
     ]);
   });

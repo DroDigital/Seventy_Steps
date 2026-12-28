@@ -15,7 +15,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | Ambience | `data/samples.ts` `AMBIENCE`, `public/audio/amb`, `render/audio/ambience.ts` | looped beds with spot sounds, breathing |
 | The trees (round 126) | `render/audio/leafBed.ts`, `data/windTuning.ts` `LEAF_SOUND`, `public/audio/amb/{canopy,pines,boughs}`, `sfx/tree_creak*` | three CC0 recordings of wind in trees, mixed by the stand about the listener and the gust on it; a trunk's groan placed where it stands |
 | Dungeons (round 124) | `data/dungeonAmbience.ts`, `data/roomSounds.ts`, `render/audio/bedTextures.ts`, `render/audio/roomAmbience.ts` | each roofed kit's own beds (recordings, and five loops made in code) and spots (recordings, and sixteen recipes), with a dungeon's own voices laid over its kit's |
-| Doors | `data/doorSounds.ts`, `render/doorViews.ts` | a recipe made for each swing (below) |
+| Doors | `data/doorSounds.ts`, `render/doorViews.ts`, `render/audio/throughDoor.ts` | a recipe made for each swing; the knock at a lit door, and the voice behind it (below) |
 | Menus | `data/foleySounds.ts` `UI`, `ui/menuSounds.ts` | seven small sounds (move, choose, back, tab, open, close, tick), quiet, wood and paper |
 | The investigator's hands | `data/foleySounds.ts` `HANDS`, `render/audio/foley.ts` | a guard lifted, a draught swallowed, the Reagent's needle and plunger, a flask lobbed and burst (with the violet salt in it, gone up at once), a paper of salts opened for the next one, an arm taken up, an arm reinforced, a knee bent and risen from, coins counted |
 | The lantern and its oils (2026-12-28) | `data/lanternSounds.ts`, `render/audio/lanternFoley.ts`, `render/audio/lanternVoice.ts`, `public/audio/sfx/{oil,lantern}_*`, `amb/lantern_*` | CC0 recordings of a flask opened and poured, of flames catching, shaking and going out, and of four oils burning; one more burning, and the powder that lays a thing bare, made in code (below) |
@@ -173,6 +173,16 @@ begins, the movement following its speed (which eases in and out), the stop as i
 strikes harder than one let swing). It lasts as long as the swing, from where the door stands, and is drawn anew each time from the
 random numbers it is given (a pitch, the creaks' glides and beats, which recording lies under it): no two doors, and no door twice,
 sound the same. A CC0 recording of each door (`data/plannedSounds.ts`) plays in front of its recipe (which stays beneath it, a third as loud), played faster or slower to last the swing.
+
+### A lit door (2026-12-28, [SIDE_QUESTS.md](SIDE_QUESTS.md))
+
+- **The raps.** Three, on the frames his knuckles meet the wood (`raps` of the move `knock`, `data/moves.ts`: 18, 28, 38), the last the
+  firmest. Each is two recordings (`RAPS` in `data/doorSounds.ts`): the crack of the cane's knock pitched up, and 6 ms after it a thud at 0.28 of
+  its level, the hollow of the house behind the leaf. Each is pitched a little anew. The first readies the first lines that will be said.
+- **The voice through the wood** (`render/audio/throughDoor.ts`, `THROUGH`): nothing under 130 Hz, a little of the hall behind it (+3.5 dB at
+  420 Hz), the edge taken off (−11 dB from 1,500 Hz up), nothing past 5,200 Hz, and 1.3 of the level back for what is lost. The words are still to
+  be understood; the captions have them besides. It is laid on whoever has `door: true` in the cast (`data/speechCast.ts`): everyone behind a lit
+  door, and nobody else.
 
 ## Variation
 

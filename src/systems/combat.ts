@@ -13,13 +13,14 @@ import type { Entity } from '../core/ecs';
 import { segSegDist2, wrapAngle, yawOf, type V3 } from '../core/geom';
 import type { HitDef } from '../data/moves';
 import { STANCE } from '../data/bossStance';
-import { BOSS, COMBAT, IMPACT, STAMINA } from '../data/tuning';
+import { BOSS, COMBAT, IMPACT, KEEN, STAMINA } from '../data/tuning';
 import { inWindow, moveDef, startMove } from './actions';
 import { isAbsent, type Actor, type Game, type Health, type HitOutcome, type Poise, type Stamina } from './components';
 import { edge } from './arms';
 import { countBlow } from './bossAnswers';
 import { recovering, wearStance, type Bearing } from './bossStance';
 import { foeDamage } from './cycles';
+import { keenBlow } from './keen';
 import { might } from './levels';
 import { baredWeight } from './lanternLight';
 import { givenShare, spentShare, takenShare } from './measure';
@@ -47,6 +48,8 @@ export interface Blow {
   unblockable?: boolean; // a grab, or a pool: no guard stops it
   lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind, and it takes no opening
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
+  keen?: boolean; // a critical strike, by chance: its weight is in `damage` and `poise` already (keen.ts)
+  silver?: boolean; // a silver round in what silver hurts: its weight is in them too (revolver.ts)
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
   thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
@@ -198,12 +201,12 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   if (fight && isPilot(g, attacker) && !blow.ranged && !blow.lingering && (outcome === 'hit' || outcome === 'guardBreak')) countBlow(g, target);
   if (outcome === 'parried' && aa) startMove(aa, 'parried');
   if (outcome !== 'dodged' && blow.hitstop > 0) {
-    const stop = blow.hitstop + (isPilot(g, attacker) && (outcome === 'kill' || outcome === 'riposte') ? IMPACT.finisher : 0); // the moment a finishing blow lands hangs (round 20)
+    const stop = blow.hitstop + (isPilot(g, attacker) && (outcome === 'kill' || outcome === 'riposte') ? IMPACT.finisher : 0) + (blow.keen && damage > 0 ? KEEN.hitstop : 0); // the moment a finishing blow lands hangs (round 20), and a critical strike
     if (aa && !from) aa.hitstop = stop;
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }
@@ -266,7 +269,8 @@ export function meleeSystem(g: Game): void {
       a.hits.add(t);
       const crit = backstab(g, id, t);
       const sharp = asSeat(g, id, () => edge(g, id));
-      const outcome = strike(g, id, t, { ...hit, damage: hit.damage * sharp * best.damage, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }) });
+      const keen = keenBlow(g, id, t); // a critical strike, by the weapon's own chance
+      const outcome = strike(g, id, t, { ...hit, damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });
       if (hit.push && outcome !== 'dodged' && outcome !== 'parried') shove(g, t, tr.pos, hit.push);
       if (a.move === 'parried') break; // recoiled off a parry
     }

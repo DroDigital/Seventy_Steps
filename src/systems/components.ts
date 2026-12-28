@@ -195,10 +195,12 @@ export interface Tome {
   stones?: number; // ...holding star-stones besides (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
   shard?: boolean; // ...holding a shard of the Shining Trapezohedron besides (a secret's chest: data/pois.ts `shard`; 2026-11-29)
   weapon?: string; // a weapon lying where it was left (arms.ts), not a tome
-  rounds?: number; // a box of cartridges (data/ammoSites.ts, world/caches.ts): rounds for the revolver, not a tome (gun.ts)
+  rounds?: number; // a box of cartridges (world/placements.ts, world/caches.ts): rounds for the revolver, not a tome (gun.ts)...
+  silver?: boolean; // ...and they are of silver (2026-12-27)
   warned?: number; // the frame it last said they carry all the rounds they can (and the flasks of oil, round 106)
   oil?: number; // flasks of lamp oil lying here (round 106: data/pois.ts; taken whole, or left where they lie)
   keep?: string; // a keepsake lying here (data/keepsakes.ts), not a tome
+  errand?: string; // a thing somebody asks to have fetched (data/errands.ts), not a tome (2026-12-27)
 }
 
 /** Something an ordinary foe has left (systems/foeLoot.ts, docs/LOOT.md): it lies where its transform is, thrown there from `from`. */
@@ -294,6 +296,15 @@ export const hoverOf = (br: Brain | undefined): number => br?.hover ?? br?.def.p
 
 export const isAbsent = (g: Pick<Game, 'ecs'>, id: Entity): boolean => g.ecs.c.dead.has(id) || g.ecs.c.layer.get(id)?.shown === false;
 
+const HORRORS: ReadonlySet<Tier> = new Set<Tier>(['named', 'great_old_one', 'outer_god']);
+
+/** Whether `id` is a horror: one with a fight of its own, or one of that rank that has none (the Voice in the Tomb, the thing in Curwen's pits). */
+export function isHorror(g: Pick<Game, 'ecs'>, id: Entity): boolean {
+  if (g.ecs.c.fight.has(id)) return true;
+  const tier = g.ecs.c.dread.get(id)?.tier;
+  return tier !== undefined && HORRORS.has(tier) && !g.ecs.c.minion.has(id);
+}
+
 /**
  * The investigator's peace on arriving (round 88, systems/peace.ts): after a rising, a journey to an Elder Sign, a rest at one, a gate or the
  * descent, or a game continued, nothing notices or reaches them until they have risen (moved or acted) and a few seconds more have passed.
@@ -344,7 +355,9 @@ export interface Pilot {
   flask: SaltId | null; // ...and the one in the flask last taken up to throw
   lantern: LanternState; // what burns at their hip, and what may (a companion's holds nothing: the light is the investigator's)
   ammo: number; // rounds in the revolver's cylinder (round 22)...
-  rounds: number; // ...and the spare rounds carried (gun.ts)
+  rounds: number; // ...and the spare rounds carried (gun.ts), of lead...
+  silver: number; // ...and of silver (2026-12-27)...
+  silvered: boolean; // ...and whether it is silver that is in the cylinder
   gun: number; // levels of star-stones set into the revolver (gun.ts)
   difficulty: DifficultyId; // chosen when the dream began, never after (round 38; data/playTuning.ts)
   cycle: number; // the journey through the dream, 0 the first (NG+, cycles.ts; round 12)
@@ -360,7 +373,16 @@ export interface Pilot {
   rising: (Place & { wall: string }) | null; // the candle that reaches the fall, while the choice waits
   fogPass: { wall: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a boss's fog being walked through (round 35: fogGates.ts)
   gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts)
+  knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
   peace: Peace | null; // just arrived, and at peace: sheltered, so no foe notices them and nothing reaches them (round 88: peace.ts)
+}
+
+/** A knock at a lit door (2026-12-28, knock.ts). */
+export interface Knock {
+  npc: string; // who is behind it
+  frame: number; // frames since they set out for it
+  free: boolean; // the stick, pushed as the knock was asked for, has been let go since: pushed again, it is a change of mind
+  rapped: boolean; // the raps have begun
 }
 
 /** A fall in the air (round 54): the body is let go of by the ground, and gravity takes it. */
@@ -414,6 +436,7 @@ export interface Game {
   camera: CameraRig;
   lock: LockState;
   rng: Rng;
+  luck?: Rng; // what decides critical strikes (keen.ts), apart from every other chance; without it there are none (the tests' arena)
   frame: number;
   cutscene: boolean; // transient: the camera holds control, so the investigator cannot be targeted or hurt
   sheltered: boolean; // transient: a dialogue, a trade or a sign's rest is open (main.ts sets it each step; the openers set it at once): the world goes on, but nothing reaches the investigator and foes let go of them (targets.ts, brain.ts). Read it through `isSheltered`, which adds the peace of an arrival

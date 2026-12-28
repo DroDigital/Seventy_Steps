@@ -33,7 +33,14 @@ export const KEEP = {
   /** The horrors with a set, a way and a discovery of their own in the demo's courts and halls (keys of the arena tables). */
   halls: ['keziah_mason', 'dr_munoz', 'charles_le_sorcier', 'the_outsider', 'the_hound', 'the_unnamable', 'voice_in_the_tomb'],
   npcs: ['peaslee', 'gilman', 'morgan'],
-  quests: ['borrowed_reins', 'sleepers', 'witch_house'], // (and the two `discover_<horror>` the arenas' discoveries make)
+  /** Those shut in behind the lit doors of its two realms (data/shutIns.ts): people with no figure of their own, so not among `npcs`, each of whom has one. */
+  shutIns: ['herrero', 'comte', 'assistant', 'operator', 'mazurewicz', 'ammi', 'robber', 'manton', 'elwood'],
+  quests: [
+    'borrowed_reins', 'sleepers', 'witch_house', // (and the two `discover_<horror>` the arenas' discoveries make)
+    'cold_room', 'thirty_two', 'wests_six', 'light_on_the_board', 'loom_fixer', 'reservoir', 'jade_hound', 'ward_two', 'black_book', // the favours of those shut in (data/questsShutIns.ts): one chain, which ends in Arkham
+  ],
+  /** The things those favours send one to fetch (data/errands.ts), each at a point of interest kept below. */
+  errands: ['ammonia', 'counts_paper', 'field_telephone', 'merwins_lantern', 'jade_amulet', 'signed_leaf'],
   documents: [
     'Arkham Advertiser, October 2nd', "Frank's Letter Home", 'Necronomicon', 'Liber Ivonis', "Michel Mauvais's Notes", "Officer Riley's Report", "Ammi Pierce's Letter",
     "Gilman's Dream-Diary", "Keziah's Formulae", "St John's Diary", "The Surveyors' Report", "Goodwife's Deposition",
@@ -82,7 +89,10 @@ export const KEEP = {
   /** The pieces of a court or a hall that are built in code, not baked (data/setKits.ts, render/setShapes.ts). */
   setKits: ['pipes', 'skull_pole', 'meteor', 'bookcase', 'bookcase_low', 'bookshelf', 'bookpile'],
   /** The speakers the demo has recordings of (data/speechCast.ts keys). */
-  voices: ['narrator:intro', 'npc:peaslee', 'npc:gilman', 'npc:morgan', 'boss:keziah_mason', 'boss:black_man', 'boss:voice_in_the_tomb', 'boss:dr_munoz', 'boss:charles_le_sorcier'],
+  voices: [
+    'narrator:intro', 'npc:peaslee', 'npc:gilman', 'npc:morgan', 'boss:keziah_mason', 'boss:black_man', 'boss:voice_in_the_tomb', 'boss:dr_munoz', 'boss:charles_le_sorcier',
+    'npc:herrero', 'npc:comte', 'npc:assistant', 'npc:operator', 'npc:mazurewicz', 'npc:ammi', 'npc:robber', 'npc:manton', 'npc:elwood', // those shut in, through their doors
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type KeepKind = keyof typeof KEEP;

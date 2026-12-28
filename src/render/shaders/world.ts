@@ -12,6 +12,7 @@ import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
+import { SHUT_PANE_GLSL } from '../shutPane';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, OWN_MARK, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { PARALLAX_GLSL } from './parallax';
@@ -437,8 +438,7 @@ ${FORM_FRAG}
 #ifdef PANES
 varying float vPane;
 varying vec2 vPaneUv;
-${PANE_GLSL}
-#endif
+${PANE_GLSL}${SHUT_PANE_GLSL}#endif
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
 // One of eight copies of a tile, each shifted and turned its own way (2026-11-29: the ground's texture, two metres a repeat, showed its grid
 // across every field and court, the one turned second sample that was laid over it in patches doing little to hide it).
@@ -1128,7 +1128,8 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
   }
 #ifdef PANES
-  col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes
+  if (vPane > 1.5) col = keepWhole(vec3(0.0), shutPane(vPane, vPaneUv, vTint, uTime) * 1.4, character); // drawn curtains with a lamp beyond them, whose colour they keep as all does that a lamp lights, and nobody to be seen (render/shutPane.ts)
+  else col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes
 #endif
 #ifdef SHORE
   // The highest surge is 0.49 m. Wet sand and foam both end below 1.05 m.
