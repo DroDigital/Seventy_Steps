@@ -82,14 +82,20 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
     coil.ends = Math.atan2(coil.x[last] - x, coil.z[last] - z);
     while (coil.ends > coil.begins) coil.ends -= 2 * Math.PI;
   }
+  const folds = new Float32Array(count); // how far his links are bent on each other at the most, level, radians: no further than flesh as thick goes, or than he lies
+  for (let i = 1; i + 1 < count; i++) {
+    const [ax, az, bx, bz] = [coil.x[i] - coil.x[i - 1], coil.z[i] - coil.z[i - 1], coil.x[i + 1] - coil.x[i], coil.z[i + 1] - coil.z[i]];
+    folds[i] = Math.max(SERPENT.folds[0], Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz)) + SERPENT.folds[1]);
+  }
   let does: 'coil' | 'goes' | 'winds' = 'coil';
-  const want: Coiling = { x: new Float32Array(count), z: new Float32Array(count), raised: new Float32Array(count), hurry: 0, whips: 0, slow: root };
+  const want: Coiling = { x: new Float32Array(count), z: new Float32Array(count), links: Float32Array.from(link, (_, i) => link[Math.max(0, i - 1)]), raised: new Float32Array(count), hurry: 0, whips: 0, slow: root };
   const [x, z, up] = [new Float32Array(count), new Float32Array(count), new Float32Array(count)]; // where each joint is drawn, and how high it is held
   const [wasX, wasZ] = [new Float32Array(count), new Float32Array(count)]; // where it was the picture before
   const [awayX, awayZ] = [new Float32Array(count), new Float32Array(count)]; // what it was off that when he went over from one of the three to another
   const [heads, rounds, aims] = [new Float32Array(count), new Float32Array(count), new Float32Array(count)]; // which way each link lies, level, radians; how fast that comes round; and which way it was to lie
   let drawn = false; // he was drawn the picture before
   const tall = new Float32Array(count); // how high his clips have each, evened
+  const late = new Float32Array(count); // and how far that is off them yet
   const over = new Float32Array(count); // how far one is to be raised by what it lies across...
   const [high, climbs] = [new Float32Array(count), new Float32Array(count)]; // ...and how high it is over where its clip has it, all in all, and how fast that grows
   let taken = 1; // how much of that has been taken up
@@ -119,11 +125,12 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
       // where his clip has it all
       const move = now.clip !== null || now.whole;
       const sunk = Math.min(0, p[foot + 1] - stands); // (he comes up out of the ground)
-      const [slowly, atOnce] = SERPENT.drops;
-      const drops = near(move ? atOnce : slowly + (atOnce - slowly) * smooth(4 * whips), dt);
+      const own = move ? 1 : smooth(4 * whips); // (what he does of himself he does as his clip has it, and only what he was off that before is taken up)
+      const [evens, takesUp] = [near(SERPENT.drops[0], dt), near(SERPENT.drops[1], dt)];
       for (let i = 1; i < count; i++) { // (from the coil to the track his clips go over into each other through the ground, in a moment)
         const y = Math.max(p[line[i] * 3 + 1] - sunk, least[i]);
-        tall[i] = now.fresh ? y : tall[i] + (y - tall[i]) * drops;
+        late[i] = now.fresh ? 0 : late[i] * (1 - takesUp) * own + (tall[i] - y) * (1 - evens) * (1 - own);
+        tall[i] = y + late[i];
         p[line[i] * 3 + 1] = tall[i] + sunk;
       }
       stood = now.goes ? 0 : stood + dt;
@@ -140,7 +147,8 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
       const shot = !!now.clip && !!spec.shoots?.test(now.clip.name);
       const whipped = (move || whips > 0.5) && !shot && !now.dying && want.raised.some((r, i) => r > 0.5 && i <= last);
       hurry += ((move && now.soon < SERPENT.soon ? 1 : 0) - hurry) * near(0.1 * root, dt);
-      whips += ((whipped ? 1 : 0) - whips) * near(whipped ? 0.03 : 0.12 * root, dt);
+      const { takes } = SERPENT.whips;
+      whips += ((whipped ? 1 : 0) - whips) * near(whipped ? takes[0] + (takes[1] - takes[0]) * smooth((now.soon - takes[2]) / takes[3]) : takes[1] * root, dt);
       [want.hurry, want.whips] = [Math.max(hurry, now.strike), Math.max(whips, whipped ? now.strike : 0)];
       const along = dt > 0 ? Math.hypot(went.left, went.ahead) / dt : 0;
       speed += (along - speed) * near(0.05, dt);
@@ -253,8 +261,10 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         ring.x[i] -= dx * by * wb;
         ring.z[i] -= dz * by * wb;
       }
+      for (let i = 1; i + 1 < count; i++) unfold(i);
     }
     crossings(p, dt);
+    let before: number | null = null; // which way the link before lies
     let turn = 0; // how far round the link before is from where its clip has it
     [x[0], z[0]] = [fx, fz];
     p[line[0] * 3 + 1] += high[0];
@@ -275,6 +285,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         const whips = want.raised[i + 1] * want.whips;
         const far = Math.hypot(vx, vz) || 1;
         vy = Math.min(0.99, Math.max(-0.99, vy / (link[i] || 1))); // (as high as it is to be, however far along it has come: else what hurries after would rear up)
+        if (i > last) vy = Math.min(0.99, Math.max(uy, (least[i + 1] + high[i + 1] - jy) / (link[i] || 1))); // (the end of him is held as his clip holds it, whatever bears it, but not into the ground)
         const flat0 = Math.sqrt(1 - vy * vy) / far;
         [vx, vy, vz] = [vx * flat0 * link[i], vy * link[i], vz * flat0 * link[i]];
         if (whips > 0.01) { // (what a blow raises goes the way that has it, and link by link to where that has it)
@@ -301,16 +312,23 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
             const lies = held + (borneBy - held) * Math.min(1, up[i + 1] / (SERPENT.steps.high[1] * height));
             const quick = lies + (SERPENT.lashes - lies) * whips;
             const goes = Math.min(SERPENT.bends, Math.max(-SERPENT.bends, wrap(to - aims[i] + yaw) / dt)); // (it goes along with a way that comes round, and does not lag behind it)
-            const off = wrap(heads[i] - yaw - to + goes * dt);
+            const lay = heads[i] - yaw + goes * dt;
+            const from = whips < 0.02 && i < last ? before : null; // (the end of him is limp enough to double back)
+            const off = from === null ? wrap(lay - to) : wrap(lay - from) - wrap(to - from); // (round by where he is straight there, and never by where he would be folded shut)
             const gains = rounds[i] - goes;
             const by = (gains + quick * off) * dt;
             const e = Math.exp(-quick * dt);
             heads[i] = to + (off + by) * e;
             rounds[i] = goes + (gains - quick * by) * e;
+            if (from !== null) { // (bent further than that already he is let out of it, and not all at once)
+              const most = Math.max(SERPENT.folded, Math.abs(wrap(lay - from)));
+              heads[i] = from + Math.min(most, Math.max(-most, wrap(heads[i] - from)));
+            }
           }
+          before = heads[i];
           aims[i] = to;
           [vx, vz] = [Math.sin(heads[i]) * flat, Math.cos(heads[i]) * flat];
-        }
+        } else before = null;
         // round about the upright first, and then up or down by the least: his belly stays under him, however far round it is
         const level = Math.hypot(ux, uz);
         const round = flat * level > 0.02 ? Math.atan2(ux * -vz + uz * vx, ux * vx + uz * vz) : 0;
@@ -329,6 +347,29 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
       writeLocal(model, pose, stand, b);
     }
     drawn = true;
+  }
+
+  /** Bent further at joint `i` than his flesh goes, he is opened there: to the side he was bent to when he was last drawn. */
+  function unfold(i: number): void {
+    const [a, b] = [level[i - 1], level[i]];
+    const least = Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(folds[i]));
+    const [dx, dz] = [ring.x[i + 1] - ring.x[i - 1], ring.z[i + 1] - ring.z[i - 1]];
+    const far = Math.hypot(dx, dz);
+    const [wa, wb] = [i === 1 ? 0 : 1 - want.raised[i - 1] * want.whips, 1 - want.raised[i + 1] * want.whips]; // (what a blow whips is opened by what lies, and not itself)
+    if (far >= least || wa + wb < 0.1) return;
+    const [ux, uz, vx, vz] = [ring.x[i] - ring.x[i - 1], ring.z[i] - ring.z[i - 1], ring.x[i + 1] - ring.x[i], ring.z[i + 1] - ring.z[i]];
+    const [px, pz] = [ux - vx, uz - vz];
+    const deep = Math.hypot(px, pz) || 1;
+    const to = (wasX[i] - wasX[i - 1]) * (wasZ[i + 1] - wasZ[i]) - (wasZ[i] - wasZ[i - 1]) * (wasX[i + 1] - wasX[i]) >= 0 ? 1 : -1;
+    // from the one end straight to where the other is to be: as far off as it has to be, and on that side
+    const on = Math.max(0, ((dx * -pz + dz * px) / deep) * to);
+    const out = Math.sqrt(Math.max(0, least * least - Math.max(0, far * far - on * on))) - on;
+    const by = (out * to * 0.5) / Math.max(1, wa + wb);
+    const [mx, mz] = [(-pz / deep) * by, (px / deep) * by];
+    ring.x[i - 1] -= mx * wa;
+    ring.z[i - 1] -= mz * wa;
+    ring.x[i + 1] += mx * wb;
+    ring.z[i + 1] += mz * wb;
   }
 
   /** How readily a joint is moved for the links to be as long as they are: what a blow whips goes where that has it. */

@@ -10,7 +10,7 @@
 import { SERPENT } from '../../../data/motion/motionTuning';
 import { smooth } from './drift';
 import { wrap } from './pace';
-import { addTo, wayBack, type Track, type Way } from './serpentLine';
+import { addTo, createWay, wayBack, type Track, type Way } from './serpentLine';
 
 /** The coil as it is to lie. */
 export interface Coil {
@@ -28,7 +28,7 @@ export interface Winding {
   on: boolean;
   at: number; // where the bend is
   out: number; // which way the body lies off from him
-  wide: number; // how far the loop has opened about the trunk, to 1
+  wide: number; // how far what he lay in has bowed out into the loop about the trunk, to 1
   left: number; // where the middle of the coil is off where it is to be (he has been moved): it lies where it is laid
   ahead: number;
   off: number; // and how far round
@@ -62,13 +62,17 @@ export function beginWinding(w: Winding, coil: Coil, t: Track): void {
   const [hx, hz] = heartOf(w, coil);
   const cut = leaves(t, hx, hz, coil.round * 1.1, t.n - 1);
   w.cut = cut;
+  // out by the shorter way: round with the coil, or back from where that begins
   let out = Math.atan2(t.x[cut] - hx, t.z[cut] - hz);
-  while (out < coil.ends) out += TURN;
-  while (out > coil.ends + TURN) out -= TURN;
+  while (out < coil.begins - SERPENT.winds.round) out += TURN;
+  while (out > coil.begins - SERPENT.winds.round + TURN) out -= TURN;
   w.out = out;
-  w.at = Math.min(out, coil.begins);
-  w.wide = 1 - 0.75 * smooth((coil.begins - out) / (1.2 * Math.PI));
+  w.at = bendsAt(w, coil, coil.begins);
+  w.wide = 0;
 }
+
+/** Where the bend is that is at `at`, at the furthest on: it goes before where the rest of him runs in, by as much as it takes to be as wide as it is to be. */
+const bendsAt = (w: Winding, coil: Coil, at: number): number => Math.max(coil.ends, Math.min(at, w.out - SERPENT.winds.grows));
 
 /** He has gone on by (left, ahead) and come round by `yaw`: what is laid stays. */
 export function carryWinding(w: Winding, left: number, ahead: number, yaw: number): void {
@@ -77,6 +81,47 @@ export function carryWinding(w: Winding, left: number, ahead: number, yaw: numbe
   w.left = x * c - z * s - left;
   w.ahead = x * s + z * c - ahead;
   w.off += yaw;
+}
+
+const LAY = createWay(); // the way he lay in as he stopped
+
+/** The loop is not there at once: what he lay in, up to the point `cut` of the track, is bowed out into `way`, `by` how much of it (0 to 1); and beyond that he lies as he lay. */
+function bow(way: Way, t: Track, x: number, z: number, cut: number, by: number): void {
+  LAY.n = 0;
+  addTo(LAY, x, z, 0);
+  wayBack(t, x, z, LAY);
+  const ends = Math.max(1, Math.min(LAY.n - 1, t.n - cut)); // (the point of it that `cut` is)
+  if (by < 1) {
+    const long = lengthOf(way, way.n - 1);
+    const lay = lengthOf(LAY, ends);
+    let [k, gone, on] = [1, 0, 0]; // where on that he is, how far along it that is, and how far along the loop
+    for (let i = 1; i < way.n; i++) {
+      const [px, pz] = i === 1 ? [x, z] : [WAS[0], WAS[1]];
+      [WAS[0], WAS[1]] = [way.x[i], way.z[i]];
+      on += Math.hypot(way.x[i] - px, way.z[i] - pz);
+      const to = (on / long) * lay;
+      let part = Math.hypot(LAY.x[k] - LAY.x[k - 1], LAY.z[k] - LAY.z[k - 1]);
+      while (gone + part < to && k < ends) {
+        gone += part;
+        k++;
+        part = Math.hypot(LAY.x[k] - LAY.x[k - 1], LAY.z[k] - LAY.z[k - 1]);
+      }
+      const u = Math.min(1, (to - gone) / (part || 1));
+      const at = (a: Float32Array): number => a[k - 1] + (a[k] - a[k - 1]) * u;
+      way.x[i] += (at(LAY.x) - way.x[i]) * (1 - by);
+      way.z[i] += (at(LAY.z) - way.z[i]) * (1 - by);
+      way.up[i] += (at(LAY.up) - way.up[i]) * (1 - by);
+    }
+  }
+  for (let i = ends + 1; i < LAY.n; i++) addTo(way, LAY.x[i], LAY.z[i], LAY.up[i] * (1 - by));
+}
+const WAS: [number, number] = [0, 0];
+
+/** How long a way is, up to its point `to`: metres. */
+function lengthOf(way: Way, to: number): number {
+  let long = 0;
+  for (let i = 1; i <= to; i++) long += Math.hypot(way.x[i] - way.x[i - 1], way.z[i] - way.z[i - 1]);
+  return long || 1;
 }
 
 /** One picture on, and the way it all makes from the trunk's foot at (x, z). Whether there is more of it to come. */
@@ -90,11 +135,11 @@ export function wind(w: Winding, coil: Coil, t: Track, x: number, z: number, way
   w.speed += (Math.min(most, 0.8 + left * 5) - w.speed) * Math.min(1, dt / 0.1);
   if (w.wide > 0.8) w.at -= w.speed * dt;
   const [hx, hz] = heartOf(w, coil);
-  const r = coil.round * w.wide;
+  const r = coil.round;
   const cut = leaves(t, hx, hz, r + bendAt(w, coil, w.at) + 0.1, w.cut, Math.max(1, Math.round((winds.takes * dt) / SERPENT.gap)));
   w.cut = cut;
   w.out += wrap(Math.atan2(t.x[cut] - hx, t.z[cut] - hz) + w.off - w.out);
-  w.at = Math.min(w.at, w.out);
+  w.at = bendsAt(w, coil, w.at);
   const bend = bendAt(w, coil, w.at);
   // the trunk's foot, the span down to the coil, and the coil as far as it is laid
   way.n = 0;
@@ -106,11 +151,11 @@ export function wind(w: Winding, coil: Coil, t: Track, x: number, z: number, way
   const [c, s] = [Math.cos(w.off), Math.sin(w.off)];
   for (let i = 1; i < coil.first; i++) {
     const [dx, dz] = [coil.x[i], coil.z[i]];
-    addTo(way, x + (dx * c - dz * s + w.left - x) * w.wide, z + (dx * s + dz * c + w.ahead - z) * w.wide, 0);
+    addTo(way, dx * c - dz * s + w.left, dx * s + dz * c + w.ahead, 0);
   }
   const lift = winds.high * smooth(bend / winds.bend);
   const near = (off: number): number => 0.55 * lift * (1 - smooth((off * r) / winds.eases)); // (what lies next to the bend is taken up with it)
-  for (let a = coil.begins; a > w.at; a -= 0.14) put(a, r, (1 - w.wide) * 0.2 + near(a - w.at));
+  for (let a = coil.begins; a > w.at; a -= 0.14) put(a, r, near(a - w.at));
   put(w.at, r, near(0));
   // the bend
   if (bend > 0.05) {
@@ -123,6 +168,6 @@ export function wind(w: Winding, coil: Coil, t: Track, x: number, z: number, way
   // and what runs in outside of it, from where it lay
   for (let a = w.at; a < w.out; a += 0.16) put(a, r + bendAt(w, coil, a), near(a - w.at));
   put(w.out, r, 0);
-  wayBack(t, x, z, way, cut - 1);
-  return w.at > coil.ends + 0.02;
+  bow(way, t, x, z, cut, smooth(w.wide));
+  return w.at > coil.ends + 0.02 || w.wide < 1;
 }

@@ -274,12 +274,13 @@ export const DRAGS = {
 export const SERPENT = {
   gap: 0.12, // metres between the points of the track he goes
   corner: { rounds: 10, within: [1.0, 1.8] } as const, // how much the bend next to the trunk is let out as he goes off, and how many metres of him that takes in
-  wave: { long: 3.6, wide: 0.4 } as const, // the waves he goes in: from one to the next, and how far to each side
+  wave: { long: 3.6, wide: 0.4, over: 5 } as const, // the waves he goes in: from one to the next, how far to each side, and over how many points to both sides which way he goes there is seen
+  bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
   free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
   bears: 0.07, // and how high they are held
   eases: 14, // how quickly that span is drawn straight as he goes off another way, a second
   sinks: 0.008, // and how far below where it lies he may be drawn
-  drops: [0.12, 0.015] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and in what he does of himself
+  drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
   lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
   leaves: 0.02, // how far the trunk goes from the coil before the body is drawn out after it...
   stops: 0.12, // ...how slowly he goes, heights a second, that is to lay it round him again...
@@ -292,7 +293,10 @@ export const SERPENT = {
   bends: 9, // radians a second at the most of its way's own coming round that it goes along with at once: what leaps further is followed
   mends: 0.55, // ...how much of what the links before it have left it off his track it makes good at once...
   lashes: 120, // ...and one that a blow whips
+  whips: { takes: [0.03, 0.12, 0.15, 0.3] } as const, // seconds in which a lash takes him up as it strikes, and otherwise; how many before it strikes that is quick, and over how many more it is less so
   joins: [0.35, 0.4] as const, // how much of what such a one is off the place its blow has it at each link of it makes good, and no more than this of its own length
+  folds: [1.7, 0.15] as const, // radians two links of his are bent on each other at the most, or this much more than they are where he lies in his coil
+  folded: 2.0, // and radians that they may be for a moment, as one of them comes round
   fits: 5, // times over that the joints are set as far apart as his links are long
   over: 0.86, // of the two thicknesses, how high one part lies over another it crosses
   climbs: 30, // how quickly it is up there, radians a second
@@ -312,6 +316,7 @@ export const SERPENT = {
     apart: 0.03, // ...and how much further than the next one, of a step's time, it may be on its way
     over: 0.2, // seconds a step takes
     high: [0.014, 0.045] as const, // how high it goes, the least and the most
+    rears: 0.35, // but no more than this of the link that bears it: the short ones of his tail would stand on end
     air: 0.08, // seconds what is in the air takes to go to where its clip has it
     whips: 0.015, // and in a blow it strikes with
   },
@@ -319,7 +324,8 @@ export const SERPENT = {
     speed: 3.5, // how fast the bend goes round him, radians a second
     hurries: 1.6, // and how much faster as a blow comes
     turns: 0.3, // seconds the coil takes to come round after him
-    opens: 0.5, // seconds a loop takes to open about the trunk
+    opens: 0.8, // seconds a loop takes to open about the trunk
+    round: 3.6, // radians round it that are laid at once, at the most: where he lies off further round than that, it is the other way about, back from where the coil begins
     bend: 1.25, // how wide the bend is, metres
     grows: 1.2, // radians it goes in which it grows to that
     takes: 2.5, // metres a second of his track that are taken up as the loop widens to where they lie

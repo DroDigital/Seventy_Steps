@@ -35,12 +35,11 @@ export interface Track {
   n: number;
   x: Float32Array;
   z: Float32Array;
-  ox: Float32Array; // how far the wave puts the body off it there
-  oz: Float32Array;
+  off: Float32Array; // how far the wave puts the body off it there, square to the way it runs: metres, + to the right of one who goes along it
   s: Float32Array; // how far along it that is, metres
   gone: number; // metres it has been laid since it was last begun: the wave grows with them
 }
-export const createTrack = (): Track => ({ n: 0, x: new Float32Array(MOST), z: new Float32Array(MOST), ox: new Float32Array(MOST), oz: new Float32Array(MOST), s: new Float32Array(MOST), gone: 0 });
+export const createTrack = (): Track => ({ n: 0, x: new Float32Array(MOST), z: new Float32Array(MOST), off: new Float32Array(MOST), s: new Float32Array(MOST), gone: 0 });
 
 /** Where the points (x, z) are for a body that has gone on by (left, ahead) and turned by `yaw`. */
 export function carried(x: Float32Array, z: Float32Array, n: number, left: number, ahead: number, yaw: number): void {
@@ -54,7 +53,6 @@ export function carried(x: Float32Array, z: Float32Array, n: number, left: numbe
 
 export function carryTrack(t: Track, left: number, ahead: number, yaw: number): void {
   carried(t.x, t.z, t.n, left, ahead, yaw);
-  carried(t.ox, t.oz, t.n, 0, 0, yaw);
 }
 
 /** Begins the track anew along the joints (x, z), `count` of them from the trunk's foot out: as the body lies. */
@@ -66,7 +64,7 @@ export function beginTrack(t: Track, x: Float32Array, z: Float32Array, count: nu
     if (t.n) s += Math.hypot(px - t.x[t.n - 1], pz - t.z[t.n - 1]);
     t.x[t.n] = px;
     t.z[t.n] = pz;
-    t.ox[t.n] = t.oz[t.n] = 0;
+    t.off[t.n] = 0;
     t.s[t.n] = s;
     t.n++;
   };
@@ -110,21 +108,20 @@ export function layTrack(t: Track, x: number, z: number, long: number, dt: numbe
     t.s[t.n] = t.s[last] + SERPENT.gap;
     t.x[t.n] = t.x[last] + dx * by;
     t.z[t.n] = t.z[last] + dz * by;
-    const wide = SERPENT.wave.wide * smooth(t.gone / SERPENT.wave.long) * waveAt(t.s[t.n]);
-    t.ox[t.n] = (dz / far) * wide;
-    t.oz[t.n] = (-dx / far) * wide;
+    t.off[t.n] = SERPENT.wave.wide * smooth(t.gone / SERPENT.wave.long) * waveAt(t.s[t.n]);
     t.n++;
     [dx, dz] = [x - t.x[t.n - 1], z - t.z[t.n - 1]];
     far = Math.hypot(dx, dz);
   }
   ease(t, x, z, dt);
+  limber(t, x, z, dt);
   const front = t.s[t.n - 1] + far;
   while (t.n > 4 && front - t.s[1] > long + 2) dropOld(t, 1);
   while (front - t.s[0] < long && t.n < MOST) payOut(t);
 }
 
 function dropOld(t: Track, by: number): void {
-  for (const a of [t.x, t.z, t.ox, t.oz, t.s]) a.copyWithin(0, by, t.n);
+  for (const a of [t.x, t.z, t.off, t.s]) a.copyWithin(0, by, t.n);
   t.n -= by;
 }
 
@@ -133,13 +130,11 @@ function payOut(t: Track): void {
   const k = Math.min(t.n - 1, Math.round(0.6 / SERPENT.gap));
   const [dx, dz] = [t.x[0] - t.x[k], t.z[0] - t.z[k]];
   const far = Math.hypot(dx, dz) || 1;
-  for (const a of [t.x, t.z, t.ox, t.oz, t.s]) a.copyWithin(1, 0, t.n);
+  for (const a of [t.x, t.z, t.off, t.s]) a.copyWithin(1, 0, t.n);
   t.x[0] = t.x[1] + (dx / far) * SERPENT.gap;
   t.z[0] = t.z[1] + (dz / far) * SERPENT.gap;
   t.s[0] = t.s[1] - SERPENT.gap;
-  const wide = SERPENT.wave.wide * waveAt(t.s[0]);
-  t.ox[0] += ((-dz / far) * wide - t.ox[0]) * 0.2;
-  t.oz[0] += ((dx / far) * wide - t.oz[0]) * 0.2;
+  t.off[0] += (SERPENT.wave.wide * waveAt(t.s[0]) - t.off[0]) * 0.2;
   t.n++;
 }
 
@@ -161,6 +156,57 @@ function ease(t: Track, x: number, z: number, dt: number): void {
   }
 }
 
+/**
+ * Flesh as thick as his goes into no bend tighter than so far. Where he turns back upon himself the fore part of him, that is being laid
+ * yet, goes round in a loop: two places of it that are to both sides of a bend are held as far apart as they are across the tightest one,
+ * and none is drawn further from the next than it was laid. What lies further back than that stays where it lies.
+ */
+function limber(t: Track, x: number, z: number, dt: number): void {
+  const { round, over, within, rounds, opens } = SERPENT.bent;
+  const front = t.s[t.n - 1] + Math.hypot(x - t.x[t.n - 1], z - t.z[t.n - 1]);
+  const by = 1 - Math.exp(-dt * opens);
+  let from = t.n - 1;
+  while (from > 0 && front - t.s[from] < within) from--;
+  for (let again = 0; again < rounds; again++) {
+    for (const k of over) {
+      const least = 2 * round * Math.sin(Math.min(Math.PI / 2, (k * SERPENT.gap) / round));
+      for (let i = from + 1; i + k < t.n; i++) {
+        const [a, b] = [i - k, i + k];
+        if (a < 0) continue;
+        let [dx, dz] = [t.x[b] - t.x[a], t.z[b] - t.z[a]];
+        let far = Math.hypot(dx, dz);
+        if (far >= least) continue;
+        // (he goes round to the side he is bent to already)
+        const [ux, uz, vx, vz] = [t.x[i] - t.x[a], t.z[i] - t.z[a], t.x[b] - t.x[i], t.z[b] - t.z[i]];
+        const side = ux * vz - uz * vx >= 0 ? 1 : -1;
+        const [px, pz] = [ux - vx, uz - vz];
+        const deep = Math.hypot(px, pz) || 1;
+        const aside = (1 - far / (Math.hypot(ux, uz) + Math.hypot(vx, vz) || 1)) * 0.2 * least * side; // (the more, the straighter back it goes)
+        [dx, dz] = [dx - (pz / deep) * aside, dz + (px / deep) * aside];
+        far = Math.hypot(dx, dz) || 1;
+        const push = ((least - Math.min(least, far)) / far) * by;
+        const older = a > from ? 0.5 : 0;
+        t.x[a] -= dx * push * older;
+        t.z[a] -= dz * push * older;
+        t.x[b] += dx * push * (1 - older);
+        t.z[b] += dz * push * (1 - older);
+      }
+    }
+    for (let i = t.n - 1; i > from; i--) {
+      const [nx, nz, apart, own] = i === t.n - 1 ? [x, z, front - t.s[i], 1] : [t.x[i + 1], t.z[i + 1], t.s[i + 1] - t.s[i], 0.5];
+      const [dx, dz] = [nx - t.x[i], nz - t.z[i]];
+      const far = Math.hypot(dx, dz) || 1e-3;
+      if (far <= apart) continue;
+      const pull = ((far - apart) / far) * by;
+      t.x[i] += dx * pull * own;
+      t.z[i] += dz * pull * own;
+      if (own === 1) continue;
+      t.x[i + 1] -= dx * pull * 0.5;
+      t.z[i + 1] -= dz * pull * 0.5;
+    }
+  }
+}
+
 /** The way back along the track from the trunk's foot at (x, z), into `way`: from its `from`th point on (all of it). */
 export function wayBack(t: Track, x: number, z: number, way: Way, from = t.n - 1): void {
   const front = t.s[t.n - 1] + Math.hypot(x - t.x[t.n - 1], z - t.z[t.n - 1]);
@@ -168,7 +214,12 @@ export function wayBack(t: Track, x: number, z: number, way: Way, from = t.n - 1
     const back = front - t.s[i];
     const lies = down(back);
     const free = Math.min(1, back / (1.35 * SERPENT.free));
-    addTo(way, t.x[i] + t.ox[i] * lies, t.z[i] + t.oz[i] * lies, SERPENT.bears * 4 * free * (1 - free));
+    // the way the track runs there, seen over what lies next to it to both sides, and how much of that is straight: in a bend of the track itself there is no room for a wave
+    const [a, b] = [Math.max(0, i - SERPENT.wave.over), Math.min(t.n - 1, i + SERPENT.wave.over)];
+    const [dx, dz] = [t.x[b] - t.x[a], t.z[b] - t.z[a]];
+    const far = Math.hypot(dx, dz) || 1;
+    const wide = (t.off[i] * lies * smooth((far / Math.max(1e-3, t.s[b] - t.s[a]) - 0.6) / 0.35)) / far;
+    addTo(way, t.x[i] + dz * wide, t.z[i] - dx * wide, SERPENT.bears * 4 * free * (1 - free));
   }
 }
 

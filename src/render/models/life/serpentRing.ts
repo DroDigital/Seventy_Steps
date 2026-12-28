@@ -35,6 +35,7 @@ export const createRing = (count: number): Ring => ({
 export interface Coiling {
   x: Float32Array; // where its clip has each joint
   z: Float32Array;
+  links: Float32Array; // how long the link up to each joint is, metres
   raised: Float32Array; // how far its clip has that off the ground, 0 to 1
   hurry: number; // 0 to 1: how soon it has to be there (a blow is struck with it)
   whips: number; // 0 to 1: what is raised is a blow's, and goes as the clip has it
@@ -135,7 +136,7 @@ export function stepRing(r: Ring, c: Coiling, from: number, last: number, count:
     const far = Math.hypot(tx - r.x[i], tz - r.z[i]);
     if (r.at[i] < 0) {
       if (raised > 0.5) continue;
-      const lets = steps.stands * height * (1 - 0.6 * c.hurry);
+      const lets = (i > last ? steps.far : steps.stands) * height * (1 - 0.6 * c.hurry); // (the end of him trails after the rest, and is not laid down link by link)
       const [before, after] = [i > from ? r.at[i - 1] : 1, i + 1 < count ? r.at[i + 1] : -1];
       const next = Math.min(steps.next, (steps.apart * height) / far); // (the further they go the closer upon each other, or they would be heaped up)
       const turn = i === from || before > next || after > next || before < 0 && !waits(r, c, from, i, lets, cs, sn);
@@ -144,7 +145,7 @@ export function stepRing(r: Ring, c: Coiling, from: number, last: number, count:
       r.fromX[i] = r.x[i];
       r.fromZ[i] = r.z[i];
       r.over[i] = (steps.over * c.slow * (1 - 0.45 * c.hurry)) * Math.min(1.6, 0.8 + far / height);
-      r.high[i] = Math.min(steps.high[1], steps.high[0] + 0.3 * (far / height)) * height;
+      r.high[i] = Math.min(steps.rears * c.links[i], Math.min(steps.high[1], steps.high[0] + 0.3 * (far / height)) * height);
     }
     r.at[i] += dt / Math.max(0.05, r.over[i]);
     const u = Math.min(1, r.at[i]);
