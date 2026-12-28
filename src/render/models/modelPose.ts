@@ -6,6 +6,7 @@
  */
 
 import { motionOf } from '../../data/motion/bossMotion';
+import type { MotionTrail } from '../../data/motion/motionTypes';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
 import { SKIN_BONE } from '../shaders/skin';
@@ -164,9 +165,9 @@ export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !==
 
 /** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); its garments' cloth (modelDrape.ts); what of the body lies on the ground (lying.ts), and what of it the ground holds (dragged.ts). */
 export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
-export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: RegExp): ChainState => {
+export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail): ChainState => {
   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
-  const drags = trails ?? lies;
+  const drags = trails ?? (lies && { bones: lies });
   return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
 };
 

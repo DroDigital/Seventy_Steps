@@ -9,6 +9,7 @@
  */
 
 import { DRAGS } from '../../data/motion/motionTuning';
+import type { MotionTrail } from '../../data/motion/motionTypes';
 import { lyingOf, pointed, POINTS, type Turn } from './lying';
 import type { CreatureModel } from './modelFormat';
 
@@ -20,6 +21,7 @@ export interface Dragged {
   long: Float32Array; // how long that is, metres
   over: Float32Array; // how high over the ground its far end lies on it
   tall: number; // the body's height
+  lifts: number; // how high over the ground, metres, it is let go
   limp: boolean; // rags, that never lash of themselves
   x: Float32Array; // where the ground has that end, in the world
   z: Float32Array;
@@ -31,11 +33,11 @@ export interface Dragged {
   most: Float32Array; // ...and how far from there its end might be left, metres
 }
 
-export function draggedOf(model: CreatureModel, names: RegExp, limp: boolean): Dragged {
-  const { on, up, dir, long, over } = lyingOf(model, names);
+export function draggedOf(model: CreatureModel, { bones, lifts }: MotionTrail, limp: boolean): Dragged {
+  const { on, up, dir, long, over } = lyingOf(model, bones);
   const n = on.length;
   const [x, z, bent, goes, by, own, free, most] = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Float32Array(n));
-  return { on, up, dir, long, over, tall: model.height, limp, x, z, bent, goes, by, own, free, most };
+  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, most };
 }
 
 const TURN = Math.PI * 2;
@@ -74,7 +76,7 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, x: number
   const [toX, toZ] = [x + Math.sin(to) * reach, z + Math.cos(to) * reach];
   // how much of it the ground has
   const high = y + vy * long - floor - d.over[i] * scale;
-  const lies = (1 - smooth(high / (DRAGS.lifts * d.tall * scale))) * smooth((flat - DRAGS.steep[0]) / (DRAGS.steep[1] - DRAGS.steep[0]));
+  const lies = (1 - smooth(high / (d.lifts * scale))) * smooth((flat - DRAGS.steep[0]) / (DRAGS.steep[1] - DRAGS.steep[0]));
   let [offX, offZ] = [d.x[i] - toX, d.z[i] - toZ];
   const far = Math.hypot(offX, offZ);
   if (dt < 0 || reach < 1e-6 || far > DRAGS.lost * long) { // (drawn for the first time, or put elsewhere)

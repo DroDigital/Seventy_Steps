@@ -48,6 +48,7 @@ const seethes = (far: number, pace: number): Motion['waves'] => [
 export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'whorl', limbs: /^arm[LR][abc]$/ },
+  trails: { bones: /^stream\d[abc]$/, lifts: 0.2 }, // (it glides, for it is light and no thing; but what runs out of it over the ground is left behind, and drawn in after it)
   lean: { start: 0.8, pace: 10, most: 17 },
   hover: { far: 0.014, up: 0.014, every: 4.4 },
   waves: seethes(1, 1),

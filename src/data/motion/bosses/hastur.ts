@@ -13,7 +13,7 @@ export const MOTION: Motion = {
   lean: { start: 0.5, pace: 6.5, most: 12 },
   hover: { far: 0.007, up: 0.011, every: 5 },
   gaze: { chest: 0, yaw: 44, up: 10, down: 15, hz: 0.95 }, // (bowed further, the cowl shuts over the dark that looks out of it)
-  trails: /^(c\d\d3|s\d\d[4-7])$/, // (the train it draws over the ground)
+  trails: { bones: /^(c\d\d3|s\d\d[4-7])$/ }, // (the train it draws over the ground)
   waves: [{ bones: /^s\d\d[1-7]$/, deg: 0.7, every: 3.6, late: 0.12, deeper: 1.12, still: 0.4 }],
   late: { head: 1.6, fore: 1.6, hand: 2.8, digits: 4 },
   soft: [
