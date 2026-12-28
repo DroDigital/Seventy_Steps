@@ -8380,3 +8380,11 @@ What there is now is written in docs/SIDE_QUESTS.md (the quests, the doors, the 
 - Marsh's canvas first read as a slatted drum and the jade amulet as a black one: the canvas is wound anew (its sheets faced inward) and the jade is paler, and both
   read as what they are from beside and from near. From fifteen metres it is the flame over a thing that is seen; what lies under it was looked at from three metres and from one.
 - Trees, lamp posts and standing stones still pull the camera in as a wall does. They are thicker than a porch post, and a lens inside a trunk is worse.
+
+## 2026-12-28, nothing hangs over Azathoth's court (asked: "remove the recently implemented new prop over azathoths arena, it blocks the view on the black hole/star")
+
+- **What it was**: the vortex (`aza_vortex`, 2026-12-12), seven black arms seventy metres long and five shorter ones, wheeling 26 to 50 metres over the fight about a throat that hung to 17. Photographed first from the approach, the court's near side, the
+  fight and above: from the approach its arms and throat covered nearly the whole of the sky's black hole (`render/shaders/skyCosmos.ts` `hole`), and from the court's near side its jet and the sky over it.
+- **Taken out whole**, not thinned, lifted or made clear: its builder, its size and its place are gone. **Do not hang anything over this court again**: its sky is what is over it.
+- **Left as it was**: the seven arms on the ground (`aza_seams`, the spires, the drums), the dancers, the throne and its four flutes. Two of the flutes stand before the hole's lower half as seen from the middle of the fight, as thin posts; they were not what was asked about.
+- **Seen after, from the same views**: the hole, its ring, its disc and its jet are whole from the approach and from inside. No rule, collider or blow is touched (the vortex was walked under and had no solid).
