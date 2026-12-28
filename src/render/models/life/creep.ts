@@ -87,7 +87,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const [since, every, waits] = [new Float32Array(n).fill(9), new Float32Array(n), new Float32Array(n).fill(Infinity)];
   const stood = pulls ? pulls.legs.map((leg) => pulls.down[leg]) : null;
   const whole = !!pulls && !spec.pulled!.round; // it is heaved along as one
-  let drawn = 0; // how far the body has left them, the mean of them all, of what each would be let go at
+  let drawn = 0; // how far the body has left them, the mean of them all: through how much of their stand they are
   let poured = false; // it was being carried aside a picture ago
   const bears = spec.bears ? model.bones.map(() => 0) : null; // how far each bone goes after its foot: those that are named by so much, and what hangs on them as they do
   if (bears) model.bones.forEach((b, i) => (bears[i] = spec.bears!.find(({ bones }) => bones.test(b.name))?.by ?? (b.parent < 0 ? 0 : bears[b.parent])));

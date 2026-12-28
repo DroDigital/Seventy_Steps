@@ -19,7 +19,6 @@ import type { Pose } from '../modelPose';
 import { soleOf } from '../skinSole';
 import { createCarriage, layCarriage } from './carriage';
 import { createCasting, layCast } from './cast';
-import { createBorne } from './borne';
 import { createCreep, pullsOf } from './creep';
 import { lateness, sampleCurve } from './curve';
 import { layDrive } from './drive';
@@ -35,6 +34,7 @@ import { heldOf, holderOf, layHeld } from './held';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLegs } from './legs';
 import { mendClips, mendNext } from './mend';
+import { createOffFloor } from './offFloor';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { rigOf, underneath } from './rig';
@@ -164,7 +164,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const scale = size / model.height;
   const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
   const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
-  const bears = motion.sole?.clears && createBorne(model, motion.sole.clears);
+  const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   let slips = 0; // how far it is about a step aside

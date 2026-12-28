@@ -37,7 +37,7 @@ function endsOf({ lods }: CreatureModel, bone: number): Shape['ends'] {
 }
 
 /** Bears the shapes of `model` whose bones are called `names` up off the floor, on the pose about to be drawn, whose joints are in `stand`. */
-export function createBorne(model: CreatureModel, names: RegExp): (pose: Pose, stand: Stand) => void {
+export function createOffFloor(model: CreatureModel, names: RegExp): (pose: Pose, stand: Stand) => void {
   const { bones, height } = model;
   const by = new Map<string, number[]>();
   bones.forEach((b, i) => {

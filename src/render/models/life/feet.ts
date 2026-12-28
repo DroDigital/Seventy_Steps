@@ -287,7 +287,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
           lift = Math.max(0, (spec?.lift ?? FEET.lift) * long * 0.8 * Math.sin(Math.PI * u ** 0.8) - (sy - line.floor));
         }
         if (skim && !foot.down) [lift, tip] = [Math.max(0, skim.high[i] - (sy - line.floor)), skim.tip[i]];
-        if (loop) lift = Math.max(lift, line.floor + (foot.down ? 0 : FEET.clear * long * Math.sin(Math.PI * u)) - sy); // (no foot stands in the ground, nor is dragged through it)
+        if (loop) lift = Math.max(lift, line.floor + (foot.down ? 0 : (spec?.clear ?? FEET.clear) * long * Math.sin(Math.PI * u)) - sy); // (no foot stands in the ground, nor is dragged through it)
         const [X, Z] = [tx + foot.ex, tz + foot.ez];
         const turned = points - foot.faces + foot.turn;
         [foot.gx, foot.gz] = begun || dt <= 0 ? [0, 0] : [(X - wx) / dt, (Z - wz) / dt];

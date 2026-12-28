@@ -40,6 +40,7 @@ export interface MotionSteps {
   stride: readonly [short: number, long: number];
   lift?: number; // how high a foot is picked up for a step of its own, of the leg's length
   quick?: number; // how long such a step takes, against its size's
+  clear?: number; // how high a foot of its walk is kept off the ground at the least as it swings, of the leg's length: for one whose fingers or claws hang lower than what it treads on
   any?: boolean; // it has no front to go by: it goes any way alike, and never backward
 }
 
