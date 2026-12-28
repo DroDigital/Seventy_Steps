@@ -239,6 +239,18 @@ describe('a blow', () => {
     }
   });
 
+  it.each([['shoggoth', 'core'], ['shoggoth_boss', 'core']])('drives the mass of a %s over its foot, and that clings to the floor', (id, on) => {
+    const { l: { model }, ticks } = struck(id, on, 'front', 30, true);
+    const still = struck(id, null, 'front', 30).ticks;
+    const off = (name: string): number => { // how much further back than unstruck, at the furthest, of its height
+      const b = boneOf(model, name) * 3;
+      return Math.max(...ticks.map((t, k) => Math.hypot(t.p[b] - still[k].p[b], t.p[b + 2] - still[k].p[b + 2]))) / model.height;
+    };
+    const foot = Math.max(...['skirtF', 'skirtL', 'skirtR'].map(off));
+    expect(off(on)).toBeGreaterThan(0.1);
+    expect(foot).toBeLessThan(0.3 * off(on));
+  });
+
   it('starts a feeler of a shoggoth out of its side that was a bud there, and lets it sink in again', () => {
     const { l, ticks } = struck('shoggoth', 'podL1_1', 'left', 300);
     const well = struck('shoggoth', null, 'left', 300).ticks;

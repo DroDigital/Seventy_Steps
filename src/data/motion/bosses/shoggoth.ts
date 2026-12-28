@@ -83,7 +83,7 @@ export const MOTION: Motion = {
   hurt: { // nothing in it to break: the blade sinks in, the dent runs out round it in a ring, the far side swells as the near one caves, and it is long in coming to rest
     guard: 0, give: 1.3, draws: 1.25, pain: 0.6, clip: 0.4,
     knock: { far: 0.03, hz: 1.3, damp: 0.4 },
-    dent: { bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, push: 0.6, girth: 0.17, ball: 0.62, reach: 0.3, speed: 4, hz: 1.9, damp: 0.16, out: 0.12 },
+    dent: { bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, lies: /^skirt[FBLR]$/, push: 0.6, girth: 0.17, ball: 0.62, reach: 0.3, speed: 4, hz: 1.9, damp: 0.16, out: 0.12 },
     shrinks: [{ bones: /^pod[LR]\d_\d$/, by: 0.55, starts: 0.85 }], // (what was a bud in its side starts out of it as it is cut; a feeler that was out is drawn in)
     shy: [{ bones: /^pod[LR]\d_\d$/, deg: 17, reach: 0.5 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
     own: [

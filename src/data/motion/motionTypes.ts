@@ -251,6 +251,7 @@ export interface MotionDent {
   size?: number; // how tall what is dented is, against the whole body: it gives and quivers as a thing of that size does (1)
   out?: number; // how much of the push goes out from the place, and the rest the way the blow drove (.4; 1 of what `parts`)
   ball?: number; // each of them is a ball: pressed flat the way the blow went, and wide across it, by so much of its width; then round again (a globe, that cannot be flat: pressed small)
+  lies?: RegExp; // and those of them that lie on the ground: they cling to it, and the mass goes over them; a blow shoves them along it, and spreads them there, but a little (2026-12-28)
   parts?: boolean; // no steel finds anything in it: it opens about the blade, and closes again
   over?: boolean; // it lies over bones: what is under it answers as such a body does (no: all of it is flesh, and draws back from the blade)
 }
