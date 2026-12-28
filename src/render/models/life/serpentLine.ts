@@ -169,7 +169,7 @@ export function wayBack(t: Track, x: number, z: number, way: Way, from = t.n - 1
 export function walkWay(way: Way, long: ArrayLike<number>, count: number, x: Float32Array, z: Float32Array, up: Float32Array): void {
   let k = 1;
   let rest = 0; // how far on from the way's point k - 1 the joint before is
-  [x[0], z[0]] = [way.x[0], way.z[0]];
+  [x[0], z[0], up[0]] = [way.x[0], way.z[0], 0];
   for (let i = 1; i < count; i++) {
     rest += long[i - 1] * BENT;
     let part = Math.hypot(way.x[k] - way.x[k - 1], way.z[k] - way.z[k - 1]);

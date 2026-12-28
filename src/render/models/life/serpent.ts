@@ -70,6 +70,8 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
   const lies = Float32Array.from(line, (b) => still.p[b * 3 + 1]); // how high its middle is where it lies
   const [first, last] = [2, line.findIndex((b) => spec.coil.test(bones[b].name) && !line.some((o) => o > b && spec.coil.test(bones[o].name)))];
   for (let i = last + 1; i < count; i++) lies[i] = Math.min(lies[i], lies[last]);
+  const least = Float32Array.from(lies, (h, i) => (i > last ? (h * thick[i]) / (thick[last] || 1) : h) - SERPENT.sinks * height); // and no lower than this does it go...
+  const stands = still.p[line[0] * 3 + 1]; // ...as long as the trunk's foot is as high as he stands
   const coil: Coil = { x: Float32Array.from(line, (b) => still.p[b * 3]), z: Float32Array.from(line, (b) => still.p[b * 3 + 2]), first, last, heart: [0, 0], round: 0, begins: 0, ends: 0 };
   {
     let [x, z] = [0, 0];
@@ -87,6 +89,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
   const [awayX, awayZ] = [new Float32Array(count), new Float32Array(count)]; // what it was off that when he went over from one of the three to another
   const [heads, rounds] = [new Float32Array(count), new Float32Array(count)]; // which way each link lies, level, radians, and how fast that comes round
   let drawn = false; // he was drawn the picture before
+  const tall = new Float32Array(count); // how high his clips have each, evened
   const over = new Float32Array(count); // how far one is to be raised by what it lies across...
   const [high, climbs] = [new Float32Array(count), new Float32Array(count)]; // ...and how high it is over where its clip has it, all in all, and how fast that grows
   let taken = 1; // how much of that has been taken up
@@ -115,6 +118,14 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
       const [fx, fz] = [p[foot], p[foot + 2]];
       // where his clip has it all
       const move = now.clip !== null || now.whole;
+      const sunk = Math.min(0, p[foot + 1] - stands); // (he comes up out of the ground)
+      const [slowly, atOnce] = SERPENT.drops;
+      const drops = near(move ? atOnce : slowly + (atOnce - slowly) * smooth(4 * whips), dt);
+      for (let i = 1; i < count; i++) { // (from the coil to the track his clips go over into each other through the ground, in a moment)
+        const y = Math.max(p[line[i] * 3 + 1] - sunk, least[i]);
+        tall[i] = now.fresh ? y : tall[i] + (y - tall[i]) * drops;
+        p[line[i] * 3 + 1] = tall[i] + sunk;
+      }
       stood = now.goes ? 0 : stood + dt;
       const clip = smooth((stood - SERPENT.leftOver[0]) / SERPENT.leftOver[1]); // (his walk's clip has him stretched out behind, and goes over into the next)
       for (let i = 0; i < count; i++) {
@@ -126,9 +137,10 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         want.z[i] = cz + (p[b + 2] - cz) * clip;
         if (i) level[i - 1] = Math.sqrt(Math.max(0.02 * link[i - 1] ** 2, link[i - 1] ** 2 - (y - p[line[i - 1] * 3 + 1]) ** 2));
       }
-      const whipped = move && !now.dying && want.raised.some((r, i) => r > 0.5 && i <= last);
+      const shot = !!now.clip && !!spec.shoots?.test(now.clip.name);
+      const whipped = (move || whips > 0.5) && !shot && !now.dying && want.raised.some((r, i) => r > 0.5 && i <= last);
       hurry += ((move && now.soon < SERPENT.soon ? 1 : 0) - hurry) * near(0.1 * root, dt);
-      whips += ((whipped ? 1 : 0) - whips) * near(0.12 * root * (1 - 0.8 * now.strike), dt);
+      whips += ((whipped ? 1 : 0) - whips) * near(whipped ? 0.03 : 0.12 * root, dt);
       [want.hurry, want.whips] = [Math.max(hurry, now.strike), Math.max(whips, whipped ? now.strike : 0)];
       const along = dt > 0 ? Math.hypot(went.left, went.ahead) / dt : 0;
       speed += (along - speed) * near(0.05, dt);
@@ -151,8 +163,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         carried(ring.x, ring.z, count, left, ahead, yaw);
         carried(ring.fromX, ring.fromZ, count, left, ahead, yaw);
         const far = Math.hypot(ring.x[first] - want.x[first], ring.z[first] - want.z[first]);
-        const shoots = move && !!now.clip && !!spec.shoots?.test(now.clip.name) && speed > SERPENT.shoots * height;
-        if (!now.dying && (shoots || (now.goes && far > SERPENT.leaves * height))) {
+        if (!now.dying && (((shot || !move) && speed > SERPENT.shoots * height) || (now.goes && far > SERPENT.leaves * height))) {
           x[0] = fx;
           z[0] = fz;
           beginTrack(track, x, z, count);
@@ -191,13 +202,6 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
           wayBack(track, fx, fz, way);
         }
         walkWay(way, level, count, ring.x, ring.z, up);
-        if (want.whips > 0.01) { // what a blow raises leaves the line for where that has it
-          for (let i = first; i < count; i++) {
-            const share = want.raised[i] * want.whips;
-            ring.x[i] += (want.x[i] - ring.x[i]) * share;
-            ring.z[i] += (want.z[i] - ring.z[i]) * share;
-          }
-        }
       }
       // gone over to from what he was about before
       if (taken === 0) {
@@ -268,8 +272,20 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         const mends = does === 'goes' && i < last ? SERPENT.mends : 0;
         const [offX, offZ] = [(ring.x[i] - jx) * mends, (ring.z[i] - jz) * mends]; // (what those before it have left it off the line)
         let [vx, vy, vz] = [ring.x[i + 1] - ring.x[i] + offX, p[next + 1] + high[i + 1] - jy, ring.z[i + 1] - ring.z[i] + offZ];
-        const far = Math.hypot(vx, vy, vz) || 1;
-        [vx, vy, vz] = [vx / far, vy / far, vz / far];
+        const whips = want.raised[i + 1] * want.whips;
+        const far = Math.hypot(vx, vz) || 1;
+        vy = Math.min(0.99, Math.max(-0.99, vy / (link[i] || 1))); // (as high as it is to be, however far along it has come: else what hurries after would rear up)
+        const flat0 = Math.sqrt(1 - vy * vy) / far;
+        [vx, vy, vz] = [vx * flat0 * link[i], vy * link[i], vz * flat0 * link[i]];
+        if (whips > 0.01) { // (what a blow raises goes the way that has it, and link by link to where that has it)
+          const [ex, ey, ez] = [want.x[i] - jx, tall[i] - jy, want.z[i] - jz];
+          const mends = Math.min(SERPENT.joins[0], (SERPENT.joins[1] * link[i]) / Math.max(1e-3, Math.hypot(ex, ey, ez)));
+          vx += (want.x[i + 1] - want.x[i] + ex * mends - vx) * whips;
+          vy += (tall[i + 1] - tall[i] + ey * mends - vy) * whips;
+          vz += (want.z[i + 1] - want.z[i] + ez * mends - vz) * whips;
+        }
+        const whole = Math.hypot(vx, vy, vz) || 1;
+        [vx, vy, vz] = [vx / whole, vy / whole, vz / whole];
         const borne = i > last ? want.raised[i + 1] * (1 - want.whips) : 0; // (the end of him that he holds up goes with what bears it)
         if (borne) {
           [vx, vy, vz] = [vx + (ux - vx) * borne, vy + (uy - vy) * borne, vz + (uz - vz) * borne];
@@ -283,7 +299,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
           else {
             const [held, borneBy] = SERPENT.follows;
             const lies = held + (borneBy - held) * Math.min(1, up[i + 1] / (SERPENT.steps.high[1] * height));
-            const quick = lies + (SERPENT.lashes - lies) * want.raised[i + 1] * want.whips;
+            const quick = lies + (SERPENT.lashes - lies) * whips;
             const off = wrap(heads[i] - yaw - to);
             const by = (rounds[i] + quick * off) * dt;
             const e = Math.exp(-quick * dt);
@@ -292,15 +308,17 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
           }
           [vx, vz] = [Math.sin(heads[i]) * flat, Math.cos(heads[i]) * flat];
         }
-        const w = 1 + ux * vx + uy * vy + uz * vz;
-        if (w > 0.02) {
-          const [ax, ay, az] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
-          const n = 1 / Math.hypot(ax, ay, az, w);
-          product(q, r, ax * n, ay * n, az * n, w * n, q[r], q[r + 1], q[r + 2], q[r + 3]);
-        } else { // (it lies the very other way: round about the upright)
-          product(q, r, 0, 1, 0, 0, q[r], q[r + 1], q[r + 2], q[r + 3]);
-        }
-        if (flat * Math.hypot(ux, uz) > 0.15) turn += Math.atan2(ux * -vz + uz * vx, ux * vx + uz * vz);
+        // round about the upright first, and then up or down by the least: his belly stays under him, however far round it is
+        const level = Math.hypot(ux, uz);
+        const round = flat * level > 0.02 ? Math.atan2(ux * -vz + uz * vx, ux * vx + uz * vz) : 0;
+        const by = round * smooth((flat * level - 0.05) / 0.25); // (what stands up straight has no way it lies)
+        turn += by;
+        const [sb, cb] = [Math.sin(by), Math.cos(by)];
+        const [rx, ry, rz] = [ux * cb + uz * sb, uy, uz * cb - ux * sb];
+        const [ax, ay, az, aw] = [ry * vz - rz * vy, rz * vx - rx * vz, rx * vy - ry * vx, 1 + rx * vx + ry * vy + rz * vz];
+        const n = Math.hypot(ax, ay, az, aw);
+        product(q, r, 0, Math.sin(by / 2), 0, Math.cos(by / 2), q[r], q[r + 1], q[r + 2], q[r + 3]);
+        if (n > 1e-3) product(q, r, ax / n, ay / n, az / n, aw / n, q[r], q[r + 1], q[r + 2], q[r + 3]);
         faceOf(stand, b, aim[i * 3], aim[i * 3 + 1], aim[i * 3 + 2], V);
         [jx, jy, jz] = [jx + V[0] * link[i], jy + V[1] * link[i], jz + V[2] * link[i]];
         [x[i + 1], z[i + 1]] = [jx, jz];
@@ -328,8 +346,10 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
         const off = Math.hypot(ex - dx * u, ez - dz * u);
         if (off >= both) continue;
         const under = p[line[j] * 3 + 1] * (1 - u) + p[line[j + 1] * 3 + 1] * u + over[j];
-        most = Math.max(most, Math.sqrt(both * both - off * off) - (y - under));
+        const lying = 1 - Math.max(want.raised[j], want.raised[j + 1]); // (what is reared up over him is not gone over)
+        most = Math.max(most, (Math.sqrt(both * both - off * off) - (y - under)) * lying);
       }
+      if (!i) most = Math.min(most, SERPENT.rears * height);
       over[i] = most;
       const off = high[i] - most - up[i];
       const by = (climbs[i] + SERPENT.climbs * off) * dt;

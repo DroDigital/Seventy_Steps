@@ -277,6 +277,8 @@ export const SERPENT = {
   free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
   bears: 0.07, // and how high they are held
   eases: 14, // how quickly that span is drawn straight as he goes off another way, a second
+  sinks: 0.008, // and how far below where it lies he may be drawn
+  drops: [0.12, 0.015] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and in what he does of himself
   lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
   leaves: 0.02, // how far the trunk goes from the coil before the body is drawn out after it...
   stops: 0.12, // ...how slowly he goes, heights a second, that is to lay it round him again...
@@ -288,9 +290,11 @@ export const SERPENT = {
   follows: [45, 26] as const, // how quickly a link comes round to the way it is to lie, radians a second: on the ground, and as it is lifted over that...
   mends: 0.4, // ...how much of what the links before it have left it off his track it makes good at once...
   lashes: 120, // ...and one that a blow whips
+  joins: [0.35, 0.4] as const, // how much of what such a one is off the place its blow has it at each link of it makes good, and no more than this of its own length
   fits: 5, // times over that the joints are set as far apart as his links are long
   over: 0.86, // of the two thicknesses, how high one part lies over another it crosses
   climbs: 30, // how quickly it is up there, radians a second
+  rears: 0.12, // and how far the trunk is raised at the most by what of him it goes over
   spins: { // the coil running round along its own curve
     stands: 0.4, // radians he may be turned before it begins to
     hurries: 0.05, // and as a blow comes that is struck with it
