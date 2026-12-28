@@ -224,7 +224,7 @@ export const MOTION: Motion = {
         ...beat(13, 2.5, 0.1, 1),
       ] },
       { at: /^feelers$/, over: 1.1, does: [ // they are whipped away from it with the head, writhing, and one nipper is brought to them
-        { bones: /^head$/, turn: [-11, 4, 7], to: 0.7, hold: 0.25 },
+        { bones: /^head$/, turn: [-11, 4, 7], along: true, to: 0.7, hold: 0.25 },
         { bones: /^thorax$/, turn: [-7, 0, 4], to: 0.75, hold: 0.25 },
         { bones: FEELERS, turn: [-24, 8, 10], beats: 3, side: 'pair', hold: 0.3, late: 0.05 },
         { bones: /^legA[LR]1$/, turn: [-46, -22, -6], from: 0.08, to: 0.9, hold: 0.3 },
