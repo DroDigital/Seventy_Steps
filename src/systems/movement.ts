@@ -21,6 +21,7 @@ import { fallStep, grounded, heldAt } from './drops';
 import { stopAtRock } from './rockWall';
 import { hasStance, stancePush } from './stance';
 import { feelRoom, giveWay } from './squeeze';
+import { stepPlaced } from './placed';
 
 export function movementSystem(g: Game, dt: number): void {
   const { transform, body, mover, actor, shove } = g.ecs.c;
@@ -74,8 +75,8 @@ export function movementSystem(g: Game, dt: number): void {
     }
     const s = shove.get(id);
     if (s) {
-      tr.pos.x += s.x;
-      tr.pos.z += s.z;
+      if (!b.placed) tr.pos.x += s.x;
+      if (!b.placed) tr.pos.z += s.z;
       if (--s.frames <= 0) shove.delete(id);
     }
     const jumped = Math.hypot(tr.pos.x - wasX, tr.pos.z - wasZ) > 3; // set down elsewhere (a teleport): not a step off a ledge
@@ -90,6 +91,7 @@ export function movementSystem(g: Game, dt: number): void {
     const landing = x === tr.pos.x && z === tr.pos.z ? floor : g.world.ground(tr.pos.x, tr.pos.z);
     tr.pos.y = jumped ? landing : fallStep(g, id, wasY, tr.pos, dt, landing); // ...and falls to the floor below (drops.ts)
     if (b.squeeze) feelRoom(g.world, b, tr.pos, tr.yaw, dt);
+    if (b.placed) stepPlaced(g, id, b, tr, dt);
   }
   const rider = transform.get(g.player.id)!;
   const { x, z } = rider.pos;
@@ -105,7 +107,7 @@ export function movementSystem(g: Game, dt: number): void {
 /** What a body weighs in a shove (round 24): by its footprint, so a colossus is not pushed about at half the pace of the man who bumps it. */
 const mass = (radius: number): number => Math.max(radius, 0.3) ** 2;
 
-/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move. A colossus with a model keeps the other off its legs only (stance.ts). */
+/** Pushes overlapping bodies apart, each by the share the other weighs; fixed bodies never move, nor one that cannot walk (2026-12-28, placed.ts: a window, a growth in the earth, a man in his chair). A colossus with a model keeps the other off its legs only (stance.ts). */
 function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
   // Keep the original pair order and live positions: resolving one overlap can create another.
@@ -113,7 +115,7 @@ function separate(g: Game): void {
   for (const [id, b] of body) {
     const tr = transform.get(id);
     if (!tr || isAbsent(g, id)) continue;
-    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
+    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || !!b.placed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   for (let i = 0; i < bodies.length; i++) {
     const ba = bodies[i];

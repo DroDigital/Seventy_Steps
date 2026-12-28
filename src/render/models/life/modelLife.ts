@@ -33,6 +33,7 @@ import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layTh
 import { createLegs } from './legs';
 import { mendClips, mendNext } from './mend';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
+import { createPlace, type InPlace } from './place';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { rigOf, underneath } from './rig';
 import { createSlip, laySlip, laySpring, stepSlip, stillSlip } from './slip';
@@ -69,6 +70,7 @@ export interface Lived {
   went: Went | null; // null: it was put somewhere else
   quarry: Quarry | null;
   stage: number; // the phase of its fight whose clips it plays, from nought
+  placed?: InPlace; // of one that cannot walk: how it stands in its place, where the simulation keeps that
 }
 
 export interface Life {
@@ -148,6 +150,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const heft = createHeft();
   const casting = createCasting();
   const adds = motion.adds ? addsOf(model, motion.adds) : null;
+  const place = motion.place ? createPlace(model, motion.place, size) : null; // it cannot walk, and what of it is part of the place stays where it is
   const things = motion.holds ? heldOf(model, rig, motion.holds) : null;
   const look = createLook(seed);
   const lungs = createLungs(seed);
@@ -277,9 +280,10 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
     treads: !!feet,
     sets: (foot) => !!feet && rig.legs.some((l) => l.foot === foot),
     landed(tell) {
+      place?.knocks.forEach(tell);
       if (feet) for (const i of feet.landed) tell(rig.legs[i].foot);
     },
-    lay(pose, { time, dt, went, quarry, stage }, now) {
+    lay(pose, { time, dt, went, quarry, stage, placed }, now) {
       mendNext(model);
       const fresh = time - drawnAt > 0.25 || !went;
       const gone = went ?? IDLE;
@@ -293,6 +297,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         surges += ((now.clip ? 0 : 1) - surges) * near((now.clip ? 0.06 : 0.2) * root, dt);
         turnSurge(pose, surge, surged, surges * (1 - strike));
       }
+      const strikesAt = now.clip && now.strikes ? now.cast?.from ?? now.clip.markers.hit0?.[0] ?? -1 : -1;
+      place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
       solveStand(model, pose, clipStand);
       if (fresh) {
         [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
@@ -406,14 +412,18 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
 
       // and the whole laid, from its root down
+      place?.rock(lay, posture.move, clipStand);
+      place?.haul(lay, now.dying);
       const swing = (alive * within + (1 - alive) * HOLD.limp) * (1 - strike * (1 - STRIKE.soft)); // (what hangs from one that falls dead still follows it down)
       for (let i = 0; i < n; i++) {
         if (i === rig.hips) carryBone(model, pose, stand, i, posture.move[0], posture.move[1], posture.move[2]);
         solveBone(model, pose, stand, i);
+        place?.apart(pose, stand, i);
         swingOn(softs, stand, i, lay, gone, dt, swing, height / PACE.man);
         layOn(model, pose, stand, i, lay);
       }
       legs?.lay(pose, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
+      place?.hold(pose, stand, hurt.live ? clipStand : null);
       keepSwing(softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer);
       if (things) layHeld(things, model, pose, clipStand, stand);

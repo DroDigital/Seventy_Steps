@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CLIP_SOUNDS } from '../src/data/creatureFoley';
+import { motionOf } from '../src/data/motion/bossMotion';
 import { DEATHS } from '../src/data/bossDeaths';
 import { arrivalOf } from '../src/data/cutscenesMore';
 import { getEntity } from '../src/data/registry';
@@ -153,8 +154,10 @@ describe('what is seen and heard of it', () => {
     expect(clip('arrive').frames / 60).toBeLessThan(seconds); // (it is over before the scene is)
   });
 
-  it('every sound marked in a clip is one it has, and each it has is heard', () => {
+  it('every sound marked in a clip, or told as it is set down on its corners, is one it has, and each it has is heard', () => {
     const marked = new Set([...model.clips.values()].flatMap((c) => Object.keys(c.markers).filter((k) => k.startsWith(SOUND_MARK)).map((k) => k.slice(SOUND_MARK.length))));
+    const { walks, stands } = motionOf(ID)!.place!; // (2026-12-28: it is walked round, and rocked)
+    for (const knock of [walks!.knock, stands!.knock!]) marked.add(knock.slice(SOUND_MARK.length));
     expect([...marked].sort()).toEqual(Object.keys(CLIP_SOUNDS[ID]).sort());
   });
 });

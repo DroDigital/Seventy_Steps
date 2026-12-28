@@ -5,6 +5,8 @@
  * number given for a body is that body's own, and what it does not say is its kind's (motionKinds.ts).
  */
 
+import type { MotionPlace } from './placeTypes';
+
 /** The bones that matter to how a body moves, by name. A side is `L` or `R`, written `*` in a limb's names. */
 export interface MotionRig {
   hips?: string; // what the legs and the trunk hang from
@@ -304,6 +306,8 @@ export interface Motion {
   trembles?: RegExp;
   /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
   lies?: RegExp;
+  /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
+  place?: MotionPlace;
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */

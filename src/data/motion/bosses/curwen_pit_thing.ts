@@ -8,6 +8,10 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   rig: { hips: 'hulk', trunk: [], head: 'crown', limbs: /^(long[A-E]|hand[ABC]|stump)$/ },
   steps: null,
+  place: { // it was thrown down a well: the brick round the mouth of that is not its own, and it comes round in it by its arms
+    lies: /^root$/,
+    grips: { hauls: 'hulk', knock: 'snd_hand', hands: [{ limb: ['handA', 'handB', 'handC'], gives: [38, 2] }, { limb: ['longA', 'longB', 'longC'], gives: [38, 4] }] },
+  },
   gaze: { chest: 0, yaw: 52, up: 46, down: 14, hz: 0.8 },
   drive: { back: 0.02, down: 0.05, pitch: 6, twist: 0 },
   waves: [
