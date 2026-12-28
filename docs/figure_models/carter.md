@@ -27,3 +27,5 @@ The visual details beyond the passages above are invented, drawn from [the game�
 Tripo Studio HD · Take 4 · [Game asset](../../public/people/carter.s7m)
 
 Generation `01a26b58-fc7e-78c4-838c-7e209d9401cb` · Model `01a26b59-f478-789f-9b22-12a389542a6e`
+
+He wears the picture made with it, mended in one place ([mend.py](../../tools/people/mend.py), 2026-12-28): his hair, which the generator drew in the plum of his waistcoat, is the dark hair the prompt asks for. Only its tint was changed.

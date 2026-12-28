@@ -7,11 +7,13 @@ and clips in this repository. Tripo supplied no skeleton and no clip, and no mod
 they hold and carry is built by the game's own code.
 
 **Their pictures** (`textures/`), since 2026-12-28, are the very ones the Studio made with the bodies, 2048 × 2048, not baked and not
-painted over. Twelve are the downloaded bytes; Nathaniel Wingate Peaslee's, Kuranes's and the investigator's are mended in one fault each
-(`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears low on its back and sides, is drawn on (9.5 % of
-the picture); a fold of Kuranes's robe drawn black is closed (0.2 %); the investigator's boots and belt, brown in front and grey behind,
-are one brown leather (9.4 %, the tint alone). What the generator did not make of the investigator (gloves, linings, strap, satchel,
-holster, brass and iron) is painted by `tools/player/body/surface.py`, from the colours of that same picture.
+painted over. Eleven are the downloaded bytes; Nathaniel Wingate Peaslee's, Kuranes's, Randolph Carter's and the investigator's are
+mended in one fault each (`tools/people/mend.py`): the weave of Nathaniel's coat, which ran out in pale smears on its back and sides, is
+drawn on (10.7 % of the picture); a fold of Kuranes's robe drawn black is closed (0.3 %); Carter's hair, drawn plum, is near-black brown
+(1.1 %, the tint alone); the investigator's boots and belt, brown in front and grey behind, are one brown leather (9.4 %, the tint
+alone). `nathaniel_laid.jpg` and `carter_laid.jpg` hold the same colours once more for the hundredth of those two bodies that wears them
+wrongly in the generator's own layout. What the generator did not make of the investigator (gloves, linings, strap, satchel, holster, brass and iron) is painted by
+`tools/player/body/surface.py`, from the colours of that same picture.
 
 | files | who | Tripo task | Tripo model |
 |---|---|---|---|
@@ -25,8 +27,8 @@ holster, brass and iron) is painted by `tools/player/body/surface.py`, from the 
 | `willett.s7m`, `textures/willett.jpg` | Marinus Willett | 01a26b58-155b-7a03-8366-3c072ae4adf1 | 01a26b59-0b25-71f8-bc4c-5314dbd20136 |
 | `curtis.s7m`, `textures/curtis.jpg` | Curtis Whateley | 01a26b55-ba3c-7dc9-8036-4db8fd177af1 | 01a26b56-9996-7a31-9495-341ec87a8ef1 |
 | `dyer.s7m`, `textures/dyer.jpg` | William Dyer | 01a26b57-bbb2-7688-aa62-eeac7387bf69 | 01a26b58-9eab-7ef6-9fff-13a8e6293695 |
-| `nathaniel.s7m`, `textures/nathaniel.jpg` | Nathaniel Wingate Peaslee | 01a26b53-e38a-78e4-93d4-e2d893ccc845 | 01a26b54-ce4b-7e21-9498-fbc4fa5abb9a |
+| `nathaniel.s7m`, `textures/nathaniel.jpg`, `textures/nathaniel_laid.jpg` | Nathaniel Wingate Peaslee | 01a26b53-e38a-78e4-93d4-e2d893ccc845 | 01a26b54-ce4b-7e21-9498-fbc4fa5abb9a |
 | `zamacona.s7m`, `textures/zamacona.jpg` | Pánfilo de Zamacona | 01a26b56-8a2d-7000-8676-8b1e49c1ce26 | 01a26b57-65c2-7779-9e5a-f7928647a698 |
 | `johansen.s7m`, `textures/johansen.jpg` | Gustaf Johansen | 01a26b50-d55e-7304-88db-4e066fc15245 | 01a26b51-e3af-77d7-a4e6-6d1900a43576 |
 | `akeley.s7m`, `textures/akeley.jpg` | Henry Wentworth Akeley | 01a26b54-3634-7072-8455-df89a6c0bfb4 | 01a26b55-4e7b-7451-abeb-52616d3c9bdc |
-| `carter.s7m`, `textures/carter.jpg` | Randolph Carter | 01a26b58-fc7e-78c4-838c-7e209d9401cb | 01a26b59-f478-789f-9b22-12a389542a6e |
+| `carter.s7m`, `textures/carter.jpg`, `textures/carter_laid.jpg` | Randolph Carter | 01a26b58-fc7e-78c4-838c-7e209d9401cb | 01a26b59-f478-789f-9b22-12a389542a6e |

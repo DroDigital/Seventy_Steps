@@ -1,9 +1,8 @@
 """
 What is mended of the picture a generator made for a person before they wear it (dress.py, tools/player/body/dressed.py). Every picture is worn as it came,
-byte for byte, but for three with a fault of the generator's own that anyone would see: the weave of Nathaniel's coat runs out low on its back and its sides and
-leaves pale smears, Kuranes's robe has a fold drawn black, and the investigator's boots are brown leather in front
-and grey behind, his belt nearly the grey of his coat. It is done on the picture
-itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
+byte for byte, but for four with a fault of the generator's own that anyone would see: the weave of Nathaniel's coat runs out on its back and its sides and
+leaves pale smears, Kuranes's robe has a fold drawn black, Carter's hair is plum, and the investigator's boots are brown leather in front and grey behind, his
+belt nearly the grey of his coat. It is done on the picture itself, at its full size, and only there (docs/FIGURE_MODELS.md; public/people/CREDITS.md names them).
 
     python3 -I tools/people/mend.py <name> [...] [--show out.png]      the body from behind and from the side, as the generator drew it and as it is mended
 """
@@ -19,30 +18,42 @@ sys.path[:0] = [str(HERE), str(HERE.parent / 'creatures')]
 
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
-from scipy.ndimage import gaussian_filter  # noqa: E402
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
 from wear_anew import raster  # noqa: E402
 from wear_retouch import lab, ramp, shown  # noqa: E402
 
 LIGHT = np.array([0.299, 0.587, 0.114])
+MARGIN = 28  # texels a mend goes on past the edges of the picture's islands: the game's body is cut along them, and shows some of what lies beyond
 
 
 class Page:
-    """A generated body's picture, and where on the body each of its texels lies (`at`, by the body's height) and faces (`way`)."""
+    """A generated body's picture, and where on the body each of its texels lies (`at`, by the body's height) and faces (`way`). Those just past the edge of an island
+    (`on`, but not `body`) lie where the skin would, went it on there."""
 
     def __init__(self, P, T, UV, tex):
         self.rgb = np.asarray(tex, np.float32)
         h, w = self.rgb.shape[:2]
         self.tri, share = raster(np.stack([UV[..., 0] * w, (1 - UV[..., 1]) * h], -1), (w, h))
-        self.on = self.tri >= 0
+        self.body = self.tri >= 0
         P = P / P[:, 1].max()
         corners = P[T]
         n = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
         self.at = np.full((h, w, 3), np.nan, np.float32)
         self.way = np.zeros((h, w, 3), np.float32)
-        self.at[self.on] = np.einsum('nk,nkd->nd', share[self.on], corners[self.tri[self.on]])
-        self.way[self.on] = (n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12))[self.tri[self.on]]
+        self.at[self.body] = np.einsum('nk,nkd->nd', share[self.body], corners[self.tri[self.body]])
+        self.way[self.body] = (n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12))[self.tri[self.body]]
+        far, near = distance_transform_edt(~self.body, return_indices=True)
+        self.on = far <= MARGIN
+        past = np.argwhere(self.on & ~self.body)
+        edge = near[:, past[:, 0], past[:, 1]].T
+        within = np.clip(2 * edge - past, 0, [h - 1, w - 1])  # (as far within the edge as this one lies past it)
+        there = self.body[within[:, 0], within[:, 1]]
+        at = self.at[edge[:, 0], edge[:, 1]]
+        at[there] = 2 * at[there] - self.at[within[there, 0], within[there, 1]]
+        self.at[past[:, 0], past[:, 1]] = at
+        self.way[past[:, 0], past[:, 1]] = self.way[edge[:, 0], edge[:, 1]]
 
     def even(self, v, sigma):
         """A value evened over the texels about each, those off the body left out of it."""
@@ -91,6 +102,28 @@ def tinted(p, of, share, tint, light):
     p.rgb[of] = shown(ok + (want - ok) * share[:, None])
 
 
+# The opening of Nathaniel's coat, where what he wears under it is seen: from which x to which, by the height (all by his own height).
+OPENING = np.array([[0.20, -0.064, 0.067], [0.28, -0.062, 0.065], [0.46, -0.054, 0.062], [0.52, -0.047, 0.058], [0.60, -0.039, 0.055], [0.72, -0.035, 0.050], [0.83, -0.033, 0.046]])
+
+
+def coat(p):
+    """The outside of Nathaniel's coat, but for its sleeves: which texels are on it, and how far round it each lies from the middle of his back, along the cloth."""
+    x, y, z = np.moveaxis(np.where(p.on[..., None], p.at, 0), -1, 0)
+    round_, out = np.arctan2(x, -z), np.hypot(x, z)
+    row, way = np.clip((y * 200).astype(int), 0, 200), np.clip(((round_ + np.pi) * 90 / np.pi).astype(int), 0, 179)
+    here = p.body & (y > 0.24) & (y < 0.84) & ((y < 0.70) | (np.abs(x) < 0.14))
+    most = np.zeros((201, 180))
+    np.maximum.at(most, (row[here], way[here]), out[here])  # (how far out the cloth goes: within it are its lining and his legs)
+    left, right = (np.interp(y, OPENING[:, 0], OPENING[:, k]) for k in (1, 2))
+    on = p.on & (y > 0.27) & (y < 0.83) & ((y < 0.70) | (np.abs(x) < 0.14)) & (out > 0.9 * most[row, way]) & ~((z > 0.02) & (x > left) & (x < right))
+    r = gaussian_filter(most[48:168], (6, 2), mode=('nearest', 'wrap'))
+    step = np.hypot(r, np.gradient(np.pad(r, ((0, 0), (1, 1)), 'wrap'), np.pi / 90, axis=1)[:, 1:-1]) * np.pi / 90
+    along = np.cumsum(step, 1) - step / 2
+    along -= along[:, 89:91].mean(1, keepdims=True)
+    turn = (round_ + np.pi) * 90 / np.pi - 0.5
+    return on, map_coordinates(along, [np.clip(y * 200 - 48.5, 0, 119), np.clip(turn, 0, 179)], order=1, mode='nearest')
+
+
 def woven(p):
     """Nathaniel's coat where its weave runs out: that of his back above, laid on again from there, as pale and as coarse as the cloth about each place."""
     y = p.at[..., 1]
@@ -98,14 +131,14 @@ def woven(p):
     plain = p.even(light, 8)
     much = np.sqrt(p.even((light - p.even(light, 3)) ** 2, 6))
     weft = much / np.maximum(plain, 0.02)  # (how strongly the weave is drawn there)
-    grey = p.even(p.rgb.max(-1) - p.rgb.min(-1), 8) / 255
-    coat = p.on & (np.abs(p.at[..., 0]) < 0.14) & (y > 0.27) & (y < 0.83) & (plain > 0.13) & (plain < 0.60) & (grey < 0.09)
+    on, along = coat(p)
+    on &= plain > 0.13
     lost = np.zeros(p.on.shape, np.float32)
-    lost[coat] = 1 - ramp(0.07, 0.15, weft[coat])
-    lost = np.where(coat, np.clip(p.even(lost, 6) * 1.3, 0, 1), 0)
+    lost[on] = 1 - ramp(0.09, 0.17, weft[on])
+    lost = np.where(on, np.clip(p.even(lost, 7) * 1.7, 0, 1), 0)
     # the clean of his back, as a cloth of its own: a grid as fine as the picture's grain
-    per = 1.0 / np.median(np.linalg.norm(np.diff(p.at, axis=1)[p.on[:, 1:] & p.on[:, :-1]], axis=1))  # (texels to his height)
-    back = p.on & (p.way[..., 2] < -0.75) & (np.abs(p.at[..., 0]) < 0.075) & (y > 0.545) & (y < 0.70) & (much > 0.02)
+    per = 1.0 / np.median(np.linalg.norm(np.diff(p.at, axis=1)[p.body[:, 1:] & p.body[:, :-1]], axis=1))  # (texels to his height)
+    back = p.body & (p.way[..., 2] < -0.75) & (np.abs(p.at[..., 0]) < 0.075) & (y > 0.545) & (y < 0.70) & (much > 0.02)
     xs, ys = np.arange(-0.068, 0.068, 1 / per), np.arange(0.553, 0.692, 1 / per)
     grid = np.stack(np.meshgrid(xs, ys), -1)
     near = cKDTree(p.at[back][:, :2]).query(grid.reshape(-1, 2), workers=-1)[1]
@@ -114,12 +147,10 @@ def woven(p):
     cloth = np.clip(cloth / cloth.std(), -2.4, 2.8)
     turn = lambda v, n: np.abs(np.mod(v, 2 * (n - 1)) - (n - 1)).astype(int)  # (past its edge it runs back)
     of = np.argwhere(lost > 0.004)
-    at, way = p.at[of[:, 0], of[:, 1]], p.way[of[:, 0], of[:, 1]]
-    around = np.arctan2(at[:, 0], -at[:, 2]) * 0.095  # (along the cloth, from the middle of his back)
-    side = np.where(np.abs(way[:, 0]) > np.abs(way[:, 2]), 0.02, 0.0)
-    weave = cloth[turn((at[:, 1] + side) * per, len(ys)), turn(around * per, len(xs))]
+    at = p.at[of[:, 0], of[:, 1]]
+    weave = cloth[turn(at[:, 1] * per, len(ys)), turn(along[of[:, 0], of[:, 1]] * per, len(xs))]
     # and its colour and how strongly it is drawn: as the coat has them round about, the nearer the more
-    good = np.argwhere(coat & (lost < 0.03))
+    good = np.argwhere(on & p.body & (lost < 0.03))
     good = good[np.random.default_rng(3).choice(len(good), min(len(good), 40000), replace=False)]
     far, which = cKDTree(p.at[good[:, 0], good[:, 1]]).query(at[::7], k=400, workers=-1)
     weight = 1 / (far + 0.004) ** 2.5
@@ -128,6 +159,19 @@ def woven(p):
     tone, weave = have[:, :3], 1 + weave * have[:, 3]
     share = lost[of[:, 0], of[:, 1]][:, None]
     p.rgb[of[:, 0], of[:, 1]] = np.clip(p.rgb[of[:, 0], of[:, 1]] * (1 - share) + tone * weave[:, None] * share, 0, 255)
+
+
+# Carter's hair, as its tint against its light (Oklab's a and b over its L): the brown of near-black hair.
+HAIR = np.array([0.036, 0.064])
+
+
+def combed(p):
+    """Carter's hair, which the generator drew plum: near-black brown. Only its tint is changed: every lock and light on it stays."""
+    y = p.at[..., 1]
+    of = p.on & (y > 0.86) & (y < 0.94) & (np.abs(p.at[..., 0]) < 0.07)
+    ok = lab(p.rgb[of])
+    hue = np.degrees(np.arctan2(ok[:, 2], ok[:, 1]))  # (0 rose, -45 violet; his skin and its shadows are from 40 on)
+    tinted(p, of, ramp(38, 24, hue) * ramp(-110, -80, hue) * ramp(0.46, 0.40, ok[:, 0]), HAIR, 1.0)
 
 
 def closed(p):
@@ -144,7 +188,7 @@ def closed(p):
     p.rgb[of[:, 0], of[:, 1]] = np.clip(p.rgb[of[:, 0], of[:, 1]] * (1 + (lift - 1) * share)[:, None], 0, 255)
 
 
-MENDED = {'investigator': leathers, 'nathaniel': woven, 'kuranes': closed}
+MENDED = {'investigator': leathers, 'nathaniel': woven, 'kuranes': closed, 'carter': combed}
 
 
 def mended(name, P, T, UV, tex, picture):
@@ -157,7 +201,7 @@ def mended(name, P, T, UV, tex, picture):
     changed = np.abs(p.rgb - was).max(-1) > 1
     out = io.BytesIO()
     Image.fromarray(np.clip(np.round(p.rgb), 0, 255).astype(np.uint8)).save(out, 'JPEG', quality=95, subsampling=0, optimize=True)
-    print(f'{name}: mended, {100 * changed.sum() / p.on.sum():.1f}% of the picture', flush=True)
+    print(f'{name}: mended, {100 * changed[p.body].mean():.1f}% of the picture', flush=True)
     return out.getvalue()
 
 

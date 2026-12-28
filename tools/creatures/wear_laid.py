@@ -9,12 +9,14 @@ from __future__ import annotations
 import numpy as np
 from scipy.spatial import cKDTree
 
+import mesh_ops
 import tripo
 import wear_retouch
 from wear_source import Carried, Source
 
 MANY = 40000  # points of an original its place on the creature is told by
 SMALL = 1e-4  # of an original's height: a step along it, to see which way a place on it faces once it is laid
+CUT = 1.5  # grains of the field a piece was cut in: so far past the cut a place of its original is still of what was left of it
 
 _originals = {}
 
@@ -37,9 +39,10 @@ def spots(source, many=MANY, keep=None):
     return source.mid[who].astype(float), source.N[who].astype(float)
 
 
-def laid_by(source, place, many=MANY, keep=None):
-    """An original laid by a function of its points as generated: (points) -> where they stand on the creature."""
-    P, N = spots(source, many, keep)
+def laid_by(source, place, many=MANY, keep=None, on=None):
+    """An original laid by a function of its points as generated: (points) -> where they stand on the creature. `on`: the places it is told by, and the ways
+    they face, where they are not simply all over it."""
+    P, N = on or spots(source, many, keep)
     e = SMALL * float(np.ptp(source.mid[:, 1]))
     a = np.cross(N, np.where(np.abs(N[:, :1]) < 0.7, [[1.0, 0.0, 0.0]], [[0.0, 1.0, 0.0]]))
     a /= np.linalg.norm(a, axis=1, keepdims=True)
@@ -52,14 +55,26 @@ def laid_by(source, place, many=MANY, keep=None):
     return Carried(source, L[fine], ways[fine], P[fine], N[fine])
 
 
+def _cut(pieces, kind):
+    """What is left of the original of a piece (shells.Piece), one high and turned as the piece is; and places all over the surface the piece was closed to,
+    with the ways they face. That surface is the outermost one: a cloth's folds lie in many layers, which come to lie on one another where the piece is drawn
+    out or let down, and the stone it was made standing on, or a pipe that stuck out of it, lies nowhere on the creature at all."""
+    p = pieces.of[kind]
+    b = tripo.Body(wear_retouch.source_of(p.source), 1.0)
+    P = np.asarray((p.faced or (lambda q: q))(b.P), float)
+    left = p.cut(P[b.T].mean(1), np.zeros(len(b.T))) < CUT * p.voxel
+    on, tris = pieces.whole(kind)
+    ways = mesh_ops.normals(on, tris)
+    some = np.sort(np.random.default_rng(3).permutation(len(on))[:MANY])
+    return Source(p.source, P, b.T[left], b.UV[left]), (on[some], ways[some])
+
+
 def of_laid(laid):
     """Every shell of a creature laid with shells.py (shells.Laid)."""
-    out = []
-    for s in laid.shells:
-        p = laid.pieces.of[s.kind]
-        face = p.faced or (lambda q: q)
-        out.append(laid_by(original(p.source), lambda q, s=s, face=face: s.place(face(q))))
-    return out
+    cut = {s.kind: None for s in laid.shells}
+    for kind in cut:
+        cut[kind] = _cut(laid.pieces, kind)
+    return [laid_by(cut[s.kind][0], s.place, on=cut[s.kind][1]) for s in laid.shells]
 
 
 def of_whole(whole, pieces, say=False):

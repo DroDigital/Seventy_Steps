@@ -156,12 +156,7 @@ def alight(mod, sk, meta, blob, lods, worn, places, sheet, skins, height, says=N
         if not len(some):
             sheet.glow(faint, only)
             continue
-        share = w.share[some]
-        of = l['tris'][w.tri[some]]
-        heavy = share.argmax(2)  # (a corner between others takes the bones of the one it is nearest)
-        nearest = np.take_along_axis(of, heavy, 1)
-        corners = {'pos': w.pos[some], 'nrm': w.nrm[some], 'ao': np.einsum('tcv,tv->tc', share, l['ao'][of]), 'was': w.old[some], 'last': w.tri[some] - len(l['tris']),
-                   **{k: l[k][nearest] for k in ('bi', 'bw', 'part')}}
+        corners = wear_paint.corners_of(w, l, some, getattr(mod, 'ASKS', ()))
         patches, inks, on = wear_paint.painted(mod, sk, l, corners, places[0][some], sheet.size, [skin])
         under = sheet.composed(skin)
         for k, ((x, y, pw, ph), ink) in enumerate(zip(patches, inks)):

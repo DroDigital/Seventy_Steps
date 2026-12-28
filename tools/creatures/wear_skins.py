@@ -33,15 +33,6 @@ BLOCK = 16  # texels: a picture is cut at whole blocks of a JPEG's
 STRANDS = 90, 0.015, 0.7, (0.62, 1.30)  # of what turns wholly: one part of how many of the picture's side is "about" a texel, how much light is added to both, how much of their share is kept, and between which
 
 
-def _corners(worn, lod, some, asks):
-    """What a painter is told of the corners of the triangles `some` of a worn level."""
-    share, of = worn.share[some], lod['tris'][worn.tri[some]]
-    nearest = np.take_along_axis(of, share.argmax(2), 1)  # (a corner between others takes the bones of the one it is nearest)
-    told = {'pos': worn.pos[some], 'nrm': worn.nrm[some], 'ao': np.einsum('tcv,tv->tc', share, lod['ao'][of]), 'was': worn.old[some],
-            'last': worn.tri[some] - len(lod['tris'])}
-    return {**told, **{k: lod[k][nearest] for k in ('bi', 'bw', 'part', *asks) if k not in told}}
-
-
 def _painted(mod, sk, lod, corners, at, size, skins):
     """The painter's colours of those triangles on a picture of `size` (w, h), for each skin (h, w, 4 of 0..1), and which texels it has painted."""
     patches, inks, _ = wear_paint.painted(mod, sk, lod, corners, at, size, skins)
@@ -113,7 +104,7 @@ def second(mod, sk, lods, worn, places, sheet, piece, skins, says):
         some = np.flatnonzero((w.source >= 0) & (whose == k))
         if not len(some):
             continue
-        corners = _corners(w, l, some, getattr(mod, 'ASKS', ()))
+        corners = wear_paint.corners_of(w, l, some, getattr(mod, 'ASKS', ()))
         for skin in [s for s in skins if s != shown]:
             whole = skin in repainted
             size = tuple(p['size']) if whole else tuple(int(v) // 2 for v in p['size'])

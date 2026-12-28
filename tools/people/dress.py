@@ -6,8 +6,8 @@ well"; docs/FIGURE_MODELS.md):
 
 It takes the body bake.py wrote (public/people, or `--from`) and leaves its shape, its bones and its weights as they are. The generated body is laid into the
 same rest pose by the same fit (fit.py), and the shipped mesh is cut along the edges of its unwrap and worn on it, as the creatures are (tools/creatures/
-wear.py says how). The picture goes to public/people/textures, untouched but for the two that mend.py
-mends; the small page the file keeps is worn till it is in.
+wear.py says how). The picture goes to public/people/textures, untouched but for the four that mend.py mends, and beside it the few triangles that no cutting
+brings right, laid out anew (`<name>_laid.jpg`, wear_anew.py); the small page the file keeps is worn till they are in.
 """
 
 from __future__ import annotations

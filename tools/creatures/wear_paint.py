@@ -30,6 +30,16 @@ def covered(at, size):
     return np.asarray(im) > 0
 
 
+def corners_of(worn, lod, some, asks=()):
+    """What a painter is told of the corners of the triangles `some` of a worn level (wear_fit.py): each of its own place, for many are pieces cut from a
+    larger triangle of the shipped one. `asks`: what else of a point the creature's painter wants."""
+    share, of = worn.share[some], lod['tris'][worn.tri[some]]
+    nearest = np.take_along_axis(of, share.argmax(2), 1)  # (a corner between others takes the bones of the one it is nearest)
+    told = {'pos': worn.pos[some], 'nrm': worn.nrm[some], 'ao': np.einsum('tcv,tv->tc', share, lod['ao'][of]), 'was': worn.old[some],
+            'last': worn.tri[some] - len(lod['tris'])}
+    return {**told, **{k: lod[k][nearest] for k in ('bi', 'bw', 'part', *asks) if k not in told}}
+
+
 def painted(mod, sk, lod, corners, at, size, skins):
     """Triangles painted where they lie on a page of `size`: `corners` (T, 3) into `lod`, or a dict of their own arrays by corner; `at` (T, 3, 2) texels right
     and down; `lod` is the whole body they are of. `corners` may name the `last` of each triangle: how far from the end of its shipped level the one it was cut

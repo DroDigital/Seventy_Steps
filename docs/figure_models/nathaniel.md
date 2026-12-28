@@ -32,4 +32,4 @@ Tripo Studio HD · Take 2 · [Game asset](../../public/people/nathaniel.s7m)
 
 Generation `01a26b53-e38a-78e4-93d4-e2d893ccc845` · Model `01a26b54-ce4b-7e21-9498-fbc4fa5abb9a`
 
-He wears the picture made with it, mended in one place ([mend.py](../../tools/people/mend.py), 2026-12-28): low on the back and the sides of his coat the generator’s tweed ran out into pale smears, and the weave of the back above is carried on over them.
+He wears the picture made with it, mended in one place ([mend.py](../../tools/people/mend.py), 2026-12-28): on the back and the sides of his coat the generator’s tweed ran out into pale smears, and the weave of the back above is carried on over them, along the cloth all round him. His waistcoat and his trousers are as they were drawn.
