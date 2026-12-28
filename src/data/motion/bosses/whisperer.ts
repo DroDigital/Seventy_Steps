@@ -7,7 +7,8 @@ import { arms } from '../motionRigs';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
-  rig: { hips: 'root', trunk: ['hips', 'belly', 'chest'], neck: ['neck'], head: 'head', arms: arms(null, 'upperArm*', 'foreArm*', 'hand*', [0, 0]), limbs: /^(thigh|shin|foot)[LR]$/, rigid: /^chair/ }, // (what a blow rocks is the chair, and all that is in it)
+  rig: { hips: 'root', trunk: ['hips', 'belly', 'chest'], neck: ['neck'], head: 'head', arms: arms(null, 'upperArm*', 'foreArm*', 'hand*', [0, 0]), limbs: /^(thigh|shin|foot)[LR]$/, rigid: /^chair/, apart: /^table$/ }, // (what a blow rocks is the chair, and all that is in it)
+  skin: [{ of: /^(thigh|shin|foot|foreArm|hand|chairArm)[LR]$/, not: /^scarf/, lone: true }], // (its maker hung five points of the gown on the ends of the scarf)
   steps: null,
   late: { head: 1.6, fore: 1.2, hand: 2.4, digits: 3.6 },
   soft: [
@@ -68,10 +69,8 @@ export const MOTION: Motion = {
     // Its guard broken: the chair goes back on its hind legs and comes down, both gloves hop on the lap, and the head wabbles as a head does not.
     stagger: [
       { from: 0, to: 34, does: [
-        { bones: /^root$/, turn: [-6.5, 1, 0], to: 0.5, hold: 0.05 },
-        { bones: /^root$/, turn: [3, -0.5, 0], from: 0.42, to: 0.86, hold: 0.05 },
-        { bones: /^table$/, turn: [6.5, -1, 0], side: 'own', to: 0.5, hold: 0.05 }, // (the table has no part in it)
-        { bones: /^table$/, turn: [-3, 0.5, 0], side: 'own', from: 0.42, to: 0.86, hold: 0.05 },
+        { bones: /^root$/, turn: [-6.5, 1, 0], move: [0, 0.03, 0], to: 0.5, hold: 0.05 },
+        { bones: /^root$/, turn: [3, -0.5, 0], move: [0, 0.014, 0], from: 0.42, to: 0.86, hold: 0.05 },
         { bones: /^(belly|chest)$/, turn: [-5, 0, 0], to: 0.5, hold: 0.1, late: 0.02 },
         { bones: /^(belly|chest)$/, turn: [7, 0, 2], from: 0.36, to: 0.96, hold: 0.15, late: 0.02 },
         { bones: /^(neck|head)$/, turn: [4, 8, 9], beats: 2.5, to: 0.96, hold: 0.3, late: 0.02 },
@@ -93,13 +92,10 @@ export const MOTION: Motion = {
   hurt: { // wax, and gloves, and a dressing gown on what is not a man: it is knocked about as things are, and set to rights, some while after, by what works it from elsewhere
     give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 1.4 },
     own: [
-      { at: /^chair$/, over: 1.35, does: [ // it goes over on the legs that are furthest from the blow, comes down past them, and knocks itself still; who sits in it nods to it
-        { bones: /^root$/, turn: [-6.5, 0.8, 0], along: true, to: 0.28, hold: 0.05 },
-        { bones: /^root$/, turn: [3.6, -0.5, 0], along: true, from: 0.24, to: 0.52, hold: 0.05 },
-        { bones: /^root$/, turn: [-1.8, 0.3, 0], along: true, from: 0.48, to: 0.74, hold: 0.05 },
-        { bones: /^table$/, turn: [6.5, 0, 0], along: true, side: 'own', to: 0.28, hold: 0.05 }, // (the table beside it stands as it did)
-        { bones: /^table$/, turn: [-3.6, 0, 0], along: true, side: 'own', from: 0.24, to: 0.52, hold: 0.05 },
-        { bones: /^table$/, turn: [1.8, 0, 0], along: true, side: 'own', from: 0.48, to: 0.74, hold: 0.05 },
+      { at: /^chair$/, over: 1.35, does: [ // it goes over on the legs that are furthest from the blow (so much up as those would go through the floor), comes down past them, and knocks itself still; who sits in it nods to it
+        { bones: /^root$/, turn: [-6.5, 0.8, 0], along: true, move: [0, 0.03, 0], to: 0.28, hold: 0.05 },
+        { bones: /^root$/, turn: [3.6, -0.5, 0], along: true, move: [0, 0.017, 0], from: 0.24, to: 0.52, hold: 0.05 },
+        { bones: /^root$/, turn: [-1.8, 0.3, 0], along: true, move: [0, 0.008, 0], from: 0.48, to: 0.74, hold: 0.05 },
         { bones: /^(neck|head)$/, turn: [8, 0, -2], along: true, from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
         { bones: /^(neck|head)$/, turn: [-5, 0, 3], along: true, from: 0.3, to: 0.66, hold: 0.05, late: 0.03 },
       ] },

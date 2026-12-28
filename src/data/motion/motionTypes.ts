@@ -17,6 +17,7 @@ export interface MotionRig {
   base?: string; // what one with no legs creeps on: it comes round to the way it goes as feet do (a serpent's coil)
   together?: readonly RegExp[]; // bones that are one thing though they are several (a shape, and the stalk of jelly it stands on), all of a set hanging from the same one: what is done to one is done to all
   rigid?: RegExp; // what is of wood and does not bend: a blow on it is passed on to what bears it
+  apart?: RegExp; // and what only stands beside it, though its model hangs it from the same bone (a table by a chair): nothing that is done to the rest of it stirs that
   hinges?: readonly MotionHinge[]; // what turns about one line only
   rides?: RegExp; // what lies in the skin of others than the bone it hangs from (an eye in a mass of jelly): it goes with the skin round it
   sits?: readonly { bones: RegExp; by: readonly [left: number, up: number, ahead: number] }[]; // and where its maker left it standing off that skin, how far it is set down into it (shares of the height), but as a blow of its own strikes with it
@@ -306,9 +307,9 @@ export interface MotionHurt {
 /**
  * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
  * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
- * after it).
+ * after it). `lone`: they are single points, and hang as those about them do on the bones `of`.
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; lone?: true }
 
 export interface Motion {
   rig?: MotionRig;

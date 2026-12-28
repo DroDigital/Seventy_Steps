@@ -3,8 +3,9 @@
  * Father Dagon's tail hung to its very tip by a quarter on his thighs, so that each step he took dragged it about, and as he crouched its
  * end was drawn out like a sheet. What is let go is told in the body's motion (data/motion, `skin`), so that it holds for whatever file of
  * the model has shipped. Skin near the bone keeps to it, and it is let go little by little from there: there is no seam. And where a limb
- * was made as one with the flank it lay against (Nug's forelegs), the skin between them gives as a fold of loose hide does. Pure numbers,
- * no Three.js.
+ * was made as one with the flank it lay against (Nug's forelegs), the skin between them gives as a fold of loose hide does. And a single
+ * point here and there that hangs on what none of those about it know (five of the whisperer's gown, on the ends of its scarf, which drew
+ * them out like thorns whenever they swung) hangs as those about it do. Pure numbers, no Three.js.
  */
 
 import { motionOf } from '../../data/motion/bossMotion';
@@ -136,23 +137,52 @@ function soften(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray, rou
     hung = next;
   }
   for (let v = 0; v < verts; v++) {
-    if (!reach.has(one[v])) continue;
-    const four = [...hung.get(one[v])!].sort((x, y) => y[1] - x[1]).slice(0, 4);
-    const all = four.reduce((sum, [, w]) => sum + w, 0);
-    let sum = 0;
-    for (let k = 0; k < 4; k++) {
-      on[v * 4 + k] = four[k]?.[0] ?? 0;
-      weights[v * 4 + k] = Math.round((255 * (four[k]?.[1] ?? 0)) / all);
-      sum += weights[v * 4 + k];
-    }
-    weights[v * 4] += 255 - sum;
+    if (reach.has(one[v])) hang(lod, v, hung.get(one[v])!);
   }
+}
+
+/** Each point of `lod` that hangs on the bones `not`, far from their flesh, comes to hang as the points about it hang on the bones `of`. */
+function rehang(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void {
+  const { index, pos, bones: on, weights, verts } = lod;
+  const one = placesOf(lod);
+  const stray = model.bones.map((b, i) => (not.test(b.name) ? fleshOf(model, i) : null));
+  const lone = new Map<number, Map<number, number>>(); // by place: what the points about it hang on
+  for (let v = 0; v < verts; v++) {
+    const flesh = [0, 1, 2, 3].flatMap((k) => (weights[v * 4 + k] ? stray[on[v * 4 + k]] ?? [] : []));
+    if (flesh.length && farFrom(flesh, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]) > STRAY.far * model.height) lone.set(one[v], new Map());
+  }
+  for (let t = 0; t < index.length; t += 3) {
+    const face = [index[t], index[t + 1], index[t + 2]];
+    for (const v of face) {
+      const by = lone.get(one[v]);
+      if (!by) continue;
+      for (const u of face) for (let k = 0; k < 4; k++) if (of.test(model.bones[on[u * 4 + k]].name)) by.set(on[u * 4 + k], (by.get(on[u * 4 + k]) ?? 0) + weights[u * 4 + k]);
+    }
+  }
+  for (let v = 0; v < verts; v++) {
+    const by = lone.get(one[v]);
+    if (by?.size) hang(lod, v, by);
+  }
+}
+
+/** Point `v` of `lod` hangs on the four bones that hold it most of `by`, by as much as each does. */
+function hang({ bones: on, weights }: ModelLod, v: number, by: Hung): void {
+  const four = [...by].sort((x, y) => y[1] - x[1]).slice(0, 4);
+  const all = four.reduce((sum, [, w]) => sum + w, 0);
+  let sum = 0;
+  for (let k = 0; k < 4; k++) {
+    on[v * 4 + k] = four[k]?.[0] ?? 0;
+    weights[v * 4 + k] = Math.round((255 * (four[k]?.[1] ?? 0)) / all);
+    sum += weights[v * 4 + k];
+  }
+  weights[v * 4] += 255 - sum;
 }
 
 /** `model` with the skin that strays let go: what its file holds is changed, once, as it is read. */
 export function tidied(model: CreatureModel): CreatureModel {
   for (const stray of motionOf(model.id)?.skin ?? []) for (const lod of model.lods) {
-    letGo(model, lod, stray);
+    if (stray.lone) rehang(model, lod, stray);
+    else letGo(model, lod, stray);
     if (stray.folds) soften(model, lod, stray, stray.folds);
   }
   return model;

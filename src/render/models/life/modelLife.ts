@@ -33,7 +33,7 @@ import { heldOf, holderOf, layHeld } from './held';
 import { hingesOf, swingLeaf } from './hinge';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLegs } from './legs';
-import { follow, gather, led, madeOf } from './made';
+import { follow, gather, led, madeOf, standApart } from './made';
 import { mendClips, mendNext } from './mend';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { clearPosture, createPosture, layPosture } from './posture';
@@ -421,6 +421,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       for (let i = 0; i < n; i++) {
         if (i === rig.hips) carryBone(model, pose, stand, i, posture.move[0], posture.move[1], posture.move[2]);
         solveBone(model, pose, stand, i);
+        if (made.apart[i]) standApart(model, pose, clipStand, stand, i);
         if (made.first[i] >= 0) {
           follow(made, model, pose, stand, i);
           continue;
