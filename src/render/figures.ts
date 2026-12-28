@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, tint } from './meshKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { TextureKind } from './textures';
+import type { LootId } from '../data/foeLoot';
 import type { WareId } from '../data/wares';
 import { ARMS } from './armsMeshes';
 import { investigator } from './investigator';
@@ -26,6 +27,7 @@ import type { WeaponHold } from './weaponHold';
 import type { Stowed } from '../data/player/playerClips';
 import { takesStone } from './figureStone';
 import { echoFigure } from './echoFigure';
+import { foeLootFigure } from './foeLootFigures';
 import { ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
 
 export type Rig = 'humanoid' | 'dummy' | 'echo' | 'prop';
@@ -248,5 +250,9 @@ const BUILDERS: Record<string, () => Figure> = {
 export function buildFigure(model: string): Figure {
   if (model.startsWith('npc:')) return npcFigure(model.slice(4));
   if (model.startsWith('gate:')) return gate(model.slice(5));
+  if (model.startsWith('loot:')) { // what an ordinary foe has left, and how many of it (2026-12-28)
+    const [, id, n] = model.split(':');
+    return foeLootFigure(id as LootId, n ? Number(n) : undefined);
+  }
   return (BUILDERS[model] ?? dummy)();
 }

@@ -22,6 +22,7 @@ import { dungeonRoomAt } from '../world/terrain';
 import { signPlace, teleport } from './checkpoints';
 import { beginPeace } from './peace';
 import { footingSafe } from './falls';
+import { lootKept, restoreLoot, type KeptLoot } from './foeLoot';
 import { openAround } from './passages';
 import type { Game } from './components';
 import { packExplored, unpackExplored } from './exploration';
@@ -55,6 +56,7 @@ export interface SaveData {
   read: string[];
   echoes: number;
   drop: { x: number; y: number; z: number; amount: number } | null;
+  loot?: KeptLoot[]; // the star-stones and shards the foes have left that are not yet taken (2026-12-28; none in an older save)
   hp: number;
   sanity: number;
   insight: number;
@@ -110,6 +112,7 @@ export function snapshot(g: Game): SaveData {
   const c = g.ecs.c;
   const tr = c.transform.get(g.player.id)!;
   const [drop] = g.ecs.query('drop');
+  const kept = lootKept(g);
   return {
     version: VERSION,
     made: GAME_VERSION,
@@ -121,6 +124,7 @@ export function snapshot(g: Game): SaveData {
     read: [...ow.read],
     echoes: g.player.echoes,
     drop: drop === undefined ? null : { ...c.transform.get(drop)!.pos, amount: c.drop.get(drop)!.amount },
+    ...(kept.length && { loot: kept }),
     hp: savedHealth(g), // (a share of their whole health: 2026-11-29)
     sanity: g.mind.sanity,
     insight: g.mind.insight,
@@ -212,6 +216,10 @@ export function parseSave(json: string | null): SaveData | null {
     else leave('explored');
   }
   if (m.drop !== undefined && m.drop !== null && !has(m.drop, 'x', 'y', 'z', 'amount')) m.drop = null;
+  if (m.loot !== undefined) {
+    if (Array.isArray(m.loot)) m.loot = m.loot.filter((l) => has(l, 'x', 'y', 'z') && typeof l.id === 'string');
+    else leave('loot');
+  }
   if (m.marker !== undefined && !has(m.marker, 'x', 'z')) leave('marker');
   if (m.markers !== undefined) {
     if (Array.isArray(m.markers)) m.markers = m.markers.filter((p) => has(p, 'x', 'z'));
@@ -310,6 +318,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.ammo = clampInt(s.ammo ?? GUN.chamber, 0, GUN.chamber); // a save from before the revolver's limits: a full cylinder
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
   if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });
+  restoreLoot(g, s.loot ?? []);
   const body = c.body.get(g.player.id)!;
   openAround(g, s.at); // the passages they stood at, open as they left them, before the footing is judged
   const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint

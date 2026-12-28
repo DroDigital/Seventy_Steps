@@ -393,6 +393,40 @@ def nightmare():
     return U([eye, *spines])
 
 
+def salts():
+    """A chemist's paper opened out, its crystals heaped on it."""
+    paper = U([brush([(2, 26), (22, 8), (50, 4), (78, 8), (98, 26)], [3, 8, 9, 8, 3]), poly((2, 26), (12, 34), (20, 12)), poly((98, 26), (88, 34), (80, 12))])
+    tall = poly((50, 98), (62, 84), (59, 24), (41, 24), (38, 84)).difference(brush([(50, 95), (53, 78), (51, 26)], [2, 4, 3], smooth=False))
+    left = poly((22, 66), (33, 60), (37, 24), (20, 24), (14, 52)).difference(brush([(23, 63), (26, 50), (28, 26)], [2, 3.6, 2.6], smooth=False))
+    right = poly((76, 76), (86, 60), (80, 24), (63, 24), (66, 66)).difference(brush([(76, 73), (74, 58), (71, 26)], [2, 3.6, 2.6], smooth=False))
+    return U([paper, tall, left, right])
+
+
+def coins():
+    """Foreign gold: a coin seen full, a wave struck on it, and two lying under it."""
+    face = disc(40, 62, 36).difference(ring(40, 62, 28, 3.4)).difference(brush([(20, 58), (30, 70), (40, 60), (50, 52), (60, 66)], [2, 6, 6, 6, 2]))
+    lying = disc(66, 20, 31, 13).difference(ring(66, 22, 21, 3, 7))
+    under = brush([(35, 12), (48, 2), (66, -2), (84, 2), (97, 12)], [3, 7, 8, 7, 3])
+    return U([face.difference(disc(66, 20, 36, 18)), lying, under])
+
+
+def ruby():
+    """A great cut stone: its table, its crown and the point below."""
+    body = poly((24, 88), (76, 88), (99, 62), (50, 2), (1, 62))
+    cuts = [brush([(4, 62), (96, 62)], 4.6, smooth=False), brush([(26, 86), (36, 62), (50, 6)], [3, 5, 3], smooth=False), brush([(74, 86), (64, 62), (50, 6)], [3, 5, 3], smooth=False), brush([(50, 87), (36, 62)], [3, 4.4], smooth=False), brush([(50, 87), (64, 62)], [3, 4.4], smooth=False)]
+    return body.difference(U(cuts))
+
+
+def leaf():
+    """A leaf torn out of its book, written on, a corner turned."""
+    torn = [(20, 98), (17, 88), (23, 80), (15, 70), (21, 60), (14, 50), (22, 40), (15, 29), (21, 20), (16, 10), (20, 2)]
+    sheet = poly(*torn, (84, 2), (84, 76), (64, 98))
+    lines = [box(33, y, 73, y + 4.6) for y in (56, 43)] + [box(33, 30, 60, 34.6)]
+    fold = brush([(63, 97), (64, 77), (83, 76)], [3, 5, 3], smooth=False)
+    seal = ring(66, 18, 7, 3.6)
+    return U([sheet.difference(U([*lines, fold, disc(66, 18, 11), box(33, 69, 54, 73.6)])), seal])
+
+
 # character: (mark, advance in units of a hundred, how tall it is drawn as a share of the box, name for src/ui/signs.ts or None)
 SIGNS = {
     0x2190: (lambda: arrow(180), 96, 0.62, None), 0x2191: (lambda: arrow(90), 74, 0.72, None), 0x2192: (lambda: arrow(0), 96, 0.62, None), 0x2193: (lambda: arrow(-90), 74, 0.72, None),
@@ -406,5 +440,6 @@ SIGNS = {
     0xE00F: (chart, 108, 0.94, 'chart'), 0xE010: (laurel, 104, 0.98, 'laurel'), 0xE011: (pair, 104, 0.96, 'pair'), 0xE012: (cog, 106, 0.94, 'cog'), 0xE013: (quill, 106, 0.96, 'quill'),
     0xE014: (door, 92, 0.96, 'door'), 0xE015: (steps, 108, 0.94, 'steps'), 0xE016: (heart, 98, 0.86, 'body'), 0xE017: (lungs, 106, 0.9, 'breath'), 0xE018: (fist, 94, 0.88, 'might'),
     0xE019: (wheel, 104, 0.96, 'wheel'), 0xE01A: (arch, 104, 0.96, 'gate'), 0xE01B: (glass, 86, 0.94, 'time'), 0xE01C: (key_sign, 104, 0.92, 'key'), 0xE01D: (speaker, 98, 0.86, 'sound'),
-    0xE01E: (hand, 108, 0.92, 'hand'), 0xE01F: (tentacle, 92, 0.96, 'tentacle'), 0xE020: (deep, 108, 1, 'deep'), 0xE021: (light, 100, 1, 'light'), 0xE022: (nightmare, 112, 1.04, 'nightmare'),
+    0xE01E: (hand, 108, 0.92, 'hand'), 0xE01F: (tentacle, 92, 0.96, 'tentacle'), 0xE020: (deep, 108, 1, 'deep'), 0xE021: (light, 100, 1, 'light'), 0xE022: (nightmare, 112, 1.04, 'nightmare'), 0xE023: (salts, 104, 0.96, 'salts'),
+    0xE024: (coins, 104, 0.94, 'coins'), 0xE025: (ruby, 104, 0.88, 'ruby'), 0xE026: (leaf, 88, 0.94, 'leaf'),
 }

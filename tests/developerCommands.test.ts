@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LOOT_IDS } from '../src/data/foeLoot';
 import { ENTITIES } from '../src/data/registry';
 import { createDeveloperCommands } from '../src/systems/developerCommands';
 import { createGame, createWorldGame } from '../src/systems/game';
@@ -52,6 +53,19 @@ describe('developer showcase commands', () => {
     expect(g.ecs.c.health.get(familiar)!.hp).toBeGreaterThan(0);
     expect(c.execute('clear')).toContain('Removed 1');
     expect(g.ecs.c.transform.has(fake)).toBe(false);
+  });
+
+  it('drops what an ordinary enemy may leave: one thing, or one of each', () => {
+    const g = createWorldGame();
+    const c = createDeveloperCommands(g, flight());
+    for (const id of LOOT_IDS) expect(c.commands.some((x) => x.command === `loot ${id}`)).toBe(true);
+    expect(c.execute('loot')).toContain('Usage');
+    expect(c.execute('loot tankard')).toContain('star_stone');
+    expect(g.ecs.c.loot.size).toBe(0);
+    expect(c.execute('loot star_stone')).toContain('Dropped');
+    expect([...g.ecs.c.loot.values()].map((l) => l.id)).toEqual(['star_stone']);
+    c.execute('loot all');
+    expect(g.ecs.c.loot.size).toBe(1 + LOOT_IDS.length);
   });
 
   it('teleports to named locations without healing, and respects the demo boundary', () => {
