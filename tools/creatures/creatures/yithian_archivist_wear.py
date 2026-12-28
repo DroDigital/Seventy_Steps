@@ -1,7 +1,7 @@
 """
 The archivist's originals where they lie on him (tools/creatures/wear.py): the Yithian's own (yithian_wear.py), and what he carries: Simon Orne's satchel cut
-in its bag and its flap, three times, and Orne's strap laid eight times round for each of the two; the Yekubian's box, Hastur's clasp and the Man-Lizard's
-tube.
+in its bag and its flap, three times, and Orne's strap laid eight times round for each of the two; the Yekubian's box, in a picture of its own, for the books'
+cases; Hastur's clasp for the machine's wheels and, in a picture of its own, for its mirror (mends/yithian_archivist.py); and the Man-Lizard's tube.
 """
 
 from __future__ import annotations
@@ -15,10 +15,11 @@ import archivist_rig as rig
 import tripo
 import yithian_wear as race
 from wear_bodies import Body
+from wear_laid import original
 from wear_set import fused
 from wear_source import Carried, Source
 
-CARRIED = ('yekubian_box', 'hastur_clasp', 'eryx_tube')
+CARRIED = ('yithian_case', 'hastur_clasp', 'eryx_tube')
 STRETCH = (0.585, 0.215)  # of Orne's strap: from how high on him, and how long
 LAPS = 8
 
@@ -67,4 +68,7 @@ def laid(mod, sk):
             out[k] = Carried(_orne()[1], L, W, raw)
         elif s.name[:5] == 'strap':
             out[k] = _strap(int(s.name[5:]), whole.shells[whole.names.index('skin')])
+        elif s.name == 'mirror':
+            L, W, _, R = s.cloud
+            out[k] = Carried(original('yithian_mirror'), np.asarray(L, float), np.asarray(W, float), np.asarray(R, float))
     return fused(Body(out, mod.HEIGHT, apart=True), skin)

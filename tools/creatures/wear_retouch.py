@@ -22,7 +22,9 @@ if HERE not in sys.path:
 
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
-from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates  # noqa: E402
+from scipy.ndimage import binary_closing, binary_erosion, distance_transform_edt, gaussian_filter, map_coordinates  # noqa: E402
+from scipy.sparse import coo_matrix, diags  # noqa: E402
+from scipy.sparse.linalg import spsolve  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
 # Oklab (Björn Ottosson, 2020): in it a colour's light, its strength and its hue can each be turned with the eye's other two standing still
@@ -82,7 +84,12 @@ class Picture:
         """(points, the ways they face) for each texel, (h, w, 3) both."""
         if self._at is None:
             self._at = _places(self.piece, self.L.shape)
-        return self._at
+        return self._at[:2]
+
+    @property
+    def laid(self):
+        """Which texels lie on the body: not those between the islands of the picture, which are told the place of the nearest edge and may be of any colour."""
+        return self.at and self._at[2]
 
     def dye(self, colour, pull=1.0, where=1.0, least=0.0):
         """Turned `pull` of the way to `colour` (0..255 display): its hue, and its strength as far as each texel's own light bears it (`least` of it in the dark)."""
@@ -125,43 +132,78 @@ class Picture:
         the point and the way for each. A scar put over the wrong eye, a good eye laid over a spoilt one. `fine`: only what is finer than that share of the
         body's height is taken, against what is about it (a pore, a wrinkle); its light and its colour in the large stay."""
         on = np.asarray(where) > 0.004
+        at, much = np.flatnonzero(on), np.asarray(where, np.float32)[on][:, None]
+        for flat, took in zip(self._bands(), self._there(on, place, fine)):
+            flat[at] += (took if fine else took - flat[at]) * much
+        return self
+
+    def _bands(self):
+        """Its light and its colour, texel after texel: what is written in them is written in the picture."""
+        return [band.reshape(-1, band.shape[-1]) for band in (self.L[..., None], self.ab)]
+
+    def _there(self, on, place, fine):
+        """The light and the colour of `place` for each texel of `on`; `fine`: only how far they are from what is about them."""
         q, n = self.at
         to, way = place(q[on], n[on])
         low, high = to.min(0) - 0.01, to.max(0) + 0.01
-        near = np.flatnonzero(((q >= low) & (q <= high)).all(-1).ravel())
+        near = np.flatnonzero((((q >= low) & (q <= high)).all(-1) & self.laid).ravel())
         points = np.concatenate([q.reshape(-1, 3)[near], 0.02 * n.reshape(-1, 3)[near]], 1)  # (of two skins that lie on one another, the one that faces as it does)
         _, k = cKDTree(points).query(np.concatenate([to, 0.02 * way], 1), workers=-1)
-        from_, much = near[k], np.asarray(where, np.float32)[on]
-        for band in (self.L[..., None], self.ab):
-            flat = band.reshape(-1, band.shape[-1])
-            took = flat[from_]
-            if fine:
-                took = flat[np.flatnonzero(on)] + took - self._about(flat, from_, fine)
-            flat[np.flatnonzero(on)] += (took - flat[np.flatnonzero(on)]) * much[:, None]
-        return self
+        return [flat[near[k]] - (self._about(flat, near[k], fine) if fine else 0.0) for flat in self._bands()]
 
     def _about(self, flat, some, wide):
         """The mean colour of the body about each of the texels `some`, as far as `wide` of its height."""
         q = self.at[0].reshape(-1, 3)
-        every = np.arange(0, len(q), 13)
+        every = np.flatnonzero(self.laid.ravel())[::13]
         d, k = cKDTree(q[every]).query(q[some], 48, workers=-1)
         by = np.exp(-(d / wide) ** 2) + 1e-6
         return (flat[every[k]] * by[..., None]).sum(1) / by.sum(1, keepdims=True)
 
-    def healed(self, where, place, fine=0.012):
+    def healed(self, where, place, fine=0.012, broad=0.0):
         """What is set in `where` (0..1) laid over with skin: its light and colour in the large run on from the rim round about, and the grain of it (what is finer
-        than `fine` of the height) is that of another place of the body (`place`: as `taken` has it). Eyes on a beast that has none, a navel, a seam."""
+        than `fine` of the height) is that of another place of the body (`place`: as `taken` has it). Eyes on a beast that has none, a navel, a seam. `broad`: a
+        place wider than a few folds; it is drawn over as a skin is over a drum, from every side of the rim at once, in steps of that share of the height."""
         much = np.asarray(where, np.float32)
         on, q = much > 0.004, self.at[0]
         low, high = q[on].min(0) - 0.05, q[on].max(0) + 0.05
-        rim = np.flatnonzero((~on & ((q >= low) & (q <= high)).all(-1)).ravel())[::7]
-        d, k = cKDTree(q.reshape(-1, 3)[rim]).query(q[on], min(160, len(rim)), workers=-1)
-        by = 1.0 / np.maximum(d, 1e-4) ** 2
-        for band in (self.L[..., None], self.ab):
-            flat, at = band.reshape(-1, band.shape[-1]), np.flatnonzero(on)
-            over = (flat[rim[k]] * by[..., None]).sum(1) / by.sum(1, keepdims=True)
-            flat[at] += (over - flat[at]) * much[on][:, None]
-        return self.taken(where, place, fine)
+        near = ((q >= low) & (q <= high)).all(-1) & self.laid
+        rim = np.flatnonzero((~on & near).ravel())[::7]
+        at, bands, grain = np.flatnonzero(on), self._bands(), self._there(on, place, fine)
+        if broad:
+            over = np.split(self._drawn(np.concatenate(bands, 1), at, rim, broad), [1], 1)
+        else:
+            d, k = cKDTree(q.reshape(-1, 3)[rim]).query(q[on], min(160, len(rim)), workers=-1)
+            by = 1.0 / np.maximum(d, 1e-4) ** 2
+            over = [(flat[rim[k]] * by[..., None]).sum(1) / by.sum(1, keepdims=True) for flat in bands]
+        for flat, now, fine_ in zip(bands, over, grain):
+            flat[at] += (now + fine_ - flat[at]) * much[on][:, None]
+        return self
+
+    def _drawn(self, flat, at, rim, step):
+        """The colours of the texels `rim` drawn over the body to the texels `at`: each place the mean of those next to it, `step` apart."""
+        q = self.at[0].reshape(-1, 3)
+        some = np.concatenate([rim, at[::7]])
+        cell, who = np.unique(np.round(q[some] / step).astype(np.int32), axis=0, return_inverse=True)
+        many = np.bincount(who.ravel())
+
+        def mean(v, by=None):
+            return np.stack([np.bincount(who.ravel(), v[:, c] * (1.0 if by is None else by), len(cell)) for c in range(v.shape[1])], 1)
+        held = np.arange(len(some)) < len(rim)
+        kept = np.bincount(who.ravel(), held, len(cell))
+        points = mean(q[some]) / many[:, None]
+        value = mean(flat[some], held) / np.maximum(kept, 1.0)[:, None]
+        still = kept > 0.0
+        d, k = cKDTree(points).query(points, 9)
+        by = 1.0 / np.maximum(d[:, 1:], 0.2 * step)
+        rows = np.repeat(np.arange(len(cell)), 8)
+        links = coo_matrix((by.ravel(), (rows, k[:, 1:].ravel())), (len(cell),) * 2).tocsr()
+        links = links + links.T
+        a = (diags(np.asarray(links.sum(1)).ravel()) - links).tocsr()
+        a = a + diags(np.full(len(cell), 1e-6))
+        value[~still] = spsolve(a[~still][:, ~still].tocsc(), -(a[~still][:, still] @ value[still]) + 1e-6 * value[still].mean(0))
+        d, k = cKDTree(points).query(q[at], 12, workers=-1)
+        by = np.exp(-(d / step) ** 2) + 1e-9
+        return ((value[k] * by[..., None]).sum(1) / by.sum(1, keepdims=True)).astype(np.float32)
 
     def ball(self, middle, wide, soft=0.3):
         """How far each texel lies in a ball about `middle` (the body one high), `wide` from it: 1 within, to nothing over its last `soft` share. `wide` may be three
@@ -174,7 +216,8 @@ class Picture:
 
 
 def _places(piece, shape):
-    """Where on the body (one high, v down) each texel of its picture lies, and which way it faces: told by many spots on every triangle, the gaps by the nearest."""
+    """Where on the body (one high, v down) each texel of its picture lies, and which way it faces: told by many spots on every triangle, the gaps by the nearest;
+    and which texels are no gap."""
     d = np.load(os.path.join(HERE, 'build', source_of(piece), 'body.npz'))
     P, T, UV = d['P'].astype(np.float32) / float(d['P'][:, 1].max()), d['T'], d['UV'].astype(np.float32)
     uv = UV[T] if UV.shape[0] != len(T) or UV.ndim == 2 else UV
@@ -197,6 +240,11 @@ def _places(piece, shape):
     out = []
     for m in (at[tuple(near)], way[tuple(near)]):
         out.append(np.stack([np.asarray(Image.fromarray(m[..., k]).resize((shape[1], shape[0]), Image.BILINEAR)) for k in range(3)], -1))
+    out[1] /= np.maximum(np.linalg.norm(out[1], axis=-1, keepdims=True), 1e-6)
+    within = binary_erosion(binary_closing(on))
+    if within.sum() < 0.4 * on.sum():
+        within = on  # (a picture of mere shreds)
+    out.append(np.asarray(Image.fromarray(within).resize((shape[1], shape[0]), Image.NEAREST)))
     return tuple(out)
 
 

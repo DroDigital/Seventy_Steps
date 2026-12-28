@@ -30,7 +30,7 @@ from swim_page import Wide, cast, own, unit
 STONE = (1.05, 1.00, 0.925)  # the cast all of him is brought to: a grey a little warm
 FLESH, BOWL, SLATE = 0.47, 0.48, 0.36  # how light a wide patch of him, of the shell and of a dolphin may be before moon or lantern burns it
 WEED, WET = np.array([0.76, 0.86, 0.62]), 0.66  # what the weed's stain lets through of each channel; how dark a lock's wet end is
-FOOT, GOLD, TIP = _hex(0xC8782A), _hex(0xE8AC3C), _hex(0xF6DC90)  # a flame, foot to tip
+FOOT, GOLD, TIP = _hex(0xDA9A34), _hex(0xF0BC4C), _hex(0xFAE6A4)  # a flame, foot to tip: "golden", at the foot too
 
 
 def _noise(p):

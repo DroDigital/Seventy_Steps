@@ -13,7 +13,7 @@ import wilbur_whateley_feelers as feelers
 import wilbur_whateley_pieces as pieces
 import wilbur_whateley_tentacles as tentacles
 from wear_bodies import Body, whole
-from wear_set import as_told, bent
+from wear_set import all_over, as_told, bent
 
 TRUNK = 'wilbur_whateley_trunk'
 
@@ -26,5 +26,5 @@ def laid(mod, sk):
             made = (TRUNK, tentacles.SOURCE_HEIGHT)
         parts.append((p['points'], len(out)))
         out.append(bent(made[0], p['src'], p['points'], p['tris'], made[1]))
-    ours = [coat.underskin()['points'], book.piece()['points'], *(beast.hip_eye(s)['points'] for s in 'LR')]
-    return as_told(Body(out, mod.HEIGHT, apart=True), parts + [(p, -2) for p in ours])
+    ours = all_over(coat.underskin(), book.piece(), *(beast.hip_eye(s) for s in 'LR'))
+    return as_told(Body(out, mod.HEIGHT, apart=True), parts + [(ours, -2)])

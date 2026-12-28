@@ -1,17 +1,12 @@
 """
-Ephraim Waite's original where it lies on her (tools/creatures/wear.py). The eldritch skin is "Asenath's rotting carcass". Her painter had greyed her flesh
-already on the first page, which now is the generator's own, ruddy and alive; so on the second all her flesh takes the painter's colour, in the original's
-light and at its grain, and not only the blotches (wear_skins.py).
+What Ephraim's original has of its own (tools/creatures/wear.py): "Haven't you seen old Ephraim's soul glaring out of that she-devil's eyes dozens of times"
+(The Thing on the Doorstep). The eyes are the generator's, dark and set, and catch what light there is, so that the glare is found in the dark; the pale marks
+its painter laid had blotted them out. The other skin, "Asenath's rotting carcass", is her painter's (creatures/ephraim_waite_paint.py), who lays it on the
+original as it is.
 """
 
-from __future__ import annotations
+from wear_lit import eyeballs
 
-import tripo_paint as tp
-
-
-def flesh(col, _to):
-    """How much each of the original's colours is her flesh's: ruddy, and lighter than her hair. Her clothes are blue-black."""
-    return tp.ramp(0.17, 0.27, tp.luma(col)) * tp.ramp(0.08, 0.2, (col[..., 0] - col[..., 2]) / (col.mean(-1) + 0.05))
-
-
-WHOLLY = {'eldritch': flesh}
+EYES_ = [((0.033, 1.460, 0.136), 0.015), ((-0.033, 1.460, 0.136), 0.015)]
+DROPPED = {'base': ..., 'eldritch': ...}
+LIT = {'base': eyeballs(EYES_, 0.95), 'eldritch': eyeballs(EYES_, 0.95)}

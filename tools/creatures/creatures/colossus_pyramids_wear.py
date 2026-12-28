@@ -33,6 +33,7 @@ def head(spec):
 
 
 def laid(mod, sk):
+    mod.MATCHED = True  # (the hooks and the feelers are horn, of a colour of their own: not to be brought to the hair behind them)
     raw = body.whole()
     return Body([Source('colossus_source3', stood(raw.P), raw.T, raw.UV), pad(1, body.WRIST_L), pad(-1, body.WRIST_R), *(head(s) for s in body.ALL_PAW_SPECS)],
                 mod.HEIGHT, apart=True)

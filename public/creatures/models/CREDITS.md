@@ -1,10 +1,12 @@
 # The creatures' models: sources
 
-Every creature model under this folder is made by code in `tools/creatures/` (docs/CREATURE_MODELS.md): its body from clay
-described in its own file, its texture from the author's painted frames, free surface scans and detail made in code, its clips
-keyed by hand in code. No model, part or motion of another's work is in any of them. What is taken from the web is listed
-here, with its licence as read on its own page the day it was fetched (docs/CREATURE_MODELS.md §5: CC0 or CC BY only). The raw
-downloads are fetched by `tools/creatures/fetch.py` into a work folder and never committed.
+Every creature model under this folder is put together by code in `tools/creatures/` (docs/CREATURE_MODELS.md). Most bodies, and
+the pictures they wear, were generated with Tripo AI on the author's account from this repository's own prompts ("Generated with
+Tripo AI" and "Their pictures", below); the others are clay described in their own files. The cutting and joining, the skeletons,
+the weights and the clips, keyed by hand in code, are this repository's. No model, part or motion of another's work is in any of
+them. What is taken from the web is listed here, with its licence as read on its own page the day it was fetched
+(docs/CREATURE_MODELS.md §5: CC0 or CC BY only). The raw downloads are fetched by `tools/creatures/fetch.py` into a work folder and
+never committed.
 
 | source | author | licence | fetched | used in | what is taken, and what was changed |
 |---|---|---|---|---|---|
@@ -18,9 +20,8 @@ Universal License"; no credit is required). The author's painted frames (public/
 
 ## Generated with Tripo AI (2026-12-07)
 
-Since 2026-12-24 the models docs/DECISIONS.md names as kept that day ("The highlights stay"), and the two remodelled then, wear the texture Tripo AI made with
-their pieces, baked onto a smaller page and its painted-in light evened: where an entry below says "repainted" of one of those eighteen, that is what it means
-now. Of every other model it means what it says.
+Since 2026-12-28 each wears the generator's own pictures, unbaked ("Their pictures", at the end). Where an entry says "repainted",
+or "baked" and "evened here", it speaks of the page the model wore before that day.
 
 - `father_dagon.s7m`: body generated with Tripo AI on the author's account from the tale's words (text to model, task
   01a24fc9-8fb2-78fa-9fff-fa416e8de2e0; rigged by Tripo, task 01a24fd3-9d4e-740c-a0a1-c81762063f04). Decimated, re-skeletoned,

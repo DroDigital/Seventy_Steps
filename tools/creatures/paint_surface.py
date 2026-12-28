@@ -13,6 +13,7 @@ class Surface:
 
     def __init__(self, lod, size):
         self.size = size
+        self.first = None  # how many of its triangles are what is asked for, where a whole body lies beside them for the painter's sake (wear_paint.painted)
         pos, nrm, uv, tris = lod['pos'], lod['nrm'], lod['uv'], lod['tris']
         self.lod = lod
         self.mask = np.zeros((size, size), bool)
@@ -50,7 +51,7 @@ class Surface:
 
     def stretch(self):
         """How many times more (or fewer) texels a triangle has to the metre than the page's median (reported, not capped: 2026-12-19)."""
-        pos, uv, tris = self.lod['pos'], self.lod['uv'], self.lod['tris']
+        pos, uv, tris = self.lod['pos'], self.lod['uv'], self.lod['tris'][:self.first]
         a3 = 0.5 * np.linalg.norm(np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]]), axis=1)
         e1, e2 = uv[tris[:, 1]] - uv[tris[:, 0]], uv[tris[:, 2]] - uv[tris[:, 0]]
         a2 = 0.5 * np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) * self.size * self.size

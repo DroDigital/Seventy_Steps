@@ -61,8 +61,6 @@ TABLE = {
     'dunwich_horror': _whole('dunwich_body', 'dunwich_face', 'dunwich_leg', 'dunwich_rope', 'dunwich_trunk2'),
     'umr_at_tawil': _whole('umr_body_a4', 'umr_face_p1', 'umr_fold_p1', 'umr_sphere_p1'),
     'zann_window_thing': _whole(*('zann_' + p for p in ('boards', 'bow', 'casement', 'curtain', 'frame', 'man', 'sheet', 'shutter', 'viol'))),
-    'zkauba': _whole(*ZKAUBA),
-    'zkauba_eldritch': _whole(*ZKAUBA),
 }
 
 
@@ -83,7 +81,7 @@ ANEW = {
     'other_gods': ('other_gods_arm', 'other_gods_paw'),
     'rhan_tegoth': ('rhan_claw', 'rhan_limb', 'rhan_lock', 'rhan_tuft'),
     'shoggoth_boss': ('shoggoth_boss_tentacle',),
-    'shub_niggurath': ('shub_niggurath_leg', 'shub_niggurath_mouth', 'shub_niggurath_rope'),
+    'shub_niggurath': ('shub_niggurath_horn', 'shub_niggurath_leg', 'shub_niggurath_mouth', 'shub_niggurath_rope'),
     'star_spawn': ('star_spawn_arm',),
     'wilbur_whateley': ('wilbur_whateley_feeler', 'wilbur_whateley_leg'),
     'yeb': ('yeb_skirt', 'yeb_tendril'),

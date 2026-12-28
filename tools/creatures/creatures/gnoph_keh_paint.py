@@ -1,10 +1,10 @@
 """
-The Gnoph-keh's page (docs/creature_models/gnoph_keh.md): the texture Tripo AI painted on the body it made from the sheet's words, worn as it was made
-(tripo_page.py; the author, 2026-12-24): the thick matted hoar-grey fur, the dark frost-cracked skin of the hands, the feet and the open breast, the
-stained muzzle. The light painted into it is evened and its highlights are held (white fur burns by moon and lantern). The parts made in code wear Tripo's
-own as well: the middle pair of limbs the fur and the dark hands of the long arms above them, place for place down the limb; the one horn the ivory of the
-horn Tripo grew at the wrong place, pressed back into the skull (gnoph_keh_body.py), from its root to its point. Put right by the sheet's words: Tripo's fur
-is a clean blue-white, and goes part of the way to a "hoar-grey and dirty off-white". No glow anywhere.
+What is painted of the Gnoph-keh (docs/creature_models/gnoph_keh.md). Its body wears the generator's own picture: "the hairy myth-thing of the Greenland ice",
+thick matted hoar-grey fur, the dark frost-cracked skin of the hands, the feet and the open breast, the stained muzzle. Made in code are the middle pair of
+limbs, for it "walked sometimes on two legs, sometimes on four, and sometimes on six", and "the sharp horn of Gnoph-keh" (The Horror in the Museum); they
+wear what the generator made of the same beast: the limbs the colours of the long arms above them, place for place down the limb, in tufts of the fur off
+its own back (wear_swatch.py, 2026-12-28); the horn the ivory of the one that grew at the wrong place and was pressed back into the skull
+(gnoph_keh_body.py), from its root to its point. No glow anywhere.
 """
 
 from __future__ import annotations
@@ -14,14 +14,12 @@ from scipy.spatial import cKDTree
 
 import gnoph_keh_body as made_by
 import tripo
-import tripo_page as page
-import tripo_paint as tp
+import wear_swatch as swatch
 
-MIDDLE = 0.29  # the fur's middle brightness
-DIRTY = np.array([0.52, 0.49, 0.44])  # a dirty off-white
-OFF = 0.45  # how far the fur goes to it
-HORN = 0.34
-SPECK = 0.011  # how far about each place its colour is read, metres (a texel is wider than the paint's own tufts)
+FUR = ('gnoph_keh', 180, (-0.13, 0.13, 0.60, 0.84), -90)  # the tufts of its back, that hang down
+SKIN = ('gnoph_keh', 0, (-0.44, -0.35, 0.18, 0.33), -90)  # its right hand, dark and cracked
+TALL = 1.9  # metres it would stand, as large as what is taken from it is laid on the middle limbs: as it is on its own back
+SPECK = 0.026  # how far about each place its colour is read, metres (what is finer is the tufts')
 
 
 def _along(p, chain):
@@ -68,25 +66,43 @@ def _ivory():
     return gone[at][horn] / gone[at][horn].max(), col[horn]
 
 
+def _limbs(surf, mod, sk, body, mid):
+    """The middle limbs' colours: the long arms', in the tufts of its fur down to the wrist, and below it in the skin of its hands."""
+    p, bone = surf.pos, np.array(sk.names)[surf.bone]
+    q, n = p[mid], surf.nrm[mid]
+    side = np.where(q[:, :1] > 0, 1.0, -1.0) * [1.0, 0.0, 0.0] + [0.0, 1.0, 1.0]
+    t, _ = _along(q * side, mod.J['mid'])
+    chain = np.asarray(mod.J['mid'], float)
+    way = np.zeros(p.shape, np.float32)
+    k = np.minimum(t.astype(int), len(chain) - 2)
+    way[mid] = (chain[k + 1] - chain[k]) * side
+    tree = cKDTree(q)
+    lying = lambda at, _: way[mid][tree.query(at)[1]]  # noqa: E731  (down the limb)
+    hand = np.zeros(mid.shape)
+    hand[mid] = np.isin(bone[mid], [b for b in np.unique(bone[mid]) if 'Hand' in b or 'Claw' in b])
+    fur, skin = (swatch.laid(surf, kind, TALL, lying, seed=s, on=mid, wide=0.075, even=0.95, crisp=0.8).mean(-1)[mid] for kind, s in ((FUR, 2), (SKIN, 3)))
+    grain = np.where(hand[mid] > 0, skin / max(float(skin.mean()), 1e-6), fur / max(float(fur.mean()), 1e-6))
+    return _read(body, _arm(q, mod.J), n) * (1.0 + 0.55 * np.clip(grain - 1.0, -0.8, 0.8))[:, None]
+
+
 def paint(surf, kit, skin_name, mod, sk):
     body = made_by.made()
     m, p = surf.mask, surf.pos
     bone = np.array(sk.names)[surf.bone]
     horn = m & (bone == 'horn')
     mid = m & np.char.startswith(bone, 'mid')
-
-    def find(q, n):
-        at = q.copy()
-        on = mid[m & ~horn]
-        at[on] = _arm(q[on], mod.J)
-        return _read(body, at, n)
-    col, raw = page.worn(surf, find, MIDDLE, share=0.6, knee=1.25, top=1.55, where=m & ~horn)
-    col = page.toward(col, DIRTY, OFF * (1.0 - tp.reds(raw)))
+    own = m & ~horn & ~mid
+    col = np.zeros(p.shape)
+    col[own] = body.colour(p[own])
+    if mid.any():
+        col[mid] = _limbs(surf, mod, sk, body, mid)
     if horn.any():
         t, ivory = _ivory()
         root, tip = (np.asarray(mod.J[k], float) for k in ('horn', 'hornTip'))
         u = np.clip((p[horn] - root) @ (tip - root) / ((tip - root) @ (tip - root)), 0.0, 1.0)
         c = ivory[cKDTree(t[:, None]).query(u[:, None], k=12)[1]].mean(1)
-        col[horn] = c * (HORN / max(float(np.median(tp.luma(c))), 1e-3)) * (0.7 + 0.45 * u)[:, None]
-    col *= page.shade(surf)
+        rings = 1.0 + 0.10 * np.sin(u * 70.0) + 0.16 * (kit.noise(55.0, seed=3)[horn] - 0.5)  # (it grew ring on ring, and is weathered)
+        col[horn] = c * (rings * (0.80 + 0.30 * u))[:, None]
+    made = mid | horn
+    col[made] *= (0.55 + 0.5 * surf.ao[made])[:, None]
     return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)

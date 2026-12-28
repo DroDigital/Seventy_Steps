@@ -210,12 +210,13 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
     skeleton, whose painter paints what is none of the generator's; none for a model all of which is. `pixels`: as PIXEL says. `lods`: its levels, where
     they are at hand with more to them than the file keeps. `was`: the file also says where each vertex lay on the page it was painted on. `says`: the
     creature's `<id>_wear.py`, if it has one; one that names a `COAT` keeps that page of the model besides, as `coat`, for what grows by it
-    (src/render/models/colossusFur.ts). `moved`: its eyes are not where its page has them."""
+    (src/render/models/colossusFur.ts), and one that has `EYED`, places on the body, has the nearest level cut as finely there as about the eyes the
+    file names. `moved`: its eyes are not where its page has them."""
     sources, coat = body.laid.sources, getattr(says, 'COAT', None)
     lods = lods or [level(meta, blob, k, shift) for k in range(len(meta['lods']))]
     box = [v - shift[i % 3] for i, v in enumerate(meta['box'])]
     fill, worn, own = FILLED / FULL / body.laid.finest, [], {s.sheet: original(s.sheet) for s in sources}
-    eyes = [np.subtract(a['at'], shift) for a in meta.get('anchors', []) if a['name'].startswith('eye')]
+    eyes = [np.subtract(a['at'], shift) for a in meta.get('anchors', []) if a['name'].startswith('eye')] + [np.asarray(at, float) for at in getattr(says, 'EYED', ())]
     for k, (lod, pixel, passes) in enumerate(zip(lods, pixels, PASSES)):
         tex = {s.sheet: seen_as(own[s.sheet], pixel * s.per * FULL) for s in sources}
         worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], [own[s.sheet] for s in sources], max(fill, LEAST * pixel), passes, box, pixel,

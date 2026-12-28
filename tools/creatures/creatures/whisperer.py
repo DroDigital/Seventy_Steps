@@ -185,7 +185,7 @@ def spare(sk, points, owner):
 
 ANCHORS = {
     'mouth': ('head', (0.0, 1.135, 0.11)),  # the still lips under the moustache (the buzz, the summon)
-    'eyeL': ('face', (0.033, 1.19, 0.1)), 'eyeR': ('face', (-0.033, 1.19, 0.1)),
+    'eyeL': ('face', (0.0385, 1.166, 0.056)), 'eyeR': ('face', (-0.029, 1.166, 0.056)),
     'crownTop': ('head', (0.0, 1.3, -0.02)),
     'fingerR': ('indexR', J['R']['index'][1]),  # the pointing fingertip (the needle)
     'seat': ('hips', (0.0, 0.44, 0.06)),  # the seat under the gown, where it sits (the odour: "strongest where he sat")

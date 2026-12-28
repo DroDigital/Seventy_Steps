@@ -136,6 +136,16 @@ def as_told(body, parts):
     return body
 
 
+def all_over(*pieces, many=20):
+    """Points all over meshes (`points`, `tris`), for `as_told`. The corners alone will not do for what has few: a book's lie farther from the middle of its
+    board than the sleeve it is held under."""
+    r, out = np.random.default_rng(5), []
+    for piece in pieces:
+        tri = np.asarray(piece['points'], float)[np.asarray(piece['tris'], int)]
+        out.append(np.einsum('tnk,tkd->tnd', r.dirichlet(np.ones(3), (len(tri), many)), tri).reshape(-1, 3))
+    return np.concatenate(out)
+
+
 def by_place(body, *ours):
     """A wear_bodies.Body whose shells are told, as in `as_told`, by where its originals lie. `ours`: points of what is the repository's own."""
     return as_told(body, [(np.asarray(s.rough.tree.data), k) for k, s in enumerate(body.laid.sources)] + [(p, -2) for p in ours])

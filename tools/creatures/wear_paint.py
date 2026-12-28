@@ -54,6 +54,7 @@ def painted(mod, sk, lod, corners, at, size, skins):
     n = len(there)
     canvas = {**flat, 'uv': np.stack([there[..., 0] / side, 1.0 - there[..., 1] / side], -1).reshape(-1, 2), 'tris': np.arange(3 * n).reshape(n, 3)}
     surf = Surface(canvas, side)
+    surf.first = len(at)  # (how fine it is, is asked of the patches, not of the body beside them)
     painter, kit = mod if hasattr(mod, 'paint') else importlib.import_module(f'{mod.ID}_paint'), paint.Kit(mod.ID, surf)
     inks = [{} for _ in patches]
     for skin in skins:

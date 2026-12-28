@@ -1049,9 +1049,10 @@ from the shadow maps on the lowest.
 | build | `creatures/<id>.py`, `sdf.py` | the body as clay (round cones, ellipsoids, cuts, each owned by a bone) made a dense mesh by surface nets |
 | | `mesh_ops.py` | Blender: the triangle budget, smart-projected UVs (packed here, by a skyline), two lighter levels, occlusion by rays |
 | rig | `rig.py`, `jointed.py` | bones at rest with the world's axes; weights from the clay each bone owns, shared with its kin; IK for arms and digitigrade legs |
-| paint | `paint.py`, `creatures/<id>_paint.py` | each texel found on the body, painted from the projected frames, the scans and code; padded, brought to a palette |
+| paint | `paint.py`, `creatures/<id>_paint.py` | each texel found on the body, painted from the projected frames, the scans and code; padded, brought to a palette (since 2026-12-28 what is seen of it is what no generator made: a knife, an eye set in) |
 | key | `keykit.py`, `creatures/<id>_clips.py` | channels keyed over frames, layers for what never rests, solved every frame, checked, key-reduced, quantised |
 | bake | `build.py`, `s7m.py` | the container |
+| dress | `wear.py` and its `wear_*.py` | since 2026-12-28: the pictures the generator made, worn on their own unwrap in place of the painted page ("The generator's own picture, worn as it was made") |
 | check | `check.py` | budgets, the page's stretch, every clip's warnings, the markers against the game's frames; a clip's frames drawn |
 | preview | `preview.py` | a small rasteriser for building; a look is judged in the game |
 | in the game | `tools/creature_shots.mjs` | block-out, turnarounds, a clip's frames and videos, beside the sprite, in the arena or the open world |
@@ -1109,10 +1110,10 @@ a bake; nothing is painted, evened or brought to a palette in it.
 
 **Bodies built in code** have no generator's picture: Brown Jenkin, the rats, the children of Yig, the formless spawn, the Haunter, the Being from Beyond, the Shunned House's entity, the Unnamable. They keep their mesh and their unwrap and get one full-colour picture, `<id>_painted.jpg` (`wear_plain.py`), painted by their own painters
 in matter taken from the originals the game has: a cat's fur for Brown Jenkin's, an old man's face for the one on it (`wear_swatch.py`: a piece of an original looked at straight on and laid over the body in laps, as a furrier lays skins, its hair turned the way the body's lies).
-Yog-Sothoth, whose painter needs minutes for each try, keeps the page he had, and so do the four of light and mist with no body at all.
+Yog-Sothoth is left as he was: the film on his globes is reckoned for every pixel (`shaders/globes.ts`), and no picture lies on him; nor on the four of light and mist, which have no body.
 
 **In the game** (`src/render/models/modelSheet.ts`). A sheet is put together on the graphics card when a body first asks for it: its pictures are fetched and opened in a worker (`pictures.ts`, `pictureWorker.ts`), drawn into one texture with mips, its patches over them. Until then the body wears the page in its file. A loading
-behind the veil waits for them, and once a second a boss's next bodies are asked for ahead (`modelForesight.ts`: its second form, its eldritch skin), so that no change is seen to happen. `SHEETS` holds how many are kept (32 of 2048² in play, let go 30 s after the last body wore it; 6 in the menus) and how much is drawn a frame. A picture
+behind the veil waits for them, and once a second a boss's next bodies are asked for ahead (`modelForesight.ts`: its second form, its eldritch skin), so that no change is seen to happen. `SHEETS` holds how many are kept (20 of 2048² in play, and more only while bodies about wear them: what is let go is what none has worn for 30 s; 6 in the menus) and how much is drawn a frame. A picture
 that fails is asked for again, six times, and the body keeps its small page meanwhile; a lost graphics card is dressed anew.
 
 **What holds it**: `tests/creatureModels.test.ts` (every picture a sheet names is there, at its size, and none lies there unworn), `tests/modelSheet.test.ts` (every triangle whole on one picture or patch; the store: failures, a lost card, a loading, the menus), `tests/modelGore.test.ts` (a closed stump at every level), `tests/demo/art.test.ts` (the demo ships its creatures' pictures and no other).

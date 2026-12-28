@@ -15,7 +15,7 @@ import { pictureAt } from './pictures';
 export interface Room { texels: number; rest: number; atOnce: number }
 
 export const SHEETS = {
-  game: { texels: 32 * 2048 * 2048, rest: 30, atOnce: Infinity } as Room,
+  game: { texels: 20 * 2048 * 2048, rest: 30, atOnce: Infinity } as Room, // (447 MB. What lives about one place of the world wears 169 MB of them in the middle, 347 in nineteen places of twenty, 568 at the most, all of which it keeps)
   menus: { texels: 6 * 2048 * 2048, rest: 1, atOnce: 2 } as Room, // (one creature or person on a page, and a list of faces drawn one after another)
   share: 2048 * 512, // texels handed to the graphics card a frame, while there is a game to be seen
   patience: 6, // the seconds a loading waits for them at the most
