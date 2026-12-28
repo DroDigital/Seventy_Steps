@@ -60,7 +60,7 @@ export function underneath(model: CreatureModel, top: number): number[] {
 
 export function rigOf(model: CreatureModel, motion: Motion): Rig {
   const names = new Map(model.bones.map((b, i) => [b.name, i]));
-  const bone = (name: string | null | undefined, side = 0): number => (name ? names.get(name.replace('*', SIDES[side])) ?? -1 : -1);
+  const bone = (name: string | null | undefined, side = 0): number => (name ? names.get(name.replaceAll('*', SIDES[side])) ?? -1 : -1);
   const rig = motion.rig ?? {};
   const hips = bone(rig.hips);
   const trunk = (rig.trunk ?? []).map((b) => bone(b)).filter((b) => b >= 0);
@@ -72,7 +72,7 @@ export function rigOf(model: CreatureModel, motion: Motion): Rig {
   const chest = trunk.length ? trunk[trunk.length - 1] : hips;
   for (const spec of rig.legs ?? []) {
     const [from, to] = [bone(spec.from, spec.side), bone(spec.to, spec.side)];
-    const name = spec.foot.replace('*', SIDES[spec.side]);
+    const name = spec.foot.replaceAll('*', SIDES[spec.side]);
     const anchor = model.anchors.find((a) => a.name === name);
     if (from < 0 || !anchor || !upon(to, from)) continue;
     const bones = [to];
