@@ -1,0 +1,169 @@
+# How the great adversaries move
+
+The author, 2026-12-27: "Review and significantly improve all boss animations to make them more realistic and natural." And, the same work: "also
+make every boss react physically and anatomically in their own fitting correct best way and on different body parts differently."
+
+Every boss is meant: fifty, of fifty-six bodies (some have a second body for a later form), from a rat of 16 cm to a god of 40 m. This says what was
+found, what was built and why that way, how each of them now goes, stands and takes a wound, how to write one more, and what holds it.
+What a body *is* (its bones, its clips, its tale) stays in its sheet, `docs/creature_models/<id>.md`.
+
+## What was wrong
+
+Each clip was looked at in a row of frames and measured (how many of its bones move, how long it holds still, how its feet stand). The poses are good:
+the blows most of all, which the last rounds keyed one by one. What was missing lay between the clips and round them, and was much the same for all.
+
+- **The feet slid.** The game turns a boss to face the investigator and then moves it any way it likes: in, back at a walk, round at the full angle of its
+  side. All of that was drawn by one walk, made for going ahead. Going round, a standing foot slid most of the way the body went (Cthulhu's 1.4 times as
+  far). In the blows it slid too: Mother Hydra's feet 3.2 m in a blow, Cthulhu's 5.1, the Colossus' 2.1.
+- **A step aside was no step.** Ten of them had no clip for it: they spun a run where they stood and froze in mid-stride while they were carried 3.2 m.
+- **They stood like pictures of themselves.** Standing, 40 to 94% of a man's bones did not move at all, and the longest hold was eight seconds.
+- **All of the body moved on the same frame.** In 85 of 100 joints the hand set out with the forearm and the forearm with the arm. The trunk was a post over
+  walking legs: a chest that should turn 15 to 40 degrees through a run turned 3.
+- **The clips are kept as few keys, with straight lines between them**, so a breath was a zigzag with a corner every quarter of a second.
+- **No weight.** The simulation has a boss at full pace from one frame to the next and stops it as short. So was the picture.
+- **They looked past you**, over your head or through you, the tall ones most.
+- **Every wound was the same.** One flinch for the side it was struck from, whatever was struck: a cut in the shin, the hand or the face threw back the same head.
+- Some faults of single clips: the Other Gods' trunks jolted by 30 degrees once a round, Wilbur Whateley's feelers shook by 20 to 47 degrees a frame, the
+  hanging ends of tall bodies (Dagon's tail, Bokrug's beards, the ropes of Shub-Niggurath) flicked through their own joints.
+
+## The way it is done, and why
+
+**A life laid over the clips as they play** (`src/render/models/life`), told by data of each boss's own (`src/data/motion`). The clips are left as they are.
+
+- The faults are the player's and not the clips': no clip can know that the game is about to stop its body dead, carry it sideways, or that a blade has just
+  gone into its left forearm. Fifty bosses' clips keyed again would have slid in the same places.
+- The `.s7m` files are the author's approved work, baked by a long pipeline with their struck shapes, their sounds and their self-hit marks; another session
+  was putting Tripo's own pictures into every one of them the same week.
+- What is laid on is small enough to be read, tuned and switched off: **`?life=off`** is the game as it was, which is also how every picture of "before" is taken.
+
+What it must not do is touch the fight. It is picture only, as a flinch and a swinging chain always were (`src/systems/hurtParts.ts` says so). So nothing in the simulation
+reads it, and in the frames a blow strikes at it gives way: what is seen to strike is what strikes (`life/strike.ts`).
+
+## What it does, in the order it does it
+
+1. **The clip itself, as curves** (`curve.ts`, `blend.ts`, `mend.ts`). A smooth line through the same keys, never past them. The forearm comes a frame or two
+   after the arm, the hand after it, the head after the chest. One clip goes over into the next with the speed of both: an arm that swung goes on a little and
+   comes back. The few loops whose closing key was a jolt are mended in memory.
+2. **Which way it goes** (`pace.ts`, `gait.ts`, `course.ts`, `feet.ts`, `legs.ts`, `limb.ts`, `roll.ts`). Each foot's line over the ground is turned to the way the body truly goes, and
+   the foot stays where it comes down until its next step, whichever way that is. The heel comes up over the toes as the body goes on past it. Backward is walked backward.
+3. **Weight** (`heft.ts`). The hips are left behind as it starts and ride on past as it stops; it leans into what it gathers. When it turns its look leads, the chest
+   follows and the hips come last.
+4. **The step aside** (`slip.ts`): it sinks, the foot behind drives it off, both feet skim the ground, the one in front takes the landing and the body goes on over it
+   into bent knees. Its feet are told of to the prints, the dust and the sounds. The rat springs instead.
+5. **The walk carried through the trunk** (`carriage.ts`): pelvis with the leading leg, chest against it, the hip dropped on the side whose foot is in the air, the arms
+   against the legs. Only what the clip lacks is added. The numbers are a living walk's (pelvis 4 to 8 degrees, chest 5 to 7 against it, arms 20 to 25; a run two to three times that).
+6. **It stands alive** (`still.ts`, `wave.ts`, `swell.ts`, `surge.ts`, `habit.ts`): breath, deeper when it is winded; the weight taken from one foot to the other; slow waves down tentacles and tails;
+   a mass that is never of one shape and rolls the way it goes. The same goes on under a pose held in a blow.
+7. **It looks at you** (`gaze.ts`): eyes first, then the neck, then a little of the chest, up and down as far as such a neck goes, and now and then a hair aside.
+8. **The body behind a blow** (`drive.ts`): each clip is measured for how much its hips and trunk go into it, and is lent what it lacks before the strike and after it.
+9. **The wound** (`hurt.ts` and what follows below).
+10. **What follows on** (`soft.ts`): heads, hands, fingers, tails' ends are weights on springs; they are left behind, swing past and settle.
+
+Everything is timed by the root of the height, as a pendulum is: a giant's breath, step and stop are slow because his limbs are long.
+
+**Some are still, and stay so.** The tales say it of them: the Black Man stands "still as no living man is", Dr. Muñoz does not breathe, nor does the Hound, nor what sits in the Whisperer's chair,
+nor Nyarlathotep, whose "stillness is quite complete". 'Umr at-Tawil and the Ancient Ones stop at the last. Their data say `still`, and why.
+
+## A wound
+
+What the blow did is told by the game (`modelBlows.ts`): the part, the place, the way it drove, how heavy, blade or club or shot. Then, in this order:
+
+1. **The struck part is thrown** (`throw.ts`). Every joint between the place and the hips is turned by the lever it has there against the weight that hangs from it
+   (`mass.ts`, read off the body's own volumes): a hand is flung, a head whipped aside, a trunk gives a little. The nearest joint first, the next one after it.
+2. **All of it is driven** over its feet (`KNOCK`). By a heavy blow a man is driven further than he will bear, and **a foot goes out to catch him**. What hangs in the air
+   is spun about its own middle by the lever the blow had.
+3. **Flesh with no bone in it is dented** (`flesh.ts`): in where the blade went, and a ring runs out through it; a vapour opens round the blade and closes. Feelers, eyes and pods near the place shrink from it.
+   **What hangs loose there is knocked** (`render/models/modelKnock.ts`): hair, cords, a tail's end and the skirts of a coat fly the way the blow drove, and swing back of themselves, as chains and as cloth.
+4. **The body answers for that part** (`UPRIGHT`, `LEVEL`, `SOFT` in `woundTuning.ts`).
+
+| Struck in | One that stands upright | One that lies along its spine |
+|---|---|---|
+| the belly | folds over it, hips back | is set back on its haunches, chin tucked |
+| the breast | the breast caves, the shoulders come up round it | the same, the head lower |
+| the back | arches away from it, head thrown back, arms out | tucks its rump and starts forward |
+| the flank | bends round it | bends its spine away, head and rump round to the place |
+| the head | ducks away, shoulders up about the neck, arms up | throws its head up and aside |
+| an arm | that shoulder is drawn back and it bends over the arm, held to the ribs; the free hand goes to it | (its forelegs are legs) |
+| a leg | the knee is knocked aside and gives, that hip drops, the foot is snatched up and set down again; the arms go out for its balance | that quarter of it drops |
+| a tentacle, a tail, a wing | it bends away from the blow and what lies beyond the wound curls up on itself, joint by joint, and slowly uncurls | the same |
+
+5. **A free hand goes to the place** and lies on it, palm to the flesh, and **its look goes down to it** (`guard.ts`). A hand that carries something does not let it go.
+6. **What this one alone does** (`hurt.own`): the table below.
+
+While it is about a blow of its own, less than a third of the answer is left, and in the frames that strike almost none, so a blow can be read as before. No part takes more harm than another: that is
+as it was decided ("no weak points").
+
+## Each of them
+
+*Found*: what its own clips lacked, beside what was wrong with all of them.
+
+| Boss | Found | How it carries itself | Struck |
+|---|---|---|---|
+| Shoggoth | idle a slow lean; its base lifted as one stiff slab | the lip of it goes the way it goes, the skirts run back along it, the pods come after | the blade sinks in and the dent runs out in a ring; the pods beside it are pulled in; the mouth comes open on what it was taught to say. A cut pod is drawn in and the crown leans away |
+| … as a boss | only eyes and arms moved | the same, slower | the ring takes its time, and all the eyes on the way ride over it |
+| Flying Polyp (both) | a stiff cone, its feelers whipping while the trunk took no part | hangs on a wind, lies over into its way, what trails from it trails late | blown away on the blow, rolls over with it and rights itself; struck in a pod it is pulled over on that side |
+| The Colour | alive already | leans into its way as a flame does | comes open about the blade, leans from it, and is whole again |
+| Wilbur Whateley | one silhouette for 300 frames; feelers shivering | bent and heavy, a deep breath heaving, rolls over each foot with the shoulders after it | gives little and slowly; he bellows and shakes his head as a bull does, and the book comes down over his belly |
+| The Dunwich Horror | alive | the bulk rides over two dozen legs, the trunks go their own ways | the trunks and ropes near the place are snatched from it, the struck leg comes up, the half of a face on top writhes |
+| Keziah Mason | identical for six seconds; a shuffle under a rigid trunk | bent double, a shallow old breath, short steps under a trunk that rocks; she looks up from under her brows | a blow goes far with her: she curls up over it screeching, the bowl hugged to her and the knife flung up between you |
+| Brown Jenkin | a rigid spine and a straight tail over scurrying feet | never at rest, the bearded face carried up | no blow takes a part of him: he is thrown his own length, over on his side with his legs going, and is up again squealing |
+| The Black Man | still on purpose; his walk was a post on legs | nothing moves but the regard he turns on you | no cry, no hand to the place: his face comes round to where he was struck, in his own time, and then back to you |
+| Joseph Curwen | one silhouette for eight seconds | an unhurried gentleman's walk with a slight stoop | he doubles over it, and his chin is up again before his hand is off the place |
+| Simon Orne | the same; the sword arm fixed | a fencer, upright and spare, the smallsword low | he gives ground, and that is all he gives; the sword, beaten aside, comes back to its line |
+| Edward Hutchinson | still on purpose; walked as a board | a hooded head turned slowly, hands held before him | rocks as a board does, all of him at once; the hood is shaken and the sleeves swing |
+| What Curwen kept in the pit | a little sway | turns what face it has up to the light and works its limbs | the limb is snatched in, all of it sinks down on itself, and the face goes up to you and opens |
+| Ephraim Waite | identical; a stiff walk | an old man's will in a young woman's body: the stare held, short firm steps | wrenches away from it and is back at once, the right hand clawed |
+| The Haunter of the Dark | both wings beat as one | borne up; the two sides do not beat to the frame together; the three-lobed eye stays on you | its wings miss a beat and it drops, tipping over the way it was struck, and beats itself up again |
+| The Whisperer | still on purpose | a mask and a pair of gloves, worked from elsewhere | the chair rocks, the head lolls over, and nothing puts itself right but by its weight |
+| … out of the gown | wings beat, the hanging limbs fixed | held up by its wings, the jointed legs hang under it and come after | drops as its wings miss, every leg snatched in, and buzzes itself level; a struck wing is folded in and it goes over on that side |
+| The Hound | neck, trunk, wings and tail rigid over good legs | a dog's gaits with no breath in them, the head low to the scent, the wings now and then rustling | its spine bends away, the wing on that side snaps open, its tail goes under, and it has skipped off its feet and is on them again |
+| The Unnamable | the walk was nearly nothing | what comes up in it goes under again; never of one form | the blade goes in as into a bog; the horns, the hoof and the hands near there are drawn under |
+| The Shunned House's thing | almost nothing moved | a vapour leaning out of the floor, its head tilting slowly | comes apart round the blade; the hands in it feel after the place, and the face tilts the other way and mocks. Struck in the face it is blown back like smoke and leans in closer |
+| Lilith | legs and trunk fixed; wings static as she walked | crouched, the head craned; an insolent stride, hips rolled | bends round it and spits, the claws of the other hand up before she has straightened; later both wings start open |
+| Erich Zann's window | alive enough | curtains breathe with what is outside; the player looks at nothing | what was struck of the window bangs or streams and the rest rattles; he starts in his chair, his head goes over, and he does not stop playing |
+| The High Priest | a slight sway | pads and never strides, rocks from hip to hip, never still under the silk | the robe goes in and the fall of it runs to the hem; something stirs; the mask is knocked askew |
+| … unrobed | breathed subtly | goes on its hands and drags the rest, the back heaving over each arm | the blow goes round the hide in a wave; the struck paw is held up off the floor |
+| The Colossus of the Pyramids | a rigid trunk in the walk | the weight is brought over each foot before the next comes up | the heads of that forepaw start back from the blade and snap at it; the tail goes over |
+| The Horror at Martin's Beach | nearly still | reared on its forelegs, a slow breath drawn through the gills; it heaves itself along | the head goes up, the gills stand open, a bend runs away down the length of it |
+| Dr. Muñoz | a hand to his brow once in three seconds; a rigid walk | nothing in his chest moves; measured and upright | the blow jerks dead flesh and he sets it back with care; a spasm goes through his arms |
+| Charles Le Sorcier | nothing at all; a rigid walk | withered, a shallow breath, the head forward, long fingers crooking | doubles over it; struck high, both long hands are up before his face |
+| Medusa | only the tresses moved | still as a portrait, the weight eased from foot to foot; a gliding walk under a level head | she is drawn up, her head goes back and a hand is laid on the place; it is her hair that goes for you |
+| Hypnos | one gesture in five seconds | asleep first, swaying as weed does; then he wakes | asleep he goes with a blow as weed goes with water, and does not wake; awake, he starts at it |
+| The Outsider | still; a rigid walk | a hollow breath, a heavy stagger, arms loose from the shoulders | what is struck flies loose and swings on, and he nearly goes over with it before he has hauled himself upright |
+| The Terrible Old Man | still on his cane; a rigid walk | a thin breath, his weight on a cane that stays where he plants it; and then tall | it goes through him into the cane: he hangs on that until he has his breath. Tall, it only straightens him |
+| Zkauba in the costume | one mitten held stiff ahead | walks as something told how men walk; the wax face looks where he looked a moment ago | the face is knocked askew and a mitten puts it straight; what wears the coat starts inside it a moment late |
+| … out of it | four stiff arms and a stiff trunk over good legs | low and quick, stops dead between steps, all but the snout | four claws snatched in and the snout curled under; then for a moment nothing moves at all |
+| Cthulhu | only wings and feelers | a breath from the belly to the mantle and a wave down the feelers; he looks a long way down | the flesh creeps at the place, the toes are drawn from it, the feelers of his face writhe, the wings lift a little |
+| Father Dagon | alive | hips over the foot that carries him, the trunk into every blow and through it, the tail last | a man's blade is a thorn: the place twitches, a foot comes up off it, the tail lashes, and he looks a long way down |
+| Mother Hydra | arms and trunk fixed | eight tentacles plant where they are set and what they carry sways over them | the cut tendril is snatched up, those beside it shrink, her crest goes up and the mouths at her back turn on you |
+| Hastur | subtle | goes over the ground without touching it, the hem after | there is no one in it: the mantle caves and billows out, the cowl comes round to the place by itself, an empty sleeve goes up as on a line |
+| Tsathoggua | nothing at all | half asleep; a breath fills him slowly and the look comes round slower | the fat of him shakes, an ear flicks as at a fly, and only some while after does the head come round to see |
+| Ghatanothoa | only the eye on its trunk | goes as a slug goes, the trunk's end feeling the air | the jelly shivers outward, the roots shrink, and the trunk comes down to feel what did it |
+| Rhan-Tegoth | small | six many-jointed limbs about a globe with a snout that smells its way to you | the limb folds up with its claw shut and the globe settles on the others; the snout is drawn in |
+| Yig | a fixed pose with fixed wings, the tail straight | the head level while the rest sways; the coil goes the way he goes | draws back and rears as a snake does before it strikes, the wings half out, and the rattle goes; a bitten head is shaken; the coil is drawn in bend by bend |
+| Bokrug | hardly visible; a rigid trunk | on its belly, then high on its forelegs, the weight from side to side, the tail after | its head is at the place with the jaws open and the tail comes round the other way after whatever did it |
+| Nug | only the feelers | the forefeet bury their weight before the hind legs follow | all its feelers are in at once, as a snail's horns go, and come out one after another; the beak shuts twice on nothing |
+| Yeb | nothing visible | a pod slung among four tentacles | it shuts: the plates come together, the lashes roll in, and it sinks among its legs until it dares to open |
+| The Great Ones | alive | the weight on one leg, swaying to a measure | a blow in that leg all but topples it, its arms go out, and the measure takes it up again |
+| Azathoth | alive | boils | the blow goes into the boiling and a ring of it goes out through the lobes |
+| The Daemon Pipers | alive | two that share a heap and never breathe together | the one that was struck chokes on its note, the other plays on; a blow in the heap shakes them both |
+| The Other Gods | a jolt once a round | they dance awkwardly, the arms last of all | it puts them out of step: the trunk swings the wrong way and the foot is late |
+| Yog-Sothoth | alive | each globe on a round of its own | the globe is driven in among the rest, and they are drawn together again |
+| 'Umr at-Tawil | veiled, glides | no step and no lean | the folds run with it from the place to the floor, and he is as he was |
+| The Ancient Ones | a nod in six seconds | nod to a rhythm not of this world, slower, and stop | the cloth caves about something that does not; it nods a little deeper |
+| Shub-Niggurath | subtle everywhere | a forest breathing over eight goat's legs that bear a great weight | the cloud boils up from where it was struck; a struck hoof stamps and every mouth cries out |
+| Nyarlathotep | still on purpose; a walk with a fixed trunk | walks as at the head of a procession | the robe takes it; he inclines his head, and the empty hand turns out, palm up: pray go on |
+| … unmasked | the arms, a little | goes on four of its ten hands while the others reach | the hands know of it first: the struck one is snatched in, the others go to the place |
+
+## Writing one more
+
+An entry in `menMotion.ts`, `beastMotion.ts` or `strangeMotion.ts`, by the name of its model, starting from a kind (`MAN`, `GIANT`, `BEAST`, `MASS`, `HANGING` in `motionKinds.ts`), and saying only where
+this one differs and why. `motionTypes.ts` says what each number is. A body with no entry has no life, and plays its clips as they are: the ordinary creatures do.
+
+- `rig`: what its bones are to its motion (hips, trunk, neck, head, arms, legs, other limbs). Everything else hangs on this.
+- `steps`, `carriage`, `breath`, `shift`, `gaze`, `lean`, `drive`, `hover`: how it goes and stands. `waves`, `swells`, `surges`, `soft`: what in it is never still, never of one shape, and follows on.
+- `habits`: a small thing it does now and then of its own accord.
+- `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
+- `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise.
+
+A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored.

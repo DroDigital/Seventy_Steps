@@ -8072,3 +8072,23 @@ Asked for: "continue with the rebalance".
   Nothing in the game changes.
 - **What it does not reach by itself:** a session already open works by the file it was given, and reads the old one again until `main` holds this. The six at work that evening were told, each for its own work (asked for: "please
   ensure the best communication (for their active purpose) with them upon your completion"). The one that made the opening and the endings into films could not be reached.
+
+## 2026-12-28, how the great adversaries move, and how each takes a wound (asked: "Review and significantly improve all boss animations to make them more realistic and natural", then "also make every boss react phyically and anatomically in their own fitting correct best way and on different bodyparts differntly")
+
+The whole of it, with what was found of each boss and what each does now: [docs/BOSS_MOTION.md](BOSS_MOTION.md). Judgment calls:
+
+- **A life laid over the clips as they play, not fifty bosses' clips keyed again.** What was wrong was much the same for all of them and lay in how the clips are played: feet that slid whichever way but ahead they went, a step
+  aside that was a run frozen in mid-stride, men who stood without moving for eight seconds, every part setting out on one frame, no weight as the simulation starts and stops a body in one, straight lines between thinned keys, and one
+  flinch for whatever was struck. No clip can know which way the body is about to be carried, or that a blade is in its left forearm. The clips themselves, the blows above all, are the author's approved work and stay to the byte (another
+  session was putting Tripo's pictures into the same files that week). `?life=off` plays them alone.
+- **It is picture only.** Nothing in the simulation reads it, and in the frames a blow strikes at it gives way, so what is seen to strike is what strikes; `tests/bossMotion.test.ts` holds the chest and the head of each body within
+  5.5% of its height of the clip there. No fight changes: no frame of a blow, no hit window, no struck shape. No part takes more harm than another (the standing decision against weak points).
+- **What the tales call still stays still**: the Black Man, the Whisperer in his chair, Nyarlathotep; Muñoz, the Hound and those three do not breathe. Their data say so and why. But even they answer a wound, in their own way: a blow that is not seen to
+  land is no blow.
+- **No answer is weaker than the one flinch it replaces**, where the trunk or the head is struck (the lesson of the star-spawn above: "at half that a blow into so much flesh was hardly seen"). A blow into an end of it may move the whole
+  less, so long as that end itself is seen to go: at least some five pixels of the 360 lines, from where the game's camera stands.
+- **A step aside is really stepped** (`life/slip.ts`), for the ten with no clip of their own for it: the simulation's 3.2 m in 14 frames are what they were. The rat springs. Feet that come down in a step of the layer's own leave their print and their sound
+  as a clip's do.
+- **A heavy blow makes one that stands on legs step to keep them.** The step is drawn; the body's place in the fight does not move.
+- **Changed for every creature: the hanging chains** (`modelPose.ts` `swing`: tails' ends, ropes, beards, locks). On a body taller than two metres their ends flicked through their own joints; the weight that swings them is further off there now, no joint
+  of a chain bends past 100 degrees, and a chain is taken over from its clip in 0.06 s and not in one frame. Beside the bosses it shows on the star-spawn, the Yithians, Nodens, Nasht and Kaman-Thah, the Dagon priest and the man-lizard.

@@ -11,7 +11,8 @@ import { FX } from '../data/tuning';
 import { createModelBatch, type ModelBatch } from '../render/models/modelBatch';
 import type { CreatureModel } from '../render/models/modelFormat';
 import { loadCreatureModels, loadedModel } from '../render/models/modelLoad';
-import { createModelPlayer, type ModelPlayer, type PlayInput } from '../render/models/modelPlayer';
+import { livingPlayer } from '../render/models/modelLiving';
+import type { ModelPlayer, PlayInput } from '../render/models/modelPlayer';
 import { boneMatrices, createScratch, skinTexels } from '../render/models/modelPose';
 import { MODELS } from '../render/models/modelSwitch';
 import { SKIN_HEADER, SKIN_MORPH } from '../render/shaders/skin';
@@ -52,7 +53,7 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
       canvas.dataset.creature = `${def.id}${variant ? `#${variant}` : ''}`;
       canvas.dataset.model = model.id;
       const attack = def.behavior.attacks.find((a) => model.clips.has(a)) ?? def.behavior.attacks[0];
-      cards.push({ ctx: canvas.getContext('2d')!, caption, model, batch: createModelBatch(scene, model, def.model.skin ?? 'base', 1, MODELS.filter), player: createModelPlayer(model), attack, step: 0, frame: 0, time: 0 });
+      cards.push({ ctx: canvas.getContext('2d')!, caption, model, batch: createModelBatch(scene, model, def.model.skin ?? 'base', 1, MODELS.filter), player: livingPlayer(model, model.height, 0.4), attack, step: 0, frame: 0, time: 0 });
       return true;
     },
     paint(dt) {

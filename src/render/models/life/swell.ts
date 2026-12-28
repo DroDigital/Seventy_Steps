@@ -1,0 +1,49 @@
+/**
+ * A soft body that is never of one shape (docs/BOSS_MOTION.md): a slow swelling goes through its mass from bone to bone, and what widens
+ * grows lower, as flesh with nothing hard in it does. It is laid on each bone's own swell (modelPose.ts `scl`), which its children do not
+ * share, so nothing hung from a lobe is moved by it. Pure numbers, no Three.js.
+ */
+
+import type { MotionSwell } from '../../../data/motion/motionTypes';
+import type { CreatureModel } from '../modelFormat';
+import type { Pose } from '../modelPose';
+import { drift } from './drift';
+
+const BESIDE = 0.17; // of a wave: how far apart those that hang from one bone are
+const STRIKING = 0.2; // of it, what is left while the body strikes
+
+interface Lobe { bone: number; behind: number }
+export interface Swelling { spec: MotionSwell; lobes: readonly Lobe[] }
+
+export function swellsOf(model: CreatureModel, specs: readonly MotionSwell[]): Swelling[] {
+  return specs.map((spec) => {
+    const depth = new Int16Array(model.bones.length).fill(-1);
+    const beside = new Map<number, number>();
+    const lobes: Lobe[] = [];
+    model.bones.forEach((b, i) => {
+      if (!spec.bones.test(b.name)) return;
+      depth[i] = b.parent >= 0 && depth[b.parent] >= 0 ? depth[b.parent] + 1 : 0;
+      const k = beside.get(b.parent) ?? 0;
+      beside.set(b.parent, k + 1);
+      lobes.push({ bone: i, behind: depth[i] * spec.late + k * BESIDE });
+    });
+    return { spec, lobes };
+  });
+}
+
+/** `t`: its own clock, seconds; `strike`: how near it is to a blow's own frames (1 in them); `root`: the time its size takes. */
+export function laySwells(pose: Pose, swells: readonly Swelling[], t: number, amount: number, strike: number, root: number): void {
+  const { scl } = pose;
+  for (const { spec, lobes } of swells) {
+    const much = amount * spec.much * (1 - strike * (1 - (spec.still ?? STRIKING)));
+    if (much <= 1e-5) continue;
+    const tall = spec.tall ?? -0.7;
+    const turns = t / (spec.every * root);
+    for (const { bone, behind } of lobes) {
+      const wide = much * (0.8 * Math.sin(2 * Math.PI * (turns - behind)) + 0.35 * drift(turns * 4.1, bone));
+      scl[bone * 3] *= 1 + wide;
+      scl[bone * 3 + 1] *= 1 + tall * wide;
+      scl[bone * 3 + 2] *= 1 + wide;
+    }
+  }
+}

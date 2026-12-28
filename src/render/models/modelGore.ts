@@ -17,7 +17,7 @@ import { CLOSES, CLOSING, gleamOf, onCloth } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { cutLoose, fall, floorUnder, type Falling } from './modelLie';
 import { cordGone, cordOf, layCord, stepCord, type Cord } from './modelLimp';
-import { partJoints, partNear, restOf, restWay } from './modelParts';
+import { partJoints, partNear, restOf, restWay, type PartHit } from './modelParts';
 import { carryTexels, copyPose, createPose, pointOn, swells, type Pose } from './modelPose';
 
 export const MODEL_GORE = {
@@ -49,7 +49,13 @@ interface Piece extends Falling {
   cord: Cord | null; creep: number; // limp, it draws itself back to its body at so many metres a second (data/gore.ts CREEPS); null: it falls stiff, and lies
 }
 
-export interface GoreContext { id: Entity; model: CreatureModel; skin: string; key: string; mats: Float32Array; scale: number; rows: Float32Array; o: number; time: number; dissolve: number }
+type Point = readonly [x: number, y: number, z: number];
+
+export interface GoreContext {
+  id: Entity; model: CreatureModel; skin: string; key: string; mats: Float32Array; scale: number; rows: Float32Array; o: number; time: number; dissolve: number;
+  /** Told of every blow that met it, whether or not it leaves a mark: the part of it that was nearest, the place on that one's skin, and the way that faces, in the world. */
+  met?: (blow: Blow, hit: PartHit, at: Point, out: Point) => void;
+}
 
 export interface ModelGore {
   body(id: Entity, model: CreatureModel): GoreBody;
@@ -197,18 +203,21 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
       const closes = lit >= 0;
       if (closes) close(b, c.time);
       for (const blow of b.blows.splice(0)) {
-        if (!GORE_SETTING.on || (goreOf(c.key)[0] === 'none' && !closes)) continue;
+        const marks = GORE_SETTING.on && (goreOf(c.key)[0] !== 'none' || closes);
+        if (!marks && !c.met) continue;
         let hit = null as ReturnType<typeof partNear>;
         for (let i = 0; i < blow.points.length; i += 3) {
           const near = partNear(c.model, c.mats, c.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], (p) => b.cut[p] < 0 && p !== lit && c.model.parts[p].name !== 'rags');
           if (near && (!hit || near.gap < hit.gap)) hit = near;
         }
-        if (!hit || hit.gap > MODEL_GORE.near * c.scale) continue;
-        const w = b.next++ % SKIN_WOUNDS.most * 8; // a wound where it landed, on the side it came from (a blade's path runs through the body), as the rest pose has that spot
+        if (!hit) continue;
         const along = blow.ax * hit.ux + blow.az * hit.uz;
         let [sx, sy, sz] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along]; // the way it came, across the part
         const across = Math.hypot(sx, sy, sz);
         [sx, sy, sz] = across > 0.2 ? [sx / across, sy / across, sz / across] : [blow.ax, 0, blow.az];
+        c.met?.(blow, hit, [hit.nx + sx * hit.r, hit.ny + sy * hit.r, hit.nz + sz * hit.r], [sx, sy, sz]);
+        if (!marks || hit.gap > MODEL_GORE.near * c.scale) continue;
+        const w = b.next++ % SKIN_WOUNDS.most * 8; // a wound where it landed, on the side it came from (a blade's path runs through the body), as the rest pose has that spot
         restOf(c.mats, hit.bone, hit.nx + sx * hit.r, hit.ny + sy * hit.r, hit.nz + sz * hit.r, P);
         if (closes) {
           restOf(c.mats, hit.bone, hit.nx, hit.ny, hit.nz, AXIS);
