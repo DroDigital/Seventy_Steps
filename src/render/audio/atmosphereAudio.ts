@@ -15,6 +15,7 @@ import { createFooting } from './atm/footing';
 import { createNightVoices } from './atm/voices';
 import { createSpace } from './atm/space';
 import { createMindEars } from './atm/dread';
+import { createLanternVoice } from './lanternVoice';
 
 export interface AtmAudioContext {
   e: AudioEngine;
@@ -34,7 +35,7 @@ export interface AtmAudioPart {
 }
 
 export function createAtmosphereAudio(ctx: AtmAudioContext): AtmAudioPart {
-  const parts: AtmAudioPart[] = [createSpace(ctx), createNightVoices(ctx), createFooting(ctx), createMindEars(ctx)];
+  const parts: AtmAudioPart[] = [createSpace(ctx), createNightVoices(ctx), createFooting(ctx), createMindEars(ctx), createLanternVoice(ctx)];
   return {
     update(fx, seconds, camera, paused) {
       for (const p of parts) p.update(fx, seconds, camera, paused);

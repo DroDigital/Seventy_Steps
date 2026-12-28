@@ -37,6 +37,9 @@ export interface HangPull {
   spin: number;
   /** How high the oil is to stand. */
   level: number;
+  /** How firmly his hand stills it, 0 to 1, and how far that turns it, radians. */
+  held?: number;
+  twist?: number;
 }
 
 /** `dt` seconds on. */
@@ -48,14 +51,16 @@ export function stepHang(hang: LanternHang, w: HangPull, dt: number): void {
   const lean = (a: number): number => Math.min(F.most, Math.max(-F.most, a / down));
   // The oil's face stands across the pull: it rises on the side away from the way that is up to it.
   const [wx, wz] = [-lean(w.up.x), -lean(w.up.z)];
-  const pull = Math.max(-1, Math.min(1, w.side / 14));
+  const firm = Math.min(1, Math.max(0, w.held ?? 0)), free = 1 - 0.85 * firm;
+  const pull = Math.max(-1, Math.min(1, w.side / 14)) * free;
+  const [beat, zeta] = [T.beat * (1 + 2.2 * firm), T.zeta + (0.95 - T.zeta) * firm];
   for (let i = 0; i < n; i++) {
     spring(hang.slopX, wx, F.beat, F.zeta, h);
     spring(hang.slopZ, wz, F.beat, F.zeta, h);
     held(hang.slopX, F.most);
     held(hang.slopZ, F.most);
-    hang.turn.v -= w.spin * T.lags * h * T.beat; // (he turns, and it is late)
-    spring(hang.turn, T.rest + pull * 0.35 * T.swing, T.beat, T.zeta, h);
+    hang.turn.v -= w.spin * T.lags * h * T.beat * free; // (he turns, and it is late)
+    spring(hang.turn, T.rest + pull * 0.35 * T.swing + (w.twist ?? 0), beat, zeta, h);
     held(hang.turn, T.most, T.rest);
   }
   const rise = w.level - hang.level, most = F.fills * dt;

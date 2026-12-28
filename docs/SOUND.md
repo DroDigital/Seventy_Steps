@@ -18,6 +18,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | Doors | `data/doorSounds.ts`, `render/doorViews.ts` | a recipe made for each swing (below) |
 | Menus | `data/foleySounds.ts` `UI`, `ui/menuSounds.ts` | seven small sounds (move, choose, back, tab, open, close, tick), quiet, wood and paper |
 | The investigator's hands | `data/foleySounds.ts` `HANDS`, `render/audio/foley.ts` | a guard lifted, a draught swallowed, the Reagent's needle and plunger, a flask lobbed and burst (with the violet salt in it, gone up at once), a paper of salts opened for the next one, an arm taken up, an arm reinforced, a knee bent and risen from, coins counted |
+| The lantern and its oils (2026-12-28) | `data/lanternSounds.ts`, `render/audio/lanternFoley.ts`, `render/audio/lanternVoice.ts`, `public/audio/sfx/{oil,lantern}_*`, `amb/lantern_*` | CC0 recordings of a flask opened and poured, of flames catching, shaking and going out, and of four oils burning; one more burning, and the powder that lays a thing bare, made in code (below) |
 | What the slain leave | `data/foeLootSounds.ts`, `render/foeLootViews.ts` | by what a thing is made of: its touches of the ground, softer each, and its going into the pocket; a star-stone and a shard ring four notes as they come to rest |
 | The mist wall | `data/foleySounds.ts` `mistPass`, `render/bossFog.ts` | made for the length of the walk through it |
 | The people | `data/actBeats.ts`, `render/audio/actFoley.ts` | each act's sounds on the beat of its pose (a page, a draw on the pipe, a knife's stroke, a nib…) |
@@ -338,6 +339,25 @@ under the leaves and softened over them (the game's own low-pass does the rest),
 
 `tests/leafBed.test.ts` holds the woods heard and the desert not, the two kinds of wood, the gust, the dulling, the rain, the roof, the
 creaks' pace and that the recordings are there, measured, credited and not doubled.
+
+## The lantern and its oils (2026-12-28)
+
+Plain oil burns without a sound, as it always has (an always-on hiss was weighed for the lantern once and left out: `docs/ATMOSPHERE.md`). So what is heard at the
+investigator's left hip says that an oil burns, and which. Nothing of it rings or clatters: the author would hear no metal as he walks (round 83). The recordings are cut by
+`tools/lantern_sounds.py` from fifteen on Freesound; the numbers, the frames and the recipes are `data/lanternSounds.ts`.
+
+- **His hands** (`lanternFoley.ts`), on the frames of the two clips and of the oil that is drawn (`data/lanternLook.ts` `LANTERN_POUR`, `LANTERN_HOOD`): the flask opened as its own stopper is (a cork, a tin's cap,
+  a glass lid; a big bottle's lower), the oil out of the neck, the oil into the tank thirteen frames later, two last drops, and the shutter drawn. An oil chosen is a touch of glass under leather
+  (`HANDS.flask`), none chosen a flap folded.
+- **The flame takes it** (`LanternFed`): a soft whump for the oils, a rush for petrol, a low one for Dothur's. As the last of an oil goes there is a sigh.
+- **Its burning** is a loop at -39 to -48 dBFS, so it can be lived with for a minute: olibanum ticks and spits as resin does, petrol roars very small, the river's laps, Ibn Ghazi's powder goes up grain by
+  grain (drawn in code by the hearths' `flameTexture`), Dothur's is torches in a hall a long way down, and the golden oil is wholly still. Half of its level follows the flame that is drawn (`LANTERN_NOW` in
+  `render/lantern.ts`), so a gust is heard as it is seen; under the shutter it is dull. A loop is fetched as its flask is taken up, fades over 1.8 s when it is done, and is silent in a menu or a cutscene.
+- **It fails audibly**: in an oil's last eight seconds the flame flutters, every 1.7 s at first and twice a second at the end.
+- **What the light does to others**: a creature that cannot bear it cries out as if struck when it first falls on it; what Ibn Ghazi's light lays bare is a dry puff of powder where the thing stands.
+- What a failing mind does to the flame (its spit, its dying, its catching) is heard as before, beside these (`render/audio/mindEars.ts`).
+
+`tests/lanternSounds.test.ts` holds each sound to the frame its picture has it on, each oil to a burning of its own and quiet, the flutter to the last seconds, and silence in a menu.
 
 ## Adding
 

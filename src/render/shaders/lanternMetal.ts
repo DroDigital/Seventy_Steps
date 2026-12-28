@@ -7,7 +7,7 @@
  * From afar, where its page would run together, what its points carry stands for it; a wire that must be seen is kept a pixel wide, and one of the cage about the
  * glass, which would come and go in dots, is let go.
  */
-import { LANTERN_METAL as M } from '../../data/lanternLook';
+import { LANTERN_METAL as M, LANTERN_POUR as P } from '../../data/lanternLook';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
 import { FIGURE_STONE_HEAD } from './figureStone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
@@ -126,6 +126,7 @@ uniform float uGlowMark; // the picture's mark of what glows
 uniform float uMark; // the picture's mark of a person's things (0.75), where the picture is marked
 uniform float uWet;
 uniform float uClipY;
+uniform float uOpen; // how far the cap of its tank is up
 varying vec2 vUv;
 varying vec4 vColour;
 varying vec4 vForm;
@@ -163,6 +164,11 @@ void main() {
 #endif
   vec3 n = normalize(mat3(modelMatrix) * own);
   float metal = form.a;
+  vec2 cap = vAt.xz - vec2(${f(P.filler[0])}, ${f(P.filler[2])});
+  if (uOpen > 0.01 && vAt.y > ${f(P.filler[1] - 0.0045)} && vAt.y < ${f(P.filler[1] + 0.003)} && dot(cap, cap) < ${(P.open * P.open).toFixed(7)}) { // the mouth of its tank, dark
+    tex *= mix(1.0, 0.1, uOpen);
+    metal *= 1.0 - 0.9 * uOpen;
+  }
   float rough = clamp(max(colour.a, mix(${f(M.tight[1])}, ${f(M.tight[0])}, afar)) + 0.5 * (1.0 - agree), 0.0, 1.0);
   float damp = uWet * mix(0.35, 1.0, clamp(n.y * 0.5 + 0.5, 0.0, 1.0)) * lit.g; // (the rain runs on what looks up and lies open)
   tex *= mix(1.0, ${f(M.wet[0])}, damp);
@@ -197,7 +203,8 @@ void main() {
   vec3 along = uTip - uWick;
   vec3 to = mix(uWick, uTip, 0.42) - vAt;
   float away = dot(to, to);
-  float facing = max((dot(own, to) / sqrt(away) + ${f(M.wraps)}) / ${f(1 + M.wraps)}, 0.0);
+  float wraps = mix(${f(M.wraps[0])}, ${f(M.wraps[1])}, afar);
+  float facing = max((dot(own, to) / sqrt(away) + wraps) / (1.0 + wraps), 0.0);
   float near2 = ${f(0.06 * 0.06)};
   vec3 flame = uFire * ${f(M.own)} * (lit.r * facing * facing * near2 * 1.35 / (away + near2 * 0.35) + lit.b * lit.b * ${f(M.thrown)});
   warm += flame;

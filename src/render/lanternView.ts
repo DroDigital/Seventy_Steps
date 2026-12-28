@@ -6,14 +6,16 @@
  */
 import * as THREE from 'three';
 import { LANTERN_FIRE, LANTERN_WIND, OIL_FIRES } from '../data/lanternFire';
-import { LANTERN_FONT, LANTERN_GLASS, LANTERN_LIGHTS, LANTERN_METAL } from '../data/lanternLook';
+import { CAST_JOINTS, LANTERN_FONT, LANTERN_FRIEZE, LANTERN_GLASS, LANTERN_LIGHTS, LANTERN_METAL, LANTERN_POOL } from '../data/lanternLook';
 import { LANTERN_OILS, type LanternOilId } from '../data/lanternOils';
 import { skinOf } from '../data/weatherSkins';
 import type { Game } from '../systems/components';
 import type { Figure } from './figures';
 import { HUE_ORDER } from './flameRamp';
+import { standLegs } from './lanternCast';
 import { newLanternFire, stepFire, type LanternFire } from './lanternFire';
 import { newHang, stepHang, type LanternHang } from './lanternHang';
+import { easeLight, lightOf, type PoolLight } from './lanternPool';
 import { LANTERN_SWING } from './lanternSwing';
 import { gustAt, windDir } from './windField';
 import { worldUniforms } from './worldMaterial';
@@ -36,6 +38,11 @@ export interface LanternAir {
   floor?: number;
   /** It hangs beside whoever carries it (a dark coat, in what it mirrors); else it stands alone. */
   carried?: boolean;
+  /** How firmly his hand stills it, 0 to 1, and how far that turns it, radians (render/lanternPour.ts `handOn`). */
+  held?: number;
+  twist?: number;
+  /** An oil that is being poured into it, and how much of that is in, 0 to 1. */
+  pours?: { oil: LanternOilId; share: number } | null;
 }
 
 const calm = { x: 0, z: 0 };
@@ -63,8 +70,18 @@ export interface LanternState {
   yaw: number;
   spin: number;
   oil: LanternOilId | null;
+  /** Its light's colour, by the flame and at the rim of its pool: the oil's that burns, eased from the last. */
+  light: PoolLight;
+  /** How many places of the procession that Dothur's oil shows are men no longer (shaders/lanternMarch.ts). */
+  turned: number;
   sooty: number;
   hood: number;
+  /** Which way it hangs and is turned, and where his legs are beside it (render/lanternCast.ts): what stands in its light. */
+  readonly way: THREE.Quaternion;
+  readonly legs: readonly THREE.Vector4[];
+  /** The air about it now: the wind, m/s, and the rain that falls on its hood, 0..1. */
+  readonly wind: { x: number; z: number };
+  rain: number;
   /** Where its light comes from, in the world, and how much of it is to be seen, 0..1: none of a flame that is out, or under its hood. */
   readonly flame: THREE.Vector3;
   shows: number;
@@ -73,7 +90,7 @@ export interface LanternState {
 export function newLanternState(seed = 0, oil: LanternOilId | null = null): LanternState {
   return {
     fire: newLanternFire(seed), hang: newHang(), time: -Infinity, seen: 0, at: new THREE.Vector3(), speed: new THREE.Vector3(), hurry: new THREE.Vector3(), yaw: 0, spin: 0,
-    oil, sooty: 0.25, hood: 0, flame: new THREE.Vector3(), shows: 1,
+    oil, light: lightOf(oil), turned: 0, sooty: 0.25, hood: 0, way: new THREE.Quaternion(), legs: Array.from({ length: CAST_JOINTS }, () => new THREE.Vector4()), wind: { x: 0, z: 0 }, rain: 0, flame: new THREE.Vector3(), shows: 1,
   };
 }
 
@@ -85,6 +102,12 @@ const WICK = new THREE.Vector3(0, -0.25, 0); // of the lantern baked with his ki
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const toward = (from: number, to: number, rate: number, dt: number): number => from + (to - from) * (1 - Math.exp(-rate * dt));
 
+/** How many places of the procession are men no longer, so many seconds before the oil that shows it is out. */
+export function turnedAt(seconds: number): number {
+  const [from, till] = LANTERN_FRIEZE.turns;
+  return LANTERN_FRIEZE.places * Math.min(1, Math.max(0, (from - seconds) / (from - till)));
+}
+
 /** Works the lantern on to `time`: its figure is posed, placed and its lantern swung. */
 export function driveLantern(f: Figure, s: LanternState, time: number, w: LanternAir = {}): void {
   const lantern = f.lantern;
@@ -92,7 +115,8 @@ export function driveLantern(f: Figure, s: LanternState, time: number, w: Lanter
   const gone = time - s.time;
   s.time = time;
   const dt = gone > 0 && gone < 0.25 ? gone : 0;
-  const { wind, rain = 0, gain = 1, hood = 0, oil = null, left = 1, still = false, floor, carried = true } = w;
+  const eased = (rate: number): number => (dt ? 1 - Math.exp(-rate * dt) : gone === 0 ? 0 : 1); // (the same moment drawn again, a game that stands still: as it was; a leap: there at once)
+  const { wind, rain = 0, gain = 1, hood = 0, oil = null, left = 1, still = false, floor, carried = true, held = 0, twist = 0, pours = null } = w;
   lantern.updateWorldMatrix(true, false);
   lantern.getWorldQuaternion(frame);
   here.copy(f.lamp?.model.wick ?? WICK).applyMatrix4(lantern.matrixWorld);
@@ -134,8 +158,13 @@ export function driveLantern(f: Figure, s: LanternState, time: number, w: Lanter
     if (s.time !== -Infinity && dt) s.fire.heat *= 0.3; // (the new one catches: the flame sinks, and comes up past itself)
     s.oil = oil;
   }
-  const level = oil === null ? LANTERN_FONT.level : LANTERN_FONT.full[0] + (LANTERN_FONT.full[1] - LANTERN_FONT.full[0]) * Math.min(1, Math.max(0, left));
-  if (dt) stepHang(s.hang, { up, side: sideways, spin: s.spin, level }, dt);
+  s.light = easeLight(s.light, lightOf(oil), eased(LANTERN_POOL.eases));
+  if (oil === null || !LANTERN_LIGHTS[oil].frieze) s.turned = s.light.frieze > 0.01 ? s.turned : 0; // (what the walls showed last is what fades from them)
+  else s.turned += (turnedAt(LANTERN_OILS[oil].seconds * left) - s.turned) * eased(LANTERN_POOL.eases);
+  const [low, full] = LANTERN_FONT.full;
+  const stood = oil === null ? LANTERN_FONT.level : low + (full - low) * Math.min(1, Math.max(0, left));
+  const level = pours ? Math.max(stood, stood + (full - stood) * pours.share) : stood;
+  if (dt) stepHang(s.hang, { up, side: sideways, spin: s.spin, level, held, twist }, dt);
 
   // The fire.
   s.hood = hood;
@@ -155,16 +184,19 @@ export function driveLantern(f: Figure, s: LanternState, time: number, w: Lanter
   turn.setFromAxisAngle(Y, s.hang.turn.x);
   s.flame.set(mx, my, mz).applyQuaternion(turn).add(f.lamp?.model.wick ?? WICK).applyMatrix4(lantern.matrixWorld);
   s.shows = Math.min(1, s.fire.heat * 1.2) * (1 - shut);
-  if (f.lamp) tell(f, s, shut, dt, floor, carried);
+  lantern.getWorldQuaternion(s.way).multiply(turn);
+  standLegs(f, s.legs);
+  [s.wind.x, s.wind.z, s.rain] = [wind?.x ?? 0, wind?.z ?? 0, rain];
+  if (f.lamp) tell(f, s, shut, eased(LANTERN_FONT.mixes), floor, carried, pours && pours.share > 0.12 ? pours.oil : s.oil);
 }
 
 const colour = new THREE.Vector3();
 
-/** Tells the lantern's programs. */
-function tell(f: Figure, s: LanternState, shut: number, dt: number, floor: number | undefined, carried: boolean): void {
+/** Tells the lantern's programs. `inIt`: the oil in its tank, which is a new one before the flame has caught it. */
+function tell(f: Figure, s: LanternState, shut: number, mixes: number, floor: number | undefined, carried: boolean, inIt: LanternOilId | null): void {
   const { model, turned, now, flames } = f.lamp!;
   const { fire, hang } = s;
-  const look = LANTERN_LIGHTS[s.oil ?? 'plain'];
+  const look = LANTERN_LIGHTS[inIt ?? 'plain'];
   turned.rotation.y = hang.turn.x;
   now.uTurned.value = hang.turn.x;
   now.uDrum.value = model.shutter.high + (model.shutter.low - model.shutter.high) * shut;
@@ -178,17 +210,16 @@ function tell(f: Figure, s: LanternState, shut: number, dt: number, floor: numbe
   f.flame?.position.set(wick.x + fire.middle[0], wick.y + fire.middle[1], wick.z + fire.middle[2]);
 
   // What its light is on its own brass and in its glass: none past the shutter, and through that by its stars.
-  colour.set(...look.near).multiplyScalar(fire.light * look.gain);
+  colour.set(...s.light.near).multiplyScalar(fire.light);
   now.uFire.value.copy(colour).multiplyScalar(1 - shut);
   now.uStarGlow.value.copy(colour).multiplyScalar(1.5 * shut);
   now.uEmberGlow.value.set(...LANTERN_METAL.ember).multiplyScalar(fire.ember * (burns ? 0.75 : 1));
 
   now.uSooty.value = s.sooty;
-  const k = dt ? 1 - Math.exp(-3.2 * dt) : 1;
   const oil = now.uOil.value;
-  oil.set(oil.x + (look.oil[0] - oil.x) * k, oil.y + (look.oil[1] - oil.y) * k, oil.z + (look.oil[2] - oil.z) * k, oil.w + (look.shines - oil.w) * k);
+  oil.set(oil.x + (look.oil[0] - oil.x) * mixes, oil.y + (look.oil[1] - oil.y) * mixes, oil.z + (look.oil[2] - oil.z) * mixes, oil.w + (look.shines - oil.w) * mixes);
   const murk = now.uMurk.value;
-  murk.set(murk.x + (look.flecks - murk.x) * k, murk.y + (look.thick - murk.y) * k);
+  murk.set(murk.x + (look.flecks - murk.x) * mixes, murk.y + (look.thick - murk.y) * mixes);
   now.uSlop.value.set(hang.slopX.x, hang.slopZ.x);
   now.uBowl.value.w = model.font.foot + (model.font.head - model.font.foot) * hang.level;
 

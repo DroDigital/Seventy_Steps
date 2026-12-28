@@ -379,6 +379,17 @@ export const SAMPLE_SETS = {
   cork: set(['cork'], 0.23),
   page: set(takes('page', 2), 0.2),
   match: set(['match'], 0.32),
+  // the lantern and its oils (2026-12-28: data/lanternSounds.ts, cut by tools/lantern_sounds.py): a flask opened, poured and dripping; the flame taking an oil, softly or at a rush; its flutter and its end; the shutter
+  oilCork: set(takes('oil_cork', 5), 0.17, [0.95, 1.06]),
+  oilCap: set(takes('oil_cap', 2), 0.24, [0.95, 1.04]),
+  oilLid: set(['oil_lid1'], 0.26, [0.96, 1.05]),
+  oilPour: set(takes('oil_pour', 3), 0.3, [0.94, 1.06]),
+  oilDrop: set(takes('oil_drop', 6), 0.085, [0.92, 1.12]),
+  lanternCatch: set(takes('lantern_catch', 3), 0.2, [0.96, 1.05]),
+  lanternBurst: set(takes('lantern_burst', 2), 0.42, [0.97, 1.04]),
+  lanternFlutter: set(takes('lantern_flutter', 3), 0.15, [0.9, 1.12]),
+  lanternSigh: set(['lantern_sigh1'], 0.22, [0.94, 1.03]),
+  lanternShutter: set(takes('lantern_shutter', 3), 0.2, [0.94, 1.03]),
   // the world, now and then
   owl: set(['spot_owl1', 'spot_owl2'], 0.25, [0.95, 1.02]),
   whippoorwill: set(['spot_whippoorwill'], 0.22, [0.97, 1.03]),

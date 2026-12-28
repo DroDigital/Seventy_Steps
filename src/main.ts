@@ -62,6 +62,8 @@ import { createGore } from './render/gore';
 import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
+import { ringLantern } from './render/lanternCast';
+import { createLanternSmoke } from './render/lanternSmoke';
 import { createCreatureViews } from './render/creatureViews';
 import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
@@ -77,7 +79,7 @@ import { createPaperViews } from './render/paperViews';
 import { createTomeViews } from './render/tomeViews';
 import { createWorldScene } from './render/worldScene';
 import { createDungeonLantern } from './render/dungeonLantern';
-import { lightNight, placeLantern } from './render/lantern';
+import { haloOf, lightNight, placeLantern, throwLight } from './render/lantern';
 import { lanternGain } from './render/lanternLife';
 import { loadLanternModel } from './render/lanternModel';
 import { applyLens } from './render/lens';
@@ -137,6 +139,7 @@ import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
 import { keepScale } from './systems/keepsakes';
+import { burning } from './systems/lanternLight';
 import { createRiseMenu } from './ui/riseMenu';
 import { graphicsBegan, graphicsLost, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
 import { takeCarry } from './systems/records';
@@ -285,6 +288,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const notes = createPaperViews(scene, game, { audio, particles }); // a note is a leaf of burning paper; it burns away when its page is put away (round 89)
   const tomes = createTomeViews(scene, game, { audio, particles }); // a tome is a book that hangs open over its lectern, turning its own leaves; it shuts and goes when its page is put away (2026-11-29)
   const pipeSmoke = createPipeSmoke(particles); // a smoker's thread and breath (round 39)
+  const lanternSmoke = createLanternSmoke(particles); // and what rises out of the lantern (2026-12-28)
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
   snowClear(); // (new snow for a new game)
   const snowPrints = createSnowPrints(game, views.figures, particles);
@@ -494,11 +498,15 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         finale?.update(time, game);
         notes.update(time, dialogue.reading, at);
         tomes.update(time, dialogue.reading, at);
-        placeLantern(game, alpha);
-        if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
+        const lamp = views.lamp;
+        if (lamp) { // (2026-12-28: from its flame, as strong as that burns)
+          throwLight(lamp, !game.player.mount.active);
+          ringLantern(game, alpha, time, lamp);
+        } else placeLantern(game, alpha);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
-        lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern, enclosed && !hall); // (a flame gone dark has no halo)
+        const covered = views.flameCover(camera.position); // (a flame gone dark has no halo)
+        lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, lamp ? covered : 1 - (1 - covered) * lantern, enclosed && !hall, lamp ? haloOf(lamp) : undefined);
         shafts.update(camera.position, time, camera);
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;
@@ -524,6 +532,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         deaths.update(time, camera);
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
+        lanternSmoke.update(camera.position, time, views.lamps, enclosed);
         swingTrails.update(views.swingEdge, time);
         debris?.update(time);
         particles.update(time, camera);
@@ -536,7 +545,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         applyReality(fx, game.reality);
         weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
         lightReality(game.reality, keepScale(game, 'lantern'));
-        if (world) dungeonLantern(time, at);
+        if (world) dungeonLantern(time, at, !!burning(game));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
         looseFires.update(camera.position, time); // (after all that lays a fire of its own this frame)
         if (spawned) audio.update(fx, time, camera, still, cinema.active, cinema.active ? undefined : free ? camera.position : nearLens(camera, game));

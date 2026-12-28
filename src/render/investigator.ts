@@ -13,6 +13,7 @@ import { PLAYER_BLENDS } from './figureJoints';
 import { skinFigure } from './figureSkin';
 import { part, skeleton, type Figure } from './figures';
 import { wearLantern } from './lanternBody';
+import { fitPour } from './lanternPour';
 import { BODY_JOINTS, hangPlayer, jointOf } from './playerFrame';
 import { partGeometry } from './playerParts';
 
@@ -67,6 +68,7 @@ export function investigator(shown = false): Figure {
   f.beltOil = oil;
   skinFigure(f, body, Object.fromEntries(BODY_JOINTS.map((name) => [name, jointOf(f, name)!])), PLAYER_BLENDS, 'investigator');
   wearLantern(f, shown);
+  if (!shown) fitPour(f);
   return f;
 }
 

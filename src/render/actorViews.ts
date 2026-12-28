@@ -47,6 +47,7 @@ import { cower, layStone } from './figureStone';
 import { STONE } from './stoneGaze';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
+import { handOn, pouredIn, pourOil } from './lanternPour';
 import { driveLantern, newLanternState, weatherAbout, type LanternState } from './lanternView';
 import { hangGun, hangWeapon } from './weaponStow';
 import { landing, newLanding, stillToGo, type Landing } from './blowLands';
@@ -108,6 +109,8 @@ export interface ActorViews {
   readonly flame: THREE.Vector3 | null;
   /** The investigator's lantern as it hangs and burns this frame, or null while they are not drawn. */
   readonly lamp: LanternState | null;
+  /** Every lantern drawn this frame, a companion's among them: what rises out of each (render/lanternSmoke.ts). */
+  readonly lamps: readonly LanternState[];
   /** How much of the lantern's halo, seen from `eye`, the seat back of the rig being ridden takes, 0 to 1. */
   flameCover(eye: THREE.Vector3): number;
   /** Where the muzzle of the investigator's revolver is this frame (posed, drawn or not), or null while they are not drawn. */
@@ -141,6 +144,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   const flameAt = new THREE.Vector3();
   let flame: THREE.Vector3 | null = null;
   let lamp: LanternState | null = null;
+  const lamps: LanternState[] = [];
   const muzzleAt = new THREE.Vector3();
   let muzzle: THREE.Vector3 | null = null;
   const edgeAt = { tip: new THREE.Vector3(), base: new THREE.Vector3() };
@@ -333,7 +337,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y + v.sunk; // the ground his lantern comes down on, or the snow's face (he is down in it): none in a fall or aboard
     if (id === g.player.id) layStone(f, STONE.body, f.root.position.y);
     const halted = !!a && a.hitstop > 0 && !v.landing?.on || set >= 1; // (a blow's stop holds all that hangs of him too, once he has brought it home)
-    if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, halted, foot));
+    const work = handOn(id === g.player.id ? move : null, poseFrame); // (his left hand at the lantern: it hangs still under that)
+    if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, halted, foot, work.held));
     else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, halted, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
     v.cloth?.(time, halted, sheltered, cushion, v.sunk, !!move && !!def?.hit);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
@@ -342,11 +347,16 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
     if (pilot && f.lantern) { // what is in his lantern, once it hangs as it does now. (A companion's burns plain oil, and has no hood.)
       const his = id === g.player.id;
+      const tank = lanternOf(g);
+      const poured = his && move === 'pour' ? (poseFrame < (def?.item ?? 0) ? tank.next : tank.oil) : null; // (the one he has chosen; and it burns from the moment it is in)
       driveLantern(f, v.lamp, time, {
-        ...weatherAbout(g, f.root.position, sheltered), gain: flameGain(g, alpha), hood: his ? hoodShare(g, alpha) : 0, oil: his ? lanternOf(g).oil : null, left: his ? lanternShare(g) : 1, still: halted, floor: foot,
+        ...work, pours: poured && { oil: poured, share: pouredIn(poseFrame) },
+        ...weatherAbout(g, f.root.position, sheltered), gain: flameGain(g, alpha), hood: his ? hoodShare(g, alpha) : 0, oil: his ? tank.oil : null, left: his ? lanternShare(g) : 1, still: halted, floor: foot,
       });
+      if (his) pourOil(f, poured, poured ? poseFrame : null, v.lamp);
       if (f.flameMesh && !f.lamp) wickFlame(f.flameMesh, his ? lanternGain(g, alpha) : flameGain(g, alpha), his ? 0.37 : 0.71); // (the one baked with his kit, where the lantern itself could not be read)
       if (his) (flame = flameAt.copy(v.lamp.flame), lamp = v.lamp); // posed: it tumbles with a roll
+      lamps.push(v.lamp);
     }
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
@@ -393,6 +403,9 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     get lamp() {
       return lamp;
     },
+    get lamps() {
+      return lamps;
+    },
     get muzzle() {
       return muzzle;
     },
@@ -409,6 +422,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       glow = null;
       flame = null;
       lamp = null;
+      lamps.length = 0;
       muzzle = null;
       swingEdge = null;
       for (const [id, v] of views) draw(id, v, alpha, time);

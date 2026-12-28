@@ -22,6 +22,7 @@ export const ES_CREDITS: StoryTable = {
     "Lsoundaccount": "Lsoundaccount",
     "TheKingOfGeeks360": "TheKingOfGeeks360",
     "waterboy920": "waterboy920",
+    "xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum": "xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum",
     "MODELS, FLAMES AND SURFACES": "MODELOS, LLAMAS Y SUPERFICIES",
     "free models, animations and particle sprites, reduced, coloured and set for the game:": "modelos, animaciones y sprites de partículas libres, reducidos, coloreados y dispuestos para el juego:",
     "licensed CC BY 4.0: FlukierJupiter · andrewriddle · KRei · Mad_Lobster_Workshop · Jochon · rkuhlf · INGSOC1984 · carismah": "con licencia CC BY 4.0: FlukierJupiter · andrewriddle · KRei · Mad_Lobster_Workshop · Jochon · rkuhlf · INGSOC1984 · carismah",

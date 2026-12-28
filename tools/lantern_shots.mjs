@@ -9,17 +9,20 @@
  *     at:<x>,<z>[,<yaw>]    where he stands (the start: where a journey begins)      sign:<elder sign>[,<metres out>[,<bearing>]]   out from a sign
  *     room:<dungeon>/<room>[,<u>,<v>[,<yaw>]]   in a room: `u` metres to the right of its way through, `v` along it from its middle
  *     weather:<kind>[,<amount>]   rain, storm, gale, motes, clear          wind:<n>    how hard it blows, held (1 a calm night, 3.4 a gale's worst)
- *     hour:<0..1>           where in the night (0 the gloaming, 0.3 the deep, 0.86 before dawn)
+ *     hour:<0..1>           where in the night (0 the gloaming, 0.3 the deep, 0.86 before dawn)     court:<boss>[,<metres>]   in an open horror's court, so far from its middle
  *     mind:<n>              his Sanity          wait:<ticks>          oil:<id>[,<share left>]   what the lantern burns (`none`: nothing but its wick's own)
  *     hud:on|off            the interface over the picture (off)      fine:<n>    the picture's size, x 400 x 225 (1.6: the game's own 640 x 360)
- *     foe:<id>,<metres ahead>[,<metres aside>]   a creature set down before him, its mind its own; `foe:none` takes them away
+ *     palette:on|off        the realm's few colours, or the scene's own before they are chosen: to see which of the two is at fault
+ *     wall:<metres>[,<turn>]   up to the nearest flat wall, so far from it, his face to it (or turned from it by `turn` radians)
+ *     foe:<id>,<metres ahead>[,<metres aside>]   a creature set down before him, its mind its own; `foe:none` takes them away, `foe:off` the place's own too
  *   The pictures:
  *     hip:<side|front|back|q34|top>    close on the lantern as it hangs       macro:<the same>    closer: the cage, the glass, the flame
  *     flame[:<frames>,<every>]         the flame, a row of frames (8, 3 ticks apart)
  *     play[:<yaw>[,<pitch>]]           from the game's own camera, behind him (or turned by `yaw`)
  *     pool[:<metres up>]               its light on the ground, from above       eye:<x>,<y>,<z>,<tx>,<ty>,<tz>[,<fov>]    from metres about him: right, up, ahead
  *     go:<walk|run|sprint|roll|turn|stop>[,<frames>,<every>[,<side|front|back|play|macro>]]   a row of frames as he moves
- *     film:<ticks>[,<side|front|back|play|macro>[,<walk|run|sprint|roll|turn>]]    every second tick as a picture of its own, for a video
+ *     act:<pour|hood>[,<oil>[,<frames>,<every>[,<side|front|back|play|macro|hip|hipfront|hipback>[,<walk|run|stop>]]]]   a row of frames as he pours that oil or works the shutter
+ *     film:<ticks>[,<side|front|back|play|macro|hip>[,<walk|run|sprint|roll|turn>]]    every second tick as a picture of its own, for a video
  *
  *   options: --zoom 1 (each picture, times its own size)   --row 4 (pictures to a row)   --name <prefix>   --url http://127.0.0.1:5173   --quick
  *            --bright 0 (light added to the ambient: to read form, never to judge light)
@@ -162,6 +165,7 @@ const eyeOf = (name, near) => page.evaluate(({ name, near, TURN }) => {
   const [dist, fov] = near === 'macro' ? [0.5, 32] : near === 'hip' ? [0.95, 34] : [3.1, 36];
   if (name === 'play') window.__eye = null;
   else if (name === 'macro') window.__eye = eyes.close(TURN.side, 0.55, 34);
+  else if (name.startsWith('hip')) window.__eye = eyes.close(TURN[name.slice(3) || 'side'], 1.35, 42, 0.16);
   else if (name === 'top') window.__eye = eyes.top(dist, fov);
   else window.__eye = near === 'body' ? eyes.body(TURN[name], dist, fov) : eyes.close(TURN[name], dist, fov);
 }, { name, near, TURN });
@@ -197,6 +201,38 @@ const SCENE = {
     await stand(p);
     await arrive();
   },
+  wall: async (a) => {
+    const [off = 2.8, turn = 0] = nums(a);
+    const p = await page.evaluate(async ({ off, turn }) => {
+      const { raycast } = await import('/src/world/colliders.ts');
+      const { g, me } = window.__lab;
+      const [{ pos }, far, n] = [me(), 24, 72];
+      const to = (i, h) => ({ x: pos.x + Math.sin(i * 2 * Math.PI / n) * far, y: pos.y + h, z: pos.z + Math.cos(i * 2 * Math.PI / n) * far });
+      const free = Array.from({ length: n }, (_, i) => Math.min(...[0.5, 1.2, 1.9].map((h) => raycast(g.world, { ...pos, y: pos.y + h }, to(i, h)) * far)));
+      const flat = (i) => [-4, -2, 2, 4].every((k) => Math.abs(free[(i + k + n) % n] * Math.cos(k * 2 * Math.PI / n) / free[i] - 1) < 0.06); // (a wall lies as a line does, as far to either side as one looks)
+      const all = free.map((d, i) => ({ d, i })).filter(({ d }) => d < far * 0.98).sort((p, q) => p.d - q.d);
+      const wall = all.find(({ i }) => flat(i)) ?? all[0];
+      if (!wall) return null;
+      const way = wall.i * 2 * Math.PI / n;
+      return { x: pos.x + Math.sin(way) * (wall.d - off), z: pos.z + Math.cos(way) * (wall.d - off), yaw: way + turn };
+    }, { off, turn });
+    if (!p) throw new Error('no wall within reach of him');
+    await stand(p);
+    await page.evaluate(() => window.__lab.step(20));
+  },
+  court: async (a) => {
+    const [boss, out = '6'] = a.split(',');
+    const p = await page.evaluate(async ({ boss, out }) => {
+      const { worldLayout } = await import('/src/world/placements.ts');
+      const c = worldLayout().arenas.find((x) => x.bosses.includes(boss));
+      if (!c) return { none: worldLayout().arenas.map((x) => x.bosses.join('+')).join(', ') };
+      return { x: c.x + c.front.x * out, z: c.z + c.front.z * out, yaw: Math.atan2(-c.front.x, -c.front.z) };
+    }, { boss, out: Number(out) });
+    if (p.none) throw new Error(`no court ${boss}: ${p.none}`);
+    await stand(p);
+    await arrive();
+    await page.evaluate(() => { const c = window.game.ecs.c; for (const e of c.boss.keys()) c.brain.delete(e); }); // (its master stays where it is)
+  },
   weather: async (a) => {
     const [kind, amount] = a.split(',');
     await page.evaluate(({ kind, amount }) => {
@@ -224,11 +260,19 @@ const SCENE = {
     await window.__lab.step(90);
   }, a),
   hud: (a) => page.evaluate((on) => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = on ? '' : 'hidden')), a === 'on'),
+  palette: async (a) => {
+    await page.evaluate(async (on) => {
+      const quantize = window.pipeline.post.uniforms.uQuantize; // (the post pass sets it anew every frame)
+      Object.defineProperty(quantize, 'value', on ? { value: 1, writable: true, enumerable: true, configurable: true } : { get: () => 0, set: () => {}, enumerable: true, configurable: true });
+      await window.__lab.see(2);
+    }, a !== 'off');
+  },
   fine: async (a) => { await page.evaluate(async (n) => { window.settings.resolution = n; await window.__lab.see(3); }, Number(a)); },
   foe: (a) => page.evaluate(async (a) => {
     const lab = window.__lab;
     const { g, me } = lab;
     if (a === 'none') { for (const e of lab.foes) if (g.ecs.c.transform.has(e)) g.ecs.despawn(e); lab.foes = []; return; }
+    if (a === 'off') { for (const e of [...g.ecs.c.brain.keys()]) g.ecs.despawn(e); lab.foes = []; await lab.step(4); return; }
     const [id, ahead, aside = '0'] = a.split(',');
     const { spawnCreature } = await import('/src/systems/creatures.ts');
     const t = me();
@@ -241,18 +285,20 @@ const SCENE = {
 
 const one = (label) => page.evaluate(async ({ zoom, label }) => { await window.__lab.see(3); return [await window.__lab.shoot(zoom, label)]; }, { zoom: o.zoom, label });
 /** A row of frames as he moves one way, from an eye. */
-const rowOf = (way, count, every, lead) => page.evaluate(async ({ zoom, way, count, every, lead }) => {
+const rowOf = (way, count, every, lead, press = null) => page.evaluate(async ({ zoom, way, count, every, lead, press }) => {
   const { step, shoot, see, ways } = window.__lab;
-  const input = ways[way]();
+  const goes = ways[way]();
+  let t = 0;
+  const input = () => { const i = goes(); return press && ++t === 1 ? { ...i, pressed: { ...i.pressed, [press]: true } } : i; };
   await step(lead, input);
   await see(2);
   const shots = [];
   for (let i = 0; i < count; i++) {
     if (i) await step(every, input);
-    shots.push(await shoot(zoom, `${way} +${lead + i * every}`));
+    shots.push(await shoot(zoom, `${press ?? way} +${lead + i * every}`));
   }
   return shots;
-}, { zoom: o.zoom, way, count, every, lead });
+}, { zoom: o.zoom, way, count, every, lead, press });
 
 const PICTURES = {
   hip: async (a = 'side') => { await eyeOf(a, 'hip'); return one(`hip ${a}`); },
@@ -279,6 +325,19 @@ const PICTURES = {
     const [way, n = '8', every = '6', from = 'side'] = a.split(',');
     await eyeOf(from, 'body');
     return rowOf(way, Number(n), Number(every), way === 'roll' ? 0 : way === 'stop' ? 0 : 40);
+  },
+  act: async (a) => {
+    const [act, oil = 'olibanum', n = '14', every = '6', from = 'side', way = 'stop'] = a.split(',');
+    await page.evaluate(async ({ act, oil }) => {
+      const { takeLanternOil } = await import('/src/systems/lanternOil.ts');
+      const { lanternOf } = await import('/src/systems/lanternLight.ts');
+      const g = window.game;
+      await window.__lab.step(60);
+      if (act === 'pour') takeLanternOil(g, oil, 1);
+      lanternOf(g).next = act === 'pour' ? oil : null; // (with no oil chosen the same key works the shutter)
+    }, { act, oil });
+    await eyeOf(from, 'body');
+    return rowOf(way, Number(n), Number(every), 0, 'pour');
   },
   film: async (a) => {
     const [ticks, from = 'macro', way = 'stop'] = a.split(',');
@@ -322,7 +381,7 @@ for (const s of steps) {
   const [what, rest] = i < 0 ? [s, undefined] : [s.slice(0, i), s.slice(i + 1)];
   if (SCENE[what]) {
     await SCENE[what](rest);
-    if (!['wait', 'hud', 'fine'].includes(what)) scene = `${what}-${rest}`.replace(/[^\w.-]+/g, '_');
+    if (!['wait', 'hud', 'fine', 'palette'].includes(what)) scene = `${what}-${rest}`.replace(/[^\w.-]+/g, '_');
     lap(s);
     continue;
   }

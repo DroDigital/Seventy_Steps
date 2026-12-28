@@ -52,6 +52,7 @@ export function lanternNumbers(model: LanternModel) {
     uEmberGlow: { value: v3() }, // the wick's
     uStarGlow: { value: v3() }, // what comes through the shutter's stars
     uMark: { value: 0.75 },
+    uOpen: { value: 0 }, // how far the cap of its tank is up (render/lanternPour.ts)
   };
 }
 export type LanternNumbers = ReturnType<typeof lanternNumbers>;
@@ -80,7 +81,7 @@ function pageLight(): Record<string, THREE.IUniform> {
     uLanternPos: { value: v3() }, uLanternColor: { value: v3(1.2, 0.72, 0.34) },
     uLamps: { value: none4(lamps) }, uLampColors: { value: Array.from({ length: lamps }, () => v3()) }, uLampWindows: { value: none4(lamps) }, uLampPlane: { value: none4(lamps) }, uLampSlot: { value: Array.from({ length: lamps }, () => -1) },
     uLSAtlas: { value: null }, uShadow: { value: new THREE.Vector4() }, uShadowMap: { value: blankMoonMap }, uShadowFar: { value: new THREE.Vector4() }, uShadowFarMap: { value: blankMoonMap },
-    uLShadow: { value: new THREE.Vector4() }, uLShadowMap: { value: null }, uLSlab: { value: new THREE.Vector4() },
+    uLShadow: { value: new THREE.Vector4() }, uLShadowMap: { value: null }, uLSlab: { value: new THREE.Vector4() }, uCage: { value: new THREE.Vector4() },
   };
 }
 

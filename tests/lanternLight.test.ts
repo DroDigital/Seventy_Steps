@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { LANTERN_OILS, LANTERN_WORK, type LanternOilDef, type LanternOilId } from '../src/data/lanternOils';
 import { FLAME_WEAK } from '../src/data/salts';
+import { REALITY, SIM } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
 import { defOf, spawnCreature } from '../src/systems/creatures';
@@ -14,7 +15,9 @@ import { strike } from '../src/systems/combat';
 import { breathOf, burning, inLight, isBared, mindTakes, reachOf, seenShare, stupefied, sureShare } from '../src/systems/lanternLight';
 import { fillLantern } from '../src/systems/lanternOil';
 import { sight } from '../src/systems/perception';
+import { lampsOf } from '../src/systems/reality';
 import { loseSanity } from '../src/systems/sanity';
+import { hookFight } from './bossHelpers';
 import { place, steps } from './helpers';
 import { record } from './worldHelpers';
 
@@ -226,5 +229,52 @@ describe('the oil of Dothur: foes that stare', () => {
     expect([held, off]).toEqual([60 / OILS.dothur.dull.foe, 0]);
     expect(breathOf(g, g.player.id)).toBe(OILS.dothur.breath);
     expect(breathOf(bench(null), g.player.id)).toBe(1);
+  });
+});
+
+describe('sanctuary oil before a horror that the light binds, as it does the Haunter of the Dark', () => {
+  const ward = OILS.sanctuary.ward.lamp;
+  /** It `z` metres from him, every lamp of its court dark, and the oil in his lantern. */
+  function bound(oil: LanternOilId | null, z: number) {
+    const b = hookFight(['light_dependency'], 'lamps');
+    const lamps = lampsOf(b.g, b.fight);
+    for (const l of lamps) b.g.ecs.c.prop.get(l)!.lit = false;
+    place(b.g, b.g.player.id, 0, 0, 0);
+    place(b.g, b.boss, 0, z, Math.PI);
+    if (oil) fillLantern(b.g, oil);
+    return { ...b, lamps, health: b.g.ecs.c.health.get(b.boss)! };
+  }
+
+  it('is a lesser lamp to it, close by: it shrinks from it once and is struck harder there than in the dark, but does not burn', () => {
+    const near = bound('sanctuary', ward - 0.5), acts = record(near.g, 'BodyAct');
+    const was = near.health.hp;
+    steps(near.g, 5);
+    expect(near.health.ward).toBeCloseTo(REALITY.inLight * LANTERN_WORK.lamp, 6);
+    expect(near.health.ward).toBeGreaterThan(REALITY.inDark);
+    expect(near.health.ward).toBeLessThan(REALITY.inLight);
+    expect(near.health.hp).toBe(was);
+    expect(acts.filter((a) => a.entity === near.boss && a.act === 'flinch')).toHaveLength(1);
+    for (const [oil, z] of [['sanctuary', ward + 4], [null, ward - 0.5], ['petrol', ward - 0.5]] as const) {
+      const b = bound(oil, z);
+      steps(b.g, 5);
+      expect(b.health.ward, `${oil ?? 'plain'} at ${z} m`).toBe(REALITY.inDark);
+    }
+  });
+
+  it('gives its oil up to the darkness in a lamp\'s stead when it is the light nearest to it, and no lamp goes out', () => {
+    const b = bound('sanctuary', ward - 0.5), changes = record(b.g, 'LampChanged');
+    const lamp = b.g.ecs.c.prop.get(b.lamps[0]!)!, at = b.g.ecs.c.transform.get(b.lamps[0]!)!.pos;
+    lamp.lit = true;
+    const { left } = b.g.player.lantern;
+    b.g.events.emit('Darkened', { by: b.boss });
+    expect(left - b.g.player.lantern.left).toBe(LANTERN_WORK.darkened * SIM.hz);
+    expect([changes.length, lamp.lit]).toEqual([0, true]);
+    for (let i = 0; i < 9 && burning(b.g); i++) b.g.events.emit('Darkened', { by: b.boss });
+    expect(burning(b.g), 'and burns plain oil once that is drunk').toBeNull();
+    fillLantern(b.g, 'sanctuary');
+    const full = b.g.player.lantern.left;
+    place(b.g, b.boss, at.x * 0.97, at.z * 0.97, 0); // (beside the lamp: that is nearer)
+    b.g.events.emit('Darkened', { by: b.boss });
+    expect([lamp.lit, b.g.player.lantern.left]).toEqual([false, full]);
   });
 });

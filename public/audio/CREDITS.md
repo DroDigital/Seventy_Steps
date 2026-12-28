@@ -24,6 +24,10 @@ The horse's hooves, the wagon and the motor car (`sfx/hoof_*`, `wagon_*`, `car_*
 page serves without a login, as the horse's calls were: a shot is one hoof, knock or creak alone with the old transfer's hiss turned down; a loop of wheels is woven of pieces of a long
 recording that hold no knock; the engine's four are one idling engine's own explosions laid closer together. Shots are levelled to a peak of −1.4 dBFS and loops to −22 dBFS rms (44.1 kHz, 96 kbps).
 
+The lantern and its oils (`sfx/oil_*`, `sfx/lantern_*`, `amb/lantern_*`, 2026-12-28) were cut by `tools/lantern_sounds.py` from fifteen recordings, from the HQ preview each Freesound page serves
+without a login, as the mounts' were: a shot is one pop, glug, drop or whump alone; a loop is a flame closed upon itself, or a steady one woven of its stiller pieces. The two flames that are not
+here (Ibn Ghazi's powder, and the golden oil, which burns without a sound) are not recordings.
+
 Round 68 (the casters' own bolts, and the storm's charge, snap and thunder: `sfx/atk_eyecast*`, `atk_eyehit*`, `atk_frostcast*`, `atk_starcast*`, `atk_starhit*`, `storm_*`)
 took its recordings from [OpenGameArt](https://opengameart.org), each page marked CC0, because Freesound was not to be reached that day; they were cut, high-passed
 at 40 Hz, faded, levelled to the rest and encoded as above, from the files named in their rows.
@@ -527,6 +531,39 @@ The title's theme (`../music/subterranean-pulse.mp3`) came with the project.
 | `amb/ride_engine34.mp3` | [G13.1-06-Car Crank, Idle, Car Doors.wav](https://freesound.org/people/craigsmith/sounds/438033/) | craigsmith | CC0 | 4.0–19.4 s of the HQ preview, the engine idling: its explosions laid again 34 a second, what they share said plainer (2026-12-23) |
 | `amb/ride_engine50.mp3` | [G13.1-06-Car Crank, Idle, Car Doors.wav](https://freesound.org/people/craigsmith/sounds/438033/) | craigsmith | CC0 | 4.0–19.4 s of the HQ preview, the engine idling: its explosions laid again 50 a second, what they share said plainer (2026-12-23) |
 | `amb/ride_engine74.mp3` | [G13.1-06-Car Crank, Idle, Car Doors.wav](https://freesound.org/people/craigsmith/sounds/438033/) | craigsmith | CC0 | 4.0–19.4 s of the HQ preview, the engine idling: its explosions laid again 74 a second, what they share said plainer (2026-12-23) |
+| `sfx/oil_cork1.mp3` | [Cork stopper (syrup)](https://freesound.org/people/xkeril/sounds/685673/) | xkeril | CC0 | 0.35–0.69 s of the HQ preview; its hiss 14 dB down; 90 to 5200 Hz; played 1.32 times as fast (2026-12-28) |
+| `sfx/oil_cork2.mp3` | [Cork stopper - Opening bottle](https://freesound.org/people/Vrymaa/sounds/734620/) | Vrymaa | CC0 | 0.40–0.74 s of the HQ preview; its hiss 14 dB down; 90 to 5200 Hz; played 1.32 times as fast (2026-12-28) |
+| `sfx/oil_cork3.mp3` | [Cork stopper - Opening bottle](https://freesound.org/people/Vrymaa/sounds/734620/) | Vrymaa | CC0 | 4.26–4.60 s of the HQ preview; its hiss 14 dB down; 90 to 5200 Hz; played 1.32 times as fast (2026-12-28) |
+| `sfx/oil_cork4.mp3` | [Cork stopper - Opening bottle](https://freesound.org/people/Vrymaa/sounds/734620/) | Vrymaa | CC0 | 13.81–14.15 s of the HQ preview; its hiss 14 dB down; 90 to 5200 Hz; played 1.32 times as fast (2026-12-28) |
+| `sfx/oil_cork5.mp3` | [Cork stopper - Opening bottle](https://freesound.org/people/Vrymaa/sounds/734620/) | Vrymaa | CC0 | 14.86–15.20 s of the HQ preview; its hiss 14 dB down; 90 to 5200 Hz; played 1.32 times as fast (2026-12-28) |
+| `sfx/oil_cap1.mp3` | [SmallJarLidScrewUnscrew.wav](https://freesound.org/people/SpliceSound/sounds/160444/) | SpliceSound | CC0 | 8.71–8.98 s of the HQ preview; its hiss 12 dB down; 200 to 3200 Hz (2026-12-28) |
+| `sfx/oil_cap2.mp3` | [SmallJarLidScrewUnscrew.wav](https://freesound.org/people/SpliceSound/sounds/160444/) | SpliceSound | CC0 | 19.12–19.42 s of the HQ preview; its hiss 12 dB down; 200 to 3200 Hz (2026-12-28) |
+| `sfx/oil_lid1.mp3` | [Glass lid off.wav](https://freesound.org/people/BillyPalmer/sounds/435000/) | BillyPalmer | CC0 | 0.05–0.25 s of the HQ preview; its hiss 10 dB down; 300 to 4200 Hz (2026-12-28) |
+| `sfx/oil_pour1.mp3` | [pour small bottle.wav](https://freesound.org/people/itinerantmonk108/sounds/578869/) | itinerantmonk108 | CC0 | 0.20–0.76 s of the HQ preview; its hiss 8 dB down; 80 to 3600 Hz; played 1.12 times as fast (2026-12-28) |
+| `sfx/oil_pour2.mp3` | [pour small bottle.wav](https://freesound.org/people/itinerantmonk108/sounds/578869/) | itinerantmonk108 | CC0 | 0.43–0.99 s of the HQ preview; its hiss 8 dB down; 80 to 3600 Hz; played 1.12 times as fast (2026-12-28) |
+| `sfx/oil_pour3.mp3` | [pour small bottle.wav](https://freesound.org/people/itinerantmonk108/sounds/578869/) | itinerantmonk108 | CC0 | 0.70–1.26 s of the HQ preview; its hiss 8 dB down; 80 to 3600 Hz; played 1.12 times as fast (2026-12-28) |
+| `sfx/oil_drop1.mp3` | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) | PhilllChabbb | CC0 | 44.89–45.09 s of the HQ preview; its hiss 12 dB down; 160 to 2600 Hz; played 1.2 times as fast (2026-12-28) |
+| `sfx/oil_drop2.mp3` | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) | PhilllChabbb | CC0 | 45.71–45.91 s of the HQ preview; its hiss 12 dB down; 160 to 2600 Hz; played 1.2 times as fast (2026-12-28) |
+| `sfx/oil_drop3.mp3` | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) | PhilllChabbb | CC0 | 48.64–48.84 s of the HQ preview; its hiss 12 dB down; 160 to 2600 Hz; played 1.2 times as fast (2026-12-28) |
+| `sfx/oil_drop4.mp3` | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) | PhilllChabbb | CC0 | 49.78–49.98 s of the HQ preview; its hiss 12 dB down; 160 to 2600 Hz; played 1.2 times as fast (2026-12-28) |
+| `sfx/oil_drop5.mp3` | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) | PhilllChabbb | CC0 | 51.06–51.26 s of the HQ preview; its hiss 12 dB down; 160 to 2600 Hz; played 1.2 times as fast (2026-12-28) |
+| `sfx/oil_drop6.mp3` | [Oil Canister Pouring Out into Glass Bottle](https://freesound.org/people/PhilllChabbb/sounds/264455/) | PhilllChabbb | CC0 | 52.07–52.27 s of the HQ preview; its hiss 12 dB down; 160 to 2600 Hz; played 1.2 times as fast (2026-12-28) |
+| `sfx/lantern_catch1.mp3` | [Stovetop fire.wav](https://freesound.org/people/DylanTheFish/sounds/421589/) | DylanTheFish | CC0 | 2.94–3.23 s of the HQ preview; its hiss 10 dB down; 45 to 1500 Hz (2026-12-28) |
+| `sfx/lantern_catch2.mp3` | [Stovetop fire.wav](https://freesound.org/people/DylanTheFish/sounds/421589/) | DylanTheFish | CC0 | 9.53–9.83 s of the HQ preview; its hiss 10 dB down; 45 to 1500 Hz (2026-12-28) |
+| `sfx/lantern_catch3.mp3` | [Stovetop fire.wav](https://freesound.org/people/DylanTheFish/sounds/421589/) | DylanTheFish | CC0 | 15.56–15.87 s of the HQ preview; its hiss 10 dB down; 45 to 1500 Hz (2026-12-28) |
+| `sfx/lantern_burst1.mp3` | [flame burst ignite bbq barbecue.flac](https://freesound.org/people/kyles/sounds/637533/) | kyles | CC0 | 0.02–0.46 s of the HQ preview; its hiss 10 dB down; 55 to 2600 Hz (2026-12-28) |
+| `sfx/lantern_burst2.mp3` | [Flame of gas stove](https://freesound.org/people/AppleCorey/sounds/689189/) | AppleCorey | CC0 | 11.29–11.65 s of the HQ preview; its hiss 10 dB down; 55 to 2600 Hz (2026-12-28) |
+| `sfx/lantern_flutter1.mp3` | [Candle flame flickers, blown out](https://freesound.org/people/DeqstersLab/sounds/826338/) | DeqstersLab | CC0 | 0.37–0.71 s of the HQ preview; its hiss 6 dB down; 70 to 1800 Hz (2026-12-28) |
+| `sfx/lantern_flutter2.mp3` | [Candle flame flickers, blown out](https://freesound.org/people/DeqstersLab/sounds/826338/) | DeqstersLab | CC0 | 0.71–1.03 s of the HQ preview; its hiss 6 dB down; 70 to 1800 Hz (2026-12-28) |
+| `sfx/lantern_flutter3.mp3` | [Candle flame flickers, blown out](https://freesound.org/people/DeqstersLab/sounds/826338/) | DeqstersLab | CC0 | 0.98–1.28 s of the HQ preview; its hiss 6 dB down; 70 to 1800 Hz (2026-12-28) |
+| `sfx/lantern_sigh1.mp3` | [Candle flame flickers, blown out](https://freesound.org/people/DeqstersLab/sounds/826338/) | DeqstersLab | CC0 | 1.32–1.87 s of the HQ preview; its hiss 6 dB down; 60 to 1700 Hz (2026-12-28) |
+| `sfx/lantern_shutter1.mp3` | [Oil Lantern Open and Close](https://freesound.org/people/ImAFoley/sounds/516740/) | ImAFoley | CC0 | 17.02–17.43 s of the HQ preview; its hiss 12 dB down; 110 to 1500 Hz (2026-12-28) |
+| `sfx/lantern_shutter2.mp3` | [Oil Lantern Open and Close](https://freesound.org/people/ImAFoley/sounds/516740/) | ImAFoley | CC0 | 15.09–15.40 s of the HQ preview; its hiss 12 dB down; 110 to 1500 Hz (2026-12-28) |
+| `sfx/lantern_shutter3.mp3` | [Oil Lantern Open and Close](https://freesound.org/people/ImAFoley/sounds/516740/) | ImAFoley | CC0 | 20.03–20.33 s of the HQ preview; its hiss 12 dB down; 110 to 1500 Hz (2026-12-28) |
+| `amb/lantern_olibanum.mp3` | [Candle wood wick flame mono 01.wav](https://freesound.org/people/roisin.gleeson/sounds/680476/) | roisin.gleeson | CC0 | 4.0–19.0 s of the HQ preview, looped (a 0.6 s crossfade); its hiss 10 dB down; 260 to 5200 Hz (2026-12-28) |
+| `amb/lantern_river.mp3` | [Wood Wick Candle.wav](https://freesound.org/people/SlowMoManVL/sounds/651861/) | SlowMoManVL | CC0 | 9.6–22.4 s of the HQ preview, looped (a 0.5 s crossfade); its hiss 6 dB down; 55 to 620 Hz (2026-12-28) |
+| `amb/lantern_petrol.mp3` | [R30-15-Gas Torch Lights and Burns.wav](https://freesound.org/people/craigsmith/sounds/479302/) | craigsmith | CC0 | a loop of 11 s woven of grains of 0.4 to 0.9 s from 15.0–27.5 s of the HQ preview; 140 to 2400 Hz (2026-12-28) |
+| `amb/lantern_dothur.mp3` | [Fire -massive no cracking.wav](https://freesound.org/people/Aegersum/sounds/387924/) | Aegersum | CC0 | a loop of 13 s woven of grains of 0.6 to 1.3 s from 1.5–19.0 s of the HQ preview; 45 to 420 Hz (2026-12-28) |
 
 ## Made with Suno Sounds
 

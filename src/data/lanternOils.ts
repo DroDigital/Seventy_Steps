@@ -11,7 +11,7 @@
  * - dothur: "when lighted with torches dipt in the oil of Dothur their walls shewed vast paintings of kings and armies, of a splendour at once
  *   inspiring and stupefying to the beholder" (The Doom That Came to Sarnath).
  * An oil is told by its look until it has burnt once (systems/lanternOil.ts). What each does, it does in the lantern's light (`reach`, and a clear line
- * to the flame: systems/lanternLight.ts). How its flame and its light look is render/lanternLooks.ts's. Data only.
+ * to the flame: systems/lanternLight.ts). How its flame and its light look is data/lanternLook.ts's, how it burns data/lanternFire.ts's. Data only.
  */
 
 import type { FlameHue } from './flameHue';

@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { LANTERN_SHADOW } from '../data/fxTuning';
 import { LANTERN } from '../data/tuning';
 import { LANTERN_CASTER, SOLID } from './casterScene';
+import { POOL } from './lanternPool';
 import { castSilhouettes } from './silhouetteCasters';
 import { worldUniforms } from './worldMaterial';
 
@@ -41,7 +42,7 @@ export function createLanternShadow(): LanternShadow {
   const shadow: LanternShadow = {
     enabled: false,
     render(renderer, scene, camera, from) {
-      u.uLShadow.value.x = shadow.enabled ? LANTERN_SHADOW.strength : 0; // read each frame: the debug panel's slider moves it
+      u.uLShadow.value.x = shadow.enabled ? Math.min(1, LANTERN_SHADOW.strength * POOL.casts) : 0; // read each frame: the debug panel's slider moves it (2026-12-28: and there is an oil whose light throws none)
       if (!shadow.enabled) return;
       camera.updateMatrixWorld();
       camera.getWorldDirection(aim);

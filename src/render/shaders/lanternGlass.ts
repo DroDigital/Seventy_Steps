@@ -129,6 +129,8 @@ void main() {
   float held = half2 * half2 / (near.x * near.x + half2 * half2);
   col += fire * ${f(G.glow[0])} * held * (1.0 + 0.5 * soot); // it holds the light
   col += fire * ${f(G.edge[0])} * pow(aslant, ${f(G.edge[1])}) * mix(1.0, 0.55, up); // its thickness carries it to the edge
+  float hazy = mix(${f(G.haze[0])}, ${f(G.haze[1])}, smoothstep(${f(G.hazes[0])}, ${f(G.hazes[1])}, pixel)); // and it is old glass, and glows all over: seen from a few steps off it is a small body of light with the flame in it
+  col += fire * hazy * (0.7 + 0.3 * facing) * mix(1.0, 0.72, up) * (1.0 - 0.45 * soot);
   // What it mirrors, once from either face.
   vec3 wn = normalize(mat3(modelMatrix) * n), eye = normalize(cameraPosition - vWorld);
   vec3 back = reflect(-eye, wn);

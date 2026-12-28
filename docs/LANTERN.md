@@ -15,7 +15,7 @@ Asked, over one afternoon:
 > "you can websource a fitting one that is is touched up in code perfectly for both implementation, color, shading, lighting, reflections,
 > decorations, and subtle lovecraftian accents, etc."
 
-The first line reads like a changelog, but none of it was in the game: it is the request. This is the plan it was built to, and what is there now.
+The first line reads like a changelog, but none of it was in the game: it is the request. This is the plan it was built to, corrected to what is there.
 
 ## What was wrong
 
@@ -32,10 +32,13 @@ Photographed on 2026-12-28 with `tools/lantern_shots.mjs`, before anything was c
 
 ## The one idea
 
-*One fire drives everything.* There is a simulation of the gas that burns above the wick (`src/render/lanternFire.ts`). The flame that is drawn is
-that gas. The light's strength is how much of it burns, its place is the middle of it, and the halo, the glow on the brass, the smoke, the soot, the
-steam of the rain on the hood and the lantern's sounds are all read off it. So when he stops short the flame leans, and the light on the wall
-leans with it; when he rolls it ducks, and the room darkens for a breath.
+*One fire drives everything.* `src/render/lanternFire.ts` works the gas that burns above the wick. The flame that is drawn is that gas. How strong the
+light is, where it falls from, the halo, the glow on the brass, the smoke, the sparks, the steam of the rain on the hood and half of what is heard are
+read off it. So when he stops short the flame leans, and the light on the wall leans with it; when he rolls it ducks, and the room darkens for a breath.
+`src/render/lanternView.ts` is the one driver: it tells the fire how the lantern is hurried and blown on, and the body, the light and the sound what came of it.
+
+What lies on the world leaves out the quickest of the flicker (`LanternFire.cast`, beside `light`, the flame's own): a room never blinks, for comfort and
+for those whom blinking light harms.
 
 ## The body
 
@@ -43,104 +46,134 @@ leans with it; when he rolls it ducks, and the room darkens for a breath.
 thing for 1928, with real rivets, a filler cap, a globe lift, a bail, and four-thousand-pixel pictures of its own patina. Every free lantern that
 could be had was looked at; the others were toys, or of the wrong century, or behind a sign-in.
 
-`tools/lantern/build.py` (bpy) fetches it, checks its hash, takes it apart and puts it together again as the investigator's own:
+`tools/lantern/build.py` (bpy) fetches it, checks its hash, takes it apart and puts it together again as the investigator's own, 1.2 times as large, its foot
+0.348 m under his belt's ring where the old one's was, so that the ground, the kneel and the roll still meet it as they did. `public/lantern/lantern.s7m` holds
+the metal, the chain, the shutter, the two glasses, and three pages: colours and roughness; the way each texel looks and how much of it is metal; the light it gets.
 
-- **Scale and hang.** Its foot stays where the old one's was (0.347 m under the belt's hook), so the ground, the kneel and the roll still meet it as
-  they did. The bail is made lower, so that two links of the chain the author asked for in round 81 still show.
-- **A glass fount.** The brass wall of the tank becomes a cradle: a glass bowl in which the oil itself is seen, between eight ribs. The oil's
-  colour says at a glance, from behind and in the dark, what is burning; its level says how much is left; and it slops as he moves.
-- **A burner that works**: the cone, the flat wick in its tube, its charred edge, the little wheel at the side that turns it up.
-- **The accents**, small enough to be found and not announced: the cradle's ribs are not quite straight, and thicken and curl at the foot as a
-  tentacle does; the band under the globe is engraved with a scrollwork that is not leaves; a star with an eye in it is scratched by hand on the
-  back of the hood, as one scratches a thing to keep something off; and the wheel's face is a shut eye.
-- **Its pictures** are the model's own (colour, form, roughness), made smaller. Soot above the chimney, heat's blue and straw on the hood, verdigris
-  in the seams and oil about the filler are laid over them where they would come.
-- **Its shader is its own** (`src/render/shaders/lanternBody.ts`): brass that is lit from inside by the flame, by what the light throws back off his
-  coat and the ground, by the moon, the sky and the lamps, and that mirrors the land about it. The globe is glass: a rim, two highlights that slide
-  over it, the flame doubled faintly in its far wall, a breath of soot that thickens as the flame smokes.
+- **A tank of glass.** The brass wall of the tank is a cradle: a bowl of glass in which the oil itself is seen, held by eight arms in pairs. The oil's
+  colour says at a glance, from behind and in the dark, what burns; its level says how much is left; it slops as he moves and hangs in the glass when he stops.
+- **A burner that works**: the neck, the flat wick in its tube, its charred edge, the little wheel at the side that turns it up.
+- **A shutter** in the chimney, a brass drum pierced with stars, that comes down over the flame when he hoods the lantern. A little light still finds the stars.
+- **The accents**, small enough to be found and not announced: the arms about the tank are an octopus's, suckers and all, and eight more are wrought on the
+  cap; the shoulder is scaled like a fish; barnacles sit on the foot; a frieze of arms, six and six, goes round the hood and parts at its back about a plate into
+  which someone has scratched the branch of the Elder Sign, as one scratches a thing to keep something off; and the wheel's face is a shut eye.
+- **Its wear is worked over the source's own brass**, highlights left in: gilt on the edges a hand wears, verdigris in the hollows, soot over the flame, the blue of
+  heat on the hood.
+- **Its programs are its own.** `shaders/lanternMetal.ts`: brass lit from within by its own flame, as each texel sees it past the rest of the lantern (rays, baked
+  by `tools/lantern/light.py`), by what the lit metal throws back, by the moon, the mist, the lamps and the rain; it mirrors the land, and the dark coat it hangs
+  beside. `shaders/lanternGlass.ts`: a globe with a bright rim, highlights that slide over it, the flame doubled small in its far wall, a breath of soot that thickens
+  as the flame smokes and burns off again, and rain on it in drops. `shaders/lanternFont.ts`: the oil, followed along the eye's ray through the bowl, so the more of
+  it lies behind a place the deeper its colour. From afar, where the page would run together, each point carries what stands for it.
+- **It hangs.** The pendulum is round 116's (`render/lanternSwing.ts`); it also turns on its chain now, late and past where it should stop, and the oil slops
+  (`render/lanternHang.ts`: two springs).
 
-If the file cannot be read, the old body, made in code, stands in for it, as the mounts' do.
+If the file cannot be read, the old body, baked with his kit, stands in for it, as the mounts' do. The companion wears the same lantern, the tall man of the ending
+too, and the figures of the menus theirs, each with a flame of its own.
 
 ## The flame
 
-A closed lantern's flame is hot gas in a jar. It does not blow about with the wind; it leans *into* the lantern's own acceleration, because the
-cold air about it is the heavier; it breathes in puffs, ten or twelve a second; and it is fed by a draught that comes up through the burner, so a
+A closed lantern's flame is hot gas in a jar. It does not blow about with the wind; it leans *into* the lantern's own hurry, because the
+cold air about it is the heavier; it breathes in puffs, ten or eleven a second; and it is fed by a draught that comes up through the burner, so a
 gust makes it duck and then leap.
 
-- **The simulation** is a chain of parcels let go at the wick. Each has its own place, speed, heat and age; each rises by its buoyancy along the
-  gravity *the lantern feels* (the true one, less the swing's acceleration), is dragged by the jar's air, and burns out. Puffing, the draught of
-  his running, of a roll, of the gale outside, the rain, a guttering mind and the last of the oil all go in as forces on that air. It is plain
+- **The simulation** knows the column of gas at ten heights and steps 240 times a second. What a jolt or a gust does to it at its foot is carried up it at the
+  speed it climbs, so it whips and trails. It burns by a balance of oil and air that a jolt upsets: robbed, it ducks, and flares up past where it stood before it
+  settles. The draught of his running, a roll, the gale outside, the rain, a guttering mind and the last of the oil all go in as forces on that. It is plain
   arithmetic with no picture in it, and is tested so.
-- **The picture** is that chain marched through as a volume inside the globe: a blue root where the gas is still cold, the dark cone above the wick,
-  the yellow-white body, the orange tip that parts and is gone. The wick is flat, so it is a leaf from the side and a blade from the edge. It is
-  drawn by the same three passes as every other fire (`flames.ts`), so it stays a fire's own colours in every realm.
-- **What comes of it**: smoke when it is choked or put out, a red wick that goes on glowing for a few seconds, a kindling that jumps, overshoots and
-  settles, soot on the glass that a clean flame slowly burns away, steam off the hood in rain.
+- **The picture** (`shaders/lanternFlame.ts`) is that column as a body inside the globe: each pixel gathers what burns along the eye's ray. The wick is flat, so it is a
+  leaf from the side and a blade from the edge; over the wick stands a dark heart of gas that has found no air yet, its foot burns blue, its hull yellow, its tip
+  orange, and stirred it is ragged. Its heat takes its colours from the same rows as every other fire (`flameRamp.ts`), so it stays a fire's own in every realm.
+- **What comes of it** (`render/lanternSmoke.ts`): a thread of smoke when it is choked or put out, a red wick that goes on glowing for a few seconds, a kindling that jumps,
+  overshoots and settles, soot on the glass that a clean flame slowly burns away, sparks when a petrol flame spits or a plain one is shaken hard, steam off the hood in rain.
 
 ## The light
 
-- It falls from the flame, wherever the lantern has swung to, and is as strong as the flame is.
-- **It is warm, on every ground**: golden near, and ember-red as it gives out, as a small flame's is. Creatures keep their true colours in it (the
-  author, rounds 87, 93 and 95): they are lit by a colour of their own, close to white, that no oil changes.
-- **A lantern throws its own shadow.** Its two tubes lay two soft dark blades across the pool that turn as it turns; its base keeps a small shade
-  about his feet, in which the oil's own colour glows, for the light goes through the fount; its hood shades the ceiling. None of it falls on
-  creatures, and none is deep enough to hide a foe.
-- The halo, the shaft in the mist and the glints on wet stone share the flame's flicker and the oil's colour.
-- The realm's palette holds six steps of lamplight. They are mixed from the light that is burning now, so that an oil's colour has steps to land on.
+- **It falls from the flame**, wherever the lantern has swung to, and is as strong as the flame is.
+- **It is warm, on every ground**: gold by the flame and an ember's red at the rim of the pool, as bright in one as in the other (`shaders/lanternPool.ts`). Where it outshines the moon and the sky their cold light
+  gives way to it: added together the two came to grey from two metres on. In the shadows within the pool the night stays as cold as it was. Creatures keep their true
+  colours in it (the author, rounds 87, 93 and 95): of an oil's hue they take a fifth, as they took of the old light's.
+- **What stands in it is shown in its own colours**, in steps of brightness, as people are; everything beyond it in the realm's few (`shaders/post.ts` `trueStep`). The rings and patches of wrong colour in
+  the old pool were the palette's, not the light's: sixty-four colours chosen for a realm's night hold two or three for lamplight on stone.
+- **A lantern throws its own shadow** (`shaders/lanternCast.ts`): two soft dark bars to either side, where its tubes stand, that turn as it turns; the font's shade right under it, and in
+  that a tinge of the oil the light has come down through; the hood's on what is over it; and the shadows of his own legs, that walk with him and are gone within four metres. A body in one of the bars takes a third
+  of it, so no foe is ever lost in one.
+- The halo, the glow in the mist, the glints on wet stone and the motes in the air share the flame's flicker and the oil's colour.
+- Under a roof the pool is smaller and less amber than in the open, as it was, but not a special oil's, which reaches in a room as far as what it does there.
 
-What stays: darkness is wanted. The pool grows no brighter than the `gloom` test allows; it grows warmer.
+What stays: darkness is wanted. The pool is no brighter than it was; it is warmer.
+
+**The ring.** What an oil does it does in its light, so its light shows where that ends: threads of light on the ground and up the walls, wandering a little and gleaming
+here and there, as a glass globe throws them, as plain on dark ground as on pale. It runs outward as the oil catches and fades as it goes. Plain oil has none.
+
+**Dothur's procession** (`shaders/lanternMarch.ts`). The tale has it on walls, and there it is a show: a king under his sunshade, spearmen in crests, standards whose cloth flies, riders,
+going slowly round him, upright, in profile, as tall as men and taller the farther the wall, dark in the light and each edged with a thread of it. On open ground there is only one long faint
+shadow to each place in the line, lying with its feet to him. (Pairs of them, or a light at their edges, made a wheel of dark spokes in the middle of a fight.)
 
 ## The oils
 
 Plain lamp oil burns always and never runs out: nobody is ever left in the dark for want of buying something. Six others can be poured in, and each
 burns for a while with a flame, a light and a power of its own. As with the salts, an oil goes by its look until it has once been burnt.
 
-What each does it does **within the light** (`LANTERN_OILS[id].reach`, about six metres and a clear line to the lantern), and a fine bright line on the ground, such
-as a globe throws, shows where that ends.
+What each does it does **within the light** (`LANTERN_OILS[id].reach`, about six metres and a clear line to the lantern). The numbers are `src/data/lanternOils.ts`'s; how each looks, `src/data/lanternLook.ts`'s; how each burns, `src/data/lanternFire.ts`'s.
 
 | Oil | From | Its flame and light | What it does in the light |
 |---|---|---|---|
-| **Olibanum** | *Through the Gates of the Silver Key* ("the hypnotic fumes of olibanum"); *Cool Air* (Muñoz's "Egyptian incense") | rose-gold, slow, with a white thread of incense; soft wisps drift through the light | mends the investigator, a companion and allies |
-| **Expedition petrol** | *At the Mountains of Madness* ("the plain and familiar one of common petrol—every-day gasoline") | fierce and white, roaring, it throws sparks; hard shadows | sears every foe in it, a little at a time; those weak to fire more |
-| **Sanctuary oil** | *The Haunter of the Dark*: the crowd round the church on Federal Hill with candles and lamps, "a guard of light to save the city from the nightmare that stalks in darkness" | clear gold, tall and still, the widest pool | what fears the light will not come into it; the mind loses less |
-| **Oil from under Kingsport** | *The Festival*: "a wide oily river", and the "sick greenish flame ... casting no shadows as healthy flame should" | low, cold, greenish; a light without shadows | foes see him later and from less far |
-| **Oil of Ibn Ghazi** | *The Dunwich Horror*: the powder that makes the unseen "shew up", ground into lamp oil | violet, with grey motes hanging in the light | what is unseen is seen, what lies in wait is flushed out, and what stands bared takes blows harder |
-| **Oil of Dothur** | *The Doom That Came to Sarnath*: "when lighted with torches dipt in the oil of Dothur their walls shewed vast paintings of kings and armies, of a splendour at once inspiring and stupefying to the beholder" | deep ruby and gold; a procession of small figures goes round in the light | inspires: mind and breath come back faster; stupefies: foes wait longer between blows |
+| **Olibanum** (45 s) | *Through the Gates of the Silver Key* ("the hypnotic fumes of olibanum"); *Cool Air* (Muñoz's "Egyptian incense") | rose-gold, slow, with pale wisps of incense that hang; motes that lift | mends the investigator, a companion and allies |
+| **Expedition petrol** (40 s) | *At the Mountains of Madness* ("the plain and familiar one of common petrol—every-day gasoline") | fierce and white, sooty at the tip, it throws sparks; hard shadows | sears every foe in it, a little at a time; those weak to fire more |
+| **Sanctuary oil** (75 s) | *The Haunter of the Dark*: the crowd round the church on Federal Hill with candles and lamps, "a guard of light to save the city from the nightmare that stalks in darkness" | clear gold, tall and still, the widest pool, an altar's dust in it | what fears the light will not come into it; the mind loses less |
+| **Oil from under Kingsport** (75 s) | *The Festival*: "a wide oily river", and the "sick greenish flame ... casting no shadows as healthy flame should" | low, cold, greenish; a light without shadows, in which no mote stirs | foes see him later and from less far |
+| **Oil of Ibn Ghazi** (75 s) | *The Dunwich Horror*: the powder that makes the unseen "shew up", ground into lamp oil | violet, over a light like silver, with grey motes hanging in it | what is unseen is seen, what lies in wait is flushed out, and what stands bared takes blows harder |
+| **Oil of Dothur** (50 s) | *The Doom That Came to Sarnath*: "when lighted with torches dipt in the oil of Dothur their walls shewed vast paintings of kings and armies, of a splendour at once inspiring and stupefying to the beholder" | deep ruby and gold; the procession | inspires: mind and breath come back faster; stupefies: foes wait longer between blows |
+
+An oil's *light* is a tint, never a hue an anomaly has (CLAUDE.md, "A new realm"); its *flame* may burn as strangely as its tale says.
 
 ### What keeps out of the light
 
-Only those of whom the tales say so (`shunsLight` in their entry):
+Only those of whom the tales say so (`shunsLight` in their entry; `src/systems/lightShy.ts`):
 
 - **Ghasts**, "those repulsive beings which die in the light" (*The Dream-Quest of Unknown Kadath*).
 - **Mi-Go**: "Light even hurts and hampers and confuses them" (*The Whisperer in Darkness*).
 - **Bholes**: "They cannot be seen because they creep only in the dark" (*The Dream-Quest*).
 - **The beast in the cave**, which comes when the torch has burnt out.
-- **The Haunter of the Dark**, "something that can't exist in light": a boss, so it is not held off, but the lantern counts for it as one of the lit
-  lamps its fight turns on, and it can put the oil out as it puts out a lamp.
+- **The Haunter of the Dark**, "something that can't exist in light": a boss, so it is not held off, but close by the lantern counts for it as one of the lit
+  lamps its fight turns on, half as strong, and its darkness drinks twenty seconds of the oil as it puts out a lamp.
 
-While sanctuary oil burns they stop at the edge of the light and go round it, their faces to it, and neither strike nor shoot into it. As he comes
-on they give ground. Struck from inside it they draw off farther, so that the light is a shelter and not a hide to shoot from. One that is
-cornered in the light, with nowhere to go, fights. As the flame gutters at the end they creep in with it, and when it is out they come.
+While sanctuary oil burns they stop at the edge of the light and go round it, their faces to it, stopping now and then to stare, and neither strike nor shoot into it. As he comes
+on they give ground. Struck from inside it they draw off farther, so that the light is a shelter and not a hide to shoot from. One that
+has got no farther from him in 75 ticks, with nowhere to go, turns and fights for 150. In the last eight seconds the light draws in and they creep in with it, and when it is out they come.
 
 ### The lantern put out
 
-It can be hooded by hand. In the dark, foes see him from less far, and whatever fears the light has no reason left to stay away. An Unmoored mind still
-kills the flame, as it has since round 58.
+It can be hooded by hand. In the dark, foes see him from less far, and whatever fears the light has no reason left to stay away. The oil does not burn away under the hood. An Unmoored mind still
+kills the flame, as it has since round 58, and the oil waits.
 
 ### Pouring one
 
-`X` tapped goes to the next oil he carries, as `C` goes to the next salt; `X` held pours it, or, with none chosen, hoods the lantern and opens it again.
-On a pad the D-pad's two buttons for the thrown flask do the same when held: right to choose, up to pour. He goes on walking as he pours: his left
-hand takes the flask from his belt and tips it into the filler at his hip. A blow that lands before it is in keeps the flask.
+`Z` goes to the next oil he carries (and past the last to none), as `C` goes to the next salt; `X` pours the one chosen or, with none chosen, hoods the lantern and opens it again.
+On a pad the D-pad's two buttons for the thrown flask do the same when held (`src/core/tapHold.ts`): right to choose, up to pour. So a pad's throw and salt go off as the button is let go, about a tenth of a second later than they did.
+
+He goes on walking as he pours (`pour` in `tools/player/clips/items.py`, 78 ticks): his left hand takes the flask from his belt, his thumb has the stopper off, he bows over his hip and holds its lip high over the lantern, and the
+oil falls in a thread past the lit glass into the filler; he shakes the last drops after it, and as the flame dips, takes the new colour and leaps his hand is away. The flask in his hand is the oil's own (`render/oilVessels.ts`), the thread
+is a rod of clear oil with the flame in it (`shaders/lanternPour.ts`), the tank fills and turns its colour as it lands, and the lantern hangs still under his hand. A blow that lands before it is in (tick 46) keeps the flask.
+`hood` (30 ticks): finger and thumb take the lantern by the rim of its hood and give it a turn.
 
 ### Where they come from
 
-Shops (Morgan, Dyer, the wayside trader), the foes (docs/LOOT.md), and one sure flask of each where its tale leaves it.
+- Three of each can be carried. New Game Plus keeps what is known of them, not the flasks. A companion carries none: there is one lantern that lights.
+- **Traders**: Morgan (petrol, olibanum, Ibn Ghazi's), Dyer (petrol), the wayside trader (petrol, olibanum, Kingsport's, sanctuary). Dothur's is sold by nobody.
+- **The foes**: docs/LOOT.md.
+- **One sure flask of each**, where its tale leaves it: olibanum in the burned laboratory of the hub, petrol at the wrecked camp in the mountains, sanctuary in Starry Wisdom's chapel, the river's in the festival's crypt,
+  Ibn Ghazi's on Whateley's old plot, Dothur's on the shore of Ib.
+
+On the HUD (`src/ui/lanternRow.ts`) a small glass font in brass stands under the flasks to be thrown while there is anything to say: the oil in its colour running down, its name as he knows it, and what would be poured next.
+How it sounds: docs/SOUND.md, "The lantern and its oils".
 
 ## How it is checked
 
-- `tests/lanternOil*.test.ts`: each effect, the edges of the light, walls, a companion and allies, the light-shy at the edge, cornered, struck, as it gutters, and
-  after; saves old and new; new game plus; the four languages.
-- `tests/lanternFire.test.ts`: the fire at rest, accelerated, blown on, starved, put out and lit again.
-- `node tools/lantern_shots.mjs`: the same views as the "before", in the hub, Arkham's streets, a gale, rain, snow, the Dreamlands and the Witch House.
-- `node tools/bands.mjs` for a boss fought with an oil burning.
+- `tests/lanternOil.test.ts`, `lanternLight`, `lightShy`, `lanternFinds`, `tapHold`, `lanternRow`: each effect, the edges of the light, walls, a companion and allies, the light-shy at the edge, cornered, struck, as it gutters, and
+  after; the Haunter's law; saves old and new; new game plus; the four languages.
+- `tests/lanternFire.test.ts`: the fire at rest, hurried, blown on, starved, put out and lit again.
+- `tests/lanternBody.test.ts`, `lanternDrive`: the file whole; its programs given all they ask for; the driver from picture to picture; the shutter; the pour; what rises out of it.
+- `tests/lanternGlow.test.ts`, `lanternLightWebGL` (the world's shader itself, measured as a graphics card draws it): the light of each oil; the shadows of the brass and the legs, the ring, the procession.
+- `tests/lanternSounds.test.ts`: each sound on the frame of its picture.
+- `node tools/lantern_shots.mjs`: the running game, from the same views as the "before". `node tools/lantern_studio.mjs`: the lantern alone, close.

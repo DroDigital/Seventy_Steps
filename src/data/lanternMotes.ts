@@ -4,6 +4,8 @@
  * They thin out in a gale and are not born when the flame is out or guttering. Data only.
  */
 
+import type { LanternOilId } from './lanternOils';
+
 export const LANTERN_MOTES = {
   rate: { open: 5, roofed: 9 }, // specks a second
   reach: [0.8, 5.5] as readonly [number, number], // metres from the lantern
@@ -17,4 +19,20 @@ export const LANTERN_MOTES = {
   color: [0.95, 0.9, 0.78] as readonly [number, number, number], // warm bone
   windOff: 1.6, // none are born when the wind (uWind) is past this
   dim: 0.35, // none when the lantern's light (its colour's red, 1.15 at its steadiest) is below this
+};
+
+/** What a special oil's light makes of them (2026-12-28; docs/LANTERN.md): so many times as many, of its own colour, `size` times as large, and what they fall by. */
+export interface OilMotes {
+  times: number;
+  color: readonly [number, number, number];
+  size?: number;
+  falls?: number; // m/s² downward: under 0 they lift
+}
+export const OIL_MOTES: Readonly<Record<LanternOilId, OilMotes>> = {
+  olibanum: { times: 2.6, color: [1, 0.79, 0.66], falls: -0.05 }, // they lift, as what it mends does
+  petrol: { times: 0.6, color: [0.96, 0.94, 0.86] },
+  sanctuary: { times: 2, color: [1, 0.9, 0.62], falls: 0.012 }, // an altar's dust
+  river: { times: 0, color: [0, 0, 0] }, // nothing stirs in that light
+  ghazi: { times: 6, color: [0.8, 0.8, 0.87], size: 1.3, falls: 0 }, // the powder hangs: it is what shows the unseen
+  dothur: { times: 1.4, color: [1, 0.72, 0.5] },
 };

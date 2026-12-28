@@ -65,6 +65,8 @@ export const HANDS = {
   // A salt chosen for the next flask: a folded paper thumbed open, and the crystals run down its crease; and none, the paper folded to again.
   paper: [noise('bandpass', 2500, 0.07, 0.42, { to: 3300, q: 1.6, attack: 0.012 }), noise('bandpass', 3100, 0.05, 0.3, { at: 0.06, q: 2.2 }), ...[0.1, 0.125, 0.145, 0.17, 0.2].map((at, k) => noise('highpass', 4600 + 300 * k, 0.022, 0.2, { at, attack: 0.002 }))],
   fold: [noise('bandpass', 3000, 0.06, 0.36, { to: 2100, q: 1.6, attack: 0.012 }), noise('bandpass', 1800, 0.05, 0.3, { at: 0.07, q: 1.8 })],
+  // An oil chosen for the lantern (2026-12-28): its flask found at the belt by touch, glass under leather.
+  flask: [noise('bandpass', 1050, 0.1, 0.5, { to: 760, q: 1.1, attack: 0.018 }), noise('bandpass', 2300, 0.03, 0.4, { at: 0.055, q: 3 }), tone('sine', 1180, 0.09, 0.1, { at: 0.055, to: 1168 }), tone('sine', 2210, 0.05, 0.035, { at: 0.055 })],
   // An arm taken up (the weapon in hand changed): leather and cloth, a blade slid in its fitting.
   equip: [noise('bandpass', 1200, 0.18, 0.5, { to: 700, q: 1, attack: 0.03 }), noise('bandpass', 3300, 0.05, 0.3, { at: 0.12, q: 6 }), tone('triangle', 820, 0.1, 0.05, { at: 0.12, to: 640 })],
   // A weapon reinforced: three blows on an anvil, each one ringing a moment, the last longest.

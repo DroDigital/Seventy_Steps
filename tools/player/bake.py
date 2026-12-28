@@ -182,14 +182,19 @@ def bake_parts():
 
 def bake_hands():
     sys.path.insert(0, os.path.join(HERE, 'body'))
+    import grip as G
     import holds
+    import model as M
+    vial = M.placed(G.off_hand('vial'))
     out = [HEAD, "\n/** How each of his hands closes (tools/player/body/holds.py): the turns (x, y, z, w) of a glove's sixteen joints, in the order `palm, thumbBase, index 0-2, middle 0-2,\n"
            " * ring 0-2, little 0-2, thumb 0-1`: at rest, open, a fist, and closed on each thing the game puts in it. */\n"
            "export const PLAYER_HANDS: Readonly<Record<'R' | 'L', Readonly<Record<string, readonly number[]>>>> = {\n"]
     for side, table in holds.quats().items():
         out.append(f'  {side}: {{\n' + ''.join(f"    '{k}': [{', '.join(f'{v:.4g}' for v in np.round(q, 4).ravel())}],\n" for k, q in table.items()) + '  },\n')
     with open(os.path.join(OUT, 'playerHands.ts'), 'w') as o:
-        o.write(''.join(out) + '};\n')
+        o.write(''.join(out) + '};\n'
+                "\n/** How his left hand holds a flask of oil for the lantern (tools/player/grip.py): its frame in the hand's, its foot toward -y and its lip at (0, -0.031, 0.02) (src/render/lanternPour.ts). */\n"
+                f"export const PLAYER_VIAL = {{ at: {ts_list(vial['at'])}, turn: {ts_list([*vial['turn'][1:], vial['turn'][0]])} }} as const;\n")
     print('baked his hands')
 
 

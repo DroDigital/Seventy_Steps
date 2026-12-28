@@ -80,7 +80,7 @@ void main() {
     float about = length(p.xz);
     float falls = 0.0016 / (0.0016 + dot(p.xz, p.xz)) * mix(0.35, 1.0, smoothstep(0.006, 0.02, about)); // (the burner stands in its way)
     float net = 1.0 + 0.55 * (vnoise(p.xz * 130.0 + uSlop * 9.0 + vec2(uTime * 0.21, -uTime * 0.17)) - 0.5) * exp(-under / 0.012); // what its face gathers it into
-    vec3 comes = pow(tint, vec3((under * 1.5 + (far - enters)) / ${f(F.depth)}));
+    vec3 comes = pow(tint, vec3((under * ${f(F.sinks)} + (far - enters)) / ${f(F.depth)})) * exp(-under * under / 0.0011);
     vec3 here = comes * falls * net * step6;
     if (hangs > 0.0 && far > wickAt) here *= 1.0 - hangs * 0.86; // (what is behind the cloth)
     warmIn += here;
@@ -89,15 +89,16 @@ void main() {
   vec3 cold = uAmbient * uHemi.y * 0.8 + uLightColor * 0.12;
   vec3 near = uLanternColor * 0.10 / (1.0 + uLanternDecay * uHigh * uHigh);
   vec3 self = uOil.rgb * uOil.rgb * 0.35 + uOil.rgb * 0.65;
+  float leak = mix(${f(F.leak[0])}, ${f(F.leak[1])}, smoothstep(${f(F.leaks[0])}, ${f(F.leaks[1])}, pixel));
   vec3 coldCol = behind * passes * mix(0.35, 1.0, body) * (1.0 - 0.7 * hangs) + self * cold * body;
-  vec3 warmCol = (uFire * ${f(F.leak)} * warmIn + self * near * 0.03 * body) / 0.03;
+  vec3 warmCol = (uFire * leak * warmIn + self * near * 0.03 * body) / 0.03;
   warmCol += uOil.rgb * uOil.a * selfIn / 0.03 * (0.85 + 0.15 * sin(uTime * 1.3)); // an oil that shines of itself
   warmCol *= uMurk.y;
   if (hangs > 0.0) {
     float sinks = max(-dot(onWick - face, up), 0.0);
     cloth = vec3(0.86, 0.8, 0.66) * (0.75 + 0.25 * vnoise(onWick.xy * vec2(900.0, 500.0)));
     float lit = 0.0016 / (0.0016 + onWick.x * onWick.x) * exp(-max(uBowl.y - onWick.y, 0.0) / 0.03);
-    warmCol += cloth * uFire * ${f(F.leak)} * 0.34 * lit * pow(tint, vec3((sinks + max(wickAt - enters, 0.0) * step(0.0001, sinks)) / ${f(F.depth)})) * hangs;
+    warmCol += cloth * uFire * leak * 0.34 * lit * pow(tint, vec3((sinks + max(wickAt - enters, 0.0) * step(0.0001, sinks)) / ${f(F.depth)})) * hangs;
   }
   // Its face, looked down on: a dark mirror of the lid, with what comes past the burner lying on it; and the bright line it draws round the glass, near and far.
   if (meets > 0.0) {

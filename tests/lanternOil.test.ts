@@ -11,9 +11,10 @@ import { PLAYER_MOVES } from '../src/data/moves';
 import { SHOPS, WARES } from '../src/data/wares';
 import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
+import { spawnCreature } from '../src/systems/creatures';
 import { applyCarry, carryOf, parseCarry } from '../src/systems/cycles';
 import { createGame, createWorldGame } from '../src/systems/game';
-import { burnsFor, fillLantern, knowsLanternOil, lanternMove, lanternOilColour, lanternOilName, lanternOilNote, lanternShare, takeLanternOil } from '../src/systems/lanternOil';
+import { burnsFor, fillLantern, knowsLanternOil, lanternMove, lanternOilColour, lanternOilName, lanternOilNote, lanternShare, takeLanternOil, workHood } from '../src/systems/lanternOil';
 import { burning, lanternLit, lanternOf, reachOf, strengthOf } from '../src/systems/lanternLight';
 import { setSanity } from '../src/systems/sanity';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -78,6 +79,24 @@ describe('the oils as they are sold and spoken of', () => {
     expect(hintGiven(g.overworld!.told, 'lantern')).toBe(true);
     expect(hintGiven(g.overworld!.told, 'hood')).toBe(false);
     for (const page of ['lantern', 'hood', 'shy'] as const) expect(GUIDE[page], page).toBeDefined();
+  });
+
+  it('the hood is explained when it is first drawn, and what keeps out of the light when the first of that kind is met', () => {
+    const g = createWorldGame();
+    createHints(g);
+    const told = (id: 'hood' | 'shy'): boolean => hintGiven(g.overworld!.told, id);
+    expect([told('hood'), told('shy')]).toEqual([false, false]);
+    workHood(g);
+    expect([told('hood'), told('shy')]).toEqual([true, false]);
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    const meet = (id: string): void => {
+      const entity = spawnCreature(g, id, { x: at.x + 9, z: at.z, yaw: 0 })!;
+      g.events.emit('FirstSight', { entity, name: id, sanity: 0, insight: 0 });
+    };
+    meet('ghoul');
+    expect(told('shy')).toBe(false);
+    meet('mi_go');
+    expect(told('shy')).toBe(true);
   });
 
   it('every language has a name, a note and a word on finding out for each, all of them different', () => {

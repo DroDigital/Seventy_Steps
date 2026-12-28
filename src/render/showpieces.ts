@@ -13,6 +13,7 @@ import { companionFigure } from './companionFigure';
 import { curio, isCurio, type CurioId } from './curios';
 import type { Figure } from './figures';
 import { investigator } from './investigator';
+import { driveLantern, newLanternState, type LanternState } from './lanternView';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
@@ -156,8 +157,7 @@ export type Who = 'investigator' | 'companion';
 
 /** How a person is framed: whole, or from the waist up. */
 const FRAMES: Readonly<Record<'whole' | 'bust', readonly [low: number, high: number]>> = { whole: [0, 1.9], bust: [0.86, 1.93] };
-const people = new Map<string, { f: Figure; x: Exhibit; weapon: string }>();
-const LANTERN = new THREE.Vector3();
+const people = new Map<string, { f: Figure; x: Exhibit; weapon: string; lamp: LanternState }>();
 /** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
 const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
 
@@ -214,10 +214,10 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
     const [low, high] = FRAMES[frame];
     const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: 0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
-    p = { f, x, weapon: '' };
+    p = { f, x, weapon: '', lamp: newLanternState(who === 'companion' ? 0.71 : 0.37) };
     people.set(key, p);
   }
-  const { f, x } = p;
+  const { f, x, lamp } = p;
   if (p.weapon !== weaponId) {
     p.weapon = weaponId;
     for (const [w, m] of Object.entries(f.arms ?? {})) m.visible = w === weaponId;
@@ -226,8 +226,8 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   x.tick = (time) => {
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
     f.root.updateWorldMatrix(true, true);
-    f.flame?.getWorldPosition(LANTERN);
-    lit.set(LANTERN.x, LANTERN.y, LANTERN.z, 0.9 + 0.1 * Math.sin(time * 9.7) * Math.sin(time * 3.1));
+    driveLantern(f, lamp, time); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)
+    lit.set(lamp.flame.x, lamp.flame.y, lamp.flame.z, lamp.fire.cast);
   };
   return { x, lit };
 }

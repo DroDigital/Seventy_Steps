@@ -34,7 +34,7 @@ export function gutterGain(age: number): number {
 export const LANTERN_LIFE = Object.freeze({
   gutter: GUTTER_SECONDS, // seconds it flickers before it is out
   kindle: 1.6, // seconds it takes to catch and steady
-  slides: 0.26, // seconds its shutter takes, down or up
+  slides: 0.16, // seconds its shutter takes, down or up: his hand is on it (data/lanternLook.ts LANTERN_HOOD)
   minGain: gutterGain(0.5), // meet the first low flicker dip before the final gutter (about 3% light)
   dimPower: 2.5, // retain useful light at high sanity; the decline steepens near blackout
 });
