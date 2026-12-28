@@ -34,6 +34,10 @@ import type { Glow } from '../../src/data/arenaSets';
 import { MODEL_INFO } from '../../src/data/models/index';
 import { SET_KITS } from '../../src/data/setKits';
 import { propJob } from '../../src/render/propMeshes';
+import { SHUT_INS } from '../../src/data/shutIns';
+import { SHUT_PANE, shutInNumber } from '../../src/render/shutPane';
+import { shutInSpot } from '../../src/world/shutInAt';
+import { houseHalf } from '../../src/world/houseAddons';
 
 const PIECE = Symbol('piece'); // the lights of the piece on the stand
 
@@ -75,6 +79,14 @@ const places: Place[] = allPoiSites().map((s) => {
   return { id: s.def.id, region: s.def.region, x: s.x, z: s.z, y: g.world!.ground(s.x, s.z), r: s.r, fx: Math.sin(yaw), fz: Math.cos(yaw), top: Math.min(top, 16), chest };
 });
 
+/** The lit doors (2026-12-27; data/shutIns.ts, docs/SIDE_QUESTS.md), each a place about the foot of its own door, its front the way the house looks. */
+const doors: Place[] = SHUT_INS.map(({ id, region }) => {
+  const p = shutInSpot(id)!.house;
+  const [fx, fz, d] = [Math.sin(p.yaw), Math.cos(p.yaw), houseHalf(p)[1]];
+  return { id, region, x: p.x + fx * d, z: p.z + fz * d, y: p.y, r: 4, fx, fz, top: p.h, chest: null };
+});
+const DOOR_VIEWS: Readonly<Record<string, string>> = { near: '4.2:0:1.6:0:0:1.75', mid: '10:-4:1.7:0:0:2.2', far: '24:7:1.8:0:0:2.6', window: '1.9:W:1.75:0:W:1.95' }; // (W: across from the door to their window)
+
 const state: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
 
 function frame(dt: number, t: Place, bright: number): void {
@@ -100,11 +112,17 @@ function frame(dt: number, t: Place, bright: number): void {
   pipeline.render(scene, camera, at, true);
 }
 
-export interface Shot { id: string; view: string; bright?: number; scale?: number; lamp?: boolean }
+export interface Shot { id: string; view: string; bright?: number; scale?: number; lamp?: boolean; knock?: number }
 
-/** One picture of a place: `front`, `back`, `high`, `near`, or `a:c:h:ta:tc:th` in its own frame (metres out of its front, to its left, and up). `lamp`: the investigator stands by the eye with the lantern; else well off. */
+/** One picture of a place: `front`, `back`, `high`, `near`, or `a:c:h:ta:tc:th` in its own frame (metres out of its front, to its left, and up). `lamp`: the investigator stands by the eye with the lantern; else well off. `knock`: how near their curtains someone shut in has come (0..1). */
 async function shoot(s: Shot): Promise<string> {
-  const t = places.find((q) => q.id === s.id)!;
+  const door = doors.find((q) => q.id === s.id);
+  const t = door ?? places.find((q) => q.id === s.id)!;
+  if (door) {
+    const across = String(-shutInSpot(door.id)!.side * 1.7);
+    s = { ...s, view: (DOOR_VIEWS[s.view] ?? s.view).replaceAll('W', across) };
+    worldUniforms.uShutIn.value.set(s.knock === undefined ? -1 : shutInNumber(door.id), Math.sign(Number(across)) * SHUT_PANE.stand, s.knock ?? 0, 0);
+  }
   const at = (a: number, c: number): [number, number] => [t.x + t.fx * a - t.fz * c, t.z + t.fz * a + t.fx * c];
   const ground = (p: [number, number]): number => g.world!.ground(p[0], p[1]);
   const tall = Math.max(5, t.top);
@@ -179,4 +197,4 @@ async function piece(spec: string, side = 1): Promise<string> {
   return url;
 }
 
-Object.assign(window, { studio: { shoot, piece, places, g, world, pipeline, scene, camera }, studioReady: true });
+Object.assign(window, { studio: { shoot, piece, places, doors, g, world, pipeline, scene, camera }, studioReady: true });

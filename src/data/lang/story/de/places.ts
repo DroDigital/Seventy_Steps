@@ -112,7 +112,7 @@ export const DE_PLACES: StoryTable = {
     "The Hollow Hearth": "Der Hohle Herd",
     "The Black Camp": "Das Schwarze Lager",
     "Osborn's Store": "Osborns Laden",
-    "Mamie Bishop's Yard": "Mamie Bishops Hof",
+    "Silas Bishop's Yard": "Silas Bishops Hof",
     "The Shut Meeting House": "Das Verschlossene Versammlungshaus",
     "Dunwich Village": "Dorf Dunwich",
     "The Round Hills": "Die Runden Hügel",

@@ -8,8 +8,10 @@
 
 import { gateModel } from '../data/gateFrames';
 import { t } from '../core/i18n';
+import { knockAt } from './knock';
 import { talk } from './npcs';
-import { npcDef } from '../data/npcs';
+import { shutIn } from '../data/shutIns';
+import { speakerDef } from '../data/speakers';
 import type { InputFrame } from '../core/input';
 import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
@@ -49,7 +51,7 @@ export function furnishWorld(g: Game): void {
   };
   for (const s of w.signs) c.sign.set(put(s.x, s.z, yawOfDir(s.face), 'elderSign'), { id: s.id, name: s.name });
   for (const t of w.gates) c.gate.set(put(t.x, t.z, yawOfDir(t.face), gateModel(t.id)), { id: t.id, name: t.name, to: t.to });
-  for (const t of w.tomes) if (!g.overworld?.read.has(t.name)) spawnTome(g, { ...t.at, name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds });
+  for (const t of w.tomes) if (!g.overworld?.read.has(t.name)) spawnTome(g, { ...t.at, name: t.name, insight: t.insight, vial: t.vial, note: t.note, echoes: t.echoes, stones: t.stones, shard: t.shard, weapon: t.weapon, rounds: t.rounds, silver: t.silver });
   for (const p of w.pieces) spawnPiece(g, p);
   furnishShortcuts(g); // round 127: the dungeons' barred doors
 }
@@ -194,6 +196,7 @@ export interface Interactable {
   kind: 'sign' | 'npc' | 'fog';
   id: string;
   name: string;
+  door?: 'strange' | 'known'; // someone behind a door (data/shutIns.ts), before they have been spoken with and after
 }
 
 /**
@@ -210,7 +213,7 @@ function seems(at: { x: number; z: number }, from: { x: number; z: number }, yaw
 /** The sign, person or boss's fog within reach of a free investigator that they face most nearly, if any. A gate is no such thing (round 60): it is walked into (gateWalk.ts). */
 export function interactable(g: Game): Interactable | null {
   if (!g.overworld || g.ecs.c.actor.get(g.player.id)!.move !== null) return null;
-  if (g.player.gatePass || g.player.fogPass) return null; // drawn on through a gate or a fog: the walk is not theirs, nor is E (round 60)
+  if (g.player.gatePass || g.player.fogPass || g.player.knock) return null; // drawn on through a gate or a fog: the walk is not theirs, nor is E (round 60)
   const tr = g.ecs.c.transform.get(g.player.id)!;
   let best: Interactable | null = null;
   let bestScore = Infinity;
@@ -221,7 +224,11 @@ export function interactable(g: Game): Interactable | null {
   };
   const w = worldLayout();
   for (const s of w.signs) consider({ kind: 'sign', id: s.id, name: s.name }, s, WORLD.signReach);
-  for (const [e, id] of g.ecs.c.npc) consider({ kind: 'npc', id, name: npcDef(id)?.name ?? id }, g.ecs.c.transform.get(e)!.pos, WORLD.reach);
+  const met = g.overworld.met;
+  for (const [e, id] of g.ecs.c.npc) {
+    const door = shutIn(id) && (met.has(id) ? 'known' : 'strange');
+    consider({ kind: 'npc', id, name: door === 'strange' ? t('hud.litDoor') : speakerDef(id)?.name ?? id, ...(door && { door }) }, g.ecs.c.transform.get(e)!.pos, WORLD.reach);
+  }
   const fog = fogToPass(g); // a boss's fog, close by: E passes it (round 35)
   if (fog && best === null) return { kind: 'fog', id: fog.id, name: t('hud.theFog') };
   return best;
@@ -235,7 +242,7 @@ export function checkpointSystem(g: Game, input: InputFrame): void {
   if (!input.pressed.interact) return;
   const t = interactable(g);
   if (t?.kind === 'sign') rest(g, t.id);
-  else if (t?.kind === 'npc') talk(g, t.id);
+  else if (t?.kind === 'npc') (t.door ? knockAt : talk)(g, t.id); // (somebody behind a door is knocked for: knock.ts)
   else if (t?.kind === 'fog') {
     const w = fogToPass(g);
     if (w) passFog(g, w);

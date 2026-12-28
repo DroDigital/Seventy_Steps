@@ -6,6 +6,7 @@ import { PLAYER } from '../src/data/tuning';
 import { PRESS_CAP, PRESS_VERMIN, REGION_PRESS, capFor, landScale } from '../src/data/regionPress';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES, getEntity, variantOf } from '../src/data/registry';
+import { paidFor } from '../src/systems/bounty';
 import { morph, spawnCreature } from '../src/systems/creatures';
 import { foeDamage } from '../src/systems/cycles';
 import { createGame } from '../src/systems/game';
@@ -66,7 +67,7 @@ describe('standard foes, by the stories and by the land', () => {
     expect(g.ecs.c.health.get(there)!.max).toBe(Math.round(deep.stats.hp * scale));
     expect(g.ecs.c.dread.get(there)!.land).toBeCloseTo(scale);
     expect(foeDamage(g, there)).toBeCloseTo(scale);
-    expect(g.ecs.c.combatant.get(there)!.bounty).toBe(deep.drops.echoes);
+    expect(g.ecs.c.combatant.get(there)!.bounty).toBe(paidFor(deep));
     const home = spawnCreature(g, 'deep_one', mid('hub'))!;
     expect(g.ecs.c.health.get(home)!.max).toBe(deep.stats.hp);
     expect(foeDamage(g, home)).toBe(1);

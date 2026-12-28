@@ -8,11 +8,12 @@ import { LEVELS, MEASURE, REAGENT, REINFORCE } from '../src/data/tuning';
 import { levelsOf } from '../src/systems/levels';
 import { dosesAt, KILLED, type Standing } from './balanceModel';
 import { bosses, encounters, type Tally } from './bandRuns';
-import { WHOLE, type Band } from './bands';
+import { SHORT, WHOLE, type Band } from './bands';
 import { MATES, type PersonaId } from './personas';
 
 const WHO: readonly PersonaId[] = ['masher', 'learner', 'adept'];
 const PLACES = ['standing', 'cap'] as const;
+export const EARLY = Object.keys(SHORT) as readonly PunishBand[]; // the rings measured with half of what their horrors are met with, too
 const JOURNEYS = ['ng1', 'ng7', 'ng7cap'] as const;
 const BANDS: readonly PunishBand[] = ['first', 'middle', 'deep', 'last'];
 const formOf = (id: string, variant?: Variant): EntityDef => (variant ? variantOf(getEntity(id)!, variant)! : getEntity(id)!);
@@ -35,13 +36,14 @@ ${list.map((s) => `  ${s.id}: [${s.levels.vigour}, ${s.levels.might}, ${s.reinfo
 const bandText = (b: Band): string => `${b.won.map(percent).join(' to ')} won${b.seconds ? `, in ${b.seconds.join(' to ')} s` : ''}`;
 const cell = (r: Tally | undefined): string => (r ? `${percent(r.wins)} · ${r.seconds.toFixed(0)} s · ${r.cost.toFixed(2)}` : '');
 
-function table(rows: readonly Tally[], place: (typeof PLACES | typeof JOURNEYS)[number]): string {
-  const lines = encounters().map((s, i) => {
+function table(rows: readonly Tally[], place: (typeof PLACES | typeof JOURNEYS)[number] | 'short'): string {
+  const lines = encounters().flatMap((s, i) => {
+    if (place === 'short' && !EARLY.includes(BOSS_BAND[s.id]!)) return [];
     const mate = MATES[s.id];
     const health = formOf(s.id, s.variant).stats.hp + (mate ? getEntity(mate)!.stats.hp : 0);
     const kit = place === 'standing' ? ` ${s.levels.vigour}/${s.levels.endurance}/${s.levels.might} +${s.reinforced}, ${dosesAt(s.rank, bosses().length)} doses |` : '';
     const of = (who: PersonaId): Tally | undefined => rows.find((r) => r.id === s.id && r.place === place && r.who === who);
-    return `| ${i + 1} | ${nameOf(s.id, s.variant)}${mate ? ` and ${nameOf(mate)}` : ''} | ${BOSS_BAND[s.id]} | ${health} |${kit} ${WHO.map((w) => cell(of(w))).join(' | ')} |`;
+    return [`| ${i + 1} | ${nameOf(s.id, s.variant)}${mate ? ` and ${nameOf(mate)}` : ''} | ${BOSS_BAND[s.id]} | ${health} |${kit} ${WHO.map((w) => cell(of(w))).join(' | ')} |`];
   });
   const kit = place === 'standing' ? ' Vig/End/Might, cane, Reagent |' : '';
   return [`| # | Boss | Band | Health |${kit} Masher | Learner | Adept |`, `|${' --- |'.repeat(place === 'standing' ? 8 : 7)}`, ...lines].join('\n');
@@ -63,7 +65,10 @@ lives: past 1, more than all their health and the Reagent they carry. Written by
 
 | Horrors | Met | Masher | Learner | Adept |
 | --- | --- | --- | --- | --- |
-${BANDS.flatMap((b) => PLACES.map((p) => `| ${b} | at ${p === 'cap' ? 'the cap' : 'the standing'} | ${WHO.map((w) => bandText(WHOLE[b][p][w])).join(' | ')} |`)).join('\n')}
+${BANDS.flatMap((b) => [
+  ...(SHORT[b] ? [`| ${b} | with half of it | ${WHO.map((w) => (SHORT[b]?.[w] ? bandText({ won: SHORT[b][w].whole }) : '')).join(' | ')} |`] : []),
+  ...PLACES.map((p) => `| ${b} | at ${p === 'cap' ? 'the cap' : 'the standing'} | ${WHO.map((w) => bandText(WHOLE[b][p][w])).join(' | ')} |`),
+]).join('\n')}
 
 Dagon and Hydra are met together and fought so, and Brown Jenkin joins Keziah once she is half spent and dies with her: each pair is one fight.
 The Elder Shoggoth and the Polyp Swarm, which a dungeon holds, are met at the standing of their ring's first horror.
@@ -79,11 +84,22 @@ Endurance less), and the star-stones the bosses leave are set into the sword-can
 
 ${table(rows, 'standing')}
 
+## With half of it
+
+The same person come too early, with half of the levels, of the cane's edge and of the doses past the first four: the first two rings, where a
+player goes wherever the road leads. What is short of a horror's standing is lifted ${percent(MEASURE.lift)} of the way to it (\`src/systems/measure.ts\`).
+
+${table(rows, 'short')}
+
 ## At the cap
 
 Every level bought (${LEVELS.vigour.max} Vigour, ${LEVELS.endurance.max} Endurance, ${LEVELS.might.max} Might), the cane at +${REINFORCE.max} and ${REAGENT.maxDoses} doses. A boss does not grow with the investigator, but what they have past its standing
-counts at a falling rate in its fight (\`src/systems/measure.ts\`): at the most ${percent(MEASURE.health)} more health, ${percent(MEASURE.force)} more force and ${percent(MEASURE.breath)} more breath than its standing's, and
-each dose past its standing's heals ${percent(MEASURE.dose)} of what the last did.
+counts at a falling rate in its fight (\`src/systems/measure.ts\`), and for less the further on in the journey the boss is met. Each dose past its
+standing's heals ${percent(MEASURE.dose)} of what the last did. At the most, against its standing's:
+
+| Horrors | More health | More force | More breath |
+| --- | --- | --- | --- |
+${BANDS.map((b) => `| ${b} | ${percent(MEASURE.past[b].health)} | ${percent(MEASURE.past[b].force)} | ${percent(MEASURE.past[b].breath)} |`).join('\n')}
 
 ${table(rows, 'cap')}
 `;
@@ -95,8 +111,9 @@ Written by \`node tools/bands.mjs --write --at ng1,ng7,ng7cap\` (2026-12-25; it 
 [the balance table](BALANCE.md) fight every scripted boss again, ${rows[0]?.fights ?? 0} fights a figure, which read as that table's do: the share won, how
 long, and what the whole fight costs in lives. The health in the tables is the first journey's.
 
-A later journey's boss is the first's at the same standing (\`src/systems/measure.ts\`): what a person has past it counts at the same falling
-rate, so the first boss is no easier to one who comes back to it. The journey alone makes it hardier (${percent(BOSS_JOURNEY_HEALTH[1] - 1)} more health on NG+1, ${percent(BOSS_JOURNEY_HEALTH[7] - 1)} on NG+7) and
+A later journey's boss is the first's at the same standing (\`src/systems/measure.ts\`). Everybody comes back past the standing of nearly all of them, so
+what is past it is worth ${percent(MEASURE.again)} of what it is on the first journey, and the first boss is about as hard to one who meets it again.
+The journey itself makes it hardier (${percent(BOSS_JOURNEY_HEALTH[1] - 1)} more health on NG+1, ${percent(BOSS_JOURNEY_HEALTH[7] - 1)} on NG+7) and
 its blows heavier (\`BOSS_JOURNEY_DAMAGE\` of what the region's foes gain). \`tests/bandAudit.ts\` holds the masher and the adept on NG+1 and the
 adept with everything bought on NG+7 to \`LATER\` in \`tests/bands.ts\`. These are regression figures from players of code in clear arenas: no
 prediction of how people fare, nor a playtest of the dungeons.

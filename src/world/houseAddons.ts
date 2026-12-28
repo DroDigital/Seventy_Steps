@@ -10,6 +10,12 @@ import { createRng, type Rng } from '../core/rng';
 import type { Collider } from './colliders';
 import type { Prop } from './props';
 
+/** A hovel is built three quarters the size of its plot. */
+const HOVEL = 0.75;
+
+/** A house's half breadth and half depth as its walls are built (2026-12-27: a hovel's colliders were its whole plot, and stopped a body a metre short of its door). */
+export const houseHalf = (p: Pick<Prop, 'w' | 'd' | 'style'>): [w: number, d: number] => (p.style === 'hovel' ? [p.w * HOVEL, p.d * HOVEL] : [p.w, p.d]);
+
 /** The salt of a house's addon stream, apart from the stream its walls and roof are drawn on. */
 const SALT = 0x3c6ef372;
 /** Metres the wing's back face sits inside the house's back wall. Its gables overhang 0.3 m behind the back face, so the back face is set in by half a metre: the gables then stand inside the wall, not fighting it (round 110: the ray audit, tests/objectView.test.ts). */
@@ -26,7 +32,7 @@ export interface HouseAddons {
   rng: Rng;
 }
 
-/** A house's parts, the same for the renderer and the colliders. A hovel and a stone house take no wing, bay or porch; a house whose wing would shut a yard in has none (`noWing`, sealWings.ts). */
+/** A house's parts, the same for the renderer and the colliders. A hovel and a stone house take no wing, bay or porch; a house whose wing would shut a yard in has none (`noWing`, sealWings.ts), and one somebody is shut up in no bay before their window (`shutIn`). */
 export function houseAddons(p: Prop): HouseAddons {
   const style = p.style ?? 'clapboard';
   const solid = style !== 'hovel' && style !== 'stone' && !p.civic; // (2026-11-28: a town's named building is plain: its own parts are civics.ts's)
@@ -42,7 +48,7 @@ export function houseAddons(p: Prop): HouseAddons {
   const porchOn = rng() < 0.45;
   return {
     wing: solid && wingOn && !p.noWing ? { side, ww, wwd, hw: Math.max(2.6, h * 0.72), at: side * (p.w + ww - 0.35), z0: -(p.d - wwd) + WING_BACK } : null,
-    bay: solid && bayOn ? { x: bx, by: 0.4 + h * 0.3 } : null,
+    bay: solid && bayOn && !p.shutIn ? { x: bx, by: 0.4 + h * 0.3 } : null,
     porch: style === 'clapboard' && porchOn && !p.civic,
     rng,
   };
@@ -54,6 +60,12 @@ export function houseFrame(p: Pick<Prop, 'x' | 'z' | 'yaw'>): (lx: number, lz: n
   return (lx, lz) => ({ x: p.x + lx * k + lz * s, z: p.z - lx * s + lz * k });
 }
 
+/** The stone before a house's door (render/houseMesh.ts lays it): its breadth, depth and height, and its middle out from the front wall. */
+export const STEP = { w: 1.8, d: 1.1, h: 0.25, z: 0.35 } as const;
+
+/** The lower stone laid before it and to either side where the land falls away from a lit door (`Prop.tread`; 2026-12-28): its height, and how far it stands out from the upper. */
+export const TREAD = { h: 0.06, out: 0.34 } as const;
+
 /** A hall's portico (2026-11-28): how far its columns stand out from the front wall, and their radius. */
 export const PORTICO = { out: 2.3, r: 0.32 };
 
@@ -64,7 +76,7 @@ export function porticoColumns(p: Prop): [number, number][] {
   return [-1.5, -0.5, 0.5, 1.5].map((k) => [k * step, p.d + PORTICO.out]);
 }
 
-/** A house's solid parts beyond its walls, as colliders in the world: a wing's walls, a bay's box, a porch's posts, a portico's columns. */
+/** A house's solid parts beyond its walls, as colliders in the world: a wing's walls, a bay's box, a porch's posts, a portico's columns. (The stone before a lit door is ground: stoops.ts.) */
 export function houseSolids(p: Prop): Collider[] {
   const a = houseAddons(p);
   const at = houseFrame(p);
@@ -80,12 +92,12 @@ export function houseSolids(p: Prop): Collider[] {
   if (a.porch) {
     for (const sx of [-1, 1]) {
       const c = at(sx * 1.15, p.d + 1.5);
-      out.push({ kind: 'cylinder', x: c.x, z: c.z, radius: 0.1, y0: p.y - 0.5, y1: p.y + 3.1 });
+      out.push({ kind: 'cylinder', x: c.x, z: c.z, radius: 0.1, y0: p.y - 0.5, y1: p.y + 3.1, slim: true });
     }
   }
   for (const [lx, lz] of porticoColumns(p)) {
     const c = at(lx, lz);
-    out.push({ kind: 'cylinder', x: c.x, z: c.z, radius: PORTICO.r + 0.04, y0: p.y - 0.5, y1: p.y + p.h });
+    out.push({ kind: 'cylinder', x: c.x, z: c.z, radius: PORTICO.r + 0.04, y0: p.y - 0.5, y1: p.y + p.h, slim: true });
   }
   return out;
 }

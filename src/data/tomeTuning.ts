@@ -19,10 +19,11 @@ export interface Lying {
   note?: boolean;
   oil?: number;
   keep?: string;
+  errand?: string;
 }
 
-/** Whether a thing lying in the world is a tome: a book that is read (not a note, a vial, a cache, cartridges, oil, a weapon or a keepsake). */
-export const isTome = (t: Lying): boolean => !t.note && !t.vial && !t.echoes && !t.rounds && !t.weapon && t.oil === undefined && !t.keep;
+/** Whether a thing lying in the world is a tome: a book that is read (not a note, a vial, a cache, cartridges, oil, a weapon, a keepsake or a thing to be fetched). */
+export const isTome = (t: Lying): boolean => !t.note && !t.vial && !t.echoes && !t.rounds && !t.weapon && t.oil === undefined && !t.keep && !t.errand;
 
 export const TOME_LOOK = {
   leather: [0.3, 0.13, 0.11] as Hue, // oxblood hide
