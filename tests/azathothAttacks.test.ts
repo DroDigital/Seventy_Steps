@@ -18,6 +18,7 @@ import { courtOpen } from '../src/systems/endings';
 import { createWorldGame } from '../src/systems/game';
 import { priorOf } from '../src/systems/sealCount';
 import { planSpots } from '../src/systems/strikePlans';
+import { takenShare } from '../src/systems/measure';
 import { lookOf } from '../src/render/attackLook';
 import { signature } from '../src/render/fxForms';
 import type { ParticleSpec } from '../src/render/particles';
@@ -227,7 +228,7 @@ describe('Azathoth\'s attacks, played in its Court', () => {
     steps(near.g, 30);
     const struck = hits.filter((h) => h.attacker === near.boss && h.target === near.g.player.id);
     expect(struck).toHaveLength(1);
-    expect(struck[0].damage).toBeGreaterThan(moves.dirge.wave!.damage * 1.5); // the heaviest of its blows
+    expect(struck[0].damage).toBeGreaterThan(moves.dirge.wave!.damage * 1.5 * takenShare(near.g)); // the heaviest of its blows (as it weighs on one with no levels: systems/measure.ts)
     const far = court(39); // out at the wall: drawn in a few metres, but the burst falls short
     const missed = record(far.g, 'Hit');
     perform(far.g, far.boss, 'maelstrom', () => far.g.ecs.c.actor.get(far.boss)!.move === 'maelstrom_burst', 200);

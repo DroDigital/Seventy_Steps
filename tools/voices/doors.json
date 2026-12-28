@@ -1,0 +1,240 @@
+{
+ "herrero": {
+  "description": "An old Spanish woman, seventy, from a poor street in Valencia, who learned her English late and speaks it with a very heavy Spanish accent: rolled r's, \"eh\" before words that start with s, v like b, h like a scrape in the throat. A deep, croaky, smoke-worn old woman's voice, gravelly and creased, with a wheeze. A landlady and grandmother: blunt, bossy, superstitious, warm underneath. Firm and full voiced, quick, with her hands in every sentence. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1926,
+  "preview": 2,
+  "opens": "[strong Spanish accent]",
+  "takes": [
+   "[strong Spanish accent] [wary] Who is it? No, don't open. Stand where the lamp is. [pause] Good. You have a shadow, and only the ONE.\n\n[strong Spanish accent] [low voice] I am Señora Herrero. This is a neighbour's house. Mine is the one past the theatre, and on its top floor is Dr. Muñoz, a gentleman. He keeps his rooms so cold that the water sings in the pipes. It takes ammonia, for the engine.\n\n[strong Spanish accent] [uneasy] My Esteban was carrying him a bottle of it the night we all fell asleep. He saw the doctor without his coat on, and he ran. He left it at the Commencement Theatre, with those things walking all round it.\n\n[strong Spanish accent] Bring it to me, please. [nervous] If the doctor doesn't get it, he will come and ask for it HIMSELF.",
+   "[strong Spanish accent] [hushed] It's at the Commencement Theatre. Glass, in a straw basket. Carry it low, and don't breathe over it.\n\n[strong Spanish accent] You have it. Set it on the step. [pause] Yes. I can smell it through the wood.\n\n[strong Spanish accent] [quietly] I was going to send it over to him. He has been dead EIGHTEEN years, that man. He told Esteban so, very politely. The cold is what keeps him on his feet.\n\n[strong Spanish accent] [firmly] So he will have no more from me. His engine has stopped. Go up now, while he's warm, and finish it. [softly] Kindly, if you can.",
+   "[strong Spanish accent] [relieved] Esteban went over to look. It's quiet up there. He opened all the windows, and only the night came in.\n\n[strong Spanish accent] [curious] Somebody chalked that sign on my door, the first night. I saw them go. [pause] They had a coat like yours.\n\n[strong Spanish accent] There is another lamp, by the old castle cellars. A Frenchman. He counts out loud. [softly] Knock softly.\n\n[strong Spanish accent] [astonished] The doctor never came to ask for his ammonia. That was you, then? Take this. It's what he paid me for the spring. I could never spend it."
+  ]
+ },
+ "comte": {
+  "description": "Un comte français de trente et un ans, le dernier d'une vieille maison en ruine. A Frenchman from the Auvergne speaking English with a very thick French accent. A light, dry, elegant baritone, a little frayed: courteous, ironical, well read, amused at his own bad luck. Even, unhurried pace, every phrase neatly finished and every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1908,
+  "preview": 1,
+  "opens": "[strong French accent]",
+  "spelled": "th as z and the short i as ee: ze hour, zat, eet",
+  "takes": [
+   "[strong French accent] [dryly] Non, non. Don't tell me ze hour. I know eet. I've counted every one since supper.\n\n[strong French accent] [composed] Antoine. A count, for what zat's worth, and ze last of my house. Every man of eet has died at ze age of thirty-two, for six hundred years. I'll be thirty-two when eet's light. [wryly] Eet hasn't been light for some time, which I take as a kindness.\n\n[strong French accent] An ancestor of mine killed a wizard, Michel Mauvais, for something he hadn't done. Ze wizard's son cursed us over ze body. [thoughtful] I'd like to know how a curse keeps such good TIME.\n\n[strong French accent] My father wrote down what he suspected. Old Pierre hid ze paper at ze Founders' Rotunda when ze dead came into ze grounds. Bring eet here, and [wryly] I'll read eet while zere's still some of me to read.",
+   "[strong French accent] Ze Founders' Rotunda. Pierre always hid things under something heavy. [dryly] He thought zat was clever.\n\n[strong French accent] [quietly] Charles le Sorcier never stopped at all. He found what his father was looking for, ze elixir, and he's sat under my house for six hundred years, coming up once in a generation to do ze thing by HAND.\n\n[strong French accent] He is in ze cellars of ze castle, a street from here. He's expecting me tonight. [dryly] I'd much rather he had you.",
+   "[strong French accent] [wondering] Mon Dieu. Eet has struck, and I'm still talking. I find I have made no plans at all.\n\n[strong French accent] Behind ze School of Medicine somebody washes his hands, all night long. I can hear ze pump. [gently] I think he would like to be asked about eet.\n\n[strong French accent] I sat up for my curse wiz a poker across my knees, and nobody came. Zat was your doing? [warmly] Zen zis is yours. Eet was put by for my funeral.",
+   "[strong French accent] [dryly] Non, non. Don't tell me ze hour. I know eet. I 'ave counted every one since supper.\n\n[strong French accent] Slide eet under ze door. Merci. [reading slowly] \"Zey did not die of a curse. Zey died of a man.\" [pause] Zat is my father's 'and."
+  ]
+ },
+ "assistant": {
+  "description": "An American doctor in his early forties with an educated New England accent. A hollow, flat, slightly hoarse voice, middle to low, worn thin by years without sleep. Clinical and clipped: he gives facts, one after the other, low and rather quick, and the guilt shows only where a word catches in his throat. A man who has seen the worst thing there is and goes on counting. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1921,
+  "preview": 3,
+  "takes": [
+   "[flatly] I won't give you my name. I was Herbert West's assistant for seventeen years. He meant to beat death, and he got as far as making it stand up and walk into things.\n\nThere are six of ours still on the grounds, by my count. They've had him. [quietly] I'm the only one left to come for. Put them down. Never mind the head, that was never the part that mattered.\n\nI've something in the drawer for you if you do. Silver. I had it cast for the revolver after Bolton, [ashamed] and I never once had the nerve to go out and use it.",
+   "[exhales] That's six. I heard them stop. Here, through the letter slot. Mind your fingers.\n\n[flatly] Silver is for what used to be a man. It reminds the flesh what it was. Don't waste it on rats.\n\nThere's one more down there that I can't account for. It came up out of the crypt below the castle once, and walked into a house full of people, and they ran. [quietly] It isn't ours. We never made anything that could WEEP.\n\nIt saw itself in a mirror and went home, down in the crypt. It will hold out its hand to you. [quietly] I believe it means it kindly.",
+   "[drowsy] I slept. Four hours. I haven't washed my hands since.\n\nYou'll be going on to Arkham. The girl at the telephone exchange still has her lamp lit. She rang me once, just to ask if I was alive. [softly] I didn't know what to tell her.\n\nThe crypt's quiet. It used to walk up the stair every night, right to the top, and never come out. [softly] I hope you were quick. Here.",
+   "[tense] If you're one of them, knock twice. [pause] All right. They never could count.\n\n[tense] Six. I'd know if it were five. I count the footsteps."
+  ]
+ },
+ "operator": {
+  "description": "A young American woman of twenty-four, a telephone operator of the 1920s, with old-time switchboard diction and a New England accent. A bright, crisp, nasal, forward voice, high and clear as a bell, with a sing-song professional lilt and very sharp consonants. Quick, witty and plucky, gone a little ragged at the edges from forty hours at the board. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1919,
+  "preview": 1,
+  "takes": [
+   "[tired] Every line out of Arkham is dead but one, and that one isn't ours. Nobody ever put it in. It lights at twenty past two, and when I plug in there's wet breathing, and then somebody LAUGHS.\n\n[crisply] I traced it as far as I could from in here. It's a field telephone, the Army sort, on a reel of wire. Two men carried it out to the old burying ground in the swamp. One of them came back, running. He dropped his end on Hangman's Hill.\n\n[determined] Bring me the set. If I've got both ends of a line, I can find out who's on it.",
+   "That's the one. Put it down by the door and stand back. [uneasy] It's warm.\n\n[crisply] Hello? Exchange. Who's calling, please? [long pause] [whispers] It knows my name. I haven't told you my name, have I? Well, it knows it.\n\nIt says the other gentleman was a Mr. Warren. It says he's dead, and it's been holding his line for him. [pause] It's asking if I'm alone. [shaken] Go to that tomb in the swamp, please, and hang up for me.",
+   "[relieved] Dark board. You don't know what that's worth.\n\nYou chalked that sign on my door, the first night. Don't you remember? You said you'd ring back. [pause] And here you are.\n\nSomebody ought to look in on Mazurewicz, by the Witch House. He's been on the party line for days, praying in Polish. It's rats, he says. [gently] I think it had better be you.\n\nThat light went out, while I was looking at it. You hung UP on it? [laughs softly] The company owes you, then. Forty hours' wages.",
+   "[brightly] Number, please. [sighs] Sorry. Habit. I've been forty hours on this board.\n\nHangman's Hill. A box with a crank on it, and a mile of wire. [firmly] If it rings, don't you answer it."
+  ]
+ },
+ "mazurewicz": {
+  "description": "A Polish workman of fifty-five with a very thick Polish accent: hard rolled r's, w spoken almost as v, th spoken almost as t or d, every syllable stamped. A big, rough, deep bass voice, hoarse from praying aloud all night. He mends machines in a cotton mill: proud, superstitious, fierce, plain-spoken. Short sentences hammered out one by one, medium pace, every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1932,
+  "preview": 3,
+  "takes": [
+   "[frightened] Go away. I have a cross. [pause] You speak? Then you're not him. He only titters.\n\nNow the rats are out in the street, and they sit under my window and listen. A rat should not LISTEN. They carry it all back to that house. [fiercely] Kill them.\n\nFive heaps of them. Father Iwanicki blessed some bullets for me. Silver. I have no gun. [pause] You have a gun.\n\n[hoarsely] Five. They come in a heap. Don't let them get behind you.",
+   "[hushed] It's quieter. I heard them squeal. Then I heard him. He was angry, like a very small old man.\n\nHere. Father Iwanicki's silver. [dryly] He wasn't happy to bless such a thing. He did it fast.\n\nIt's for him. Brown Jenkin. He's in that house with the old woman, up in the garret, and he runs to the devil for her with messages. When you go up there, shoot first. [solemnly] Pray after.",
+   "Tonight I prayed quietly. [chuckles] My neighbour thought I was dead, and knocked.\n\nYou know Pierce, the old man by the heath? Nobody goes to see him since they drew the lines for the reservoir. [kindly] Take him some company.\n\n[hushed] No squealing. No scratching. You killed HIM too, the little one, with the hands? [relieved] Then take the silver. Father Iwanicki blessed it for him. He did it fast.",
+   "Mazurewicz. [proudly] I fix looms. I had the ground floor in the Witch House, and every night I prayed loud, so the others got angry and stayed awake. You understand? It works."
+  ]
+ },
+ "ammi": {
+  "description": "A very old American farmer of eighty-four from the hills of western Massachusetts, with an old-fashioned rural New England accent: dropped r's, drawn-out vowels. A thin, high, cracked, reedy voice that shakes, with a whistle of breath in it. Slow and wandering, he stops in the middle of a thought and finds it again. Gentle, stubborn, simple, haunted for forty years. Every word can be made out. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1927,
+  "preview": 2,
+  "takes": [
+   "Ammi Pierce. I was Nahum Gardner's neighbour, back in eighty-two, when the stone came down in his yard. It wasn't any colour I could tell you. It got into the well, and then the apples, and [quietly] then it got into THEM.\n\nThe boy Merwin went out to that well one night with a lantern and a pail. [heavily] All we found was the lantern. Iron, and it had run like candle wax. I buried it there. It won't stay buried.\n\nFetch it here to me. I want to know if it's still warm. [grimly] If it's warm, then that thing never left.",
+   "The old Gardner place, where nothing grows. Take what's lying by the well, [firmly] and don't lean over.\n\nMost of it went up, that night, straight out of the well into the sky, and the whole farm SHONE. I was the only one fool enough to look back, [hushed] and I saw some of it fall again.\n\nIt's had forty years to feed, out there on the heath, behind that new dam. [firmly] Go and see it off. Keep moving, and don't stand where the light is.",
+   "[in wonder] There's a blade of grass come up by the step. Green. I'd forgotten which green it was.\n\nYou hear that, over by the old churchyard? Something howling. [troubled] I'd like to call it the wind, but I know wind. There's a man lives by there with his lamp lit. See to him, if you can.\n\n[hushed] The sky's gone an honest black over the heath. First time in forty years. You did that? Take this, then. It was Nahum's.",
+   "[vaguely] That you, Nahum? [pause] No. No, it wouldn't be. Keep off the grass, then. Some of it's brittle.\n\nSet it down. There. See the step? The paint's gone grey where it stood. [grimly] It's warm, all right."
+  ]
+ },
+ "robber": {
+  "description": "An Englishman of thirty, a decadent aesthete of the 1890s, with a drawling, very upper-class English accent. A soft, husky, languid light tenor, velvety and overbred, words savoured and vowels drawn out. Bored on the surface, and under it a nervous tremble, as if one loud noise would break him. Slow, silky, a little theatrical, fond of beautiful horrible things. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1922,
+  "preview": 1,
+  "spelled": "St. John as Saint John",
+  "takes": [
+   "[languidly] Saint John and I collected things, out of graves, mostly. We had a very fine museum. There was a coffin in Holland with a jade amulet in it, a winged hound, on a man who had been bitten through five hundred years before.\n\nWe took it. One would. [quietly] Saint John is dead now. He had time to say, the amulet, that damned thing. And then the baying came over the moor to ME.\n\nI was bringing it back, to put it where it belongs. The ghouls had it off me at their warren, and I ran. [pleading] I can't go down there again. Will you get it?",
+   "Don't show it to me. [pause] Hold it up to the glass. Yes. [shuddering] God help us, that's it.\n\nKeep it on you. He'll scent it and come up to meet you, and then he's only a thing with teeth. [bitterly] That's more than Saint John was given.\n\nThe old churchyard, just down the road. It isn't a hound, whatever it sounds like. Never mind the baying. [whispers] Listen for WINGS.",
+   "[blissfully] Listen. Nothing. Isn't it lovely? I dreamt of a dog, and it only wanted a stick thrown.\n\n[languidly] There's a schoolmaster at St. Mary's Hospital who laughed at every word of this. He isn't laughing now. Ask for Manton.\n\nIt stopped, in the middle of a howl. I've been standing here waiting for the rest of it. [delighted] It was you? Have what's left of the museum.",
+   "[brittle] Is it dark yet? It's always dark. I keep asking.\n\nIt's at the Ghoul-Warren. Green, about so big. When you pick it up you will hear a dog. [pause] There isn't a dog."
+  ]
+ },
+ "manton": {
+  "description": "An American schoolmaster, a man of fifty-five from Boston, with a precise, old-fashioned Boston accent. A deep, stiff, dry man's voice, a bass-baritone that comes through the nose, dusty as chalk, pompous and correct, every consonant finished. He speaks as if dictating to a class of dull boys: slow, measured, superior, easily offended, sarcastic without a smile, and badly frightened under it. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1923,
+  "preview": 2,
+  "takes": [
+   "Joel Manton. I've been principal of a high school for eleven years. I believe in what can be weighed and measured. I told Carter that nothing was unnamable. [dryly] We were sitting on its GRAVE at the time.\n\n[scornfully] They've written down that it was a bull, because I told them so. I have two holes in my chest, and the friend who was with me has a hoofprint on him, a split one. [pause] I never met a bull with so many eyes.\n\nThe ghouls come by this window for what the hospital throws away, and they carry it off across the town and eat it where they like. Sound carries here, and I can't think for the noise. Clear away five of them, and I'll tell you what I saw. [quietly] I've never said it aloud.",
+   "Five. They never go far enough with it. I can hear the chewing from in here. [disdainfully] I had not expected table manners, but still.\n\n[haunted] It was everywhere. It was a jelly, a slime, and yet it had shapes, a thousand of them, and eyes. And a blemish. That's the whole of it. I have taught grammar for twenty years, and there is no NOUN.\n\nIt's in the deserted house by the old burying ground, up in the attic. Carter was right, damn him. You needn't name it. [firmly] Just stop it.",
+   "[wearily] The deserted house. If you find the word for it, don't tell me.\n\nI've written to the school board to say it was a bull. [dryly] One has a position to think of.\n\nLook in on young Elwood, by the Witch House. He roomed under Gilman, and he hasn't put his lamp out since. [quietly] See if he'll let you help him.\n\nThe scars have stopped itching. Somebody's been to that house. [astonished] YOU? I can't thank you for something I can't name. You'll have to take this instead.",
+   "Joel Manton. I've been principal of a high school for eleven years. I believe in what can be weighed and measured. I told a friend that nothing was unnamable. [dryly] We were sitting on its GRAVE at the time.\n\nIt's in the deserted house by the old burying ground, up in the attic. My friend was right, damn him. You needn't name it. [firmly] Just stop it.",
+   "[stiffly] Visiting hours are over. If you're a doctor, I'm perfectly well. If you aren't, keep your voice down.\n\n[stiffly] Thank you. That was very thorough. I listened."
+  ]
+ },
+ "elwood": {
+  "description": "An American college boy of nineteen from a small poor town in New England. A light, earnest, boyish tenor that cracks when he is worried. Shy, honest, warm, full of guilt, quick to apologise; he hurries, trips over himself and lets the ends of his sentences fall. Young, thin, breathy and very sincere. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1933,
+  "preview": 1,
+  "takes": [
+   "Frank Elwood. I sat up with Walter Gilman so he wouldn't walk in his sleep. I fell asleep. That's all I did. [guiltily] I fell asleep, and he'd been somewhere, and come back with MUD on his feet.\n\nThey took him out past Meadow Hill, to the tall man with the book. [low voice] Walter signed it. He doesn't know he did. One leaf, in his own blood, and he'll never be all his own while that leaf's about.\n\nThe wind had it out of the book. I've seen it from the window, up on Meadow Hill, going round and round, and it never comes down. [pleading] Get it for me.",
+   "That's his name. That's how he does his G. [pause] Hold on, I'm burning it. It doesn't want to burn.\n\n[whispers] There. Did you hear that? It sounded like somebody a long way off, being polite.\n\nHe'll want another signature now. The Black Man. He's got his place at the edge of town, on the island in the river, and he never raises his voice. He asked for me by name last night. [ashamed] I'd sooner he asked for YOU.\n\n[whispers] He's very tall, and he's very patient. Don't sign anything.",
+   "[happily] Walter came by. He stood about where you're standing and talked geometry for an hour. I've never been so glad to be bored.\n\n[worried] It's worse in Providence, people say. There's a priest on Federal Hill with a candle in his window. Somebody ought to see how much candle he's got left.\n\nThere was a tall man under the lamp every night this week. He isn't there now, and you are. [quietly] Take this. It's my tuition.\n\n[warmly] That's everyone I know of with a lamp still lit. If you ever see another, knock.",
+   "[startled] Walter? [pause] No. He used to knock like that. Sorry. Who's there?\n\nMeadow Hill. It'll be the only thing up there that's moving. [nervously] I hope."
+  ]
+ },
+ "merluzzo": {
+  "description": "Un vecchio prete italiano di sessantacinque anni, napoletano, emigrato in America. An old Italian priest speaking English with a very thick Italian accent. A warm, round, deep man's voice, a generous baritone, a little hoarse from preaching. Fatherly, tender, humorous, brave, with a big musical rise and fall. Medium to slow pace, every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1935,
+  "preview": 1,
+  "opens": "[strong Italian accent]",
+  "spelled": "th as d here and there: dere, den, dat",
+  "takes": [
+   "[strong Italian accent] Now dere's no morning to wait for, and the candles are almost gone. Dere was one good one left, the great Easter candle. Old Tommaso took it up to the Observatory, so the whole hill could see it. [softly] He didn't come down.\n\n[strong Italian accent] [earnestly] Bring it to me. I'll light it from mine, and nobody on this street will be taken tonight.\n\n[strong Italian accent] The Observatory, up the road. It's as long as your arm and it smells of honey. [tenderly] Carry it like a child.",
+   "[strong Italian accent] [moved] Ah. The great one. Wait. [pause] Ecco. Now look at your hand. It's gold, you see? I had forgotten.\n\n[strong Italian accent] [pleased] The thing in the steeple is looking at dat light now, and hating it. While it looks HERE, it isn't looking at you.\n\n[strong Italian accent] [gravely] Dere's a stone in dat church, in a box with crooked corners. Some poor fool looked into it, and the thing looked back. Go up. Keep your lamp lit, and don't stop in the dark to wonder at it.",
+   "[strong Italian accent] Twenty-three windows on this street with a light in them. I counted. [chuckles] I'm a vain man tonight.\n\n[strong Italian accent] Dere is a man near the water who wants to confess, but only through a door, and only to somebody who isn't a priest. [sighs] I'd be too angry with him. You go.\n\n[strong Italian accent] [awed] Madonna mia. The bells rang in the black church. Dey haven't had a rope in thirty years. Dat was for you, I think. [warmly] My people made a collection.",
+   "[strong Italian accent] [anxious] Chi è? Who is dere? Say something holy. [pause] Say anything, den, but say it warmly.\n\n[strong Italian accent] Father Merluzzo, of Spirito Santo. You've seen de black church on the hill. [low voice] Dere's a thing in the steeple that can't bear a light. When the lamps failed in the storm, my people stood round that church in the rain with candles, all night, and kept it IN."
+  ]
+ },
+ "czanek": {
+  "description": "A small-time crook of thirty-five from the New York docks, with a thick working-class New York accent of the 1920s: dropped r's, th spoken almost as d, vowels chewed. A fast, nasal, gravelly tenor, all nerves. He talks out of the side of his mouth, jumpy, streetwise, scared half to death and sorry for what he did. Quick bursts, then a stop to listen. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1920,
+  "preview": 2,
+  "takes": [
+   "Czanek. There was three of us. Angelo Ricci, Manny Silva, and me outside with the motor running. Some feeble old sea captain who pays for his groceries in Spanish gold. [bitterly] It was gonna take ten minutes.\n\nI heard the screams, and I thought, go easy, Manny, he's an old man. [shaken] Then the gate opens and it's HIM, leaning on his stick, smiling at me. He's got yellow eyes.\n\n[nervously] I'd drive out tonight, only there's things with wings on the roofs, and they tell him everything. Knock five of 'em down for me, and I'll tell you what's in that house.",
+   "[hushed] Five. You gotta look up. Nobody ever looks up.\n\nHe's got a table full of bottles in there, with little bits of lead hung inside on strings. He talks to 'em. Jack, Scar-Face, Long Tom, Spanish Joe. They swing when he talks. [quietly] There's two NEW ones now. I know who's in 'em.\n\nIt's the house on Water Street, with the painted stones in the yard. [quietly] I don't want the gold. Just go in there, and let Angelo and Manny quit.",
+   "[wondering] Two bottles quit swinging. I felt it. Don't ask me how.\n\nI'm gonna try the car. [pause] Nah. I'll try the car tomorrow. There's a doctor, Willett, on Benefit Street, says he knows worse people than mine. Go cheer him up.\n\nThere's no light in the old man's window. There's ALWAYS a light. You went in there? [exhales] Here. It's what we had for the getaway.",
+   "[hushed] If you're him, I never saw you. If you're the cops, I'm glad. I mean it.\n\nFive. I saw the last one come down past the window. Okay. [exhales] You're all right."
+  ]
+ },
+ "nephew": {
+  "description": "An American gentleman of thirty-four from an old Providence family, with a cultured, old-fashioned Rhode Island accent that is almost English. A clear, tense, ringing tenor-baritone, tightened by strain. Precise and fast: his sentences push forward and then stop short. Bookish, brave, over-careful, with a raw grief held down under very good manners. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1924,
+  "preview": 1,
+  "takes": [
+   "My uncle was Dr. Elihu Whipple. We sat up in the cellar of the Shunned House, he and I, to see what had been killing people in it ever since it was built. [pause] It came up out of the floor, and he went INTO it.\n\nHe had everybody's face at the end. Every one who ever died there, one after another. [voice breaking] The last one was his own, and he smiled at me.\n\n[intensely] Vitriol will do for it. I ordered six carboys, and five came. The carter left the last one at the Pawtuxet farm when he saw what was on the road. Bring it here. Upright, for God's sake.",
+   "Good. You've spilt a little. That's your boot, not my step. [awkwardly] I'm sorry about the boot.\n\nThere's a shape in the mould on the cellar floor, like a man doubled up. That isn't it. [grimly] That's only its ELBOW.\n\nI'll pour from the street, and it will come up to see who's pouring. When it comes as a mist, keep out of it. When it puts on a face you know, strike then. [quietly] Don't stop for the face.",
+   "I poured the rest down the hole myself. It roared. Then it was only a hole. [pause] I've ordered tulips for the yard.\n\nSomebody near the vaults has boarded up everything above the ground floor. [amused] An Irishman, and a policeman, if you please. Ask him what he saw in Brooklyn.\n\nThere's a bird in the yard of that house. There's NEVER been a bird. I saw which way you came. [warmly] My uncle would have made a speech.",
+   "[urgently] Don't breathe through your mouth out there. The mould gets into the air on this street.\n\nThe old farm at Pawtuxet. A great glass jar in a crate. [anxiously] Upright, all the way."
+  ]
+ },
+ "malone": {
+  "description": "An Irishman of forty-two from Dublin with a strong Irish accent, educated and musical: soft t's, a clear r, a lilt that rises and falls. A mellow, smoky baritone with a little gravel. A police detective who should have been a poet: wry, gentle, dry humour laid over badly shaken nerves. Medium pace, close and confiding, a man telling a story in a bar at closing time. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1925,
+  "preview": 1,
+  "takes": [
+   "Malone. I had a desk at the Butler Street station, in Brooklyn. We went down into the cellars of Red Hook after some missing people, and three old houses came down on top of us. [dryly] The doctors say that what I saw was the BRICKS.\n\n[low voice] It's followed me here. The vaults, the whole rotten lot, and herself at the bottom of them. There are men on these streets going down in ones and twos to sing to her. Thin them out. Eight, say. Leave her short of a choir, and I'll tell you the one thing I ever saw frighten her.\n\nEight. They'll be singing under their breath. You'll know the tune. [uneasy] You won't know how you know it.",
+   "[uneasy] She sits down below on a thing like a golden throne, and she titters. Lilith, they call her. Old Suydam was meant for her bridegroom. He got up dead and ran, and pushed her gold thing into the water, and that's the only time I ever saw her FRIGHTENED.\n\n[steadily] So she can be frightened. I've held on to that. When you hear an organ, you're close.\n\nThe vaults under Red Hook. Mind the stairs. [wryly] It's not the stairs I mind, it's what's on top of them.",
+   "I put my head out, just now. There's a chimney across the way, forty feet of it. [proudly] I looked at it for a full minute.\n\nIf you're for Innsmouth, there's a door by the square with a man behind it who isn't always the same man. [gently] Be kind to the one who's frightened.\n\nThe singing's stopped. I'd been tapping my foot to it, God forgive me. Was it yourself? [relieved] Here's my sick pay.",
+   "Is there anything tall behind you? Step to the left and tell me how many storeys. [pause] Two? Grand. I can manage two.\n\nEight. [dryly] You'd make a terrible policeman. There'd be forms."
+  ]
+ },
+ "derby": {
+  "description": "An American man of thirty-eight with a cultured, spoiled New England accent. Unmistakably a grown man's voice, but a weak one: a light, thin, breathy baritone that shakes and is always near tears. A delicate, bookish, frightened man who has been bullied all his life. When he is afraid his breath runs out; when somebody else speaks through him the same voice goes flat, low, hard and cold. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1937,
+  "preview": 2,
+  "takes": [
+   "[shakily] I'm Edward Derby. I say it often. I married Asenath Waite, and it was never Asenath. It was her father, old Ephraim, in his own daughter's body, and he wants mine next, because it's a man's, and because I'm weak.\n\n[gasping] That was him. You heard him. He can reach this far. There are six men in this town who fetch me back each time I run. Please. Before it isn't ME who answers.\n\n[coldly] Nobody in this house wants anything. Thank you.\n\n[whispers] Six of them. Please. I haven't got long.",
+   "[breathless] They've stopped walking past. I could go. I could go right now. I've got my hand on the knob.\n\n[despairing] It won't turn. You see? He only has to lean on me a little.\n\nHe's in his own old house, the one that stands by itself, out past the last of the streets. Kill him whatever face he's wearing. Don't stop because it's hers. [sadly] She's been dead since before I met her.",
+   "[joyfully] I knocked on my own door, just now, from the inside. Three and two. Nobody answered but me. I was so happy I had to sit down.\n\nIf you knock at the captain's widow's, down at the end of the town, [softly] go gently. She has a rope under her bed, and she won't look at it.\n\nI've been Edward since Tuesday. The WHOLE time. You went to the Waite house? [softly] Take this. It was her dowry, or his.",
+   "[frightened] Three knocks. [pause] I always gave Dan three, and then two, so he'd know it was me. [pause] Never mind. You're not HER.\n\n[coldly] There is nothing the matter here. My husband is a nervous man. Go home."
+  ]
+ },
+ "widow": {
+  "description": "An American fisherman's widow of fifty-eight from the coast of Massachusetts, with a plain old Yankee accent. A low, worn, husky alto, flat as slate, cracked by crying and by nights without sleep. Slow, few words, long breaths between them; no self-pity at all. Hard hands, a hard life, and a tenderness that comes up when she forgets to hide it. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1923,
+  "preview": 1,
+  "spelled": "Dunwich as Dunnitch",
+  "takes": [
+   "[wearily] My husband caught a thing off Martin's Beach, fifty foot long, with one eye. He had it stuffed, and charged a quarter to see it. The professors said it was only a few DAYS old.\n\n[quietly] Its mother came. There was a cry out at sea, so they threw a line, and twelve strong men took hold. They couldn't pull it in, and then they couldn't let go. They walked out into the water, holding that rope, all in step.\n\n[tired] I haven't slept since. If you have any laudanum, put it through the letter slot, and I'll tell you how she does it.",
+   "God bless you. That's one night. [voice cracking] That's one whole NIGHT.\n\n[low voice] It's her eye. She comes in to the beach and looks at you, and then your hands aren't your own. Look at anything else. Her teeth. The foam. Your own two feet.\n\nA drop of laudanum, that's all. I'll wait. [wearily] I've got very good at waiting.\n\nMartin's Beach, by the old inn. If you find a rope in your hands, [firmly] let go of it.",
+   "[softly] I dreamt that he let go. He came up the beach with his boots full, and asked what was for supper.\n\nIf you're going inland, there's an old gentleman near Dunnitch, by the stones, who talks through his door about a picture. [gently] Somebody should ask him what's on it.\n\nThe tide went out and it STAYED out. I know who I have to thank. [quietly] Here. It's quarters, mostly.",
+   "[flatly] The tide's in. I don't answer the door when the tide's in. [pause] You've got dry shoes? All right.\n\nFifty foot, that was the BABY. [earnestly] You'll remember that, won't you?"
+  ]
+ },
+ "derussy": {
+  "description": "An old Southern gentleman of seventy-five, a planter from Louisiana, with a cultivated, very strong old Southern drawl: long melting vowels, soft r's that fade away. A deep, soft, furry bass that shakes with age. Courtly, gracious, grave and slow, as if he were offering a chair to a lady, and heartbroken underneath. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1930,
+  "preview": 1,
+  "takes": [
+   "[courteously] You'll forgive my not opening. There's a thing hereabouts that goes by the sound of a latch.\n\nAntoine de Russy. My boy Denis brought home a bride from Paris, Marceline, with the finest head of hair I ever saw. It was longer every morning. [uneasy] It moved when there wasn't any wind.\n\nA friend of his painted her. When Denis saw that picture, he saw what he had married. [heavily] I buried them under the cellar floor, with lime, and burned the house down over them. The HAIR wouldn't burn.\n\nNow somebody's got the picture out, and hung it on the stones up on Round Mountain, where it can see the hills. Bring it to me, rolled, with the paint side in. Don't look to see if it's as good as they say. [pause] It is.",
+   "Under the door with it. [exhales] Yes. That's Marsh's work. He told me he put the eyes in last, and couldn't sleep in the room after.\n\nThere it goes, on the fire. You hear that? [whispers] Paint doesn't HISS like that.\n\n[gravely] She'll have felt it. She'll be up out of the lime and walking the old porch, with all that hair awake. Don't look her in the face. Watch the hair.\n\nThe old house, what the fire left of it. She always did like to be looked at. [dryly] Don't oblige her.",
+   "I found one long black hair in the grate. [quietly] I lit the fire again, and sat with it till it was gone.\n\nMamie Bishop, in the village, has her door barred too. [approvingly] She isn't afraid of pictures. Ask her about the Whateley boy.\n\nThere was a sound from the old house every night, like someone brushing. Tonight there wasn't. [gratefully] Take this. It's what's left of Riverside.",
+   "[courteously] You'll forgive my not opening. There's a thing in this house that goes by the sound of a latch.\n\n[dryly] The stones on Round Mountain. Walk up to it from behind, if it has a behind tonight."
+  ]
+ },
+ "mamie": {
+  "description": "An American farm woman of fifty from the poor back hills of Massachusetts, with a strong backwoods country accent and a twang. A dry, husky, leathery voice, middle to low. Brisk, blunt, amused, full of common sense: quick short sentences, thrown over the shoulder while her hands are busy. Nothing on this earth impresses her, and she keeps an axe by the door. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1928,
+  "preview": 2,
+  "spelled": "Dunwich as Dunnitch",
+  "takes": [
+   "Mamie Bishop. I saw Wilbur Whateley when he was a baby, [wryly] and he looked at me like a man pricing a cow. At ten he was taller than any man in Dunnitch, with his coat buttoned to the chin in August. The DOGS knew.\n\nThey say he died in the library at Arkham, and what was under the clothes ran off down the floorboards. [low voice] So who's been lighting the lamp up at the farm?\n\n[matter of fact] A deputy took Wilbur's diary off the place. He got as far as the covered bridge. Fetch it here. It's in cipher, but I kept his mother company long enough to learn it.",
+   "The covered bridge, on the old road. A big ledger with a lock on it. [seriously] Don't stop in the middle of that bridge.\n\n[reading slowly] \"I wonder how I shall look when the earth is cleared and there are no earth beings on it.\" [pause] He wrote that before he could shave.\n\n[grimly] He isn't dead. He's only not FINISHED, up there at the farm, and he's got no coat on now to hide it. The dogs always went for him low. I'd do the same.",
+   "[fondly] Every dog in Dunnitch lay down and went to sleep, all at once. I went out on the step and listened to them snore.\n\nYou go careful in Vermont. There's a man up there who won't come to his window. [quietly] Don't you ask him to.\n\nThe lamp's out, up at the farm. You've been up there? Here. Folks put this by to get out of Dunnitch with. [sighs] Nobody ever does.",
+   "[briskly] Door's barred, so you can save your shoulder. You're not from the hills. You knock too polite.\n\nThat's it. [disgusted] Lord, the smell of it. Hold your lamp up by the glass, so I can see the page."
+  ]
+ },
+ "munroe": {
+  "description": "An American newspaperman of thirty-five with an easy, friendly general American accent. A warm, relaxed, rounded baritone with a smile in it, spoken softly through lips that hardly move, so that the p's, b's and m's come out soft and a little numb, like a man just back from the dentist; still every word can be understood. Pleasant, lightly joking, calm, a shade too calm. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1922,
+  "preview": 1,
+  "takes": [
+   "Arthur Munroe. I write for the papers, [wryly] or I did. There's a mansion over there, the Martense place. The family went in two hundred years ago, quarrelled with everybody, and never came out.\n\nThey didn't die out. [low voice] They DUG. One blue eye and one brown, that's how you know them, whatever else they've turned into. They come up when there's thunder, and they are always hungry.\n\nPut down eight for me, and I'll pay you for the story. [lightly] I'd come along, but I'm not fit to be seen.",
+   "Eight. I felt the floor settle. [relieved] That's eight fewer under this house.\n\nHere. It's what the paper sent me for expenses. Write it up, will you? [quietly] Say that I kept away from the window.\n\nThe storm's over, and nobody has asked me to come to the window for an hour. [peacefully] I believe I'll sleep.\n\nWilmarth's down at the foot of the road, the folklore man. He has a question about the things with wings. [amused] He says it's professional.",
+   "[amiably] Evening. Don't ask me to come to the window. Everybody asks me to come to the window.\n\nEight. They dig, so watch the ground and not the trees. [pause] Was that thunder?"
+  ]
+ },
+ "atal": {
+  "description": "An extremely old man of ninety-five with a gentle, old-fashioned storybook English accent. A feathery, quavering, airy high tenor, thin as paper and sweet, with a smile in it. Slow, kindly, unhurried, delighted by small things: a village elder telling a tale to a cat that is asleep in his lap. Soft consonants, little chuckles of breath, all the time in the world. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1920,
+  "preview": 3,
+  "takes": [
+   "Atal. [wistfully] I climbed Hatheg-Kla when I was young, with Barzai the Wise, and I came down again. He did not. Since then I've kept to things that can be fed.\n\n[gravely] The zoogs have been taking kittens. A small black one, this week, from this lane. The cats have held a council, and if nothing is done they'll go to war, and the wood will burn. Eight dead zoogs might be taken as an apology.\n\nEight, from the enchanted wood. They flutter, and they're rude. [pleasantly] The cats would like it done before supper.",
+   "They've left something for you on the step. [mildly] I don't know where a cat gets a star-stone, and I've lived long enough not to ask.\n\n[gently] They say you have been here before, by the way. They say you ALWAYS come back. They seem to think it's a point in your favour.\n\n[contentedly] The council considers the matter attended to. This one has moved a paw.\n\nOn the lower road a sculptor is trying not to sleep. The cats won't sit with him. [kindly] Talk to him, if only to keep him company.",
+   "[warmly] Come in, come in. [pause] Ah. No. You can't. There's a cat asleep against the door, and in Ulthar one does not MOVE them.\n\n[amused] They know already. They've been washing ever since."
+  ]
+ },
+ "sculptor": {
+  "description": "An Englishman of forty-five, a London sculptor, with an educated English accent. A low, hoarse, burnt-out baritone, scraped raw, thick with exhaustion. He has not slept for weeks: he drags the words, the ends of the sentences slur and sink, and then he jerks awake and speaks sharp and loud. Intense, proud, half mad, desperately tired. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1923,
+  "preview": 3,
+  "takes": [
+   "[slowly] I'm a sculptor. I had a friend, the only one I ever had. We went further into sleep together than anyone, until he looked over the edge of something and told me that we must never sleep AGAIN.\n\nHe slept. A light came down on his face from the Northern Crown. And when the neighbours broke in they said I'd always lived alone. [pause] They showed me a marble head, and said that I had made it.\n\nThey took it away with them. Men from Leng buy such things. Find it. [desperately] I want to know whose face it is.\n\nIt's marble, a young man's head. It'll be at the edge of Leng, among the rest of their shopping. [pause] Are you still there? Good.",
+   "Hold it up to the window. Turn it. [long pause] Yes. That's him. [quietly] That's ME, at twenty-five.\n\nThere's Greek on the base. [quietly] I know what it says. Hypnos. I gave him a face, and he's been going about in it.\n\nHe's in the tower where I used to work. He's very beautiful, and you will want to lie down. [sharply] Don't.",
+   "[astonished] I slept. There was nothing in it at ALL. It's the finest thing I've ever made.\n\nAt Ilarnek, by the lake, the priest looks at people's feet. [amused] He has a reason. Let him tell you.\n\nI closed my eyes for a moment, and nobody was there. NOBODY! You knock like somebody who knows why. [laughs weakly] Take this. It was for marble.",
+   "[exhausted] Talk to me. It doesn't matter what about. If I stop answering, kick the door.\n\nStill awake. Still awake. [hopefully] Is he dead? No, you'd have said."
+  ]
+ },
+ "ilarnek": {
+  "description": "A Middle Eastern temple priest with a very strong, unmistakable Persian accent: tapped r's, v for w, d or z for th, long soft vowels, and a small \"e\" before words that start with st or sp. A man of fifty-five. A light, high, silky, slightly nasal tenor. Fussy and courteous to a fault: hurried little phrases, small apologies, the voice going up at the end as if everything were a question. Timid, kind, anxious to please, quick. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1919,
+  "preview": 2,
+  "opens": "[strong Persian accent]",
+  "takes": [
+   "[strong Persian accent] Sarnath stood by this lake for a thousand years. Its people had killed everything in the grey stone city of Ib, and kept its god for a trophy. A little thing, sea-green, like a water-lizard. [quietly] On the thousandth year, the lake ANSWERED.\n\n[strong Persian accent] The idol came to us after that. It was only washed up. We built it a temple, out of good manners. [nervously] This week it got down off its pedestal and started for home.\n\n[strong Persian accent] It's a long way, and it has very short legs. I'd look for it in the Wamps' Fen. Bring it back to me. [hopefully] There are words one says over it, and then it's only stone.",
+   "[strong Persian accent] Don't hand it to me. Put it on the step, facing the lake. [pause] It turned round. Did you turn it? [faintly] No.\n\n[strong Persian accent] [hushed] Then it's awake, and I have no words for that. Bokrug comes up at the old quay of Ib, when the mist is green. He's very great and very old, and he waited a thousand years for Sarnath.\n\n[strong Persian accent] He won't hurry. [ruefully] That's the only good thing I can tell you about him.",
+   "[strong Persian accent] [worried] The lake's higher than it was an hour ago. I've had it measured.\n\n[strong Persian accent] [relieved] The steps are dry. I've had three people look at them.\n\n[strong Persian accent] We'll keep the temple. It seems only polite. [brightly] But there's a potted fern on the pedestal now, and I find I like it BETTER.\n\n[strong Persian accent] The mist lifted, and the lake was only a lake. Somebody must have been very brave. Take what was in the offering bowl. [apologetically] It's rather wet.",
+   "[strong Persian accent] [apologetically] Are your feet wet? Look, please. And look behind you. I'm sorry. We ask everybody.\n\n[strong Persian accent] [gravely] It's sea-green, and no longer than your hand. If it's facing you when you find it, walk round it."
+  ]
+ }
+}

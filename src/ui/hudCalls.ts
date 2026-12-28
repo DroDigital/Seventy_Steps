@@ -16,7 +16,7 @@ export function callsForReagent(g: Game): boolean {
 }
 
 /** The cylinder is empty, there are rounds to fill it, and it is not being filled. */
-export const callsForReload = (g: Game): boolean => g.player.ammo === 0 && g.player.rounds > 0 && !moving(g, 'reload');
+export const callsForReload = (g: Game): boolean => g.player.ammo === 0 && g.player.rounds + g.player.silver > 0 && !moving(g, 'reload');
 
 /** The share of the cheapest level left to buy that `echoes` would pay for, at most 1; null when every level is bought. */
 export function levelShare(g: Pick<Game, 'player'>, echoes: number): number | null {

@@ -7,8 +7,10 @@
 
 import { distXZ } from '../core/geom';
 import { hash2 } from '../core/rng';
-import { npcDef } from '../data/npcs';
+import { t } from '../core/i18n';
 import { OVERHEARD } from '../data/overheard';
+import { shutIn } from '../data/shutIns';
+import { speakerDef } from '../data/speakers';
 import { HEARD } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { engagedFights } from './bossFight';
@@ -35,7 +37,7 @@ export function overheardSystem(g: Game): void {
     if (!hasLineOfSight(g.world, { x: me.x, y: me.y + HEARD.seen, z: me.z }, { x: at.x, y: at.y + HEARD.seen, z: at.z })) continue;
     best = { npc, left, d };
   }
-  const name = best && npcDef(best.npc)?.name;
+  const name = best && (shutIn(best.npc) && !ow.met.has(best.npc) ? t('hud.behindDoor') : speakerDef(best.npc)?.name); // (one behind a door has no name until they have been spoken with)
   if (!best || !name) return;
   const i = best.left[Math.floor(hash2(g.frame, best.left.length, 11) * best.left.length)]; // by the frame, not the game's stream: what the people say is not what the world rolls next, and a replay hears the same
   ow.said.add(heardKey(best.npc, i));

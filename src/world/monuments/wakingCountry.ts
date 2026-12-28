@@ -18,7 +18,7 @@ export function coveredBridge(k: Kit): void {
     for (const e of [-1, 1]) k.wall('work_wall', [e * 10.6, s * 2.9], [e * 10.6, s * 6.4], 1.6, 0.9, { v: 0 }); // the abutments
     k.prop('lamp', 12.4, s * 4.8);
   }
-  k.built('work_floor', 0, 0, [2.5, 10.6, 0.3], { walk: true, stuff: 'wood', face: 0 });
+  k.built('work_floor', 0, 0, [2.5, 10.6, 0.3], { y: -0.11, walk: true, stuff: 'wood', face: 0 }); // (2026-12-28: its boards a hand's breadth proud of the ground, as paving is, walkOver.ts: they were fifteen centimetres up, and the chest and every boot stood sunk in them)
   k.built('work_roof', 0, 0, [10.9, 2.9, 2.6], { y: 5, walk: true, face: 90 });
   for (const e of [-1, 1]) {
     k.built('work_gable', e * 10.7, 0, [3.1, 0.2, 2.6], { y: 5, walk: true, stuff: 'wood' });

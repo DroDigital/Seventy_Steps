@@ -60,6 +60,7 @@ function openness(p: PoseInput | undefined, i: number): number {
     // open to balance a cut or a recoil, closed through a tumble; a death lets the tension go once
     const t = frame - 0.35 * i;
     if (def.hold) return 0.8 * smoothstep(t, 6, 42);
+    if (def.raps) return -smoothstep(t, 2, 11) * (1 - smoothstep(t, def.raps[def.raps.length - 1] + 5, def.frames - 6)); // a fist to knock with, let go of as he listens
     const cue = def.hit?.window ?? def.parry ?? def.motion?.window;
     const reach = cue ? Math.max(4, cue[0]) : 6;
     const relax = cue?.[1] ?? def.frames * 0.45;

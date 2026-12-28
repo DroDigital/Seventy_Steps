@@ -112,7 +112,7 @@ export const ES_PLACES: StoryTable = {
     "The Hollow Hearth": "El Hogar Hueco",
     "The Black Camp": "El Campamento Negro",
     "Osborn's Store": "La Tienda de Osborn",
-    "Mamie Bishop's Yard": "El Corral de Mamie Bishop",
+    "Silas Bishop's Yard": "El Corral de Silas Bishop",
     "The Shut Meeting House": "La Casa de Reunión Clausurada",
     "Dunwich Village": "Aldea de Dunwich",
     "The Round Hills": "Las Colinas Redondas",

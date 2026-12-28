@@ -5,7 +5,7 @@
  * its NEW marks are gone when it is next seen, and with the last of them the pause menu's.
  */
 
-import { story, t } from '../core/i18n';
+import { grouped, story, t } from '../core/i18n';
 import { PLAYER_MOVES } from '../data/moves';
 import { getRegion } from '../data/regions';
 import { RELICS, RELIC_IDS, type RelicId } from '../data/relics';
@@ -13,7 +13,7 @@ import { GUN, REINFORCE } from '../data/tuning';
 import { WEAPON_IDS, WEAPON_WHERE, WEAPONS, type WeaponId } from '../data/weapons';
 import { edgeAt, equip } from '../systems/arms';
 import type { Game } from '../systems/components';
-import { clearNew, isNew, temperOf, weaponFigureList, weaponFigures } from '../systems/finds';
+import { clearNew, isNew, keenWords, temperOf, weaponFigureList, weaponFigures } from '../systems/finds';
 import { falloff, gunEdge } from '../systems/gun';
 import { hasKeepsake, keepsakes, keepsakeText, placedKeepsakes } from '../systems/keepsakes';
 import { might } from '../systems/levels';
@@ -64,6 +64,7 @@ function gunLeaf(g: Game): InspectSpec {
       { label: t('arms.shot'), before: shot(now), after: shot(now), max: shot(GUN.level.max), color: BAR_COLOR.might },
       { label: t('arms.reach'), before: reach(now), after: reach(now), max: reach(GUN.level.max), color: BAR_COLOR.sanity, suffix: ' m' },
     ],
+    chips: [{ text: keenWords(GUN.keen), tone: 'dim' }, { text: t('arms.silverWeight', { weight: grouped(GUN.silver.weight, 1), horror: grouped(1 + (GUN.silver.weight - 1) * GUN.silver.horror, 1) }), tone: 'dim' }],
     note: t('arms.falloff', { shot: shot(now), a: left(6), b: left(9), c: left(12) }),
   };
 }
@@ -101,7 +102,8 @@ export function armsPage(g: Game, back: () => void, show: (p: Page) => void): Pa
     const gun = button(list, t('sign.revolver'), () => undefined);
     if (g.player.gun) count(gun, `+${g.player.gun}`);
     pictured(gun, icon('gun'));
-    chips(gun, [{ text: t('arms.loaded', { ammo: g.player.ammo, chamber: GUN.chamber, spare: g.player.rounds }), tone: 'dim' }]);
+    const { ammo, rounds, silver, silvered } = g.player;
+    chips(gun, [{ text: t(silvered ? 'arms.loadedSilver' : 'arms.loaded', { ammo, chamber: GUN.chamber, spare: rounds }), tone: 'dim' }, ...(silver > 0 || silvered ? [{ text: t('arms.silver', { n: silver }), tone: 'dim' as const }] : [])]);
     tagInspect(gun, gunLeaf(g));
     first = weaponLeaf(g, g.player.weapon);
   }

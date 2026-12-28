@@ -1,7 +1,7 @@
 /**
  * How long a notice stands (round 58): the line in the middle of the screen that says a door is sealed, a place is closed, a parry landed.
  * It was up for 1.1 s and gone in the last 0.3, too brief to read the longer ones; then it stood too long, and now it stands half as long as it first did. It comes in quickly, stands in full for as long as its
- * words take to read, and then fades out slowly. Pure numbers; ui/hud.ts holds the clock.
+ * words take to read, and then fades out slowly. Pure numbers and words; ui/hud.ts sets the clock on and draws it.
  */
 
 export const NOTICE = Object.freeze({
@@ -10,7 +10,8 @@ export const NOTICE = Object.freeze({
   max: 4000, // the longest it stands in full (8000)
   fadeIn: 180, // ms to appear
   fadeOut: 850, // ms to fade away after it has stood (1700)
-  queued: 3, // notices kept waiting while one stands
+  queued: 3, // notices kept waiting while one stands (those that must be read wait beside them: `say`)
+  frame: 1000, // the most ms that one frame takes of a notice's time: a window out of sight draws none, and the notice that stood as it was left is still to be read
 });
 
 const clamp = (v: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, v));
@@ -50,45 +51,99 @@ export function noticeMotion(age: number, hold: number): NoticeMotion {
 
 /** The line in the middle of the screen as a clock: what is up, what waits, and when each is to go. `put` writes the words on the screen (a button named in them filled in) and says what it wrote. */
 export interface NoticeBoard {
-  /** A notice said at `now` ms: shown at once if nothing stands in full, else kept waiting; said again while it is up, it stands afresh and is not shown twice. */
-  say(text: string, now: number): void;
-  /** Takes the next that waits, once the one up has stood in full. */
-  step(now: number): void;
+  /**
+   * A notice said at `now` ms: shown at once if nothing stands in full, else kept waiting; said again while it is up, it stands afresh and is not shown twice.
+   * With `NOTICE.queued` waiting already it is dropped, unless it is one that `must` be read: such a one always waits its turn, and for a screen it can
+   * be read on (2026-12-28: a horror's fall says its star-stone, its relic, its Echoes and the favour done before the one line that names the next
+   * favour, and that was the one lost; and at a lit door the talk opened over it).
+   */
+  say(text: string, now: number, must?: boolean): void;
+  /**
+   * Takes the next that waits, once the one up has stood in full. `seen`: whether a notice can be read on the screen now. While it cannot (a talk, a
+   * menu, a veil, a death), one that must be read is laid aside until it can; the rest run their course unread.
+   */
+  step(now: number, seen?: boolean): void;
   /** 0..1 at `now`. */
   opacity(now: number): number;
   /** Smooth fade-in/out opacity, blur, and vertical drift at `now`. */
   motion(now: number): NoticeMotion;
-  /** What is up goes at once, and what waits is dropped (a death, a fall: round 58: a long notice outlasts the fall and came back after the waking). */
-  clear(): void;
+  /** What is up goes at once, and what waits is dropped, but for what must be read and has not been (a death, a fall: round 58: a long notice outlasts the fall and came back after the waking). */
+  clear(now: number): void;
 }
 
+/**
+ * The notices' own clock, in ms, set on once a frame by the page's. It stands while a talk, a trade or a sign's rest is open (`stands`), so that what is
+ * given there is read after it: a favour's pay is handed over in the talk at the door, and was said behind it (2026-12-28).
+ */
+export function createNoticeClock(page: number): { readonly now: number; set(page: number, stands: boolean): void } {
+  let [now, last] = [0, page];
+  return {
+    get now() {
+      return now;
+    },
+    set(at, stands) {
+      if (!stands) now += Math.min(at - last, NOTICE.frame);
+      last = at;
+    },
+  };
+}
+
+/**
+ * What a change to a quest is said as (`hud.quest*`). Someone behind a door asks and is spoken with in one breath, and the word with them is the
+ * favour's first stage: that it is new says both, and its second stage, come in the same frame, is null.
+ */
+export function createQuestNews(): (e: { id: string; stage: number; done: boolean }, frame: number) => 'New' | 'Updated' | 'Done' | null {
+  let begun = ''; // the quest last begun, and the frame of it
+  return (e, frame) => {
+    if (e.done) return 'Done';
+    const at = `${e.id}@${frame}`;
+    if (e.stage === 0) begun = at;
+    return e.stage === 0 ? 'New' : begun === at ? null : 'Updated';
+  };
+}
+
+interface Said {
+  text: string;
+  must: boolean;
+}
+const NOTHING: Said = { text: '', must: false };
+
 export function createNoticeBoard(put: (text: string) => string): NoticeBoard {
-  const waiting: string[] = [];
+  let waiting: Said[] = [];
+  let up = NOTHING;
   let at = -Infinity;
   let holds = 0;
-  let up = '';
-  const show = (text: string, now: number): void => {
-    up = text;
+  let readable = true; // whether a notice could be read at the last step
+  const show = (said: Said, now: number): void => {
+    up = said;
     at = now;
-    holds = noticeHold(put(text));
+    holds = noticeHold(put(said.text));
+  };
+  const takeDown = (now: number): void => {
+    if (up.must && now - at < holds) waiting.unshift(up); // it has not stood its time: it is the first to come up again
+    [up, at, holds] = [NOTHING, -Infinity, 0];
+    put('');
   };
   return {
-    say(text, now) {
-      if (!text || waiting.includes(text)) return;
+    say(text, now, must = false) {
+      if (!text || waiting.some((w) => w.text === text)) return;
       const age = now - at;
-      if (text === up && !noticeGone(age, holds)) return void (at = now - NOTICE.fadeIn); // said again while it is up: it stands afresh at once, not twice
-      if (age < holds) void (waiting.length < NOTICE.queued && waiting.push(text)); // it stands in full before the next takes its place (round 19: two at once, the first was lost)
-      else show(text, now);
+      if (text === up.text && !noticeGone(age, holds)) return void (at = now - NOTICE.fadeIn); // said again while it is up: it stands afresh at once, not twice
+      if (age >= holds && (readable || !must)) return show({ text, must }, now);
+      if (must || waiting.filter((w) => !w.must).length < NOTICE.queued) waiting.push({ text, must }); // it stands in full before the next takes its place (round 19: two at once, the first was lost)
     },
-    step(now) {
-      if (waiting.length && now - at >= holds) show(waiting.shift()!, now);
+    step(now, seen = true) {
+      readable = seen;
+      if (!seen && up.must) takeDown(now);
+      if (now - at < holds) return;
+      const next = waiting.findIndex((w) => seen || !w.must);
+      if (next >= 0) show(waiting.splice(next, 1)[0]!, now);
     },
     opacity: (now) => noticeOpacity(now - at, holds),
     motion: (now) => noticeMotion(now - at, holds),
-    clear() {
-      waiting.length = 0;
-      [up, at, holds] = ['', -Infinity, 0];
-      put('');
+    clear(now) {
+      takeDown(now);
+      waiting = waiting.filter((w) => w.must);
     },
   };
 }

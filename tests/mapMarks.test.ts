@@ -49,8 +49,9 @@ describe('what the map marks (round 60)', () => {
     for (const n of NPCS) ow.met.add(n.id);
     explore(ow.explored, first, 4000);
     const far = gatherMarks(g, view(DETAIL.people * 0.5), realm, true, 7, 1).marks;
-    expect(of(far, 'person')).toHaveLength(0);
+    expect(of(far, 'person').filter((m) => !m.state.door)).toHaveLength(0);
     expect(of(far, 'place')).toHaveLength(0);
+    expect(of(far, 'person').length).toBeGreaterThan(0); // (but for the lit doors, which are somewhere to go: 2026-12-27)
     const near = gatherMarks(g, view(DETAIL.placeNames * 1.5), realm, true, 7, 1);
     expect(of(near.marks, 'place').length + of(near.marks, 'person').length).toBeGreaterThan(0);
     const mini = gatherMarks(g, view(0.5), realm, false, 5, 1);

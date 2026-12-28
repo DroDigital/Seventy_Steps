@@ -78,4 +78,88 @@ export const ES_OVERHEARD: StoryTable = {
     "Those who seek Kadath are told. They go on.": "A quienes buscan Kadath se les advierte. Siguen adelante.",
     "The flame knows who has passed it.": "La llama sabe quién ha pasado junto a ella.",
   },
+  herrero: {
+    "There was ice on my ceiling every summer. I had stopped wiping it.": "Todos los veranos tenía hielo en el techo. Ya ni lo limpiaba.",
+    "He is a good lodger. He pays. He is a good lodger.": "Es un buen inquilino. Paga. Es un buen inquilino.",
+  },
+  comte: {
+    "Four minutes past. Five. I have had longer minutes.": "Pasan cuatro minutos. Cinco. He tenido minutos más largos.",
+    "Grandfather had a cough that week. He thought it would be the cough.": "El abuelo tuvo tos aquella semana. Creyó que sería la tos.",
+  },
+  assistant: {
+    "They are slow on the stairs. They were always slow on the stairs.": "Son lentos en la escalera. Siempre fueron lentos en la escalera.",
+    "Wash. Rinse. West used to say that I had a good pair of hands.": "Lavar. Enjuagar. West decía que yo tenía buenas manos.",
+  },
+  operator: {
+    "Number, please. Number, please. Somebody say a number.": "Número, por favor. Número, por favor. Que alguien diga un número.",
+    "One word left in this crossword, and I don't care for the word.": "Queda una palabra en este crucigrama, y la palabra no me gusta.",
+  },
+  mazurewicz: {
+    "A rat with hands, I tell the landlord. So charge him rent, he says.": "Una rata con manos, le digo al casero. Pues cóbrele alquiler, me dice.",
+    "Saint Stanislaus, it is in the wall by the bed again.": "San Estanislao, está otra vez en la pared, junto a la cama.",
+  },
+  ammi: {
+    "There's no wind, and the trees are moving.": "No hace viento, y los árboles se mueven.",
+    "Forty years, and I still don't draw from that well.": "Cuarenta años, y todavía no saco agua de ese pozo.",
+  },
+  robber: {
+    "That was a hinge. It was only a hinge.": "Eso ha sido una bisagra. No ha sido más que una bisagra.",
+    "St. John would have laughed. That is where they found him.": "St. John se habría reído. Fue ahí donde lo encontraron.",
+  },
+  manton: {
+    "A noun is the name of a person, a place or a thing. It was none of them.": "El sustantivo nombra a una persona, un lugar o una cosa. No era nada de eso.",
+    "The night nurse says there's nothing at the window. She says it with her back to it.": "La enfermera de noche dice que no hay nada en la ventana. Lo dice de espaldas a ella.",
+  },
+  elwood: {
+    "Violet light is only light. It doesn't come through walls.": "La luz violeta es solo luz. No atraviesa las paredes.",
+    "I ought to have knocked. I had my hand up to knock.": "Debí llamar. Tenía la mano levantada para llamar.",
+  },
+  merluzzo: {
+    "One candle. The Lord has done more with less. I would not mind two.": "Una vela. El Señor ha hecho más con menos. No me importaría que fueran dos.",
+    "It is afraid of a match, and the whole hill is afraid of it.": "Le tiene miedo a una cerilla, y toda la colina le tiene miedo a él.",
+  },
+  czanek: {
+    "I kept the motor running. That was all I did.": "Dejé el motor en marcha. No hice na más.",
+    "Angelo owes me four dollars. Angelo's in a bottle.": "Angelo me debe cuatro dólares. Angelo está en una botella.",
+  },
+  nephew: {
+    "The mould has a shape. I've stopped telling people what shape.": "El moho tiene una forma. Ya no le digo a la gente cuál.",
+    "Uncle packed camp chairs, sandwiches and a flame-thrower. He was a thorough man.": "El tío llevó sillas de campaña, emparedados y un lanzallamas. Era un hombre minucioso.",
+  },
+  malone: {
+    "Low roofs, they promised me. Low roofs and cows.": "Tejados bajos, me prometieron. Tejados bajos y vacas.",
+    "I'll not sit with my back to a cellar door again.": "No volveré a sentarme de espaldas a la puerta de un sótano.",
+  },
+  derby: {
+    "Count to ten. If I get to ten it is still me.": "Contar hasta diez. Si llego a diez, sigo siendo yo.",
+    "That is my handwriting, and I did not write it.": "Esa es mi letra, y yo no escribí eso.",
+  },
+  widow: {
+    "Tide's turned. I can hear it in the rope.": "Cambia la marea. La oigo en la cuerda.",
+    "Twelve strong men, and every one of them in step.": "Doce hombres fuertes, y todos al mismo paso.",
+  },
+  derussy: {
+    "She used to sit just there of an evening, brushing it.": "Se sentaba justo ahí, por las noches, a cepillárselo.",
+    "A gentleman does not discuss what is under his own floor.": "Un caballero no habla de lo que hay bajo su propio suelo.",
+  },
+  mamie: {
+    "Talking at eleven months and shaving at four. I said it was peculiar. They said I was.": "Hablaba a los once meses y se afeitaba a los cuatro años. Dije que era raro. Me dijeron que la rara era yo.",
+    "That dog hasn't barked in an hour. I'd sooner it barked.": "Ese perro lleva una hora sin ladrar. Preferiría que ladrase.",
+  },
+  munroe: {
+    "It's all right. I'm facing the wall. It's all right.": "No pasa nada. Estoy de cara a la pared. No pasa nada.",
+    "Don't turn me round.": "No me dé la vuelta.",
+  },
+  atal: {
+    "Yes, yes, you may have the cushion. You had it yesterday as well.": "Sí, sí, quédate con el cojín. Ayer también lo tuviste.",
+    "Barzai went up to look at the gods. I held the lantern. That was my whole career.": "Barzai subió a ver a los dioses. Yo le sostuve el farol. Esa fue toda mi carrera.",
+  },
+  sculptor: {
+    "Every time I blink I count. Four hundred and nine.": "Cada vez que parpadeo, cuento. Cuatrocientos nueve.",
+    "The Northern Crown is up. I can feel it through the shutters.": "La Corona Boreal ha salido. La siento a través de los postigos.",
+  },
+  ilarnek: {
+    "Dry. Dry. Dry. There was a damp one here a moment ago.": "Seco. Seco. Seco. Aquí había uno mojado hace un momento.",
+    "He was only a small god. Somebody ought to have minded him.": "No era más que un pequeño dios. Alguien debió cuidar de él.",
+  },
 };

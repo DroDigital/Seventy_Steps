@@ -104,3 +104,9 @@ export function shuttersFit(wx: number, parts: FrontParts): boolean {
   const { near, far } = bounds(wx, parts, true);
   return near <= far;
 }
+
+/** Whether windows at `columns` have room for their shutters, between one another and at the corners. */
+export function shuttersClear(wx: number, columns: readonly number[], parts: FrontParts): boolean {
+  const { far, pitch } = bounds(wx, parts, true);
+  return columns.every((x, k) => Math.abs(x) <= far + 0.03 && (k === 0 || x - columns[k - 1]! >= pitch - 0.01));
+}

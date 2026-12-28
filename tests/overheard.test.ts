@@ -5,6 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { NPCS } from '../src/data/npcs';
 import { OVERHEARD } from '../src/data/overheard';
+import { shutIn } from '../src/data/shutIns';
+import { SPEAKERS } from '../src/data/speakers';
 import { HEARD } from '../src/data/tuning';
 import { teleport } from '../src/systems/checkpoints';
 import { spawnCreature } from '../src/systems/creatures';
@@ -37,10 +39,10 @@ const run = (g: Game, frames: number, calm = true): void => {
 describe('overheard', () => {
   it('has lines for every person met, a few each, short and not repeated', () => {
     const seen = new Set<string>();
-    for (const n of NPCS) {
+    for (const n of SPEAKERS) {
       const lines = OVERHEARD[n.id];
       expect(lines, n.id).toBeDefined();
-      expect(lines.length, n.id).toBeGreaterThanOrEqual(3);
+      expect(lines.length, n.id).toBeGreaterThanOrEqual(shutIn(n.id) ? 2 : 3); // (those shut in are passed, not stood with: 2026-12-27)
       for (const l of lines) {
         expect(l.length, l).toBeLessThanOrEqual(110);
         expect(l, l).toMatch(/[.!?]$/);
@@ -49,7 +51,7 @@ describe('overheard', () => {
         seen.add(l);
       }
     }
-    expect(Object.keys(OVERHEARD).sort()).toEqual(NPCS.map((n) => n.id).sort()); // and none for someone who is not there
+    expect(Object.keys(OVERHEARD).sort()).toEqual(SPEAKERS.map((n) => n.id).sort()); // and none for someone who is not there
   });
 
   it('is heard from someone near, in sight, once, and then not again for a while', () => {

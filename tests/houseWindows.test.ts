@@ -6,9 +6,14 @@ import { dungeonShell } from '../src/render/dungeonShell';
 import { housePieces } from '../src/render/houseMesh';
 import { CLAD } from '../src/render/shellFacade';
 import { MOTIFS, motifPieces } from '../src/render/wallMotifs';
-import { houseAddons } from '../src/world/houseAddons';
+import { REGIONS as REGION_DEFS } from '../src/data/regions';
+import { SHUT_INS } from '../src/data/shutIns';
+import { regionStone } from '../src/render/propMeshes';
+import { houseAddons, houseHalf } from '../src/world/houseAddons';
 import { worldLayout } from '../src/world/placements';
 import { propAt, type Civic, type Prop } from '../src/world/props';
+import { regionPlan } from '../src/world/regionPlan';
+import { shutFront } from '../src/world/shutInHouse';
 
 /**
  * 2026-12-28 ("Some windows on the house models are overlapping/clipping with other windows, doors or apexes"): 307 of the world's 549
@@ -118,6 +123,37 @@ describe("a town house's windows (2026-12-28)", () => {
       if (!front.length) blind.push(tag);
     }
     expect(blind).toEqual([]);
+  });
+});
+
+describe('the front of a house somebody is shut up in (2026-12-28)', () => { // (its ground-floor row is brought down to a person's height and its dark panes are planked over: world/shutInHouse.ts)
+  it.each(SHUT_INS.map((s) => [s.id, s] as const))("%s: every window of it hangs clear, dark or lit, and theirs is the nearest to the door on its side", (id, s) => {
+    const region = REGION_DEFS.find((r) => r.id === s.region)!;
+    const house = regionPlan(region).shutIns.find((q) => q.id === id)!.house;
+    const front = shutFront(house)!;
+    const pieces = housePieces(house, regionStone(region), s.region);
+    const [wx, wd] = houseHalf(house);
+    const shutters = shutteredOf(pieces);
+    const masonry = house.style === 'brick' || house.style === 'stone';
+    const row = (xs: readonly number[], y: number, half: number): Seen[] => xs.map((at) => ({ x: false, out: 1, face: wd, at, half, lo: y - 0.74, hi: y + 0.9, kind: 'wall' }));
+    const low = row(front.rows.low, front.window.y, 0.65);
+    const high = row(front.rows.high, 6, shutters ? 1.03 : 0.65);
+    const bad: string[] = [];
+    for (const r of [low, high]) {
+      for (const [i, w] of r.entries()) {
+        if (r.some((v, k) => k > i && meet(w, v))) bad.push(`${w.at.toFixed(2)} meets another`);
+        if (Math.abs(w.at) + w.half > wx - (masonry ? 0.575 : house.style === 'clapboard' ? 0.11 : 0)) bad.push(`${w.at.toFixed(2)} lies over the corner's dressing`);
+      }
+    }
+    const tris = pieces.flatMap((q) => triangles(q.geo));
+    for (const w of low) {
+      if (Math.abs(w.at) < w.half + 0.85) bad.push(`${w.at.toFixed(2)} meets the door's case`);
+      const box = before(w, 0.17, 0.8, 0.1); // (from past the planks)
+      if (tris.some((t) => box.intersectsTriangle(t))) bad.push(`${w.at.toFixed(2)} has something of the house before it`);
+    }
+    expect(bad).toEqual([]);
+    const own = front.rows.low.filter((x) => x * front.side > 0).map(Math.abs);
+    expect(Math.abs(front.window.x)).toBe(Math.min(...own));
   });
 });
 

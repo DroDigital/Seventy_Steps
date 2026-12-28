@@ -17,7 +17,7 @@ import { DREAM_DESCENT, SITES } from '../data/sites';
 import { GUN, WORLD } from '../data/tuning';
 import type { Enclosure } from './enclosure';
 import { placeArena, propCollide } from './arenaPlace';
-import { echoCaches, roundCaches } from './caches';
+import { echoCaches, roundCaches, silverRoom } from './caches';
 import type { Prop } from './props';
 import { applySpawn, editInPlace, siteAt, siteFace } from './edits/editApply';
 import { colliderBounds, type Collider } from './colliders';
@@ -28,7 +28,7 @@ import { shortcutsOf, type ShortcutPlace } from './shortcutPlan';
 import { landHeight } from './land';
 import { restPoint, shrineColliders, standingStones } from './shrine';
 import { furnish, type GateFn, type SignFn } from './roomFurnish';
-import { padBounds, type Pad } from './sitePads';
+import { padBounds, padGrid, type Pad } from './sitePads';
 import { chunkKey, chunkOf, DIRS, toWorld, yawOfDir, type Rect } from './worldMap';
 
 export interface SignPlace {
@@ -65,7 +65,8 @@ export interface TomePlace {
   stones?: number; // star-stones lying with the Echoes (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
   shard?: boolean; // ...and a shard of the Shining Trapezohedron
   weapon?: string; // a weapon lying where it was left (data/weapons.ts)
-  rounds?: number; // a box of cartridges for the revolver (round 22)
+  rounds?: number; // a box of cartridges for the revolver (round 22)...
+  silver?: boolean; // ...of silver (2026-12-27: caches.ts)
   region: string;
   at: Place;
 }
@@ -123,6 +124,8 @@ export interface WorldLayout {
   dungeons: Dungeon[];
   spawns: SpawnPoint[]; // the fixed ones; open ground adds more per chunk (chunks.ts)
   pads: Pad[];
+  /** Those of `pads` that can lie within `m` metres of a point (sitePads.ts `padGrid`). */
+  padsNear(x: number, z: number, m: number): readonly Pad[];
   pieces: HiddenPieceDef[];
   shortcuts: ShortcutPlace[]; // round 127: the dungeons' barred doors (shortcutPlan.ts)
   dream: Place | null; // where a dreamer arrives: the first room of the Stairs of Slumber
@@ -136,7 +139,7 @@ const EMPTY: ChunkStatics = { colliders: [], pads: [], dungeons: [], spawns: [] 
 const PAD = { sign: [4, 6], gate: [5, 6], tome: [2.5, 4], ally: [3, 4], dungeon: 12, skirt: 4 } as const; // (2026-11-29: a dungeon's ground is held level `skirt` past its rooms, under its banks, then eases out by `dungeon`: the land's hills rose over a sunk room's bank)
 
 function build(): WorldLayout {
-  const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY, lay: () => undefined };
+  const w: WorldLayout = { signs: [], gates: [], tomes: [], arenas: [], dungeons: [], spawns: [], pads: [], padsNear: () => [], pieces: [], shortcuts: [], dream: null, errors: [], chunk: () => EMPTY, lay: () => undefined };
   const buckets = new Map<number, ChunkStatics>();
   const doorways: Collider[] = []; // what the dungeons' doors keep open: no collision, but nothing is set in them
   const bucket = (r: Rect, add: (b: ChunkStatics) => void): void => {
@@ -266,7 +269,7 @@ function build(): WorldLayout {
       addPad({ kind: 'rect', rect: layout.rect, blend: PAD.dungeon, level: layout.base, hold: PAD.skirt });
       bucket(layout.rect, (k) => k.dungeons.push(layout));
       const [caches, boxed] = [echoCaches(def), roundCaches(def)];
-      for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id)));
+      for (const r of layout.rooms) decor.push(...furnish(w, region, def.id, r, sign, gate, spawn, parts, caches.get(r.def.id), boxed.get(r.def.id), silverRoom(def) === r.def.id));
       editInPlace(`dungeon:${def.id}`, decor); // (the world editor's edits: round 110)
       for (const d of decor) d.built = true; // (2026-12-22: on a floor, not in the ground: world/propDrop.ts)
       for (const d of decor) propCollide(d, (c) => collide({ ...c, stands: true })); // (nothing stood in a room parts it from another)
@@ -278,6 +281,7 @@ function build(): WorldLayout {
   }
   w.lay = (p) => bucket(padBounds(p), (b) => b.pads.push(p)); // (not among `w.pads`, which the regions' plans keep off: a monument finds its ground last of all in its region, so nothing laid before it moves)
   w.chunk = (cx, cz) => buckets.get(chunkKey(cx, cz)) ?? EMPTY;
+  w.padsNear = padGrid(w.pads);
   return w;
 }
 
