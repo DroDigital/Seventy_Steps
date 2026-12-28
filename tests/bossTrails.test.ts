@@ -181,6 +181,13 @@ describe('what drags over the ground', () => {
     expect(held!).toBeLessThan(most * swept!);
   });
 
+  it.each(DRAGS)('of %s is drawn no lower than it would lie of itself', (id) => {
+    const model = modelOf(id);
+    const loose = createChains(model, 0.3, motionOf(id)!.lies, { bones: /^$/ });
+    const [held, swept] = [undefined, loose].map((chains) => Math.min(...drawn(id, round, motionOf(id), chains).slice(60).flatMap((at) => dragging(id).map((i) => at[i * 3 + 1]!))) / model.height);
+    expect(held!).toBeGreaterThan(swept! - 0.006);
+  });
+
   it.each(DRAGS)('of %s lies still once its body does', (id) => {
     const [held, swept] = both(id, [...round, { ticks: 180 }], 240);
     expect(held!).toBeLessThan(swept! + 0.02); // (no more than its breath stirs of it)

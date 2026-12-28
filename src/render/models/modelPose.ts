@@ -235,7 +235,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
       const on: Turn = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
       const now: Turn = [qx, qy, qz, qw];
       round = dragged(drags, i, swings ? [cqx, cqy, cqz, cqw] : now, now, on, wp[t], wp[t + 1], wp[t + 2], place.y, place.yaw, s0, chains!.live ? dt : -1, !!pose.strikes);
-      if (round) [qx, qy, qz, qw] = swings ? aroundUp(round, qx, qy, qz, qw) : drawnRound(drags, i, on, now, round);
+      if (round) [qx, qy, qz, qw] = lying?.on[i] && !swings ? drawnRound(drags, i, on, now, round) : aroundUp(round, qx, qy, qz, qw); // (what is not laid on the ground after it is turned round alone: all it bears stays as high as it was)
       if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
     }
     if (chains && isChain(model, i) && (round || (lying?.on[i] && lying.kept[i]))) rest(model, i, chainAt - 1, chains, qx, qy, qz, qw, wp, s0, !!round || lying!.kept[i] > 1);
