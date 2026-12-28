@@ -5,10 +5,10 @@ import { expect, it } from 'vitest';
 import type { Shaded } from './renderShaded';
 
 // 2026-12-28: a pool, blood, a footprint, a wheel's track and the water took the whole of the lantern's light wherever they lay, and the prints and tracks the whole of the moon's: behind a pillar or
-// under a wall they were lit where the ground about them was dark, and the water mirrored lamps that stood behind a wall. As spatWebGL.test.ts.
+// under a wall they were lit where the ground about them was dark, and the water mirrored lamps that stood behind a wall. A body in a pillar's shadow was lit at its foot from below, by a floor as dark as itself. As spatWebGL.test.ts.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('what lies on the ground takes no light that something hides from it', async () => {
+it.skipIf(!chrome && !process.env.CI)('neither what lies on the ground nor the foot of a body on it takes a light that something hides from it', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderShaded.ts', name: 'fixture', formats: ['iife'] } },
@@ -24,10 +24,10 @@ it.skipIf(!chrome && !process.env.CI)('what lies on the ground takes no light th
     await page.addScriptTag({ content: result.output[0].code });
     const shaded = await page.evaluate<Shaded>('fixture.renderShaded()');
     expect(errors).toEqual([]);
-    expect(Object.keys(shaded)).toEqual(['pool', 'dust', 'blood', 'print', 'beast', 'track', 'water']);
+    expect(Object.keys(shaded)).toEqual(['pool', 'dust', 'blood', 'print', 'beast', 'track', 'water', 'body']);
     for (const [what, by] of Object.entries(shaded)) for (const [light, { gives, through }] of Object.entries(by)) {
       expect(gives, `${what}: lit by the ${light}`).toBeGreaterThan(0.5);
-      expect(Math.abs(through), `${what}: the share of the ${light}'s light that comes through what hides it`).toBeLessThan(0.02); // (1 for the lantern everywhere, 1 for the moon on prints and tracks, .2 for a lamp in the water before)
+      expect(Math.abs(through), `${what}: the share of the ${light}'s light that comes through what hides it`).toBeLessThan(0.02); // (1 for the lantern on all that lies there and .05 on the foot of a body, 1 for the moon on prints and tracks, .2 for a lamp in the water before)
     }
   } finally {
     await browser.close();

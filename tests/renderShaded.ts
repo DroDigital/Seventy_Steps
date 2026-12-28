@@ -1,9 +1,10 @@
-/** WebGL fixture for shadedWebGL.test.ts: what lies flat on the ground, seen from straight above on a black floor, by one light at a time: how much of that light still comes to it when the light's own map of shadows says that something stands between. */
+/** WebGL fixture for shadedWebGL.test.ts: what lies flat on the ground, seen from straight above on a black floor, and the foot of a body that stands on it, by one light at a time: how much of that light still comes to it when the light's own map of shadows says that something stands between. */
 import * as THREE from 'three';
 import { LAMP_SHADOWS, LANTERN_SHADOW } from '../src/data/fxTuning';
 import { createBloodPools } from '../src/render/bloodPools';
 import { createCreatureTracks } from '../src/render/creatureTracks';
 import { createFootprints } from '../src/render/footprints';
+import { SPRITE_FRAG, SPRITE_VERT } from '../src/render/shaders/sprite';
 import { spatPool, type Stuff } from '../src/render/spatPools';
 import { createSheetMaterial, waterDisc } from '../src/render/waterSheet';
 import { createWheelTracks } from '../src/render/wheelTracks';
@@ -82,7 +83,10 @@ export function renderShaded(): Shaded {
     fill(s);
     return s;
   };
-  const things: Record<string, [THREE.Scene, readonly Light[]]> = {
+  const foot = new THREE.PerspectiveCamera(2, 1, 1, 40); // (from the side, the lowest hand's breadth of what stands there)
+  foot.position.set(0, 0.07, 4);
+  foot.lookAt(0, 0.07, 0);
+  const things: Record<string, [THREE.Scene, readonly Light[], THREE.Camera?]> = {
     pool: [scene((s) => s.add(spatPool(2, VENOM, 0.4, true))), LIGHTS],
     dust: [scene((s) => s.add(spatPool(2, { ...VENOM, dust: true }, 0.4, true))), LIGHTS],
     blood: [scene((s) => {
@@ -109,10 +113,20 @@ export function renderShaded(): Shaded {
       tracks.update(1, 3.6);
     }), ['lantern', 'moon']],
     water: [scene((s) => s.add(new THREE.Mesh(waterDisc(2, 0, 0, 0, [0.1, 0.2, 0.2], 1), createSheetMaterial()))), ['lantern', 'lamp']],
+    body: [scene((s) => { // (a creature's picture, one plain colour: at its foot it takes the light the ground throws back)
+      const picture = new THREE.DataTexture(new Uint8Array([190, 150, 120, 255]), 1, 1);
+      picture.needsUpdate = true;
+      const quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+      const as: Record<string, number[]> = { aCell: [0, 0, 1, 1], aInfo: [0, 1, 0, 0] };
+      for (const name of ['aCell', 'aInfo', 'aFx', 'aWound', 'aGlint', 'aCut', 'aPiece', 'aGround', 'aTone']) quad.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(as[name] ?? 4), 4));
+      const body = new THREE.InstancedMesh(quad, new THREE.ShaderMaterial({ uniforms: { ...w, uAtlas: { value: picture }, uReviewed: { value: 0 } }, vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG }), 1);
+      body.setMatrixAt(0, new THREE.Matrix4().makeScale(0.6, 0.9, 1));
+      s.add(body);
+    }), LIGHTS, foot],
   };
-  const light = (s: THREE.Scene): number => { // all that comes from it to the eye
+  const light = (s: THREE.Scene, from: THREE.Camera): number => { // all that comes from it to the eye
     renderer.setRenderTarget(target);
-    renderer.render(s, camera);
+    renderer.render(s, from);
     const raw = new Float32Array(SIZE * SIZE * 4);
     renderer.readRenderTargetPixels(target, 0, 0, SIZE, SIZE, raw);
     let sum = 0;
@@ -120,15 +134,15 @@ export function renderShaded(): Shaded {
     return sum;
   };
   const out: Shaded = {};
-  for (const [name, [s, by]] of Object.entries(things)) {
+  for (const [name, [s, by, from = camera]] of Object.entries(things)) {
     shine();
-    const none = light(s);
+    const none = light(s, from);
     out[name] = {};
     for (const l of by) {
       shine(l);
-      const lit = light(s);
+      const lit = light(s, from);
       shine(l, true);
-      out[name]![l] = { through: (light(s) - none) / (lit - none), gives: lit / none - 1 };
+      out[name]![l] = { through: (light(s, from) - none) / (lit - none), gives: lit / none - 1 };
     }
   }
   return out;
