@@ -6,6 +6,11 @@
 
 export const EN_KEEPSAKES = {
   'n.keepsake': "KEEPSAKE FOUND · {name}",
+  'n.errand': "FOUND · {name}",
+  'find.errandFor': "ASKED FOR BY {name}",
+  'find.errandLost': "SOMEBODY HAS LOST THIS",
+  'find.errandTake': "It goes to {name}. Your journal leads there.",
+  'find.errandKeep': "Nobody has asked you for it yet. You will keep it until somebody does: look for a lamp beside a door.",
   'find.keepsake': "KEEPSAKE FOUND",
   'find.keepsakeAt': "Found at {name}",
   'find.keepsakeNote': "Keepsakes take effect as soon as you find them. You have found {n} of {of}.",

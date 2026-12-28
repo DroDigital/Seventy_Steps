@@ -6,9 +6,8 @@
  * absurdly the gigantic ultimate gods, the blind, voiceless, tenebrous, mindless Other Gods" in "inconceivable, unlighted chambers beyond time" (The Dream-Quest of Unknown Kadath).
  * So: at the back of the court a black throne twenty-four metres tall stands empty on two black steps, four great flutes on end about it; the place is laid as a vortex, seven arms that
  * wind out from the fight through the wall and beyond it, each a seam of black rock with a cold fissure along it (`aza_seams`), a low black obelisk, then a great drum or a bubbling
- * mass, then twisted spires that rise as they go out; overhead the same seven arms go on as bands of black void, edged with a thin cold light, wheeling slowly about an inner
- * funnel that turns faster over the fight (`aza_vortex`, 2026-12-12); the thirteen blind dancers ring the fight on the low wall, hand to hand, and five more, twice their height,
- * shapeless heaps with flopping limbs, rock slowly in the dark beyond it between the arms (`aza_dancer`). Nothing is lit: the only
+ * mass, then twisted spires that rise as they go out; over it the sky is left open to its black hole (2026-12-28, the author's word: a wheel of
+ * black arms hung there and hid it); the thirteen blind dancers ring the fight on the low wall, hand to hand, and five more, twice their height, shapeless heaps with flopping limbs, rock slowly in the dark beyond it between the arms (`aza_dancer`). Nothing is lit: the only
  * light is the small cold one over each dancer's head, which goes from one to the next round the ring. The thirteen and the wall are the game's; the text gives the horde no number.
  * Low clouds of nothing cross the floor, white embers fall, the drums' skins ring. Pure: no Three.js.
  */
@@ -80,8 +79,7 @@ export const azathoth: PlaceFn = (c: Court, h: House) => {
     const out = wall + (deg === 180 ? 13 : 11.5);
     c.built('aza_dancer', Math.cos(deg * RAD) * out, Math.sin(deg * RAD) * out, { face: 'in', turn: i * 47, size: [tall * 0.25, tall * 0.25, tall], tint: [0.11 + (i % 2) * 0.03, 0.095, 0.15], plays: plays('dancer', 13 + i) });
   }
-  // the vortex itself over the court, wheeling about the god's middle, and its seven arms cut in the floor and risen as ridges beyond the wall
-  c.built('aza_vortex', 0, 0, { face: 'front', size: [wall + 14, wall + 14, 47] });
+  // the vortex's seven arms cut in the floor and risen as ridges beyond the wall; nothing over the court, where the sky's black hole is seen
   c.built('aza_seams', 0, 0, { face: 'front', size: [wall + 15.5, c.R + 5, 1.3] });
   // a bubbling mass either side of the throne's steps, and the two drums that keep the way in
   for (const side of [-1, 1]) {

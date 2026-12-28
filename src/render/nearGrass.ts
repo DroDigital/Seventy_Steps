@@ -23,6 +23,7 @@ import { worldLayout } from '../world/placements';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
 import type { Pad } from '../world/sitePads';
 import { padDistance } from '../world/sitePads';
+import { trodden } from '../world/shutInAt';
 import { inDungeon, lieAt } from '../world/terrain';
 import { chunkKey, chunkOf } from '../world/worldMap';
 import { Builder, COLORS, GAIN, GRASS_LEAN, shade } from './groundCover';
@@ -146,7 +147,7 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
     const texture = gr.region && (gr.region.biome.patch && patchAt(x, z) ? gr.region.biome.patch : gr.region.biome.texture);
     const ground = texture ? NEAR_GROUND[texture] : undefined;
     const lie = ground && climate?.near && cellHash(wi, wj, 3) < climate.near * ground.share ? lieAt(x, z) : null; // (2026-12-22: over the coast too, giving way to its strand)
-    if (!ground || !gr.region || !lie || lie.strand > 0.15 + 0.4 * cellHash(wi, wj, 10) || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1)) {
+    if (!ground || !gr.region || !lie || lie.strand > 0.15 + 0.4 * cellHash(wi, wj, 10) || roadShare(gr.roads, x, z) > 0.05 || inDungeon(x, z) || gr.pads.some((p) => padDistance(p, x, z) < 1) || gr.solid.some((c) => edgeDistance(c, x, z) < 0.1) || trodden(gr.region, x, z)) {
       matrices[s * 16 + 15] = 0;
       return;
     }

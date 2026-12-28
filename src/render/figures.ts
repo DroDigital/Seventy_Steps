@@ -28,7 +28,7 @@ import type { Stowed } from '../data/player/playerClips';
 import { takesStone } from './figureStone';
 import { echoFigure } from './echoFigure';
 import { foeLootFigure } from './foeLootFigures';
-import { ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
+import { errandFigure, ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
 
 export type Rig = 'humanoid' | 'dummy' | 'echo' | 'prop';
 
@@ -243,7 +243,7 @@ function gate(theme: string): Figure {
 }
 
 const BUILDERS: Record<string, () => Figure> = {
-  player: investigator, companion: companionFigure, deepOne, dummy, echo: echoFigure, tome, vial: vialFigure, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: ammoFigure, flask: oilFigure, keepsake: keepsakeFigure,
+  player: investigator, companion: companionFigure, deepOne, dummy, echo: echoFigure, tome, vial: vialFigure, gate: () => gate('miskatonic'), cache: cacheFigure, shardCache: shardCacheFigure, ammo: () => ammoFigure(), silverAmmo: () => ammoFigure(true), flask: oilFigure, keepsake: keepsakeFigure,
   ...Object.fromEntries(Object.entries(ARMS).map(([id, [geo, texture]]) => [`arm:${id}`, () => armRackFigure(geo, texture)])),
 };
 
@@ -254,5 +254,6 @@ export function buildFigure(model: string): Figure {
     const [, id, n] = model.split(':');
     return foeLootFigure(id as LootId, n ? Number(n) : undefined);
   }
+  if (model.startsWith('errand:')) return errandFigure(model.slice(7));
   return (BUILDERS[model] ?? dummy)();
 }

@@ -16,6 +16,7 @@ export interface MarkState {
   lit?: boolean;
   slain?: boolean;
   met?: boolean;
+  door?: boolean; // the person is one behind a lit door (data/shutIns.ts)
   rumour?: boolean;
   poi?: PoiKind;
   spent?: boolean;

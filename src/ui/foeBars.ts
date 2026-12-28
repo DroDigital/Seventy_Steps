@@ -16,7 +16,7 @@ import { FOE_BARS } from '../data/tuning';
 import { isAbsent, isConcealed, isUnseen, type Game } from '../systems/components';
 import { hasLineOfSight } from '../world/colliders';
 import { BLOOD, BONE, el, percent, SEA, setStyle, setText } from './hudKit';
-import { createTally } from './damageTally';
+import { createTally, markKeen } from './damageTally';
 import { layoutPlates, plateWidth, type PlateIn } from './plateLayout';
 import { uiScale } from './uiScale';
 
@@ -39,7 +39,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
     const frame = el('position:relative;height:5px;margin-top:2px;border:1px solid rgba(168,147,95,.55);background:#07060be6;box-shadow:0 1px 4px #000c', '', root); // five pixels, brass-trimmed to match player vials
     const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.48)', '', frame);
     const fill = el(`position:relative;height:100%;background:linear-gradient(180deg,#d15748,${BLOOD})`, '', frame);
-    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;letter-spacing:.3px;color:${BONE};white-space:nowrap`, '', root);
+    const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;letter-spacing:.3px;color:${BONE};white-space:nowrap;transform-origin:0 100%`, '', root);
     return { root, name, sum, chip, fill };
   });
   const v = new Vector3();
@@ -104,6 +104,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
         const [sum, shown] = tally.total(at.id, now);
         setText(s.sum, sum);
         setStyle(s.sum, 'opacity', shown.toFixed(2));
+        markKeen(s.sum, tally.keen(at.id, now), BONE);
         setStyle(s.root, 'left', `${at.x}px`);
         setStyle(s.root, 'top', `${at.y}px`);
         setStyle(s.root, 'display', 'block');

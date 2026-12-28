@@ -11,6 +11,12 @@ early on", and "I feel like in some dungeons or POIs the enemy density is too hi
 journey now: gentle in the first hours, hard at the end. What it came to stands below, under "Where it came to". How many enemies may stand
 together is [LEVEL_DESIGN.md](LEVEL_DESIGN.md), "How thick the enemies stand".
 
+**Eased again on 2026-12-28.** The author, having played that (2026-12-27): "Boss encounters are disproportionately difficult at lower levels, necessitating
+excessive farming", and "reducing the damage penalty applied when a player is over-leveled for a boss fight would improve balance", toward "a balance that
+avoids excessive ease or frustration". So part of what one lacks of a boss's standing is made up in its fight, and what one has bought past it counts for more,
+the most in the first hours (rule 5). At a boss's standing nothing changed: one who never dodges still loses there. Past it the first realms' horrors
+can be outgrown now, and the last ones hardly.
+
 Written on 2026-12-19, reviewed and written again on 2026-12-25 against the code of that day. What the review changed:
 
 - **It starts from measurements.** Three players fight every boss and every ordinary enemy (`tools/bands.mjs`); the plan of 2026-12-19
@@ -79,18 +85,21 @@ bought ("the cap"). *Lives*: 1 is a person's whole health and all the Reagent th
 Twelve fights a figure, the same twelve every time (seeded), so a figure moves only when the game does.
 
 The bands rise with the journey (`WHOLE`, `tests/bands.ts`). As first built, one set held every boss, and the learner was to win 1 fight in 10 to 6 in
-10 at the standing: a first boss was as hard for its hour as a last one.
+10 at the standing: a first boss was as hard for its hour as a last one. Since 2026-12-28 there is a third measure, half the standing (half of the levels, the
+edge and the doses: `SHORT`), for whoever comes too early, and the cap's bands are the wider for what is bought past the standing.
 
 | Bosses | At | Masher wins | Learner wins | Adept wins |
 |---|---|---|---|---|
-| **First**: the university, Arkham, the waking roads' first | the standing | up to 6% | 70% to 92% | 90% or more |
-| | the cap | up to 25% | 85% or more | 95% or more |
-| **Middle**: the waking world beyond, and the first realms | the standing | up to 6% | 47% to 72% | 90% or more |
-| | the cap | up to 25% | 75% or more | 95% or more |
+| **First**: the university, Arkham, the waking roads' first | half the standing | | 25% to 60% | 80% or more |
+| | the standing | up to 6% | 70% to 92% | 90% or more |
+| | the cap | 50% to 85% | 90% or more | 95% or more |
+| **Middle**: the waking world beyond, and the first realms | half the standing | | up to 20% | 75% or more |
+| | the standing | up to 6% | 47% to 72% | 90% or more |
+| | the cap | 33% to 65% | 85% or more | 95% or more |
 | **Deep**: the gods of the realms | the standing | up to 6% | 45% to 72% | 90% or more |
-| | the cap | up to 20% | 75% or more | 95% or more |
+| | the cap | 22% to 56% | 85% or more | 95% or more |
 | **Last**: beyond the Gate | the standing | up to 6% | 30% to 60% | 90% or more |
-| | the cap | up to 20% | 70% or more | 95% or more |
+| | the cap | 10% to 42% | 80% or more | 95% or more |
 
 | Ordinary enemies (health bars lost) | Masher | Learner | Adept |
 |---|---|---|---|
@@ -100,12 +109,17 @@ The bands rise with the journey (`WHOLE`, `tests/bands.ts`). As first built, one
 
 - These are what all of a rank come to together. A dozen fights are few, and any change to the game deals them anew, so one enemy alone may
   stray further (`EACH` and `COMMON_EACH`, `tests/bands.ts`).
-- **Levels do not replace the dodge.** One who never dodges is to lose, whatever they have bought: 12% of all fights at the cap are won so.
-- **Three fights stand apart** (`OWN`): Cthulhu, the Dunwich Horror, and Dagon with Hydra. Their blows fall so slowly and so broadly that dodging half
-  of them is worth little: one who has bought everything and never dodges wins about half of them, and one still learning no more at the standing. They
-  were tried longer and lighter, shorter and heavier, with other weights to their blows and with quicker answers to greed; none of it parts the two.
-- **Azathoth has bands of its own** (`OWN`): it is to be the hardest fight of all (asked, 2026-10-29). The adept needs 200 to 400 s, and a
-  learner with everything bought may still lose more of the fights than they win.
+- **At a boss's standing levels do not replace the dodge.** One who never dodges wins 2% of those fights. **Past it, they count**: with everything bought
+  such a one wins two in three of the first horrors, half of the middle ones, four in ten of the deep and one in four of the last (46% of all; 12% before
+  2026-12-28). That is the whole of what there is to buy, ninety levels: whoever has a few past the standing has a few steps of that way.
+- **Come too early, a horror is hard and no wall.** With half of what it is met with, one who knows it wins nine fights in ten; one still learning wins four in
+  ten in the first realms and one in twenty-five past them (before, next to none), and one who never dodges none at all.
+- **Three fights stood apart** until 2026-12-28: Cthulhu, the Dunwich Horror, and Dagon with Hydra. Their blows fall so slowly and so broadly that dodging half
+  of them is worth little, and one with everything bought who never dodged won about half of them. They were tried longer and lighter, shorter and
+  heavier, with other weights to their blows and with quicker answers to greed; none of it parts the two. Now that what is bought counts for more
+  everywhere, they need no bands of their own.
+- **Azathoth has bands of its own** (`OWN`): it is to be the hardest fight of all (asked, 2026-10-29). The adept needs 200 to 400 s at the standing, and one still
+  learning wins it there one time in twelve; with everything bought one who never dodges still loses it two times in three.
 - Vermin (rats, zoogs, wamps, cats from Saturn, the children of Yig) are outside the bands: they are there to be swept aside.
 - A fight whose mechanic the players cannot play keeps its waiver (`tests/bandRuns.ts` `WAIVES`), and every waiver says why.
 
@@ -131,15 +145,24 @@ players apart, and the numbers then need to move less.
    slowest it still moves half as much again as it does standing idle (`tests/heldLook.test.ts`): no clip may look stiff. Whoever rolls at the start of a
    windup is caught; whoever waits for the sign is not. A boss with
    no swing slow enough to hold (40 frames of windup) holds none.
-5. **What one has past a boss's standing counts less and less in its fight** (`systems/measure.ts`). Every level and every star-stone
-   still adds something, the first ones past the standing nearly in full. All of them together come to about a twelfth more health, and a
-   little less than that in force and in stamina. A blow is measured by what went into it: a cut by Might and the weapon's reinforcement, a
-   shot by Might and the revolver's own levels, a flask, a pool that burns and the Alert's ram by Might alone, for the cane's edge is not in them.
-   The revolver's levels at a boss's standing are what the star-stones a person has by then come to once the cane has taken its five: none
-   before the Haunter of the Dark, all five from Wilbur Whateley on. The bars on the screen are the person's own: a blow, and an act, takes more of them. Each dose past the standing's own heals a third of the one before: the body grows
-   used to the Reagent. The Elder Sign's
-   screen says all of this, in the four languages. Outside a boss's fight everything counts in full, as now. This is a softer form of
-   the measure of 2026-11-29, which cut the levels off and shrank the health bar on the screen.
+5. **What one has past a boss's standing counts less and less in its fight, and part of what one lacks of it is made up** (`systems/measure.ts`; `MEASURE`,
+   `data/playTuning.ts`). Every level and every star-stone past the standing still adds something, the first ones nearly in full, toward a most that all of them
+   together never pass:
+
+   | At most, for all that is bought past it | First | Middle | Deep | Last | Before 2026-12-28, everywhere |
+   |---|---|---|---|---|---|
+   | The force of a blow | 30% more | 22% | 18% | 14% | 6% |
+   | Health | 12% more | 10% | 8% | 8% | 8% |
+   | Stamina, and how soon it comes back | 10% more | 8% | 6% | 6% | 6% |
+
+   Whoever comes short of the standing has three fifths of the gap made up in that fight (`lift`; nothing before): with half of the standing's health one
+   fights as with four fifths of it. A level bought is still never worth nothing there: it gives the two fifths that had not been lent. A blow is measured by
+   what went into it: a cut by Might and the weapon's reinforcement, a shot by Might and the revolver's own levels, a flask, a pool that burns and the Alert's
+   ram by Might alone, for the cane's edge is not in them. The revolver's levels at a boss's standing are what the star-stones a person has by then come to
+   once the cane has taken its five: none before the Haunter of the Dark, all five from Wilbur Whateley on. The bars on the screen are the person's own: a
+   blow, and an act, takes more of them. Each dose past the standing's own heals a third of the one before: the body grows used to the Reagent. The Elder
+   Sign's screen says all of this, in the four languages. Outside a boss's fight everything counts in full. This is a softer form of the measure of
+   2026-11-29, which cut the levels off and shrank the health bar on the screen.
 6. **A swing can be rolled into.** A roll is safe for 22 frames, and the sweeps of Cthulhu's second claw and of Hydra's paws lay for
    up to 34 on whoever stood before them, so a dodge timed well was struck all the same. They are quicker or narrower now
    (`data/heft.ts`, `data/bossMovesDream.ts`): a roll into the swing passes under it.
@@ -163,41 +186,53 @@ players apart, and the numbers then need to move less.
 Left out: **the rally** (health won back by striking, paid in sanity). It would make the game easier for the masher. It stays an idea
 for the author to call for.
 
-## Where it came to (2026-12-25, eased after it was played)
+## Where it came to (measured 2026-12-28)
 
 ### The bosses: 47 fights, twelve a figure (docs/BALANCE.md has each)
 
 The Elder Shoggoth and the Polyp Swarm, which two dungeons hold, were in no table before the rebalance, and one who never dodges beat them nine times in
-ten. They are among the 47 now; Dagon and Hydra, and Keziah and Brown Jenkin, are one fight each.
+ten. They are among the 47 now; Dagon and Hydra, and Keziah and Brown Jenkin, are one fight each. Half the standing is measured for the 27 of the first
+two rings, where a person goes wherever the road leads.
 
-| | Won at the standing | Lives spent (median) | Seconds (median) | Won at the cap | Lives | Seconds |
-|---|---|---|---|---|---|---|
-| Masher | 1.8% | 1.42 | 76 | 12% | 1.22 | 82 |
-| Learner | 63% | 0.93 | 138 | 87% | 0.75 | 131 |
-| Adept | 99% | 0.31 | 148 | 100% | 0.24 | 134 |
+| | Won with half the standing | Lives spent (median) | Seconds (median) | Won at the standing | Lives | Seconds | Won at the cap | Lives | Seconds |
+|---|---|---|---|---|---|---|---|---|---|
+| Masher | 0% | 2.32 | 40 | 2.3% | 1.41 | 73 | 46% | 1.00 | 75 |
+| Learner | 21% | 1.37 | 114 | 68% | 0.86 | 132 | 98% | 0.57 | 109 |
+| Adept | 91% | 0.50 | 157 | 99% | 0.29 | 142 | 100% | 0.18 | 115 |
 
-What the easing did, band by band (as first built → now):
+Band by band, as first built → eased on 2026-12-25 → now:
 
 | | Learner at the standing | Learner at the cap | Masher at the cap | Adept at the standing |
 |---|---|---|---|---|
-| First | 51% → 85% | 78% → 94% | 2% → 15% | 97% → 99% |
-| Middle | 42% → 59% | 72% → 84% | 7% → 16% | 92% → 99% |
-| Deep | 44% → 64% | 79% → 89% | 5% → 11% | 99% → 100% |
-| Last | 33% → 40% | 62% → 79% | 2% → 5% | 98% → 98% |
+| First | 51% → 85% → 83% | 78% → 94% → 100% | 2% → 15% → 67% | 97% → 99% → 100% |
+| Middle | 42% → 59% → 64% | 72% → 84% → 97% | 7% → 16% → 48% | 92% → 99% → 99% |
+| Deep | 44% → 64% → 69% | 79% → 89% → 98% | 5% → 11% → 40% | 99% → 100% → 100% |
+| Last | 33% → 40% → 55% | 62% → 79% → 96% | 2% → 5% → 26% | 98% → 98% → 98% |
+
+- **At the standing the fights are what they were**, for the measure changes nothing there, and the standings themselves are the same to a level. One still
+  learning wins a little more in the later rings than in 2026-12-25's table: other work on the fights has come in since. Critical strikes have no part in any of
+  these figures, for the test players deal none (`systems/keen.ts`): on the average the cane's add 2.4% to its force against a horror.
+- **The revolver wins hardly a fight by itself.** By one who only backs away and shoots, Dr. Muñoz, the first of all and weak to silver, fell with nothing
+  bought to 12 silver rounds and 18 of lead in one fight of twelve. Even with more silver than can be carried (18, and 24 of lead), at the standings, he fell in six
+  of twelve, Simon Orne in seven and Lilith in four, the Hound and the Outsider in none.
 
 ### The bosses on later journeys (docs/NGPLUS_RESULTS.md has each)
 
-A later journey's boss is measured at the standing of the first, so that the first boss is no easier to one who comes back to it; the journey
-alone makes it hardier and its blows heavier (docs/NGPLUS.md). NG+1 and NG+7 are fought with what a person has as the first journey ends.
+Everybody comes back past the standing of nearly every horror. So what one has past it counts there for two fifths of what it does on the first journey
+(`MEASURE.again`, 2026-12-28), and the first boss is about as hard to one who meets it again; the journey itself makes it hardier and its blows heavier
+(docs/NGPLUS.md). NG+1 and NG+7 are fought with what a person has as the first journey ends.
 
 | | NG+1: won | Lives (median) | NG+7: won | Lives | NG+7 with everything bought: won | Lives |
 |---|---|---|---|---|---|---|
-| Masher | 1.1% | 1.53 | 0% | 2.31 | 0% | 2.26 |
-| Learner | 44% | 1.01 | 6.4% | 1.49 | 5.9% | 1.41 |
-| Adept | 98% | 0.33 | 88% | 0.56 | 90% | 0.52 |
+| Masher | 2.1% | 1.49 | 0% | 2.24 | 0% | 2.13 |
+| Learner | 52% | 1.01 | 8.3% | 1.50 | 9.6% | 1.44 |
+| Adept | 99% | 0.32 | 88% | 0.51 | 91% | 0.49 |
 
-The hardest on NG+7 are Ephraim Waite and the Daemon Pipers: over 48 fights each, the adept with everything bought wins about four in ten against either
-(a dozen is few: in the table's, Ephraim fell to them once and the Polyp Swarm three times). Against every other boss they win most.
+- **Why two fifths.** What the first journey now gives for levels past a standing is meant for one who comes back stronger to a horror that beat them. Given
+  whole on NG+1, one who never dodges won 26% of the fights in the first ring (the Colour eleven times in twelve), where 6% is the most allowed; given by
+  half, 7%; by two fifths, 5.6%.
+- **The hardest on NG+7** to the adept with everything bought are the Daemon Pipers (won twice in twelve), 'Umr at-Tawil (four times), Ephraim Waite and the
+  Polyp Swarm (seven times each). A dozen is few. Against every other they win at least two fights in three.
 
 ### The ordinary enemies: 38 kinds, vermin left out (health bars lost; mean, and from the mildest kind to the hardest)
 
@@ -232,6 +267,8 @@ through the first two regions again as a brand-new character. The bars of health
 | | a guarded place | 1.60, 31% | 0.68, 1% |
 | | a room | 0.91, 15% | 0.41, 3% |
 
+(Walked on 2026-12-25, before the guards at places were thinned from 407 to 287 on 2026-12-27, and not again since.)
+
 - **What still kills in the rooms is mostly a fall**, eighteen times in twenty-two: the test player is careless at the edge of a pit, and the pits are as they were.
 - **Arkham stays a step up** for whoever walks in with nothing bought: its ghoul warren, its illegible tomb and the Hound's churchyard are places to come back to.
 
@@ -243,7 +280,10 @@ through the first two regions again as a brand-new character. The bars of health
 - Done: docs/BALANCE.md is written again, and docs/DECISIONS.md lists what each boss's numbers were and are.
 - Done: the author played it and judged it (2026-12-25): "a little too hard now", "especially early on", with too many enemies together in some dungeons and
   places. It was eased by that, and the bands with it.
-- **Open:** the author plays it again, and says whether the first hours are right now.
+- Done: the author played it again (2026-12-27): the bosses still "disproportionately difficult at lower levels", the "damage penalty" on one who has outgrown a boss
+  too great, the enemies at places too many, the way unclear. The measure was eased by that (rule 5), and what else was asked stands in docs/DECISIONS.md
+  (2026-12-28) and docs/SIDE_QUESTS.md.
+- **Open:** the author plays that, and says whether the first hours are right now.
 
 ## Sources
 

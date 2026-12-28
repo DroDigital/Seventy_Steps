@@ -77,8 +77,31 @@ export function flattenPad(p: Pad, h: number, x: number, z: number): number {
   return h + (p.level - h) * (1 - smoothstep(p.kind === 'rect' ? (p.hold ?? 0) : 0, p.blend, d));
 }
 
-/** The box a pad reaches, its blend included: the chunks it is bucketed into. */
-export function padBounds(p: Pad): Rect {
+/** The box a pad reaches, its blend included (or `m` metres about it): the chunks it is bucketed into. */
+export function padBounds(p: Pad, m: number = p.blend): Rect {
   const r: Rect = p.kind === 'circle' ? { x0: p.x - p.radius, z0: p.z - p.radius, x1: p.x + p.radius, z1: p.z + p.radius } : p.kind === 'rect' ? p.rect : p.shape.bounds;
-  return { x0: r.x0 - p.blend, z0: r.z0 - p.blend, x1: r.x1 + p.blend, z1: r.z1 + p.blend };
+  return { x0: r.x0 - m, z0: r.z0 - m, x1: r.x1 + m, z1: r.z1 + m };
+}
+
+const GRID = { cell: 16, most: 6 } as const; // metres: a cell's side, and how far about a point its list still answers for
+
+/**
+ * The pads that can lie within `m` metres of a point, of a list that no longer grows: looked up by the point's cell (2026-12-28: an outline has
+ * dozens of edges, and the realms' plans asked every pad of the whole world how far off it was, hundreds of thousands of times over).
+ */
+export function padGrid(pads: readonly Pad[]): (x: number, z: number, m: number) => readonly Pad[] {
+  const reach = pads.map((p) => padBounds(p, GRID.most));
+  const cells = new Map<number, readonly Pad[]>();
+  return (x, z, m) => {
+    if (m > GRID.most) return pads;
+    const [i, j] = [Math.floor(x / GRID.cell), Math.floor(z / GRID.cell)];
+    const key = i * 65536 + j;
+    let near = cells.get(key);
+    if (!near) {
+      const [x0, z0] = [i * GRID.cell, j * GRID.cell];
+      near = pads.filter((_, k) => reach[k]!.x0 <= x0 + GRID.cell && reach[k]!.x1 >= x0 && reach[k]!.z0 <= z0 + GRID.cell && reach[k]!.z1 >= z0);
+      cells.set(key, near);
+    }
+    return near;
+  };
 }

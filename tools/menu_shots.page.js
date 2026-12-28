@@ -46,10 +46,12 @@ import { theDeep } from '/src/ui/deep.ts';
 import { reducedMotion } from '/src/ui/menuFx.ts';
 import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
+import { SHUT_INS } from '/src/data/shutIns.ts';
 import { BODIES, menuOpen } from '/src/ui/menuKit.ts';
 import { paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
+import { ERRAND_IDS } from '/src/render/errandCurios.ts';
 import { loadFigureModels } from '/src/render/figureModels.ts';
 
 const q = new URLSearchParams(location.search);
@@ -71,6 +73,8 @@ function halfway() {
   return h;
 }
 
+const READ = new Set(['door', 'keen', 'silver']); // the hints that a state of menu_shots.mjs turns to, given whatever their place in the guide
+
 /** That dream as a save. */
 function seed() {
   const g = createWorldGame({ difficulty: 'deep' });
@@ -85,17 +89,28 @@ function seed() {
     upgrades: {}, levels: { vigour: 7, endurance: 6, might: 8 }, arms: ['axe', 'razor'], weapon: 'axe', stones: 4, shards: 1,
     reinforced: { cane: 3, axe: 2 }, laudanum: 2, reagent: 4, reagentMax: 6, oil: 2, ammo: 5, rounds: 11, gun: 1,
     seen: ['deep_one', 'innsmouth_hybrid', 'dagon_priest', 'cthulhu_cultist', 'ghoul', 'zoog', 'night_gaunt', 'reanimated_corpse', 'rat_swarm', 'mi_go', 'elder_thing', 'shoggoth', 'dhole', 'colour_out_of_space', 'wilbur_whateley', 'keziah_mason', 'brown_jenkin', 'joseph_curwen', 'the_hound', 'zann_window_thing', 'father_dagon', 'mother_hydra', 'cthulhu', 'nyarlathotep', 'pickman', 'cats_of_ulthar', 'serpent_man', 'zkauba'],
-    quests: { borrowed_reins: 2, sleepers: 1, witch_house: 5, descent: 1, kadath: 0, zadok: 0, akeley: 0, curwen: 1 }, tracked: 'zadok',
+    quests: { borrowed_reins: 2, sleepers: 1, witch_house: 5, descent: 1, kadath: 0, zadok: 0, akeley: 0, curwen: 1, cold_room: 1, light_on_the_board: 2, ward_two: 1 }, tracked: 'zadok',
     met: ['peaslee', 'gilman', 'morgan', 'kuranes', 'zadok', 'wilmarth', 'willett', 'curtis'],
     places: [], sold: { star_stone: 1 }, tally: { frames: 60 * 60 * 60 * 11.4, kills: 214, deaths: 23, echoes: 48210 },
-    told: [...(s.told ?? []), ...HINT_IDS.filter((_, i) => i % 3 !== 2).map((id) => HINT_KEPT + id), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots', ...['deep_one', 'serpent_man', 'zkauba'].map((id) => OTHER_BODY + id)],
+    told: [...(s.told ?? []), ...HINT_IDS.filter((id, i) => i % 3 !== 2 || READ.has(id)).map((id) => HINT_KEPT + id), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots', ...['deep_one', 'serpent_man', 'zkauba'].map((id) => OTHER_BODY + id)],
   });
   return s;
 }
 
+/** A computer that gives the menus no 3D (`flat=1`): their drawn signs stand in for everything in the round (ui/leafArt.ts). */
+function flatten() {
+  for (const kind of [HTMLCanvasElement, window.OffscreenCanvas].filter(Boolean)) {
+    const real = kind.prototype.getContext;
+    kind.prototype.getContext = function (type, ...rest) { return /^webgl/.test(type) ? null : real.call(this, type, ...rest); };
+  }
+}
+
 export async function startLab() {
+  if (q.get('flat')) flatten();
   await Promise.all([loadFonts(), loadFigureModels()]);
-  document.getElementById('world').src = '/__world.png';
+  const still = document.getElementById('world');
+  still.onerror = () => (still.style.visibility = 'hidden'); // (no still was given: black, and no broken picture's mark in the corner)
+  still.src = '/__world.png';
   localStorage.clear();
   const shell = createShell();
   shell.veil.lift?.(0);
@@ -143,6 +158,15 @@ export async function startLab() {
   const find = (want) => (typeof want === 'number' ? choices()[want] : choices().find((b) => (b.textContent ?? '').toLowerCase().includes(want.toLowerCase())));
   const click = async (want, ms = 420) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.click(); await wait(ms); };
   const focus = async (want, ms = 260) => { const b = find(want); if (!b) throw new Error(`no choice "${want}" to focus among: ${choices().map((c) => c.textContent).join(' | ').slice(0, 600)}`); b.focus(); await wait(ms); };
+  const blank = (c) => !c.width || !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v);
+  /** Waits (20 s at most) until every picture in sight on the open page is painted: a creature's model is read as its line first comes into view, which took longer here than a state waits, so its place was photographed empty. */
+  const painted = async () => {
+    const inSight = (c) => { const [r, l] = [c.getBoundingClientRect(), c.closest('.art')?.getBoundingClientRect() ?? c.parentElement.parentElement.parentElement.getBoundingClientRect()]; return r.width > 0 && r.top >= Math.max(0, l.top) && r.bottom <= Math.min(innerHeight, l.bottom); };
+    const from = performance.now();
+    while (performance.now() - from < 20000 && [...(panel()?.querySelectorAll('canvas.icon, .art canvas') ?? [])].some((c) => inSight(c) && blank(c))) await wait(100);
+    await wait(300); // (it comes in softly)
+    return Math.round(performance.now() - from);
+  };
   const chart = async () => { for (let i = 0; i < 10; i++) { await wait(120); workArt(30000); } }; // the map's sheets, drawn whole (each is asked for as a frame of the map is first drawn)
   const tab = async (n, ms = 420) => { [...panel().querySelectorAll('.tab')][n].click(); await wait(ms); };
   /** A key pressed by the lab, which leaves the device in hand what it was: a page asked for with `pad=1` keeps the pad's buttons. */
@@ -170,8 +194,8 @@ export async function startLab() {
   const talk = (npc) => { const n = NPCS.find((x) => x.id === npc); const topic = n.topics.at(-1); g.events.emit('Talked', { npc, name: n.name, title: n.title, lines: topic.lines }); };
   /** The dead of a fight chooses where to rise, before the fog of `boss`. */
   const risen = (boss) => { document.getElementById('world').style.display = 'none'; const fog = gatePlan(worldLayout()).fogs.find((f) => f.bosses.includes(boss)); g.events.emit('RiseChoice', { candle: { x: 0, z: 0, yaw: 0 }, wall: fog?.id ?? '' }); return wait(900); };
-  /** Every thing the menus can show in the round, each on its own canvas (`turns`: how far round each is seen). */
-  const curios = async (turns = [0, 0.9]) => {
+  /** Every thing the menus can show in the round, each on its own canvas (`turns`: how far round each is seen; `only`: these alone, larger). */
+  const curios = async (turns = [0, 0.9], only) => {
     const sheet = document.createElement('div');
     sheet.dataset.labStays = '';
     sheet.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b0a0f;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font:11px sans-serif;color:#cfc7b8;overflow:auto';
@@ -186,10 +210,15 @@ export async function startLab() {
       sheet.append(cell);
       draw(c.getContext('2d'));
     };
+    if (only === 'doors') { for (const s of SHUT_INS) { const [f, b] = [person(s.id, 'face'), person(s.id)]; for (const t of [1, 2]) paint(document.createElement('canvas').getContext('2d'), f, 60, 60, 0, t), paint(document.createElement('canvas').getContext('2d'), b, 60, 60, 0, t); one(`${s.id} (their door)`, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one('', (c) => paint(c, b, 260, 190, 0, 1), 260, 190); } return void (await wait(300)); } // (nobody shut in is ever seen: render/doorShown.ts)
+    if (only) {
+      for (const id of only) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 150, 150, t, 1), 150, 150);
+      return void (await wait(300));
+    }
     for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
     for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
     if (!turns.length) return;
-    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', ...CURIO_IDS]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
+    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'silver', 'oil', ...CURIO_IDS, ...ERRAND_IDS.map((x) => `errand:${x}`)]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
     await wait(300);
   };
   const rested = (sign = 'innsmouth_square') => { g.events.emit('Rested', { sign, name: signPlace(sign).name }); return wait(700); };
@@ -204,5 +233,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { ERRAND_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

@@ -30,6 +30,8 @@ import { planPois, type PoiSite } from './poiPlan';
 import { planScenes } from './scenePlan';
 import { layPaths, planMonuments, setMonumentPlanner } from './monumentPlan';
 import { planTraderLamps } from './traderPlan';
+import { planShutIns, type ShutInSpot } from './shutInPlan';
+import { layStoop } from './stoops';
 import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
 import { makeProp, worldColliders, type Prop } from './props';
@@ -40,7 +42,7 @@ import { MAZE_HALF } from './poiPlan';
 import { poisOf } from '../data/pois';
 import { hillOver } from './moundHill';
 import { apartHouses, apartMarks, clearDoors, clearHills, clearTrunks } from './tidyProps';
-import { clearOf } from './sitePads';
+import { padDistance } from './sitePads';
 import { addedFoes, applyProps, applySpawn } from './edits/editApply';
 import { borderPoints, nearestOnStreets, planRoads, segmentDistance, streetEnds, type Road, type RoadTown } from './roads';
 import { chunkKey, chunkOf, rectDistance, regionRect, toWorld, type Rect } from './worldMap';
@@ -62,6 +64,7 @@ export interface RegionPlan {
   ways: WayPlan[]; // the trails to the region's open arenas (arenaWay.ts; round 62)
   pois: PoiSite[]; // the region's points of interest (round 61; world/poiPlan.ts), with their guards among `spawns` and their walls among `props`
   traders: TraderSpot[]; // where the trader at the lamps stands in it, his street lamp among `props` (world/traderPlan.ts; 2026-11-06)
+  shutIns: ShutInSpot[]; // the houses somebody is shut up in, whose doors are knocked at (world/shutInPlan.ts; 2026-12-27)
   civics: CivicSite[]; // its towns' named buildings and places (world/civics.ts; 2026-11-28)
 }
 
@@ -119,7 +122,7 @@ function buildPlan(region: RegionDef): RegionPlan {
   const go = stops(region, layout, roadTowns);
   const roads = [...planRoads(go.pts, roadTowns, layout.width, (rng() * 1e9) >>> 0, go.group), ...go.spurs];
   /** Clear of every site's pad by `m` metres (the occupancy's cells are too coarse to keep a lamp off a sign's; round 13). */
-  const offSites = (x: number, z: number, m: number): boolean => w.pads.every((p) => clearOf(p, x, z, m));
+  const offSites = (x: number, z: number, m: number): boolean => w.padsNear(x, z, m).every((p) => padDistance(p, x, z) > m);
   const roadClear = (x: number, z: number, m: number): boolean => {
     for (const r of roads) {
       const reach = r.width / 2 + m;
@@ -184,7 +187,8 @@ function buildPlan(region: RegionDef): RegionPlan {
   settleSpawns(region, props, spawns); // (round 110: a foe in a wall, a house's wing among them, is moved out, or left out where no place is near)
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
-  const plan = bucket(layout, roads, features, ways, pois.sites, traders);
+  const shutIns = planShutIns(region, props, spawns); // (2026-12-27: and the houses somebody is shut up in, their way in cleared and the posts about it given up)
+  const plan = bucket(layout, roads, features, ways, pois.sites, traders, shutIns);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
   layPaths(plan.segs, landings); // and from a town's street to its harbour
   BASE.set(plan, { region: region.id, props, spawns });
@@ -252,8 +256,8 @@ function planWays(region: RegionDef, props: Prop[], offSites: (x: number, z: num
 /** What a plan was laid as, before the world editor's edits (world/edits; round 110). */
 const BASE = new WeakMap<RegionPlan, { region: string; props: Prop[]; spawns: SpawnPoint[] }>();
 
-function bucket(layout: RegionLayout, roads: Road[], features: Feature[], ways: WayPlan[], pois: PoiSite[], traders: TraderSpot[]): RegionPlan {
-  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, civics: [] };
+function bucket(layout: RegionLayout, roads: Road[], features: Feature[], ways: WayPlan[], pois: PoiSite[], traders: TraderSpot[], shutIns: ShutInSpot[]): RegionPlan {
+  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, shutIns, civics: [] };
   const add = <T>(m: Map<number, T[]>, k: number, v: T): void => void (m.get(k)?.push(v) ?? m.set(k, [v]));
   for (const r of roads) {
     for (let i = 1; i < r.pts.length; i++) {
@@ -298,7 +302,10 @@ setMonumentPlanner((region) => regionPlan(region));
 /** A region's plan, built on first use. */
 export function regionPlan(region: RegionDef): RegionPlan {
   let p = plans.get(region.id);
-  if (!p) plans.set(region.id, (p = buildPlan(region)));
+  if (!p) {
+    plans.set(region.id, (p = buildPlan(region)));
+    for (const s of p.shutIns) layStoop(s.house); // (what stands there from now on is a stone's height up: stoops.ts)
+  }
   return p;
 }
 

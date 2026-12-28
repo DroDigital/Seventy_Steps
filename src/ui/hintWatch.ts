@@ -1,8 +1,8 @@
 /**
  * What to tell a new investigator before it costs them (round 46, the first hour): hints that wait to be struck, or to fall, came
  * too late for the things a first fight, a first empty breath and a first horror's mist teach hardest. These are looked at a
- * couple of times a second: a foe closing in, the breath gone, a wall of fog near, a person to talk to, a doorway that only insight
- * shows, a horror's gate still shut, a shortcut still barred (round 127), a relic found, a weapon found late beside a reinforced one, insight to spare. Pure: the game is read,
+ * couple of times a second: a foe closing in, the breath gone, a wall of fog near, a person to talk to, a lit door, a doorway that only insight
+ * shows, a horror's gate still shut, a shortcut still barred (round 127), a relic found, a weapon found late beside a reinforced one, silver carried, insight to spare. Pure: the game is read,
  * nothing is changed (ui/hints.ts raises the ones not yet shown).
  */
 
@@ -10,15 +10,16 @@ import { distXZ } from '../core/geom';
 import { FOUND } from '../data/discoveries';
 import { fogNear } from '../systems/fogGates';
 import { isAbsent, type Game } from '../systems/components';
+import { shutIn } from '../data/shutIns';
 import { LORE } from '../data/tuning';
 import { surplusInsight } from '../systems/insight';
 import { owned } from '../systems/relics';
 import { isOpened } from '../systems/shortcuts';
 import { worldLayout } from '../world/placements';
 
-export type Watched = 'fight' | 'breath' | 'fog' | 'talk' | 'passage' | 'gate' | 'relic' | 'transfer' | 'lore' | 'shortcut';
+export type Watched = 'fight' | 'breath' | 'fog' | 'talk' | 'door' | 'passage' | 'gate' | 'relic' | 'transfer' | 'lore' | 'silver' | 'shortcut';
 
-const NEAR = { foe: 32, fog: 14, person: 7, passage: 10, shortcut: 6 }; // metres
+const NEAR = { foe: 32, fog: 14, person: 7, door: 14, passage: 10, shortcut: 6 }; // metres
 
 /** Whether a doorway or bridge that insight alone shows stands open within reach of `me`: the first the investigator is shown. */
 function nearPassage(g: Game, me: { x: number; z: number }): boolean {
@@ -58,18 +59,16 @@ export function watch(g: Game): Watched[] {
   }
   if ((c.stamina.get(g.player.id)?.value ?? 1) < 1) out.push('breath');
   if (fogNear(g, me, NEAR.fog)) out.push('fog');
-  for (const id of c.npc.keys()) {
-    const at = c.transform.get(id)?.pos;
-    if (at && distXZ(at, me) <= NEAR.person) {
-      out.push('talk');
-      break;
-    }
+  for (const [id, who] of c.npc) {
+    const [at, what] = [c.transform.get(id)?.pos, shutIn(who) ? 'door' : 'talk'] as const;
+    if (at && distXZ(at, me) <= NEAR[what === 'door' ? 'door' : 'person'] && !out.includes(what)) out.push(what);
   }
   if (nearPassage(g, me)) out.push('passage');
   if (nearShutGate(g, me)) out.push('gate');
   if (nearBarred(g, me)) out.push('shortcut');
   if (g.overworld && owned(g).length) out.push('relic');
   if (g.player.arms.length > 1 && Object.values(g.player.reinforced).some((n) => n > 0)) out.push('transfer');
+  if (g.player.silver > 0) out.push('silver'); // given, found or bought: what it is for, and how it is loaded
   if (surplusInsight(g) >= LORE.hintAt) out.push('lore'); // insight with no other use: it can be offered for Echoes (round 61)
   return out;
 }

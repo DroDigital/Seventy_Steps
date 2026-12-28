@@ -16,6 +16,7 @@ import { WORLD } from '../data/tuning';
 import { worldLayout } from '../world/placements';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
 import { coastOf } from '../world/coast';
+import { trodden } from '../world/shutInAt';
 import { inDungeon, lieAt } from '../world/terrain';
 import { padDistance } from '../world/sitePads';
 import { chunkKey, walkableChunk } from '../world/worldMap';
@@ -130,7 +131,7 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
     let roll = rng();
     const kind = cover.mix.find(([, w]) => (roll -= w) < 0)?.[0] ?? 'pebble';
     if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) continue;
-    if (pads.some((p) => padDistance(p, x, z) < 1) || !clear(x, z, 0.05)) continue; // (round 116: not inside a house, a wall or a stone)
+    if (pads.some((p) => padDistance(p, x, z) < 1) || !clear(x, z, 0.05) || trodden(region, x, z)) continue; // (round 116: not inside a house, a wall or a stone; 2026-12-27: nor on the way up to a lit door)
     const lie = lieAt(x, z);
     if (!lie) continue;
     const y = lie.y;
@@ -146,7 +147,7 @@ export function* groundCoverJob(cx: number, cz: number, region: RegionDef, roads
     const [x, z] = [(cx + under()) * WORLD.chunk, (cz + under()) * WORLD.chunk];
     let roll = under();
     const kind = climate.kinds.find(([, w]) => (roll -= w) < 0)?.[0] ?? climate.kinds[0][0];
-    if (roadShare(roads, x, z) > 0.02 || inDungeon(x, z) || pads.some((p) => padDistance(p, x, z) < 2.5) || !clear(x, z, 0.6)) continue;
+    if (roadShare(roads, x, z) > 0.02 || inDungeon(x, z) || pads.some((p) => padDistance(p, x, z) < 2.5) || !clear(x, z, 0.6) || trodden(region, x, z, 1)) continue;
     const lie = lieAt(x, z);
     if (!lie || lie.y < WORLD.seaLevel + 0.1 || lie.strand > 0.25) continue;
     const y = lie.y;

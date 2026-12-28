@@ -81,9 +81,9 @@ describe('arms (data/weapons.ts, systems/arms.ts)', () => {
 });
 
 describe('the Arms page shows each weapon\'s numbers (playtest round 12)', () => {
-  it('its first light and heavy blows, Might counted, how soon it lands, its reach and cost', () => {
+  it('its first light and heavy blows, Might counted, how soon it lands, its reach and cost, and how often it strikes true', () => {
     const g = createWorldGame();
-    expect(weaponFigures(g, 'axe')).toEqual({ light: 34, heavy: 74, lands: 0.32, reach: 1.5, stamina: 20 });
+    expect(weaponFigures(g, 'axe')).toEqual({ light: 34, heavy: 74, lands: 0.32, reach: 1.5, stamina: 20, keen: WEAPONS.axe.keen });
     expect(weaponFigures(g, 'razor').lands).toBe(0.12);
     g.player.levels.might = 5; // (each level a twenty-fifth more: a fifth in all)
     expect(weaponFigures(g, 'axe').light).toBe(41);

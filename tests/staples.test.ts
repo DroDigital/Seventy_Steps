@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COMBAT, NEW_GAME_PLUS } from '../src/data/tuning';
 import { getEntity } from '../src/data/registry';
 import { startMove } from '../src/systems/actions';
+import { paidFor } from '../src/systems/bounty';
 import { backstab, strike } from '../src/systems/combat';
 import { applyCarry, carryOf, foeBounty, parseCarry } from '../src/systems/cycles';
 import { createWorldGame } from '../src/systems/game';
@@ -94,7 +95,7 @@ describe('a new journey (NG+, round 12)', () => {
     const e = spawnCreature(g, 'deep_one', { x: 0, z: 0, yaw: 0 })!;
     const def = getEntity('deep_one')!;
     expect(g.ecs.c.health.get(e)!.max).toBe(Math.round(def.stats.hp * foeRung(2, 'early').health));
-    expect(g.ecs.c.combatant.get(e)!.bounty).toBe(Math.round(def.drops.echoes * foeBounty(g)));
+    expect(g.ecs.c.combatant.get(e)!.bounty).toBe(Math.round(paidFor(def) * foeBounty(g)));
     const h = g.ecs.c.health.get(g.player.id)!;
     const before = h.hp;
     strike(g, e, g.player.id, { damage: 20, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false });
