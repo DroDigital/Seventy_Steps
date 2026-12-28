@@ -30,7 +30,7 @@ export function livingPlayer(model: CreatureModel, size: number, seed: number): 
 }
 
 /** And what hangs loose from it, or lies on the ground. */
-export const livingChains = (model: CreatureModel, seed: number): ChainState => createChains(model, seed, MODELS.life ? motionOf(model.id)?.lies : undefined);
+export const livingChains = (model: CreatureModel, seed: number): ChainState => createChains(model, seed, MODELS.life ? motionOf(model.id)?.lies : undefined, MODELS.life ? motionOf(model.id)?.trails : undefined);
 
 /** How a body went from where it was last drawn, `from`, to where it is drawn now. */
 export function movedOf(from: Placed, to: Placed, model: CreatureModel, size: number): PlayInput['moved'] {

@@ -11,6 +11,7 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   ...MAN,
   lies: /^feeler/,
+  trails: { bones: /^$/ }, // (but none of them is held by it: they hang, and come down to it only as he flings them)
   rig: { ...man([0.2, 0.75]), limbs: /^(feeler|lesser|trunk)\d/ },
   carriage: { hips: 7, chest: 8.5, list: 6, sway: 0.021, bob: 0.014, arms: 15, elbow: 10 },
   breath: { every: 4, chest: 4.2, shoulders: 4.2, belly: 1.4, winded: 1.1 },

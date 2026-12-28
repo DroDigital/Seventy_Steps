@@ -322,6 +322,88 @@ export const LIES = {
   eases: 24, // and what the ground makes of a link comes on and goes off again as quickly as this, radians a second
 } as const;
 
+/** What drags over the ground is held by it (`Motion.lies` and `Motion.trails`: render/models/dragged.ts). */
+export const DRAGS = {
+  gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie
+  bends: 0.9, // radians: and the furthest it is bent for that at one joint
+  folds: 0.95, // and with all else that bends it there
+  wrings: 0.95, // the cosine of how nearly straight back it is folded where there is no telling how it is wrung; bent square it is not wrung at all
+  opens: 0.05, // seconds in which one that is folded further than that, as what bears it is drawn round, is let out of it
+  follows: 60, // a second: how soon it is drawn after where the ground has it
+  creeps: 0.3, // of the body's height a second: how fast that end is drawn along as it is pulled that far; at half of it, a thirtieth as fast
+  lifts: 0.025, // of the height: how far off the ground it is let go altogether
+  steep: [0.2, 0.55] as const, // a link that comes down as steeply as the first of these (how much of its length is level) stands on its end and is not held; from the second on it lies
+  lashes: [1.5, 4] as const, // radians a second its body moves it of itself: from here it is let go, and from here altogether...
+  again: 0.35, // ...and the seconds it takes to come to lie again
+  takes: 0.08, // seconds the ground takes to have hold of what comes down to it
+  lets: 0.14, // and to let go of what is lifted
+  lost: 2.5, // of its length: further than this from where it was, it has been put elsewhere
+} as const;
+
+/** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
+export const SERPENT = {
+  gap: 0.12, // metres between the points of the track he goes
+  corner: { rounds: 10, within: [1.0, 1.8] } as const, // how much the bend next to the trunk is let out as he goes off, and how many metres of him that takes in
+  wave: { long: 3.6, wide: 0.4, over: 5 } as const, // the waves he goes in: from one to the next, how far to each side, and over how many points to both sides which way he goes there is seen
+  bent: { round: 0.5, over: [3, 5], within: 2.6, rounds: 3, opens: 40 } as const, // the tightest bend his flesh goes into, metres from its middle; over how many points to both sides that is seen to; how many metres behind the trunk he is limber; how many times over a picture, and how quickly, a second, he opens
+  free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
+  bears: 0.07, // and how high they are held
+  eases: 14, // how quickly that span is drawn straight as he goes off another way, a second
+  sinks: 0.008, // and how far below where it lies he may be drawn
+  drops: [0.12, 0.05] as const, // seconds what he holds up takes to come down as his walk goes over into his standing or back, and what is left of that is taken up in as he does something of himself
+  lifted: [0.02, 0.05] as const, // from how high over where it lies on a part is its clip's, and how much higher it is that altogether
+  leaves: 0.02, // how far the trunk goes from the coil before the body is drawn out after it...
+  stops: 0.12, // ...how slowly he goes, heights a second, that is to lay it round him again...
+  leftOver: [0.12, 0.4] as const, // seconds after he has stopped that his clip still has something of his walk in it, and in which the coil is its own again
+  shoots: 0.6, // ...and how fast, in a blow, to shoot out of it
+  near: 0.38, // nearer than this to the coil he is to lie in, he is not laid round anew but gathered in
+  soon: 0.7, // seconds before a blow strikes in which it is all done quicker
+  takes: 0.22, // seconds what he was off the one way of lying is taken up in, going over to another
+  follows: [45, 26] as const, // how quickly a link comes round to the way it is to lie, radians a second: on the ground, and as it is lifted over that...
+  lashes: 120, // ...and one that a blow whips
+  bends: 9, // radians a second at the most of its way's own coming round that it goes along with at once: what leaps further is followed
+  mends: 0.55, // how much of what the links before it have left it off his track a link makes good at once
+  whips: { takes: [0.03, 0.12, 0.15, 0.3] } as const, // seconds in which a lash takes him up as it strikes, and otherwise; how many before it strikes that is quick, and over how many more it is less so
+  joins: [0.35, 0.4] as const, // how much of what such a one is off the place its blow has it at each link of it makes good, and no more than this of its own length
+  folds: [1.7, 0.15] as const, // radians two links of his are bent on each other at the most, or this much more than they are where he lies in his coil
+  folded: 2.0, // and radians that they may be for a moment, as one of them comes round
+  fits: 5, // times over that the joints are set as far apart as his links are long
+  over: 0.86, // of the two thicknesses, how high one part lies over another it crosses
+  climbs: 30, // how quickly it is up there, radians a second
+  rears: 0.12, // and how far the trunk is raised at the most by what of him it goes over
+  spins: { // the coil running round along its own curve
+    stands: 0.4, // radians he may be turned before it begins to
+    hurries: 0.05, // and as a blow comes that is struck with it
+    done: 0.03,
+    most: 0.75, // and the furthest it is left behind
+    lifts: 0.7, // how fast it or the trunk goes round, radians a second, as the span between them is all off the ground
+    gathers: 13, // how quickly it gathers speed and loses it, radians a second each second
+  },
+  steps: { // and picked up and set down again, joint by joint
+    stands: 0.03, // how far off a joint may lie
+    far: 0.14, // and how far before it goes out of its turn
+    next: 0.3, // how far through its step the next begins at the latest...
+    apart: 0.03, // ...and how much further than the next one, of a step's time, it may be on its way
+    over: 0.2, // seconds a step takes
+    high: [0.014, 0.045] as const, // how high it goes, the least and the most
+    rears: 0.35, // but no more than this of the link that bears it: the short ones of his tail would stand on end
+    air: 0.08, // seconds what is in the air takes to go to where its clip has it
+    whips: 0.015, // and in a blow it strikes with
+  },
+  winds: { // laid round him again
+    speed: 3.5, // how fast the bend goes round him, radians a second
+    hurries: 1.6, // and how much faster as a blow comes
+    turns: 0.3, // seconds the coil takes to come round after him
+    opens: 0.8, // seconds a loop takes to open about the trunk
+    round: 3.6, // radians round it that are laid at once, at the most: where he lies off further round than that, it is the other way about, back from where the coil begins
+    bend: 1.25, // how wide the bend is, metres
+    grows: 1.2, // radians it goes in which it grows to that
+    takes: 2.5, // metres a second of his track that are taken up as the loop widens to where they lie
+    high: 0.28, // how high it is lifted...
+    eases: 0.7, // ...and how many metres of him to each side of it are taken up with it
+  },
+} as const;
+
 /** Skin hung in part on a bone it has nothing to do with (`Motion.skin`: render/models/skinStray.ts). */
 export const STRAY = {
   near: 0.03, // of the height: how far off that bone's flesh it still keeps to it...

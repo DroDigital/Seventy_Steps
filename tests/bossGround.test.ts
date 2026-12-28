@@ -30,7 +30,7 @@ function* drawn(id: string): Generator<[string, Drawn]> {
   const model = modelOf(id);
   const [, base, form] = /^(.+?)(?:_(eldritch|boss))?$/.exec(id)!;
   const def = resolveCreature(base!, form as Variant | undefined)!;
-  const { speed, moves } = toCombatant(def);
+  const { speed, moves, brain } = toCombatant(def);
   const player = createModelPlayer(model, createLife(model, motionOf(id)!, model.height, 0.3));
   const chains = livingChains(model, 0.3);
   const scratch = createScratch(model.bones.length);
@@ -51,7 +51,7 @@ function* drawn(id: string): Generator<[string, Drawn]> {
     return { at: scratch.wp, turn: scratch.wq, held: chains.lying!.kept };
   };
   const step = speed * TICK;
-  for (const [name, left, ahead, turned] of [['stand', 0, 0, 0], ['ahead', 0, step, 0], ['aside', step * 0.6, 0, 0], ['back', 0, -step * 0.6, 0], ['turn', 0, 0, 1.5 * TICK]] as const) {
+  for (const [name, left, ahead, turned] of [['stand', 0, 0, 0], ['ahead', 0, step, 0], ['aside', step * 0.6, 0, 0], ['back', 0, -step * 0.6, 0], ['turn', 0, 0, Math.min(1.5, brain!.params.turnRate) * TICK]] as const) {
     for (let k = 0; k < WALKED; k++) yield [`${name}@${k}`, tick(left, ahead, turned, {})];
   }
   for (const name of attacksOf(def)) {

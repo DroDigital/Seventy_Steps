@@ -76,8 +76,9 @@ function steepest(high: number, long: number): number {
 }
 
 const V = { x: 0, y: 0, z: 0 };
+export { V as POINTS };
 const TURNED: [number, number, number, number] = [0, 0, 0, 1];
-type Turn = readonly [x: number, y: number, z: number, w: number];
+export type Turn = readonly [x: number, y: number, z: number, w: number];
 
 /**
  * Bone `i` of such a limb, its joint `high` metres over the ground and its body at the size `scale`, as it is drawn: `free`, how it would be
@@ -107,11 +108,16 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const qy = pw * ly - px * lz + py * lw + pz * lx;
   const qz = pw * lz + px * ly - py * lx + pz * lw;
   const qw = pw * lw - px * lx - py * ly - pz * lz;
+  return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
+}
+
+/** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
+export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
   pointed([qx, qy, qz, qw], dir, o);
   const [ax, ay, az] = [V.x, V.y, V.z];
   let [rx, ry, rz, rw] = [ay * z - az * y, az * x - ax * z, ax * y - ay * x, 1 + ax * x + ay * y + az * z];
   const n = Math.hypot(rx, ry, rz, rw);
-  if (n < 1e-3) return free; // (it points straight back from where it was: there is no least turn)
+  if (n < 1e-3) return null;
   [rx, ry, rz, rw] = [rx / n, ry / n, rz / n, rw / n];
   TURNED[0] = rw * qx + rx * qw + ry * qz - rz * qy;
   TURNED[1] = rw * qy - rx * qz + ry * qw + rz * qx;
@@ -121,7 +127,7 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
 }
 
 /** Into `V`: the direction at `o` of `dir`, turned as `q`. */
-function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): void {
+export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): void {
   const [dx, dy, dz] = [dir[o], dir[o + 1], dir[o + 2]];
   const [cx, cy, cz] = [qy * dz - qz * dy, qz * dx - qx * dz, qx * dy - qy * dx];
   V.x = dx + 2 * (qw * cx + qy * cz - qz * cy);

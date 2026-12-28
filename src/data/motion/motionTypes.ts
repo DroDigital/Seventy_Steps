@@ -316,6 +316,20 @@ export interface MotionHurt {
   own?: readonly MotionWince[];
 }
 
+/** What a body draws after it over the ground (`Motion.trails`). */
+export interface MotionTrail {
+  bones: RegExp;
+  lifts?: number; // of its height: how far off the ground it is still drawn after it, where that is further than `DRAGS.lifts`: light, that lies on nothing
+  cloth?: true; // they are the lower halves of a robe's columns, whose hem drags on the floor (render/models/modelDrape.ts)
+}
+
+/** One that is a serpent below the waist: a body that lies along the ground, goes its own line over it and is laid in a coil where he stands (render/models/life/serpent.ts). */
+export interface MotionSerpent {
+  line: RegExp; // its bones, from the foot of the trunk to its very end
+  coil: RegExp; // those of them that lie in the coil
+  shoots?: RegExp; // the moves in which he shoots out of it at his foe, his body drawn out behind him
+}
+
 /**
  * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
  * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
@@ -383,6 +397,10 @@ export interface Motion {
   lies?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
   place?: MotionPlace;
+  /** What of it drags over the ground besides, and is held by it: a train of rags, a hem that sweeps the floor (render/models/dragged.ts). What `lies` is held too. */
+  trails?: MotionTrail;
+  /** What of it is a serpent's body on the ground. */
+  serpent?: MotionSerpent;
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   train?: SkinTrain;

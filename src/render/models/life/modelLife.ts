@@ -46,6 +46,7 @@ import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { createPlace, type InPlace } from './place';
 import { clearPosture, createPosture, layPosture } from './posture';
 import { rigOf, underneath } from './rig';
+import { createSerpent } from './serpent';
 import { createSlip, laySlip, laySpring, stepSlip, stillSlip } from './slip';
 import { keepSwing, softsOf, swingOn } from './soft';
 import { carryBone, clearLay, createLay, createStand, layOn, placeOn, solveBone, solveStand, type Stand } from './stand';
@@ -111,6 +112,8 @@ export interface Life {
   readonly slips: boolean;
   /** Whether it sets a foot down there itself (the name of an anchor): its loops' own steps on the spot are not to be told of. */
   sets(foot: string): boolean;
+  /** Whether it is a serpent, whose body goes its own way over the ground. */
+  readonly crawls: boolean;
   /** Whether it has feet that it steps with itself: no loop is to shuffle them round as a blow turns it. */
   readonly treads: boolean;
   /** Tells of each foot that has just come down in a step of its own. */
@@ -172,6 +175,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const place = motion.place ? createPlace(model, motion.place, size) : null; // it cannot walk, and what of it is part of the place stays where it is
   const rounds = createRounds();
   const things = motion.holds ? heldOf(model, rig, motion.holds) : null;
+  const serpent = motion.serpent ? createSerpent(model, motion.serpent, idle, root) : null;
   const look = createLook(seed);
   const lungs = createLungs(seed);
   const weight = createWeight(seed);
@@ -187,7 +191,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
-  const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, root) : null; // what goes in the air, and stands between whiles
+  const air = motion.borne ? createAir(model, rig, motion.borne, motion.toes, motion.trails?.bones, root) : null; // what goes in the air, and stands between whiles
   const airing: Airing = { went: IDLE, time: 0, dt: 0, move: null, moments: null, frame: 0, strike: 0, amount: 1, alive: 1, fresh: true };
   const dart = motion.darts ? createDart() : null; // and what has no legs to spring aside with
   const passing = rig.follows || rig.hung ? createPassing((rig.hung ?? rig.trunk).length, rig.follows * root) : null;
@@ -331,6 +335,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       return hurt.flinch;
     },
     slips: strides,
+    crawls: !!serpent,
     treads: !!feet,
     sets: (foot) => !!feet && rig.legs.some((l) => l.foot === foot),
     landed(tell) {
@@ -421,13 +426,14 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (steps) {
         posture.hips[1] += pace.hips * living;
         posture.chest[1] += pace.chest * living;
-        if (rig.base >= 0) lay.turn[rig.base * 3 + 1] += pace.feet * living;
+        if (rig.base >= 0 && !serpent) lay.turn[rig.base * 3 + 1] += pace.feet * living;
       }
       const [heldX, heldZ] = steps ? aside(pace.hips * living, pace.chest * living) : [0, 0]; // (what its hips go aside by for its chest to stay where it is...)
       const chests = steps?.about ?? 1; // (...or as much of that as has its middle stay there)
       const swung: Swung = [heldX * chests, heldZ * chests, heldX * (chests - 1), heldZ * (chests - 1)];
       posture.move[0] += swung[0];
       posture.move[2] += swung[1];
+      if (serpent) posture.move[1] += serpent.rise * (1 - strike);
       if (manner.carriage && strode.clip) {
         const much = walks * free * Math.min(1.25, pace.stride) * (1 - 0.35 * Math.abs(Math.sin(pace.path))) * (1 - (bound?.much ?? 0));
         layCarriage(posture, rig, manner.carriage, carriage, gaitOf(model, rig, strode.clip, true), strode.phase, much, runs, height, dt, root);
@@ -503,6 +509,11 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         place?.apart(pose, stand, i);
         swingOn(softs, stand, i, lay, gone, dt, swing, height / PACE.man);
         layOn(model, pose, stand, i, lay);
+      }
+      pose.strikes = !!now.clip && now.strikes;
+      if (serpent) {
+        const next = moments?.find(([, to]) => now.frame <= to);
+        serpent.lay(pose, stand, gone, dt, { fresh, goes: !!now.gait, clip: now.clip, strike, soon: next && now.strikes ? Math.max(0, next[0] - now.frame) / 60 : Infinity, whole: now.whole, dying: now.dying });
       }
       if (beside) layBeside(beside, model, pose, clipStand, stand);
       air?.lay(pose, clipStand, stand, airing);

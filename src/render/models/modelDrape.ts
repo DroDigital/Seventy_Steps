@@ -22,10 +22,10 @@ import type { Placement, PoseScratch } from './modelPose';
 
 /** What a body's garments carry between frames: each column's fold and hem in the world, fold then hem, and how fast they go; and the matrix
  * of the hips each garment hangs from. */
-export interface DrapeState { p: Float32Array; v: Float32Array; b: Float32Array; live: boolean }
-export const createDrapes = (model: CreatureModel): DrapeState => {
+export interface DrapeState { p: Float32Array; v: Float32Array; b: Float32Array; live: boolean; drags: Uint8Array | null } // (and by weight, which are hems that drag over the floor: those of the columns the names `hems` are of)
+export const createDrapes = (model: CreatureModel, hems?: RegExp): DrapeState => {
   const n = model.drapes.reduce((s, d) => s + d.columns.length * 2, 0);
-  return { p: new Float32Array(n * 3), v: new Float32Array(n * 3), b: new Float32Array(model.drapes.length * 12), live: false };
+  return { p: new Float32Array(n * 3), v: new Float32Array(n * 3), b: new Float32Array(model.drapes.length * 12), live: false, drags: hems ? Uint8Array.from(model.drapes.flatMap((d) => d.columns.flatMap(([, l]) => [0, hems.test(model.bones[l].name) ? 1 : 0]))) : null };
 };
 
 export const DRAPE = {
@@ -46,6 +46,7 @@ export const DRAPE = {
   steep: [0.35, 0.75], // a foot is one lifted off the ground, with sides of its own to the cloth, by how steeply it points (a sine): from here, wholly from here
   iterations: 4, // passes of the cloth's constraints each step
   rate: 120, // steps a second
+  drags: { grips: 18, near: 0.03 }, // a hem that drags: how hard the floor holds it, metres a second each second (scaled), and how far off it no more
   reset: 1.6, // columns from where the clip has it past which the cloth is laid there again (a body placed anew)
 } as const;
 
@@ -280,14 +281,16 @@ function step(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState,
       const o = (base + c * 2 + lv) * 3, t = (c * 2 + lv) * 3;
       const stiff = lv ? d.stiff * DRAPE.lower : d.stiff, damp = lv ? d.damp * Math.sqrt(DRAPE.lower) : d.damp;
       const back = LEN[c * 2 + lv] * laid;
+      const free = lv && st.drags ? 1 - gripped(st, base + c * 2 + 1, floor, scale) : 1; // (what lies on the floor is carried round by nobody)
       for (let r = 0; r < 3; r++) {
         const goal = (lv ? st.p[o - 3 + r] + T[t + r] - T[t - 3 + r] : T[t + r]) - WIND[r] * back; // (the hem: where the clip has it below the fold as it hangs now)
         P0[t + r] = st.p[o + r];
-        st.v[o + r] += (stiff * (goal - st.p[o + r]) - damp * (st.v[o + r] - GO[t + r]) - (r === 1 ? DRAPE.gravity * d.weight : 0)) * h;
+        st.v[o + r] += (stiff * (goal - st.p[o + r]) - damp * (st.v[o + r] - (r === 1 ? 1 : free) * GO[t + r]) - (r === 1 ? DRAPE.gravity * d.weight : 0)) * h;
         st.p[o + r] += st.v[o + r] * h;
       }
     }
     for (let it = 0; it < DRAPE.iterations; it++) constrain(d, set, n, base, st, floor, scale);
+    if (st.drags) for (let c = 0; c < n; c++) drag(st, base + c * 2 + 1, (c * 2 + 1) * 3, floor, scale, h);
     for (let c = 0; c < n * 2; c++) {
       const o = (base + c) * 3, t = c * 3;
       const vx = (st.p[o] - P0[t]) / h - GO[t], vy = (st.p[o + 1] - P0[t + 1]) / h - GO[t + 1], vz = (st.p[o + 2] - P0[t + 2]) / h - GO[t + 2];
@@ -295,6 +298,21 @@ function step(d: ModelDrape, set: Legs, n: number, base: number, st: DrapeState,
       st.v[o] = GO[t] + vx * k; st.v[o + 1] = GO[t + 1] + vy * k; st.v[o + 2] = GO[t + 2] + vz * k;
     }
   }
+}
+
+/** How much of weight `i` lies on the floor, if it is a hem that drags over it: 0 to 1. */
+const gripped = (st: DrapeState, i: number, floor: number, scale: number): number => (st.drags![i] ? Math.min(1, Math.max(0, 1 - (st.p[i * 3 + 1] - floor) / (DRAPE.drags.near * scale))) : 0);
+
+/** The floor holds weight `i`, that was at `P0[t]` as this step of `h` seconds began: it stays where it lies till it is drawn harder than that, and then comes after, the slower for it. */
+function drag(st: DrapeState, i: number, t: number, floor: number, scale: number, h: number): void {
+  const grip = gripped(st, i, floor, scale);
+  if (grip <= 0) return;
+  const { p } = st;
+  const o = i * 3;
+  const [dx, dz] = [p[o] - P0[t], p[o + 2] - P0[t + 2]];
+  const goes = Math.max(0, 1 - (DRAPE.drags.grips * scale * grip * h * h) / (Math.hypot(dx, dz) || 1));
+  p[o] = P0[t] + dx * goes;
+  p[o + 2] = P0[t + 2] + dz * goes;
 }
 
 /** One pass of what holds the cloth, the softest first and the hardest last, so what is left undone is the softest's: round the ring

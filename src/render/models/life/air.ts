@@ -1,7 +1,7 @@
 /**
  * What of a body is in the air, and what of it is the ground's (docs/BOSS_MOTION.md; 2026-12-28): the wind that bears it up as it goes and
- * lets it down (borne.ts), the toes it stands on between whiles (toes.ts), its underside, that is never to drag (clear.ts), and the gusts
- * about it, that stand on the ground and go along with it. All that modelLife.ts has to know of these, in two steps: what is asked of the posture, before
+ * lets it down (borne.ts), the toes it stands on between whiles (toes.ts), its underside, that is never to drag (clear.ts), what runs out
+ * of it over the ground (pours.ts), and the gusts about it, that stand on the ground and go along with it. All that modelLife.ts has to know of these, in two steps: what is asked of the posture, before
  * it is laid, and what is set right after it is. Pure numbers, no Three.js.
  */
 
@@ -15,6 +15,7 @@ import { bearGlobes, globesOver, INTO, lifted, lowestOf, undersideOf, type Point
 import { drift, near } from './drift';
 import type { Went } from './pace';
 import { add, type Posture } from './posture';
+import { pourDown, poursOf } from './pours';
 import { underneath, type Rig } from './rig';
 import { carryBone, putBone, type Stand } from './stand';
 import type { Moment } from './strike';
@@ -55,7 +56,7 @@ function soonOf(moments: readonly Moment[] | null, frame: number): number {
   return Infinity;
 }
 
-export function createAir(model: CreatureModel, rig: Rig, spec: MotionBorne, skin: SkinToes | undefined, root: number): Air {
+export function createAir(model: CreatureModel, rig: Rig, spec: MotionBorne, skin: SkinToes | undefined, drags: RegExp | undefined, root: number): Air {
   const { hips } = rig;
   const { height, bones } = model;
   const under = hips < 0 ? [] : [hips, ...underneath(model, hips)];
@@ -63,8 +64,9 @@ export function createAir(model: CreatureModel, rig: Rig, spec: MotionBorne, ski
   const toes: Toes | null = spec.toes ? createToes(model, spec.toes, hips, (skin?.round ?? 0) * DEG) : null;
   const all = new Set(under);
   const globes = spec.clear === undefined ? [] : globesOver(model, (b) => all.has(b));
-  const points: readonly Point[] = spec.clear === undefined || globes.length ? [] : undersideOf(model, (b) => all.has(b) && !rig.limbs?.test(bones[b].name)); // (a limb that lashes down to the ground does not throw it up)
+  const points: readonly Point[] = spec.clear === undefined || globes.length ? [] : undersideOf(model, (b) => all.has(b) && !rig.limbs?.test(bones[b].name) && !drags?.test(bones[b].name)); // (a limb that lashes down to the ground does not throw it up, nor does what it lets run out over it)
   const least = Math.min(...points.map(({ at }) => at[1])); // how high the lowest of those is at rest
+  const pours = drags && poursOf(model, drags);
   const stays = spec.stays ? bones.flatMap((b, i) => (spec.stays!.test(b.name) ? [i] : [])) : [];
   const bearing: Bearing = { goes: 0, turns: 0, drawn: false, blow: false, soon: Infinity, strike: 0, lands: false };
   const treads = { borne, went: { left: 0, ahead: 0, yaw: 0 } as Went, time: 0, dt: 0, root, strike: 0, idle: true, amount: 1, fresh: false };
@@ -114,6 +116,7 @@ export function createAir(model: CreatureModel, rig: Rig, spec: MotionBorne, ski
           for (const b of under) stand.p[b * 3 + 1] += by;
         }
       }
+      if (pours) pourDown(pours, model, pose, clip, stand, alive);
       for (const b of stays) { // (they stand on the ground about it, upright, and go along with it over that; and as it dies they go down with it)
         const [o, h, r] = [b * 3, hips * 3, b * 4];
         stand.p[o] += (clip.p[o] + stand.p[h] - clip.p[h] - stand.p[o]) * alive;

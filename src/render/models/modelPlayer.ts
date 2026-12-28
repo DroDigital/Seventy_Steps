@@ -211,7 +211,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   /** How long bone `b` takes over a transition: a blend, or its settle over a start or a stop if that is longer. */
   const overOf = (b: number, gait: boolean, soon: number): number => {
     const blend = life ? life.over(b, soon) : MODEL_PLAY.blend;
-    return gait && settle ? Math.max(blend, settle[b] ?? 0) : blend;
+    return gait && settle && !life?.crawls ? Math.max(blend, settle[b] ?? 0) : blend; // (one that crawls lays its coil out and round itself: life/serpent.ts)
   };
 
   /** Starts taking away what `last` is off `target`, with the speed it had over the frame before; `gait`, a start or a stop (each bone over

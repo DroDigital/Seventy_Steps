@@ -84,6 +84,11 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
     it, and its cloth trails after (`trails`); a window is walked round on its lower corners as a wardrobe is, heard at each, and is true again by the time a blow of its strikes (`walks`); a chair rocks on its feet the way it was struck (`stands`); what lies down a well
     hauls itself round by its hands, one always bearing (`grips`). The numbers are in `data/motion/placeTuning.ts`.
 16. **The foot of a mass stays where it is set down** (`skinSole.ts`, `creep.ts`, `sole` in the data; its own section below): the seven that have no feet, or haul themselves along, slid over the floor like a skirt on wheels.
+17. **What drags is held by the ground** (`dragged.ts`, `trails` in the data, and all that `lies`): Hastur's train of rags, the tails, ropes and lashes of the others, what the Colour lets run out of it. The far end of each link stays where it is in the world while its body
+    turns and goes, until it is pulled further than it gives; then it comes after. What a blow beats with, or what is lifted, is let go. The hem that lies on the floor all round the many-handed Nyarlathotep is cloth, and drags there as cloth does (`cloth: true`, `modelDrape.ts`).
+18. **A serpent goes his own line** (`life/serpent*.ts`, `serpent` in the data): Yig's body goes along the way he has gone, in waves, and not across it (across it he slid at half his height a second as he went, and slides at an eighth). As he turns on the spot his coil runs
+    round along its own curve; as he sets off he is drawn out of it along it; as he stops he is laid in it again by a bend that goes round. His trunk is where it was. Where a blow of his strikes with the tail, that is where the clip has it to 0.16 of his height; in the
+    blows in which he throws himself at one, his body is drawn out behind him, where the clip kept it coiled under him.
 
 Everything is timed by the root of the height, as a pendulum is: a giant's breath, step and stop are slow because his limbs are long.
 
@@ -219,7 +224,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `steps`, `carriage`, `breath`, `shift`, `gaze`, `lean`, `drive`, `hover`: how it goes and stands. `waves`, `swells`, `surges`, `soft`: what in it is never still, never of one shape, and follows on.
 - `habits`: a small thing it does now and then of its own accord.
 - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
-- `lies`: what of it reaches the ground and is to lie on it. `skin`: which of its skin hangs on bones it has nothing to do with.
+- `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
 - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames. `holds`: what lies in which hand.
 - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
 - `place`: how it stands, if it cannot walk: what of it is part of the floor, what it stands or is walked on, by what it hauls itself round (`placeTypes.ts`).
@@ -240,4 +245,5 @@ wound how many pixels of the game's picture the struck place and the whole body 
 - `tests/bossPlace.test.ts`: nothing pushes what cannot walk; what is part of its place lies as it lay; a corner, a chair's foot or a hand that bears goes nowhere, and one always bears; and each is struck where it is drawn.
 - `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes; no blow draws it out long; the High Priest’s second body is not to be seen before its time.
 - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
+- `tests/bossTrails.test.ts`: a serpent goes along his line and not across it, and is folded back upon himself nowhere; what drags over the ground is held by it, and lies still once its body does.
 - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.
