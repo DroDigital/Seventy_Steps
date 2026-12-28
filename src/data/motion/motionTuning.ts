@@ -273,6 +273,7 @@ export const DRAGS = {
 /** A serpent's body on the ground (`Motion.serpent`: render/models/life/serpent.ts and what it is made of). Metres are the model's own; shares are of its height. */
 export const SERPENT = {
   gap: 0.12, // metres between the points of the track he goes
+  corner: { rounds: 10, within: [1.0, 1.8] } as const, // how much the bend next to the trunk is let out as he goes off, and how many metres of him that takes in
   wave: { long: 3.6, wide: 0.4 } as const, // the waves he goes in: from one to the next, and how far to each side
   free: 1.05, // metres of him behind the trunk's foot that bear the trunk and are off the ground as he goes: there the next bend is made
   bears: 0.07, // and how high they are held
@@ -288,7 +289,8 @@ export const SERPENT = {
   soon: 0.7, // seconds before a blow strikes in which it is all done quicker
   takes: 0.22, // seconds what he was off the one way of lying is taken up in, going over to another
   follows: [45, 26] as const, // how quickly a link comes round to the way it is to lie, radians a second: on the ground, and as it is lifted over that...
-  mends: 0.4, // ...how much of what the links before it have left it off his track it makes good at once...
+  bends: 9, // radians a second at the most of its way's own coming round that it goes along with at once: what leaps further is followed
+  mends: 0.55, // ...how much of what the links before it have left it off his track it makes good at once...
   lashes: 120, // ...and one that a blow whips
   joins: [0.35, 0.4] as const, // how much of what such a one is off the place its blow has it at each link of it makes good, and no more than this of its own length
   fits: 5, // times over that the joints are set as far apart as his links are long

@@ -78,6 +78,17 @@ export function beginTrack(t: Track, x: Float32Array, z: Float32Array, count: nu
       put(through(x[a], x[b], x[c], x[d], u), through(z[a], z[b], z[c], z[d], u));
     }
   }
+  // the sharp bend under the trunk is let out as that leaves it: the rest of him would have to go round the same corner after it
+  const { corner } = SERPENT;
+  const front = t.s[t.n - 1];
+  for (let again = 0; again < corner.rounds; again++) {
+    for (let i = t.n - 2; i > 0; i--) {
+      const by = 1 - smooth((front - t.s[i] - corner.within[0]) / (corner.within[1] - corner.within[0]));
+      if (by <= 0) break;
+      t.x[i] += (0.5 * (t.x[i + 1] + t.x[i - 1]) - t.x[i]) * by;
+      t.z[i] += (0.5 * (t.z[i + 1] + t.z[i - 1]) - t.z[i]) * by;
+    }
+  }
 }
 
 /** The curve through `b` and `c`, that comes from `a` and goes on to `d`. */

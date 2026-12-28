@@ -87,7 +87,7 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
   const [x, z, up] = [new Float32Array(count), new Float32Array(count), new Float32Array(count)]; // where each joint is drawn, and how high it is held
   const [wasX, wasZ] = [new Float32Array(count), new Float32Array(count)]; // where it was the picture before
   const [awayX, awayZ] = [new Float32Array(count), new Float32Array(count)]; // what it was off that when he went over from one of the three to another
-  const [heads, rounds] = [new Float32Array(count), new Float32Array(count)]; // which way each link lies, level, radians, and how fast that comes round
+  const [heads, rounds, aims] = [new Float32Array(count), new Float32Array(count), new Float32Array(count)]; // which way each link lies, level, radians; how fast that comes round; and which way it was to lie
   let drawn = false; // he was drawn the picture before
   const tall = new Float32Array(count); // how high his clips have each, evened
   const over = new Float32Array(count); // how far one is to be raised by what it lies across...
@@ -300,12 +300,15 @@ export function createSerpent(model: CreatureModel, spec: MotionSerpent, idle: M
             const [held, borneBy] = SERPENT.follows;
             const lies = held + (borneBy - held) * Math.min(1, up[i + 1] / (SERPENT.steps.high[1] * height));
             const quick = lies + (SERPENT.lashes - lies) * whips;
-            const off = wrap(heads[i] - yaw - to);
-            const by = (rounds[i] + quick * off) * dt;
+            const goes = Math.min(SERPENT.bends, Math.max(-SERPENT.bends, wrap(to - aims[i] + yaw) / dt)); // (it goes along with a way that comes round, and does not lag behind it)
+            const off = wrap(heads[i] - yaw - to + goes * dt);
+            const gains = rounds[i] - goes;
+            const by = (gains + quick * off) * dt;
             const e = Math.exp(-quick * dt);
             heads[i] = to + (off + by) * e;
-            rounds[i] = (rounds[i] - quick * by) * e;
+            rounds[i] = goes + (gains - quick * by) * e;
           }
+          aims[i] = to;
           [vx, vz] = [Math.sin(heads[i]) * flat, Math.cos(heads[i]) * flat];
         }
         // round about the upright first, and then up or down by the least: his belly stays under him, however far round it is
