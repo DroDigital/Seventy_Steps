@@ -7,6 +7,7 @@ import { strike } from '../src/systems/combat';
 import { bodyOf } from '../src/systems/creatures';
 import { fightAction } from '../src/systems/fightActions';
 import { createWorldGame } from '../src/systems/game';
+import { givenShare } from '../src/systems/measure';
 import { setSanity } from '../src/systems/sanity';
 import { AZATHOTH_SIGNATURE, noise } from '../src/systems/signatures/azathoth';
 import { rootsOf } from '../src/systems/signatures/shub';
@@ -30,8 +31,9 @@ describe('the outer gods (spec §3E)', () => {
     expect(roots).toHaveLength(SHUB.roots);
     const h = g.ecs.c.health.get(boss)!;
     let hp = h.hp;
+    const counts = 100 * givenShare(g, boss); // (what 100 comes to from one with no levels at all: systems/measure.ts)
     strike(g, g.player.id, boss, blow(100));
-    expect(hp - h.hp).toBeCloseTo(100 * SHUB.shielded, 0);
+    expect(Math.abs(hp - h.hp - counts * SHUB.shielded)).toBeLessThanOrEqual(1);
     steps(g, SHUB.every);
     const young = fight.minions.filter((m) => g.ecs.c.model.get(m) === 'creature:thousand_young');
     expect(young.length).toBe(Math.min(SHUB.roots, SHUB.young, BOSS.summonCap)); // (round 100: the fight holds three at most, so the fourth root's birth waits)
@@ -43,7 +45,7 @@ describe('the outer gods (spec §3E)', () => {
     setSanity(g, 100); // the Young's auras have worn at the mind, which would sharpen the blow
     hp = h.hp;
     strike(g, g.player.id, boss, blow(100));
-    expect(hp - h.hp).toBe(100);
+    expect(hp - h.hp).toBe(Math.round(counts));
   });
 
   it("Yog-Sothoth's spheres are gates, and its arena leaps between them", () => {
@@ -120,7 +122,7 @@ describe('the outer gods (spec §3E)', () => {
     expect(h.max).toBe(getEntity('azathoth')!.stats.hp);
     expect([h.floor, h.ward]).toEqual([undefined, undefined]); // not invulnerable
     setSanity(g, 100); // (a mind at its edge would sharpen the blow)
-    strike(g, g.player.id, boss, blow((h.max * 2) / 3));
+    strike(g, g.player.id, boss, blow((h.max * 2) / 3 / givenShare(g, boss)));
     expect(h.hp).toBe(h.max / 3);
     const deaths = record(g, 'Died');
     const titles = record(g, 'Title');

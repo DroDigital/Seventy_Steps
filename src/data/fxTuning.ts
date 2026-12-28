@@ -34,7 +34,7 @@ export const ECHO_FX = {
 export const NEAR_FADE = { gone: 0.35, from: 1.25, flat: 0.6 } as const;
 
 export const IMPACT = {
-  weight: { base: 0.5, damage: 0.35, full: 50, heavy: 0.2, stagger: 0.1, riposte: 0.25, kill: 0.3, most: 1.4 }, // a blow's weight: where it starts, what its damage adds (up to `full` of it), what each kind of blow adds; never past `most`
+  weight: { base: 0.5, damage: 0.35, full: 50, heavy: 0.2, stagger: 0.1, riposte: 0.25, kill: 0.3, keen: 0.25, most: 1.4 }, // a blow's weight: where it starts, what its damage adds (up to `full` of it), what each kind of blow adds; never past `most`
   big: 0.9, // metres of body radius from which a foe is big: a kill of one booms
   sparks: [6, 18] as const, // fewest and most sparks a blow throws, by its weight
   chunks: [2, 7] as const, // and the ichor it flings

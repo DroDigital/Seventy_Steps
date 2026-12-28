@@ -19,6 +19,8 @@ import { moveDef } from '../systems/actions';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { creatureOf, MODEL_PREFIX } from '../systems/creatures';
+import { layReady } from './errandCarveAhead';
+import { createErrandGlow, layErrand } from './errandFigures';
 import { buildFigure, type Figure } from './figures';
 import { sendForSheet } from './figureSheet';
 import { frameReady } from './gateFrameAhead';
@@ -171,6 +173,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, renderer?: THREE.W
     for (const [id, model] of g.ecs.c.model) {
       if (views.has(id) || model.startsWith(MODEL_PREFIX) || model.startsWith(FX_PREFIX) || model === SHRINE_MODEL || PAPER_MODELS.has(model) || TOME_MODELS.has(model)) continue; // roster creatures: creatureViews; bolts, pools and props: fightViews; Elder Signs: signViews; notes: paperViews
       if (model.startsWith(GATE_PREFIX) && !gateNear(id, model.slice(GATE_PREFIX.length))) continue;
+      if (model.startsWith('errand:') && !layReady(model.slice(7))) continue; // (asked for as its place comes near, a hundred metres off, and laid down when it is made: errandCarveAhead.ts)
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') {
         castParts(figure, id === g.player.id);
@@ -178,6 +181,10 @@ export function createActorViews(scene: THREE.Scene, g: Game, renderer?: THREE.W
       }
       const uncast = figure.rig === 'humanoid' && figure.skin ? castSkin(figure.skin, () => figure.root.visible, id === g.player.id) : undefined;
       scene.add(figure.root);
+      if (model.startsWith('errand:')) { // it lies as the ground does there, turned to whoever comes
+        const [at, me] = [g.ecs.c.transform.get(id), g.ecs.c.transform.get(g.player.id)];
+        if (at && me) layErrand(figure, at.pos, at.yaw, me.pos, g.world.ground);
+      }
       // One who is on the knee as they are first drawn is down already (2026-12-25: a new game's investigator is set kneeling before he has a figure, and got down on it as the picture opened).
       views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast });
     }
@@ -200,6 +207,11 @@ export function createActorViews(scene: THREE.Scene, g: Game, renderer?: THREE.W
       const { x, z } = figure.root.position;
       if (figure.skin?.model && figure.root.visible && Math.hypot(x - me.x, z - me.z) < SHEETS.about) sendForSheet(renderer, figure.skin.model);
     }
+  }
+
+  const errandGlow = createErrandGlow(scene);
+  function* shown(): Generator<Figure> {
+    for (const v of views.values()) yield v.figure;
   }
 
   let sheltered = false;
@@ -410,6 +422,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, renderer?: THREE.W
       swingEdge = null;
       for (const [id, v] of views) draw(id, v, alpha, time);
       sendForPictures();
+      errandGlow.update(shown(), time, g.ecs.c.transform.get(g.player.id)?.pos);
       tracer.visible = time < tracerUntil;
     },
   };

@@ -38,6 +38,7 @@ const lanternPos = new THREE.Vector3();
 export const worldUniforms = {
   uTime: { value: 0 },
   uHurried: { value: 0 }, // the night hurried on by a vigil's place (systems/clock.ts NIGHT): the windows follow (paneLife.ts)
+  uShutIn: { value: new THREE.Vector4(-1, 0, 0, 0) }, // which of the shut in the investigator is before, and how they stand behind their curtains (shutPane.ts; render/shutInLife.ts)
   uRes: { value: new THREE.Vector2(1, 1) },
   uSnap: { value: 0 },
   uAffine: { value: 0 },

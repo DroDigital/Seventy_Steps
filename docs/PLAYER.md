@@ -1,6 +1,6 @@
 # The investigator: body, motion, and what he carries
 
-Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, and a twenty-fourth the weapon hangs on in his hand, moved by 125 clips made in Python from keyed poses and fifteen CC0
+Rebuilt on 2026-12-22 (docs/DECISIONS.md). He is one skinned body on a frame of twenty-three joints, and a twenty-fourth the weapon hangs on in his hand, moved by 126 clips made in Python from keyed poses and fifteen CC0
 performances, with his coat, scarf, hat and lantern moving of themselves and his boots standing where they are set down. Nothing in `src/data/player/` or `public/people/investigator.s7m` is edited by hand.
 
 To look at him: `npm run dev`, then `/tools/people/review.html?live&ids=investigator` (any move, gait, weapon and view), or `?arena&debug` in the game.
@@ -96,12 +96,13 @@ At run time two poses are never blended joint by joint where an arm is concerned
 
 - `<weapon>.<move>` for everything he does with his whole body, the roll and the shot too, since he begins it and ends it on guard with the weapon he has;
 - `drink`, `inject`: done as he walks on. The game takes the ribs, the head and the arm that does it, and leaves the rest to his stride;
+- `knock` (2026-12-28, `items.py`): at a lit door (docs/SIDE_QUESTS.md), and laid over his stride as those two are. His free hand comes up before his face and raps three times from the wrist, each let spring back, then waits by the wood while he bends his head to listen. Its marks `rap0`, `rap1`, `rap2` are the move's `raps` (`src/data/moves.ts`), on which the sound is played; `DOOR` in `items.py`, 0.56 m, is how far before his feet the wood is, and must be `SHUT_IN.arm` in `src/data/lifeTuning.ts`; `KNUCKLES` is the place of his closed left hand that meets it (measured on the skin: his foremost knuckle is within half a centimetre of the leaf at each rap);
 - `<weapon>.reload`: done as he walks on too, but with both arms (`both`): see below;
 - `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`);
 - the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
 
 A clip is a rotation for each joint, and the pelvis's place, on every 60 Hz frame of its move (a loop is kept at a coarser step). Its `marks` name the frames the game acts on: `hit0`, `hit1`, `item`, `shot`, `volley`,
-`parry0`, `parry1`. If the data moves later, `playerClips.clipTime` carries the clip through them, so the blade is still where the blow lands; but bake again, so that the timing is meant.
+`parry0`, `parry1`, `rap0` to `rap2`. If the data moves later, `playerClips.clipTime` carries the clip through them, so the blade is still where the blow lands; but bake again, so that the timing is meant.
 
 A blow is counted by the simulation as soon as its sweep (`hit.radius`, as broad as a man) comes near a foe, which is a frame or two before the blade is there, and stops them both. `src/render/blowLands.ts` draws the clip on into that stop to
 the frame the weapon's line comes to the one struck, and holds it there till the simulation has caught up. So key `hit0` for where the blade enters, not for the frame a foe is first counted.

@@ -7,7 +7,7 @@
 
 import { createRng, type Rng } from '../core/rng';
 import { houseLookOf, type HouseLook } from '../data/houseLooks';
-import { houseAddons, type HouseAddons } from '../world/houseAddons';
+import { houseAddons, houseHalf, type HouseAddons } from '../world/houseAddons';
 import type { Prop } from '../world/props';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { roofAt, type Profile } from './houseRoof';
@@ -97,9 +97,8 @@ export function houseShape(p: Prop, c: Rgb, region?: string): HouseShape & { ton
   const look = houseLookOf(region);
   const extra = createRng(p.seed * 13 + 5); // what a realm adds draws from its own stream, so a house without it is as it was
   const style = p.style ?? 'clapboard';
-  const { w, d } = p;
   const h = style === 'hovel' ? Math.min(p.h, 3.4) : style === 'brick' ? p.h + 1.5 : p.h;
-  const [wx, wd] = style === 'hovel' ? [w * 0.75, d * 0.75] : [w, d];
+  const [wx, wd] = houseHalf(p);
   const top = 0.4 + h; // the eaves
   const tone0 = scaleRgb(mixRgb(BASE.bone, BASE.seaGrey, 0.25 + 0.35 * rng()), 1.25);
   const tone = style === 'clapboard' || style === 'hovel' ? scaleRgb(mixRgb(pick(rng, look.paints), tone0, 0.35), 1.2) : tone0; // each house its own paint (round 35)

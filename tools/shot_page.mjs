@@ -15,6 +15,7 @@
  *     can see) before it is drawn: 4;
  *   - `--near N`: the land made N chunks about the eye (the game's own is 2, five square; 1 is three square: enough for a
  *     room or a court seen from inside, and fewer triangles in each drawn frame; the far land is then missing);
+ *   - `--lang de` (or `fr`, `es`): the game in that language, as a first launch in a browser set to it is;
  *   - `--quick` is `--near 1 --settle 2`, for pictures taken while a thing is being built;
  *   - `SHOT_LAPS=1` says how far into the run each stage ended.
  *
@@ -27,7 +28,7 @@
  */
 
 /** The flags read here that take a value: a tool leaves them and their values out of its own list. */
-export const PAGE_FLAGS = ['--near', '--settle'];
+export const PAGE_FLAGS = ['--near', '--settle', '--lang'];
 
 const DRAWN = 4; // frames drawn before a picture: the first compiles what is new to the view, the rest bring the shadow maps and the mirrored passes up to it
 
@@ -35,11 +36,11 @@ const began = Date.now();
 /** With `SHOT_LAPS=1`, says how far into the run a stage ended (where a slow run's time went). */
 export const lap = (stage) => { if (process.env.SHOT_LAPS) console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${stage}`); };
 
-/** What the command line asks of the page: how near the land is made and how long a view settles. */
+/** What the command line asks of the page: how near the land is made, how long a view settles, and the language. */
 export function pageOptions(args) {
   const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
   const quick = args.includes('--quick');
-  return { near: Number(flag('--near', quick ? '1' : '2')), settle: Number(flag('--settle', quick ? '2' : '4')) * 1000 };
+  return { near: Number(flag('--near', quick ? '1' : '2')), settle: Number(flag('--settle', quick ? '2' : '4')) * 1000, lang: flag('--lang', '') };
 }
 
 /** The game goes on, drawing nothing (true), or draws again (false). */
@@ -85,19 +86,19 @@ async function roomy() {
   }
 }
 
-async function open(base, { near = 2, errors = false }) {
+async function open(base, { near = 2, errors = false, lang = '' }) {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
   try {
-    return await begin(browser, base, near, errors);
+    return await begin(browser, base, near, errors, lang);
   } catch (e) {
     await browser.close().catch(() => {});
     throw e;
   }
 }
 
-async function begin(browser, base, near, errors) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+async function begin(browser, base, near, errors, lang) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...(lang && { locale: lang }) }); // (nothing is kept in it yet, so the game takes the browser's language: ui/shell.ts)
   page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 300)));
   if (errors) page.on('console', (m) => { if (m.type() === 'error' || /Shader Error|WebGLProgram/.test(m.text())) console.log('console', m.text().slice(0, 600)); });
   await page.goto(`${base}/?fresh&debug`);
@@ -132,11 +133,8 @@ async function lookEased(page) {
   }
 }
 
-/**
- * A view made ready for its picture: blind until the chunks about the eye are made and the view has eased in for `ms`, the
- * interface hidden, then drawn. `gain` multiplies the finished picture. Call `blind(page, true)` before the eye is moved again.
- */
-export async function settle(page, ms, gain = 1) {
+/** Blind until the chunks about the investigator are made and the realm's look has eased in. */
+export async function made(page) {
   await blind(page, true);
   for (let i = 0; i < 1200; i++) { // (five minutes at most)
     if (await page.evaluate(() => window.world.pending === 0).catch(() => false)) break;
@@ -144,6 +142,14 @@ export async function settle(page, ms, gain = 1) {
   }
   lap('chunks made');
   await lookEased(page);
+}
+
+/**
+ * A view made ready for its picture: blind until the chunks about the eye are made and the view has eased in for `ms`, the
+ * interface hidden, then drawn. `gain` multiplies the finished picture. Call `blind(page, true)` before the eye is moved again.
+ */
+export async function settle(page, ms, gain = 1) {
+  await made(page);
   await page.evaluate((g) => {
     document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden'));
     if (g !== 1) document.querySelectorAll('canvas').forEach((c) => (c.style.filter = `brightness(${g})`));

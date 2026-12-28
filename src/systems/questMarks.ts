@@ -4,8 +4,8 @@
  * so a new investigator knows whom to seek out. Pure: no Three.js.
  */
 
-import { NPCS } from '../data/npcs';
 import { QUESTS } from '../data/quests';
+import { SPEAKERS } from '../data/speakers';
 import type { Game } from './components';
 import { topicOf } from './npcs';
 import { isDone, stageOf, UNSTARTED } from './quests';
@@ -21,7 +21,7 @@ export function questMarks(g: Game): Map<string, Mark> {
     const goal = QUESTS[id]?.stages[stage]?.goal;
     if ((goal?.kind === 'talk' || goal?.kind === 'give') && !isDone(g, id)) out.set(goal.npc, 'answer');
   }
-  for (const n of NPCS) {
+  for (const n of SPEAKERS) {
     if (out.has(n.id)) continue;
     const q = topicOf(g, n).starts;
     const def = q ? QUESTS[q] : undefined;

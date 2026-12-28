@@ -35,7 +35,7 @@ export const CREDITS: readonly CreditBlock[] = [
     heading: 'TOOLS',
     quiet: true,
     lines: [
-      'the voices of the people and the horrors are synthesised voices, made with ElevenLabs (Eleven v4)',
+      'the voices of the people and the horrors are synthesised voices, made with ElevenLabs (Eleven v4 and its Voice Design)',
       'the fifteen tracks of the realms and the forty-eight boss themes were made with Suno',
       'the code was written with the help of Claude Code, from Anthropic; the text and dialogue with the help of Claude',
       'the pictures of the creatures were made with image-generation tools (ChatGPT, ElevenLabs), with frames the author drew afterwards',

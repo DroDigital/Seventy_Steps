@@ -35,6 +35,7 @@ function breach(g: Game, gate: GatePlace, id: MountId, speed: number): void {
   if (id === 'automobile') setAutomobileEntitlement(g, true);
   const [a, b] = [near(gate, 1.5, 0), near(gate, 0.3, 0)];
   goTo(g, a.x, a.z);
+  Object.assign(g.player.levels, { vigour: 15, might: 14 }); // the realm beyond is within their strength: the gate does not hold them to say it is not (tests/guidance.test.ts)
   run(g, 1);
   Object.assign(g.player.mount, { selected: id, active: id, speed });
   const tr = g.ecs.c.transform.get(g.player.id)!;

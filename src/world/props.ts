@@ -16,7 +16,7 @@ import { MODEL_INFO } from '../data/models/index';
 import { SCENE_SOLIDS } from '../data/sceneKits';
 import { SET_KITS } from '../data/setKits';
 import { colliderBounds, type Collider } from './colliders';
-import { houseSolids } from './houseAddons';
+import { houseHalf, houseSolids } from './houseAddons';
 import { landmarkSolids } from './landmarkSolids';
 import { LANTERN_MODELS } from './lanternModels';
 import { surface } from './terrain';
@@ -35,6 +35,8 @@ export interface Prop {
   seed: number;
   style?: HouseStyle; // houses: how they are built
   noWing?: boolean; // a house whose wing would shut a yard in: it has none (round 110: sealWings.ts)
+  tread?: true; // the stone before its door has a lower one before it, for the land falls away there (houseAddons.ts `TREAD`; only a shut-in's)
+  shutIn?: string; // who has shut themselves up in this house (2026-12-27; data/shutIns.ts): its front is theirs (shutInHouse.ts)
   civic?: Civic; // a town's named building (2026-11-28, world/civics.ts): what a house carries besides, or how a steeple stands
   form?: string; // flora: a specific form of the library (render/floraKit.ts), instead of the realm's weighted draw
   tint?: readonly [number, number, number]; // flora: optional bark/foliage colour lean (burned, blasted, wet)
@@ -266,5 +268,6 @@ export function propCollider(p: Prop): Collider | null {
   }
   const depth = p.set?.id === 'work_wall' && p.set.v === 1 ? 1.34 : WALL_FOOT[p.set?.id ?? ''] ?? 1;
   const below = Math.max(0.5, p.set?.drop ?? 0);
-  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...marks };
+  const [hx, hz] = p.kind === 'house' ? houseHalf(p) : [p.w, p.d * depth];
+  return { kind: 'obox', x: p.x, z: p.z, hx, hz, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...marks };
 }

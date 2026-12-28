@@ -4,7 +4,7 @@
  * land brings more of them to one fight than its measure, and none is left empty for it.
  */
 import { describe, expect, it } from 'vitest';
-import { CROWD, crowdMost, crowdWeight } from '../src/data/crowdTuning';
+import { CROWD, crowdMost, crowdWeight, guardMost } from '../src/data/crowdTuning';
 import { DUNGEONS, type DungeonDef } from '../src/data/dungeons';
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
@@ -78,11 +78,22 @@ describe("the dungeons' rooms (what stands in them and what lies in wait)", () =
 describe('the open land and its places', () => {
   const plans = REGIONS.map((region) => ({ region, posts: [...regionPlan(region).spawns.values()].flat() }));
 
-  it("a place's own guard is no heavier than its region's measure", () => {
+  it("a place's own guard is no heavier than a guard's measure, which is less than its region's (2026-12-27)", () => {
+    for (const { region } of plans) expect(guardMost(region.id), region.id).toBeLessThan(crowdMost(region.id));
     for (const { region, posts } of plans) {
       const guards = new Map<string, string[]>();
       for (const s of posts) if (s.id.startsWith('poi:')) guards.set(s.id.split(':')[1], [...(guards.get(s.id.split(':')[1]) ?? []), s.entity]);
-      for (const [place, ids] of guards) expect(weigh(ids), `${region.id}, ${place}: ${ids.join(', ')}`).toBeLessThanOrEqual(crowdMost(region.id));
+      for (const [place, ids] of guards) expect(weigh(ids), `${region.id}, ${place}: ${ids.join(', ')}`).toBeLessThanOrEqual(guardMost(region.id));
+    }
+  });
+
+  it('nor does any post of the land\'s come to help it', () => {
+    for (const { region, posts } of plans) {
+      for (const s of posts.filter((o) => o.id.startsWith('poi:'))) {
+        const about = posts.filter((o) => Math.hypot(o.at.x - s.at.x, o.at.z - s.at.z) <= CROWD.reach);
+        const own = about.filter((o) => !ofTheLand(o));
+        expect(weigh(about.map((o) => o.entity)), `${region.id}, about ${s.id}: ${about.map((o) => o.id).join(', ')}`).toBeLessThanOrEqual(Math.max(guardMost(region.id), weigh(own.map((o) => o.entity))));
+      }
     }
   });
 
@@ -102,7 +113,7 @@ describe('the open land and its places', () => {
       const guards = posts.filter((s) => s.id.startsWith('poi:'));
       for (const s of guards) {
         const about = guards.filter((o) => Math.hypot(o.at.x - s.at.x, o.at.z - s.at.z) <= CROWD.wide);
-        expect(weigh(about.map((o) => o.entity)), `${region.id}, about ${s.id}: ${about.map((o) => o.id).join(', ')}`).toBeLessThanOrEqual(crowdMost(region.id) * CROWD.wider);
+        expect(weigh(about.map((o) => o.entity)), `${region.id}, about ${s.id}: ${about.map((o) => o.id).join(', ')}`).toBeLessThanOrEqual(guardMost(region.id) * CROWD.wider);
       }
     }
   });
@@ -130,6 +141,11 @@ describe('thinLand', () => {
   it('counts a swarm half and a greater creature twice', () => {
     expect(left(some(7, 'rat_swarm'))).toHaveLength(6);
     expect(left(some(3, 'mi_go'))).toEqual(['p:hub:0']);
+  });
+
+  it("counts about a place's guard by the guard's own measure, less than the land's", () => {
+    expect(left([...some(2, 'ghoul'), post('poi:den:0', 'ghoul', 3), post('poi:den:1', 'ghoul', 4)])).toEqual(['poi:den:0', 'poi:den:1']);
+    expect(left([...some(2, 'ghoul'), post('poi:den:0', 'ghoul', 3)])).toEqual(['p:hub:0', 'poi:den:0']);
   });
 
   it("leaves a place's guard as it stands, wherever it comes in the list, and the land gives way to it", () => {
