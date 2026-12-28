@@ -10,7 +10,7 @@
 
 import { DRAGS } from '../../data/motion/motionTuning';
 import type { MotionTrail } from '../../data/motion/motionTypes';
-import { lyingOf, pointed, POINTS, type Turn } from './lying';
+import { led, lyingOf, pointed, POINTS, type Turn } from './lying';
 import type { CreatureModel } from './modelFormat';
 
 /** The ways the bones of one body that drag lie, by bone. */
@@ -31,13 +31,14 @@ export interface Dragged {
   own: Float32Array; // which way it was asked to lie, from the way its body faces...
   free: Float32Array; // ...how far it was let go for that, 0 to 1...
   most: Float32Array; // ...and how far from there its end might be left, metres
+  out: Float32Array; // how far round it is let out of a fold too tight for it, radians
 }
 
 export function draggedOf(model: CreatureModel, { bones, lifts }: MotionTrail, limp: boolean): Dragged {
   const { on, up, dir, long, over } = lyingOf(model, bones);
   const n = on.length;
-  const [x, z, bent, goes, by, own, free, most] = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Float32Array(n));
-  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, most };
+  const [x, z, bent, goes, by, own, free, most, out] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new Float32Array(n));
+  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, most, out };
 }
 
 const TURN = Math.PI * 2;
@@ -57,11 +58,20 @@ function bends(a: number): number {
 }
 
 /**
+ * How far to either side of the way (rx, ry, rz) that a link rests on what bears it may lie one that goes `up` and is `flat` long over the
+ * ground, for the two to be bent on each other no further than `DRAGS.folds`: radians, seen from above.
+ */
+function apart(rx: number, ry: number, rz: number, up: number, flat: number): number {
+  const cos = (Math.cos(DRAGS.folds) - ry * up) / Math.max(1e-6, Math.hypot(rx, rz) * flat);
+  return Math.acos(Math.min(1, Math.max(-1, cos)));
+}
+
+/**
  * How far round about the upright bone `i` is to be turned from how it would be drawn (`now`, in the world) for the ground to have held it.
- * `asked`: how its clip and what bears it turn it, before it swung; (x, y, z): its joint; `floor`: how high the ground is; `yaw`: the way the
+ * `asked`: how its clip and what bears it turn it, before it swung; `on`: how what bears it is turned; (x, y, z): its joint; `floor`: how high the ground is; `yaw`: the way the
  * body faces; `scale`: its size; `dt`: the seconds since it was last drawn (less than nought: it was not); `strikes`: it is in the midst of a blow.
  */
-export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, x: number, y: number, z: number, floor: number, yaw: number, scale: number, dt: number, strikes: boolean): number {
+export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn, x: number, y: number, z: number, floor: number, yaw: number, scale: number, dt: number, strikes: boolean): number {
   const long = d.long[i] * scale;
   pointed(now, d.dir, i * 3);
   const [vx, vy, vz] = [POINTS.x, POINTS.y, POINTS.z];
@@ -88,6 +98,7 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, x: number
     d.own[i] = own;
     d.free[i] = 0;
     d.most[i] = 0;
+    d.out[i] = 0;
     return 0;
   }
   const turns = dt > 0 && strikes && !d.limp ? Math.abs(wrap(own - d.own[i])) / dt : 0; // (its body moves it, and not the ground)
@@ -103,7 +114,11 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, x: number
   const creeps = (4 * DRAGS.creeps * d.tall * scale * dt) / Math.max(1e-5, most);
   const left = most > 1e-5 ? Math.min(1 / Math.sqrt(Math.sqrt(1 + creeps * pulled ** 4)), (0.9 * reach) / Math.max(1e-6, far)) : 0; // (never so far that it would turn over)
   [offX, offZ] = [offX * left, offZ * left];
-  const by = bends(wrap(Math.atan2(toX + offX - x, toZ + offZ - z) - to));
+  pointed(on, d.dir, i * 3);
+  const rests = Math.atan2(POINTS.x, POINTS.z);
+  const bent = wrap(to - rests); // (how far round it lies as it is from how it rests on what bears it: it is drawn so much less further that way)
+  const folds = d.limp ? Math.PI : apart(POINTS.x, POINTS.y, POINTS.z, vy, flat);
+  const by = Math.min(Math.max(0, folds - bent), Math.max(Math.min(0, -folds - bent), bends(wrap(Math.atan2(toX + offX - x, toZ + offZ - z) - to))));
   d.x[i] = x + Math.sin(to + by) * reach;
   d.z[i] = z + Math.cos(to + by) * reach;
   // it is drawn after that spot as a thing of some weight is: it neither starts nor stops at once
@@ -112,7 +127,48 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, x: number
   const fades = Math.exp(-DRAGS.follows * dt);
   d.bent[i] = by + (astray + run) * fades;
   d.goes[i] = (d.goes[i] - DRAGS.follows * run) * fades;
-  const heading = to + d.bent[i] + wrap(drawn - to) * (1 - Math.min(1, most / (DRAGS.gives * reach))); // (and in the air it swings)
+  let heading = to + d.bent[i] + wrap(drawn - to) * (1 - Math.min(1, most / (DRAGS.gives * reach))); // (and in the air it swings)
+  // what bears it may have been drawn round and it not: what lies there folded back too far for that is let out (the less, the nearer it is to straight back: it is not thrown over)
+  const back = wrap(heading - rests);
+  const past = Math.abs(back) - folds;
+  const out = past > 0 && asked === now ? -Math.sign(back) * past * lies * smooth(Math.PI - Math.abs(back)) : 0; // (what hangs loose has its own end to that: modelPose.ts)
+  d.out[i] += (out - d.out[i]) * (1 - Math.exp(-dt / DRAGS.opens));
+  heading += d.out[i];
   d.by[i] = wrap(heading - to + borne);
   return wrap(heading - drawn);
+}
+
+/** The turn (x, y, z, w) and then by `a` round about the world's upright. */
+export function aroundUp(a: number, x: number, y: number, z: number, w: number): [number, number, number, number] {
+  const [s, c] = [Math.sin(a / 2), Math.cos(a / 2)];
+  return [c * x + s * z, c * y + s * w, c * z - s * x, c * w - s * y];
+}
+
+/**
+ * Bone `i`, turned as `now` in the world and then drawn round by `round`, on what is turned as `on`: about its own length it is turned on that
+ * as it was, and not wrung. (Folded far back there is no telling how it is wrung, and it is only turned round: which is gone over to by and by.)
+ */
+export function drawnRound(d: Dragged, i: number, on: Turn, now: Turn, round: number): [number, number, number, number] {
+  const o = i * 3;
+  const turned = aroundUp(round, now[0], now[1], now[2], now[3]);
+  const [dx, dy, dz] = [d.dir[o], d.dir[o + 1], d.dir[o + 2]];
+  const [px, py, pz, pw] = on;
+  const [x, y, z, w] = now;
+  const about = (pw * x - px * w - py * z + pz * y) * dx + (pw * y + px * z - py * w - pz * x) * dy + (pw * z - px * y + py * x - pz * w) * dz;
+  const own = pw * w + px * x + py * y + pz * z;
+  const n = Math.hypot(about, own) || 1;
+  const [tx, ty, tz, tw] = [(about / n) * dx, (about / n) * dy, (about / n) * dz, own / n];
+  pointed(on, d.dir, o);
+  const [rx, ry, rz] = [POINTS.x, POINTS.y, POINTS.z];
+  pointed(turned, d.dir, o);
+  const kept = smooth((rx * POINTS.x + ry * POINTS.y + rz * POINTS.z + DRAGS.wrings) / DRAGS.wrings);
+  const held = kept && led([
+    pw * tx + px * tw + py * tz - pz * ty, pw * ty - px * tz + py * tw + pz * tx, pw * tz + px * ty - py * tx + pz * tw, pw * tw - px * tx - py * ty - pz * tz,
+  ], d.dir, o, POINTS.x, POINTS.y, POINTS.z);
+  if (!held) return turned;
+  const same = held[0] * turned[0] + held[1] * turned[1] + held[2] * turned[2] + held[3] * turned[3] < 0 ? -kept : kept;
+  for (const c of [0, 1, 2, 3]) turned[c] = turned[c] * (1 - kept) + held[c] * same;
+  const long = Math.hypot(turned[0], turned[1], turned[2], turned[3]) || 1;
+  for (const c of [0, 1, 2, 3]) turned[c] /= long;
+  return turned;
 }

@@ -10,8 +10,8 @@ import type { MotionTrail } from '../../data/motion/motionTypes';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
 import { SKIN_BONE } from '../shaders/skin';
-import { dragged, draggedOf, type Dragged } from './dragged';
-import { laid, lyingOf, type Lying } from './lying';
+import { aroundUp, dragged, draggedOf, drawnRound, type Dragged } from './dragged';
+import { laid, lyingOf, type Lying, type Turn } from './lying';
 import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
 import { MORPHS_MOST, morphNames } from './modelMorphs';
 
@@ -232,8 +232,10 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
     let round = 0;
     if (drags?.on[i]) {
       const swings = isChain(model, i);
-      round = dragged(drags, i, swings ? [cqx, cqy, cqz, cqw] : [qx, qy, qz, qw], [qx, qy, qz, qw], wp[t], wp[t + 1], wp[t + 2], place.y, place.yaw, s0, chains!.live ? dt : -1, !!pose.strikes);
-      if (round) [qx, qy, qz, qw] = aroundUp(round, qx, qy, qz, qw);
+      const on: Turn = p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]];
+      const now: Turn = [qx, qy, qz, qw];
+      round = dragged(drags, i, swings ? [cqx, cqy, cqz, cqw] : now, now, on, wp[t], wp[t + 1], wp[t + 2], place.y, place.yaw, s0, chains!.live ? dt : -1, !!pose.strikes);
+      if (round) [qx, qy, qz, qw] = swings ? aroundUp(round, qx, qy, qz, qw) : drawnRound(drags, i, on, now, round);
       if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
     }
     if (chains && isChain(model, i) && (round || (lying?.on[i] && lying.kept[i]))) rest(model, i, chainAt - 1, chains, qx, qy, qz, qw, wp, s0, !!round || lying!.kept[i] > 1);
@@ -244,12 +246,6 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   }
   if (chains && model.drapes.length) drapeBones(model, s, out, at, place, chains.drape, dt, time, chains.phase);
   if (chains) chains.live = true;
-}
-
-/** The turn (x, y, z, w) and then by `a` round about the world's upright. */
-function aroundUp(a: number, x: number, y: number, z: number, w: number): [number, number, number, number] {
-  const [s, c] = [Math.sin(a / 2), Math.cos(a / 2)];
-  return [c * x + s * z, c * y + s * w, c * z - s * x, c * w - s * y];
 }
 
 /** A chain's bone that lies on the ground (`lies`), or is bent no further, turned as `q` in the world: its tip is there, and what drove it on is spent. */

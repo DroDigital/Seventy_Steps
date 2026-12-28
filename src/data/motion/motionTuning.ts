@@ -259,6 +259,9 @@ export const LIES = {
 export const DRAGS = {
   gives: 0.75, // of a link's length: how far its far end may be left behind where it would lie
   bends: 0.9, // radians: and the furthest it is bent for that at one joint
+  folds: 1.45, // and with all else that bends it there
+  wrings: 0.95, // the cosine of how nearly straight back it is folded where there is no telling how it is wrung; bent square it is not wrung at all
+  opens: 0.05, // seconds in which one that is folded further than that, as what bears it is drawn round, is let out of it
   follows: 60, // a second: how soon it is drawn after where the ground has it
   creeps: 0.3, // of the body's height a second: how fast that end is drawn along as it is pulled that far; at half of it, a thirtieth as fast
   lifts: 0.025, // of the height: how far off the ground it is let go altogether
@@ -290,9 +293,9 @@ export const SERPENT = {
   soon: 0.7, // seconds before a blow strikes in which it is all done quicker
   takes: 0.22, // seconds what he was off the one way of lying is taken up in, going over to another
   follows: [45, 26] as const, // how quickly a link comes round to the way it is to lie, radians a second: on the ground, and as it is lifted over that...
-  bends: 9, // radians a second at the most of its way's own coming round that it goes along with at once: what leaps further is followed
-  mends: 0.55, // ...how much of what the links before it have left it off his track it makes good at once...
   lashes: 120, // ...and one that a blow whips
+  bends: 9, // radians a second at the most of its way's own coming round that it goes along with at once: what leaps further is followed
+  mends: 0.55, // how much of what the links before it have left it off his track a link makes good at once
   whips: { takes: [0.03, 0.12, 0.15, 0.3] } as const, // seconds in which a lash takes him up as it strikes, and otherwise; how many before it strikes that is quick, and over how many more it is less so
   joins: [0.35, 0.4] as const, // how much of what such a one is off the place its blow has it at each link of it makes good, and no more than this of its own length
   folds: [1.7, 0.15] as const, // radians two links of his are bent on each other at the most, or this much more than they are where he lies in his coil

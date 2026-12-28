@@ -107,11 +107,16 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   const qy = pw * ly - px * lz + py * lw + pz * lx;
   const qz = pw * lz + px * ly - py * lx + pz * lw;
   const qw = pw * lw - px * lx - py * ly - pz * lz;
+  return led([qx, qy, qz, qw], dir, o, x, y, z) ?? free;
+}
+
+/** The turn (qx, qy, qz, qw), and from there the least that brings what lies along `dir` at `o` to point the way (x, y, z). Null: that is straight back, and there is no least turn. */
+export function led([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number, x: number, y: number, z: number): Turn | null {
   pointed([qx, qy, qz, qw], dir, o);
   const [ax, ay, az] = [V.x, V.y, V.z];
   let [rx, ry, rz, rw] = [ay * z - az * y, az * x - ax * z, ax * y - ay * x, 1 + ax * x + ay * y + az * z];
   const n = Math.hypot(rx, ry, rz, rw);
-  if (n < 1e-3) return free; // (it points straight back from where it was: there is no least turn)
+  if (n < 1e-3) return null;
   [rx, ry, rz, rw] = [rx / n, ry / n, rz / n, rw / n];
   TURNED[0] = rw * qx + rx * qw + ry * qz - rz * qy;
   TURNED[1] = rw * qy - rx * qz + ry * qw + rz * qx;
