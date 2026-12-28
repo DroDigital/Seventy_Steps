@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """2026-12-28, the revolver's shot from nothing up (docs/SOUND.md, docs/IMPACT.md section 6; asked: "dramatically improve the sound design in any/every
 way of hits and blows, also the revolver"): public/audio/sfx/gun_crack*, gun_body* and gun_<place>* (its tail on a moor, among trees, in a street, a
-room, a cellar, a cave).
+room, a cellar, a cave), and silver_sear* (a silver round burning in what silver hurts).
 
     python3 -I tools/revolver_sounds.py <the Freesound recording 675641.mp3> [--measure] [--to <folder>] [name ...]
 
@@ -11,6 +11,7 @@ own roar in it but no crack: it was pressed flat on its way to the film, and sta
              moment before; the same wave off the ground some milliseconds on, duller; and the gas tearing out behind the ball;
   the body   the push in the chest: a low note falling from 150 to 50 Hz in a tenth of a second, under the recording's roar with a real shot's fall;
   the tail   crack and body heard back from the place: played through what each place would answer (`PLACES`), so every tail is this shot's own.
+The sear has no recording in it: steam torn off wet meat by hot metal, a hiss that closes as it cools, unsteady, with the fat spitting in it.
 Mono MP3 at 44.1 kHz, 96 kbps, its peak at -1.4 dBFS. Run `python3 tools/audio_levels.py` after it. The small iron (the cock, the rounds, the
 cases) is tools/impact_sounds.py.
 """
@@ -27,6 +28,7 @@ SHOTS = (0.205, 4.141, 8.123)  # s: where the recording's three shots begin
 CRACKS = 5
 BODIES = 5
 TAILS = 3  # of each place
+SEARS = 3
 
 # What a place answers a shot with.
 #   first   its single answers: (after s, how loud, low-pass Hz): a wall, a hill
@@ -147,13 +149,46 @@ def tail(place: dict, dry: np.ndarray, rng) -> np.ndarray:
     return levelled(np.tanh(1.5 * y))
 
 
+def sear(rng) -> np.ndarray:
+    n = int(rng.uniform(0.66, 0.8) * RATE)
+    t = np.arange(n) / RATE
+    noise = rng.standard_normal(n)
+
+    def hue(lo: float, hi: float, loud: float, fall: float) -> np.ndarray:
+        y = high(low(noise, hi), lo)
+        return loud * y / y.std() * np.exp(-t / fall)
+
+    # the steam: its top goes first, as the metal cools
+    hiss = hue(3800, 9200, 0.5, 0.085) + hue(1900, 4600, 0.62, 0.17) + hue(700, 2000, 0.3, 0.11)
+    # it never stands still: it flutters some twenty times a second, the deeper the longer it goes on
+    flutter = np.interp(t, np.linspace(0, t[-1], int(26 * t[-1]) + 2), rng.uniform(-1, 1, int(26 * t[-1]) + 2))
+    hiss *= 1 + np.clip(0.25 + t, 0, 0.6) * flutter
+    # the fat: small spits by the hundred, thinning out, and a few fat ones among them
+    spits = np.zeros(n)
+    at = 0.004
+    while at < t[-1] - 0.03:
+        fat = rng.random() < 0.05
+        hz = rng.uniform(850, 1900) if fat else np.exp(rng.uniform(np.log(2100), np.log(6800)))
+        fall = rng.uniform(0.0025, 0.0045) if fat else rng.uniform(0.0004, 0.0016)
+        loud = (2.6 if fat else 1.5) * rng.lognormal(0, 0.55) * np.exp(-at / 0.34)
+        k = np.arange(int(8 * fall * RATE)) / RATE
+        a = int(at * RATE)
+        one = loud * np.sin(2 * np.pi * hz * k) * np.exp(-k / fall)
+        spits[a: a + len(one)] += one[: n - a]
+        at += rng.exponential(1 / (60 + 420 * np.exp(-at / 0.14)))
+    x = (hiss + spits) * np.clip(t / 0.006, 0, 1)
+    x = np.tanh(0.62 * high(low(x, 9000), 420))
+    end = int(0.22 * RATE)
+    x[-end:] *= np.cos(np.linspace(0, np.pi / 2, end)) ** 2
+    return levelled(x)
+
+
 def main() -> None:
     args = sys.argv[1:]
     measure = '--measure' in args
     to = args[args.index('--to') + 1] if '--to' in args else ROOT
     names = [a for i, a in enumerate(args) if i and not a.startswith('--') and args[i - 1] != '--to']
     x = load(args[0])
-    roars = [x[int((at + 0.02) * RATE): int((at + 0.8) * RATE)] for at in SHOTS]
 
     def done(name: str, y: np.ndarray) -> None:
         s = np.abs(np.fft.rfft(y)) ** 2
@@ -167,6 +202,12 @@ def main() -> None:
     def wanted(name: str) -> bool:
         return not names or name in names
 
+    if wanted('silver_sear'):
+        for k in range(SEARS):
+            done(f'silver_sear{k + 1}', sear(np.random.default_rng(79 + k)))
+    if names == ['silver_sear']:
+        return
+    roars = [x[int((at + 0.02) * RATE): int((at + 0.8) * RATE)] for at in SHOTS]
     cracks = [crack(np.random.default_rng(675 + k)) for k in range(CRACKS)]
     bodies = [body(roars[k % 3], np.random.default_rng(641 + k)) for k in range(BODIES)]
     for name, takes in (('gun_crack', cracks), ('gun_body', bodies)):

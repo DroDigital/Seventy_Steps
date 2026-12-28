@@ -84,6 +84,8 @@ export function joinCompanion(g: Game): boolean {
     flask: null,
     ammo: GUN.chamber,
     rounds: COOP.rounds,
+    silver: 0, // (silver is the investigator's own)
+    silvered: false,
     steady: 0,
     mended: 0,
     escape: 0,
@@ -95,6 +97,7 @@ export function joinCompanion(g: Game): boolean {
     rising: null,
     fogPass: null,
     gatePass: null,
+    knock: null,
     peace: null,
   };
   g.coop = { host, hostLock: g.lock, seat, lock: { target: null, unseen: 0 }, input: emptyInput(), downed: 0, away: 0, reviving: 0, aboard: false, cycle: false, cycled: false };

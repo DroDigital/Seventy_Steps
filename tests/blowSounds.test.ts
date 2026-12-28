@@ -89,6 +89,23 @@ describe('a landed blow (docs/IMPACT.md §6: render/audio/blows.ts)', () => {
     for (const outcome of ['dodged', 'blocked', 'parried', 'guardBreak'] as const) expect(blowLayers(blow({ outcome })), outcome).toEqual([]);
   });
 
+  it('a critical strike and silver have a sign of their own, on every matter, as loud whichever way the blow falls and on each of those struck at once', () => {
+    for (const matter of MATTERS) {
+      const plain = blowLayers(blow({ matter }));
+      const [keen, silver] = [blowLayers(blow({ matter, keen: true })), blowLayers(blow({ matter, striker: 'revolver', silver: true }))];
+      expect(plain.some((l) => l.whole), matter).toBe(false);
+      const sign = keen.filter((l) => l.whole);
+      expect(sets(sign), matter).toEqual(['chop', MATTER_VOICE[matter].also[0]]);
+      expect(sign[0]!.pitch, matter).toBeGreaterThan(plain[0]!.pitch * 1.15); // (it stands over the blow)
+      expect(sets(silver.filter((l) => l.whole)), matter).toEqual(['silverSear']);
+      for (const layers of [keen, silver]) {
+        const told = layers.filter((l) => l.whole);
+        for (let turn = 0; turn < TURNS.length; turn++) expect(turned(layers, matter, turn).filter((l) => l.whole), `${matter}, turn ${turn}`).toEqual(told);
+        for (const nth of [1, 2, 3]) expect(sets(crowded(layers, nth, MATTER_VOICE[matter].last).filter((l) => l.whole)), `${matter}, the ${nth + 1}th struck`).toEqual(sets(told));
+      }
+    }
+  });
+
   it('the part is the height it landed at', () => {
     expect([partAt(1.7, 1.8), partAt(1.1, 1.8), partAt(0.4, 1.8)]).toEqual(['head', 'trunk', 'limb']);
   });

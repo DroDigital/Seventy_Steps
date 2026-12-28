@@ -6,6 +6,7 @@ import { teleport } from '../src/systems/checkpoints';
 import { spawnCreature } from '../src/systems/creatures';
 import { allFogs } from '../src/systems/fogGates';
 import { createGame, createWorldGame } from '../src/systems/game';
+import { giveRounds } from '../src/systems/gun';
 import { changeInsight } from '../src/systems/insight';
 import { grant } from '../src/systems/relics';
 import { run } from './worldHelpers';
@@ -73,4 +74,12 @@ describe('the first hour: hints before it costs', () => {
     expect(watch(g)).toContain('transfer');
   });
 
+  it('silver is noticed as soon as any is carried, with lead still in the cylinder', () => {
+    const g = createWorldGame();
+    run(g, 5);
+    expect(watch(g)).not.toContain('silver');
+    giveRounds(g, 1, true);
+    expect([g.player.silver, g.player.silvered]).toEqual([1, false]);
+    expect(watch(g)).toContain('silver');
+  });
 });

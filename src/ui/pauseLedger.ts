@@ -46,6 +46,8 @@ export interface PauseLedger {
   laudanum: number;
   ammo: number;
   rounds: number;
+  silver: number;
+  silvered: boolean;
   level: number;
   echoes: number;
   canLevel: boolean;
@@ -82,6 +84,8 @@ export function readPauseLedger(g: Game): PauseLedger {
     laudanum: g.player.laudanum,
     ammo: g.player.ammo,
     rounds: g.player.rounds,
+    silver: g.player.silver,
+    silvered: g.player.silvered,
     level: levelsBought(g) + 1,
     echoes: g.player.echoes,
     canLevel: LEVEL_IDS.some((id) => canLevel(g, id)),
@@ -127,7 +131,8 @@ export function pauseDossier(stage: HTMLElement, g: Game): HTMLElement[] {
   };
   figureOf('reagent', `${d.reagent} / ${d.reagentMax}`, titled(t('hud.reagent')));
   figureOf('laudanum', String(d.laudanum), t('carry.laudanum'));
-  figureOf('rounds', `${d.ammo} / ${GUN.chamber}`, t('carry.spare', { n: d.rounds }));
+  const spares = { n: d.rounds, s: d.silver };
+  figureOf('rounds', `${d.ammo} / ${GUN.chamber}`, d.silvered ? t('carry.silvered', spares) : d.silver > 0 ? t('carry.spareSilver', spares) : t('carry.spare', { n: d.rounds }));
   figureOf('stone', String(d.stones), titled(t('sign.stonesLabel').replace(/^[^\p{L}]+/u, '')));
   figureOf('elder', String(d.level), titled(t('sign.level')));
   figureOf('insight', String(d.insight), titled(t('sign.insightLabel')));

@@ -129,7 +129,7 @@ export function createBlowAudio(g: Game, ear: ImpactEar): BlowAudio {
       if (!STRUCK.includes(e.outcome)) return false;
       const turn = nextTurn(turns, Math.random);
       turns = [turn, ...turns].slice(0, 2);
-      const layers = turned(blowLayers({ ...landed, striker, matter, part }), matter, turn);
+      const layers = turned(blowLayers({ ...landed, striker, matter, part, silver: e.silver }), matter, turn);
       const n = nth(e.attacker);
       const gain = e.attacker === g.player.id ? 1 : isPilot(g, e.attacker) ? BLOW_MIX.mate : BLOW_MIX.others;
       ear.lay(crowded(layers, n, MATTER_VOICE[matter].last), at, { gain, delay: late });

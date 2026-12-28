@@ -18,6 +18,7 @@ export interface Blow extends Landed {
   striker: Striker;
   matter: Matter;
   part: Part;
+  silver?: boolean; // a silver round, in what silver hurts
 }
 
 export interface BlowLayer {
@@ -26,6 +27,7 @@ export interface BlowLayer {
   pitch: number;
   delay: number; // seconds after the blow
   carry: Carry;
+  whole?: true; // it tells something (a critical strike, silver): it is as loud whichever way the blow falls (TURNS), and on every one of those struck in one swing
 }
 
 /** The outcomes that open or bruise a body. */
@@ -55,8 +57,8 @@ export function blowLayers(b: Blow): BlowLayer[] {
   const pitch = low * (limb ? MIX.limb.pitch : 1);
   const crisp = 1 + (pitch - 1) * 0.35; // (the crack is the arm's more than the body's)
   const out: BlowLayer[] = [];
-  const lay = (set: SampleSetId, gain: number, at: number, delay: number, carry: Carry): void => {
-    if (gain > 0.03) out.push({ set, gain: Math.min(MIX.most, gain), pitch: clamp(at, 0.55, 1.45), delay, carry });
+  const lay = (set: SampleSetId, gain: number, at: number, delay: number, carry: Carry, whole?: true): void => {
+    if (gain > 0.03) out.push({ set, gain: Math.min(MIX.most, gain), pitch: clamp(at, 0.55, 1.45), delay, carry, ...(whole && { whole }) });
   };
   lay(arm.strike, k * arm.level * met.strike, crisp, 0, 'crack');
   lay('blowBody', k * arm.body * met.body * (limb ? MIX.limb.body : 1) * (b.great ? 1.12 : 1), pitch * met.deep, 0, 'body');
@@ -65,7 +67,12 @@ export function blowLayers(b: Blow): BlowLayer[] {
   if (b.part === 'head' && SOFT.includes(b.matter)) lay(arm.opens > arm.crushes ? 'boneCut' : 'boneCrush', k * MIX.head, pitch, MIX.matter * 2, 'matter');
   if (b.outcome === 'riposte') lay(arm.opens > arm.crushes || arm.crushes === 0 ? met.opens : met.crushes, MIX.deep.gain * met.lead, pitch * 0.86, MIX.deep.delay, 'matter');
   if (b.outcome === 'kill' || b.outcome === 'riposte') lay(met.last, MIX.last.gain * (b.outcome === 'kill' ? 1 : MIX.deep.last), pitch, MIX.last.delay, 'matter');
-  const old = impactLayers({ ...b, outcome: b.outcome === 'interrupted' ? 'hit' : b.outcome });
+  if (b.keen) {
+    lay('chop', MIX.keen.bite, crisp * MIX.keen.high, 0, 'crack', true);
+    lay(met.also[0], MIX.keen.hard * met.lead, pitch, MIX.keen.delay, 'matter', true);
+  }
+  if (b.silver) lay('silverSear', MIX.sear.gain, 1, MIX.sear.delay, 'matter', true);
+  const old = impactLayers({ ...b, keen: false, outcome: b.outcome === 'interrupted' ? 'hit' : b.outcome }); // (its critical sign has been laid already)
   for (const l of old) if (met.under.includes(l.set)) lay(l.set, l.gain * (l.set === 'boom' ? 1 : MIX.under), l.pitch, l.delay, l.set === 'boom' ? 'body' : 'matter');
   return out;
 }
@@ -80,8 +87,8 @@ export function nextTurn(last: readonly number[], rand: () => number): number {
 export function turned(layers: readonly BlowLayer[], matter: Matter, turn: number): BlowLayer[] {
   const t = TURNS[turn]!;
   const met = MATTER_VOICE[matter];
-  const lead = layers.find((l) => l.carry === 'matter');
-  const out = layers.map((l) => (l.set === met.last ? l : { ...l, gain: Math.min(MIX.most, l.gain * t[l.carry]), pitch: clamp(l.pitch * t.pitch, 0.55, 1.45) }));
+  const lead = layers.find((l) => l.carry === 'matter' && !l.whole);
+  const out = layers.map((l) => (l.whole || l.set === met.last ? l : { ...l, gain: Math.min(MIX.most, l.gain * t[l.carry]), pitch: clamp(l.pitch * t.pitch, 0.55, 1.45) }));
   if (lead) out.push({ set: met.also[t.also], gain: lead.gain * t.share, pitch: clamp(lead.pitch * t.pitch, 0.55, 1.45), delay: lead.delay, carry: 'matter' });
   return out;
 }
@@ -90,10 +97,10 @@ export function turned(layers: readonly BlowLayer[], matter: Matter, turn: numbe
 export function crowded(layers: readonly BlowLayer[], nth: number, last?: SampleSetId): BlowLayer[] {
   if (nth <= 0) return [...layers];
   const share = MIX.crowd[Math.min(nth, MIX.crowd.length - 1)]!;
-  const crack = layers.find((l) => l.carry === 'crack');
-  const matter = layers.find((l) => l.carry === 'matter' && l.set !== last);
+  const crack = layers.find((l) => l.carry === 'crack' && !l.whole);
+  const matter = layers.find((l) => l.carry === 'matter' && l.set !== last && !l.whole);
   const end = layers.find((l) => l.set === last);
-  const kept = [nth === 1 ? crack : undefined, matter, end].filter((l) => l !== undefined);
+  const kept = [nth === 1 ? crack : undefined, matter, ...layers.filter((l) => l.whole), end].filter((l) => l !== undefined);
   return kept.map((l) => ({ ...l, gain: l.gain * share, delay: l.delay + nth * MIX.apart }));
 }
 

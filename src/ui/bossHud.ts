@@ -11,9 +11,9 @@ import { engagedFights } from '../systems/bossFight';
 import type { Game } from '../systems/components';
 import { hooksOf } from '../systems/reality';
 import { SIGNATURES } from '../systems/signatures';
-import { BONE, el, GOLD, percent, setStyle, setText } from './hudKit';
+import { BONE, el, percent, setStyle, setText } from './hudKit';
 import { gauge } from './gauges';
-import { createTally } from './damageTally';
+import { createTally, markKeen } from './damageTally';
 import { fill as buttons } from './glyphs';
 
 const BARS = 2; // at once: a pair of bosses fights together at most
@@ -31,7 +31,7 @@ export function createBossHud(g: Game, root: HTMLElement, say: (text: string) =>
     const slot = el('margin-bottom:6px', '', box);
     const head = el('display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px', '', slot);
     const name = el('letter-spacing:2.6px;font-size:12px;color:#eee6d4;-webkit-text-stroke:.2px currentColor', '', head);
-    const sum = el(`font-size:12px;letter-spacing:.5px;color:${GOLD};-webkit-text-stroke:.18px currentColor`, '', head); // the run of blows, as soulslikes show it (round 14)
+    const sum = el(`font-size:12px;letter-spacing:.5px;color:${BONE};-webkit-text-stroke:.18px currentColor;transform-origin:100% 100%`, '', head); // the run of blows, as soulslikes show it (round 14), in bone as over a common foe: gold is a critical strike's
     const fill = gauge(slot, 'linear-gradient(180deg,#d15748 0%,#9b2d28 54%,#5c1614 100%)', 9, true);
     const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.46)', '', fill.parentElement!);
     fill.parentElement!.insertBefore(chip, fill);
@@ -93,6 +93,7 @@ export function createBossHud(g: Game, root: HTMLElement, say: (text: string) =>
         const [sum, shown] = tally.total(e, now);
         setText(s.sum, sum);
         setStyle(s.sum, 'opacity', shown.toFixed(2));
+        markKeen(s.sum, tally.keen(e, now), BONE);
         setText(s.status, buttons(SIGNATURES[f.id]?.status?.(g, e, f) ?? '', true)); // a button named in it ({interact}) is the device in hand's
         const marks = f.script.phases.slice(1).map((p) => p.hpBelow);
         while (s.ticks.length < marks.length) s.ticks.push(el(`position:absolute;top:-2px;bottom:-2px;width:1px;background:${BONE}aa;z-index:3`, '', s.fill.parentElement!));

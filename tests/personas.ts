@@ -370,6 +370,7 @@ export function personaFight(run: FightRun): Outcome {
     const rng = createRng(run.seed * 7919 + 77);
     const { g, boss } = bossGame(run.id, run.variant, 6 + rng() * 8);
     g.rng = createRng(run.seed * 104729 + 5);
+    g.luck = createRng(run.seed * 15485863 + 11); // critical strikes fall in a measured fight as they do in the game (systems/keen.ts)
     clearFor(g, boss);
     equipFor(g, run.kit);
     hunts(g, boss);
@@ -408,6 +409,7 @@ function foeFightNow(run: FightRun & { count: number; land: number; flies?: bool
   const rng = createRng(run.seed * 7919 + 77);
   const { g, boss: first } = bossGame(run.id, run.variant, 7 + rng() * 3);
   g.rng = createRng(run.seed * 104729 + 5);
+  g.luck = createRng(run.seed * 15485863 + 11);
   const c = g.ecs.c;
   const at = c.transform.get(first)!.pos;
   const more = Array.from({ length: run.count - 1 }, (_, i) => spawnCreature(g, run.id, { x: at.x + (i % 2 ? -1 : 1) * (2 + i), z: at.z - 1.5, yaw: 0 }, run.variant)!);

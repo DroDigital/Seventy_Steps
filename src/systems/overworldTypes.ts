@@ -27,6 +27,7 @@ export interface Overworld {
   explored: Explored; // the ground seen, for the map (exploration.ts)
   lookedFrom: number; // the cell the investigator last looked around from
   quests: Map<string, number>; // each quest begun: its open stage, or its stage count once done (quests.ts)
+  hunted: Map<string, number>; // how many have fallen of those a quest's open hunt asks, by quest (hunts.ts; 2026-12-27)
   tracked: string | null; // the side quest the minimap and the map lead to, in place of the main line's (lead.ts; quests.ts `track`)
   markers: { x: number; z: number }[]; // the places the investigator marked on the map, a few at most: the minimap points to each (marker.ts; round 60: one, round 68: `MARKER.most`)
   met: Set<string>; // the people talked with (npcs.ts)

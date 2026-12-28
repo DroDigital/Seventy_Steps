@@ -13,56 +13,68 @@ type At = 'standing' | 'cap';
 type Bands = Readonly<Record<At, Readonly<Record<PersonaId, Band>>>>;
 
 /**
+ * What a player has against a horror comes in three measures: half of what it is met with (come too early), its standing, and everything there is to
+ * buy. What is bought past the standing counts (2026-12-28, asked: "reducing the damage penalty applied when a player is over-leveled for a boss
+ * fight"), the more the earlier the horror (data/playTuning.ts `MEASURE.past`). So one who never dodges loses at the standing as ever, but wins two
+ * in three of the first hours' horrors once they have outgrown them, half of the next ring's, and one in four of the last's.
+ */
+
+/**
  * What the horrors of one band come to all together, as the plan writes it: the first hours the gentlest, the end the hardest (2026-12-25, played
  * and found "a little too hard", "especially early on"; before, one band held them all, and a learner won 10% to 60% of the fights at the standing).
- * Each is what they were measured at over 36 fights a figure, and what a dozen may stray from it.
+ * Each is what they were measured at over 36 fights a figure (the masher's at the cap over twelve), and what a dozen may stray from it.
  */
 export const WHOLE: Readonly<Record<PunishBand, Bands>> = {
   first: {
     standing: { masher: { won: [0, 0.06] }, learner: { won: [0.7, 0.92] }, adept: { won: [0.9, 1] } },
-    cap: { masher: { won: [0, 0.25] }, learner: { won: [0.85, 1] }, adept: { won: [0.95, 1] } },
+    cap: { masher: { won: [0.5, 0.85] }, learner: { won: [0.9, 1] }, adept: { won: [0.95, 1] } },
   },
   middle: {
     standing: { masher: { won: [0, 0.06] }, learner: { won: [0.47, 0.72] }, adept: { won: [0.9, 1] } },
-    cap: { masher: { won: [0, 0.25] }, learner: { won: [0.75, 1] }, adept: { won: [0.95, 1] } },
+    cap: { masher: { won: [0.33, 0.65] }, learner: { won: [0.85, 1] }, adept: { won: [0.95, 1] } },
   },
   deep: {
     standing: { masher: { won: [0, 0.06] }, learner: { won: [0.45, 0.72] }, adept: { won: [0.9, 1] } },
-    cap: { masher: { won: [0, 0.2] }, learner: { won: [0.75, 1] }, adept: { won: [0.95, 1] } },
+    cap: { masher: { won: [0.22, 0.56] }, learner: { won: [0.85, 1] }, adept: { won: [0.95, 1] } },
   },
   last: {
     standing: { masher: { won: [0, 0.06] }, learner: { won: [0.3, 0.6] }, adept: { won: [0.9, 1] } },
-    cap: { masher: { won: [0, 0.2] }, learner: { won: [0.7, 1] }, adept: { won: [0.95, 1] } },
+    cap: { masher: { won: [0.1, 0.42] }, learner: { won: [0.8, 1] }, adept: { won: [0.95, 1] } },
   },
 };
 
 /**
  * What one horror may come to in twelve fights. A dozen is few: a horror that is won one time in three wins one of a dozen or eight of it, and a
  * change anywhere in the game deals the dozen anew. So each may stray this much from its band's, and no further; all of them together may not.
+ * With everything bought one who never dodges may win any of them or none (a slow, broad horror is won each time, a Whateley one time in two): there
+ * only a ring's horrors together say anything.
  */
 export const EACH: Bands = {
   standing: { masher: { won: [0, 0.34] }, learner: { won: [0.08, 1] }, adept: { won: [0.65, 1], seconds: [60, 330] } },
-  cap: { masher: { won: [0, 0.6] }, learner: { won: [0.25, 1] }, adept: { won: [0.8, 1], seconds: [40, 240] } },
+  cap: { masher: { won: [0, 1] }, learner: { won: [0.5, 1] }, adept: { won: [0.8, 1], seconds: [30, 240] } },
 };
 
 /**
- * Three whose blows are so slow and so broad that dodging half of them is worth little: one who has bought everything and never dodges wins about
- * half of these (96 fights each), and one still learning no more at the standing. Nothing tried parts the two (docs/DECISIONS.md, 2026-12-25).
- */
-const BROAD: Bands = { ...EACH, cap: { ...EACH.cap, masher: { won: [0, 0.75] } } };
-
-/**
  * Those with bands of their own. Azathoth is to be "the most challenging boss fight of all" (asked, 2026-10-29): one still learning seldom wins it at
- * the standing, and one who knows it needs longer than for any other.
+ * the standing, and one who knows it needs longer than for any other; and with all there is to buy it is still lost more often than won by one who
+ * never dodges.
  */
 export const OWN: Readonly<Record<string, Bands>> = {
-  dunwich_horror: BROAD,
-  father_dagon: BROAD,
-  cthulhu: BROAD,
   azathoth: {
     standing: { ...EACH.standing, learner: { won: [0, 0.42] }, adept: { won: [0.65, 1], seconds: [200, 400] } },
-    cap: { ...EACH.cap, adept: { won: [0.8, 1], seconds: [120, 380] } },
+    cap: { ...EACH.cap, masher: { won: [0, 0.67] }, adept: { won: [0.8, 1], seconds: [110, 380] } },
   },
+};
+
+/**
+ * Come too early, with half of the levels, the edge and the doses a horror is met with (2026-12-28, asked: "boss encounters are disproportionately
+ * difficult at lower levels, necessitating excessive farming"): in the two rings where a person goes wherever the road leads, that is a hard fight
+ * and no wall. One who knows the horror wins it; one still learning wins it now and then in the first hours, seldom past them. (Before what is
+ * short was lifted, `MEASURE.lift`, one still learning won almost none.)
+ */
+export const SHORT: Readonly<Partial<Record<PunishBand, Readonly<Partial<Record<PersonaId, { whole: readonly [number, number]; each: readonly [number, number] }>>>>>> = {
+  first: { learner: { whole: [0.25, 0.6], each: [0, 1] }, adept: { whole: [0.8, 1], each: [0.16, 1] } },
+  middle: { learner: { whole: [0, 0.2], each: [0, 0.6] }, adept: { whole: [0.75, 1], each: [0.25, 1] } },
 };
 
 /**

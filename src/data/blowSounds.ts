@@ -92,6 +92,8 @@ export const BLOW_MIX = {
   limb: { body: 0.6, pitch: 1.06 }, // ...and the little there is behind one to a limb
   deep: { gain: 1.05, last: 1.3, delay: 0.09 }, // a riposte goes in, and comes out again; and how much of a last blow is in it
   last: { gain: 0.64, delay: 0.055 }, // the last blow
+  keen: { bite: 0.8, high: 1.3, hard: 0.95, delay: 0.012 }, // a critical strike (systems/keen.ts), the ear's sign of it: an axe's bite pitched high over whatever struck, and what is hard in the body giving under it
+  sear: { gain: 1, delay: 0.03 }, // silver in what silver hurts (systems/revolver.ts): the wound burns
   under: 0.32, // the older recordings beneath
   pitch: { small: 1.3, metre: 0.4, least: 0.7, most: 1.22 }, // a broader body is lower
   crowd: [1, 0.68, 0.45] as readonly number[], // several struck in one swing: the first whole, the next its crack and its matter, the rest what is done to them

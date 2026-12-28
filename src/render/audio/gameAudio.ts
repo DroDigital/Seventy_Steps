@@ -76,6 +76,9 @@ import { DREAD_AIR } from '../shock';
 import { playSound } from './synth';
 import { createAtmosphereAudio } from './atmosphereAudio';
 import { createOcclusion, heard } from './occlusion';
+import { RAPS } from '../../data/doorSounds';
+import { speakerDef } from '../../data/speakers';
+import { topicOf } from '../../systems/npcs';
 import { MIND_TIDE } from './mindTide';
 import { soundscapeAt } from './soundscape';
 
@@ -197,6 +200,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
 
   g.events.on('Hit', (ev) => {
     if (ev.target !== g.player.id && !ev.lingering && HURT.has(ev.outcome)) throats.struck(ev.target); // a creature cries out as it is struck, in its own voice (round 20)
+  });
+  g.events.on('Knocked', ({ npc, at, nth }) => {
+    for (const l of RAPS[nth] ?? []) recorded(l.set, at, AUDIO.eventRange, { gain: l.gain, pitch: l.pitch * (0.98 + 0.04 * Math.random()), delay: l.at });
+    const who = nth === 0 && speakerDef(npc);
+    if (who) speech.ahead(`npc:${npc}`, topicOf(g, who).lines.slice(0, 2)); // the answer is ready before the third (2026-12-28)
   });
   g.events.on('Foreboding', ({ sound, pitch }) => void recorded(sound, null, 1, { gain: 0.95, pitch })); // round 26: something vast, far off
   g.events.on('Wandered', ({ at, sound }) => void (sound && recorded(sound, at, 170, { gain: 0.9, pitch: 0.9 }))); // a file comes out of the dark, heard from afar (round 26)

@@ -12,6 +12,7 @@ import { LOOT_TAKE as T, TAKE_HUES } from '../data/lootTuning';
 import { ECHO_FX } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { GameAudio } from './audio/gameAudio';
+import { layReady } from './errandCarveAhead';
 import { buildFigure, type Figure } from './figures';
 import { poseFoeLoot } from './foeLootPose';
 import { poseGroundPickup } from './groundPickups';
@@ -62,6 +63,7 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
 
   g.events.on('Taken', ({ model, at, yaw, echoes, by }) => {
     if (!model) return;
+    if (model.startsWith('errand:') && !layReady(model.slice(7))) return; // (one that was never drawn on the ground leaves no picture, and none is made for it now)
     const figure = buildFigure(model);
     const loot = foeLootOf(model);
     figure.root.position.set(at.x, at.y, at.z);

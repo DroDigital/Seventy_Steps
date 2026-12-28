@@ -10,6 +10,7 @@ import { story, t } from '../core/i18n';
 import { distXZ, type XZ } from '../core/geom';
 import { ARENA_WAYS } from '../data/arenaWaysAll';
 import { DISCOVERIES } from '../data/discoveriesAll';
+import { ERRANDS } from '../data/errands';
 import { NPCS } from '../data/npcs';
 import { getEntity } from '../data/registry';
 import { getRegion } from '../data/regions';
@@ -17,8 +18,10 @@ import { QUESTS, type Goal } from '../data/quests';
 import { courtPoint } from '../world/arenaWay';
 import { stepPlace } from '../world/discoveryPlan';
 import { worldLayout } from '../world/placements';
+import { poiSite } from '../world/poiSites';
 import type { Game } from './components';
-import { npcPlace } from './npcs';
+import { huntPlace } from './hunts';
+import { speakerPlace } from './npcs';
 import { placeKey, wayTo } from './leadWay';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { SEAL_REGIONS, sealBroken, sealsBroken } from './sealCount';
@@ -32,11 +35,12 @@ export interface Lead {
   title: string; // the quest's, in the journal
   goal: Goal; // what is asked, for the HUD's short line of it (ui/questBrief.ts)
   boss?: string; // the horror it goes to where the goal names none: the next of the seals'
+  quest?: string; // the quest whose stage it is, once it is begun (a hunt's count is kept by it: hunts.ts)
 }
 
+/** Beside someone, or on the step before the door of one who is shut in. */
 const npcAt = (id: string): XZ | null => {
-  const n = NPCS.find((x) => x.id === id);
-  const at = n && npcPlace(n);
+  const at = speakerPlace(id);
   return at ? { x: at.x, z: at.z } : null;
 };
 
@@ -45,11 +49,16 @@ const signAt = (id: string): XZ | null => {
   return s ? { x: s.x, z: s.z } : null;
 };
 
+/** Where a thing to be fetched lies (world/poiPlan.ts). */
+const errandPlace = (thing: string): XZ | null => poiSite(ERRANDS[thing]?.poi ?? '')?.errand ?? null;
+
 /** Where a goal is met. */
 export function goalPlace(goal: Goal): XZ | null {
   if (goal.kind === 'talk' || goal.kind === 'give') return npcAt(goal.npc);
   if (goal.kind === 'reach') return signAt(goal.sign);
   if (goal.kind === 'seals') return null; // it has no one place (sealLead)
+  if (goal.kind === 'hunt') return null; // nor has a hunt: it goes to the nearest of them left standing (stageLead)
+  if (goal.kind === 'fetch') return errandPlace(goal.thing);
   if (goal.kind === 'ending') return signAt(COURT_SIGN); // the choice is made at the Court's Elder Sign
   if (goal.kind === 'read') return docPlace(goal.doc);
   if (goal.kind === 'step') return stepGoalPlace(goal.boss, goal.i);
@@ -84,6 +93,12 @@ function bossPlace(boss: string): XZ | null {
   return s ? { x: s.arena?.x ?? s.at.x, z: s.arena?.z ?? s.at.z } : null;
 }
 
+/** Where the open stage of `quest` is met, as it lies and not by the way there: null where it has no one place, or the quest is not under way. */
+export function questPlace(g: Game, quest: string): XZ | null {
+  const goal = QUESTS[quest]?.stages[stageOf(g, quest)]?.goal;
+  return !goal ? null : goal.kind === 'hunt' ? huntPlace(g, goal) : goalPlace(goal);
+}
+
 const me = (g: Game): XZ => g.ecs.c.transform.get(g.player.id)!.pos;
 
 /**
@@ -113,13 +128,13 @@ function sealLead(g: Game, count: number, note: string): Omit<Lead, 'title'> {
 function stageLead(g: Game, id: string, stage: number): Lead {
   const q = QUESTS[id];
   const goal = q.stages[stage].goal;
-  if (goal.kind === 'seals') return { ...sealLead(g, goal.count, q.stages[stage].note), title: q.title };
+  if (goal.kind === 'seals') return { ...sealLead(g, goal.count, q.stages[stage].note), title: q.title, quest: id };
   const rite = goal.kind === 'step' && DISCOVERIES[goal.boss]?.steps[goal.i]?.kind === 'rite';
   const run = rite && wayRuns(g).find((r) => r.plan.boss === goal.boss);
   const light = run && run.lights.find((l) => !l.lit && l.rank === run.progress);
-  const at = light ? { x: light.x, z: light.z } : goalPlace(goal);
+  const at = light ? { x: light.x, z: light.z } : goal.kind === 'hunt' ? huntPlace(g, goal) : goalPlace(goal);
   const text = story(q.stages[stage].note) + (rite ? ` ${t('lead.rite')}` : '');
-  return { text, at: at && wayTo(g, me(g), at), title: q.title, goal };
+  return { text, at: at && wayTo(g, me(g), at), title: q.title, goal, quest: id };
 }
 
 /**

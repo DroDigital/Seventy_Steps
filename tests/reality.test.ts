@@ -5,6 +5,7 @@ import { ph, phases } from '../src/data/entities/kit';
 import { REALITY } from '../src/data/tuning';
 import { strike } from '../src/systems/combat';
 import { fightAction } from '../src/systems/fightActions';
+import { givenShare, takenShare } from '../src/systems/measure';
 import { lampsOf } from '../src/systems/reality';
 import { bossGame, engage, hookFight } from './bossHelpers';
 import { place, press, steps } from './helpers';
@@ -136,7 +137,7 @@ describe('reality hooks (spec §3E)', () => {
     expect(h.ward).toBe(REALITY.inDark);
     const before = h.hp;
     strike(g, g.player.id, boss, { damage: 100, poise: 0, guard: 0, hitstop: 2, parryable: false, interrupts: false });
-    expect(before - h.hp).toBeCloseTo(100 * REALITY.inDark, 0);
+    expect(Math.abs(before - h.hp - 100 * givenShare(g, boss) * REALITY.inDark)).toBeLessThanOrEqual(1); // (as it counts from one with no levels: systems/measure.ts)
     const changes = record(g, 'LampChanged');
     place(g, boss, 0, -12, 0);
     g.events.emit('Darkened', { by: boss });
@@ -159,9 +160,9 @@ describe('reality hooks (spec §3E)', () => {
       place(g, g.player.id, x, z, 0);
       const h = g.ecs.c.health.get(g.player.id)!;
       steps(g, 61);
-      return h.max - h.hp;
+      return (h.max - h.hp) / takenShare(g); // (what it would take of one at the horror's standing)
     };
-    expect(hurt(4, -3, 1)).toBeGreaterThanOrEqual(2 * REALITY.voidDamage);
+    expect(hurt(4, -3, 1)).toBeGreaterThan(1.9 * REALITY.voidDamage); // (twice, each rounded)
     expect(hurt(0.5, 0.5, 1)).toBe(0);
     expect(hurt(0.5, 0.5, 0)).toBeGreaterThan(0);
   });

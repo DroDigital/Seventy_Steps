@@ -85,6 +85,7 @@ export const IMPACT_SETS = {
   gunRoom: at('gun_room', 3, -18, [0.95, 1.05]),
   gunCellar: at('gun_cellar', 3, -18, [0.95, 1.05]),
   gunCave: at('gun_cave', 3, -19, [0.95, 1.05]),
+  silverSear: at('silver_sear', 3, -22), // a silver round in what silver hurts
   // ...and its small iron
   gunCock: at('gun_cock', 3, -30, WIDE),
   gunDry: at('gun_dry', 5, -27),

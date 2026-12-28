@@ -1304,3 +1304,6 @@ Computed by a tool of this repository from nothing but numbers: no recording is 
 | `sfx/gun_crack3.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 3 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
 | `sfx/gun_crack4.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 4 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
 | `sfx/gun_crack5.mp3` | Made in code (`tools/revolver_sounds.py`) | the crack of the revolver, take 5 of 5: a blast wave, its bounce off the ground and the gas behind the ball | 2026-12-28 |
+| `sfx/silver_sear1.mp3` | Made in code (`tools/revolver_sounds.py`) | a silver round burning in what silver hurts, take 1 of 3: steam that closes as the metal cools, and the fat spitting in it | 2026-12-28 |
+| `sfx/silver_sear2.mp3` | Made in code (`tools/revolver_sounds.py`) | a silver round burning in what silver hurts, take 2 of 3: steam that closes as the metal cools, and the fat spitting in it | 2026-12-28 |
+| `sfx/silver_sear3.mp3` | Made in code (`tools/revolver_sounds.py`) | a silver round burning in what silver hurts, take 3 of 3: steam that closes as the metal cools, and the fat spitting in it | 2026-12-28 |

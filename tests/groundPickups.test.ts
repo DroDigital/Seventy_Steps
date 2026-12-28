@@ -5,10 +5,11 @@ import { poseGroundPickup, riseAt, heave } from '../src/render/lootPose';
 import { bubbleAt, heartbeat } from '../src/render/lootVial';
 import { hueOf, takeAt } from '../src/render/lootTake';
 import { CASKET } from '../src/render/lootCasket';
+import { ERRANDS } from '../src/data/errands';
 import { LOOT_TAKE } from '../src/data/lootTuning';
 import { ARMS } from '../src/render/armsMeshes';
 
-const LOOT = ['cache', 'shardCache', 'ammo', 'flask', 'keepsake', 'vial', ...Object.keys(ARMS).map((id) => `arm:${id}`)];
+const LOOT = ['cache', 'shardCache', 'ammo', 'flask', 'keepsake', 'vial', ...Object.keys(ARMS).map((id) => `arm:${id}`), ...Object.keys(ERRANDS).map((id) => `errand:${id}`)];
 
 function bounds(f: Figure, name?: string): THREE.Box3 {
   f.root.updateMatrixWorld(true);

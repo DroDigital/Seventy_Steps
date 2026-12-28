@@ -67,7 +67,7 @@ export const TOWN_PLANS: Readonly<Record<string, Readonly<Record<string, TownPla
       streets: [street('The Aylesbury Pike', [-75, -8], [70, -8]), street('The Hill Road', [-20, -8], [-34, 62]), street('Cold Spring Road', [36, -8], [48, -58])],
       civics: [
         civic('osborns', "Osborn's Store", 'church', -56, 12, 'The Dunwich Horror', { face: 180, style: 'hovel', steeple: 'broken' }),
-        civic('bishops', "Mamie Bishop's Yard", 'cots', 12, 30, 'The Dunwich Horror', { face: 180, style: 'hovel' }),
+        civic('bishops', "Silas Bishop's Yard", 'cots', 12, 30, 'The Dunwich Horror', { face: 180, style: 'hovel' }),
       ],
       lot: 15,
     },

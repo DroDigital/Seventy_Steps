@@ -3,6 +3,7 @@
  * audio, the settings menu, consumables, hit feedback, overhead health bars and particles.
  */
 
+import type { PunishBand } from './bossPunish';
 import { LANGS } from './lang';
 import type { Tier } from './schema';
 import { OUTER_DARK } from './regions';
@@ -152,9 +153,23 @@ export type LevelId = keyof typeof LEVELS;
 
 /**
  * What one has past a horror's standing counts less and less in its fight (systems/measure.ts; docs/REBALANCE.md, rule 5): however much more
- * health, force or breath they have, it is never worth more than this share more there; and each dose past the standing's own heals `dose` of the last.
+ * health, force or breath they have, it is never worth more than the share its ring gives there (`past`); and each dose past the standing's own heals
+ * `dose` of the last. `lift`: the share made up of whatever they lack of the standing.
+ * 2026-12-27 (asked: less of a wall to one who comes early, and less "damage penalty" on one who comes late; before, no lift, and 0.08, 0.06 and 0.06 at
+ * every horror): what one has bought past it counts for most in the first hours, for a horror left behind is there to be outgrown, and for less the
+ * further on, for the last are met with nearly everything bought by whoever has done all the world asks, and are to stay the hardest.
  */
-export const MEASURE = { health: 0.08, force: 0.06, breath: 0.06, dose: 0.35 };
+export const MEASURE = {
+  lift: 0.6,
+  dose: 0.35,
+  past: {
+    first: { health: 0.12, force: 0.3, breath: 0.1 },
+    middle: { health: 0.1, force: 0.22, breath: 0.08 },
+    deep: { health: 0.08, force: 0.18, breath: 0.06 },
+    last: { health: 0.08, force: 0.14, breath: 0.06 },
+  } satisfies Readonly<Record<PunishBand, Readonly<Record<'health' | 'force' | 'breath', number>>>>,
+  again: 0.4, // on a later journey, the share of `past` that still counts: whoever comes back is past the first of them all, and none is to fall to blows struck without dodging there
+};
 
 /** Boss damage per level bought at a horror's standing (data/bossStanding.ts); never the investigator's own levels (2026-11-29). */
 export const BOSS_LEVEL_SCALING = { damage: 0.003 };
@@ -167,6 +182,15 @@ export const BOSS_LEVEL_SCALING = { damage: 0.003 };
  * high as before or a level or two higher, never lower; a third attribute's first levels stay cheap at any level.
  */
 export const LEVEL_COST = { base: 200, step: 150, curve: 28 };
+
+/**
+ * What a kill pays (2026-12-28; the author, 2026-12-27: "Increasing soul acquisition from enemies is also recommended"). A creature's
+ * data name the Echoes it carries (`drops.echoes`): the balance model, the bestiary and the dungeons' hoards go by those. What is paid
+ * for killing an ordinary one is those times `foe`, to the nearest `step`. A horror pays what it carries, but never less than `worth`
+ * of the next level of one who meets it where it stands (systems/bounty.ts): the optional ones met late had been worth a third of a
+ * level (the Terrible Old Man carries 1,500 where a level costs 4,500).
+ */
+export const ECHOES = { foe: 1.4, worth: 1, step: 5 } as const;
 
 /** Reinforcing a weapon at an Elder Sign (round 12): the most levels, the share each adds to its blows, and the star-stones each level costs. */
 export const REINFORCE = { max: 10, damage: 0.2, cost: [1, 1, 2, 2, 3] as readonly number[], past: 0.1, moveEchoes: 600, moveShard: 3 };
@@ -195,9 +219,17 @@ export const GUN = {
   box: 6, // rounds in a box bought
   find: 4, // rounds in a box lying about the open world...
   cache: 4, // ...and in each dungeon's caches
-  reach: { near: 3, far: 15, floor: 0.12, curve: 1.6 }, // damage: whole to `near` metres, then falling to `floor` of it at `far`, by this power of the way there (1 is evenly; more, sooner)
+  reach: { near: 3, far: 18, floor: 0.25, curve: 1.3 }, // damage: whole to `near` metres, then falling to `floor` of it at `far`, by this power of the way there (1 is evenly; more, sooner). (2026-12-27, asked: more damage. It was 0.12 at fifteen metres, by 1.6: half gone at seven)
   scatter: { base: 0.6, perMetre: 0.9 }, // aim: the cone the bullet may stray in, in degrees, `base` up to `near` metres and the more for each metre past it
+  keen: { chance: 0.1, weight: 1.5 }, // its critical strikes (systems/keen.ts)
+  silver: { carry: 12, weight: 1.6, horror: 0.5, worth: 50 }, // (2026-12-27, asked) silver rounds: the most that are carried, those in the cylinder counted; what one weighs on those the bestiary says silver hurts (on anything else it does what lead does), and the share of what that adds that counts on a horror; the Echoes paid for each one given that there is no room for
   level: { max: 5, damage: 0.15, reach: 1.5, scatter: 0.1, cost: [1, 1, 2, 2, 3] as readonly number[] }, // each level set in: its share of damage, the metres it puts `near` and `far` off, its share less scatter; the star-stones each costs
+};
+
+/** Critical strikes (2026-12-27, asked; systems/keen.ts; how often and how hard is each weapon's own, data/weapons.ts `keen`). */
+export const KEEN = {
+  horror: 0.5, // the share of what a critical strike adds that counts on a horror: its fight is not a throw of the dice
+  hitstop: 2, // frames more a blow that is one hangs where it lands
 };
 
 /** Star-stones a boss or optional boss leaves when it falls for good, by tier (round 12). */
@@ -371,7 +403,7 @@ export const EXPLORE = {
 
 /** The card for a weapon or a relic found (round 60, ui/findCard.ts): the milliseconds a find waits before it opens, once the investigator is free. A weapon's pickup is felt first; a relic's horror has fallen, and its banner and its Echoes are read. */
 export const FINDS = {
-  wait: { weapon: 900, relic: 5200, keepsake: 900 },
+  wait: { weapon: 900, relic: 5200, keepsake: 900, errand: 900 },
 };
 
 /** The investigator's peace on arriving (round 88, systems/peace.ts): the seconds it holds once they have risen (moved or acted). A blow, a shot or a flask of their own ends it at once. */
@@ -473,4 +505,16 @@ export const THREAT = {
   land: { hard: 10, beyond: 17 }, // a realm is read by the horror that holds its seal, met at the end of it: the bands are wider (2026-11-29: 9 and 15 until the horrors' standings rose with each level's own price, Providence's 15 to 17 and Arkham's to 9 or 10 as the land's foes are counted, so a new investigator still reads Arkham within and Providence hard)
   again: 3, // falls to one horror that is beyond them between two sayings of it
   after: 150, // frames of the world after the arrival or the rising before it is said: the veil has lifted and the HUD is the world's again (the world waits under the veil)
+};
+
+/** The land ahead, said before its border is crossed (2026-12-27; systems/guidance.ts). */
+export const GUIDE = {
+  near: 70, // metres from a border within which the realm beyond it is said, if it asks more than the investigator has
+  toward: 0.35, // ...and they are headed for it (the cosine of the angle to its nearest ground)
+  every: 15, // frames between two looks
+  again: 240, // seconds between two warnings of one realm (the HUD's line of it stands as long as they are headed there)
+  hold: 170, // frames a gate's veil holds them as it warns them: pressed on for as long, or come back to later, it lets them through...
+  gate: 60, // ...for this many seconds after the warning, past which it warns again; and it holds nobody from a realm they have been in
+  told: 2, // notices of one realm's border in one sitting: whoever still goes there has made up their mind, and the HUD's line of it is enough
+  outgrown: 5, // a favour that asks this much less than they have is no longer named as one to turn to
 };
