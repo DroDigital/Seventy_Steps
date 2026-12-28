@@ -14,6 +14,7 @@ import type { SkinStray } from '../../data/motion/motionTypes';
 import { rigOf } from './life/rig';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { footed } from './skinFoot';
+import { soled } from './skinSole';
 import { trained } from './skinTrain';
 
 type Capsule = readonly number[]; // two ends and a radius
@@ -103,6 +104,36 @@ function part(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void
   }
 }
 
+/** Skin of `lod` that hangs in whole or in part on the bones `not`, lies far from the flesh of them all and by that of one of the bones `of`, is the limb's: a claw hung on the rump. */
+function claimed(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void {
+  const { bones, height } = model;
+  const [mine, stray] = [of, not].map((names) => bones.map((b, i) => (names.test(b.name) ? fleshOf(model, i) : null)));
+  const { pos, bones: on, weights } = lod;
+  for (let v = 0; v < lod.verts; v++) {
+    const o = v * 4;
+    const [x, y, z] = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
+    let [far, strays] = [Infinity, 0]; // off the flesh of the nearest of the bones it strays on, and how much of it does
+    for (let k = 0; k < 4; k++) {
+      const flesh = weights[o + k] ? stray[on[o + k]] : null;
+      if (!flesh) continue;
+      far = Math.min(far, farFrom(flesh, x, y, z));
+      strays += weights[o + k];
+    }
+    if (!strays || far < STRAY.far * height) continue;
+    let [to, least] = [-1, STRAY.takes * height];
+    mine.forEach((flesh, bone) => {
+      const off = flesh ? farFrom(flesh, x, y, z) : Infinity;
+      if (off < least) [to, least] = [bone, off];
+    });
+    if (to < 0) continue;
+    let k = 0;
+    while (k < 4 && !(weights[o + k] && stray[on[o + k]])) k++;
+    on[o + k] = to;
+    weights[o + k] = strays;
+    for (k++; k < 4; k++) if (stray[on[o + k]]) weights[o + k] = 0;
+  }
+}
+
 /** For each point of `lod` the first that lies in the same place: a seam of the picture parts them, the skin does not. */
 function placesOf({ verts, pos }: ModelLod): Int32Array {
   const [one, first] = [new Int32Array(verts), new Map<string, number>()];
@@ -180,15 +211,17 @@ function soften(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray, rou
   }
 }
 
-/** `model` with the skin that strays let go: what its file holds is changed, once, as it is read. */
+/** `model` with the skin that strays let go, and the foot of a mass hung on lobes of its own (skinSole.ts): what its file holds is changed, once, as it is read. */
 export function tidied(model: CreatureModel): CreatureModel {
   const motion = motionOf(model.id);
   if (motion?.train) trained(model, motion.train);
   for (const stray of motion?.skin ?? []) for (const lod of model.lods) {
     if (stray.apart) part(model, lod, stray);
     else letGo(model, lod, stray);
+    if (stray.claims) claimed(model, lod, stray);
     if (stray.folds) soften(model, lod, stray, stray.folds);
   }
   if (motion) for (const lod of model.lods) footed(model, lod, rigOf(model, motion).legs);
+  soled(model); // (last: its lobes take what is left over from its feet)
   return model;
 }

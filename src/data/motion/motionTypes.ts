@@ -17,6 +17,7 @@ export interface MotionRig {
   legs?: readonly LegRig[]; // those that bear its weight
   hands?: readonly LegRig[]; // and arms whose hands come down on the ground in some of what it does, and bear on it as long as they lie there: a giant's
   limbs?: RegExp; // and those that are neither: tentacles, feelers, arms that reach; each is found by its parents
+  things?: RegExp; // what hangs under a hand or a foot and is no part of it: a flute, a lamp (it does not stand on that)
   base?: string; // what one with no legs creeps on: it comes round to the way it goes as feet do (a serpent's coil)
 }
 
@@ -43,6 +44,7 @@ export interface MotionSteps {
   stride: readonly [short: number, long: number];
   lift?: number; // how high a foot is picked up for a step of its own, of the leg's length
   quick?: number; // how long such a step takes, against its size's
+  clear?: number; // how high a foot of its walk is kept off the ground at the least as it swings, of the leg's length: for one whose fingers or claws hang lower than what it treads on
   any?: boolean; // it has no front to go by: it goes any way alike, and never backward
   most?: number; // the furthest any part of it comes round toward the way it goes, degrees, if further than others (PACE.most)
   about?: number; // what a beast comes round about: its chest stays where it is (1), or its middle does (0.5)
@@ -290,12 +292,36 @@ export interface MotionHurt {
  * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
  * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
  * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
- * lies nearer to, and the few faces that joined them where they touched are left out.
+ * lies nearer to, and the few faces that joined them where they touched are left out. `claims`: skin far from all of the bones `not` that it
+ * hangs on is wholly that one's of the bones `of` which it lies by, even where it had none of it (a claw that was hung on the rump).
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean; claims?: boolean }
 
 /** The train of a robe, that its maker hung on the feet it lies about: what of it is further off each foot than so many of its radii goes with that foot's toes, that stay flat on the ground (render/models/skinTrain.ts). */
 export interface SkinTrain { feet: readonly { foot: RegExp; toe: RegExp }[]; beyond: number }
+
+/**
+ * The foot of a mass that has no feet (2026-12-28, the author: "make sure the bosses feet/grounding never slides even when it turns on the
+ * spot"): the rim of what lies on the ground is parted into lobes, and each of them stands in the world where it came down while the body
+ * goes and turns over it, is let go when the body has left it, and is put out again ahead (render/models/skinSole.ts, life/creep.ts;
+ * what is the same for all of them: soleTuning.ts).
+ */
+export interface MotionSole {
+  of: RegExp; // the bones whose skin it is: what of that is near the floor goes with the lobes
+  by?: RegExp; // those of them that a lobe has its place by, where it is not all (the silk, and not the body heaving in it)
+  within?: RegExp; // those of them that lie inside the ring of it: what of them is near the floor goes as its lobes do in the mean, and comes out between no two of them
+  lobes: number; // how many of them there are round it, about: they part where the rim of it folds in...
+  begins?: number; // ...or evenly, the first of them from so many degrees to its left on: a body with two halves that are to be alike
+  high: number; // of the height: from there up the skin goes with its own bones as it did, and less and less from the floor
+  flat?: number; // of the height: and up to there wholly with the lobes (.02)
+  rim?: number; // of the height: how high over the floor its rim is looked for: a thing that lies on it as a drop does bulges out over what it stands on (.03)
+  far?: number; // how far a lobe reaches out against another mass's: a thing that runs is drawn out further (1)
+  slow?: number; // how many times longer it is about each than its size would have it (1)
+  lift?: number; // how high a lobe comes off the floor, against another mass's (1)
+  pulled?: { by: RegExp; round?: boolean }; // it is hauled along by these feet of its rig (their anchors): as one has come down and takes hold, the lobes are heaved after it, all together or (`round`) one after the other round it; between two pulls they stand
+  bears?: readonly { bones: RegExp; by: number }[]; // what of the body goes after its foot, and by how much of what that is off its place (what hangs on it as it does): the hinder end that stays behind and is hauled up again
+  clears?: RegExp; // what it holds out of itself and does not stand on, with its stalk (`handR` and `handRRoot`): borne up off the floor
+}
 
 export interface Motion {
   rig?: MotionRig;
@@ -309,6 +335,7 @@ export interface Motion {
   casts?: MotionCasts | null; // null: its body has no part in any blow that strikes at nothing
   adds?: Readonly<Record<string, readonly MotionAdd[]>>; // by the clip's name (`speak`; `speak@1`: that phase's own)
   hover?: MotionHover | null;
+  floats?: boolean; // its feet hang clear of the ground, and go with the body, but in a blow, that may set them down
   slips?: number; // how much of itself it throws into a step aside from a blow (1; less: it is simply somewhere else)
   soft?: readonly MotionSoft[];
   waves?: readonly MotionWave[];
@@ -329,6 +356,8 @@ export interface Motion {
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
   train?: SkinTrain;
+  /** The foot of a mass that has none: a ring of lobes that stand where they are set down. */
+  sole?: MotionSole | null;
   /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */
   still?: { share: number; why: string } | null;
   /** What is otherwise from a later phase of its fight on (counted from nought): one that has woken, one that has stopped. */
@@ -336,7 +365,7 @@ export interface Motion {
 }
 
 /** What may change with its fight's phase: how it holds itself, not what it is built of. */
-export type MotionManner = Pick<Motion, 'breath' | 'shift' | 'gaze' | 'lean' | 'carriage' | 'drive' | 'casts' | 'hover' | 'slips' | 'waves' | 'swells' | 'still' | 'hurt'>;
+export type MotionManner = Pick<Motion, 'breath' | 'shift' | 'gaze' | 'lean' | 'carriage' | 'drive' | 'casts' | 'hover' | 'floats' | 'slips' | 'waves' | 'swells' | 'still' | 'hurt'>;
 export interface MotionLater extends MotionManner {
   from: number; // the phase
 }

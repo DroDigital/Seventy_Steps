@@ -33,6 +33,7 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'core', trunk: ['crown'], limbs: /^pod[LR]\d_\d$/ },
   surges: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/,
+  sole: { of: /^(root|core|belly|flank[LR]|skirt[FBLR])$/, lobes: 8, high: 0.32 },
   waves: [
     { bones: /^(core|crown)$/, deg: 1.8, every: 6, late: 0.24 },
     { bones: /^pod[LR]\d_\d$/, deg: 4.5, every: 4, late: 0.17, deeper: 1.12 },

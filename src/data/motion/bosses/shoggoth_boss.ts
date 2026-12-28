@@ -32,6 +32,7 @@ export const MOTION: Motion = {
   ...MASS,
   rig: { hips: 'core', trunk: ['chest'], head: 'crown', limbs: /^pod[LR]\d_\d$/ }, // (what it leans, sinks and is thrown by is the hill of it: the foot under that stays on the floor)
   surges: /^(belly|core|chest|crown|crest[LR]|flank(L|R|FL|FR)|skirt[FBLR])$/,
+  sole: { of: /^(root|belly|core|flank(L|R|FL|FR)|skirt[FBLR])$/, lobes: 8, high: 0.3 },
   waves: [
     { bones: /^(core|chest|crown)$/, deg: 1.9, every: 5.6, late: 0.2 },
     { bones: /^crest[LR]$/, deg: 2.8, every: 4.8, late: 0 },

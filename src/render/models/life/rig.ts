@@ -21,6 +21,7 @@ export interface Leg extends Limb {
   side: 1 | -1 | 0;
   fore: boolean; // it hangs from the chest, not the hips
   hand: boolean; // it is an arm, that bears only while its hand lies on the ground
+  sole: readonly number[]; // the bones of its foot: the last of its own, and what hangs under that and is no thing it holds
   mate: number; // the leg across from it (-1: none)
   toes: { at: readonly [number, number, number]; bones: readonly number[] }; // what its foot rolls over as the heel comes up, off its ankle at rest, and the toes that stay on the ground as it does
   length: number; // from the hip to the ground, at rest, along its bones (of a foot with no leg to it, a man's share of the height)
@@ -112,10 +113,11 @@ function made(model: CreatureModel, motion: Motion): Rig {
     if (bones.length < 3) length = Math.max(length, LEGLESS * model.height);
     const knee = Math.max(1, bones.indexOf(bone(spec.knee, spec.side)));
     const below = underneath(model, to);
+    const sole = [to, ...below.filter((b) => !rig.things?.test(model.bones[b].name))];
     const toes = below.filter((b) => model.bones[b].parent === to && (hand || TOE.test(model.bones[b].name)));
     const middle = (c: number): number => (toes.length ? toes.reduce((sum, b) => sum + model.bones[b].at[c], 0) / toes.length : anchor.at[c]) - model.bones[to].at[c];
     return [{
-      foot: name, side: spec.side, fore: chest >= 0 && chest !== hips && upon(from, chest), hand, bones, knee, below, point: { bone: anchor.bone, at: anchor.at }, mate: -1, length,
+      foot: name, side: spec.side, fore: chest >= 0 && chest !== hips && upon(from, chest), hand, bones, knee, below, sole, point: { bone: anchor.bone, at: anchor.at }, mate: -1, length,
       toes: { at: [middle(0), middle(1), middle(2)] as const, bones: toes },
     }];
   });

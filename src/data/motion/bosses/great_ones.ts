@@ -25,4 +25,5 @@ export const MOTION: Motion = {
     { every: [3, 6], over: 3.2, does: [{ bones: ARM, turn: [-14, 0, 30] }, { bones: FORE, turn: [-22, 0, 0], from: 0.05 }, { bones: HAND, turn: [-16, 0, 0], from: 0.12 }, { bones: TRUNK, turn: [0, 0, -4] }, { bones: HEAD, turn: [0, -5, 7], from: 0.06 }] },
     { every: [4, 8], over: 2.8, does: [{ bones: HEAD, turn: [6, 9, 9], hold: 0.35, late: 0.05 }] },
   ],
+  later: [{ from: 1, floats: true }], // "I am falling into the sky": from then on its feet hang clear of the ground
 };

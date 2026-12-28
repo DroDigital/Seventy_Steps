@@ -43,6 +43,7 @@ export const MOTION: Motion = {
   slips: 0.45, // it is not thrown aside, it pours
   drive: { back: 0.035, down: 0.045, pitch: 11, twist: 0 },
   surges: LOBES,
+  sole: { of: LOBES, lobes: 8, high: 0.42, flat: 0.08, rim: 0.16, clears: SHAPES },
   waves: [
     { bones: /^bulk$/, deg: 3.6, every: 4.4, late: 0, axes: [0.8, 1] },
     { bones: /^base$/, deg: -3.2, every: 4.4, late: 0, axes: [0.8, 1] },

@@ -4,7 +4,7 @@
  * (the pelvis' turn and list, the chest's, the arms' swing), so that what is added is only what is missing. Pure numbers, no Three.js.
  */
 
-import { BOUND, LEANS } from '../../../data/motion/motionTuning';
+import { BOUND, FEET, LEANS } from '../../../data/motion/motionTuning';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip } from '../modelPose';
 import { wrap } from './pace';
@@ -173,7 +173,7 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
   if (gait) return gait;
   const [pose, stand] = [createPose(model.bones.length), createStand(model.bones.length)];
   const line = (): Float32Array => new Float32Array(BEATS);
-  const treads = rig.legs.some((l) => l.hand) ? treadsOf(model, rig.legs) : [];
+  const treads = treadsOf(model, rig.legs);
   const feet = rig.legs.map(() => [line(), line(), line()] as const);
   const [hipsTurn, hipsList, chestTurn, sway, height, bent] = [line(), line(), line(), line(), line(), line()];
   const down = (b: number): number => { // how far bone `b` looks down
@@ -222,6 +222,12 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
   const lines = rig.legs.map((leg, i): FootLine => {
     const foot = standsOf(feet[i][0], feet[i][1], feet[i][2], leg.length, travels ? clip.stride : 0, (clip.markers[leg.foot] ?? []).map((f) => f / clip.frames));
     if (leg.hand && foot.floor > LEANS.raised[1] * leg.length) [foot.bears, foot.once] = [false, false]; // (a hand that only swings by has a lowest place too)
+    if (!leg.hand && !travels && foot.floor > FEET.held / 2 * leg.length) { // (a paw held up as the body stands, with a flute in it, stands on nothing: the ground is as far under it as its sole is)
+      sampleClip(clip, foot.stands * clip.frames, pose);
+      solveStand(model, pose, stand);
+      const high = lowestOf(model, stand, treads[i]);
+      if (high > FEET.held * leg.length) [foot.bears, foot.once, foot.floor] = [false, false, foot.floor - high];
+    }
     const mean = new Float32Array(7);
     for (let k = 0; k < BEATS; k++) if (foot.down[k]) for (let c = 0; c < 7; c++) mean[c] += posed[i][k * 7 + c] / (foot.duty * BEATS);
     let [sin, cos] = [0, 0];

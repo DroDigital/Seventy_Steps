@@ -16,9 +16,11 @@ import { ANSWER } from '../../../data/motion/woundTuning';
 import { clipBase } from '../../../data/modelStages';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import type { Pose } from '../modelPose';
+import { soleOf } from '../skinSole';
 import { boundsFrom, createBound, framesAt, layBound, leapOf, sitsUp, stepBound } from './bound';
 import { createCarriage, layCarriage } from './carriage';
 import { createCasting, layCast } from './cast';
+import { createCreep, pullsOf } from './creep';
 import { lateness, sampleCurve } from './curve';
 import { layDrive } from './drive';
 import { near } from './drift';
@@ -35,6 +37,7 @@ import { heldOf, holderOf, layHeld } from './held';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLegs } from './legs';
 import { mendClips, mendNext } from './mend';
+import { createOffFloor } from './offFloor';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { createPlace, type InPlace } from './place';
 import { clearPosture, createPosture, layPosture } from './posture';
@@ -173,6 +176,9 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const taking: Taking = { dying: false, blow: false, spent: false, reels: false, living: 1, strike: 0, bowed: 0 };
   const share: [answer: number, thrown: number] = [0, 0];
   const scale = size / model.height;
+  const foot = motion.sole ? soleOf(model) : null; // what a mass stands on that has no feet
+  const creep = foot && createCreep(model, foot, motion.sole!, root, seed, pullsOf(motion.sole!, rig, feet?.down));
+  const bears = motion.sole?.clears && createOffFloor(model, motion.sole.clears);
   const strides = !!feet && SLIP.far < SLIP.strides * tall * scale; // it can step aside from a blow
   const slip = createSlip(rig);
   let slips = 0; // how far it is about a step aside
@@ -447,11 +453,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
 
       // where its feet are, by its clip, by the way it goes and by where they stood
       if (feet) {
-        const wheels = now.turn && wheel.round ? now.turn : null;
-        const legsDo = now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
+        const floats = !!manner.floats && !now.clip; // (falling into the sky, it steps on nothing)
+        const wheels = now.turn && wheel.round && !floats ? now.turn : null;
+        const legsDo = floats ? 'float' : now.gait ? (bound?.on ? 'bound' : pace.back ? 'back' : 'go') : wheels ? (wheel.round > 0 ? 'left' : 'right') : 'stand';
         const footing: Footing = {
-          loop: now.gait ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
-          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: now.aloft || now.whole || now.dying || (!!now.gait && glides), begun: legsDo !== legsAre, swung,
+          loop: now.gait && !floats ? { gait: gaitOf(model, rig, now.gait.clip, true), phase: now.gait.phase, rate, wheels: 0, bound: bound?.on ? bound : null } : wheels && { gait: gaitOf(model, rig, wheels.clip, false), phase: wheels.phase, rate: wheel.rate, wheels: wheel.round, bound: null },
+          clip: now.clip ? { work: footworkOf(model, rig, now.clip, aloft), frame: now.frame } : null, skim: steppedAt !== null && !floats ? slip.skim : null, springs: now.slip !== null && !strides && now.slip < SLIP.carried, free: floats || now.aloft || now.whole || now.dying || (!!now.gait && glides), begun: legsDo !== legsAre, swung,
         };
         legsAre = legsDo;
         feet.place(clipStand, footing, pace, gone, dt);
@@ -475,6 +482,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       legs?.lay(pose, clipStand, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
       hands?.lay(pose, stand, dt);
       place?.hold(pose, stand, hurt.live ? clipStand : null);
+      if (creep) {
+        const aside = now.slip ?? (now.clip && clipBase(now.clip.name) === 'evade' ? now.frame : SLIP.carried);
+        const [past, left] = [aside, SLIP.carried - aside].map((f) => ((f / SLIP.carried) * SLIP.far) / scale);
+        creep.lay(pose, stand, { went: gone, dt, fresh, moves: !!now.clip || !!now.act || now.whole || now.dying, dies: now.dying, free: now.aloft, pours: left > 0 ? { past, left, soon: (SLIP.carried - aside) / 60 } : null });
+      }
+      bears?.(pose, stand);
       keepSwing(softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, minds);
       if (things) layHeld(things, model, pose, clipStand, stand);

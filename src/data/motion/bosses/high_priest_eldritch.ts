@@ -9,8 +9,13 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...BEAST,
-  rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*') },
-  steps: { turn: { hips: 0.5, chest: 0.15, feet: 0.5 }, stride: [0.72, 1.3], lift: 0.08 },
+  rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*'), things: /^(flute|lamp|flame)$/ },
+  sole: { // the silk it lies in and its haunch in that: they stay where they lie as its paws reach out, and are heaved after them as those pull
+    of: /^(root|haunch|spine[12]|belly|flank[LR]|robe|fold\d|hem\d)$/, by: /^(robe|fold\d|hem\d)$/, within: /^(root|haunch|spine[12]|belly|flank[LR])$/, lobes: 10, high: 0.32, rim: 0.09, far: 1.4,
+    pulled: { by: /^foot[LR]$/ },
+    bears: [{ bones: /^robe$/, by: 0.85 }, { bones: /^haunch$/, by: 0.55 }, { bones: /^spine1$/, by: 0.34 }, { bones: /^spine2$/, by: 0.15 }, { bones: /^spine3$/, by: 0 }],
+  },
+  steps: { turn: { hips: 0.5, chest: 0.15, feet: 0.5 }, stride: [0.72, 1.3], lift: 0.12, clear: 0.13 },
   carriage: { hips: 5, chest: 6, list: 4, sway: 0.016, bob: 0.012, arms: 0, elbow: 0 },
   breath: { every: 3.4, chest: 1.6, shoulders: 0, belly: 1.4, winded: 1.2 },
   gaze: { chest: 0.12, yaw: 48, up: 30, down: 26, hz: 1.2 },

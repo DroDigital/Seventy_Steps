@@ -35,11 +35,13 @@ export const FEET = {
   low: 0.014, // of the leg: nearer than this to where it stands, a foot is on the ground
   sunk: 0.005, // of its height: how deep in the ground a sole may stand whose maker has it there...
   hovers: 0.03, // ...and from how high over it one is let down that was left hanging there as it stands
+  sits: { most: 0.1, over: 0.045, lets: 0.07 }, // of the leg: how far one that bears weight is let down where its clip has it hang over the ground at that moment; the seconds that takes, and those in which it is lost again as it is taken up
+  held: 0.12, // of the leg: higher than this off the ground as the body stands, a foot stands on nothing: it is a hand that holds something
   clear: 0.03, // of the leg: the least a foot in its swing is lifted off it...
   rise: 3, // ...and how suddenly: the more, the sooner it is that high, and the longer it stays so
   carried: 0.4, // of the leg a second: a blow that has a foot go along the ground quicker than this means to...
   drawn: [0.06, 0.03] as const, // ...and it is picked up for that: so high at the most, of the leg, and so many metres for each it goes a second
-  under: [0.04, 0.14] as const, // of the leg: how deep in the ground its clip has a foot that is no longer held to it, and from where on not at all...
+  under: [0.1, 0.35] as const, // of the leg: how deep in the ground its clip has a foot that is no longer held to it, and from where on not at all...
   deep: [0.03, 0.1] as const, // ...and metres, at the least: a rat's paw a centimetre deep does not come up out of the ground
   loosen: 0.12, // seconds a foot no longer held takes to go to where its clip has it
   air: 0.16, // seconds a foot lifted by its clip outside a gait takes to go to its new place (one in a gait has its swing for it)
@@ -324,6 +326,7 @@ export const STRAY = {
   far: 0.12, // ...and from where on it is let go
   least: 0.1, // how much of it has to hang on the limb it is of for it to be let go at all...
   whole: 0.6, // ...and wholly
+  takes: 0.1, // of the height: skin that is far from the bones it strays on is that limb's whose flesh is no further off (`claims`)
   gives: 0.6, // where two were made as one (`folds`): how far each point at the seam comes to hang as those about it do, a round
 } as const;
 

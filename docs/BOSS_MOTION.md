@@ -83,11 +83,36 @@ reads it, and in the frames a blow strikes at it gives way: what is seen to stri
     the blade that looks for it go by the same. What each does about being turned is its own: the nitre on a cellar's floor lies as it lay and only the vapour over it comes round, and the elbow stays where it broke the earth (`lies`, `heaves`); a Shape's stone does not turn under
     it, and its cloth trails after (`trails`); a window is walked round on its lower corners as a wardrobe is, heard at each, and is true again by the time a blow of its strikes (`walks`); a chair rocks on its feet the way it was struck (`stands`); what lies down a well
     hauls itself round by its hands, one always bearing (`grips`). The numbers are in `data/motion/placeTuning.ts`.
+16. **The foot of a mass stays where it is set down** (`skinSole.ts`, `creep.ts`, `sole` in the data; its own section below): the seven that have no feet, or haul themselves along, slid over the floor like a skirt on wheels.
 
 Everything is timed by the root of the height, as a pendulum is: a giant's breath, step and stop are slow because his limbs are long.
 
 **Some are still, and stay so.** The tales say it of them: the Black Man stands "still as no living man is", Dr. Muñoz does not breathe, nor does the Hound, nor what sits in the Whisperer's chair,
 nor Nyarlathotep, whose "stillness is quite complete". 'Umr at-Tawil and the Ancient Ones stop at the last. Their data say `still`, and why.
+
+## The foot of a mass
+
+The Shoggoths, the Unnamable, the Daemon Pipers and Azathoth have no feet, the High Priest hauls his hinder end after two paws and Tsathoggua sits. What of them lay on the ground went with the body, and turned with it like a plate. Now it does as
+an amoeba's does: what has taken hold stays, the body pours on over it, and what is left behind lets go and is brought on.
+
+- **The skin is parted into lobes as the model is loaded** (`skinSole.ts`; the files are as they were). Four to ten of them round the rim, parted where the rim folds in, so that no border runs through a bulge. Each is a bone added behind the
+  model's own. On the floor the skin is wholly theirs, and higher up less and less, till at `high` of the height it is as its maker hung it. An eye or a mouth low in that skin goes with the lobes about it.
+- **Each lobe stands in the world as a foot does** (`creep.ts`). It is let go when the body has gone on or turned over it far enough, drawn in and up (5 % of the height), brought on low, and put down where it will be wanted in the middle of its next stand. In front they are put out far
+  ahead, behind they trail, at the sides and in a turn they go along the rim. While the body is over one it swells: it has the weight.
+- **All of it comes of need, and none of it of a clock.** Whoever is furthest behind goes next, never two that lie side by side, never more than two in five at once, and none before it has stood a while. A quicker body reaches further first, and only then steps quicker. So going, stopping, turning
+  at any speed, being shoved by a wound or carried by a blow are all the one thing.
+- **Aside from a blow** (three metres in fourteen pictures) it pours itself: the foremost lobes are put out at once to where they are to stay, the hindmost stay till the bulk has gone by and are drawn in after it. None skims the floor.
+- **What a clip lifts on purpose**, a side of it rearing up, goes with the clip and stands again where that sets it down. What a clip has shrunk away, a body that is not there yet, has no foot to be seen either.
+- **A blow that throws all of it, or whirls it round, faster than a foot could be set down** (`SWEPT`: the Unnamable's rush and maw, the Shoggoth's train, the Pipers' whirl) tears it loose: it is flung clear of the floor in its clip's own shape, and takes hold again where it comes to rest. Held to
+  the ground it was drawn out into a needle three bodies long, or wrung like a cloth.
+- **The High Priest** (`pulled`): each paw that has come down and takes hold heaves the silk and the haunch in it after it, all together; between two pulls they lie. The hinder end of his trunk stays behind with them and is drawn up again (`bears`).
+- **Tsathoggua** (`pulled`, `round`): he shifts his seat ham by ham as his feet step.
+- **The Unnamable** holds hands, a hoof and horns out of itself, which its maker hung on the middle of the bulk: thrown back, it swept them through the floor. They are borne up off it now (`offFloor.ts`, `clears`).
+
+Weighed and not taken: a wave run round the hem by a clock (it stands only at the one speed it is made for, and in a turn at none); a hem of cloth laid on the ground by springs (it is dragged, and it does not take hold); feet for them in the clips (the files would all have to be made anew, and a clip does not know how the
+simulation turns the body).
+
+Slid before and now, as they go, of the height a second (a man's planted foot: a few in a hundred): Shoggoth 104 % and 0.3 %, the great one 58 and 0.5, the Unnamable 140 and 0.3, the Pipers 47 and 0.1 (324 and 0.2 in the step aside), Azathoth turning 34 and 0.6, the High Priest 83 and 2, Tsathoggua 8 and 1.
 
 ## A wound
 
@@ -193,6 +218,7 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `rig`: what its bones are to its motion (hips, trunk, neck, head, arms, legs, other limbs). Everything else hangs on this.
 - `steps`, `carriage`, `breath`, `shift`, `gaze`, `lean`, `drive`, `hover`: how it goes and stands. `waves`, `swells`, `surges`, `soft`: what in it is never still, never of one shape, and follows on.
 - `habits`: a small thing it does now and then of its own accord.
+- `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
 - `lies`: what of it reaches the ground and is to lie on it. `skin`: which of its skin hangs on bones it has nothing to do with.
 - `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames. `holds`: what lies in which hand.
 - `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
@@ -212,5 +238,6 @@ wound how many pixels of the game's picture the struck place and the whole body 
 - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
 - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
 - `tests/bossPlace.test.ts`: nothing pushes what cannot walk; what is part of its place lies as it lay; a corner, a chair's foot or a hand that bears goes nowhere, and one always bears; and each is struck where it is drawn.
+- `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes; no blow draws it out long; the High Priest’s second body is not to be seen before its time.
 - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
 - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.

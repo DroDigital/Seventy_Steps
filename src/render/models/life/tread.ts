@@ -74,7 +74,7 @@ function feltFor(model: CreatureModel, legs: readonly Leg[]): Tread[] {
   const train = motionOf(model.id)?.train; // (the robe that lies about a foot is none of its sole)
   return legs.map((leg) => {
     const { pos } = model.lods[0] ?? { pos: [] };
-    const own = [leg.bones[leg.bones.length - 1], ...leg.below];
+    const own = leg.sole;
     const shod = (v: number): boolean => !train || offFoot(model, own, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]) <= train.beyond;
     const all = own.flatMap((bone) => (skin.get(bone) ?? []).filter(shod).map((v) => ({ bone, v })));
     const least = all.reduce((y, { v }) => Math.min(y, pos[v * 3 + 1]), Infinity);

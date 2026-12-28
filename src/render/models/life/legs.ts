@@ -54,7 +54,8 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   let drop = 0; // how far the hips are brought down...
   let props = 0; // ...and how far the body is held up over a leg that can fold no further
   const straights = new Float32Array(legs.length); // how near straight each leg was let be...
-  const hangs = new Float32Array(legs.length); // ...and how far each foot was lifted as it was last laid, for what of it hung lower than it was to be: its toes, its heel
+  const hangs = new Float32Array(legs.length); // ...how far each foot was lifted as it was last laid, for what of it hung lower than it was to be: its toes, its heel...
+  const sits = new Float32Array(legs.length); // ...and how far each is let down, where its clip has it hang a little over the ground it bears on
 
   /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
   const L: [number, number, number] = [0, 0, 0];
@@ -230,6 +231,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
       props = 0;
       hangs.fill(0);
       straights.fill(0);
+      sits.fill(0);
       for (const r of rolls) r.by = 0;
       spins.fill(0);
       falls.fill(0);
@@ -240,7 +242,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
       let crowds = 0;
       legs.forEach((leg, i) => {
         if (leg.bones.length < 3) return;
-        feet.at[i * 3 + 1] -= hovers[i];
+        feet.at[i * 3 + 1] -= hovers[i] + sits[i];
         comes(stand, i, dt);
         const held = feet.held[i] >= 0.5;
         const stands = held && !!feet.down[i];
@@ -305,6 +307,9 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
           sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]);
         }
         hangs[i] = Math.max(0, sinks);
+        const stands = !!feet.down[i] && !leg.hand && !feet.loose[i] && feet.deep[i] === 0;
+        const to = stands ? Math.min(FEET.sits.most * leg.length, Math.max(0, sits[i] - sinks)) : 0;
+        sits[i] += (to - sits[i]) * near((to > sits[i] ? FEET.sits.over : FEET.sits.lets) * root, dt);
         if (sinks > 1e-4) {
           ankle[1] += sinks;
           lays(); // (its toes are already turned as they are to be)
