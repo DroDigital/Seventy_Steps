@@ -21,7 +21,8 @@ AXIS = np.array([0.0, 0.764, 0.644], np.float32)  # the way the straight of the 
 
 def _wilbur(p):
     """“large-pored, yellowish skin, coarse crinkly hair”, and “large, dark, almost Latin eyes”: his face, his ears and his hands turned sallow, as light as they
-    came; the crinkled hair of the back of his head brought over his scalp to the brow; the eyes dark from lid to lid, their wet glints kept."""
+    came and the lights on brow, nose, cheekbones and knuckles stronger, for by the moon's blue light yellow is a dull colour; the crinkled hair of the back
+    of his head brought over his scalp to the brow; the eyes dark from lid to lid, their wet glints kept."""
     q, n = p.at
     x, y, z = q[..., 0], q[..., 1], q[..., 2]
     fine = _value_noise(q * 90.0, 7) - 0.5
@@ -31,7 +32,9 @@ def _wilbur(p):
     flesh = np.maximum(head * np.maximum(ramp(0.036, 0.046, p.strength), ramp(0.55, 0.62, p.L)), hand * ramp(0.24, 0.30, p.L) * ramp(0.018, 0.028, p.strength))
     line = 0.948 + 0.10 * (x - 0.030) ** 2 / 0.05 ** 2 * -0.12 + 0.010 * fine  # (where his hair begins: lower at the temples)
     bald = head * ramp(0.030, 0.040, p.strength)
-    p.dye(SALLOW, 0.66, flesh)
+    high = ramp(0.42, 0.66, gaussian_filter(p.L, 2.0))
+    p.light(1.22, flesh * head * high, about=0.76).light(1.11, flesh * hand * high)
+    p.dye(SALLOW, 0.62, flesh)
     light, colour = p.covered((bald > 0.0) & (y > line - 0.02), HAIR, _combed, seed=4, wide=0.030, even=0.4)
     lock = gaussian_filter(light, 0.8) - gaussian_filter(light, 7)
     p.over(light, colour, bald * ramp(line - 0.006, line + 0.004, y + 0.004 * np.clip(lock / max(float(lock[bald > 0.0].std()), 1e-6), -1.5, 1.5)))
@@ -59,5 +62,12 @@ def _trunk(p):
     p.dye(PURPLE, 0.94, skin, least=0.70).light(0.84, skin, about=0.52)
 
 
-MENDED = {'wilbur_whateley': _wilbur, 'wilbur_whateley_trunk': _trunk}
+def _leg(p):
+    """“Below the waist, though, it was the worst; for here all human resemblance left off and sheer phantasy began. The skin was thickly covered with coarse black
+    fur”: it came a slate blue. It is black, and only the tips of its locks catch the light."""
+    fur = ramp(0.20, 0.27, p.at[0][..., 1]) * (1.0 - p.hue(125, 60) * ramp(0.012, 0.024, p.strength))
+    p.dye((92, 88, 84), 0.75, fur).light(0.72, fur, about=0.44)
+
+
+MENDED = {'wilbur_whateley': _wilbur, 'wilbur_whateley_trunk': _trunk, 'wilbur_whateley_leg': _leg}
 COPIES = {'wilbur_whateley_trunk': 'wilbur_whateley_feeler'}  # the trunk is ringed, the feelers are not

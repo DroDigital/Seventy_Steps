@@ -10,13 +10,12 @@ import numpy as np
 
 import ghatanothoa_flesh as flesh
 import ghatanothoa_limbs as parts
-import ghatanothoa_paint as page
 import ghatanothoa_pieces as pieces
 import ghatanothoa_source as source
 import wear_relief
 from region_skin import segment
 from wear_bodies import Body
-from wear_set import as_told, but_for
+from wear_set import as_told
 from wear_source import Source
 
 SCAR, WIDE = (0.10, 3.95), (1.85, 1.70)  # metres, across and up: the middle of the place in front where the trunk and the lumps stood, and its half size
@@ -83,4 +82,4 @@ def laid(mod, sk):
         alone, under = (trunk, 'trunk') if name == parts.TRUNK else (root, 'root')
         out += wear_relief.limb(limbs, k, alone, flesh.UNDER[under])
     skin = np.concatenate([np.asarray(s.rough.tree.data) for s in out])
-    return as_told(but_for(Body(out, mod.HEIGHT), page.shut), [(skin, -1), (_own(), -2)])
+    return as_told(Body(out, mod.HEIGHT), [(skin, -1), (_own(), -2)])

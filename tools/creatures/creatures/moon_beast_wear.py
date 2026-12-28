@@ -9,6 +9,8 @@ import moon_beast_parts as parts
 from wear_bodies import Body, whole
 from wear_set import set_by
 
+HANDMADE = ('flute',)
+
 
 def prop(kind, at, way):
     """The spear as `kind` is laid: its middle and its ends say where."""

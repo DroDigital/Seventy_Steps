@@ -22,6 +22,7 @@ import one_skin
 import tripo
 import tripo_paint as tp
 import wear_sheet
+import wear_swatch as swatch
 from paint import _hash3, _value_noise
 from region_skin import smooth
 
@@ -35,6 +36,7 @@ SCALE, SCALE_LOW = _rgb('5f6a75'), _rgb('272c36')  # a scale's worn edge, and it
 MAUVE, BELLY, CUP, RIM = _rgb('8b6a86'), _rgb('5c4250'), _rgb('2c1a22'), _rgb('9d8a86')
 WHITE, OLD, VEIN, GLINT = _rgb('cfc796'), _rgb('8a7b4c'), _rgb('7a3a26'), _rgb('f2efdc')
 BAR = _rgb('07070a')
+HIDE = ('ghatanothoa', 90, (-0.34, 0.16, 0.42, 0.74), 0)  # (wear_swatch.py: the hide of the heap's left flank, which its lids are of too)
 LIP, THROAT, GULLET = _rgb('6b3340'), _rgb('661518'), _rgb('1c0507')
 TOOTH, TOOTH_ROOT = _rgb('b9ac86'), _rgb('55432e')
 SIDE = 256  # texels to a side of the picture of the trunk's mouth as Tripo AI made it
@@ -221,8 +223,10 @@ def _balls(p, bone, sk, col, wet):
     return col
 
 
-def _lids(p, bone, sk, col, light):
-    """The lids: the heap's hide in thick wrinkles that run along their edge, a wet red margin."""
+def _lids(surf, p, bone, sk, col, light):
+    """The lids: the generator's own hide, taken from the heap's flank, in thick wrinkles that run along their edge, a wet red margin."""
+    ours = np.isin(bone, [sk.index(name + s) for s in pieces.EYES for name in ('lid', 'low')])
+    hide = swatch.laid(surf, HIDE, float(source.made().P[:, 1].max()), np.array([0.0, -1.0, 0.0]), seed=2, on=ours, wide=0.5, even=0.6) if ours.any() else col
     for s in pieces.EYES:
         r, u, f = pieces.frame(s)
         for which, name in (('U', 'lid'), ('D', 'low')):
@@ -233,10 +237,10 @@ def _lids(p, bone, sk, col, light):
             back = np.degrees(np.arctan2(d @ u, d @ f)) * (1.0 if which == 'U' else -1.0) - abs(pieces.LID[which][0])  # degrees behind its edge
             side = np.arcsin(np.clip(d @ r / np.linalg.norm(d, axis=1), -1, 1))
             fold = np.abs(((back / 15.0 + 0.16 * np.sin(5.0 * side) + 0.5 * light[on]) % 1.0) - 0.5) * 2.0
-            c = _mix(_many(PLUM, on.sum()), SLATE, 0.65 * smooth(0.25, 0.9, fold)) * (0.70 + 0.55 * light[on])[:, None]
-            c = _mix(c, DEEP, 0.70 * smooth(0.22, 0.02, fold))
+            c = hide[on] * (0.72 + 0.40 * smooth(0.10, 0.80, fold))[:, None]
+            c = _mix(c, DEEP, 0.50 * smooth(0.20, 0.02, fold) * smooth(60.0, 25.0, back))
             c = _mix(c, VEIN * 0.62, 0.85 * smooth(5.0, 1.0, back))
-            col[on] = c * 0.95
+            col[on] = c
     return col
 
 
@@ -280,12 +284,6 @@ def _mouth(p, bone, sk, col, tooth, light):
     return c
 
 
-def shut(p):
-    """Whether a place is of the heap's skin that lies across the trunk's root, inside it: it is seen down the throat, when he looks at you along it."""
-    d = np.asarray(p, float) - parts.TRUNK_ROOT
-    return (np.hypot(d[..., 0], d[..., 1]) < 0.95) & (np.abs(d[..., 2]) < 2.0)
-
-
 def paint(surf, kit, skin, mod, sk):
     m, p, bone = surf.mask, surf.pos, np.where(surf.mask, surf.bone, -1)
     col = np.zeros(p.shape)
@@ -302,13 +300,12 @@ def paint(surf, kit, skin, mod, sk):
     out = _mix(heap, limb, smooth(-0.35, 0.30, off - a[:, 2]))  # (where the two meet, one runs into the other)
     for s, r in source.BALL.items():  # the sockets: dark about each ball, and wet
         out = _mix(out, DEEP, 0.92 * smooth(r + 0.24, r + 0.07, np.linalg.norm(q - source.eye(s), axis=1)))
-    out[shut(q)] = GULLET * 0.6
     col[hide] = out
     light = kit.noise(2.2, 5, 2)
     wet = np.zeros(m.shape)
     col = _balls(p, bone, sk, col, wet)
     col[np.isin(bone, [sk.index('bar' + s) for s in pieces.EYES])] = BAR
-    col = _lids(p, bone, sk, col, light)
+    col = _lids(surf, p, bone, sk, col, light)
     col[mouth] = _mouth(p[mouth], bone, sk, col, tooth[mouth], light[mouth])
     keep = np.isin(bone, [sk.index(k + s) for s in pieces.EYES for k in ('eye', 'bar')])
     shade = np.where(keep, 1.0, 0.62 + 0.42 * surf.ao)

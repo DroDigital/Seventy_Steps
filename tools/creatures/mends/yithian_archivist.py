@@ -1,6 +1,6 @@
 """
 What Yith's archivist carries that is made of another's piece (tools/creatures/wear_retouch.py): a book's case of the Yekubian's steel box, the mirror of his
-machine of Hastur's clasp. Each is a second picture of that piece, his own; the Yekubian and Hastur wear theirs as they came.
+machine and its wheels of Hastur's clasp. Each is another picture of that piece, his own: the clasp Hastur wears has the Yellow Sign let into it.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ import numpy as np
 from wear_retouch import ramp
 
 SKY, HAZE, GROUND = (174, 191, 208), (223, 228, 228), (44, 50, 56)  # what a mirror out of doors has in it
+BRONZE = (132, 98, 52)
 
 
 def _drawn(u, v):
@@ -60,5 +61,13 @@ def _mirror(p):
     p.light(1.35, glass * ramp(0.24, 0.10, np.hypot(x + 0.34, y - 0.44)))
 
 
-MENDED = {'yithian_case': _case, 'yithian_mirror': _mirror}
-COPIES = {'yithian_case': 'yekubian_box', 'yithian_mirror': 'hastur_clasp'}
+def _wheel(p):
+    """And its “wheels”: the clasp without the Yellow Sign, which is none of Yith's, and of old bronze where that was a black stone."""
+    q, _ = p.at
+    disc = ramp(1.10, 0.98, np.hypot(q[..., 0], q[..., 1] - 0.5) / 0.40)
+    p.L = p.L + (0.17 + 0.5 * p.L) * disc
+    p.dye(BRONZE, 0.7, disc, least=0.6)
+
+
+MENDED = {'yithian_case': _case, 'yithian_mirror': _mirror, 'yithian_wheel': _wheel}
+COPIES = {'yithian_case': 'yekubian_box', 'yithian_mirror': 'hastur_clasp', 'yithian_wheel': 'hastur_clasp'}

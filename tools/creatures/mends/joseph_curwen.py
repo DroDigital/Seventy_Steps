@@ -26,7 +26,8 @@ def _joseph_curwen(p):
     p.L[there], p.ab[there] = smooth[0][there], smooth[1][there]
     bare = np.maximum(ramp(0.80, 0.82, q[..., 1]), ramp(0.35, 0.37, np.abs(q[..., 0])))
     skin = bare * p.hue(38, 62) * ramp(0.020, 0.045, p.strength) * ramp(0.30, 0.45, p.L)
-    p.dye((206, 192, 180), 0.62, skin).light(1.05, skin)
+    p.dye((206, 193, 180), 0.74, skin).light(1.13, skin, about=0.80)
+    p.light(1.07, ramp(0.86, 0.88, q[..., 1]) * ramp(0.035, 0.015, p.strength) * ramp(0.35, 0.5, p.L), about=0.84)  # (the wig)
 
 
 MENDED = {'joseph_curwen': _joseph_curwen}

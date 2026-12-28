@@ -1,10 +1,13 @@
 """
 The gug's originals where they lie on it (tools/creatures/wear.py): the ape's trunk, its arms straightened, without its head and what was past the fork; the
-one forearm four times, each finger spread about its knuckle; the head. The talons are the middle finger's own, the best of them, on every finger, and the
-fangs the great one that was measured, as gug_paw.py and gug_face.py made them of it; the eyes and the stone are the repository's own.
+one forearm four times, each finger spread about its knuckle; the head; and the ape's own fur on what the code drew where its head came off. The talons are the
+middle finger's own, the best of them, on every finger, and the fangs the great one that was measured, as gug_paw.py and gug_face.py made them of it; the eyes
+and the stone are the repository's own.
 """
 
 from __future__ import annotations
+
+import os
 
 import numpy as np
 
@@ -15,14 +18,17 @@ import gug_paw as paw
 from tripo_shaped import ellipsoid
 from wear_bodies import Body
 from wear_laid import laid_by, original
-from wear_set import but_for
-from wear_source import Source
+from wear_set import Lacking, but_for
+from wear_source import Carried, Source
 
 NEAR = 0.10  # metres past where a piece was cut that it is still laid
 ROOT, LONG = np.array([0.056, 0.212, 0.120]), 0.212  # the middle finger's own talon (gug_paw.py, `talon_line`): its root, its length, straight down
 STOUT = 1.18  # and how much stouter it was made
 OWN = face.GREAT[1]  # the great fang the others are of (gug_face.py)
 FEW = 4000  # points of a talon or a fang its place is told by
+BARE, NIGH = 0.04, 0.08  # metres off everything generated from which its skin is the code's; and off its own flank within which that is worn, not the other's
+OPEN = 65.0  # degrees either side of straight ahead that its throat goes: over it was the ape's face
+THROAT = np.array([0.0, 4.06, 0.62]), gb.unit((0.0, 0.83, -0.56)), 3.30  # its foot, the way it goes up, and from how high on the ape's chest its fur is
 
 
 def _trunk():
@@ -37,7 +43,31 @@ def _trunk():
     keep = ~head & ~past
     low, high = field.HAUNCH['y'][0], field.HAUNCH['y'][-1]
     flank = keep & (np.abs(mid[:, 0]) > field.HAUNCH['x'][0]) & (mid[:, 1] > low) & (mid[:, 1] < high) & (mid[:, 2] > field.HAUNCH['z'][1])
-    return [Source('gug', P, b.T[keep], b.UV[keep]), Source('gug', P * [-1.0, 1.0, 1.0], b.T[flank][:, ::-1], b.UV[flank][:, ::-1])]
+    own, other = Source('gug', P, b.T[keep], b.UV[keep]), Source('gug', P * [-1.0, 1.0, 1.0], b.T[flank][:, ::-1], b.UV[flank][:, ::-1])
+    return [own, Lacking(other, lambda q: own.rough(q) < NIGH)]
+
+
+def _fur(sk, upper, paws):
+    """What the code drew of its skin where the ape's head came off, its arms were filled out and the forks were closed, in the ape's own fur: the nape, the
+    shoulders and the elbows in what grew over them there, the throat in that of its breast."""
+    d = np.load(os.path.join(field.WORK, 'mesh.npz'))
+    P, T = d['pos0'].astype(float), d['tris0'].astype(int)
+    T = T[(d['bi0'][T[:, 0], 0] != sk.index('stone')) & (P[T].mean(1)[:, 1] > 2.6)]
+    flat = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    area, r = np.linalg.norm(flat, axis=1), np.random.default_rng(3)
+    who = r.choice(len(T), 80000, p=area / area.sum())
+    q, n = np.einsum('nk,nkd->nd', r.dirichlet(np.ones(3), len(who)), P[T[who]]), flat[who] / area[who, None]
+    bare = np.min([s.asked(q, n)[0] for s in upper] + [s.rough(q) for s in paws], 0) > BARE
+    q, n = q[bare], n[bare]
+    b = gb.body('trunk')
+    ape = Source('gug', gb.straighten(b.P), b.T, b.UV)
+    foot, up, breast = THROAT
+    ahead = (np.abs(np.degrees(np.arctan2(q[:, 0], q[:, 2] - field.NAPE['at'][2]))) < OPEN) & (np.abs(q[:, 0]) < 0.75)
+    ask, way = q.copy(), n.copy()
+    ask[ahead] = np.stack([q[ahead, 0], breast + (q[ahead] - foot) @ up, np.full(int(ahead.sum()), 0.75)], 1)
+    way[ahead] = [0.0, 0.0, 1.0]
+    at, share, _ = ape.near(ask, way)
+    return Carried(ape, q, n, np.einsum('nk,nkd->nd', share, ape.tri[at]), ape.N[at])
 
 
 def _finger(name, p):
@@ -135,4 +165,5 @@ def _eyes(q):
 
 def laid(mod, sk):
     paws = [part for s in (1.0, -1.0) for which in 'AB' for part in _paw(which, s)]
-    return but_for(Body(_trunk() + paws + [_head()] + _fangs(), mod.HEIGHT), _eyes)
+    upper = _trunk() + [_head()]
+    return but_for(Body(upper + paws + [_fur(sk, upper, paws)] + _fangs(), mod.HEIGHT), _eyes)

@@ -52,6 +52,16 @@ def _each(pictures, who, uv):
     return out
 
 
+def told(laid, lod):
+    """Which original each triangle is of (`shells`); but what hangs on the bones `laid.handmade` (a jar, a stone or a sword in a fist: the fist's skin lies
+    nearest to it) is of none."""
+    whose = shells(laid, lod)
+    if laid.handmade:
+        held = (lod['bw'] * np.isin(lod['bi'], laid.handmade)).sum(1) > 0.5 * lod['bw'].sum(1)
+        whose[held[lod['tris']].all(1)] = -2
+    return whose
+
+
 def shells(laid, lod):
     """Which original each triangle is of, told shell by shell: -2 for the shells none lies under (a charm, a tongue, a blade: the repository's code made
     them), else the number of the one it lies on, where a creature's pieces stand apart, or -1, whichever is nearest at every place."""
@@ -120,7 +130,7 @@ class Worn:
         dot = pixel * laid.dots  # dots to a pixel
         self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
         shows, finest = max(SHOWS[0], SHOWS[1] * dot ** 2), max(FINEST[0], FINEST[1] * dot ** 2)
-        whose = shells(laid, lod)
+        whose = told(laid, lod)
         left = self._left(whose, anew)
         theirs, ours = np.flatnonzero((whose > -2) & (left < 0)), np.flatnonzero((whose == -2) | (left >= 0))
         self.off, tri, share, source, uv = 0.0, np.zeros(0, int), np.zeros((0, 3, 3)), np.zeros(0, int), np.zeros((0, 3, 2))

@@ -1,21 +1,23 @@
 """
-The cone, the limbs and the feelers of a Yithian, the archivist's too (tools/creatures/wear_retouch.py).
+The cone, the limbs, the feelers and the nippers of a Yithian, the archivist's too, and the weapon it holds (tools/creatures/wear_retouch.py). The plates and
+the glass of the Mi-Go's machines are cut from the weapon's picture (creatures/whisperer_paint.py): look at them too when it is changed.
 """
 
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 from wear_retouch import ramp
 
 # what the hide turns to as a place on it turns away, each as bright as the hide itself is: the petrol, the violet and the brass that the generator gave
 # it here and there
 SHEEN = ((52, 112, 116), (118, 92, 132), (142, 118, 62))
+GLASS = (122, 164, 214)  # the glint in the weapon's glass
 
 
 def _about(q, v, much, wide=26):
     """What `v` is at each texel in the large: its mean by how far round the cone and how high up it a place is, in soft steps `wide` degrees across."""
-    from scipy.ndimage import gaussian_filter, map_coordinates
     turn = np.degrees(np.arctan2(q[..., 2], q[..., 0])) % 360.0
     size = (45, 25)
     at = np.stack([turn.ravel() / 8.0, np.clip(q[..., 1].ravel(), 0.0, 1.0) * 24.0])
@@ -64,4 +66,27 @@ def _feeler(p):
     p.healed(hole, lambda at, way: (at + np.array([0.0, 0.0, 0.12]), way))
 
 
-MENDED = {'yithian_cone': _cone, 'yithian_feeler': _feeler, 'yithian_limb3': _limb}
+def _lifted(p, by, crest, wide=4.0, where=1.0):
+    """Lighter by `by`, its gleams less, and its edges and points by `crest` of what they stand out from what is about them besides."""
+    p.light(by, where, about=0.50)
+    p.L = p.L + crest * np.clip(p.L - gaussian_filter(p.L, wide), 0.0, 0.15) * where
+
+
+def _weapon(p):
+    """“camera-like weapons which produced tremendous electrical effects” (The Shadow Out of Time): what strikes is found in the dark by the brass of its edges
+    and the blue in its glass. The iron between them is a little lighter than it came."""
+    q, n = p.at
+    glass = ramp(0.112, 0.095, np.hypot(q[..., 0], q[..., 1] - 0.44)) * ramp(0.36, 0.40, q[..., 2]) * ramp(-0.1, 0.2, n[..., 2])
+    brass = p.hue(72, 40) * ramp(0.018, 0.034, p.strength) * (1.0 - glass)
+    _lifted(p, 1.28 + 0.22 * brass, 0.6, where=1.0 - glass)
+    p.ab = p.ab * (1.0 + 0.4 * brass)[..., None]
+    p.dye(GLASS, 0.75, glass, least=0.5)
+    p.light(1.75, glass, about=0.62)
+
+
+def _claw(p):
+    """“enormous claws or nippers”: black horn as it came, the light on its ridges and along its edges a little stronger."""
+    _lifted(p, 1.16, 0.55)
+
+
+MENDED = {'yithian_claw': _claw, 'yithian_weapon': _weapon, 'yithian_cone': _cone, 'yithian_feeler': _feeler, 'yithian_limb3': _limb}

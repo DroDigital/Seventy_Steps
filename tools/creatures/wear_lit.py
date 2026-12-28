@@ -86,13 +86,15 @@ def in_balls(balls, points):
     return out
 
 
-def eyeballs(balls, lit):
+def eyeballs(balls, lit, lids=True):
     """What `LIT` says of eyes that are good as the generator made them: each of the balls (a middle, how far from it) lit so far, and to nothing over the last
-    third of it."""
+    third of it. `lids`: if not, what is as red as flesh is left dark: the ball and its iris are lit, and not the lids that lie on them."""
     def told(rgb, pos, way):
         out = np.zeros(len(pos))
         for c, r in balls:
             out = np.maximum(out, np.clip((1.0 - np.linalg.norm(pos - np.asarray(c, float), axis=1) / r) * 3.0, 0.0, 1.0))
+        if not lids:
+            out *= np.clip((0.30 - (rgb[:, 0] - rgb[:, 2]) / (rgb.mean(1) + 0.05)) / 0.08, 0.0, 1.0)
         return lit * out
     return told
 

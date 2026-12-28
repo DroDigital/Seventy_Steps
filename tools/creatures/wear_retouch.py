@@ -156,6 +156,29 @@ class Picture:
         self.ab = self.ab + (colour - self.ab) * much[..., None]
         return self
 
+    def eye(self, middle, nose, opened, iris, white, pale, clear=1.0):
+        """An eye painted under the lids that are there, where the generator left a blank or a smear: seen from ahead, its middle (across and up, the body one
+        high), which way the nose lies (1 or -1), how far the lids stand open about it (to a side, up, down), how wide the iris and the pupil are, the colours of
+        the ball and of the iris; `clear`: 1 for a black pupil and a sharp light in it, less for one that is filmed over. Returns where it lies (0..1)."""
+        q, n = self.at
+        ball_, iris_ = lab(np.array(white, np.float32)), lab(np.array(pale, np.float32))
+        face = (q[..., 2] > 0.030) & (n[..., 2] > 0.0)
+        dx, dy = q[..., 0] - middle[0], q[..., 1] - middle[1]
+        out = np.abs(dx) / opened[0]
+        arc = np.sqrt(np.clip(1.0 - out ** 2, 0.0, 1.0))  # (an almond, its lower lid flatter toward the nose)
+        up, low = opened[1] * arc, opened[2] * arc * (0.80 + 0.20 * ramp(-0.6, 0.6, dx * nose / -opened[0]))
+        far = np.where(dy > 0.0, dy / np.maximum(up, 1e-5), -dy / np.maximum(low, 1e-5))
+        ring = np.hypot(dx, dy)
+        on = face * (out < 1.0) * (1.0 - ramp(0.85, 1.05, far))
+        ink = ball_ + (iris_ - ball_) * (1.0 - ramp(iris[0] * 0.88, iris[0] * 1.10, ring))[..., None]
+        light = ink[..., 0] * (1.0 - 0.45 * ramp(-0.0010, 0.0020, dy)) * (1.0 - clear * ramp(iris[1] * 1.25, iris[1] * 0.75, ring))
+        light = light * (1.0 - 0.40 * ramp(iris[0] * 0.65, iris[0], ring) * (ring < iris[0] * 1.08)) * (1.0 - 0.25 * ramp(0.5, 1.0, out))
+        gleam = clear * ramp(0.0009, 0.0004, np.hypot(dx + 0.0010, dy - 0.0006))
+        light = light + (0.95 - light) * gleam
+        self.light(0.42, face * ramp(1.3, 1.0, out) * ramp(0.0011, 0.0004, np.abs(dy - up - 0.0004)))  # (the lashes, and the lower lid's edge)
+        self.light(0.80, face * ramp(1.1, 0.8, out) * ramp(0.0010, 0.0003, np.abs(dy + low + 0.0004)))
+        return self.over(light, ink[..., 1:] * (1.0 - gleam)[..., None], on) and on
+
     def _bands(self):
         """Its light and its colour, texel after texel: what is written in them is written in the picture."""
         return [band.reshape(-1, band.shape[-1]) for band in (self.L[..., None], self.ab)]

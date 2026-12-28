@@ -240,6 +240,7 @@ class Laid:
         self.sources, self.reach, self.apart = list(sources), reach * height, apart  # (`apart`: each shell of the mesh is of one original, not of whichever is nearest)
         self.told = None  # (places) -> the number of the original each is of, where a creature's modules know it (wear_set.py, `as_told`)
         self.parted = None  # (level) -> the number of the original each of its triangles is of, where the mesh itself says it (tools/player/body/dressed.py)
+        self.handmade = ()  # the numbers of the bones that carry what the repository's code made (a creature's `HANDMADE`: wear_bodies.py)
         self.dots = GRAIN / height  # (to the metre)
         self.first = np.cumsum([0] + [s.count for s in self.sources])
         self.finest = max(s.per for s in self.sources)

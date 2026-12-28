@@ -1,9 +1,12 @@
 """
 The star-spawn's originals where they lie on it (tools/creatures/wear.py): the body as it was made, its mantle drawn out and hung, without the arms it was
-made standing on; and the one arm made alone, along each of the eight it goes on. Its eyes, the beak and the feelers are the repository's own.
+made standing on, and the hide of its own face on what the code drew over the feelers, where two of those were; and the one arm made alone, along each of the
+eight it goes on. Its eyes, the beak and the feelers are the repository's own.
 """
 
 from __future__ import annotations
+
+import os
 
 import numpy as np
 
@@ -14,9 +17,11 @@ import wear_relief
 from region_skin import segment
 from wear_bodies import Body
 from wear_set import as_told
-from wear_source import Source
+from wear_source import Carried, Source
 
+WORK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'star_spawn')
 LOW = 0.45  # of its height: its own arms are all under this
+BARE, CHIN = 0.04, 2.0  # metres off everything generated from which its skin is the code's; and how high up its face that begins, over the feelers
 
 
 def _trunk():
@@ -28,6 +33,23 @@ def _trunk():
         for a, c in zip(line[:-1], line[1:]):
             keep[low] &= segment(mid[low], a, c) > r
     return Source(b.creature, b.P, b.T[keep], b.UV[keep])
+
+
+def _chin(sk, trunk, limbs):
+    """The skin over its feelers in the hide of the face above it, turned over at the line where that ends, so that the one runs on into the other."""
+    d = np.load(os.path.join(WORK, 'mesh.npz'))
+    P, T = d['pos0'].astype(float), d['tris0'].astype(int)
+    hide = [k for k, name in enumerate(sk.names) if not name.startswith(('eye', 'lid', 'beak', 'feel'))]
+    T = T[np.isin(d['bi0'][T[:, 0], 0], hide) & (P[T].mean(1)[:, 1] > 1.2) & (P[T].mean(1)[:, 1] < CHIN + 0.15) & (P[T].mean(1)[:, 2] > 0.5)]
+    flat = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    area, r = np.linalg.norm(flat, axis=1), np.random.default_rng(3)
+    who = r.choice(len(T), 16000, p=area / area.sum())
+    q, n = np.einsum('nk,nkd->nd', r.dirichlet(np.ones(3), len(who)), P[T[who]]), flat[who] / area[who, None]
+    bare = (np.min([s.rough(q) for s in [trunk, *limbs]], 0) > BARE) & (n[:, 2] > 0.1) & (np.abs(q[:, 0]) < 0.45)
+    q, n = q[bare], n[bare]
+    above = np.stack([q[:, 0], CHIN + np.abs(CHIN - q[:, 1]), np.full(len(q), 1.0)], 1)
+    at, share, _ = trunk.near(above, np.tile([0.0, 0.0, 1.0], (len(q), 1)))
+    return Carried(trunk, q, n, np.einsum('nk,nkd->nd', share, trunk.tri[at]), trunk.N[at])
 
 
 def _own():
@@ -43,7 +65,8 @@ def _own():
 
 def laid(mod, sk):
     mod.MATCHED = True  # (what is made by hand here is painted from the same pictures: star_spawn_paint.py)
-    limbs, tube = flesh.limbs(), flesh._tube()
-    out = [_trunk()] + [part for k in range(len(limbs)) for part in wear_relief.limb(limbs, k, tube, flesh.UNDER)]
+    limbs, tube, trunk = flesh.limbs(), flesh._tube(), _trunk()
+    arms = [part for k in range(len(limbs)) for part in wear_relief.limb(limbs, k, tube, flesh.UNDER)]
+    out = [trunk, _chin(sk, trunk, arms)] + arms
     skin = np.concatenate([np.asarray(s.rough.tree.data) for s in out])
     return as_told(Body(out, mod.HEIGHT), [(skin, -1), (_own(), -2)])

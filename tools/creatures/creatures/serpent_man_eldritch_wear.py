@@ -8,18 +8,21 @@ import numpy as np
 import serpent_man_eldritch_body as made_by
 import serpent_man_eldritch_pieces as pieces
 from wear_bodies import Body
-from wear_set import Set, bent, some
+from wear_set import Lacking, Set, bent, some
 
+HANDMADE = ('tongue',)
 ID = 'serpent_man_eldritch'
 UNDER = 0.03  # how far under the legs' cut the body is still laid, as generated
 HANDS = 0.40  # and how far out to either side what hangs lower than the cut is his hands
 
 
 def tail():
-    """The tail as it is bound: its own points, each at its place along the new line."""
+    """The tail as it is bound: its own points, each at its place along the new line. Its root runs up inside the wrap and close under it, where the wrap's own
+    picture is worn: the band about the waist goes round him unbroken."""
     st = made_by.straight()
     raw = made_by.made().welded()[0][st.from_]
-    return bent(ID, raw, st.laid(made_by.line(), (0.0, 0.0, -1.0), made_by.girth)[0], st.T, made_by.READ)
+    laid_ = bent(ID, raw, st.laid(made_by.line(), (0.0, 0.0, -1.0), made_by.girth)[0], st.T, made_by.READ)
+    return Lacking(laid_, lambda p: made_by.under_cloth(made_by.back(p)) > 0.0)
 
 
 def cloth():

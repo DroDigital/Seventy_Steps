@@ -9,10 +9,13 @@ import os
 import numpy as np
 from scipy.ndimage import map_coordinates
 
-from wear_retouch import HERE, ramp
+from wear_retouch import HERE, lab, ramp
 
 LEFT, RIGHT = np.array([0.0223, 0.9136], np.float32), np.array([-0.0194, 0.9128], np.float32)  # the middle of each eye, across and up
 EYE = np.array([0.0115, 0.0072], np.float32)  # how far an eye and its lids reach from there
+WHITE = (240, 232, 206)  # of her eyes: old ivory, no pink in it
+CATCH = np.array([-0.0013, 0.0013], np.float32), 0.0013  # the light each iris has caught: where on it, and how large
+SALLOW = (148, 118, 98)  # her skin
 
 
 def _near(tri, middle):
@@ -23,9 +26,10 @@ def _near(tri, middle):
 
 
 def _ephraim(p):
-    """“old Ephraim's soul glaring out of that she-devil's eyes” (The Thing on the Doorstep): one soul, one glare. Her right eye came a pale milky blue and
-    her left one dark and set: the left one, turned about, is on both, and their whites, which lay in a painted shade, are lifted out of it, for the glare is
-    what is seen of her across a dark room. All else is as it came."""
+    """“old Ephraim's soul glaring out of that she-devil's eyes”, “the same blazing vision” (The Thing on the Doorstep): one soul, one glare. Her right eye came a
+    pale milky blue and her left one dark and set: the left one, turned about, is on both, and their whites, which lay pink in a painted shade, are lifted
+    out of it, and each iris has caught a light, for the glare is what is seen of her across a dark room. And she came as ruddy as a farmer's wife who was
+    never “quite human”: a third of the red is out of her face, her neck and her hands, which came redder still. Every line and light of them is as it was."""
     from wear_anew import raster  # (it asks for wear_retouch.py itself)
 
     h, w = p.L.shape
@@ -53,7 +57,17 @@ def _ephraim(p):
         for k in range(band.shape[-1]):
             band[y, x, k] += (map_coordinates(band[..., k], from_, order=1) - band[y, x, k]) * much
     for middle in (LEFT, RIGHT):  # (and what is white of them is white)
-        p.light(1.22, p.ball((*middle, 0.082), (0.0085, 0.0052, 0.02), 0.3) * ramp(0.45, 0.62, p.L))
+        white = p.ball((*middle, 0.082), (0.0085, 0.0052, 0.02), 0.3) * ramp(0.42, 0.58, p.L)
+        p.light(1.36, white).dye(WHITE, 0.9, white)
+        gleam = p.ball((*(middle + CATCH[0]), 0.083), (CATCH[1], CATCH[1], 0.02), 0.5)
+        p.over(0.95, lab(np.array(WHITE, np.float32))[1:], gleam)
+
+    q = p.at[0]
+    bare = np.maximum(ramp(0.792, 0.800, q[..., 1]) * (np.abs(q[..., 0]) < 0.075), ramp(0.262, 0.270, np.abs(q[..., 0])))
+    skin = bare * p.hue(36, 52) * ramp(0.018, 0.035, p.strength) * ramp(0.26, 0.40, p.L)
+    for middle in (LEFT, RIGHT):
+        skin = skin * (1.0 - p.ball((*middle, 0.082), (0.0095, 0.0058, 0.02), 0.3))
+    p.dye(SALLOW, 0.50 + 0.18 * ramp(0.15, 0.20, np.abs(q[..., 0])), skin)
 
 
 MENDED = {'ephraim_waite': _ephraim}

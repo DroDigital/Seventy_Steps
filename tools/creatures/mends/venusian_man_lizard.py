@@ -14,6 +14,9 @@ HIDE, BLOTCH = (86, 104, 56), (62, 62, 36)  # the green the generator gave its a
 PALE = (122, 126, 82)
 MUD = (82, 66, 42)
 EYES = ((0.0793, 0.946, 0.109), (-0.0793, 0.946, 0.109))
+SILT = 0.38  # how light the mud is, on the shin as on the stump that is set under it
+STRAP = (0.5625, 0.0125)  # the hide strap about its hips: its middle's height and half its breadth (venusian_man_lizard_arms.py BELT, in the stance it was made in)
+LEATHER, STITCH = (92, 56, 36), (168, 148, 108)
 
 
 def _blotched(q, fine, seed):
@@ -38,14 +41,42 @@ def _body(p):
     p.dye(HIDE, 0.45 + 0.50 * back, skin)
     spots = _blotched(q, 21.0, 7) * skin * ramp(0.35, -0.25, n[..., 2])
     p.dye(BLOTCH, 0.70, spots).light(0.78, spots, about=0.50)
-    mud = _mud(q, 0.42, 0.18)
-    p.dye(MUD, 0.70, mud * skin).light(0.86, mud * skin, about=0.50)
+    mud = _mud(q, 0.42, 0.22) * (1.0 - eyes)
+    p.light(0.86, mud * skin, about=0.50).evened(SILT, 0.90, ramp(0.32, 0.22, q[..., 1]), wide=0.03)
+    p.dye(MUD, 0.86, mud * skin).dye(MUD, 0.94, ramp(0.26, 0.18, q[..., 1]))
+    _strap(p)
+
+
+def _strap(p):
+    """The strap that the tube and the pouch hang by (docs/creature_models/venusian_man_lizard.md): of the pouch's own hide, a stitch along each edge, and the
+    skin dented dark beneath it."""
+    height, half = STRAP
+    q = p.at[0]
+    trunk = np.abs(q[..., 0]) < 0.19
+    up = q[..., 1] - height - 0.004 * np.sin(9.0 * q[..., 0] + 1.0) - 0.003 * np.sin(23.0 * q[..., 2])
+    strap = ramp(half * 1.08, half * 0.92, np.abs(up)) * trunk
+    under = ramp(-half * 2.1, -half, up) * ramp(half * 1.7, half, up) * trunk
+    light, colour = p.covered(strap > 0.0, ('eryx_pouch', 0, (-0.30, 0.30, 0.20, 0.60), 90), np.array([0.0, 1.0, 0.0]), wide=0.03, even=0.8)
+    p.light(0.62, under)
+    p.over(np.clip(0.34 + 0.9 * (light - light[strap > 0.5].mean()), 0.16, 0.62) * (1.0 - 0.30 * ramp(0.55, 1.0, np.abs(up) / half)), colour, strap)
+    p.dye(LEATHER, 0.75, strap)
+    seam = ramp(half * 0.10, half * 0.05, np.abs(np.abs(up) - half * 0.66)) * (np.sin((q[..., 0] + 0.7 * q[..., 2]) * 620.0) > -0.2) * trunk
+    p.light(1.75, seam).dye(STITCH, 0.70, seam)
 
 
 def _stump(p):
-    """“their odd, thick stumps, and their suction-discs made curious noises in the mud”: of the hide of the leg they stand under, and muddied from the disc upward."""
-    mud = _mud(p.at[0], 1.45, 0.40)
-    p.dye(HIDE, 0.95).light(0.84, about=0.60).dye(MUD, 0.90, mud).light(0.84, mud, about=0.55)
+    """“their odd, thick stumps, and their suction-discs made curious noises in the mud”: muddied from the disc to the knee, as the leg is that they stand
+    under, and the disc's rim the most: it came as clean as cream."""
+    rim = ramp(0.16, 0.05, p.at[0][..., 1])
+    p.evened(SILT, 0.85, wide=0.20).light(0.72, rim).dye(MUD, 0.94)
+
+
+def _sword(p):
+    """“swords” (In the Walls of Eryx): a dark, chipped, straight metal. The black of its middle stays; its bare edges and its chips are a third to a half
+    lighter, by which a blow with it is seen in a lantern's light."""
+    blade = ramp(0.24, 0.27, p.at[0][..., 1])
+    edge = np.maximum(ramp(0.28, 0.46, p.L), ramp(0.020, 0.032, np.abs(p.at[0][..., 0])))
+    p.light(1.16 + 0.30 * edge, blade).dye((164, 160, 148), 0.5, blade * edge)
 
 
 def _snout(p):
@@ -59,4 +90,4 @@ def _tentacle(p):
     p.dye(PALE, 0.92).light(0.92, about=0.60)
 
 
-MENDED = {'venusian_man_lizard': _body, 'eryx_stump': _stump, 'eryx_snout': _snout, 'eryx_tentacle': _tentacle}
+MENDED = {'venusian_man_lizard': _body, 'eryx_stump': _stump, 'eryx_snout': _snout, 'eryx_tentacle': _tentacle, 'eryx_sword': _sword}

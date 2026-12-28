@@ -126,9 +126,11 @@ def paint(surf, kit, skin, mod, sk):
         t = np.clip(off @ way / (way @ way), 0.0, 1.0)
         off = off - t[:, None] * way
         hide = _arm(FEELER * t + 1.7 * i, 0.42 * np.arctan2(off[:, 0], off[:, 2]) / (2 * np.pi))  # (of its back alone, drawn round it)
-        light = tp.luma(hide) / tp.luma(HIDE)
+        # (its warts and folds are too large for so thin a thing: a breath of them)
+        light = 1.0 + 0.35 * (np.clip(tp.luma(hide) / tp.luma(HIDE), 0.25, 1.7) - 1.0)
+        hide = tp.luma(HIDE) * light[:, None] * hide.mean(0) / tp.luma(hide.mean(0))
         flesh_ = _mix(np.tile(CREAM * (0.90 + 0.12 * np.cos(2.3 * i)), (on.sum(), 1)), OCHRE, 0.75 * flesh.smooth(0.60, 1.0, t))
-        col[on] = _mix(hide, flesh_ * np.clip(light, 0.25, 1.7)[:, None], 0.85 * flesh.smooth(0.02, 0.35, t))
+        col[on] = _mix(hide, flesh_ * light[:, None], 0.85 * flesh.smooth(0.02, 0.35, t))
     keep = np.isin(bone, [sk.index('eyeL'), sk.index('eyeR')])
     shade = np.where(keep | skin_, 1.0, 0.66 + 0.40 * surf.ao)
     col = col * shade[..., None]

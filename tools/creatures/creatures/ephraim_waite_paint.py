@@ -1,17 +1,20 @@
 """
 Ephraim Waite's pictures (docs/creature_models/ephraim_waite.md), Asenath's body. The first is the generator's own, made from the tale's words: the dark
-hair, the hard aged face with its crow's-feet, the dark dress, the long dark man's overcoat; what is mended of it (one glare in both eyes) stands in
-mends/ephraim_waite.py. This painter has to say only what becomes of it on the second, the same body as it truly is: "Asenath's rotting carcass", "what they
-finally found inside Edward's oddly-assorted clothes was mostly liquescent horror" (The Thing on the Doorstep). Her flesh is a carcass's: the ghoul's own
-mottled hide laid over it (wear_swatch.py, 2026-12-28) in the light her own face has, the sockets sunk and the lips black, the whites gone yellow; her hair
-dull and wet; and what runs out of her has soaked the coat's hem and cuffs and her stockings and lies on them, the slime off the Exham beast's back.
+hair, the hard aged face with its crow's-feet, the dark dress, the long dark man's overcoat; what is mended of it (one glare in both eyes, less red in the
+skin) stands in mends/ephraim_waite.py, and it is that picture this painter begins from. He has to say only what becomes of it on the second, the same body as
+it truly is: "Asenath's rotting carcass", "what they finally found inside Edward's oddly-assorted clothes was mostly liquescent horror" (The Thing on the
+Doorstep). Her flesh is a carcass's: the ghoul's own mottled hide laid over it (wear_swatch.py, 2026-12-28) in the light her own face has, the sockets sunk and
+the lips black, the whites gone yellow; her hair dull and wet; and what runs out of her has soaked the coat's hem and cuffs and her stockings and lies on them,
+the slime off the Exham beast's back.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+import ephraim_waite_wear as worn
 import tripo_paint as tp
+import wear_sheet
 import wear_swatch as swatch
 
 HIDE = ('ghoul', 180, (-0.13, 0.13, 0.68, 0.90), 90)  # the small of the ghoul's back: grey-green, ochre and blue in patches
@@ -19,16 +22,17 @@ SLIME = ('exham_troglodyte', 0, (-0.17, 0.17, 0.865, 0.985), 0)  # what grows an
 BACK, HUMP = 1.05, 1.5  # metres those two would stand, as large as what is taken from them is laid here
 ROT = np.array([0.520, 0.525, 0.420])  # her flesh in the mean: grey-green
 LIVID = np.array([0.150, 0.135, 0.150])  # where the blood has sunk and gone black
-BILE = np.array([0.80, 0.72, 0.40])
+BILE = np.array([0.80, 0.70, 0.34])
+BALL = np.array([0.0150, 0.0092, 0.0200])  # how far what is seen of an eyeball reaches from its middle (m)
 SEEP = np.array([0.270, 0.280, 0.205])  # what soaks out of her: "liquescent", dull and wet
 MEAN = 0.52  # how light her face is in the mean, as it came
-SPAN = 0.017  # an eye's opening, about its middle (m)
+COLLAR = 1.325, 1.275  # between these her flesh and hair end and her clothes begin (m)
 HEM = 0.32, 0.24  # how high the wet has crept from the coat's hem in the mean, and how far it goes up and down from there (m, at rest; the hem hangs at 0.22)
 CUFF = 0.075, 0.05  # and from each wrist up the sleeve
 
 
-def _eyes(mod):
-    return [np.array(mod.ANCHORS[k][1]) for k in ('eyeL', 'eyeR')]
+def _eyes():
+    return [np.array(worn.LEFT), np.array(worn.RIGHT)]
 
 
 def _mix(a, b, t):
@@ -37,13 +41,9 @@ def _mix(a, b, t):
 
 def paint(surf, kit, skin_name, mod, sk):
     body, m, pos = mod.made(), surf.mask, surf.pos
+    body.tex = wear_sheet.original(mod.ID)  # (as it is worn: mended)
     col = np.zeros(pos.shape)
     col[m] = body.colour(pos[m])
-    _, eye = _eyes(mod)
-    near = m & (np.linalg.norm(pos - eye, axis=-1) < SPAN) & (pos[..., 2] > eye[2] - 0.03)
-    if near.any():  # her right eye is her left one, turned about (mends/ephraim_waite.py)
-        k = tp.ramp(SPAN, SPAN * 0.6, np.linalg.norm(pos[near] - eye, axis=-1))[..., None]
-        col[near] += (body.colour(pos[near] * [-1.0, 1.0, 1.0]) - col[near]) * k
     if skin_name == 'eldritch':
         col = rotted(surf, kit, col, mod)
     return np.clip(col, 0, 1) * m[..., None], np.zeros(m.shape)
@@ -70,16 +70,15 @@ def rotted(surf, kit, col, mod):
     flesh = hide * np.clip(lum / MEAN, 0.12, 1.5)[..., None] ** 1.15
     sunk = tp.ramp(0.50, 0.74, kit.noise(16.0, seed=11)) * (0.6 + 0.4 * tp.ramp(0.35, 0.65, kit.noise(70.0, seed=5)))
     flesh = _mix(flesh, LIVID * (0.35 + 1.1 * lum)[..., None], 0.55 * sunk)
-    for e in _eyes(mod):
+    for e in _eyes():
         d = np.linalg.norm((pos - e) * [0.85, 1.0, 0.6], axis=-1)
         flesh = _mix(flesh, LIVID * (0.25 + 0.9 * lum)[..., None], 0.75 * tp.ramp(0.030, 0.012, d))  # the sockets, sunk
     mouth = np.linalg.norm((pos - np.array(mod.ANCHORS['mouth'][1])) * [0.8, 1.6, 0.8], axis=-1)
     flesh = _mix(flesh, LIVID * (0.35 + 0.8 * lum)[..., None], 0.8 * tp.ramp(0.026, 0.014, mouth))
-    for e in _eyes(mod):
-        d = np.linalg.norm(pos - e, axis=-1)
-        white = tp.ramp(0.0125, 0.0100, d) * tp.ramp(0.26, 0.42, lum)
-        flesh = _mix(flesh, BILE * (0.35 + 0.95 * lum)[..., None], white)
-        flesh = _mix(flesh, col, tp.ramp(0.0125, 0.0100, d) * tp.ramp(0.30, 0.20, lum))  # (the iris stays: the same soul looks out)
+    for e in _eyes():
+        ball = tp.ramp(1.0, 0.82, np.linalg.norm((pos - e) / BALL, axis=-1))
+        flesh = _mix(flesh, BILE * (0.30 + 0.90 * lum)[..., None], ball * tp.ramp(0.44, 0.58, lum))
+        flesh = _mix(flesh, col, ball * tp.ramp(0.34, 0.22, lum))  # (the iris stays: the same soul looks out)
     head = (pos[..., 1] > 1.30) & (skin < 1.0)
     grey = _mix(col, lum[..., None] * np.array([0.98, 1.02, 0.90]), np.full(m.shape, 0.75)) * 0.82
     out = np.where((head & (lum < 0.45))[..., None], _mix(col, grey, tp.ramp(1.30, 1.36, pos[..., 1])), col)  # her hair, dull and wet
@@ -90,7 +89,7 @@ def rotted(surf, kit, col, mod):
 def soaked(surf, kit, col, skin, mod):
     """What her clothes have drunk: dark and wet from the hem and the cuffs up to a ragged tide line, the slime itself thick along the edges."""
     pos = surf.pos
-    cloth = np.clip(1.0 - skin, 0, 1) * surf.mask * (pos[..., 1] < 1.30)
+    cloth = np.clip(1.0 - skin, 0, 1) * surf.mask * tp.ramp(*COLLAR, pos[..., 1])
     ragged = 0.65 * kit.noise(7.0, seed=23) + 0.35 * kit.noise(26.0, seed=29) - 0.5
     deep = (HEM[0] + HEM[1] * 2.0 * ragged - pos[..., 1]) / 0.10  # (how far under the tide line, in tenths of a metre)
     for k in ('palmL', 'palmR'):

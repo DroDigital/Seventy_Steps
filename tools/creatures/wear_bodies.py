@@ -94,16 +94,18 @@ ANEW = {
 
 
 def of(name, mod, sk):
-    """The creature's originals where they lie."""
-    body = _of(name, mod, sk)
+    """The creature's originals where they lie. One whose `<id>_wear.py` names bones in `HANDMADE` has nothing of the generator's on them: a jar, a stone or a
+    sword the repository's code made, which a fist is closed about (its skin, and so its picture, would be the nearest)."""
+    own = importlib.import_module(f'{name}_wear') if importlib.util.find_spec(f'{name}_wear') else None
+    body = _of(name, mod, sk, own)
     body.anew = ANEW.get(name, body.anew)
+    body.laid.handmade = [sk.index(bone) for bone in getattr(own, 'HANDMADE', ())]
     return body
 
 
-def _of(name, mod, sk):
+def _of(name, mod, sk, own):
     if name in TABLE:
         return TABLE[name](mod, sk)
-    own = importlib.import_module(f'{name}_wear') if importlib.util.find_spec(f'{name}_wear') else None
     if hasattr(own, 'laid'):
         return own.laid(mod, sk)
     return Body([whole(_one(name, mod))], mod.HEIGHT)
