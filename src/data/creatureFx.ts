@@ -206,7 +206,10 @@ export const MODEL_RIM: Readonly<Record<string, number>> = __DEMO__ ? {} : { hig
 /**
  * By model: how far a body's edge goes to smoke (shaders/skin.ts `uSmoke`): where its skin turns from the eye it is torn away in
  * streaming tatters, the more in the lantern's light. The Haunter (2026-12-07): "a great spreading blur of denser blackness ...
- * something like a formless cloud of smoke", and light is what it cannot bear.
+ * something like a formless cloud of smoke", and light is what it cannot bear. The shader (shaders/skin.ts, `uSmoke`) tears a texel away the more
+ * the body turns from the eye there and the further its mean colour is past 0.06 to 0.10 (his body is painted near black, and only the smoke at its rim
+ * lighter), but never one that is a tenth or more lit of itself. So what is pale on him and must stay whole has to be marked lit a little more than that by
+ * his painter: `HELD`, 0.135 (tools/creatures/creatures/haunter_of_the_dark_paint.py).
  */
 export const SMOKE_EDGE: Readonly<Record<string, number>> = __DEMO__ ? {} : { haunter_of_the_dark: 0.55 }; // (none in the demo, which has no Haunter)
 
