@@ -4,7 +4,8 @@
  * it drove. The struck part is thrown by it and shakes what bears it (throw.ts), all of it is driven a little over its feet, flesh with
  * no bone in it is dented (flesh.ts); then the body answers for that part: it folds over its belly, arches from a blow in the back,
  * bends round its flank, ducks its head, draws in its arm, favours its leg and snatches the foot up; it looks at the place, and a hand
- * goes to it (guard.ts); and it does what it alone does (gesture.ts). How far each holds of one creature is its own (`hurt`, data/motion).
+ * goes to it (guard.ts); and it does what it alone does (gesture.ts). How far each holds of one creature is its own (`hurt`, data/motion),
+ * and what is of wood, on hinges, or one thing in several bones is struck as such things are (made.ts, hinge.ts).
  * All of it is a picture, and gives way where a blow of its own strikes. Pure numbers, no Three.js.
  */
 
@@ -19,13 +20,16 @@ import type { Quarry } from './gaze';
 import { gestureOf, layActed, type Acted, type Gesture } from './gesture';
 import { massesOf } from './mass';
 import { createGuard, dropHands, layGuard, sendHands, type Guard } from './guard';
+import { flingLeaf, stillLeaves, swings, type Hinges } from './hinge';
 import { holdOf } from './hold';
+import type { Made } from './made';
 import { add, type Posture } from './posture';
 import { regionsOf, type Region } from './region';
+import { standsIn, type Riders } from './ride';
 import type { Rig } from './rig';
 import { placeOn, turnedBy, type Lay, type Stand } from './stand';
 import { createThrown, flung, layThrown, stepThrown, stillThrown, throwBy, type Thrown } from './throw';
-import { layWithdrawn, stillWithdrawn, withdraw, withdrawnOf, type Withdrawn } from './withdraw';
+import { layShrunk, layWithdrawn, stillWithdrawn, withdraw, withdrawnOf, type Withdrawn } from './withdraw';
 
 const DEG = Math.PI / 180;
 const MAN = 1.8;
@@ -73,6 +77,9 @@ export interface Hurt {
   sheets: ReadonlySet<number>; // of that, the cloth that is drawn as cloth (modelDrape.ts) and heeds no turn of its own
   solved: ReadonlySet<number>; // the bones its feet hold (legs.ts)
   spared: (bone: number) => boolean;
+  made: Made; // how it is put together, where that is not as a man is...
+  hinges: Hinges | null; // ...what of it hangs on hinges...
+  riders: Riders | null; // ...and what stands in the skin of the rest
   level: boolean;
   thrown: Thrown;
   drawn: Withdrawn;
@@ -102,7 +109,7 @@ export const hurtingOf = (model: CreatureModel, spec: MotionHurt, root: number, 
   own: (spec.own ?? []).map(({ at, not, over, does }) => ({ at, not, gesture: gestureOf(model, does, over * root * (spec.slow ?? 1)) })),
 });
 
-export function createHurt(model: CreatureModel, rig: Rig, root: number, hangs: ReadonlySet<number>, sheets: ReadonlySet<number>, spared: (bone: number) => boolean, solves: boolean, clips: readonly ModelClip[]): Hurt {
+export function createHurt(model: CreatureModel, rig: Rig, root: number, hangs: ReadonlySet<number>, sheets: ReadonlySet<number>, spared: (bone: number) => boolean, solves: boolean, clips: readonly ModelClip[], made: Made, hinges: Hinges | null, riders: Riders | null): Hurt {
   const lies = ((): boolean => {
     if (rig.hips < 0 || rig.chest === rig.hips || rig.chest < 0) return rig.legs.some((l) => l.fore);
     const [a, b] = [model.bones[rig.hips].at, model.bones[rig.chest].at];
@@ -110,8 +117,8 @@ export function createHurt(model: CreatureModel, rig: Rig, root: number, hangs: 
   })();
   const regions = regionsOf(model, rig, hangs);
   return {
-    regions, drawn: withdrawnOf(model, regions), hangs, sheets, solved: new Set(solves ? rig.legs.flatMap((l) => [...l.bones]) : []), spared, level: lies,
-    thrown: createThrown(model, root), guard: createGuard(model, rig, clips), answers: [], is: new Float32Array(CHANNELS), v: new Float32Array(CHANNELS), off: [0, 0], push: [0, 0], round: [0, 0, 0], spin: [0, 0, 0],
+    regions, drawn: withdrawnOf(model, regions), hangs, sheets, solved: new Set(solves ? rig.legs.flatMap((l) => [...l.bones]) : []), spared, made, hinges, riders, level: lies,
+    thrown: createThrown(model, root, made), guard: createGuard(model, rig, clips), answers: [], is: new Float32Array(CHANNELS), v: new Float32Array(CHANNELS), off: [0, 0], push: [0, 0], round: [0, 0, 0], spin: [0, 0, 0],
     knees: new Float32Array(rig.legs.length), bends: new Float32Array(rig.legs.length), acts: [],
     eye: { bone: -1, at: [0, 0, 0], out: [0, 0, 1], on: 0, v: 0, much: 0, waits: 0, stays: 0 }, flinch: 1, eases: 1, throws: 1, dies: 1, live: false,
   };
@@ -158,17 +165,21 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   const slow = root * (spec.slow ?? 1);
   const [least, most] = FORCE.within;
   const force = forceOf(w);
-  const loose = !w.whole && of !== 'limb' && h.hangs.has(w.bone) ? (spec.loose ?? ANSWER.loose) : 1; // (hair and coat tails are not flesh: what bears them only feels the tug)
+  const struck = h.made.takes[w.bone]; // (what is of wood is not bent: what bears it is struck)
+  const slight = w.whole ? 1 : (spec.light?.find(({ at }) => at.test(w.part) || at.test(of))?.share ?? 1);
+  const its = slight < 1 ? model.parts.find((p) => p.name === w.part)?.bones : undefined;
+  const loose = Math.min(slight, !w.whole && of !== 'limb' && h.hangs.has(w.bone) ? (spec.loose ?? ANSWER.loose) : 1); // (hair and coat tails are not flesh: what bears them only feels the tug)
   const hard = force * FORCE.throws[w.kind] * (spec.give ?? 1) * Math.min(most, Math.max(least, (MAN / size) ** FORCE.size));
   const felt = force * FORCE.hurts[w.kind] * (spec.pain ?? 1) * Math.min(1.2, (MAN / size) ** FORCE.feels) * loose;
   h.live = true;
-  h.flinch = (spec.clip ?? 1) * FLINCH[of];
+  h.flinch = (spec.clip ?? 1) * FLINCH[of] * slight;
 
   // what it does to it: the struck part thrown, all of it driven, its flesh dented
-  let bone = w.bone; // (cloth goes its own way: what bears it is struck)
+  let bone = struck; // (cloth goes its own way: what bears it is struck)
   while (h.sheets.has(bone) && model.bones[bone].parent >= 0) bone = model.bones[bone].parent;
   const top = of === 'leg' && region.limb >= 0 ? rig.legs[region.limb].bones[0] : rig.hips;
-  throwBy(h.thrown, model, stand, { bone, at: w.at, way: w.way, hard, passes: THROW.passes * root, bears: (b) => (loose < 1 && !h.hangs.has(b) ? loose : 1) }, top, (b) => h.sheets.has(b) || h.solved.has(b) || model.bones[b].parent < 0, h.spared);
+  throwBy(h.thrown, model, stand, { bone, at: w.at, way: w.way, hard, passes: THROW.passes * root, bears: (b) => (loose < 1 && !h.hangs.has(b) && !its?.includes(b) ? loose : 1), turns: h.made.turns, feet: h.riders }, top, (b) => h.sheets.has(b) || h.solved.has(b) || model.bones[b].parent < 0 || h.made.stiff[b] > 0 || (h.hinges?.by[b] ?? -1) >= 0, h.spared);
+  if (h.hinges) flingLeaf(h.hinges, model, stand, struck, w.at, w.way, hard, root);
   const knock = spec.knock ?? KNOCK;
   const driven = hard * loose * DRIVEN[of] * flung((2 * Math.PI * knock.hz) / root, knock.damp);
   h.push[0] += w.way[0] * knock.far * model.height * driven;
@@ -183,7 +194,10 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   }
   if (m.flesh) dent(m.flesh, w.at, w.way, Math.min(1.5, force * (spec.give ?? 1)) * (soft || spec.dent!.parts ? 1 : 0.6));
   if (m.shying) shy(m.shying, model, stand, w.at, w.way, force, slow);
-  if (of === 'limb' || of === 'tail') withdraw(h.drawn, model, stand, w.bone, w.at, w.way, Math.min(1.35, force) * (spec.draws ?? 1), slow);
+  if (of === 'limb' || of === 'tail') {
+    const much = Math.min(1.35, force);
+    withdraw(h.drawn, model, stand, struck, w.at, w.way, much * (spec.draws ?? 1), slow, spec.shrinks?.find(({ bones }) => bones.test(model.bones[struck].name)) ?? null, much);
+  }
 
   // and what it does about it, by the part
   const [x, z] = [0.65 * w.out[0] - 0.35 * w.way[0], 0.65 * w.out[2] - 0.35 * w.way[2]]; // whence it came, as the body has it
@@ -227,12 +241,13 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   if (feet && (knock.drop ?? 0) < 0) feet.flung((FLUNG * root) / (2 * Math.PI * knock.hz)); // (it is taken off the ground)
   else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
   if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root);
+  const way = Math.hypot(w.way[0], w.way[2]) > 0.1 ? Math.atan2(-w.way[0], -w.way[2]) : 0; // how far round it whence it came is from straight ahead, to its left
   for (const { at, not, gesture } of m.own) {
     const says = (r: RegExp): boolean => r.test(w.part) || r.test(of);
     if ((at && !says(at)) || (not && says(not))) continue;
     const under = h.acts.filter((a) => a.gesture === gesture);
     if (under.length > 1) continue;
-    h.acts.push({ gesture, at: -0.4 * ANSWER.waits * slow, side: side < 0 ? -1 : 1, much: Math.min(1.3, force) * (under.length ? 0.6 : 1) });
+    h.acts.push({ gesture, at: -0.4 * ANSWER.waits * slow, side: side < 0 ? -1 : 1, much: Math.min(1.3, force) * (under.length ? 0.6 : 1), way });
   }
 }
 
@@ -285,7 +300,7 @@ export interface Taking {
 }
 
 /** `dt` on; how much of its answers there is now, and of the throw. */
-export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: number, out: [answer: number, thrown: number]): void {
+export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: number, height: number, out: [answer: number, thrown: number]): void {
   const { spec } = m;
   const slow = root * (spec.slow ?? 1);
   const comes = near(ANSWER.over * root, dt);
@@ -319,6 +334,12 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
   if (h.answers.length) any = true;
   // all of it driven, and its knees knocked: springs that may swing past
   const knock = spec.knock ?? KNOCK;
+  if (h.hinges && swings(h.hinges)) any = true;
+  if (h.hinges && (h.hinges.bang[0] || h.hinges.bang[1])) { // (a leaf has banged on its frame)
+    const by = knock.far * height * flung((2 * Math.PI * knock.hz) / root, knock.damp);
+    for (const c of [0, 1] as const) h.push[c] += h.hinges.bang[c] * by;
+    h.hinges.bang = [0, 0];
+  }
   const swing = (x: number, v: number, hz: number, damp: number): [number, number] => {
     const at = (2 * Math.PI * hz) / root;
     const steps = Math.ceil(dt / STEP);
@@ -357,6 +378,7 @@ export function calm(h: Hurt): void {
   Object.assign(h.eye, { on: 0, v: 0, waits: 0, stays: 0 });
   stillThrown(h.thrown);
   stillWithdrawn(h.drawn);
+  if (h.hinges) stillLeaves(h.hinges);
   if (h.guard) dropHands(h.guard);
 }
 
@@ -424,8 +446,10 @@ export function layThrows(h: Hurt, m: Hurting, lay: Lay, move: Float32Array, dt:
   if (h.drawn.live.size) layWithdrawn(h.drawn, lay, dt, answer, root * (m.spec.slow ?? 1));
 }
 
-export function layDents(h: Hurt, m: Hurting, model: CreatureModel, pose: Pose, stand: Stand, dt: number, thrown: number, root: number): void {
-  if (h.live && m.flesh) layFlesh(m.flesh, model, pose, stand, dt, thrown, root);
+export function layDents(h: Hurt, m: Hurting, model: CreatureModel, pose: Pose, stand: Stand, dt: number, answer: number, thrown: number, root: number): void {
+  if (!h.live) return;
+  if (m.flesh) layFlesh(m.flesh, model, pose, stand, dt, thrown, root);
+  if (h.drawn.live.size) layShrunk(h.drawn, model, pose, (b) => !!h.riders && standsIn(h.riders, b), answer);
 }
 
 /** Its hands about the place, once all else of it is posed. */

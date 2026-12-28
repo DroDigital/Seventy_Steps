@@ -176,6 +176,7 @@ const DIPS: readonly MotionStroke[] = [
 export const MOTION: Motion = {
   ...BEAST,
   lies: /^tail\d/,
+  bends: [{ bones: /^tail[2-6]$/, most: 24 }],
   skin: [{ of: /^wing[LR][3-5]/, not: /^(chest|spine|hips)$/ }],
   carriage: { hips: 6, chest: 5, list: 4, sway: 0.014, bob: 0.016, arms: 0, elbow: 0, arch: 13 },
   breath: null,

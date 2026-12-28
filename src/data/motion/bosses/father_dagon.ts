@@ -6,6 +6,7 @@
 
 import { GIANT, MAN_SOFT } from '../motionKinds';
 import { COLLAR, HEAD } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -20,6 +21,7 @@ export const MOTION: Motion = {
     give: 1.3, looks: 0.7, dwells: 0.7, slow: 1.05,
     own: [
       { not: /^tail$/, over: 1, does: [{ bones: /^tail[12]$/, turn: [0, 15, 0], beats: 1, late: 0.12 }] },
+      { at: /^(head|trunk)$/, over: 1.2, does: [shaped({ gills: 0.9 }, { to: 0.55, hold: 0.4 }), shaped({ gills: 0.55 }, { from: 0.5, hold: 0.1 })] }, // (the breath is driven out by his gills, and they labour after it)
       { at: /^(leg|tail)$/, over: 1.2, does: [{ bones: /^arm[LR]$/, turn: [-12, 0, 14], side: 'pair', hold: 0.2 }, { bones: /^fore[LR]$/, turn: [-18, 0, 0], side: 'pair', hold: 0.2 }] },
     ],
   },

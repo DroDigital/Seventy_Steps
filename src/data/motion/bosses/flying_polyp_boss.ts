@@ -6,6 +6,7 @@
  */
 
 import { HANGING } from '../motionKinds';
+import { shaped } from '../motionShapes';
 import type { Motion, MotionStroke } from '../motionTypes';
 
 type When = Omit<MotionStroke, 'bones' | 'turn' | 'side' | 'move'>;
@@ -145,12 +146,15 @@ export const MOTION: Motion = {
       { not: /^limb$/, over: 1.5, does: [
         { bones: /^(core|mid|crown)$/, turn: [-4, 5, 5], beats: 2, late: 0.08, hold: 0.1 },
         feelers(6, { to: 0.5, hold: 0.15 }),
+        shaped({ gape: 0.4 }, { to: 0.3, hold: 0.1 }), // (that knocks its mouth to, and then it cries out)
+        shaped({ gape: -1 }, { from: 0.22, to: 0.95, hold: 0.4 }),
       ] },
-      { at: /^limb$/, over: 1, does: [
-        { bones: /^base$/, turn: [0, 0, -3], move: [0, 0.03, 0], hold: 0.2, to: 0.35 },
-        { bones: /^base$/, turn: [0, 5, -11], move: [0.02, 0.03, 0], hold: 0.25, to: 0.8 },
-        { bones: /^(core|mid|crown)$/, turn: [2, 3, -3], late: 0.05, hold: 0.2 },
+      { at: /^limb$/, over: 1, does: [ // (that side of it is wrung round before the blade, whichever way that came, and it goes over the way it was driven)
+        { bones: /^base$/, turn: [-5, 5, -3], along: true, move: [0, 0.03, 0], hold: 0.2, to: 0.35 },
+        { bones: /^base$/, turn: [-9, 13, -13], along: true, move: [0.02, 0.03, -0.02], hold: 0.25, to: 0.8 },
+        { bones: /^(core|mid|crown)$/, turn: [-3, 5, -4], along: true, late: 0.05, hold: 0.2 },
         { bones: /^(core|mid|crown)$/, turn: [0, 2, 3], beats: 2.5, from: 0.1, late: 0.04 },
+        shaped({ gape: -1 }, { to: 0.7, hold: 0.35 }), // (and its great mouth, which that shape shuts, stands wide open)
       ] },
     ],
   },

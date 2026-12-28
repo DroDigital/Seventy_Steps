@@ -95,29 +95,32 @@ export function measured({ game, model, hover = 0 }, rig, ticks) {
   };
 }
 
-/** The place `off` from joint `bone` of tick `t`, as that bone is turned, by the body. */
-function placeOf(t, bone, off) {
-  const [x, y, z, w] = t.turn.subarray(bone * 4, bone * 4 + 4);
-  const c = [y * off[2] - z * off[1], z * off[0] - x * off[2], x * off[1] - y * off[0]];
-  const by = [y * c[2] - z * c[1], z * c[0] - x * c[2], x * c[1] - y * c[0]].map((v, i) => off[i] + 2 * (w * c[i] + v));
-  const at = joint(t, bone);
-  const [s, k] = [Math.sin(t.place.yaw), Math.cos(t.place.yaw)];
-  return [at[0] + by[0] * k - by[2] * s, at[1] + by[1], at[2] + by[0] * s + by[2] * k];
+/** A place in the world, off where its body stands, by the way that faces. */
+function byBody({ place }, [x, y, z]) {
+  const [s, c] = [Math.sin(place.yaw), Math.cos(place.yaw)];
+  return [x * c - z * s, y, x * s + z * c];
 }
 
-/** How far a wound moved the body from where it would have been without it, as the investigator sees it (pixels of the game's 360 lines): the very place that was `struck` (a bone, and how far off its joint), and the mean of all. */
-export function moved({ model, away }, hurt, whole, { bone, off: from }) {
+/** How many ticks after a blow it is looked for in the place that was struck. */
+export const soonOf = (model) => Math.round(12 * Math.sqrt(Math.max(1, model.height / 1.8)));
+
+/**
+ * How far a wound moved the body from where it would have been without it, as the investigator sees it (pixels of the game's 360 lines): the
+ * very skin that was `struck` (`{ hurt, whole }`: where that is, tick by tick, in the world off its body's place, with the wound and without),
+ * and the mean of all of it that is seen: what is drawn in to nothing (the old man who has not come yet) moves nothing.
+ */
+export function moved({ model, away }, hurt, whole, skin) {
   const scale = BLADE / (away + 3);
   let [struck, mean, late] = [0, 0, 0];
-  const soon = Math.round(12 * Math.sqrt(Math.max(1, model.height / 1.8)));
+  const soon = soonOf(model);
+  const seen = model.bones.map((_, b) => b).filter((b) => ![...hurt, ...whole].every((t) => shrunk(model, t.size, b)));
   hurt.forEach((t, k) => {
-    const off = model.bones.map((_, b) => {
+    const all = seen.reduce((sum, b) => {
       const [p, q] = [joint(t, b), joint(whole[k], b)];
-      return Math.hypot(p[0] - q[0], p[1] - q[1]) * scale; // (across and up: what comes toward him is hardly seen)
-    });
-    const all = off.reduce((a, b) => a + b, 0) / off.length;
+      return sum + Math.hypot(p[0] - q[0], p[1] - q[1]) * scale; // (across and up: what comes toward him is hardly seen)
+    }, 0) / seen.length;
     if (k <= soon) {
-      const [p, q] = [placeOf(t, bone, from), placeOf(whole[k], bone, from)];
+      const [p, q] = [byBody(t, skin.hurt[k]), byBody(whole[k], skin.whole[k])];
       struck = Math.max(struck, Math.hypot(p[0] - q[0], p[1] - q[1]) * scale);
       mean = Math.max(mean, all);
     }

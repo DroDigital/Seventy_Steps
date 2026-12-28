@@ -5,6 +5,7 @@
 
 import { GIANT } from '../motionKinds';
 import { arms, HEAD, legs } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -33,7 +34,7 @@ export const MOTION: Motion = {
     shy: [{ bones: /^feeler[LR]\d_\d$/, deg: 5, reach: 0.2 }, { bones: /^(toe|dig|tip)\d[LR]$/, deg: 17, reach: 0.12 }],
     own: [
       { over: 1.2, does: [{ bones: /^feeler[LR]\d_\d$/, turn: [-3, 0, 2.4], side: 'pair', beats: 1, late: 0.03 }, { bones: /^wing[LR]A$/, turn: [0, 0, 5], side: 'pair', hold: 0.15 }] },
-      { at: /^head$/, over: 1.1, does: [{ bones: /^petal\da$/, turn: [0, 0, 12], side: 'pair', beats: 1.5 }] },
+      { at: /^head$/, over: 1.1, does: [{ bones: /^petal\da$/, turn: [0, 0, 12], side: 'pair', beats: 1.5 }, shaped({ swell: 0.6 }, { from: 0.05, to: 0.75, hold: 0.15 })] }, // (what fills his skull heaves)
     ],
   },
   habits: [ // All the feelers of his face stir at once; the wings are half lifted, and let down; the head swings over what is under him.

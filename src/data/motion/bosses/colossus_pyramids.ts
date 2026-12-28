@@ -5,6 +5,7 @@
 
 import { BEAST } from '../motionKinds';
 import { HEAD, legs } from '../motionRigs';
+import { shaped } from '../motionShapes';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -30,6 +31,7 @@ export const MOTION: Motion = {
     guard: 0, give: 1.4, pain: 1.25, looks: 0.6, dwells: 0.6,
     own: [
       { at: /^(paw|arm)[LR]$/, over: 1.1, does: [{ bones: /^paw[LR]_h\d$/, turn: [-15, 0, 0], beats: 2 }, { bones: /^paw[LR]_j\d$/, turn: [12, 0, 0], beats: 2, from: 0.1 }] },
+      { at: /^trunk$/, over: 1.7, does: [shaped({ breathe: -1 }, { to: 0.4, hold: 0.3 }), shaped({ breathe: 0.95 }, { from: 0.36, hold: 0.15 })] }, // (its breath is knocked out of it, and drawn again)
       { over: 1.1, does: [{ bones: /^lip[LR]\d$/, turn: [-14, 0, 0], side: 'pair' }, { bones: /^tail[0-2]$/, turn: [0, 13, 0], beats: 1, late: 0.1 }, { bones: /^jaw$/, turn: [11, 0, 0], to: 0.8 }] },
     ],
   },

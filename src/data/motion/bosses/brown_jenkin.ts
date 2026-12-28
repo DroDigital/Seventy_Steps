@@ -152,6 +152,7 @@ const DARTS: readonly MotionStroke[] = [
 export const MOTION: Motion = {
   ...BEAST,
   lies: /^tail\d/,
+  bends: [{ bones: /^tail[2-5]$/, most: 24 }],
   carriage: { hips: 8, chest: 6, list: 4, sway: 0.02, bob: 0.02, arms: 0, elbow: 0, arch: 12 },
   breath: { every: 2, chest: 3, shoulders: 1, belly: 2.4, winded: 1.2 },
   gaze: { chest: 0.12, yaw: 66, up: 50, down: 20, hz: 2.2 },

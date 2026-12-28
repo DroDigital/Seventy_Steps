@@ -3,6 +3,7 @@
  * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
+import { shaped } from '../motionShapes';
 import type { Motion, MotionStroke, MotionWave } from '../motionTypes';
 
 type When = Omit<MotionStroke, 'bones' | 'turn'>;
@@ -103,7 +104,7 @@ export const MOTION: Motion = {
       { at: /^mist$/, over: 1.8, does: [{ bones: /^fume\d$/, turn: [0, 0, 20], beats: 2.5, late: 0.08 }, head(8, -10, -12, { from: 0.06, hold: 0.4 }), rises(-0.08, { hold: 0.3 })] }, // the thread it goes up by: it lashes, and the face shrinks down aside from under it
       { at: /^creep$/, over: 1.4, does: [{ bones: /^creep\d[abc]$/, turn: [-7, 18, 0], beats: 1.5, late: 0.06 }, rises(0.2, { to: 0.8, hold: 0.45 }), ...opens(-7, { to: 0.8, hold: 0.45 }), head(20, 0, 0, { from: 0.05, hold: 0.5 })] }, // what it spreads by shrinks and lashes; it lifts itself off the floor and thin, and looks down at it
       { at: /^elbow$/, over: 1.4, does: [{ bones: /^elbow$/, turn: [-7, 0, -8], hold: 0.2, side: 'own' }, { bones: /^elbow[AK]$/, turn: [-10, 0, 0], beats: 2.5, side: 'own' }, ...leans(-8, 0, { to: 0.7, hold: 0.25 }), ...opens(11, { to: 0.6, hold: 0.2 }), head(-20, 0, 0, { to: 0.7, hold: 0.3 }), arms(14, 0, { to: 0.7, hold: 0.25 })] }, // that is its own flesh: all the vapour is flung up from it
-      { at: /^(fungi|nitre)$/, over: 1.5, does: [{ bones: /^fungus\d$/, turn: [14, 0, 14], beats: 3 }, ...leans(5, 0, { hold: 0.5 }), rises(-0.14, { hold: 0.5 }), arms(-6, 14, { hold: 0.45 }), head(8, 0, 0, { from: 0.05, hold: 0.5 })] }, // the bed it feeds on shakes, and it stoops over them
+      { at: /^(fungi|nitre)$/, over: 1.5, does: [{ bones: /^fungus\d$/, turn: [14, 0, 14], beats: 3 }, shaped({ burst: 0.9 }, { to: 0.3, hold: 0.3 }), { bones: /^fungus\d$/, turn: [0, 0, 0], side: 'own', size: [-0.95, -0.95, -0.95], from: 0.22, hold: 0.45 }, ...leans(5, 0, { hold: 0.5 }), rises(-0.14, { hold: 0.5 }), arms(-6, 14, { hold: 0.45 }), head(8, 0, 0, { from: 0.05, hold: 0.5 })] }, // the bed it feeds on shakes, and it stoops over them
     ],
   },
   habits: [ // Half a face is tilted at you, and mocks; its hands feel along the floor; it laughs, and nothing is heard.

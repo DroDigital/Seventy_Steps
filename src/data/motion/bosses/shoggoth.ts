@@ -5,6 +5,7 @@
  */
 
 import { MASS } from '../motionKinds';
+import { putOut, shaped } from '../motionShapes';
 import type { Motion, MotionAdd, MotionStroke } from '../motionTypes';
 
 /** Its clip tips it up as one block, `tips` degrees back, and holds it so: the foot of it is laid level again, its skirts run down to the floor (`hangs` degrees), and it is let down so far. */
@@ -31,7 +32,7 @@ const heaved = (x: number, y: number, z: number, more: Partial<MotionStroke> = {
 
 export const MOTION: Motion = {
   ...MASS,
-  rig: { hips: 'core', trunk: ['crown'], limbs: /^pod[LR]\d_\d$/ },
+  rig: { hips: 'core', trunk: ['crown'], limbs: /^pod[LR]\d_\d$/, rides: /^eye\d+$/ },
   surges: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/,
   waves: [
     { bones: /^(core|crown)$/, deg: 1.8, every: 6, late: 0.24 },
@@ -80,27 +81,32 @@ export const MOTION: Motion = {
     shog_lash_2: [{ from: 0, to: 22, does: heaved(-3, 24, -16, { side: 'own', hold: 0 }) }, { from: 22, to: 56, does: heaved(4, -24, 16, { side: 'own', hold: 0 }) }],
   },
   hurt: { // nothing in it to break: the blade sinks in, the dent runs out round it in a ring, the far side swells as the near one caves, and it is long in coming to rest
-    guard: 0, give: 1.3, draws: 1.25, pain: 0.6, clip: 0.8,
+    guard: 0, give: 1.3, draws: 1.25, pain: 0.6, clip: 0.4,
     knock: { far: 0.03, hz: 1.3, damp: 0.4 },
-    dent: { bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, push: 0.28, girth: 0.13, reach: 0.36, speed: 4.5, hz: 2.1, damp: 0.14, out: 0.12 },
+    dent: { bones: /^(core|belly|crown|flank[LR]|skirt[FBLR])$/, push: 0.6, girth: 0.17, ball: 0.62, reach: 0.3, speed: 4, hz: 1.9, damp: 0.16, out: 0.12 },
+    shrinks: [{ bones: /^pod[LR]\d_\d$/, by: 0.55, starts: 0.85 }], // (what was a bud in its side starts out of it as it is cut; a feeler that was out is drawn in)
     shy: [{ bones: /^pod[LR]\d_\d$/, deg: 17, reach: 0.5 }, { bones: /^eye\d+$/, deg: 35, after: 'foe', reach: 0.8 }],
     own: [
       { at: /^mass$/, not: /^(maw|eyes)$/, over: 1.5, does: [ // the side of it that was cut is heaved up over the place, and that lap of its foot drawn in
         { bones: /^flank[LR]$/, turn: [0, 12, 9], hold: 0.2 },
         { bones: /^flank[LR]$/, turn: [0, 0, 9], side: 'far', from: 0.12, beats: 2 },
         { bones: /^skirt[LR]$/, turn: [0, 22, 0], hold: 0.25, from: 0.04 },
+        shaped({ pustules: 0.6 }, { from: 0.06, to: 0.7, hold: 0.1 }), // (and it boils up)
       ] },
       { at: /^maw$/, over: 1.6, does: [ // the top of it comes down over the mouth, and the sides are drawn in to it
         { bones: /^core$/, turn: [11, 0, 0], side: 'own', hold: 0.35 },
         { bones: /^belly$/, turn: [-11, 0, 0], side: 'own', hold: 0.35 },
         { bones: /^crown$/, turn: [13, 0, 0], side: 'own', hold: 0.3, from: 0.05 },
         { bones: /^flank[LR]$/, turn: [0, -15, 0], side: 'pair', hold: 0.35, from: 0.05 },
+        shaped({ maw: 0.95 }, { to: 0.34, hold: 0.4 }), // (cut, it gapes; and it is shut under that; and it has to gape once more)
+        shaped({ maw: 0.45 }, { from: 0.55, to: 0.95, hold: 0.1 }),
       ] },
       { at: /^eyes$/, over: 1.4, does: [ // the top of it is wrung away
         { bones: /^core$/, turn: [0, -9, 6], hold: 0.3 },
         { bones: /^belly$/, turn: [0, 9, -8], hold: 0.3 },
         { bones: /^crown$/, turn: [-6, -22, 9], hold: 0.3, from: 0.03 },
         { bones: /^crown$/, turn: [0, 0, 5], beats: 3, from: 0.15 },
+        ...putOut(), // (and the eyes in it go out, and form again)
       ] },
       { at: /^limb$/, over: 1.6, does: [ // all that side of it is wrung round out of reach, as far as its foot
         { bones: /^core$/, turn: [0, -11, 4], hold: 0.3 },
@@ -115,5 +121,6 @@ export const MOTION: Motion = {
     { every: [4, 9], over: 3, does: [{ bones: /^crown$/, turn: [-10, 14, 11], hold: 0.15 }, { bones: /^core$/, turn: [-3, 0, 4], from: 0.05 }, { bones: /^belly$/, turn: [3, 0, -4], from: 0.05 }] },
     { every: [3, 7], over: 2.4, does: [{ bones: /^skirtF$/, turn: [0, 18, 0], beats: 1 }, { bones: /^skirt[LR]$/, turn: [0, 24, 0], from: 0.08, beats: 1 }] },
     { every: [1.8, 4.5], over: 1.1, does: [{ bones: /^eye(0|2|5|7|9|11)$/, turn: [10, 40, 0], hold: 0.55 }, { bones: /^eye(1|3|4|6|8|10)$/, turn: [-14, -34, 0], hold: 0.5, from: 0.1 }] },
+    { every: [4, 9], over: 3.6, does: [shaped({ pustules: 0.35 }, { hold: 0.2 })] }, // (it comes up in boils, and they sink in again: no more than as it runs, for full they are a blow of its)
   ],
 };

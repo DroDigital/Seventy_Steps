@@ -15,7 +15,9 @@ const morphed = (pos, offsets, weights) => {
   return out;
 };
 
-/** The layers of `model` to draw, `size` pixels across: `{ lod, page, veil }`; `at(texels, morph)` gives each one's vertices as posed. */
+const NEAR = 5; // points of the skin that stand for the place a blow landed on
+
+/** The layers of `model` to draw, `size` pixels across: `{ lod, page, veil }`; `at(texels, morph)` gives each one's vertices as posed; `about(place, texels, morph)` a way to follow the skin that lies at `place` as it is posed there. */
 export function createSkin(game, model, size) {
   const step = game.swells(model) ? 16 : 8; // numbers a bone (modelPose.ts skinTexels)
   const globes = model.meta.globes !== undefined;
@@ -30,10 +32,11 @@ export function createSkin(game, model, size) {
     layers.push({ lod: laid.lod, page: model.pages[game.isForm(model) ? page : game.veilPage(model)], veil: laid.form, offsets: [] });
   }
 
-  const carried = ({ lod, offsets }, texels, morph) => {
+  const carried = ({ lod, offsets }, texels, morph, only = null) => {
     const from = morphed(lod.pos, offsets, morph);
     const out = new Float32Array(from.length);
-    for (let v = 0; v < lod.verts; v++) {
+    for (let i = 0; i < (only ? only.length : lod.verts); i++) {
+      const v = only ? only[i] : i;
       let [x, y, z] = [from[v * 3], from[v * 3 + 1], from[v * 3 + 2]];
       let [bx, by, bz, bw, ex, ey, ez, ew, sx, sy, sz, size] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
       for (let k = 0; k < 4; k++) {
@@ -66,5 +69,20 @@ export function createSkin(game, model, size) {
     }
     return out;
   };
-  return { layers, step, at: (texels, morph) => layers.map((l) => carried(l, texels, morph)) };
+  const at = (texels, morph) => layers.map((l) => carried(l, texels, morph));
+  const about = (place, texels, morph) => {
+    const near = at(texels, morph).flatMap((points, l) => Array.from({ length: points.length / 3 }, (_, v) => ({ l, v, far: Math.hypot(points[v * 3] - place[0], points[v * 3 + 1] - place[1], points[v * 3 + 2] - place[2]) })));
+    const its = near.sort((a, b) => a.far - b.far).slice(0, NEAR);
+    return (then, morphs) => {
+      const mean = [0, 0, 0];
+      layers.forEach((layer, l) => {
+        const only = its.filter((n) => n.l === l).map((n) => n.v);
+        if (!only.length) return;
+        const points = carried(layer, then, morphs, only);
+        for (const v of only) for (const c of [0, 1, 2]) mean[c] += points[v * 3 + c] / its.length;
+      });
+      return mean;
+    };
+  };
+  return { layers, step, at, about };
 }

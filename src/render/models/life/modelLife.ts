@@ -15,6 +15,7 @@ import type { Motion, MotionManner } from '../../../data/motion/motionTypes';
 import { ANSWER } from '../../../data/motion/woundTuning';
 import { clipBase } from '../../../data/modelStages';
 import type { CreatureModel, ModelClip } from '../modelFormat';
+import { morphNames } from '../modelMorphs';
 import type { Pose } from '../modelPose';
 import { createCarriage, layCarriage } from './carriage';
 import { createCasting, layCast } from './cast';
@@ -29,21 +30,25 @@ import { addsOf, layAdds } from './gesture';
 import { habitsOf, layHabits, type Habits } from './habit';
 import { createHeft, layHeft, stepHeft } from './heft';
 import { heldOf, holderOf, layHeld } from './held';
+import { hingesOf, swingLeaf } from './hinge';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
 import { createLegs } from './legs';
+import { follow, gather, led, madeOf } from './made';
 import { mendClips, mendNext } from './mend';
 import { createPace, stepPace, wrap, type Pace, type Went } from './pace';
 import { clearPosture, createPosture, layPosture } from './posture';
+import { keepShape, layRiders, ridersOf } from './ride';
 import { rigOf, underneath } from './rig';
 import { createSlip, laySlip, laySpring, stepSlip, stillSlip } from './slip';
 import { keepSwing, softsOf, swingOn } from './soft';
-import { carryBone, clearLay, createLay, createStand, layOn, solveBone, solveStand } from './stand';
+import { carryBone, clearLay, createLay, createStand, layOn, layShapes, solveBone, solveStand } from './stand';
 import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layUnrest } from './still';
 import { clearOf, momentsOf, strikeAt } from './strike';
 import { surgeOf, turnSurge } from './surge';
 import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
 import { layWaves, wavesOf, type Wave } from './wave';
 import { wheelAt, wheelsFrom, type Wheel } from './wheel';
+import { shortOf } from './withdraw';
 
 /** What the player has just made its pose of. */
 export interface Playing {
@@ -154,8 +159,11 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const weight = createWeight(seed);
   const posture = createPosture(rig.arms.length);
   const carriage = createCarriage(rig.arms.length);
-  const [clipStand, stand, lay] = [createStand(n), createStand(n), createLay(n)];
-  const hurt = createHurt(model, rig, root, hangs, sheets, (b) => softs.by[b] >= 0 || hangs.has(b), !!legs, ['idle', 'walk', 'run'].flatMap((name) => model.clips.get(name) ?? []));
+  const [clipStand, stand, lay] = [createStand(n), createStand(n), createLay(n, morphNames(model).length)];
+  const made = madeOf(model, motion.rig);
+  const hinges = hingesOf(model, motion.rig?.hinges);
+  const riders = ridersOf(model, motion.rig, made);
+  const hurt = createHurt(model, rig, root, hangs, sheets, (b) => softs.by[b] >= 0 || hangs.has(b), !!legs, ['idle', 'walk', 'run'].flatMap((name) => model.clips.get(name) ?? []), made, hinges, riders);
   const taking: Taking = { dying: false, blow: false, spent: false, reels: false, living: 1, strike: 0, bowed: 0 };
   const share: [answer: number, thrown: number] = [0, 0];
   const scale = size / model.height;
@@ -336,7 +344,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       taking.living = living;
       taking.strike = strike;
       taking.bowed = now.bowed;
-      stepHurt(hurt, manner.hurting, taking, dt, root, share);
+      stepHurt(hurt, manner.hurting, taking, dt, root, height, share);
       const [answer, thrown] = share;
 
       // the sum of what is asked of it
@@ -388,10 +396,12 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
         if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
         if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
       }
+      if (riders) keepShape(riders, pose);
+      layShapes(pose, lay);
       if (manner.stirs.length) layWaves(lay, manner.stirs, time + seed * 60, alive * within * statue, strike, root);
       if (manner.lobes.length) laySwells(pose, manner.lobes, time + seed * 60, alive * within * statue, strike, root);
       if (heave) layHeave(pose, manner.lobes, heave);
-      layDents(hurt, manner.hurting, model, pose, clipStand, dt, thrown, root);
+      layDents(hurt, manner.hurting, model, pose, clipStand, dt, answer, thrown, root);
 
       // where its feet are, by its clip, by the way it goes and by where they stood
       if (feet) {
@@ -407,12 +417,21 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
 
       // and the whole laid, from its root down
       const swing = (alive * within + (1 - alive) * HOLD.limp) * (1 - strike * (1 - STRIKE.soft)); // (what hangs from one that falls dead still follows it down)
+      gather(made, lay);
       for (let i = 0; i < n; i++) {
         if (i === rig.hips) carryBone(model, pose, stand, i, posture.move[0], posture.move[1], posture.move[2]);
         solveBone(model, pose, stand, i);
+        if (made.first[i] >= 0) {
+          follow(made, model, pose, stand, i);
+          continue;
+        }
         swingOn(softs, stand, i, lay, gone, dt, swing, height / PACE.man);
+        if (hinges) swingLeaf(hinges, model, pose, stand, i, lay, dt, swing, root);
+        const was = made.leads[i] ? ([stand.q[i * 4], stand.q[i * 4 + 1], stand.q[i * 4 + 2], stand.q[i * 4 + 3]] as const) : null;
         layOn(model, pose, stand, i, lay);
+        if (was) led(made, stand, i, was);
       }
+      if (riders) layRiders(riders, model, pose, clipStand, stand, lay, (b) => shortOf(hurt.drawn, b), answer);
       legs?.lay(pose, stand, dt, living, hurt.live ? hurt.knees : null, thrown);
       keepSwing(softs, stand);
       layHands(hurt, model, rig, pose, stand, dt, now.clip ? (now.strikes ? 0 : 0.4 * answer) : answer);

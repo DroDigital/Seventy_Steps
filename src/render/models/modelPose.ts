@@ -6,7 +6,9 @@
  */
 
 import { motionOf } from '../../data/motion/bossMotion';
+import type { MotionManner, MotionStroke } from '../../data/motion/motionTypes';
 import type { CreatureModel, ModelClip } from './modelFormat';
+import { bentLess } from './modelBend';
 import { writeBone } from './modelBones';
 import { SKIN_BONE } from '../shaders/skin';
 import { laid, lyingOf, type Lying } from './lying';
@@ -144,13 +146,17 @@ export interface Placement { x: number; y: number; z: number; yaw: number; scale
 export interface PoseScratch { wq: Float32Array; wp: Float32Array; ws: Float32Array }
 export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3), ws: new Float32Array(bones * 3).fill(1) });
 
+/** Whether what the life lays over a clip changes any bone's own size (data/motion). */
+const pinches = (does: readonly MotionStroke[]): boolean => does.some((s) => !!s.size);
+const resizes = ({ swells: lobes, hurt }: MotionManner): boolean => !!lobes?.length || !!hurt?.dent || !!hurt?.shrinks?.length || !!hurt?.own?.some(({ does }) => pinches(does));
+
 /** Whether a bone of `model` is ever swollen, by a clip (a track of kind `scale`) or by the life laid over them (data/motion): its rows then carry SKIN_BONE.swollen texels a bone. */
 const swollen = new WeakMap<CreatureModel, boolean>();
 export function swells(model: CreatureModel): boolean {
   let v = swollen.get(model);
   if (v === undefined) {
     const life = motionOf(model.id);
-    const grows = !!life && [life, ...(life.later ?? [])].some((m) => !!m.swells?.length || !!m.hurt?.dent);
+    const grows = !!life && ([life, ...(life.later ?? [])].some(resizes) || [...(life.habits ?? []), ...Object.values(life.adds ?? {}).flat()].some(({ does }) => pinches(does)));
     v = grows || [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'));
     swollen.set(model, v);
   }
@@ -218,6 +224,8 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
       // to one inside the body, ride every bone of its chain, and a swing far down it carried them out through what hides them
       [qx, qy, qz, qw] = swing(model, i, chainAt, chains, qx, qy, qz, qw, wp[t], wp[t + 1], wp[t + 2], dt, time, s0, own, put > 0 && pose.morph[put - 1] >= 0.5);
       chainAt++;
+      const most = p < 0 ? 0 : chainsOf(model).most[i];
+      if (most) [qx, qy, qz, qw] = bentLess([qx, qy, qz, qw], [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], most); // (it swings on as it would: only what is seen of it comes to an end)
     }
     if (lying?.on[i]) {
       [qx, qy, qz, qw] = laid(lying, i, [qx, qy, qz, qw], p < 0 ? [yx, yy, yz, yw] : [wq[p * 4], wq[p * 4 + 1], wq[p * 4 + 2], wq[p * 4 + 3]], [lx, ly, lz, lw], wp[t + 1] - place.y, s0, chains!.live ? dt : -1, isChain(model, i));
@@ -262,16 +270,18 @@ function hiddenBy(model: CreatureModel): Uint8Array {
   return by;
 }
 
-/** Each bone's chain (or -1), how far down it it hangs (0 for the first), and its child (or -1). */
-export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; longer: number }
+/** Each bone's chain (or -1), how far down it it hangs (0 for the first), its child (or -1), and how far it may stand bent against the one before it, radians (0: as far as any). */
+export interface ChainSet { bone: Uint8Array; spec: Int16Array; depth: Uint8Array; child: Int16Array; most: Float32Array; longer: number }
 const chainSets = new WeakMap<CreatureModel, ChainSet>();
 export function chainsOf(model: CreatureModel): ChainSet {
   let set = chainSets.get(model);
   if (!set) {
     const n = model.bones.length;
-    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
+    const s: ChainSet = { bone: new Uint8Array(n), spec: new Int16Array(n).fill(-1), depth: new Uint8Array(n), child: new Int16Array(n).fill(-1), most: new Float32Array(n), longer: Math.max(1, model.height / CHAIN_TALL) ** CHAIN_LONGER };
     model.chains.forEach((c, k) => c.bones.forEach((b, d) => { s.bone[b] = 1; s.spec[b] = k; s.depth[b] = d; }));
     for (let i = n - 1; i >= 0; i--) if (model.bones[i].parent >= 0) s.child[model.bones[i].parent] = i;
+    const bends = motionOf(model.id)?.bends ?? [];
+    model.bones.forEach((b, i) => (s.most[i] = ((bends.find((t) => t.bones.test(b.name))?.most ?? 0) * Math.PI) / 180));
     chainSets.set(model, (set = s));
   }
   return set;
