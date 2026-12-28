@@ -8,6 +8,7 @@
  * where there is none (a tool, a test, the gallery) it is kept here in the same way. Pure numbers, no Three.js.
  */
 
+import { ROCKED } from '../../../data/motion/placeTuning';
 import type { MotionPlace } from '../../../data/motion/placeTypes';
 import { leanOf, type Placed } from '../../../systems/placed';
 import { createStood, createWalk, stepWalk, stoodAs } from '../../../systems/wardrobe';
@@ -41,10 +42,8 @@ export interface Place {
 }
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-const TIPS = 0.012; // radians: a thing rocked further than this comes down with a knock
 
 const DEG = Math.PI / 180;
-const OFF = 0.02; // metres: a thing with a corner this far off the floor is being walked
 const [ORIGIN, UP] = [[0, 0, 0], [0, 1, 0]] as const;
 
 const [Q, U, V, FLAT] = [new Float32Array(4), new Float32Array(4), new Float32Array(3), new Float32Array(12)];
@@ -218,7 +217,7 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
       turnedBy(U, 0, UP, V);
       const lean = Math.hypot(V[0], V[2]);
       const over = Math.max(0, Math.atan2(lean, V[1]) / (sits * DEG) - 1);
-      const tilt = ((over * over) / (over + 0.5)) * sits * DEG; // (heavy: what would hardly tip it leaves it flat on its feet)
+      const tilt = Math.atan2(lean, V[1]) * (1 - Math.exp(-((over / ROCKED.heavy) ** 2))); // (heavy: what would hardly tip it leaves it flat on its feet, and what does tips it as far as it is asked to go)
       let [pitch, roll] = lean > 1e-9 ? [(V[2] / lean) * tilt, (-V[0] / lean) * tilt] : [0, 0];
       // where its feet would be, flat on that: being walked, it is up on one of them, and is not rocked off it
       let floor = Infinity;
@@ -232,7 +231,7 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
         floor = Math.min(floor, FLAT[k * 3 + 1]);
         high = Math.max(high, FLAT[k * 3 + 1]);
       });
-      const freely = 1 - smooth((high - floor) / OFF);
+      const freely = 1 - smooth((high - floor) / ROCKED.off);
       if (freely < 1) [pitch, roll] = [pitch * stood.pitch > 0 ? pitch : pitch * freely, roll * freely];
       turnOf(Q, 0, pitch, 0, roll);
       if (u >= 0) product(Q, 0, q[u * 4], q[u * 4 + 1], q[u * 4 + 2], q[u * 4 + 3], Q[0], Q[1], Q[2], Q[3]);
@@ -250,7 +249,7 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
       const now = Math.hypot(pitch, roll);
       if (now > tipped) tipped = now;
       else if (now < 0.25 * tipped) {
-        if (tipped > TIPS && spec.stands!.knock) knocks.push(spec.stands!.knock);
+        if (tipped > ROCKED.tips && spec.stands!.knock) knocks.push(spec.stands!.knock);
         tipped = 0;
       }
     },

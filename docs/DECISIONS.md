@@ -8281,3 +8281,13 @@ The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else
   hall keeps the light made for it.
 - **What fell short.** The frame rate on a real graphics card could not be measured here, only what is drawn. The grounding knows no more than what is in the picture: a thing just outside its edge lends no dark until it comes in (the shadow maps do not mind). Past 48 metres the fine shadow at a thing's foot has faded, past 60
   the dark of a corner, and out there the moon's far map alone seats things, a quarter of a metre to its texel. How it all feels in motion, on a large screen in a dark room, is the author's to say.
+
+## 2026-12-28: what is set in its place stays in it
+
+- **The author:** "also while you're at it, make sure the bosses feet/grounding never slides even when it turns on the spot".
+- **What was wrong.** Five horrors have nothing to step with: the growth in the cellar of the Shunned House, Erich Zann's window, the Whisperer in his chair, the Ancient Ones on their stones and what Curwen kept in the pit. Two things moved them over the floor all the same. The
+  investigator pushed them as he walked into them, by the share their footprint weighed: a window went metres through its attic in one fight. And the simulation turns every horror to who it fights, so what is part of a floor (nitre, a well's brick, a stone) went round on it as on a turntable, at up to 172 degrees a second.
+- **What was done.** Nothing pushes a body that cannot walk (`movement.ts`, by `Body.placed`, set where it is spawned; a form that leaves its chair is free again). How each comes round is its own (docs/BOSS_MOTION.md, 15), and it is kept by the simulation where a blade has to find it, so that each is struck where it is drawn.
+- **Weighed and dropped:** turning them more slowly, or not at all (their blows are aimed by the body's yaw, and the fights would have changed); doing all of it in the picture alone (the window stands up to 25 degrees behind its yaw as it is walked, and a blade would have missed what one sees); a rocking block with its own fall for the chair (the swing a wound leaves in every body already dies away as one does).
+- **The window** is up to 25 degrees behind on a quick turn, 14 in the middle, and never when a blow of its strikes (.13 at the most over 68 blows).
+- **What fell short:** the long arm's elbow in the pit shows the facets of its mesh when it is bent as sharply as the crawl bends it.

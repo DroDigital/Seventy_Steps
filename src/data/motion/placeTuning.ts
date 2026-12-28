@@ -37,6 +37,13 @@ export const WALKED = {
   leaps: 40 * DEG, // turned by more than this in one tick it was not turned, but put so
 } as const;
 
+/** A thing on feet of wood, thrown (render/models/life/place.ts). */
+export const ROCKED = {
+  heavy: 1.4, // by how many times more than what it sits through it is to be tipped, before it goes most of the way
+  tips: 0.012, // radians: rocked further than this, it comes down with a knock
+  off: 0.02, // metres: with a corner this far off the floor it is being walked, and is not rocked off it
+} as const;
+
 /** Hands along the edge of a hole, one at a time. */
 export const GRIPS = {
   feels: 0.07, // seconds over which it knows how fast it comes round
