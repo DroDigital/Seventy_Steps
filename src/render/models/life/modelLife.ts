@@ -413,7 +413,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
 
       // and the whole laid, from its root down
       place?.rock(lay, posture.move, clipStand);
-      place?.haul(lay, now.dying);
+      place?.haul(lay, now.dying, !!now.clip);
       const swing = (alive * within + (1 - alive) * HOLD.limp) * (1 - strike * (1 - STRIKE.soft)); // (what hangs from one that falls dead still follows it down)
       for (let i = 0; i < n; i++) {
         if (i === rig.hips) carryBone(model, pose, stand, i, posture.move[0], posture.move[1], posture.move[2]);

@@ -32,8 +32,8 @@ export interface Place {
   rock(lay: Lay, move: Float32Array, stand: Stand): void;
   /** Bone `i` of `stand`, just carried there by its parent: put back where it stands by itself, if it does. */
   apart(pose: Pose, stand: Stand, i: number): void;
-  /** What it is hauled round by, before the whole is laid: on `lay`. */
-  haul(lay: Lay, dying: boolean): void;
+  /** What it is hauled round by, before the whole is laid: on `lay`. `busy`: it is about a move of its own. */
+  haul(lay: Lay, dying: boolean, busy: boolean): void;
   /** And its arms brought to where its hands lie, when all of it is. `thrown`: where its clip had it, if a wound throws it. */
   hold(pose: Pose, stand: Stand, thrown: Stand | null): void;
   /** The markers of what has just come down on the floor. */
@@ -143,8 +143,9 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
       const was = faced;
       if (given) faced = given.faced;
       else if (went) faced = wrap(faced + went.yaw);
-      else {
-        [own.yaw, own.risen, own.walk] = [faced, undefined, spec.walks && createWalk(faced)];
+      if (!went) { // (put down here this moment: nothing hangs behind, no hand lies anywhere yet, and no corner has just come down)
+        if (!given) [own.yaw, own.walk] = [faced, spec.walks && createWalk(faced)];
+        own.risen = undefined;
         down = -1;
         behind = 0;
         grips?.forget();
@@ -253,8 +254,8 @@ export function createPlace(model: CreatureModel, spec: MotionPlace, size: numbe
         tipped = 0;
       }
     },
-    haul(lay, dying) {
-      grips?.step(lay, turned, since, dying);
+    haul(lay, dying, busy) {
+      grips?.step(lay, turned, since, dying, busy);
       if (grips?.landed) knocks.push(spec.grips!.knock);
     },
     hold(pose, stand, thrown) {

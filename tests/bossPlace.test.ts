@@ -297,7 +297,7 @@ describe('what is down the well comes round in it by its hands', () => {
   const wrists = grips!.hands.map((h) => h.limb.at(-1)!);
   const round = (rate: number, placed = true): Drawn[] => drawn('curwen_pit_thing', 300, () => ({ turned: rate * DEG * TICK }), placed).ticks;
 
-  it.each([45, 115, -115, 172])('at %i degrees a second a hand that is down stays where it is, and one is always down', (rate) => {
+  it.each([45, -45, 115, -115, 172, -172])('at %i degrees a second a hand that is down stays where it is, and one is always down', (rate) => {
     const ticks = round(rate);
     const lies = wrists.map((w) => ticks[0].at(w)[1]);
     let [aloft, worst] = [0, 0];
@@ -314,8 +314,8 @@ describe('what is down the well comes round in it by its hands', () => {
       if (up === wrists.length) aloft++;
     }
     expect(worst, 'metres a hand that bears goes in a tick').toBeLessThan(0.012);
-    expect(aloft / ticks.length, 'both off the floor').toBeLessThan(Math.abs(rate) > 120 ? 0.2 : 0.08);
-    for (const n of steps) expect(n, 'and each goes again and again').toBeGreaterThanOrEqual(Math.floor((Math.abs(rate) * 5) / 60));
+    expect(aloft / ticks.length, 'both off the floor').toBeLessThan(0.03);
+    for (const n of steps) expect(n, 'and each goes again and again').toBeGreaterThanOrEqual(Math.floor((Math.abs(rate) * 5) / 75));
   });
 
   it('they went round with it like the spokes of a wheel before', () => {

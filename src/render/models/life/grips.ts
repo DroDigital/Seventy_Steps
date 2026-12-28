@@ -47,8 +47,8 @@ interface Hand {
 }
 
 export interface Grips {
-  /** The body has gone round by `turned` since the picture before: which hand is taken up, and how far each is; and how the body is hauled round between them, on `lay`. */
-  step(lay: Lay, turned: number, dt: number, dying: boolean): void;
+  /** The body has gone round by `turned` since the picture before: which hand is taken up, and how far each is; and how the body is hauled round between them, on `lay`. `busy`: it is about a move of its own. */
+  step(lay: Lay, turned: number, dt: number, dying: boolean, busy: boolean): void;
   /** The arms of `pose`, everything else of it laid (its joints in `stand`; `thrown`: as they were before that, if a wound throws it), brought to where their hands lie. */
   hold(pose: Pose, stand: Stand, thrown: Stand | null): void;
   /** Nothing is known of where they lay. */
@@ -67,7 +67,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
   const clips = new Float32Array(Math.max(...hands.map((h) => h.all.length)) * 4);
   const hinge = new Float32Array([1, 0, 0, 1]);
   const [Q, V, P] = [new Float32Array(4), new Float32Array(3), new Float32Array(3)];
-  let [speed, apart, since, last, fresh, landed] = [0, 0, 0, -1, true, false];
+  let [speed, apart, since, last, fresh, landed, needed] = [0, 0, 0, -1, true, false, false];
 
   /** How far the wrist of `h` is from its shoulder. */
   const long = ({ p }: Stand, { limb: { bones } }: Hand): number => {
@@ -85,7 +85,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
     const round = (far: number): number => Math.acos(Math.min(1, Math.max(-1, (from * from + h.out * h.out + up * up - far * far) / (2 * from * h.out))));
     const hangs = h.side * wrap(Math.atan2(p[s], p[s + 2]) - h.yaw);
     h.most = Math.min(h.behind + hangs - h.hangs, hangs - round(GRIPS.folds * arm)); // (the body hangs back as it is hauled round, and its arms with it)
-    h.least = Math.min(h.most - 0.3 * h.behind, Math.max(-h.ahead, hangs - round(GRIPS.within * arm)));
+    h.least = Math.min(h.most - 0.3 * h.behind, Math.max(-h.ahead + Math.min(0, hangs - h.hangs), hangs - round(GRIPS.within * arm))); // (and its shoulder brought nearer its place, it reaches on past it)
   };
 
   const takeUp = (h: Hand, aims: number, over: number): void => {
@@ -165,11 +165,12 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
     forget() {
       [speed, apart, last, fresh, landed] = [0, 0, -1, true, false];
     },
-    step(lay, turned, dt, dying) {
+    step(lay, turned, dt, dying, busy) {
       landed = false;
       since = dt;
       if (dt <= 0) return;
       speed += (turned / dt - speed) * near(GRIPS.feels, dt);
+      needed = !busy && !dying && Math.abs(speed) > GRIPS.needs;
       apart += dt;
       let [hauls, leans] = [0, 0];
       for (const h of hands) {
@@ -197,8 +198,8 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
         // how high its clip, or a wound, has it over where it lies
         const lift = (p[e + 1] - h.high) / height;
         const far = thrown ? 1 - long(stand, h) / long(thrown, h) : 0;
-        const taken = lift > GRIPS.lets[1] || far > GRIPS.snatched[1];
-        const down = lift < GRIPS.lets[0] && far < GRIPS.snatched[0];
+        const taken = (lift > GRIPS.lets[1] && !needed) || far > GRIPS.snatched[1]; // (it claws at the wall while it lies there; coming round, it wants both of them to go on)
+        const down = (lift < GRIPS.lets[0] || needed) && far < GRIPS.snatched[0];
         const own: [number, number, number] = [Math.atan2(p[e], p[e + 2]), Math.hypot(p[e], p[e + 2]), p[e + 1]];
         if (fresh) {
           for (let c = 0; c < 2; c++) h.at[c] = own[c];

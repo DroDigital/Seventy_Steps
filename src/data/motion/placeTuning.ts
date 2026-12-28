@@ -42,6 +42,7 @@ export const GRIPS = {
   feels: 0.07, // seconds over which it knows how fast it comes round
   full: 1.9, // radians a second at which its hands go as quickly as they can...
   idle: 0.12, // ...and slower than this it is not to come round at all
+  needs: 0.35, // and faster than this neither of them is let go of for what its clip would do with it meanwhile
   over: [0.34, 0.16] as const, // seconds a hand is off the floor, slow and at its quickest
   bears: 0.05, // seconds both are down between two
   hurries: 0.7, // the other is not waited for once it is so far on its way, by an arm that has no more to give...
