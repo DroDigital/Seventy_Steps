@@ -281,15 +281,16 @@ describe('an eye in a mass of jelly', () => {
   });
 
   it.each([['shoggoth', 'core'], ['shoggoth', 'eye3'], ['shoggoth_boss', 'crown'], ['the_unnamable', 'foreL']])('stays in the skin of %s, struck on the %s', (id, on) => {
-    const { model } = living(id);
+    const { model, motion } = living(id);
+    const other = model.bones.map((b) => !!motion.rig?.sits?.some((seat) => seat.bones.test(b.name))); // (a horn that stands beside an eye is not the skin that is in: it has been set down into it itself)
     const lod = model.lods[0];
     const eyes = model.bones.flatMap((b, i) => (/^eye\d+$/.test(b.name) ? [i] : []));
     const its = (v: number): number[] => [0, 1, 2, 3].filter((k) => lod.weights[v * 4 + k] && eyes.includes(lod.bones[v * 4 + k]));
     const [skin, rims] = [[] as number[], eyes.map(() => [] as number[])];
     for (let v = 0; v < lod.verts; v++) {
       const holds = its(v);
-      if (!holds.length) skin.push(v);
-      else if (lod.weights[v * 4 + holds[0]] > 127) rims[eyes.indexOf(lod.bones[v * 4 + holds[0]])].push(v);
+      if (!holds.length && ![0, 1, 2, 3].some((k) => lod.weights[v * 4 + k] > 5 && other[lod.bones[v * 4 + k]])) skin.push(v);
+      if (holds.length && lod.weights[v * 4 + holds[0]] > 127) rims[eyes.indexOf(lod.bones[v * 4 + holds[0]])].push(v);
     }
     const off = (a: number, b: number): number => Math.hypot(...[0, 1, 2].map((c) => lod.pos[a * 3 + c] - lod.pos[b * 3 + c]));
     // where the rim of each lies in the skin: the six points of it that are nearest to that, and those they are nearest to
