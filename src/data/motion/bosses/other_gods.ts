@@ -10,7 +10,7 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   ...GIANT,
   lies: /^feel\d/,
-  rig: { hips: 'hips', trunk: ['t1', 't2', 't3', 't4'], head: 't5', legs: legs('sole*', 'thigh*', 'foot*'), limbs: /^(arm(R|L|RR|LL)_\d|(paw|pad)(R|L|RR|LL))$/ },
+  rig: { hips: 'hips', trunk: ['t1', 't2', 't3', 't4'], head: 't5', legs: legs('sole*', 'thigh*', 'foot*'), hands: legs('paw*', 'arm*_0', 'paw*', 'arm*_3'), limbs: /^(arm(R|L|RR|LL)_\d|(paw|pad)(R|L|RR|LL))$/ },
   steps: { turn: { hips: 0.45, chest: 0.12, feet: 0.5 }, stride: [0.75, 1.3], lift: 0.09, quick: 1.15 },
   carriage: { hips: 6, chest: 5, list: 4, sway: 0.014, bob: 0.012, arms: 0, elbow: 0 },
   breath: null,

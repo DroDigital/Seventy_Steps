@@ -9,7 +9,7 @@ import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...GIANT,
-  rig: { hips: 'hips', trunk: ['spine1', 'spine2', 'chest'], neck: ['neck'], head: 'head', arms: arms('clav*', 'arm*', 'fore*', 'hand*', [0.6, 0.6]), legs: legs('ball*', 'thigh*', 'foot*') },
+  rig: { hips: 'hips', trunk: ['spine1', 'spine2', 'chest'], neck: ['neck'], head: 'head', arms: arms('clav*', 'arm*', 'fore*', 'hand*', [0.6, 0.6]), legs: legs('ball*', 'thigh*', 'foot*'), hands: legs('hand*', 'arm*', 'hand*', 'fore*') }, // (he goes stooped, his hands on the ground: they are set down in turn like his feet)
   steps: { turn: { hips: 0.5, chest: 0.2, feet: 0.55 }, stride: [0.75, 1.25] },
   carriage: { hips: 7, chest: 7, list: 5, sway: 0.018, bob: 0.01, arms: 13, elbow: 8 },
   breath: { every: 4.4, chest: 1.7, shoulders: 1.5, belly: 1, winded: 0.6 },
@@ -29,7 +29,7 @@ export const MOTION: Motion = {
     { bones: /^weed[LR]/, hz: 2.2, damp: 0.3, share: 0.5, most: 20 },
   ],
   hurt: { // nothing a man does moves the mountain of him: the flesh creeps at the place, the toes are drawn from it, the feelers of his face writhe and the wings lift a little
-    give: 1.6, looks: 0.6, dwells: 0.6, slow: 1,
+    give: 1.6, looks: 0.6, dwells: 0.6, slow: 1, guard: 0, // (nor does he put a hand to it: one that came down beside who struck him would be read as a claw)
     shy: [{ bones: /^feeler[LR]\d_\d$/, deg: 5, reach: 0.2 }, { bones: /^(toe|dig|tip)\d[LR]$/, deg: 17, reach: 0.12 }],
     own: [
       { over: 1.2, does: [{ bones: /^feeler[LR]\d_\d$/, turn: [-3, 0, 2.4], side: 'pair', beats: 1, late: 0.03 }, { bones: /^wing[LR]A$/, turn: [0, 0, 5], side: 'pair', hold: 0.15 }] },

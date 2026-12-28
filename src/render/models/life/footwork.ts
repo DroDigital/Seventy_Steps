@@ -8,7 +8,7 @@
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip } from '../modelPose';
 import type { Rig } from './rig';
-import { createStand, placeOn, solveStand } from './stand';
+import { createStand, placeOn, solveStand, type Stand } from './stand';
 
 const EVERY = 2; // frames between one measure and the next
 const PICKED = 0.05; // of the leg: a foot that goes no higher than this in a clip is shuffled on, not picked up
@@ -18,26 +18,32 @@ export interface Footwork {
   lands: Float32Array; // and, of one it truly picks up, in how many frames it is on the ground again (Infinity: not again, or it is never well off it)
 }
 
-const works = new WeakMap<ModelClip, Footwork>();
+const works = new WeakMap<Rig, WeakMap<ModelClip, Footwork>>();
 
-/** `ground`: how low each foot is when it is on the ground, metres. */
-export function footworkOf(model: CreatureModel, rig: Rig, clip: ModelClip, ground: readonly number[]): Footwork {
-  let work = works.get(clip);
+/** `over`: how high foot `i` is over where it is on the ground, metres, as `stand` has the body. */
+export function footworkOf(model: CreatureModel, rig: Rig, clip: ModelClip, over: (stand: Stand, i: number) => number): Footwork {
+  let known = works.get(rig);
+  if (!known) works.set(rig, (known = new WeakMap()));
+  let work = known.get(clip);
   if (work) return work;
   const n = rig.legs.length;
   const beats = Math.floor(clip.frames / EVERY) + 1;
   const [pose, stand] = [createPose(model.bones.length), createStand(model.bones.length)];
   const at = new Float32Array(beats * n * 3);
+  const highs = new Float32Array(beats * n);
   for (let k = 0; k < beats; k++) {
     sampleClip(clip, k * EVERY, pose);
     solveStand(model, pose, stand);
-    rig.legs.forEach((leg, i) => placeOn(model, stand, leg.point.bone, leg.point.at, at, (k * n + i) * 3));
+    rig.legs.forEach((leg, i) => {
+      placeOn(model, stand, leg.point.bone, leg.point.at, at, (k * n + i) * 3);
+      highs[k * n + i] = over(stand, i);
+    });
   }
   const goes = new Float32Array(beats * n * 2);
   const lands = new Float32Array(beats * n);
   lands.fill(Infinity);
   for (let i = 0; i < n; i++) {
-    const high = (k: number): number => at[(k * n + i) * 3 + 1] - ground[i];
+    const high = (k: number): number => highs[k * n + i];
     for (let from = 0; from < beats; from++) {
       if (high(from) < 0) continue;
       let to = from;
@@ -57,7 +63,7 @@ export function footworkOf(model: CreatureModel, rig: Rig, clip: ModelClip, grou
     }
   }
   work = { goes, lands };
-  works.set(clip, work);
+  known.set(clip, work);
   return work;
 }
 
@@ -69,10 +75,14 @@ export function landsIn(work: Footwork, n: number, frame: number, i: number): nu
   return Math.max(0, work.lands[k * n + i] - (frame - k * EVERY));
 }
 
-/** Whether, at `frame`, the clip itself carries foot `i` of `n` along the ground: faster than `most`, metres a second, and not only back under a body that goes over it at (`left`, `ahead`). */
+/** Whether, at `frame`, the clip itself carries foot `i` of `n` along the ground (`rakes`). */
 export function carries(work: Footwork, n: number, frame: number, i: number, most: number, left: number, ahead: number): boolean {
   const k = measureAt(work, n, frame);
-  const [x, z] = [work.goes[(k * n + i) * 2], work.goes[(k * n + i) * 2 + 1]];
+  return rakes(work.goes[(k * n + i) * 2], work.goes[(k * n + i) * 2 + 1], most, left, ahead);
+}
+
+/** Whether what goes at (`x`, `z`), metres a second to the body's left and ahead, is carried along the ground: faster than `most`, and not only back under a body that goes over it at (`left`, `ahead`). */
+export function rakes(x: number, z: number, most: number, left: number, ahead: number): boolean {
   const fast = Math.hypot(x, z);
   return fast > most && Math.hypot(x + left, z + ahead) > 0.5 * fast;
 }

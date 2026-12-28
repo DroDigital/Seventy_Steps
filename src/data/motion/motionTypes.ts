@@ -13,6 +13,7 @@ export interface MotionRig {
   head?: string;
   arms?: readonly ArmRig[]; // those that hang and swing (not those it walks on)
   legs?: readonly LegRig[]; // those that bear its weight
+  hands?: readonly LegRig[]; // and arms whose hands come down on the ground in some of what it does, and bear on it as long as they lie there: a giant's
   limbs?: RegExp; // and those that are neither: tentacles, feelers, arms that reach; each is found by its parents
   base?: string; // what one with no legs creeps on: it comes round to the way it goes as feet do (a serpent's coil)
 }
@@ -25,7 +26,7 @@ export interface ArmRig {
 
 /** A limb that bears weight, from the bone it hangs by to the last before what touches the ground: every bone between them is its own. */
 export interface LegRig {
-  foot: string; // the anchor that touches the ground
+  foot: string; // the anchor that touches the ground (a hand of `hands` needs none: it is found by its skin)
   from: string; // the hip or the shoulder
   to: string; // the ankle or the wrist (the same as `from`: a foot with no leg to it, under a hem)
   knee?: string; // where it bends (the next after `from`)

@@ -11,12 +11,13 @@ import { rigOf, type Rig } from '../src/render/models/life/rig';
 import { createStand, placeOn, solveStand } from '../src/render/models/life/stand';
 import type { CreatureModel } from '../src/render/models/modelFormat';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { tidied } from '../src/render/models/skinStray';
 import { modelOf } from './modelRig';
 
 /** Every model file a great adversary is drawn as, in any of its forms and phases. */
 export const ADVERSARIES: readonly string[] = [...new Set(ENTITIES.filter((d) => d.bossScript || d.bossVariant).flatMap((d) => assetsOf(d)))].sort();
 
-export interface Tick { p: Float32Array; q: Float32Array; feet: number[][] } // every joint's place, metres from between its feet, and how it is turned, as its body faces; and the soles, over the ground
+export interface Tick { p: Float32Array; q: Float32Array; feet: number[][]; place: readonly [x: number, z: number, yaw: number] } // every joint's place, metres from between its feet, and how it is turned, as its body faces; the soles, over the ground; and where on the ground it is, and which way it faces
 
 export interface Living {
   model: CreatureModel;
@@ -30,8 +31,17 @@ export interface Living {
 
 const TICK = 1 / 60;
 
+const loaded = new Map<string, CreatureModel>();
+
+/** The model `id` as the game has it once it is loaded: its skin put right, and the foot of a mass given its lobes (skinStray.ts, skinSole.ts). */
+export function loadedOf(id: string): CreatureModel {
+  let model = loaded.get(id);
+  if (!model) loaded.set(id, (model = tidied(modelOf(id))));
+  return model;
+}
+
 export function living(id: string, life = true, seed = 0.3): Living {
-  const model = modelOf(id);
+  const model = loadedOf(id);
   const motion = motionOf(id)!;
   const rig = rigOf(model, motion);
   const player = createModelPlayer(model, life ? createLife(model, motion, model.height, seed) : undefined);
@@ -61,7 +71,7 @@ export function living(id: string, life = true, seed = 0.3): Living {
           placeOn(model, stand, leg.point.bone, leg.point.at, at, 0);
           return [at[0] * c + at[2] * s + x, at[1], at[2] * c - at[0] * s + z];
         });
-        out.push({ p: stand.p.slice(), q: stand.q.slice(), feet });
+        out.push({ p: stand.p.slice(), q: stand.q.slice(), feet, place: [x, z, yaw] });
       }
       return out;
     },

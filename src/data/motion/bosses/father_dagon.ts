@@ -5,11 +5,12 @@
  */
 
 import { GIANT, MAN_SOFT } from '../motionKinds';
-import { COLLAR, HEAD } from '../motionRigs';
+import { COLLAR, HEAD, legs, man } from '../motionRigs';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
   ...GIANT,
+  rig: { ...man(), hands: legs('hand*', 'arm*', 'hand*', 'fore*') }, // (he drops onto his hands to breach, to wade, and under the monolith)
   lies: /^tail\d/,
   skin: [{ of: /^tail/, not: /^thigh/ }, { of: /^(head|neck|spine|chest)$/, not: /^arm/ }], // (its maker hung a quarter of the tail on his thighs, to the very tip, and his head in part on his arms)
   gaze: { chest: 0.16, yaw: 46, up: 22, down: 48, hz: 1.5, keep: 0.8 },

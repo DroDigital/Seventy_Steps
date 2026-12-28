@@ -4,12 +4,13 @@
  * (the pelvis' turn and list, the chest's, the arms' swing), so that what is added is only what is missing. Pure numbers, no Three.js.
  */
 
-import { BOUND } from '../../../data/motion/motionTuning';
+import { BOUND, LEANS } from '../../../data/motion/motionTuning';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import { createPose, sampleClip } from '../modelPose';
 import { wrap } from './pace';
 import type { Rig } from './rig';
 import { createStand, faceOf, placeOn, solveStand } from './stand';
+import { lowestOf, treadsOf } from './tread';
 
 export const BEATS = 64; // the points of a loop it is read at
 
@@ -162,14 +163,17 @@ function angle(p: Float32Array, a: number, b: number, c: number): number {
   return Math.atan2(Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx), ux * vx + uy * vy + uz * vz);
 }
 
-const gaits = new WeakMap<ModelClip, Gait>();
+const gaits = new WeakMap<Rig, WeakMap<ModelClip, Gait>>();
 
 /** `clip`, a loop of `model`, measured (once). `travels`: it is one that carries it over the ground. */
 export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels: boolean): Gait {
-  let gait = gaits.get(clip);
+  let known = gaits.get(rig);
+  if (!known) gaits.set(rig, (known = new WeakMap()));
+  let gait = known.get(clip);
   if (gait) return gait;
   const [pose, stand] = [createPose(model.bones.length), createStand(model.bones.length)];
   const line = (): Float32Array => new Float32Array(BEATS);
+  const treads = rig.legs.some((l) => l.hand) ? treadsOf(model, rig.legs) : [];
   const feet = rig.legs.map(() => [line(), line(), line()] as const);
   const [hipsTurn, hipsList, chestTurn, sway, height, bent] = [line(), line(), line(), line(), line(), line()];
   const down = (b: number): number => { // how far bone `b` looks down
@@ -187,7 +191,7 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
     solveStand(model, pose, stand);
     rig.legs.forEach((leg, i) => {
       placeOn(model, stand, leg.point.bone, leg.point.at, v, 0);
-      for (let c = 0; c < 3; c++) feet[i][c][k] = v[c];
+      for (let c = 0; c < 3; c++) feet[i][c][k] = c === 1 && leg.hand ? lowestOf(model, stand, treads[i]) : v[c]; // (a hand lies on the ground with whatever of it is lowest)
       const [h, b, a] = [leg.bones[0] * 3, leg.bones[Math.min(leg.knee, leg.bones.length - 1)] * 3, leg.bones[leg.bones.length - 1] * 3];
       const { p, q } = stand;
       const e = leg.bones[leg.bones.length - 1] * 4;
@@ -217,6 +221,7 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
   }
   const lines = rig.legs.map((leg, i): FootLine => {
     const foot = standsOf(feet[i][0], feet[i][1], feet[i][2], leg.length, travels ? clip.stride : 0, (clip.markers[leg.foot] ?? []).map((f) => f / clip.frames));
+    if (leg.hand && foot.floor > LEANS.raised[1] * leg.length) [foot.bears, foot.once] = [false, false]; // (a hand that only swings by has a lowest place too)
     const mean = new Float32Array(7);
     for (let k = 0; k < BEATS; k++) if (foot.down[k]) for (let c = 0; c < 7; c++) mean[c] += posed[i][k * 7 + c] / (foot.duty * BEATS);
     let [sin, cos] = [0, 0];
@@ -246,7 +251,7 @@ export function gaitOf(model: CreatureModel, rig: Rig, clip: ModelClip, travels:
     chest: has(rig.chest, () => swingOf(flat(chestTurn), fore)), sway: has(rig.hips, () => swingOf(sway, left)),
     bob: has(rig.hips, () => swingOf(height, low, 2)), arms: arms.map((a) => swingOf(a, left)), elbows: elbows.map((e) => swingOf(e, left)), gathers, arch: gathers < 0 ? NONE : swingOf(bent, gathers),
   };
-  gaits.set(clip, gait);
+  known.set(clip, gait);
   return gait;
 }
 

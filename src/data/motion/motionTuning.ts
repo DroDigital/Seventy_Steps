@@ -66,6 +66,7 @@ export const FEET = {
   flat: 0.7, // of what is left of its swing: how long it takes to be flat again
   unroll: 0.07, // seconds a heel takes to come down on a standing foot
   straight: [0.988, 0.955] as const, // of the thigh and the shin together: how near straight a leg may be as its foot stands (past that the hips are brought down for it), and as the foot is taken up...
+  bends: 0.03, // (seconds from the one to the other)
   near: 0.14, // ...unless its clip has it straighter: which holds the less the further its foot is from where its clip has it, and at this much of its length no more
   swift: [3, 4.5] as const, // carried so fast that the ground goes by further than a foot may be left behind in so many pictures, no foot stands on it; and one in the air is not set down until it would last so many
   raised: [0.12, 0.4] as const, // of the leg: how high off the ground a limb its clip lifts outside a gait begins to go with the body, and from where on it wholly does
@@ -82,6 +83,20 @@ export const FEET = {
   soon: 0.55, // of its stance: what is left of it when a foot out of reach is better swung early than stepped
 } as const;
 
+/** A giant's hands on the ground (render/models/life/hands.ts), in shares of the arm. */
+export const LEANS = {
+  high: [0.2, 0.4] as const, // how high its shoulder is over the ground before it begins to bear on its hand, and from where on it wholly does
+  raised: [0.03, 0.12] as const, // how high off the ground a hand begins to go with the body, and from where on it wholly does
+  rakes: 1.2, // a second: a blow that has a hand go along the ground quicker than this means to
+  wrist: 48 * DEG, // the furthest the arm goes over a hand that lies there before it goes along
+  drawn: [0.09, 0.2] as const, // how high a hand that goes along with the body is kept over the ground, at the most and for every metre a second it goes there
+  lands: 0.05, // seconds a hand takes to be quite down, or up...
+  comes: 0.12, // ...and before it is down it is let come so near the ground, from as high as it was kept
+  settles: 0.05, // and it settles from how it was turned in the air to how it lies, fingers and all
+  lets: 0.3, // and one that is taken up to be as its clip has it
+  hurries: 4, // arm's lengths a second: the quickest a man's would go to where it is next to come down (a giant's goes that much slower as it is bigger)
+} as const;
+
 /** A standing foot that the body goes on past (render/models/life/roll.ts). */
 export const ROLL = {
   toes: 62 * DEG, // how far off the ground its heel is at the most as the leg behind runs out of length, the toes where they were
@@ -91,6 +106,7 @@ export const ROLL = {
   turns: 122 * DEG, // the body going further round from the way it points than this, it is over its heel...
   eases: 26 * DEG, // ...and so near to that it hardly rolls at all: it is taken up instead
   under: 0.1, // of the leg: how much further ahead of the ankle than it is the hip is reckoned: a leg straight over its foot stands up on its toes
+  picks: { most: 20 * DEG, over: 0.18 }, // on its way over the ground it picks up its toes, where they would brush over it, by this at the most; and how much of that way it takes to do so, and to let them down
   loose: 4 * DEG, // rolled no further than this it may roll any other way at once...
   comes: 200 * DEG, // ...and further, the way it rolls comes round by no more than this in a second
 } as const;

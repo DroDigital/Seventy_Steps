@@ -16,7 +16,7 @@ import { underneath, type Rig } from './rig';
 import { product, solveBone, turnedBy, turnOf, vectorOf, writeLocal, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
-const [THUMB, DIGIT] = [/^(th|tb)/, /^(th|tb|f\d|ix|md|rg|pk|in|mi|ri|pi)/];
+const [THUMB, DIGIT] = [/^(th|tb|dig0)/, /^(th|tb|f\d|ix|md|rg|pk|in|mi|ri|pi|dig\d)/];
 
 interface Palm {
   middle: readonly [number, number, number]; // of the palm, from the wrist, as it is at rest
@@ -68,7 +68,7 @@ interface Hand {
   over: number; // how far it has gone over from there, 0 to 1 (1: it came from no other place)
 }
 
-export interface Guard { hands: readonly Hand[]; hinges: readonly Float32Array[]; bulk: readonly ModelPart['capsules'][number][]; live: boolean }
+export interface Guard { hands: readonly Hand[]; hinges: readonly Float32Array[]; bulk: readonly ModelPart['capsules'][number][]; live: boolean; bears: Float32Array } // (`bears`: how far each lies on the ground with the body's weight on it, 0 to 1: that one is not free, hands.ts)
 
 export function createGuard(model: CreatureModel, rig: Rig, clips: readonly ModelClip[]): Guard | null {
   const hands = rig.arms.map((a): Hand => {
@@ -83,7 +83,7 @@ export function createGuard(model: CreatureModel, rig: Rig, clips: readonly Mode
     };
   });
   if (!hands.some((h) => h.free && h.limb.bones[0] >= 0 && h.limb.bones.length >= 3)) return null;
-  return { hands, hinges: hingesOf(model, hands.map((h) => h.limb), clips), bulk: bulkOf(model, rig), live: false };
+  return { hands, hinges: hingesOf(model, hands.map((h) => h.limb), clips), bulk: bulkOf(model, rig), live: false, bears: new Float32Array(hands.length) };
 }
 
 const P = new Float32Array(3);
@@ -104,10 +104,10 @@ export function sendHands(g: Guard, model: CreatureModel, rig: Rig, stand: Stand
     const s = h.limb.bones[0] * 3;
     holdAt(to, rig.arms[k].side, model, rig, stand, NaN, false, P, V);
     const far = Math.hypot(P[0] - stand.p[s], P[1] - stand.p[s + 1], P[2] - stand.p[s + 2]) / h.all;
-    if (!h.free || k === struck || far > HANDS.reach[1]) return Infinity;
+    if (!h.free || k === struck || far > HANDS.reach[1] || g.bears[k] > 0.5) return Infinity;
     return Math.abs(far - 0.7) + (Math.sign(stand.p[s]) * side < 0 ? HANDS.across[to.region.of === 'head' ? 1 : 0] : 0);
   };
-  if (struck >= 0 && g.hands[struck].free) go(g.hands[struck], null);
+  if (struck >= 0 && g.hands[struck].free && g.bears[struck] <= 0.5) go(g.hands[struck], null);
   if (behind) return;
   const order = g.hands.map((h, k) => ({ h, c: cost(h, k) })).filter(({ c }) => c < Infinity).sort((a, b) => a.c - b.c);
   if (order.length) go(order[0].h, to);

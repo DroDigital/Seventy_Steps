@@ -30,6 +30,7 @@ export interface Tread {
 
 const WAYS = 8; // the directions each bone of it is tipped in to find what of it is lowest...
 const TIPS = [0, 0.25, 0.7, 1.2] as const; // ...and how far, radians
+const ROUND = [0, 0.6, 1.2, 1.8, 2.4, Math.PI] as const; // (a hand hangs, and lies on the ground with any side of it)
 const THICK = 0.04; // of the leg: how far above the lowest of a foot its sole still is
 const DEEP = 0.15; // and how far above it a bone of the foot that never comes near the ground
 const STICK = 0.035; // and how far a sole that goes out no further than this is but the end of a stick
@@ -58,8 +59,16 @@ function feltOf(model: CreatureModel, v: number): Felt {
   return { at: [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], bones: on.map((o) => bones[o]), by: on.map((o) => weights[o] / all) };
 }
 
-/** The sole of every leg of a body. */
+const treads = new WeakMap<Leg, Tread>();
+
+/** The sole of every leg of a body (each felt once). */
 export function treadsOf(model: CreatureModel, legs: readonly Leg[]): Tread[] {
+  const lacks = legs.filter((leg) => !treads.has(leg));
+  feltFor(model, lacks).forEach((tread, i) => treads.set(lacks[i], tread));
+  return legs.map((leg) => treads.get(leg)!);
+}
+
+function feltFor(model: CreatureModel, legs: readonly Leg[]): Tread[] {
   if (!legs.length) return [];
   const skin = skinOf(model);
   const train = motionOf(model.id)?.train; // (the robe that lies about a foot is none of its sole)
@@ -78,8 +87,8 @@ export function treadsOf(model: CreatureModel, legs: readonly Leg[]): Tread[] {
     const lowest = new Set<number>();
     for (const bone of own) { // (of each bone by itself: its toes bend)
       const points = all.filter((p) => p.bone === bone);
-      if (!points.length || points.every(({ v }) => pos[v * 3 + 1] > least + DEEP * leg.length)) continue;
-      for (const tip of TIPS) for (let k = 0; k < (tip ? WAYS : 1); k++) {
+      if (!points.length || (!leg.hand && points.every(({ v }) => pos[v * 3 + 1] > least + DEEP * leg.length))) continue;
+      for (const tip of leg.hand ? ROUND : TIPS) for (let k = 0; k < (tip ? WAYS : 1); k++) {
         const [x, z] = [Math.sin((2 * Math.PI * k) / WAYS) * Math.sin(tip), Math.cos((2 * Math.PI * k) / WAYS) * Math.sin(tip)];
         const under = ({ v }: { v: number }): number => pos[v * 3] * x + pos[v * 3 + 2] * z - pos[v * 3 + 1] * Math.cos(tip);
         lowest.add(points.reduce((a, b) => (under(b) > under(a) ? b : a)).v);
@@ -137,6 +146,23 @@ export function tipOver(model: CreatureModel, stand: Stand, leg: Leg, tread: Tre
   out[0] = goes * fx;
   out[1] = high - (high * up - ahead * down);
   out[2] = goes * fz;
+}
+
+/** Where point `k` of a sole is, as `stand` has the leg: into `out`. */
+export function feltAt(model: CreatureModel, stand: Stand, tread: Tread, k: number, out: Float32Array): void {
+  feel(model, stand, tread.felt[k]);
+  out.set(P);
+}
+
+/** Which of the points of a sole is lowest, as `stand` has the leg; `was`: the one that was, and is still unless another is truly lower. */
+export function lowestPoint(model: CreatureModel, stand: Stand, tread: Tread, was: number): number {
+  let [best, least] = [was, Infinity];
+  for (let k = 0; k < tread.felt.length; k++) {
+    feel(model, stand, tread.felt[k]);
+    const high = k === was ? P[1] - 1e-5 : P[1];
+    if (high < least) [best, least] = [k, high];
+  }
+  return best;
 }
 
 /** How high the lowest of a sole is, as `stand` has the leg. */

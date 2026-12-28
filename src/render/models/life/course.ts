@@ -31,6 +31,13 @@ export type Swung = readonly [hipsX: number, hipsZ: number, chestX: number, ches
 /** What is left of a turn past the last whole one. */
 const part = (a: number): number => ((a % 1) + 1) % 1;
 
+/** What the line `v`, by beat, is at the phase `p`, between its beats too. */
+function lineAt(v: Float32Array, p: number): number {
+  const at = part(p) * BEATS;
+  const k = Math.floor(at) % BEATS;
+  return v[k] + (v[(k + 1) % BEATS] - v[k]) * (at - Math.floor(at));
+}
+
 /** How far through its swing a foot is by its clip's own beats at phase `p` (between them too); 0 where it stands. */
 function throughAt(line: FootLine, p: number): number {
   const at = part(p) * BEATS;
@@ -58,7 +65,7 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
     const [wx, wy, wz] = [hx - x, hy - y, hz - z];
     const along = wx * dx + wz * dz;
     const room = along * along - (wx * wx + wy * wy + wz * wz) + long * long;
-    return room > 0 ? Math.max(least, along + Math.sqrt(room)) : least;
+    return Math.max(least, along + Math.sqrt(Math.max(0, room))); // (where it cannot come to the ground at all, no further than right under itself)
   };
 
   return {
@@ -82,8 +89,14 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
     set(i, line, x, z, phase, pace, swung, points, bound = null) {
       now.turn = now.high = 0;
       const leg = rig.legs[i];
+      if (leg.hand && phase === null) { // (an arm that no loop has is its clip's, however the body goes under it)
+        [now.x, now.z, now.down, now.through] = [x, z, true, 0];
+        [now.air, now.stance, now.left] = [line.air, line.duty, line.duty];
+        return;
+      }
+      if (leg.hand && phase !== null) [x, z] = [lineAt(line.x, phase), lineAt(line.z, phase)]; // (and one that a loop has goes by that alone: what its arms did before is a long way off, and is still in them)
       const [mx, mz] = line.mid;
-      const [about, round, sx, sz] = leg.fore ? [breast, pace.chest, swung[2], swung[3]] : [pivot, pace.hips, swung[0], swung[1]];
+      const [about, round, sx, sz] = leg.fore || leg.hand ? [breast, pace.chest, swung[2], swung[3]] : [pivot, pace.hips, swung[0], swung[1]];
       const [c, s] = [Math.cos(round), Math.sin(round)];
       const [ox, oz] = [mx - about[0], mz - about[2]];
       let [cx, cz] = [about[0] + ox * c + oz * s + sx, about[2] - ox * s + oz * c + sz];

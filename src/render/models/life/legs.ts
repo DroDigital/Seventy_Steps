@@ -17,7 +17,7 @@ import { wrap } from './pace';
 import { underneath, type Rig } from './rig';
 import { keepToes, rolled, rollFor, wayOf, type Roll } from './roll';
 import { carryBone, createStand, placeOn, solveBone, solveStand, turnedBy, type Stand } from './stand';
-import { edgeOf, lowestOf, type Tread } from './tread';
+import { edgeOf, feltAt, lowestOf, lowestPoint, type Tread } from './tread';
 
 export interface Legs {
   /** Every leg of `pose` (its joints in `stand`; in `clip`, as its clip alone has them) brought to where its foot stands; `much`: how far the hips come down for that (less as it dies); `knees`: how far each knee is knocked aside, radians, `knocked` of it. */
@@ -50,9 +50,11 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   const back = new Float32Array(4);
   const lows = standsOf(model, legs, treads, clips);
   const floors = lows.map((low) => Math.min(0, Math.max(-FEET.sunk * model.height, low))); // what each sole stands on: the ground, or a little in it, where its maker has it so
-  const hovers = lows.map((low) => (low > 0 && low < FEET.hovers * model.height ? low : 0)); // (and one its maker left a little over the ground is let down on it)
+  const hovers = lows.map((low, i) => (!legs[i].hand && low > 0 && low < FEET.hovers * model.height ? low : 0)); // (and one its maker left a little over the ground is let down on it)
   let drop = 0; // how far the hips are brought down...
   let props = 0; // ...and how far the body is held up over a leg that can fold no further
+  const straights = new Float32Array(legs.length); // how near straight each leg was let be...
+  const hangs = new Float32Array(legs.length); // ...and how far each foot was lifted as it was last laid, for what of it hung lower than it was to be: its toes, its heel
 
   /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
   const L: [number, number, number] = [0, 0, 0];
@@ -70,9 +72,11 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   const may = (most: number): number => Math.max(L[0] * most, L[0] * most + (Math.min(L[0], L[1]) - L[0] * most) * L[2]);
 
   /** How near straight leg `i` may be: nearly quite so as its foot comes down and the body goes over it, less and less as it is about to be taken up, and least as it is. */
-  const straight = (i: number): number => {
+  const straight = (i: number, dt: number): number => {
     const [stands, goes] = FEET.straight;
-    return stands + (goes - stands) * (feet.down[i] ? smooth((feet.stood[i] - FEET.folds) / (1 - FEET.folds)) : 1 - smooth(feet.through[i]));
+    const to = stands + (goes - stands) * (feet.down[i] ? smooth((feet.stood[i] - FEET.folds) / (1 - FEET.folds)) : 1 - smooth(feet.through[i]));
+    straights[i] += (to - straights[i]) * (straights[i] > 0 ? near(FEET.bends * root, dt) : 1); // (one taken up out of its turn has its knee drawn in, not snapped)
+    return straights[i];
   };
 
   /** The way foot `i` rolls, brought round toward where its hip is now: kept as the foot lies, for the body may come round over it. */
@@ -153,16 +157,35 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     if (r.by < 0) [r.by, spins[i]] = [0, 0];
   };
 
+  /** Foot `i`, on its way over the ground and `lacks` metres too low for its toes, picks them up as far as an ankle does it, before the whole leg is lifted for them: into `turn`. */
+  const picks = (stand: Stand, i: number, lacks: number): boolean => {
+    if (feet.down[i] || legs[i].hand || treads[i].stick) return false;
+    const { ahead: [fx, fz] } = treads[i];
+    feltAt(model, stand, treads[i], lowestPoint(model, stand, treads[i], 0), v);
+    turnedBy(turn, 0, [fx, 0, fz], on);
+    const level = Math.hypot(on[0], on[2]);
+    if (level < 0.2) return false; // (it points straight down: it is lifted out)
+    const [ux, uz] = [on[0] / level, on[2] / level];
+    const a = legs[i].bones[legs[i].bones.length - 1] * 3;
+    const along = (v[0] - stand.p[a]) * ux + (v[2] - stand.p[a + 2]) * uz;
+    const { most, over } = ROLL.picks;
+    const u = feet.through[i];
+    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(Math.min(u, 1 - u) / over) : 0;
+    if (by < 1e-3) return false;
+    rolled(-by, ux, uz, v, 0, turn, 0);
+    return true;
+  };
+
   /** How low foot `i` may be, held to the ground as far as it is: on it, or clear of it as its course has it; and one let go of on it, or, where its body comes up out of the ground, no deeper than its clip has it. */
   const lowestMay = (clip: Stand, i: number): number => {
     const holds = feet.held[i];
     const stands = floors[i] + feet.clear[i];
-    if (holds > 0.999) return stands;
+    if (holds > 0.999 || (feet.deep[i] === 0 && !feet.loose[i])) return stands; // (one that goes along with the body goes clear of the ground, however little it is held to it: up on its very toes it scraped along)
     const own = feet.deep[i] > 0 ? floors[i] + Math.min(0, lowestOf(model, clip, treads[i]) - floors[i]) * feet.deep[i] : floors[i];
     return own + (stands - own) * holds;
   };
 
-  /** Where foot `i`, that nothing holds, has come to be. */
+  /** Where foot `i`, that nothing holds yet, has come to be. */
   const lies = (stand: Stand, i: number): void => {
     const { point, bones } = legs[i];
     placeOn(model, stand, point.bone, point.at, v, 0);
@@ -205,6 +228,8 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     forget() {
       drop = 0;
       props = 0;
+      hangs.fill(0);
+      straights.fill(0);
       for (const r of rolls) r.by = 0;
       spins.fill(0);
       falls.fill(0);
@@ -230,8 +255,9 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
           far = Math.hypot(ankle[0] - p[h], ankle[1] - p[h + 1], ankle[2] - p[h + 2]);
         }
         const flat = (ankle[0] - p[h]) ** 2 + (ankle[2] - p[h + 2]) ** 2;
-        const least = shortest(L[0], L[1]);
-        if (far < least) crowds = Math.max(crowds, ankle[1] + Math.sqrt(Math.max(0, least * least - flat)) - p[h + 1]);
+        const rests = ankle[1] + (held ? hangs[i] : 0); // (it is to be lifted that much further, for its toes)
+        const folded = shortest(L[0], L[1]) ** 2 - flat;
+        if (folded > (rests - p[h + 1]) ** 2) crowds = Math.max(crowds, rests + Math.sqrt(folded) - p[h + 1]);
         const long = may(FEET.straight[0]);
         if (!stands || far <= long || feet.stood[i] > FEET.folds) return; // (for one about to go they are not brought down)
         lacks = Math.max(lacks, Math.min(DROP.most * leg.length, p[h + 1] - ankle[1] - Math.sqrt(Math.max(0, long * long - flat))));
@@ -256,7 +282,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
         lengths(stand, i);
         step(i, wanted(stand, i), dt);
         const far = roll(stand, i, rolls[i].by);
-        const most = straight(i);
+        const most = straight(i, dt);
         feet.strain[i] = Math.max(0, far - may(most)) / leg.length;
         const holds = feet.held[i];
         const a = leg.bones[leg.bones.length - 1];
@@ -273,13 +299,18 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
             for (let c = 0; c < 4; c++) turn[c] = stand.q[a * 4 + c];
           }
         }
-        const sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]); // (it stands on the ground, or goes clear of it, with whatever of it is lowest)
+        let sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]); // (it stands on the ground, or goes clear of it, with whatever of it is lowest)
+        if (sinks > 1e-4 && picks(stand, i, sinks)) {
+          lays();
+          sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]);
+        }
+        hangs[i] = Math.max(0, sinks);
         if (sinks > 1e-4) {
           ankle[1] += sinks;
           lays(); // (its toes are already turned as they are to be)
         }
         if (knees && Math.abs(knees[i] * knocked * lets) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked * lets, turn, 0);
-        if (feet.loose[i]) lies(stand, i);
+        if (feet.loose[i] || feet.comes[i]) lies(stand, i);
       });
     },
   };
