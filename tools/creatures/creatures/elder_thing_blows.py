@@ -14,7 +14,7 @@ from __future__ import annotations
 from keykit import Clip
 
 from elder_thing_clips import GAME, arm_pose, arms_all, carried, foot_pose, rad_rot, wing_pose, wings_all
-import elder_thing_body as made_by
+import elder_thing_ways as ways
 
 
 def elder_whip(sk, mod):
@@ -240,7 +240,7 @@ def elder_pipe(sk, mod):
     )
     c.key(s0 - 16, ease='smooth', **gather)
     # Piping cry: starfish crown tilted up, breathing aperture & mouth-tubes open, all 5 serrated wings flared wide!
-    eyes_up = {f'eyeStalk{k}': rad_rot(ang, down=-22.0) for k, ang in enumerate(made_by.RIDGE_ANG)}
+    eyes_up = {f'eyeStalk{k}': rad_rot(ang, down=-22.0) for k, ang in enumerate(ways.RIDGES)}
     pipe = dict(
         rest,
         hips=(0.0, 0.05, 0.0), hips_rot=(-8, 0, 0), belly=(-6, 0, 0), chest=(-8, 0, 0), neck=(-10, 0, 0), head=(-16, 0, 0),

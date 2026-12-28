@@ -51,6 +51,12 @@ def quantise_weights(w):
     return q.astype(np.uint8)
 
 
+def named(verts):
+    """The kind of number a level names its vertices by: two bytes, or four where it has more than those can count (the last of them, 65,535, is a graphics
+    card's own word for the end of a strip)."""
+    return '<u2' if verts < 65536 else '<u4'
+
+
 def mesh_block(blob: Blob, lod, box):
     """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles."""
     nrm = np.concatenate([np.clip(np.round(lod['nrm'] * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
@@ -63,7 +69,7 @@ def mesh_block(blob: Blob, lod, box):
         'bi': blob.add(lod['bi'].astype(np.uint8)),
         'bw': blob.add(quantise_weights(lod['bw'])),
         'part': blob.add(lod['part'].astype(np.uint8)),
-        'idx': blob.add(lod['tris'].astype('<u2')),
+        'idx': blob.add(lod['tris'].astype(named(len(lod['pos'])))),
     }
 
 
@@ -130,7 +136,7 @@ def lod(meta: dict, blob, level=0):
             'bi': np.frombuffer(b, np.uint8, n * 4, at['bi']).reshape(n, 4).astype(int),
             'bw': np.frombuffer(b, np.uint8, n * 4, at['bw']).reshape(n, 4).astype(float) / 255.0,
             'part': np.frombuffer(b, np.uint8, n, at['part']).astype(int),
-            'tris': np.frombuffer(b, '<u2', t * 3, at['idx']).reshape(t, 3).astype(int)}
+            'tris': np.frombuffer(b, named(n), t * 3, at['idx']).reshape(t, 3).astype(int)}
 
 
 def as_module(data: bytes, name: str) -> str:

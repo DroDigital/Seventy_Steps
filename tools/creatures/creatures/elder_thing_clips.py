@@ -21,7 +21,7 @@ from keykit import Clip
 from motion import wander
 from rig import qmul, quat
 
-import elder_thing_body as made_by
+import elder_thing_ways as ways
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = json.load(open(os.path.join(os.path.dirname(HERE), 'build', 'game.json')))['elder_thing']
@@ -43,13 +43,13 @@ def _q_to_yxz(q):
 
 def rad_rot(ang, down=0.0, yaw=0.0, roll=0.0):
     """Rotation in degrees (YXZ) for a radial limb at azimuth `ang`: +down pitches downward, +yaw swings CCW (+tdir), +roll twists."""
-    q = qmul(qmul(quat((0.0, 1.0, 0.0), yaw), quat(made_by.tdir(ang), down)), quat(made_by.rdir(ang), roll))
+    q = qmul(qmul(quat((0.0, 1.0, 0.0), yaw), quat(ways.tdir(ang), down)), quat(ways.rdir(ang), roll))
     return _q_to_yxz(q)
 
 
 def wing_pose(k, open_share=0.0, flutter=0.0):
     """All 5 bones of wing `k` (wingRoot, wingMid, wingTip, wingRibA, wingRibB): 0=pleated sleekly in furrow, 1=fanned wide."""
-    ang = made_by.FURROW_ANG[k]
+    ang = ways.FURROWS[k]
     t = float(open_share)
     # Closed (t=0): folded sleekly downward along furrow; Open (t=1): fanned dramatically upward and wide
     root_d = 20.0 * (1.0 - t) - 14.0 * t + flutter * 3.0
@@ -75,7 +75,7 @@ def wings_all(open_share=0.0, flutter=0.0):
 
 def arm_pose(k, down=34.0, yaw=0.0, branch_down=22.0, tip_down=18.0, branch_yaw=0.0, tip_yaw=0.0):
     """All 3 bones of crinoid arm `k`."""
-    ang = made_by.RIDGE_ANG[k]
+    ang = ways.RIDGES[k]
     return {
         f'armStalk{k}': rad_rot(ang, down=down, yaw=yaw),
         f'armBranch{k}': rad_rot(ang, down=branch_down, yaw=branch_yaw),
@@ -92,7 +92,7 @@ def arms_all(down=34.0, yaw=0.0, branch_down=22.0, tip_down=18.0):
 
 def foot_pose(k, lift=0.0, stride_yaw=0.0, stretch=0.0):
     """All 4 bones of lower muscular starfish limb `k`: lift (0..1) raises knee & curls paddle, stride_yaw swings tangentially."""
-    ang = made_by.RIDGE_ANG[k]
+    ang = ways.RIDGES[k]
     hip_d = -26.0 * lift - 10.0 * stretch
     knee_d = 38.0 * lift + 14.0 * stretch
     ankle_d = -10.0 * lift - 4.0 * stretch
@@ -154,7 +154,7 @@ def idle(sk, mod):
         ch['ciliaL'] = (3.0 * sh, 0.0, 4.0 * env * cos(tau * 7 * u))
         ch['ciliaR'] = (-3.0 * sh, 0.0, -4.0 * env * cos(tau * 7 * u))
         # Five eye-stalks swivel independently to scan the surroundings
-        for k, ang in enumerate(made_by.RIDGE_ANG):
+        for k, ang in enumerate(ways.RIDGES):
             w1 = env * wander(u, 3, seed=0.7 + 1.9 * k)
             w2 = env * wander(u, 4, seed=3.1 + 1.3 * k)
             ch[f'eyeStalk{k}'] = rad_rot(ang, down=10.0 * w1, yaw=18.0 * w2)
@@ -199,7 +199,7 @@ def _stride_clip(name, frames, stride, lift_max, yaw_amp, lean_x, wing_open):
                     lift = 0.0
                     sw = 1.0 - 2.0 * s  # +1 -> -1 pushing backward
                 # Project forward (+z) stepping into each radial limb's own (radial stretch, tangential yaw) components!
-                ang = made_by.RIDGE_ANG[k]
+                ang = ways.RIDGES[k]
                 # Forward (+z) dot radial = cos(ang), dot tangent = -sin(ang)
                 fwd_r = cos(ang) * sw
                 fwd_t = -sin(ang) * sw

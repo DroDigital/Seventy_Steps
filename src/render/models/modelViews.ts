@@ -25,7 +25,7 @@ import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
 import { WRONGNESS } from '../eldritch';
-import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
+import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, PICTURE_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
 import { SIM, WORLD } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
@@ -41,6 +41,7 @@ import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
+import { SHEETS } from './modelSheet';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
 import { fillShown, showBody, unseenOf } from './modelShows';
@@ -63,6 +64,8 @@ import type { Blood } from '../blood';
 const CAPACITY = WORLD.maxActive + 36; // creatures of one model and skin drawn at once: all the world lets live, though all are of one kind, and room for the dying, what deaths leave and severed pieces (2026-12-25: it was 24, and the rest of a pack was not drawn)
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
+/** The share of its realm's colour a creature's model takes. */
+const toneShare = (id: string, model: CreatureModel): number => MODEL_TONE_SHARE[id] ?? (model.sheet ? PICTURE_TONE_SHARE : 1);
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
 
 export interface ModelDraw {
@@ -112,7 +115,7 @@ export interface ModelViews {
   readonly sprites: Set<Entity>;
   readonly pins: Map<Entity, { clip: string; frame: number }>;
   /** For the debug read-out and the proof: what was drawn this frame. */
-  readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
+  readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']>; readonly making: number }; // (`making`: the sheets of pictures not yet whole)
 }
 
 interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
@@ -129,7 +132,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const sprites = new Set<Entity>();
   const pins = new Map<Entity, { clip: string; frame: number }>();
   const pinned = new Map<CreatureModel, Pose>();
-  const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
+  const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>(), get making() { return SHEETS.making; } };
   const batchOf = (model: CreatureModel, skin: string, tier: EntityDef['tier']): ModelBatch => {
     const key = `${model.id}:${skin}`;
     let b = batches.get(key);
@@ -193,7 +196,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   /** HEAD as a body has it that only stands there, whole and unstruck: a first body left behind, one that sits and keeps time. */
   const whole = (def: EntityDef, model: CreatureModel, x: number, y: number, z: number, scale: number, realm: ModelDraw['realm'], sky: number, weird: number, seed: number): void => {
     const key = spriteKey(def.id, undefined);
-    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * sky * (MODEL_TONE_SHARE[def.id] ?? 1), true);
+    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? realm, realm, (worldUniforms.uSpriteGrade.value as number) * sky * toneShare(def.id, model), true);
     HEAD[0] = HEAD[1] = HEAD[2] = 0; HEAD[3] = weird;
     HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
     HEAD[8] = model.height * scale; HEAD[9] = y; HEAD[10] = (seed * 12.9898) % 6.2832; HEAD[11] = artTexel(def, model.height * scale);
@@ -260,7 +263,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     const model = def?.model && loadedModel(def.model.asset);
     if (!def?.model || !model) return false;
     const [key, scale] = [spriteKey(def.id, undefined), bodyOf(def).height / model.height];
-    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[def.id] ?? 1), true);
+    const tone = toneForForm(key, modelMatter(model.meta) ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * toneShare(def.id, model), true);
     LENT.set(HEAD);
     LENT[4] = tone.cos; LENT[5] = tone.sin; LENT[6] = tone.boost; LENT[7] = tone.fill;
     LENT[8] = model.height * scale; LENT[11] = artTexel(def, model.height * scale);
@@ -364,7 +367,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const key = spriteKey(d.cid, d.variant);
       const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
       if (own) drawnMatter(g).set(d.id, own);
-      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * (MODEL_TONE_SHARE[d.cid] ?? 1), true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
+      const tone = model.pages[0].name === 'grey' ? PLAIN : toneForForm(key, own ?? REVIEWED_MATTER[key] ?? d.realm, d.realm, (worldUniforms.uSpriteGrade.value as number) * d.sky * toneShare(d.cid, model), true); // (a block-out stays grey; a model is toned from its own colour, else its sprite's, and crossed, not turned, toward a realm whose hue is far round from it: render/spriteTone.ts)
       HEAD[4] = tone.cos; HEAD[5] = tone.sin; HEAD[6] = tone.boost; HEAD[7] = tone.fill;
       const scale = bodyOf(d.def).height / model.height; // a model is built to its creature's capsule (data/bodies.ts): 1, but for a variant that stands taller than its base
       HEAD[8] = model.height * scale; HEAD[9] = d.y; HEAD[10] = (d.id * 12.9898) % 6.2832; HEAD[11] = artTexel(d.def, model.height * scale); // (the step its slips and its wavering under the water take)

@@ -100,20 +100,21 @@ export const FAR_READ: Readonly<Record<string, FarRead>> = {
 export const NIGHT_READ: Readonly<Record<string, readonly [sky: number, moon: number]>> = __DEMO__ ? {} : { cthulhu: [8, 4.5], star_spawn: [4, 2.5], shub_niggurath: [6, 3.5], azathoth: [4, 2.5], nyarlathotep_eldritch: [8, 4.5] }; // (his spawn, of his own hide, beside him: black lumps at his feet else; the last two in their own dark colours, 2026-12-24; none in the demo, which has none of them)
 
 /**
- * The models given back the texture Tripo made for them (2026-12-24, the author: "Please apply the original textures to all existing 3D models ... that
- * light interactions are accurate"; docs/CREATURE_MODELS.md §6): each keeps those colours by any realm's moon, as the ones named below had come to one by one.
- */
-const OWN_TEXTURE: readonly string[] = __DEMO__ ? [] : [
-  'black_man', 'cat_from_saturn', 'cthulhu_cultist', 'exham_troglodyte', 'ghoul', 'high_priest', 'keziah_mason', 'night_gaunt', 'tsathoggua',
-];
-
-/**
  * By model: the share of its realm's colour its model takes, against what any other body takes (render/models/modelViews.ts; the
  * tone itself is render/spriteTone.ts toneOf). A grey body otherwise takes half the realm's colour as its own. The Dunwich Horror
  * (2026-12-13): "all grey, with kinder blue or purple rings", where by moon the night's blue filled its grey and it read blue.
+ * A body in its generator's own pictures (2026-12-27; render/models/modelSheet.ts) keeps those colours by any realm's moon, `PICTURE_TONE_SHARE`, unless it is named here.
  */
+export const PICTURE_TONE_SHARE = 0.2;
+
+/**
+ * And how such a body takes the light (2026-12-27). The baked pages had been held dark, and what FX.spriteVivid adds on the way to the screen (more
+ * colour, and more light again in the high lights) was set for them; the generator's pictures come as bright as they were made, highlights and all, and by a
+ * full moon a pale head burnt out to white. So they are given less of it, and from `shoulder` (of white) up their light comes on ever more softly, as the
+ * investigator's does (PLAYER_SHOULDER): the brightest side keeps its shape and its colour.
+ */
+export const PICTURE_LIGHT = { vivid: [1.1, 0] as readonly [colour: number, light: number], shoulder: 0.55 };
 export const MODEL_TONE_SHARE: Readonly<Record<string, number>> = __DEMO__ ? {} : {
-  ...Object.fromEntries(OWN_TEXTURE.map((id) => [id, 0.2])),
   dunwich_horror: 0.1, // (none in the demo, which has no Horror; 0.3 until 2026-12-24: so near a pure grey, the lift a dull body is given made its faint rings and its half face vivid)
   albino_penguin: 0.22, // bone-white albino plumage: stays pale grey-white under the moon instead of turning bright blue (2026-12-16, Phase 13a)
   gnoph_keh: 0.24, // weathered hoar-grey / dirty off-white polar fur: reads hoar-grey rather than bright blue under the moon (2026-12-16, Phase 13a)

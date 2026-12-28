@@ -144,7 +144,7 @@ const lens = (x, z, yaw, bearing, d, h, aim, fov) => page.evaluate(({ x, z, yaw,
   window.__cam = { pos: [x + Math.sin(a) * d, y + h, z + Math.cos(a) * d], at: [x, y + aim, z], fov };
 }, { x, z, yaw, bearing, d, h, aim, fov });
 
-const settle = async (frames = 4) => { await page.evaluate(() => window.fxlab.skip(0.4)); await page.waitForTimeout(250 + frames * 120); }; // (long enough for a sprite to finish dissolving into the view it now shows)
+const settle = async (frames = 4) => { await page.evaluate(() => window.fxlab.skip(0.4)); await page.waitForTimeout(250 + frames * 120); await page.waitForFunction(() => !window.creatures.models.stats.making, null, { timeout: 60000 }); }; // (long enough for a sprite to finish dissolving into the view it now shows)
 const grab = async (name, crop) => {
   const url = await page.evaluate(({ zoom, crop }) => {
     const src = window.pipeline.shot();

@@ -48,6 +48,7 @@ class Body:
             raise SystemExit(f'{creature}: its body is not here ({path}). It was generated with Tripo AI on the author\'s account and is not in the '
                              'repository: download the rigged model named in its sheet, then glb_plain.mjs and tripo_body.py (docs/TOOLS.md)')
         d = np.load(path)
+        self.creature, self.height = creature, height
         self.k = k = height / float(d['P'][:, 1].max())
         self.P, self.T, self.UV, self.tex = d['P'].astype(float) * k, d['T'], d['UV'], d['tex']
         self.names = [str(n) for n in d['names']]

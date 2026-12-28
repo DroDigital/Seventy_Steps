@@ -21,6 +21,8 @@ def evened(cloud, reach, share, seed=5, most=4000, k=32):
     """The cloud's colours with `share` of their broad light and dark taken out: each point against the mean of what lies within about `reach` metres
     of it and faces its way."""
     p, n, c = np.asarray(cloud[0], float), np.asarray(cloud[1], float), np.asarray(cloud[2], float)
+    if not len(p):  # (a patch of a page with nothing of this on it: wear_paint.py)
+        return c
     lum = luma(c)
     pick = np.random.default_rng(seed).permutation(len(p))[:most]
     d, i = cKDTree(np.concatenate([p[pick], n[pick] * reach], 1)).query(np.concatenate([p, n * reach], 1), k=min(k, len(pick)))

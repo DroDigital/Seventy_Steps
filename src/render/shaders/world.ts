@@ -336,6 +336,12 @@ uniform vec2 uGaze;
 #endif
 ${FIGURE_STONE_HEAD}
 uniform sampler2D uMap;
+#ifdef SKIN_SHEET
+uniform vec2 uGrain; // a body in its generator's own pictures (render/models/modelSheet.ts): the cells across its sheet by which goes what goes texel by texel, each as large as a baked page's texel was
+#define PAGE_GRAIN uGrain
+#else
+#define PAGE_GRAIN vec2(textureSize(uMap, 0))
+#endif
 uniform sampler2D uMap2;
 uniform sampler2D uMap3;
 uniform sampler2D uMap4;
@@ -590,7 +596,7 @@ ${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY) discard; // under the sea's surface,
     if (keep < 1.0 && keep < bayerAt(gl_FragCoord.xy)) discard;
   }
 #endif
-  vec2 uv = affineUv(vec2(textureSize(uMap, 0)));
+  vec2 uv = affineUv(PAGE_GRAIN);
 #if defined(NEAR_SHADE) || defined(NEAR_CUT)
   vec2 gx = nearUvX, gy = nearUvY; // (shaders/displace.ts)
   vec3 dpx = nearWorldX, dpy = nearWorldY;
@@ -638,9 +644,12 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #elif defined(CREATURE_MODEL)
   vec4 tex4 = textureGrad(uMap, uv, gx, gy); // a creature's own page (its alpha: how far a texel is lit of itself): no form beside it, and nothing laid over it
 #ifdef SKIN_TURN
-  if (skinTurned(floor(uv * vec2(textureSize(uMap, 0))))) tex4 = textureGrad(uTurn, uv, gx, gy);
+  if (skinTurned(floor(uv * PAGE_GRAIN))) tex4 = textureGrad(uTurn, uv, gx, gy);
 #endif
-  if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * vec2(textureSize(uMap, 0))), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
+#ifdef SKIN_SHEET
+  tex4.a = 1.0 - tex4.a; // (a picture is whole where it is not lit of itself)
+#endif
+  if (vBody.z != 0.0) deathSet(tex4, vRest, floor(uv * PAGE_GRAIN), vBody.z, uBodyScale); // dying: some set into stone (shaders/deathModel.ts deathSet)
   vec3 tex = tex4.rgb;
 #elif defined(SNOW_ALONE)
   vec3 tex = texelAt(uMap, uv, gx, gy).rgb; // 2026-12-23: all of it is snow, whatever is laid over what: one look, and none of the relief's work or of its layers' meetings (they are not in this shader at all)

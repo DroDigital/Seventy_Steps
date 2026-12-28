@@ -84,7 +84,7 @@ def dense(meta, blob, level):
         row = m['lods'][level]
         k, d = row['n'], np.zeros((n, 3))
         if k:
-            at = np.frombuffer(b, '<u2', k, row['idx']).astype(int)
+            at = np.frombuffer(b, s7m.named(n), k, row['idx']).astype(int)
             d[at] = np.frombuffer(b, '<i2', k * 3, row['d']).reshape(k, 3) / 32767.0 * row['scale']
         out.append(d)
     return out

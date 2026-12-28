@@ -8,7 +8,7 @@
  */
 
 import * as THREE from 'three';
-import { BREATH, FAR_READ, MODEL_RIM, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
+import { BREATH, FAR_READ, MODEL_RIM, PICTURE_LIGHT, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
 import { BLOOD, goreOf } from '../../data/gore';
 import { castSilhouettes } from '../silhouetteCasters';
@@ -29,6 +29,7 @@ import { gleamOf, gleamVerts, type Gleam } from './modelGleam';
 import { MORPHS_OWN, morphBend, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
 import { swells } from './modelPose';
 import { partJoints } from './modelParts';
+import { sheetsOf, sheetSkin } from './modelSheet';
 import { MODELS, type ModelFilter } from './modelSwitch';
 
 export interface ModelBatch {
@@ -70,9 +71,10 @@ function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Arr
   return { geo, row };
 }
 
-export function pageTexture(model: CreatureModel, page: number, filter: ModelFilter): THREE.DataTexture {
+/** A page as a texture; `standIn`: one that stands in for a sheet (modelSheet.ts), whose alpha runs the other way about. */
+export function pageTexture(model: CreatureModel, page: number, filter: ModelFilter, standIn = false): THREE.DataTexture {
   const p = model.pages[page];
-  const tex = new THREE.DataTexture(p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  const tex = new THREE.DataTexture(standIn ? p.rgba.map((v, i) => (i % 4 === 3 ? 255 - v : v)) : p.rgba, p.size, p.size, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.name = `creature:${model.id}:${p.name}`;
   tex.magFilter = filter === 'bilinear' ? THREE.LinearFilter : THREE.NearestFilter;
   tex.minFilter = filter === 'bilinear' ? THREE.LinearMipmapLinearFilter : THREE.NearestMipmapNearestFilter;
@@ -94,7 +96,9 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const bones = new THREE.DataTexture(rows, stride / 4, capacity, THREE.RGBAFormat, THREE.FloatType);
   bones.magFilter = bones.minFilter = THREE.NearestFilter;
   bones.generateMipmaps = false;
-  const page = pageTexture(model, (model.skins[skin] ?? model.skins.base)[0], filter);
+  const { sheet } = model; // (it wears its generator's own pictures, and its pages only till they are in)
+  const pageOf = (at: number): THREE.DataTexture => pageTexture(model, at, sheet ? 'bilinear' : filter, !!sheet);
+  const page = pageOf((model.skins[skin] ?? model.skins.base)[0]);
   const form = isForm(model) ? formOf(model) : null;
   const veils = hasVeils(model) ? formOf(model) : null; // a form's veils over a body (formRibbons.ts hasVeils), drawn from the same rows
   const globes = globesOf(model);
@@ -113,6 +117,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const dress = (ribbons: boolean, map: THREE.DataTexture): THREE.ShaderMaterial => {
     const m = createWorldMaterial({ texture: 'flesh', vertexColors: true, character: 'creature', skinned: true, form: ribbons, coat: !ribbons, uvScale: [UV_PER_TEXTURE, UV_PER_TEXTURE], eldritch: wrong, bodyScale: model.height });
     m.uniforms.uMap.value = map;
+    if (sheet && !ribbons) {
+      m.defines = { ...m.defines, SKIN_SHEET: '' };
+      m.uniforms.uGrain = { value: new THREE.Vector2(...sheet.grain) };
+      m.uniforms.uSpriteVivid = { value: new THREE.Vector2(...PICTURE_LIGHT.vivid) };
+    }
     m.uniforms.uBones.value = bones;
     m.uniforms.uModelRim.value = skin === 'eldritch' ? MODEL_RIM[model.id] ?? 1 : 0;
     m.uniforms.uSmoke.value = SMOKE_EDGE[model.id] ?? 0; // an edge of smoke (data/creatureFx.ts)
@@ -160,6 +169,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     return m;
   };
   const material = dress(!!form, page);
+  const dressed = [material]; // what wears its skin: the body, and the Colossus's coat
   const soft = model.lods.map((_, i) => morphOffsets(model, i));
   const morphed: Record<string, string> = (soft[0]?.length ?? 0) === 0 ? {} : morphNames(model)[0] === 'quiver' ? { SKIN_MORPHS: '', SKIN_QUIVER: '' } : { SKIN_MORPHS: '' }; // (a soft body's first morph its quiver: shaders/skin.ts)
   const more = morphTexels(model, MORPH_ROW); // its morphs past the fourth, from a texture (2026-12-12)
@@ -185,9 +195,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   const bend = morphBend(model, 0);
   if (bend) material.defines = { ...material.defines, SKIN_BEND: String(bend.morph) };
   const turn = morphTurn(model);
+  let turned: THREE.DataTexture | null = null;
   if (turn) { // a second page one of its morphs turns the skin to (shaders/skin.ts SKIN_FRAG_TURN)
     material.defines = { ...material.defines, SKIN_TURN: String(turn.morph) };
-    material.uniforms.uTurn = { value: pageTexture(model, turn.page, filter) };
+    turned = pageOf(turn.page);
+    material.uniforms.uTurn = { value: turned };
     material.uniforms.uTurnFrom = { value: new THREE.Vector4(...turn.from) };
   }
   if (model.meta.lined) { // garments with nobody in them: their insides are drawn too (shaders/skin.ts SKIN_LINED)
@@ -195,10 +207,11 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     material.defines = { ...material.defines, SKIN_LINED: '' };
   }
   const cast = new THREE.ShaderMaterial({
-    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(page.image.width, page.image.height) }, uCastLeast: { value: 1 - CAST.least }, ...extra, ...opening },
+    uniforms: { uBones: { value: bones }, uSkinDual: { value: 1 }, uJoint: { value: joints }, uTime: material.uniforms.uTime, uDeath: material.uniforms.uDeath, uBodyScale: material.uniforms.uBodyScale, uCamPos: material.uniforms.uCamPos, uPage: { value: new THREE.Vector2(...(sheet?.grain ?? [page.image.width, page.image.height])) }, uCastLeast: { value: 1 - CAST.least }, ...extra, ...opening },
     vertexShader: SKIN_CAST_VERT, fragmentShader: SKIN_CAST_FRAG, side: THREE.BackSide, colorWrite: false,
     defines: { ...morphed, ...(beyond && { SKIN_BEYOND: '' }) },
   });
+  let drawnBy: THREE.WebGLRenderer | null = null; // whose graphics card its sheet is to be on: known from the first frame it is drawn in
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
     const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i], !ribbons && more ? more.start[i] : -1, beyond, gleam);
     if (ribbons) geo.setAttribute('aForm', new THREE.BufferAttribute(ribbons.form, 3));
@@ -206,6 +219,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
+    if (sheet) mesh.onBeforeRender = (renderer) => { drawnBy = renderer; };
     scene.add(mesh);
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: lod.tris };
@@ -220,6 +234,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     const motion = new THREE.DataTexture(data, width, capacity, THREE.RGBAFormat, THREE.FloatType);
     motion.generateMipmaps = false;
     const coat = dress(false, page);
+    dressed.push(coat);
     coat.defines = { ...material.defines, COLOSSUS_FUR: '' };
     coat.uniforms.uFurMotion = { value: motion };
     const locks = model.lods.map((lod, i) => {
@@ -253,6 +268,13 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       },
     };
   })() : undefined;
+  const names = Object.keys(model.skins);
+  const wear = (renderer: THREE.WebGLRenderer): void => {
+    const store = sheetsOf(renderer);
+    const whole = store.take(model, sheetSkin(sheet!, names, skin)) ?? page;
+    for (const m of dressed) m.uniforms.uMap.value = whole;
+    if (turned) material.uniforms.uTurn.value = store.take(model, model.pages[turn!.page].name) ?? turned;
+  };
   let used = 0;
   let triangles = 0;
   return {
@@ -284,6 +306,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         bones.needsUpdate = true;
       }
       if (used > 0 && globes) wantMoments();
+      if (used > 0 && sheet && drawnBy) wear(drawnBy);
       material.uniforms.uSkinDual.value = cast.uniforms.uSkinDual.value = MODELS.dual;
       layNightRead(model.id, material.uniforms.uNightSky.value, material.uniforms.uNightMoon.value); // a body beyond any lantern
       if (veil) (veil.mesh.material as THREE.ShaderMaterial).uniforms.uSkinDual.value = MODELS.dual;

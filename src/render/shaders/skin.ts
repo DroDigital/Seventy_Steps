@@ -31,7 +31,7 @@
  * joint before it is turned (2026-12-12; a bone was a turn and a place, its size the body's).
  */
 
-import { MIND_SLIP, MORPH_SHADE, SOFT_QUIVER } from '../../data/creatureFx';
+import { MIND_SLIP, MORPH_SHADE, PICTURE_LIGHT, SOFT_QUIVER } from '../../data/creatureFx';
 import { WAVER_GLSL } from './bodyMatter';
 import { DEATH_MODEL_FRAG, DEATH_MODEL_VERT } from './deathModel';
 import { GLOBE_FRAG_HEAD, GLOBE_VERT, GLOBE_VERT_HEAD } from './globes';
@@ -390,10 +390,14 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
 #endif
     float shown = smoothstep(uSpriteReveal.x, uSpriteReveal.y, lanternLuma);
     col = spriteGraded(col, spriteToneBack(vTone, 1.0 - shown * uSpriteRevealMost)); // its realm's colours; its own in the lantern's light (shaders/spriteGrade.ts)
+#ifdef SKIN_SHEET
+    float top = max(max(col.r, col.g), col.b); // a strong light on a bright picture (PICTURE_LIGHT)
+    if (top > ${glf(PICTURE_LIGHT.shoulder)}) col *= (${glf(PICTURE_LIGHT.shoulder)} + ${glf(1 - PICTURE_LIGHT.shoulder)} * (1.0 - exp((${glf(PICTURE_LIGHT.shoulder)} - top) / ${glf(1 - PICTURE_LIGHT.shoulder)}))) / top;
+#endif
 #ifdef SKIN_PRISM
     if (vPrism > 0.5) col = prismed(col, tex4.rgb, n, toEye);
 #endif
-    float grit = hash12(floor(uv * vec2(textureSize(uMap, 0))) * 0.61 + 7.3);
+    float grit = hash12(floor(uv * PAGE_GRAIN) * 0.61 + 7.3);
 #ifdef SKIN_SHADE
     col = mix(col, col * vec3(${MORPH_SHADE.to.map(glf).join(', ')}), vShade); // darkened where its morphs have moved it (never an anomaly hue: a dull dark brown)
 #endif
@@ -454,7 +458,7 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
     vec2 markRange = uFarMarks > 0.0 ? vec2(uFarMarks * 0.6, uFarMarks) : uEyeRange;
     col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(markRange.x, markRange.y, seen))); // eyes and marks keep their light in the dark, until too far to pick out
     if (vBody.z > 0.0) { // dying: it goes texel by texel, a rim of its matter's light about what is going
-      vec2 texel = floor(uv * vec2(textureSize(uMap, 0)));
+      vec2 texel = floor(uv * PAGE_GRAIN);
       if (uDeath >= 0.0) { // a horror's own death: its order, its tint and its rim (shaders/deathModel.ts)
         vec4 own = texelFetch(uBones, ivec2(2, woundRow), 0);
         if (!deathModelKeep(col, vRest, texel, vBody.z, uBodyScale, own.w, own.z, uTime)) discard;

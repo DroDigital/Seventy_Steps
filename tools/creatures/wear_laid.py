@@ -1,0 +1,79 @@
+"""
+The originals of a creature put together from pieces, laid again as its modules laid them (tools/creatures/wear.py, wear_bodies.py). Its modules know where
+each generated point of a piece went; that is all that is needed to find, for any place on the creature, the place on the original it came from
+(wear_source.py, `Carried`). One function here to each of the kits the pieces were laid with.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+import tripo
+from wear_source import Carried, Source
+
+MANY = 40000  # points of an original its place on the creature is told by
+SMALL = 1e-4  # of an original's height: a step along it, to see which way a place on it faces once it is laid
+
+_originals = {}
+
+
+def original(piece, height=1.0):
+    """An original as it was generated, `height` high (read once)."""
+    if (piece, height) not in _originals:
+        b = tripo.Body(piece, height)
+        _originals[piece, height] = Source(piece, b.P, b.T, b.UV)
+    return _originals[piece, height]
+
+
+def spots(source, many=MANY, keep=None):
+    """Places spread evenly over an original (of what `keep` allows: (points) -> whether): points, the ways they face."""
+    area = np.linalg.norm(np.cross(source.tri[:, 1] - source.tri[:, 0], source.tri[:, 2] - source.tri[:, 0]), axis=1).astype(float)
+    if keep is not None:
+        area = area * np.asarray(keep(source.mid.astype(float)), bool)
+    r = np.random.default_rng(3)
+    who = np.unique(r.choice(len(area), many, p=area / area.sum()))
+    return source.mid[who].astype(float), source.N[who].astype(float)
+
+
+def laid_by(source, place, many=MANY, keep=None):
+    """An original laid by a function of its points as generated: (points) -> where they stand on the creature."""
+    P, N = spots(source, many, keep)
+    e = SMALL * float(np.ptp(source.mid[:, 1]))
+    a = np.cross(N, np.where(np.abs(N[:, :1]) < 0.7, [[1.0, 0.0, 0.0]], [[0.0, 1.0, 0.0]]))
+    a /= np.linalg.norm(a, axis=1, keepdims=True)
+    b = np.cross(N, a)
+    L = np.asarray(place(P), float)
+    along, across, out = ((np.asarray(place(P + e * v), float) - np.asarray(place(P - e * v), float)) / (2 * e) for v in (a, b, N))
+    ways = np.cross(along, across)
+    ways *= np.where((ways * out).sum(1) < 0, -1.0, 1.0)[:, None]
+    fine = np.isfinite(L).all(1) & (np.linalg.norm(ways, axis=1) > 1e-9)
+    return Carried(source, L[fine], ways[fine], P[fine], N[fine])
+
+
+def of_laid(laid):
+    """Every shell of a creature laid with shells.py (shells.Laid)."""
+    out = []
+    for s in laid.shells:
+        p = laid.pieces.of[s.kind]
+        face = p.faced or (lambda q: q)
+        out.append(laid_by(original(p.source), lambda q, s=s, face=face: s.place(face(q))))
+    return out
+
+
+def of_whole(whole, pieces, say=False):
+    """Every shell of a creature laid with shelled.py (shelled.Whole): each keeps the generated points it came from beside where they were laid. `pieces`:
+    the folders of its originals; which one a shell was cut from is told by those points."""
+    sources = {n: original(n) for n in pieces}
+    trees = {n: cKDTree(s.mid) for n, s in sources.items()}
+    out = []
+    for s in whole.shells:
+        L, W, _, R = s.cloud[:4]
+        some = np.random.default_rng(1).permutation(len(R))[:400]
+        far = {n: float(np.median(t.query(np.asarray(R, float)[some])[0])) for n, t in trees.items()}
+        best = min(far, key=far.get)
+        if say:
+            print(f'  {s.name}: {best} ({far[best]:.4f})', flush=True)
+        i = np.arange(len(L)) if len(L) <= MANY else np.sort(np.random.default_rng(3).permutation(len(L))[:MANY])
+        out.append(Carried(sources[best], np.asarray(L, float)[i], np.asarray(W, float)[i], np.asarray(R, float)[i]))
+    return out

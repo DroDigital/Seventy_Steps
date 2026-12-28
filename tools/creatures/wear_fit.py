@@ -1,0 +1,167 @@
+"""
+One level of detail of a shipped model fitted to the originals it is to wear (tools/creatures/wear.py): cut along the edges of their islands (wear_cut.py),
+each corner placed on its own, and the result held against the originals themselves. Where the colour a triangle now shows is not the one the original has
+there (an island's finger that never came to the triangle's rim, a texture that bends within it), the mesh is made finer and cut again.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+from scipy.ndimage import uniform_filter
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+import s7m
+from wear_cut import Mesh, cut, welded
+
+EVERY, HELD = 120, 16  # dots (wear_source.py, GRAIN) of a triangle to each place in it that is held against the original, and how many places at the most
+OFF = 0.1  # of white to black: a colour farther off than this, meaned over what a pixel of the game covers there, shows,
+SLIPS = 8.0, 1.25  # if it is from another island, or from so many dots away on its own, or pixels: a texture that has slid by less shows nothing amiss
+SHOWS = 40, 2.5  # and so many dots of it in one triangle, and pixels, have it cut finer,
+FINEST = 300, 10.0  # if it has this many
+SOME = 300  # triangles of a shell by which it is told which original it was cut from
+
+
+def seen_as(tex, wide=5.0):
+    """A texture as it is compared: each texel the mean of what a pixel of the game covers about it, `wide` texels across (or five, if that is more), 0..1."""
+    by = max(1, int(wide / 5.0))
+    tex = np.asarray(tex, np.float32) / 255
+    if by > 1:
+        h, w = tex.shape[0] // by * by, tex.shape[1] // by * by
+        tex = tex[:h, :w].reshape(h // by, by, w // by, by, -1).mean((1, 3))
+    return uniform_filter(tex, (*[max(5, int(round(wide / by)))] * 2, 1))
+
+
+def colour(tex, uv):
+    h, w = tex.shape[:2]
+    return tex[np.clip(((1.0 - uv[:, 1]) * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]
+
+
+def shells(laid, lod):
+    """Which original each triangle is of, told shell by shell: -2 for the shells none lies under (a charm, a tongue, a blade: the repository's code made
+    them), else the number of the one it lies on, where a creature's pieces stand apart, or -1, whichever is nearest at every place."""
+    first, of = welded(lod['pos'])
+    f = of[lod['tris']]
+    ends = np.concatenate([f[:, 0], f[:, 1]]), np.concatenate([f[:, 1], f[:, 2]])
+    count, shell = connected_components(coo_matrix((np.ones(len(ends[0]), np.int8), ends), shape=(len(first), len(first))), directed=False)
+    shell = shell[f[:, 0]]
+    mid, way = lod['pos'][lod['tris']].mean(1), _unit(lod['nrm'][lod['tris']].mean(1))
+    if laid.told:
+        said = laid.told(mid) + 2
+        votes = np.zeros((count, int(said.max()) + 1))
+        np.add.at(votes, (shell, said), 1.0)
+        return votes.argmax(1)[shell] - 2
+    if laid.apart:
+        rough, whose, r = laid.roughly(mid), np.full(count, -2), np.random.default_rng(7)
+        slack = np.array([s.rough.apart for s in laid.sources])
+        for k in range(count):
+            on = np.flatnonzero(shell == k)
+            far = np.median(rough[on], 0)
+            some = on if len(on) <= SOME else r.choice(on, SOME, replace=False)
+            off = {j: float(np.median(laid.sources[j].asked(mid[some], way[some])[0])) for j in np.flatnonzero(far - 2.0 * slack <= far.min())}
+            best = min(off, key=off.get)
+            if off[best] <= laid.reach:
+                whose[k] = best
+        return whose[shell]
+    far = laid.look(mid, way).far
+    return np.array([-2 if np.median(far[shell == k]) > laid.reach else -1 for k in range(count)])[shell]
+
+
+def _unit(n):
+    return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+
+
+def four(bi, bw, share):
+    """The bones of a point between three others: each corner's four by its share, the four heaviest kept and brought to one."""
+    n = len(share)
+    whole = np.zeros((n, int(bi.max()) + 1))
+    np.add.at(whole, (np.repeat(np.arange(n), 12), bi.reshape(-1)), (bw * share[:, :, None]).reshape(-1))
+    order = np.argsort(-whole, 1, kind='stable')[:, :4]
+    bones, w = np.zeros((n, 4), int), np.zeros((n, 4))
+    bones[:, :order.shape[1]], w[:, :order.shape[1]] = order, np.take_along_axis(whole, order, 1)
+    bones[w <= 0] = 0
+    return bones, w / w.sum(1, keepdims=True)
+
+
+class Worn:
+    """A level cut and placed, corner by corner: `tri` the shipped triangle each lies in, `share` its corners' shares of that one's, `pos`, `nrm`; `source`
+    which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with. `off`: how far its colours are from the
+    originals', in the mean. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest."""
+
+    def __init__(self, lod, laid, pictures, least, passes, pixel=0.0):
+        self.lod, self.laid = lod, laid
+        dot = pixel * laid.dots  # dots to a pixel
+        self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
+        shows, finest = max(SHOWS[0], SHOWS[1] * dot ** 2), max(FINEST[0], FINEST[1] * dot ** 2)
+        whose = shells(laid, lod)
+        theirs, ours = np.flatnonzero(whose > -2), np.flatnonzero(whose == -2)
+        self.off, tri, share, source, uv = 0.0, np.zeros(0, int), np.zeros((0, 3, 3)), np.zeros(0, int), np.zeros((0, 3, 2))
+        if len(theirs):
+            mesh = Mesh(lod['pos'], lod['nrm'], lod['tris'][theirs], whose[theirs])
+            kept, seen, first = None, None, 0
+            for go in range(passes):
+                tri, share, on, of = cut(laid, mesh, least, first)
+                pos, nrm = self._at(theirs[tri], share)
+                uv = laid.places(on, pos, nrm)
+                new = (tri, share, of, uv, *self._held(pictures, on, pos, nrm, uv, mesh.of[mesh.F[of, 0]]))
+                kept, seen = (new, on) if kept is None else ([np.concatenate(v) for v in zip(kept, new)], seen.and_(on))
+                tri, share, of, uv, off, large, amiss = kept
+                self.off = float((off * large).sum() / max(large.sum(), 1e-9))
+                wrong, whole = (np.bincount(of, v, minlength=len(mesh.F)) for v in (amiss, large))
+                again = np.flatnonzero((wrong > shows) & (whole > finest))
+                if not len(again) or go == passes - 1:
+                    break
+                mesh.finer(again)  # (what stayed whole keeps how it was cut: only the rest is asked again)
+                first = int(mesh.whole.sum())
+                stays, number = mesh.whole[of], np.cumsum(mesh.whole) - 1
+                kept, seen = [number[v[stays]] if v is of else v[stays] for v in kept], seen[stays]
+            tri, source = theirs[tri], seen.source
+        self.tri = np.concatenate([tri, ours])
+        self.share = np.concatenate([share, np.tile(np.eye(3), (len(ours), 1, 1))])
+        self.source = np.concatenate([source, np.full(len(ours), -1)])
+        self.uv = np.concatenate([uv, np.zeros((len(ours), 3, 2))])
+        self.pos, self.nrm = self._at(self.tri, self.share)
+        self.old = np.einsum('tcv,tvd->tcd', self.share, lod['uv'][lod['tris'][self.tri]])
+
+    def _at(self, tri, share):
+        of = self.lod['tris'][tri]
+        return np.einsum('tcv,tvd->tcd', share, self.lod['pos'][of]), _unit(np.einsum('tcv,tvd->tcd', share, self.lod['nrm'][of]))
+
+    def _held(self, pictures, on, pos, nrm, uv, whose):
+        """For each triangle: how far its colours are from those the original has there, in the mean; how many dots it has; and how many of them show it."""
+        large = 0.5 * np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1) * self.laid.dots ** 2
+        n = np.clip(np.ceil(large / self.every).astype(int), 1, HELD)
+        t = np.repeat(np.arange(len(pos)), n)
+        r = np.random.default_rng(1).random((len(t), 2))
+        s = np.sqrt(r[:, 0])
+        share = np.stack([1 - s, s * (1 - r[:, 1]), s * r[:, 1]], 1)
+        there = self.laid.look(np.einsum('nk,nkd->nd', share, pos[t]), _unit(np.einsum('nk,nkd->nd', share, nrm[t])), whose[t])
+        mine, d = np.einsum('nk,nkd->nd', share, uv[t]), np.zeros(len(t))
+        for k in np.unique(on.source[on.source >= 0]):
+            for j in np.unique(there.source[there.source >= 0]):
+                both = (on.source[t] == k) & (there.source == j)
+                d[both] = np.abs(colour(pictures[k], mine[both]) - colour(pictures[j], there.uv[both])).mean(1)
+        slid = np.linalg.norm(there.uv - mine, axis=1) / on.per[t] * self.laid.dots
+        shows = (d > OFF) & ((there.island != on.island[t]) | (slid > self.slips))
+        return np.bincount(t, d, minlength=len(pos)) / n, large, np.bincount(t, shows, minlength=len(pos)) / n * large
+
+    def vertices(self, uv, morphs, box):
+        """The level as arrays to write, one vertex to every corner that differs in anything the file keeps, in the order the triangles first name them; and
+        its morphs' offsets likewise."""
+        n = len(self.tri) * 3
+        share, of, lod = self.share.reshape(n, 3), np.repeat(self.lod['tris'][self.tri], 3, 0), self.lod
+        bi, bw = four(lod['bi'][of], lod['bw'][of], share)
+        out = {'pos': self.pos.reshape(n, 3), 'nrm': self.nrm.reshape(n, 3), 'uv': uv.reshape(n, 2), 'ao': (lod['ao'][of] * share).sum(1), 'bi': bi, 'bw': bw,
+               'part': np.repeat(lod['part'][lod['tris'][self.tri][:, 0]], 3)}
+        moved = [np.einsum('nk,nkd->nd', share, m[of]) for m in morphs]
+        fine = [(out['nrm'], 127), (out['uv'], 65535), (out['ao'][:, None], 255), (bw, 255)] + [(m, 1e5) for m in moved]
+        key = np.concatenate([s7m.quantise_positions(out['pos'], box), bi, out['part'][:, None]] + [np.round(v * by) for v, by in fine], 1).astype(np.int64)
+        _, first, corner = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        order = np.argsort(first)
+        rank = np.empty(len(order), int)
+        rank[order] = np.arange(len(order))
+        keep = first[order]
+        out = {k: v[keep] for k, v in out.items()}
+        t = rank[corner.reshape(-1)].reshape(-1, 3)
+        out['tris'] = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        return out, [m[keep] for m in moved]
