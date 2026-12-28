@@ -41,11 +41,15 @@ const STATES = {
   loot: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 3, rounds: 15, echoes: 1240, insight: 6 }, events: [['LootRefused', { item: 'oil' }], ['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'rounds', n: 3, worth: 0 }], ['Looted', { item: 'gold', n: 1, worth: 60 }], ['Echoes', { change: 'earned', amount: 60, total: 1240, on: 'foe' }], ['Looted', { item: 'leaf', n: 1, worth: 0 }]], wait: 500 },
   lootSalts: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper', echoes: 1240, insight: 6 }, events: [['Looted', { item: 'copper', n: 1, worth: 0 }], ['Looted', { item: 'verdigris', n: 1, worth: 0 }], ['Looted', { item: 'ruby', n: 1, worth: 180 }], ['Looted', { item: 'laudanum', n: 1, worth: 0 }], ['Looted', { item: 'star_stone', n: 1, worth: 0 }], ['Notice', { text: 'A STAR-STONE' }]], wait: 500 },
   coopLoot: { scene: 'sign', joined: true, hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 4, echoes: 1240, insight: 6 }, events: [['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'reagent', n: 1, worth: 0, into: 'companion' }], ['Looted', { item: 'rounds', n: 3, worth: 0, into: 'companion' }], ['Looted', { item: 'gold', n: 1, worth: 120 }], ['LootRefused', { item: 'oil' }]], wait: 500 },
+  lantern: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, lantern: { flasks: { olibanum: 2, petrol: 1 }, next: 'olibanum' } } },
+  lanternBurns: { scene: 'sign', hold: { hp: 0.6, st: 1, san: 100, oil: 3, lantern: { oil: 'olibanum', share: 0.62, flasks: { olibanum: 1, petrol: 1 }, next: 'petrol' }, burnt: ['olibanum'] } },
+  lanternFails: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, lantern: { oil: 'ghazi', share: 0.05, flasks: {}, next: null }, burnt: ['ghazi'] } },
+  lanternHooded: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, lantern: { oil: 'sanctuary', share: 0.8, hooded: true, flasks: { sanctuary: 2 }, next: 'sanctuary' }, burnt: ['sanctuary'] } },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
 /** What is carried where a state does not say (or a state would show the last one's). */
-const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
+const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, lantern: {}, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
 const names = asked.length ? asked : Object.keys(STATES);
 
 const { browser, page } = await openGame(base, pageOptions(args));
@@ -64,6 +68,9 @@ await page.evaluate(() => {
     g.mind.sanity = h.san;
     for (const k of ['reagent', 'reagentMax', 'ammo', 'laudanum', 'oil', 'salts', 'salt', 'rounds', 'echoes']) if (h[k] !== undefined) g.player[k] = h[k];
     for (const id of h.known ?? []) g.overworld.told.add(`salt:${id}`);
+    for (const id of h.burnt ?? []) g.overworld.told.add(`lantern:${id}`);
+    const l = h.lantern;
+    if (l && g.player.lantern) Object.assign(g.player.lantern, { oil: l.oil ?? null, left: Math.round((l.share ?? 1) * 75 * 60), hooded: !!l.hooded, next: l.next ?? null, flasks: { olibanum: 0, petrol: 0, sanctuary: 0, river: 0, ghazi: 0, dothur: 0, ...l.flasks } });
     if (h.insight !== undefined) g.mind.insight = h.insight;
     for (const k of ['gaze', 'petrify']) if (h[k] !== undefined) g.reality[k] = h[k];
   }, 16);

@@ -15,12 +15,13 @@ import { bufferPress } from './inputBuffer';
 import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
 import { mayRun } from './stamina';
+import { nextLanternOil } from './lanternOil';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
 import { strikeAt } from './stance';
 import { RUN } from './runSetting';
 
-const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw'] as const;
+const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw', 'pour'] as const;
 
 /** `own`: the investigator's hand (false: a companion's, run as its seat: coop.ts), which alone a thief takes and alone summons a rig. */
 export function playerControl(g: Game, real: InputFrame, own = true): void {
@@ -37,6 +38,7 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;
 
   if (own && input.pressed.salt) nextSalt(g); // (a choice, not a move: it waits for nothing and calls nothing off)
+  if (own && input.pressed.oil) nextLanternOil(g); // (as is this: which oil is to go into the lantern)
   if (own && input.pressed.mount) toggleMount(g);
   if (p.mount.active) {
     p.runLatched = false; // a rig has its own gait (mounts.ts)

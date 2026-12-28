@@ -57,6 +57,9 @@ import { registerTally, tallySystem } from './tally';
 import { overheardSystem } from './overheard';
 import { registerRoomWords, roomWordsSystem } from './roomWords';
 import { registerPeace, peaceSystem } from './peace';
+import { lanternSystem } from './lantern';
+import { plainLantern } from './lanternOil';
+import { registerLightShy } from './lightShy';
 import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
@@ -123,7 +126,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
     ecs,
     world,
     events: createEventBus<GameEvents>(),
-    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
+    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, lantern: plainLantern(), ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
     mind: createMind(),
     camera: createCameraRig(spawn.yaw),
     lock: { target: null, unseen: 0 },
@@ -145,6 +148,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerReagent(g);
   registerGun(g);
   registerPerception(g);
+  registerLightShy(g); // 2026-12-28: what keeps out of the lantern's light
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
@@ -283,6 +287,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   vitalsSystem(g, dt);
   sanitySystem(g, dt);
   reagentSystem(g);
+  lanternSystem(g, dt); // 2026-12-28: what burns in the lantern, and what its light does to those in it
   gunSystem(g);
   fightSystem(g);
   realitySystem(g);

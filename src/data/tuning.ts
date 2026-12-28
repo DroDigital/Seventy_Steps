@@ -275,6 +275,7 @@ export const INPUT = {
   flickCooldown: 12, // steps between flick switches
   stickFlick: 0.7, // right-stick flick threshold...
   stickRearm: 0.35, // ...and the level it must return under before the next flick
+  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
 };
 
 /** Hit feedback and figure animation in the renderer. */

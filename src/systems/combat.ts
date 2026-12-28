@@ -21,6 +21,7 @@ import { countBlow } from './bossAnswers';
 import { recovering, wearStance, type Bearing } from './bossStance';
 import { foeDamage } from './cycles';
 import { might } from './levels';
+import { baredWeight } from './lanternLight';
 import { givenShare, spentShare, takenShare } from './measure';
 import { relicScale } from './relics';
 import { damageScale } from './sanity';
@@ -186,7 +187,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * (foe ? 1 : baredWeight(g, target)) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
   if (isPilot(g, target) && foe) {
     felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
     felt.guard *= asSeat(g, target, () => spentShare(g));

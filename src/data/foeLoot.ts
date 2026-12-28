@@ -5,12 +5,14 @@
  * life on the ground are systems/foeLoot.ts's, their looks render/foeLootFigures.ts's.
  */
 
-/** Everything a foe may leave, the common things first. */
-export const LOOT_IDS = ['reagent', 'laudanum', 'oil', 'rounds', 'copper', 'verdigris', 'potash', 'gold', 'ruby', 'leaf', 'star_stone', 'shard'] as const;
+import { LANTERN_OIL_IDS } from './lanternOils';
+
+/** Everything a foe may leave, the common things first. The lantern's oils (2026-12-28) are the foes' as the salts are: each lies in the purses it fits. */
+export const LOOT_IDS = ['reagent', 'laudanum', 'oil', 'rounds', 'copper', 'verdigris', 'potash', 'olibanum', 'petrol', 'sanctuary', 'river', 'ghazi', 'dothur', 'gold', 'ruby', 'leaf', 'star_stone', 'shard'] as const;
 export type LootId = (typeof LOOT_IDS)[number];
 
 /** What fills a pocket, and can find it full: only these are drawn again when they would not fit. */
-export const SUPPLIES = ['reagent', 'laudanum', 'oil', 'rounds', 'copper', 'verdigris', 'potash'] as const satisfies readonly LootId[];
+export const SUPPLIES = ['reagent', 'laudanum', 'oil', 'rounds', 'copper', 'verdigris', 'potash', 'olibanum', 'petrol', 'sanctuary', 'river', 'ghazi', 'dothur'] as const satisfies readonly LootId[];
 export type SupplyId = (typeof SUPPLIES)[number];
 export const isSupply = (id: LootId): id is SupplyId => (SUPPLIES as readonly LootId[]).includes(id);
 
@@ -58,22 +60,22 @@ export const TRINKET: Readonly<Record<PurseId, 'gold' | 'ruby'>> = { hands: 'gol
 
 /** The second roll: what is in each purse, in hundredths. Each row sums to 100 (a test holds it). */
 export const PURSES: Readonly<Record<PurseId, Readonly<Partial<Record<LootId, number>>>>> = {
-  // Men, and what were men: what a pocket holds in 1928.
-  hands: { rounds: 22, oil: 20, laudanum: 17, reagent: 10, gold: 9, leaf: 5, potash: 6, copper: 5, verdigris: 5, star_stone: 0.8, shard: 0.2 },
-  // The dead and what eats them: West's work still in the veins, and what was buried with them.
-  grave: { reagent: 24, laudanum: 20, rounds: 16, gold: 14, oil: 12, potash: 5, copper: 3, verdigris: 3, leaf: 2.2, star_stone: 0.6, shard: 0.2 },
-  // The sea's: "a queer foreign kind" of gold, copper and its green rust. The stars of the Old Ones ward them, and few carry one.
-  sea: { gold: 28, verdigris: 15, copper: 12, laudanum: 12, reagent: 12, oil: 10, rounds: 6, potash: 4, star_stone: 0.8, shard: 0.2 },
+  // Men, and what were men: what a pocket holds in 1928, the motor's petrol and the church's oil with it.
+  hands: { rounds: 21, oil: 17, laudanum: 16, reagent: 10, gold: 8, leaf: 5, potash: 5, copper: 4, verdigris: 4, petrol: 5, sanctuary: 2, olibanum: 2, star_stone: 0.8, shard: 0.2 },
+  // The dead and what eats them: West's work still in the veins, and what was buried with them, the river's oil and the vault's olibanum.
+  grave: { reagent: 23, laudanum: 18, rounds: 14, gold: 13, oil: 10, potash: 4, copper: 3, verdigris: 3, olibanum: 5, river: 4, leaf: 2.2, star_stone: 0.6, shard: 0.2 },
+  // The sea's: "a queer foreign kind" of gold, copper and its green rust, and the oil of the river under Kingsport. The stars of the Old Ones ward them, and few carry one.
+  sea: { gold: 27, verdigris: 14, copper: 11, laudanum: 11, reagent: 11, oil: 9, rounds: 6, river: 6, potash: 4, star_stone: 0.8, shard: 0.2 },
   // Beasts: whoever came this way before.
-  beast: { rounds: 22, laudanum: 18, reagent: 16, gold: 16, oil: 14, copper: 4, verdigris: 4, potash: 4, leaf: 1.2, star_stone: 0.6, shard: 0.2 },
-  // The dream's own.
-  dream: { ruby: 24, laudanum: 22, reagent: 17, oil: 9, rounds: 9, copper: 5, verdigris: 5, potash: 5, leaf: 3, star_stone: 0.8, shard: 0.2 },
+  beast: { rounds: 20, laudanum: 17, reagent: 16, gold: 15, oil: 12, copper: 4, verdigris: 3, potash: 3, petrol: 5, olibanum: 3, leaf: 1.2, star_stone: 0.6, shard: 0.2 },
+  // The dream's own, and the oil that lit Sarnath.
+  dream: { ruby: 23, laudanum: 20, reagent: 16, oil: 8, rounds: 7, copper: 4, verdigris: 4, potash: 4, dothur: 5, olibanum: 5, leaf: 3, star_stone: 0.8, shard: 0.2 },
   // The black galleys': they pay in rubies.
-  galley: { ruby: 34, laudanum: 18, oil: 12, reagent: 12, rounds: 7, potash: 5, copper: 4, verdigris: 4, leaf: 3, star_stone: 0.8, shard: 0.2 },
-  // Those that know: salts for their arts, leaves of what they read, and the stones they were driven off with.
-  learned: { reagent: 20, laudanum: 15, copper: 11, verdigris: 11, potash: 11, gold: 11, leaf: 9, oil: 9, star_stone: 2.5, shard: 0.5 },
+  galley: { ruby: 32, laudanum: 17, oil: 10, reagent: 12, rounds: 6, potash: 4, copper: 3, verdigris: 3, dothur: 5, olibanum: 4, leaf: 3, star_stone: 0.8, shard: 0.2 },
+  // Those that know: salts for their arts, Ibn Ghazi's powder, leaves of what they read, and the stones they were driven off with.
+  learned: { reagent: 19, laudanum: 14, copper: 10, verdigris: 10, potash: 10, gold: 10, leaf: 9, oil: 8, ghazi: 7, star_stone: 2.5, shard: 0.5 },
   // What came from outside: whatever it has gone over.
-  outside: { reagent: 20, laudanum: 18, gold: 17, rounds: 13, oil: 13, copper: 5, verdigris: 5, potash: 5, leaf: 2, star_stone: 1.5, shard: 0.5 },
+  outside: { reagent: 19, laudanum: 17, gold: 16, rounds: 12, oil: 11, copper: 4, verdigris: 4, potash: 4, petrol: 4, ghazi: 5, leaf: 2, star_stone: 1.5, shard: 0.5 },
 };
 
 /** Whose purse each ordinary foe has, and its rank. Every lesser and greater foe of the roster is here (a test holds it), and no other. */
@@ -124,7 +126,7 @@ export const LOOT_OF: Readonly<Record<string, readonly [purse: PurseId, rank: Lo
   thousand_young: ['outside', 'greater'],
 };
 
-/** What `id` leaves most often, the likeliest first, the three salts counted as one thing (their first stands for them): what the Bestiary says of it. */
+/** What `id` leaves most often, the likeliest first, the three salts counted as one thing and the lantern's oils as another (the first of each stands for them): what the Bestiary says of it. */
 export function leaves(id: string, n = 4): LootId[] {
   const own = LOOT_OF[id];
   if (!own) return [];
@@ -132,5 +134,8 @@ export function leaves(id: string, n = 4): LootId[] {
   row.copper = (row.copper ?? 0) + (row.verdigris ?? 0) + (row.potash ?? 0);
   delete row.verdigris;
   delete row.potash;
+  const oils = LANTERN_OIL_IDS.reduce((sum, o) => sum + (row[o] ?? 0), 0);
+  for (const o of LANTERN_OIL_IDS) delete row[o];
+  if (oils > 0) row[LANTERN_OIL_IDS[0]] = oils;
   return (Object.keys(row) as LootId[]).sort((a, b) => row[b]! - row[a]!).slice(0, n);
 }

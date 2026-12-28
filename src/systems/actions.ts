@@ -17,6 +17,7 @@ import { heldFrame } from './heldBlows';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
 import { spentShare } from './measure';
+import { lanternMove } from './lanternOil';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
@@ -135,7 +136,9 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
   const dodge = moving ? 'roll' : 'backstep';
   const gun = action === 'shoot' || action === 'reload' ? gunAction(g, action) : undefined; // a shot needs a round; an empty cylinder reloads, or clicks (gun.ts)
   if (gun === null) return;
-  const move = action === 'light' || action === 'heavy' ? comboMove(a, action) : action === 'dodge' ? dodge : action === 'item' ? 'drink' : action === 'heal' ? 'inject' : gun ?? action;
+  const lantern = action === 'pour' ? lanternMove(g) : undefined; // the oil chosen goes in, or the hood is worked (lanternOil.ts)
+  if (lantern === null) return g.events.emit('Refused', { entity: id, want: 'lantern' }); // (it burns that oil already, and is not far down)
+  const move = action === 'light' || action === 'heavy' ? comboMove(a, action) : action === 'dodge' ? dodge : action === 'item' ? 'drink' : action === 'heal' ? 'inject' : gun ?? lantern ?? action;
   const def = a.moves[move];
   if (!def) return;
   const cost = def.stamina ?? 0;

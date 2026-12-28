@@ -4,6 +4,7 @@ import type { Key } from './en';
 import { DE_KEEPSAKES } from './keepsakes/de';
 import { DE_COOP } from './coop/de';
 import { DE_LOOT } from './loot/de';
+import { DE_OILS } from './oils/de';
 import { DE_MENUS } from './menus/de';
 import { DE_PAGES } from './pages/de';
 import { DE_MAP } from './map/de';
@@ -507,4 +508,5 @@ export const DE: Readonly<Record<Key, string>> = {
   ...DE_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...DE_COOP, // local co-op's words (2026-11-30)
   ...DE_LOOT, // what the foes leave (2026-12-28)
+  ...DE_OILS, // the lantern and its oils (2026-12-28)
 };

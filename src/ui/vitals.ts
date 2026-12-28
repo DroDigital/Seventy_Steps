@@ -9,6 +9,7 @@
 
 import { el, flinch, GOLD } from './hudKit';
 import { pipRow, type Pips } from './gauges';
+import { createLanternRow, type LanternRow } from './lanternRow';
 import { claspSvg, hpDecaySvg, sanityCracksSvg } from './vitalsArt';
 import { buildVitalsCss } from './vitalsCss';
 
@@ -98,7 +99,10 @@ export interface VitalsCluster {
   readonly gun: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
   /** Flasks of lamp oil: hidden until one is carried. */
   readonly oil: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
-  setStates(hpRatio: number, staminaRatio: number, band: Band, bleed: boolean, mending?: boolean): void;
+  /** What burns in the lantern, and what would be poured into it next: hidden while there is nothing to say (lanternRow.ts). */
+  readonly lantern: LanternRow;
+  /** `mending`: the mind gathers itself in a lamp's light; `healing`: wounds close in the lantern's. */
+  setStates(hpRatio: number, staminaRatio: number, band: Band, bleed: boolean, mending?: boolean, healing?: boolean): void;
   /** Brightens the Health fill with the heartbeat's swell (0..1). */
   setHeart(swell: number): void;
   /** Brief tactile meniscus flash on health impact. */
@@ -180,6 +184,7 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
   const reagent = pipRow(pipsBox, reagentLabel, 'diamond', '#cbb06e');
   const gun = pipRow(pipsBox, revolverLabel, 'round', '#c4b89e');
   const oil = pipRow(pipsBox, oilLabel, 'drop', '#d59a4a'); // a row of its own (2026-12-23: its words followed the Reagent's doses, and wrapped over the lines about them once there were ten)
+  const lantern = createLanternRow(pipsBox);
 
   let lastKey = '';
   let lastPulse = '';
@@ -201,15 +206,17 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
     reagent,
     gun,
     oil,
-    setStates(hpRatio, stRatio, band, bleed, mending = false) {
+    lantern,
+    setStates(hpRatio, stRatio, band, bleed, mending = false, healing = false) {
       const hpState = hpRatio < 0.32 ? 'critical' : hpRatio < 0.65 ? 'wounded' : 'calm';
       const stState = stRatio < 0.16 ? 'spent' : stRatio < 0.45 ? 'winded' : 'calm';
-      const key = `${hpState}|${stState}|${band}|${bleed ? 1 : 0}|${mending ? 1 : 0}`;
+      const key = `${hpState}|${stState}|${band}|${bleed ? 1 : 0}|${mending ? 1 : 0}|${healing ? 1 : 0}`;
       if (key === lastKey) return;
       lastKey = key;
 
       hpV.bezel.dataset.hp = hpState;
       hpV.bezel.dataset.bleed = bleed ? '1' : '0';
+      hpV.bezel.dataset.healing = healing ? '1' : '0';
       stV.bezel.dataset.st = stState;
       sanV.bezel.dataset.mind = band;
       sanV.bezel.dataset.mending = mending ? '1' : '0';

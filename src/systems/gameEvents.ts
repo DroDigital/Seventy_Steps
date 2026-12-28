@@ -5,6 +5,7 @@ import type { V3 } from '../core/geom';
 import type { LootId } from '../data/foeLoot';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
+import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { SampleSetId } from '../data/samples';
 import type { LevelId } from '../data/tuning';
@@ -47,8 +48,12 @@ export interface GameEvents {
   Reloading: { entity: Entity }; // a reload begun: the cylinder swings out (gun.ts; round 22)
   Reloaded: { entity: Entity; loaded: number }; // the revolver's cylinder filled from the spare rounds
   DryFire: { entity: Entity }; // the trigger pulled on an empty cylinder with nothing to load it from
-  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
+  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'lantern' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
   SaltChosen: { salt: SaltId | null }; // 2026-12-23: which salt goes in the next flask of oil (null: none)
+  LanternOilChosen: { oil: LanternOilId | null }; // 2026-12-28: which oil is to be poured into the lantern (null: none, and the hand works its hood): lanternOil.ts
+  LanternFed: { oil: LanternOilId | null; was: LanternOilId | null }; // ...what burns in it from now (null: plain oil again, `was` burnt out)...
+  LanternHooded: { hooded: boolean }; // ...and its hood drawn down over the flame, or opened
+  Bared: { entity: Entity; flushed: boolean }; // the light of the oil of Ibn Ghazi has fallen on what was unseen, or lay in wait (`flushed`: turned out of hiding)
   Died: { entity: Entity; killer: Entity | null; at: V3 };
   Fell: { entity: Entity; at: V3; frames: number; sea?: boolean }; // the investigator goes over an edge: the fall begins, and ends in Died `frames` later (systems/falls.ts; round 54)
   FloorTremor: { at: V3; strength: number }; // a weakened section of Azathoth's floor shudders locally
@@ -84,7 +89,7 @@ export interface GameEvents {
   RegionEntered: { region: string; name: string };
   PartBegun: { id: string; n: number }; // the main line has come into a part of the journey (systems/journey.ts; 2026-11-28)
   Vanquished: { entity: Entity; name: string }; // a boss or optional boss, slain for good
-  Looted: { item: LootId; n: number; worth: number; by: Entity; into: Entity; at: V3 }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket and whose, or the Echoes it was worth
+  Looted: { item: LootId; n: number; worth: number; by: Entity; into: Entity; at: V3; found?: true }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket and whose, or the Echoes it was worth (`found`: it lay at a place, and was no foe's)
   LootRefused: { item: LootId; by: Entity }; // ...or there is no room for it, said now and then while they stand over it
   Taken: { model: string; at: V3; yaw: number; echoes?: number; by?: Entity }; // a find of the loot taken up off the ground (not a tome or a note), as it is despawned: its picture is drawn in (render/lootTake.ts; 2026-12-10)
   Found: { kind: 'weapon' | 'relic' | 'keepsake'; id: string; from?: string; worn?: boolean }; // a weapon or a relic come into the investigator's hands: the card that says so, and what to do with it, opens when they are free (systems/finds.ts; round 60). `worn`: a relic put on at once

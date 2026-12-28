@@ -90,6 +90,9 @@ export function buildVitalsCss(): string {
 .v-bezel-hp[data-bleed='1']:not([data-hp=critical]){filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 6px rgba(176,74,130,.58))}
 .v-bezel-hp[data-hp=critical][data-bleed='1']{animation-name:v-beat-bleed}
 .v-bezel-hp[data-hit='1'] .v-fill::after{opacity:1;filter:brightness(1.35)}
+/* 2026-12-28: wounds close in the lantern's light (oil of olibanum): a rose light runs up the vial, as the mind's gold does in a lamp's */
+.v-bezel-hp[data-healing='1'] .v-fill::before{background-image:${fluidBg},linear-gradient(90deg,transparent,rgba(255,206,178,.5) 50%,transparent);background-size:128px 100%,140px 100%;mix-blend-mode:screen;opacity:.9;animation:v-mend 3.4s linear infinite}
+.v-bezel-hp[data-healing='1']:not([data-hp=critical]):not([data-bleed='1']){filter:drop-shadow(0 1px 0 #000e) drop-shadow(0 0 6px rgba(255,178,140,.42))}
 
 /* Progressive Stamina states + smoky exhaustion */
 .v-bezel-st[data-st=winded] .v-fill{filter:saturate(.62) brightness(.93)}

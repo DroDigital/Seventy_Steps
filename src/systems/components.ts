@@ -8,6 +8,7 @@ import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { LootId } from '../data/foeLoot';
 import type { MoveSet } from '../data/moves';
+import type { LanternOilId } from '../data/lanternOils';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
 import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
@@ -26,6 +27,7 @@ export type { ArenaCircle, Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from
 export type { Overworld } from './overworldTypes';
 export { BANDS, type Band, type GameEvents, type HitOutcome } from './gameEvents';
 import type { InputBuffer } from './inputBuffer';
+import type { LightShyness } from './lightShy';
 import type { LockState } from './lockOn';
 import type { MountState } from './mounts';
 
@@ -135,6 +137,7 @@ export interface Brain {
   learnt?: Record<string, number>; // ...and how each has fared on the investigator in this fight, -1..1; all three forgotten when its fight resets
   joined?: boolean; // an ally that has fallen in beside the investigator (its notice said once: round 19)
   rearing?: number; // frames it has left to stand risen at the sight of its quarry (its `rears`: brain.ts)
+  shy?: LightShyness; // what one that shuns the light remembers of the lantern's (2026-12-28: lightShy.ts)
 }
 
 export interface Drop {
@@ -207,6 +210,7 @@ export interface Loot {
   born: number; // the frame it leaves it...
   land: number; // ...and the frame it first touches the ground
   warned?: number; // the frame it last said there is no room for it
+  place?: string; // it was never a foe's: it has lain at a place since before (data/pois.ts `vessel`), under this name among the things taken, and waits there until it is
 }
 
 /** An Elder Sign (spec §3D): a checkpoint to rest at, found by coming near. */
@@ -258,6 +262,7 @@ export function createStores() {
     npc: new Map<Entity, string>(), // someone met in the dream (npcs.ts): their id
     unseen: new Map<Entity, { revealed: number }>(), // invisible unless revealed (frames left): the Dunwich Horror
     shove: new Map<Entity, { x: number; z: number; frames: number }>(), // metres per frame, for this many frames
+    bared: new Map<Entity, number>(), // laid bare by the lantern's light until this frame (the oil of Ibn Ghazi: lantern.ts)
   };
 }
 
@@ -302,6 +307,15 @@ export interface Peace {
 /** Whether the investigator is sheltered now: a dialogue, a trade or a sign's menu is open (`Game.sheltered`), or they are at peace on arriving (round 88). Nothing reaches them, foes let go of them, and no mind or body is worn away. */
 export const isSheltered = (g: Pick<Game, 'sheltered' | 'player'>): boolean => g.sheltered || g.player.peace !== null;
 
+/** The lantern at their hip, and the oils carried for it (2026-12-28; systems/lanternOil.ts, docs/LANTERN.md). */
+export interface LanternState {
+  oil: LanternOilId | null; // what burns in it (null: plain lamp oil, which does not run out)
+  left: number; // steps of it left
+  hooded: boolean; // the hood is drawn down over the flame: it gives no light, and burns nothing
+  flasks: Record<LanternOilId, number>; // carried
+  next: LanternOilId | null; // the one that is to be poured (null: none, and the hand works the hood)
+}
+
 /** Player-only state that is not a component. */
 export interface Pilot {
   id: Entity;
@@ -328,6 +342,7 @@ export interface Pilot {
   salts: Record<SaltId, number>; // papers of the salts that colour it (2026-12-23: salts.ts)...
   salt: SaltId | null; // ...the one that is to go in the next flask (null: plain oil)...
   flask: SaltId | null; // ...and the one in the flask last taken up to throw
+  lantern: LanternState; // what burns at their hip, and what may (a companion's holds nothing: the light is the investigator's)
   ammo: number; // rounds in the revolver's cylinder (round 22)...
   rounds: number; // ...and the spare rounds carried (gun.ts)
   gun: number; // levels of star-stones set into the revolver (gun.ts)

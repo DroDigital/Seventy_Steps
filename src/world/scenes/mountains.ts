@@ -38,6 +38,7 @@ export function wreckedCamp(k: SceneKit): void {
   k.chest(-3.6, -2.4);
   k.keep(-3.8, 1.8);
   k.flask(2.6, 0.4);
+  k.vessel(2.2, -5.4);
   for (const [a, c] of [[2.8, -0.9], [6.6, 3.4], [6.2, -1.6], [-0.4, 4.2], [-3.8, -5.6]] as const) k.post(a, c);
   k.strew(8, 3, 13, (a, c, i) => k.put(i % 2 ? 'sc_boards' : 'rh_plank', a, c, { face: k.rng() * 360, walk: true }));
   k.mist(0, 0, 11, { colour: [0.75, 0.8, 0.9], alpha: 0.13, drift: 0.9, rate: 4 });

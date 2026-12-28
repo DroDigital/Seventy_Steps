@@ -1,6 +1,6 @@
 /**
  * The curios as things one can turn in the hand (2026-12-23, asked for: every menu made to look better): the nine relics, the eleven
- * keepsakes, the three salts for the lamp oil, a star-stone, a shard of the Shining Trapezohedron and an Echo, which had a line mark each and no form anywhere in the
+ * keepsakes, the three salts for the lamp oil, the six oils for the lantern (oilVessels.ts), a star-stone, a shard of the Shining Trapezohedron and an Echo, which had a line mark each and no form anywhere in the
  * game. Each is modelled from its own name and line (data/relics.ts, data/keepsakes.ts), in code, out of the kit the loot on the ground
  * is built with (lootKit.ts), and shown by the menus' showcase (showcase.ts, showpieces.ts). About a hand high, standing at the origin.
  * Render only.
@@ -8,10 +8,12 @@
 
 import * as THREE from 'three';
 import type { KeepsakeId } from '../data/keepsakes';
+import { LANTERN_OIL_IDS, type LanternOilId } from '../data/lanternOils';
 import type { RelicId } from '../data/relics';
 import { SALTS, type SaltId } from '../data/salts';
 import { cyl, gem, jitter, lathe, merge, ring, rivet } from './lootKit';
 import { box, tint } from './meshKit';
+import { oilVessel } from './oilVessels';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Matter, Pose } from './showcase';
 
@@ -25,7 +27,7 @@ export interface Curio {
   parts: CurioPart[];
   pose: Pose;
 }
-export type CurioId = RelicId | KeepsakeId | SaltId | 'star_stone' | 'shard' | 'echo';
+export type CurioId = RelicId | KeepsakeId | SaltId | LanternOilId | 'star_stone' | 'shard' | 'echo';
 
 const BRASS: Rgb = [0.78, 0.58, 0.27];
 const GOLD: Rgb = [0.92, 0.7, 0.28];
@@ -649,7 +651,16 @@ const SALT_PAPERS: Record<SaltId, () => Curio> = {
   potash: () => paper(scaleRgb(hex(SALTS.potash.crystal), 0.72), 6.2, 1, 0.0044, 62, 3),
 };
 
-const ALL: Record<CurioId, () => Curio> = { ...RELICS, ...KEEPSAKES, ...STONES, ...SALT_PAPERS };
+/** An oil for the lantern, standing in what it comes in: what it holds first, its glass over that. */
+function oilOnShow(id: LanternOilId): Curio {
+  const { parts } = oilVessel(id);
+  const out: CurioPart[] = [];
+  for (const matter of ['liquid', 'glow', 'cloth', 'metal', 'glass'] as const) if (parts[matter]) out.push(p(matter, parts[matter]!, matter === 'liquid' ? 0.42 : undefined));
+  return { parts: out, pose: { way: 'stand', spin: 'round', from: id === 'petrol' ? 0.35 : 0.2, pitch: 0.16, fill: 0.92 } };
+}
+const LANTERN_FLASKS = Object.fromEntries(LANTERN_OIL_IDS.map((id) => [id, () => oilOnShow(id)])) as Record<LanternOilId, () => Curio>;
+
+const ALL: Record<CurioId, () => Curio> = { ...RELICS, ...KEEPSAKES, ...STONES, ...SALT_PAPERS, ...LANTERN_FLASKS };
 
 /** Every curio there is a form for. */
 export const CURIO_IDS = Object.keys(ALL) as CurioId[];

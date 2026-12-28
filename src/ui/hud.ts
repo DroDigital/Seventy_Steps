@@ -41,11 +41,13 @@ import { BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, per
 import { createLootFeed } from './lootFeed';
 import { bleeding } from '../systems/sanity';
 import { oilCarry } from '../systems/keepsakes';
+import { burning } from '../systems/lanternLight';
 import { saltColour, saltName } from '../systems/salts';
 import { createRun } from './damageTally';
 import { callsForReagent, callsForReload, levelShare } from './hudCalls';
 import { HEART } from '../render/feel';
 import type { MapPainter } from './mapPainter';
+import { lanternWord } from './lanternRow';
 import { menuOpen } from './menuKit';
 import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
@@ -142,6 +144,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const me = g.player.id;
   const gains = createRun(GAIN_MS.hold, GAIN_MS.fade);
   let oilAsked = -Infinity;
+  let lanternAsked = -Infinity;
   let counts = ''; // what is carried, as it was last written: a change of it ends the quiet walk's dimness, so it is seen
   let calls = { at: -Infinity, of: new Map<string, SignCall[]>() };
   /** Subtle single-glyph cue when an Elder Sign has pending levels, star-stones, or relics, keeping the interact prompt clean and uncluttered. */
@@ -163,18 +166,27 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     oilAsked = performance.now();
     setStyle(vitals.oil.row, 'display', 'flex');
   };
+  const askLantern = (): void => {
+    lanternAsked = performance.now();
+    vitals.lantern.update(g, true);
+  };
   g.events.on('Refused', (e) => {
     if (e.entity !== me) return;
     calm.poke();
     if (e.want === 'stamina') vitals.refuseBreath();
     else if (e.want === 'reagent') flinch(vitals.reagent.row);
     else if (e.want === 'laudanum') mind.refuse();
+    else if (e.want === 'lantern') {
+      askLantern();
+      flinch(vitals.lantern.row);
+    }
     else {
       askOil();
       flinch(vitals.oil.row);
     }
   });
   g.events.on('SaltChosen', () => (calm.poke(), askOil())); // (a salt chosen with no flask to put it in is still seen)
+  for (const what of ['LanternOilChosen', 'LanternFed', 'LanternHooded'] as const) g.events.on(what, () => (calm.poke(), askLantern()));
   g.events.on('DryFire', (e) => e.entity === me && (calm.poke(), flinch(vitals.gun.row)));
   g.events.on('Died', (e) => {
     if (e.entity !== me) return;
@@ -246,7 +258,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const hpRatio = h.hp / (h.max || 1);
       const stRatio = s.value / (s.max || 1);
       const isBleeding = bleeding(g);
-      vitals.setStates(hpRatio, stRatio, g.mind.band, isBleeding, mendingInLight(g));
+      vitals.setStates(hpRatio, stRatio, g.mind.band, isBleeding, mendingInLight(g), !!burning(g)?.mend && h.hp > 0 && h.hp < h.max);
       setStyle(vitals.hp, 'width', percent(h.hp, h.max));
       const swell = HEART.swell > 0.02 ? Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need)) : 0;
       setStyle(vitals.hp, 'background', swell > 0.45 ? HP_HOT : HP_CALM);
@@ -272,6 +284,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(vitals.oil.after, salt ? `· ${saltName(g, salt)} ×${g.player.salts[salt]}` : '');
       setStyle(vitals.oil.after, 'color', salt ? saltColour(g, salt) : BONE);
       setStyle(vitals.oil.row, 'display', g.player.oil > 0 || now0 - oilAsked < ASKED_MS ? 'flex' : 'none'); // flasks once any are carried (round 12), or asked for
+      vitals.lantern.update(g, now0 - lanternAsked < ASKED_MS);
       setText(vitals.gun.label, tr('hud.revolver'));
       vitals.gun.call(callsForReload(g) ? glyph('reload').toUpperCase() : '');
       vitals.gun.set(g.player.ammo, GUN.chamber);
@@ -291,7 +304,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setStyle(echoesRow.level.fill, 'width', percent(share ?? 0, 1));
       setStyle(echoesRow.level.fill, 'background', ready ? '#9cd8a9' : GOLD);
       const { reagent, laudanum, oil, ammo, rounds, salts } = g.player;
-      const carried = [reagent, laudanum, oil, salt, ...Object.values(salts), ammo, rounds, echoes, g.mind.insight].join();
+      const carried = [reagent, laudanum, oil, salt, ...Object.values(salts), lanternWord(g), ammo, rounds, echoes, g.mind.insight].join();
       if (carried !== counts) {
         if (counts) calm.poke();
         counts = carried;

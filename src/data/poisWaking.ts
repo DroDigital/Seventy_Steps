@@ -12,7 +12,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
     line: 'The earth is turned, and not by any sexton. Someone needed what lay below it, fresh.', foes: { ids: ['reanimated_corpse', 'rat_swarm'], n: 3 }, hoard: 350 },
   { id: 'hub_laboratory', region: 'hub', at: { feature: 'ruin', nth: 0 }, name: 'The Burned Laboratory', kind: 'anomaly', story: 'Herbert West—Reanimator',
     line: 'Phials in the ash still glow a faint, wrong green. Something worked here, by night, and was not finished.',
-    again: 'The glow stirs, as though a needle had been drawn through it.', fx: { form: 'motes', hue: 'green' }, aura: -0.3, hoard: 100, flasks: 1 },
+    again: 'The glow stirs, as though a needle had been drawn through it.', fx: { form: 'motes', hue: 'green' }, aura: -0.3, hoard: 100, flasks: 1, vessel: 'olibanum' },
 
   // Arkham and the Blasted Heath.
   { id: 'arkham_meadow_hill', region: 'arkham', at: { feature: 'outcrop', nth: 0 }, name: 'Meadow Hill', kind: 'rite', story: 'The Dreams in the Witch House',
@@ -35,7 +35,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
   { id: 'dunwich_farmhouse', region: 'dunwich', at: { feature: 'ruin', nth: 0 }, name: 'The Old Bishop Farm', kind: 'den', story: 'The Dunwich Horror',
     line: 'The barn is stove outward, not in. Beyond it the grass lies flat in a wide track of round prints, each as large as a hogshead.', foes: { ids: ['martense_degenerate', 'rat_swarm'], n: 5 }, hoard: 1800, flasks: 1 },
   { id: 'dunwich_old_plot', region: 'dunwich', keep: 'oldGold', at: { feature: 'graveyard', nth: 0 }, name: "Old Whateley's Plot", kind: 'hoard', story: 'The Dunwich Horror',
-    line: 'One headstone faces north, away from the others and from the church.', foes: { ids: ['martense_degenerate'], n: 3 }, hoard: 1950 },
+    line: 'One headstone faces north, away from the others and from the church.', foes: { ids: ['martense_degenerate'], n: 3 }, hoard: 1950, vessel: 'ghazi' },
   { id: 'dunwich_whippoorwills', region: 'dunwich', at: { feature: 'outcrop', nth: 1 }, name: "The Whippoorwills' Ridge", kind: 'tale', story: 'The Dunwich Horror',
     line: 'Hundreds of them, calling in time with your own breath: they wait for a soul that cannot get free.', again: 'The birds fall silent all at once.', aura: -0.2, insight: 1, fx: { form: 'motes', hue: 'bone' }, hoard: 500 },
   { id: 'dunwich_round_stones', region: 'dunwich', at: { feature: 'circle', nth: 2 }, name: 'The Round Mountain Stones', kind: 'rite', story: 'The Dunwich Horror',
@@ -57,7 +57,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
   { id: 'providence_catacombs', region: 'providence', at: { feature: 'graveyard', nth: 0 }, name: "The Curwen Vault", kind: 'den', story: 'The Case of Charles Dexter Ward',
     line: 'A vault door the sexton swears is welded shut stands slightly open, and breathes.', foes: { ids: ['ghoul', 'cthulhu_cultist'], n: 4 }, hoard: 1950, flasks: 1 },
   { id: 'providence_chapel', region: 'providence', keep: 'starryLens', at: { feature: 'ruin', nth: 0 }, name: 'The Starry Wisdom Chapel', kind: 'rite', story: 'The Haunter of the Dark',
-    line: 'Someone has swept the nave and set candles in the dark. The trapezohedron is not here; they hope.', foes: { ids: ['cthulhu_cultist', 'winged_hybrid'], n: 4 }, hoard: 2400, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.25 },
+    line: 'Someone has swept the nave and set candles in the dark. The trapezohedron is not here; they hope.', foes: { ids: ['cthulhu_cultist', 'winged_hybrid'], n: 4 }, hoard: 2400, shard: true, fx: { form: 'column', hue: 'magenta' }, aura: -0.25, vessel: 'sanctuary' },
   { id: 'providence_high_house', region: 'providence', at: { near: [470, 165], as: 'cliff' }, name: 'The Strange High House in the Mist', kind: 'anomaly', story: 'The Strange High House in the Mist',
     line: 'A gambrel house hangs over the cliff, and the mist beneath it is a sea no chart shows.', again: 'From under the cliff a door opens in the fog, and shuts.', fx: { form: 'sheet', hue: 'purple' }, aura: -0.25, insight: 1, hoard: 500 },
   { id: 'providence_pawtuxet', region: 'providence', at: { feature: 'grove', nth: 1 }, name: "Curwen's Pawtuxet Farm", kind: 'den', story: 'The Case of Charles Dexter Ward',
@@ -65,7 +65,7 @@ export const POIS_WAKING: readonly PoiDef[] = [
   { id: 'providence_warren', region: 'providence', at: { feature: 'outcrop', nth: 1 }, name: "Copp's Hill Warrens", kind: 'hoard', story: "Pickman's Model",
     line: 'A well, a stair cut in clay, and a painter\'s canvas pinned to the wall: the faces look back.', foes: { ids: ['ghoul'], n: 4 }, hoard: 1800 },
   { id: 'providence_festival', region: 'providence', at: { feature: 'graveyard', nth: 1 }, name: 'The Yule Festival Crypt', kind: 'rite', story: 'The Festival',
-    line: 'Lights move in the crypt below in time with a chant too old for any tongue here.', foes: { ids: ['ghoul', 'winged_hybrid'], n: 4 }, hoard: 2250, fx: { form: 'ring', hue: 'green' }, aura: -0.25 },
+    line: 'Lights move in the crypt below in time with a chant too old for any tongue here.', foes: { ids: ['ghoul', 'winged_hybrid'], n: 4 }, hoard: 2250, fx: { form: 'ring', hue: 'green' }, aura: -0.25, vessel: 'river' },
 
   // The Vermont hills.
   { id: 'vermont_cache', region: 'vermont', keep: 'fieldGlass', at: { feature: 'outcrop', nth: 0 }, name: 'The Round Hill Cache', kind: 'hoard', story: 'The Whisperer in Darkness',
