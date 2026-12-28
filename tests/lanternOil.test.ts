@@ -40,8 +40,8 @@ describe('the oils as they are sold and spoken of', () => {
     expect(new Set(LANTERN_OIL_IDS.map((id) => LANTERN_OILS[id].hue)).size).toBe(LANTERN_OIL_IDS.length);
     expect(new Set(LANTERN_OIL_IDS.map((id) => LANTERN_OILS[id].dry)).size).toBe(LANTERN_OIL_IDS.length);
     for (const id of LANTERN_OIL_IDS) {
-      const o = LANTERN_OILS[id] as Record<string, unknown>;
-      expect(['mend', 'sear', 'ward', 'mind', 'hush', 'bare', 'breath', 'dull'].filter((k) => o[k] !== undefined).length, id).toBeGreaterThan(0);
+      const o = LANTERN_OILS[id];
+      expect((['mend', 'sear', 'ward', 'mind', 'hush', 'bare', 'breath', 'dull'] as const).filter((k) => o[k] !== undefined).length, id).toBeGreaterThan(0);
       expect(LANTERN_OILS[id].reach, id).toBeLessThanOrEqual(8); // within the light that is seen (LANTERN.range)
     }
   });
