@@ -116,7 +116,7 @@ export function createTelegraphs(g: Game, decals: Decals, ground: GroundFx): Tel
       }
       for (const [e, h] of c.hazard) { // the reach of a cloud, faint, on the ground under it
         const p = h.cloud && c.transform.get(e)?.pos;
-        if (p) decals.disc(p.x, p.y, p.z, h.radius, 1, CLOUDS[h.look ?? h.cloud!].billow[0], 0.28);
+        if (p) decals.disc(p.x, p.y, p.z, h.radius, 1, CLOUDS[h.look ?? h.cloud!].mark, 0.28);
       }
       ground.draw(decals, time);
       decals.end(time);

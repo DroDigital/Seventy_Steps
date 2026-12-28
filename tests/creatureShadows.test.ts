@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAST } from '../src/data/fxTuning';
 import { loomOf } from '../src/render/castPlan';
-import { LANTERN_CASTER } from '../src/render/colliderShadow';
+import { LANTERN_CASTER } from '../src/render/casterScene';
 import { createCreatureViews } from '../src/render/creatureViews';
 import { CASTER } from '../src/render/moonShadow';
 import { castSilhouettes } from '../src/render/silhouetteCasters';

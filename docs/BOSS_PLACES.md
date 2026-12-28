@@ -47,14 +47,50 @@ other forty-seven has now, and where it is told (all of it data, by the boss's i
 | What | Halls | Courts |
 |---|---|---|
 | The look: grade, mist's colour, sky, ambient, far colour | `data/hallLooksHouses.ts`, `hallLooksDeep.ts` | `data/courtLooks.ts` |
-| Great lights (one throws the shadows) and shafts in the air | `data/keyLightsHouses.ts`, `keyLightsDeep.ts` | `data/keyLightsCourts.ts` |
+| Great lights (beams and fires, all of them throwing shadows) and shafts in the air | `data/keyLightsHouses.ts`, `keyLightsDeep.ts` | `data/keyLightsCourts.ts` |
 | Overhead | `data/hallVaults.ts`: a raised roof for each roofed one, with its windows | the sky of its look |
-| Underfoot | its kit's, with its inlay; its carpets' colour, `cloth` in its look | `data/courtFloors.ts`: fifteen laid a stone at a time |
+| Underfoot | its kit's, with its inlay; its carpets' colour, `cloth` in its look; how much of its stone's paleness it keeps, `floor` in its look | `data/courtFloors.ts`: fifteen laid a stone at a time |
 | Mist | the look's `mist` | `data/arenaMists.ts` |
 
-To light a new place: give it two to four `keys` (one with `casts`), over the fight or before it, not behind the lens; a shaft only where a window or a gap would throw one. A tone may
-not read as an anomaly's (`tests/bossStages.test.ts` says which). `KEY` in `data/keyLights.ts` holds what is common to all. A new roof: a `form`, the height it springs at and its crown.
-A new floor: a `form`, a stone's size, how far past the ring it goes, two tones.
+A new roof: a `form`, the height it springs at and its crown.
+A new floor: a `form`, a stone's size, how far past the ring it goes, two tones. Its stones lie in a bed less than half as bright as they are, seen in the joints and where one is gone (`BED`, laid by the land's own mesh;
+`bed: 0` where the land's turf is the bed).
+
+### How a place is lit (2026-12-27)
+
+Asked for: "most of the redesigned boss rooms and arenas are excessively bright now, which diminishes the intended horror atmosphere". The great lights of 2026-12-25 hung as bare globes, so that
+each lit the vault over it, the walls behind it and the floor alike, and four at once left nothing dark and no shadow whole. A place is laid out in three now (`keys`, `data/keyLights.ts`):
+
+1. **A pool of light where the fight is.** A beam (`to`, `ends`): it comes from something the place has (a window, a hole in the vault, the moon through cloud), falls on one spot so many metres wide,
+   and is all but nothing outside it. A `Shaft` seen in the air has its foot (`to`) where its beam falls; it runs on from there until the floor ends it (`runsPast` in `render/lightShafts.ts`: until 2026-12-28 it
+   ended square to its own way, and a slanting one's pool was cut in two), and what it falls on is brighter by `KEY.pool`.
+2. **What the place is about, lit at its far side** (an altar, a hearth, a burnt house), so that the horror is read against it: a fire (no `to`), bright about itself and soon gone, standing before the
+   thing and not within its wall.
+3. **One or two small fires of the other temper in the corners.** The rest is dark.
+
+Dark, but not black: from the door, before any lantern, the nearest pillars, the vault and the floor beyond the pool must still be told from nothing. Eight of the houses' halls were not (2026-12-28: the whole picture at
+.033 to .042, near the .02 to .04 that had once been called too dark to see). What lifts that is the light from all round, and neither the pool nor the fires: the look's `ambient`, and `dark`, the most of the night's dark
+the hall takes (a roofed one takes .675 where it says no less). At .045 and over it is a dark room; under .04 it is a hole.
+
+The numbers. `lays` is what a light lays on the floor where it falls: what they lay together at the fight's middle comes to between .45 and 1.15 once it is eased, a pale floor wanting half of what a dark
+one does. `reach` is where it is at nothing, and wants to be about twice its run to where it falls. **A horror too dark on a floor too bright** is mended by where the light stands and not by how much there
+is of it: what comes down steeply lights the floor, what is laid low from before the horror and to one side (`[±15, -8, 14]` to `[0, 1, 1]`, `lays` .5 to 1) lights what stands half as much again as
+what lies. No edge is brightened in a shader (the author turned a rim light down three times).
+
+The investigator's lantern gives way where a great light falls, as it does to a room's own lamps: in an open court to `LANTERN.court` of itself (`render/dungeonLantern.ts`), and burns whole again
+in the dark of it. Before that it burnt whole on top of them, and the brightest thing in a court was the ground at his feet.
+
+The land's own mist thins out where a horror is fought (`FORMATION.court` in `data/fogBanks.ts`), so that it neither greys the picture nor hides the foot of a beam: in every court, and since 2026-12-28 in the nine halls that stand
+under the open sky too (`banksOf` in `render/volumetricFog.ts`), where it had rolled through at its full weight.
+
+To light a new place: a beam and two or three fires by the three above; `npx vitest run tests/bossStages.test.ts` (the pool, the dark on the way in, the reach, the hues that would read as an
+anomaly's); `node tools/great_lights.mjs <boss id>` (what each of them reaches, and what stands in its way: one set within a wall lights nothing, and no picture says that it is missing); then the
+game, **with the horror standing in it**, from where the player stands: a hall that looks right empty may drown it. In a fight's picture the ground's middle value wants to be about .10 to .25, its
+brightest tenth under about .35, and the whole picture .07 to .15 (display luma, 0 to 1). `KEY` in `data/keyLights.ts` holds what is common to all.
+
+**A floor may be too pale for any light.** Kadath's marble, Yuggoth's fungus and two of the courts' floors took so much of the light a fight is read by that they outshone what stood on them, and a weaker
+light only lost the horror with the floor. There the stone is darkened and the light left: `floor` in a hall's look (the share of its paleness its floor, steps and inlay keep, walls untouched), the
+two `tones` of a court's.
 
 ## Round 72: stronger models, and the arenas cleared of their first props
 

@@ -3,7 +3,8 @@
  * chunk of the land builds and shows its own. Paving: walked on, no collider (world/walkOver.ts). Pure; render/floors/ draws them.
  */
 
-import { COURT_FLOORS } from '../data/courtFloors';
+import { BED, COURT_FLOORS } from '../data/courtFloors';
+import type { Bed } from './arenaGround';
 import type { Court } from './placeKit';
 import type { Prop } from './props';
 
@@ -26,4 +27,13 @@ export function courtPaving(c: Court, boss: string): Prop[] {
     out.push({ kind: 'set', x: at.x, y: c.s.y, z: at.z, w: half, d: half, h: 0.03, yaw, seed: 9000 + out.length, laid: true, set: { id: PAVED.id, scale: 1, round: false, walk: true, paves: { boss, ring: c.R, square: [i, j] } } });
   }
   return out;
+}
+
+/** What the stones of an arena's court are laid in; null where no floor is laid, or its bed is the land's own turf. */
+export function courtBed(a: { x: number; z: number; radius: number; bosses: readonly string[] }): Bed | null {
+  const floor = COURT_FLOORS[a.bosses[0] ?? ''];
+  const deep = floor?.bed ?? BED;
+  if (!floor || deep <= 0) return null;
+  const [r, g, b] = floor.tones[0];
+  return { x: a.x, z: a.z, radius: a.radius, reach: floor.reach, tint: [r * deep, g * deep, b * deep] };
 }

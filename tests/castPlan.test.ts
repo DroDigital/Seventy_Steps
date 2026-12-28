@@ -225,8 +225,8 @@ describe('the shadow shaders', () => {
     expect(SPRITE_VERT).toContain('(0.32 * w + 0.3) + vec3(0.0, 0.8, 0.0)'); // the moon's, toward it from the body's middle (the cut-out in the moon's map stands at the body)
     expect(SPRITE_VERT).toContain('lanternLit(origin + vec3(0.0, 0.8, 0.0)'); // the lantern's, at the body's middle
     expect(0.3).toBeGreaterThan(SHADOW.bias + SHADOW.offset);
-    expect(CAST.back).toBeGreaterThan(LANTERN_SHADOW.bias + 0.01 * LANTERN.range); // (the lantern's bias grows 1 cm a metre)
-    expect(CAST.back).toBeGreaterThan(LAMP_SHADOWS.bias + 0.012 * 10); // (a lamp's, 1.2 cm, and a lamp ten metres off)
+    expect(CAST.back).toBeGreaterThan(LANTERN_SHADOW.bias + 0.004 * LANTERN.range); // (the lantern's bias grows four millimetres a metre: shaders/shadow.ts)
+    expect(CAST.back).toBeGreaterThan(LAMP_SHADOWS.bias + 0.004 * 30); // (and a lamp's four millimetres: a stage's great light is thirty metres off)
   });
 
   it('write nothing but depth', () => {

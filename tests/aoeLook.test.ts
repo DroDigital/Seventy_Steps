@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_ATTACK_THEME } from '../src/data/bossAttackTheme';
-import { AOE_MOTIFS, AOE_SKIN, aoeLook } from '../src/render/aoeLook';
+import { AOE_MOTIFS, aoeLook } from '../src/render/aoeLook';
 
 const bosses = Object.keys(BOSS_ATTACK_THEME);
 
 describe('area marks', () => {
   it('gives every scripted horror its own mark, and leaves an ordinary fighter plain', () => {
-    expect(AOE_SKIN).toHaveLength(AOE_MOTIFS.length);
     expect(aoeLook(undefined).name).toBe('plain');
     expect(aoeLook('mi_go').name).toBe('plain');
     const seen = new Set<string>();

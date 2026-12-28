@@ -9,9 +9,11 @@ import * as THREE from 'three';
 import type { Game } from '../systems/components';
 import { along } from '../world/arenaWay';
 import { calmed, wayRuns, type Light, type WayRun } from '../systems/ways';
+import { ownNumber } from './casterScene';
 import { createHalos } from './halos';
 import { kindle } from './looseFires';
 import { tint } from './meshKit';
+import { casting } from './moonShadow';
 import { ANOMALY, type Rgb } from './palette';
 import { lightShape, plateShape, tabletShape, type LightShape } from './wayShapes';
 import { wayLook } from './wayFx';
@@ -32,7 +34,7 @@ export interface WayViews {
 interface Made {
   group: THREE.Group;
   plates: { glow: THREE.ShaderMaterial; at: THREE.Vector3 }[];
-  lights: { crystal: THREE.Mesh | null; shape: LightShape }[];
+  lights: { crystal: THREE.Mesh | null; shape: LightShape; own: number }[];
   own: THREE.Material[]; // the materials made for this run alone (the shared ones are the views' for good)
 }
 
@@ -66,7 +68,7 @@ export function createWayViews(scene: THREE.Scene, g: Game): WayViews {
       at.position.set(run.tablet.x, run.tablet.y - 0.05, run.tablet.z);
       at.rotation.y = run.tablet.yaw;
       const glow = shine();
-      at.add(new THREE.Mesh(t.stone, stone), new THREE.Mesh(tint(t.rune.clone(), hue), glow));
+      at.add(casting(new THREE.Mesh(t.stone, stone)), new THREE.Mesh(tint(t.rune.clone(), hue), glow));
       m.own.push(glow);
       group.add(at);
     }
@@ -75,19 +77,21 @@ export function createWayViews(scene: THREE.Scene, g: Game): WayViews {
       const shape = lightShape(rite!.look, l.height);
       const at = new THREE.Group();
       at.position.set(l.x, l.y - 0.04, l.z);
-      at.add(new THREE.Mesh(shape.body, body)); // keep the pale wax and stone distinct from the dark iron supports
+      const own = ownNumber(); // (its own flame shines past it: a way's light is there to be seen by)
+      shape.body.setAttribute('aOwn', new THREE.BufferAttribute(new Float32Array(shape.body.getAttribute('position').count).fill(own), 1));
+      at.add(casting(new THREE.Mesh(shape.body, body))); // keep the pale wax and stone distinct from the dark iron supports
       const crystal = shape.crystal && new THREE.Mesh(shape.crystal, crystalMat);
       if (crystal) at.add(crystal);
       group.add(at);
-      m.lights.push({ crystal, shape });
+      m.lights.push({ crystal, shape, own });
     }
     scene.add(group);
     return m;
   };
 
   /** What burns at a light taken: its flames, its coals and its light (its halo is the rite's own, below); null: it is out. */
-  const burn = (l: Light, fire: LightShape['fire']): void =>
-    kindle(l, fire && l.lit ? { x: l.x, y: l.y - 0.04 + fire.foot + FOOT[fire.kind], z: l.z, kind: fire.kind, seat: -FOOT[fire.kind], flame: fire.flame, bed: fire.bed, haloGain: 0, power: 1 } : null);
+  const burn = (l: Light, fire: LightShape['fire'], own?: number): void =>
+    kindle(l, fire && l.lit ? { x: l.x, y: l.y - 0.04 + fire.foot + FOOT[fire.kind], z: l.z, kind: fire.kind, seat: -FOOT[fire.kind], flame: fire.flame, bed: fire.bed, haloGain: 0, power: 1, own } : null);
 
   /** A run's views put away: out of the scene, and their geometry and their own materials given back (three.js keeps a buffer until it is told, and a way walked past again is made anew). */
   const drop = (run: WayRun): void => {
@@ -133,7 +137,7 @@ export function createWayViews(scene: THREE.Scene, g: Game): WayViews {
         run.lights.forEach((l, i) => {
           const view = m!.lights[i]!;
           if (view.crystal) view.crystal.visible = l.lit;
-          burn(l, view.shape.fire);
+          burn(l, view.shape.fire, view.own);
           const y = l.y + view.shape.top;
           if (Math.hypot(l.x - eye.x, l.z - eye.z) > (rite ? RITE_SEEN : SEEN)) return;
           const hue = rite ? ANOMALY[rite.glow] : FLAME;

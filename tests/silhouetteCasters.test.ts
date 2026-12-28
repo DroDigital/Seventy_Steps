@@ -8,7 +8,8 @@ import { CAST } from '../src/data/fxTuning';
 import { loomOf } from '../src/render/castPlan';
 import { createLampShadows } from '../src/render/lampShadows';
 import { createLanternShadow } from '../src/render/lanternShadow';
-import { createMoonShadow } from '../src/render/moonShadow';
+import { LAMP_CASTER, LANTERN_CASTER } from '../src/render/casterScene';
+import { CASTER, createMoonShadow } from '../src/render/moonShadow';
 import { FOLIAGE_CASTER } from '../src/render/foliageShadow';
 import { createSilhouetteCasters, castSilhouettes } from '../src/render/silhouetteCasters';
 import { spriteBatch } from '../src/render/sprites/batch';
@@ -148,6 +149,33 @@ describe('the silhouette casters', () => {
   });
 });
 
+describe('a body that comes and goes among them (2026-12-27: the investigator\'s, a person\'s, a mount\'s)', () => {
+  it('is drawn into every map while it is there, but not into the lantern\'s if it carries that', () => {
+    const casters = createSilhouetteCasters();
+    const seen: number[][] = [];
+    const drawing = { autoClear: true, render: () => void seen.push(casters.scene.children.flatMap((c, i) => (c.visible ? [i] : []))) } as unknown as THREE.WebGLRenderer;
+    const [me, them] = [new THREE.Mesh(), new THREE.Mesh()];
+    let there = true;
+    const leave = casters.enlist(me, () => true, true);
+    casters.enlist(them, () => there, false);
+    const map = (...layers: number[]): void => {
+      const lens = new THREE.Camera();
+      lens.layers.mask = layers.reduce((m, l) => m | (1 << l), 0);
+      casters.draw(drawing, lens, { x: 0, y: 2, z: 0, point: true });
+    };
+    map(CASTER);
+    map(LANTERN_CASTER);
+    map(LANTERN_CASTER, LAMP_CASTER);
+    expect(seen).toEqual([[0, 1], [1], [0, 1]]); // the moon's, the lantern's, a lamp's
+    there = false;
+    seen.length = 0;
+    map(LANTERN_CASTER);
+    expect(seen).toEqual([]); // (nobody to draw: it is not drawn at all)
+    leave();
+    expect(casters.scene.children).toEqual([them]);
+  });
+});
+
 describe('the shadow passes', () => {
   /** A renderer that remembers what each draw was drawn into and from which light: the map's own target must be bound for the foes as for the solids, and given back after. */
   const fake = () => {
@@ -159,6 +187,7 @@ describe('the shadow passes', () => {
       autoClear: true,
       getRenderTarget: () => bound,
       setRenderTarget: (target: unknown) => void (bound = target),
+      clear: () => undefined,
       render: (scene: THREE.Scene, camera?: THREE.Camera) => void log.push({ what: scene === castSilhouettes.scene ? 'foes' : camera?.layers.mask === 1 << FOLIAGE_CASTER ? 'leaves' : 'solids', target: bound, light: lightNow(), back: backNow() }),
     } as unknown as THREE.WebGLRenderer;
     return { renderer, log, calls: (): string[] => log.map((l) => l.what), bound: (): unknown => bound };
@@ -189,7 +218,7 @@ describe('the shadow passes', () => {
     moon.enabled = true;
     worldUniforms.uLightDir.value.set(0.3, 0.8, 0.2).normalize();
     moon.render(renderer, new THREE.Scene());
-    expect(calls()).toEqual(['solids', 'leaves', 'foes', 'solids', 'leaves']); // (round 113: then the far map's solids, none of the foes; round 125: the leaves after each map's solids, cut out and blown)
+    expect(calls()).toEqual(['solids', 'leaves', 'foes', 'solids', 'leaves', 'foes']); // (round 113: then the far map's solids, and since 2026-12-27 the foes there too; round 125: the leaves after each map's solids, cut out and blown)
     intoTheMap(log.filter((l) => l.what !== 'leaves'));
     expect(log.filter((l) => l.what === 'leaves').map((l) => l.target)).toEqual(log.filter((l) => l.what === 'solids').map((l) => l.target)); // into the same maps
     const to = worldUniforms.uLightDir.value.clone().normalize();
@@ -249,12 +278,16 @@ describe('the shadow passes', () => {
     const lamps = createLampShadows();
     lamps.enabled = true;
     lamps.update([{ slot: 0, x: 3, y: 2, z: 3, key: 'a' }, { slot: 1, x: -3, y: 2, z: 3, key: 'b' }], 1);
-    lamps.render(renderer, new THREE.Scene(), { x: 0, y: 0, z: 0 });
-    expect(calls()).toEqual(['solids', 'foes', 'solids', 'foes']);
+    const eye = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    eye.position.set(0, 2, 12);
+    eye.updateMatrixWorld(true);
+    lamps.render(renderer, new THREE.Scene(), eye);
+    expect(new Set(calls().filter((_, i) => i % 2 === 0))).toEqual(new Set(['solids'])); // the foes after the solids, in each of the ways about each lamp
+    expect(new Set(calls().filter((_, i) => i % 2 === 1))).toEqual(new Set(['foes']));
     intoTheMap(log);
-    expect(log.filter((l) => l.what === 'foes').map((l) => l.light)).toEqual([[3, 2, 3, 1], [-3, 2, 3, 1]]); // each lamp's own, in turn
-    expect(log.filter((l) => l.what === 'foes').map((l) => l.back)).toEqual([CAST.back, CAST.back]);
-    expect(log[1].target).not.toBe(log[3].target); // each into its own map
+    const foes = log.filter((l) => l.what === 'foes');
+    expect([...new Set(foes.map((l) => l.light.join(' ')))]).toEqual(['3 2 3 1', '-3 2 3 1']); // each lamp's own, in turn
+    expect(new Set(foes.map((l) => l.back))).toEqual(new Set([CAST.back]));
     expect(bound()).toBeNull();
   });
 });

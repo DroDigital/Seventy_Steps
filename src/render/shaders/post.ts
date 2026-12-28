@@ -4,14 +4,13 @@
  * vignette on the side a blow came from, near death (round 23) a dark red edge that swells with the
  * heart and a colour that drains, and (round 22) a failing mind's soft focus at the edges of sight. It renders at the low-res size; the browser upscales the canvas nearest-neighbour. Scene alpha below 0.5 marks a hue outside the palette (the Colour Out of
  * Space), which is neither graded nor quantised. Round 16: volumetric fog (fog.ts) lies between the lens
- * and the scene, marched against the scene's depth. 2026-12-22: a petrifying gaze is a light with shadows, and plates of stone (stoneGaze.ts).
+ * and the scene, marched against the scene's depth. The dark where things meet and the shadows at their feet are in the scene by then (render/grounding.ts). 2026-12-22: a petrifying gaze is a light with shadows, and plates of stone (stoneGaze.ts).
  */
 
 import { FOG_GLSL } from './fog';
-import { CONTACT_GLSL } from './contact';
-import { INDIRECT_GLSL } from './indirect';
 import { LIGHTING_GLSL } from './lighting';
 import { BURNING, STONE_GAZE_GLSL } from './stoneGaze';
+import { VIEW_SPACE_GLSL } from './viewSpace';
 import { WET_REFLECT_GLSL } from './wetReflect';
 import { TONE_GLSL } from './tone';
 
@@ -55,8 +54,7 @@ uniform highp sampler2D tPalette; // the realm's colours in a row (2026-12-22: t
 ${TONE_GLSL}
 ${FOG_GLSL}
 ${LIGHTING_GLSL}
-${CONTACT_GLSL}
-${INDIRECT_GLSL}
+${VIEW_SPACE_GLSL}
 ${WET_REFLECT_GLSL}
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -233,6 +231,7 @@ void main() {
   vec2 ghostAt = vec2(0.0045 + 0.0035 * sin(uTime * 0.31), 0.0012 * sin(uTime * 0.23 + 1.0)) * (0.55 + 0.9 * edge);
 
   vec4 centre = texture(tScene, uv);
+  if (centre.a > 1.1 && centre.a < 1.5) centre.a = 1.0; // (a leaf or a blade, LEAF_MARK in foliage.ts: here it is a surface like another, and a dry one. Rain or haze drawn over it leaves its mark somewhere between the two, so with the leaf's share taken off again it would read as a wet floor or a person)
   if (centre.a < 0.5) {
     gl_FragColor = vec4(pow(plunge(toneMap(centre.rgb), uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
     return;
@@ -264,7 +263,6 @@ void main() {
     b = isolate(b, share);
     e = isolate(e, share);
   }
-  // Reconstruct the receiver once. All four surface effects use the same side of a depth edge.
   float jitter = bayer4(cell) + 0.5;
   float depth = texture(tDepth, uv).r;
   vec3 p = contactView(uv, depth);
@@ -274,17 +272,9 @@ void main() {
   vec3 lit = vec3(a.r, b.g, e.b);
   bool burning = abs(centre.a - ${BURNING}) < 0.006; // his lava, the fire in the joints (stoneGaze.ts)
   bool wet = !person && !burning && centre.a < 0.995 && uWetMirror.x > 0.0;
-  if (depth < 0.99999 && !flame && (wet || -p.z < max(uAo.z, uContact.w))) { // (a flame is light: nothing about it darkens it)
-    vec3 n = contactNormal(uv, p);
-    vec4 indirect = indirectLight(uv, p, n, jitter, person);
-    float crease = indirect.a;
-    if (!person) crease *= contactShadow(p, n, jitter);
-    lit *= crease;
-    lit += indirect.rgb * (0.32 + min(b, vec3(0.5))) * (1.0 - b);
-    if (wet) {
-      vec4 mirrored = wetReflect(p, n, (1.0 - centre.a) / 0.08, jitter);
-      lit = mix(lit, mirrored.rgb, mirrored.a);
-    }
+  if (wet && depth < 0.99999 && !flame) {
+    vec4 mirrored = wetReflect(p, contactNormal(uv, p), (1.0 - centre.a) / 0.08, jitter);
+    lit = mix(lit, mirrored.rgb, mirrored.a);
   }
   // And what shines spills over what is about it, as far as there is room under white: laid on whole, pale ground in the lantern's light (snow, marble, sand), which is
   // itself bright enough to be gathered, bloomed over itself into one flat disc (2026-12-23). A flame's heart may burn out.

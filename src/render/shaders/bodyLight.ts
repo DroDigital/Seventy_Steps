@@ -66,7 +66,7 @@ vec3 bodyLightAt(vec2 uv, bool glow) {
   vec3 sky = uAmbient * (1.0 + uBodyLight.w * (2.0 * up - 1.0));
   vec3 feet = vec3(vWorld.x, vWorld.y - (vSize.y * up), vWorld.z); // the ground under it, about
   vec3 ground = normalize(mix(uSpriteTints[1], uSpriteTints[2], 0.5) + 1e-3) * 0.577;
-  vec3 lit = uLightColor * vShade.x * max(L.y, 0.0) + uLanternColor * lanternAt(uLanternPos - feet) + lampLight(feet, vec3(0.0, 1.0, 0.0), 1.0);
+  vec3 lit = uLightColor * vShade.x * max(L.y, 0.0) + uLanternColor * lanternAt(uLanternPos - feet) * vShade.y + lampLight(feet, vec3(0.0, 1.0, 0.0), 1.0);
   vec3 bounce = ground * dot(lit, vec3(0.3333)) * uBodyLight.z * (1.0 - smoothstep(0.0, 0.45, up));
   vec3 light = sky + (moonLight + creatureWarmth(uLanternColor * bodyLantern + lamps) + bounce) * uCharacterLight;
   if (!glow && uBodyLight.y > 0.0) { // the body's own shape: its edge turned from the light falls into shade

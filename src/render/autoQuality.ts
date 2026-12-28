@@ -1,11 +1,12 @@
 /**
  * The picture's quality set for the computer it runs on (round 46). The first time the game is played, with no settings kept
- * yet, the frames of its first seconds are measured; if they are slow, the picture steps down a rung of this ladder (the shadows
- * first: two more passes over the scene; then the sharpness, the fog) and is measured again, until it holds a smooth rate or the
+ * yet, the frames of its first seconds are measured; if they are slow, the picture steps down a rung of this ladder (its size, and
+ * with it the creatures' models and the lamps' shadows) and is measured again, until it holds a smooth rate or the
  * ladder is spent. What was chosen is in Settings › Display, to change; a player who has settings is never touched. Pure.
  */
 
 import type { FrameSummary } from '../core/frameStats';
+import { LAMP_SHADOWS } from '../data/fxTuning';
 
 export interface Rung {
   resolution: number;
@@ -31,6 +32,19 @@ export const MODEL_RUNGS: readonly { detail: number; shadows: boolean }[] = [
 
 /** How the creatures' models are drawn at a picture of this resolution. */
 export const modelQuality = (resolution: number): { detail: number; shadows: boolean } => MODEL_RUNGS[rungOf({ resolution })];
+
+/**
+ * What each rung asks of the lamps' shadows (render/lampShadows.ts): how many lamps throw any, and how many faces of their maps are drawn
+ * afresh in a frame. A face is all that stands on that side of a lamp drawn once more, whatever the picture's size (2026-12-28).
+ */
+export const LAMP_RUNGS: readonly { most: number; budget: number }[] = [
+  { most: LAMP_SHADOWS.count, budget: LAMP_SHADOWS.budget },
+  { most: 6, budget: 6 },
+  { most: 4, budget: 4 },
+];
+
+/** How many lamps throw shadows at a picture of this resolution. */
+export const lampQuality = (resolution: number): { most: number; budget: number } => LAMP_RUNGS[rungOf({ resolution })];
 
 export const QUALITY = {
   warm: 4, // seconds after the first frame before measuring (the world is still being made, shaders compiled)
