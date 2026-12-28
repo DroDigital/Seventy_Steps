@@ -20,8 +20,8 @@ export type BloodKind = 'red' | 'dark' | 'ichor' | 'black' | 'pale' | 'yellow' |
 
 /** Each blood's colour: lit as the ground is, dark, never an anomaly hue (the red sits well off the Eldritch Magenta). */
 export const BLOOD: Readonly<Record<Exclude<BloodKind, 'none'>, Rgb>> = {
-  red: [0.33, 0.08, 0.03], // a man's, a beast's
-  dark: [0.2, 0.065, 0.04], // old, thick, near black: ghouls, the dead, the degenerate
+  red: [0.36, 0.062, 0.025], // a man's, a beast's (2026-12-28: a truer red; it was a rust, and in the lantern's yellow light an orange)
+  dark: [0.21, 0.05, 0.028], // old, thick, near black: ghouls, the dead, the degenerate
   ichor: [0.1, 0.135, 0.11], // the sea's: the Deep Ones' green-black
   black: [0.045, 0.045, 0.06], // an oil: night-gaunts, shoggoths, what is made of the dark
   pale: [0.42, 0.4, 0.3], // a sap: the fungi of Yuggoth
@@ -86,6 +86,73 @@ export function goreOf(key: string): Gore {
 }
 
 /** The numbers of the cut, the spray and the pools. */
+/** How a wound bleeds after the blow (docs/IMPACT.md §3; render/models/modelBleed.ts): it follows the body, and grows weaker. */
+export const BLEED = {
+  runs: 7, // seconds in which its blood runs down the skin to its longest thread
+  beat: 1.45, // of the heart a second: what is cut deep spurts by it
+  pumps: 3.2, // seconds the heart still pumps after the killing blow...
+  spurt: [1.0, 2.9] as const, // m/s it is driven out at, at the last and at the first
+  pulse: 0.42, // the share of a beat for which it is
+  jet: 0.026, // seconds from one rope of that jet to the next
+  drips: 11, // seconds a wound drips for
+  every: [0.12, 1.1] as const, // seconds between its drops, at first and at the last
+  deep: 0.62, // how bad a wound (0..1, by the blow) spurts on the living; a mortal one always does
+  exit: 1.9, // the hole a round leaves by, times the one it went in by
+  through: 1.4, // metres across a body's part beyond which a round stays in it
+} as const;
+
+/** What a blow throws out of a body (docs/IMPACT.md §3; render/woundBurst.ts): `n` strands and drops at least and at most, by its weight; `speed` m/s; how much of that goes `along` the blow and
+ * how much `out` of the wound; `fan` radians it is spread in the plane those two make, and `wide` out of it; `up` m/s more; the share drawn out in `ropes`; the length of the wound it leaves `from`, metres; the
+ * seconds it `lasts`; its breath of `mist`; the torn `bits` to its matter's own (1: as many); and what it is in the first moment, before it is strands: `torn`, a 'sheet' that goes one way or a 'burst' that goes every way
+ * (render/bloodSheets.ts), so many (`of`) and so large (`size`, metres) by its weight, which itself goes on at `goes` m/s. */
+export const BURST = {
+  cut: { n: [34, 84], speed: [1.3, 6.6], along: 0.85, out: 0.4, fan: 0.55, wide: 0.2, up: [0.2, 1.7], ropes: 0.42, from: 0.24, lasts: 0.09, mist: 3, bits: 0.7, torn: { as: 'sheet', of: [1, 2.4], size: [0.4, 0.85], goes: 1.2 } }, // a sheet flung on along the blade's path
+  crush: { n: [20, 52], speed: [0.8, 4.8], along: 0.3, out: 0.55, fan: 1.15, wide: 0.9, up: [0.4, 2], ropes: 0.25, from: 0.1, lasts: 0.04, mist: 4, bits: 1, torn: { as: 'burst', of: [1, 1.6], size: [0.34, 0.75], goes: 0.6 } }, // it bursts, all about
+  stab: { n: [14, 32], speed: [0.7, 3.8], along: -0.3, out: 1, fan: 0.3, wide: 0.3, up: [0.1, 1], ropes: 0.5, from: 0.03, lasts: 0.16, mist: 2, bits: 0.3, torn: { as: 'sheet', of: [1, 1.4], size: [0.24, 0.45], goes: 0.8 } }, // drawn back after the point
+  shot: { n: [10, 20], speed: [1, 4.2], along: -0.6, out: 0.9, fan: 0.45, wide: 0.45, up: [0, 0.9], ropes: 0.1, from: 0.02, lasts: 0.02, mist: 3, bits: 0.3, torn: { as: 'burst', of: [1, 1], size: [0.16, 0.3], goes: 0.5 } }, // the little a round spits back
+  exit: { n: [40, 72], speed: [2.4, 9], along: 1, out: 0.1, fan: 0.34, wide: 0.34, up: [0, 1.2], ropes: 0.3, from: 0.04, lasts: 0.05, mist: 5, bits: 1.4, torn: { as: 'sheet', of: [2, 2.6], size: [0.5, 0.95], goes: 1.8 } }, // and what it drives out before it
+} as const;
+export type BurstHow = keyof typeof BURST;
+export const BURSTS = {
+  kill: 1.5, // so many times as much with the blow that kills
+  spent: 0.45, // and of a body that has long been dead
+  tall: [0.45, 5] as const, // times a man's height between which a body's own tells
+  rope: { size: [0.026, 0.05], stretch: [0.75, 1.3] } as const, // metres across its head; how far its speed draws it out (render/particles.ts `stretch`)
+  drop: { size: [0.016, 0.036], stretch: [0.3, 0.6] } as const,
+  torn: { life: [0.27, 0.4], long: 0.32, drag: 1.6, falls: 2.6 } as const, // seconds of the first splash of it; a sheet's length, so many times its breadth more than one; what the air takes of its speed a second, and m/s² it sinks
+  bright: 1.3, // blood in the air is thinner than what lies in a pool, and the light goes through it: so much brighter
+  holds: 0.25, // and how far a strong light is held back on it: blood stays dark by a full moon, where all about it is pale (light / (1 + this x light))
+  mist: { size: [0.07, 0.13], grow: 2.6, life: [0.1, 0.22], alpha: 0.5, speed: 0.4 } as const,
+  marks: { rope: [0.09, 0.26], drop: [0.03, 0.09], every: 0.8, main: [0.45, 1.4] } as const, // metres across what each leaves where it falls, the share of the small ones that leave any, and the one splash of it all
+  water: { life: 5, wider: 1.8 } as const, // on water it spreads, and is gone in so many seconds
+  bits: { // what is torn off with it: how many, how large (metres), how much of the blood's colour is on them
+    flesh: { n: [2, 6], size: [0.02, 0.045], wet: 0.6 },
+    hide: { n: [3, 8], size: [0.022, 0.05], wet: 0.3 },
+    wet: { n: [3, 8], size: [0.02, 0.045], wet: 0.4 },
+    bone: { n: [5, 13], size: [0.016, 0.042], wet: 0.12 },
+    chitin: { n: [6, 15], size: [0.02, 0.055], wet: 0.15 },
+    dry: { n: [7, 18], size: [0.016, 0.05], wet: 0 },
+    slime: { n: [3, 7], size: [0.035, 0.08], wet: 0.8 },
+  } as const,
+  dust: { share: 0.3, size: [0.14, 0.26], grow: 2.4, life: [0.45, 0.9], alpha: 0.5 } as const, // what is dry gives so many puffs of itself to a drop
+} as const;
+
+/** What a heavy kill tears out (docs/IMPACT.md §3; render/physics/gobbets.ts): lumps of flesh and splinters of bone, which fall, lie and are kicked about. */
+export const GOBBETS = {
+  most: 120, // lying at once; the oldest go first
+  count: { heavy: 11, light: 4, shot: 6 }, // for a man-sized body, the most a killing blow tears out
+  bone: 0.3, // the share of them that is bone
+  size: [0.012, 0.034] as const, // metres (half), a lump
+  shot: 0.6, // ...and so many times that where a round tore it out
+  raw: 1.45, // flesh is paler than the blood on it
+  speed: [0.9, 2.6] as const, // m/s they leave at, the way the blow went
+  up: [0.4, 1.7] as const,
+  lie: 38, // seconds
+  going: 3, // ...and these in which they shrink away
+  smear: 0.17, // metres across what one leaves where it lands
+  ivory: [0.56, 0.5, 0.4] as const, // bone, bloodied
+} as const;
+
 export const GORE_FX = {
   hold: 0.06, // the share of the death move before the cut parts (the blow's own beat)
   land: 0.62, // the share by which the piece has come to rest
@@ -98,12 +165,26 @@ export const GORE_FX = {
   turns: [0.22, 0.32], // turns a severed piece spins through before it lies
   jag: { sever: 0.012, split: 0.09, chip: 0.06 }, // how ragged the line is, a share of the frame
   rim: 1.6, // texels of the wet (or dusty) edge along the cut
-  pools: 96, // the most pools and spatters lying at once (the oldest go first)
+  pools: 4096, // the most pools and spatters lying at once (the oldest go first; 2026-12-28: 640, and now every drop leaves its own)
+  grain: 0.0125, // metres to a texel of blood on the ground or a wall
   poolLife: 75, // seconds a pool lies before it has dried away
   poolGrow: 2.2, // seconds a body's pool takes to spread
-  poolSize: [0.55, 1.2], // metres across a man's pool, the least and the most (a body's size scales it)
+  poolSize: [0.8, 1.7], // metres across a man's pool, the least and the most (a body's size scales it)
   spatterLife: 40,
-  drops: [5, 14], // drops a blow throws, by its weight
-  hurtDrops: [3, 7], // of the investigator's own, when struck
+  walls: 2.6, // metres past the wound at which a wall still takes what flew
+  wallSize: [0.55, 1.35], // metres across what it leaves there
+  cast: [6, 11], // drops a blade throws off its end as it leaves the wound, for a light blow and a heavy one
   gush: 0.7, // seconds the cut spurts from the stump
+  gushes: 3, // strands of it at a time
+} as const;
+
+/** Blood he has stood in, carried on under his boots (2026-12-28; render/bloodSteps.ts). */
+export const BLOOD_STEPS = {
+  least: 0.35, // metres across: what is smaller does not wet a sole
+  wet: 0.6, // the share of its life in which a pool is wet enough to be carried on
+  keeps: 0.78, // of what a sole took up it keeps so much from one print to the next
+  gone: 0.12, // and with less than this it leaves nothing
+  dries: 25, // seconds in which it dries on the sole
+  size: 0.4, // metres from heel to toe (as his print in the snow is: data/bodyTuning.ts STEPS.length)
+  life: 60, // seconds a print lies there
 } as const;

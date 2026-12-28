@@ -34,6 +34,14 @@ export async function open({ resolution = 2, bright = 0.12 } = {}) {
     };
     if (bright) setInterval(() => worldUniforms.uAmbient.value.addScalar(bright), 16);
   }
+  const r = window.pipeline.renderer; // blind but for the frames a picture is taken of: a software renderer's frame is most of a second
+  r.__draw ??= r.render.bind(r);
+  r.render = () => {};
+  window.__see = async (n = 2) => {
+    r.render = r.__draw;
+    await drawn(n);
+    r.render = () => {};
+  };
   window.fxlab.hold(true);
   window.fxlab.skip(2);
   return { foes: [...window.game.ecs.c.model].filter(([, m]) => m.startsWith('creature:')).length };
@@ -112,10 +120,9 @@ export async function row(frames, crop = [0.15, 0.05, 0.7, 0.9], before) {
   const cells = [];
   let at = 0;
   for (const f of frames) {
-    if (f > at) await window.fxlab.advance((f - at) / 60);
-    at = Math.max(at, f);
+    for (; at < f; at++) await window.fxlab.advance(1 / 60); // (one tick to a picture, as the game has it: what falls is stepped by the picture's clock)
     before?.(f);
-    await drawn(2);
+    await window.__see(2);
     cells.push({ picture: grab(crop), word: `+${f}` });
   }
   return cells;
@@ -135,14 +142,35 @@ async function land(actor, move, who) {
 }
 
 /** The investigator strikes a foe. */
-export async function struck({ foe = 'ghoul', variant, weapon = 'cane', move = 'light1', from = 0, dist = 1.5, kill = false, frames = [0, 4, 8, 14, 24, 40], view = {}, crop, cols = 6, zoom = 1, act }) {
-  const id = await set_out({ foe, variant, weapon, from, dist, hp: kill ? 1 : 1e6 });
-  lens(view);
+export async function struck({ foe = 'ghoul', variant, weapon = 'cane', move = 'light1', from = 0, dist = 1.5, kill = false, frames = [0, 4, 8, 14, 24, 40], view = {}, crop, cols = 6, zoom = 1, act, x = 0, z = 0 }) {
+  const id = await set_out({ foe, variant, weapon, from, dist, x, z, hp: kill ? 1 : 1e6 });
+  lens({ ...view, x, z });
   await window.fxlab.advance(0.3);
   if (act) { const { startMove } = await import('/src/systems/actions.ts'); startMove(window.game.ecs.c.actor.get(id), act.move); await window.fxlab.advance(act.frame / 60); }
   const outcome = await land(window.game.player.id, move, id);
   const cells = await row(frames, crop);
   cells[0].word = `${weapon} ${move} ${from}° ${outcome}`;
+  return sheet(cells, cols, zoom);
+}
+
+/** The investigator slays a foe, waits until it has bled, and walks through what it left, `metres` on. */
+export async function walks({ foe = 'cthulhu_cultist', variant, weapon = 'cane', move = 'heavy1', from = 0, metres = 7, pace = 1.7, wait = 9, view = {}, crop, cols = 6, zoom = 1, x = 0, z = 0 }) {
+  const id = await set_out({ foe, variant, weapon, from, x, z, hp: 1 });
+  lens({ side: 60, far: 4.4, up: 3.4, aim: 0, ...view, x, z: z + 1.5 });
+  await land(window.game.player.id, move, id);
+  await window.fxlab.advance(wait);
+  const g = window.game;
+  const me = g.ecs.c.transform.get(g.player.id);
+  set(g.player.id, x + 0.1, z - 2.2, 0);
+  const cells = [];
+  for (let i = 1; i <= 6; i++) {
+    for (let t = 0; t < metres / pace / 6; t += 1 / 60) {
+      me.pos.z += pace / 60;
+      await window.fxlab.advance(1 / 60);
+    }
+    await window.__see(2);
+    cells.push({ picture: grab(crop ?? [0, 0, 1, 1]), word: `${(me.pos.z - z).toFixed(1)} m past it` });
+  }
   return sheet(cells, cols, zoom);
 }
 

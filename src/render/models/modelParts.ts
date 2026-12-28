@@ -85,6 +85,15 @@ export function restWay(mats: Float32Array, bone: number, x: number, y: number, 
   out.z = (mats[o + 2] * x + mats[o + 6] * y + mats[o + 10] * z) / s;
 }
 
+/** The other way about: where a way told in the rest pose points now (`restWay` undone), a unit vector if it was one. */
+export function wayNow(mats: Float32Array, bone: number, way: readonly [number, number, number], out: { x: number; y: number; z: number }): void {
+  const o = bone * 12;
+  const s = Math.hypot(mats[o], mats[o + 4], mats[o + 8]) || 1;
+  out.x = (mats[o] * way[0] + mats[o + 1] * way[1] + mats[o + 2] * way[2]) / s;
+  out.y = (mats[o + 4] * way[0] + mats[o + 5] * way[1] + mats[o + 6] * way[2]) / s;
+  out.z = (mats[o + 8] * way[0] + mats[o + 9] * way[1] + mats[o + 10] * way[2]) / s;
+}
+
 /** Every part's capsules as the bones have them now: two ends and a radius each, in the world (the lab's overlay, ui/fxVolumes.ts). */
 export function capsulesNow(model: CreatureModel, mats: Float32Array, scale: number): Float32Array {
   const all = model.parts.flatMap((p) => p.capsules);

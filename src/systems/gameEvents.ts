@@ -24,6 +24,9 @@ export type HitOutcome =
 export const BANDS = ['lucid', 'uneasy', 'fractured', 'unmoored'] as const;
 export type Band = (typeof BANDS)[number];
 
+/** What a thing that can be broken is made of. */
+export type BreakMatter = 'wood' | 'pottery' | 'glass' | 'wicker';
+
 export interface GameEvents {
   Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean }; // lingering: a pool's or the void's tick
   Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null };
@@ -41,6 +44,8 @@ export interface GameEvents {
   RiteLit: { at: V3; look: string; glow: string; rank: number; of: number }; // one of a rite's lights taken by the flame, in its turn
   RiteFailed: { at: V3; look: string }; // the wrong light: they all go out
   RiteDone: { boss: string; at: V3 }; // every light burns: the way is its own again
+  Cracked: { prop: string; form: string; matter: BreakMatter; at: V3; dir: V3; force: number }; // a thing that can be broken took a blow short of breaking it (docs/IMPACT.md §5): `at` where, `dir` which way, `force` 0..1
+  Broke: { prop: string; form: string; matter: BreakMatter; at: V3; dir: V3; force: number; loot: boolean }; // ...and it came apart; `loot`: it held something
   Swung: { entity: Entity; at: V3; yaw: number }; // a blow's hit window opens (combat.ts; round 51: its flash and its sound)
   BoltLoosed: { bolt?: Entity; owner: Entity; at: V3; vel: V3; fire: boolean; conjured: boolean }; // a bolt leaves its caster (projectiles.ts; round 51: the muzzle's flash)
   BoltLanded: { bolt?: Entity; owner: Entity; faction: 'player' | 'enemy'; at: V3; vel: V3; on: 'body' | 'ground' | 'wall' | 'spent'; radius: number; lob: boolean; fire: boolean; conjured: boolean }; // a bolt's end: it struck, struck the world, or gave out

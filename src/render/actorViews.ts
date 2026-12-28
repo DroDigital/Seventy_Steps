@@ -46,6 +46,9 @@ import { createPoseBlend, type PoseBlend } from './poseBlend';
 import { cower, layStone } from './figureStone';
 import { STONE } from './stoneGaze';
 import { applyHitReact, kickByBlow, newHitReact, stepHitReact, type HitReact } from './hitReact';
+import { answerStruck, legsThrown, newAnswer, type Answer } from './struckAnswer';
+import { createStruckReader, struckOf, type LimbsOf } from './struckRead';
+import { createStruckWounds, type HisBlood } from './struckWounds';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
 import { hangGun, hangWeapon } from './weaponStow';
 import { landing, newLanding, stillToGo, type Landing } from './blowLands';
@@ -79,7 +82,8 @@ interface View {
   gait?: GaitLife; // the investigator's weight as he goes (2026-11-28, gaitLife.ts)
   footing?: Footing; // where his boots stand in the world, and his body over them (2026-12-23, playerFooting.ts)
   landing?: Landing; // the blow he is striking, seen to land (2026-12-24, blowLands.ts)
-  react: HitReact; // round 116: the springs a blow taken sets rocking (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
+  react: HitReact; // round 116: the springs a blow taken sets rocking a person (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
+  struck?: Answer; // the investigator's own: what a blow does to him by where it met him (docs/IMPACT.md §4, struckAnswer.ts)
   swing: Swing;
   cloth: ReturnType<typeof createPlayerCloth>;
   stoneAt: number | null; // when a gaze had them wholly (2026-12-22): from there on nothing of them moves
@@ -117,8 +121,12 @@ function dispose(f: Figure): void {
   for (const m of f.materials) m.dispose();
 }
 
-export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
+/** `limbsOf`: where on its body a creature strikes, as it was last drawn: how a blow on the investigator finds its place (struckRead.ts). `his`: his blood (struckWounds.ts). */
+export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf, his?: HisBlood): ActorViews {
   const views = new Map<Entity, View>();
+  const blows = createStruckReader(g, limbsOf);
+  const taken = struckOf(g);
+  const wounds = createStruckWounds(g);
   const mounts = createMountViews(scene, g);
   const simTime = (): number => g.frame / SIM.hz;
   const tracer = new THREE.Mesh(
@@ -147,7 +155,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const v = views.get(e.target);
     if (v && e.outcome !== 'dodged') v.hitAt = simTime();
     const [from, to] = [g.ecs.c.transform.get(e.attacker), g.ecs.c.transform.get(e.target)];
-    if (v && from && to && !e.lingering) kickByBlow(v.react, from.pos, { ...to.pos, yaw: to.yaw }, e.outcome, e.damage); // (round 116: rocked the way it was struck)
+    if (v && from && to && !e.lingering && !isPilot(g, e.target)) kickByBlow(v.react, from.pos, { ...to.pos, yaw: to.yaw }, e.outcome, e.damage); // (round 116: rocked the way it was struck)
   });
   g.events.on('Shot', ({ shooter, from: body, to }) => {
     if (BEAM_FROM[creatureOf(g, shooter)?.id ?? '']) return; // (a beam that leaves a palm: the straight line from its caster's axis would stand apart from it)
@@ -310,7 +318,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       if (!move) applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
     }
     v.blend.apply(time, inCutscene && stopped, footing && (() => standFast(f, footing)));
-    if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
+    if (f.rig === 'humanoid' && !pilot) (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is out for as long as the fight lasts, its sheath in his other hand or through his belt (playerPose.ts)
       const shown = pilot.weapon === 'cane' && f.held?.drawn ? 'cane_drawn' : pilot.weapon;
       const stow = f.held?.stow; // (put by while he loads the revolver: on his ribs, or in his pocket, weaponStow.ts)
@@ -325,9 +333,21 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y + v.sunk; // the ground his lantern comes down on, or the snow's face (he is down in it): none in a fall or aboard
     if (id === g.player.id) layStone(f, STONE.body, f.root.position.y);
     const halted = !!a && a.hitstop > 0 && !v.landing?.on || set >= 1; // (a blow's stop holds all that hangs of him too, once he has brought it home)
-    if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, halted, foot));
-    else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, halted, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
-    v.cloth?.(time, halted, sheltered, cushion, v.sunk, !!move && !!def?.hit);
+    if (id === g.player.id) cushion = mounts.place(f, time, dt, alpha);
+    else if (pilot) cushion = mounts.mate(f, time, aboard);
+    if (pilot && f.character === 'player') { // a blow taken, by where it met him: over all he does, his boots where they stand
+      const still = v.stoneAt !== null || !!falling || inCutscene;
+      const felt = blows.met(id, f, time);
+      const landed = taken(id, time);
+      for (const s of landed) {
+        wounds.mark(id, f, s, time);
+        his?.burst(id, s, time);
+      }
+      answerStruck((v.struck ??= newAnswer()), f, felt, landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground: groundAbout(g, f.root), snow: v.sunk });
+      wounds.update(id, f, time, his?.drop);
+    }
+    if (pilot) swingLantern(f, v.swing, time, halted, foot); // (a companion's lantern swings as it goes, unlit: the light is the investigator's; round 116: swung from how his belt truly moves)
+    v.cloth?.(time, halted, sheltered, cushion, v.sunk, (!!move && !!def?.hit) || legsThrown(v.struck));
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);
@@ -393,6 +413,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       flame = null;
       muzzle = null;
       swingEdge = null;
+      blows.watch(time);
       for (const [id, v] of views) draw(id, v, alpha, time);
       tracer.visible = time < tracerUntil;
     },

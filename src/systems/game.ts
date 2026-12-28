@@ -33,6 +33,7 @@ import { createStores, type Game, type GameEvents } from './components';
 import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
 import { fallSystem } from './falls';
+import { bargeSystem, breakSystem, registerBreaks } from './breakBlows';
 import { foeLootSystem, registerFoeLoot } from './foeLoot';
 import { demoSystem } from './demo';
 import { fightActionSystem } from './fightActions';
@@ -136,6 +137,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerMounts(g);
   registerDeath(g);
   registerFoeLoot(g); // 2026-12-28: what an ordinary foe leaves, thrown for after its Echoes
+  registerBreaks(g); // 2026-12-28: what flies and bursts, for what a man could break (docs/IMPACT.md)
   registerSanity(g);
   registerHiddenLayer(g);
   registerVariantSwap(g);
@@ -265,6 +267,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   brainSystem(g);
   wanderSystem(g);
   hookSystem(g);
+  bargeSystem(g); // 2026-12-28: what a roll or a charge goes through gives way before it (breakBlows.ts)
   movementSystem(g, dt);
   fallSystem(g);
   fogBlockSystem(g);
@@ -279,6 +282,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   skyStrikeSystem(g); // round 52: a thunderstorm's bolt on the ground, a ring of light before it
   waySystem(g); // round 62: the courts before the open arenas' gates: wards, vents, waves, blight, rites, omens
   dungeonTrapSystem(g); // 2026-11-27: the dungeons' traps: spikes, darts, blades, flames, crushers, boulders, gas, watchers, tides
+  breakSystem(g); // 2026-12-28: what this step's blows, shots, bursts and fires do to what a man could break (docs/IMPACT.md)
   discoverySystem(g); // round 63: a house seen, a page read, a vigil kept, a gate given
   vitalsSystem(g, dt);
   sanitySystem(g, dt);

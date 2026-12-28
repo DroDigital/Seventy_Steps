@@ -9,6 +9,7 @@ import type { V3 } from '../core/geom';
 import { STEPS } from '../data/bodyTuning';
 import type { Game } from '../systems/components';
 import { groundAt } from '../world/groundKind';
+import { bleedsNow } from './blood';
 import { tumblePuffs } from './footPuffs';
 import { hasBody } from './fromBody';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
@@ -59,7 +60,7 @@ export function createCombatFx(g: Game, fx: Particles, muzzle: () => V3 | null =
     const wound = woundPoint(g, e.target, e.attacker, 0.3);
     if (!wound) return;
     const { at, dx, dz } = wound;
-    if (e.outcome !== 'dodged' && e.damage > 0) {
+    if (e.outcome !== 'dodged' && e.damage > 0 && !bleedsNow(g, e.target)) { // (what bleeds: blood.ts)
       const flesh = e.target === g.player.id ? BLOOD : ICHOR;
       spray(at, dx, dz, e.outcome === 'riposte' || e.outcome === 'kill' ? 22 : 10, flesh, 2.2);
     }

@@ -21,12 +21,13 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (130 of them: world 70, creatures 48, render 4, story 3, ui 3, assets 2). A rule
-   names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
+   name. The rules are in `tools/demo/rules/` (382 of them on 2026-12-28, most of them the
+   world's and the creatures'). A rule names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule.
 3. **Tree shaking.** In the demo, a module of `src/` that nothing the demo reaches uses is dropped, except the entry points
-   `main.ts` and `boot.ts` (`DEMO_BUILD` in `tools/demo/config.ts`). There are no sourcemaps: a map names every module.
+   `main.ts` and `boot.ts` (`DEMO_BUILD` in `tools/demo/config.ts`). There are no sourcemaps: a map names every module. A file of the
+   build's own bears no word the demo lacks either: the physics library's chunk is called `physics` there, since a rapier is one of the swords.
 4. **Files.** `public/` is not copied. `demoShip` (`tools/demo/assets.ts`) names what ships: the interface's fonts and the
    title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index

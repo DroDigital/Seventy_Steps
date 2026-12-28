@@ -68,6 +68,7 @@ export interface SetLook {
   wax?: boolean; // a figure of wax: its stone, bone, cloth and wood drawn as wax (round 79)
   glow?: Glow; // a built piece's glow
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
+  whole?: true; // nothing breaks it, though its like would break (world/breakables.ts): a jar of lead, a thing its tale needs (2026-12-28)
   boxed?: boolean; // a secret's piece (2026-12-25): the world holds the model's own boxes, so an arch is walked through and a tree is its trunk (`worldColliders`)
   hue?: FireHue; // the colour its fire burns in, where that is not fire's own (render/flameRamp.ts)
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)

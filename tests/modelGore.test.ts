@@ -205,6 +205,31 @@ describe('a model as a body that is struck and cut', () => {
     }
   });
 
+  it('with the blood turned off a body still answers a blow, and the slain are still thrown by it; no wound is left', () => {
+    const m = cuttable.get('ghoul')!;
+    const n = m.bones.length;
+    const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
+    const rows = new Float32Array((SKIN_HEADER + n * (swells(m) ? 4 : 2)) * 4);
+    boneMatrices(m, pose, { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, scratch, mats, 0);
+    const c = m.parts[partFor(m, 'chest')].capsules[0];
+    const at = { x: 0, y: 0, z: 0 };
+    pointOn(mats, 0, c[0], [c[1], c[2], c[3]], at);
+    const seen: string[] = [];
+    const falls = { struck: (): void => { seen.push('thrown'); }, takes: () => true, cut: (): boolean => (seen.push('cut'), true) };
+    GORE_SETTING.on = false;
+    try {
+      const gore = createModelGore(fakeGame, undefined, () => true);
+      const body = gore.body(9, m);
+      body.blows.push({ kind: 'cut', points: [at.x, at.y, at.z], dx: 0, dy: 0, dz: -1, ax: 0, az: 1, heavy: true, cuts: true, kill: true, weight: 1 });
+      gore.settle(body, { id: 9, model: m, skin: 'base', key: 'ghoul', mats, scale: 1, rows, o: 0, time: 1, dissolve: 0, falls, jolt: () => seen.push('jolt') });
+      expect(seen).toEqual(['jolt', 'thrown']);
+      expect([...body.wounds].every((v) => v === 0)).toBe(true);
+      expect(body.blows).toHaveLength(0);
+    } finally {
+      GORE_SETTING.on = true;
+    }
+  });
+
   /** A body of this model stood at (5, 5), its least part cut off by a blade along +x: a step of the piece, and its row. */
   const cut = (id: string) => {
     const m = cuttable.get(id)!;
@@ -303,6 +328,6 @@ describe('what a landed blow was', () => {
     for (let f = 0; f < 60 && hits.length < 3; f++) steps(g, 1);
     expect(hits.map((h) => h.outcome)).toEqual(['hit', 'interrupted', 'riposte']);
     expect(hits[2].attacker).toBe(player);
-    expect(body.blows.slice(1).map((b) => [b.kind, b.cuts])).toEqual([['cut', true]]);
+    expect(body.blows.slice(1).map((b) => [b.kind, b.cuts])).toEqual([['shot', false], ['cut', true]]); // (2026-12-28: the shot that breaks a wind-up opens a wound too; until then it left no mark)
   });
 });

@@ -1,6 +1,7 @@
 /**
  * The weight of the investigator's blows, seen (playtest round 20; render only). Where a blow lands
- * on flesh a flare bursts at the wound and streaks of sparks are flung on along the swing, more and
+ * on what has no blood to show it (a wraith, a light; or any of them, with the Gore setting off:
+ * 2026-12-28) a flare bursts at the wound and streaks of sparks are flung on along the swing, more and
  * faster the harder the blow (audio/impact.ts weighs it); a heavy one flings clots of ichor, and a
  * killing blow or a riposte sends a ring of light out from the wound. The camera is punched a little
  * toward the blow and shaken, easing back within a fifth of a second (the Screen shake setting
@@ -11,6 +12,7 @@ import type * as THREE from 'three';
 import { IMPACT } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { blowWeight, landedBlow, LANDS } from './audio/impact';
+import { bleedsNow } from './blood';
 import { matterOf } from './creatureMatter';
 import { FEEL } from './feel';
 import { BASE, mixRgb, type Rgb } from './palette';
@@ -69,7 +71,7 @@ export function createImpactFx(g: Game, fx: Particles): ImpactFx {
     if (!wound) return;
     const d = { x: wound.dx, z: wound.dz };
     const w = blowWeight(landed);
-    burst(wound.at, d, w, landed.outcome === 'kill' || landed.outcome === 'riposte', matterOf(g, e.target));
+    if (!bleedsNow(g, e.target)) burst(wound.at, d, w, landed.outcome === 'kill' || landed.outcome === 'riposte', matterOf(g, e.target)); // (what bleeds shows the blow by its blood: blood.ts)
     [weight, dir, pending] = [Math.max(weight * 0.5, w), d, true];
   });
 

@@ -124,7 +124,7 @@ function purseOf(g: Game, id: LootId, by: Entity): Pilot {
 const takes = (g: Game, id: LootId, by: Entity): boolean => !isSupply(id) || space(g, purseOf(g, id, by), id) > 0;
 
 /** Room for another of a supply: in the investigator's pocket and, of what it carries for itself, in a standing companion's, less what already lies about waiting for them. */
-function roomFor(g: Game, id: SupplyId): boolean {
+export function roomFor(g: Game, id: SupplyId): boolean {
   const pockets = ownPocket(id) ? standingPilots(g).map((e) => pilotOf(g, e)!) : [host(g)];
   let room = pockets.reduce((sum, p) => sum + space(g, p, id), 0);
   for (const l of g.ecs.c.loot.values()) if (l.id === id) room -= l.n;
@@ -214,9 +214,9 @@ export function restingPlace(g: Game, at: V3, radius: number, rng: Rng): V3 {
   return about(at, radius, [near + rng() * (far - near), near, 0.25]) ?? about(me, PLAYER.radius, [0.5, 0.9]) ?? { ...me };
 }
 
-/** Leaves a thing by a body at `at`: it is thrown from `from` after `delay` frames and lands where there is room. */
-export function leaveLoot(g: Game, d: Drawn, at: V3, o: { from?: V3; radius?: number; delay?: number } = {}): Entity {
-  const rng = rngOf(g);
+/** Leaves a thing by a body at `at`: it is thrown from `from` after `delay` frames and lands where there is room. `rng`: dice of the caller's own (what a broken thing held, breakLoot.ts), so that the foes' are thrown as they were. */
+export function leaveLoot(g: Game, d: Drawn, at: V3, o: { from?: V3; radius?: number; delay?: number; rng?: Rng } = {}): Entity {
+  const rng = o.rng ?? rngOf(g);
   const p = restingPlace(g, at, o.radius ?? 0.4, rng);
   const born = g.frame + (o.delay ?? 0);
   return place(g, p, { id: d.id, n: d.n, worth: d.worth, from: o.from ?? { ...at, y: at.y + 1 }, born, land: born + flightOf(d.id) }, rng() * Math.PI * 2);

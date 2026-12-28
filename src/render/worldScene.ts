@@ -31,6 +31,7 @@ import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
 import { createWaterMap } from './waterMap';
 import { streamCulling } from './streamCulling';
+import { thingGone, thingStood } from './breaks/drawnThings';
 
 export interface WorldScene {
   scene: THREE.Scene;
@@ -100,11 +101,13 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
     list.push(m);
     culling.add(m);
     scene.add(m);
+    thingStood(m);
   };
   const drop = (list: readonly THREE.Mesh[]): void => {
     for (const m of list) {
       scene.remove(m);
       culling.remove(m);
+      thingGone(m);
       debrisSurfaces.delete(m.geometry);
       m.geometry.dispose(); // materials are shared
     }

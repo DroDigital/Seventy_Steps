@@ -1,6 +1,7 @@
 /** The open world's state (spec §3D), kept in the Game (components.ts); absent in the arena. Pure. */
 
 import type { Entity } from '../core/ecs';
+import type { BreakState } from './breakables';
 import type { Explored } from './exploration';
 import type { Tally } from './tally';
 import type { Weather } from './weather';
@@ -36,5 +37,6 @@ export interface Overworld {
   places: Set<string>; // the named places found (places.ts; round 18)
   weather: Weather; // what the sky is doing and how much (weather.ts; round 26; not kept in a save: a load opens on clear skies)
   hurried?: number; // seconds a vigil's place has hurried the night on (vigilCall.ts; round 65; not kept in a save, like the weather)
+  breaks: BreakState; // what has been broken in this journey, and what is started (breakables.ts; 2026-12-28)
   told: Set<string>; // what has been told or shown once, and is not again: a rumour of a horror's fall, a wandering sight, a hint of what a second journey changes (round 26)
 }

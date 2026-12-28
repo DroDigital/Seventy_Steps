@@ -13,7 +13,7 @@ export const STANCE = {
   broken: {
     pieces: [7, 13] as readonly [number, number], // of an ordinary creature, of a horror
     speed: [3.4, 7.2] as readonly [number, number], // m/s
-    size: [0.1, 0.045] as readonly [number, number], // metres, and more to a metre of its height
+    size: [0.06, 0.028] as readonly [number, number], // metres, and more to a metre of its height (2026-12-28: they were as long as a hand, and beside blood that is blood they were paper darts)
     most: 0.42, // metres at most
     life: 0.75, falls: 9, drag: 0.7,
     dust: { to: 0.42, up: 0.1, life: 0.7 }, // shares of its height, seconds: what its feet drag up as it reels

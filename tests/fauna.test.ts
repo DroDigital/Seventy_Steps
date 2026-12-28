@@ -77,6 +77,18 @@ describe('the small lives (round 18: data/fauna.ts, world/haunts.ts, render/crit
     expect(l.seen).toBeLessThan(1); // showing again, over a moment
   });
 
+  it('one whose perch is broken takes wing and never comes back to it (2026-12-28, docs/IMPACT.md §5)', () => {
+    const nest = nestsIn('dunwich').find((n) => n.on && CRITTERS[n.critter].habit === 'perch')!;
+    const l = birth(nest);
+    l.homeless = true;
+    expect(startle(l, { x: nest.x + 1, y: nest.y, z: nest.z })).toBe(true);
+    const away = { x: nest.x + 500, y: nest.y, z: nest.z };
+    const t = run(l, FAUNA.flight + 1, away);
+    expect(l.mode).toBe('gone');
+    run(l, FAUNA.goneFor[1] + 5, away, 1.5, t);
+    expect(l.mode).toBe('gone');
+  });
+
   it('a running investigator startles birds from twice as far; a shot sends them off wherever it is; bats and moths never mind', () => {
     const crow = nestsIn('arkham').find((n) => n.critter === 'crow')!;
     const walker = birth(crow);

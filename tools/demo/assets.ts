@@ -5,7 +5,7 @@
  *   - the menus' views (public/plates) of the Elder Signs the demo keeps, of every mount its page offers (the motor car's row among
  *     them, though the car itself is the full game's), and of what the settings change;
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
- *   - every recorded sound (public/audio) but the motor car's (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's; of the
+ *   - every recorded sound (public/audio) but the motor car's and those of the arms it has not (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's; of the
  *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives';
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
@@ -51,8 +51,8 @@ const MOUNTS = ['mounts/horse.s7m', 'mounts/wagon.s7m'];
 /** The menus' views of the game (src/ui/plates.ts, src/ui/settingViews.ts): the demo's own signs, the mounts offered (src/ui/mounts.ts shows a row of each), and the settings' (all taken on its road). */
 const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${id}.webp`), ...OFFERED_MOUNT_IDS.map((id) => `plates/mount_${id}.webp`), ...listed(join(pub, 'plates'), /^set_\w+\.webp$/).map((f) => `plates/${f}`)];
 
-/** The sounds of what the demo has not (the motor car: tools/mount_sounds.py), which nothing in it asks for. */
-const FULL_SOUNDS = /^(car_|ride_engine)/;
+/** The sounds of what the demo has not (the motor car: tools/mount_sounds.py; the axe, the cutlass and the rapier: src/data/impactSamples.ts), which nothing in it asks for. */
+const FULL_SOUNDS = /^(car_|ride_engine|(?:hit|swing)_(?:axe|cutlass|rapier)\d)/;
 
 /** The title's theme (src/render/audio/music.ts). */
 const TITLE = 'music/subterranean-pulse.mp3';

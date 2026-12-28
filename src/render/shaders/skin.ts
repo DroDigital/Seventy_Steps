@@ -10,7 +10,8 @@
  * quaternion, then where it carries the model's origin, from the body's place, and the body's size. A vertex's bones are blended
  * as dual quaternions (`uSkinDual` of the way: a folded elbow keeps its girth, where matrices blended half and half draw it at
  * the cosine of half the fold), the rest as the matrices would be.
- *   state 0: how lit of itself (a blow's flash), how far dithered away (1 - opacity), how far gone texel by texel, how far it slips
+ *   state 0: how lit of itself (a blow's flash), how far dithered away (1 - opacity), how far gone texel by texel, how far it slips (below
+ *     zero: how far its eyes have gone out, for one that lies dead: render/models/modelFallen.ts)
  *   state 1: its realm tone (render/spriteTone.ts: cos, sin, lift, fill)
  *   state 2: its height in metres, its feet's height in the world, a seed of its own, a texel of the art it was drawn in (metres:
  *     what its slips and its wavering step by, render/models/modelWeather.ts)
@@ -19,12 +20,13 @@
  *     away at: a part cut away is drawn at that joint, so what joined it closes over the stump (render/models/modelSever.ts); a
  *     severed piece is the same mesh with every other part drawn at the joint it was cut from; or, below zero, -1 - how opaque that
  *     part alone is drawn (`skinGhost`: a body never seen whole, render/models/modelShows.ts)
- *   texels 20..25: three wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it
- *   texels 26..29: a soft body's morph weights, four a texel (sixteen at most; four until 2026-12-12: render/models/modelMorphs.ts;
+ *   texels 20..31: six wounds, two texels each: where in the rest pose and how wide; which way the blow went and what made it (its
+ *     fraction, 0 to 0.45: how far the blood of it has run down: render/models/modelBleed.ts)
+ *   texels 32..35: a soft body's morph weights, four a texel (sixteen at most; four until 2026-12-12: render/models/modelMorphs.ts;
  *     0 for a body with none), added before its bones carry the vertex, with the jelly's own quiver laid over its first
  *     (`SOFT_QUIVER`, data/creatureFx.ts), under `SKIN_MORPHS`: the first four from the vertex's own attributes, the rest from a
  *     texture of their offsets (`uMorphs`, under `SKIN_MORPHS_MORE`, the vertex's place in it `aMorphAt`)
- *   texels 30, 31: the light a body carries in a thing of its own: its colour at its brightness and how far its nimbus is up; where it is from the
+ *   texels 36, 37: the light a body carries in a thing of its own: its colour at its brightness and how far its nimbus is up; where it is from the
  *     body's place, and how big (`SKIN_GLEAM`: shaders/gleam.ts, 2026-12-24)
  * A bone whose clip swells it (a track of kind `scale`: tools/creatures/scales.py; under `SKIN_SCALES`) has two texels more: its swell
  * along the rest axes, and where that swell leaves its joint ((1 - swell) x its joint), so the point it carries is swollen about its
@@ -43,9 +45,9 @@ const glf = (n: number): string => n.toFixed(4);
 
 export { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS };
 /** The first texel of a row's morph weights, and how many it holds, four a texel (4 until 2026-12-12); the first four are the vertex's own. */
-export const SKIN_MORPH = { at: 26, most: 16, own: 4 };
+export const SKIN_MORPH = { at: 32, most: 16, own: 4 };
 /** The first of the two texels of a row that tell of the light it carries (shaders/gleam.ts). */
-export const SKIN_GLEAM = 30;
+export const SKIN_GLEAM = 36;
 /** Texels a bone: its turn, its place and size; and with a swell (`SKIN_SCALES`), the swell and where it leaves the joint. */
 export const SKIN_BONE = { plain: 2, swollen: 4 };
 /** The width of a morph texture's rows (`uMorphs`): a vertex's offset of one morph a texel. */
@@ -404,6 +406,12 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       vec4 d = texelFetch(uBones, ivec2(${SKIN_WOUNDS.at + 1} + i * 2, woundRow), 0);
       vec3 r = vRest - w.xyz;
       float far = length(r) / w.w;
+      float ran = d.w < 3.5 ? fract(d.w) / 0.45 : 0.0; // its blood runs down, in threads of their own lengths
+      if (ran > 0.0 && r.y < 0.0) {
+        float column = hash12(floor(vRest.xz / (0.16 * w.w)) + float(i) * 7.0);
+        float reach = (1.0 - smoothstep(0.35, 1.0, length(r.xz) / w.w)) * ran * (0.8 + 5.0 * column * column);
+        col = mix(col, uGore * (0.55 + 0.4 * column) * lightOn, 0.88 * (1.0 - smoothstep(reach - 0.3, reach, -r.y / w.w)) * step(0.05, reach));
+      }
       if (far > 2.2) continue;
 #ifdef SKIN_GLEAM
       if (d.w > 3.5) { // cloth with a light behind it, and the cut closes (shaders/gleam.ts)
@@ -452,7 +460,7 @@ export const SKIN_FRAG_APPLY = /* glsl */ `
       col += uFarGlow * far * (0.4 + 0.6 * max(dot(n, toEye), 0.0)); // its points of light, too small to see, blurred into a glow: most where the eye looks deepest into it
     }
     vec2 markRange = uFarMarks > 0.0 ? vec2(uFarMarks * 0.6, uFarMarks) : uEyeRange;
-    col = mix(col, tex4.rgb * 1.15, tex4.a * (1.0 - smoothstep(markRange.x, markRange.y, seen))); // eyes and marks keep their light in the dark, until too far to pick out
+    col = mix(col, tex4.rgb * 1.15, (1.0 - clamp(-vBody.w, 0.0, 1.0)) * tex4.a * (1.0 - smoothstep(markRange.x, markRange.y, seen))); // eyes and marks keep their light in the dark, until too far to pick out
     if (vBody.z > 0.0) { // dying: it goes texel by texel, a rim of its matter's light about what is going
       vec2 texel = floor(uv * vec2(textureSize(uMap, 0)));
       if (uDeath >= 0.0) { // a horror's own death: its order, its tint and its rim (shaders/deathModel.ts)

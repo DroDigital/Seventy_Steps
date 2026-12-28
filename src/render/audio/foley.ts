@@ -19,6 +19,7 @@ import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import type { Echo } from '../../data/acoustics';
 import { baseOf } from '../../data/bossMoves';
+import { ARM_VOICE, SWING_MIX, type Striker } from '../../data/blowSounds';
 import { ATTACK_SOUNDS, soundOf, type AttackSound, type SoundPick } from '../../data/creatureSounds';
 import { SALTS } from '../../data/salts';
 import { SAMPLE_SETS, setOf, type SampleSetId } from '../../data/samples';
@@ -177,7 +178,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   const bySize = (id: Entity): number => Math.max(0.55, Math.min(1.2, 1.25 - 0.25 * (g.ecs.c.body.get(id)?.radius ?? 0.5)));
   /** One of a creature's sounds for a blow heard at `gain`: its own as it was made, a shared one at `pitch` and `level` (2026-12-25). */
   const playOf = (pick: SoundPick, gain: number, pan: number, pitch: number, level: number): boolean =>
-    drawn(pick, Math.random).some((id) => sampler.play(setOf(id), { gain: gain * (isOwn(id) ? OWN_BLOW : level), pan, pitch: isOwn(id) ? 1 : pitch, lowpass: dullness(gain) }));
+    drawn(pick, Math.random).some((id) => sampler.play(setOf(id), { gain: gain * (isOwn(id) ? OWN_BLOW : level), pan, pitch: isOwn(id) ? 1 : pitch, lowpass: dullness(gain), must: true })); // (`must`: a foe's warning and its blow are heard whatever else sounds)
 
   function moves(place: (at: V3, range: number) => { gain: number; pan: number }): void {
     const { actor, transform, body } = g.ecs.c;
@@ -217,12 +218,15 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
           if (gain > 0) playOf(sound.set, gain, pan, bySize(id) * (sound.pitch ?? 1), sound.gain);
         }
       }
-      if (!def.hit || !reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) continue;
-      if (player) {
+      if (def.hit && player) { // (2026-12-28: the arm's own air, loudest as the blow lands, the older whoosh laid low beneath it; that one whole while the arm's has not loaded)
+        const arm = ARM_VOICE[g.player.weapon as Striker];
         const heavy = a.move.startsWith('heavy') || def.hit.poise >= 30;
-        play(heavy ? 'swingHeavy' : 'swingLight');
+        const own = sampler.buffer(`sfx/${SAMPLE_SETS[arm.swing].files[0]}`) !== null;
+        if (own && reached(Math.max(0, def.hit.window[0] - arm.lead), a.frame, prev)) play(arm.swing, heavy ? SWING_MIX.heavy : SWING_MIX.light, 0, SWING_MIX.pitch[heavy ? 1 : 0]);
+        if (reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) play(heavy ? 'swingHeavy' : 'swingLight', own ? SWING_MIX.under : 1);
         continue;
       }
+      if (!def.hit || !reached(Math.max(0, def.hit.window[0] - SWING_LEAD), a.frame, prev)) continue;
       const at = transform.get(id)?.pos;
       if (!at) continue;
       const { gain, pan } = place(at, SWING_RANGE);

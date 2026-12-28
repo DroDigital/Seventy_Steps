@@ -73,8 +73,16 @@ A line for each thing at the right, above the Insight and the Echoes: its sign, 
 again within its time adds to its line. The middle of the screen stays the fight's (a parry, a guard broken), except for a star-stone or a
 shard, which also say what they are for. The Bestiary says what each beast has been known to leave, once it is known; the Field Guide has a page.
 
+## Out of what breaks
+
+Half of all that can be broken holds one of the common things above (2026-12-28; `docs/IMPACT.md` §5, `src/data/breakables.ts` `BREAK_FORMS`), by dice
+of its own: each thing's are settled by where it stands and by the journey, so that a save read again finds the same in it. What is in it is what one would look
+for there: cartridges and oil in a packing-case, a hoard in a jar, a chemist's salts in his glass, trinkets in a coffin. Never a star-stone or a shard, and no purse
+of a foe's is touched. What the pockets have no room for is gold instead, for half of its worth. All 1319 of them together hold, on a first journey, gold and
+rubies for some 8750 Echoes, 221 times cartridges, 68 oil, 40 potash, 36 copper, 33 verdigris, 29 laudanum, 29 reagent and 3 leaves.
+
 ## Checked by
 
 `tests/foeLoot.test.ts` (both rolls against their tables over many kills, the exclusions, the full pockets, the stream that is its own, where
 things come to rest, the save), `tests/foeLootFigures.test.ts` (the models, and that nothing jumps or stands stiff as it is thrown),
-`tests/lootFeed.test.ts` (the list), and the pictures of `tools/loot_shots.mjs` and of `tools/hud_shots.mjs loot lootSalts`.
+`tests/lootFeed.test.ts` (the list), `tests/breakables.test.ts` (the half, over all that breaks, and what may be in it), and the pictures of `tools/loot_shots.mjs` and of `tools/hud_shots.mjs loot lootSalts`.

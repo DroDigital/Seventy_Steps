@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { SAMPLE_SETS } from '../src/data/samples';
 import { IMPACT } from '../src/data/tuning';
 import { blowWeight, impactLayers, landedBlow, LANDS, type Landed } from '../src/render/audio/impact';
+import { GORE_SETTING } from '../src/render/blood';
 import { createImpactFx } from '../src/render/impactFx';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { startMove } from '../src/systems/actions';
 import { strike, type Blow } from '../src/systems/combat';
+import { createGame } from '../src/systems/game';
 import { place, scriptedGame } from './helpers';
 
 const blow = (o: Partial<Landed> = {}): Landed => ({ outcome: 'hit', damage: 25, heavy: false, chop: false, size: 0.5, great: false, ...o });
@@ -111,6 +113,26 @@ describe('the blow seen (round 20: render/impactFx.ts)', () => {
     return { g, fx, impact };
   };
   const camera = () => ({ position: { x: 0, y: 1.6, z: -3 } });
+
+  it('on what bleeds, its blood shows it (2026-12-28: render/blood.ts) and nothing glows; the camera is punched all the same', () => {
+    const g = createGame({ creature: 'deep_one' });
+    const foe = [...g.ecs.c.actor.keys()].find((id) => id !== g.player.id && g.ecs.c.model.get(id) === 'creature:deep_one')!;
+    place(g, g.player.id, 0, 0, 0);
+    place(g, foe, 0, 1.4, Math.PI);
+    const fx = counting();
+    const impact = createImpactFx(g, fx);
+    g.events.emit('Hit', { attacker: g.player.id, target: foe, outcome: 'kill', damage: 60 });
+    expect(fx.made).toEqual([]);
+    const c = camera();
+    impact.update(c as never, 10);
+    c.position.z = -3;
+    impact.update(c as never, 10.05);
+    expect(c.position.z).toBeGreaterThan(-3 + 0.02);
+    GORE_SETTING.on = false; // ...and with the Gore setting off, as it was
+    g.events.emit('Hit', { attacker: g.player.id, target: foe, outcome: 'kill', damage: 60 });
+    GORE_SETTING.on = true;
+    expect(fx.made.length).toBeGreaterThan(10);
+  });
 
   it('a landed blow flares and throws sparks along the swing; a kill sends a ring; a guarded one nothing', () => {
     const cut = landOn({ outcome: 'hit', damage: 20 });

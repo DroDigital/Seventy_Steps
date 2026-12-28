@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { GORE_FX } from '../data/gore';
+import { BLOOD_STEPS, GORE_FX } from '../data/gore';
 import { LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL } from './shaders/common';
 import { SHADOW_GLSL } from './shaders/shadow';
 import type { Rgb } from './palette';
@@ -19,8 +19,12 @@ export interface BloodMark {
   size: number;
   color: Rgb;
   wet: boolean;
-  /** 0 a pool, 1 a spatter thrown the way of `yaw`, 2 a ring spreading on water (round 113: render/bodyWeather.ts). */
-  kind: 0 | 1 | 2;
+  /** 0 a pool, 1 a spatter thrown the way of `yaw`, 2 a ring spreading on water (round 113: render/bodyWeather.ts), 3 the print of a bloody boot that went that way (2026-12-28: render/bloodSteps.ts). */
+  kind: 0 | 1 | 2 | 3;
+  /** Of a boot's print: how much blood was on the sole (0..1), of the right boot; of the left, less than nothing by as much. */
+  sole?: number;
+  /** The surface it lies on, if not the ground: a wall's face, on which a spatter runs down (2026-12-28; needs `y`). */
+  normal?: { x: number; y: number; z: number };
   /** The height it lies at, if not the ground's (the sea's surface for a ring). */
   y?: number;
   yaw: number;
@@ -32,6 +36,8 @@ export interface BloodMark {
 export interface BloodPools {
   lay(m: BloodMark, time: number): void;
   update(time: number): void;
+  /** The blood that lies wet at (x, z), wide enough to be carried on under a boot: its colour, and how fresh it is (0..1). */
+  wetAt(x: number, z: number, time: number): { color: Rgb; fresh: number } | null;
   /** Takes away the blood already laid (spatter and pools), not the rings on the water: the Gore setting was turned off (round 113). */
   clearBlood(): void;
   readonly count: number;
@@ -40,8 +46,8 @@ export interface BloodPools {
 
 const VERT = /* glsl */ `
 uniform float uTime;
-attribute vec4 aMark; // born, grow seconds, life seconds, a seed
-attribute vec4 aLook; // rgb, wet (1) + spatter (2) or ring (4)
+attribute vec4 aMark; // born, grow seconds, life seconds, a seed (of a boot's print: how full the sole was, and which)
+attribute vec4 aLook; // rgb, wet (1) + spatter (2), ring (4), a wall's (8) or a boot's (16)
 varying vec2 vQ;
 varying vec4 vLook;
 varying vec3 vWorld;
@@ -49,6 +55,7 @@ varying vec3 vNormal;
 varying float vAge; // 0..1 of its life
 varying float vSpread; // 0..1 of its size
 varying float vSeed;
+varying float vGrain; // texels to half its breadth
 varying float vFog;
 uniform float uFogNear;
 uniform float uFogFar;
@@ -61,8 +68,10 @@ void main() {
   float age = uTime - aMark.x;
   vAge = clamp(age / max(aMark.z, 0.01), 0.0, 1.0);
   float g = clamp(age / max(aMark.y, 0.01), 0.0, 1.0);
-  vSpread = 1.0 - (1.0 - g) * (1.0 - g);
+  bool ring = aLook.w > 3.5 && aLook.w < 7.5;
+  vSpread = 1.0 - (1.0 - g) * (1.0 - g) * (ring ? 1.0 : 1.0 - g); // (blood runs out fast at first, and creeps on)
   vSeed = aMark.w;
+  vGrain = max(3.0, length(instanceMatrix[0].xyz) * 0.5 / ${GORE_FX.grain});
   vec4 vp = viewMatrix * wp;
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   gl_Position = projectionMatrix * vp;
@@ -84,6 +93,7 @@ varying vec3 vNormal;
 varying float vAge;
 varying float vSpread;
 varying float vSeed;
+varying float vGrain;
 varying float vFog;
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
@@ -94,30 +104,81 @@ float bayer4(vec2 p) {
   ivec2 q = ivec2(mod(p, 4.0));
   return (m[q.x + q.y * 4] + 0.5) / 16.0;
 }
-/** How much of the mark is at q (-1..1 across): a ragged pool, or a spatter (a streak and its flung drops, thrown toward +x). */
-float markAt(vec2 q, bool spatter) {
-  q = floor(q * 14.0) / 14.0; // by coarse texels, as the world's own ground is drawn
-  float a = atan(q.y, q.x);
-  if (!spatter) {
-    float r = vSpread * (0.6 + 0.28 * vnoise(vec2(cos(a), sin(a)) * 1.7 + vSeed * 9.0) + 0.1 * vnoise(vec2(a * 3.0, vSeed)));
-    return step(length(q), r);
+/** How thick the blood lies at q (-1..1 across; 0: none): a pool, a spatter flung toward +x, or a burst on a wall with its runs going down. */
+float markAt(vec2 q, bool spatter, bool wall) {
+  q = (floor(q * vGrain) + 0.5) / vGrain; // by texels of one size in the world, as its own ground is drawn, however large the mark
+  if (wall) { // it struck a wall: a burst, thinner outward, and from its larger drops a run going down, slower and slower
+    vec2 o = q - vec2(0.0, 0.3);
+    float m = 1.0 - length(o * vec2(1.0, 1.2)) / (0.17 + 0.2 * vnoise(vec2(atan(o.y, o.x) * 2.2, vSeed * 17.0)));
+    float ran = 1.0 - exp(-vAge * 26.0);
+    for (int i = 0; i < 22; i++) {
+      float k = float(i) + vSeed * 31.0;
+      float a = 6.2832 * hash12(vec2(k, 4.0));
+      float d = 0.12 + 0.62 * hash12(vec2(k, 5.0));
+      vec2 way = vec2(cos(a), sin(a) * 0.72);
+      vec2 p = o - way * d;
+      float along = dot(p, way); // each drawn out the way it flew
+      float r = mix(0.12, 0.03, d) * (0.6 + 0.8 * hash12(vec2(k, 6.0)));
+      m = max(m, 1.0 - length(vec2(along / (1.0 + 1.6 * d), length(p - way * along))) / r);
+      float runs = max(0.0, r - 0.045) * 11.0 * (0.5 + hash12(vec2(k, 7.0))) * ran;
+      vec2 c = way * d + vec2(0.0, 0.3);
+      if (runs > 0.05) m = max(m, 0.7 * step(abs(q.x - c.x), 0.022) * step(q.y, c.y) * step(c.y - runs, q.y));
+    }
+    float own = 1.05 * (0.4 + 0.6 * hash12(vec2(vSeed, 8.0))) * ran;
+    m = max(m, 0.8 * step(abs(q.x - 0.07), 0.03) * step(q.y, 0.3) * step(0.3 - own, q.y));
+    return max(m, 0.7 * step(abs(q.x + 0.12), 0.022) * step(q.y, 0.3) * step(0.3 - own * 0.6, q.y));
   }
-  float m = step(length(q * vec2(1.6, 2.6) + vec2(0.35, 0.0)), 0.45 * vSpread + 0.1);
-  for (int i = 0; i < 6; i++) {
+  if (!spatter) {
+    float a = atan(q.y, q.x);
+    vec2 round_ = vec2(cos(a), sin(a));
+    float small = 1.0 - smoothstep(5.0, 14.0, vGrain); // a drop's own spot is round, with a tooth or two; what runs together takes the ground's shape
+    float r = vSpread * mix(0.52 + 0.3 * vnoise(round_ * 1.7 + vSeed * 9.0) + 0.14 * vnoise(round_ * 5.0 + vSeed * 23.0), 0.62 + 0.22 * vnoise(round_ * 2.6 + vSeed * 9.0), small);
+    float m = 1.0 - length(q) / max(r, 0.01);
+    for (int i = 0; i < 5; i++) { // a few drops about it
+      float k = float(i) + vSeed * 19.0;
+      float t = 6.2832 * hash12(vec2(k, 1.0));
+      m = max(m, 1.0 - length(q - vec2(cos(t), sin(t)) * (0.78 + 0.16 * hash12(vec2(k, 2.0))) * vSpread) / (0.06 * hash12(vec2(k, 3.0)) + 0.015));
+    }
+    return m;
+  }
+  vec2 o = q + vec2(0.45, 0.0);
+  float m = 1.0 - length(o * vec2(1.0, 1.9)) / (0.2 * vSpread + 0.14 * vnoise(vec2(atan(o.y, o.x) * 1.6, vSeed * 11.0)));
+  for (int i = 0; i < 20; i++) { // the drops, the further out the finer and the longer drawn
     float k = float(i) + vSeed * 13.0;
-    vec2 c = vec2(-0.1 + 0.18 * float(i) * (0.8 + 0.4 * hash12(vec2(k, 1.0))), (hash12(vec2(k, 2.0)) - 0.5) * (0.25 + 0.12 * float(i)));
-    m = max(m, step(length(q - c * vSpread), 0.09 * (1.0 - 0.1 * float(i)) * (0.6 + 0.5 * hash12(vec2(k, 3.0)))));
+    float d = 0.1 + 1.3 * pow(hash12(vec2(k, 1.0)), 1.3);
+    float t = (hash12(vec2(k, 2.0)) - 0.5) * 0.95;
+    vec2 way = vec2(cos(t), sin(t));
+    vec2 p = o - way * d * vSpread;
+    float along = dot(p, way);
+    float r = mix(0.1, 0.028, clamp(d, 0.0, 1.0)) * (0.5 + 0.8 * hash12(vec2(k, 3.0)));
+    m = max(m, 1.0 - length(vec2(along / (1.0 + 2.6 * d), dot(p, vec2(-way.y, way.x)))) / r);
   }
   return m;
 }
+float inside(vec2 p, vec2 c, vec2 r) { return 1.0 - length((p - c) / r); }
+/** A boot's sole, its toe toward +x, as much of it as there was blood to give: heel and ball first, and in the end only where it presses hardest. */
+float soleAt(vec2 q) {
+  q = (floor(q * vGrain) + 0.5) / vGrain;
+  float full = abs(vSeed);
+  vec2 p = vec2(q.y * 2.2 * sign(vSeed), q.x); // (the inner side of either boot at +x)
+  float sole = max(max(inside(p, vec2(0.0, -0.6), vec2(0.42, 0.36)), inside(p, vec2(0.05, 0.24), vec2(0.5, 0.74))), inside(p, vec2(-0.12, -0.2), vec2(0.24, 0.3)));
+  float worn = 0.6 * vnoise(q * 5.0 + full * 97.0) + 0.4 * vnoise(q * 11.0 + full * 41.0) + 0.12 * inside(p, vec2(0.0, 0.36), vec2(0.5, 0.4));
+  return min(sole * 3.0, (worn - mix(0.66, 0.18, full)) * 2.2);
+}
 void main() {
-  bool ring = vLook.w > 3.5;
-  bool spatter = !ring && vLook.w > 1.5;
+  bool sole = vLook.w > 15.5;
+  bool wall = !sole && vLook.w > 7.5;
+  bool ring = !sole && !wall && vLook.w > 3.5;
+  bool spatter = !sole && !ring && !wall && vLook.w > 1.5;
   float wet = mod(vLook.w, 2.0);
+  float thick = 1.0;
   if (ring) {
     float d = length(floor(vQ * 20.0) / 20.0);
     if (abs(d - 0.9 * vSpread) > 0.06 + 0.04 * (1.0 - vAge)) discard;
-  } else if (markAt(vQ, spatter) < 0.5) discard;
+  } else {
+    thick = sole ? soleAt(vQ) : markAt(vQ, spatter, wall);
+    if (thick <= 0.0) discard;
+  }
   float fade = ring ? 1.0 - vAge : 1.0 - smoothstep(0.55, 1.0, vAge);
   if (fade < bayer4(gl_FragCoord.xy)) discard;
   vec3 n = normalize(vNormal);
@@ -125,11 +186,14 @@ void main() {
   vec3 toLamp = uLanternPos - vWorld;
   float lantern = lanternAt(toLamp) * lanternReaches(vWorld, n);
   vec3 light = uAmbient + uLightColor * moon * max(dot(n, uLightDir), 0.0) + (uLanternColor * lantern + lampLight(vWorld, n, 1.0)) * uCharacterLight;
-  vec3 dried = mix(vLook.rgb, vLook.rgb * 0.55, smoothstep(0.2, 0.8, vAge)); // it darkens as it dries
+  float deep = ring ? 0.0 : smoothstep(0.0, 0.5, thick);
+  vec3 body = vLook.rgb * mix(1.0, 0.4, deep); // thin at its edge, dark where it stands deep
+  vec3 dried = mix(body, body * (0.5 + 0.25 * (1.0 - deep)), smoothstep(0.2, 0.8, vAge)); // it darkens as it dries, its middle the most
   vec3 col = dried * light;
   vec3 eye = normalize(cameraPosition - vWorld);
   vec3 h = normalize(normalize(toLamp) + eye);
-  col += uLanternColor * lantern * pow(max(dot(n, h), 0.0), 36.0) * 0.55 * wet * (1.0 - vAge); // the wet catches the lantern
+  col += uLanternColor * lantern * pow(max(dot(n, h), 0.0), 36.0) * 0.8 * (0.3 + 0.7 * deep) * wet * (1.0 - vAge); // the wet catches the lantern
+  col += uAmbient * 0.22 * deep * wet * (1.0 - vAge) * pow(1.0 - max(dot(n, eye), 0.0), 3.0); // and at a low glance the sky
   col += uLightColor * moon * pow(max(dot(n, normalize(uLightDir + eye)), 0.0), 60.0) * 0.25 * wet * (1.0 - vAge);
   gl_FragColor = vec4(mix(col, uFogColor, vFog * uFogAmount), uMarkCharacters > 0.5 ? 0.75 : 1.0); // (0.75: keeps its colour through the realm's grade, as a creature does)
 }
@@ -162,6 +226,8 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
   let used = 0;
   const m4 = new THREE.Matrix4();
   const up = new THREE.Vector3();
+  const down = new THREE.Vector3();
+  const side = new THREE.Vector3();
   const q = new THREE.Quaternion();
   const turn = new THREE.Quaternion();
   const Y = new THREE.Vector3(0, 1, 0);
@@ -177,22 +243,51 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
       deaths[slot] = time + m.life;
       const e = 0.35 * Math.max(0.3, m.size); // the slope, read over the mark's own breadth
       const y = m.y ?? ground(m.x, m.z);
-      if (m.y !== undefined) up.set(0, 1, 0); // (on water: level)
+      if (m.normal) { // (a wall's: its picture's foot is down)
+        const { x, y: ny, z } = m.normal;
+        up.set(x, ny, z);
+        down.set(0, -1, 0).addScaledVector(up, ny).normalize();
+        side.crossVectors(up, down);
+        m4.makeBasis(side.multiplyScalar(m.size), up, down.multiplyScalar(m.size)).setPosition(m.x + x * LIFT * 0.6, y + ny * LIFT, m.z + z * LIFT * 0.6);
+      } else if (m.y !== undefined) up.set(0, 1, 0); // (on water: level)
       else up.set(ground(m.x - e, m.z) - ground(m.x + e, m.z), 2 * e, ground(m.x, m.z - e) - ground(m.x, m.z + e)).normalize();
-      q.setFromUnitVectors(Y, up).multiply(turn.setFromAxisAngle(Y, m.yaw - Math.PI / 2));
-      m4.compose(new THREE.Vector3(m.x, y + LIFT, m.z), q, new THREE.Vector3(m.size, 1, m.size));
+      if (!m.normal) {
+        q.setFromUnitVectors(Y, up).multiply(turn.setFromAxisAngle(Y, m.yaw - Math.PI / 2));
+        m4.compose(new THREE.Vector3(m.x, y + LIFT, m.z), q, new THREE.Vector3(m.size, 1, m.size));
+      }
       mesh.setMatrixAt(slot, m4);
-      mark.setXYZW(slot, time, m.grow, m.life, Math.random());
-      look.setXYZW(slot, m.color[0], m.color[1], m.color[2], (m.wet ? 1 : 0) + (m.kind === 1 ? 2 : m.kind === 2 ? 4 : 0));
-      mesh.instanceMatrix.needsUpdate = mark.needsUpdate = look.needsUpdate = true;
+      mark.setXYZW(slot, time, m.grow, m.life, m.kind === 3 ? m.sole ?? 1 : Math.random());
+      look.setXYZW(slot, m.color[0], m.color[1], m.color[2], (m.wet ? 1 : 0) + (m.normal ? 8 : [0, 2, 4, 16][m.kind]));
+      for (const a of [mesh.instanceMatrix, mark, look]) { // (only what is new goes to the card: a cut lays a hundred of these, and thousands lie)
+        a.addUpdateRange(slot * a.itemSize, a.itemSize);
+        a.needsUpdate = true;
+      }
       mesh.count = used;
+    },
+    wetAt(x, z, time) {
+      let best: { color: Rgb; fresh: number } | null = null;
+      const at = mesh.instanceMatrix.array;
+      for (let i = 0; i < used; i++) {
+        const w = look.getW(i);
+        if ((w !== 1 && w !== 3) || deaths[i] <= time) continue; // (wet, and lying on the ground)
+        const o = i * 16;
+        const size = Math.hypot(at[o], at[o + 1], at[o + 2]);
+        if (size < BLOOD_STEPS.least) continue;
+        const age = time - mark.getX(i);
+        const spread = 1 - (1 - Math.min(1, age / Math.max(0.01, mark.getY(i)))) ** 3;
+        if (Math.hypot(at[o + 12] - x, at[o + 14] - z) > size * 0.5 * (w === 1 ? 0.7 * spread : 0.35)) continue; // (a pool to its ragged edge, a spatter's heart)
+        const fresh = 1 - age / (mark.getZ(i) * BLOOD_STEPS.wet);
+        if (fresh > (best?.fresh ?? 0)) best = { color: [look.getX(i), look.getY(i), look.getZ(i)], fresh };
+      }
+      return best;
     },
     clearBlood() {
       for (let i = 0; i < used; i++) {
-        if (look.getW(i) >= 4) continue; // kind 2 (a ring on the water) keeps its place
+        if (look.getW(i) >= 4 && look.getW(i) < 8) continue; // kind 2 (a ring on the water) keeps its place
         deaths[i] = 0; // the slot is free again
         mark.setX(i, -1e9); // born long ago: past its life, the shader's fade drops it
       }
+      mark.addUpdateRange(0, used * 4);
       mark.needsUpdate = true;
     },
     update(time) {

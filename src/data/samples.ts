@@ -9,6 +9,7 @@
  */
 
 import { CREATURE_SETS, type CreatureSet, type CreatureSetId } from './creatureSets';
+import { IMPACT_SETS } from './impactSamples';
 import { PLANNED, type PlannedId } from './plannedSounds';
 import type { RoomSoundId } from './roomSounds';
 import type { StingerId } from './sounds';
@@ -27,6 +28,7 @@ const takes = (name: string, n: number): string[] => Array.from({ length: n }, (
 const set = (files: readonly string[], gain: number, pitch?: readonly [number, number]): SampleSet => ({ files, gain, pitch });
 
 export const SAMPLE_SETS = {
+  ...IMPACT_SETS, // hits and blows, falls, breakages and the revolver (2026-12-28)
   // the investigator's arm, and what it meets
   swingLight: set(takes('swish', 4), 0.32, [0.92, 1.12]),
   swingHeavy: set(takes('swing', 4), 0.4, [0.82, 0.98]),
@@ -36,7 +38,6 @@ export const SAMPLE_SETS = {
   parry: set(['parry'], 0.7, [0.97, 1.04]),
   thud: set(takes('thud', 3), 0.75),
   bodyfall: set(takes('bodyfall', 2), 0.7, [0.85, 1]),
-  gunshot: set(takes('gunshot', 2), 1, [0.95, 1.03]),
   roll: set(takes('roll', 2), 0.32),
   hurt: set(takes('hurt', 4), 0.4, [0.96, 1.04]),
   dying: set(['dying'], 0.8, [0.97, 1]),
@@ -437,7 +438,6 @@ export const STINGER_SAMPLES: Partial<Record<StingerId, readonly [SampleSetId, n
   guardBreak: ['thud', 0.5],
   riposte: ['slash', 0.6],
   kill: ['bodyfall', 0.6],
-  shot: ['gunshot', 0.25],
   death: ['dying', 1], // the doom chord stays
   page: ['page', 0],
   lampLit: ['match', 0.4],

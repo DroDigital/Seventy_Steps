@@ -9,6 +9,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | --- | --- | --- |
 | Event stingers | `data/sounds.ts` (`STINGERS`), `render/audio/cues.ts` | recipes: oscillators and noise through filters and envelopes, played by `synth.ts`; some with a recording in front (`data/samples.ts` `STINGER_SAMPLES`) |
 | Recorded sounds | `data/samples.ts`, `public/audio/sfx` | 291 CC0 recordings (55 of them found in round 40 for the doors, hands, mist and acts: `data/plannedSounds.ts`), a few takes to a set, one drawn at random (never the last twice) at a pitch drawn from the set's range |
+| Hits, falls, breakages, the revolver (2026-12-28) | `data/impactSamples.ts` and what reads it (below, "Hits and blows"), `public/audio/sfx` | 332 takes cut from ElevenLabs sound effects, the arms' swishes and the shot's crack made in code, the shot's body and tails built on one CC0 recording |
 | A horror's blows | `render/audio/attackAudio.ts`, `data/plannedSounds.ts` `atk(...)`, `public/audio/sfx/atk_*`, `swipe*` | CC0 recordings by element for a bolt's landing, a burst and a throw; a foe's swing its own whoosh. Caster attacks add no procedural tones or fallback while recordings load. |
 | The standard creatures (2026-12-25) | `data/creatureSounds.ts` (who has what), `data/creatureSets.ts` (generated), `render/audio/creatureVoices.ts`, `public/audio/foes` | ElevenLabs sound effects of each creature's own (its call, its start, its hurts, its death, its effort, its blows, its body), beside the shared recordings that suit it (below) |
 | Rain and a bolt on the ground (round 59) | `render/audio/weatherBed.ts`, `public/audio/amb/rain_*`, `sfx/strike*` | a light rain and a downpour recorded, each read twice and panned apart; four close strikes |
@@ -99,6 +100,69 @@ Asked for: every creature that is not a boss given better sound and more of it, 
 - **The files** are cut, cleaned and levelled by `tools/creature_sounds.py` from `tools/creature_sounds.json`, where each take's prompt, length and day are kept; it also
   writes the credits (`public/audio/foes/CREDITS.md`). Every take is brought to one loudness, so `gain` in the set is what places it in the mix, to where the shared
   sounds for the same thing stood. `tools/audio_levels.py` does not read them.
+
+## Hits and blows (2026-12-28)
+
+Asked: "dramatically improve the sound design in any/every way of hits and blows, also the revolver" (the design: `docs/IMPACT.md` §6). Until now
+a blow was laid from a few shared sets by how hard it was: measured on one creature, the razor, the cutlass and the rapier gave the same
+sound to the last decimal (only the axe had a bite of its own), and a shell was struck as meat is, a little higher or lower by its size. A shot was one recording with no crack in it, everywhere the same.
+
+**A blow is put together from what it was** (`render/audio/blows.ts`, pure; `data/blowSounds.ts`):
+
+- **the crack**, the arm's own (`ARM_VOICE`: cane, axe, razor, cutlass, rapier, the revolver's ball, anything else);
+- **what it did to the matter** (`MATTER_VOICE`, by `matterOf` in `data/impact.ts`): an edge opens it, a stick crushes it; a heavy edge does both; a head has a
+  skull in it, a riposte goes in and comes out again, a last blow has an end of its own by the matter;
+- **the weight behind it**, lower the broader the body, less on a limb;
+- the older recordings (`render/audio/impact.ts`) low beneath, and in its place until the new ones have loaded.
+- **No two alike**: neither of the last two takes of a set comes again, every layer strays in level, rate and instant (`STRAY`), and **each blow falls in one
+  of five ways** (`TURNS`: it cracks on something hard, goes in dull, gives, lands square, slaps along), neither of the last two again. The turns are
+  there because takes laid over one another even out: without them two blows of the cane on flesh were less apart (4 dB, band by band) than the old single recordings (10).
+- **Far off** (`CARRY`, `AIR`): the crack is gone by 19 m from the ear, what it did by 28, the weight by 46, and the air dulls it. The ear is the camera, some five metres behind him.
+- **Several in one swing** (`crowded`): the first whole, the second its crack and its matter, the rest only what is done to them, each a sixtieth of a second later; every last blow is heard.
+- **On a guard** the arm that holds rings by its wood or its steel, with the weight that came through; a parry keeps the old bright ring under the new one, for
+  it says *now*. **A swing that finds only a wall** is heard on it, wood or stone. **The air**: each arm's own swish, begun `lead` frames before its window so that it is loudest as the blow lands.
+
+**The blows he takes** (`struckAudio.ts`, `data/struckSounds.ts`) are heard from inside, by where they landed (`render/struckHim.ts`): a knock on the skull, a thin ringing (−30 dBFS at the
+most) and the world's highs shut for a quarter of a second (`DAZE`: nothing under 1.5 kHz is lost, so a warning is still one); ribs and a short breath; the belly's deepest thud, no
+breath, then one; a cry for the back; cloth and teeth for an arm. An edge opens the cloth. Two blows close together do not begin two cries. If the place is not found within 0.07 s, the old sound is heard.
+
+**What comes down** (`fallAudio.ts`, `data/fallSounds.ts`) is read from the physics' knocks: a body, a limb, a lump, a stave, a shard, glass, iron, each by its weight and
+speed and by the ground (stone hard, boards hollow, earth dull, leaves, water a splash); of a heap the heaviest three at once. The old `bodyfall` is heard only for a foe the physics has not taken up within a third of a second.
+**What breaks**: `Cracked` and `Broke`, by wood, pottery, glass and wicker, and what was in it spilling.
+
+**The revolver** (`gunAudio.ts`, `data/gunSounds.ts`): the hammer drawn, then crack, push, the slap of the iron, and the tail of the place, one of six (`gunPlace`: from the
+space he stands in, the trees about him, the houses near): moor, wood, street, room, cellar, cave. The ball is heard on what it found, as late as it flew and its sound came back;
+stone sends it whining off now and then. Its passing is not heard: a .38's ball is slower than sound and is gone from him before. The reload is on the frames of his hands: the cylinder out, the rod, the empties
+falling on that ground (as many as were fired), each cartridge (as many as he had), the cylinder home. The bed and the music give way under a shot (`DUCK`), the effects never do: a warning is an effect.
+
+**The mix** (`data/impactMix.ts`): the blows have a bus of their own (`BLOW_BUS`): a compressor one blow hardly touches and five lean on, then a soft ceiling, so no pile of them clips or
+presses the last limiter down on everything else. The voices at once went from 24 to 36, and 12 more are kept for blows, shots and a foe's warning (`AUDIO.reserve`).
+
+**Measured** with `tools/impact_ab.mjs` and `.py`: a real game stepped, its own sound on the engine's own graph, rendered offline, the game before beside the game after (loudness K-weighted over a
+sound's first 400 ms, LUFS; the mean of four plays, so a decibel either way is chance). Nobody has heard it: it was chosen and set by level, envelope and spectrogram.
+
+| | Before | After |
+| --- | --- | --- |
+| A light blow on flesh: cane, razor, rapier, cutlass, axe | −23.2 to −23.5, the three blades one sound | −20.8, −21.2, −20.9, −19.0, −18.9 |
+| On chitin | −22.7 to −23.2 | −19.9, −24.1, −23.8, −21.9, −20.4 |
+| On dry flesh | −22.9 to −23.2 | −20.9, −20.7, −20.5, −19.5, −18.5 |
+| Where its middle lies: cane on flesh, chitin, dry flesh | 517, 412, 480 Hz | 388, 747, 1123 Hz |
+| The last blow; a riposte (razor) | −18.6; −14.4, at full scale | −15.0; −13.9, peak −1.1 |
+| Five struck at once by the axe | −15.5, at full scale (−0.0 dBFS) | −16.9, peak −1.8 |
+| A blow 20 m from the ear: level, middle | −33.3, 450 Hz | −32.6, 76 Hz |
+| A swing that meets nothing: cane, axe, razor, cutlass, rapier | −24.6 to −24.8 | −28.5, −26.6, −29.0, −26.8, −29.0: quieter, so a blow stands out over its own swish |
+| The blows he takes, by where | −18.4, all one | −20.5 (an arm) to −15.8 (claws) |
+| A shot: its crack (10 ms, over 2.5 kHz) | −22 to −26 dBFS | −13 to −16 |
+| ...and how far it has fallen after 0.3 s | 0.2 to 0.7 dB, everywhere | a cave 3, moor and cellar 7, street 10, wood 11, room 20 |
+| A shot, moor to cave | −14.3 to −10.2 | −13.8 to −10.8 |
+| A crate, a jar | not heard | −18.6, −23.8 |
+
+- **A warning under five blows**: a sixth foe's stands 3 dB clear of them in half to three quarters of its length and bands (50, 64, 75 %; before 60, 54, 66 %), and the last compressor is pressed 0.4 dB at the most (0.6 before).
+- **How unlike two blows are** (dB, band by band, where either is heard): the two most alike of four are further apart than they were (cane on flesh 5.7, before 3.9; razor 6.4, 3.9; cane on dry flesh 6.7, 2.6). One and the next on
+  the average are closer than they were on flesh (cane 6.5, before 9.9; razor 7.5, 9.7), for the old sets held takes that were another sound altogether, a tonal whoop among them; on chitin as far (9.6, 9.0).
+
+Sources: `tools/impact_sounds.py` (cuts), `tools/swing_sounds.py`, `tools/revolver_sounds.py`; every take in `public/audio/CREDITS.md`. `tests/blowSounds.test.ts`, `tests/struckAudio.test.ts`, `tests/fallAudio.test.ts`,
+`tests/gunAudio.test.ts`. The game has captions for spoken lines only (`ui/captions.ts`), so none of these is captioned. What matters in them is seen and felt without the sound, as it was: a parry by the foe's recoil and the pad, an empty cylinder by its count on the HUD, which flinches, and the pad.
 
 ## Footsteps (round 124)
 
@@ -199,8 +263,8 @@ a blow a good deal, a bell hardly at all. The recorded sets are drawn by take an
 ## Sound and motion
 
 A sound that goes with a motion is made to its length or placed on its frame, and a test says so (`tests/soundSync.test.ts`):
-the hands on their moves' frames (`HAND_FRAMES`), the whoosh before each blow's window and over within its move, the reload's rounds
-before its item frame, a door's swing, the mist's walk, and each act's cues on its own pulse (`TIMING` in `data/actBeats.ts` is read by
+the hands on their moves' frames (`HAND_FRAMES`), the whoosh before each blow's window and over within its move (each arm's own swish loudest as it lands: `tests/blowSounds.test.ts`), the reload's rounds
+on the drawn hand's frames (`tests/gunAudio.test.ts`), a door's swing, the mist's walk, and each act's cues on its own pulse (`TIMING` in `data/actBeats.ts` is read by
 the poses and by the sounds). Change a move or an act's timing and the test says where its sound now lies.
 
 ## Mounts
@@ -347,6 +411,7 @@ creaks' pace and that the recordings are there, measured, credited and not doubl
   kind's), or a voice of its own tale in `DUNGEON_ACCENTS`; an indoor recipe in `data/roomSounds.ts` (`ROOM_MIX` levels it to -30 dBFS:
   `tests/roomSounds.test.ts`); a bed made in code in `render/audio/bedTextures.ts`, named `gen_<id>`, with a `BED_MANNER` row.
 - A recording: see `src/data/plannedSounds.ts` for the planned ones; for any other, a set in `data/samples.ts`, a row in `public/audio/CREDITS.md`
-  (CC0, or made with Suno Sounds with its date and plan), and `python3 tools/audio_levels.py`.
+  (CC0; made with Suno Sounds or ElevenLabs, with its date and plan or prompt; or made in code, naming the tool that makes it), and `python3 tools/audio_levels.py`.
+- A new arm: its row in `ARM_VOICE`; a new matter: one in `MATTER_VOICE` (`data/blowSounds.ts`). `tests/blowSounds.test.ts` holds that no two sound alike.
 - A standard creature's own recording: its takes in `tools/creature_sounds.json`, `python3 -I tools/creature_sounds.py <the downloads>`, and its place in
   `data/creatureSounds.ts` (`tests/creatureSounds.test.ts` wants every one used).
