@@ -81,7 +81,9 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const off = new Float32Array(n * 3); // how far from its place it was a picture ago, to the left and ahead, and turned
   const lets = new Uint8Array(n); // its clip has it off the ground
   const tall = new Float32Array(n).fill(1);
+  const rested = new Float32Array(n).fill(9); // seconds it has stood
   const need = new Float32Array(n);
+  const asked = new Uint8Array(n); // which have been asked whether they can go, and (2) have to wait
   const pace = { left: 0, ahead: 0, yaw: 0 }; // a second, evened
   // of one that is hauled along by its feet: the seconds since each lobe was called on last, those between the last two calls, and those till it goes (never, when it is not called)
   const [since, every, waits] = [new Float32Array(n).fill(9), new Float32Array(n), new Float32Array(n).fill(Infinity)];
@@ -159,6 +161,9 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     way.ahead = goes * (0.5 + lead);
     way.behind = goes * (0.5 - lead);
   };
+
+  /** Seconds lobe `i`, whose `way` is known, is off the ground as it goes by need: no longer than most of the time it will stand. */
+  const swingOf = (i: number): number => clamp(way.speed > 1e-3 ? (CREEP.share * (way.ahead + way.behind)) / way.speed : Infinity, quickest, CREEP.swings * slow * own[i]);
 
   /** Where lobe `i` is to come down, `soon` seconds from now, into `to`. */
   const aim = (i: number, soon: number, pours: Creeping['pours']): void => {
@@ -294,6 +299,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
       for (let i = 0; i < n; i++) {
         up += stands[i] ? 0 : 1;
         need[i] = 0;
+        rested[i] = stands[i] ? rested[i] + dt : 0;
         if (!stands[i] || lets[i]) continue;
         wayOf(i);
         const [x, z] = [place[i * 2] - at[i * 2], place[i * 2 + 1] - at[i * 2 + 1]]; // how far its place has gone from it
@@ -321,20 +327,23 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
       }
       if (whole && drawn > 1) call(); // (left so far behind, it is heaved up by the back alone)
       const most = pours || pulls ? n : Math.max(1, Math.floor((going ? CREEP.off : CREEP.stills) * n));
+      asked.fill(0);
       while (dt > 0 && up < most) {
         let next = -1;
-        for (let i = 0; i < n; i++) {
-          if (need[i] < CREEP.soon || (next >= 0 && need[i] <= need[next])) continue;
-          const [j, k] = [(i + 1) % n, (i + n - 1) % n];
-          if (!pours && need[i] < (pulls ? 1 : 2) && (!stands[j] || !stands[k])) continue;
-          if (!pours && !pulls && Math.max(need[j], need[k]) > Math.max(1, need[i])) continue; // (one beside it waits for another to come down, and is next)
-          if (need[i] < 1 && (!going || Math.max(need[j], need[k]) < CREEP.soon)) continue; // (early only where the next one will have to go as well, and must not at the same time)
-          next = i;
-        }
+        for (let i = 0; i < n; i++) if (!asked[i] && need[i] >= CREEP.soon && (pours || rested[i] >= CREEP.rests * slow) && (next < 0 || need[i] > need[next])) next = i;
         if (next < 0) break;
+        asked[next] = 1;
+        const [a, b] = [(next + 1) % n, (next + n - 1) % n];
+        if (!pours && !(pulls && need[next] >= 1)) { // (never two side by side, however far behind; only a heap is heaved up as one)
+          if (!stands[a] || !stands[b]) {
+            if (need[next] >= 1) asked[next] = 2; // it waits for the one beside it to come down, and goes then...
+            continue;
+          }
+          if (asked[a] === 2 || asked[b] === 2) continue; // ...and not the one on its other side before it
+        }
+        if (need[next] < 1 && (!going || Math.max(need[a], need[b]) < CREEP.soon)) continue; // (early only where the next one will have to go as well, and must not at the same time)
         wayOf(next);
-        const stays = way.speed > 1e-3 ? (way.ahead + way.behind) / way.speed : Infinity;
-        const seconds = pours ? pourFor(way.out, pours) : beats(next) ? Math.max(quickest, HEAVES.share * every[next]) : clamp(CREEP.share * stays, quickest, CREEP.swings * slow * own[next]);
+        const seconds = pours ? pourFor(way.out, pours) : beats(next) ? Math.max(quickest, HEAVES.share * every[next]) : swingOf(next);
         const much = CREEP.low + (1 - CREEP.low) * smooth((way.ahead + way.behind) / (0.5 * way.reach));
         lift(next, seconds, lifts * (pours ? POURS.high : much));
         need[next] = 0;
@@ -347,13 +356,12 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         const t = i * 3;
         let [air, grows] = [0, 1];
         if (!stands[i]) {
+          wayOf(i);
+          if (!pours && !pulls) takes[i] = Math.min(takes[i], swingOf(i)); // (the body has set off, or turns on quicker, since it was let go)
           through[i] = Math.min(1, through[i] + dt / takes[i]);
           const w = through[i];
-          if (w < 0.72) {
-            wayOf(i);
-            aim(i, (1 - w) * takes[i], pours);
-          }
-          const goes = smooth((w - 0.1) / 0.84);
+          if (w < 0.72) aim(i, (1 - w) * takes[i], pours);
+          const goes = smooth((w - CREEP.goes[0]) / (CREEP.goes[1] - CREEP.goes[0]));
           at[i * 2] = from[t] + (to[t] - from[t]) * goes;
           at[i * 2 + 1] = from[t + 1] + (to[t + 1] - from[t + 1]) * goes;
           turn[i] = from[t + 2] + wrap(to[t + 2] - from[t + 2]) * goes;
@@ -469,6 +477,13 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     p.fill(0, t, t + 3);
     Q.fill(0);
     pose.scl.fill(0, t, t + 3);
+    let [most, mean] = [0, 0]; // (it is off the ground from when the first of them is let go until the last of them stands)
+    for (let i = 0; i < n; i++) {
+      const up = high[i] * rises[i];
+      most = Math.max(most, up);
+      mean += up / n;
+    }
+    p[t + 1] = most - mean;
     for (let i = first; i < first + n; i++) {
       const same = q[i * 4] * q[first * 4] + q[i * 4 + 1] * q[first * 4 + 1] + q[i * 4 + 2] * q[first * 4 + 2] + q[i * 4 + 3] * q[first * 4 + 3] < 0 ? -1 : 1;
       for (let c = 0; c < 4; c++) Q[c] += same * q[i * 4 + c];

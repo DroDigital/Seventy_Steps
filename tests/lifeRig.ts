@@ -11,6 +11,7 @@ import { rigOf, type Rig } from '../src/render/models/life/rig';
 import { createStand, placeOn, solveStand } from '../src/render/models/life/stand';
 import type { CreatureModel } from '../src/render/models/modelFormat';
 import { createModelPlayer, type ModelPlayer, type PlayInput } from '../src/render/models/modelPlayer';
+import { tidied } from '../src/render/models/skinStray';
 import { modelOf } from './modelRig';
 
 /** Every model file a great adversary is drawn as, in any of its forms and phases. */
@@ -30,8 +31,17 @@ export interface Living {
 
 const TICK = 1 / 60;
 
+const loaded = new Map<string, CreatureModel>();
+
+/** The model `id` as the game has it once it is loaded: its skin put right, and the foot of a mass given its lobes (skinStray.ts, skinSole.ts). */
+export function loadedOf(id: string): CreatureModel {
+  let model = loaded.get(id);
+  if (!model) loaded.set(id, (model = tidied(modelOf(id))));
+  return model;
+}
+
 export function living(id: string, life = true, seed = 0.3): Living {
-  const model = modelOf(id);
+  const model = loadedOf(id);
   const motion = motionOf(id)!;
   const rig = rigOf(model, motion);
   const player = createModelPlayer(model, life ? createLife(model, motion, model.height, seed) : undefined);

@@ -31,10 +31,12 @@ export const CREEP = {
   swings: 0.24, // seconds a lobe is off the ground...
   quickest: 0.115, // ...and the least
   share: 0.62, // of the time it will stand: no longer than this it is off the ground, unless that is less than the least
+  rests: 0.09, // seconds it stands at the least, whatever the body does over it
   soon: 0.8, // of its stand: from there on it goes before it must, if one beside it will have to go too
   off: 0.4, // of all the lobes: no more are off the ground at once...
   stills: 0.25, // ...and as it goes nowhere, and only sets its foot right
   lift: 0.05, // of the height: how high the middle of a lobe comes off the floor
+  goes: [0.1, 0.86] as const, // of the time it is off the ground: from when to when it goes over it. It is up before that, and comes down on the place where it stays
   sinks: 0.009, // of the height: so far it lies in the ground, by its weight: the flat of its underside, drawn out between two lobes, does not lie on it as a sheet does
   low: 0.6, // and of that, as it only sets its foot right
   peels: 14 * DEG, // how far it is tipped: up off its hinder edge, and down onto it again
