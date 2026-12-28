@@ -1,8 +1,8 @@
 """
 What of the Elder Thing the repository's code makes (docs/creature_models/elder_thing.md):
 - its device: "intricate devices employing unknown principles of energy", "curious weapons of molecular disturbance" (ch. VII): a small prism of dark metal,
-  five-sided as they made all things, with five tapered prongs and a sunk five-sided ring, carried against the front ridge at rest and raised by the two
-  foremost arms for `elder_disturb`;
+  five-sided as they made all things, with five tapered prongs and a sunk five-sided ring, held by the front arm in the hollow its five tendrils leave
+  between them (2026-12-27; it hung before the belly, held by nothing), raised and aimed for `elder_disturb`;
 - the "three-inch wiry cilia of various prismatic colours" its head is covered with (ch. II; 2026-12-27): wires a game's pixel thick, that no generator draws.
 """
 
@@ -14,6 +14,8 @@ from math import cos, radians, sin, tau
 import numpy as np
 
 TRIS = 90  # of the device
+HAND, LARGE = np.array([-0.070, 1.375, 0.660]), 1.15  # where its near end lies in the hand (metres), and how much larger it is than it was drawn
+DRAWN = np.array([0.0, 1.10, 0.45])  # the same end, where it was drawn
 WIRES = (24, 12, 4)  # cilia to a fifth of the crown, at each level of detail
 CILIA = (WIRES[0] * 5 * 10, WIRES[1] * 5 * 4, WIRES[2] * 5 * 4)  # their triangles
 LONG, THICK, SUNK = 0.076, 0.0040, 0.007  # metres: three inches; about half as thick as a pixel of the game is wide from three metres; its root's depth
@@ -66,8 +68,13 @@ def _prong(ang, y0, z0, z1, r_base, r_tip, bone):
     return {'points': P, 'tris': T, 'bones': [bone] * len(P), 'blend': [[] for _ in range(len(P))]}
 
 
+def in_hand(p):
+    """A place on the device as it was drawn -> where it is held."""
+    return HAND + LARGE * (np.asarray(p, float) - DRAWN)
+
+
 def pieces():
-    """The five-sided dark-metallic molecular-disturbance emitter carried on the lower front ridge (`y=1.10, z=0.45..0.72`)."""
+    """The five-sided device of dark metal in the front arm's hand."""
     y0 = 1.10
     out = [
         # Main pentagonal body housing (20 tris)
@@ -77,10 +84,10 @@ def pieces():
         # Central crystalline five-sided focusing core tip (20 tris)
         _pent_prism(0.64, 0.71, 0.026, 0.006, y0, 'emitterTip'),
     ]
-    # Five geometric prongs projecting forward around the focusing ring (5 * 6 = 30 tris -> total 90 tris <= 150)
+    # Five geometric prongs projecting forward around the focusing ring (30 tris)
     for k in range(5):
         out.append(_prong(tau * k / 5.0, y0, 0.58, 0.72, 0.060, 0.040, 'emitterRing'))
-    return out
+    return [{**piece, 'points': in_hand(piece['points'])} for piece in out]
 
 
 @lru_cache(maxsize=1)

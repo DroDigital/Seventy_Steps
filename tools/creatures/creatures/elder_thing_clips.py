@@ -47,12 +47,13 @@ def rad_rot(ang, down=0.0, yaw=0.0, roll=0.0):
     return _q_to_yxz(q)
 
 
-def wing_pose(k, open_share=0.0, flutter=0.0):
-    """All 5 bones of wing `k` (wingRoot, wingMid, wingTip, wingRibA, wingRibB): 0=pleated sleekly in furrow, 1=fanned wide."""
+def wing_pose(k, open_share=0.0, flutter=0.0, up=0.0):
+    """All 5 bones of wing `k` (wingRoot, wingMid, wingTip, wingRibA, wingRibB): 0=pleated sleekly in furrow, 1=fanned wide. `up`: degrees the whole fan is
+    lifted at its root, out of the way of the arms that swing beneath it."""
     ang = ways.FURROWS[k]
     t = float(open_share)
     # Closed (t=0): folded sleekly downward along furrow; Open (t=1): fanned dramatically upward and wide
-    root_d = 20.0 * (1.0 - t) - 14.0 * t + flutter * 3.0
+    root_d = 20.0 * (1.0 - t) - 14.0 * t + flutter * 3.0 - up
     mid_d = 32.0 * (1.0 - t) - 10.0 * t + flutter * 4.0
     tip_d = 36.0 * (1.0 - t) - 8.0 * t + flutter * 5.0
     rib_a = 24.0 * (1.0 - t) - 4.0 * t + flutter * 3.0
@@ -66,10 +67,10 @@ def wing_pose(k, open_share=0.0, flutter=0.0):
     }
 
 
-def wings_all(open_share=0.0, flutter=0.0):
+def wings_all(open_share=0.0, flutter=0.0, up=0.0):
     out = {}
     for k in range(5):
-        out.update(wing_pose(k, open_share, flutter))
+        out.update(wing_pose(k, open_share, flutter, up))
     return out
 
 
@@ -124,9 +125,7 @@ def carried(b, sk=None):
     out.update(wings_all(open_share=0.08))
     out.update(arms_all(down=30.0, branch_down=22.0, tip_down=16.0))
     out.update(feet_all(lift=0.0, stretch=0.0))
-    # Emitter carried cleanly against lower front ridge (well clear of arm0 above and barrel behind)
-    out['emitterBase'] = (0.0, 0.0, 0.0)
-    out['emitter'] = (0.0, 0.0, 0.0)
+    # The front arm holds its device out before the belly, its mouth to the ground
     out.update(arm_pose(0, down=12.0, branch_down=18.0, tip_down=14.0))
     return out
 
@@ -204,7 +203,7 @@ def _stride_clip(name, frames, stride, lift_max, yaw_amp, lean_x, wing_open):
                 fwd_r = cos(ang) * sw
                 fwd_t = -sin(ang) * sw
                 ch.update(foot_pose(k, lift=lift, stride_yaw=yaw_amp * fwd_t, stretch=0.45 * fwd_r))
-                # Crinoid arms trail smoothly with swift motion (keep arm0 clear above the front emitter)
+                # Crinoid arms trail smoothly with swift motion (the front one held higher: its device is in it)
                 d_arm = 12.0 if k == 0 else 34.0
                 ch.update(arm_pose(k, down=d_arm + 4.0 * sin(a + k), branch_down=18.0 + 4.0 * cos(a + k), tip_down=16.0))
                 # Wings stay sleekly folded (lifting slightly more at a run)

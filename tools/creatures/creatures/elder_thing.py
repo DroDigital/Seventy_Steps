@@ -9,7 +9,7 @@ Its device and the cilia of its head are the repository's (elder_thing_parts.py)
 - five branching arms (15): `armStalk0..4` -> `armBranch0..4` -> `armTips0..4`;
 - five folding wings, five bones each (25): `wingRoot0..4`, `wingMid0..4`, `wingTip0..4`, `wingRibA0..4`, `wingRibB0..4`;
 - five legs (20): `footHip0..4` -> `footKnee0..4` -> `footAnkle0..4` -> `footPaddle0..4`;
-- its device (4): `emitterBase`, `emitter`, `emitterRing`, `emitterTip`.
+- its device (4), in the hand of the front arm: `emitterBase`, `emitter`, `emitterRing`, `emitterTip`.
 Its left is +x; it faces +z; metres.
 """
 
@@ -78,11 +78,13 @@ def skeleton() -> Skeleton:
         sk.bone(f'footAnkle{k}', f'footKnee{k}', tuple(ways.pt_cyl(ang, 0.48, 0.16)), tuple(ways.pt_cyl(ang, 0.53, 0.045)))
         sk.bone(f'footPaddle{k}', f'footAnkle{k}', tuple(ways.pt_cyl(ang, 0.53, 0.045)), tuple(ways.pt_cyl(ang, 0.71, 0.015)))
 
-    # Five-sided metallic molecular-disturbance emitter prop (4 bones), carried below arm0 on front ridge so arm0 clears it
-    sk.bone('emitterBase', 'chest', (0.0, 1.18, 0.39), (0.0, 1.10, 0.45), kin=('belly', 'armStalk0'))
-    sk.bone('emitter', 'emitterBase', (0.0, 1.10, 0.45), (0.0, 1.10, 0.59))
-    sk.bone('emitterRing', 'emitter', (0.0, 1.10, 0.59), (0.0, 1.10, 0.65))
-    sk.bone('emitterTip', 'emitter', (0.0, 1.10, 0.59), (0.0, 1.10, 0.72))
+    # Its device (4 bones) in the hand of the front arm, whose tendrils are about it
+    near, ring, far = (tuple(parts.in_hand((0.0, 1.10, z))) for z in (0.45, 0.59, 0.72))
+    hand = ('armTips0', 'armBranch0')
+    sk.bone('emitterBase', 'armTips0', tuple(ways.pt_cyl(0.0, 0.62, 1.41)), near, kin=hand)
+    sk.bone('emitter', 'emitterBase', near, ring, kin=hand)
+    sk.bone('emitterRing', 'emitter', ring, tuple(parts.in_hand((0.0, 1.10, 0.65))), kin=hand)
+    sk.bone('emitterTip', 'emitter', ring, far, kin=hand)
 
     return shells.skin(sk, whole.LAID)
 
@@ -118,16 +120,16 @@ def extras(sk, body_p, body_t):
 ANCHORS = {
     'breathe': ('head', (0.0, 2.24, 0.0)),  # central breathing aperture atop the starfish crown (`elder_pipe`)
     'mouths': ('mouthRing', (0.0, 2.14, 0.24)),  # the ring of red mouths between the points of the star
-    'emitter': ('emitterTip', (0.0, 1.10, 0.72)),  # five-sided molecular-disturbance emitter focus (`elder_disturb`)
+    'emitter': ('emitterTip', tuple(float(round(v, 4)) for v in parts.in_hand((0.0, 1.10, 0.72)))),  # the mouth of its device (`elder_disturb`)
 }
 for _k, _ang in enumerate(ways.RIDGES):
     ANCHORS[f'tendril{_k}'] = (f'armTips{_k}', tuple(float(round(v, 4)) for v in whole.tip(_k)))
     ANCHORS[f'paddle{_k}'] = (f'footPaddle{_k}', tuple(ways.pt_cyl(_ang, 0.68, 0.02)))
 
 STRIKES = {
-    'elder_whip': ('tendril0', 'tendril1', 'tendril4'),
+    'elder_whip': ('tendril4', 'tendril3'),
     'elder_radiate': ('tendril0', 'tendril1', 'tendril2', 'tendril3', 'tendril4'),
-    'elder_stride': ('tendril0', 'tendril1', 'tendril4'),
+    'elder_stride': ('tendril1', 'tendril2'),
     'elder_stride_2': ('paddle0',),
 }
 LOOSES = {'elder_disturb': 'emitter'}
