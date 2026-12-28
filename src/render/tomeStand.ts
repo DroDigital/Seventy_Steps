@@ -11,6 +11,7 @@ import { TOME, TOME_LOOK, type Hue } from '../data/tomeTuning';
 import { box } from './meshKit';
 import { bookPose, gaze, HALF, leafLine, leafTurn, turnRate, type BookPose } from './tomeKit';
 import { trueUv } from './trueUv';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 export interface Book {
@@ -131,7 +132,7 @@ export function buildBook(name: string, at: { x: number; y: number; z: number },
   const geos: THREE.BufferGeometry[] = [];
   const mesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material): THREE.Mesh => {
     geos.push(geo);
-    const m = new THREE.Mesh(geo, mat);
+    const m = casting(new THREE.Mesh(geo, mat));
     parent.add(m);
     return m;
   };

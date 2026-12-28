@@ -8,6 +8,7 @@ import { KEY, STAGE_LIGHTS } from '../src/data/keyLights';
 import { DUNGEON, LANTERN } from '../src/data/tuning';
 import { ANOMALY_HUES, hexToRgb, luma, rgbToHsv } from '../src/render/palette';
 import { beamShare, keysAbout, stageKeys, stageLit, stageShare } from '../src/render/keyLights';
+import { runsPast } from '../src/render/lightShafts';
 import { shapeOf, vaultOf, vaultPieces } from '../src/render/vaults/vaultPieces';
 import { bossStages, stageAbout } from '../src/world/bossStages';
 import { floorRange, kitOfRoom, roomAt, roomPoint } from '../src/world/dungeonKit';
@@ -22,6 +23,22 @@ const reads = (c: readonly [number, number, number]): boolean => {
 const OWN = 'ghatanothoa'; // his hall is lit and drawn by its own hand (render/yaddithGho/)
 const stages = bossStages();
 const halls = stages.filter((s) => s.kind === 'hall' && s.boss !== OWN);
+
+describe('a shaft of light in the air of one', () => {
+  it('runs on past its foot until the whole of it has met a level floor there (2026-12-28: 44 of the 48 ended in the air, their pools cut in two)', () => {
+    const shafts = Object.entries(STAGE_LIGHTS).flatMap(([boss, l]) => (l.shafts ?? []).map((s) => ({ boss, s })));
+    expect(shafts.length).toBeGreaterThan(__DEMO__ ? 5 : 40);
+    for (const { boss, s } of shafts) {
+      const [x, z, y] = [0, 1, 2].map((i) => s.to[i] - s.from[i]);
+      const len = Math.hypot(x, z, y);
+      const past = runsPast(s);
+      const wide = s.ends / 2 + ((s.ends - s.wide) / 2) * (past / len); // half across, at its end
+      const highest = s.to[2] + (y / len) * past + wide * (Math.hypot(x, z) / len); // the top of its last ring
+      expect(highest, `${boss}: ${s.from.join(',')} to ${s.to.join(',')}`).toBeLessThan(s.to[2]);
+      expect(past, boss).toBeLessThan(len);
+    }
+  });
+});
 
 describe('the place a boss is fought in', () => {
   it('has a frame of its own: the way in behind, the far side ahead, as its room\'s', () => {

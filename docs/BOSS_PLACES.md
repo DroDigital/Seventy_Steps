@@ -61,7 +61,8 @@ Asked for: "most of the redesigned boss rooms and arenas are excessively bright 
 each lit the vault over it, the walls behind it and the floor alike, and four at once left nothing dark and no shadow whole. A place is laid out in three now (`keys`, `data/keyLights.ts`):
 
 1. **A pool of light where the fight is.** A beam (`to`, `ends`): it comes from something the place has (a window, a hole in the vault, the moon through cloud), falls on one spot so many metres wide,
-   and is all but nothing outside it. A `Shaft` seen in the air ends where its beam falls.
+   and is all but nothing outside it. A `Shaft` seen in the air has its foot (`to`) where its beam falls; it runs on from there until the floor ends it (`runsPast` in `render/lightShafts.ts`: until 2026-12-28 it
+   ended square to its own way, and a slanting one's pool was cut in two), and what it falls on is brighter by `KEY.pool`.
 2. **What the place is about, lit at its far side** (an altar, a hearth, a burnt house), so that the horror is read against it: a fire (no `to`), bright about itself and soon gone, standing before the
    thing and not within its wall.
 3. **One or two small fires of the other temper in the corners.** The rest is dark.

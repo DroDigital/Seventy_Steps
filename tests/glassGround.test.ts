@@ -47,6 +47,17 @@ describe('what is clear stands on its ground too (render/glassGround.ts)', () =>
     expect(new Set(heights(foot).map((y) => y.toFixed(3))).size).toBeGreaterThan(1);
   });
 
+  it('where it lies half buried the dark is about where it comes out of the ground, as wide as it is there', () => {
+    const foot = footOf(flask(9.8), 9.8, () => 10)!; // (a ball of 0.2 m, half of it in the soil)
+    foot.computeBoundingBox();
+    const { min, max } = foot.boundingBox!;
+    for (const y of heights(foot)) expect(y).toBeCloseTo(10.014, 5);
+    expect(((max.x - min.x) / 2) * foot.getAttribute('aRim').getX(0)).toBeCloseTo(0.2, 2);
+    const deep = footOf(flask(9.65), 9.65, () => 10)!; // (only its crown is out)
+    expect(deep.getAttribute('aRim').getX(0) * (deep.getAttribute('position').getX(2) - 3)).toBeLessThan(0.16);
+    expect(footOf(flask(9.5), 9.5, () => 10)).toBeNull(); // (and all of it in)
+  });
+
   it('has none where it is clear only higher up, and one on the table, not the land under it, where it stands there', () => {
     expect(footOf(flask(1), 0, null)).toBeNull(); // the bell of a still over its furnace
     for (const y of heights(footOf(flask(0.8), 0.8, () => 0)!)) expect(y).toBeCloseTo(0.814, 5);

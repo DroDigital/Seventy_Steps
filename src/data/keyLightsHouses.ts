@@ -32,7 +32,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
   // Moon through the clerestory he climbed to, and the revellers' candles under it.
   the_outsider: {
     keys: [
-      { at: [0, -1, 9], to: [0, -1, 0], tone: '#ffd694', lays: 1.2, reach: 32, waver: 0.05 },
+      { at: [0, -1, 9], to: [0, -1, 0], tone: '#ffd694', lays: 0.95, reach: 32, waver: 0.05 },
       { at: [15, 5, 13], to: [-1, 3, 0], tone: '#b8ccff', lays: 0.8, reach: 48 },
       { at: [-17, 3, 4], tone: '#ffbe70', lays: 1.5, reach: 16, waver: 0.1 },
       { at: [0, 20, 6], tone: '#c4a8a4', lays: 0.8, reach: 17 },

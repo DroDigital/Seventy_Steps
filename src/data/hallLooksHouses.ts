@@ -19,6 +19,7 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
     }),
     dark: 0.87,
     mist: { ...IN, density: 0.05, height: 0.9, haze: 0.0045, patchy: 0.6 },
+    floor: 0.6, // (white tiles: they outshone him)
   },
   // The cellars of the last Charles: furnace orange on verdigris and soot.
   charles_le_sorcier: {
@@ -34,11 +35,12 @@ export const HOUSE_LOOKS: Readonly<Record<string, HallLook>> = {
   the_outsider: {
     look: look({
       grade: ['#0b0910', '#40304a', '#a08c94', '#ffeed0'], native: 0.74, accents: ['#c8963c', '#8c4a48'], mist: '#8c84a0',
-      sky: ['#9896b4', '#15171f'], ambient: ['#9c9cb4', 0.86], moon: ['#d4dcf4', 1], far: '#22202c',
+      sky: ['#9896b4', '#15171f'], ambient: ['#9c9cb4', 0.86], moon: ['#d4dcf4', 0.66], far: '#22202c',
     }),
     dark: 0.88,
     mist: { ...IN, density: 0.045, height: 1.1, haze: 0.004, patchy: 0.6 },
     cloth: [0.4, 0.35, 0.24], // mouldered cloth of gold
+    floor: 0.8,
   },
   // Keziah's garret: plaster the colour of old teeth, her pale unearthly light in the angle, and one hearth.
   keziah_mason: {

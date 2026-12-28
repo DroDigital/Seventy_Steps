@@ -59,7 +59,7 @@ function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.
   if (look.bar === 'beam') {
     add(trueUv(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD), barOptions.seed));
     const home = barHome(look, w);
-    for (const s of [-1, 1]) fixed.add(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), iron)); // its brackets' outer arms (the bar lies in them)
+    for (const s of [-1, 1]) fixed.add(casting(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), iron))); // its brackets' outer arms (the bar lies in them)
   } else if (look.bar === 'bolt') {
     add(box(0.95, BOLT_SIZE, BOLT_SIZE, 0, 0, 0, IRON));
     add(box(0.07, 0.24, 0.07, 0.32, -0.08, 0, IRON)); // its handle

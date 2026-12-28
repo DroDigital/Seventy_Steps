@@ -18,7 +18,7 @@ const FOOT = {
   reach: 0.5, // how far out from its rim the dark goes, of its height...
   most: 0.65, // ...and at most, metres
   lift: 0.014, // how far over what it stands on the dark lies, metres
-  sunk: 0.2, // how deep in the land it may be set, metres
+  over: 0.05, // how far over the land its foot may be and still stand on that, metres
   dark: 0.72, // how much of the light is gone at its rim
 } as const;
 
@@ -34,32 +34,54 @@ export function thinned(geo: THREE.BufferGeometry): THREE.BufferGeometry | null 
 
 type Ground = (x: number, z: number) => number;
 
+/** How far the part of it between two heights spreads, seen from above. */
+function outline(geo: THREE.BufferGeometry, from: number, to: number): THREE.Box2 {
+  const at = geo.getAttribute('position');
+  const spread = new THREE.Box2();
+  const p = new THREE.Vector2();
+  const corner = (k: number): number => geo.index?.getX(k) ?? k;
+  const corners = geo.index?.count ?? at.count;
+  for (let f = 0; f < corners; f += 3) {
+    for (let k = 0; k < 3; k++) {
+      const [a, b] = [corner(f + k), corner(f + ((k + 1) % 3))];
+      const [ya, yb] = [at.getY(a), at.getY(b)];
+      if (ya >= from && ya <= to) spread.expandByPoint(p.set(at.getX(a), at.getZ(a)));
+      for (const y of [from, to]) {
+        if ((ya - y) * (yb - y) >= 0) continue; // (the edge does not cross that height)
+        const t = (y - ya) / (yb - ya);
+        spread.expandByPoint(p.set(THREE.MathUtils.lerp(at.getX(a), at.getX(b), t), THREE.MathUtils.lerp(at.getZ(a), at.getZ(b), t)));
+      }
+    }
+  }
+  return spread;
+}
+
 /**
  * The dark about a clear thing's foot: a square lying where it stands, darkest under it and up to its rim and gone a little way out, the farther
  * the taller it is, as the dark about a thing of stone is. `base` is the height its whole prop stands at: what is clear only higher up (the bell of
  * a still, a case on its plinth) has no foot of its own. `land` is the height of the open ground, for what is set down on that and not on a
- * built floor: the glass itself goes a little way in (world/propDrop.ts), the dark lies on top and slopes as the ground does.
+ * built floor: a glass goes a little way in (world/propDrop.ts), or half its height where it lies buried, and its foot is where it comes out;
+ * the dark lies on top there and slopes as the ground does.
  */
 export function footOf(geo: THREE.BufferGeometry, base: number, land: Ground | null): THREE.BufferGeometry | null {
-  const at = geo.getAttribute('position');
   geo.computeBoundingBox();
   const { min, max } = geo.boundingBox!;
   if (min.y > base + 0.02) return null;
-  const top = min.y + (max.y - min.y) * FOOT.band;
-  const [lo, hi] = [new THREE.Vector2(Infinity, Infinity), new THREE.Vector2(-Infinity, -Infinity)];
-  for (let i = 0; i < at.count; i++) {
-    if (at.getY(i) > top) continue;
-    lo.set(Math.min(lo.x, at.getX(i)), Math.min(lo.y, at.getZ(i)));
-    hi.set(Math.max(hi.x, at.getX(i)), Math.max(hi.y, at.getZ(i)));
-  }
-  const [x, z] = [(lo.x + hi.x) / 2, (lo.y + hi.y) / 2];
-  const out = Math.min((max.y - min.y) * FOOT.reach, FOOT.most);
-  const [rx, rz] = [Math.max((hi.x - lo.x) / 2, FOOT.least) + out, Math.max((hi.y - lo.y) / 2, FOOT.least) + out];
+  const soil = land?.((min.x + max.x) / 2, (min.z + max.z) / 2) ?? -Infinity;
+  if (soil >= max.y) return null; // (it is buried whole)
+  const onLand = soil > min.y - FOOT.over; // (a flask on a table stands on no land)
+  const stands = onLand ? Math.max(soil, min.y) : min.y;
+  const tall = max.y - stands;
+  const foot = outline(geo, stands, stands + tall * FOOT.band);
+  if (foot.isEmpty()) return null;
+  const middle = foot.getCenter(new THREE.Vector2());
+  const half = foot.getSize(new THREE.Vector2()).multiplyScalar(0.5);
+  const out = Math.min(tall * FOOT.reach, FOOT.most);
+  const [rx, rz] = [Math.max(half.x, FOOT.least) + out, Math.max(half.y, FOOT.least) + out];
   const rim = 1 - (2 * out) / (rx + rz); // of the way from its middle to where the dark ends
-  const under = land && Math.abs(land(x, z) - min.y) < FOOT.sunk ? land : null; // (a flask on a table stands on no land)
   const corners = ([[-1, -1], [-1, 1], [1, 1], [1, -1]] as const).map(([i, k]) => {
-    const [cx, cz] = [x + i * rx, z + k * rz];
-    return [cx, (under ? under(cx, cz) : min.y) + FOOT.lift, cz];
+    const [x, z] = [middle.x + i * rx, middle.y + k * rz];
+    return [x, (onLand ? land!(x, z) : stands) + FOOT.lift, z];
   });
   return new THREE.BufferGeometry()
     .setAttribute('position', new THREE.Float32BufferAttribute(corners.flat(), 3))

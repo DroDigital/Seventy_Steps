@@ -60,6 +60,7 @@ export const KEY = {
     spill: 0.04, // of its light, what is thrown back from where it falls on everything outside it
   },
   fire: { soft: 0.32 },
+  pool: 0.6, // how much brighter what a shaft of light falls on is, in the middle of it (1.1 until 2026-12-28, when its beams were given floors of their own to light: it doubled the lamps' and the lantern's light with the moon's)
   door: [7, 1] as const, // metres outside a hall's walls, in the rooms about it (one under a roof lights nothing out of doors), at which its lights begin to show, and at which they are whole
   court: [8, -3] as const, // and a court's (negative: within)
 };
