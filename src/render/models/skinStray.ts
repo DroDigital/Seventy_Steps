@@ -75,12 +75,19 @@ function letGo(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): voi
 
 /** For each point of `lod` the first that lies in the same place: a seam of the picture parts them, the skin does not. */
 function placesOf({ verts, pos }: ModelLod): Int32Array {
-  const [one, first] = [new Int32Array(verts), new Map<string, number>()];
+  const one = new Int32Array(verts);
+  const size = 1 << (32 - Math.clz32(verts * 2));
+  const first = new Int32Array(size).fill(-1); // by where it lies: the first that lay there
+  const at = new Float32Array(3);
+  const bits = new Int32Array(at.buffer);
+  const same = (u: number, v: number): boolean => pos[u * 3] === pos[v * 3] && pos[u * 3 + 1] === pos[v * 3 + 1] && pos[u * 3 + 2] === pos[v * 3 + 2];
   for (let v = 0; v < verts; v++) {
-    const key = `${pos[v * 3]},${pos[v * 3 + 1]},${pos[v * 3 + 2]}`;
-    const had = first.get(key);
-    one[v] = had ?? v;
-    if (had === undefined) first.set(key, v);
+    for (let c = 0; c < 3; c++) at[c] = pos[v * 3 + c] + 0; // (nought is nought, whichever side it was come to from)
+    let k = Math.imul(Math.imul(bits[0], 0x9e3779b1) ^ Math.imul(bits[1], 0x85ebca6b) ^ Math.imul(bits[2], 0xc2b2ae35), 0x27d4eb2f) >>> 0;
+    k = (k ^ (k >>> 15)) & (size - 1);
+    while (first[k] >= 0 && !same(first[k], v)) k = (k + 1) & (size - 1);
+    if (first[k] < 0) first[k] = v;
+    one[v] = first[k];
   }
   return one;
 }
@@ -95,49 +102,69 @@ function soften(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray, rou
   const { index, bones: on, weights, verts } = lod;
   const one = placesOf(lod);
   const side = model.bones.map((b) => (of.test(b.name) ? 1 : not.test(b.name) ? -1 : 0));
-  const whose = (v: number): number => {
+  const whose = new Int8Array(verts);
+  for (let v = 0; v < verts; v++) {
     let sum = 0;
-    for (let k = 0; k < 4; k++) sum += side[on[v * 4 + k]] * weights[v * 4 + k];
-    return Math.sign(sum);
-  };
-  // the points about each point, and those of the seam: the faces that go from the one to the other
-  const about = new Map<number, Set<number>>();
+    for (let k = v * 4; k < v * 4 + 4; k++) sum += side[on[k]] * weights[k];
+    whose[v] = Math.sign(sum);
+  }
+  // which faces each point is of, one after the other, and those of the seam: the faces that go from the one to the other
+  const starts = new Int32Array(verts + 1);
+  for (const v of index) starts[one[v] + 1]++;
+  for (let v = 0; v < verts; v++) starts[v + 1] += starts[v];
+  const [faces, filled] = [new Int32Array(index.length), starts.slice()];
   const reach = new Map<number, number>(); // how many faces off the seam a point is
   for (let t = 0; t < index.length; t += 3) {
-    const face = [one[index[t]], one[index[t + 1]], one[index[t + 2]]];
-    for (const v of face) {
-      const near = about.get(v) ?? new Set<number>();
-      about.set(v, near);
-      for (const u of face) if (u !== v) near.add(u);
+    let [ours, theirs] = [false, false];
+    for (let k = t; k < t + 3; k++) {
+      const v = one[index[k]];
+      faces[filled[v]++] = t;
+      if (whose[v] > 0) ours = true;
+      if (whose[v] < 0) theirs = true;
     }
-    const sides = face.map(whose);
-    if (sides.includes(1) && sides.includes(-1)) for (const v of face) reach.set(v, 0);
+    if (ours && theirs) for (let k = t; k < t + 3; k++) reach.set(one[index[k]], 0);
   }
+  const near = new Map<number, readonly number[]>();
+  const about = (v: number): readonly number[] => { // the points about a point
+    let all = near.get(v);
+    if (all) return all;
+    const its = new Set<number>();
+    for (let f = starts[v]; f < starts[v + 1]; f++) for (let k = faces[f]; k < faces[f] + 3; k++) if (one[index[k]] !== v) its.add(one[index[k]]);
+    all = [...its];
+    near.set(v, all);
+    return all;
+  };
   for (let r = 1, edge = [...reach.keys()]; r <= rounds; r++) {
-    const next = new Set(edge.flatMap((v) => [...about.get(v)!].filter((u) => !reach.has(u))));
+    const next = new Set(edge.flatMap((v) => about(v).filter((u) => !reach.has(u))));
     for (const v of next) reach.set(v, r);
     edge = [...next];
   }
   // each hangs more and more as those about it do, the less the further it is from the seam
-  let hung = new Map<number, Hung>();
-  for (const v of about.keys()) {
-    const by = new Map<number, number>();
-    for (let k = 0; k < 4; k++) if (weights[v * 4 + k]) by.set(on[v * 4 + k], (by.get(on[v * 4 + k]) ?? 0) + weights[v * 4 + k] / 255);
-    hung.set(v, by);
-  }
+  const row = new Map<number, number>(); // those points, and after them the ones about them, that stay as they are
+  for (const v of reach.keys()) row.set(v, row.size);
+  const those = [...reach.keys()].map(about);
+  for (const its of those) for (const u of its) if (!row.has(u)) row.set(u, row.size);
+  const all: number[] = []; // the bones that any of them hangs on
+  const col = new Int16Array(model.bones.length).fill(-1);
+  for (const v of row.keys()) for (let k = v * 4; k < v * 4 + 4; k++) if (weights[k] && col[on[k]] < 0) col[on[k]] = all.push(on[k]) - 1;
+  const wide = all.length;
+  let hung = new Float64Array(row.size * wide); // by point and bone: how much of the one the other holds
+  for (const [v, r] of row) for (let k = v * 4; k < v * 4 + 4; k++) if (weights[k]) hung[r * wide + col[on[k]]] += weights[k] / 255;
+  const rows = those.map((its) => Int32Array.from(its, (u) => row.get(u)! * wide));
+  const goes = Float64Array.from(reach.values(), (far) => STRAY.gives * (1 - far / (rounds + 1)));
+  let next = hung.slice();
   for (let r = 0; r < rounds; r++) {
-    const next = new Map(hung);
-    for (const [v, far] of reach) {
-      const much = STRAY.gives * (1 - far / (rounds + 1));
-      const by = new Map([...hung.get(v)!].map(([b, w]) => [b, w * (1 - much)]));
-      const near = about.get(v)!;
-      for (const u of near) for (const [b, w] of hung.get(u)!) by.set(b, (by.get(b) ?? 0) + (w * much) / near.size);
-      next.set(v, by);
+    for (let i = 0; i < rows.length; i++) {
+      const [o, its, much] = [i * wide, rows[i], goes[i]];
+      for (let c = 0; c < wide; c++) next[o + c] = hung[o + c] * (1 - much);
+      for (const u of its) for (let c = 0; c < wide; c++) next[o + c] += (hung[u + c] * much) / its.length;
     }
-    hung = next;
+    [hung, next] = [next, hung];
   }
   for (let v = 0; v < verts; v++) {
-    if (reach.has(one[v])) hang(lod, v, hung.get(one[v])!);
+    if (!reach.has(one[v])) continue;
+    const o = row.get(one[v])! * wide;
+    hang(lod, v, new Map(all.flatMap((b, c) => (hung[o + c] > 0 ? [[b, hung[o + c]] as const] : []))));
   }
 }
 
@@ -146,17 +173,19 @@ function rehang(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): vo
   const { index, pos, bones: on, weights, verts } = lod;
   const one = placesOf(lod);
   const stray = model.bones.map((b, i) => (not.test(b.name) ? fleshOf(model, i) : null));
+  const mine = model.bones.map((b) => of.test(b.name));
   const lone = new Map<number, Map<number, number>>(); // by place: what the points about it hang on
   for (let v = 0; v < verts; v++) {
+    if (![0, 1, 2, 3].some((k) => weights[v * 4 + k] && stray[on[v * 4 + k]])) continue;
     const flesh = [0, 1, 2, 3].flatMap((k) => (weights[v * 4 + k] ? stray[on[v * 4 + k]] ?? [] : []));
-    if (flesh.length && farFrom(flesh, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]) > STRAY.far * model.height) lone.set(one[v], new Map());
+    if (farFrom(flesh, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]) > STRAY.far * model.height) lone.set(one[v], new Map());
   }
   for (let t = 0; t < index.length; t += 3) {
     const face = [index[t], index[t + 1], index[t + 2]];
     for (const v of face) {
       const by = lone.get(one[v]);
       if (!by) continue;
-      for (const u of face) for (let k = 0; k < 4; k++) if (of.test(model.bones[on[u * 4 + k]].name)) by.set(on[u * 4 + k], (by.get(on[u * 4 + k]) ?? 0) + weights[u * 4 + k]);
+      for (const u of face) for (let k = 0; k < 4; k++) if (mine[on[u * 4 + k]]) by.set(on[u * 4 + k], (by.get(on[u * 4 + k]) ?? 0) + weights[u * 4 + k]);
     }
   }
   for (let v = 0; v < verts; v++) {

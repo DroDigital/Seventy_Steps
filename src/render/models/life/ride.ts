@@ -56,13 +56,18 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seat
       if (lod.weights[k] > most) [most, whose] = [lod.weights[k], leadOf(lod.bones[k])];
     }
     if (its < 5 && limb < 64) skin.push(v);
-    else if (its > 127) owns.set(whose, [...(owns.get(whose) ?? []), v]);
+    else if (its > 127) {
+      const all = owns.get(whose);
+      if (all) all.push(v);
+      else owns.set(whose, [v]);
+    }
   }
+  const rows = skin.slice().sort((a, b) => lod.pos[a * 3] - lod.pos[b * 3]);
   const morphs = morphOffsets(model, 0);
   const list: Rider[] = [];
   model.bones.forEach((_, lead) => {
     if (!rides[lead] || leadOf(lead) !== lead) return;
-    const foot = footOf(lod.pos, owns.get(lead) ?? [], skin) ?? model.bones[lead].at;
+    const foot = footOf(lod.pos, owns.get(lead) ?? [], rows) ?? model.bones[lead].at;
     const [tall, deep] = tallOf(lod.pos, owns.get(lead) ?? [], foot);
     const joint = model.bones[lead].at;
     const up = [0, 1, 2].reduce((sum, c) => sum + (joint[c] - foot[c]) * tall[c], 0) / (Math.hypot(...tall) || 1);
@@ -85,14 +90,33 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seat
   return { list, bones: [...new Set(list.flatMap((r) => r.hosts.map(([b]) => b)))], scl: new Float32Array(model.bones.length * 3).fill(1), morph: new Float32Array(morphs.length) };
 }
 
-/** The middle of where `own` goes into `skin`: the rim of an eye in its socket, the end of a stalk, between the roots of two horns. */
-function footOf(pos: Float32Array, own: readonly number[], skin: readonly number[]): [number, number, number] | null {
+/** How far point `v` is from the nearest of `rows`, points told from the body's right to its left: from where it lies among them outward both ways, no further than that nearest can be. */
+function offFrom(pos: Float32Array, v: number, rows: readonly number[]): number {
+  const [x, y, z] = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
+  let [low, high] = [0, rows.length];
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (pos[rows[mid] * 3] < x) low = mid + 1;
+    else high = mid;
+  }
+  let least = Infinity;
+  const near = (u: number): boolean => { // whether any beyond it can still be nearer
+    const dx = (x - pos[u * 3]) ** 2;
+    if (dx >= least) return false;
+    least = Math.min(least, dx + (y - pos[u * 3 + 1]) ** 2 + (z - pos[u * 3 + 2]) ** 2);
+    return true;
+  };
+  for (let [a, b] = [low - 1, low]; a >= 0 || b < rows.length; ) {
+    if (a >= 0) a = near(rows[a]) ? a - 1 : -1;
+    if (b < rows.length) b = near(rows[b]) ? b + 1 : rows.length;
+  }
+  return Math.sqrt(least);
+}
+
+/** The middle of where `own` goes into the skin of `rows`: the rim of an eye in its socket, the end of a stalk, between the roots of two horns. */
+function footOf(pos: Float32Array, own: readonly number[], rows: readonly number[]): [number, number, number] | null {
   if (!own.length) return null;
-  const off = own.map((v) => {
-    let least = Infinity;
-    for (const u of skin) least = Math.min(least, (pos[v * 3] - pos[u * 3]) ** 2 + (pos[v * 3 + 1] - pos[u * 3 + 1]) ** 2 + (pos[v * 3 + 2] - pos[u * 3 + 2]) ** 2);
-    return Math.sqrt(least);
-  });
+  const off = own.map((v) => offFrom(pos, v, rows));
   const [near, far] = [Math.min(...off), Math.max(...off)];
   const rim = own.filter((_, i) => off[i] <= near + RIM * (far - near));
   return [0, 1, 2].map((c) => rim.reduce((sum, v) => sum + pos[v * 3 + c], 0) / rim.length) as [number, number, number];
