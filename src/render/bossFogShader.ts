@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import type { FogMotion, FogTheme } from '../data/fogThemes';
-import { LANTERN_GLSL } from './shaders/common';
+import { LANTERN_GLSL, OWN_MARK } from './shaders/common';
 import { worldUniforms } from './worldMaterial';
 
 const MODE: Record<FogMotion, number> = { rise: 0, roll: 1, swirl: 2, shear: 3 };
@@ -95,6 +95,7 @@ varying vec3 vRight;
 varying vec2 vUv;
 varying float vLayer;
 varying float vCamSide;
+invariant gl_Position; // (the mark finds the curtain by the very depth it wrote)
 void main() {
   vUv = uv;
   vLayer = aLayer;
@@ -259,13 +260,23 @@ void main() {
 }
 `;
 
+/** The curtain's mark in the picture's alpha, where there is any of it: that it is seen by its own light and no wall, so the stone about it takes none from it (shaders/common.ts, OWN_MARK). */
+const BOSS_FOG_MARK = /* glsl */ `
+uniform float uVis;
+void main() {
+  gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 + ${OWN_MARK.toFixed(2)} * uVis);
+}
+`;
+
 export interface BossFogMaterials {
   core: THREE.ShaderMaterial;
   veil: THREE.ShaderMaterial;
+  /** Drawn over the core after everything else of it, and writes the mark alone: its own alpha says how thick it is. */
+  mark: THREE.ShaderMaterial;
   uniforms: Record<string, THREE.IUniform>;
 }
 
-/** Multi-layer boss fog curtain materials (depth-writing core + soft non-depth-writing parallax veils sharing one uniforms map). */
+/** Multi-layer boss fog curtain materials (depth-writing core + soft non-depth-writing parallax veils + the core's mark, sharing one uniforms map). */
 export function bossFogMaterials(theme: FogTheme, centre: { x: number; y: number; z: number }, width: number, height: number, capped: boolean): BossFogMaterials {
   const v = (c: readonly number[]): THREE.Vector3 => new THREE.Vector3(c[0], c[1], c[2]);
   const uniforms: Record<string, THREE.IUniform> = {
@@ -287,5 +298,9 @@ export function bossFogMaterials(theme: FogTheme, centre: { x: number; y: number
   const veil = new THREE.ShaderMaterial({
     uniforms, vertexShader: BOSS_FOG_VERT, fragmentShader: BOSS_FOG_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
-  return { core, veil, uniforms };
+  const mark = new THREE.ShaderMaterial({
+    uniforms, vertexShader: BOSS_FOG_VERT, fragmentShader: BOSS_FOG_MARK, transparent: true, depthWrite: false, depthFunc: THREE.EqualDepth, side: THREE.DoubleSide, forceSinglePass: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor,
+  });
+  return { core, veil, mark, uniforms };
 }

@@ -1,6 +1,6 @@
 /**
- * Draws what boss fights put into the world (spec §3E): bolts (boltViews.ts), pools
- * as sickly discs on the ground, the arenas' props (a lamp: its post and lantern, and while it is lit its
+ * Draws what boss fights put into the world (spec §3E): bolts (boltViews.ts), the pools
+ * they leave on the ground (spatPools.ts), the arenas' props (a lamp: its post and lantern, and while it is lit its
  * flame, the light that throws (2026-12-22: it was a box of light) and a faint circle where a light-bound
  * boss burns; a standing stone of Mu, which is yaddithGho/standingStone.ts; the Alert, which is
  * boats/alertView.ts; Shub-Niggurath's spawning roots; Yog-Sothoth's floating spheres), the flood's water,
@@ -12,23 +12,26 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Entity } from '../core/ecs';
 import type { V3, XZ } from '../core/geom';
+import { SPAT } from '../data/fxTuning';
 import { REALITY, YOG } from '../data/tuning';
 import { engagedFights } from '../systems/bossFight';
 import type { Fight, Game, Prop } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import { hooksOf, platformsOf, platformsShown } from '../systems/reality';
-import { AOE_SKIN, aoeLook } from './aoeLook';
-import { attackLook, isThemed } from './attackLook';
+import { attackLook } from './attackLook';
 import { createAlertViews } from './boats/alertView';
 import { createBoltViews } from './boltViews';
 import { globeOrb } from './globeOrb';
 import { createGroundLie, riseOf } from './groundLie';
 import { kindle, standFire } from './looseFires';
+import { lampRound } from './lampRound';
 import { tileUv, tint } from './meshKit';
+import { casting } from './moonShadow';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { cyl, join } from './propKit';
 import { IRON, LANTERN_WICK, streetLantern } from './streetLantern';
+import { runPool, spatPool, stuffOf } from './spatPools';
 import { createSheetMaterial, waterDisc } from './waterSheet';
 import { laySheets } from './waterSheets';
 import type { WorldLights } from './worldLights';
@@ -36,6 +39,7 @@ import { createWorldMaterial } from './worldMaterial';
 import { coolLava, lavaPool, leavesLava } from './yaddithGho/lava';
 import { standingStone } from './yaddithGho/standingStone';
 import { keptLampSpots } from '../systems/keptLamps';
+import { inDungeon } from '../world/terrain';
 
 export const FX_PREFIX = 'fx:';
 
@@ -43,19 +47,13 @@ export interface FightViews {
   update(alpha: number, time: number): void;
 }
 
-/** A flat disc in rings about 1.5 m apart, so the vertex-lit lantern pool shows on it. */
+/** A flat disc in rings about 1.5 m apart. */
 const flat = (radius: number, segments = 24): THREE.BufferGeometry =>
   new THREE.RingGeometry(0.05, radius, segments, Math.max(1, Math.ceil(radius / 1.5))).rotateX(-Math.PI / 2);
 
 const FLOOD: Rgb = [0.13, 0.23, 0.25];
 
-function pool(radius: number, ink?: Rgb, motif = 0): THREE.Mesh {
-  const skin = AOE_SKIN[motif] ?? AOE_SKIN[0]!;
-  const geo = tint(flat(radius), ink ?? scaleRgb(mixRgb(BASE.rust, BASE.seaGrey, 0.5), 0.9));
-  return new THREE.Mesh(geo, createWorldMaterial({ texture: skin.texture, uvScale: [radius, radius], uvScroll: skin.scroll, emissive: skin.emissive, vertexColors: true }));
-}
-
-/** A lamp on its post, with a street lantern on it (render/streetLantern.ts): its circle of light shows while it is lit, and `burn` lights its wick. */
+/** A lamp on its post, with a street lantern on it (render/streetLantern.ts): the round it guards (render/lampRound.ts) shows while it is lit, and `burn` lights its wick. */
 function lamp(): THREE.Group {
   const root = new THREE.Group();
   const { iron, glass } = streetLantern(REALITY.lampPost);
@@ -64,15 +62,11 @@ function lamp(): THREE.Group {
     cyl(0.085, 0.085, 0.06, 12, IRON).translate(0, 1.4, 0), cyl(0.05, 0.075, 0.1, 12, IRON).translate(0, REALITY.lampPost - 0.1, 0), // a collar, and the neck under the lantern
     iron,
   ]);
-  root.add(new THREE.Mesh(tileUv(post, 1, 1), createWorldMaterial({ texture: 'cloth', finish: 'metal', seed: 8, vertexColors: true, vary: 0.2, neutralCloth: true })));
+  root.add(casting(new THREE.Mesh(tileUv(post, 1, 1), createWorldMaterial({ texture: 'cloth', finish: 'metal', seed: 8, vertexColors: true, vary: 0.2, neutralCloth: true }))));
   const panes = new THREE.Mesh(glass, createWorldMaterial({ texture: 'cloth', emissive: 0.1, vertexColors: true, opacity: 0.28, surface: 'glass' }));
   panes.renderOrder = 2; // (over what it holds)
   root.add(panes);
-  // its circle of light on the floor (2026-12-14: it flickered against a hall's floor and its inlay as one moved; unsnapped, as the floor is, and drawn nearer than it lies, as an inlay is)
-  const pool = createWorldMaterial({ texture: 'slab', uvScale: [6, 6], emissive: 0.22, vertexColors: true, vertexSnap: false });
-  Object.assign(pool, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
-  const light = new THREE.Mesh(tint(flat(REALITY.lampRadius, 40), scaleRgb(BASE.bone, 0.5)), pool);
-  light.position.y = 0.06;
+  const light = lampRound(REALITY.lampRadius);
   light.name = 'lit';
   root.add(light);
   return root;
@@ -137,7 +131,7 @@ function root(): THREE.Group {
     return tint(new THREE.ConeGeometry(0.55 - k * 0.05, 3.4 + (k % 3) * 0.7, 6, 3).rotateZ(0.3 * Math.sin(t)).rotateX(0.3 * Math.cos(t)).translate(Math.sin(t) * 0.5, 1.8, Math.cos(t) * 0.5), flesh);
   });
   const root = new THREE.Group();
-  root.add(new THREE.Mesh(mergeGeometries(stalks), createWorldMaterial({ texture: 'flesh', uvScale: [0.5, 0.5], vertexColors: true })));
+  root.add(casting(new THREE.Mesh(mergeGeometries(stalks), createWorldMaterial({ texture: 'flesh', uvScale: [0.5, 0.5], vertexColors: true }))));
   return root;
 }
 
@@ -156,6 +150,9 @@ export function createFightViews(scene: THREE.Scene, g: Game, particles: Particl
   water.name = 'flood';
   scene.add(water);
   let drained: (() => void) | null = null; // while it stands, the mist lies thin over it (render/waterSheets.ts)
+  const ready = new THREE.Group().add(spatPool(1, stuffOf(undefined, attackLook(g, g.player.id)), 0, true), lampRound(REALITY.lampRadius)); // never seen: their shaders are made with the scene's own, and not in the midst of a fight
+  ready.visible = false;
+  scene.add(ready);
   const views = new Map<Entity, THREE.Object3D>();
   const kept = keptLamps(scene);
   const lie = createGroundLie(g);
@@ -166,25 +163,25 @@ export function createFightViews(scene: THREE.Scene, g: Game, particles: Particl
     if (y0 !== null) for (let i = 0; i < at.count; i++) at.setY(i, at.getY(i) + riseOf(lie, y0, x + at.getX(i), z + at.getZ(i), Math.hypot(at.getX(i), at.getZ(i))));
   }
 
-  function sync(): void {
+  function sync(alpha: number): void {
     const c = g.ecs.c;
     for (const [id, h] of c.hazard) {
       const lava = !__DEMO__ && !!h.fire && leavesLava(g, h.owner);
       if (views.has(id) || h.cloud || (h.fire && !lava)) continue; // (a cloud is billows of particles, render/matterFx.ts, and what burns is fire on burnt ground, render/poolFire.ts: neither is a pool of this; Yaddith-Gho's lava is)
       const p = c.transform.get(id)!.pos;
-      const who = creatureOf(g, h.owner)?.id;
-      const look = aoeLook(who);
-      const ink = isThemed(who) ? mixRgb(attackLook(g, h.owner).danger, BASE.bone, 0.2) : undefined; // (the lifted colour: a pool that hurts is a pool that is seen)
-      const mesh = lava ? lavaPool(h.radius) : pool(h.radius, ink, look.motif);
-      if (lava) mesh.userData.life0 = Math.max(1, h.life);
-      else drape(mesh.geometry, p.x, p.z);
-      mesh.position.set(p.x, p.y + 0.05, p.z);
+      const mesh = lava ? lavaPool(h.radius)
+        : spatPool(h.radius, stuffOf(creatureOf(g, h.owner)?.id, attackLook(g, h.owner)), Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233 + id)) % 1, !(g.overworld && inDungeon(p.x, p.z)));
+      mesh.userData.life0 = Math.max(1, h.life);
+      if (!lava) drape(mesh.geometry, p.x, p.z);
+      mesh.position.set(p.x, p.y + (lava ? 0.05 : SPAT.lies), p.z);
       scene.add(mesh);
       views.set(id, mesh);
     }
-    if (!__DEMO__) for (const [id, h] of c.hazard) { // lava cools as it is spent
+    for (const [id, h] of c.hazard) { // a pool runs out and dries, and lava cools as it is spent
       const v = views.get(id);
-      if (v?.name === 'lava') coolLava(v, h.life / v.userData.life0);
+      if (!v) continue;
+      if (v.name === 'spat') runPool(v as ReturnType<typeof spatPool>, v.userData.life0 - h.life + alpha, h.life - alpha);
+      else if (!__DEMO__) coolLava(v, h.life / v.userData.life0);
     }
     for (const [id, prop] of c.prop) {
       if (views.has(id) || prop.kind === 'ship') continue; // (the Alert is boats/alertView.ts)
@@ -197,14 +194,18 @@ export function createFightViews(scene: THREE.Scene, g: Game, particles: Particl
       if (c.hazard.has(id) || c.prop.has(id)) continue;
       kindle(id, null);
       scene.remove(v);
-      v.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose());
+      v.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        o.geometry.dispose();
+        if (o.name === 'spat' || o.name === 'lit') (o.material as THREE.Material).dispose(); // (each has one of its own)
+      });
       views.delete(id);
     }
   }
 
   return {
     update(alpha, time) {
-      sync();
+      sync(alpha);
       const c = g.ecs.c;
       for (const [id, p] of c.prop) {
         const v = views.get(id);

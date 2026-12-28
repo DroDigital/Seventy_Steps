@@ -18,6 +18,7 @@ import type { Prop } from '../world/props';
 import { COURT_TEMPO, courtPose, tempoAt, type CourtBeat, type CourtPart } from './courtTime';
 import { loadedModel } from './models/modelLoad';
 import { showsModel } from './models/modelSwitch';
+import { casting } from './moonShadow';
 import { standingPieces } from './propMeshes';
 
 const NEAR = 150; // metres from the lens past which they are not drawn: his own dark is thicker than that
@@ -51,8 +52,9 @@ export function createCourtPlays(scene: THREE.Scene, g: Game): CourtPlays {
       if (!plays) continue;
       const root = new THREE.Group();
       let top = 0;
-      for (const { geo, material } of standingPieces(p, region)) {
+      for (const { geo, material, casts } of standingPieces(p, region)) {
         const mesh = new THREE.Mesh(geo, material);
+        if (casts) casting(mesh);
         geo.computeBoundingBox();
         top = Math.max(top, geo.boundingBox!.max.y);
         root.add(mesh);

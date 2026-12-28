@@ -9,6 +9,7 @@ import { createRng, hash2 } from '../../core/rng';
 import { drain } from '../../core/slicer';
 import { BOSS } from '../../data/tuning';
 import { dungeonRoomAt } from '../../world/terrain';
+import { casting } from '../moonShadow';
 import { cutCarvings, steleOf } from './carvings';
 import { cryptOf } from './crypt';
 import { fireUnder } from './floor';
@@ -25,7 +26,7 @@ export function standingStone(at: V3, heart: XZ): THREE.Group {
   steleOf(carved, stone, sheet, at, BOSS.monolith[0], BOSS.monolith[1], unit(v(heart.x - at.x, 0, heart.z - at.z)), rng);
   const root = new THREE.Group();
   for (const [work, material] of [[stone, stoneMaterial()], [carved, carvedMaterial(sheet)]] as const) {
-    root.add(new THREE.Mesh(drain(bakeGlow(work.done(), burners)).translate(-at.x, -at.y, -at.z), material));
+    root.add(casting(new THREE.Mesh(drain(bakeGlow(work.done(), burners)).translate(-at.x, -at.y, -at.z), material)));
   }
   return root;
 }

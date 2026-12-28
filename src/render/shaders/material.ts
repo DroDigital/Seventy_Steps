@@ -5,7 +5,8 @@
  *    Slumber, where there is no moon, there is none of it (`uFill.x` is eased to nothing under a roof by render/nightFx.ts);
  *  - gloss: a highlight on any face by what it is made of (`uGloss`: strength, tightness, how much of the face's own colour the
  *    highlight keeps): iron keeps a tight glint in its own colour, leather a broad soft one, painted and damp wood a faint one, slate a
- *    cold one under the moon, and stone none: stone is rough and drinks the light. Rain and a realm's standing damp wet every face;
+ *    cold one under the moon, and stone none: stone is rough and drinks the light. Cloth has none either, and throws no streak where it
+ *    lies on a floor (its tightness is 0). Rain and a realm's standing damp wet every face;
  *  - grime: rain's streaks down a wall and moss on its ledges (`uGrime`: streaks, moss), by where a face is in the world, so no two
  *    walls weather alike (the green at a wall's foot is baked into its vertices: render/meshKit.ts `groundShade`);
  *  - a road's wear (`uRoad`): cobbles gone where the earth shows through, dirt drifted in from its ragged edges, water standing in

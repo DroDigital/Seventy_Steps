@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOOT_IDS } from '../src/data/foeLoot';
 import { LOOT_FEED } from '../src/data/foeLootTuning';
+import { joinCompanion } from '../src/systems/coop';
 import { createWorldGame } from '../src/systems/game';
 import { addLine, LOOT_SIGN, lineAlpha, lineTail, type FeedLine } from '../src/ui/lootFeed';
 import { SIGNS } from '../src/ui/signs';
@@ -48,6 +49,21 @@ describe('the list of what was picked up', () => {
     expect(line({ id: 'gold', worth: 1240 })).toMatch(/^\+1.?240 Echoes$/);
     expect(line({ id: 'leaf', n: 2 })).toBe('+2 Insight');
     expect(line({ id: 'laudanum', refused: true })).toBe('no room for more');
+  });
+
+  it('keeps what went into the companion\'s pocket on a line of its own, with the companion\'s count', () => {
+    const lines: FeedLine[] = [];
+    addLine(lines, took('reagent'), 0);
+    addLine(lines, { ...took('reagent'), theirs: true }, 10);
+    addLine(lines, { ...took('reagent'), theirs: true }, 20);
+    expect(lines.map((l) => [!!l.theirs, l.n])).toEqual([[false, 1], [true, 2]]);
+    const g = createWorldGame();
+    joinCompanion(g);
+    const { host, seat } = g.coop!;
+    host.reagent = 1;
+    seat.reagent = seat.reagentMax; // the last there was room for: it is still theirs that is counted
+    expect(lineTail(g, lines[0])).toBe(`1 of ${host.reagentMax}`);
+    expect(lineTail(g, lines[1])).toBe(`${seat.reagentMax} of ${seat.reagentMax}`);
   });
 
   it('has a mark for everything', () => {

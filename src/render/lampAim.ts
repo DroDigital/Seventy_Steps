@@ -14,7 +14,7 @@ import { LAMP_SLOTS } from './shaders/world';
 
 /** The aim of a light: xyz a unit direction, w how sharply it holds to it (0: all round; under 0: all round, and so little of it). */
 export function aimOf(s: LightSpot, out: THREE.Vector4 = new THREE.Vector4()): THREE.Vector4 {
-  if (s.key) return out.set(0, 0, 0, -BEAM.key);
+  if (s.key) return out.set(0, 0, 0, s.key.edge > 0 ? -1e-6 : -BEAM.key); // (a beam is seen in the air as the shafts laid for it, lightShafts.ts, and not as a ball about where it comes in)
   if (s.kind === 'window' && s.glass) {
     const [nx, nz] = [s.x - s.glass.x, s.z - s.glass.z];
     const n = Math.hypot(nx, nz);

@@ -84,7 +84,7 @@ export interface GameEvents {
   RegionEntered: { region: string; name: string };
   PartBegun: { id: string; n: number }; // the main line has come into a part of the journey (systems/journey.ts; 2026-11-28)
   Vanquished: { entity: Entity; name: string }; // a boss or optional boss, slain for good
-  Looted: { item: LootId; n: number; worth: number; by: Entity; at: V3 }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket, or the Echoes it was worth
+  Looted: { item: LootId; n: number; worth: number; by: Entity; into: Entity; at: V3 }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket and whose, or the Echoes it was worth
   LootRefused: { item: LootId; by: Entity }; // ...or there is no room for it, said now and then while they stand over it
   Taken: { model: string; at: V3; yaw: number; echoes?: number; by?: Entity }; // a find of the loot taken up off the ground (not a tome or a note), as it is despawned: its picture is drawn in (render/lootTake.ts; 2026-12-10)
   Found: { kind: 'weapon' | 'relic' | 'keepsake'; id: string; from?: string; worn?: boolean }; // a weapon or a relic come into the investigator's hands: the card that says so, and what to do with it, opens when they are free (systems/finds.ts; round 60). `worn`: a relic put on at once

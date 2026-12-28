@@ -27,6 +27,18 @@ export interface GroundMark {
 
 const REACH = 10;
 
+/** What the stones of a court's floor are laid in (data/courtFloors.ts): the land under them, in a colour of its own. */
+export interface Bed {
+  x: number;
+  z: number;
+  radius: number; // of the fight's ring
+  reach: number; // metres past it that the last stones lie
+  tint: Vec3;
+}
+
+/** How much of the ground at (x, z) is that bed: all of it under the floor, less and less where its last stones lie scattered on the land. */
+export const bedShare = (b: Bed, x: number, z: number): number => 1 - smoothstep(b.radius + b.reach * 0.3, b.radius + b.reach, Math.hypot(x - b.x, z - b.z));
+
 /** What the ground at (x, z) takes from the arena (null where it has none). */
 export function groundMark(a: ArenaGround, x: number, z: number): GroundMark | null {
   const [dx, dz] = [x - a.x, z - a.z];

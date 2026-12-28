@@ -1016,11 +1016,11 @@ in each:
 | the picture | an instanced billboard batch | the batch's instanced meshes, in the scene |
 | the moon's shadow map | its picture as a cut-out stood across the light (`silhouetteCasters`) | its own geometry, depth only, by its far faces, in the same casters' scene (`castSilhouettes.join`) |
 | the lantern's shadow map | the same | the same |
-| the lamps' shadow maps (three) | the same | the same |
+| the lamps' shadow maps (eight lamps, all round each: 2026-12-28) | the same | the same |
+| the moon's far map (since 2026-12-27; until then no creature was in it) | the same | the same |
 | the sea's reflection, a mirror | the scene drawn again | the scene drawn again: its meshes are in it, and the world shader's clip plane holds |
-| the post pass (contact shadows, wet ground's mirror, the mist) | by its depth | by its depth, which is now its own |
-
-The far moon map draws no creature today and draws no model.
+| what seats things on the ground (`render/grounding.ts`: the shadow at a foot, the shaded corners) | by its depth | by its depth, which is now its own; a body takes `GROUNDING.body` of it, so that a horror in a corner is still read |
+| the post pass (wet ground's mirror, the mist) | by its depth | the same |
 
 **The clip player.** `modelPose.ts` (pure): a clip sampled into each bone's rotation, two poses mixed, a reaction laid over
 another, the pose turned into matrices, and the chains (what never rests: springs on the bones a model marks).

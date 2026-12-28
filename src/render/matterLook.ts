@@ -51,10 +51,14 @@ export function matterLook(base: AttackLook, k: MarkLook | undefined): AttackLoo
   return { ...base, motif: m.motif, ...m.colours };
 }
 
-/** Each kind of cloud's colours: its billows at birth and at death, and the motes that drift in it. */
-export const CLOUDS: Readonly<Record<'toxic' | 'dream' | CloudLook, { billow: readonly [Rgb, Rgb]; mote: Rgb }>> = {
-  toxic: { billow: [[0.66, 0.8, 0.2], [0.28, 0.4, 0.1]], mote: [0.9, 1, 0.45] },
-  dream: { billow: [[0.56, 0.38, 0.88], [0.18, 0.12, 0.38]], mote: [0.92, 0.84, 1] },
-  miasma: { billow: [[0.47, 0.48, 0.45], [0.2, 0.2, 0.19]], mote: [0.6, 0.61, 0.58] }, // (2026-12-06) a bank that names it its `look`: grey air, nothing added (the Voice in the Tomb's "miasmal gases")
-  mist: { billow: [[0.42, 0.62, 0.46], [0.16, 0.27, 0.2]], mote: [0.62, 0.78, 0.62] }, // (2026-12-21, Phase 16b) the being of Ib's: "as green as the lake and the mists that rise above it"
+/**
+ * Each kind of cloud's colours: its billows at birth and at death, the motes that drift in it, and the mark of its reach on the ground. The billows are
+ * gas: they take the light as anything does, dozens deep, so what they are painted is what a bank comes to (2026-12-27: three fifths of what they were; in
+ * a hall that is dark about its pool of light the bile stood brighter than a white wall under a lamp, and lit the fight).
+ */
+export const CLOUDS: Readonly<Record<'toxic' | 'dream' | CloudLook, { billow: readonly [Rgb, Rgb]; mote: Rgb; mark: Rgb }>> = {
+  toxic: { billow: [[0.4, 0.49, 0.12], [0.17, 0.25, 0.06]], mote: [0.9, 1, 0.45], mark: [0.66, 0.8, 0.2] },
+  dream: { billow: [[0.35, 0.24, 0.56], [0.12, 0.08, 0.25]], mote: [0.92, 0.84, 1], mark: [0.56, 0.38, 0.88] },
+  miasma: { billow: [[0.3, 0.31, 0.29], [0.14, 0.14, 0.13]], mote: [0.6, 0.61, 0.58], mark: [0.47, 0.48, 0.45] }, // (2026-12-06) a bank that names it its `look`: grey air, nothing added (the Voice in the Tomb's "miasmal gases")
+  mist: { billow: [[0.27, 0.4, 0.3], [0.11, 0.18, 0.13]], mote: [0.62, 0.78, 0.62], mark: [0.42, 0.62, 0.46] }, // (2026-12-21, Phase 16b) the being of Ib's: "as green as the lake and the mists that rise above it"
 };

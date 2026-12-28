@@ -9,9 +9,11 @@
  */
 
 import * as THREE from 'three';
-import { FX, LIGHTING, RENDER, SETTINGS } from '../data/tuning';
+import { FX, RENDER, SETTINGS } from '../data/tuning';
 import { createBloom } from './bloom';
+import { createGrounding, type Grounding } from './grounding';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
+import { castersIn, solidAhead } from './casterScene';
 import { createLampShadows, type LampShadows } from './lampShadows';
 import type { NearField } from './displaceField';
 import { createMirrorView, type MirrorView } from './mirrorView';
@@ -34,6 +36,8 @@ export interface Pipeline {
   lantern: LanternShadow;
   /** The lamps' shadows (round 35): `update` is told the lamps that may cast before the frame is drawn. */
   lamps: LampShadows;
+  /** What seats things on their ground (2026-12-27): the dark where they meet and the shadows at their feet, laid on the world as it is drawn. */
+  grounding: Grounding;
   /** The sea's mirror (round 35): drawn before the frame when there is water about. */
   reflection: Reflection;
   mirror: MirrorView;
@@ -90,6 +94,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   });
   const post = createPostPass(target.texture, target.depthTexture);
   const bloom = createBloom(RENDER.width, RENDER.height, sceneType);
+  const grounding = createGrounding(RENDER.width, RENDER.height, sceneType);
   post.uniforms.tBloom.value = bloom.texture;
   post.uniforms.tBloomWide.value = bloom.wide;
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
@@ -120,9 +125,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       shadow.enabled = !!shadowAt && moon;
       shadow.render(renderer, scene);
       lantern.enabled = !!shadowAt;
-      lantern.render(renderer, scene, camera, shadowAt ?? shadow.focus);
+      const casters = castersIn(scene);
+      lantern.render(renderer, casters, camera, shadowAt ?? shadow.focus);
       lamps.enabled = !!shadowAt;
-      lamps.render(renderer, scene, shadowAt ?? shadow.focus);
+      lamps.render(renderer, casters, camera);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
       const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
@@ -131,7 +137,6 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       worldUniforms.uReflectOn.value = watered;
       near?.aside(false);
       const pu = post.uniforms;
-      pu.uContact.value.x = shadowAt ? LIGHTING.contact.strength : 0; // fine shadows go with the shadows (round 113)
       camera.updateMatrixWorld();
       // Capture the final camera after shake, breathing and projection skew.
       pu.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
@@ -141,7 +146,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
-      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => renderer.render(scene, camera));
+      drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => {
+        renderer.render(scene, camera);
+        grounding.render(renderer, target, camera, !!shadowAt); // (before the halos and the particles, which float before what it darkens; the shadows at things' feet go with the shadows)
+      });
     } finally {
       scene.matrixWorldAutoUpdate = auto;
     }
@@ -158,8 +166,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
-    await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(post.scene, post.camera), renderer.compileAsync(present.scene, present.camera), renderer.compileAsync(castSilhouettes.scene, camera)]); // (round 94: the foes' shapes in the shadow maps too)
-    for (const root of [scene, post.scene, present.scene, castSilhouettes.scene]) use(root);
+    const roots = [scene, castSilhouettes.scene, solidAhead(), ...grounding.scenes, post.scene, present.scene]; // (round 94: the foes' shapes in the shadow maps too)
+    await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));
+    for (const root of roots) use(root);
   };
 
   return {
@@ -168,6 +177,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     shadow,
     lantern,
     lamps,
+    grounding,
     reflection,
     mirror,
     size,
@@ -232,6 +242,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       softDepth.setSize(w, h);
       picture.setSize(w, h);
       bloom.setSize(w, h);
+      grounding.setSize(w, h);
       reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
       mirror.setSize(w, h);
       size.set(w, h);

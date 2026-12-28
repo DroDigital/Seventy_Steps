@@ -104,7 +104,7 @@ describe('procedural mount art', () => {
   });
 
   // 2026-12-23: this asked for the words the rig's material wrote into the world shader's text; they were there, in the wrong function, and nothing was drawn (tests/mountWebGL.test.ts looks at the picture)
-  it("has the world's own shader place its instanced limbs, its text untouched, and excludes their unsupported depth shadows", () => {
+  it("has the world's own shader place its instanced limbs, its text untouched, and they throw a shadow as the rest of it does", () => {
     const visual = createMount('chariot');
     const instances = meshes(visual).filter((m): m is THREE.InstancedMesh => m instanceof THREE.InstancedMesh);
     expect(instances).toHaveLength(4);
@@ -113,7 +113,7 @@ describe('procedural mount art', () => {
       expect(material.vertexShader).toBe(WORLD_VERT);
       expect(material.defines).toHaveProperty('WORLD_INSTANCED');
       expect(material.uniforms.uTime).toBe(worldUniforms.uTime);
-      expect(limb.layers.isEnabled(CASTER)).toBe(false);
+      expect(limb.layers.isEnabled(CASTER)).toBe(true); // (2026-12-28: the shadow maps know an instance's place now, render/casterScene.ts)
     }
     const ordinary = meshes(visual).find(m => !(m instanceof THREE.InstancedMesh) && !(m.material as THREE.Material).transparent)!;
     expect(ordinary.layers.isEnabled(CASTER)).toBe(true);

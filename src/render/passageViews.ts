@@ -24,6 +24,7 @@ import { ANOMALY, type Rgb } from './palette';
 import { createGateView } from './gateViews';
 import { bridgeKit, doorKit, wallAbout } from './passageShapes';
 import { material } from './siteMaterials';
+import { casting } from './moonShadow';
 import type { Particles } from './particles';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -106,9 +107,9 @@ export function createPassageView(scene: THREE.Scene, g: Game, id: Entity, def: 
     const kit = doorKit(def);
     const [wall, stoneMat, frameGlow, slabGlow] = [material(wallAbout(def).texture), createWorldMaterial({ texture: 'hewn', seed: 5, emissive: 0.2, vertexColors: true, vertexSnap: false }), glowMaterial(), glowMaterial(0.6)];
     const frame = new THREE.Group();
-    frame.add(new THREE.Mesh(kit.stone, stoneMat), new THREE.Mesh(kit.glow, frameGlow));
+    frame.add(casting(new THREE.Mesh(kit.stone, stoneMat)), new THREE.Mesh(kit.glow, frameGlow));
     const slab = new THREE.Group();
-    slab.add(new THREE.Mesh(kit.slab, wall));
+    slab.add(casting(new THREE.Mesh(kit.slab, wall)));
     const outline = new THREE.Mesh(kit.slabGlow, slabGlow);
     slab.add(outline);
     group.add(frame, slab);

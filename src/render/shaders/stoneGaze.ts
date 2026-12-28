@@ -5,7 +5,7 @@
  * when it is in his sight, and that is the whole of what the picture has to say. The wedges are laid once on a round of bearings about him
  * (`uGazeRound`, render/gazeRound.ts), so what a point costs does not grow with what stands in the hall. The investigator's own body casts
  * its shadow in it too. Nothing here flashes: every strength is eased where it is laid.
- * Needs, before it: tDepth, uProjInv, uCamWorld, uCamPos, uRes, uTime, contactView and contactNormal (shaders/contact.ts), LUMA, vnoise, hash21.
+ * Needs, before it: tDepth, uProjInv, uCamWorld, uCamPos, uRes, uTime, contactView and contactNormal (shaders/viewSpace.ts), LUMA, vnoise, hash21.
  */
 
 import { STONE_GAZE } from '../../data/stoneGaze';
