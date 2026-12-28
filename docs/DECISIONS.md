@@ -8138,3 +8138,11 @@ The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else
 - **For the developer**: `loot <thing|all>` in the console lays them down.
 - **What fell short.** The sounds were measured (each within the level of the game's other hand sounds), not heard. How often a drop feels right, and the frame rate on a real graphics card, could not be judged here. The common things' light is meant for the night and
   for dungeons; in tall grass a leaf or a salt is found by its glow more than by its form.
+
+## 2026-12-28, the drops in local co-op (asked: "fix and resolve the codex review issue", of pull request 520)
+
+- **The finding was right.** With both players over a thing the host was always asked first, so with the host's Reagent or cartridges full a dose was refused to a companion who had room. Now whoever of those in reach has room takes it; it is refused, and said so, only when
+  neither has. What is left of a handful of cartridges goes to the other in the next step.
+- **The same cause in two more places, mended with it.** The second roll asked only the host's pocket whether there was room, so with a full host no dose ever fell for the companion: a standing companion's own pocket counts too. And the HUD's list always told the host's count, also
+  of what had gone into the companion's pocket: `Looted` says now whose pocket it was (`into`), and such a line bears the companion's mark, "II", and its count.
+- **Found on the way: the list lay over the companion's vitals.** Both stood 75 pixels over the lower right corner. In co-op the list now stands above them (`LOOT_FEED.bottom`), seen with `node tools/hud_shots.mjs <out> coopLoot`.

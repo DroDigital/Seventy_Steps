@@ -57,7 +57,10 @@ the best odds of a star-stone) · `outside` (shoggoths, polyps, star-spawn: Reag
   there already. Failing all that, it lies at the feet of whoever struck.
 - Touch takes it, as every find in the game is taken. What there is no room for stays, and says so.
 - What is common is gone at the next rest, death or long journey. A star-stone or a shard stays until it is taken, and is kept in the save.
-- A companion may take things up for both: what they take goes into the one purse, except the doses and cartridges they have room for.
+- In local co-op a companion may take things up for both: what they take goes into the one purse, except the doses and cartridges they have
+  room for. With both of them over a thing, it goes to whoever has room, and is refused only when neither has. A standing companion's own
+  pocket counts when the second die is thrown, so a dose still falls while the investigator's is full and theirs is not. The HUD's list stands
+  over the companion's vitals then, and what went into their pocket bears their mark, "II", and their count.
 - Each wears a light of its own hue: a pool of it on the stones, a brighter point on the thing itself, and a spark climbing out of it now and
   then, so that it is found from the game's own camera and not only from beside it. The rare two wear a tall column of it besides, throw a ring
   of lights over the ground as they come to rest, and ring four notes.

@@ -28,7 +28,8 @@ guards, parries, ripostes, backstabs, shoots, reloads and heals exactly as the i
 | The mind: one dream, one sanity (its blows are weighed by it; nothing it suffers touches it) | Its lock-on (right stick flick to switch), which turns no camera |
 
 It touches no sign, door, person, page or chest; it carries no Laudanum and no oil. What a slain foe leaves on the ground it can take up for both
-(2026-12-28, `docs/LOOT.md`): a dose or cartridges into its own pockets while they have room, everything else into the host's.
+(2026-12-28, `docs/LOOT.md`): a dose or cartridges into its own pockets while they have room, everything else into the host's. With both
+over a thing, whoever has room takes it.
 
 ## Its controller
 

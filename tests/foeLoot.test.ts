@@ -367,6 +367,56 @@ describe('on the ground', () => {
     touch('reagent');
     expect([host.reagent, seat.reagent]).toEqual([2, seat.reagentMax]); // theirs full: it is the investigator's
   });
+
+  it('with both of them over a thing, it goes to the one who has room, and is refused only when neither has', () => {
+    const g = createGame();
+    joinCompanion(g);
+    const { host, seat } = g.coop!;
+    const refused: string[] = [];
+    g.events.on('LootRefused', ({ item }) => refused.push(item));
+    const over = (id: LootId, n = 1): void => {
+      const e = leaveLoot(g, { ...drop(id), n }, { x: 6, y: 0, z: 6 });
+      place(g, host.id, -8, -8, 0);
+      place(g, seat.id, 0, -8, 0);
+      settle(g);
+      const at = pos(g, e);
+      place(g, host.id, at.x - 0.4, at.z, 0);
+      place(g, seat.id, at.x + 0.4, at.z, 0);
+      run(g, 3);
+    };
+    host.reagent = host.reagentMax;
+    seat.reagent = seat.reagentMax - 1;
+    over('reagent');
+    expect([host.reagent, seat.reagent, loot(g).length, refused.length]).toEqual([host.reagentMax, seat.reagentMax, 0, 0]);
+    host.rounds = roundsCarry(g) - 1;
+    seat.rounds = 0;
+    over('rounds', 4); // one for the investigator's last place, the rest for theirs
+    expect([host.rounds, seat.rounds, loot(g).length, refused.length]).toEqual([roundsCarry(g), 3, 0, 0]);
+    seat.reagent = seat.reagentMax;
+    over('reagent');
+    expect([loot(g).length, refused]).toEqual([1, ['reagent']]);
+  });
+
+  it('a dose falls for the companion too: their pockets are counted as the investigator\'s are', () => {
+    const doses = (theirs: 'full' | 'empty'): number => {
+      const g = createGame();
+      joinCompanion(g);
+      const { host, seat } = g.coop!;
+      Object.assign(host, { reagent: host.reagentMax, rounds: roundsCarry(g) });
+      Object.assign(seat, theirs === 'full' ? { reagent: seat.reagentMax, rounds: roundsCarry(g) } : { reagent: 0, rounds: 0 });
+      let n = 0;
+      for (let i = 0; i < 150; i++) {
+        slay(g, 'ghoul', { x: 3, z: 3 });
+        for (const [e, l] of [...g.ecs.c.loot]) {
+          if (l.id === 'reagent' || l.id === 'rounds') n++;
+          g.ecs.despawn(e);
+        }
+      }
+      return n;
+    };
+    expect(doses('full')).toBe(0);
+    expect(doses('empty')).toBeGreaterThan(5);
+  });
 });
 
 describe('the save', () => {
