@@ -130,7 +130,7 @@ export const MOTION: Motion = {
         ...toes(4, { from: 0.25, beats: 2 }),
       ] },
       { at: /^limb$/, over: 1.35, does: [ // (jerked up the way it was driven, it then goes down over the limb that was cut, wherever round it that hangs, and rocks on that side as it rights itself)
-        { bones: /^base$/, turn: [-13, 5, 0], along: true, move: [0, 0.05, -0.02], hold: 0.15, to: 0.42 },
+        { bones: /^base$/, turn: [-7, 27, 0], along: true, move: [0, 0.05, -0.02], hold: 0.15, to: 0.42 },
         { bones: /^base$/, turn: [17, 9, 0], toward: true, move: [0, 0.055, 0.02], hold: 0.2, from: 0.24, to: 0.94 },
         { bones: /^(core|mid)$/, turn: [5, 3, 0], toward: true, hold: 0.2, from: 0.3, to: 1 },
         { bones: /^base$/, turn: [5, 0, 3], toward: true, beats: 1.5, from: 0.5 },
