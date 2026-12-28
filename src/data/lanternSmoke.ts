@@ -43,7 +43,12 @@ export const OIL_SMOKES: Readonly<Record<LanternOilId | 'plain', OilSmoke>> = {
 /** What the light of expedition petrol does to the skin it falls on (render/searFx.ts), each time it bites (data/lanternOils.ts `sear`: twice a second). */
 export const SEARED = {
   seen: 40, // metres from the eye past which none is drawn
-  tongues: { each: [1, 5] as const, tall: [0.11, 0.2] as const, most: 2.2, rises: 0.07, dies: 0.34, gone: 0.06 }, // how many spring up on a man and at the most on the greatest, metres tall (`most` times that on a great one), and the seconds they take
+  // How many places of a man catch at a bite, and at the most on the greatest; metres tall (`most` times that on a great one); the seconds within which a bite's come up one after another, and what each takes
+  // to rise, stands and dies in: together they outlast the half second to the next bite, so a foe that stays in the light is never quite out (at first they were one, a hand high and gone at once: a red dot).
+  tongues: { each: [2, 8] as const, tall: [0.2, 0.36] as const, most: 2.4, within: 0.38, rises: 0.08, stands: 0.16, dies: 0.2, gone: 0.06, gain: [0.75, 1.3] as const },
+  // What burns at each: a ragged patch that lies on the skin, and a lick that climbs out of it a little to one side (shares of its height; one flame alone stood there like a candle's).
+  patch: { high: 0.72, wide: 1.55, sunk: 0.22 },
+  lick: { high: 1.1, wide: 1.3, aside: 0.3, sunk: 0.12, later: 0.05 },
   sparks: { each: 2, up: [0.5, 1.5] as const, out: [0.2, 0.8] as const, life: [0.25, 0.6] as const, size: 0.016, falls: 2.6, color: [1, 0.86, 0.55] as const, cools: [0.75, 0.2, 0.05] as const },
   smoke: { alpha: 0.3, size: [0.07, 0.12] as const, spreads: 3.4, life: [0.7, 1.4] as const, up: [0.35, 0.7] as const, color: [0.13, 0.12, 0.12] as const },
 } as const;

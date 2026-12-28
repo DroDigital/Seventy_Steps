@@ -10,6 +10,7 @@ import { PLAYER_MOVES } from '../data/moves';
 import { GUN, LEVELS, REINFORCE, UPGRADES, type LevelId, type UpgradeId } from '../data/tuning';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { edgeAt } from '../systems/arms';
+import { asItBurns } from '../render/lanternLife';
 import type { Game } from '../systems/components';
 import { gunEdge } from '../systems/gun';
 import { upgradeName } from '../systems/insight';
@@ -77,7 +78,7 @@ export function bodyInspect(g: Game, id: LevelId, bought: number, full: boolean)
     kicker: t('sign.body'),
     title: levelName(id),
     subtitle: `${bought} / ${LEVELS[id].max}`,
-    art: { kind: 'figure', weapon: g.player.weapon },
+    art: { kind: 'figure', weapon: g.player.weapon, burns: asItBurns(g) },
     bars: [
       { label: t('stat.health'), before: hp0, after: hp1, max: Math.round(healthAt(LEVELS.vigour.max) * hb), color: BAR_COLOR.health },
       { label: t('stat.stamina'), before: st0, after: st1, max: Math.round(staminaAt(LEVELS.endurance.max) * sb), color: BAR_COLOR.stamina },
@@ -96,7 +97,7 @@ export function mindInspect(g: Game, id: UpgradeId, level: number, full: boolean
     kicker: t('sign.mind'),
     title: upgradeName(id),
     subtitle: `${level} / ${u.max}`,
-    art: id === 'draught' ? item('laudanum') : { kind: 'figure', weapon: g.player.weapon },
+    art: id === 'draught' ? item('laudanum') : { kind: 'figure', weapon: g.player.weapon, burns: asItBurns(g) },
     bars: [
       id === 'resolve'
         ? { label: upgradeName(id), before: res0, after: res1, max: Math.round(u.max * (u.resist ?? 0.1) * 100), color: BAR_COLOR.sanity, suffix: percentSign() }

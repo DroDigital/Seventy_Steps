@@ -90,6 +90,36 @@ ${FLAME_HIDES_GLSL}
 bool itsOwn(float heat) { return flameHides(heat) > flameHides(1.0) * bayer4(gl_FragCoord.xy); }
 `;
 
+/** On a page of the menus, where no picture is bloomed: the haze about it, `uHaze` metres to its rim. It adds to what stands there, and stands on an empty page of itself. */
+const HAZE = { thick: 26, strong: 0.34 } as const;
+export const LANTERN_HAZE_VERT = /* glsl */ `
+uniform vec3 uWick;
+uniform vec3 uTip;
+uniform float uHaze;
+varying vec2 vOff;
+void main() {
+  vec3 eye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+  vec3 mid = mix(uWick, uTip, 0.4);
+  vec3 to = normalize(eye - mid);
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to) + vec3(1e-5, 0.0, 0.0));
+  vOff = position.xy * 2.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(mid + (right * vOff.x + cross(to, right) * vOff.y) * uHaze, 1.0);
+}
+`;
+export const LANTERN_HAZE_FRAG = /* glsl */ `
+uniform vec3 uFire; // its light, by its colour, as strong as it burns; none past a shutter that is down
+varying vec2 vOff;
+void main() {
+  float r2 = dot(vOff, vOff);
+  if (r2 > 1.0) discard;
+  float rim = 1.0 - r2;
+  vec3 haze = uFire * uFire * (${f(HAZE.strong)} * rim * rim / (1.0 + ${f(HAZE.thick)} * r2));
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+  haze = max(haze + grain / 128.0 * (1.0 - smoothstep(0.8, 1.0, r2)) * min(max(max(haze.r, haze.g), haze.b) * 100.0, 1.0), 0.0); // (or its last steps to nothing stand about him as rings)
+  gl_FragColor = vec4(haze, max(haze.r, max(haze.g, haze.b)));
+}
+`;
+
 export const LANTERN_FLAME_SHADE = /* glsl */ `
 ${HEAT}
 void main() {

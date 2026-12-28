@@ -263,6 +263,8 @@ const LEAF = `
 [data-menu] .art.turns:active{cursor:grabbing}
 [data-menu] .art>*{position:absolute;inset:0;width:100%;height:100%}
 [data-menu] .art canvas{object-fit:contain}
+[data-menu] .art.hung canvas{-webkit-mask-image:linear-gradient(transparent 1%,#000 17%);mask-image:linear-gradient(transparent 1%,#000 17%)}
+[data-menu] .art.hung .pool{display:none}
 [data-menu] .art .plate{background-size:cover;background-position:50% 45%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
 [data-menu] .art .pool{background:radial-gradient(ellipse 40% 52% at 50% 54%,${ACCENT}2e,${ACCENT}10 58%,transparent)}
 [data-menu] .art .sigil{display:flex;align-items:center;justify-content:center;font-size:min(128px,calc(var(--art,232px)*.88));line-height:1;color:${ACCENT};opacity:.62;text-shadow:0 0 44px ${ACCENT}88}
@@ -417,6 +419,8 @@ const SETTINGS = `
 [data-menu] button.bind::before{left:11px}
 [data-menu] .bind.fixed{color:${DIM}}
 [data-menu] .bind kbd{justify-self:center;font-size:13px;min-width:30px;height:25px}
+[data-menu] .bind kbd.pad:has(i){flex-direction:column;height:auto;padding:4px 9px 5px;line-height:1.1}
+[data-menu] .bind kbd.pad i{font-style:normal;font-size:13px;font-weight:400;opacity:.85}
 [data-menu] .bind.fixed kbd{opacity:.72}
 [data-menu] .bind .way{justify-self:center;max-width:104px;text-align:center;font-size:13px;line-height:1.18;color:${DIM}}
 [data-menu] .bind.waits{color:${BRIGHT}}

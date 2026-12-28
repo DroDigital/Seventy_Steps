@@ -75,6 +75,12 @@ export function padName(act: Act, family: PadFamily = padFamily(padInHand())): s
   const button = padButton(BUTTON_OF[act], family);
   return HELD.has(act) ? t('pad.held', { button }) : button;
 }
+/** The same in its two pieces, for a cap too narrow for one line: the button, and how it is pressed where it is not tapped ("hold"; '' where it is). */
+export function padCap(act: Act): readonly [button: string, how: string] {
+  if (!HELD.has(act)) return [padName(act), ''];
+  const button = padButton(BUTTON_OF[act as keyof typeof BUTTON_OF]);
+  return [button, padName(act).replace(button, '').replace(/[()]/g, '').trim()];
+}
 export const glyph = (act: Act): string => (deviceInUse() === 'pad' ? padName(act) : keyGlyph(act));
 
 /** `text` with each `{act}` replaced by its button's name on a pad of the `family` given (the one in hand if none is), whatever device is in hand (a companion's controller). */

@@ -63,7 +63,7 @@ void main() {
   float near = 0.0036 / (dot(to, to) + 0.0013); // (the flame is a hand's breadth away at the most)
   float edge = vAcross * vAcross;
   vec3 clear = mix(uOilColour, vec3(1.0), 0.18); // (so thin a thread of it takes little of the light)
-  vec3 warm = clear * uFire * near * (1.5 - 0.7 * edge) + uFire * near * 0.8 * smoothstep(0.5, 0.0, abs(vAcross - 0.15));
+  vec3 warm = clear * uFire * near * (1.5 - 0.7 * edge) + uFire * near * 0.8 * (1.0 - smoothstep(0.0, 0.5, abs(vAcross - 0.15)));
   vec3 cold = uOilColour * (uAmbient * 1.3 + uLightColor * 0.3) * (1.0 - 0.4 * edge);
   gl_FragColor = vec4(keepWhole(cold, warm, 1.0), uMark);
 }

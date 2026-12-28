@@ -70,11 +70,19 @@ the metal, the chain, the shutter, the two glasses, and three pages: colours and
 If the file cannot be read, the old body, baked with his kit, stands in for it, as the mounts' do. The companion wears the same lantern, the tall man of the ending
 too, and the figures of the menus theirs, each with a flame of its own.
 
+**In the menus** it is seen larger than anywhere else, so he stands there turned by the other shoulder, with his left hip and the lantern to the reader (`render/showpieces.ts` `standing`). On the page he opens from the
+game it burns as it does at his belt (`asItBurns` in `render/lanternLife.ts`): the oil that is in it, as much of it as is left, hooded if it is hooded, low if his mind is. He is lit by it (`uLampHue` in `render/showcase.ts`), and as a
+page has no bloom, a card of its own draws the haze about the flame (`LANTERN_HAZE_FRAG` in `shaders/lanternFlame.ts`).
+
+The field guide's two pages on it show the lantern by itself, hung from its chain and to be turned with the mouse (`lanternAlone` in `render/showpieces.ts`, `LANTERN_PAGE` in `data/lanternLook.ts`): one burns each oil
+that this investigator has come to know, one after another, its tank running down before the next is poured; the other lets its hood down over the flame and up again. There its own flame is what lights it, with
+only so much of the page's light that its dark side can be read.
+
 ## The flame
 
-A closed lantern's flame is hot gas in a jar. It does not blow about with the wind; it leans *into* the lantern's own hurry, because the
-cold air about it is the heavier; it breathes in puffs, ten or eleven a second; and it is fed by a draught that comes up through the burner, so a
-gust makes it duck and then leap.
+A closed lantern's flame is hot gas in a jar. The glass keeps the wind itself off it. It leans *into* the lantern's own hurry, because the
+cold air about it is the heavier; it breathes in puffs, ten or eleven a second; and it is fed by a draught that comes down the tubes and up through the
+burner, so a gust outside makes it duck, then leap, and lie over a little to the lee.
 
 - **The simulation** knows the column of gas at ten heights and steps 240 times a second. What a jolt or a gust does to it at its foot is carried up it at the
   speed it climbs, so it whips and trails. It burns by a balance of oil and air that a jolt upsets: robbed, it ducks, and flares up past where it stood before it
@@ -97,6 +105,8 @@ gust makes it duck and then leap.
 - **A lantern throws its own shadow** (`shaders/lanternCast.ts`): two soft dark bars to either side, where its tubes stand, that turn as it turns; the font's shade right under it, and in
   that a tinge of the oil the light has come down through; the hood's on what is over it; and the shadows of his own legs, that walk with him and are gone within four metres. A body in one of the bars takes a third
   of it, so no foe is ever lost in one.
+- **It stands in other lights too.** In the moon's maps and the street lamps' it is an outline of its own (`render/lanternShape.ts`: a few turned shapes and tubes, the globe left open), so its shadow hangs and swings beside
+  his on the ground, most plainly when it is hooded; its own fifty thousand triangles would be drawn again for every one of those maps, whose points are centimetres wide.
 - The halo, the glow in the mist, the glints on wet stone and the motes in the air share the flame's flicker and the oil's colour.
 - Under a roof the pool is smaller and less amber than in the open, as it was, but not a special oil's, which reaches in a room as far as what it does there.
 
@@ -135,9 +145,10 @@ An oil's *light* is a tint, never a hue an anomaly has (CLAUDE.md, "A new realm"
 
 ### What petrol's light does to a foe
 
-It bites twice a second, and it is seen to (`src/render/searFx.ts`, `SEARED` in `src/data/lanternSmoke.ts`). Where the skin faces the lantern it takes: a tongue of fire a hand's breadth tall springs up, dies down before the next bite and comes up again in another
-place, with a couple of sparks and a thread of black smoke; a great body has up to five at once, and taller. They are the world's own fires (`render/looseFires.ts`), they stay on the limb they burn as its bones move (`skin` and `on` in `render/models/bodyPoints.ts`), and a
-sizzle is heard now and then. A body that is seared so neither flinches nor flashes white, as one does that a blow has struck (`light` on a `Hit`): it would have blinked twice a second.
+It bites twice a second, and it is seen to (`src/render/searFx.ts`, `SEARED` in `src/data/lanternSmoke.ts`). Where the skin faces the lantern it takes, and burns in places: a ragged patch of
+fire that lies on the skin, and a lick climbing out of the skin a little to one side; a couple of sparks fly as a place catches, and a thread of black smoke goes up as it dies. A man has two such places at a time, the greatest bodies up to eight, and each springs up and dies down in its own time,
+so that what stands in the light is never quite out, and is never hidden. They are the world's own fires (`render/looseFires.ts`, the forms `mantle` and `lick`), they lie on the model's own mesh and stay on the limb they burn as its bones move (`render/models/modelPlaces.ts`; laid on the capsules a blow is measured against, they stood a hand's breadth off a Gug's shoulder), and a
+sizzle is heard now and then. (A single tongue to a place looked like a candle stuck on him.) A body that is seared so neither flinches nor flashes white, as one does that a blow has struck (`light` on a `Hit`): it would have blinked twice a second.
 
 ### What Ibn Ghazi's light lays bare
 
@@ -146,7 +157,7 @@ it for as long as it stands bared (`src/render/baredDust.ts`, `BARED_DUST` in `s
 (`baredShown` in `src/render/unseenFade.ts`):
 
 - the **Dunwich Horror** is seen whole, as when it is dusted;
-- the **stalkers** that are a shimmer in the air until they strike, the Flying Polyps and the Beings from Beyond, stand plain. A polyp, which is only half of this world's matter, is all but solid (`UNSEEN.bared` in `src/data/creatureFx.ts`);
+- a **stalker** that is a shimmer in the air until it strikes stands plain: the Flying Polyps, which are only half of this world's matter, are all but solid (`UNSEEN.bared` in `src/data/creatureFx.ts`). The Being from Beyond never meets this light: it is there only for a mind come unmoored, and for that one the lantern is out;
 - the **Unnamable** is plain enough to be followed, and still never seen whole (docs/CREATURE_REVIEWS.md, decided 2026-12-06): the parts it hides stay hidden until it strikes with them.
 
 ### What keeps out of the light

@@ -142,6 +142,15 @@ export const LANTERN_RING = {
   runs: 3.2, shows: 5, fades: 4, // how quickly it runs out as an oil takes, comes, and fades: shares a second
 };
 
+/** On a page of the menus (render/showpieces.ts). */
+export const LANTERN_PAGE = {
+  haze: [0.36, 0.2] as const, // how far the haze about its flame reaches, metres: at his hip, and where it hangs by itself
+  worn: 0.6, light: 0.4, // how much of a page's light falls on it, at his hip, and where it hangs by itself: its own flame is what lights it there, as in the night
+  links: 3, // how many more lengths of its chain it hangs by there, up out of the picture
+  oil: 7, spends: 0.75, // how many seconds it burns each oil he has come to know, and how much of that is gone when the next is poured
+  hood: [2.6, 0.45, 2.2, 0.6] as const, // seconds its hood stays up, comes down, stays down and goes up
+};
+
 /** The light each oil gives: by the lantern and at the rim of its pool, its strength beside plain oil's; its own colour in the font as the light goes through it, and how much it shines there of itself. */
 export interface OilLight {
   near: Vec3;

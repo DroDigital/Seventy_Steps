@@ -208,7 +208,7 @@ void main() {
   float near2 = ${f(0.06 * 0.06)};
   vec3 flame = uFire * ${f(M.own)} * (lit.r * facing * facing * near2 * 1.35 / (away + near2 * 0.35) + lit.b * lit.b * ${f(M.thrown)});
   warm += flame;
-  warm += uLanternColor * ${f(M.bounce)} * open * smoothstep(0.35, -0.9, n.y) / (1.0 + uLanternDecay * uHigh * uHigh * 2.0);
+  warm += uLanternColor * ${f(M.bounce)} * open * (1.0 - smoothstep(-0.9, 0.35, n.y)) / (1.0 + uLanternDecay * uHigh * uHigh * 2.0);
 
   // What it mirrors.
   float aslant = pow(1.0 - max(dot(n, eye), 0.0), 4.0);

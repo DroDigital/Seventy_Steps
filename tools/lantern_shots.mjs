@@ -11,6 +11,7 @@
  *     weather:<kind>[,<amount>]   rain, storm, gale, motes, clear          wind:<n>    how hard it blows, held (1 a calm night, 3.4 a gale's worst)
  *     hour:<0..1>           where in the night (0 the gloaming, 0.3 the deep, 0.86 before dawn)     court:<boss>[,<metres>]   in an open horror's court, so far from its middle
  *     mind:<n>              his Sanity          wait:<ticks>          oil:<id>[,<share left>]   what the lantern burns (`none`: nothing but its wick's own)
+ *     info                  the next frame's draw calls and triangles, written to the log: what it costs, against another checkout's
  *     hud:on|off            the interface over the picture (off)      fine:<n>    the picture's size, x 400 x 225 (1.6: the game's own 640 x 360)
  *     palette:on|off        the realm's few colours, or the scene's own before they are chosen: to see which of the two is at fault
  *     wall:<metres>[,<turn>]   up to the nearest flat wall, so far from it, his face to it (or turned from it by `turn` radians)
@@ -267,6 +268,14 @@ const SCENE = {
       await window.__lab.see(2);
     }, a !== 'off');
   },
+  info: async () => {
+    const n = await page.evaluate(async () => {
+      await window.__lab.see(2);
+      const { info } = window.pipeline.renderer;
+      return { calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries, textures: info.memory.textures };
+    });
+    console.log(`info ${scene || 'start'}: ${JSON.stringify(n)}`);
+  },
   fine: async (a) => { await page.evaluate(async (n) => { window.settings.resolution = n; await window.__lab.see(3); }, Number(a)); },
   foe: (a) => page.evaluate(async (a) => {
     const lab = window.__lab;
@@ -382,7 +391,7 @@ for (const s of steps) {
   const [what, rest] = i < 0 ? [s, undefined] : [s.slice(0, i), s.slice(i + 1)];
   if (SCENE[what]) {
     await SCENE[what](rest);
-    if (!['wait', 'hud', 'fine', 'palette'].includes(what)) scene = `${what}-${rest}`.replace(/[^\w.-]+/g, '_');
+    if (!['wait', 'hud', 'fine', 'palette', 'info'].includes(what)) scene = `${what}-${rest}`.replace(/[^\w.-]+/g, '_');
     lap(s);
     continue;
   }

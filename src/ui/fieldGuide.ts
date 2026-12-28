@@ -7,7 +7,10 @@
 import { t } from '../core/i18n';
 import { GUIDE, GUIDE_GROUPS, HINT_IDS, hintGiven, type GuideGroup, type HintId } from '../data/fieldGuide';
 import type { Key } from '../data/lang';
+import { LANTERN_OIL_IDS } from '../data/lanternOils';
+import { ENTITIES } from '../data/registry';
 import type { Game } from '../systems/components';
+import { knowsLanternOil } from '../systems/lanternOil';
 import { isPictured } from './beastView';
 import { empty } from './journalKit';
 import { keyed } from './keyCaps';
@@ -38,12 +41,17 @@ const signOf = (id: HintId): SignName => SIGN[id] ?? GROUP_SIGN[GUIDE[id].group]
 
 /** What a hint is about, shown: the thing itself where there is one, its horror (a shape until it has been seen), or its sign. */
 const ART: Readonly<Partial<Record<HintId, LeafArt>>> = {
-  move: { kind: 'figure', weapon: 'cane' }, fight: item('cane'), riposte: { kind: 'figure', weapon: 'cane', frame: 'bust' }, keen: item('razor'), gun: item('gun'), silver: item('silver'), oil: item('oil'), salts: item('verdigris'), lantern: item('sanctuary'), hurt: item('reagent'),
+  move: { kind: 'figure', weapon: 'cane' }, fight: item('cane'), riposte: { kind: 'figure', weapon: 'cane', frame: 'bust' }, keen: item('razor'), gun: item('gun'), silver: item('silver'), oil: item('oil'), salts: item('verdigris'), hood: { kind: 'lantern', shows: 'hood' }, hurt: item('reagent'),
   mind: item('laudanum'), lore: item('echo'), echoes: item('echo'), transfer: item('star_stone'), talk: { kind: 'person', id: 'peaslee' }, door: { kind: 'person', id: 'herrero' },
   sign: { kind: 'plate', src: plateOf('hub_quad') }, mount: { kind: 'plate', src: mountPlate('grey') },
 };
 const HORROR = new Map(Object.entries(BOSS_HINTS).map(([boss, id]) => [id, boss]));
 function artOf(g: Game, id: HintId): LeafArt {
+  if (id === 'lantern') return { kind: 'lantern', shows: 'oils', oils: LANTERN_OIL_IDS.filter((o) => knowsLanternOil(g, o)) }; // (each flame that has been seen)
+  if (id === 'shy') { // (one of them that this investigator has met)
+    const some = ENTITIES.filter((e) => e.shunsLight && isPictured(e.id)), met = some.find((e) => g.mind.seen.has(e.id));
+    if (some.length) return { kind: 'beast', key: (met ?? some[0]!).id, dark: !met };
+  }
   const boss = HORROR.get(id);
   return boss && isPictured(boss) ? { kind: 'beast', key: boss, dark: !g.mind.seen.has(boss) } : ART[id] ?? sign(signOf(id));
 }

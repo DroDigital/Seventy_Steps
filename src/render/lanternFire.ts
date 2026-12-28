@@ -19,6 +19,8 @@ export interface FireWeather {
   az: number;
   jolt: number; // ...and how hard in all, m/s²
   air: number; // m/s of the air streaming past it: how fast it is carried, and the wind
+  wx?: number; // ...and where to, in its own frame
+  wz?: number;
   rain: number; // 0..1 on its hood
   gain: number; // 0..1, how much it is let burn: the mind that holds it, the hood over it
   oil?: OilFire;
@@ -82,12 +84,14 @@ export function stepFire(f: LanternFire, w: FireWeather, dt: number): void {
   const [airFrom, airMost, airStirs] = F.air, [joltFrom, joltMost, joltStirs] = F.jolt;
   const stirred = clamp((smooth(airFrom, airMost, w.air) * airStirs + smooth(joltFrom, joltMost, w.jolt) * joltStirs + w.rain * F.rain + (w.gain > 0.02 ? 0.25 * (1 - w.gain) : 0)) * feels);
   const jolted = smooth(joltFrom, joltMost, w.jolt);
+  const [wx, wz] = [(w.wx ?? 0) * F.blown * feels, (w.wz ?? 0) * F.blown * feels];
   for (let i = 0; i < n; i++) {
     f.time += h;
     const t = f.time;
     f.stir += (stirred - f.stir) * Math.min(1, h * (stirred > f.stir ? F.stirs[0] : F.stirs[1]));
     const gusty = 0.6 * wander(t * 3.1, 1) + 0.4 * wander(t * 7.7, 2);
     const slow = 0.7 * wander(t * 0.62, 3) + 0.3 * wander(t * 1.9, 4);
+    const blows = 0.55 + 0.45 * wander(t * 2.7, 12); // (the draught comes in puffs)
     const ducks = smooth(0.62, 0.95, wander(t * F.duck[1], 5)) * F.duck[0] * (1 - f.stir) * feels; // (a breath of air, at rest)
     const wants = w.gain <= 0 ? 0 : w.gain * (1 + F.calm * slow - ducks + f.stir * F.gust * gusty) * (1 - F.robbed * jolted * feels);
     // What it burns swings about what it is given. It is never relit from nothing at once, nor burns less than not at all.
@@ -106,8 +110,8 @@ export function stepFire(f: LanternFire, w: FireWeather, dt: number): void {
       const climbs = Math.min(1, ((F.rise[0] + (F.rise[1] - F.rise[0]) * Math.sqrt(up)) / Math.max(tall, 0.008)) * (N - 1) * h);
       const [x, z, bx, bz] = [k * 2, k * 2 + 1, k * 2 - 2, k * 2 - 1];
       const [calm, rough] = [F.drifts * (1 - f.stir) * up, f.stir * 6.5 * up];
-      f.slip[x] += (f.slip[bx] - f.slip[x]) * climbs + (F.pull * w.ax + calm * wander(t * 1.3 - up * 0.7, 8) + rough * wander(t * 9.1 - up * 1.6, 9) - F.drag * f.slip[x]) * h;
-      f.slip[z] += (f.slip[bz] - f.slip[z]) * climbs + (F.pull * w.az + calm * wander(t * 1.1 - up * 0.7, 10) + rough * wander(t * 8.3 - up * 1.6, 11) - F.drag * f.slip[z]) * h;
+      f.slip[x] += (f.slip[bx] - f.slip[x]) * climbs + (F.pull * w.ax + wx * blows * up + calm * wander(t * 1.3 - up * 0.7, 8) + rough * wander(t * 9.1 - up * 1.6, 9) - F.drag * f.slip[x]) * h;
+      f.slip[z] += (f.slip[bz] - f.slip[z]) * climbs + (F.pull * w.az + wz * blows * up + calm * wander(t * 1.1 - up * 0.7, 10) + rough * wander(t * 8.3 - up * 1.6, 11) - F.drag * f.slip[z]) * h;
       f.lean[x] += (f.lean[bx] - f.lean[x]) * climbs + f.slip[x] * h;
       f.lean[z] += (f.lean[bz] - f.lean[z]) * climbs + f.slip[z] * h;
       f.swell[k] += (f.swell[k - 1] - f.swell[k]) * climbs;

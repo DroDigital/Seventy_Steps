@@ -97,6 +97,7 @@ export function newLanternState(seed = 0, oil: LanternOilId | null = null): Lant
 const SOON = 0.025; // seconds over which its hurry is taken: a picture's own jitter is no jolt
 const [here, v, acc, up, side, out] = Array.from({ length: 6 }, () => new THREE.Vector3());
 const [frame, turn] = [new THREE.Quaternion(), new THREE.Quaternion()];
+const stream = new THREE.Vector3(); // the air past it
 const Y = new THREE.Vector3(0, 1, 0);
 const WICK = new THREE.Vector3(0, -0.25, 0); // of the lantern baked with his kit, where that hangs
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -108,8 +109,11 @@ export function turnedAt(seconds: number): number {
   return LANTERN_FRIEZE.places * Math.min(1, Math.max(0, (from - seconds) / (from - till)));
 }
 
+/** What a lantern hangs from: someone's belt, or, by itself on a page of the menus, a hook. */
+export type Bearer = Pick<Figure, 'lantern' | 'lamp' | 'flame'> & Partial<Pick<Figure, 'torso' | 'legR' | 'kneeR' | 'footR' | 'legL' | 'kneeL' | 'footL'>>;
+
 /** Works the lantern on to `time`: its figure is posed, placed and its lantern swung. */
-export function driveLantern(f: Figure, s: LanternState, time: number, w: LanternAir = {}): void {
+export function driveLantern(f: Bearer, s: LanternState, time: number, w: LanternAir = {}): void {
   const lantern = f.lantern;
   if (!lantern) return;
   const gone = time - s.time;
@@ -169,10 +173,11 @@ export function driveLantern(f: Figure, s: LanternState, time: number, w: Lanter
   // The fire.
   s.hood = hood;
   const shut = Math.min(1, Math.max(0, hood));
-  const past = Math.hypot((wind?.x ?? 0) - s.speed.x, s.speed.y, (wind?.z ?? 0) - s.speed.z);
+  const past = stream.set((wind?.x ?? 0) - s.speed.x, -s.speed.y, (wind?.z ?? 0) - s.speed.z).length();
+  stream.applyQuaternion(frame).applyQuaternion(turn); // (both are turned about above: into its own frame)
   if (dt) {
     stepFire(s.fire, {
-      ax: up.x * (1 - 0.8 * shut), az: up.z * (1 - 0.8 * shut), jolt: s.hurry.length(), air: past * (1 - 0.7 * shut), rain: rain * (1 - shut),
+      ax: up.x * (1 - 0.8 * shut), az: up.z * (1 - 0.8 * shut), jolt: s.hurry.length(), air: past * (1 - 0.7 * shut), wx: stream.x * (1 - 0.85 * shut), wz: stream.z * (1 - 0.85 * shut), rain: rain * (1 - shut),
       gain: gain * (1 - 0.55 * shut), oil: OIL_FIRES[oil ?? 'plain'],
     }, dt);
     const fouls = s.fire.smoke > 0.25 && s.fire.heat > 0.1;
@@ -193,7 +198,7 @@ export function driveLantern(f: Figure, s: LanternState, time: number, w: Lanter
 const colour = new THREE.Vector3();
 
 /** Tells the lantern's programs. `inIt`: the oil in its tank, which is a new one before the flame has caught it. */
-function tell(f: Figure, s: LanternState, shut: number, mixes: number, floor: number | undefined, carried: boolean, inIt: LanternOilId | null): void {
+function tell(f: Bearer, s: LanternState, shut: number, mixes: number, floor: number | undefined, carried: boolean, inIt: LanternOilId | null): void {
   const { model, turned, now, flames } = f.lamp!;
   const { fire, hang } = s;
   const look = LANTERN_LIGHTS[inIt ?? 'plain'];
@@ -224,8 +229,8 @@ function tell(f: Figure, s: LanternState, shut: number, mixes: number, floor: nu
   now.uBowl.value.w = model.font.foot + (model.font.head - model.font.foot) * hang.level;
 
   // What stands about it.
-  f.torso.getWorldPosition(side).sub(s.at).setY(0);
-  if (carried && side.lengthSq() > 1e-6) now.uHim.value.set(side.x, side.y, side.z, 0).normalize().setW(1);
+  if (f.torso) f.torso.getWorldPosition(side).sub(s.at).setY(0);
+  if (f.torso && carried && side.lengthSq() > 1e-6) now.uHim.value.set(side.x, side.y, side.z, 0).normalize().setW(1);
   else now.uHim.value.w = 0;
   now.uHigh.value = Math.min(3, Math.max(0.08, floor === undefined ? 0.7 : s.at.y - floor));
 }

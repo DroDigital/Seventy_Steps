@@ -7,9 +7,11 @@
  * 2026-12-28: and its hood. A flame under it burns on, small (`flameGain`), and lets none of its light out (`lanternGain`).
  * Presentation only; the render side keeps it, per game.
  */
+import type { LanternOilId } from '../data/lanternOils';
 import { SANITY } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { lanternOf } from '../systems/lanternLight';
+import { lanternShare } from '../systems/lanternOil';
 
 const GUTTER_SECONDS = 1.8;
 
@@ -86,6 +88,9 @@ export function flameGain(g: Game, alpha = 0): number {
   const steady = 1 - (1 - LANTERN_LIFE.minGain) * Math.pow(lost, LANTERN_LIFE.dimPower);
   return steady * lanternLifeGain(g, alpha);
 }
+
+/** How it burns at this moment, for a page that shows him (render/showpieces.ts `standing`): as it hangs at his belt behind the page, its oil, its hood and all. */
+export const asItBurns = (g: Game): { gain: number; hood: number; oil: LanternOilId | null; left: number } => ({ gain: flameGain(g), hood: hoodShare(g), oil: lanternOf(g).oil, left: lanternShare(g) });
 
 /** The share of the lantern's light that falls now, 0 to 1, `alpha` of the way from this step to the next. */
 export const lanternGain = (g: Game, alpha = 0): number => flameGain(g, alpha) * (1 - hoodShare(g, alpha));

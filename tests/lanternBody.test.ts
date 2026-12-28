@@ -2,11 +2,14 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { LAMP_CASTER, LANTERN_CASTER } from '../src/render/casterScene';
 import { loadFigureModels } from '../src/render/figureModels';
 import { buildFigure } from '../src/render/figures';
 import { FLAME_MARK } from '../src/render/flames';
 import { buildLantern, wearLantern, type LanternBody } from '../src/render/lanternBody';
 import { LANTERN_PARTS, parseLantern, setLanternModel, type LanternModel } from '../src/render/lanternModel';
+import { CASTER } from '../src/render/moonShadow';
+import { castParts } from '../src/render/personCast';
 
 const file = readFileSync('public/lantern/lantern.s7m');
 const bytes = (): ArrayBuffer => Uint8Array.from(file).buffer;
@@ -128,7 +131,7 @@ function asks(m: THREE.ShaderMaterial): string[] {
 }
 const meshes = (b: LanternBody): THREE.Mesh[] => {
   const all: THREE.Mesh[] = [];
-  b.group.traverse((o) => { if (o instanceof THREE.Mesh) all.push(o); });
+  b.group.traverse((o) => { if (o instanceof THREE.Mesh && o.layers.isEnabled(0)) all.push(o); }); // (what the eye is shown)
   return all;
 };
 
@@ -185,6 +188,25 @@ describe('the body', () => {
     expect(b.now.uFire.value.x).toBeLessThan(2);
     expect(a.model.parts.metal).toBe(b.model.parts.metal);
   });
+
+  it('stands in the moon\'s maps and the lamps\' by an outline of its own, that the eye is never shown: its size, solid where it is brass and oil, open where it is glass', () => {
+    const body = buildLantern(model), cast = body.cast!;
+    expect(cast.parent).toBe(body.turned);
+    expect([0, CASTER, LAMP_CASTER, LANTERN_CASTER].map((l) => cast.layers.isEnabled(l))).toEqual([false, true, true, false]);
+    expect(buildLantern(model, true).cast).toBeUndefined();
+    const whole = box(model.parts.metal).union(box(model.parts.chain)), own = box(cast.geometry);
+    for (const end of ['min', 'max'] as const) expect(own[end].distanceTo(whole[end]), end).toBeLessThan(0.014);
+    body.group.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster();
+    ray.layers.enableAll();
+    const stops = (y: number, x = 0): boolean => {
+      ray.set(new THREE.Vector3(x, y, 1), new THREE.Vector3(0, 0, -1));
+      return ray.intersectObject(cast).length > 0;
+    };
+    const { foot, head } = model.font;
+    expect([(foot + head) / 2, model.wick.y + 0.02, model.chimney + 0.03, -0.02].map((y) => stops(y)), 'tank, globe, hood, chain').toEqual([true, false, true, true]);
+    expect([0.06, -0.06].map((x) => stops(-0.2, x)), 'its two tubes').toEqual([true, true]);
+  });
 });
 
 describe('at his belt', () => {
@@ -219,5 +241,13 @@ describe('at his belt', () => {
     const brass = f.materials.filter((m) => m.uniforms.uStoneBody && meshes(f.lamp!).some((o) => o.material === m));
     expect(brass.length).toBe(3);
     expect(new Set(brass.map((m) => m.uniforms.uStoneBody)).size).toBe(1);
+  });
+
+  it('casts no shadow of itself in its own light, but in that of whoever carries the lantern beside him', () => {
+    setLanternModel(model);
+    const [his, theirs] = [buildFigure('player'), buildFigure('player')];
+    castParts(his, true);
+    castParts(theirs, false);
+    expect([his, theirs].map((f) => f.lamp!.cast!.layers.isEnabled(LANTERN_CASTER))).toEqual([false, true]);
   });
 });

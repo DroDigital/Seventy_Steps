@@ -4,7 +4,8 @@
  *
  *   node tools/lantern_studio.mjs <out.png> [options] <view> ...
  *
- *   A view is one of  hip-side hip-front hip-back hip-q34 hip-top  macro-side macro-front macro-back macro-q34 macro-top  flame  play  man-side  pool  page page-lantern,
+ *   A view is one of  hip-side hip-front hip-back hip-q34 hip-top  macro-side macro-front macro-back macro-q34 macro-top  flame  play  man-side  pool  page page-lantern  alone (the lantern by itself, as the field
+ *   guide shows it: `left` is how much of its oil is left, `hood` the second of its hood's coming down and going up),
  *   or five numbers a:off:up:fov:at (radians round from his front to his left, metres off and up from the flame, the lens, metres over the flame it looks at);
  *   and may carry its own settings after a comma, in place of the options: `macro-side,oil=petrol,speed=3.4,frames=6`.
  *   Settings (as options, `--oil petrol`, for every view): region, who (player | companion), oil, left, hood, gain, wind, rain, speed, turn, warm, frames, every, stops, scale, bright, hour
@@ -21,7 +22,7 @@ const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) 
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
 const TURN = { side: 1.45, front: 0.35, back: Math.PI - 0.35, q34: 0.9 };
-const VIEWS = { play: [Math.PI, 3.2, 0.9, 62, 0.4], 'man-side': [1.45, 3.1, 0.3, 36, 0], pool: [Math.PI, 3.4, 5.6, 60, -0.7], flame: [1.45, 0.5, 0.03, 13, 0.012], page: [0.42, 1], 'page-lantern': [0.42, 4.2] };
+const VIEWS = { play: [Math.PI, 3.2, 0.9, 62, 0.4], 'man-side': [1.45, 3.1, 0.3, 36, 0], pool: [Math.PI, 3.4, 5.6, 60, -0.7], flame: [1.45, 0.5, 0.03, 13, 0.012], page: [0, 1], 'page-lantern': [0, 4.2], alone: [0] };
 for (const [k, t] of Object.entries(TURN)) Object.assign(VIEWS, { [`hip-${k}`]: [t, 0.95, 0.05, 34, 0.02], [`macro-${k}`]: [t, 0.62, 0.05, 32, 0.03] });
 Object.assign(VIEWS, { 'hip-top': [1.2, 0.6, 0.75, 34, 0], 'macro-top': [1.2, 0.36, 0.45, 32, 0] });
 
@@ -31,7 +32,7 @@ const shots = wants.map((w) => {
   const [name, ...own] = w.split(',');
   const view = VIEWS[name] ?? name.split(':').map(Number);
   if (view.some(Number.isNaN)) throw new Error(`no such view: ${name} (${Object.keys(VIEWS).join(' ')})`);
-  return { label: w, ...common, ...Object.fromEntries(own.map((s) => s.split('=')).map(([k, v]) => [k, read(v)])), view, man: name === 'man-side' || name === 'pool' || name === 'play' ? true : undefined, page: name.startsWith('page') };
+  return { label: w, ...common, ...Object.fromEntries(own.map((s) => s.split('=')).map(([k, v]) => [k, read(v)])), view, man: name === 'man-side' || name === 'pool' || name === 'play' ? true : undefined, page: name.startsWith('page'), alone: name === 'alone' };
 });
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');

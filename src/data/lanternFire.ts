@@ -23,7 +23,8 @@ export const LANTERN_FIRE = {
   puffs: 10.5, // times a second it puffs, as every flame with a free edge does...
   puff: [0.09, 0.4] as const, // ...and how much of its breadth, quiet and stirred
   // What stirs it, each to its own most: the air it is carried through, the jolts, the rain on the hood.
-  air: [0.35, 6.5, 0.62] as const, // m/s from which the draught through its tubes is felt, at which it is all it can be, and how much that stirs it
+  air: [0.35, 4.8, 0.86] as const, // m/s from which the draught through its tubes is felt, at which it is all it can be, and how much that stirs it (a gale stirred it by a quarter once, and it stood there calmer than at rest)
+  blown: 0.85, // how hard that draught lays it over to the lee side, by its gusts
   jolt: [1.5, 15, 0.8] as const, // m/s², the same
   rain: 0.22,
   stirs: [16, 2.1] as const, // how quickly it is stirred, and calms, a second
@@ -33,7 +34,7 @@ export const LANTERN_FIRE = {
   duck: [0.36, 0.55] as const, // now and then a breath of air finds it at rest: how low it ducks, and how often that is looked for, a second
   smokes: [1.12, 1.5] as const, // it burns too high for its air and smokes from the first of these on, wholly at the second
   drifts: 1.5, // m/s²: what wanders through the air about it at rest, so that it is never still
-  throws: [0.6, 13] as const, // of its flicker, the share its light has on what is round about, and how quickly that follows it: a flame may dance, a room must not blink
+  throws: [0.52, 13] as const, // of its flicker, the share its light has on what is round about, and how quickly that follows it: a flame may dance, a room must not blink
   ember: 1.5, // seconds the wick glows on when the flame has gone
   wisp: 2.6, // ...and gives off its thread of smoke
   settle: 0.5, // seconds it is worked in one go at the most (a stall, a journey): it is let settle

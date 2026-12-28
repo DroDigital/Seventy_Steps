@@ -23,7 +23,7 @@ import { pose } from '../../src/render/poses';
 import { updatePostUniforms } from '../../src/render/postPass';
 import { createRealmLook, night } from '../../src/render/realmLook';
 import { reliefFinish } from '../../src/render/reliefAtlas';
-import { standing } from '../../src/render/showpieces';
+import { lanternAlone, standing } from '../../src/render/showpieces';
 import { paint } from '../../src/render/showcase';
 import { createSky } from '../../src/render/sky';
 import { cadence } from '../../src/render/stridePhase';
@@ -78,6 +78,7 @@ export interface Shot {
   hour?: number;
   /** As the menus draw him: no ground, no night. */
   page?: boolean;
+  alone?: boolean;
 }
 
 const calm: FxState = { sanity: 100, cap: 0, anomalyProximity: 0, enabled: allEffectsOn() };
@@ -117,6 +118,7 @@ function man(who: string): ReturnType<typeof buildFigure> {
 
 /** Pictures of him as asked, one after another. */
 async function shoot(s: Shot): Promise<string[]> {
+  if (s.alone) return shootAlone(s);
   if (s.page) return shootPage(s);
   const region = s.region ?? 'hub';
   const at = stage(region);
@@ -180,21 +182,41 @@ function draw(region: string, lamp: ReturnType<typeof newLanternState>, me: { x:
   pipeline.render(scene, camera, me, true);
 }
 
+/** As a page of the menus shows the lantern by itself: burning `oil`, or, with `hood`, at that second of its hood's coming down and going up. */
+function shootAlone(s: Shot): string[] {
+  const [w, h] = [495, 240].map((n) => n * (s.scale ?? 2)) as [number, number]; // (the field guide's picture)
+  const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const x = lanternAlone(s.hood !== undefined ? 'hood' : 'oils', s.oil ? [s.oil] : [])!;
+  const got: string[] = [];
+  for (let n = 0; n < (s.frames ?? 1); n++) {
+    const until = (s.hood ?? (1 - (s.left ?? 1)) * 7) + (n * (s.every ?? 30)) / 60;
+    for (let t = Math.max(0, until - 1.5); t <= until; t += 1 / 60) x.tick?.(t);
+    paint(cv.getContext('2d')!, x, w, h, s.view[0], until, standing('investigator', 'cane').lit);
+    const [cw, ch] = [h * 0.8, h];
+    const page = Object.assign(document.createElement('canvas'), { width: cw, height: ch });
+    const ctx = page.getContext('2d')!;
+    ctx.fillStyle = '#04040a';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(cv, (cw - w) / 2, 0);
+    got.push(page.toDataURL('image/png'));
+  }
+  return got;
+}
+
 /** As a page of the menus shows him. */
 function shootPage(s: Shot): string[] {
   const cv = Object.assign(document.createElement('canvas'), { width: 720, height: 900 });
   const got: string[] = [];
-  const { x, lit } = standing(s.who === 'companion' ? 'companion' : 'investigator', 'cane', 'whole');
+  const { x, lit } = standing(s.who === 'companion' ? 'companion' : 'investigator', 'cane', 'whole', { oil: s.oil ?? null, left: s.left ?? 1, hood: s.hood ?? 0, gain: s.gain ?? 1 });
   for (let n = 0; n < (s.frames ?? 1); n++) {
     for (let k = 0; k < 60; k++) x.tick?.((clock += 1 / 60));
     paint(cv.getContext('2d')!, x, cv.width, cv.height, s.view[0], clock, lit);
-    const [turn, zoom = 1] = s.view; // (the page's own ground behind him; `zoom` times nearer about his lantern)
-    void turn;
+    const zoom = s.view[1] ?? 1; // (the page's own ground behind him; `zoom` times nearer about his lantern)
     const page = Object.assign(document.createElement('canvas'), { width: 720, height: 900 });
     const ctx = page.getContext('2d')!;
     ctx.fillStyle = '#15121a';
     ctx.fillRect(0, 0, page.width, page.height);
-    ctx.drawImage(cv, page.width * (0.5 - 0.6 * zoom), page.height * (0.5 - 0.62 * zoom), page.width * zoom, page.height * zoom);
+    ctx.drawImage(cv, page.width * (0.5 - 0.735 * zoom), page.height * (0.5 - 0.625 * zoom), page.width * zoom, page.height * zoom);
     got.push(page.toDataURL('image/png'));
   }
   return got;

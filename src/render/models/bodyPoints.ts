@@ -8,7 +8,7 @@ import type { V3 } from '../../core/geom';
 import type { Entity } from '../../core/ecs';
 import type { MoveDef } from '../../data/moves';
 import type { CreatureModel } from './modelFormat';
-import { partNear, restOf } from './modelParts';
+import { litPlace, placeBeside, placeNow, type Spot } from './modelPlaces';
 import { pointOn } from './modelPose';
 import { sourceOf, strikersOf } from './modelStrikers';
 
@@ -16,9 +16,6 @@ import { sourceOf, strikersOf } from './modelStrikers';
 export interface Posed { model: CreatureModel; mats: Float32Array; scale: number; pack?: readonly Float32Array[] }
 
 export interface Limb { name: string; tip: V3; base: V3 }
-
-/** A place on a body's skin, as the bone that carries it has it. */
-export interface Spot { bone: number; rest: readonly [number, number, number] }
 
 export interface BodyPoints {
   /** What of body `id` strikes in its blow `move`, where it is now: of a swarm, each of those that bite. */
@@ -31,8 +28,9 @@ export interface BodyPoints {
   some(id: Entity, k: number): V3 | undefined;
   /** The bone of it nearest to `to`, of those between `low` and `high` metres of height in the world. */
   nearest(id: Entity, to: V3, low: number, high: number): string | undefined;
-  /** The place on its skin that is nearest to `to`, and where such a place is now, whatever the body has done since. */
-  skin(id: Entity, to: V3): Spot | undefined;
+  /** A place on its own skin near `to` that is turned to the light at `light`; another beside such a place, about `far` metres off; and where one is now, whatever the body has done since (modelPlaces.ts). */
+  skin(id: Entity, to: V3, light: V3): Spot | undefined;
+  beside(id: Entity, spot: Spot, far: number): Spot | undefined;
   on(id: Entity, spot: Spot): V3 | undefined;
   /** How tall it stands, metres. */
   height(id: Entity): number | undefined;
@@ -83,17 +81,17 @@ export function createBodyPoints(posed: (id: Entity) => Posed | undefined): Body
       });
       return name;
     },
-    skin(id, to) {
+    skin(id, to, light) {
       const p = posed(id);
-      const near = p && partNear(p.model, p.mats, p.scale, to.x, to.y, to.z);
-      if (!p || !near) return undefined;
-      const rest = { x: 0, y: 0, z: 0 };
-      restOf(p.mats, near.bone, near.x, near.y, near.z, rest);
-      return { bone: near.bone, rest: [rest.x, rest.y, rest.z] };
+      return p && litPlace(p, to, light);
+    },
+    beside(id, spot, far) {
+      const p = posed(id);
+      return p?.model === spot.model ? placeBeside(p, spot, far) : undefined;
     },
     on(id, spot) {
       const p = posed(id);
-      return p && p.model.bones[spot.bone] ? at(p, spot.bone, spot.rest) : undefined;
+      return p && placeNow(p, spot);
     },
     height(id) {
       const p = posed(id);

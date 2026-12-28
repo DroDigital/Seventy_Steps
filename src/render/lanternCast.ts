@@ -17,7 +17,7 @@ const at = new THREE.Vector3();
 const turned = new THREE.Matrix4();
 
 /** Where his legs are, as they are drawn now: hip, knee and ankle, the right and then the left. */
-export function standLegs(f: Figure, legs: readonly THREE.Vector4[]): void {
+export function standLegs(f: Partial<Pick<Figure, 'legR' | 'kneeR' | 'footR' | 'legL' | 'kneeL' | 'footL'>>, legs: readonly THREE.Vector4[]): void {
   const joints = [f.legR, f.kneeR, f.footR, f.legL, f.kneeL, f.footL];
   const thick = [hip, knee, foot];
   joints.forEach((j, i) => {
