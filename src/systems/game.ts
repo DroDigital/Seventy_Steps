@@ -33,6 +33,7 @@ import { createStores, type Game, type GameEvents } from './components';
 import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
 import { fallSystem } from './falls';
+import { foeLootSystem, registerFoeLoot } from './foeLoot';
 import { demoSystem } from './demo';
 import { fightActionSystem } from './fightActions';
 import { hallucinationSystem, registerHallucinations } from './hallucinations';
@@ -134,6 +135,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   };
   registerMounts(g);
   registerDeath(g);
+  registerFoeLoot(g); // 2026-12-28: what an ordinary foe leaves, thrown for after its Echoes
   registerSanity(g);
   registerHiddenLayer(g);
   registerVariantSwap(g);
@@ -236,7 +238,7 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
 /**
  * One fixed 60 Hz step. The order matters: intent → a boss fight's E, then signs, gates and talk → moves →
  * AI (the peace of an arrival first) → motion → falls → hits, shots, special effects, bolts and pools → recovery → sanity → boss fights and
- * their reality hooks → lock → camera → sight → the words of rooms and people → hallucinations → death → population.
+ * their reality hooks → lock → camera → sight → what the slain left, taken up → the words of rooms and people → hallucinations → death → population.
  */
 export function stepGame(g: Game, input: InputFrame): void {
   const dt = 1 / SIM.hz;
@@ -288,6 +290,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   lockSystem(g);
   cameraSystem(g, input.lookX, input.lookY, dt);
   insightSystem(g);
+  foeLootSystem(g); // 2026-12-28: what the foes have left is taken by touch
   explorationSystem(g);
   markerSystem(g); // the marker reached is cleared (round 60)
   passageSystem(g); // a secret passage the investigator is near opens (round 61)

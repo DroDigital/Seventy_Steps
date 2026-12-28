@@ -89,6 +89,8 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - the player can switch targets left/right
   - lock breaks automatically on range or LOS loss
 - Animation is procedural (tweened primitives and sprite frames), but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers) and the investigator (`docs/PLAYER.md`); nothing is forbidden (2026-12-12).
+- What a slain foe leaves (2026-12-28, `docs/LOOT.md`): besides its Echoes an ordinary foe may leave something on the ground. One roll says whether (by its rank), a second what (by its kind): doses, laudanum, oil, cartridges, the salts, gold, rubies, torn
+  leaves, and seldom a star-stone or a shard. A horror's rewards are its own.
 - Death: the player drops currency ("Echoes") where they fell and respawns at the last Elder Sign (checkpoint). Non-boss enemies reset. Touching the drop recovers it. Every arrival (round 88: a rising, fast travel, a rest, a game continued at its stone) is at peace: nothing notices or reaches the investigator until they have moved or acted and a few seconds more have passed, or at once if they strike, shoot or throw first, or come to a sleeping horror's ring, which they then wake as ever.
 
 ### C. Entity registry

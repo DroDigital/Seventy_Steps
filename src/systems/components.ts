@@ -6,6 +6,7 @@ import type { EventBus } from '../core/events';
 import type { V3, XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
+import type { LootId } from '../data/foeLoot';
 import type { MoveSet } from '../data/moves';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
@@ -197,6 +198,17 @@ export interface Tome {
   keep?: string; // a keepsake lying here (data/keepsakes.ts), not a tome
 }
 
+/** Something an ordinary foe has left (systems/foeLoot.ts, docs/LOOT.md): it lies where its transform is, thrown there from `from`. */
+export interface Loot {
+  id: LootId;
+  n: number; // how many of it
+  worth: number; // Echoes (gold and rubies; 0 for the rest)
+  from: V3; // where it left the body
+  born: number; // the frame it leaves it...
+  land: number; // ...and the frame it first touches the ground
+  warned?: number; // the frame it last said there is no room for it
+}
+
 /** An Elder Sign (spec §3D): a checkpoint to rest at, found by coming near. */
 export interface Sign {
   id: string;
@@ -231,6 +243,7 @@ export function createStores() {
     swap: new Map<Entity, Swap>(),
     phantom: new Map<Entity, Phantom>(),
     tome: new Map<Entity, Tome>(),
+    loot: new Map<Entity, Loot>(), // what the ordinary foes have left (foeLoot.ts)
     sign: new Map<Entity, Sign>(),
     gate: new Map<Entity, Gate>(),
     origin: new Map<Entity, string>(), // the world spawn point a creature came from (population.ts)

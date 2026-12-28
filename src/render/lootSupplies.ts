@@ -21,8 +21,8 @@ const LEAD: Rgb = [0.5, 0.47, 0.44];
 export const ROUNDS: readonly (readonly [number, number])[] = [-0.15, -0.075, 0, 0.075, 0.15].flatMap((x, i) =>
   [-0.062, 0.062].filter((_, k) => !(i === 3 && k === 0) && !(i === 1 && k === 1)).map((z) => [x, z] as const));
 
-/** A cartridge standing on its base: a rimmed brass case and a round-nosed lead bullet. */
-function round(): [THREE.BufferGeometry, THREE.BufferGeometry] {
+/** A cartridge standing on its base: a rimmed brass case and a round-nosed lead bullet (what a foe has dropped is made of them too: foeLootFigures.ts). */
+export function round(): [THREE.BufferGeometry, THREE.BufferGeometry] {
   const casing = lathe([[0, 0], [0.029, 0], [0.029, 0.009], [0.025, 0.012], [0.025, 0.118], [0.0235, 0.122]], BRASS, 8);
   const bullet = lathe([[0.0235, 0.12], [0.0235, 0.14], [0.02, 0.16], [0.012, 0.174], [0, 0.18]], LEAD, 8);
   return [casing, bullet];
@@ -74,7 +74,7 @@ const TWINE: Rgb = [0.45, 0.36, 0.22];
 const BOTTLE: readonly (readonly [number, number])[] = [[0, 0], [0.046, 0], [0.05, 0.008], [0.05, 0.12], [0.044, 0.14], [0.024, 0.158], [0.017, 0.165], [0.017, 0.198], [0.021, 0.2], [0.021, 0.212], [0.015, 0.214]];
 
 /** One bottle standing at the origin: glass, its oil to `fill`, its label, and (unless `open`) the rag in its neck tied with twine. */
-function bottle(fill: number, open: boolean): { glass: THREE.BufferGeometry; oil: THREE.BufferGeometry; dry: THREE.BufferGeometry[] } {
+export function bottle(fill: number, open: boolean): { glass: THREE.BufferGeometry; oil: THREE.BufferGeometry; dry: THREE.BufferGeometry[] } {
   const glass = lathe(BOTTLE, GLASS, 10);
   const oil = lathe([[0, 0.006], [0.044, 0.006], [0.045, 0.012], [0.045, fill], [0, fill]], OIL, 10);
   const dry = [tint(new THREE.CylinderGeometry(0.0515, 0.0515, 0.06, 10, 1, true, -1.2, 2.4), PAPER).translate(0, 0.07, 0), tint(new THREE.CylinderGeometry(0.052, 0.052, 0.012, 10, 1, true, -1.2, 2.4), RED).translate(0, 0.085, 0)];
