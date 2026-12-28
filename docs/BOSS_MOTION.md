@@ -97,7 +97,9 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
 - **All of it comes of need, and none of it of a clock.** Whoever is furthest behind goes next, never two that lie side by side, never more than two in five at once, and none before it has stood a while. A quicker body reaches further first, and only then steps quicker. So going, stopping, turning
   at any speed, being shoved by a wound or carried by a blow are all the one thing.
 - **Aside from a blow** (three metres in fourteen pictures) it pours itself: the foremost lobes are put out at once to where they are to stay, the hindmost stay till the bulk has gone by and are drawn in after it. None skims the floor.
-- **What a clip lifts on purpose**, a side of it rearing up, goes with the clip and stands again where that sets it down.
+- **What a clip lifts on purpose**, a side of it rearing up, goes with the clip and stands again where that sets it down. What a clip has shrunk away, a body that is not there yet, has no foot to be seen either.
+- **A blow that throws all of it, or whirls it round, faster than a foot could be set down** (`SWEPT`: the Unnamable's rush and maw, the Shoggoth's train, the Pipers' whirl) tears it loose: it is flung clear of the floor in its clip's own shape, and takes hold again where it comes to rest. Held to
+  the ground it was drawn out into a needle three bodies long, or wrung like a cloth.
 - **The High Priest** (`pulled`): each paw that has come down and takes hold heaves the silk and the haunch in it after it, all together; between two pulls they lie. The hinder end of his trunk stays behind with them and is drawn up again (`bears`).
 - **Tsathoggua** (`pulled`, `round`): he shifts his seat ham by ham as his feet step.
 - **The Unnamable** holds hands, a hoof and horns out of itself, which its maker hung on the middle of the bulk: thrown back, it swept them through the floor. They are borne up off it now (`offFloor.ts`, `clears`).
@@ -105,7 +107,7 @@ an amoeba's does: what has taken hold stays, the body pours on over it, and what
 Weighed and not taken: a wave run round the hem by a clock (it stands only at the one speed it is made for, and in a turn at none); a hem of cloth laid on the ground by springs (it is dragged, and it does not take hold); feet for them in the clips (the files would all have to be made anew, and a clip does not know how the
 simulation turns the body).
 
-Slid before and now, as they go, of the height a second (a man's planted foot: a few in a hundred): Shoggoth 104 % and 0.3 %, the great one 58 and 0.5, the Unnamable 140 and 0.4, the Pipers 47 and 0.1 (324 and 0.1 in the step aside), Azathoth turning 34 and 0.6, the High Priest 83 and 2, Tsathoggua 8 and 1.
+Slid before and now, as they go, of the height a second (a man's planted foot: a few in a hundred): Shoggoth 104 % and 0.3 %, the great one 58 and 0.5, the Unnamable 140 and 0.3, the Pipers 47 and 0.1 (324 and 0.2 in the step aside), Azathoth turning 34 and 0.6, the High Priest 83 and 2, Tsathoggua 8 and 1.
 
 ## A wound
 
@@ -229,6 +231,6 @@ wound how many pixels of the game's picture the struck place and the whole body 
 - `tests/bossWounds.test.ts`: each is answered in a way of its own, each part otherwise, and the struck part goes the most.
 - `tests/bossSmooth.test.ts`: no clip has a jolt left in it but where it must be as made; it comes round in steps no quicker than its size can, on feet that stay; nothing of it leaps as it goes from one thing to the next, or as a wound takes it.
 - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
-- `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes.
+- `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes; no blow draws it out long; the High Priest’s second body is not to be seen before its time.
 - `tests/modelDrape.test.ts`, `tests/modelDrapeBuilt.test.ts`: no fold of any of the twenty garments goes round to the wrong side of a leg, and they all hang as they hung when the body has stopped.
 - `tests/bossHands.test.ts`: what lies in a hand goes with it; a hand on a wound has its palm to it, before the body, its wrist and its elbow within what an arm can do.
