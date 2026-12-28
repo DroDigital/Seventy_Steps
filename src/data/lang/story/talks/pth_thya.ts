@@ -1,5 +1,5 @@
 /** Pth'thya-l'yi on the last plank, and what Zadok Allen says of her (data/placePeople/pth_thya.ts), in the three. The slip is a "Bootsslip" in
- * German (the map's "Zadoks verkrauteter Slip"), since a "Slip" alone is what one wears; the motor-bus is an omnibus with a motor, for she knew the other kind. */
+ * German (the map's "Zadoks verkrauteter Bootsslip"), since a "Slip" alone is what one wears; the motor-bus is an omnibus with a motor, for she knew the other kind. */
 
 import type { ThreeTongues } from '../tongues';
 

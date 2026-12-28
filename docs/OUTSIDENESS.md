@@ -69,7 +69,7 @@ The three steps are three different things, and not one scene three times. The w
 |---|---|---|
 | **The Oath** (III) | *I believe I kept your page.* The words of it are only: *Say nothing of it.* | At the white stone on Meadow Hill, where the book lies open. He says nothing more; he "merely pointed" `[dwh]`. A grey quill is in the right hand. A small weight runs down the left arm and bites, "just below his cuff" `[dwh]`. The name is written once. Then he looks at his cuff, and the cuff moves |
 | **The Secret Name** (IV) | *There is only the name now. It will not take a moment.* | He bends to the ear. For two seconds the world has no sound. What the name is, nobody is ever told. In the book the old one has gone brown. The body follows at the next rest, in the dark, by sound |
-| **The Throne** (V) | *The first was manners, and the second was a name. This one is not undone. Will you go with me to the throne? When you have said so you may, and until you have said so you may not. There is no hurry whatever.* | A yes, held for a second and a half. Nothing is written. The coat opens by itself as it is said |
+| **The Throne** (V) | *The first was manners, and the second was a name. This one is not undone from here. Will you go with me to the throne? When you have said so you may, and until you have said so you may not. There is no hurry whatever.* | A yes, held for a second and a half. Nothing is written. The coat opens by itself as it is said |
 
 Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's, not your feller's. But an oath's an oath.* "I'd took the fust an' secon' Oaths o' Dagon offen Obed, so was pertected" `[soi]`. Two kept him safe; the third he would not take.
 
@@ -88,11 +88,11 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 | `amulet_kept` | the robber's door: the jade amulet | *It was not there.* | he goes on listening for the hound; kept, it bays far off when something hunts one | 5 |
 | `a_rat` | Morgan, from III: *Let me see that wrist.* | *A rat, I suppose. I was asleep.* | he puts iodine on it | 3 |
 | `candle_kept` | Father Merluzzo's great candle | *It had burnt down, Father.* | Federal Hill sits in the dark; kept, the lantern shows a fifth farther | 5 |
-| `no_word_of_it` | Willett | *He had nothing to say.* | Curwen had: he named a grave | 3 |
+| `no_word_of_it` | Willett | *He had nothing to say.* | Curwen had: that he was dust before one was born | 3 |
 | `rest_zadok` | Zadok | *Not tonight. Sleep. I will watch.* | they do come, six of them, within half a minute. Stand to it and it was no lie: he was **stood by**. Walk away while he sleeps, and it is this | 8 |
 | `quiet_now` | Curtis, for Earl Sawyer, a grown man alone in his barn: *He'll come out if I tell him it's quiet. Is it?* | *It is quiet now. He can come out.* | *Earl went out to see to the cows. The cows are all right.* | 8 |
 | `himself_again` | Derby's door, a cold, pleasant voice: *You might tell them that he is quite himself again.* | *I will say that he is himself again.* | *How sensible.* Then, very faint: *Dan?* | 8 |
-| `proofs_returned` | Wilmarth: *He has asked me, very pleasantly, to bring them up to the house. Would you?* | *They are his. Take them up to him.* | of the matter of Akeley there is no evidence at all | 5 |
+| `proofs_returned` | Wilmarth: of the letters and the prints: *He has asked me, very pleasantly, to bring them up to the house. Would you?* | *They are his. I will take them up to him.* | of the matter of Akeley there is no evidence at all | 5 |
 | `kept_back` | Dyer, of the photographs he never printed | *Keep them back. They would only laugh, and you have lost enough.* | the next expedition sails on schedule | 5 |
 | `report_taken` | Zamacona | his report given to those of Tsath | they fetch him back | 8 |
 | `paper_given` | Johansen | the manuscript lent to a civil stranger | it is the only copy | 8 |
@@ -106,7 +106,7 @@ Two answers were in the list and weigh nothing: what one tells the two priests a
 
 | id | What is asked | |
 |---|---|---|
-| `at_rest` | **To Set at Rest.** "It gives me great pleasure to be able to set you at rest" `[wid]`. A sealed letter for one lit door. *It is your hand. I do not say that you wrote it.* What it says: *There is nothing in it that I would not have written. That is what is wrong with it.* | 8 |
+| `at_rest` | **To Set at Rest.** "It gives me great pleasure to be able to set you at rest" `[wid]`. A sealed letter for the Night Operator in Arkham, who has listened at her board for forty hours. *It is your hand. I do not say that you wrote it.* It tells her that nobody is on any line, and that she may take off the headset and sleep. *There is nothing in it that I would not have written. That is what is wrong with it.* She takes it off; there was a light on the board afterwards, and she let it burn. | 8 |
 | `chalk:<who>` | **The Chalk Has Run.** The sign on a door whose favour is done: *Wipe it off.* The lamp beside it is out when one looks round. Three count. Never a house whose words speak of a child | 5 each |
 | `instrument` | **An Instrument of Glass and Metal.** He is "always buying strange instruments of glass and metal and combining them into instruments yet stranger" `[n]`. Carry it from Providence and set it on a window-sill in Pickman Street, in Arkham. It hums against the ribs, and near a lamp the lamp sinks. From then on that street does not sleep. Rolling or being struck may break it: *It was only glass.* | 8 |
 
@@ -206,7 +206,7 @@ One file a person, whatever kind of person: `data/asks/<who>.ts`, found by `asks
 
 - **`Inquiry`**: what the investigator can ask (`say`), and what is said to it (`then`); `first` puts it above the others, `once` takes it off when it has been asked, `starts` and `marks` begin a quest and mark a place.
 - **`Question`**: what somebody asks him (`asks`), and the **`Reply`**s he can choose from. A reply may be a deed (`deed`), take one back (`turn`), stand by whoever asked (`stood`), give or cost something, or take a step.
-- **`Cond`**: how far a quest is, who has fallen, whom one has met, what has been told or done, the stage of the path.
+- **`Cond`**: how far a quest is, who has fallen, whom one has met, what has been told or done, the stage of the path; whether it is the first meeting with them or a later one (`again`), and whether something was only now decided between the two (`just`: what is said at once of a thing, and what there has to have been a while for).
 
 Two rows with the same words and different conditions are one row whose answer changes with the world.
 
@@ -442,7 +442,7 @@ Below V he can be spoken with at the Court like anywhere, and says why it is not
 
 A test walks each of the three from an empty save, from one that has done only the main road, and from one that has done everything the wrong way round, doing at each step only what the game names; and at no step may the main road's lead fall silent. It holds besides that whoever comes to Azathoth with no way ready has been told so three times (Carter, the tracker, the sign); that the lead never changes its road by itself; that a voice's line is said at most seven times; that every deed can be turned; and that no ending is to be had at the Court by the names alone.
 
-`systems/roads.ts` is the one place that knows what is wanting and who could give it, for the Court, the Guide, the sign, the journal, the prompts, the lead and the developer's levers. It knows no places: where the nearest need lies is worked out in `systems/lead.ts` (`roadLead`), by the rule the main line has had since the four seals: one's own land first, then what is within one's strength, then the nearest; and whoever was named stays named while they are still wanted, so that it does not swing between two doors.
+`systems/roads.ts` is the one place that knows what is wanting and who could give it, for the Court, the Guide, the sign, the journal, the prompts, the lead and the developer's levers. It knows no places: where the nearest need lies is worked out in `systems/roadLead.ts` (`roadLead`), by the rule the main line has had since the four seals: one's own land first, then what is within one's strength, then the nearest; and whoever was named stays named while they are still wanted, so that it does not swing between two doors.
 
 ```ts
 export type Need =
@@ -491,8 +491,9 @@ other players; Chinese and Russian.
 | `systems/bargains.ts`, `data/bargains.ts` | the white stones |
 | `render/playerGrowth.ts` | the limbs |
 | `systems/roads.ts`, `data/roads.ts`, `data/turnings.ts` | the three roads to the endings: what each wants, who counts as a voice, the nine turnings and who has them, who could give what is wanting; asked by the Court, the Guide, the sign, the journal's *Ways Out*, the prompts and the lead (§9) |
-| `systems/lead.ts` (`roadLead`) | where the nearest need of a road lies |
-| `ui/waysOut.ts` | the journal's page *Ways Out* |
+| `systems/roadLead.ts` (`roadLead`, `roadWants`) | where the nearest need of a road lies; `systems/lead.ts` asks it once Azathoth sleeps, or once a road is followed |
+| `systems/roadWords.ts` (`waysOut`), `ui/waysOut.ts`, `ui/waysCss.ts` | the journal's page *Ways Out*: what stands on it, and the leaf it is written on |
+| `systems/roadLever.ts` | the developer's levers: `roads`, `road <ending>`, `open hand` |
 | `data/strangers.ts` | those who can be spoken with and stand at no sign, behind no door and at no place: the Guide once he has yielded, the tall man beside the throne |
 | `systems/guide.ts` | the Guide who has yielded: his fight over for good, the talk, the nine turnings shown, standing aside, and how he stands in his ring afterwards |
 | `data/epilogues.ts`, `systems/fates.ts` | what became of whom, on the card: eight at most, the weightiest first |

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { NPCS } from '../src/data/npcs';
-import { OVERHEARD } from '../src/data/overheard';
+import { NOT_BEFORE, OVERHEARD } from '../src/data/overheard';
 import { shutIn } from '../src/data/shutIns';
 import { SPEAKERS } from '../src/data/speakers';
 import { HEARD } from '../src/data/tuning';
@@ -81,6 +81,24 @@ describe('overheard', () => {
       g.events.emit('Rested', { sign: 'x', name: 'x' });
       run(g, HEARD.look * 2);
       expect(heard).toHaveLength(4);
+    } finally {
+      HEARD.every = every;
+    }
+  }, 60000);
+
+  it('keeps back what would give something away, until it is known (2026-12-28)', () => {
+    for (const [id, lines] of Object.entries(NOT_BEFORE)) for (const i of Object.keys(lines)) expect(OVERHEARD[id]?.[Number(i)], `${id} ${i}`).toBeDefined();
+    const [every, mask] = [HEARD.every, OVERHEARD.wilmarth[1]];
+    expect(mask).toMatch(/mask/i);
+    HEARD.every = 120;
+    try {
+      const { g, heard } = near('wilmarth');
+      run(g, HEARD.every * 4);
+      expect(heard.map((h) => h.text)).toHaveLength(OVERHEARD.wilmarth.length - 1);
+      expect(heard.map((h) => h.text)).not.toContain(mask);
+      g.overworld!.slain.add('boss:whisperer');
+      run(g, HEARD.every * 2);
+      expect(heard.at(-1)!.text).toBe(mask);
     } finally {
       HEARD.every = every;
     }

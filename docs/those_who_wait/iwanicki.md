@@ -54,7 +54,7 @@ He is kind to Joe, and strict with himself. He does not preach.
 
 | He is told | What happens | Afterwards |
 |---|---|---|
-| **the bullets** | Joe's cousins have to walk home from the mill; he blesses a box, slowly, and gives six rounds of it | he wears the cross himself. He asks at every meeting what the rounds did, and writes down what he is told: his letter, at last. The nave stays as it is |
+| **the bullets** | Joe's cousins have to walk home from the mill; he blesses a box, slowly, and gives six rounds of it | he wears the cross himself. From the next meeting on he asks what the rounds did, and once one has been fired (any round of silver) he writes down what he is told: his letter, at last. The nave stays as it is |
 | **the wall** | he mortars the cross in beside the door and says the words over again; he will bless nothing more that is carried away | the nave is quiet, and nothing hunts there. People sleep in it. Joe's cousins get no bullets, and walk home all together |
 
 Both ends are worth the same, and neither is the Tall Man's. If the witch still lives, he only says that he has had no letter, and asks one to come back.

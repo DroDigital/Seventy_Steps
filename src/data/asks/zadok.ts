@@ -1,0 +1,64 @@
+/**
+ * Zadok Allen, of "The Shadow over Innsmouth", ninety-six: he saw the reef from his father's cupola as a boy, said the first Oath of Dagon and the
+ * second with everybody else, and stopped before the third. He wants a drink, and to be believed, and one night's sleep, in that order. Only he can
+ * say what it is to have said yes a little, and how it goes on from there, one oath after another. He tells nobody anything until he has had his
+ * swallow, so all of this waits for that. What he knows of old Marsh and the second wife is with them: placePeople/barnabas.ts, pth_thya.ts.
+ * The words are the tale's, their spelling thinned as in all he says. (What comes of `watch` is decided in play, not here.) Data only.
+ */
+
+import { stoodKey } from '../outsideKeys';
+import { seen } from '../speech';
+import { ask, at, during } from '../topics';
+import { ASK_HORROR, ASK_LIKE_THIS, ASK_SKY } from './common';
+import type { Asks } from './types';
+
+const ID = 'zadok';
+
+export const ZADOK: Asks = {
+  inquiries: during(
+    'zadok', 'done',
+    // (systems/seaBosses.ts: the two never strike at once, and there is a rest between; data/bossMovesDream.ts: dagon_tide is rolled into when it is close, and whoever walks into it is hit; the three of hydra_spawn stop before they take hold, one after another, and one jump does not do for all; bossMovesMiddle.ts: martin_undertow, a pull and then a burst)
+    { ...ask('horror_both', ASK_HORROR, "[low] Father Dagon and Mother Hydra, down under the reef. They been wed so long, they don't NEVER both holler to once. When one's done, get your lick in afore t'other starts."), first: true, alive: ['father_dagon', 'mother_hydra'] },
+    { ...ask('horror_him', ASK_HORROR, "[low] Father Dagon. When he rears up, there's a sea comin'. Let it get right up to ye, and then DIVE into it. Any boy off the wharf knows that."), first: true, slain: 'mother_hydra', alive: 'father_dagon' },
+    { ...ask('horror_her', ASK_HORROR, "[low] Mother Hydra. She sends three of her spawn creepin' after your boots. Each one'll stop, jest afore it takes holt. That's when ye jump. Then ye jump for the next one."), first: true, slain: 'father_dagon', alive: 'mother_hydra' },
+    { ...ask('horror_beach', ASK_HORROR, "[low] That one off Martin's Beach? She pulls the water out from under ye. Run up the beach, hard, and when it breaks, jump. [grudgingly] I never fished there."), first: true, slain: ['father_dagon', 'mother_hydra'], alive: 'martins_beach_horror' },
+    { ...ask('like', ASK_LIKE_THIS, "[quietly] I was fifteen. I said it after Obed, along with everybody, and looked at my boots. And then ye go home, and there's fish for supper. [pause] It's kept me safe eighty year. That's the worst I can say of it."), first: true, claimed: true },
+    ask('obed', 'What did the fish and the gold cost?', "[slyly] Nothin', to them as had it. Ye could a walked out to the reef on them fish. Eight year it went on, and all they wanted for it was other folks. [low] Then they wanted ROOMS."),
+    ask('pa', 'What became of your father?', "[low] They was rattlin' our door, that night in 'forty-six. He clumb out the kitchen window with his musket, to find Selectman Mowry. I never heerd of him no more. [pause] 'Twas me told Mowry, what I seen from the cupola."),
+    { ...ask('sky', ASK_SKY, "[low] It was the reef, wrong side up, with lights all over it. I shet the blind. I looked at a thing too long once, through pa's glass, when I was little. Ye don't get it back out."), claimed: true },
+    ask('away', 'Did you never go away from here?', "[gruffly] I went to the war. Then somebody wrote me it weren't so bad here now, so I come back. [low] I been askin' round since 'sixty-five who wrote that letter."),
+    ask('firemen', 'Have you any friends in this town?', "[brightly] There's two fellers let me set by the stove, at the fire station. They ain't never been to a fire. There's nothin' in Innsmouth dry enough to catch."),
+  ),
+
+  questions: [
+    {
+      id: 'rest', again: true, when: [at('zadok', 'done')],
+      asks: ["[whispers] Don't turn round. They SEEN us talkin'. I ain't shet my eyes since. [pause] I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?"],
+      replies: [
+        {
+          id: 'watch', say: 'Not tonight. Sleep. I will watch.', // (six come within half a minute, and what is done then decides: whoever reads the reply does the rest)
+          then: [
+            "[wearily] Ye will? [pause] Jest till the tide turns. Don't go off, now.",
+            seen('He lies down on the stones with his bottle in the crook of his arm. He is asleep at once.'),
+          ],
+        },
+        {
+          id: 'come_away', say: 'Not here. Drink this, and come away from the water.', stood: true, costs: { laudanum: 1 },
+          then: [
+            "[astonished] The WHOLE of it?",
+            "[gruffly] All right. I'll set at the fire station till the tide's out. They got a door there that shets.",
+          ],
+        },
+        { id: 'not_mine', say: 'They may. I cannot promise you anything.', then: ["[slowly] No. Obed was a great hand to promise. I'd sooner have it straight. I'll stay up."] },
+      ],
+    },
+  ],
+
+  remarks: [
+    { id: 'whistle', told: stoodKey(ID), just: false, token: true, lines: ["[gruffly] Here. It's a bosun's whistle, it was pa's. What comes up out of the water goes to the sound, and not to him that blowed it. I ain't got the wind for it no more."] },
+    { id: 'civil', from: 2, upto: 2, lines: ["[low] Somebody's been talkin' nice to ye. I can tell. Obed always asked after your mother, first."] },
+    { id: 'one', from: 3, upto: 3, lines: ["[quietly] Ye've swore to one. Mine was Dagon's, and yours ain't. But I walked home jest like that, with a hand in my pocket."] },
+    { id: 'two', from: 4, upto: 4, lines: ["[very low] That's two, ain't it? I stopped at two. They ask ye so civil, for the third."] },
+    { id: 'three', from: 5, lines: ["[from farther off] So that's the third. [pause] I always wondered."] },
+  ],
+};

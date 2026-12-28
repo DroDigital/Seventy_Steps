@@ -2,11 +2,12 @@
  * What the people say to themselves (round 34): those met in the dream are not still while the investigator
  * walks by. Passing near one, who has not yet been heard since the last rest or death, a line of what is on their mind
  * is overheard, a few words low on the screen (systems/overheard.ts, ui/hud.ts). Each says what they would not say to a
- * stranger's face, and none says anything that depends on how far the story has gone. Text only: not spoken, so no
+ * stranger's face, and none says anything that depends on how far the story has gone, but for the few that wait their time (`NOT_BEFORE`). Text only: not spoken, so no
  * recording stands behind it. What those who wait at the places of interest say to themselves, or are seen to do
  * (data/speech.ts `seen`), stands with all else that is theirs, in data/placePeople/ (2026-12-28).
  */
 
+import type { Cond } from './asks/types';
 import { everybody } from './placeFolk';
 
 const MET: Readonly<Record<string, readonly string[]>> = {
@@ -107,6 +108,11 @@ const MET: Readonly<Record<string, readonly string[]>> = {
   atal: ['Yes, yes, you may have the cushion. You had it yesterday as well.', 'Barzai went up to look at the gods. I held the lantern. That was my whole career.'],
   sculptor: ['Every time I blink I count. Four hundred and nine.', 'The Northern Crown is up. I can feel it through the shutters.'],
   ilarnek: ['Dry. Dry. Dry. There was a damp one here a moment ago.', 'He was only a small god. Somebody ought to have minded him.'],
+};
+
+/** What nobody mutters before its time, by the person and the line's place among theirs: until it holds, that line is not heard from them. */
+export const NOT_BEFORE: Readonly<Record<string, Readonly<Record<number, Cond>>>> = {
+  wilmarth: { 1: { slain: 'whisperer' } }, // the face and the two hands in the chair: he has told nobody (npcs.ts), and whoever has not been up to the farm would learn there what sat in it
 };
 
 export const OVERHEARD: Readonly<Record<string, readonly string[]>> = { ...MET, ...Object.fromEntries(everybody().flatMap(({ who }) => (who.mutters ? [[who.id, who.mutters]] : []))) };

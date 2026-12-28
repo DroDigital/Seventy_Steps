@@ -16,6 +16,13 @@ import { LAVINIA_TALK } from './lavinia';
 import { OLD_WHATELEY_TALK } from './old_whateley';
 import { NOYES_TALK } from './noyes';
 import { JAN_MARTENSE_TALK } from './jan_martense';
+import { GILMAN_TALK } from './gilman';
+import { KURANES_TALK } from './kuranes';
+import { MORGAN_TALK } from './morgan';
+import { PEASLEE_TALK } from './peaslee';
+import { WILLETT_TALK } from './willett';
+import { WILMARTH_TALK } from './wilmarth';
+import { ZADOK_TALK } from './zadok';
 
 export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   clapham_lee: CLAPHAM_LEE_TALK,
@@ -30,4 +37,11 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   old_whateley: OLD_WHATELEY_TALK,
   noyes: NOYES_TALK,
   jan_martense: JAN_MARTENSE_TALK,
+  gilman: GILMAN_TALK,
+  kuranes: KURANES_TALK,
+  morgan: MORGAN_TALK,
+  peaslee: PEASLEE_TALK,
+  willett: WILLETT_TALK,
+  wilmarth: WILMARTH_TALK,
+  zadok: ZADOK_TALK,
 };

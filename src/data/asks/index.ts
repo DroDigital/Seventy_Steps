@@ -5,10 +5,25 @@
  */
 
 import { leadsOf, placePerson } from '../placePeople';
+import { GILMAN } from './gilman';
+import { KURANES } from './kuranes';
+import { MORGAN } from './morgan';
+import { PEASLEE } from './peaslee';
+import { WILLETT } from './willett';
+import { WILMARTH } from './wilmarth';
+import { ZADOK } from './zadok';
 import type { Asks } from './types';
 
 /** By the person's id: the fifteen, those behind the lit doors, the tall man. (The demo's build keeps those of its two lands: tools/demo/rules/outside.ts.) */
-export const ASKS: Readonly<Record<string, Asks>> = {};
+export const ASKS: Readonly<Record<string, Asks>> = {
+  gilman: GILMAN,
+  kuranes: KURANES,
+  morgan: MORGAN,
+  peaslee: PEASLEE,
+  willett: WILLETT,
+  wilmarth: WILMARTH,
+  zadok: ZADOK,
+};
 
 const NOTHING: Asks = { inquiries: [], questions: [] };
 

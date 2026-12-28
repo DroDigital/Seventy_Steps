@@ -31,6 +31,7 @@ export interface Cond {
   again?: true; // (of what somebody says, asks or can be asked) not at the meeting at which one first met them (systems/meetings.ts)
   just?: boolean; // (likewise) only while it is still the meeting at which something was last decided, handed over or told between the two (true), or at any other (false): what somebody says at once of a thing that was only now done, and what there has to have been time for
   claimed?: boolean; // the thing in the night sky has been seen (true), or not yet (false)
+  in?: string; // the land one stands in (data/regions.ts): for the tall man, who is one man in many places
   from?: Stage; // this far along at least
   upto?: Stage; // and no farther than this
   has?: 'laudanum'; // the investigator carries some
@@ -50,6 +51,7 @@ export interface Inquiry extends Cond {
   id: string; // within this person
   say: string; // the investigator's words: one short sentence
   then: readonly string[]; // what they answer
+  inTurn?: true; // not all of `then`, but one line of it at a time: the next each time it is asked, and from the last on that one
   page?: HandedPage; // and what they hand over
   once?: true; // gone once asked (else it stays, dimmed, at the foot of the list)
   first?: true; // stands at the head of the list
@@ -59,6 +61,7 @@ export interface Inquiry extends Cond {
   turn?: string; // it takes back this deed (data/deeds.ts), done to them or before their eyes: "I told you there was nothing. That was not true." It stands on the list while the deed stands, above everything else, is held like an answer, and is gone afterwards
   stood?: true; // (of one that turns) they were stood by, all the same
   gives?: QuestGift; // (of one that turns) and this is had for it: what was withheld when the thing they waited for was kept
+  reopens?: string; // (the tall man's alone) one of the three steps that was refused, by the question that asked for it: he never asks twice, so the investigator says of his own accord that he has thought about it, and its answers stand on the list at once
   tells?: 'ways'; // after `then`: what is still wanting for the way out one is on (Carter's sentences: data/roads.ts)
 }
 
@@ -67,6 +70,8 @@ export interface Reply extends Cond {
   id: string; // within the question
   say: string; // the investigator's words
   then: readonly string[]; // what they say, or what is seen of them (data/speech.ts `seen`)
+  inTurn?: true; // not all of `then`, but one line of it at a time: the next each time it is given, to whichever of their questions it is, and after the last the first again
+  asking?: true; // it asks something back: `then` is said, nothing is kept of it, and the question still stands open
   page?: HandedPage;
   deed?: string; // it is a deed of the Tall Man's path (data/deeds.ts)
   turn?: string; // it turns one done before

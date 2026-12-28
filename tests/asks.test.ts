@@ -36,7 +36,8 @@ const list = (ids: Ids | undefined): readonly string[] => (ids === undefined ? [
 
 /** Every key something keeps. */
 const KEPT = new Set<string>([
-  K.CLAIM, K.LOOKED_AWAY, K.CONFIDED,
+  K.CLAIM, K.LOOKED_AWAY, K.CONFIDED, K.HE_SPOKE,
+  K.BLESSED_FIRED, // (BLESSED is Father Iwanicki's to keep)
   ...Object.keys(DEEDS).flatMap((d) => [K.deedKey(d), K.turnedKey(d)]),
   ...[1, 2, 3].flatMap((n) => [K.stepTaken(n), K.stepStruck(n)]),
   ...REGIONS.flatMap((r) => [K.courtesyKey(r.id), K.declinedKey(r.id)]),
@@ -87,9 +88,12 @@ const HARSH: readonly (readonly [RegExp, string])[] = [
   [/[;]|--/, 'nobody speaks a semicolon'],
 ];
 
+/** Where a wind may be named: Gilman tells what helped him, which was to walk north against it, in the tale's own word, and the investigator can do it too (docs/OUTSIDENESS.md 3.3). */
+const WINDS = new Set(['gilman.like']);
+
 function words(line: string, where: string): void {
   const text = shown(unmarked(line));
-  for (const [re, why] of HARSH) expect(text, `${where}: ${why}: "${text}"`).not.toMatch(re);
+  for (const [re, why] of HARSH) if (!(WINDS.has(where) && re.test('north'))) expect(text, `${where}: ${why}: "${text}"`).not.toMatch(re);
   const manner = mannerOf(line);
   if (manner === 'sheet') expect(text.length, `${where}: too long for a sheet held up: "${text}"`).toBeLessThanOrEqual(125);
   if (manner !== 'said') {

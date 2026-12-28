@@ -4,13 +4,13 @@
  * talk, in a fight, with something hunting the investigator close by, or while they lie dead; and never more than one
  * in HEARD.every frames, whoever it is. 2026-12-28: nor in the first moments after a place's own words; nobody has a name over
  * what they mutter until they have been spoken with, as on the map; and one who waits at a place falls silent once what they waited for is
- * done (their `hush`). Pure: no Three.js.
+ * done (their `hush`). A line that would give something away waits its time (`NOT_BEFORE`). Pure: no Three.js.
  */
 
 import { distXZ } from '../core/geom';
 import { hash2 } from '../core/rng';
 import { t } from '../core/i18n';
-import { OVERHEARD } from '../data/overheard';
+import { NOT_BEFORE, OVERHEARD } from '../data/overheard';
 import { MUTTER } from '../data/peopleTuning';
 import { waiting } from '../data/placeFolk';
 import { shutIn } from '../data/shutIns';
@@ -47,7 +47,8 @@ export function overheardSystem(g: Game): void {
     if (d > HEARD.range || (best && d >= best.d)) continue;
     const hush = waiting(npc)?.hush;
     if (hush && stands(g, hush)) continue;
-    const left = lines.map((_, i) => i).filter((i) => !ow.said.has(heardKey(npc, i)));
+    const early = NOT_BEFORE[npc];
+    const left = lines.map((_, i) => i).filter((i) => !ow.said.has(heardKey(npc, i)) && (!early?.[i] || stands(g, early[i])));
     if (!left.length) continue;
     if (!hasLineOfSight(g.world, { x: me.x, y: me.y + HEARD.seen, z: me.z }, { x: at.x, y: at.y + HEARD.seen, z: at.z })) continue;
     best = { npc, left, d };

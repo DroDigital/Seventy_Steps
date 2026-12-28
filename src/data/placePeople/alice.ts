@@ -5,7 +5,7 @@
  * this file names the other.
  */
 
-import { askedKey, heardKey, laidKey } from '../outsideKeys';
+import { askedKey, heardKey, laidKey, replyKey } from '../outsideKeys';
 import type { LaySpot, QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -16,6 +16,8 @@ const [ID, QUEST, GLOVE] = ['alice', 'left_glove', 'left_hand_glove'];
 const left = (by: string): string => laidKey(GLOVE, by);
 /** She has been told what they said of it. */
 const TOLD = heardKey(ID, 'told_of_it');
+/** Wingate has understood that his father is on his feet (data/asks/peaslee.ts `father`). */
+const OF_HIS_FATHER = replyKey('peaslee', 'father', 'asked_not_to');
 
 /** What she hands over, whatever one has answered her. */
 const THE_GLOVE: readonly string[] = [
@@ -149,7 +151,17 @@ export const ALICE: PlacePerson = {
                 first: true as const,
                 once: true as const,
                 told: [left('nathaniel'), TOLD],
+                untold: OF_HIS_FATHER,
                 then: ["[puzzled] She has asked after Father. By his NAME. I told her that he was well. I haven't heard from him since I came here."],
+              },
+              {
+                id: 'she_was_glad', // (whoever has let him understand that his father is on his feet: he has something to tell her)
+                say: 'How is your mother?',
+                first: true as const,
+                once: true as const,
+                told: [left('nathaniel'), TOLD, OF_HIS_FATHER],
+                untold: askedKey('peaslee', 'how_is_she'),
+                then: ["[puzzled] She has asked after Father. By his NAME. [pause] I told her that he was on his feet. [quietly] She said that she was glad."],
               },
             ]),
       ],
