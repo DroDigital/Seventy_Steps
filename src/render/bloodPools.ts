@@ -123,7 +123,7 @@ void main() {
   vec3 n = normalize(vNormal);
   float moon = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0));
   vec3 toLamp = uLanternPos - vWorld;
-  float lantern = lanternAt(toLamp);
+  float lantern = lanternAt(toLamp) * lanternReaches(vWorld, n);
   vec3 light = uAmbient + uLightColor * moon * max(dot(n, uLightDir), 0.0) + (uLanternColor * lantern + lampLight(vWorld, n, 1.0)) * uCharacterLight;
   vec3 dried = mix(vLook.rgb, vLook.rgb * 0.55, smoothstep(0.2, 0.8, vAge)); // it darkens as it dries
   vec3 col = dried * light;

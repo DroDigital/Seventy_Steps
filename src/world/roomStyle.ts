@@ -25,8 +25,8 @@ export interface RoomStyle {
   bays: boolean; // buttresses along the walls, between the doorways: the room is bays, not a plain box
 }
 
-/** The surface of an inlay: worked stone, a carpet, a gilt border, or the library's patterned pieces. */
-export type Tone = 'pale' | 'dark' | 'rug' | 'gilt' | 'libraryCrest' | 'libraryRunner';
+/** The surface of an inlay: worked stone, a carpet, a gilt border, old paint on the floor's own boards, or the library's patterned pieces. */
+export type Tone = 'pale' | 'dark' | 'rug' | 'gilt' | 'paint' | 'libraryCrest' | 'libraryRunner';
 
 export interface Inlay {
   tone: Tone;
@@ -187,14 +187,14 @@ const square = (outer: number, inner: number, tone: Tone): Inlay[] => [
   { tone, box: [inner, outer, -inner, inner] },
 ];
 
-/** What a floor plan lays on the floor: flat pieces over the slabs, between `h - 1.6` of the walls. Stone kits: stone paler and darker; board floors: carpets. */
+/** What a floor plan lays on the floor: flat pieces over the slabs, between `h - 1.6` of the walls. Stone kits: stone paler and darker; board floors: carpets, and paint. */
 export function inlaysOf(s: RoomStyle, r: RoomLayout, boards: boolean): Inlay[] {
   const h = r.half;
   const m = h - 1.6;
   const wide = r.size === 3;
   const out: Inlay[] = [];
   const dark: Tone = boards ? 'rug' : 'dark';
-  const pale: Tone = boards ? 'gilt' : 'pale';
+  const pale: Tone = boards ? 'paint' : 'pale'; // (2026-12-28: it was the carpets' gilt, a sheet of yellow two metres wide on a deserted farmhouse's boards)
   switch (s.floor) {
     case 'libraryCrest':
       out.push({ tone: 'libraryCrest', disc: [3.7, 0] });
@@ -208,7 +208,8 @@ export function inlaysOf(s: RoomStyle, r: RoomLayout, boards: boolean): Inlay[] 
       break;
     case 'runner': {
       const w = wide ? 1.8 : r.def.kind === 'corridor' ? 0.9 : 1.1;
-      out.push({ tone: 'rug', box: [-w, w, -m, m] }, { tone: 'gilt', box: [-w - 0.3, -w - 0.12, -m, m] }, { tone: 'gilt', box: [w + 0.12, w + 0.3, -m, m] });
+      const line: Tone = boards ? 'paint' : 'gilt';
+      out.push({ tone: 'rug', box: [-w, w, -m, m] }, { tone: line, box: [-w - 0.3, -w - 0.12, -m, m] }, { tone: line, box: [w + 0.12, w + 0.3, -m, m] });
       break;
     }
     case 'frame':

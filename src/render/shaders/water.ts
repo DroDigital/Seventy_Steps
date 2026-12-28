@@ -10,7 +10,7 @@
 
 import { WATER_LIGHT, WAVE_LAYERS, WAVES_MAP } from '../../data/waterTuning';
 import { LAMP_SLOTS } from './common';
-import { MOON_MAPS } from './moonMaps';
+import { SHADOW_GLSL } from './shadow';
 
 const f = (n: number): string => n.toFixed(5);
 const v3 = (c: readonly number[]): string => `vec3(${c.map(f).join(', ')})`;
@@ -30,7 +30,7 @@ uniform sampler2D uReflect; // the world mirrored in a water, the height that wa
 uniform float uReflectOn;
 uniform float uReflectLevel;
 uniform vec2 uRes;
-${MOON_MAPS}
+${SHADOW_GLSL}
 
 // How much of the moon reaches a point of the water: what stands between them, from the moon's own depth maps (one look at each).
 float moonOnWater(vec3 p) {
@@ -83,7 +83,8 @@ vec3 rainRings(vec2 p, float t) {
     vec2 centre = cell + 0.2 + 0.6 * vec2(hash12(cell + turn * 3.1), hash12(cell * 2.3 + turn * 5.3));
     vec2 d = q - centre;
     float dist = length(d);
-    float ring = exp(-pow((dist - age * 0.85) * 8.0, 2.0)) * (1.0 - age) * on;
+    float off = (dist - age * 0.85) * 8.0;
+    float ring = exp(-off * off) * (1.0 - age) * on;
     acc += vec3(d / max(dist, 0.001) * ring * 0.9, ring);
   }
   return acc;
@@ -101,6 +102,25 @@ float glitter(vec3 v, vec3 n, vec3 l, float s2) {
 }
 vec3 heldGlitter(vec3 c, float most) {
   return c / (1.0 + max(max(c.r, c.g), c.b) / most);
+}
+
+// The lamps and the lantern as such a surface throws them back, but for those something hides from it. face: the plane it lies in; lantern: the share of the lantern's light that comes to it; wide: how
+// wide their flames are seen from a metre off.
+vec3 lampGlints(vec3 p, vec3 v, vec3 n, vec3 face, float lantern, float spread, float wide) {
+  vec3 glint = vec3(0.0);
+  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
+    vec4 l = uLamps[i];
+    if (l.w <= 0.0) continue;
+    vec3 to = l.xyz - p;
+    float d = length(to);
+    float reached = uLampWindows[i].w == 0.0 ? windowLightAt(p, l.xyz, uLampWindows[i]) : 1.0; // (a great light's beam glints where it falls and nowhere else; a window is seen in the water as it is)
+    float gleam = reached * glitter(v, n, to / max(d, 0.001), spread + wide / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
+    if (gleam > 0.002 && uLampSlot[i] > -0.5) gleam *= lampShadowOf(int(uLampSlot[i] + 0.5), p, face); // (looked up only where there is a gleam to lose)
+    glint += uLampColors[i] * gleam * windowLight(i, p);
+  }
+  vec3 toLantern = uLanternPos - p;
+  float dl = length(toLantern);
+  return glint + uLanternColor * lantern * glitter(v, n, toLantern / max(dl, 0.001), spread + wide / (1.0 + dl * dl)) / (1.0 + 0.02 * dl * dl);
 }
 
 // What the water shows of itself and gives back. n: its normal with the waves drawn; flat0: without the small ones; s2: the slopes too small to
@@ -131,18 +151,9 @@ void shadeWater(vec3 p, vec3 v, vec3 n, vec3 flat0, float s2, float open, vec3 b
   vec3 moon = heldGlitter(moonlight / max(1.0, 1.6 * max(uLightColor.g, uLightColor.b)) * glit * open * ${f(WATER_LIGHT.moon)}, ${f(WATER_LIGHT.most[0])}); // (a flash is the whole sky's, not a second moon)
   if (glit > 0.01) moon *= moonOnWater(p);
 
-  vec3 lamp = lampLight(p, n, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - p));
-  vec3 glint = vec3(0.0);
-  for (int i = 0; i < ${LAMP_SLOTS}; i++) {
-    vec4 l = uLamps[i];
-    if (l.w <= 0.0) continue;
-    vec3 to = l.xyz - p;
-    float d = length(to);
-    glint += uLampColors[i] * windowLight(i, p) * glitter(v, n, to / max(d, 0.001), spread + 0.02 / (1.0 + d * d)) / (1.0 + 0.012 * d * d);
-  }
-  vec3 toLantern = uLanternPos - p;
-  float dl = length(toLantern);
-  glint += uLanternColor * glitter(v, n, toLantern / max(dl, 0.001), spread + 0.02 / (1.0 + dl * dl)) / (1.0 + 0.02 * dl * dl);
+  float lantern = lanternReaches(p, flat0);
+  vec3 lamp = lampLight(p, flat0, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - p)) * lantern;
+  vec3 glint = lampGlints(p, v, n, flat0, lantern, spread, 0.02);
 
   cold = mix(body, mirror, fres) * (1.0 - min(1.0, 1.7 * max(max(moon.r, moon.g), moon.b) / ${f(WATER_LIGHT.most[0])})) + moon; // (what throws the moon back shows the moon, and not the sky as well)
   warm = lamp * scatter * (1.0 - fres) + heldGlitter(glint * ${f(WATER_LIGHT.lamp)}, ${f(WATER_LIGHT.most[1])});

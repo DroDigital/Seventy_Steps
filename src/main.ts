@@ -65,7 +65,7 @@ import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
 import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
-import { modelQuality } from './render/autoQuality';
+import { lampQuality, modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
@@ -366,7 +366,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
 
   let lowRes = state.enabled.pixelate;
   let scale = settings.resolution;
-  const resize = (): void => (Object.assign(MODELS, modelQuality(scale)), pipeline.resize(lowRes, scale, true)); // (the creatures' models' detail and shadows by the same rung: render/autoQuality.ts) every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
+  const resize = (): void => { // (the creatures' models' detail and shadows, and how many lamps throw any, by the same rung: render/autoQuality.ts)
+    Object.assign(MODELS, modelQuality(scale));
+    Object.assign(pipeline.lamps, lampQuality(scale));
+    pipeline.resize(lowRes, scale, true);
+  }; // every picture pixel the same size on the screen (2026-11-03: render/evenPixels.ts)
   resize();
   addEventListener('resize', resize);
 
@@ -493,7 +497,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
-        lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern); // (a flame gone dark has no halo)
+        lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern, enclosed && !hall); // (a flame gone dark has no halo)
         shafts.update(camera.position, time, camera);
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
         pipeline.lamps.enabled = !!world;

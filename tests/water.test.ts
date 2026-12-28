@@ -10,15 +10,18 @@ import { waterBlot, waterCross, waterDisc, waterPlane } from '../src/render/wate
 import { allSheets, boxSheet, laySheets, nearestMirror, sheetMeshes } from '../src/render/waterSheets';
 import { wavesTile } from '../src/render/waterWaves';
 import { surfaceAt } from '../src/render/audio/foley';
+import { ROUND_FRAG, ROUND_VERT } from '../src/render/lampRound';
 import { SEA_FRAG, SEA_VERT } from '../src/render/shaders/sea';
 import { SURGE_FRAG, SURGE_VERT } from '../src/render/shaders/surge';
 import { SHEET_FRAG, SHEET_VERT } from '../src/render/shaders/waterSheet';
+import { SPAT_FRAG, SPAT_VERT } from '../src/render/shaders/spatPool';
 import { createWorldGame } from '../src/systems/game';
 import type { Living, Pool } from '../src/world/enclosure';
 import { groundAt } from '../src/world/groundKind';
 import { inlandWater } from '../src/world/inlandWater';
 import { worldLayout } from '../src/world/placements';
 import { surface } from '../src/world/terrain';
+import { asks, LEAST } from './shaderUniforms';
 
 const livings = worldLayout().arenas.flatMap((a) => a.house?.living ?? []);
 const pools = livings.filter((l): l is Pool => l.kind === 'pool');
@@ -208,11 +211,20 @@ describe('a body in the water', () => {
   });
 });
 
-it('no shader of the water declares a uniform or a varying twice: it would not compile, and the water would not be there', () => {
-  for (const [name, src] of Object.entries({ SEA_VERT, SEA_FRAG, SHEET_VERT, SHEET_FRAG, SURGE_VERT, SURGE_FRAG })) {
+it('no shader of the water, nor of a guarding lamp\'s round, declares a uniform or a varying twice: it would not compile, and nothing would be there', () => {
+  for (const [name, src] of Object.entries({ ROUND_VERT, ROUND_FRAG, SEA_VERT, SEA_FRAG, SHEET_VERT, SHEET_FRAG, SPAT_VERT, SPAT_FRAG, SURGE_VERT, SURGE_FRAG })) {
     const names = [...src.matchAll(/^\s*(?:uniform|varying|attribute)\s+(?:\w+\s+)+?(\w+)\s*(?:\[[^\]]*\])?\s*;/gm)].map((m) => m[1]!);
     expect(names.length, name).toBeGreaterThan(3);
     expect(names.filter((n, i) => names.indexOf(n) !== i), name).toEqual([]);
+  }
+});
+
+it('no water, and no pool a blow leaves, asks more of a graphics card than every card gives, with all the maps of shadows it is lit by', () => {
+  for (const [name, src, set] of [['sea', SEA_FRAG, []], ['sheet', SHEET_FRAG, []], ['pool', SPAT_FRAG, []], ['surge', SURGE_FRAG, ['NO_MIRROR']]] as const) {
+    const { vectors, samplers } = asks(src, new Set(set));
+    expect(vectors, name).toBeLessThanOrEqual(LEAST.fragmentVectors);
+    expect(samplers, name).toBeLessThanOrEqual(LEAST.samplers);
+    expect(src, name).toContain('lanternReaches(');
   }
 });
 

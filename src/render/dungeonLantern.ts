@@ -1,8 +1,9 @@
-/** The pool cast by the lantern under a roof. The flame itself still follows sanity alone. */
+/** The pool cast by the lantern under a roof, and in a horror's court, which has great lights of its own. The flame itself still follows sanity alone. */
 import { MathUtils, Vector3 } from 'three';
 import type { V3 } from '../core/geom';
 import { LANTERN, SKY } from '../data/tuning';
 import { roofedAt } from '../world/terrain';
+import { beamShare, courtLit } from './keyLights';
 import { LIGHT_VIEW } from './worldLights';
 import { worldUniforms as u } from './worldMaterial';
 
@@ -21,7 +22,8 @@ function roomLight(at: V3): number {
     if (plane.x * at.x + plane.z * at.z + plane.w < 0) continue;
     const c = u.uLampColors.value[i];
     const win = 1 - (d / range) ** 4;
-    sum += c.dot(LUMA) * win * win / (1 + LANTERN.decay * (1 - plane.y) * d * d);
+    const beam = u.uLampWindows.value[i];
+    sum += c.dot(LUMA) * win * win / (1 + LANTERN.decay * (1 - plane.y) * d * d) * (beam.w === 0 && beam.z > 0 ? beamShare(at, lamps[i], beam) : 1);
   }
   return sum;
 }
@@ -34,20 +36,22 @@ export function createDungeonLantern() {
   let last = -1, x = 0, z = 0, inside = 0, gain = 1;
   return (time: number, at: V3): void => {
     const roof = roofedAt(at.x, at.z);
+    const court = roof ? 0 : courtLit(at);
     const jump = last < 0 || Math.hypot(at.x - x, at.z - z) > SKY.jump;
     const ease = jump ? 1 : 1 - Math.exp(-Math.max(0, time - last) * kit.ease);
     last = time;
     x = at.x;
     z = at.z;
     inside += ((roof ? 1 : 0) - inside) * ease;
-    if (inside < 0.001 && !roof) {
+    const { lift } = LIGHT_VIEW; // (under an ordinary room's roof its lamps burn a little higher and so does this: it does not give way to them for it)
+    const pool = roof || court ? MathUtils.smoothstep(roomLight(at) / lift, 0, kit.fullLight) : 0;
+    const target = roof ? MathUtils.lerp(kit.gain, kit.litGain, pool) * lift : MathUtils.lerp(1, LANTERN.court, pool * court);
+    gain += (target - gain) * ease;
+    if (inside < 0.001 && !roof && !court && gain > 0.999) { // out on the land it is what it was given
       inside = 0;
       gain = 1;
       return;
     }
-    const pool = roof ? MathUtils.smoothstep(roomLight(at), 0, kit.fullLight) : 0;
-    const target = roof ? MathUtils.lerp(kit.gain, kit.litGain, pool) : 1;
-    gain += (target - gain) * ease;
     const color = u.uLanternColor.value;
     color.lerp(neutral.setScalar(color.dot(LUMA)), inside * kit.neutral).multiplyScalar(gain);
     u.uLanternRange.value *= MathUtils.lerp(1, kit.reach, inside);

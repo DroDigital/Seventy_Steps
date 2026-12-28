@@ -2,7 +2,7 @@
  * Round 116: the lantern's shafts in the mist, a piece of the fog march (shaders/fog.ts). Its glow along a ray is gathered in closed form
  * (glowAlong), as if nothing stood in its light; here the stretch of the ray within its reach is tapped against its own depth map (the one
  * its shadows on the ground and walls are read from: render/lanternShadow.ts, drawn from the investigator's chest toward where the camera
- * looks, of the far faces of what is solid), weighed as the glow is gathered, so the share of that glow the lantern truly reaches is known.
+ * looks, of whatever stands in its light), weighed as the glow is gathered, so the share of that glow the lantern truly reaches is known.
  * A trunk, a pillar, a wall's end, a gravestone then throws a wedge of dark through the halo, and between them the lit mist stands out.
  * The shadowed stretch keeps a little (a flame is not a point). Nothing is marched where the shadows are off (the setting) or the ray
  * passes far from the lantern.

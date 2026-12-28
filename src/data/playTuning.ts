@@ -355,6 +355,7 @@ export const FOG = {
   full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress
   ease: 0.5, // share a second by which it turns to a new place's mist
+  stage: 0.6, // the share of its own light it keeps in the place a horror is fought in (2026-12-27: it stood as a grey veil before all that was dark there)
   // 2026-12-15, asked for: distant lights come through the mist. What the mist takes from a lamp, fire or lit window it gives back
   // as an aureole about it (shaders/lighting.ts bloomThrough): wider (`wide`: how much brighter the wide scales are taken, as they
   // are spread thinner) and stronger as more mist lies between, so a far light is a soft

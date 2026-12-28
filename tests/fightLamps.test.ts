@@ -36,6 +36,28 @@ describe('the lamps of a fight', () => {
     expect([...kindled()]).toHaveLength(REALITY.lamps - 1);
   });
 
+  // (2026-12-28: it was a sheet of pale slabs that shone by itself, laid over the hall's own floor)
+  it('shows to the metre how far each guards, while it is lit, as light on the floor that is there', () => {
+    const { g, fight } = hookFight(['light_dependency'], 'lamps');
+    const scene = new THREE.Scene();
+    const views = createFightViews(scene, g, { spawn: () => undefined } as never);
+    const rounds = (): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] => {
+      views.update(1, 1);
+      const all: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[] = [];
+      scene.traverse((o) => o.name === 'lit' && o.visible && all.push(o as (typeof all)[number]));
+      return all;
+    };
+    expect(rounds()).toHaveLength(REALITY.lamps);
+    for (const { geometry, material } of rounds()) {
+      const at = geometry.getAttribute('position');
+      expect(Math.max(...Array.from({ length: at.count }, (_, i) => Math.hypot(at.getX(i), at.getZ(i))))).toBeCloseTo(REALITY.lampRadius, 3);
+      expect(material.uniforms.uReach!.value).toBe(REALITY.lampRadius);
+      expect([material.transparent, material.depthWrite, material.blendDst, material.blendDstAlpha]).toEqual([true, false, THREE.SrcAlphaFactor, THREE.OneFactor]); // the floor times its alpha, and the picture's own marks kept
+    }
+    g.ecs.c.prop.get(lampsOf(g, fight)[0]!)!.lit = false;
+    expect(rounds()).toHaveLength(REALITY.lamps - 1);
+  });
+
   it('nothing of its solid post stands before the flame', () => {
     const { g, fight } = hookFight(['light_dependency'], 'lamps');
     for (const id of lampsOf(g, fight)) for (const c of g.ecs.c.prop.get(id)!.colliders) expect(c.kind === 'cylinder' && c.y1 < g.ecs.c.transform.get(id)!.pos.y + REALITY.lampPost + LANTERN_WICK).toBe(true);

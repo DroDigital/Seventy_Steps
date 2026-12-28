@@ -51,7 +51,7 @@ try {
       pipeline.reflection.enabled = waterAbout(game.world.ground, x, z);
       draw(scene, camera, at, !roofedAt(x, z));
       const slots = worldUniforms.uLampSlot.value.filter((k) => k >= 0);
-      if (slots.some((k) => worldUniforms.uLSInfo.value[k].w !== 1)) throw new Error(`Unsettled lamp shadows at ${sign}`);
+      if (slots.some((k) => worldUniforms.uLSAt.value[k].w !== 1)) throw new Error(`Unsettled lamp shadows at ${sign}`);
       if (sign === 'hub_quad' && !slots.length) throw new Error('Town view did not exercise lamp shadows');
       if (sign === 'innsmouth_reef' && !worldUniforms.uReflectOn.value) throw new Error('Reef view did not exercise sea reflection');
       const { calls, triangles } = pipeline.renderer.info.render;

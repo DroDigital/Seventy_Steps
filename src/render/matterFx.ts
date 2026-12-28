@@ -53,7 +53,7 @@ export function createMatterFx(g: Game, fx: Particles, ground: GroundFx, beams: 
     if (horrorOf(g, by)) return; // (render/castFx.ts)
     const look = attackLook(g, by);
     const p = CLOUDS[as ?? kind];
-    burst(fx, ELEMENTS[PUFF[as ?? kind]], at, 2.4, { ...look, line: p.billow[0], ring: p.billow[1], danger: p.billow[0] }, 0.8);
+    burst(fx, ELEMENTS[PUFF[as ?? kind]], at, 2.4, { ...look, line: p.mark, ring: p.billow[1], danger: p.mark }, 0.8); // (it says where a bank has been let go: as bright as that bank's mark, and not as dull as its gas)
   });
 
   return {

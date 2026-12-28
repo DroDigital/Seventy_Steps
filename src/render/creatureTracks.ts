@@ -18,6 +18,8 @@ import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { createGroundLie, tilt } from './groundLie';
 import { MODEL_STEPS, stepReader } from './models/modelSteps';
+import { LANTERN_GLSL } from './shaders/common';
+import { FILM_LIGHT_GLSL } from './shaders/shadow';
 import { snowAt } from './snowPrints';
 import { leavesNone } from './traceless';
 import { worldUniforms } from './worldMaterial';
@@ -33,13 +35,17 @@ attribute float aFan;
 varying vec2 vP;
 varying float vAlpha;
 varying vec3 vTint;
+varying vec3 vLight;
 varying float vFog;
 varying float vFan;
+${LANTERN_GLSL}
+${FILM_LIGHT_GLSL}
 void main() {
   vP = position.xz;
   vAlpha = aAlpha;
   vTint = aTint;
   vFan = aFan;
+  vLight = filmLight((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, normalize(mat3(instanceMatrix) * vec3(0.0, 1.0, 0.0)), 0.35); // (the whole print by its middle)
   vec4 vp = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   gl_Position = projectionMatrix * vp;
@@ -47,11 +53,10 @@ void main() {
 `;
 
 const FRAG = /* glsl */ `
-uniform vec3 uAmbient;
-uniform vec3 uLightColor;
 varying vec2 vP;
 varying float vAlpha;
 varying vec3 vTint;
+varying vec3 vLight;
 varying float vFog;
 varying float vFan; // lines spreading out from one place in it, how many (0: none)
 float bayer4(vec2 p) {
@@ -64,7 +69,7 @@ void main() {
   float hollow = 1.0 - smoothstep(0.52, 0.62, r); // the pressed middle, and the lip pushed up about it
   float a = vAlpha * (1.0 - vFog) * mix(1.0, 1.7, hollow); // (dithered, as the blob shadows are: the middle the surer)
   if (r > 1.0 || a < bayer4(gl_FragCoord.xy)) discard;
-  vec3 ground = vTint * (uAmbient + uLightColor * 0.35);
+  vec3 ground = vTint * vLight;
   vec3 col = mix(ground * 1.7 + 0.02, ground * 0.4, hollow);
   if (vFan > 0.5) { // ridges fanned out from a point at its heel toward its front, pressed into it
     vec2 q = vP - vec2(0.0, -0.75);

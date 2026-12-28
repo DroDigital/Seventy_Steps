@@ -1,7 +1,7 @@
 /**
- * The blob under every body, and the people among the lantern's shadows (round 83; render/blobShape.ts, shadows.ts, moonShadow.ts,
- * actorViews.ts): the blob as wide as the body is painted and drawn out from the moon, and every person but the investigator, who carries
- * the lantern, standing in the lantern's shadow map as well as the moon's.
+ * The blob under every body, and the people among the shadows (round 83; render/blobShape.ts, shadows.ts, moonShadow.ts, actorViews.ts,
+ * personCast.ts): the blob as wide as the body is painted and drawn out from the moon, and every person throwing their own shape's shadow,
+ * by the moon, by every lamp, and by the lantern but for the investigator, who carries it.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -9,10 +9,13 @@ import { BLOB } from '../src/data/fxTuning';
 import { TRADERS } from '../src/data/npcs';
 import { blobShape } from '../src/render/blobShape';
 import { createActorViews } from '../src/render/actorViews';
-import { LANTERN_CASTER } from '../src/render/colliderShadow';
+import { LAMP_CASTER, LANTERN_CASTER } from '../src/render/casterScene';
 import type { FigureSkin } from '../src/render/figureSkin';
+import { skinPoint } from '../src/render/figureSkinMath';
 import { CASTER, personShadow } from '../src/render/moonShadow';
+import { SKIN_HEADER } from '../src/render/shaders/skin';
 import { createShadows } from '../src/render/shadows';
+import { castSilhouettes } from '../src/render/silhouetteCasters';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
@@ -89,8 +92,17 @@ describe('the blob shadow', () => {
   });
 });
 
-describe('people among the lantern\'s shadows', () => {
-  it('keeps the shadow head with the trader as he leans against the lamp', () => {
+/** Who casts now, as a person does (render/personCast.ts), and in which of the maps: `draw` stands each for the camera of the layer it is asked for. */
+const people = (): THREE.Mesh[] => castSilhouettes.scene.children.filter((o): o is THREE.Mesh => o.name === 'person-cast');
+function castInto(layer: number): THREE.Mesh[] {
+  const camera = new THREE.PerspectiveCamera();
+  camera.layers.set(layer);
+  castSilhouettes.draw({ autoClear: true, render: () => undefined } as unknown as THREE.WebGLRenderer, camera, { x: 0, y: 5, z: 0, point: true });
+  return people().filter((m) => m.visible);
+}
+
+describe('people among the shadows', () => {
+  it('throw the shape they are drawn in, posed as they are: a trader\'s head is where he leans it against the lamp', () => {
     const g = createWorldGame();
     npcLife(g, 1 / 60);
     const shoulder = TRADERS.find(t => actFor(t.id)?.kind === 'shoulder')!;
@@ -98,57 +110,57 @@ describe('people among the lantern\'s shadows', () => {
     for (const id of g.ecs.c.model.keys()) {
       if (!traders.includes(g.ecs.c.npc.get(id) ?? '')) g.ecs.c.model.delete(id);
     }
+    const before = new Set(people());
     const scene = new THREE.Scene();
     const views = createActorViews(scene, g);
     for (let frame = 1; frame <= 20; frame++) views.update(1, frame / 10);
     const roots = scene.children.filter(o => o.getObjectByName('skin'));
+    const casts = people().filter((m) => !before.has(m));
     expect(roots).toHaveLength(traders.length);
+    expect(casts).toHaveLength(traders.length);
     for (const root of roots) {
       const { skin } = root.getObjectByName('skin') as THREE.Mesh & { skin: FigureSkin };
+      root.updateMatrixWorld(true);
+      const cast = casts.find((m) => m.matrixWorld === (skin.mesh.parent instanceof THREE.LOD ? skin.mesh.parent.levels.at(-1)!.object : skin.mesh).matrixWorld)!;
+      expect(cast, 'it stands where the body drawn does, whatever moves that').toBeDefined();
+      castSilhouettes.begin({ x: 1, z: 0 }); // (a frame: its joints are laid once in each)
+      cast.onBeforeRender(null!, null!, null!, null!, null!, null!);
+      const joints = ((cast.material as THREE.ShaderMaterial).uniforms.uBones.value.image.data as Float32Array).subarray(SKIN_HEADER * 4);
       const head = skin.bones[skin.names.indexOf('head')];
-      const caster = root.getObjectsByProperty('isMesh', true).find(o => o.layers.isEnabled(LANTERN_CASTER))!;
-      // Centre of the head in personShadow, measured from the boot soles.
-      const centre = caster.localToWorld(new THREE.Vector3(0, 0.9 + 0.78, 0));
-      expect(centre.distanceTo(head.localToWorld(new THREE.Vector3(0, 0.15, 0)))).toBeLessThan(0.06);
+      const crown = new THREE.Vector3(0, 0.15, 0).applyMatrix4(new THREE.Matrix4().copy(skin.inverseBind[skin.names.indexOf('head')]).invert()); // a point of the head, in the body at rest
+      const { at } = skinPoint(joints, [skin.names.indexOf('head'), 0, 0, 0], [1, 0, 0, 0], [crown.x, crown.y, crown.z]);
+      const thrown = new THREE.Vector3(...at).applyMatrix4(cast.matrixWorld);
+      expect(thrown.distanceTo(head.localToWorld(new THREE.Vector3(0, 0.15, 0)))).toBeLessThan(0.01);
     }
   });
 
-  it('stand in the lantern\'s map and the moon\'s, but the one who carries the lantern stands in the moon\'s alone', () => {
+  it('stand in every map, but the one who carries the lantern in none of its own; and are taken out as they leave', () => {
+    const before = new Set(people());
+    const g = createWorldGame();
+    const scene = new THREE.Scene();
+    const views = createActorViews(scene, g);
+    views.update(1, 10, false);
+    views.update(1, 10.1, false); // (nobody throws, the merchants and the sleepers included)
+    const mine = (layer: number): THREE.Mesh[] => castInto(layer).filter((m) => !before.has(m));
+    const [moon, lantern, lamps] = [mine(CASTER), mine(LANTERN_CASTER), mine(LAMP_CASTER)];
+    expect(moon.length).toBeGreaterThan(5);
+    expect(lamps).toEqual(moon);
+    expect(lantern.length).toBe(moon.length - 1);
+    scene.updateMatrixWorld(true);
+    const [carrier] = moon.filter((m) => !lantern.includes(m));
+    const me = g.ecs.c.transform.get(g.player.id)!.pos;
+    const at = new THREE.Vector3().setFromMatrixPosition(carrier.matrixWorld);
+    expect(Math.hypot(at.x - me.x, at.z - me.z)).toBeLessThan(0.5);
+    for (const id of [...g.ecs.c.model.keys()]) if (id !== g.player.id) g.ecs.c.model.delete(id);
+    views.update(1, 10.2, false);
+    expect(people().filter((m) => !before.has(m))).toEqual([carrier]);
+  }, 120_000);
+
+  it('have a figure of boxes where they have no skin: in the moon\'s map, and the lantern\'s but for its carrier', () => {
     expect(personShadow(0.9).layers.isEnabled(CASTER)).toBe(true);
     expect(personShadow(0.9).layers.isEnabled(LANTERN_CASTER)).toBe(false);
     const lit = personShadow(0.9, true);
     expect(lit.layers.isEnabled(CASTER)).toBe(true);
     expect(lit.layers.isEnabled(LANTERN_CASTER)).toBe(true);
   });
-
-  it('are wound outward, as the lantern\'s far-face map wants', () => {
-    const geo = personShadow(0.9, true).geometry;
-    const pos = geo.getAttribute('position');
-    const index = geo.index!;
-    let volume = 0;
-    const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-    for (let i = 0; i < index.count; i += 3) {
-      a.fromBufferAttribute(pos, index.getX(i));
-      b.fromBufferAttribute(pos, index.getX(i + 1));
-      c.fromBufferAttribute(pos, index.getX(i + 2));
-      volume += a.dot(new THREE.Vector3().crossVectors(b, c)) / 6;
-    }
-    expect(volume).toBeGreaterThan(0.1);
-  });
-
-  it('is how the actor views dress them: all but the investigator are in the lantern\'s map', () => {
-    const g = createWorldGame();
-    const scene = new THREE.Scene();
-    const views = createActorViews(scene, g);
-    views.update(1, 10, false);
-    views.update(1, 10.1, false); // (nobody throws, the merchants and the sleepers included)
-    const shadows: THREE.Mesh[] = [];
-    scene.traverse((o) => { if (o instanceof THREE.Mesh && o.layers.isEnabled(CASTER)) shadows.push(o); });
-    const bare = shadows.filter((m) => !m.layers.isEnabled(LANTERN_CASTER));
-    expect(shadows.length).toBeGreaterThan(5);
-    expect(bare.length).toBe(1);
-    const me = g.ecs.c.transform.get(g.player.id)!.pos;
-    const world = bare[0].getWorldPosition(new THREE.Vector3());
-    expect(Math.hypot(world.x - me.x, world.z - me.z)).toBeLessThan(0.5);
-  }, 120_000);
 });

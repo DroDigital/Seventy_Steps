@@ -14,8 +14,10 @@ import * as THREE from 'three';
 import { INDICATOR } from '../data/fxTuning';
 import { PLAIN_AOE, type AoeStyle } from './aoeLook';
 import { FEEL } from './feel';
+import { LAYERS } from './groundLayers';
 import { riseOf, type GroundLie } from './groundLie';
 import type { Rgb } from './palette';
+import { OWN_MARK } from './shaders/common';
 import { worldUniforms } from './worldMaterial';
 
 const CAPACITY = 256;
@@ -186,7 +188,7 @@ void main() {
   vec3 c = vColor.rgb * (0.85 + 0.45 * max(edge, front) * (0.7 + 0.6 * pulse * kFlash) + 0.5 * ready * kFlash + 0.4 * chev);
   c = mix(c, vec3(1.0, 0.97, 0.9), clamp(0.45 * flash * kFlash + 0.3 * front + 0.25 * glow, 0.0, 0.7));
   c = hot ? c : vColor.rgb * 0.12;
-  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount), 1.0);
+  gl_FragColor = vec4(mix(c, uFogColor, vFog * uFogAmount), outlined ? ${(1 + OWN_MARK).toFixed(2)} : 1.0); // (a warning is its own light: what stands on it, or a wall beside it, lays no shadow on it; shaders/grounding.ts)
 }
 `;
 
@@ -217,7 +219,7 @@ export function createDecals(scene: THREE.Scene, lie?: GroundLie): Decals {
   batch.name = 'fx:decals'; // (counted by tools/fx_shots.mjs)
   batch.frustumCulled = false;
   batch.count = 0;
-  batch.renderOrder = 1;
+  batch.renderOrder = LAYERS.mark;
   scene.add(batch);
 
   const m4 = new THREE.Matrix4();

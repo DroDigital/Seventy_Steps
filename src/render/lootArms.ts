@@ -8,6 +8,7 @@ import type { Figure } from './figures';
 import { box } from './meshKit';
 import { gem, jitter, lootSkeleton, merge, named, put, shadeLow } from './lootKit';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 import type { TextureKind } from './textures';
 
@@ -38,7 +39,7 @@ export function armRackFigure(geo: () => THREE.BufferGeometry, texture: TextureK
   const arm = layAlong(geo(), beam + 0.012);
   const material = createWorldMaterial({ texture, uvScale: [0.5, 0.5], emissive: 0.45, vertexColors: true });
   f.materials.push(material);
-  f.body.add(new THREE.Mesh(arm, material));
+  f.body.add(casting(new THREE.Mesh(arm, material)));
   arm.computeBoundingBox();
   const span = arm.boundingBox!;
   const gleam = named(f.root, 'arm-gleam', span.max.y + 0.005, span.min.x, (span.min.z + span.max.z) / 2);

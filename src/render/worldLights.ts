@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
-import { LIGHTS, SANITY, type LightDef, type LightKind } from '../data/tuning';
+import { DUNGEON_LIGHT, LAMP_SHADOWS, LIGHTS, SANITY, type LightDef, type LightKind } from '../data/tuning';
 import type { CollisionWorld } from '../world/colliders';
 import { HEARTH } from '../data/lightSounds';
 import { beginHeard, pushHeard } from './audio/heardLights';
@@ -53,7 +53,8 @@ export interface LightSpot {
   stairs?: number; // on the Stairs of Slumber's descent, the share of it this light stands at: dimmed by its depth, its flame burning lower, and liable to gutter as the mind fails (render/stairLights.ts; rounds 105, 120)
   burns?: Burns; // what burns here where its kind does not say: a bowl of coals lit as a torch is, a candle's wick (render/fireSeat.ts)
   wicks?: readonly (readonly [number, number, number, number?])[]; // each of its small flames' foot, in the world: a candelabrum's candles, one light among them (the fourth number: how tall it is beside its fellows)
-  held?: readonly Collider[]; // the solids it stands within, its own thing's or another's the world holds as one block (a pyre, a bowl in an idol's lap, a censer by a column's shaft and over its foot): they neither hide the light (lightSight.ts) nor shut it in (lampShadows.ts)
+  held?: readonly Collider[]; // the solids it stands within, its own thing's or another's the world holds as one block (a pyre, a bowl in an idol's lap, a censer by a column's shaft and over its foot): they do not hide the light (lightSight.ts)
+  own?: number; // the number of the thing it burns within, which throws no shadow of it (a pyre: data/fxTuning.ts BURNS_THROUGH)
   on?: readonly Collider[]; // the solids whose head it burns on, a tower's: they shade what is under them and hide nothing of it, for its flames stand over their edge (2026-12-23, lightSight.ts)
   bed?: number; // how wide its fire and its coals lie, as a share of what a fire of its size does (a narrow basket's, a great bowl's; 0: no coals)
   leans?: readonly [number, number, number]; // the way its flames go, of length 1, where that is not up: out of a carven daemon's mouth
@@ -96,8 +97,8 @@ export interface WorldLights {
   lightAt(x: number, y: number, z: number, time: number): number;
   /** Calls `fn` with each fire and torch within `reach` metres of `at` (and its distance): what a fire gives off (round 79: fireLife.ts). */
   fires(at: V3, reach: number, fn: (s: LightSpot, d: number) => void): void;
-  /** Lights the world about `at` (the investigator's chest); the eye controls halos only, so orbiting the camera never puts out a room's light. Defaults to the eye for scenes without an investigator. */
-  update(eye: THREE.Vector3, time: number, lantern: THREE.Vector3 | null, at?: V3, lanternCover?: number): void;
+  /** Lights the world about `at` (the investigator's chest); the eye controls halos only, so orbiting the camera never puts out a room's light. Defaults to the eye for scenes without an investigator. `room`: under an ordinary room's roof (not a horror's hall), where what casts a shadow burns a little higher (LAMP_SHADOWS.rooms). */
+  update(eye: THREE.Vector3, time: number, lantern: THREE.Vector3 | null, at?: V3, lanternCover?: number, room?: boolean): void;
   /** The lamps among the shader's nearest that may cast a shadow (torches, fires, street lamps and oriented windows), nearest first. */
   readonly casters: readonly Caster[];
 }
@@ -117,7 +118,7 @@ export interface Lit {
  * What the last `update` chose, for the atmosphere's own passes to read (round 80: render/lampAim.ts, render/windowSpill.ts), refilled in place:
  * `seen`, the spots lighting the world about the investigator, nearest first (a wide one by so much nearer: `nearness`), whose first `LAMP_SLOTS` are the shader's lamps slot for slot; `visible`, those within the halos' reach of the eye; `flashes`, how many of the farthest slots a flash holds for its moment (they are not `seen`'s).
  */
-export const LIGHT_VIEW: { seen: readonly Lit[]; visible: readonly Lit[]; flashes: number } = { seen: [], visible: [], flashes: 0 };
+export const LIGHT_VIEW: { seen: readonly Lit[]; visible: readonly Lit[]; flashes: number; lift: number } = { seen: [], visible: [], flashes: 0, lift: 1 }; // (`lift`: what a room's roof makes of what casts a shadow in it: LAMP_SHADOWS.rooms, and the lantern goes by it too, dungeonLantern.ts)
 
 const [STILL, STEADY] = [[0, 0, 0], [1, 1, 1]] as const;
 
@@ -152,6 +153,8 @@ const nearness = (n: Lit): number => n.d - farther(n.s);
 export const LAMPS_OUT = { x: 0, z: 0, reach: 0, left: 1 };
 /** What says to the shader that a light is the moon's, for the realm's grade to take as it takes the moon's own (shaders/common.ts `lampMoon`): the height of a window's pane, under nothing. */
 export const moonlit = (s: LightSpot | undefined): number => (s?.kind === 'moon' ? -1 : 0);
+/** What a slot's `uLampWindows` holds for a light that is no window: a great light's beam (shaders/windowLight.ts `beamAt`), or nothing but whether it is the moon's. */
+export const layBeam = (s: LightSpot | undefined, out: THREE.Vector4): THREE.Vector4 => (s?.key ? out.set(s.key.way.x, s.key.way.z, s.key.edge, 0) : out.set(0, 0, 0, moonlit(s)));
 const stillLit = (s: LightSpot): number => (LAMPS_OUT.left < 1 && s.kind !== 'window' && s.kind !== 'sigil' && s.kind !== 'ship' && s.kind !== 'moon' && Math.hypot(s.x - LAMPS_OUT.x, s.z - LAMPS_OUT.z) < LAMPS_OUT.reach ? LAMPS_OUT.left : 1);
 
 /** Round 116: the share of its light a flame keeps as a blast's front passes it (render/blastWaves.ts): an open fire or torch gutters wholly, a lamp behind its glass half as much, a window and a sign not at all. */
@@ -163,7 +166,7 @@ function layKey(s: LightSpot, key: KeySpot, share: number, i: number, time: numb
   uLamps.value[i].set(s.x, s.y, s.z, share > 0 ? key.reach : 0);
   uLampPlane.value[i].set(0, key.spared, 0, 0);
   uLampColors.value[i].set(...key.colour).multiplyScalar(share * (key.waver > 0 ? waver(s, key.waver, time) : 1));
-  if (key.casts && share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `key ${s.x.toFixed(2)},${s.z.toFixed(2)}`, ...key.casts });
+  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `key ${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
 }
 
 /** `world`: what stands between the eye and a light (none: every light shows); `keys`: the great lights of the place a boss is fought in, about a point (none: keyLights.ts). */
@@ -180,6 +183,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
   const visible: typeof near = []; // halo visibility belongs to the eye; lighting belongs to the investigator
   const seen: typeof near = [];
   const casters: Caster[] = [];
+  let [roofed, last] = [0, -1]; // how far a room's roof has taken over from the sky, as its light does (nightFx.ts), and when that was
   LIGHT_VIEW.seen = seen;
   LIGHT_VIEW.visible = visible;
   return {
@@ -215,7 +219,10 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       }
       return Math.min(1, sum);
     },
-    update(eye, time, lantern, at = eye, lanternCover = 0) {
+    update(eye, time, lantern, at = eye, lanternCover = 0, room = false) {
+      roofed += ((room ? 1 : 0) - roofed) * (last < 0 ? 1 : Math.min(1, Math.max(0, time - last) * DUNGEON_LIGHT.ease));
+      last = time;
+      const lift = (LIGHT_VIEW.lift = THREE.MathUtils.lerp(1, LAMP_SHADOWS.rooms, roofed));
       near.length = 0;
       visible.length = 0;
       const consider = (s: LightSpot): void => {
@@ -248,7 +255,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       const planes = worldUniforms.uLampPlane.value;
       for (let i = 0; i < LAMP_SLOTS; i++) {
         const n = seen[i];
-        worldUniforms.uLampWindows.value[i].set(0, 0, 0, moonlit(n?.s)); // the atmosphere fills window projection data after this selection
+        layBeam(n?.s, worldUniforms.uLampWindows.value[i]); // the atmosphere fills window projection data after this selection
         const k = n ? LIGHTS.kinds[n.s.kind] : null;
         planes[i].set(0, 0, 0, 0);
         if (n?.s.key) {
@@ -274,15 +281,16 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
           if (d > 1e-6) planes[i].set(dx / d, 0, dz / d, -(dx * g.x + dz * g.z) / d);
         }
         const paneGain = n.s.pane === undefined ? 1 : paneLit(n.s.pane, time);
-        if (!n.s.slight && (n.s.kind === 'torch' || n.s.kind === 'fire' || n.s.kind === 'lamp')) casters.push({ slot: i, x, y, z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, held: n.s.held });
+        const casts = !n.s.slight && (n.s.kind === 'torch' || n.s.kind === 'fire' || n.s.kind === 'lamp') ? n.s.kind : null;
+        if (casts) casters.push({ slot: i, x, y, z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, far: lamps[i].w + LAMP_SHADOWS.reach, broad: LAMP_SHADOWS.broad[casts] * scale ** 0.5, own: n.s.own });
         if (n.s.kind === 'window' && n.s.glass && paneGain > 0.03) {
           const dx = n.s.x - n.s.glass.x, dz = n.s.z - n.s.glass.z;
           const offset = Math.hypot(dx, dz);
-          if (offset > 1e-4) casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, aim: { x: dx / offset, y: -0.6, z: dz / offset } });
+          if (offset > 1e-4) casters.push({ slot: i, x: n.s.x, y: n.s.y, z: n.s.z, key: `${n.s.x.toFixed(2)},${n.s.y.toFixed(2)},${n.s.z.toFixed(2)}`, aim: { x: dx / offset, y: 0, z: dz / offset }, far: lamps[i].w + LAMP_SHADOWS.reach, broad: LAMP_SHADOWS.broad.window });
         }
         const [tone, now] = [toneOf(n.s), waver(n.s, k.flicker, time)];
         const hot = k.flicker > 0 ? warmth(now) : STEADY;
-        colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1) * (n.s.gain ?? 1));
+        colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1) * (n.s.gain ?? 1) * (casts ? lift : 1));
       }
       const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
