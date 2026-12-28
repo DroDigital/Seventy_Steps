@@ -9,10 +9,17 @@ every demo. `npm run check:demo` proves what the demo's build holds and fails wh
 
 `src/data/demoContent.ts` (`KEEP`) lists the ids the demo keeps, by kind: the realms (`regions`), signs and gates, dungeons,
 room sets, arenas, kits, creatures (`entities`), the horrors and their halls, the people (`npcs`), those shut in behind the lit
-doors (`shutIns`), quests, the things those send one to fetch (`errands`), documents, points of interest, wanderings, achievements, weapons, the hints left out, the realm and boss tracks, models, set kits and voices.
+doors (`shutIns`), quests, the things those send one to fetch (`errands`), the oils for the lantern (`lanternOils`), documents, points of interest, wanderings, achievements, weapons, the hints left out, the realm and boss tracks, models, set kits and voices.
 The demo's realms are the university, Arkham and the Blasted Heath. Their borders are edge stubs (`d_edge`, `i_edge`,
 `p_edge`, `v_edge` in `regions.ts`), and `full_game` is the edge where the demo's end is said (`sites.ts`).
 `tests/demoContent.test.ts` holds each list to the full game's data from the other side: a kept id the data lacks fails it.
+
+### The lantern's oils (2026-12-28)
+
+Of the six (docs/LANTERN.md) the demo keeps five. Dothur's is sold by nobody and lies only on the shore of Ib and in the purses of the dreamlands' creatures and the black galleys' crews, so nobody can come by it in the
+demo: its name, its words, its flame, its smoke, its sound, its flask and its procession are cut from every table (`tools/demo/rules/oils.ts`), and its burning is not shipped (`oilKept` in `tools/demo/assets.ts`). A word keyed by an oil's id is
+cut with the oil (`oilsOrOther` in `rules/keep.ts`). None of the demo's foes shuns the light, so the hint that says so (`shy`) is left out as well. `tests/demoContent.test.ts` holds the list to what the demo's people sell, its creatures
+carry and its places hide; `tests/demo/lantern.test.ts` pours each of the five in the demo.
 
 ### The lit doors (2026-12-28)
 
@@ -41,7 +48,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (387 of them: world 114, creatures 126, story 108, assets 23, render 11, ui 5). A rule
+   name. The rules are in `tools/demo/rules/` (413 of them: world 114, creatures 127, story 108, assets 23, render 11, ui 5, oils 25). A rule
    names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule.

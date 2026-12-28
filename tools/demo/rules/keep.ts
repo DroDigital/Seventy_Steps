@@ -5,6 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS } from '../../../src/data/fauna.ts';
+import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 
 type Kind = keyof typeof KEEP;
 
@@ -57,6 +58,15 @@ export const weaponPartsOrOther = (): ((id: string) => boolean) => {
 export const weaponGripsOrOther = (): ((id: string) => boolean) => {
   const keptWeapons = new Set<string>(KEEP.weapons);
   return (id) => !/^(grip|palm):/.test(id) || keptWeapons.has(id.split(':')[1]!);
+};
+
+/**
+ * For a table that tells of the lantern's oils, and of other things too: every key that names an oil the demo does not keep is cut, wherever in it the
+ * oil stands (a ware `<id>`, a line `lantern.<id>.note`, a sound `amb/lantern_<id>`), and any other key stays.
+ */
+export const oilsOrOther = (): ((key: string) => boolean) => {
+  const cut = new Set<string>(LANTERN_OIL_IDS.filter((id) => !(KEEP.lanternOils as readonly string[]).includes(id)));
+  return (key) => !key.split(/[./_]/).some((part) => cut.has(part));
 };
 
 /** Every realm of the full game that the demo does not keep is cut from a list of realms; a list's other words stay. */

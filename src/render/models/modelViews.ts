@@ -43,7 +43,7 @@ import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
-import { fillShown, showBody, unseenOf } from './modelShows';
+import { bodyShown, fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelRemains, keptParts, splitRemains } from './modelRemains';
 import { createRisenArms } from './modelRisen';
@@ -55,6 +55,7 @@ import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
 import { layMarks } from './modelMarks';
 import { layContacts, MODEL_STEPS } from './modelSteps';
+import { baredShown } from '../unseenFade';
 import { artTexel, beamOf, eyesOf, gazeOf, headOf } from './modelWeather';
 import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
@@ -359,7 +360,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * appear)); HEAD[2] = dissolve; HEAD[3] = d.weird;
       const seen = 1 - HEAD[1]; // how far it is there to be seen at all, as its look has it
       const unseen = unseenOf(model); // a body never seen whole: a shimmer, and the parts its clips show (modelShows.ts)
-      if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1]);
+      const bared = unseen ? baredShown(g, d.id, time) : 0; // (and more of it in the light of the oil of Ibn Ghazi)
+      if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1], bared);
       [body.ghost, body.dissolve] = [HEAD[1], dissolve];
       const key = spriteKey(d.cid, d.variant);
       const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
@@ -453,7 +455,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: d.look.dissolve ?? 0 });
         gore.fill(struck, rows, o);
         if (globes) layEchoes(globes, fight?.phase ?? 0, seen, rows, o);
-        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
+        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / bodyShown(unseen, bared)), rows, o, bared);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it

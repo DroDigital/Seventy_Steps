@@ -13,7 +13,7 @@ import { WARES } from '../data/wares';
 import type { Game, LanternState } from './components';
 import { burning, inLight, lanternOf } from './lanternLight';
 
-export const noLanternOils = (): Record<LanternOilId, number> => ({ olibanum: 0, petrol: 0, sanctuary: 0, river: 0, ghazi: 0, dothur: 0 });
+export const noLanternOils = (): Record<LanternOilId, number> => Object.fromEntries(LANTERN_OIL_IDS.map((id) => [id, 0])) as Record<LanternOilId, number>;
 export const plainLantern = (): LanternState => ({ oil: null, left: 0, hooded: false, flasks: noLanternOils(), next: null });
 
 /** Whether they have seen it burn. */

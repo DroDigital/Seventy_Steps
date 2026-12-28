@@ -126,7 +126,7 @@ export const LANTERN_FRIEZE = {
   wall: { deep: 0.6, soft: 0.01 }, // on a wall: how much of the light one takes, and (in heights of a man) how soft his edge is
   // The lines he is drawn with: half their width, and how far their glow goes (heights of a man); how strong that is beside the line; between what the gold gleams as the flame moves; and how strong it is
   // (shares of the lantern's light), its colour laid over that light's, and the colour of the lines that draw what is no man.
-  gold: { wide: 0.006, glows: 0.03, glow: 0.22, gleams: [0.5, 1.35] as const, light: 0.3, colour: [1, 1.22, 1.25] as const, sick: [0.72, 1.32, 1.05] as const },
+  gold: { wide: 0.006, glows: 0.03, glow: 0.22, gleams: [0.45, 1.55] as const, light: 0.42, colour: [1, 1.05, 0.68] as const, sick: [0.72, 1.24, 0.72] as const },
   red: { colour: [1, 0.2, 0.2] as const, light: 0.1 }, // and what is red of him: cloaks, cloths, shields and crests
   turns: [11, 3] as const, // seconds before the oil is out: from when, and till when, the men in the line turn into something else
   ground: { deep: 0.5, feet: [1.2, 1.7] as const, long: 2.6, wide: 1.2, widens: 0.45, soft: 0.014 }, // on the ground, lying: from where his feet are, how long for a man's height, how broad for one, and how much they broaden outward (1: as a wedge does, all legs and one huge head; 0: not at all)

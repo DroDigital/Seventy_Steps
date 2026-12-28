@@ -39,3 +39,11 @@ export const OIL_SMOKES: Readonly<Record<LanternOilId | 'plain', OilSmoke>> = {
   ghazi: { color: [0.6, 0.6, 0.66], alpha: 0.32, rises: [0.2, 0.4], sinks: -0.04, spreads: 10, spark: [0.93, 0.92, 1], cools: [0.4, 0.4, 0.5] }, // the powder's grey cloud
   dothur: { color: [0.36, 0.27, 0.25], alpha: 0.34, rises: [0.25, 0.45], sinks: -0.1, spreads: 10, ...EMBER },
 };
+
+/** What the light of expedition petrol does to the skin it falls on (render/searFx.ts), each time it bites (data/lanternOils.ts `sear`: twice a second). */
+export const SEARED = {
+  seen: 40, // metres from the eye past which none is drawn
+  tongues: { each: [1, 5] as const, tall: [0.11, 0.2] as const, most: 2.2, rises: 0.07, dies: 0.34, gone: 0.06 }, // how many spring up on a man and at the most on the greatest, metres tall (`most` times that on a great one), and the seconds they take
+  sparks: { each: 2, up: [0.5, 1.5] as const, out: [0.2, 0.8] as const, life: [0.25, 0.6] as const, size: 0.016, falls: 2.6, color: [1, 0.86, 0.55] as const, cools: [0.75, 0.2, 0.05] as const },
+  smoke: { alpha: 0.3, size: [0.07, 0.12] as const, spreads: 3.4, life: [0.7, 1.4] as const, up: [0.35, 0.7] as const, color: [0.13, 0.12, 0.12] as const },
+} as const;

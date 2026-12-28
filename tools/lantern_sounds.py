@@ -17,8 +17,9 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # (`-I` leaves the script's own folder out)
-from mount_sounds import PEAK, RATE, ROOT, band, levelled, load, quiet, shot, stillest, weave, write_mp3  # noqa: E402
+from mount_sounds import PEAK, PRESSED, RATE, ROOT, band, levelled, load, quiet, shot, stillest, weave, write_mp3  # noqa: E402
 
+PRESSED['lantern_sear'] = 2.2  # (fat spits in ticks: they are rounded over, so that the seething between them is heard)
 # name: (length s, high-pass Hz, low-pass Hz, fade s, how far the hiss goes down (dB), played at, [(source id, onset s[, length s]), ...])
 SHOTS = {
     'oil_cork': (0.34, 90, 5200, 0.2, 14, 1.32, [('685673', 0.352), ('734620', 0.402), ('734620', 4.262), ('734620', 13.806), ('734620', 14.862)]),  # a small flask: the wine bottles' pops, played quicker
@@ -30,6 +31,7 @@ SHOTS = {
     'lantern_burst': (0.44, 55, 2600, 0.2, 10, 1, [('637533', 0.022), ('689189', 11.29, 0.36)]),  # ...and lights it at a rush
     'lantern_flutter': (0.34, 70, 1800, 0.12, 6, 1, [('826338', 0.372), ('826338', 0.715, 0.32), ('826338', 0.985, 0.3)]),  # a candle's flame, shaken
     'lantern_sigh': (0.55, 60, 1700, 0.34, 6, 1, [('826338', 1.318)]),  # ...and gone
+    'lantern_sear': (0.56, 420, 5600, 0.36, 0, 1, [('563892', 9.53), ('563892', 3.33, 0.7), ('563892', 5.09, 0.62)]),  # fat on a hot pan: the skin of a foe in the light of petrol
     'lantern_shutter': (0.36, 110, 1500, 0.12, 12, 1, [('516740', 17.02, 0.41), ('516740', 15.09, 0.31), ('516740', 20.03, 0.3)]),  # a lantern's own, opened and shut
 }
 # name: (source, from s, to s, high-pass, low-pass, how far its hiss goes down (dB), seconds laid over one another where it closes)

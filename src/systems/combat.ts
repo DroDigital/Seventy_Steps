@@ -47,6 +47,7 @@ export interface Blow {
   interrupts: boolean; // breaks a foe's wind-up (the revolver)
   unblockable?: boolean; // a grab, or a pool: no guard stops it
   lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind, and it takes no opening
+  light?: boolean; // the lantern's light, petrol burning in it (lantern.ts): what it falls on smoulders, and is not drawn as struck (render/searFx.ts)
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   keen?: boolean; // a critical strike, by chance: its weight is in `damage` and `poise` already (keen.ts)
   silver?: boolean; // a silver round in what silver hurts: its weight is in them too (revolver.ts)
@@ -206,7 +207,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.light && { light: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }

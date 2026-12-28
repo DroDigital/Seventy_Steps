@@ -36,3 +36,14 @@ export const OIL_MOTES: Readonly<Record<LanternOilId, OilMotes>> = {
   ghazi: { times: 6, color: [0.8, 0.8, 0.87], size: 1.3, falls: 0 }, // the powder hangs: it is what shows the unseen
   dothur: { times: 1.4, color: [1, 0.72, 0.5] },
 };
+
+/**
+ * The powder of Ibn Ghazi on what it shows (render/baredDust.ts): the tale's "instant's flash of grey cloud" over the whole of a thing as the light finds it ("The Dunwich
+ * Horror"), and then grains of it that sift down off the thing for as long as it stands bared. Of a body a man's size; a greater one has more, and larger.
+ */
+export const BARED_DUST = {
+  seen: 45, // metres from the eye past which none is thrown
+  cloud: { puffs: 16, size: [0.45, 0.8] as const, spreads: 1.9, life: [0.45, 1.1] as const, out: [0.25, 0.8] as const, alpha: 0.5, color: [0.6, 0.6, 0.65] as const },
+  grains: { flash: 34, rate: 16, size: [0.018, 0.034] as const, life: [0.9, 2.2] as const, falls: 0.35, out: [0.05, 0.5] as const, color: [0.86, 0.85, 0.96] as const, dies: [0.42, 0.41, 0.48] as const },
+  most: 3.5, // times as many of both, at the most, for the greatest of them
+} as const;

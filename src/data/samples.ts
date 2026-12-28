@@ -390,6 +390,7 @@ export const SAMPLE_SETS = {
   lanternFlutter: set(takes('lantern_flutter', 3), 0.15, [0.9, 1.12]),
   lanternSigh: set(['lantern_sigh1'], 0.22, [0.94, 1.03]),
   lanternShutter: set(takes('lantern_shutter', 3), 0.2, [0.94, 1.03]),
+  lanternSear: set(takes('lantern_sear', 3), 0.2, [0.86, 1.08]), // the skin of a foe in the light of petrol
   // the world, now and then
   owl: set(['spot_owl1', 'spot_owl2'], 0.25, [0.95, 1.02]),
   whippoorwill: set(['spot_whippoorwill'], 0.22, [0.97, 1.03]),

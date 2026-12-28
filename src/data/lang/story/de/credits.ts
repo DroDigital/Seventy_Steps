@@ -22,7 +22,7 @@ export const DE_CREDITS: StoryTable = {
     "Lsoundaccount": "Lsoundaccount",
     "TheKingOfGeeks360": "TheKingOfGeeks360",
     "waterboy920": "waterboy920",
-    "xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum": "xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum",
+    "xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum · topklang": "xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum · topklang",
     "MODELS, FLAMES AND SURFACES": "MODELLE, FLAMMEN UND OBERFLÄCHEN",
     "free models, animations and particle sprites, reduced, coloured and set for the game:": "freie Modelle, Animationen und Partikel-Sprites, für das Spiel reduziert, eingefärbt und eingesetzt:",
     "licensed CC BY 4.0: FlukierJupiter · andrewriddle · KRei · Mad_Lobster_Workshop · Jochon · rkuhlf · INGSOC1984 · carismah": "lizenziert unter CC BY 4.0: FlukierJupiter · andrewriddle · KRei · Mad_Lobster_Workshop · Jochon · rkuhlf · INGSOC1984 · carismah",

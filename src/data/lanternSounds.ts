@@ -57,6 +57,7 @@ export const LANTERN_VOICE = {
   fails: { every: [1.7, 0.45], gain: [0.55, 1] }, // as the oil fails (data/lanternOils.ts `wanes`): seconds between two flutters and how loud, from the first to the last
   texture: { rate: 24000, seconds: 4, level: 0.08 }, // a flame drawn in code: at the rms of the recordings
   bared: { gain: 0.6, range: 18 },
+  sears: { gain: 0.5, range: 15, every: [1.3, 2.4] }, // the light of petrol on a foe's skin: seconds between two hearings, over all of them (it bites twice a second)
 } as const;
 
 /** What the light of Ibn Ghazi's powder lays bare: "an instant's flash of grey cloud", heard as a handful of dry powder thrown. */

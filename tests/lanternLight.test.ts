@@ -126,6 +126,7 @@ describe('petrol: foes in the light burn a little', () => {
       const hits = record(g, 'Hit');
       steps(g, 240);
       expect(hits.every((h) => h.target === e && h.lingering), id).toBe(true);
+      expect(hits.every((h) => h.light), 'it is known for the light\'s: the skin smoulders, and the body does not blink (render/searFx.ts)').toBe(true);
       expect(g.ecs.c.actor.get(e)!.move, id).toBeNull();
       return hits.length;
     };

@@ -1,7 +1,7 @@
 /**
  * The lantern's own voice (2026-12-28; docs/LANTERN.md, docs/SOUND.md): each oil as it catches, its burning at his hip for as long as it lasts
- * (a loop that follows the flame drawn, dulled under the shutter), the flutter as it fails and the sigh as the last of it goes; and what Ibn Ghazi's light
- * lays bare. What the mind does to the flame is heard beside it (mindEars.ts). The numbers are data/lanternSounds.ts. The loops are fetched as an
+ * (a loop that follows the flame drawn, dulled under the shutter), the flutter as it fails and the sigh as the last of it goes; what Ibn Ghazi's light
+ * lays bare, and the skin of a foe as petrol's sears it. What the mind does to the flame is heard beside it (mindEars.ts). The numbers are data/lanternSounds.ts. The loops are fetched as an
  * oil is first poured. Silent in a menu and a cutscene. Read-only on the simulation.
  */
 
@@ -25,11 +25,11 @@ interface Loop {
   ends: number | null; // the second it is let go of, once it is fading
 }
 
-export function createLanternVoice({ e, g, sampler, recipe }: Pick<AtmAudioContext, 'e' | 'g' | 'sampler' | 'recipe'>): AtmAudioPart {
+export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<AtmAudioContext, 'e' | 'g' | 'sampler' | 'recipe' | 'recorded'>): AtmAudioPart {
   const loops: Loop[] = []; // the one that burns, and any that is fading
   const asked = new Set<string>();
   const drawn = new Map<LanternOilId, AudioBuffer>();
-  let [quiet, flutterAt] = [false, 0];
+  let [quiet, flutterAt, clock, searsAt] = [false, 0, 0, 0];
 
   /** Fetches an oil's burning, so that it is there as the oil catches. */
   function ready(oil: LanternOilId | null): void {
@@ -115,10 +115,14 @@ export function createLanternVoice({ e, g, sampler, recipe }: Pick<AtmAudioConte
     const at = g.ecs.c.transform.get(entity)?.pos;
     if (at && !quiet) recipe('lantern:bared', BARED, { at: { ...at }, gain: V.bared.gain, range: V.bared.range });
   });
+  g.events.on('Hit', ({ target, light, damage }) => {
+    const at = light && damage > 0 && !quiet && clock >= searsAt ? g.ecs.c.transform.get(target)?.pos : undefined;
+    if (at && recorded('lanternSear', { ...at }, V.sears.range, { gain: V.sears.gain })) searsAt = clock + V.sears.every[0] + (V.sears.every[1] - V.sears.every[0]) * Math.random();
+  });
 
   return {
     update(_fx, seconds, _camera, paused) {
-      quiet = paused || g.cutscene;
+      [quiet, clock] = [paused || g.cutscene, seconds];
       const l = lanternOf(g);
       ready(l.oil);
       if (g.ecs.c.actor.get(g.player.id)?.move === 'pour') ready(l.next);

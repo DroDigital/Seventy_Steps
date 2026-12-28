@@ -275,6 +275,7 @@ const SCENE = {
     if (a === 'off') { for (const e of [...g.ecs.c.brain.keys()]) g.ecs.despawn(e); lab.foes = []; await lab.step(4); return; }
     const [id, ahead, aside = '0'] = a.split(',');
     const { spawnCreature } = await import('/src/systems/creatures.ts');
+    g.player.peace = null; // (the peace he arrives in is over: until then no light of his does anything to anyone, systems/peace.ts)
     const t = me();
     const [s, c] = [Math.sin(t.yaw), Math.cos(t.yaw)];
     const at = { x: t.pos.x + s * Number(ahead) - c * Number(aside), z: t.pos.z + c * Number(ahead) + s * Number(aside) };

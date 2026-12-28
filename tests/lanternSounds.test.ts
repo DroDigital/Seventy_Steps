@@ -11,6 +11,7 @@ import { flameTexture } from '../src/render/audio/hearthTexture';
 import { lanternHands } from '../src/render/audio/lanternFoley';
 import { createLanternVoice } from '../src/render/audio/lanternVoice';
 import { LANTERN_LIFE } from '../src/render/lanternLife';
+import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 import { emptyLantern, fillLantern, workHood } from '../src/systems/lanternOil';
 import { render } from './soundRender';
@@ -107,6 +108,7 @@ describe("the lantern's voice", () => {
       g,
       sampler: { load: async (files: readonly string[]) => void asked.push(...files), buffer: () => null, play: (set: unknown) => (played.push(name(set)), true) },
       recipe: (key: string) => (played.push(key), true),
+      recorded: (set: string) => (played.push(set), true),
     } as unknown as AtmAudioContext);
     return { g, played, asked, run: (from, to, paused = false) => { for (let s = from; s < to; s += 1 / SIM.hz) voice.update({} as never, s, {} as never, paused); } };
   }
@@ -122,6 +124,28 @@ describe("the lantern's voice", () => {
     expect(played.pop()).toBe('lanternSigh');
     run(0.1, 0.2, true);
     fillLantern(g, 'petrol');
+    expect(played).toEqual([]);
+  });
+
+  it("a foe's skin is heard to sizzle in petrol's light, now and then and not at every bite; no other hurt sounds so", () => {
+    const { g, played, run } = listening();
+    const foe = spawnCreature(g, 'ghoul', { x: 3, z: 3, yaw: 0 })!;
+    const hurt = (light: boolean): void => void g.events.emit('Hit', { attacker: g.player.id, target: foe, outcome: 'hit', damage: 2, lingering: true, ...(light && { light }) });
+    run(0, 0.1);
+    hurt(false);
+    expect(played).toEqual([]);
+    hurt(true);
+    expect(played, 'the first at once').toEqual(['lanternSear']);
+    const [least, most] = LANTERN_VOICE.sears.every;
+    for (let s = 0.5; s < 20; s += 0.5) {
+      run(s, s + 0.02);
+      hurt(true);
+    }
+    expect(played.length).toBeGreaterThanOrEqual(Math.floor(19 / (most + 0.5)));
+    expect(played.length).toBeLessThanOrEqual(Math.ceil(20 / least) + 1);
+    played.length = 0;
+    run(40, 40.1, true); // in a menu
+    hurt(true);
     expect(played).toEqual([]);
   });
 

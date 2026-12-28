@@ -16,7 +16,7 @@ export const CREDITS: readonly CreditBlock[] = [
   { heading: 'A GAME BY', lines: ['Digital Dro Studios'], title: true },
   { heading: 'DESIGNED, WRITTEN AND DIRECTED BY', lines: ['Alessandro A. Foddis', '© 2026 Alessandro A. Foddis (DigitalDro) · All rights reserved'] },
   { heading: 'AFTER THE STORIES OF', lines: ['H. P. Lovecraft', 'and the tales he revised and wrote with Zealia Bishop, Hazel Heald, Sonia Greene, Harry Houdini, E. Hoffmann Price, Kenneth Sterling, and the authors of "The Challenge from Beyond"'] },
-  { heading: 'RECORDED SOUNDS', lines: ['from Freesound, dedicated to the public domain (CC0 1.0), cut and treated for the game:', 'Craig Smith (craigsmith)', 'Breviceps', 'EvaMusik', 'fonografico', 'corkob', 'Lsoundaccount', 'TheKingOfGeeks360', 'waterboy920', 'xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum'] },
+  { heading: 'RECORDED SOUNDS', lines: ['from Freesound, dedicated to the public domain (CC0 1.0), cut and treated for the game:', 'Craig Smith (craigsmith)', 'Breviceps', 'EvaMusik', 'fonografico', 'corkob', 'Lsoundaccount', 'TheKingOfGeeks360', 'waterboy920', 'xkeril · Vrymaa · SpliceSound · BillyPalmer · itinerantmonk108 · PhilllChabbb · DylanTheFish · kyles · AppleCorey · DeqstersLab · ImAFoley · roisin.gleeson · SlowMoManVL · Aegersum · topklang'] },
   {
     heading: 'MODELS, FLAMES AND SURFACES',
     lines: [

@@ -159,7 +159,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   });
   g.events.on('Hit', (e) => {
     const v = views.get(e.target);
-    if (v && e.outcome !== 'dodged') v.hitAt = simTime();
+    if (v && e.outcome !== 'dodged' && !e.light) v.hitAt = simTime();
     const [from, to] = [g.ecs.c.transform.get(e.attacker), g.ecs.c.transform.get(e.target)];
     if (v && from && to && !e.lingering) kickByBlow(v.react, from.pos, { ...to.pos, yaw: to.yaw }, e.outcome, e.damage); // (round 116: rocked the way it was struck)
   });

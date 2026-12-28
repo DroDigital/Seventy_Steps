@@ -64,6 +64,8 @@ import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
 import { ringLantern } from './render/lanternCast';
 import { createLanternSmoke } from './render/lanternSmoke';
+import { createBaredDust } from './render/baredDust';
+import { createSearFx } from './render/searFx';
 import { createCreatureViews } from './render/creatureViews';
 import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
@@ -289,6 +291,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const tomes = createTomeViews(scene, game, { audio, particles }); // a tome is a book that hangs open over its lectern, turning its own leaves; it shuts and goes when its page is put away (2026-11-29)
   const pipeSmoke = createPipeSmoke(particles); // a smoker's thread and breath (round 39)
   const lanternSmoke = createLanternSmoke(particles); // and what rises out of the lantern (2026-12-28)
+  const baredDust = createBaredDust(game, particles); // the powder of Ibn Ghazi on what it shows (2026-12-28)
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
   snowClear(); // (new snow for a new game)
   const snowPrints = createSnowPrints(game, views.figures, particles);
@@ -307,6 +310,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
   const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
+  const searFx = createSearFx(game, particles, bossFx.points); // what the light of petrol does to a foe's skin (2026-12-28)
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
@@ -533,6 +537,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         shadows.update(alpha);
         pipeSmoke.update(camera, time, views.smokers);
         lanternSmoke.update(camera.position, time, views.lamps, enclosed);
+        baredDust.update(camera.position, time);
+        searFx.update(camera.position, time);
         swingTrails.update(views.swingEdge, time);
         debris?.update(time);
         particles.update(time, camera);

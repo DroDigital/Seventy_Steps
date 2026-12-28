@@ -105,9 +105,15 @@ What stays: darkness is wanted. The pool is no brighter than it was; it is warme
 **The ring.** What an oil does it does in its light, so its light shows where that ends: threads of light on the ground and up the walls, wandering a little and gleaming
 here and there, as a glass globe throws them, as plain on dark ground as on pale. It runs outward as the oil catches and fades as it goes. Plain oil has none.
 
-**Dothur's procession** (`shaders/lanternMarch.ts`). The tale has it on walls, and there it is a show: a king under his sunshade, spearmen in crests, standards whose cloth flies, riders,
-going slowly round him, upright, in profile, as tall as men and taller the farther the wall, dark in the light and each edged with a thread of it. On open ground there is only one long faint
-shadow to each place in the line, lying with its feet to him. (Pairs of them, or a light at their edges, made a wheel of dark spokes in the middle of a fight.)
+**Dothur's procession** (`shaders/lanternMarch.ts`). The tale has it on walls, and there it is a show: a king in his cloak and tall crown, his beard in rows of curls, under a ribbed and fringed sunshade that another carries;
+spearmen in greaves and crested helmets behind studded shields; standards with an eye on them, whose cloth flies; riders on plumed horses. They go slowly round him, upright, in profile, as tall as men and taller the farther
+the wall. They are painted as old vessels are, black figures with red laid on, each part drawn over the last with a fine line about it; and the lines are light, gold that gleams here and there as leaf does when the flame before
+it moves. So they are as plain on black boards as on pale plaster (shadows alone, dark on dark, could not be told from the wall's own stains). A line is never thinner than a pixel. On open ground there is nothing to
+paint on, and only one long faint shadow to each place in the line lies there with its feet to him. (Pairs of them, or a light at their edges, made a wheel of dark spokes in the middle of a fight.)
+
+And in the oil's last eleven seconds the line changes, one place after another, as it did on the last night of Sarnath, when in the king's hall "were seen no longer the forms of Nargis-Hei and his nobles and slaves, but a horde
+of indescribable green voiceless things with bulging eyes, pouting, flabby lips, and curious ears; things which danced horribly, bearing in their paws golden platters set with rubies and diamonds containing uncouth flames".
+The lines that draw those are a sicklier gold, short of the green of an anomaly. It says, too, that the oil is about to go out.
 
 ## The oils
 
@@ -126,6 +132,22 @@ What each does it does **within the light** (`LANTERN_OILS[id].reach`, about six
 | **Oil of Dothur** (50 s) | *The Doom That Came to Sarnath*: "when lighted with torches dipt in the oil of Dothur their walls shewed vast paintings of kings and armies, of a splendour at once inspiring and stupefying to the beholder" | deep ruby and gold; the procession | inspires: mind and breath come back faster; stupefies: foes wait longer between blows |
 
 An oil's *light* is a tint, never a hue an anomaly has (CLAUDE.md, "A new realm"); its *flame* may burn as strangely as its tale says.
+
+### What petrol's light does to a foe
+
+It bites twice a second, and it is seen to (`src/render/searFx.ts`, `SEARED` in `src/data/lanternSmoke.ts`). Where the skin faces the lantern it takes: a tongue of fire a hand's breadth tall springs up, dies down before the next bite and comes up again in another
+place, with a couple of sparks and a thread of black smoke; a great body has up to five at once, and taller. They are the world's own fires (`render/looseFires.ts`), they stay on the limb they burn as its bones move (`skin` and `on` in `render/models/bodyPoints.ts`), and a
+sizzle is heard now and then. A body that is seared so neither flinches nor flashes white, as one does that a blow has struck (`light` on a `Hit`): it would have blinked twice a second.
+
+### What Ibn Ghazi's light lays bare
+
+"Those without the telescope saw only an instant's flash of grey cloud" (*The Dunwich Horror*). As the light finds a thing that was not to be seen, or that lay in wait, the powder flashes over the whole of it in a grey cloud, and grains sift down off
+it for as long as it stands bared (`src/render/baredDust.ts`, `BARED_DUST` in `src/data/lanternMotes.ts`); the powder thrown at the Dunwich Horror flashes the same. In 0.4 s the thing is there to be seen, and it takes 1.5 s to fade when it is out of the light
+(`baredShown` in `src/render/unseenFade.ts`):
+
+- the **Dunwich Horror** is seen whole, as when it is dusted;
+- the **stalkers** that are a shimmer in the air until they strike, the Flying Polyps and the Beings from Beyond, stand plain. A polyp, which is only half of this world's matter, is all but solid (`UNSEEN.bared` in `src/data/creatureFx.ts`);
+- the **Unnamable** is plain enough to be followed, and still never seen whole (docs/CREATURE_REVIEWS.md, decided 2026-12-06): the parts it hides stay hidden until it strikes with them.
 
 ### What keeps out of the light
 
@@ -176,4 +198,7 @@ How it sounds: docs/SOUND.md, "The lantern and its oils".
 - `tests/lanternBody.test.ts`, `lanternDrive`: the file whole; its programs given all they ask for; the driver from picture to picture; the shutter; the pour; what rises out of it.
 - `tests/lanternGlow.test.ts`, `lanternLightWebGL` (the world's shader itself, measured as a graphics card draws it): the light of each oil; the shadows of the brass and the legs, the ring, the procession.
 - `tests/lanternSounds.test.ts`: each sound on the frame of its picture.
+- `tests/searFx.test.ts`: what petrol's light does to a foe's skin.
+- `tests/baredDust.test.ts`, `modelShows`, `unseenFade`: what Ibn Ghazi's light makes of the unseen.
+- `tests/demo/lantern.test.ts` (`npm run check:demo`): the demo's five, and nothing of the sixth.
 - `node tools/lantern_shots.mjs`: the running game, from the same views as the "before". `node tools/lantern_studio.mjs`: the lantern alone, close.
