@@ -35,10 +35,12 @@ def _patch(blob, patch):
             'colours': int(len(colours)), 'palette': blob.add(np.asarray(colours, np.uint8)), 'texels': blob.add(np.asarray(texels, np.uint8))}
 
 
-def written(meta, blob, made, shift, sheet, pages):
+def written(meta, blob, made, shift, sheet, pages, besides):
     """The model anew: `made` its levels (arrays, their morphs' offsets), `shift` given back to them; `pages` {name: (palette, texels)} in the place of its
-    own of those names."""
+    own of those names; `besides` {name: which of its own pages it keeps under that name, in no skin}."""
     b = bytes(blob)
+    had = {p['name']: (np.frombuffer(b, np.uint8, p['colours'] * 4, p['palette']).reshape(-1, 4),
+                       np.frombuffer(b, np.uint8, p['size'] ** 2, p['texels']).reshape(p['size'], -1)) for p in meta['pages']}
     last = max(p['texels'] + p['size'] ** 2 for p in meta['pages'])
     last += -last % 4
     out = s7m.Blob()
@@ -52,13 +54,7 @@ def written(meta, blob, made, shift, sheet, pages):
             levels.append({'n': int(len(idx)), 'scale': scale, 'idx': out.add(idx.astype(s7m.named(len(d)))),
                            'd': out.add(np.clip(np.round(d[idx] / scale * 32767.0), -32767, 32767).astype('<i2'))})
         morphs.append({**m, 'lods': levels})
-    rows = []
-    for p in meta['pages']:
-        if p['name'] in pages:
-            rows.append(s7m.page_block(out, p['name'], *pages[p['name']]))
-            continue
-        palette = np.frombuffer(b, np.uint8, p['colours'] * 4, p['palette']).reshape(-1, 4)
-        rows.append(s7m.page_block(out, p['name'], palette, np.frombuffer(b, np.uint8, p['size'] ** 2, p['texels']).reshape(p['size'], -1)))
+    rows = [s7m.page_block(out, name, *(pages.get(name) or had[name])) for name in had] + [s7m.page_block(out, name, *had[of]) for name, of in besides.items()]
     patches = [_patch(out, p) for p in sheet.patches]
     glows = [{**{k: g[k] for k in ('at', 'size', 'skins') if k in g}, 'cells': [g['lit'].shape[1], g['lit'].shape[0]], 'texels': out.add(g['lit'])} for g in sheet.glows]
     by = out.add(np.frombuffer(b[last:], np.uint8)) - last

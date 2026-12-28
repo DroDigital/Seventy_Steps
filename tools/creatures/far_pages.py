@@ -43,7 +43,7 @@ def raw(blob, at):
     """A level's arrays, the file's own numbers."""
     n = at['verts']
     out = {k: np.frombuffer(blob, t, n * w, at[k]).reshape(n, w) for k, (t, w) in WIDTH.items()}
-    out['tris'] = np.frombuffer(blob, '<u2', at['tris'] * 3, at['idx']).reshape(-1, 3).astype(int)
+    out['tris'] = np.frombuffer(blob, s7m.named(n), at['tris'] * 3, at['idx']).reshape(-1, 3).astype(int)
     return out
 
 
@@ -121,7 +121,7 @@ def relaid(name, pool, force=False):
     was = open(os.path.join(MODELS, f'{name}.s7m'), 'rb').read()
     meta, view = s7m.unpack(was)
     b = bytes(view)
-    if not meta['lods']:
+    if not meta['lods'] or 'sheet' in meta:  # (one that wears its generator's pictures has every level cut to them: wear.py)
         return was, was, [], []
     levels = [raw(b, l) for l in meta['lods']]
     before = [taken(l) for l in levels]
@@ -133,7 +133,7 @@ def relaid(name, pool, force=False):
         return was, was, before, before
     blob, lods = s7m.Blob(), []
     for l in levels:
-        lods.append({'verts': len(l['pos']), 'tris': len(l['tris']), **{k: blob.add(l[k]) for k in WIDTH}, 'idx': blob.add(l['tris'].astype('<u2'))})
+        lods.append({'verts': len(l['pos']), 'tris': len(l['tris']), **{k: blob.add(l[k]) for k in WIDTH}, 'idx': blob.add(l['tris'].astype(s7m.named(len(l['pos']))))})
     now = {**meta, 'lods': lods}
     if 'morphs' in meta:
         now['morphs'] = []

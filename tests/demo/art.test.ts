@@ -1,16 +1,18 @@
 /**
  * The demo's creature art (tools/demo/art, written by tools/demo/pack_art.py) against the full game's atlases (public/creatures): the
  * demo holds the kept creatures and no other, each named as the demo names it, each frame the source's frame pixel for pixel (by the
- * hash both indexes keep), and each page the file its index says, at the size it says. Run in the demo's mode (`vitest --mode demo`).
+ * hash both indexes keep), and each page the file its index says, at the size it says; and its creatures' models, with the pictures they and
+ * its people wear. Run in the demo's mode (`vitest --mode demo`).
  */
 
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { KEEP } from '../../src/data/demoContent.ts';
 import { ENTITIES } from '../../src/data/registry.ts';
+import { parseModel } from '../../src/render/models/modelFormat.ts';
 
 interface Atlas {
   entityCount: number;
@@ -69,6 +71,19 @@ describe("the demo's creature models (docs/CREATURE_MODELS.md)", () => {
     const shipped = demoShip(ROOT, new Set()).files.filter((f) => f.startsWith('creatures/models/')).map((f) => f.slice('creatures/models/'.length).replace(/\.s7m$/, ''));
     for (const id of shipped) expect(KEEP.entities, id).toContain(id);
     for (const d of ENTITIES) if (d.model) expect(shipped, `${d.id}'s model is shipped`).toContain(d.model.asset); // (the demo's entities are the kept ones: the rest are pruned)
+  });
+
+  it('ships every picture its creatures and its people wear, each once, and no other', async () => {
+    const { demoShip, sourceOf } = await import('../../tools/demo/assets.ts');
+    const { files } = demoShip(ROOT, new Set());
+    const worn = files.filter((f) => /^(creatures\/models|people)\/\w+\.s7m$/.test(f)).flatMap((f) => {
+      const b = readFileSync(sourceOf(ROOT, f));
+      const { sheet } = parseModel(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
+      return (sheet?.pieces ?? []).map((p) => `${sheet!.from}/textures/${p.texture}.jpg`);
+    });
+    expect(worn).toContain('people/textures/investigator.jpg');
+    expect(files.filter((f) => f.includes('/textures/')).sort()).toEqual([...new Set(worn)].sort());
+    for (const f of new Set(worn)) expect(existsSync(sourceOf(ROOT, f)), f).toBe(true);
   });
 });
 

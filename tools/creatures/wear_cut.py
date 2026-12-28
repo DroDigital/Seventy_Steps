@@ -80,7 +80,7 @@ class Edges:
     """Every edge of the triangles `F` of the mesh once: where along it the texture is cut (`cuts`, shares from its first end) and, for each stretch between,
     one place that was asked there (`runs`, numbers into `seen`)."""
 
-    def __init__(self, laid, mesh, F, least):
+    def __init__(self, laid, mesh, F, least, near=None):
         W, N = mesh.W, mesh.N
         both = np.sort(np.stack([F, np.roll(F, -1, 1)], 2).reshape(-1, 2), 1)
         self.ends, of = np.unique(both, axis=0, return_inverse=True)
@@ -106,11 +106,12 @@ class Edges:
         self.cuts, self.runs = [()] * len(a), [((int(s) + int(n)) // 2,) for s, n in zip(start[:-1], start[1:] - 1)]
         self.keys = _Keys(seen)
         on = np.searchsorted(e[k], np.arange(len(a) + 1))
+        least = np.full(len(a), least) * (near((W[a] + W[b]) / 2) if near else 1.0)
         for i in np.unique(e[k]):
             here = slice(on[i], on[i + 1])
             stops = [int(start[i])] + [int(v) + 1 for v in k[here]] + [int(start[i + 1])]
             runs = [(p + q - 1) // 2 for p, q in zip(stops, stops[1:])]
-            self.cuts[i], self.runs[i] = self._cleaned([float(v) for v in at[here]], runs, least / max(long[i], 1e-9))
+            self.cuts[i], self.runs[i] = self._cleaned([float(v) for v in at[here]], runs, least[i] / max(long[i], 1e-9))
 
     def _cleaned(self, cuts, runs, least):
         """The stretches too short to be seen given to their neighbours, the shortest first; two that run on into each other with nothing left between
@@ -223,11 +224,11 @@ def pieces(rim, of):
     return out
 
 
-def cut(laid, mesh, least, first=0):
+def cut(laid, mesh, least, first=0, near=None):
     """The mesh cut, from its triangle `first` on: `tri` the shipped triangle each new one lies in, `share` its corners' shares of that one's three
     (T, 3, 3), `on` the place of the original it lies about (a Look), `of` which of `mesh`'s triangles it is of. `least`: metres under which a stretch along
-    an edge is let go (the generator fills its texture some texels past an island's edge)."""
-    edges = Edges(laid, mesh, mesh.F[first:], least)
+    an edge is let go (the generator fills its texture some texels past an island's edge); `near`: by how much less it is at some places (1: none)."""
+    edges = Edges(laid, mesh, mesh.F[first:], least, near)
     one = edges.keys.one
     corner = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
     F, ends, turns = mesh.F[first:].tolist(), edges.ends[:, 0].tolist(), edges.of.tolist()

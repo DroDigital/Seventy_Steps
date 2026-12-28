@@ -31,7 +31,7 @@ CLOTH = 0.100  # how light the coat's black is, at a fold's lit edge about twice
 WEAVE = ((0.0, 0.5, 0.85, 1.0), (0.50, 0.66, 1.08, 1.75))  # Tripo's own light and dark in it, ranked from its darkest to its lightest, to shares of CLOTH
 THROAT = np.array([0.080, 0.012, 0.014])  # the mouth's inside
 PETAL = 1.12
-SNOW = np.array([0.59, 0.59, 0.585])  # the whitened hair, no paler for the same reason
+SNOW = np.array([1.0, 1.0, 0.99])  # the whitened hair, "snow-white"
 BEARD_AT = ((0.0, 0.06, 0.10, 0.14, 0.18, 0.22, 0.26), (0.232, 0.240, 0.270, 0.325, 0.40, 0.47, 0.55))  # the beard's upper edge, by how far across
 BROW_AT = ((0.03, 0.08, 0.14, 0.19, 0.23), (0.622, 0.640, 0.650, 0.640, 0.620))  # and the brows' line
 LINES = (  # the creases of his age in the head's units: whose side (0 both), a run of points (across, up), its half width, its depth
@@ -46,8 +46,9 @@ LINES = (  # the creases of his age in the head's units: whose side (0 both), a 
     (0, ((0.198, 0.536), (0.222, 0.524), (0.242, 0.512)), 0.0052, 0.16),
 )
 SUNK = (  # and what is sunk in shadow, seen from farther off: about (+-across, up), how wide, how high, how deep; the pouches, the cheeks
-    (0.130, 0.513, 0.052, 0.012, 0.34), (0.138, 0.486, 0.050, 0.010, 0.20), (0.168, 0.372, 0.040, 0.075, 0.30), (0.215, 0.655, 0.034, 0.050, 0.16),
+    (0.130, 0.513, 0.052, 0.015, 0.28), (0.138, 0.486, 0.050, 0.013, 0.16), (0.215, 0.655, 0.034, 0.050, 0.16),
 )
+HOLLOW = ((0.226, 0.420), (0.190, 0.384), (0.160, 0.338)), 0.058, 0.17  # and each cheek under its bone, from the ear down toward the mouth: how wide the shade is, how deep
 
 
 def shells(surf, sk):
@@ -224,7 +225,7 @@ def _aged(col, dark, u, fine, slow):
     level, none unbroken, each with a paler ridge of skin under it."""
     lum = tp.luma(col)
     lock = np.clip(lum / 0.115, 0.0, 1.6)  # the lock's own light and dark
-    snow = SNOW * (0.46 + 0.36 * lock + 0.10 * (fine - 0.5))[:, None]
+    snow = SNOW * (0.62 + 0.36 * lock + 0.10 * (fine - 0.5))[:, None]
     hair = smooth(0.12, 0.6, dark)
     out = col + (snow - col) * hair[:, None]
     ahead = (u[:, 2] > 0.05) * (1.0 - hair)
@@ -233,11 +234,13 @@ def _aged(col, dark, u, fine, slow):
         x = np.abs(u[:, 0]) if side == 0 else side * u[:, 0]
         d, up = _off(run, x + 0.016 * (fine - 0.5), u[:, 1] + 0.030 * (slow - 0.5))
         kept = smooth(0.30, 0.55, fine + 0.35 * (slow - 0.5))  # (broken as it goes)
-        crease = np.maximum(crease, depth * np.exp(-(d / half) ** 2) * kept)
+        crease = np.maximum(crease, depth * (0.55 * np.exp(-(d / (2.4 * half)) ** 2) + 0.35 * np.exp(-(d / (0.8 * half)) ** 2)) * kept)  # (a fold of flesh, with a fine line at its bottom)
         ridge = np.maximum(ridge, 0.35 * depth * np.exp(-((up + 1.9 * half) / half) ** 2) * (d < 3.2 * half) * kept)
+    run, wide, depth = HOLLOW
+    sunk = depth * np.exp(-(_off(run, np.abs(u[:, 0]), u[:, 1])[0] / wide) ** 2) * (0.8 + 0.4 * (slow - 0.5))
     for x, y, wide, high, depth in SUNK:
-        crease = np.maximum(crease, depth * np.exp(-((np.abs(u[:, 0]) - x) / wide) ** 2 - ((u[:, 1] - y) / high) ** 2) * (0.75 + 0.5 * (slow - 0.5)))
-    return out * (1.0 - crease * ahead)[:, None] * (1.0 + ridge * ahead)[:, None]
+        sunk = np.maximum(sunk, depth * np.exp(-((np.abs(u[:, 0]) - x) / wide) ** 2 - ((u[:, 1] - y) / high) ** 2) * (0.75 + 0.5 * (slow - 0.5)))
+    return out * ((1.0 - crease * ahead) * (1.0 - sunk * ahead) * (1.0 + ridge * ahead))[:, None]
 
 
 def _off(run, x, y):

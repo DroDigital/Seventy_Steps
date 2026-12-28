@@ -13,6 +13,7 @@ from wear_bodies import Body, whole
 from wear_laid import laid_by, original
 from wear_set import but_for, set_by
 
+DROPPED = {'base': [((-0.140, 1.065, 0.400), 0.040)]}  # the wet of its right eye, which its painter laid on the rim of the socket the generator made
 SKIN = 0.003  # metres about the walls of what was cut or stretched that are still taken for them
 
 
@@ -25,5 +26,6 @@ def _mouth(q):
 
 
 def laid(mod, sk):
+    mod.MATCHED = True  # (the block is stone and none of its flesh, and what is painted of its jaw has the picture's own colours: gnorri_paint.py)
     fins = [set_by('gnorri_fin', lambda p, s=s: parts.fin_at(p, s)) for s in 'LR']
     return but_for(Body([whole(body.made()), laid_by(original('gnorri_beard'), parts.beard_at), *fins], mod.HEIGHT, apart=True), _mouth)

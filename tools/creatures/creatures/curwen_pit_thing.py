@@ -47,7 +47,7 @@ RAW = {  # its joints as made (the download's metres), placed by the body's own 
 RAW['Lfore'] = tuple((np.add(RAW['Lelbow'], RAW['Lwrist']) / 2).tolist())
 RAW['Lpalm'] = tuple((np.add(RAW['Lwrist'], RAW['Ltip']) / 2).tolist())
 J = {k: _p(v) for k, v in RAW.items()}
-EYES_RAW = {'eyeA': (0.115, 0.828, 0.163), 'eyeB': (-0.143, 0.561, 0.112), 'eyeC': (-0.13, 0.512, 0.109)}  # one high on its left, two low together on its right (on the body)
+EYES_RAW = {'eyeA': (0.110, 0.709, 0.232), 'eyeB': (-0.067, 0.702, 0.253), 'eyeC': (0.092, 0.439, 0.088)}  # the two of its face, and the one in the raw flesh of its throat (mends/curwen_pit_thing.py)
 CHAIN = [('longA', 'Lshoulder', 'Lelbow'), ('longB', 'Lelbow', 'Lfore'), ('longC', 'Lfore', 'Lwrist'), ('longD', 'Lwrist', 'Lpalm'), ('longE', 'Lpalm', 'Ltip'),
          ('handA', 'Hshoulder', 'Helbow'), ('handB', 'Helbow', 'Hwrist'), ('handC', 'Hwrist', 'Htip')]
 SPINE = [('pith', 'root', 'pith', 'hulk'), ('hulk', 'pith', 'hulk', 'crown'), ('crown', 'hulk', 'crown', 'top')]
@@ -107,7 +107,7 @@ def spare(sk, points, owner):
 
 
 ANCHORS = {  # a named point on a bone, in the rest pose
-    **{n: ('crown' if n == 'eyeA' else 'hulk', tuple(_p(v))) for n, v in EYES_RAW.items()},
+    **{n: ('hulk' if n == 'eyeC' else 'crown', tuple(_p(v))) for n, v in EYES_RAW.items()},
     'mouth': ('crown', tuple(J['mouth'])),
     'muzzle': ('crown', tuple(_p((0.0, 0.6, 0.34)))),  # the mouth's front lip
     'crown': ('crown', tuple(J['top'])),

@@ -139,7 +139,7 @@ def _on(a, b, t):
     return a + (b - a) * t
 
 
-_EYE = (0.04, 1.686, 0.124)  # the bulging, unwinking eyes' fronts
+_EYE = (0.055, 1.657, 0.106)  # the bulging, unwinking eyes' fronts
 _PALM = tuple(_on(J['wrist'], J['knuckle'], 0.5) + np.array(J['palm']) * 0.03)
 _KNUCKLE = tuple(np.array(J['knuckle']) - np.array(J['palm']) * 0.02 + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.25)  # the curled fist's face
 _HEEL, _BALL = (J['ankle'][0], 0.0, J['heel']), (J['ball'][0], 0.0, J['ball'][2])

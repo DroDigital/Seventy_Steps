@@ -114,7 +114,7 @@ def mx(p):
 _PALM = np.array(J['wrist']) + (np.array(J['knuckle']) - np.array(J['wrist'])) * 0.6 + np.array(J['palm']) * 0.03
 _TIP = np.array(J['f1'][1])  # the first talons' tips: "only a claw. But what a claw!"
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', (0.038, 1.216, 0.358)), 'eyeR': ('head', (-0.079, 1.21, 0.354)),  # Tripo's eye bones: the dissimilar eyes (its paint)
+    'eyeL': ('head', (0.038, 1.230, 0.358)), 'eyeR': ('head', (-0.071, 1.230, 0.357)),  # the front of the two dissimilar eyes, as the generator made them
     'muzzle': ('head', (-0.015, 1.14, 0.4)), 'mouth': ('jaw', (-0.015, 1.088, 0.372)), 'brow': ('head', (-0.02, 1.27, 0.36)),
     'palmL': ('handL', tuple(_PALM)), 'palmR': ('handR', mx(_PALM)),
     'clawL': ('f1L', tuple(_TIP)), 'clawR': ('f1R', mx(_TIP)),

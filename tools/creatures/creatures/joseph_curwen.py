@@ -153,7 +153,7 @@ def _on(a, b, t):
     return np.asarray(a, float) + (np.asarray(b, float) - np.asarray(a, float)) * t
 
 
-_EYE = (0.029, 1.645, 0.1)  # (left as Tripo painted them: the tale gives them no light; the game's glint is theirs)
+_EYE = (0.036, 1.64, 0.097)  # the front of the eyes the generator made (left as they are: the tale gives them no light; the game's glint is theirs)
 _SCAR = (-0.045, 1.69, 0.11)  # "a slight scar or pit in the smooth brow above the right eye" (his right: -x; Tripo's on the left, moved: _paint.py)
 _PALM = tuple(_on(J['wrist'], J['knuckle'], 0.5) + np.array(J['palm']) * 0.025)
 _FINGER = tuple(J['f1'][1])  # the forefinger's tip (the kit's first finger holds the fore and the middle)

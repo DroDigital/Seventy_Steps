@@ -81,6 +81,14 @@ export function voiceClipsFor(lines: ReadonlySet<string>): Set<string> {
   return clips;
 }
 
+/** The pictures a shipped model wears (its sheet's pieces: src/render/models/modelSheet.ts), read out of the model file's own head. */
+function picturesOf(file: string): string[] {
+  const bytes = readFileSync(file);
+  const head = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(8, true); // (a model's bytes: `S7CM`, its version, its head's length, its head)
+  const { sheet } = JSON.parse(new TextDecoder().decode(bytes.subarray(12, 12 + head)));
+  return (sheet?.pieces ?? []).map((p: { texture: string }) => `${sheet.from ?? 'creatures'}/textures/${p.texture}.jpg`);
+}
+
 /** What the demo ships from the repository at `root`, given the strings its bundle holds (`literalsOf`, tools/demo/leak.ts). */
 export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const pub = join(root, 'public');
@@ -88,9 +96,14 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const all = JSON.parse(readFileSync(join(pub, 'voice', 'index.json'), 'utf8')) as string[];
   const clips = voiceClipsFor(lines);
   const voiceIndex = all.filter((clip) => clips.has(clip));
+  const bodies = [
+    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
+  ];
   const files = [
     ...FONTS,
-    ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...bodies,
+    ...new Set(bodies.flatMap((f) => picturesOf(join(pub, f)))),
     ...MOUNTS,
     ...plates(pub),
     'RENDERER-LICENSES.txt',
@@ -104,14 +117,13 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     'voice/index.json',
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
-    ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
   ];
   return { files, voiceIndex };
 }
 
 /** Where a shipped file is copied from (under the build's root). `voice/index.json` is written from the voice index, not copied. */
 export function sourceOf(root: string, file: string): string {
-  return file.startsWith('creatures/') && !file.startsWith(`${MODELS}/`) ? join(root, ART_ROOT, file) : join(root, 'public', file);
+  return /^creatures\/(reviewed|allies)\//.test(file) ? join(root, ART_ROOT, file) : join(root, 'public', file);
 }
 
 /** Baked figure bodies present for this edition. The Trader always uses Morgan. */

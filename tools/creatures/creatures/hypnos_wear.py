@@ -9,8 +9,13 @@ import hypnos_body as made
 import hypnos_crown as crown
 import hypnos_hands as hands
 import hypnos_mouth as mouth
+import tripo_paint as tp
 from wear_bodies import Body, whole
 from wear_set import bent, but_for, set_by
+
+# On the whitened page every black lock is to be white, also those in the shadow the generator laid over one side of his jaw, where his painter had the other
+# side's marble on the first page too (wear_skins.py): all that is dark on the picture and pale on the painter's.
+WHOLLY = {'white': lambda col, to: tp.ramp(0.36, 0.20, tp.luma(col)) * tp.ramp(0.25, 0.40, tp.luma(to))}
 
 
 def poppy(i):

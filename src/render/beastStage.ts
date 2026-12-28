@@ -649,6 +649,7 @@ function keep(b: Body): void {
       if (!o.name.startsWith(`creature:${gone.asset}:`)) continue;
       o.geometry.dispose();
       for (const u of Object.values((o.material as THREE.ShaderMaterial).uniforms)) if (u.value instanceof THREE.DataTexture && u.value.name.startsWith('creature:')) u.value.dispose();
+      for (const page of (o.userData.pages ?? []) as THREE.Texture[]) page.dispose(); // (the small ones it wore till its sheet was whole)
     }
   }
 }
@@ -700,6 +701,7 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   if (figure === b.held && b.undressed) return false;
   const sheets = sheetsOf(showRenderer()!);
   sheets.lacking = false;
+  sheets.outline = !!shot.shape;
   const middle = STAGE.from + (shot.turned ?? 0);
   let turn = middle;
   if (figure === b.live) {
@@ -723,7 +725,9 @@ export function paintModel(ctx: CanvasRenderingContext2D, key: string, w: number
   else if (b.veiled) for (let i = 0; i < STAGE.solid; i++) ctx.drawImage(ctx.canvas, 0, 0);
   clear();
   keep(b);
+  sheets.outline = false;
   if (figure === b.live || !sheets.lacking) return true;
+  ctx.clearRect(0, 0, w, h);
   b.undressed = true; // (a still is drawn once: not in the small picture that stands in for its own)
   void sheets.settled().then(() => (b.undressed = false));
   return false;

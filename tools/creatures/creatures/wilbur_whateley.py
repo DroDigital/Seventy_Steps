@@ -300,7 +300,7 @@ def _hip_eye(s):
 
 
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _face(0.042, 2.44, 0.67)), 'eyeR': ('head', _face(-0.042, 2.44, 0.67)),  # "large, dark, almost Latin eyes"
+    'eyeL': ('head', _face(0.105, 2.44, 0.655)), 'eyeR': ('head', _face(-0.072, 2.445, 0.67)),  # "large, dark, almost Latin eyes"
     'muzzle': ('head', _face(0.0, 2.33, 0.73)),  # his firm nose's tip
     'mouth': ('jaw', _face(0.0, 2.255, 0.64)),
     'crown': ('head', J['crown']),

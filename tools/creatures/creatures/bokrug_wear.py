@@ -1,6 +1,7 @@
 """
 Bokrug's originals where they lie on him (tools/creatures/wear.py): the body, the fin, and each strand of his weed, which is one of the bunch's fronds
-straightened and laid along the strand's line.
+straightened and laid along the strand's line. The generator made the living lizard: he wears its picture once he is woken. Till then he is "a sea-green stone
+idol chiselled in the likeness of Bokrug", which his painter cuts out of that picture's own light and dark, wart by wart, at its full grain.
 """
 
 from __future__ import annotations
@@ -12,6 +13,12 @@ from mesh_ops import normals
 from wear_bodies import Body, whole
 from wear_laid import original
 from wear_source import Carried
+
+SHOWN = 'woken'  # (wear_skins.py)
+REPAINTED = ('base',)
+_EYE = body.at(*body.EYE)
+EYES = {'woken': [((side * _EYE[0], *_EYE[1:]), 1.08 * body.BALL * body.SIZE) for side in (1.0, -1.0)]}  # (wear_lit.py: the generator left them blank, and
+# an idol's may be: a living beast's see)
 
 
 def strand(name):

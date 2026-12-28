@@ -158,11 +158,11 @@ def mx(p):
     return (-p[0], p[1], p[2])
 
 
-_EYE = (0.046, 1.53, 0.122)
+_EYES = (0.0355, 1.514, 0.121), (-0.047, 1.514, 0.121)  # the middle of the two dark glasses the generator made, his head a little turned
 _PALMPT = tuple((np.array(J['wrist']) + np.array(J['knuckle'])) / 2 + np.array(J['palm']) * 0.02)  # the palm's middle (left)
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _EYE),
-    'eyeR': ('head', mx(_EYE)),
+    'eyeL': ('head', _EYES[0]),
+    'eyeR': ('head', _EYES[1]),
     'muzzle': ('head', (0.0, 1.49, 0.158)),  # the face's foremost point, the nose (the name the game's halo and turn read)
     'mouth': ('jaw', (0.0, 1.445, 0.14)),
     'brow': ('head', (0.0, 1.575, 0.13)),

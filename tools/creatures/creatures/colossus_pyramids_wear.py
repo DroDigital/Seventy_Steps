@@ -10,6 +10,8 @@ import colossus_pyramids_parts as parts
 from wear_bodies import Body
 from wear_source import Source
 
+COAT = 'base'  # the page that was painted for him is kept: where it is ochre his locks grow (src/render/models/colossusFur.ts)
+
 
 def stood(points):
     """The crouched body's points set on the ground as its drawn surface was (colossus_pyramids_body.py, `_build_state`)."""

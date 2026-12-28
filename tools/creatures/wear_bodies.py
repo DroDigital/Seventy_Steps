@@ -105,6 +105,7 @@ def of(name, mod, sk):
 def _of(name, mod, sk):
     if name in TABLE:
         return TABLE[name](mod, sk)
-    if importlib.util.find_spec(f'{name}_wear'):
-        return importlib.import_module(f'{name}_wear').laid(mod, sk)
+    own = importlib.import_module(f'{name}_wear') if importlib.util.find_spec(f'{name}_wear') else None
+    if hasattr(own, 'laid'):
+        return own.laid(mod, sk)
     return Body([whole(_one(name, mod))], mod.HEIGHT)

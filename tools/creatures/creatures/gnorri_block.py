@@ -79,10 +79,12 @@ def laid():
     return P + np.asarray(AT), T
 
 
-def carved(local):
-    """Whether places on the block (about its middle) lie in the spiral cut on its upper face."""
+def carved(local, share=1.0):
+    """Whether places on the block (about its middle) lie in the spiral cut on its upper face; `share`: in so much of its width, about its middle line."""
     q = np.asarray(local, float) / UNIT
     on = np.zeros(len(q), bool)
     for (cx, cz), (w, d) in STROKES:
+        rim = (1.0 - share) * min(w, d)
+        w, d = w - rim, d - rim
         on |= (np.abs(q[:, 0] - cx) < w / 2) & (np.abs(q[:, 2] - cz) < d / 2)
     return on & (q[:, 1] > 0.47)

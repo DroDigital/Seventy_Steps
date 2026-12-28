@@ -11,8 +11,10 @@ import wamp_body as made_by
 import wamp_legs as legs
 from wear_bodies import Body
 from wear_laid import laid_by, original
+from wear_lit import eyeballs
 from wear_source import Source
 
+LIT = {'base': eyeballs([((side * 0.083, 0.388, 0.398), 0.028) for side in (1.0, -1.0)], 0.35)}  # its eyes as the generator made them, to be found in the dark
 LEFT = 0.004, 0.006  # metres past its own girth, and off its pared skin, that what is left of the trunk may be (made_by._kept)
 
 

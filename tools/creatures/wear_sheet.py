@@ -24,6 +24,8 @@ MARGIN = 6  # texels kept clear round what a mesh uses, when a patch is laid in 
 WIDEST = 4096  # (every graphics card the game runs on takes a texture this wide)
 GLOW = 4  # texels of a sheet, each way, to one of the maps that say how far it is lit
 STEP = 128  # the widths a sheet is tried in
+CELL = 4  # and the steps in which a patch is tried on it
+PARTED = 48, 0.45  # texels a side of the least that a patch is cut into, and how much of one must be set for it to be left whole
 
 
 def rows(sizes, width):
@@ -122,20 +124,39 @@ def boxes(mask, grow):
             return [(a, b, c - a, d - b) for a, b, c, d in out]
 
 
+def parted(mask, box):
+    """A rectangle (x, y, w, h) about what is set in `mask`, cut into lesser ones, across its longer side where least is set, as long as most of it is empty."""
+    x, y, w, h = box
+    on = mask[y:y + h, x:x + w]
+    ys, xs = np.flatnonzero(on.any(1)), np.flatnonzero(on.any(0))
+    if not len(ys):
+        return []
+    (l, r), (t, b) = ((max(int(v[0]) - 2, 0), min(int(v[-1]) + 3, side)) for v, side in ((xs, w), (ys, h)))
+    on, x, y, w, h = on[t:b, l:r], x + l, y + t, r - l, b - t
+    if on.mean() > PARTED[1] or max(w, h) < 2 * PARTED[0]:
+        return [(x, y, w, h)]
+    across = on.sum(1 if h >= w else 0) + 0.02 * np.abs(np.arange(max(w, h)) - max(w, h) / 2)
+    cut = PARTED[0] + int(np.argmin(across[PARTED[0]:len(across) - PARTED[0] + 1]))
+    halves = ((x, y, w, cut), (x, y + cut, w, h - cut)) if h >= w else ((x, y, cut, h), (x + cut, y, w - cut, h))
+    return [p for half in halves for p in parted(mask, half)]
+
+
 def rooms(used, sizes):
-    """A place for each rectangle where nothing of `used` lies (texels no triangle takes, a margin about them), the largest first; None if one has none."""
-    full = np.asarray(used, bool).copy()
+    """A place for each rectangle where nothing of `used` lies (texels no triangle takes, a margin about them), the largest first; None if one has none.
+    Looked for in steps of `CELL` texels."""
+    high, wide = (v // CELL for v in np.shape(used))
+    full = np.asarray(used, bool)[:high * CELL, :wide * CELL].reshape(high, CELL, wide, CELL).any((1, 3))
     at = [None] * len(sizes)
     for i in sorted(range(len(sizes)), key=lambda i: -sizes[i][0] * sizes[i][1]):
-        w, h = sizes[i][0] + 2 * MARGIN, sizes[i][1] + 2 * MARGIN
-        if h > full.shape[0] or w > full.shape[1]:
+        w, h = (-(-(v + 2 * MARGIN) // CELL) for v in sizes[i])
+        if h > high or w > wide:
             return None
         sums = np.pad(np.cumsum(np.cumsum(full, 0, dtype=np.int32), 1), ((1, 0), (1, 0)))
         spots = np.argwhere(sums[h:, w:] - sums[:-h, w:] - sums[h:, :-w] + sums[:-h, :-w] == 0)
         if not len(spots):
             return None
         y, x = spots[0]
-        at[i] = (int(x + MARGIN), int(y + MARGIN))
+        at[i] = (int(x * CELL + MARGIN), int(y * CELL + MARGIN))
         full[y:y + h, x:x + w] = True
     return at
 
@@ -173,16 +194,19 @@ class Sheet:
             self.glows.append({'at': [x * GLOW, y * GLOW], 'size': [bw * GLOW, bh * GLOW], 'lit': np.round(mean[y:y + bh, x:x + bw]).astype(np.uint8), **skins})
 
     def composed(self, skin='base'):
-        """The sheet as the game has it: (H, W, 4) bytes, rows top first, the last how far a texel is lit of itself."""
-        out = np.zeros((self.size[1], self.size[0], 4), np.uint8)
+        """The sheet as the game has it: (H, W, 4) bytes, rows top first, the last how far a texel is lit of itself. Where nothing lies it has the mean of what
+        does, which no seam shows."""
+        out, bare = np.zeros((self.size[1], self.size[0], 4), np.uint8), np.ones((self.size[1], self.size[0]), bool)
         for p in self.pieces:
             if skin in p.get('skins', [skin]):
                 (x, y), (w, h) = p['at'], p['size']
-                out[y:y + h, x:x + w, :3] = np.asarray(picture(p['texture']))
+                out[y:y + h, x:x + w, :3], bare[y:y + h, x:x + w] = np.asarray(picture(p['texture'])), False
         for p in self.patches:
             if skin in p.get('skins', [skin]):
-                x, y = p['at']
-                out[y:y + p['rgba'].shape[0], x:x + p['rgba'].shape[1]] = p['rgba']
+                (x, y), (h, w) = p['at'], p['rgba'].shape[:2]
+                out[y:y + h, x:x + w], bare[y:y + h, x:x + w] = p['rgba'], False
+        if bare.any() and not bare.all():
+            out[bare, :3] = np.round(out[::4, ::4, :3][~bare[::4, ::4]].mean(0))
         for g in self.glows:
             if skin in g.get('skins', [skin]):
                 (x, y), (w, h) = g['at'], g['size']

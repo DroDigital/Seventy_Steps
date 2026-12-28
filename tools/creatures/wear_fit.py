@@ -10,6 +10,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 import s7m
 from wear_cut import Mesh, cut, welded
@@ -23,6 +24,7 @@ FINEST = 300, 10.0  # if it has this many
 SPECK = 4.0  # pixels: a triangle no larger, which the passes let be, is asked by itself whether it shows what lies there (a sliver at an island's rim, its corners
 BETTER = 0.6  # laid past the end of it), and is laid at the place its middle has, or drawn in toward it, if that brings it so much nearer
 WITHIN = np.random.default_rng(4).dirichlet(np.ones(3), 16)  # (where in a triangle it is asked)
+EYED = 0.3, 2  # about an eye: how large what may be amiss is against what may be elsewhere, across; and how many passes more it has
 SOME = 300  # triangles of a shell by which it is told which original it was cut from
 
 
@@ -86,6 +88,12 @@ def _unit(n):
     return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
 
 
+def _near(eyes, about):
+    """What the cut's measures are times at a place: less about the `eyes`, which a face is known by and is looked at in."""
+    tree = cKDTree(np.asarray(eyes, float))
+    return lambda p: np.where(tree.query(p)[0] < about, EYED[0], 1.0)
+
+
 def four(bi, bw, share):
     """The bones of a point between three others: each corner's four by its share, the four heaviest kept and brought to one."""
     n = len(share)
@@ -103,10 +111,12 @@ class Worn:
     which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with. `off`: how far its colours are from the
     originals', in the mean; `pictures` are those as they are compared (`seen_as`), `own` as they are. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew`
     (their numbers) has a picture of its own (`apart`; wear_anew.py) and is left whole, but for what the cut of its neighbour took of it. `whose`: which
-    original a triangle is asked of (-1: the nearest)."""
+    original a triangle is asked of (-1: the nearest). `eyes`: where they are and how far about them the cut is as fine as if it were seen from nearer (`EYED`)."""
 
-    def __init__(self, lod, laid, pictures, own, least, passes, box, pixel=0.0, anew=()):
+    def __init__(self, lod, laid, pictures, own, least, passes, box, pixel=0.0, anew=(), eyes=None):
         self.lod, self.laid = lod, laid
+        self.near = near = _near(*eyes) if eyes and len(eyes[0]) else None
+        last = passes - 1 + (EYED[1] if near else 0)
         dot = pixel * laid.dots  # dots to a pixel
         self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
         shows, finest = max(SHOWS[0], SHOWS[1] * dot ** 2), max(FINEST[0], FINEST[1] * dot ** 2)
@@ -117,8 +127,8 @@ class Worn:
         if len(theirs):
             mesh = Mesh(lod['pos'], lod['nrm'], lod['tris'][theirs], whose[theirs])
             kept, seen, first = None, None, 0
-            for go in range(passes):
-                tri, share, on, of = cut(laid, mesh, least, first)
+            for go in range(last + 1):
+                tri, share, on, of = cut(laid, mesh, least, first, near)
                 pos, nrm = self._at(theirs[tri], share)
                 uv = laid.places(on, pos, nrm)
                 new = (tri, share, of, uv, *self._held(pictures, on, pos, nrm, uv, mesh.of[mesh.F[of, 0]]))
@@ -126,8 +136,9 @@ class Worn:
                 tri, share, of, uv, off, large, amiss = kept
                 self.off = float((off * large).sum() / max(large.sum(), 1e-9))
                 wrong, whole = (np.bincount(of, v, minlength=len(mesh.F)) for v in (amiss, large))
-                again = np.flatnonzero((wrong > shows) & (whole > finest))
-                if not len(again) or go == passes - 1:
+                fine = near(mesh.W[mesh.F].mean(1)) if near else np.ones(len(mesh.F))
+                again = np.flatnonzero((wrong > shows * fine ** 2) & (whole > finest * fine ** 2) & ((go < passes - 1) | (fine < 1.0)))
+                if not len(again) or go == last:
                     break
                 mesh.finer(again)  # (what stayed whole keeps how it was cut: only the rest is asked again)
                 first = int(mesh.whole.sum())
@@ -162,7 +173,8 @@ class Worn:
     def _held(self, pictures, on, pos, nrm, uv, whose):
         """For each triangle: how far its colours are from those the original has there, in the mean; how many dots it has; and how many of them show it."""
         large = 0.5 * np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1) * self.laid.dots ** 2
-        n = np.clip(np.ceil(large / self.every).astype(int), 1, HELD)
+        fine = self.near(pos.mean(1)) if self.near else np.ones(len(pos))
+        n = np.clip(np.ceil(large / (self.every * fine ** 2)).astype(int), 1, HELD)
         t = np.repeat(np.arange(len(pos)), n)
         r = np.random.default_rng(1).random((len(t), 2))
         s = np.sqrt(r[:, 0])
@@ -174,7 +186,7 @@ class Worn:
                 both = (on.source[t] == k) & (there.source == j)
                 d[both] = np.abs(colour(pictures[k], mine[both]) - colour(pictures[j], there.uv[both])).mean(1)
         slid = np.linalg.norm(there.uv - mine, axis=1) / on.per[t] * self.laid.dots
-        shows = (d > OFF) & ((there.island != on.island[t]) | (slid > self.slips))
+        shows = (d > OFF) & ((there.island != on.island[t]) | (slid > self.slips * fine[t]))
         return np.bincount(t, d, minlength=len(pos)) / n, large, np.bincount(t, shows, minlength=len(pos)) / n * large
 
     def _specks(self, pictures, own, on, pos, nrm, uv, few, whose):
@@ -198,6 +210,13 @@ class Worn:
         for k in ('source', 'island', 'uv', 'map', 'per', 'far'):
             getattr(on, k)[few[better]] = getattr(there, k)[better]
 
+    def _parts(self):
+        """The part each corner is of: of those of the shipped triangle it lies in, the one it lies nearest to. So a triangle astride a joint still joins the
+        two, as the shipped one did: it is what closes the stump once a blade has taken the limb (skinCut in src/render/shaders/skin.ts)."""
+        of = self.lod['part'][self.lod['tris'][self.tri]]
+        near = np.round(np.einsum('tck,tkj->tcj', self.share, (of[:, :, None] == of[:, None, :]).astype(float)), 3)
+        return np.where(near >= near.max(2, keepdims=True), of[:, None, :], of.max() + 1).min(2)
+
     def vertices(self, uv, morphs, box, was=False):
         """The level as arrays to write, one vertex to every corner that differs in anything the file keeps, in the order the triangles first name them; and
         its morphs' offsets likewise. `was`: with where each corner lay on the page the body was painted on."""
@@ -205,7 +224,7 @@ class Worn:
         share, of, lod = self.share.reshape(n, 3), np.repeat(self.lod['tris'][self.tri], 3, 0), self.lod
         bi, bw = four(lod['bi'][of], lod['bw'][of], share)
         out = {'pos': self.pos.reshape(n, 3), 'nrm': self.nrm.reshape(n, 3), 'uv': uv.reshape(n, 2), 'ao': (lod['ao'][of] * share).sum(1), 'bi': bi, 'bw': bw,
-               'part': np.repeat(lod['part'][lod['tris'][self.tri][:, 0]], 3)}
+               'part': self._parts().reshape(n)}
         if was:
             out['was'] = self.old.reshape(n, 2)
         moved = [np.einsum('nk,nkd->nd', share, m[of]) for m in morphs]

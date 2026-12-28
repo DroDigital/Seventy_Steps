@@ -13,7 +13,7 @@ import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
-import { canShow, dressed, paint } from '../render/showcase';
+import { canShow, dressed, paint, undressed } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
 import { isShown, person, showpiece, standing, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
@@ -107,7 +107,7 @@ function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' 
     const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' ? SWING : SWING * 0.55);
     const drawn = paint(ctx, x, w, h, turned + own, t, lit);
     if (drawn && a.kind !== 'person' && a.dark) shade(ctx, w, h);
-    return drawn;
+    return drawn && !undressed(); // (one that is held still is drawn till it wears its pictures)
   });
 }
 

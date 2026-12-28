@@ -116,7 +116,8 @@ def spare(sk, points, owner):
     return 0.2 * np.isin(names, ['head', 'jaw']) + 0.1 * np.isin(names, [f'{t}{k}' for t in TENTACLES for k in (3, 4)])
 
 
-EYES = ((0.06, 1.08, 0.935), (0.15, 1.06, 0.935), (0.23, 1.03, 0.885))  # the left three of the six pale spots in their curved row (its paint)
+# The six pale spots across its brow, from the midline outward, its left and its right by turns: where the generator set them (mends/thousand_young.py)
+EYES = ((0.110, 1.113, 0.935), (-0.101, 1.108, 0.940), (0.156, 1.087, 0.940), (-0.161, 1.090, 0.935), (0.234, 1.039, 0.880), (-0.209, 1.048, 0.880))
 ANCHORS = {
     'mouth': ('jaw', (0.0, 0.83, 1.03)),  # the lower lip of the slit maw: what snaps (STRIKES), and where the ichor leaves
     'muzzle': ('head', (0.0, 0.88, 1.04)),
@@ -127,8 +128,7 @@ ANCHORS = {
     'hoofBL': ('footL', (0.49, 0.02, -0.46)), 'hoofBR': ('footR', (-0.49, 0.02, -0.46)),
 }
 for _k, _e in enumerate(EYES):
-    ANCHORS[f'eye{2 * _k}'] = ('head', _e)
-    ANCHORS[f'eye{2 * _k + 1}'] = ('head', mx(_e))
+    ANCHORS[f'eye{_k}'] = ('head', _e)
 for _t, _name in (('tentL', 'tipL'), ('tentR', 'tipR'), ('curlL', 'curlTipL'), ('curlR', 'curlTipR')):
     ANCHORS[_name] = (_t + '4', J[_t][4])
     ANCHORS[_name.replace('ip', 'ipMid')] = (_t + '3', J[_t][3])  # (a lash strikes along the whole whip's end, not its last point only)

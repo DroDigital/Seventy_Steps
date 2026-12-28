@@ -46,11 +46,17 @@ export function pageOptions(args) {
 export const blind = (page, on) => page.evaluate((off) => {
   const r = window.pipeline.renderer;
   r.__draw ??= r.render.bind(r);
-  r.render = off ? () => {} : r.__draw;
+  r.render = off ? (...a) => { if (r.getRenderTarget()?.texture.name.endsWith(':sheet')) r.__draw(...a); } : r.__draw; // (a creature's sheet is finished also while nothing is drawn: render/models/modelSheet.ts)
 }, on);
 
-/** Waits for n frames to be drawn. */
-export const drawn = (page, n = DRAWN) => page.evaluate(async (count) => { for (let i = 0; i < count; i++) await new Promise((res) => requestAnimationFrame(res)); }, n);
+/** Waits for n frames to be drawn, and once more for as many if a creature first seen in them has only then come by the pictures it wears. */
+export const drawn = (page, n = DRAWN) => page.evaluate(async (count) => {
+  const frames = async () => { for (let i = 0; i < count; i++) await new Promise((res) => requestAnimationFrame(res)); };
+  await frames();
+  if (!window.creatures?.models?.stats.making) return;
+  while (window.creatures.models.stats.making) await new Promise((res) => requestAnimationFrame(res));
+  await frames();
+}, n);
 
 /** Opens the game at a new journey with the debug hooks (`?fresh` plays no wake: only a new game begun from the title does), blind, the debug panel away. */
 export async function openGame(base, options = {}) {

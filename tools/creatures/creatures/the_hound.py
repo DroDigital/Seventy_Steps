@@ -122,9 +122,9 @@ def spare(sk, points, owner):
     return 0.2 * np.isin(names, ['head', 'jaw', 'amulet', 'earL', 'earR']) - 0.05 * np.isin(names, [f'wing{s}{k}' for s in 'LR' for k in (3, 4, 5)])
 
 
-_EYE = (0.064, 1.245, 0.875)  # the sockets, black and deep in the skull
+_EYE_L, _EYE_R = (0.070, 1.247, 0.875), (-0.058, 1.247, 0.875)  # before the sockets, black and deep in the skull, as the generator set them
 ANCHORS = {
-    'eyeL': ('head', _EYE), 'eyeR': ('head', mx(_EYE)),
+    'eyeL': ('head', _EYE_L), 'eyeR': ('head', _EYE_R),
     'muzzle': ('head', (0.0, 1.205, 1.0)),
     'mouth': ('jaw', (0.0, 1.13, 0.93)),  # where the fangs close: what bites (STRIKES)
     'brow': ('head', (0.0, 1.3, 0.8)),

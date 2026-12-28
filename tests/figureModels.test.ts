@@ -21,7 +21,9 @@ import { ACTS, SEATED } from '../src/data/npcActs';
 import { pose } from '../src/render/poses';
 import { actProps } from '../src/render/npcProps';
 import { figureAssets } from '../tools/demo/assets';
+import { parseModel } from '../src/render/models/modelFormat';
 import { personPoses, playerPoses, STILL } from './figureSkinPoses';
+import { expectPictures } from './pictures';
 
 const ids = ['investigator', ...NPCS.filter((n) => !n.creature).map((n) => n.id)];
 const make = (id: string) => buildFigure(id === 'investigator' ? 'player' : 'npc:' + id);
@@ -68,6 +70,10 @@ describe('the shipped people', () => {
     expect(ids).toHaveLength(15);
     expect(figureAssets(process.cwd(), false)).toEqual([...ids].sort());
     expect(figureAssets(process.cwd(), true)).toEqual(['gilman', 'investigator', 'morgan', 'peaslee']);
+  });
+
+  it('wears pictures that are there, each at the size its sheet says, and none lies there unworn', () => {
+    expectPictures(ids.map((id) => parseModel(Uint8Array.from(readFileSync(join('public', 'people', `${id}.s7m`))).buffer)), 'people', join('public', 'people', 'textures'));
   });
 
   it.each(ids)('%s keeps its height, original joints and one page at all three distances', (id) => {

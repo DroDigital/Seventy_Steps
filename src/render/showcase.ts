@@ -316,6 +316,12 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   return true;
 }
 
+/** Whether what was drawn last had to do without its pictures. */
+export function undressed(): boolean {
+  const r = showRenderer();
+  return !!r && sheetsOf(r).lacking;
+}
+
 /** When what was drawn last can be drawn anew in the whole of its pictures (models/modelSheet.ts); null where it was, or has none to wait for. */
 export function dressed(): Promise<void> | null {
   const r = showRenderer();

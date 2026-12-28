@@ -1,6 +1,7 @@
 """
 The Elder Shoggoth's originals where they lie on it (tools/creatures/wear.py): the mound as it was closed, and the one tentacle made alone, bent along each of
-its twelve pseudopods as shoggoth_boss_pods.py bends it. Its eyes and its throat are the repository's own.
+its twelve pseudopods as shoggoth_boss_pods.py bends it. Its pustules, its throat and the mouths its flesh opens are the repository's own, in matter of the
+generator's (shoggoth_paint.py); the eyes the generator made all over it are lit where they are green, as the pustules are.
 """
 
 from __future__ import annotations
@@ -9,9 +10,20 @@ import numpy as np
 
 import shoggoth_boss_body as bd
 import shoggoth_boss_pods as pods
+from shoggoth_paint import alight
 from wear_bodies import Body
 from wear_laid import laid_by, original
+from wear_set import by_place
 from wear_source import Source
+
+
+def lit(rgb, pos, way):
+    return alight(rgb)
+
+
+DROPPED = {'base': ...}
+EYES = {'base': [(mo['surface'], 0.98 * mo['rad']) for mo in bd.mouth_specs() + bd.tear_specs()]}
+LIT = {'base': lit}
 
 
 def mound(b):
@@ -45,5 +57,16 @@ def tentacles(specs):
     return [laid_by(original(pods.TENTACLE, pods.SOURCE_HEIGHT), bent(sp)) for sp in specs]
 
 
+def code_made(b):
+    """Points all over the pustules and the throat of `b`, a shoggoth's body's module: they are the repository's own, wherever on the mound they lie."""
+    r, out = np.random.default_rng(1), []
+    for pc in b.extra_meshes()[0]:
+        if pc['bones'][0] in (*b.EYE_BONES, 'mawThroat'):
+            tri = np.asarray(pc['points'], float)[pc['tris']]
+            out.append(np.einsum('tkc,tcd->tkd', r.dirichlet(np.ones(3), (len(tri), 60)), tri).reshape(-1, 3))
+    return np.concatenate(out)
+
+
 def laid(mod, sk):
-    return Body([mound(bd)] + tentacles(bd.POD_SPECS), mod.HEIGHT, apart=True)
+    mod.MATCHED = True  # (what is painted of it has the originals' own colours: shoggoth_paint.py)
+    return by_place(Body([mound(bd)] + tentacles(bd.POD_SPECS), mod.HEIGHT, apart=True), code_made(bd))

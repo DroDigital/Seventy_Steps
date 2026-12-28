@@ -3,20 +3,25 @@ Ghatanothoa's page (docs/creature_models/ghatanothoa.md: "Slate grey and dark pl
 grey; stone dust in the wrinkles, as on something that has lain under a mountain; the eyes a wet yellowish white with black bars; the
 trunk's mouth dark red"). The heap's light and dark are what Tripo AI painted into its hide, the light that was baked over it (one flank
 pale, the other blue) taken out; its cracks are laid on afresh, at a size the page can hold. The tentacles' scales and suckers and the
-trunk's rings and band of scales are set out by their own places on the limb, so that each keeps its shape at any girth. No glow: only
-the eyeballs keep a wet sheen in the dark.
+trunk's rings and band of scales are set out by their own places on the limb, so that each keeps its shape at any girth; its lip and
+throat are those Tripo AI made. No glow: only the eyeballs keep a wet sheen in the dark.
 """
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
+from scipy.spatial import cKDTree
 
 import ghatanothoa_flesh as flesh
 import ghatanothoa_limbs as parts
 import ghatanothoa_pieces as pieces
 import ghatanothoa_source as source
 import one_skin
+import tripo
 import tripo_paint as tp
+import wear_sheet
 from paint import _hash3, _value_noise
 from region_skin import smooth
 
@@ -32,6 +37,8 @@ WHITE, OLD, VEIN, GLINT = _rgb('cfc796'), _rgb('8a7b4c'), _rgb('7a3a26'), _rgb('
 BAR = _rgb('07070a')
 LIP, THROAT, GULLET = _rgb('6b3340'), _rgb('661518'), _rgb('1c0507')
 TOOTH, TOOTH_ROOT = _rgb('b9ac86'), _rgb('55432e')
+SIDE = 256  # texels to a side of the picture of the trunk's mouth as Tripo AI made it
+SEEN = (1.0, 0.98, 0.95, 0.90, 0.86, 0.57, 0.42, 0.26, 0.10)  # and how far out in it lies each step of our own mouth's outline (ghatanothoa_pieces.py, `LIP`)
 LIT = 0.90  # the heap's hide against the measured colours: a flank of ten metres takes the light square
 SHINE = 0.26  # how far the whites keep a light in the dark: a wet ball's sheen, no glow (in his hall, at the game's own light, all of him is
 # near black from close by, his frames too, and the tale names him by his eyes: 2026-12-22)
@@ -233,20 +240,50 @@ def _lids(p, bone, sk, col, light):
     return col
 
 
+@lru_cache(maxsize=1)
+def _sucker_mouth():
+    """The mouth Tripo AI gave the trunk, as it is seen from before it, its rim's outer edge at the picture's: (SIDE, SIDE, 3) of 0..1, up first."""
+    body = tripo.Body(source.ID + '_trunk', 1.0)
+    body.tex = wear_sheet.original(source.ID + '_trunk')
+    r = np.random.default_rng(3)
+    tri = body.P[body.T]
+    area = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
+    who = r.choice(len(tri), 3_000_000, p=area / area.sum())
+    w = r.dirichlet(np.ones(3), len(who))
+    q, uv = np.einsum('nk,nkd->nd', w, tri[who]), np.einsum('nk,nkd->nd', w, body.UV[who])
+    q, uv = (v[q[:, 2] > np.quantile(q[:, 2], 0.80)] for v in (q, uv))  # (its mouth end: it looks ahead)
+    mid, wide = 0.5 * (q[:, :2].min(0) + q[:, :2].max(0)), 0.5 * np.ptp(q[:, :2], axis=0)
+    at = np.clip(((q[:, :2] - mid) / wide * [1.0, -1.0] + 1.0) * SIDE / 2, 0, SIDE - 1).astype(int)
+    order = np.argsort(q[:, 2])  # (the nearest is written last)
+    h, across = body.tex.shape[:2]
+    c = body.tex[np.clip(((1 - uv[:, 1]) * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * across).astype(int), 0, across - 1)] / 255.0
+    out = np.zeros((SIDE, SIDE, 3))
+    out[at[order, 1], at[order, 0]] = c[order]
+    return out
+
+
 def _mouth(p, bone, sk, col, tooth, light):
-    """The lip mauve and creased, the throat dark red and darker down it, the teeth old bone."""
+    """The lip and the throat as Tripo AI made them, laid along the outline of this one, the teeth old bone."""
     end, d, x, y = pieces._end()
     q = p - end
     past, a = q @ d, np.arctan2(q @ y, q @ x)
     out = np.linalg.norm(q - past[:, None] * d, axis=1) / float(parts.girth(parts.TRUNK, 1.0))
-    inside = np.where(past > 0.30, smooth(0.90, 0.80, out), smooth(0.86, 0.80, out))
-    folds = np.abs(np.sin(a * 9.0 + 0.8 * np.sin(3 * a)))
-    lip = _mix(_many(LIP, len(p)), MAUVE * 0.9, 0.5 * smooth(0.86, 1.0, out)) * (0.66 + 0.40 * folds)[:, None]
-    red = _mix(_many(THROAT, len(p)), GULLET, smooth(0.05, -1.10, past)) * (0.70 + 0.45 * folds)[:, None]
-    c = _mix(lip, red, inside) * (0.80 + 0.40 * light)[:, None]
+    line = np.concatenate([np.linspace(u, v, 24, endpoint=False) for u, v in zip(pieces.LIP[:-1], pieces.LIP[1:])])
+    near = cKDTree(line).query(np.stack([past, out], 1))[1] / 24.0
+    seen = np.interp(near, np.arange(len(SEEN)), SEEN)
+    c = _sucker_mouth()[tuple(np.clip((1.0 + k * seen) * SIDE / 2, 0, SIDE - 1).astype(int) for k in (-np.sin(a), np.cos(a)))]
+    bone_white = smooth(0.45, 0.62, c[:, 1] / np.maximum(c[:, 0], 0.02)) * smooth(0.95, 0.90, seen) * smooth(0.10, 0.2, c[:, 0])
+    c = _mix(c, THROAT * (0.35 + 0.65 * light)[:, None], bone_white * (near > 3.0))  # (its own teeth, which stand elsewhere: ours are there)
+    c = _mix(c, GULLET, 0.85 * smooth(-0.60, -1.70, past))
     along = smooth(0.70, 0.52, out)
     c = np.where(tooth[:, None], _mix(_many(TOOTH_ROOT, len(p)), TOOTH, along) * (0.80 + 0.30 * light)[:, None], c)
     return c
+
+
+def shut(p):
+    """Whether a place is of the heap's skin that lies across the trunk's root, inside it: it is seen down the throat, when he looks at you along it."""
+    d = np.asarray(p, float) - parts.TRUNK_ROOT
+    return (np.hypot(d[..., 0], d[..., 1]) < 0.95) & (np.abs(d[..., 2]) < 2.0)
 
 
 def paint(surf, kit, skin, mod, sk):
@@ -265,6 +302,7 @@ def paint(surf, kit, skin, mod, sk):
     out = _mix(heap, limb, smooth(-0.35, 0.30, off - a[:, 2]))  # (where the two meet, one runs into the other)
     for s, r in source.BALL.items():  # the sockets: dark about each ball, and wet
         out = _mix(out, DEEP, 0.92 * smooth(r + 0.24, r + 0.07, np.linalg.norm(q - source.eye(s), axis=1)))
+    out[shut(q)] = GULLET * 0.6
     col[hide] = out
     light = kit.noise(2.2, 5, 2)
     wet = np.zeros(m.shape)

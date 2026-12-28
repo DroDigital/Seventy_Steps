@@ -110,6 +110,8 @@ def repaint(name, out=None, dry=False, page=None):
     path = os.path.join(MODELS, f'{name}.s7m')
     was = open(path, 'rb').read()
     meta, blob = s7m.unpack(was)
+    if 'sheet' in meta:
+        raise SystemExit(f'{name}: it wears its generator\'s pictures: dress it again instead (wear.py, from the model build.py wrote)')
     sk = mod.skeleton()
     if [b['name'] for b in meta['bones']] != list(sk.names):
         raise SystemExit(f'{name}: the module\'s bones are not the shipped model\'s')

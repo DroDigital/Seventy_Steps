@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import type { CreatureModel, ModelSheet } from './modelFormat';
+import { pictureAt } from './pictures';
 
 /** How much a renderer keeps of them: texels on the graphics card at once (four bytes each, and a third over for the smaller copies), the seconds since it was last worn under which a sheet is kept however short room is, and how many are made at a time. */
 export interface Room { texels: number; rest: number; atOnce: number }
@@ -18,6 +19,9 @@ export const SHEETS = {
   menus: { texels: 6 * 2048 * 2048, rest: 1, atOnce: 2 } as Room, // (one creature or person on a page, and a list of faces drawn one after another)
   share: 2048 * 512, // texels handed to the graphics card a frame, while there is a game to be seen
   patience: 6, // the seconds a loading waits for them at the most
+  fresh: 4, // the seconds one that has just been made is kept for the body it was made for, however short room is
+  again: 5, // the seconds after which one whose pictures could not be read is asked for again, and twice as many each time after,
+  tries: 6, // so often in all
   anisotropy: 4, // how much finer a face turned from the eye is read along its length
   making: 0, // the sheets begun and not yet whole (tools/creature_shots.mjs waits for them)
 };
@@ -40,21 +44,38 @@ interface Kept {
   target: THREE.WebGLRenderTarget | null; // (made as the first of it is handed over)
   name: string;
   size: readonly [number, number];
+  ground: THREE.Color; // what lies on it where no picture does
   texels: number;
-  worn: number;
+  worn: number; // when a body in it was last drawn, or it became whole
+  fresh: boolean; // whole, and not worn yet
   copies: Copy[];
   glow: THREE.DataTexture | null;
   stands: 'fetched' | 'handed' | 'whole' | 'none'; // being fetched, being handed over, whole, or not to be had
+  tries: number; // how often its pictures have been asked for,
+  again: number; // and when they are asked for again, if they could not be read
 }
 
 const keyOf = (model: CreatureModel, skin: string): string => `${model.sheet!.from}:${model.id}:${skin}`;
 
-async function pictureOf(from: string, texture: string, size: readonly [number, number]): Promise<ImageBitmap> {
-  const response = await fetch(`${import.meta.env.BASE_URL}${from}/textures/${texture}.jpg`);
-  if (!response.ok) throw new Error(`${texture}.jpg: ${response.status}`);
-  const image = await createImageBitmap(await response.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-  if (image.width !== size[0] || image.height !== size[1]) throw new Error(`${texture}.jpg is ${image.width} x ${image.height}, not ${size.join(' x ')}`);
-  return image;
+/** The pictures of a sheet, all of them or none: one alone is of no use. */
+async function picturesOf(from: string, pieces: ModelSheet['pieces']): Promise<ImageBitmap[]> {
+  const read = await Promise.allSettled(pieces.map((p) => pictureAt(`${import.meta.env.BASE_URL}${from}/textures/${p.texture}.jpg`, p.size)));
+  const failed = read.find((r) => r.status === 'rejected');
+  const images = read.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  if (!failed) return images;
+  for (const image of images) image.close();
+  throw failed.reason;
+}
+
+/** The colour of a body's small page, in the mean: what lies on its sheet where no picture does. The smaller copies of the sheet have a little of that along
+ * the pictures' edges, where black would show as a dark seam. */
+function groundOf(model: CreatureModel, skin: string): THREE.Color {
+  const { rgba } = model.pages.find((p) => p.name === skin) ?? model.pages[0];
+  const step = 28; // (every seventh texel)
+  const sum = [0, 0, 0];
+  for (let i = 0; i < rgba.length; i += step) for (let c = 0; c < 3; c++) sum[c] += rgba[i + c];
+  const n = 255 * Math.ceil(rgba.length / step);
+  return new THREE.Color().setRGB(sum[0] / n, sum[1] / n, sum[2] / n);
 }
 
 /** A sheet's maps of what is lit of itself, as one of the whole of it (a quarter of its size each way, or as its maps are): how much of a place is not. Null if it has none. */
@@ -91,6 +112,8 @@ glowPass.scene.add(glowQuad);
 export class SheetStore {
   /** Whether a body drawn since this was last put to false had to do without its sheet: a picture that is drawn once is then drawn again. */
   lacking = false;
+  /** While a body is drawn for its outline alone, in which nothing of a picture is seen: none is asked for. */
+  outline = false;
   private readonly kept = new Map<string, Kept>();
   private readonly settling: (() => void)[] = [];
   private going = false;
@@ -102,13 +125,28 @@ export class SheetStore {
 
   /** The sheet `model` wears in `skin` once it is whole, asked for each frame a body in it is drawn; null while it is being made. */
   take(model: CreatureModel, skin: string): THREE.Texture | null {
-    const key = keyOf(model, skin);
-    let k = this.kept.get(key);
-    if (!k && this.begun < this.room.atOnce) this.kept.set(key, (k = this.begin(model, skin)));
-    if (k) k.worn = performance.now();
-    if (k?.stands === 'whole') return k.target!.texture;
-    if (k?.stands !== 'none') this.lacking = true;
+    const k = this.outline ? this.kept.get(keyOf(model, skin)) : this.asked(model, skin);
+    if (k?.stands === 'whole') {
+      k.fresh = false;
+      return k.target!.texture;
+    }
+    if (!this.outline && k?.stands !== 'none') this.lacking = true;
     return null;
+  }
+
+  /** Has the sheet of a body made that is not to be seen yet, but may be at any moment; and holds it, asked each frame. */
+  ahead(model: CreatureModel, skin: string): void {
+    if (this.room.atOnce === Infinity) this.asked(model, skin); // (a page of the menus' shows what it shows)
+  }
+
+  private asked(model: CreatureModel, skin: string): Kept | undefined {
+    const key = keyOf(model, skin);
+    const now = performance.now();
+    let k = this.kept.get(key);
+    const again = k?.stands === 'none' && now >= k.again;
+    if ((!k || again) && this.begun < this.room.atOnce) this.kept.set(key, (k = this.begin(model, skin, k?.tries)));
+    if (k) k.worn = now;
+    return k;
   }
 
   /** When every sheet that has been asked for is whole, or is known not to be had. */
@@ -130,7 +168,7 @@ export class SheetStore {
   }
 
   /** A sheet asked for: its pictures are sent for. The graphics card is not touched here, for a body may ask in the midst of being drawn: `hand` does that, between two frames. */
-  private begin(model: CreatureModel, skin: string): Kept {
+  private begin(model: CreatureModel, skin: string, tries = 0): Kept {
     const sheet = model.sheet!;
     const lit = glowMap(sheet, skin);
     const glow = lit && new THREE.DataTexture(lit.data, ...lit.size, THREE.RedFormat, THREE.UnsignedByteType);
@@ -139,10 +177,13 @@ export class SheetStore {
       glow.unpackAlignment = 1;
       glow.needsUpdate = true;
     }
-    const kept: Kept = { target: null, name: keyOf(model, skin), size: sheet.size, texels: sheet.size[0] * sheet.size[1], worn: 0, copies: [], glow, stands: 'fetched' };
+    const kept: Kept = {
+      target: null, name: keyOf(model, skin), size: sheet.size, ground: groundOf(model, skin), texels: sheet.size[0] * sheet.size[1], worn: 0, fresh: false, copies: [], glow,
+      stands: 'fetched', tries: tries + 1, again: Infinity,
+    };
     SHEETS.making++;
     const pieces = inSkin(sheet.pieces, skin);
-    Promise.all(pieces.map((p) => pictureOf(sheet.from, p.texture, p.size))).then((images) => {
+    picturesOf(sheet.from, pieces).then((images) => {
       images.forEach((image, i) => {
         const [from, { at }] = [new THREE.Texture(image), pieces[i]];
         const rows = Math.max(1, Math.floor(SHEETS.share / image.width));
@@ -162,20 +203,26 @@ export class SheetStore {
     }).catch((error) => {
       glow?.dispose();
       kept.texels = 0;
+      if (kept.tries < SHEETS.tries) kept.again = performance.now() + SHEETS.again * 1000 * 2 ** tries;
       this.done(kept, 'none');
       console.warn(`creature ${model.id}: its pictures could not be read, and it wears its small page`, error);
     });
     return kept;
   }
 
-  /** The room of a sheet on the graphics card, and its smaller copies'. */
-  private made({ name, size }: Kept): THREE.WebGLRenderTarget {
+  /** The room of a sheet on the graphics card, and its smaller copies'. It is left bound: `hand` puts back what was. */
+  private made({ name, size, ground }: Kept): THREE.WebGLRenderTarget {
     const target = new THREE.WebGLRenderTarget(size[0], size[1], {
       magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, depthBuffer: false,
       anisotropy: Math.min(SHEETS.anisotropy, this.renderer.capabilities.getMaxAnisotropy()),
     });
     target.texture.name = `${name}:sheet`;
-    this.renderer.initRenderTarget(target);
+    const { renderer } = this;
+    const [colour, alpha] = [renderer.getClearColor(new THREE.Color()), renderer.getClearAlpha()];
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(ground, 1); // (a sheet's alpha is how far a place is not lit of itself)
+    renderer.clear(true, false, false);
+    renderer.setClearColor(colour, alpha);
     return target;
   }
 
@@ -207,6 +254,7 @@ export class SheetStore {
 
   private done(k: Kept, stands: 'whole' | 'none'): void {
     k.stands = stands;
+    if (stands === 'whole') Object.assign(k, { worn: performance.now(), fresh: true });
     SHEETS.making--;
     if (!this.begun) for (const settled of this.settling.splice(0)) settled();
   }
@@ -228,21 +276,29 @@ export class SheetStore {
     this.kept.delete(key);
   }
 
-  /** Room made for what is begun: what was worn longest ago goes first, and nothing worn lately. */
+  /** Room made for what is begun: what was worn longest ago goes first, and nothing worn lately, nor what has only just been made. */
   private clear(): void {
     let held = 0;
     for (const k of this.kept.values()) held += k.texels;
     const now = performance.now();
     for (const [key, k] of [...this.kept].sort((a, b) => a[1].worn - b[1].worn)) {
       if (held <= this.room.texels || now - k.worn < this.room.rest * 1000) return;
-      if (k.stands !== 'whole') continue;
+      if (k.stands !== 'whole' || (k.fresh && now - k.worn < SHEETS.fresh * 1000)) continue;
       this.drop(key, k);
       held -= k.texels;
     }
   }
 
+  /** What was on the graphics card is gone: what is only being read goes on. */
   private forget(): void {
-    for (const [key, k] of [...this.kept]) if (k.stands === 'whole') this.drop(key, k); // (what is being made goes on)
+    for (const [key, k] of [...this.kept]) {
+      if (!k.target) continue;
+      if (k.stands === 'handed') {
+        for (const c of k.copies.splice(0)) c.last?.close();
+        this.done(k, 'none');
+      }
+      this.drop(key, k);
+    }
   }
 }
 

@@ -163,9 +163,9 @@ def spare(sk, points, owner):
     return keep
 
 
-_EYE = (0.078, 1.690, 0.236)
+_EYES = (0.079, 1.711, 0.214), (-0.083, 1.709, 0.207)  # the front of the eyes the generator made, his head a little turned: bloodshot, not lit
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _EYE), 'eyeR': ('head', mx(_EYE)), 'nose': ('head', (0.0, 1.650, 0.306)), 'mouth': ('head', (0.004, 1.600, 0.292)),
+    'eyeL': ('head', _EYES[0]), 'eyeR': ('head', _EYES[1]), 'nose': ('head', (0.0, 1.650, 0.306)), 'mouth': ('head', (0.004, 1.600, 0.292)),
     'fangs': ('jaw', (0.006, 1.588, 0.275)), 'crown': ('head', (0.0, 1.83, 0.06)), 'chest': ('chest', (0.0, 1.36, 0.165)), 'rump': ('hips', (0.0, 0.80, -0.200)),
 }
 for _s in 'LR':

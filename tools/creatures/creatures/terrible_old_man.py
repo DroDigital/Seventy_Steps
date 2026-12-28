@@ -129,11 +129,11 @@ def _on(a, b, t):
     return a + (b - a) * t
 
 
-_EYE = (0.026, 1.65, 0.124)  # the pupils (his left's as Tripo painted it; his right's painted to match: terrible_old_man_paint.py)
+_EYES = (0.0284, 1.659, 0.125), (-0.0465, 1.6665, 0.125)  # the front of the eyes the generator made, his head a little turned: yellow (terrible_old_man_wear.py lights them)
 _PALM = tuple(_on(J['wrist'], J['knuckle'], 0.5) + np.array(J['palm']) * 0.02)
 _HEEL, _BALL = (J['ankle'][0], 0.0, J['heel']), (J['ball'][0], 0.0, J['ball'][2])
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _EYE), 'eyeR': ('head', mx(_EYE)),
+    'eyeL': ('head', _EYES[0]), 'eyeR': ('head', _EYES[1]),
     'muzzle': ('head', (0.0, 1.598, 0.178)),  # the nose's tip
     'mouth': ('jaw', (0.0, 1.556, 0.15)),  # in the beard, under the moustache
     'brow': ('head', (0.0, 1.68, 0.152)),

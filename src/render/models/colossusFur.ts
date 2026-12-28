@@ -39,8 +39,12 @@ export type FurState = ReturnType<typeof createFurState>;
 
 // Sample in proportion to surface area. Use the same ochre boundary as the painted page,
 // excluding the hollow, bare skin, ivory and hooks. The shortest wet locks lie against the pads.
+// The body wears its generator's own picture, which knows no such boundary: the painted page stays
+// in its file for this alone, as `coat`, and each vertex's place on it as `was` (tools/creatures/wear.py).
 export function furGeometry(model: CreatureModel, lod: ModelLod, level: number, morphs: readonly Float32Array[]) {
-  const page = model.pages[model.skins.base[0]];
+  const coat = lod.was && model.pages.find((p) => p.name === 'coat');
+  const page = coat || model.pages[model.skins.base[0]];
+  const at = coat ? lod.was! : lod.uv;
   const random = createRng(781);
   const density = [90, 48, 21][level]; // locks per square metre
   const roots: number[] = [], lengths: number[] = [], tints: number[] = [];
@@ -60,7 +64,7 @@ export function furGeometry(model: CreatureModel, lod: ModelLod, level: number, 
       const sample = (p: ArrayLike<number>, w: number, d: number) => wa * p[w * i + d] + wb * p[w * k + d] + v * p[w * l + d];
       const y = sample(pos, 3, 1), z = sample(pos, 3, 2);
       if (y < .42 || (y > 8 && y < 12.6 && z > 3.85)) continue;
-      const texel = (d: number) => Math.min(page.size - 1, Math.floor(sample(uv, 2, d) * page.size / 65535));
+      const texel = (d: number) => Math.min(page.size - 1, Math.floor(sample(at, 2, d) * page.size / 65535));
       const o = 4 * (texel(1) * page.size + texel(0));
       const [r, g, blue] = [page.rgba[o], page.rgba[o + 1], page.rgba[o + 2]];
       if (r < 48 || r < g * 1.07 || g < blue * 1.24 || r < blue + 23) continue;

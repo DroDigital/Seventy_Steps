@@ -74,9 +74,16 @@ def glow_of(meta, blob, skin):
     return alpha[np.frombuffer(b, np.uint8, size * size, page['texels']).reshape(size, size)]
 
 
-def lit(meta, blob, lod, skin):
-    """The shipped triangles with anything lit of itself on the page of `skin`, and those about them."""
-    glow, out = glow_of(meta, blob, skin), np.zeros(len(lod['tris']), bool)
+def glow_anew(mod, sk, lod, skin, size):
+    """The same as its painter has it now, on a page of `size`: for a model whose eyes have been set right since its page was made (wear.py, `moved`)."""
+    surf = Surface(lod, size)
+    painter = mod if hasattr(mod, 'paint') else importlib.import_module(f'{mod.ID}_paint')
+    return np.clip(np.round(painter.paint(surf, paint.Kit(mod.ID, surf), skin, mod, sk)[1] * 255), 0, 255).astype(np.uint8)
+
+
+def lit(glow, lod):
+    """The shipped triangles with anything lit of itself on a page's `glow`, and those about them."""
+    out = np.zeros(len(lod['tris']), bool)
     if glow is None or not glow.any():
         return out
     on = Surface(lod, len(glow)).tri[glow > 5]

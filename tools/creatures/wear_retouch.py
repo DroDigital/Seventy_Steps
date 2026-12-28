@@ -1,15 +1,18 @@
 """
-What is mended of a generator's picture before a creature wears it (tools/creatures/wear.py). Nearly every original is worn as it came, byte for byte. A few
-say something the tale denies: a Deep One blue where it is "a greyish-green", a sorcerer rosy whose hands are "of a deathly, marble-like whiteness". There the
-colour is turned and the light is let be: every wrinkle, stain and gleam stays where and as strong as the generator put it. It is done on the picture itself,
-at its full size, and each case says the words it answers to (docs/CREATURE_MODELS.md §6; public/creatures/models/CREDITS.md names them).
-`COPIES`: a second picture made of one original, for a part that was cut from the same cloth and dyed another colour.
+What is mended of a generator's picture before a creature wears it (tools/creatures/wear.py). Most originals are worn as they came, byte for byte. Some say
+something the tale denies: a Deep One blue where it is "a greyish-green", a scar over the wrong eye, eyes on a beast that has none. There the colour is
+turned and the light is let be, or a place is laid over with the body's own skin from beside it: every other wrinkle, stain and gleam stays where and as
+strong as the generator put it. It is done on the picture itself, at its full size. What is done to which picture, and the words of the tale it answers to,
+is in mends/<creature>.py (docs/CREATURE_MODELS.md §6; public/creatures/models/CREDITS.md names them): `MENDED`, a picture's name to a function that is given
+its `Picture`; and `COPIES`, a second picture made of one original, for a part that was cut from the same cloth and dyed another colour.
 
     python3 -I tools/creatures/wear_retouch.py <piece> [...] [--show out.png]      writes the mended pictures again at the sizes the game holds them in
 """
 
 from __future__ import annotations
 
+import glob
+import importlib
 import os
 import sys
 
@@ -112,6 +115,60 @@ class Picture:
         self.L = self.L * (1.0 + (np.clip((to / np.maximum(mean, 1e-3)) ** share, 1.0 / most, most) - 1.0) * much)
         return self
 
+    def blackened(self, by, strong):
+        """A black thing that came grey or blue: its light `by` times as strong but for its gleams, its colour `strong` times."""
+        self.ab = self.ab * strong
+        return self.light(by, about=0.52)
+
+    def taken(self, where, place, fine=0.0):
+        """What is set in `where` (0..1) as it is at another place of the body: `place`, a function of the points and the ways they face there (n, 3 both), gives
+        the point and the way for each. A scar put over the wrong eye, a good eye laid over a spoilt one. `fine`: only what is finer than that share of the
+        body's height is taken, against what is about it (a pore, a wrinkle); its light and its colour in the large stay."""
+        on = np.asarray(where) > 0.004
+        q, n = self.at
+        to, way = place(q[on], n[on])
+        low, high = to.min(0) - 0.01, to.max(0) + 0.01
+        near = np.flatnonzero(((q >= low) & (q <= high)).all(-1).ravel())
+        points = np.concatenate([q.reshape(-1, 3)[near], 0.02 * n.reshape(-1, 3)[near]], 1)  # (of two skins that lie on one another, the one that faces as it does)
+        _, k = cKDTree(points).query(np.concatenate([to, 0.02 * way], 1), workers=-1)
+        from_, much = near[k], np.asarray(where, np.float32)[on]
+        for band in (self.L[..., None], self.ab):
+            flat = band.reshape(-1, band.shape[-1])
+            took = flat[from_]
+            if fine:
+                took = flat[np.flatnonzero(on)] + took - self._about(flat, from_, fine)
+            flat[np.flatnonzero(on)] += (took - flat[np.flatnonzero(on)]) * much[:, None]
+        return self
+
+    def _about(self, flat, some, wide):
+        """The mean colour of the body about each of the texels `some`, as far as `wide` of its height."""
+        q = self.at[0].reshape(-1, 3)
+        every = np.arange(0, len(q), 13)
+        d, k = cKDTree(q[every]).query(q[some], 48, workers=-1)
+        by = np.exp(-(d / wide) ** 2) + 1e-6
+        return (flat[every[k]] * by[..., None]).sum(1) / by.sum(1, keepdims=True)
+
+    def healed(self, where, place, fine=0.012):
+        """What is set in `where` (0..1) laid over with skin: its light and colour in the large run on from the rim round about, and the grain of it (what is finer
+        than `fine` of the height) is that of another place of the body (`place`: as `taken` has it). Eyes on a beast that has none, a navel, a seam."""
+        much = np.asarray(where, np.float32)
+        on, q = much > 0.004, self.at[0]
+        low, high = q[on].min(0) - 0.05, q[on].max(0) + 0.05
+        rim = np.flatnonzero((~on & ((q >= low) & (q <= high)).all(-1)).ravel())[::7]
+        d, k = cKDTree(q.reshape(-1, 3)[rim]).query(q[on], min(160, len(rim)), workers=-1)
+        by = 1.0 / np.maximum(d, 1e-4) ** 2
+        for band in (self.L[..., None], self.ab):
+            flat, at = band.reshape(-1, band.shape[-1]), np.flatnonzero(on)
+            over = (flat[rim[k]] * by[..., None]).sum(1) / by.sum(1, keepdims=True)
+            flat[at] += (over - flat[at]) * much[on][:, None]
+        return self.taken(where, place, fine)
+
+    def ball(self, middle, wide, soft=0.3):
+        """How far each texel lies in a ball about `middle` (the body one high), `wide` from it: 1 within, to nothing over its last `soft` share. `wide` may be three
+        numbers: an egg."""
+        d = np.linalg.norm((self.at[0] - np.asarray(middle, np.float32)) / np.asarray(wide, np.float32), axis=-1)
+        return ramp(1.0, 1.0 - soft, d)
+
     def rgb(self):
         return shown(np.concatenate([self.L[..., None], self.ab], -1))
 
@@ -143,144 +200,11 @@ def _places(piece, shape):
     return tuple(out)
 
 
-# --- the cases ---------------------------------------------------------------------------------------------------------------------------------------------
-
-def _black_man(p):
-    """“a tall, lean man of dead black colouration ... a shapeless robe of some heavy black fabric” (The Dreams in the Witch House). It came olive."""
-    p.dye((40, 40, 42), 1.0).light(0.72, about=0.48)
-
-
-def _charles(p):
-    """“his hands, long, claw-like, and gnarled, were of such a deathly, marble-like whiteness as I have never elsewhere seen in man” (The Alchemist)."""
-    flesh = p.hue(45, 48) * ramp(0.40, 0.55, p.L) * ramp(0.018, 0.035, p.strength)
-    p.dye((214, 217, 220), 0.92, flesh).light(1.10, flesh)
-
-
-def _deep_one(p):
-    """“their predominant colour was a greyish-green, though they had white bellies” (The Shadow over Innsmouth). It came slate blue; its gills stay red."""
-    q, n = p.at
-    red = p.hue(25, 40) * ramp(0.05, 0.09, p.strength)
-    belly = ramp(0.35, 0.75, n[..., 2]) * (1.0 - ramp(0.075, 0.12, np.abs(q[..., 0]))) * ramp(0.42, 0.50, q[..., 1]) * (1.0 - ramp(0.80, 0.84, q[..., 1]))
-    p.dye((110, 122, 93), 0.78, (1.0 - red) * (1.0 - belly))
-    p.dye((204, 204, 186), 0.60, belly * (1.0 - red)).light(1.12, belly * (1.0 - red))
-
-
-def _great_one(p):
-    """Her gown is "pale grey-white, going to a dusk violet at its hem", as the vapours are they dance in (docs/creature_models/great_ones.md): it came brown
-    there with dust. The gold of its border stays gold."""
-    q, _ = p.at
-    gold = p.hue(80, 40) * ramp(0.050, 0.064, p.strength)
-    foot = ramp(0.034, 0.024, q[..., 1]) * ramp(0.075, 0.066, np.abs(q[..., 0]))
-    down = ramp(0.50, 0.02, q[..., 1]) * ramp(0.158, 0.146, np.abs(q[..., 0])) * (1.0 - gold) * (1.0 - foot)
-    p.dye((112, 100, 136), 0.80, down).light(0.90, down)
-
-
-def _great_mantle(p):
-    q, _ = p.at
-    down = ramp(0.45, 0.04, q[..., 1])
-    p.dye((112, 100, 136), 0.80, down).light(0.85, down)
-
-
-def _great_sash(p):
-    """The sash's two hanging ends were cut from the mantle's cloth; they are of the girdle's dull gold."""
-    p.dye((150, 120, 74), 1.0).light(0.74)
-
-
-def _great_head(p):
-    """Her hair is "all but black"; it came grey behind."""
-    hair = ramp(0.020, 0.013, p.strength) * ramp(0.68, 0.56, p.L)
-    p.light(0.52, hair, about=0.50)
-
-
-def _rhan(p):
-    """“Near black, wet, blue in the lights and brown in the shadows” (docs/creature_models/rhan_tegoth.md): the limbs and the locks came ultramarine."""
-    blue = p.hue(262, 70)
-    p.ab = p.ab * (1.0 - 0.55 * blue)[..., None]
-    p.dye((46, 36, 31), 0.75, blue * ramp(0.36, 0.20, p.L), least=0.6)
-
-
-def _rhan_hide(p):
-    """What he feeds on is "riddled with a million punctures" (The Horror in the Museum); the hide came whole."""
-    q, _ = p.at
-    r = np.random.default_rng(11)
-    holes = np.stack([r.uniform(-0.38, 0.38, 900), r.uniform(0.0, 1.0, 900)], 1)
-    size = 0.0026 + 0.0075 * r.random(len(holes)) ** 2.2
-    near, k = cKDTree(holes).query(q[..., :2].reshape(-1, 2).astype(np.float32), workers=-1)
-    near, k = near.reshape(p.L.shape), k.reshape(p.L.shape)
-    ragged = near / size[k] + 0.35 * (p.L - gaussian_filter(p.L, 6)) / 0.05
-    p.dye((112, 74, 52), 0.55, ramp(2.6, 1.0, ragged)).light(0.78, ramp(2.3, 1.0, ragged))  # (stained about each,
-    p.dye((40, 20, 16), 0.95, ramp(1.12, 0.88, ragged), least=1.0).light(0.22, ramp(1.12, 0.88, ragged))  # and dark in it)
-
-
-def _black(by, strong):
-    """A black thing that came grey or blue: its light `by` times as strong but for its gleams, its colour `strong` times."""
-    def mend(p):
-        p.ab = p.ab * strong
-        p.light(by, about=0.52)
-    return mend
-
-
-def _night_gaunt(p):
-    """“shocking and uncouth black beings with smooth, oily, whale-like surfaces” (The Dream-Quest of Unknown Kadath): its back and its tail came pale grey."""
-    p.evened(0.27, 0.55, wide=0.05)
-    _black(0.86, 0.9)(p)
-
-
-def _priest_hide(p):
-    """“one of the greyish-white paws” (The Dream-Quest of Unknown Kadath): the paws came dark, the breast brown, and what the generator hid under a veil that
-    is not worn here all but black."""
-    q, _ = p.at
-    hide = ramp(0.060, 0.045, p.strength) * ramp(0.19, 0.23, q[..., 1])
-    p.evened(0.62, 0.85, hide).dye((196, 194, 182), 0.80, hide)
-
-
-def _cthulhu(p):
-    """“the green, sticky spawn of the stars”, “its gelatinous green immensity” (The Call of Cthulhu): it came grey, and dull. Its weed stays yellow."""
-    weed = p.hue(95, 45) * ramp(0.034, 0.050, p.strength)
-    p.dye((86, 112, 78), 0.72, 1.0 - weed)
-    p.L = np.maximum(0.40 + (p.L - 0.385) * 1.42, 0.35 * p.L)
-
-
-def _cone(p):
-    """“enormous, iridescent cones” (The Shadow Out of Time): the blue, the olive and the violet it has in its folds, each stronger."""
-    mean = p.ab.mean((0, 1))
-    p.ab = mean + (p.ab - mean) * 2.3
-
-
-def _gyaa(p):
-    """“great floundering white things, with black fur on their backs” (The Mound): the black came on the neck alone, and runs on down the spine in tufts."""
-    q, n = p.at
-    x, y, z = (q[..., k] * 1.65 for k in range(3))  # (metres on the creature)
-    r = np.random.default_rng(7)
-    hairs = np.stack([(z + 0.30 * (1.45 - y)) * 170.0, (1.45 - y) * 9.0 + 6.0 * np.sign(x)], 0)
-    streak = map_coordinates(gaussian_filter(r.random((512, 512)), (0.7, 0.9), mode='wrap'), hairs, order=1, mode='grid-wrap')
-    streak = (streak - streak.mean()) / streak.std()
-    tufts = 0.05 * np.sin(z * 23.0 + 1.3) * np.sin(x * 17.0 + z * 7.0) + 0.03 * np.sin(z * 51.0 + x * 31.0) + 0.035 * streak
-    low = 1.18 + 0.1 * ramp(0.1, -0.6, z) + tufts
-    fur = ramp(-1.0, -0.85, z) * ramp(0.72, 0.6, z) * ramp(low - 0.02, low + 0.03, y) * ramp(0.42, 0.30, np.abs(x)) * ramp(0.45, 0.55, p.L)
-    p.ab = p.ab * (1.0 - fur)[..., None]
-    p.L = p.L + (0.245 + 0.045 * streak + 0.10 * (p.L - gaussian_filter(p.L, 9)) - p.L) * fur
-
-
-MENDED = {
-    'black_man': _black_man,
-    'cthulhu': _cthulhu,
-    'charles_le_sorcier': _charles,
-    'deep_one': _deep_one,
-    'great_ones': _great_one,
-    'great_ones_head': _great_head,
-    'great_ones_mantle': _great_mantle,
-    'great_ones_sash': _great_sash,
-    'gyaa_yothn': _gyaa,
-    'high_priest_eldritch': _priest_hide,
-    'night_gaunt': _night_gaunt,
-    'rhan_hide': _rhan_hide,
-    'rhan_limb': _rhan,
-    'rhan_lock': _rhan,
-    'thousand_young': _black(0.76, 0.65),  # “The Black Goat of the Woods with a Thousand Young!” (The Whisperer in Darkness)
-    'yithian_cone': _cone,
-}
-COPIES = {'great_ones_sash': 'great_ones_mantle'}
+MENDED, COPIES = {}, {}
+for _path in sorted(glob.glob(os.path.join(HERE, 'mends', '[a-z]*.py'))) if __name__ != '__main__' else ():
+    _said = importlib.import_module(f'mends.{os.path.basename(_path)[:-3]}')
+    MENDED.update(_said.MENDED)
+    COPIES.update(getattr(_said, 'COPIES', {}))
 
 
 def source_of(piece):
@@ -297,7 +221,7 @@ def mended(piece, rgb):
     return p.rgb()
 
 
-if __name__ == '__main__':
+def main():
     import argparse
 
     import wear_sheet
@@ -320,3 +244,8 @@ if __name__ == '__main__':
             out.paste(was, (640 * k, 0))
             out.paste(now, (640 * k, 640))
         out.save(a.show)
+
+
+if __name__ == '__main__':
+    import wear_retouch
+    wear_retouch.main()

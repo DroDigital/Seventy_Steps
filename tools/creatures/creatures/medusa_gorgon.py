@@ -184,7 +184,7 @@ def _on(a, b, t):
     return np.asarray(a, float) + (np.asarray(b, float) - np.asarray(a, float)) * t
 
 
-_EYE = (0.043, 1.633, 0.092)  # "large and very dark" (her paint makes them so): no light of their own
+_EYES = (0.030, 1.619, 0.087), (-0.0425, 1.6205, 0.090)  # the front of the eyes the generator made, her head a little turned: "large and very dark", no light of their own
 _PALM = tuple(_on(J['wrist'], J['knuckle'], 0.5) + np.array(J['palm']) * 0.025)
 _CLAW = tuple(J['f1'][1])  # the dark curved nails at the long fingers' tips: "claws out like a leopard's"
 _HEEL, _BALL = (J['ankle'][0], 0.0, J['heel']), (J['ball'][0], 0.0, J['ball'][2])
@@ -197,7 +197,7 @@ def _end(name):
 
 
 ANCHORS = {  # a named point on a bone, in the rest pose
-    'eyeL': ('head', _EYE), 'eyeR': ('head', mx(_EYE)),
+    'eyeL': ('head', _EYES[0]), 'eyeR': ('head', _EYES[1]),
     'muzzle': ('head', (0.0, 1.58, 0.12)),  # the nose's tip
     'mouth': ('jaw', (0.0, 1.548, 0.104)),
     'crown': ('head', J['crown']),

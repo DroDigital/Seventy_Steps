@@ -14,9 +14,11 @@ import venusian_man_lizard_tentacles as grown
 from tube_dress import _along, _frames, _project
 from wear_bodies import Body
 from wear_laid import laid_by, original
+from wear_lit import eyeballs
 from wear_set import bent
 from wear_source import Source
 
+LIT = {'base': eyeballs([((side * 0.184, 1.964, 0.222), 0.056) for side in (1.0, -1.0)], 0.40)}  # a frog's great gold eyes, as the generator made them
 INNER = 0.75  # of the snout's girth at a place: what of it is nearer its middle than this is the inside of the sock it was made as
 
 

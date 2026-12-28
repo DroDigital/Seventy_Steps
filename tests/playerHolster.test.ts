@@ -135,12 +135,15 @@ describe('the revolver and its holster', () => {
         };
         // seen from the upright through his waist: how much farther out his coat is than each point of the arm
         const ray = new THREE.Ray(), hit = new THREE.Vector3();
-        const near = faces.filter((k) => point(index[k]).distanceTo(point(arm[0])) < 0.45);
+        const near = faces.filter((k) => point(index[k]).distanceTo(point(arm[0])) < 0.45).map((k) => {
+          const [a, b, c] = [point(index[k]), point(index[k + 1]), point(index[k + 2])];
+          return { a, b, c, low: Math.min(a.y, b.y, c.y), high: Math.max(a.y, b.y, c.y) };
+        });
         const sunk = arm.map((i) => {
           const v = point(i), r = Math.hypot(v.x, v.z);
           ray.set(new THREE.Vector3(0, v.y, 0), new THREE.Vector3(v.x / r, 0, v.z / r));
           let out = 0;
-          for (const k of near) if (ray.intersectTriangle(point(index[k]), point(index[k + 1]), point(index[k + 2]), false, hit)) out = Math.max(out, Math.hypot(hit.x, hit.z));
+          for (const t of near) if (t.low <= v.y && t.high >= v.y && ray.intersectTriangle(t.a, t.b, t.c, false, hit)) out = Math.max(out, Math.hypot(hit.x, hit.z)); // (the ray is level: a face above or below it is never met)
           return out - r;
         });
         const name = `${weapon} ${move} @${frame}`;

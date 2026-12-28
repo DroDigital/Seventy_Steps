@@ -55,7 +55,7 @@ def raised(p):
 
 def laid(mod, sk):
     b, l = body.source(), body.line()
-    over = l.foot + body.JOIN - body.OVER / 2  # where the ring begins to give over to the column: there its nearly black underside would begin to show
+    over = l.foot + body.JOIN + body.OVER / 2  # where the ring has given over to the column, whose foot, below, came torn from standing in the ring
     out = []
     for mine, place, lo, hi in zip(shells(b.P, b.T), (ringed, raised), (-1.0, over), (over, np.inf)):
         used, tris = np.unique(b.T[mine], return_inverse=True)

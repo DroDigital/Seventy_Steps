@@ -46,6 +46,8 @@ export interface ModelBatch {
   finish(): void;
   /** Triangles asked of the picture this frame (not the shadow maps'). */
   readonly triangles: number;
+  /** Whose graphics card its sheet is on, once it has been drawn; null for a body without one. */
+  readonly drawnBy: THREE.WebGLRenderer | null;
 }
 
 function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[], morphAt = -1, beyond: Beyond | null = null, gleam: Gleam | null = null): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
@@ -219,7 +221,12 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
-    if (sheet) mesh.onBeforeRender = (renderer) => { drawnBy = renderer; };
+    if (sheet) {
+      mesh.userData.pages = turned ? [page, turned] : [page]; // (what it wears till its sheet is whole: a stage that lets it go lets them go: render/beastStage.ts)
+      mesh.onBeforeRender = (renderer) => { // its sheet is asked for as it is first drawn: a loading waits for what has been asked for
+        if (drawnBy !== renderer) wear((drawnBy = renderer));
+      };
+    }
     scene.add(mesh);
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: lod.tris };
@@ -280,6 +287,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   return {
     model, rows, stride, material, fur: fur?.put,
     get triangles() { return triangles; },
+    get drawnBy() { return drawnBy; },
     begin() {
       fur?.begin();
       used = 0;

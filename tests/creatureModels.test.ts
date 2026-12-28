@@ -129,12 +129,12 @@ describe('the creatures that have a model', () => {
       let top = 0;
       for (let v = 0; v < lod.verts; v++) {
         const w = lod.weights.subarray(v * 4, v * 4 + 4);
-        expect(w[0] + w[1] + w[2] + w[3]).toBe(255);
-        for (let k = 0; k < 4; k++) expect(lod.bones[v * 4 + k]).toBeLessThan(m.bones.length);
+        if (w[0] + w[1] + w[2] + w[3] !== 255) expect(w[0] + w[1] + w[2] + w[3], `vertex ${v}`).toBe(255); // (called only on a fault: the vertices are millions)
+        for (let k = 0; k < 4; k++) if (!(lod.bones[v * 4 + k] < m.bones.length)) expect(lod.bones[v * 4 + k], `vertex ${v}`).toBeLessThan(m.bones.length);
         top = Math.max(top, lod.pos[v * 3 + 1]);
       }
       expect(top, 'it stands within its capsule, or what its frames paint above it').toBeLessThanOrEqual(body.height + (d.model?.over ?? 0) + 0.02);
-      for (let i = 0; i < lod.index.length; i++) expect(lod.index[i]).toBeLessThan(lod.verts);
+      for (let i = 0; i < lod.index.length; i++) if (!(lod.index[i] < lod.verts)) expect(lod.index[i], `corner ${i}`).toBeLessThan(lod.verts);
     }
     for (const b of m.bones) expect(b.parent).toBeLessThan(m.bones.indexOf(b)); // a parent comes before its children
     for (const variant of ['eldritch', 'boss'] as const) {

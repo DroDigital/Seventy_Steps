@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-ROUNDS = 4  # (a triangle that is open on two sides is mended on one at a time)
+ROUNDS = 40  # (a triangle that is open on two sides is mended on one at a time)
 STEPS = 3.0  # of the file's grid of places: a point no farther than this from an edge lies on it
 
 
