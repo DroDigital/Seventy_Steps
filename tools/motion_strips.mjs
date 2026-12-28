@@ -23,8 +23,8 @@
  *   <any of these>#40-70      no more of it than from its frame 40 to its frame 70
  * `--pair`: each row twice, first its clips alone (as it was before it had a life). `--was <file>`: a row between them, by an older file of its
  * motion (`git show HEAD:src/data/motion/bosses/x.ts > /tmp/x.ts`; of the first body named, or a folder with a file for each). `--view`: near (from ahead and to its left), front, side, back, top, or player:
- * what the investigator sees at the game's own 640 by 360, cut to the body; several of them with commas, each a row of its own. `--fit`: the picture holds these bones (a pattern: `tail`,
- * `^(fore|hand)L`) and not the whole of it. `--trail`: the ways these bones go, a dot every other frame, on a last picture. `--as-made`: its skin as its maker hung it, none of it let go (render/models/skinStray.ts). `--measure`: the numbers too (with `-` for the sheet, the numbers alone). A frame in red: the blow strikes, or the cast goes off.
+ * what the investigator sees at the game's own 640 by 360, cut to the body; several of them with commas, each a row of its own. `--fit`: the picture holds the bones whose names
+ * begin so (`tail`; `foreL,handL`) and not the whole of it. `--trail`: the ways these bones go, a dot every other frame, on a last picture. `--as-made`: its skin as its maker hung it, none of it let go (render/models/skinStray.ts). `--measure`: the numbers too (with `-` for the sheet, the numbers alone). A frame in red: the blow strikes, or the cast goes off.
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -52,7 +52,7 @@ const has = (name) => {
 };
 const [pair, measure, was, views] = [has('--pair'), has('--measure'), flag('--was', ''), flag('--view', 'near').split(',')];
 const [size, per, trail] = [Number(flag('--size', 150)), Number(flag('--per', 12)), flag('--trail', '').split(',').filter(Boolean)];
-const [fit, asMade] = [flag('--fit', ''), has('--as-made')];
+const [fit, asMade] = [flag('--fit', '').split(/\W+/).filter(Boolean), has('--as-made')]; // (no pattern is made of what is typed)
 const out = args.shift();
 const asked = args.join(' ').split(' -- ').map((s) => s.split(' ').filter(Boolean)).filter((s) => s.length > 1);
 if (!out || !asked.length || !views.every((v) => v in VIEWS || v === 'player')) throw new Error('usage: motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] (the head of the file says the rows)');
@@ -84,8 +84,8 @@ const turned = ([x, y, z], yaw) => [x * Math.cos(yaw) + z * Math.sin(yaw), y, z 
 /** The box about what is drawn over the ground, each point by the way its body faces: all of it, or the joints of the bones asked for (`--fit`) and as much about them as a hand is about its wrist. */
 function boxOf(body, shots) {
   const [lo, hi] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
-  const only = body.model.bones.flatMap((b, i) => (fit && new RegExp(fit).test(b.name) ? [i] : []));
-  if (fit && !only.length) throw new Error(`no bone ${fit}: ${body.model.bones.map((b) => b.name).join(' ')}`);
+  const only = body.model.bones.flatMap((b, i) => (fit.some((name) => b.name.startsWith(name)) ? [i] : []));
+  if (fit.length && !only.length) throw new Error(`no bone ${fit}: ${body.model.bones.map((b) => b.name).join(' ')}`);
   const about = 0.06 * body.model.height;
   const near = ({ at, place }) => only.flatMap((b) => [-about, about].map((o) => [at[b * 3] - place.x + o, at[b * 3 + 1] - place.y + o, at[b * 3 + 2] - place.z + o]));
   for (const shot of shots) {
