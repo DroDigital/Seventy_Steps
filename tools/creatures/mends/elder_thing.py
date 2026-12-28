@@ -11,6 +11,7 @@ from wear_retouch import ramp
 
 HIGH = 2.38  # metres to one of a generated body (elder_thing_pieces.py)
 GREEN = (44, 76, 64)  # its legs', in their own shade
+SEA = (58, 104, 76)  # and in the light: "greenish five-pointed starfish-arrangement", "greenish five-veined membraneous triangle"
 GOLD = (222, 176, 92)  # the lit face of the first one's own starfish
 SHIN = ((0.120, 0.260), (0.160, 0.165), (0.220, 0.100), (0.300, 0.066), (0.420, 0.056), (0.587, 0.042))  # the middle of its hind leg: metres back, and up
 SOLE = ((0.40, 0.072), (0.50, 0.070), (0.60, 0.050), (0.70, 0.034), (0.80, 0.026), (0.92, 0.020))  # and of the second one's foot: metres ahead, and up
@@ -35,6 +36,7 @@ def _over(p, leg, middle, along):
     dark = ramp(0.25, 0.15, p.L) * ramp(0.265, 0.235, p.at[0][..., 1] * HIGH)  # (and what of any leg is still black, where it runs into the next)
     p.L = p.L + (0.25 - p.L) * dark
     p.dye(GREEN, 0.7, dark)
+    p.dye(SEA, 0.45, p.hue(185, 65) * ramp(0.265, 0.235, p.at[0][..., 1] * HIGH))  # (they came a blue green, and the moon made it a blue)
 
 
 def _first(p):
@@ -52,7 +54,10 @@ def _first(p):
 
 
 def _second(p):
-    """Its webbed foot lay on the ground, and is black beneath (`_over`)."""
+    """Its webbed foot lay on the ground, and is black beneath (`_over`). The hide its “six-foot five-ridged barrel torso”, “dark grey, flexible, and infinitely
+    tough”, is made of came nearer black than grey: by night the ridges and the warts were lost in it."""
+    high = p.at[0][..., 1] * HIGH
+    p.light(1.22, ramp(0.26, 0.32, high) * ramp(1.72, 1.66, high))
     _over(p, _within(p.at[0], (-0.25, -0.02, 0.370), (0.200, 0.17, 0.960)), SOLE, 1.0)
 
 

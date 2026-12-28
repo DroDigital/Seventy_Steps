@@ -233,7 +233,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   const armBind = (side: Side): THREE.Quaternion => new THREE.Quaternion().setFromRotationMatrix(n.multiplyMatrices(inverseBind[place('clav' + side)], bind[place('arm' + side)]));
   const gloves = glovesOf(f, bone, { R: armBind('R'), L: armBind('L') });
   const skin: FigureSkin = {
-    ...rig, names: file.map((b) => b.name), bones, inverseBind, blends: [], gaze, coat, mesh: meshes[0], own: model.lods[0].part, fitted: true,
+    ...rig, names: file.map((b) => b.name), bones, inverseBind, blends: [], gaze, coat, mesh: meshes[0], own: model.lods[0].part, fitted: true, model,
     grip: () => {
       gloves();
       if (!coat.live) hangCoat(f, coat);

@@ -15,7 +15,8 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, distance_transform_edt, label
 
 import wear_paint
-from wear_sheet import FULL, TEXTURES, WIDEST, original, rows
+import wear_sheet
+from wear_sheet import FULL, WIDEST, original, rows
 
 FINE = 2.0  # texels to a pixel of the game where the body is seen from the nearest: more is never seen
 EDGE = 4  # texels each island of the picture is filled past its edge
@@ -155,5 +156,5 @@ class Anew:
                 ink[i:i + AT_ONCE][mine] = seen[piece](look.uv[mine], look.per[mine] * FULL / self.per)
         out = np.zeros((*on.shape, 3), np.float32)
         out[on] = ink
-        os.makedirs(TEXTURES, exist_ok=True)
-        Image.fromarray(np.clip(np.round(_filled(out, on)), 0, 255).astype(np.uint8)).save(os.path.join(TEXTURES, f'{self.texture}.jpg'), quality=95, subsampling=0, optimize=True)
+        os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
+        Image.fromarray(np.clip(np.round(_filled(out, on)), 0, 255).astype(np.uint8)).save(os.path.join(wear_sheet.TEXTURES, f'{self.texture}.jpg'), quality=95, subsampling=0, optimize=True)

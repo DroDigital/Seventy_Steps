@@ -10,8 +10,8 @@ from scipy.ndimage import gaussian_filter
 
 from wear_retouch import ramp
 
-FUR = (40, 35, 31)  # “a great black-furred arm” (The Dream-Quest of Unknown Kadath): the black of its chest, where the ape's was the best lit
-PELT = 0.285  # how light that fur is in the large, all over it
+FUR = (43, 36, 30)  # “a great black-furred arm” (The Dream-Quest of Unknown Kadath): the black of its chest, where the ape's was the best lit
+PELT = 0.315  # how light that fur is in the large, all over it
 YELLOW = (218, 176, 78)  # “great yellow fangs”: as its talons came
 # the ape's own elbow, and the way its forearm went from it (gug_body.py; its left)
 ELBOW, FORE = np.array([0.2964, 0.5929, -0.0857]), np.array([0.443, -0.457, 0.771])
@@ -41,7 +41,7 @@ def _paw(p):
     y = p.at[0][..., 1]
     bare = np.maximum(ramp(0.022, 0.034, gaussian_filter(p.strength, 4.0)), ramp(0.36, 0.46, gaussian_filter(p.L, 6.0))) * ramp(0.52, 0.46, y)
     bare = np.maximum(bare, ramp(0.05, 0.08, p.strength) * p.hue(85, 35))
-    _furred(p, 1.0 - bare, ramp(0.74, 0.84, y), 0.262, 0.75)
+    _furred(p, 1.0 - bare, ramp(0.74, 0.84, y), 0.29, 0.75)
 
 
 def _head(p):
@@ -51,7 +51,7 @@ def _head(p):
     p.dye(YELLOW, 0.75, fang)
     skin = ramp(0.020, 0.045, p.strength)
     fur = (1.0 - fang) * (1.0 - skin)
-    p.evened(0.26, 0.50, fur, wide=0.06, most=1.7).light(1.12, fur, about=0.40).dye(FUR, 0.35, fur)
+    p.evened(0.28, 0.50, fur, wide=0.06, most=1.8).light(1.12, fur, about=0.40).dye(FUR, 0.35, fur)
 
 
 MENDED = {'gug': _trunk, 'gug_arm': _paw, 'gug_head': _head}

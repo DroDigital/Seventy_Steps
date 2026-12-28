@@ -307,7 +307,7 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   x.scene.updateMatrixWorld(true);
   if (lit) lamp.copy(lit);
   else lamp.w = 0;
-  sheetsOf(r).lacking = false;
+  sheetsOf(r).reckon();
   r.render(x.scene, x.camera);
   ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true;
@@ -319,11 +319,11 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
 /** Whether what was drawn last had to do without its pictures. */
 export function undressed(): boolean {
   const r = showRenderer();
-  return !!r && sheetsOf(r).lacking;
+  return !!r && sheetsOf(r).bare;
 }
 
 /** When what was drawn last can be drawn anew in the whole of its pictures (models/modelSheet.ts); null where it was, or has none to wait for. */
 export function dressed(): Promise<void> | null {
   const r = showRenderer();
-  return r && sheetsOf(r).lacking ? sheetsOf(r).settled() : null;
+  return r && sheetsOf(r).anew();
 }

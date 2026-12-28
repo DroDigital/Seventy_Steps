@@ -1,15 +1,19 @@
 """
 Zkauba's pictures (tools/creatures/wear_retouch.py): the pieces his second body is made of. He is one beast and they were made one by one, a trunk lit blue
-from its left, arms white as plaster, a dark brown head, a snout of pale clay.
+from its left, arms white as plaster, a dark brown head, a snout of pale clay. And of his first, in “a waxen mask and loose costume”: its coat, and what
+there is behind the wax, the same head in a second picture of its own, dark.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
+from scipy.ndimage import gaussian_filter
+
 from wear_retouch import ramp
 
 HIDE = (150, 142, 131)  # "grey", and warm: the trunk's own where no blue light was painted on it
+GREY = (146, 143, 139)  # and as it is seen from a step off, folds and all: what the arms and the snout are to be beside it
 EYES = (0.226, 0.607, 0.20), (-0.113, 0.609, 0.24)  # (as generated it looks a little to its left)
 
 
@@ -19,10 +23,18 @@ def _trunk(p):
     p.dye(HIDE, 0.9, blue).dye(HIDE, 0.35)
 
 
+def _drawn(p, light, apart, where):
+    """As light as the hide it is joined to, and its folds as deep beside their ridges: both pieces came smooth and evenly lit, the trunk and the head in hard
+    light."""
+    mean = np.average(p.L[p.laid], weights=np.broadcast_to(where, p.L.shape)[p.laid])
+    p.L = np.clip(p.L + where * (light + apart * (p.L - mean) - p.L), 0.06, 0.96)
+
+
 def _arm(p):
     """The ringed horn of the arms, white as it came, is the trunk's grey; the gleam along each ring stays."""
     horn = ramp(0.35, 0.5, p.L)
-    p.dye(HIDE, 0.6, horn).light(0.76, horn, about=0.80)
+    _drawn(p, 0.50, 1.7, horn)
+    p.dye(GREY, 0.7, horn)
 
 
 def _head(p):
@@ -35,8 +47,41 @@ def _head(p):
 
 
 def _snout(p):
-    """As pale and smooth as clay: the grey of the muzzle it is grown on."""
-    p.dye(HIDE, 0.75).light(0.80, about=0.82)
+    """As pale and smooth as clay: the grey of the muzzle it is grown on, and its rings as deep as the muzzle's wrinkles."""
+    _drawn(p, 0.45, 1.9, 1.0)
+    p.dye(GREY, 0.75)
 
 
-MENDED = {'zkauba_trunk': _trunk, 'zkauba_arm': _arm, 'zkauba_head': _head, 'zkauba_snout': _snout}
+def _hidden(p):
+    """What lies behind the wax until “the whole waxen visage came loose” (Through the Gates of the Silver Key): “his own head, made small and dark”
+    (docs/creature_models/zkauba.md). Between the hat's brim and the collar it is no paler than they are."""
+    p.light(0.48)
+    p.ab = p.ab * 0.4
+
+
+def _clothes(p):
+    """The sheet's “near-black cloth, worn at the elbows”: so black it came that by moon and from behind no fold of it was seen. The whole of it let up a
+    little, and what is worn, the ridges of the folds and the elbows, more."""
+    q, n = p.at
+    much = p.laid.astype(np.float32)
+
+    def about(share):
+        """Its light about each place, as far as so much of the picture's side."""
+        wide = share * p.L.shape[0]
+        return gaussian_filter(p.L * much, wide) / np.maximum(gaussian_filter(much, wide), 1e-3)
+
+    ridge = ramp(0.0, 0.05, about(0.002) - about(0.02))
+    elbow = np.exp(-(((np.abs(q[..., 0]) - 0.205) / 0.06) ** 2 + ((q[..., 1] - 0.665) / 0.07) ** 2)) * ramp(0.4, -0.4, n[..., 2])
+    p.light(1.22 + 0.13 * ridge + 0.13 * elbow)
+
+
+def _mitten(p):
+    """“large white mittens”: so white they came, and blue down one side, that in the game they were two flat discs. White wool still, and warm; what
+    folds they have at the cuff and the thumb deeper."""
+    p.L = np.clip(0.85 + 1.4 * (p.L - 0.885), 0.05, 0.95)
+    p.dye((238, 230, 210), 0.8)
+
+
+MENDED = {'zkauba_trunk': _trunk, 'zkauba_arm': _arm, 'zkauba_head': _head, 'zkauba_snout': _snout, 'zkauba_hidden': _hidden, 'zkauba_clothes': _clothes,
+          'zkauba_mitten': _mitten}
+COPIES = {'zkauba_hidden': 'zkauba_head'}

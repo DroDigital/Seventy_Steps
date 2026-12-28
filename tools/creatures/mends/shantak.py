@@ -51,7 +51,7 @@ def _rime(p):
     dust = ramp(0.25, 0.70, n[..., 1]) * ramp(0.42, 0.62, _value_noise(q * 16.0, 14)) * ramp(0.30, 0.06, down) * ramp(-0.03, 0.05, relief) * wing
     white = np.maximum(crust, 0.75 * dust).astype(np.float32)
     light, colour = p.covered(white > 0.0, ICE, np.array([0.0, 1.0, 0.0]), size=0.75, wide=0.05, even=0.8)
-    p.over(np.clip(0.88 + 1.1 * (light - light[white > 0.5].mean()) + 0.9 * relief, 0.45, 0.975), colour, 0.94 * white)
+    p.over(np.clip(0.87 + 1.9 * (light - light[white > 0.5].mean()) + 1.5 * relief, 0.40, 0.98), colour, 0.94 * white)
     p.dye(RIME, 0.95, white)
     flecks = ramp(0.40, 0.58, p.L) * ramp(0.02, 0.09, relief) * ramp(0.20, 0.26, np.abs(q[..., 0])) * (1.0 - white)
     p.light(1.0 + 0.30 * flecks).dye(RIME, 0.6, flecks)
@@ -62,9 +62,9 @@ def _eyes(p):
     small cold light is caught in each."""
     for middle in EYES:
         socket = p.ball(middle, 0.0200, 0.60)
-        ball = p.ball(middle, 0.0115, 0.25)
+        ball = p.ball(middle, 0.0125, 0.25)
         p.light(1.0 - 0.62 * socket).light(0.45, ball).dye((26, 26, 30), 0.85, ball)
-        glint = p.ball(np.add(middle, (0.0, 0.0022, 0.0)), 0.0056, 0.35)
+        glint = p.ball(np.add(middle, (0.0, 0.0020, 0.0)), 0.0072, 0.35)
         p.L = p.L + (0.95 - p.L) * glint
         p.dye(RIME, 1.0, glint)
 

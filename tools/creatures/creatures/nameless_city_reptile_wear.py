@@ -9,8 +9,8 @@ import nameless_city_reptile_body as body
 from wear_bodies import Body, whole
 
 HANDMADE = ('shard',)
+MATCHED = True  # nothing that is painted of it is its flesh: gold thread and wine-dark cloth keep their own colours beside its hide
 
 
 def laid(mod, sk):
-    mod.MATCHED = True  # (nothing that is painted of it is its flesh: gold thread and wine-dark cloth keep their own colours beside its hide)
     return Body([whole(body.made())], mod.HEIGHT)

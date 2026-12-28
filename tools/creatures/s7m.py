@@ -102,6 +102,9 @@ def page_block(blob: Blob, name, palette, texels):
             'palette': blob.add(np.asarray(palette, np.uint8)), 'texels': blob.add(np.asarray(texels, np.uint8))}
 
 
+WIDE = {'rot': 4, 'pos': 3, 'scale': 3, 'morph': 1}  # how many values a key of each kind of track has
+
+
 def track_block(blob: Blob, bone: int, kind: str, times, values):
     """A bone's keys: `rot` quaternions (x, y, z, w), `pos` metres added to its rest."""
     times = np.asarray(times, '<u2')

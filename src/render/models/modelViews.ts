@@ -41,8 +41,8 @@ import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
-import { nextBodies } from './modelForesight';
-import { SHEETS, sheetSkin, sheetsOf } from './modelSheet';
+import { nextBodies, type Body as Worn } from './modelForesight';
+import { SHEETS, sheetsOf } from './modelSheet';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
 import { fillShown, showBody, unseenOf } from './modelShows';
@@ -97,6 +97,8 @@ export interface ModelViews {
   begin(time: number, camera: THREE.Camera): void;
   /** Draws the creature as its model: true if it did (or would, hidden), so its sprite is not drawn. */
   draw(d: ModelDraw): boolean;
+  /** Has the pictures made of creature `id`, which is there and not to be seen: a horror not yet roused, one that lies in wait. It is seen whole from the first. */
+  expect(id: Entity, def: EntityDef): void;
   end(): void;
   forget(live: ReadonlySet<Entity>): void;
   /** How wide, and how tall, the model of creature `id` stands, if it was drawn as one this frame. */
@@ -122,12 +124,12 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']>; readonly making: number }; // (`making`: the sheets of pictures not yet whole)
 }
 
-interface Body { fur?: FurState; foresaw?: number; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
+interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
-export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
+export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood, renderer?: THREE.WebGLRenderer): ModelViews { // (`renderer`: whose graphics card the sheets are to be on that are sent for before their bodies are drawn)
   const batches = new Map<string, ModelBatch>();
   const scratch = new Map<CreatureModel, PoseScratch>();
   let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
@@ -143,12 +145,15 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
     if (!b) batches.set(key, (b = createModelBatch(scene, model, skin, CAPACITY * (swarmOf(model)?.count ?? 1), MODELS.filter, WRONGNESS[tier]))); // (a swarm's members each take a row)
     return b;
   };
-  /** Has the pictures of what a creature may turn into made while it stands there as it is. */
-  const foresee = (id: Entity, def: EntityDef, batch: ModelBatch): void => {
-    if (!batch.drawnBy) return;
-    for (const { asset, skin } of nextBodies(g, id, def)) {
-      const next = loadedModel(asset);
-      if (next?.sheet) sheetsOf(batch.drawnBy).ahead(next, sheetSkin(next.sheet, Object.keys(next.skins), skin));
+  const foresaw = new Map<Entity, number>(); // when each creature was last looked ahead for, ms: by the clock on the wall, for under a veil the views' own stands still
+  /** Has the pictures made of what may be seen at any moment where creature `id` is; asked every little while, which holds them (a sheet is kept for longer than that). */
+  const foresee = (id: Entity, bodies: () => readonly Worn[]): void => {
+    const now = performance.now();
+    if (!renderer || now - (foresaw.get(id) ?? -Infinity) < SHEETS.ahead * 1000) return;
+    foresaw.set(id, now);
+    for (const { asset, skin } of bodies()) {
+      const model = loadedModel(asset);
+      if (model) sheetsOf(renderer).ahead(model, skin);
     }
   };
   if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
@@ -368,10 +373,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       [body.x, body.z, body.yaw, body.at] = [d.x, d.z, d.yaw, time];
       stats.playing.set(d.id, body.player.state);
       const batch = batchOf(model, recipe.skin ?? 'base', d.def.tier);
-      if (time - (body.foresaw ?? -Infinity) > 1) { // (once a second holds them: a sheet is kept for longer than that)
-        body.foresaw = time;
-        foresee(d.id, d.def, batch);
-      }
+      foresee(d.id, () => nextBodies(g, d.id, d.def));
       const lodAt = (x: number, y: number, z: number): number => { const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail); return far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2; };
       const dissolve = d.look.dissolve === undefined ? 0 : modelGone(deathOf(spriteKey(d.cid, d.variant)), d.look.dissolve);
       const appear = risesOnItsOwn(model, body.player.state.act) ? 1 : d.look.appear ?? 1; // how far a horror just roused has come into view (render/bossArrival.ts)
@@ -518,7 +520,13 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         stats.triangles += b.triangles;
       }
     },
+    expect(id, def) {
+      const recipe = def.model;
+      const asset = assetAt(def, g.ecs.c.fight.get(id)?.phase);
+      if (asset && recipe && showsModel(recipe) && !g.ecs.c.dead.has(id)) foresee(id, () => [{ asset, skin: recipe.skin ?? 'base' }]);
+    },
     forget(live) {
+      for (const id of foresaw.keys()) if (!live.has(id)) foresaw.delete(id);
       for (const id of bodies.keys()) if (!live.has(id)) (bodies.delete(id), stats.playing.delete(id), MODEL_STEPS.own.delete(id));
       for (const id of bidden.keys()) if (!live.has(id)) bidden.delete(id);
       gore.forget(live);

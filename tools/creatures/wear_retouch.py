@@ -1,12 +1,13 @@
 """
-What is mended of a generator's picture before a creature wears it (tools/creatures/wear.py). Most originals are worn as they came, byte for byte. Some say
-something the tale denies: a Deep One blue where it is "a greyish-green", a scar over the wrong eye, eyes on a beast that has none. There the colour is
+What is mended of a generator's picture before a creature wears it (tools/creatures/wear.py). An original is worn as it came unless it says something the
+tale denies: a Deep One blue where it is "a greyish-green", a scar over the wrong eye, eyes on a beast that has none. There the colour is
 turned and the light is let be, or a place is laid over with the body's own skin from beside it: every other wrinkle, stain and gleam stays where and as
 strong as the generator put it. It is done on the picture itself, at its full size. What is done to which picture, and the words of the tale it answers to,
 is in mends/<creature>.py (docs/CREATURE_MODELS.md §6; public/creatures/models/CREDITS.md names them): `MENDED`, a picture's name to a function that is given
 its `Picture`; and `COPIES`, a second picture made of one original, for a part that was cut from the same cloth and dyed another colour.
 
-    python3 -I tools/creatures/wear_retouch.py <piece> [...] [--show out.png]      writes the mended pictures again at the sizes the game holds them in
+    python3 -I tools/creatures/wear_retouch.py <piece> [...] [--show out.png]      writes the mended pictures again at the sizes the game holds them in, and
+                                                                                   says which creatures are to be dressed again (wear.py) and why
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ from scipy.ndimage import binary_closing, binary_erosion, distance_transform_edt
 from scipy.sparse import coo_matrix, diags  # noqa: E402
 from scipy.sparse.linalg import spsolve  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
+
+import originals  # noqa: E402
 
 # Oklab (Björn Ottosson, 2020): in it a colour's light, its strength and its hue can each be turned with the eye's other two standing still
 _TO_LMS = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], np.float32)
@@ -269,7 +272,7 @@ class _Skin:
 
 def _density(piece, shape):
     """How many texels of its picture go to the height of a body, on the whole of it."""
-    d = np.load(os.path.join(HERE, 'build', source_of(piece), 'body.npz'))
+    d = originals.body(source_of(piece))
     P, T, UV = d['P'].astype(float) / float(d['P'][:, 1].max()), d['T'], d['UV'].astype(float)
     uv = UV[T] if UV.shape[0] != len(T) or UV.ndim == 2 else UV
     e, f = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
@@ -280,7 +283,7 @@ def _density(piece, shape):
 def _places(piece, shape):
     """Where on the body (one high, v down) each texel of its picture lies, and which way it faces: told by many spots on every triangle, the gaps by the nearest;
     and which texels are no gap."""
-    d = np.load(os.path.join(HERE, 'build', source_of(piece), 'body.npz'))
+    d = originals.body(source_of(piece))
     P, T, UV = d['P'].astype(np.float32) / float(d['P'][:, 1].max()), d['T'], d['UV'].astype(np.float32)
     uv = UV[T] if UV.shape[0] != len(T) or UV.ndim == 2 else UV
     tri = P[T]
@@ -331,6 +334,28 @@ def mended(piece, rgb):
     return p.rgb()
 
 
+def wearers(piece):
+    """Which of the game's models are to be dressed again for the mended picture of `piece` to be seen on the whole of them, and why ({model: why})."""
+    import repaint
+    import s7m
+    import wear_bodies
+    out = {}
+    for path in sorted(glob.glob(os.path.join(repaint.MODELS, '*.s7m'))):
+        with open(path, 'rb') as f:
+            meta = s7m.unpack(f.read())[0]
+        name, worn = os.path.basename(path)[:-4], [p['texture'] for p in meta.get('sheet', {}).get('pieces', [])]
+        ends = [t[len(piece) + 1:] for t in worn if t.startswith(piece + '_')]
+        anew = piece in wear_bodies.ANEW.get(name, ()) and any(t.startswith(f'{name}_laid') for t in worn)
+        skins = [e for e in ends if e in {*meta['skins'], *(p['name'] for p in meta['pages'])}]
+        if anew:
+            out[name] = f'it lies in {name}_laid.jpg, which only a dressing makes'
+        elif skins:
+            out[name] = f'its other skin ({", ".join(skins)}) is a picture made from it'
+        elif piece in worn or any(e.isdigit() for e in ends):
+            out[name] = 'its small page that stands in, and what was painted to match it, have the old colours'
+    return out
+
+
 def main():
     import argparse
 
@@ -341,12 +366,15 @@ def main():
     a = ap.parse_args()
     rows = []
     for piece in a.pieces:
-        now = wear_sheet.original(piece)
+        now, written = wear_sheet.original(piece), []
         for f in sorted(os.listdir(wear_sheet.TEXTURES)):
             stem = f[:-4]
             if stem == piece or (stem.startswith(piece + '_') and stem[len(piece) + 1:].isdigit()):
                 wear_sheet.shipped(piece, wear_sheet.FULL if stem == piece else int(stem[len(piece) + 1:]))
-                print(stem)
+                written.append(f)
+        print(f'{piece}: ' + (f'written again: {", ".join(written)}' if written else 'the game has no picture of it by itself: nothing is written'))
+        for model, why in wearers(piece).items():
+            print(f'    wear.py {model}: {why}')
         rows.append([Image.open(wear_sheet.downloaded(piece)).convert('RGB').resize((640, 640), Image.LANCZOS), Image.fromarray(now).resize((640, 640), Image.LANCZOS)])
     if a.show:
         out = Image.new('RGB', (640 * len(rows), 1280))

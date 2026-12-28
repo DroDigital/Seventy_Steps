@@ -29,7 +29,7 @@ import { gleamOf, gleamVerts, type Gleam } from './modelGleam';
 import { MORPHS_OWN, morphBend, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
 import { swells } from './modelPose';
 import { partJoints } from './modelParts';
-import { sheetsOf, sheetSkin } from './modelSheet';
+import { sheetsOf, skinsWorn } from './modelSheet';
 import { MODELS, type ModelFilter } from './modelSwitch';
 
 export interface ModelBatch {
@@ -46,8 +46,6 @@ export interface ModelBatch {
   finish(): void;
   /** Triangles asked of the picture this frame (not the shadow maps'). */
   readonly triangles: number;
-  /** Whose graphics card its sheet is on, once it has been drawn; null for a body without one. */
-  readonly drawnBy: THREE.WebGLRenderer | null;
 }
 
 function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[], morphAt = -1, beyond: Beyond | null = null, gleam: Gleam | null = null): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
@@ -275,19 +273,18 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       },
     };
   })() : undefined;
-  const names = Object.keys(model.skins);
+  const worn = sheet ? skinsWorn(model, skin) : [];
   const wear = (renderer: THREE.WebGLRenderer): void => {
     const store = sheetsOf(renderer);
-    const whole = store.take(model, sheetSkin(sheet!, names, skin)) ?? page;
+    const whole = store.take(model, worn[0]) ?? page;
     for (const m of dressed) m.uniforms.uMap.value = whole;
-    if (turned) material.uniforms.uTurn.value = store.take(model, model.pages[turn!.page].name) ?? turned;
+    if (turned) material.uniforms.uTurn.value = store.take(model, worn[1]) ?? turned;
   };
   let used = 0;
   let triangles = 0;
   return {
     model, rows, stride, material, fur: fur?.put,
     get triangles() { return triangles; },
-    get drawnBy() { return drawnBy; },
     begin() {
       fur?.begin();
       used = 0;

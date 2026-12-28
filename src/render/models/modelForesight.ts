@@ -1,7 +1,7 @@
 /**
- * The bodies a creature may be drawn as at any moment: that of a later phase of its fight, and the one a mind near breaking is about to see
- * (systems/variantSwap.ts), or to lose. The change is made before the player's eyes, so the pictures the next body wears are sent for while
- * this one is drawn (modelViews.ts). Pure.
+ * The bodies that may be seen at any moment beside a creature that is drawn, or in its place: that of a later phase of its fight, the one a mind
+ * near breaking is about to see (systems/variantSwap.ts), or to lose, and those of the servants it calls up while it fights (systems/specials.ts).
+ * Each comes before the player's eyes, so the pictures it wears are sent for while the creature as it is stands there (modelViews.ts). Pure.
  */
 import type { Entity } from '../../core/ecs';
 import type { EntityDef } from '../../data/schema';
@@ -13,11 +13,19 @@ export interface Body { asset: string; skin: string }
 
 const bodyIn = (def: EntityDef | undefined, asset = def?.model?.asset): Body[] => (def?.model && asset ? [{ asset, skin: def.model.skin ?? 'base' }] : []);
 
-/** What the creature `id`, now drawn as `def`, may be drawn as next. */
+/** Whom the creature `id` calls up while it fights: a horror in any of its phases (one that names none calls another's), another creature its own. */
+function servantsOf(g: Game, id: Entity, def: EntityDef): readonly string[] {
+  const fight = g.ecs.c.fight.get(id);
+  if (fight) return fight.engaged ? fight.script.phases.flatMap((p) => p.summons ?? []) : [];
+  return g.ecs.c.brain.get(id)?.state === 'engage' ? def.behavior.summons ?? [] : [];
+}
+
+/** What may be seen next where the creature `id` stands, now drawn as `def`. */
 export function nextBodies(g: Game, id: Entity, def: EntityDef): Body[] {
   const [fight, swap] = [g.ecs.c.fight.get(id), g.ecs.c.swap.get(id)];
   const later = fight ? fight.script.phases.slice(fight.phase + 1) : [];
-  const next = later.flatMap((p) => (p.asset ? bodyIn(def, p.asset) : []));
+  const servants = [...new Set(servantsOf(g, id, def))].flatMap((who) => bodyIn(getEntity(who)));
+  const next = [...later.flatMap((p) => (p.asset ? bodyIn(def, p.asset) : [])), ...servants];
   if (!swap) return next;
   if (swap.eldritch) return atOrBelow(g.mind, 'unmoored') || later.length ? next : [...next, ...bodyIn(getEntity(swap.id))];
   const near = later.some((p) => p.eldritch) || (!getEntity(swap.id)?.variantByPhase && atOrBelow(g.mind, 'uneasy'));

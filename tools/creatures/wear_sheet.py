@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import find_objects, label
 
+import originals
 import wear_retouch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -235,11 +236,8 @@ ELSEWHERE = {}  # the texture of a piece that is no creature's, by its name: whe
 
 
 def downloaded(piece):
-    """The texture of `piece` as it came with it: a JPEG, but for a body or two that came with a PNG."""
-    if piece in ELSEWHERE:
-        return ELSEWHERE[piece]
-    path = os.path.join(HERE, 'build', wear_retouch.source_of(piece), 'original.jpg')
-    return path if os.path.exists(path) else path[:-3] + 'png'
+    """Where the texture of `piece` lies as it came with it."""
+    return ELSEWHERE[piece] if piece in ELSEWHERE else originals.picture(wear_retouch.source_of(piece))
 
 
 @functools.lru_cache(maxsize=6)

@@ -16,6 +16,8 @@ from wear_laid import laid_by, original
 from wear_set import by_place
 from wear_source import Source
 
+MATCHED = True  # what is painted of it has the originals' own colours (shoggoth_paint.py)
+
 
 def lit(rgb, pos, way):
     return alight(rgb)
@@ -68,5 +70,4 @@ def code_made(b):
 
 
 def laid(mod, sk):
-    mod.MATCHED = True  # (what is painted of it has the originals' own colours: shoggoth_paint.py)
     return by_place(Body([mound(bd)] + tentacles(bd.POD_SPECS), mod.HEIGHT, apart=True), code_made(bd))

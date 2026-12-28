@@ -122,7 +122,7 @@ New work adds its line here, not to CLAUDE.md.
   up, where it is drawn (`partsNow`, `partsGap`; `tests/hurtHover.test.ts`), and a model too fast for half frames is baked at
   quarter frames (its shape's `sub`).
 - Tripo-made bodies (2026-12-07): `tools/creatures/tripo.py`, `tripo_body.py`, `glb_plain.mjs` (a Tripo GLB made plain, read
-  into `build/<id>/body.npz`, fitted to the biped kit's skeleton and skinned with Tripo's weights); `tripo_paint.py` (a Tripo
+  into `build/<id>/body.npz`, fitted to the biped kit's skeleton and skinned with Tripo's weights; its picture beside it, `original.jpg`), `originals.py` (which of the author's bodies each piece is, and which way it lies); `tripo_paint.py` (a Tripo
   page brought to a family's shared colours, `kin`, and its eyes repainted, `eyes`); `paint.py` `matter()` measures a page's own
   colour into `meta.matter` for a module with `OWN_MATTER`; `render/models/modelViews.ts` tones a model from it, crossing toward
   the realm's hue where the two are far apart (`render/spriteTone.ts` `cross`); `render/creatureMatter.ts` `modelMatter`,
@@ -890,5 +890,5 @@ New work adds its line here, not to CLAUDE.md.
   `render/figureSheet.ts` (the colour table a figure's own picture is dyed through: the co-op companion, the tall man); the pictures in `public/creatures/textures`, `public/people/textures` (whose they are: `public/creatures/models/CREDITS.md`, `public/people/CREDITS.md`).
   The tools: `tools/creatures/wear.py` (the step), `wear_source.py`, `wear_bodies.py`, `wear_laid.py`, `wear_set.py` (which originals a body is made of, and where they lie), `wear_cut.py`, `wear_fit.py`, `wear_seams.py` (the mesh cut for their unwrap, and closed again), `wear_sheet.py`, `wear_file.py`
   (what is laid on a sheet, and the file), `wear_paint.py`, `wear_match.py`, `wear_kept.py`, `wear_relief.py` (what code made of a body), `wear_lit.py` (what is lit), `wear_skins.py` (second skins), `wear_anew.py` (pieces laid many times), `wear_retouch.py` + `mends/<id>.py` (what a tale forbids, put right on the
-  picture), `wear_plain.py` + `wear_swatch.py` (bodies built in code, in matter from the originals), and what a creature tells them, `creatures/<id>_wear.py`. The people's: `tools/people/dress.py`, `mend.py`; the investigator's: `tools/player/body/dressed.py`.
-  `tests/modelSheet.test.ts`, `tests/pictures.ts` (every picture there, at its size, and none unworn: `creatureModels`, `figureModels`), a closed stump in `modelGore`, the demo's in `tests/demo/art.test.ts`.
+  picture), `last_build.py` (the mesh a creature's painter numbers its parts by, read back from the shipped model where the build's own is not at hand), `wear_plain.py` + `wear_swatch.py` (bodies built in code, in matter from the originals), and what a creature tells them, `creatures/<id>_wear.py`. The people's: `tools/people/dress.py`, `mend.py`; the investigator's: `tools/player/body/dressed.py`.
+  `tests/modelSheet.test.ts`, `tests/pictures.ts` (every picture there, at its size, and none unworn: `creatureModels`, `figureModels`), `tests/picturesAhead.test.ts` (which pictures are sent for before they are seen), a closed stump in `modelGore`, the demo's in `tests/demo/art.test.ts`.

@@ -6,6 +6,7 @@ import { deviceInUse, useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
 import { SHEETS } from '/src/render/models/modelSheet.ts';
+import { waitingInSight } from '/src/ui/inSight.ts';
 import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
 import { signPlace } from '/src/systems/checkpoints.ts';
 import { grant } from '/src/systems/relics.ts';
@@ -204,5 +205,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { undressed: () => SHEETS.making > 0, bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { undressed: () => SHEETS.making > 0 || waitingInSight(), bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

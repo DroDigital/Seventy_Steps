@@ -18,7 +18,6 @@ def _zoog(p):
     """“one sees their weird eyes long before one can discern their small, slippery brown outlines” (The Dream-Quest of Unknown Kadath). Its back, its flanks and
     its crown came a mauve grey with a white light over the brow, and were found before the eyes: they are brown, that light is a lesser one, and the amber of
     the eyes is a clear one. Its wet limbs, its throat and all its warts are as they came."""
-    q = p.at[0]
     eyes = np.maximum(*(p.ball(at, BALL, 0.12) for at in EYES))
     grey = (1.0 - ramp(0.065, 0.100, p.strength / np.maximum(p.L, 0.05)) * p.hue(50, 42)) * (1.0 - eyes)  # (what is not red-brown or tawny already)
     p.dye(BROWN, 0.88, grey, least=0.6).light(0.86, grey, about=0.72)

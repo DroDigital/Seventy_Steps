@@ -96,13 +96,19 @@ def relaid(meta, blob, pages):
 
 
 def rehashed(name, was, now):
-    """The hurt shape of `name` held to the model's new bytes, if it was held to the ones before them: a page is no part of what a blow meets."""
+    """The hurt shape of `name` held to the model's new bytes, if it was held to the ones before them (returns whether it was): a page is no part of what a
+    blow meets."""
     path = os.path.join(SHAPES, f'{name}.ts')
     text = open(path, encoding='utf-8').read()
     old, new = (hashlib.sha256(d).hexdigest()[:16] for d in (was, now))
     if old not in text:
-        raise SystemExit(f'{name}: its hurt shape was not baked from the shipped model: bake it (hurt_bake.mjs)')
+        return False
     open(path, 'w', encoding='utf-8').write(text.replace(old, new))
+    return True
+
+
+def unmeasured(name):
+    return f'{name}: its hurt shape was not baked from the model that was here: bake it (hurt_bake.mjs {name})'
 
 
 def repaint(name, out=None, dry=False, page=None):
@@ -131,7 +137,8 @@ def repaint(name, out=None, dry=False, page=None):
     os.makedirs(out or MODELS, exist_ok=True)
     open(os.path.join(out or MODELS, f'{name}.s7m'), 'wb').write(now)
     if not out:
-        rehashed(name, was, now)
+        if not rehashed(name, was, now):
+            raise SystemExit(unmeasured(name))
     print(f'{name}: {", ".join(f"{k} {len(p[0])} colours" for k, p in pages.items())}; {len(was)} -> {len(now)} bytes; matter {meta.get("matter")}', flush=True)
 
 

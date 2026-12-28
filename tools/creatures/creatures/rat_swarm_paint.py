@@ -3,12 +3,14 @@ A rat's hide (the swarm's sheet, docs/creature_models/rat_swarm.md). What the ta
 the spine and greyer under the belly, matted, and grimed with what it has been through; the naked parts dull flesh, darkened with dirt (the tail ringed with
 its scales, the ears, the feet, the nose); yellow chisel teeth; black bead eyes, lit of nothing (2026-12-04: the frames' red glint, the mange and the scars are
 gone: the tale gives none of them). The rat is built in code and no generator ever made it, so it is dressed in what the generator made for others
-(wear_swatch.py, 2026-12-28): the coat is the flank of one of Ulthar's cats, gone black-brown; the naked parts a zoog's warted tail.
+(wear_swatch.py, 2026-12-28): the coat is the flank of one of Ulthar's cats, its stripes and spots taken out and its hair left, gone black-brown; the naked
+parts a zoog's warted tail.
 """
 
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 import wear_swatch as swatch
 
@@ -16,8 +18,11 @@ FUR = ('cats_of_ulthar', 90, (-0.12, 0.16, 0.42, 0.72), 0)  # the cat's flank: i
 SCALY = ('zoog', 90, (0.55, 0.86, 0.08, 0.20), 20)
 CAT, TAIL = 0.36, 0.30  # metres those bodies would stand, as large as what is taken from them is laid here
 
-COAT = (0.205, 0.168, 0.150)
-BELLY = (0.330, 0.292, 0.265)
+SPOTS = 0.0040  # metres: what is light or dark in the cat's coat for farther than this is a marking of the cat's
+
+COAT = (0.172, 0.134, 0.114)  # "black-brown"
+BELLY = (0.275, 0.236, 0.208)
+TIPS = np.array([0.420, 0.392, 0.370])  # "the guard hairs grey-tipped along the back"
 SKIN = (0.415, 0.295, 0.270)  # the naked parts: dull flesh, a rat's own
 GRIME = np.array([0x1e, 0x1a, 0x12]) / 255
 TOOTH = np.array([0xd2, 0xae, 0x5a]) / 255
@@ -42,6 +47,15 @@ def lying(p, n):
     return way
 
 
+def plain(surf, fur, on):
+    """A pelt without its markings: each hair as light beside the next as it was, and no place of the coat lighter or darker than another."""
+    ok = swatch.lab(fur * 255.0)
+    wide = SPOTS * surf.stretch()['texels_per_metre']
+    about = gaussian_filter(ok[..., 0] * on, wide) / np.maximum(gaussian_filter(on.astype(np.float32), wide), 1e-3)
+    ok[..., 0] = np.clip(ok[..., 0] - about + ok[..., 0][on].mean(), 0.0, 1.0)
+    return np.where(on[..., None], swatch.shown(ok) / 255.0, 0.0), (ok[..., 0] - ok[..., 0][on].mean()) / max(float(ok[..., 0][on].std()), 1e-6)
+
+
 def paint(surf, kit, skin, mod, sk):
     p, n, on = surf.pos, surf.nrm, surf.mask
     bone = np.array(sk.names)[surf.bone]
@@ -52,13 +66,14 @@ def paint(surf, kit, skin, mod, sk):
     bare = tail | ear | feet
 
     # 1. the coat: black-brown, the spine darkest, the belly greyer, the hair lying back; matted low on the flanks and legs with what it has dragged through
-    fur = swatch.laid(surf, FUR, CAT, lying, seed=3)
-    col = swatch.toned(fur, on, COAT, contrast=1.35, hues=0.55)
-    col = mix(col, swatch.toned(fur, on, BELLY, contrast=1.15, hues=0.5), smooth(0.1, -0.6, up))
-    spine = smooth(0.018, 0.0, np.abs(p[..., 0])) * smooth(0.3, 0.8, up)
-    col = col * (1 - 0.5 * spine)[..., None]
+    fur, stands = plain(surf, swatch.laid(surf, FUR, CAT, lying, seed=3), on)
+    col = swatch.toned(fur, on, COAT, contrast=1.25, hues=0.45)
+    col = mix(col, swatch.toned(fur, on, BELLY, contrast=1.15, hues=0.45), smooth(0.1, -0.6, up))
+    spine = smooth(0.024, 0.004, np.abs(p[..., 0])) * smooth(0.3, 0.8, up)
+    col = mix(col, TIPS, 0.55 * smooth(1.0, 2.2, stands) * smooth(-0.1, 0.5, up) * (1 - spine))
+    col = col * (1 - 0.55 * spine)[..., None]
     mat = kit.noise(38.0, seed=11)
-    col = mix(col, GRIME, 0.55 * smooth(0.06, 0.02, p[..., 1]) + 0.35 * smooth(0.58, 0.78, mat))
+    col = mix(col, GRIME, 0.55 * smooth(0.06, 0.02, p[..., 1]) + 0.20 * smooth(0.58, 0.78, mat))
     col = col * ((0.45 + 0.6 * surf.ao) * (1 + 0.12 * up))[..., None]
 
     # 2. the naked parts: the tail ringed with scales and darker to its tip, the ears, the feet, the nose

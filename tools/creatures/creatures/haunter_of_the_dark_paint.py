@@ -163,8 +163,8 @@ def paint(surf, kit, skin, mod, sk):
     col = np.where(is_wing[..., None], ink, col)
 
     # 3. the eye: three lobes, each burning magenta, white-hot at its heart; black round them in their socket
-    gleams = maximum_filter(np.where(mass, col.mean(-1), 0.0), 9)  # (and a little round each, or its rim would be a ring of pinholes)
-    glow = np.where(is_wing, HELD * smooth(0.75, 0.45, torn), HELD * smooth(0.045, 0.060, gleams) * smooth(0.45, 0.15, smoky) * mass)
+    gleams = maximum_filter(np.where(mass, col.mean(-1), 0.0), 5)  # (and a little round each, or its rim would be a ring of pinholes)
+    glow = np.where(is_wing, HELD * smooth(0.75, 0.45, torn), HELD * smooth(0.060, 0.080, gleams) * smooth(0.45, 0.15, smoky) * mass)
     eye_at = wings.EYE
     rim = 1.3 * wings.SOCKET[1][0]
     far = np.linalg.norm(p - eye_at, axis=-1)

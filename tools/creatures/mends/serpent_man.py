@@ -39,10 +39,12 @@ def _man(p):
     fine = p.L - mean
     line = np.minimum(fine, 0.0)
     line = np.minimum(line, 1.5 * gaussian_filter(line, 2.0))
-    p.L = np.clip(p.L + limbs * on * (0.25 * np.maximum(fine, 0.0) + 0.9 * line), 0.05, 1.0)
-    p.light(1.08, limbs, about=0.62)
-    red = p.hue(35, 45) * ramp(0.035, 0.070, p.strength)
     hide = 1.0 - ramp(0.045, 0.070, p.strength)  # (of the trunk: neither the plates of its belly nor its mouth)
+    y = p.at[0][..., 1]
+    scaled = np.maximum(limbs, 0.6 * hide * ramp(0.585, 0.605, y) * ramp(0.94, 0.90, y))
+    p.L = np.clip(p.L + scaled * on * (0.25 * np.maximum(fine, 0.0) + 0.9 * line), 0.05, 1.0)
+    p.light(1.10, scaled, about=0.62)
+    red = p.hue(35, 45) * ramp(0.035, 0.070, p.strength)
     p.dye(OLIVE, 0.45 + 0.35 * red, limbs).dye(OLIVE, 0.28, (1.0 - limbs) * hide)
 
 

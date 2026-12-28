@@ -30,6 +30,7 @@ from scipy.sparse import coo_matrix  # noqa: E402
 from scipy.sparse.csgraph import connected_components  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
+import originals  # noqa: E402
 import wear_retouch  # noqa: E402
 from wear_anew import Seen  # noqa: E402
 from wear_retouch import lab, shown  # noqa: E402
@@ -42,7 +43,7 @@ AT_ONCE = 400000  # texels laid together
 
 
 def _body(piece):
-    d = np.load(os.path.join(HERE, 'build', wear_retouch.source_of(piece), 'body.npz'))
+    d = originals.body(wear_retouch.source_of(piece))
     P, T, UV = d['P'].astype(np.float32), d['T'].astype(np.int64), d['UV'].astype(np.float32)
     P = P - np.array([0.0, P[:, 1].min(), 0.0], np.float32)
     return P / P[:, 1].max(), T, UV if UV.ndim == 3 else UV[T]
@@ -100,12 +101,14 @@ class Matter:
 
 
 def matter(piece, view, box, lie=0.0, tall=TALL):
-    """That matter, `tall` texels to the height of the body it is taken from; kept once it is made, and made again when its picture's mend is changed."""
-    with open(os.path.join(HERE, 'build', wear_retouch.source_of(piece), 'body.npz'), 'rb') as f:
-        mark = hashlib.sha1(repr((piece, view, tuple(box), tall, os.fstat(f.fileno()).st_size, os.fstat(f.fileno()).st_mtime_ns)).encode())
-    mend = wear_retouch.MENDED.get(piece)
-    if mend:
-        with open(mend.__code__.co_filename, 'rb') as f:
+    """That matter, `tall` texels to the height of the body it is taken from; kept once it is made, and made again when its body, its picture or that picture's
+    mend is another (wear_retouch.py is what a mend is said in)."""
+    whose, mend = wear_retouch.source_of(piece), wear_retouch.MENDED.get(piece)
+    originals.body(whose)
+    of = [os.stat(f) for f in (originals.path(whose, 'body.npz'), originals.picture(whose))]
+    mark = hashlib.sha1(repr((piece, view, tuple(box), tall, [(s.st_size, s.st_mtime_ns) for s in of])).encode())
+    for said in (mend.__code__.co_filename, wear_retouch.__file__) if mend else ():
+        with open(said, 'rb') as f:
             mark.update(f.read())
     path = os.path.join(KEPT, f'{piece}_{mark.hexdigest()[:12]}.npz')
     if not os.path.exists(path):

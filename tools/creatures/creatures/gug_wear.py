@@ -7,14 +7,13 @@ and the stone are the repository's own.
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 
 import gug_body as gb
 import gug_face as face
 import gug_field as field
 import gug_paw as paw
+import last_build
 from tripo_shaped import ellipsoid
 from wear_bodies import Body
 from wear_laid import laid_by, original
@@ -50,7 +49,7 @@ def _trunk():
 def _fur(sk, upper, paws):
     """What the code drew of its skin where the ape's head came off, its arms were filled out and the forks were closed, in the ape's own fur: the nape, the
     shoulders and the elbows in what grew over them there, the throat in that of its breast."""
-    d = np.load(os.path.join(field.WORK, 'mesh.npz'))
+    d = last_build.mesh('gug')
     P, T = d['pos0'].astype(float), d['tris0'].astype(int)
     T = T[(d['bi0'][T[:, 0], 0] != sk.index('stone')) & (P[T].mean(1)[:, 1] > 2.6)]
     flat = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])

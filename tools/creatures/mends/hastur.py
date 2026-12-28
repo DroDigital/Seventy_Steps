@@ -8,12 +8,13 @@ hollow sockets, the cracks and the Yellow Sign are drawn on them.
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
 from paint import _value_noise
 from wear_retouch import lab, ramp
 
-YELLOW = (172, 143, 60)
+YELLOW, BROWN = (182, 151, 48), (92, 70, 36)
 GREEN, ROSE, VIOLET = (72, 116, 104), (140, 76, 70), (94, 78, 124)  # the sea under Carcosa's cloud waves, the twin suns that sink in it, the dusk
 CHALK, ASH = (214, 208, 190), (92, 86, 78)
 EYES, SOCKET = ((-0.158, 0.545), (0.170, 0.548)), (0.098, 0.062)  # the middles of the blank eyes, across and up, and how large a hole is made of each
@@ -23,29 +24,35 @@ LIGHT = np.array([-0.5, 0.86], np.float32)  # where the light comes from that th
 
 
 def _stained(p, q, most):
-    """Its light is left as it is: what has soaked into it is seen in the folds first."""
-    fold = 0.45 + 0.55 * ramp(0.55, 0.35, p.L)
+    """“the fantastic colours of his tattered mantle”: its light is left as it is, and what has soaked into it lies in the folds (his sheet: “seen only from
+    near”), so that the cloth is yellow from hood to hem."""
+    fold = 0.12 + 0.88 * ramp(0.0, -0.07, p.L - gaussian_filter(p.L, 28))
     for colour, seed in ((GREEN, 21), (ROSE, 23), (VIOLET, 25)):
         spread = 0.7 * _value_noise(q, seed) + 0.3 * _value_noise(q * 4.0, seed + 40)
         p.dye(colour, most * fold, ramp(0.57, 0.72, spread), least=0.5)
 
 
 def _robe(p):
-    p.dye(YELLOW, 0.60, ramp(0.020, 0.045, p.strength))
-    _stained(p, p.at[0] * np.array([6.0, 3.0, 6.0]), 0.38)
+    """The King in Yellow. It came greenish behind, and slate and violet low in the middle of its front, where it shows between the tatters."""
+    up = p.at[0][..., 1]
+    p.evened(0.60, 0.75, ramp(0.02, 0.07, up) * ramp(0.24, 0.30, p.L), wide=0.12, most=1.7).dye(YELLOW, 0.90)
+    _stained(p, p.at[0] * np.array([6.0, 3.0, 6.0]), 0.34)
 
 
 def _sleeve(p):
     """The yellow of the mantle down to its scorched edge, and let up to it."""
-    whole = ramp(0.16, 0.42, p.at[0][..., 1])
-    p.dye(YELLOW, 0.85, whole).light(1.0 + 0.10 + 0.26 * whole, about=0.52)
-    _stained(p, p.at[0] * np.array([7.0, 3.5, 7.0]), 0.32)
+    up = p.at[0][..., 1]
+    whole = ramp(0.05, 0.20, up)
+    p.evened(0.57, 0.80, ramp(0.03, 0.16, up), wide=0.10, most=1.8).light(1.08, about=0.55)
+    p.dye(BROWN, 0.85, 1.0 - whole).dye(YELLOW, 0.92, whole)
+    _stained(p, p.at[0] * np.array([7.0, 3.5, 7.0]), 0.36)
 
 
 def _strip(p):
-    whole = ramp(0.18, 0.40, p.at[0][..., 1])
-    p.dye(YELLOW, 0.70, whole).light(1.0 + 0.08 * whole, about=0.55)
-    _stained(p, p.at[0] * np.array([4.5, 4.0, 4.5]), 0.34)
+    """Every tatter is cut from this one: yellow, brown toward its end and black at the edge (his sheet)."""
+    whole = ramp(0.06, 0.26, p.at[0][..., 1])
+    p.dye(BROWN, 0.80, 1.0 - whole).light(1.0 + 0.10 * whole, about=0.55).dye(YELLOW, 0.92, whole)
+    _stained(p, p.at[0] * np.array([4.5, 4.0, 4.5]), 0.36)
 
 
 def _cracks(q, many, wide, seed):

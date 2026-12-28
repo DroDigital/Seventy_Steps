@@ -68,8 +68,8 @@ def laid(mod, sk):
             out[k] = Carried(_orne()[1], L, W, raw)
         elif s.name[:5] == 'strap':
             out[k] = _strap(int(s.name[5:]), whole.shells[whole.names.index('skin')])
-        elif s.name == 'mirror' or s.name[:5] == 'wheel':
+        elif s.name in ('mirror', 'pen') or s.name[:5] == 'wheel':
             L, W, _, R = s.cloud
-            piece = original('yithian_mirror' if s.name == 'mirror' else 'yithian_wheel')
+            piece = original(f'yithian_{s.name}' if s.name in ('mirror', 'pen') else 'yithian_wheel')
             out[k] = Carried(piece, np.asarray(L, float), np.asarray(W, float), np.asarray(R, float))
     return fused(Body(out, mod.HEIGHT, apart=True), skin)

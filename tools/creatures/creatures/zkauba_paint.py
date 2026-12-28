@@ -19,7 +19,7 @@ from zkauba_pieces import smooth
 COAT, WORN, DUST = _hex(0x35312f), _hex(0x6a6052), _hex(0x575047)
 TROUSER, SHOE = _hex(0x2e2b2f), _hex(0x1b1715)
 FELT, BAND = _hex(0x37353a), _hex(0x1a191c)
-WOOL, FRINGE = _hex(0x4a3b45), _hex(0x6a5a5a)
+WOOL, FRINGE = _hex(0x23252f), _hex(0x343743)  # (the navy of the generator's muffler, which it is seen beside)
 WAX, WARM, SMOKE = _hex(0x94865a), _hex(0x7c623d), _hex(0x453c27)
 MITTEN, SOILED = _hex(0x85806f), _hex(0x575146)
 NIGHT, EYE, GLINT = _hex(0x0b0a0c), _hex(0x060507), _hex(0xcfd6e8)

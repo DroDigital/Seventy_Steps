@@ -132,7 +132,7 @@ export function fittedSkin(f: Figure, id: string, rig: Omit<FigureSkin, 'mesh' |
     mesh.visible = !i;
     return mesh;
   });
-  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true };
+  const skin: FigureSkin = { ...rig, mesh: meshes[0], own: model.lods[0].part, fitted: true, model };
   skin.mesh.skin = skin;
   attachBones(skin);
   const update = skin.mesh.onBeforeRender;

@@ -3,9 +3,11 @@ A creature given the textures the generator made for it, as they were made (the 
 enemies without baking them. Instead, apply minor optimizations only where necessary, as the in-game retro filter will handle the remaining stylistic
 processing"; docs/CREATURE_MODELS.md §6):
 
-    python3 -I tools/creatures/wear.py <id> [<id> ...] [--from <dir>] [--out <dir>]
+    python3 -I tools/creatures/wear.py <id> [<id> ...] [--from <dir>] [--clips] [--out <dir>] [--tidy]
 
-It takes the model build.py wrote (public/creatures/models, or `--from`) and leaves its shape, bones, weights, clips and self-hit record as they are. What it
+It takes the model build.py wrote (public/creatures/models, or `--from`; it refuses one whose clips are older than the shipped model's, but for `--clips`) and
+leaves its shape, bones, weights, clips and self-hit record as they are. `--out`: a try elsewhere, its pictures under `<dir>/textures`; `--tidy`: afterwards
+the pictures no shipped model wears are taken away. What it
 changes is where its triangles lie: not on a page baked for the mesh, but on the generator's own unwrap, so that the original picture is worn texel for
 texel. The mesh is cut along the edges of that unwrap's islands and each corner placed where it lies on the original (wear_fit.py), whose dense body each
 creature lays as it did when it was built (wear_bodies.py). The pictures go to public/creatures/textures, untouched; the model keeps a small page of the same
@@ -30,11 +32,13 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 from scipy.ndimage import maximum_filter  # noqa: E402
 
+import last_build  # noqa: E402
 import paint  # noqa: E402
 import repaint  # noqa: E402
 import s7m  # noqa: E402
 import wear_bodies  # noqa: E402
 import wear_paint  # noqa: E402
+import wear_sheet  # noqa: E402
 from wear_anew import Anew  # noqa: E402
 from wear_file import morphs_of, written  # noqa: E402
 from wear_fit import Worn, seen_as  # noqa: E402
@@ -42,7 +46,7 @@ from wear_kept import Kept  # noqa: E402
 from wear_lit import alight  # noqa: E402
 from wear_match import Match  # noqa: E402
 from wear_plain import BUILT, plain  # noqa: E402
-from wear_sheet import FULL, TEXTURES, Sheet, beside, laid_out, original, rooms, shipped, shrunk, under  # noqa: E402
+from wear_sheet import FULL, Sheet, beside, laid_out, original, rooms, shipped, shrunk, under  # noqa: E402
 from wear_skins import second  # noqa: E402
 
 PIXEL = (0.0072, 0.034, 0.072)  # metres a pixel of the game covers at its sharpest, 960 by 540, where each level is seen from the nearest: 3 m, 14 m and 30 m
@@ -284,29 +288,44 @@ def eyes_of(meta, mod, shift):
     return moved
 
 
-def last_build(name, meta, blob, shift):
-    """What build.py leaves of a creature's last build beside its originals, read back from the model where it is not here: some painters ask it."""
-    path = os.path.join(HERE, 'build', name, 'mesh.npz')
-    if os.path.exists(path):
-        return
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    lods = [level(meta, blob, k, shift) for k in range(len(meta['lods']))]
-    np.savez(path, **{f'{k}{i}': v for i, lod in enumerate(lods) for k, v in lod.items()}, levels=len(lods))
+def clips_of(meta, blob):
+    """Each clip of a model by its name: what it is made of, wherever in the file its keys lie."""
+    b, out = bytes(blob), {}
+    for c in meta['clips']:
+        keys = [[{k: v for k, v in t.items() if k not in ('times', 'values')}, b[t['times']:t['times'] + 2 * t['keys']], b[t['values']:t['values'] + 2 * t['keys'] * s7m.WIDE[t['kind']]]] for t in c['tracks']]
+        out[c['name']] = repr([{k: v for k, v in c.items() if k != 'tracks'}, keys])
+    return out
 
 
-def wear(name, source=None, out=None):
+def older(name, meta, blob):
+    """The clips of the shipped model that the one it is to be dressed from has not, or has otherwise: made since (reclip.py, foley.py, weigh.py), and lost if
+    it took the shipped one's place."""
+    path = os.path.join(repaint.MODELS, f'{name}.s7m')
+    if not os.path.exists(path):
+        return []
+    now, then = clips_of(*s7m.unpack(open(path, 'rb').read())), clips_of(meta, blob)
+    return sorted(c for c in now if now[c] != then.get(c))
+
+
+def wear(name, source=None, out=None, clips=False):
     began = time.time()
     was = open(os.path.join(source or repaint.MODELS, f'{name}.s7m'), 'rb').read()
     meta, blob = s7m.unpack(was)
     if 'sheet' in meta:
-        raise SystemExit(f'{name}: it wears its originals already: give the model build.py wrote (--from)')
+        raise SystemExit(f'{name}: it wears its originals already: give the model build.py wrote (--from; docs/CREATURE_MODELS.md says where the last ones lie)')
+    if 'globes' in meta or not meta['lods']:
+        raise SystemExit(f'{name}: no picture lies on it: the film on its globes is reckoned for every pixel (src/render/shaders/globes.ts), or it has no body at all')
+    if source and not out and not clips and (lost := older(name, meta, blob)):
+        raise SystemExit(f'{name}: the shipped model has other clips than the one in {source} ({", ".join(lost)}): build it anew (build.py), or say --clips to have the older ones back')
     says = importlib.import_module(f'{name}_wear') if importlib.util.find_spec(f'{name}_wear') else None
     kept = getattr(says, 'KEPT', False)
     mod = Kept(name, meta, blob) if kept else importlib.import_module(name)
+    if getattr(says, 'MATCHED', False):
+        mod.MATCHED = True  # (its painter asks its module)
     sk, skins = None if kept else mod.skeleton(), getattr(mod, 'SKINS', ['base'])
     shift = np.asarray(getattr(mod, 'SHIFT', (0.0, 0.0, 0.0)), float)
     if not kept:
-        last_build(name, meta, blob, shift)
+        last_build.read_back(name, [level(meta, blob, k, shift) for k in range(len(meta['lods']))])
     moved = [] if kept else eyes_of(meta, mod, shift)
     if name in BUILT:
         meta, blob, made, whole, said = painted_anew(name, meta, blob, skins, shift, mod, sk)
@@ -318,9 +337,9 @@ def wear(name, source=None, out=None):
     os.makedirs(out or repaint.MODELS, exist_ok=True)
     with open(os.path.join(out or repaint.MODELS, f'{name}.s7m'), 'wb') as f:
         f.write(now)
-    if not out:
-        repaint.rehashed(name, was, now)
     said += f'; MOVED: {", ".join(moved)}' if moved else ''
+    if not out and not repaint.rehashed(name, was, now):
+        said += f'; ITS HURT SHAPE is yet to be baked: hurt_bake.mjs {name}'
     print(f'{name}: {said}; {len(was) // 1000} -> {len(now) // 1000} kB; matter {meta["matter"]}; {time.time() - began:.0f} s', flush=True)
 
 
@@ -331,9 +350,9 @@ def tidied():
         if f.endswith('.s7m'):
             with open(os.path.join(repaint.MODELS, f), 'rb') as model:
                 named |= {p['texture'] for p in s7m.unpack(model.read())[0].get('sheet', {}).get('pieces', [])}
-    spare = sorted(f for f in os.listdir(TEXTURES) if f.endswith('.jpg') and f[:-4] not in named)
+    spare = sorted(f for f in os.listdir(wear_sheet.TEXTURES) if f.endswith('.jpg') and f[:-4] not in named)
     for f in spare:
-        os.remove(os.path.join(TEXTURES, f))
+        os.remove(os.path.join(wear_sheet.TEXTURES, f))
     print(f'{len(spare)} pictures no model wears are gone; {len(named)} are worn')
 
 
@@ -342,12 +361,18 @@ def main():
     ap.add_argument('creatures', nargs='*')
     ap.add_argument('--from', dest='source')
     ap.add_argument('--out')
+    ap.add_argument('--clips', action='store_true')
     ap.add_argument('--tidy', action='store_true')
     a = ap.parse_args()
+    if a.out:
+        if a.tidy:
+            ap.error('--tidy is for the pictures the game ships: not with --out')
+        wear_sheet.TEXTURES = os.path.join(a.out, 'textures')
+        os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
+    for name in a.creatures:
+        wear(name, a.source, a.out, a.clips)
     if a.tidy:
         tidied()
-    for name in a.creatures:
-        wear(name, a.source, a.out)
 
 
 if __name__ == '__main__':

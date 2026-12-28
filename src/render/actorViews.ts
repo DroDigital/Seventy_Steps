@@ -20,6 +20,7 @@ import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { creatureOf, MODEL_PREFIX } from '../systems/creatures';
 import { buildFigure, type Figure } from './figures';
+import { sendForSheet } from './figureSheet';
 import { frameReady } from './gateFrameAhead';
 import { createPlayerCloth } from './playerCloth';
 import { showCarriedOil } from './investigator';
@@ -53,6 +54,7 @@ import { pose } from './poses';
 import { graspOf, reachOf, setFinaleHand } from './finalePose';
 import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
+import { SHEETS } from './models/modelSheet';
 import { createMountViews } from './mountViews';
 import { wickFlame } from './lantern';
 import { burnMatch } from './matchFlame';
@@ -117,7 +119,8 @@ function dispose(f: Figure): void {
   for (const m of f.materials) m.dispose();
 }
 
-export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
+/** `renderer`: whose graphics card the people's pictures are to be on, where they are sent for before anyone is seen. */
+export function createActorViews(scene: THREE.Scene, g: Game, renderer?: THREE.WebGLRenderer): ActorViews {
   const views = new Map<Entity, View>();
   const mounts = createMountViews(scene, g);
   const simTime = (): number => g.frame / SIM.hz;
@@ -184,6 +187,18 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       v.uncast?.();
       dispose(v.figure);
       views.delete(id);
+    }
+  }
+
+  let sent = -Infinity; // when the pictures of those about were last sent for, ms: by the clock on the wall, for under a veil the views' own stands still
+  /** Has the pictures made of everyone near the investigator: whoever stands behind the eye is not drawn, and it has only to turn (2026-12-28). */
+  function sendForPictures(): void {
+    const [me, now] = [g.ecs.c.transform.get(g.player.id)?.pos, performance.now()];
+    if (!renderer || !me || now - sent < SHEETS.ahead * 1000) return;
+    sent = now;
+    for (const { figure } of views.values()) {
+      const { x, z } = figure.root.position;
+      if (figure.skin?.model && figure.root.visible && Math.hypot(x - me.x, z - me.z) < SHEETS.about) sendForSheet(renderer, figure.skin.model);
     }
   }
 
@@ -394,6 +409,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       muzzle = null;
       swingEdge = null;
       for (const [id, v] of views) draw(id, v, alpha, time);
+      sendForPictures();
       tracer.visible = time < tracerUntil;
     },
   };

@@ -1,15 +1,14 @@
 """
 The star-spawn's originals where they lie on it (tools/creatures/wear.py): the body as it was made, its mantle drawn out and hung, without the arms it was
-made standing on, and the hide of its own face on what the code drew over the feelers, where two of those were; and the one arm made alone, along each of the
+made standing on, and the hide of its mantle on what the code drew over the feelers, where two of those were; and the one arm made alone, along each of the
 eight it goes on. Its eyes, the beak and the feelers are the repository's own.
 """
 
 from __future__ import annotations
 
-import os
-
 import numpy as np
 
+import last_build
 import star_spawn_body as made_by
 import star_spawn_flesh as flesh
 import star_spawn_source as source
@@ -19,9 +18,10 @@ from wear_bodies import Body
 from wear_set import as_told
 from wear_source import Carried, Source
 
-WORK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'star_spawn')
 LOW = 0.45  # of its height: its own arms are all under this
-BARE, CHIN = 0.04, 2.0  # metres off everything generated from which its skin is the code's; and how high up its face that begins, over the feelers
+BARE, CHIN = 0.04, (1.2, 2.15)  # metres off everything generated from which its skin is the code's; and between what heights that is, over the feelers
+ASIDE = 0.9, -0.9  # from there to the stretch of its mantle that is worn there: up, and back along its side
+MATCHED = True  # what is made by hand here is painted from the same pictures (star_spawn_paint.py)
 
 
 def _trunk():
@@ -36,20 +36,24 @@ def _trunk():
 
 
 def _chin(sk, trunk, limbs):
-    """The skin over its feelers in the hide of the face above it, turned over at the line where that ends, so that the one runs on into the other."""
-    d = np.load(os.path.join(WORK, 'mesh.npz'))
+    """The skin over its feelers in the hide of its mantle's right side: a stretch that has no folds, was unwrapped nearly in one piece, and is as light."""
+    d = last_build.mesh('star_spawn')
     P, T = d['pos0'].astype(float), d['tris0'].astype(int)
     hide = [k for k, name in enumerate(sk.names) if not name.startswith(('eye', 'lid', 'beak', 'feel'))]
-    T = T[np.isin(d['bi0'][T[:, 0], 0], hide) & (P[T].mean(1)[:, 1] > 1.2) & (P[T].mean(1)[:, 1] < CHIN + 0.15) & (P[T].mean(1)[:, 2] > 0.5)]
+    mid = P[T].mean(1)
+    T = T[np.isin(d['bi0'][T[:, 0], 0], hide) & (mid[:, 1] > CHIN[0]) & (mid[:, 1] < CHIN[1]) & (mid[:, 2] > 0.5)]
     flat = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
     area, r = np.linalg.norm(flat, axis=1), np.random.default_rng(3)
     who = r.choice(len(T), 16000, p=area / area.sum())
     q, n = np.einsum('nk,nkd->nd', r.dirichlet(np.ones(3), len(who)), P[T[who]]), flat[who] / area[who, None]
     bare = (np.min([s.rough(q) for s in [trunk, *limbs]], 0) > BARE) & (n[:, 2] > 0.1) & (np.abs(q[:, 0]) < 0.45)
     q, n = q[bare], n[bare]
-    above = np.stack([q[:, 0], CHIN + np.abs(CHIN - q[:, 1]), np.full(len(q), 1.0)], 1)
-    at, share, _ = trunk.near(above, np.tile([0.0, 0.0, 1.0], (len(q), 1)))
-    return Carried(trunk, q, n, np.einsum('nk,nkd->nd', share, trunk.tri[at]), trunk.N[at])
+    on = np.stack([np.full(len(q), -2.0), q[:, 1] + ASIDE[0], q[:, 0] + ASIDE[1]], 1)
+    for _ in range(6):  # (straight in from its right, not to whatever is nearest: a bulge would draw a hand's breadth together to a point)
+        at, share, _ = trunk.near(on, np.tile([-1.0, 0.0, 0.0], (len(q), 1)))
+        place = np.einsum('nk,nkd->nd', share, trunk.tri[at])
+        on[:, 0] = place[:, 0]
+    return Carried(trunk, q, n, place, trunk.N[at])
 
 
 def _own():
@@ -64,7 +68,6 @@ def _own():
 
 
 def laid(mod, sk):
-    mod.MATCHED = True  # (what is made by hand here is painted from the same pictures: star_spawn_paint.py)
     limbs, tube, trunk = flesh.limbs(), flesh._tube(), _trunk()
     arms = [part for k in range(len(limbs)) for part in wear_relief.limb(limbs, k, tube, flesh.UNDER)]
     out = [trunk, _chin(sk, trunk, arms)] + arms

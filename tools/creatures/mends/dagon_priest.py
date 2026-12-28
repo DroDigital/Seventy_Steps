@@ -4,8 +4,6 @@ The picture of the Order's priest (tools/creatures/wear_retouch.py).
 
 from __future__ import annotations
 
-import numpy as np
-
 from wear_retouch import ramp
 
 GOLD = (220, 178, 98)  # whitish gold: deeper than it is to be seen, for a lantern takes the yellow out of what is bright

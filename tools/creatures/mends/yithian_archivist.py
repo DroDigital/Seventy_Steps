@@ -1,6 +1,7 @@
 """
 What Yith's archivist carries that is made of another's piece (tools/creatures/wear_retouch.py): a book's case of the Yekubian's steel box, the mirror of his
-machine and its wheels of Hastur's clasp. Each is another picture of that piece, his own: the clasp Hastur wears has the Yellow Sign let into it.
+machine and its wheels of Hastur's clasp, his pen of the Man-Lizard's tube. Each is another picture of that piece, his own: the clasp Hastur wears has the
+Yellow Sign let into it.
 """
 
 from __future__ import annotations
@@ -69,5 +70,13 @@ def _wheel(p):
     p.dye(BRONZE, 0.7, disc, least=0.6)
 
 
-MENDED = {'yithian_case': _case, 'yithian_mirror': _mirror, 'yithian_wheel': _wheel}
-COPIES = {'yithian_case': 'yekubian_box', 'yithian_mirror': 'hastur_clasp', 'yithian_wheel': 'hastur_clasp'}
+def _pen(p):
+    """“Sometimes writing diligently with a penlike rod gripped in the greenish head-tentacles”: the tube came the brown of old bronze, and was lost among
+    them. The pale metal of his books' cases, its wear and its gleams left on it."""
+    mean = float(p.L[p.laid].mean())
+    p.L = np.clip(0.76 + 0.9 * (p.L - mean), 0.30, 0.96)
+    p.dye((150, 160, 166), 0.9)
+
+
+MENDED = {'yithian_case': _case, 'yithian_mirror': _mirror, 'yithian_wheel': _wheel, 'yithian_pen': _pen}
+COPIES = {'yithian_case': 'yekubian_box', 'yithian_mirror': 'hastur_clasp', 'yithian_wheel': 'hastur_clasp', 'yithian_pen': 'eryx_tube'}

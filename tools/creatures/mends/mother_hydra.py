@@ -11,12 +11,20 @@ from wear_retouch import ramp
 
 SEA = (74, 98, 89)  # the greyish-green of her back, arms, necks and tendrils
 BONE = (196, 186, 164)  # her belly's own
+BALLS = ((0.0524, 0.7881, 0.1335), (-0.0362, 0.7905, 0.1330))  # the fronts of her two eyes, her left's first, the body one high
 
 
 def _torso(p):
     """Her back and arms came out a blue near violet, the scales of her breast an emerald that nothing else on her has; the reds of fins and mouth and the
-    bone of the belly are left alone."""
+    bone of the belly are left alone. “Prodigious bulging eyes that never closed”: the balls came the grey of old glass, and are let up until they are found in
+    the dark, one small wet light on each."""
     p.dye(SEA, 0.72, p.hue(275, 75)).dye(SEA, 0.5, p.hue(150, 45))
+    for x, y, z in BALLS:
+        ball = p.ball((x, y, z), (0.0135, 0.0145, 0.014), 0.25) * (1.0 - p.hue(20, 50) * ramp(0.03, 0.06, p.strength))
+        p.light(1.45, ball, about=0.62)
+        glint = p.ball((x + 0.0035, y + 0.0062, z + 0.001), (0.0030, 0.0036, 0.009), 0.45) * ramp(0.2, 0.5, p.at[1][..., 2])
+        p.L = p.L + (0.96 - p.L) * glint
+        p.ab = p.ab * (1.0 - 0.8 * glint)[..., None]
 
 
 def _tendril(p):

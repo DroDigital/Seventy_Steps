@@ -13,9 +13,17 @@ import tripo_paint as tp
 from wear_bodies import Body, whole
 from wear_set import bent, but_for, set_by
 
-# On the whitened page every black lock is to be white, also those in the shadow the generator laid over one side of his jaw, where his painter had the other
-# side's marble on the first page too (wear_skins.py): all that is dark on the picture and pale on the painter's.
-WHOLLY = {'white': lambda col, to: tp.ramp(0.36, 0.20, tp.luma(col)) * tp.ramp(0.25, 0.40, tp.luma(to))}
+
+def _whitened(col, to):
+    """On the whitened page every black lock is to be white, also those in the shadow the generator laid over one side of his jaw, where his painter had the other
+    side's marble on the first page too (wear_skins.py): all that is dark on the picture and pale on the painter's. Where the painter's is the snow of the
+    whitened hair, and not marble (which is yellower), half of it goes by the painter's own soft light and dark: wholly white the locks came as hard as foil, and
+    the lantern made one pale patch of them."""
+    snow = tp.ramp(0.032, 0.018, (to[..., 0] - to[..., 2]) / np.maximum(tp.luma(to), 1e-3))
+    return tp.ramp(0.36, 0.20, tp.luma(col)) * tp.ramp(0.25, 0.40, tp.luma(to)) * (1.0 - 0.5 * snow)
+
+
+WHOLLY = {'white': _whitened}
 
 
 def poppy(i):

@@ -28,10 +28,10 @@ SMOULDER = 1.0  # how far the cleft's inside is lit of itself
 
 
 def _cleft(rgb, pos, way):
-    """The wet red between the two plates, and the eye in it."""
+    """The wet red between the two plates, their warm edges, and the eye in it."""
     red = np.clip((rgb[:, 0] - 1.5 * np.maximum(rgb[:, 1], rgb[:, 2])) / 0.12, 0.0, 1.0)
     along = np.clip((pos[:, 1] - 2.65) / 0.4, 0.0, 1.0) * np.clip((4.95 - pos[:, 1]) / 0.2, 0.0, 1.0)
-    within = np.clip((0.24 - np.abs(pos[:, 0])) / 0.06, 0.0, 1.0) * (pos[:, 2] > 0.2)
+    within = np.clip((0.27 - np.abs(pos[:, 0])) / 0.06, 0.0, 1.0) * (pos[:, 2] > 0.2)
     return np.maximum(SMOULDER * red * along * within, eyeballs(EYE, 1.0)(rgb, pos, way))
 
 

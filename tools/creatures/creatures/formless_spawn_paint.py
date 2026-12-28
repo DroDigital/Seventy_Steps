@@ -10,6 +10,7 @@ face and no eyes, and nothing lit of itself; no colour changes hard anywhere, so
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 import wear_swatch as swatch
 
@@ -19,6 +20,7 @@ HUNG, DRAWN = 6.6, 4.0  # metres that body would stand, as large as its breast i
 BLACK = (0.128, 0.114, 0.146)
 VIOLET = (0.272, 0.226, 0.338)  # the muted violet edge of the folds
 TROUGH = np.array([0x07, 0x06, 0x09]) / 255
+FLAT = (0.24, 0.61, 0.72), 0.17  # where, before the mass, one gleam lies as broad and as even as a rag; and how far about it
 SHAPES = ('lobeL', 'lobeR', 'tipL', 'tipR')  # each a chain of bones out of the mass
 
 
@@ -51,6 +53,17 @@ def shaped(sk, name, p):
     return smooth(0.05, 0.32, out) * smooth(0.36, 0.26, off)
 
 
+def sunk(surf, col):
+    """The broad gleam before the mass (`FLAT`) with a slope in it, wet and round: bright at its rim, going down into the slime toward its midst and its foot."""
+    p, on = surf.pos, surf.mask.astype(np.float32)
+    middle, wide = FLAT
+    here = smooth(wide, 0.7 * wide, np.linalg.norm(p - np.array(middle), axis=-1)) * on
+    reach = 0.016 * surf.stretch()['texels_per_metre']
+    about = gaussian_filter(col.mean(-1) * on, reach) / np.maximum(gaussian_filter(on, reach), 1e-3)
+    foot = smooth(middle[1] + 0.08, middle[1] - 0.08, p[..., 1])
+    return col * (1.0 - here * smooth(0.22, 0.42, about) * (0.30 + 0.28 * foot))[..., None]
+
+
 def paint(surf, kit, skin, mod, sk):
     p, n, on = surf.pos, surf.nrm, surf.mask
     bone = np.array(sk.names)[surf.bone]
@@ -72,5 +85,5 @@ def paint(surf, kit, skin, mod, sk):
     col = mix(col, edged, 0.85 * edge)
     low = smooth(0.35, 0.05, p[..., 1]) * smooth(0.98, 0.6, surf.ao)
     col = mix(col, TROUGH, 0.6 * low)
-    col = col * (0.35 + 0.72 * surf.ao)[..., None]
+    col = sunk(surf, col * (0.35 + 0.72 * surf.ao)[..., None])
     return np.clip(col, 0, 1) * on[..., None], np.zeros(on.shape)

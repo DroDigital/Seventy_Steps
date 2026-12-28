@@ -27,6 +27,11 @@ export function wearSheet(renderer: THREE.WebGLRenderer, material: THREE.ShaderM
   material.uniformsNeedUpdate = true; // (what was drawn last may wear this same material)
 }
 
+/** Has the sheet made of a body that is about and may not be in the picture: the eye has only to turn to it (render/actorViews.ts asks every SHEETS.ahead seconds). */
+export function sendForSheet(renderer: THREE.WebGLRenderer, model: CreatureModel): void {
+  sheetsOf(renderer).ahead(model, 'base');
+}
+
 /** What each colour becomes, as `FIGURE_TINT_GLSL` reads it: red along each of a row of squares, green up them, blue from square to square. */
 export function tintTable(tint: (colour: Rgb) => Rgb): THREE.DataTexture {
   const n = TINT_SIDE;

@@ -4,8 +4,6 @@ The Mi-Go's picture (tools/creatures/wear_retouch.py): its body, its head and it
 
 from __future__ import annotations
 
-import numpy as np
-
 from wear_retouch import ramp
 
 FLESH = (204, 140, 144)  # the pink of its own wings, as light as its legs

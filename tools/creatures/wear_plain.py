@@ -14,9 +14,10 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt
 
 import paint
+import wear_sheet
 from paint_surface import Surface
 from wear_file import morphs_of
-from wear_sheet import TEXTURES, WIDEST, Sheet
+from wear_sheet import WIDEST, Sheet
 
 BUILT = ('being_from_beyond', 'brown_jenkin', 'child_of_yig', 'formless_spawn', 'haunter_of_the_dark', 'rat_swarm', 'shunned_house_entity', 'the_unnamable')
 GRAIN = 1800  # texels to a creature's height, as an original has them on one body
@@ -48,7 +49,7 @@ def plain(name, meta, blob, mod, sk, skins, lods, old):
     for skin in skins:
         rgb, lights[skin] = drawn(mod, sk, lods[0], side, skin)
         texture = f'{name}_painted' + ('' if skin == skins[0] else f'_{skin}')
-        Image.fromarray(rgb).save(os.path.join(TEXTURES, f'{texture}.jpg'), quality=95, subsampling=0, optimize=True)
+        Image.fromarray(rgb).save(os.path.join(wear_sheet.TEXTURES, f'{texture}.jpg'), quality=95, subsampling=0, optimize=True)
         pieces.append({'texture': texture, 'at': [0, 0], 'size': [side, side], **({} if skin == skins[0] else {'skins': [skin]})})
     sheet = Sheet((side, side), pieces)
     for skin, lit in lights.items():

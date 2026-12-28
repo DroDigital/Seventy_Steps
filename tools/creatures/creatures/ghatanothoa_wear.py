@@ -20,6 +20,7 @@ from wear_source import Source
 
 SCAR, WIDE = (0.10, 3.95), (1.85, 1.70)  # metres, across and up: the middle of the place in front where the trunk and the lumps stood, and its half size
 TURN = 72.0  # degrees round to its right from there is the flank whose hide it wears, as dark as what lies about it
+REACH = 0.06  # of its height: how far off the generator's hide may lie (flesh.SAGS lets the skin hang more than half a metre out from where it was made)
 CELL = (2.0, 0.15)  # degrees and metres: the steps in which the skin there is measured
 
 
@@ -82,4 +83,4 @@ def laid(mod, sk):
         alone, under = (trunk, 'trunk') if name == parts.TRUNK else (root, 'root')
         out += wear_relief.limb(limbs, k, alone, flesh.UNDER[under])
     skin = np.concatenate([np.asarray(s.rough.tree.data) for s in out])
-    return as_told(Body(out, mod.HEIGHT), [(skin, -1), (_own(), -2)])
+    return as_told(Body(out, mod.HEIGHT, REACH), [(skin, -1), (_own(), -2)])

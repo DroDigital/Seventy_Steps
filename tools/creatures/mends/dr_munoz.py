@@ -5,6 +5,7 @@ Dr Muñoz's picture (tools/creatures/wear_retouch.py).
 from __future__ import annotations
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 
 from wear_retouch import ramp
 
@@ -21,6 +22,15 @@ def _dr_munoz(p):
     p.light(1.0 + 0.22 * ramp(0.62, 0.40, p.L), rosy * hands)
     glass = p.hue(268, 55) * ramp(0.03, 0.06, p.strength) * head
     p.ab = p.ab * (1.0 - 0.62 * glass[..., None])
+    _behind(p)
+
+
+def _behind(p):
+    """Between his shoulder blades a triangle of the jacket reaches past the end of its cloth in the picture, on to the margin of a scrap of white shirt, and stood a
+    white fleck on his back: about that end the margin, which is no part of him, is of the cloth."""
+    cloth = (p.ball((0.0, 0.660, -0.090), 0.022) > 0.0) & p.laid
+    margin = ~p.laid & (distance_transform_edt(~cloth) < 26.0 * p.L.shape[0] / 2048.0)
+    p.L[margin], p.ab[margin] = np.median(p.L[cloth]), np.median(p.ab[cloth], 0)
 
 
 MENDED = {'dr_munoz': _dr_munoz}

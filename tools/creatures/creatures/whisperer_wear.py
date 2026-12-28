@@ -6,7 +6,8 @@ matter of other originals (whisperer_paint.py `_table`): iron, glass and varnish
 import whisperer_body as made_by
 from wear_bodies import Body, whole
 
+MATCHED = True
+
 
 def laid(mod, sk):
-    mod.MATCHED = True
     return Body([whole(made_by.made())], mod.HEIGHT)

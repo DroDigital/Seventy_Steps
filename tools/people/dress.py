@@ -88,7 +88,7 @@ def main():
     ap.add_argument('--from', dest='source')
     ap.add_argument('--out')
     a = ap.parse_args()
-    wear_sheet.TEXTURES = str(PEOPLE / 'textures')
+    wear_sheet.TEXTURES = str(Path(a.out or PEOPLE) / 'textures')
     os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
     rigs = json.loads((BUILD / 'bind.json').read_text())
     for name in a.people or [n for n in rigs if n in CAST and n != 'investigator']:

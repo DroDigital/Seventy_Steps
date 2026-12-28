@@ -6,7 +6,7 @@
  * frames of its idle, unchanged, at a whole number of the screen's pixels to one of theirs.
  */
 
-import { modelled, paintModel } from '../render/beastStage';
+import { modelled, paintAnew, paintModel } from '../render/beastStage';
 import type { ReviewedArt, ReviewedEntity } from '../render/sprites/reviewed';
 import { whenInSight } from './inSight';
 import { creatureArt } from './loading';
@@ -104,6 +104,7 @@ export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasEleme
     faces.set(kept, face);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.globalCompositeOperation = 'copy'; // (it may have been drawn before, without its pictures)
     ctx.drawImage(face, 0, 0);
     if (!dark) return;
     ctx.globalCompositeOperation = 'source-in';
@@ -113,13 +114,19 @@ export function beastIcon(key: string, size = 40, dark = false): HTMLCanvasEleme
   const drawn = (): void => whenDrawn(() => stamp(faces.get(kept) ?? drawnStill(key, n, dark)));
   if (faces.has(kept)) stamp(faces.get(kept)!);
   else if (!modelled(key)) drawn();
-  else whenInSight(canvas, () => {
-    if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
-    const face = faces.get(kept) ?? Object.assign(document.createElement('canvas'), { width: n, height: n });
-    if (!faces.has(kept) && !paintModel(face.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shape: dark })) return false;
-    stamp(face);
-    return true;
-  });
+  else {
+    const painted = (): boolean => {
+      if (!faces.has(kept) && !modelled(key)) return drawn(), true; // (its model could not be read)
+      const face = faces.get(kept);
+      if (face) return stamp(face), true;
+      const fresh = Object.assign(document.createElement('canvas'), { width: n, height: n });
+      if (!paintModel(fresh.getContext('2d')!, key, n, n, { small: dark ? 'whole' : 'face', shape: dark })) return false;
+      stamp(fresh);
+      void paintAnew()?.then(() => (faces.delete(kept), whenInSight(canvas, painted))); // (a picture of it could not be read: it is shown as it is meanwhile, and not kept)
+      return true;
+    };
+    whenInSight(canvas, painted);
+  }
   return canvas;
 }
 

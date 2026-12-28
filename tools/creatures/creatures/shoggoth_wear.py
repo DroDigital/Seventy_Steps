@@ -13,8 +13,8 @@ from wear_set import by_place
 
 DROPPED = {'base': ...}
 LIT = {'base': lit}
+MATCHED = True  # as shoggoth_boss_wear.py
 
 
 def laid(mod, sk):
-    mod.MATCHED = True  # (as shoggoth_boss_wear.py)
     return by_place(Body([mound(bd)] + tentacles(bd.POD_SPECS), mod.HEIGHT, apart=True), code_made(bd))

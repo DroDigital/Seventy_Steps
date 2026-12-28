@@ -4,13 +4,35 @@ Charles Le Sorcier's picture (tools/creatures/wear_retouch.py).
 
 from __future__ import annotations
 
+import numpy as np
+
 from wear_retouch import ramp
+
+CAVES = ((-0.0222, 0.9080), (0.0145, 0.9075))  # the middles of his eyes, seen from ahead, the body one high (his head is a little turned)
 
 
 def _charles(p):
     """“his hands, long, claw-like, and gnarled, were of such a deathly, marble-like whiteness as I have never elsewhere seen in man” (The Alchemist)."""
     flesh = p.hue(45, 48) * ramp(0.40, 0.55, p.L) * ramp(0.018, 0.035, p.strength)
+    q = p.at[0]
+    face = ramp(0.838, 0.850, q[..., 1]) * ramp(0.010, 0.025, q[..., 2]) * p.hue(48, 60) * ramp(0.10, 0.07, p.strength)  # (not his lips)
     p.dye((214, 217, 220), 0.92, flesh).light(1.10, flesh)
+    p.dye((214, 217, 220), 0.80, face * np.maximum(ramp(0.22, 0.36, p.L), 0.4))  # (and its hollows: marble has grey shadows, his came rust red)
+    _eyes(p)
+
+
+def _eyes(p):
+    """“his eyes, twin caves of abysmal blackness”: he came with two grey eyes in sockets red as a drunkard's, a light in each. Within the lids there is nothing but
+    black, deepest in the middle, and what is about them is the shade of a hollow, not a sore."""
+    q, way = p.at
+    ahead = ramp(0.030, 0.040, q[..., 2]) * ramp(-0.35, 0.0, way[..., 2])
+    for x, y in CAVES:
+        up = q[..., 1] - y
+        far = np.hypot((q[..., 0] - x) / 0.0135, up / np.where(up > 0.0, 0.0085, 0.0095))
+        cave, about = ahead * ramp(1.02, 0.55, far), ahead * ramp(1.70, 1.00, far)
+        p.ab = p.ab * (1.0 - 0.80 * about)[..., None]
+        p.light(0.80, about * (1.0 - cave))
+        p.L = p.L + (0.09 + 0.05 * np.clip(far, 0.0, 1.0) - p.L) * cave
 
 
 MENDED = {'charles_le_sorcier': _charles}

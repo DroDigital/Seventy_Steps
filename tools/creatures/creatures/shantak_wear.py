@@ -12,12 +12,12 @@ from wear_lit import eyeballs
 from wear_retouch import ramp
 
 BALLS = [((0.128, 2.905, 1.452), 0.075), ((-0.115, 2.902, 1.462), 0.075)]
-_near = eyeballs(BALLS, 0.75)
+_near = eyeballs(BALLS, 1.0)
 
 
 def _caught(rgb, pos, way):
     """The glint alone, not the dark ball about it."""
-    return _near(rgb, pos, way) * ramp(0.35, 0.60, rgb @ np.array([0.299, 0.587, 0.114]))
+    return _near(rgb, pos, way) * ramp(0.20, 0.42, rgb @ np.array([0.299, 0.587, 0.114]))
 
 
 DROPPED = {'base': ...}

@@ -10,6 +10,7 @@ from wear_retouch import ramp
 
 HOARY = (186, 183, 172)  # an old man's grey, a little warm
 WEED = (104, 116, 84)
+LOCKS = (170, 170, 156)  # the two as they are seen together on the locks over his head
 
 
 def _along(p, values, round_, down):
@@ -41,8 +42,16 @@ def _lock(p):
 
 
 def _nodens(p):
-    """“the grey and awful form of primal Nodens”: the blue that lies in the shades of him half taken out, for a grey man; all else as it came."""
+    """“the grey and awful form of primal Nodens”: the blue that lies in the shades of him half taken out, for a grey man; and the hair and
+    beard that were carved on his skull, blue stone beside the “weedy locks” laid over it, brought most of the way to their hoary grey."""
     p.ab[..., 1] = np.where(p.ab[..., 1] < 0.004, 0.004 + 0.45 * (p.ab[..., 1] - 0.004), p.ab[..., 1])
+    q = p.at[0]
+    x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]
+    crown = ramp(0.968, 0.978, y)
+    sides = ramp(0.922, 0.932, y) * np.maximum(ramp(0.040, 0.030, z), ramp(0.034, 0.044, x))
+    nape = ramp(0.880, 0.892, y) * ramp(-0.018, -0.030, z)
+    beard = ramp(0.893, 0.883, y) * ramp(0.804, 0.812, y) * ramp(0.022, 0.034, z) * ramp(0.060, 0.050, x)
+    p.dye(LOCKS, 0.70, np.maximum.reduce([crown, sides, nape, beard]))
 
 
 MENDED = {'nodens': _nodens, 'nodens_lock': _lock}

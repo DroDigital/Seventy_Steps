@@ -1,0 +1,43 @@
+"""
+Shub-Niggurath's pictures (tools/creatures/wear_retouch.py): the storm of hair, her horns, legs, ropes and muzzles, each made alone. “The Black Goat of the
+Woods with a Thousand Young”: the generator took black at its word, and by the moon she was a hole in the sky. No lantern reaches past her knees, so
+what her hair is like has to be in the picture: the light that was painted on it is made stronger and its folds stay black.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+BURNT = (124, 103, 88)  # black with brown in it, as wet bark and burnt hair have; the five came grey, olive and blue
+BRIGHT = 0.60  # past this a gleam is not made stronger still
+
+
+def _lit(p, middle, to, by):
+    """What is as light as `middle` made as light as `to`, and what differs from it `by` times as different."""
+    lit = to + (p.L - middle) * by
+    p.L = np.maximum(np.where(lit > BRIGHT, BRIGHT + (lit - BRIGHT) * 0.45, lit), 0.6 * p.L)
+    return p
+
+
+def _hair(p):
+    _lit(p, 0.18, 0.31, 2.1).dye(BURNT, 0.55)
+
+
+def _horn(p):
+    _lit(p, 0.21, 0.32, 1.7).dye(BURNT, 0.40)
+
+
+def _leg(p):
+    _lit(p, 0.18, 0.30, 1.8).dye(BURNT, 0.50)
+
+
+def _rope(p):
+    """Wet: the gleams on it are the brightest she has."""
+    _lit(p, 0.13, 0.25, 2.1).dye(BURNT, 0.55)
+
+
+def _mouth(p):
+    _lit(p, 0.22, 0.32, 1.5).dye(BURNT, 0.30)
+
+
+MENDED = {'shub_niggurath': _hair, 'shub_niggurath_horn': _horn, 'shub_niggurath_leg': _leg, 'shub_niggurath_rope': _rope, 'shub_niggurath_mouth': _mouth}

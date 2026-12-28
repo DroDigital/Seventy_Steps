@@ -31,7 +31,7 @@ from scipy.spatial import cKDTree  # noqa: E402
 
 import mesh_ops  # noqa: E402
 import s7m  # noqa: E402
-from repaint import MODELS, rehashed  # noqa: E402
+from repaint import MODELS, rehashed, unmeasured  # noqa: E402
 
 MOST = 1.1  # a farther level takes no more of the page than this many times the first (tests/modelFarPages.test.ts)
 OWN = 0.8  # so much of a far shell's points nearest one shell of the first level: it is that shell, and read from no other
@@ -172,7 +172,8 @@ def main():
             print(f'{name}: of the page {" ".join(f"{v:.2f}" for v in before)} -> {" ".join(f"{v:.2f}" for v in after)}; {len(was)} -> {len(now)} bytes', flush=True)
             if not a.dry:
                 open(os.path.join(MODELS, f'{name}.s7m'), 'wb').write(now)
-                rehashed(name, was, now)
+                if not rehashed(name, was, now):
+                    raise SystemExit(unmeasured(name))
 
 
 if __name__ == '__main__':

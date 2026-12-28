@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import type { CreatureModel, ModelSheet } from './modelFormat';
+import { morphTurn } from './modelMorphs';
 import { pictureAt } from './pictures';
 
 /** How much a renderer keeps of them: texels on the graphics card at once (four bytes each, and a third over for the smaller copies), the seconds since it was last worn under which a sheet is kept however short room is, and how many are made at a time. */
@@ -18,6 +19,8 @@ export const SHEETS = {
   game: { texels: 20 * 2048 * 2048, rest: 30, atOnce: Infinity } as Room, // (447 MB. What lives about one place of the world wears 169 MB of them in the middle, 347 in nineteen places of twenty, 568 at the most, all of which it keeps)
   menus: { texels: 6 * 2048 * 2048, rest: 1, atOnce: 2 } as Room, // (one creature or person on a page, and a list of faces drawn one after another)
   share: 2048 * 512, // texels handed to the graphics card a frame, while there is a game to be seen
+  ahead: 0.5, // the seconds between two askings for what is about and not to be seen (shorter than any veil, so that a loading waits for all there is where it ends),
+  about: 45, // and how near the investigator, in metres, a person has theirs made whichever way the eye looks
   patience: 6, // the seconds a loading waits for them at the most
   fresh: 4, // the seconds one that has just been made is kept for the body it was made for, however short room is
   again: 5, // the seconds after which one whose pictures could not be read is asked for again, and twice as many each time after,
@@ -37,6 +40,12 @@ export function sheetSkin(sheet: ModelSheet, skins: readonly string[], skin: str
     const theirs = parts(s);
     return theirs.length === mine.length && theirs.every((p, i) => p === mine[i]);
   }) ?? skin;
+}
+
+/** The skins `model` wears in `skin`, each a sheet of its own: that skin, and the page one of its morphs turns it to (render/models/modelMorphs.ts). */
+export function skinsWorn(model: CreatureModel, skin: string): string[] {
+  const turn = morphTurn(model);
+  return [sheetSkin(model.sheet!, Object.keys(model.skins), skin), ...(turn ? [model.pages[turn.page].name] : [])];
 }
 
 interface Copy { from: THREE.Texture; region: THREE.Box2; to: THREE.Vector2; last?: ImageBitmap }
@@ -110,8 +119,10 @@ glowPass.scene.add(glowQuad);
 
 /** The sheets one graphics card holds. */
 export class SheetStore {
-  /** Whether a body drawn since this was last put to false had to do without its sheet: a picture that is drawn once is then drawn again. */
+  /** Whether a body drawn since `reckon` had to do without its sheet, which is being made: a picture that is drawn once is then drawn again. */
   lacking = false;
+  /** When a sheet is asked for again that a body drawn since then had to do without because a picture of it could not be read. */
+  due = Infinity;
   /** While a body is drawn for its outline alone, in which nothing of a picture is seen: none is asked for. */
   outline = false;
   private readonly kept = new Map<string, Kept>();
@@ -130,13 +141,33 @@ export class SheetStore {
       k.fresh = false;
       return k.target!.texture;
     }
-    if (!this.outline && k?.stands !== 'none') this.lacking = true;
+    if (this.outline) return null;
+    if (k?.stands === 'none') this.due = Math.min(this.due, k.again);
+    else this.lacking = true;
     return null;
   }
 
-  /** Has the sheet of a body made that is not to be seen yet, but may be at any moment; and holds it, asked each frame. */
+  /** Before a picture that is drawn once: what it has to do without is told from here on. */
+  reckon(): void {
+    [this.lacking, this.due] = [false, Infinity];
+  }
+
+  /** Whether anything drawn since `reckon` had to do without a sheet that is still to come. */
+  get bare(): boolean {
+    return this.lacking || this.due < Infinity;
+  }
+
+  /** When what was drawn since `reckon` can be drawn anew in the whole of its pictures; null where it was, or has none to wait for. */
+  anew(): Promise<void> | null {
+    if (this.lacking) return this.settled();
+    const { due } = this;
+    return due < Infinity ? new Promise((done) => setTimeout(done, Math.max(0, due - performance.now()))) : null;
+  }
+
+  /** Has the sheets made of a body that is not to be seen yet, but may be at any moment; and holds them, asked every SHEETS.ahead seconds. */
   ahead(model: CreatureModel, skin: string): void {
-    if (this.room.atOnce === Infinity) this.asked(model, skin); // (a page of the menus' shows what it shows)
+    if (!model.sheet || this.room.atOnce < Infinity) return; // (a page of the menus' shows what it shows)
+    for (const worn of skinsWorn(model, skin)) this.asked(model, worn);
   }
 
   private asked(model: CreatureModel, skin: string): Kept | undefined {
