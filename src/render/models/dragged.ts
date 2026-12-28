@@ -30,15 +30,15 @@ export interface Dragged {
   by: Float32Array; // ...and with all that bears it
   own: Float32Array; // which way it was asked to lie, from the way its body faces...
   free: Float32Array; // ...how far it was let go for that, 0 to 1...
-  most: Float32Array; // ...and how far from there its end might be left, metres
+  held: Float32Array; // ...and how much the ground had hold of it, 0 to 1
   out: Float32Array; // how far round it is let out of a fold too tight for it, radians
 }
 
 export function draggedOf(model: CreatureModel, { bones, lifts }: MotionTrail, limp: boolean): Dragged {
   const { on, up, dir, long, over } = lyingOf(model, bones);
   const n = on.length;
-  const [x, z, bent, goes, by, own, free, most, out] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new Float32Array(n));
-  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, most, out };
+  const [x, z, bent, goes, by, own, free, held, out] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new Float32Array(n));
+  return { on, up, dir, long, over, tall: model.height, lifts: (lifts ?? DRAGS.lifts) * model.height, limp, x, z, bent, goes, by, own, free, held, out };
 }
 
 const TURN = Math.PI * 2;
@@ -97,7 +97,7 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
     d.by[i] = borne;
     d.own[i] = own;
     d.free[i] = 0;
-    d.most[i] = 0;
+    d.held[i] = 0;
     d.out[i] = 0;
     return 0;
   }
@@ -106,9 +106,8 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
   d.free[i] = Math.max(lashes, d.free[i] * Math.exp(-dt / DRAGS.again));
   d.own[i] = own;
   const holds = lies * (1 - d.free[i]);
-  const gives = DRAGS.gives * reach * holds;
-  d.most[i] += (gives - d.most[i]) * (1 - Math.exp(-dt / (gives > d.most[i] ? DRAGS.takes : DRAGS.lets)));
-  const most = d.most[i];
+  d.held[i] += (holds - d.held[i]) * (1 - Math.exp(-dt / (holds > d.held[i] ? DRAGS.takes : DRAGS.lets)));
+  const most = DRAGS.gives * reach * d.held[i]; // (how far its end may be left behind, metres)
   // it creeps the faster the further it is pulled: hardly at all at first, and as fast as it is drawn once it is at its end
   const pulled = most > 1e-5 ? far / most : 0;
   const creeps = (4 * DRAGS.creeps * d.tall * scale * dt) / Math.max(1e-5, most);
@@ -127,13 +126,14 @@ export function dragged(d: Dragged, i: number, asked: Turn, now: Turn, on: Turn,
   const fades = Math.exp(-DRAGS.follows * dt);
   d.bent[i] = by + (astray + run) * fades;
   d.goes[i] = (d.goes[i] - DRAGS.follows * run) * fades;
-  let heading = to + d.bent[i] + wrap(drawn - to) * (1 - Math.min(1, most / (DRAGS.gives * reach))); // (and in the air it swings)
+  let heading = to + d.bent[i] + wrap(drawn - to) * (1 - d.held[i]); // (and in the air it swings)
   // what bears it may have been drawn round and it not: what lies there folded back too far for that is let out (the less, the nearer it is to straight back: it is not thrown over)
   const back = wrap(heading - rests);
   const past = Math.abs(back) - folds;
   const out = past > 0 && asked === now ? -Math.sign(back) * past * lies * smooth(Math.PI - Math.abs(back)) : 0; // (what hangs loose has its own end to that: modelPose.ts)
   d.out[i] += (out - d.out[i]) * (1 - Math.exp(-dt / DRAGS.opens));
   heading += d.out[i];
+  heading = drawn + wrap(heading - drawn) * smooth(flat / DRAGS.steep[0]); // (what is flung up on its end lies no way, and would only be spun about itself)
   d.by[i] = wrap(heading - to + borne);
   return wrap(heading - drawn);
 }
