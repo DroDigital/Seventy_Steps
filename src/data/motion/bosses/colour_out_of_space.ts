@@ -16,19 +16,15 @@ const flares = (deg: number, when: When): readonly MotionStroke[] => [
   { ...when, bones: /^lick[6789][abc]$/, turn: [0, 0, deg], side: 'own' },
 ];
 
-/** The column bends, and its licks with it, on both sides of it: they hang from its foot, and would stand where they were. */
+/** The column bends, and its licks and its arms, that hang from its foot, go along beside it. */
 const bends = (x: number, z: number, when: When = {}): readonly MotionStroke[] => [
   { late: 0.04, ...when, bones: /^s[0-4]$/, turn: [x, 0, z] },
-  { late: 0.06, ...when, bones: /^lick\d[abc]$/, turn: [1.5 * x, 0, 1.5 * z] },
-  { late: 0.06, ...when, bones: /^lick[0-46-9][abc]$/, turn: [1.5 * x, 0, 1.5 * z], side: 'far' },
 ];
 
 /** It winds: the foot of it goes one way and the head of it the other, and then about. */
 const winds = (z: number, when: When): readonly MotionStroke[] => [
   { ...when, bones: /^s[01]$/, turn: [0, 0, z], side: 'own' },
   { ...when, bones: /^s[2-4]$/, turn: [0, 0, -1.2 * z], side: 'own' },
-  { ...when, bones: /^lick\d[a]$/, turn: [0, 0, 1.8 * z], side: 'own' },
-  { ...when, bones: /^lick\d[bc]$/, turn: [0, 0, -1.8 * z], side: 'own' },
 ];
 
 /** Both arms of it at once, that are not arms: `up` from where they lie, and `on` ahead of it. */
@@ -47,9 +43,10 @@ const seethes = (far: number, pace: number): Motion['waves'] => [
 
 export const MOTION: Motion = {
   ...HANGING,
-  rig: { hips: 'whorl', limbs: /^arm[LR][abc]$/ },
+  rig: { hips: 'whorl', trunk: ['s0', 's1', 's2', 's3', 's4'], beside: /^(lick\d|arm[LR])[abc]$/, limbs: /^arm[LR][abc]$/, follows: 0.07 },
   lean: { start: 0.8, pace: 10, most: 17 },
-  hover: { far: 0.014, up: 0.014, every: 4.4 },
+  hover: { far: 0.014, up: 0.014, every: 4.4, lift: 0.03 },
+  borne: { high: 0.012, clear: 0.03 }, // (it glides, for it is light and no thing: it does not stand on the ground, nor scrape over it)
   waves: seethes(1, 1),
   adds: {
     colour_well: [ // it goes down to the ground and presses on it, and what it calls comes up with it

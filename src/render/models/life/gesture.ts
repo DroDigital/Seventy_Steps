@@ -56,15 +56,18 @@ function far(spec: MotionStroke, u: number): number {
   return spec.beats ? Math.min(1, env * 1.15) * Math.sin(2 * Math.PI * spec.beats * u) : env;
 }
 
+/** The same of one that goes round with a loop, and neither begins nor ends: as far as it goes all the way, or so many whole sways to a round. */
+const round = ({ beats }: MotionStroke, u: number): number => (beats ? Math.sin(2 * Math.PI * beats * u) : 1);
+
 /** Lays a gesture as it is `t` through its time, `much` of it; what it moves the hips by goes into `move`. Says when the last of it is over. */
-function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: number, lay: Lay, move: Float32Array): number {
+function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: number, lay: Lay, move: Float32Array, goes = far): number {
   let last = 1;
   for (const { spec, joints } of strokes) {
     const [from, to] = [spec.from ?? 0, spec.to ?? 1];
     const whose = spec.side ?? 'struck';
     const over = Math.max(1e-3, to - from);
     if (spec.move) {
-      const k = far(spec, (t - from) / over) * much * tall;
+      const k = goes(spec, (t - from) / over) * much * tall;
       move[0] += spec.move[0] * k * (whose === 'struck' ? side : whose === 'far' ? -side : 1);
       move[1] += spec.move[1] * k;
       move[2] += spec.move[2] * k;
@@ -72,7 +75,7 @@ function layGesture({ strokes, tall }: Gesture, t: number, side: 1 | -1, much: n
     for (const j of joints) {
       last = Math.max(last, to + j.behind);
       if ((whose === 'struck' || whose === 'far') && j.side !== 0 && (whose === 'far') !== (j.side !== side)) continue;
-      const k = far(spec, (t - from - j.behind) / over) * much * DEG;
+      const k = goes(spec, (t - from - j.behind) / over) * much * DEG;
       if (!k) continue;
       const about = whose === 'own' ? 1 : whose === 'pair' ? (j.side < 0 ? -1 : 1) : side; // (said for its left: the other way about on its right)
       const o = j.bone * 3;
@@ -93,19 +96,19 @@ export function layActed(acts: Acted[], lay: Lay, move: Float32Array, dt: number
   }
 }
 
-/** What is laid over a clip: from which of its frames to which. */
-export interface Added { from: number; to: number; gesture: Gesture }
+/** What is laid over a clip: from which of its frames to which, or round with it. */
+export interface Added { from: number; to: number; round: boolean; gesture: Gesture }
 export type Adds = ReadonlyMap<string, readonly Added[]>;
 
 export const addsOf = (model: CreatureModel, adds: Readonly<Record<string, readonly MotionAdd[]>>): Adds =>
-  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, does }) => ({ from, to, gesture: gestureOf(model, does, 1) }))]));
+  new Map(Object.entries(adds).map(([clip, list]) => [clip, list.map(({ from, to, round: rounds, does }) => ({ from, to, round: !!rounds, gesture: gestureOf(model, does, 1) }))]));
 
 /** Lays what `clip` is given at its frame `f`, `amount` of it. */
 export function layAdds(adds: Adds, clip: ModelClip, f: number, amount: number, lay: Lay, move: Float32Array): void {
   const list = adds.get(clip.name) ?? adds.get(clipBase(clip.name));
   if (!list || amount <= 0) return;
-  for (const { from, to, gesture } of list) {
-    layGesture(gesture, (f - from) / (to - from), 1, amount, lay, move);
-    if (clip.loop) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, amount, lay, move); // (what comes late at a loop's end goes on into its next round)
+  for (const { from, to, round: rounds, gesture } of list) {
+    layGesture(gesture, (f - from) / (to - from), 1, amount, lay, move, rounds ? round : far);
+    if (clip.loop && !rounds) layGesture(gesture, (f + clip.frames - from) / (to - from), 1, amount, lay, move); // (what comes late at a loop's end goes on into its next round)
   }
 }

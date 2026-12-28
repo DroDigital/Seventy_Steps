@@ -1,8 +1,9 @@
 /**
- * Only partly material, and borne on a wind of its own: it hangs with its toes trailing, swells and draws in like a sac, lies over into its
- * way, and never quite stands. It has no eyes, and never seems to look. Its body is one lump of jelly that rolls, heaves and is wrung as a
- * whole (its trunk's bones have the skin between them everywhere alike); its five toes are what shows whether it is lifted or let down.
- * How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
+ * Only partly material, and borne on a wind of its own: as it goes or comes about it is in the air, lying over into its way with its toes
+ * hanging after it; it is let down on them one after another where it means to stand, and heaves on them there. It swells and draws in like
+ * a sac, has no eyes, and never seems to look. Its body is one lump of jelly that rolls, heaves and is wrung as a whole (its trunk's bones
+ * have the skin between them everywhere alike). Its five toes go their own way (render/models/life/toes.ts): nothing here moves them but
+ * its death. How it carries itself, and takes a wound (docs/BOSS_MOTION.md).
  */
 
 import { HANGING } from '../motionKinds';
@@ -10,7 +11,7 @@ import type { Motion, MotionStroke } from '../motionTypes';
 
 type When = Omit<MotionStroke, 'bones' | 'turn' | 'side' | 'move'>;
 
-/** The ring of the soles of its toes, all at once, lifted and spread by `deg` (they never hang: they are discs, and would come out of the toes they lie in). */
+/** The ring of its toes, all at once, lifted and spread by `deg`. */
 const toes = (deg: number, when: When = {}): readonly MotionStroke[] => [
   { ...when, bones: /^pad0$/, turn: [-deg, 0, 0], side: 'own' },
   { ...when, bones: /^pad[14]$/, turn: [-0.3 * deg, 0, 0.95 * deg], side: 'pair' },
@@ -21,19 +22,19 @@ export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'base', trunk: ['core', 'mid', 'crown'], limbs: /^pod[LR]\d_\d$/ },
   hover: { far: 0.018, up: 0.014, every: 4.6 },
+  borne: { high: 0.075, heaves: 1, toes: /^pad\d$/, lands: /^polyp_stamp$/, stays: /^v_hub$/ }, // ("its five circular toe-pads drop hard onto the stone")
+  toes: { bones: /^pad\d$/, under: 0.04, over: 0.135, round: 27 },
   slips: 0.5, // (carried aside whole: thrown about in it as a legged thing is, it was tossed to and fro in a tenth of a second)
   lean: { start: 1.1, pace: 11, most: 18 },
   drive: { back: 0.05, down: 0, pitch: 8, twist: 0 },
   waves: [
     { bones: /^(base|core|mid)$/, deg: 2.8, every: 5, late: 0.19 },
-    { bones: /^pad\d$/, deg: 5, every: 2.9, late: 0, axes: [0.5, 1], still: 0.3 },
     { bones: /^pod[LR]\d_\d$/, deg: 6, every: 3.4, late: 0.18, deeper: 1.18, still: 0.2 },
     { bones: /^siphon$/, deg: 6, every: 3, late: 0 },
   ],
-  swells: [{ bones: /^(base|core|mid|siphon|pad\d)$/, much: 0.07, every: 3.6, late: 0.14 }],
+  swells: [{ bones: /^(base|core|mid|siphon)$/, much: 0.07, every: 3.6, late: 0.14 }],
   soft: [
     { bones: /^(mid|siphon)$/, hz: 1.7, damp: 0.32, share: 0.3, most: 9 },
-    { bones: /^pad\d$/, hz: 1.9, damp: 0.26, share: 0.3, most: 9 },
     { bones: /^pod[LR]\d_\d$/, hz: 2, damp: 0.28, share: 0.4, most: 18 },
   ],
   casts: {
@@ -63,49 +64,42 @@ export const MOTION: Motion = {
   adds: {
     // Its wind lifts it as it is drawn in, and throws it back when it is let go.
     polyp_gust: [
-      { from: 4, to: 36, does: toes(4) },
       { from: 48, to: 78, does: [
         { bones: /^base$/, turn: [-9, 0, 0], move: [0, 0.03, -0.055], hold: 0.12 },
         { bones: /^(core|mid)$/, turn: [-5, 0, 7], beats: 1, late: 0.08 },
-        ...toes(7, { beats: 1.5 }),
       ] },
     ],
     // It feels about before it has him, and then hauls, twice, with the whole of its weight.
     polyp_snare: [
-      { from: 2, to: 32, does: [{ bones: /^base$/, turn: [-4, 12, 0], beats: 1 }, ...toes(4)] },
+      { from: 2, to: 32, does: [{ bones: /^base$/, turn: [-4, 12, 0], beats: 1 }] },
       { from: 44, to: 80, does: [
         { bones: /^base$/, turn: [-10, 0, 0], move: [0, 0.015, -0.055], hold: 0.35 },
         { bones: /^(core|mid)$/, turn: [-4, 7, 5], beats: 2, late: 0.05 },
         { bones: /^pod[LR]\d_\d$/, turn: [0, -7, 5], side: 'pair', beats: 2, late: 0.07 },
-        ...toes(6, { hold: 0.4 }),
       ] },
     ],
     // Its body is flung round after its limbs, and its toes out with it.
     polyp_flail: [
-      { from: 0, to: 24, does: [{ bones: /^base$/, turn: [-3, -8, 7], move: [-0.035, 0.02, -0.02] }, ...toes(4)] },
+      { from: 0, to: 24, does: [{ bones: /^base$/, turn: [-3, -8, 7], move: [-0.035, 0.02, -0.02] }] },
     ],
     polyp_flail_2: [
       { from: 24, to: 52, does: [
         { bones: /^base$/, turn: [0, -15, 9], move: [-0.03, 0.02, 0], hold: 0.1 },
         { bones: /^(core|mid)$/, turn: [3, 0, -6], beats: 1, late: 0.08 },
-        ...toes(7, { beats: 1 }),
       ] },
     ],
     // Its toes close under it as it goes up; it comes down on them flat, and is thrown up off them again a little.
     polyp_stamp: [
-      { from: 1, to: 21, does: [{ bones: /^base$/, turn: [0, 0, 0], move: [0, 0.04, 0], hold: 0.4 }, ...toes(5)] },
+      { from: 1, to: 21, does: [{ bones: /^base$/, turn: [0, 0, 0], move: [0, 0.04, 0], hold: 0.4 }] },
       { from: 27, to: 59, does: [
         { bones: /^base$/, turn: [-3, 0, 0], move: [0, 0.04, -0.01], from: 0.12, to: 0.75, hold: 0.1 },
         { bones: /^(core|mid)$/, turn: [4, 0, 5], beats: 1.5, late: 0.06 },
-        ...toes(8, { to: 0.4, hold: 0.2 }),
-        ...toes(4, { from: 0.2, to: 0.85, hold: 0.1 }),
       ] },
     ],
     stagger: [
       { from: 0, to: 34, does: [
         { bones: /^base$/, turn: [-8, 16, 13], move: [0.03, 0.025, -0.05], hold: 0.1 },
         { bones: /^(core|mid)$/, turn: [4, 0, -5], beats: 1.5, late: 0.08 },
-        ...toes(3, { beats: 1.5 }),
       ] },
     ],
     // The wind goes out of it: it shudders, turns about as it comes down, and lies over on its spread toes.
@@ -120,26 +114,23 @@ export const MOTION: Motion = {
   },
   hurt: { // only partly matter: struck in the mass it is blown away on the blow, squashed low, rings like jelly and rights itself; where a limb is cut it is jerked up off its toes, over on that side and round
     guard: 0, pain: 0.6, give: 1.5, draws: 1.2, knock: { far: 0.095, hz: 0.75, damp: 0.42, tilt: 6, drop: 0.012, spin: 27 },
-    dent: { bones: /^(base|core|mid|siphon|pad\d)$/, push: 0.055, girth: 0.26, reach: 0.45, speed: 2, hz: 1.5, damp: 0.16 },
+    dent: { bones: /^(base|core|mid|siphon)$/, push: 0.055, girth: 0.26, reach: 0.45, speed: 2, hz: 1.5, damp: 0.16 },
     shy: [{ bones: /^pod[LR]\d_\d$/, deg: 19, reach: 0.5 }],
     own: [
       { not: /^limb$/, over: 1.7, does: [
         { bones: /^(base|core|mid)$/, turn: [-4, 9, 6], beats: 2, late: 0.07, hold: 0.1 },
         { bones: /^siphon$/, turn: [14, 0, 9], beats: 3 },
-        ...toes(8, { to: 0.35, hold: 0.2 }),
-        ...toes(4, { from: 0.25, beats: 2 }),
       ] },
       { at: /^limb$/, over: 1.35, does: [
         { bones: /^base$/, turn: [0, 0, -2], move: [0, 0.05, 0], hold: 0.2, to: 0.3 },
         { bones: /^base$/, turn: [0, 5, -9], move: [0.02, 0.055, 0], hold: 0.25, to: 0.72 },
         { bones: /^(core|mid)$/, turn: [1, 0, -3], hold: 0.2, from: 0.04, to: 0.8 },
         { bones: /^base$/, turn: [0, 4, -7], beats: 2.5, from: 0.12 },
-        ...toes(5, { hold: 0.3, from: 0.03, to: 0.8 }),
       ] },
     ],
   },
-  habits: [ // Its wind lifts it, and lets it down; it pipes; it turns about; its toes feel for the ground.
-    { every: [1.2, 3], over: 2.7, does: [{ bones: /^base$/, turn: [-3, 0, 4], move: [0, 0.055, 0], hold: 0.25 }, ...toes(5, { hold: 0.25, from: 0.05 })] },
+  habits: [ // Its wind draws it up on its toes, and lets it down; it pipes; it turns about.
+    { every: [1.2, 3], over: 2.7, does: [{ bones: /^base$/, turn: [-3, 0, 4], move: [0, 0.026, 0], hold: 0.25 }] },
     { every: [2.5, 5.5], over: 1.4, does: [{ bones: /^siphon$/, turn: [17, 9, 0], beats: 2.5 }, { bones: /^mid$/, turn: [-7, 0, 0], hold: 0.3 }] },
     { every: [3.5, 7], over: 2.4, does: [{ bones: /^(base|core|mid)$/, turn: [0, 10, 5], beats: 1, late: 0.08 }] },
   ],

@@ -252,6 +252,8 @@ export const CASTS = {
   sinks: 0.09, // how far its hips go up and down with that, shares of the height for each radian of it
   lasts: { throw: 9, call: 16, stamp: 7, pass: 6, cry: 14, stare: 14 } as Readonly<Partial<Record<CastKind, number>>>, // how long at the least a body is about a thing that is over in a frame
   settles: 14, // and how long before its clip is over it is done with it at the latest
+  coils: 5, // of one that holds what it has gathered for the blow that comes of it (`MotionCasts.coils`): how long before its clip is over it has all of it
+  drops: 0.16, // and the seconds in which it lets go of that if another thing comes
   beats: { draw: 27, storm: 30 } as Readonly<Partial<Record<CastKind, number>>>, // how long one heave of it takes: as many as there is time for
   steps: { // the foot that goes with it: when (of the time before it goes off; 1: to come down as it does), how far out (of the height; none: it is stamped where it stands), how high (of the leg), and until when (as a pose's `at`)
     throw: { at: 0.6, ahead: 0.125, high: 0.09, until: 2.4 },

@@ -9,6 +9,7 @@ export const MOTION: Motion = {
   rig: { hips: 'sp0', trunk: ['sp1', 'sp2', 'sp3', 'sp4', 'sp5'], neck: ['sp6'], head: 'sp7' },
   steps: null,
   hover: { far: 0.004, up: 0.007, every: 6 },
+  darts: true, // (there are no feet under the cloth to gather for a spring: he is only no longer there)
   gaze: { chest: 0.3, yaw: 34, up: 6, down: 16, hz: 0.55 },
   waves: [
     { bones: /^sp[1-6]$/, deg: 0.8, every: 7, late: 0.1 },

@@ -38,6 +38,8 @@ export interface Rig {
   hands: readonly Leg[]; // the arms whose hands it sets on the ground at times
   base: number; // what one with no legs creeps on (-1: none)
   limbs: RegExp | null; // what of it is a limb, and neither an arm nor a leg
+  hung: readonly number[] | null; // of one whose hips are its chest too: what hangs from them (column.ts); null: it is no such body
+  follows: number; // seconds each bone of its trunk, or of that, comes after the one before it (0: all at once)
 }
 
 const ABREAST = 0.09; // of the height: how far from being across from each other the feet of a pair may stand at rest
@@ -136,5 +138,8 @@ function made(model: CreatureModel, motion: Motion): Rig {
     const [shoulder, upper, fore, hand] = a.bones.map((b) => bone(b, a.side));
     return { shoulder, upper, fore, hand, side: a.side, swing: a.swing ?? 1 };
   }).filter((a) => a.upper >= 0 && a.fore >= 0 && a.hand >= 0);
-  return { hips, trunk, chest, head, crown, arms, legs, hands: limbsOf(rig.hands ?? [], true), base: bone(rig.base), limbs: rig.limbs ?? null };
+  return {
+    hips, trunk, chest, head, crown, arms, legs, hands: limbsOf(rig.hands ?? [], true), base: bone(rig.base), limbs: rig.limbs ?? null,
+    hung: rig.hung?.map((b) => bone(b)).filter((b) => b >= 0) ?? null, follows: rig.follows ?? 0,
+  };
 }

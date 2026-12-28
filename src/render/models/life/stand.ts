@@ -115,6 +115,24 @@ export function writeLocal(model: CreatureModel, pose: Pose, stand: Stand, i: nu
   for (let c = 0; c < 4; c++) pose.rot[r + c] *= n;
 }
 
+/** Bone `i`'s own place and turn from its parent's, as `stand` has them now, into its pose. */
+export function putBone(model: CreatureModel, pose: Pose, stand: Stand, i: number): void {
+  writeLocal(model, pose, stand, i);
+  const { q, p } = stand;
+  const { at, parent } = model.bones[i];
+  if (parent < 0) {
+    for (let c = 0; c < 3; c++) pose.pos[i * 3 + c] = p[i * 3 + c] - at[c];
+    return;
+  }
+  const from = model.bones[parent].at;
+  const [x, y, z] = [p[i * 3] - p[parent * 3], p[i * 3 + 1] - p[parent * 3 + 1], p[i * 3 + 2] - p[parent * 3 + 2]];
+  const [qx, qy, qz, qw] = [-q[parent * 4], -q[parent * 4 + 1], -q[parent * 4 + 2], q[parent * 4 + 3]];
+  const [cx, cy, cz] = [qy * z - qz * y, qz * x - qx * z, qx * y - qy * x];
+  pose.pos[i * 3] = x + 2 * (qw * cx + qy * cz - qz * cy) - at[0] + from[0];
+  pose.pos[i * 3 + 1] = y + 2 * (qw * cy + qz * cx - qx * cz) - at[1] + from[1];
+  pose.pos[i * 3 + 2] = z + 2 * (qw * cz + qx * cy - qy * cx) - at[2] + from[2];
+}
+
 /** Moves bone `b` of `pose` by (x, y, z), metres about the body's axes. */
 export function carryBone(model: CreatureModel, pose: Pose, stand: Stand, b: number, x: number, y: number, z: number): void {
   const up = model.bones[b].parent * 4;

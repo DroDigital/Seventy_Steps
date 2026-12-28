@@ -4,7 +4,9 @@
  * What kind of a one it is and when it goes off the simulation says (data/motion/casts.ts); how a body goes with it is a few poses of
  * its trunk in the blow's own time (castPoses.ts), gone through without a stop: the hips first, the trunk after them, the head and the
  * idle arm last. From moment to moment a clip is lent only what it is not doing of that itself; and a foot steps out into a throw, back
- * to haul, or down in a stamp, where the clip leaves it standing. Pure numbers, no Three.js.
+ * to haul, or down in a stamp, where the clip leaves it standing. One that runs straight into a blow of its own (a breath drawn in, and
+ * burst out again) is not let go of between the two: it holds what it has gathered, and the blow is let go out of that (`Coil`,
+ * 2026-12-28). Pure numbers, no Three.js.
  */
 
 import { CAST_POSES } from '../../../data/motion/castPoses';
@@ -30,9 +32,10 @@ const OWN = ['ahead', 'up', 'aside', 'lean', 'turn', 'tilt', 'nod', 'cock'] as c
 type Own = (typeof OWN)[number];
 const CHANNELS = [...OWN, 'raise', 'off', 'reach', 'swell', 'shake'] as const;
 type Channel = (typeof CHANNELS)[number];
+const AT = Object.fromEntries(CHANNELS.map((c, i) => [c, i])) as Readonly<Record<Channel, number>>;
 
-/** One channel's keys, in the clip's frames, and how fast it goes at each. */
-interface Track { at: readonly number[]; is: readonly number[]; goes: readonly number[] }
+/** One channel's keys, in the clip's frames, and how fast it goes at each; `kept`: it stays where the last of them has it. */
+interface Track { at: readonly number[]; is: readonly number[]; goes: readonly number[]; kept: boolean }
 
 /** How a clip's own body goes in it: off its first frame, every other one, shares of the height and degrees about the body's own axes. */
 interface Body {
@@ -52,14 +55,25 @@ interface Course {
   side: 1 | -1 | 0; // which way the trunk goes with it: the clip's own way, where it has one
 }
 
-/** The casting under way: which, how far, and whether its step is taken. */
+/** What a cast has gathered, and holds until the blow it runs into strikes. */
+interface Coil {
+  into: string; // that blow ('': there is none)
+  left: number; // how much of it is left, 0 to 1
+  body: Body | null; // how its own arms went in it
+  is: Float64Array; // how far each channel had come
+}
+
+/** The casting under way: which, how far, and whether its step is taken; and what it holds. */
 export interface Casting {
   clip: ModelClip | null;
   frame: number;
   times: number;
   stepped: boolean;
+  asked: Float64Array; // how far each channel of its poses is now
+  coil: Coil;
 }
-export const createCasting = (): Casting => ({ clip: null, frame: 0, times: 0, stepped: false });
+const channels = (): Float64Array => new Float64Array(CHANNELS.length);
+export const createCasting = (): Casting => ({ clip: null, frame: 0, times: 0, stepped: false, asked: channels(), coil: { into: '', left: 0, body: null, is: channels() } });
 
 const bodies = new WeakMap<ModelClip, Body>();
 const courses = new WeakMap<ModelClip, Course>();
@@ -135,7 +149,7 @@ function busyOf(own: Float32Array): Float32Array {
 }
 
 /** A track through `keys`: smooth, and never past any of them. */
-function trackOf(keys: readonly (readonly [at: number, is: number])[]): Track {
+function trackOf(keys: readonly (readonly [at: number, is: number])[], kept: boolean): Track {
   const at = keys.map((k) => k[0]);
   const is = keys.map((k) => k[1]);
   const slope = at.slice(1).map((t, i) => (is[i + 1] - is[i]) / Math.max(1e-3, t - at[i]));
@@ -144,12 +158,13 @@ function trackOf(keys: readonly (readonly [at: number, is: number])[]): Track {
     const [a, b] = [at[i] - at[i - 1], at[i + 1] - at[i]];
     return (3 * (a + b)) / ((2 * b + a) / slope[i - 1] + (b + 2 * a) / slope[i]);
   });
-  return { at, is, goes };
+  return { at, is, goes, kept };
 }
 
 /** Where a track is at frame `f`. */
-function valueOf({ at, is, goes }: Track, f: number): number {
-  if (f <= at[0] || f >= at[at.length - 1]) return 0;
+function valueOf({ at, is, goes, kept }: Track, f: number): number {
+  if (f >= at[at.length - 1]) return kept ? is[is.length - 1] : 0;
+  if (f <= at[0]) return 0;
   let i = 1;
   while (at[i] < f) i++;
   const over = at[i] - at[i - 1];
@@ -176,19 +191,20 @@ function alike(has: Float32Array, track: Track, much: number): [way: number, sha
 }
 
 /** The poses of a cast, in the frames of its clip, and what of them the clip is to be lent. */
-function courseOf(clip: ModelClip, cast: Cast, poses: readonly MotionPose[], body: Body, much: number, root: number): Course {
+function courseOf(clip: ModelClip, cast: Cast, poses: readonly MotionPose[], body: Body, much: number, root: number, coils: boolean): Course {
   const known = courses.get(clip);
   if (known && known.cast.from === cast.from && known.poses === poses && known.much === much) return known;
   const { from } = cast;
   const left = clip.frames - from;
   const least = Math.min((CASTS.lasts[cast.kind] ?? 0) * root, 0.4 * left);
-  const to = Math.max(from + 1, Math.min(clip.frames - Math.min(CASTS.settles * root, 0.35 * left), Math.max(cast.to, from + least)));
+  const ends = coils ? CASTS.coils * root : Math.min(CASTS.settles * root, 0.35 * left);
+  const to = Math.max(from + 1, Math.min(clip.frames - ends, Math.max(cast.to, from + least)));
   const beat = CASTS.beats[cast.kind];
   const rounds = beat ? Math.max(1, Math.round((to - from) / (beat * root))) : 1;
   const timed: [at: number, pose: MotionPose, about: 1 | -1][] = []; // when each is, and whether the other way about: every other heave goes over the other shoulder
   for (const pose of poses) if (pose.at <= 1) timed.push([pose.at * from, pose, 1]);
   for (let r = 0; r < rounds; r++) for (const pose of poses) if (pose.at > 1 && pose.at < 2) timed.push([from + ((r + pose.at - 1) * (to - from)) / rounds, pose, r % 2 ? -1 : 1]);
-  for (const pose of poses) if (pose.at >= 2) timed.push([to + (pose.at - 2) * (clip.frames - to), pose, rounds % 2 ? 1 : -1]);
+  for (const pose of poses) if (pose.at === 2 || (pose.at > 2 && !coils)) timed.push([to + (pose.at - 2) * (clip.frames - to), pose, rounds % 2 ? 1 : -1]);
   const tracks: Partial<Record<Channel, Track>> = {};
   for (const channel of CHANNELS) {
     const keys: [number, number][] = [[0, 0]];
@@ -196,7 +212,7 @@ function courseOf(clip: ModelClip, cast: Cast, poses: readonly MotionPose[], bod
       const is = pose[channel];
       if (is !== undefined && at > keys[keys.length - 1][0] + 0.5) keys.push([at, channel in WAY && WAY[channel as Own] ? is * about : is]);
     }
-    if (keys.length > 1) tracks[channel] = trackOf([...keys, [Math.max(clip.frames, keys[keys.length - 1][0] + 1), 0]]);
+    if (keys.length > 1) tracks[channel] = trackOf(coils ? keys : [...keys, [Math.max(clip.frames, keys[keys.length - 1][0] + 1), 0]], coils);
   }
   let side: Course['side'] = cast.way || body.side;
   if (tracks.turn && !cast.way) {
@@ -239,45 +255,21 @@ export interface CastAt {
   work: Footwork | null; // what the clip has its feet do
 }
 
-/** Lays the body of a cast on the posture, `amount` of it, and says how far its flesh is swollen by it. */
-export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: MotionCasts, casting: Casting, on: CastAt, amount: number): number {
-  const { cast, clip, frame, root } = on;
-  if (casting.clip !== clip || frame < casting.frame - 1) [casting.clip, casting.stepped, casting.times] = [clip, false, casting.times + 1];
-  casting.frame = frame;
-  const its = spec.blows?.[clip.name];
-  const kinds = spec.poses?.[cast.kind];
-  const poses = its !== undefined ? its : kinds !== undefined ? kinds : CAST_POSES[cast.kind];
-  if (!poses || amount <= 0) return 0;
-  const body = bodyOf(model, rig, clip, cast.from);
-  const course = courseOf(clip, cast, poses, body, spec.much * Math.min(1, CASTS.hurried + ((1 - CASTS.hurried) * cast.from) / (CASTS.full * root)), root);
-  const { tracks, to, much: goes } = course;
-  const said = casting.times * 3.7 + on.seed * 40;
-  const side = course.side || (drift(said, 2) >= 0 ? 1 : -1);
-  const much = amount * (0.95 + 0.1 * drift(said, 5)); // (never twice the same)
-  const plain = (channel: Channel): number => {
-    const track = tracks[channel];
-    return track ? valueOf(track, frame - CASTS.behind[channel] * root) * goes * much : 0;
-  };
-  /** What it is lent of a channel, about the body's own axes. */
-  const lends = (channel: Own): number => {
-    const track = tracks[channel];
-    if (!track) return 0;
-    const pose = valueOf(track, frame - CASTS.behind[channel] * root) * goes * (WAY[channel] ? WAY[channel] * side : 1);
-    return lent(pose, ownAt(body.busy[channel], frame)) * much;
-  };
-  const h = model.height;
-  p.move[0] += lends('aside') * h;
-  p.move[1] += lends('up') * h;
-  p.move[2] += lends('ahead') * h;
-  const [lean, turn, tilt] = [lends('lean') * DEG, lends('turn') * DEG, lends('tilt') * DEG];
-  const low = rig.trunk.length ? CASTS.hips : 1; // (one of a single mass goes over whole)
+/** What the channels `asked` come to on the posture. `body`: how the arms go in its clip; `time`: its own clock, seconds. */
+function strain(p: Posture, rig: Rig, asked: Float64Array, body: Body, h: number, time: number, root: number): void {
+  const is = (channel: Channel): number => asked[AT[channel]];
+  p.move[0] += is('aside') * h;
+  p.move[1] += is('up') * h;
+  p.move[2] += is('ahead') * h;
+  const [lean, turn, tilt] = [is('lean') * DEG, is('turn') * DEG, is('tilt') * DEG];
+  const low = rig.trunk.length || rig.hung ? CASTS.hips : 1; // (one of a single mass goes over whole)
   add(p.hips, low * lean, low * turn, low * tilt);
   add(p.chest, lean, turn, tilt);
-  add(p.head, lends('nod') * DEG, CASTS.head * turn, lends('cock') * DEG);
-  const [raise, off, reach, hard] = [plain('raise') * DEG, plain('off') * DEG, plain('reach') * DEG, plain('shake') * DEG];
-  const t = (2 * Math.PI * CASTS.shakes * on.time) / Math.sqrt(root);
+  add(p.head, is('nod') * DEG, CASTS.head * turn, is('cock') * DEG);
+  const [raise, off, reach, hard] = [is('raise') * DEG, is('off') * DEG, is('reach') * DEG, is('shake') * DEG];
+  const t = (2 * Math.PI * CASTS.shakes * time) / Math.sqrt(root);
   if (hard) { // it trembles with it, and heaves: a strain is never held still
-    const s = (2 * Math.PI * CASTS.heaves * on.time) / Math.sqrt(root);
+    const s = (2 * Math.PI * CASTS.heaves * time) / Math.sqrt(root);
     const heave = Math.sin(s) + 0.4 * Math.sin(1.63 * s + 1.7);
     add(p.chest, hard * (0.5 * Math.sin(t) + 1.1 * heave), 0.3 * hard * Math.sin(1.31 * t + 1), hard * (0.4 * Math.sin(0.87 * t + 2) + 0.7 * Math.sin(0.71 * s + 2)));
     add(p.head, hard * (0.6 * Math.sin(1.13 * t + 0.5) - 0.5 * heave), 0, 0.5 * hard * Math.sin(0.93 * t + 4));
@@ -293,11 +285,52 @@ export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: Motion
       add(p.fore, -(0.5 * Math.abs(off) + 0.7 * Math.max(0, reach)) * free, 0, 0, k);
     }
     if (hard) {
-      const s = (2 * Math.PI * CASTS.heaves * on.time) / Math.sqrt(root) - 0.9 - 0.5 * k; // (after the trunk, and never the two at once)
+      const s = (2 * Math.PI * CASTS.heaves * time) / Math.sqrt(root) - 0.9 - 0.5 * k; // (after the trunk, and never the two at once)
       add(p.upper, 0.8 * hard * Math.sin(1.07 * t + 2 * k), 0, 1.3 * hard * arm.side * Math.sin(s), k);
       add(p.fore, hard * (1.4 * Math.sin(1.21 * t + 3 * k + 1) - 1.6 * Math.sin(s - 0.6)), 0, 0.8 * hard * Math.sin(1.03 * t + 3 * k), k);
     }
   });
+}
+
+/** Lays the body of a cast on the posture, `amount` of it, and says how far its flesh is swollen by it. */
+export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: MotionCasts, casting: Casting, on: CastAt, amount: number): number {
+  const { cast, clip, frame, root } = on;
+  const { coil } = casting;
+  coil.left = 0;
+  if (casting.clip !== clip || frame < casting.frame - 1) [casting.clip, casting.stepped, casting.times] = [clip, false, casting.times + 1];
+  casting.frame = frame;
+  const its = spec.blows?.[clip.name];
+  const kinds = spec.poses?.[cast.kind];
+  const poses = its !== undefined ? its : kinds !== undefined ? kinds : CAST_POSES[cast.kind];
+  if (!poses || amount <= 0) return 0;
+  const body = bodyOf(model, rig, clip, cast.from);
+  const coils = !!spec.coils && !!cast.leads;
+  const course = courseOf(clip, cast, poses, body, spec.much * Math.min(1, CASTS.hurried + ((1 - CASTS.hurried) * cast.from) / (CASTS.full * root)), root, coils);
+  const { tracks, to, much: goes } = course;
+  const said = casting.times * 3.7 + on.seed * 40;
+  const side = course.side || (drift(said, 2) >= 0 ? 1 : -1);
+  const much = amount * (0.95 + 0.1 * drift(said, 5)); // (never twice the same)
+  const { asked } = casting;
+  const h = model.height;
+  CHANNELS.forEach((channel, i) => {
+    const track = tracks[channel];
+    if (!track) {
+      asked[i] = 0;
+      return;
+    }
+    const at = valueOf(track, frame - CASTS.behind[channel] * root) * goes;
+    if (i >= OWN.length) {
+      asked[i] = at * much;
+      return;
+    }
+    const own = channel as Own; // (of these a clip is lent only what it is not doing itself; and they are said about the body's own axes)
+    asked[i] = lent(at * (WAY[own] ? WAY[own] * side : 1), ownAt(body.busy[own], frame)) * much;
+  });
+  strain(p, rig, asked, body, h, on.time, root);
+  if (coils) {
+    [coil.into, coil.left, coil.body] = [cast.leads!, 1, body];
+    for (let i = 0; i < asked.length; i++) coil.is[i] = asked[i] / amount;
+  }
 
   // its step
   const steps = CASTS.steps[cast.kind];
@@ -315,5 +348,17 @@ export function layCast(p: Posture, model: CreatureModel, rig: Rig, spec: Motion
       }
     }
   }
-  return plain('swell');
+  return asked[AT.swell];
+}
+
+/** What it has gathered in a cast and holds still, as the blow that comes of it begins (`clip`, `amount` of it: there is less and less of that as the blow comes to strike), or let go of if that is not what comes: says how far its flesh is swollen by it. */
+export function layCoil(p: Posture, model: CreatureModel, rig: Rig, casting: Casting, clip: string, struck: boolean, time: number, dt: number, root: number, amount: number): number {
+  const { coil, asked } = casting;
+  if (!coil.left || !coil.body) return 0;
+  if (clip === coil.into) coil.left = struck ? 0 : 1;
+  else coil.left = Math.max(0, coil.left - dt / (CASTS.drops * root));
+  const much = smooth(coil.left) * amount;
+  for (let i = 0; i < asked.length; i++) asked[i] = coil.is[i] * much;
+  strain(p, rig, asked, coil.body, model.height, time, root);
+  return asked[AT.swell];
 }

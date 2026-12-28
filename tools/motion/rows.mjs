@@ -42,6 +42,13 @@ function blowRow(body, name, per) {
   return { beats, at, note: `${move.frames} frames, ${what}`, stage: body.stageOf(name) };
 }
 
+/** A blow, and the one of its own that it goes over into (`then` in src/data/moves.ts): a breath drawn in, and let go. */
+function blowsRow(body, name, per) {
+  const [one, two] = [blowRow(body, name, per), blowRow(body, body.moves[name]?.then, per)];
+  const beats = [...one.beats.slice(0, 2), ...two.beats.slice(1)];
+  return { ...one, first: BEFORE, beats, at: spread(BEFORE, total(beats) - 6, per), note: `${one.note}; then ${body.moves[name].then}, ${two.note}` };
+}
+
 function woundRow(body, text, slow) {
   const [spot, from = 'front', ...said] = text.split(':');
   const [part, share] = spot.split('/');
@@ -120,7 +127,7 @@ function wholeRow(text, body, per) {
   }
   if (what === 'turn') return { beats: [{ ticks: BEFORE }, { ticks: 70, go: { turn: ((Number(a ?? 90) / 60) * Math.PI) / 180 } }, { ticks: AFTER }], at: spread(BEFORE - 2, BEFORE + 70 + AFTER - 2, per), stays: true };
   if (what === 'dodge') return blowRow(body, 'evade', per);
-  if (what === 'blow') return blowRow(body, a, per);
+  if (what === 'blow') return a.endsWith('+') ? blowsRow(body, a.slice(0, -1), per) : blowRow(body, a, per);
   if (what === 'act') {
     const [name, stage] = a.split('@');
     const clip = model.clips.get(a) ?? model.clips.get(name);

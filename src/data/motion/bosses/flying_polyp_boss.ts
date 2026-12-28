@@ -17,6 +17,7 @@ export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'base', trunk: ['core', 'mid', 'crown'], limbs: /^pod[LR]\d_\d$/ },
   hover: { far: 0.018, up: 0.022, every: 3.8 },
+  borne: { high: 0.05, low: 0.018, heaves: 0.8, clear: 0.04, stays: /^v_hub$/ }, // (it "lands nowhere": it sinks as it stops, swings on its wind, and hangs low)
   slips: 0.6, // (borne aside whole, not thrown about in it)
   lean: { start: 1, pace: 30, most: 17 }, // (all of it lies over into where it is borne, at a walk too: it has no feet to show that by)
   drive: { back: 0.045, down: 0, pitch: 8, twist: 0 },
@@ -32,7 +33,7 @@ export const MOTION: Motion = {
     { bones: /^(pod[LR]\d|curl\d+)_\d$/, hz: 2.2, damp: 0.3, share: 0.32, most: 13 },
   ],
   casts: {
-    much: 0.9, step: 0,
+    much: 0.9, step: 0, coils: true,
     blows: {
       // It sinks and spreads, and then draws all the air about it in: up, back and tight, comes round with the whirl of it, and trembles the more the more it holds.
       polyp_gale: [

@@ -5,7 +5,7 @@
  */
 
 import { HANGING } from '../motionKinds';
-import type { Motion, MotionStroke } from '../motionTypes';
+import type { Motion, MotionAdd, MotionStroke } from '../motionTypes';
 
 const [ARM, WRIST, FINGERS] = [/^wing[LR]1$/, /^wing[LR]2$/, /^wing[LR][3-6][ab]$/];
 
@@ -29,12 +29,31 @@ const beat = (deg: number, beats: number, from: number, to: number): MotionStrok
 const drag = (deg: number, from: number, to: number, beats?: number): MotionStroke => ({ bones: /^(skirt|drip\d)$/, turn: [deg, 0, deg * 0.3], side: 'own', from, to, beats, late: 0.05 });
 const shiver = (deg: number, beats: number, from: number, to: number): MotionStroke => ({ bones: FINGERS, turn: [0, deg * 0.5, deg], side: 'pair', from, to, beats, late: 0.05 });
 
+/**
+ * What every stroke of the wings does to the bulk between them, round after round of a loop `frames` long in which they beat `beats` times,
+ * from the top of the first. Its clips had it sink with them as they went down; it is hauled up by that, and sags again as they are
+ * lifted. Hauled, all its lumps are left behind and drag at it, the last the furthest; let go, they ride up on it, and it rolls.
+ */
+const haul = (frames: number, beats: number): readonly MotionAdd[] => {
+  const at = (peak: number): { from: number; to: number } => ({ from: (peak - 0.25) / beats, to: (peak - 0.25) / beats + 1 }); // (how far through a beat it is furthest, first)
+  const late = 0.05 / beats;
+  return [{ from: 0, to: frames, round: true, does: [
+    { bones: /^mass$/, turn: [0, 0, 0], move: [0, 0.035, 0], beats, ...at(0.58) },
+    { bones: /^mass$/, turn: [3, 0, 0], beats, ...at(0.2) },
+    { bones: /^hood$/, turn: [3, 0, 0], beats, ...at(0.3) },
+    { bones: /^fore$/, turn: [6, 0, 0], beats, ...at(0.3) },
+    { bones: /^back$/, turn: [-6, 0, 0], beats, ...at(0.33) },
+    { bones: /^side[LR]$/, turn: [0, 0, -6], side: 'pair', beats, ...at(0.3) },
+    { bones: /^(skirt|drip\d)$/, turn: [5, 0, 0], beats, ...at(0.42), late },
+  ] }];
+};
+
 export const MOTION: Motion = {
   ...HANGING,
-  rig: { hips: 'mass', trunk: [], head: 'hood' },
+  rig: { hips: 'mass', trunk: [], hung: ['skirt'], head: 'hood', follows: 0.09 },
   lean: { start: 0.7, pace: 12, most: 18 },
   hover: { far: 0.022, up: 0.034, every: 4.2 },
-  gaze: { chest: 0, yaw: 44, up: 20, down: 22, hz: 1.2 }, // (looking further down than this the eye goes under the lumps below it)
+  gaze: { chest: 0.22, yaw: 44, up: 20, down: 22, hz: 1.2 }, // (looking further down than this the eye goes under the lumps below it)
   waves: [
     { bones: FINGERS, deg: 5, every: 2.7, late: 0.2 },
     { bones: /^wing[LR][12]$/, deg: 3.4, every: 3.9, late: 0.15 },
@@ -54,6 +73,10 @@ export const MOTION: Motion = {
     { bones: /^(wisp|drip)\d$/, hz: 1.5, damp: 0.28, share: 0.8, most: 30 },
   ],
   adds: { // no wing-beat is held in the air like a picture: it treads the air under every threat, and must haul itself up again after every blow
+    idle: haul(240, 3),
+    walk: haul(96, 2),
+    run: haul(60, 2),
+    turn: haul(80, 2),
     haunter_stoop: [
       { from: 10, to: 46, does: [ // hung high over you: the bulk rolls to one side and back, the eye laid over
         { bones: /^mass$/, turn: [0, 9, 8], move: [0.02, 0.012, -0.01], beats: 1, to: 0.9 },
@@ -221,7 +244,7 @@ export const MOTION: Motion = {
     ],
   },
   hurt: { // the blackness is driven in where it was struck and shakes from there; all of it goes over the way the blow drove, the wing on that side snatched up out of it and the other sinking; it drops, off its beat, and has to beat itself up again
-    clip: 0.2, guard: 0, pain: 1.6, give: 1.3, looks: 0.2, knock: { far: 0.09, hz: 1.15, damp: 0.42, tilt: 30, drop: 0.05, spin: 8 },
+    clip: 0.2, guard: 0, pain: 1.6, give: 1.3, looks: 0.2, knock: { far: 0.09, hz: 1.15, damp: 0.42, tilt: 21, drop: 0.05, spin: 8 },
     dent: { bones: /^(mass|fore|back|side[LR]|skirt)$/, push: 0.062, girth: 0.17, reach: 0.3, speed: 2.4, hz: 1.9, damp: 0.2 },
     shy: [{ bones: /^wing[LR][12]$/, deg: 32, reach: 1.1 }],
     own: [

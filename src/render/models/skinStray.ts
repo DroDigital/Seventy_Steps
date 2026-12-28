@@ -15,6 +15,7 @@ import { rigOf } from './life/rig';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { footed } from './skinFoot';
 import { soled } from './skinSole';
+import { toed } from './skinToes';
 import { trained } from './skinTrain';
 
 type Capsule = readonly number[]; // two ends and a radius
@@ -221,6 +222,7 @@ export function tidied(model: CreatureModel): CreatureModel {
     if (stray.claims) claimed(model, lod, stray);
     if (stray.folds) soften(model, lod, stray, stray.folds);
   }
+  if (motion?.toes) toed(model, motion.toes);
   if (motion) for (const lod of model.lods) footed(model, lod, rigOf(model, motion).legs);
   soled(model); // (last: its lobes take what is left over from its feet)
   return model;

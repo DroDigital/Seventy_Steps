@@ -75,11 +75,11 @@ export function layShift(p: Posture, spec: MotionShift, w: Weight, dt: number, a
 
 const ROUND = 5.87; // seconds the slowest of a wanderer's waves takes to go round (drift.ts)
 
-/** What hangs in the air wanders a little from where it is. `t`: its own clock, seconds. */
-export function layHover(p: Posture, spec: MotionHover, t: number, amount: number, height: number, root: number): void {
+/** What hangs in the air wanders a little from where it is, and may hang higher than its clips have it: that it does as it strikes too (`hangs`: how much of it there is), or it would sink to every blow. `t`: its own clock, seconds. */
+export function layHover(p: Posture, spec: MotionHover, t: number, amount: number, hangs: number, height: number, root: number): void {
   const at = (t * ROUND) / (spec.every * root);
   p.move[0] += spec.far * height * drift(at, 21) * amount;
-  p.move[1] += spec.up * height * drift(at * 1.21, 22) * amount;
+  p.move[1] += (spec.up * drift(at * 1.21, 22) * amount + (spec.lift ?? 0) * hangs) * height;
   p.move[2] += spec.far * height * drift(at * 0.87, 23) * amount;
 }
 
