@@ -4,6 +4,7 @@ import type { MountId } from '../data/mounts';
 import { MOUNT_TRAVERSAL } from '../data/mounts';
 import { cyclesFor } from '../systems/mountGait';
 import type { HorseToss } from '../systems/horseIdle';
+import { LAMP_CASTER } from './casterScene';
 import { CASTER } from './moonShadow';
 import { MountBuilder, type CoachWheel } from './mountKit';
 import { automobileArt } from './mountAutomobile';
@@ -103,10 +104,12 @@ export function createMount(id: MountId): MountVisual {
     ...(coach ? coach.horses.map((horse) => horse.flame.material) : []),
     ...(car ? [car.beamMaterial, car.halos.mesh.material as THREE.ShaderMaterial] : []),
   ];
-  // The global depth-only shadow shader has no instance transform. Ordinary coachwork casts;
-  // animated limb instances and transparent beams/halos stay out of that pass.
+  // All of it casts, the horses' legs as they run with it (2026-12-28: a pair threw the shadow of two bodies and no legs), but for the beams and the halos.
   root.traverse(o => {
-    if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && ![o.material].flat().some(m => m.transparent)) o.layers.enable(CASTER);
+    if (o instanceof THREE.Mesh && ![o.material].flat().some(m => m.transparent)) {
+      o.layers.enable(CASTER);
+      o.layers.enable(LAMP_CASTER);
+    }
   });
   let distance = 0, phase = 0, cycle = 0, lastSpeed = 0, accel = 0;
   const shown = { time: 0, pace: 0 }; // the frame the reins are drawn for, when the driver's hands are known

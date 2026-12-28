@@ -1,10 +1,8 @@
 /**
  * How a horror's area is drawn. The blow still covers the same ground, on the same clock: a disc, a
- * ring, a lane, a sector, a swirl, a pool. What changed is the mark inside it. A fighter with no
- * entry keeps the plain fill.
+ * ring, a lane, a sector, a swirl. What changed is the mark inside it. A fighter with no
+ * entry keeps the plain fill. (What a blow leaves lying is render/spatPools.ts.)
  */
-
-import type { TextureKind } from './textures';
 
 export const AOE_MOTIFS = ['plain', 'tide', 'glyph', 'crack', 'flame', 'spore', 'coil', 'eye', 'root', 'star', 'frost', 'ash', 'stain'] as const;
 export type AoeMotif = (typeof AOE_MOTIFS)[number];
@@ -16,29 +14,6 @@ export interface AoeStyle {
   freq: number;
   arms: number;
 }
-
-export interface AoeSkin {
-  texture: TextureKind;
-  scroll: readonly [number, number];
-  emissive: number;
-}
-
-/** The puddle's surface. Index matches `AOE_MOTIFS`. */
-export const AOE_SKIN: readonly AoeSkin[] = [
-  { texture: 'flesh', scroll: [0.05, 0.03], emissive: 0.35 },
-  { texture: 'water', scroll: [0.08, 0.04], emissive: 0.5 },
-  { texture: 'slab', scroll: [0.01, 0.015], emissive: 0.6 },
-  { texture: 'rock', scroll: [0, 0], emissive: 0.4 },
-  { texture: 'cloth', scroll: [0.3, 0.5], emissive: 0.9 },
-  { texture: 'rot', scroll: [0.04, 0.02], emissive: 0.4 },
-  { texture: 'flesh', scroll: [0.1, 0.04], emissive: 0.5 },
-  { texture: 'cloth', scroll: [0.02, 0], emissive: 0.7 },
-  { texture: 'rot', scroll: [0.03, 0.05], emissive: 0.35 },
-  { texture: 'water', scroll: [0.18, 0.12], emissive: 0.85 },
-  { texture: 'snow', scroll: [0.02, 0.01], emissive: 0.55 },
-  { texture: 'cloth', scroll: [0.12, 0.06], emissive: 0.28 },
-  { texture: 'flesh', scroll: [0.03, 0.02], emissive: 0.42 },
-];
 
 const ASSIGN: Readonly<Record<string, AoeMotif>> = {
   cthulhu: 'tide', father_dagon: 'tide', mother_hydra: 'tide', bokrug: 'tide', martins_beach_horror: 'tide',

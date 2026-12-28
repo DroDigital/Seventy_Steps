@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Game } from '../systems/components';
 import type { Rgb } from './palette';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 export const ARMS = {
@@ -80,7 +81,7 @@ export function createStrikeArms(scene: THREE.Scene, g: Game): StrikeArms {
     geometry ??= armGeometry();
     material ??= createWorldMaterial({ texture: 'hide', uvScale: [1, 1], vertexColors: true, seed: 11 });
     material.side = THREE.DoubleSide;
-    const m = new THREE.Mesh(geometry, material);
+    const m = casting(new THREE.Mesh(geometry, material));
     m.frustumCulled = false;
     m.visible = false;
     scene.add(m);

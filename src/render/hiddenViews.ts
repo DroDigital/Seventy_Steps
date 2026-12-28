@@ -22,6 +22,7 @@ import { ANOMALY, BASE, scaleRgb } from './palette';
 import { createPassageView, type PassageView } from './passageViews';
 import type { Particles } from './particles';
 import { wallAbout } from './passageShapes';
+import { casting } from './moonShadow';
 import { material } from './siteMaterials';
 import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
@@ -48,7 +49,7 @@ function build(p: HiddenPieceDef): THREE.Group {
     if (h < 0.5) glyphs.push(box(hw * 2 + 0.1, 0.08, hd * 2 + 0.1, x, (y0 + y1) / 2, z, glow));
   }
   const root = new THREE.Group();
-  root.add(new THREE.Mesh(mergeGeometries(stone), createWorldMaterial({ texture: 'stone', seed: 5, emissive: SHEEN, vertexColors: true })));
+  root.add(casting(new THREE.Mesh(mergeGeometries(stone), createWorldMaterial({ texture: 'stone', seed: 5, emissive: SHEEN, vertexColors: true }))));
   root.add(new THREE.Mesh(mergeGeometries(glyphs), createWorldMaterial({ texture: 'hewn', seed: 5, emissive: 1, vertexColors: true })));
   return root;
 }
@@ -64,7 +65,7 @@ function buildSeal(p: HiddenPieceDef): THREE.Object3D | null {
   if (p.seal.look === 'sealed') return build({ ...p, boxes: p.seal.boxes });
   const { texture, at } = wallAbout(p);
   const parts = p.seal.boxes.map(([dx, dz, hw, hd, y0, y1]) => worldUv(box(hw * 2, y1 - y0, hd * 2, p.x + dx, (y0 + y1) / 2, p.z + dz, WALL, 1), at));
-  return new THREE.Mesh(mergeGeometries(parts), material(texture)); // (the very material of the walls either side)
+  return casting(new THREE.Mesh(mergeGeometries(parts), material(texture))); // (the very material of the walls either side)
 }
 
 /** A steady pseudo-random 0..1 per flicker tick. */

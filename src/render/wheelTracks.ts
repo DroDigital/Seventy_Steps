@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { TRACK_LOOKS, TRACKS, type TrackGround } from '../data/trackTuning';
 import type { GroundKind } from '../world/groundKind';
 import type { Contact } from './rolling';
-import { LANTERN_GLSL } from './shaders/world';
+import { LANTERN_GLSL } from './shaders/common';
+import { FILM_LIGHT_GLSL } from './shaders/shadow';
 import { worldUniforms } from './worldMaterial';
 
 const VERT = /* glsl */ `
@@ -16,8 +17,6 @@ uniform vec2 uRes;
 uniform float uSnap;
 uniform float uFogNear;
 uniform float uFogFar;
-uniform vec3 uAmbient;
-uniform vec3 uLightColor;
 uniform vec4 uNow; // seconds, metres rolled, the metres a track is seen for and those it goes over
 attribute vec4 aTrack; // across (-1..1), metres along it, look, pattern (0 iron, 1 rubber, 2 a shoe)
 attribute vec4 aLaid; // when, how far on, how long it keeps, how plainly
@@ -28,6 +27,7 @@ varying float vShown;
 varying vec3 vLight;
 varying float vFog;
 ${LANTERN_GLSL}
+${FILM_LIGHT_GLSL}
 void main() {
   vP = aTrack.xy;
   vLook = aTrack.z;
@@ -39,7 +39,7 @@ void main() {
   vShown = aLaid.w * byTime * byRoad * step(0.0, age);
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vec4 vp = viewMatrix * wp;
-  vLight = uAmbient + (uLightColor + uLanternColor * lanternAt(uLanternPos - wp.xyz)) * 0.8;
+  vLight = filmLight(wp.xyz, vec3(0.0, 1.0, 0.0), 0.8);
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
   vec4 clip = projectionMatrix * vp;
   if (uSnap > 0.0 && clip.w > 0.0) {

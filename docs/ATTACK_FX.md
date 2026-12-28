@@ -146,7 +146,8 @@ bolt the storm's blue; only a tentacle keeps the horror's own colours), and soun
   sky (`beams.bolt`, `boltPath`) with a flash.
 - **Flame**: the marks are lines, drawn from the first frame as lanes out from the horror; each leaves a fire (a `fire` hazard), drawn by the flask's flames (`flaskFx.ts`).
 - **Clouds** (`matterFx.ts`): billows (soft, wide, slow wisps) and motes in the bank's colours (`CLOUDS`: bile green with bubbles rising; violet with pale stars adrift), a disc on the
-  ground for its reach, and a puff where it rises. A cloud is not a pool: `fightViews.ts` draws none for it. The dreaming one also raises the anomaly proximity (`fxController.ts`), so
+  ground for its reach, and a puff where it rises. The billows are darker than the disc (`billow`, `mark`, 2026-12-27): they are air, lit by what stands about them, and at the disc's own
+  strength a bank filled a dark hall with green light; the disc is the mark to be read, and keeps it. A cloud is not a pool: `fightViews.ts` draws none for it. The dreaming one also raises the anomaly proximity (`fxController.ts`), so
   the picture warps and the whispers come as they do near a glowing horror.
 - Budgets: a cloud spawns about `radius² x 0.1` billows a frame; a surge about `half x 1.4` spray; a star two streaks a frame for its last thirty. `tests/newAttacks.test.ts`
   holds the simulation's side, and `tests/bossFx.test.ts` the picture's.

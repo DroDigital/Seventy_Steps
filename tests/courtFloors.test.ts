@@ -2,9 +2,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { COURT_FLOORS } from '../src/data/courtFloors';
+import { WORLD } from '../src/data/tuning';
 import { paving } from '../src/render/floors/lay';
 import { floorStones } from '../src/render/floors/plans';
-import { PAVED } from '../src/world/courtPaving';
+import { luma } from '../src/render/palette';
+import { GAIN, terrainJob } from '../src/render/terrainMesh';
+import { bedShare } from '../src/world/arenaGround';
+import { courtBed, PAVED } from '../src/world/courtPaving';
 import { worldLayout } from '../src/world/placements';
 import { surface } from '../src/world/terrain';
 
@@ -71,6 +75,28 @@ describe('the floor of a court', () => {
       }
       expect(faces, boss).toBeGreaterThan(400);
       expect(sunk / faces, `${boss}: how much of it is under the ground`).toBe(0);
+    }
+  }, 60_000);
+
+  // (2026-12-28: the land under the floors still wore the pale paving it was painted with before there were stones, and shone out of each gap like a sheet of paper)
+  it('lays its stones in a bed less than half as bright as they are, but for the graves in their turf', () => {
+    for (const [boss, f] of Object.entries(COURT_FLOORS)) {
+      const at = court(boss);
+      const bed = courtBed(at);
+      if (f.bed === 0) {
+        expect(bed, boss).toBeNull();
+        continue;
+      }
+      expect(bedShare(bed!, at.x, at.z + at.radius), boss).toBe(1);
+      expect(bedShare(bed!, at.x + at.radius + f.reach, at.z), boss).toBe(0);
+      let lightest = 0; // of the land within the ring, in the chunk its middle is in
+      const job = terrainJob(Math.floor(at.x / WORLD.chunk), Math.floor(at.z / WORLD.chunk), (mesh) => {
+        const [pos, col] = [mesh!.geometry.getAttribute('position'), mesh!.geometry.getAttribute('color')];
+        for (let i = 0; i < pos.count; i++) if (Math.hypot(pos.getX(i) - at.x, pos.getZ(i) - at.z) < at.radius) lightest = Math.max(lightest, luma([col.getX(i), col.getY(i), col.getZ(i)]) / GAIN);
+      });
+      while (!job.next().done);
+      expect(lightest, boss).toBeGreaterThan(0);
+      expect(lightest, boss).toBeLessThan(luma(f.tones[0]) * 0.5);
     }
   }, 60_000);
 });

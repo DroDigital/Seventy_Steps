@@ -4,7 +4,8 @@
  * a censer, a hanged thing), and a bob up and down (what floats). The motion is four attributes on its points (`aPivot`, `aAxis`,
  * `aMove`, `aBob`) that the world shader's MOVE block reads (shaders/world.ts): the batchers (propMeshes.ts for a set's pieces,
  * siteMeshes.ts for a dungeon's dressing) put every moving geometry in a mesh of its own material. A moving piece has no collider of
- * its own shape and casts no moon shadow: it is for what hangs, floats or turns overhead, or turns within the collider it has.
+ * its own shape: it is for what hangs, floats or turns overhead, or turns within the collider it has. Its shadow moves with it (2026-12-27;
+ * it cast none: render/casterScene.ts).
  * A builder must not merge a moving geometry with one that stands still (their attributes differ): it returns it as a piece of its own.
  */
 

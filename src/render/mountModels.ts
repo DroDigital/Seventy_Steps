@@ -15,6 +15,7 @@ import type { MountBuilder } from './mountKit';
 import { mountTextures, openMountPages } from './mountPages';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
+import { LAMP_CASTER } from './casterScene';
 import { CASTER } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -160,6 +161,7 @@ export function mountSkin(b: MountBuilder, parent: THREE.Object3D, model: Creatu
     const cast = new THREE.Mesh(geo, UNSEEN);
     cast.name = 'mount-cast';
     cast.layers.set(CASTER);
+    cast.layers.enable(LAMP_CASTER); // (not the lantern's: whoever carries it is in the saddle)
     list[bone].add(cast);
   }
   const anchors: Record<string, THREE.Object3D> = {};

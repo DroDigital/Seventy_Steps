@@ -12,6 +12,7 @@ import type { Entity } from '../core/ecs';
 import { hoverOf, isAbsent, isUnseen, type Game } from '../systems/components';
 import { aloftLift } from './aloft';
 import { blobShape, type Blob } from './blobShape';
+import { LAYERS } from './groundLayers';
 import { createGroundLie, tilt } from './groundLie';
 import { worldUniforms } from './worldMaterial';
 
@@ -60,7 +61,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
     uniforms: { ...worldUniforms },
     vertexShader: VERT,
     fragmentShader: FRAG,
-    transparent: true,
+    transparent: false, // (it is blended all the same: render/groundLayers.ts)
     depthWrite: false,
     blending: THREE.CustomBlending,
     blendSrc: THREE.SrcAlphaFactor,
@@ -73,6 +74,7 @@ export function createShadows(scene: THREE.Scene, g: Game, painted: ReadonlyMap<
   });
   const batch = new THREE.InstancedMesh(geo, material, CAPACITY);
   batch.frustumCulled = false;
+  batch.renderOrder = LAYERS.shadow;
   batch.count = 0;
   scene.add(batch);
   const m4 = new THREE.Matrix4();

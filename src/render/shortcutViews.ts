@@ -19,6 +19,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { doorParts, GRILLE_DEPTH } from './doorShapes';
 import { pose } from './doorViews';
 import { box } from './meshKit';
+import { casting } from './moonShadow';
 import { trueUv } from './trueUv';
 import { createWorldMaterial } from './worldMaterial';
 
@@ -54,11 +55,11 @@ function barOf(look: ShortcutLook, w: number): { bar: THREE.Group; fixed: THREE.
   const material = look.bar === 'beam' ? (beamMaterial ??= createWorldMaterial(barOptions)) : iron;
   const g = new THREE.Group();
   const fixed = new THREE.Group(); // what stays on the wall when the bar is worked (2026-12-14: a beam's brackets had gone with it, and hung in the air)
-  const add = (geo: THREE.BufferGeometry): void => void g.add(new THREE.Mesh(geo, material));
+  const add = (geo: THREE.BufferGeometry): void => void g.add(casting(new THREE.Mesh(geo, material)));
   if (look.bar === 'beam') {
     add(trueUv(box(w + 0.7, 0.22, 0.16, 0, 0, 0, WOOD), barOptions.seed));
     const home = barHome(look, w);
-    for (const s of [-1, 1]) fixed.add(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), iron)); // its brackets' outer arms (the bar lies in them)
+    for (const s of [-1, 1]) fixed.add(casting(new THREE.Mesh(box(0.1, 0.34, 0.3, s * (w / 2 + 0.12), home.y, home.z + 0.06, IRON), iron))); // its brackets' outer arms (the bar lies in them)
   } else if (look.bar === 'bolt') {
     add(box(0.95, BOLT_SIZE, BOLT_SIZE, 0, 0, 0, IRON));
     add(box(0.07, 0.24, 0.07, 0.32, -0.08, 0, IRON)); // its handle
@@ -126,14 +127,14 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
     const leaf = (part: { geo: THREE.BufferGeometry; glow?: THREE.BufferGeometry }, x: number): THREE.Group => {
       const pivot = new THREE.Group();
       pivot.position.x = x;
-      pivot.add(new THREE.Mesh(part.geo, parts.solid));
+      pivot.add(casting(new THREE.Mesh(part.geo, parts.solid)));
       if (part.glow) pivot.add(new THREE.Mesh(part.glow, parts.shine));
       group.add(pivot);
       return pivot;
     };
     v.leaves = [leaf(parts.left, slab ? 0 : -s.width / 2), leaf(parts.right, s.width / 2)];
     if (slab) v.leaves[1].visible = false;
-    if (parts.frame) group.add(new THREE.Mesh(parts.frame, parts.solid));
+    if (parts.frame) group.add(casting(new THREE.Mesh(parts.frame, parts.solid)));
     const made = barOf(look, s.width);
     v.bar = made.bar;
     v.fixed = made.fixed;

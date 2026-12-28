@@ -11,6 +11,7 @@ import { risesItself } from './models/modelRisen';
 import type { Rgb } from './palette';
 import { createTubeGeometry } from './tentacleMesh';
 import { centreline, radius } from './tentacleShape';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 const STEPS = 12;
@@ -51,7 +52,7 @@ export function createStrikeTentacles(scene: THREE.Scene, g: Game): StrikeTentac
     if (idle) return idle;
     if (meshes.length >= POOL) return undefined;
     material ??= createWorldMaterial({ texture: 'flesh', uvScale: [1.5, 3], vertexColors: true, vary: 0.4, seed: 7 });
-    const m = new THREE.Mesh(createTubeGeometry(STEPS, SIDES), material);
+    const m = casting(new THREE.Mesh(createTubeGeometry(STEPS, SIDES), material));
     m.frustumCulled = false;
     m.visible = false;
     scene.add(m);
