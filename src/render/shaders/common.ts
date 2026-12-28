@@ -9,6 +9,12 @@ import { WINDOW_LIGHT_GLSL as WINDOW_SPILL_GLSL } from './windowLight';
  */
 
 /**
+ * What a thing that shines of itself adds to its pixel's mark in the picture's alpha, at the most: a surface's goes to 1.06, and what is marked as a body (a gate's window) to 0.69. What seats things on
+ * their ground (shaders/grounding.ts) takes no light from it, for none of it falls on it (2026-12-28: the wall of mist before a horror, taken for stone, stood dull and brown in its doorway).
+ */
+export const OWN_MARK = 0.06;
+
+/**
  * The player's lantern (world and sprite shaders): inverse-square decay, windowed smoothly to nothing
  * at its range, so the pool of light fades naturally instead of ending at an edge.
  */

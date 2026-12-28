@@ -16,7 +16,7 @@
  */
 
 import { GROUNDING } from '../../data/fxTuning';
-import { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL } from './common';
+import { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, OWN_MARK } from './common';
 import { SHADOW_GLSL } from './shadow';
 import { TONE_GLSL } from './tone';
 import { VIEW_SPACE_GLSL } from './viewSpace';
@@ -35,6 +35,11 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 /** What a pixel is, by its mark in alpha (shaders/world.ts, sprite.ts, flames.ts): 0 neither shaded nor a thing that shades (a flame, the Colour), 1 a surface, 2 a body, 3 a leaf or a blade of grass. */
 int kindOf(float mark) {
   return mark > 1.5 || mark < 0.5 ? 0 : mark > 1.1 ? 3 : mark < 0.9 ? 2 : 1;
+}
+
+/** How much of what is seen of a surface or a body is its own light, by its mark (OWN_MARK). */
+float ownShare(int kind, float mark) {
+  return kind == 3 ? 0.0 : clamp((kind == 2 ? 0.75 - mark : mark - 1.0) / ${OWN_MARK.toFixed(2)}, 0.0, 1.0);
 }
 
 /** The way it faces: a leaf, half to the eye and half to the sky, so that neither the wall it grows on nor the ground it stands in is taken to stand over it. */
@@ -172,11 +177,12 @@ void main() {
   vec4 drawn = textureLod(tScene, uv, 0.0);
   int kind = kindOf(drawn.a);
   if (kind == 0) return;
+  float lit = 1.0 - ownShare(kind, drawn.a);
   if (kind == 2) {
-    gl_FragColor.b = ${f(GROUNDING.body)};
+    gl_FragColor.b = ${f(GROUNDING.body)} * lit;
     return;
   }
-  float shone = 1.0 - smoothstep(${f(GROUNDING.shines[0])}, ${f(GROUNDING.shines[1])}, max(max(drawn.r, drawn.g), drawn.b)); // (a lit pane, a rune: what shines of itself is not shaded)
+  float shone = lit - lit * smoothstep(${f(GROUNDING.shines[0])}, ${f(GROUNDING.shines[1])}, max(max(drawn.r, drawn.g), drawn.b)); // (a lit pane, a rune: what shines of itself is not shaded)
   vec3 p = contactView(uv, depth);
   float away = -p.z;
   vec3 n = faceOf(kind, uv, p);

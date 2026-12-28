@@ -506,5 +506,7 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
 
 - **Judge it at the game's own size, and once without the mist over it**: at 640 by 360 a shadow of under a tenth of the light is not seen, and mist hides the rest.
 - **Leaves are marked in the picture's alpha** (`LEAF_MARK`), or a meadow turns to a grey smudge. A new shader for what grows must write the mark too.
+- **What shines of itself is marked too** (`OWN_MARK`, `shaders/common.ts`), or the passes take it for stone and dull it: a horror's wall of mist, a gate's window, a rift, a pane that glows (the world's material writes it from `emissive`, over 0.3). A blended thing that writes depth has
+  no alpha to spare for it: give it a second mesh that writes the mark alone (`fogCurtain` in `render/bossFog.ts`).
 - **Lifting the light from all round hardly brightens a room with lamps in it** (it is an eighth of its light), and brighter lamps dim the lantern (`render/dungeonLantern.ts`): the lift has to reach both.
 - WebGL keeps the resting value of an attribute a mesh was not given for the next program that asks: `asked` in `casterScene.ts` tells each mesh what it has. A caster shader that reads an attribute of its own must be told so there.

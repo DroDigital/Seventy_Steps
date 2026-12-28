@@ -5,8 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GROUNDING, LIGHTING, PARTICLE_SOFT, SHADOW } from '../src/data/tuning';
+import { OWN_MARK } from '../src/render/shaders/common';
 import { LEAF_MARK } from '../src/render/shaders/foliage';
 import { REACHED_FRAG } from '../src/render/shaders/grounding';
+import { PORTAL_FRAG } from '../src/render/shaders/portal';
 import { POST_FRAG } from '../src/render/shaders/post';
 import { SHADOW_GLSL } from '../src/render/shaders/shadow';
 import { WORLD_FRAG } from '../src/render/shaders/world';
@@ -16,7 +18,7 @@ describe('the picture\'s finer light (round 113)', () => {
   it('shades the world at a thing\'s foot from every light it has, and neither a flame nor, but for a share, a body', () => {
     const src = REACHED_FRAG.replace(/\s+/g, ' ');
     expect(src).toContain('mark > 1.5 || mark < 0.5 ? 0 : mark > 1.1 ? 3 : mark < 0.9 ? 2 : 1'); // (a flame and the Colour, a leaf, a body, a surface)
-    expect(src).toContain(`if (kind == 2) { gl_FragColor.b = ${GROUNDING.body.toFixed(4)}; return; }`);
+    expect(src).toContain(`if (kind == 2) { gl_FragColor.b = ${GROUNDING.body.toFixed(4)} * lit; return; }`);
     for (const light of ['lost += moon * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true)', 'across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true)']) expect(src).toContain(light);
     expect(src).toContain('across(off, kind, to / d, min(uReached.y, d - 0.3), begin, false)'); // (the lantern's own carrier throws none from it)
     for (const share of [LIGHTING.contact.strength, LIGHTING.ao.strength, LIGHTING.ao.direct, GROUNDING.body]) {
@@ -26,8 +28,17 @@ describe('the picture\'s finer light (round 113)', () => {
     expect(LIGHTING.ao.direct).toBeLessThan(LIGHTING.ao.strength); // (a light finds its way into a corner the sky does not)
   });
 
+  it('knows what shines of itself by its mark, and takes it for nothing else', () => {
+    const own = [(1 + OWN_MARK).toFixed(2), (0.75 - OWN_MARK).toFixed(2)];
+    expect(WORLD_FRAG).toContain(`${own[0]}, smoothstep(0.3, 0.9, uEmissive)`);
+    expect(PORTAL_FRAG).toContain(`1.0), ${own[1]});`); // (a gate's window: a body to the realm's grade)
+    expect(Number(own[0])).toBeGreaterThan(1); // neither wet (under 0.995)
+    expect(Number(own[0])).toBeLessThan(1.1); // nor a leaf
+    expect(Number(own[1])).toBeGreaterThan(0.5); // nor the Colour
+  });
+
   it('mirrors wet ground the world shader marks, in alpha above a person\'s mark', () => {
-    expect(WORLD_FRAG.replace(/\s+/g, ' ')).toContain('if (alpha > 0.999) { alpha -= 0.08 * clamp(shine, 0.0, 1.0);');
+    expect(WORLD_FRAG.replace(/\s+/g, ' ')).toContain('if (alpha > 0.999) { alpha = mix(alpha - 0.08 * clamp(shine, 0.0, 1.0), ');
     expect(1 - 0.08).toBeGreaterThan(0.9); // never read as a person (below 0.9) or the Colour (below 0.5)
     expect(1 - 0.08 + LEAF_MARK).toBeGreaterThan(1.1); // and a leaf, wet or dry, as nothing but a leaf: neither the stone it grows on nor a flame (over 1.5)
     expect(1 + LEAF_MARK).toBeLessThan(1.5);

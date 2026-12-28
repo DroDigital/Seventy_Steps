@@ -1,12 +1,15 @@
 /**
  * WebGL fixture for groundedWebGL.test.ts: a pillar on a flat floor, through the game's own pipeline (the shadow maps, the world shader, the grounding laid over it), in
  * each light there is by itself. A point of the floor is measured against the same point with the pillar gone, so neither the floor's own grain nor the light's falling off counts.
- * And four more: a dais far off, its steps a few pixels high; a slab that turns of itself (render/motion.ts), half a turn on; a still post, after a lamp has met it; and a stand of grass.
+ * And five more: a dais far off, its steps a few pixels high; a slab that turns of itself (render/motion.ts), half a turn on; a still post, after a lamp has met it; a stand of grass; and what shines of
+ * itself, standing against the pillar as in a doorway.
  */
 import * as THREE from 'three';
 import { createRng } from '../src/core/rng';
+import { FOG_THEMES } from '../src/data/fogThemes';
 import { LAMP_SHADOWS } from '../src/data/fxTuning';
 import { LIGHTING } from '../src/data/tuning';
+import { fogCurtain } from '../src/render/bossFog';
 import { Builder } from '../src/render/groundCover';
 import { casting } from '../src/render/moonShadow';
 import { moving } from '../src/render/motion';
@@ -41,6 +44,8 @@ export interface Grounded {
    * `lit`: the light they keep where the way to the lantern alone is followed; `under`: what the ground among them does.
    */
   grass: { leaves: number; relief: number; ground: number; lit: number; under: number; seen: number };
+  /** The share of its light that a thing in a doorway keeps a hand's breadth from the jamb, once the dark where things meet is laid on it: a horror's wall of mist, a pane lit from behind, and a slab of stone. */
+  door: Record<'mist' | 'pane' | 'stone', number>;
 }
 
 export function renderGrounded(): Grounded {
@@ -65,12 +70,12 @@ export function renderGrounded(): Grounded {
   dais.visible = slab.visible = post.visible = grass.visible = false;
   const scene = new THREE.Scene().add(floor, pillar, dais, slab, post, grass);
 
-  const draw = (stands: boolean): ((x: number, z: number) => number) => {
+  const draw = (stands: boolean): ((x: number, z: number, y?: number) => number) => {
     pillar.visible = stands;
     for (let frame = 0; frame <= Math.max(...LAMP_SHADOWS.every); frame++) pipe.render(scene, camera, { x: FROM.x, y: 0, z: FROM.z }, true); // (a lamp's shadows are drawn every few frames)
     const { data } = pipe.grab(); // (its rows from the bottom)
-    return (x, z) => {
-      const p = new THREE.Vector3(x, 0, z).project(camera);
+    return (x, z, y = 0) => {
+      const p = new THREE.Vector3(x, y, z).project(camera);
       const i = (Math.floor((p.y * 0.5 + 0.5) * height) * width + Math.floor((p.x * 0.5 + 0.5) * width)) * 4;
       return data[i + 1]! / 255;
     };
@@ -173,6 +178,30 @@ export function renderGrounded(): Grounded {
     turned[name] = { now: at(-SLAB.out * over[name]), before: at(SLAB.out * over[name]) };
   }
 
+  // What stands in a doorway, the pillar its jamb, in the light from all round.
+  dark();
+  pipe.lamps.update([], 1);
+  w.uAmbient.value.setScalar(0.5);
+  const DOOR = { wide: 1.2, high: 2.2 };
+  const middle = HALF + DOOR.wide / 2;
+  const mist = fogCurtain({ x: middle, y: 0, z: 0, yaw: 0, width: DOOR.wide, height: DOOR.high }, FOG_THEMES.grey);
+  mist.material.uniforms.uVis!.value = 1;
+  const sheet = (material: THREE.Material): THREE.Mesh => new THREE.Mesh(new THREE.BoxGeometry(DOOR.wide, DOOR.high, 0.02).translate(middle, DOOR.high / 2, 0), material);
+  const door = {} as Grounded['door'];
+  for (const [name, mesh] of Object.entries({ mist, pane: sheet(createWorldMaterial({ texture: 'cloth', neutralCloth: true, emissive: 0.9 })), stone: sheet(stone) })) {
+    scene.add(mesh);
+    draw(true);
+    const shaded = draw(true)(HALF + 0.12, 0, 0.9);
+    LIGHTING.contact.strength = 0;
+    pipe.grounding.uniforms.uSeat.value.set(0, 0, 1);
+    pipe.grounding.uniforms.uHollow.value.w = 0;
+    door[name as keyof typeof door] = shaded / draw(true)(HALF + 0.12, 0, 0.9);
+    LIGHTING.contact.strength = contact;
+    pipe.grounding.uniforms.uSeat.value.copy(seat);
+    pipe.grounding.uniforms.uHollow.value.w = given;
+    scene.remove(mesh);
+  }
+
   // The grass, in the light from all round and the lantern's: the dark where things meet alone, then neither, then the way to the lantern alone.
   dark();
   w.uTime.value = 0;
@@ -206,7 +235,7 @@ export function renderGrounded(): Grounded {
   }
   const spread = (one: number, two: number): number => Math.sqrt(Math.max(0, two / sums.n - (one / sums.n) ** 2)) / (one / sums.n);
   const [a, aa, b, bb] = sums.leaf as [number, number, number, number];
-  return { shadow, beside, hollow, bare, lone, turned, still, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
+  return { shadow, beside, hollow, bare, lone, turned, still, door, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
 }
 
 /** Which pixels of the last picture are marked a leaf's (red: 255), rows from the bottom. */

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import type { Game } from '../systems/components';
+import { OWN_MARK } from './shaders/common';
 
 const VERT = /* glsl */ `
 varying vec2 vUv;
@@ -33,7 +34,7 @@ void main() {
   vec3 colour = mix(dark, vec3(0.9, 0.52, 1.0), max(rim, shards * 0.75));
   float alpha = uOpen * (0.8 + 0.2 * rim);
   if (alpha < bayer(gl_FragCoord.xy)) discard;
-  gl_FragColor = vec4(colour, 1.0);
+  gl_FragColor = vec4(colour, ${(1 + OWN_MARK).toFixed(2)});
 }`;
 
 interface Rift {

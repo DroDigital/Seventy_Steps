@@ -8,7 +8,7 @@ import { ABOUT, OUT, type renderGrounded } from './renderGrounded';
 // surface and was drawn of blocks, not of things, so a line of light ran under whatever stood there; the lamps but for three threw no shadow, and the dark of a corner was one part in a hundred.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shadow begins at its foot in every light and turns as it turns, the light from all round thins toward it, and bare ground is as it was, and grass stays grass', async () => {
+it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shadow begins at its foot in every light and turns as it turns, the light from all round thins toward it, bare ground is as it was, grass stays grass, and what shines of itself is left alone', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderGrounded.ts', name: 'fixture', formats: ['iife'] } },
@@ -41,6 +41,10 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
     }
     // (2026-12-28: what the lamps' map left in place of an attribute it was not given, the moon's read as a motion, and drew every still wall and stone at two thirds of its size about its mesh's middle)
     expect(r.still, "the moon's shadow of a still post that a lamp has met").toBeLessThan(0.6);
+    // (2026-12-28: taken for stone, the wall of mist before a horror lost half its light in a deep doorway, and with it the look of a thing one walks into)
+    expect(r.door.stone, 'stone in a doorway, a hand from the jamb').toBeLessThan(0.9);
+    expect(r.door.mist, "a horror's wall of mist there").toBeGreaterThan(0.98);
+    expect(r.door.pane, 'a lit pane there').toBeGreaterThan(0.98);
     // (2026-12-28: taken for stone, a stand of grass kept .74 of its light and .90 of its blades' contrast: a grey smudge)
     expect(r.grass.seen, 'pixels of grass to judge by').toBeGreaterThan(2000);
     expect(r.grass.leaves, 'the light the blades keep').toBeGreaterThan(0.94);

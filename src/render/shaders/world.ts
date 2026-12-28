@@ -12,7 +12,7 @@ import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
-import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
+import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, OWN_MARK, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { PARALLAX_GLSL } from './parallax';
 import { RELIEF_GLSL, RELIEF_VIEW_GLSL, RELIEF_VIEW_SPLIT_GLSL } from './relief';
@@ -1116,7 +1116,7 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
   if (alpha > 0.999) {
-    alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)
+    alpha = mix(alpha - 0.08 * clamp(shine, 0.0, 1.0), ${(1 + OWN_MARK).toFixed(2)}, smoothstep(0.3, 0.9, uEmissive)); // (0.92..1: a surface, over 1: one that shines of itself; below 0.9 a character, below 0.5 the Colour)
 #ifdef FOLIAGE
     alpha += ${LEAF_MARK.toFixed(2)};
 #endif
