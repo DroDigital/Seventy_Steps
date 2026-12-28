@@ -167,8 +167,9 @@ export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !==
 export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; live: boolean; phase: number; drape: DrapeState; lying: Lying | null; drags: Dragged | null }
 export const createChains = (model: CreatureModel, phase: number, lies?: RegExp, trails?: MotionTrail): ChainState => {
   const n = model.chains.reduce((s, c) => s + c.bones.length, 0);
-  const drags = trails ?? (lies && { bones: lies });
-  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
+  const hems = trails?.cloth ? trails.bones : undefined;
+  const drags = hems || !trails ? lies && { bones: lies } : trails;
+  return { tip: new Float32Array(n * 3), vel: new Float32Array(n * 3), own: new Float32Array(n), live: false, phase, drape: createDrapes(model, hems), lying: lies ? lyingOf(model, lies) : null, drags: drags ? draggedOf(model, drags, !lies) : null };
 };
 
 const GRAVITY = 9.8;

@@ -274,6 +274,7 @@ export interface MotionHurt {
 export interface MotionTrail {
   bones: RegExp;
   lifts?: number; // of its height: how far off the ground it is still drawn after it, where that is further than `DRAGS.lifts`: light, that lies on nothing
+  cloth?: true; // they are the lower halves of a robe's columns, whose hem drags on the floor (render/models/modelDrape.ts)
 }
 
 /** One that is a serpent below the waist: a body that lies along the ground, goes its own line over it and is laid in a coil where he stands (render/models/life/serpent.ts). */
