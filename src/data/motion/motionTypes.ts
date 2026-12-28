@@ -127,6 +127,43 @@ export interface MotionDrive {
   twist: number; // and wound away from the arm that strikes, then after it
 }
 
+/**
+ * What a blow is that strikes at nothing of itself (casts.ts reads it off the simulation's own): a thing thrown or loosed, a ray swept
+ * round, something called up or let out, a cry, a stare, a drawing in, a blow on the ground, a stepping through to somewhere else, a storm
+ * of things let fly.
+ */
+export type CastKind = 'throw' | 'ray' | 'call' | 'cry' | 'stare' | 'draw' | 'stamp' | 'pass' | 'storm';
+
+/**
+ * One pose of a body in such a blow (castPoses.ts). Degrees, and lengths as shares of the height; the side is that of the arm that
+ * casts, or the way a ray goes. What a pose does not say goes on from the last that does to the next; as the blow begins and as it is
+ * over, all is nought.
+ */
+export interface MotionPose {
+  at: number; // when: 0 as it begins, 1 as it goes off, 2 as that is done, 3 as the blow is over
+  ahead?: number; // the hips
+  up?: number;
+  aside?: number; // toward the side that casts
+  lean?: number; // the trunk bowed ahead (less than nought: thrown back)
+  turn?: number; // that side's shoulder brought forward (less: drawn back)
+  tilt?: number; // and the trunk leant that way
+  nod?: number; // the head bowed (less: thrown back), of itself: a trunk that leans leaves it level
+  cock?: number; // and laid to that side
+  raise?: number; // the shoulders
+  off?: number; // the arm that has no part in it, lifted out from the body
+  reach?: number; // and swung ahead of it (less: behind)
+  swell?: number; // the flesh of one that swells (`Motion.swells`), of its girth
+  shake?: number; // how hard it trembles with it
+}
+
+/** How its body goes with a blow that strikes at nothing. */
+export interface MotionCasts {
+  much: number; // of its kind's poses (1: a man's)
+  step?: number; // how far a foot goes out into a throw, or down in a stamp, against a man's (1; 0: its feet stay)
+  poses?: Readonly<Partial<Record<CastKind, readonly MotionPose[] | null>>>; // its own for a kind of them; null: its body has no part in those
+  blows?: Readonly<Record<string, readonly MotionPose[] | null>>; // and for one blow of its own, by the clip's name
+}
+
 export interface MotionLean {
   start: number; // degrees for each metre a second it gathers in a second, of a man's height
   pace: number; // degrees at its run, the way it goes
@@ -150,12 +187,22 @@ export interface MotionStroke {
    * other), `pair` (both, each its own way about: said for the left one), `own` (these very bones on whichever side, turned as it is said).
    */
   side?: 'struck' | 'far' | 'pair' | 'own';
+  move?: readonly [aside: number, up: number, ahead: number]; // and moved so far (shares of the height; aside: to its left, or to the side it is done on): for the hips, its feet staying where they stand
 }
 
-/** Something it does now and then as it stands, of its own accord. */
+/** Something of its own laid over one of its clips, where that holds a pose too long, or moves one part and leaves out the rest. */
+export interface MotionAdd {
+  from: number; // the frames of the clip it is laid over: it is nought at both
+  to: number;
+  does: readonly MotionStroke[]; // the times of each are shares of that
+}
+
+/** Something it does now and then of its own accord, between its blows: as it stands, and as it goes round its quarry. */
 export interface MotionHabit {
-  every: readonly [number, number]; // seconds from one time to the next
+  every: readonly [number, number]; // seconds from one time to the next, of those it is about no blow in
   over: number; // seconds it takes
+  from?: number; // the phase of its fight it has it from (counted from nought), and until which it has it
+  until?: number;
   does: readonly MotionStroke[];
 }
 
@@ -168,6 +215,8 @@ export interface MotionDent {
   speed: number; // how quickly it goes, heights a second
   hz: number; // how quickly what it passes quivers
   damp: number;
+  out?: number; // how much of the push goes out from the place, and the rest the way the blow drove (.4)
+  ball?: number; // each of them is a ball: pressed flat the way the blow went, and wide across it, by so much of its width; then round again
   parts?: boolean; // no steel finds anything in it: it opens about the blade, and closes again
   over?: boolean; // it lies over bones: what is under it answers as such a body does (no: all of it is flesh, and draws back from the blade)
 }
@@ -222,12 +271,14 @@ export interface Motion {
   gaze?: MotionGaze | null;
   lean?: MotionLean | null;
   drive?: MotionDrive | null;
+  casts?: MotionCasts | null; // null: its body has no part in any blow that strikes at nothing
+  adds?: Readonly<Record<string, readonly MotionAdd[]>>; // by the clip's name (`speak`; `speak@1`: that phase's own)
   hover?: MotionHover | null;
   slips?: number; // how much of itself it throws into a step aside from a blow (1; less: it is simply somewhere else)
   soft?: readonly MotionSoft[];
   waves?: readonly MotionWave[];
   swells?: readonly MotionSwell[];
-  habits?: readonly MotionHabit[];
+  habits?: readonly MotionHabit[]; // (its own in habits.ts)
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
   late?: { head: number; fore: number; hand: number; digits: number } | null;
@@ -242,7 +293,7 @@ export interface Motion {
 }
 
 /** What may change with its fight's phase: how it holds itself, not what it is built of. */
-export type MotionManner = Pick<Motion, 'breath' | 'shift' | 'gaze' | 'lean' | 'carriage' | 'drive' | 'hover' | 'slips' | 'waves' | 'swells' | 'still' | 'habits' | 'hurt'>;
+export type MotionManner = Pick<Motion, 'breath' | 'shift' | 'gaze' | 'lean' | 'carriage' | 'drive' | 'casts' | 'hover' | 'slips' | 'waves' | 'swells' | 'still' | 'hurt'>;
 export interface MotionLater extends MotionManner {
   from: number; // the phase
 }

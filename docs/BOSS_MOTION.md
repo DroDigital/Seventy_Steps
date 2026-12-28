@@ -157,8 +157,8 @@ as it was decided ("no weak points").
 
 ## Writing one more
 
-An entry in `menMotion.ts`, `beastMotion.ts` or `strangeMotion.ts`, by the name of its model, starting from a kind (`MAN`, `GIANT`, `BEAST`, `MASS`, `HANGING` in `motionKinds.ts`), and saying only where
-this one differs and why. `motionTypes.ts` says what each number is. A body with no entry has no life, and plays its clips as they are: the ordinary creatures do.
+A file of its own in `src/data/motion/bosses`, by the name of its model, starting from a kind (`MAN`, `GIANT`, `BEAST`, `MASS`, `HANGING` in `motionKinds.ts`), and saying only where this one differs and
+why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each number is. A body with no entry has no life, and plays its clips as they are: the ordinary creatures do.
 
 - `rig`: what its bones are to its motion (hips, trunk, neck, head, arms, legs, other limbs). Everything else hangs on this.
 - `steps`, `carriage`, `breath`, `shift`, `gaze`, `lean`, `drive`, `hover`: how it goes and stands. `waves`, `swells`, `surges`, `soft`: what in it is never still, never of one shape, and follows on.

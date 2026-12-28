@@ -1,6 +1,7 @@
 /**
- * What it does of its own accord as it stands (docs/BOSS_MOTION.md): one weighs its sword, one lifts its chin, one snuffs the air. Each
- * habit comes round in its own time, never quite the same, on one side or the other. Pure numbers, no Three.js.
+ * What it does of its own accord between its blows (docs/BOSS_MOTION.md): one weighs its sword, one lifts its chin, one snuffs the air. In
+ * a fight few of them ever stand: they go round who they fight, and most of this is done as they go. Each habit comes round in its own
+ * time, never quite the same, on one side or the other. Pure numbers, no Three.js.
  */
 
 import type { MotionHabit } from '../../../data/motion/motionTypes';
@@ -23,10 +24,10 @@ export function habitsOf(model: CreatureModel, specs: readonly MotionHabit[], se
 
 const wait = ({ every: [least, most] }: MotionHabit, k: number): number => least + (most - least) * (0.5 + 0.5 * drift(k, 2));
 
-/** `stands`: how far it does nothing but stand, 0 to 1: no habit is begun otherwise, and one begun fades. */
-export function layHabits(h: Habits, lay: Lay, dt: number, stands: number, root: number): void {
+/** `idle`: how far it is about no blow and no act, 0 to 1: no habit is begun otherwise, and one begun fades; `much`: how much of its life is on. */
+export function layHabits(h: Habits, lay: Lay, move: Float32Array, dt: number, idle: number, much: number, root: number): void {
   h.list.forEach((habit, k) => {
-    if (stands < 0.9) return;
+    if (idle < 0.9) return;
     habit.next -= dt;
     if (habit.next > 0 || h.acts.length > 1) return;
     habit.times++;
@@ -34,5 +35,5 @@ export function layHabits(h: Habits, lay: Lay, dt: number, stands: number, root:
     habit.next = habit.gesture.over + wait(habit.spec, say) * root;
     h.acts.push({ gesture: habit.gesture, at: 0, side: drift(say, 1) >= 0 ? 1 : -1, much: 0.85 + 0.15 * drift(say, 3) });
   });
-  if (h.acts.length) layActed(h.acts, lay, dt, stands);
+  if (h.acts.length) layActed(h.acts, lay, move, dt, idle * much);
 }

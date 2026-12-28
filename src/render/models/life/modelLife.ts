@@ -9,13 +9,15 @@
  * Every number is its creature's (data/motion). No Three.js, and nothing is allocated a frame but a few small tuples.
  */
 
-import { BLEND, FEET, HOLD, PACE, SLIP, STRIKE } from '../../../data/motion/motionTuning';
+import type { Cast } from '../../../data/motion/casts';
+import { BLEND, FEET, GAZE, HOLD, PACE, SLIP, STRIKE } from '../../../data/motion/motionTuning';
 import type { Motion, MotionManner } from '../../../data/motion/motionTypes';
 import { ANSWER } from '../../../data/motion/woundTuning';
 import { clipBase } from '../../../data/modelStages';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import type { Pose } from '../modelPose';
 import { createCarriage, layCarriage } from './carriage';
+import { createCasting, layCast } from './cast';
 import { lateness, sampleCurve } from './curve';
 import { layDrive } from './drive';
 import { near } from './drift';
@@ -23,6 +25,7 @@ import { createFeet, type Footing } from './feet';
 import { footworkOf } from './footwork';
 import { gaitOf } from './gait';
 import { createLook, layGaze, type Quarry } from './gaze';
+import { addsOf, layAdds } from './gesture';
 import { habitsOf, layHabits, type Habits } from './habit';
 import { createHeft, layHeft, stepHeft } from './heft';
 import { calm, createHurt, eyed, hurtingOf, layAnswer, layDents, layHands, layThrows, stepHurt, wounded, type Hurting, type Taking, type Wound } from './hurt';
@@ -37,7 +40,7 @@ import { carryBone, clearLay, createLay, createStand, layOn, solveBone, solveSta
 import { breathe, createLungs, createWeight, layBreath, layHover, layShift, layUnrest } from './still';
 import { clearOf, momentsOf, strikeAt } from './strike';
 import { surgeOf, turnSurge } from './surge';
-import { laySwells, swellsOf, type Swelling } from './swell';
+import { layHeave, laySwells, swellsOf, type Swelling } from './swell';
 import { layWaves, wavesOf, type Wave } from './wave';
 
 /** What the player has just made its pose of. */
@@ -46,9 +49,11 @@ export interface Playing {
   clip: ModelClip | null; // a move's clip...
   frame: number; // ...and how far into it
   strikes: boolean; // that move is a blow
+  cast: Cast | null; // and one that strikes at nothing of itself: what it is and when it goes off, in the clip's frames
   slip: number | null; // it steps aside from one, and has no clip for that: how far into it, frames
   whole: boolean; // an act has its whole body
-  act: boolean; // or one is laid over what it does
+  act: { clip: ModelClip; frame: number } | null; // the act it is about, whole or laid over what it does
+  words: { clip: ModelClip; frame: number; loud: number } | null; // and its `speak` loop, as loud as its voice is
   dying: boolean;
   aloft: boolean;
   bowed: number; // how far down it is in its stoop, its head where it can be struck: 0 to 1
@@ -95,7 +100,7 @@ export interface Life {
 const IDLE: Went = { left: 0, ahead: 0, yaw: 0 };
 
 /** How it holds itself in one phase of its fight. */
-interface Manner extends Omit<MotionManner, 'habits'> {
+interface Manner extends MotionManner {
   stirs: readonly Wave[];
   lobes: readonly Swelling[];
   hurting: Hurting;
@@ -124,15 +129,18 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const mannerAt = (stage: number): Manner => {
     if (!manners[stage]) {
       const manner: MotionManner = Object.assign({}, motion, ...(motion.later ?? []).filter((l) => l.from <= stage));
+      const habits = (motion.habits ?? []).filter(({ from = 0, until = Infinity }) => from <= stage && stage < until);
       manners[stage] = {
         ...manner, stirs: wavesOf(model, manner.waves ?? [], hangs), lobes: swellsOf(model, manner.swells ?? []), hurting: hurtingOf(model, manner.hurt ?? {}, root, sheets),
-        habits: manner.habits?.length ? habitsOf(model, manner.habits, seed, root) : null, plumb: plumbOf(manner.gaze?.plumb),
+        habits: habits.length ? habitsOf(model, habits, seed, root) : null, plumb: plumbOf(manner.gaze?.plumb),
       };
     }
     return manners[stage];
   };
   const pace = createPace();
   const heft = createHeft();
+  const casting = createCasting();
+  const adds = motion.adds ? addsOf(model, motion.adds) : null;
   const look = createLook(seed);
   const lungs = createLungs(seed);
   const weight = createWeight(seed);
@@ -154,7 +162,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   let rate = 0; // the turns a second its walk's loop goes round
   let glides = false; // it is carried quicker than its legs can go
   let [surged, surges] = [0, 0]; // the way a mass surges, off its facing, and how far that is so
-  let [alive, held, still, walks, runs, busy] = [1, 1, 1, 0, 0, 0]; // how much of the life is on: less as it dies, under an act; how far it stands, walks, runs, and is about a move of its own
+  let [alive, held, within, still, eased, walks, runs, busy] = [1, 1, 1, 1, 1, 0, 0, 0]; // how much of the life is on: less as it dies, under an act (of the feet, and of the rest of it); how far it stands, is about no move and no act, walks, runs, and is about a move of its own
 
   // how late each bone comes in a clip, frames
   const late = new Float32Array(n);
@@ -260,7 +268,8 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       const manner = mannerAt(stage);
       [drawnAt, stageNow, stepsFree] = [time, stage, !now.strikes || !now.clip];
       // how much of it all there is to lay
-      const strike = now.clip ? strikeAt(momentsOf(rig, now.clip), now.frame, root) : 0;
+      const cast = now.clip && now.strikes ? now.cast : null;
+      const strike = now.clip && now.strikes && (!cast || cast.kind === 'stamp') ? strikeAt(momentsOf(rig, now.clip), now.frame, root) : 0; // (what strikes at nothing of itself has nothing to be true to: its body goes with it all the way)
       if (surge) { // (and as it stops, what its walk has left in it goes out the way it went)
         if (now.gait) surged = fresh || surges < 0.05 ? pace.path : wrap(surged + wrap(pace.path - surged) * near(PACE.come * root, dt));
         surges += ((now.clip ? 0 : 1) - surges) * near((now.clip ? 0.06 : 0.2) * root, dt);
@@ -268,7 +277,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       solveStand(model, pose, clipStand);
       if (fresh) {
-        [alive, held, still, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.gait || now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
+        [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
         softs.live = false;
         calm(hurt);
         stillSlip(slip);
@@ -282,21 +291,26 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       alive += ((now.dying ? 0 : 1) - alive) * near(HOLD.dying * 0.4, dt);
       const under = now.whole ? 0 : now.act ? HOLD.act : 1;
       held += (under - held) * near(under < held ? HOLD.whole * 0.5 : HOLD.back * 0.5, dt);
+      within += ((now.whole ? HOLD.within : under) - within) * near(HOLD.whole * 0.5, dt);
       const stands = !now.gait && !now.clip && !now.aloft && now.slip === null ? 1 : 0;
       standing = stands === 1;
       still += (stands - still) * near(stands ? 0.5 * root : 0.12 * root, dt);
+      const atEase = !now.clip && !now.aloft && !now.act && now.slip === null ? 1 : 0;
+      eased += (atEase - eased) * near(atEase ? 0.3 * root : 0.12 * root, dt);
       walks += ((now.gait ? 1 : 0) - walks) * near(0.1 * root, dt);
       busy += ((now.clip ? 1 : 0) - busy) * near(0.12 * root, dt);
       if (now.gait) runs += ((clipBase(now.gait.clip.name) === 'run' ? 1 : 0) - runs) * (carriage.live ? near(0.16 * root, dt) : 1);
       else if (walks < 0.02) carriage.live = false;
       const living = alive * held;
-      const free = living * (1 - strike) * (1 - now.bowed);
+      const clear = (1 - strike) * (1 - now.bowed);
+      const free = living * clear;
+      const able = alive * within * clear; // what of it asks nothing of its feet
       const statue = 1 - still * (1 - (manner.still?.share ?? 1)); // what is held still on purpose is so as it stands
       const height = model.height;
       const moments = now.clip ? momentsOf(rig, now.clip) : null;
       taking.dying = now.dying;
       taking.blow = !!now.clip && now.strikes;
-      taking.spent = !!moments?.length && now.frame > moments[moments.length - 1][1] + STRIKE.after * 0.5;
+      taking.spent = cast ? now.frame > cast.to + STRIKE.after : !!moments?.length && now.frame > moments[moments.length - 1][1] + STRIKE.after * 0.5;
       taking.reels = !!now.clip && !now.strikes;
       taking.living = living;
       taking.strike = strike;
@@ -329,19 +343,33 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       if (manner.breath) {
         const labour = now.clip ? (now.strikes ? 0.9 : 0.8) : now.gait ? Math.min(1, 0.2 + (0.5 * pace.speed) / quickest) : 0;
         breathe(lungs, manner.breath, labour, dt, root);
-        layBreath(posture, rig, manner.breath, lungs, free * statue);
+        layBreath(posture, rig, manner.breath, lungs, able * statue);
       }
       if (manner.shift) layShift(posture, manner.shift, weight, dt, free * still * statue, height, root);
-      if (manner.hover) layHover(posture, manner.hover, time + seed * 60, free * statue, height, root);
-      layUnrest(posture, rig, time / root + seed * 40, free * statue * (0.5 + 0.5 * still));
-      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, free, busy, root);
-      if (manner.drive && now.clip && now.strikes) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
+      if (manner.hover) layHover(posture, manner.hover, time + seed * 60, able * statue, height, root);
+      layUnrest(posture, rig, time / root + seed * 40, able * statue * (0.5 + 0.5 * still));
+      const about = now.whole ? 1 : cast && GAZE.aims.includes(cast.kind) ? busy * GAZE.aimed : busy;
+      if (manner.gaze) layGaze(posture, rig, manner.gaze, look, clipStand, eyed(hurt, model, clipStand, quarry), dt, able, about, root);
+      let heave = 0;
+      if (manner.drive && now.clip && now.strikes && !cast) layDrive(posture, model, rig, manner.drive, now.clip, now.frame, free);
+      if (manner.casts && now.clip && cast) heave = layCast(posture, model, rig, manner.casts, casting, { cast, clip: now.clip, frame: now.frame, time, seed, root, feet, work: feet && footworkOf(model, rig, now.clip, ground) }, free);
+      else if (casting.clip) {
+        casting.clip = null;
+        feet?.recall();
+      }
       layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
       layPosture(posture, rig, lay, manner.plumb);
-      layThrows(hurt, manner.hurting, lay, dt, answer, thrown, root);
-      if (manner.habits) layHabits(manner.habits, lay, dt, free * still * statue, root);
-      if (manner.stirs.length) layWaves(lay, manner.stirs, time + seed * 60, living * statue, strike, root);
-      if (manner.lobes.length) laySwells(pose, manner.lobes, time + seed * 60, living * statue, strike, root);
+      layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
+      if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
+      if (adds) {
+        const { act, words } = now;
+        if (now.clip) layAdds(adds, now.clip, now.frame, now.dying ? 1 : able, lay, posture.move);
+        if (act) layAdds(adds, act.clip, act.frame, now.dying ? 0 : 1, lay, posture.move);
+        if (words) layAdds(adds, words.clip, words.frame, words.loud * able, lay, posture.move);
+      }
+      if (manner.stirs.length) layWaves(lay, manner.stirs, time + seed * 60, alive * within * statue, strike, root);
+      if (manner.lobes.length) laySwells(pose, manner.lobes, time + seed * 60, alive * within * statue, strike, root);
+      if (heave) layHeave(pose, manner.lobes, heave);
       layDents(hurt, manner.hurting, model, pose, clipStand, dt, thrown, root);
 
       // where its feet are, by its clip, by the way it goes and by where they stood
@@ -356,7 +384,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
 
       // and the whole laid, from its root down
-      const swing = living * (1 - strike * (1 - STRIKE.soft));
+      const swing = (alive * within + (1 - alive) * HOLD.limp) * (1 - strike * (1 - STRIKE.soft)); // (what hangs from one that falls dead still follows it down)
       for (let i = 0; i < n; i++) {
         if (i === rig.hips) carryBone(model, pose, stand, i, posture.move[0], posture.move[1], posture.move[2]);
         solveBone(model, pose, stand, i);

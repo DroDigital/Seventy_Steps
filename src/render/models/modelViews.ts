@@ -13,6 +13,7 @@ import { bodyOf } from '../../data/bodies';
 import { BORROWER, struckAs } from '../../data/borrowedBlows';
 import { deathOf, modelGone } from '../../data/bossDeaths';
 import { assetAt } from '../../data/modelAssets';
+import { castOf } from '../../data/motion/casts';
 import { getEntity, type Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
 import type { EntityDef } from '../../data/schema';
@@ -329,7 +330,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const stepped = Math.hypot(d.x - body.x, d.z - body.z);
       const input: PlayInput = {
         time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
-        frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, held: a && move ? heldAt(a, d.alpha) : undefined,
+        frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, cast: move && kind === 'attack' ? castOf(move) : null, held: a && move ? heldAt(a, d.alpha) : undefined,
         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
         moved: movedOf(body, d, model, bodyOf(d.def).height), quarry: quarryOf(g, d.id, d, model, bodyOf(d.def).height), // which way that was, and who it looks at (the life of a great adversary: docs/BOSS_MOTION.md)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),

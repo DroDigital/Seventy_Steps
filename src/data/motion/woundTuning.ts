@@ -151,6 +151,7 @@ export const HANDS = {
   reach: [0.96, 1.2] as const, // of the arm: a place no further than this it lays its hand on, and one further than that it does not try for
   behind: 0.25, // how far round behind it a hand goes after a wound: the cosine, of where it came from
   turns: 70, // degrees a palm is turned to the place at the most
+  along: 0.35, // a wound on the trunk that faces up along it by more than this (the cosine) is on one that is bent over: its front is held
   free: 0.5, // an arm that swings less than this in its walk carries something, and does not let it go
   much: [0.42, 1.25] as const, // how far a hand goes to the place by how hard it was struck: from this on, and the whole way so many times sooner than at a heavy blow
   drawn: [0.3, 0.5, 0.42] as const, // where a struck arm is drawn in to, of the arm's length from its shoulder: inward, down, ahead

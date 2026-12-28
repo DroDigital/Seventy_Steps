@@ -43,7 +43,7 @@ interface Foot {
   gx: number; gz: number; // how fast it goes over the ground, metres a second to the body's left and ahead
   faces: number; // the way it points, by its clip
   down: boolean;
-  out: { x: number; z: number; left: number } | null; // it is set down so far from where it is to stand, to catch the body's weight, for so many seconds yet
+  out: { x: number; z: number; left: number; blow: boolean } | null; // it is set down so far from where it is to stand, to catch the body's weight or (`blow`) into a blow of its own, for so many seconds yet
   from: number | null; // how far through its swing it was taken up, when that was not as its loop has it (below nought: before it): it is lifted for what is left of it
   step: Step | null; // a step of its own
 }
@@ -71,6 +71,10 @@ export interface Feet {
   snatch(i: number, over: number, high: number): void;
   /** Foot `i` goes out, `x` and `z` metres from where it is to stand, to catch a body that is knocked off its balance; and back once it has stood there: `stays` seconds from now. */
   brace(i: number, x: number, z: number, over: number, high: number, stays: number): void;
+  /** The same of a foot put out into a blow of its own: it stands there through that blow, and is brought back in a step before the end of it. */
+  puts(i: number, x: number, z: number, over: number, high: number, stays: number): void;
+  /** That blow is over before its time: what is out for it may come home. */
+  recall(): void;
   /** Nothing is known of where its feet were. */
   forget(): void;
 }
@@ -106,6 +110,14 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
   let begun = true;
   let [wentLeft, wentAhead] = [0, 0]; // how the body went when they were last placed, metres a second
 
+  const goesOut = (i: number, x: number, z: number, over: number, high: number, stays: number, blow: boolean): void => {
+    const foot = feet[i];
+    if (!foot.down || foot.step || foot.out) return;
+    foot.out = { x, z, left: stays, blow };
+    [foot.ex, foot.ez] = [foot.ex - x, foot.ez - z];
+    foot.step = { at: 0, over, high, was: 0, on: null };
+  };
+
   return {
     at, q, down, through, left, stood: passed, held, landed, strain,
     forget() {
@@ -116,12 +128,10 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
       const foot = feet[i];
       if (foot.down && !foot.step) foot.step = { at: 0, over, high, was: 0, on: null };
     },
-    brace(i, x, z, over, high, stays) {
-      const foot = feet[i];
-      if (!foot.down || foot.step || foot.out) return;
-      foot.out = { x, z, left: stays };
-      [foot.ex, foot.ez] = [foot.ex - x, foot.ez - z];
-      foot.step = { at: 0, over, high, was: 0, on: null };
+    brace: (i, x, z, over, high, stays) => goesOut(i, x, z, over, high, stays, false),
+    puts: (i, x, z, over, high, stays) => goesOut(i, x, z, over, high, stays, true),
+    recall() {
+      for (const { out } of feet) if (out?.blow) out.left = 0;
     },
     sets(gait, pace) {
       let [best, least] = [0, Infinity];
@@ -160,8 +170,9 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         courses.set(i, line, sx, sz, loop ? loop.phase : null, pace, footing.swung, points);
         const { skim } = footing;
         const grown = spans[i] > 0 ? smooth((spanOf(i, (b, c) => stand.p[b * 3 + c]) / spans[i] - FEET.grown[0]) / (FEET.grown[1] - FEET.grown[0])) : 1; // (a leg drawn in to nothing, as a body gathers itself up into its robe, stands on nothing)
-        if (foot.out && (loop || skim || footing.clip || footing.free || (foot.out.left -= dt) <= 0)) {
+        if (foot.out && (loop || skim || (footing.clip && !foot.out.blow) || footing.free || (foot.out.left -= dt) <= 0)) {
           [foot.ex, foot.ez] = [foot.ex + foot.out.x, foot.ez + foot.out.z];
+          if (foot.out.blow && footing.clip && foot.down && !foot.step) foot.step = { at: 0, over: FEET.settle * root, high: 0.8 * (spec?.lift ?? FEET.lift) * long, was: 0, on: null };
           foot.out = null;
         }
         const [outX, outZ] = skim && !skim.down[i] ? [skim.at[i * 2], skim.at[i * 2 + 1]] : foot.out ? [foot.out.x, foot.out.z] : NOWHERE;

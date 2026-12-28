@@ -1,0 +1,122 @@
+/**
+ * What a row of a sheet asks of a body (tools/motion_strips.mjs says them all), as the simulation would tell it, sixty times a second: a
+ * row is beats one after another, each so many ticks of one thing, and the ticks to photograph.
+ */
+
+const BEFORE = 30; // ticks it stands before what is asked of it
+const AFTER = 26; // and after a blow
+const STRIDES = 90; // ticks it has been going before its walk is photographed: it has come up to speed
+const WOUND = [0, 2, 4, 6, 9, 13, 18, 24, 31, 40, 52, 66]; // frames after a blow landed on it, for a man; a great body's are longer
+const FROM = { front: 0, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2 };
+const KINDS = ['cut', 'stab', 'crush', 'shot', 'burn'];
+const WAYS = ['ahead', 'back', 'aside'];
+
+const spread = (from, to, n) => Array.from({ length: n }, (_, i) => Math.round(from + (i * (to - from)) / (n - 1)));
+const total = (beats) => beats.reduce((sum, b) => sum + b.ticks, 0);
+
+/** Metres (to its left, ahead) and radians a tick, as it goes one way at its own speed, always facing who it fights. */
+function gaitOf(body, way) {
+  const v = body.speed / 60;
+  const round = v * Math.max(body.strafe, 0.5); // (it circles him slower than it comes: systems/tactics.ts)
+  return { ahead: { ahead: v }, back: { ahead: -0.6 * v }, aside: { left: round, turn: -round / body.away } }[way];
+}
+
+function blowRow(body, name, per) {
+  const { game, moves } = body;
+  const move = name === 'evade' ? moves.evade ?? game.EVADE : moves[name];
+  if (!move) throw new Error(`no blow ${name}; it has ${body.blows.join(' ')}`);
+  const carried = (f) => (move.motion ? game.stepAt(move.motion, f) * (move.motion.dir === 'back' ? -1 : 1) : 0);
+  const cast = name === 'evade' ? null : game.castOf(move);
+  const window = move.hit?.window ?? (cast && [cast.from, cast.to]);
+  const beats = [
+    { ticks: BEFORE },
+    { ticks: move.frames, kind: name === 'evade' ? 'evade' : 'attack', move: name, window: move.hit?.window, cast, hot: window, go: (f) => ({ [move.motion?.dir === 'input' ? 'left' : 'ahead']: carried(f) }) },
+    { ticks: AFTER },
+  ];
+  const at = spread(BEFORE, BEFORE + move.frames + AFTER - 6, per);
+  for (const f of window ?? []) { // the strike itself is always among them
+    const k = at.findIndex((t) => t >= BEFORE + f);
+    if (k > 0) at[k] = BEFORE + f;
+  }
+  const what = cast ? `${cast.kind} ${cast.from}-${cast.to}` : window ? `strikes ${window.join('-')}` : '';
+  return { beats, at, note: `${move.frames} frames, ${what}`, stage: body.stageOf(name) };
+}
+
+function woundRow(body, text, slow) {
+  const [spot, from = 'front', ...said] = text.split(':');
+  const [part, share] = spot.split('/');
+  const whole = part === 'whole'; // (a blow that goes by over the whole of it, as one does over the rat)
+  const k = whole ? 0 : body.model.parts.findIndex((p) => p.name === part);
+  if (k < 0) throw new Error(`no row and no part ${part}; its parts are ${body.model.parts.map((p) => p.name).join(' ')}`);
+  if (!(from in FROM)) throw new Error(`struck from ${from}? from front, left, back or right`);
+  const heavy = said.includes('heavy');
+  const wound = {
+    part: k, whole, share: Number(share ?? 0.5), side: from, from: FROM[from], heavy, kill: said.includes('kill'), weight: heavy ? 0.75 : 0.37,
+    kind: KINDS.find((w) => said.includes(w)) ?? 'cut', across: said.includes('other') ? -1 : 1, down: said.includes('down') ? -0.8 : said.includes('up') ? 0.8 : 0,
+  };
+  const way = WAYS.find((w) => said.includes(w));
+  const going = way && gaitOf(body, way);
+  const first = way ? STRIDES : BEFORE;
+  const at = WOUND.map((f) => first + Math.round(f * slow));
+  return { beats: [{ ticks: first, go: going }, { ticks: at.at(-1) - first + 2, wound, go: going }], at, first };
+}
+
+/** Rows that stand for several, spelled out. */
+export function spelled(rows, body) {
+  const { model, blows, game, moves } = body;
+  const all = {
+    walks: () => WAYS,
+    blows: () => blows.map((b) => `blow:${b}`),
+    casts: () => blows.filter((b) => game.castOf(moves[b])).map((b) => `blow:${b}`),
+    hits: () => blows.filter((b) => moves[b].hit).map((b) => `blow:${b}`),
+    acts: () => [...model.clips.keys()].filter((c) => /^(arrive|phase|howl)(@\d)?$/.test(c)).map((c) => `act:${c}`),
+    reactions: () => ['stagger', 'guardBreak', 'parried', 'burst'].filter((m) => model.clips.has(m)).map((m) => `react:${m}`),
+    parts: (from = 'front') => model.parts.map((p) => `${p.name}:${from}`),
+    round: (part, ...more) => Object.keys(FROM).map((from) => [part, from, ...more].join(':')),
+  };
+  return rows.flatMap((row) => {
+    const [what, ...rest] = row.split(':');
+    return all[what]?.(...rest) ?? [row];
+  });
+}
+
+/** A row by its words. `per`: how many pictures across. */
+export function rowOf(text, body, per) {
+  const { model, moves } = body;
+  const [what, a, b] = text.split(':');
+  const slow = Math.sqrt(Math.max(1, model.height / 1.8)); // a great body's own time is longer
+  const step = Math.round(5 * slow);
+  if (what === 'stand') {
+    const ticks = 60 * Number(a ?? 6);
+    return { beats: [{ ticks: 60 + ticks }], at: spread(60, 60 + ticks - 1, per), first: 60 };
+  }
+  if (WAYS.includes(what)) return { beats: [{ ticks: STRIDES + step * per, go: gaitOf(body, what) }], at: spread(STRIDES, STRIDES + step * (per - 1), per), first: STRIDES };
+  if (what === 'start' || what === 'stop') {
+    const going = gaitOf(body, a ?? 'ahead');
+    const long = Math.round(4 * slow) * per;
+    const beats = what === 'start' ? [{ ticks: BEFORE }, { ticks: long, go: going }] : [{ ticks: STRIDES, go: going }, { ticks: long }];
+    return { beats, at: spread(beats[0].ticks - 4, total(beats) - 1, per) };
+  }
+  if (what === 'turn') return { beats: [{ ticks: BEFORE }, { ticks: 70, go: { turn: ((Number(a ?? 90) / 60) * Math.PI) / 180 } }, { ticks: AFTER }], at: spread(BEFORE - 2, BEFORE + 70 + AFTER - 2, per), stays: true };
+  if (what === 'dodge') return blowRow(body, 'evade', per);
+  if (what === 'blow') return blowRow(body, a, per);
+  if (what === 'act') {
+    const [name, stage] = a.split('@');
+    const clip = model.clips.get(a) ?? model.clips.get(name);
+    if (!clip) throw new Error(`no act ${a}; its clips are ${[...model.clips.keys()].join(' ')}`);
+    const ticks = Math.min(clip.frames + 30, Math.round(60 * Number(b ?? 1e3)));
+    return { beats: [{ ticks: BEFORE }, { ticks, act: name, stage: stage && Number(stage) }], at: spread(BEFORE, BEFORE + ticks - 1, per), note: `${clip.frames} frames` };
+  }
+  if (what === 'speak') {
+    const ticks = 60 * Number(a ?? 3);
+    const loud = (f) => Math.max(0, 0.55 + 0.45 * Math.sin(f * 0.31) * Math.sin(f * 0.083 + 1)); // (as words are)
+    return { beats: [{ ticks: BEFORE }, { ticks, voice: loud }], at: spread(BEFORE, BEFORE + ticks - 1, per) };
+  }
+  if (what === 'react' || what === 'death') {
+    const name = what === 'death' ? 'death' : a;
+    const frames = moves[name]?.frames;
+    if (!frames) throw new Error(`no such reaction ${name}`);
+    return { beats: [{ ticks: BEFORE }, { ticks: frames, kind: what === 'death' ? 'death' : 'reaction', move: name }, ...(what === 'death' ? [] : [{ ticks: AFTER }])], at: spread(BEFORE - 1, BEFORE + frames + (what === 'death' ? -1 : AFTER - 2), per), note: `${frames} frames` };
+  }
+  return woundRow(body, text, slow);
+}

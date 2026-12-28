@@ -1,6 +1,6 @@
 /**
  * How each kind of body carries itself (docs/BOSS_MOTION.md): what a man, a giant, a beast on four feet, a mass without a bone in it or a
- * thing that hangs in the air has in common with its kind. Each creature's own entry (menMotion.ts, beastMotion.ts, strangeMotion.ts)
+ * thing that hangs in the air has in common with its kind. Each creature's own file (bosses/)
  * starts from its kind's and says where it differs, and why.
  */
 
@@ -37,6 +37,7 @@ export const MAN: Motion = {
   gaze: { chest: 0.2, yaw: 58, up: 38, down: 34, hz: 1.9 },
   lean: { start: 0.42, pace: 3.4, most: 10 },
   drive: { back: 0.03, down: 0.018, pitch: 5, twist: 9 },
+  casts: { much: 1 },
   late: { head: 1.4, fore: 1.4, hand: 2.6, digits: 4.2 },
   soft: MAN_SOFT,
   hurt: { looks: 0.5 },
@@ -51,6 +52,7 @@ export const GIANT: Motion = {
   gaze: { chest: 0.16, yaw: 46, up: 22, down: 48, hz: 1.5 },
   lean: { start: 0.3, pace: 4, most: 9 },
   drive: { back: 0.028, down: 0.022, pitch: 5, twist: 9 },
+  casts: { much: 0.7 },
   hurt: { looks: 0.6, slow: 1.1 },
 };
 
@@ -64,6 +66,7 @@ export const BEAST: Motion = {
   gaze: { chest: 0.1, yaw: 62, up: 40, down: 34, hz: 2.2 },
   lean: { start: 0.3, pace: 2, most: 8 },
   drive: { back: 0.045, down: 0.035, pitch: 4, twist: 0 },
+  casts: { much: 0.9, step: 0 },
   late: { head: 1.2, fore: 0, hand: 0, digits: 0 },
   soft: [HEAD_SOFT],
   hurt: { guard: 0, looks: 0.5 },
@@ -74,6 +77,7 @@ export const MASS: Motion = {
   steps: { turn: { hips: 0, chest: 0, feet: 0 }, stride: [0.85, 1.25], any: true },
   lean: { start: 0.45, pace: 4, most: 10 },
   drive: { back: 0.03, down: 0.035, pitch: 6, twist: 0 },
+  casts: { much: 0.8, step: 0 },
   hurt: { guard: 0, pain: 0.6 },
 };
 
@@ -82,5 +86,6 @@ export const HANGING: Motion = {
   steps: null,
   lean: { start: 0.65, pace: 8, most: 14 },
   hover: { far: 0.012, up: 0.018, every: 6 },
+  casts: { much: 0.9, step: 0 },
   hurt: { guard: 0, knock: { far: 0.06, hz: 0.9, damp: 0.55, tilt: 9, drop: 0.015 } },
 };

@@ -31,6 +31,19 @@ export function swellsOf(model: CreatureModel, specs: readonly MotionSwell[]): S
   });
 }
 
+/** The whole of its flesh drawn in or heaved out at once, `much` of its girth: with a breath, a cry, a blow. */
+export function layHeave(pose: Pose, swells: readonly Swelling[], much: number): void {
+  const { scl } = pose;
+  for (const { spec, lobes } of swells) {
+    const tall = spec.tall ?? -0.7;
+    for (const { bone } of lobes) {
+      scl[bone * 3] *= 1 + much;
+      scl[bone * 3 + 1] *= 1 + tall * much;
+      scl[bone * 3 + 2] *= 1 + much;
+    }
+  }
+}
+
 /** `t`: its own clock, seconds; `strike`: how near it is to a blow's own frames (1 in them); `root`: the time its size takes. */
 export function laySwells(pose: Pose, swells: readonly Swelling[], t: number, amount: number, strike: number, root: number): void {
   const { scl } = pose;

@@ -126,6 +126,28 @@ function backOn(stand: Stand, bone: number, x: number, y: number, z: number): Tu
   return [A[0], A[1], A[2]];
 }
 
+type Spot = NonNullable<Parameters<typeof sendHands>[3]>;
+
+/**
+ * Where a hand goes for a wound on the trunk. What a blade meets of one that is bent over is the top of its breast, hard under its chin,
+ * and a hand laid there hides its face: it holds the front of its breast (or its belly) instead, half way along.
+ */
+function heldAt(model: CreatureModel, rig: Rig, part: string, spot: Spot): Spot {
+  const next = spot.bone === rig.hips ? rig.trunk[0] : rig.crown[0];
+  const capsule = model.parts.find((p) => p.name === part)?.capsules.find((c) => c[0] === spot.bone);
+  if (next === undefined || !capsule) return spot;
+  const line = [0, 1, 2].map((c) => model.bones[next].at[c] - model.bones[spot.bone].at[c]);
+  const long = Math.hypot(...line) || 1;
+  const axis = line.map((v) => v / long);
+  const along = spot.out[0] * axis[0] + spot.out[1] * axis[1] + spot.out[2] * axis[2];
+  if (along < HANDS.along) return spot;
+  const front = [0, 1, 2].map((c) => (c === 2 ? 1 : 0) - axis[2] * axis[c]);
+  const way = [0, 1, 2].map((c) => spot.out[c] - along * axis[c] + along * front[c]);
+  const far = Math.hypot(...way) || 1;
+  const out = way.map((v) => v / far) as unknown as Turn;
+  return { bone: spot.bone, out, at: [0, 1, 2].map((c) => (capsule[1 + c] + capsule[4 + c]) / 2 + out[c] * capsule[7]) as unknown as Turn };
+}
+
 /** Adds `share` of `row` to an answer, for a wound on `side`. */
 function answers(to: Float32Array, row: Row, share: number, side: number): void {
   const turn = (at: number, [x, y, z]: Turn, k: number): void => {
@@ -220,7 +242,7 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   if (h.guard && guard > 0.1 && !w.kill) {
     const [starts, whole] = HANDS.much;
     const much = Math.min(1, Math.max(0, (guard - starts) * whole + 0.2));
-    sendHands(h.guard, model, stand, spot, side, of === 'arm' ? region.limb : -1, w.heavy && of === 'trunk', w.out[2] < -HANDS.behind && of !== 'arm', much, slow);
+    sendHands(h.guard, model, stand, of === 'trunk' ? heldAt(model, rig, w.part, spot) : spot, side, of === 'arm' ? region.limb : -1, w.heavy && of === 'trunk', w.out[2] < -HANDS.behind && of !== 'arm', much, slow);
   }
   if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
   if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root);
@@ -413,10 +435,10 @@ export function layAnswer(h: Hurt, m: Hurting, model: CreatureModel, p: Posture,
 }
 
 /** And what it asks of single bones. */
-export function layThrows(h: Hurt, m: Hurting, lay: Lay, dt: number, answer: number, thrown: number, root: number): void {
+export function layThrows(h: Hurt, m: Hurting, lay: Lay, move: Float32Array, dt: number, answer: number, thrown: number, root: number): void {
   if (!h.live) return;
   layThrown(h.thrown, lay, thrown);
-  if (h.acts.length) layActed(h.acts, lay, dt, answer);
+  if (h.acts.length) layActed(h.acts, lay, move, dt, answer);
   if (m.shying) layShying(m.shying, lay, dt, answer, root * (m.spec.slow ?? 1));
   if (h.drawn.live.size) layWithdrawn(h.drawn, lay, dt, answer, root * (m.spec.slow ?? 1));
 }

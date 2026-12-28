@@ -4,6 +4,8 @@
  * giant's step, breath and stop are slow because its limbs are long). Lengths are shares of the leg or of the height, angles radians.
  */
 
+import type { CastKind } from './motionTypes';
+
 const DEG = Math.PI / 180;
 
 /** The way it goes, read from picture to picture (render/models/life/pace.ts). */
@@ -133,6 +135,8 @@ export const SLIP = {
 export const GAZE = {
   keep: 0.35, // of the turning of the head its loops have, how much is kept while it looks at its quarry (a creature's own `keep` over it)
   busy: 0.4, // in a move of its own its head does what the move has it do, and is drawn this much of the way to its quarry
+  aims: ['throw', 'ray', 'stare', 'draw'] as readonly CastKind[], // ...but at who a thing is thrown at, or stared at, it looks...
+  aimed: 0.3, // ...and has so much of that left
   plumb: 0.85, // of a bowed head's turn, how much what hangs from it by its own weight does not follow (`MotionGaze.plumb`)
 } as const;
 
@@ -152,6 +156,33 @@ export const SWUNG = {
   nods: 0.7, // and how much later than the fall, radians of a step
   shrug: 3.2, // the same of the shoulders, that come after the chest
   shrugs: 0.6,
+} as const;
+
+/** The body behind a blow that strikes at nothing (render/models/life/cast.ts, castPoses.ts). Frames are the simulation's, a man's. */
+export const CASTS = {
+  behind: { ahead: 0, up: 0, aside: 0, lean: 1.5, turn: 2, tilt: 2, nod: 3.5, cock: 4, raise: 2.5, off: 4.5, reach: 3.5, swell: 0, shake: 0 }, // how many frames each part of it comes after the hips
+  minds: 0.3, // a clip whose own trunk turns about this much of what the poses would turn it, or more, says which way it goes with it
+  full: 24, // frames: with so long before it goes off a body goes all the way; with less, less far
+  hurried: 0.45, // and with none at all, so much of it
+  hips: 0.4, // of what the chest is turned by, how much the hips are
+  head: 0.12, // and the head: its look stays where it was
+  arm: 0.17, // of the height: an idle arm whose hand goes this far in the clip is not idle
+  shakes: 7.1, // times a second it trembles
+  heaves: 2.3, // and heaves
+  sinks: 0.09, // how far its hips go up and down with that, shares of the height for each radian of it
+  lasts: { throw: 9, call: 16, stamp: 7, pass: 6, cry: 14, stare: 14 } as Readonly<Partial<Record<CastKind, number>>>, // how long at the least a body is about a thing that is over in a frame
+  settles: 14, // and how long before its clip is over it is done with it at the latest
+  beats: { draw: 27, storm: 30 } as Readonly<Partial<Record<CastKind, number>>>, // how long one heave of it takes: as many as there is time for
+  steps: { // the foot that goes with it: when (of the time before it goes off; 1: to come down as it does), how far out (of the height; none: it is stamped where it stands), how high (of the leg), and until when (as a pose's `at`)
+    throw: { at: 0.6, ahead: 0.125, high: 0.09, until: 2.4 },
+    ray: { at: 0.5, ahead: 0.09, high: 0.07, until: 2.3 },
+    cry: { at: 0.82, ahead: 0.09, high: 0.08, until: 2.4 },
+    stare: { at: 0.45, ahead: 0.09, high: 0.05, until: 2.4, slow: 2 },
+    draw: { at: 0.5, ahead: -0.1, high: 0.07, until: 2.3 },
+    stamp: { at: 1, ahead: 0, high: 0.17, until: 2 },
+  } as Readonly<Partial<Record<CastKind, { at: number; ahead: number; high: number; until: number; slow?: number }>>>,
+  over: 0.24, // seconds such a step takes
+  shuffles: 0.3, // of the leg a second: a foot its clip moves quicker than this has something of its own to do
 } as const;
 
 /** How near a strike the life laid over a clip gives way to it: a blow lands where it was made to (render/models/life/strike.ts). */
@@ -184,5 +215,7 @@ export const HOLD = {
   dying: 0.25,
   whole: 0.22,
   act: 0.65, // what is left of it under an act laid over what it does
+  within: 0.8, // and in one of the whole body: that has its feet, but it breathes, looks and follows through (what needs the feet is off)
+  limp: 0.8, // how much its loose parts still follow as it dies
   back: 0.5, // and how long it takes to come back
 } as const;

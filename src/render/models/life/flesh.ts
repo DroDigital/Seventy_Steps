@@ -7,11 +7,13 @@
 import type { MotionDent, MotionShy } from '../../../data/motion/motionTypes';
 import type { CreatureModel } from '../modelFormat';
 import type { Pose } from '../modelPose';
-import { carryBone, type Lay, type Stand } from './stand';
+import { carryBone, turnedBy, type Lay, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
 const RINGS = 4; // at once
-const OUTWARD = 0.4; // how much of the push goes out from the spot, the rest the way the blow went
+const OUTWARD = 0.4; // how much of the push goes out from the spot, the rest the way the blow went (its own: `out`)
+const PRESSED = 0.45; // and the most a ball is pressed flat
+const WAY = new Float32Array(3);
 
 interface Ring { at: readonly [number, number, number]; way: readonly [number, number, number]; hard: number; age: number }
 
@@ -35,8 +37,9 @@ export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): 
 export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stand, dt: number, amount: number, root: number): void {
   if (!f.rings.length) return;
   const { spec, lobes, by } = f;
-  const { p } = stand;
+  const { p, q } = stand;
   const height = model.height;
+  const outward = spec.out ?? OUTWARD;
   const w = (2 * Math.PI * spec.hz) / root;
   const z = Math.min(0.95, spec.damp);
   const wd = w * Math.sqrt(1 - z * z);
@@ -48,6 +51,7 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
   for (const b of lobes) {
     const o = b * 3;
     let [x, y, u, wide] = [0, 0, 0, 0];
+    const flat: [number, number, number] = [0, 0, 0]; // (of a ball, by its own axes)
     for (const r of f.rings) {
       const [dx, dy, dz] = [p[o] - r.at[0], p[o + 1] - r.at[1], p[o + 2] - r.at[2]];
       const off = Math.hypot(dx, dy, dz) / height;
@@ -57,14 +61,18 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
       const k = spec.parts ? age * w * Math.exp(1 - age * w) : (Math.exp(-z * w * age) * Math.sin(wd * age)) / top;
       const n = 1 / Math.max(1e-6, off * height);
       const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
-      const out = (spec.parts ? 1 : OUTWARD) * Math.min(1, off * 12) * n;
-      const on = spec.parts ? 0 : 1 - OUTWARD;
+      const out = (spec.parts ? 1 : outward) * Math.min(1, off * 12) * n;
+      const on = spec.parts ? 0 : 1 - outward;
       const much = spec.push * height * fall * k;
       x += much * ((dx - r.way[0] * along) * out + r.way[0] * on);
       y += much * ((dy - r.way[1] * along) * out + r.way[1] * on);
       u += much * ((dz - r.way[2] * along) * out + r.way[2] * on);
       wide -= spec.girth * fall * k;
+      if (!spec.ball) continue;
+      turnedBy([-q[b * 4], -q[b * 4 + 1], -q[b * 4 + 2], q[b * 4 + 3]], 0, r.way, WAY);
+      for (const c of [0, 1, 2] as const) flat[c] += spec.ball * fall * k * (0.5 - 1.5 * WAY[c] * WAY[c]);
     }
+    if (spec.ball) for (const c of [0, 1, 2] as const) pose.scl[o + c] *= 1 + Math.max(-PRESSED, Math.min(PRESSED, flat[c]));
     [by[o], by[o + 1], by[o + 2]] = [x, y, u];
     if (wide) {
       const s = Math.max(-0.45, Math.min(0.45, wide));

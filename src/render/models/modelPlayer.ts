@@ -13,6 +13,7 @@
  */
 
 import { clipBase, staged } from '../../data/modelStages';
+import type { Cast } from '../../data/motion/casts';
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import { createBlend } from './life/blend';
 import type { Wound } from './life/hurt';
@@ -54,6 +55,7 @@ export interface PlayInput {
   frame: number; // how far into the move, in its frames (between ticks too)
   frames: number; // the move's length
   window?: readonly [number, number]; // a blow's hit window, in the move's frames
+  cast?: Cast | null; // (2026-12-28) of a blow that strikes at nothing of itself: what it is, and the frames of the move it goes off over (data/motion/casts.ts)
   held?: { share: number; from: number; until: number }; // the blow is held back: how far through its hold it is, 0 to 1, and the frames of the move that are drawn out
   travelled: number; // metres of ground covered since it was last drawn
   moved?: { left: number; ahead: number } | null; // (2026-12-27) the same by the way it faces now, to its left and ahead, in the model's own size: which way it goes (null: it was put somewhere else); without it, it goes ahead
@@ -95,6 +97,9 @@ export const stoopSeconds = ({ markers }: ModelClip): readonly [down: number, up
 const comesUp = (clip: ModelClip): boolean => clip.markers.rises !== undefined;
 export const risesOnItsOwn = (model: CreatureModel, act: ModelPlayer['state']['act']): boolean =>
   act?.clip === 'arrive' && model.clips.get('arrive')?.markers.rises !== undefined;
+
+/** A cast's frames as those of the clip that is played for it, `rate` of them to one of the move's. */
+const castIn = (cast: Cast, rate: number): Cast => (rate === 1 ? cast : { ...cast, from: cast.from * rate, to: cast.to * rate });
 
 /** A move's frame as its clip's: straight through the strike markers where the clip and the move both have them. */
 export function clipFrame(clip: ModelClip, frame: number, frames: number, window?: readonly [number, number]): number {
@@ -159,7 +164,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
   const play = life ? life.sample : sampleClip; // (its clips as curves, each part of it in its own time: life/curve.ts)
   const blend = life ? createBlend(n) : null; // (and one gone over to from another with the speed of both: life/blend.ts)
-  const doing: Playing = { gait: null, clip: null, frame: 0, strikes: false, slip: null, whole: false, act: false, dying: false, aloft: false, bowed: 0 }; // what `life` is told of what plays
+  const doing: Playing = { gait: null, clip: null, frame: 0, strikes: false, cast: null, slip: null, whole: false, act: null, words: null, dying: false, aloft: false, bowed: 0 }; // what `life` is told of what plays
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string, clip: string) => void): void => {
     for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name, c.name); // (a loop that wrapped passes what lies beyond its end and before its start)
@@ -458,9 +463,11 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         doing.clip = playing?.clip ?? null;
         doing.frame = playing?.frame ?? 0;
         doing.strikes = input.kind === 'attack';
+        doing.cast = playing && input.cast ? castIn(input.cast, playing.clip.frames / Math.max(1, input.frames)) : null;
         doing.slip = input.kind === 'evade' && !playing ? input.frame : null;
         doing.whole = !!under;
-        doing.act = !!state.act;
+        doing.act = acting && state.act ? { clip: acting.clip, frame: state.act.frame } : null;
+        doing.words = speak && voice > 0.01 ? { clip: speak, frame: (said * 60) % speak.frames, loud: Math.min(1, voice * MODEL_PLAY.speak) } : null;
         doing.dying = input.kind === 'death';
         doing.aloft = !!input.aloft;
         doing.bowed = bowed;
