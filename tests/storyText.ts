@@ -24,7 +24,8 @@ import { DOCUMENTS } from '../src/data/documents';
 import { EPITAPHS } from '../src/data/epitaphs';
 import { INTRO, introText } from '../src/data/intro';
 import { DESCENT_LINE, QUOTES, TIPS as LESSONS } from '../src/data/loreLines';
-import { NPCS, TRADERS } from '../src/data/npcs';
+import { ERRANDS } from '../src/data/errands';
+import { linesOf, TRADERS } from '../src/data/npcs';
 import { FATES } from '../src/data/epilogues';
 import { OVERHEARD } from '../src/data/overheard';
 import { POIS } from '../src/data/pois';
@@ -33,6 +34,7 @@ import { RELICS, TEMPERS } from '../src/data/relics';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
 import { RUMORS } from '../src/data/rumors';
+import { SPEAKERS } from '../src/data/speakers';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
 import { PASSAGES } from '../src/systems/veil';
@@ -47,11 +49,11 @@ const lines = (...all: (string | undefined | null | false)[]): string[] => all.f
 
 export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   intro: () => new Map([['intro', INTRO.flatMap((c) => lines(c.heading, introText(c)))]]),
-  // the people met: a name, a title, every line of every topic (the trader at the lamps is one man at every second sign: 'trader')
+  // the people met, at their signs and behind their doors: a name, a title, all they may say (the trader at the lamps is one man at every second sign: 'trader')
   people: () =>
     new Map([
-      ...NPCS.map((n) => [n.id, lines(n.name, n.title, ...n.topics.flatMap((tp) => tp.lines))] as const),
-      ['trader', [...new Set(TRADERS.flatMap((n) => lines(n.name, n.title, ...n.topics.flatMap((tp) => tp.lines))))]],
+      ...SPEAKERS.map((n) => [n.id, [...new Set(lines(n.name, n.title, ...linesOf(n)))]] as const),
+      ['trader', [...new Set(TRADERS.flatMap((n) => lines(n.name, n.title, ...linesOf(n))))]],
     ]),
   // what the people say of a horror's fall, by horror; what they mutter as one passes, by person; what became of them, by person
   rumors: () => new Map(Object.entries(RUMORS).map(([id, text]) => [id, lines(text)])),
@@ -62,6 +64,8 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // round 69 switched the discoveries off (systems/discovery.ts), so none begins and none is shown (docs/LOCALIZATION.md)
   quests: () =>
     new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_')).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done)])),
+  // the things the side quests send one to fetch: a name, and what is seen of it as it is taken up
+  errands: () => new Map(Object.entries(ERRANDS).map(([id, e]) => [id, lines(e.name, e.found)])),
   // the tomes, notes and letters: a name and its paragraphs, by name (the pages of the horrors' courts and the Outer Dark among them)
   documents: () => new Map(Object.entries(DOCUMENTS).map(([name, doc]) => [name, lines(name, ...doc.text)])),
   // the places, by realm: its name, its lesser places' names (world/namedPlaces.ts), and its Elder Signs', gates' and dungeons' names

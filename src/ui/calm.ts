@@ -59,6 +59,7 @@ export function createCalm(g: Game, enabled: () => boolean): Calm {
   g.events.on('Hit', (e) => void ((e.attacker === me || e.target === me) && (poked = true)));
   g.events.on('Died', () => void (poked = true));
   g.events.on('QuestChanged', () => void (poked = true));
+  g.events.on('Hunted', () => void (poked = true));
 
   const threatened = (): boolean => {
     const c = g.ecs.c;

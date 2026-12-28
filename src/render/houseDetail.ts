@@ -137,7 +137,7 @@ export const chimneyPots = (x: number, top: number, z: number, c: Rgb): THREE.Bu
  * few centimetres proud, and nearer than 12 cm two faces of a wall's own material fight as the view turns: tests/objectView.test.ts),
  * `trim` the trim's.
  */
-export function wear(rng: Rng, wx: number, wd: number, h: number, style: HouseStyle, decay: number, wallTint: Rgb, skip: number): { dressing: THREE.BufferGeometry[]; trim: THREE.BufferGeometry[] } {
+export function wear(rng: Rng, wx: number, wd: number, h: number, style: HouseStyle, decay: number, wallTint: Rgb, skip: number, clear: { x: number; y: number } = { x: 1.6, y: 3.2 }): { dressing: THREE.BufferGeometry[]; trim: THREE.BufferGeometry[] } {
   const out = { dressing: [] as THREE.BufferGeometry[], trim: [] as THREE.BufferGeometry[] };
   const n = Math.floor(1 + (2 + 9 * decay) * rng());
   const piers: number[] = []; // the middles of the piers between the front's window columns
@@ -148,7 +148,7 @@ export function wear(rng: Rng, wx: number, wd: number, h: number, style: HouseSt
     const face = rng() < 0.5 ? -1 : 1;
     const y = 0.9 + rng() * Math.max(0.4, h - 1.5);
     const along = side === 0 ? (piers.length ? piers[Math.floor(rng() * piers.length)] + (rng() - 0.5) * 0.1 : null) : face * (1.2 + rng() * Math.max(0.1, wd - 2.0));
-    if (along === null || (side === 0 && face > 0 && Math.abs(along) < 1.6 && y < 3.2)) continue; // (not across the door)
+    if (along === null || (side === 0 && face > 0 && Math.abs(along) < clear.x && y < clear.y)) continue; // (not across the door)
     const put = (w: number, t: number, proud: number, dy: number, da: number, c: Rgb, tilt = 0, deep = 0.03): THREE.BufferGeometry => {
       const g = box(w, t, deep, 0, 0, 0, c);
       if (tilt) g.rotateZ(tilt);

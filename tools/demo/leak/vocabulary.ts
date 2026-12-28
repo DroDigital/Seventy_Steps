@@ -9,6 +9,8 @@ export const VOCABULARY: ReadonlySet<string> = new Set([
   // English words that are also ids: an achievement, a quest, an ending or a region's key
   'again', 'deep', 'every', 'people', 'steps', 'through', 'armed', 'chaos', 'piping', 'alert', 'descent', 'beyond', 'herald',
   'seal', 'seals', 'sealed', 'shub', 'void', 'slumber', 'archives',
+  // a side quest's id, and the tale of a secret the demo keeps ("The Thing on the Doorstep": data/poisWaking.ts, arkham_doorstep)
+  'doorstep',
   // kits and materials of the dungeons' looks (data/kits.ts)
   'brick', 'church', 'marble', 'onyx', 'basalt', 'cyclopean', 'drowned', 'elder', 'dream', 'hill', 'mine', 'sunken', 'fungoid',
   // the names of models a place or a way stands (data/models): plain nouns

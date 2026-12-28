@@ -13,6 +13,7 @@ import type { Game } from '../systems/components';
 import { heldOf, lootName } from '../systems/foeLoot';
 import { isCompanion } from '../systems/seats';
 import { BONE, el, GOLD, setStyle, setText } from './hudKit';
+import { reducedMotion } from './menuFx';
 import { SIGNS, type SignName } from './signs';
 
 export const LOOT_SIGN: Readonly<Record<LootId, SignName>> = {
@@ -71,7 +72,6 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
     const tail = el('font-size:11px;letter-spacing:.5px;color:#c9c0a8;opacity:.86', '', row);
     return { row, whose, sign, name, count, tail, shown: '' };
   });
-  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tell = (add: Omit<FeedLine, 'at'>): void => {
     addLine(lines, add, performance.now());
     poke();
@@ -100,7 +100,7 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
         const key = `${l.id}${l.refused}${l.at}`;
         if (key === r.shown) return;
         r.shown = key;
-        if (now - l.at > 60 || still) return; // (a line that only went up by one is not new: it stays as it stands)
+        if (now - l.at > 60 || reducedMotion()) return; // (a line that only went up by one is not new: it stays as it stands)
         r.row.animate([{ transform: 'translateX(14px)', filter: 'brightness(1.9)' }, { transform: 'none', filter: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
         r.sign.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
       });

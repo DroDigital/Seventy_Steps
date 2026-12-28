@@ -1,9 +1,10 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 200 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 28 minutes, 28.5 MB. 133 are
+`public/voice`: 470 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 66 minutes, 66.6 MB. 163 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
-`npcsFar.ts`); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
+`npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
+demo only; 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
 this: no horror spoke before): a line as it arrives and a last as it falls; 14 are the narrator's (`narrator:intro`: the opening's five cards, and the nine lines
 he speaks over the three endings, round 55). The Dunwich Horror (unseen)
 says only a last, shown as a notice. The Voice in the Tomb has no phase script: its arrival line is a
@@ -22,15 +23,17 @@ role requires authored lines, a cast entry and recordings; a narrative caption i
 any NPC's voice. They appear in a separate “A rumour” reading card after a completed conversation,
 outside its numbered, voiced lines. Aborting a conversation leaves its note unread for next time;
 showing the note marks it read, and dismissing it opens a merchant's wares where applicable.
-All 133 authored NPC topic lines have recordings, required by `voiceCoverage.test.ts`.
+All 400 authored lines of the people have recordings, the demo's three too, required by `voiceCoverage.test.ts`.
 
 ## Where it is
 
 | | |
 |---|---|
 | `data/speech.ts` | `clipOf(speaker, text)`: a recording's name, the speaker and a hash of the line's words (`wordsOf`: lower case, letters only, tags out); `plain` (tags out), `shown` (tags out and a leaned-on CAPITAL let down again) |
-| `data/speechNpcs.ts`, `speechFar.ts`, `speechBosses.ts` | each line as it is **performed**, with its [audio tags] |
-| `data/speechLines.ts` | every line said aloud, gathered (`speechLines()`); `spokenFor`: how long a caption is held |
+| `data/speechNpcs.ts`, `speechFar.ts`, `speechShutIns.ts`, `speechShutInsFar.ts`, `speechBosses.ts` | each line as it is **performed**, with its [audio tags] |
+| `data/speechLines.ts` | every line said aloud, gathered (`speechLines()`, and the demo's own `demoLines()`); `spokenFor`: how long a caption is held |
+| `render/audio/throughDoor.ts` | what a door does to a voice (`door: true` in the cast) |
+| `tools/voices/doors.json`, `tools/voice_lines.py` | the twenty-one designs, and the tool that asks for a new line of one and cuts a take of several |
 | `data/speechCast.ts` | who speaks in which voice, and how the game plays it |
 | `render/audio/speech.ts` | the player: `public/voice/index.json` once, a recording fetched and decoded when its line is first said (a talk's next five are fetched ahead, a horror's two on first sight or engagement), ten decoded ones kept, one voice at a time (the next cuts off the last in 0.14 s), the cast's playback rate (lowers and slows a great voice) and echo |
 | `render/audio/engine.ts`, `gameAudio.ts` | the speech bus (before the limiter, after the sanity shaper and the muffle, so a failing mind does not smear the voices; `AUDIO.speech`, a make-up gain of 1.5); the `Said`, `Silenced` and `Talked` events |
@@ -102,6 +105,27 @@ the game's, applied at playback, so a recast does not need them again.
 | `npc:akeley` | Henry Akeley (designed) | `brfCSgEWKhVUk7i3sPp9` | — |
 | `npc:carter` | Daniel - Steady Broadcaster (premade) | `onwK4e9ZLuTAKqWW03F9` | — |
 | `npc:nasht` | Nasht and Kaman-Thah (designed) | `t08TssFOUzUklDhgSgD1` | echo: 0.2 |
+| `npc:herrero` | Señora Herrero (designed, 28 December 2026) | `J015PduaDnZDWt7kDkL9` | through the door |
+| `npc:comte` | Antoine, last of the Comtes (designed, 28 December 2026) | `jAGEBQaHs6O6rxthFBZe` | through the door |
+| `npc:assistant` | West's Assistant (designed, 28 December 2026) | `ePprxMAO4ZgU58dR1zPf` | through the door |
+| `npc:operator` | The Night Operator (designed, 28 December 2026) | `3xKENg1azw4apHkgM0hM` | through the door |
+| `npc:mazurewicz` | Joe Mazurewicz (designed, 28 December 2026) | `u9L4S2O0a7UhCE71g7Op` | through the door |
+| `npc:ammi` | Ammi Pierce (designed, 28 December 2026) | `EpNM8LtDFzvRtbhLFMYO` | through the door |
+| `npc:robber` | St. John's Friend (designed, 28 December 2026) | `m4jFCUR9aFX2uz5wgPYU` | through the door |
+| `npc:manton` | Joel Manton (designed, 28 December 2026) | `FxMHFCqiOjnLPNeDYCOU` | through the door |
+| `npc:elwood` | Frank Elwood (designed, 28 December 2026) | `M1pHMJqezjX74inGmoUw` | through the door |
+| `npc:merluzzo` | Father Merluzzo (designed, 28 December 2026) | `aQr9Rm3jgPzzMdGNOJNe` | through the door |
+| `npc:czanek` | Joe Czanek (designed, 28 December 2026) | `pLutxWqrAMbbzPILEUs8` | through the door |
+| `npc:nephew` | Dr. Whipple's Nephew (designed, 28 December 2026) | `pD2vqVEGVZkhNvwetQkd` | through the door |
+| `npc:malone` | Thomas Malone (designed, 28 December 2026) | `lR1NsiExkmZ8R0WI39Zr` | through the door |
+| `npc:derby` | Edward Derby (designed, 28 December 2026) | `KugFKIgxlDXIdyXVtHew` | through the door |
+| `npc:widow` | The Captain's Widow (designed, 28 December 2026) | `jxPACdJQFDIKWZhpJHMc` | through the door |
+| `npc:derussy` | Antoine de Russy (designed, 28 December 2026) | `kQidRjLh1eRCaecvHSsx` | through the door |
+| `npc:mamie` | Mamie Bishop (designed, 28 December 2026) | `Uqe3FiLI12Ov3lb06OFF` | through the door |
+| `npc:munroe` | Arthur Munroe (designed, 28 December 2026) | `SnHLZopC9HJbnC8kGrHl` | through the door |
+| `npc:atal` | Atal (designed, 28 December 2026) | `arRrl1pGekkwsijzkfNN` | through the door |
+| `npc:sculptor` | The Sculptor (designed, 28 December 2026) | `VZdZvlsguZX7Byhp7ye8` | through the door |
+| `npc:ilarnek` | A Priest of Ilarnek (designed, 28 December 2026) | `YSPRbmvmaB8E0uk5BfVJ` | through the door |
 | `boss:wilbur_whateley` | Harry - Fierce Warrior (premade) | `SOYHLrjzK2X1ezoPC6cr` | rate: 0.96 |
 | `boss:dunwich_horror` | Harry - Fierce Warrior (premade) | `SOYHLrjzK2X1ezoPC6cr` | rate: 0.72, echo: 0.5 |
 | `boss:keziah_mason` | Keziah Mason (designed) | `BbF0R6lcyCsZVwnjHzwi` | — |
@@ -130,6 +154,67 @@ the game's, applied at playback, so a recast does not need them again.
 | `boss:shub_niggurath` | Mother Hydra (designed; shared) | `H6EAxZnCzTPJJFGIm1N0` | rate: 0.84, echo: 0.55 |
 | `boss:nyarlathotep` | George - Warm, Captivating Storyteller (premade) | `JBFqnCBsd6RMkjVDRZzb` | rate: 0.97, echo: 0.15 |
 
+## The people behind the lit doors
+
+The author's word of 28 December 2026, on the side quests given through closed doors (docs/SIDE_QUESTS.md): **"create custom voices for the new
+questgiver voices"**. So each of the twenty-one has a voice designed for them and for nobody else, from the years, tongue and temper the tale gives
+them. None is one of ElevenLabs' own, and `tests/speech.test.ts` holds that no other speaker shares one. The people who had a voice already and got
+new lines with these quests (Gilman, Wilmarth, Willett, Dyer, Nathaniel) keep it.
+
+| who | a voice of | seed | preview |
+|---|---|---|---|
+| Señora Herrero | a landlady of seventy, from Valencia: deep, croaky, bossy, warm underneath | 1926 | 2 |
+| Antoine, last of the Comtes | a Frenchman of thirty-one: a light dry baritone, courteous, amused at his own bad luck | 1908 | 1 |
+| West's Assistant | a doctor of forty: hollow, flat, clinical, the guilt only where a word catches | 1921 | 3 |
+| The Night Operator | a girl of twenty-four at the switchboard: bright, nasal, quick, ragged from forty hours | 1919 | 1 |
+| Joe Mazurewicz | a Polish loom-fixer of fifty-five: a rough bass, hoarse from praying | 1932 | 3 |
+| Ammi Pierce | a farmer of eighty-four: thin, cracked, wandering | 1927 | 2 |
+| St. John's Friend | an English decadent of thirty: husky, languid, a tremble under it | 1922 | 1 |
+| Joel Manton | a schoolmaster of fifty-five: stiff, nasal, dusty as chalk | 1923 | 2 |
+| Frank Elwood | a student of nineteen: a boyish tenor that cracks | 1933 | 1 |
+| Father Merluzzo | a Neapolitan priest of sixty-five: warm, round, fatherly | 1935 | 1 |
+| Joe Czanek | a crook of thirty-five from the docks: fast, nasal, all nerves | 1920 | 2 |
+| Dr. Whipple's Nephew | a gentleman of thirty-four from Providence: clear, precise, tightened by strain | 1924 | 1 |
+| Thomas Malone | a Dublin detective of forty-two: mellow, smoky, wry | 1925 | 1 |
+| Edward Derby | a poet of thirty-eight: light, breathless, near tears | 1937 | 2 |
+| The Captain's Widow | a fisherman's widow of fifty-eight: low, worn, flat as slate | 1923 | 1 |
+| Antoine de Russy | a planter of seventy-five from Louisiana: a soft furry bass that shakes | 1930 | 1 |
+| Mamie Bishop | a farm woman of fifty: dry, leathery, brisk, amused | 1928 | 2 |
+| Arthur Munroe | a newspaperman of thirty-five: a smile in it, and lips that hardly move | 1922 | 1 |
+| Atal | a patriarch of ninety-five and more: feathery, slow, delighted by small things | 1920 | 3 |
+| The Sculptor | an Englishman of forty-five who has not slept: hoarse, dragging, then sharp | 1923 | 3 |
+| A Priest of Ilarnek | a temple priest of fifty-five: high, silky, fussy, courteous to a fault | 1919 | 2 |
+
+**They are in no library.** The plan has ten places for voices, and these are twenty-one. What makes them the same person each time is the design
+itself: the same description, the same seed (the year of the person's tale) and the same one of the three previews give back the same voice, whatever it
+is given to say. That was measured before it was relied on: two takes of one design are as alike as two takes of a voice that is kept (0.71 to
+0.76 by a speaker network, where two different people come to 0.15). So every line was recorded through the design call: three to five lines of one
+person to a call, an empty line between them, cut apart afterwards at the quiet. `tools/voices/doors.json` holds each description, seed and preview,
+and every take as it was asked for. The voice ids in `speechCast.ts` are those of the previews chosen.
+
+**To give one of them a new line:** `python3 -I tools/voice_lines.py ask <person> "<performed line>"` prints what `creative_design_voice` is to be
+given; download the preview it names; `python3 -I tools/voice_lines.py cut <take.mp3> <lines.json> public/voice` reads it back, cuts it, levels it and
+names the files (`VOICES_TODO` writes the lines). A call costs about half a credit a character. **To keep one for good**, save its preview with
+`creative_save_designed_voice`: it takes one of the ten places.
+
+**The accents.** A design described as French, Italian or Persian kept coming out in British English. Three things together held: a first sentence in
+the mother tongue (the Count, the Father), a tag on every line (`[strong French accent]`), and, for the Count and the Father, the spelling (`ze hour`,
+`dere's no morning`). All of that is in the request only; what is shown, and what a recording is named by, is the plain line. *Dunwich* is asked
+for as "Dunnitch", *St. John* as "Saint John".
+
+**How they were chosen, since nobody here can hear.** Three previews of each design, judged blind by a listening model that was asked who was speaking
+(years, country, a man or a woman) and not told; by an accent judge trained for this on 628 labelled samples of public voices (it tells one accent from native
+English 83 to 93 times in 100); by a probe for a man's or a woman's voice (993 times in 1000 right on samples it had not heard); by a language
+recogniser and by pitch and pace. Derby and Manton were designed a second time because the listener kept hearing women; the robber, Atal and Ammi took
+the preview heard most surely as who they are. Each finished line was then read back by a recogniser and compared with its own person's others.
+**That is measuring, not listening:** whether a voice is right for its person is the author's to say, and any of them can be recast from here.
+
+**Through the door.** `door: true` in the cast sends a voice through `render/audio/throughDoor.ts`: the highs let down on a shelf, not cut away, so that
+every word stays clear. The files themselves are clean and dry.
+
+**The demo** has nine of them, and three lines of its own (Manton's two that would name Carter, and Elwood's last): `DEMO_OWN` in
+`data/speechShutIns.ts`, recorded beside the full game's.
+
 ## Making the recordings, and making them again
 
 1. `VOICES_TODO=todo.json npx vitest run tests/voiceCoverage.test.ts` writes every line that has no recording:
@@ -139,6 +224,7 @@ the game's, applied at playback, so a recast does not need them again.
    performed text as the prompt, with the three names above respelt in IPA). A take that sounds wrong is made
    again, not cut.
 3. Save the MP3 (128 kbit/s, 44.1 kHz, as ElevenLabs gives it) as `public/voice/<clip name>.mp3`. Peaslee's takes first go through `tools/voice_process.py` (his treatment, below); no other voice is touched.
+   Several short lines of one person may be asked for in one take, an empty line between them, and cut apart with `tools/voice_lines.py cut`: it is how the lines of 28 December 2026 were made.
 4. `VOICES_INDEX=1 npx vitest run tests/voiceCoverage.test.ts` rewrites `index.json`; `npm run check`.
 
 To **recast** a speaker: change its voice in `speechCast.ts`, make its lines again (the names do not change),
@@ -152,6 +238,20 @@ A designed voice is made with `creative_design_voice` (a description and a line 
 refused one description once (Brown Jenkin's, which said a man trapped in a rat; it passed said plainly as a creature).
 
 ## What was checked, and what was not
+
+**28 December 2026 (the people behind the lit doors, and new lines for five others): 274 recordings, 39 minutes, 37 MB.** 240 were made by the twenty-one
+designs (above), 82 takes in all, and 34 in the cast voices of Gilman (4), Wilmarth (8), Willett (11), Dyer (5) and Nathaniel (6), eight takes in all, one try each.
+Every take was read back by faster-whisper (`small.en`) and cut at the quiet between two lines. No tag was spoken as a word. What the recogniser wrote
+otherwise is numbers ("forty" as "40"), names it cannot know, and the spelled accents. One gain was set for each take, so that a whisper stays softer than its
+neighbours: the people behind the doors at -20 LUFS (their door takes some of it), the five at the mean of what they had (-22.5 to -25.5). Four whispered lines stood
+more than 4 dB under their speaker's others (one of Derby's by 13) and were brought up to that. Each line was compared with its own speaker's others by a
+speaker network, and with everybody else's: on the average a line is like its speaker's others by 0.77 to 0.92, and like the nearest other person's by 0.23 to 0.63.
+The four least like their own (a whisper of Derby's, 0.43, one of Elwood's, a hushed one of Czanek's, a short one of the Operator's) are still nearer to them than to anybody.
+Nobody has listened to them.
+
+**The same day, five recordings were cut and not made again.** Every compass word had been the mirror of the map (docs/DECISIONS.md): the wrong word was taken out of
+`npc-peaslee-2gbin5`, `npc-peaslee-e17lmc`, `npc-gilman-3fmymp`, `npc-kuranes-1n6qxoq` and `npc-akeley-1sigg3p` at the quiet about it, since three of those
+voices were designed in another workspace and cannot be recorded with here. Nine recordings of lines nobody says any more were taken out.
 
 **14 October 2026 (the Witch House's ten lines of Gilman).** The five stages of the Witch House quest brought ten new lines for
 `npc:gilman` (`data/npcs.ts`, performed in `speechNpcs.ts`); each was made in his cast voice (Will - Relaxed Optimist, premade) in
@@ -198,6 +298,7 @@ failed take from the free plan, a transcription node):
 | Dyer | https://elevenlabs.io/app/flows/w1Pi37BtbbwbN2qBSdf3 |
 | the narrator (the opening's five cards, round 46; one take each: flows VUOCILGa3nlTPHEwIwek, eywQHrG4a5BGk6DzK6P9, hHMX21aLEo88On8B9fYh, QoK9xCLHCINjTJUo6reJ, TOqVv3yBFD48pWelyKZz on elevenlabs.io/app/flows/; and the nine lines over the endings, round 55: QlzsuVzjQ8h5w8w5wzKp) | (earlier: https://elevenlabs.io/app/flows/OQnEi4aA8UBUVUPPBTzx) |
 | Nathaniel | https://elevenlabs.io/app/flows/z9vwDPvzyk9HQrKFoDFf |
+| Gilman, Wilmarth, Willett, Dyer and Nathaniel, their lines of 28 December 2026 | https://elevenlabs.io/app/flows/IlXNqdehHwn3dgsMfqUV |
 | Zamacona | https://elevenlabs.io/app/flows/EZHSLpdOLz3biacgvxGi |
 | Johansen | https://elevenlabs.io/app/flows/iCM4caRlch6txnH3ED7P |
 | Akeley | https://elevenlabs.io/app/flows/bJcmDdpjp5QLapux1Vfl |
@@ -210,7 +311,7 @@ failed take from the free plan, a transcription node):
 
 ## Licence and disclosure
 
-**Voices to check (round 39).** The ElevenLabs connector gives no licence or usage terms for a voice, so which of these carry the library's "free, unlimited use" mark has to be read in the app (Voices › Explore, each voice's page). Ten are ElevenLabs' own premade voices (Eric, Will, Roger, Brian, Callum, Chris, Bill, Daniel, George, Harry), which any plan can use. The others are library voices, each with its author's licence, still to be confirmed one by one: Finley - Articulate Anchor (the narrator), Josef Hammer, Desmond (UK), Jessie, Diego, Birk, Rick, The Ancient Evil, Parasyte (Whispers from the Deep Dark; Dweller in the Deep-Dark), Hellin, Matthew Schmitz (Ancient Sage Dragon Wizard; The Demon), Peter, GERALD, Mora, Ezekiel Wren, Eleanor, Kevo, Declan Graves, Harriet, Rodo, Frederick, Kalen, Blue, Katie, Justin, Beatrice, Mossbeard, Malvoryx. Any that is not free for a commercial game is recast in `speechCast.ts` and its lines recorded again (the clip names do not change with the voice, only the files do).
+**One voice still to check.** Since round 41 the cast holds only ElevenLabs' own premade voices, which any plan can use, and voices designed for the game, with one exception, the author's own pick (round 45): *Josef Hammer - Deep & Expressive* (Morgan), a voice of the library with its author's licence. The connector gives no licence or usage terms for a voice, so whether his carries the library's "free, unlimited use" mark has to be read in the app (Voices › Explore, his page) before the game is sold. If it does not, Morgan is recast in `speechCast.ts` and his lines recorded again (the clip names do not change with the voice, only the files do).
 
 Recordings made under a plan carry that plan's terms, and a library voice has its own licence: check both
 before the game is sold (`public/voice/CREDITS.md`). The credits (`data/credits.ts`) say the voices are

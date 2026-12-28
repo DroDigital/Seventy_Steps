@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { describe, expect, it } from 'vitest';
 import { clipOf } from '../src/data/speech';
 import { CAST } from '../src/data/speechCast';
-import { bossLines, npcLines, speechLines } from '../src/data/speechLines';
+import { bossLines, demoLines, npcLines, speechLines } from '../src/data/speechLines';
 
 const env = (globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}; // (the tests carry no Node typings)
 const DIR = 'public/voice';
@@ -16,7 +16,7 @@ const onDisk = (): string[] => readdirSync(DIR).filter((f) => f.endsWith('.mp3')
 if (env.VOICES_INDEX) writeFileSync(`${DIR}/index.json`, `${JSON.stringify(onDisk(), null, 1)}\n`);
 
 const listed = JSON.parse(readFileSync(`${DIR}/index.json`, 'utf8')) as string[];
-const lines = new Map(speechLines().map((l) => [clipOf(l.speaker, l.text), l]));
+const lines = new Map([...speechLines(), ...demoLines()].map((l) => [clipOf(l.speaker, l.text), l])); // (the demo's own among them: it ships the recordings of the words it holds)
 
 describe('the recordings (public/voice)', () => {
   it('are listed in index.json, sorted and without repeats, exactly those in the folder', () => {
@@ -33,8 +33,8 @@ describe('the recordings (public/voice)', () => {
     for (const line of bossLines()) expect(listed, `${line.speaker}: ${line.text}`).toContain(clipOf(line.speaker, line.text));
   });
 
-  it('include every authored NPC line, so a missing take cannot silently become a caption', () => {
-    for (const line of npcLines()) expect(listed, `${line.speaker}: ${line.text}`).toContain(clipOf(line.speaker, line.text));
+  it('include every authored NPC line, the demo\'s own too, so a missing take cannot silently become a caption', () => {
+    for (const line of [...npcLines(), ...demoLines()]) expect(listed, `${line.speaker}: ${line.text}`).toContain(clipOf(line.speaker, line.text));
   });
 
   it('are audio files of a length worth hearing', () => {

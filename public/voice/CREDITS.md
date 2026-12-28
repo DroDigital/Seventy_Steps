@@ -4,15 +4,17 @@
 > the licences named here (CC0, CC BY, OFL, Apache and the like) apply to that work only, never to the game.
 
 Every recording in this folder is one line of the game, spoken by a synthetic voice made with
-[ElevenLabs](https://elevenlabs.io) Text to Speech, model **Eleven v4** (`eleven_v4`). The people of the
+[ElevenLabs](https://elevenlabs.io), model **Eleven v4** (`eleven_v4`). The people of the
 realms (`npc:<id>`) and the horrors that speak (`boss:<roster id>`) each have either one of ElevenLabs' own
-premade voices or a voice designed for this game in ElevenLabs' Voice Design (no library voice, whose licence cannot
-be checked, is cast but the narrator's), cast in `src/data/speechCast.ts` (by voice id); what each says, with its [audio tags]
+premade voices or a voice designed for this game in ElevenLabs' Voice Design, cast in `src/data/speechCast.ts` (by voice id);
+the narrator (`narrator:intro`, `src/data/intro.ts`) is one designed too. One library voice is left, whose author's licence
+cannot be read from here: Dr. Francis Morgan's (*Josef Hammer*). What each says, with its [audio tags]
 (`[weary]`, `[whispers]`, `[pause]`: performed, not read aloud), is in `src/data/speechNpcs.ts`,
-`speechFar.ts` and `speechBosses.ts`.
+`speechFar.ts`, `speechShutIns.ts`, `speechShutInsFar.ts` and `speechBosses.ts`.
 
-The narrator of a new game's opening (`narrator:intro`, `src/data/intro.ts`) is the library voice
-*Finley - Articulate Anchor*, the same model.
+The twenty-one people behind the lit doors (Señora Herrero to the priest of Ilarnek) have a voice each that was designed for them
+for this game, and their lines were recorded in Voice Design itself (`eleven_ttv_v4`, 28 December 2026): each voice's description
+and seed are in `tools/voices/doors.json`.
 
 A file is named by who says the line and a hash of its words (`src/data/speech.ts`, `clipOf`), so a line
 whose words change needs a new recording, and one whose capitals or marks change does not.

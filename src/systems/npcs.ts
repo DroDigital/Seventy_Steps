@@ -4,20 +4,25 @@
  * of their topics whose conditions hold (data/npcs.ts); talking closes the quest stages waiting on
  * them (quests.ts), then the topic may begin a quest. Nothing hunts them and nothing can hurt them.
  * A roster ally may speak for someone (round 12: Nasht & Kaman-Thah): it is talked with where it stands.
- * Pure: no Three.js.
+ * 2026-12-27: those shut in behind their doors (data/shutIns.ts) are spoken with in the same way, at the step of their
+ * house: there is nobody there to see, so they have a place and no model. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
 import { turnToward, yawOf } from '../core/geom';
-import { NPCS, TRADERS, npcDef, type NpcDef, type Topic, type When } from '../data/npcs';
+import { NPCS, TRADERS, npcDef, type NpcDef, type Speaker, type Topic, type When } from '../data/npcs';
+import { SHUT_INS, shutIn } from '../data/shutIns';
+import { speakerDef } from '../data/speakers';
 import { worldLayout } from '../world/placements';
+import { shutInSpot } from '../world/shutInAt';
 import { DIRS } from '../world/worldMap';
 import { actFor } from './actFor';
 import type { Game } from './components';
 import { atAct, managed } from './npcLife';
 import { rumorFor } from './omens';
-import { stageOf, startQuest, talked, UNSTARTED } from './quests';
+import { asked, isDone, stageOf, talked, UNSTARTED } from './quests';
 import { QUESTS } from '../data/quests';
+import { horrorGrade } from './threat';
 
 export const NPC_PREFIX = 'npc:';
 const SIDE = 3.8; // metres beside the rising point (out of reach from it: talking is a step away)
@@ -35,6 +40,14 @@ export function npcPlace(n: NpcDef): { x: number; z: number; yaw: number } | und
   return { x, z, yaw: yawOf(s.rest.x - x, s.rest.z - z) };
 }
 
+/** Where one goes to speak with someone: beside them, or to the step before their door. */
+export function speakerPlace(id: string): { x: number; z: number } | undefined {
+  const behind = shutIn(id);
+  if (behind) return shutInSpot(id)?.step;
+  const n = npcDef(id);
+  return n && npcPlace(n);
+}
+
 /** Puts everyone in the world (those a roster ally speaks for come with the ally: `voice`). */
 export function spawnNpcs(g: Game): void {
   const c = g.ecs.c;
@@ -48,6 +61,15 @@ export function spawnNpcs(g: Game): void {
     c.body.set(e, { radius: 0.35, height: 1.8, aimHeight: 1.5, fixed: true });
     c.model.set(e, `${NPC_PREFIX}${n.id}`);
     c.npc.set(e, n.id);
+  }
+  for (const s of SHUT_INS) { // and, last, those behind their doors: at the door itself, heard and never seen
+    const door = shutInSpot(s.id)?.place;
+    if (!door) continue;
+    const e = g.ecs.spawn();
+    const pos = { x: door.x, y: g.world.ground(door.x, door.z), z: door.z };
+    c.transform.set(e, { pos, prev: { ...pos }, yaw: door.yaw, prevYaw: door.yaw });
+    c.body.set(e, { radius: 0.05, height: 1.8, aimHeight: 1.6, fixed: true });
+    c.npc.set(e, s.id);
   }
 }
 
@@ -64,23 +86,35 @@ function holds(g: Game, w: When): boolean {
 }
 
 /** What they would talk about now. */
-export function topicOf(g: Game, n: NpcDef): Topic {
-  const ok = (t: Topic): boolean => (t.when ?? []).every((w) => holds(g, w)) && (!t.has || g.player.laudanum > 0) && (!t.slain || !!g.overworld?.slain.has(`boss:${t.slain}`));
+export function topicOf(g: Game, n: Speaker): Topic {
+  const slain = (t: Topic): boolean => (t.slain === undefined ? [] : [t.slain].flat()).every((id) => !!g.overworld?.slain.has(`boss:${id}`));
+  const ok = (t: Topic): boolean => (t.when ?? []).every((w) => holds(g, w)) && (!t.has || g.player.laudanum > 0) && slain(t);
   return n.topics.find(ok) ?? n.topics[n.topics.length - 1];
+}
+
+/** Their thanks, once, after what they asked was done. */
+function thanksOf(g: Game, n: Speaker): readonly string[] {
+  const key = `thanks:${n.id}`;
+  const told = g.overworld?.told;
+  if (!n.thanks || !told || told.has(key) || !isDone(g, n.thanks.quest)) return [];
+  told.add(key);
+  return n.thanks.lines;
 }
 
 /** Talks with them: what they say goes to the dialogue (the Talked event). */
 export function talk(g: Game, id: string): void {
-  const n = npcDef(id);
+  const n = speakerDef(id);
   if (!n) return;
   const topic = topicOf(g, n);
-  talked(g, id);
-  if (topic.starts) startQuest(g, topic.starts);
+  const unready = topic.unready && horrorGrade(g, topic.unready.boss) !== 'within' ? topic.unready.lines : [];
+  const lines = [...thanksOf(g, n), ...topic.lines, ...unready];
+  talked(g, id, topic.leaves);
+  if (topic.starts) asked(g, topic.starts, id);
   g.overworld?.met.add(id);
   g.player.listening = npcEntity(g, id) ?? null; // turned to them, the camera framing them (round 12) until the hand turns it (round 68)
   g.player.glance = false;
-  const rumor = n.voice ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it)
-  g.events.emit('Talked', { npc: id, name: n.name, title: n.title, lines: topic.lines, ...(n.voice && { voice: n.voice }), ...(rumor && { rumor }), ...(n.shop && { shop: n.shop }) });
+  const rumor = n.voice || shutIn(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
+  g.events.emit('Talked', { npc: id, name: n.name, title: n.title, lines, ...(n.voice && { voice: n.voice }), ...(rumor && { rumor }), ...(n.shop && { shop: n.shop }) });
 }
 
 /** Each step: the one talked with turns to the investigator, the others back toward where they rise (round 12). */
@@ -89,10 +123,11 @@ export function npcSystem(g: Game, dt: number): void {
   for (const [e, id] of g.ecs.c.npc) {
     const tr = g.ecs.c.transform.get(e)!;
     const n = npcDef(id);
+    if (!n) continue; // (behind a door)
     if (e === g.player.listening && atAct(g, e)) continue; // at their act, they keep to it while spoken with
-    if (n?.creature && e !== g.player.listening) continue; // a creature's own brain turns it
+    if (n.creature && e !== g.player.listening) continue; // a creature's own brain turns it
     if (e !== g.player.listening && managed(g, e)) continue; // and one who lives a round turns as it walks (npcLife.ts; round 26)
-    const want = e === g.player.listening ? yawOf(me.x - tr.pos.x, me.z - tr.pos.z) : n && npcPlace(n)?.yaw;
+    const want = e === g.player.listening ? yawOf(me.x - tr.pos.x, me.z - tr.pos.z) : npcPlace(n)?.yaw;
     tr.prevYaw = tr.yaw;
     if (want !== undefined) tr.yaw = turnToward(tr.yaw, want, TURN * dt);
   }

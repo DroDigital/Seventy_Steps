@@ -16,6 +16,12 @@ import { yawOfDir } from '../src/world/worldMap';
 import { goTo, record, run } from './worldHelpers';
 
 const pos = (g: Game) => g.ecs.c.transform.get(g.player.id)!.pos;
+/** One whose strength the far realms are within: a gate opens to them at the first step (to a newcomer it says first that they are not: tests/guidance.test.ts). */
+const strongGame = (): Game => {
+  const g = createWorldGame();
+  Object.assign(g.player.levels, { vigour: 15, might: 14 });
+  return g;
+};
 
 /** Walks toward `to` (no E) until `done`, or `max` frames. */
 function walkTo(g: Game, to: { x: number; z: number }, done: () => boolean, max = 600): number {
@@ -38,7 +44,7 @@ function near(t: GatePlace, ahead: number, across: number): { x: number; z: numb
 
 describe('the gates are walked through (round 60: "accessible via straightforward pedestrian movement")', () => {
   it('walking into a gate\'s veil draws the investigator on into it, out of reach, and through to its twin, with no E', () => {
-    const g = createWorldGame();
+    const g = strongGame();
     const gate = gatePlace('hub_australia')!;
     const twin = gatePlace(gate.to)!;
     goTo(g, gate.arrive.x, gate.arrive.z);
@@ -61,14 +67,14 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
   });
 
   it('from behind as from before, but not past the jambs', () => {
-    const g = createWorldGame();
+    const g = strongGame();
     const gate = gatePlace('hub_australia')!;
     const entering = record(g, 'GateEntering');
     goTo(g, ...(Object.values(near(gate, -4, 0)) as [number, number]));
     run(g, 1);
     walkTo(g, near(gate, 3, 0), () => entering.length > 0, 300);
     expect(entering).toHaveLength(1); // from behind it, too
-    const h = createWorldGame();
+    const h = strongGame();
     const beside = record(h, 'GateEntering');
     goTo(h, ...(Object.values(near(gate, 4, 3.2)) as [number, number]));
     run(h, 1);
@@ -94,7 +100,7 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
   });
 
   it('one riding who steps into the veil is kept in the saddle and drawn on: there is no E, and the pace stays (mountPortal.ts)', () => {
-    const g = createWorldGame();
+    const g = strongGame();
     const gate = gatePlace('hub_australia')!;
     const entering = record(g, 'GateEntering');
     const [a, b] = [near(gate, 1.5, 0), near(gate, 0.3, 0)];

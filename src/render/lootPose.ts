@@ -7,6 +7,7 @@
  * lying side by side keep step.
  */
 import type * as THREE from 'three';
+import { live, type Alive } from './errandCurios';
 import type { Figure } from './figures';
 import { ROUNDS } from './lootSupplies';
 import { bubbleAt, heartbeat, VIAL } from './lootVial';
@@ -15,7 +16,7 @@ import { CASKET } from './lootCasket';
 interface Rest { o: THREE.Object3D; x: number; y: number; z: number; rx: number; ry: number; rz: number }
 type Parts = Record<string, Rest | undefined>;
 
-const NAMES = ['casket-lid', 'casket-lock', 'cache-light', 'cache-orbit', 'casket-halo', 'shard-stone', 'shard-chips', 'ammo-gleam', 'oil-drip', 'oil-ripple', 'oil-gleam', 'keep-lid', 'keep-seam', 'keep-halo', 'vial-core', 'vial-halo', 'arm-gleam'];
+const NAMES = ['casket-lid', 'casket-lock', 'cache-light', 'cache-orbit', 'casket-halo', 'shard-stone', 'shard-chips', 'ammo-gleam', 'oil-drip', 'oil-ripple', 'oil-gleam', 'errand-alive', 'keep-lid', 'keep-seam', 'keep-halo', 'vial-core', 'vial-halo', 'arm-gleam'];
 const RISE = Array.from({ length: CASKET.rise }, (_, i) => `casket-rise-${i}`);
 const BUBBLES = Array.from({ length: VIAL.bubbles }, (_, i) => `vial-bubble-${i}`);
 /** The front row of the cartridges, left to right: where the glint stops. */
@@ -92,6 +93,8 @@ export function poseGroundPickup(f: Figure, time: number): void {
   ammo(p, t);
   oil(p, t);
   keepsake(p, t);
+  const alive = p['errand-alive']; // what of a thing to be fetched is not quite still (errandCurios.ts)
+  if (alive) live(alive.o.userData.way as Alive, alive.o, t);
   vial(p, t);
   blade(p, t);
 }

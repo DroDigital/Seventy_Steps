@@ -12,6 +12,7 @@ import type { RegionDef } from '../data/regions';
 import { contactsOf, type Contact } from '../world/groundContact';
 import type { Prop } from '../world/props';
 import { roadShare, type RoadSeg } from '../world/regionPlan';
+import { trodden } from '../world/shutInAt';
 import { inDungeon, lieAt } from '../world/terrain';
 import { REGION_COVER } from '../data/coverKinds';
 import { CLIMATES } from '../data/foliage';
@@ -63,7 +64,7 @@ export function* baseCoverJob(props: readonly Prop[], region: RegionDef, roads: 
       if (!c) continue;
       const rng = createRng(p.seed * 31 + 7);
       const usable = (x: number, z: number): number | null => {
-        if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z)) return null;
+        if (roadShare(roads, x, z) > 0.05 || inDungeon(x, z) || trodden(region, x, z)) return null; // (2026-12-28: nor before a lit door, where feet have worn the ground bare)
         const lie = lieAt(x, z);
         return lie && lie.strand < 0.5 ? lie.y : null;
       };

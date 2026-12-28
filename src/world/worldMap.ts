@@ -98,7 +98,10 @@ export function regionsNearChunk(cx: number, cz: number, margin: number): Region
   });
 }
 
-/** Unit steps of the compass: north is +z, east is +x. */
+/**
+ * Unit steps of the compass as the code has it: north is +z, east is +x. The map is drawn the other way about, +x to the left, as one who
+ * faces north sees it (round 13; ui/mapView.ts): a wind said to a player is `windOf`'s (systems/guidance.ts), never one of these.
+ */
 export const DIRS: Readonly<Record<Dir, XZ>> = { n: { x: 0, z: 1 }, e: { x: 1, z: 0 }, s: { x: 0, z: -1 }, w: { x: -1, z: 0 } };
 export const OPPOSITE: Readonly<Record<Dir, Dir>> = { n: 's', e: 'w', s: 'n', w: 'e' };
 /** Yaw facing a direction (yaw 0 faces +z). */

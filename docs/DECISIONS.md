@@ -8146,3 +8146,142 @@ The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else
 - **The same cause in two more places, mended with it.** The second roll asked only the host's pocket whether there was room, so with a full host no dose ever fell for the companion: a standing companion's own pocket counts too. And the HUD's list always told the host's count, also
   of what had gone into the companion's pocket: `Looted` says now whose pocket it was (`into`), and such a line bears the companion's mark, "II", and its count.
 - **Found on the way: the list lay over the companion's vitals.** Both stood 75 pixels over the lower right corner. In co-op the list now stands above them (`LOOT_FEED.bottom`), seen with `node tools/hud_shots.mjs <out> coopLoot`.
+
+## 2026-12-28, the first hours, the side quests and the lit doors (asked on 2026-12-27, whole)
+
+"Early-game navigation presents significant challenges, as players frequently enter high-level regions and perish, indicating a need for improved directional guidance. Boss encounters are disproportionately difficult at lower levels,
+necessitating excessive farming. Furthermore, the high density of enemies at points of interest (POIs) results in frustrating combat encounters.
+
+Proposed mechanical adjustments include increasing revolver damage and potentially introducing silver ammunition for enhanced damage against specific enemies, as well as implementing critical strike probabilities for weapons. To facilitate
+faster progression and reduce mindless grinding, the game should incorporate a diverse range of side quests (e.g., retrieval and elimination tasks). Additionally, reducing the damage penalty applied when a player is over-leveled for a boss
+fight would improve balance. Implementing sequential side quests for optional bosses would further provide clear direction.
+
+Currently, the difficulty curve may alienate non-veteran players and frustrate veterans, potentially leading to refunds or abandonment. Increasing soul acquisition from enemies is also recommended. These suggestions are intended as
+inspiration to cultivate an exceptional experience across all player types and progression stages, maintaining a balance that avoids excessive ease or frustration. Finally, consider adding new voice lines for these quests."
+
+And while it was being built: "Note: Certain quests could incorporate a mechanic similar to Bloodborne, allowing players to interact with unseen characters through windows or doors, thereby eliminating the requirement for 3D models." ·
+"you cant see the people in any way only maybe very vaint sillouhettes" · "create custom voices for the new questgiver voices" (2026-12-28).
+
+What there is now is written in docs/SIDE_QUESTS.md (the quests, the doors, the direction), docs/REBALANCE.md (the horrors' measure, and what was measured), docs/VOICES.md and docs/SPEC.md §3. Here is why.
+
+### Direction
+
+- **The first fault was not a missing sign but a wrong one: every compass word in the game was the mirror of its map.** Playtest round 13 turned the map about (what lies at +x is drawn on the left since then, and so is west); the words were
+  never turned with it. Peaslee's first words, the first chapter's card and the journal's first notes sent a new player *west*, into Providence (standing 16), while Arkham lies *east*. That is the complaint "players frequently enter
+  high-level regions and perish", in the first minute. Every such word follows the map now, in four languages; `tests/winds.test.ts` reads each and holds it to the plan. **The recordings:** nine had the wrong word in them. Five were cut (the
+  word of direction taken out and the line closed over it), since three of those voices were designed in another workspace and cannot be recorded with again; four were recorded anew. New lines name places, not winds.
+- **A land is named before one is in it.** Within 70 m of a border one walks toward, whose horrors are past them, the screen says so, and then where a land nearer their strength lies. Two notices, not one long one. Not during a horror's
+  fight, not under a roof, not while knocking, not when what is followed lies that way, and no more than twice a sitting for a realm: a warning said often is a warning nobody reads.
+- **A gate holds, warns, and lets through.** 170 frames, once, only for whoever has not been in that realm; whoever presses on or comes back goes through. A gate that refused would be a level lock, and this is an open world.
+- **It names something to do before it names a place**: a favour already begun, or a lit door within one's strength, first; a realm only if there is neither. What one has outgrown by 5 is no longer named.
+- **The map says what an unwalked realm asks**, and its key gained the named place. The tracker keeps a second, quieter entry for as long as what is followed ends in a horror past the investigator.
+- **A quest's news is never dropped.** Notices wait their turn, and a talk at a door does not use up the time of one that came while it hid the screen's words.
+
+### The horrors' measure
+
+- **What one lacks is made up, by six tenths** (`MEASURE.lift`, 0.6). A fight below the standing asked for everything at once: too little health to survive a mistake, too little force to end it, too few doses. Now 60% of what is missing is
+  given for the length of the fight. Raising the player rather than lowering the horror keeps every number the bands were built on, and whoever arrives prepared gets nothing. With half of a horror's standing the learner took next to no
+  fight in the first ring; they take 41% now, and the adept 94%. It is no gift: in the middle realms the learner still wins only 4% so, and one who never dodges none at all anywhere.
+- **What one has past the standing counts for more, and most against the first horrors** (`MEASURE.past`, by ring): health 12/10/8/8%, force 30/22/18/14%, breath 10/8/6/6%, where it had been 8, 6 and 6% everywhere. It was measured flat
+  first: with one number for all, one who never dodges took 92% of the fights against Azathoth with everything bought, which is not what was asked on 2026-10-29. A horror left behind in the first hours is there to be outgrown; the last ones
+  are what the levels were for.
+- **It loosens a rule of 2026-12-19 on the author's newer word.** "Never so much that a boss falls to blows struck without dodging" still holds at a horror's own standing (2% of such fights won, none in the first ring). With all ninety
+  levels, the cane at ten and ten doses, one who never dodges wins 67% in the first ring, 48% in the middle one, 40% in the deep and 26% in the last; Azathoth one fight in three.
+- **The bands hold all of it** (`tests/bands.ts`): the cap's are new, and there is a third measure, half of the standing, for the first two rings, where a person goes wherever the road leads.
+
+### The places
+
+- A place of interest keeps 2 guards at the university and in Arkham, 3 beyond (`CROWD.guard`, `guardBeyond`): 407 → 287 over 110 places. The dungeons' rooms were thinned on 2026-12-25 and are as they were.
+
+### The revolver, silver and critical strikes
+
+- **45 for a shot (30 before), poise 18 (16)**, full within 3 m and falling to a quarter at 18 m. The author's word of round 60 stands beside it: "you can just spam it and cheese it that way, if yes nerf the revolver". So a horror takes 0.3
+  of a shot (0.4 before). Fought twelve times a row by one who only backs away and fires, with nothing bought, Dr. Muñoz falls to 12 rounds of silver and 18 of lead, all one has by then, once in twelve; at 0.4 it had been eight to eleven
+  times. At their standings, with more silver than a pocket holds (18, and 24 of lead), he falls six times in twelve, Orne seven, Lilith four, the Hound and the Outsider never.
+- **Silver** (`GUN.silver`): 1.6 times lead on the 22 the bestiary says it hurts, half of that extra on a horror, twelve carried. Chosen with the reload button on a full cylinder, never worse than lead; sold from the start; a box in the last
+  cache before a horror it hurts, laid before its master and not behind them; what a pocket cannot hold is paid for.
+- **Critical strikes** by weapon (cane 8% at ×1.6, axe 6% at ×2, razor 15% at ×1.6, cutlass 8% at ×1.6, rapier 12% at ×1.8, revolver 10% at ×1.5), the extra halved on a horror. They draw from a stream of their own (`g.luck`), so no fight
+  that was measured is dealt anew, and it goes on from another place at each load. Gold is a critical strike's colour and nothing else's: the plain number on a horror's bar went back to bone for it.
+
+### Echoes
+
+- An ordinary creature pays 1.4 times what its data says; a horror never less than one level's price at its standing (the optional ones met late were worth a third of one). A flat raise for horrors was tried and dropped: the world would have
+  bought 89 of the 90 levels before the last ring was done, and round 68 wants some left for the hunt and the later journeys. The balance's model and the caskets stay on the data's own numbers, so no boss was made harder for it.
+
+### The side quests
+
+- **Twenty-five, twenty-three of them one chain**, realm by realm in the order of the journey and in each realm by what its horrors ask. That order *is* the direction that was asked for: whoever follows it is never sent past their strength.
+  Nobody has to: any door can be knocked at when it is found.
+- **A chain's next quest begins when the one before is done**, and what is asked by a person is followed on the map when nothing else is. Nothing is taken from whoever follows something else. The chain never leaps past an open favour nearer
+  by, never begins one whose horror has fallen already (its door still pays), and never leads out of the demo.
+- **Hunts count wherever the creature is met**, and lead to the nearest one left at its post on open land, never down into a dungeon. One not followed says its count as a short notice.
+- **Work that was done is paid for.** The horror's fall pays at once, wherever it happens and in whatever order; a thing fetched or a hunt finished whose horror fell first brings its gift too. A thing found before anybody asked says so on its
+  card, and is kept.
+- **Who they are comes from the tales**: the landlady of "Cool Air", the last Comte, West's assistant, the switchboard on Hangman's Hill, Joe Mazurewicz, Ammi Pierce, St. John's friend, Joel Manton, Frank Elwood, Father Merluzzo, Joe Czanek,
+  Whipple's nephew, Malone, Edward Derby, a captain's widow, Antoine de Russy, Mamie Bishop, Arthur Munroe, Atal, the sculptor of "Hypnos", a priest of Ilarnek. Four more favours are asked by people who were in the game already. Someone with
+  two errands speaks of both, and thanks are said once: after that they have everyday words.
+- **Mazurewicz's quest ends on his thanks**, because Brown Jenkin stands in the garret with Keziah, on the main line. Gilman warns while Keziah is anything but within one's strength.
+- **What a favour pays** is held by a test between one and two and a half levels at the deeper of its land's and its horror's standing. The older side quests were raised beside them.
+- **A thread left open on purpose:** nobody saw who chalked the signs, but Herrero saw "a coat like yours", the operator says "You chalked that sign on my door, the first night", and Atal's cats say "you always come back".
+
+### The lit doors
+
+- **What is seen of them is nothing.** Sharp shadows on the blinds were drawn first, shown to be far too much, and thrown out on the author's word. What is left is a dimness in the light of drawn curtains with no edge to it, and at Munroe's
+  window not even that. They have no portrait anywhere: the journal and the field guide show the front of their own house, the map a sign. Until one has spoken with them they are "the lit door".
+- **The house is the nearest to the place the tale gives**, chosen last and with a stream of its own, so the rest of each town stands where it stood. Its front windows are brought down to where a person stands, the one by the door is theirs,
+  the others are dark and planked. No foe's post within 14 m. The lantern mends the mind as a street lamp does, and nothing else shelters anyone there until the voice answers. The first of them all faces the university's quad.
+- **He knocks with his own hand.** Up onto the step at 2.6 m/s, three raps with the free hand made a fist, the voice 17 frames after the last. A fresh push of the stick, any other press or a blow calls it off. The camera looks from the
+  lantern's side, and he turns a little to the window. A lower second stone where the step stands more than 33 cm over the land.
+- **Each door person mutters two lines** to one who passes, so that a door is heard before it is found.
+- **What is fetched is modelled in code from the tales' words**, twelve things, three carved from distance fields off the frame; each lies in a ring of the same chalk as the doors, with three stubs of tallow burning on it, on even ground, with
+  the sign written in light above it to be read from afar.
+- **A hovel is as solid as it is drawn now.** Its collider is the size of its walls (three quarters of its plot). The planner uses the same colliders, so some ground is newly free: the Whateley Cattle Barn, with its hoard and guards, now
+  stands at (-267.6, 785.2) instead of (-195.6, 967.5), 186 m from the site written for it instead of 324 m, and about 150 of Dunwich's trees and stones are laid anew. No other place moved.
+- **A game's start costs what it did.** The doors want one more realm's plan at the start, and choosing where the twelve things lie took as long as a third of a realm each: together a fifth more. Two old wastes paid for it:
+  every ground test of the planning went through every levelled site of the whole world (now `padGrid`, `world/sitePads.ts`, finds the few that are near), and made four tables of a realm's walls where one was asked for (now each is
+  made when it is first asked for: `groundOf`, `world/planSpawns.ts`). Every plan of the twenty realms is the same to the ninth decimal; old and new, measured side by side, take 8.96 and 8.97 s of a busy core.
+
+### The voices
+
+- **Each of the twenty-one has a voice designed for them; none is a stock one.** About half had been planned as ElevenLabs' own voices before the author's word. The plan holds ten voices, so they are made by description and seed (the year of
+  each one's tale) and were recorded in the design call itself: docs/VOICES.md says how one is made again. The five who had a voice keep it. 274 recordings in all; of the plan's 40,000 credits a month 25,230 are used.
+- **Nobody here can hear.** They were chosen by blind listens of a listening model, an accent judge trained for it, a probe for a man's or a woman's voice, a language recogniser and measures. Whether each is right is the author's to say; they
+  were given a page to listen to them on.
+- **A voice comes through the door** with its highs let down on a shelf and not cut away, so that every word can be made out.
+
+### How it was checked
+
+- **Every horror was fought again** at half its standing, its standing and the cap by the three players of docs/REBALANCE.md: 4,356 fights, all inside their bands. Two standings fell by a level (the Hound 6 6, Lilith 11 10).
+- **On later journeys what one has past a horror's standing is worth two fifths of what it is on the first** (`MEASURE.again`). The rise above is meant for one who
+  comes back stronger to a horror that beat them; on NG+1 everybody comes back past nearly all of them. Given whole there, one who never dodges won 26% of the
+  first ring's fights (the Colour eleven times in twelve), where 6% is the most allowed; given by half, 7%; by two fifths, 5.6%, a hair inside. All 5,076 fights of
+  NG+1 and NG+7 are inside their bands: won on NG+1 2%, 52% and 99%, on NG+7 0%, 8% and 88%.
+- **The whole was read by five reviewers, and each finding doubted by another.** Twenty-nine stood; all are mended, each by a test that fails without the mending where a test can say it. The worst: the word
+  of the next quest was never shown (one notice up, three waiting, and it was the fifth: lost at 17 of 17 links); the chain led past a door left open nearer by, to a farther and harder realm; whoever had felled a horror first was never let
+  in to the one who asked for it; the border of a land was warned of in the middle of the first horror's fight; a blow did not call off the knock; the diary lay under a floor; and the three carved things stopped the game for up to nine
+  seconds (they are carved off the frame now, and kept).
+- **Mended after that, from looking:** at a door with a porch the camera jumped to the back of the investigator's head as he went between the posts. What is no
+  thicker than a post (`slim`, `world/colliders.ts`) no longer pulls the lens in; it slides past, and a lens that would stand inside one steps aside. In local
+  co-op the companion could stand on the step and be walked into for ever: they make room now. A notice that has to be read (a star-stone, a weapon, silver:
+  `must`) is no longer dropped when too many are waiting.
+- **Mended after that, from the whole check:** the rap bent his wrist to 60 degrees and turned his forearm past 90, where a man's gives 44 and 86 (`tests/playerArms.test.ts` holds
+  every move of his to a man's joints). Keyed anew: the fist goes to the wood a hand's breadth farther to his left, from an elbow held low, so that the forearm rises easily and the hand
+  follows it. The knuckles reach the leaf now, where they had stopped three centimetres short. And the light over the things to fetch was laid into the world before there was one in sight.
+- **The quests** were played through in 150 random orders, each twice, with saves and loads between; 7,190 starts about the twenty-one doors all end on the step, the longest way in 112 frames.
+- **The three other languages** were each translated and then read through by a second reader against the English.
+- **Seen in the running game**, before and after, from the same places: the twenty-one fronts, the twelve things that are fetched, the knock as a row of frames
+  from behind and from beside at three kinds of step, the HUD's new lines at the game's own size, the journal, the map and the field guide in four languages.
+- `npm run check`: both typechecks clean, and 9,138 tests, of which 9,130 passed in one run. The other eight (`enclosure`, `knock`, `lightSight`, `npcLife`, `overheard`, `worldLights`) ran past
+  their time limits while other jobs shared the machine's four cores; each of those six files passes when it is run alone. The demo's own tests, the leak check on a built demo among them, pass.
+  The slow audits are left to the pull request's `validate`.
+
+### What fell short
+
+- **The bands' test players deal no critical strikes** and never use the Alert, so the game is a little kinder than its tables.
+- Peaslee, Morgan, Kuranes and four more cannot be given new spoken lines from this workspace: their designed voices lie in another.
+- The spoken words are English in every language, as before.
+- **Not finished with this entry:** a second pair of eyes over the quests' and the places' mending was cut off half-way, and two walks through the first hours in the
+  running game are still to be made. What they find is written below when it is mended.
+- Marsh's canvas first read as a slatted drum and the jade amulet as a black one: the canvas is wound anew (its sheets faced inward) and the jade is paler, and both
+  read as what they are from beside and from near. From fifteen metres it is the flame over a thing that is seen; what lies under it was looked at from three metres and from one.
+- Trees, lamp posts and standing stones still pull the camera in as a wall does. They are thicker than a porch post, and a lens inside a trunk is worse.
