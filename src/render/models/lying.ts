@@ -76,8 +76,9 @@ function steepest(high: number, long: number): number {
 }
 
 const V = { x: 0, y: 0, z: 0 };
+export { V as POINTS };
 const TURNED: [number, number, number, number] = [0, 0, 0, 1];
-type Turn = readonly [x: number, y: number, z: number, w: number];
+export type Turn = readonly [x: number, y: number, z: number, w: number];
 
 /**
  * Bone `i` of such a limb, its joint `high` metres over the ground and its body at the size `scale`, as it is drawn: `free`, how it would be
@@ -120,7 +121,7 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
 }
 
 /** Into `V`: the direction at `o` of `dir`, turned as `q`. */
-function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): void {
+export function pointed([qx, qy, qz, qw]: Turn, dir: Float32Array, o: number): void {
   const [dx, dy, dz] = [dir[o], dir[o + 1], dir[o + 2]];
   const [cx, cy, cz] = [qy * dz - qz * dy, qz * dx - qx * dz, qx * dy - qy * dx];
   V.x = dx + 2 * (qw * cx + qy * cz - qz * cy);

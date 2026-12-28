@@ -14,6 +14,7 @@ export const MOTION: Motion = {
   rig: { hips: 'hips', trunk: ['spine', 'chest'], neck: ['neck', 'nape'], head: 'head', arms: arms('scap*', 'arm*', 'fore*', 'hand*', [0.6, 0.6]), base: 'coil1' },
   steps: { turn: { hips: 0.12, chest: 0.05, feet: 0.72 }, stride: [0.8, 1.35] },
   carriage: { hips: 6, chest: 6, list: 3, sway: 0.014, bob: 0.006, arms: 9, elbow: 7 },
+  serpent: { line: /^(coil\d+|tail\d|rattle)$/, coil: /^(coil\d+|tail1)$/, shoots: /^yig_(strike|fangs)$/ },
   breath: { every: 4.4, chest: 1.9, shoulders: 1.5, belly: 0.8, winded: 0.9 },
   shift: null,
   gaze: { chest: 0.16, yaw: 60, up: 34, down: 42, hz: 1.7 },
