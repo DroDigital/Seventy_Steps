@@ -136,7 +136,7 @@ const LIGHT = {
   uTime: 0, uRes: new THREE.Vector2(1, 1), uSnap: 0, uAffine: 0, uDisplace: 0, uMind: 0, uMarkCharacters: 0, uClipY: -1e9, uCamPos: camera.position,
   uLightDir: new THREE.Vector3(), uLightColor: new THREE.Vector3(), uAmbient: new THREE.Vector3(), uGlowColor: new THREE.Vector3(), uFill: new THREE.Vector3(),
   uLanternPos: new THREE.Vector3(), uLanternColor: new THREE.Vector3(), uLanternRange: 1, uLanternDecay: 0, uCharacterLight: 1, uEyeRange: new THREE.Vector2(1e5, 2e5),
-  uLamps: lamps, uLampColors: lampColours, uLampWindows: NONES, uLampPlane: NONES, uLampSlot: Array.from({ length: slots }, () => -1), uLSMap: [null, null, null],
+  uLamps: lamps, uLampColors: lampColours, uLampWindows: NONES, uLampPlane: NONES, uLampSlot: Array.from({ length: slots }, () => -1), uLSAtlas: null,
   uSpriteWarm: 1, uFogNear: 1e5, uFogFar: 2e5, uFogAmount: 0, uFogColor: new THREE.Vector3(0.3, 0.22, 0.62), // (the fog's colour is what its edges take of the sky)
   uWet: 0, uDamp: 0, uSoak: 0, uCoatA: NONE, uEmber: new THREE.Vector3(), uTwitch: NONE, uGradeShare: 0,
   uShadow: NONE, uShadowMap: null, uShadowFar: NONE, uShadowFarMap: null, uLShadow: NONE, uLShadowMap: null, uLSlab: NONE, uReflect: null, uReflectOn: 0, uMirrorMap: null, uMirrorOn: 0,

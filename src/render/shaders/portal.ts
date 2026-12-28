@@ -11,7 +11,7 @@
 
 import { FAR_VIEW, PORTAL } from '../../data/portalTuning';
 import { FIELD } from '../portalOutline';
-import { NOISE_GLSL, SPACE_GLSL } from './common';
+import { NOISE_GLSL, OWN_MARK, SPACE_GLSL } from './common';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { TONE_GLSL } from './tone';
 
@@ -180,6 +180,6 @@ void main() {
   col += (uLamp + 0.3) * ring * 1.6;
 
   col = mix(col, uFogColor, vFog * 0.45);
-  gl_FragColor = vec4(keepWhole(vec3(0.0), max(col, 0.0), 1.0), 0.75);
+  gl_FragColor = vec4(keepWhole(vec3(0.0), max(col, 0.0), 1.0), ${(0.75 - OWN_MARK).toFixed(2)}); // (0.75: it keeps its colour through the realm's grade, as a body does)
 }
 `;

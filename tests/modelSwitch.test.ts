@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { LADDER, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
+import { LAMP_SHADOWS } from '../src/data/fxTuning';
+import { LADDER, LAMP_RUNGS, lampQuality, MODEL_RUNGS, modelQuality } from '../src/render/autoQuality';
 import { MODELS, readModelSwitch, showsModel } from '../src/render/models/modelSwitch';
 
 describe('the one switch', () => {
@@ -29,5 +30,13 @@ describe('the one switch', () => {
     expect(modelQuality(2)).toEqual({ detail: 1, shadows: true }); // a sharper picture is no lower rung
     expect(modelQuality(0.8).shadows).toBe(false);
     for (let i = 1; i < MODEL_RUNGS.length; i++) expect(MODEL_RUNGS[i].detail).toBeLessThan(MODEL_RUNGS[i - 1].detail);
+  });
+
+  it('and how many lamps throw shadows, and how much of them is drawn afresh in a frame (2026-12-28)', () => {
+    expect(LAMP_RUNGS).toHaveLength(LADDER.length);
+    expect(lampQuality(1.6)).toEqual({ most: LAMP_SHADOWS.count, budget: LAMP_SHADOWS.budget });
+    expect(lampQuality(2.4)).toEqual(lampQuality(1.6));
+    for (let i = 1; i < LAMP_RUNGS.length; i++) for (const k of ['most', 'budget'] as const) expect(LAMP_RUNGS[i][k]).toBeLessThan(LAMP_RUNGS[i - 1][k]);
+    expect(lampQuality(0.8).most).toBeGreaterThanOrEqual(3); // no fewer than there were before every light threw them
   });
 });

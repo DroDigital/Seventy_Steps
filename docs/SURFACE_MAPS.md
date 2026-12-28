@@ -129,8 +129,8 @@ Slopes average linearly, so the GPU's box mipmaps of a slope are the slope of th
 - `surfaceDetail.ts`'s relief, bevel and grain, baked into the RGB of every kind;
 - painted directional light: `panel`'s bevel lit from the top-left, `gravel` lit from one side, `dirt`'s stone shadows on +u, `clapboard` and `shingle` lower-edge shade;
 - the PSX patterns' baked light, which is mild: on `stone`'s horizontal joints the texels two below are 7% brighter than those two above, left and right are symmetric, and `slab` and `wood` are within 3%;
-- SSAO at 0.75 m radius and up to 0.85 strength (`data/fxTuning.ts:125`);
-- `groundContact` at prop feet, and `shaders/contact.ts` toward the moon and the lantern.
+- the grounding (`render/grounding.ts`, since 2026-12-27; before it an SSAO of 0.75 m radius and up to 0.85 strength in the post pass): how much of the light from all round a point is shut off from, out to 2.4 m (`LIGHTING.ao` in `data/fxTuning.ts`), and a short march toward the light that is strongest there;
+- `groundContact` at prop feet on open land.
 
 **The plan:**
 - Cavity scales only the indirect share, with a floor of **0.6**. Its blur radius stays under 4 texels (about 12 cm), so it works at texel scale, well below SSAO's 0.75 m.

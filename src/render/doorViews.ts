@@ -20,6 +20,7 @@ import type { GameAudio } from './audio/gameAudio';
 import { hangCloth, stepCloth, type Cloth, type ClothBody } from './curtainCloth';
 import { clothGeometry, layCloth } from './curtainMesh';
 import { doorParts, drapeColours } from './doorShapes';
+import { casting } from './moonShadow';
 
 const MAKE = 70; // metres: nearer than this a door is made...
 const KEEP = 100; // ...and farther than this it is put away
@@ -101,7 +102,7 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
     const leaf = (part: { geo: THREE.BufferGeometry; glow?: THREE.BufferGeometry }, x: number): THREE.Group => {
       const pivot = new THREE.Group();
       pivot.position.x = x;
-      pivot.add(new THREE.Mesh(part.geo, parts.solid));
+      pivot.add(casting(new THREE.Mesh(part.geo, parts.solid)));
       if (part.glow) pivot.add(new THREE.Mesh(part.glow, parts.shine));
       group.add(pivot);
       return pivot;
@@ -110,7 +111,7 @@ export function createDoors(scene: THREE.Scene, g: Game, audio: GameAudio): Door
     d.leaves = [leaf(parts.left, slab ? 0 : -spec.width / 2), leaf(parts.right, spec.width / 2)];
     if (spec.look.kind === 'curtain') d.cloths = hangDrape(spec, group, parts.solid);
     if (slab) d.leaves[1].visible = false;
-    if (parts.frame) group.add(new THREE.Mesh(parts.frame, parts.solid));
+    if (parts.frame) group.add(casting(new THREE.Mesh(parts.frame, parts.solid)));
     scene.add(group);
     d.group = group;
   };

@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ALERT } from '../../data/alertTuning';
 import { box, tint } from '../meshKit';
+import { CASTER } from '../moonShadow';
 import { BASE, mixRgb, scaleRgb, type Rgb } from '../palette';
 import { createWorldMaterial } from '../worldMaterial';
 import { breadth, deck, rail, strake, transom, type HullLines, type Paint } from './hull';
@@ -315,6 +316,7 @@ export function buildAlert(): AlertModel {
   const add = (geo: THREE.BufferGeometry, material: THREE.Material, name: string): THREE.Mesh => {
     const mesh = new THREE.Mesh(geo, material);
     mesh.name = name;
+    if (name !== 'lamps' && name !== 'panes') mesh.layers.enable(CASTER); // (the moon's shadow of her funnel and houses on her deck; her lanterns are carried, and shine past her ironwork)
     root.add(mesh);
     return mesh;
   };

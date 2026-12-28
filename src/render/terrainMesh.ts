@@ -17,7 +17,8 @@ import { chunkContent } from '../world/chunks';
 import { roadShare } from '../world/regionPlan';
 import { GROUND_CONTACT, MATERIAL } from '../data/fxTuning';
 import { WORLD } from '../data/tuning';
-import { groundMark, type ArenaGround } from '../world/arenaGround';
+import { bedShare, groundMark, type ArenaGround } from '../world/arenaGround';
+import { courtBed } from '../world/courtPaving';
 import { monumentGrounds } from '../world/monumentPlan';
 import { sceneGrounds } from '../world/scenePlan';
 import { contactsNearChunkJob, markAt, type Contact } from '../world/groundContact';
@@ -26,14 +27,14 @@ import { inDungeon, strandAt, surface } from '../world/terrain';
 import { besideOf, reaches, sharesAt } from '../world/regionBlend';
 import { landChunk, regionOfChunk } from '../world/worldMap';
 import { CLIFF_BANK, CLIFF_LIP, cliffJob } from './cliffMesh';
-import { mixRgb, type Rgb } from './palette';
+import { mixRgb, scaleRgb, type Rgb } from './palette';
 import { localStone } from './localStone';
 import { groundFace, laidFace, strandFace } from './groundFaces';
 import type { TextureKind } from './textures';
 import { createWorldMaterial } from './worldMaterial';
 
 const TILE = 2; // metres per ground texture repeat: 32 px/m, the arena floor's and the pillars' density
-const GAIN = 2; // textures average about half brightness; tints are doubled (as figures do) so the lantern pool reads
+export const GAIN = 2; // textures average about half brightness; tints are doubled (as figures do) so the lantern pool reads
 const ROWS_PER_STEP = 8;
 
 const materials = new Map<string, THREE.ShaderMaterial>();
@@ -128,6 +129,7 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
   const reachOf = (a: ArenaGround): number => a.radius + (a.spec.reach ?? 10);
   const arenas: ArenaGround[] = worldLayout().arenas.flatMap((a) => (a.ground && Math.hypot(a.x - (x0 + WORLD.chunk / 2), a.z - (z0 + WORLD.chunk / 2)) < reachOf({ ...a, front: a.front, spec: a.ground }) + WORLD.chunk * 0.71 ? [{ x: a.x, z: a.z, radius: a.radius, front: a.front, spec: a.ground }] : []));
   const floor = roads.length === 0 ? arenas[0]?.spec.texture : undefined; // a road crossing it keeps its own ground: the arena's colour only
+  const beds = worldLayout().arenas.flatMap((a) => (Math.hypot(a.x - (x0 + WORLD.chunk / 2), a.z - (z0 + WORLD.chunk / 2)) < a.radius + 20 + WORLD.chunk * 0.71 ? [courtBed(a)] : [])).filter((b) => b !== null); // what the stones of a court's floor are laid in
   /** The monuments' paving (world/monumentPlan.ts) and the floors of the secrets' scenes (world/scenePlan.ts): each drawn in its own cells, in its own texture, whatever road or court shares the chunk (2026-12-25: the chunk's first floor was every floor's, and beside a road there was none). */
   const works = [monumentGrounds, sceneGrounds].flatMap((of) => of(x0 + WORLD.chunk / 2, z0 + WORLD.chunk / 2, WORLD.chunk * 0.71)).map((a) => ({ a, splat: new Float32Array(count), index: [] as number[] }));
   let contacts: Contact[] = []; // what stands on this ground: its foot is darkened and turned to earth (world/groundContact.ts)
@@ -184,7 +186,9 @@ export function* terrainJob(cx: number, cz: number, done: (mesh: THREE.Mesh | nu
       edge[v] = shares[0];
       if (shares[0] > 0) blended = true;
       const sand = past ? beach[(j + 1) * w + (i + 1)]! : 0;
-      col.set(ground(x, z, sand, shares, arena), v * 3);
+      let rgb = ground(x, z, sand, shares, arena);
+      for (const b of beds) rgb = mixRgb(rgb, scaleRgb(b.tint, GAIN), bedShare(b, x, z));
+      col.set(rgb, v * 3);
       splat[v] = past ? sand : floor ? Math.max(roadShare(roads, x, z), share) : roadShare(roads, x, z);
       if (over?.length) over[v] = shares[1];
     }
