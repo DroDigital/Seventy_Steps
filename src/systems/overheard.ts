@@ -13,7 +13,6 @@ import { t } from '../core/i18n';
 import { OVERHEARD } from '../data/overheard';
 import { MUTTER } from '../data/peopleTuning';
 import { waiting } from '../data/placeFolk';
-import { placePerson } from '../data/placePeople';
 import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import { HEARD, SIM } from '../data/tuning';
@@ -46,7 +45,7 @@ export function overheardSystem(g: Game): void {
     if (!at || !lines || isAbsent(g, e)) continue;
     const d = distXZ(at, me);
     if (d > HEARD.range || (best && d >= best.d)) continue;
-    const hush = placePerson(npc)?.hush;
+    const hush = waiting(npc)?.hush;
     if (hush && stands(g, hush)) continue;
     const left = lines.map((_, i) => i).filter((i) => !ow.said.has(heardKey(npc, i)));
     if (!left.length) continue;

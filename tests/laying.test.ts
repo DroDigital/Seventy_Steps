@@ -6,13 +6,18 @@
 import { describe, expect, it } from 'vitest';
 import { wrapAngle } from '../src/core/geom';
 import { emptyInput, type Button, type InputFrame } from '../src/core/input';
+import { DEEDS } from '../src/data/deeds';
 import { laidKey, visitKey } from '../src/data/outsideKeys';
 import { QUESTS, type LayAtDoor, type LaySpot, type QuestDef, type Spot } from '../src/data/quests';
 import { SHUT_INS } from '../src/data/shutIns';
 import { PLAYER } from '../src/data/tuning';
 import { interactable } from '../src/systems/checkpoints';
+import { strike } from '../src/systems/combat';
+import { joinCompanion } from '../src/systems/coop';
+import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { handBusy, laidWords } from '../src/systems/laying';
+import { isDone } from '../src/systems/outsideness';
 import { stageOf, startQuest } from '../src/systems/quests';
 import { parseSave, snapshot } from '../src/systems/save';
 import { spotAt, stoodFor, visitSystem, type Visit } from '../src/systems/visits';
@@ -79,6 +84,10 @@ describe('a door a thing is put under', () => {
     }
   }, 120000);
 
+  it('is a deed of the path where it is the wrong one', () => {
+    expect(DOORS.filter((d) => d.at.deed).map((d) => `${d.thing}.${d.at.id}`)).toContain('last_letter.waite');
+  });
+
   it('is gone up to and knocked at, and on one knee the thing is put under it: that is kept, said, and closes the stage', () => {
     for (const d of DOORS) {
       const { g, door, me } = before(d, 2, 0.6);
@@ -98,6 +107,7 @@ describe('a door a thing is put under', () => {
       expect(Math.hypot(me().pos.x - door.step.x, me().pos.z - door.step.z), `${at}: before the door`).toBeLessThan(0.1);
       expect(Math.abs(wrapAngle(me().yaw - door.yaw - Math.PI)), `${at}: facing it`).toBeLessThan(0.1);
       expect(g.overworld!.told.has(laidKey(d.thing, d.at.id))).toBe(true);
+      expect(Object.keys(DEEDS).filter((id) => isDone(g, id)), `${at}: and what it is stands in the book`).toEqual(d.at.deed ? [d.at.deed] : []);
       expect(stageOf(g, d.quest)).toBe(d.stage + 1);
       expect(went.length).toBe(1);
       expect(laidWords(d.thing, d.at.id)).toBe(d.at.seen);
@@ -110,7 +120,7 @@ describe('a door a thing is put under', () => {
   it('is let be by a step away, a dodge or a blow, at any part of it, and nothing is lost by that', () => {
     const d = DOORS[0]!;
     for (const when of ['on the way', 'at the knock', 'on one knee'] as const) {
-      for (const [why, input] of [['a step', { moveX: 1 }], ['a dodge', button('dodge')]] as const) {
+      for (const [why, input] of [['a step', { moveX: 1 }], ['a dodge', button('dodge')], ['a blow', null]] as const) {
         const { g, move } = before(d, 2);
         g.camera.yaw = 0;
         const set = record(g, 'Laid');
@@ -120,8 +130,14 @@ describe('a door a thing is put under', () => {
         for (let i = 0; i < 20; i++) stepGame(g, emptyInput());
         expect(there(), when).toBe(true);
         expect(handBusy(g), `${when}: at it`).toBe(true);
-        stepGame(g, { ...emptyInput(), ...input });
-        stepGame(g, { ...emptyInput(), ...input });
+        if (input) {
+          stepGame(g, { ...emptyInput(), ...input });
+          stepGame(g, { ...emptyInput(), ...input });
+        } else { // (one that does not stagger him, as at a lit door: tests/knock.test.ts)
+          const me = g.ecs.c.transform.get(g.player.id)!.pos;
+          strike(g, spawnCreature(g, 'ghoul', { x: me.x + 2, z: me.z, yaw: 0 })!, g.player.id, { damage: 15, poise: 10, guard: 0, hitstop: 2, parryable: false, interrupts: false });
+          sendAway(g);
+        }
         expect([handBusy(g), g.player.kneeling], `${when}, ${why}`).toEqual([false, null]);
         for (let i = 0; i < 300; i++) stepGame(g, emptyInput());
         expect(set.length, `${when}, ${why}`).toBe(0);
@@ -140,6 +156,31 @@ function standAt(g: ReturnType<typeof createWorldGame>, s: Pick<Spot, 'poi' | 's
   goTo(g, at.x + off, at.z, -Math.PI / 2);
   sendAway(g);
 }
+
+describe('two at one screen', () => {
+  it('the hand leaves what it is at to raise a companion who is down, and does not do both', () => {
+    const d = DOORS[0]!;
+    const { g } = before(d, 2);
+    const set = record(g, 'Laid');
+    stepGame(g, button('interact'));
+    for (let i = 0; i < 400 && !(handBusy(g) && g.player.kneeling); i++) stepGame(g, emptyInput());
+    joinCompanion(g);
+    const [me, them] = [g.ecs.c.transform.get(g.player.id)!.pos, g.ecs.c.transform.get(g.coop!.seat.id)!];
+    Object.assign(them, { pos: { ...me, x: me.x + 0.8 }, prev: { ...me, x: me.x + 0.8 } });
+    g.ecs.c.health.get(g.coop!.seat.id)!.hp = 0;
+    const held: InputFrame = { ...emptyInput(), held: { ...emptyInput().held, interact: true } };
+    stepGame(g, emptyInput());
+    expect(g.coop!.downed).toBeGreaterThan(0);
+    expect(handBusy(g), 'still at it').toBe(true);
+    for (let i = 0; i < 3; i++) stepGame(g, held);
+    expect(g.coop!.reviving).toBeGreaterThan(0);
+    expect(handBusy(g)).toBe(false);
+    expect(g.player.kneeling!.x, 'he kneels to them').toBeCloseTo(g.ecs.c.transform.get(g.coop!.seat.id)!.pos.x);
+    for (let i = 0; i < 300; i++) stepGame(g, held);
+    expect(g.coop!.downed).toBe(0);
+    expect(set.length).toBe(0);
+  }, 120000);
+});
 
 describe('spots a quest sends one to', () => {
   const spots: readonly Spot[] = [

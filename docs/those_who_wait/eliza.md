@@ -11,7 +11,8 @@ In 1771 the captains raided that farm, and she was brought “a sealed leaden co
 
 **Ezra Weeden** watched that farm for seven years, “visiting it each night for long periods” [cdw], for hatred at first and then because he had begun. He burned his notebooks and told nobody. He died in his bed in 1824. In June 1927 his grave “was found excavated and rifled” [cdw] and the slate splintered with a spade, and that night a man was heard to scream near the farm. The tale leaves it there. So do we, but for the one sentence in which he says who it was.
 
-She is twenty-six. He is eighty-four. They stand at two sides of one field, and only he knows it.
+Charles Ward did not like to open a lady's grave for a question about a parlour. He used a lock of her hair, out of a brooch, cut in 1772. So she is as she was that year, twenty-seven (“worked in 1753 at the age of nine” [cdw], of her sampler), with a daughter of seven, and of what came after she knows what Charles has told her. (In the tale she lived on in Power's Lane “till her death in 1817” [cdw].)
+He is eighty-four. They stand at two sides of one field, and only he knows it.
 
 ## 2. How it looks
 
@@ -70,13 +71,16 @@ What is heard: silk, the ring of a patten on a stone; from him nothing at all.
 | **Nothing. Leave it as your father left it.** | She thinks of her father with a chisel, by night, and that he might have told her why. She walks home to Power's Lane | she is gone, at peace with one of the two men. Weeden thought she might look round |
 | **Ezra Weeden's. That is who has been counting.** (only if one has crossed the field and he has said who he is) | She had taken him for somebody's grandfather. She goes round by the fence | they stand together by the last tree. He has lost his count. It was a confidence, and one broke it |
 
+What she says while the answer is still fresh is true on the grass and where she goes next, since she is moved as soon as nobody looks.
+
 There is no deed of the Tall Man's path here. In each case the farm's guard comes back no more.
 
 ## 6. What we filled in
 
 - That she signed without having been shown anything, and minds it. The tale gives both halves (the sworn sentence, and that she was left in ignorance) and does not put them side by side.
 - The writing on the lid, its date, and her father's hat. The words are made of Curwen's own: “Yett will this availe Nothing if there be no Heir” [cdw]; “one shall bee in yeares to come that shal looke backe” [cdw]. In the tale the coffin is only curious.
-- That Charles Ward called her up, to ask about a parlour, and that she would not go into a house she had not been asked to.
+- That Charles Ward called her up, to ask about a parlour; that he did it from a lock of hair, which is why she is young and Weeden is old; and that she would not go into a house she had not been asked to.
+- That Mr. Orne of Salem dined with her. Mr. Hutchinson only wrote: in the tale he had been gone from Salem since the witchcraft panic.
 - That the lead was cut up and sold. In the tale Charles opens the coffin in his attic, “appearing to be working on some metal substance” [cdw], and it is not heard of again.
 - That Weeden came back as old as he died, that he is still here, and that he is ashamed of it before her.
 - The bird on the sampler. The sampler itself, “worked in 1753 at the age of nine” [cdw], is the tale's.

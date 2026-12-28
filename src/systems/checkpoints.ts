@@ -221,6 +221,7 @@ function seems(at: { x: number; z: number }, from: { x: number; z: number }, yaw
 export function interactable(g: Game): Interactable | null {
   if (!g.overworld || g.ecs.c.actor.get(g.player.id)!.move !== null) return null;
   if (g.player.gatePass || g.player.fogPass || g.player.knock || handBusy(g)) return null; // drawn on through a gate or a fog: the walk is not theirs, nor is E (round 60)
+  if (g.player.falling || g.cutscene) return null; // (2026-12-28: nobody is spoken with, and no sign rested at, on the way down past it, nor under a scene's lens)
   const tr = g.ecs.c.transform.get(g.player.id)!;
   let best: Interactable | null = null;
   let bestScore = Infinity;

@@ -62,7 +62,7 @@ His two sentences to Wilmarth and his two to us are the same two. He has only th
 
 | What one says | What happens | Afterwards |
 |---|---|---|
-| **They are his. Take them to him.** (a deed: `plates_given`) | he wraps them in his scarf, and takes the cloth off the second machine. It has been taking us down. *They do like to know whom to thank* | there is a new record on the lawn, and we are on it. Wilmarth hears it from the road, and has no trouble with the voice |
+| **Take them up to him, with my regards.** (a deed: `plates_given`) | he wraps them in his scarf, and takes the cloth off the second machine. It has been taking us down. *They do like to know whom to thank* | there is a new record on the lawn, and we are on it, sending our regards. Wilmarth hears it from the road, and has no trouble with the voice |
 | **I will keep them. There is somebody who ought to see them.** | he knows quite well who, asks after him, and mentions the car: Wilmarth did take it (“the old Ford in the shed” [wid]) | he is gone, and the record plays to nobody. Wilmarth has the stone and the bust of Milton under his lamp, and did not make it up after all |
 | **Anywhere? Then I will set them down on the record.** | it goes in four pieces. The answer comes out of the trees all the same, on the beat, and for a second he is not the host. *I had a cold that night* | he is gone, the machine goes round empty, and the trees go on. Akeley wrote it to Wilmarth again and again: “Smash that record.” [wid] Now somebody has |
 

@@ -13,7 +13,7 @@ import type { Entity } from '../core/ecs';
 import { turnToward, yawOf } from '../core/geom';
 import { asksOf } from '../data/asks';
 import { NPCS, TRADERS, npcDef, type NpcDef, type Speaker, type Topic } from '../data/npcs';
-import { handedKey } from '../data/outsideKeys';
+import { handedKey, laidKey } from '../data/outsideKeys';
 import { isPlaceFolk, leadsOf } from '../data/placePeople';
 import { SHUT_INS, shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
@@ -24,11 +24,11 @@ import { DIRS } from '../world/worldMap';
 import { actFor } from './actFor';
 import { hunted } from './checkpoints';
 import type { Game } from './components';
-import { stands } from './conditions';
-import { greet } from './meetings';
+import { holds, stands } from './conditions';
+import { firstMeeting, greet, sameMeeting, wordWith } from './meetings';
 import { atAct, managed } from './npcLife';
 import { rumorFor } from './omens';
-import { asked, isDone, talked } from './quests';
+import { asked, caughtUp, isDone, talked } from './quests';
 import { remarkNow } from './remarks';
 import { horrorGrade } from './threat';
 
@@ -89,7 +89,7 @@ export function voice(g: Game, e: Entity, roster: string): void {
 }
 
 /** What they would talk about now: what they say instead of the rest, while it holds (data/asks/types.ts `Asks.instead`); else the first of their topics that holds, else the last. */
-export const topicOf = (g: Game, n: Speaker): Topic => [...(asksOf(n.id)?.instead ?? []), ...n.topics].find((t) => stands(g, t)) ?? n.topics[n.topics.length - 1]!;
+export const topicOf = (g: Game, n: Speaker): Topic => [...(asksOf(n.id)?.instead ?? []), ...n.topics].find((t) => stands(g, t, n.id)) ?? n.topics[n.topics.length - 1]!;
 
 /** Their thanks, once, after what they asked was done. */
 function thanksOf(g: Game, n: Speaker): readonly string[] {
@@ -100,17 +100,29 @@ function thanksOf(g: Game, n: Speaker): readonly string[] {
   return n.thanks.lines;
 }
 
-/** What they have to say of those they sent one to, or would have sent one to: once each, when it is over, by what was decided (data/placePeople/types.ts `Lead.after`). */
-function sequelsOf(g: Game, id: string): readonly string[] {
+/**
+ * What they have to say of somebody they sent one to, or would have sent one to: once, when it is over, by what was decided (data/placePeople/types.ts
+ * `Lead.after`). It is said of their own accord, and goes by meetings as a remark does (remarks.ts): one at a meeting, never at the first, and
+ * never of what was only just done with them. Nor of somebody they would not have spoken of yet (what their own list waits for, this waits for too),
+ * unless it was to them that the thing was brought.
+ */
+function sequelOf(g: Game, id: string): readonly string[] {
   const ow = g.overworld;
-  if (!ow?.met.has(id)) return []; // (never as the first thing they say to one)
-  return leadsOf(id).flatMap((p) => {
+  if (!ow || firstMeeting(g, id) || sameMeeting(g, id)) return [];
+  for (const p of leadsOf(id)) {
     const key = `thanks:${id}:${p.quest}`;
-    if (ow.told.has(key) || !isDone(g, p.quest)) return [];
-    const said = p.leads.filter((l) => l.by === id).flatMap((l) => l.after).find((s) => stands(g, s));
-    if (said) ow.told.add(key);
-    return said?.lines ?? [];
-  });
+    const lead = p.leads.find((l) => l.by === id)!;
+    if (ow.told.has(key) || !isDone(g, p.quest)) continue;
+    const sends = lead.asks.find((q) => q.starts === p.quest)?.when ?? [];
+    const has = p.tale.stages.some(({ goal }) => goal.kind === 'lay' && goal.at.some((l) => l.kind === 'with' && l.npc === id && ow.told.has(laidKey(goal.thing, l.id))));
+    if (!has && !sends.every((w) => w.quest === p.quest || holds(g, w))) continue;
+    const said = lead.after.find((s) => stands(g, s, id));
+    if (!said) continue;
+    ow.told.add(key);
+    wordWith(g, id);
+    return said.lines;
+  }
+  return [];
 }
 
 /** Talks with them: what they say goes to the dialogue (the Talked event). */
@@ -121,14 +133,19 @@ export function talk(g: Game, id: string): void {
     g.events.emit('TalkRefused', { npc: id, why: 'hunted' });
     return;
   }
+  caughtUp(g, id);
   const topic = topicOf(g, n);
   const unready = topic.unready && horrorGrade(g, topic.unready.boss) !== 'within' ? topic.unready.lines : [];
-  const remark = remarkNow(g, id); // (of their own accord, once: before what is on their mind)
-  const lines = [...thanksOf(g, n), ...sequelsOf(g, id), ...(remark?.lines ?? []), ...topic.lines, ...unready];
+  const own = [...thanksOf(g, n), ...sequelOf(g, id)];
+  const remark = remarkNow(g, id); // (of their own accord, once: before what is on their mind; not where they have had a word on somebody they sent one to)
+  const lines = [...own, ...(remark?.lines ?? []), ...topic.lines, ...unready];
   const page = topic.page ?? remark?.page; // (one opens at the end of a talk; the other lies in the journal)
   talked(g, id, topic.leaves);
   if (topic.starts) asked(g, topic.starts, id);
-  if (topic.keeps) g.overworld?.told.add(topic.keeps);
+  if (topic.keeps) {
+    g.overworld?.told.add(topic.keeps);
+    wordWith(g, id); // (what is said only once is a word that matters)
+  }
   if (topic.page) g.overworld?.told.add(handedKey(id, topic.page.title));
   greet(g, id);
   g.overworld?.met.add(id);

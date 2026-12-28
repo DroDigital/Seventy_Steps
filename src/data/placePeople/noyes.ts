@@ -77,7 +77,7 @@ export const NOYES: PlacePerson = {
           then: [
             "[uneasy] A man met me off the train. Noyes. Akeley wasn't quite himself, he said, and he had come down in his stead. He had a very good car.",
             "[slowly] He was charming. All the way up I tried to think where I'd heard his voice, and I was quite sure that I'd be sorry when I did.",
-            "[hushed] It's on Akeley's record. He is the one who is NOT buzzing.",
+            "[hushed] It's on Akeley's record. There's a thing on it that buzzes, and a man who leads it in prayer. [pause] Noyes.",
             "[low voice] Somebody has that record on, up at the farm with the chained dog. Would you see who? [pause] Don't say that I'm here. I left without saying goodbye.",
           ],
         },
@@ -118,11 +118,13 @@ export const NOYES: PlacePerson = {
       keeps: heardKey(ID, 'beautifully'),
       lines: [
         '[pleased] Listen. You come in beautifully.',
-        seen('Out of the horn somebody says: They are his. Take them to him. It takes me a moment to know who it is.'),
+        seen('Out of the horn somebody says: Take them up to him, with my regards. It takes me a moment to know who it is.'),
       ],
     },
+    { when: [at(QUEST, 2)], told: heardKey(ID, 'all_eight'), lines: [seen('His hand is still out.')] },
     {
       when: [at(QUEST, 2)],
+      keeps: heardKey(ID, 'all_eight'),
       lines: [
         seen('His hand is out for the box before he has looked at me.'),
         "[delighted] All EIGHT, and dry. How clever of you. There's an envelope in your coat. I took the liberty, when we shook hands.",
@@ -134,7 +136,7 @@ export const NOYES: PlacePerson = {
       "[warmly] There you are. Noyes. I'm a friend of Mr. Akeley's. He isn't quite himself, and I've come down in his stead.",
       "[hospitably] You'll have some coffee? It's hot. [pause] [lightly] No. Nobody does.",
       seen('He sets the needle back to the beginning. A man reads out a service, beautifully. Something that is not a man gives the answers.'),
-      "[helpfully] I wonder if you'd do him a kindness. He took eight plates, on glass, of what he saw in these hills. He put them somewhere safe, and now he can't think where.",
+      "[helpfully] I wonder if you'd do Mr. Akeley a kindness. He took eight plates, on glass, of what he saw in these hills. He put them somewhere safe, and now he can't think where.",
       "[ruefully] I'd say the brook, down below. [pause] Only I'm not dressed for it.",
     ]),
   ],
@@ -148,7 +150,7 @@ export const NOYES: PlacePerson = {
       },
       { ...ask('travelling', 'I have been to see Mr. Akeley.', "[with concern] And he wasn't in. No. He's travelling."), slain: CHAIR },
       ask('told_things', 'Who is the service for?', "[warmly] A gentleman who likes to be told things. One goes about, and is civil to people, and tells him. I've given you a very good character."),
-      ask('policy', 'What do you do, in Boston?', "[modestly] Insurance. [confiding] There's a new policy, by which nothing can happen to one at all. One leaves the heavy part behind."),
+      ask('policy', 'What do you do, Mr. Noyes?', "[modestly] Insurance. [confiding] There's a new policy, by which nothing can happen to one at all. One leaves the heavy part behind."),
       ask('the_dog', 'Why does the dog not bark at you?', '[pleasantly] He did, at first.'),
     ],
     questions: [
@@ -160,7 +162,7 @@ export const NOYES: PlacePerson = {
         replies: [
           {
             id: 'to_him',
-            say: 'They are his. Take them to him.',
+            say: 'Take them up to him, with my regards.',
             deed: 'plates_given',
             then: [
               seen('He looks at all eight against the lamp, humming, and wraps them in his scarf.'),
@@ -199,6 +201,6 @@ export const NOYES: PlacePerson = {
   hush: { told: [KEPT] },
   design: {
     voice: "An educated man of about forty-two from Boston, with an old Beacon Hill accent, light and natural. A warm baritone, close to the listener, smooth, unhurried and amused, with beautiful diction: he has read aloud in church, and knows how well he does it. Helpful, sociable, considerate. He never raises his voice and never sounds sinister, sly or false: he is the pleasantest person one has met in weeks.",
-    sample: "There you are. I'm a friend of Mr. Akeley's. You'll have some coffee? It's hot. I wonder if you'd do him a kindness. Do mind your shoes. They say one never knows one's own voice.",
+    sample: "There you are. I'm a friend of Mr. Akeley's. You'll have some coffee? It's hot. I wonder if you'd do Mr. Akeley a kindness. Do mind your shoes. They say one never knows one's own voice.",
   },
 };

@@ -13,6 +13,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import { BLESSED, BLESSED_FIRED } from '../data/outsideKeys';
 import { BOSS, COMBAT, GUN } from '../data/tuning';
 import { raycast } from '../world/colliders';
 import { moveDef } from './actions';
@@ -102,6 +103,7 @@ function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow 
   const { along, target } = firstHit(g, id, from, dir, shot.range);
   const end = { x: from.x + dir.x * shot.range * along, y: from.y + dir.y * shot.range * along, z: from.z + dir.z * shot.range * along };
   g.events.emit('Shot', { shooter: id, from, to: end, target, ...(silver && { silver }) });
+  if (silver && g.overworld?.told.has(BLESSED)) g.overworld.told.add(BLESSED_FIRED);
   if (target === null) return null;
   const [d, level] = [along * shot.range, mine ? g.player.gun : 0];
   const horror = isHorror(g, target);

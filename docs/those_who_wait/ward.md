@@ -21,7 +21,7 @@ He is not a riddle. He looks like the man one has just put down, he knows it, an
 
 **One would draw:** a tall young man holding his own hair up off his forehead.
 
-**Clothes,** of 1928, what he had on in his library in March: a soft white shirt, the collar open and one point of it over the cardigan; a knitted cardigan of fawn wool, buttoned one button wrong, both pockets pulled out of shape by a book in each; grey flannel trousers a little short; brown shoes, one lace undone. No hat, no coat: he does not feel the cold. No spectacles, no beard: those are Curwen's, when he went as Dr. Allen.
+**Clothes,** of 1928, what he had on in his library in February, when he was killed there: a soft white shirt, the collar open and one point of it over the cardigan; a knitted cardigan of fawn wool, buttoned one button wrong, both pockets pulled out of shape by a book in each; grey flannel trousers a little short; brown shoes, one lace undone. No hat, no coat: he does not feel the cold. No spectacles, no beard: those are Curwen's, when he went as Dr. Allen.
 **Hands** long, inky, never still for long, always on the way to something carved.
 **He is finished in front only.** Seen from before him he is as solid as anybody. From the side he thins toward the back, and from behind he is like smoke with a lantern in it: one sees the stones through the cardigan. No wound, no bone, nothing missing: it is a drawing that was not coloured to the edge. When he turns his back one should be sorry, not shocked.
 **He stands** with his weight on one foot and the other shoe on its toe, among the headstones before the open grave, a lamp on the grass at his left.
@@ -61,11 +61,12 @@ Nobody else in the game talks of lettering, fanlights and dinner. He is never bi
 | **Stay here. I will come by and tell you what is lit.** | He is surprised, and glad. It does not get any warmer | he stays for good, reads the stones to the watchman, and asks whoever comes what is lit |
 | **She has a lamp lit for you. You can have my blood.** (a deed: `red_for_ward`) | He has said himself that he poured the bottle out. Offered it by a friend, with that lamp in the window, he takes it. He is warm; he can feel his shoes; he runs home | he got as far as the gate, heard his mother on the stairs, and was hungry. He came back here. He asks one to stand farther off |
 
-Curwen, as long as he wanted keeping up, “must have it red for three months” [cdw]. The careful reader is told by Charles that it has to be red and what he did with it.
+Curwen, as long as he wanted keeping up, “must have it red for three months” [cdw]. Charles says that it has to be red, that he has seen what one gets like on it, and that he poured it out: whoever offers him some all the same has been told.
 
 ## 6. What we filled in
 
 - That he was called up at all, by two men in robes with a book, and that they lost their place. That it could be done follows from what the tale says of ashes and from Willett's having burned him; the tale does not draw the line. The vault's guards are of their kind.
+- That nobody has told him of the stone his father is to have. He says that the open grave is his, and no more; Dr. Willett knows the rest.
 - That he is finished in front only. The tale has things called up “from imperfect salts” [cdw] which came out unfinished; it is not so gentle about it.
 - The lamp, and that his mother is at home. In the tale she was sent to Atlantic City and is told nothing.
 - That he called up one lady, to ask about a parlour (she is Eliza Tillinghast, `eliza`). In the tale he does call others; it does not say whom.

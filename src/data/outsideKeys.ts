@@ -11,6 +11,11 @@ export const LOOKED_AWAY = 'claim.away';
 /** Somebody has been told the truth of that night: from then on a sign mends the mind whole again (docs/OUTSIDENESS.md 7.2, 8). Nobody else asks. */
 export const CONFIDED = 'claim.told';
 
+/** The tall man has spoken with the investigator, once at the least (systems/tallMan.ts). */
+export const HE_SPOKE = 'he.spoke';
+/** One of the nine turnings of the silver key is known, by whose piece of it it is (data/turnings.ts; docs/OUTSIDENESS.md 9.3). */
+export const turningKey = (from: string): string => `turning:${from}`;
+
 /** An inquiry has been put to somebody. */
 export const askedKey = (who: string, inquiry: string): string => `asked:${who}.${inquiry}`;
 /** A question of theirs was answered, so. */
@@ -38,6 +43,9 @@ export const laidKey = (thing: string, spot: string): string => `laid:${thing}.$
 export const visitKey = (quest: string, spot: string): string => `visit:${quest}.${spot}`;
 /** A thing somebody says once, before another takes its place (data/npcs.ts `Topic.keeps`). */
 export const heardKey = (who: string, what: string): string => `heard:${who}.${what}`;
+/** Rounds of silver were blessed for the investigator, by somebody who would like to hear what they did (data/placePeople/iwanicki.ts); and one of silver has been fired since (systems/revolver.ts). */
+export const BLESSED = 'silver.blessed';
+export const BLESSED_FIRED = 'silver.fired';
 /** Something of theirs, with a use, given to whoever stood by them (data/asks/types.ts `Remark.token`; docs/OUTSIDENESS.md 8). */
 export const tokenKey = (who: string): string => `token:${who}`;
 /** A page somebody handed over (data/asks/types.ts `HandedPage`): it lies in the journal from then on (data/asks/pages.ts). */

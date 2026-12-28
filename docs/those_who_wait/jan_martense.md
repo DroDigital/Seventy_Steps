@@ -54,7 +54,7 @@ No word later than 1762. He never says *ghost*, and never a hard word of his peo
 
 ## 5. What there is to do, and to decide
 
-**To do:** tell him, if one was sent, what Gifford did (it is asked for by nobody, and he takes it in two halves). Fetch the first tile of his chimney from the rubble round the far side of the house: “scriptural tiles representing the prodigal son” [lf]. Six years long he had the last one by heart, where there is a feast. It is the first that he wants, where the young man rides away.
+**To do:** tell him what Gifford did (Munroe tells it to whomever he sends, and to whoever found Jan first and says so; Jan does not ask, and takes it in two halves). Fetch the first tile of his chimney from the rubble round the far side of the house: “scriptural tiles representing the prodigal son” [lf]. Six years long he had the last one by heart, where there is a feast. It is the first that he wants, where the young man rides away.
 
 **To decide:** what is cut under it. Three lines, and whichever it is can be read by everybody who comes by afterwards.
 

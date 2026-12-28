@@ -32,7 +32,7 @@ import { poiSite, poiSitesOf, type PoiSite } from '../src/world/poiSites';
 import { regionPlan, type RegionPlan } from '../src/world/regionPlan';
 import { standable } from '../src/world/terrain';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { regionAt } from '../src/world/worldMap';
+import { realmAt } from '../src/world/worldMap';
 import { goTo, run } from './worldHelpers';
 
 /**
@@ -40,7 +40,7 @@ import { goTo, run } from './worldHelpers';
  * name stands in this list the last two cases only say what is still missing; once every region has somebody they hold all of it.
  */
 const WAITING: readonly string[] = [
-  'innsmouth', 'vermont', 'mountains', 'pnakotus', 'kn_yan', 'dreamlands', 'rlyeh', 'yuggoth', 'beyond',
+  'mountains', 'pnakotus', 'kn_yan', 'dreamlands', 'rlyeh', 'yuggoth', 'beyond',
   'cloud_summit', 'black_wood', 'pale_lattice', 'piping_dark', 'spheres', 'court_centre',
 ];
 
@@ -99,7 +99,7 @@ describe('those who wait at the places of interest', () => {
       expect(personSpots(who.id), `${who.id}: a spot for each of their places`).toHaveLength(who.at.length);
     }
     for (const one of all) {
-      expect(regionAt(one.spot.x, one.spot.z)?.id, one.name).toBe(one.region);
+      expect(realmAt(one.spot.x, one.spot.z)?.id, one.name).toBe(one.region); // (as the game asks it: a slip runs out past the last of its land's ground)
       expect(metres(one.spot, one.site), `${one.name}: within its place`).toBeLessThan(one.site.r + 6);
       for (const other of all) if (other.who !== one.who) expect(metres(one.spot, other.spot), `${one.name} and ${other.name}`).toBeGreaterThan(0.6);
     }

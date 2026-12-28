@@ -156,14 +156,14 @@ describe('the quests of those who wait, and what an answer closes (2026-12-28)',
     }
   };
 
-  it('a talk does not close a stage while what they have asked, and the next stage waits for, is not answered; the answer closes both', () => {
+  it('a talk that ends in a question of theirs is had, though nobody has answered; the question is the next stage, and the answer closes it', () => {
     lent((g) => {
       startQuest(g, 'lent');
       say(g, 'wilmarth');
-      expect(stageOf(g, 'lent'), 'whoever leaves without a word has settled nothing').toBe(0);
+      expect(stageOf(g, 'lent'), 'the word with him has been had: he is not come upon twice').toBe(1);
       const back = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
       say(back, 'wilmarth');
-      expect(stageOf(back, 'lent')).toBe(0);
+      expect(stageOf(back, 'lent'), 'whoever leaves without a word has settled nothing').toBe(1);
       answer(back, 'wilmarth', openAsks(back, 'wilmarth').rows.find((r) => r.id === 'no')!);
       expect(isDone(back, 'lent')).toBe(true);
     });

@@ -47,11 +47,11 @@ Seen by a lantern on the counter. **He must be a gentleman first and a fish seco
 
 **When somebody comes** he gets off the stool. It takes three movements and he would rather one did not notice. He bows from the hump. Listening, he puts one glove in front of his mouth, as others do to cough. The scarf goes on breathing.
 
-**At the landing,** when he goes (Devil Reef Landing, where the beach begins, his back to the way in): he stands in full dress on the shingle, hat on, stick under his arm, taking off one glove a finger-pair at a time. In the shallows there are **heads, nine or ten**, wet, wide, all turned to him, and as one comes near a **long hand is lifted out of the water toward him** and held there. He does not move until one has spoken with him.
+**At the landing,** when he goes (Devil Reef Landing, at the head of the beach, some eighteen metres from the water's edge, his back to the way in, so that one sees the sea past him): he stands in full dress on the shingle, hat on, stick under his arm, taking off one glove a finger-pair at a time. In the shallows there are **heads, nine or ten**, wet, wide, all turned to him, and as one comes near a **long hand is lifted out of the water toward him** and held there. He does not move until one has spoken with him; spoken to once more, he sends one in out of the cold.
 Then he is gone, and from the landing, on the farthest rock under the green light, somebody stands who is still wearing a hat, and **waves**: a long slow wave, from the shoulder. There are others about him.
 Never seen: anybody going under. Never left behind: clothes, a hat, a pair of gloves, a stick.
 
-**She,** at the station: she sits and looks along the rails, hands folded on the trunk's handle. About once in twenty seconds she turns her wrist and looks at a small watch pinned to her coat, and puts it back. She does not turn round to whoever comes. She reads with the veil turned up over the hat, holding the paper to the lantern at arm's length.
+**She,** at the station: she sits and looks along the rails, hands folded on the trunk's handle. About once in twenty seconds she turns her wrist and looks at a small watch pinned to her coat, and puts it back. She sits at the end of the platform, past the last post of the canopy, facing along the rails. She does not turn round to whoever comes. She reads with the veil turned up over the hat, holding the paper to the lantern at arm's length.
 **At the refinery,** if she comes: she stands before him, reaches up and puts the gardenia straight. He holds still for it, and does not know what to do with his hands. She steps back, looks, and does it again.
 **At the landing, after the wine:** both side by side, looking at the water; his hand is under her elbow; hers hang.
 
@@ -60,8 +60,8 @@ What is heard: the wet page, the scarf, falls a good way off; at the station a w
 ## 4. How it talks
 
 **He:** courteous, amused, vain, tender where he thinks that it does not show. The counting-house: *send word, retire, clerks, gave out*. **No m, no b, no p, in any line of his, nor in what he mutters.** It must never look like a trick: no odd words, no gaps. Whoever notices has it to himself; whoever does not hears that the old gentleman is a little choice. He says *I retire*. Never “change”, never a word of the Order but *the clergy*.
-**She:** brisk, dry, short. Whatever it is, she has seen worse at a church supper. She calls him by his name, which nobody else has done for a long time.
-**Zadok** about them: his own speech from `data/npcs.ts`, thinned. He is ashamed of having waved back.
+**She:** brisk, dry, short. Whatever it is, she has seen worse at a church supper. She calls him by his name, which nobody else has done for a long time. After the wine her lips do not meet either: from then on she has no m, no b and no p, and what she mutters has none at any time.
+**Zadok** about them: his own speech from `data/npcs.ts`, thinned. He has seen him walk across the square to the landing, on foot, after ten years behind a curtain; and on the reef he has seen him wave, and is ashamed of having waved back.
 
 ## 5. What there is to do, and to decide
 
@@ -90,6 +90,6 @@ In every one of them the refinery's guard comes back no more.
 - **Never a drowning, never a man who does away with himself.** He is fetched, by his family, in good spirits; he says that he will wave, and he does. No folded clothes on a beach, no hat on the water.
 - Not a comic fish. He is funny; his looks are not the joke. No smacking, no gulping for laughs, no slipping on anything.
 - Nobody speaks of blood, breed or foreigners, for or against. Zadok's own words on that are left out.
-- Whoever changes a line of his checks it for m, b and p (no test knows of it). In German, French and Spanish the same three sounds are kept out, and *EMMELINE* stays.
+- Whoever changes a line of his, or of hers after the wine, checks it for m, b and p (no test knows of it). In German, French and Spanish the same three sounds are kept out, and *EMMELINE* stays.
 - She must not turn round at the station before she is spoken to, and one must not see her face through the veil.
 - The wine: he is ashamed, she trusts him, and one knows it. It is told in three sentences and no music.

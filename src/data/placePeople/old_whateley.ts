@@ -2,12 +2,13 @@
  * Old Wizard Whateley: who began The Dunwich Horror and died in his bed before it was done, among his neighbours' stones and within sight of his
  * own (docs/those_who_wait/old_whateley.md). The whippoorwills missed him, and keep time with his breath in case. He is wicked and sly, and
  * good company. He wants what Curtis owes him for a cow, and when he has it he owes the investigator, which he cannot bear: he offers what he
- * has left, the rest of the chant (the deed). Or he can be made to laugh, and then they have him. Or he can be told where his daughter is: then
+ * has left, the long chant (the deed). Or he can be made to laugh, and then they have him. Or he can be told where his daughter is: then
  * he goes and sits by her (lavinia.ts), and holds his breath so that her birds are quiet.
  */
 
+import { ASK_KEY } from '../asks/common';
 import { WEIGHT } from '../outside';
-import { heardKey, replyKey } from '../outsideKeys';
+import { heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -62,7 +63,7 @@ export const OLD_WHATELEY: PlacePerson = {
     [GOLD]: { poi: 'dunwich_whateley_barn', name: 'The Price of a Cow', found: 'A gold piece as broad as a watch, with a king on it. No bank would know him.' },
   },
   deeds: {
-    chant_learned: { weight: WEIGHT.wrong, about: ID, realm: 'dunwich', line: 'I let old Whateley teach me the rest of the chant.' },
+    chant_learned: { weight: WEIGHT.wrong, about: ID, realm: 'dunwich', line: 'I let old Whateley teach me the long chant.' },
   },
 
   leads: [
@@ -109,8 +110,10 @@ export const OLD_WHATELEY: PlacePerson = {
     { told: WENT, keeps: heardKey(ID, 'saving'), lines: ["[gruffly] I ain't talkin'. I'm savin' my breath."] },
     { told: [CHANT, heardKey(ID, 'goes_sour')], lines: ["[slyly] Ye been hummin' it. [pause] Dun't tell ME ye ain't."] },
     { told: CHANT, keeps: heardKey(ID, 'goes_sour'), lines: ["[cheerfully] Say it over, nights. It goes sour if ye dun't use it."] },
+    { when: [at(QUEST, 2)], told: heardKey(ID, 'bit_it'), lines: ["[irritably] I'm owin' ye yit, an' it ITCHES."] },
     {
       when: [at(QUEST, 2)],
+      keeps: heardKey(ID, 'bit_it'),
       lines: [
         seen('He bites it, looks at the mark of his teeth in it, and puts it away inside his coat.'),
         "[contentedly] Thar. Curtis an' me is square. [pause] [irritably] Naow it's ye I'm owin', an' I can't abide it.",
@@ -130,6 +133,16 @@ export const OLD_WHATELEY: PlacePerson = {
     inquiries: [
       { ...ask('the_view', 'What will you say to her?', '[gruffly] That I come up fer the view.'), told: WENT },
       ...[
+        {
+          ...ask(
+            'silver_key',
+            ASK_KEY,
+            "[slyly] A key? What ye want's the long chant, an' that's page seven hunderd an' fifty-one. [pause] But they's one thing the same fer both. Ye turn, an' ye hark fer the answer. [low voice] From the HILL, naow. Not aout o' the air.",
+          ),
+          first: true as const,
+          met: 'kuranes',
+          keeps: turningKey(ID),
+        },
         ask('other_way', 'Why does your stone face the other way?', "[huffily] It dun't. It's all the REST on 'em."),
         ask('cattle', 'What did you want with so many cattle?', '[pleasantly] Milk.'),
         {
@@ -148,25 +161,26 @@ export const OLD_WHATELEY: PlacePerson = {
         id: QUEST,
         when: [at(QUEST, 2)],
         asks: [
-          "[slyly] I got no more gold on me. But I c'n larn ye the rest o' the chant. I told Wilbur to git it aout o' that library, daown to Arkham. [curious] How'd he make aout?",
+          "[slyly] I wun't part with the same gold twicet. But I c'n larn ye the long chant, that opens up the gates to Yog-Sothoth. [confiding] My book hed that leaf gone. I've hed it off the hills sence, settin' here.",
+          "[curious] Wilbur was to git it aout o' the complete edition. How'd he make aout?",
           "[offhand] An' ye ain't seen my gal, I s'pose. Nowhar?",
         ],
         replies: [
           {
             id: 'the_chant',
-            say: 'Teach me the rest of the chant.',
+            say: 'Teach me the long chant.',
             deed: 'chant_learned',
             then: [
               "[delighted] I KNOWED it. [pause] Say it arter me. Dun't stop fer breath, whatever ye see.",
               seen('It is long. Toward the end I find that I know what comes next. When it is over the hill answers, once, low down, and all the birds have turned round to look at me.'),
-              '[fondly] Thar. Wilbur never had the ear fer it.',
+              "[contentedly] Thar. Naow I dun't owe ye nothin'.",
             ],
           },
           {
             id: 'no_card',
             say: 'They would not lend it to him. He had no library card.',
             then: [
-              "[wheezing] No CARD? [pause] [laughing] Nigh nine foot of him, an' sech a FATHER, an' they ast him fer his card!",
+              "[wheezing] No CARD? [pause] [laughing] Sech a FATHER as that boy's got, an' they ast him fer his card!",
               seen('He cannot get his breath back. The whole tree goes up at once and comes down round him, and they are laughing too, in time with him.'),
               "[laughing helplessly] Oh, drat ye. That's a GOOD un.",
             ],

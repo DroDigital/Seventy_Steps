@@ -4,8 +4,9 @@
  * He has Joseph Curwen's face, and shows his forehead before anything else. What he wants is to know which windows are lit.
  */
 
+import { ASK_KEY } from '../asks/common';
 import { WEIGHT } from '../outside';
-import { heardKey, replyKey } from '../outsideKeys';
+import { heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -15,6 +16,10 @@ const [ID, QUEST, QUESTION] = ['ward', 'a_year_from_now', 'what_would_you_do'];
 const said = (reply: string): string => replyKey(ID, QUESTION, reply);
 const [READ, LEFT, FED] = [said('words'), said('stay'), said('blood')];
 const HUNGRY = heardKey(ID, 'our_gate');
+/** What is lit has been told him: once. */
+const HANDED = heardKey(ID, 'whats_lit');
+/** Eliza Tillinghast has had her answer (eliza.ts), and no longer stands where he left her. */
+const ANSWERED = ['his', 'blank', 'ezra'].map((reply) => replyKey('eliza', 'the_slate', reply));
 
 const TALE: QuestDef = {
   title: 'A Year From Now',
@@ -75,7 +80,7 @@ export const WARD: PlacePerson = {
           marks: 'providence_catacombs',
           then: [
             "[wearily] Curwen is. [pause] There's a man been seen in the North Burial Ground, sitting in the Wards' corner. The watchman ran. I had him describe the man to me twice.",
-            "[uneasily] I buried something there in April, with a garden trowel. I can't go.",
+            "[uneasily] I buried something there in April, with a garden trowel. I told his father that there could be a stone in a year. [pause] I can't go.",
             "Look at his forehead before you do anything. If there's a pit over the right eye, you have your pistol. If there isn't, [gently] be kind to him.",
           ],
         },
@@ -103,7 +108,7 @@ export const WARD: PlacePerson = {
         {
           told: READ,
           lines: [
-            "[quietly] Did he say anything? [pause] I'd told his father that there could be a stone in a year. I've written to him again. He needn't wait.",
+            "[quietly] Did he say anything? [pause] I've written to his father again, about the stone. He needn't wait the year.",
           ],
         },
         {
@@ -123,8 +128,10 @@ export const WARD: PlacePerson = {
     },
   ],
 
-  topics: [
+  topics: [ // (`just`: at the same meeting, when nothing can have happened yet)
+    { told: READ, lines: [seen('There is nobody here now. The lantern is still burning.')] },
     { told: [FED, HUNGRY], lines: ['[politely] Not so near, please. [pause] Is the lamp still in the window?'] },
+    { just: true, told: FED, lines: ["[eagerly] By Olney Street, I think. One comes on the house from the back."] },
     {
       told: FED,
       keeps: HUNGRY,
@@ -133,10 +140,13 @@ export const WARD: PlacePerson = {
         '[very quietly] So I came back here. [pause] Would you stand a little farther off?',
       ],
     },
+    { just: true, told: LEFT, lines: ["[pleased] Do look. This one has wings on it. [pause] It's very like my aunt."] },
     { told: LEFT, lines: ["[eagerly] You did come. What's lit?", seen('I tell him. He shuts his eyes to hear it better.')] },
     { when: [at(QUEST, 1)], lines: ["[hopefully] The Ladd Observatory. You'll have to tip the glass down. People will keep pointing it at the sky."] },
+    { when: [at(QUEST, 2)], told: HANDED, lines: ["[politely] I haven't gone anywhere."] },
     {
       when: [at(QUEST, 2)],
+      keeps: HANDED,
       lines: [
         seen('I tell him: the steeple, the river, the panes coming on up the hill. He has the name of every street before I come to it. Then I tell him about the lamp.'),
         "[very quietly] At the top? At the back? [pause] That's Mother. I never could remember my key.",
@@ -145,7 +155,7 @@ export const WARD: PlacePerson = {
     ...asks(QUEST, [
       '[quickly] I know who I look like. [pause] Here.',
       seen('He pushes the hair up off his forehead, and holds it there. There is nothing on it but a little dust.'),
-      "[relieved] Thank you. The watchman didn't stop to look. [politely] Charles Ward. The open one is mine. There's to be a stone in a year.",
+      "[relieved] Thank you. The watchman didn't stop to look. [politely] Charles Ward. The open one is mine.",
       "[apologetic] I'm only finished in front. The gentlemen who were doing it lost their place.",
       '[shyly] Might I ask you something? I had the top room at the back, in Prospect Street. You could see the whole town light up, a window at a time.',
       "I can't very well ring the bell. [pause] Not with this on.",
@@ -156,22 +166,29 @@ export const WARD: PlacePerson = {
   asks: {
     inquiries: [
       { ...ask('he_is_down', 'Joseph Curwen is down.', '[slowly] Oh. Good. [pause] He was so cold, the night I got him up. I lent him my dressing gown. [quietly] I was so PLEASED.'), slain: 'joseph_curwen', first: true as const },
-      { ...ask('spoons', 'What does Curwen not like?', "[promptly] Silver. He sold our spoons, and wore gloves to do it. And he can't bear to be interrupted."), alive: 'joseph_curwen' },
+      {
+        ...ask(
+          'silver_key', ASK_KEY,
+          "[shyly] There's a clavicle in one of Curwen's letters. It only means a little key. It wasn't for a lock. It was for fetching somebody, and I'm afraid that was me. [pause] But he does say how it's done. One says the verse, and one says it three times.",
+        ),
+        first: true as const, met: 'kuranes', keeps: turningKey(ID),
+      },
+      { ...ask('spoons', 'What does Curwen not like?', "[promptly] Silver. He sold our spoons, and wore gloves to do it. And he can't bear to be interrupted."), alive: 'joseph_curwen', met: 'willett' },
       ask('the_face', 'How did you come by that face?', '[ruefully] It was on a wall in Olney Court, under the paint. I had it cleaned, and there I was. Father bought it for me. Mother said to burn it.'),
-      ask(
+      { ...ask(
         'the_lady', 'Did you call up anybody else?',
         "[ashamed] One lady. I only wanted to know what colour the parlour was. She asked me whether her husband was dead, and I said I'd look it up.",
         "She's out at Pawtuxet still, where the salt stops. [quietly] She won't go in. She was never invited, she says.",
-      ),
+      ), met: 'willett', untold: [FED, READ, ...ANSWERED] },
       ask('walks', 'Where did you like to walk?', "[lighting up] Oh, down Jenckes Street. Sideways, it's that steep. Then home by Benefit Street with a crick in my neck. It was the fanlights. I was late for dinner for ten years."),
-    ].map((q) => ({ ...q, untold: FED })),
+    ].map((q) => ({ untold: [FED, READ], ...q })),
     questions: [
       {
         id: QUESTION,
         when: [at(QUEST, 2)],
         asks: [
           "[pause] I can't go home, can I. There are words that put one back. It's like being sent up to bed.",
-          "[uneasily] They had a bottle with them, for the rest of me. It has to be red. I poured it out on the grass. [pause] What would YOU do?",
+          "[uneasily] They had a bottle with them, for the rest of me. It has to be red. I've seen what one gets like on it. [pause] I poured it out on the grass. What would YOU do?",
         ],
         leave: 'I will come back and tell you.',
         replies: [

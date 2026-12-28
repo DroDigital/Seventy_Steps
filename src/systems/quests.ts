@@ -127,15 +127,11 @@ function follow(g: Game, id: string): void {
 }
 
 /**
- * Whether the word with `npc` leaves the open stage of `id` as it is: they have asked something that the next stage waits for, and it is not
- * answered yet. Whoever leaves the list without a word has settled nothing (2026-12-28), and their answer closes both.
+ * Whether the word with `npc` leaves the open stage of `id` as it is: an answer to what they are asking now is that word itself (`settled`), and
+ * whoever leaves the list without one has settled nothing (2026-12-28). A question that is a stage of its own (a goal `answer`) is no such thing:
+ * the word before it has been had, and nobody hears twice how they are come upon.
  */
-function owed(g: Game, id: string, npc: string): boolean {
-  const open = openQuestion(g, npc);
-  if (open?.replies.some((r) => r.closes === id || r.passes === id)) return true; // (or the word itself is what they ask for: `settled`)
-  const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
-  return next?.kind === 'answer' && next.npc === npc && open?.id === next.question;
-}
+const owed = (g: Game, id: string, npc: string): boolean => !!openQuestion(g, npc)?.replies.some((r) => r.closes === id || r.passes === id);
 
 /**
  * Someone has asked quest `id` of the investigator (npcs.ts): it begins, and if its first stage is a word with the same person, the word has
@@ -188,6 +184,17 @@ function* openGoals(g: Game): Generator<[string, Goal]> {
   }
 }
 
+/** The one whose word, or whose question, the stage after the open one of `id` waits for. */
+function nextWith(g: Game, id: string): { npc: string; asks: boolean } | null {
+  const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
+  return next?.kind === 'talk' || next?.kind === 'answer' ? { npc: next.npc, asks: next.kind === 'answer' } : null;
+}
+
+/** A word with `npc` begins (npcs.ts `talk`): what the world has met already, and what they are to be told of, is known from its first line, and not half a second into it. */
+export function caughtUp(g: Game, npc: string): void {
+  for (const [id, goal] of [...openGoals(g)]) if (nextWith(g, id)?.npc === npc && met(g, id, goal)) advance(g, id);
+}
+
 /** Speaking with `npc`: talks with them close their stages, and gifts they ask for are handed over. `leaves`: the quest this was not the word for (data/npcs.ts). */
 export function talked(g: Game, npc: string, leaves?: string): void {
   for (const [id, goal] of [...openGoals(g)]) {
@@ -209,10 +216,6 @@ const toldOf = (told: ReadonlySet<string>, begins: string): boolean => [...told]
 
 /** An answer was given to `npc` (answers.ts): the stages waiting for one close at once, so that what can be said next is asked of the quest as it stands. */
 export function answered(g: Game, npc: string): void {
-  for (const [id, goal] of [...openGoals(g)]) { // (a word that waited for this very answer: `owed`)
-    const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
-    if (goal.kind === 'talk' && goal.npc === npc && next?.kind === 'answer' && next.npc === npc && met(g, id, next)) advance(g, id);
-  }
   for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'answer' && goal.npc === npc && met(g, id, goal)) advance(g, id);
 }
 
@@ -261,9 +264,12 @@ export function questSystem(g: Game): void {
     g.overworld.quests.set(id, first);
     g.events.emit('QuestChanged', { id, title: q.title, stage: first, done: false });
   }
+  const speaker = g.sheltered && g.player.listening !== null ? g.ecs.c.npc.get(g.player.listening) : undefined; // (while a talk is open)
   for (const [id, goal] of [...openGoals(g)]) {
     if (goal.kind === 'visit') visitSystem(g, id, goal);
-    if (met(g, id, goal)) advance(g, id);
+    const next = nextWith(g, id);
+    const waits = !!speaker && !!next?.asks && next.npc === speaker; // (they have only now asked for what is in one's pocket: what comes of it is the next word with them, and is not put as a question before it was handed over)
+    if (!waits && met(g, id, goal)) advance(g, id);
     if (QUESTS[id].lenient) settle(g, id);
   }
   for (const [id, q] of Object.entries(QUESTS)) {

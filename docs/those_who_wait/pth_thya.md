@@ -48,7 +48,7 @@ What is heard: water against wood; the hornpipe, before one sees her; a slow bre
 
 ## 4. How it talks
 
-A dowager receiving at home. English of 1846, from one man, a sea-captain, spoken ever since only to herself: full, gracious sentences, the calls and suppers and connexions of good society; and in the same tone torpedoes, and what fell on a cousin. She says *Captain Marsh* to strangers. She counts in tides. The tale: their “croaking, baying voices, clearly used for articulate speech, held all the dark shades of expression which their staring faces lacked” [soi].
+A dowager receiving at home. English of 1846, from one man, a sea-captain, spoken ever since only to herself: full, gracious sentences, the calls and suppers and connexions of good society; and in the same tone torpedoes, and dinner at Mother Hydra's. She says *Captain Marsh* to strangers. She counts in tides. The tale: their “croaking, baying voices, clearly used for articulate speech, held all the dark shades of expression which their staring faces lacked” [soi].
 **What is funny is that she means it.** She never makes a joke and never hears one.
 Zadok is ashamed before her, and flattered.
 
@@ -60,7 +60,7 @@ Zadok is ashamed before her, and flattered.
 
 | What is said | What she says | Afterwards |
 |---|---|---|
-| **Here it is.** | *Toledo. Is that deep?* She will call, at night, and only for a little, at first | she has called. He screamed. Then he asked to see the garden. She hums off the slip, very pleased, and Zadok does not like it. (In the tale the dreams begin, and “awake with a kind of exaltation instead of terror” [soi] is how they end) |
+| **Here it is.** | *Toledo. Is that deep?* She will call, at night, and only for a little, at first; she considers which crown | she has called. He screamed. Then he asked to see the garden. She hums off the slip, very pleased, and Zadok does not like it. (In the tale the dreams begin, and “awake with a kind of exaltation instead of terror” [soi] is how they end) |
 | **The page was torn out.** | It is sticking out of one's coat. She bids one keep it: the Captain lied to her with just that face. He will find his own way down; she can wait | she goes home, and the slip is empty. A student has his winter. Zadok had got used to her |
 
 Neither is a deed of the Tall Man's path. The one is kind to her, the other to him, and she thinks no worse of either.
@@ -81,5 +81,6 @@ Zadok has his say before one decides: he told the young man to run.
 - The young man's name is never told: not on the leaf, not by her, not in the book. The tale keeps it back.
 - She does not lure, and she is not pitiable. No sirens, no sighs.
 - Nothing about blood or kind, by her or by Zadok.
-- Her fear of the star stones is real: she is stiff for one sentence, and polite.
+- Her fear of the old signs is real (the tale: “the palaeogean magic of the forgotten Old Ones might sometimes check them” [soi]): she is stiff for one sentence, and polite. The investigator rests beside such signs.
+- Barnabas Marsh is the Captain's grandson by the first wife, and her neighbour now, if he went home (`barnabas`): asked after him, she says that he came down in his hat.
 - She must never be drawn whole, nor stand on the beach.

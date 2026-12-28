@@ -135,7 +135,7 @@ export const FR_DOCUMENTSMORE: StoryTable = {
   "On Gates, and the One Who Is a Gate": {
     "On Gates, and the One Who Is a Gate": "Des portes, et de Celui qui est une porte",
     "Copied from a suppressed page of the Necronomicon, beside a diagram of interlocking iridescent spheres:": "Recopié d'une page interdite du Necronomicon, à côté d'un schéma de sphères irisées imbriquées :",
-    "“The Old Ones were, the Old Ones are, and the Old Ones shall be. Not in the spaces we know, but between them, They walk serene and primal, undimensioned and to us unseen. Yog-Sothoth knows the gate.”": "« Les Grands Anciens furent, les Grands Anciens sont, et les Grands Anciens seront. Non dans les espaces que nous connaissons, mais entre eux, Ils marchent, sereins et primordiaux, sans dimension et pour nous invisibles. Yog-Sothoth connaît la porte. »",
+    "“The Old Ones were, the Old Ones are, and the Old Ones shall be. Not in the spaces we know, but between them, They walk serene and primal, undimensioned and to us unseen. Yog-Sothoth knows the gate.”": "« Les Grands Anciens furent, les Grands Anciens sont, et les Grands Anciens seront. Non dans les espaces que nous connaissons, mais entre eux, Ils marchent, sereins et primordiaux, indimensionnés et pour nous invisibles. Yog-Sothoth connaît la porte. »",
   },
   "A Dreamer’s Note on the Court": {
     "A Dreamer’s Note on the Court": "La Note d'un rêveur sur la Cour",

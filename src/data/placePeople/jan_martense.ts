@@ -13,7 +13,8 @@ import type { PlacePerson } from './types';
 
 const [ID, QUEST, TILE] = ['jan_martense', 'gone_for_a_soldier', 'first_tile'];
 const [TRUTH, ALBANY, THEIRS] = [replyKey(ID, QUEST, 'by_his_brothers'), replyKey(ID, QUEST, 'to_albany'), replyKey(ID, QUEST, 'by_lightning')];
-const NEWS = askedKey('munroe', 'got_wrong'); // that Gifford came: known only to one whom Munroe sent
+const SENT = askedKey('munroe', 'got_wrong');
+const NEWS = heardKey('munroe', 'gifford_came'); // that a friend came for him: Munroe tells whomever he sends, and whoever found Jan first
 
 const TALE: QuestDef = {
   title: 'Gone for a Soldier',
@@ -67,6 +68,7 @@ export const JAN_MARTENSE: PlacePerson = {
           when: [at('the_window', 'done'), at(QUEST, 'unstarted')],
           starts: QUEST,
           marks: 'vermont_martense',
+          keeps: NEWS,
           then: [
             "[ruefully] One. Jan Martense. He went for a soldier, and he came home, and his brothers beat his head in. The whole county has called it HIS ghost ever since. I had it written that way.",
             "[low voice] He had a friend in Albany who got no more letters. Gifford. He rode up the September after, and they told him it was lightning. [pause] In a week he was back, with a spade. I've read his diary.",
@@ -84,8 +86,21 @@ export const JAN_MARTENSE: PlacePerson = {
           id: `met_him_${stage}`,
           say: 'I have met Jan Martense.',
           when: [at('the_window', 'done'), at(QUEST, stage)],
+          told: SENT,
           then: ['[eagerly] Did you tell him about the spade?'],
         })),
+        {
+          id: 'tell_him',
+          say: 'I have met Jan Martense.',
+          when: [at('the_window', 'done')],
+          met: ID,
+          untold: [SENT, ALBANY], // (found first, and not gone yet: the news can still be brought him)
+          keeps: NEWS,
+          then: [
+            '[eagerly] Then tell him that Gifford came. His friend, from Albany. They said it was lightning, and in a week he was back, with a spade.',
+            '[ruefully] I had it printed that the ghost was HIS. [pause] The paper regrets the error.',
+          ],
+        },
       ],
       after: [
         { told: TRUTH, lines: ['[soberly] Killed by his brothers. A hundred and sixty years we had it wrong, and it takes four words.'] },
@@ -101,8 +116,10 @@ export const JAN_MARTENSE: PlacePerson = {
     { told: TRUTH, keeps: heardKey(ID, 'an_egg'), lines: ['[at ease] A woman came by with baskets, and stopped, and read it through. She left me an EGG.'] },
     { told: [THEIRS, heardKey(ID, 'stubborn')], lines: ["[pleasantly] They have laid a place for me. There's soup."] },
     { told: THEIRS, keeps: heardKey(ID, 'stubborn'), lines: ["[wondering] It thundered, a while ago. It's a FINE thing, once one leaves off being stubborn."] },
+    { when: [at(QUEST, 2)], told: heardKey(ID, 'got_up'), lines: [seen('He has stood the tile against the half stone, where the lamp falls on it.')] },
     {
       when: [at(QUEST, 2)],
+      keeps: heardKey(ID, 'got_up'),
       lines: [
         seen('He turns it to the lamp. A young man on a horse, with a feather in his hat. The house behind him is very small.'),
         seen('It thunders, out of a clear sky. Under the ground, all together, a great many things stand up. He goes on looking at the tile.'),

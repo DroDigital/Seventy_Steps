@@ -59,6 +59,7 @@ export interface Company extends Speaker {
   hail?: string; // what they are called until they have been spoken with
   light?: PlacePerson['light'];
   mutters?: readonly string[];
+  hush?: Cond; // from then on they mutter no more
   design?: VoiceBrief;
 }
 

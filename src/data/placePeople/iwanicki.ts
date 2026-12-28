@@ -4,7 +4,7 @@
  * would finish, and he asks what he is to bless from now on. In the demo as in the whole game: nothing here is of another land.
  */
 
-import { askedKey, heardKey, replyKey } from '../outsideKeys';
+import { askedKey, BLESSED, BLESSED_FIRED, heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -49,6 +49,12 @@ const COME_UPON: readonly string[] = [
 const FETCH_IT: readonly string[] = [
   "[dryly] Joe Mazurewicz tells me that it worked. I asked him what it DID, and he looked into his hat.",
   "[firmly] I should like to have it back. He thinks the rats took it, to the old ruin where the small one kept his goods. I will accept it in any condition.",
+];
+
+/** His last words on either answer; and what he says again to whoever speaks to him at once. */
+const [TELL_ME, IN_THE_WALL] = [
+  "[firmly] And kindly tell me what they did. I mean this.",
+  "[quietly] Now nobody has to carry it. Sit down, if you are tired. They will not come out, I think.",
 ];
 
 export const IWANICKI: PlacePerson = {
@@ -119,6 +125,8 @@ export const IWANICKI: PlacePerson = {
   ],
 
   topics: [
+    { just: true, told: WALL, lines: [IN_THE_WALL] }, // (at once: nobody can have slept there yet)
+    { just: true, told: BULLETS, untold: askedKey(ID, 'used_one'), lines: [TELL_ME] }, // (nor can they have done anything)
     { told: [BULLETS, askedKey(ID, 'used_one')], lines: ["[evenly] Good evening. There are five that I have not heard of."] },
     { told: BULLETS, lines: ["[evenly] Good evening. Six rounds went out with you, and I have had no letter. Kindly tell me what they did."] },
     { told: WALL, lines: ["[warmly] Good evening. Sit down, there is room by the wall. [quietly] Three people have slept here."] },
@@ -146,7 +154,7 @@ export const IWANICKI: PlacePerson = {
       { ...ask('was_it_the_cross', 'Do you believe that it was the cross?', "[slowly] I believe that it was my words, and Joe's five cents. The proportion I cannot tell you."), when: [at(QUEST, 'done')], first: true },
       {
         ...ask('used_one', 'I have used one of your bullets.', "[quickly] Were you hurt? [pause] Good. Now tell me slowly.", seen('I tell him. He writes it down in the back of his book of letters, and reads it over to me.')),
-        told: BULLETS, once: true,
+        told: [BULLETS, BLESSED_FIRED], once: true,
       },
       ask('why_alone', 'Why do you build it alone?', "[dryly] The parish has paid for the bricks. The masons saw a light in that window, and they went home. [evenly] A hundred bricks a night. I have made the calculation. Nine years."),
       { ...ask('what_walks_inside', 'What is it that walks in the nave?', "[evenly] One of them is only mist, and a blow is wasted on it. But it cannot bear a light, and it does not like silver."), untold: WALL },
@@ -165,10 +173,11 @@ export const IWANICKI: PlacePerson = {
             id: 'bullets',
             say: 'Bless the bullets. They have to get home.',
             gives: { silver: 6 },
+            keeps: BLESSED,
             then: [
               "[heavily] Yes. They do. But slowly, this time.",
               seen('He picks the grey hairs out of the chain, knots it, and puts the cross on under his collar. Then he says the words over every round by itself. It takes most of an hour. He gives me six.'),
-              "[firmly] And kindly tell me what they did. I mean this.",
+              TELL_ME,
             ],
           },
           {
@@ -178,7 +187,7 @@ export const IWANICKI: PlacePerson = {
             then: [
               "[slowly] Yes. Here, beside the door, where a hand can reach it.",
               seen('He sets it in the wet mortar, closes four bricks over it, and says the words. It takes a long time. In the nave something that was scratching leaves off.'),
-              "[quietly] Now nobody has to carry it. Sit down, if you are tired. They will not come in, I think.",
+              IN_THE_WALL,
             ],
           },
         ],

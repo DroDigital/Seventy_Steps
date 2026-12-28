@@ -9,6 +9,7 @@
  * Data only.
  */
 
+import type { EndingId } from '../endings';
 import type { QuestGift } from '../quests';
 import type { Topic, When } from '../npcs';
 
@@ -27,11 +28,15 @@ export interface Cond {
   untold?: Ids; // none of these
   met?: Ids; // people spoken with before
   unmet?: Ids; // not one of these yet
-  again?: true; // (of what somebody can be asked, or asks) not at the meeting at which one first met them (systems/meetings.ts)
+  again?: true; // (of what somebody says, asks or can be asked) not at the meeting at which one first met them (systems/meetings.ts)
+  just?: boolean; // (likewise) only while it is still the meeting at which something was last decided, handed over or told between the two (true), or at any other (false): what somebody says at once of a thing that was only now done, and what there has to have been time for
   claimed?: boolean; // the thing in the night sky has been seen (true), or not yet (false)
   from?: Stage; // this far along at least
   upto?: Stage; // and no farther than this
   has?: 'laudanum'; // the investigator carries some
+  helped?: true; // (of what somebody says or can be asked) only to one who has been of use to them: a favour of theirs is done, or they were stood by, and nothing that was done to them still stands (docs/OUTSIDENESS.md 9.2)
+  free?: boolean; // no step on the tall man's path stands (true), or one does (false)
+  whole?: boolean; // one of the three ways out of the dream has all it wants (true), or none has yet (false) (docs/OUTSIDENESS.md 9.5)
 }
 
 /** What somebody hands over instead of speaking: it opens like any page of the game, and lies in the journal afterwards. */
@@ -54,6 +59,7 @@ export interface Inquiry extends Cond {
   turn?: string; // it takes back this deed (data/deeds.ts), done to them or before their eyes: "I told you there was nothing. That was not true." It stands on the list while the deed stands, above everything else, is held like an answer, and is gone afterwards
   stood?: true; // (of one that turns) they were stood by, all the same
   gives?: QuestGift; // (of one that turns) and this is had for it: what was withheld when the thing they waited for was kept
+  tells?: 'ways'; // after `then`: what is still wanting for the way out one is on (Carter's sentences: data/roads.ts)
 }
 
 /** One of the answers to what they have asked. */
@@ -73,6 +79,7 @@ export interface Reply extends Cond {
   costs?: { echoes?: number; laudanum?: number; doses?: number; mind?: number }; // or given
   starts?: string; // it begins this quest
   step?: 1 | 2 | 3; // one of the three steps of the path: the tall man's alone
+  leads?: EndingId; // this is the way out one means to take: it is followed from now on, and after `then` stands what is still wanting for it (data/roads.ts). It binds nobody
 }
 
 /** Something they ask of the investigator. It stays open until it is answered: leaving is no answer. */

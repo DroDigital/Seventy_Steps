@@ -63,22 +63,21 @@ She says *my boys*, *my other one*. Never an evil word of either, of Mamie, or o
 
 | The answer | What happens | Afterwards |
 |---|---|---|
-| **No.** | “It's only that I'd ha' come”: she has stood here so as to come when she was called. She puts her arms down | she sits, for the first time since Wilbur learned to walk. One small bird is left, and she lets it holler. Mamie sleeps without a pillow over her head |
+| **No.** | “It's only that I'd ha' come”: she has stood here so as to come when she was called. She puts her arms down | she sits, for the first time since Wilbur learned to walk. One small bird is left, and she lets it holler. Mamie has taken the pillow off her head, and cannot sleep for the quiet |
 | **He called out, at the end, for his father** (only if the Dunwich Horror is down) | *He could TALK?* She is proud, and then it is the same as above | as above |
 | **Yes, both of them.** | she knew it. She had better stay where they can find her | she is happy, and she listens. She will be listening whenever one comes by. The birds go on. Mamie heard her sing |
 
 Neither is a deed of the Tall Man's path, neither is marked, and both are paid the same.
 
-**Her father** (`old_whateley`), if somebody tells him where she is, is found sitting a little way off from her, and has brought her good shoes. If somebody has made him laugh instead, most of her birds went off that night to the other hill.
+**Her father** (`old_whateley`), if somebody tells him where she is, is found sitting a little way off from her, and has brought her good shoes.
 
 ## 6. What we filled in
 
 - That the birds have her. The tale lays it out and leaves it.
 - That she cannot hear for them, and that they can be put out of their count. In the tale they time themselves to one who is dying.
 - That she held her arms so. The tale has her on the hills with Wilbur in them [dh].
-- That she sang to the other one through the floor, and once felt of his face in the dark. (That it was her own face is the tale's: “that face with the red eyes an’ crinkly albino hair” [dh].)
+- That she sang to the other one up through the floor, and once felt of his head in the dark. (That he had her hair is the tale's: “that face with the red eyes an’ crinkly albino hair” [dh].)
 - The apron, the hens, the good shoes, the thunder at the wedding. (Her father's word at the store: “ye wouldn’t ast no better church weddin’ nor her’n” [dh].)
-- That she sang to him up through the floor. (That the powder does not hold for long is the tale's, and the game's.)
 
 ## 7. What must not go wrong
 

@@ -14,6 +14,8 @@ const [ID, QUEST, QUESTION, LEAD, FARM] = ['eliza', 'wholly_past_doubting', 'the
 const said = (reply: string): string => replyKey(ID, QUESTION, reply);
 const [HIS, BLANK, EZRAS] = [said('his'), said('blank'), said('ezra')];
 const [INDOORS, TOGETHER, GIVEN_AWAY, WEEDEN_MET] = [heardKey(ID, 'the_stair'), heardKey(ID, 'stand_up'), heardKey('weeden', 'supper'), heardKey('weeden', 'his_name')];
+/** The lid has been read: once. */
+const HANDED = heardKey(ID, 'his_hand');
 
 const TALE: QuestDef = {
   title: 'Wholly Past Doubting',
@@ -56,14 +58,15 @@ const WEEDEN: Company = {
       lines: [
         '[low] Put out that light. [pause] Nineteen in since Tuesday. Four out, and two of those walked wrong.',
         "[flatly] Weeden. I watched this farm seven years, and Curwen had me up out of my grave to tell me I'd wasted them. He broke my stone to do it.",
-        "Is she still there, in the black? [pause] Don't tell her who it is. She's twenty-six. [quietly] I went on, and got old.",
+        "Is she still there, in the black? [pause] Don't tell her who it is. She's twenty-seven again. [quietly] I'm eighty-four.",
       ],
     },
   ],
-  mutters: ['[under his breath] Nineteen in. Four out.', '[low] One box of lead, cut up. To the Arcade, on a handcart. Four dollars.', seen('He is counting something on his fingers. He does not take his eyes off the house.')],
+  hush: { told: EZRAS }, // (he has somebody to tell it to)
+  mutters: ['[under his breath] Nineteen in. Four out.', '[low] One box of lead, cut up. To the Arcade, on a handcart. Six dollars.', seen('He is counting something on his fingers. He does not take his eyes off the house.')],
   design: {
     voice: "A hale old man of eighty-four, once a ship's mate out of a New England port, born in 1740. Low, dry, weathered baritone with grain in it, kept down almost to a whisper as if somebody might hear. Plain old Yankee seaman's speech, hard r's, clipped and exact, like a man reading from a log. Patient, stubborn, mild underneath. Very close to the microphone, in the open air, no echo.",
-    sample: "Put out that light. Nineteen in since Tuesday. Four out, and two of those walked wrong. Is she still there, in the black? Don't tell her who it is. She's twenty-six. I went on, and got old.",
+    sample: "Put out that light. Nineteen in since Tuesday. Four out, and two of those walked wrong. Is she still there, in the black? Don't tell her who it is. She's twenty-seven again. I'm eighty-four. Curwen had me up out of my grave to tell me I'd wasted my time.",
   },
 };
 
@@ -138,14 +141,19 @@ export const ELIZA: PlacePerson = {
     },
   ],
 
-  topics: [
+  topics: [ // (`just`: at the same meeting; true where she stood and where she goes, for she goes as soon as nobody looks)
+    { told: BLANK, lines: ["[drawing up her hood] I suppose that they have left Power's Lane where it was."] },
     { told: [HIS, INDOORS], lines: ['[busy] I am as far as the well. Do keep off the part I have done.'] },
+    { just: true, told: HIS, lines: ['[briskly] I have not the least idea where he kept the lamps.'] },
     { told: HIS, keeps: INDOORS, lines: ['[out of breath] Mind the stair, it is not railed. All those nights out here, and I do not believe he once swept.'] },
     { told: [EZRAS, TOGETHER], lines: ['[contentedly] We have come to the winter of 1768. He has all the dates.'] },
+    { just: true, told: EZRAS, lines: ['[quietly] He stands just as he did. [pause] I ought to have known that back.'] },
     { told: EZRAS, keeps: TOGETHER, lines: ['[amused] He thinks he is too old to be seen with me. I have told him to stand up straight.'] },
     { when: [at(QUEST, 1)], lines: ['[politely] The Arcade has it, that old person says. He is very exact.'] },
+    { when: [at(QUEST, 2)], told: HANDED, lines: [seen('She has laid the lead in the grass, with the writing down.')] },
     {
       when: [at(QUEST, 2)],
+      keeps: HANDED,
       lines: [
         seen('She takes it by the edges and tilts it to the lantern, as one reads a bill.'),
         '[reading slowly] Made ready, January, 1763. For my heir. [pause] We were married in March. He had not yet spoken to my father.',
@@ -164,9 +172,19 @@ export const ELIZA: PlacePerson = {
 
   asks: {
     inquiries: [
-      { ...ask('mr_ward', 'I have met Charles Ward.', "[kindly] I opened my eyes, and it was my husband's face, and it was BLUSHING. He wished to know the colour of my parlour. Green."), met: 'ward' },
+      { ...ask(
+        'he_is_dead', 'Your husband is dead. I saw to it myself.',
+        '[composed] Thank you. I have been told so once before. [pause] Did you SEE him?',
+        seen('I tell her what there was to see: some bluish dust, on a stone floor.'),
+        '[evenly] Dust. [pause] And I kept that house so clean.',
+      ), slain: 'joseph_curwen', first: true as const },
+      { ...ask(
+        'mr_ward', 'I have met Charles Ward.',
+        "[kindly] I opened my eyes, and it was my husband's face, and it was BLUSHING. He wished to know the colour of my parlour. Green.",
+        '[softly] He had a lock of my hair, out of a brooch. My Ann was seven when I cut it. [pause] He tells me whom she married.',
+      ), met: 'ward' },
       ask('husband', 'What sort of husband was he?', '[exactly] Attentive. He never raised his voice. He came home at four with clay on his shoes. [pause] I thought that it was the shipping.'),
-      ask('friends', 'Did he have friends?', 'Mr. Orne, of Salem, and Mr. Hutchinson. [dryly] They praised my table, and ate with their fingers. They would not touch the silver.'),
+      ask('friends', 'Did he have friends?', 'Mr. Orne, of Salem. [dryly] He praised my table, and ate with his fingers. He would not touch the silver. There was a Mr. Hutchinson, who only wrote.'),
       ask('sampler', 'Is there anything of yours left in the town?', '[pleased] My sampler. I was nine. It is kept behind glass, and people come to look at it. [confiding] One of the birds is upside down.'),
     ],
     questions: [
@@ -209,8 +227,9 @@ export const ELIZA: PlacePerson = {
   },
 
   mutters: ['[politely] Do stay on the grass, please.', '[to herself] Nobody can say that I was not patient.', seen('Her shoes are exactly at the edge of the salt.')],
+  hush: { when: [at(QUEST, 'done')] },
   design: {
-    voice: "A gentlewoman of twenty-six from a good house in colonial New England, in 1771. Clear, low, level alto, formal and well schooled, nearer to the English of England than to modern American, every consonant finished. Composed and exact, dry humour held well back, warmth showing only when she forgets herself. Unhurried. Close to the microphone, in the open air. Never tearful, never grand.",
+    voice: "A gentlewoman of twenty-seven from a good house in colonial New England, in 1772. Clear, low, level alto, formal and well schooled, nearer to the English of England than to modern American, every consonant finished. Composed and exact, dry humour held well back, warmth showing only when she forgets herself. Unhurried. Close to the microphone, in the open air. Never tearful, never grand.",
     sample: "Good evening. You will forgive my not asking you in. It is my husband's house, and he never asked me. He was never unkind to me. He used to write out my market list for me. I thought it so considerate.",
   },
 };

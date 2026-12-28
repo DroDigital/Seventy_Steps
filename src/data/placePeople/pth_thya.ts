@@ -4,7 +4,7 @@
  * of a window. She would like to call on him, and nobody thought to ask his name. His name is never told here either: the tale keeps it back.
  */
 
-import { heardKey, replyKey } from '../outsideKeys';
+import { heardKey, laidKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -100,8 +100,10 @@ export const PTH_THYA: PlacePerson = {
     },
   ],
 
-  topics: [
+  topics: [ // (`just`: at the same meeting, before she can have called on anybody)
+    { told: TORN, lines: ['[graciously] Good night. Do keep your feet dry. I believe that your people take cold.'] },
     { told: [GIVEN, CALLED], lines: ['[contentedly] He has asked to see the garden.'] },
+    { just: true, told: GIVEN, lines: ['[considering] The smaller crown, I think. One does not want to alarm him.'] },
     { told: GIVEN, keeps: CALLED, lines: ["[pleased] I called on him. He was asleep, and he screamed the house down. [fondly] Those are the Captain's lungs."] },
     { when: [at(QUEST, 1)], lines: ["[confidingly] The book is on the night clerk's desk. He is a Gilman. They never had any neck."] },
     { when: [at(QUEST, 2)], lines: ['[eagerly] You have been in the Gilman House. I can smell the carpet.'] },
@@ -119,10 +121,10 @@ export const PTH_THYA: PlacePerson = {
     inquiries: [
       ask('captain', 'Were you fond of the Captain?', '[considering] He wished for fish, and we wished for a house in town. It was very suitable. [softly] He used to read me the shipping news.'),
       ask('garden', 'What is it like, where you live?', "[grandly] Terraces. The light is excellent. [crossly] Your people dropped torpedoes in my garden last winter, when the corals had only just taken."),
-      ask('die', 'Can you die?', '[vaguely] I believe so. Something fell on a cousin of mine.'),
-      ask('hydra', 'Do you know Mother Hydra?', '[coolly] Socially. She gives dinners. One goes once.'),
+      { ...ask('in_his_hat', 'Has Barnabas Marsh come down to you?', '[fondly] In his HAT. [pause] Nobody has liked to say anything.'), told: [laidKey('marsh_note', 'home'), heardKey('barnabas', 'farewell')] },
+      { ...ask('hydra', 'Do you know Mother Hydra?', '[coolly] Socially. She gives dinners. One goes once.'), alive: 'mother_hydra' },
       ask('rise', 'Will your people rise against us?', '[vaguely] Oh, one of these days. [pause] I forget who was to remind us.'),
-      ask('stones', 'Is there anything you are afraid of?', '[stiffly] Little stones with a star on them. You have one about you. [politely] Would you put it in the other pocket?'),
+      ask('stones', 'Is there anything you are afraid of?', '[stiffly] Stones with a certain sign on them. You have been sitting down beside one. [politely] Would you stand a little farther along?'),
     ],
     questions: [
       {

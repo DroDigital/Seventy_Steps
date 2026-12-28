@@ -77,7 +77,7 @@ function answers(g: Game): Offer[] {
   return [...new Set([...Object.keys(ASKS), ...PLACE_PEOPLE.map((p) => p.id)])].flatMap((who): Offer[] => {
     const realm = foundIn(g, who);
     const asked = realm ? openQuestion(g, who) : null;
-    const his = asked && repliesOf(g, asked).find((r) => r.deed);
+    const his = asked && repliesOf(g, who, asked).find((r) => r.deed);
     return realm && his ? [{ kind: 'answer', id: his.deed!, weight: 0, who, realm }] : [];
   });
 }

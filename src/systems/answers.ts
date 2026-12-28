@@ -12,6 +12,7 @@ import { asksOf } from '../data/asks';
 import type { HandedPage, Inquiry, Question, Reply } from '../data/asks/types';
 import { LEAN } from '../data/outside';
 import { askedKey, handedKey, laidKey, markedKey, replyKey, tokenKey } from '../data/outsideKeys';
+import { leadsOf } from '../data/placePeople';
 import { QUESTS, type LayWith } from '../data/quests';
 import { speakerDef } from '../data/speakers';
 import type { Game } from './components';
@@ -19,7 +20,7 @@ import { stands } from './conditions';
 import { wordWith } from './meetings';
 import { canTurn, deed, outsideStage, remeasure, signed, standBy, takeStep, turn } from './outsideness';
 import { give } from './questGifts';
-import { answered, asked, laid, settled } from './quests';
+import { answered, asked, isDone, laid, settled } from './quests';
 import { setSanity } from './sanity';
 import { stepDue } from './steps';
 
@@ -55,8 +56,8 @@ function affords(g: Game, r: Reply): boolean {
   return p.echoes >= echoes && p.laudanum >= laudanum && p.reagent >= doses;
 }
 
-/** The answers that can be given now: their conditions hold, and what they cost is there. */
-export const repliesOf = (g: Game, q: Question): Reply[] => q.replies.filter((r) => stands(g, r) && affords(g, r));
+/** The answers that can be given to `who` now: their conditions hold, and what they cost is there. */
+export const repliesOf = (g: Game, who: string, q: Question): Reply[] => q.replies.filter((r) => stands(g, r, who) && affords(g, r));
 
 /** The step of the path a question asks for, if it asks one. */
 const stepAsked = (q: Question): Reply['step'] => q.replies.find((r) => r.step)?.step;
@@ -67,7 +68,7 @@ export function openQuestion(g: Game, who: string): Question | null {
   if (!told) return null;
   const done = (q: Question): boolean => q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
   const due = (q: Question): boolean => !stepAsked(q) || stepAsked(q) === stepDue(g);
-  return asksOf(who)?.questions.find((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, q).length > 0) ?? null;
+  return asksOf(who)?.questions.find((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, who, q).length > 0) ?? null;
 }
 
 /** Forgets the no that a step was answered with, so that it can be asked for once more: at another meeting, and not at the same (systems/tallMan.ts). */
@@ -89,14 +90,26 @@ function holdOf(r: Reply, his: Reply | undefined, stage: number): number {
 /** Whether an inquiry can be put now. One that takes a deed back stands while the deed does, and is gone with it. */
 const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
 
-/** The inquiries that stand now: what takes a deed back, then those not put yet (the head of the list first), then those put before; three at most. */
+/** The rows by which `who` sends one to somebody at a place, or can be asked the way there again, for as long as that is not over. */
+const sending = (g: Game, who: string): ReadonlySet<Inquiry> => new Set(leadsOf(who).filter((p) => !isDone(g, p.quest)).flatMap((p) => p.leads.filter((l) => l.by === who).flatMap((l) => l.asks)));
+
+/**
+ * The inquiries that stand now: what takes a deed back, then those not put yet (the head of the list first), then those put before; three at most.
+ * The last place of the three is kept for whoever they send one to, where that would else have gone under what they only know: a question put once
+ * goes to the foot, and the way there has to be had twice.
+ */
 function inquiries(g: Game, who: string): Row[] {
   const all = (asksOf(who)?.inquiries ?? []).filter((q) => canAsk(g, who, q));
   const isAsked = (q: Inquiry): boolean => !q.turn && g.overworld!.told.has(askedKey(who, q.id));
   const back = all.filter((q) => q.turn);
   const fresh = all.filter((q) => !q.turn && !isAsked(q)).sort((a, b) => Number(!!b.first) - Number(!!a.first));
   const old = all.filter(isAsked);
-  return [...back, ...fresh, ...old].slice(0, MOST).map((q) => ({ kind: 'ask', id: q.id, say: q.say, asked: isAsked(q), held: !!q.turn, hold: q.turn ? LEAN.hold : 0 }));
+  const list = [...back, ...fresh, ...old];
+  const three = list.slice(0, MOST);
+  const sends = sending(g, who);
+  const way = list.find((q) => sends.has(q));
+  if (way && !three.includes(way)) three[MOST - 1] = way;
+  return three.map((q) => ({ kind: 'ask', id: q.id, say: q.say, asked: isAsked(q), held: !!q.turn, hold: q.turn ? LEAN.hold : 0 }));
 }
 
 /** A thing carried for somebody that can be given to `who` now (data/quests.ts `LayWith`): of every quest whose open stage is to set it down. */
@@ -104,7 +117,7 @@ function givings(g: Game, who: string): { thing: string; at: LayWith & { id: str
   return [...(g.overworld?.quests ?? [])].flatMap(([id, stage]) => {
     const goal = QUESTS[id]?.stages[stage]?.goal;
     if (goal?.kind !== 'lay') return [];
-    return goal.at.flatMap((l) => (l.kind === 'with' && l.npc === who && stands(g, l) ? [{ thing: goal.thing, at: l }] : []));
+    return goal.at.flatMap((l) => (l.kind === 'with' && l.npc === who && stands(g, l, who) ? [{ thing: goal.thing, at: l }] : []));
   });
 }
 
@@ -115,7 +128,7 @@ export function openAsks(g: Game, who: string): Open {
   if (!asksOf(who) && !given.length) return NONE;
   const question = openQuestion(g, who);
   if (question) {
-    const open = repliesOf(g, question);
+    const open = repliesOf(g, who, question);
     const stage = outsideStage(g);
     const his = open.find((r) => r.deed);
     const replies = open.map((r): Row => ({ kind: 'reply', id: r.id, say: r.say, asked: false, held: true, hold: holdOf(r, his, stage) }));
@@ -173,7 +186,7 @@ export function answer(g: Game, who: string, row: Row): Answer {
     return { lines: q.then, ...(q.page && { page: q.page }) };
   }
   const question = row.kind === 'reply' ? openQuestion(g, who) : null;
-  const r = question && repliesOf(g, question).find((x) => x.id === row.id);
+  const r = question && repliesOf(g, who, question).find((x) => x.id === row.id);
   if (!question || !r) return { lines: [] };
   if (r.costs) pay(g, r.costs);
   told.add(replyKey(who, question.id, r.id));

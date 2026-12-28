@@ -73,17 +73,21 @@ const WIFE: Company = {
     { poi: WORKS, spot: [0.8, 0.2], face: 0.2, told: COME },
     { poi: WORKS, spot: [0.8, 0.2], face: 0.2, told: POURED },
     { poi: LANDING, spot: [13, -0.4], face: Math.PI, told: WINE },
-    { poi: STATION, spot: [0.2, 6.6], face: Math.PI, untold: HOME },
+    { poi: STATION, spot: [-0.3, 10.4], face: 1.57, up: 0.3, untold: HOME }, // on the platform's boards, past the last post, looking along the rails
   ],
   body: { kind: 'person', look: { coat: 'black', hat: 'none', hair: 'white' }, figure: 'mrs_marsh' },
   act: { kind: 'own', calm: true },
   hail: 'A small woman in a veil',
   light: 'lantern',
-  topics: [
+  topics: [ // (`just`: at the same meeting; true on the platform and where she goes, for she is gone as soon as nobody looks)
+    { told: HOME, lines: ['[looking along the rails] It rained on that band. [pause] They played right through.'] },
     { told: [WINE, HER_VOICE], lines: ['[slowly] He is very kind. There is a garden.'] },
+    { just: true, told: WINE, lines: ['[listening] Is that the TIDE? [pause] I never used to hear it.'] },
     { told: WINE, keeps: HER_VOICE, lines: ["[hoarsely] I can't say what he's called. [pause] It won't shut, in front."] },
     { told: GOUT, lines: ["[busy] I've sent the clerks for my trunk. They're very willing, poor things."] },
+    { just: true, told: COME, lines: ["[briskly] He won't have eaten. [pause] He never does, with a letter to write."] },
     { told: COME, keeps: GOUT, lines: ["[fondly] Gout! [pause] Stand still, Barnabas. You've got it in crooked."] },
+    { just: true, told: POURED, lines: ["[briskly] He won't have eaten. [pause] He never does, with a letter to write."] },
     { told: POURED, keeps: GOUT, lines: ["[fondly] Gout! [pause] Stand still, Barnabas. You've got it in crooked."] },
     {
       when: [at(QUEST, 2)],
@@ -96,7 +100,7 @@ const WIFE: Company = {
     { told: NO_TRAIN, lines: ["[dryly] I know there isn't one. I can read a timetable."] },
     { keeps: NO_TRAIN, lines: ["[politely] No, thank you, I have all I need. I'm waiting for a train."] },
   ],
-  mutters: ['[under her breath] Fifty-one years.', seen('Both her hands are on the handle of the trunk. Her veil is down.')],
+  mutters: ['[under her breath] Fifty-one years.', '[to herself] I ought to have worn the other gloves.', seen('She looks at the small watch pinned to her coat, and turns it face down again.')], // (true wherever she stands; and with no m, b or p, for after the wine)
   design: {
     voice: "A small, upright woman of seventy-two from a respectable Massachusetts town, born in 1856. Light, dry, clear old voice, a little worn at the edges, plain New England speech with soft r's. Practical and brisk, with humour kept to herself and great tenderness that she would rather one did not notice. Not frail, not sweet, never tearful. Very close to the microphone, in the open air, no echo.",
     sample: "No, thank you, I have all I need. I'm waiting for a train. I know there isn't one. I can read a timetable. He told me it was gout. I've lived in Innsmouth fifty-one years.",
@@ -164,10 +168,11 @@ export const BARNABAS: PlacePerson = {
         },
       ],
       after: [
-        { told: HOME, lines: ['[very low] I seen him. Out on the reef, and he WAVED. [pause] I waved back. God forgive me.'] },
+        { told: [HOME, FAREWELL], lines: ['[very low] I seen him. Out on the reef, and he WAVED. [pause] I waved back. God forgive me.'] },
+        { told: HOME, lines: ["[low] He's gone down to the landin'. Right across this square, on foot, with a flower in his coat. [pause] Ten year since anybody seen him."] },
         { told: COME, lines: ["[gruffly] She's had a rockin' chair sent over to the refin'ry. [pause] Fifty years, and I never heard nobody laugh in there afore."] },
         { told: POURED, lines: ["[gruffly] She's had a rockin' chair sent over to the refin'ry. [pause] Fifty years, and I never heard nobody laugh in there afore."] },
-        { lines: ['[whispers] I seen his wife at a winder. She looked at me, and looked at me, and never shet her eyes once. [pause] And her from IPSWICH.'] },
+        { lines: ["[whispers] I seen his wife, down by the landin'. She looked at me, and looked at me, and never shet her eyes once. [pause] And her from Ipswich."] },
       ],
     },
   ],
@@ -175,6 +180,7 @@ export const BARNABAS: PlacePerson = {
   topics: [
     { told: [WINE, NEVER_OLD], lines: ["[quietly] She looks at the water. [pause] She hasn't asked for her sister."] },
     { told: WINE, keeps: NEVER_OLD, lines: ["[brightly] She'll never grow old. [pause] She doesn't say a great deal."] },
+    { told: [HOME, FAREWELL], lines: ['[kindly] Do go in, out of the cold. One feels it so, in shoes.'] },
     {
       told: HOME,
       keeps: FAREWELL,
@@ -188,7 +194,7 @@ export const BARNABAS: PlacePerson = {
     { told: CROOKED, lines: ["[contentedly] The sea can wait. It isn't as if it closes."] },
     { told: POURED, keeps: CROOKED, lines: ["[under his breath] It didn't take, that cordial. [pause] I was never so glad of anything."] },
     { told: COME, keeps: CROOKED, lines: ["[happily] She says the flower's crooked. [pause] She says it was ALWAYS crooked."] },
-    { when: [at(QUEST, 2)], lines: ["[anxiously] She's at the station still? [pause] If she asks, I was dressed."] },
+    { when: [at(QUEST, 2)], lines: ["[anxiously] She's at the station still? [pause] She will have had nothing hot."] },
     { when: [at(QUEST, 1)], lines: ["[politely] The tide has turned, and I've still got the two of these."] },
     ...asks(QUEST, [
       seen('A frock coat, a gardenia, a grey felt hat set quite straight. He gets down from his stool when he sees me, and it takes him some time.'),
@@ -196,7 +202,7 @@ export const BARNABAS: PlacePerson = {
       '[amused] I was the great dandy of this county, until the tailor gave out. [lightly] I retire at high water. The elder daughters went on ahead, and they say the gardens are extraordinary.',
       "[quieter] There is a wife. Fifty-one years. She hasn't seen any of this. We talk through a door, and she thinks that it's gout.",
       "She has gone down to the old railway station with a trunk, and there she sits until I send word. I've written two notes. [embarrassed] I can't say either one aloud. It won't shut, in front.",
-      seen('He touches his mouth. His lips do not meet. GO HOME TO IPSWICH, MY DEAR, says one note, and the other COME AND SEE ME. Both are addressed to EMMELINE.'),
+      seen('He touches his mouth. His lips do not meet. "Go home to Ipswich, my dear," says one note, and the other, "Come and see me." Both are addressed to Emmeline.'),
     ]),
   ],
 
@@ -212,7 +218,7 @@ export const BARNABAS: PlacePerson = {
       {
         id: QUESTION,
         when: [at(QUEST, 1)],
-        asks: ["[politely] I've sat here with these since Tuesday. Which one ought she to have?"],
+        asks: ["[politely] I've sat two nights over these. Which one ought she to have?"],
         leave: 'I should like to think about it.',
         replies: [
           {
@@ -233,7 +239,7 @@ export const BARNABAS: PlacePerson = {
             say: 'Send for her, and take her down with you.',
             then: [
               '[very low] The clergy have a cordial for that. One needn\'t tell her what it does. [pause] She would never grow old.',
-              seen('He puts COME AND SEE ME into its envelope, and sets a small stoppered flask beside it. His hand is not steady.'),
+              seen('He puts "Come and see me" into its envelope, and sets a small stoppered flask beside it. His hand is not steady.'),
               "[quietly] She feels the cold. Say that it's wine.",
             ],
           },

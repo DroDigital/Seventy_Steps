@@ -70,7 +70,7 @@ const TALE: QuestDef = {
         : 'He cannot speak, and he will not last. He has given me a letter for Dan Upton, in Saltonstall Street, at the foot of Arkham. I am to knock three times, and then twice. But the Edward Derby it tells of is alive this winter, behind a lamp in Innsmouth, and has done none of it yet.',
     },
   ],
-  done: 'I knocked three times, and then twice, and the letter was taken in.',
+  done: 'The letter was taken in.', // (at whichever door it was: the Edward of this winter has it put into his hand)
   reward: { echoes: 3000, insight: 1 },
 };
 

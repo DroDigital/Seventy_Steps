@@ -45,6 +45,8 @@ const { quietKey } = await import('../src/data/outsideKeys');
 const { OWN_ACTS } = await import('../src/data/ownActs');
 const { MUTTER, PLACE_FOLK, WARY } = await import('../src/data/peopleTuning');
 const { HEARD, POI, SIM } = await import('../src/data/tuning');
+const { PLACE_PEOPLE } = await import('../src/data/placePeople');
+const { DEMO } = await import('../src/systems/demo');
 const { spawnCreature } = await import('../src/systems/creatures');
 const { createWorldGame } = await import('../src/systems/game');
 const { actFor } = await import('../src/systems/actFor');
@@ -138,6 +140,15 @@ describe('those who wait, in the running game', () => {
   it('are not there in the demo beyond its lands, and are in it', () => {
     const g = createWorldGame({ demo: true });
     expect(entity(by('guest', 5, g).g, 'guest'), 'Arkham is in it').toBeDefined();
+    const far = PLACE_PEOPLE.find((p) => !DEMO.regions.has(p.region) && personSpot(p.id, g))!;
+    const spot = personSpot(far.id, g)!;
+    const near = (h: Game): number | undefined => {
+      Object.assign(h.ecs.c.transform.get(h.player.id)!.pos, { x: spot.x + 5, z: spot.z }); // (however one came there: the demo itself lets nobody)
+      folkSystem(h, far.region);
+      return entity(h, far.id);
+    };
+    expect(near(g), `${far.id} is not`).toBeUndefined();
+    expect(near(createWorldGame()), `${far.id} is there in the whole game`).toBeDefined();
   });
 
   it('heed whoever comes near, and take up what they were at once one has gone', () => {

@@ -16,13 +16,14 @@ import { leadsOf, PLACE_PEOPLE, placeCompany, type PlacePerson } from '../src/da
 import { QUESTS, type Goal } from '../src/data/quests';
 import { shutIn } from '../src/data/shutIns';
 import { speakerDef } from '../src/data/speakers';
-import { GUN } from '../src/data/tuning';
+import { GUN, PLAYER } from '../src/data/tuning';
 import { answer, openAsks, openQuestion, type Row } from '../src/systems/answers';
 import { interactable } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { holds, stands } from '../src/systems/conditions';
 import { takeErrand } from '../src/systems/errands';
 import { createWorldGame, stepGame } from '../src/systems/game';
+import { footingSafe } from '../src/systems/falls';
 import { calledNow, named } from '../src/systems/known';
 import { layPlaces, questPlace, trackedLead } from '../src/systems/lead';
 import { levelCost } from '../src/systems/levels';
@@ -33,6 +34,7 @@ import { horrorStanding, realmDepth } from '../src/systems/threat';
 import { spotAt, spotsLeft } from '../src/systems/visits';
 import { goalLine } from '../src/ui/questBrief';
 import { layDoor } from '../src/world/layDoors';
+import { personSpot } from '../src/world/personAt';
 import { worldLayout } from '../src/world/placements';
 import { goTo, record, sendAway } from './worldHelpers';
 
@@ -103,7 +105,9 @@ function speak(g: Game, id: string): readonly string[] {
     expect(at, `${id} is there`).toBeDefined();
     for (let k = 0; k < 8 && !said.length; k++) { // from whichever side of them is free
       const a = (k * Math.PI) / 4;
-      goTo(g, at!.x + Math.sin(a) * 1.7, at!.z + Math.cos(a) * 1.7, a + Math.PI);
+      const [x, z] = [at!.x + Math.sin(a) * 1.7, at!.z + Math.cos(a) * 1.7];
+      if (!footingSafe(g, { x, y: g.world.ground(x, z), z }, PLAYER.radius, PLAYER.height)) continue; // (behind Pth'thya-l'yi the reef ends: nobody is spoken with on the way down)
+      goTo(g, x, z, a + Math.PI);
       sendAway(g);
       wait(g, 40); // (they are set down as one comes near)
       if (interactable(g)?.id === id) stepGame(g, press);
@@ -209,6 +213,7 @@ function sound(g: Game, p: PlacePerson, where: string): void {
     const from = asks.find((q) => q.starts === p.quest)!;
     if (!(from.when ?? []).every((w) => w.quest === p.quest || holds(g, w))) continue; // (they send nobody yet)
     expect(speakerDef(by)!.topics.some((t) => stands(g, t)), `${where}: ${by} has words that fit`).toBe(true);
+    if (openQuestion(g, by)) continue; // (one matter at a time: what they have asked themselves comes first; `playThrough` has answered it before the first look)
     if (isDone(g, p.quest)) expect(after.some((s) => stands(g, s)), `${where}: ${by} has a word on how it ended`).toBe(true);
     else expect(about(g, p, by).length, `${where}: ${by} can be asked about it`).toBeGreaterThan(0);
     for (const row of about(g, p, by)) if (stage !== UNSTARTED) expect(asks.find((q) => q.id === row.id)!.starts, `${where}: ${by} asks it of nobody twice`).toBeUndefined();
@@ -236,6 +241,7 @@ function playThrough(p: PlacePerson, way: Way, plan: Plan): void {
   for (const c of [start, ...plan.needs]) arrange(g, c, p);
   for (const b of list([...plan.needs].flatMap((c) => list(c.alive)))) expect(ow().slain.has(`boss:${b}`), `${b} is up`).toBe(false);
   ow().met.add(lead.by);
+  for (const { by } of p.leads) if (ow().met.has(by)) reply(g, by, plan); // (what a sender has asked of their own is answered first: one matter at a time)
   const step = (what: string, act: () => void): void => {
     act();
     sound(g, p, `${p.id}, ${way}, ${plan.name}, ${what}`);
@@ -247,6 +253,7 @@ function playThrough(p: PlacePerson, way: Way, plan: Plan): void {
   if (way === 'sent') {
     step('sent', () => {
       speak(g, lead.by);
+      reply(g, lead.by, plan); // (what they ask of their own accord comes first)
       const row = about(g, p, lead.by).find((r) => r.id === start.id)!;
       expect(row, `${lead.by} can be asked`).toBeDefined();
       expect(answer(g, lead.by, row).lines).toEqual(start.then);
@@ -268,6 +275,7 @@ function playThrough(p: PlacePerson, way: Way, plan: Plan): void {
       step('the sender afterwards', () => {
         const was = stageOf(g, p.quest);
         speak(g, lead.by);
+        reply(g, lead.by, plan);
         const row = about(g, p, lead.by)[0];
         if (!isDone(g, p.quest)) expect(answer(g, lead.by, row!).lines.length).toBeGreaterThan(0);
         expect(stageOf(g, p.quest)).toBe(was);
@@ -280,6 +288,7 @@ function playThrough(p: PlacePerson, way: Way, plan: Plan): void {
   if (speakerPlace(p.id, g)) step('back with them', () => void speak(g, p.id));
   if (way === 'never sent') return;
   const after = lead.after.find((s) => stands(g, s))!;
+  for (const other of leadsOf(lead.by)) if (other !== p) ow().told.add(`thanks:${lead.by}:${other.quest}`); // (their word on anybody else they sent one to has been said: one matter a meeting)
   step('the sender, when it is over', () => expect(speak(g, lead.by)).toEqual(expect.arrayContaining([...after.lines])));
   expect(speak(g, lead.by), 'and that is said once').not.toEqual(expect.arrayContaining([...after.lines]));
 }
@@ -311,6 +320,31 @@ describe('the quests of those who wait', () => {
           if (l.kind === 'with') expect(shutIn(l.npc) ?? speakerDef(l.npc), `${p.id}: ${l.id}`).toBeDefined();
         }
       }
+  });
+
+  it('are called by what one sees of them until their name has been told: by whoever sends one there, or by themselves', () => {
+    const fresh = createWorldGame();
+    for (const p of PLACE_PEOPLE) expect([named(fresh, p.id), calledNow(fresh, p.id)], p.id).toEqual([false, p.hail]);
+    const before = (g: Game) => {
+      const at = personSpot('ed', g)!;
+      goTo(g, at.x + Math.sin(at.yaw) * 1.7, at.z + Math.cos(at.yaw) * 1.7, at.yaw + Math.PI);
+      sendAway(g);
+      wait(g, 40);
+      return interactable(g)!;
+    };
+    const g = createWorldGame();
+    expect(before(g)).toMatchObject({ id: 'ed', unnamed: true, name: 'a figure on the step' });
+    speak(g, 'ed');
+    expect(named(g, 'ed')).toBe(true);
+    const after = before(g);
+    expect(after).toMatchObject({ id: 'ed', name: PLACE_PEOPLE.find((p) => p.id === 'ed')!.name });
+    expect(after.unnamed).toBeUndefined();
+  });
+
+  it('are over in words that are so whichever way they ended: of a thing that can be given out of the hand none says that it was knocked for', () => {
+    const byHand = PLACE_PEOPLE.filter((p) => p.tale.stages.some(({ goal }) => goal.kind === 'lay' && goal.at.some((l) => l.kind === 'with')));
+    expect(byHand.map((p) => p.id)).toContain('ed');
+    for (const p of byHand) expect(QUESTS[p.quest]!.done, p.id).not.toMatch(/knock/i);
   });
 
   it('pay a level or somewhat more at the depth of their land', () => {

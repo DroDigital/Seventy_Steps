@@ -26,7 +26,7 @@ He is the first really wicked person one meets, and the pleasantest company in D
 **Clothes** (the tale is silent; he died in bed): a long white flannel nightshirt, grey at the hem, open at the throat; over it his good black Sunday coat of the 'eighties, green with age, too wide for him now; bare shins; unlaced cowhide boots. No hat. Big knuckles, farmer's hands, one of them always on the stone he sits on, as on a horse.
 **What he sits on:** a neighbour's low headstone, lying on its long side, a hand higher than a milking stool. **His own** stands twenty feet behind him on its mound with the candles and the book, four metres high, and looks the other way: he has it at his back like a chair he is too proud to lean on. (Nobody could sit on that one.)
 **Light:** the moon of the place; the candles behind him draw the edge of him.
-**After he has gone to his daughter:** the same, on the ridge, on the same low stone, which he has brought; beside it on the ground a pair of woman's buttoned boots, cracked, polished.
+**After he has gone to his daughter:** the same, on the ridge, on a flat rock as low as the stone was (the stone stays where it lay among the others, and is still warm); beside him on the ground a pair of woman's buttoned boots, cracked, polished. So the seat is a thing by itself and no part of his body.
 
 ## 3. What he does
 
@@ -59,8 +59,8 @@ No thunder, no Names, no threat. He has never needed any.
 
 | What one says | What happens | Afterwards |
 |---|---|---|
-| **Teach me the rest of the chant.** (a deed: `chant_learned`) | “the long chant that ye’ll find on page 751” [dh], the one that opens. One finds that one knows what comes next. The hill answers, and the birds look at somebody else | he keeps a place on the stone. One has been humming it. Curtis's cows stand with their faces to the wall |
-| **They would not lend it to him. He had no library card.** | what became of the greatest plan in Dunwich. He laughs; he loses his breath; the whole tree comes down | he is gone. The birds sleep. Most of those that were round his daughter came over for it and stay away from her |
+| **Teach me the long chant.** (a deed: `chant_learned`) | “the long chant that ye’ll find on page 751” [dh], the one that opens the gates; he says so. One finds that one knows what comes next. The hill answers, and the birds look at somebody else | he keeps a place on the stone. One has been humming it. Curtis's cows stand with their faces to the wall |
+| **They would not lend it to him. He had no library card.** | what became of the greatest plan in Dunwich. He laughs; he loses his breath; the whole tree comes down | he is gone. The birds in the black tree sleep |
 | **She is on the ridge with the dead tree.** (only if one has met her) | he forgets to breathe. *That was my place.* He has to find a pair of shoes | he sits a little way off from her and holds his breath, so that hers are quiet. Neither has said anything. There is a gold piece on the wall where Curtis will see it |
 
 Whatever is chosen, his own guard does not come back to the plot, and it pays the same.
@@ -69,7 +69,8 @@ Whatever is chosen, his own guard does not come back to the plot, and it pays th
 
 - That he is still about. The tale says only that they did not get him.
 - The cow that walked home, and Curtis's conscience. (That the Alderneys were Curtis's is the tale's [dh].)
-- The library card. In the tale the librarian will not let the book out of the building, and Wilbur comes back for it by night.
+- That he has the long chant himself. The page was missing from his own book, “the 751st page of his own defective volume” [dh]; he sent Wilbur after a whole one, and has had it off the hills since. (That the hills know such things is the tale's: “answerable from the hill and not from the air” [dh].)
+- The library card. In the tale the librarian will not let the book out of the building, Wilbur complains of “a red-tape rule” [dh], and comes back for it by night. How tall he was by then his grandfather cannot know, and does not say.
 - That he can be told, and goes. It mends nothing he did, and he says that he came up for the view.
 - The neighbour's stone under him. His own cannot be sat on, and one looks at it better from here.
 

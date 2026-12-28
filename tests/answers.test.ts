@@ -486,6 +486,18 @@ describe('Ed, whom the night operator sends one to', () => {
     expect(openAsks(h, 'operator').rows.map((r) => r.id)).toContain('high_street_go');
   });
 
+  it('keeps its place on her list whatever else she can be asked, before it is begun and while it is under way; over, it gives it up', () => {
+    const g = sent();
+    invent('operator', { inquiries: ['a', 'b', 'c', 'd'].map((id) => ({ id, say: `What of ${id}?`, then: [`This of ${id}.`], first: true })) });
+    expect(ids(g, 'operator')).toEqual(['ask:high_street', 'ask:a', 'ask:b', 'leave:leave']);
+    take(g, 'operator', 'high_street');
+    expect(ids(g, 'operator')).toEqual(['ask:a', 'ask:b', 'ask:high_street_go', 'leave:leave']);
+    take(g, 'operator', 'high_street_go');
+    expect(openAsks(g, 'operator').rows.map((r) => [r.id, r.asked]), 'the way there can be had twice').toEqual([['a', false], ['b', false], ['high_street_go', true], ['leave', false]]);
+    g.overworld!.quests.set('three_and_two', QUESTS.three_and_two!.stages.length);
+    expect(ids(g, 'operator')).toEqual(['ask:a', 'ask:b', 'ask:c', 'leave:leave']);
+  });
+
   it('gives a letter, which can be given out of the hand to the one it is about: a held line, kept, and the quest is done', () => {
     const g = sent();
     talk(g, 'ed');

@@ -15,9 +15,8 @@ const [ID, QUEST, HORROR] = ['lavinia', 'in_and_out', 'dunwich_horror'];
 const TRUTH = heardKey(ID, 'the_truth'); // either of the two ways of saying no
 const KINDNESS = replyKey(ID, 'asked_for_me', 'both');
 const SENT = askedKey('mamie', 'not_once');
-/** What was told her father on the other hill (old_whateley.ts): where she is, and he has come; or why Wilbur never got the book, and the birds have him. */
-const [PAW, LAUGHED] = [replyKey('old_whateley', 'square', 'her_ridge'), replyKey('old_whateley', 'square', 'no_card')];
-const [SHOES, HOLDING, SUPPER] = [heardKey(ID, 'good_shoes'), heardKey(ID, 'holding_it'), heardKey(ID, 'supper')];
+const PAW = replyKey('old_whateley', 'square', 'her_ridge'); // her father was told where she is (old_whateley.ts), and has come
+const [SHOES, HOLDING] = [heardKey(ID, 'good_shoes'), heardKey(ID, 'holding_it')];
 
 const TALE: QuestDef = {
   title: 'In and Out',
@@ -54,12 +53,6 @@ const ARMS: readonly string[] = [
   seen('She looks at her hands as if she did not know where people keep them. In the end she sits, and puts them in her lap.'),
 ];
 
-const HERS = "[softly] I'm Lavinny. I ain't got no breath for 'em, so they set up thar an' take it off of whoever comes.";
-const BOYS = "[earnestly] I've two boys. If they was to call me, I'd never hear it, not in this. [pause] Two year I been LISTENIN'.";
-const HUSH = "[shyly] Would ye hush 'em for me? It's only to stand by the cross thar, an' breathe slow. They lose the count.";
-/** Most of them went off to where he sat, if he has laughed. */
-const FEWER = "[whispers] The most of 'em went off in the night, laughin'. These is the ones that stayed. [pause] Thar. That's yourn they've got.";
-
 export const LAVINIA: PlacePerson = {
   id: ID,
   name: 'Lavinia Whateley',
@@ -74,7 +67,6 @@ export const LAVINIA: PlacePerson = {
   placeSays: [
     { told: [PAW, KINDNESS], line: 'There are two of them on the ridge now, a little apart. When he holds his breath, the birds stop.' },
     { told: PAW, line: 'There are two of them on the ridge now, a little apart. Neither has said anything.' },
-    { told: [LAUGHED, KINDNESS], line: 'The birds have left the ridge, all but one or two. She is still listening.' },
     { told: KINDNESS, line: 'The birds are calling in time with my breath. She is listening past them.' },
     { told: TRUTH, line: 'One bird is calling, a small one. The others have gone.' },
   ],
@@ -117,14 +109,12 @@ export const LAVINIA: PlacePerson = {
         {
           told: KINDNESS,
           lines: [
-            "[quietly] They're at it still, up on that ridge. But in between I heard HER, last night. She was singing.",
-            "[gruffly] I don't know what you told her, and I'm not asking. She hasn't sung since Wilbur was in skirts.",
+            "[quietly] They're at it still, up on that ridge. But in between I heard Lavinia, last night. SINGING. [gruffly] She hasn't sung since Wilbur was in skirts.",
           ],
         },
         {
           lines: [
-            "[quietly] They've stopped, up on that ridge. I've slept with a pillow over my head these two years.",
-            '[gruffly] You told her the truth, then. She always thanked you for it. Nobody tried it much.',
+            "[quietly] They've stopped, up on Lavinia's ridge. [gruffly] Two years I've slept with a pillow over my head. I took it off last night, and couldn't sleep for the quiet.",
           ],
         },
       ],
@@ -133,23 +123,26 @@ export const LAVINIA: PlacePerson = {
 
   topics: [
     { told: [PAW, TRUTH, SHOES], lines: ["[peacefully] He ain't spoke yet. [confiding] I ain't goin' to be fust."] },
-    { told: [PAW, TRUTH], keeps: SHOES, lines: ["[wonderingly] That's Paw. He come up in the night an' set daown, an' he ain't said one word. He's brung my good SHOES."] },
+    { told: [PAW, TRUTH], keeps: SHOES, lines: ["[wonderingly] That's Paw. He come up an' set daown, an' he ain't said one word. He's brung my good SHOES."] },
     { told: [PAW, KINDNESS, HOLDING], lines: ["[whispers] Hush. [pause] He's holdin' it."] },
     { told: [PAW, KINDNESS], keeps: HOLDING, lines: ["[whispers] That's Paw. He's brung my good shoes. He holds his breath, an' they hush, so's I c'n listen. [wonderingly] Then he does it AGIN."] },
-    { told: [LAUGHED, KINDNESS, SUPPER], lines: ["[whispers] Ain't it quiet? [pause] Any minute, naow."] },
-    { told: [LAUGHED, KINDNESS], keeps: SUPPER, lines: ["[brightly] They've went! Like they was called to SUPPER. [eagerly] I'll hear my boys naow for certain."] },
     { told: [TRUTH, heardKey(ID, 'sat_down')], lines: ["[drowsily] There's jest the one left. He's a little feller, he dun't know no better. Let him holler."] },
     { told: TRUTH, keeps: heardKey(ID, 'sat_down'), lines: ["[contentedly] Look at me, settin' daown. I ain't set daown since Wilbur l'arned to walk."] },
-    { told: [KINDNESS, heardKey(ID, 'the_wind')], lines: ["[whispers] Hush. [pause] No. [brightly] No, that warn't them."] },
-    { told: KINDNESS, keeps: heardKey(ID, 'the_wind'), lines: ["[happily] I thought I had 'em, a while back. It was only the wind. It'll be them next time."] },
+    { told: KINDNESS, lines: ["[happily] I thought I had 'em, a while back. It was only the wind. It'll be them next time."] },
+    { when: [at(QUEST, 2)], told: heardKey(ID, 'the_brook'), lines: ["[listening] No. [pause] They ain't callin'."] },
     {
       when: [at(QUEST, 2)],
+      keeps: heardKey(ID, 'the_brook'),
       lines: ["[whispers] Thar. That's the brook. [pause] I'd forgot there was a brook.", "[listening] No. [pause] They ain't callin'."],
     },
-    { told: PAW, when: [at(QUEST, 1)], lines: ["[whispers] That's Paw, settin' thar. Dun't ye mind him. By the cross, an' breathe slow."] },
+    { told: PAW, when: [at(QUEST, 1)], lines: ["[whispers] That's Paw. Dun't ye mind him. By the cross, an' breathe slow."] },
     { when: [at(QUEST, 1)], lines: ["[whispers] By the cross thar. Jest stand, an' breathe slow as ye can. [warmly] Ye dun't have to DO nothin'."] },
-    ...asks(QUEST, [FEWER, HERS, BOYS, HUSH]).map((topic) => ({ ...topic, told: LAUGHED })),
-    ...asks(QUEST, ["[whispers] Dun't hurry, they only count ye faster. [pause] In. An' aout. Thar, that's yourn they've got.", HERS, BOYS, HUSH]),
+    ...asks(QUEST, [
+      "[whispers] Dun't hurry, they only count ye faster. [pause] In. An' aout. Thar, that's yourn they've got.",
+      "[softly] I'm Lavinny. I ain't got no breath for 'em, so they set up thar an' take it off of whoever comes.",
+      "[earnestly] I've two boys. If they was to call me, I'd never hear it, not in this. [pause] Two year I been LISTENIN'.",
+      "[shyly] Would ye hush 'em for me? It's only to stand by the cross thar, an' breathe slow. They lose the count.",
+    ]),
   ],
 
   asks: {
@@ -160,15 +153,15 @@ export const LAVINIA: PlacePerson = {
       },
       ask('whippoorwill', 'What are they saying?', "[surprised] Whippoorwill. [kindly] It's what they're called."),
       {
-        ...ask('the_other_one', 'What is it that walks on Sentinel Hill?', "[proudly] That's my other one. He's biggern the barn by naow. [confiding] Ye'll not see him without Paw's powder, an' not for long. I used to sing to him, up through the floor."),
+        ...ask('the_other_one', 'What is it that walks on Sentinel Hill?', "[proudly] That's my other one. He's biggern the barn by naow. [confiding] I used to sing to him, up through the floor."),
         alive: HORROR,
       },
       {
-        ...ask('the_same_face', 'What was he like, the one on Sentinel Hill?', "[softly] I never see him plain. I put my hand up in the dark once, an' felt of his face. [wonderingly] It was MINE."),
+        ...ask('his_hair', 'What was he like, the one on Sentinel Hill?', "[softly] I never see him plain. I put my hand up in the dark once, an' felt of his head. [wonderingly] He had my HAIR."),
         slain: HORROR,
       },
       ask('aloud', "Did you read your father's books?", "[shyly] Aout loud, is haow I read. I dun't know the half of it. [carefully] Undimensioned. [pleased] Ain't that handsome? I used to say it to the hens."),
-      ask('good_shoes', 'Who was their father?', "[proudly] Paw told 'em at the store. No better church weddin' this side of Aylesbury. [confiding] It was up on the hill, an' it thundered. I wore my good shoes."),
+      ask('good_shoes', 'Who was their father?', "[proudly] As good a husband as ye'd find this side of Aylesbury. Paw told 'em so, at the store. [confiding] We was wed up on the hill, an' it thundered. I wore my good shoes."),
       ask('clean_apron', "What happened on Hallowe'en?", "[matter of fact] I went up. Wilbur told me not to. I'd went every year since I was a girl, an' I had a clean apron on."),
     ],
     questions: [

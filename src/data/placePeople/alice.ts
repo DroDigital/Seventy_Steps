@@ -20,7 +20,7 @@ const TOLD = heardKey(ID, 'told_of_it');
 /** What she hands over, whatever one has answered her. */
 const THE_GLOVE: readonly string[] = [
   "[carefully] This is his left-hand glove. He went out without it, that Thursday. I've had it in my bag for twenty years.",
-  "[dryly] The other one went through every drawer in the house, and never asked me for this.",
+  "[dryly] What I had instead went through every drawer in the house, and never asked me for this.",
   "[firmly] Show it to my son Wingate. He took his father's part, so he ought to know it. Don't tell him what it's for.",
   ...(__DEMO__ ? [] : ["[quietly] And if you should ever come across the man himself, show it to him."]),
   "[evenly] Or give it back to me, if you'd sooner not. I've managed.",
@@ -176,7 +176,7 @@ export const ALICE: PlacePerson = {
             ],
           },
         ]),
-    { told: [left('wingate'), TOLD], lines: ["[dryly] Wingate has been. We talked about his shoes. He's coming again."] },
+    { just: false, told: [left('wingate'), TOLD], lines: ["[dryly] Wingate has been. We talked about his shoes. He's coming again."] },
     {
       told: left('wingate'),
       keeps: TOLD,
@@ -186,7 +186,7 @@ export const ALICE: PlacePerson = {
         "[evenly] And Wingate never told me. No. I don't suppose I'd have let him.",
       ],
     },
-    { told: left('hers'), lines: ["[evenly] Sit down, if you like. You needn't show me your hands."] },
+    { when: [at(QUEST, 'done')], lines: ["[evenly] Sit down, if you like. You needn't show me your hands."] }, // (she has it back; or her son cannot have come yet: she has only now heard of him)
     { when: [at(QUEST, 1)], lines: ["[evenly] You haven't answered me yet."] },
     { when: [at(QUEST, 2)], lines: ["[evenly] You have it still. Mind the thumb, I've mended that twice."] },
     ...asks(QUEST, [

@@ -259,7 +259,7 @@ export function layingSystem(g: Game, input: InputFrame): void {
   const h = d.hand;
   const own = d.part === 'knock' ? 'knock' : d.part === 'act' && h.up >= REACH.high ? 'unbar' : null;
   const toward = h.yaw ?? yawOf(h.at.x - tr.pos.x, h.at.z - tr.pos.z);
-  if (g.cutscene || p.falling || p.mount.active || p.gatePass || p.fogPass || a.move !== own) {
+  if (g.cutscene || p.falling || p.mount.active || p.gatePass || p.fogPass || a.move !== own || g.coop?.reviving) { // (the last: his hands are the companion's now, coopLife.ts)
     letBe(g, false);
     return;
   }
