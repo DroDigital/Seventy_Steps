@@ -77,7 +77,8 @@ start. It does not run in `?debug`, `?bench` or the arena.
 The picture is drawn in one pass at 400 × 225 × the resolution setting, then graded and upscaled. No setting turns the rest off. Always drawn are:
 
 - **the shadow maps**: the moon's (a near one every frame and a coarser far one every third), the lantern's, and the lamps' (`render/lampShadows.ts`: the eight nearest, six faces to a lamp in one sheet of 3072 × 4096, about 50 MB;
-  the nearest two are drawn afresh every other frame and the rest every fourth, and never more than nine faces in one frame). These are paid in draw calls and triangles, by what stands about the investigator;
+  the nearest two are drawn afresh every other frame and the rest every fourth, and never more than nine faces in one frame). These are paid in draw calls and triangles, by what stands about the investigator. To read one costs a point twelve looks into it for each lamp whose light gets there, and sixteen more
+  at a shadow's soft edge (`shaders/softShadow.ts`), which is paid by the size of the picture;
 - **what seats things on their ground** (`render/grounding.ts`, 2026-12-28): the shaded corners, the shadow at a thing's foot toward the lights that matter to it, and their smoothing. Some 220 texture reads to a pixel at the most, so it is paid by the size
   of the picture and by nothing that stands in it. A graphics card that cannot draw into half floats does without;
 - the volumetric fog (a march against the depth buffer), and the sea's reflection (only where the sea is about).
