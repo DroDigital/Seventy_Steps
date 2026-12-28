@@ -6,6 +6,7 @@ Studio left out is drawn in: the storm flap across his back, the seams, the stit
 """
 import os
 import time
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -145,6 +146,8 @@ class Texels:
 
 def evened(pos, rgb, cell, rounds=2):
     """The colour each place has about it: means over cells of space, eased."""
+    if not len(pos):
+        return rgb
     lo = pos.min(0) - 2 * cell
     n = np.ceil((pos.max(0) - lo) / cell).astype(int) + 3
     q = (pos - lo) / cell
@@ -252,6 +255,8 @@ def kinds(x):
     front = (up | of('skirtR') | of('skirtL')) & (D[:, 2] > 0.09) & np.isin(k, [KIND['coat'], KIND['belt']])
     for bx, by in BUTTONS:
         near = np.flatnonzero(front & (np.hypot(D[:, 0] - bx, D[:, 1] - by) < 0.018))
+        if not len(near):
+            continue
         w = np.clip(x.bump[near] - 0.0006, 0, 0.002)
         c = (D[near, :2] * w[:, None]).sum(0) / w.sum()
         x.button[near] = np.minimum(x.button[near], np.hypot(*(D[near, :2] - c).T) / BUTTON)
@@ -371,15 +376,8 @@ def _about(P, l, name, skirts):
     return out
 
 
-def paint(lod, out, size):
-    import paint as creature
-    keep = os.path.join(out, 'texels.pkl')
-    import pickle
-    if os.path.exists(keep) and os.path.getmtime(keep) > os.path.getmtime(os.path.join(out, 'mesh.npz')):
-        x = pickle.load(open(keep, 'rb'))
-    else:
-        x = Texels(lod, size, out)
-        pickle.dump(x, open(keep, 'wb'))
+def coloured(x):
+    """The colour of each texel, and what it was made from, which the forms and the sheen are made from too."""
     k = kinds(x)
     P, D = x.pos, x.drawn
     n = len(P)
@@ -451,16 +449,31 @@ def paint(lod, out, size):
     # where a cloth is only ever seen in shadow
     inside = (x.part == build.PIECES.index('upper')) & ((x.nrm * (P - [0, 0, 0])).sum(1) < -9)
     col[inside] *= 0.5
+    return SimpleNamespace(col=col, k=k, h=h, dark=dark, detail=detail, fine=fine, cloth=cloth, leather=leather, out_=out_, in_=in_, splash=splash, dust=dust)
+
+
+def paint(lod, out, size):
+    import paint as creature
+    keep = os.path.join(out, 'texels.pkl')
+    import pickle
+    if os.path.exists(keep) and os.path.getmtime(keep) > os.path.getmtime(os.path.join(out, 'mesh.npz')):
+        x = pickle.load(open(keep, 'rb'))
+    else:
+        x = Texels(lod, size, out)
+        pickle.dump(x, open(keep, 'wb'))
+    P, n = x.pos, len(x.pos)
+    c = coloured(x)
+    k, col = c.k, c.col
     # the sheen
     gloss = np.array([MATTER[m][2] for m in KIND])[k]
-    gloss = gloss * np.clip(1 + 0.5 * out_ - 0.6 * in_ + 0.9 * (fbm(P, 0.04, 21) - 0.5), 0.2, 1.7) * (1 - 0.75 * splash) * (1 - 0.6 * dust)
-    wet = np.clip(splash * 1.4 - 0.5, 0, 1)
+    gloss = gloss * np.clip(1 + 0.5 * c.out_ - 0.6 * c.in_ + 0.9 * (fbm(P, 0.04, 21) - 0.5), 0.2, 1.7) * (1 - 0.75 * c.splash) * (1 - 0.6 * c.dust)
+    wet = np.clip(c.splash * 1.4 - 0.5, 0, 1)
     gloss = np.clip(gloss + 0.25 * wet, 0, 1)
     # the form: the source's, the grain of the cloth pressed in by its drawing, and what was drawn in
     grain = np.array([MATTER[m][3] for m in KIND])[k]
-    height = h + grain * np.clip(np.log(np.maximum(detail, 0.2)) * 1.6, -1.2, 1.2) + np.where(leather, 0.00025, 0.00016) * (cloth | leather) * fine * 2
+    height = c.h + grain * np.clip(np.log(np.maximum(c.detail, 0.2)) * 1.6, -1.2, 1.2) + np.where(c.leather, 0.00025, 0.00016) * (c.cloth | c.leather) * c.fine * 2
     nrm = x.sloped(x.nrm, height)
-    cav = np.clip(0.55 + 0.45 * x.ao - 0.45 * in_ - 0.35 * dark, 0, 1)
+    cav = np.clip(0.55 + 0.45 * x.ao - 0.45 * c.in_ - 0.35 * c.dark, 0, 1)
     glow = np.zeros((size, size))
     page, _ = creature.pad_islands(x.page(np.clip(col, 0, 1)), glow, x.mask, rounds=8)
     form, _ = creature.pad_islands(x.page(nrm), glow, x.mask, rounds=8)

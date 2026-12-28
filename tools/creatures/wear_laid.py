@@ -10,6 +10,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import tripo
+import wear_retouch
 from wear_source import Carried, Source
 
 MANY = 40000  # points of an original its place on the creature is told by
@@ -19,9 +20,9 @@ _originals = {}
 
 
 def original(piece, height=1.0):
-    """An original as it was generated, `height` high (read once)."""
+    """An original as it was generated, `height` high (read once); or one in a second picture of its own (wear_retouch.py, `COPIES`)."""
     if (piece, height) not in _originals:
-        b = tripo.Body(piece, height)
+        b = tripo.Body(wear_retouch.source_of(piece), height)
         _originals[piece, height] = Source(piece, b.P, b.T, b.UV)
     return _originals[piece, height]
 

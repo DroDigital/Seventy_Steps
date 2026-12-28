@@ -27,26 +27,29 @@ sys.path[:0] = [HERE, os.path.join(HERE, 'creatures')]
 import bpy  # noqa: E402,F401  (several creatures' modules cut and close their pieces with its mathutils)
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
-from scipy.ndimage import binary_fill_holes, label, maximum_filter  # noqa: E402
 
 import paint  # noqa: E402
 import repaint  # noqa: E402
 import s7m  # noqa: E402
 import wear_bodies  # noqa: E402
 import wear_paint  # noqa: E402
+from wear_anew import Anew  # noqa: E402
 from wear_file import morphs_of, written  # noqa: E402
 from wear_fit import Worn, seen_as  # noqa: E402
 from wear_kept import Kept  # noqa: E402
+from wear_lit import alight  # noqa: E402
 from wear_match import Match  # noqa: E402
-from wear_sheet import FULL, Sheet, laid_out, original, rooms, rows, shipped, shrunk  # noqa: E402
+from wear_sheet import FULL, Sheet, beside, laid_out, original, rooms, shipped, shrunk, under  # noqa: E402
 
 PIXEL = (0.0072, 0.034, 0.072)  # metres a pixel of the game covers at its sharpest, 960 by 540, where each level is seen from the nearest: 3 m, 14 m and 30 m
 LEAST = 0.4  # of a pixel: under this a sliver of an island is let go,
 FILLED = 2.5  # and under so many texels: the generator fills its texture some way past its islands' edges
 PASSES = (3, 3, 2)  # how often each level is cut, finer where it showed
 STAND_IN = 256  # the side of the page a model keeps for the moment before its pictures are in
-FAINT = (0.35, 0.60)  # how brightly a place must be lit of itself to take its painter's colour: under the first it keeps the original's, lit
-RICHER = 1.25  # an original that is not the body's chief one is given so many times its texels to the metre at the most: more is never seen
+RICHER = 1.25  # an original that is not the body's chief one is given so many times its texels to the metre at the most: more is never seen beside it
+SEEN = 300  # (but this many wherever it has them, two to a pixel of the game from 3 m: a giant's face and hands are looked at from near)
+DENSEST = 1100  # and none of a body of several more than so many (eight to a pixel of the game from 3 m), if that leaves it no more than
+WORTH = 0.6  # so much of its side: a leg made alone has a whole picture to itself, on a beast as high as a knee
 
 
 def level(meta, blob, k, shift):
@@ -61,95 +64,102 @@ def spread(lod, uv):
     return 0.5 * np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]), 0.5 * np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
 
 
-def sheet_of(body, worn):
-    """The originals the body wears, each at the grain the chief one has, or its own if that is coarser: the sheet, and which piece of it each source is."""
+def dense(pos, at):
+    """The texels a body has to the metre, in the mean: `pos` (T, 3, 3) where its triangles' corners are, `at` (T, 3, 2) where on the sheet."""
+    e, f = at[:, 1] - at[:, 0], at[:, 2] - at[:, 0]
+    large = np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1)
+    return float(np.sqrt(np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]).sum() / large.sum()))
+
+
+def sheet_of(body, worn, anew=None, below=None):
+    """The originals the body wears, each at the grain the chief one has or as fine as can be seen, or its own if that is coarser: the sheet, and which piece
+    of it each source is. `anew`: the picture of what is laid anew, the last piece of it. `below`: the height to be left under them, for a width."""
     sources = body.laid.sources
     area = 0.5 * np.linalg.norm(np.cross(worn.pos[:, 1] - worn.pos[:, 0], worn.pos[:, 2] - worn.pos[:, 0]), axis=1)
-    much = np.bincount(np.maximum(worn.source, 0), area * (worn.source >= 0), minlength=len(sources))
+    much = np.bincount(np.maximum(worn.source, 0), area * ((worn.source >= 0) & ~worn.apart), minlength=len(sources))
     names = [n for n in dict.fromkeys(s.sheet for s in sources) if sum(much[k] for k, s in enumerate(sources) if s.sheet == n) > 0]
-    per = {n: max(s.per for k, s in enumerate(sources) if s.sheet == n and much[k] > 0) for n in names}
-    chief = max(names, key=lambda n: sum(much[k] for k, s in enumerate(sources) if s.sheet == n))
-    side = {n: body.sides.get(n, FULL if n == chief else int(np.clip(np.ceil(FULL * RICHER * min(per[chief] / per[n], 1.0) / 64) * 64, 128, FULL))) for n in names}
-    at, size = laid_out([(side[n], side[n]) for n in names])
-    sheet = Sheet(size, [{'texture': shipped(n, side[n]), 'at': list(a), 'size': [side[n], side[n]]} for n, a in zip(names, at)])
-    return sheet, np.array([names.index(s.sheet) if s.sheet in names else 0 for s in sources]), per[chief] * FULL
+    per = {}  # how much of its picture's side each has to the metre, in the mean over all that is cut from it
+    for n in names:
+        of = [k for k, s in enumerate(sources) if s.sheet == n]
+        per[n] = sum(much[k] * sources[k].per for k in of) / sum(much[k] for k in of)
+    chief = max(names, key=lambda n: sum(much[k] for k, s in enumerate(sources) if s.sheet == n)) if names else None
+
+    def enough(n):
+        """The side of the picture an original is given."""
+        most = min(per[chief] * FULL, DENSEST) if DENSEST < per[chief] * FULL * WORTH and len(names) > 1 else per[chief] * FULL
+        share = min((most if n == chief else max(most * RICHER, SEEN)) / (per[n] * FULL), 1.0)
+        return FULL if n == chief and share > WORTH else int(np.clip(np.ceil(FULL * share / 64) * 64, 128, FULL))
+    side = {n: body.sides.get(n) or enough(n) for n in names}
+    while (laid := laid_out([(side[n], side[n]) for n in names], anew and anew.wide_as, below)) is None:  # (more than one sheet holds: the finest of it a little coarser)
+        finest = 0.97 * max([per[n] * side[n] for n in names] + ([anew.per] if anew else []))
+        side = {n: int(np.floor(v * 0.94 / 64) * 64) if per[n] * v > finest else v for n, v in side.items()}
+        if anew and anew.per > finest:
+            anew.per *= 0.94
+    at, size, free = laid
+    pieces = [{'texture': shipped(n, side[n]), 'at': list(a), 'size': [side[n], side[n]]} for n, a in zip(names, at)]
+    if anew:
+        anew.drawn(free)
+        pieces.append({'texture': anew.texture, 'at': list(at[-1]), 'size': list(anew.size)})
+    return Sheet(size, pieces), np.array([names.index(s.sheet) if s.sheet in names else 0 for s in sources])
 
 
-def code_made(mod, sk, meta, blob, lods, worn, places, sheet, skins):
-    """What the repository's code made, painted at a finer grain than its page had, its colours brought to the originals' (wear_match.py), and laid where
-    those leave room, or below them."""
-    page = meta['pages'][0]['size']
-    grain = min(4 * page, FULL)
-    own = [np.flatnonzero(w.source < 0) for w in worn]
-    if not any(len(o) for o in own):
-        return
-    old = [np.stack([w.old[o][..., 0], 1.0 - w.old[o][..., 1]], -1) * grain for w, o in zip(worn, own)]
-    every = {k: np.concatenate([l[k][l['tris'][w.tri[o]]] for l, w, o in zip(lods, worn, own)]) for k in ('pos', 'nrm', 'ao', 'bi', 'bw', 'part')}
-    every['was'] = np.concatenate([w.old[o] for w, o in zip(worn, own)])
-    patches, inks, on = wear_paint.painted(mod, sk, lods[0], every, np.concatenate(old), (grain, grain), skins)
-    for skin in skins:
-        match = Match(meta, blob, skin, worn[0], places[0], sheet.composed(skin))
-        for k, (x, y, _, _) in enumerate(patches):
-            mine = on == k
-            inks[k][skin] = match.brought(inks[k][skin], np.concatenate(old)[mine] - [x, y], every['pos'][mine].mean(1))
-    sizes = [(w, h) for _, _, w, h in patches]
-    used = np.zeros((sheet.size[1], sheet.size[0]), bool)
-    for w, at in zip(worn, places):
-        used |= wear_paint.covered(at[w.source >= 0], sheet.size)
-    spots = rooms(used, sizes)
-    if spots is None:
-        low, tall = rows(sizes, sheet.size[0])
-        spots = [(x, y + sheet.size[1]) for x, y in low]
-        sheet.size = (sheet.size[0], sheet.size[1] + tall + -tall % 4)
-    for spot, ink in zip(spots, inks):
-        sheet.patch(spot, ink)
-    by = np.array([(sx - x, sy - y) for (sx, sy), (x, y, _, _) in zip(spots, patches)], float)[on]
-    first = 0
-    for o, at, was in zip(own, places, old):
-        at[o] = was + by[first:first + len(o), None]
-        first += len(o)
+def placed(worn, sheet, piece, anew):
+    """Each level's corners on the sheet, in texels right and down: those of the originals, and of what is laid anew."""
+    places = []
+    for i, w in enumerate(worn):
+        at = np.zeros((len(w.tri), 3, 2))
+        for k in range(len(sheet.pieces)):
+            on = (w.source >= 0) & ~w.apart & (piece[np.maximum(w.source, 0)] == k)
+            at[on] = sheet.texels(k, w.uv[on])
+        if anew:
+            at[w.apart] = anew.places[i] + sheet.pieces[-1]['at']
+        places.append(at)
+    return places
 
 
-def whole_marks(shows):
-    """Lit marks with the small holes in them (a pupil, the dark in a rune's loop), which are the mark's too: none is larger than what is lit about it."""
-    holes, count = label(binary_fill_holes(shows) & ~shows)
-    if not count:
-        return shows
-    lit, _ = label(shows, np.ones((3, 3)))
-    about = np.bincount(lit.ravel())
-    about[0] = 0
-    ring = maximum_filter(lit, 3)
-    size, near = np.bincount(holes.ravel()), np.zeros(count + 1, int)
-    np.maximum.at(near, holes.ravel(), about[ring.ravel()])
-    small = size <= near
-    small[0] = False
-    return shows | small[holes]
+class CodeMade:
+    """What of a body the repository's code made, painted at a finer grain than its page had: its patches, to be laid where the originals leave room, or
+    beside them. `sizes`: theirs."""
 
+    def __init__(self, mod, sk, meta, lods, worn, skins):
+        page = meta['pages'][0]['size']
+        grain = min(4 * page, FULL)
+        self.mod, self.own, self.skins = mod, [np.flatnonzero(w.source < 0) for w in worn], skins
+        self.old = [np.stack([w.old[o][..., 0], 1.0 - w.old[o][..., 1]], -1) * grain for w, o in zip(worn, self.own)]
+        self.every = {k: np.concatenate([l[k][l['tris'][w.tri[o]]] for l, w, o in zip(lods, worn, self.own)]) for k in (*wear_paint.ASKED, *getattr(mod, 'ASKS', ()))}
+        self.every['was'] = np.concatenate([w.old[o] for w, o in zip(worn, self.own)])
+        self.patches, self.inks, self.on = wear_paint.painted(mod, sk, lods[0], self.every, np.concatenate(self.old), (grain, grain), skins)
+        self.sizes = [(w, h) for _, _, w, h in self.patches]
 
-def alight(mod, sk, meta, blob, lods, worn, places, sheet, skins):
-    """What is lit of itself on the generator's part of the body: the shipped page says where anything is, the painter paints it at the sheet's grain, and
-    what it lights is laid over the original: an eye or a flame in the painter's own colour, a face that is only faintly pale in the original's."""
-    w = worn[0]
-    for skin in skins:
-        some = np.flatnonzero(wear_paint.lit(meta, blob, lods[0], skin)[w.tri] & (w.source >= 0))
-        if not len(some):
-            continue
-        l, share = lods[0], w.share[some]
-        of = l['tris'][w.tri[some]]
-        heavy = share.argmax(2)  # (a corner between others takes the bones of the one it is nearest)
-        nearest = np.take_along_axis(of, heavy, 1)
-        corners = {'pos': w.pos[some], 'nrm': w.nrm[some], 'ao': np.einsum('tcv,tv->tc', share, l['ao'][of]), 'was': w.old[some], **{k: l[k][nearest] for k in ('bi', 'bw', 'part')}}
-        patches, inks, _ = wear_paint.painted(mod, sk, l, corners, places[0][some], sheet.size, [skin])
-        under = sheet.composed(skin)
-        for (x, y, pw, ph), ink in zip(patches, inks):
-            shows = whole_marks(ink[skin][..., 3] > 5)
-            for bx, by, bw, bh in wear_paint.boxes(shows, 2) if shows.any() else []:
-                here = (slice(by, by + bh), slice(bx, bx + bw))
-                there = under[y + by:y + by + bh, x + bx:x + bx + bw]
-                mine = ink[skin][here]
-                k = np.clip((mine[..., 3:] / 255.0 - FAINT[0]) / (FAINT[1] - FAINT[0]), 0.0, 1.0)
-                laid = np.concatenate([np.round(there[..., :3] * (1.0 - k) + mine[..., :3] * k).astype(np.uint8), mine[..., 3:]], -1)
-                sheet.patches.append({'at': [x + bx, y + by], 'rgba': np.where(shows[here][..., None], laid, there), **({'skins': [skin]} if len(skins) > 1 else {})})
+    def room(self, sheet, worn, places):
+        """Where on the sheet they lie, which is made larger if it must be; None if there is no room."""
+        used = np.zeros((sheet.size[1], sheet.size[0]), bool)
+        for w, at in zip(worn, places):
+            used |= wear_paint.covered(at[w.source >= 0], sheet.size)
+        spots = rooms(used, self.sizes)
+        if spots is None:
+            found = beside(sheet.size, self.sizes)
+            if not found:
+                return None
+            spots, sheet.size = found
+        return spots
+
+    def lay(self, meta, blob, worn, places, sheet, spots):
+        """Their colours brought to the originals' (wear_match.py; a painter that says `MATCHED` has done that itself), and they and the corners that are
+        on them laid at `spots`."""
+        old = np.concatenate(self.old)
+        for skin in [] if getattr(self.mod, 'MATCHED', False) else self.skins:
+            match = Match(meta, blob, skin, worn[0], places[0], sheet.composed(skin))
+            for k, (x, y, _, _) in enumerate(self.patches):
+                mine = self.on == k
+                self.inks[k][skin] = match.brought(self.inks[k][skin], old[mine] - [x, y], self.every['pos'][mine].mean(1))
+        for spot, ink in zip(spots, self.inks):
+            sheet.patch(spot, ink)
+        by = np.array([(sx - x, sy - y) for (sx, sy), (x, y, _, _) in zip(spots, self.patches)], float)[self.on]
+        first = 0
+        for o, at, was in zip(self.own, places, self.old):
+            at[o] = was + by[first:first + len(o), None]
+            first += len(o)
 
 
 def stand_in(whole):
@@ -168,43 +178,47 @@ def matter(lod, whole):
     return [round(float(v), 3) for v in (rgb[middle] * area[middle, None]).sum(0) / area[middle].sum()]
 
 
-def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None):
+def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL, lods=None, was=False):
     """A model wearing its originals (`body`: wear_bodies.Body): (its meta, its blob, what there is to say of it). `mod`, `sk`: the creature's module and
-    skeleton, whose painter paints what is none of the generator's; none for a model all of which is."""
+    skeleton, whose painter paints what is none of the generator's; none for a model all of which is. `pixels`: as PIXEL says. `lods`: its levels, where
+    they are at hand with more to them than the file keeps. `was`: the file also says where each vertex lay on the page it was painted on."""
     sources = body.laid.sources
-    lods = [level(meta, blob, k, shift) for k in range(len(meta['lods']))]
+    lods = lods or [level(meta, blob, k, shift) for k in range(len(meta['lods']))]
     fill, worn = FILLED / FULL / body.laid.finest, []
-    for lod, pixel, passes in zip(lods, PIXEL, PASSES):
+    for lod, pixel, passes in zip(lods, pixels, PASSES):
         tex = {s.sheet: seen_as(original(s.sheet), pixel * s.per * FULL) for s in sources}
-        worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], max(fill, LEAST * pixel), passes, pixel))
+        worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], max(fill, LEAST * pixel), passes, pixel, [k for k, s in enumerate(sources) if s.sheet in body.anew]))
 
-    sheet, piece, metre = sheet_of(body, worn[0])
-    places = []  # each level's corners, in texels of the sheet right and down
-    for w in worn:
-        at = np.zeros((len(w.tri), 3, 2))
-        for k in range(len(sheet.pieces)):
-            on = (w.source >= 0) & (piece[np.maximum(w.source, 0)] == k)
-            at[on] = sheet.texels(k, w.uv[on])
-        places.append(at)
+    anew = Anew(name, body.laid, worn, pixels[0]) if any(w.apart.any() for w in worn) else None
+    made = CodeMade(mod, sk, meta, lods, worn, skins) if mod and any((w.source < 0).any() for w in worn) else None
+    sheet, piece = sheet_of(body, worn[0], anew)
+    places = placed(worn, sheet, piece, anew)
+    if made and (spots := made.room(sheet, worn, places)) is None:
+        sheet, piece = sheet_of(body, worn[0], anew, under(made.sizes))
+        places = placed(worn, sheet, piece, anew)
+        spots = made.room(sheet, worn, places)
+    metre = dense(worn[0].pos, places[0])
+    if made:
+        made.lay(meta, blob, worn, places, sheet, spots)
     if mod:
-        code_made(mod, sk, meta, blob, lods, worn, places, sheet, skins)
-        alight(mod, sk, meta, blob, lods, worn, places, sheet, skins)
+        alight(mod, sk, meta, blob, lods, worn, places, sheet, skins, meta['height'])
     assert mod or not any((w.source < 0).any() for w in worn), f'{name}: some of it is none of its original\'s, and nothing is said to paint it'
 
     box = [v - shift[i % 3] for i, v in enumerate(meta['box'])]
-    made = [w.vertices(sheet.uv(at), morphs_of(meta, blob, k), box) for k, (w, at) in enumerate(zip(worn, places))]
+    levels = [w.vertices(sheet.uv(at), morphs_of(meta, blob, k), box, was) for k, (w, at) in enumerate(zip(worn, places))]
     whole = {s: sheet.composed(s) for s in skins}
     page = meta['pages'][0]['size']
     there, here = spread(lods[0], lods[0]['uv'])
     old = float(np.sqrt(there.sum() / here.sum())) * page  # texels its page had to the metre: what goes texel by texel in the game (a death, the grit) keeps that grain
-    meta, blob = written(meta, blob, made, shift, sheet, {s: stand_in(whole[s]) for s in skins})
+    meta, blob = written(meta, blob, levels, shift, sheet, {s: stand_in(whole[s]) for s in skins})
     meta['sheet']['grain'] = [int(round(v * old / metre)) for v in sheet.size]
     say = lambda k: '/'.join(str(n) for n in k)  # noqa: E731
     lost = sorted({s.sheet for s in sources} - {sources[k].sheet for w in worn for k in np.unique(w.source[w.source >= 0])})
-    return meta, blob, made, whole, (
-        f'{", ".join(p["texture"] for p in sheet.pieces)} on {say(sheet.size)}, {len(sheet.patches)} patches; triangles {say(len(l["tris"]) for l in lods)} -> '
-        f'{say(len(m["tris"]) for m, _ in made)}, {np.mean(worn[0].source < 0) * 100:.1f}% of them code\'s; colours off {worn[0].off:.3f}; {metre:.0f} texels to the metre '
-        f'(were {old:.0f})' + (f'; NOT FOUND ON IT: {", ".join(lost)}' if lost else ''))
+    return meta, blob, levels, whole, (
+        f'{", ".join(p["texture"] for p in sheet.pieces)} on {say(sheet.size)}, {len(sheet.patches)} patches, {len(sheet.glows)} glows; triangles {say(len(l["tris"]) for l in lods)} -> '
+        f'{say(len(m["tris"]) for m, _ in levels)}, {np.mean(worn[0].source < 0) * 100:.1f}% of them code\'s; colours off {worn[0].off:.3f}; {metre:.0f} texels to the metre '
+        f'(were {old:.0f})' + (f'; {np.mean(worn[0].apart) * 100:.0f}% of them laid anew, {anew.per:.0f} to the metre' if anew else '')
+        + (f'; NOT FOUND ON IT: {", ".join(lost)}' if lost else ''))
 
 
 def last_build(name, meta, blob, shift):

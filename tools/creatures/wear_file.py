@@ -60,15 +60,18 @@ def written(meta, blob, made, shift, sheet, pages):
         palette = np.frombuffer(b, np.uint8, p['colours'] * 4, p['palette']).reshape(-1, 4)
         rows.append(s7m.page_block(out, p['name'], palette, np.frombuffer(b, np.uint8, p['size'] ** 2, p['texels']).reshape(p['size'], -1)))
     patches = [_patch(out, p) for p in sheet.patches]
+    glows = [{**{k: g[k] for k in ('at', 'size', 'skins') if k in g}, 'cells': [g['lit'].shape[1], g['lit'].shape[0]], 'texels': out.add(g['lit'])} for g in sheet.glows]
     by = out.add(np.frombuffer(b[last:], np.uint8)) - last
 
     def moved(row, keys):
         assert all(row[k] >= last for k in keys), 'something the pages lie before lies before them'
         return {**row, **{k: row[k] + by for k in keys}}
-    new = {**meta, 'lods': lods, 'pages': rows, 'sheet': {'size': [int(v) for v in sheet.size], 'pieces': sheet.pieces, 'patches': patches},
+    new = {**meta, 'lods': lods, 'pages': rows, 'sheet': {'size': [int(v) for v in sheet.size], 'pieces': sheet.pieces, 'patches': patches, **({'glows': glows} if glows else {})},
            'clips': [{**c, 'tracks': [moved(t, ('times', 'values')) for t in c['tracks']]} for c in meta['clips']]}
     if morphs:
         new['morphs'] = morphs
+    if 'maps' in meta:  # (the investigator's pages of his forms and his sheen: tools/player/body/packed.py)
+        new['maps'] = {k: moved(m, ('at',)) for k, m in meta['maps'].items()}
     if 'form' in meta:
         new['form'] = {**meta['form'], 'ribbons': [moved(r, ('verts', 'skin')) for r in meta['form']['ribbons']]}
     return new, out

@@ -58,7 +58,8 @@ def named(verts):
 
 
 def mesh_block(blob: Blob, lod, box):
-    """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles."""
+    """One level of detail's arrays: positions, normals, uvs, occlusion, bones, weights, parts and triangles; and, of a body with a page of its forms that has a sheet
+    besides, where each vertex is on that page (`was`)."""
     nrm = np.concatenate([np.clip(np.round(lod['nrm'] * 127.0), -127, 127), np.zeros((len(lod['nrm']), 1))], 1).astype(np.int8)
     return {
         'verts': int(len(lod['pos'])), 'tris': int(len(lod['tris'])),
@@ -70,6 +71,7 @@ def mesh_block(blob: Blob, lod, box):
         'bw': blob.add(quantise_weights(lod['bw'])),
         'part': blob.add(lod['part'].astype(np.uint8)),
         'idx': blob.add(lod['tris'].astype(named(len(lod['pos'])))),
+        **({'was': blob.add(np.clip(np.round(lod['was'] * 65535.0), 0, 65535).astype('<u2'))} if 'was' in lod else {}),
     }
 
 

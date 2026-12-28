@@ -14,10 +14,10 @@ from PIL import Image, ImageDraw
 import paint
 from paint_surface import Surface
 from wear_cut import welded
-from wear_kept import Kept
 from wear_sheet import boxes, rows
 
 EDGE = 3  # texels a patch reaches past what is on it
+ASKED = ('pos', 'nrm', 'ao', 'bi', 'bw', 'part')  # what a painter is told of each corner
 WHOLE = 256  # texels a side of the whole body painted beside the patches: a painter that asks what is usual on it (how light its hide is) finds that there
 
 
@@ -49,12 +49,12 @@ def painted(mod, sk, lod, corners, at, size, skins):
     body = lod['tris']
     there = np.concatenate([at + by[:, None], np.stack([lod['uv'][body][..., 0], 1.0 - lod['uv'][body][..., 1]], -1) * WHOLE + spots[-1]])
     its = {**lod, 'was': lod['uv']}  # (`was`: where a corner was on the shipped page)
-    asked = {k: corners[k] if isinstance(corners, dict) else its[k][corners] for k in ('pos', 'nrm', 'ao', 'bi', 'bw', 'part', 'was')}
+    asked = {k: corners[k] if isinstance(corners, dict) else its[k][corners] for k in (*ASKED, 'was', *getattr(mod, 'ASKS', ()))}
     flat = {k: np.concatenate([v, its[k][body]]).reshape((-1,) + its[k].shape[1:]) for k, v in asked.items()}
     n = len(there)
     canvas = {**flat, 'uv': np.stack([there[..., 0] / side, 1.0 - there[..., 1] / side], -1).reshape(-1, 2), 'tris': np.arange(3 * n).reshape(n, 3)}
     surf = Surface(canvas, side)
-    painter, kit = mod if isinstance(mod, Kept) else importlib.import_module(f'{mod.ID}_paint'), paint.Kit(mod.ID, surf)
+    painter, kit = mod if hasattr(mod, 'paint') else importlib.import_module(f'{mod.ID}_paint'), paint.Kit(mod.ID, surf)
     inks = [{} for _ in patches]
     for skin in skins:
         rgb, glow = paint.pad_islands(*painter.paint(surf, kit, skin, mod, sk), surf.mask)
@@ -64,19 +64,22 @@ def painted(mod, sk, lod, corners, at, size, skins):
     return patches, inks, on
 
 
-def lit(meta, blob, lod, skin):
-    """The shipped triangles with anything lit of itself on the page of `skin`, and those about them."""
-    b = bytes(blob)
+def glow_of(meta, blob, skin):
+    """How far each texel of the shipped page of `skin` is lit of itself (bytes); None if it has no such page."""
     page = next((p for p in meta['pages'] if p['name'] == skin), None)
     if page is None:
-        return np.zeros(len(lod['tris']), bool)
+        return None
+    b, size = bytes(blob), page['size']
     alpha = np.frombuffer(b, np.uint8, page['colours'] * 4, page['palette']).reshape(-1, 4)[:, 3]
-    out = np.zeros(len(lod['tris']), bool)
-    if not alpha.any():
+    return alpha[np.frombuffer(b, np.uint8, size * size, page['texels']).reshape(size, size)]
+
+
+def lit(meta, blob, lod, skin):
+    """The shipped triangles with anything lit of itself on the page of `skin`, and those about them."""
+    glow, out = glow_of(meta, blob, skin), np.zeros(len(lod['tris']), bool)
+    if glow is None or not glow.any():
         return out
-    size = page['size']
-    glow = alpha[np.frombuffer(b, np.uint8, size * size, page['texels']).reshape(size, size)] > 5
-    on = Surface(lod, size).tri[glow]
+    on = Surface(lod, len(glow)).tri[glow > 5]
     out[on[on >= 0]] = True
     of = welded(lod['pos'])[1][lod['tris']]
     touched = np.zeros(int(of.max()) + 1, bool)

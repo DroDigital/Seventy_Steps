@@ -1,7 +1,7 @@
 """
 The Great One's originals where they lie on it (tools/creatures/wear.py): the gowned dancer's bodice and arms with the face of Ngranek set on her neck, one
 skin; its left ear, which was made hidden in hair, the right one's looking-glass self; the barefoot dancer's legs; the gown, the mantle, the sash's two ends
-and the seven locks, each as it was laid from what was made; the crown and the halo. The inside of its mouth is the repository's own.
+(cut from the mantle, and dyed as the girdle is) and the seven locks, each as it was laid from what was made; the crown and the halo. The inside of its mouth is the repository's own.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def laid(mod, sk):
         more(laid_by(legs, lambda p, s=s: body.slimmed(p, s), keep=lambda p, m=m: (p[:, 1] < body.BARE * body.LEG + 0.02) & (m * p[:, 0] > 0.0)))
     more(_sheet('skirt', gown))
     for name in cloth.NAMES[1:]:
-        more(_sheet(name, cloak))
+        more(_sheet(name, original('great_ones_sash') if name.startswith('sash') else cloak))
     for name in shells.hair.LOCKS:
         more(_sheet(name, head))
     for name in ('crown', 'halo'):

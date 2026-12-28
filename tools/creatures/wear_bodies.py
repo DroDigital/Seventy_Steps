@@ -16,11 +16,12 @@ REACH = 0.018  # of a creature's height: a shell of its mesh whose middle place 
 
 
 class Body:
-    """`laid`: the originals where they lie. `sides`: the texels to a side an original is given, where its share of the body does not say it well."""
+    """`laid`: the originals where they lie. `sides`: the texels to a side an original is given, where its share of the body does not say it well. `anew`: the
+    originals too finely cut to be worn as they were unwrapped, which a picture of their own is laid out from (wear_anew.py)."""
 
     def __init__(self, sources, height, reach=REACH, sides=None, apart=False):
         self.laid = Laid(sources, height, reach, apart)
-        self.sides = sides or {}
+        self.sides, self.anew = sides or {}, ()
 
 
 def whole(body, sheet=None):
@@ -65,8 +66,42 @@ TABLE = {
 }
 
 
+# The pieces too finely cut to be worn as they were unwrapped (docs/CREATURE_MODELS.md §6): each lies on its creature many times over, or is all small islands,
+# and would have been cut into six to thirty times its triangles, fifteen thousand of them and more
+ANEW = {
+    'azathoth': ('azathoth_dome', 'azathoth_mouth', 'azathoth_rope'),
+    'bokrug': ('bokrug_fin', 'bokrug_weed'),
+    'dunwich_horror': ('dunwich_face', 'dunwich_leg', 'dunwich_rope', 'dunwich_trunk2'),
+    'ghatanothoa': ('ghatanothoa_root', 'ghatanothoa_trunk'),
+    'gug': ('gug_arm', 'gug_head'),
+    'hastur': ('hastur_strip',),
+    'mother_hydra': ('mother_hydra_tendril',),
+    'nodens': ('nodens_lock',),
+    'nug': ('nug_eyestalk', 'nug_tentacle'),
+    'nyarlathotep_eldritch': ('nyarlathotep_arm',),
+    'other_gods': ('other_gods_arm', 'other_gods_paw'),
+    'rhan_tegoth': ('rhan_claw', 'rhan_limb', 'rhan_lock', 'rhan_tuft'),
+    'shoggoth_boss': ('shoggoth_boss_tentacle',),
+    'shub_niggurath': ('shub_niggurath_leg', 'shub_niggurath_mouth', 'shub_niggurath_rope'),
+    'star_spawn': ('star_spawn_arm',),
+    'wilbur_whateley': ('wilbur_whateley_feeler', 'wilbur_whateley_leg'),
+    'yeb': ('yeb_skirt', 'yeb_tendril'),
+    'yithian': ('yithian_claw', 'yithian_feeler', 'yithian_flower', 'yithian_limb3', 'yithian_trumpet', 'yithian_weapon'),
+    'yithian_archivist': ('eryx_tube', 'hastur_clasp', 'yithian_claw', 'yithian_feeler', 'yithian_flower', 'yithian_limb3', 'yithian_trumpet'),
+    'zann_window_thing': ('zann_bow', 'zann_casement', 'zann_sheet', 'zann_shutter', 'zann_viol'),
+    'zkauba': ('zkauba_arm', 'zkauba_claw', 'zkauba_hand', 'zkauba_key', 'zkauba_mitten'),
+    'zkauba_eldritch': ('zkauba_arm', 'zkauba_claw', 'zkauba_hand', 'zkauba_key'),
+}
+
+
 def of(name, mod, sk):
     """The creature's originals where they lie."""
+    body = _of(name, mod, sk)
+    body.anew = ANEW.get(name, body.anew)
+    return body
+
+
+def _of(name, mod, sk):
     if name in TABLE:
         return TABLE[name](mod, sk)
     if importlib.util.find_spec(f'{name}_wear'):

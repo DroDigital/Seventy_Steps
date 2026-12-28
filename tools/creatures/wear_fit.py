@@ -40,6 +40,8 @@ def colour(tex, uv):
 def shells(laid, lod):
     """Which original each triangle is of, told shell by shell: -2 for the shells none lies under (a charm, a tongue, a blade: the repository's code made
     them), else the number of the one it lies on, where a creature's pieces stand apart, or -1, whichever is nearest at every place."""
+    if laid.parted:
+        return laid.parted(lod)
     first, of = welded(lod['pos'])
     f = of[lod['tris']]
     ends = np.concatenate([f[:, 0], f[:, 1]]), np.concatenate([f[:, 1], f[:, 2]])
@@ -86,15 +88,18 @@ def four(bi, bw, share):
 class Worn:
     """A level cut and placed, corner by corner: `tri` the shipped triangle each lies in, `share` its corners' shares of that one's, `pos`, `nrm`; `source`
     which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with. `off`: how far its colours are from the
-    originals', in the mean. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest."""
+    originals', in the mean. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew`
+    (their numbers) has a picture of its own (`apart`; wear_anew.py) and is left whole, but for what the cut of its neighbour took of it. `whose`: which
+    original a triangle is asked of (-1: the nearest)."""
 
-    def __init__(self, lod, laid, pictures, least, passes, pixel=0.0):
+    def __init__(self, lod, laid, pictures, least, passes, pixel=0.0, anew=()):
         self.lod, self.laid = lod, laid
         dot = pixel * laid.dots  # dots to a pixel
         self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
         shows, finest = max(SHOWS[0], SHOWS[1] * dot ** 2), max(FINEST[0], FINEST[1] * dot ** 2)
         whose = shells(laid, lod)
-        theirs, ours = np.flatnonzero(whose > -2), np.flatnonzero(whose == -2)
+        left = self._left(whose, anew)
+        theirs, ours = np.flatnonzero((whose > -2) & (left < 0)), np.flatnonzero((whose == -2) | (left >= 0))
         self.off, tri, share, source, uv = 0.0, np.zeros(0, int), np.zeros((0, 3, 3)), np.zeros(0, int), np.zeros((0, 3, 2))
         if len(theirs):
             mesh = Mesh(lod['pos'], lod['nrm'], lod['tris'][theirs], whose[theirs])
@@ -118,10 +123,23 @@ class Worn:
             tri, source = theirs[tri], seen.source
         self.tri = np.concatenate([tri, ours])
         self.share = np.concatenate([share, np.tile(np.eye(3), (len(ours), 1, 1))])
-        self.source = np.concatenate([source, np.full(len(ours), -1)])
+        self.source = np.concatenate([source, left[ours]])
+        self.apart = np.isin(self.source, anew) & (self.source >= 0)
+        self.whose = whose[self.tri]
         self.uv = np.concatenate([uv, np.zeros((len(ours), 3, 2))])
         self.pos, self.nrm = self._at(self.tri, self.share)
         self.old = np.einsum('tcv,tvd->tcd', self.share, lod['uv'][lod['tris'][self.tri]])
+
+    def _left(self, whose, anew):
+        """The original of each triangle that is left whole, -1 for the others."""
+        out = np.full(len(whose), -1)
+        if len(anew):
+            out[:] = whose
+            any_ = np.flatnonzero(whose == -1)
+            mid = self.lod['tris'][any_]
+            out[any_] = self.laid.look(self.lod['pos'][mid].mean(1), _unit(self.lod['nrm'][mid].mean(1))).source
+            out[~np.isin(out, anew)] = -1
+        return out
 
     def _at(self, tri, share):
         of = self.lod['tris'][tri]
@@ -145,16 +163,18 @@ class Worn:
         shows = (d > OFF) & ((there.island != on.island[t]) | (slid > self.slips))
         return np.bincount(t, d, minlength=len(pos)) / n, large, np.bincount(t, shows, minlength=len(pos)) / n * large
 
-    def vertices(self, uv, morphs, box):
+    def vertices(self, uv, morphs, box, was=False):
         """The level as arrays to write, one vertex to every corner that differs in anything the file keeps, in the order the triangles first name them; and
-        its morphs' offsets likewise."""
+        its morphs' offsets likewise. `was`: with where each corner lay on the page the body was painted on."""
         n = len(self.tri) * 3
         share, of, lod = self.share.reshape(n, 3), np.repeat(self.lod['tris'][self.tri], 3, 0), self.lod
         bi, bw = four(lod['bi'][of], lod['bw'][of], share)
         out = {'pos': self.pos.reshape(n, 3), 'nrm': self.nrm.reshape(n, 3), 'uv': uv.reshape(n, 2), 'ao': (lod['ao'][of] * share).sum(1), 'bi': bi, 'bw': bw,
                'part': np.repeat(lod['part'][lod['tris'][self.tri][:, 0]], 3)}
+        if was:
+            out['was'] = self.old.reshape(n, 2)
         moved = [np.einsum('nk,nkd->nd', share, m[of]) for m in morphs]
-        fine = [(out['nrm'], 127), (out['uv'], 65535), (out['ao'][:, None], 255), (bw, 255)] + [(m, 1e5) for m in moved]
+        fine = [(out['nrm'], 127), (out['uv'], 65535), (out['ao'][:, None], 255), (bw, 255)] + ([(out['was'], 65535)] if was else []) + [(m, 1e5) for m in moved]
         key = np.concatenate([s7m.quantise_positions(out['pos'], box), bi, out['part'][:, None]] + [np.round(v * by) for v, by in fine], 1).astype(np.int64)
         _, first, corner = np.unique(key, axis=0, return_index=True, return_inverse=True)
         order = np.argsort(first)

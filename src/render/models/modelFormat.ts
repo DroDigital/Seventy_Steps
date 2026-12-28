@@ -43,6 +43,10 @@ export interface ModelSheet {
   grain: readonly [number, number]; // cells across it of the size a texel of the body's baked page had: what goes texel by texel in the game (a death, grit) goes by these
   pieces: readonly { texture: string; at: readonly [number, number]; size: readonly [number, number]; skins?: readonly string[] }[];
   patches: readonly { at: readonly [number, number]; size: readonly [number, number]; rgba: Uint8Array; skins?: readonly string[] }[];
+  /** How far a place is lit of itself under the generator's own colours, a byte to each of `cells`: a phosphorescent hide, a pale face. */
+  glows: readonly { at: readonly [number, number]; size: readonly [number, number]; cells: readonly [number, number]; lit: Uint8Array; skins?: readonly string[] }[];
+  /** Where its pictures lie: `<from>/textures` under public. */
+  from: string;
 }
 
 export type TrackKind = 'rot' | 'pos' | 'scale' | 'morph';
@@ -90,7 +94,8 @@ export interface CreatureModel {
 interface RawLod { verts: number; tris: number; pos: number; nrm: number; uv: number; ao: number; bi: number; bw: number; part: number; idx: number }
 interface RawPage { name: string; size: number; colours: number; palette: number; texels: number }
 interface RawPatch { at: [number, number]; size: [number, number]; skins?: string[]; colours: number; palette: number; texels: number }
-interface RawSheet { size: [number, number]; grain: [number, number]; pieces: { texture: string; at: [number, number]; size: [number, number]; skins?: string[] }[]; patches: RawPatch[] }
+interface RawGlow { at: [number, number]; size: [number, number]; cells: [number, number]; skins?: string[]; texels: number }
+interface RawSheet { size: [number, number]; grain: [number, number]; pieces: { texture: string; at: [number, number]; size: [number, number]; skins?: string[] }[]; patches: RawPatch[]; glows?: RawGlow[]; from?: string }
 interface RawTrack { bone: number; kind: TrackKind; keys: number; scale?: number; times: number; values: number }
 interface RawClip { name: string; frames: number; loop: boolean; stride: number; markers: Record<string, number[]>; tracks: RawTrack[] }
 
@@ -114,6 +119,14 @@ function readSheet(raw: RawSheet, u8: (at: number, n: number) => Uint8Array): Mo
       }
       return { at: up(p.at, p.size), size: p.size, rgba, ...(p.skins && { skins: p.skins }) };
     }),
+    glows: (raw.glows ?? []).map((g) => {
+      const [w, h] = g.cells;
+      const rows = u8(g.texels, w * h);
+      const lit = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) lit.set(rows.subarray(y * w, (y + 1) * w), (h - 1 - y) * w);
+      return { at: up(g.at, g.size), size: g.size, cells: g.cells, lit, ...(g.skins && { skins: g.skins }) };
+    }),
+    from: raw.from ?? 'creatures',
   };
 }
 

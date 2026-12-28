@@ -1,16 +1,20 @@
 """
 The sheet a creature's unwrap lies on when it wears the generator's own textures (tools/creatures/wear.py): each original whole, in a place of its own, and
-over them the few patches that are not the generator's: what of the body the repository's code made, and what of it is lit of itself. The game puts it
-together as the creature comes near (render/models/modelSheet.ts) from the pictures under public/creatures/textures; `composed` is the same thing here.
+over them the few patches that are not the generator's: what of the body the repository's code made, and what of it is brightly lit of itself. What is only
+faintly lit keeps the original's colours, and small maps say how far. The game puts it together as the creature comes near (render/models/modelSheet.ts)
+from the pictures under public/creatures/textures; `composed` is the same thing here.
 """
 
 from __future__ import annotations
 
+import functools
 import os
 
 import numpy as np
 from PIL import Image
 from scipy.ndimage import find_objects, label
+
+import wear_retouch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -18,6 +22,8 @@ TEXTURES = os.path.join(ROOT, 'public', 'creatures', 'textures')
 FULL = 2048  # the side the generator's textures have
 MARGIN = 6  # texels kept clear round what a mesh uses, when a patch is laid in a part of an original no triangle lies on
 WIDEST = 4096  # (every graphics card the game runs on takes a texture this wide)
+GLOW = 4  # texels of a sheet, each way, to one of the maps that say how far it is lit
+STEP = 128  # the widths a sheet is tried in
 
 
 def rows(sizes, width):
@@ -33,14 +39,67 @@ def rows(sizes, width):
     return at, y + tall
 
 
-def laid_out(sizes):
-    """Where each original lies, and how large the sheet is: ((x, y) of each, (width, height))."""
-    width = max(FULL, max(w for w, _ in sizes))
-    at, height = rows(sizes, width)
-    if height > WIDEST:
-        width = WIDEST
-        at, height = rows(sizes, width)
-    return at, (width, height + -height % 4)
+def stacked(sizes, width):
+    """Rectangles laid in a strip of `width` one after another, each as low as it goes and as far to the left: (each one's place, the height taken)."""
+    line, at = [(0, 0)], []  # the skyline: where each step of it begins, and how low it is
+    for w, h in sizes:
+        best = None
+        for i, (x, _) in enumerate(line):
+            if x + w > width:
+                break
+            y = max(low for k, (start, low) in enumerate(line) if start < x + w and (line[k + 1][0] if k + 1 < len(line) else width) > x)
+            if best is None or y < best[1]:
+                best = (x, y)
+        x, y = best
+        at.append(best)
+        after = [low for start, low in line if start <= x + w][-1]
+        line = [s for s in line if s[0] < x] + [(x, y + h)] + ([(x + w, after)] if x + w < width else []) + [s for s in line if s[0] > x + w]
+    return at, max(y + h for (_, y), (_, h) in zip(at, sizes))
+
+
+def laid_out(sizes, free=None, below=None):
+    """Where each original lies, and how large the sheet is: ((x, y) of each, (width, height)), the smallest that holds them and is no wider or higher than
+    `WIDEST`; None if none does. `free`: one picture more, a function that says its size for a width it is asked to have; it lies last. `below`: how much height
+    is to be left under them all, for the width they take."""
+    best = None
+    frees = [free(w) for w in range(STEP * 2, WIDEST + 1, STEP)] if free else [None]
+    for width in range(-(-max([w for w, _ in sizes] + [STEP]) // STEP) * STEP, WIDEST + 1, STEP):
+        under = below(width) if below else 0
+        for more in frees:
+            if more and (more[0] > width or more[1] > WIDEST):
+                continue
+            every = list(sizes) + ([more] if more else [])
+            for by in (lambda s: (-s[1], -s[0]), lambda s: (-s[0], -s[1])):
+                order = sorted(range(len(every)), key=lambda i: by(every[i]))
+                spots, height = stacked([every[i] for i in order], width)
+                height += -height % 4
+                if height + under <= WIDEST and (best is None or (width * (height + under), max(width, height)) < best[0]):
+                    best = ((width * (height + under), max(width, height)), [spots[order.index(i)] for i in range(len(every))], (width, height), more)
+    return best and best[1:]
+
+
+def under(sizes):
+    """How much height rectangles take laid under a sheet, for the width it has (`laid_out`, `below`): more than there is where one of them is wider."""
+    def tall(width):
+        if max(w for w, _ in sizes) > width:
+            return WIDEST + 1
+        height = rows(sizes, width)[1]
+        return height + -height % 4
+    return tall
+
+
+def beside(size, sizes):
+    """Rectangles laid below a sheet of `size` that has no room for them, or to the right of it, whichever leaves it the smaller: (each one's place, its size
+    now); None if there is no room there either."""
+    (w, h), best = size, None
+    for wide, below in [(w, True)] + [(v, False) for v in range(max(s[0] for s in sizes), WIDEST - w + 1, 32)]:
+        if max(s[0] for s in sizes) > wide:
+            continue
+        spots, tall = rows(sizes, wide)
+        now = (w, h + tall + -tall % 4) if below else (w + wide + -wide % 4, max(h, tall + -tall % 4))
+        if max(now) <= WIDEST and (best is None or now[0] * now[1] < best[1][0] * best[1][1]):
+            best = ([(x, y + h) if below else (x + w, y) for x, y in spots], now)
+    return best
 
 
 def boxes(mask, grow):
@@ -82,10 +141,11 @@ def rooms(used, sizes):
 
 
 class Sheet:
-    """What is on the sheet: `pieces` ({texture, at, size}), `patches` ({at, rgba, skins}), and its `size` (w, h)."""
+    """What is on the sheet: `pieces` ({texture, at, size}), `patches` ({at, rgba, skins}), `glows` ({at, size, lit, skins}: how far a place is lit of itself,
+    a byte to `GLOW` texels each way), and its `size` (w, h)."""
 
     def __init__(self, size, pieces):
-        self.size, self.pieces, self.patches = tuple(size), pieces, []
+        self.size, self.pieces, self.patches, self.glows = tuple(size), pieces, [], []
 
     def texels(self, piece, uv):
         """A place on an original (v up) as one on the sheet, in texels right and down."""
@@ -104,6 +164,14 @@ class Sheet:
         else:
             self.patches += [{'at': list(at), 'rgba': inks[s], 'skins': [s]} for s in skins]
 
+    def glow(self, lit, skins):
+        """Maps laid for `skins` ({skins: [...]}, or nothing for all) of how far the texels of the whole sheet are lit: `lit` (H, W) bytes."""
+        h, w = lit.shape[0] // GLOW, lit.shape[1] // GLOW
+        small = lit[:h * GLOW, :w * GLOW].reshape(h, GLOW, w, GLOW)
+        mean, on = small.mean((1, 3)), small.max((1, 3)) > 5
+        for x, y, bw, bh in boxes(on, 1) if on.any() else []:
+            self.glows.append({'at': [x * GLOW, y * GLOW], 'size': [bw * GLOW, bh * GLOW], 'lit': np.round(mean[y:y + bh, x:x + bw]).astype(np.uint8), **skins})
+
     def composed(self, skin='base'):
         """The sheet as the game has it: (H, W, 4) bytes, rows top first, the last how far a texel is lit of itself."""
         out = np.zeros((self.size[1], self.size[0], 4), np.uint8)
@@ -115,6 +183,11 @@ class Sheet:
             if skin in p.get('skins', [skin]):
                 x, y = p['at']
                 out[y:y + p['rgba'].shape[0], x:x + p['rgba'].shape[1]] = p['rgba']
+        for g in self.glows:
+            if skin in g.get('skins', [skin]):
+                (x, y), (w, h) = g['at'], g['size']
+                here = out[y:y + h, x:x + w, 3]
+                np.maximum(here, np.asarray(Image.fromarray(g['lit']).resize((w, h), Image.BILINEAR)), out=here)
         return out
 
 
@@ -134,29 +207,35 @@ def picture(name):
     return _pictures[name]
 
 
+ELSEWHERE = {}  # the texture of a piece that is no creature's, by its name: where it is (tools/people/dress.py)
+
+
 def downloaded(piece):
     """The texture of `piece` as it came with it: a JPEG, but for a body or two that came with a PNG."""
-    path = os.path.join(HERE, 'build', piece, 'original.jpg')
+    if piece in ELSEWHERE:
+        return ELSEWHERE[piece]
+    path = os.path.join(HERE, 'build', wear_retouch.source_of(piece), 'original.jpg')
     return path if os.path.exists(path) else path[:-3] + 'png'
 
 
+@functools.lru_cache(maxsize=6)
 def original(piece):
-    """The texture of `piece` as it was downloaded."""
-    return np.asarray(Image.open(downloaded(piece)).convert('RGB'))
+    """The texture of `piece` as it is worn: as it was downloaded, but for the few that are mended (wear_retouch.py)."""
+    return wear_retouch.mended(piece, np.asarray(Image.open(downloaded(piece)).convert('RGB')))
 
 
 def shipped(piece, side=FULL):
-    """The original of `piece` among the game's textures at `side` texels: its own bytes as they were downloaded, or, where a part seen small needs no more,
-    the same picture smaller. The name it has there."""
+    """The original of `piece` among the game's textures at `side` texels: its own bytes as they were downloaded; or, where a part seen small needs no more,
+    the same picture smaller, and where it had to be mended, that. The name it has there."""
     path = downloaded(piece)
     data, im = open(path, 'rb').read(), Image.open(path)
-    whole = side >= im.size[0] and path.endswith('.jpg')
+    whole = side >= im.size[0] and path.endswith('.jpg') and piece not in wear_retouch.MENDED
     name = piece if side >= im.size[0] else f'{piece}_{side}'
     os.makedirs(TEXTURES, exist_ok=True)
     out = os.path.join(TEXTURES, f'{name}.jpg')
     if not whole:
-        im = im.convert('RGB')
-        (im if side >= im.size[0] else im.resize((side, side), Image.LANCZOS)).save(out, quality=94, subsampling=0, optimize=True)
+        im = Image.fromarray(original(piece))
+        (im if side >= im.size[0] else im.resize((side, side), Image.LANCZOS)).save(out, quality=95, subsampling=0, optimize=True)
     elif not os.path.exists(out) or open(out, 'rb').read() != data:
         with open(out, 'wb') as f:
             f.write(data)

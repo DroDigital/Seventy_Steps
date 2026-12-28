@@ -1,7 +1,7 @@
 """
-Hastur's originals where they lie on him (tools/creatures/wear.py): the mantle, the sleeve and the hand on either side, the pallid face in the hood; and the
-torn strip, whose near face every tatter of his hem and every curtain within the mantle was cut from. The dark in the hood, the sign on his breast and the
-light behind it all are the repository's own.
+Hastur's originals where they lie on him (tools/creatures/wear.py): the mantle, the sleeve and the hand on either side; and the torn strip, whose near face
+every tatter of his hem and every curtain within the mantle was cut from. The dark in the hood, the sign on his breast and the light behind it all are the
+repository's own; so is the colour of the pallid face, which came as white and as blank as a shop's dummy, and whose sockets and cracks his painter drew.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ def _strip(P, tris, raw):
 
 
 def laid(mod, sk):
-    out = {'robe': laid_by(original('hastur_robe'), robe.place), 'face': laid_by(original('hastur_face'), made.face_place)}
+    out = {'robe': laid_by(original('hastur_robe'), robe.place)}
     for s in 'RL':
         out['hand' + s] = laid_by(original('hastur_hand'), lambda q, s=s: rig_.hand_place(q, s))
         out['sleeve' + s] = laid_by(original('hastur_sleeve'), lambda q, s=s: made.sleeve_place(q, s))
