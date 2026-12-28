@@ -188,6 +188,17 @@ describe('what drags over the ground', () => {
     expect(held!).toBeGreaterThan(swept! - 0.006);
   });
 
+  it.each(['father_dagon', 'bokrug', 'shub_niggurath', 'hastur'])('of %s hangs as high as it would of itself, where it does not lie', (id) => {
+    const model = modelOf(id);
+    const loose = createChains(model, 0.3, motionOf(id)!.lies, { bones: /^$/ });
+    const beats: Beat[] = [{ ticks: 60 }, { ticks: 90, ahead: pace(id) }, { ticks: 90 }, { ticks: 40, turned: 120 * DEG * TICK }, { ticks: 60 }];
+    const [held, swept] = [undefined, loose].map((chains) => {
+      const ticks = drawn(id, beats, motionOf(id), chains).slice(20);
+      return dragging(id).map((i) => ticks.reduce((sum, at) => sum + at[i * 3 + 1]!, 0) / ticks.length / model.height);
+    });
+    held!.forEach((high, k) => expect(Math.abs(high - swept![k]!), model.bones[dragging(id)[k]!]!.name).toBeLessThan(0.02));
+  });
+
   it.each(DRAGS)('of %s lies still once its body does', (id) => {
     const [held, swept] = both(id, [...round, { ticks: 180 }], 240);
     expect(held!).toBeLessThan(swept! + 0.02); // (no more than its breath stirs of it)

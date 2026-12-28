@@ -238,7 +238,9 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
       if (round) [qx, qy, qz, qw] = lying?.on[i] && !swings ? drawnRound(drags, i, on, now, round) : aroundUp(round, qx, qy, qz, qw); // (what is not laid on the ground after it is turned round alone: all it bears stays as high as it was)
       if (round && lying?.on[i]) lying.free.set(aroundUp(round, lying.free[r], lying.free[r + 1], lying.free[r + 2], lying.free[r + 3]), r);
     }
-    if (chains && isChain(model, i) && (round || (lying?.on[i] && lying.kept[i]))) rest(model, i, chainAt - 1, chains, qx, qy, qz, qw, wp, s0, !!round || lying!.kept[i] > 1);
+    const kept = lying?.on[i] ? lying.kept[i] : 0;
+    const held = !!drags && drags.held[i] > 0.5;
+    if (chains && isChain(model, i) && (kept || Math.abs(round) > 1e-3)) rest(model, i, chainAt - 1, chains, qx, qy, qz, qw, wp, s0, kept > 1 || held, kept > 0 || held); // (what the ground has let go of falls and swings as it did)
     wq[r] = qx; wq[r + 1] = qy; wq[r + 2] = qz; wq[r + 3] = qw;
     s.ws[t] = pose.scl[t]; s.ws[t + 1] = pose.scl[t + 1]; s.ws[t + 2] = pose.scl[t + 2];
     if (globes) EVEN.fill(s.ws[t]);
@@ -249,7 +251,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
 }
 
 /** A chain's bone that lies on the ground (`lies`), or is bent no further, turned as `q` in the world: its tip is there, and what drove it on is spent. */
-function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, wp: Float32Array, scale: number, lies: boolean): void {
+function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx: number, qy: number, qz: number, qw: number, wp: Float32Array, scale: number, lies: boolean, spent: boolean): void {
   const child = chainsOf(model).child[bone];
   const [from, to] = [model.bones[bone].at, child >= 0 ? model.bones[child].at : null];
   const [dx, dy, dz] = to ? [to[0] - from[0], to[1] - from[1], to[2] - from[2]] : restDir(model, bone);
@@ -258,7 +260,7 @@ function rest(model: CreatureModel, bone: number, k: number, st: ChainState, qx:
   st.tip[k * 3] = wp[bone * 3] + (dx + 2 * (qw * cx + qy * cz - qz * cy)) * len;
   st.tip[k * 3 + 1] = wp[bone * 3 + 1] + (dy + 2 * (qw * cy + qz * cx - qx * cz)) * len;
   st.tip[k * 3 + 2] = wp[bone * 3 + 2] + (dz + 2 * (qw * cz + qx * cy - qy * cx)) * len;
-  for (const c of [0, 1, 2]) st.vel[k * 3 + c] *= CHAIN_SPENT;
+  if (spent) for (const c of [0, 1, 2]) st.vel[k * 3 + c] *= CHAIN_SPENT;
   if (lies) st.vel[k * 3 + 1] = Math.max(0, st.vel[k * 3 + 1]);
 }
 
