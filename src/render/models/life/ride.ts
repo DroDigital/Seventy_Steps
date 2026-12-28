@@ -9,7 +9,7 @@
 
 import type { MotionRig } from '../../../data/motion/motionTypes';
 import type { CreatureModel } from '../modelFormat';
-import { morphOffsets } from '../modelMorphs';
+import { morphNames, morphOffsets } from '../modelMorphs';
 import type { Pose } from '../modelPose';
 import type { Made } from './made';
 import { carryBone, placeOn, product, turnedBy, turnOf, writeLocal, type Lay, type Stand } from './stand';
@@ -29,15 +29,30 @@ interface Rider {
   shapes: readonly (readonly [morph: number, x: number, y: number, z: number])[]; // and how far each of its morphs moves that skin, at rest
 }
 
-export interface Riders {
+interface Seats {
   list: readonly Rider[];
   bones: readonly number[]; // every bone whose skin any of them lies in
+}
+
+export interface Riders extends Seats {
   scl: Float32Array; // how wide each bone is by its clip alone, of the picture in hand...
   morph: Float32Array; // ...and how far each morph is
 }
 
+const known = new WeakMap<CreatureModel, WeakMap<MotionRig, Seats | null>>(); // read once of a model, however many of its kind there are
+
+/** What of `rig.rides` lies in whose skin, and room for how wide that is; null for a body with none. */
+export function ridersOf(model: CreatureModel, rig: MotionRig | undefined, made: Made): Riders | null {
+  if (!rig?.rides) return null;
+  let its = known.get(model);
+  if (!its) known.set(model, (its = new WeakMap()));
+  if (!its.has(rig)) its.set(rig, seatsOf(model, rig, made));
+  const seats = its.get(rig);
+  return seats ? { ...seats, scl: new Float32Array(model.bones.length * 3).fill(1), morph: new Float32Array(morphNames(model).length) } : null;
+}
+
 /** Whose skin lies round the foot of what `which` names, by the model's own mesh: the points of it nearest to each that are not theirs, nor a limb's (`limbs`), that starts there and goes its own way. */
-export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seats = [] }: MotionRig = {}, made: Made): Riders | null {
+function seatsOf(model: CreatureModel, { rides: which, limbs, sits = [] }: MotionRig, made: Made): Seats | null {
   const lod = model.lods[0];
   if (!which || !lod) return null;
   const rides = Uint8Array.from(model.bones, (b) => (which.test(b.name) ? 1 : 0));
@@ -62,7 +77,7 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seat
       else owns.set(whose, [v]);
     }
   }
-  const rows = skin.slice().sort((a, b) => lod.pos[a * 3] - lod.pos[b * 3]);
+  const rows = placesOf(lod.pos, skin.slice().sort((a, b) => lod.pos[a * 3] - lod.pos[b * 3]));
   const morphs = morphOffsets(model, 0);
   const list: Rider[] = [];
   model.bones.forEach((_, lead) => {
@@ -73,8 +88,8 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seat
     const up = [0, 1, 2].reduce((sum, c) => sum + (joint[c] - foot[c]) * tall[c], 0) / (Math.hypot(...tall) || 1);
     const within = up >= -Math.hypot(...deep) - LEAST * model.height && up <= Math.hypot(...tall);
     const round = within ? joint : ([0, 1, 2].map((c) => foot[c] + deep[c]) as [number, number, number]);
-    const by = seats.find((s) => s.bones.test(model.bones[lead].name))?.by ?? [0, 0, 0];
-    const sits = [by[0] * model.height, by[1] * model.height, by[2] * model.height] as const;
+    const by = sits.find((s) => s.bones.test(model.bones[lead].name))?.by ?? [0, 0, 0];
+    const down = [by[0] * model.height, by[1] * model.height, by[2] * model.height] as const;
     const near = nearest(lod.pos, skin, foot);
     const holds = new Map<number, number>();
     for (const v of near) for (let k = 0; k < 4; k++) if (lod.weights[v * 4 + k]) holds.set(lod.bones[v * 4 + k], (holds.get(lod.bones[v * 4 + k]) ?? 0) + lod.weights[v * 4 + k] / 255 / near.length);
@@ -84,39 +99,53 @@ export function ridersOf(model: CreatureModel, { rides: which, limbs, sits: seat
     const moved = (by: Float32Array, c: number): number => near.reduce((sum, v) => sum + by[v * 3 + c], 0) / near.length;
     const shapes = morphs.map((by, k) => [k, moved(by, 0), moved(by, 1), moved(by, 2)] as const).filter(([, x, y, z]) => Math.hypot(x, y, z) > 1e-4 * model.height);
     const its = made.sets.find((set) => set[0] === lead) ?? [lead];
-    for (const bone of its) list.push({ bone, lead, foot, tall, round, sits, hosts: hosts.map(([b, share]) => [b, share / all] as const), shapes });
+    for (const bone of its) list.push({ bone, lead, foot, tall, round, sits: down, hosts: hosts.map(([b, share]) => [b, share / all] as const), shapes });
   });
   if (!list.length) return null;
-  return { list, bones: [...new Set(list.flatMap((r) => r.hosts.map(([b]) => b)))], scl: new Float32Array(model.bones.length * 3).fill(1), morph: new Float32Array(morphs.length) };
+  return { list, bones: [...new Set(list.flatMap((r) => r.hosts.map(([b]) => b)))] };
 }
 
-/** How far point `v` is from the nearest of `rows`, points told from the body's right to its left: from where it lies among them outward both ways, no further than that nearest can be. */
-function offFrom(pos: Float32Array, v: number, rows: readonly number[]): number {
-  const [x, y, z] = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]];
-  let [low, high] = [0, rows.length];
-  while (low < high) {
-    const mid = (low + high) >> 1;
-    if (pos[rows[mid] * 3] < x) low = mid + 1;
-    else high = mid;
-  }
-  let least = Infinity;
-  const near = (u: number): boolean => { // whether any beyond it can still be nearer
-    const dx = (x - pos[u * 3]) ** 2;
-    if (dx >= least) return false;
-    least = Math.min(least, dx + (y - pos[u * 3 + 1]) ** 2 + (z - pos[u * 3 + 2]) ** 2);
-    return true;
-  };
-  for (let [a, b] = [low - 1, low]; a >= 0 || b < rows.length; ) {
-    if (a >= 0) a = near(rows[a]) ? a - 1 : -1;
-    if (b < rows.length) b = near(rows[b]) ? b + 1 : rows.length;
-  }
-  return Math.sqrt(least);
+/** Where the points `which` lie, one after the other. */
+function placesOf(pos: Float32Array, which: readonly number[]): Float32Array {
+  const at = new Float32Array(which.length * 3);
+  which.forEach((v, i) => at.set(pos.subarray(v * 3, v * 3 + 3), i * 3));
+  return at;
 }
 
-/** The middle of where `own` goes into the skin of `rows`: the rim of an eye in its socket, the end of a stalk, between the roots of two horns. */
-function footOf(pos: Float32Array, own: readonly number[], rows: readonly number[]): [number, number, number] | null {
+/** How far each of `own` is from the nearest of `at`, places told from one side of the body to the other: from where it lies among them outward both ways, no further than that nearest can be. The nearest to the last is the first tried: they follow each other over the mesh. */
+function offsFrom(pos: Float32Array, own: readonly number[], at: Float32Array): number[] {
+  const many = at.length / 3;
+  let last = 0;
+  return own.map((v) => {
+    const x = pos[v * 3];
+    const y = pos[v * 3 + 1];
+    const z = pos[v * 3 + 2];
+    let low = 0;
+    let high = many;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (at[mid * 3] < x) low = mid + 1;
+      else high = mid;
+    }
+    let least = many ? (x - at[last * 3]) ** 2 + (y - at[last * 3 + 1]) ** 2 + (z - at[last * 3 + 2]) ** 2 : Infinity;
+    for (const way of [-1, 1]) {
+      for (let u = way < 0 ? low - 1 : low; u >= 0 && u < many; u += way) {
+        const dx = (x - at[u * 3]) ** 2;
+        if (dx >= least) break;
+        const off = dx + (y - at[u * 3 + 1]) ** 2 + (z - at[u * 3 + 2]) ** 2;
+        if (off >= least) continue;
+        least = off;
+        last = u;
+      }
+    }
+    return Math.sqrt(least);
+  });
+}
+
+/** The middle of where `own` goes into the skin at `rows`: the rim of an eye in its socket, the end of a stalk, between the roots of two horns. */
+function footOf(pos: Float32Array, own: readonly number[], rows: Float32Array): [number, number, number] | null {
   if (!own.length) return null;
-  const off = own.map((v) => offFrom(pos, v, rows));
+  const off = offsFrom(pos, own, rows);
   const [near, far] = [Math.min(...off), Math.max(...off)];
   const rim = own.filter((_, i) => off[i] <= near + RIM * (far - near));
   return [0, 1, 2].map((c) => rim.reduce((sum, v) => sum + pos[v * 3 + c], 0) / rim.length) as [number, number, number];
