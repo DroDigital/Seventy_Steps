@@ -108,7 +108,7 @@ export function theirDoor(s: ShutIn, frame: 'bust' | 'face'): Exhibit {
   const n = SHUT_INS.indexOf(s);
   const { of: style, side, window: x, wall: tint, door: which } = s.front;
   const leaf = houseLookOf(s.region).doors[which]!;
-  const f: ShutFront = { window: { x: side * x, y: SHUT_FRONT.eye }, lamp: { ...SHUT_FRONT.lamp, x: -side * SHUT_FRONT.lamp.x }, side };
+  const f: ShutFront = { window: { x: side * x, y: SHUT_FRONT.eye }, lamp: { ...SHUT_FRONT.lamp, x: -side * SHUT_FRONT.lamp.x }, side, rows: { low: [side * x], high: [] } };
   const deep = recessOf(style) + DOOR_DEEPER;
   const root = new THREE.Group();
   const add = (to: THREE.Object3D, geos: readonly THREE.BufferGeometry[], matter: Matter, texture: TextureKind, seed: number, o: { glow?: number; own?: boolean } = {}): void => {
