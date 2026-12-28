@@ -3,7 +3,7 @@
  * (2026-12-28; docs/BOSS_MOTION.md): the game's own player, life, chains and blows, a small renderer in place of the game's. What only the
  * running game has (its light, its effects, the lens as it moves) is tools/life_shots.mjs's.
  *
- *   node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file>] [--measure]
+ *   node tools/motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] [--pair] [--was <file or folder>] [--measure]
  *                                [--view near[,side ...]] [--size 150] [--per 12] [--trail handR,head]
  *
  * A body goes by its model's name (`wilbur_whateley`, `zkauba_eldritch`), `@2` in the third phase of its fight. A row is one of
@@ -21,13 +21,13 @@
  *                             blade goes the other way, or down, or up; it is walking so. `round:<part>`: from all four; `parts`: every part, from the
  *                             front; `whole:front`: the blow goes by over all of it
  * `--pair`: each row twice, first its clips alone (as it was before it had a life). `--was <file>`: a row between them, by an older file of its
- * motion (`git show HEAD:src/data/motion/bosses/x.ts > /tmp/x.ts`). `--view`: near (from ahead and to its left), front, side, back, top, or player:
+ * motion (`git show HEAD:src/data/motion/bosses/x.ts > /tmp/x.ts`; of the first body named, or a folder with a file for each). `--view`: near (from ahead and to its left), front, side, back, top, or player:
  * what the investigator sees at the game's own 640 by 360, cut to the body; several of them with commas, each a row of its own. `--trail`: the ways these bones go, a dot every other frame, on a
  * last picture. `--measure`: the numbers too (with `-` for the sheet, the numbers alone). A frame in red: the blow strikes, or the cast goes off.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { gameOf, ROOT } from './motion/game.mjs';
 import { measured, moved } from './motion/measure.mjs';
 import { enlarged, halved, lensOf, paint } from './motion/paint.mjs';
@@ -56,7 +56,8 @@ const asked = args.join(' ').split(' -- ').map((s) => s.split(' ').filter(Boolea
 if (!out || !asked.length || !views.every((v) => v in VIEWS || v === 'player')) throw new Error('usage: motion_strips.mjs <out.png> <body>[@<phase>] <row> ... [-- <body> <row> ...] (the head of the file says the rows)');
 
 const ids = [...new Set(asked.map(([who]) => who.split('@')[0]))];
-const game = await gameOf(ids, was ? { [ids[0]]: resolve(was) } : {});
+const older = !was ? [] : statSync(was).isDirectory() ? ids.map((id) => [id, join(resolve(was), `${id}.ts`)]).filter(([, file]) => existsSync(file)) : [[ids[0], resolve(was)]];
+const game = await gameOf(ids, Object.fromEntries(older));
 
 /** A body and what the simulation knows of it. */
 function bodyOf(who) {
@@ -198,7 +199,7 @@ function film(who, body, skin, text, row, takes, view) {
 for (const [who, ...texts] of asked) {
   const body = bodyOf(who);
   const skin = createSkin(game, body.model, views.every((v) => v === 'player') ? 0 : size);
-  const lives = [...(pair ? [['before', null]] : []), ...(was && body.id === ids[0] ? [['was', game.WAS[body.id]]] : []), [pair || was ? 'now' : '', game.motionOf(body.id)]];
+  const lives = [...(pair ? [['before', null]] : []), ...(game.WAS[body.id] ? [['was', game.WAS[body.id]]] : []), [pair || was ? 'now' : '', game.motionOf(body.id)]];
   for (const text of spelled(texts, body)) {
     const row = rowOf(text, body, per);
     const takes = lives.map(([name, motion]) => {

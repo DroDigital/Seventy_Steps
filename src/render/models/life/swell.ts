@@ -6,14 +6,14 @@
 
 import type { MotionSwell } from '../../../data/motion/motionTypes';
 import type { CreatureModel } from '../modelFormat';
-import type { Pose } from '../modelPose';
+import { isGlobes, type Pose } from '../modelPose';
 import { drift } from './drift';
 
 const BESIDE = 0.17; // of a wave: how far apart those that hang from one bone are
 const STRIKING = 0.2; // of it, what is left while the body strikes
 
 interface Lobe { bone: number; behind: number }
-export interface Swelling { spec: MotionSwell; lobes: readonly Lobe[] }
+export interface Swelling { spec: MotionSwell; lobes: readonly Lobe[]; globes: boolean }
 
 export function swellsOf(model: CreatureModel, specs: readonly MotionSwell[]): Swelling[] {
   return specs.map((spec) => {
@@ -27,36 +27,31 @@ export function swellsOf(model: CreatureModel, specs: readonly MotionSwell[]): S
       beside.set(b.parent, k + 1);
       lobes.push({ bone: i, behind: depth[i] * spec.late + k * BESIDE });
     });
-    return { spec, lobes };
+    return { spec, lobes, globes: isGlobes(model) };
   });
+}
+
+/** Bone `bone` made `wide` wider, and `tall` as much higher. */
+function widen({ scl }: Pose, bone: number, wide: number, tall: number, globes: boolean): void {
+  scl[bone * 3] *= 1 + wide;
+  if (globes) return; // (a ball is as wide every way)
+  scl[bone * 3 + 1] *= 1 + tall * wide;
+  scl[bone * 3 + 2] *= 1 + wide;
 }
 
 /** The whole of its flesh drawn in or heaved out at once, `much` of its girth: with a breath, a cry, a blow. */
 export function layHeave(pose: Pose, swells: readonly Swelling[], much: number): void {
-  const { scl } = pose;
-  for (const { spec, lobes } of swells) {
-    const tall = spec.tall ?? -0.7;
-    for (const { bone } of lobes) {
-      scl[bone * 3] *= 1 + much;
-      scl[bone * 3 + 1] *= 1 + tall * much;
-      scl[bone * 3 + 2] *= 1 + much;
-    }
-  }
+  for (const { spec, lobes, globes } of swells) for (const { bone } of lobes) widen(pose, bone, much, spec.tall ?? -0.7, globes);
 }
 
 /** `t`: its own clock, seconds; `strike`: how near it is to a blow's own frames (1 in them); `root`: the time its size takes. */
 export function laySwells(pose: Pose, swells: readonly Swelling[], t: number, amount: number, strike: number, root: number): void {
-  const { scl } = pose;
-  for (const { spec, lobes } of swells) {
+  for (const { spec, lobes, globes } of swells) {
     const much = amount * spec.much * (1 - strike * (1 - (spec.still ?? STRIKING)));
     if (much <= 1e-5) continue;
-    const tall = spec.tall ?? -0.7;
     const turns = t / (spec.every * root);
     for (const { bone, behind } of lobes) {
-      const wide = much * (0.8 * Math.sin(2 * Math.PI * (turns - behind)) + 0.35 * drift(turns * 4.1, bone));
-      scl[bone * 3] *= 1 + wide;
-      scl[bone * 3 + 1] *= 1 + tall * wide;
-      scl[bone * 3 + 2] *= 1 + wide;
+      widen(pose, bone, much * (0.8 * Math.sin(2 * Math.PI * (turns - behind)) + 0.35 * drift(turns * 4.1, bone)), spec.tall ?? -0.7, globes);
     }
   }
 }

@@ -6,7 +6,7 @@
 
 import type { MotionDent, MotionShy } from '../../../data/motion/motionTypes';
 import type { CreatureModel } from '../modelFormat';
-import type { Pose } from '../modelPose';
+import { isGlobes, type Pose } from '../modelPose';
 import { carryBone, turnedBy, type Lay, type Stand } from './stand';
 
 const DEG = Math.PI / 180;
@@ -20,12 +20,13 @@ interface Ring { at: readonly [number, number, number]; way: readonly [number, n
 export interface Flesh {
   spec: MotionDent;
   lobes: readonly number[];
+  globes: boolean; // each of them is a ball of one size every way (shaders/globes.ts): it is pressed smaller, not flat
   rings: Ring[];
   by: Float32Array; // how far each lobe is off by them, metres
 }
 
 export function fleshOf(model: CreatureModel, spec: MotionDent): Flesh {
-  return { spec, lobes: model.bones.flatMap((b, i) => (spec.bones.test(b.name) ? [i] : [])), rings: [], by: new Float32Array(model.bones.length * 3) };
+  return { spec, lobes: model.bones.flatMap((b, i) => (spec.bones.test(b.name) ? [i] : [])), globes: isGlobes(model), rings: [], by: new Float32Array(model.bones.length * 3) };
 }
 
 export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): void {
@@ -36,11 +37,12 @@ export function dent(f: Flesh, at: Ring['at'], way: Ring['way'], hard: number): 
 /** `root`: the time its size takes. `stand`: its joints as its clip has them. */
 export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stand, dt: number, amount: number, root: number): void {
   if (!f.rings.length) return;
-  const { spec, lobes, by } = f;
+  const { spec, lobes, globes, by } = f;
   const { p, q } = stand;
   const height = model.height;
-  const outward = spec.out ?? OUTWARD;
-  const w = (2 * Math.PI * spec.hz) / root;
+  const outward = spec.out ?? (spec.parts ? 1 : OUTWARD);
+  const slow = Math.max(1, root * Math.sqrt(spec.size ?? 1)); // (a globe of a great body shakes as a thing of the globe's size does)
+  const w = (2 * Math.PI * spec.hz) / slow;
   const z = Math.min(0.95, spec.damp);
   const wd = w * Math.sqrt(1 - z * z);
   const top = Math.exp((-z / Math.sqrt(1 - z * z)) * Math.acos(z)) * Math.sqrt(1 - z * z); // (the furthest such a quiver goes)
@@ -55,24 +57,28 @@ export function layFlesh(f: Flesh, model: CreatureModel, pose: Pose, stand: Stan
     for (const r of f.rings) {
       const [dx, dy, dz] = [p[o] - r.at[0], p[o + 1] - r.at[1], p[o + 2] - r.at[2]];
       const off = Math.hypot(dx, dy, dz) / height;
-      const age = r.age - (off / spec.speed) * root;
+      const age = r.age - (off / spec.speed) * slow;
       if (age <= 0) continue;
       const fall = Math.exp(-off / spec.reach) * r.hard * amount;
       const k = spec.parts ? age * w * Math.exp(1 - age * w) : (Math.exp(-z * w * age) * Math.sin(wd * age)) / top;
       const n = 1 / Math.max(1e-6, off * height);
       const along = spec.parts ? dx * r.way[0] + dy * r.way[1] + dz * r.way[2] : 0; // (it opens to the sides of the blade's way)
-      const out = (spec.parts ? 1 : outward) * Math.min(1, off * 12) * n;
-      const on = spec.parts ? 0 : 1 - outward;
+      const out = outward * Math.min(1, off * 12) * n;
+      const on = 1 - outward; // (and what is no more than smoke is drawn along after the blade)
       const much = spec.push * height * fall * k;
       x += much * ((dx - r.way[0] * along) * out + r.way[0] * on);
       y += much * ((dy - r.way[1] * along) * out + r.way[1] * on);
       u += much * ((dz - r.way[2] * along) * out + r.way[2] * on);
       wide -= spec.girth * fall * k;
       if (!spec.ball) continue;
+      if (globes) {
+        flat[0] -= spec.ball * fall * k;
+        continue;
+      }
       turnedBy([-q[b * 4], -q[b * 4 + 1], -q[b * 4 + 2], q[b * 4 + 3]], 0, r.way, WAY);
       for (const c of [0, 1, 2] as const) flat[c] += spec.ball * fall * k * (0.5 - 1.5 * WAY[c] * WAY[c]);
     }
-    if (spec.ball) for (const c of [0, 1, 2] as const) pose.scl[o + c] *= 1 + Math.max(-PRESSED, Math.min(PRESSED, flat[c]));
+    if (spec.ball) for (const c of globes ? [0] : [0, 1, 2]) pose.scl[o + c] *= 1 + Math.max(-PRESSED, Math.min(PRESSED, flat[c]));
     [by[o], by[o + 1], by[o + 2]] = [x, y, u];
     if (wide) {
       const s = Math.max(-0.45, Math.min(0.45, wide));

@@ -24,7 +24,7 @@ export const MOTION: Motion = {
   ],
   hurt: { // a vapour, with half a face: it comes apart round the blade and together again, the hands in it feel after the place, and the face tilts over the other way and mocks
     guard: 0, pain: 0.7, give: 1.3, back: 0.6, looks: 0.3, clip: 0.9,
-    dent: { bones: /^(v[1-4]|reek\d?[abc]?|fume\d|lap)$/, push: 0.085, girth: 0.32, reach: 0.25, speed: 2, hz: 0.7, damp: 1, parts: true },
+    dent: { bones: /^(v[1-4]|reek\d?[abc]?|fume\d|lap)$/, push: 0.42, girth: 0.45, reach: 0.42, speed: 3, hz: 0.6, damp: 1, parts: true, out: 0.35 },
     shy: [{ bones: /^grope[LR][abc]$/, deg: 14, after: 'place', reach: 0.9 }],
     own: [
       { not: /^(elbow|head)$/, over: 2, does: [{ bones: /^v[34]$/, turn: [4, 3, 4], from: 0.08, hold: 0.4 }, { bones: /^head$/, turn: [-6, 10, 21], from: 0.12, hold: 0.45 }] },

@@ -5,6 +5,7 @@
  * nothing is allocated a frame. Quaternions are x, y, z, w; a bone rests with the world's own axes at its `at`.
  */
 
+import { motionOf } from '../../data/motion/bossMotion';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
 import { SKIN_BONE } from '../shaders/skin';
@@ -142,13 +143,21 @@ export interface Placement { x: number; y: number; z: number; yaw: number; scale
 export interface PoseScratch { wq: Float32Array; wp: Float32Array; ws: Float32Array }
 export const createScratch = (bones: number): PoseScratch => ({ wq: new Float32Array(bones * 4), wp: new Float32Array(bones * 3), ws: new Float32Array(bones * 3).fill(1) });
 
-/** Whether any clip of `model` swells a bone (a track of kind `scale`): its rows then carry SKIN_BONE.swollen texels a bone. */
+/** Whether a bone of `model` is ever swollen, by a clip (a track of kind `scale`) or by the life laid over them (data/motion): its rows then carry SKIN_BONE.swollen texels a bone. */
 const swollen = new WeakMap<CreatureModel, boolean>();
 export function swells(model: CreatureModel): boolean {
   let v = swollen.get(model);
-  if (v === undefined) swollen.set(model, (v = [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'))));
+  if (v === undefined) {
+    const life = motionOf(model.id);
+    const grows = !!life && [life, ...(life.later ?? [])].some((m) => !!m.swells?.length || !!m.hurt?.dent);
+    v = grows || [...model.clips.values()].some((c) => c.tracks.some((t) => t.kind === 'scale'));
+    swollen.set(model, v);
+  }
   return v;
 }
+
+/** Whether `model` is a body of globes: a bone's first swell alone is its size, the others its light and what it shows (shaders/globes.ts). */
+export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !== undefined;
 
 /** What a chain's bone carries between frames: where its tip is and how fast it goes (world), and how far its clip carries it instead (0 to 1); and its garments' cloth (modelDrape.ts). */
 export interface ChainState { tip: Float32Array; vel: Float32Array; own: Float32Array; live: boolean; phase: number; drape: DrapeState }
@@ -179,7 +188,7 @@ export function boneMatrices(model: CreatureModel, pose: Pose, place: Placement,
   const [hy, s0] = [place.yaw / 2, place.scale];
   const [yx, yy, yz, yw] = [0, Math.sin(hy), 0, Math.cos(hy)];
   const bones = model.bones;
-  const globes = model.meta.globes !== undefined; // (a globe's first swell alone is its size, the others its light and what it shows: shaders/globes.ts)
+  const globes = isGlobes(model);
   let chainAt = 0;
   for (let i = 0; i < bones.length; i++) {
     const b = bones[i];
@@ -356,7 +365,7 @@ function restDir(model: CreatureModel, bone: number): [number, number, number] {
 export function skinTexels(model: CreatureModel, s: PoseScratch, place: Placement, out: Float32Array, at: number): void {
   const { wq, wp, ws } = s;
   const step = (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain) * 4;
-  const globes = model.meta.globes !== undefined; // (a globe's first swell alone is its size: shaders/globes.ts)
+  const globes = isGlobes(model);
   model.bones.forEach((b, i) => {
     const [qx, qy, qz, qw] = [wq[i * 4], wq[i * 4 + 1], wq[i * 4 + 2], wq[i * 4 + 3]];
     const [ax, ay, az] = [b.at[0] * place.scale, b.at[1] * place.scale, b.at[2] * place.scale];

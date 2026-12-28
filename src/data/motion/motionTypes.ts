@@ -215,8 +215,9 @@ export interface MotionDent {
   speed: number; // how quickly it goes, heights a second
   hz: number; // how quickly what it passes quivers
   damp: number;
-  out?: number; // how much of the push goes out from the place, and the rest the way the blow drove (.4)
-  ball?: number; // each of them is a ball: pressed flat the way the blow went, and wide across it, by so much of its width; then round again
+  size?: number; // how tall what is dented is, against the whole body: it gives and quivers as a thing of that size does (1)
+  out?: number; // how much of the push goes out from the place, and the rest the way the blow drove (.4; 1 of what `parts`)
+  ball?: number; // each of them is a ball: pressed flat the way the blow went, and wide across it, by so much of its width; then round again (a globe, that cannot be flat: pressed small)
   parts?: boolean; // no steel finds anything in it: it opens about the blade, and closes again
   over?: boolean; // it lies over bones: what is under it answers as such a body does (no: all of it is flesh, and draws back from the blade)
 }
@@ -278,7 +279,7 @@ export interface Motion {
   soft?: readonly MotionSoft[];
   waves?: readonly MotionWave[];
   swells?: readonly MotionSwell[];
-  habits?: readonly MotionHabit[]; // (its own in habits.ts)
+  habits?: readonly MotionHabit[];
   hurt?: MotionHurt | null;
   /** Frames each part is behind the trunk in every clip, at a man's size: the head, the forearm, the hand, the digits. */
   late?: { head: number; fore: number; hand: number; digits: number } | null;
