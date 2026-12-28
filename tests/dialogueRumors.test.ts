@@ -49,6 +49,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
+const key = (code: string, repeat = false): KeyboardEvent => ({ code, repeat, preventDefault() {} }) as KeyboardEvent;
 const rumour = (): Screen => menu.screens.find((s) => s.panel.text.includes('A rumour'))!;
 
 const advance = (): void => menu.screens[0].panel.buttons[0]();
@@ -71,9 +72,9 @@ describe('voiced conversations and written rumours', () => {
     expect(rumour().panel.text).toContain(RUMORS.keziah_mason);
     expect(said).toHaveLength(2);
     expect(g.overworld!.told.has('rumor:nasht:keziah_mason')).toBe(true);
-    rumour().page!.keys!({ code: 'KeyE', repeat: true } as KeyboardEvent);
+    rumour().page!.keys!(key('KeyE', true));
     expect(dialogue.reading).toBe(true);
-    rumour().page!.keys!({ code: 'KeyE', repeat: false } as KeyboardEvent);
+    rumour().page!.keys!(key('KeyE'));
     expect(dialogue.reading).toBe(false);
     talk(g, 'nasht');
     advance(); advance();

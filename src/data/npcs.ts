@@ -5,20 +5,21 @@
  * far realms are in npcsFar.ts. Data only.
  */
 
+import type { Cond, HandedPage } from './asks/types';
 import { FAR_NPCS } from './npcsFar';
 import { asks, at, beside, until, type Beside } from './topics';
 import { planTraders } from './traders';
 
 export type When = { quest: string; at: 'unstarted' | 'done' | number };
 
-export interface Topic {
-  when?: readonly When[]; // every one must hold
-  has?: 'laudanum'; // the investigator carries some
-  slain?: string | readonly string[]; // a horror (its roster id), or each of several, already put down: said by one who knows it (round 70: Keziah gone before Gilman was asked)
+/** When it is said: `when` (the states of quests, every one), `slain` (a horror already put down, or each of several: round 70), `has`, and the rest of data/asks/types.ts `Cond`. */
+export interface Topic extends Cond {
   starts?: string; // hearing it begins this quest
   leaves?: string; // it is not the word this quest waits for: someone with two things to say comes to the second when spoken with again (2026-12-27)
   unready?: { boss: string; lines: readonly string[] }; // said after it while this horror is still a hard fight for whoever asks, or worse (systems/threat.ts): where to grow first (2026-12-27)
   lines: readonly string[];
+  page?: HandedPage; // and what they hand over with the last of it (2026-12-28)
+  keeps?: string; // a key kept once it has been said, so that something else can follow it (`untold`; data/outsideKeys.ts `heardKey`)
 }
 
 export interface NpcLook {

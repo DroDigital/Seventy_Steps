@@ -1,7 +1,8 @@
 /**
  * Autosave (spec §3D: save/load as localStorage JSON): every WORLD.saveSeconds while the
- * investigator lives, after resting, travelling and rising again from death, and when the page is
- * hidden. Where the browser refuses storage (a private window, a full quota) the game plays on unsaved.
+ * investigator lives, after resting, travelling and rising again from death, when the page is
+ * hidden, and at once after what is remembered of one: an answer given, a deed done or turned
+ * (`KEPT`). Where the browser refuses storage (a private window, a full quota) the game plays on unsaved.
  */
 
 import { t } from '../core/i18n';
@@ -50,6 +51,9 @@ export function browserStore(): SaveStore | null {
   };
 }
 
+/** What one said and did is on the disk before anybody could close the page on it, and choose again (2026-12-28; docs/OUTSIDENESS.md 5.2). An inquiry is not among it: it can be put as often as one likes. */
+const KEPT = ['Deed', 'Turned', 'Signed', 'Unsigned', 'StoodBy', 'Laid', 'Claimed'] as const;
+
 let flush: (() => void) | null = null;
 let halted = false;
 let refused = false; // a save was refused and the player told; told again only after one that was written
@@ -84,6 +88,17 @@ export function startAutosave(g: Game, store: SaveStore): void {
   g.events.on('Travelled', save);
   g.events.on('Respawned', save);
   g.events.on('Ending', save); // the ending is kept at once (round 55: it reached the disk on the next interval, and a kill before it put the investigator back at the Court with both endings offered)
+  let due = false; // (one answer can be a deed, move a quest on and stand by somebody: that is one save, written when all of it is done)
+  const soon = (): void => {
+    if (due) return;
+    due = true;
+    queueMicrotask(() => {
+      due = false;
+      save();
+    });
+  };
+  for (const kind of KEPT) g.events.on(kind, soon);
+  g.events.on('Answered', ({ kind }) => kind === 'reply' && soon());
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
   setInterval(save, WORLD.saveSeconds * 1000);

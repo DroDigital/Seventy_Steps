@@ -9,6 +9,7 @@ import { KEEP } from '../../src/data/demoContent.ts';
 import { ERRANDS } from '../../src/data/errands.ts';
 import { linesOf } from '../../src/data/npcs.ts';
 import { OVERHEARD } from '../../src/data/overheard.ts';
+import { everybody } from '../../src/data/placeFolk.ts';
 import { QUESTS } from '../../src/data/quests.ts';
 import { SHUT_IN_QUESTS } from '../../src/data/questsShutIns.ts';
 import { getEntity } from '../../src/data/registry.ts';
@@ -39,7 +40,8 @@ describe("the demo's lit doors", () => {
       const performed = SHUT_IN_SAID[s.id]!.map(shown);
       expect(linesOf(s).filter((l) => !performed.includes(l)), `${s.id}: said, and never performed`).toEqual([]);
     }
-    expect(Object.keys(OVERHEARD).sort()).toEqual([...KEEP.npcs, ...KEEP.shutIns].sort());
+    const murmuring = everybody().filter(({ who }) => who.mutters?.length).map(({ who }) => who.id);
+    expect(Object.keys(OVERHEARD).sort()).toEqual([...KEEP.npcs, ...KEEP.shutIns, ...murmuring].sort());
   });
 
   it('ask nothing that is not in the demo: whom to speak with, what to put down or fetch, and the door after', () => {
@@ -57,9 +59,9 @@ describe("the demo's lit doors", () => {
   });
 
   it('send one for six things, each of which lies at a place of the demo and has a figure', () => {
-    expect(Object.keys(ERRANDS)).toEqual([...KEEP.errands]);
+    expect(Object.keys(ERRANDS).sort()).toEqual([...KEEP.errands, ...KEEP.placeThings].sort()); // (the last are not sent for: they are given into one's hand by whoever waits at a place)
     expect([...ERRAND_IDS].sort()).toEqual([...KEEP.errands].sort());
-    for (const [id, e] of Object.entries(ERRANDS)) expect(poiSite(e.poi)?.errand, id).toBeDefined();
+    for (const id of KEEP.errands) expect(poiSite(ERRANDS[id]!.poi)?.errand, id).toBeDefined();
   });
 
   it('are what a new investigator is turned to', () => {

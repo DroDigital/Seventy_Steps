@@ -29,6 +29,8 @@ export interface Page {
   backKeys?: readonly string[]; // keys besides Esc that go back
   keys?: (e: KeyboardEvent) => void; // hears every key pressed while it is open (the map pans and zooms)
   pad?: (pad: PadReading) => void; // reads the pad each frame while it is open
+  frame?: (now: number, pad: PadReading | null) => void; // once a frame while it is on top, with the pad in hand if there is one (what is held in a talk: ui/replies.ts)
+  moves?: (by: 1 | -1) => void; // it moves a light of its own: the arrows, the D-pad and the stick are handed to it, with the menus' repeat
   tab?: (by: 1 | -1) => void; // Q and E, PageUp and PageDown, or the pad's bumpers: the neighbouring tab
   focus?: number; // the choice the focus begins on when it is first opened (else the first)
   wide?: number; // the panel's most width in px (else 640, a page of a few choices)
@@ -119,6 +121,9 @@ function move(panel: HTMLElement, by: number): void {
   else return;
   menuSound('move');
 }
+
+/** The light one on: the page's own, or the menus'. */
+const step = (top: Entry, by: 1 | -1): void => (top.page.moves ? top.page.moves(by) : move(top.panel, by));
 
 const LIFT = 8; // the most a part is lifted from where it comes to rest, as it comes in (px)
 /**
@@ -252,7 +257,7 @@ function onKey(e: KeyboardEvent): void {
     if (!e.repeat) nudge(e.code === 'ArrowLeft' ? -1 : 1, top);
   } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'Tab') {
     e.preventDefault();
-    move(top.panel, e.code === 'ArrowUp' || (e.code === 'Tab' && e.shiftKey) ? -1 : 1);
+    step(top, e.code === 'ArrowUp' || (e.code === 'Tab' && e.shiftKey) ? -1 : 1);
   }
 }
 
@@ -274,7 +279,7 @@ function pollPad(now: number): void {
   if (top) {
     const dir = down.has(PAD.up) || ly < -STICK ? -1 : down.has(PAD.down) || ly > STICK ? 1 : 0;
     if (dir !== held || (dir && now >= repeatAt)) {
-      if (dir) move(top.panel, dir);
+      if (dir) step(top, dir);
       repeatAt = now + REPEAT_MS[dir === held ? 1 : 0];
       held = dir;
     }
@@ -291,6 +296,7 @@ function pollPad(now: number): void {
     }
     if (edge(PAD.b) || edge(PAD.start) || edge(PAD.select)) back(top);
     if (pad) top.page.pad?.(pad);
+    if (stack.at(-1) === top) top.page.frame?.(now, pad); // (not of one that has just been left)
   } else if (edge(PAD.start)) for (const fn of padStart) fn();
   else if (edge(PAD.select)) for (const fn of padSelect) fn();
   if (lx < -STICK) down.add(-1); // stick sideways, latched like a button

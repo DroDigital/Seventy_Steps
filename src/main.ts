@@ -2,7 +2,8 @@
  * Entry: the title screen, then the open world (saved to localStorage; `?fresh` skips the title and
  * starts anew), the combat arena (`?arena`, or `?spawn=<id>[&variant=eldritch|boss]` to add a roster
  * creature), `?bestiary`, or the `?look` test. `?debug` shows the debug panel (as the arena does)
- * and exposes the game on `window`. Settings, the audio engine and the veil outlive the title
+ * and exposes the game on `window`; `?outside=<stage>` puts the investigator that far along the Tall
+ * Man's path (0 to 5: systems/outsideLever.ts). Settings, the audio engine and the veil outlive the title
  * screen (shell.ts); the world is made under the veil in steps, a frame drawn between them so its
  * sign breathes and its line fills (loading.ts), and every long jump after passes under it (journeys.ts).
  */
@@ -15,6 +16,7 @@ import { darkOf, phaseOf } from './systems/clock';
 import { waterAbout } from './render/reflection';
 import { brightnessGamma, CLOCK, LIGHT, RENDER, SIM, type DifficultyId } from './data/tuning';
 import type { Variant } from './data/registry';
+import type { Stage } from './data/asks/types';
 import { EDITION } from './data/edition';
 import { cameraModeOf } from './data/cameraModes';
 import { setCameraMode } from './systems/camera';
@@ -125,6 +127,7 @@ import { menuOpen, menuVeils, onMenusClear } from './ui/menuKit';
 import { createPauseMenu } from './ui/pauseMenu';
 import { keepWarm, pauseDossier, pauseFacts } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
+import { ACTS, CLASS_GAIN } from './data/foleySounds';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
 import { armsPage } from './ui/armsPage';
@@ -150,6 +153,7 @@ import { createFreeCamera } from './ui/freeCamera';
 import { createDeveloperConsole } from './ui/developerConsole';
 import { devConsoleOn } from './ui/devReveal';
 import { createDeveloperCommands } from './systems/developerCommands';
+import { setStage, stageOf } from './systems/outsideLever';
 import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
 import { createCoopHud } from './ui/coopHud';
@@ -171,6 +175,7 @@ interface StartOptions {
   trailer?: boolean; // the picture alone, turning about the dream's best places (ui/trailer.ts)
   hold?: number; // with the trailer: stay at this place
   edit?: boolean; // the world editor open from the start (a development build only: src/editor, round 110)
+  outside?: Stage; // how far along the Tall Man's path to begin (2026-12-28: systems/outsideLever.ts)
 }
 
 async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
@@ -194,6 +199,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const carry = store && opts.fresh ? takeCarry(store) : null; // a new journey, begun from an ending (NG+)
   const saved = store && !opts.fresh ? loadSave(store) : null;
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant, bare: true }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
+  if (opts.outside !== undefined) setStage(game, opts.outside);
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
   if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared') }), 6000);
@@ -323,7 +329,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   pipeline.nearField(nearField);
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
-  const dialogue = createDialogue(game);
+  const nib = [0, 0.16, 0.3, 0.56, 0.7].flatMap((at) => ACTS.scratch.map((n) => ({ ...n, at: (n.at ?? 0) + at }))); // a few words written: five strokes of the pen
+  const dialogue = createDialogue(game, { vibration: () => settings.rumble, pen: () => void audio.recipe('act:written', nib, { gain: CLASS_GAIN.acts }) });
   const shop = createShopMenu(game);
   const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || !!intro?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it
   const rise = opts.arena ? null : createRiseMenu(game); // where to rise, when a lit candle reaches a fall (round 45)
@@ -392,6 +399,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   let waterNow = false;
   const probed = { x: Infinity, z: Infinity }; // where that was last asked: a journey asks again at once
   let heldAt = 0; // when a talk or a menu last held the investigator
+  let talkedAt = -Infinity; // when somebody last spoke with them
   let wasPaused = false;
   startLoop(
     {
@@ -411,6 +419,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         finds?.update();
         if (menu?.open || shop.open || dialogue.open || pause.open || map.open || finds?.open) heldAt = performance.now();
         else if (performance.now() - heldAt < INTERACT_GRACE_MS) frame.pressed.interact = false; // E mashed through a talk does not rest at the sign behind it (round 17)
+        if (dialogue.talking) talkedAt = performance.now();
+        else if (!dialogue.struck && performance.now() - talkedAt < INTERACT_GRACE_MS) for (const b of ['dodge', 'light', 'heavy'] as const) frame.pressed[b] = false; // (2026-12-28: nor do Space and the left button, which go on in a talk too, roll or strike after its last line; whom a blow has torn out of it may roll at once)
         const through = pause.open || map.open || finds?.open || dialogue.reading || intro?.open || demoEnd?.open ? null : journeys.before(frame); // (the demo's end card holds the world still, as the pause does)
         if (!through || labHold.on) return; // the world stands still
         simTime += dt;
@@ -600,6 +610,7 @@ else {
     trailer: params.has('trailer'),
     hold: params.has('hold') ? Number(params.get('hold')) : undefined,
     edit: params.has('edit'),
+    outside: stageOf(params.get('outside')) ?? undefined,
   };
   if (opts.arena || opts.fresh || (import.meta.env.DEV && opts.edit)) launch(opts, createShell()); // (the world editor's reload goes straight back to the world)
   else if (takeFlag(NEW_GAME_FLAG)) launch({ ...opts, fresh: true, intro: true }, createShell()); // begun anew from an ending

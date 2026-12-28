@@ -1,0 +1,119 @@
+# Those who wait (the people at the places)
+
+Asked on 2026-12-28. The author's words, whole:
+
+> "Source and modify high-quality, royalty-free models (including individual components, if necessary) to create additional questgivers that remain strictly lore-accurate, regardless of their appearance. Each character will feature associated quests that guide players to their respective locations, which are strategically distributed across all regions at lore-appropriate points of interest."
+
+> "correction: I mean the characters itself are at the POIs and the quests that lead the players to them are given by either main NPCs or unseen door/window NPCs according and fitting to their original lovecraft lore."
+
+## 1. In one page
+
+In every one of the nineteen regions somebody is standing at a place of interest: a man in a wax head and a major's greatcoat among the green glass of a burnt laboratory, a woman whose watch over a gate has outlasted her head, an old man falling up. They are people and beings of the tales, each in the place the tale gives them or the nearest there is to it.
+
+One hears of them from somebody one knows already. *The Night Operator has had a call from a door with no house to it. It knocks three times, and then twice.* Whoever sends one there has to do with them in the tale: the fifteen at their Elder Signs, or the twenty-one behind the lit doors, who stay unseen. The map leads there. What they want is small, takes a quarter of an hour, and ends in something that is left to the investigator to decide; and the
+one who sent him has something to say about it afterwards.
+
+They are always there. Whoever finds them first, unsent, is spoken to all the same, and the giver says later: *You have seen him, then.*
+
+## 2. Principles
+
+1. **The tale's, or not at all.** Name, look, manner, fate and tie to the sender stand in a tale of Lovecraft's; what we fill in is marked so on the character's sheet and is quiet. Nobody is made up.
+2. **Seen before they are heard.** Each has an outline of their own at 640 by 360, from thirty metres: the one thing one would draw of them. A light finds them in the dark.
+3. **One thing to do, one thing to decide.** What there is to do can be told in one sentence and cannot be failed: nothing to be guessed, timed or waited for. What is decided is decided once, by the held answer of [OUTSIDENESS.md](OUTSIDENESS.md) 5, or by where a thing is set down.
+4. **No two alike.** Not twice a page to give or burn, not twice truth or kindness (only Lavinia Whateley and Benijah Corey). At least half of them are still there afterwards.
+5. **Both ends are kind to somebody**, and at most one of them is a deed of the Tall Man's path. Those who ask after others are the opposite of him: *somebody was minding you.* Never said, only to be felt.
+6. **Nobody's death or madness is a show.** No child in any of it, no cruelty to a beast, no self-harm, no race.
+7. **They cannot be hurt**, nothing hunts them, and one does not talk while hunted.
+8. **What one did stays done**: a stone with a name cut on it, a lamp in a window that was dark, a place whose guard comes back no more.
+
+## 3. Who, where, and who sends one
+
+| Region | Who, and where | Sent by | To do | To decide |
+|---|---|---|---|---|
+| the university | **Major Sir Eric Moreland Clapham-Lee**, `hub_laboratory` | the Assistant | carry the black case | where it is set down: with him, at the Assistant's door, or in the furnace |
+| | **Alice Keezar Peaslee**, `hub_theatre` | Wingate Peaslee | ask, and be asked | whether she and Nathaniel have a word from one another |
+| Arkham | **the Thing on the Doorstep**, `arkham_doorstep` | the Night Operator | answer its knock; read | whose door the letter goes to: Dan Upton's, the living Derby's, or old Ephraim's |
+| | **Father Iwanicki**, `arkham_roofless_nave` | Joe Mazurewicz, once the witch is down | bring back the cross he blessed | bullets blessed with it, or the wall closed with it |
+| Providence | **Charles Dexter Ward**, `providence_catacombs` | Dr. Willett, once Curwen is down | look out of his old window over the city | what is said to him |
+| | **Eliza Tillinghast**, and Ezra Weeden across the field, `providence_pawtuxet` | Dr. Willett, at Ward's word | bring the proof he has waited for | whose name goes on the slab |
+| Innsmouth | **Barnabas Marsh**, `innsmouth_refinery` | Zadok Allen | carry a note to his wife | which of two notes |
+| | **Pth'thya-l'yi**, `innsmouth_slip` | Zadok Allen | find who signed the register | the leaf, or "The page was torn out" |
+| Dunwich | **Lavinia Whateley**, `dunwich_whippoorwills` | Mamie Bishop | stand among the birds a moment | the truth, or a kindness |
+| | **Old Wizard Whateley**, `dunwich_old_plot` | Curtis Whateley | pay a debt with the old gold | learn the rest of the chant, call the birds on him, or tell him where she is |
+| Vermont | **Mr. Noyes**, `vermont_farm` | Wilmarth | find the plates | give them, keep them, or break the record |
+| | **Jan Martense**, `vermont_martense` | Arthur Munroe | bring a tile, and the news | what is cut on the stone |
+| the Mountains | **the last of the Old Ones**, `mountains_wrecked_camp` | Dyer | bury what lies wrapped | whose grave it also is |
+| | **Danforth**, `mountains_danforth` | Dyer | listen to him | look, or cap the lens |
+| Pnakotus | **Khephnes**, in the body of a scholar of the Great Race, `pnakotus_archive` | Nathaniel Peaslee | fetch what he wrote | hear it, burn it, or file it |
+| K'n-yan | **T'la-yub**, `knyan_sealed_gate` | Zamacona | carry a warning | break her watch, or leave it |
+| the Dreamlands | **the old general of the cats**, `dream_cats_circle` | Atal | carry terms | peace, or war |
+| | **Kuranes's old nurse**, `dream_sleepers_hollow` | Kuranes | gather testimonials | bring her to him, or let her off |
+| Cloud summit | **Barzai the Wise**, `cloud_barzai_ledge` | Atal | fetch Atal's prayer | up, or stay |
+| R'lyeh | **Parker of the *Emma***, `rlyeh_wrong_spire` | Johansen | carry a line once round the tower | which way he goes |
+| Yuggoth | **the gentleman in cylinder B-67**, `yuggoth_cylinder_vault` | Akeley | carry him out before the hall opens | whether to accept his invitation |
+| the Beyond | **Etienne-Laurent de Marigny**, `beyond_coffin_clock` | Randolph Carter | take three rubbings | who has the parchment |
+| the Black Wood | **Old Zebulon Whateley**, `wood_black_altar` | Dr. Morgan | have him telephoned | let him finish the closing half, wake him, or let him answer |
+| the Pale Lattice | **Edmund Carter**, `lattice_first_facet` | Randolph Carter | look behind him | what goes into the box with the key |
+| the Piping Dark | **S'ngac, the violet gas**, `flute_mute_choir` | Kuranes | show it what it asks after | take it in the bottle, or ask it to stay |
+| | *Erich Zann, `flute_zann_stair`: nobody sends one. One hears him.* | nobody | | |
+| the Spheres | **Benijah Corey**, `spheres_great_key` | Randolph Carter | follow him, scolded | "Is he in, or ain't he?" |
+| the Court | **Edwin M. Lillibridge**, `court_spiral` | Father Merluzzo, once the Haunter is down | bear witness | send him home, or ask him to stay for the end |
+
+Each has a sheet in [`those_who_wait/`](those_who_wait/): the tale's words, the look, the place, the talk, what is done and decided, what was filled in. The sheet comes first and is changed when the building finds something out.
+
+## 4. How one is led there, and what happens
+
+**One quest each.** Whoever sends one begins it, and its first stage is the word with the one who waits; whoever found them first begins it there. There is no way back to the sender in between: he says what he has to say when one next comes by.
+
+**The sender** is asked: the talk's list has a line for it (*Has anybody else rung?*, in words that fit the two of them). He says where by what one sees on the way, never by a point of the compass. **What the sender says afterwards** goes by what was decided, and he says it unasked, once, the next time one comes by.
+
+| The investigator | is told | and |
+|---|---|---|
+| was sent | what they say to one who was sent | the quest goes on |
+| came by chance | what they say to a stranger | it begins there |
+| came by chance, and meets the sender later | *You have seen him, then.* | the sender's word on it as it stands |
+| comes back | what they say now | |
+
+**On the map** they stand like a lit door, at every zoom, once their ground is walked or one has been sent; by the name one calls them (`hail`, *a figure on the step*) until they have been spoken with. The tracker, the arrow and the star over a head find them as they find everybody.
+
+**A fight beside them**: they leave off and face it, but for those whom nothing of the kind troubles (`calm`). While one is hunted they do not speak: *They are upon you. Speak when it's safe.*
+
+## 5. How they are built
+
+One file a person: `src/data/placePeople/<id>.ts`, with everything that is theirs (`types.ts` there says what). `index.ts` gathers them; the demo's build keeps those of its two realms. What they send one to do is made of the goals every quest has (`data/quests.ts`), three of them new for this:
+
+- `answer`: an answer given to what they ask, whichever.
+- `visit`: spots of a place stood at, in an order or not; with a press where something is done there, or some seconds that add up.
+- `lay`: a thing one carries set down at a spot of a place, put under the door of a house, or handed over in a talk; which of them it was is remembered.
+
+A lead is two kinds of words (`Lead`): what can be asked of the sender (`asks`: before anybody has begun it, while it is under way, and of one who was found first), and what the sender says once it is over (`after`, the first whose conditions hold). A thing held up on a sheet of paper and what is only seen are lines like the others, marked (`sheet`, `seen` in `data/speech.ts`): nobody's voice is wanted for them. The first person written, `ed.ts`, is the pattern for the others, and
+`tests/asks.test.ts` holds them all to the rules (`WHO=<id> npx vitest run tests/asks.test.ts` looks at one).
+
+What was chosen is a key (`data/outsideKeys.ts`), and every later word that hangs on it asks for that key (`Cond`).
+
+| Part | Where |
+|---|---|
+| their place on the land: ground freed, no post of the land within 14 m, a light if the place has none on them; planned last, with no draw of chance, so that nothing else moves | `src/world/placePeople.ts`, `personAt.ts` |
+| set down when one comes within 110 m, never at the start | `src/systems/pois.ts` |
+| what they are at, and how they heed | `src/data/npcActs.ts`, `src/systems/npcLife.ts`, `actFor.ts` |
+| their bodies | below |
+| words, translations, recordings | the person's file; `src/data/lang/story/talks/<id>.ts`, the three languages side by side; [VOICES.md](VOICES.md) |
+
+## 6. Their bodies
+
+**People** stand on the game's own rig (`docs/FIGURE_MODELS.md`), with its acts, hands, breath and gaze. A body is put together from good free models and made one: a base with hands (Microsoft Rocketbox, MIT), the clothes, hats and heads from museums' scans and open libraries (CC0, CC BY), each fitted, weighted, and painted broad and matt so that it stands beside the game's sculpted people as if one hand had made them all. **Beings** wear the
+bodies the game has for their kind (an Old One, a scholar of the Great Race, a cat), told apart by what they do, hold and wear.
+
+- Every part's author, source and licence stand in `public/people/CREDITS.md`, with the notices that must travel. No licence that forbids what we do with it, no face of a real person, nothing taken from another game.
+- What the author asked of all models holds here: their own pictures, unbaked where they can be, parts of one body matched in colour, highlights kept, optimised only where needed.
+- No body stands stiff: weight on one leg, breath, a glance, an act with a beginning and an end; hands that face what they do.
+- Compared in the game beside Morgan and Peaslee, by the lantern, in moonlight, from four sides and by the talk's own camera; three rounds at least.
+
+## 7. What is held by tests
+
+Every region with places has one of them. Every spot is even, dry, reachable, lit or seen, two metres from chest and thing, four metres free before it for the talk's camera, and no guard at one's back. Every quest is played three ways (sent, found first, found and never sent) to each of its ends, with a save and a load in every state, and in every state each of the two has words of their own. Nothing they say names a point of the compass. No name is shown before it has been told. Their pay is one to two and a half levels
+at the depth of their land. In the demo nobody stands who names what it has not.
+
+## 8. In what order
+
+First what is wrong with people today and stands in the way (they are all built and loaded from the start; they whittle on while one is being killed beside them; somebody never met is called by name). Then the ground (types, plan, map, goals). Then **one of them whole, the Thing on the Doorstep**, and the author is shown that one. Then an unlike one in a far realm. Then region by region along the journey, each finished before the next; the first of each region before the second.

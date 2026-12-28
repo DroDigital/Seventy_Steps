@@ -1,7 +1,10 @@
 /** The story in French (data/lang/story/index.ts): a table for every domain. */
 
 import type { StoryBook } from '..';
+import { OUTSIDE_LINES } from '../outside';
 import { mergeStoryTables } from '../table';
+import { TALKS } from '../talks';
+import { tableIn } from '../tongues';
 import { FR_WAYS } from './ways';
 import { FR_ARMS } from './arms';
 import { FR_WARES } from './wares';
@@ -57,4 +60,6 @@ export const FR_STORY: StoryBook = {
   rooms: FR_ROOMS,
   credits: FR_CREDITS,
   ways: FR_WAYS,
+  talks: tableIn(TALKS, 'fr'),
+  outside: tableIn(OUTSIDE_LINES, 'fr'),
 };

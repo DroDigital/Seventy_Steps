@@ -12,15 +12,19 @@
  * The warning and the advice are two notices, each with time of its own to be read (`warn`).
  * The advice (`nearer`) names something to do before it names a land (2026-12-28; "Implementing sequential side quests for optional bosses
  * would further provide clear direction"): a favour begun whose next step is within their strength; else someone behind a lit door in the
- * realm they stand in, whom they have not yet spoken with; else the shallowest realm that still holds its seal, or has such a door.
+ * realm they stand in, whom they have not yet spoken with; else somebody out of doors there who has something to ask (2026-12-28: one of the
+ * fifteen with a favour, or one who waits at a place); else the shallowest realm that still holds its seal, or has such a door.
  * The winds are the map's, as it is drawn: +x lies to the left of one who faces north (ui/mapView.ts), so it is west. Pure: no Three.js.
  */
 
 import { story, t } from '../core/i18n';
 import { distXZ, type XZ } from '../core/geom';
+import { NPCS } from '../data/npcs';
+import { placePerson, PLACE_PEOPLE } from '../data/placePeople';
 import { QUESTS } from '../data/quests';
 import { getRegion, REGIONS } from '../data/regions';
 import { SHUT_INS, type ShutIn } from '../data/shutIns';
+import { speakerDef } from '../data/speakers';
 import { GUIDE, SIM } from '../data/tuning';
 import { inDungeon } from '../world/terrain';
 import { realmAt, regionRect, toWorld } from '../world/worldMap';
@@ -29,6 +33,7 @@ import type { Game } from './components';
 import { DEMO } from './demo';
 import { currentLead, questPlace } from './lead';
 import { wayTo } from './leadWay';
+import { npcPlace, speakerPlace, topicOf } from './npcs';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { sealBroken } from './sealCount';
 import { grave, horrorGrade, horrorStanding, landGrade, realmDepth, standing } from './threat';
@@ -59,6 +64,23 @@ const outgrown = (g: Game, ask: number): boolean => ask < standing(g) - GUIDE.ou
 const awaits = (g: Game, s: ShutIn): boolean => stageOf(g, s.quest) === UNSTARTED && !g.overworld!.met.has(s.id) && !outgrown(g, asks(s.quest, 0, s.region));
 const doorsOf = (g: Game, region: string): readonly ShutIn[] => SHUT_INS.filter((s) => s.region === region && awaits(g, s));
 
+/** Somebody out of doors in `region` who would begin a favour of theirs that is still worth the walk, the nearest first: one who waits at a place, or one of the fifteen (whoever has a part of the story to ask is led to by the story: lead.ts). */
+function askersOf(g: Game, region: string): { id: string; at: XZ }[] {
+  const from = me(g);
+  const waiting = PLACE_PEOPLE.flatMap((p) => {
+    const at = p.region === region && !g.overworld!.met.has(p.id) && stageOf(g, p.quest) === UNSTARTED && !outgrown(g, asks(p.quest, 0, region)) ? speakerPlace(p.id, g) : undefined;
+    return at ? [{ id: p.id, at }] : [];
+  });
+  const fifteen = NPCS.flatMap((n) => {
+    const at = n.creature ? undefined : npcPlace(n);
+    if (!at || realmAt(at.x, at.z)?.id !== region) return [];
+    const quest = topicOf(g, n).starts;
+    const q = quest ? QUESTS[quest] : undefined;
+    return quest && q && !q.main && stageOf(g, quest) === UNSTARTED && (!q.after || isDone(g, q.after)) && !outgrown(g, asks(quest, 0, region)) ? [{ id: n.id, at }] : [];
+  });
+  return [...waiting, ...fifteen].map(({ id, at }) => ({ id, at: { x: at.x, z: at.z } })).sort((a, b) => distXZ(a.at, from) - distXZ(b.at, from));
+}
+
 /** The realm that asks least of those with something left to do there, a seal that holds or a lit door not yet knocked at: where to go next. */
 export function fittingRealm(g: Game): string | null {
   let best: { id: string; depth: number } | null = null;
@@ -69,10 +91,10 @@ export function fittingRealm(g: Game): string | null {
   return best?.id ?? null;
 }
 
-/** Something to do that asks no more than the investigator has: a favour begun, someone behind a lit door, or a realm. */
+/** Something to do that asks no more than the investigator has: a favour begun, someone behind a lit door, somebody out of doors who has something to ask, or a realm. */
 export interface Nearer {
-  kind: 'favour' | 'door' | 'realm';
-  id: string; // the quest, the one shut in, or the realm
+  kind: 'favour' | 'door' | 'person' | 'realm';
+  id: string; // the quest, the one shut in, whoever asks, or the realm
   at: XZ;
 }
 
@@ -100,6 +122,8 @@ export function nearer(g: Game, region?: string): Nearer | null {
   if (favour) return { kind: 'favour', id: favour.id, at: favour.at };
   const door = here !== region && fit(g, here) ? doorsOf(g, here)[0] : undefined; // (they stand in the order of what their horrors ask)
   if (door) return { kind: 'door', id: door.id, at: toWorld(getRegion(door.region)!, door.at) };
+  const asker = here !== region && fit(g, here) ? askersOf(g, here)[0] : undefined;
+  if (asker) return { kind: 'person', ...asker };
   const realm = fittingRealm(g);
   if (!realm || realm === region) return null;
   const land = regionRect(getRegion(realm)!);
@@ -107,8 +131,13 @@ export function nearer(g: Game, region?: string): Nearer | null {
 }
 
 /** What it is called in a line of the HUD or a notice. */
-export const nearerName = (to: Nearer): string =>
-  to.kind === 'door' ? t('threat.fit.someone') : story(to.kind === 'favour' ? QUESTS[to.id].title : getRegion(to.id)!.name);
+export function nearerName(to: Nearer, g?: Game): string {
+  if (to.kind === 'door') return t('threat.fit.someone');
+  if (to.kind === 'favour') return story(QUESTS[to.id].title);
+  if (to.kind === 'realm') return story(getRegion(to.id)!.name);
+  const known = !placePerson(to.id) && !!g?.overworld?.met.has(to.id); // (whoever has not been spoken with has no name yet)
+  return known ? t('nearer.known', { name: story(speakerDef(to.id)!.name) }) : t('nearer.person');
+}
 
 /** Whether it is only the land they stand in already, which is no answer to a horror past them. */
 const underfoot = (g: Game, to: Nearer): boolean => to.kind === 'realm' && realmAt(me(g).x, me(g).z)?.id === to.id;
@@ -116,14 +145,14 @@ const underfoot = (g: Game, to: Nearer): boolean => to.kind === 'realm' && realm
 /** What to turn to instead of a horror that asks more than they have, and where the way to it goes: null where nothing asks less. */
 export function turnTo(g: Game): { name: string; at: XZ | null } | null {
   const to = nearer(g);
-  return to && !underfoot(g, to) ? { name: nearerName(to), at: wayTo(g, me(g), to.at) } : null;
+  return to && !underfoot(g, to) ? { name: nearerName(to, g), at: wayTo(g, me(g), to.at) } : null;
 }
 
 /** What to turn to in place of `region`, in words for a notice: empty where nothing asks less than it does (nor, where no realm is warned of, is the land they stand in an answer). */
 export function fitWords(g: Game, region?: string): string {
   const to = nearer(g, region);
   if (!to) return '';
-  const realm = nearerName(to);
+  const realm = nearerName(to, g);
   const awake = to.kind === 'realm' && doorsOf(g, to.id).length ? ` ${t('threat.fit.awake')}` : '';
   if (underfoot(g, to)) return region ? `${t('threat.fit.here', { realm })}${awake}` : '';
   const way = wayTo(g, me(g), to.at);

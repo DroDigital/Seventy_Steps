@@ -14,18 +14,23 @@ export type ActKind =
 export type PostLean = 'lounge' | 'shoulder';
 export const isPostLean = (kind: ActKind | null | undefined): kind is PostLean => kind === 'lounge' || kind === 'shoulder';
 
+/** What one who stands at a place is at (data/placePeople/types.ts): one of these acts; none, they are only there; or one made for them alone (render/personActs/). */
+export type Doing = ActKind | 'still' | 'own';
+
 /** A place of their own, in the world's own coordinates, with something there to sit on or lean against (round 39). */
 export interface Post {
   x: number;
   z: number;
   yaw: number; // the way they face
-  fixture: 'chair' | 'post'; // a chair set with a table and a book, or a street lamp's post to lean on
+  fixture: 'chair' | 'post' | 'none'; // a chair set with a table and a book, or a street lamp's post to lean on; or nothing: they only stand there (2026-12-28)
   rise: number; // metres they step forward as they stand up from it, so the chair or the post is not in them
 }
 
-export interface Act {
-  kind: ActKind;
+export interface Act<K extends Doing = ActKind> {
+  kind: K;
   post?: Post; // those with one keep to it, all night: no breathers, no dozing at the sign
+  heeds?: true; // leaves off and turns to whoever comes near or speaks (2026-12-28)
+  calm?: true; // goes on with it whatever is fought beside them
 }
 
 export const ACTS: Readonly<Record<string, Act>> = {

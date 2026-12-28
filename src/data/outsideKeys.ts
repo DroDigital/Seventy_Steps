@@ -1,0 +1,48 @@
+/**
+ * What is kept of what was seen, asked, answered and done (2026-12-28; docs/OUTSIDENESS.md 11): every key of it in the overworld's `told`,
+ * which is saved with the game, is made here and nowhere else, so that a condition (data/asks/types.ts) and the system that writes it can
+ * never spell it two ways. (`said:` belongs to the hints, `thanks:` to the people's thanks.) Data only.
+ */
+
+/** The thing in the night sky has been seen. */
+export const CLAIM = 'claim';
+/** ...and it was looked away from. */
+export const LOOKED_AWAY = 'claim.away';
+/** Somebody has been told the truth of that night: from then on a sign mends the mind whole again (docs/OUTSIDENESS.md 7.2, 8). Nobody else asks. */
+export const CONFIDED = 'claim.told';
+
+/** An inquiry has been put to somebody. */
+export const askedKey = (who: string, inquiry: string): string => `asked:${who}.${inquiry}`;
+/** A question of theirs was answered, so. */
+export const replyKey = (who: string, question: string, reply: string): string => `reply:${who}.${question}.${reply}`;
+/** A deed of the Tall Man's path is done, or was turned afterwards (data/deeds.ts). */
+export const deedKey = (id: string): string => `deed:${id}`;
+export const turnedKey = (id: string): string => `turned:${id}`;
+/** Somebody was stood by. */
+export const stoodKey = (who: string): string => `stood:${who}`;
+/** One of the three steps is taken; or was, and was undone. */
+export const stepTaken = (n: number): string => `step:${n}`;
+export const stepStruck = (n: number): string => `struck:${n}`;
+/** The tall man's courtesy in a land was taken, or turned down. */
+export const courtesyKey = (realm: string): string => `courtesy:${realm}`;
+export const declinedKey = (realm: string): string => `declined:${realm}`;
+/** A white stone has had what is laid on it. */
+export const bargainKey = (id: string): string => `bargain:${id}`;
+/** A line of the voice was heard; a thing that was a little wrong was shown, or seen through. */
+export const whisperKey = (id: string): string => `whisper:${id}`;
+export const wrongKey = (id: string): string => `wrong:${id}`;
+export const seenThroughKey = (id: string): string => `through:${id}`;
+/** A thing was set down at one of the places it could be set down at (a quest's goal `lay`). */
+export const laidKey = (thing: string, spot: string): string => `laid:${thing}.${spot}`;
+/** A spot a quest sends one to was stood at (its goal `visit`). */
+export const visitKey = (quest: string, spot: string): string => `visit:${quest}.${spot}`;
+/** A thing somebody says once, before another takes its place (data/npcs.ts `Topic.keeps`). */
+export const heardKey = (who: string, what: string): string => `heard:${who}.${what}`;
+/** Something of theirs, with a use, given to whoever stood by them (data/asks/types.ts `Remark.token`; docs/OUTSIDENESS.md 8). */
+export const tokenKey = (who: string): string => `token:${who}`;
+/** A page somebody handed over (data/asks/types.ts `HandedPage`): it lies in the journal from then on (data/asks/pages.ts). */
+export const handedKey = (who: string, title: string): string => `page:${who}.${title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+/** Somebody has put a place of interest on the map (data/asks/types.ts `Inquiry.marks`): its mark stands there, whether its ground has been walked or not. */
+export const markedKey = (poi: string): string => `marked:${poi}`;
+/** A place's own guard comes back no more: somebody there has been helped (data/placePeople/types.ts `quietAfter`). */
+export const quietKey = (poi: string): string => `quiet:${poi}`;

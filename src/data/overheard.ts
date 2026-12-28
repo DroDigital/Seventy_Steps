@@ -3,10 +3,13 @@
  * walks by. Passing near one, who has not yet been heard since the last rest or death, a line of what is on their mind
  * is overheard, a few words low on the screen (systems/overheard.ts, ui/hud.ts). Each says what they would not say to a
  * stranger's face, and none says anything that depends on how far the story has gone. Text only: not spoken, so no
- * recording stands behind it.
+ * recording stands behind it. What those who wait at the places of interest say to themselves, or are seen to do
+ * (data/speech.ts `seen`), stands with all else that is theirs, in data/placePeople/ (2026-12-28).
  */
 
-export const OVERHEARD: Readonly<Record<string, readonly string[]>> = {
+import { everybody } from './placeFolk';
+
+const MET: Readonly<Record<string, readonly string[]>> = {
   peaslee: [
     'The first of the month. Or the second. I wrote it down somewhere.',
     'A man cannot be this tired and still be asleep.',
@@ -105,3 +108,5 @@ export const OVERHEARD: Readonly<Record<string, readonly string[]>> = {
   sculptor: ['Every time I blink I count. Four hundred and nine.', 'The Northern Crown is up. I can feel it through the shutters.'],
   ilarnek: ['Dry. Dry. Dry. There was a damp one here a moment ago.', 'He was only a small god. Somebody ought to have minded him.'],
 };
+
+export const OVERHEARD: Readonly<Record<string, readonly string[]>> = { ...MET, ...Object.fromEntries(everybody().flatMap(({ who }) => (who.mutters ? [[who.id, who.mutters]] : []))) };

@@ -8,24 +8,34 @@
  * sign, as if dozing on their feet. Anyone talked with, or with the investigator close by, stands and turns to
  * them, and takes up what they were doing once they have gone. Their bodies are fixed (nothing hunts them,
  * nothing shoves them), so this moves them by hand, never through a wall and never up or down more than a
- * step. Not kept in a save: a load finds them at their places. Pure: no Three.js.
+ * step. Not kept in a save: a load finds them at their places.
+ *
+ * 2026-12-28: nobody goes on whittling while three ghouls are upon one two steps away. Whoever has a foe that is fighting within WARY.foe of
+ * them leaves off, stays where they are and comes round to it; when it is over they look that way a moment longer, and take up what they were
+ * at. And those who wait at the places of interest (data/placePeople/) keep to their spot all night: they turn to whoever comes near or speaks
+ * where their act `heeds`, and go on through a fight where it is `calm`; one with an act of their own as data/ownActs.ts has it. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
 import { hash2 } from '../core/rng';
-import { distXZ, turnToward, wrapAngle, yawOf, type XZ } from '../core/geom';
+import { distXZ, turnToward, wrapAngle, yawOf, type V3, type XZ } from '../core/geom';
 import { npcDef } from '../data/npcs';
+import { OWN_ACTS } from '../data/ownActs';
+import { WARY } from '../data/peopleTuning';
+import { waiting } from '../data/placeFolk';
 import { SIM } from '../data/tuning';
 import { hourOf, phaseOf, type Hour } from './clock';
-import type { Game } from './components';
+import { isAbsent, type Game } from './components';
 import { npcPlace } from './npcs';
+import { standing, stoodAt } from './placeFolk';
 import { clearStep, placeFor, type Spot } from './npcSpots';
-import type { ActKind } from '../data/npcActs';
+import type { ActKind, Doing } from '../data/npcActs';
 import { actFor } from './actFor';
 
 const SPEED = 1.1; // m/s: an unhurried walk
 const ACCEL = 1.8; // m/s²: they get up to it, and ease off as they near a turn
 const TURN = 2.2; // rad/s, standing
+const SPIN = 9; // rad/s²: how soon one who comes round to somebody is up to their pace of turning, and out of it: no snap
 const STROLL_TURN = 1.7; // rad/s, walking: a path bends, it does not corner
 const HOLD = 4.5; // metres from the investigator within which they stand and face them
 const ARRIVE = 0.25;
@@ -48,7 +58,7 @@ export const ROUND: Readonly<Record<Hour, { reach: number; pause: readonly [numb
 interface Walker {
   home: XZ & { yaw: number }; // beside the sign, as they rose
   spot: Spot; // where they do what they do
-  kind: ActKind | null; // what, if anything
+  kind: Doing | null; // what, if anything
   doing: boolean; // at it now (the view draws it)
   breather: boolean; // up and strolling, between spells
   left: number; // seconds of the spell left
@@ -56,6 +66,10 @@ interface Walker {
   wait: number; // seconds to stand before going on
   look: number; // the way they look while they stand
   pace: number; // m/s now
+  spin?: number; // rad/s they are coming round at (`comeRound`)
+  wary?: number; // seconds left of looking where the last foe was
+  foe?: XZ | null; // the foe they look at now
+  stays?: number; // seconds more they face the one they spoke with (data/ownActs.ts)
 }
 
 const walkers = new WeakMap<Game, Map<Entity, Walker>>();
@@ -101,14 +115,78 @@ export const managed = (g: Game, e: Entity): boolean => !!walkers.get(g)?.has(e)
 /** Where `e` does what they do, and what, if they have a place of their own (the view stands their chair or post there). */
 export const postOf = (g: Game, e: Entity): Spot | null => {
   const w = walkers.get(g)?.get(e);
-  return w && w.kind !== null && actFor(g.ecs.c.npc.get(e) ?? '')?.post ? w.spot : null;
+  return w && w.kind !== null && actFor(g.ecs.c.npc.get(e) ?? '', g)?.post ? w.spot : null;
 };
 
-/** What `e` is doing now, if they are at it (the view sits them down, or lifts the book). */
+/** What `e` is doing now of the people's acts, if they are at it (the view sits them down, or lifts the book). */
 export const actOf = (g: Game, e: Entity): ActKind | null => {
   const w = walkers.get(g)?.get(e);
-  return w?.doing ? w.kind : null;
+  return w?.doing && w.kind !== 'still' && w.kind !== 'own' ? w.kind : null;
 };
+
+/** Where the foe is that `e` has left off for and looks at, while there is one (the view has them stand warily: render/personActs/). */
+export const waryOf = (g: Game, e: Entity): XZ | null => {
+  const w = walkers.get(g)?.get(e);
+  return w?.wary ? w.foe ?? null : null;
+};
+
+/** The foes that are fighting now, whoever it is they fight. */
+function fighting(g: Game): V3[] {
+  const c = g.ecs.c;
+  const out: V3[] = [];
+  for (const [f, br] of c.brain) {
+    if (br.state !== 'engage' || c.combatant.get(f)?.faction !== 'enemy' || c.phantom.has(f) || isAbsent(g, f) || (c.health.get(f)?.hp ?? 0) <= 0) continue;
+    const pos = c.transform.get(f)?.pos;
+    if (pos) out.push(pos);
+  }
+  return out;
+}
+
+/** The nearest of `foes` within WARY.foe of `at`. */
+const nearestFoe = (foes: readonly V3[], at: XZ): V3 | null =>
+  foes.reduce<V3 | null>((best, f) => (distXZ(f, at) <= WARY.foe && (!best || distXZ(f, at) < distXZ(best, at)) ? f : best), null);
+
+/** They come round toward `want`, gathering way and easing off, never faster than `rate`. */
+function comeRound(w: Walker, tr: { yaw: number }, want: number, rate: number, dt: number): void {
+  const off = wrapAngle(want - tr.yaw);
+  const go = Math.max(-rate, Math.min(rate, off * 3.2));
+  const spin = w.spin ?? 0;
+  w.spin = spin + Math.max(-SPIN * dt, Math.min(SPIN * dt, go - spin));
+  tr.yaw = wrapAngle(tr.yaw + (Math.abs(w.spin * dt) > Math.abs(off) && w.spin * off > 0 ? off : w.spin * dt));
+}
+
+/** Whether they have left off for a fight close by, or for a moment after one: they stand where they are and look that way. */
+function wary(w: Walker, tr: { pos: V3; prev: V3; yaw: number; prevYaw: number }, foe: V3 | null, dt: number): boolean {
+  if (foe) [w.foe, w.wary] = [{ x: foe.x, z: foe.z }, WARY.settle];
+  else w.wary = Math.max(0, (w.wary ?? 0) - dt);
+  if (!w.wary || !w.foe) {
+    w.foe = null;
+    return false;
+  }
+  [w.doing, w.pace] = [false, 0];
+  tr.prev = { ...tr.pos };
+  tr.prevYaw = tr.yaw;
+  comeRound(w, tr, yawOf(w.foe.x - tr.pos.x, w.foe.z - tr.pos.z), WARY.turn, dt);
+  return true;
+}
+
+/** One step of somebody who waits at a place: at their spot, and at what they are at, unless somebody has come whom they heed. */
+function wait(g: Game, e: Entity, id: string, table: Map<Entity, Walker>, foes: readonly V3[], me: V3, dt: number): void {
+  const tr = g.ecs.c.transform.get(e);
+  const act = actFor(id, g);
+  if (!tr || !act?.post) return;
+  const spot = { x: act.post.x, z: act.post.z, yaw: act.post.yaw };
+  const w = table.get(e) ?? table.set(e, { home: spot, spot, kind: act.kind, doing: true, breather: false, left: 0, goal: null, wait: 0, look: spot.yaw, pace: 0 }).get(e)!;
+  if (wary(w, tr, act.calm ? null : nearestFoe(foes, tr.pos), dt)) return;
+  const spoken = g.player.listening === e;
+  const own = act.kind === 'own' ? OWN_ACTS[id]?.[stoodAt(g, id)?.n ?? 0] : undefined; // one with an act of their own may come round only to one who speaks with them, and at their own pace
+  if (own?.comes) w.stays = spoken ? own.stays : Math.max(0, (w.stays ?? 0) - dt);
+  const near = own ? !!own.comes && (spoken || !!w.stays) : !!act.heeds && (spoken || distXZ(tr.pos, me) < HOLD);
+  tr.prev = { ...tr.pos };
+  tr.prevYaw = tr.yaw;
+  comeRound(w, tr, near ? yawOf(me.x - tr.pos.x, me.z - tr.pos.z) : spot.yaw, own?.comes || (spoken ? WARY.turn : TURN), dt);
+  w.doing = !near && Math.abs(wrapAngle(spot.yaw - tr.yaw)) < 0.25;
+}
 
 /** One step: each person who is not being spoken with lives their hour. */
 export function npcLife(g: Game, dt: number): void {
@@ -117,7 +195,10 @@ export function npcLife(g: Game, dt: number): void {
   const table = walkers.get(g) ?? walkers.set(g, new Map()).get(g)!;
   const hour = hourOf(phaseOf(g.frame / SIM.hz));
   const me = c.transform.get(g.player.id)!.pos;
+  const foes = fighting(g);
+  for (const [e, id] of standing(g)) wait(g, e, id, table, foes, me, dt);
   for (const [e, id] of c.npc) {
+    if (waiting(id)) continue;
     const def = npcDef(id);
     const tr = c.transform.get(e);
     if (!tr || !def || def.creature) continue;
@@ -134,10 +215,12 @@ export function npcLife(g: Game, dt: number): void {
       }
       table.set(e, (w = { home: place, spot, kind: doing?.kind ?? null, doing: false, breather: false, left: between(g, SPELL), goal: null, wait: doing ? 0 : between(g, [1, 6]), look: spot.yaw, pace: 0 }));
     }
-    const posted = !!actFor(id)?.post; // one with a place of their own keeps to it all night, and never strolls off
+    if (wary(w, tr, nearestFoe(foes, tr.pos), dt)) continue; // (nobody at a sign is `calm`)
+    const act = actFor(id, g);
+    const posted = !!act?.post; // one with a place of their own keeps to it all night, and never strolls off
     const busy = (hour !== 'waning' || posted) && w.kind !== null; // the last hour is dozing on their feet, whatever they do
     const at = busy && !w.breather && distXZ(tr.pos, w.spot) <= ARRIVE + 0.1;
-    const near = !at && (g.player.listening === e || distXZ(tr.pos, me) < HOLD); // one at their act stays at it: no turning to the one beside them, nor to the one talking with them
+    const near = (!at || !!act?.heeds) && (g.player.listening === e || distXZ(tr.pos, me) < HOLD); // one at their act stays at it: no turning to the one beside them, nor to the one talking with them
     w.doing = false;
     if (near || w.wait > 0) w.pace = 0;
     if (near) { // they stand, and turn to the one beside them (npcs.ts does it faster for one being talked with)

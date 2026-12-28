@@ -3,13 +3,16 @@
  * right. The quests under way, each shown by whom it asks to speak with, what it asks to slay or where it leads, and the steps of it already
  * taken; the journey's shape (journeyPage.ts); what has been read, to be read again beside its name; the hints given (fieldGuide.ts); and the
  * creatures beheld, idling (bestiaryPage.ts). Choosing a favour under way has the map and minimap lead to it; choosing the story lets it go.
+ * 2026-12-28: among what has been read lie the pages people handed over in a talk (data/asks/pages.ts), in their hands and under their names, and
+ * counted by themselves: nobody finds them, so they are no share of what there is to find.
  */
 
 import { keyLayout } from '../core/bindings';
 import { story, t } from '../core/i18n';
+import { HANDED, type Handed } from '../data/asks/pages';
 import { DOCUMENTS } from '../data/documents';
 import { QUESTS, type Goal } from '../data/quests';
-import { SPEAKERS } from '../data/speakers';
+import { speakerDef, SPEAKERS } from '../data/speakers';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
@@ -17,8 +20,10 @@ import { mainLead, underway } from '../systems/lead';
 import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
 import { beastIcon, isPictured } from './beastView';
 import { bestiaryTab } from './bestiaryPage';
-import { documentPage, showDocument } from './dialogue';
+import { captionSize } from './captions';
+import { documentPage, showDocument, showHanded } from './dialogue';
 import { fieldGuideTab } from './fieldGuide';
+import { handOf } from './hands';
 import { empty } from './journalKit';
 import { journeyTab, partName, roman } from './journeyPage';
 import { icon, item, mark, personIcon, sign, type LeafArt, type ShowId } from './leafArt';
@@ -43,7 +48,10 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
   if (horror) return { kind: 'beast', key: horror, dark: !g.mind.seen.has(horror) };
   switch (goal.kind) {
     case 'talk':
+    case 'answer':
     case 'give': return { kind: 'person', id: goal.npc };
+    case 'visit': return sign('book'); // (what is to be seen there is in the note)
+    case 'lay': return item(`errand:${goal.thing}`);
     case 'slay':
     case 'hunt':
     case 'step': return sign('horror');
@@ -59,9 +67,9 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
 function goalIcon(g: Game, goal: Goal, boss?: string): HTMLElement {
   const horror = horrorOf(goal, boss);
   if (horror) return beastIcon(horror, 42, !g.mind.seen.has(horror));
-  if (goal.kind === 'talk' || goal.kind === 'give') return personIcon(goal.npc);
-  if (goal.kind === 'fetch') return icon(`errand:${goal.thing}` satisfies ShowId, false, 42);
-  return mark(goal.kind === 'read' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' ? 'key' : 'horror');
+  if (goal.kind === 'talk' || goal.kind === 'give' || goal.kind === 'answer') return personIcon(goal.npc);
+  if (goal.kind === 'fetch' || goal.kind === 'lay') return icon(`errand:${goal.thing}` satisfies ShowId, false, 42);
+  return mark(goal.kind === 'read' || goal.kind === 'visit' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' ? 'key' : 'horror');
 }
 
 /** Who asked it of the investigator, if anyone did. */
@@ -137,11 +145,40 @@ function leafOf(host: HTMLElement, name: string): void {
   for (const para of DOCUMENTS[name].text) el(page, 'p', story(para));
 }
 
+/** The pages somebody has handed over, the last of them first. */
+function handedTo(g: Game): Handed[] {
+  const by = new Map(HANDED.map((h) => [h.key, h]));
+  return [...(g.overworld?.told ?? [])].flatMap((k) => by.get(k) ?? []).reverse();
+}
+
 function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void): void {
   const read = [...(g.overworld?.read ?? [])].filter((n) => DOCUMENTS[n]);
-  resources(p, [{ label: t('journal.readHead'), value: `${read.length} / ${Object.keys(DOCUMENTS).length}`, hot: true, mark: 'book' }]);
+  const handed = handedTo(g);
+  resources(p, [
+    { label: t('journal.readHead'), value: `${read.length} / ${Object.keys(DOCUMENTS).length}`, hot: true, mark: 'book' },
+    ...(handed.length ? [{ label: t('journal.handed'), value: handed.length, mark: 'quill' as const }] : []),
+  ]);
   const { split, list } = columns(p);
   let first: InspectSpec | undefined;
+  // (the page in the investigator's own hand, docs/OUTSIDENESS.md 3.4, comes here, before everybody else's)
+  if (handed.length) heading(list, t('journal.handedHead', { n: handed.length }));
+  for (const { who, page } of handed) {
+    const from = t('talk.from', { name: story(speakerDef(who)?.name ?? '') });
+    const row = button(list, story(page.title), () => showHanded(page, who, t('keys.back')), true, t('journal.openIt'), from);
+    pictured(row, mark('quill'));
+    const spec: InspectSpec = {
+      kicker: from,
+      title: story(page.title),
+      body(host) {
+        const hand = handOf(who);
+        const leaf = box(host, 'leaf by-hand');
+        Object.assign(leaf.style, { fontFamily: hand.face, fontSize: captionSize(16.5 * hand.size) });
+        for (const para of page.text) el(leaf, 'p', story(para));
+      },
+    };
+    first ??= spec;
+    tagInspect(row, spec);
+  }
   for (const [kind, head, one] of [['tome', 'journal.tomes', 'read.tome'], ['note', 'journal.notes', 'read.note']] as const) {
     const some = read.filter((n) => DOCUMENTS[n].kind === kind);
     if (!some.length) continue;

@@ -65,6 +65,7 @@ export const CUES: Handlers = {
   PoiFound: () => inside('place'), // a secret found (round 61): the same far gong as a place
   Rested: () => inside('rested'),
   RestRefused: () => inside('refused'),
+  TalkRefused: () => inside('refused'), // (2026-12-28: they are upon you; nobody talks now)
   Travelled: () => inside('travel'),
   Vanquished: () => inside('vanquished'),
   BossEngaged: () => inside('boss'),

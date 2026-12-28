@@ -49,6 +49,7 @@ import type { BossPresence } from './bossPresence';
 import { createPresence } from './presence';
 import type { PostPass } from './postPass';
 import { createSkyLife } from './skyLife';
+import { createLaidLights } from './laidLights';
 import { createShutInLife } from './shutInLife';
 import { createWatchers } from './watchers';
 import { createDragTentacle } from './dragTentacle';
@@ -99,6 +100,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   const candles = createCandleViews(scene, g); // the candles before the horrors' fog (round 45)
   const watchers = createWatchers(scene, g);
   const shutIns = createShutInLife(g); // 2026-12-28: what a lit window's curtains show of whoever is behind them, which is next to nothing
+  const laidLights = createLaidLights(scene, g, parts.lights); // 2026-12-28: the window that is lit once a thing was put under its door
   const omens = createOmenFx(g, parts.sky, parts.post, audio);
   const presence = createPresence(g, parts.particles, audio); // round 26: what a colossus does to the ground and the air
   const beacons = createBeacons(scene, g); // round 26: pale columns over the Elder Signs not yet found
@@ -178,6 +180,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       foeLoot.update(camera.position, time, alpha);
       candles.update(camera.position, time, !g.overworld);
       shutIns.update(time);
+      laidLights.update(time);
       landings.update(camera.position, time);
       presence.update(camera, time);
       omens.update(time);

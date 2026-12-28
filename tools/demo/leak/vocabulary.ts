@@ -9,6 +9,8 @@ export const VOCABULARY: ReadonlySet<string> = new Set([
   // English words that are also ids: an achievement, a quest, an ending or a region's key
   'again', 'deep', 'every', 'people', 'steps', 'through', 'armed', 'chaos', 'piping', 'alert', 'descent', 'beyond', 'herald',
   'seal', 'seals', 'sealed', 'shub', 'void', 'slumber', 'archives',
+  // a deed of the Tall Man's path (the names read at the throne), one who waits at a place (Charles Ward: his whole name is looked for), and another's quest: English words, and the lantern's ward
+  'names', 'ward', 'square',
   // a side quest's id, and the tale of a secret the demo keeps ("The Thing on the Doorstep": data/poisWaking.ts, arkham_doorstep)
   'doorstep',
   // kits and materials of the dungeons' looks (data/kits.ts)

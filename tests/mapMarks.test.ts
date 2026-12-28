@@ -3,14 +3,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import { NPCS } from '../src/data/npcs';
+import { markedKey } from '../src/data/outsideKeys';
+import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { REGIONS } from '../src/data/regions';
 import { explore } from '../src/systems/exploration';
 import { createWorldGame } from '../src/systems/game';
+import { layPlaces } from '../src/systems/lead';
+import { speakerPlace } from '../src/systems/npcs';
+import { track } from '../src/systems/quests';
 import { reach } from '../src/ui/mapIcons';
 import { DETAIL, gatherMarks, markAt, type Mark } from '../src/ui/mapMarks';
 import type { MapView } from '../src/ui/mapView';
 import { mapPlaces, realmOf } from '../src/world/mapData';
 import { placesOf } from '../src/world/namedPlaces';
+import { realmAt } from '../src/world/worldMap';
 
 /** A world game, the ground about the first Elder Sign not yet found seen (the one it begins at is found at once). */
 function scene() {
@@ -42,16 +48,17 @@ describe('what the map marks (round 60)', () => {
     expect(labels.some((l) => l.text === first.name)).toBe(true);
   });
 
-  it('holds back the people and the places found until the map is zoomed in, and shows them on the minimap as ever', () => {
+  it('holds back the places found until the map is zoomed in, shows the people at every zoom, and all of it on the minimap as ever', () => {
     const { g, first, realm, view } = scene();
     const [ow, npc] = [g.overworld!, NPCS.find((n) => ow_has(g, n.id))];
     for (const r of REGIONS) for (const pl of placesOf(r.id)) ow.places.add(pl.id);
     for (const n of NPCS) ow.met.add(n.id);
     explore(ow.explored, first, 4000);
-    const far = gatherMarks(g, view(DETAIL.people * 0.5), realm, true, 7, 1).marks;
-    expect(of(far, 'person').filter((m) => !m.state.door)).toHaveLength(0);
-    expect(of(far, 'place')).toHaveLength(0);
-    expect(of(far, 'person').length).toBeGreaterThan(0); // (but for the lit doors, which are somewhere to go: 2026-12-27)
+    const far = gatherMarks(g, view(DETAIL.places * 0.35), realm, true, 7, 1);
+    expect(of(far.marks, 'person').filter((m) => !m.state.door).length).toBeGreaterThan(0); // (2026-12-28: they are somewhere to go, as the lit doors are)
+    expect(of(far.marks, 'person').filter((m) => m.state.door).length).toBeGreaterThan(0);
+    expect(of(far.marks, 'place')).toHaveLength(0);
+    expect(far.labels.filter((l) => NPCS.some((n) => n.name === l.text)), 'and named further in').toHaveLength(0);
     const near = gatherMarks(g, view(DETAIL.placeNames * 1.5), realm, true, 7, 1);
     expect(of(near.marks, 'place').length + of(near.marks, 'person').length).toBeGreaterThan(0);
     const mini = gatherMarks(g, view(0.5), realm, false, 5, 1);
@@ -69,6 +76,61 @@ describe('what the map marks (round 60)', () => {
     const mid = gatherMarks(g, view((DETAIL.peopleNames + DETAIL.placeNames) / 2), realm, true, 7, 1).labels.map((l) => l.text);
     const deep = gatherMarks(g, view(DETAIL.placeNames * 1.2), realm, true, 7, 1).labels.map((l) => l.text);
     expect(deep.length).toBeGreaterThan(mid.length);
+  });
+
+  it('shows those who wait at the places of interest like a lit door: once their ground is walked, they are sent for, or the place is marked, beside the mark of the place itself', () => {
+    for (const p of PLACE_PEOPLE) {
+      const at = speakerPlace(p.id, createWorldGame())!;
+      const realm = realmOf(p.region);
+      const v = (scale: number): MapView => ({ cx: at.x, cz: at.z, scale, w: 1280, h: 720 });
+      const theirs = (g: ReturnType<typeof createWorldGame>, scale = 3): Mark | undefined =>
+        of(gatherMarks(g, v(scale), realm, true, 7, 1).marks, 'person').filter((m) => !m.state.door).sort((a, b) => Math.hypot(a.x - 640, a.y - 360) - Math.hypot(b.x - 640, b.y - 360)).find((m) => Math.hypot(m.x - 640, m.y - 360) < 40);
+      const none = createWorldGame();
+      none.overworld!.explored.clear();
+      expect(theirs(none), `${p.id}: nobody has been there, or said a word`).toBeUndefined();
+
+      const walked = createWorldGame();
+      explore(walked.overworld!.explored, at, 100);
+      for (const scale of [0.2, 0.8, 3]) expect(theirs(walked, scale), `${p.id}: at ${scale}`).toBeDefined();
+      expect(theirs(walked)!.name, 'and no name before it is told').not.toBe(p.name);
+
+      const sent = createWorldGame();
+      sent.overworld!.explored.clear();
+      sent.overworld!.quests.set(p.quest, 0);
+      expect(theirs(sent), `${p.id}: sent for`).toBeDefined();
+
+      const marked = createWorldGame();
+      marked.overworld!.explored.clear();
+      const poi = p.at[0]!.poi;
+      marked.overworld!.told.add(markedKey(poi));
+      const all = gatherMarks(marked, v(3), realm, true, 7, 1).marks;
+      const [who, place] = [theirs(marked)!, of(all, 'secret').sort((a, b) => Math.hypot(a.x - 640, a.y - 360) - Math.hypot(b.x - 640, b.y - 360))[0]!];
+      expect(who, `${p.id}: marked`).toBeDefined();
+      expect(place, `${poi} stands too`).toBeDefined();
+      expect(Math.hypot(who.x - place.x, who.y - place.y), 'side by side').toBeGreaterThan((who.r + place.r) * 0.6);
+    }
+  });
+
+  it('marks every place that will take what one carries, with its name, at every zoom', () => {
+    let seen = 0;
+    for (const p of PLACE_PEOPLE)
+      for (const [i, { goal }] of p.tale.stages.entries()) {
+        if (goal.kind !== 'lay') continue;
+        const g = createWorldGame();
+        g.overworld!.quests.set(p.quest, i);
+        track(g, p.quest);
+        const places = layPlaces(g, goal);
+        expect(places.length, p.quest).toBeGreaterThan(0);
+        for (const l of places)
+          for (const scale of [0.2, 0.8, 3]) {
+            const realm = realmOf(realmAt(l.at.x, l.at.z)!.id);
+            const { marks, labels } = gatherMarks(g, { cx: l.at.x, cz: l.at.z, scale, w: 1280, h: 720 }, realm, true, 7, 1);
+            expect(marks.some((m) => m.kind === 'lead' && m.name === l.name), `${l.id} at ${scale}`).toBe(true);
+            expect(labels.some((x) => x.text === l.name)).toBe(true);
+            seen++;
+          }
+      }
+    expect(seen).toBeGreaterThan(0);
   });
 
   it('puts the signs first among the names, so that they are the ones that are kept when there is no room', () => {

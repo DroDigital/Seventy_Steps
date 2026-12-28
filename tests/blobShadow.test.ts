@@ -107,6 +107,8 @@ describe('people among the shadows', () => {
     npcLife(g, 1 / 60);
     const shoulder = TRADERS.find(t => actFor(t.id)?.kind === 'shoulder')!;
     const traders = ['morgan', shoulder.id];
+    const me = g.ecs.c.transform.get(g.player.id)!.pos;
+    for (const [id, who] of g.ecs.c.npc) if (traders.includes(who)) Object.assign(g.ecs.c.transform.get(id)!.pos, { x: me.x + 20, z: me.z }); // (whoever is far off is not built: 2026-12-28. Their figures lean at their lamps all the same)
     for (const id of g.ecs.c.model.keys()) {
       if (!traders.includes(g.ecs.c.npc.get(id) ?? '')) g.ecs.c.model.delete(id);
     }
@@ -138,6 +140,8 @@ describe('people among the shadows', () => {
     const before = new Set(people());
     const g = createWorldGame();
     const scene = new THREE.Scene();
+    const me = g.ecs.c.transform.get(g.player.id)!.pos;
+    for (const id of g.ecs.c.npc.keys()) Object.assign(g.ecs.c.transform.get(id)!.pos, { x: me.x + 20, z: me.z }); // (whoever is far off is not built: 2026-12-28)
     const views = createActorViews(scene, g);
     views.update(1, 10, false);
     views.update(1, 10.1, false); // (nobody throws, the merchants and the sleepers included)
@@ -148,7 +152,6 @@ describe('people among the shadows', () => {
     expect(lantern.length).toBe(moon.length - 1);
     scene.updateMatrixWorld(true);
     const [carrier] = moon.filter((m) => !lantern.includes(m));
-    const me = g.ecs.c.transform.get(g.player.id)!.pos;
     const at = new THREE.Vector3().setFromMatrixPosition(carrier.matrixWorld);
     expect(Math.hypot(at.x - me.x, at.z - me.z)).toBeLessThan(0.5);
     for (const id of [...g.ecs.c.model.keys()]) if (id !== g.player.id) g.ecs.c.model.delete(id);

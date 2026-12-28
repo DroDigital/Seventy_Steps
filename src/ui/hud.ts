@@ -7,6 +7,8 @@
  * answered (the bar or the row that wanted flinches), the Reagent and the reload are called for with their keys as Laudanum is
  * (hudCalls.ts), what a run of kills pays adds up beside the Echoes, and a line under them says how near the next level is. Round 80: a realm's first card with its epigraph
  * (realmCards.ts), the night's hours (hourCards.ts), and the quiet walk, when nothing threatens: the bars, map and quest line sink to a third (calm.ts).
+ * 2026-12-28: what is seen where something was set down or done for somebody who waits is written on the low line (seenLine.ts), and a prompt
+ * for the hand (systems/laying.ts) is the thing's own words.
  */
 
 import { CAPTION_BAND } from './captions';
@@ -18,6 +20,7 @@ import type { Game, HitOutcome } from '../systems/components';
 import { interactable } from '../systems/checkpoints';
 import { gateGrade, gateNear } from '../systems/gateWalk';
 import { landAhead } from '../systems/guidance';
+import { laidWords } from '../systems/laying';
 import { fogThreat } from '../systems/fogGates';
 import { aimPoint } from '../systems/lockOn';
 import { fightAction, fightPrompt } from '../systems/fightActions';
@@ -37,6 +40,7 @@ import { createCalm } from './calm';
 import { createHourCards } from './hourCards';
 import { createPartCards } from './partCards';
 import { createRealmCards } from './realmCards';
+import { createSeenLines } from './seenLine';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
@@ -120,6 +124,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const { notice, noticeText, prompt, promptKey, promptMain, promptCall } = createHudRibbons(root, HUD_KEYCAP_CSS);
   const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
+  const seen = createSeenLines(); // ...and what was seen where the investigator set something down, or did what he was sent to do (2026-12-28)
   document.body.append(root);
 
   let mountTip = '';
@@ -187,10 +192,11 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     lootFeed.clear();
     dying = true; // UNMADE alone: the bars, notices and plates fade, and no other great words are shown over it
     board.clear(clock.now); // (and the notice that is up goes, not to be seen again at the waking)
+    seen.clear();
     banner.show(tr('hud.unmade'), 'death');
     setTimeout(() => banner.hide(), DYING_MS); // it fades as the veil falls (journeys.ts), which says what the last blow teaches
   });
-  g.events.on('Fell', () => void ((dying = true), board.clear(clock.now))); // over an edge: the screen is already giving way to the dark, and nothing else is written on it
+  g.events.on('Fell', () => void ((dying = true), board.clear(clock.now), seen.clear())); // over an edge: the screen is already giving way to the dark, and nothing else is written on it
   g.events.on('Respawned', () => {
     dying = false;
     banner.hide();
@@ -220,8 +226,10 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     say(tr('hud.hunted', { name: story(getEntity(goal.kinds[0]!)?.name ?? '').toUpperCase(), n: e.n, of: e.of }));
   });
   g.events.on('RestRefused', () => say(tr('hud.noRest')));
+  g.events.on('TalkRefused', () => say(tr('hud.noTalk'))); // (somebody at a place, while one is hunted: npcs.ts)
   g.events.on('Notice', ({ text, must }) => say(text, must));
   const mutter = (name: string, text: string): void => {
+    if (seen.opacity(clock.now) > 0) return; // (what was seen is still being read: it is longer, and is said once)
     const band = el(`display:inline;${CAPTION_BAND}`); // (the band, where asked for, follows each wrapped line)
     heard.replaceChildren(band);
     band.append(el('display:inline;font-style:normal;font-size:.8em;letter-spacing:3px;color:#b9a577;margin-right:10px', name.toUpperCase()), text);
@@ -231,6 +239,27 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   // A secret found, or come back to, is a quiet line low on the screen, not great words (they were long, and the place's own words came with them: asked in a later round)
   g.events.on('PoiFound', (e) => mutter(story(e.name), story(e.line)));
   g.events.on('PoiAgain', (e) => mutter(story(e.name), story(e.line)));
+  const see = (words: string | undefined): void => {
+    if (!words) return;
+    seen.say(story(words));
+    lowLine(clock.now, performance.now());
+    board.step(clock.now, false); // (what the same press has brought about is said after it: the errand done, and its pay)
+  };
+  g.events.on('Laid', (e) => see(laidWords(e.thing, e.spot)));
+  g.events.on('Visited', (e) => see(e.seen));
+
+  /** The low line: what was seen stands there once nothing else is being read, on it or in the middle of the screen; else what somebody mutters, or a place says. */
+  function lowLine(now: number, page: number): void {
+    const free = page - heardAt >= HEARD.shown * 1000 && board.opacity(now) < 0.05 && !dying && !cardsHeld();
+    const words = seen.step(now, free);
+    if (words) {
+      const band = el(`display:inline;${CAPTION_BAND}`, words);
+      heard.replaceChildren(band);
+    }
+    const [age, left] = [page - heardAt, HEARD.shown * 1000 - (page - heardAt)]; // in over half a second, out over the last second and a half
+    const mutters = Math.min(1, Math.max(0, Math.min(age / 500, left / 1500)));
+    setStyle(heard, 'opacity', Math.max(mutters, seen.opacity(now)).toFixed(2));
+  }
 
   const v = new Vector3();
   root.style.transition = 'opacity .6s';
@@ -320,7 +349,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const now = performance.now();
       lootFeed.update(now);
       clock.set(now, open && g.sheltered); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
-      board.step(clock.now, !dying && !cardsHeld());
+      board.step(clock.now, !dying && !cardsHeld() && !seen.busy); // (nor over what is being read on the low line)
       const mot = board.motion(clock.now);
       setStyle(notice, 'opacity', (mot.opacity * 0.9).toFixed(2));
       if (mot.opacity > 0.005) {
@@ -328,11 +357,12 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
         notice.style.filter = still || mot.blur < 0.1 ? 'none' : `blur(${mot.blur.toFixed(1)}px)`;
         notice.style.transform = still ? 'translate(-50%,0)' : `translate(-50%,${mot.y.toFixed(1)}px)`;
       }
-      const [age, left] = [now - heardAt, HEARD.shown * 1000 - (now - heardAt)]; // in over half a second, out over the last second and a half
-      setStyle(heard, 'opacity', String(Math.min(1, Math.max(0, Math.min(age / 500, left / 1500))).toFixed(2)));
+      lowLine(clock.now, now);
       const act = fightAction(g);
       const near = interactable(g);
       const verb = cap(tr(near?.door ? (near.door === 'strange' ? 'hud.knockAt' : 'hud.callOn') : near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough'));
+      const whole = near?.greet ?? (near?.kind === 'lay' || near?.kind === 'visit' ? near.name : undefined); // (2026-12-28: what has words of its own for it: "Knock back", "Put the letter through the door")
+      const nearWords = !near ? '' : whole ? story(whole) : near.unnamed ? cap(tr('hud.speakTo', { name: near.name })) : `${verb} ${story(near.name)}`;
       const e = glyph('interact');
       const mounted = g.player.mount.active;
       const mountKey = mounted ? mounted : mountUnlocked(g) && !(tipsOn() && tipWaiting(steps, 'mount')) ? `summon:${g.player.mount.selected}` : ''; // the first steps' card teaches the summons first
@@ -355,7 +385,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
           : act
             ? [e, cap(act.label), '']
             : near
-              ? [e, `${verb} ${story(near.name)}${near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}`, near.kind === 'sign' ? restMark(near.id) : '']
+              ? [e, `${nearWords}${near.kind === 'fog' ? threatWords(fogThreat(g, near.id)) : ''}`, near.kind === 'sign' ? restMark(near.id) : '']
               : ['', '', ''];
       setText(promptKey, keyText);
       setStyle(promptKey, 'display', keyText ? 'inline-flex' : 'none');

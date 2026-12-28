@@ -30,7 +30,9 @@ import { planPois, type PoiSite } from './poiPlan';
 import { planScenes } from './scenePlan';
 import { layPaths, planMonuments, setMonumentPlanner } from './monumentPlan';
 import { planTraderLamps } from './traderPlan';
+import { planLayDoors } from './layPlan';
 import { planShutIns, type ShutInSpot } from './shutInPlan';
+import { planPeople, type PersonSpot } from './placePeople';
 import { layStoop } from './stoops';
 import type { TraderSpot } from '../data/traders';
 import { nearestRoad, placeFillers, roadside, scatterBiome } from './planFill';
@@ -66,6 +68,7 @@ export interface RegionPlan {
   traders: TraderSpot[]; // where the trader at the lamps stands in it, his street lamp among `props` (world/traderPlan.ts; 2026-11-06)
   shutIns: ShutInSpot[]; // the houses somebody is shut up in, whose doors are knocked at (world/shutInPlan.ts; 2026-12-27)
   civics: CivicSite[]; // its towns' named buildings and places (world/civics.ts; 2026-11-28)
+  people: PersonSpot[]; // where those who wait at its places stand, every one of their spots (world/placePeople.ts; 2026-12-28)
 }
 
 const DEFAULT: RegionLayout = { road: 'mud', width: 3.5, towns: [], groves: 0, graveyards: 0, circles: 0, ruins: 0, outcrops: 0, camps: 0, walls: false, landmarks: 0, copses: 0, waymarks: 0, farms: 0 };
@@ -188,11 +191,14 @@ function buildPlan(region: RegionDef): RegionPlan {
   const traders = planTraderLamps(region, props, roadClear, (x, z, m) => offSites(x, z, m), spawns); // and the trader's lamps, the very last (2026-11-06)
   thinLand(region, spawns); // (2026-12-25: and where the land's posts crowd each other, or a place's guard, some are left out: nothing else moves)
   const shutIns = planShutIns(region, props, spawns); // (2026-12-27: and the houses somebody is shut up in, their way in cleared and the posts about it given up)
+  planLayDoors(region, props, spawns, civics); // (2026-12-28: the doors a thing is put under: their way in cleared, a stair where they hang over a slope; no draw of chance)
+  const people = planPeople(region, props, spawns, pois.sites); // (2026-12-28: and those who wait at its places, the ground freed before them: with no draw of chance, so nothing else moves)
   const plan = bucket(layout, roads, features, ways, pois.sites, traders, shutIns);
   layPaths(plan.segs, monuments.flatMap((m) => m.path ?? [])); // the path from the nearest road to each monument's front
   layPaths(plan.segs, landings); // and from a town's street to its harbour
   BASE.set(plan, { region: region.id, props, spawns });
   plan.civics = civics;
+  plan.people = people;
   fill(plan);
   return plan;
 }
@@ -257,7 +263,7 @@ function planWays(region: RegionDef, props: Prop[], offSites: (x: number, z: num
 const BASE = new WeakMap<RegionPlan, { region: string; props: Prop[]; spawns: SpawnPoint[] }>();
 
 function bucket(layout: RegionLayout, roads: Road[], features: Feature[], ways: WayPlan[], pois: PoiSite[], traders: TraderSpot[], shutIns: ShutInSpot[]): RegionPlan {
-  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, shutIns, civics: [] };
+  const plan: RegionPlan = { layout, roads, features, props: new Map(), colliders: new Map(), spawns: new Map(), segs: new Map(), ways, pois, traders, shutIns, civics: [], people: [] };
   const add = <T>(m: Map<number, T[]>, k: number, v: T): void => void (m.get(k)?.push(v) ?? m.set(k, [v]));
   for (const r of roads) {
     for (let i = 1; i < r.pts.length; i++) {

@@ -4,8 +4,10 @@
  * is a figure of its own (render/errandFigures.ts), and is asked for by a quest of questsShutIns.ts. Data only.
  */
 
+import { PLACE_THINGS } from './placePeople';
+
 export interface Errand {
-  poi: string; // the place it lies at (data/pois.ts)
+  poi: string; // the place it lies at (data/pois.ts); '' where it is not lying anywhere: it is given into one's hand (data/placePeople/)
   name: string; // on the prompt, and as it is taken up
   found: string; // what is seen of it then
 }
@@ -23,10 +25,11 @@ export const ERRANDS: Readonly<Record<string, Errand>> = {
   wilburs_diary: { poi: 'dunwich_covered_bridge', name: "Wilbur's Diary", found: "A ledger, all in cipher, in a hand that was never a child's." },
   marble_head: { poi: 'dream_leng_edge', name: 'The Marble Head', found: 'A young man with his eyes closed. There are Greek letters round the base.' },
   green_idol: { poi: 'dream_wamp_fen', name: 'The Idol of Ib', found: 'Sea-green, and no longer than a hand. It was facing the other way a moment ago.' },
+  ...PLACE_THINGS, // and what is found, carried or set down for those who wait at the places (2026-12-28)
 };
 
 /** The thing that lies at a place of interest, or undefined. */
-export const errandAt = (poi: string): string | undefined => Object.keys(ERRANDS).find((id) => ERRANDS[id]!.poi === poi);
+export const errandAt = (poi: string): string | undefined => (poi ? Object.keys(ERRANDS).find((id) => ERRANDS[id]!.poi === poi) : undefined);
 
 /** What a thing taken up is kept as among what has been taken (the overworld's `read`), so that it is saved with the rest. */
 export const errandName = (id: string): string => `Errand: ${id}`;

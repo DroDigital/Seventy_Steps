@@ -3,7 +3,8 @@
  * what to slay, where to go — or, before a main quest begins, who will ask it of the investigator;
  * and where that is. The journal says it, and the map and minimap mark it, so a new investigator
  * always has somewhere to go; a goal in another realm is marked where the way to it begins (round
- * 17, leadWay.ts). A side quest followed from the journal leads in its place. Pure: no Three.js.
+ * 17, leadWay.ts). A side quest followed from the journal leads in its place. 2026-12-28: a thing that can be set down in one of several
+ * places leads to the nearest of those that stand open, and the map shows them all (`layPlaces`). Pure: no Three.js.
  */
 
 import { story, t } from '../core/i18n';
@@ -14,19 +15,27 @@ import { ERRANDS } from '../data/errands';
 import { NPCS } from '../data/npcs';
 import { getEntity } from '../data/registry';
 import { getRegion } from '../data/regions';
-import { QUESTS, type Goal } from '../data/quests';
+import { speakerDef } from '../data/speakers';
+import { poiDef } from '../data/pois';
+import { QUESTS, type Goal, type LaySpot } from '../data/quests';
+import { shutIn } from '../data/shutIns';
 import { courtPoint } from '../world/arenaWay';
 import { stepPlace } from '../world/discoveryPlan';
+import { layDoor } from '../world/layDoors';
 import { worldLayout } from '../world/placements';
 import { poiSite } from '../world/poiSites';
 import type { Game } from './components';
+import { stands } from './conditions';
+import { demoAllows } from './demo';
 import { huntPlace } from './hunts';
+import { calledNow, noted } from './known';
 import { speakerPlace } from './npcs';
 import { placeKey, wayTo } from './leadWay';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { SEAL_REGIONS, sealBroken, sealsBroken } from './sealCount';
 import { COURT_SIGN, ended } from './endings';
 import { horrorGrade, horrorStanding } from './threat';
+import { spotAt, spotsLeft } from './visits';
 import { wayRuns } from './ways';
 
 export interface Lead {
@@ -38,9 +47,9 @@ export interface Lead {
   quest?: string; // the quest whose stage it is, once it is begun (a hunt's count is kept by it: hunts.ts)
 }
 
-/** Beside someone, or on the step before the door of one who is shut in. */
-const npcAt = (id: string): XZ | null => {
-  const at = speakerPlace(id);
+/** Beside someone, or on the step before the door of one who is shut in. One who waits at one place after another is where they are now (2026-12-28), or where they first stood if they are nowhere. */
+const npcAt = (id: string, g?: Game): XZ | null => {
+  const at = speakerPlace(id, g) ?? speakerPlace(id);
   return at ? { x: at.x, z: at.z } : null;
 };
 
@@ -52,9 +61,52 @@ const signAt = (id: string): XZ | null => {
 /** Where a thing to be fetched lies (world/poiPlan.ts). */
 const errandPlace = (thing: string): XZ | null => poiSite(ERRANDS[thing]?.poi ?? '')?.errand ?? null;
 
-/** Where a goal is met. */
-export function goalPlace(goal: Goal): XZ | null {
-  if (goal.kind === 'talk' || goal.kind === 'give') return npcAt(goal.npc);
+/** Where a thing may be set down: at a spot, on the step before a house's door, or with somebody. */
+function layPlace(thing: string, l: LaySpot, g?: Game): XZ | null {
+  if (l.kind === 'with') return npcAt(l.npc, g);
+  if (l.kind === 'spot') return spotAt(l);
+  const step = layDoor(l.region, thing, l.id)?.step;
+  return step ? { x: step.x, z: step.z } : null;
+}
+
+/** One of the places a thing can be set down at now. */
+export interface LayPlace {
+  id: string; // the spot's, in the quest
+  kind: LaySpot['kind'];
+  name: string; // whose door it is, what place, or who takes it: in the language chosen
+  at: XZ;
+}
+
+/** What it is called to whoever has not been there: a door by its house, a place by its own name, somebody by theirs, if it has been told. */
+function layName(g: Game, l: LaySpot): string {
+  if (l.kind === 'door') return story(l.name);
+  if (l.kind === 'spot') return story(poiDef(l.poi)?.name ?? '');
+  if (shutIn(l.npc) && !g.overworld!.met.has(l.npc)) return noted(g, speakerDef(l.npc)!.name) ? story(speakerDef(l.npc)!.name) : t('mark.door'); // (whose lamp it is, the journal may have said)
+  return calledNow(g, l.npc) ?? story(speakerDef(l.npc)?.name ?? l.npc);
+}
+
+/** How far `at` is from the investigator, as they would count it: another realm's only after all of this one's. */
+const farFrom = (g: Game, at: XZ): number => distXZ(at, me(g)) + (placeKey(at) === placeKey(me(g)) ? 0 : 1e6);
+
+/** All the places the thing of a goal can be set down at as the world stands, the nearest first: which of them it is to be is the investigator's to say, and the map shows every one. */
+export function layPlaces(g: Game, goal: Extract<Goal, { kind: 'lay' }>): LayPlace[] {
+  const open = goal.at.filter((l) => stands(g, l)).flatMap((l) => {
+    const at = layPlace(goal.thing, l, g);
+    return at && demoAllows(g, at) ? [{ id: l.id, kind: l.kind, name: layName(g, l), at }] : [];
+  });
+  const once = open.filter((x, i) => open.findIndex((y) => y.at.x === x.at.x && y.at.z === x.at.z) === i); // (somebody may take it in more ways than one: they are one place)
+  return once.sort((a, b) => farFrom(g, a.at) - farFrom(g, b.at));
+}
+
+/** Of the spots a quest sends one to, the one to go to now: the first of those left where they have an order, else the nearest. */
+export function visitPlace(g: Game, quest: string, goal: Extract<Goal, { kind: 'visit' }>): (XZ & { poi: string }) | null {
+  const left = spotsLeft(g, quest, goal).flatMap((s) => [spotAt(s)].flatMap((at) => (at ? [{ ...at, poi: s.poi }] : [])));
+  return left.sort((a, b) => farFrom(g, a) - farFrom(g, b))[0] ?? null;
+}
+
+/** Where a goal is met: with the game, as it stands now. */
+export function goalPlace(goal: Goal, g?: Game): XZ | null {
+  if (goal.kind === 'talk' || goal.kind === 'give' || goal.kind === 'answer') return npcAt(goal.npc, g);
   if (goal.kind === 'reach') return signAt(goal.sign);
   if (goal.kind === 'seals') return null; // it has no one place (sealLead)
   if (goal.kind === 'hunt') return null; // nor has a hunt: it goes to the nearest of them left standing (stageLead)
@@ -62,6 +114,8 @@ export function goalPlace(goal: Goal): XZ | null {
   if (goal.kind === 'ending') return signAt(COURT_SIGN); // the choice is made at the Court's Elder Sign
   if (goal.kind === 'read') return docPlace(goal.doc);
   if (goal.kind === 'step') return stepGoalPlace(goal.boss, goal.i);
+  if (goal.kind === 'visit') return spotAt(goal.spots[0]!); // (as the game stands it is the nearest of those left: visitPlace)
+  if (goal.kind === 'lay') return (g && layPlaces(g, goal)[0]?.at) ?? layPlace(goal.thing, goal.at[0]!, g);
   return bossPlace(goal.boss);
 }
 
@@ -96,7 +150,10 @@ function bossPlace(boss: string): XZ | null {
 /** Where the open stage of `quest` is met, as it lies and not by the way there: null where it has no one place, or the quest is not under way. */
 export function questPlace(g: Game, quest: string): XZ | null {
   const goal = QUESTS[quest]?.stages[stageOf(g, quest)]?.goal;
-  return !goal ? null : goal.kind === 'hunt' ? huntPlace(g, goal) : goalPlace(goal);
+  if (!goal) return null;
+  if (goal.kind === 'hunt') return huntPlace(g, goal);
+  const spot = goal.kind === 'visit' ? visitPlace(g, quest, goal) : null;
+  return spot ? { x: spot.x, z: spot.z } : goalPlace(goal, g);
 }
 
 const me = (g: Game): XZ => g.ecs.c.transform.get(g.player.id)!.pos;
@@ -132,7 +189,7 @@ function stageLead(g: Game, id: string, stage: number): Lead {
   const rite = goal.kind === 'step' && DISCOVERIES[goal.boss]?.steps[goal.i]?.kind === 'rite';
   const run = rite && wayRuns(g).find((r) => r.plan.boss === goal.boss);
   const light = run && run.lights.find((l) => !l.lit && l.rank === run.progress);
-  const at = light ? { x: light.x, z: light.z } : goal.kind === 'hunt' ? huntPlace(g, goal) : goalPlace(goal);
+  const at = light ? { x: light.x, z: light.z } : questPlace(g, id);
   const text = story(q.stages[stage].note) + (rite ? ` ${t('lead.rite')}` : '');
   return { text, at: at && wayTo(g, me(g), at), title: q.title, goal, quest: id };
 }

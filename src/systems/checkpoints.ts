@@ -9,7 +9,10 @@
 import { gateModel } from '../data/gateFrames';
 import { t } from '../core/i18n';
 import { knockAt } from './knock';
+import { calledWithin, named } from './known';
+import { handBusy, handsNow, layHand, layingSystem } from './laying';
 import { talk } from './npcs';
+import { placePerson } from '../data/placePeople';
 import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import type { InputFrame } from '../core/input';
@@ -193,11 +196,15 @@ export function passGate(g: Game, id: string): boolean {
 }
 
 export interface Interactable {
-  kind: 'sign' | 'npc' | 'fog';
+  kind: 'sign' | 'npc' | 'fog' | 'lay' | 'visit'; // (2026-12-28: a place where something carried can be set down, or something is to be done: laying.ts)
   id: string;
-  name: string;
+  name: string; // for those two: the prompt's own words, whole
   door?: 'strange' | 'known'; // someone behind a door (data/shutIns.ts), before they have been spoken with and after
+  unnamed?: true; // one who waits at a place and whose name has not been told: `name` is what one sees, in the language chosen (known.ts)
+  greet?: string; // ...and what is done to be heard by them, where it is not simply speaking: the prompt's own words, whole
 }
+
+const HAND_LEVEL = 2.2; // metres above or under one's feet within which a thing's place can be come to
 
 /**
  * How near a thing at distance `d` seems to an investigator facing `yaw`: its distance, lengthened
@@ -210,10 +217,10 @@ function seems(at: { x: number; z: number }, from: { x: number; z: number }, yaw
   return d * (1 + (WORLD.faceWeight * (1 - cos)) / 2);
 }
 
-/** The sign, person or boss's fog within reach of a free investigator that they face most nearly, if any. A gate is no such thing (round 60): it is walked into (gateWalk.ts). */
+/** The sign, person, boss's fog or place for the hand within reach of a free investigator that they face most nearly, if any. A gate is no such thing (round 60): it is walked into (gateWalk.ts). */
 export function interactable(g: Game): Interactable | null {
   if (!g.overworld || g.ecs.c.actor.get(g.player.id)!.move !== null) return null;
-  if (g.player.gatePass || g.player.fogPass || g.player.knock) return null; // drawn on through a gate or a fog: the walk is not theirs, nor is E (round 60)
+  if (g.player.gatePass || g.player.fogPass || g.player.knock || handBusy(g)) return null; // drawn on through a gate or a fog: the walk is not theirs, nor is E (round 60)
   const tr = g.ecs.c.transform.get(g.player.id)!;
   let best: Interactable | null = null;
   let bestScore = Infinity;
@@ -227,22 +234,27 @@ export function interactable(g: Game): Interactable | null {
   const met = g.overworld.met;
   for (const [e, id] of g.ecs.c.npc) {
     const door = shutIn(id) && (met.has(id) ? 'known' : 'strange');
-    consider({ kind: 'npc', id, name: door === 'strange' ? t('hud.litDoor') : speakerDef(id)?.name ?? id, ...(door && { door }) }, g.ecs.c.transform.get(e)!.pos, WORLD.reach);
+    const strange = !named(g, id);
+    const greet = met.has(id) ? undefined : placePerson(id)?.greet;
+    consider({ kind: 'npc', id, name: door === 'strange' ? t('hud.litDoor') : strange ? calledWithin(g, id)! : speakerDef(id)?.name ?? id, ...(door && { door }), ...(strange && { unnamed: true as const }), ...(greet && { greet }) }, g.ecs.c.transform.get(e)!.pos, WORLD.reach);
   }
+  for (const h of handsNow(g)) if (Math.abs(g.world.ground(h.at.x, h.at.z) - tr.pos.y) < HAND_LEVEL) consider({ kind: h.kind === 'visit' ? 'visit' : 'lay', id: `${h.quest}.${h.id}`, name: h.press }, h.at, WORLD.reach);
   const fog = fogToPass(g); // a boss's fog, close by: E passes it (round 35)
   if (fog && best === null) return { kind: 'fog', id: fog.id, name: t('hud.theFog') };
   return best;
 }
 
-/** One step: signs found by coming near, and the interact button (rest, talk, or pass a boss's fog). */
+/** One step: signs found by coming near, what the hand is at (laying.ts), and the interact button (rest, talk, set something down, or pass a boss's fog). */
 export function checkpointSystem(g: Game, input: InputFrame): void {
   if (!g.overworld) return;
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
   for (const s of worldLayout().signs) if (!g.overworld.discovered.has(s.id) && distXZ(s, pp) <= WORLD.discover) discover(g, s.id);
+  layingSystem(g, input);
   if (!input.pressed.interact) return;
   const t = interactable(g);
   if (t?.kind === 'sign') rest(g, t.id);
   else if (t?.kind === 'npc') (t.door ? knockAt : talk)(g, t.id); // (somebody behind a door is knocked for: knock.ts)
+  else if (t?.kind === 'lay' || t?.kind === 'visit') layHand(g, handsNow(g).find((h) => `${h.quest}.${h.id}` === t.id)!);
   else if (t?.kind === 'fog') {
     const w = fogToPass(g);
     if (w) passFog(g, w);

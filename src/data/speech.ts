@@ -29,6 +29,19 @@ export const shown = (say: string): string =>
     return at === 0 || /[.!?…]["')\]]*\s$/.test(all.slice(0, at)) ? low[0].toUpperCase() + low.slice(1) : low;
   });
 
+/**
+ * A line of a talk that nobody speaks (2026-12-28): what is seen of somebody, in the investigator's own words, or what stands on a paper they
+ * hold up. A mark before the words says which, so that a talk's lines stay plain strings wherever they pass through. Such a line has no
+ * recording and asks for none, and its translation is found by its words.
+ */
+const [SEEN, SHEET] = ['\uE000', '\uE001'];
+export type Manner = 'said' | 'seen' | 'sheet';
+export const seen = (text: string): string => SEEN + text;
+export const sheet = (text: string): string => SHEET + text;
+export const mannerOf = (line: string): Manner => (line.startsWith(SEEN) ? 'seen' : line.startsWith(SHEET) ? 'sheet' : 'said');
+/** The words of a line without its mark. */
+export const unmarked = (line: string): string => (mannerOf(line) === 'said' ? line : line.slice(1));
+
 /** FNV-1a over a string's UTF-16 units, in base 36. */
 function hash(s: string): string {
   let h = 0x811c9dc5;

@@ -4,6 +4,7 @@
  * Data only: pure helpers.
  */
 
+import type { Cond, Inquiry } from './asks/types';
 import type { Topic, When } from './npcs';
 
 export const at = (quest: string, stage: When['at']): When => ({ quest, at: stage });
@@ -26,3 +27,9 @@ export const beside = (others: readonly Beside[], ...topics: readonly Topic[]): 
 
 /** `topic` for as long as the quest it points on to has not been taken up from whoever asks it. */
 export const until = (next: string, topic: Topic): Topic[] => (['unstarted', 0] as const).map((stage) => ({ ...topic, when: [...(topic.when ?? []), at(next, stage)] }));
+
+/** Each of these (topics, inquiries, whatever hangs on a condition) for as long as `quest` stands so (2026-12-28). */
+export const during = <T extends Cond>(quest: string, stage: When['at'], ...these: readonly T[]): T[] => these.map((x) => ({ ...x, when: [...(x.when ?? []), at(quest, stage)] }));
+
+/** Something one can ask, and what is said to it. */
+export const ask = (id: string, say: string, ...then: readonly string[]): Inquiry => ({ id, say, then });

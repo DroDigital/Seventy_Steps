@@ -6,12 +6,15 @@
  * whoever makes the recordings, read them from here. Data and pure helpers.
  */
 
+import { ASKS } from './asks';
+import type { Asks } from './asks/types';
 import { endingLines } from './endingNarration';
 import { INTRO, introText, NARRATOR } from './intro';
 import { linesOf } from './npcs';
 import { SHUT_IN_SAID } from './shutIns';
+import { isPlaceFolk, PLACE_COMPANY, PLACE_PEOPLE } from './placePeople';
 import { SPEAKERS } from './speakers';
-import { plain, shown, wordsOf, type Line } from './speech';
+import { mannerOf, plain, shown, wordsOf, type Line } from './speech';
 import { BOSS_SAY } from './speechBosses';
 import { CAST } from './speechCast';
 import { FAR_SAID } from './speechFar';
@@ -27,7 +30,32 @@ export const performed = (npc: string, text: string): string | undefined => SAID
 
 /** Every line the people say, each once, in the order they say them; one without a performance is given its own words. */
 export function npcLines(): Line[] {
-  return SPEAKERS.flatMap((n) => [...new Set(linesOf(n))].map((text): Line => ({ speaker: `npc:${n.id}`, text, say: performed(n.id, text) ?? text })));
+  return SPEAKERS.filter((n) => !isPlaceFolk(n.id)).flatMap((n) => [...new Set(linesOf(n))].map((text): Line => ({ speaker: `npc:${n.id}`, text, say: performed(n.id, text) ?? text })));
+}
+
+/** The words somebody says to what can be asked of them, before what they ask, of their own accord, and instead of what they always say. */
+const saidOf = (a: Asks): string[] => [
+  ...a.inquiries.flatMap((q) => q.then),
+  ...a.questions.flatMap((q) => [...q.asks, ...q.replies.flatMap((r) => r.then)]),
+  ...(a.remarks ?? []).flatMap((r) => r.lines),
+  ...(a.instead ?? []).flatMap((t) => t.lines),
+];
+
+/**
+ * Every line said aloud to what the investigator asks and answers (data/asks/), by those who wait at the places, and by whoever sends one to them
+ * (data/placePeople/; 2026-12-28): written as performed, each once. What is only seen, or stands on a sheet held up, is nobody's voice.
+ */
+export function askLines(): Line[] {
+  const by = new Map<string, string[]>();
+  const add = (who: string, ls: readonly string[]): void => void (by.get(who) ?? by.set(who, []).get(who)!).push(...ls);
+  for (const [who, a] of Object.entries(ASKS)) add(who, saidOf(a));
+  for (const p of PLACE_PEOPLE) {
+    add(p.id, [...linesOf(p), ...saidOf(p.asks)]);
+    for (const l of p.leads) add(l.by, [...l.asks.flatMap((q) => q.then), ...l.after.flatMap((x) => x.lines)]);
+    for (const s of p.tale.stages) if (s.goal.kind === 'lay') for (const at of s.goal.at) if (at.kind === 'with') add(at.npc, at.then);
+  }
+  for (const c of PLACE_COMPANY) add(c.id, linesOf(c));
+  return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: `npc:${who}`, text: shown(say), say })));
 }
 
 /** The lines only the demo says (speechShutIns.ts `DEMO_OWN`): recorded beside the full game's, which never says them. */
@@ -46,7 +74,7 @@ export const bossLines = (): Line[] => Object.keys(BOSS_SAY).flatMap((id) => (['
 export const introLines = (): Line[] => INTRO.map((c): Line => ({ speaker: NARRATOR, text: introText(c), say: c.say }));
 
 /** All of them. */
-export const speechLines = (): Line[] => [...npcLines(), ...bossLines(), ...introLines(), ...endingLines()];
+export const speechLines = (): Line[] => [...npcLines(), ...askLines(), ...bossLines(), ...introLines(), ...endingLines()];
 
 /** About how many seconds a line takes to say (the recordings run 12 to 15 letters and marks a second, with their pauses; a lowered voice takes longer): a caption is held that long. */
 export const spokenFor = (speaker: string, text: string): number => (0.8 + plain(text).length / 13) / (CAST[speaker]?.rate ?? 1);

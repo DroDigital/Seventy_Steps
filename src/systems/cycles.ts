@@ -5,14 +5,18 @@
  * Silver Vials, the revolver's levels, Echoes, the hints given, the salts known, opened boss houses, lit Elder Signs
  * and explored maps. Everything else (the world, its quests and bosses) begins again. Ordinary foes
  * become hardier; enemies strike harder and leave more Echoes (NEW_GAME_PLUS). Boss health rises by
- * journey. Pure: no Three.js.
+ * journey. Of the Tall Man's path nothing goes on: whoever begins anew is nobody's. Only, where the last
+ * journey ended with the knee bent, that it did is known, and what stood in its book (2026-12-28,
+ * docs/OUTSIDENESS.md 10: an old page headed *In another hand*, and the coat he wears). Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
+import { DEEDS } from '../data/deeds';
 import { foundKey } from '../data/discoveries';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import { GUIDE, HINT_IDS, HINT_KEPT, hintGiven } from '../data/fieldGuide';
 import { isKeepsake, keepKey, type KeepsakeId } from '../data/keepsakes';
+import { deedKey, turnedKey } from '../data/outsideKeys';
 import { REGIONS } from '../data/regions';
 import type { RelicId } from '../data/relics';
 import { SALT_IDS, SALT_KNOWN, type SaltId } from '../data/salts';
@@ -35,6 +39,16 @@ import type { JourneyHome } from './ngPlus';
 
 /** Kept in `overworld.told` once a later journey has carried or retrospectively restored its Elder Signs and explored maps. */
 export const NG_ATLAS_KEPT = 'ng:atlas';
+/** ...and once the journey before this one has ended with the knee bent; with the lines of its book, and which of them were struck through (the deeds' names: data/deeds.ts). */
+export const NG_KNELT = 'ng:knelt';
+const lineKey = (deed: string): string => `ng:line:${deed}`;
+const struckKey = (deed: string): string => `ng:struck:${deed}`;
+
+/** The book of the journey before: what stood in it, in the order it was written, and which of those lines were struck through. */
+export interface OldBook {
+  lines: string[];
+  struck: string[];
+}
 
 export interface Carry {
   cycle: number; // the journey it carries into (1: the second)
@@ -57,6 +71,22 @@ export interface Carry {
   wornRelics?: (RelicId | null)[]; // the relic loadout worn when the previous journey ended
   discovered?: string[]; // the Elder Signs lit in earlier journeys: still visible and open to fast travel
   explored?: Record<string, string>; // the ground seen in earlier journeys, as base64 bits by region (exploration.ts)
+  knelt?: OldBook; // the journey that ends here ended with the knee bent, and this stood in its book (2026-12-28)
+}
+
+/** What has been told with this before it, the rest of each. */
+const after = (told: ReadonlySet<string>, key: string): string[] => [...told].filter((k) => k.startsWith(key)).map((k) => k.slice(key.length));
+
+/** What stands in this journey's book, if the dream has ended as the herald's. */
+function bookOf(g: Game): OldBook | undefined {
+  const ow = g.overworld;
+  return ow?.ending === 'herald' ? { lines: after(ow.told, deedKey('')), struck: after(ow.told, turnedKey('')) } : undefined;
+}
+
+/** The book of the one who knelt at the end of the journey before this one; null for whoever did not, or in a first journey. */
+export function oldBook(g: Game): OldBook | null {
+  const told = g.overworld?.told;
+  return told?.has(NG_KNELT) ? { lines: after(told, lineKey('')), struck: after(told, struckKey('')) } : null;
 }
 
 /** What the investigator carries into the next journey. */
@@ -81,12 +111,21 @@ export const carryOf = (g: Game): Carry => ({
   wornRelics: relicSlotsOf(g),
   discovered: g.overworld ? [...g.overworld.discovered] : [],
   explored: g.overworld ? packExplored(g.overworld.explored) : {},
+  ...(bookOf(g) && { knelt: bookOf(g)! }),
 });
 
 const num = (x: unknown, lo: number, hi: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : lo);
 const counts = <K extends string>(raw: unknown, keys: readonly K[], most: (k: K) => number): Record<K, number> =>
   Object.fromEntries(keys.map((k) => [k, num((raw as Record<string, unknown> | undefined)?.[k], 0, most(k))])) as Record<K, number>;
 const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** A stored book: only lines there are, each once, and struck through only what stands in it. */
+function parseBook(raw: unknown): OldBook | undefined {
+  if (!isPlain(raw)) return undefined;
+  const known = (x: unknown): string[] => [...new Set((Array.isArray(x) ? x : []).filter((id): id is string => typeof id === 'string' && Object.hasOwn(DEEDS, id)))];
+  const lines = known(raw.lines);
+  return { lines, struck: known(raw.struck).filter((id) => lines.includes(id)) };
+}
 
 /** A stored carry, every field checked and clamped; null when it is not one. */
 export function parseCarry(raw: unknown): Carry | null {
@@ -112,6 +151,7 @@ export function parseCarry(raw: unknown): Carry | null {
   const signs = Array.isArray(o.discovered) ? new Set(worldLayout().signs.map((s) => s.id)) : null;
   const discovered = signs ? [...new Set((o.discovered as unknown[]).filter((id): id is string => typeof id === 'string' && signs.has(id)))] : undefined;
   const explored = isPlain(o.explored) ? Object.fromEntries(Object.entries(o.explored).filter((entry): entry is [string, string] => typeof entry[1] === 'string')) : undefined;
+  const knelt = parseBook(o.knelt);
   return {
     cycle: num(o.cycle, 1, NEW_GAME_PLUS.most),
     difficulty: isDifficulty(o.difficulty) ? o.difficulty : DEFAULT_DIFFICULTY,
@@ -133,6 +173,7 @@ export function parseCarry(raw: unknown): Carry | null {
     ...(wornRelics !== undefined && { wornRelics }),
     ...(discovered !== undefined && { discovered }),
     ...(explored !== undefined && { explored }),
+    ...(knelt && { knelt }),
   };
 }
 
@@ -169,6 +210,11 @@ export function applyCarry(g: Game, c: Carry): void {
     for (const id of c.hints) ow.told.add(HINT_KEPT + id);
     for (const id of c.found) ow.told.add(foundKey(id));
     for (const id of c.salts ?? []) ow.told.add(SALT_KNOWN + id);
+    if (c.knelt) {
+      ow.told.add(NG_KNELT);
+      for (const id of c.knelt.lines) ow.told.add(lineKey(id));
+      for (const id of c.knelt.struck) ow.told.add(struckKey(id));
+    }
     if (c.discovered !== undefined || c.explored !== undefined) {
       const signs = new Set(worldLayout().signs.map((s) => s.id));
       for (const id of c.discovered ?? []) if (signs.has(id)) ow.discovered.add(id);

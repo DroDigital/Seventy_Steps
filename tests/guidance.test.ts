@@ -77,6 +77,7 @@ describe('2026-12-27: which way to go, and which not yet', () => {
     expect(['innsmouth', 'dunwich', 'vermont']).toContain(next);
     for (const r of REGIONS) for (const b of r.bosses) g.overworld!.slain.add(`boss:${b}`);
     expect(fittingRealm(g)).toBeNull();
+    for (const [id, q] of Object.entries(QUESTS)) g.overworld!.quests.set(id, q.stages.length); // (and nobody out of doors has anything left to ask: 2026-12-28)
     expect(fitWords(g, 'vermont')).toBe('');
   });
 
@@ -121,6 +122,7 @@ describe('2026-12-27: which way to go, and which not yet', () => {
     const g = createWorldGame();
     for (const s of SHUT_INS) g.overworld!.met.add(s.id);
     expect(g.overworld!.quests.has('borrowed_reins')).toBe(true);
+    for (const [id, q] of Object.entries(QUESTS)) if (id !== 'borrowed_reins') g.overworld!.quests.set(id, q.stages.length); // (nor has anybody out of doors anything to ask: 2026-12-28)
     expect(nearer(g)).toMatchObject({ kind: 'realm', id: 'arkham' });
     const land = rectOf('arkham');
     place(g, (land.x0 + land.x1) / 2, (land.z0 + land.z1) / 2, 0);

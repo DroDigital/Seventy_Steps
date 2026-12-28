@@ -3,10 +3,18 @@
  * and flame on them), under its realm's sky, mist, moon and grade, drawn by the game's own pipeline a frame a picture. None of the game runs
  * (no foes, no HUD, no near field), so a place takes seconds where the game takes minutes. Development only: nothing of the game reads it.
  * Driven by tools/poi_studio.mjs.
+ *
+ * 2026-12-28: whoever waits at a place (data/placePeople/) stands in its picture, at what they are at. `folk` seconds of it are let go before
+ * the picture (`more`: from where the last one left them, for a row of frames), and with the view `talk` the investigator stands before them, is
+ * listening to them, and the picture is the talk's own camera's (`talk/a:c:h:ta:tc:th`: or taken from there). `told`: what has happened by
+ * then, for one whom it has moved. `line`: they begin another line.
  */
 import * as THREE from 'three';
+import { emptyInput } from '../../src/core/input';
 import { RENDER, WORLD } from '../../src/data/tuning';
 import { REGIONS } from '../../src/data/regions';
+import { createActorViews } from '../../src/render/actorViews';
+import { loadFigureModels } from '../../src/render/figureModels';
 import { loadFlora } from '../../src/render/floraData';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
@@ -25,7 +33,10 @@ import { updateWorldUniforms, worldUniforms } from '../../src/render/worldMateri
 import { createWorldScene } from '../../src/render/worldScene';
 import { teleport } from '../../src/systems/checkpoints';
 import { darkOf } from '../../src/systems/clock';
-import { createWorldGame } from '../../src/systems/game';
+import { createWorldGame, stepGame } from '../../src/systems/game';
+import { npcLife } from '../../src/systems/npcLife';
+import { folkSystem, standing } from '../../src/systems/placeFolk';
+import { boomDir } from '../../src/systems/camera';
 import { monumentPlaces } from '../../src/world/monumentPlan';
 import { allPoiSites } from '../../src/world/poiSites';
 import { regionPlan } from '../../src/world/regionPlan';
@@ -41,7 +52,7 @@ import { houseHalf } from '../../src/world/houseAddons';
 
 const PIECE = Symbol('piece'); // the lights of the piece on the stand
 
-await Promise.all([loadModels(), loadFlora()]);
+await Promise.all([loadModels(), loadFlora(), loadFigureModels()]);
 (WORLD as { load: number }).load = 1; // the nine chunks about a place, and no more
 (WORLD as { keep: number }).keep = 1;
 const g = createWorldGame({ demo: false } as never);
@@ -60,6 +71,7 @@ const particles = createParticles(scene, (x, z) => g.world!.ground(x, z));
 pipeline.softParticles(particles.mesh);
 const life = createCourtLife(scene, g, particles); // the pools of the places, and what they breathe
 const BREATH = 6; // seconds of it let go before a picture
+const people = createActorViews(scene, g);
 const camera = new THREE.PerspectiveCamera(60, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
 lightNight();
 let clock = 10;
@@ -112,9 +124,19 @@ function frame(dt: number, t: Place, bright: number): void {
   pipeline.render(scene, camera, at, true);
 }
 
-export interface Shot { id: string; view: string; bright?: number; scale?: number; lamp?: boolean; knock?: number }
+export interface Shot { id: string; view: string; bright?: number; scale?: number; lamp?: boolean; knock?: number; folk?: number; more?: boolean; told?: string[]; line?: number }
 
-/** One picture of a place: `front`, `back`, `high`, `near`, or `a:c:h:ta:tc:th` in its own frame (metres out of its front, to its left, and up). `lamp`: the investigator stands by the eye with the lantern; else well off. `knock`: how near their curtains someone shut in has come (0..1). */
+/** `seconds` of what the people at a place do, drawn as they go. `talk`: the whole game's own steps, for the camera's sake. */
+function live(seconds: number, talk = false): void {
+  for (let s = 0; s < seconds; s += 1 / 60) {
+    if (talk) stepGame(g, emptyInput());
+    else npcLife(g, 1 / 60);
+    clock += 1 / 60;
+    people.update(1, clock);
+  }
+}
+
+/** One picture of a place: `front`, `back`, `high`, `near`, `talk`, or `a:c:h:ta:tc:th` in its own frame (metres out of its front, to its left, and up). `lamp`: the investigator stands by the eye with the lantern; else well off. `knock`: how near their curtains someone shut in has come (0..1). */
 async function shoot(s: Shot): Promise<string> {
   const door = doors.find((q) => q.id === s.id);
   const t = door ?? places.find((q) => q.id === s.id)!;
@@ -133,15 +155,44 @@ async function shoot(s: Shot): Promise<string> {
     camera.lookAt(l[0], lh, l[1]);
   };
   const away = at(t.r + 50, 34);
-  teleport(g, { x: away[0], z: away[1], yaw: 0 });
-  g.overworld!.region = t.region;
-  world.ensureNear(t.x, t.z);
+  if (!s.more) {
+    // (first so far off that whoever stood here is let go: each picture begins with them as they are found)
+    Object.assign(g.ecs.c.transform.get(g.player.id)!.pos, { x: t.x + 700, z: t.z });
+    g.player.listening = null;
+    folkSystem(g, t.region);
+    people.update(1, clock);
+    teleport(g, { x: away[0], z: away[1], yaw: 0 });
+    g.overworld!.region = t.region;
+    for (const key of s.told ?? []) g.overworld!.told.add(key);
+    world.ensureNear(t.x, t.z);
+    folkSystem(g, t.region);
+  }
+  if (s.view.startsWith('talk') && !s.more) { // spoken with, from where one comes to them: before them, or behind the back they turn
+    const [who] = [...standing(g)].map(([e]) => e).filter((e) => { const p = g.ecs.c.transform.get(e)!.pos; return Math.hypot(p.x - t.x, p.z - t.z) < t.r + 6; });
+    if (who !== undefined) {
+      const p = g.ecs.c.transform.get(who)!.pos;
+      const [dx, dz] = [t.x + t.fx * 12 - p.x, t.z + t.fz * 12 - p.z];
+      const d = Math.hypot(dx, dz);
+      teleport(g, { x: p.x + (dx / d) * 2.1, z: p.z + (dz / d) * 2.1, yaw: Math.atan2(-dx, -dz) });
+      folkSystem(g, t.region);
+      g.player.listening = who;
+      g.events.emit('Said', { speaker: `npc:${g.ecs.c.npc.get(who) ?? ''}`, text: '' });
+    }
+  }
+  if (s.line) g.events.emit('Said', { speaker: `npc:${g.ecs.c.npc.get(g.player.listening!) ?? ''}`, text: '' });
+  live(s.folk ?? 2, s.view.startsWith('talk'));
   if (s.view === 'high') put(at(t.r * 0.95 + tall * 0.7, t.r * 0.7), t.y + t.r * 0.55 + tall * 0.5, [t.x, t.z], t.y + tall * 0.35, 55);
-  else if (s.view === 'near') { const e = at(t.r * 0.5, 2); put(e, ground(e) + 1.7, at(-1, 0), t.y + 1.3, 66); }
+  else if (s.view === 'talk') {
+    const [c, way] = [g.camera, boomDir(g.camera.yaw, g.camera.pitch)];
+    camera.position.set(c.pos.x, c.pos.y, c.pos.z);
+    camera.fov = c.fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(c.pos.x - way.x, c.pos.y - way.y, c.pos.z - way.z);
+  } else if (s.view === 'near') { const e = at(t.r * 0.5, 2); put(e, ground(e) + 1.7, at(-1, 0), t.y + 1.3, 66); }
   else if (s.view === 'back') { const e = at(-t.r - 3 - tall * 0.3, t.r * 0.3); put(e, ground(e) + 1.8, [t.x, t.z], t.y + tall * 0.35, 62); }
   else if (s.view === 'front') { const e = at(t.r + 2 + tall * 0.45, -t.r * 0.25); put(e, Math.max(ground(e), t.y - 1.5) + 1.8, [t.x, t.z], t.y + tall * 0.34, 60); }
   else {
-    const [a, c, h, ta, tc, th] = s.view.split(':').map(Number) as [number, number, number, number, number, number];
+    const [a, c, h, ta, tc, th] = s.view.replace('talk/', '').split(':').map(Number) as [number, number, number, number, number, number];
     const e = at(a, c);
     put(e, ground(e) + h, at(ta, tc), t.y + th, 62);
   }
@@ -149,9 +200,10 @@ async function shoot(s: Shot): Promise<string> {
     const p = g.ecs.c.transform.get(g.player.id)!.pos;
     Object.assign(p, { x: camera.position.x, z: camera.position.z, y: ground([camera.position.x, camera.position.z]) });
   }
+  people.update(1, clock); // (where the investigator was put just now: `lamp`)
   world.update(t.x, t.z, 1e6);
   pipeline.resize(true, s.scale ?? 1);
-  for (let k = 0; k < BREATH * 10; k++) {
+  for (let k = 0; k < (s.more ? 0 : BREATH * 10); k++) {
     clock += 0.1;
     life.update(camera.position, clock, false);
     particles.update(clock, camera);

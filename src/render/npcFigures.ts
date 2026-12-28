@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WARE_SHOWN } from '../data/fxTuning';
 import { ACTS, SEATED } from '../data/npcActs';
 import { npcDef, type NpcLook } from '../data/npcs';
+import { waiting } from '../data/placeFolk';
 import { SHOPS, WARES, type WareId } from '../data/wares';
 import { bevel, coatForms, coatSkirt, faceForms, fist, foreArm, loft, prism, shin, shoe, thigh, upperArm } from './bodyKit';
 import { jointsOf, skinFigure } from './figureSkin';
@@ -51,6 +52,7 @@ const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number
   akeley: { build: [1.01, 0.88], cut: 'wild', skin: 0.9, items: ['shawl', 'cane'] },
   carter: { build: [1.04, 0.96], cut: 'combed', vest: [0.26, 0.22, 0.3], tie: [0.36, 0.14, 0.18], items: ['satchel', 'cane', 'gloves'] },
   nasht: { cut: 'long', skin: 0.96, items: ['staff'] },
+  ed: { build: [0.88, 1.12], cut: 'bald', items: ['scarf', 'gloves'] }, // (until its own body is made: dwarfed, humped, muffled)
 };
 
 const slab = (w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb, rz = 0): THREE.BufferGeometry => box(w, h, d, 0, 0, 0, c).rotateZ(rz).translate(x, y, z);
@@ -110,10 +112,17 @@ function wareToken(f: Figure, ware: WareId, steel: Rgb, brass: Rgb): THREE.Objec
   return token;
 }
 
+/** Whose body somebody has, the one who waits at a place among them (data/placePeople/; 2026-12-28): their own, or another's. */
+export function bodyOf(id: string): string {
+  const waits = waiting(id)?.body;
+  return (waits?.kind === 'person' ? waits.figure : npcDef(id)?.figure) ?? id;
+}
+
 /** The person `id` as a figure (a plain grey stranger if the id is unknown). */
 export function npcFigure(id: string): Figure {
-  const look: NpcLook = npcDef(id)?.look ?? { coat: 'grey', hat: 'none', hair: 'dark' };
-  const asset = npcDef(id)?.figure ?? id;
+  const waits = waiting(id);
+  const look: NpcLook = (waits?.body.kind === 'person' ? waits.body.look : npcDef(id)?.look) ?? { coat: 'grey', hat: 'none', hair: 'dark' };
+  const asset = bodyOf(id);
   const who = WHO[asset] ?? { cut: 'short' as Cut, items: [] as readonly Item[] }; // (the trader at the lamps is built as Morgan)
   const has = (i: Item): boolean => who.items.includes(i);
   const robe = look.coat === 'robe';
@@ -262,5 +271,6 @@ export function npcFigure(id: string): Figure {
   f.root.scale.set(who.build?.[1] ?? 1, who.build?.[0] ?? 1, who.build?.[1] ?? 1); // each their own height and girth
   const act = ACTS[id] ?? ACTS[npcDef(id)?.figure ?? '']; // (the trader at the lamps leans and smokes as Morgan does)
   if (act) addProps(f, act.kind, SEATED.has(act.kind), act.post); // what they hold, and sit on, while they are at what they do (round 39)
+  else if (waits && waits.act.kind !== 'still' && waits.act.kind !== 'own') addProps(f, waits.act.kind, SEATED.has(waits.act.kind)); // (an act of their own brings what it holds: render/personActs/)
   return f;
 }

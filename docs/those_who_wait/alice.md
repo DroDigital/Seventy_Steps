@@ -1,0 +1,77 @@
+# Alice Keezar
+
+`alice` · the university, the Commencement Theatre (`hub_theatre`) · sent by her son Wingate Peaslee (`peaslee`), from the first word with him on · quest `left_glove`, "The Left-Hand Glove" · data: `src/data/placePeople/alice.ts`
+
+## 1. Who it is
+
+*The Shadow out of Time* (text `sot`). “I married Alice Keezar of Haverhill in 1896” [sot], her husband says, and that they had three children. On a Thursday in May 1908 he fell down before his class, and at three the next morning his eyes opened. “From the moment of my strange waking my wife had regarded me with extreme horror and loathing, vowing that I was some utter alien usurping the body of her husband.” [sot] She was the only person in the tale who was right, and she was right on the first night.
+“In 1910 she obtained a legal divorce, nor would she ever consent to see me even after my return to normalcy in 1913.” [sot] Two of the children went with her. The third, Wingate, eight years old, “held fast to a faith that my proper self would return” [sot], and when he was thirteen “the courts gave me his custody” [sot]. He sits on the quad of this game, reading.
+
+**What she wants:** to be told whether the man who woke up in 1913 was her husband. She has never asked anybody it. She asks everybody something else.
+
+**The time.** 1928. She lives in Haverhill again, under her own name, and went to sleep there.
+
+## 2. How it looks
+
+The tale has not a word on her looks. What follows is ours, from the time and the town.
+
+- Small, narrow and straight, about fifty-five. Her back does not touch the chair.
+- A dark grey wool coat to the ankle, ten years out of fashion and well brushed; a small close hat with one steel pin; laced black shoes, side by side; grey gloves.
+- Grey hair put up tight. A dry, narrow, attentive face with very clear eyes, which go to one's eyes, then to one's mouth, then to one's hands.
+- **The handbag** on her knees, black, with a steel clasp, both hands on it. In it a man's left-hand glove, grey kid, the thumb mended.
+- A plain folding chair of the college's, and an empty one beside it.
+
+**One would draw:** a woman with her hat on, in a waiting room, where there is no room. One chair alone at the end of a great paved floor, and before it the half-ring of brick benches and the empty rostrum.
+**The light:** a lantern at her foot; the two on the floor before her show her outline to whoever comes in from behind.
+
+## 3. What it does
+
+She waits as one waits for somebody else's train. An act of her own, about twenty seconds, sitting:
+
+1. She looks at the rostrum. Her head is quite still.
+2. The thumb of her right hand turns something on the ring finger of her left, through the glove. There is nothing there. She stops it.
+3. She opens the clasp, looks in, and shuts it.
+4. She draws both feet a little under the chair. (It is when a rat has run by. She does not look at it.)
+
+**When somebody comes:** she turns the head first, then the shoulders, takes the handbag off the other chair, and looks at the hands.
+**Spoken with:** her own hands lie flat on the bag and do not move. When she gives the glove, she smooths it out on the bag with two fingers before she lets it go.
+**After the end:** with the glove gone, the clasp stays shut and the hands lie apart. If she has it back, one hand keeps the clasp.
+
+**What is heard:** the clasp. Her voice, small and clear in the open. The rats, below.
+
+## 4. How it talks
+
+Exact, tart, a schoolroom's English from an old mill town. She was called nervous by four doctors, and since then she weighs a word before she lets it out. She corrects by example. She does not say *amnesia*; she says *it* and *the other one*. She never says that she misses him. What gives her away is small and practical: a door that banged, the brown suit, a scarf.
+She is dry, never bitter about the boy.
+
+## 5. What there is to do, and to decide
+
+**To do:** ask her whether she is warm enough, and be asked something back: *Are you the same one who went to sleep?* Then carry a glove.
+
+**To decide:** who sees it. The lodger never missed it, for he did not know that there was one; whoever went out that Thursday would.
+
+| The glove goes | What happens | Afterwards |
+|---|---|---|
+| to **Nathaniel Peaslee**, in the camp at Pnakotus | he knows where he put it down, and what he called up the stairs | she hears it, and knows that he has been home for fifteen years. On the quad she has asked after him by his name |
+| to **Wingate**, on the quad | he knows the right-hand one, and what the first thing was that his father asked him | she has it from her son, who had never told her. He goes over and sits two rows off |
+| **back to her** | somebody says to her that she was right | she stops asking people. She will not know the rest |
+
+No end of it is the Tall Man's.
+**In the demo** Pnakotus is not there: the glove goes to Wingate or back to her, and nobody says her husband's first name.
+
+## 6. What we filled in
+
+- Everything of how she looks, and that she is here.
+- The glove, the newel post, and what was called up the stairs.
+- That the lodger could not manage a fork: the tale has “an odd amount of re-education in the use of my hands” [sot].
+- That it asked the children for the day of the month, and wrote the answer down.
+- The saying on the wireless is the tale's: a phrase of the stranger's which twenty years later “began to have an actual currency” [sot]. Twenty years later is this autumn.
+- The brown suit, and that he took no umbrella.
+
+## 7. What must not go wrong
+
+- She is not mad and not a scold. She was right.
+- Nobody may choose whether to *spare* her: the only question is whether a word goes from one to the other.
+- Two ends out of three bring her something that hurts. No line says so.
+- No foe of the place may see one who sits by her: she is eighteen metres from its guard.
+- The demo must not hold the name of her husband, nor of the place where he is (`__DEMO__` in the data).

@@ -8,6 +8,7 @@
  */
 
 import type { Entity } from '../core/ecs';
+import { quietKey } from '../data/outsideKeys';
 import { getEntity } from '../data/registry';
 import { WORLD } from '../data/tuning';
 import { chunkContent, forgetChunks } from '../world/chunks';
@@ -22,6 +23,9 @@ import { bossAwake } from './sealCount';
 import { lieInWait } from './ambush';
 
 const RESCAN = 30; // frames between looks at spawn points when nothing has changed
+
+/** Whether a post is of the guard (`poi:<place>:<n>`) of a place that has been made quiet by what was done for somebody there (placeFolk.ts). */
+const hushed = (told: ReadonlySet<string>, id: string): boolean => id.startsWith('poi:') && told.has(quietKey(id.split(':')[1]!));
 
 export function populationSystem(g: Game): void {
   const ow = g.overworld;
@@ -71,6 +75,7 @@ export function populationSystem(g: Game): void {
     for (const s of chunkContent(ch.cx, ch.cz).spawns) {
       if (ow.alive.size >= WORLD.maxActive && !s.id.startsWith('boss:')) continue; // a full house keeps out the lesser foes (and the horrors further on are still looked at)
       if (ow.alive.has(s.id) || ow.killed.has(s.id) || ow.slain.has(s.id)) continue;
+      if (hushed(ow.told, s.id)) continue; // (2026-12-28) the guard of a place that has been made quiet comes back no more
       if (!demoAllows(g, s.at)) continue; // at the demo's edge the loaded chunks reach beyond its border: what lives there is not brought in (it would see the investigator, and come over)
       const script = getEntity(s.entity)?.bossScript;
       if (script?.joins && ow.slain.has(`boss:${script.joins.with}`)) {

@@ -1,8 +1,11 @@
 /** Developer showcase commands. Showcase creatures use the real combat systems but do not grant
- * rewards or mark encounters as completed. This module owns only the creatures it creates. */
+ * rewards or mark encounters as completed. This module owns only the creatures it creates.
+ * The Tall Man's path has levers here too (outsideLever.ts): those change what is kept in the save. */
 import type { Entity } from '../core/ecs';
 import { yawOf } from '../core/geom';
 import type { Place } from '../data/arena';
+import type { Stage } from '../data/asks/types';
+import { DEEDS, NAMES } from '../data/deeds';
 import { isTreasure, LOOT_IDS, type LootId } from '../data/foeLoot';
 import { ENTITIES, getEntity, variantOf, type Variant } from '../data/registry';
 import { resolveCapsule } from '../world/colliders';
@@ -15,6 +18,9 @@ import { bodyOf, resolveCreature, spawnCreature } from './creatures';
 import { demoAllows } from './demo';
 import { leaveLoot, lootName } from './foeLoot';
 import { setLock } from './lockOn';
+import { offered } from './offers';
+import { lastStage, setStage, sleepwalk, stepNow, told } from './outsideLever';
+import { claim, deed, turn, type Step } from './outsideness';
 
 export interface DeveloperCommand { command: string; description: string }
 export interface DeveloperFlight { setFlight(on: boolean): void; flightEnabled(): boolean }
@@ -26,6 +32,7 @@ export interface DeveloperCommands {
 }
 
 const LIMIT = 20;
+const PATH: ReadonlySet<string> = new Set(['claim', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk']);
 const foes = ENTITIES.filter((d) => d.tier !== 'ally');
 const boss = (id: string): boolean => !!(getEntity(id)?.bossScript || getEntity(id)?.bossVariant?.bossScript);
 
@@ -93,6 +100,14 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     { command: 'fly on', description: 'Enable free-flight camera' },
     { command: 'fly off', description: 'Return to the player camera' },
     { command: 'clear', description: 'Remove showcase creatures' },
+    ...(g.overworld ? [
+      { command: 'claim', description: 'The thing in the night sky has been seen' },
+      { command: 'outside', description: "How far along the Tall Man's path" },
+      ...Array.from({ length: lastStage(g) + 1 }, (_, n) => ({ command: `outside ${n}`, description: `Put the investigator at stage ${n} of the path` })),
+      ...Array.from({ length: Math.max(0, lastStage(g) - 2) }, (_, i) => ({ command: `step ${i + 1}`, description: `Take step ${i + 1} of the path now` })),
+      { command: 'offers', description: 'What can be done on the path now' },
+      { command: 'sleepwalk', description: 'The next rest is one he walks from in his sleep' },
+    ] : []),
     { command: 'loot all', description: 'Drop one of everything an ordinary enemy may leave' },
     ...LOOT_IDS.map((id) => ({ command: `loot ${id}`, description: `Drop ${lootName(g, id)}` })),
     ...[...places].flatMap(([id, place]) => (['entrance', 'room'] as const).map((part) => ({ command: `teleport ${id} ${part}`, description: `${place.name} · ${part}` }))),
@@ -122,10 +137,38 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     at.y = g.world.ground(at.x, at.z);
     ids.forEach((id, i) => leaveLoot(g, { id, n: id === 'rounds' ? 3 : 1, worth: isTreasure(id) ? 60 : 0 }, at, { delay: i * 7 }));
   };
+  /** The Tall Man's path by hand. */
+  const path = (cmd: string, args: readonly string[]): string => {
+    if (args.length > 1) return 'One argument at most. Type help.';
+    const [arg] = args;
+    const n = arg !== undefined && /^\d$/.test(arg) ? Number(arg) : -1;
+    if (g.overworld?.ending) return 'An ending has been told: nothing more is written.';
+    if (cmd === 'claim') return `${claim(g) ? 'It has been seen.' : 'It had been seen before.'} ${told(g)}`;
+    if (cmd === 'outside') {
+      if (arg !== undefined && (n < 0 || n > lastStage(g))) return `Usage: outside [0-${lastStage(g)}]`;
+      if (arg !== undefined) setStage(g, n as Stage);
+      return told(g);
+    }
+    if (cmd === 'step') {
+      if (n < 1 || n > lastStage(g) - 2) return `Usage: step <1-${lastStage(g) - 2}>`;
+      stepNow(g, n as Step);
+      return told(g);
+    }
+    if (cmd === 'deed' || cmd === 'turn') {
+      if (!arg || arg === NAMES || !Object.hasOwn(DEEDS, arg)) return `Usage: ${cmd} <id>. Deeds: ${Object.keys(DEEDS).filter((id) => id !== NAMES).join(', ')}.`;
+      return `${(cmd === 'deed' ? deed : turn)(g, arg) ? 'So it is.' : 'It cannot be done now.'} ${told(g)}`;
+    }
+    if (cmd === 'offers') {
+      const all = offered(g);
+      return all.length ? all.map((o) => `${o.id} (${[o.kind, o.weight, o.who, o.realm].filter(Boolean).join(', ')})`).join('; ') : 'Nothing is offered.';
+    }
+    sleepwalk(g);
+    return 'Asked for: the next rest is one he walks from in his sleep, once systems/influence.ts looks for it. Until then nothing comes of it.';
+  };
   const execute = (line: string): string => {
     const [cmd, ...args] = line.trim().toLowerCase().split(/\s+/);
     if (!cmd) return 'Enter a command, or type help.';
-    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. Showcase creatures grant no rewards or progression.';
+    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The Tall Man\'s path: claim; outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk (these change the save). Showcase creatures grant no rewards or progression.';
     if (cmd === 'where' && !args.length) {
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       return `Player: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}.`;
@@ -142,6 +185,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       return `Free-flight camera ${on ? 'enabled' : 'disabled'}.`;
     }
     if (cmd === 'clear' && !args.length) return `Removed ${clear()} showcase creature(s).`;
+    if (g.overworld && PATH.has(cmd)) return path(cmd, args);
     if (cmd === 'loot') {
       const one = LOOT_IDS.find((id) => id === args[0]);
       if (args.length !== 1 || (!one && args[0] !== 'all')) return `Usage: loot <item|all>. Items: ${LOOT_IDS.join(', ')}.`;

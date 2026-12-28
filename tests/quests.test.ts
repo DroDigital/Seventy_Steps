@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { ASKS } from '../src/data/asks';
+import type { Asks } from '../src/data/asks/types';
 import { DOCUMENTS } from '../src/data/documents';
 import { ACTS } from '../src/data/npcActs';
 import { linesOf, NPCS } from '../src/data/npcs';
-import { QUESTS } from '../src/data/quests';
+import { QUESTS, type QuestDef } from '../src/data/quests';
 import { getEntity } from '../src/data/registry';
 import { ERRANDS } from '../src/data/errands';
 import { SPEAKERS } from '../src/data/speakers';
+import { SHUT_INS } from '../src/data/shutIns';
 import { SEALS, WORLD } from '../src/data/tuning';
+import { answer, openAsks } from '../src/systems/answers';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
 import { npcEntity, npcPlace, talk } from '../src/systems/npcs';
-import { isDone, stageOf, UNSTARTED } from '../src/systems/quests';
+import { asked, canTrack, isDone, stageOf, startQuest, UNSTARTED } from '../src/systems/quests';
 import { parseSave, snapshot } from '../src/systems/save';
 import { SEAL_REGIONS } from '../src/systems/sealCount';
 import { resolveCapsule } from '../src/world/colliders';
@@ -125,5 +129,77 @@ describe('the people met in the dream', () => {
     for (const name of placed) expect(DOCUMENTS[name], name).toBeDefined();
     for (const name of Object.keys(DOCUMENTS)) expect(placed, name).toContain(name);
     for (const t of worldLayout().tomes.filter((x) => x.note)) expect(DOCUMENTS[t.name].kind).toBe('note');
+  });
+});
+
+describe('the quests of those who wait, and what an answer closes (2026-12-28)', () => {
+  /** Lends the game a quest whose word with Wilmarth ends in a question of his. */
+  const lent = (play: (g: Game) => void): void => {
+    const [quests, asks] = [QUESTS as Record<string, QuestDef>, ASKS as Record<string, Asks>];
+    const was = asks.wilmarth;
+    quests.lent = {
+      title: 'Lent',
+      stages: [
+        { goal: { kind: 'talk', npc: 'wilmarth' }, waits: true, note: 'A word with him.' },
+        { goal: { kind: 'answer', npc: 'wilmarth', question: 'lent' }, note: 'He has asked me something.' },
+      ],
+      done: 'He has his answer.',
+      reward: {},
+    };
+    asks.wilmarth = { inquiries: [], questions: [{ id: 'lent', asks: ['Did you see it?'], replies: [{ id: 'yes', say: 'I saw it.', then: ['Ah.'] }, { id: 'no', say: 'I saw nothing.', then: ['Oh.'] }] }] };
+    try {
+      play(createWorldGame());
+    } finally {
+      delete quests.lent;
+      if (was) asks.wilmarth = was;
+      else delete asks.wilmarth;
+    }
+  };
+
+  it('a talk does not close a stage while what they have asked, and the next stage waits for, is not answered; the answer closes both', () => {
+    lent((g) => {
+      startQuest(g, 'lent');
+      say(g, 'wilmarth');
+      expect(stageOf(g, 'lent'), 'whoever leaves without a word has settled nothing').toBe(0);
+      const back = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
+      say(back, 'wilmarth');
+      expect(stageOf(back, 'lent')).toBe(0);
+      answer(back, 'wilmarth', openAsks(back, 'wilmarth').rows.find((r) => r.id === 'no')!);
+      expect(isDone(back, 'lent')).toBe(true);
+    });
+  });
+
+  it('nobody is sent back to somebody already spoken with: the word has been had', () => {
+    const g = createWorldGame();
+    g.overworld!.met.add('ed');
+    asked(g, 'three_and_two', 'operator');
+    expect(stageOf(g, 'three_and_two')).toBe(1);
+    const strange = createWorldGame();
+    asked(strange, 'three_and_two', 'operator');
+    expect(stageOf(strange, 'three_and_two')).toBe(0);
+  });
+
+  it('the map turns to what was just asked from a door nobody has knocked at yet, and back to it afterwards; what the player follows is left alone', () => {
+    const g = createWorldGame();
+    const ow = g.overworld!;
+    const [first, second] = SHUT_INS.map((s) => s.quest).filter((id) => QUESTS[id]);
+    startQuest(g, first!);
+    ow.tracked = first!;
+    asked(g, 'three_and_two', 'operator');
+    expect(ow.tracked).toBe('three_and_two');
+    ow.told.add('laid:last_letter.dan');
+    run(g, 61);
+    say(g, 'ed');
+    run(g, 61);
+    expect(isDone(g, 'three_and_two')).toBe(true);
+    expect(canTrack(g, first!)).toBe(true);
+    expect(ow.tracked).toBe(first);
+    expect(second).toBeDefined();
+
+    const chosen = createWorldGame();
+    startQuest(chosen, 'sleepers');
+    chosen.overworld!.tracked = 'sleepers';
+    asked(chosen, 'three_and_two', 'operator');
+    expect(chosen.overworld!.tracked).toBe('sleepers');
   });
 });

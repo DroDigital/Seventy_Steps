@@ -86,9 +86,10 @@ describe('the chain of the lit doors', () => {
 
   it('asks each thing once, and it lies where it is sought, on ground one can stand by', () => {
     const wanted = Object.values(QUESTS).flatMap((q) => q.stages.flatMap((s) => (s.goal.kind === 'fetch' ? [s.goal.thing] : [])));
-    expect(wanted.slice().sort()).toEqual(Object.keys(ERRANDS).sort());
+    const sought = Object.entries(ERRANDS).filter(([, e]) => e.poi); // (what somebody gives into one's hand lies nowhere: data/placePeople/)
+    expect(wanted.slice().sort()).toEqual(sought.map(([id]) => id).sort());
     const world = createWorldCollision();
-    for (const [id, e] of Object.entries(ERRANDS)) {
+    for (const [id, e] of sought) {
       const at = poiSite(e.poi)?.errand;
       expect(at, id).toBeDefined();
       expect(errandAt(e.poi)).toBe(id);

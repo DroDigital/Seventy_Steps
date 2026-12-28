@@ -5,23 +5,30 @@
  * them (quests.ts), then the topic may begin a quest. Nothing hunts them and nothing can hurt them.
  * A roster ally may speak for someone (round 12: Nasht & Kaman-Thah): it is talked with where it stands.
  * 2026-12-27: those shut in behind their doors (data/shutIns.ts) are spoken with in the same way, at the step of their
- * house: there is nobody there to see, so they have a place and no model. Pure: no Three.js.
+ * house: there is nobody there to see, so they have a place and no model. 2026-12-28: and those who wait at the places of
+ * interest (data/placePeople/), whom placeFolk.ts sets down as one comes near; with them nobody talks while they are hunted. Pure: no Three.js.
  */
 
 import type { Entity } from '../core/ecs';
 import { turnToward, yawOf } from '../core/geom';
-import { NPCS, TRADERS, npcDef, type NpcDef, type Speaker, type Topic, type When } from '../data/npcs';
+import { asksOf } from '../data/asks';
+import { NPCS, TRADERS, npcDef, type NpcDef, type Speaker, type Topic } from '../data/npcs';
+import { handedKey } from '../data/outsideKeys';
+import { isPlaceFolk, leadsOf } from '../data/placePeople';
 import { SHUT_INS, shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import { worldLayout } from '../world/placements';
+import { personSpot } from '../world/personAt';
 import { shutInSpot } from '../world/shutInAt';
 import { DIRS } from '../world/worldMap';
 import { actFor } from './actFor';
+import { hunted } from './checkpoints';
 import type { Game } from './components';
+import { stands } from './conditions';
 import { atAct, managed } from './npcLife';
 import { rumorFor } from './omens';
-import { asked, isDone, stageOf, talked, UNSTARTED } from './quests';
-import { QUESTS } from '../data/quests';
+import { asked, isDone, talked } from './quests';
+import { remarkNow } from './remarks';
 import { horrorGrade } from './threat';
 
 export const NPC_PREFIX = 'npc:';
@@ -40,10 +47,11 @@ export function npcPlace(n: NpcDef): { x: number; z: number; yaw: number } | und
   return { x, z, yaw: yawOf(s.rest.x - x, s.rest.z - z) };
 }
 
-/** Where one goes to speak with someone: beside them, or to the step before their door. */
-export function speakerPlace(id: string): { x: number; z: number } | undefined {
+/** Where one goes to speak with someone: beside them, or to the step before their door. One who waits at a place (2026-12-28) can have several, one after the other: with the game, the one that is theirs now. */
+export function speakerPlace(id: string, g?: Game): { x: number; z: number } | undefined {
   const behind = shutIn(id);
   if (behind) return shutInSpot(id)?.step;
+  if (isPlaceFolk(id)) return personSpot(id, g);
   const n = npcDef(id);
   return n && npcPlace(n);
 }
@@ -79,18 +87,8 @@ export function voice(g: Game, e: Entity, roster: string): void {
   if (n) g.ecs.c.npc.set(e, n.id);
 }
 
-function holds(g: Game, w: When): boolean {
-  const s = stageOf(g, w.quest);
-  const n = QUESTS[w.quest]?.stages.length ?? 0;
-  return w.at === 'unstarted' ? s === UNSTARTED : w.at === 'done' ? s >= n : s === w.at;
-}
-
-/** What they would talk about now. */
-export function topicOf(g: Game, n: Speaker): Topic {
-  const slain = (t: Topic): boolean => (t.slain === undefined ? [] : [t.slain].flat()).every((id) => !!g.overworld?.slain.has(`boss:${id}`));
-  const ok = (t: Topic): boolean => (t.when ?? []).every((w) => holds(g, w)) && (!t.has || g.player.laudanum > 0) && slain(t);
-  return n.topics.find(ok) ?? n.topics[n.topics.length - 1];
-}
+/** What they would talk about now: what they say instead of the rest, while it holds (data/asks/types.ts `Asks.instead`); else the first of their topics that holds, else the last. */
+export const topicOf = (g: Game, n: Speaker): Topic => [...(asksOf(n.id)?.instead ?? []), ...n.topics].find((t) => stands(g, t)) ?? n.topics[n.topics.length - 1]!;
 
 /** Their thanks, once, after what they asked was done. */
 function thanksOf(g: Game, n: Speaker): readonly string[] {
@@ -101,20 +99,41 @@ function thanksOf(g: Game, n: Speaker): readonly string[] {
   return n.thanks.lines;
 }
 
+/** What they have to say of those they sent one to, or would have sent one to: once each, when it is over, by what was decided (data/placePeople/types.ts `Lead.after`). */
+function sequelsOf(g: Game, id: string): readonly string[] {
+  const ow = g.overworld;
+  if (!ow?.met.has(id)) return []; // (never as the first thing they say to one)
+  return leadsOf(id).flatMap((p) => {
+    const key = `thanks:${id}:${p.quest}`;
+    if (ow.told.has(key) || !isDone(g, p.quest)) return [];
+    const said = p.leads.filter((l) => l.by === id).flatMap((l) => l.after).find((s) => stands(g, s));
+    if (said) ow.told.add(key);
+    return said?.lines ?? [];
+  });
+}
+
 /** Talks with them: what they say goes to the dialogue (the Talked event). */
 export function talk(g: Game, id: string): void {
   const n = speakerDef(id);
   if (!n) return;
+  if (isPlaceFolk(id) && hunted(g)) { // (2026-12-28: a talk shelters, and among a place's guard that would win every fight. A sign refuses its rest for the same reason; at the signs and the doors it is as it was)
+    g.events.emit('TalkRefused', { npc: id, why: 'hunted' });
+    return;
+  }
   const topic = topicOf(g, n);
   const unready = topic.unready && horrorGrade(g, topic.unready.boss) !== 'within' ? topic.unready.lines : [];
-  const lines = [...thanksOf(g, n), ...topic.lines, ...unready];
+  const remark = remarkNow(g, id); // (of their own accord, once: before what is on their mind)
+  const lines = [...thanksOf(g, n), ...sequelsOf(g, id), ...(remark?.lines ?? []), ...topic.lines, ...unready];
+  const page = topic.page ?? remark?.page; // (one opens at the end of a talk; the other lies in the journal)
   talked(g, id, topic.leaves);
   if (topic.starts) asked(g, topic.starts, id);
+  if (topic.keeps) g.overworld?.told.add(topic.keeps);
+  if (topic.page) g.overworld?.told.add(handedKey(id, topic.page.title));
   g.overworld?.met.add(id);
   g.player.listening = npcEntity(g, id) ?? null; // turned to them, the camera framing them (round 12) until the hand turns it (round 68)
   g.player.glance = false;
-  const rumor = n.voice || shutIn(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
-  g.events.emit('Talked', { npc: id, name: n.name, title: n.title, lines, ...(n.voice && { voice: n.voice }), ...(rumor && { rumor }), ...(n.shop && { shop: n.shop }) });
+  const rumor = n.voice || shutIn(id) || isPlaceFolk(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
+  g.events.emit('Talked', { npc: id, name: n.name, title: n.title, lines, ...(page && { page }), ...(n.voice && { voice: n.voice }), ...(rumor && { rumor }), ...(n.shop && { shop: n.shop }) });
 }
 
 /** Each step: the one talked with turns to the investigator, the others back toward where they rise (round 12). */
@@ -123,7 +142,7 @@ export function npcSystem(g: Game, dt: number): void {
   for (const [e, id] of g.ecs.c.npc) {
     const tr = g.ecs.c.transform.get(e)!;
     const n = npcDef(id);
-    if (!n) continue; // (behind a door)
+    if (!n) continue; // (behind a door; or one who waits at a place, whose turning is npcLife.ts's)
     if (e === g.player.listening && atAct(g, e)) continue; // at their act, they keep to it while spoken with
     if (n.creature && e !== g.player.listening) continue; // a creature's own brain turns it
     if (e !== g.player.listening && managed(g, e)) continue; // and one who lives a round turns as it walks (npcLife.ts; round 26)

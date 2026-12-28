@@ -29,7 +29,7 @@ export function wantedBy(g: Pick<Game, 'overworld'>, id: string): string | null 
     const stages = QUESTS[quest]?.stages ?? [];
     const k = stages.findIndex((s) => s.goal.kind === 'fetch' && s.goal.thing === id);
     const back = stages[k + 1]?.goal;
-    if (k >= 0 && stage >= 0 && stage <= k + 1 && back?.kind === 'talk') return back.npc;
+    if (k >= 0 && stage >= 0 && stage <= k + 1 && (back?.kind === 'talk' || back?.kind === 'answer')) return back.npc; // (what is to be laid somewhere goes back to nobody: 2026-12-28)
   }
   return null;
 }

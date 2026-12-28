@@ -28,15 +28,20 @@ import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
 import { edgeOf } from './swingTrails';
 import { isPostLean, type ActKind } from '../data/npcActs';
+import { PEOPLE_VIEW } from '../data/peopleTuning';
 import { actFor } from '../systems/actFor';
 import { pipeBeat } from './npcActs';
 import type { Smoker } from './pipeSmoke';
-import { actOf } from '../systems/npcLife';
+import { actOf, waryOf } from '../systems/npcLife';
+import { stoodAt } from '../systems/placeFolk';
 import { stockLeft } from '../systems/trade';
 import { sinkOf } from './snowPrints';
 import { cadence, GAIT, startPhase, STRIDE_START, walkersCadence } from './stridePhase';
 import { applyGaitLife, newGaitLife, stepGaitLife, type GaitLife } from './gaitLife';
-import { groundAbout, placeAt } from './actorPlace';
+import { groundAbout, placeAt, pointOfPlace } from './actorPlace';
+import { bodyReady } from './figureModels';
+import { bodyOf } from './npcFigures';
+import { personAct, type PersonAct, type Struck } from './personActs';
 import { FX_PREFIX } from './fightViews';
 import { SHRINE_MODEL } from './signViews';
 import { box } from './meshKit';
@@ -64,6 +69,7 @@ import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './pla
 import { forget, goTo, newFooting, standFast, type Footing } from './playerFooting';
 
 const GATE_PREFIX = 'gate:';
+const PERSON_PREFIX = 'npc:';
 
 interface View {
   figure: Figure;
@@ -89,6 +95,10 @@ interface View {
   travelZ: number;
   sunk: number; // metres the figure is down in the snow it stands in (2026-12-23)
   uncast?: () => void; // takes their shape out of the shadow maps (2026-12-27, personCast.ts)
+  who?: string; // a person's id (2026-12-28: of those who wait at a place, also of one who has nothing to say and so is nobody's to speak with)
+  own?: PersonAct; // the act made for them alone (render/personActs/)...
+  lines: number; // ...how many lines of theirs have begun, and when the last did
+  lineAt: number;
 }
 
 export interface ActorViews {
@@ -100,6 +110,8 @@ export interface ActorViews {
   figures(): Iterable<readonly [Entity, Figure]>;
   /** The smokers at their pipes this frame (render/pipeSmoke.ts draws the smoke). */
   readonly smokers: readonly Smoker[];
+  /** What somebody at an act of their own struck this frame (a door that is knocked on), for whoever sounds it. */
+  readonly struck: readonly Struck[];
   /** Where the glow light sits this frame (the Echo drop), or null. */
   readonly glow: THREE.Vector3 | null;
   /** Where the investigator's lantern flame is drawn this frame, or null while they are not. */
@@ -131,6 +143,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   scene.add(tracer);
   let tracerUntil = -1;
   let smokers: Smoker[] = [];
+  let struck: Struck[] = [];
   const glowAt = new THREE.Vector3();
   let glow: THREE.Vector3 | null = null;
   const flameAt = new THREE.Vector3();
@@ -166,12 +179,44 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     return !!at && !!me && Math.hypot(at.x - me.x, at.z - me.z) < PORTAL.ahead && frameReady(isGateFrame(frame) ? frame : 'miskatonic');
   }
 
+  // 2026-12-28: everybody in the whole world was built, loaded and posed from the first frame. They are built as gates are, when one comes near.
+  let nearest: Entity | null = null; // (somebody is always built, however far off: what draws a person is made while the world is, and not in the middle of a walk)
+  const metresTo = (id: Entity): number => {
+    const [at, me] = [g.ecs.c.transform.get(id)?.pos, g.ecs.c.transform.get(g.player.id)?.pos];
+    return at && me ? Math.hypot(at.x - me.x, at.z - me.z) : Infinity;
+  };
+  function findNearest(): void {
+    let best = Infinity;
+    nearest = null;
+    for (const [id, model] of g.ecs.c.model) {
+      const d = model.startsWith(PERSON_PREFIX) ? metresTo(id) : Infinity;
+      if (d < best) [best, nearest] = [d, id];
+    }
+  }
+
+  /** Whether somebody is near enough to be built and their body is here (sent for, long before they can be seen, if it is not). */
+  function personNear(id: Entity, who: string): boolean {
+    const d = id === nearest ? 0 : metresTo(id);
+    return d < PEOPLE_VIEW.asked && bodyReady(bodyOf(who)) && d < PEOPLE_VIEW.built;
+  }
+
+  findNearest();
+  for (const [id, model] of g.ecs.c.model) if (model.startsWith(PERSON_PREFIX)) personNear(id, model.slice(PERSON_PREFIX.length)); // (asked for before the bodies are loaded: whoever stands about where the game begins is there in the first picture)
+
+  g.events.on('Said', ({ speaker }) => { // a line of theirs begins: one who holds up what they have to say holds up another sheet
+    for (const v of views.values()) if (v.who && speaker === PERSON_PREFIX + v.who) [v.lines, v.lineAt] = [v.lines + 1, v.lastTime];
+  });
+
   function sync(): void {
+    findNearest();
     for (const [id, model] of g.ecs.c.model) {
       if (views.has(id) || model.startsWith(MODEL_PREFIX) || model.startsWith(FX_PREFIX) || model === SHRINE_MODEL || PAPER_MODELS.has(model) || TOME_MODELS.has(model)) continue; // roster creatures: creatureViews; bolts, pools and props: fightViews; Elder Signs: signViews; notes: paperViews
       if (model.startsWith(GATE_PREFIX) && !gateNear(id, model.slice(GATE_PREFIX.length))) continue;
       if (model.startsWith('errand:') && !layReady(model.slice(7))) continue; // (asked for as its place comes near, a hundred metres off, and laid down when it is made: errandCarveAhead.ts)
+      const who = model.startsWith(PERSON_PREFIX) ? model.slice(PERSON_PREFIX.length) : undefined;
+      if (who && !personNear(id, who)) continue;
       const figure = buildFigure(model);
+      const own = who ? personAct(who, figure) : undefined;
       if (figure.rig === 'humanoid') {
         castParts(figure, id === g.player.id);
         if (!figure.skin) figure.root.add(personShadow(figure.hip, id !== g.player.id));
@@ -183,10 +228,10 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         if (at && me) layErrand(figure, at.pos, at.yaw, me.pos, g.world.ground);
       }
       // One who is on the knee as they are first drawn is down already (2026-12-25: a new game's investigator is set kneeling before he has a figure, and got down on it as the picture opened).
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast, who, own, lines: 0, lineAt: -Infinity });
     }
     for (const [id, v] of views) {
-      if (g.ecs.c.model.has(id)) continue;
+      if (g.ecs.c.model.has(id) && !(v.who && id !== nearest && metresTo(id) > PEOPLE_VIEW.gone)) continue;
       scene.remove(v.figure.root);
       v.uncast?.();
       dispose(v.figure);
@@ -202,13 +247,28 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   let sheltered = false;
   const standing: Standing = { id: 0, dt: 0, time: 0, speed: 0, y: 0, free: 0, me: null, sheltered: false, dozing: false, stock: (ware) => stockLeft(g, ware) };
 
+  /** One whose act is made for them alone. */
+  function atTheirOwn(id: Entity, v: View, home: number, dt: number, time: number): void {
+    const f = v.figure;
+    const spot = stoodAt(g, v.who!);
+    const at = pointOfPlace(g, f.root, spot?.poi);
+    const me = g.ecs.c.transform.get(g.player.id)?.pos;
+    v.own!.pose({
+      time: time + id * 1.7, dt, k: v.actK, n: spot?.n ?? 0, home,
+      spoken: g.player.listening === id, lines: v.lines, since: time - v.lineAt,
+      me: me ? at.world(me.x, me.y + PEOPLE_VIEW.face, me.z) : null,
+      at: at.place, ground: groundAbout(g, f.root),
+    });
+    if (v.own!.struck) struck.push(...v.own!.struck);
+  }
+
   function draw(id: Entity, v: View, alpha: number, time: number): void {
     const tr = g.ecs.c.transform.get(id);
     const f = v.figure;
     const aboard = !!g.coop?.aboard && id === g.coop.seat.id && !!g.player.mount.active; // riding along (local co-op): out of the world's reach, and seen on the mount
     f.root.visible = !!tr && (aboard || !g.ecs.c.dead.has(id));
     if (!tr || !f.root.visible) return;
-    const person = g.ecs.c.npc.has(id);
+    const person = v.who !== undefined;
     const a = g.ecs.c.actor.get(id);
     const lerp = (p: number, q: number): number => p + (q - p) * alpha;
     f.root.position.set(lerp(tr.prev.x, tr.pos.x), lerp(tr.prev.y, tr.pos.y), lerp(tr.prev.z, tr.pos.z));
@@ -217,7 +277,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       f.root.position.x += (Math.random() - 0.5) * FEEDBACK.shakeMetres * FEEL.shake;
       f.root.position.z += (Math.random() - 0.5) * FEEDBACK.shakeMetres * FEEL.shake;
     }
-    const post = person ? actFor(g.ecs.c.npc.get(id) ?? '')?.post : undefined; // one with a chair or a post of their own
+    const post = v.who !== undefined ? actFor(v.who, g)?.post : undefined; // one with a chair or a post of their own, or a place they wait at
     if (post) placeAt(g, f, v.actK, post);
     const dt = Math.min(0.1, Math.max(0, time - v.lastTime));
     const pace = Math.hypot(tr.pos.x - tr.prev.x, tr.pos.z - tr.prev.z) * SIM.hz;
@@ -262,7 +322,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (person) { // sitting down to it, standing up from it, as they take it up and put it down (round 39)
       const doing = actOf(g, id);
       if (doing) v.act = doing;
-      v.actK += ((doing ? 1 : 0) - v.actK) * Math.min(1, dt * 2.2);
+      v.actK += ((doing || (v.own && !waryOf(g, id)) ? 1 : 0) - v.actK) * Math.min(1, dt * 2.2);
       if (!doing && v.actK < 0.004) [v.actK, v.act] = [0, null];
       if (v.act && v.actK > 0) act = { kind: v.act, k: v.actK };
     }
@@ -301,6 +361,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), snow: v.sunk, kneel: set, weapon: pilot?.weapon });
       cower(f, set);
     } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
+    if (v.own && v.actK > 0) atTheirOwn(id, v, post?.yaw ?? tr.yaw, dt, time);
     if (id === g.player.id) setFinaleHand(f.handL);
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -382,6 +443,9 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     get smokers() {
       return smokers;
     },
+    get struck() {
+      return struck;
+    },
     get glow() {
       return glow;
     },
@@ -401,6 +465,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       sheltered = shelter;
       sync();
       smokers = [];
+      struck = [];
       glow = null;
       flame = null;
       muzzle = null;

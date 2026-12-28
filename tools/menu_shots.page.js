@@ -11,6 +11,9 @@ import { grant } from '/src/systems/relics.ts';
 import { keepKey } from '/src/data/keepsakes.ts';
 import { OTHER_BODY } from '/src/systems/insight.ts';
 import { DOCUMENTS } from '/src/data/documents.ts';
+import { ASKS } from '/src/data/asks/index.ts';
+import { HANDED } from '/src/data/asks/pages.ts';
+import { seen, sheet } from '/src/data/speech.ts';
 import { HINT_IDS, HINT_KEPT } from '/src/data/fieldGuide.ts';
 import { REGIONS } from '/src/data/regions.ts';
 import { ACHIEVEMENTS } from '/src/data/achievements.ts';
@@ -71,6 +74,53 @@ function halfway() {
   return h;
 }
 
+/**
+ * Somebody who can be asked things and asks some (ui/replies.ts), made up for the photographs and never in the game: their words in each language, as
+ * long as such words get (tests/asks.test.ts: 76 letters of the investigator's in English, and a third more in German and French).
+ */
+const LAMP = {
+  en: {
+    name: 'A Lamplighter', title: 'Of no street in particular',
+    lines: ['They put them out at two, and I light them again. Nobody has asked me to.', 'There was a man under the last one. I took my hat off to him. He had no use for it.'],
+    ask: 'Has anybody asked you what you are doing out at such an hour, with no coat on?',
+    long: "I have walked this street for thirty-one winters, and I'll tell you what I have never told the company: there is one lamp more on the way home than there was on the way out. I don't count them any more. I only light them. Would you stand by it, while I go and see who's there?",
+    says: ['What do you know of the horror here?', 'Who was the man under the lamp?', 'Which of them went out first?'],
+    replies: ['I will stand by it.', 'There is nobody there.', 'You go home. I will light the rest.'],
+    longest: ['There was nobody under the lamp when I came by, and I would have seen a man.', 'I saw him too, and he took his own hat off, and there was nothing beneath it.', 'Go home, and do not look back at them. I will see to the rest of the street.'],
+    then: 'Then I will not be long. It is only to the corner.', trade: 'What have you for sale?', seen: 'He holds the pole out in front of him with both hands, as one holds a candle to look down a well. The flame at the end of it leans toward me, and there is no wind.', sheet: 'It was not lit when I LEFT it. Please go round by the other street.',
+  },
+  de: {
+    name: 'Ein Laternenanzünder', title: 'Aus keiner bestimmten Straße',
+    lines: ['Um zwei löschen sie sie, und ich zünde sie wieder an. Keiner hat mich darum gebeten.', 'Unter der letzten stand ein Mann. Ich habe den Hut vor ihm gezogen. Er konnte nichts damit anfangen.'],
+    ask: 'Hat Sie schon jemand gefragt, was Sie zu solcher Stunde ohne Mantel hier draußen treiben?',
+    long: 'Einunddreißig Winter lang gehe ich diese Straße, und ich sage Ihnen, was ich der Gesellschaft nie gesagt habe: Auf dem Heimweg steht eine Laterne mehr da als auf dem Hinweg. Ich zähle sie nicht mehr. Ich zünde sie nur noch an. Würden Sie bei ihr stehen bleiben, während ich nachsehe, wer da ist?',
+    says: ['Was wissen Sie von dem Grauen in dieser Gegend?', 'Wer war der Mann unter der Laterne?', 'Welche von ihnen ist zuerst ausgegangen?'],
+    replies: ['Ich bleibe bei ihr stehen.', 'Da ist niemand.', 'Gehen Sie nach Hause. Ich zünde die übrigen an.'],
+    longest: ['Unter der Laterne stand niemand, als ich vorbeikam, und einen Mann hätte ich ganz gewiss gesehen.', 'Ich habe ihn auch gesehen, und er zog selbst den Hut, und es war nicht das Geringste darunter.', 'Gehen Sie nach Hause und sehen Sie sich nicht nach ihnen um. Um den Rest der Straße kümmere ich mich.'],
+    then: 'Dann bleibe ich nicht lange. Es ist nur bis zur Ecke.', seen: 'Er hält die Stange mit beiden Händen vor sich hin, wie man eine Kerze hält, um in einen Brunnen hinabzusehen. Die Flamme an ihrem Ende neigt sich zu mir, und es geht kein Wind.', sheet: 'Sie hat nicht gebrannt, als ich sie VERLASSEN habe. Bitte gehen Sie durch die andere Straße.',
+  },
+  fr: {
+    name: 'Un allumeur de réverbères', title: 'D’aucune rue en particulier',
+    lines: ['À deux heures on les éteint, et je les rallume. Personne ne me l’a demandé.', 'Il y avait un homme sous le dernier. Je lui ai tiré mon chapeau. Il n’en avait que faire.'],
+    ask: 'Est-ce que quelqu’un vous a demandé ce que vous faites dehors à cette heure-ci, sans manteau ?',
+    long: 'Voilà trente et un hivers que je fais cette rue, et je vais vous dire ce que je n’ai jamais dit à la compagnie : il y a un réverbère de plus au retour qu’à l’aller. Je ne les compte plus. Je les allume, voilà tout. Voudriez-vous rester auprès de lui, le temps que j’aille voir qui est là ?',
+    says: ['Que savez-vous de l’horreur qui hante ces lieux ?', 'Qui était l’homme sous le réverbère ?', 'Lequel s’est éteint le premier ?'],
+    replies: ['Je resterai auprès de lui.', 'Il n’y a personne.', 'Rentrez chez vous. J’allumerai les autres.'],
+    longest: ['Il n’y avait personne sous le réverbère quand je suis passé, et un homme, je l’aurais bien vu.', 'Je l’ai vu aussi, et il a lui-même ôté son chapeau, et il n’y avait rien du tout en dessous.', 'Rentrez chez vous sans vous retourner vers eux. Je m’occuperai moi-même du reste de la rue.'],
+    then: 'Alors je ne serai pas long. C’est seulement jusqu’au coin.', seen: 'Il tient sa perche devant lui à deux mains, comme on tient une chandelle pour regarder au fond d’un puits. La flamme, au bout, se penche vers moi, et il n’y a pas de vent.', sheet: 'Il n’était pas allumé quand je l’ai QUITTÉ. Faites le tour par l’autre rue, je vous prie.',
+  },
+  es: {
+    name: 'Un farolero', title: 'De ninguna calle en particular',
+    lines: ['A las dos los apagan, y yo los vuelvo a encender. Nadie me lo ha pedido.', 'Había un hombre bajo el último. Me quité el sombrero ante él. No le sirvió de nada.'],
+    ask: '¿Le ha preguntado alguien qué hace aquí fuera a estas horas y sin abrigo?',
+    long: 'Hace treinta y un inviernos que recorro esta calle, y le diré lo que nunca le he dicho a la compañía: a la vuelta hay un farol más que a la ida. Ya no los cuento. Solo los enciendo. ¿Querría usted quedarse junto a él mientras voy a ver quién está ahí?',
+    says: ['¿Qué sabe usted del horror de este lugar?', '¿Quién era el hombre bajo el farol?', '¿Cuál de ellos se apagó primero?'],
+    replies: ['Me quedaré junto a él.', 'Ahí no hay nadie.', 'Váyase a casa. Yo encenderé los demás.'],
+    longest: ['No había nadie bajo el farol cuando pasé por aquí, y a un hombre lo habría visto sin duda.', 'Yo también lo vi, y él mismo se quitó el sombrero, y debajo no había absolutamente nada.', 'Váyase a casa y no se vuelva a mirarlos. Del resto de la calle me encargo yo mismo.'],
+    then: 'Entonces no tardaré. Es solo hasta la esquina.', seen: 'Sostiene la pértiga ante sí con las dos manos, como se sostiene una vela para mirar al fondo de un pozo. La llama, en la punta, se inclina hacia mí, y no hay viento.', sheet: 'No estaba encendido cuando lo DEJÉ. Dé la vuelta por la otra calle, por favor.',
+  },
+};
+
 const READ = new Set(['door', 'keen', 'silver']); // the hints that a state of menu_shots.mjs turns to, given whatever their place in the guide
 
 /** That dream as a save. */
@@ -115,6 +165,7 @@ export async function startLab() {
   if (q.has('lang')) shell.change('language', ['en', 'de', 'fr', 'es'].indexOf(q.get('lang')));
   if (q.has('font')) shell.change('font', Number(q.get('font')));
   if (q.has('ui')) shell.change('uiScale', Number(q.get('ui')));
+  if (q.has('captions')) shell.change('captions', Number(q.get('captions')));
   const g = q.get('new') ? createWorldGame() : halfway(); // (`new=1`: a journey just begun, its pages all but empty)
   if (q.get('state') !== 'new') {
     saveGame(g, shell.store, 1, Date.now());
@@ -187,6 +238,41 @@ export async function startLab() {
     return true;
   };
   const talk = (npc) => { const n = NPCS.find((x) => x.id === npc); const topic = n.topics.at(-1); g.events.emit('Talked', { npc, name: n.name, title: n.title, lines: topic.lines }); };
+  /** The lamplighter speaks (LAMP): `asks` is what they can be asked and ask, `more` what comes with it. */
+  const lamp = LAMP[q.get('lang') ?? 'en'];
+  const lampSays = (asks = {}, more = {}) => {
+    const who = 'lab_lamplighter';
+    ASKS[who] = { inquiries: [], questions: [], ...asks };
+    g.events.emit('Talked', { npc: who, name: lamp.name, title: lamp.title, lines: [lamp.lines[1]], ...more });
+  };
+  const inquiry = (k, more) => ({ id: `i${k}`, say: lamp.says[k], then: [lamp.then], ...more });
+  const question = (replies, more) => ({ id: 'q', asks: [lamp.lines[0]], replies: replies.map((say, k) => ({ id: `r${k}`, say, then: [lamp.then] })), ...more });
+  /** On to the list: E as often as it needs, and then the time in which a new one takes nothing. */
+  const toList = async () => {
+    for (let k = 0; k < 12 && !panel()?.querySelector('.sayings'); k++) { press('KeyE', 'e'); release('KeyE'); await wait(140); }
+    if (!panel()?.querySelector('.sayings')) throw new Error('no list came');
+    await wait(1300);
+  };
+  const release = (code) => void dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+  const tap = async (code, ms = 60) => { press(code); await wait(ms); release(code); await wait(240); };
+  /** Holds `code` for so many ms of the page's own time, and no longer: what is held stands as it is then (the next picture starts from a page of its own). */
+  const hold = async (code, ms) => {
+    const from = performance.now();
+    let on = 0;
+    performance.now = () => from + on;
+    press(code);
+    await wait(150);
+    while (on < ms) { // (a frame at a time: the list never counts more than a tenth of a second for one)
+      on = Math.min(ms, on + 80);
+      await new Promise(requestAnimationFrame);
+    }
+    await wait(500);
+  };
+  /** Until every word of the line has come out of the dark (half a minute at the most). */
+  const allSaid = async () => {
+    for (let k = 0; k < 150 && [...(panel()?.querySelectorAll('.talk-line span') ?? [])].some((w) => Number(getComputedStyle(w).opacity) < 1); k++) await wait(200);
+    await wait(500);
+  };
   /** The dead of a fight chooses where to rise, before the fog of `boss`. */
   const risen = (boss) => { document.getElementById('world').style.display = 'none'; const fog = gatePlan(worldLayout()).fogs.find((f) => f.bosses.includes(boss)); g.events.emit('RiseChoice', { candle: { x: 0, z: 0, yaw: 0 }, wall: fog?.id ?? '' }); return wait(900); };
   /** Every thing the menus can show in the round, each on its own canvas (`turns`: how far round each is seen; `only`: these alone, larger). */
@@ -228,5 +314,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { ERRAND_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { lamp, lampSays, inquiry, question, toList, tap, hold, allSaid, seen, sheet, HANDED, ERRAND_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

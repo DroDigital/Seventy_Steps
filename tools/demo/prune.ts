@@ -14,7 +14,8 @@ export type IdOf =
   | { prop: string } // { boss: 'x', ... }
   | 'arg0' // foo('x', ...)
   | 'tuple0' // ['x', ...]
-  | 'self'; // 'x'
+  | 'self' // 'x'
+  | 'name'; // X: a constant, named as its id is, in capitals (`PLACE_PEOPLE = [ED]`)
 
 export interface PruneRule {
   /** The module, from the repository root: 'src/data/regions.ts'. */
@@ -105,6 +106,8 @@ function elementId(el: Node, by: IdOf): string | undefined {
   switch (by) {
     case 'self':
       return stringOf(el);
+    case 'name':
+      return el.type === 'Identifier' ? (el.name as string).toLowerCase() : undefined;
     case 'arg0':
       return el.type === 'CallExpression' ? stringOf(el.arguments[0]) : undefined;
     case 'tuple0':

@@ -7,6 +7,8 @@
  * questsShutIns.ts, each link of which names the next (`next`). Data only.
  */
 
+import type { Cond } from './asks/types';
+
 export type Goal =
   | { kind: 'talk'; npc: string } // speak with them
   | { kind: 'give'; npc: string; item: 'laudanum' } // speak with them holding it: they take one
@@ -17,7 +19,52 @@ export type Goal =
   | { kind: 'seals'; count: number } // this many of the waking world's seals broken (systems/seals.ts)
   | { kind: 'hunt'; kinds: readonly string[]; n: number; region: string } // so many of these creatures put down since it was asked, wherever they are met (systems/hunts.ts); the map leads to the nearest of them, in `region` when none is about
   | { kind: 'fetch'; thing: string } // a thing found and taken up where it was lost (data/errands.ts)
+  | { kind: 'answer'; npc: string; question: string } // an answer given to something they ask (data/asks/types.ts): whichever it is, and it is remembered
+  | { kind: 'visit'; spots: readonly Spot[]; ordered?: true } // each of these stood at: in this order, or in any
+  | { kind: 'lay'; thing: string; at: readonly LaySpot[] } // a thing one carries set down at one of these: whichever it is, and it is remembered
   | { kind: 'ending' }; // the dream brought to one of its endings (systems/endings.ts): chosen at the Court's Elder Sign, or in the Guide's offer
+
+/** Somewhere a quest sends one to stand: a spot of a place of interest. Nothing there can be failed, and what is left half done waits. */
+export interface Spot {
+  id: string; // within the quest
+  poi: string; // the place (data/pois.ts)
+  spot: readonly [out: number, left: number]; // metres out of its front, and metres to its left (world/sceneKit.ts)
+  up?: number; // metres over the ground
+  press?: string; // the prompt's words, where something is done there; without them it is enough to stand there
+  hold?: number; // seconds of standing there, which add up
+  seen?: string; // what the investigator sees then, in his own words: written, never spoken
+}
+
+/**
+ * Where a thing can be set down, for as long as its conditions hold (one place may stand here twice, with other words for another state of the
+ * world): at a spot of a place of interest; under the front door of a house in a town (the nearest to a point of its realm's plan, as those
+ * shut in have theirs: data/shutIns.ts); or with somebody, as a held line of the list below what they say (data/asks/types.ts).
+ */
+export type LaySpot = Cond & { id: string; deed?: string } & (LayAtSpot | LayAtDoor | LayWith);
+export interface LayAtSpot {
+  kind: 'spot';
+  poi: string;
+  spot: readonly [out: number, left: number];
+  up?: number;
+  press: string; // the prompt's words
+  seen?: string; // what is seen then, in the investigator's own words
+}
+export interface LayAtDoor {
+  kind: 'door';
+  region: string;
+  at: readonly [number, number]; // metres from the south-west corner of the realm
+  civic?: string; // or the door of one of a town's named buildings (data/townPlans.ts)
+  name: string; // whose house it is, for the prompt and the map
+  press: string;
+  seen?: string;
+  lights?: true; // its window, dark until then, is lit from now on
+}
+export interface LayWith {
+  kind: 'with';
+  npc: string;
+  say: string; // the investigator's words
+  then: readonly string[]; // and theirs
+}
 
 /** What someone gives for a favour: Echoes, insight, a Silver Vial, star-stones, a weapon (round 12), silver rounds (2026-12-27; systems/quests.ts `give`). */
 export interface QuestGift {
@@ -50,6 +97,7 @@ export interface QuestDef {
 }
 
 import { discoveryQuests } from './discoveriesQuests';
+import { PLACE_QUESTS } from './placePeople';
 import { SHUT_IN_QUESTS } from './questsShutIns';
 import { SEALS } from './tuning';
 import type { WeaponId } from './weapons';
@@ -185,4 +233,4 @@ const HAND: Readonly<Record<string, QuestDef>> = {
 };
 
 /** The quests of the story, the favours of the people shut in (questsShutIns.ts), and the discovery of every open horror (round 63: data/discoveriesQuests.ts). */
-export const QUESTS: Readonly<Record<string, QuestDef>> = { ...HAND, ...SHUT_IN_QUESTS, ...discoveryQuests() };
+export const QUESTS: Readonly<Record<string, QuestDef>> = { ...HAND, ...SHUT_IN_QUESTS, ...PLACE_QUESTS, ...discoveryQuests() };

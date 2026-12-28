@@ -3,7 +3,8 @@
  * read out with its line, what it gives is given (a little insight for the strange ones), it is kept in the save among what was told
  * (`poi:<id>`), and the map shows its mark in place of the "?". A place's chest is set down as the investigator nears and is taken
  * for good (`Hoard: <id>` among the tomes read); its dread or its comfort is felt while within it; and a place that speaks twice says
- * its second line when one comes back. Looked for a few times a second. Pure: no Three.js.
+ * its second line when one comes back (or what is said of it since somebody who waits there has changed it: placeFolk.ts, which sets them down
+ * with the place's own things). Looked for a few times a second. Pure: no Three.js.
  */
 
 import { errandAt, errandName } from '../data/errands';
@@ -17,6 +18,7 @@ import { demoAllows } from './demo';
 import { isExplored } from './exploration';
 import { changeInsight, spawnTome } from './insight';
 import { setPlaceDread } from './placeAura';
+import { folkSystem, placeWords } from './placeFolk';
 import { hasErrand } from './errands';
 import { hasKeepsake, keepScale } from './keepsakes';
 import { giveGifts } from './poiGifts';
@@ -58,6 +60,9 @@ export function poiMark(g: Game, s: PoiSite): PoiMark {
 const chests = new WeakMap<Game, Set<string>>(); // the hoards set down in this world, by place (not kept: a load sets them down again)
 const spoke = new WeakMap<Game, Map<string, number>>(); // the frame each place last spoke
 const within = new WeakMap<Game, Set<string>>(); // the places the investigator stood in at the last look
+
+/** The frame any place last said something in this world (nobody mutters over it: overheard.ts). */
+export const placeSpoke = (g: Game): number => Math.max(-Infinity, ...(spoke.get(g)?.values() ?? []));
 
 function setDown(g: Game, s: PoiSite): void {
   const mine = chests.get(g) ?? chests.set(g, new Set()).get(g)!;
@@ -116,14 +121,18 @@ export function poiSystem(g: Game): void {
       const gain = def.insight ?? (def.kind === 'anomaly' || def.kind === 'tale' ? POI.insight : 0);
       if (gain > 0) changeInsight(g, gain, 'tome', def.name);
       giveGifts(g);
-    } else if (came && def.again && g.frame - (at.get(def.id) ?? -Infinity) >= POI.hear * SIM.hz) {
-      at.set(def.id, g.frame);
-      g.events.emit('PoiAgain', { id: def.id, name: def.name, line: def.again });
+    } else if (came && g.frame - (at.get(def.id) ?? -Infinity) >= POI.hear * SIM.hz) {
+      const line = placeWords(g, def.id) ?? def.again;
+      if (line) {
+        at.set(def.id, g.frame);
+        g.events.emit('PoiAgain', { id: def.id, name: def.name, line });
+      }
     }
     if (def.aura && def.aura > 0) restoreSanity(g, def.aura * dt);
     else if (def.aura) dread = Math.max(dread, -def.aura);
   }
   setPlaceDread(g, dread);
+  folkSystem(g, region);
 }
 
 export { poiSite } from '../world/poiSites';

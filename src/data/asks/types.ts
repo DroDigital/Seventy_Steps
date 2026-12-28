@@ -1,0 +1,102 @@
+/**
+ * What can be asked of whom, and what can be answered (2026-12-28; docs/OUTSIDENESS.md 5, docs/THOSE_WHO_WAIT.md): when somebody has finished
+ * what they say (their topics: data/npcs.ts, npcsFar.ts, shutIns.ts, placePeople/), the investigator's own words stand below their last line
+ * as a short list. A question is tapped and asked as often as one likes; an answer, to something they have asked, is held, and kept.
+ *
+ * One file a person in this folder (those who stand at a place keep theirs in placePeople/). The conditions are data and not code, so that a
+ * test can walk every one of them, and the free demo can leave out what names somebody it does not have. The investigator has no voice:
+ * his words are read. Theirs are written as they are performed, with [tags] for the voice, and shown without them (data/speech.ts `shown`).
+ * Data only.
+ */
+
+import type { QuestGift } from '../quests';
+import type { Topic, When } from '../npcs';
+
+/** How far along the Tall Man's path (data/outside.ts): 0 before the thing in the night sky, then the Claim, the Shadow, the Mark, the Secret Name, the Transfiguration. */
+export type Stage = 0 | 1 | 2 | 3 | 4 | 5;
+
+/** One, or each of several. */
+export type Ids = string | readonly string[];
+
+/** When something is said, asked or there: every field that stands must hold. */
+export interface Cond {
+  when?: readonly When[]; // the states of quests, every one
+  slain?: Ids; // horrors (their roster ids) already put down
+  alive?: Ids; // horrors still up
+  told?: Ids; // what has been done or chosen: keys of data/outsideKeys.ts
+  untold?: Ids; // none of these
+  met?: Ids; // people spoken with before
+  unmet?: Ids; // not one of these yet
+  claimed?: boolean; // the thing in the night sky has been seen (true), or not yet (false)
+  from?: Stage; // this far along at least
+  upto?: Stage; // and no farther than this
+  has?: 'laudanum'; // the investigator carries some
+}
+
+/** What somebody hands over instead of speaking: it opens like any page of the game, and lies in the journal afterwards. */
+export interface HandedPage {
+  title: string;
+  text: readonly string[]; // paragraphs, in their own hand
+}
+
+/** Something to ask them, freely; or, with `turn`, something to tell them of one's own accord. */
+export interface Inquiry extends Cond {
+  id: string; // within this person
+  say: string; // the investigator's words: one short sentence
+  then: readonly string[]; // what they answer
+  page?: HandedPage; // and what they hand over
+  once?: true; // gone once asked (else it stays, dimmed, at the foot of the list)
+  first?: true; // stands at the head of the list
+  starts?: string; // asking it begins this quest
+  marks?: string; // the place of interest it puts on the map
+  keeps?: string; // a key kept with it (data/outsideKeys.ts), beside its own
+  turn?: string; // it takes back this deed (data/deeds.ts), done to them or before their eyes: "I told you there was nothing. That was not true." It stands on the list while the deed stands, above everything else, is held like an answer, and is gone afterwards
+  stood?: true; // (of one that turns) they were stood by, all the same
+  gives?: QuestGift; // (of one that turns) and this is had for it: what was withheld when the thing they waited for was kept
+}
+
+/** One of the answers to what they have asked. */
+export interface Reply extends Cond {
+  id: string; // within the question
+  say: string; // the investigator's words
+  then: readonly string[]; // what they say, or what is seen of them (data/speech.ts `seen`)
+  page?: HandedPage;
+  deed?: string; // it is a deed of the Tall Man's path (data/deeds.ts)
+  turn?: string; // it turns one done before
+  closes?: string; // the open stage of this quest, a word with them, is closed by it as by the word it waited for, and pays its gift: the thing they asked for is handed over
+  passes?: string; // that stage is over without its gift: they were told that there is nothing to wait for, and the quest goes on
+  keeps?: string; // a key kept with it (data/outsideKeys.ts), beside its own
+  stood?: true; // they were stood by
+  gives?: QuestGift; // and this is had for it
+  costs?: { echoes?: number; laudanum?: number; doses?: number; mind?: number }; // or given
+  starts?: string; // it begins this quest
+  step?: 1 | 2 | 3; // one of the three steps of the path: the tall man's alone
+}
+
+/** Something they ask of the investigator. It stays open until it is answered: leaving is no answer. */
+export interface Question extends Cond {
+  id: string; // within this person
+  asks: readonly string[]; // said after their topic's own lines (empty where the topic itself ends in the question)
+  leave?: string; // the words of the leaving row while it stands open (else "I would rather not say.")
+  replies: readonly Reply[]; // two or three
+}
+
+/**
+ * Something they say of their own accord, once, before what is on their mind: what they have noticed about the investigator, what they have heard
+ * of his doings, what came of an answer he gave; or, with `token`, the giving of a thing of theirs to whoever stood by them. One at a meeting,
+ * the first that holds and has not been said; and never of something that was done at the same meeting.
+ */
+export interface Remark extends Cond {
+  id: string; // within this person
+  lines: readonly string[];
+  page?: HandedPage;
+  token?: true; // they hand over the one thing they give (docs/OUTSIDENESS.md 8: the salve, the bell, the chalk, the watch, the stub, the whistle); whoever is given it has stood by them
+}
+
+/** All that can be asked of one person, all they may ask, and what they say otherwise than they always have (their topics: data/npcs.ts, npcsFar.ts, shutIns.ts, placePeople/). */
+export interface Asks {
+  inquiries: readonly Inquiry[];
+  questions: readonly Question[];
+  remarks?: readonly Remark[];
+  instead?: readonly Topic[]; // topics that go before their own while they hold: what is on their mind once something has been decided that their own words do not know of. Each says whatever a player still needs from the topic it takes the place of
+}

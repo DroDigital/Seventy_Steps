@@ -427,7 +427,7 @@ const SETTINGS = `
 [data-menu] .bind-tools .fine{flex:1 1 170px;text-align:right;line-height:1.3}`;
 
 /** Under reduced motion nothing turns or glides: the game's own switch (ui/menuFx.ts says it on the page), or the system's until that is read. */
-const QUIET = `.sanctuary-astrolabe .astro-spin,X .sanctuary-astrolabe .astro-spin-rev,X button .new-dot::before{animation:none}X button,X button::before,X .glide,X .seg i::after{transition:none}`;
+const QUIET = `.sanctuary-astrolabe .astro-spin,X .sanctuary-astrolabe .astro-spin-rev,X button .new-dot::before{animation:none}X button,X button::before,X .glide,X .seg i::after{transition:none}X .sayings.come .say,X .talk-sheet:not(.still){animation:say-fade .3s ease-out backwards}X .say .mine::after{-webkit-mask:none;mask:none;opacity:var(--ink)}`; // (an answer held is not inked in: it only grows brighter)
 const STILL = [
   QUIET.replace(/X |^/g, '[data-motion=still] [data-menu] '),
   `@media (prefers-reduced-motion:reduce){${QUIET.replace(/X |^/g, 'html:not([data-motion=full]) [data-menu] ')}}`,
@@ -535,6 +535,57 @@ const TALK = `
 [data-menu] .page-text p:last-child{margin-bottom:0}
 [data-menu] .page-text.initial p:first-child::first-letter{float:left;font:400 3.1em/.8 ${DISPLAY};color:${BRASS};padding:.1em .15em 0 0}`;
 
+/** The violet the ink of an answer runs in: the haunt's, as bright as print has to be. */
+const WET = '#d6c6ff';
+/** The grain of a sheet of paper, drawn by the browser itself. */
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .5' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .08 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='220' height='160' filter='url(%23g)'/%3E%3C/svg%3E")`;
+/**
+ * What the investigator can say, below what was said to him, and what nobody speaks (2026-12-28; ui/replies.ts, ui/dialogue.ts): his own words are
+ * slanted, in the type of the world's print. An answer that is held is inked in from the left (`--ink`, 0 to 1), and draws back when it is let go;
+ * a sheet held up is a leaf of dim paper with a hand's writing on it. `--fit` sets a talk smaller where it would not fit its window.
+ */
+const SAYS = `
+@property --ink{syntax:'<number>';inherits:true;initial-value:0}
+@keyframes say-in{from{opacity:0;filter:blur(3px);letter-spacing:.045em}}
+@keyframes say-fade{from{opacity:0}}
+@keyframes sheet-up{from{opacity:0;transform:translateY(16px) rotate(-3.4deg)}}
+[data-menu]:has(>.sayings){bottom:7%!important}
+[data-menu]:has(>.sayings)>.talk-line{min-height:0}
+[data-menu] .talk-shade.near{inset:-34px 170px -64px -230px}
+[data-menu] .talk-name.mute,[data-menu] .talk-title.mute{opacity:.68}
+[data-menu] .talk-line.seen{font-family:${PERIOD};font-style:italic;line-height:1.5;color:#e2d9c6}
+[data-menu] .sayings{position:relative;margin:12px -8px 0;font-size:calc(1em * var(--fit,1))}
+[data-menu] .sayings>.glide{background:radial-gradient(ellipse 46% 50% at 20% 50%,${ACCENT}4d,${ACCENT}24 50%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
+[data-menu] .say{position:relative;z-index:1;display:flex;align-items:baseline;padding:4px 14px 5px 4px;outline:none;font:italic 400 1em/1.36 ${PERIOD};color:#c3bbac;text-shadow:0 0 9px #000,0 0 3px #000,0 1px 2px #000;transition:color .16s ease;--ink:0}
+[data-menu] .sayings.come .say{animation:say-in .62s ease-out calc(var(--k)*75ms + 90ms) backwards}
+[data-menu] .say.asked{color:#9c9486}
+[data-menu] .say.on{color:${BRIGHT}}
+[data-menu] .say.on.asked{color:#d6cebf}
+[data-menu] .say .by{flex:none;display:flex;align-items:baseline;justify-content:center;width:28px;margin-right:10px;font-style:normal}
+[data-menu] .say .by i{font:400 13px/1 ${SERIF};font-variant-numeric:lining-nums tabular-nums;color:#999183}
+[data-menu] .say .by kbd{display:none;min-width:24px;height:23px;padding:0 6px 1px;font-size:13px}
+[data-menu] .say.on .by kbd{display:inline-flex}
+[data-menu] .say.on .by i{display:none}
+[data-menu] .say .mine{position:relative;min-width:0;text-wrap:pretty}
+[data-menu] .say .mine::after{content:attr(data-say);position:absolute;inset:0;color:${WET};text-shadow:0 0 14px ${ACCENT},0 0 3px #000;-webkit-mask:linear-gradient(90deg,#000 calc(var(--ink)*118% - 18%),transparent calc(var(--ink)*118%)) -20px -8px/calc(100% + 40px) calc(100% + 16px) no-repeat;mask:linear-gradient(90deg,#000 calc(var(--ink)*118% - 18%),transparent calc(var(--ink)*118%)) -20px -8px/calc(100% + 40px) calc(100% + 16px) no-repeat;mask-clip:no-clip;pointer-events:none;text-wrap:pretty}
+[data-menu] .say:not(.runs){transition:color .16s ease,--ink .42s cubic-bezier(.3,.1,.3,1)}
+[data-menu] .say .tapped{flex:none;margin-left:14px;font-size:max(13px,.78em);letter-spacing:.3px;color:${LILAC};visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s .3s}
+[data-menu] .say.told .tapped{visibility:visible;opacity:1;transition:opacity .1s ease}
+[data-menu] .say .tapped b{font-weight:400}
+[data-menu] .say .tapped .more,[data-menu] .say.again .tapped .once{display:none}
+[data-menu] .say.again .tapped .more{display:inline}
+[data-menu] .talk-note{margin-top:4px;line-height:1.2;color:${BRASS};text-shadow:0 1px 3px #000,0 0 9px #000;animation:say-fade 1.5s ease-out .45s backwards}
+[data-menu] .talk-note.still{animation:none}
+[data-menu] .talk-sheet{width:fit-content;max-width:100%;margin:14px 0 4px;transform:rotate(-1.1deg);transform-origin:20% 60%;filter:drop-shadow(0 1px 1px #000a) drop-shadow(0 9px 18px #000b);animation:sheet-up .52s cubic-bezier(.16,.84,.3,1) backwards}
+[data-menu] .talk-sheet.still{animation:none}
+[data-menu] .talk-sheet .written{box-sizing:border-box;width:fit-content;max-width:min(600px,100%);margin:0;padding:15px 30px 17px 26px;line-height:1.24;text-wrap:balance;color:#211b22;background:${GRAIN},linear-gradient(96deg,#0000 49.6%,#3b2f2226 50%,#fff2 50.3%,#0000 51%),radial-gradient(ellipse at 38% 30%,#c6b896,#ab9c7b 62%,#8a7c60);box-shadow:inset 0 0 24px #5a462b70;clip-path:polygon(0 1px,9% 0,21% 1.5px,38% .5px,52% 1.5px,69% 0,84% 1px,calc(100% - 1px) .5px,100% 22%,calc(100% - 1.5px) 47%,calc(100% - .5px) 71%,calc(100% - 2px) calc(100% - 1px),87% 100%,71% calc(100% - 1.5px),55% 100%,36% calc(100% - 1px),18% 100%,1.5px calc(100% - 1.5px),0 78%,1.5px 51%,.5px 24%)}
+[data-menu] .talk-sheet u{text-decoration:underline;text-decoration-thickness:.075em;text-underline-offset:.14em;text-decoration-skip-ink:none}
+[data-menu] .page-text.by-hand{line-height:1.32}
+[data-menu] .leaf.by-hand{line-height:1.34}
+[data-menu] .leaf.by-hand p:first-child::first-letter{float:none;font:inherit;color:inherit;padding:0}
+[data-menu][data-brief=line]>.talk-line{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+[data-menu][data-brief=line]>.talk-title,[data-menu][data-brief=bare]>:is(.talk-title,.talk-line,.talk-sheet,.talk-note){display:none}`;
+
 /** The developer console (ui/developerConsole.ts). */
 const CONSOLE = `
 [data-menu] .command{box-sizing:border-box;width:100%;margin-top:14px;padding:10px 14px;border:0;outline:none;color:${BRIGHT};caret-color:${LILAC};font:16px ui-monospace,Consolas,Menlo,monospace;background:linear-gradient(90deg,${LILAC}88,transparent) 0 100%/100% 1px no-repeat,linear-gradient(90deg,${ACCENT}26,transparent 80%)}
@@ -560,4 +611,4 @@ const NARROW = `
 [data-menu] .emblem{font-size:44px}[data-menu] .closing{margin-top:8px;font-size:17px;line-height:1.6}[data-menu] .closing div{margin-bottom:8px}[data-menu] .go-on{margin-top:8px}[data-menu] .reckoning{margin-top:10px;gap:22px}[data-menu] .run .emblem{display:none}[data-menu] .run .facts{margin-top:0;gap:5px 18px;font-size:15px}[data-menu] .next .head{display:none}[data-menu] .next button{padding:2px 2px 3px 34px;font-size:16.5px}[data-menu] .next .sub{font-size:13.5px;line-height:1.3}[data-menu] .asked{margin:2px auto 5px;gap:4px}[data-menu] .asked .prose{font-size:14.5px;line-height:1.32}[data-menu] .asked+.pause{flex-direction:row;justify-content:center;gap:8px}[data-menu] .asked+.pause button{min-width:0;padding:6px 40px}[data-menu] .asked+.pause button::before{left:18px}[data-menu] .asked+.pause button::after{right:18px}[data-menu] .anew{padding:2px 4px}[data-menu] .anew .pause button{min-width:0;padding-left:44px;padding-right:44px}[data-menu] .anew .pause button::before{left:18px}[data-menu] .anew .pause button::after{right:18px}[data-menu] .anew .prose{padding-bottom:5px;line-height:1.38}[data-menu] .page-kind{display:none}[data-menu] .page-name{margin:0 0 6px;font-size:23px}[data-menu] .page-text{font-size:15.5px;line-height:1.42}[data-menu]>button.act{margin-top:8px}}
 ${STILL.join('\n')}`;
 
-export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, CONSOLE, NARROW].join('');
+export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, SAYS, CONSOLE, NARROW].join('');

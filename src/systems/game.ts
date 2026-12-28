@@ -70,6 +70,9 @@ import { dungeonTrapSystem } from './dungeonTraps';
 import { questSystem, startQuest } from './quests';
 import { registerHunts } from './hunts';
 import { npcLife } from './npcLife';
+import { claimSystem } from './claim';
+import { influenceSystem } from './influence';
+import { tallManSystem } from './tallMan';
 import { emptyInput } from '../core/input';
 import { candleSystem } from './candles';
 import { fogBlockSystem, fogPassSystem } from './fogGates';
@@ -279,12 +282,14 @@ export function stepGame(g: Game, input: InputFrame): void {
   knockSystem(g, input); // the last of the way to a lit door, the raps, and the voice behind it (2026-12-28)
   npcSystem(g, dt);
   npcLife(g, dt);
+  tallManSystem(g); // the tall man: where he stands now, and when he is gone (2026-12-28)
   actionSystem(g);
   companionActs(g);
   peaceSystem(g, input); // round 88: an arrival's peace ends on their own blow or the seconds after they rise, before the foes' turn
   brainSystem(g);
   wanderSystem(g);
   hookSystem(g);
+  claimSystem(g); // the thing in the night sky: when its hour has come (2026-12-28)
   movementSystem(g, dt);
   fallSystem(g);
   fogBlockSystem(g);
@@ -323,6 +328,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   tallySystem(g);
   roomWordsSystem(g);
   overheardSystem(g);
+  influenceSystem(g); // what it has left in the mind: the voice, and what is a little wrong (2026-12-28)
   sealSystem(g);
   hallucinationSystem(g);
   coopSystem(g); // the companion struck down, raised, bled out, back; aboard; never left behind (coopLife.ts)

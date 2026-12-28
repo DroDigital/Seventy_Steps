@@ -7,7 +7,8 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { describe, expect, it } from 'vitest';
 import { clipOf } from '../src/data/speech';
 import { CAST } from '../src/data/speechCast';
-import { bossLines, demoLines, npcLines, speechLines } from '../src/data/speechLines';
+import { UNHEARD } from '../src/data/asks/unheard';
+import { askLines, bossLines, demoLines, npcLines, speechLines } from '../src/data/speechLines';
 
 const env = (globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}; // (the tests carry no Node typings)
 const DIR = 'public/voice';
@@ -35,6 +36,16 @@ describe('the recordings (public/voice)', () => {
 
   it('include every authored NPC line, the demo\'s own too, so a missing take cannot silently become a caption', () => {
     for (const line of [...npcLines(), ...demoLines()]) expect(listed, `${line.speaker}: ${line.text}`).toContain(clipOf(line.speaker, line.text));
+  });
+
+  it('include every answer to what is asked, but of those who still wait for theirs (data/asks/unheard.ts), and nobody waits who has them all', () => {
+    const waits = new Set<string>();
+    for (const line of askLines()) {
+      if (listed.includes(clipOf(line.speaker, line.text))) continue;
+      waits.add(line.speaker.slice(4));
+      expect(UNHEARD, `${line.speaker}: ${line.text}`).toContain(line.speaker.slice(4));
+    }
+    expect([...waits].sort()).toEqual([...UNHEARD].sort());
   });
 
   it('are audio files of a length worth hearing', () => {

@@ -2,6 +2,7 @@
 
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
+import type { HandedPage, Stage } from '../data/asks/types';
 import type { LootId } from '../data/foeLoot';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
@@ -118,7 +119,7 @@ export interface GameEvents {
   Clouded: { at: V3; by: Entity; kind: 'toxic' | 'dream'; look?: CloudLook }; // a bank of air rises (round 70)
   Swept: { by: Entity }; // a sweeping beam begins its sweep
   Explored: { region: string }; // more of a region seen (exploration.ts)
-  Talked: { npc: string; name: string; title: string; lines: readonly string[]; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow
+  Talked: { npc: string; name: string; title: string; lines: readonly string[]; page?: HandedPage; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow
   RumorRead: { npc: string; boss: string }; // a written rumour was shown after a completed conversation (omens.ts)
   Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
   BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
@@ -129,6 +130,24 @@ export interface GameEvents {
   Trade: { shop: string; name: string }; // a merchant's wares are shown (ui/shopMenu.ts; round 12)
   QuestChanged: { id: string; title: string; stage: number; done: boolean }; // a quest begun, moved on or done (quests.ts)
   Hunted: { quest: string; n: number; of: number }; // one more of those a quest's hunt asks has fallen (hunts.ts; 2026-12-27)
+  Answered: { who: string; id: string; kind: 'ask' | 'reply'; deed?: string }; // the investigator has asked or answered something (answers.ts; 2026-12-28): `question.reply`, or the inquiry
+  Deed: { id: string; weight: number; stage: Stage; before: Stage }; // a deed of the Tall Man's path (outsideness.ts), and the stage after it and before
+  Turned: { id: string; stage: Stage; before: Stage }; // ...turned
+  Signed: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // one of its three steps taken
+  Unsigned: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // ...undone
+  StoodBy: { who: string }; // somebody was stood by
+  Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
+  Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
+  Whispered: { id: string; text: string; where: 'low' | 'margin' }; // a line of the voice (influence.ts)
+  SeenThrough: { id: string }; // something that was a little wrong, looked at again
+  TallMan: { here: boolean; at?: V3; why?: string }; // the tall man stands somewhere, or is gone (tallMan.ts)
+  Courtesy: { realm: string; taken: boolean }; // what he offers when a land's first horror has fallen
+  Bargained: { stone: string; at: V3 }; // something laid on a white stone (bargains.ts)
+  Lashed: { act: string; at: V3; target: Entity | null }; // a limb of the investigator's goes out (outsideActs.ts)
+  LashRefused: { why: 'mount' | 'breath' | 'none' }; // ...or cannot
+  Laid: { thing: string; spot: string; at: V3 }; // a thing carried for somebody set down (quests' goal `lay`)
+  Visited: { quest: string; spot: string; seen?: string }; // a spot a quest sends one to, stood at
+  TalkRefused: { npc: string; why: 'hunted' }; // somebody at a place does not speak while one is hunted
   Read: { name: string }; // a tome or a note picked up (documents.ts has its text)
   Companion: { entity: Entity; change: 'joined' | 'left' | 'downed' | 'raised' | 'bledOut' | 'returned' }; // local co-op (coop.ts): a companion called, gone, struck down, raised by the host, bled out, or back beside them
 }

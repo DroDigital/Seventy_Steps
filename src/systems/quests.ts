@@ -5,18 +5,25 @@
  * investigator speaks with someone, a boss slain, an Elder Sign found, a page read, the waking world's seals
  * broken or the dream's ending told every half second — and the last stage's pays its reward. 2026-12-27: a hunt is counted as its
  * creatures fall (hunts.ts), a thing asked for is taken up where it lies (insight.ts), and a chain goes on as each of its links is
- * done: the next begins, and the map leads to the nearest of them that stands open. Pure: no Three.js.
+ * done: the next begins, and the map leads to the nearest of them that stands open. 2026-12-28: those who wait at the places of interest
+ * (data/placePeople/) have a quest each, whose first stage is the word with them: whoever sends one begins it, whoever finds them first begins
+ * it there, and nobody is sent back to somebody they have spoken with. Its later stages wait for an answer (answers.ts), for a thing to be set
+ * down (laying.ts) or for spots to be stood at, which are looked at here every half second (visits.ts). Pure: no Three.js.
  */
 
 import { stepKey } from '../data/discoveries';
 import { errandName } from '../data/errands';
+import { laidKey, replyKey, visitKey } from '../data/outsideKeys';
+import { isPlaceFolk, PLACE_QUESTS } from '../data/placePeople';
 import { QUESTS, type Goal, type QuestDef, type QuestStage } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
+import { openQuestion } from './answers';
 import type { Game } from './components';
 import { DEMO } from './demo';
 import { huntCount } from './hunts';
 import { give } from './questGifts';
 import { sealsBroken } from './sealCount';
+import { visitSystem } from './visits';
 
 export const UNSTARTED = -1;
 
@@ -67,7 +74,7 @@ function advance(g: Game, id: string, to = stageOf(g, id) + 1, paid = true): voi
   g.events.emit('QuestChanged', { id, title: q.title, stage: to, done });
   if (!done) return;
   beginNext(g, id);
-  if (followed) ow.tracked = firstOpen(g, id); // (2026-12-27: whoever followed one link of a chain is led on along it)
+  if (followed) ow.tracked = firstOpen(g, id) ?? (Object.hasOwn(PLACE_QUESTS, id) ? doorOpen(g) : null); // (2026-12-27: whoever followed one link of a chain is led on along it; and whoever turned aside from it to somebody at a place, back to it)
 }
 
 /** Whether the world has already seen to all that `id` was for before anyone asked it: every horror it names is down. */
@@ -100,19 +107,44 @@ function firstOpen(g: Game, id: string): string | null {
   return k ?? null;
 }
 
-/** With nothing else followed, the map leads to what has just been asked (2026-12-27, asked for: "clear direction"): what was asked last is what one goes to do. */
+/** The first favour of the people behind the lit doors that is under way. */
+const doorOpen = (g: Game): string | null => SHUT_INS.find((s) => canTrack(g, s.quest))?.quest ?? null;
+
+/** Whether what is followed is only a door that the chain has led on to by itself, and nobody behind it has been spoken with yet: no choice of the player's is lost with it. */
+function unasked(g: Game): boolean {
+  const ow = g.overworld!;
+  const door = SHUT_INS.find((s) => s.quest === ow.tracked);
+  return !!door && stageOf(g, door.quest) === 0 && !ow.met.has(door.id);
+}
+
+/**
+ * With nothing else followed, the map leads to what has just been asked (2026-12-27, asked for: "clear direction"): what was asked last is what one
+ * goes to do. Somebody at a place (2026-12-28) is asked after, or come upon, of one's own will, which goes before a door the chain only points on to.
+ */
 function follow(g: Game, id: string): void {
-  if (g.overworld!.tracked === null && canTrack(g, id)) g.overworld!.tracked = id;
+  if (!canTrack(g, id)) return;
+  if (g.overworld!.tracked === null || (Object.hasOwn(PLACE_QUESTS, id) && unasked(g))) g.overworld!.tracked = id;
+}
+
+/**
+ * Whether the word with `npc` leaves the open stage of `id` as it is: they have asked something that the next stage waits for, and it is not
+ * answered yet. Whoever leaves the list without a word has settled nothing (2026-12-28), and their answer closes both.
+ */
+function owed(g: Game, id: string, npc: string): boolean {
+  const open = openQuestion(g, npc);
+  if (open?.replies.some((r) => r.closes === id || r.passes === id)) return true; // (or the word itself is what they ask for: `settled`)
+  const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
+  return next?.kind === 'answer' && next.npc === npc && open?.id === next.question;
 }
 
 /**
  * Someone has asked quest `id` of the investigator (npcs.ts): it begins, and if its first stage is a word with the same person, the word has
- * just been had.
+ * just been had. So has the word with somebody at a place who was spoken with before anybody sent one to them.
  */
 export function asked(g: Game, id: string, npc: string): void {
   if (!startQuest(g, id)) return;
   const first = QUESTS[id].stages[0]!.goal;
-  if (first.kind === 'talk' && first.npc === npc) advance(g, id);
+  if (first.kind === 'talk' && (first.npc === npc || (isPlaceFolk(first.npc) && g.overworld!.met.has(first.npc))) && !owed(g, id, first.npc)) advance(g, id);
   follow(g, id);
 }
 
@@ -160,7 +192,7 @@ function* openGoals(g: Game): Generator<[string, Goal]> {
 export function talked(g: Game, npc: string, leaves?: string): void {
   for (const [id, goal] of [...openGoals(g)]) {
     if (id === leaves) continue;
-    if (goal.kind === 'talk' && goal.npc === npc) {
+    if (goal.kind === 'talk' && goal.npc === npc && !owed(g, id, npc)) {
       const asking = stageOf(g, id) === 0 && !QUESTS[id].auto; // sent to them for it by the link before (what began by itself, nobody has asked)
       advance(g, id);
       if (asking) follow(g, id);
@@ -170,6 +202,35 @@ export function talked(g: Game, npc: string, leaves?: string): void {
       advance(g, id);
     }
   }
+}
+
+/** Whether anything told begins so (an answer to a question: whichever it was). */
+const toldOf = (told: ReadonlySet<string>, begins: string): boolean => [...told].some((k) => k.startsWith(begins));
+
+/** An answer was given to `npc` (answers.ts): the stages waiting for one close at once, so that what can be said next is asked of the quest as it stands. */
+export function answered(g: Game, npc: string): void {
+  for (const [id, goal] of [...openGoals(g)]) { // (a word that waited for this very answer: `owed`)
+    const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
+    if (goal.kind === 'talk' && goal.npc === npc && next?.kind === 'answer' && next.npc === npc && met(g, id, next)) advance(g, id);
+  }
+  for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'answer' && goal.npc === npc && met(g, id, goal)) advance(g, id);
+}
+
+/** An answer has settled the word with `npc` that the open stage of `id` waits for (answers.ts; data/asks/types.ts `Reply.closes`, `passes`): it closes and pays its gift, or is over without it (`paid` false). */
+export function settled(g: Game, id: string, npc: string, paid: boolean): void {
+  const goal = QUESTS[id]?.stages[stageOf(g, id)]?.goal;
+  if (goal?.kind === 'talk' && goal.npc === npc) advance(g, id, stageOf(g, id) + 1, paid);
+}
+
+/** A thing carried for somebody was set down, wherever it was (answers.ts, laying.ts): the stage that was waiting for it closes at once. */
+export function laid(g: Game, thing: string): void {
+  for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'lay' && goal.thing === thing && met(g, id, goal)) advance(g, id);
+}
+
+/** A spot of `id` was stood at, or what was to be done there was done (laying.ts): the last of them closes the stage at once. */
+export function visited(g: Game, id: string): void {
+  const goal = QUESTS[id]?.stages[stageOf(g, id)]?.goal;
+  if (goal?.kind === 'visit' && met(g, id, goal)) advance(g, id);
 }
 
 /** Whether a goal met by the world's state (not by a word with someone) is met now; `id`: the quest it is of, whose hunt is counted. */
@@ -182,10 +243,13 @@ function met(g: Game, id: string, goal: Goal): boolean {
   if (goal.kind === 'read') return ow.read.has(goal.doc);
   if (goal.kind === 'step') return ow.told.has(stepKey(goal.boss, goal.i));
   if (goal.kind === 'ending') return !!ow.ending;
+  if (goal.kind === 'answer') return toldOf(ow.told, replyKey(goal.npc, goal.question, ''));
+  if (goal.kind === 'visit') return goal.spots.every((s) => ow.told.has(visitKey(id, s.id)));
+  if (goal.kind === 'lay') return goal.at.some((l) => ow.told.has(laidKey(goal.thing, l.id)));
   return goal.kind === 'seals' && sealsBroken(g) >= goal.count;
 }
 
-/** Every half second: bosses slain, Elder Signs found and seals broken close the stages waiting on them, and quests that begin by themselves, or come next in a chain, begin. */
+/** Every half second: spots stood at, bosses slain, Elder Signs found and seals broken close the stages waiting on them, and quests that begin by themselves, or come next in a chain, begin. */
 export function questSystem(g: Game): void {
   if (!g.overworld || g.frame % 30 !== 0) return;
   // Repair journals saved by the patch that let a later page/rite skip an unfinished gate requirement.
@@ -198,6 +262,7 @@ export function questSystem(g: Game): void {
     g.events.emit('QuestChanged', { id, title: q.title, stage: first, done: false });
   }
   for (const [id, goal] of [...openGoals(g)]) {
+    if (goal.kind === 'visit') visitSystem(g, id, goal);
     if (met(g, id, goal)) advance(g, id);
     if (QUESTS[id].lenient) settle(g, id);
   }

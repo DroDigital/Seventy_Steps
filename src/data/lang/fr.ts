@@ -4,6 +4,7 @@ import type { Key } from './en';
 import { FR_KEEPSAKES } from './keepsakes/fr';
 import { FR_COOP } from './coop/fr';
 import { FR_LOOT } from './loot/fr';
+import { FR_OUTSIDE } from './outside/fr';
 import { FR_MENUS } from './menus/fr';
 import { FR_PAGES } from './pages/fr';
 import { FR_MAP } from './map/fr';
@@ -523,6 +524,7 @@ export const FR: Readonly<Record<Key, string>> = {
   ...FR_SCREENS, // the Elder Sign's screens (1.5.0)
   ...FR_MAP, // the map's words (1.5.0)
   ...FR_MENUS, // the words the menus gained when they were made anew (2026-12-23)
+  ...FR_OUTSIDE, // talks, the Tall Man's path, the people at the places (2026-12-28)
   ...FR_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...FR_COOP, // local co-op's words (2026-11-30)
   ...FR_LOOT, // what the foes leave (2026-12-28)

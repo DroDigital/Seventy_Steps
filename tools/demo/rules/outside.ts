@@ -1,0 +1,29 @@
+/**
+ * The demo's pruning of the Tall Man's path and of those who wait at the places of interest (2026-12-28; docs/OUTSIDENESS.md,
+ * docs/THOSE_WHO_WAIT.md, docs/DEMO_BUILD.md): see rules/index.ts.
+ *
+ * Whoever waits at a place has everything of theirs in one file: with them go their quest, their things, their deeds, what they say to
+ * themselves and what whoever sends one there says of them. What a kept person says of somebody or somewhere the demo has not is written
+ * under `__DEMO__` in their own file, and in their translations.
+ */
+
+import { KEEP } from '../../../src/data/demoContent.ts';
+import type { PruneRule } from '../prune.ts';
+import { kept } from './keep.ts';
+
+const [npcs, shutIns, waiting] = [kept('npcs'), kept('shutIns'), kept('placePeople')];
+/** Whoever can be spoken with in the demo: at their signs, behind their doors, at the places; and the tall man, whom it has too. */
+const speaks = (id: string): boolean => npcs(id) || shutIns(id) || waiting(id) || (KEEP.strangers as readonly string[]).includes(id);
+
+export const rules: readonly PruneRule[] = [
+  // (each of these three removes nothing while whoever stands in it is the demo's own: what is added for the other lands is cut from the day it is there)
+  { file: 'src/data/placePeople/index.ts', decl: 'PLACE_PEOPLE', shape: 'elements', by: 'name', keep: waiting, mustRemove: false },
+  { file: 'src/data/asks/index.ts', decl: 'ASKS', shape: 'properties', keep: speaks, mustRemove: false },
+  { file: 'src/data/lang/story/talks/index.ts', decl: 'TALKS', shape: 'properties', keep: speaks, mustRemove: false },
+  { file: 'src/ui/hands.ts', decl: 'OF', shape: 'properties', keep: speaks }, // in whose hand a sheet or a page is written
+  // the deeds that can be done in its two lands, and their lines in the other languages (those of the rest stand together: story/outside/deedsFar.ts)
+  { file: 'src/data/deeds.ts', decl: 'DEEDS', shape: 'properties', keep: kept('deeds') },
+  { file: 'src/data/lang/story/outside/index.ts', decl: 'OUTSIDE_LINES', shape: 'properties', keep: (part) => !part.endsWith('_far') },
+];
+
+export const rest: readonly string[] = [];

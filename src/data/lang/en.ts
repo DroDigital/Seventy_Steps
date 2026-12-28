@@ -8,6 +8,7 @@
 import { EN_KEEPSAKES } from './keepsakes/en';
 import { EN_COOP } from './coop/en';
 import { EN_LOOT } from './loot/en';
+import { EN_OUTSIDE } from './outside/en';
 import { EN_MENUS } from './menus/en';
 import { EN_PAGES } from './pages/en';
 import { EN_MAP } from './map/en';
@@ -543,6 +544,7 @@ export const EN = {
   ...EN_SCREENS, // the Elder Sign's screens (1.5.0)
   ...EN_MAP, // the map's words (1.5.0)
   ...EN_MENUS, // the words the menus gained when they were made anew (2026-12-23)
+  ...EN_OUTSIDE, // talks, the Tall Man's path, the people at the places (2026-12-28)
   ...EN_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...EN_COOP, // local co-op's words (2026-11-30)
   ...EN_LOOT, // what the foes leave (2026-12-28)

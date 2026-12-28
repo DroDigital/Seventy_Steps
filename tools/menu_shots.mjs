@@ -5,7 +5,7 @@
  *   node tools/menu_shots.mjs <out dir> [--url u] [--keep] [--size 1280x720] [--scale 1] [--world still.png] [--query "lang=de&ui=1.5&font=1&pad=1&new=1&flat=1"] [--reduced] [--check] [--jobs 4] [state ...]
  *
  * No states: every one (STATES below). `--world`: the picture behind the menus (a still of tools/scene_shots.mjs); black without one.
- * `--query`: the language, the size of the interface, the typeface (0 to 2), a controller in hand, `new=1` a journey just begun, its pages all but empty, and `flat=1` a computer that gives the menus no 3D.
+ * `--query`: the language, the size of the interface, of the captions (`captions=1.6`), the typeface (0 to 2), a controller in hand, `new=1` a journey just begun, its pages all but empty, and `flat=1` a computer that gives the menus no 3D.
  * The page is bundled once (a few seconds; `--url` uses a running dev server instead, `--keep` the last bundle) and served from here.
  * `--check` says of each page what runs over its box or is cut off by what holds it, what only a mouse can scroll to, what is under 13 px and what is hard to read (under 4.5:1, or 3:1 for large words); `--jobs` how many are taken side by side. Needs Playwright with a Chromium (PLAYWRIGHT_MODULE names another path to it).
  */
@@ -78,6 +78,22 @@ const STATES = {
   find_relic: async (l) => { l.g.events.emit('Found', { kind: 'relic', id: 'yellowSeal', from: 'Hastur', worn: true }); await l.wait(7000); l.finds.update(); await l.wait(900); },
   find_keepsake: async (l) => { l.g.events.emit('Found', { kind: 'keepsake', id: 'campBoots', from: "Lake's Camp" }); await l.wait(2600); l.finds.update(); await l.wait(900); },
   talk: async (l) => { l.talk('peaslee'); await l.wait(5200); },
+  // what the investigator can say (ui/replies.ts), to somebody made up for it: three questions, one asked before; what they have asked, with two answers and with three; the longest words there may be
+  says_three_asks: async (l) => { l.lampSays({ inquiries: [0, 1, 2].map((k) => l.inquiry(k)) }); await l.toList(); },
+  says_asked: async (l) => { l.lampSays({ inquiries: [0, 1, 2].map((k) => l.inquiry(k)) }); await l.toList(); await l.tap('ArrowUp'); await l.tap('KeyE'); await l.toList(); await l.tap('ArrowUp'); },
+  says_two_answers: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies.slice(0, 2))] }); await l.toList(); await l.tap('ArrowUp'); },
+  says_three_answers: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); },
+  says_longest: async (l) => { l.lampSays({ questions: [l.question(l.lamp.longest, { asks: [l.lamp.long], leave: l.lamp.ask })] }); await l.toList(); await l.tap('Digit2'); },
+  says_held: async (l) => { l.lampSays({ questions: [l.question(l.lamp.longest)] }); await l.toList(); await l.tap('Digit2'); await l.hold('KeyE', 280); }, // the ink half way
+  says_tapped: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit3'); await l.tap('KeyE'); }, // only tapped: "hold"
+  says_trader: async (l) => { l.lampSays({ inquiries: [l.inquiry(1)] }, { shop: 'morgan' }); await l.toList(); },
+  says_written: async (l) => { for (const k of l.g.overworld.told) if (k.startsWith('reply:')) l.g.overworld.told.delete(k); l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); await l.tap('KeyE', 900); await l.allSaid(); }, // the first answer that is remembered
+  says_line: async (l) => { l.lampSays({ inquiries: [l.inquiry(0)] }, { lines: [l.lamp.long, l.lamp.lines[0]] }); await l.allSaid(); }, // the longest line, with its key
+  seen: async (l) => { l.lampSays({}, { lines: [l.seen(l.lamp.seen), l.lamp.lines[0]] }); await l.allSaid(); }, // what the investigator sees
+  sheet: async (l) => { l.lampSays({}, { lines: [l.sheet(l.lamp.sheet), l.lamp.lines[0]] }); await l.wait(1600); }, // a sheet held up
+  sheet_says: async (l) => { l.lampSays({ inquiries: [0, 1, 2].map((k) => l.inquiry(k)) }, { lines: [l.sheet(l.lamp.sheet)] }); await l.toList(); },
+  handed: async (l) => { const h = l.HANDED.find((x) => x.who === 'ed'); l.lampSays({}, { npc: 'ed', name: 'Ed', title: l.story('Who Left in January'), lines: [l.sheet(l.lamp.sheet)], page: h.page }); await l.wait(300); await l.tap('KeyE'); await l.wait(1900); }, // a page handed over
+  journal_handed: async (l) => { l.g.overworld.told.add(l.HANDED.find((x) => x.who === 'ed').key); await l.paused(); await l.click(2, 700); await l.tab(2, 700); await l.painted(); }, // and among the papers read
   rumour: async (l) => { l.g.events.emit('Talked', { npc: 'zadok', name: 'Zadok Allen', title: 'Of Innsmouth, ninety-six years old', lines: ['Never was nobody like Cap’n Obed.'], rumor: { boss: 'father_dagon', text: 'They come up at the dark o’ the moon, out by the reef. Two of them, and they never both strike at once. Watch the one that is still.' } }); await l.wait(500); await l.click(0, 1600); },
   note: async (l) => { l.g.events.emit('Read', { name: Object.keys(l.DOCUMENTS).find((n) => l.DOCUMENTS[n].kind === 'note') }); await l.wait(1900); },
   tome: async (l) => { l.g.events.emit('Read', { name: 'Necronomicon' }); await l.wait(2600); },
@@ -135,7 +151,7 @@ const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const { chromium } = pw.chromium ? pw : pw.default;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
 /** The screens that cannot be left by a key, and what is another journey's: each is taken on a page of its own. */
-const ALONE = /^(find_|title|settings_title|sign_full|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
+const ALONE = /^(says_held|find_|title|settings_title|sign_full|ending|demo_end|crash|intro|pause_arena|console|run_card|curios|people)/;
 const left = [...names].sort((a, b) => Number(ALONE.test(b)) - Number(ALONE.test(a)));
 let bad = 0;
 /** One page of the lab, taking the states that are left one after another. */
@@ -192,8 +208,9 @@ function overruns() {
     const [r, g, b, a] = dot.getImageData(0, 0, 1, 1).data;
     let share = a / 255;
     for (let e = n; e; e = e.parentElement) share *= Number(getComputedStyle(e).opacity);
-    const lit = light([r, g, b].map((v, i) => v * share + ground[i] * (1 - share)));
-    return (lit + 0.05) / (light(ground) + 0.05);
+    const under = n.closest('.talk-sheet') ? [171, 156, 123] : ground; // (but for a sheet held up: dark on its paper)
+    const [lit, dark] = [light([r, g, b].map((v, i) => v * share + under[i] * (1 - share))), light(under)];
+    return (Math.max(lit, dark) + 0.05) / (Math.min(lit, dark) + 0.05);
   };
   /** What of an element's own words lies past the edge of what holds them, where no scrolling brings it back. */
   const cutOff = (n) => {
@@ -219,6 +236,7 @@ function overruns() {
   for (const n of panel.querySelectorAll('*')) {
     if (n.closest('svg, canvas') || !n.getClientRects().length) continue;
     const style = getComputedStyle(n);
+    if (style.visibility === 'hidden') continue; // (there, and not to be seen)
     const what = `${n.tagName.toLowerCase()}${n.className ? `.${String(n.className).replace(/\s+/g, '.')}` : ''} "${(n.textContent ?? '').trim().slice(0, 40)}"`;
     if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 && style.display !== 'inline' && !['auto', 'scroll'].includes(style.overflowX) && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) said.push(`words wider than their box by ${n.scrollWidth - n.clientWidth}: ${what}`);
     if (['auto', 'scroll'].includes(style.overflowY) && n.scrollHeight > n.clientHeight + 4 && !reached(n)) said.push(`${n.scrollHeight - n.clientHeight} px of it are out of sight, and no key brings them back: ${what}`);

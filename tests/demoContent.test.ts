@@ -4,6 +4,8 @@
  * cut nothing for it, silently. The demo's own tests (tests/demo) hold the pruned build to the same data.
  */
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ALL_REALMS, ALL_WEAPONS } from '../tools/demo/rules/keep.ts';
 import { KEEP } from '../src/data/demoContent.ts';
@@ -17,6 +19,9 @@ import { MODEL_INFO } from '../src/data/models/index.ts';
 import { NPCS } from '../src/data/npcs.ts';
 import { SHUT_INS } from '../src/data/shutIns.ts';
 import { ERRANDS } from '../src/data/errands.ts';
+import { DEEDS } from '../src/data/deeds.ts';
+import { PLACE_PEOPLE } from '../src/data/placePeople/index.ts';
+import { everybody } from '../src/data/placeFolk.ts';
 import { POIS } from '../src/data/pois.ts';
 import { QUESTS } from '../src/data/quests.ts';
 import { REALM_TRACKS } from '../src/data/realmMusic.ts';
@@ -49,6 +54,7 @@ describe('the keep lists name what the full game has', () => {
   it('npcs', () => expect(missing(KEEP.npcs, NPCS.map((n) => n.id))).toEqual([]));
   it('those shut in', () => expect(missing(KEEP.shutIns, SHUT_INS.map((s) => s.id))).toEqual([]));
   it('things to fetch', () => expect(missing(KEEP.errands, Object.keys(ERRANDS))).toEqual([]));
+  it('deeds', () => expect(missing(KEEP.deeds, Object.keys(DEEDS))).toEqual([]));
   it('quests', () => expect(missing(KEEP.quests, Object.keys(QUESTS))).toEqual([]));
   it('points of interest', () => expect(missing(KEEP.pois, POIS.map((p) => p.id))).toEqual([]));
   it('wanderings', () => expect(missing(KEEP.wanderings, WANDERINGS.map((w) => w.id))).toEqual([]));
@@ -69,6 +75,32 @@ describe('the keep lists name what the full game has', () => {
     expect([...KEEP.errands]).toEqual(fetched);
     expect(missing(fetched.map((id) => ERRANDS[id].poi), KEEP.pois)).toEqual([]);
     expect(missing(KEEP.shutIns.map((id) => `npc:${id}`), KEEP.voices)).toEqual([]);
+  });
+
+  it('everyone who waits at a place within its realms, and all that is theirs', () => {
+    const near = PLACE_PEOPLE.filter((p) => (KEEP.regions as readonly string[]).includes(p.region));
+    expect([...KEEP.placePeople].sort()).toEqual(everybody(near).map(({ who }) => who.id).sort());
+    expect([...KEEP.placeQuests].sort()).toEqual(near.map((p) => p.quest).sort());
+    expect([...KEEP.placeThings].sort()).toEqual(near.flatMap((p) => Object.keys(p.things ?? {})).sort());
+    expect(missing(near.flatMap((p) => p.at.map((s) => s.poi)), KEEP.pois)).toEqual([]);
+    const known = [...KEEP.npcs, ...KEEP.shutIns] as string[];
+    expect(missing(near.flatMap((p) => p.leads.map((l) => l.by)), known), 'whoever sends one to them is in the demo').toEqual([]);
+  });
+
+  it('each of them stands in the list under a constant named as their id is, in capitals: the prune rule reads it there', () => {
+    const source = readFileSync(fileURLToPath(new URL('../src/data/placePeople/index.ts', import.meta.url)), 'utf8');
+    const named = /PLACE_PEOPLE[^=]*=\s*\[([^\]]*)\]/.exec(source)![1]!.replace(/\/\/.*$/gm, '').split(',').map((s) => s.trim()).filter(Boolean);
+    expect(named.map((n) => n.toLowerCase())).toEqual(PLACE_PEOPLE.map((p) => p.id));
+  });
+
+  it('the deeds of the path that can be done in its realms: every one of them, and of the rest none', () => {
+    const near = (id: string): boolean => {
+      const { about, realm } = DEEDS[id]!;
+      const people = [...KEEP.npcs, ...KEEP.shutIns, ...KEEP.placePeople] as string[];
+      return (!realm || (KEEP.regions as readonly string[]).includes(realm)) && (!about || people.includes(about));
+    };
+    const elsewhere = ['instrument', 'names']; // (it is carried from Providence; and the throne is not in the demo)
+    expect([...KEEP.deeds].sort()).toEqual(Object.keys(DEEDS).filter((id) => near(id) && !elsewhere.includes(id)).sort());
   });
 
   it('the realms and weapons the prune rules list are the data\'s', () => {

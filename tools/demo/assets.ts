@@ -117,7 +117,7 @@ export function sourceOf(root: string, file: string): string {
 /** Baked figure bodies present for this edition. The Trader always uses Morgan. */
 export function figureAssets(root: string, demo: boolean): string[] {
   const cast = JSON.parse(readFileSync(join(root, 'tools/people/sources.json'), 'utf8')).cast;
-  const ids = demo ? ['investigator', ...KEEP.npcs] : Object.keys(cast);
+  const ids = demo ? ['investigator', ...KEEP.npcs, ...KEEP.placePeople.filter((id) => Object.hasOwn(cast, id))] : Object.keys(cast); // (of those who wait at the places, whoever has a figure of their own)
   const missing = ids.filter(id => !existsSync(join(root, 'public/people', id + '.s7m')));
   if (missing.length) throw new Error('Missing character models in public/people for ' + missing.join(', '));
   return ids.sort();

@@ -17,7 +17,7 @@ const MOST = 96;
 const sprites = new Map<string, HTMLCanvasElement>();
 
 const keyOf = (kind: MarkKind, r: number, s: MarkState): string =>
-  `${kind}|${Math.round(r * 4)}|${s.lit ? 'l' : ''}${s.slain ? 's' : ''}${s.met ? 'm' : ''}${s.rumour ? 'r' : ''}${s.spent ? 'x' : ''}|${s.poi ?? ''}`;
+  `${kind}|${Math.round(r * 4)}|${s.lit ? 'l' : ''}${s.slain ? 's' : ''}${s.met ? 'm' : ''}${s.door ? 'd' : ''}${s.rumour ? 'r' : ''}${s.spent ? 'x' : ''}|${s.poi ?? ''}`;
 
 function sprite(kind: MarkKind, r: number, s: MarkState): HTMLCanvasElement | null {
   const key = keyOf(kind, r, s);

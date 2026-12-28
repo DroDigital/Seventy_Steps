@@ -29,7 +29,7 @@ import { linesOf, TRADERS } from '../src/data/npcs';
 import { FATES } from '../src/data/epilogues';
 import { OVERHEARD } from '../src/data/overheard';
 import { POIS } from '../src/data/pois';
-import { QUESTS } from '../src/data/quests';
+import { QUESTS, type Goal } from '../src/data/quests';
 import { RELICS, TEMPERS } from '../src/data/relics';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
@@ -37,6 +37,12 @@ import { RUMORS } from '../src/data/rumors';
 import { SPEAKERS } from '../src/data/speakers';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
+import { ASKS } from '../src/data/asks';
+import type { Asks } from '../src/data/asks/types';
+import { DEEDS } from '../src/data/deeds';
+import { KEEP } from '../src/data/demoContent';
+import { isPlaceFolk, PLACE_DEEDS, PLACE_PEOPLE, PLACE_QUESTS, PLACE_THINGS } from '../src/data/placePeople';
+import { shown, unmarked } from '../src/data/speech';
 import { PASSAGES } from '../src/systems/veil';
 import { placesOf } from '../src/world/namedPlaces';
 import { worldLayout } from '../src/world/placements';
@@ -47,25 +53,55 @@ export type StorySource = ReadonlyMap<string, readonly string[]>;
 
 const lines = (...all: (string | undefined | null | false)[]): string[] => all.filter((s): s is string => typeof s === 'string' && s.trim() !== '');
 
+/** Lines written as they are performed, or seen or written on a sheet: as they are shown. */
+const said = (ls: readonly string[]): string[] => ls.map((l) => shown(unmarked(l)));
+/** All that can be asked of somebody and all they say to it. */
+const asksText = (a: Asks | undefined): string[] =>
+  !a
+    ? []
+    : [
+        ...a.inquiries.flatMap((q) => [q.say, ...said(q.then), ...lines(q.page?.title, ...(q.page?.text ?? []))]),
+        ...a.questions.flatMap((q) => [...said(q.asks), ...lines(q.leave), ...q.replies.flatMap((r) => [r.say, ...said(r.then), ...lines(r.page?.title, ...(r.page?.text ?? []))])]),
+        ...[...(a.remarks ?? []), ...(a.instead ?? [])].flatMap((r) => [...said(r.lines), ...lines(r.page?.title, ...(r.page?.text ?? []))]),
+      ];
+/** What is shown where a quest's spot is stood at, or its thing set down. */
+const goalText = (goal: Goal): string[] => {
+  if (goal.kind === 'visit') return goal.spots.flatMap((x) => lines(x.press, x.seen));
+  if (goal.kind !== 'lay') return [];
+  return goal.at.flatMap((x) => (x.kind === 'with' ? [x.say, ...said(x.then)] : x.kind === 'door' ? lines(x.name, x.press, x.seen) : lines(x.press, x.seen)));
+};
+/** Every word of somebody who waits at a place (data/placePeople/): themselves, their quest and its spots, their things, and what whoever sends one there says. */
+const placeText = (p: (typeof PLACE_PEOPLE)[number]): string[] => [
+  ...lines(p.name, p.title, p.hail, p.greet, ...(p.placeSays ?? []).map((x) => x.line)),
+  ...said([...linesOf(p), ...p.mutters, ...p.leads.flatMap((l) => l.after.flatMap((t) => t.lines))]),
+  ...p.topics.flatMap((t) => lines(t.page?.title, ...(t.page?.text ?? []))),
+  ...asksText(p.asks),
+  ...asksText({ inquiries: p.leads.flatMap((l) => l.asks), questions: [] }),
+  ...lines(p.tale.title, p.tale.done, ...p.tale.stages.flatMap((s) => [s.note, ...goalText(s.goal)])),
+  ...Object.values(p.things ?? {}).flatMap((e) => lines(e.name, e.found)),
+  ...Object.values(p.deeds ?? {}).map((d) => d.line),
+  ...(p.company ?? []).flatMap((c) => [...lines(c.name, c.title, c.hail), ...said([...linesOf(c), ...(c.mutters ?? [])])]),
+];
+
 export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   intro: () => new Map([['intro', INTRO.flatMap((c) => lines(c.heading, introText(c)))]]),
   // the people met, at their signs and behind their doors: a name, a title, all they may say (the trader at the lamps is one man at every second sign: 'trader')
   people: () =>
     new Map([
-      ...SPEAKERS.map((n) => [n.id, [...new Set(lines(n.name, n.title, ...linesOf(n)))]] as const),
+      ...SPEAKERS.filter((n) => !isPlaceFolk(n.id)).map((n) => [n.id, [...new Set(lines(n.name, n.title, ...linesOf(n)))]] as const),
       ['trader', [...new Set(TRADERS.flatMap((n) => lines(n.name, n.title, ...linesOf(n))))]],
     ]),
   // what the people say of a horror's fall, by horror; what they mutter as one passes, by person; what became of them, by person
   rumors: () => new Map(Object.entries(RUMORS).map(([id, text]) => [id, lines(text)])),
-  overheard: () => new Map(Object.entries(OVERHEARD).map(([id, said]) => [id, lines(...said)])),
+  overheard: () => new Map(Object.entries(OVERHEARD).filter(([id]) => !isPlaceFolk(id)).map(([id, said]) => [id, lines(...said)])),
   fates: () =>
     new Map(Object.entries(FATES).map(([id, f]) => [id, lines(f.done, f.undone, ...Object.values(f.endings ?? {}), ...Object.values(f.undoneEndings ?? {}))])),
   // the quests: a title, each stage's line in the journal, the line once done. A horror's discovery (`discover_<horror>`) is left out:
   // round 69 switched the discoveries off (systems/discovery.ts), so none begins and none is shown (docs/LOCALIZATION.md)
   quests: () =>
-    new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_')).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done)])),
+    new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_') && !PLACE_QUESTS[id]).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done)])),
   // the things the side quests send one to fetch: a name, and what is seen of it as it is taken up
-  errands: () => new Map(Object.entries(ERRANDS).map(([id, e]) => [id, lines(e.name, e.found)])),
+  errands: () => new Map(Object.entries(ERRANDS).filter(([id]) => !PLACE_THINGS[id]).map(([id, e]) => [id, lines(e.name, e.found)])),
   // the tomes, notes and letters: a name and its paragraphs, by name (the pages of the horrors' courts and the Outer Dark among them)
   documents: () => new Map(Object.entries(DOCUMENTS).map(([name, doc]) => [name, lines(name, ...doc.text)])),
   // the places, by realm: its name, its lesser places' names (world/namedPlaces.ts), and its Elder Signs', gates' and dungeons' names
@@ -145,5 +181,18 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     const by = new Map<string, string[]>([['quotes', QUOTES.filter((q) => !q.includes('Cthulhu'))], ['cthulhu', QUOTES.filter((q) => q.includes('Cthulhu'))], ['descent', [DESCENT_LINE]]]);
     for (const l of LESSONS) (by.get(l.topic) ?? by.set(l.topic, []).get(l.topic)!).push(l.text);
     return new Map([...by].filter(([, l]) => l.length)); // (the demo has no quote that names Cthulhu)
+  },
+  // what can be asked of people and what they say to it (data/asks/), and every word of those who wait at the places (data/placePeople/), by person
+  talks: () =>
+    new Map([
+      ...Object.entries(ASKS).map(([id, a]) => [id, [...new Set(asksText(a))]] as [string, string[]]),
+      ...PLACE_PEOPLE.map((p) => [p.id, [...new Set(placeText(p))]] as [string, string[]]),
+    ]),
+  // the Tall Man's path (docs/OUTSIDENESS.md), by its parts: the book's lines, those of the free demo's deeds and those of the rest
+  outside: () => {
+    const near = new Set<string>(KEEP.deeds);
+    const book = (part: (id: string) => boolean): string[] => [...new Set(Object.entries(DEEDS).filter(([id]) => !PLACE_DEEDS[id] && part(id)).map(([, d]) => d.line))];
+    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))]];
+    return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of the second)
   },
 };

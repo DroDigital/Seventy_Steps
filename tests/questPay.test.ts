@@ -4,6 +4,7 @@
  * horror's standing), so a favour is worth the walk at any time of the journey, and never worth a whole realm's levels at once.
  */
 import { describe, expect, it } from 'vitest';
+import { PLACE_QUESTS, placePerson } from '../src/data/placePeople';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_IN_QUESTS } from '../src/data/questsShutIns';
 import { SPEAKERS } from '../src/data/speakers';
@@ -17,7 +18,7 @@ import { npcDef } from '../src/data/npcs';
 /** The realm a quest is asked in. */
 function asked(id: string): string {
   const who = SPEAKERS.find((n) => n.topics.some((t) => t.starts === id))!;
-  return shutIn(who.id)?.region ?? signPlace(npcDef(who.id)!.sign)!.region;
+  return shutIn(who.id)?.region ?? placePerson(who.id)?.region ?? signPlace(npcDef(who.id)!.sign)!.region;
 }
 
 describe('what the side quests pay', () => {
@@ -34,7 +35,7 @@ describe('what the side quests pay', () => {
   });
 
   it('the older side quests that end in a horror pay most of a level too, besides what they always gave (2026-12-28)', () => {
-    const older = Object.entries(QUESTS).filter(([id, q]) => !q.main && !(id in SHUT_IN_QUESTS) && !id.startsWith('discover_') && q.stages.some((s) => s.goal.kind === 'slay'));
+    const older = Object.entries(QUESTS).filter(([id, q]) => !q.main && !(id in SHUT_IN_QUESTS) && !(id in PLACE_QUESTS) && !id.startsWith('discover_') && q.stages.some((s) => s.goal.kind === 'slay'));
     expect(older.length).toBeGreaterThanOrEqual(8);
     for (const [id, q] of older) {
       const horrors = q.stages.flatMap((s) => (s.goal.kind === 'slay' ? [horrorStanding(s.goal.boss) ?? 0] : []));

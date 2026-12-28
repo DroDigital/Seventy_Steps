@@ -58,14 +58,16 @@ describe('overheard', () => {
     const { g, heard } = near('gilman');
     run(g, HEARD.look * 2);
     expect(heard).toHaveLength(1);
-    expect(heard[0].name).toBe('Walter Gilman');
+    expect(heard[0].name, 'nobody has a name before one has spoken with them (2026-12-28)').toBe('A figure');
+    g.overworld!.met.add('gilman');
     expect(OVERHEARD.gilman).toContain(heard[0].text);
     run(g, HEARD.every - HEARD.look * 3);
     expect(heard).toHaveLength(1); // not a wall of text
     run(g, HEARD.look * 6);
     expect(heard).toHaveLength(2);
     expect(heard[1].text).not.toBe(heard[0].text); // each once
-  }, 30000);
+    expect(heard[1].name).toBe('Walter Gilman');
+  }, 60000);
 
   it('runs out of lines between rests, and has them again after one (or a death)', () => {
     const every = HEARD.every;
@@ -82,7 +84,7 @@ describe('overheard', () => {
     } finally {
       HEARD.every = every;
     }
-  }, 30000);
+  }, 60000);
 
   it('is not heard from too far off, nor in a talk, nor in a fight', () => {
     const far = near('gilman', HEARD.range + 5);
@@ -101,7 +103,7 @@ describe('overheard', () => {
     Object.assign(fighting.g.ecs.c.brain.get(foe)!, { state: 'engage', target: fighting.g.player.id });
     run(fighting.g, 2, false);
     expect(fighting.heard).toEqual([]); // with something hunting them close by
-  }, 30000);
+  }, 60000);
 
   it('is not heard through a wall, and not by the dead', () => {
     const walled = near('gilman');

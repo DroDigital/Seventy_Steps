@@ -4,10 +4,11 @@
  * were set. Read-only on the simulation. (Taken out of actorViews.ts in round 116.)
  */
 
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import type { Post } from '../data/npcActs';
 import type { Game } from '../systems/components';
+import { poiSite } from '../world/poiSites';
 import type { Figure } from './figures';
 import type { Ground } from './gait';
 
@@ -34,4 +35,18 @@ export function placeAt(g: Game, f: Figure, actK: number, post: Post): void {
   fx.position.set((dx * c - dz * sn) / s.x, (g.world.ground(post.x, post.z) - f.root.position.y) / s.y, (dx * sn + dz * c) / s.z);
   fx.rotation.y = wrapAngle(post.yaw - yaw);
   fx.scale.set(1 / s.x, 1 / s.y, 1 / s.z);
+}
+
+/** Points of the world, and of the place of interest `poi` (metres out of its front, to its left, over the ground there), in the frame of a figure at `root` before its own scale: what an act made for one person alone is laid out by (render/personActs/). */
+export function pointOfPlace(g: Game, root: THREE.Object3D, poi?: string): { world(x: number, y: number, z: number): THREE.Vector3; place(out: number, left: number, up: number): THREE.Vector3 } {
+  const [s, c] = [Math.sin(root.rotation.y), Math.cos(root.rotation.y)];
+  const [p, k] = [root.position, root.scale];
+  const world = (x: number, y: number, z: number): THREE.Vector3 => {
+    const [dx, dz] = [x - p.x, z - p.z];
+    return new THREE.Vector3((dx * c - dz * s) / k.x, (y - p.y) / k.y, (dx * s + dz * c) / k.z);
+  };
+  const site = (poi && poiSite(poi)) || { x: p.x, z: p.z, yaw: root.rotation.y };
+  const [sin, cos] = [Math.sin(site.yaw), Math.cos(site.yaw)];
+  const floor = g.world.ground(site.x, site.z);
+  return { world, place: (out, left, up) => world(site.x + sin * out - cos * left, floor + up, site.z + cos * out + sin * left) };
 }

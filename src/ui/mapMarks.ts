@@ -2,25 +2,34 @@
  * What the map marks and how it reads (round 60: the map was a heap of small like marks, all drawn at once, and a key of glyphs
  * that were not the ones drawn). Each thing the investigator knows of in the realm on show becomes one `Mark`: its figure, where it
  * falls, what it is called and what may be done with it (the words a hover shows), and the name drawn beside it, if any. The
- * full map keeps to what its zoom can hold: the signs, gates, dungeons and horrors always, the people and the named places as it is
- * zoomed in, their names further in. The minimap shows all it has room for, and no names. No drawing here: the painter draws these,
- * and the screen picks among them. Pure: no DOM.
+ * full map keeps to what its zoom can hold: the signs, gates, dungeons and horrors always, the named places as it is zoomed in, their names
+ * further in. The minimap shows all it has room for, and no names. 2026-12-28: the people stand at every zoom, for they are somewhere to go,
+ * as the lit doors are; so do those who wait at the places of interest, beside the mark of their place, and wherever a thing one carries can
+ * be set down there is a mark with a name, so that the choice is seen to be one. No drawing here: the painter draws these, and the screen
+ * picks among them. Pure: no DOM.
  */
 
 import type { XZ } from '../core/geom';
 import { story, t } from '../core/i18n';
+import { ERRANDS } from '../data/errands';
 import { NPCS } from '../data/npcs';
+import { markedKey } from '../data/outsideKeys';
+import { PLACE_PEOPLE } from '../data/placePeople';
 import type { PoiKind } from '../data/pois';
+import { QUESTS } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { getEntity } from '../data/registry';
 import type { RegionDef } from '../data/regions';
 import type { Game } from '../systems/components';
 import { isExplored } from '../systems/exploration';
 import { gateGrade } from '../systems/gateWalk';
+import { calledNow } from '../systems/known';
+import { layPlaces } from '../systems/lead';
 import { markerDistance, markersHere, markersIn } from '../systems/marker';
 import { npcPlace, speakerPlace } from '../systems/npcs';
 import { poiMark } from '../systems/pois';
-import { DEMO } from '../systems/demo';
+import { canTrack } from '../systems/quests';
+import { DEMO, demoAllows } from '../systems/demo';
 import { grave, gravest, horrorGrade, landGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
@@ -52,7 +61,7 @@ export interface Mark {
 const SECRET_TITLE = (kind: PoiKind): string => t(`mark.${kind}`);
 
 /** Pixels a metre, divided by the UI's scale, from which each thing is drawn on the full map, and then named. */
-export const DETAIL = { people: 0.9, peopleNames: 1.8, places: 1.2, placeNames: 2.2, doorNames: 1.0 } as const;
+export const DETAIL = { peopleNames: 1.8, places: 1.2, placeNames: 2.2, doorNames: 1.0 } as const;
 
 const GATE_NAME = '#c3a4ee';
 const DOOR_NAME = '#b9b19c';
@@ -77,7 +86,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   const px = view.px ?? 1;
   const off = 2 * unit; // past the edge by more than any mark reaches, at whatever size it is drawn
   const near = (x: number, y: number): boolean => x > -off && y > -off && x < view.w + off && y < view.h + off;
-  const [under, middle, over]: [Mark[], Mark[], Mark[]] = [[], [], []];
+  const [under, middle, beside, over]: [Mark[], Mark[], Mark[], Mark[]] = [[], [], [], []]; // (`beside`: those who stand at a place of interest, whose own mark keeps its ground)
   const labels: Record<'signs' | 'regions' | 'doors' | 'people' | 'places', MapLabel[]> = { signs: [], regions: [], doors: [], people: [], places: [] };
   const add = (list: Mark[], m: Omit<Mark, 'r' | 'label' | 'badge' | 'place'> & Partial<Pick<Mark, 'badge' | 'place'>>, scale: number, label: MapLabel | null, row: keyof typeof labels): void => {
     const r = unit * scale;
@@ -124,15 +133,14 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
     }
   }
 
-  if (!full || detail >= DETAIL.people) {
-    for (const n of NPCS) { // the people met in the dream: a figure where they stand, named once met
-      const at = npcPlace(n);
-      if (!at || !inRealm.has(realmAt(at.x, at.z)?.id ?? '') || !isExplored(ow.explored, at.x, at.z)) continue;
-      const [x, y] = slid(n.id, screenX(view, at.x), screenY(view, at.z));
-      const met = ow.met.has(n.id);
-      add(under, { kind: 'person', x, y, state: { met }, title: met ? t('mark.met') : t('mark.figure'), name: met ? story(n.name) : '', note: met ? '' : t('mark.speak') }, 0.8,
-        full && met && detail >= DETAIL.peopleNames ? { text: story(n.name), x, y, size: 13 * k, color: DIM, gap: 0 } : null, 'people');
-    }
+  for (const n of NPCS) { // the people met in the dream: a figure where they stand, named once met (2026-12-28: at every zoom; below .9 they were gone, and they are somewhere to go as much as a lit door is)
+    const at = npcPlace(n);
+    if (!at || !inRealm.has(realmAt(at.x, at.z)?.id ?? '') || !isExplored(ow.explored, at.x, at.z)) continue;
+    const [x, y] = slid(n.id, screenX(view, at.x), screenY(view, at.z));
+    if (!near(x, y)) continue;
+    const met = ow.met.has(n.id);
+    add(under, { kind: 'person', x, y, state: { met }, title: met ? t('mark.met') : t('mark.figure'), name: met ? story(n.name) : '', note: met ? '' : t('mark.speak') }, 0.8,
+      full && met && detail >= DETAIL.peopleNames ? { text: story(n.name), x, y, size: 13 * k, color: DIM, gap: 0 } : null, 'people');
   }
 
   for (const s of SHUT_INS) { // those shut in (2026-12-27): their lit door, at every zoom, for it is somewhere to go
@@ -143,6 +151,32 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
     const met = ow.met.has(s.id);
     add(under, { kind: 'person', x, y, state: { met, door: true }, title: met ? t('mark.doorMet') : t('mark.door'), name: met ? story(s.name) : '', note: met ? '' : t('mark.doorNote') }, 0.9,
       full && met && detail >= DETAIL.peopleNames ? { text: story(s.name), x, y, size: 13 * k, color: DIM, gap: 0 } : null, 'people');
+  }
+
+  for (const p of PLACE_PEOPLE) { // those who wait at the places (2026-12-28): once their ground is walked, they are sent for, or somebody has marked the place
+    const at = inRealm.has(p.region) ? speakerPlace(p.id, g) : undefined; // (none: they are there no longer)
+    if (!at || !demoAllows(g, at)) continue;
+    const met = ow.met.has(p.id);
+    const sent = canTrack(g, p.quest) || p.at.some((s) => ow.told.has(markedKey(s.poi)));
+    if (!met && !sent && !isExplored(ow.explored, at.x, at.z)) continue;
+    const [x, y] = slid(p.id, screenX(view, at.x), screenY(view, at.z));
+    if (!near(x, y)) continue;
+    const called = calledNow(g, p.id)!;
+    add(beside, { kind: 'person', x, y, state: { met }, title: met ? t('mark.met') : t('mark.figure'), name: called, note: met ? '' : t('mark.speak') }, 0.8, // (as large as the fifteen are)
+      full && (met || sent) && detail >= DETAIL.peopleNames ? { text: called, x, y, size: 13 * k, color: DIM, gap: 0 } : null, 'people');
+  }
+
+  for (const [id, stage] of ow.quests) { // where the thing one carries can be set down: every place that will take it, named at every zoom (2026-12-28)
+    const goal = QUESTS[id]?.stages[stage]?.goal;
+    if (goal?.kind !== 'lay') continue;
+    for (const l of layPlaces(g, goal)) {
+      if (!inRealm.has(realmAt(l.at.x, l.at.z)?.id ?? '')) continue;
+      const [x, y] = [screenX(view, l.at.x), screenY(view, l.at.z)];
+      if (!near(x, y)) continue;
+      const followed = ow.tracked === id; // (the key is the followed quest's, as it is at the nearest of them: leadMark.ts)
+      add(over, { kind: followed ? 'lead' : 'place', x, y, state: {}, title: story(ERRANDS[goal.thing]?.name ?? ''), name: l.name, note: t('mark.layNote') }, 1,
+        full ? { text: l.name, x, y, size: 13 * k, color: followed ? BONE : DIM, gap: 0 } : null, 'people');
+    }
   }
 
   if (!full || detail >= DETAIL.places) {
@@ -156,7 +190,9 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
 
   for (const r of realm) { // the secrets of the land (round 61): a grey ? where ground near one is charted, its kind's figure once found
     for (const site of poiSitesOf(r.id)) {
-      const mark = poiMark(g, site);
+      const told = ow.told.has(markedKey(site.def.id)) && demoAllows(g, site); // (2026-12-28: somebody has said where it is, and what)
+      const seen = poiMark(g, site);
+      const mark = told && (seen === 'hidden' || seen === 'rumour') ? 'told' : seen;
       if (mark === 'hidden') continue;
       const [x, y] = slid(`poi:${site.def.id}`, screenX(view, site.x), screenY(view, site.z));
       if (!near(x, y)) continue;
@@ -184,7 +220,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
 
   if (full) {
     const anchors = [...middle.filter((m) => m.kind !== 'secret'), ...over];
-    const movable = [...under, ...middle.filter((m) => m.kind === 'secret')];
+    const movable = [...under, ...middle.filter((m) => m.kind === 'secret'), ...beside]; // (each gives way to those before it: a place keeps its ground, and whoever stands there is drawn next to it)
     for (let i = 0; i < movable.length; i++) {
       const m = movable[i];
       for (let pass = 0; pass < 2; pass++) {
@@ -228,7 +264,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
       if (grave(grade)) labels.regions.push({ text: t(`threat.${grade}`), x, y: y + 20 * k, size: 11 * k, color: GRADE_COLOUR[grade], gap: 0, land }); // ...and whether it asks more than they have
     }
   }
-  out.marks.push(...under, ...middle, ...over);
+  out.marks.push(...under, ...middle, ...beside, ...over);
   out.labels.push(...labels.signs, ...labels.regions, ...labels.doors, ...labels.people, ...labels.places);
   return out;
 }

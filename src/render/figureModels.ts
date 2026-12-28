@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { FigureSkin } from './figureSkin';
 import { gloveRig, validGloves } from './figureGrip';
+import { NPCS } from '../data/npcs';
 import { attachBones } from './figureBones';
 import { partMaterial, type Figure } from './figures';
 import { parseModel, type CreatureModel, type ModelLod } from './models/modelFormat';
@@ -41,9 +42,48 @@ export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) 
 
 declare const __FIGURE_ASSETS__: readonly string[];
 const bodies = new Map<string, CreatureModel>();
+const asked = new Map<string, Promise<void>>(); // those sent for, or come (2026-12-28)
+const wished = new Set<string>(); // those asked for before the loading began
+let asNeeded = false; // each person's body is sent for as one comes near them, not all of them at the start
 
-/** Loaded before building the first actor, independently of the adversary switch. */
-export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
+/** Whether somebody can be built as they are to look: their body is here, or there is none made for them, or it could not be had. If it is still to come, it is sent for. */
+export function bodyReady(id: string): boolean {
+  if (!asNeeded) wished.add(id);
+  if (!asNeeded || done.has(id) || !__FIGURE_ASSETS__.includes(id)) return true;
+  void load(id);
+  return false;
+}
+const done = new Set<string>(); // come, or given up
+
+/** Those bodies that somebody may ask to see from anywhere (the journal's pictures of whoever has been met), fetched one after another while the game runs. */
+async function fetchAtLeisure(ids: readonly string[]): Promise<void> {
+  for (const id of ids) {
+    await new Promise((next) => setTimeout(next, 1500));
+    await load(id);
+  }
+}
+
+/**
+ * Loaded before the first actor is built, independently of the adversary switch: `ids`, or (the game itself, which names none) the investigator's
+ * own body and whichever have been asked for by then (render/actorViews.ts asks for whoever stands near). 2026-12-28: it was all of them, of the whole world.
+ * The rest come as one comes near them, and those of the people at the signs a little after the start.
+ */
+export async function loadFigureModels(ids?: readonly string[]): Promise<void> {
+  if (ids) return void (await Promise.all(ids.map(load)));
+  asNeeded = true;
+  await Promise.all(['investigator', ...wished].filter((id) => __FIGURE_ASSETS__.includes(id)).map(load));
+  void fetchAtLeisure(NPCS.map((n) => n.id).filter((id) => __FIGURE_ASSETS__.includes(id)));
+}
+
+function load(id: string): Promise<void> {
+  const before = asked.get(id);
+  if (before && (bodies.has(id) || !done.has(id))) return before; // (one that could not be had may be asked for again by name)
+  const coming = fetchBodies([id]).finally(() => void done.add(id));
+  asked.set(id, coming);
+  return coming;
+}
+
+async function fetchBodies(ids: readonly string[]): Promise<void> {
   await Promise.all(
     ids.map(async (id) => {
       if (bodies.has(id)) return;
