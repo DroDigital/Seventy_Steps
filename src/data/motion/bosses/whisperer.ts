@@ -90,12 +90,9 @@ export const MOTION: Motion = {
     ],
   },
   hurt: { // wax, and gloves, and a dressing gown on what is not a man: it is knocked about as things are, and set to rights, some while after, by what works it from elsewhere
-    give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 1.4 },
+    give: 1.1, back: 0.8, damp: 0.55, pain: 0, guard: 0, looks: 0, clip: 0.5, draws: 0, knock: { far: 0.006, hz: 1.7, damp: 0.2, tilt: 4.4 }, // (the great chair is rocked the way the blow went, up on the two feet on the far side of it, and knocks itself still)
     own: [
-      { at: /^chair$/, over: 1.35, does: [ // it goes back on its hind legs, comes down on its fore, and knocks itself still; who sits in it nods to it
-        { bones: /^root$/, turn: [-6.5, 0.8, 0], to: 0.28, hold: 0.05 },
-        { bones: /^root$/, turn: [3.6, -0.5, 0], from: 0.24, to: 0.52, hold: 0.05 },
-        { bones: /^root$/, turn: [-1.8, 0.3, 0], from: 0.48, to: 0.74, hold: 0.05 },
+      { at: /^chair$/, over: 1.35, does: [ // who sits in it nods to it, as it goes up and as it comes down
         { bones: /^(neck|head)$/, turn: [8, 0, -2], from: 0.04, to: 0.36, hold: 0.05, late: 0.03 },
         { bones: /^(neck|head)$/, turn: [-5, 0, 3], from: 0.3, to: 0.66, hold: 0.05, late: 0.03 },
       ] },

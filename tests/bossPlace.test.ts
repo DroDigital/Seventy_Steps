@@ -287,6 +287,19 @@ describe("the Whisperer's chair rocks on its feet", () => {
     expect(slid(ticks, table).all, 'the table beside it has no part in that').toBeLessThan(0.002);
   });
 
+  it('it goes over the way the blow drove it, and back past upright', () => {
+    /** Where the top of its back is gone to, a tenth of a second after the blow and a third. */
+    const gone = (from: readonly [number, number]): V3[] => {
+      const ticks = struck(from, true);
+      const [was, up, back] = [19, 27, 41].map((k) => ticks[k].at('chairBack', [0, 1.1, -0.35]));
+      return [[up[0] - was[0], 0, up[2] - was[2]], [back[0] - was[0], 0, back[2] - was[2]]];
+    };
+    const [front, behind] = [gone([0, 1]), gone([0, -1])];
+    expect(front[0][2], 'struck from the front it goes back').toBeLessThan(-0.02);
+    expect(behind[0][2], 'struck from behind it goes forward').toBeGreaterThan(0.02);
+    for (const [up, back] of [front, behind]) expect(up[0] * back[0] + up[2] * back[2]).toBeLessThan(0);
+  });
+
   it('its feet went over the boards before', () => {
     expect(slid(struck([0, 1], false), feet).all).toBeGreaterThan(0.012);
   });
