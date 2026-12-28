@@ -345,13 +345,14 @@ def wearers(piece):
             meta = s7m.unpack(f.read())[0]
         name, worn = os.path.basename(path)[:-4], [p['texture'] for p in meta.get('sheet', {}).get('pieces', [])]
         ends = [t[len(piece) + 1:] for t in worn if t.startswith(piece + '_')]
-        anew = piece in wear_bodies.ANEW.get(name, ()) and any(t.startswith(f'{name}_laid') for t in worn)
+        own = piece in worn or any(e.isdigit() for e in ends)
+        anew = (own or piece in wear_bodies.ANEW.get(name, ())) and any(t.startswith(f'{name}_laid') for t in worn)
         skins = [e for e in ends if e in {*meta['skins'], *(p['name'] for p in meta['pages'])}]
         if anew:
-            out[name] = f'it lies in {name}_laid.jpg, which only a dressing makes'
+            out[name] = f'some of it, or all, lies in {name}_laid.jpg, which only a dressing makes'
         elif skins:
             out[name] = f'its other skin ({", ".join(skins)}) is a picture made from it'
-        elif piece in worn or any(e.isdigit() for e in ends):
+        elif own:
             out[name] = 'its small page that stands in, and what was painted to match it, have the old colours'
     return out
 

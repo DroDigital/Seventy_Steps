@@ -19,6 +19,7 @@ FEWEST, MOST = 4, 32  # of those places to an edge
 HALVINGS = 6  # and how often the stretch with a crossing in it is halved to find it
 DRAWN = 2.5  # times over what a step asks that a place may move along an edge without the texture having been cut between
 SLACK = 5.0 / SIDE
+FACES = 0.5  # how far (the cosine) a shaded normal may lean from the triangle's own and still say which side of a cloth is meant
 
 
 def welded(points):
@@ -76,6 +77,13 @@ def _unit(n):
     return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
 
 
+def faced(smooth, way):
+    """The way a place is asked for: its shaded normal, but where that has little to do with the way its triangles face (at a hem, where the outside of a coat
+    and its lining share their points, or in a fold the shading runs over) as they do."""
+    way = _unit(way)
+    return np.where((smooth * way).sum(-1, keepdims=True) > FACES, smooth, _unit(way + 0.25 * smooth))
+
+
 class Edges:
     """Every edge of the triangles `F` of the mesh once: where along it the texture is cut (`cuts`, shares from its first end) and, for each stretch between,
     one place that was asked there (`runs`, numbers into `seen`)."""
@@ -87,9 +95,12 @@ class Edges:
         self.of = of.reshape(-1, 3)
         a, b = self.ends[:, 0], self.ends[:, 1]
         long = np.linalg.norm(W[a] - W[b], axis=1)
+        way = np.zeros((len(a), 3))
+        np.add.at(way, self.of.reshape(-1), np.repeat(np.cross(W[F[:, 1]] - W[F[:, 0]], W[F[:, 2]] - W[F[:, 0]]), 3, 0))
 
         def look(e, t):
-            return laid.look(W[a[e]] * (1 - t)[:, None] + W[b[e]] * t[:, None], _unit(N[a[e]] * (1 - t)[:, None] + N[b[e]] * t[:, None]), mesh.of[a[e]])
+            smooth = _unit(N[a[e]] * (1 - t)[:, None] + N[b[e]] * t[:, None])
+            return laid.look(W[a[e]] * (1 - t)[:, None] + W[b[e]] * t[:, None], faced(smooth, way[e]), mesh.of[a[e]])
 
         count = np.clip(np.ceil(long * laid.dots / STEP).astype(int), FEWEST, MOST) + 1
         start = np.concatenate([[0], np.cumsum(count)])

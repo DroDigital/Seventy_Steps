@@ -1,7 +1,9 @@
 """
 One level of detail of a shipped model fitted to the originals it is to wear (tools/creatures/wear.py): cut along the edges of their islands (wear_cut.py),
 each corner placed on its own, and the result held against the originals themselves. Where the colour a triangle now shows is not the one the original has
-there (an island's finger that never came to the triangle's rim, a texture that bends within it), the mesh is made finer and cut again.
+there (an island's finger that never came to the triangle's rim, a texture that bends within it), the mesh is made finer and cut again. A triangle of the
+shipped mesh that no cutting brings right (the generator cut fur and folds into islands smaller than a pixel) is left whole, and has a picture of its own
+(`apart`; wear_anew.py): the original's colours, laid out for that triangle.
 """
 
 from __future__ import annotations
@@ -13,14 +15,18 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 import s7m
-from wear_cut import Mesh, cut, welded
+from wear_cut import Mesh, cut, faced, welded
 from wear_seams import closed
 
-EVERY, HELD = 120, 16  # dots (wear_source.py, GRAIN) of a triangle to each place in it that is held against the original, and how many places at the most
+EVERY, HELD = 120, (4, 16)  # dots (wear_source.py, GRAIN) of a triangle to each place in it that is held against the original; and how many places, at the least and the most
 OFF = 0.1  # of white to black: a colour farther off than this, meaned over what a pixel of the game covers there, shows,
 SLIPS = 8.0, 1.25  # if it is from another island, or from so many dots away on its own, or pixels: a texture that has slid by less shows nothing amiss
+BESIDE = 0.5  # of a pixel: a colour that lies so near where it is due is not seen to be off
 SHOWS = 40, 2.5  # and so many dots of it in one triangle, and pixels, have it cut finer,
 FINEST = 300, 10.0  # if it has this many
+CLOSE = 0.03  # what is off by so much shows to who looks closely; and a triangle of the shipped mesh
+STUBBORN = 0.08, 0.3  # of which so much is, of its own size, and so many pixels, once all is cut, is laid anew;
+SPLINTER = 1.0  # and one with a cut piece of so many pixels most of which is
 SPECK = 4.0  # pixels: a triangle no larger, which the passes let be, is asked by itself whether it shows what lies there (a sliver at an island's rim, its corners
 BETTER = 0.6  # laid past the end of it), and is laid at the place its middle has, or drawn in toward it, if that brings it so much nearer
 WITHIN = np.random.default_rng(4).dirichlet(np.ones(3), 16)  # (where in a triangle it is asked)
@@ -118,10 +124,11 @@ def four(bi, bw, share):
 
 class Worn:
     """A level cut and placed, corner by corner: `tri` the shipped triangle each lies in, `share` its corners' shares of that one's, `pos`, `nrm`; `source`
-    which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with. `off`: how far its colours are from the
-    originals', in the mean; `pictures` are those as they are compared (`seen_as`), `own` as they are. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew`
-    (their numbers) has a picture of its own (`apart`; wear_anew.py) and is left whole, but for what the cut of its neighbour took of it. `whose`: which
-    original a triangle is asked of (-1: the nearest). `eyes`: where they are and how far about them the cut is as fine as if it were seen from nearer (`EYED`)."""
+    which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with; `way`: what a place is asked for by (`faced`).
+    `off`: how far its colours are from the originals', in the mean; `pictures` are those as they are compared (`seen_as`), `own` as they are. `pixel`: the
+    metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew` (their numbers) has a picture of its own
+    (`apart`; wear_anew.py) and is left whole, but for what the cut of its neighbour took of it. `whose`: which original a triangle is asked of (-1: the
+    nearest). `eyes`: where they are and how far about them the cut is as fine as if it were seen from nearer (`EYED`)."""
 
     def __init__(self, lod, laid, pictures, own, least, passes, box, pixel=0.0, anew=(), eyes=None):
         self.lod, self.laid = lod, laid
@@ -129,6 +136,7 @@ class Worn:
         last = passes - 1 + (EYED[1] if near else 0)
         dot = pixel * laid.dots  # dots to a pixel
         self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
+        self.beside = BESIDE * pixel
         shows, finest = max(SHOWS[0], SHOWS[1] * dot ** 2), max(FINEST[0], FINEST[1] * dot ** 2)
         whose = told(laid, lod)
         left = self._left(whose, anew)
@@ -139,11 +147,11 @@ class Worn:
             kept, seen, first = None, None, 0
             for go in range(last + 1):
                 tri, share, on, of = cut(laid, mesh, least, first, near)
-                pos, nrm = self._at(theirs[tri], share)
+                pos, nrm = self._ask(theirs[tri], share)
                 uv = laid.places(on, pos, nrm)
                 new = (tri, share, of, uv, *self._held(pictures, on, pos, nrm, uv, mesh.of[mesh.F[of, 0]]))
                 kept, seen = (new, on) if kept is None else ([np.concatenate(v) for v in zip(kept, new)], seen.and_(on))
-                tri, share, of, uv, off, large, amiss = kept
+                tri, share, of, uv, off, large, amiss, close = kept
                 self.off = float((off * large).sum() / max(large.sum(), 1e-9))
                 wrong, whole = (np.bincount(of, v, minlength=len(mesh.F)) for v in (amiss, large))
                 fine = near(mesh.W[mesh.F].mean(1)) if near else np.ones(len(mesh.F))
@@ -155,13 +163,16 @@ class Worn:
                 stays, number = mesh.whole[of], np.cumsum(mesh.whole) - 1
                 kept, seen = [number[v[stays]] if v is of else v[stays] for v in kept], seen[stays]
             tri = theirs[tri]
-            self._specks(pictures, own, seen, *self._at(tri, share), uv, np.flatnonzero(large < SPECK * dot ** 2), mesh.of[mesh.F[of, 0]])
-            source = seen.source
+            stubborn, whole = self._stubborn(tri, seen.source, large, close, dot)
+            stays = ~np.isin(tri, stubborn)
+            tri, share, of, uv, large, seen = tri[stays], share[stays], of[stays], uv[stays], large[stays], seen[stays]
+            self._specks(pictures, own, seen, *self._ask(tri, share), uv, np.flatnonzero(large < SPECK * dot ** 2), mesh.of[mesh.F[of, 0]])
+            source, ours, left[stubborn] = seen.source, np.concatenate([ours, stubborn]), whole
         tri, share = np.concatenate([tri, ours]), np.concatenate([share, np.tile(np.eye(3), (len(ours), 1, 1))])
+        apart = np.concatenate([np.zeros(len(source), bool), left[ours] >= 0])
         source, uv = np.concatenate([source, left[ours]]), np.concatenate([uv, np.zeros((len(ours), 3, 2))])
-        self.pos, (self.tri, self.source, self.share, self.uv) = closed(self._at(tri, share)[0], box, [tri, source, share, uv])
-        self.nrm = self._at(self.tri, self.share)[1]
-        self.apart = np.isin(self.source, anew) & (self.source >= 0)
+        self.pos, (self.tri, self.source, self.apart, self.share, self.uv) = closed(self._at(tri, share)[0], box, [tri, source, apart, share, uv])
+        self.nrm, self.way = self._at(self.tri, self.share)[1], self._ask(self.tri, self.share)[1]
         self.whose = whose[self.tri]
         self.old = np.einsum('tcv,tvd->tcd', self.share, lod['uv'][lod['tris'][self.tri]])
 
@@ -180,24 +191,59 @@ class Worn:
         of = self.lod['tris'][tri]
         return np.einsum('tcv,tvd->tcd', share, self.lod['pos'][of]), _unit(np.einsum('tcv,tvd->tcd', share, self.lod['nrm'][of]))
 
+    def _ask(self, tri, share):
+        """As `_at`, but the ways to ask for them by (wear_cut.py, `faced`)."""
+        pos, nrm = self._at(tri, share)
+        own = self.lod['pos'][self.lod['tris'][tri]]
+        return pos, faced(nrm, np.cross(own[:, 1] - own[:, 0], own[:, 2] - own[:, 0])[:, None])
+
     def _held(self, pictures, on, pos, nrm, uv, whose):
-        """For each triangle: how far its colours are from those the original has there, in the mean; how many dots it has; and how many of them show it."""
+        """For each triangle: how far its colours are from those the original has there, in the mean; how many dots it has; how many of them show it, and how many
+        do to who looks closely (`CLOSE`)."""
         large = 0.5 * np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1) * self.laid.dots ** 2
         fine = self.near(pos.mean(1)) if self.near else np.ones(len(pos))
-        n = np.clip(np.ceil(large / (self.every * fine ** 2)).astype(int), 1, HELD)
+        n = np.clip(np.ceil(large / (self.every * fine ** 2)).astype(int), *HELD)
         t = np.repeat(np.arange(len(pos)), n)
         r = np.random.default_rng(1).random((len(t), 2))
         s = np.sqrt(r[:, 0])
         share = np.stack([1 - s, s * (1 - r[:, 1]), s * r[:, 1]], 1)
-        there = self.laid.look(np.einsum('nk,nkd->nd', share, pos[t]), _unit(np.einsum('nk,nkd->nd', share, nrm[t])), whose[t])
-        mine, d = np.einsum('nk,nkd->nd', share, uv[t]), np.zeros(len(t))
+        way = _unit(np.einsum('nk,nkd->nd', share, nrm[t]))
+        there = self.laid.look(np.einsum('nk,nkd->nd', share, pos[t]), way, whose[t])
+        mine = np.einsum('nk,nkd->nd', share, uv[t])
+        slid = np.linalg.norm(there.uv - mine, axis=1) / on.per[t] * self.laid.dots
+        amiss = (there.source >= 0) & (on.source[t] >= 0) & ((there.source != on.source[t]) | (slid > self.slips * fine[t]))
+        d = np.zeros(len(t))
         for k in np.unique(on.source[on.source >= 0]):
             for j in np.unique(there.source[there.source >= 0]):
-                both = (on.source[t] == k) & (there.source == j)
-                d[both] = np.abs(colour(pictures[k], mine[both]) - colour(pictures[j], there.uv[both])).mean(1)
-        slid = np.linalg.norm(there.uv - mine, axis=1) / on.per[t] * self.laid.dots
-        shows = (d > OFF) & ((there.island != on.island[t]) | (slid > self.slips * fine[t]))
-        return np.bincount(t, d, minlength=len(pos)) / n, large, np.bincount(t, shows, minlength=len(pos)) / n * large
+                both = np.flatnonzero((on.source[t] == k) & (there.source == j))
+                shown = colour(pictures[k], mine[both])
+                d[both] = np.abs(shown - colour(pictures[j], there.uv[both])).mean(1)
+                both, shown = both[amiss[both]], shown[amiss[both]]
+                for step in self._about(way[both], self.beside * fine[t[both]]):  # (what lies half a pixel off is not seen to)
+                    off = there.uv[both] + np.einsum('nij,nj->ni', there.map[both], step)
+                    d[both] = np.minimum(d[both], np.abs(shown - colour(pictures[j], off)).mean(1))
+        shows, close = (np.bincount(t, amiss & (d > least), minlength=len(pos)) / n * large for least in (OFF, CLOSE))
+        return np.bincount(t, d, minlength=len(pos)) / n, large, shows, close
+
+    @staticmethod
+    def _about(way, far):
+        """Four steps, each so `far`, along the skin that faces that `way`."""
+        a = np.cross(way, np.where(np.abs(way[:, 1:2]) < 0.9, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]]))
+        a = _unit(a) * far[:, None]
+        b = np.cross(way, a)
+        return a, -a, b, -b
+
+    def _stubborn(self, tri, source, large, amiss, dot):
+        """The triangles of the shipped level that still show what is not due there, and the original most of each is of. `tri`: which of them each cut piece lies
+        in; `large`, `amiss`: how many dots that has, and how many show it."""
+        size, count = len(self.lod['tris']), len(self.laid.sources)
+        whole, much, of = np.bincount(tri, large, size), np.bincount(tri, amiss, size), source >= 0
+        most = np.bincount(tri[of] * count + source[of], large[of], size * count).reshape(size, count)
+        dots = (dot * (self.near(self.lod['pos'][self.lod['tris']].mean(1)) if self.near else np.ones(size))) ** 2  # to a pixel
+        splinter = (amiss > 0.5 * large) & (large > SPLINTER * dots[tri])
+        few = (much > np.maximum(STUBBORN[0] * whole, STUBBORN[1] * dots)) | (np.bincount(tri, splinter, size) > 0)
+        few = np.flatnonzero(few & (most.sum(1) > 0.5 * whole))
+        return few, most[few].argmax(1)
 
     def _specks(self, pictures, own, on, pos, nrm, uv, few, whose):
         """Of the `few` small triangles, those that show something else than what lies at their middle are laid there anew: `uv` and `on` are changed."""

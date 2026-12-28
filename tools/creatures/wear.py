@@ -50,6 +50,7 @@ from wear_sheet import FULL, Sheet, beside, laid_out, original, rooms, shipped, 
 from wear_skins import second  # noqa: E402
 
 PIXEL = (0.0072, 0.034, 0.072)  # metres a pixel of the game covers at its sharpest, 960 by 540, where each level is seen from the nearest: 3 m, 14 m and 30 m
+LARGEST = 250  # of them, or fewer, are a creature's height: one smaller than a man is shown as large as he is in the bestiary
 LEAST = 0.4  # of a pixel: under this a sliver of an island is let go,
 FILLED = 2.5  # and under so many texels: the generator fills its texture some way past its islands' edges
 EYES = 0.03  # of a creature's height: how far about each of its eyes the nearest level is cut finer (wear_fit.py, EYED)
@@ -68,26 +69,29 @@ def level(meta, blob, k, shift):
     return repaint.level({**meta, 'lods': [meta['lods'][k]]}, blob, shift)
 
 
+def areas(pos):
+    """How large triangles (T, 3, 3) are."""
+    return 0.5 * np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1)
+
+
 def spread(lod, uv):
     """How much of a page a level's triangles take, and how much of the body: areas."""
-    p, t = lod['pos'][lod['tris']], uv[lod['tris']]
+    t = uv[lod['tris']]
     e, f = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
-    return 0.5 * np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]), 0.5 * np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
+    return 0.5 * np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]), areas(lod['pos'][lod['tris']])
 
 
 def dense(pos, at):
     """The texels a body has to the metre, in the mean: `pos` (T, 3, 3) where its triangles' corners are, `at` (T, 3, 2) where on the sheet."""
     e, f = at[:, 1] - at[:, 0], at[:, 2] - at[:, 0]
-    large = np.linalg.norm(np.cross(pos[:, 1] - pos[:, 0], pos[:, 2] - pos[:, 0]), axis=1)
-    return float(np.sqrt(np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]).sum() / large.sum()))
+    return float(np.sqrt(0.5 * np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]).sum() / areas(pos).sum()))
 
 
 def sheet_of(body, worn, anew=None, below=None):
     """The originals the body wears, each at the grain the chief one has or as fine as can be seen, or its own if that is coarser: the sheet, and which piece
     of it each source is. `anew`: the picture of what is laid anew, the last piece of it. `below`: the height to be left under them, for a width."""
     sources = body.laid.sources
-    area = 0.5 * np.linalg.norm(np.cross(worn.pos[:, 1] - worn.pos[:, 0], worn.pos[:, 2] - worn.pos[:, 0]), axis=1)
-    much = np.bincount(np.maximum(worn.source, 0), area * ((worn.source >= 0) & ~worn.apart), minlength=len(sources))
+    much = np.bincount(np.maximum(worn.source, 0), areas(worn.pos) * ((worn.source >= 0) & ~worn.apart), minlength=len(sources))
     names = [n for n in dict.fromkeys(s.sheet for s in sources) if sum(much[k] for k, s in enumerate(sources) if s.sheet == n) > 0]
     per = {}  # how much of its picture's side each has to the metre, in the mean over all that is cut from it
     for n in names:
@@ -220,6 +224,7 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
     sources, coat = body.laid.sources, getattr(says, 'COAT', None)
     lods = lods or [level(meta, blob, k, shift) for k in range(len(meta['lods']))]
     box = [v - shift[i % 3] for i, v in enumerate(meta['box'])]
+    pixels = (min(pixels[0], meta['height'] / LARGEST), *pixels[1:])
     fill, worn, own = FILLED / FULL / body.laid.finest, [], {s.sheet: original(s.sheet) for s in sources}
     eyes = [np.subtract(a['at'], shift) for a in meta.get('anchors', []) if a['name'].startswith('eye')] + [np.asarray(at, float) for at in getattr(says, 'EYED', ())]
     for k, (lod, pixel, passes) in enumerate(zip(lods, pixels, PASSES)):
@@ -247,11 +252,13 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
     old = grain_of(meta, lods[0])
     meta, blob, whole = sheeted(meta, blob, levels, shift, sheet, skins, old / metre, {'coat': coat} if coat else {})
     say = lambda k: '/'.join(str(n) for n in k)  # noqa: E731
+    large = areas(worn[0].pos)
+    share = lambda some: f'{100 * large[some].sum() / large.sum():.1f}%'  # noqa: E731
     lost = sorted({s.sheet for s in sources} - {sources[k].sheet for w in worn for k in np.unique(w.source[w.source >= 0])})
     return meta, blob, levels, whole, (
         f'{", ".join(p["texture"] for p in sheet.pieces if "skins" not in p)}{" and for its other skin " + ", ".join(others) if others else ""} on {say(sheet.size)}, {len(sheet.patches)} patches, {len(sheet.glows)} glows; triangles {say(len(l["tris"]) for l in lods)} -> '
-        f'{say(len(m["tris"]) for m, _ in levels)}, {np.mean(worn[0].source < 0) * 100:.1f}% of them code\'s; colours off {worn[0].off:.3f}; {metre:.0f} texels to the metre '
-        f'(were {old:.0f})' + (f'; {np.mean(worn[0].apart) * 100:.0f}% of them laid anew, {anew.per:.0f} to the metre' if anew else '')
+        f'{say(len(m["tris"]) for m, _ in levels)}, {share(worn[0].source < 0)} of it code\'s; colours off {worn[0].off:.3f}; {metre:.0f} texels to the metre '
+        f'(were {old:.0f})' + (f'; {share(worn[0].apart)} of it laid anew, {anew.per:.0f} to the metre' if anew else '')
         + (f'; NOT FOUND ON IT: {", ".join(lost)}' if lost else ''))
 
 

@@ -1,9 +1,10 @@
 """
 What of a body wears its original by a picture of its own (tools/creatures/wear.py). The generator cuts a rope, a leg or a tuft of hair into thousands of
 islands, some no larger than a triangle of the game's mesh, and lays them where they fell; to wear that unwrap, a mesh would be cut into as many times its
-triangles, and a dozen such legs into a dozen times that. The shells of the pieces named for it (wear_bodies.py, `ANEW`) keep their triangles and the places
-these had on the page they were built with, and the original is laid out for those places instead: every texel has the colour the original has at that spot
-of the body, in full colour and as fine as the game can show, with nothing painted, evened or cut to a palette.
+triangles, and a dozen such legs into a dozen times that. The shells of the pieces named for it (wear_bodies.py, `ANEW`), and of every other piece the few
+triangles no cutting brings right (wear_fit.py, `STUBBORN`: fur, the inside of a fold), keep the places they had on the page they were built with, and the
+original is laid out for those places instead: every texel has the colour the original has at that spot of the body, in full colour and as fine as the game
+can show, with nothing painted, evened or cut to a palette.
 """
 
 from __future__ import annotations
@@ -140,14 +141,14 @@ class Anew:
 
     def _drawn(self, laid, worn, some):
         far = range(len(worn) - 1, -1, -1)  # (the nearest level last: where the others lie over it, it says what a texel is)
-        pos, nrm, whose = (np.concatenate([getattr(worn[k], v)[some[k]] for k in far]) for v in ('pos', 'nrm', 'whose'))
+        pos, way, whose = (np.concatenate([getattr(worn[k], v)[some[k]] for k in far]) for v in ('pos', 'way', 'whose'))
         tri, share = raster(np.concatenate([self.places[k] for k in far]), self.size)
         on = tri >= 0
         t, s = tri[on], share[on].astype(float)
         ink, seen = np.zeros((len(t), 3), np.float32), {}
         for i in range(0, len(t), AT_ONCE):
             here = slice(i, i + AT_ONCE)
-            q, n = (np.einsum('nk,nkd->nd', s[here], v[t[here]]) for v in (pos, nrm))
+            q, n = (np.einsum('nk,nkd->nd', s[here], v[t[here]]) for v in (pos, way))
             look = laid.look(q, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), whose[t[here]])
             for k in np.unique(look.source[look.source >= 0]):
                 mine = look.source == k
@@ -157,4 +158,5 @@ class Anew:
         out = np.zeros((*on.shape, 3), np.float32)
         out[on] = ink
         os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
-        Image.fromarray(np.clip(np.round(_filled(out, on)), 0, 255).astype(np.uint8)).save(os.path.join(wear_sheet.TEXTURES, f'{self.texture}.jpg'), quality=95, subsampling=0, optimize=True)
+        ink = np.clip(np.round(_filled(out, on)), 0, 255).astype(np.uint8)
+        Image.fromarray(ink).save(os.path.join(wear_sheet.TEXTURES, f'{self.texture}.jpg'), quality=95, subsampling=0, optimize=True)
