@@ -514,5 +514,7 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
   no alpha to spare for it: give it a second mesh that writes the mark alone (`fogCurtain` in `render/bossFog.ts`).
 - **What is seen through and lies on the ground must not be named see-through.** Three draws whatever is `transparent` after every solid thing, and the marks of coming blows are solid (dithered): a pool so named lay over them. It has a blending of its own with `transparent: false`, which three honours, and its place among
   the `LAYERS` of `render/groundLayers.ts`, between the floor and the marks; and what can lie over another of its kind at one height writes no depth while it is drawn, or each cuts holes into the other.
+- **What lies on the ground and lights itself has to ask for the shadows itself**: the lantern's light times `lanternReaches`, the moon's times `moonLit`, the lamps by `lampLight` with the ground's own normal (`FILM_LIGHT_GLSL` for a print or a track, whose light is found in the vertex shader). Without that it shines behind a pillar where the floor is dark. A new
+  one joins the row in `tests/renderShaded.ts`.
 - **Lifting the light from all round hardly brightens a room with lamps in it** (it is an eighth of its light), and brighter lamps dim the lantern (`render/dungeonLantern.ts`): the lift has to reach both.
 - WebGL keeps the resting value of an attribute a mesh was not given for the next program that asks: `asked` in `casterScene.ts` tells each mesh what it has. A caster shader that reads an attribute of its own must be told so there.

@@ -21,6 +21,7 @@ import { groundAt } from '../src/world/groundKind';
 import { inlandWater } from '../src/world/inlandWater';
 import { worldLayout } from '../src/world/placements';
 import { surface } from '../src/world/terrain';
+import { asks, LEAST } from './shaderUniforms';
 
 const livings = worldLayout().arenas.flatMap((a) => a.house?.living ?? []);
 const pools = livings.filter((l): l is Pool => l.kind === 'pool');
@@ -215,6 +216,15 @@ it('no shader of the water, nor of a guarding lamp\'s round, declares a uniform 
     const names = [...src.matchAll(/^\s*(?:uniform|varying|attribute)\s+(?:\w+\s+)+?(\w+)\s*(?:\[[^\]]*\])?\s*;/gm)].map((m) => m[1]!);
     expect(names.length, name).toBeGreaterThan(3);
     expect(names.filter((n, i) => names.indexOf(n) !== i), name).toEqual([]);
+  }
+});
+
+it('no water, and no pool a blow leaves, asks more of a graphics card than every card gives, with all the maps of shadows it is lit by', () => {
+  for (const [name, src, set] of [['sea', SEA_FRAG, []], ['sheet', SHEET_FRAG, []], ['pool', SPAT_FRAG, []], ['surge', SURGE_FRAG, ['NO_MIRROR']]] as const) {
+    const { vectors, samplers } = asks(src, new Set(set));
+    expect(vectors, name).toBeLessThanOrEqual(LEAST.fragmentVectors);
+    expect(samplers, name).toBeLessThanOrEqual(LEAST.samplers);
+    expect(src, name).toContain('lanternReaches(');
   }
 });
 

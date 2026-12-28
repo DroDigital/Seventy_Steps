@@ -84,4 +84,22 @@ float lanternLit(vec3 wp, vec3 n) {
   float lit = softLit(uLShadowMap, vec4(0.5), c, near1, slope, uLShadowNF, ${f(L.broad)} * s, vec2(${f(L.edge[0])} * uLShadow.y * 2.0, ${f(L.edge[1])}), softTurn());
   return mix(1.0, lit, 1.0 - smoothstep(0.72, 0.98, e));
 }
+
+// The share of the lantern's light that comes to wp (surface normal n) past whatever stands between them: for all that lies on the ground, which must be no lighter there than the ground is.
+float lanternReaches(vec3 wp, vec3 n) {
+  return mix(1.0, lanternLit(wp, n), uLShadow.x) * lanternSlab(wp);
+}
+`;
+
+/** The light on a film laid over the ground (a footprint, a creature's print, a wheel's track): what the ground under it gets at `at`, whose normal is `n`, of the moon and the lantern the `share` it takes. For a vertex shader, after LANTERN_GLSL. */
+export const FILM_LIGHT_GLSL = /* glsl */ `
+#define SOFT_STILL
+uniform vec3 uAmbient;
+uniform vec3 uLightColor;
+uniform vec3 uLightDir;
+${SHADOW_GLSL}
+vec3 filmLight(vec3 at, vec3 n, float share) {
+  float moon = mix(1.0, moonLit(at, n, max(dot(n, uLightDir), 0.0)), uShadow.x);
+  return uAmbient + (uLightColor * moon + uLanternColor * lanternAt(uLanternPos - at) * lanternReaches(at, n)) * share;
+}
 `;

@@ -93,6 +93,8 @@ void main() {
   vec2 p = vPool.xy + uSeed * 37.0;
   float t = uTime + uSeed * 19.0;
   float foot = footOf(vWorld.xz); // metres of ground to a pixel
+  vec3 face = normalize(cross(dFdx(vWorld), dFdy(vWorld))); // the ground's slope under it, for the shadows on it
+  if (face.y < 0.0) face = -face;
   float torn = vnoise(p * 1.7) * 0.5 + vnoise(p * 4.1 + 7.0) * 0.32 + vnoise(p * 9.7 + 3.0) * 0.18;
   float edge = vPool.z - uPool.x + uTorn.x * 2.0 * (0.5 - torn);
   vec2 out_ = -risesOver(edge, vPool.xy);
@@ -133,16 +135,17 @@ void main() {
   float spread = mix(${f(SPAT.gleams[0])}, ${f(SPAT.gleams[1])}, far) + 0.4 * dust;
 
   // What it is of itself, by what falls on it, and what it mirrors: the haze, dully, and the lights.
-  float open = moonOnWater(vWorld) * uPool.w;
+  float open = uPool.w > 0.0 ? mix(1.0, moonLit(vWorld, face, max(dot(face, uLightDir), 0.0)), uShadow.x) : 0.0; // (as the ground beside it asks: a shadow runs on over the pool)
+  float lantern = lanternReaches(vWorld, face);
   float moonward = max(dot(n, normalize(uLightDir)), 0.0);
   vec3 stuff = uInk * (0.45 + 1.1 * here);
   float fres = (0.03 + ${f(SPAT.mirror)} * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0)) * (1.0 - dust);
   vec3 haze = mix(uFogColor * 1.5 + uAmbient * 0.6, uFogColor * 0.25 + uAmbient * 0.5, pow(clamp(reflect(-v, n).y, 0.0, 1.0), 0.45));
-  vec3 body = mix(stuff * (uAmbient * 1.4 + uLightColor * (0.12 + 0.88 * moonward) * (0.2 + 0.8 * open) + 0.02), haze, fres);
-  vec3 lamps = lampLight(vWorld, n, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - vWorld));
+  vec3 body = mix(stuff * (uAmbient * 1.4 + uLightColor * (0.12 + 0.88 * moonward) * (uPool.w > 0.0 ? open : 0.2) + 0.02), haze, fres);
+  vec3 lamps = lampLight(vWorld, face, 0.0) + uLanternColor * lanternFalloff(length(uLanternPos - vWorld)) * lantern;
   float moon = open > 0.0 ? glitter(v, n, normalize(uLightDir), spread + 0.0003) * open * ${f(SPAT.gleam)} : 0.0;
   vec3 cold = heldGlitter(mix(uLightColor, vec3(dot(uLightColor, vec3(0.2126, 0.7152, 0.0722))), 0.85) * moon, ${f(SPAT.most * 0.7)});
-  vec3 warm = heldGlitter(lampGlints(vWorld, v, n, spread, 0.003) * ${f(SPAT.gleam)}, ${f(SPAT.most)});
+  vec3 warm = heldGlitter(lampGlints(vWorld, v, n, face, lantern, spread, 0.003) * ${f(SPAT.gleam)}, ${f(SPAT.most)});
 
   // The light it gives: along its edge, never thinner than a pixel, for it is seen across a court; in the strands of it; in the skin of a bubble.
   float strands = 1.0 - smoothstep(0.0, 0.09, abs(here - 0.5));
