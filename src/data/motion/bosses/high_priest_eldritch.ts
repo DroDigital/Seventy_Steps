@@ -11,7 +11,7 @@ export const MOTION: Motion = {
   ...BEAST,
   rig: { hips: 'haunch', trunk: ['spine1', 'spine2', 'spine3', 'chest'], neck: ['neck'], head: 'head', legs: legs('foot*', 'arm*', 'paw*') },
   sole: { // the silk it lies in and its haunch in that: they stay where they lie as its paws reach out, and are heaved after them as those pull
-    of: /^(root|haunch|spine[12]|belly|flank[LR]|robe|fold\d|hem\d)$/, by: /^(robe|fold\d|hem\d)$/, within: /^(root|haunch|spine[12]|belly|flank[LR])$/, lobes: 10, high: 0.25, rim: 0.09, far: 1.4,
+    of: /^(root|haunch|spine[12]|belly|flank[LR]|robe|fold\d|hem\d)$/, by: /^(robe|fold\d|hem\d)$/, within: /^(root|haunch|spine[12]|belly|flank[LR])$/, lobes: 10, high: 0.32, rim: 0.09, far: 1.4,
     pulled: { by: /^foot[LR]$/ },
     bears: [{ bones: /^robe$/, by: 0.85 }, { bones: /^haunch$/, by: 0.55 }, { bones: /^spine1$/, by: 0.34 }, { bones: /^spine2$/, by: 0.15 }, { bones: /^spine3$/, by: 0 }],
   },
