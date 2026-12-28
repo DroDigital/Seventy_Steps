@@ -20,10 +20,12 @@ import { startOf } from './builtPaint';
 import { TEXTURE_SIZE, texelsOf, UV_PER_TEXTURE, type TextureKind } from './textures';
 
 export type FloorArt = 'libraryCrest' | 'libraryRunner';
-export type InlayKind = 'inlay' | 'cloth' | FloorArt;
+export type InlayKind = 'inlay' | 'cloth' | 'iron' | FloorArt;
 
 const RUG: Rgb = [0.5, 0.13, 0.15];
 const GILT: Rgb = [0.72, 0.56, 0.24];
+/** Old buff paint on a floor's boards, by the boards' own colour: their grain and their seams run on through it (2026-12-28). */
+const PAINT: Rgb = [1.26, 1.36, 1.22]; // (a grey buff: with the boards' own red left in it, a farmhouse's grade made it salmon)
 const CARPET: Partial<Record<string, Rgb>> = {
   library: [0.5, 0.17, 0.16], church: [0.34, 0.2, 0.44], marble: [0.2, 0.27, 0.5], townhouse: [0.3, 0.42, 0.32], timber: [0.5, 0.36, 0.2], dream: [0.95, 0.78, 0.4],
 };
@@ -289,6 +291,7 @@ export function floorInlay(p: Part, c: Rgb, kit: DungeonKit, at: { x: number; z:
     return { kind: tone, geo: tint(flat, [1, 1, 1]) };
   }
   const carpet = HALL_LOOKS[room.def.boss?.[0] ?? '']?.cloth ?? CARPET[Object.entries(KITS).find(([, k]) => k === kit)?.[0] ?? ''] ?? RUG;
-  const colour = tone === 'rug' ? carpet : tone === 'gilt' ? GILT : scaleRgb(c, tone === 'pale' ? STONE_TONE.pale : STONE_TONE.dark);
-  return { kind: tone === 'rug' || tone === 'gilt' ? 'cloth' : 'inlay', geo: tint(worldUv(flat, at), colour) };
+  const colour: Rgb = tone === 'rug' ? carpet : tone === 'gilt' ? GILT : tone === 'paint' ? [c[0] * PAINT[0], c[1] * PAINT[1], c[2] * PAINT[2]] : scaleRgb(c, tone === 'pale' ? STONE_TONE.pale : STONE_TONE.dark);
+  if (tone === 'paint') flat.userData.by = 'paint';
+  return { kind: tone === 'rug' ? 'cloth' : tone === 'gilt' ? 'iron' : 'inlay', geo: tint(worldUv(flat, at), colour) }; // (2026-12-28: gilt is metal, and gleams; it was of the carpets' wool)
 }

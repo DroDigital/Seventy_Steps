@@ -13,6 +13,7 @@ import { candlesOf, type Candle } from '../systems/candles';
 import { candleBody, type CandleBody } from './candleShapes';
 import { createHalos } from './halos';
 import { kindle, standFire } from './looseFires';
+import { casting } from './moonShadow';
 import { createWorldMaterial } from './worldMaterial';
 
 const MAKE = 50; // metres: made nearer than this...
@@ -61,7 +62,7 @@ export function createCandleViews(scene: THREE.Scene, g: Game): CandleViews {
           const group = new THREE.Group();
           group.position.set(c.x, g.world.ground(c.x, c.z), c.z);
           group.rotation.y = c.yaw + Math.PI + (((c.x * 12.9898 + c.z * 78.233) % 1) - 0.5) * 0.6; // its face to whoever comes up to it, as it was set down: not all alike
-          group.add(new THREE.Mesh(bodyOf(c.look).geo, solid));
+          group.add(casting(new THREE.Mesh(bodyOf(c.look).geo, solid)));
           scene.add(group);
           group.updateMatrixWorld();
           m = { group, wick: group.localToWorld(new THREE.Vector3(...bodyOf(c.look).wick)), top: bodyOf(c.look).top };

@@ -24,6 +24,7 @@ import { gateRig, type GateRig } from './gateRig';
 import { modelsReady } from './modelKit';
 import type { Rgb } from './palette';
 import type { Particles } from './particles';
+import { casting } from './moonShadow';
 import type { PassageView } from './passageViews';
 import { propMaterial, regionStone } from './propMeshes';
 import { createWorldMaterial } from './worldMaterial';
@@ -67,7 +68,7 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
       node.position.set(...p.pivot);
       for (const piece of p.pieces) {
         if (piece.mat === 'leaf' || piece.mat === 'cloth') piece.geo.setAttribute('aSway', new THREE.BufferAttribute(new Float32Array(piece.geo.getAttribute('position').count), 1));
-        node.add(new THREE.Mesh(piece.geo, propMaterial(piece.mat === 'stone' ? 'hewn' : piece.mat, true)));
+        node.add(casting(new THREE.Mesh(piece.geo, propMaterial(piece.mat === 'stone' ? 'hewn' : piece.mat, true))));
       }
       if (p.glow) node.add(new THREE.Mesh(p.glow, glowMat));
       group.add(node);

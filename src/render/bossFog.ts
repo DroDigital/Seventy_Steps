@@ -71,6 +71,23 @@ export function buildFogLayers(width: number, height: number, layers: readonly L
   return geo;
 }
 
+/** A wall of mist, standing where `w` says: its core, the veils before and behind it, and the core's mark. */
+export function fogCurtain(w: Pick<FogWall, 'x' | 'y' | 'z' | 'yaw' | 'width' | 'height' | 'depth' | 'capped' | 'gate'>, theme: FogTheme): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> {
+  const depth = w.depth ?? 0.24;
+  const mats = bossFogMaterials(theme, w, w.width, w.height, w.capped ?? !w.gate);
+  // Core curtain writes depth while active (renderOrder 1); wispy parallax veils draw over it without depth write (renderOrder 2), and its mark lies over them all.
+  const core = new THREE.Mesh(buildFogLayers(w.width, w.height, [[0, 0, 14, 12]]), mats.core);
+  const veils = new THREE.Mesh(buildFogLayers(w.width, w.height, [[-1, -depth, 9, 9], [1, depth, 9, 9]]), mats.veil);
+  const mark = new THREE.Mesh(core.geometry, mats.mark);
+  core.position.set(w.x, w.y, w.z);
+  core.rotation.y = w.yaw;
+  for (const [order, mesh] of [core, veils, mark].entries()) {
+    mesh.frustumCulled = false;
+    mesh.renderOrder = order + 1;
+  }
+  return core.add(veils, mark);
+}
+
 interface Wall {
   w: FogWall;
   theme: FogTheme;
@@ -105,23 +122,6 @@ export function createBossFog(scene: THREE.Scene, g: Game, particles: Particles,
   let last = -1;
   const seed = { v: 11 };
   const rand = (): number => (seed.v = (seed.v * 16807) % 2147483647) / 2147483647;
-  const make = (b: Wall): THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> => {
-    const { w } = b;
-    const depth = w.depth ?? 0.24;
-    const mats = bossFogMaterials(b.theme, w, w.width, w.height, w.capped ?? !w.gate);
-    // Core curtain writes depth while active (renderOrder 1); wispy parallax veils draw over it without depth write (renderOrder 2).
-    const core = new THREE.Mesh(buildFogLayers(w.width, w.height, [[0, 0, 14, 12]]), mats.core);
-    const veils = new THREE.Mesh(buildFogLayers(w.width, w.height, [[-1, -depth, 9, 9], [1, depth, 9, 9]]), mats.veil);
-    core.position.set(w.x, w.y, w.z);
-    core.rotation.y = w.yaw;
-    core.frustumCulled = false;
-    core.renderOrder = 1;
-    veils.frustumCulled = false;
-    veils.renderOrder = 2;
-    core.add(veils);
-    scene.add(core);
-    return core;
-  };
   return {
     update(camera, time, hidden) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
@@ -139,7 +139,7 @@ export function createBossFog(scene: THREE.Scene, g: Game, particles: Particles,
         b.vis += Math.sign(want - b.vis) * Math.min(Math.abs(want - b.vis), dt / (slain ? DISSOLVE : 1.2));
         b.held += ((held ? 1 : 0) - b.held) * Math.min(1, dt * 2);
         if (slain && b.vis <= 0.001) b.gone = true;
-        if (!b.mesh && b.vis > 0.001 && !b.gone) b.mesh = make(b);
+        if (!b.mesh && b.vis > 0.001 && !b.gone) scene.add(b.mesh = fogCurtain(b.w, b.theme));
         if (!b.mesh) continue;
         b.mesh.visible = b.vis > 0.001;
         b.mesh.material.depthWrite = b.vis > 0.72;

@@ -59,13 +59,14 @@ choices and a newly chosen optional resolution are kept.
 On a first launch (no settings kept, no choice made) the first seconds of play are measured (4 s to settle, 5 s measured). If the
 average is under 55 fps, or the 1% low under 40, the picture steps down a rung of this ladder, and is measured again (1.5 s to
 settle, 5 s measured), at most two steps; under 28 fps, or with too few frames to judge at all, it steps down two. Fog and
-shadows are always on: only the resolution moves. `render/autoQuality.ts`:
+shadows are always on. With the resolution go the creatures' models (how far the finest reach, and whether they are drawn into the shadow maps) and
+the lamps' shadows (2026-12-28), which cost the same whatever the picture's size. `render/autoQuality.ts`:
 
-| Rung | Resolution |
-| --- | --- |
-| 0 (default) | 1.6× (640 × 360) |
-| 1 | 1.2× (480 × 270) |
-| 2 | 0.8× (320 × 180) |
+| Rung | Resolution | Lamps that throw shadows | Faces of their maps in a frame |
+| --- | --- | --- | --- |
+| 0 (default) | 1.6× (640 × 360) | 8 | 9 |
+| 1 | 1.2× (480 × 270) | 6 | 6 |
+| 2 | 0.8× (320 × 180) | 4 | 4 |
 
 It says so once (*PICTURE SET FOR THIS COMPUTER · SETTINGS › DISPLAY*). A player who has any setting kept is never touched, and one
 who changes a setting while it measures is left alone. A page that was not showing while it measured is measured again from the
@@ -73,11 +74,16 @@ start. It does not run in `?debug`, `?bench` or the arena.
 
 ## Where the time goes (read from the code, not measured)
 
-The picture is drawn in one pass at 400 × 225 × the resolution setting, then graded and upscaled. No setting turns the rest off:
-the moon's shadows (a near map every frame and a coarser far one every third), the lantern's, the volumetric fog (a march
-against the depth buffer), the sea's reflection (only where the sea is about) and the nearest lamps' shadow maps (each drawn
-every other frame) are always drawn. The sea's mirror and a hall's mirror are sized from the picture, so a lower resolution
-setting pays less for them too. The sim runs at 60 Hz and the draw count of a busy place is in the low hundreds.
+The picture is drawn in one pass at 400 × 225 × the resolution setting, then graded and upscaled. No setting turns the rest off. Always drawn are:
+
+- **the shadow maps**: the moon's (a near one every frame and a coarser far one every third), the lantern's, and the lamps' (`render/lampShadows.ts`: the eight nearest, six faces to a lamp in one sheet of 3072 × 4096, about 50 MB;
+  the nearest two are drawn afresh every other frame and the rest every fourth, and never more than nine faces in one frame). These are paid in draw calls and triangles, by what stands about the investigator. To read one costs a point twelve looks into it for each lamp whose light gets there, and sixteen more
+  at a shadow's soft edge (`shaders/softShadow.ts`), which is paid by the size of the picture;
+- **what seats things on their ground** (`render/grounding.ts`, 2026-12-28): the shaded corners, the shadow at a thing's foot toward the lights that matter to it, and their smoothing. Some 220 texture reads to a pixel at the most, so it is paid by the size
+  of the picture and by nothing that stands in it. A graphics card that cannot draw into half floats does without;
+- the volumetric fog (a march against the depth buffer), and the sea's reflection (only where the sea is about).
+
+The sea's mirror and a hall's mirror are sized from the picture, so a lower resolution setting pays less for them too, as it does for the grounding and the fog. The sim runs at 60 Hz and the draw count of a busy place is in the low hundreds.
 
 ## Results (to fill)
 

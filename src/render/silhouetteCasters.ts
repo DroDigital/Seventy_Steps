@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { CAST } from '../data/fxTuning';
 import { loomOf, reachOf } from './castPlan';
+import { LANTERN_CASTER } from './casterScene';
 import { CAST_FRAG, CAST_VERT } from './shaders/castSprite';
 import { worldUniforms } from './worldMaterial';
 
@@ -40,6 +41,10 @@ export interface SilhouetteCasters {
   end(): void;
   /** A body with depth of its own (a creature's model: render/models/modelBatch.ts) joins the pictures in every map; `shown` says, as each map is drawn, whether it has anything to cast. */
   join(mesh: THREE.Mesh, shown: () => boolean): void;
+  /** As `join`, for a body that comes and goes, and is left out of a map that does not look its way (a person's, a mount's: render/personCast.ts). `carries`: the lantern is theirs, and its map has them not. What it returns takes the body out again. */
+  enlist(mesh: THREE.Mesh, shown: () => boolean, carries: boolean): () => void;
+  /** How many frames have begun. */
+  readonly turn: number;
   /** Draws the bodies into the map being made, as `camera` sees it (the light's own), after its solids. */
   draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, light: CastLight): void;
 }
@@ -57,8 +62,9 @@ export function createSilhouetteCasters(): SilhouetteCasters {
   const scene = new THREE.Scene();
   const uniforms = { uCastLight: { value: new THREE.Vector4() }, uCastRight: { value: new THREE.Vector3(1, 0, 0) }, uCastBack: { value: 0 }, uTime: worldUniforms.uTime };
   let casts: Cast[] = [];
-  const bodies: { mesh: THREE.Mesh; shown: () => boolean }[] = [];
+  const bodies: { mesh: THREE.Mesh; shown: () => boolean; carries?: boolean }[] = [];
   let any = false;
+  let turn = 0;
   const loom = { tall: 1, wide: 1 };
 
   const forget = (): void => {
@@ -107,7 +113,20 @@ export function createSilhouetteCasters(): SilhouetteCasters {
       bodies.push({ mesh, shown });
       scene.add(mesh);
     },
+    enlist(mesh, shown, carries) {
+      const body = { mesh, shown, carries };
+      bodies.push(body);
+      scene.add(mesh);
+      return () => {
+        bodies.splice(bodies.indexOf(body), 1);
+        scene.remove(mesh);
+      };
+    },
+    get turn() {
+      return turn;
+    },
     begin(right) {
+      turn++;
       const [x, z] = [right.x, right.z];
       const len = Math.hypot(x, z) || 1;
       uniforms.uCastRight.value.set(x / len, 0, z / len);
@@ -134,7 +153,7 @@ export function createSilhouetteCasters(): SilhouetteCasters {
         c.mesh.layers.mask = camera.layers.mask; // whichever map this is, it looks at them
       }
       for (const b of bodies) {
-        b.mesh.visible = b.shown();
+        b.mesh.visible = b.shown() && !(b.carries && camera.layers.mask === 1 << LANTERN_CASTER);
         drawn ||= b.mesh.visible;
         b.mesh.layers.mask = camera.layers.mask;
       }

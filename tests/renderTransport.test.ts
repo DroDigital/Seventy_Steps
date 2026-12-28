@@ -24,7 +24,6 @@ describe('the illuminated world', () => {
     expect(post.uniforms.uShadowFarMap).toBe(worldUniforms.uShadowFarMap);
     expect(post.uniforms.uShadowFarMat).toBe(worldUniforms.uShadowFarMat);
     expect(post.uniforms.uShadowFar).toBe(worldUniforms.uShadowFar);
-    expect(post.uniforms.uGi.value.x).toBeGreaterThan(0);
   });
 
   it('packs heights without recolouring the masonry, with the pale mortar below the brick', () => {

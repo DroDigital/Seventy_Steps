@@ -98,7 +98,7 @@ describe('how a dungeon room is laid out (round 32: every hall had the same pill
         const kit = kitOfRoom(d.layout, r);
         const mine = d.parts.filter((p) => p.look === 'inlay' && p.room === r.index);
         if (['mud', 'rot', 'flesh', 'rock'].includes(kit.floor) && !r.def.boss) expect(mine.length, `${d.layout.def.id}/${r.def.id}`).toBe(0);
-        if (kit.floor === 'wood') for (const p of mine) expect(['rug', 'gilt']).toContain(p.tone);
+        if (kit.floor === 'wood') for (const p of mine) expect(['rug', 'gilt', 'paint']).toContain(p.tone);
       }
     }
   });

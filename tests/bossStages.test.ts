@@ -5,9 +5,10 @@ import { COURT_LOOKS } from '../src/data/courtLooks';
 import { HALL_LOOKS } from '../src/data/hallLooks';
 import { HALL_VAULTS } from '../src/data/hallVaults';
 import { KEY, STAGE_LIGHTS } from '../src/data/keyLights';
-import { DUNGEON } from '../src/data/tuning';
+import { DUNGEON, LANTERN } from '../src/data/tuning';
 import { ANOMALY_HUES, hexToRgb, luma, rgbToHsv } from '../src/render/palette';
-import { keysAbout, stageKeys, stageLit, stageShare } from '../src/render/keyLights';
+import { beamShare, keysAbout, stageKeys, stageLit, stageShare } from '../src/render/keyLights';
+import { runsPast } from '../src/render/lightShafts';
 import { shapeOf, vaultOf, vaultPieces } from '../src/render/vaults/vaultPieces';
 import { bossStages, stageAbout } from '../src/world/bossStages';
 import { floorRange, kitOfRoom, roomAt, roomPoint } from '../src/world/dungeonKit';
@@ -22,6 +23,22 @@ const reads = (c: readonly [number, number, number]): boolean => {
 const OWN = 'ghatanothoa'; // his hall is lit and drawn by its own hand (render/yaddithGho/)
 const stages = bossStages();
 const halls = stages.filter((s) => s.kind === 'hall' && s.boss !== OWN);
+
+describe('a shaft of light in the air of one', () => {
+  it('runs on past its foot until the whole of it has met a level floor there (2026-12-28: 44 of the 48 ended in the air, their pools cut in two)', () => {
+    const shafts = Object.entries(STAGE_LIGHTS).flatMap(([boss, l]) => (l.shafts ?? []).map((s) => ({ boss, s })));
+    expect(shafts.length).toBeGreaterThan(__DEMO__ ? 5 : 40);
+    for (const { boss, s } of shafts) {
+      const [x, z, y] = [0, 1, 2].map((i) => s.to[i] - s.from[i]);
+      const len = Math.hypot(x, z, y);
+      const past = runsPast(s);
+      const wide = s.ends / 2 + ((s.ends - s.wide) / 2) * (past / len); // half across, at its end
+      const highest = s.to[2] + (y / len) * past + wide * (Math.hypot(x, z) / len); // the top of its last ring
+      expect(highest, `${boss}: ${s.from.join(',')} to ${s.to.join(',')}`).toBeLessThan(s.to[2]);
+      expect(past, boss).toBeLessThan(len);
+    }
+  });
+});
 
 describe('the place a boss is fought in', () => {
   it('has a frame of its own: the way in behind, the far side ahead, as its room\'s', () => {
@@ -45,7 +62,37 @@ describe('the place a boss is fought in', () => {
       expect((s.kind === 'hall' ? HALL_LOOKS : COURT_LOOKS)[s.boss], `${s.boss}: its look`).toBeDefined();
       const keys = STAGE_LIGHTS[s.boss]?.keys ?? [];
       expect(keys.length, `${s.boss}: its lights`).toBeGreaterThanOrEqual(2);
-      expect(keys.filter((k) => k.casts).length, `${s.boss}: one of them throws the shadows`).toBe(1);
+      for (const k of keys) {
+        if (k.ends !== undefined) expect(k.to, `${s.boss}: only a beam has an end`).toBeDefined();
+        const [u, v, h] = k.to ?? [k.at[0], k.at[1], 0];
+        const run = Math.hypot(k.at[0] - u, k.at[1] - v, k.at[2] - h);
+        expect(k.at[2], `${s.boss}: a light shines down`).toBeGreaterThan(h);
+        expect(run, `${s.boss}: one of its lights is out before it comes to what it lights`).toBeLessThan(0.55 * k.reach);
+        expect(run, `${s.boss}: and is no light laid on the floor`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('is a pool of light where the fight is, and dark about it (2026-12-27: they were as bright as a street, and had no horror in them)', () => {
+    /** What the great lights give a floor at a place of the stage's own, as the world shader sums and eases them (shaders/common.ts lampLight), with nothing in their way. */
+    const floorLit = (s: (typeof stages)[number], across: number, along: number): number => {
+      const p = s.at(across, along, 0);
+      const sum = [0, 0, 0];
+      for (const spot of stageKeys(s)) {
+        const k = spot.key!;
+        const d = Math.hypot(spot.x - p.x, spot.y - p.y, spot.z - p.z);
+        const win = Math.max(0, 1 - (d / k.reach) ** 4);
+        const share = ((win * win) / (1 + LANTERN.decay * (1 - k.spared) * d * d)) * (k.edge > 0 ? beamShare(p, spot, { x: k.way.x, y: k.way.z, z: k.edge }) : 1) * (0.08 + 0.92 * Math.max(0, (spot.y - p.y) / d));
+        k.colour.forEach((c, i) => (sum[i] += c * share));
+      }
+      return luma(sum as [number, number, number]) / (1 + 0.55 * Math.max(...sum));
+    };
+    for (const s of stages.filter((x) => x.boss !== OWN)) {
+      const pool = floorLit(s, 0, 0);
+      expect(pool, `${s.boss}: the fight's middle is seen`).toBeGreaterThan(0.45);
+      expect(pool, `${s.boss}: and is no noon`).toBeLessThan(1.15);
+      if (s.reach < 12) continue; // (the pit's thing has a cell no wider than the pool)
+      expect(floorLit(s, 0, -0.75 * s.reach), `${s.boss}: the way in lies in the dark`).toBeLessThan(0.45 * pool);
     }
   });
 

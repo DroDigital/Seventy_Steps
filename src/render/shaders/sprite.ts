@@ -64,6 +64,7 @@ varying vec2 vSize;
 varying vec4 vCut;
 varying float vBlood;
 varying vec4 vGround;
+#define SOFT_STILL
 ${LANTERN_GLSL}
 ${SHADOW_GLSL}
 void main() {
