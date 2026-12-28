@@ -58,7 +58,9 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const height = model.height;
   const slow = root * (spec.slow ?? 1);
   const far = spec.far ?? 1;
+  const quickest = CREEP.quickest * Math.sqrt(root);
   const lifts = CREEP.lift * height * (spec.lift ?? 1);
+  const sunk = CREEP.sinks * height;
   const rest = hung.map((_, i) => model.bones[first + i].at);
   const [cx, cz] = [0, 2].map((c) => rest.reduce((sum, at) => sum + at[c], 0) / n);
   const own = Float32Array.from({ length: n }, (_, i) => 1 + CREEP.uneven * (2 * ((seed * 7.13 + (i + 1) * 0.6180339887) % 1) - 1));
@@ -90,7 +92,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   const bears = spec.bears ? model.bones.map(() => 0) : null; // how far each bone goes after its foot: those that are named by so much, and what hangs on them as they do
   if (bears) model.bones.forEach((b, i) => (bears[i] = spec.bears!.find(({ bones }) => bones.test(b.name))?.by ?? (b.parent < 0 ? 0 : bears[b.parent])));
   const [rises, tips] = [new Float32Array(n), new Float32Array(n)]; // how far up each is in its way through the air, and how it is tipped
-  const leads = pulls ? HEAVES.leads : CREEP.leads;
+  const leads = pulls ? HEAVES.leads : CREEP.leads; // one before it, and one behind
   const [E, Q, V, D] = [new Float32Array(3), new Float32Array(4), new Float32Array(3), new Float32Array(4)];
 
   /** `v` (three numbers) turned by the turn at `o` of `q`, into V. */
@@ -149,11 +151,13 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
     const off = Math.hypot(x - cx, z - cz) || 1;
     way.out = (way.x * (x - cx) + way.z * (z - cz)) / off;
     const [across, along] = [CREEP.most[0] * radius * far, CREEP.most[1] * 0.5 * (apart[i] + apart[(i + n - 1) % n]) * far];
-    way.reach = Math.sqrt((across * way.out) ** 2 + along ** 2 * (1 - way.out ** 2)) * own[i];
+    const least = pulls ? 0 : way.speed * quickest * (1 / CREEP.off - 1); // (no lobe can be let go sooner than this, with no more of them off the ground than may be: were one to ask for it, another would be left waiting)
+    way.reach = Math.max(least, Math.sqrt((across * way.out) ** 2 + along ** 2 * (1 - way.out ** 2)) * own[i]);
     way.stands = beats(i) ? every[i] * (1 - HEAVES.share) : CREEP.stands * slow * own[i];
     const goes = clamp(way.speed * way.stands, CREEP.least * radius, way.reach);
-    way.ahead = goes * (0.5 + leads * way.out);
-    way.behind = goes * (0.5 - leads * way.out);
+    const lead = leads[way.out > 0 ? 0 : 1] * way.out;
+    way.ahead = goes * (0.5 + lead);
+    way.behind = goes * (0.5 - lead);
   };
 
   /** Where lobe `i` is to come down, `soon` seconds from now, into `to`. */
@@ -303,7 +307,9 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         going ||= goes > 0.5;
         const along = x * way.x + z * way.z;
         const across = Math.hypot(x - along * way.x, z - along * way.z);
-        const gone = Math.hypot(along > 0 ? along / way.behind : along / (1.4 * way.ahead), across / (CREEP.aside * (way.ahead + way.behind)));
+        const long = way.ahead + way.behind;
+        const seen = pulls ? 0 : CREEP.sees * CREEP.swings * slow * way.speed;
+        const gone = Math.hypot(Math.max((along + way.ahead + seen) / long, -along / (1.4 * way.ahead)), across / (CREEP.aside * long)); // through how much of its stand it is
         const off = Math.hypot(x, z) / (CREEP.still * radius);
         need[i] = Math.max(off + (gone - off) * goes, Math.abs(wrap(facing(i) - turn[i])) / CREEP.turned);
         if (goes < 0.5) continue;
@@ -321,13 +327,13 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
           if (need[i] < CREEP.soon || (next >= 0 && need[i] <= need[next])) continue;
           const [j, k] = [(i + 1) % n, (i + n - 1) % n];
           if (!pours && need[i] < (pulls ? 1 : 2) && (!stands[j] || !stands[k])) continue;
+          if (!pours && !pulls && Math.max(need[j], need[k]) > Math.max(1, need[i])) continue; // (one beside it waits for another to come down, and is next)
           if (need[i] < 1 && (!going || Math.max(need[j], need[k]) < CREEP.soon)) continue; // (early only where the next one will have to go as well, and must not at the same time)
           next = i;
         }
         if (next < 0) break;
         wayOf(next);
         const stays = way.speed > 1e-3 ? (way.ahead + way.behind) / way.speed : Infinity;
-        const quickest = CREEP.quickest * Math.sqrt(root);
         const seconds = pours ? pourFor(way.out, pours) : beats(next) ? Math.max(quickest, HEAVES.share * every[next]) : clamp(CREEP.share * stays, quickest, CREEP.swings * slow * own[next]);
         const much = CREEP.low + (1 - CREEP.low) * smooth((way.ahead + way.behind) / (0.5 * way.reach));
         lift(next, seconds, lifts * (pours ? POURS.high : much));
@@ -391,7 +397,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         for (let c = 0; c < 4; c++) stand.q[bone * 4 + c] = D[c] * one;
         const p = bone * 3;
         stand.p[p] = at[i * 2];
-        stand.p[p + 1] = homeP[t + 1] + (y - lowest - homeP[t + 1]) * h;
+        stand.p[p + 1] = homeP[t + 1] + (y - lowest - sunk - homeP[t + 1]) * h;
         stand.p[p + 2] = at[i * 2 + 1];
         [off[t], off[t + 1], off[t + 2]] = [at[i * 2] - homeP[t], at[i * 2 + 1] - homeP[t + 2], wrap(turn[i] - facing(i))];
         write(pose, stand, bone);

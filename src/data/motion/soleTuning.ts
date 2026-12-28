@@ -26,14 +26,16 @@ export const CREEP = {
   stands: 0.5, // seconds a lobe would stand: the quicker the body goes, the further it is put out for that...
   least: 0.14, // ...of the foot's radius, no less than this from where it comes down to where it is let go...
   most: [0.62, 0.62] as const, // ...and no more: outward and inward, of the radius, and along the rim, of the way to the next lobe. Past that it is only quicker
-  leads: 0.3, // a lobe in front is put out so much further ahead of its place, and one behind trails so much further, than one at the side
+  leads: [0.3, 0.12] as const, // a lobe in front is put out so much further ahead of its place, and one behind trails so much further, than one at the side
+  sees: 0.25, // of the time it is off the ground: so much beforehand it is let go, for by then the body has gone on
   swings: 0.24, // seconds a lobe is off the ground...
   quickest: 0.115, // ...and the least
   share: 0.62, // of the time it will stand: no longer than this it is off the ground, unless that is less than the least
-  soon: 0.7, // of what it is let go at: from there on it goes before it must, if one beside it will have to go too
+  soon: 0.8, // of its stand: from there on it goes before it must, if one beside it will have to go too
   off: 0.4, // of all the lobes: no more are off the ground at once...
   stills: 0.25, // ...and as it goes nowhere, and only sets its foot right
-  lift: 0.042, // of the height: how high the middle of a lobe comes off the floor
+  lift: 0.05, // of the height: how high the middle of a lobe comes off the floor
+  sinks: 0.009, // of the height: so far it lies in the ground, by its weight: the flat of its underside, drawn out between two lobes, does not lie on it as a sheet does
   low: 0.6, // and of that, as it only sets its foot right
   peels: 14 * DEG, // how far it is tipped: up off its hinder edge, and down onto it again
   aside: 0.5, // of what it is put out by: how far off to the side of its line it may stand
@@ -49,7 +51,7 @@ export const CREEP = {
 /** What a lobe does as it takes the weight and gives it up again. */
 export const LOBE = {
   drawn: [0.86, 1.3] as const, // in the air it is drawn in, and up: across and in height
-  fills: 0.22, // and as the body comes on over it, it swells by so much
+  fills: 0.4, // and as the body comes on over it, it swells by so much
 } as const;
 
 /** What its clip does with it on purpose. */
@@ -74,11 +76,11 @@ export const POURS = {
 
 /** One that is hauled along by feet of its own (`MotionSole.pulled`): each that has come down and takes hold calls on the lobes it pulls. */
 export const HEAVES = {
-  leads: 0.08, // as `CREEP.leads`: it is heaved along as one, and not drawn out
+  leads: [0.08, 0.08] as const, // as `CREEP.leads`: it is heaved along as one, and not drawn out
   share: 0.45, // of the time from one call to the next: so long a lobe is off the ground
   late: 0.08, // of that time: so much later than the first of them those at the side go, and the last twice that
-  gone: 0.3, // of what it would be let go at of itself: one that has been left no further behind than this stays
-  holds: [1.4, 2.4] as const, // times that: not called on, a lobe stands till it is left so far behind; and one of a heap that is heaved along as one
+  gone: 0.65, // of its stand: one that is through no more of it than this stays
+  holds: [1.2, 1.7] as const, // times that: not called on, a lobe stands so long; and one of a heap that is heaved along as one
   least: 0.12, // seconds (a man's): two feet that come down within so long are one pull...
   most: 1.1, // ...and after so long it is not being hauled along: it goes by need again
   waits: 1.6, // times the time between the last two calls: or when it has waited so long for the next
