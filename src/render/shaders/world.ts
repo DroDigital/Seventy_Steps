@@ -625,7 +625,11 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
   vec3 fn = n; // which way a lit point looks: the face's own way, but the investigator's by the page of his forms (shaders/playerShade.ts)
 #ifdef FIGURE_LIT
   vec2 sheen; // (how glossy he is there, and how tight the gloss)
+#ifdef MOUNT_FORM
+  fn = mountForm(n, uv, gx, gy, dpx, dpy, sheen);
+#else
   fn = figureForm(n, uv, gx, gy, sheen);
+#endif
   gouraud(fn, vWorld, uLightColor * max(dot(fn, uLightDir), 0.0), vTint);
 #endif
   float falloff = lanternFalloff(ld);
@@ -662,9 +666,6 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
 #ifdef FIGURE_LIT
   tex = plainMetal(tex);
-#endif
-#ifdef MOUNT_PAGE
-  float pageGloss = textureGrad(uMap, baseUv, gx, gy).a;
 #endif
 #ifdef PLAYER_EYES
   ${PLAYER_EYES_FRAG}
@@ -992,6 +993,9 @@ ${FIGURE_STONE_LIT}
 #endif
   lit *= held;
   tex = mix(tex, vec3(1.0), 0.6 * uEmissive); // a lit thing shines through its texture
+#ifdef MOUNT_FORM
+  tex = mountMirror(tex, fn, toEye, sheen.x);
+#endif
   vec3 col = eldritch(tex * lit);
 #ifdef CREATURE_FORM
   formVeil(uv, lanternLuma); // a ribbon is there by its veil (shaders/formRibbon.ts)
@@ -1050,10 +1054,6 @@ ${GLOBE_ORB}
   }
   float glossy = (uGloss.x + 0.3 * wet * (1.0 - character)) * (1.0 - uEmissive); // 2026-12-12: a highlight on any face by what it is made of, and on every face in the wet (shaders/material.ts)
   float glint = 1.0 - self; // the investigator's own cloth keeps no glint of the flame they carry
-#ifdef MOUNT_PAGE
-  glossy = uGloss.x * pageGloss; // a mount's page says texel by texel what shines (render/mountModels.ts): brass and enamel, not hair or oak
-  glint = 0.7;
-#endif
 ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     float power = (uGloss.x > 0.004 ? uGloss.y : 26.0) * tightness;
     vec3 spec = uLightColor * glossAt(nh, uLightDir, toEye, power) * moonVis * 1.4 * formGloss * keyLit; // (2026-12-21, the review: the moon's glint on the facets too; its second look: none where a crest keeps the light from them, as the lamps' and the floor's streak)

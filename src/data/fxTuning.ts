@@ -231,6 +231,24 @@ export const PLAYER_LIGHT = {
   plain: [0.5, 0.62] as const, // the gloss from which a thing he carries shows nothing of its part's drawn pattern (wood's grain, cloth's patches): lacquer, horn and metal are plain
 };
 
+/** How steeply a texel of a mount's page may lean from its skin (a tangent: tools/mounts/relief.py `STEEPEST` writes the page by the same). */
+export const MOUNT_LEAN = 1.25;
+
+/**
+ * What a mount's brass and lacquer give back of the land about them (2026-12-27): brass was as bright on every side as paint is. The light at a point, by
+ * where the mirror of it looks: at the `ground`, straight down and toward the land's edge; and over that edge, `soft` wide, at the `sky`, low and high.
+ * `metal`: how much of a metal's own look is that, and how much `deeper` its colour is for it; `lacquer`: how much of it lies on enamel, wet leather and a groomed
+ * coat, seen straight and aslant, by their gloss squared.
+ */
+export const MOUNT_MIRROR = {
+  ground: [0.28, 0.68] as const,
+  sky: [1.6, 0.66] as const,
+  soft: 0.14,
+  metal: 0.9,
+  deeper: 0.4,
+  lacquer: [0.055, 0.38] as const,
+};
+
 /**
  * The body of what shines of itself (2026-12-23): it is as bright as its colour where it is looked straight into, and `rim` of that at its edge, where there is less of it behind; `whole`: how
  * nearly it must face the eye to be seen whole. What lies on the ground is seen aslant from a man's height and keeps `lies` of a face turned to the eye, or a floor's glyphs would dim ahead.

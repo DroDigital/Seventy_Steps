@@ -213,14 +213,38 @@ def shape(sculpt, limit):
     from mesh_close import largest_closed
     p, t = sculpt.welded()
     p, t = largest_closed(stood(p), t, VOXEL)
-    x, y, z = p.T
-    chin = ramp(1.10, 1.17, z) * ramp(1.32, 1.27, z) * ramp(1.80, 1.76, y) * ramp(.045, .07, np.abs(x))  # the sculpt's stray whiskers at one corner of its mouth
-    p = smooth(p, t, p, 70, keep=1 - chin)
+    p = smooth(p, t, p, 70, keep=1 - whiskers(p))
     x, y, z = p.T
     spare = np.maximum.reduce([.9 * (z > 1.02), .55 * (y < .78) * (z > -1.08), .35 * (y < .24) * (z > -1.08), .3 * (np.abs(z - .8) < .3), np.full(len(p), .14)]).astype(float)
     p, t = mo.decimate(p, t, limit, spare=spare, first=2.0, factor=.4)
     hair = flaxen(sculpt.colour(in_sculpt(p)))
     return p, t, hair
+
+
+def skin(sculpt, limit):
+    """The sculpt's own surface as the horse stands, collapsed to `limit` triangles along the cuts of its own unwrap, so that it wears the Studio's picture as
+    it came: points, triangles, each corner's place on the picture."""
+    import mesh_ops as mo
+    p, t = sculpt.welded()
+    return mo.lighter(smooth(p := stood(p), t, p, 90, keep=1 - whiskers(p)), t, sculpt.UV, limit)
+
+
+def whiskers(p):
+    """Where the sculpt's stray whiskers are, at one corner of its mouth."""
+    x, y, z = p.T
+    return ramp(1.10, 1.17, z) * ramp(1.32, 1.27, z) * ramp(1.80, 1.76, y) * ramp(.045, .07, np.abs(x))
+
+
+def carried(points, p, t, *values):
+    """What lies on a surface, at the places of it nearest some points."""
+    import bpy  # noqa: F401 (it brings mathutils)
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    from tripo import _closest
+    tree = BVHTree.FromPolygons([Vector(q) for q in p], [tuple(int(i) for i in f) for f in t])
+    at = t[[tree.find_nearest(Vector(q))[2] for q in points]]
+    share = _closest(points, p[at])
+    return [np.einsum('nk,nk...->n...', share, np.asarray(v)[at]) for v in values]
 
 
 def nearest(points, of):
