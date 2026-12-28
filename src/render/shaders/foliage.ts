@@ -10,6 +10,12 @@ import { FLORA_LIGHT as L } from '../../data/floraTuning';
 
 const f = (x: number): string => x.toFixed(4);
 
+/**
+ * What a leaf or a blade of grass adds to its pixel's mark in the picture's alpha (1.17 to 1.25, where a surface's is 0.92 to 1): what darkens the places where things meet has to know a tuft from
+ * a wall (shaders/grounding.ts). Whatever else reads the mark takes it off again (shaders/post.ts).
+ */
+export const LEAF_MARK = 0.25;
+
 /** The moon on a leaf: wrapped about the crown, and through it when the eye looks toward the moon. */
 export const FOLIAGE_VERT = /* glsl */ `
 vec3 foliageMoon(vec3 wn, vec3 at) {

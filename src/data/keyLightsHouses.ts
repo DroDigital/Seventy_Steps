@@ -6,20 +6,21 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
   // The skylight over the cold room, frost on its panes; the engine's fire-box in the far corner.
   dr_munoz: {
     keys: [
-      { at: [0.4, 0.6, 14], to: [-1, -1.5, 0], ends: 11, tone: '#cfe4ff', lays: 2.8, reach: 40 },
-      { at: [-15, 17, 2.6], tone: '#ff9440', lays: 3, reach: 22, waver: 0.14 },
-      { at: [17, 14, 5], tone: '#8cc4f0', lays: 1.3, reach: 18 },
-      { at: [14, -16, 5], tone: '#a8ccec', lays: 0.7, reach: 15 },
+      { at: [0.4, 0.6, 14], to: [-1, -1.5, 0], ends: 8.5, tone: '#cfe4ff', lays: 1.15, reach: 36 },
+      { at: [-12, 14, 3], tone: '#ff9440', lays: 2, reach: 20, waver: 0.14 },
+      { at: [17, 14, 5], tone: '#8cc4f0', lays: 0.8, reach: 17 },
+      { at: [14, -16, 5], tone: '#a8ccec', lays: 0.4, reach: 14 },
     ],
     shafts: [
       { from: [0, 1, 15], to: [-1.5, -2, 0], wide: 5.6, ends: 10, tone: '#bcd8f8', gain: 0.17 },
     ],
   },
-  // The athanor that never went out, and grey day down the chimney of the vault.
+  // The athanor that never went out, and grey day down the chimney of the vault and through the slit in the far wall.
   charles_le_sorcier: {
     keys: [
-      { at: [-11, 15, 3.4], tone: '#ff8a34', lays: 3.6, reach: 30, waver: 0.16 },
-      { at: [0, 0, 12.4], to: [0.6, -0.6, 0], tone: '#e8d8b4', lays: 2.6, reach: 36 },
+      { at: [-10, 13, 3.4], tone: '#ff8a34', lays: 3.4, reach: 30, waver: 0.16 },
+      { at: [0, 0, 12.4], to: [0.6, -0.6, 0], tone: '#e8d8b4', lays: 2.1, reach: 36 },
+      { at: [0, 22, 10.2], to: [1, 8, 0], ends: 4.6, tone: '#e0c890', lays: 1.3, reach: 36 },
       { at: [14, 16, 4.5], tone: '#b8c46c', lays: 1.7, reach: 17 },
       { at: [16, -12, 5], tone: '#7ca0ac', lays: 1, reach: 15 },
     ],
@@ -31,9 +32,9 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
   // Moon through the clerestory he climbed to, and the revellers' candles under it.
   the_outsider: {
     keys: [
-      { at: [0, -1, 9], to: [0, -1, 0], ends: 12, tone: '#ffd694', lays: 2, reach: 36, waver: 0.05 },
-      { at: [15, 5, 13], to: [-1, 3, 0], tone: '#b8ccff', lays: 0.9, reach: 48 },
-      { at: [-19, 0, 4], tone: '#ffbe70', lays: 1.5, reach: 16, waver: 0.1 },
+      { at: [0, -1, 9], to: [0, -1, 0], tone: '#ffd694', lays: 1.2, reach: 32, waver: 0.05 },
+      { at: [15, 5, 13], to: [-1, 3, 0], tone: '#b8ccff', lays: 0.8, reach: 48 },
+      { at: [-17, 3, 4], tone: '#ffbe70', lays: 1.5, reach: 16, waver: 0.1 },
       { at: [0, 20, 6], tone: '#c4a8a4', lays: 0.8, reach: 17 },
     ],
     shafts: [
@@ -61,7 +62,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
       { at: [0, 0, 12.5], to: [0, 0, 0], tone: '#e2ecc8', lays: 2.8, reach: 36 },
       { at: [-10, 15, 2.6], tone: '#ffb258', lays: 3.2, reach: 24, waver: 0.08 },
       { at: [16, 10, 4], tone: '#b4c078', lays: 1.7, reach: 17 },
-      { at: [-15, -14, 4], tone: '#e0a468', lays: 1.2, reach: 14, waver: 0.1 },
+      { at: [-17, -15, 4], tone: '#e0a468', lays: 1.2, reach: 14, waver: 0.1 },
     ],
     shafts: [
       { from: [0.3, 0.3, 17.8], to: [0, 0, 0], wide: 3.2, ends: 5.4, tone: '#dce8c8', gain: 0.2 },
@@ -72,7 +73,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
     keys: [
       { at: [0.2, 21.5, 12], to: [0.5, 3, 0], ends: 9.5, tone: '#cfe0ff', lays: 2.8, reach: 50 },
       { at: [-15, 12, 3], tone: '#ffb060', lays: 2.4, reach: 18, waver: 0.1 },
-      { at: [16, 2, 6], tone: '#9cb8e0', lays: 1.1, reach: 17 },
+      { at: [14, 3, 6], tone: '#9cb8e0', lays: 1, reach: 17 },
       { at: [-14, -14, 4], tone: '#c89c74', lays: 1, reach: 14 },
     ],
     shafts: [
@@ -86,7 +87,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
     keys: [
       { at: [0.6, 0.8, 10.5], to: [0, 0, 0], tone: '#ecebc4', lays: 2.8, reach: 34 },
       { at: [-15, 2, 2.6], tone: '#ffb45c', lays: 2.6, reach: 19, waver: 0.09 },
-      { at: [11, 18, 4.4], tone: '#ff9c58', lays: 2, reach: 18, waver: 0.06 },
+      { at: [14, 15, 4.4], tone: '#ff9c58', lays: 2, reach: 18, waver: 0.06 },
       { at: [14, -13, 4.4], tone: '#8cb0c0', lays: 1, reach: 15 },
     ],
     shafts: [
@@ -97,17 +98,17 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
   dunwich_horror: {
     keys: [
       { at: [-15, 13, 3.2], tone: '#ff8a34', lays: 3.4, reach: 32, waver: 0.2 },
-      { at: [-1.5, 14, 18], to: [0, 2, 0], ends: 13, tone: '#dce4ff', lays: 1.6, reach: 54 },
+      { at: [-1.5, 14, 18], to: [0, 2, 0], ends: 11, tone: '#dce4ff', lays: 2.1, reach: 54 },
       { at: [17, 11, 3], tone: '#ff9c48', lays: 2.8, reach: 20, waver: 0.2 },
       { at: [14, -15, 3], tone: '#ff9c48', lays: 2.4, reach: 18, waver: 0.2 },
     ],
-    shafts: [{ from: [-4, 30, 34], to: [0, 9, 0], wide: 3, ends: 11, tone: '#ccd4ec', gain: 0.12 }],
+    shafts: [{ from: [-4, 30, 34], to: [0, 9, 0], wide: 3, ends: 11, tone: '#ccd4ec', gain: 0.2 }],
   },
   // The storm through the hole the twin left, and a barn lantern swinging from the hay track.
   wilbur_whateley: {
     keys: [
       { at: [0, 21, 12.3], to: [0.5, 5, 0], tone: '#b4ccf8', lays: 2.4, reach: 48 },
-      { at: [0, -4, 8.5], to: [0, -4, 0], ends: 8, tone: '#ffb45c', lays: 2, reach: 26, waver: 0.06 },
+      { at: [0, -4, 9], to: [0, -4, 0], ends: 10.5, tone: '#ffb45c', lays: 2.2, reach: 26, waver: 0.06 },
       { at: [-17, 6, 3.4], tone: '#ff9c48', lays: 2.3, reach: 18, waver: 0.1 },
       { at: [17, -8, 3.4], tone: '#e0a868', lays: 1.6, reach: 16, waver: 0.1 },
     ],
@@ -134,16 +135,16 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
   // The pit's one mouth, far up.
   curwen_pit_thing: {
     keys: [
-      { at: [0, 0, 13], to: [0, 0, 0], ends: 12, tone: '#dcecec', lays: 1.6, reach: 40 },
+      { at: [0, 0, 13], to: [0, 0, 0], ends: 12, tone: '#dcecec', lays: 1.1, reach: 40 },
       { at: [-5.5, 5, 2.6], tone: '#c8a860', lays: 1.2, reach: 8, waver: 0.12 },
     ],
     shafts: [{ from: [0, 0, 19], to: [0, 0, 0], wide: 3.6, ends: 5, tone: '#d4e4e4', gain: 0.24 }],
   },
-  // The saltes burning blue in their lekythoi, two braziers at the altar.
+  // Night through the slit over the altar, blue as the saltes that burn in their lekythoi; two braziers.
   joseph_curwen: {
     keys: [
-      { at: [0, 3, 10.5], to: [0, 1, 0], tone: '#a8ccff', lays: 2.4, reach: 34 },
-      { at: [16, 0, 3.6], tone: '#ffa450', lays: 3, reach: 22, waver: 0.14 },
+      { at: [0, 21.5, 9.6], to: [0, 4.5, 0], ends: 9, tone: '#a8ccff', lays: 2.4, reach: 46 },
+      { at: [13.5, 0, 3.6], tone: '#ffa450', lays: 2, reach: 20, waver: 0.14 },
       { at: [-15, 14, 4], tone: '#6cb4f4', lays: 2.6, reach: 18, waver: 0.08 },
       { at: [-14, -13, 4], tone: '#e0b070', lays: 1.5, reach: 15, waver: 0.1 },
     ],
@@ -155,7 +156,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
   haunter_of_the_dark: {
     keys: [
       { at: [0, 8, 5], tone: '#ffc060', lays: 2.6, reach: 26, waver: 0.1 },
-      { at: [-20.5, 0, 12.6], to: [-1.5, 1, 0], ends: 9, tone: '#b8ccfc', lays: 1.8, reach: 52 },
+      { at: [-20.5, 0, 12.6], to: [-1.5, 1, 0], ends: 9, tone: '#b8ccfc', lays: 1.5, reach: 52 },
       { at: [0, 0, 20], to: [0, 0, 0], ends: 12, tone: '#9cb0dc', lays: 1, reach: 50 },
       { at: [17, -12, 4], tone: '#d89c54', lays: 1.7, reach: 16, waver: 0.1 },
     ],
@@ -173,7 +174,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
       { at: [-11, 14, 1.6], tone: '#e4e878', lays: 3, reach: 24, waver: 0.05 },
       { at: [1, 19, 3], tone: '#ffa04c', lays: 2.6, reach: 18, waver: 0.14 },
       { at: [21, -10.6, 5.8], to: [11, -8, 0], ends: 5, tone: '#a8bccc', lays: 1.6, reach: 28 },
-      { at: [-16, -8, 3.4], tone: '#e0b070', lays: 1.8, reach: 16, waver: 0.12 },
+      { at: [-14, -10, 3.4], tone: '#e0b070', lays: 1.6, reach: 16, waver: 0.12 },
     ],
     shafts: [
       { from: [23, -11, 6.1], to: [11, -8, 0], wide: 1, ends: 2.6, tone: '#b8c8d8', gain: 0.2 },
@@ -224,7 +225,7 @@ export const HOUSE_KEYS: Readonly<Record<string, StageLight>> = {
       { at: [0, 21, 11.5], to: [0, 4, 0], tone: '#c0ccfc', lays: 2.6, reach: 48 },
       { at: [-14, 12, 3], tone: '#ffb458', lays: 2.6, reach: 18, waver: 0.16 },
       { at: [15, -8, 4], tone: '#e0a464', lays: 1.4, reach: 15, waver: 0.12 },
-      { at: [0, -6, 11], to: [0, -6, 0], ends: 9, tone: '#8c98c4', lays: 0.7, reach: 32 },
+      { at: [-12, -10, 11], to: [0, 0, 1], ends: 9, tone: '#8c98c4', lays: 0.6, reach: 44 },
     ],
     shafts: [
       { from: [0, 23.3, 11.5], to: [0, 5, 0], wide: 3.4, ends: 6.4, tone: '#bcc8f8', gain: 0.22 },

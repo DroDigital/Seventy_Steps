@@ -1,14 +1,17 @@
 import { Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { STAGE_LIGHTS } from '../src/data/keyLights';
 import { KITS } from '../src/data/kits';
 import { LANTERN } from '../src/data/tuning';
 import { createDungeonLantern } from '../src/render/dungeonLantern';
+import { keysAbout } from '../src/render/keyLights';
 import { libraryLamps } from '../src/render/libraryLamps';
 import { createParticles } from '../src/render/particles';
 import { createSignViews } from '../src/render/signViews';
 import { createWorldLights, LIGHT_VIEW, type LightSpot } from '../src/render/worldLights';
 import { worldUniforms as u } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
+import { bossStages } from '../src/world/bossStages';
 import type { CollisionWorld } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
 
@@ -93,5 +96,31 @@ describe('lantern spill in the University Library', () => {
     expect(frame(3, outside)).toEqual(inside);
     expect(frame(3.1, outside).range).toBeGreaterThan(inside.range);
     expect(frame(6, outside)).toEqual(open);
+  });
+});
+
+// 2026-12-27: it burnt whole in the open on top of the great lights, and the ground at his feet was the brightest thing in a horror's court.
+describe('lantern in a horror\'s court', () => {
+  const courts = bossStages().filter(s => s.kind === 'court' && STAGE_LIGHTS[s.boss]);
+
+  it('yields to the great lights where they fall, and burns whole in the dark of the court and out of it', () => {
+    expect(courts.length).toBeGreaterThan(15);
+    for (const court of courts) {
+      const point = (v: number): Vector3 => { const p = court.at(0, v, 0); return new Vector3(p.x, p.y, p.z); };
+      const lit = (at: Vector3): number => {
+        const lights = createWorldLights(() => null, keysAbout);
+        const apply = createDungeonLantern();
+        u.uLanternColor.value.copy(base);
+        u.uLanternRange.value = LANTERN.range;
+        lights.update(at, 0, null, { x: at.x, y: at.y + 1.25, z: at.z });
+        apply(0, at);
+        expect(u.uLanternRange.value, court.boss).toBeCloseTo(LANTERN.range);
+        return u.uLanternColor.value.length() / base.length();
+      };
+      const pool = lit(point(0));
+      expect(pool, `${court.boss} in the pool`).toBeLessThan(0.8);
+      expect(pool, `${court.boss} in the pool`).toBeGreaterThan(LANTERN.court - 0.01);
+      expect(lit(point(-court.reach - 40)), `${court.boss} out of it`).toBeCloseTo(1);
+    }
   });
 });

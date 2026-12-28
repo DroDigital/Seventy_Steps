@@ -10,7 +10,9 @@
  *    drawn. The shadow maps have a texel of centimetres and hold a point a little off its own surface, which left a lit seam under
  *    everything; and what has no map (all lamps but the nearest few) threw no shadow at all.
  *  - `SEAT`: both, smoothed over their own dither along the surface, made into what the picture is multiplied by and what is added to it.
- * A flame is light, and the Colour is no colour of the realm's: neither is touched. A body takes a share of the first alone.
+ * A flame is light, and the Colour is no colour of the realm's: neither is touched. A body takes a share of the first alone. What grows is a
+ * thousand slips, each narrower than the pixels its slant would be read from: a tuft whose blades hid each other's light, and lent each other
+ * their own, was one grey smudge. A leaf is shaded by what is no leaf, lent nothing, and hides from the ground a part of what a stone would.
  */
 
 import { GROUNDING } from '../../data/fxTuning';
@@ -30,9 +32,14 @@ uniform mat4 uProjInv;
 ${VIEW_SPACE_GLSL}
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
-/** What a pixel is, by its mark in alpha (shaders/world.ts, sprite.ts, flames.ts): 0 neither shaded nor a thing that shades (a flame, the Colour), 1 a surface, 2 a body. */
+/** What a pixel is, by its mark in alpha (shaders/world.ts, sprite.ts, flames.ts): 0 neither shaded nor a thing that shades (a flame, the Colour), 1 a surface, 2 a body, 3 a leaf or a blade of grass. */
 int kindOf(float mark) {
-  return mark > 1.5 || mark < 0.5 ? 0 : mark < 0.9 ? 2 : 1;
+  return mark > 1.5 || mark < 0.5 ? 0 : mark > 1.1 ? 3 : mark < 0.9 ? 2 : 1;
+}
+
+/** The way it faces: a leaf, half to the eye and half to the sky, so that neither the wall it grows on nor the ground it stands in is taken to stand over it. */
+vec3 faceOf(int kind, vec2 uv, vec3 p) {
+  return kind == 3 ? normalize(normalize(-p) + 0.9 * (mat3(uView) * vec3(0.0, 1.0, 0.0))) : contactNormal(uv, p);
 }
 `;
 
@@ -58,7 +65,7 @@ void main() {
   vec3 p = contactView(uv, depth);
   float away = -p.z;
   if (kind == 0 || away >= uHollow.z) return;
-  vec3 n = contactNormal(uv, p);
+  vec3 n = faceOf(kind, uv, p);
   vec3 v = normalize(-p);
   float scale = 0.5 * uRes.y * uProj[1][1] / max(away, 0.05); // pixels to a metre there
   float reach = min(uHollow.x * scale, uHollow.y);
@@ -98,12 +105,15 @@ void main() {
         if (near <= 0.0) continue;
         vec4 what = textureLod(tScene, at, 0.0);
         if (what.a > 1.5) continue; // (a flame: no body stands there)
+        bool leaf = what.a > 1.1;
+        if (leaf && kind == 3) continue;
+        if (leaf) near *= ${f(GROUNDING.leaf)};
         float was = w == 0 ? top.x : top.y;
         float rise = mix(w == 0 ? low.x : low.y, dot(to, v) / far, near);
         if (rise <= was) continue;
         if (w == 0) top.x = rise;
         else top.y = rise;
-        if (kind == 1 && what.a >= 0.9) bounce += toneMap(what.rgb) * (rise - was) * max(dot(n, to) / far, 0.0) * near; // (no light thrown back by a body, nor on one: they have their own: data/bodyLight.ts)
+        if (kind == 1 && what.a >= 0.9 && !leaf) bounce += toneMap(what.rgb) * (rise - was) * max(dot(n, to) / far, 0.0) * near; // (no light thrown back by a body, nor on one: they have their own: data/bodyLight.ts)
       }
     }
     float right = acos(clamp(top.x, -1.0, 1.0)), left = -acos(clamp(top.y, -1.0, 1.0));
@@ -130,8 +140,8 @@ ${LANTERN_GLSL}
 ${SHADOW_GLSL}
 ${LAMPS_GLSL}
 
-// How much of a light along \`dir\` what is drawn keeps from p within \`len\` metres: 1 where it stands at p itself, less the farther along the way.
-float across(vec3 p, vec3 dir, float len, float begin, bool bodies) {
+// How much of a light along \`dir\` what is drawn keeps from p, a point of the kind \`of\`, within \`len\` metres: 1 where it stands at p itself, less the farther along the way.
+float across(vec3 p, int of, vec3 dir, float len, float begin, bool bodies) {
   float away = -p.z;
   for (int i = 0; i < ${GROUNDING.march}; i++) {
     float s = (float(i) + begin) / float(${GROUNDING.march});
@@ -146,13 +156,13 @@ float across(vec3 p, vec3 dir, float len, float begin, bool bodies) {
     float behind = contactView(at, d).z - q.z; // metres the way runs behind what is drawn there
     if (behind < 0.012 + 0.0035 * away + 0.02 * t || behind > uReached.z + 0.25 * t) continue;
     int kind = kindOf(textureLod(tScene, at, 0.0).a);
-    if (kind == 0 || (kind == 2 && !bodies)) continue; // (a flame throws no shadow, and whoever carries the lantern none from it: render/lanternShadow.ts)
+    if (kind == 0 || (kind == 2 && !bodies) || (kind == 3 && of == 3)) continue; // (a flame throws no shadow, and whoever carries the lantern none from it: render/lanternShadow.ts; nor do the blades of a tuft on one another)
     return 1.0 - smoothstep(0.45, 1.0, s);
   }
   return 0.0;
 }
 
-// r: the share of a point's light that comes from all round; g: the share that comes from a light and still reaches it; b: how far any of this is laid on it.
+// r: the share of a point's light that comes from all round; g: the share that comes from a light and still reaches it; b: how far any of this is laid on it; a: 0 for a leaf (SEAT).
 void main() {
   gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0);
   vec2 cell = floor(gl_FragCoord.xy);
@@ -169,7 +179,8 @@ void main() {
   float shone = 1.0 - smoothstep(${f(GROUNDING.shines[0])}, ${f(GROUNDING.shines[1])}, max(max(drawn.r, drawn.g), drawn.b)); // (a lit pane, a rune: what shines of itself is not shaded)
   vec3 p = contactView(uv, depth);
   float away = -p.z;
-  vec3 n = contactNormal(uv, p);
+  vec3 n = faceOf(kind, uv, p);
+  float leaf = kind == 3 ? 1.0 : 0.0; // (it is taken to face every light: they get in among leaves: shaders/foliage.ts)
   vec3 wp = (uCamWorld * vec4(p, 1.0)).xyz;
   vec3 wn = normalize(mat3(uCamWorld) * n);
   float up = 0.5 + 0.5 * wn.y;
@@ -186,7 +197,7 @@ void main() {
   vec3 toLantern = uLanternPos - wp;
   float ld = length(toLantern);
   float lantern = dot(uLanternColor, LUMA) * lanternFalloff(ld);
-  if (lantern > 0.0) lantern *= mix(1.0, max(dot(wn, toLantern / max(ld, 0.001)), 0.0), uLanternFacing) * mix(1.0, lanternLit(wp, wn), uLShadow.x) * lanternSlab(wp);
+  if (lantern > 0.0) lantern *= mix(1.0, max(dot(wn, toLantern / max(ld, 0.001)), leaf), uLanternFacing) * mix(1.0, lanternLit(wp, wn), uLShadow.x) * lanternSlab(wp);
 
   // The lamps, as lampLight adds them up (shaders/common.ts): the two that give the most are followed.
   float lamps = 0.0;
@@ -199,7 +210,7 @@ void main() {
     float d = length(to);
     if (d >= l.w) continue;
     float x = d / l.w, x2 = x * x, win = 1.0 - x2 * x2;
-    float give = dot(uLampColors[i], LUMA) * win * win / (1.0 + lampDecay(i) * d * d) * mix(1.0, max(dot(wn, to / max(d, 0.001)), 0.0), 0.92) * windowLight(i, wp) * windowLightAt(wp, l.xyz, uLampWindows[i]);
+    float give = dot(uLampColors[i], LUMA) * win * win / (1.0 + lampDecay(i) * d * d) * mix(1.0, max(dot(wn, to / max(d, 0.001)), leaf), 0.92) * windowLight(i, wp) * windowLightAt(wp, l.xyz, uLampWindows[i]);
     if (give <= 0.0005) continue;
     if (uLampSlot[i] > -0.5) give *= lampShadowRough(int(uLampSlot[i] + 0.5), wp, wn);
     lamps += give;
@@ -216,20 +227,20 @@ void main() {
   if (worth > 0.0) {
     float least = 0.05 * whole; // (a light that gives no more than that is not worth the way)
     vec3 to = mat3(uView) * uLightDir;
-    if (moon > least && uShadow.x > 0.0) lost += moon * smoothstep(0.04, 0.2, dot(n, to)) * across(off, to, uReached.y, begin, true);
+    if (moon > least && uShadow.x > 0.0) lost += moon * smoothstep(0.04, 0.2, max(dot(n, to), leaf)) * across(off, kind, to, uReached.y, begin, true);
     to = (uView * vec4(uLanternPos, 1.0)).xyz - p;
     float d = length(to);
-    if (lantern > least && d > 0.35) lost += lantern * smoothstep(0.04, 0.2, dot(n, to) / d) * across(off, to / d, min(uReached.y, d - 0.3), begin, false);
+    if (lantern > least && d > 0.35) lost += lantern * smoothstep(0.04, 0.2, max(dot(n, to) / d, leaf)) * across(off, kind, to / d, min(uReached.y, d - 0.3), begin, false);
     for (int k = 0; k < 2; k++) {
       int i = k == 0 ? which.x : which.y;
       float give = k == 0 ? most.x : most.y;
       if (i < 0 || give <= least) break;
       to = (uView * vec4(uLamps[i].xyz, 1.0)).xyz - p;
       d = length(to);
-      if (d > 0.4) lost += give * smoothstep(0.04, 0.2, dot(n, to) / d) * across(off, to / d, min(uReachedGreat, d - 0.35), begin, true);
+      if (d > 0.4) lost += give * smoothstep(0.04, 0.2, max(dot(n, to) / d, leaf)) * across(off, kind, to / d, min(uReachedGreat, d - 0.35), begin, true);
     }
   }
-  gl_FragColor = vec4(round_ / whole, (direct - lost * uReached.x * worth) / whole, shone, 1.0);
+  gl_FragColor = vec4(round_ / whole, (direct - lost * uReached.x * worth) / whole, shone, 1.0 - leaf);
 }
 `;
 
@@ -247,8 +258,10 @@ void main() {
   vec2 uv = (cell + 0.5) / uRes;
   float depth = textureLod(tDepth, uv, 0.0).r;
   if (depth >= 0.99999) return;
+  vec4 mine = textureLod(tReached, uv, 0.0);
+  bool leaf = mine.a < 0.5;
   vec3 p = contactView(uv, depth);
-  vec3 n = contactNormal(uv, p);
+  vec3 n = leaf ? vec3(0.0) : contactNormal(uv, p); // (a leaf's surface is the leaves about it, near or far)
   float slack = 0.02 + 0.006 * -p.z; // metres off its own plane a neighbour may lie and be of the same surface
   vec4 hollow = vec4(0.0);
   vec3 reached = vec3(0.0);
@@ -257,21 +270,22 @@ void main() {
     vec2 at = uv + vec2(x, y) / uRes;
     float d = textureLod(tDepth, at, 0.0).r;
     if (d >= 0.99999 || any(lessThan(at, vec2(0.0))) || any(greaterThan(at, vec2(1.0)))) continue;
+    vec4 theirs = textureLod(tReached, at, 0.0);
+    if ((theirs.a < 0.5) != leaf) continue;
     float same = max(1.0 - abs(dot(contactView(at, d) - p, n)) / slack, x == 0 && y == 0 ? 1.0 : 0.0);
     hollow += textureLod(tHollow, at, 0.0) * same;
     whole += same;
     if (x < -1 || y < -1) continue;
     float tent = same * (2.0 - abs(float(x))) * (2.0 - abs(float(y)));
-    reached += textureLod(tReached, at, 0.0).rgb * tent;
+    reached += theirs.rgb * tent;
     near += tent;
   }
   hollow /= whole;
   reached /= near;
-  float laid = textureLod(tReached, uv, 0.0).b;
   float shut = 1.0 - pow(clamp(hollow.a, 0.0, 1.0), uSeat.z);
   float keeps = reached.r * (1.0 - uSeat.x * shut) + reached.g * (1.0 - uSeat.y * shut);
   vec3 own = min(toneMap(textureLod(tScene, uv, 0.0).rgb), vec3(1.0));
-  gl_FragColor = vec4(hollow.rgb * (0.32 + min(own, vec3(0.5))) * (1.0 - own) * laid, mix(1.0, keeps, laid));
+  gl_FragColor = vec4(hollow.rgb * (0.32 + min(own, vec3(0.5))) * (1.0 - own) * mine.b, mix(1.0, keeps, mine.b));
 }
 `;
 

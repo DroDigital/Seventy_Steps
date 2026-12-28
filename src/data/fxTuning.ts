@@ -175,7 +175,8 @@ export const GROUNDING = {
   steps: 6, // ...in so many steps, closer together the nearer to it
   widest: 0.28, // the most of the picture's height a line may run
   march: 12, // the steps of the way to a light
-  body: 0.45, // how much of the dark where things meet a body takes: it has a light of its own to be read by (data/bodyLight.ts), and no shadow at its foot is laid on it
+  leaf: 0.45, // how much of the light from all round a leaf or a blade of grass hides, of what a stone there would (shaders/grounding.ts)
+  body: 0.4, // how much of the dark where things meet a body takes: it has a light of its own to be read by (data/bodyLight.ts), and no shadow at its foot is laid on it
   shines: [1.6, 2.4] as const, // the brightness (a pixel's brightest channel) over which what shines of itself is spared
 } as const;
 
@@ -184,7 +185,7 @@ export const GROUNDING = {
 export const PARTICLE_SOFT = 0.45;
 
 export const LIGHTING = {
-  ao: { strength: 0.95, direct: 0.62, power: 1.5, radius: 2.4, reach: 60 }, // the dark where things meet (2026-12-27: render/grounding.ts; it was 0.85 over 0.75 m, and one part in a hundred of the picture): the share of the light from all round that a point shut in on every side loses, and of a light's own; the power that deepens it; metres it looks about; metres from the lens it is gone by
+  ao: { strength: 0.98, direct: 0.86, power: 2.1, radius: 2.4, reach: 60 }, // the dark where things meet (2026-12-27: render/grounding.ts; it was 0.85 over 0.75 m, and one part in a hundred of the picture; the day after, from 0.95, 0.62 and 1.5, at which boots and headstones still stood a little loose at the game's own size): the share of the light from all round that a point shut in on every side loses, and of a light's own; the power that deepens it; metres it looks about; metres from the lens it is gone by
   gi: { strength: 1.1 }, // how much of its own light what stands near gives back to a point it rises over
   sheenMirror: { strength: 0.55, reach: 14, depth: 0.9, ripple: 0.025 }, // round 113, wet ground mirrors what stands over it: the most it shows, metres the mirrored ray is followed, metres deep a thing is taken to be, how much the rain ripples it
   contact: { strength: 0.92, reach: 0.7, lamps: 1.1, depth: 0.32, far: 48 }, // the shadow at a thing's foot (round 113; 2026-12-27: from every light, not the moon and the lantern alone): the share of a light a point loses at most to what stands across its way to it; metres the way is followed to the moon and the lantern, and to a lamp or a great light; metres deep a thing is taken to be; metres from the lens it is gone by

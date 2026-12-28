@@ -23,6 +23,7 @@ import { planeOf, type MirrorSpot } from './mirrorMath';
 import { mixRgb, type Rgb } from './palette';
 import { BURNS_THROUGH } from '../data/fxTuning';
 import { ownNumber } from './casterScene';
+import { footMesh, footOf, thinned } from './glassGround';
 import { casting, shadowMesh } from './moonShadow';
 import { propPieces, type Piece, type PropMat } from './propShapes';
 import { settleOnLand } from './propSettle';
@@ -132,6 +133,8 @@ function addSway(geo: THREE.BufferGeometry, p: Prop): void {
 
 /** What casts shadows (round 34: the moon's; 2026-12-27: the lantern's and the lamps' too): the bodies of things, not their lights, their windows or their glass (nor, till 2026-12-27, their cloth and trim: a tent threw no shadow, a sheeted body none). */
 const CASTS: ReadonlySet<Mat> = new Set(['stone', 'dressing', 'wood', 'trim', 'bark', 'leaf', 'clapboard', 'brick', 'shingle', 'rock', 'slab', 'cobble', 'cloth', 'metal', 'bone', 'wax', 'mirror']);
+/** What is clear: it stops some of a light, and has a dark of its own under its foot (render/glassGround.ts). */
+const CLEAR: ReadonlySet<Mat> = new Set(['glassware', 'liquid']);
 /** What is not darkened toward the ground (light is not baked into it): lamps, lit windows, and what is clear or silvered. */
 const UNSHADED: ReadonlySet<Mat> = new Set(['glow', 'rune', 'pane', 'mirror', 'glassware', 'liquid']);
 /** What takes the green of damp at its foot (2026-12-12: moss and grime where a wall meets the ground), and what its colour is multiplied by there. */
@@ -187,7 +190,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const mirrors: MirrorSpot[] = []; // where the glass of a mirror stands, for the one that is drawn (mirrorView.ts; round 79)
   const chimneys: Top[] = []; // where smoke goes up
   const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the shadows of the moon and of every flame
-  const own = new Map<THREE.BufferGeometry, number>(); // and which of them a flame burns within (render/casterScene.ts)
+  const own = new Map<THREE.BufferGeometry, number>(); // and which of them, and of what moves, a flame burns within (render/casterScene.ts)
+  const feet: THREE.BufferGeometry[] = []; // the dark under what is clear
   let spent = 0;
   for (const p of props) {
     if (p.set?.standsFor && seatsItself(p.set.standsFor)) continue; // (the creature it stands for sits there itself: render/models/modelSeated.ts)
@@ -207,6 +211,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       if (geo && isMoving(geo)) {
         carryMove(geo, p.yaw, p.x, p.y - propDrop(p), p.z); // its pivot and axis go where `placed` put its points
         movers.get(piece.mat)?.push(geo) ?? movers.set(piece.mat, [geo]);
+        if (around) own.set(geo, around);
       } else if (geo) {
         if (SWAYS.has(piece.mat)) addSway(geo, p);
         if (piece.mat === 'mirror') {
@@ -214,10 +219,13 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
           if (spot) mirrors.push(spot);
         }
         batch.get(mats[k])?.push(geo) ?? batch.set(mats[k], [geo]);
-        if (CASTS.has(piece.mat)) {
-          casters.push(geo);
-          if (around) own.set(geo, around);
+        const shade = CASTS.has(piece.mat) ? geo : CLEAR.has(piece.mat) ? thinned(geo) : null;
+        if (shade) {
+          casters.push(shade);
+          if (around) own.set(shade, around);
         }
+        const foot = piece.mat === 'glassware' ? footOf(geo, p.y - propDrop(p), p.built || p.laid ? null : surface) : null;
+        if (foot) feet.push(foot);
       }
       for (const [x, y, z] of piece.smoke ?? []) chimneys.push({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was, then placed
       if (!piece.light) continue;
@@ -250,6 +258,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   for (const batch of [groups, walls, laid, movers]) {
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
+      if (batch === movers && geos.some((g) => own.has(g))) for (const g of geos) g.setAttribute('aOwn', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(own.get(g) ?? 0), 1)); // (a censer swings with its fire in it)
       const mesh = new THREE.Mesh(mergeGeometries(geos), propMaterial(m, batch === walls, batch === movers, batch === laid));
       if (batch === movers) {
         mesh.frustumCulled = false; // (its points are not where its box says)
@@ -262,6 +271,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       yield;
     }
   }
+  const under = footMesh(feet);
+  if (under) meshes.push(under);
   const shadow = shadowMesh(casters, own);
   if (shadow) meshes.push(shadow);
   done(meshes, lights, chimneys);

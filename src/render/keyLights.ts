@@ -100,5 +100,11 @@ export function keysAbout(at: V3): Lit[] {
   return v <= 0.02 ? [] : stageKeys(stage).map((s) => ({ s, d: Math.hypot(s.x - at.x, s.y - at.y, s.z - at.z), v }));
 }
 
+/** How much of an open court's own light there is about a point: none under a roof, on the land or in a town. */
+export function courtLit(at: V3): number {
+  const stage = stageAbout(at, KEY.court[0]);
+  return stage?.kind === 'court' && STAGE_LIGHTS[stage.boss] ? stageLit(stage, at) : 0;
+}
+
 /** Every stage that has lights of its own (the tests and the tools). */
 export const litStages = (): readonly BossStage[] => bossStages().filter((s) => STAGE_LIGHTS[s.boss]);

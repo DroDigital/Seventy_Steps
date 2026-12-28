@@ -14,6 +14,7 @@ import { washPhase, type Stain, type WashLook } from './wallWash';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V3 } from '../core/geom';
+import { HALL_LOOKS } from '../data/hallLooks';
 import type { DungeonKit } from '../data/kits';
 import { getRegion } from '../data/regions';
 import { DUNGEON } from '../data/tuning';
@@ -441,6 +442,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     const r = roomAt(d.layout, x, z);
     return !!r && motifs[r.index] === 'niches' && kits[r.index].trim === 'masonry';
   };
+  const paleness = (r: RoomLayout): number => HALL_LOOKS[r.def.boss?.[0] ?? '']?.floor ?? 1; // (2026-12-27: a horror's hall whose floor is too pale for the light it is fought in: data/hallLooks.ts)
   const solids = d.parts.filter((q) => q.solid && q.look !== 'ceiling'); // what a torch must not hang inside
   const walls = d.parts.filter((q): q is BoxPart => q.shape === 'box' && q.solid && (q.look === 'wall' || q.look === 'ceiling'));
   const placed: LightSpot[] = []; // shared across wall sections, not the decorative fires in rooms
@@ -454,7 +456,8 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     const room = d.layout.rooms[part.room];
     const kit = kitOfRoom(d.layout, room); // each room its own kit (round 13)
     const ctx: Ctx = { ...wallContext(d.layout, hung[index].part, solids, kindles), stains, stock: nicheStock(roomKitId(d.layout.def.id, { kit: room.def.kit, sunk: floorRange(room)[0] < d.layout.base - 1.5 })), niched, lay: lays[part.room] };
-    const shade = part.look === 'wall' ? colour(kit) : roomShade(colour(kit), d.layout.def.id, part.room); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
+    const lying = part.look === 'floor' || part.look === 'step' || part.look === 'inlay';
+    const shade = part.look === 'wall' ? colour(kit) : scaleRgb(roomShade(colour(kit), d.layout.def.id, part.room), lying ? paleness(room) : 1); // (2026-11-27: each room's floor, roof and pillars its own shade of its stone, and its walls their own dressing; a wall keeps the kit's: two rooms' walls meet flush at a corner, and two shades there flickered)
     for (const { kind, geo: made, light } of partGeometry(part, shade, kit, at, ctx, placed, walls, part.shape === 'cyl' ? pillarFormOf(d.layout, room) : 'round', room, motifs[part.room], hung[index].part)) {
       const geo = made && kind !== 'wall' && part.look === 'wall' ? endAtRuins(made, ruins) : made;
       if (geo) {
@@ -468,7 +471,7 @@ export function* dungeonPieces(d: Dungeon, lights: LightSpot[], lost?: Stain[]):
     }
     if (k % PER_STEP === PER_STEP - 1) yield;
   }
-  const floorOf = (r: RoomLayout): Rgb => scaleRgb(roomShade(colour(kits[r.index]), d.layout.def.id, r.index), 0.9);
+  const floorOf = (r: RoomLayout): Rgb => scaleRgb(roomShade(colour(kits[r.index]), d.layout.def.id, r.index), 0.9 * paleness(r));
   for (const o of d.layout.doors) { // (2026-12-22: where two rooms' floors meet, a sill: doorSills.ts)
     if (crypt && (o.a === crypt || o.b === crypt)) continue; // (its own, in the thickness of its wall: yaddithGho/doorway.ts)
     const [n, off] = [DIRS[o.side], 0.25];

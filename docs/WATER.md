@@ -30,7 +30,7 @@ great waves (`world/seaSurface.ts`), where a body floats, falls or drowns, the d
 | A horror's flood | `render/fightViews.ts`; it hides at most `REALITY.floodOpacity`, so the marks of a blow are read through it as before |
 | A tidal surge | `render/surgeView.ts`, `shaders/surge.ts`: a breaker with its lip thrown forward, lit a little of itself. It reaches no further than the simulation's front |
 | The canal, the swamp tomb, Hypnos's basins, the foot of a dungeon's well | a room's `pool` list, `render/waterSheet.ts` `waterPlane`, `waterBlot`, `waterCross`, `waterDisc` |
-| Puddles | `shaders/world.ts`: the lantern lies in them as a broken gleam, and the drops ring in two sizes |
+| Puddles | `shaders/world.ts`: the lantern lies in them as a broken gleam, and so does every lamp and great light (`lampsInWater`, `shaders/common.ts`, 2026-12-27: they took three quarters of all the light that fell on them, and lay in a lit court as white panes), and the drops ring in two sizes |
 
 An inland water is a level mesh whose vertices carry its tint and `aWater`: the way it runs (m/s), metres in from the waterline, metres deep.
 `shaders/waterSheet.ts` does the rest: it thins at its bank until the bed shows, frets there, and a current carries two pictures of the waves,

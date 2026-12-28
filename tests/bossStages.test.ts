@@ -45,7 +45,14 @@ describe('the place a boss is fought in', () => {
       expect((s.kind === 'hall' ? HALL_LOOKS : COURT_LOOKS)[s.boss], `${s.boss}: its look`).toBeDefined();
       const keys = STAGE_LIGHTS[s.boss]?.keys ?? [];
       expect(keys.length, `${s.boss}: its lights`).toBeGreaterThanOrEqual(2);
-      for (const k of keys) if (k.ends !== undefined) expect(k.to, `${s.boss}: only a beam has an end`).toBeDefined();
+      for (const k of keys) {
+        if (k.ends !== undefined) expect(k.to, `${s.boss}: only a beam has an end`).toBeDefined();
+        const [u, v, h] = k.to ?? [k.at[0], k.at[1], 0];
+        const run = Math.hypot(k.at[0] - u, k.at[1] - v, k.at[2] - h);
+        expect(k.at[2], `${s.boss}: a light shines down`).toBeGreaterThan(h);
+        expect(run, `${s.boss}: one of its lights is out before it comes to what it lights`).toBeLessThan(0.55 * k.reach);
+        expect(run, `${s.boss}: and is no light laid on the floor`).toBeGreaterThan(1);
+      }
     }
   });
 

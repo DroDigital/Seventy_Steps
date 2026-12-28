@@ -255,21 +255,23 @@ describe('what a flame burns within', () => {
     const told = new Set<string>();
     let flames = 0;
     for (const [key, { p, region }] of of) {
-      const made: { spots: LightSpot[]; mesh?: THREE.Mesh } = { spots: [] };
+      const made: { spots: LightSpot[]; cast: THREE.Mesh[] } = { spots: [], cast: [] };
       const job = propJob([{ ...p, x: 0, y: 0, z: 0, yaw: 0, built: true }], getRegion(region) ?? REGIONS[0]!, (meshes, l) => {
         made.spots = l;
-        made.mesh = meshes.find((m) => m.layers.isEnabled(LANTERN_CASTER) && !m.layers.isEnabled(0));
+        made.cast = meshes.filter((m) => m.layers.isEnabled(LANTERN_CASTER)); // (what stands, and what moves of itself: where it was made)
       });
       while (!job.next().done);
-      const { spots, mesh } = made;
+      const { spots, cast } = made;
       const burning = spots.filter((s) => !s.slight && (s.kind === 'torch' || s.kind === 'fire' || s.kind === 'lamp'));
-      if (!mesh || !burning.length) continue;
+      if (!cast.length || !burning.length) continue;
       flames += burning.length;
-      const [at, own, index] = [mesh.geometry.getAttribute('position'), mesh.geometry.getAttribute('aOwn'), mesh.geometry.index!];
-      const all = Array.from({ length: index.count / 3 }, (_, i) => ({
-        own: own ? own.getX(index.getX(i * 3)) : 0,
-        t: new THREE.Triangle(...([0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, index.getX(i * 3 + k))) as [THREE.Vector3, THREE.Vector3, THREE.Vector3])),
-      }));
+      const all = cast.flatMap(({ geometry }) => {
+        const [at, own, index] = [geometry.getAttribute('position'), geometry.getAttribute('aOwn'), geometry.index!];
+        return Array.from({ length: index.count / 3 }, (_, i) => ({
+          own: own ? own.getX(index.getX(i * 3)) : 0,
+          t: new THREE.Triangle(...([0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, index.getX(i * 3 + k))) as [THREE.Vector3, THREE.Vector3, THREE.Vector3])),
+        }));
+      });
       for (const s of burning) {
         const hid = hidden(s, all.filter((o) => !s.own || o.own !== s.own).map((o) => o.t));
         if (hid > 40) shut.push(`${key}: hidden from ${hid} of 48 sides`); // (a furnace shows its fire by its door alone, and lights what is before that)

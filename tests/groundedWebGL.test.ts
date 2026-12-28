@@ -8,7 +8,7 @@ import { ABOUT, OUT, type renderGrounded } from './renderGrounded';
 // surface and was drawn of blocks, not of things, so a line of light ran under whatever stood there; the lamps but for three threw no shadow, and the dark of a corner was one part in a hundred.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shadow begins at its foot in every light and turns as it turns, the light from all round thins toward it, and bare ground is as it was', async () => {
+it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shadow begins at its foot in every light and turns as it turns, the light from all round thins toward it, and bare ground is as it was, and grass stays grass', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderGrounded.ts', name: 'fixture', formats: ['iife'] } },
@@ -39,6 +39,13 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
       expect(now, `the ${light}'s shadow of a thing that has turned`).toBeLessThan(0.6);
       expect(before, `where the ${light} would have had it as it was built`).toBeGreaterThan(0.95);
     }
+    // (2026-12-28: taken for stone, a stand of grass kept .74 of its light and .90 of its blades' contrast: a grey smudge)
+    expect(r.grass.seen, 'pixels of grass to judge by').toBeGreaterThan(2000);
+    expect(r.grass.leaves, 'the light the blades keep').toBeGreaterThan(0.94);
+    expect(r.grass.relief, 'how far the blades still stand out from one another').toBeGreaterThan(0.97);
+    expect(r.grass.ground, 'the ground among them, darker for them').toBeLessThan(0.8);
+    expect(r.grass.lit, 'the light the blades keep on the way from the lantern').toBeGreaterThan(0.97); // (.70 while they threw their shadows on one another)
+    expect(r.grass.under, 'the ground among them, in their shadow').toBeLessThan(0.9);
   } finally {
     await browser.close();
   }

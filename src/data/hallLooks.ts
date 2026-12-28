@@ -13,6 +13,7 @@ import { look, type Look } from './looks';
 export interface HallLook {
   look: Look;
   dark?: number; // the most of the night's dark it lies in (0..1; 1 unless it is said): a hall open to the sky is as black as the heath in the deep of the night, and a fight has to be read (as DUNGEON_LIGHT.arena has it for the roofed ones)
+  floor?: number; // the share of its stone's own paleness its floor keeps (2026-12-27: under the light a fight is read by, Kadath's marble and Yuggoth's fungus outshone what stood on them)
   cloth?: readonly [number, number, number]; // its carpets' colour, where not its kit's (render/floorInlay.ts): the one red lay in nearly every hall, and under a blue light it turned an anomaly's magenta
   air?: true; // what floats in it is its own (as render/yaddithGho/cryptFx.ts makes the crypt's), not its realm's (data/airFields.ts)
   mist?: Partial<Omit<FogDef, 'color'>>; // what is changed of the realm's mist (its colour is the look's)

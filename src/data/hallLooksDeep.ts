@@ -15,7 +15,7 @@ export const DEEP_LOOKS: Readonly<Record<string, HallLook>> = __DEMO__ ? {} : {
       sky: ['#5c90b0', '#0c1826'], ambient: ['#7ca0c0', 0.94], moon: ['#b8dcf4', 0.68], far: '#16283a', glow: 1.2,
     }),
     dark: 0.88,
-    mist: { density: 0.035, height: 1.4, haze: 0.0035, moon: 0.3, patchy: 0.6 },
+    mist: { density: 0.022, height: 1.4, haze: 0.003, moon: 0.3, patchy: 0.75 }, // (thin: seen from the door, any more lies over the light in the middle)
     cloth: [0.54, 0.44, 0.24], // sea-gold
   },
   // The abyss under the Old Ones' city: blue ice lit from within, black water, blind white birds.
@@ -66,7 +66,8 @@ export const DEEP_LOOKS: Readonly<Record<string, HallLook>> = __DEMO__ ? {} : {
     }),
     dark: 0.87,
     mist: { density: 0.03, height: 1.1, haze: 0.003, moon: 0.3, patchy: 0.6 },
-    cloth: [0.6, 0.44, 0.19], // gold on onyx
+    cloth: [0.46, 0.34, 0.14], // gold on onyx
+    floor: 0.58,
   },
   // Hypnos's studio on the Kentish coast: the red-gold beam from the corner of night, on white marble.
   hypnos: {
@@ -84,8 +85,9 @@ export const DEEP_LOOKS: Readonly<Record<string, HallLook>> = __DEMO__ ? {} : {
       sky: ['#947a70', '#1a1312'], ambient: ['#9c9494', 0.9], moon: ['#f0d4c0', 0.6], far: '#2a2020', glow: 0.9,
     }),
     dark: 0.88,
-    mist: { density: 0.04, height: 1.3, haze: 0.004, moon: 0.1, patchy: 0.7 },
+    mist: { density: 0.028, height: 1.3, haze: 0.0035, moon: 0.1, patchy: 0.8 },
     cloth: [0.48, 0.24, 0.12], // rust
+    floor: 0.7,
   },
   // Beyond the First Gate: hexagon thrones, pale gold on nothing.
   umr_at_tawil: {

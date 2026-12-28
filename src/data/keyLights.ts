@@ -11,6 +11,8 @@
  * cloud), falls on one place (`to`) so many metres wide (`ends`), and is all but nothing outside it; a fire burns low, bright about itself and
  * soon gone. So a place is laid out in three: a pool where the fight is; what the place is about (an altar, a hearth, a burnt house) lit at
  * its far side, so that the horror is read against it; and one or two small ones of the other temper in the corners. The rest is left dark.
+ * Then each was looked at with its horror standing in it: a light coming down steeply lights the floor under him, and one laid low from before him
+ * and to one side lights him (half as much again as what lies), so where the ground was the brightest thing in a fight, the first gave way to the second.
  *
  * All in the place's own frame (world/bossStages.ts): `at` is metres to the left hand as one comes in, metres along the way in from the fight's middle
  * (the door at the negative end), and metres over the floor. A tone may not read as an anomaly's (magenta, purple, void green: tests/bossStages.test.ts).

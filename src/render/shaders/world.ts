@@ -33,7 +33,7 @@ import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
 import { BLAST_BEND_GLSL, BLAST_GLSL } from './blast';
-import { FOLIAGE_FRAG, FOLIAGE_VERT } from './foliage';
+import { FOLIAGE_FRAG, FOLIAGE_VERT, LEAF_MARK } from './foliage';
 import { WIND_GLSL } from './wind';
 import { TWITCH_GLSL } from './twitch';
 import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
@@ -1092,7 +1092,7 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     float glint = pow(toMoon, 24.0) + 2.0 * pow(toMoon, 220.0);
     col = mix(col, uFogColor * vec3(0.8, 0.9, 1.0) + uLightColor * glint * 1.5, mirror * pud);
     float gleam = falloff > 0.0 ? pow(max(dot(back, toLamp / max(ld, 0.001)), 0.0), 70.0) : 0.0;
-    col += (lamp * 0.75 + uLanternColor * falloff * lanternVis * gleam * 1.6 + vec3(0.2, 0.22, 0.25) * ring) * pud;
+    col += (lampsInWater(vWorld, back, 140.0) * 0.6 + uLanternColor * falloff * lanternVis * gleam * 1.6 + vec3(0.2, 0.22, 0.25) * ring) * pud;
     col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
   }
 #ifdef PANES
@@ -1115,7 +1115,12 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
   float alpha = uCharacter > 0.5 && uMarkCharacters > 0.5 && uOpacity > 0.99 ? 0.75 : uOpacity; // (a character's mark is for what is solid: a lamp's clear glass on a rig was three quarters solid by it, 2026-12-23)
 ${SURFACE_APPLY}
 ${import.meta.env.DEV ? RELIEF_VIEW_GLSL : ''}
-  if (alpha > 0.999) alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)
+  if (alpha > 0.999) {
+    alpha -= 0.08 * clamp(shine, 0.0, 1.0); // (0.92..1: a surface; below 0.9 a character, below 0.5 the Colour)
+#ifdef FOLIAGE
+    alpha += ${LEAF_MARK.toFixed(2)};
+#endif
+  }
 #ifdef SKIN_BEYOND
   gl_FragColor = vec4(mix(col, uFogColor, beyondFog * uFogAmount), alpha);
 #else

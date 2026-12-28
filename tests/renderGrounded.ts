@@ -1,14 +1,17 @@
 /**
  * WebGL fixture for groundedWebGL.test.ts: a pillar on a flat floor, through the game's own pipeline (the shadow maps, the world shader, the grounding laid over it), in
  * each light there is by itself. A point of the floor is measured against the same point with the pillar gone, so neither the floor's own grain nor the light's falling off counts.
- * And two more: a dais far off, its steps a few pixels high; and a slab that turns of itself (render/motion.ts), half a turn on.
+ * And three more: a dais far off, its steps a few pixels high; a slab that turns of itself (render/motion.ts), half a turn on; and a stand of grass.
  */
 import * as THREE from 'three';
+import { createRng } from '../src/core/rng';
 import { LAMP_SHADOWS } from '../src/data/fxTuning';
 import { LIGHTING } from '../src/data/tuning';
+import { Builder } from '../src/render/groundCover';
 import { casting } from '../src/render/moonShadow';
 import { moving } from '../src/render/motion';
-import { createPipeline } from '../src/render/pipeline';
+import { createPipeline, type Pipeline } from '../src/render/pipeline';
+import { clump } from '../src/render/plantForms';
 import { createWorldMaterial, worldUniforms as w } from '../src/render/worldMaterial';
 
 const HALF = 0.3; // the pillar's half width
@@ -31,6 +34,11 @@ export interface Grounded {
   lone: number;
   /** The share of its light the floor keeps under a slab that has turned half about its post since it was built: where it is now, and where it was made. */
   turned: Record<'moon' | 'lamp', { now: number; before: number }>;
+  /**
+   * A stand of grass with the dark where things meet laid on it, against the same without: the light its leaves keep, how far they still stand out from one another, and the light the ground among them keeps.
+   * `lit`: the light they keep where the way to the lantern alone is followed; `under`: what the ground among them does.
+   */
+  grass: { leaves: number; relief: number; ground: number; lit: number; under: number; seen: number };
 }
 
 export function renderGrounded(): Grounded {
@@ -47,8 +55,11 @@ export function renderGrounded(): Grounded {
   const SLAB = { out: 1.2, up: 1.2 };
   const slab = casting(new THREE.Mesh(moving(new THREE.BoxGeometry(0.8, 0.1, 0.8).translate(SLAB.out, SLAB.up, 0), { pivot: [0, SLAB.up, 0], spin: 1 }), createWorldMaterial({ texture: 'cloth', neutralCloth: true, move: true })));
   slab.frustumCulled = false;
-  dais.visible = slab.visible = false;
-  const scene = new THREE.Scene().add(floor, pillar, dais, slab);
+  const [stand, rng] = [new Builder(true), createRng(11)];
+  for (let i = 0; i < 48; i++) clump(stand, rng, (i % 8) * 0.34 - 0.6, 0, Math.floor(i / 8) * 0.34 - 0.6, 0.55, 0.6, [1, 1, 1], ['grass', 'grass3'], 3, 0.5);
+  const grass = new THREE.Mesh(stand.geometry()!, createWorldMaterial({ texture: 'grass', foliage: true, vertexColors: true, sway: true }));
+  dais.visible = slab.visible = grass.visible = false;
+  const scene = new THREE.Scene().add(floor, pillar, dais, slab, grass);
 
   const draw = (stands: boolean): ((x: number, z: number) => number) => {
     pillar.visible = stands;
@@ -141,5 +152,55 @@ export function renderGrounded(): Grounded {
     const at = (x: number): number => hung(x, -0.3 * over[name]) / gone(x, -0.3 * over[name]); // (a little back from the middle, where the slab itself does not stand before it)
     turned[name] = { now: at(-SLAB.out * over[name]), before: at(SLAB.out * over[name]) };
   }
-  return { shadow, beside, hollow, bare, lone, turned };
+
+  // The grass, in the light from all round and the lantern's: the dark where things meet alone, then neither, then the way to the lantern alone.
+  dark();
+  w.uTime.value = 0;
+  w.uAmbient.value.setScalar(0.5);
+  lights.lantern();
+  grass.visible = true;
+  LIGHTING.contact.strength = 0;
+  draw(false);
+  const shaded = new Uint8ClampedArray(pipe.grab().data);
+  const marks = markedLeaves(pipe, width, height);
+  pipe.grounding.uniforms.uSeat.value.set(0, 0, 1);
+  pipe.grounding.uniforms.uHollow.value.w = 0;
+  draw(false);
+  const unshaded = new Uint8ClampedArray(pipe.grab().data);
+  LIGHTING.contact.strength = contact;
+  draw(false);
+  const { data: cut } = pipe.grab();
+  const sums = { leaf: [0, 0, 0, 0], ground: [0, 0], cut: [0, 0], n: 0 };
+  const [low, high] = [new THREE.Vector3(-0.6, 0, 1.1).project(camera), new THREE.Vector3(1.8, 0, -0.6).project(camera)]; // (the ground the stand is on, as it is seen)
+  for (let y = Math.floor((low.y * 0.5 + 0.5) * height); y < (high.y * 0.5 + 0.5) * height; y++) for (let x = Math.floor((low.x * 0.5 + 0.5) * width); x < (high.x * 0.5 + 0.5) * width; x++) {
+    const i = (y * width + x) * 4;
+    const [a, b] = [shaded[i + 1]!, unshaded[i + 1]!];
+    sums.cut[marks[i]! > 127 ? 0 : 1]! += cut[i + 1]!;
+    if (marks[i]! > 127) {
+      sums.n++;
+      for (const [k, v] of [a, a * a, b, b * b].entries()) sums.leaf[k]! += v;
+    } else {
+      sums.ground[0]! += a;
+      sums.ground[1]! += b;
+    }
+  }
+  const spread = (one: number, two: number): number => Math.sqrt(Math.max(0, two / sums.n - (one / sums.n) ** 2)) / (one / sums.n);
+  const [a, aa, b, bb] = sums.leaf as [number, number, number, number];
+  return { shadow, beside, hollow, bare, lone, turned, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
+}
+
+/** Which pixels of the last picture are marked a leaf's (red: 255), rows from the bottom. */
+function markedLeaves(pipe: Pipeline, width: number, height: number): Uint8Array {
+  const to = new THREE.WebGLRenderTarget(width, height, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+  const all = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { t: pipe.grounding.uniforms.tScene }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D t; void main() { gl_FragColor = vec4(vec3(abs(texelFetch(t, ivec2(gl_FragCoord.xy), 0).a - 1.25) < 0.1 ? 1.0 : 0.0), 1.0); }',
+  }));
+  all.frustumCulled = false;
+  pipe.renderer.setRenderTarget(to);
+  pipe.renderer.render(new THREE.Scene().add(all), new THREE.Camera());
+  const out = new Uint8Array(width * height * 4);
+  pipe.renderer.readRenderTargetPixels(to, 0, 0, width, height, out);
+  pipe.renderer.setRenderTarget(null);
+  return out;
 }
