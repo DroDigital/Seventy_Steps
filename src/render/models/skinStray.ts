@@ -3,18 +3,22 @@
  * Father Dagon's tail hung to its very tip by a quarter on his thighs, so that each step he took dragged it about, and as he crouched its
  * end was drawn out like a sheet. What is let go is told in the body's motion (data/motion, `skin`), so that it holds for whatever file of
  * the model has shipped. Skin near the bone keeps to it, and it is let go little by little from there: there is no seam. And where a limb
- * was made as one with the flank it lay against (Nug's forelegs), the skin between them gives as a fold of loose hide does. Pure numbers,
- * no Three.js.
+ * was made as one with the flank it lay against (Nug's forelegs), the skin between them gives as a fold of loose hide does; and where two
+ * that only stand side by side were hung on each other (Medusa's boots, the inner side of each in part on the other foot: at every stride
+ * they were drawn out toward each other over the floor), each keeps its own. Pure numbers, no Three.js.
  */
 
 import { motionOf } from '../../data/motion/bossMotion';
 import { STRAY } from '../../data/motion/motionTuning';
 import type { SkinStray } from '../../data/motion/motionTypes';
+import { rigOf } from './life/rig';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { footed } from './skinFoot';
+import { trained } from './skinTrain';
 
 type Capsule = readonly number[]; // two ends and a radius
 
-/** How far (x, y, z) is from the flesh of the capsules `of`, metres. */
+/** How far (x, y, z) is from the flesh of the capsules `of`, metres (less than nought: so deep in it). */
 function farFrom(of: readonly Capsule[], x: number, y: number, z: number): number {
   let least = Infinity;
   for (const [ax, ay, az, bx, by, bz, r] of of) {
@@ -23,7 +27,7 @@ function farFrom(of: readonly Capsule[], x: number, y: number, z: number): numbe
     const t = long > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / long)) : 0;
     least = Math.min(least, Math.hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - r);
   }
-  return Math.max(0, least);
+  return least;
 }
 
 /** What bone `b` is made of: the volumes the game knows of it, else the way from its joint to the next ones. */
@@ -58,7 +62,7 @@ function letGo(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): voi
     let gone = 0;
     for (let k = 0; k < 4; k++) {
       const flesh = weights[o + k] ? stray[on[o + k]] : null;
-      const far = flesh ? farFrom(flesh, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]) / height : 0;
+      const far = flesh ? Math.max(0, farFrom(flesh, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2])) / height : 0;
       left[k] = weights[o + k] * (1 - goes * smooth(STRAY.near, STRAY.far, far));
       gone += weights[o + k] - left[k];
     }
@@ -69,6 +73,33 @@ function letGo(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): voi
       if (weights[o + k] > weights[o + most]) most = k;
     }
     weights[o + most] += 255 - sum;
+  }
+}
+
+/** Each point of `lod` that hangs both on the bones `of` and on the bones `not` goes wholly with whichever it lies nearer to, and no face goes from the one to the other. */
+function part(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray): void {
+  const sides = [of, not].map((which) => model.bones.map((b) => which.test(b.name)));
+  const flesh = sides.map((mine) => model.bones.flatMap((_, b) => (mine[b] ? fleshOf(model, b) : [])));
+  const { pos, bones: on, weights, index } = lod;
+  const holding = (v: number): number[] => sides.map((mine) => [0, 1, 2, 3].reduce((sum, k) => sum + (mine[on[v * 4 + k]] ? weights[v * 4 + k] : 0), 0));
+  for (let v = 0; v < lod.verts; v++) {
+    const o = v * 4;
+    const holds = holding(v);
+    if (!holds[0] || !holds[1]) continue;
+    const [here, there] = flesh.map((f) => farFrom(f, pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]));
+    const [keeps, loses] = here <= there ? [0, 1] : [1, 0];
+    const more = 1 + holds[loses] / holds[keeps];
+    let [sum, most] = [0, 0];
+    for (let k = 0; k < 4; k++) {
+      weights[o + k] = sides[loses][on[o + k]] ? 0 : Math.round(sides[keeps][on[o + k]] ? weights[o + k] * more : weights[o + k]);
+      sum += weights[o + k];
+      if (weights[o + k] > weights[o + most]) most = k;
+    }
+    weights[o + most] += 255 - sum;
+  }
+  for (let t = 0; t < index.length; t += 3) {
+    const corners = [index[t], index[t + 1], index[t + 2]].map(holding);
+    if (corners.some(([here]) => here) && corners.some(([, there]) => there)) index[t + 1] = index[t + 2] = index[t]; // (a face of no size is not drawn)
   }
 }
 
@@ -151,9 +182,13 @@ function soften(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray, rou
 
 /** `model` with the skin that strays let go: what its file holds is changed, once, as it is read. */
 export function tidied(model: CreatureModel): CreatureModel {
-  for (const stray of motionOf(model.id)?.skin ?? []) for (const lod of model.lods) {
-    letGo(model, lod, stray);
+  const motion = motionOf(model.id);
+  if (motion?.train) trained(model, motion.train);
+  for (const stray of motion?.skin ?? []) for (const lod of model.lods) {
+    if (stray.apart) part(model, lod, stray);
+    else letGo(model, lod, stray);
     if (stray.folds) soften(model, lod, stray, stray.folds);
   }
+  if (motion) for (const lod of model.lods) footed(model, lod, rigOf(model, motion).legs);
   return model;
 }

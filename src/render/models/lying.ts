@@ -95,6 +95,7 @@ export function laid(l: Lying, i: number, free: Turn, borne: Turn, own: Turn, hi
   l.kept[i] = long < 1e-6 ? 0 : (!l.first[i] && unfold(borne, dir, o) ? 1 : 0) + (down(l, i, -steepest(over, long), dt) ? 2 : 0);
   if (l.kept[i] < 2) l.round[i] = 0;
   if (!swings && dt >= 0) eased(l, o, ux, uy, uz, -straight(over, long), dt);
+  if (!swings && l.kept[i] && !l.first[i]) drawnRound(borne, dir, o);
   const [x, y, z] = [V.x, V.y, V.z];
   way[o] = x;
   way[o + 1] = y;
@@ -166,6 +167,24 @@ function down(l: Lying, i: number, least: number, dt: number): boolean {
   }
   [V.x, V.y, V.z] = [Math.sin(to) * flat, least, Math.cos(to) * flat];
   return true;
+}
+
+/** A link that lies where it lay while the one before it is drawn round, bent as far as it goes at that joint, is drawn round after it: `V`, as high as it is. (Till 2026-12-28 Shub-Niggurath's ropes were folded back on themselves as she turned.) */
+function drawnRound(borne: Turn, dir: Float32Array, o: number): void {
+  const { x, y, z } = V;
+  pointed(borne, dir, o);
+  const [ux, uy, uz] = [V.x, V.y, V.z];
+  [V.x, V.y, V.z] = [x, y, z];
+  if (ux * x + uy * y + uz * z >= BENDS[0]) return;
+  const [level, flat] = [Math.hypot(ux, uz), Math.hypot(x, z)];
+  if (level < 1e-3 || flat < 1e-3) return;
+  const to = Math.atan2(ux, uz);
+  let off = Math.atan2(x, z) - to;
+  off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
+  const most = Math.acos(Math.min(1, Math.max(-1, (BENDS[0] - uy * y) / (level * flat))));
+  if (Math.abs(off) <= most) return;
+  const at = to + Math.sign(off) * most;
+  [V.x, V.z] = [Math.sin(at) * flat, Math.cos(at) * flat];
 }
 
 /** What the ground makes of it comes on and goes off again in a moment and not at once: `V`, which would have pointed the way (ux, uy, uz), and no lower than `least`. */

@@ -41,6 +41,19 @@ export interface MotionSteps {
   lift?: number; // how high a foot is picked up for a step of its own, of the leg's length
   quick?: number; // how long such a step takes, against its size's
   any?: boolean; // it has no front to go by: it goes any way alike, and never backward
+  most?: number; // the furthest any part of it comes round toward the way it goes, degrees, if further than others (PACE.most)
+  about?: number; // what a beast comes round about: its chest stays where it is (1), or its middle does (0.5)
+  bounds?: MotionBounds; // faster than its legs can walk it, it leaps along
+}
+
+/** How a small beast bounds (render/models/life/bound.ts). */
+export interface MotionBounds {
+  past: number; // metres a second, in the model's own size: from this on
+  long: number; // metres each bound takes it...
+  at: number; // ...at this speed
+  rise: number; // how high it flies between its hind feet and its hands, a share of its height
+  pitch: number; // degrees its nose goes up as it is driven off, and down as it comes onto its hands
+  arch: number; // and how far its back is gathered and thrown out, each way
 }
 
 /** How a walk is carried, degrees each way at a stride of its clip's own length: only what the clip has less of is added. */
@@ -273,9 +286,13 @@ export interface MotionHurt {
 /**
  * Skin that hangs mostly on the bones `of` is let go by the bones `not`, the further it is from them. `folds`: the two were made as one
  * where they lay against each other, and so many faces about that seam give as a fold of loose skin does (else the raised limb draws a sheet
- * after it).
+ * after it). `apart`: the two stand side by side and are one nowhere (a pair of boots): each point of them goes wholly with whichever it
+ * lies nearer to, and the few faces that joined them where they touched are left out.
  */
-export interface SkinStray { of: RegExp; not: RegExp; folds?: number }
+export interface SkinStray { of: RegExp; not: RegExp; folds?: number; apart?: boolean }
+
+/** The train of a robe, that its maker hung on the feet it lies about: what of it is further off each foot than so many of its radii goes with that foot's toes, that stay flat on the ground (render/models/skinTrain.ts). */
+export interface SkinTrain { feet: readonly { foot: RegExp; toe: RegExp }[]; beyond: number }
 
 export interface Motion {
   rig?: MotionRig;
@@ -306,6 +323,7 @@ export interface Motion {
   lies?: RegExp;
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
+  train?: SkinTrain;
   /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */
   still?: { share: number; why: string } | null;
   /** What is otherwise from a later phase of its fight on (counted from nought): one that has woken, one that has stopped. */

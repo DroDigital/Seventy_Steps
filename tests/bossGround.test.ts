@@ -99,7 +99,7 @@ describe('what of a great adversary comes down to the ground', () => {
       wrung.of((2 * Math.atan2(Math.abs(about), Math.abs(own))) / DEG, `${name} ${where}`);
     }
     expect(low.much, `under the ground: ${low.where}`).toBeLessThan(0.02);
-    expect(bent.much, `bent: ${bent.where}`).toBeLessThan(95);
+    expect(bent.much, `bent: ${bent.where}`).toBeLessThan(62);
     expect(wrung.much, `wrung: ${wrung.where}`).toBeLessThan(25);
   });
 });

@@ -11,6 +11,7 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   ...MAN,
   rig: man([0.8, 0.8]),
+  skin: [{ of: /^(shin|foot|toe)L$/, not: /^(shin|foot|toe)R$/, apart: true }], // (its maker hung the inner side of each foot in part on the other)
   steps: { turn: { hips: 0.6, chest: 0.2, feet: 0.66 }, stride: [0.72, 1.36], quick: 1.1 },
   carriage: { hips: 12, chest: 7.5, list: 7.5, sway: 0.02, bob: 0.006, arms: 15, elbow: 12 },
   breath: { every: 5.2, chest: 2.4, shoulders: 2.4, belly: 0.5, winded: 0.9 },

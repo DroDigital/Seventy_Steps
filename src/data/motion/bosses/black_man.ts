@@ -10,6 +10,7 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   ...MAN,
   rig: man([0.5, 0.5]),
+  train: { feet: [{ foot: /^(shin|foot)L$/, toe: /^toeL$/ }, { foot: /^(shin|foot)R$/, toe: /^toeR$/ }], beyond: 1.6 }, // (his robe lies on the floor about his shoes)
   carriage: { hips: 5, chest: 4, list: 2.6, sway: 0.01, bob: 0.009, arms: 12, elbow: 6 },
   breath: null,
   shift: null,

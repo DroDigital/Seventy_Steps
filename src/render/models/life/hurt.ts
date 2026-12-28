@@ -80,6 +80,7 @@ export interface Hurt {
   answers: Answer[];
   is: Float32Array; // where each channel is...
   v: Float32Array; // ...and how fast that changes
+  toss: { up: number; v: number; falls: number }; // how high it is thrown off its feet, metres, how fast it goes up, and how fast that is taken from it
   off: [left: number, ahead: number]; // how far it is driven, metres
   push: [left: number, ahead: number];
   round: [number, number, number]; // and how far it is turned about its own middle, a rotation vector about the body's axes...
@@ -111,7 +112,7 @@ export function createHurt(model: CreatureModel, rig: Rig, root: number, hangs: 
   const regions = regionsOf(model, rig, hangs);
   return {
     regions, drawn: withdrawnOf(model, regions), hangs, sheets, solved: new Set(solves ? rig.legs.flatMap((l) => [...l.bones]) : []), spared, level: lies,
-    thrown: createThrown(model, root), guard: createGuard(model, rig, clips), answers: [], is: new Float32Array(CHANNELS), v: new Float32Array(CHANNELS), off: [0, 0], push: [0, 0], round: [0, 0, 0], spin: [0, 0, 0],
+    thrown: createThrown(model, root), guard: createGuard(model, rig, clips), answers: [], is: new Float32Array(CHANNELS), v: new Float32Array(CHANNELS), toss: { up: 0, v: 0, falls: 1 }, off: [0, 0], push: [0, 0], round: [0, 0, 0], spin: [0, 0, 0],
     knees: new Float32Array(rig.legs.length), bends: new Float32Array(rig.legs.length), acts: [],
     eye: { bone: -1, at: [0, 0, 0], out: [0, 0, 1], on: 0, v: 0, much: 0, waits: 0, stays: 0 }, flinch: 1, eases: 1, throws: 1, dies: 1, live: false,
   };
@@ -224,7 +225,7 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
     const much = Math.min(1, Math.max(0, (guard - starts) * whole + 0.2));
     sendHands(h.guard, model, rig, stand, holdOf(model, rig, w.part, bone, spot.at, spot.out, { ...region, of }), side, of === 'arm' ? region.limb : -1, w.heavy && of === 'trunk', w.out[2] < -HANDS.behind && of !== 'arm', much, slow);
   }
-  if (feet && (knock.drop ?? 0) < 0) feet.flung((FLUNG * root) / (2 * Math.PI * knock.hz)); // (it is taken off the ground)
+  if (feet && (knock.drop ?? 0) < 0) feet.flung(tossed(h, -knock.drop! * model.height * Math.min(1.5, hard * loose * DRIVEN[of]), (FLUNG * root) / (2 * Math.PI * knock.hz))); // (it is taken off the ground)
   else if (w.whole && feet && free) rig.legs.forEach((leg, i) => feet.snatch(i, (LAMED.over + 0.05 * i) * root, LAMED.lift * leg.length));
   if (of === 'leg' && region.limb >= 0 && h.solved.size) lamed(h, rig, stand, w, region.limb, hard, felt, feet, free, root);
   for (const { at, not, gesture } of m.own) {
@@ -234,6 +235,13 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
     if (under.length > 1) continue;
     h.acts.push({ gesture, at: -0.4 * ANSWER.waits * slow, side: side < 0 ? -1 : 1, much: Math.min(1.3, force) * (under.length ? 0.6 : 1) });
   }
+}
+
+/** It is thrown `high` into the air at the most, for `over` seconds if it stood: up at once and down again, so that nothing of it scrapes along the ground meanwhile. How long it is up there now. */
+function tossed({ toss }: Hurt, high: number, over: number): number {
+  toss.falls = Math.max(toss.up > 0 ? toss.falls : 0, (8 * high) / (over * over));
+  toss.v = Math.max(toss.v, (4 * high) / over);
+  return (toss.v + Math.sqrt(toss.v * toss.v + 2 * toss.falls * toss.up)) / Math.max(1e-6, toss.falls);
 }
 
 /** It is knocked off its balance: the feet that are furthest the way it goes step out to catch it, and its hips go over them (`to`, its answer). */
@@ -317,6 +325,13 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
     if (Math.abs(h.is[c]) > 1e-4) any = true;
   }
   if (h.answers.length) any = true;
+  const { toss } = h;
+  if (toss.up > 0 || toss.v > 0) {
+    toss.up += (toss.v - 0.5 * toss.falls * dt) * dt;
+    toss.v -= toss.falls * dt;
+    if (toss.up <= 0) [toss.up, toss.v] = [0, 0];
+    any = true;
+  }
   // all of it driven, and its knees knocked: springs that may swing past
   const knock = spec.knock ?? KNOCK;
   const swing = (x: number, v: number, hz: number, damp: number): [number, number] => {
@@ -354,6 +369,7 @@ export function calm(h: Hurt): void {
   h.answers.length = h.acts.length = 0;
   for (const v of [h.is, h.v, h.knees, h.bends]) v.fill(0);
   [h.off, h.push, h.round, h.spin] = [[0, 0], [0, 0], [0, 0, 0], [0, 0, 0]];
+  [h.toss.up, h.toss.v] = [0, 0];
   Object.assign(h.eye, { on: 0, v: 0, waits: 0, stays: 0 });
   stillThrown(h.thrown);
   stillWithdrawn(h.drawn);
@@ -412,7 +428,7 @@ export function layAnswer(h: Hurt, m: Hurting, model: CreatureModel, p: Posture,
   add(p.hips, tilt * v, 0, -tilt * u);
   add(p.chest, 1.3 * tilt * v, 0, -1.3 * tilt * u);
   add(p.head, 0.7 * tilt * v, 0, -0.7 * tilt * u);
-  p.move[1] -= (knock.drop ?? 0) * height * Math.min(1.5, u * u + v * v);
+  p.move[1] += h.toss.up * thrown - Math.max(0, knock.drop ?? 0) * height * Math.min(1.5, u * u + v * v);
 }
 
 /** And what it asks of single bones. */

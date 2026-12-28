@@ -5,8 +5,9 @@
  * down later and is taken up sooner, and is that much longer in the air, as a walk becomes a run. Pure numbers, no Three.js.
  */
 
-import { FEET, WHEEL } from '../../../data/motion/motionTuning';
+import { BOUNDS, FEET, WHEEL } from '../../../data/motion/motionTuning';
 import type { CreatureModel } from '../modelFormat';
+import { brought, drawnUp, type Bound } from './bound';
 import { smooth } from './drift';
 import { BEATS, beatAt, type FootLine } from './gait';
 import { wrap, type Pace } from './pace';
@@ -21,7 +22,11 @@ export interface Course {
   stance: number;
   left: number; // ...and what is left of that
   turn: number; // how far round it is set down ahead of where it is to be, or left behind it: of a body that turns where it stands
+  high: number; // how high it is drawn up, of its leg's length: of one that bounds
 }
+
+/** How far a body's hips, and its chest, are carried aside as they come round to the way it goes, metres to its left and ahead. */
+export type Swung = readonly [hipsX: number, hipsZ: number, chestX: number, chestZ: number];
 
 /** What is left of a turn past the last whole one. */
 const part = (a: number): number => ((a % 1) + 1) % 1;
@@ -37,8 +42,8 @@ function throughAt(line: FootLine, p: number): number {
 
 export interface Courses {
   readonly now: Course;
-  /** Leg `i`'s foot, its clip having it at (`x`, `z`), into `now`. `phase`: where in its loop it is (null: it stands); `swung`: how far its hips are carried round to the side; `points`: how its foot is turned. */
-  set(i: number, line: FootLine, x: number, z: number, phase: number | null, pace: Pace, swung: readonly [x: number, z: number], points: number): void;
+  /** Leg `i`'s foot, its clip having it at (`x`, `z`), into `now`. `phase`: where in its loop it is (null: it stands); `swung`: how far it is carried aside; `points`: how its foot is turned; `bound`: it goes in bounds, and `phase` is where in one. */
+  set(i: number, line: FootLine, x: number, z: number, phase: number | null, pace: Pace, swung: Swung, points: number, bound?: Bound | null): void;
   /** The same of one that comes round where it stands by the turning loop `line` is of, `wheels` radians in each turn of that (less than nought: to its right, the loop going backward). */
   wheel(line: FootLine, phase: number, wheels: number): void;
 }
@@ -46,7 +51,7 @@ export interface Courses {
 export function createCourses(model: CreatureModel, rig: Rig): Courses {
   const pivot = rig.hips >= 0 ? model.bones[rig.hips].at : ([0, 0, 0] as const);
   const breast = rig.chest >= 0 ? model.bones[rig.chest].at : pivot;
-  const now: Course = { x: 0, z: 0, down: true, through: 0, air: 1, stance: 1, left: 1, turn: 0 };
+  const now: Course = { x: 0, z: 0, down: true, through: 0, air: 1, stance: 1, left: 1, turn: 0, high: 0 };
 
   /** How far along (`dx`, `dz`) from (`x`, `z`) the foot may be set down ahead of the middle of its line, or behind it, for its ankle to be in its hip's reach. */
   const reach = (hx: number, hy: number, hz: number, x: number, y: number, z: number, dx: number, dz: number, long: number, least: number): number => {
@@ -61,6 +66,7 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
     wheel(line, phase, wheels) { // (as a man does it: the foot is set down as far round ahead of the middle of its stance as it is left behind by the end of it, and swings from the one to the other)
       const k = beatAt(phase);
       const back = wheels < 0;
+      now.high = 0;
       const half = Math.min(FEET.twist * WHEEL.turned, (Math.abs(wheels) * line.stay[k]) / 2);
       const on = back ? 1 - line.on[k] : line.on[k];
       const through = throughAt(line, phase);
@@ -73,11 +79,11 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
       now.x = mx * c + mz * s;
       now.z = mz * c - mx * s;
     },
-    set(i, line, x, z, phase, pace, swung, points) {
-      now.turn = 0;
+    set(i, line, x, z, phase, pace, swung, points, bound = null) {
+      now.turn = now.high = 0;
       const leg = rig.legs[i];
       const [mx, mz] = line.mid;
-      const [about, round, sx, sz] = leg.fore ? [breast, pace.chest, 0, 0] : [pivot, pace.hips, swung[0], swung[1]];
+      const [about, round, sx, sz] = leg.fore ? [breast, pace.chest, swung[2], swung[3]] : [pivot, pace.hips, swung[0], swung[1]];
       const [c, s] = [Math.cos(round), Math.sin(round)];
       const [ox, oz] = [mx - about[0], mz - about[2]];
       let [cx, cz] = [about[0] + ox * c + oz * s + sx, about[2] - ox * s + oz * c + sz];
@@ -92,7 +98,7 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
         stride *= Math.min(FEET.wheels[1], Math.max(fast, Math.min(FEET.wheels[0], Math.hypot(wx, wz))));
       }
       const [pc, ps] = [Math.cos(path), Math.sin(path)];
-      const half = Math.max(1e-3, line.half * stride);
+      const half = Math.max(1e-3, bound ? (bound.stays[i] * bound.long) / 2 : line.half * stride);
       if (leg.mate >= 0) { // going sidelong, one foot would come down in the other's track, and the legs through each other: they are kept apart, unless they stand too wide for that
         const lacks = FEET.apart - Math.abs(Math.cos(path - round));
         const meets = Math.min(1, Math.max(0, 2 - (2 * Math.abs(mx) * Math.abs(Math.sin(path - round))) / half));
@@ -101,7 +107,7 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
         cz -= wide * ps;
       }
       let ahead = (z - mz) * stride; // along the way it goes, and across it
-      const across = (x - mx) * stride;
+      const across = (x - mx) * (bound ? 1 : stride);
       now.down = phase === null || (!line.once && !!line.down[beatAt(phase)]);
       [now.through, now.air, now.stance, now.left] = [phase === null || line.once ? 0 : throughAt(line, phase), line.air, line.duty, line.duty];
       if (phase !== null && line.once) {
@@ -115,6 +121,20 @@ export function createCourses(model: CreatureModel, rig: Rig): Courses {
         const front = reach(hx, hy, hz, cx + ax, line.floor + ay, cz + az, ps, pc, lands * line.span, least);
         const rolls = Math.max(0, Math.cos(path - points)); // (behind, the heel comes up over the toes: so much nearer and higher the ankle)
         const behind = reach(hx, hy, hz, cx + ax + ps * line.rolls[0] * rolls, line.floor + ay + line.rolls[1] * rolls, cz + az + pc * line.rolls[0] * rolls, -ps, -pc, leaves * line.span, least);
+        if (bound) { // (each foot stands for no longer than the body takes to go over it)
+          const trails = leg.fore ? behind : behind * (1 - bound.sits);
+          const stays = (bound.stays[i] = Math.min(BOUNDS.longest, (front + trails) / bound.long));
+          const on = part(phase - bound.lands[i]);
+          [now.stance, now.air, now.down] = [stays, 1 - stays, on < stays];
+          now.left = pace.back ? on : stays - on;
+          const through = Math.max(0, (on - stays) / (1 - stays));
+          now.through = now.down ? 0 : pace.back ? 1 - through : through;
+          if (!now.down) now.high = BOUNDS.high * drawnUp(through);
+          ahead = now.down ? front - on * bound.long : (front + trails) * brought(through) - trails;
+          now.x = cx + across * pc + ahead * ps;
+          now.z = cz - across * ps + ahead * pc;
+          return;
+        }
         const from = line.duty * Math.min(0.45, Math.max(0, (1 - front / half) / 2));
         const to = line.duty * Math.max(0.55, Math.min(1, (1 + behind / half) / 2));
         now.stance = to - from;

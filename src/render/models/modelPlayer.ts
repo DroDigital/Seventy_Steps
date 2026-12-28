@@ -302,15 +302,16 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         let was = cycle;
         if (!life) cycle += input.kind === 'evade' ? dt * 2.2 : Math.min(input.travelled / stride, cadence * dt);
         else {
-          cycle = life.tread(went ?? { left: 0, ahead: 0, yaw: 0 }, dt, moving > 0, walk, run, wRun, cycle, input.kind === 'evade' ? life.springs : cadence);
+          cycle = life.tread(went ?? { left: 0, ahead: 0, yaw: 0 }, dt, moving > 0, walk, run, wRun, cycle, cadence, input.kind === 'evade');
           if (Math.abs(cycle - was) > 0.25) was = cycle; // (it has set off, or gone over to walking backward: no foot has come down in between)
         }
-        now = `${moving ? (life?.pace.back ? 'carried:back' : 'carried:go') : slips ? 'carried:slip' : 'carried'}@${shown}${under ? WHOLE : ''}`;
+        const lands = !!life && input.kind === 'evade' && !slips && !moving; // (one that has leapt out of the way comes down on all it stands on, whatever it was about as it stood: it is as it stands at rest till it is done)
+        now = `${moving ? (life?.pace.back ? 'carried:back' : 'carried:go') : slips ? 'carried:slip' : lands ? 'carried:lands' : 'carried'}@${shown}${under ? WHOLE : ''}`;
         const flying = input.aloft && fly;
         const risen = under && comesUp(under.clip);
         if (risen) play(under.clip, (time - under.at) * 60, target);
         else if (under && !flying) play(under.clip, under.swapped ? under.clip.frames : 0, target); // (2026-12-22, Ghatanothoa's change) it stands in the pose the act goes from, so that no limb idly curling is curled twice; a step and a turn go on under it
-        else play(flying || idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
+        else play(flying || idle, lands && !flying ? 0 : (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, target);
         if (flying || risen) [wWalk, wRun, wTurn] = [0, 0, 0]; // (its wings carry it: no gait is laid over the beat; nor over what is still half under the ground)
         const treads = !!life && !flying && !risen && turning > (wheels ? WHEEL.ends : WHEEL.begins); // it comes round fast enough to step round by its turning loop
         const begins = treads && !wheels;
@@ -325,7 +326,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         if (wWalk > 0.01) {
           gaitAt(cycle, mixed);
           mixPose(target, mixed, wWalk, target);
-          if (marker && cycle !== was) round(wRun > 0.5 ? run : walk, was, cycle, marker);
+          if (marker && cycle !== was) round(wRun > 0.5 ? run : walk, was, cycle, life?.bounds ? aside(marker) : marker);
         }
         // What it does of itself where it stands or hangs in the air: heard while that is what is seen of it, and not a stride, a turn, a stoop or an act of all of it.
         const loop = flying || idle;

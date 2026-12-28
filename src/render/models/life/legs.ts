@@ -1,39 +1,58 @@
 /**
  * A body's legs brought to where its feet stand (docs/BOSS_MOTION.md). As it goes on past a foot the leg behind runs out of length, and
  * what a living leg does then it does here: the heel comes up over the toes, early and little by little; the hips come down by what the
- * furthest leg still lacks; and only then is a leg stretched. A foot taken up lets its heel fall through its swing, and one that comes
- * down behind the body comes down on its toes. Pure numbers, no Three.js.
+ * furthest leg still lacks; and only then is a leg stretched. And the other way about: a body that comes down over a leg folded right up
+ * comes to rest on it, and does not press the foot into the ground. A foot taken up lets its heel fall through its swing, and one that comes
+ * down behind the body comes down on its toes. However it is turned, nothing of its sole goes into the ground, and in the air none of it
+ * brushes over it. Pure numbers, no Three.js.
  */
 
-import { DROP, FEET } from '../../../data/motion/motionTuning';
+import { DROP, FEET, ROLL } from '../../../data/motion/motionTuning';
 import type { CreatureModel, ModelClip } from '../modelFormat';
-import type { Pose } from '../modelPose';
+import { createPose, sampleClip, type Pose } from '../modelPose';
 import { fade, near, smooth } from './drift';
 import type { Feet } from './feet';
-import { eased, hingesOf, reach, twist } from './limb';
+import { eased, hingesOf, reach, shortest, twist } from './limb';
+import { wrap } from './pace';
 import { underneath, type Rig } from './rig';
-import { keepToes, rolled, rollFor, type Roll } from './roll';
-import { carryBone, solveBone, turnedBy, type Stand } from './stand';
+import { keepToes, rolled, rollFor, wayOf, type Roll } from './roll';
+import { carryBone, createStand, placeOn, solveBone, solveStand, turnedBy, type Stand } from './stand';
+import { edgeOf, lowestOf, type Tread } from './tread';
 
 export interface Legs {
-  /** Every leg of `pose` (its joints in `stand`) brought to where its foot stands; `much`: how far the hips come down for that (less as it dies); `knees`: how far each knee is knocked aside, radians, `knocked` of it. */
-  lay(pose: Pose, stand: Stand, dt: number, much: number, knees: Float32Array | null, knocked: number): void;
+  /** Every leg of `pose` (its joints in `stand`; in `clip`, as its clip alone has them) brought to where its foot stands; `much`: how far the hips come down for that (less as it dies); `knees`: how far each knee is knocked aside, radians, `knocked` of it. */
+  lay(pose: Pose, clip: Stand, stand: Stand, dt: number, much: number, knees: Float32Array | null, knocked: number): void;
   /** Nothing is known of how it stood. */
   forget(): void;
+}
+
+/** How high the lowest of each sole is over the ground as the body stands. */
+function standsOf(model: CreatureModel, legs: Rig['legs'], treads: readonly Tread[], clips: readonly ModelClip[]): number[] {
+  const [pose, stand] = [createPose(model.bones.length), createStand(model.bones.length)];
+  if (clips.length) sampleClip(clips[0], 0, pose);
+  solveStand(model, pose, stand);
+  return legs.map((_, i) => lowestOf(model, stand, treads[i]));
 }
 
 export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: readonly ModelClip[], root: number): Legs {
   const { legs, hips } = rig;
   const borne = hips >= 0 ? underneath(model, hips) : [];
   const hinges = hingesOf(model, legs, clips);
-  const rolls: Roll[] = legs.map(() => ({ by: 0, x: 1, z: 0 })); // how far each foot is up on its toes...
+  const { treads } = feet;
+  const rolls: Roll[] = legs.map(() => ({ by: 0, way: 0 })); // how far each foot is up on its toes, and which way...
+  const mays = new Float32Array(legs.length); // ...how far it may be...
   const spins = new Float32Array(legs.length); // ...how fast that changes, radians a second...
   const falls = new Float32Array(legs.length); // ...and, of one in the air, the seconds in which it is to be flat again
-  const need: Roll = { by: 0, x: 1, z: 0 };
-  const [over, ankle, turn, v] = [new Float32Array(3), new Float32Array(3), new Float32Array(4), new Float32Array(3)];
+  const [over, ankle, turn, v, on] = [new Float32Array(3), new Float32Array(3), new Float32Array(4), new Float32Array(3), new Float32Array(3)];
+  const W: [way: number, most: number] = [0, 0];
   const F: [number, number] = [0, 0];
   const clips4 = new Float32Array(Math.max(1, ...legs.map((l) => l.bones.length + l.below.length)) * 4); // a leg's joints as its clip has them
-  let drop = 0; // how far the hips are brought down
+  const back = new Float32Array(4);
+  const lows = standsOf(model, legs, treads, clips);
+  const floors = lows.map((low) => Math.min(0, Math.max(-FEET.sunk * model.height, low))); // what each sole stands on: the ground, or a little in it, where its maker has it so
+  const hovers = lows.map((low) => (low > 0 && low < FEET.hovers * model.height ? low : 0)); // (and one its maker left a little over the ground is let down on it)
+  let drop = 0; // how far the hips are brought down...
+  let props = 0; // ...and how far the body is held up over a leg that can fold no further
 
   /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
   const L: [number, number, number] = [0, 0, 0];
@@ -56,44 +75,71 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     return stands + (goes - stands) * (feet.down[i] ? smooth((feet.stood[i] - FEET.folds) / (1 - FEET.folds)) : 1 - smooth(feet.through[i]));
   };
 
-  /** What foot `i` rolls over, into `over`. */
+  /** The way foot `i` rolls, brought round toward where its hip is now: kept as the foot lies, for the body may come round over it. */
+  const comes = (stand: Stand, i: number, dt: number): void => {
+    const h = legs[i].bones[0] * 3;
+    const { q } = feet;
+    const o = i * 4;
+    back[0] = -q[o];
+    back[1] = -q[o + 1];
+    back[2] = -q[o + 2];
+    back[3] = q[o + 3];
+    turnedBy(back, 0, [stand.p[h] - feet.at[i * 3], 0, stand.p[h + 2] - feet.at[i * 3 + 2]], v);
+    const { ahead: [fx, fz], stick } = treads[i];
+    wayOf(Math.atan2(v[0] * fz - v[2] * fx, v[0] * fx + v[2] * fz + (stick ? 0 : ROLL.under * legs[i].length)), stick, W);
+    const r = rolls[i];
+    const round = wrap(W[0] - r.way);
+    mays[i] = Math.min(W[1], feet.tips[i]);
+    if (r.by < ROLL.loose) r.way = W[0];
+    else if (!stick && Math.cos(W[0]) * Math.cos(r.way) < 0) mays[i] = 0; // (from its toes to its heel it goes by way of standing flat)
+    else r.way += Math.max(-ROLL.comes * dt, Math.min(ROLL.comes * dt, round));
+  };
+
+  /** What foot `i` goes over as it rolls, into `over`, and the way it rolls, level, into `on`. (Rolled about its middle it went through the ground with the other half of it: till 2026-12-28.) */
   const pivot = (i: number): void => {
-    turnedBy(feet.q, i * 4, legs[i].toes.at, v);
+    const [aside, straight] = [Math.sin(rolls[i].way), Math.cos(rolls[i].way)];
+    const { ahead: [fx, fz] } = treads[i];
+    turnedBy(feet.q, i * 4, [aside * fz + straight * fx, 0, straight * fz - aside * fx], on);
+    const level = Math.hypot(on[0], on[2]) || 1;
+    on[0] /= level;
+    on[2] /= level;
+    edgeOf(legs[i], treads[i], aside, straight, over);
+    turnedBy(feet.q, i * 4, [over[0], over[1], over[2]], v);
     for (let c = 0; c < 3; c++) over[c] = feet.at[i * 3 + c] + v[c];
   };
 
-  /** How far foot `i` has to roll for its leg, now of the lengths `L`, to be at its ease: into `need`. */
-  const wanted = (stand: Stand, i: number): void => {
+  /** How far foot `i` has to roll for its leg, now of the lengths `L`, to be at its ease. */
+  const wanted = (stand: Stand, i: number): number => {
     const h = legs[i].bones[0] * 3;
     pivot(i);
     const [hx, hy, hz] = [stand.p[h] - over[0], stand.p[h + 1] - over[1], stand.p[h + 2] - over[2]];
     const far = Math.hypot(hx + v[0], hy + v[1], hz + v[2]);
     const { q } = feet;
     const r = i * 4;
-    const tipped = Math.max(0, -Math.asin(Math.max(-1, Math.min(1, 2 * (q[r + 1] * q[r + 2] - q[r + 3] * q[r]))))); // (its clip may have it on its toes already)
+    const tipped = -Math.asin(Math.max(-1, Math.min(1, 2 * (q[r + 1] * q[r + 2] - q[r + 3] * q[r])))); // (its clip may have it on its toes already, or its heel)
     const [gives, straight, folded] = FEET.eases;
     const most = straight + (folded - straight) * smooth((feet.stood[i] - FEET.folds) / (1 - FEET.folds)); // (a knee is folding again before the toes let go)
-    rollFor(hx, hy, hz, -v[0], -v[1], -v[2], eased(far, L[0], L[1], L[2], gives, most), Math.max(0, FEET.roll - tipped), need);
+    return rollFor(hx, hy, hz, -v[0], -v[1], -v[2], on[0], on[2], eased(far, L[0], L[1], L[2], gives, most), Math.max(0, mays[i] - Math.max(0, Math.cos(rolls[i].way) > 0 ? tipped : -tipped)));
   };
 
-  /** The ankle of foot `i` rolled as `roll` says, into `ankle`, and how the foot is turned, into `turn`; how far that is from its hip. */
-  const roll = (stand: Stand, i: number, by: Roll): number => {
+  /** The ankle of foot `i` rolled by `by`, into `ankle`, and how the foot is turned, into `turn`; how far that is from its hip. */
+  const roll = (stand: Stand, i: number, by: number): number => {
     pivot(i);
     for (let c = 0; c < 3; c++) ankle[c] = -v[c];
     for (let c = 0; c < 4; c++) turn[c] = feet.q[i * 4 + c];
-    if (by.by > 1e-4) rolled(by, ankle, 0, turn, 0);
+    if (by > 1e-4) rolled(by, on[0], on[2], ankle, 0, turn, 0);
     for (let c = 0; c < 3; c++) ankle[c] += over[c];
     const h = legs[i].bones[0] * 3;
     return Math.hypot(ankle[0] - stand.p[h], ankle[1] - stand.p[h + 1], ankle[2] - stand.p[h + 2]);
   };
 
-  /** How far foot `i` is up on its toes this picture. */
-  const step = (i: number, dt: number): void => {
+  /** How far foot `i`, that would be rolled by `need`, is up on its toes this picture. */
+  const step = (i: number, need: number, dt: number): void => {
     const r = rolls[i];
     if (feet.down[i]) {
       const was = r.by;
-      if (need.by > r.by) [r.by, r.x, r.z] = [Math.min(need.by, r.by + (FEET.rises / root) * dt), need.x, need.z];
-      else r.by += (need.by - r.by) * near(FEET.unroll * root, dt);
+      if (need > r.by) r.by = Math.min(need, r.by + (FEET.rises / root) * dt);
+      else r.by += (need - r.by) * near(FEET.unroll * root, dt);
       spins[i] = dt > 0 ? Math.min(FEET.rolls, (r.by - was) / dt) : 0;
       falls[i] = 0;
       return;
@@ -102,9 +148,27 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     fade(F, r.by, spins[i], falls[i], dt);
     [r.by, spins[i]] = F;
     falls[i] = Math.max(1e-4, falls[i] - dt);
-    const lands = Math.min(need.by * smooth((feet.through[i] - 0.45) / 0.55), r.by + (FEET.rises / root) * dt); // (it comes down behind the body: toes first)
-    if (lands > r.by) [r.by, r.x, r.z, spins[i]] = [lands, need.x, need.z, 0];
+    const lands = Math.min(need * smooth((feet.through[i] - 0.45) / 0.55), r.by + (FEET.rises / root) * dt); // (it comes down behind the body: toes first)
+    if (lands > r.by) [r.by, spins[i]] = [lands, 0];
     if (r.by < 0) [r.by, spins[i]] = [0, 0];
+  };
+
+  /** How low foot `i` may be, held to the ground as far as it is: on it, or clear of it as its course has it; and one let go of on it, or, where its body comes up out of the ground, no deeper than its clip has it. */
+  const lowestMay = (clip: Stand, i: number): number => {
+    const holds = feet.held[i];
+    const stands = floors[i] + feet.clear[i];
+    if (holds > 0.999) return stands;
+    const own = feet.deep[i] > 0 ? floors[i] + Math.min(0, lowestOf(model, clip, treads[i]) - floors[i]) * feet.deep[i] : floors[i];
+    return own + (stands - own) * holds;
+  };
+
+  /** Where foot `i`, that nothing holds, has come to be. */
+  const lies = (stand: Stand, i: number): void => {
+    const { point, bones } = legs[i];
+    placeOn(model, stand, point.bone, point.at, v, 0);
+    const a = bones[bones.length - 1] * 4;
+    const [y, w] = [stand.q[a + 1], stand.q[a + 3]];
+    feet.lies(i, v[0], v[2], Math.hypot(y, w) > 0.4 ? 2 * Math.atan2(y, w) : null, lowestOf(model, stand, treads[i]) - floors[i]);
   };
 
   /** The ankle and the turn of a foot that belongs to the ground only `holds` far: the rest of the way it goes with the body, that has it where `stand` says. */
@@ -140,29 +204,46 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   return {
     forget() {
       drop = 0;
+      props = 0;
       for (const r of rolls) r.by = 0;
       spins.fill(0);
       falls.fill(0);
     },
-    lay(pose, stand, dt, much, knees, knocked) {
+    lay(pose, clip, stand, dt, much, knees, knocked) {
       const { p } = stand;
       let lacks = 0;
+      let crowds = 0;
       legs.forEach((leg, i) => {
-        if (leg.bones.length < 3 || !feet.down[i] || feet.held[i] < 0.5 || feet.stood[i] > FEET.folds) return; // (for one about to go they are not)
+        if (leg.bones.length < 3) return;
+        feet.at[i * 3 + 1] -= hovers[i];
+        comes(stand, i, dt);
+        const held = feet.held[i] >= 0.5;
+        const stands = held && !!feet.down[i];
         lengths(stand, i);
-        wanted(stand, i);
-        const long = may(FEET.straight[0]);
-        if (roll(stand, i, need.by > rolls[i].by ? need : rolls[i]) <= long) return;
-        const h = leg.bones[0] * 3;
+        const [h, a] = [leg.bones[0] * 3, leg.bones[leg.bones.length - 1] * 3];
+        let far = 0;
+        if (held) far = roll(stand, i, stands ? Math.max(wanted(stand, i), rolls[i].by) : rolls[i].by); // (one on its way over the ground needs the room as well)
+        else { // (one that is not held bears it all the same as it is pressed against the ground)
+          const sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]);
+          if (sinks <= 1e-4) return;
+          for (let c = 0; c < 3; c++) ankle[c] = p[a + c] + (c === 1 ? sinks : 0);
+          far = Math.hypot(ankle[0] - p[h], ankle[1] - p[h + 1], ankle[2] - p[h + 2]);
+        }
         const flat = (ankle[0] - p[h]) ** 2 + (ankle[2] - p[h + 2]) ** 2;
+        const least = shortest(L[0], L[1]);
+        if (far < least) crowds = Math.max(crowds, ankle[1] + Math.sqrt(Math.max(0, least * least - flat)) - p[h + 1]);
+        const long = may(FEET.straight[0]);
+        if (!stands || far <= long || feet.stood[i] > FEET.folds) return; // (for one about to go they are not brought down)
         lacks = Math.max(lacks, Math.min(DROP.most * leg.length, p[h + 1] - ankle[1] - Math.sqrt(Math.max(0, long * long - flat))));
       });
       lacks *= much;
       drop += (lacks - drop) * near((lacks > drop ? DROP.down : DROP.up) * root, dt);
-      if (drop > 1e-4 && hips >= 0) {
-        carryBone(model, pose, stand, hips, 0, -drop, 0);
-        p[hips * 3 + 1] -= drop;
-        for (const b of borne) p[b * 3 + 1] -= drop;
+      props += (crowds * much - props) * near((crowds * much > props ? DROP.holds : DROP.frees) * root, dt);
+      const up = props - drop;
+      if (Math.abs(up) > 1e-4 && hips >= 0) {
+        carryBone(model, pose, stand, hips, 0, up, 0);
+        p[hips * 3 + 1] += up;
+        for (const b of borne) p[b * 3 + 1] += up;
       }
       legs.forEach((leg, i) => {
         if (leg.bones.length < 3) { // a foot under a hem, with no leg to it
@@ -173,20 +254,32 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
           return;
         }
         lengths(stand, i);
-        wanted(stand, i);
-        step(i, dt);
-        const far = roll(stand, i, rolls[i]);
+        step(i, wanted(stand, i), dt);
+        const far = roll(stand, i, rolls[i].by);
         const most = straight(i);
         feet.strain[i] = Math.max(0, far - may(most)) / leg.length;
         const holds = feet.held[i];
-        if (holds < 0.001) return; // (it goes with the body, as its clip has it)
-        if (holds < 0.999) goesWith(stand, leg.bones[leg.bones.length - 1], holds);
-        const lets = holds / FEET.lets;
-        if (lets < 1) [...leg.bones, ...leg.below].forEach((b, k) => clips4.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
-        reach(model, pose, stand, leg, hinges[i], ankle[0], ankle[1], ankle[2], turn, 0, most, 1 - (1 - L[2]) * holds); // (and the less it is held the straighter it may be, as its clip has it)
-        if (knees && Math.abs(knees[i] * knocked) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked, turn, 0);
-        keepToes(model, pose, stand, leg, rolls[i]);
-        if (lets < 1) goesOver(pose, stand, leg, lets);
+        const a = leg.bones[leg.bones.length - 1];
+        const lets = Math.min(1, holds / FEET.lets);
+        if (holds < 0.999) goesWith(stand, a, holds); // (one that is let go of goes with the body, as its clip has it)
+        const lays = (): void => reach(model, pose, stand, leg, hinges[i], ankle[0], ankle[1], ankle[2], turn, 0, most, 1 - (1 - L[2]) * holds); // (and the less it is held the straighter it may be, as its clip has it)
+        if (holds > 0.001) {
+          if (lets < 1) [...leg.bones, ...leg.below].forEach((b, k) => clips4.set(pose.rot.subarray(b * 4, b * 4 + 4), k * 4));
+          lays();
+          keepToes(model, pose, stand, leg, rolls[i], treads[i].ahead);
+          if (lets < 1) {
+            goesOver(pose, stand, leg, lets);
+            for (let c = 0; c < 3; c++) ankle[c] = p[a * 3 + c];
+            for (let c = 0; c < 4; c++) turn[c] = stand.q[a * 4 + c];
+          }
+        }
+        const sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]); // (it stands on the ground, or goes clear of it, with whatever of it is lowest)
+        if (sinks > 1e-4) {
+          ankle[1] += sinks;
+          lays(); // (its toes are already turned as they are to be)
+        }
+        if (knees && Math.abs(knees[i] * knocked * lets) > 1e-4) twist(model, pose, stand, leg, knees[i] * knocked * lets, turn, 0);
+        if (feet.loose[i]) lies(stand, i);
       });
     },
   };

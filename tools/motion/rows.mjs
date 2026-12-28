@@ -11,7 +11,7 @@ const FROM = { front: 0, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2 }
 const KINDS = ['cut', 'stab', 'crush', 'shot', 'burn'];
 const WAYS = ['ahead', 'back', 'aside'];
 
-const spread = (from, to, n) => Array.from({ length: n }, (_, i) => Math.round(from + (i * (to - from)) / (n - 1)));
+const spread = (from, to, n) => Array.from({ length: n }, (_, i) => Math.round(from + (i * (to - from)) / Math.max(1, n - 1)));
 const total = (beats) => beats.reduce((sum, b) => sum + b.ticks, 0);
 
 /** Metres (to its left, ahead) and radians a tick, as it goes one way at its own speed, always facing who it fights. */

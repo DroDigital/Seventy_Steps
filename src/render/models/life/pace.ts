@@ -22,12 +22,22 @@ export interface Pace {
   hips: number; // radians the hips, the chest and the feet have come round
   chest: number;
   feet: number;
+  turning: [hips: number, chest: number, feet: number]; // and how fast each is still coming, radians a second
   going: number; // seconds it has been going, or below nought, standing
+  stays: number; // seconds it stays turned as it is: it has just come down from a leap
 }
 
-export const createPace = (): Pace => ({ left: 0, ahead: 0, speed: 0, yaw: 0, heading: 0, back: false, path: 0, stride: 1, under: 0, hips: 0, chest: 0, feet: 0, going: -1 });
+export const createPace = (): Pace => ({ left: 0, ahead: 0, speed: 0, yaw: 0, heading: 0, back: false, path: 0, stride: 1, under: 0, hips: 0, chest: 0, feet: 0, turning: [0, 0, 0], going: -1, stays: 0 });
 
 export const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** Part `k` of it brought on round from `at` toward `to`, `come` of the way in this picture; but it is not flung into it: how fast it comes round changes only by so much. */
+function round(p: Pace, k: 0 | 1 | 2, at: number, to: number, come: number, dt: number): number {
+  const wants = ((to - at) * come) / dt;
+  const most = PACE.flings * dt;
+  p.turning[k] += Math.min(most, Math.max(-most, wants - p.turning[k]));
+  return at + p.turning[k] * dt;
+}
 
 export interface Went {
   left: number; // metres in its own size since the last picture, to its left as it faces now
@@ -65,11 +75,13 @@ export function stepPace(p: Pace, went: Went, under: number, dt: number, moving:
     else if (p.back && about < PACE.back[1]) p.back = false;
   }
   p.path = steps && moving ? wrap(p.back ? p.heading - Math.PI : p.heading) : 0;
-  const come = near(PACE.come * root, dt);
-  const share = (of: number): number => (steps ? Math.min(PACE.most, Math.max(-PACE.most, p.path * of)) : 0);
-  p.hips += (share(steps?.turn.hips ?? 0) - p.hips) * come;
-  p.chest += (share(steps?.turn.chest ?? 0) - p.chest) * come;
-  p.feet += (share(steps?.turn.feet ?? 0) - p.feet) * come;
+  p.stays -= dt;
+  const come = p.stays > 0 ? 0 : near(PACE.come * root, dt);
+  const furthest = steps?.most ? (steps.most * Math.PI) / 180 : PACE.most;
+  const share = (of: number): number => (steps ? Math.min(furthest, Math.max(-furthest, p.path * of)) : 0);
+  p.hips = round(p, 0, p.hips, share(steps?.turn.hips ?? 0), come, dt);
+  p.chest = round(p, 1, p.chest, share(steps?.turn.chest ?? 0), come, dt);
+  p.feet = round(p, 2, p.feet, share(steps?.turn.feet ?? 0), come, dt);
   if (steps) { // half of a change of speed is a longer stride, half a quicker one; to the side and backward it is shorter
     const [short, long] = steps.stride;
     const wants = moving ? Math.sqrt(Math.max(0.05, p.under) / Math.max(0.05, natural)) * (1 - PACE.aside * Math.abs(Math.sin(p.path))) * (p.back ? PACE.behind : 1) : 1;

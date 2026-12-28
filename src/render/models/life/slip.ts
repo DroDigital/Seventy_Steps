@@ -1,9 +1,11 @@
 /**
  * A step aside from a blow (docs/BOSS_MOTION.md; 2026-12-28). The simulation carries a quick horror three metres back and aside in fourteen
  * frames, and it stands for twelve more (systems/bossArena.ts). That was drawn by its run, spun where it was and stopped in mid-stride. Here
- * it is a step: it sinks, the foot behind drives it off, its hips go first and its chest comes after with its face still to the blow, both
- * feet skim the ground, the one in front reaches out and takes the landing, the body goes on over it into bent knees, and the other foot
- * comes in after. What it does by feet is given to feet.ts; the rest is asked of its posture. Pure numbers, no Three.js.
+ * it is a leap: it sinks, the foot behind drives it off, its hips go first and its chest comes after with its face still to the blow, both
+ * feet are drawn up under it clear of the ground, the one in front reaches out and takes the landing as the body has come to a stand, that
+ * goes down over it into bent knees, and the other foot comes in after. (Till later that day both feet skimmed the ground, at the pace of
+ * the whole body: "make sure the bosses feet/grounding never slides", the author.) What it does by feet is given to feet.ts; the rest is
+ * asked of its posture. Pure numbers, no Three.js.
  */
 
 import { SLIP } from '../../../data/motion/motionTuning';
@@ -19,7 +21,7 @@ export interface Skim {
   rests: boolean; // it has landed, and may set its feet right
   down: Uint8Array;
   at: Float32Array; // how far off where it is to stand its course has it, metres to the left and ahead, two each
-  high: Float32Array; // how far it is lifted, metres
+  high: Float32Array; // how high the lowest of it is off the ground, metres
   tip: Float32Array; // how far its heel is up, radians
   through: Float32Array; // how far through its swing it is...
   left: Float32Array; // ...and the seconds left of that
@@ -52,6 +54,9 @@ function along(keys: readonly (readonly [frame: number, value: number])[], f: nu
   return x + (y - x) * smooth((f - a) / (b - a));
 }
 
+/** How far up a foot is through its flight, 0 to 1: at once off the ground, level over it, and at once down. */
+const flight = (w: number): number => 1 - Math.abs(2 * w - 1) ** SLIP.flat;
+
 /** `frame`: how far into it the simulation has it (null: it is about none); `stood`: where each foot stands, metres to the left and ahead. */
 export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pace: Pace, stood: (i: number) => readonly [number, number], dt: number, root: number): void {
   const { skim, leads, way } = s;
@@ -81,7 +86,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
         skim.down[i] = w >= 1 ? 1 : 0;
         const off = trails * leg.length * Math.sin(Math.PI * w);
         [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0], off * way[1]];
-        skim.high[i] = high * leg.length * Math.sin(Math.PI * w ** 0.6);
+        skim.high[i] = high * leg.length * flight(w);
         skim.tip[i] = tips * DEG * Math.sin(Math.PI * w);
         [skim.through[i], skim.left[i]] = [w, soon / SLIP.soon];
         return;
@@ -93,7 +98,7 @@ export function stepSlip(s: Slip, rig: Rig, frame: number | null, went: Went, pa
       skim.down[i] = frame < lifts || frame >= lands ? 1 : 0;
       const off = (of(SLIP.reach) + (of(SLIP.ends) - of(SLIP.reach)) * smooth(w)) * leg.length;
       [skim.at[i * 2], skim.at[i * 2 + 1]] = [off * way[0], off * way[1]];
-      skim.high[i] = of(SLIP.high) * leg.length * Math.sin(Math.PI * w ** 0.8);
+      skim.high[i] = of(SLIP.high) * leg.length * flight(w);
       skim.tip[i] = of(SLIP.tips) * DEG * Math.sin(Math.PI * Math.min(1, w * 1.15));
       [skim.through[i], skim.left[i]] = [w, ((1 - w) * (lands - lifts)) / 60];
     });

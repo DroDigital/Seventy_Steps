@@ -84,8 +84,11 @@ function turnAt(t: { times: ArrayLike<number>; values: ArrayLike<number> }, f: n
   for (let c = 0; c < 4; c++) V[c] *= n;
 }
 
-/** The pose of `clip` at `frame`, into `out`. `late`: how many frames each bone comes after, and `much` of it (`lateness`); none: all at once. */
-export function sampleCurve(clip: ModelClip, frame: number, out: Pose, late: Float32Array | null = null, much = 0): void {
+/**
+ * The pose of `clip` at `frame`, into `out`. `late`: how many frames each bone comes after, and `much` of it (`lateness`); none: all at once.
+ * `own`: the frame a bone is at that goes by a time of its own (the others: less than nought).
+ */
+export function sampleCurve(clip: ModelClip, frame: number, out: Pose, late: Float32Array | null = null, much = 0, own: Float32Array | null = null): void {
   const { rot, pos } = out;
   rot.fill(0);
   for (let i = 3; i < rot.length; i += 4) rot[i] = 1;
@@ -94,12 +97,13 @@ export function sampleCurve(clip: ModelClip, frame: number, out: Pose, late: Flo
   out.morph.fill(0);
   const { frames, loop } = clip;
   for (const t of tracksOf(clip)) {
-    const at = t.kind === 'morph' || !late ? frame : frame - late[t.bone] * much;
+    const alone = t.kind !== 'morph' && !!own && own[t.bone] >= 0;
+    const at = alone ? own[t.bone] : t.kind === 'morph' || !late ? frame : frame - late[t.bone] * much;
     const f = loop ? ((at % frames) + frames) % frames : Math.min(Math.max(at, 0), frames);
     if (t.kind === 'rot') {
       turnAt(t, f, loop, frames);
       for (let c = 0; c < 4; c++) rot[t.bone * 4 + c] = V[c];
-      if (at === frame) continue;
+      if (at === frame || alone) continue;
       turnAt(t, loop ? frame % frames : Math.min(Math.max(frame, 0), frames), loop, frames);
       notFar(rot, t.bone * 4);
     } else if (t.kind === 'morph') {

@@ -152,6 +152,8 @@ const DARTS: readonly MotionStroke[] = [
 export const MOTION: Motion = {
   ...BEAST,
   lies: /^tail\d/,
+  skin: [{ of: /^(hips|spine)$/, not: /^thigh/, folds: 6 }], // (his belly hung half on his thighs: as both went back together it was drawn after them to the floor like an apron)
+  steps: { turn: { hips: 0.85, chest: 0.85, feet: 0.85 }, stride: [0.7, 1.35], most: 76, about: 0.5, bounds: { past: 2.3, long: 0.92, at: 5.5, rise: 0.12, pitch: 10, arch: 17 } }, // (he runs the way he goes, his face to you; and at the pace he is carried he leaps along as a rat does)
   carriage: { hips: 8, chest: 6, list: 4, sway: 0.02, bob: 0.02, arms: 0, elbow: 0, arch: 12 },
   breath: { every: 2, chest: 3, shoulders: 1, belly: 2.4, winded: 1.2 },
   gaze: { chest: 0.12, yaw: 66, up: 50, down: 20, hz: 2.2 },
