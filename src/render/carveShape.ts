@@ -203,7 +203,17 @@ const cutOf = (a: Solid, b: Solid, k = 1e-4): Solid => ({
   },
 });
 
-const MAKERS: Readonly<Record<string, (...from: never[]) => Solid>> = { egg: eggOf, limb: limbOf, strand: strandOf, block: blockOf, twin: twinOf, melt: meltOf, heap: heapOf, cut: cutOf };
+/** The makers by the name a solid says it was made with. (A map, so that a name can only ever find one of these.) */
+const MAKERS: ReadonlyMap<string, (...from: never[]) => Solid> = new Map<string, (...from: never[]) => Solid>([
+  ['egg', eggOf],
+  ['limb', limbOf],
+  ['strand', strandOf],
+  ['block', blockOf],
+  ['twin', twinOf],
+  ['melt', meltOf],
+  ['heap', heapOf],
+  ['cut', cutOf],
+]);
 
 const isSolid = (x: unknown): x is Solid => typeof x === 'object' && x !== null && 'about' in x;
 const isSaid = (x: unknown): x is Said => Array.isArray(x) && typeof x[0] === 'string';
@@ -222,7 +232,11 @@ export const heap = saying('heap', heapOf);
 export const cut = saying('cut', cutOf);
 
 /** A solid made again from what it said of itself. */
-export const solidOf = ([maker, ...from]: Said): Solid => MAKERS[maker]!(...(from.map((x) => (isSaid(x) ? solidOf(x) : x)) as never[]));
+export function solidOf([maker, ...from]: Said): Solid {
+  const make = MAKERS.get(maker);
+  if (typeof make !== 'function') throw new Error(`no solid is made as "${maker}"`);
+  return make(...(from.map((x) => (isSaid(x) ? solidOf(x) : x)) as never[]));
+}
 
 const BLOCK = 4; // cells to a side of the smallest block a solid is thinned for
 const SLACK = 1 + 1e-9; // of a ball's radius, for what is lost in the rounding of sums
