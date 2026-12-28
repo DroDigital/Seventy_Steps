@@ -1,6 +1,7 @@
 """Makes the interface's typefaces of 2026-12-23 (asked for: "find new and better fonts to use. You can even create your own font").
 
     python3 -I tools/fonts/build_fonts.py <folder of the unpacked @fontsource packages> [--sheet specimen.png]
+    python3 -I tools/fonts/build_fonts.py --signs        (the game's own symbols alone: no folder)
 
 needs `pip install fonttools brotli shapely`, and in the folder the npm packages `@fontsource/vollkorn` and
 `@fontsource/im-fell-double-pica-sc` (`npm pack @fontsource/vollkorn`, unpacked each into a folder of its own name). It writes into
@@ -313,6 +314,8 @@ def spans(codes):
 def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
+    if sys.argv[1] == '--signs':  # the marks alone: they need none of the packages
+        return symbols()
     source = Path(sys.argv[1])
     vollkorn = source / 'vollkorn/files'
     text(vollkorn / 'vollkorn-latin-400-normal.woff2', 'Vollkorn', 'Regular')

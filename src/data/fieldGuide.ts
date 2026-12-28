@@ -47,6 +47,7 @@ export const GUIDE: Readonly<Record<HintId, { group: GuideGroup; title: string }
   relic: g(DREAM, 'Relics'),
   transfer: g(DREAM, 'Moving reinforcement'),
   shortcut: g(DREAM, 'Shortcuts'),
+  spoils: g(DREAM, 'What the slain leave'),
   boss: g(HORRORS, 'Bosses'),
   fog: g(HORRORS, 'The mist'),
   candle: g(HORRORS, 'Candles'),

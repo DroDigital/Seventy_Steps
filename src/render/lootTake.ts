@@ -2,15 +2,20 @@
  * A find taken up (2026-12-10; render only): as the investigator touches it the simulation takes it at once (systems/insight.ts says so
  * with `Taken`), and its picture is left to go: it lifts off the ground and swells a little on a flare of its own light and a burst of
  * motes, then turns faster and faster as it is drawn into the investigator's chest, shrinking, shedding motes, dithered away; a soft
- * breath as it is taken in. A casket's Echoes are not its own: they leave it as wisps (echoFx.ts) and the counter waits for them.
+ * breath as it is taken in, or, for a common thing a foe left, the sound of its pocketing (foeLootViews.ts). A casket's Echoes are not its own: they leave it as wisps (echoFx.ts) and the counter waits for them.
  */
 import * as THREE from 'three';
+import type { Entity } from '../core/ecs';
+import { isRare, type LootId } from '../data/foeLoot';
+import { LOOT_HUES } from '../data/foeLootTuning';
 import { LOOT_TAKE as T, TAKE_HUES } from '../data/lootTuning';
 import { ECHO_FX } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { GameAudio } from './audio/gameAudio';
 import { buildFigure, type Figure } from './figures';
+import { poseFoeLoot } from './foeLootPose';
 import { poseGroundPickup } from './groundPickups';
+import { phaseAt } from './lootPose';
 import type { Particles } from './particles';
 
 export interface LootTake {
@@ -19,7 +24,7 @@ export interface LootTake {
   readonly count: number;
 }
 
-interface Taking { figure: Figure; from: THREE.Vector3; yaw: number; hue: readonly [number, number, number]; start: number | null; echoes: boolean }
+interface Taking { figure: Figure; from: THREE.Vector3; yaw: number; hue: readonly [number, number, number]; start: number | null; quiet: boolean; loot: LootId | null; by: Entity | undefined }
 
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
@@ -40,7 +45,10 @@ export function takeAt(u: number): { lift: number; scale: number; spin: number; 
   };
 }
 
-export const hueOf = (model: string): readonly [number, number, number] => TAKE_HUES[model] ?? TAKE_HUES[model.split(':')[0]] ?? TAKE_HUES.keepsake;
+/** What an ordinary foe left, by its model (`loot:rounds:3`; figures.ts); null for every other find. */
+export const foeLootOf = (model: string): LootId | null => (model.startsWith('loot:') ? (model.split(':')[1] as LootId) : null);
+
+export const hueOf = (model: string): readonly [number, number, number] => (foeLootOf(model) ? LOOT_HUES[foeLootOf(model)!] : undefined) ?? TAKE_HUES[model] ?? TAKE_HUES[model.split(':')[0]] ?? TAKE_HUES.keepsake;
 
 export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Particles; audio: Pick<GameAudio, 'stinger'> }): LootTake {
   const takings: Taking[] = [];
@@ -48,17 +56,18 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
 
   function remove(t: Taking): void {
     scene.remove(t.figure.root);
-    t.figure.root.traverse((m) => m instanceof THREE.Mesh && m.geometry.dispose());
+    if (!t.loot) t.figure.root.traverse((m) => m instanceof THREE.Mesh && m.geometry.dispose()); // (what a foe left is made once for all of its kind)
     for (const m of t.figure.materials) m.dispose();
   }
 
-  g.events.on('Taken', ({ model, at, yaw, echoes }) => {
+  g.events.on('Taken', ({ model, at, yaw, echoes, by }) => {
     if (!model) return;
     const figure = buildFigure(model);
+    const loot = foeLootOf(model);
     figure.root.position.set(at.x, at.y, at.z);
     figure.root.rotation.y = yaw;
     scene.add(figure.root);
-    takings.push({ figure, from: new THREE.Vector3(at.x, at.y, at.z), yaw, hue: hueOf(model), start: null, echoes: !!echoes });
+    takings.push({ figure, from: new THREE.Vector3(at.x, at.y, at.z), yaw, hue: hueOf(model), start: null, quiet: !!echoes || (!!loot && !isRare(loot)), loot, by });
     while (takings.length > T.most) remove(takings.shift()!);
   });
   g.events.on('Respawned', () => {
@@ -85,18 +94,18 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
       return takings.length;
     },
     update(time) {
-      const me = g.ecs.c.transform.get(g.player.id)?.pos;
-      if (!me) return;
-      chest.set(me.x, me.y + ECHO_FX.chest, me.z);
       for (let i = takings.length - 1; i >= 0; i--) {
         const t = takings[i];
+        const me = (g.ecs.c.transform.get(t.by ?? g.player.id) ?? g.ecs.c.transform.get(g.player.id))?.pos; // whoever touched it (local co-op)
+        if (!me) return;
+        chest.set(me.x, me.y + ECHO_FX.chest, me.z);
         if (t.start === null) {
           t.start = time;
           burst(t);
         }
         const u = (time - t.start) / T.seconds;
         if (u >= 1) {
-          if (!t.echoes) o.audio.stinger('absorb', { pitch: 0.8 + 0.25 * Math.random(), gain: 0.55 }); // (a casket's breath is its wisps')
+          if (!t.quiet) o.audio.stinger('absorb', { pitch: 0.8 + 0.25 * Math.random(), gain: 0.55 }); // (a casket's breath is its wisps', and a common thing a foe left has the sound of its pocketing: foeLootViews.ts)
           o.particles.spawn({ x: chest.x, y: chest.y, z: chest.z, life: 0.35, size: 0.25, grow: 1.8, color: t.hue, alpha: 0.5, glow: true, shape: 'ring', thick: 0.15 });
           remove(t);
           takings.splice(i, 1);
@@ -104,7 +113,8 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
         }
         const s = takeAt(u);
         const f = t.figure;
-        poseGroundPickup(f, time); // its light keeps its own life as it goes
+        if (t.loot) poseFoeLoot(f, 1e6, time + phaseAt(t.from)); // its light keeps its own life as it goes
+        else poseGroundPickup(f, time);
         f.root.position.lerpVectors(t.from, chest, s.drawn);
         f.root.position.y += s.lift * (1 - s.drawn);
         f.root.rotation.y = t.yaw + s.spin;

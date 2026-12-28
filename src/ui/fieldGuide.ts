@@ -28,9 +28,9 @@ const GROUP_KEY: Readonly<Record<GuideGroup, Key>> = { 'Moving and fighting': 'g
 
 /** The sign each is known by; a hint with none has its group's. */
 const SIGN: Readonly<Partial<Record<HintId, SignName>>> = {
-  move: 'steps', breath: 'breath', riposte: 'hand', grab: 'hand', gun: 'revolver', oil: 'oil', salts: 'oil', hurt: 'reagent',
+  move: 'steps', breath: 'breath', riposte: 'hand', grab: 'hand', gun: 'revolver', oil: 'oil', salts: 'salts', hurt: 'reagent',
   insight: 'insight', passage: 'door', passageCost: 'insight', lore: 'echo', phantom: 'horror',
-  lead: 'chart', sign: 'elder', echoes: 'echo', level: 'might', map: 'chart', mount: 'wheel', quest: 'quill', talk: 'pair', relic: 'relic', transfer: 'stone', shortcut: 'key',
+  lead: 'chart', sign: 'elder', echoes: 'echo', level: 'might', map: 'chart', mount: 'wheel', quest: 'quill', talk: 'pair', relic: 'relic', spoils: 'coins', transfer: 'stone', shortcut: 'key',
   fog: 'gate', candle: 'light', gate: 'gate', ship: 'tentacle', roots: 'tentacle', spheres: 'key',
 };
 const GROUP_SIGN: Readonly<Record<GuideGroup, SignName>> = { 'Moving and fighting': 'blade', 'The mind': 'moon', 'The dream': 'time', 'The horrors': 'skull' };
