@@ -10,6 +10,7 @@ import { FOG_THEMES } from '../src/data/fogThemes';
 import { LAMP_SHADOWS } from '../src/data/fxTuning';
 import { LIGHTING } from '../src/data/tuning';
 import { fogCurtain } from '../src/render/bossFog';
+import { createDecals } from '../src/render/decals';
 import { Builder } from '../src/render/groundCover';
 import { casting } from '../src/render/moonShadow';
 import { moving } from '../src/render/motion';
@@ -46,6 +47,8 @@ export interface Grounded {
   grass: { leaves: number; relief: number; ground: number; lit: number; under: number; seen: number };
   /** The share of its light that a thing in a doorway keeps a hand's breadth from the jamb, once the dark where things meet is laid on it: a horror's wall of mist, a pane lit from behind, and a slab of stone. */
   door: Record<'mist' | 'pane' | 'stone', number>;
+  /** The same of the brightest there is on the floor within a hand's breadth of the pillar's foot: with the mark of a coming blow drawn there, and with none. */
+  warned: Record<'mark' | 'floor', number>;
 }
 
 export function renderGrounded(): Grounded {
@@ -203,6 +206,30 @@ export function renderGrounded(): Grounded {
     scene.remove(mesh);
   }
 
+  // The mark of a coming blow at the pillar's foot, as a horror stands on its own.
+  const blows = createDecals(scene);
+  const brightest = (at: (x: number, z: number, y?: number) => number): number => {
+    let most = 0;
+    for (let x = HALF + 0.03; x < HALF + 0.12; x += 0.01) for (let z = -HALF; z <= HALF; z += 0.01) most = Math.max(most, at(x, z));
+    return most;
+  };
+  const warned = {} as Grounded['warned'];
+  for (const name of ['mark', 'floor'] as const) {
+    blows.begin();
+    if (name === 'mark') blows.disc(HALF, 0, 0, 1, 1, [0.2, 0.9, 0.2]);
+    blows.end(0);
+    const shaded = brightest(draw(true));
+    LIGHTING.contact.strength = 0;
+    pipe.grounding.uniforms.uSeat.value.set(0, 0, 1);
+    pipe.grounding.uniforms.uHollow.value.w = 0;
+    warned[name] = shaded / brightest(draw(true));
+    LIGHTING.contact.strength = contact;
+    pipe.grounding.uniforms.uSeat.value.copy(seat);
+    pipe.grounding.uniforms.uHollow.value.w = given;
+  }
+  blows.begin();
+  blows.end(0);
+
   // The grass, in the light from all round and the lantern's: the dark where things meet alone, then neither, then the way to the lantern alone.
   dark();
   w.uTime.value = 0;
@@ -236,7 +263,7 @@ export function renderGrounded(): Grounded {
   }
   const spread = (one: number, two: number): number => Math.sqrt(Math.max(0, two / sums.n - (one / sums.n) ** 2)) / (one / sums.n);
   const [a, aa, b, bb] = sums.leaf as [number, number, number, number];
-  return { shadow, beside, hollow, bare, lone, turned, still, door, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
+  return { shadow, beside, hollow, bare, lone, turned, still, door, warned, grass: { leaves: a / b, relief: spread(a, aa) / spread(b, bb), ground: sums.ground[0]! / sums.ground[1]!, lit: sums.cut[0]! / b, under: sums.cut[1]! / sums.ground[1]!, seen: sums.n } };
 }
 
 /** Which pixels of the last picture are marked a leaf's (red: 255), rows from the bottom. */

@@ -155,3 +155,13 @@ void main() {
   gl_FragColor = vec4(mix(c, uFogColor * cover, vFog * uFogAmount), cover) * uPool.y;
 }
 `;
+
+/** Its depth alone, where it hides most of the floor (render/spatPools.ts). */
+export const SPAT_DEPTH_FRAG = /* glsl */ `
+uniform vec4 uPool;
+varying vec3 vPool;
+void main() {
+  if (vPool.z - uPool.x < ${f(SPAT.lip)} || uPool.y < 0.5) discard;
+  gl_FragColor = vec4(1.0);
+}
+`;

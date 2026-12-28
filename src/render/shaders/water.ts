@@ -83,7 +83,8 @@ vec3 rainRings(vec2 p, float t) {
     vec2 centre = cell + 0.2 + 0.6 * vec2(hash12(cell + turn * 3.1), hash12(cell * 2.3 + turn * 5.3));
     vec2 d = q - centre;
     float dist = length(d);
-    float ring = exp(-pow((dist - age * 0.85) * 8.0, 2.0)) * (1.0 - age) * on;
+    float off = (dist - age * 0.85) * 8.0;
+    float ring = exp(-off * off) * (1.0 - age) * on;
     acc += vec3(d / max(dist, 0.001) * ring * 0.9, ring);
   }
   return acc;

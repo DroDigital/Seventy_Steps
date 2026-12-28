@@ -1,18 +1,20 @@
 /**
  * The pools a blow leaves on the ground (2026-12-28; render only): the venom, ichor, slime, muck or dust of whoever spat, threw or raised it.
  * Each is a thin sheet with an edge of its own (it ran out in tongues, and leaves next to none of the round it hurts on bare: `rimOf`), lit by
- * shaders/spatPool.ts; it runs out from its middle as it falls and thins away in its last moment. It is seen through at its edge, and writes
- * its depth all the same: what darkens the ground about a boot (render/grounding.ts) is to know the pool and not the joints of the floor under
- * it. It lies over a carpet, or it would hurt unseen on one, and under the marks of a coming blow (render/decals.ts `LIFT`). What burns is none
- * of these (render/poolFire.ts), nor is lava.
+ * shaders/spatPool.ts; it runs out from its middle as it falls and thins away in its last moment. It lies over a carpet, or it would hurt unseen
+ * on one, and under the marks of a coming blow (render/decals.ts `LIFT`), and so it is drawn: after the floor, before the marks. Where one is spilt
+ * over another the later lies on top; no pool hides any of another, for all lie at one height and would cut holes in each other. Only when all of
+ * them are there is their depth written, where they hide the floor: what darkens the ground about a boot (render/grounding.ts) is to know the pool
+ * and not the joints of the stones under it. What burns is none of these (render/poolFire.ts), nor is lava.
  */
 
 import * as THREE from 'three';
 import { hash2 } from '../core/rng';
 import { SPAT } from '../data/fxTuning';
 import type { AttackLook } from './attackLook';
+import { LAYERS } from './groundLayers';
 import { BASE, luma, mixRgb, scaleRgb, type Rgb } from './palette';
-import { SPAT_FRAG, SPAT_VERT } from './shaders/spatPool';
+import { SPAT_DEPTH_FRAG, SPAT_FRAG, SPAT_VERT } from './shaders/spatPool';
 import { wavesTexture } from './waterWaves';
 import { worldUniforms } from './worldMaterial';
 
@@ -76,7 +78,7 @@ function sheet(radius: number, seed: number): THREE.BufferGeometry {
 
 /** A pool that hurts for `radius` metres about its middle; `open`: under the sky, where the moon reaches it. `seed` (0..1): the shape of its edge. */
 export function spatPool(radius: number, stuff: Stuff, seed: number, open: boolean): Pool {
-  const material = new THREE.ShaderMaterial({
+  const sheets = {
     uniforms: {
       ...worldUniforms,
       uWaves: { value: wavesTexture() },
@@ -87,21 +89,28 @@ export function spatPool(radius: number, stuff: Stuff, seed: number, open: boole
       uSeed: { value: seed },
     },
     vertexShader: SPAT_VERT,
-    fragmentShader: SPAT_FRAG,
     side: THREE.DoubleSide,
     polygonOffset: true, // (over a carpet, which lies as high; under the marks)
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -4,
-    transparent: true,
+  };
+  const material = new THREE.ShaderMaterial({
+    ...sheets,
+    fragmentShader: SPAT_FRAG,
+    depthWrite: false,
+    transparent: false, // (it is blended all the same: render/groundLayers.ts)
     blending: THREE.CustomBlending, // its colour comes laid on by how much of it is there; the picture's alpha is kept, as the water keeps it (render/waterSheet.ts)
     blendEquation: THREE.AddEquation,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneMinusSrcAlphaFactor,
   });
   const mesh = new THREE.Mesh(sheet(radius, seed), material);
-  mesh.renderOrder = -1; // under all that is see-through
-  mesh.name = 'spat';
+  mesh.renderOrder = LAYERS.pool;
   mesh.userData.radius = radius;
+  const depth = new THREE.Mesh(mesh.geometry, new THREE.ShaderMaterial({ ...sheets, fragmentShader: SPAT_DEPTH_FRAG, colorWrite: false }));
+  depth.renderOrder = LAYERS.poolDepth;
+  mesh.add(depth);
+  mesh.name = depth.name = 'spat';
   return mesh;
 }
 

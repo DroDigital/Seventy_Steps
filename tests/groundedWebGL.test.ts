@@ -45,6 +45,8 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
     expect(r.door.stone, 'stone in a doorway, a hand from the jamb').toBeLessThan(0.9);
     expect(r.door.mist, "a horror's wall of mist there").toBeGreaterThan(0.98);
     expect(r.door.pane, 'a lit pane there').toBeGreaterThan(0.98);
+    expect(r.warned.floor, "the floor at the pillar's very foot").toBeLessThan(0.9);
+    expect(r.warned.mark, 'the mark of a coming blow there').toBeGreaterThan(0.98); // (it has to be read under the body that strikes)
     // (2026-12-28: taken for stone, a stand of grass kept .74 of its light and .90 of its blades' contrast: a grey smudge)
     expect(r.grass.seen, 'pixels of grass to judge by').toBeGreaterThan(2000);
     expect(r.grass.leaves, 'the light the blades keep').toBeGreaterThan(0.94);

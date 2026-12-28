@@ -41,7 +41,8 @@ void main() {
   float edge = uReach - length(vAt);
   if (edge <= 0.0) discard;
   float within = smoothstep(0.0, ${LAMP_ROUND.soft.toFixed(3)}, edge);
-  float hem = exp(-pow((edge - ${LAMP_ROUND.hem.toFixed(3)}) / ${(LAMP_ROUND.hem * 0.62).toFixed(3)}, 2.0));
+  float off = (edge - ${LAMP_ROUND.hem.toFixed(3)}) / ${(LAMP_ROUND.hem * 0.62).toFixed(3)};
+  float hem = exp(-off * off);
   float burns = (0.75 + 0.5 * vnoise(vAt * 1.3 + uTime * 0.12)) * (0.92 + 0.16 * vnoise(vec2(uTime * 3.1, 7.0))); // no line drawn with a compass, and it breathes with the flame
   float clear = 1.0 - vFog * uFogAmount;
   vec3 warm = uWarm * (${LAMP_ROUND.bright.toFixed(3)} * hem * burns + ${LAMP_ROUND.veil.toFixed(3)} * within) * clear;

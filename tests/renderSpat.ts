@@ -1,5 +1,8 @@
 /** WebGL fixture for spatWebGL.test.ts: what a blow leaves lying and the round a lamp guards, seen from straight above on a floor of one colour, in the game's own kind of picture (half floats). */
 import * as THREE from 'three';
+import { SPAT } from '../src/data/fxTuning';
+import { createBurntGround } from '../src/render/burntGround';
+import { createDecals } from '../src/render/decals';
 import { lampRound } from '../src/render/lampRound';
 import { spatPool, type Stuff } from '../src/render/spatPools';
 import { worldUniforms as w } from '../src/render/worldMaterial';
@@ -8,13 +11,14 @@ const SIZE = 240;
 const ACROSS = 6; // metres of floor from side to side of the picture
 const HIGH = 20;
 export const FLOOR = 0.1;
+export const BRIGHT = 3; // a floor as bright as nothing that lies on it: what of it is seen is seen at once
 export const REACH = 2; // metres: how wide both are drawn here
 const VENOM: Stuff = { ink: [0.12, 0.2, 0.08], shine: [0.5, 0.7, 0.35] };
 
 /** Between two distances from the middle of the picture: its mean brightness, that of its brightest hundredth and of its darkest, and the least and the most of its alpha. */
 type Seen = (from: number, to: number) => { bright: number; high: number; low: number; alpha: [number, number] };
 
-export function renderSpat(): { pool: Record<'middle' | 'edge' | 'soaked' | 'beyond' | 'dust' | 'underLamp' | 'gleam' | 'spent', number>; round: Record<'within' | 'hem' | 'beyond' | 'onBlack', number>; alpha: [number, number] } {
+export function renderSpat(): { pool: Record<'middle' | 'edge' | 'soaked' | 'beyond' | 'dust' | 'underLamp' | 'gleam' | 'spent', number>; both: Record<'alone' | 'smallOver' | 'wideOver', number>; mark: Record<'alone' | 'overPool' | 'overSoot' | 'own', number>; soot: number; round: Record<'within' | 'hem' | 'beyond' | 'onBlack', number>; alpha: [number, number] } {
   THREE.ColorManagement.enabled = false;
   const renderer = new THREE.WebGLRenderer();
   const target = new THREE.WebGLRenderTarget(SIZE, SIZE, { type: THREE.HalfFloatType });
@@ -68,6 +72,27 @@ export function renderSpat(): { pool: Record<'middle' | 'edge' | 'soaked' | 'bey
   lamp(1.2);
   const lit = seen(spatPool(REACH, VENOM, 0.4, false));
   lamp(0);
+  const spilt = (...pools: readonly THREE.Object3D[]): number => { // two pools of one middle, the later a hair lower, as uneven land lays them: the most of the floor that is seen where the wider hides it
+    pools.forEach((p, i) => p.position.setY(SPAT.lies - 0.002 * i));
+    return seen(new THREE.Group().add(...pools), BRIGHT)(0.4 * REACH, 0.75 * REACH).high;
+  };
+  const [wide, small] = [() => spatPool(REACH, VENOM, 0.4, false), () => spatPool(REACH * 0.6, VENOM, 0.7, false)];
+  const both = { alone: spilt(wide()), smallOver: spilt(wide(), small()), wideOver: spilt(small(), wide()) };
+  const warned = (over?: 'pool' | 'soot'): Seen => { // the mark of a coming blow, half as wide as what lies there already
+    const scene = new THREE.Scene();
+    const marks = createDecals(scene);
+    marks.begin();
+    marks.disc(0, 0, 0, REACH / 2, 1, [1, 0.2, 0.1]);
+    marks.end(0);
+    if (over === 'pool') scene.add(spatPool(REACH, VENOM, 0.4, false));
+    if (over === 'soot') {
+      const burnt = createBurntGround(scene, () => 0);
+      burnt.burn('flask', { x: 0, y: 0, z: 0 }, REACH, 1, 1, 0);
+      for (const t of [0, 0.01, 4.3]) burnt.update(t); // (it has gone out, and its embers after it)
+    }
+    return seen(scene);
+  };
+  const [plain, overPool, overSoot] = [warned(), warned('pool'), warned('soot')];
   const round = seen(lampRound(REACH));
   const dark = seen(lampRound(REACH), 0);
   return {
@@ -75,6 +100,9 @@ export function renderSpat(): { pool: Record<'middle' | 'edge' | 'soaked' | 'bey
       middle: wet(0, REACH * 0.6).bright, edge: onBlack(REACH * 0.85, REACH * 1.3).high, soaked: wet(REACH * 0.95, REACH * 1.4).low, beyond: wet(REACH * 1.7, REACH * 2.1).bright,
       dust: dust(0, REACH * 0.6).bright, underLamp: lit(0, REACH * 0.6).bright, gleam: lit(0, REACH * 0.8).high, spent: spent(0, REACH).bright,
     },
+    both,
+    mark: { alone: plain(0, REACH * 0.45).high, overPool: overPool(0, REACH * 0.45).high, overSoot: overSoot(0, REACH * 0.45).high, own: overPool(0, REACH * 0.45).alpha[1] },
+    soot: overSoot(REACH * 0.55, REACH * 0.7).bright,
     round: { within: round(0, REACH * 0.6).bright, hem: round(REACH - 0.3, REACH - 0.1).bright, beyond: round(REACH + 0.05, REACH + 0.6).bright, onBlack: dark(0, REACH * 0.6).bright },
     alpha: [Math.min(wet(0, 2.9).alpha[0], round(0, 2.9).alpha[0]), Math.max(wet(0, 2.9).alpha[1], round(0, 2.9).alpha[1])],
   };
