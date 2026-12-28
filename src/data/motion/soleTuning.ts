@@ -80,6 +80,7 @@ export const POURS = {
 /** A blow that throws the whole of it over the ground, or whirls it round, faster than any foot could be set down: it is torn loose and flung, clear of the floor, and takes hold again where it comes to rest. */
 export const SWEPT = {
   goes: [1.7, 1.2] as const, // of the foot's radius: how far the ground goes by in the least time in which each lobe could be let go once. Over the first it is flung, and under the second it stands again
+  thrown: 1.7, // times: it is flung so much sooner where all of it goes one way, which draws it out long, than where it is whirled on the spot
   high: 0.8, // of `CREEP.lift`: how high it is borne up...
   within: 2, // ...so many times as high what lies within the ring and sits deep in it...
   rises: 0.05, // ...and the seconds it takes to

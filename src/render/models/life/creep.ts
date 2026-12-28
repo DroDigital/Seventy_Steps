@@ -92,7 +92,7 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
   let drawn = 0; // how far the body has left them, the mean of them all: through how much of their stand they are
   let poured = false; // it was being carried aside a picture ago
   const was = new Float32Array(n * 2); // where each had its place a picture ago
-  let [rushes, swept, flies] = [0, false, 0]; // how fast the ground goes by under its foot, the mean of the lobes, metres a second; whether that is too fast for any to stand; and how far it is borne up for that
+  let [rushes, swept, flies] = [0, false, 0]; // how fast the ground goes by under its foot, the mean of the lobes, metres a second, and faster by so much where it all goes one way; whether that is too fast for any to stand; and how far it is borne up for that
   const bears = spec.bears ? model.bones.map(() => 0) : null; // how far each bone goes after its foot: those that are named by so much, and what hangs on them as they do
   if (bears) model.bones.forEach((b, i) => (bears[i] = spec.bears!.find(({ bones }) => bones.test(b.name))?.by ?? (b.parent < 0 ? 0 : bears[b.parent])));
   const [rises, tips] = [new Float32Array(n), new Float32Array(n)]; // how far up each is in its way through the air, and how it is tipped
@@ -287,12 +287,13 @@ export function createCreep(model: CreatureModel, sole: Sole, spec: MotionSole, 
         pace.ahead += (went.ahead / dt - pace.ahead) * even;
         pace.yaw += (went.yaw / dt - pace.yaw) * even;
         if (pulls) haul(dt, !moves && !free && !pours);
-        let speed = 0;
+        let [whirled, left, ahead] = [0, 0, 0];
         for (let i = 0; i < n; i++) {
-          speed += Math.hypot(homeP[i * 3] - was[i * 2], homeP[i * 3 + 2] - was[i * 2 + 1]) / dt / n;
+          const [u, v] = [(homeP[i * 3] - was[i * 2]) / dt / n, (homeP[i * 3 + 2] - was[i * 2 + 1]) / dt / n];
+          [whirled, left, ahead] = [whirled + Math.hypot(u, v), left + u, ahead + v];
           [was[i * 2], was[i * 2 + 1]] = [homeP[i * 3], homeP[i * 3 + 2]];
         }
-        rushes += (speed - rushes) * near(CREEP.evens * root, dt);
+        rushes += (Math.max(whirled, SWEPT.thrown * Math.hypot(left, ahead)) - rushes) * near(CREEP.evens * root, dt);
         swept = !pours && moves && (rushes * quickest) / CREEP.off > SWEPT.goes[swept ? 1 : 0] * radius;
         flies += ((swept ? 1 : 0) - flies) * near(SWEPT.rises * root, dt);
         const by = near(CREEP.homes * root, dt);

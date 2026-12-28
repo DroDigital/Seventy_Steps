@@ -20,6 +20,7 @@ import { soleOf, type Sole } from '../src/render/models/skinSole';
 import { tidied } from '../src/render/models/skinStray';
 import { EVADE } from '../src/systems/bossArena';
 import { resolveCreature, toCombatant } from '../src/systems/creatures';
+import { stepAt } from '../src/systems/travel';
 import { ADVERSARIES, loadedOf } from './lifeRig';
 
 const TICK = 1 / 60;
@@ -186,14 +187,13 @@ describe('the foot of a mass', () => {
     const { count, radius } = soleOf(model)!;
     for (const [move, { frames, motion, hit }] of Object.entries(fighter(id).moves)) {
       if (!model.clips.has(move) || move === 'evade') continue;
-      const [from, until] = motion?.window ?? [0, 1];
-      const way = ticks(frames, (frame) => ({ kind: 'attack', move, frame, frames, window: hit?.window, ahead: frame > from && frame <= until ? (motion?.distance ?? 0) / (until - from) : 0 }));
+      const way = ticks(frames, (frame) => ({ kind: 'attack', move, frame, frames, window: hit?.window, ahead: motion ? stepAt(motion, frame) * (motion.dir === 'back' ? -1 : 1) : 0 }));
       let far = 0;
       for (const { lobes } of drawn(id, way)) {
         const [x, z] = [0, 2].map((c) => Array.from({ length: count }, (_, i) => lobes[i * 3 + c]!).reduce((sum, v) => sum + v, 0) / count);
         for (let i = 0; i < count; i++) far = Math.max(far, Math.hypot(lobes[i * 3]! - x!, lobes[i * 3 + 2]! - z!) / radius);
       }
-      expect(far, `${move}: how far a lobe is from the middle of them, of the radius`).toBeLessThan(2.6);
+      expect(far, `${move}: how far a lobe is from the middle of them, of the radius`).toBeLessThan(1.7);
     }
   });
 
