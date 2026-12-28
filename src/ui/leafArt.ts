@@ -50,7 +50,7 @@ function glyphFor(id: string, size: number): SVGSVGElement | null {
   return g;
 }
 
-const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', oil: 'oil', copper: 'oil', verdigris: 'oil', potash: 'oil', star_stone: 'stone', shard: 'shard', echo: 'echo' };
+const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', star_stone: 'stone', shard: 'shard', echo: 'echo' };
 
 /** What is drawn there as a shape only: a thing not found yet. */
 function shade(ctx: CanvasRenderingContext2D, w: number, h: number): void {

@@ -1,0 +1,104 @@
+/**
+ * The list of what has been picked up from the slain (2026-12-28, docs/LOOT.md), at the right over the Insight and the Echoes: a line for
+ * each thing, its mark in the colour it lay in, its name, how many, and what the pockets now hold of how many they can (or the Echoes or
+ * the Insight it was worth). The newest stands lowest, next to the counts; one more of what is still up adds to its line. What there was
+ * no room for says so, dimmer. A star-stone or a shard is told in the middle of the screen as well (ui/hud.ts). `stepFeed` and the rest
+ * above the DOM are pure (tests/lootFeed.test.ts).
+ */
+import { grouped, t } from '../core/i18n';
+import type { LootId } from '../data/foeLoot';
+import { LOOT_FEED, LOOT_HUES } from '../data/foeLootTuning';
+import type { Game } from '../systems/components';
+import { heldOf, lootName } from '../systems/foeLoot';
+import { BONE, el, setStyle, setText } from './hudKit';
+import { SIGNS, type SignName } from './signs';
+
+export const LOOT_SIGN: Readonly<Record<LootId, SignName>> = {
+  reagent: 'reagent', laudanum: 'laudanum', oil: 'oil', rounds: 'rounds', copper: 'salts', verdigris: 'salts', potash: 'salts',
+  gold: 'coins', ruby: 'ruby', leaf: 'leaf', star_stone: 'stone', shard: 'shard',
+};
+
+/** A line of the list. */
+export interface FeedLine {
+  id: LootId;
+  refused: boolean;
+  n: number;
+  worth: number;
+  at: number; // when it was last added to, milliseconds
+}
+
+/** Adds what was taken (or refused) to the list, on the line that already tells of it if one is still up; the oldest goes when there are too many. */
+export function addLine(lines: FeedLine[], add: Omit<FeedLine, 'at'>, now: number): void {
+  const i = lines.findIndex((l) => l.id === add.id && l.refused === add.refused);
+  const had = i < 0 ? undefined : lines.splice(i, 1)[0];
+  lines.push({ ...add, n: add.n + (had?.n ?? 0), worth: add.worth + (had?.worth ?? 0), at: now });
+  while (lines.length > LOOT_FEED.most) lines.shift();
+}
+
+/** How strongly a line is written `ms` after it was last added to: 1, then fading to 0. */
+export const lineAlpha = (ms: number): number => Math.min(1, Math.max(0, 1 - (ms - LOOT_FEED.hold) / LOOT_FEED.fade));
+
+/** What stands after a line's name. */
+export function lineTail(g: Game, l: FeedLine): string {
+  if (l.refused) return t('loot.full');
+  if (l.id === 'leaf') return t('loot.insight', { n: l.n });
+  const held = heldOf(g, l.id);
+  if (!held) return t('loot.echoes', { n: grouped(l.worth) });
+  return held[1] ? t('loot.held', { n: held[0], most: held[1] }) : t('loot.carried', { n: held[0] });
+}
+
+/** A hue as the interface writes it: lighter, so that a small mark reads on the dark. */
+const inked = (id: LootId): string => `rgb(${LOOT_HUES[id].map((v) => Math.round(255 * (0.3 + 0.7 * v))).join(',')})`;
+
+export interface LootFeed {
+  update(now: number): void;
+  clear(): void;
+}
+
+/** The list, in `parent`; `poke` wakes the quiet walk's HUD (ui/calm.ts) so that a line is seen. */
+export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): LootFeed {
+  const box = el('position:absolute;right:18px;bottom:76px;display:flex;flex-direction:column;align-items:flex-end;gap:3px', '', parent);
+  const lines: FeedLine[] = [];
+  const rows = Array.from({ length: LOOT_FEED.most }, () => {
+    const row = el('display:none;align-items:baseline;justify-content:flex-end;gap:7px;padding:1px 0 1px 26px;background:linear-gradient(90deg,transparent,rgba(6,5,8,.42) 34%,rgba(6,5,8,.2))', '', box);
+    const sign = el('font-size:15px;width:18px;text-align:center;align-self:center;line-height:1', '', row);
+    const name = el('font-size:13px;letter-spacing:.5px', '', row);
+    const count = el('font-size:13px;color:#efe5c8;margin-left:-2px', '', row);
+    const tail = el('font-size:11px;letter-spacing:.5px;color:#c9c0a8;opacity:.86', '', row);
+    return { row, sign, name, count, tail, shown: '' };
+  });
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tell = (add: Omit<FeedLine, 'at'>): void => {
+    addLine(lines, add, performance.now());
+    poke();
+  };
+  g.events.on('Looted', ({ item, n, worth }) => tell({ id: item, refused: false, n, worth }));
+  g.events.on('LootRefused', ({ item }) => tell({ id: item, refused: true, n: 0, worth: 0 }));
+  return {
+    update(now) {
+      while (lines.length && lineAlpha(now - lines[0].at) <= 0) lines.shift();
+      const first = rows.length - lines.length; // the newest is always the lowest row
+      rows.forEach((r, i) => {
+        const l = lines[i - first];
+        setStyle(r.row, 'display', l ? 'flex' : 'none');
+        if (!l) return void (r.shown = '');
+        setStyle(r.row, 'opacity', lineAlpha(now - l.at).toFixed(2));
+        setText(r.sign, SIGNS[LOOT_SIGN[l.id]]);
+        setStyle(r.sign, 'color', l.refused ? '#8d8472' : inked(l.id));
+        setText(r.name, lootName(g, l.id));
+        setStyle(r.name, 'color', l.refused ? '#a39a86' : BONE);
+        setText(r.count, l.n > 1 ? `×${l.n}` : '');
+        setStyle(r.count, 'display', l.n > 1 ? 'block' : 'none');
+        setText(r.tail, lineTail(g, l));
+        setStyle(r.tail, 'color', l.refused ? '#c08a72' : '#c9c0a8');
+        const key = `${l.id}${l.refused}${l.at}`;
+        if (key === r.shown) return;
+        r.shown = key;
+        if (now - l.at > 60 || still) return; // (a line that only went up by one is not new: it stays as it stands)
+        r.row.animate([{ transform: 'translateX(14px)', filter: 'brightness(1.9)' }, { transform: 'none', filter: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        r.sign.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      });
+    },
+    clear: () => void (lines.length = 0),
+  };
+}

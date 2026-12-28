@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACT_CUES } from '../src/data/actBeats';
 import { ACTS, CLASS_GAIN, HANDS, MIST_CLOSE, mistPass, STINGER_VARY, UI } from '../src/data/foleySounds';
+import { LOOT_LANDS, LOOT_LEVEL, LOOT_RARE, LOOT_TAKES } from '../src/data/foeLootSounds';
 import { SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
 import { SAMPLE_LEVELS as levels } from '../src/data/sampleLevels';
 import { takeTrims, TRIM } from '../src/data/takeTrim';
@@ -41,6 +42,20 @@ describe('the mix: nothing too loud, nothing too quiet (round 40)', () => {
       expect(r.peak, `act ${id}`).toBeLessThan(-10);
     }
     for (const cues of Object.values(ACT_CUES)) for (const c of cues!) expect(c.gain ?? 1).toBeLessThanOrEqual(1);
+  });
+
+  it('what the slain leave falls and is pocketed in the level of a hand, and the rare two ring over it (2026-12-28)', () => {
+    for (const [where, of, gain] of [['lands', LOOT_LANDS, LOOT_LEVEL.lands], ['taken', LOOT_TAKES, LOOT_LEVEL.takes]] as const) {
+      for (const [id, { sound }] of Object.entries(of)) {
+        const r = render(scaled(sound, gain));
+        expect(r.rms, `${where} ${id}`).toBeGreaterThan(-42);
+        expect(r.rms, `${where} ${id}`).toBeLessThan(-24);
+        expect(r.peak, `${where} ${id}`).toBeLessThan(-8);
+      }
+    }
+    const rare = render(scaled(LOOT_RARE, LOOT_LEVEL.rare));
+    expect(rare.rms).toBeGreaterThan(-36);
+    expect(rare.rms).toBeLessThan(-24);
   });
 
   it('the mist wall is felt before it is heard: in the level of a footfall, not a blow', () => {

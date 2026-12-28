@@ -8113,6 +8113,32 @@ Asked for: "continue with the rebalance".
 - **The Mounts page's two pictures** (`public/plates/mount_*.webp`) are taken anew. The car's shop pictures and covers are too, but they are not in the repository: whoever keeps the store pages has to put them there.
 - The Studio writes the same model in other bytes at each export, so `sources.json` records this day's exports (from them the old tools baked the car to the very file that shipped until now).
 
+## 2026-12-28, what the ordinary foes leave (asked: "Implement a diverse range of loot drops from standard enemies, including reagents, laudanum, oil flasks, salts, shards, and star stones, and more. Establish a primary probability threshold to determine if a drop occurs, followed by secondary probabilities to define the specific item(s) dropped.")
+
+The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else, so a run through a dungeon only emptied the pockets.
+
+- **Two rolls, as asked.** The primary one is by rank: vermin 10 %, a lesser foe 25 %, a greater one 50 % (`LOOT.chance`). The secondary one is a table of weights by whose purse it is, eight of them, each summing to 100 (`PURSES`). A second
+  thing, never the same, comes one time in seven from a lesser foe and one in three from a greater.
+- **Twelve things**: the six named (the salts are three) and, as "more", cartridges, strange gold, rubies of the black galleys and leaves torn from forbidden books. Not the Silver Vial, nor weapons, relics and keepsakes: those are placed by hand and found once.
+- **By whose purse, not by realm**: what a foe leaves says what it was, so it can be learned, and hunted for. The Bestiary says it of each foe met.
+- **Mercy, and no waste.** Each kill that leaves nothing adds 3 points to the next one's chance, 15 at most. What there is no room for is drawn again among the common things there is room for, or is gold; never a rarer thing, so full pockets are no way to farm star-stones.
+- **The dice are the drops' own** (a stream seeded from how the run stands), so that nothing else in the game rolls otherwise than before.
+- **On the ground, taken by touch**, as every other find is, and not put straight into the pocket: a thing seen to fall is the reward. It comes to rest only where it can be had (not in a wall, deep water or out of sight of the body), else at the feet of whoever
+  struck. The common ones are gone at the next rest; a star-stone or a shard stays, and is in the save.
+- **Echoes from gold and rubies** are about what the foe itself paid (whatever a relic or a weapon's temper adds counted in), half that when the gold only stands in for full pockets, so that it cannot be a better trade than killing.
+- **What a journey pays** (`node tools/foe_loot.mjs`, the mean of 40 journeys, each of the 2032 ordinary foes killed once, room for a supply 70 % of the time): 151 doses of Reagent, 150 of laudanum, 110 flasks, 294 cartridges, 54 to 57 of each salt, 105 of gold,
+  34 rubies, 32 leaves, 10.8 star-stones (6 to 19 in nine journeys of ten), 3.2 shards (0 to 6), and 10 % more Echoes. With pockets always full it is 28 % more Echoes at the very most. In Arkham, 117 foes: 8 doses of Reagent, 7 of laudanum, 14 cartridges.
+- **Twelve models of their own, thrown and settling each by its matter**: glass hops and rolls, coins and cartridges scatter, a paper of salts bursts open, a leaf sways down. The star-stone and the shard are the forms their finds already have.
+- **Four rounds of pictures.** The first: from the game's own camera the common ones all but vanished at night, the star-stone was dark, the laudanum lay on its label, the cartridges were one heap. The second: the light on the ground lay beyond the thing it
+  belonged to (a glow is a ball, and the ground before its middle hides that half), so it is brought its own radius toward the eye; the leaf's ink was a grating. The third: the tall light over the rare two was a thread nobody would see from thirty metres, so it widens with distance.
+  The fourth: from close by the glow lay over the thing itself, so it eases as the eye comes near and the thing is seen by its own form.
+- **On the screen** the list stands at the right over the counts, not in the middle: the middle is the fight's. Four marks were drawn for the game's own symbol font (salts, coins, a ruby, a leaf); `build_fonts.py --signs` builds that font alone.
+- **A new step in the simulation**: `foeLootSystem` stands after sight and before the finds of the rooms, once everyone has moved. The pinned order in `tests/hygiene.test.ts` was changed for it on purpose.
+- **In local co-op** either may take a thing up. A dose and cartridges go to whoever touched them while they have room, the rest into the one purse.
+- **For the developer**: `loot <thing|all>` in the console lays them down.
+- **What fell short.** The sounds were measured (each within the level of the game's other hand sounds), not heard. How often a drop feels right, and the frame rate on a real graphics card, could not be judged here. The common things' light is meant for the night and
+  for dungeons; in tall grass a leaf or a salt is found by its glow more than by its form.
+
 ## 2026-12-28, everything stands on its ground, and a boss's place is dark again (asked: "The absence of contact shadows across numerous areas causes many assets, walls, props, etc. to appear detached and incongruous. Furthermore, the lighting and shadows require substantial improvement. Additionally, most of the redesigned boss rooms and arenas are excessively bright now, which diminishes the intended horror atmosphere.")
 
 - **How it was worked.** The author, of this job: "dont listen to claude.md just do whatever you seem perfect". So what follows is my own judgement throughout, and any of it may be struck.
