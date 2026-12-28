@@ -103,13 +103,28 @@ function oil(f: Figure): void {
 
 /** How much larger than the hand's an oil's vessel lies on the ground, and how brightly each of its parts shows by itself. */
 const VESSEL = { size: 1.42, shows: { liquid: 0.75, cloth: 0.14, metal: 0.24, stone: 0.12, glass: 0.12, glow: 1, wood: 0 } satisfies Record<LootMat, number> };
-const vessels = new Map<LanternOilId, Vessel>();
+const vessels = new Map<LanternOilId, Vessel & { y: number }>();
+
+/** How high a vessel's middle comes to lie, turned on its side: with its lowest edge on the ground. */
+function restingHeight(v: Vessel): number {
+  const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(v.lie.x, 0, v.lie.z));
+  const at = new THREE.Vector3();
+  let low = 0;
+  for (const geo of Object.values(v.parts)) {
+    const pos = geo.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) low = Math.min(low, at.set(pos.getX(i), pos.getY(i) - v.high / 2, pos.getZ(i)).applyMatrix4(turn).y);
+  }
+  return -low;
+}
 
 /** One of the lantern's oils, laid on its side in what it comes in. */
 function lanternOil(f: Figure, id: LanternOilId): void {
   let v = vessels.get(id);
-  if (!v) vessels.set(id, (v = oilVessel(id)));
-  const at = lying(f, { y: v.lie.r * VESSEL.size + 0.002, x: v.lie.x, z: v.lie.z });
+  if (!v) {
+    const made = oilVessel(id);
+    vessels.set(id, (v = { ...made, y: restingHeight(made) }));
+  }
+  const at = lying(f, { y: v.y * VESSEL.size, x: v.lie.x, z: v.lie.z });
   const [mid, size] = [v.high / 2, VESSEL.size];
   for (const mat of ['liquid', 'cloth', 'metal', 'glow', 'glass'] as const) {
     const geo = v.parts[mat];

@@ -19,13 +19,12 @@ import { circle, keepApart, unstick, walk } from './tactics';
 /** What a creature that shuns the light remembers of it. */
 export interface LightShyness {
   lit: boolean; // the light was on it last step
-  from: number; // how far from the flame it was when it was last looked whether it gets away...
-  held: number; // ...and the frames it has not
+  from: number; // the farthest from the flame it has got since the light fell on it...
+  held: number; // ...and the frames it has got no farther
   bold: number; // frames it goes on fighting, having been cornered
   struck: number; // frames it keeps farther off, having been struck
 }
 
-const LOOK = 30; // frames between two looks at whether it gets away
 const PACES = [260, 90] as const; // it goes round the light in turns this long, and stands staring for so much of each
 
 /** Whether `id` is of those who shun the light. */
@@ -51,15 +50,16 @@ export function shunsLight(g: Game, id: Entity, br: Brain, m: Mover, tr: Transfo
     shy.bold--;
     return false;
   }
-  if (lit && !shy.lit) g.events.emit('BodyAct', { entity: id, act: 'flinch' });
+  if (lit && !shy.lit) {
+    [shy.from, shy.held] = [d, 0];
+    g.events.emit('BodyAct', { entity: id, act: 'flinch' });
+  }
   shy.lit = lit;
   const edge = reachOf(g) + (g.ecs.c.body.get(id)?.radius ?? 0.5) + LIGHT_SHY.gap;
   const face = yawOf(light.x - tr.pos.x, light.z - tr.pos.z);
   if (lit) {
-    if (g.frame % LOOK === 0) {
-      shy.held = d - shy.from < LIGHT_SHY.still ? shy.held + LOOK : 0;
-      shy.from = d;
-    }
+    if (d > shy.from + LIGHT_SHY.still) [shy.from, shy.held] = [d, 0];
+    else shy.held++; // (to and fro along a wall is no way out: 2026-12-28)
     if (!br.def.params.mobile || shy.held >= LIGHT_SHY.corner) {
       [shy.held, shy.bold] = [0, LIGHT_SHY.bold];
       return false;

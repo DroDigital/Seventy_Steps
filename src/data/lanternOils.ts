@@ -75,7 +75,7 @@ export const LIGHT_SHY = {
   back: 1.15, // share of its speed it gives ground at
   struck: 210, // frames it keeps farther off, having been struck out of the light...
   farther: 6, // ...by so many metres
-  still: 0.35, // metres it must gain in half a second, giving ground, not to be counted as cornered
+  still: 0.35, // metres farther than it has yet got that count as getting away
   corner: 75, // frames cornered in the light before it turns and fights...
   bold: 150, // ...and frames it goes on fighting
 } as const;

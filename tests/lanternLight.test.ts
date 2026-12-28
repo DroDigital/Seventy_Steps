@@ -1,0 +1,227 @@
+/**
+ * What the lantern's light does to those in it (2026-12-28; docs/LANTERN.md): who stands in it, and what each of the six oils does there: wounds that
+ * close, foes that burn a little, the mind held, eyes that miss, the unseen laid bare, blows that come slower. Outside the light nothing.
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Entity } from '../src/core/ecs';
+import { LANTERN_OILS, LANTERN_WORK, type LanternOilId } from '../src/data/lanternOils';
+import { FLAME_WEAK } from '../src/data/salts';
+import type { Game } from '../src/systems/components';
+import { joinCompanion } from '../src/systems/coop';
+import { defOf, spawnCreature } from '../src/systems/creatures';
+import { createGame } from '../src/systems/game';
+import { strike } from '../src/systems/combat';
+import { breathOf, burning, inLight, isBared, mindTakes, reachOf, seenShare, stupefied, sureShare } from '../src/systems/lanternLight';
+import { fillLantern } from '../src/systems/lanternOil';
+import { sight } from '../src/systems/perception';
+import { loseSanity } from '../src/systems/sanity';
+import { place, steps } from './helpers';
+import { record } from './worldHelpers';
+
+/** An arena with nobody in it but the investigator, `oil` in the lantern. */
+function bench(oil: LanternOilId | null): Game {
+  const g = createGame();
+  for (const id of [...g.ecs.c.combatant.keys()]) if (id !== g.player.id) g.ecs.despawn(id);
+  place(g, g.player.id, 0, 0, 0);
+  if (oil) fillLantern(g, oil);
+  return g;
+}
+/** A foe that only stands there. */
+function stand(g: Game, id: string, x: number, z: number): Entity {
+  const e = spawnCreature(g, id, { x, z, yaw: Math.PI })!;
+  g.ecs.c.brain.delete(e);
+  return e;
+}
+const hp = (g: Game, e: Entity): number => g.ecs.c.health.get(e)!.hp;
+const lost = (oil: LanternOilId | null, id: string, z: number, seconds: number): number => {
+  const g = bench(oil);
+  const e = stand(g, id, 0, z);
+  const was = hp(g, e);
+  steps(g, Math.round(seconds * 60));
+  return was - hp(g, e);
+};
+
+describe('who stands in the light', () => {
+  it('whoever is within its reach by any of their body, and has nothing between them and the flame; plain oil has no such light', () => {
+    const g = bench('sanctuary');
+    const reach = LANTERN_OILS.sanctuary.reach;
+    expect(reachOf(g)).toBe(reach);
+    const near = stand(g, 'ghoul', 0, reach - 0.5);
+    const far = stand(g, 'ghoul', 0, reach + 3);
+    expect([inLight(g, g.player.id), inLight(g, near), inLight(g, far)]).toEqual([true, true, false]);
+    g.world.colliders.push({ kind: 'box', min: { x: -3, y: 0, z: 2 }, max: { x: 3, y: 4, z: 2.4 } });
+    expect(inLight(g, near), 'a wall keeps it off').toBe(false);
+    const plain = bench(null);
+    const beside = stand(plain, 'ghoul', 0, 1.5);
+    expect([burning(plain), reachOf(plain), inLight(plain, beside), inLight(plain, plain.player.id)]).toEqual([null, 0, false, false]);
+  });
+
+  it('a floor above or below is out of it', () => {
+    const g = bench('petrol');
+    const e = stand(g, 'ghoul', 1, 1);
+    g.ecs.c.transform.get(e)!.pos.y = 6;
+    expect(inLight(g, e)).toBe(false);
+  });
+});
+
+describe('oil of olibanum: wounds close', () => {
+  it('the investigator’s and a companion’s, slowly, and not a foe’s; none beyond the light', () => {
+    const g = bench('olibanum');
+    joinCompanion(g);
+    const mate = g.coop!.seat.id;
+    const foe = stand(g, 'ghoul', 2, 2);
+    for (const e of [g.player.id, mate, foe]) g.ecs.c.health.get(e)!.hp = 40;
+    place(g, mate, 1.5, 0, 0);
+    steps(g, 300);
+    const h = g.ecs.c.health.get(g.player.id)!;
+    expect(h.hp).toBeCloseTo(40 + h.max * LANTERN_OILS.olibanum.mend * 5, 0);
+    expect(hp(g, mate)).toBeGreaterThan(40);
+    expect(hp(g, foe)).toBe(40);
+    const was = hp(g, mate);
+    place(g, mate, 0, 30, 0);
+    g.ecs.c.transform.get(mate)!.pos.z = 30;
+    expect(inLight(g, mate)).toBe(false);
+    expect(hp(g, mate)).toBe(was);
+  });
+
+  it('never past what is whole, nor does it raise the dead; a full flask gives back about a third of the health', () => {
+    const g = bench('olibanum');
+    const h = g.ecs.c.health.get(g.player.id)!;
+    h.hp = h.max - 1;
+    steps(g, 300);
+    expect(h.hp).toBe(h.max);
+    const all = LANTERN_OILS.olibanum.mend * LANTERN_OILS.olibanum.seconds;
+    expect(all).toBeGreaterThan(0.25);
+    expect(all).toBeLessThan(0.45);
+  });
+});
+
+describe('petrol: foes in the light burn a little', () => {
+  it('those within it and none beyond; one that fire hurts more loses more; the investigator nothing', () => {
+    const near = lost('petrol', 'ghoul', 3, 10);
+    const { every, damage } = LANTERN_OILS.petrol.sear;
+    expect(near / (damage * (600 / every))).toBeGreaterThan(0.6);
+    expect(near / (damage * (600 / every))).toBeLessThan(1.4);
+    expect(lost('petrol', 'ghoul', 9, 10)).toBe(0);
+    expect(lost(null, 'ghoul', 3, 10)).toBe(0);
+    const wet = bench(null);
+    expect(defOf(wet, stand(wet, 'deep_one', 0, 3))!.weak).toContain('fire');
+    expect(lost('petrol', 'deep_one', 3, 10) / near).toBeGreaterThan(FLAME_WEAK.fire * 0.85);
+    const g = bench('petrol');
+    const was = hp(g, g.player.id);
+    steps(g, 300);
+    expect(hp(g, g.player.id)).toBe(was);
+  });
+
+  it('a horror burns half as often, and it staggers nobody', () => {
+    const burns = (id: string): number => {
+      const g = bench('petrol');
+      const e = stand(g, id, 0, 3);
+      const hits = record(g, 'Hit');
+      steps(g, 240);
+      expect(hits.every((h) => h.target === e && h.lingering), id).toBe(true);
+      expect(g.ecs.c.actor.get(e)!.move, id).toBeNull();
+      return hits.length;
+    };
+    expect(burns('ghoul')).toBe(8);
+    expect(burns('keziah_mason')).toBe(8 / LANTERN_WORK.horror);
+  });
+
+  it('one that had not noticed the investigator has now', () => {
+    const g = bench('petrol');
+    const e = spawnCreature(g, 'ghoul', { x: 0, z: 5, yaw: 0 })!; // its back to them
+    const br = g.ecs.c.brain.get(e)!;
+    br.state = 'idle';
+    steps(g, LANTERN_OILS.petrol.sear.every + 2);
+    expect(br.state).toBe('engage');
+  });
+});
+
+describe('sanctuary oil and the oil of Dothur: the mind', () => {
+  it('sanctuary oil halves what the mind loses; Dothur’s gives it back', () => {
+    const drop = (oil: LanternOilId | null): number => {
+      const g = bench(oil);
+      const was = g.mind.sanity;
+      loseSanity(g, 20, 'gaze' as never);
+      return was - g.mind.sanity;
+    };
+    expect(drop('sanctuary') / drop(null)).toBeCloseTo(LANTERN_OILS.sanctuary.mind.loses, 1);
+    expect(mindTakes(bench('petrol'))).toBe(1);
+    const g = bench('dothur');
+    g.mind.sanity = 50;
+    steps(g, 300);
+    expect(g.mind.sanity).toBeGreaterThan(50 + LANTERN_OILS.dothur.mind.gains * 5 * 0.8);
+  });
+});
+
+describe('river oil: eyes that miss', () => {
+  it('a foe sees less far whom it stands on, and grows sure of them more slowly; the hood hides its bearer too, less', () => {
+    const at = (oil: LanternOilId | null, z: number, hooded = false): number => {
+      const g = bench(oil);
+      g.player.lantern.hooded = hooded;
+      const e = spawnCreature(g, 'ghoul', { x: 0, z, yaw: Math.PI })!;
+      return sight(g, e, g.player.id, g.ecs.c.brain.get(e)!.def.params);
+    };
+    const farthest = (oil: LanternOilId | null, hooded = false): number => [...Array(80)].map((_, i) => 40 - i / 2).find((z) => at(oil, z, hooded) > 0)!;
+    const [far, dim, dark] = [farthest(null), farthest('river'), farthest(null, true)];
+    expect(dim / far).toBeCloseTo(LANTERN_OILS.river.hush.sight, 1);
+    expect(dark / far).toBeCloseTo(LANTERN_WORK.hooded, 1);
+    expect(dim).toBeLessThan(dark);
+    const g = bench('river');
+    expect(seenShare(g, g.player.id)).toBe(LANTERN_OILS.river.hush.sight);
+    expect(sureShare(g, g.player.id)).toBe(LANTERN_OILS.river.hush.sure);
+    expect(sureShare(bench(null), g.player.id)).toBe(1);
+  });
+});
+
+describe('oil of Ibn Ghazi: the unseen laid bare', () => {
+  let g: Game;
+  beforeEach(() => { g = bench('ghazi'); });
+
+  it('one that lies in wait is turned out of hiding with its surprise gone', () => {
+    const e = spawnCreature(g, 'ghoul', { x: 0, z: 4, yaw: Math.PI })!;
+    const br = g.ecs.c.brain.get(e)!;
+    br.state = 'hidden';
+    const bared = record(g, 'Bared');
+    steps(g, LANTERN_WORK.look + 1);
+    expect(br.state).not.toBe('hidden');
+    expect(br.cooldown).toBeGreaterThan(30);
+    expect(bared).toEqual([{ entity: e, flushed: true }]);
+    expect(isBared(g, e)).toBe(true);
+  });
+
+  it('a blow on one that is bared weighs more, and a moment after the light has gone from it no more', () => {
+    const took = (oil: LanternOilId | null): number => {
+      const g = bench(oil);
+      const e = stand(g, 'ghoul', 0, 3);
+      steps(g, LANTERN_WORK.look + 1);
+      const was = hp(g, e);
+      strike(g, g.player.id, e, { damage: 60, poise: 0, guard: 0, hitstop: 2, parryable: false, interrupts: false });
+      return was - hp(g, e);
+    };
+    expect(took('ghazi') / took(null)).toBeCloseTo(LANTERN_OILS.ghazi.bare.blow, 1);
+    const e = stand(g, 'ghoul', 0, 3);
+    steps(g, LANTERN_WORK.look + 1);
+    expect(isBared(g, e)).toBe(true);
+    g.player.lantern.hooded = true;
+    steps(g, LANTERN_OILS.ghazi.bare.linger + LANTERN_WORK.look + 2);
+    expect(isBared(g, e)).toBe(false);
+  });
+});
+
+describe('the oil of Dothur: foes that stare', () => {
+  it('stand longer between two blows, and the breath of those in the light comes back sooner', () => {
+    const g = bench('dothur');
+    const e = stand(g, 'ghoul', 0, 3);
+    const far = stand(g, 'ghoul', 0, 12);
+    let [held, off] = [0, 0];
+    for (let i = 0; i < 60; i++) {
+      g.frame++;
+      if (stupefied(g, e)) held++;
+      if (stupefied(g, far)) off++;
+    }
+    expect([held, off]).toEqual([60 / LANTERN_OILS.dothur.dull.foe, 0]);
+    expect(breathOf(g, g.player.id)).toBe(LANTERN_OILS.dothur.breath);
+    expect(breathOf(bench(null), g.player.id)).toBe(1);
+  });
+});

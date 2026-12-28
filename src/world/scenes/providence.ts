@@ -177,6 +177,6 @@ export function festivalCrypt(k: SceneKit): void {
   k.motes(-1, 0, 3, HUES.green, { rate: 5 });
   k.fx(-1.4, 0.8, 0.2, 6);
   k.chest(-1.4, 4.4);
-  k.vessel(1.4, -2.9);
+  k.vessel(1.6, -3.55);
   for (const [a, c] of [[3.6, 0.6], [6.6, 2.4], [6.4, -2.2], [0.9, -4.8], [-3.2, -4.2], [8.8, 3]] as const) k.post(a, c);
 }
