@@ -12,7 +12,8 @@
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
  *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
  *     with its variants' and phases' own bodies (`<roster id>_eldritch`, `_boss`, `_phase<k>`: src/data/modelAssets.ts), and of no
- *     other: a model's file is named for the creature it is.
+ *     other: a model's file is named for the creature it is. And the pictures each of them wears, and each person the demo keeps (public/creatures/textures,
+ *     public/people/textures): their names stand in the model file's own head.
  * Left out: every CREDITS.md (their texts name what the full game holds), the source indexes, the full atlases.
  * Paths are relative to the build's root, with forward slashes.
  */

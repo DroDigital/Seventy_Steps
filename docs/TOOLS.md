@@ -27,12 +27,17 @@ each needs and the doc that explains it.
 - `node tools/creatures/hurt_bake.mjs <id> [more] | --all | --check` (2026-12-07): bakes a creature model's hurt shape (each part's
   capsules through every clip) into `src/data/hurt/shapes/<id>.ts`; rerun after every `build.py` of that creature (`npm run check`
   fails on a stale bake); `--check` only names the stale ones. It prints how far each colossus's parts stand inside its capsule.
+- `python3 -I tools/creatures/wear.py <id> [more] [--from <dir>] [--out <dir>] [--tidy]` (2026-12-28; docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"; needs `pip install bpy numpy pillow scipy`): dresses a built creature in the pictures its
+  bodies were generated with, unbaked, 20 seconds for a man and up to 20 minutes for the greatest; to be run after every `build.py` of it and before `hurt_bake.mjs`. It needs the generated bodies unpacked under `tools/creatures/build/<piece>/`. It says how many triangles each level has and had, how much of
+  the body is code's, how far the colours are off and how many texels there are to the metre. `--from` where the undressed models lie, `--out` a try elsewhere, `--tidy` takes away the pictures no model wears. The people: `python3 -I tools/people/dress.py [name ...]`; the investigator: `python3 -I tools/player/body/build.py dress`.
+- `python3 -I tools/creatures/wear_retouch.py <piece> [more] [--show out.png]` (2026-12-28): puts right on a generator's picture what the tale forbids, by `tools/creatures/mends/<id>.py`, and writes it to `public/creatures/textures`; `--show` the picture before and after.
+- `python3 -I tools/creatures/wear_swatch.py <out.png> <piece> <view in degrees> <x0,x1,y0,y1>` (2026-12-28): shows a piece of a generator's body straight on, to be named as matter for a body built in code.
 - `python3 -I tools/creatures/repaint.py <id> [more] [--out dir] [--page out.png] [--dry]` (2026-12-24): paints a shipped creature model's page anew from its
   `creatures/<id>_paint.py` and the Tripo pieces in `build/`, and keeps the skin, the bones and every clip as they are; about 40 s a creature. It writes the
   record of the self-hit pass and the hurt shape's mark anew with it (their measures do not change). `--out` leaves the shipped file alone and writes the
-  try elsewhere, to be photographed beside it.
+  try elsewhere, to be photographed beside it. Not for a model that wears its generator's pictures (since 2026-12-28 all but the bodiless and Yog-Sothoth): it says so and leaves it.
 - `python3 -I tools/creatures/far_pages.py [<id> ...] [--dry]` (2026-12-25; needs `pip install numpy scipy pillow`): lays a shipped model's farther levels of detail on
-  their islands of the page again (striped plates from 14 m off), from the file alone and nothing else of it touched; no id: every model that needs it.
+  their islands of the page again (striped plates from 14 m off), from the file alone and nothing else of it touched; no id: every model that needs it. A model that wears its generator's pictures it leaves as it is (`wear.py` cuts each level for them).
 - `python3 -I tools/creatures/reclip.py <id> --clips arrive [--dry] [--no-hit] [--sheet out.png [--frames 0,40,80] [--views q34,front] [--span 4]]`
   (2026-12-23): solves the named clips of a creature's module and writes them into its shipped `.s7m`, new or in the place of the old; the skin, the
   pages and every other clip keep their bytes (a clip's two ends are laid on the carried pose, but a death's last, and a link's of a string of blows, which lie where the shipped clip met the one before it or after), so a creature whose Tripo body is not in the repository can be given a clip. Holds them to the seams and the

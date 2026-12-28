@@ -30,7 +30,7 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
 4. **Files.** `public/` is not copied. `demoShip` (`tools/demo/assets.ts`) names what ships: the interface's fonts and the
    title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
-   cut down to them; the menus' views of its signs, of every mount its page offers and of the settings
+   cut down to them; the 3D models of the creatures and the people it keeps, each with the pictures it wears (named in the model file's own head: `picturesOf`); the menus' views of its signs, of every mount its page offers and of the settings
    (`tests/demo/plates.test.ts`: every view a page asks for ships); and the creature art in `tools/demo/art/`. Every
    CREDITS.md of the full game is left out, since their texts name what it holds; the fonts' licence texts ship with the fonts.
 5. **Creature art.** `tools/demo/pack_art.py` (needs `pip install pillow`) repacks the kept creatures from the full atlases

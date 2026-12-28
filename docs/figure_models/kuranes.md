@@ -27,3 +27,5 @@ The visual details beyond the passages above are invented, drawn from [the game�
 Tripo Studio HD · Take 2 · [Game asset](../../public/people/kuranes.s7m)
 
 Generation `01a26b55-2baa-73e1-83be-2397708264ce` · Model `01a26b56-10eb-7e6b-97ac-ab957c870f72`
+
+He wears the picture made with it, mended in one place ([mend.py](../../tools/people/mend.py), 2026-12-28): a fold of the robe that the generator drew black takes the light of the cloth about it.

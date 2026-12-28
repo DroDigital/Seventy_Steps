@@ -9,11 +9,16 @@ model's fight is held to today's bands, by the §8 rule.
 
 Contents: [Brief](#brief-holds-for-every-phase) · [Formats](#the-formats-on-paper-phase-1) ·
 [Measures](#measures-the-world-and-the-investigator) · [Machinery](#the-machinery-phase-1) ·
+[The generator's own picture](#the-generators-own-picture-worn-as-it-was-made-2026-12-28) ·
 [Treatments](#treatments-7) · [The ghoul](#the-ghoul) · [Proof](#proof-phase-1) ·
 [Foreseen by capsules](#foreseen-by-capsules-a-few-clips-at-a-time-and-chains-kept-apart-2026-12-11) · [What a full Blender adds](#what-a-full-blender-adds-2026-12-02) ·
 [Phase 2](#phase-2-the-ghouls-fight-2026-12-02) · [The first message's other parts](#the-message-that-began-it-outside-the-brief-2026-11-29) · [Sources](#sources)
 
-## Where it stands (2026-12-24)
+## Where it stands (2026-12-28)
+
+- **The originals are worn unbaked** (2026-12-28, at the author's word: "Please apply the original Tripo textures to all in-game enemies without baking them"): every creature with a generated body wears
+  its generator's own pictures, 2048 px each, on their own unwrap; the eight with a mesh built in code are painted anew in matter from those pictures. How, what it costs and what a creature made from now
+  on needs: "The generator's own picture, worn as it was made". Page sizes and texel counts written below before that day are the baked pages'.
 
 - **Approved, every one** (2026-12-24): the author, "approve all new models". All 100 creatures, with the seven forms that have a
   body of their own, carry `approved: true`, and the game draws them as their models by default; `?models=off` draws the sprites. The
@@ -574,8 +579,8 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
   a bone's own swell (a clip's `scale` track) played by the game, for the shapes a bone's turn cannot make; sixteen morphs at once
   (four until then), the first four on the vertex and the rest from a texture; 64 parts a body (`SKIN_PARTS`, 20 until then). Raised
   2026-12-14 (the Whisperer): a variant or a phase may name its own asset (§13); a death may leave parts behind (§8).
-- Textures: 256 px for a standard enemy, 1024 px for a horror (512 until 2026-12-05, the author), two pages for a
-  colossus. Build them from CC0 scans, the
+- Textures: the generator's own pictures, as large as they came (2026-12-28; the rule at this section's end). Until then: 256 px for a standard enemy, 1024 px for a horror (512 until 2026-12-05, the author), two pages for a
+  colossus, built from CC0 scans, the
   painted frames projected on, and detail painted in code (veins, gills, sores, barnacles, stitching, wet and dry).
   Vertex colour for baked occlusion. Glow only where the art glows, in the anomaly hues the palette rules allow.
 - Motion (2026-12-05, the author): what hangs swings on a chain, each bone further down it later and looser than the one above; a
@@ -622,22 +627,23 @@ work, if a fight stops being fair, if the frame rate drops, or if a word of the 
 - **Tripo's own textures, for every model** (2026-12-24, the author: "why are you never using the original tripo-made textures and just decimate/bake
   them?", then "Please apply the original textures to all existing 3D models and formalize this as a standard decision for future projects. Ensure color
   consistency across components, particularly for models comprising multiple parts", and "ensure that all elements remain consistent with the established
-  lore, that light interactions are accurate, and that the visual presentation is both logical and aesthetically superior to previous iterations"). A
-  page is the texture each piece was generated with, brought down to the page's size and baked where the piece lies, never its colours painted again in
+  lore, that light interactions are accurate, and that the visual presentation is both logical and aesthetically superior to previous iterations").
+  **Unbaked since 2026-12-28** (the author, 2026-12-27: "most results now appear excessively crude. Please apply the original Tripo textures to all in-game enemies
+  without baking them. Instead, apply minor optimizations only where necessary, as the in-game retro filter will handle the remaining stylistic processing"): a body wears the
+  picture each piece was generated with, on the unwrap it came with ("The generator's own picture, worn as it was made", below), never brought down onto a page or painted again in
   code. What may be done to it, and nothing else:
   1. *Its highlights stay* (the author, the same day: "I actually liked all the highlights.."): the bright tops, the wet glints and the dark beside them that
-     Tripo paints are what draws the form at the game's size. They are not held down (in `tripo_page.worn` and `tripo_colours.own`: a `knee` and a `top` above
-     the brightest texel, and little `share`). Only a broad light that sets one piece or one flank apart from the next is evened.
+     Tripo paints are what draws the form at the game's size. They are not held down. Only a broad light that sets one piece or one flank apart from the next is evened.
   2. *Its brightness may be set*, not its hue, and never so low that the moon no longer catches it: the game's tone turns hue only (`render/spriteTone.ts`), so a
      page's brightness is what the lantern finds.
-  3. *Pieces made apart are brought to one look* (`tripo_match.py`): one brightness, and the cast of the light each was made under balanced out, as a
+  3. *Pieces made apart are brought to one look* (`tools/creatures/mends/`): one brightness, and the cast of the light each was made under balanced out, as a
      photographer balances the white of pictures from different rooms. No joint may show by its colour.
-  4. *What contradicts the tale is put right*, the least that will do, each correction named in the creature's paint and on its sheet with the words of
+  4. *What contradicts the tale is put right*, the least that will do, each correction named in the creature's file in `mends/` with the words of
      the tale that ask it (a hide the tale calls grey that came out sallow; an eye Tripo left blind; a face where the tale has none).
-  5. A model that is all code has no texture of Tripo's and keeps its page; a part it gains is generated (§13) and wears its own.
+  5. A model that is all code has no texture of Tripo's: its painter lays it in matter from the originals the game has (`wear_swatch.py`); a part it gains is generated (§13) and wears its own.
   Old and new are photographed side by side in the game, by moon and by lantern. A new page stands only if it shows as much detail as the old one and as bright
-  highlights (the ghoul: more of both); else the old one stays. Fifty-seven went back so (docs/DECISIONS.md, 2026-12-24, "The highlights stay"), and are not
-  repainted unless the author asks.
+  highlights (the ghoul: more of both); else the old one stays. Fifty-seven went back so (docs/DECISIONS.md, 2026-12-24, "The highlights stay"); on 2026-12-27 the
+  author asked for the originals on all of them.
 
 ### §7 FIT TO THE GAME
 - One switch. Until I say otherwise the game draws sprites; models show with `?models` and in ?spawn and ?bestiary.
@@ -925,8 +931,9 @@ rest pose.
 | `bones[]` | name, parent, rest translation, rotation, scale; at most 128 (256 for a horror or a colossus; 64 and 128 until 2026-12-12) | yes |
 | `anchors[]` | a named point on a bone: eyes, muzzle, palms, hooves; later a bolt's origin (§9) | yes (a look that sweeps leaves by `eyes`: 2026-12-22, `BEAM_GAZES`) |
 | `parts[]` | a named set of bones with capsules: what performs a blow, what is struck, where it severs (§9, §11) | names and capsules written, unread |
-| `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16 | yes |
+| `lods[]` | three meshes: position int16 in the box, normal int8, uv uint16, occlusion uint8, four bone indices and four weights uint8, part uint8; indices uint16, or uint32 where a level has more than 65,535 points (`s7m.named`, 2026-12-28); `was`, a second uv, on a body some of whose pages keep an older unwrap (the Colossus's coat, the investigator's forms) | yes |
 | `pages[]` | a texture as one byte a texel into a palette of at most 256 colours whose alpha is how much the texel is lit of itself; a colossus has two, picked by a vertex's page | one page; a second that no variant wears, which one morph turns the skin to texel by texel (2026-12-22, Hypnos's white hair and Bokrug's waking: `turn`, its page, its morph, where on the rest pose it begins and how far it runs) |
+| `sheet` | what the body wears in the page's place once its pictures are there (2026-12-28): `size`; `grain`, how many cells it has across and down of the size a texel of the baked page had (what goes texel by texel in the game, a death or grit, goes by them); `pieces`, each a picture's name (`public/creatures/textures/<name>.jpg`, or `people/`: `from`), where it lies, how large, and for which `skins`; `patches`, small paletted pictures in the file itself, whose alpha is how much a texel is lit; `glows`, maps of how far the pictures' own colours are lit, one byte to four texels each way. With a sheet, `pages[0]` is a small page in the sheet's own layout that stands in till the pictures are there | yes |
 | `skins{}` | which pages a variant wears (`base`, `eldritch`): same mesh, same clips (a variant or a phase whose body is unlike its creature's names a file of its own instead: 2026-12-14, §13) | yes |
 | `clips[]` | name, frames at 60 Hz, loop, `stride` (metres a cycle, or radians for a turn), markers, and tracks | yes |
 | a track | one bone's rotation (always), translation (root, and bones that stretch) or scale (soft bodies): key frames uint16 and values int16, key-reduced to a tolerance | rotation, translation; a morph's weight (2026-12-03, the Being: kind `morph`, its `bone` the morph's index); a bone's own swell (2026-12-12, kind `scale`: about its joint along its rest axes, not handed to its children; a body that has one carries four texels a bone, `SKIN_SCALES`; `tools/creatures/scales.py`) |
@@ -1054,6 +1061,66 @@ from the shadow maps on the lowest.
 `creatures/models/<id>.s7m` for each creature the demo keeps that has one, and no other; the `model` recipe rides in the
 entity's own row, pruned with it; the leak check's rule that a build holds only the files the demo ships covers the folder;
 `tests/demo/art.test.ts` holds both ways.
+
+## The generator's own picture, worn as it was made (2026-12-28)
+
+The author, 2026-12-27: "All new 3D enemy models feature high-quality, original Tripo-generated textures that were previously baked to achieve a retro
+aesthetic; however, most results now appear excessively crude. Please apply the original Tripo textures to all in-game enemies without baking them. Instead,
+apply minor optimizations only where necessary, as the in-game retro filter will handle the remaining stylistic processing. Also improve the player characters'
+and NPC textures as well." (The people: [FIGURE_MODELS.md](FIGURE_MODELS.md); the investigator: [PLAYER.md](PLAYER.md).)
+
+**What was wrong.** A generated body comes with a picture of 2048 by 2048 texels on an unwrap of its own. Every model threw both away: its mesh was brought
+down to its budget and unwrapped anew onto one page of 256 to 1,024 texels, the picture was sampled onto that page, repainted in part by code, and brought to 255 colours. An ordinary
+enemy kept 61 to 98 texels to the metre of the 735 to 1,020 its picture had: a texel 1.3 cm wide, in blocks one could count, under a post pass that makes
+its own blocks. What the author saw as crude was that.
+
+**What is done now**, by one step after the build, `python3 -I tools/creatures/wear.py <id>`. The shape, the bones, the clips, the parts, the morphs and the hurt shapes of the
+shipped model stay as they are. Its mesh is laid on the generated body again and *worn on that body's own unwrap*: each triangle is given the place of its corners there,
+cut where an island of the unwrap ends, and held against the original's own colours at 16 places inside it, at each level of detail by the size a pixel of the game has where that
+level is first seen (7 mm, 3.4 cm, 7.2 cm). Where it shows another colour it is cut finer, until it does not. Nothing is sampled, and nothing is brought to a palette: `public/creatures/textures/<piece>.jpg` holds the bytes
+the generator gave, and the model is drawn with them. The game's post pass does the rest, as the author said.
+
+| the step's part | file | what it does |
+|---|---|---|
+| the original | `wear_source.py`, `wear_bodies.py` | the generated body laid in the shipped mesh's rest pose; which pieces a body of several has (`TABLE`, the kits `shells.py` and `shelled.py`), or a creature's own `creatures/<id>_wear.py` with `laid(mod, sk)` |
+| the cut | `wear_cut.py`, `wear_fit.py`, `wear_seams.py` | the triangles cut along the islands' borders and where they are off; what a cut leaves open is closed; a corner takes the part, the weights and the morphs of the place it was cut from, so that a severed limb leaves a closed stump |
+| the sheet | `wear_sheet.py` | what a body wears laid out on one sheet of at most 4096 by 4096: its pictures whole, its patches beside them; a picture finer than can be seen is laid at half its size (`<piece>_1024.jpg`) |
+| what code made | `wear_paint.py`, `wear_match.py`, `wear_kept.py` | shells no generator made (a knife, a rope, a flute): painted by the creature's own painter at four times the old grain, brought to the colours of what they join, and laid on the sheet as *patches* |
+| what is lit | `wear_lit.py` | see below |
+| second skins | `wear_skins.py` | see below |
+| the generator's bodies laid many times | `wear_anew.py`, `ANEW` in `wear_bodies.py` | see below |
+| the file | `wear_file.py` | the container with its `sheet`; the page that stands in till the pictures are there (256 px) |
+
+**Lit marks.** The old painters laid eyes and lights where the baked page needed them, and on the generator's own picture they stood beside the real ones. A creature's `_wear.py` says, for each skin:
+`DROPPED` (balls within which no mark of the painter is laid, or `...` for the whole body), `LIT` (how far the generator's own colours are lit of themselves, a function of the colour and the
+place; `eyeballs([(middle, radius), …], lit)` for eyes) and `EYES` (where the painter does draw them, on a body whose generator left them blank). A place lit only faintly keeps the picture's own colours: how far it is
+lit lies in a small map of its own (`glows`), one byte to four texels each way; a bright mark is a patch. The mesh is cut finer about the eyes, and the module's `eye*` anchors are set on the front of the real ones: the game draws
+their glint from afar there.
+
+**Second skins** at the same grain: `wear_skins.py` carries what the old second page changed over to the originals' colours (`SHOWN` the skin its pictures are of, `REPAINTED` the others, `WHOLLY` a function of both colours): the four eldritch skins, Bokrug's idol and Bokrug awake, Hypnos's hair gone white. Each is a picture of its own, `<piece>_<skin>.jpg`.
+
+**Bodies whose pieces are laid many times** (Shub-Niggurath's ropes, a yithian's limbs): cut along the islands of the original, a limb laid twelve times would cost twelve times the cuts. Such pieces
+(`ANEW`) keep their own uncut triangles and get one full-colour picture, `<id>_laid.jpg`, each of whose texels is the original's own colour at that place, as fine as the original has it. That is a second sampling, in plain words
+a bake; nothing is painted, evened or brought to a palette in it.
+
+**What a tale forbids** (§6, rule 4) is put right on the generator's picture itself, at its full size, by the least that does it: `tools/creatures/mends/<id>.py`, one function a picture, each quoting the words it answers to, run by
+`python3 -I tools/creatures/wear_retouch.py <piece>` (`wear_retouch.Picture`: turn a hue, balance a light, grow a skin over an eye, lay one eye over the other; never a texel painted by hand). @@MENDED@@ of the @@PICTURES@@ pictures are touched so; every other is the generator's to the byte. They are named in
+`public/creatures/models/CREDITS.md`.
+
+**Bodies built in code** have no generator's picture: Brown Jenkin, the rats, the children of Yig, the formless spawn, the Haunter, the Being from Beyond, the Shunned House's entity, the Unnamable. They keep their mesh and their unwrap and get one full-colour picture, `<id>_painted.jpg` (`wear_plain.py`), painted by their own painters
+in matter taken from the originals the game has: a cat's fur for Brown Jenkin's, an old man's face for the one on it (`wear_swatch.py`: a piece of an original looked at straight on and laid over the body in laps, as a furrier lays skins, its hair turned the way the body's lies).
+Yog-Sothoth, whose painter needs minutes for each try, keeps the page he had, and so do the four of light and mist with no body at all.
+
+**In the game** (`src/render/models/modelSheet.ts`). A sheet is put together on the graphics card when a body first asks for it: its pictures are fetched and opened in a worker (`pictures.ts`, `pictureWorker.ts`), drawn into one texture with mips, its patches over them. Until then the body wears the page in its file. A loading
+behind the veil waits for them, and once a second a boss's next bodies are asked for ahead (`modelForesight.ts`: its second form, its eldritch skin), so that no change is seen to happen. `SHEETS` holds how many are kept (32 of 2048² in play, let go 30 s after the last body wore it; 6 in the menus) and how much is drawn a frame. A picture
+that fails is asked for again, six times, and the body keeps its small page meanwhile; a lost graphics card is dressed anew.
+
+**What holds it**: `tests/creatureModels.test.ts` (every picture a sheet names is there, at its size, and none lies there unworn), `tests/modelSheet.test.ts` (every triangle whole on one picture or patch; the store: failures, a lost card, a loading, the menus), `tests/modelGore.test.ts` (a closed stump at every level), `tests/demo/art.test.ts` (the demo ships its creatures' pictures and no other).
+
+**What it costs**, measured: @@COST@@
+
+**For a creature made or changed from now on.** `build.py` writes the model as before, with its small page; `wear.py <id>` dresses it, and must be run again after every `build.py` (which writes an undressed file: the test above then finds its pictures unworn) and before `hurt_bake.mjs`. It needs the generated bodies unpacked under `tools/creatures/build/<piece>/` (never committed: a Tripo
+body is on the author's account). Where they are not at hand, `reclip.py` (new clips), `foley.py` and `weigh.py` change a dressed file in place and leave what it wears alone; `repaint.py` refuses one. Then `wear.py --tidy` takes away the pictures nothing wears any more.
 
 ## Treatments (§7)
 

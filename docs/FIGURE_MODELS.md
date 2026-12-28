@@ -1,6 +1,6 @@
 # Investigator and townspeople
 
-The game loads fifteen textured Tripo Studio bodies. The Trader by the Lamps shares Morgan’s body and smoking idle. The co-op companion uses a separate tint of the investigator. Each townsperson keeps the game’s original joint positions, build scale and animation clock. Since 2026-12-22 the investigator has a body, a frame, clips and tools of his own: [PLAYER.md](PLAYER.md). This document is about the townspeople, and about where all fifteen came from.
+The game loads fifteen textured Tripo Studio bodies, and since 2026-12-28 each wears the very picture the Studio made with it, 2048 × 2048 and not baked (“The pictures they wear”, below). The Trader by the Lamps shares Morgan’s body and smoking idle. The co-op companion uses a separate tint of the investigator. Each townsperson keeps the game’s original joint positions, build scale and animation clock. Since 2026-12-22 the investigator has a body, a frame, clips and tools of his own: [PLAYER.md](PLAYER.md). This document is about the townspeople, and about where all fifteen came from.
 
 ![Fifteen fitted actors in the game renderer](figure_models/cast.webp)
 
@@ -10,21 +10,21 @@ The links give the literary passages, design choices, body prompts, Studio IDs a
 
 | Character | Selected take | Body triangles near / middle / far | With equipment | Idle and contact work |
 | --- | ---: | ---: | ---: | --- |
-| [Investigator](figure_models/investigator.md) | 1 | 43,676 / 14,749 / 5,340 | by weapon | Rebuilt on 2026-12-22 on a frame of his own, with a clip for every move of every weapon: [PLAYER.md](PLAYER.md) |
-| [Wingate Peaslee](figure_models/peaslee.md) | 2 | 5,346 / 2,646 / 1,196 | 8,976 | Right hand supports the bound book, left follows the turning leaf. Upholstered armchair, side table, stacked books, cup and saucer |
-| [Walter Gilman](figure_models/gilman.md) | 2 | 7,196 / 3,496 / 1,596 | 8,328 | Replacement without the unwanted loops. Pen traces the notebook, lifts during his pause and returns to the page |
-| [Francis Morgan](figure_models/morgan.md) | 2 | 7,196 / 3,496 / 1,596 | 8,462 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. The left hand carries the case by its handle |
-| [Kuranes](figure_models/kuranes.md) | 2 | 7,196 / 3,496 / 1,596 | 7,638 | Hands meet behind the robe around the ringed staff while his gaze wanders |
-| [Zadok Allen](figure_models/zadok.md) | 2 | 7,196 / 3,496 / 1,596 | 8,786 | Uncorked bottle tilts toward his beard. Mouth pipe put away during the drink, flask at the belt |
-| [Albert Wilmarth](figure_models/wilmarth.md) | 2 | 7,196 / 3,496 / 1,596 | 8,556 | Seated pipe draw and return, free hand rests on the knee, satchel over the coat |
-| [Marinus Willett](figure_models/willett.md) | 2 | 7,196 / 3,496 / 1,596 | 8,246 | Watch turns from an inspection to his ear. The other hand meets the bag handle |
-| [Curtis Whateley](figure_models/curtis.md) | 2 | 7,196 / 3,496 / 1,596 | 8,946 | Hand follows the wood on each stroke and separates during the original pause. Stump and pipe |
-| [William Dyer](figure_models/dyer.md) | 2 | 7,196 / 3,496 / 1,596 | 8,936 | Both hands support the rolled chart. The left lowers it while the right gestures |
-| [Nathaniel Wingate Peaslee](figure_models/nathaniel.md) | 2 | 7,196 / 3,496 / 1,596 | 7,522 | Hands stack over the planted cane and follow its tap |
-| [Pánfilo de Zamacona](figure_models/zamacona.md) | 2 | 7,196 / 3,496 / 1,596 | 8,054 | Cloth follows the lap prop, the other hand steadies it |
-| [Gustaf Johansen](figure_models/johansen.md) | 1 | 7,196 / 3,496 / 1,596 | 8,448 | Line spans the moving hands and returns to the coil in his lap |
-| [Henry Wentworth Akeley](figure_models/akeley.md) | 2 | 7,196 / 3,496 / 1,596 | 8,448 | Cane rests at an angle from his seat, hands stay low through the sudden head turns |
-| [Randolph Carter](figure_models/carter.md) | 4 | 7,196 / 3,496 / 1,596 | 8,302 | Left hand turns and lowers the silver key. The cane stays planted at his right |
+| [Investigator](figure_models/investigator.md) | 1 | 52,542 / 16,407 / 6,149 | by weapon | Rebuilt on 2026-12-22 on a frame of his own, with a clip for every move of every weapon: [PLAYER.md](PLAYER.md) |
+| [Wingate Peaslee](figure_models/peaslee.md) | 2 | 9,716 / 4,466 / 2,176 | 13,346 | Right hand supports the bound book, left follows the turning leaf. Upholstered armchair, side table, stacked books, cup and saucer |
+| [Walter Gilman](figure_models/gilman.md) | 2 | 13,848 / 5,756 / 2,642 | 14,980 | Replacement without the unwanted loops. Pen traces the notebook, lifts during his pause and returns to the page |
+| [Francis Morgan](figure_models/morgan.md) | 2 | 12,220 / 5,476 / 2,630 | 13,486 | Pipe reaches lips on the draw. Ember and smoke follow the bowl. The left hand carries the case by its handle |
+| [Kuranes](figure_models/kuranes.md) | 2 | 12,292 / 5,252 / 2,526 | 12,734 | Hands meet behind the robe around the ringed staff while his gaze wanders |
+| [Zadok Allen](figure_models/zadok.md) | 2 | 16,142 / 6,402 / 2,896 | 17,732 | Uncorked bottle tilts toward his beard. Mouth pipe put away during the drink, flask at the belt |
+| [Albert Wilmarth](figure_models/wilmarth.md) | 2 | 12,276 / 5,242 / 2,580 | 13,636 | Seated pipe draw and return, free hand rests on the knee, satchel over the coat |
+| [Marinus Willett](figure_models/willett.md) | 2 | 11,518 / 5,020 / 2,342 | 12,568 | Watch turns from an inspection to his ear. The other hand meets the bag handle |
+| [Curtis Whateley](figure_models/curtis.md) | 2 | 13,082 / 5,406 / 2,504 | 14,832 | Hand follows the wood on each stroke and separates during the original pause. Stump and pipe |
+| [William Dyer](figure_models/dyer.md) | 2 | 13,714 / 6,008 / 2,756 | 15,454 | Both hands support the rolled chart. The left lowers it while the right gestures |
+| [Nathaniel Wingate Peaslee](figure_models/nathaniel.md) | 2 | 12,124 / 5,408 / 2,556 | 12,450 | Hands stack over the planted cane and follow its tap |
+| [Pánfilo de Zamacona](figure_models/zamacona.md) | 2 | 11,844 / 4,948 / 2,244 | 12,702 | Cloth follows the lap prop, the other hand steadies it |
+| [Gustaf Johansen](figure_models/johansen.md) | 1 | 12,178 / 5,244 / 2,480 | 13,430 | Line spans the moving hands and returns to the coil in his lap |
+| [Henry Wentworth Akeley](figure_models/akeley.md) | 2 | 13,030 / 5,748 / 2,722 | 14,282 | Cane rests at an angle from his seat, hands stay low through the sudden head turns |
+| [Randolph Carter](figure_models/carter.md) | 4 | 12,738 / 5,622 / 2,726 | 13,844 | Left hand turns and lowers the silver key. The cane stays planted at his right |
 
 ## Review in motion
 
@@ -54,11 +54,25 @@ Peaslee reaches the edge before the leaf lifts and releases it after it settles.
 
 [Studio sources](../tools/people/sources.json) records the version, prompt variants, generation and export tasks, selected models and SHA-256 checksums. There were 31 generations across 15 characters. The investigator had one retry and Carter had three. Johansen used his first take. The others had one retry each. Carter’s earlier outputs had multiple figures, difficult arm orientation or open hands. The first investigator was retained for his appearance. All use textured HD text-to-model with a 150,000-face source limit. Tripo supplied no skeleton or clips. The equipment is built locally from the game’s geometry tools.
 
-[The baker](../tools/people/bake.py) remeshes at 6 mm and keeps the largest component with [Wilbur’s shared procedure](../tools/creatures/mesh_close.py). It reduces the T pose locally, protecting faces and hands. The UV layout uses `DENSITY` of 1.8 on heads and 1.55 on hands and fingers. Each body shares one paletted 512 × 512 page across all three levels. The original source surface supplies colour before the arms come down. The renderer changes levels at 14 and 30 metres. The fourteen townspeople’s bodies total about 8.6 MiB, and the investigator’s is 4.8 MiB. The demo ships only the investigator, Peaslee, Gilman and Morgan. Missing or incompatible files fall back to the original procedural figures.
+[The baker](../tools/people/bake.py) remeshes at 6 mm and keeps the largest component with [Wilbur’s shared procedure](../tools/creatures/mesh_close.py). It reduces the T pose locally, protecting faces and hands. Its own UV layout uses `DENSITY` of 1.8 on heads and 1.55 on hands and fingers, and one paletted 512 × 512 page baked from the source; both are replaced by the next step. The renderer changes levels at 14 and 30 metres. The fourteen townspeople’s bodies total 11.0 MB with 13.1 MB of pictures, and the investigator’s 5.7 MB with 0.9 MB. The demo ships only the investigator, Peaslee, Gilman and Morgan, with their pictures. Missing or incompatible files fall back to the original procedural figures.
 
 [Hand weights](../tools/people/hands.py) add 17 joints on each side. Each forearm has a twist joint, the hand has a palm joint, the thumb has a base and two further joints, and the four fingers each have three. [The runtime](../src/render/figureGrip.ts) applies these over the original hierarchy. All 34 additions influence vertices in the near mesh. Distant levels share the rig with fewer vertices. Fitted NPCs use individual grip landmarks in their wrist frames. [Idle corrections](../src/render/npcContacts.ts) use fixed arm lengths to meet targets in chest, face, lap and ground coordinates. [Original act beats](../src/data/actBeats.ts) drive timing.
 
 The game has an oil count per pilot and no separate oil slot. A stocked pilot shows one olive glass flask in the belt loop. Starting a throw spends one unit, hides the belt flask and presents the hand prop. The hand releases it on frame 17 even when stock is now zero. A spare appears on the belt after the action. The flight renderer reuses the bottle geometry. The ground pickup retains its own spilled oil, drip and ripple. The review tool can inspect a throw independently of the inventory toggle.
+
+## The pictures they wear
+
+[The dresser](../tools/people/dress.py) (2026-12-28, the author: “Also improve the player characters’ and NPC textures as well”) keeps the baked body’s shape, bones and weights and gives it the generator’s own picture. The generated body is laid into the same rest pose by the same fit, the mesh is cut along the seams of its unwrap at every level, and each corner takes its place on the original from there. It is the creatures’ way ([docs/CREATURE_MODELS.md](CREATURE_MODELS.md), “The generator’s own picture, worn as it was made”) with a finer measure: one speaks to a person from two metres. The bodies grew by it from 7,196 to about 12,000 or 14,000 triangles near, for the seams and nothing else.
+
+| | baked page | the generator’s picture |
+| --- | ---: | ---: |
+| Texels to a metre of body | 149 to 200 | 753 to 1,005 |
+| Colours | 255 to a body | the photograph’s own |
+| Off the original’s colours, on average | | 0.4 to 0.8 % |
+
+The picture lies in `public/people/textures/<name>.jpg`, byte for byte as it was downloaded, and is fetched as the body is first drawn; the body’s file holds a small page in the same layout that is worn until then. Three pictures are [mended](../tools/people/mend.py) first, for a fault of the generator’s own, at full size and only where it lies: the weave of Nathaniel’s coat ran out low on its back and sides into pale smears and is carried on from above (9.5 % of the picture); a fold of Kuranes’s robe was drawn black (0.2 %); and the investigator’s boots were brown in front and grey behind, his belt nearly the grey of his coat, and are one brown leather now, with every scuff and stitch as it was (9.4 %).
+
+The co-op companion and the tall man wear the investigator’s picture through a table of what every colour becomes ([figureSheet.ts](../src/render/figureSheet.ts)), so their cloth has the same threads as his.
 
 ## Rebuilding
 
@@ -68,15 +82,16 @@ The shipped `.s7m` files are sufficient to play. To rebuild, install the reposit
 node tools/people/plan.mjs --all
 node tools/people/export_bind.mjs
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 blender -b --factory-startup --threads 2 --python-exit-code 1 --python tools/people/bake.py --
+python3 -I tools/people/dress.py
 ```
 
-Append character IDs after `--` to bake a subset. The plan command prints requests offline. It makes no calls and spends no credits. The original exports stay with the authoring workspace and Studio account.
+Append character IDs after `--` to bake a subset, and name the same ones to `dress.py`, which is to be run after every bake (a body without its picture fails `figureModels.test.ts`). The plan command prints requests offline. It makes no calls and spends no credits. The original exports stay with the authoring workspace and Studio account.
 
 The investigator is not made here: `tools/player/body/build.py` builds him from the same kind of export ([PLAYER.md](PLAYER.md), “The body”).
 
 ## Verification and remaining limitations
 
-[Figure tests](../tests/figureModels.test.ts) exercise the poses against the fallback skeleton, check original pivots and heights, verify all page and triangle limits, and check the new finger influences. The idle sweep samples at 60 Hz through entry, 24 seconds of the act and exit. It checks arm continuity, hand geometry at selected beats, equipment visibility and specific contact points. The demo has its own file checks.
+[Figure tests](../tests/figureModels.test.ts) exercise the poses against the fallback skeleton, check original pivots and heights, look for every picture at the size its body says, and check the new finger influences. The idle sweep samples at 60 Hz through entry, 24 seconds of the act and exit. It checks arm continuity, hand geometry at selected beats, equipment visibility and specific contact points. The demo has its own file checks.
 
 - Tripo fused adjoining fingers in several hands. The new joints bend the shared surface. The hands cannot spread into five fully separated digits everywhere, especially at the two lower levels. Small gaps or penetrations remain possible at narrow props, glove seams and the turning leaf.
 - Cuffs, hems, bags and furniture have no mesh collision detection. Deep bends and seated poses can crease or overlap. Staff and cane contacts sample the terrain when available. Abrupt changes in elevation can still expose gaps.

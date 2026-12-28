@@ -15,7 +15,7 @@ Run each from the repository root with `python3 -I` (needs `pip install numpy sc
 
 ```
 node tools/player/export_data.mjs              the game's numbers (moves, weapons, colours) -> tools/player/build/game.json. Run it first, and after any change of a move's timing.
-tools/player/body/build.py [mesh paint pack]   the body -> public/people/investigator.s7m (needs the Studio's source, see "The body")
+tools/player/body/build.py [mesh paint pack dress]   the body, and the Studio's own picture on it -> public/people/investigator.s7m, public/people/textures/investigator.jpg (needs the Studio's source, see "The body")
 tools/player/bake.py [parts hands clips]       what he carries, how his hands close, and the clips -> src/data/player/*.ts   (all: about a minute; --only id,id for some clips)
 tools/player/motion/sheet.py <clip id[,id]> <out.png> [--n 10] [--yaw 90,0,180] [--every]     a clip as a stick figure, in seconds: what you run again and again while keying
 ```
@@ -40,12 +40,17 @@ Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> t
 - `pieces.py`, `skirt.py`, `gloves.py` cut it into what it is made of, each with an edge of its own that goes in under its neighbour: head, coat to the waist, legs and boots, the skirt as two
   lined cloths that lap in front and part behind, and gloves modelled anew with every finger free.
 - `gear.py` makes what he wears over the coat as the coat is made: the strap laid along the cloth and going with it, the satchel, the holster, the flask's loop, the brass on them and the iron the lantern
-  hangs from. All of it is his one skin, painted on his one page.
+  hangs from. All of it is his one skin.
 - `charts.py` cuts the page: few and broad islands, opened where the form turns and not at every crease, turned and nested by their outlines, so that two thirds of the page is him.
-- `surface.py` bakes one page of 1024² (colour in 256 shades) off the full source: its stains evened out, each cloth given its own colour, worn at the edges, dark in the folds, muddy at the hem; the belt, its
+- `surface.py` bakes one page of 1024² (colour in 256 shades) off the full source, which the last step replaces but for what code made: its stains evened out, each cloth given its own colour, worn at the edges, dark in the folds, muddy at the hem; the belt, its
   buckle and keepers, the stitching and the brass are painted anew by where a point lies on them. Beside it go a page of forms (which way each texel looks) and one of gloss, at half the size.
-- `packed.py` writes three levels (43,676, 14,749 and 5,340 triangles; the game changes them at 14 and 30 m) on 120 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
+- `packed.py` writes three levels (43,676, 14,749 and 5,340 triangles; cut for the picture 52,542, 16,407 and 6,149; the game changes them at 14 and 30 m) on 120 bones: his joints, then a shoulder and forearm bone each side, the hat, the scarf's two, sixteen
   in each glove, seven columns of coat each side, and one each for the satchel, the holster and the flask. Skinning is by dual quaternions, up to four bones a point.
+- `dressed.py` (the step `dress`, 2026-12-28, the author: "Also improve the player characters' and NPC textures as well") gives him the Studio's own picture, 2048² and unbaked, as the creatures wear theirs
+  (docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"): 713 texels to a metre of him where the page had 363, and every colour the picture has. Head, coat, sleeves, trousers and boots wear it where
+  it lay; what was made to go on from them wears the picture of what it goes on from: the two cloths of the skirt that of the skirt they were unrolled from, a cuff that of the sleeve it is turned back from, a thigh that
+  of the trouser leg below it. What he has no likeness of there (the gloves, the lining, the strap and satchel, the holster, the brass and the iron) is painted by `surface.py` in the file's own patches, in the colours of the Studio's
+  leathers and with the grain of its own: 28 % of him. His forms and his sheen stay on the pages made for them: the file says beside each corner where it lay there (`was`). `tools/people/mend.py` makes his belt and boots one brown leather first.
 - Where the file cannot be read he is drawn from its coarsest level cut at the joints, baked with his parts.
 
 What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the lantern, the flask, and what the left hand takes
@@ -179,6 +184,8 @@ faces it (`src/render/shaders/playerShade.ts`, compiled into his own materials a
 - **Gloss.** Wool and felt have next to none, leather some, brass and steel most: on metal a highlight takes the metal's colour. What he carries shines by its faces' own gloss, and what is plain (lacquer, horn, metal)
   shows nothing of the drawn cloth its part shares.
 - His brightest side is held back softly and never passes `LANTERN.selfMax`, so that his face does not outshine the flame he carries.
+- **The Studio's picture is darker than the page painted from it was** (its cloth is charcoal, its folds are in the picture), so from behind, as he is seen, he was only two thirds as bright: `PLAYER_LIGHT.lift` gives his shadows back what they lost (2026-12-28), and
+  his own whites are left where they are.
 
 To judge it, look at him in the game's own night (`tools/player_shots.mjs … --bright 0`), from behind and small, before looking close.
 

@@ -1,5 +1,8 @@
 # The Elder Thing
 
+**Its body today: "Rebuilt from its two originals (2026-12-28)", at this page's end.** What stands before it is how it was planned and first built; its skeleton,
+its blows and the tale's words hold still.
+
 Phase 13 on paper (2026-12-16; docs/CREATURE_REVIEWS.md §32); **decided** the same day ("Decided (2026-12-16, Phase 13)": five folding
 serrated wings of 5 bones each, five-sided molecular-disturbance emitter prop, §10 moveset at 4.10 power, Tripo HD core with code-enforced
 5-fold symmetry on 78 bones; Phase 13a); **built 2026-12-16** (`public/creatures/models/elder_thing.s7m`). A greater enemy of the
@@ -216,7 +219,36 @@ octopus head, Cthulhu, cartoon, cute, toy, plant pot, flower, base, pedestal`
     struts remain clearly legible at play distance, then open wide in `elder_radiate`, `elder_pipe`, `stagger`, and `death`.
   - `guardBreak` and `parried` borrow `stagger`; `evade` borrows `run`.
 
-## Its page, tried anew and taken back (2026-12-24)
+## Its page, tried anew and taken back (2026-12-24; overtaken by what follows)
 
 Tripo's own texture was tried on it with the painted-in light evened and the highlights held down (docs/DECISIONS.md, that day). The author liked this page
-better, for its highlights, and it was put back as it was. Leave it so.
+better, for its highlights, and it was put back as it was.
+
+## Rebuilt from its two originals (2026-12-28)
+
+The author, on 2026-12-27, of all the enemies: "Please apply the original Tripo textures to all in-game enemies without baking them"; and that night: "i think there are 2 textures/models for
+the elder thing". They were right. Two bodies had been generated for it (above, "Built"), and the game wore neither: its body was modelled in code, a smooth thing with leather cones for legs, and
+borrowed the second one's hide as a pattern. An original can be worn only by the body it was made with, so the body is theirs now.
+
+**Neither is the tale's creature whole** (the first came with six wings and seven legs, the second with six legs and two wings, and "neither has its five of everything"), **but each has parts that
+are**. `elder_thing_pieces.py` cuts each good part out once, and `elder_thing_whole.py` lays it five times round on the skeleton that was here before:
+
+| part | from | the tale |
+|---|---|---|
+| the starfish crown, the glassy red eye, its yellowish stalk, the ribbed neck | the first (`a1`) | "yellowish five-pointed starfish-shaped apparent head", "glassy, red-irised globe" |
+| the wing, three leaves of it on the wing's three struts | the first | "membraneous wings ... Wing framework tubular or glandular, of lighter grey", "serrated edge" |
+| the arm that branches in five, each of the five ending in five again: 25 to an arm | the first | "branch after 6 inches into five sub-stalks, each of which branches after 8 inches into five small, tapering tentacles" |
+| the ringed green leg | the first | "Tough, muscular arms 4 feet long" |
+| the barrel: its keel is each of the five ridges, its crease each furrow, rows of warts between | the second (`a2`) | "Six-foot five-ridged barrel torso ... Dark grey, flexible, and infinitely tough" |
+| the webbed foot | the second | "greenish five-veined membraneous triangle" |
+| the red tubes, lined with white: five over the neck, five under the barrel | the second | "slightly longer reddish tubes ... lined with sharp white tooth-like projections"; "two-foot reddish tubes" |
+
+- **They wear their pictures unbaked** (`tools/creatures/wear.py`; docs/CREATURE_MODELS.md, "The generator's own picture, worn as it was made"): both 2048 x 2048, one over the other on one sheet, 524
+  texels to a metre of it where the page had 43. No colour of them is touched.
+- **What stays the repository's** (`elder_thing_parts.py`): the device, five-sided dark metal with five prongs, a sunk ring and a pale crystal that does not glow; and the "three-inch wiry cilia of various
+  prismatic colours", wires a pixel thick, which no generator draws.
+- **The device is held.** It hung before the belly by nothing. The front arm carries it in the hollow between its five tendrils, so the arms beside it do the lashing, and `elder_disturb` raises it, brings
+  it to bear and is knocked back by it. The bolt leaves from it (`emitter`) on frame 44 as before.
+- **Its walk** is the same pentagram, on legs that bend at the knee and set a web down flat; its wings lift clear of the arms in every blow.
+- **What it costs**: 94,188 / 35,366 / 19,466 triangles near, in the middle and far off (4,939 / 2,500 / 1,152 before), 7.5 MB and its two pictures. It is met one or two at a time.
+- **Its measures**: 78 bones as before, 16 clips, 73 capsules of its hurt shape (`src/data/hurt/shapes/elder_thing.ts`), 2.38 m tall. `check.py elder_thing` finds nothing of it going through itself.

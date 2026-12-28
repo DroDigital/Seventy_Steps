@@ -71,7 +71,7 @@ carpentry are as they were. The motor car had the same faults and had the same d
 - **Straps were lit as if from behind.** Every flat strap and bar was wound inside out, so its outside took the light of its inside and its shade was found on the
   wrong side. `sweep` winds by the profile; `tests/mountSurface.test.ts` holds it.
 
-A level of detail has at most 65,535 points: the container tells a triangle's corner in two bytes (`s7m.py` says so if it is asked for more). The files are 13.7 MB
+The container tells a triangle's corner in two bytes, or in four where a level of detail has more than 65,535 points (`s7m.py`, `named`; 2026-12-28, for the greatest of the horrors: until then such a level was refused). The files are 13.7 MB
 (horse), 9.7 (wagon) and 14.9 (car); they were 2.4, 3.7 and 3.6.
 
 How they move:
