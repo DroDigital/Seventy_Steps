@@ -10,6 +10,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 LEATHER, COLLAR, BRASS, IRON, PAD, ROPE = range(6)  # what a piece is made of (the page is painted by it)
+ROUND, FLAT, BOARD, SAWN = range(4)  # what a piece's edges are: none, a strap's or a bar's, a board's, a board's sawn end
 SHAFT = np.array([.47, 1.30, .06])  # where a shaft lies in its tug: the wagon's run through here (src/render/mountWagon.ts)
 BIT = np.array([.082, 1.735, 1.315])
 
@@ -26,6 +27,7 @@ class Tack:
         tree = lambda which: BVHTree.FromPolygons([Vector(p) for p in points], [tuple(int(i) for i in t) for t in which])  # noqa: E731
         self.skin, self.whole = tree(tris[bare]), tree(tris)
         self.P, self.T, self.U, self.kind, self.bone = [], [], [], [], []
+        self.E = []  # for each point: metres across its piece from the middle, half the piece's width there, what its edges are (ROUND...), the piece's length
         self.count = 0
         self.marks = []  # (name, bone, place): where the game hangs a rein, a trace, a shaft
 
@@ -60,8 +62,9 @@ class Tack:
         return np.array(out)
 
     # -- the pieces -----------------------------------------------------------------------------------------------------------------
-    def add(self, p, t, uv, kind, bone=None):
+    def add(self, p, t, uv, kind, bone=None, edge=None):
         self.P.append(np.asarray(p, float))
+        self.E.append(np.zeros((len(p), 4)) if edge is None else np.asarray(edge, float))
         self.T.append(np.asarray(t, int) + self.count)
         self.U.append(np.asarray(uv, float))
         self.kind += [kind] * len(p)
@@ -77,8 +80,9 @@ class Tack:
         normals = unit(normals - (normals * ahead).sum(1, keepdims=True) * ahead)
         across = np.cross(ahead, normals)
         length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
-        p, uv = [], []
+        p, uv, edge = [], [], []
         rows = n + (1 if closed else 0)
+        wide, deep = np.abs(np.array(profile)[:, 0]).max(), np.ptp(np.array(profile)[:, 1])
         total = length[-1] + (np.linalg.norm(line[0] - line[-1]) if closed else 0)
         for i in range(rows):
             k = i % n
@@ -86,12 +90,15 @@ class Tack:
             for j, (a, o) in enumerate(profile):
                 p.append(line[k] + across[k] * a * f + normals[k] * o * f)
                 uv.append((total if i == n else length[k], j / (m - 1)))
+                edge.append((a * f, wide * f, FLAT if wide > deep else ROUND, total))
+        x, y = np.array(profile, float).T
+        round_ = (x * np.roll(y, -1) - np.roll(x, -1) * y).sum() >= 0  # (which way about the profile is told: a strap's was told the other way from a rod's, and lay inside out until 2026-12-27)
         t = []
         for i in range(rows - 1):
             for j in range(m - 1):
                 a, b, c, d = i * m + j, i * m + j + 1, (i + 1) * m + j, (i + 1) * m + j + 1
-                t += [(a, c, b), (b, c, d)]
-        self.add(p, t, uv, kind, bone)
+                t += [(a, c, b), (b, c, d)] if round_ else [(a, b, c), (b, d, c)]
+        self.add(p, t, uv, kind, bone, edge=edge)
 
     def strap(self, guide, width, thick=.009, lift=.004, kind=LEATHER, closed=False, step=.045, bone=None, lay=True, free=None):
         """A strap along `guide`, laid on the skin (`lay`), its two edges lying on it as its middle does. `free`: a guide point's own
@@ -181,6 +188,8 @@ class Tack:
         for ring_, sign in ((rows, 1), (back, -1)):
             p = np.vstack(ring_ + [ring_[-1].mean(0, keepdims=True)])
             uv = np.stack([(p - mid) @ flat + .2, .5 + (p - mid) @ other * 3], 1)
+            across = (p - mid) @ other
+            edge = np.stack([across, np.full(len(p), np.abs(across).max()), np.full(len(p), ROUND), np.full(len(p), np.ptp((p - mid) @ flat))], 1)
             t = []
             for r in range(len(ring_) - 1):
                 for i in range(k):
@@ -190,7 +199,7 @@ class Tack:
             t += [(last + i, last + (i + 1) % k, len(p) - 1) for i in range(k)]
             t = np.array(t)
             f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]).sum(0)
-            self.add(p, t if f @ n * sign > 0 else t[:, ::-1], uv, kind, bone)
+            self.add(p, t if f @ n * sign > 0 else t[:, ::-1], uv, kind, bone, edge=edge)
 
     def buckle(self, at, normal, along, size, bone, kind=BRASS):
         n, a = unit(normal), unit(along)
@@ -203,7 +212,8 @@ class Tack:
         self.sweep(line, out, [(.004 * np.cos(x), .004 * np.sin(x)) for x in t], kind, True, bone)
 
     def done(self):
-        return np.concatenate(self.P), np.concatenate(self.T), np.concatenate(self.U), np.array(self.kind), self.bone
+        piece = np.repeat(np.arange(len(self.P)), [len(p) for p in self.P])
+        return np.concatenate(self.P), np.concatenate(self.T), np.concatenate(self.U), np.array(self.kind), self.bone, np.concatenate(self.E), piece
 
 
 def _spline(d, g, s, closed):
@@ -372,21 +382,21 @@ def harness(points, tris, hair, names):
     t.strap(face, .018, .007, bone='head', step=.03)
     for s in (1, -1):
         flip = np.array([s, 1, 1])
-        cheek = [t.hit([.5, y_, z_], [-1, 0, 0])[0] for y_, z_ in ((2.185, 1.075), (2.08, 1.115), (1.99, 1.165), (1.90, 1.21), (1.82, 1.255))]
+        cheek = [t.hit([.5, y_, z_], [-1, 0, 0])[0] for y_, z_ in ((2.185, 1.075), (2.08, 1.100), (1.99, 1.145), (1.90, 1.20), (1.82, 1.255))]
         cheek = np.array(cheek + [BIT + [.004, .03, -.012]]) * flip
         t.strap(cheek, .022, .008, bone='head', step=.035, free=[0, 0, 0, 0, 0, 1])
         ros = t.hit([.5 * s, 2.185, 1.075], [-s, 0, 0])
         t.ball(ros[0] + ros[1] * .012, .024, BRASS, 'head', rings=5, sides=12, squash=(.45, 1, 1))
         t.ring(BIT * flip + [.006 * s, 0, 0], [1, 0, .15], .033, .0055, BRASS, 'head', around=18)
         t.ball(BIT * flip, .012, IRON, 'head', rings=4, sides=8)
-        # the blinker: a cupped square of stiff leather on the cheekpiece, standing out ahead of the eye
-        q, n = t.hit([.5 * s, 2.035, 1.135], [-s, 0, 0])
-        o = q + np.array([.012 * s, 0, 0])
-        aim = unit(np.array([.42 * s, 0, 1]))
+        # the blinker: a cupped square of stiff leather on the cheekpiece, standing out behind the eye, whose middle is at 1.20: the glow of it is seen before the leather
+        q, n = t.hit([.5 * s, 2.035, 1.115], [-s, 0, 0])
+        o = q + np.array([.022 * s, 0, 0])  # (clear of the lock that lies on the cheekpiece)
+        aim = unit(np.array([.62 * s, 0, 1]))
         h = .066
-        rim = [(-.004, -.75), (.02, -1), (.095, -.9), (.118, -.5), (.122, .35), (.10, .85), (.03, 1), (-.004, .8)]
+        rim = [(-.004, -.75), (.016, -1), (.074, -.9), (.092, -.5), (.095, .35), (.078, .85), (.024, 1), (-.004, .8)]
         t.plate([o + aim * a_ + np.array([.006 * s * abs(b_), b_ * h, 0]) + np.array([0, .0, .0]) for a_, b_ in rim], np.cross(aim, up) * -s, .010, LEATHER, 'head')
-        t.ball(o + aim * .058 + unit(np.cross(aim, up) * -s) * (.006 if s > 0 else -.006) * s, .018, BRASS, 'head', rings=5, sides=10, squash=(.4, 1, 1))
+        t.ball(o + aim * .045 + unit(np.cross(aim, up) * -s) * (.006 if s > 0 else -.006) * s, .018, BRASS, 'head', rings=5, sides=10, squash=(.4, 1, 1))
     t.rod([BIT * [-1, 1, 1], BIT + [-.08, -.004, .012], BIT], .0075, IRON, 'head', sides=6)
     for s, side in ((1, 'L'), (-1, 'R')):
         flip = np.array([s, 1, 1])

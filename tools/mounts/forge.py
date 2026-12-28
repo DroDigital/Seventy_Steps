@@ -12,8 +12,9 @@ import paint
 import s7m
 from horse_tack import unit
 
-WOOD, DARKWOOD, IRON, BRASS, LEATHER, RUBBER, ENAMEL, CANVAS, ROPE, GLASS, PALE, TREAD = range(20, 32)
+WOOD, DARKWOOD, IRON, BRASS, LEATHER, RUBBER, ENAMEL, CANVAS, ROPE, GLASS, PALE, TREAD, TAN = range(20, 33)
 SCULPT = -1
+HALF = np.array([.5, 1])  # a sheet's share of a page of two
 
 
 class Forge(ht.Tack):
@@ -25,10 +26,12 @@ class Forge(ht.Tack):
         self.groups = 0
         self.bolts = {}
         self.marks = []
+        self.E = []
 
-    def add(self, p, t, uv, kind, bone=None, group=None):
+    def add(self, p, t, uv, kind, bone=None, group=None, edge=None):
         """`bone`: a name, a tuple of (name, share), or a list with one of these for each point. `group`: which points are shaded as one surface (all, if not said)."""
         p, t = np.asarray(p, float), np.asarray(t, int)
+        self.E.append(np.zeros((len(p), 4)) if edge is None else np.asarray(edge, float))
         if isinstance(bone, list) and len(bone) != len(p):
             raise ValueError(f'{len(bone)} bones for {len(p)} points')
         self.P.append(p)
@@ -51,7 +54,7 @@ class Forge(ht.Tack):
         """A box of `size` about `at` with rounded edges, its grain along z. `turn`: a 3x3 rotation; `bend(q)` may move its points first."""
         h = np.asarray(size, float) / 2
         b = min(bevel, h.min() * .8)
-        pts, tris, uv = [], [], []
+        pts, tris, uv, edge = [], [], [], []
         for axis in range(3):
             u, v = {0: (1, 2), 1: (0, 2), 2: (0, 1)}[axis]  # across, and along the grain
             for s in (1, -1):
@@ -65,6 +68,7 @@ class Forge(ht.Tack):
                             q[k] = (-1 if n < 2 else 1) * (h[k] - ((.293 if rim == 1 else .423) if n in (0, 3) else 1) * b)
                         pts.append(q)
                         uv.append((q[v] + h[v], (q[u] + h[u]) / (2 * h[u])))
+                        edge.append((q[u], h[u], ht.SAWN if axis == 2 else ht.BOARD, 2 * h[v]))
                 flip = np.cross(np.eye(3)[u], np.eye(3)[v])[axis] * s < 0
                 for i in range(3):
                     for j in range(3):
@@ -76,7 +80,7 @@ class Forge(ht.Tack):
             p = bend(p)
         if turn is not None:
             p = p @ np.asarray(turn).T
-        self.add(p + at, tris, uv, kind, bone)
+        self.add(p + at, tris, uv, kind, bone, edge=edge)
 
     def board(self, a, b, width, thick, normal, kind, bone, bevel=.007):
         """A board from `a` to `b` (the middles of its ends), its broad face toward `normal`."""
@@ -103,11 +107,12 @@ class Forge(ht.Tack):
         run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rows, axis=0), axis=1))]
         a = np.linspace(0, 2 * np.pi, sides + 1) + phase
         mean = max(rows[:, 1].max() * .8, 1e-3)
-        p, uv, gg = [], [], []
+        p, uv, gg, edge = [], [], [], []
         for (along, r), d, k in zip(rows, run, group):
             for x in a:
                 p.append(np.asarray(at) + n * along + r * (np.cos(x) * u + np.sin(x) * v))
                 uv.append(((x - phase) * mean, d / max(run[-1], 1e-6)))
+                edge.append((d - run[-1] / 2, run[-1] / 2, ht.ROUND, 2 * np.pi * mean))
                 gg.append(k)
         t, w = [], sides + 1
         for i in range(len(rows) - 1):
@@ -123,7 +128,7 @@ class Forge(ht.Tack):
         # outward: judged by the widest row
         f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
         volume = np.einsum('ij,ij->', p[t[:, 0]] - np.asarray(at) - n * rows[:, 0].mean(), f)
-        self.add(p, t if volume > 0 else t[:, ::-1], uv, kind, bone, group=gg)
+        self.add(p, t if volume > 0 else t[:, ::-1], uv, kind, bone, group=gg, edge=edge)
 
     def bolt(self, at, normal, bone, radius=.011, kind=IRON):
         n = unit(normal)
@@ -202,7 +207,8 @@ class Forge(ht.Tack):
         idx = np.arange(nu * nv).reshape(nu, nv)
         q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
         t = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
-        self.add(p.reshape(-1, 3), t, np.stack([(u + 1) * width / 2, (v + 1) / 2], -1).reshape(-1, 2), kind, bone)
+        self.add(p.reshape(-1, 3), t, np.stack([(u + 1) * width / 2, (v + 1) / 2], -1).reshape(-1, 2), kind, bone,
+                 edge=np.stack([v * height / 2, np.full_like(v, height / 2), np.full_like(v, ht.ROUND), np.full_like(v, width)], -1).reshape(-1, 4))
         for i in range(columns * 2 + 1):
             for j in range(rows * 2 + 1):
                 if (i + j) % 2 or i in (0, columns * 2) or j in (0, rows * 2):
@@ -222,7 +228,7 @@ class Forge(ht.Tack):
             start = sum(len(q) for q in self.P[:i])
             tri0 = sum(len(q) for q in self.T[:i])
             bone = self.bone[start:start + len(p)]
-            self.add(p * [-1, 1, 1], (t - start)[:, ::-1], self.U[i], self.kind[i][0], [_other(b) for b in bone], group=self.group[i] - self.group[i].min())
+            self.add(p * [-1, 1, 1], (t - start)[:, ::-1], self.U[i], self.kind[i][0], [_other(b) for b in bone], group=self.group[i] - self.group[i].min(), edge=self.E[i])
             self.twin[-1], self.flip[-1] = self.twin[i].copy(), not self.flip[i]
         for name, b, q in list(self.marks):
             if name.endswith('L') and not any(m[0] == name[:-1] + 'R' for m in self.marks):
@@ -279,10 +285,11 @@ def creased(p, t, degrees):
 
 
 class Page:
-    """A sculpted part and what was forged for it, on one page."""
+    """What was forged on one page; and a sculpt with it, if there is one: then the page is two sheets side by side, the sculpt's own picture on
+    its own unwrap at the left, and what was forged at the right."""
 
     def __init__(self, forge, size, names, sculpt=None):
-        """`sculpt`: dict(p, t, cuv, w (each point's share in every bone), rgb(points, normals) -> colours and gloss)."""
+        """`sculpt`: dict(p, t, uv: each corner's place on its picture, w: each point's share in every bone, crease: degrees)."""
         self.names, self.size, self.sculpt = names, size, sculpt
         ix = {n: i for i, n in enumerate(names)}
         P, T, U = np.concatenate(forge.P), np.concatenate(forge.T), np.concatenate(forge.U)
@@ -296,21 +303,16 @@ class Page:
         own = np.flatnonzero(twin == np.arange(len(T)))
         cuv += (piece[:, None, None] % 97) * 40.0 * np.array([0, 1])  # (no two pieces' islands are taken for one)
         cuv += (piece[:, None, None] // 97) * 40.0 * np.array([1, 0])
-        PP, TT, CC = P, T[own], cuv[own]
-        boost = np.interp(np.cbrt(np.linalg.norm(np.cross(P[TT[:, 1]] - P[TT[:, 0]], P[TT[:, 2]] - P[TT[:, 0]]), axis=1)), [0, 1], [1, 1])
-        if sculpt:
-            PP, TT, CC = np.vstack([P, sculpt['p']]), np.vstack([TT, sculpt['t'] + len(P)]), np.concatenate([CC, sculpt['cuv']])
-            boost = np.r_[boost, np.full(len(sculpt['t']), sculpt.get('boost', 1.0))]
-        packed = mo.pack(PP, TT, CC, 2 / size, boost)
+        packed = mo.pack(P, T[own], cuv[own], 2 / size, np.ones(len(own)))
+        self.E = np.concatenate(forge.E)
         place = np.empty(len(T), int)
         place[own] = np.arange(len(own))
         cu = packed[place[twin]]
         flipped = np.concatenate([np.full(len(t), m) for t, m in zip(forge.T, forge.flip)])
         cu[flipped] = cu[flipped][:, ::-1]  # a twin's faces are wound the other way
-        self.P, self.T, self.U, self.kind, self.group, self.W, self.C, self.piece, self.twin = P, T, U, kind, group, W, cu, piece, twin
         if sculpt:
-            self.SC = packed[len(own):]
-            self.SW = sculpt['w']
+            cu = cu * HALF + [.5, 0]
+        self.P, self.T, self.U, self.kind, self.group, self.W, self.C, self.piece, self.twin = P, T, U, kind, group, W, cu, piece, twin
 
     def level(self, share=1.0, sculpt_limit=None, rays=12, reach=.4):
         parts = []
@@ -326,7 +328,7 @@ class Page:
             n = normals(P, T, G)
         parts.append((P, T, C, W, n, K, U))
         if self.sculpt:
-            p, t, c, w = self.sculpt['p'], self.sculpt['t'], self.SC, self.SW
+            p, t, c, w = self.sculpt['p'], self.sculpt['t'], self.sculpt['uv'] * HALF, self.sculpt['w']
             if sculpt_limit:
                 from horse_shape import nearest
                 q, t, c = mo.lighter(p, t, c, sculpt_limit)
@@ -341,57 +343,39 @@ class Page:
         P, T, C, W, n, K, U = [np.concatenate(a) for a in arr]
         ao = .50 + .50 * mo.occlusion(P, n, T, rays=rays, reach=reach)
         i, uv, tris = mo.split_corners(P, T, C)
+        if share == 1:
+            self.corner = i  # (which point each of the whole model's corners was)
         bi = np.argsort(-W, axis=1)[:, :4]
         bw = np.take_along_axis(W, bi, 1)
         bw /= bw.sum(1, keepdims=True)
         return dict(pos=P[i], nrm=n[i], uv=uv, ao=ao[i], bi=bi[i], bw=bw[i], tris=tris, part=(K[i] >= 0).astype(np.uint8)), K[i], U[i]
 
-    def paint(self, level, K, U, painter):
+    def dress(self, level, K, U, painter, size, reach=.05):
+        """The page `size` texels wide in a painter's materials: the texels' relief, and for each its colour, its gloss and the way it looks.
+        `painter(kind, u, edge, piece, pos, nrm, open)` gives colours, gloss, and a height in texels (wear.py)."""
         from tripo import _closest
-        S = self.size
-        own = np.r_[self.twin == np.arange(len(self.twin)), np.ones(len(level['tris']) - len(self.twin), bool)]
-        surf = paint.Surface({**level, 'tris': level['tris'][own]}, S)  # (a twin is painted as its other is)
+        own = np.r_[self.twin == np.arange(len(self.twin)), np.zeros(len(level['tris']) - len(self.twin), bool)]  # (a twin is painted as its other is)
+        r = self._sheet(level, size, own, .5 if self.sculpt else 0)
+        tri = r.surf.tri[r.at]
+        t = level['tris'][tri]
+        bary = _closest(r.pos, level['pos'][t])
+        E = self.E[self.corner.clip(max=len(self.E) - 1)]  # (the sculpt's have none)
+        edge = np.einsum('nk,nkd->nd', bary, E[t])
+        edge[:, 2] = E[t[:, 0], 2]
+        open_ = r.opened([(level['pos'], level['tris'])], reach)
+        rgb, gloss, height = painter(K[t[:, 0]], np.einsum('nk,nk->n', bary, U[t][..., 0]), edge, self.piece[tri].astype(float), r.pos, r.nrm, open_, r.texel)
+        return r, rgb, gloss, r.leaned(r.nrm, height)
+
+    def worn(self, level, size):
+        """The sheet of the sculpt's own picture: its texels' relief."""
+        return self._sheet(level, size, np.arange(len(level['tris'])) >= len(self.twin), 0)
+
+    def _sheet(self, level, size, own, at):
+        from relief import Relief
+        lod = {**level, 'uv': (level['uv'] - [at, 0]) / HALF} if self.sculpt else level
+        surf = paint.Surface({**lod, 'tris': level['tris'][own]}, size)
         surf.tri = np.where(surf.tri >= 0, np.flatnonzero(own)[surf.tri], -1)
-        rgb, gloss = np.zeros((S, S, 3)), np.zeros((S, S))
-        on = surf.tri >= 0
-        kinds = np.where(on, K[level['tris'][:, 0]][surf.tri], -9)
-        tri = level['tris'][surf.tri[on]]
-        bary = _closest(surf.pos[on], level['pos'][tri])
-        al = np.zeros((S, S, 2))
-        al[on] = np.einsum('nk,nkd->nd', bary, U[tri])
-        piece = np.zeros((S, S), int)
-        tri_piece = np.r_[self.piece, np.full(max(0, len(level['tris']) - len(self.piece)), 0)]
-        piece[on] = tri_piece[surf.tri[on]]
-        body = kinds == SCULPT
-        if body.any():
-            rgb[body], gloss[body] = self.sculpt['rgb'](surf.pos[body], surf.nrm[body])
-        made = kinds >= 0
-        rgb[made], gloss[made] = painter(kinds[made], al[made], piece[made], surf.pos[made], surf.nrm[made], np.argwhere(made))
-        rgb, gloss = paint.pad_islands(np.clip(rgb, 0, 1), gloss, surf.mask, rounds=4)
-        self.surf = surf
-        return palette(rgb, gloss, surf.mask)
-
-
-def palette(rgb, gloss, mask, colours=256):
-    """The page as at most 256 colours, each with its gloss as its alpha: the colours shared among five shines by how much each is seen."""
-    from PIL import Image
-    steps = np.array([0, .12, .26, .44, .70, 1.0])
-    level = np.abs(gloss[..., None] - steps).argmin(-1)
-    img = np.clip(rgb * 255, 0, 255).astype(np.uint8)
-    seen = np.array([(mask & (level == k)).sum() for k in range(len(steps))], float) ** .6
-    share = np.maximum(8, np.floor(seen / seen.sum() * (colours - 8 * len(steps)))).astype(int) * (seen > 0)
-    pal, idx = [], np.zeros(level.shape, np.uint8)
-    for k, n in enumerate(share):
-        on = level == k
-        if not n or not on.any():
-            continue
-        q = Image.fromarray(img[on][None]).quantize(int(n), method=Image.MEDIANCUT, dither=Image.NONE)
-        got = np.array(q.getpalette()[:int(n) * 3], np.uint8).reshape(-1, 3)
-        idx[on] = np.array(q)[0] + len(pal)
-        pal += [(*c, int(round(steps[k] * 255))) for c in got]
-    stray = ~np.isin(level, np.flatnonzero(share))
-    idx[stray] = 0
-    return np.array(pal, np.uint8), idx
+        return Relief(surf, lod)
 
 
 def metric(P, T, U):
@@ -417,15 +401,18 @@ def metric(P, T, U):
     return uv
 
 
-def write(path, id_, names, parents, at, levels, box_pad, pal, idx, anchors, **more):
+def write(path, id_, names, parents, at, levels, sheets, anchors):
+    """`sheets`: the pages it wears, side by side (relief.py `pages`)."""
+    from relief import pages
     pos = np.concatenate([l['pos'] for l in levels])
     box = np.r_[pos.min(0), pos.max(0)].tolist()
     ix = {n: i for i, n in enumerate(names)}
     blob = s7m.Blob()
     meta = dict(id=id_, plan='mount', height=box[4], radius=2.0, box=box,
                 bones=[dict(name=n, parent=ix[q] if q else -1, at=[round(float(v), 5) for v in a]) for n, q, a in zip(names, parents, at)],
-                lods=[s7m.mesh_block(blob, l, box) for l in levels], pages=[s7m.page_block(blob, 'base', pal, idx)], clips=[],
-                anchors=[dict(name=n, bone=ix[b], at=[round(float(v), 4) for v in q]) for n, b, q in anchors], **more)
+                lods=[s7m.mesh_block(blob, l, box) for l in levels], pages=[], clips=[],
+                anchors=[dict(name=n, bone=ix[b], at=[round(float(v), 4) for v in q]) for n, b, q in anchors])
+    meta['maps'] = pages(blob, sheets)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = s7m.pack(meta, blob)
     path.write_bytes(data)

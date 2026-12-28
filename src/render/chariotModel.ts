@@ -22,7 +22,6 @@ import { reinRibbons } from './reinRibbons';
 import { rigFlame } from './rigLamps';
 import { createRigMotion, stepRig, trailing, WAGON } from './rigSprings';
 
-const GLOSS = [0.55, 26, 0.6] as const; // of what the page says shines: brass, then iron, then varnish
 const WICK = -0.069; // metres: the top of a lantern's burner under its middle (tools/mounts/bake_wagon.py)
 const GLASS: Rgb = [0.88, 0.86, 0.78]; // clear, as every lamp's is (lampForms.ts)
 const PACE = 1.1; // rad/s a whole `steer` is (mountViews.ts)
@@ -33,7 +32,7 @@ export function modelledChariot(b: MountBuilder, root: THREE.Group, wagon: Creat
   rig.name = 'plain-chariot';
   root.add(rig);
   const horse = modelledHorse(b, rig, horseModel, DRAFT_PLACE, { x: 0, z: WAGON.fore.z });
-  const { bones, anchors, at } = mountSkin(b, rig, wagon, GLOSS);
+  const { bones, anchors, at } = mountSkin(b, rig, wagon);
   const box = new THREE.Group(); // the box's own frame, with the mount's origin: what is known of its seat back is told in it
   box.name = 'chariot-box';
   box.position.set(-at.body[0], -at.body[1], -at.body[2]);

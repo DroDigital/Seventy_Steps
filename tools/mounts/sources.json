@@ -1,5 +1,5 @@
 {
-  "made_with": "Tripo Studio (tripo3d.ai) on the author's account, 2026-12-22 and 23; exported as GLB, texture 2048",
+  "made_with": "Tripo Studio (tripo3d.ai) on the author's account, 2026-12-22 and 23; exported as GLB, texture 2048 (again on 2026-12-27: the Studio writes the same model in other bytes each time)",
   "mounts": {
     "horse": {
       "file": "horse_bare",
@@ -16,7 +16,7 @@
       },
       "task_id": "01a2a01a-4ae8-7755-8970-da29985a7a22",
       "model_id": "01a2a01c-04ca-7916-aa9a-f5d9cfaaae77",
-      "sha256": "2f994466678d2299962c173adcef04075664908f53113548f6f053ec74d1fd44"
+      "sha256": "470975817a48ecb292ca308d044310fef123deb9921b22dc94ed66e0b7ef8455"
     },
     "wagon": {
       "file": "wagon2",
@@ -34,7 +34,7 @@
       },
       "task_id": "01a2a0e5-7118-718a-ad05-efeca978bdfc",
       "model_id": "01a2a0e7-dc67-7290-b757-0f5b7fa256d6",
-      "sha256": "ec6b8b211052d2a67c61a14b64f22ba807809d49dab97481fbfdd7eb98c5a899"
+      "sha256": "db89dcb1185490b7799a67969c61d7c13d27880d58ef43b7ae7daaef0a0111e0"
     },
     "car": {
       "file": "car1",
@@ -52,12 +52,12 @@
       },
       "task_id": "01a2a01a-c26a-7136-8092-827b03960bfd",
       "model_id": "01a2a01d-7dd0-76ea-b1bd-5feeaed1b0c2",
-      "sha256": "9ced2dd3ccf93882ed4751d183f9d9b6abab4669ce4fa587b6527a110298608d"
+      "sha256": "c3419b0774c58aee3f9f802d7236ef966f0d491bd95227ad17e8963cfbb80389"
     }
   },
-  "not_used": {
+  "paint_only": {
     "horse_harness": {
-      "why": "its harness is a fantasy armour",
+      "why": "its harness is a fantasy armour, but its leather is well painted: the harness and the bench wear it (swatches.py)",
       "prompt_text": "One realistic heavy draft horse standing perfectly square and still on level ground, facing forward, head raised and looking straight ahead, neck arched, all four legs straight, vertical and clearly separated with wide gaps between them, mouth closed. Dark chestnut coat, anatomically correct muscular shoulders, chest and hindquarters, defined knees and hocks, a white blaze down the face, four white socks with long silky white feathering over dark hooves, long flaxen mane falling on the right side of the neck, flaxen forelock, long flaxen tail hanging straight down clear of the hind legs. It wears a worn black leather working harness with brass fittings: padded neck collar with brass-topped hames, a narrow saddle pad on the back, girth, breeching straps around the hindquarters lying close against the coat, and a bridle with blinkers and a bit. Realistic 1910s survival horror game asset, tactile fur and leather, detailed head.",
       "negative_prompt": "rider, reins, cart, shafts, chains, rope, base, ground, scenery, lettering, armor, saddle with stirrups, wings, horn, extra legs, fused legs, crossed legs, walking, rearing, cartoon, toy, glossy plastic",
       "settings": {
@@ -70,10 +70,11 @@
         "delight": true
       },
       "task_id": "01a2a01a-475c-7ac6-be73-44e6d246b4ad",
-      "model_id": "01a2a01c-1948-7ce4-be5d-2f53053fa978"
+      "model_id": "01a2a01c-1948-7ce4-be5d-2f53053fa978",
+      "sha256": "507406d729a102c7a484ae033750435a14f7add39cefd3c8fa884256a1bf4c08"
     },
     "wagon1": {
-      "why": "a high-walled cart, heavy and mediaeval",
+      "why": "a high-walled cart, heavy and mediaeval, but its boards and straps are well painted: the wagon wears them (swatches.py)",
       "prompt_text": "One complete empty open horse-drawn wooden wagon of about 1900, whole vehicle standing level with its wheels straight, no horse. A compact plain box body of dark weathered oak planks with iron corner straps, bolts and a panelled low side rail, completely open above with no roof and no posts. A single raised driver's bench across the front with a deep buttoned black leather cushion, a tall upright buttoned leather backrest and curved iron armrests, a slanted wooden dashboard and footboard in front of it, a short open cargo bed behind the bench, a tailboard and an iron rear step. Four slender wooden spoked wheels with iron tyres and iron-banded hubs, two large rear wheels and two smaller front wheels, standing clear outside the body, thin curved mudguards above them. Exposed iron axles, elliptical leaf springs and a front turntable under the body. Worn varnish, dull brass caps, rust and mud near the bottom. Realistic 1910s survival horror game asset, true scale proportions, tactile wood grain.",
       "negative_prompt": "horse, driver, people, roof, canopy, posts, covered wagon, canvas, shafts, pole, lanterns, barrels, cargo, base, ground, scenery, lettering, cartoon, toy, modern tyres, turned wheels, missing wheels",
       "settings": {
@@ -87,7 +88,8 @@
         "delight": true
       },
       "task_id": "01a2a01a-c64d-7eda-8306-7ac6a7a384ac",
-      "model_id": "01a2a01d-86a6-743b-8c34-d0baf50ebf60"
+      "model_id": "01a2a01d-86a6-743b-8c34-d0baf50ebf60",
+      "sha256": "f0bf231ae64c7667306a4ff5f883597326d367ef54d2c71329227ffaeea1a789"
     }
   }
 }

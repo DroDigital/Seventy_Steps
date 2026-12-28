@@ -64,7 +64,7 @@ describe("the lantern's shafts in the mist (round 116)", () => {
   const KINDS: Record<string, RegExp> = {
     'a person': /^(FIGURE_|FITTED_|PLAYER_)/,
     'the land, near': /^(SNOW|SNOW_ALONE|LAID_GROUND|SHORE|NEAR_SHADE)$/,
-    'a built thing, near': /^(CARVED|PANES|BAKED_GLOW|FOLIAGE|MOUNT_PAGE|WAKE|NEAR_SHADE)$/,
+    'a built thing, near': /^(CARVED|PANES|BAKED_GLOW|FOLIAGE|WAKE|NEAR_SHADE)$/,
     'a mirror': /^SURF_MIRROR$/,
     'a globe': /^GLOBE_ORB$/,
   };
