@@ -94,9 +94,9 @@ function pocket(g: Game, p: Pilot, id: SupplyId): [held: number, most: number] {
 
 const host = (g: Game): Pilot => g.coop?.host ?? g.player;
 
-/** What is now held of a thing, and the most that can be (0: no limit); null for what is spent as it is taken. What the HUD's line says after its name. */
-export function heldOf(g: Game, id: LootId, by: Entity = host(g).id): [held: number, most: number] | null {
-  if (isSupply(id)) return pocket(g, purseOf(g, id, by), id);
+/** What is now held of a thing in the pockets of `whose` (the investigator's, unless said), and the most that can be (0: no limit); null for what is spent as it is taken. What the HUD's line says after its name. */
+export function heldOf(g: Game, id: LootId, whose?: Entity): [held: number, most: number] | null {
+  if (isSupply(id)) return pocket(g, pilotOf(g, whose) ?? host(g), id);
   if (id === 'star_stone') return [host(g).stones, 0];
   if (id === 'shard') return [host(g).shards, 0];
   return null;
@@ -105,22 +105,30 @@ export function heldOf(g: Game, id: LootId, by: Entity = host(g).id): [held: num
 /** What a thing is called: a salt by its crystals until its flame has been seen (salts.ts). */
 export const lootName = (g: Pick<Game, 'overworld'>, id: LootId): string => (isSalt(id) ? saltName(g, id) : t(`loot.${id}`));
 
-/** Whose pocket a thing taken by `by` goes into: the investigator's; a companion keeps the doses and cartridges it has room for (local co-op). */
-function purseOf(g: Game, id: LootId, by: Entity): Pilot {
-  const own = pilotOf(g, by);
-  if (own && own !== host(g) && (id === 'reagent' || id === 'rounds')) {
-    const [held, most] = pocket(g, own, id);
-    if (held < most) return own;
-  }
-  return host(g);
+/** How many more of a supply go into a hand's pocket. */
+function space(g: Game, p: Pilot, id: SupplyId): number {
+  const [held, most] = pocket(g, p, id);
+  return Math.max(0, most - held);
 }
 
-/** Room for another of a supply: in the investigator's pocket, less what already lies about waiting for it. */
+/** What a companion carries for itself (local co-op); everything else is the investigator's, whoever takes it up. */
+const ownPocket = (id: LootId): id is 'reagent' | 'rounds' => id === 'reagent' || id === 'rounds';
+
+/** Whose pocket a thing taken by `by` goes into: the investigator's; a companion keeps the doses and cartridges it has room for. */
+function purseOf(g: Game, id: LootId, by: Entity): Pilot {
+  const own = pilotOf(g, by);
+  return own && ownPocket(id) && space(g, own, id) > 0 ? own : host(g);
+}
+
+/** Whether a thing touched by `by` has a pocket to go into. */
+const takes = (g: Game, id: LootId, by: Entity): boolean => !isSupply(id) || space(g, purseOf(g, id, by), id) > 0;
+
+/** Room for another of a supply: in the investigator's pocket and, of what it carries for itself, in a standing companion's, less what already lies about waiting for them. */
 function roomFor(g: Game, id: SupplyId): boolean {
-  const [held, most] = pocket(g, host(g), id);
-  let lying = 0;
-  for (const l of g.ecs.c.loot.values()) if (l.id === id) lying += l.n;
-  return held + lying < most;
+  const pockets = ownPocket(id) ? standingPilots(g).map((e) => pilotOf(g, e)!) : [host(g)];
+  let room = pockets.reduce((sum, p) => sum + space(g, p, id), 0);
+  for (const l of g.ecs.c.loot.values()) if (l.id === id) room -= l.n;
+  return room > 0;
 }
 
 interface Dice { rng: Rng | null; dry: number }
@@ -221,13 +229,11 @@ function place(g: Game, p: V3, l: Loot, yaw: number): Entity {
   return e;
 }
 
-/** Puts a thing into the pockets of whoever touched it; how many of it went in. */
-function pocketLoot(g: Game, l: Loot, by: Entity): number {
+/** Puts a thing into the pockets of `hand` (what is no supply is the investigator's: the one purse); how many of it went in. */
+function pocketLoot(g: Game, l: Loot, hand: Pilot): number {
   const p = host(g);
   if (isSupply(l.id)) {
-    const hand = purseOf(g, l.id, by);
-    const [held, most] = pocket(g, hand, l.id);
-    const n = Math.min(l.n, Math.max(0, most - held));
+    const n = Math.min(l.n, space(g, hand, l.id));
     if (isSalt(l.id)) hand.salts[l.id] += n;
     else hand[l.id] += n;
     return n;
@@ -257,20 +263,22 @@ export function foeLootSystem(g: Game): void {
       continue;
     }
     if (g.frame < l.land + LOOT.settle) continue;
-    const by = hands.find((id) => {
+    const near = hands.filter((id) => {
       const p = transform.get(id)!.pos;
       return distXZ(p, tr.pos) <= LOOT.reach && Math.abs(p.y - tr.pos.y) < 2.5;
     });
-    if (by === undefined) continue;
+    if (!near.length) continue;
+    const by = near.find((id) => takes(g, l.id, id)) ?? near[0]; // (with both of them over it, whoever has room: it is refused only when neither has)
+    const hand = purseOf(g, l.id, by);
     const at = { ...tr.pos };
-    const n = pocketLoot(g, l, by);
+    const n = pocketLoot(g, l, hand);
     if (n <= 0) {
       if (g.frame - (l.warned ?? -Infinity) <= LOOT.warn) continue;
       l.warned = g.frame;
       g.events.emit('LootRefused', { item: l.id, by });
       continue;
     }
-    g.events.emit('Looted', { item: l.id, n, worth: l.worth, by, at });
+    g.events.emit('Looted', { item: l.id, n, worth: l.worth, by, into: hand.id, at });
     if (n < l.n) {
       l.n -= n; // the rest lies where it is
       l.warned = g.frame;
