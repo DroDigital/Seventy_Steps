@@ -54,7 +54,7 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:gilman': v(WILL),
   'npc:morgan': v(['AFtA63zAzQAlNDuzSRKy', 'Josef Hammer - Deep & Expressive']), // library voice, the author's pick (round 45): mature, resonant, warm and slightly smoky; the clips are as recorded (~105 Hz). Its licence could not be read through the tools: check it on its library page
   'npc:kuranes': v(['bY8puK6S3RGlr0wikENe', 'Kuranes (Dream Lands)']), // designed: a gentle, dreamy Londoner
-  'npc:zadok': v(['oS1Ldc1OhmULV32wNtyv', 'Zadok Allen (Innsmouth)']), // designed: ninety-six, cracked, slurred, a New England drawl
+  'npc:zadok': v(['OLKOeJrnXGpZzBU9CCIu', 'Zadok Allen (Innsmouth)']), // designed: ninety-six, cracked, slurred, a New England drawl; anew on 28 December 2026, for the first voice made for him had the sound of a telephone in it (tools/voices/people.json)
   'npc:wilmarth': v(ROGER),
   'npc:willett': v(BRIAN),
   'npc:curtis': v(CALLUM),

@@ -8388,3 +8388,15 @@ What there is now is written in docs/SIDE_QUESTS.md (the quests, the doors, the 
 - **Taken out whole**, not thinned, lifted or made clear: its builder, its size and its place are gone. **Do not hang anything over this court again**: its sky is what is over it.
 - **Left as it was**: the seven arms on the ground (`aza_seams`, the spires, the drums), the dancers, the throne and its four flutes. Two of the flutes stand before the hole's lower half as seen from the middle of the fight, as thin posts; they were not what was asked about.
 - **Seen after, from the same views**: the hole, its ring, its disc and its jet are whole from the approach and from inside. No rule, collider or blow is touched (the vortex was walked under and had no solid).
+
+## 2026-12-28, Zadok Allen without the telephone (the author: "the NPC (dont know his name right now) that is located in innsmouth, should drop his current voice filter because he sounds like its coming from an old radio or telephone")
+
+- **What it was.** Not a filter of the game's: nothing is done to him when he is played (`speechCast.ts` gives him no room, door, echo or rate). The voice designed for him in October had the telephone in it. Measured on all nine clips, 99% of the sound ends between
+  3.0 and 3.7 kHz, and what lies under 300 Hz is 7 to 17 dB below his middle: a telephone's band. No other of the people at the signs has it.
+- **Two ways out were tried.** The author had cloned the old voices into a new workspace; his clone sounds the same way, for a clone keeps what it is given. Widening the old recordings by machine would have invented what was never there. So he was **designed again** as the
+  same man (ninety-six, cracked, wheezing, loose with whiskey, New England) and the design nearest to the old voice was kept, the two compared inside the telephone's band only: 0.64 by a speaker model, where the same voice comes to 0.7 and more and two different people to
+  0.15 to 0.4. He is the old man still, and speaks a hand's breadth away.
+- **His nine lines are recorded anew, word for word**, one take each (633 credits), read back by a machine (every word right, but for Y'ha-nthlei, which it cannot know) and levelled to the old ones. Two were softer than the sea they are said beside, and are 1 and 3 dB louder than they were. The
+  sound between 5.5 and 8 kHz lies 10 to 21 dB under his middle now, where it lay 35 to 53 under it.
+- **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
+- `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
