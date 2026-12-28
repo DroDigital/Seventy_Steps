@@ -25,6 +25,12 @@ const gape = (deg: number, from: number, to: number, beats?: number, side: Motio
 export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'thorax', trunk: [], head: 'head', limbs: /^(leg[ABC][LR]\d|nip[ABC][LR]|abd\d)$/ },
+  skin: [
+    { of: /^feel[LMR]\d$/, not: /^thorax$/, folds: 5 },
+    { of: /^head$/, not: /^thorax$/, folds: 3 },
+    { of: /^wing/, not: /^thorax$/, folds: 4 },
+  ],
+  bends: [{ bones: /^feel[LMR]\d$/, most: 22 }],
   hover: { far: 0.017, up: 0.024, every: 3.2 },
   gaze: { chest: 0, yaw: 26, up: 22, down: 26, hz: 2.2 }, // (it has no face to turn on you: further than this the rings of its head part from those of its neck)
   lean: { start: 0.75, pace: 17, most: 21 },
