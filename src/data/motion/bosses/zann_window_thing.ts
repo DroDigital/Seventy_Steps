@@ -44,7 +44,7 @@ export const MOTION: Motion = {
     hinges: [ // from shut, inward into the room and round to the wall: on that they bang, and as near shut as the curtains and he let them
       { bones: /^caseL$/, within: [66, 173], gives: 230, hz: 1, damp: 0.17, bounces: 0.42, jars: 0.35 },
       { bones: /^caseR$/, within: [-173, -66], gives: 230, hz: 1, damp: 0.17, bounces: 0.42, jars: 0.35 },
-      { bones: SHUTTER, within: [0, 168], gives: 230, hz: 0.8, damp: 0.14, bounces: 0.35, jars: 0.5 },
+      { bones: SHUTTER, within: [0, 168], gives: 340, hz: 0.8, damp: 0.14, bounces: 0.35, jars: 0.4 },
     ],
   }, // (what a blow drives is the window itself, and he goes with it in his chair)
   steps: null,
