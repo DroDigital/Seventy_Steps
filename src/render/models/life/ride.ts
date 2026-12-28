@@ -164,16 +164,32 @@ function mean(out: Float32Array, x: number, y: number, z: number, w: number, sha
 }
 
 function whole(q: Float32Array): void {
-  const n = 1 / (Math.hypot(q[0], q[1], q[2], q[3]) || 1);
-  for (let c = 0; c < 4; c++) q[c] *= n;
+  const n = 1 / (Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]) || 1);
+  q[0] *= n;
+  q[1] *= n;
+  q[2] *= n;
+  q[3] *= n;
 }
 
 /** Where the skin at `at` is that bone `b` alone has hold of, into `out`, `share` of it: as `stand` has that bone, and so wide. */
 function skinAt(model: CreatureModel, stand: Stand, scl: Float32Array, b: number, at: readonly [number, number, number], share: number, out: Float32Array): void {
   const rest = model.bones[b].at;
+  const { q, p } = stand;
   const o = b * 3;
-  turnedBy(stand.q, b * 4, [(at[0] - rest[0]) * scl[o], (at[1] - rest[1]) * scl[o + 1], (at[2] - rest[2]) * scl[o + 2]], OFF);
-  for (let c = 0; c < 3; c++) out[c] += (stand.p[o + c] + OFF[c]) * share;
+  const r = b * 4;
+  const x = (at[0] - rest[0]) * scl[o];
+  const y = (at[1] - rest[1]) * scl[o + 1];
+  const z = (at[2] - rest[2]) * scl[o + 2];
+  const qx = q[r];
+  const qy = q[r + 1];
+  const qz = q[r + 2];
+  const qw = q[r + 3];
+  const cx = qy * z - qz * y; // (as `turnedBy`, in plain numbers: this is done some hundreds of times a frame)
+  const cy = qz * x - qx * z;
+  const cz = qx * y - qy * x;
+  out[0] += (p[o] + x + 2 * (qw * cx + qy * cz - qz * cy)) * share;
+  out[1] += (p[o + 1] + y + 2 * (qw * cy + qz * cx - qx * cz)) * share;
+  out[2] += (p[o + 2] + z + 2 * (qw * cz + qx * cy - qy * cx)) * share;
 }
 
 /** Whether bone `b` stands so. */
