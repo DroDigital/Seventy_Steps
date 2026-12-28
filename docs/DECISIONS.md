@@ -8241,3 +8241,11 @@ The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else
   hall keeps the light made for it.
 - **What fell short.** The frame rate on a real graphics card could not be measured here, only what is drawn. The grounding knows no more than what is in the picture: a thing just outside its edge lends no dark until it comes in (the shadow maps do not mind). Past 48 metres the fine shadow at a thing's foot has faded, past 60
   the dark of a corner, and out there the moon's far map alone seats things, a quarter of a metre to its texel. How it all feels in motion, on a large screen in a dark room, is the author's to say.
+
+## 2026-12-28, nothing hangs over Azathoth's court (asked: "remove the recently implemented new prop over azathoths arena, it blocks the view on the black hole/star")
+
+- **What it was**: the vortex (`aza_vortex`, 2026-12-12), seven black arms seventy metres long and five shorter ones, wheeling 26 to 50 metres over the fight about a throat that hung to 17. Photographed first from the approach, the court's near side, the
+  fight and above: from the approach its arms and throat covered nearly the whole of the sky's black hole (`render/shaders/skyCosmos.ts` `hole`), and from the court's near side its jet and the sky over it.
+- **Taken out whole**, not thinned, lifted or made clear: its builder, its size and its place are gone. **Do not hang anything over this court again**: its sky is what is over it.
+- **Left as it was**: the seven arms on the ground (`aza_seams`, the spires, the drums), the dancers, the throne and its four flutes. Two of the flutes stand before the hole's lower half as seen from the middle of the fight, as thin posts; they were not what was asked about.
+- **Seen after, from the same views**: the hole, its ring, its disc and its jet are whole from the approach and from inside. No rule, collider or blow is touched (the vortex was walked under and had no solid).
