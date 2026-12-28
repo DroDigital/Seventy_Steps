@@ -55,4 +55,4 @@ it.skipIf(!chrome && !process.env.CI)('a thing is seated on its ground: its shad
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

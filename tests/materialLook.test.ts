@@ -13,6 +13,7 @@ import { allEffectsOn, computeFx } from '../src/render/fx';
 import { glossOf, grimeOf } from '../src/render/worldMaterial';
 import { box as slab } from '../src/render/meshKit';
 import { propMaterial } from '../src/render/propMeshes';
+import { WORLD_FRAG } from '../src/render/shaders/world';
 import { darkShare, moonShare } from '../src/world/gloom';
 
 const hsv = ([r, g, b]: readonly number[]): [number, number, number] => {
@@ -50,6 +51,10 @@ describe('2026-12-12: the night shows what the world is made of', () => {
     expect(metal[2]).toBeGreaterThan(0.5);
     for (const texture of ['stone', 'rock', 'brick', 'cobble', 'plaster'] as const) expect(glossOf({ texture })[0], texture).toBe(0);
     expect(glossOf({ texture: 'cloth', character: 'creature' })[0]).toBe(0); // a coat is not polished
+    for (const texture of ['cloth', 'libraryRunner'] as const) expect(glossOf({ texture, vertexColors: true }), texture).toEqual(MATERIAL.woven); // (2026-12-28: a carpet in a boss's hall threw the lamps back as damp flags do, and glittered as one walked)
+    expect(WORLD_FRAG).toContain('float gloss = uSheen.x * step(0.5, uGloss.y) *'); // (its tightness, 0, is what tells the shader)
+    expect(MATERIAL.woven[1]).toBe(0);
+    expect(glossOf({ texture: 'stone' })[1]).toBeGreaterThan(0.5);
     expect(glossOf({ texture: 'wood', emissive: 1 })[0]).toBe(0);
     expect(glossOf({ texture: 'stone', gloss: [0.5, 9, 0] })).toEqual([0.5, 9, 0]);
     for (const [k, g] of Object.entries(MATERIAL.gloss)) expect(g[0], k).toBeLessThan(1), expect(g[1], k).toBeGreaterThan(1);

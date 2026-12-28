@@ -410,7 +410,7 @@ function* meshes(groups: Map<Group, THREE.BufferGeometry[]>, waters: Map<THREE.M
   const out: THREE.Mesh[] = [];
   for (const [t, g] of groups) {
     if (!g.length) continue;
-    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill') trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts)
+    if (/^(polishedWood|wood)/.test(t)) for (const geo of g) if (geo.userData.by !== 'sill' && geo.userData.by !== 'paint') trueUv(geo, SITE_SEED); // a beam's grain along it, cut from one board (a sill's are laid by doorSills.ts, and paint is on the floor's own)
     const mesh = new THREE.Mesh(g.some((x) => !x.index) ? mergeFlat(g) : mergeGeometries(g), material(t)); // the shell's pieces carry no index
     if (t.startsWith('glassware')) mesh.renderOrder = 2; // (what is clear over what is solid, as a set piece's: propMeshes.ts)
     if (t === 'pool+') waters.set(mesh, g.map(standing));

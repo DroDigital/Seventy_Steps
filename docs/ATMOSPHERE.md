@@ -484,6 +484,8 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
   SEAT: both smoothed and laid on, each weighed by what its light gave there. Bare ground keeps its light.
 - **Shadow maps drawn of the things themselves**, moving as they move, by both their faces (`render/casterScene.ts`), and read against the point's own surface (`shaders/softShadow.ts`): the shadow starts at the very foot, is sharp there and widens with the
   distance to what throws it. The moon's near and far (`moonShadow.ts`), the lantern's (`lanternShadow.ts`), and six faces round each of the eight nearest lamps (`lampShadows.ts`).
+- **How soft a shadow is, is asked twice at every point** (`softLit`): at twelve places first, how far off what hides the light stands, the same from every pixel and most of them close about the point (what stands by the ground it shades is narrow in the map: a chair's leg under a hall's
+  great window fell between six even ones, and had half a shadow of sand); then at sixteen, turned in the order of the picture's own dithering, how much of the light comes past. None or all twelve hidden: it stops there. `tests/softShadowWebGL.test.ts` holds it against the exact share of the flame a bar covers.
 - **A new thing casts only if it is told to.** What is merged into a room's or a chunk's meshes does. What is made on its own goes through `casting(o)` (`render/moonShadow.ts`): the moon's map, the lantern's and the lamps'. Clear glass writes no depth and goes
   through `render/glassGround.ts`. What a flame burns within is given a number (`ownNumber`), and throws no shadow of that flame. What must never cast: the investigator's own body for the lantern it carries.
 - **Under an ordinary room's roof the lamps, the fires and the lantern burn 15% higher** (`LAMP_SHADOWS.rooms`), which is what the shadows and the shaded corners take there, so that a room is as bright as it was and its dark parts are dark. A horror's hall does not get it.
@@ -505,6 +507,8 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
 ### Watch
 
 - **Judge it at the game's own size, and once without the mist over it**: at 640 by 360 a shadow of under a tenth of the light is not seen, and mist hides the rest.
+- **A still picture does not show what crawls.** Creep the camera past a place and follow points of its floor from frame to frame: chance from pixel to pixel in where a shadow is read (it was turned by noise) shows only then.
+- **What is woven throws no streak of a lamp** (`MATERIAL.woven`): a carpet had the streak of damp flags. Gilt is metal (`iron` in `render/floorInlay.ts`), and gleams.
 - **Leaves are marked in the picture's alpha** (`LEAF_MARK`), or a meadow turns to a grey smudge. A new shader for what grows must write the mark too.
 - **What shines of itself is marked too** (`OWN_MARK`, `shaders/common.ts`), or the passes take it for stone and dull it: a horror's wall of mist, a gate's window, a rift, a pane that glows (the world's material writes it from `emissive`, over 0.3). A blended thing that writes depth has
   no alpha to spare for it: give it a second mesh that writes the mark alone (`fogCurtain` in `render/bossFog.ts`).

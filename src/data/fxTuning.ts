@@ -330,7 +330,8 @@ export const MATERIAL = {
     fungus: [0.16, 12, 0],
     bone: [0.08, 14, 0],
     starstone: [0.1, 16, 0], // soapstone
-  } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble, plaster and cloth: none. Stone is rough and drinks the light)
+  } as Readonly<Record<string, readonly [number, number, number]>>, // (stone, rock, brick, slab, cobble and plaster: none. Stone is rough and drinks the light)
+  woven: [0, 0, 0] as const, // carpets, canvas, hangings: none, nor (their tightness is 0) the streak a lamp throws over a floor (2026-12-28: a carpet shone as damp flags do)
   // weathering by what a face is made of: rain's streaks down what stands upright, moss on its ledges
   grime: {
     stone: [0.8, 0.55], rock: [0.5, 0.7], slab: [0.7, 0.5], cobble: [0.5, 0.6], setts: [0.5, 0.6], brick: [1, 0.4], clapboard: [1, 0.15], shingle: [0.6, 0.45], wood: [0.6, 0.2], boards: [0.8, 0.25],

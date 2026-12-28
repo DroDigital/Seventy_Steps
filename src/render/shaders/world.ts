@@ -1046,7 +1046,7 @@ ${GLOBE_ORB}
   col += tex * vTint * uLeafGlow * (0.7 + 0.3 * sin(uTime * 0.6 + vWorld.x * 0.21 + vWorld.z * 0.17 + vWorld.y * 0.4)); // 2026-12-12: a realm's leaves lit of themselves, breathing slowly
 #endif
   if (floorish > 0.01) { // a streak of the lights across damp stone: stronger where the stone is pale and the ground wet, broken up so it glints
-    float gloss = uSheen.x * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3 + 4.0)) * (0.4 + 1.2 * dot(tex, vec3(0.33))) + 0.6 * wet;
+    float gloss = uSheen.x * step(0.5, uGloss.y) * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3 + 4.0)) * (0.4 + 1.2 * dot(tex, vec3(0.33))) + 0.6 * wet; // (none on what is woven, dry: MATERIAL.woven)
 #ifdef SNOW
     gloss *= 1.0 - 0.8 * snow; // (powder throws no streak)
 #endif

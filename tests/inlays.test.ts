@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FILLET, floorJoints, inlayLay, NEAR, nearestJoint, SNAP, type Lay } from '../src/render/floorInlay';
+import { FILLET, floorInlay, floorJoints, inlayLay, NEAR, nearestJoint, SNAP, type Lay } from '../src/render/floorInlay';
 import { formField } from '../src/render/reliefForm';
 import { siteOrigin, SITE_SEED } from '../src/render/siteMaterials';
 import { kitOfRoom } from '../src/world/dungeonKit';
@@ -40,6 +40,27 @@ describe('floor inlays', () => {
     }
     expect(found).toEqual([]);
   }, 120000);
+
+  it('gilt is metal and gleams, a carpet is wool and does not, and paint lies on the floor\'s own boards (2026-12-28)', () => {
+    const kinds = new Map<string, Set<string>>();
+    for (const d of worldLayout().dungeons) for (const p of d.parts) {
+      if (p.look !== 'inlay' || (p.tone !== 'rug' && p.tone !== 'gilt' && p.tone !== 'paint')) continue;
+      const [room, at] = [d.layout.rooms[p.room]!, siteOrigin(d.layout.origin)];
+      const kit = kitOfRoom(d.layout, room);
+      const { kind, geo } = floorInlay(p, [0.5, 0.5, 0.5], kit, at, room);
+      kinds.set(p.tone, (kinds.get(p.tone) ?? new Set()).add(kind));
+      if (p.tone === 'paint') { // its boards are the floor's: the same grain at the same place, and not cut anew out of one board (siteMeshes.ts)
+        expect(kit.floor).toBe('wood');
+        expect(geo.userData.by).toBe('paint');
+        const [pos, uv] = [geo.getAttribute('position'), geo.getAttribute('uv')];
+        for (let i = 0; i < pos.count; i++) expect(Math.abs(uv.getX(i) - (pos.getX(i) - at.x) / 2) + Math.abs(uv.getY(i) - (pos.getZ(i) - at.z) / 2)).toBeLessThan(1e-3);
+      }
+      geo.dispose();
+    }
+    expect([...kinds.get('rug')!]).toEqual(['cloth']);
+    expect([...kinds.get('gilt')!]).toEqual(['iron']);
+    expect([...kinds.get('paint')!]).toEqual(['inlay']);
+  });
 });
 
 /**

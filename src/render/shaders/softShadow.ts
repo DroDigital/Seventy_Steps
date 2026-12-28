@@ -8,25 +8,40 @@
  * by eight centimetres and more, which left a lit seam at the foot of everything. Pure GLSL.
  */
 
-const LOOKS = 12;
-/** A sunflower's seeds: `LOOKS` places over a disc, evenly, from its middle out. */
-const SEEDS = Array.from({ length: LOOKS }, (_, i) => {
-  const [r, a] = [Math.sqrt((i + 0.5) / LOOKS), i * Math.PI * (3 - Math.sqrt(5))];
+/** `count` places over a disc from its middle out, laid as a sunflower's seeds are: evenly at a `power` of a half, closer together toward the middle the more it is. */
+const seeds = (count: number, power: number): string => Array.from({ length: count }, (_, i) => {
+  const [r, a] = [((i + 0.5) / count) ** power, i * Math.PI * (3 - Math.sqrt(5))];
   return `vec2(${(r * Math.cos(a)).toFixed(5)}, ${(r * Math.sin(a)).toFixed(5)})`;
+}).join(', ');
+/**
+ * Looks for what hides the light: the same from every pixel, and most of them close about the point, for what stands by the ground it shades is
+ * narrow in the map (a leg, a cane, a chair) and what is far from it is broad. (2026-12-28: six, evenly over the disc and turned from pixel to
+ * pixel, missed the half of a chair's leg in a hall's great light, here and not there: its shadow was thin and lay as sand.)
+ */
+const SEARCH = 12;
+const CLOSER = 1.75;
+/** Looks for how much of the light comes past it. */
+const LOOKS = 16;
+/** Sixteen turns of the disc, one to each pixel of a tile of 4 x 4, in the order of the picture's own dithering: what is left of the looks' steps lies in its pattern. */
+const TURNS = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((k) => {
+  const a = ((k + 0.5) / 16) * 2 * Math.PI;
+  return `vec2(${Math.cos(a).toFixed(5)}, ${Math.sin(a).toFixed(5)})`;
 });
 
 export const SOFT_SHADOW_GLSL = /* glsl */ `
 #ifndef SOFT_SHADOW
 #define SOFT_SHADOW
-const vec2 SOFT_SEEDS[${LOOKS}] = vec2[${LOOKS}](${SEEDS.join(', ')});
+const vec2 SOFT_FINDS[${SEARCH}] = vec2[${SEARCH}](${seeds(SEARCH, CLOSER)});
+const vec2 SOFT_SEEDS[${LOOKS}] = vec2[${LOOKS}](${seeds(LOOKS, 0.5)});
+const vec2 SOFT_TURNS[16] = vec2[16](${TURNS.join(', ')});
 
 // A turn of the disc for a pixel, as a cosine and a sine: its neighbours' looks fall between its own. (SOFT_STILL: said before this in a vertex shader, which has no pixel.)
 vec2 softTurn() {
 #ifdef SOFT_STILL
   return vec2(1.0, 0.0);
 #else
-  float a = 6.2831853 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-  return vec2(cos(a), sin(a));
+  ivec2 p = ivec2(gl_FragCoord.xy) & 3;
+  return SOFT_TURNS[p.x + p.y * 4];
 #endif
 }
 
@@ -40,8 +55,8 @@ float softLit(highp sampler2D map, vec4 pane, vec2 c, float near1, vec2 slope, v
   float look = clamp(2.4 * flame * near1, edge.x, edge.y);
   slope *= min(1.0, 0.5 * near1 / (look * max(length(slope), 1e-6)));
   float hiders = 0.0, depths = 0.0;
-  for (int i = 0; i < ${LOOKS / 2}; i++) {
-    vec2 o = m * SOFT_SEEDS[i * 2 + 1] * look;
+  for (int i = 0; i < ${SEARCH}; i++) {
+    vec2 o = SOFT_FINDS[i] * look;
     float d = textureLod(map, pane.xy + pane.zw * clamp(c + o, -0.996, 0.996), 0.0).r;
     float hides = 1.0 - step(a - b * (near1 + dot(slope, o)), d);
     hiders += hides;
@@ -49,6 +64,7 @@ float softLit(highp sampler2D map, vec4 pane, vec2 c, float near1, vec2 slope, v
   }
   if (hiders < 0.5) return 1.0;
   float wide = clamp(flame * ((a - depths / hiders) / b - near1), edge.x, edge.y);
+  if (hiders > ${(SEARCH - 0.5).toFixed(1)} && wide <= look) return 0.0; // (all of a disc as wide as the shadow's edge is there is hidden)
   float lit = 0.0;
   for (int i = 0; i < ${LOOKS}; i++) {
     vec2 o = m * SOFT_SEEDS[i] * wide;

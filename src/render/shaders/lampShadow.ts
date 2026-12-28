@@ -72,7 +72,7 @@ float lampShadowRough(int k, vec3 wp, vec3 n) {
   vec2 span = uLSInfo[k].xy;
   float a = span.y / (span.y - span.x), lit = 0.0;
   for (int i = 0; i < 4; i++) {
-    vec2 o = SOFT_SEEDS[i * 3] * ${f((3 * L.edge[0]) / L.size)};
+    vec2 o = SOFT_SEEDS[i * 3] * ${f((3.46 * L.edge[0]) / L.size)};
     lit += step(a - span.x * a * (face.near1 + dot(face.slope, o)), textureLod(uLSAtlas, face.pane.xy + face.pane.zw * clamp(face.at + o, -0.996, 0.996), 0.0).r);
   }
   return mix(1.0, 0.25 * lit, uLSBias.x * uLSAt[k].w);

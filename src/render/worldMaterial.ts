@@ -209,6 +209,7 @@ export function glossOf(o: WorldMaterialOptions): readonly [number, number, numb
   if (o.emissive || o.surface || o.foliage || (o.opacity ?? 1) < 1 || o.panes) return [0, 1, 0];
   if (o.texture === 'cloth' && o.neutralCloth && !o.character) return MATERIAL.gloss.metal;
   if (o.character && o.texture !== 'hide') return [0, 1, 0];
+  if (o.texture === 'cloth' || o.texture === 'libraryRunner') return MATERIAL.woven;
   return MATERIAL.gloss[o.texture] ?? [0, 1, 0];
 }
 
