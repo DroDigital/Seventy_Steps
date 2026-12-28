@@ -235,7 +235,7 @@ export function createGrips(model: CreatureModel, given: readonly PlaceGrip[], h
         h.goes = h.side * wrap(own[0] - h.yaw);
         // its fingers as they lie, and as its clip has them a little
         h.limb.below.forEach((b, k) => ease(pose.rot, b * 4, h.lies, k * 4, 1 - GRIPS.fingers));
-        if (h.holds < 1) h.all.forEach((b, k) => ease(pose.rot, b * 4, clips, k * 4, 1 - h.holds));
+        if (h.holds < 1) h.all.forEach((b, k) => ease(pose.rot, b * 4, clips, k * 4, 1 - smooth(h.holds))); // (up first, and then away)
         // pressed to the stone they swing no more: what is carried by a move of its own does not (modelPose.ts), and this one is no move
         if (h.through >= GRIPS.round[1] && h.holds > 0.5) for (const b of h.limb.below) pose.pos[b * 3 + 1] += PRESSED;
         for (const b of h.all) solveBone(model, pose, stand, b);

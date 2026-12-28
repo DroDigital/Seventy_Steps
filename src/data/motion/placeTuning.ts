@@ -44,7 +44,7 @@ export const GRIPS = {
   idle: 0.12, // ...and slower than this it is not to come round at all
   over: [0.34, 0.16] as const, // seconds a hand is off the floor, slow and at its quickest
   bears: 0.05, // seconds both are down between two
-  hurries: 0.6, // the other is not waited for once it is so far on its way, by an arm that has no more to give...
+  hurries: 0.7, // the other is not waited for once it is so far on its way, by an arm that has no more to give...
   lacks: 0.007, // of the height: an arm that comes this short of its hand, the hand is taken up
   strains: 0.02, // ...nor at all by one that has had none for so many seconds
   round: [0.08, 0.84] as const, // the part of its way it is carried round in: up off the floor before it, and straight down after it
