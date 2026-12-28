@@ -11,6 +11,7 @@ import { motionOf } from '../../data/motion/bossMotion';
 import { STRAY } from '../../data/motion/motionTuning';
 import type { SkinStray } from '../../data/motion/motionTypes';
 import type { CreatureModel, ModelLod } from './modelFormat';
+import { toed } from './skinToes';
 
 type Capsule = readonly number[]; // two ends and a radius
 
@@ -151,9 +152,11 @@ function soften(model: CreatureModel, lod: ModelLod, { of, not }: SkinStray, rou
 
 /** `model` with the skin that strays let go: what its file holds is changed, once, as it is read. */
 export function tidied(model: CreatureModel): CreatureModel {
-  for (const stray of motionOf(model.id)?.skin ?? []) for (const lod of model.lods) {
+  const motion = motionOf(model.id);
+  for (const stray of motion?.skin ?? []) for (const lod of model.lods) {
     letGo(model, lod, stray);
     if (stray.folds) soften(model, lod, stray, stray.folds);
   }
+  if (motion?.toes) toed(model, motion.toes);
   return model;
 }

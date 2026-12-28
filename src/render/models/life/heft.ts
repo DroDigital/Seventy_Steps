@@ -64,7 +64,7 @@ export function layHeft(p: Posture, rig: Rig, h: Heft, amount: number, legs: num
   add(p.hips, 0, h.turn * amount, 0);
   add(p.chest, 0, h.turn * HEFT.chest * amount, 0);
   const [left, ahead] = [h.leans[0] * amount * leans, h.leans[1] * amount * leans];
-  const hips = rig.trunk.length ? 0.55 : 1;
+  const hips = rig.trunk.length || rig.hung ? 0.55 : 1;
   add(p.hips, ahead * hips, 0, -left * hips);
   add(p.chest, ahead, 0, -left);
   add(p.head, 0.35 * ahead, 0, -0.35 * left);

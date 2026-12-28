@@ -6,6 +6,7 @@
  */
 
 import { GAZE } from '../../../data/motion/motionTuning';
+import { passOn, type Passing } from './column';
 import type { Rig } from './rig';
 import type { Lay } from './stand';
 
@@ -42,16 +43,18 @@ function share(lay: Lay, bones: readonly number[], from: Float32Array, to: Float
   for (const b of bones) for (let c = 0; c < 3; c++) lay.turn[b * 3 + c] += (to[c] - from[c]) / n;
 }
 
-/** The whole posture shared out over the bones. `plumb`: what hangs from the head by its own weight, and so stays as it hung however it is bowed. */
-export function layPosture(p: Posture, rig: Rig, lay: Lay, plumb: readonly number[]): void {
-  const { hips, trunk, crown, arms } = rig;
+/** The whole posture shared out over the bones. `plumb`: what hangs from the head by its own weight, and so stays as it hung however it is bowed. `passing`: what of it is on its way along a body with no trunk (column.ts), after `dt` more seconds. */
+export function layPosture(p: Posture, rig: Rig, lay: Lay, plumb: readonly number[], passing: Passing | null, dt: number): void {
+  const { hips, trunk, crown, arms, hung } = rig;
   for (const b of plumb) {
     lay.turn[b * 3] -= GAZE.plumb * p.head[0];
     lay.turn[b * 3 + 2] -= GAZE.plumb * p.head[2];
   }
-  if (hips >= 0) for (let c = 0; c < 3; c++) lay.turn[hips * 3 + c] += p.hips[c];
-  if (trunk.length) share(lay, trunk, p.hips, p.chest);
-  if (crown.length) share(lay, crown, trunk.length ? p.chest : p.hips, p.head);
+  const bears = hung ? p.chest : p.hips; // (one that hangs from its breast has what is asked of that where another has its hips)
+  if (hips >= 0) for (let c = 0; c < 3; c++) lay.turn[hips * 3 + c] += bears[c];
+  if (passing) passOn(passing, lay, hung ?? trunk, bears, hung ? p.hips : p.chest, dt);
+  else if (trunk.length) share(lay, trunk, p.hips, p.chest);
+  if (crown.length) share(lay, crown, trunk.length || hung ? p.chest : p.hips, p.head);
   arms.forEach((a, k) => {
     for (let c = 0; c < 3; c++) {
       if (a.shoulder >= 0) lay.turn[a.shoulder * 3 + c] += p.shoulder[k * 3 + c];

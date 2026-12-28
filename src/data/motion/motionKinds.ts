@@ -86,6 +86,7 @@ export const HANGING: Motion = {
   steps: null,
   lean: { start: 0.65, pace: 8, most: 14 },
   hover: { far: 0.012, up: 0.018, every: 6 },
+  darts: true,
   casts: { much: 0.9, step: 0 },
   hurt: { guard: 0, knock: { far: 0.06, hz: 0.9, damp: 0.55, tilt: 9, drop: 0.015 } },
 };

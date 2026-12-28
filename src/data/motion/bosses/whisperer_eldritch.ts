@@ -5,7 +5,7 @@
  */
 
 import { HANGING } from '../motionKinds';
-import type { Motion, MotionStroke } from '../motionTypes';
+import type { Motion, MotionAdd, MotionStroke } from '../motionTypes';
 
 const [ABDOMEN, FEELERS, WEB] = [/^abd[1-4]$/, /^feel[LMR]\d$/, /^wingF\d[LR]$/];
 
@@ -22,9 +22,30 @@ const beat = (deg: number, beats: number, from: number, to: number, hold = 0.3):
 /** A nipper opened (its finger is hinged like a crab's), and worked to and fro if there are `beats`. */
 const gape = (deg: number, from: number, to: number, beats?: number, side: MotionStroke['side'] = 'pair'): MotionStroke => ({ bones: /^nipA[LR]$/, turn: [0, 0, -deg], side, from, to, beats });
 
+const BEAT = 40; // frames from one stroke of its wings to the next, in both the loops it hangs in: they are up at 30 and down at 10
+
+/**
+ * What a stroke of the wings does to the rest of it, round after round of a loop `frames` long. Its clips had it sink as they beat down; it
+ * is hauled up by that, and drops as they are lifted. Hauled, its head is pressed down and what hangs from it is drawn out straight under
+ * it; let drop, all of that floats out and up, the ends last.
+ */
+const heave = (frames: number): readonly MotionAdd[] => {
+  const beats = frames / BEAT;
+  const from = (peak: number): { from: number; to: number } => ({ from: (peak - BEAT / 4) / frames, to: (peak - BEAT / 4) / frames + 1 }); // (the frame at which it is furthest, first)
+  const late = 2.5 / frames;
+  return [{ from: 0, to: frames, round: true, does: [
+    { bones: /^thorax$/, turn: [0, 0, 0], move: [0, 0.026, 0], beats, ...from(11) },
+    { bones: /^thorax$/, turn: [-2.4, 0, 0], beats, ...from(0) },
+    { bones: /^head$/, turn: [3.4, 0, 0], beats, ...from(0) },
+    { bones: ABDOMEN, turn: [-2.6, 0, 0], beats, ...from(17), late },
+    { bones: /^leg[BC][LR][1-3]$/, turn: [-2.6, 0, 3.6], side: 'pair', beats, ...from(18), late },
+    { bones: /^legA[LR][1-3]$/, turn: [-1.8, 0, 2.2], side: 'pair', beats, ...from(16), late },
+  ] }];
+};
+
 export const MOTION: Motion = {
   ...HANGING,
-  rig: { hips: 'thorax', trunk: [], head: 'head', limbs: /^(leg[ABC][LR]\d|nip[ABC][LR]|abd\d)$/ },
+  rig: { hips: 'thorax', trunk: [], hung: ['abd1', 'abd2', 'abd3', 'abd4'], head: 'head', limbs: /^(leg[ABC][LR]\d|nip[ABC][LR]|abd\d)$/, follows: 0.05 },
   hover: { far: 0.017, up: 0.024, every: 3.2 },
   gaze: { chest: 0, yaw: 26, up: 22, down: 26, hz: 2.2 }, // (it has no face to turn on you: further than this the rings of its head part from those of its neck)
   lean: { start: 0.75, pace: 17, most: 21 },
@@ -43,6 +64,8 @@ export const MOTION: Motion = {
     { bones: /^(leg[BC][LR][123]|nip[BC][LR])$/, hz: 2.8, damp: 0.3, share: 0.42, most: 18 },
   ],
   adds: {
+    fly: heave(80),
+    idle: heave(160),
     // It puts its head out at you and lays it over, one nipper before it; and with the voice its wings buzz and its hanging body throbs.
     whisperer_buzz: [
       { from: 2, to: 86, does: [

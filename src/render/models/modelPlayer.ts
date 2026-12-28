@@ -18,6 +18,7 @@ import { WHEEL } from '../../data/motion/motionTuning';
 import { decayAt, decayOf, NO_DECAY, type Decay } from '../inertia';
 import { createBlend } from './life/blend';
 import type { Wound } from './life/hurt';
+import { createLoops, sayLoop } from './life/loops';
 import type { Life, Playing } from './life/modelLife';
 import { createAdrift } from './modelAdrift';
 import type { CreatureModel, ModelClip } from './modelFormat';
@@ -168,7 +169,8 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   const state: ModelPlayer['state'] = { clip: 'idle', frame: 0, walk: 0, run: 0, turn: 0, act: null };
   const play = life ? life.sample : sampleClip; // (its clips as curves, each part of it in its own time: life/curve.ts)
   const blend = life ? createBlend(n) : null; // (and one gone over to from another with the speed of both: life/blend.ts)
-  const doing: Playing = { gait: null, turn: null, clip: null, frame: 0, strikes: false, cast: null, slip: null, whole: false, act: null, words: null, dying: false, aloft: false, bowed: 0 }; // what `life` is told of what plays
+  const heard = createLoops(); // the loops in what is drawn, and how loud each is (life/loops.ts)
+  const doing: Playing = { gait: null, turn: null, loops: heard, clip: null, frame: 0, strikes: false, cast: null, slip: null, whole: false, act: null, words: null, dying: false, aloft: false, bowed: 0 }; // what `life` is told of what plays
 
   const passed = (c: ModelClip, a: number, b: number, hear: (name: string, clip: string) => void): void => {
     for (const name in c.markers) for (const f of c.markers[name]) if ((a < b && f > a && f <= b) || (a > b && (f > a || f <= b))) hear(name, c.name); // (a loop that wrapped passes what lies beyond its end and before its start)
@@ -475,6 +477,14 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
       if (life) { // (last of all, and after `drawn` too: what it lays goes on by itself from picture to picture, through a change of clip as through anything)
         doing.gait = wWalk > 0.5 ? { clip: wRun > 0.5 ? run : walk, phase: cycle } : null;
         doing.turn = turn && wheels ? { clip: turn, phase: turnCycle } : null;
+        const carried = playing ? 0 : 1;
+        const flies = input.aloft ? fly : undefined;
+        const strode = ((cycle % 1) + 1) % 1;
+        const turns = turn ? wTurn : 0;
+        sayLoop(heard, 0, flies ?? idle, (time * MODEL_PLAY.idleRate + input.seed * 2.5) * 60, under && !flies ? 0 : carried * (1 - turns) * (1 - wWalk));
+        sayLoop(heard, 1, turn, (((turnCycle % 1) + 1) % 1) * (turn?.frames ?? 1), carried * turns * (1 - wWalk));
+        sayLoop(heard, 2, walk, strode * walk.frames, carried * wWalk * (1 - wRun));
+        sayLoop(heard, 3, run, strode * run.frames, carried * wWalk * wRun);
         doing.clip = playing?.clip ?? null;
         doing.frame = playing?.frame ?? 0;
         doing.strikes = input.kind === 'attack';

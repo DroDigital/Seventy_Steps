@@ -12,6 +12,7 @@ export interface Cast {
   from: number; // the frame of the move it goes off at...
   to: number; // ...and the one it is done by
   way: 1 | -1 | 0; // of a ray swept round: to its left (1), or to its right
+  leads?: string; // and the blow it runs straight into as it ends
 }
 
 const cast = (kind: CastKind, [from, to]: readonly [number, number], way: Cast['way'] = 0): Cast => ({ kind, from, to, way });
@@ -38,6 +39,10 @@ const known = new WeakMap<MoveDef, Cast | null>();
 /** What `def` is as a cast; null: it is none. */
 export function castOf(def: MoveDef): Cast | null {
   let is = known.get(def);
-  if (is === undefined) known.set(def, (is = read(def)));
+  if (is === undefined) {
+    is = read(def);
+    if (is && def.then) is.leads = def.then;
+    known.set(def, is);
+  }
   return is;
 }

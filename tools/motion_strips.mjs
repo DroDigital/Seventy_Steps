@@ -12,6 +12,7 @@
  *   turn[:degrees a second]   it comes round on the spot
  *   dodge                     its step aside
  *   blow:<move>               a blow of its own; `blows` all it has, `casts` those that strike at nothing of themselves, `hits` the others
+ *   blow:<move>+              it and the one it goes over into (`then`): a breath drawn in, and let go
  *   act:<clip>[:seconds]      an act laid over it (`act:arrive`, `act:phase@1`); `acts`: all it has
  *   speak[:seconds]           it talks
  *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them

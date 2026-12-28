@@ -15,6 +15,11 @@ export interface MotionRig {
   legs?: readonly LegRig[]; // those that bear its weight
   limbs?: RegExp; // and those that are neither: tentacles, feelers, arms that reach; each is found by its parents
   base?: string; // what one with no legs creeps on: it comes round to the way it goes as feet do (a serpent's coil)
+  /** Of a body whose hips are its chest as well (a thorax, a floating sac): what hangs from them, from there to its end. They have what a chest is asked, and what the hips are is left to the end of these. */
+  hung?: readonly string[];
+  /** What is hung from the hips and yet stands beside the trunk, or on it: it goes with whatever of the trunk is at its own height, as that bends (a column's flames, that are all rooted at its foot). */
+  beside?: RegExp;
+  follows?: number; // seconds each bone of a trunk, or of what hangs, comes after the one before it, at a man's size (none: all at once): the foot of a column goes first and its top last
 }
 
 export interface ArmRig {
@@ -117,6 +122,24 @@ export interface MotionHover {
   far: number; // how far it wanders to each side, and to and fro (a share of the height)
   up: number; // and up and down
   every: number; // seconds, about, from one side to the other and back
+  lift?: number; // and how much higher it hangs than its clips have it, always (a share of the height)
+}
+
+/** What goes over the ground in the air, and stands on it between whiles: it is borne up as it goes and as it comes round, and let down as it means to stand (render/models/life/borne.ts). */
+export interface MotionBorne {
+  high: number; // how far it is borne up as it goes (a share of the height)
+  low?: number; // and as it stands, of one that never comes down to the ground (none: it stands on its `toes`)
+  clear?: number; // nothing of its trunk is ever nearer the ground than this, however it leans (a share of the height; none: its toes see to that)
+  toes?: RegExp; // the bones of what it stands on: each stays where it was set down, and is let go, hangs and is set down again by itself (render/models/life/toes.ts)
+  stays?: RegExp; // what hangs from its hips and stands on the ground about it, upright however it leans or rises: the gusts its wind drives round it
+}
+
+/** The skin near the ground hangs on the toe it is nearest to, and less and less the higher it is up the body: a toe can be lifted, or left behind (render/models/skinToes.ts). */
+export interface SkinToes {
+  bones: RegExp; // the toes, in a ring about the middle
+  under: number; // below this it is all the toe's own (a share of the height)...
+  over: number; // ...and above this none of it
+  round?: number; // degrees round the ring from a toe's bone to the middle of the skin it carries (0)
 }
 
 /** The body behind a blow: gathered before it and carried through after, never in it. */
@@ -162,6 +185,7 @@ export interface MotionCasts {
   step?: number; // how far a foot goes out into a throw, or down in a stamp, against a man's (1; 0: its feet stay)
   poses?: Readonly<Partial<Record<CastKind, readonly MotionPose[] | null>>>; // its own for a kind of them; null: its body has no part in those
   blows?: Readonly<Record<string, readonly MotionPose[] | null>>; // and for one blow of its own, by the clip's name
+  coils?: boolean; // one that runs straight into a blow of its own (`then`, data/moves.ts) ends as it is at 2, holds that, and lets go of it only as that blow strikes: what comes after 2 is left out
 }
 
 export interface MotionLean {
@@ -195,6 +219,8 @@ export interface MotionAdd {
   from: number; // the frames of the clip it is laid over: it is nought at both
   to: number;
   does: readonly MotionStroke[]; // the times of each are shares of that
+  /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
+  round?: boolean;
 }
 
 /** A thing that its clips key into a hand while its model hangs it from the breast or the ground (a book, a flute): it goes with the hand (render/models/life/held.ts). */
@@ -289,6 +315,8 @@ export interface Motion {
   casts?: MotionCasts | null; // null: its body has no part in any blow that strikes at nothing
   adds?: Readonly<Record<string, readonly MotionAdd[]>>; // by the clip's name (`speak`; `speak@1`: that phase's own)
   hover?: MotionHover | null;
+  borne?: MotionBorne | null;
+  darts?: boolean; // it hangs in the air, and has no legs to gather and spring aside from a blow with: it leans into its way at once, and is gone (render/models/life/dart.ts)
   slips?: number; // how much of itself it throws into a step aside from a blow (1; less: it is simply somewhere else)
   soft?: readonly MotionSoft[];
   waves?: readonly MotionWave[];
@@ -306,6 +334,7 @@ export interface Motion {
   lies?: RegExp;
   /** Where its model's skin hangs in part on bones it has nothing to do with, and is let go by them (render/models/skinStray.ts). */
   skin?: readonly SkinStray[];
+  toes?: SkinToes;
   /** Held still on purpose, and why: how much of what is laid on it as it stands is left (0: none). */
   still?: { share: number; why: string } | null;
   /** What is otherwise from a later phase of its fight on (counted from nought): one that has woken, one that has stopped. */
