@@ -329,6 +329,27 @@ describe('a body with no trunk', () => {
     const by = (v: readonly number[]): number => v.findIndex((x) => x > 0.5 * most);
     expect(by(tail) < 0 || by(tail) > by(body) + 2, `${by(body)} ${by(tail)}`).toBe(true); // (it was one piece)
   });
+
+  it('and looks aside with a head sunk in its breast, takes that some of the way round with it, and what hangs from it stays behind', () => {
+    const looks = (left: number): Drawn => {
+      const f = flier('haunter_of_the_dark');
+      const { height } = f.model;
+      return f.goes(140, 0, 0, 0, () => ({ quarry: { left: left * height, up: 0.6 * height, ahead: 2 * height } })).at(-1)!;
+    };
+    const f = flier('haunter_of_the_dark');
+    const [ahead, aside] = [looks(0), looks(2)];
+    const round = (name: string): number => {
+      const yaw = (d: Drawn): number => {
+        const [x, y, z, w] = d.q.slice(f.bone(name) * 4, f.bone(name) * 4 + 4) as unknown as [number, number, number, number];
+        return Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)) / DEG;
+      };
+      return yaw(aside) - yaw(ahead);
+    };
+    expect(round('hood')).toBeGreaterThan(30);
+    expect(round('mass')).toBeGreaterThan(5); // (its eye went round in a bulk that knew nothing of it)
+    expect(round('mass')).toBeLessThan(0.4 * round('hood'));
+    expect(Math.abs(round('skirt'))).toBeLessThan(0.5 * round('mass'));
+  });
 });
 
 describe('strokes laid over loops', () => {

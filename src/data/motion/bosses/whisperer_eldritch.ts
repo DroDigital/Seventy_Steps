@@ -47,7 +47,7 @@ export const MOTION: Motion = {
   ...HANGING,
   rig: { hips: 'thorax', trunk: [], hung: ['abd1', 'abd2', 'abd3', 'abd4'], head: 'head', limbs: /^(leg[ABC][LR]\d|nip[ABC][LR]|abd\d)$/, follows: 0.05 },
   hover: { far: 0.017, up: 0.024, every: 3.2 },
-  gaze: { chest: 0, yaw: 26, up: 22, down: 26, hz: 2.2 }, // (it has no face to turn on you: further than this the rings of its head part from those of its neck)
+  gaze: { chest: 0.3, yaw: 32, up: 22, down: 26, hz: 2.2 }, // (it has no face to turn on you: further than this the rings of its head part from those of its neck)
   lean: { start: 0.75, pace: 17, most: 21 },
   waves: [
     { bones: ABDOMEN, deg: 4, every: 3.4, late: 0.17, deeper: 1.15 },

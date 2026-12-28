@@ -94,6 +94,6 @@ export function layGaze(p: Posture, rig: Rig, spec: MotionGaze, look: Look, stan
   }
   const [down, round] = laid;
   const { chest } = spec;
-  add(p.chest, down * chest * 0.6, round * chest, 0);
+  add(rig.trunk.length || rig.hung ? p.chest : p.hips, down * chest * 0.6, round * chest, 0); // (one that has no chest over its hips turns all of itself a little)
   add(p.head, down, round, -0.12 * round); // (a head turned is a little tilted)
 }

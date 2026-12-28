@@ -53,7 +53,7 @@ export const MOTION: Motion = {
   rig: { hips: 'mass', trunk: [], hung: ['skirt'], head: 'hood', follows: 0.09 },
   lean: { start: 0.7, pace: 12, most: 18 },
   hover: { far: 0.022, up: 0.034, every: 4.2 },
-  gaze: { chest: 0, yaw: 44, up: 20, down: 22, hz: 1.2 }, // (looking further down than this the eye goes under the lumps below it)
+  gaze: { chest: 0.22, yaw: 44, up: 20, down: 22, hz: 1.2 }, // (looking further down than this the eye goes under the lumps below it)
   waves: [
     { bones: FINGERS, deg: 5, every: 2.7, late: 0.2 },
     { bones: /^wing[LR][12]$/, deg: 3.4, every: 3.9, late: 0.15 },
