@@ -21,7 +21,7 @@ The demo's realms are the university, Arkham and the Blasted Heath. Their border
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (130 of them: world 70, creatures 48, render 4, story 3, ui 3, assets 2). A rule
+   name. The rules are in `tools/demo/rules/` (133 of them: world 70, creatures 51, render 4, story 3, ui 3, assets 2). A rule
    names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule.
