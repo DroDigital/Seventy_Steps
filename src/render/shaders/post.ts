@@ -8,7 +8,6 @@
  */
 
 import { FOG_GLSL } from './fog';
-import { LEAF_MARK } from './foliage';
 import { LIGHTING_GLSL } from './lighting';
 import { BURNING, STONE_GAZE_GLSL } from './stoneGaze';
 import { VIEW_SPACE_GLSL } from './viewSpace';
@@ -232,7 +231,7 @@ void main() {
   vec2 ghostAt = vec2(0.0045 + 0.0035 * sin(uTime * 0.31), 0.0012 * sin(uTime * 0.23 + 1.0)) * (0.55 + 0.9 * edge);
 
   vec4 centre = texture(tScene, uv);
-  if (centre.a > 1.1 && centre.a < 1.5) centre.a = 1.0; // (a leaf or a blade: here it is a surface like another, and a dry one. Rain or haze drawn over it leaves its mark between the two, which with ${LEAF_MARK.toFixed(2)} taken off again would read as a wet floor or a person)
+  if (centre.a > 1.1 && centre.a < 1.5) centre.a = 1.0; // (a leaf or a blade, LEAF_MARK in foliage.ts: here it is a surface like another, and a dry one. Rain or haze drawn over it leaves its mark somewhere between the two, so with the leaf's share taken off again it would read as a wet floor or a person)
   if (centre.a < 0.5) {
     gl_FragColor = vec4(pow(plunge(toneMap(centre.rgb), uv), vec3(uGamma)), 1.0); // outside the palette: no grade, no quantising
     return;

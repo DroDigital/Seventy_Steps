@@ -42,10 +42,21 @@ describe('the picture\'s finer light (round 113)', () => {
     expect(1 - 0.08).toBeGreaterThan(0.9); // never read as a person (below 0.9) or the Colour (below 0.5)
     expect(1 - 0.08 + LEAF_MARK).toBeGreaterThan(1.1); // and a leaf, wet or dry, as nothing but a leaf: neither the stone it grows on nor a flame (over 1.5)
     expect(1 + LEAF_MARK).toBeLessThan(1.5);
-    expect(POST_FRAG).toContain(`if (centre.a > 1.1 && centre.a < 1.5) centre.a -= ${LEAF_MARK.toFixed(2)};`); // (the post pass knows it as the surface it is)
     expect(POST_FRAG).toContain('bool wet = !person && !burning && centre.a < 0.995'); // (`burning`: Ghatanothoa's lava, marked close beside it, shaders/stoneGaze.ts)
     expect(POST_FRAG).toContain('wetReflect(p, contactNormal(uv, p), (1.0 - centre.a) / 0.08');
     expect(LIGHTING.sheenMirror.strength).toBeLessThan(1);
+  });
+
+  it('takes a leaf for a dry surface in the last pass, whatever rain or haze is drawn over it', () => {
+    const [, over, under, as] = /if \(centre\.a > ([\d.]+) && centre\.a < ([\d.]+)\) centre\.a = ([\d.]+);/.exec(POST_FRAG)!.map(Number) as [number, number, number, number];
+    for (const leaf of [1 - 0.08 + LEAF_MARK, 1 + LEAF_MARK]) { // wet, dry
+      for (let veil = 0; veil <= 1; veil += 0.05) {
+        const mark = veil + leaf * (1 - veil); // (what is blended over a pixel leaves its own share there, and the rest of the mark that was under it)
+        const read = mark > over && mark < under ? as : mark;
+        expect(read, `a leaf of ${leaf.toFixed(2)} under a veil of ${veil.toFixed(2)}`).toBeGreaterThanOrEqual(0.995); // (under it a wet floor, that mirrors the lamps; under 0.9 a person)
+        expect(read).toBeLessThan(1.5); // (over it a flame)
+      }
+    }
   });
 
   it('reads the far moon map where the near one gives out', () => {
