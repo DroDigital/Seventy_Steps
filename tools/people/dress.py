@@ -6,7 +6,8 @@ well"; docs/FIGURE_MODELS.md):
 
 It takes the body bake.py wrote (public/people, or `--from`) and leaves its shape, its bones and its weights as they are. The generated body is laid into the
 same rest pose by the same fit (fit.py), and the shipped mesh is cut along the edges of its unwrap and worn on it, as the creatures are (tools/creatures/
-wear.py says how). The picture goes to public/people/textures, untouched; the small page the file keeps is worn till it is in.
+wear.py says how). The picture goes to public/people/textures, untouched but for the two that mend.py
+mends; the small page the file keeps is worn till it is in.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ import wear_sheet  # noqa: E402
 import wear_source  # noqa: E402
 from bake import CAST, yoke  # noqa: E402
 from fit import Fit  # noqa: E402
+from mend import mended  # noqa: E402
 from source import BUILD, Source  # noqa: E402
 
 PEOPLE = HERE.parents[1] / 'public' / 'people'
@@ -46,7 +48,7 @@ def picture(name, source):
         raise SystemExit(f'{name}: tools/people/build/{source}.glb is not the download sources.json names')
     body = Source(path)
     kept = BUILD / f'{name}.jpg'
-    kept.write_bytes(body.picture)
+    kept.write_bytes(mended(name, body.P, body.T, body.UV, body.tex, body.picture))
     wear_sheet.ELSEWHERE[name] = str(kept)
     return body
 

@@ -48,7 +48,7 @@ export const UNDER_COAT_PLACE = /* glsl */ `
 `;
 
 /** How many steps of each colour the table has that says what a figure's colours become (render/figureSheet.ts `tintTable`). */
-export const TINT_SIDE = 32;
+export const TINT_SIDE = 64;
 
 /** What a colour becomes on the companion or the tall man, who wear the investigator's body in other colours: read between the table's steps in all three. */
 export const FIGURE_TINT_GLSL = /* glsl */ `

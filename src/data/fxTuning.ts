@@ -206,6 +206,7 @@ export const PLAYER_LIGHT = {
   gloss: 0.62, // how strong it is on what is wholly glossy (it goes by the gloss squared)
   metal: [0.72, 0.92] as const, // the gloss from which a highlight takes the colour of what it lies on, and where it is all of that colour: brass glints gold, wet leather white
   glint: 0.4, // his own lantern's share of a highlight on him: it is never out of reach
+  lift: [1.5, 0.55] as const, // 2026-12-28: his coat is the dark oiled one of his generator's own picture, and the camera is behind it all night: how much more of the light what is all but black takes, and the brightness from which a colour takes no more than its due
   plain: [0.5, 0.62] as const, // the gloss from which a thing he carries shows nothing of its part's drawn pattern (wood's grain, cloth's patches): lacquer, horn and metal are plain
 };
 

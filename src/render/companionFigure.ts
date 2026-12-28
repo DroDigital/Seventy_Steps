@@ -14,9 +14,9 @@ import { BASE, mixRgb, type Rgb } from './palette';
 
 const CLOTH: Rgb = mixRgb(BASE.seaGrey, BASE.bone, 0.5);
 const SHARE = 0.72; // how far the darkest of the coat is taken toward the cloth (less the lighter a colour already is)
-const FOLDS = [0.46, 2.1] as const; // how light the cloth is where the coat was black, and how much lighter for the coat's own light
-const OWN = [0.2, 0.42] as const; // from how much colour a thing begins to keep it, and keeps the whole (the coat has 0.04, the hat 0.29, the trousers 0.35, skin and leather 0.45 and more)
-const DARK = 0.08; // under about so much light a colour tells nothing: what is all but black is the coat's, whatever speck of brown is in it
+const FOLDS = [0.3, 3.1] as const; // how light the cloth is where the coat was black, and how much lighter for the coat's own light: its wear must still be seen in the paler cloth
+const OWN = [0.17, 0.27] as const; // from how much colour a thing begins to keep it, and keeps the whole (the coat has 0.07, the hat 0.06, the trousers 0.12, the boots 0.28, skin and leather 0.30 and more)
+const DARK = 0.12; // under about so much light a colour tells nothing: what is all but black is the coat's, whatever speck of brown is in it
 
 /** One vertex colour of the investigator's turned to the companion's. */
 export function companionTint(c: Rgb): Rgb {

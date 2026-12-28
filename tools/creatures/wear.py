@@ -184,10 +184,11 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
     they are at hand with more to them than the file keeps. `was`: the file also says where each vertex lay on the page it was painted on."""
     sources = body.laid.sources
     lods = lods or [level(meta, blob, k, shift) for k in range(len(meta['lods']))]
-    fill, worn = FILLED / FULL / body.laid.finest, []
+    box = [v - shift[i % 3] for i, v in enumerate(meta['box'])]
+    fill, worn, own = FILLED / FULL / body.laid.finest, [], {s.sheet: original(s.sheet) for s in sources}
     for lod, pixel, passes in zip(lods, pixels, PASSES):
-        tex = {s.sheet: seen_as(original(s.sheet), pixel * s.per * FULL) for s in sources}
-        worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], max(fill, LEAST * pixel), passes, pixel, [k for k, s in enumerate(sources) if s.sheet in body.anew]))
+        tex = {s.sheet: seen_as(own[s.sheet], pixel * s.per * FULL) for s in sources}
+        worn.append(Worn(lod, body.laid, [tex[s.sheet] for s in sources], [own[s.sheet] for s in sources], max(fill, LEAST * pixel), passes, box, pixel, [k for k, s in enumerate(sources) if s.sheet in body.anew]))
 
     anew = Anew(name, body.laid, worn, pixels[0]) if any(w.apart.any() for w in worn) else None
     made = CodeMade(mod, sk, meta, lods, worn, skins) if mod and any((w.source < 0).any() for w in worn) else None
@@ -204,7 +205,6 @@ def fitted(name, meta, blob, body, skins, shift, mod=None, sk=None, pixels=PIXEL
         alight(mod, sk, meta, blob, lods, worn, places, sheet, skins, meta['height'])
     assert mod or not any((w.source < 0).any() for w in worn), f'{name}: some of it is none of its original\'s, and nothing is said to paint it'
 
-    box = [v - shift[i % 3] for i, v in enumerate(meta['box'])]
     levels = [w.vertices(sheet.uv(at), morphs_of(meta, blob, k), box, was) for k, (w, at) in enumerate(zip(worn, places))]
     whole = {s: sheet.composed(s) for s in skins}
     page = meta['pages'][0]['size']

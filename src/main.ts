@@ -64,6 +64,7 @@ import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
 import { createCreatureViews } from './render/creatureViews';
 import { loadCreatureModels, MODEL_LOAD } from './render/models/modelLoad';
+import { sheetsOf } from './render/models/modelSheet';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
@@ -232,8 +233,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     world?.ensureNear(p.x, p.z);
     reliefFinish(); // 2026-12-22: and the forms of what stands there, or its faces would be flat until theirs came
     graphicsStage('the world warming');
-    return pipeline.warm(scene, camera).then(nextFrame);
-  }); // before the veil lifts, once near chunks stand and the GPU has caught up
+    return pipeline.warm(scene, camera).then(() => sheetsOf(pipeline.renderer).behindVeil()).then(nextFrame);
+  }); // before the veil lifts, once near chunks stand, the GPU has caught up and whoever is in sight, the investigator first, wears the picture made for him
   const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);

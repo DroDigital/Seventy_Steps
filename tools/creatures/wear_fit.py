@@ -13,12 +13,16 @@ from scipy.sparse.csgraph import connected_components
 
 import s7m
 from wear_cut import Mesh, cut, welded
+from wear_seams import closed
 
 EVERY, HELD = 120, 16  # dots (wear_source.py, GRAIN) of a triangle to each place in it that is held against the original, and how many places at the most
 OFF = 0.1  # of white to black: a colour farther off than this, meaned over what a pixel of the game covers there, shows,
 SLIPS = 8.0, 1.25  # if it is from another island, or from so many dots away on its own, or pixels: a texture that has slid by less shows nothing amiss
 SHOWS = 40, 2.5  # and so many dots of it in one triangle, and pixels, have it cut finer,
 FINEST = 300, 10.0  # if it has this many
+SPECK = 4.0  # pixels: a triangle no larger, which the passes let be, is asked by itself whether it shows what lies there (a sliver at an island's rim, its corners
+BETTER = 0.6  # laid past the end of it), and is laid at the place its middle has, or drawn in toward it, if that brings it so much nearer
+WITHIN = np.random.default_rng(4).dirichlet(np.ones(3), 16)  # (where in a triangle it is asked)
 SOME = 300  # triangles of a shell by which it is told which original it was cut from
 
 
@@ -35,6 +39,15 @@ def seen_as(tex, wide=5.0):
 def colour(tex, uv):
     h, w = tex.shape[:2]
     return tex[np.clip(((1.0 - uv[:, 1]) * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]
+
+
+def _each(pictures, who, uv):
+    """The colours at `uv` (T, K, 2), each triangle's on the picture of the original it is of."""
+    out = np.zeros((*uv.shape[:2], 3), np.float32)
+    for k in np.unique(who):
+        here = who == k
+        out[here] = colour(pictures[k], uv[here].reshape(-1, 2)).reshape(-1, uv.shape[1], 3)
+    return out
 
 
 def shells(laid, lod):
@@ -88,11 +101,11 @@ def four(bi, bw, share):
 class Worn:
     """A level cut and placed, corner by corner: `tri` the shipped triangle each lies in, `share` its corners' shares of that one's, `pos`, `nrm`; `source`
     which original it wears (-1: none), `uv` where on it (v up), `old` where on the page it was built with. `off`: how far its colours are from the
-    originals', in the mean. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew`
+    originals', in the mean; `pictures` are those as they are compared (`seen_as`), `own` as they are. `pixel`: the metres a pixel of the game covers where the level is seen from the nearest. What is of the originals `anew`
     (their numbers) has a picture of its own (`apart`; wear_anew.py) and is left whole, but for what the cut of its neighbour took of it. `whose`: which
     original a triangle is asked of (-1: the nearest)."""
 
-    def __init__(self, lod, laid, pictures, least, passes, pixel=0.0, anew=()):
+    def __init__(self, lod, laid, pictures, own, least, passes, box, pixel=0.0, anew=()):
         self.lod, self.laid = lod, laid
         dot = pixel * laid.dots  # dots to a pixel
         self.slips, self.every = max(SLIPS[0], SLIPS[1] * dot), max(EVERY, dot ** 2)
@@ -120,14 +133,15 @@ class Worn:
                 first = int(mesh.whole.sum())
                 stays, number = mesh.whole[of], np.cumsum(mesh.whole) - 1
                 kept, seen = [number[v[stays]] if v is of else v[stays] for v in kept], seen[stays]
-            tri, source = theirs[tri], seen.source
-        self.tri = np.concatenate([tri, ours])
-        self.share = np.concatenate([share, np.tile(np.eye(3), (len(ours), 1, 1))])
-        self.source = np.concatenate([source, left[ours]])
+            tri = theirs[tri]
+            self._specks(pictures, own, seen, *self._at(tri, share), uv, np.flatnonzero(large < SPECK * dot ** 2), mesh.of[mesh.F[of, 0]])
+            source = seen.source
+        tri, share = np.concatenate([tri, ours]), np.concatenate([share, np.tile(np.eye(3), (len(ours), 1, 1))])
+        source, uv = np.concatenate([source, left[ours]]), np.concatenate([uv, np.zeros((len(ours), 3, 2))])
+        self.pos, (self.tri, self.source, self.share, self.uv) = closed(self._at(tri, share)[0], box, [tri, source, share, uv])
+        self.nrm = self._at(self.tri, self.share)[1]
         self.apart = np.isin(self.source, anew) & (self.source >= 0)
         self.whose = whose[self.tri]
-        self.uv = np.concatenate([uv, np.zeros((len(ours), 3, 2))])
-        self.pos, self.nrm = self._at(self.tri, self.share)
         self.old = np.einsum('tcv,tvd->tcd', self.share, lod['uv'][lod['tris'][self.tri]])
 
     def _left(self, whose, anew):
@@ -162,6 +176,27 @@ class Worn:
         slid = np.linalg.norm(there.uv - mine, axis=1) / on.per[t] * self.laid.dots
         shows = (d > OFF) & ((there.island != on.island[t]) | (slid > self.slips))
         return np.bincount(t, d, minlength=len(pos)) / n, large, np.bincount(t, shows, minlength=len(pos)) / n * large
+
+    def _specks(self, pictures, own, on, pos, nrm, uv, few, whose):
+        """Of the `few` small triangles, those that show something else than what lies at their middle are laid there anew: `uv` and `on` are changed."""
+        shown = lambda who, at: _each(own, who, np.einsum('kc,tcd->tkd', WITHIN, at)).mean(1) / 255  # noqa: E731
+        few = few[on.source[few] >= 0]
+        there = self.laid.look(pos[few].mean(1), _unit(nrm[few].mean(1)), whose[few])
+        few, there = few[there.source >= 0], there[there.source >= 0]
+        asked = _each(pictures, there.source, there.uv[:, None])[:, 0]
+        off = np.abs(shown(on.source[few], uv[few]) - asked).mean(1)
+        amiss = off > OFF
+        few, there, asked, off = few[amiss], there[amiss], asked[amiss], off[amiss]
+        if not len(few):
+            return
+        laid, mid = self.laid.places(there, pos[few], nrm[few]), there.uv[:, None]
+        ways = np.stack([mid + t * (laid - mid) for t in (1.0, 0.5, 0.2)])
+        offs = np.stack([np.abs(shown(there.source, at) - asked).mean(1) for at in ways])
+        best = offs.argmin(0)
+        better = np.flatnonzero(offs.min(0) < BETTER * off)
+        uv[few[better]] = ways[best[better], better]
+        for k in ('source', 'island', 'uv', 'map', 'per', 'far'):
+            getattr(on, k)[few[better]] = getattr(there, k)[better]
 
     def vertices(self, uv, morphs, box, was=False):
         """The level as arrays to write, one vertex to every corner that differs in anything the file keeps, in the order the triangles first name them; and

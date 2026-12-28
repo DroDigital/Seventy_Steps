@@ -161,7 +161,7 @@ const FRAMES: Readonly<Record<'whole' | 'bust', readonly [low: number, high: num
 const people = new Map<string, { f: Figure; x: Exhibit; weapon: string }>();
 const LANTERN = new THREE.Vector3();
 /** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
-const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
+const TONE: Readonly<Record<Who, number>> = { investigator: 0.12, companion: 0.25 };
 
 /** The mean brightness of the page a body is painted from, by the area of its faces, as it is shown; undefined where the page cannot be read. */
 function paintedIn(skin: FigureSkin | undefined): number | undefined {

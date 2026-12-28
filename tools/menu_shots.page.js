@@ -5,6 +5,7 @@ import { setLocale, story, t } from '/src/core/i18n.ts';
 import { deviceInUse, useDevice } from '/src/core/device.ts';
 import { createShell } from '/src/ui/shell.ts';
 import { createWorldGame } from '/src/systems/game.ts';
+import { SHEETS } from '/src/render/models/modelSheet.ts';
 import { saveGame, snapshot, slotKey } from '/src/systems/save.ts';
 import { signPlace } from '/src/systems/checkpoints.ts';
 import { grant } from '/src/systems/relics.ts';
@@ -45,7 +46,7 @@ import { showTitle } from '/src/ui/titleScreen.ts';
 import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
 import { BODIES, menuOpen } from '/src/ui/menuKit.ts';
-import { paint } from '/src/render/showcase.ts';
+import { dressed, paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
 import { loadFigureModels } from '/src/render/figureModels.ts';
@@ -171,7 +172,7 @@ export async function startLab() {
     sheet.dataset.labStays = '';
     sheet.style.cssText = 'position:fixed;inset:0;z-index:99;background:#0b0a0f;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font:11px sans-serif;color:#cfc7b8;overflow:auto';
     document.body.append(sheet);
-    const one = (label, draw, w, h) => {
+    const one = async (label, draw, w, h) => {
       const cell = document.createElement('div');
       cell.textContent = label;
       const c = document.createElement('canvas');
@@ -180,11 +181,15 @@ export async function startLab() {
       cell.append(c);
       sheet.append(cell);
       draw(c.getContext('2d'));
+      const whole = dressed(); // (a person whose own picture is not in yet is drawn again in it: models/modelSheet.ts)
+      if (!whole) return;
+      await whole;
+      draw(c.getContext('2d'));
     };
-    for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
-    for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
+    for (const who of ['investigator', 'companion']) { const p = standing(who, 'axe'); await one(who, (c) => paint(c, p.x, 80, 160, 0, 1, p.lit), 80, 160); const b = standing(who, 'cane', 'bust'); await one(who, (c) => paint(c, b.x, 100, 160, 0.2, 1, b.lit), 100, 160); }
+    for (const n of NPCS) { const [f, b] = [person(n.id, 'face'), person(n.id)]; await one(n.id, (c) => paint(c, f, 60, 60, 0, 1), 60, 60); await one(`${n.id} bust`, (c) => paint(c, b, 60, 90, 0, 1), 60, 90); }
     if (!turns.length) return;
-    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', ...CURIO_IDS]) for (const t of turns) one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
+    for (const id of ['cane', 'axe', 'razor', 'rapier', 'cutlass', 'gun', 'laudanum', 'reagent', 'vial', 'rounds', 'oil', ...CURIO_IDS]) for (const t of turns) await one(id, (c) => paint(c, showpiece(id), 78, 78, t, 1), 78, 78);
     await wait(300);
   };
   const rested = (sign = 'innsmouth_square') => { g.events.emit('Rested', { sign, name: signPlace(sign).name }); return wait(700); };
@@ -199,5 +204,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { undressed: () => SHEETS.making > 0, bodies: BODIES, story, t, developer, plate, curios, chart, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

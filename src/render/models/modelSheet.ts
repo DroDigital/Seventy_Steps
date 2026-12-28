@@ -16,7 +16,8 @@ export interface Room { texels: number; rest: number; atOnce: number }
 export const SHEETS = {
   game: { texels: 32 * 2048 * 2048, rest: 30, atOnce: Infinity } as Room,
   menus: { texels: 6 * 2048 * 2048, rest: 1, atOnce: 2 } as Room, // (one creature or person on a page, and a list of faces drawn one after another)
-  share: 2048 * 512, // texels handed to the graphics card a frame
+  share: 2048 * 512, // texels handed to the graphics card a frame, while there is a game to be seen
+  patience: 6, // the seconds a loading waits for them at the most
   anisotropy: 4, // how much finer a face turned from the eye is read along its length
   making: 0, // the sheets begun and not yet whole (tools/creature_shots.mjs waits for them)
 };
@@ -36,7 +37,9 @@ export function sheetSkin(sheet: ModelSheet, skins: readonly string[], skin: str
 
 interface Copy { from: THREE.Texture; region: THREE.Box2; to: THREE.Vector2; last?: ImageBitmap }
 interface Kept {
-  target: THREE.WebGLRenderTarget;
+  target: THREE.WebGLRenderTarget | null; // (made as the first of it is handed over)
+  name: string;
+  size: readonly [number, number];
   texels: number;
   worn: number;
   copies: Copy[];
@@ -91,6 +94,7 @@ export class SheetStore {
   private readonly kept = new Map<string, Kept>();
   private readonly settling: (() => void)[] = [];
   private going = false;
+  private veiled = 0; // how many wait for them behind a veil
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly room: Room) {
     renderer.domElement.addEventListener('webglcontextrestored', () => this.forget()); // (what was on the card is gone: they are made again as they are asked for)
@@ -102,7 +106,7 @@ export class SheetStore {
     let k = this.kept.get(key);
     if (!k && this.begun < this.room.atOnce) this.kept.set(key, (k = this.begin(model, skin)));
     if (k) k.worn = performance.now();
-    if (k?.stands === 'whole') return k.target.texture;
+    if (k?.stands === 'whole') return k.target!.texture;
     if (k?.stands !== 'none') this.lacking = true;
     return null;
   }
@@ -112,22 +116,22 @@ export class SheetStore {
     return this.begun ? new Promise((done) => this.settling.push(done)) : Promise.resolve();
   }
 
+  /** The same behind a veil, which waits for no more than SHEETS.patience: with no frame to keep smooth, what has been read is handed over at once. */
+  async behindVeil(): Promise<void> {
+    this.veiled++;
+    await Promise.race([this.settled(), new Promise((done) => setTimeout(done, SHEETS.patience * 1000))]);
+    this.veiled--;
+  }
+
   private get begun(): number {
     let n = 0;
     for (const k of this.kept.values()) if (k.stands === 'fetched' || k.stands === 'handed') n++;
     return n;
   }
 
+  /** A sheet asked for: its pictures are sent for. The graphics card is not touched here, for a body may ask in the midst of being drawn: `hand` does that, between two frames. */
   private begin(model: CreatureModel, skin: string): Kept {
     const sheet = model.sheet!;
-    const [w, h] = sheet.size;
-    this.clear(w * h);
-    const target = new THREE.WebGLRenderTarget(w, h, {
-      magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, depthBuffer: false,
-      anisotropy: Math.min(SHEETS.anisotropy, this.renderer.capabilities.getMaxAnisotropy()),
-    });
-    target.texture.name = `${keyOf(model, skin)}:sheet`;
-    this.renderer.initRenderTarget(target); // (its room, and its smaller copies'; its texels come by `hand`)
     const lit = glowMap(sheet, skin);
     const glow = lit && new THREE.DataTexture(lit.data, ...lit.size, THREE.RedFormat, THREE.UnsignedByteType);
     if (glow) {
@@ -135,7 +139,7 @@ export class SheetStore {
       glow.unpackAlignment = 1;
       glow.needsUpdate = true;
     }
-    const kept: Kept = { target, texels: w * h, worn: 0, copies: [], glow, stands: 'fetched' };
+    const kept: Kept = { target: null, name: keyOf(model, skin), size: sheet.size, texels: sheet.size[0] * sheet.size[1], worn: 0, copies: [], glow, stands: 'fetched' };
     SHEETS.making++;
     const pieces = inSkin(sheet.pieces, skin);
     Promise.all(pieces.map((p) => pictureOf(sheet.from, p.texture, p.size))).then((images) => {
@@ -156,7 +160,6 @@ export class SheetStore {
       this.going = true;
       requestAnimationFrame(this.hand);
     }).catch((error) => {
-      target.dispose();
       glow?.dispose();
       kept.texels = 0;
       this.done(kept, 'none');
@@ -165,23 +168,39 @@ export class SheetStore {
     return kept;
   }
 
+  /** The room of a sheet on the graphics card, and its smaller copies'. */
+  private made({ name, size }: Kept): THREE.WebGLRenderTarget {
+    const target = new THREE.WebGLRenderTarget(size[0], size[1], {
+      magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, depthBuffer: false,
+      anisotropy: Math.min(SHEETS.anisotropy, this.renderer.capabilities.getMaxAnisotropy()),
+    });
+    target.texture.name = `${name}:sheet`;
+    this.renderer.initRenderTarget(target);
+    return target;
+  }
+
   /** A frame's share of what is waiting handed over, and so each frame till nothing waits. */
   private readonly hand = (): void => {
-    let left = SHEETS.share;
+    const { renderer } = this;
+    const [was, face, level] = [renderer.getRenderTarget(), renderer.getActiveCubeFace(), renderer.getActiveMipmapLevel()];
+    let left = this.veiled ? Infinity : SHEETS.share;
     for (const k of this.kept.values()) {
       if (k.stands !== 'handed') continue;
+      if (!k.target) this.clear();
+      const target = (k.target ??= this.made(k));
       while (left > 0 && k.copies.length) {
         const c = k.copies.shift()!;
-        k.target.texture.generateMipmaps = k.copies.length === 0; // (the smaller copies are made once, of the whole)
-        this.renderer.copyTextureToTexture(c.from, k.target.texture, c.region, c.to);
+        target.texture.generateMipmaps = k.copies.length === 0; // (the smaller copies are made once, of the whole)
+        renderer.copyTextureToTexture(c.from, target.texture, c.region, c.to);
         left -= (c.region.max.x - c.region.min.x) * (c.region.max.y - c.region.min.y);
         c.last?.close();
       }
       if (k.copies.length) break;
-      if (k.glow) this.light(k.target, k.glow);
+      if (k.glow) this.light(target, k.glow);
       k.glow = null;
       this.done(k, 'whole');
     }
+    renderer.setRenderTarget(was, face, level); // (a new target leaves none bound)
     this.going = [...this.kept.values()].some((k) => k.stands === 'handed');
     if (this.going) requestAnimationFrame(this.hand);
   };
@@ -195,24 +214,23 @@ export class SheetStore {
   /** What of the sheet is lit of itself, laid into its alpha. */
   private light(target: THREE.WebGLRenderTarget, glow: THREE.DataTexture): void {
     const { renderer } = this;
-    const [was, face, level, clears] = [renderer.getRenderTarget(), renderer.getActiveCubeFace(), renderer.getActiveMipmapLevel(), renderer.autoClear];
+    const clears = renderer.autoClear;
     glowPass.material.uniforms.uGlow.value = glow;
     renderer.autoClear = false;
     renderer.setRenderTarget(target);
     renderer.render(glowPass.scene, glowPass.camera);
-    renderer.setRenderTarget(was, face, level);
     renderer.autoClear = clears;
     glow.dispose();
   }
 
   private drop(key: string, k: Kept): void {
-    k.target.dispose();
+    k.target?.dispose();
     this.kept.delete(key);
   }
 
-  /** Room made for so many texels more: what was worn longest ago goes first, and nothing worn lately. */
-  private clear(texels: number): void {
-    let held = texels;
+  /** Room made for what is begun: what was worn longest ago goes first, and nothing worn lately. */
+  private clear(): void {
+    let held = 0;
     for (const k of this.kept.values()) held += k.texels;
     const now = performance.now();
     for (const [key, k] of [...this.kept].sort((a, b) => a[1].worn - b[1].worn)) {

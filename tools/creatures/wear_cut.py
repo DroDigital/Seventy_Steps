@@ -33,12 +33,11 @@ class Mesh:
 
     def __init__(self, pos, nrm, tris, whose):
         first, of = welded(pos)
-        self.W, self.N = np.asarray(pos, float)[first], np.zeros((len(first), 3))
-        np.add.at(self.N, of, nrm)
-        self.N = _unit(self.N)
-        self.F, self.tri, self.share = of[tris], np.arange(len(tris)), np.tile(np.eye(3), (len(tris), 1, 1))
-        self.of = np.full(len(first), -1)
-        self.of[self.F] = np.asarray(whose)[:, None]
+        N = np.zeros((len(first), 3))
+        np.add.at(N, of, nrm)
+        both, corner = np.unique(np.stack([of[tris].reshape(-1), np.repeat(whose, 3)], 1), axis=0, return_inverse=True)  # (a point between two originals is one for each)
+        self.W, self.N, self.of = np.asarray(pos, float)[first][both[:, 0]], _unit(N)[both[:, 0]], both[:, 1]
+        self.F, self.tri, self.share = corner.reshape(-1, 3), np.arange(len(tris)), np.tile(np.eye(3), (len(tris), 1, 1))
 
     def finer(self, marked):
         """The triangles `marked` made four each, and their neighbours cut to match."""

@@ -57,6 +57,10 @@ varying vec3 vFormY;
 attribute float aSplat; // how glossy a face of what he carries is
 varying float vGloss;
 #endif
+#ifdef FORM_APART
+attribute vec2 aFormUv; // where that page has a point, if its colours lie elsewhere (shaders/playerShade.ts)
+varying vec2 vFormUv;
+#endif
 #ifdef UNDER_COAT
 attribute float aUnder; // what his coat lies over
 #endif
@@ -78,6 +82,9 @@ void main() {
 #ifdef FIGURE_FORM
   vFormX = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(1.0, 0.0, 0.0));
   vFormY = mat3(modelMatrix) * skinTurn(skinnedTurn, vec3(0.0, 1.0, 0.0));
+#endif
+#ifdef FORM_APART
+  vFormUv = aFormUv;
 #endif
 #ifdef FIGURE_LIT
   vGloss = aSplat;
@@ -113,6 +120,11 @@ varying vec3 vFormX;
 varying vec3 vFormY;
 uniform sampler2D uForm; // which way a texel looks, its folds and seams with it (rgb), and its gloss (a)
 #endif
+#ifdef FORM_APART
+varying vec2 vFormUv;
+#else
+#define vFormUv vUv
+#endif
 #ifdef FIGURE_LIT
 varying float vGloss;
 #endif
@@ -133,7 +145,7 @@ ${PLAYER_EYES_FRAG}
 #endif
   vec3 gloss = uGloss;
 #ifdef FIGURE_FORM
-  vec4 form = texture2D(uForm, vUv);
+  vec4 form = texture2D(uForm, vFormUv);
   vec3 way = form.xyz * 2.0 - 1.0;
   vec3 fx = normalize(vFormX), fy = normalize(vFormY);
   n = normalize(fx * way.x + fy * way.y + cross(fx, fy) * way.z);
@@ -216,7 +228,7 @@ export function onShow(root: THREE.Object3D, paint = 1): void {
       (m.uniforms.uUvScale.value as THREE.Vector2).copy(u.uUvScale.value as THREE.Vector2);
       m.uniforms.uPaint.value = paint;
       for (const name of ['uBones', 'uEyes', 'uBlink', 'uGaze']) if (u[name]) m.uniforms[name] = u[name];
-      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT', 'FIGURE_TINT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
+      for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FORM_APART', 'FIGURE_LIT', 'UNDER_COAT', 'FIGURE_TINT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
       if (m.defines.FIGURE_FORM !== undefined) m.uniforms.uForm = u.uMap2; // (his page of forms comes where the ground has its road's texture)
       if (m.defines.FIGURE_TINT !== undefined) m.uniforms.uTint = u.uMap3; // (and what his colours become where it has its patches')
       made.set(was, m);

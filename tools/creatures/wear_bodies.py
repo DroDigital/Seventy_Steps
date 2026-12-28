@@ -71,6 +71,7 @@ TABLE = {
 ANEW = {
     'azathoth': ('azathoth_dome', 'azathoth_mouth', 'azathoth_rope'),
     'bokrug': ('bokrug_fin', 'bokrug_weed'),
+    'colossus_pyramids': ('colossus_feeder', 'colossus_source2'),
     'dunwich_horror': ('dunwich_face', 'dunwich_leg', 'dunwich_rope', 'dunwich_trunk2'),
     'ghatanothoa': ('ghatanothoa_root', 'ghatanothoa_trunk'),
     'gug': ('gug_arm', 'gug_head'),
