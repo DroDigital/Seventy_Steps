@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS } from '../src/data/deathLines';
 import { REGIONS } from '../src/data/regions';
 import { ATTACK_IDS } from '../src/data/schema';
+import { SANITY } from '../src/data/tuning';
 import { deathLine, registerDeathNotes, tipOf } from '../src/systems/deathNotes';
 import { createWorldGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
@@ -11,6 +12,13 @@ import { cried, setSanity } from '../src/systems/sanity';
 import { layMark, strikeSystem } from '../src/systems/strikes';
 import type { Game } from '../src/systems/components';
 import { place, scriptedGame } from './helpers';
+
+/** The line under a fall that comes now, and the rise after it. */
+function fallsAndRises(g: Game): string {
+  const line = deathLine(g);
+  g.events.emit('Respawned', { entity: g.player.id });
+  return line;
+}
 
 describe('what the last blow teaches (round 26)', () => {
   it('has a line for every blow, short, and a fragment for every realm', () => {
@@ -28,8 +36,8 @@ describe('what the last blow teaches (round 26)', () => {
     expect(deathLine(g)).toBe(TIPS.slam);
     g.events.emit('Respawned', { entity: g.player.id });
     g.overworld!.region = 'innsmouth';
-    const a = deathLine(g);
-    const b = deathLine(g);
+    const a = fallsAndRises(g);
+    const b = fallsAndRises(g);
     expect([...FRAGMENTS.innsmouth, ...GENERIC]).toContain(a);
     expect(b).not.toBe(a);
   });
@@ -58,13 +66,6 @@ describe('what the last blow teaches (round 26)', () => {
     expect(EDGES).not.toContain(deathLine(g));
   });
 });
-
-/** The line under a fall that comes now, and the rise after it. */
-function fallsAndRises(g: Game): string {
-  const line = deathLine(g);
-  g.events.emit('Respawned', { entity: g.player.id });
-  return line;
-}
 
 describe('which blow it was (2026-12-29)', () => {
   const met = () => {
@@ -134,6 +135,37 @@ describe('which blow it was (2026-12-29)', () => {
     expect(struck(20)).toBe(TIPS.roar); // ...then, the same blow again, what took the most of the mind before it
     expect(struck(20)).toBe(TIPS.slam); // ...and the blow again
     expect(struck(60)).toBe(TIPS.slam); // a mind that had held is not spoken of
+  });
+
+  it('a cry that took next to nothing is not what broke a mind', () => {
+    const { g } = met();
+    cried(g, 'roar', SANITY.cryLeast / 2);
+    setSanity(g, 10);
+    expect(GENERIC).toContain(fallsAndRises(g));
+    cried(g, 'roar', SANITY.cryLeast / 2);
+    cried(g, 'roar', SANITY.cryLeast / 2);
+    setSanity(g, 10);
+    expect(deathLine(g)).toBe(TIPS.roar);
+  });
+
+  it('asked again under one fall it says the same, a fragment too, and takes no second throw of the dice: the page they choose on is drawn anew when a pad is picked up', () => {
+    const { g } = met();
+    const line = deathLine(g);
+    const rng = vi.spyOn(g, 'rng');
+    for (let i = 0; i < 20; i++) expect(deathLine(g)).toBe(line);
+    expect(rng).not.toHaveBeenCalled();
+    g.events.emit('Respawned', { entity: g.player.id });
+    expect(deathLine(g)).not.toBe(line);
+  });
+
+  it('what befalls a companion is not what felled the investigator', () => {
+    const { g, deepOne, act } = met();
+    act.move = 'slam';
+    g.events.emit('Hit', { attacker: deepOne, target: g.player.id, outcome: 'kill', damage: 40 });
+    const beside = g.ecs.spawn();
+    g.events.emit('Fell', { entity: beside, at: { x: 0, y: 0, z: 0 }, frames: 66 });
+    g.events.emit('Hit', { attacker: deepOne, target: beside, outcome: 'kill', damage: 40, move: 'roar' });
+    expect(deathLine(g)).toBe(TIPS.slam);
   });
 
   it('it is spoken of at once where nobody knows the blow, and forgotten with the life', () => {

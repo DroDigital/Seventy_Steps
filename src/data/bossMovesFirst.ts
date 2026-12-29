@@ -91,7 +91,7 @@ export const FIRST_MOVES = {
     hound_maul: own('combo', { arc: [60, -60], follow: 'hound_maul_2', by: 'foreR' }, 'Claw, claw, and the jaws. Guard the claws; roll the bite.'),
     hound_maul_2: link('combo_2', { arc: [-60, 60], follow: 'hound_maul_3', by: 'foreL' }),
     hound_maul_3: link('combo_3', { power: 0.9, timed: 1.5, windup: 28, reach: 1.3, radius: 0.6, lunge: 2, by: 'jaw' }), // (2026-12-25, eased after it was played: power 1.5 to 0.9, what catches a dodge weighs less)
-    hound_bay: own('roar', { windup: 32, active: 18, range: [0, 18], sanity: 1.2, by: 'head', from: 'mouth' }, 'The baying of a great hound carries far, and takes the mind. Steady yourself; it cannot reach you through it.'),
+    hound_bay: own('roar', { windup: 32, active: 18, range: [0, 18], sanity: 1.2, by: 'head', from: 'mouth' }, 'The baying of a great hound takes the mind. Steady yourself with Laudanum: while it holds, no baying reaches you.'),
   },
   the_unnamable: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §8, "Decided" 6-7: no tentacles; the lash is the threshing, the boards are falling bricks and plaster, the maw ends in the horns. Every number is as it was: each blow is given the part that does it, and that part alone is seen, as it strikes)
     unnamable_engulf: own('grab', { windup: 30, reach: 1.3, radius: 0.8, by: 'mass' }, 'It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.'), // "gored or smothered"; "a gelatin—a slime"

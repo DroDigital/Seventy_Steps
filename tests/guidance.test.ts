@@ -203,6 +203,31 @@ describe('2026-12-27: which way to go, and which not yet', () => {
     expect(landLine(g)).toBeNull(); // and gone, once they have gone from it
   });
 
+  it('turned about by a creature that hunts them they are told of no border: they are fighting; run for it with one behind them, and they are (2026-12-29)', () => {
+    const g = createWorldGame();
+    const hub = rectOf('hub');
+    const mid = (hub.x0 + hub.x1) / 2;
+    const notices = record(g, 'Notice');
+    const foe = spawnCreature(g, 'reanimated_corpse', { x: mid + 2, y: 0, z: hub.z1 - 40 });
+    Object.assign(g.ecs.c.brain.get(foe)!, { state: 'engage', target: g.player.id });
+    /** Two seconds of looks, `on` metres nearer the border at each, the creature with them. */
+    const fight = (on: number): void => {
+      for (let i = 0; i < (2 * SIM.hz) / GUIDE.every; i++) {
+        place(g, mid, hub.z1 - 40 + on * i, 0);
+        Object.assign(g.ecs.c.transform.get(foe)!.pos, { x: mid + 2, z: hub.z1 - 40 + on * i });
+        look(g);
+      }
+    };
+    fight(0);
+    fight(0.3); // (pressed back by blows)
+    expect(landAhead(g)?.region).toBe('vermont');
+    expect(notices).toEqual([]);
+    expect(landLine(g)).toBeNull();
+    fight(1.5);
+    expect(notices).toHaveLength(2);
+    expect(landLine(g)?.region).toBe('vermont');
+  });
+
   it('walked along for a minute, weaving, a border\'s line does not flicker', () => {
     const g = createWorldGame();
     const hub = rectOf('hub');
