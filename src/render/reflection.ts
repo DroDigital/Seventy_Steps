@@ -14,6 +14,7 @@ import { RENDER, WORLD } from '../data/tuning';
 import { SHEET } from '../data/waterTuning';
 import { nearestMirror, sheetMeshes, type WaterSheet } from './waterSheets';
 import { worldUniforms } from './worldMaterial';
+import { GLASS } from './playerGrowth';
 
 export interface Reflection {
   /** Whether there is sea about to be seen: with no water nearer, the picture is drawn only then. */
@@ -38,6 +39,7 @@ export function waterAbout(ground: (x: number, z: number) => number, x: number, 
 export function createReflection(): Reflection {
   const target = new THREE.WebGLRenderTarget(Math.round(RENDER.width / 2), Math.round(RENDER.height / 2), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true });
   const mirror = new THREE.PerspectiveCamera();
+  mirror.layers.enable(GLASS); // (what he has not yet is seen in it: playerGrowth.ts)
   const dir = new THREE.Vector3();
   const u = worldUniforms;
   u.uReflect.value = target.texture;

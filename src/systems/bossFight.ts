@@ -19,6 +19,7 @@ import { callOff, startMove } from './actions';
 import { holdInVeil } from './bossArena';
 import type { Actor, ArenaCircle, Fight, Game } from './components';
 import { defOf } from './creatures';
+import { parted } from './endings';
 import { phaseAt, phaseBrain } from './fightPhase';
 import { SIGNATURES } from './signatures';
 import { summon } from './specials';
@@ -118,11 +119,11 @@ function clearArena(g: Game, f: Fight): void {
   f.changes.clear();
 }
 
-/** Back to before the fight began. Its health is not the reset's business: only death and resting restore it (death.ts). */
+/** Back to before the fight began (the Guide, once he has yielded: to how he stood when he stopped, for good: guide.ts). Its health is not the reset's business: only death and resting restore it (death.ts). */
 export function resetFight(g: Game, e: Entity, f: Fight): void {
   if (f.engaged) SIGNATURES[f.id]?.reset?.(g, e, f);
   clearArena(g, f);
-  Object.assign(f, { engaged: false, frames: 0, phase: 0, phasedAt: undefined, stood: undefined, coming: undefined, sig: {}, veiled: false, pressed: 0, dose: undefined, drunk: undefined });
+  Object.assign(f, { engaged: false, frames: 0, phase: parted(g, f.id) ? f.script.phases.length - 1 : 0, phasedAt: undefined, stood: undefined, coming: undefined, sig: {}, veiled: false, pressed: 0, dose: undefined, drunk: undefined });
   syncVariant(g, e);
   refreshBrain(g, e, f);
   const h = g.ecs.c.health.get(e);

@@ -64,6 +64,15 @@ The page in the journal holds the letter nearly whole, as the tale has it.
 - The house of the letter: Arkham's plan has no Saltonstall Street, so it is the last house at the foot of the town.
 - Of the girl whose body it was, one sentence, and it asks not to be asked again.
 
+## The body (made 2026-12-29)
+
+`public/people/ed.s7m`, by `tools/people/bodies/ed.py` from the take `ed_c`, in the generator's own picture. A head smaller than a grown person (one scale both ways), humped, broad as a bell. The generator's hat was a cowboy's: its brim is let down and its crown
+lowered until it lies over the silk at the collar, and from no side is there a face. The sleeves are hollow and end a hand's length past where a hand would be; nothing is in them but the dark, and the pencil. The coat hangs from the hips on cloth of its own
+(`src/data/bodyJoints.ts`, `src/render/gown.ts`), never on a leg: it follows a moment late, parts at the front as it goes down for the pencil, and heaps on the step.
+
+What the body changed in the act (`src/render/personActs/ed.ts`): it knocks with the cuff and not with knuckles; the pencil comes straight out of the sleeve; the sheet stands above the hat, so that one who comes up behind it sees something white held up; the
+arm lies under the sheet and not through it. When the letter has been taken in it sits on the step with its back to the door (a second standing, `src/data/placePeople/ed.ts`), and only the breeze is in the coat.
+
 ## 7. What must not go wrong
 
 - It is the body of a murdered woman. Whole under the coat, always.

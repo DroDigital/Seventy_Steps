@@ -1,0 +1,34 @@
+{
+  "sources": {
+    "100style": {
+      "title": "100STYLE, Ian Mason, Sebastian Starke and Taku Komura 2022",
+      "url": "https://zenodo.org/records/8127870",
+      "licence": "Creative Commons Attribution 4.0 International; shortened, smoothed and carried to another body",
+      "credit": "A person in a motion capture suit, 60 pictures a second."
+    },
+    "rocketbox": {
+      "title": "Microsoft Rocketbox, Assets/Animations/all_animations_max_motextr_static",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "licence": "MIT, Copyright (c) Microsoft Corporation",
+      "credit": "A person in a motion capture suit, 30 pictures a second."
+    },
+    "tripo": {
+      "title": "made from words with Tripo on the author's account, 2026-12-29",
+      "url": "https://studio.tripo3d.ai",
+      "licence": "the author's own, by the account's terms",
+      "credit": "No recording: a machine's idea of a body, 30 pictures a second. The words stand in tools/people/motions.json."
+    }
+  },
+  "clips": {
+    "rocking": { "source": "100style", "file": "WiggleHips_ID.bvh", "from": 10, "to": 27, "cut": 4, "what": "Somebody who shifts their weight from one foot to the other and back, five times and a half, never twice alike: the feet stay where they are." },
+    "oldStanding": { "source": "100style", "file": "Old_ID.bvh", "from": 14, "to": 38, "cut": 3, "what": "Somebody who stands as an old woman stands, and does nothing: the breath, and the drift of a body that has to hold itself up." },
+    "listening": { "source": "rocketbox", "file": "f_gestic_listen_sad_01.fbx", "from": 0.5, "to": 21, "cut": 4, "what": "A woman who is told something sad, and stands and hears it." },
+    "restless": { "source": "rocketbox", "file": "f_idle_nervous_01.fbx", "from": 0.5, "to": 45, "cut": 4, "what": "A woman who cannot stand still: her weight goes from foot to foot, and stays, and goes." },
+    "sittingDown": { "source": "tripo", "file": "lap_c.glb", "from": 12.2, "to": 19.6, "cut": 5, "stands": "first", "faces": 1, "what": "An old woman who goes down on her knees and from there sits on the ground.", "words": "An old woman slowly sits down on the ground with the knees together." },
+    "lap": { "source": "tripo", "file": "lap_c.glb", "from": 19.4, "to": 26, "cut": 4, "what": "An old woman who sits on the ground, the hands in the lap.", "words": "An old woman sits on the ground with the knees together and the hands lying in the lap, breathing, the head nodding slowly." },
+    "kneelingDown": { "source": "tripo", "file": "kneel_b.glb", "from": 0.1, "to": 3.2, "cut": 5, "stands": "first", "faces": 0.5, "what": "Somebody who goes down on one knee and then on the other.", "words": "A person stands, then goes down on one knee: the right knee on the ground, the left foot flat in front." },
+    "atTheWall": { "source": "tripo", "file": "kneel_b.glb", "from": 3, "to": 16.4, "cut": 5, "what": "Somebody on their knees who reaches down to their left, comes up with it, strokes it with a tool, and leans out over a low wall with it.", "words": "A person kneels on the right knee with the left foot flat in front and reaches far down to the left side with the left hand to pick up a brick from the ground, then brings it up in front of the chest. ... holds an object in the left hand in front of the chest and strokes it twice with a tool in the right hand. ... leans forward and places an object with the left hand on a low wall in front, then hammers down on it lightly three times with the right hand." },
+    "onHeels": { "source": "tripo", "file": "kneel_c.glb", "from": 1.2, "to": 4.4, "cut": 4, "what": "Somebody who sits back on their heels and looks at what they have in their hands.", "words": "A person kneels on both knees, sitting back on the heels, and holds something in front of the belly with both hands, looking down at it." },
+    "hearingOut": { "source": "rocketbox", "file": "m_gestic_listen_relaxed_01.fbx", "from": 0.5, "to": 35, "cut": 4, "what": "A man who stands and lets somebody finish." }
+  }
+}

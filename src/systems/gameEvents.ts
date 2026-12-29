@@ -3,6 +3,7 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { HandedPage, Stage } from '../data/asks/types';
+import type { CareId } from '../data/careFolk/types';
 import type { LootId } from '../data/foeLoot';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
@@ -25,6 +26,8 @@ export type HitOutcome =
 export const BANDS = ['lucid', 'uneasy', 'fractured', 'unmoored'] as const;
 export type Band = (typeof BANDS)[number];
 
+export type CareChange = 'begun' | 'halt' | 'waits' | 'comes' | 'behind' | 'calls' | 'sleeps' | 'wakes' | 'fell' | 'kept' | 'lost' | 'gave';
+
 export interface GameEvents {
   Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; keen?: boolean; silver?: boolean }; // lingering: a pool's or the void's tick; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
   Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null; silver?: boolean }; // silver: a silver round of the investigator's
@@ -38,6 +41,7 @@ export interface GameEvents {
   HouseSeen: { boss: string; name: string; line: string }; // a horror's house come within sight (systems/discovery.ts; round 63): its name, and a line under it
   VigilKept: { boss: string; at: V3; share: number }; // a vigil begun (0), half kept (0.5), and kept (1)
   Offered: { boss: string; at: V3; gift: string }; // a gift laid on an altar of a house's court
+  ArchOpened: { x: number; z: number }; // the Ultimate Gate stands open before the Guide (systems/guide.ts; 2026-12-29)
   GateOpened: { boss: string; at: V3 }; // a house's gate gives: the horror has been found
   RiteLit: { at: V3; look: string; glow: string; rank: number; of: number }; // one of a rite's lights taken by the flame, in its turn
   RiteFailed: { at: V3; look: string }; // the wrong light: they all go out
@@ -58,7 +62,7 @@ export interface GameEvents {
   Seized: { entity: Entity; at: V3; root: V3 }; // the tentacle has hold of the investigator in the water (systems/waterFall.ts)
   Vanished: { entity: Entity; at: V3; struck: boolean }; // a hallucination gone: struck, or faded
   Respawned: { entity: Entity };
-  RiseChoice: { candle: { x: number; z: number; yaw: number }; wall: string }; // a fall that a lit candle reaches, and a screen to ask where to rise (death.ts)
+  RiseChoice: { candle: { x: number; z: number; yaw: number }; wall: string; care?: CareId }; // a fall that a lit candle reaches, and a screen to ask where to rise (death.ts)
   CandleLit: { id: string; x: number; z: number }; // a candle before a horror's fog taken up (candles.ts)
   FogPassing: { wall: string; x: number; z: number; frames: number }; // frames: how long the walk through takes (the sound is made to its length) // the investigator sets out through a boss's fog (round 35)
   FogPassed: { wall: string; x: number; z: number };
@@ -84,7 +88,7 @@ export interface GameEvents {
   Travelled: { via: 'sign' | 'gate' | 'dream'; to: string; name: string };
   RegionEntered: { region: string; name: string };
   PartBegun: { id: string; n: number }; // the main line has come into a part of the journey (systems/journey.ts; 2026-11-28)
-  Vanquished: { entity: Entity; name: string }; // a boss or optional boss, slain for good
+  Vanquished: { entity: Entity; name: string; aside?: true }; // a boss or optional boss, slain for good; `aside`: the Guide, who stood aside and lives (systems/guide.ts)
   Looted: { item: LootId; n: number; worth: number; by: Entity; into: Entity; at: V3 }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket and whose, or the Echoes it was worth
   LootRefused: { item: LootId; by: Entity }; // ...or there is no room for it, said now and then while they stand over it
   Taken: { model: string; at: V3; yaw: number; echoes?: number; by?: Entity }; // a find of the loot taken up off the ground (not a tome or a note), as it is despawned: its picture is drawn in (render/lootTake.ts; 2026-12-10)
@@ -111,6 +115,8 @@ export interface GameEvents {
   Notice: { text: string; must?: boolean }; // a short line mid-screen (`must`: it waits its turn however many wait before it, as the pay of a favour does: ui/noticeFade.ts)
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)
   Ending: { id: string }; // one of the three endings (endings.ts)
+  KeyTried: { at: V3 }; // the silver key at the Court was tried, and turned a little way and no farther (finale.ts)
+  Holding: { what: 'turnings' | 'voices'; share: number | null }; // a hand holds the answer a road ends with, by how much of it (0 to 1), once a frame; null: let go, or taken (ui/dialogue.ts)
   DemoEnded: Record<string, never>; // the demo's last horror has fallen: its end is said, once a save (systems/demo.ts; round 56)
   Healed: { entity: Entity; amount: number }; // a shot of West's Reagent
   Erupted: { at: V3; radius: number; by: Entity; look?: MarkLook }; // a marked spot bursts
@@ -121,20 +127,22 @@ export interface GameEvents {
   Explored: { region: string }; // more of a region seen (exploration.ts)
   Talked: { npc: string; name: string; title: string; lines: readonly string[]; page?: HandedPage; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow
   RumorRead: { npc: string; boss: string }; // a written rumour was shown after a completed conversation (omens.ts)
-  Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
+  Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array; loud?: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
   BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
   BodyGlimpse: { entity: Entity; as: Variant; seconds: number; back: number }; // a scene has a body seen as another of its own for a moment (data/cutscenes.ts `glimpse`; render/models/modelGlimpse.ts)
+  LineUp: { npc: string; text: string }; // a line of a talk stands on the screen, said or only written (ui/dialogue.ts): for what happens as it is said (systems/guide.ts)
   Said: { speaker: string; text: string }; // a line said aloud, by `npc:<id>` (ui/dialogue.ts) or `boss:<id>` (a horror's scene: render/cinema.ts, cinemaDirector.ts): its recording plays (render/audio/speech.ts; the voices)
   Knocked: { npc: string; at: V3; nth: number }; // the investigator's knuckles meet a lit door, the first, second or third time (2026-12-28: knock.ts)
   Silenced: Record<string, never>; // a talk ended, or a scene was skipped: whoever was speaking is cut off
   Trade: { shop: string; name: string }; // a merchant's wares are shown (ui/shopMenu.ts; round 12)
-  QuestChanged: { id: string; title: string; stage: number; done: boolean }; // a quest begun, moved on or done (quests.ts)
+  QuestChanged: { id: string; title: string; stage: number; done: boolean; lost?: true }; // a quest begun, moved on or done (quests.ts); `lost`: over, with somebody lost or given up, and nobody says so
   Hunted: { quest: string; n: number; of: number }; // one more of those a quest's hunt asks has fallen (hunts.ts; 2026-12-27)
   Answered: { who: string; id: string; kind: 'ask' | 'reply'; deed?: string }; // the investigator has asked or answered something (answers.ts; 2026-12-28): `question.reply`, or the inquiry
   Deed: { id: string; weight: number; stage: Stage; before: Stage }; // a deed of the Tall Man's path (outsideness.ts), and the stage after it and before
   Turned: { id: string; stage: Stage; before: Stage }; // ...turned
   Signed: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // one of its three steps taken
   Unsigned: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // ...undone
+  HandOpened: { stage: Stage }; // the hand was opened at the foot of the throne: all three steps are struck (outsideness.ts), and the stage after it
   StoodBy: { who: string }; // somebody was stood by
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it
@@ -147,7 +155,9 @@ export interface GameEvents {
   LashRefused: { why: 'mount' | 'breath' | 'none' }; // ...or cannot
   Laid: { thing: string; spot: string; at: V3 }; // a thing carried for somebody set down (quests' goal `lay`)
   Visited: { quest: string; spot: string; seen?: string }; // a spot a quest sends one to, stood at
+  SaidAloud: { deed: string; words: string; then?: string; at: V3 }; // said where somebody stood, for there is nobody to say it to (sayAloud.ts), and what is seen after it: in English
   TalkRefused: { npc: string; why: 'hunted' }; // somebody at a place does not speak while one is hunted
   Read: { name: string }; // a tome or a note picked up (documents.ts has its text)
+  Care: { id: CareId; change: CareChange; at: V3; halt?: string }; // somebody in the investigator's care (care.ts): taken into it, at a halt, told to wait or to come, left behind and coming on, calling one back, asleep and awake again, with him after a fall, and the three ways it ends
   Companion: { entity: Entity; change: 'joined' | 'left' | 'downed' | 'raised' | 'bledOut' | 'returned' }; // local co-op (coop.ts): a companion called, gone, struck down, raised by the host, bled out, or back beside them
 }

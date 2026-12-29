@@ -5,6 +5,7 @@
  * horrors' bands). `check:all` runs both (what CI should).
  */
 import { configDefaults, defineConfig } from 'vitest/config';
+import { figureAssets } from './tools/demo/assets.ts';
 import { demoStrip, restStub } from './tools/demo/vitePlugin.ts';
 
 export const AUDITS = [
@@ -48,7 +49,7 @@ const WORKTREES = ['.claude/**'];
 // `--mode demo` runs the demo's own tests (tests/demo) over the demo's build of the sources: __DEMO__ true and the rest of the game pruned out
 // (tools/demo, docs/DEMO_BUILD.md). Every other mode has __DEMO__ false: the sources whole.
 export default defineConfig(({ mode }) => ({
-  define: { __DEMO__: JSON.stringify(mode === 'demo') },
+  define: { __DEMO__: JSON.stringify(mode === 'demo'), __FIGURE_ASSETS__: JSON.stringify(figureAssets(import.meta.dirname, mode === 'demo')) },
   plugins: mode === 'demo' ? [demoStrip(), restStub()] : [],
   test: {
     testTimeout: TIMEOUT,

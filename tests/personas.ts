@@ -279,6 +279,16 @@ function play(g: Game, foes: readonly Entity[], p: Persona, m: Mind, frame: numb
   return f;
 }
 
+/** A hand that plays as `p` against whoever is given it, frame after frame: for whoever has more to do than one fight (tests/careBots.ts). */
+export function handOf(p: Persona, rng: Rng): (g: Game, foes: readonly Entity[], frame: number) => InputFrame {
+  let m: Mind | null = null;
+  return (g, foes, frame) => {
+    m ??= { rng, decided: new Map(), held: new Set(), side: 1, into: false, focus: foes[0]!, hiding: false, drank: -Infinity };
+    if (!g.ecs.c.transform.has(m.focus)) m.focus = foes[0]!;
+    return play(g, foes, p, m, frame);
+  };
+}
+
 /** The player as the fight finds them: their levels, the cane, the Reagent, the revolver as it is first carried. */
 /** What `doses` heal against a horror met with `own` of them, in doses: those past its own heal less each time (systems/measure.ts). */
 const worthOf = (doses: number, own = doses): number => Array.from({ length: doses }, (_, i) => MEASURE.dose ** Math.max(0, i + 1 - own)).reduce((a, b) => a + b, 0);

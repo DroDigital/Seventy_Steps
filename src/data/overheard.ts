@@ -8,6 +8,7 @@
  */
 
 import type { Cond } from './asks/types';
+import { keptKey, lostKey } from './outsideKeys';
 import { everybody } from './placeFolk';
 
 const MET: Readonly<Record<string, readonly string[]>> = {
@@ -92,7 +93,7 @@ const MET: Readonly<Record<string, readonly string[]>> = {
   assistant: ['They are slow on the stairs. They were always slow on the stairs.', 'Wash. Rinse. West used to say that I had a good pair of hands.'],
   operator: ['Number, please. Number, please. Somebody say a number.', "One word left in this crossword, and I don't care for the word."],
   mazurewicz: ['A rat with hands, I tell the landlord. So charge him rent, he says.', 'Saint Stanislaus, it is in the wall by the bed again.'],
-  ammi: ["There's no wind, and the trees are moving.", "Forty years, and I still don't draw from that well."],
+  ammi: ["There's no wind, and the trees are moving.", "Forty years, and I still don't draw from that well.", "No, you've measured that wall. Set down and eat.", 'I called to him. I did call to him.'],
   robber: ['That was a hinge. It was only a hinge.', 'St. John would have laughed. That is where they found him.'],
   manton: ['A noun is the name of a person, a place or a thing. It was none of them.', "The night nurse says there's nothing at the window. She says it with her back to it."],
   elwood: ["Violet light is only light. It doesn't come through walls.", 'I ought to have knocked. I had my hand up to knock.'],
@@ -112,6 +113,7 @@ const MET: Readonly<Record<string, readonly string[]>> = {
 
 /** What nobody mutters before its time, by the person and the line's place among theirs: until it holds, that line is not heard from them. */
 export const NOT_BEFORE: Readonly<Record<string, Readonly<Record<number, Cond>>>> = {
+  ammi: { 2: { told: keptKey('surveyor') }, 3: { told: lostKey('surveyor') } }, // (to the one who is in his kitchen now, or of him: data/careFolk/surveyor.ts)
   wilmarth: { 1: { slain: 'whisperer' } }, // the face and the two hands in the chair: he has told nobody (npcs.ts), and whoever has not been up to the farm would learn there what sat in it
 };
 

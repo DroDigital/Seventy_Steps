@@ -52,7 +52,7 @@ it('keeps the surrounding fog wall visible, holds a localized torn hole while th
   const recipe = vi.fn();
   const g = {
     events: { on: (name: string, callback: (event: any) => void) => callbacks.set(name, callback) },
-    overworld: { slain: new Set<string>() },
+    overworld: { slain: new Set<string>(), told: new Set<string>() }, // (`told`: whether the Guide has yielded, whose mist is gone then: 2026-12-29)
     player: { id: 1, fogPass: null },
     ecs: { c: { transform: new Map([[1, { pos: player }]]), fight: new Map() } },
     world: { ground: () => w.y },

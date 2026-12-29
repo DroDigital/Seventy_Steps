@@ -9,7 +9,8 @@
  */
 
 import { courtesyDeed } from '../deeds';
-import { deedKey, stepStruck, stepTaken, turnedKey } from '../outsideKeys';
+import { CARE_IDS } from '../careFolk/types';
+import { deedKey, gaveKey, heardKey, lostKey, stepStruck, stepTaken, turnedKey } from '../outsideKeys';
 import { CHALK, INSTRUMENT, LETTER_PAGE, REST } from '../questsTallMan';
 import { ask, at, during } from '../topics';
 import { ASK_KEY } from './common';
@@ -60,6 +61,17 @@ const WALTER: readonly Inquiry[] = [
   ...during('black_book', 2, { ...ask('walter_2', 'Is Walter Gilman in your book?', '[pleasantly] He was. You have the page, I believe. Do keep it dry.'), met: 'gilman' }),
   { ...ask('walter_kept', 'Is Walter Gilman in your book?', '[pleasantly] He was. You have the page still, I believe. Do keep it dry.'), met: 'gilman', told: deedKey('kept_leaf') },
   ...([3, 'done'] as const).flatMap((s) => during('black_book', s, { ...ask(`walter_burnt_${s}`, 'Is Walter Gilman in your book?', '[pleasantly] He was. The page blew away, and somebody burnt it. These things happen, in a wind.'), met: 'gilman', untold: deedKey('kept_leaf') })), // (left out: that he will be asked again)
+];
+
+/**
+ * Of somebody who was in the investigator's care (data/careFolk/; docs/IN_YOUR_CARE.md 3.5), once, whoever it was, and never again of another. He
+ * makes no offer over it: he is only the one person in the game who says so. And of somebody who was given up to those who asked for them.
+ */
+const ofWhom = (id: string, key: (who: string) => string, who: readonly string[], line: string): Remark[] =>
+  who.map((c) => ({ id: `${id}_${c}`, told: key(c), untold: who.filter((x) => x !== c).map((x) => heardKey('tall_man', `${id}_${x}`)), lines: [line] }));
+const IN_YOUR_CARE: readonly Remark[] = [
+  ...ofWhom('no_more', lostKey, CARE_IDS, '[kindly] Nobody could have been expected to do more.'), // (left out: that somebody had asked for it)
+  ...(__DEMO__ ? [] : ofWhom('considerate', gaveKey, ['zadok', 'ward_father', 'b67'], '[warmly] That was considerate.')), // (left out: of whom)
 ];
 
 const TAKE_BACK = 'Can one take it back?';
@@ -118,6 +130,7 @@ export const TALL_MAN: Asks = {
   ],
 
   remarks: [
+    ...IN_YOUR_CARE,
     // --- what was undone. He is not put out
     { id: 'page_burnt', told: stepStruck(1), untold: stepTaken(1), lines: ['[pleasantly] I see that you found your page. It makes a very small fire.'] },
     ...(__DEMO__ ? [] : [

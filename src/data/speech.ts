@@ -16,6 +16,9 @@ export interface Line {
   say: string; // the words, as performed: [tags], and marks of delivery
 }
 
+/** The speaker of somebody's lines: a person's own recordings, or another's (`voice`: data/npcs.ts `Speaker`), which is said whole where it is no person's (a horror that is spoken with: data/strangers.ts). */
+export const spokenAs = (id: string, voice?: string): string => (voice?.includes(':') ? voice : `npc:${voice ?? id}`);
+
 /** The words of a line and nothing else: lower case, no tags, no marks, no spaces. */
 export const wordsOf = (s: string): string => s.replace(TAG, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
@@ -24,7 +27,7 @@ export const plain = (say: string): string => say.replace(TAG, '').replace(/\s+/
 
 /** What is shown of a performed line: its tags out, and a word set in capitals for emphasis let down again (a sentence's first keeps its capital). */
 export const shown = (say: string): string =>
-  plain(say).replace(/\p{Lu}{2,}/gu, (w: string, at: number, all: string) => {
+  plain(say).replace(/\p{Lu}{2,}(?:['’]\p{Lu}+)*/gu, (w: string, at: number, all: string) => {
     const low = w.toLowerCase();
     return at === 0 || /[.!?…]["')\]]*\s$/.test(all.slice(0, at)) ? low[0].toUpperCase() + low.slice(1) : low;
   });

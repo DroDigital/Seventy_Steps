@@ -8,10 +8,11 @@
 
 import * as THREE from 'three';
 import { block, carve, cut, egg, heap, limb, melt, noting, strand, twin, type Cutting, type Solid } from './carve';
-import { BLACK, BRASS, BRONZE, GOLD, IRON, LEATHER, p, ROPE, SILVER, slab, tube, V, type Curio, type CurioPart } from './curioKit';
+import { BLACK, BRASS, BRONZE, chance, GOLD, INK, IRON, LEATHER, p, PARCHMENT, ROPE, SILVER, slab, stain, STRAW, stroke, tube, V, warp, type Curio, type CurioPart } from './curioKit';
 import { cyl, gem, jitter, lathe, merge, ring, rivet } from './lootKit';
 import { box, tint } from './meshKit';
 import { ANOMALY, mixRgb, scaleRgb, type Rgb } from './palette';
+import { PLACE_FORMS } from './placeCurios';
 
 export type Alive = 'stir' | 'turn' | 'lift' | 'wane';
 
@@ -21,39 +22,6 @@ export interface ErrandForm extends Curio {
   lies?: readonly [x: number, y: number, z: number]; // how it is turned to lie there
   lift?: number; // metres (of its own size) its origin stands over what it lies on
   alive?: { parts: readonly number[]; way: Alive; about: readonly [number, number, number] };
-}
-
-/** A number of its own for the `i`th piece of a set, 0..1, the same every time. */
-const chance = (i: number, of = 0): number => {
-  const s = Math.sin(i * 127.1 + of * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-const PARCHMENT: Rgb = [0.84, 0.74, 0.55];
-const INK: Rgb = [0.2, 0.13, 0.1];
-const STRAW: Rgb = [0.78, 0.63, 0.33];
-
-/** Moves the points of a form, and lights it again. */
-function warp(geo: THREE.BufferGeometry, to: (v: THREE.Vector3) => void): THREE.BufferGeometry {
-  const pos = geo.getAttribute('position');
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    to(v.fromBufferAttribute(pos, i));
-    pos.setXYZ(i, v.x, v.y, v.z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-/** Colours the points of a form by where they are, over the colour they have. */
-function stain(geo: THREE.BufferGeometry, by: (x: number, y: number, z: number, was: Rgb) => Rgb): THREE.BufferGeometry {
-  const [pos, col] = [geo.getAttribute('position'), geo.getAttribute('color') as THREE.BufferAttribute];
-  for (let i = 0; i < pos.count; i++) col.setXYZ(i, ...by(pos.getX(i), pos.getY(i), pos.getZ(i), [col.getX(i), col.getY(i), col.getZ(i)]));
-  return geo;
-}
-
-/** A line of handwriting or paint along points on the page, flat on it: `at` lays a point of the page in space. */
-function stroke(points: readonly (readonly [number, number])[], wide: number, c: Rgb, at: (x: number, y: number) => THREE.Vector3): THREE.BufferGeometry {
-  return tube(points.map(([x, y]) => at(x, y)), wide, c, 4, Math.max(4, points.length * 3));
 }
 
 /** Rows of a reckoning nobody can read: each mark two or three strokes of its own. */
@@ -609,6 +577,33 @@ const FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>> = {
     parts: [p('bone', sleeper(fine ? 0.0021 : 0.004).translate(0, -0.0205, 0)), p('stone', lettering('ΥΠΝΟΣ', 0.0132, 0.0366, 0.0058, [0.34, 0.29, 0.25]))],
     pose: { way: 'stand', spin: 'sway', from: 0.36, pitch: 0.05, fill: 0.95 }, size: 1.5, on: 'stone',
   }),
+  /** Zadok's: a quart of the town's own, in brown glass blown a little out of true, the cork not drawn and the liquor up to it, the label soaked half away. */
+  zadok_bottle: () => {
+    const lean = (g: THREE.BufferGeometry): THREE.BufferGeometry => warp(g, (v) => v.set(v.x * (1 + 0.03 * Math.sin(v.y * 40)) + 0.03 * v.y * v.y, v.y, v.z * 0.97));
+    const amber: Rgb = [0.27, 0.14, 0.055]; // (clear, it takes the light of what is in it: a lighter one was an orange bottle)
+    const glass = [
+      lathe([[0, 0.006], [0.02, 0.004], [0.034, 0], [0.0395, 0.004], [0.0405, 0.012], [0.0402, 0.07], [0.0408, 0.118], [0.037, 0.137], [0.0245, 0.157], [0.0162, 0.17], [0.0142, 0.185], [0.0138, 0.216], [0.0145, 0.222]], amber, 28),
+      lathe([[0.0145, 0.221], [0.0186, 0.2225], [0.0192, 0.229], [0.0176, 0.2345], [0.0148, 0.236], [0.0118, 0.2355]], scaleRgb(amber, 1.2), 28), // the lip, laid on by hand
+    ];
+    const liquor = lathe([[0, 0.0075], [0.032, 0.006], [0.0372, 0.013], [0.0375, 0.118], [0.0345, 0.134], [0.0222, 0.154], [0.0138, 0.169], [0.0118, 0.186], [0.0115, 0.212], [0, 0.212]], [0.36, 0.16, 0.045], 24);
+    const cork = [cyl(0.0122, 0.0108, 0.024, [0.62, 0.46, 0.29], 14).translate(0, 0.236, 0), ...[0, 1, 2, 3, 4].map((i) => rivet(0.0012, [0.36, 0.24, 0.15]).translate(Math.cos(i * 2.1) * 0.0116, 0.24 + 0.005 * chance(i, 51), Math.sin(i * 2.1) * 0.0116))];
+    const [r, tall] = [0.0412, 0.056];
+    const label = new THREE.CylinderGeometry(r, r, tall, 30, 12, true, -0.86, 1.72);
+    const torn = warp(tint(label, [0.76, 0.66, 0.46]), (v) => { // what the harbour has left of it: the foot gone, one corner lifting
+      const a = Math.atan2(v.x, v.z);
+      const low = Math.max(0, -v.y / (tall / 2));
+      v.y += low * 0.016 * (0.6 + 0.4 * Math.sin(a * 9) + 0.3 * Math.sin(a * 23 + 1));
+      const off = 1 + 0.12 * Math.max(0, a - 0.62) * (v.y > 0 ? 1.6 : 0.3);
+      v.set(v.x * off, v.y, v.z * off);
+    }).translate(0, 0.076, 0);
+    const wet = stain(torn, (x, y, _z, was) => mixRgb(was, [0.34, 0.25, 0.15], Math.min(0.85, 0.25 + 0.4 * Math.max(0, Math.sin(x * 130 + y * 90)) + Math.max(0, 0.074 - y) * 16)));
+    const print = [0, 1, 2].flatMap((row) => Array.from({ length: 26 - row * 6 }, (_, i) => box(0.0009 + 0.0011 * chance(i, 52 + row), (row ? 0.0026 : 0.0058) * (0.6 + 0.4 * chance(i, 57 + row)), 0.0006, 0, 0, r + 0.0007, mixRgb(INK, [0.6, 0.5, 0.35], 0.55 * chance(i, 61 + row))).rotateY((i - (25 - row * 6) / 2) * 0.05 + 0.012 * chance(i, 64)).translate(0, 0.0945 - row * 0.0078 + 0.0006 * chance(i, 67), 0))); // a line of capitals and two of small print, as much of them as the water has left
+    const salt = Array.from({ length: 26 }, (_, i) => rivet(0.0011 + 0.0012 * chance(i, 55), [0.72, 0.72, 0.66]).scale(1, 0.7, 1).translate(Math.cos(i * 2.4) * 0.0404, 0.008 + 0.022 * chance(i, 56) ** 2, Math.sin(i * 2.4) * 0.0404)); // dried on it at the foot
+    return {
+      parts: [p('liquid', lean(liquor)), p('leather', cork.map(lean)), p('cloth', [wet, ...print, ...salt].map(lean)), { ...p('glass', glass.map(lean)), clear: 0.5 }],
+      pose: { way: 'stand', spin: 'round', from: 0.15, pitch: 0.12 }, size: 1.5, on: 'ground',
+    };
+  },
   green_idol: (fine) => ({
     parts: [p('bone', lizard(fine ? 0.0017 : 0.0034)), p('glow', [-1, 1].map((s) => gem(0.0017, 1.6, mixRgb(ANOMALY.green, [0.8, 1, 0.7], 0.3)).rotateZ(0.4 * s).translate(s * 0.0232, 0.1108, 0.0455)), 0.85)],
     pose: { way: 'stand', spin: 'sway', from: 0.5, pitch: 0.22 }, size: 1.6, on: 'stone', alive: { parts: [0, 1], way: 'turn', about: [0, 0, 0] },
@@ -629,12 +624,14 @@ function corner(): THREE.Shape {
 }
 
 export const ERRAND_IDS = Object.keys(FORMS);
-export const isErrandForm = (id: string): boolean => Object.hasOwn(FORMS, id);
+/** All of them: those of the lit doors, and those of the people who wait at the places (placeCurios.ts). */
+const ALL: typeof FORMS = { ...FORMS, ...PLACE_FORMS };
+export const isErrandForm = (id: string): boolean => Object.hasOwn(ALL, id);
 
 /** Each form as it was first made, by its name and how fine it is (2026-12-28: a sculpture is a second's work, and was carved anew each time it was met, taken up and looked at). */
 const made = new Map<string, ErrandForm>();
 /** What a form goes by: a sculpture is carved coarsely for the ground and finely for the hand, and the builders of the others do not ask which it is for. */
-export const formName = (id: string, fine: boolean): string => `${id}:${fine && FORMS[id]!.length > 0 ? 'fine' : 'plain'}`;
+export const formName = (id: string, fine: boolean): string => `${id}:${fine && ALL[id]!.length > 0 ? 'fine' : 'plain'}`;
 
 /** Whether a form is made already. */
 export const isMade = (id: string, fine = true): boolean => made.has(formName(id, fine));
@@ -642,7 +639,7 @@ export const isMade = (id: string, fine = true): boolean => made.has(formName(id
 /** What has to be cut before a form can be made without waiting (render/errandCarveAhead.ts has it done off the frame); where that is nothing, the form is made by this. */
 export function cuttingsOf(id: string, fine = true): Cutting[] {
   if (isMade(id, fine)) return [];
-  const { made: form, cuttings } = noting(() => FORMS[id]!(fine));
+  const { made: form, cuttings } = noting(() => ALL[id]!(fine));
   if (!cuttings.length) made.set(formName(id, fine), form);
   return cuttings;
 }
@@ -651,7 +648,7 @@ export function cuttingsOf(id: string, fine = true): Cutting[] {
 export function errandForm(id: string, fine = true): ErrandForm {
   const name = formName(id, fine);
   let form = made.get(name);
-  if (!form) made.set(name, (form = FORMS[id]!(fine)));
+  if (!form) made.set(name, (form = ALL[id]!(fine)));
   return { ...form, parts: form.parts.map((part) => ({ ...part, geo: part.geo.clone() })) };
 }
 

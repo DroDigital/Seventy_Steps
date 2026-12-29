@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
 import { cylinder, part, shade, type Figure } from '../figures';
+import { against } from '../gown';
 import { box, tint } from '../meshKit';
 import { BASE, type Rgb } from '../palette';
 import type { Moment, PersonAct, Struck } from './index';
@@ -28,10 +29,13 @@ const SEED = 1933;
 const LEAF = { left: 0.62, open: 0.5, half: 0.03 } as const;
 const WAY = { left: -Math.cos(LEAF.open), out: Math.sin(LEAF.open) } as const; // along the leaf, from its hinges
 const FACE = { left: Math.sin(LEAF.open), out: Math.cos(LEAF.open) } as const; // out of its face
-const KNOCK = { along: 0.5, up: 1.13 } as const; // where on the leaf the knuckles meet it
+const KNOCK = { along: 0.545, up: 1.13 } as const; // where on the leaf the cuff meets it, with whatever is in it
 
-const PENCIL = { long: 0.5, thick: 0.009, held: 0.06, writes: 0.13 } as const; // metres; how far from its end it is held out, and from its point it writes
-const SHEET = { w: 0.29, h: 0.38, over: 0.08 } as const; // and how far below its top edge it is run through
+const PENCIL = { long: 0.56, thick: 0.01, held: 0.08, writes: 0.27 } as const; // metres; how far from its end it is held out, and from its point it writes. It comes out of the dark of the sleeve, and by nothing that holds it
+const SHEET = { w: 0.34, h: 0.44, over: 0.09 } as const; // and how far below its top edge it is run through
+
+/** A line of its writing: how long it takes, and what share of that the words do before the hand goes back. */
+const LINE = { takes: 0.74, done: 0.7 } as const;
 
 /** When each thing of one round is begun, in seconds from the round's start. */
 interface Round {
@@ -120,11 +124,11 @@ function atMoment(r: Round, t: number): At {
     lean: Math.max(hold(t, r.rest - 0.1, r.two - 0.05, 0.75, 0.7), hold(t, r.listen - 0.2, r.back + 0.9, 0.9)),
     ear: hold(t, r.listen, r.back + 0.7, 0.85, 0.75),
     desk: hold(t, r.write, r.lift + 1.05, 1.05),
-    taken: ramp(t, r.write + 0.6, r.write + 0.92) * (1 - ramp(t, r.lift + 0.1, r.lift + 0.4)),
+    taken: ramp(t, r.write + 0.5, r.write + 1) * (1 - ramp(t, r.lift + 0.1, r.lift + 0.65)),
     low: r.loses ? hold(t, r.stoop, r.lift + 0.1, 1.05, 1.15) : 0,
     look: r.loses ? hold(t, r.miss, r.stoop + 0.6, 0.45, 0.6) : 0,
     slump: settled < 0 ? 0 : (1 - Math.exp(-settled * 11) * Math.cos(settled * 9)) * (1 - ramp(settled, 1.2, 2.4)),
-    pull: hold(t, r.settle + 0.4, r.settle + 2.35, 0.24, 0.85),
+    pull: hold(t, r.settle + 0.35, r.settle + 2.35, 0.4, 0.85),
   };
 }
 
@@ -141,7 +145,7 @@ function sheetForm(): THREE.BufferGeometry {
   };
   const leaf = box(w, h, 0.004, 0, over - h / 2, 0, pale, 0.045);
   const words: THREE.BufferGeometry[] = [];
-  for (let row = 0; row < 11; row++) {
+  for (let row = 0; row < 13; row++) {
     const y = over - 0.035 - row * 0.03;
     for (let x = -w / 2 + 0.02, i = 0; x < w / 2 - 0.03; i++) {
       const long = 0.018 + 0.04 * hash2(SEED, row, i);
@@ -178,7 +182,7 @@ const between = (a: Hold, b: Hold, k: number): Hold => ({ hand: a.hand.clone().l
 
 export function ed(f: Figure): PersonAct {
   const pencil = part(f, f.root, pencilForm(), 'cloth');
-  const sheet = part(f, f.root, sheetForm(), 'cloth');
+  const sheet = part(f, f.root, sheetForm(), 'cloth', 0.24); // (the one pale thing in the figure: it takes what light there is, and is seen from the way)
   pencil.name = 'own-pencil';
   sheet.name = 'own-sheet';
   const feet = new Feet({ R: [-0.13, -0.02, 0.22], L: [0.14, 0.03, 0.34] }, 0.4); // (a man's shoes, the toes a little wrong: both to one side)
@@ -204,16 +208,18 @@ export function ed(f: Figure): PersonAct {
 
   /** Seated on the step, its back against the door: what was in the coat has gone, or sleeps. Only the breeze is in it (personLife.ts), and in the sheet. */
   function sit(m: Moment): void {
+    against(f, leafAt(m, 0.4, 0), m.at(1 + FACE.out, FACE.left, 0).sub(m.at(1, 0, 0)));
     const breeze = wander(m.time * 0.8, 3);
-    f.body.position.set(0, 0.17 / f.root.scale.y, -0.22);
+    const back = -0.2 / f.root.scale.z; // (it stands clear of the door, as far as a body in the world must; what sits is behind that, its back to the wood)
+    f.body.position.set(0, 0.17 / f.root.scale.y, back - 0.22);
     f.body.rotation.set(-0.12, 0, 0.05, 'YXZ');
     f.torso.rotation.set(0.42, 0.06, 0.07, 'YXZ');
-    f.head.rotation.set(0.62, 0.16, 0.2, 'YXZ');
-    legTo(f, 'R', V(-0.19, 0, 0.44), 0.1, -0.12);
-    legTo(f, 'L', V(0.17, 0, 0.5), 0.62, -0.2);
+    f.head.rotation.set(0.3, 0.16, 0.24, 'YXZ'); // (as far down as hides what is not there, and no farther: from above, a hat hung lower is a ring)
+    legTo(f, 'R', V(-0.19, 0, back + 0.44), 0.1, -0.12);
+    legTo(f, 'L', V(0.17, 0, back + 0.5), 0.62, -0.2);
     f.skirt.forEach((panel, i) => panel.rotation.set(-0.95, 0, (i ? 1 : -1) * 0.22, 'YXZ'));
-    armTo(f, 'L', { at: V(0.23, 0.2, 0.3), fingers: V(0.05, -0.5, 1), palm: V(0, -1, 0) });
-    armTo(f, 'R', { at: V(-0.3, 0.13, 0.33), fingers: V(-0.2, -0.45, 1), palm: V(0.4, -1, 0) });
+    armTo(f, 'L', { at: V(0.23, 0.2, back + 0.3), fingers: V(0.05, -0.5, 1), palm: V(0, -1, 0) });
+    armTo(f, 'R', { at: V(-0.3, 0.13, back + 0.33), fingers: V(-0.2, -0.45, 1), palm: V(0.4, -1, 0) });
     const hand = knucklesOf(f, 'R');
     const way = V(-0.5, 0.1, 0.86).normalize();
     pencil.position.copy(hand).addScaledVector(way, -0.12);
@@ -242,7 +248,7 @@ export function ed(f: Figure): PersonAct {
     const later = atMoment(r, t - 0.21);
     // A new sheet, while it is spoken with: down, a few words, and up again.
     const line = m.lines > 0 && out > 0.05 ? m.since : 99;
-    const again = hold(line, 0, 2.15, 0.5, 0.65) * out;
+    const again = hold(line, 0, 2.15, 0.5, 0.95) * out;
     const desk = Math.max(now.desk * at, again);
     const taken = Math.max(now.taken * at, hold(line, 0.32, 1.72, 0.2, 0.25) * out);
     const low = now.low * at;
@@ -269,12 +275,12 @@ export function ed(f: Figure): PersonAct {
     const [hipTurn, coatTurn, hatTurn] = [clamp(wrapAngle(way - yaw), -1.1, 1.1), clamp(wrapAngle(coatWay - way), -0.75, 0.75), clamp(wrapAngle(hatWay - coatWay), -0.8, 0.8)];
 
     const h = f.hunch;
-    const pitch = 0.14 * h + 0.05 * now.lean * at + 0.16 * low - 0.04 * out;
+    const pitch = 0.1 * h + 0.05 * now.lean * at + 0.26 * low - 0.04 * out;
     const shifts = 0.035 * out * w(30, 0.42); // its weight, from one shoe to the other
-    f.body.position.set(0.02 * w(1, 0.7) + 0.05 * now.ear * at + shifts, f.hip - 0.135 - drop - 0.02 * sinks - 0.42 * low - 0.006 * Math.abs(w(2, 1.3)) - 0.014 * Math.abs(feet.swing), -0.1 + 0.12 * now.lean * at - 0.06 * low - 0.025 * now.away * wood);
+    f.body.position.set(0.02 * w(1, 0.7) + 0.05 * now.ear * at + shifts, f.hip - 0.135 - drop - 0.02 * sinks - 0.29 * low - 0.006 * Math.abs(w(2, 1.3)) - 0.014 * Math.abs(feet.swing), -0.1 + 0.12 * now.lean * at - 0.06 * low - 0.025 * now.away * wood);
     f.body.rotation.set(pitch, hipTurn, 0.022 * w(4, 0.6) - 0.9 * shifts + 0.05 * feet.swing, 'YXZ');
     f.torso.rotation.set(
-      0.43 * h + 0.12 * late.lean * at + 0.14 * low + 0.1 * late.desk * at + 0.09 * again - 0.1 * out - 0.08 * late.away * late.wood * at + 0.05 * late.pull * at + 0.012 * bubble + shiver + 0.03 * late.slump * at + 0.085 * sinksLate,
+      0.27 * h + 0.12 * late.lean * at + 0.3 * low + 0.1 * late.desk * at + 0.09 * again - 0.1 * out - 0.08 * late.away * late.wood * at + 0.05 * late.pull * at + 0.012 * bubble + shiver + 0.03 * late.slump * at + 0.085 * sinksLate,
       coatTurn + 0.04 * w(6, 0.5) - 0.16 * late.wood * at * (1 - 0.6 * late.ear) - 0.09 * late.away * late.wood * at,
       0.026 * w(7, 0.55) + 0.035 * sinksLate - 0.05 * late.wood * at + 0.05 * Math.sin(t * 21) * now.slump * (1 - now.pull) * 0.4 * at,
       'YXZ',
@@ -282,7 +288,7 @@ export function ed(f: Figure): PersonAct {
     const chest = pitch + f.torso.rotation.x;
     const listening = later.ear * at;
     f.head.rotation.set(
-      -chest + 0.3 + 0.2 * later.lean * at * (1 - listening) + 0.3 * later.desk * at + 0.28 * again + 0.45 * low + 0.12 * later.look * at - 0.2 * out * (1 - again) + 0.03 * w(9, 0.8) - 0.04 * later.away * later.wood * at,
+      -chest + 0.06 + 0.2 * later.lean * at * (1 - listening) + 0.3 * later.desk * at + 0.28 * again + 0.45 * low + 0.12 * later.look * at - 0.2 * out * (1 - again) + 0.03 * w(9, 0.8) - 0.04 * later.away * later.wood * at,
       hatTurn + 0.05 * w(10, 0.45) - 0.95 * listening + 0.12 * later.look * at,
       0.035 * w(11, 0.5) + 0.09 * sinksLater + 0.3 * listening + 0.1 * later.look * at,
       'YXZ',
@@ -292,7 +298,7 @@ export function ed(f: Figure): PersonAct {
     const face = m.at(1 + FACE.out, FACE.left, 0).sub(m.at(1, 0, 0)).normalize();
     if (late.lean * at > 0.001) {
       const crown = inFigure(f, f.head, V(0, 0.27, 0));
-      const brim = 0.185 - 0.04 * listening;
+      const brim = 0.26 - 0.05 * listening;
       const gap = crown.sub(wall).dot(face) - brim;
       f.body.position.z += clamp(gap / Math.max(0.4, -face.z), -0.24, 0.24) * late.lean * at;
     }
@@ -305,55 +311,56 @@ export function ed(f: Figure): PersonAct {
     // The hand that knocks, and later holds the sheet.
     const chestAt = (x: number, y: number, z: number): THREE.Vector3 => inFigure(f, f.torso, V(x, y, z));
     const chestWay = (x: number, y: number, z: number): THREE.Vector3 => inFigure(f, f.torso, V(x, y, z), true);
-    const hang = V(0.31, 0.72 - drop, 0.2 + 0.02 * w(17, 0.8));
-    const closed = chestAt(0.03, 0.3, 0.2); // the coat's front, held together
-    const page = chestAt(0.03, 0.2, 0.36).lerp(chestAt(0.04, 0.3, 0.2), low); // the sheet's middle; pressed to the coat while it stoops
+    const hang = V(0.44, 0.74 - drop, 0.16 + 0.02 * w(17, 0.8));
+    const closed = chestAt(0.05, 0.3, 0.33); // the coat's front, held together
+    const page = chestAt(0.03, 0.2, 0.44).lerp(chestAt(0.04, 0.3, 0.36), low); // the sheet's middle; pressed to the coat while it stoops
     const look = V(0, 0.8, -0.6).lerp(chestWay(0, 0.15, -1), low).normalize(); // the way the sheet looks as it is written on: up, to the hat; its face to the coat while it stoops, and the palm behind it
     const top = V(0.12, 0, 1).addScaledVector(look, -V(0.12, 0, 1).dot(look)).normalize();
-    const knuckles = leafAt(m, KNOCK.along, KNOCK.up).addScaledVector(face, 0.02 + 0.25 * now.away).add(V(0, 0.09 * now.away, 0));
-    const flat = leafAt(m, KNOCK.along - 0.06, KNOCK.up - 0.03).addScaledVector(face, 0.035);
+    const knuckles = leafAt(m, KNOCK.along, KNOCK.up).addScaledVector(face, 0.052 + 0.25 * now.away).add(V(0, 0.09 * now.away, 0));
+    const flat = leafAt(m, KNOCK.along - 0.06, KNOCK.up - 0.03).addScaledVector(face, 0.07);
     const pull = Math.max(now.pull * at, 0.75 * out * (1 - again) * (1 - 0.45 * Math.max(0, sinksLater))); // (and while it is looked at, it keeps the coat shut)
-    const holds = page.clone().addScaledVector(top, -0.06).add(V(0.13, -0.02, 0));
+    const holds = page.clone().addScaledVector(top, -0.07).addScaledVector(look, -0.15).add(V(0.2, 0, 0)); // (the whole sleeve lies under it, and does not come up through it)
     const left = hang.clone().lerp(knuckles.lerp(flat, now.ear), wood).lerp(closed, pull).lerp(holds, desk);
     const fingers = V(0.1, -1, 0.25)
-      .lerp(face.clone().negate().lerp(V(0, 1, 0).addScaledVector(face, -0.12), now.ear), wood)
+      .lerp(V(0, 0.8, 0).addScaledVector(face, -0.75 + 0.5 * now.away).lerp(V(0, 1, 0).addScaledVector(face, -0.12), now.ear), wood) // (the sleeve stands up from the elbow, and falls on the door with its cuff: nobody looks for knuckles in it)
       .lerp(chestWay(-0.9, -0.25, 0.25), pull)
       .lerp(V(-0.75, -0.1, 0.65), desk);
     const palm = V(-1, 0, 0.3)
-      .lerp(V(-0.45, -1, 0).lerp(face.clone().negate(), now.ear), wood)
+      .lerp(face.clone().negate().add(V(-0.6, 0, 0)), wood)
       .lerp(chestWay(0, 0.1, -1), pull)
       .lerp(look, desk);
-    armTo(f, 'L', { at: left, fingers, palm, elbow: V(0.75, -1, -0.3).lerp(V(0.55, -1, 0.05), wood) }, dt);
+    armTo(f, 'L', { at: left, fingers, palm, elbow: V(0.75, -1, -0.3).lerp(V(0.55, -1, 0.05), wood), soft: 0.05 }, dt);
 
     // The hand that writes. The pencil stands up from it with the sheet on its end; is held out; is at the sheet; or is not there.
-    const waits: Hold = { hand: V(-0.36 + 0.012 * w(19, 0.6), 1.16 - drop + 0.014 * w(20, 0.9) - 0.03 * later.away * wood, 0.34), up: 0.98 + 0.03 * w(21, 0.7), left: -0.3 + 0.05 * w(22, 0.5), grip: PENCIL.held };
+    const waits: Hold = { hand: V(-0.34 + 0.012 * w(19, 0.6), 1.27 - drop + 0.014 * w(20, 0.9) - 0.03 * later.away * wood, 0.26), up: 1.2 + 0.03 * w(21, 0.7), left: 0.25 + 0.05 * w(22, 0.5), grip: PENCIL.held };
     const aim = m.me ? Math.atan2(m.me.x + 0.14, m.me.z - 0.5) : 0;
     const shows: Hold = { hand: V(-0.15 + 0.014 * w(23, 0.7), 1.4 + 0.022 * w(24, 0.8) - 0.17 * sinks, 0.56 - 0.03 * sinks), up: 0.56 + 0.035 * w(25, 0.9) - 0.24 * sinksLate, left: clamp(aim, -0.5, 0.5), grip: PENCIL.held };
-    const gathers: Hold = { hand: chestAt(-0.1, 0.24, 0.24), up: 1.15, left: -0.75, grip: PENCIL.held };
+    const gathers: Hold = { hand: chestAt(-0.14, 0.24, 0.36), up: 1.15, left: -0.75, grip: PENCIL.held };
     const held = between(between(waits, shows, out), gathers, now.pull * at);
     // At the sheet: words from its left edge to its right, line under line; while there is nothing in the hand it writes on just the same.
     const wrote = again > desk - 1e-6 && again > 0 ? line - 0.55 : t - r.scrawl;
-    const row = Math.floor(Math.max(0, wrote) / 0.62);
-    const along = clamp(wrote / 0.62 - row);
+    const row = Math.floor(Math.max(0, wrote) / LINE.takes);
+    const along = clamp(wrote / LINE.takes - row);
     const side = V().crossVectors(top, look).normalize(); // toward the reader's right, which is its own
+    const back = along < LINE.done ? 0 : (along - LINE.done) / (1 - LINE.done); // the hand goes back, and down to the next line, or up again to the first
     const strokes = wrote > 0 && desk > 0.9 && t < r.miss + 0.05 ? 1 : 0;
     const nib = page
       .clone()
-      .addScaledVector(side, mix(-0.09, 0.09, along < 0.86 ? along / 0.86 : 1 - (along - 0.86) / 0.14))
-      .addScaledVector(top, 0.09 - 0.03 * (row % 5) + 0.007 * Math.sin(time * 23) * strokes)
-      .addScaledVector(look, 0.004 + 0.03 * (along > 0.86 ? 1 : 0) * strokes + 0.05 * (1 - strokes));
-    const slant = { up: -0.95, left: 0.75 };
+      .addScaledVector(side, mix(-0.09, 0.09, along < LINE.done ? along / LINE.done : 1 - ease(back)))
+      .addScaledVector(top, 0.09 - 0.03 * mix(row % 5, (row + 1) % 5, ease(back)) + 0.007 * Math.sin(time * 23) * strokes)
+      .addScaledVector(look, 0.004 + 0.03 * Math.sin(Math.PI * back) * strokes + 0.05 * (1 - strokes));
+    const slant = { up: -0.5, left: 0.75 }; // (low and across: the hand well before the shoulder, not folded up against it)
     const grip = PENCIL.long - PENCIL.writes;
     const writes: Hold = { hand: nib.addScaledVector(toward(slant.up, slant.left), -PENCIL.writes), ...slant, grip };
     let has = between(held, writes, desk);
     // Lost: it looks at its hand, goes down, and feels about on the ground, nearer each time.
     if (fallen) lay = fallen.at.clone();
-    if (now.look * at > 0) has = between(has, { hand: chestAt(-0.2, 0.36, 0.34), up: 0.4, left: 0.3, grip }, now.look * at);
+    if (now.look * at > 0) has = between(has, { hand: chestAt(-0.24, 0.36, 0.42), up: 0.4, left: 0.3, grip }, now.look * at);
     if (low > 0) {
       const near = 1 - ramp(t, r.feel, r.find);
       const pats = t > r.feel && t < r.find ? Math.abs(Math.sin((t - r.feel) * 7.5)) : 0;
       const feels = lay.clone().add(V((0.2 * Math.cos((t - r.feel) * 3.1) + 0.05) * near, 0.035 + 0.05 * pats * near, -0.13 * near * Math.sin((t - r.feel) * 2.3)));
-      const down = r.loses ? ramp(t, r.stoop + 0.1, r.feel) * (1 - ramp(t, r.up, r.up + 0.75)) : 0;
+      const down = r.loses ? ramp(t, r.stoop, r.feel + 0.2) * (1 - ramp(t, r.up, r.up + 0.98)) : 0;
       has = between(has, { hand: feels, up: 0.05, left: 1.1, grip }, down * at);
     }
     const pointing = toward(has.up, has.left);
@@ -362,12 +369,12 @@ export function ed(f: Figure): PersonAct {
     const down = ramp(low, 0.2, 0.6);
     const [sees, feels] = [empty * ramp(now.look * at, 0.1, 0.7) * (1 - down), empty * down];
     const open = clamp(sees + feels);
-    const rod = pointing.clone().multiplyScalar(desk > 0.5 || low > 0.2 ? -1 : 1); // held out, the point is by the thumb; writing, in the fist as a child has it, the butt is
     armTo(f, 'R', {
       at: has.hand,
-      ...(open > 0.001 && { fingers: V(0.35, 0.35, 0.8).multiplyScalar(sees).addScaledVector(V(0.15, -0.75, 0.6), feels), much: open }),
-      ...(open > 0.5 ? { palm: V(0.1, 0.75, -0.65).multiplyScalar(sees).addScaledVector(V(0, -0.6, -0.8), feels) } : { thumb: rod }),
+      fingers: pointing.clone().multiplyScalar(1 - open).addScaledVector(V(0.35, 0.35, 0.8), sees).addScaledVector(V(0.15, -0.75, 0.6), feels), // (the pencil comes straight out of the sleeve's end, which goes wherever it points)
+      palm: V(1, 0.3, 0).multiplyScalar(1 - open).addScaledVector(V(0.1, 0.75, -0.65), sees).addScaledVector(V(0, -0.6, -0.8), feels),
       elbow: V(-0.75, -1, -0.35),
+      soft: 0.05,
     }, dt);
 
     // The pencil and the sheet, in what truly holds them.

@@ -1,6 +1,6 @@
 /** Walter Gilman, and what can be asked of him (data/asks/gilman.ts), in the three: quick, tired, a student, and glad of anybody in the room. What he walked
  * against, and what somebody may stop walking against, keep one word in each ("dagegen", "contre", "en contra"). His second passage is a "Drehung", a "tour",
- * a "vuelta": it is one of the turns of the key. */
+ * a "giro": it is one of the turns of the key. */
 
 import type { ThreeTongues } from '../tongues';
 
@@ -117,7 +117,7 @@ export const GILMAN_TALK: ThreeTongues = {
       ? {}
       : {
           "What do you know of a silver key?": "¿Qué sabe de una llave de plata?",
-          "Not of the key. Of going through, yes. It only wants two stages. A passage out, and a passage back at some other point. I've got the first. The second is a turn by itself, and I'm never sure of it.": "De la llave, nada. De cómo se cruza, sí. Solo hacen falta dos etapas. Un paso para salir, y un paso para volver, en otro punto. El primero ya lo tengo. El segundo es una vuelta aparte, y de esa nunca estoy seguro.",
+          "Not of the key. Of going through, yes. It only wants two stages. A passage out, and a passage back at some other point. I've got the first. The second is a turn by itself, and I'm never sure of it.": "De la llave, nada. De cómo se cruza, sí. Solo hacen falta dos etapas. Un paso para salir, y un paso para volver, en otro punto. El primero ya lo tengo. El segundo es un giro aparte, y de ese nunca estoy seguro.",
         }),
     "What do you know of the horror here?": "¿Qué sabe del horror que hay aquí?",
     "Keziah Mason? She goes out by an angle and in again beside you, with the knife, so turn as she goes. She couldn't bear a crucifix, and that was only nickel. I'd take silver.": "¿Keziah Mason? Sale por un ángulo y vuelve a entrar junto a usted, con el cuchillo, así que gírese en cuanto se vaya. No pudo soportar un crucifijo, y era solo de níquel. Yo llevaría plata.",

@@ -53,12 +53,19 @@ const ARMS: readonly string[] = [
   seen('She looks at her hands as if she did not know where people keep them. In the end she sits, and puts them in her lap.'),
 ];
 
+const RIDGE = { poi: 'dunwich_whippoorwills', spot: [6.3, 0], face: 2.6 } as const;
+
 export const LAVINIA: PlacePerson = {
   id: ID,
   name: 'Lavinia Whateley',
   title: 'Mother of Two',
   region: 'dunwich',
-  at: [{ poi: 'dunwich_whippoorwills', spot: [6.3, 0], face: 2.6 }],
+  at: [ // the same spot in all of them: what is changed is she (render/personActs/lavinia.ts)
+    { ...RIDGE, told: TRUTH }, // her arms have come down: she sits
+    { ...RIDGE, told: KINDNESS }, // turned to the hills, and glad
+    { ...RIDGE, when: [at(QUEST, 2)] }, // the birds have stopped, and so has she
+    RIDGE,
+  ],
   body: { kind: 'person', look: { coat: 'rust', hat: 'none', hair: 'white', stoop: 0.25 }, figure: ID },
   act: { kind: 'own', heeds: true, calm: true },
   bulk: { radius: 0.35, height: 1.55, aim: 1.3 },

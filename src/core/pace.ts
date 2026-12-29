@@ -26,6 +26,19 @@ export function voicedCurve(samples: Float32Array, rate: number, window = 0.04):
   return curve;
 }
 
+/** How loud a recording is in each `window`-second stretch, against its own loud places (0..1): its syllables and what is stressed in them. */
+export function loudCurve(samples: Float32Array, rate: number, window = 0.04): Float32Array {
+  const n = Math.max(1, Math.round(rate * window));
+  const level = new Float32Array(Math.max(1, Math.floor(samples.length / n)));
+  for (let w = 0; w < level.length; w++) {
+    let sum = 0;
+    for (let i = w * n; i < (w + 1) * n; i++) sum += samples[i] * samples[i];
+    level[w] = Math.sqrt(sum / n);
+  }
+  const loud = [...level].sort((a, b) => a - b)[Math.floor(level.length * 0.97)] || 1e-6;
+  return level.map((l) => Math.min(1, l / loud));
+}
+
 /** How loudly the voice sounds `since` seconds into a recording played at `rate` (0..1): how fast the curve of speech rises about that moment against how fast it would if the speech were even, so a pause is 0 and a stressed word is near 1 (round 83: a horror's picture follows its voice). */
 export function voiceLevel(curve: Float32Array, since: number, rate = 1, window = 0.04): number {
   const at = Math.floor((since * rate) / window);

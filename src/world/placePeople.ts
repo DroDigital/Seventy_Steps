@@ -71,7 +71,9 @@ const litter = (p: Prop): boolean =>
 function lightOn(who: Waiting, at: PersonSpot, site: Pick<PoiSite, 'yaw'>): Prop[] {
   if (who.light !== 'lantern' && who.light !== 'moon') return [];
   const kit = makeSceneKit({ x: at.x, z: at.z, y: 0, front: { x: Math.sin(at.yaw), z: Math.cos(at.yaw) } }, {}, `person:${who.id}:${at.n}`);
+  const own = who.at[at.n]?.lamp;
   if (who.light === 'moon') kit.moon(0, 0);
+  else if (own) kit.put('sc_light', own[0], own[1], { y: own[2], flame: own[3], lit: 'lamp', v: 1, walk: true });
   else kit.put('swp_lantern', backTurned(at, site) ? -P.lamp[0] : P.lamp[0], P.lamp[1], { lit: 'lamp', walk: true }); // (to their left: what a hand is at in the people's acts is at the right one's)
   for (const p of kit.props) p.y += surface(p.x, p.z) + at.up;
   return kit.props;
@@ -87,6 +89,10 @@ export function planPeople(region: RegionDef, props: Prop[], spawns: SpawnPoint[
       if (!site) continue; // (tests/placePeople.test.ts holds every one of them to a place)
       const spot = spotOf(who.id, n, at, site);
       const free = freeSpots(spot, site);
+      if (at.lamp) { // (a tuft grew before Alice's, in the gap between those spots)
+        const [before, right] = at.lamp;
+        free.push({ x: spot.x + Math.sin(spot.yaw) * before - Math.cos(spot.yaw) * right, z: spot.z + Math.cos(spot.yaw) * before + Math.sin(spot.yaw) * right });
+      }
       for (let i = props.length - 1; i >= 0; i--) {
         const p = props[i]!;
         if (HARD.has(p.kind)) {
@@ -100,7 +106,7 @@ export function planPeople(region: RegionDef, props: Prop[], spawns: SpawnPoint[
         const s = spawns[i]!;
         if (Math.hypot(s.at.x - spot.x, s.at.z - spot.z) < peace && landsOwn(s)) spawns.splice(i, 1);
       }
-      props.push(...lightOn(who, spot, site));
+      if (!out.some((o) => o.id === spot.id && Math.hypot(o.x - spot.x, o.z - spot.z) < 0.1)) props.push(...lightOn(who, spot, site)); // (another standing on the same spot: one light, not one on the other)
       out.push(spot);
     }
   }

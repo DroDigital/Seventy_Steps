@@ -8,6 +8,8 @@
  */
 
 import type { Cond } from './asks/types';
+import type { CareId } from './careFolk/types';
+import type { EndingId } from './endings';
 
 export type Goal =
   | { kind: 'talk'; npc: string } // speak with them
@@ -22,7 +24,9 @@ export type Goal =
   | { kind: 'answer'; npc: string; question: string } // an answer given to something they ask (data/asks/types.ts): whichever it is, and it is remembered
   | { kind: 'visit'; spots: readonly Spot[]; ordered?: true } // each of these stood at: in this order, or in any
   | { kind: 'lay'; thing: string; at: readonly LaySpot[] } // a thing one carries set down at one of these: whichever it is, and it is remembered
-  | { kind: 'ending' }; // the dream brought to one of its endings (systems/endings.ts): chosen at the Court's Elder Sign, or in the Guide's offer
+  | { kind: 'road'; id: EndingId; place?: string } // a road to an ending has all it wants (systems/roads.ts, which begins, keeps and closes the two quests that have it). `place`: where the nearest of it is, for the tracker's line, as the lead has it (systems/roadLead.ts)
+  | { kind: 'care'; who: CareId } // somebody in the investigator's care brought through (data/careFolk/; docs/IN_YOUR_CARE.md): met as well where they were lost, or given up. Only whoever was brought through is paid for; the line in the journal goes by how it ended
+  | { kind: 'ending' }; // the dream brought to one of its endings (systems/endings.ts): had at the Court, or from the Guide, by whoever has what it wants
 
 /** Somewhere a quest sends one to stand: a spot of a place of interest. Nothing there can be failed, and what is left half done waits. */
 export interface Spot {
@@ -79,6 +83,7 @@ export interface QuestGift {
 export interface QuestStage {
   goal: Goal;
   note: string; // the journal's line while it is open
+  instead?: readonly (Cond & { note: string })[]; // or, while one of these holds, the first that does: what `note` says is not so for whoever told somebody that there is nothing to wait for
   gift?: QuestGift; // what closing this stage by its own goal gives (a stage the world passed over gives nothing, but the pay for a thing already fetched or a hunt already done)
   waits?: true; // never passed over, whatever is met after it: it closes by its own goal and no other (2026-12-28: the knock at a lit door, and the first of two horrors)
   optional?: boolean; // may be gone past: its goal closes this stage alone, and never the stages before it (2026-12-08: the Crawling Chaos's)
@@ -93,11 +98,14 @@ export interface QuestDef {
   next?: string; // the next link of a chain (2026-12-27): begun as this one is done, or the first after it that is neither done nor has its horror down already (one under way is not passed over); whoever followed this one is led on to the first of the chain that stands open
   stages: readonly QuestStage[];
   done: string; // the journal's line once it is done
+  lostDone?: string; // ...where whoever was in the investigator's care was lost (every quest with a goal `care` has it): what he came back with, and no word of failing
+  gaveDone?: string; // ...or was given up
   reward: QuestGift;
 }
 
 import { discoveryQuests } from './discoveriesQuests';
 import { PLACE_QUESTS } from './placePeople';
+import { CARE_QUESTS } from './questsCare';
 import { SHUT_IN_QUESTS } from './questsShutIns';
 import { SEALS } from './tuning';
 import type { WeaponId } from './weapons';
@@ -151,7 +159,7 @@ const HAND: Readonly<Record<string, QuestDef>> = {
       { goal: { kind: 'seals', count: SEALS.kadath }, note: "Kadath's door is sealed by the great horrors of the waking world. Kuranes says four must fall before it opens; Keziah Mason was one." },
       { goal: { kind: 'reach', sign: 'beyond_threshold' }, note: "Kadath's door stands open. The Great Ones hold the hall beyond it, and the Ultimate Gate will not open while they hold you. Put them down, and pass through to the Threshold of the Silver Key." },
     ],
-    done: 'I have reached the Threshold. What happens now is my choice.',
+    done: 'I have reached the Threshold. There is more than one way out from here, and none of them is had for the asking.',
     reward: { insight: 2 },
   },
   zadok: {
@@ -221,16 +229,30 @@ const HAND: Readonly<Record<string, QuestDef>> = {
     after: 'kadath',
     lenient: true, // the dream may end before every horror has fallen ('Umr offers the Gate itself): an ending closes what is left, the Crawling Chaos's stage among it
     stages: [
-      { goal: { kind: 'slay', boss: 'umr_at_tawil' }, note: "'Umr at-Tawil, the Guide, keeps the last gate in the Ultimate Void, across the span north of the First Gate. When his strength fails he may offer to go through the Gate with you: that is an ending. Strike him down instead, and the way goes on to Yog-Sothoth and the Court." },
+      { goal: { kind: 'slay', boss: 'umr_at_tawil' }, note: "'Umr at-Tawil, the Guide, keeps the last gate in the Ultimate Void, across the span north of the First Gate. When his strength fails he stops, and can be spoken with. He goes through the Gate with whoever can show him nine turnings of the key. For anyone else he stands aside, and the way goes on to Yog-Sothoth and the Court." },
       { goal: { kind: 'slay', boss: 'yog_sothoth' }, note: "Randolph Carter says Yog-Sothoth is the gate and the key and the guardian, and while it holds, the tall man's way stays open. It waits in the Gate of Spheres, past 'Umr at-Tawil and four dimensions of the Outer Dark: take the storm gate on the Last Shore." },
       { goal: { kind: 'slay', boss: 'azathoth' }, note: 'Azathoth waits in its Court at the centre of all, past the Gate of Spheres, blind, and answers every shot and every sprint. Its blows are aimed at no one but fall over the whole court, in rings, beats and boils: read each by where it will fall and when, and strike it at the flank between them until the piping fades.' },
-      { goal: { kind: 'slay', boss: 'nyarlathotep' }, optional: true, note: "The piping has faded, and the silver key hangs before the Elder Sign in Azathoth's Court. The Crawling Chaos keeps a hall of his own west of Azathoth's arena, and its doors open to whoever comes. Put him down, or go on to the key: the dream may be ended without him." }, // (2026-12-08: the hall the Kadath line pointed at; an ending closes this stage, so he is led to, not required, and his own fall closes no stage before his)
-      { goal: { kind: 'ending' }, note: "The piping has faded. The silver key hangs before the Elder Sign in Azathoth's Court: close your hand on it to wake and seal the Gate. The tall man waits aside: attend him, and the knee bends." },
+      { goal: { kind: 'slay', boss: 'nyarlathotep' }, optional: true, note: "The piping has faded, and the silver key hangs before the Elder Sign in Azathoth's Court. The Crawling Chaos keeps a hall of his own west of Azathoth's arena, and its doors open to whoever comes. Put him down, or leave him his hall: the dream may be ended without him." }, // (2026-12-08: the hall the Kadath line pointed at; an ending closes this stage, so he is led to, not required, and his own fall closes no stage before his)
+      { goal: { kind: 'ending' }, note: "The piping has faded. The silver key hangs before the Elder Sign in Azathoth's Court, and the tall man waits aside. Neither is had for the asking: Ways Out, in the journal, says what is wanting for each." },
     ],
     done: 'The dream is ended, and the choice was my own.',
     reward: { stones: 2, insight: 3 },
   },
+  // --- the two that carry a road to an ending (2026-12-28; docs/OUTSIDENESS.md 9.5): begun by either answer to what Kuranes asks, or by themselves
+  // once Kadath is behind one (systems/roads.ts), without a card, and written on the page Ways Out and nowhere else in the journal
+  somebody_to_wake_for: {
+    title: 'Somebody to Wake For',
+    stages: [{ goal: { kind: 'road', id: 'seal' }, note: 'Kuranes had nobody left who would have noticed. Seven who would notice, if I did not wake; and the words Dr. Willett used on Curwen, for the Gate.' }],
+    done: 'There are seven who would notice, and I have the words.',
+    reward: {},
+  },
+  ninth_turning: {
+    title: 'The Ninth Turning',
+    stages: [{ goal: { kind: 'road', id: 'silver_key' }, note: "A silver key is turned nine times, and nobody has the whole of it. Whoever has been near a gate knows a piece. The last piece is Randolph Carter's." }],
+    done: 'I know how it is turned, all nine times. It is the Guide who has to see it.',
+    reward: {},
+  },
 };
 
 /** The quests of the story, the favours of the people shut in (questsShutIns.ts), and the discovery of every open horror (round 63: data/discoveriesQuests.ts). */
-export const QUESTS: Readonly<Record<string, QuestDef>> = { ...HAND, ...SHUT_IN_QUESTS, ...PLACE_QUESTS, ...discoveryQuests() };
+export const QUESTS: Readonly<Record<string, QuestDef>> = { ...HAND, ...SHUT_IN_QUESTS, ...CARE_QUESTS, ...PLACE_QUESTS, ...discoveryQuests() };

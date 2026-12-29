@@ -4,6 +4,8 @@
  * never spell it two ways. (`said:` belongs to the hints, `thanks:` to the people's thanks.) Data only.
  */
 
+import type { LostHow } from './careFolk/types';
+
 /** The thing in the night sky has been seen. */
 export const CLAIM = 'claim';
 /** ...and it was looked away from. */
@@ -15,9 +17,25 @@ export const CONFIDED = 'claim.told';
 export const HE_SPOKE = 'he.spoke';
 /** One of the nine turnings of the silver key is known, by whose piece of it it is (data/turnings.ts; docs/OUTSIDENESS.md 9.3). */
 export const turningKey = (from: string): string => `turning:${from}`;
+/** The road to an ending that is followed from the journal, or was named to Randolph Carter; the one the main line has taken by itself, and keeps to; and whom or what on it was picked on the page (systems/roads.ts). At most one of each. */
+export const roadKey = (id: string): string => `road:${id}`;
+export const ledKey = (id: string): string => `led:${id}`;
+export const pickedKey = (what: string): string => `picked:${what}`;
+/** It has been said that there is more than one way out; that a road has all it wants; and how many voices have been told of, up to the seven that are asked for. */
+export const ROADS_TOLD = 'roads.told';
+export const wholeKey = (id: string): string => `whole:${id}`;
+export const voiceKey = (n: number | ''): string => `voice:${n}`;
+/** The key at the Court was tried, and did not turn. */
+export const KEY_TRIED = 'key.tried';
+/** The Guide has yielded, for good (docs/OUTSIDENESS.md 9.3). */
+export const GUIDE_YIELDED = 'guide.yielded';
+/** The night before the Court has been kept as a save of its own (docs/OUTSIDENESS.md 9.5). */
+export const NIGHT_KEPT = 'court.night';
 
 /** An inquiry has been put to somebody. */
 export const askedKey = (who: string, inquiry: string): string => `asked:${who}.${inquiry}`;
+/** Of a row that says its lines one at a time (`inTurn`: data/asks/types.ts): this one of them has been said. */
+export const lineKey = (who: string, row: string, n: number): string => `line:${who}.${row}.${n}`;
 /** A question of theirs was answered, so. */
 export const replyKey = (who: string, question: string, reply: string): string => `reply:${who}.${question}.${reply}`;
 /** A deed of the Tall Man's path is done, or was turned afterwards (data/deeds.ts). */
@@ -54,3 +72,14 @@ export const handedKey = (who: string, title: string): string => `page:${who}.${
 export const markedKey = (poi: string): string => `marked:${poi}`;
 /** A place's own guard comes back no more: somebody there has been helped (data/placePeople/types.ts `quietAfter`). */
 export const quietKey = (poi: string): string => `quiet:${poi}`;
+/**
+ * Somebody in the investigator's care (data/careFolk/; docs/IN_YOUR_CARE.md): that it has begun (`asked`) and which halts were reached; that they
+ * were brought through; that they were lost, and what one did in their last minute; that they were given up; that what was left of them was brought
+ * back, and in which words; and that what had come for somebody given up lets one pass in its land until the next rest.
+ */
+export const careKey = (id: string, what: string): string => `care:${id}.${what}`;
+export const keptKey = (id: string): string => `kept:${id}`;
+export const lostKey = (id: string, how?: LostHow): string => (how ? `lost:${id}.${how}` : `lost:${id}`);
+export const gaveKey = (id: string): string => `gave:${id}`;
+export const broughtKey = (id: string, how: 'true' | 'kind'): string => `brought:${id}.${how}`;
+export const truceKey = (realm: string): string => `truce:${realm}`;

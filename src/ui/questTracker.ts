@@ -5,16 +5,19 @@
  * asks (ui/questBrief.ts) and the way to it: a pointer turned as the minimap's picture is, and the distance. It stands out for a few
  * seconds when it is new, or its stage has moved on, and rests dimmer after. Where it ends in a horror that asks more than the investigator has,
  * a second, quieter entry under it says what is nearer their strength and the way to that (2026-12-28; systems/guidance.ts `turnTo`): a favour
- * begun, someone behind a lit door, a realm. It is not shown in a menu, a fight with a horror, the dying, or
+ * begun, someone behind a lit door, a realm. While no way out of the dream is ready, a small line under the main step says so
+ * (2026-12-28; docs/OUTSIDENESS.md 9.5). It is not shown in a menu, a fight with a horror, the dying, or
  * when the setting is off (Settings › Play). The lead is read a few times a second; the pointer follows the camera every frame.
  */
 
 import type { XZ } from '../core/geom';
 import { story, t as tr } from '../core/i18n';
+import { QUESTS } from '../data/quests';
 import type { Game } from '../systems/components';
 import { engagedFights } from '../systems/bossFight';
 import { turnTo } from '../systems/guidance';
 import { currentLead } from '../systems/lead';
+import { noWayYet } from '../systems/roads';
 import { grave, horrorGrade } from '../systems/threat';
 import { BONE, el, GOLD, PAPER, setStyle, setText } from './hudKit';
 import { distanceWords, goalLine } from './questBrief';
@@ -46,6 +49,7 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   el(`width:4px;height:4px;flex:none;transform:rotate(45deg);background:${GOLD}38;border:1px solid ${GOLD}cc`, '', ruleWrap);
   const line = el(`font-size:13.5px;line-height:1.4;letter-spacing:.25px;color:${PAPER}`, '', box);
   const main = createWay(box, GOLD);
+  const after = el(`margin:6px 0 0 -40px;font-size:11.5px;line-height:1.35;letter-spacing:.25px;color:${BONE};opacity:.86;display:none`, '', box); // that nothing is ready for the end of it yet
   const other = el('margin-top:10px;display:none', '', box); // what to turn to instead
   const heading = el(`font-size:9.5px;letter-spacing:1.7px;color:${GOOD};text-transform:uppercase;opacity:.9`, '', other);
   const name = el(`margin-top:2px;font-size:12.5px;line-height:1.35;letter-spacing:.25px;color:${BONE}`, '', other);
@@ -72,6 +76,9 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
             setText(name, turn.name.charAt(0).toUpperCase() + turn.name.slice(1));
           }
           instead = turn?.at ?? null;
+          const unready = !lead.road && !!lead.quest && !!QUESTS[lead.quest]?.main && noWayYet(g); // (2026-12-28: from Carter's first talk on; systems/roads.ts)
+          setStyle(after, 'display', unready ? 'block' : 'none');
+          if (unready) setText(after, tr('hud.track.noWay'));
           if (`${lead.title}|${words}` !== key) {
             [key, since] = [`${lead.title}|${words}`, now]; // a first sight stands out, and so does a stage that moves on
             setText(title, story(lead.title));

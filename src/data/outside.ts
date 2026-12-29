@@ -1,7 +1,8 @@
 /**
  * The Tall Man's path in numbers (2026-12-28; docs/OUTSIDENESS.md 3 and 7.2): how much of what does not belong here is in the investigator.
  * Dr. Armitage's word for it is *outsideness* ("The Dunwich Horror"); the author's, for the work, is corruption. It grows by deeds alone
- * (data/deeds.ts), and never by killing, dying, a failing mind or a drug. What it is at any moment is worked out in systems/outsideness.ts.
+ * (data/deeds.ts), and never by killing, dying, a failing mind or a drug; nor by anybody's death but one: of whoever the investigator had taken into his
+ * care, and lost while he was there (the author, 2026-12-29; docs/IN_YOUR_CARE.md). What it is at any moment is worked out in systems/outsideness.ts.
  * Data only.
  */
 

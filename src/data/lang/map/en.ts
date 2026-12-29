@@ -78,6 +78,8 @@ export const EN_MAP = {
   'mark.slain': 'A horror, slain',
   'mark.lair': 'A horror\'s lair',
   'mark.noRise': 'It will not rise again',
+  'mark.yielded': 'One who fights no more',
+  'mark.aside': 'He stands in his ring, and will hear you',
   'mark.dwells': 'Something great dwells here',
   'mark.met': 'Someone you have met',
   'mark.figure': 'A figure',

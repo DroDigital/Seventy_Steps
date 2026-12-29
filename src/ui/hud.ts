@@ -40,6 +40,7 @@ import { createCalm } from './calm';
 import { createHourCards } from './hourCards';
 import { createPartCards } from './partCards';
 import { createRealmCards } from './realmCards';
+import { nameWithin } from './nameWithin';
 import { createSeenLines } from './seenLine';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
@@ -207,7 +208,13 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   g.events.on('InsightChanged', (e) => { // (what an upgrade costs is seen as it is bought, in the sign's menu)
     if (e.cause === 'tome') say(`${story(e.source).toUpperCase()}  ${tr('hud.insightGain', { sign: sign(e.change), n: Math.abs(e.change) })}`);
   });
-  g.events.on('Vanquished', (e) => great.show(tr('hud.vanquished'), 'victory', story(e.name).toUpperCase(), story(EPITAPHS[creatureOf(g, e.entity)?.id ?? ''] ?? '') || undefined));
+  g.events.on('Vanquished', (e) => {
+    const tell = (): void => {
+      if (e.aside && g.sheltered) return void setTimeout(tell, 200); // (he is still saying so)
+      great.show(tr(e.aside ? 'hud.aside' : 'hud.vanquished'), 'victory', story(e.name).toUpperCase(), story(EPITAPHS[creatureOf(g, e.entity)?.id ?? ''] ?? '') || undefined);
+    };
+    tell();
+  });
   g.events.on('Exhaled', (e) => setTimeout(() => great.show(tr('hud.breathes'), 'place', story(e.name).toUpperCase(), tr('hud.breathesNote')), 7500)); // after the fall's own words (round 26)
   g.events.on('Foreboding', (e) => setTimeout(() => great.show(tr('hud.stirs'), 'place', e.words, ''), 2500)); // after the sound has reached them (round 26)
   g.events.on('WayOmen', (e) => say(story(e.words))); // a line said on a trail to a horror (round 62)
@@ -218,7 +225,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const questNews = createQuestNews();
   g.events.on('QuestChanged', (e) => {
     const news = questNews(e, g.frame);
-    if (news) say(tr(`hud.quest${news}`, { title: story(e.title).toUpperCase() }), news !== 'Updated'); // (one done and one begun must be read: they are the last of all that a horror's fall has to say)
+    if (news && !e.lost) say(tr(`hud.quest${news}`, { title: story(e.title).toUpperCase() }), news !== 'Updated'); // (one done and one begun must be read: they are the last of all that a horror's fall has to say)
   });
   g.events.on('Hunted', (e) => { // (the tracker counts the hunt it follows, and the last of any closes its stage, which has a line of its own)
     const goal = QUESTS[e.quest]?.stages[g.overworld!.quests.get(e.quest) ?? -1]?.goal;
@@ -247,6 +254,12 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   };
   g.events.on('Laid', (e) => see(laidWords(e.thing, e.spot)));
   g.events.on('Visited', (e) => see(e.seen));
+  g.events.on('SaidAloud', (e) => { // (he has no voice: his words are read, and then what comes of them)
+    seen.say(tr('hud.quoted', { text: story(e.words) }));
+    if (e.then) seen.say(story(e.then));
+    lowLine(clock.now, performance.now());
+    board.step(clock.now, false);
+  });
 
   /** The low line: what was seen stands there once nothing else is being read, on it or in the middle of the screen; else what somebody mutters, or a place says. */
   function lowLine(now: number, page: number): void {
@@ -362,14 +375,14 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const near = interactable(g);
       const verb = cap(tr(near?.door ? (near.door === 'strange' ? 'hud.knockAt' : 'hud.callOn') : near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough'));
       const whole = near?.greet ?? (near?.kind === 'lay' || near?.kind === 'visit' ? near.name : undefined); // (2026-12-28: what has words of its own for it: "Knock back", "Put the letter through the door")
-      const nearWords = !near ? '' : whole ? story(whole) : near.unnamed ? cap(tr('hud.speakTo', { name: near.name })) : `${verb} ${story(near.name)}`;
+      const nearWords = !near ? '' : whole ? story(whole) : near.unnamed ? cap(tr('hud.speakTo', { name: near.name })) : `${verb} ${nameWithin(story(near.name))}`;
       const e = glyph('interact');
       const mounted = g.player.mount.active;
       const mountKey = mounted ? mounted : mountUnlocked(g) && !(tipsOn() && tipWaiting(steps, 'mount')) ? `summon:${g.player.mount.selected}` : ''; // the first steps' card teaches the summons first
       if (mountKey !== mountTip) { mountTip = mountKey; mountTipUntil = 0; }
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const land = !act && !near && !gate ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27)
+      const land = !act && !near && !gate && !seen.busy ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27); never under what is being read of what was just done
       const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
       const mountTurn = mountKey !== '' && !hands && !gate && !land && (!!mounted || (!act && !near)); // nothing that stands before it has the line
       if (mountTurn && busy === 'visible' && mountTipUntil === 0) mountTipUntil = now + MOUNT_TIP_MS; // its time runs from when it is first seen

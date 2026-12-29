@@ -2,14 +2,16 @@
  * Autosave (spec §3D: save/load as localStorage JSON): every WORLD.saveSeconds while the
  * investigator lives, after resting, travelling and rising again from death, when the page is
  * hidden, and at once after what is remembered of one: an answer given, a deed done or turned
- * (`KEPT`). Where the browser refuses storage (a private window, a full quota) the game plays on unsaved.
+ * (`KEPT`). The night before the Court is kept beside it (save.ts `keepNight`). Where the browser refuses storage (a private window, a full quota) the game plays on unsaved.
  */
 
 import { t } from '../core/i18n';
 import { desktop } from './desktop';
 import { WORLD } from '../data/tuning';
 import type { Game } from '../systems/components';
-import { saveGame, type SaveStore } from '../systems/save';
+import { NIGHT_KEPT } from '../data/outsideKeys';
+import { COURT_SIGN } from '../systems/endings';
+import { keepNight, saveGame, type SaveStore } from '../systems/save';
 
 /** The page's localStorage, or null where it is unavailable. */
 export function browserStore(): SaveStore | null {
@@ -52,7 +54,7 @@ export function browserStore(): SaveStore | null {
 }
 
 /** What one said and did is on the disk before anybody could close the page on it, and choose again (2026-12-28; docs/OUTSIDENESS.md 5.2). An inquiry is not among it: it can be put as often as one likes. */
-const KEPT = ['Deed', 'Turned', 'Signed', 'Unsigned', 'StoodBy', 'Laid', 'Claimed'] as const;
+const KEPT = ['Deed', 'Turned', 'Signed', 'Unsigned', 'HandOpened', 'StoodBy', 'Laid', 'Claimed'] as const;
 
 let flush: (() => void) | null = null;
 let halted = false;
@@ -61,6 +63,15 @@ let refused = false; // a save was refused and the player told; told again only 
 /** Stops saving for good: a frame threw (main.ts), and what it left behind may not be sound. */
 export function haltAutosave(): void {
   halted = true;
+}
+
+/** Does what puts another save in the place of this journey's, with nothing written over it: whatever is played on here, once it has been done, is kept nowhere (the page is about to be left). Where it could not be done, saving goes on as before. */
+export function inPlaceOfSave(act: () => boolean): boolean {
+  const was = halted;
+  halted = true;
+  const done = act();
+  halted = done || was;
+  return done;
 }
 
 /** Saves at once, if a game is being autosaved (before quitting to the desktop, before a crash screen). */
@@ -98,7 +109,18 @@ export function startAutosave(g: Game, store: SaveStore): void {
     });
   };
   for (const kind of KEPT) g.events.on(kind, soon);
+  if (!__DEMO__) {
+    const night = (): void => { // the last hour in which every way out is still open: at the last sign, at every rest there, and when the Guide opens the Gate (docs/OUTSIDENESS.md 9.5)
+      if (halted || g.ecs.c.dead.has(g.player.id)) return;
+      const first = !g.overworld?.told.has(NIGHT_KEPT);
+      if (keepNight(g, store) && first) g.events.emit('Notice', { text: t('n.night') });
+    };
+    g.events.on('Discovered', ({ sign }) => sign === COURT_SIGN && night());
+    g.events.on('Rested', ({ sign }) => sign === COURT_SIGN && night());
+    g.events.on('ArchOpened', night);
+  }
   g.events.on('Answered', ({ kind }) => kind === 'reply' && soon());
+  g.events.on('Care', ({ change }) => ['begun', 'halt', 'kept', 'lost', 'gave'].includes(change) && soon()); // somebody in one's care (systems/care.ts): a halt, and how it ended, in the moment it happens
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
   setInterval(save, WORLD.saveSeconds * 1000);

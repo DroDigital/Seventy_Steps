@@ -22,29 +22,36 @@ import { DOCUMENTS, documentSkin } from '../data/documents';
 import { LEAN } from '../data/outside';
 import { replyKey } from '../data/outsideKeys';
 import { speakerDef } from '../data/speakers';
-import { mannerOf, plain, shown, unmarked, type Manner } from '../data/speech';
+import { mannerOf, plain, shown, spokenAs, unmarked, type Manner } from '../data/speech';
 import { RUN } from '../systems/runSetting';
 import { answer, openAsks, type Open, type Row } from '../systems/answers';
 import { paper } from './skins/paper';
 import { tome } from './skins/tome';
 import { spokenFor } from '../data/speechLines';
+import type { Interactable } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
+import { calledNow } from '../systems/known';
 import { button, createScreen, el, type Page, type Screen } from './menuKit';
 import { keyLayout } from '../core/bindings';
 import { allPads, handKey } from '../core/pads';
 import { PAD_BUTTON } from '../core/padMap';
 import { sendToPad } from '../core/rumble';
 import { glyph } from './glyphs';
+import { createHeldWords } from './heldWords';
 import { handOf, loadHands, OWN, stray } from './hands';
 import { reducedMotion } from './menuFx';
 import { fades } from './menuParts';
 import { createReplies } from './replies';
+import { moreAt } from './scrollCue';
 import { shadeGround } from './softShade';
 
 export interface Dialogue {
   readonly open: boolean;
   readonly talking: boolean; // someone speaking: the world goes on
   readonly reading: boolean; // a page read: the world stands still
+  readonly wordsFrom: number; // where the words of a talk begin on the screen (0 its upper edge, 1: there are none), for the camera (render/talkTilt.ts)
+  /** The investigator speaks to whoever stands before them (main.ts, before the step that opens the talk): one whose name nobody has told them is called what one sees of them, until they say it. */
+  meets(who: Interactable | null): void;
   readonly struck: boolean; // a blow ended the last talk: whoever was talking has to dodge at once, and no press of theirs is held back (main.ts)
 }
 
@@ -53,16 +60,25 @@ const words = (text: string): string[] => text.split(/[^\S\u00A0]+/).filter(Bool
 /** A style string as an object (for `Object.assign` onto an element's style). */
 const parse = (css: string): Record<string, string> => Object.fromEntries(css.split(';').filter(Boolean).map((d) => d.split(':') as [string, string]).map(([k, v]) => [k.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()), v]));
 
+/** What stands before a name and is no name: whoever says "Major" has not said who they are. */
+const STYLES = new Set(['The', 'Old', 'Major', 'Sir', 'Father', 'Doctor', 'Miss', 'Captain', 'Judge']);
+/** Whether `line`, as it is written, says `name` or a part of it that is a name. */
+export const saysName = (line: string, name: string): boolean => {
+  const parts = new Set(name.split(' ').filter((w) => !STYLES.has(w)));
+  return plain(line).split(/[^\p{L}'-]+/u).some((w) => parts.has(w));
+};
+
 const advances = (code: string): boolean => code === keyLayout.interact;
 
 /** An element of the look `kind` (ui/menuCss.ts: TALK), added to `parent`. */
 const part = (parent: HTMLElement, kind: string, text = '', tag: keyof HTMLElementTagNameMap = 'div', css = ''): HTMLElement => Object.assign(el(parent, tag, text, css), { className: kind });
 
 /** A choice taken by the key that talks and takes, that key drawn before its words. */
-function act(parent: HTMLElement, text: string, run: () => void): void {
+function act(parent: HTMLElement, text: string, run: () => void): HTMLButtonElement {
   const b = button(parent, text, run);
   b.className = 'quiet act';
   part(b, deviceInUse() === 'pad' ? 'pad' : '', glyph('interact'), 'kbd');
+  return b;
 }
 
 /** A word not yet said, and the same said: it comes out of the dark as ink into a page (a faint blur, a breath of space between its letters, a sink of two pixels), and no more. */
@@ -127,14 +143,17 @@ function companionsWay(g: Game): -1 | 0 | 1 {
 
 export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
   loadHands();
-  const talk = createScreen(8, 'transparent', 'left:50%;bottom:15%;transform:translateX(-50%);width:min(720px,92vw);padding:14px 18px;isolation:isolate', true, true); // no box: the words stand on the world (round 30)
+  const talk = createScreen(8, 'transparent', 'left:50%;bottom:15%;transform:translateX(-50%);width:min(calc(720px * clamp(1, var(--caption, 1), 1.4)),92vw);padding:14px 18px;isolation:isolate', true, true); // no box: the words stand on the world (round 30); and larger words have the wider page, not one line more of it
   const read = createScreen(8, '#050506cc'); // borderless Obsidian Veil mist for plain reading sheets
+
+  const held = createHeldWords(g); // what is seen while the answer that ends a road is held (2026-12-29)
 
   /** Closes the talk, and whoever is speaking is cut off (the voices). */
   const leave = (): void => {
     stopSaying();
     list.close();
     list.attend(false);
+    held.clear();
     talk.close();
     g.events.emit('Silenced', {});
   };
@@ -142,6 +161,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
   /** The line being said: its words as drawn, how many are said, and what will say the rest. */
   let spans: HTMLSpanElement[] = [];
   let said = 0;
+  let from = 1; // where the words begin on the screen
   let timer = 0;
   let resting = 0; // the breath after the last word
   let frame = 0;
@@ -188,6 +208,12 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     words: () => ({ hold: t('talk.hold'), again: t('talk.again') }),
     onward: () => talk.open && onward(),
     other: () => companionsWay(g),
+    runs(k, share) {
+      const what = rows[k]?.shows;
+      if (!what) return;
+      if (what === 'voices') held.run(share, panelOf(talk));
+      g.events.emit('Holding', { what, share });
+    },
     tremble(share) { // straight to the pad: the game's own rumble is held off for as long as a talk is open (main.ts)
       const gain = deviceInUse() === 'pad' ? Math.max(0, Math.min(1, hands.vibration?.() ?? 0)) : 0;
       const now = performance.now();
@@ -199,15 +225,19 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     },
   });
 
+  let before: Interactable | null = null; // who stood there as the investigator spoke
   g.events.on('Talked', ({ npc, name, title, lines, page: handed, voice, rumor, shop }) => {
     g.sheltered = true; // at once: a talk may open within a step, and the rest of that step must hold the investigator safe too (main.ts syncs it again at the next)
-    const speaker = `npc:${voice ?? npc}`;
+    const speaker = spokenAs(npc, voice);
     let telling: readonly string[] = lines; // what is said now, a line at a time, and which of them
     let i = 0;
     let handing: HandedPage | undefined = handed; // handed over when it has been said
     let lists = false; // what can be said stands below the last line
+    let over = false; // what was said was the last of it: there is something to go and do now
     let note = false; // "It is written down." stands with it: the first answer of the journey that is remembered
     let sheetUp = false; // the sheet is up already: drawn again, it does not come up again
+    let stranger = before?.unnamed && before.id === npc ? before.name : ''; // what they are called until they have said their name
+    before = null;
     const put = new Set<string>(); // what they have asked in this talk: asked once
     struck = false;
     hide(false);
@@ -219,7 +249,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     /** Whether a voice may still be saying this line: its last word begins a moment before it ends. */
     const speaking = (): boolean => manner() === 'said' && (!whole || performance.now() - whole < 1500);
     /** Whether the talk goes on once these lines are said. */
-    const goesOn = (): boolean => !!handing || openAsks(g, npc).rows.length > 0;
+    const goesOn = (): boolean => !!handing || (!over && openAsks(g, npc).rows.length > 0);
     /** What they ask, if they ask something and have not in this talk: said on after their other lines. */
     const asking = (): readonly string[] => {
       const q = openAsks(g, npc).question;
@@ -233,6 +263,8 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       sheetUp = false;
       ended = () => undefined;
       current = manner() === 'said' ? wordsShown(telling[i]!) : '';
+      if (stranger && saysName(telling[i]!, name)) stranger = '';
+      if (telling[i]) g.events.emit('LineUp', { npc, text: telling[i]! });
     };
     const say = (): void => {
       const text = wordsShown(telling[i]!);
@@ -270,6 +302,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
           tell(asking());
         }, t('talk.putAway'), (e) => void list.keys(e)));
       }
+      if (over) return finish(false);
       const more = asking();
       if (more.length) return tell(more);
       const open = openAsks(g, npc);
@@ -285,9 +318,10 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       cancelAnimationFrame(frame);
       rows = open.rows;
       lists = true;
+      stranger = ''; // (whoever never says it is known by it from here on, as the journal has it)
       const at = open.leans ? rows.findIndex((r) => r.id === open.leans!.id && r.kind === 'reply') : -1;
       list.open(
-        rows.map((r) => ({ say: story(r.say), asked: r.asked, hold: r.hold, trembles: r.hold >= LEAN.last.other })),
+        rows.map((r) => ({ say: story(r.say), asked: r.asked, hold: r.hold, trembles: !r.shows && r.hold >= LEAN.last.other })),
         { rest: trades() < 0 ? rows.length - 1 : trades(), lean: at < 0 ? null : { at, after: open.leans!.after * 1000, back: LEAN.after * 1000 } },
       );
       draw();
@@ -296,9 +330,12 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       if (row.kind === 'trade' || row.kind === 'leave') return finish(row.kind === 'trade' || trades() < 0); // (where they have asked something no line asks for the wares: whoever will not say goes on to them)
       const first = !answeredEver(g);
       const got = answer(g, npc, row);
+      if (!talk.open) return; // (it ended the dream: the scene has the screen)
       note = first && answeredEver(g);
       if (note) hands.pen?.();
       handing = got.page;
+      over = !!got.over;
+      if (over) return tell(got.lines);
       tell(handing ? got.lines : [...got.lines, ...asking()]);
     };
 
@@ -306,7 +343,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     const draw = (): void => {
       const was = headsOf(talk);
       talk.show(page);
-      settle(talk, was);
+      from = settle(talk, was);
     };
     const page: Page = {
       back: leave,
@@ -315,15 +352,15 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       },
       moves: (by) => list.move(by),
       frame(now, pad) {
-        if (panelOf(talk)?.style?.getPropertyValue?.('--fit') === '') settle(talk, null); // (drawn again: the other device was picked up)
+        if (panelOf(talk)?.style?.getPropertyValue?.('--fit') === '') from = settle(talk, null); // (drawn again: the other device was picked up)
         list.frame(now, pad);
       },
       build(p) {
         const how = manner();
         part(p, 'talk-shade', '', 'div', `background:${shadeGround(0.8)}`);
-        if (lists || how === 'seen') part(p, 'talk-shade near', '', 'div', `background:${shadeGround(0.66)}`); // (thin slanted words, and short ones, at the left: the dark is darkest under them)
-        part(p, `talk-name${how === 'said' ? '' : ' mute'}`, story(name));
-        part(p, `talk-title${how === 'said' ? '' : ' mute'}`, story(title));
+        part(p, 'talk-shade near', '', 'div', `background:${shadeGround(lists || how === 'seen' ? 0.66 : 0.52)}`); // (whoever speaks, and what every line begins with, stand at the left, where the wide dark has thinned already: a lit wall behind them leaves nothing to read; darkest under thin slanted words)
+        part(p, `talk-name${how === 'said' ? '' : ' mute'}`, stranger || story(name));
+        part(p, `talk-title${how === 'said' ? '' : ' mute'}`, story(title), 'div', stranger && 'visibility:hidden'); // (its room is kept: the name does not jump as it is learnt)
         const all = said; // a page drawn again keeps what was said, still; and where the list stands, the line above it is said
         if (how === 'sheet') {
           spans = [];
@@ -382,9 +419,11 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     if (!handing) telling = [...lines, ...asking()];
     line();
     talk.show(page);
-    settle(talk, null);
+    from = settle(talk, null);
     say();
   });
+
+  g.events.on('Ending', () => talk.open && leave()); // (2026-12-29: an answer can bring it, and its scene does not begin behind a talk)
 
   /** The words of the talk out of sight while a page is read over them. */
   const hide = (on: boolean): void => {
@@ -411,8 +450,14 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     get talking() {
       return talk.open;
     },
+    get wordsFrom() {
+      return talk.open ? from : 1;
+    },
     get reading() {
       return read.open || !!notePaper.screen?.open || !!tomeBook.screen?.open;
+    },
+    meets(who) {
+      before = who?.unnamed ? { ...who, name: calledNow(g, who.id) ?? who.name } : null;
     },
     get struck() {
       return struck;
@@ -431,23 +476,42 @@ function fresh(e: KeyboardEvent, run: () => void): void {
   if (!e.repeat) run(); // a repeat is a key still held (one down from before the page opened repeats too)
 }
 
-/** A page somebody handed over (data/asks/types.ts), in their hand; `back` puts it away, and `heard` is told of every key pressed on it. */
+/** Whether a body that scrolls has more below what it shows. */
+const moreBelow = (body: HTMLElement): boolean => /below|both/.test(moreAt(body.scrollTop, body.clientHeight, body.scrollHeight));
+
+/**
+ * A page somebody handed over (data/asks/types.ts), in their hand; `back` puts it away, and `heard` is told of every key pressed on it. While there
+ * is more of it than it shows, the same key reads on and only then puts it away: how a letter ends is what it was written for, and whoever
+ * reads by one key would never have seen it.
+ */
 export function handedPage(page: HandedPage, who: string, back: () => void, label = t('keys.back'), heard?: (e: KeyboardEvent) => void): Page {
   const hand = handOf(who);
+  let body: HTMLElement | undefined;
+  const on = (): void => {
+    if (!body || !moreBelow(body)) return back();
+    body.scrollBy({ top: body.clientHeight * 0.8, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
   return {
     back,
     wide: 720,
     keys: (e) => {
       heard?.(e);
-      fresh(e, back);
+      fresh(e, on);
     },
     build(p) {
       part(p, 'page-kind', t('talk.from', { name: story(speakerDef(who)?.name ?? '') }));
       part(p, 'page-name', story(page.title), 'h1');
       const text = part(p, 'page-text by-hand scroll', '', 'div', `font-family:${hand.face};font-size:${captionSize(17 * hand.size)}`);
       for (const para of page.text) el(text, 'p', story(para));
-      fades(text); // (a long letter is read on by the arrows, the wheel or the stick)
-      act(p, label, back);
+      fades(text); // (a long letter is read on by the arrows, the wheel or the stick, too)
+      body = text;
+      const key = act(p, label, on);
+      const tell = (): void => {
+        const words = key.childNodes?.[0];
+        if (words) words.textContent = moreBelow(text) ? t('talk.goOn') : label;
+      };
+      text.addEventListener('scroll', tell, { passive: true });
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(tell).observe(text); // (it is as long as its hand is large, and the hand may come late)
     },
   };
 }
@@ -478,13 +542,16 @@ const HEADS = '.talk-name,.talk-title,.talk-line,.talk-sheet';
 const heads = (talk: Screen): HTMLElement[] => [...(talk.root?.querySelectorAll<HTMLElement>(`[data-menu]:not([data-ghost]) :is(${HEADS})`) ?? [])];
 const headsOf = (talk: Screen): Heads => heads(talk).map((h) => h.getBoundingClientRect()).map(({ top, height }) => ({ top, height }));
 
+/** Where the first of them begins, as a part of the screen's height. */
+const wordsBegin = (talk: Screen): number => (headsOf(talk)[0]?.top ?? innerHeight) / (innerHeight || 1);
+
 /**
  * The page settles: whatever does not fit is set smaller until it does (the longest answers in the largest captions in a small window), and what
- * stood there before goes to its new place gently, as the list comes in below it.
+ * stood there before goes to its new place gently, as the list comes in below it. Gives where the words now begin (0 the screen's upper edge, 1: nowhere).
  */
-function settle(talk: Screen, was: Heads | null): void {
+function settle(talk: Screen, was: Heads | null): number {
   const panel = panelOf(talk);
-  if (!panel?.style?.setProperty) return;
+  if (!panel?.style?.setProperty) return 1;
   delete panel.dataset.brief;
   const lists = !!panel.querySelector('.sayings');
   const steps = lists ? ([['', 0.8], ['line', 0.75], ['bare', 0.5]] as const) : ([['', 0.5]] as const); // smaller; then their last line to two lines of it; then the list alone
@@ -502,12 +569,14 @@ function settle(talk: Screen, was: Heads | null): void {
     const { paddingLeft, paddingRight } = getComputedStyle(sheet);
     sheet.style.width = `${Math.ceil(right - left + parseFloat(paddingLeft) + parseFloat(paddingRight)) + 1}px`;
   }
-  if (!was?.length || reducedMotion()) return;
+  const begins = wordsBegin(talk); // (before anything is set moving)
+  if (!was?.length || reducedMotion()) return begins;
   const scale = panel.offsetHeight ? panel.getBoundingClientRect().height / panel.offsetHeight : 1;
   heads(talk).forEach((h, k) => {
     const by = was[k] ? (was[k].top - h.getBoundingClientRect().top) / (scale || 1) : 0;
     if (Math.abs(by) > 1) h.animate?.([{ transform: `translateY(${by.toFixed(1)}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,.84,.3,1)' });
   });
+  return begins;
 }
 
 /** A tome's or note's text on a page; `back` closes it. */

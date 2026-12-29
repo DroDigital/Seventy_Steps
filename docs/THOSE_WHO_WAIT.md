@@ -32,6 +32,7 @@ They are always there. Whoever finds them first, unsent, is spoken to all the sa
 |---|---|---|---|---|
 | the university | **Major Sir Eric Moreland Clapham-Lee**, `hub_laboratory` | the Assistant | carry the black case | where it is set down: with him, at the Assistant's door, or in the furnace |
 | | **Alice Keezar Peaslee**, `hub_theatre` | Wingate Peaslee | ask, and be asked | whether she and Nathaniel have a word from one another |
+| Arkham | **the Surveyor**, `arkham_blasted_well` (2026-12-29) | Ammi Pierce | walk him up to Ammi's lamp: [IN_YOUR_CARE.md](IN_YOUR_CARE.md) 4.1 | whether to give him his second reading |
 | Arkham | **the Thing on the Doorstep**, `arkham_doorstep` | the Night Operator | answer its knock; read | whose door the letter goes to: Dan Upton's, the living Derby's, or old Ephraim's |
 | | **Father Iwanicki**, `arkham_roofless_nave` | Joe Mazurewicz, once the witch is down | bring back the cross he blessed | bullets blessed with it, or the wall closed with it |
 | Providence | **Charles Dexter Ward**, `providence_catacombs` | Dr. Willett, once Curwen is down | look out of his old window over the city | what is said to him |

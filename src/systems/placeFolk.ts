@@ -1,7 +1,8 @@
 /**
  * Those who wait, in the running game (2026-12-28; data/placePeople/): each is set down at the place that is theirs now once one comes near it,
  * and is taken away and set down elsewhere where what has happened has moved them on. Never under one's eyes: somebody who is there no longer
- * is gone when nobody could see it (`PLACE_FOLK.unseen`). Not kept in a save: a load sets them down again.
+ * is gone when nobody could see it (`PLACE_FOLK.unseen`); one who stays at the same spot is at once what they are now, and changes before one's eyes. Not kept in a save: a load
+ * sets them down again.
  *
  * They have a place, a body one goes round and, where there is anything to say to them, somebody's name; no health, no brain and no side, so nothing hunts them, nothing can hurt
  * them and nothing can lock on to them. What is drawn of them is said by their model: `npc:<id>` by the people's figures (render/npcFigures.ts),
@@ -13,7 +14,7 @@ import type { Entity } from '../core/ecs';
 import { distXZ, type V3 } from '../core/geom';
 import { quietKey } from '../data/outsideKeys';
 import { PLACE_FOLK } from '../data/peopleTuning';
-import { everybody, type Waiting } from '../data/placeFolk';
+import { everybody, waiting, type Waiting } from '../data/placeFolk';
 import { PLACE_PEOPLE } from '../data/placePeople';
 import { POI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
@@ -23,6 +24,7 @@ import type { Game } from './components';
 import { stands } from './conditions';
 import { creatureModel } from './creatures';
 import { demoAllows } from './demo';
+import { takeGone } from './npcs';
 
 interface Folk {
   stood: Map<string, { e: Entity; spot: PersonSpot }>; // who stands in this world, and where
@@ -69,14 +71,39 @@ export function unseen(g: Game, at: V3, height: number): boolean {
   return eyes.every((eye) => [0, 1, -1].every((k) => [0.35, 0.95].every((share) => !hasLineOfSight(g.world, eye, { x: at.x + ax * k, y: at.y + height * share, z: at.z + az * k }))));
 }
 
+/** The body of one who waits, for whoever takes them over (care.ts): where they stand, or set down at the spot that is theirs if nobody has come near it yet. */
+export function bringFolk(g: Game, id: string): Entity | undefined {
+  const { stood } = folkOf(g);
+  const was = stood.get(id);
+  if (was) return was.e;
+  const who = waiting(id);
+  const spot = personSpot(id, g) ?? personSpot(id);
+  if (!who || !spot) return undefined;
+  const e = stand(g, who, spot);
+  stood.set(id, { e, spot });
+  return e;
+}
+
+/** Somebody let go of again (care.ts), somewhere on the way: the next look takes them from there, as anybody who has moved on, and sets them down where they belong now. */
+export function seatAgain(g: Game, id: string): void {
+  const was = folk.get(g)?.stood.get(id);
+  if (was) was.spot = { ...was.spot, n: -1 };
+}
+
 /** One look, a few times a second (pois.ts): whoever is due near `me` is set down, whoever has gone on is taken away once it cannot be seen. */
 export function folkSystem(g: Game, region: string): void {
   const { stood, near } = folkOf(g);
   const c = g.ecs.c;
   const me = c.transform.get(g.player.id)!.pos;
   for (const [id, was] of [...stood]) {
+    if (was.e === g.care?.e) continue; // in the investigator's care, and moved by nobody else until it is over (care.ts)
     const now = personSpot(id, g);
     if (now?.n === was.spot.n) continue;
+    const drawn = waiting(id)?.body;
+    if (now && !(drawn?.kind === 'person' && drawn.later) && now.poi === was.spot.poi && distXZ(now, was.spot) < 0.01 && now.yaw === was.spot.yaw && now.up === was.spot.up) { // it is they who have changed, and not their place: before one's eyes
+      was.spot = now;
+      continue;
+    }
     const [tr, body] = [c.transform.get(was.e), c.body.get(was.e)];
     if (tr && body && (g.player.listening === was.e || !unseen(g, tr.pos, body.height))) continue;
     if (tr) g.ecs.despawn(was.e);
@@ -98,6 +125,10 @@ export function folkSystem(g: Game, region: string): void {
     }
     near.add(key!);
   }
+  takeGone(g, (e) => {
+    const [tr, body] = [c.transform.get(e), c.body.get(e)];
+    return !tr || !body || unseen(g, tr.pos, body.height);
+  });
   hushPlaces(g);
 }
 

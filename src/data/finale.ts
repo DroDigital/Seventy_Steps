@@ -14,6 +14,31 @@ export const MAN_ASIDE = 7.6; // opposite the rise's side, past the sign's reach
 export const MAN_REACH = 2.2;
 export const GATE_AHEAD = 9; // where the Guide's turned back opens the Gate
 export const GATE_REACH = 2.1;
+/** The Guide once he has yielded: the share of his strength that is left him, and the metres within which he turns to whoever comes. */
+export const GUIDE = { left: 0.25, heeds: 16 } as const;
+
+/**
+ * The key tried while its road wants something yet (2026-12-29; docs/OUTSIDENESS.md 9.5): "as far as it will go and no farther". It turns so many
+ * degrees, comes up hard against the stop, stands against it a moment, and hangs again as it hung.
+ */
+export const KEY_TRIAL = { degrees: 40, stop: 0.42, held: 0.66, over: 1.4 } as const; // (seconds from the trying)
+
+/** The camera, for as long as the key is tried (and a moment after) or a hand is held out to it: so many radians to one side of it, so that it does not hang hidden behind the investigator's own back. A hand on the camera has it at once. */
+export const KEY_VIEW = { turn: 0.88, after: 1.1 } as const;
+
+/** How far round the tried key is, in degrees, `age` seconds after. */
+export function keyTurn(age: number): number {
+  const { degrees, stop, held, over } = KEY_TRIAL;
+  if (!(age > 0) || age >= over) return 0;
+  if (age < stop) return degrees * (age / stop) ** 1.7; // it goes the more easily the farther it goes...
+  const since = age - stop;
+  if (age < held) return degrees - 3.2 * Math.exp(-since * 16) * Math.sin(since * 58); // ...and is stopped dead, and rings against it
+  const back = (age - held) / (over - held);
+  return degrees * (1 - back * back * (3 - 2 * back));
+}
+
+/** The words that shut a gate, a line at a time: they come and go on the screen while a hand is closed on the key (docs/OUTSIDENESS.md 9.2). They stand on Charles Ward's leaf too (data/placePeople/ward.ts), and a test holds the two to each other. `[cdw]` */
+export const FORMULA: readonly string[] = __DEMO__ ? [] : ["OGTHROD AI'F", "GEB'L EE'H", 'YOG-SOTHOTH', "'NGAH'NG AI'Y", 'ZHRO'];
 
 export interface FinaleSpot {
   x: number;

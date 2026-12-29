@@ -8,7 +8,8 @@
 
 import { THEME, type DifficultyId } from '../data/tuning';
 import { playMenuMusic } from '../render/audio/music';
-import { activeSlot, useSlot } from '../systems/save';
+import { activeSlot, backToNight, useSlot } from '../systems/save';
+import { nightOffered } from './nightOffer';
 import { slotLines } from './titleSlots';
 import { makeAhead } from './loading';
 import { desktop } from './desktop';
@@ -30,6 +31,7 @@ export function title(shell: Shell, start: (fresh: boolean, difficulty?: Difficu
     slots: () => slotLines(shell.store),
     active: activeSlot(),
     useSlot: (slot) => useSlot(shell.store, slot),
+    night: { offered: (slot) => nightOffered(shell.store, slot), back: (slot) => !!shell.store && backToNight(shell.store, slot) },
     settings: shell.settings,
     change: shell.change,
     saveKeys: shell.saveKeys,

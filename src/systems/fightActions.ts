@@ -11,9 +11,11 @@ import type { InputFrame } from '../core/input';
 import { REALITY } from '../data/tuning';
 import { startMove } from './actions';
 import { engagedFights } from './bossFight';
+import { careAction } from './care';
 import type { Game } from './components';
 import { discoveryAction } from './discovery';
 import { finaleAction } from './finale';
+import { gateAction } from './guide';
 import { lampsOf } from './reality';
 import { SIGNATURES, type FightAction } from './signatures';
 import { riteAction } from './ways';
@@ -25,6 +27,8 @@ export function fightAction(g: Game): FightAction | null {
   if (a.move !== null) return null;
   const finale = finaleAction(g); // the key and the tall man, before a fight's own offer
   if (finale) return finale;
+  const gate = gateAction(g); // the Gate the Guide has opened
+  if (gate) return gate;
   const pp = c.transform.get(g.player.id)!.pos;
   for (const [e, f] of engagedFights(g)) {
     for (const l of lampsOf(g, f)) {
@@ -42,7 +46,7 @@ export function fightAction(g: Game): FightAction | null {
     const act = SIGNATURES[f.id]?.action?.(g, e, f);
     if (act) return act;
   }
-  return discoveryAction(g) ?? riteAction(g) ?? shortcutAction(g); // an altar or a rite's light in a horror's court; a shortcut's bar (round 127)
+  return discoveryAction(g) ?? riteAction(g) ?? shortcutAction(g) ?? careAction(g); // an altar or a rite's light in a horror's court; a shortcut's bar (round 127); a word to somebody in the investigator's care (2026-12-29)
 }
 
 /** What the hands can do now, in a fight that has put something else in them (the Alert's wheel): the prompt's line, its buttons as `{act}`. */

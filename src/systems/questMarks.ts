@@ -7,6 +7,7 @@
 import { asksOf } from '../data/asks';
 import { QUESTS } from '../data/quests';
 import { SPEAKERS } from '../data/speakers';
+import { isGone } from './careKept';
 import type { Game } from './components';
 import { stands } from './conditions';
 import { topicOf } from './npcs';
@@ -27,7 +28,7 @@ export function questMarks(g: Game): Map<string, Mark> {
     if ((goal?.kind === 'talk' || goal?.kind === 'give' || goal?.kind === 'answer') && !isDone(g, id)) out.set(goal.npc, 'answer');
   }
   for (const n of SPEAKERS) {
-    if (out.has(n.id)) continue;
+    if (out.has(n.id) || isGone(g, n.id)) continue;
     const q = topicOf(g, n).starts;
     const def = q ? QUESTS[q] : undefined;
     if (q && def && stageOf(g, q) === UNSTARTED && (!def.after || isDone(g, def.after))) out.set(n.id, 'ask');

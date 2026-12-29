@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ASKS } from '../src/data/asks';
 import type { Asks, Cond, Reply } from '../src/data/asks/types';
 import { LEAN } from '../src/data/outside';
-import { askedKey, handedKey, heardKey, laidKey, markedKey, replyKey, stepTaken, stoodKey, tokenKey } from '../src/data/outsideKeys';
+import { askedKey, deedKey, handedKey, heardKey, laidKey, markedKey, replyKey, stepTaken, stoodKey, tokenKey, turnedKey } from '../src/data/outsideKeys';
 import { QUESTS } from '../src/data/quests';
 import { answer, askAgain, openAsks, openQuestion, type Row } from '../src/systems/answers';
 import type { Game } from '../src/systems/components';
@@ -19,6 +19,7 @@ import { talk } from '../src/systems/npcs';
 import { claim, deed, isDone, isTurned, outsideStage, stoodBy, undoStep } from '../src/systems/outsideness';
 import { setStage } from '../src/systems/outsideLever';
 import { isDone as questDone, stageOf } from '../src/systems/quests';
+import { trackedLead } from '../src/systems/lead';
 import { sameMeeting } from '../src/systems/meetings';
 import { remarkNow } from '../src/systems/remarks';
 import { parseSave, snapshot } from '../src/systems/save';
@@ -73,6 +74,21 @@ describe('conditions', () => {
     expect([now({ claimed: false }), now({ claimed: true }), now({ from: 1 }), now({ upto: 0 })]).toEqual([true, false, false, true]);
     setStage(g, 3);
     expect([now({ claimed: true }), now({ from: 3 }), now({ from: 4 }), now({ upto: 2 }), now({ from: 2, upto: 3 })]).toEqual([true, true, false, false, true]);
+  });
+});
+
+describe('a condition on what was done', () => {
+  it('asks that a deed does not stand: that it was never done, or has been taken back', () => {
+    const g = createWorldGame();
+    const { told } = g.overworld!;
+    const now = (): boolean => stands(g, { undone: ['left_gilman', 'nothing_seen'] });
+    expect(now()).toBe(true);
+    told.add(deedKey('left_gilman'));
+    expect(now()).toBe(false);
+    told.add(turnedKey('left_gilman'));
+    expect(now()).toBe(true);
+    told.add(deedKey('nothing_seen'));
+    expect(now()).toBe(false);
   });
 });
 
@@ -279,6 +295,71 @@ describe('what they ask, and what is answered', () => {
     expect(heard).toEqual([{ who: 'gilman', id: 'q.sleep', kind: 'reply', deed: 'left_gilman' }, { who: 'gilman', id: 'again.sorry', kind: 'reply' }]);
   });
 
+  it('can be asked something back, by a tap, once a meeting: nothing is kept of it, and it goes on waiting', () => {
+    const g = createWorldGame();
+    const back = reply('back', { asking: true });
+    invent('gilman', { questions: [{ id: 'leaf', asks: ['Have you it?'], replies: [reply('here'), reply('not_there'), back] }] });
+    const [heard, before] = [record(g, 'Answered'), new Set(g.overworld!.told)];
+    expect(ids(g, 'gilman')).toEqual(['reply:here', 'reply:not_there', 'reply:back', 'leave:leave']);
+    expect([rowOf(g, 'gilman', 'back').held, rowOf(g, 'gilman', 'back').hold, rowOf(g, 'gilman', 'here').held]).toEqual([false, 0, true]);
+    expect(take(g, 'gilman', 'back')).toEqual({ lines: ['They hear back.'] });
+    expect(heard, 'and nobody has decided anything').toEqual([{ who: 'gilman', id: 'leaf.back', kind: 'ask' }]);
+    expect(g.overworld!.told).toEqual(before);
+    expect(sameMeeting(g, 'gilman'), 'nor said a word that matters').toBe(false);
+    expect(ids(g, 'gilman'), 'once a meeting').toEqual(['reply:here', 'reply:not_there', 'leave:leave']);
+    g.events.emit('Rested', { sign: 'arkham_streets', name: 'Arkham Streets' });
+    expect(ids(g, 'gilman'), 'and at the next again').toEqual(['reply:here', 'reply:not_there', 'reply:back', 'leave:leave']);
+    take(g, 'gilman', 'here');
+    expect(openQuestion(g, 'gilman')).toBeNull();
+  });
+
+  it('is no question any more where there is nothing left but to ask back', () => {
+    const g = createWorldGame();
+    invent('gilman', { questions: [{ id: 'leaf', asks: ['Have you it?'], replies: [reply('here', { told: 'it' }), reply('back', { asking: true })] }] });
+    expect(openQuestion(g, 'gilman')).toBeNull();
+    g.overworld!.told.add('it');
+    expect(ids(g, 'gilman')).toEqual(['reply:here', 'reply:back', 'leave:leave']);
+  });
+
+  it('says a line at a time where it was written so: each list its own, kept in the save; what is asked back never the same twice, an answer from the first again, an inquiry its last from then on', () => {
+    let g = createWorldGame();
+    const [who, no] = [['One.', 'Two.', 'Three.'], ['Quite.', 'Right.']];
+    invent('gilman', {
+      inquiries: [{ id: 'who', say: 'And you?', then: ['A.', 'B.'], inTurn: true, untold: 'asked' }],
+      questions: ['here', 'there'].map((id) => ({ id, asks: [], told: id, untold: `${id}.over`, replies: [reply('yes'), reply('no', { inTurn: true, then: no, keeps: `${id}.over` }), reply('who', { asking: true, inTurn: true, then: who })] })),
+    });
+    const rest = (): void => g.events.emit('Rested', { sign: 'arkham_streets', name: 'Arkham Streets' });
+    const says = (id: string): readonly string[] => take(g, 'gilman', id).lines;
+    expect([says('who'), says('who'), says('who')], 'the inquiry').toEqual([['A.'], ['B.'], ['B.']]);
+    g.overworld!.told.add('here');
+    expect(says('who')).toEqual(['One.']);
+    expect(says('no')).toEqual(['Quite.']);
+    g.overworld!.told.add('there');
+    expect(says('who'), 'the same list, at another of their questions').toEqual(['Two.']);
+    expect(ids(g, 'gilman')).not.toContain('reply:who');
+    g = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! });
+    expect(says('who'), 'after a load').toEqual(['Three.']);
+    rest();
+    expect(ids(g, 'gilman'), 'and that was the last of them').toEqual(['reply:yes', 'reply:no', 'leave:leave']);
+    expect(says('no')).toEqual(['Right.']);
+    for (const id of ['here', 'there']) for (const key of [`${id}.over`, replyKey('gilman', id, 'no')]) g.overworld!.told.delete(key);
+    expect(says('no'), 'an answer goes round').toEqual(['Quite.']);
+  });
+
+  it('leaves the favour open that waits for the thing itself, whatever is asked back about it', () => {
+    for (const [who, quest, back, here] of [['elwood', 'black_book', 'tell_him', 'here'], ['robber', 'jade_hound', 'what_is_it', 'here'], ['merluzzo', 'last_candle', 'who_was_he', 'here']] as const) {
+      const g = createWorldGame();
+      setStage(g, 2);
+      g.overworld!.quests.set(quest, 2);
+      expect(take(g, who, back).lines, who).toHaveLength(1);
+      expect(stageOf(g, quest), `${who}: it still waits`).toBe(2);
+      g.events.emit('Rested', { sign: 'arkham_streets', name: 'Arkham Streets' });
+      expect(ids(g, who), who).toEqual(expect.arrayContaining([`reply:${here}`, `reply:${back}`]));
+      take(g, who, here);
+      expect(stageOf(g, quest), `${who}: and has it`).toBe(3);
+    }
+  });
+
   it('offers an answer only where what it costs is there, and takes that', () => {
     const g = createWorldGame();
     invent('gilman', { questions: [question([reply('pay', { costs: { echoes: 100, laudanum: 1, doses: 2, mind: 10 } }), reply('keep')])] });
@@ -383,6 +464,21 @@ describe('an answer to the word a quest waits for', () => {
       talk(g, 'elwood');
       expect(isDone(g, 'kept_leaf')).toBe(!paid);
     }
+  });
+});
+
+describe('what the journal says after a lie', () => {
+  it('is what is so: of the great candle, that it is in the bag, and once it has been given after all, that it burns', () => {
+    const g = createWorldGame();
+    const ow = g.overworld!;
+    setStage(g, 2);
+    ow.quests.set('last_candle', 2);
+    ow.tracked = 'last_candle';
+    take(g, 'merluzzo', 'not_there');
+    expect(stageOf(g, 'last_candle')).toBe(3);
+    expect(trackedLead(g)?.text).toMatch(/It is in my bag/);
+    ow.told.add(turnedKey('candle_kept'));
+    expect(trackedLead(g)?.text).toMatch(/is in his window/);
   });
 });
 

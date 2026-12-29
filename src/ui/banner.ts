@@ -101,7 +101,10 @@ export function createBanner(): Banner {
     clearTimeout(timer);
     liveUntil = 0;
     const from = Number(getComputedStyle(root).opacity) || 0;
-    if (from <= 0) return;
+    if (from <= 0) { // not come yet, or gone: what was still to bring it in is taken back, or it would come in afterwards and stay
+      for (const a of [...anims, ...ink]) a.cancel();
+      return;
+    }
     // Dissolve subtitle/line/rule first-or-together so the title is never missing above a lingering hairline
     for (const part of [said, sub, ruleWrap]) {
       if (part.style.display !== 'none') {
@@ -110,6 +113,13 @@ export function createBanner(): Banner {
     }
     if (letters.length) ink.push(...playOut(letters, seed, 0.45));
     anims.push(root.animate([{ opacity: from, transform: 'translateY(-50%)' }, { opacity: 0, transform: 'translateY(calc(-50% - 5px))' }], { duration: FADE_MS, easing: 'ease-out', fill: 'forwards' }));
+  };
+
+  /** Its time is up. If no picture was drawn since it began (the page lay in the background, a land was being built) nobody has seen it: it has its time again. */
+  const over = (hold: number): void => {
+    if (!anims[0]?.pending) return hide();
+    liveUntil = performance.now() + hold * 1000;
+    timer = setTimeout(() => over(hold), hold * 1000);
   };
 
   const flush = (): void => {
@@ -183,7 +193,7 @@ export function createBanner(): Banner {
       }
       if (under) anims.push(sub.animate([{ opacity: 0, filter: 'blur(3px)', transform: 'translateY(3px)' }, { opacity: 0.78, filter: 'blur(0)', transform: 'none' }], { duration: 520, delay: carded ? 380 : 240, easing: 'ease-out', fill: 'both' }));
       if (line) anims.push(said.animate([{ opacity: 0, filter: 'blur(3px)', transform: 'translateY(4px)' }, { opacity: 0.82, filter: 'blur(0)', transform: 'none' }], { duration: 640, delay: carded ? 620 : 380, easing: 'ease-out', fill: 'both' }));
-      if (Number.isFinite(hold)) timer = setTimeout(hide, hold * 1000);
+      if (Number.isFinite(hold)) timer = setTimeout(() => over(hold), hold * 1000);
     },
     hide,
   };

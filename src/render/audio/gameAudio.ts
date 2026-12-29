@@ -22,7 +22,7 @@ import { CREATURE_STEPS } from '../../data/creatureSteps';
 import { ENDING_NARRATION } from '../../data/endingNarration';
 import type { EndingId } from '../../data/endings';
 import { NARRATOR } from '../../data/intro';
-import { shown } from '../../data/speech';
+import { shown, spokenAs } from '../../data/speech';
 import { bossLine } from '../../data/speechLines';
 import type { VoiceId } from '../../data/voices';
 import type { Game, GameEvents } from '../../systems/components';
@@ -47,6 +47,9 @@ import { impactLayers, landedBlow } from './impact';
 import type { Drones } from './drones';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
+import { createGrowthFoley } from './growthFoley';
+import { createHeldAudio } from './heldAudio';
+import { createKeyTrial } from './keyTrial';
 import { createFoley } from './foley';
 import { createCreatureFoley } from './creatureFoley';
 import { createCreatureSteps } from './creatureSteps';
@@ -61,7 +64,7 @@ import { createShipAudio } from './shipAudio';
 import { createMountBed } from './mountBed';
 import { createVarier } from './vary';
 import { createSampler, setFiles } from './sampler';
-import { voicedCurve } from '../../core/pace';
+import { loudCurve, voicedCurve } from '../../core/pace';
 import { createSpeech } from './speech';
 import { HEART } from '../feel';
 import { DREAD_AIR } from '../shock';
@@ -110,6 +113,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const ambience = createAmbience(e, sampler);
   const foley = createFoley(g, sampler, (key, sound, o) => recipe(key, sound, o), () => (e.space?.state.on ? e.space.state.echo : undefined)); // round 83: the room answers a footfall
   const acts = createActFoley(g, (key, sound, o) => recipe(key, sound, o));
+  const growth = createGrowthFoley(g, sampler); // 2026-12-29: what comes out of his clothes on the Tall Man's way
   const busy = (): boolean => e.playing >= AUDIO.polyphony * CREATURE_STEPS.busy; // the voices too taken for a step or a breath: the blows and cries come first
   const treads = createCreatureSteps(g, sampler, busy); // 2026-12-02: the creatures' footfalls (a model's at its clips' contacts)
   const weatherBed = createWeatherBed(e, sampler); // round 59: the rain is recorded
@@ -141,6 +145,8 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e, sampler)); // round 50: a ride heard, the hoofbeats the gait's own
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
+  createKeyTrial(g, recipe); // 2026-12-29: the key at the Court, tried and held back
+  createHeldAudio(g, recipe); // 2026-12-29: a low note with each turning at the Guide, and with each name at the Court
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));
@@ -188,6 +194,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   let hushTo = 0;
   g.events.on('Respawned', () => void (hushTo = 0));
   g.events.on('Fell', ({ sea }) => void (!sea && play({ sound: 'plunge', at: null }))); // over an edge (round 54): the breath, the rush of air; the death at the foot of it is UNMADE's (into the sea it is the splash's, round 55)
+  g.events.on('ArchOpened', ({ x, z }) => { // the Ultimate Gate comes up out of the floor before the Guide (render/dreamedKey.ts): stone, far down, and the light in his sphere
+    const at = { x, y: g.world.ground(x, z) + 1, z };
+    recorded('rumble', at, 60, { gain: 1, pitch: 0.55 });
+    recorded('umrWake', at, 60, { gain: 0.8, pitch: 0.7 });
+  });
   g.events.on('Splash', ({ at, size }) => {
     play({ sound: 'splash', at, gain: 0.55 + 0.6 * size, pitch: 1.2 - 0.45 * size }); // by how hard it came: a step in is a plash, a fall a crash
     hushTo = Math.max(hushTo, 0.45); // and the water closes over the world's high end
@@ -206,11 +217,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     throats.died(entity);
   });
 
-  const speech = createSpeech(e, undefined, (speaker, text, buf, rate) => g.events.emit('Speaking', { speaker, text, rate, seconds: buf.duration / rate, curve: voicedCurve(buf.getChannelData(0), buf.sampleRate) })); // the voices of the people and of the horrors that speak; a caption is told when and how a line sounds
+  const speech = createSpeech(e, undefined, (speaker, text, buf, rate) => g.events.emit('Speaking', { speaker, text, rate, seconds: buf.duration / rate, curve: voicedCurve(buf.getChannelData(0), buf.sampleRate), loud: loudCurve(buf.getChannelData(0), buf.sampleRate) })); // the voices of the people and of the horrors that speak; a caption is told when and how a line sounds
   g.events.on('Said', ({ speaker, text }) => speech.say(speaker, text));
   g.events.on('Speaking', ({ speaker, seconds }) => void (speaker.startsWith('boss:') && music.duck(seconds))); // a horror's line: its theme goes low under it (round 44)
   g.events.on('Silenced', () => speech.stop());
-  g.events.on('Talked', ({ npc, voice, lines }) => speech.ahead(`npc:${voice ?? npc}`, lines.slice(0, AHEAD))); // their recordings loaded before they are said
+  g.events.on('Talked', ({ npc, voice, lines }) => speech.ahead(spokenAs(npc, voice), lines.slice(0, AHEAD))); // their recordings loaded before they are said
   const warmBoss = ({ entity }: { entity: Entity }): void => {
     const id = g.ecs.c.fight.get(entity)?.id ?? g.ecs.c.dread.get(entity)?.id;
     if (id) speech.ahead(`boss:${id}`, (['arrive', 'fall'] as const).flatMap((moment) => bossLine(id, moment)?.text ?? []));
@@ -319,6 +330,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       treads.update(seconds, place);
       marked.update(seconds);
       acts.update(seconds);
+      growth.update(seconds);
     },
   };
 }

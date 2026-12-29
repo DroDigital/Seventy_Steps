@@ -127,7 +127,7 @@ function separate(g: Game): void {
   const bodies = [];
   for (const [id, b] of body) {
     const tr = transform.get(id);
-    if (!tr || isAbsent(g, id)) continue;
+    if (!tr || isAbsent(g, id) || (g.care?.passing && id === g.care.e)) continue; // (one in care who could not get out of his way: he goes through them, systems/careWalk.ts)
     bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   const [me, mate] = [g.player.id, g.player.knock && g.coop ? g.coop.seat.id : undefined];

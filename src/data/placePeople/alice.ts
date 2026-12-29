@@ -85,12 +85,19 @@ const TALE: QuestDef = {
   reward: { echoes: 650, insight: 1 },
 };
 
+const LAST_CHAIR = { poi: 'hub_theatre', spot: [20.5, 3.8], face: Math.PI, lamp: [0.5, -0.56, 0.12, 1.6] } as const;
+
 export const ALICE: PlacePerson = {
   id: ID,
   name: 'Alice Keezar',
   title: 'Formerly Peaslee',
   region: 'hub',
-  at: [{ poi: 'hub_theatre', spot: [20.5, 3.8], face: Math.PI }],
+  at: [ // the same chair in all of them: what is changed is what she has in her bag (render/personActs/alice.ts)
+    { ...LAST_CHAIR, told: left('hers') }, // it is in it again
+    { ...LAST_CHAIR, when: [at(QUEST, 'done')] }, // it is with her son, or with whoever lost it
+    { ...LAST_CHAIR, when: [at(QUEST, 2)] }, // the investigator has it
+    LAST_CHAIR,
+  ],
   body: { kind: 'person', look: { coat: 'grey', hat: 'cap', hair: 'grey' }, figure: ID },
   act: { kind: 'own', heeds: true, calm: true },
   bulk: { radius: 0.4, height: 1.3, aim: 1 },

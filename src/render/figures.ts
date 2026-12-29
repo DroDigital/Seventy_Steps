@@ -247,8 +247,9 @@ const BUILDERS: Record<string, () => Figure> = {
   ...Object.fromEntries(Object.entries(ARMS).map(([id, [geo, texture]]) => [`arm:${id}`, () => armRackFigure(geo, texture)])),
 };
 
-export function buildFigure(model: string): Figure {
-  if (model.startsWith('npc:')) return npcFigure(model.slice(4));
+/** `standing`: of a person, in which of the places they stand at (one may have another body in another: data/placePeople/types.ts). */
+export function buildFigure(model: string, standing = 0): Figure {
+  if (model.startsWith('npc:')) return npcFigure(model.slice(4), standing);
   if (model.startsWith('gate:')) return gate(model.slice(5));
   if (model.startsWith('loot:')) { // what an ordinary foe has left, and how many of it (2026-12-28)
     const [, id, n] = model.split(':');

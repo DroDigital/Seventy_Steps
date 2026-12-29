@@ -40,6 +40,7 @@ const STATES = {
   settings_sharp: async (l) => { await l.paused(); await l.click(6, 700); await l.click(l.t('set.resolutionHigher'), 700); await l.focus(9); },
   settings_sound: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(1, 500); await l.focus(6); },
   settings_play: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(6); },
+  settings_run: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(2, 500); await l.focus(l.t('set.runLatch')); await l.painted(); }, // held or pressed twice: running, and an answer in a talk
   settings_access: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(3, 500); await l.focus(6); },
   settings_controls: async (l) => { await l.paused(); await l.click(6, 700); await l.tab(4, 500); await l.focus(7); },
   pause: (l) => l.paused(),
@@ -50,6 +51,19 @@ const STATES = {
   journal_door: async (l) => { await l.paused(); await l.click(2, 900); await l.focus(l.story("A Light on the Board").toLowerCase()); await l.wait(600); await l.painted(); },
   journal_fetch: async (l) => { await l.paused(); await l.click(2, 900); await l.focus(l.story('The Cold Room').toLowerCase()); await l.wait(600); await l.painted(); },
   journal_hunt: async (l) => { await l.paused(); await l.click(2, 900); await l.focus(l.story('Ward Two').toLowerCase()); await l.wait(600); await l.painted(); },
+  // the page Ways Out: just after Kuranes; with half of everything; with all of two roads; the key's at length; at the Court with nothing ready; with a hand that is his; a name on it followed; and as it lies in the journal
+  ways_first: (l) => l.ways('first'),
+  ways_half: (l) => l.ways('half'),
+  ways_half_foot: async (l) => { await l.ways('half'); l.foot(); await l.wait(300); },
+  ways_all: (l) => l.ways('all'),
+  ways_key: (l) => l.ways('key'),
+  ways_key_foot: async (l) => { await l.ways('key'); l.foot(); await l.wait(300); },
+  ways_court: (l) => l.ways('court'),
+  ways_hand: (l) => l.ways('hand'),
+  ways_followed: async (l) => { await l.ways('half'); await l.focus(1); await l.click(1, 700); await l.painted(); },
+  ways_journal: (l) => l.ways('half', false),
+  ways_sign: (l) => l.waysSign('all'), // the Court's own sign: with one of its two endings to be had, and with neither
+  ways_sign_none: (l) => l.waysSign('court'),
   journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); await l.painted(); },
   journal_docs: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(2, 600); await l.focus(8); await l.painted(); },
   journal_guide: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(8); await l.painted(); },
@@ -84,10 +98,11 @@ const STATES = {
   says_two_answers: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies.slice(0, 2))] }); await l.toList(); await l.tap('ArrowUp'); },
   says_three_answers: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); },
   says_longest: async (l) => { l.lampSays({ questions: [l.question(l.lamp.longest, { asks: [l.lamp.long], leave: l.lamp.ask })] }); await l.toList(); await l.tap('Digit2'); },
-  says_held: async (l) => { l.lampSays({ questions: [l.question(l.lamp.longest)] }); await l.toList(); await l.tap('Digit2'); await l.hold('KeyE', 280); }, // the ink half way
+  says_held: async (l) => { l.lampSays({ questions: [l.question(l.lamp.longest)] }); await l.toList(); await l.tap('Digit2'); await l.hold('KeyE', 0.35); }, // the ink half way
   says_tapped: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit3'); await l.tap('KeyE'); }, // only tapped: "hold"
-  says_trader: async (l) => { l.lampSays({ inquiries: [l.inquiry(1)] }, { shop: 'morgan' }); await l.toList(); },
-  says_written: async (l) => { for (const k of l.g.overworld.told) if (k.startsWith('reply:')) l.g.overworld.told.delete(k); l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); await l.tap('KeyE', 900); await l.allSaid(); }, // the first answer that is remembered
+  says_trader: async (l) => { l.lampSays({ inquiries: [l.inquiry(1)] }, { shop: 'morgan' }, 'morgan'); await l.toList(); }, // a trader's, with the wares in it
+  says_written: async (l) => { for (const k of l.g.overworld.told) if (k.startsWith('reply:')) l.g.overworld.told.delete(k); l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first answer that is remembered
+  says_put_right: async (l) => { for (const k of ['deed:at_rest', 'deed:chalk_operator']) l.g.overworld.told.add(k); l.lampSays({}, { name: l.story('The Night Operator'), title: l.story('Arkham Telephone Exchange') }, 'operator'); await l.toList(); }, // what is taken back at a lit door (data/asks/waysBack.ts)
   says_line: async (l) => { l.lampSays({ inquiries: [l.inquiry(0)] }, { lines: [l.lamp.long, l.lamp.lines[0]] }); await l.allSaid(); }, // the longest line, with its key
   seen: async (l) => { l.lampSays({}, { lines: [l.seen(l.lamp.seen), l.lamp.lines[0]] }); await l.allSaid(); }, // what the investigator sees
   sheet: async (l) => { l.lampSays({}, { lines: [l.sheet(l.lamp.sheet), l.lamp.lines[0]] }); await l.wait(1600); }, // a sheet held up
@@ -116,6 +131,7 @@ const STATES = {
   people: (l) => l.curios([]),
   people_doors: (l) => l.curios([], 'doors'),
   curios_errands: (l) => l.curios([0, 1.2], l.ERRAND_IDS.map((x) => `errand:${x}`)),
+  curios_places: (l) => l.curios([0, 0.9], l.PLACE_IDS.map((x) => `errand:${x}`)),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);
@@ -208,7 +224,7 @@ function overruns() {
     const [r, g, b, a] = dot.getImageData(0, 0, 1, 1).data;
     let share = a / 255;
     for (let e = n; e; e = e.parentElement) share *= Number(getComputedStyle(e).opacity);
-    const under = n.closest('.talk-sheet') ? [171, 156, 123] : ground; // (but for a sheet held up: dark on its paper)
+    const under = n.closest('.talk-sheet, .ways') ? [171, 156, 123] : ground; // (but for a sheet held up, and a leaf of the notebook: dark on their paper)
     const [lit, dark] = [light([r, g, b].map((v, i) => v * share + under[i] * (1 - share))), light(under)];
     return (Math.max(lit, dark) + 0.05) / (Math.min(lit, dark) + 0.05);
   };

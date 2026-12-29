@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { QUESTS } from '../src/data/quests';
+import { SHUT_INS } from '../src/data/shutIns';
 import { discover, teleport } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
@@ -42,6 +43,7 @@ describe('why an Elder Sign is worth resting at', () => {
     for (const [id, q] of Object.entries(QUESTS)) if (q.main && id !== 'silver_key') ow.quests.set(id, q.stages.length);
     ow.quests.set('silver_key', QUESTS.silver_key.stages.length - 1);
     ow.slain.add('boss:azathoth');
+    for (const id of ['curwen', ...SHUT_INS.slice(0, 6).map((s) => s.quest)]) ow.quests.set(id, QUESTS[id].stages.length); // (2026-12-28: the lead is the ending only where one is ready: systems/roads.ts)
     const court = worldLayout().signs.find((s) => s.id === COURT_SIGN)!;
     teleport(g, { x: court.x + 3, z: court.z, yaw: 0 });
     discover(g, court.id);

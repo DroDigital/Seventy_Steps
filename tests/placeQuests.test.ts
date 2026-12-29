@@ -10,7 +10,7 @@ import type { XZ } from '../src/core/geom';
 import { emptyInput, type InputFrame } from '../src/core/input';
 import { asksOf } from '../src/data/asks';
 import type { Cond, Ids } from '../src/data/asks/types';
-import { CLAIM, heardKey, laidKey, replyKey } from '../src/data/outsideKeys';
+import { careKey, CLAIM, deedKey, heardKey, laidKey, replyKey } from '../src/data/outsideKeys';
 import { waiting } from '../src/data/placeFolk';
 import { leadsOf, PLACE_PEOPLE, placeCompany, type PlacePerson } from '../src/data/placePeople';
 import { QUESTS, type Goal } from '../src/data/quests';
@@ -18,6 +18,7 @@ import { shutIn } from '../src/data/shutIns';
 import { speakerDef } from '../src/data/speakers';
 import { GUN, PLAYER } from '../src/data/tuning';
 import { answer, openAsks, openQuestion, type Row } from '../src/systems/answers';
+import { closeCare } from '../src/systems/careLedger';
 import { interactable } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { holds, stands } from '../src/systems/conditions';
@@ -50,7 +51,7 @@ interface Plan {
 }
 
 /** What a topic may wait for. */
-const FIELDS = ['when', 'slain', 'alive', 'told', 'untold', 'met', 'unmet', 'has', 'claimed', 'from', 'upto'] as const;
+const FIELDS = ['when', 'slain', 'alive', 'told', 'untold', 'undone', 'met', 'unmet', 'has', 'claimed', 'from', 'upto'] as const;
 
 const press: InputFrame = { ...emptyInput(), pressed: { ...emptyInput().pressed, interact: true } };
 const list = (ids: Ids | undefined): readonly string[] => (ids === undefined ? [] : [ids].flat());
@@ -75,7 +76,7 @@ function before(p: PlacePerson, plan: Plan): Pick<Plan, 'lay' | 'replies'> {
 
 /** Whether a key is one that the playing itself comes by: an answer to them, a thing of theirs set down, or what they have said. */
 const ownKey = (p: PlacePerson, k: string): boolean =>
-  k.startsWith(replyKey(p.id, '', '').slice(0, -1)) || k.startsWith(heardKey(p.id, '')) || k.startsWith(`visit:${p.quest}.`) || p.tale.stages.some(({ goal }) => goal.kind === 'lay' && k.startsWith(laidKey(goal.thing, '')));
+  k.startsWith(replyKey(p.id, '', '').slice(0, -1)) || k.startsWith(careKey(p.id, '')) || k.startsWith(heardKey(p.id, '')) || k.startsWith(`visit:${p.quest}.`) || p.tale.stages.some(({ goal }) => goal.kind === 'lay' && k.startsWith(laidKey(goal.thing, '')));
 
 /** The world made such that `c` holds, but for what the playing of `p`'s quest itself brings there. */
 function arrange(g: Game, c: Cond, p: PlacePerson): void {
@@ -177,6 +178,17 @@ function further(g: Game, quest: string, plan: Plan): void {
   else if (goal.kind === 'fetch') takeErrand(g, goal.thing);
   else if (goal.kind === 'read') ow.read.add(goal.doc);
   else if (goal.kind === 'reach') ow.discovered.add(goal.sign);
+  else if (goal.kind === 'care') {
+    const asked = asksOf(goal.who)?.questions.filter((q) => list(q.told).some((k) => k.startsWith(careKey(goal.who, '')))) ?? [];
+    for (const q of asked) { // (what they ask on the way, where they have stopped)
+      for (const k of list(q.told)) ow.told.add(k);
+      talk(g, goal.who);
+      expect(openQuestion(g, goal.who)?.id, `${goal.who} asks it on the way`).toBe(q.id);
+      reply(g, goal.who, plan);
+      g.player.listening = null;
+    }
+    closeCare(g, goal.who, 'kept');
+  } // (the way itself, and how somebody is lost on it: tests/careGround.test.ts, careRoads.test.ts)
   wait(g, 31); // (what the world has met is looked at twice a second)
   expect(moved(), `${quest}: stage ${stage} (${goal.kind}) is met`).toBe(true);
 }
@@ -303,7 +315,9 @@ describe('the quests of those who wait', () => {
       expect(p.topics.some((t) => t.starts === p.quest), `${p.id} begins it of themselves`).toBe(true);
       for (const l of p.leads) {
         expect(speakerDef(l.by), `${p.id}: ${l.by}`).toBeDefined();
-        expect(l.asks.filter((q) => q.starts === p.quest).length, `${p.id}: ${l.by} sends one there`).toBe(1);
+        const begins = l.asks.filter((q) => q.starts === p.quest);
+        expect(begins.length, `${p.id}: ${l.by} sends one there`).toBeGreaterThan(0);
+        for (const a of begins) for (const b of begins) if (a !== b) expect(list(a.undone).some((d) => list(b.told).includes(deedKey(d))) || list(b.undone).some((d) => list(a.told).includes(deedKey(d))), `${p.id}: ${l.by} says it in two ways, ${a.id} and ${b.id}, and only one of them stands at a time`).toBe(true);
         expect(leadsOf(l.by)).toContain(p);
       }
     }

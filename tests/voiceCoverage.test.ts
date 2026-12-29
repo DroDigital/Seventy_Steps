@@ -42,8 +42,9 @@ describe('the recordings (public/voice)', () => {
     const waits = new Set<string>();
     for (const line of askLines()) {
       if (listed.includes(clipOf(line.speaker, line.text))) continue;
-      waits.add(line.speaker.slice(4));
-      expect(UNHEARD, `${line.speaker}: ${line.text}`).toContain(line.speaker.slice(4));
+      const who = line.speaker.slice(line.speaker.indexOf(':') + 1); // (`npc:` for people; `boss:` for the Guide, who answers in the voice he fought with: 2026-12-29)
+      waits.add(who);
+      expect(UNHEARD, `${line.speaker}: ${line.text}`).toContain(who);
     }
     expect([...waits].sort()).toEqual([...UNHEARD].sort());
   });

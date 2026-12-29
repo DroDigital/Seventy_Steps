@@ -16,7 +16,7 @@ const light: ShapeFn = (p) => {
   const glow = p.set?.glow;
   const power = p.set?.flame ?? 1;
   const wide = p.h * 10;
-  if (p.set?.lit && p.set.lit !== 'moon') return [{ mat: 'glow', light: p.set.lit, at: [0, 0, 0], power, haloGain: 0, flame: 0.01, ...(p.set.hue && { hue: p.set.hue }) }];
+  if (p.set?.lit && p.set.lit !== 'moon') return [{ mat: 'glow', light: p.set.lit, at: [0, 0, 0], power, haloGain: p.set.v === 1 ? 0.35 : 0, flame: 0.01, ...(p.set.hue && { hue: p.set.hue }) }];
   return [glow && !p.set?.lit ? { mat: 'glow', light: 'sigil', at: [0, 0, 0], hue: HUE[glow], power, wide, haloGain: p.set?.v === 1 ? 0.35 : 0 } : { mat: 'glow', light: 'moon', at: [0, 0, 0], power, wide }];
 };
 

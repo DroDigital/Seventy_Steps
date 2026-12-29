@@ -80,6 +80,7 @@ export const FR_QUESTSSHUTINS: StoryTable = {
     "The thing in the steeple cannot bear a light, and Father Merluzzo's people have burned nearly every candle they had. Old Tommaso carried the great one up to the Ladd Observatory and did not come down.": "La chose du clocher ne supporte pas la lumière, et les paroissiens du père Merluzzo ont brûlé presque tous leurs cierges. Le vieux Tommaso a monté le grand à l'Observatoire Ladd et n'est pas redescendu.",
     "I have the Easter candle. I find that I am carrying it like a child.": "J'ai le cierge pascal. Je m'aperçois que je le porte comme on porte un enfant.",
     "The great candle is in his window and the thing in the steeple is watching it, and not me. Go up into the black church while it burns.": "Le grand cierge est à sa fenêtre, et c'est lui que la chose du clocher regarde, pas moi. Montez dans l'église noire pendant qu'il brûle.",
+    "I told Father Merluzzo that the great candle had burnt down. It is in my bag. The thing in the steeple has nothing to watch in his window now, and watches me. Go up into the black church.": "J'ai dit au père Merluzzo que le grand cierge s'était consumé. Il est dans mon sac. La chose du clocher n'a plus rien à regarder à sa fenêtre, et c'est moi qu'elle regarde. Montez dans l'église noire.",
     "Nothing in the steeple on Federal Hill minds a light any more.": "Dans le clocher de Federal Hill, la lumière ne dérange plus personne.",
   },
   third_man: {

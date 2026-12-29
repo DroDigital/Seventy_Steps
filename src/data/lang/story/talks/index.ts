@@ -16,13 +16,43 @@ import { LAVINIA_TALK } from './lavinia';
 import { OLD_WHATELEY_TALK } from './old_whateley';
 import { NOYES_TALK } from './noyes';
 import { JAN_MARTENSE_TALK } from './jan_martense';
+import { AKELEY_TALK } from './akeley';
+import { AMMI_TALK } from './ammi';
+import { ASSISTANT_TALK } from './assistant';
+import { CARTER_TALK } from './carter';
+import { COMTE_TALK } from './comte';
+import { CURTIS_TALK } from './curtis';
+import { CZANEK_TALK } from './czanek';
+import { DERBY_TALK } from './derby';
+import { DYER_TALK } from './dyer';
+import { ELWOOD_TALK } from './elwood';
 import { GILMAN_TALK } from './gilman';
+import { HERRERO_TALK } from './herrero';
+import { JOHANSEN_TALK } from './johansen';
 import { KURANES_TALK } from './kuranes';
+import { MALONE_TALK } from './malone';
+import { MANTON_TALK } from './manton';
+import { MAZUREWICZ_TALK } from './mazurewicz';
+import { MERLUZZO_TALK } from './merluzzo';
 import { MORGAN_TALK } from './morgan';
+import { NASHT_TALK } from './nasht';
+import { NATHANIEL_TALK } from './nathaniel';
+import { NEPHEW_TALK } from './nephew';
+import { OPERATOR_TALK } from './operator';
 import { PEASLEE_TALK } from './peaslee';
+import { ROBBER_TALK } from './robber';
+import { SILVER_KEY_TALK } from './silver_key';
+import { TALL_MAN_TALK } from './tall_man';
+import { TALL_MAN_CORNER_TALK } from './tall_man_corner';
+import { TALL_MAN_COURT_TALK } from './tall_man_court';
+import { TALL_MAN_HERE_TALK } from './tall_man_here';
+import { UMR_AT_TAWIL_TALK } from './umr_at_tawil';
+import { WAYS_BACK_TALK } from './waysBack';
+import { WIDOW_TALK } from './widow';
 import { WILLETT_TALK } from './willett';
 import { WILMARTH_TALK } from './wilmarth';
 import { ZADOK_TALK } from './zadok';
+import { ZAMACONA_TALK } from './zamacona';
 
 export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   clapham_lee: CLAPHAM_LEE_TALK,
@@ -37,11 +67,41 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   old_whateley: OLD_WHATELEY_TALK,
   noyes: NOYES_TALK,
   jan_martense: JAN_MARTENSE_TALK,
+  akeley: AKELEY_TALK,
+  ammi: AMMI_TALK,
+  assistant: ASSISTANT_TALK,
+  carter: CARTER_TALK,
+  comte: COMTE_TALK,
+  curtis: CURTIS_TALK,
+  czanek: CZANEK_TALK,
+  derby: DERBY_TALK,
+  dyer: DYER_TALK,
+  elwood: ELWOOD_TALK,
   gilman: GILMAN_TALK,
+  herrero: HERRERO_TALK,
+  johansen: JOHANSEN_TALK,
   kuranes: KURANES_TALK,
+  malone: MALONE_TALK,
+  manton: MANTON_TALK,
+  mazurewicz: MAZUREWICZ_TALK,
+  merluzzo: MERLUZZO_TALK,
   morgan: MORGAN_TALK,
+  nasht: NASHT_TALK,
+  nathaniel: NATHANIEL_TALK,
+  nephew: NEPHEW_TALK,
+  operator: OPERATOR_TALK,
   peaslee: PEASLEE_TALK,
+  robber: ROBBER_TALK,
+  silver_key: SILVER_KEY_TALK,
+  tall_man: TALL_MAN_TALK,
+  tall_man_corner: TALL_MAN_CORNER_TALK,
+  tall_man_court: TALL_MAN_COURT_TALK,
+  tall_man_here: TALL_MAN_HERE_TALK,
+  umr_at_tawil: UMR_AT_TAWIL_TALK,
+  ways_back: WAYS_BACK_TALK,
+  widow: WIDOW_TALK,
   willett: WILLETT_TALK,
   wilmarth: WILMARTH_TALK,
   zadok: ZADOK_TALK,
+  zamacona: ZAMACONA_TALK,
 };

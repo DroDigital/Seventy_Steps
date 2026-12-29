@@ -82,6 +82,26 @@ describe('a talk', () => {
     expect(d.open).toBe(false);
   });
 
+  it('calls one whose name nobody has told what one sees of them, until they say it (2026-12-28: the plate had their name before they had)', () => {
+    const plate = (): string => screen().panel.all('talk-name')[0].textContent;
+    const { g, d } = begin();
+    d.meets({ kind: 'npc', id: 'ed', name: 'a figure on the step', unnamed: true });
+    talk(g, 'ed');
+    const names: string[] = [];
+    for (let k = 0; !rows().length && k < 20; k++) {
+      const [who, what] = [plate(), spoken() || (screen().panel.all('written')[0]?.children.map((c) => c.textContent).join(' ') ?? '')];
+      names.push(who);
+      if (/\bEd\b/.test(what)) expect(who).toBe('Ed');
+      (tap('KeyE', 40), run(40));
+    }
+    expect(names[0]).toBe('A figure on the step');
+    expect(names.slice(names.indexOf('Ed')).every((n) => n === 'Ed')).toBe(true);
+    screen().page!.back!();
+    d.meets({ kind: 'npc', id: 'ed', name: 'Ed' });
+    talk(g, 'ed');
+    expect(plate()).toBe('Ed');
+  });
+
   it('is followed by what can be said, below their last line: at once on E, and by itself a breath after the last word', () => {
     invent('someone', { inquiries: [{ id: 'a', say: 'What is that?', then: ['Nothing.'] }] });
     const { g, d } = begin();
@@ -112,7 +132,7 @@ describe('a talk', () => {
     expect(spoken()).toBe('Nothing at all.');
     toList();
     expect(rows()).toEqual(['And that?', 'What is that?', 'Good night.']);
-    expect(screen().panel.all('asked')).toHaveLength(1);
+    expect(screen().panel.all('spent')).toHaveLength(1);
     expect(lit()).toBe('Good night.');
     tap('KeyE');
     expect(d.open).toBe(false);
@@ -319,6 +339,23 @@ describe('Ed', () => {
     expect(said).toEqual([]);
     tap('KeyE');
     expect(d.open).toBe(false);
+  });
+});
+
+describe('a letter longer than its page', () => {
+  it('is read on by the key that puts it away, to its end, and only then put away', () => {
+    const { g, d } = begin();
+    g.overworld!.quests.set('light_on_the_board', 99);
+    talk(g, 'ed');
+    for (let k = 0; screen().open && !notePaper.screen?.open && k < 20; k++) (run(300), tap('KeyE'));
+    const paper = notePaper.screen as unknown as FakeScreen;
+    const leaf = Object.assign(paper.panel.all('by-hand')[0], { scrollTop: 0, clientHeight: 400, scrollHeight: 1000, scrollBy: ({ top }: { top: number }) => void (leaf.scrollTop = Math.min(600, leaf.scrollTop + top)) }) as Fake & { scrollTop: number };
+    tap('KeyE');
+    expect([d.reading, leaf.scrollTop]).toEqual([true, 320]);
+    tap('KeyE');
+    expect([d.reading, leaf.scrollTop]).toEqual([true, 600]);
+    tap('KeyE');
+    expect(d.reading).toBe(false);
   });
 });
 

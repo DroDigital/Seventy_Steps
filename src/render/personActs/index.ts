@@ -7,13 +7,17 @@
  *
  * What an act is told of the moment is all it needs to be of a piece with the world: how far they are into it, which of their standings they are
  * in, whether they are spoken with and how long ago their last line began, where the investigator is, and any point of their place (the door
- * that is knocked on, the wall that is written on) in the figure's own frame. limbs.ts has the hands, the feet and what follows late.
+ * that is knocked on, the wall that is written on) in the figure's own frame. How one is made, and what the shared modules of this folder are for:
+ * docs/PERSON_ACTS.md.
  */
 
 import type * as THREE from 'three';
 import type { Figure } from '../figures';
 import type { Ground } from '../gait';
+import { alice } from './alice';
 import { ed } from './ed';
+import { iwanicki } from './iwanicki';
+import { lavinia } from './lavinia';
 
 export interface Moment {
   time: number; // render seconds, each person's own
@@ -24,28 +28,40 @@ export interface Moment {
   lines: number; // how many lines of theirs have begun since the figure was built...
   since: number; // ...and seconds since the last of them did
   me: THREE.Vector3 | null; // where the investigator's face is, in the figure's own frame
+  foe: THREE.Vector3 | null; // the nearest that fights close by, likewise: only the `calm` are asked for their act then, and it is theirs to leave off
   home: number; // the way they face when nobody speaks with them, radians in the world
   /** A point of their place (metres out of its front, to its left and over its ground) in the figure's own frame. */
   at(out: number, left: number, up: number): THREE.Vector3;
   ground: Ground | undefined; // the lie of the land about them; none on a floor or a step
 }
 
-/** Something struck, for whoever sounds it: what, where in the world, and how hard (0 to 1). */
+/** Something struck, for whoever sounds it: what, where in the world, and how hard (0 to 1). A brick's is the trowel's butt on it, lime between; a clasp's, a handbag's. */
 export interface Struck {
-  what: 'wood';
+  what: 'wood' | 'brick' | 'clasp';
   at: THREE.Vector3;
   force: number;
+}
+
+/** The time somebody keeps, for whatever goes by it: the birds on the ridge, who sing on the breath of whoever is there. */
+export interface Measure {
+  breath: number; // -1 (out) to 1 (in)
+  whose: 'theirs' | 'guest'; // hers while she is alone; the investigator's as soon as he is there, and then `breath` is not to be gone by
+  hush: number; // 0 to 1: how far it is to be still
 }
 
 export interface PersonAct {
   pose(m: Moment): void;
   /** What was struck in the last pose. */
   readonly struck?: readonly Struck[];
+  /** The time they keep, if anything goes by it. */
+  readonly measure?: Measure;
+  /** What stands about them that the act has set down itself, until their place is built with it (a wall, a chair): hidden once it is. */
+  readonly site?: THREE.Object3D;
 }
 
 export type MakeAct = (f: Figure) => PersonAct;
 
-const OWN: Readonly<Record<string, MakeAct>> = { ed };
+export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia };
 
 /** The act of one person alone, for their figure as it is built; none for everybody else. */
 export const personAct = (id: string, f: Figure): PersonAct | undefined => OWN[id]?.(f);

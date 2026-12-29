@@ -45,6 +45,9 @@ const STATES = {
   nearer: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, wait: 600 },
   favour: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4, cold_room: 1 }, wait: 600 },
   border: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, ahead: { land: 'dunwich', nearer: 'hub', wind: 'sw' }, wait: 700 },
+  // the main line with its small word that no way out is ready yet, and a road that is led along after Azathoth (saves of menu_shots.ways.js)
+  noWay: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, ways: 'half', wait: 9000 },
+  road: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, ways: 'court', wait: 9000 },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
@@ -122,6 +125,7 @@ for (const name of names) {
     window.__hold = { ...usual, ...st.hold };
     (await import('/src/core/device.ts')).useDevice(st.pad ? 'pad' : 'keys');
     for (const [id, stage] of Object.entries(st.quests ?? {})) window.game.overworld.quests.set(id, stage);
+    if (st.ways) (await import('/tools/menu_shots.ways.js')).waysSave(window.game, st.ways);
     if (st.say) window.game.events.emit('Notice', { text: st.say });
     if (st.ahead) { // the longest two notices a border gives, in the language in use (systems/guidance.ts)
       const { story, t } = await import('/src/core/i18n.ts');

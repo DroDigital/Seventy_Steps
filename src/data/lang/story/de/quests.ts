@@ -32,12 +32,19 @@ export const DE_QUESTS: StoryTable = {
     "The Gate": "Das Tor",
     "Kadath's door is sealed by the great horrors of the waking world. Kuranes says four must fall before it opens; Keziah Mason was one.": "Kadaths Tür ist von den großen Schrecken der wachen Welt versiegelt. Kuranes sagt, vier müssen fallen, bevor sie sich öffnet; Keziah Mason war einer davon.",
     "Kadath's door stands open. The Great Ones hold the hall beyond it, and the Ultimate Gate will not open while they hold you. Put them down, and pass through to the Threshold of the Silver Key.": "Kadaths Tür steht offen. Die Großen halten die Halle dahinter, und das Letzte Tor öffnet sich nicht, solange sie euch festhalten. Streckt sie nieder und geht hindurch zur Schwelle des Silbernen Schlüssels.",
-    "I have reached the Threshold. What happens now is my choice.": "Ich habe die Schwelle erreicht. Was nun geschieht, ist meine Wahl.",
+    "I have reached the Threshold. There is more than one way out from here, and none of them is had for the asking.": "Ich habe die Schwelle erreicht. Von hier führt mehr als ein Weg hinaus, und keiner ist einfach so zu haben.",
   },
   zadok: {
     "A Drink for Zadok": "Ein Schluck für Zadok",
     "Zadok Allen, in Innsmouth Square, will talk for a swallow of Laudanum.": "Zadok Allen auf dem Platz von Innsmouth erzählt für einen Schluck Laudanum.",
     "Zadok told me about Devil Reef and the Marshes, and gave me a Silver Vial.": "Zadok hat mir vom Teufelsriff und von den Marshes erzählt und mir ein silbernes Fläschchen gegeben.",
+  },
+  till_the_tide_turns: {
+    "Till the Tide Turns": "Bis die Flut umschlägt",
+    "Zadok Allen has not shut his eyes since they saw him talking to me. They come for a man when he is asleep. I said that I would watch until the tide turns. He has gone down to the end of the North Wharf, on the harbour. They can come by the planks there, or up out of the water. If they get him to the edge, I must take hold of him.": "Zadok Allen hat kein Auge zugetan, seit sie ihn mit mir reden sahen. Sie holen einen, wenn er schläft. Ich habe gesagt, ich würde wachen, bis die Flut umschlägt. Er ist ans Ende des Nordkais hinuntergegangen, am Hafen. Dort können sie über die Planken kommen oder aus dem Wasser herauf. Wenn sie ihn bis an die Kante bringen, muss ich ihn festhalten.",
+    "The tide turned, and Zadok Allen was still there. He says that he never snored.": "Die Flut schlug um, und Zadok Allen war noch da. Er sagt, er habe nie geschnarcht.",
+    "I was to watch by Zadok Allen until the tide turned. When it turned there was only his bottle.": "Ich sollte bei Zadok Allen wachen, bis die Flut umschlägt. Als sie umschlug, war nur noch seine Flasche da.",
+    "I was to watch by Zadok Allen until the tide turned. It was a fine night, and I watched the water.": "Ich sollte bei Zadok Allen wachen, bis die Flut umschlägt. Es war eine schöne Nacht, und ich sah aufs Wasser.",
   },
   akeley: {
     "Akeley's Chair": "Akeleys Sessel",
@@ -83,11 +90,21 @@ export const DE_QUESTS: StoryTable = {
   },
   silver_key: {
     "The Gate and the Key": "Das Tor und der Schlüssel",
-    "'Umr at-Tawil, the Guide, keeps the last gate in the Ultimate Void, across the span north of the First Gate. When his strength fails he may offer to go through the Gate with you: that is an ending. Strike him down instead, and the way goes on to Yog-Sothoth and the Court.": "'Umr at-Tawil, der Führer, hütet das letzte Tor in der Letzten Leere, jenseits der Brücke nördlich des Ersten Tores. Wenn seine Kraft schwindet, bietet er vielleicht an, mit euch durch das Tor zu gehen: Das ist ein Ende. Streckt ihn stattdessen nieder, und der Weg führt weiter zu Yog-Sothoth und zum Hof.",
+    "'Umr at-Tawil, the Guide, keeps the last gate in the Ultimate Void, across the span north of the First Gate. When his strength fails he stops, and can be spoken with. He goes through the Gate with whoever can show him nine turnings of the key. For anyone else he stands aside, and the way goes on to Yog-Sothoth and the Court.": "'Umr at-Tawil, der Führer, hütet das letzte Tor in der Letzten Leere, jenseits der Brücke nördlich des Ersten Tores. Wenn seine Kraft schwindet, hält er inne, und man kann mit ihm sprechen. Er geht mit jedem durch das Tor, der ihm neun Drehungen des Schlüssels zeigen kann. Für alle anderen tritt er beiseite, und der Weg führt weiter zu Yog-Sothoth und zum Hof.",
     "Randolph Carter says Yog-Sothoth is the gate and the key and the guardian, and while it holds, the tall man's way stays open. It waits in the Gate of Spheres, past 'Umr at-Tawil and four dimensions of the Outer Dark: take the storm gate on the Last Shore.": "Randolph Carter sagt, Yog-Sothoth sei das Tor und der Schlüssel und der Hüter, und solange es besteht, bleibt der Weg des hochgewachsenen Mannes offen. Es wartet im Tor der Sphären, hinter 'Umr at-Tawil und vier Dimensionen des Äußeren Dunkels: Nehmt das Sturmtor an der Letzten Küste.",
     "Azathoth waits in its Court at the centre of all, past the Gate of Spheres, blind, and answers every shot and every sprint. Its blows are aimed at no one but fall over the whole court, in rings, beats and boils: read each by where it will fall and when, and strike it at the flank between them until the piping fades.": "Azathoth wartet in seinem Hof im Mittelpunkt von allem, hinter dem Tor der Sphären, blind, und antwortet auf jeden Schuss und jeden Sprint. Seine Schläge zielen auf niemanden, sondern fallen über den ganzen Hof, in Ringen, Schlägen und Blasen: Lest jeden daran, wo und wann er fällt, und trefft es dazwischen an der Flanke, bis das Pfeifen verklingt.",
-    "The piping has faded, and the silver key hangs before the Elder Sign in Azathoth's Court. The Crawling Chaos keeps a hall of his own west of Azathoth's arena, and its doors open to whoever comes. Put him down, or go on to the key: the dream may be ended without him.": "Das Pfeifen ist verklungen, und der silberne Schlüssel hängt vor dem Ältesten Zeichen in Azathoths Hof. Das Kriechende Chaos hält eine eigene Halle westlich von Azathoths Arena, und seine Türen öffnen sich jedem, der kommt. Streckt es nieder oder geht weiter zum Schlüssel: Der Traum kann auch ohne es enden.",
-    "The piping has faded. The silver key hangs before the Elder Sign in Azathoth's Court: close your hand on it to wake and seal the Gate. The tall man waits aside: attend him, and the knee bends.": "Das Pfeifen ist verklungen. Der silberne Schlüssel hängt vor dem Ältesten Zeichen in Azathoths Hof: Schließt die Hand um ihn, um zu erwachen und das Tor zu versiegeln. Der hochgewachsene Mann wartet abseits: Wendet euch ihm zu, und das Knie beugt sich.",
+    "The piping has faded, and the silver key hangs before the Elder Sign in Azathoth's Court. The Crawling Chaos keeps a hall of his own west of Azathoth's arena, and its doors open to whoever comes. Put him down, or leave him his hall: the dream may be ended without him.": "Das Pfeifen ist verklungen, und der silberne Schlüssel hängt vor dem Ältesten Zeichen in Azathoths Hof. Das Kriechende Chaos hält eine eigene Halle westlich von Azathoths Arena, und seine Türen öffnen sich jedem, der kommt. Streckt es nieder oder lasst ihm seine Halle: Der Traum kann auch ohne es enden.",
+    "The piping has faded. The silver key hangs before the Elder Sign in Azathoth's Court, and the tall man waits aside. Neither is had for the asking: Ways Out, in the journal, says what is wanting for each.": "Das Pfeifen ist verklungen. Der silberne Schlüssel hängt vor dem Ältesten Zeichen in Azathoths Hof, und der hochgewachsene Mann wartet abseits. Keines von beiden ist einfach so zu haben: Wege hinaus, im Tagebuch, sagt, was jeweils fehlt.",
     "The dream is ended, and the choice was my own.": "Der Traum ist zu Ende, und die Wahl war meine eigene.",
+  },
+  somebody_to_wake_for: {
+    "Somebody to Wake For": "Jemand, für den man aufwacht",
+    "Kuranes had nobody left who would have noticed. Seven who would notice, if I did not wake; and the words Dr. Willett used on Curwen, for the Gate.": "Kuranes hatte niemanden mehr, der es gemerkt hätte. Sieben, die es merken würden, wenn ich nicht aufwache; und die Worte, die Dr. Willett bei Curwen gebraucht hat, für das Tor.",
+    "There are seven who would notice, and I have the words.": "Es gibt sieben, die es merken würden, und ich habe die Worte.",
+  },
+  ninth_turning: {
+    "The Ninth Turning": "Die neunte Drehung",
+    "A silver key is turned nine times, and nobody has the whole of it. Whoever has been near a gate knows a piece. The last piece is Randolph Carter's.": "Ein silberner Schlüssel wird neunmal gedreht, und niemand kennt das Ganze. Wer einmal nahe an einem Tor war, weiß ein Stück davon. Das letzte Stück hat Randolph Carter.",
+    "I know how it is turned, all nine times. It is the Guide who has to see it.": "Ich weiß, wie er gedreht wird, alle neun Male. Sehen muss es der Führer.",
   },
 };

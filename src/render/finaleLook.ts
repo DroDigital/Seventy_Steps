@@ -8,11 +8,14 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { COURT_SIGN, UMR, courtOpen, ended } from '../systems/endings';
 import type { Fight, Game } from '../systems/components';
-import { courtPlaces } from '../data/finale';
+import { courtPlaces, KEY_TRIAL, keyTurn } from '../data/finale';
+import { keyTriedAt } from '../systems/finale';
+import { heraldOpen } from '../systems/outsideness';
 import type { SetLook } from '../world/props';
 import { worldLayout } from '../world/placements';
 import { tallMan, type TallMan } from './finaleMan';
 import { crumbleOf, finaleHand, finaleScene, reachOf, stepHand } from './finalePose';
+import { createDreamedKey, type DreamedKey } from './dreamedKey';
 import { modelPiecesOf, modelsReady } from './modelKit';
 import type { Rgb } from './palette';
 import type { PropMat } from './propShapes';
@@ -43,6 +46,8 @@ function model(look: SetLook, key: boolean): THREE.Group {
   return g;
 }
 
+const KEY: SetLook = { id: 'fn_key', dye: { metal: [0.8, 0.82, 0.86] }, keep: 0.62 };
+
 export interface FinaleLook {
   update(time: number, g: Game): void;
 }
@@ -56,16 +61,20 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
   let arch!: THREE.Group;
   let clock!: THREE.Group;
   let man!: TallMan;
+  let dreamed!: DreamedKey; // the key the Guide is shown, which is only dreamt
   let grown = 0;
   let last = 0;
   const hover = new THREE.Vector3();
+  let trial = { frame: -1, at: -Infinity }; // the last trying of the key, and when it was seen
 
   const build = (): void => {
-    key = model({ id: 'fn_key', dye: { metal: [0.8, 0.82, 0.86] }, keep: 0.62 }, true);
+    key = model(KEY, true);
     arch = model({ id: 'fn_arch', keep: 0.4 }, false);
     clock = model({ id: 'fn_clock', keep: 0.45 }, false);
     man = tallMan();
-    root.add(key, arch, clock, man.root);
+    const shown = model(KEY, true);
+    dreamed = createDreamedKey(shown);
+    root.add(key, arch, clock, man.root, shown);
     built = true;
   };
 
@@ -76,12 +85,13 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       stepHand(dt);
       if (!built && modelsReady()) build();
       if (!built) return;
+      dreamed.update(time, dt, g, finaleHand());
       const sign = g.overworld && worldLayout().signs.find((s) => s.id === COURT_SIGN);
       const show = !!sign && courtOpen(g) && (!ended(g) || g.cutscene);
       clock.visible = show;
       grown += ((show ? 1 : 0) - grown) * Math.min(1, dt * 0.55);
       man.root.visible = show;
-      man.writhe(time, grown);
+      man.writhe(time, heraldOpen(g) ? 0 : grown); // (his coat is whole when the one who kneels to him has it open: render/playerGrowth.ts)
       const at = sign && show ? courtPlaces(sign) : null;
       if (at) {
         hover.set(at.key.x, at.key.y + Math.sin(time * 1.5) * 0.05, at.key.z);
@@ -95,6 +105,9 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       if (at) {
         key.position.copy(hover);
         key.rotation.set(0.22 + Math.sin(time * 0.9) * 0.06, at.key.yaw + Math.sin(time * 0.55) * 0.28, 0.06);
+        const frame = keyTriedAt(g) ?? -1;
+        if (frame !== trial.frame) trial = { frame, at: frame >= 0 ? time : -Infinity };
+        if (time - trial.at < KEY_TRIAL.over) key.rotation.y -= THREE.MathUtils.degToRad(keyTurn(time - trial.at)); // tried, it goes as far as it will and no farther (2026-12-29)
       }
       if (hand && reachOf() > 0 && at) { // it comes to him as his hand comes up, and is laid in it
         hand.updateWorldMatrix(true, false);
@@ -109,7 +122,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       key.scale.setScalar(Math.max(0.001, 1 - fall));
       let guide: [Entity, Fight] | undefined;
       for (const pair of g.ecs.c.fight) if (pair[1].id === UMR) guide = pair;
-      const open = guide?.[1].sig.gate === 1;
+      const open = guide?.[1].sig.up === 1;
       const passing = !__DEMO__ && finaleScene() === 'ending:silver_key';
       arch.visible = !!guide && (open || passing) && (!ended(g) || g.cutscene);
       if (arch.visible && guide && open) {
@@ -118,6 +131,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
         const y = g.world.ground(f.sig.gx!, f.sig.gz!);
         arch.position.set(f.sig.gx!, y, f.sig.gz!);
         arch.rotation.y = Math.atan2(f.sig.gx! - tr.pos.x, f.sig.gz! - tr.pos.z);
+        dreamed.raise(arch, time);
       }
     },
   };

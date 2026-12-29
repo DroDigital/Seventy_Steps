@@ -34,6 +34,7 @@ import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
 import { fallSystem } from './falls';
 import { foeLootSystem, registerFoeLoot } from './foeLoot';
+import { keyFocus } from './finale';
 import { demoSystem } from './demo';
 import { fightActionSystem } from './fightActions';
 import { hallucinationSystem, registerHallucinations } from './hallucinations';
@@ -50,6 +51,7 @@ import { insightSystem, spawnTome } from './insight';
 import { aimPoint, frameOf, lockSystem } from './lockOn';
 import { movementSystem } from './movement';
 import { createOverworld, registerOverworld } from './overworld';
+import { registerGuide } from './guide';
 import { registerArms, unreinforced } from './arms';
 import { registerRelics } from './relics';
 import { applyCarry, type Carry } from './cycles';
@@ -60,7 +62,9 @@ import { registerPeace, peaceSystem } from './peace';
 import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
-import { npcSystem, spawnNpcs } from './npcs';
+import { careSystem, careWalkSystem, registerCare, resumeCare } from './care';
+import { registerCareLedger } from './careLedger';
+import { npcSystem, spawnNpcs, takeGone } from './npcs';
 import { populationSystem } from './population';
 import { boltSystem } from './projectiles';
 import { skyStrikeSystem } from './skyStrikes';
@@ -84,6 +88,7 @@ import { journeySystem, registerJourney } from './journey';
 import { guidanceSystem } from './guidance';
 import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
+import { registerRoads } from './roads';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
@@ -159,6 +164,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerPerception(g);
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
+  registerCare(g); // whoever is in the investigator's care, after his rising and on a journey (care.ts)
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
 }
@@ -171,6 +177,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   if (difficulty) g.player.difficulty = difficulty; // a new dream's, chosen at the title (a save or a carry brings its own, which replaces it)
   g.overworld = createOverworld(START_SIGN);
   registerOverworld(g);
+  registerGuide(g);
   registerArms(g);
   registerRelics(g);
   registerTally(g);
@@ -186,11 +193,17 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerSurvey(g);
   registerDeathNotes(g);
   registerJourney(g); // what is said to one out of their depth (2026-11-28)
+  registerCareLedger(g); // the truce that a rest ends (2026-12-29: docs/IN_YOUR_CARE.md)
+  registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
   spawnNpcs(g);
-  if (save) applySave(g, save);
+  if (save) {
+    applySave(g, save);
+    resumeCare(g); // whoever was in the investigator's care sits at the last halt, well
+  }
   else if (carry) applyCarry(g, carry); // a new journey (NG+): before the world fills, so its foes are that journey's
+  takeGone(g); // (whoever was lost out of his care, or given up, is not set down again)
   startQuest(g, MOUNT_QUEST); // offered on new and older saves; no boss or purchase is required
   refreshSeals(g); // bosses slain in the save break their seals
   populationSystem(g);
@@ -250,7 +263,7 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
   const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
   [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
-  const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(g, pivot, g.player.listening) : null;
+  const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(g, pivot, g.player.listening) : keyFocus(g, pivot);
   g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
   if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
   const frame = g.lock.target !== null && !g.player.mount.active && !helm ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
@@ -287,6 +300,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   companionActs(g);
   peaceSystem(g, input); // round 88: an arrival's peace ends on their own blow or the seconds after they rise, before the foes' turn
   brainSystem(g);
+  careWalkSystem(g, dt); // somebody in the investigator's care goes with him (2026-12-29)
   wanderSystem(g);
   hookSystem(g);
   claimSystem(g); // the thing in the night sky: when its hour has come (2026-12-28)
@@ -332,6 +346,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   sealSystem(g);
   hallucinationSystem(g);
   coopSystem(g); // the companion struck down, raised, bled out, back; aboard; never left behind (coopLife.ts)
+  careSystem(g, dt); // ...their halts, the calls, the pauses and the end of the way, before a fall is told (2026-12-29)
   deathSystem(g);
   populationSystem(g);
 }

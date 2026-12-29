@@ -16,7 +16,9 @@ import { DEFAULT_DIFFICULTY, GUN, LEVELS, UPGRADES, type UpgradeId } from '../da
 import { WEAPONS } from '../data/weapons';
 import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
-import { courtEndings } from '../systems/endings';
+import { COURT_SIGN, courtOpen, ended } from '../systems/endings';
+import { roadLead } from '../systems/roadLead';
+import { courtEndings, noWayYet } from '../systems/roads';
 import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
@@ -184,6 +186,18 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     return place;
   };
 
+  /** What the Court's own sign says of the ways out: while Azathoth is awake, that nothing is ready for afterwards (if nothing is); then which of the Court's two can be had, and how; or that the key does not turn yet, and what comes first of what is wanting, unless the foot of the page says that already. */
+  const courtLine = (): string | null => {
+    if (g.overworld?.sign !== COURT_SIGN || ended(g)) return null;
+    if (!courtOpen(g)) return noWayYet(g) ? t('sign.courtBefore') : null;
+    const open = courtEndings(g, COURT_SIGN);
+    if (open.length) return open.map((id) => t(id === 'herald' ? 'sign.courtHerald' : 'sign.courtSeal')).join(' ');
+    const first = roadLead(g).text;
+    if (first === currentLead(g)?.text) return t('sign.courtNone');
+    const here = ` ${story(signPlace(COURT_SIGN)?.name ?? '')}.`; // (what is to be done at the Court itself needs no word of where)
+    return `${t('sign.courtNone')} ${first.endsWith(here) ? first.slice(0, -here.length) : first}`;
+  };
+
   function build(panel: HTMLElement): void {
     const ow = g.overworld!;
     const here = signPlace(ow.sign);
@@ -196,7 +210,8 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       { label: t('sign.stonesLabel'), value: g.player.stones, hot: tab === 1, mark: 'stone' },
       ...(g.player.shards || Object.values(g.player.reinforced).some((n) => n >= STONE_LEVELS) ? [{ label: t('sign.shardsLabel'), value: g.player.shards, hot: tab === 1, mark: 'shard' as const }] : []),
     ]);
-    if (!__DEMO__ && courtEndings(g, ow.sign).length) box(pinned(panel, t('sign.court')), 'prose', t('sign.courtLine'));
+    const court = __DEMO__ ? null : courtLine();
+    if (court) box(pinned(panel), 'fine', court); // (the page bears the Court's name already)
     if (here?.dream) {
       const place = pinned(panel); // (the page bears the stone's own name already)
       if (descentOpen(g) && g.demo) box(place, 'fine', t('demo.closed'));

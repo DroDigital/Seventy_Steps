@@ -27,7 +27,7 @@ export function createRiseMenu(g: Game): RiseMenu {
   const screen = createScreen(10, 'transparent', 'left:50%;bottom:1.5%;transform:translateX(-50%);width:min(980px,94%);max-height:41%;overflow:hidden auto;box-sizing:border-box;padding:6px 34px 10px'); // above the veil (8), below UNMADE's word
   g.player.ask = true;
   const choose = (where: 'candle' | 'sign'): void => (screen.close(true), riseAt(g, where));
-  g.events.on('RiseChoice', ({ wall }) => {
+  g.events.on('RiseChoice', ({ wall, care }) => {
     const bossName = gatePlan(worldLayout()).fogs.find((f) => f.id === wall)?.bosses.map((b) => getEntity(b)?.name).find(Boolean);
     const at = g.overworld ? signPlace(g.overworld.sign) : undefined;
     const [boss, sign] = [bossName && story(bossName), at && story(at.name)];
@@ -44,7 +44,8 @@ export function createRiseMenu(g: Game): RiseMenu {
           const words = box(b, 'words', name, 'span');
           box(words, 'sub', note, 'span');
         };
-        way(t('rise.candle'), boss ? t('rise.candleBoss', { boss }) : t('rise.candleFog'), 'candle', (host) => (host.classList.add('flame'), (host.textContent = SIGNS.light)));
+        if (care) way(t('rise.halt'), t('rise.haltHint'), 'candle', (host) => (host.classList.add('flame'), (host.textContent = SIGNS.light))); // beside whoever is in their care (systems/care.ts)
+        else way(t('rise.candle'), boss ? t('rise.candleBoss', { boss }) : t('rise.candleFog'), 'candle', (host) => (host.classList.add('flame'), (host.textContent = SIGNS.light)));
         way(sign ? t('rise.signNamed', { sign }) : t('rise.sign'), t('rise.signHint'), 'sign', (host) => {
           if (at) host.style.backgroundImage = `url("${plateOf(at.id)}")`;
           else host.textContent = SIGNS.elder;

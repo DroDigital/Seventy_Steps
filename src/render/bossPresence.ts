@@ -13,6 +13,7 @@ import { voiceLevel } from '../core/pace';
 import { BOSS_PRESENCE } from '../data/fxTuning';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
+import { parted } from '../systems/endings';
 
 export interface BossPresence {
   /** 0 at a horror's first phase to 1 at its last, while it is fought; 0 for every other body. */
@@ -38,6 +39,7 @@ export function createBossPresence(g: Game): BossPresence {
   return {
     deep(id) {
       const f = g.ecs.c.fight.get(id);
+      if (parted(g, f?.id)) return 1; // (the Guide, once he has yielded, stands for good as he stood when he stopped)
       return f?.engaged ? Math.min(1, f.phase / Math.max(1, f.script.phases.length - 1)) : 0;
     },
     voice(id, time) {

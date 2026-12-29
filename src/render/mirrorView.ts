@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { RENDER } from '../data/tuning';
 import { inView, mirrorCamera, pickMirror, type MirrorSpot } from './mirrorMath';
 import { worldUniforms } from './worldMaterial';
+import { GLASS } from './playerGrowth';
 
 const WIDTH = 256; // until the pipeline sizes it to the picture (`setSize`)
 const SHARE = 0.4; // of the picture's width: 256 at the default 640 × 360, less at a lower resolution setting and more at a higher one
@@ -29,6 +30,7 @@ export interface MirrorView {
 export function createMirrorView(): MirrorView {
   const target = new THREE.WebGLRenderTarget(WIDTH, Math.round((WIDTH * RENDER.height) / RENDER.width), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true });
   const virtual = new THREE.PerspectiveCamera();
+  virtual.layers.enable(GLASS); // (what he has not yet is seen in it: playerGrowth.ts)
   const [eye, forward] = [new THREE.Vector3(), new THREE.Vector3()];
   const u = worldUniforms;
   u.uMirrorMap.value = target.texture;

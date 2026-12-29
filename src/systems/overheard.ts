@@ -18,6 +18,7 @@ import { speakerDef } from '../data/speakers';
 import { HEARD, SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { engagedFights } from './bossFight';
+import { isGone } from './careKept';
 import { hunted } from './checkpoints';
 import { isAbsent, type Game } from './components';
 import { stands } from './conditions';
@@ -42,7 +43,7 @@ export function overheardSystem(g: Game): void {
   for (const [e, npc] of c.npc) {
     const at = c.transform.get(e)?.pos;
     const lines = OVERHEARD[npc];
-    if (!at || !lines || isAbsent(g, e)) continue;
+    if (!at || !lines || isAbsent(g, e) || isGone(g, npc)) continue;
     const d = distXZ(at, me);
     if (d > HEARD.range || (best && d >= best.d)) continue;
     const hush = waiting(npc)?.hush;

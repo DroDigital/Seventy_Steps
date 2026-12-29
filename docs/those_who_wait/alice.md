@@ -37,6 +37,8 @@ She waits as one waits for somebody else's train. An act of her own, about twent
 **Spoken with:** her own hands lie flat on the bag and do not move. When she gives the glove, she smooths it out on the bag with two fingers before she lets it go.
 **After the end:** with the glove gone, the clasp stays shut and the hands lie apart. If she has it back, one hand keeps the clasp.
 
+**As it is made** (2026-12-29, `src/render/personActs/alice.ts`): the bag stands on the empty chair and keeps the place; somebody comes, and she takes it on her knees. After the end nobody's place is kept, and the bag stays with her: with the glove gone her hand lies a while on the empty seat, or smooths the coat over her knee; with the glove back her thumb goes over the clasp. All four standings are the same chair, so the change happens before one's eyes. The act brings the two folding chairs and the lantern itself (`waitingRoom.ts`, its group `site`): whoever builds the row of chairs in the theatre hides that group and puts theirs where it stood, the empty one 0.6 m to her left.
+
 **What is heard:** the clasp. Her voice, small and clear in the open. The rats, below.
 
 ## 4. How it talks

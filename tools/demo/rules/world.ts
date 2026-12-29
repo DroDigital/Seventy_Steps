@@ -88,6 +88,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/documents.ts', decl: 'DOCUMENTS', shape: 'properties', keep: kept('documents') },
   { file: 'src/data/quests.ts', decl: 'HAND', shape: 'properties', keep: kept('quests') }, // (the discoveries' quests come from their own tables, cut above)
   { file: 'src/data/questsShutIns.ts', decl: 'SHUT_IN_QUESTS', shape: 'properties', keep: kept('quests') }, // (2026-12-27: the favours of those shut in, cut as the people who ask them are: rules/creatures.ts)
+  { file: 'src/data/questsCare.ts', decl: 'CARE_QUESTS', shape: 'properties', keep: kept('placeQuests') }, // (2026-12-29: of those in one's care the demo has the surveyor, who waits at a place)
   { file: 'src/data/errands.ts', decl: 'ERRANDS', shape: 'properties', keep: kept('errands') }, // (and the things they send one to fetch)
   { file: 'src/data/fogThemes.ts', decl: 'BY_REGION', shape: 'properties', keep: regions },
   { file: 'src/data/kits.ts', decl: 'KITS', shape: 'properties', keep: kept('kits') },

@@ -5,7 +5,7 @@
  * - `descend`: the lead's way runs down the Seventy Steps at the Sleeper's Sign (leadWay.ts).
  * - `travel`: the lead lies in a realm no gate reaches from here, so its way begins with travel from this sign.
  *   Both only where the sign is a waypoint on the way: never where the lead's own goal is the sign (a sign to reach, the Court's ending).
- * - `ending`: the Court's sign, once Azathoth slumbers: the endings wait (endings.ts).
+ * - `ending`: the Court's sign, once Azathoth slumbers and one of its two endings wants nothing any more (roads.ts).
  * - `level`: Echoes enough for a level (levels.ts), at the nearest lit sign only.
  * - `stones`: star-stones enough to reinforce a weapon owned or the revolver (arms.ts, gun.ts), nearest lit sign only.
  * - `relic`: a relic found and not yet looked at, to be worn at a sign (finds.ts), nearest lit sign only.
@@ -19,7 +19,7 @@ import { worldLayout } from '../world/placements';
 import { canReinforce } from './arms';
 import { descentOpen } from './checkpoints';
 import type { Game } from './components';
-import { courtEndings } from './endings';
+import { courtEndings } from './roads';
 import { canUpgradeGun } from './gun';
 import { currentLead, goalPlace } from './lead';
 import { placeKey } from './leadWay';

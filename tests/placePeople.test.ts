@@ -152,7 +152,9 @@ describe('those who wait at the places of interest', () => {
       const lit = one.who.body.kind === 'light' || (one.who.light !== undefined && one.who.light !== 'none');
       const props = [...regionPlan(regionOf(one.region)).props.values()].flat();
       const share = seenFrom(one.spot, standingAbout(props, one.spot, 24)).light;
-      if (!lit && PLACE_PEOPLE.some((p) => p.id === one.who.id)) expect(share, `${one.name}: from how many of a hundred sides`).toBeGreaterThanOrEqual(0.6);
+      // (since 2026-12-29: Ed stands as near his door as a hand must to knock on it, and later sits against it. Who comes from behind sees the one door in a field, and goes round it)
+      const most = one.who.id === 'ed' ? 0.5 : 0.6;
+      if (!lit && PLACE_PEOPLE.some((p) => p.id === one.who.id)) expect(share, `${one.name}: from how many of a hundred sides`).toBeGreaterThanOrEqual(most);
     }
   });
 

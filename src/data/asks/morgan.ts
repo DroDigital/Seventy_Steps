@@ -37,7 +37,7 @@ export const MORGAN: Asks = {
     {
       ...ask(
         'what_hurts', 'What hurts a horror?',
-        "[dryly] I took a big-game rifle up into the hills, against advice, and I took it down again. The great ones hardly feel a bullet. [pause] They do flinch. Stand close, fire as it draws BACK, and the blow doesn't come.",
+        "[dryly] I took a big-game rifle up into the hills, against advice, and I took it down again. The big ones hardly feel a bullet. [pause] They do flinch. Stand close, fire as it draws BACK, and the blow doesn't come.",
         "[matter of fact] For the walking dead, and for the wet ones, oil. They burn very well.",
       ),
       first: true,

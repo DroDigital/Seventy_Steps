@@ -6,7 +6,7 @@
  */
 
 import { WEIGHT } from '../outside';
-import { heardKey, laidKey } from '../outsideKeys';
+import { deedKey, heardKey, laidKey, turnedKey } from '../outsideKeys';
 import type { LaySpot, QuestDef } from '../quests';
 import { seen, sheet } from '../speech';
 import { ask, asks, at, during } from '../topics';
@@ -15,6 +15,9 @@ import type { PlacePerson } from './types';
 const [ID, QUEST, LETTER] = ['ed', 'three_and_two', 'last_letter'];
 const taken = (by: string): string => laidKey(LETTER, by);
 const GOODBYE = heardKey(ID, 'goodbye');
+/** The night operator has had the tall man's letter (data/questsTallMan.ts), and nobody has told her whose words it was: she speaks as from a pillow (asks/operator.ts). */
+const RESTED = { told: deedKey('at_rest'), untold: turnedKey('at_rest') } as const;
+const AWAKE = { undone: 'at_rest' } as const;
 /** Once the Edward of this winter has read it, there never was anybody who wrote it. */
 const UNWRITTEN: readonly string[] = __DEMO__ ? [] : [taken('derby'), taken('derby_after')];
 
@@ -93,7 +96,10 @@ export const ED: PlacePerson = {
   name: 'Ed',
   title: 'Who Left in January',
   region: 'arkham',
-  at: [{ poi: 'arkham_doorstep', spot: [1, 0], face: Math.PI, untold: UNWRITTEN }],
+  at: [
+    { poi: 'arkham_doorstep', spot: [0.85, 0], face: Math.PI, untold: [...UNWRITTEN, taken('dan')] },
+    { poi: 'arkham_doorstep', spot: [0.82, 0.14], face: 0.1, told: [taken('dan')], untold: UNWRITTEN }, // (it is delivered: down on the step, its back against the door)
+  ],
   body: { kind: 'person', look: { coat: 'black', hat: 'fedora', hair: 'dark', stoop: 1 }, figure: ID },
   act: { kind: 'own', calm: true },
   bulk: { radius: 0.4, height: 1.45, aim: 1.1 },
@@ -120,6 +126,7 @@ export const ED: PlacePerson = {
         {
           id: 'high_street',
           say: 'Has anybody else rung?',
+          ...AWAKE,
           first: true,
           when: [{ quest: 'light_on_the_board', at: 'done' }, { quest: QUEST, at: 'unstarted' }],
           starts: QUEST,
@@ -132,20 +139,50 @@ export const ED: PlacePerson = {
           ],
         },
         {
+          id: 'high_street_rested',
+          say: 'Has anybody else rung?',
+          ...RESTED,
+          first: true,
+          when: [{ quest: 'light_on_the_board', at: 'done' }, { quest: QUEST, at: 'unstarted' }],
+          starts: QUEST,
+          marks: 'arkham_doorstep',
+          then: [
+            "[drowsily] There's one. The old Crowninshield place, out at the end of High Street. Nobody lives there. [yawning] It's no trouble. It lights, and I look at it.",
+            "[vaguely] It raps on the mouthpiece. Three, and then two. It was so POLITE about it. [pause] [drowsily] You might knock back, going by. I'm lying down.",
+          ],
+        },
+        {
           id: 'high_street_go',
           say: 'Who was it that rang?',
+          ...AWAKE,
           when: [{ quest: 'light_on_the_board', at: 'done' }, { quest: QUEST, at: 0 }],
           marks: 'arkham_doorstep',
           then: ["The Crowninshield place, at the end of High Street. [gently] If it raps at you, rap back. It's only manners."],
         },
         {
+          id: 'high_street_go_rested',
+          say: 'Who was it that rang?',
+          ...RESTED,
+          when: [{ quest: 'light_on_the_board', at: 'done' }, { quest: QUEST, at: 0 }],
+          marks: 'arkham_doorstep',
+          then: ['[drowsily] Hm? The Crowninshield place. The end of High Street. [yawning] Three, and then two, and then it goes away again.'],
+        },
+        {
           id: 'high_street_met',
           say: 'There was somebody at the Crowninshield place.',
+          ...AWAKE,
           when: [{ quest: 'light_on_the_board', at: 'done' }, { quest: QUEST, at: 1 }],
           then: [
             '[softly] You went, then. Was it a him? I thought that it was a him.',
             "And it's a letter, for Mr. Upton. [crisply] Then he ought to have it. They pay me to connect people.",
           ],
+        },
+        {
+          id: 'high_street_met_rested',
+          say: 'There was somebody at the Crowninshield place.',
+          ...RESTED,
+          when: [{ quest: 'light_on_the_board', at: 'done' }, { quest: QUEST, at: 1 }],
+          then: ["[drowsily] Was there? That's nice. [pause] [yawning] Then it can stop ringing."],
         },
       ],
       after: [
@@ -204,7 +241,7 @@ export const ED: PlacePerson = {
         seen('It lets itself down on the step by the lamp, a little at a time, and puts its back against the door. It does not knock again.'),
       ],
     },
-    { when: [at(QUEST, 1)], lines: [sheet('Three, and then two. He always comes down in his dressing gown.'), seen('It has gone back to the door. I do not think it knows that there is no house behind it.')] },
+    { when: [at(QUEST, 1)], lines: [sheet('Three, and then two. He always comes down in his dressing gown.'), seen('It has gone back to the door. I do not think it knows that the door leads nowhere.')] },
     ...asks(QUEST, [
       seen("It comes round by stages. A man's overcoat, with the hem nearly on the ground, and nobody big enough inside it. It holds a sheet of paper out to me on the end of a long pencil, a little too high."),
       sheet('Please stand where the wind goes past you. I know.'),

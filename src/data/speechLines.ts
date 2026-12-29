@@ -7,14 +7,18 @@
  */
 
 import { ASKS } from './asks';
+import { ID as GUIDE, TO_THE_TURNINGS } from './asks/umr_at_tawil';
 import type { Asks } from './asks/types';
+import { CARES } from './careFolk';
 import { endingLines } from './endingNarration';
 import { INTRO, introText, NARRATOR } from './intro';
 import { linesOf } from './npcs';
 import { SHUT_IN_SAID } from './shutIns';
 import { isPlaceFolk, PLACE_COMPANY, PLACE_PEOPLE } from './placePeople';
+import { CARTER, CARTER_SAYS } from './roads';
 import { SPEAKERS } from './speakers';
-import { mannerOf, plain, shown, wordsOf, type Line } from './speech';
+import { STRANGERS } from './strangers';
+import { mannerOf, plain, shown, spokenAs, wordsOf, type Line } from './speech';
 import { BOSS_SAY } from './speechBosses';
 import { CAST } from './speechCast';
 import { FAR_SAID } from './speechFar';
@@ -55,7 +59,15 @@ export function askLines(): Line[] {
     for (const s of p.tale.stages) if (s.goal.kind === 'lay') for (const at of s.goal.at) if (at.kind === 'with') add(at.npc, at.then);
   }
   for (const c of PLACE_COMPANY) add(c.id, linesOf(c));
-  return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: `npc:${who}`, text: shown(say), say })));
+  for (const c of CARES) { // (whoever is in the investigator's care, on the way; whoever else has a voice in it; and whoever is told how it went: docs/IN_YOUR_CARE.md)
+    add(c.who, [...Object.values(c.says).flat(), ...(c.waits ?? [])]);
+    for (const o of Object.values(c.others ?? {})) add(o.who, [...o.lines, ...(o.asks ? saidOf(o.asks) : [])]);
+    if (c.sender) add(c.sender, [c.lost.back?.true, c.lost.back?.kind, c.lost.back?.late, c.gave?.back].flatMap((x) => x?.then ?? []));
+  }
+  for (const s of Object.values(STRANGERS)) add(s.id, linesOf(s));
+  if (!__DEMO__) add(GUIDE, TO_THE_TURNINGS); // (and what the Guide says to however many turnings he is shown: systems/guide.ts)
+  if (!__DEMO__) add(CARTER, Object.values(CARTER_SAYS)); // (what is wanting for a way out, after whatever he is asked of it: systems/roads.ts `carterSays`)
+  return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: spokenAs(who, STRANGERS[who]?.voice), text: shown(say), say })));
 }
 
 /** The lines only the demo says (speechShutIns.ts `DEMO_OWN`): recorded beside the full game's, which never says them. */

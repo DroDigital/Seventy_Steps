@@ -125,6 +125,9 @@ now. Of every other model it means what it says.
   as a biped, task 01a2682c-3b63-7723-89be-90a813ca554b), its skeleton fitted to the game's biped kit with a jaw added, decimated and
   repainted, his coat cut open down the front and its skirts hung as cloth, the thing under it (the under-skin, the ten feelers, the
   trunk) and the book made by hand, animated in this repository (docs/creature_models/wilbur_whateley.md).
+- `worn/outsideness.s7m` (2026-12-29): the six limbs that grow on the investigator, cut from `wilbur_whateley.s7m`: the tentacle generated with Tripo AI on the
+  author's account for his remodelling (text to model, task `01a28d62-bf69-7262-ae7c-deee1ae810db`), in Tripo's own texture; straightened, cut to six lengths and
+  given joints here (tools/creatures/outsideness.mjs; docs/creature_models/outsideness.md).
 - `dunwich_horror.s7m`: every piece generated with Tripo AI on the author's account from its sheet's prompts (text to model, 2026-12-24; not rigged by Tripo:
   its skeleton is this repository's): the egg of ropes and eyes, the half face, one leg laid twenty times, one trunk laid twelve times, one loose rope laid
   twelve times; decimated, wearing the textures Tripo made for them with the light painted into them evened out and the pieces brought to one grey, animated in

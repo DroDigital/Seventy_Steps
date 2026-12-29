@@ -40,6 +40,9 @@ vi.mock('../src/ui/menuKit', () => ({
   frame: () => '',
 }));
 
+// Nobody can be asked anything here: with a list below the last line the rumour is handed over as one leaves it (tests/dialogueAsks.test.ts has the lists).
+vi.mock('../src/data/asks', async (own) => ({ ...(await own<typeof import('../src/data/asks')>()), asksOf: () => undefined }));
+
 beforeEach(() => {
   notePaper.screen = null;
   menu.screens.length = 0;

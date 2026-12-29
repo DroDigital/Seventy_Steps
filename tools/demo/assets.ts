@@ -12,7 +12,8 @@
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
  *   - the baked 3D model of each creature the demo keeps that has one (public/creatures/models/<roster id>.s7m: docs/CREATURE_MODELS.md),
  *     with its variants' and phases' own bodies (`<roster id>_eldritch`, `_boss`, `_phase<k>`: src/data/modelAssets.ts), and of no
- *     other: a model's file is named for the creature it is.
+ *     other: a model's file is named for the creature it is;
+ *   - what grows on the investigator himself (public/creatures/models/worn: docs/creature_models/outsideness.md), for the demo's way goes as far as the first of it.
  * Left out: every CREDITS.md (their texts name what the full game holds), the source indexes, the full atlases.
  * Paths are relative to the build's root, with forward slashes.
  */
@@ -105,6 +106,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),
     ...listed(join(art, 'allies'), /^(index\.json|allies-\d+\.png)$/).map((f) => `creatures/allies/${f}`),
     ...listed(join(pub, MODELS), /\.s7m$/).filter((f) => (KEEP.entities as readonly string[]).includes(assetOwner(f.slice(0, -4)))).map((f) => `${MODELS}/${f}`), // (a kept creature's own and its forms' own: src/data/modelAssets.ts)
+    `${MODELS}/worn/outsideness.s7m`,
   ];
   return { files, voiceIndex };
 }

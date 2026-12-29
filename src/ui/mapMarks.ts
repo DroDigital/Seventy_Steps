@@ -20,6 +20,7 @@ import { QUESTS } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { getEntity } from '../data/registry';
 import type { RegionDef } from '../data/regions';
+import { isAway } from '../systems/careKept';
 import type { Game } from '../systems/components';
 import { isExplored } from '../systems/exploration';
 import { gateGrade } from '../systems/gateWalk';
@@ -30,6 +31,7 @@ import { npcPlace, speakerPlace } from '../systems/npcs';
 import { poiMark } from '../systems/pois';
 import { canTrack } from '../systems/quests';
 import { DEMO, demoAllows } from '../systems/demo';
+import { parted } from '../systems/endings';
 import { grave, gravest, horrorGrade, landGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
@@ -125,16 +127,17 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
       }, 1, full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 13 * k, color: DOOR_NAME, gap: 0 } : null, 'doors');
     } else {
       const done = p.bosses.every(slain);
+      const calm = p.bosses.every((b) => parted(g, b)); // (the Guide, once he has yielded: slain or not, he stands there)
       const known = p.bosses.filter((b) => g.mind.seen.has(b) || slain(b)).map((b) => story(getEntity(b)?.name ?? ''));
       add(middle, {
         kind: 'boss', x, y, state: { slain: done }, place: p,
-        title: done ? t('mark.slain') : t('mark.lair'), name: known.join(' · '), note: done ? t('mark.noRise') : `${t('mark.dwells')}${threatWords(gravest(p.bosses.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (and a lair's: seen or not, what it asks is known)
+        title: calm ? t('mark.yielded') : done ? t('mark.slain') : t('mark.lair'), name: known.join(' · '), note: calm ? t('mark.aside') : done ? t('mark.noRise') : `${t('mark.dwells')}${threatWords(gravest(p.bosses.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (and a lair's: seen or not, what it asks is known)
       }, 1.05, null, 'doors');
     }
   }
 
   for (const n of NPCS) { // the people met in the dream: a figure where they stand, named once met (2026-12-28: at every zoom; below .9 they were gone, and they are somewhere to go as much as a lit door is)
-    const at = npcPlace(n);
+    const at = isAway(g, n.id) ? undefined : npcPlace(n);
     if (!at || !inRealm.has(realmAt(at.x, at.z)?.id ?? '') || !isExplored(ow.explored, at.x, at.z)) continue;
     const [x, y] = slid(n.id, screenX(view, at.x), screenY(view, at.z));
     if (!near(x, y)) continue;

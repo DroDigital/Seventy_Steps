@@ -32,6 +32,8 @@ export interface TitleOptions {
   slots(): (SlotLine | null)[]; // each slot's line, null when empty (titleSlots.ts)
   active: number; // the slot in use
   useSlot(slot: number): void;
+  /** The night before the Court (nightOffer.ts): whether a slot has one to go back to, and that done; false where it could not be. */
+  night: { offered(slot: number): boolean; back(slot: number): boolean };
   settings: Settings;
   change(id: SettingId, v: number): void;
   saveKeys?: () => void; // keeps the keyboard's layout when rebound
@@ -190,9 +192,37 @@ export function showTitle(o: TitleOptions): void {
           b.disabled = to === 'load' && !line?.loads;
           b.onclick = () => (to === 'load' ? into(slot, false) : screen.show(line ? confirm(slot) : difficultyPage(slot)));
         });
+        const nights = __DEMO__ || to === 'new' ? [] : o.slots().map((_, k) => k + 1).filter((slot) => o.night.offered(slot));
+        if (nights.length) {
+          const list = box(p, 'pause');
+          for (const slot of nights) button(list, t('title.night', { slot }), () => screen.show(nightPage(slot)));
+        }
         footer(p, '', back);
       },
     }, '66%', true);
+  };
+  /** A slot put back to the night before the Court, once asked: what it holds now is not kept. */
+  const nightPage = (slot: number): Page => {
+    const back = (): void => screen.show(slotPage('load'));
+    let failed = false;
+    const page: Page = placed({
+      wide: 760,
+      back,
+      build(p) {
+        title(p, t('end.nightTitle'), { centre: true, small: true });
+        const both = box(p, 'anew');
+        card(both, 'div', o.slots()[slot - 1] ?? null, slot);
+        const ask = box(both, 'pause');
+        box(ask, failed ? 'prose warn' : 'prose', t(failed ? 'end.nightStorage' : 'title.nightLine', { slot }));
+        button(ask, t('title.no'), back);
+        button(ask, t('end.nightButton'), () => {
+          failed = !o.night.back(slot);
+          if (failed) screen.show(page);
+          else into(slot, false);
+        }).classList.add('exit');
+      },
+    }, '66%', true);
+    return page;
   };
   const confirm = (slot: number): Page => {
     const back = (): void => screen.show(slotPage('new'));

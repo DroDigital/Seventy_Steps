@@ -9,7 +9,8 @@ from clips.items import run_on, turned, way
 from model_arms import ends
 from motion import maths as M
 from motion.take import AT, SIDES, SIGN, Played, Take, through
-from motion.wrist import MIRROR
+from motion.wrist import MIRROR, bend
+from grip import PINCH
 
 WEAPONS = ('cane', 'axe', 'razor', 'cutlass', 'rapier')
 COLLAR = 0.124  # how far down the sword-cane the sheath's mouth is when the blade is home (model_arms.py), and the blade's length to its point
@@ -320,5 +321,53 @@ def take():
     return Played(Timing('cane', 'take', {'frames': n}), 'take', t.elbowed('L', pin=(0, n)))
 
 
+# ---- the turnings of the silver key -------------------------------------------------------------------------------------------------------------------
+
+STROKES, ROOM = 9, 20.0  # how many there are, and the frames each has of the hold of three seconds; they fall where src/data/held.ts `strokeAt` has their notes
+FALLS = (np.arange(STROKES) + 0.3) * ROOM
+
+
+def turnings():
+    """The nine turnings of the silver key, shown to the Guide: his free hand comes up before him, holding a key up to the one it is shown to by the bow, between thumb and finger, and turns it, wrist first; the forearm
+    is carried after the wrist, the shoulder after the forearm, and his ribs and his head a little, so that by the ninth the whole of him turns it. Between two the hand goes back round the bow
+    and the key does not. The ninth is not taken back: it is held, and the arm comes down out of it. The game reads it by how much of the hold has run (render/turningHand.ts), his left arm,
+    his head and his ribs alone."""
+    n = 248
+    f = np.arange(n + 1.0)
+    r = stance.ease('cane')
+    k = r.copy()
+    k.shift([(0, (0, -0.004, 0.008))])
+    k.T, k.C, k.H = M.euler([(3, -5, 0)]), M.euler([(5, -11, 0)]), M.euler([(11, 1, 1)])
+    k.put_wrist('L', np.array([[0.110, 1.450, 0.480]]))
+    k.pole['L'] = np.einsum('nji,nj->ni', k.C, M.unit(np.array([[0.40, -0.90, 0.0]])))
+    t = Take.keyed(n, [(0, r), (15, k), (188, k), (n - 4, r), (n, r)], lag={'T': 1.0, 'C': 2.0, 'H': 1.0, 'L': 0.0, 'hand': 1.5})
+
+    def carried(late, over, back, hold=8.0):
+        """0 before a turning and 1 at its end, and 0 again as the hand goes back for the next: `late` frames after the note, `over` so many; the ninth stays until the arm is on its way down."""
+        out = 0 * f
+        for i, s in enumerate(FALLS):
+            on = M.smooth((f - s - late + 2) / over)
+            off = 1 - M.smooth((f - s - late - hold) / back) if i < STROKES - 1 else 1 - M.smooth((f - 192 - late) / 30)
+            out = np.maximum(out, on * off * (0.78 + 0.22 * i / (STROKES - 1) + 0.12 * (i == STROKES - 1)))
+        return out
+
+    up = M.smooth(f / 14) * (1 - M.smooth((f - 196) / 42))  # how far the hand is about the key
+    fore, arm, ribs, head = carried(1.5, 8, 10), carried(3, 9, 10.5), carried(4.5, 10, 11), carried(6, 11, 11)
+    wrist_ = carried(0, 6, 9)
+    # the elbow is lifted out after the wrist, the shoulder after that
+    t.pole['L'] = M.unit(t.pole['L'] + np.stack([0.30 * arm, 0.42 * arm, 0 * f], -1) * up[:, None])
+    t.clav['L'] = M.euler(np.stack([0 * f, -3.0 * ribs * up, 3.5 * arm * up], -1)) @ t.clav['L']
+    t.add('C', np.stack([0.9 * ribs, -2.6 * ribs, -1.0 * ribs], -1) * up[:, None])
+    t.add('H', np.stack([1.6 * head, 0 * f, -1.4 * head], -1) * up[:, None])
+    had, on = t.copy(), M.smooth(f / 13) * (1 - M.smooth((f - 200) / 42))
+    at = lambda: t.wrist_at('L') + np.einsum('nij,j->ni', t.C @ t.hand['L'], PINCH * [-1, 1, 1])
+    for _ in range(4):  # the bow of the key stays where it is, and his hand goes round it
+        bend(t, 'L', 4 - 8 * fore, 3 + 5 * wrist_, -36 + 92 * wrist_)
+        still = at()[22] + np.stack([-0.006 * fore, -0.010 * fore + 0.010 * arm, 0.016 * arm], -1)
+        t.put_wrist('L', t.wrist_at('L') + (still - at()) * (0.8 * on * (f > 14))[:, None])
+    t.hand['L'] = M.between(had.hand['L'], t.hand['L'], on)
+    return Played(Timing('cane', 'turnings', {'frames': n}), 'turnings', t.elbowed('L', pin=(0, n), quick=2.0))
+
+
 def build():
-    return [sheathe(), *(kneel(w) for w in WEAPONS), chant(), helm(), take()]
+    return [sheathe(), *(kneel(w) for w in WEAPONS), chant(), helm(), take(), turnings()]

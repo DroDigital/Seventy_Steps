@@ -12,6 +12,7 @@ import type { SampleSetId } from '../../data/samples';
 import { ZONES } from '../../data/tuning';
 import { engagedFights } from '../../systems/bossFight';
 import type { Game } from '../../systems/components';
+import { parted } from '../../systems/endings';
 import { DREAD_AIR } from '../shock';
 import type { AudioEngine } from './engine';
 
@@ -47,7 +48,7 @@ export function createDread(e: AudioEngine, g: Game, far: (set: SampleSetId, gai
       let hush = 0;
       for (const [id, f] of g.ecs.c.fight) {
         const [b, at] = [g.ecs.c.body.get(id), g.ecs.c.transform.get(id)?.pos];
-        if (!me || !b || !at || engaged.has(id) || f.script.unseen || (g.ecs.c.health.get(id)?.hp ?? 0) <= 0 || g.ecs.c.dead.has(id)) continue;
+        if (!me || !b || !at || engaged.has(id) || f.script.unseen || parted(g, f.id) || (g.ecs.c.health.get(id)?.hp ?? 0) <= 0 || g.ecs.c.dead.has(id)) continue;
         const d = Math.hypot(at.x - me.x, at.z - me.z);
         if (b.height >= 8) hush = Math.max(hush, hushOf(Math.hypot(f.arena.x - me.x, f.arena.z - me.z) - f.arena.radius, hushReach(b.height)));
         const reach = callReach(b.height);

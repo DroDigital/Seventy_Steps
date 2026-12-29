@@ -168,6 +168,18 @@ function rightHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | 
   if (clip?.stow) loading(joints, clip, clipTime(clip, p!.def!, p!.frame));
 }
 
+/** The bow of the key between his thumb and his first finger; as the hand goes back round it for the next turning the fingers are eased, the little one first, and close on it again. */
+function keyed(joints: readonly THREE.Object3D[], t: Readonly<{ at: number; sure: number }>): void {
+  const on = smoothstep(t.at, 2, 13) * (1 - smoothstep(t.at, 198, 216)) * t.sure;
+  const back = 1 - Math.abs(2 * (((t.at - TURNS.first) / TURNS.room) % 1) - 1.2) / 0.8; // (0 while it turns, 1 half way back)
+  const loose = t.at < TURNS.first || t.at > TURNS.last ? 0 : TURNS.eased * Math.max(0, back);
+  for (let i = 0; i < JOINTS; i++) {
+    const late = FINGER[i] === 4 ? 0.5 : 0.7 + 0.1 * FINGER[i];
+    joints[i].quaternion.copy(a.copy(hold('L', 'rest')[i]).slerp(hold('L', 'match')[i], on)).slerp(hold('L', 'open')[i], loose * late * on);
+  }
+}
+const TURNS = { first: 6, room: 20, last: 166, eased: 0.42 } as const; // the clip's frames: the first turning, from one to the next, and the last, which is held
+
 function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | undefined, armed: boolean): void {
   if (f.held?.idle?.L) return layOpen('L', joints);
   const release = f.skin?.release;
@@ -179,6 +191,7 @@ function leftHand(f: Figure, joints: readonly THREE.Object3D[], p: PoseInput | u
     if (out < 1) for (let i = 0; i < JOINTS; i++) joints[i].quaternion.copy(a.copy(hold('L', 'rest')[i]).slerp(joints[i].quaternion, smoothstep(out, 0, 0.7)));
     return;
   }
+  if (p?.turning && p.turning.sure > 0 && !p.move) return keyed(joints, p.turning);
   const prop = release !== undefined && p?.move ? clipOf(p.weapon ?? 'cane', p.move)?.props[0] : f.held?.props[0];
   const visible = f.gun?.visible && f.gun.parent === f.handL ? 'gun' : Object.entries(f.props ?? {}).find(([, m]) => m.visible)?.[0];
   const drawing = !p?.move && (p?.draw ?? 0) > 0 && p?.draw !== 1; // the blade on its way out of the cane, or into it: his hand is on the sheath before they part

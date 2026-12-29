@@ -80,6 +80,7 @@ export const DE_QUESTSSHUTINS: StoryTable = {
     "The thing in the steeple cannot bear a light, and Father Merluzzo's people have burned nearly every candle they had. Old Tommaso carried the great one up to the Ladd Observatory and did not come down.": "Das Ding im Turm erträgt kein Licht, und Pater Merluzzos Leute haben fast jede Kerze verbrannt, die sie hatten. Der alte Tommaso trug die große zum Ladd-Observatorium hinauf und kam nicht mehr herunter.",
     "I have the Easter candle. I find that I am carrying it like a child.": "Ich habe die Osterkerze. Ich merke, dass ich sie im Arm trage wie ein Kind.",
     "The great candle is in his window and the thing in the steeple is watching it, and not me. Go up into the black church while it burns.": "Die große Kerze steht in seinem Fenster, und das Ding im Turm beobachtet sie und nicht mich. Geht hinauf in die schwarze Kirche, solange sie brennt.",
+    "I told Father Merluzzo that the great candle had burnt down. It is in my bag. The thing in the steeple has nothing to watch in his window now, and watches me. Go up into the black church.": "Ich habe Pater Merluzzo gesagt, die große Kerze sei heruntergebrannt. Sie ist in meiner Tasche. Das Ding im Turm hat in seinem Fenster jetzt nichts mehr zu beobachten und beobachtet mich. Geht hinauf in die schwarze Kirche.",
     "Nothing in the steeple on Federal Hill minds a light any more.": "Im Turm auf dem Federal Hill stört sich nichts mehr an einem Licht.",
   },
   third_man: {

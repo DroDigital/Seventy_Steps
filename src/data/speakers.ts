@@ -7,8 +7,9 @@
 import { NPCS, npcDef, type Speaker } from './npcs';
 import { PLACE_COMPANY, PLACE_PEOPLE, placeCompany, placePerson } from './placePeople';
 import { SHUT_INS, shutIn } from './shutIns';
+import { STRANGERS } from './strangers';
 
-export const speakerDef = (id: string): Speaker | undefined => npcDef(id) ?? shutIn(id) ?? placePerson(id) ?? placeCompany(id);
+export const speakerDef = (id: string): Speaker | undefined => npcDef(id) ?? shutIn(id) ?? placePerson(id) ?? placeCompany(id) ?? STRANGERS[id];
 
-/** Those a quest may send one to, in the order of the realms: at the signs, then behind the doors, then at the places of interest. */
+/** Those a quest may send one to (not the strangers: strangers.ts), in the order of the realms: at the signs, then behind the doors, then at the places of interest. */
 export const SPEAKERS: readonly Speaker[] = [...NPCS, ...SHUT_INS, ...PLACE_PEOPLE, ...PLACE_COMPANY.filter((c) => c.topics.length)];

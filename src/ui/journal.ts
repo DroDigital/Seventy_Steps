@@ -16,8 +16,10 @@ import { speakerDef, SPEAKERS } from '../data/speakers';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
-import { mainLead, underway } from '../systems/lead';
-import { canTrack, isDone, stageOf, track, UNSTARTED } from '../systems/quests';
+import { currentLead, mainLead, noteOf, underway } from '../systems/lead';
+import { canTrack, closingLine, endedInLoss, isDone, isRoad, stageOf, track, UNSTARTED } from '../systems/quests';
+import { followedRoad, leaveRoad } from '../systems/roads';
+import { waysOut } from '../systems/roadWords';
 import { beastIcon, isPictured } from './beastView';
 import { bestiaryTab } from './bestiaryPage';
 import { captionSize } from './captions';
@@ -33,6 +35,7 @@ import { box, button, columns, el, footer, heading, pictured, tabs, title } from
 import { plateOf } from './plates';
 import { briefLine, goalLine } from './questBrief';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
+import { waysPage, writeWays } from './waysOut';
 
 const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'), t('journal.tab.docs'), t('journal.tab.guide'), t('journal.tab.bestiary')];
 
@@ -51,6 +54,7 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
     case 'answer':
     case 'give': return { kind: 'person', id: goal.npc };
     case 'visit': return sign('book'); // (what is to be seen there is in the note)
+    case 'road': return sign('key');
     case 'lay': return item(`errand:${goal.thing}`);
     case 'slay':
     case 'hunt':
@@ -58,6 +62,7 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
     case 'fetch': return item(`errand:${goal.thing}`); // (as it was told of: one is sent to look for it)
     case 'reach': return { kind: 'plate', src: plateOf(goal.sign) };
     case 'read': return sign('book');
+    case 'care': return { kind: 'person', id: goal.who };
     case 'seals': return sign('gate');
     case 'ending': return g.overworld?.discovered.has(COURT_SIGN) ? { kind: 'plate', src: plateOf(COURT_SIGN) } : sign('key');
   }
@@ -68,8 +73,9 @@ function goalIcon(g: Game, goal: Goal, boss?: string): HTMLElement {
   const horror = horrorOf(goal, boss);
   if (horror) return beastIcon(horror, 42, !g.mind.seen.has(horror));
   if (goal.kind === 'talk' || goal.kind === 'give' || goal.kind === 'answer') return personIcon(goal.npc);
+  if (goal.kind === 'care') return personIcon(goal.who);
   if (goal.kind === 'fetch' || goal.kind === 'lay') return icon(`errand:${goal.thing}` satisfies ShowId, false, 42);
-  return mark(goal.kind === 'read' || goal.kind === 'visit' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' ? 'key' : 'horror');
+  return mark(goal.kind === 'read' || goal.kind === 'visit' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' || goal.kind === 'road' ? 'key' : 'horror');
 }
 
 /** Who asked it of the investigator, if anyone did. */
@@ -83,11 +89,12 @@ function steps(host: HTMLElement, g: Game, id: string): void {
   for (let i = Math.max(0, Math.min(at, all.length - 1) - 3); i <= Math.min(at, all.length - 1); i++) box(list, i < at ? 'done' : 'now', i < at ? briefLine(all[i].goal, Infinity) : goalLine(g, all[i].goal, id)); // (what is behind was done in full)
 }
 
-function questsTab(p: HTMLElement, g: Game, again: () => void): void {
-  const begun = Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED);
+function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => void): void {
+  const begun = Object.keys(QUESTS).filter((id) => !isRoad(id) && stageOf(g, id) !== UNSTARTED); // (the two that carry a way out are written on its own page: waysOut.ts)
   const open = begun.filter((id) => !isDone(g, id));
   const done = begun.filter((id) => isDone(g, id));
   const [followed, lead, part] = [g.overworld?.tracked ?? null, mainLead(g), parts(g).find((x) => x.state === 'now')];
+  const aside = !!followed || !!followedRoad(g); // whether something is followed in place of the story
   const chapter = part ? `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id)}` : t('journal.story');
   if (underway(g)) resources(p, [{ label: t('journal.tab.quests'), value: underway(g), hot: true, mark: 'quill' }]);
   const { split, list } = columns(p);
@@ -98,14 +105,15 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
   const line = (id: string): void => {
     const q = QUESTS[id];
     const stage = q.stages[stageOf(g, id)];
-    const led = q.main ? !followed && lead?.title === q.title : followed === id;
+    const led = q.main ? !aside && lead?.title === q.title : followed === id;
     const goal = q.main && lead?.title === q.title ? lead.goal : stage.goal;
     const boss = goal.kind === 'seals' ? lead?.boss : undefined;
     const row = button(list, story(q.title), () => {
-      if (q.main ? !followed : !canTrack(g, id)) return;
-      track(g, q.main ? followed! : id); // (the story leads whenever nothing else is followed)
+      if (q.main ? !aside : !canTrack(g, id)) return;
+      if (!q.main || followed) track(g, q.main ? followed! : id); // (the story leads whenever nothing else is followed)
+      else leaveRoad(g);
       again();
-    }, true, led && !q.main ? t('journal.storyAgain') : q.main ? (followed ? t('journal.storyAgain') : '') : t('journal.leadsHere'), goalLine(g, goal, id));
+    }, true, led && !q.main ? t('journal.storyAgain') : q.main ? (aside ? t('journal.storyAgain') : '') : t('journal.leadsHere'), goalLine(g, goal, id));
     pictured(row, goalIcon(g, goal, boss));
     if (led || !q.main) box(row, led ? 'held on' : 'held', t(led ? 'journal.tracked' : 'journal.track'), 'span');
     const from = giver(id);
@@ -113,7 +121,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
       kicker: q.main ? chapter : from ? t('journal.favour', { name: story(from) }) : t('journal.side'),
       title: story(q.title),
       art: goalArt(g, goal, boss),
-      note: q.main && lead?.title === q.title ? lead.text : story(stage.note),
+      note: q.main && lead?.title === q.title ? lead.text : story(noteOf(g, stage)),
       body: (host) => steps(host, g, id),
     });
   };
@@ -125,15 +133,25 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
     pictured(row, goalIcon(g, lead.goal, lead.boss));
     put(row, { kicker: chapter, title: story(lead.title), art: goalArt(g, lead.goal, lead.boss), note: lead.text });
   }
+  const ways = waysOut(g);
+  if (ways) { // the page of the ways out of the dream: one line here, whatever stands on it
+    heading(list, t('ways.head'));
+    const [now, led] = [ways.parts[0]!, !!currentLead(g)?.road];
+    const row = button(list, t('ways.title'), openWays, true, t('ways.open'), now.heading);
+    pictured(row, mark('quill'));
+    if (led) box(row, 'held on', t('journal.tracked'), 'span');
+    put(row, { kicker: t('ways.own'), title: t('ways.title'), body: (host) => writeWays(host, g) });
+  }
   if (side.length) heading(list, t('journal.sides'));
   side.forEach(line);
   if (done.length) heading(list, t('journal.done', { n: done.length }));
   for (const id of [...done].reverse()) {
     const row = button(list, story(QUESTS[id].title), () => undefined);
-    pictured(row, mark('laurel'));
+    const lost = endedInLoss(g, id); // (no laurel for it, and no word more than his own line)
+    pictured(row, mark(lost ? 'book' : 'laurel'));
     row.classList.add('past');
     const from = giver(id);
-    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: { kind: 'sign', sign: 'laurel', won: true }, note: story(QUESTS[id].done) });
+    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: lost ? sign('book') : { kind: 'sign', sign: 'laurel', won: true }, note: story(closingLine(g, id)) });
   }
   if (first) createInspector(split, list, first);
   else empty(split, 'quill', t('journal.nothing'));
@@ -201,7 +219,7 @@ export function journalPage(g: Game, back: () => void, show: (p: Page) => void, 
   page.build = (p) => {
     title(p, t('journal.title'));
     tabs(p, TABS(), at, open, page);
-    if (at === 0) questsTab(p, g, () => open(0));
+    if (at === 0) questsTab(p, g, () => open(0), () => show(waysPage(g, () => show(page))));
     else if (at === 1) journeyTab(p, g);
     else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))));
     else if (at === 3) fieldGuideTab(p, g);

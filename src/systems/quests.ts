@@ -15,13 +15,17 @@ import { stepKey } from '../data/discoveries';
 import { errandName } from '../data/errands';
 import { laidKey, replyKey, visitKey } from '../data/outsideKeys';
 import { isPlaceFolk, PLACE_QUESTS } from '../data/placePeople';
+import { careOf } from '../data/careFolk';
+import type { CareId } from '../data/careFolk/types';
 import { QUESTS, type Goal, type QuestDef, type QuestStage } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { openQuestion } from './answers';
+import { careAsked, careOver, isAway, isGiven, isGone, isKept, isLost } from './careKept';
 import type { Game } from './components';
 import { DEMO } from './demo';
 import { huntCount } from './hunts';
 import { give } from './questGifts';
+import { leaveRoad, roadsSystem } from './roads';
 import { sealsBroken } from './sealCount';
 import { visitSystem } from './visits';
 
@@ -31,8 +35,11 @@ export const UNSTARTED = -1;
 export const stageOf = (g: Game, id: string): number => g.overworld?.quests.get(id) ?? UNSTARTED;
 export const isDone = (g: Game, id: string): boolean => stageOf(g, id) >= (QUESTS[id]?.stages.length ?? Infinity);
 
+/** Whether a quest is one of the two that carry a road to an ending (data/roads.ts): begun, kept and ended by roads.ts, followed on the page Ways Out, and shown nowhere else. */
+export const isRoad = (id: string): boolean => QUESTS[id]?.stages[0]?.goal.kind === 'road';
+
 /** Whether a side quest is under way and can be followed (the main line leads by itself). */
-export const canTrack = (g: Game, id: string): boolean => Object.hasOwn(QUESTS, id) && !QUESTS[id].main && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
+export const canTrack = (g: Game, id: string): boolean => Object.hasOwn(QUESTS, id) && !QUESTS[id].main && !isRoad(id) && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
 
 /** Follows a side quest: the minimap and the map lead to it in place of the main line. Again, it is let go. False when it cannot be followed. */
 export function track(g: Game, id: string): boolean {
@@ -43,9 +50,26 @@ export function track(g: Game, id: string): boolean {
     return true;
   }
   if (!canTrack(g, id)) return false;
+  leaveRoad(g); // (one thing is followed at a time)
   ow.tracked = id;
   return true;
 }
+
+/** Whether the open stage of `id` ends with somebody lost, or given up: nothing is given for it, and nothing of the quest is left to do. */
+const lostCare = (g: Game, id: string): boolean => {
+  const goal = QUESTS[id]?.stages[stageOf(g, id)]?.goal;
+  return goal?.kind === 'care' && careOver(g, goal.who) && !isKept(g, goal.who);
+};
+
+/** The journal's line for a quest that is over: of somebody who was in the investigator's care, by what became of them. */
+export function closingLine(g: Game, id: string): string {
+  const q = QUESTS[id];
+  const who = q.stages.flatMap((s) => (s.goal.kind === 'care' ? [s.goal.who] : []))[0];
+  if (who && isGiven(g, who)) return q.gaveDone ?? q.lostDone ?? q.done;
+  return who && isLost(g, who) ? (q.lostDone ?? q.done) : q.done;
+}
+/** Whether it ended with somebody lost, or given up: it is over like any other, and no laurel stands beside it. */
+export const endedInLoss = (g: Game, id: string): boolean => QUESTS[id].stages.some((s) => s.goal.kind === 'care' && isGone(g, s.goal.who));
 
 /** Begins a quest (if it may begin): its first stage opens. */
 export function startQuest(g: Game, id: string): boolean {
@@ -64,14 +88,16 @@ function advance(g: Game, id: string, to = stageOf(g, id) + 1, paid = true): voi
   const ow = g.overworld!;
   const q = QUESTS[id];
   const stage = stageOf(g, id);
+  const lost = lostCare(g, id);
+  if (lost) [to, paid] = [q.stages.length, false]; // (a loss pays nothing, and there is nothing to go on to; what comes after the quest comes all the same)
   ow.quests.set(id, to);
   ow.hunted.delete(id); // (a hunt's count is its stage's own)
   if (paid) give(g, q.stages[stage].gift ?? {}, q.title);
   const done = to >= q.stages.length;
   const followed = done && ow.tracked === id;
   if (followed) ow.tracked = null; // done: there is nothing more to follow
-  if (done) give(g, q.reward, q.title);
-  g.events.emit('QuestChanged', { id, title: q.title, stage: to, done });
+  if (done && !lost) give(g, q.reward, q.title);
+  g.events.emit('QuestChanged', { id, title: q.title, stage: to, done, ...(lost && { lost }) });
   if (!done) return;
   beginNext(g, id);
   if (followed) ow.tracked = firstOpen(g, id) ?? (Object.hasOwn(PLACE_QUESTS, id) ? doorOpen(g) : null); // (2026-12-27: whoever followed one link of a chain is led on along it; and whoever turned aside from it to somebody at a place, back to it)
@@ -131,7 +157,14 @@ function follow(g: Game, id: string): void {
  * whoever leaves the list without one has settled nothing (2026-12-28). A question that is a stage of its own (a goal `answer`) is no such thing:
  * the word before it has been had, and nobody hears twice how they are come upon.
  */
-const owed = (g: Game, id: string, npc: string): boolean => !!openQuestion(g, npc)?.replies.some((r) => r.closes === id || r.passes === id);
+const owed = (g: Game, id: string, npc: string): boolean =>
+  !!openQuestion(g, npc)?.replies.some((r) => r.closes === id || r.passes === id) || (nextCare(g, id)?.who === npc && !careAsked(g, nextCare(g, id)!.who)); // (nor is a word with somebody who has yet to be taken into one's care: it is had with the answer that does that)
+
+/** The care that the stage after the open one of `id` waits for. */
+function nextCare(g: Game, id: string): { who: CareId } | null {
+  const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
+  return next?.kind === 'care' ? next : null;
+}
 
 /**
  * Someone has asked quest `id` of the investigator (npcs.ts): it begins, and if its first stage is a word with the same person, the word has
@@ -184,6 +217,15 @@ function* openGoals(g: Game): Generator<[string, Goal]> {
   }
 }
 
+/**
+ * Whether the open stage waits for somebody who is not there to be waited for any more (2026-12-29; docs/IN_YOUR_CARE.md 6.3): lost out of the
+ * investigator's care, or given up. No quest hangs on them: the stage is passed over, without what it would have given. Of the quests there are only
+ * those of Nathaniel Peaslee (`low_ceilings`, `archives`) name one of the seven, and his care begins when both are done; so this is for a journal
+ * that comes to it by another way, and for the quests still to come.
+ */
+const gone = (g: Game, goal: Goal): boolean =>
+  ((goal.kind === 'talk' || goal.kind === 'give') && isAway(g, goal.npc)) || (goal.kind === 'answer' && isGone(g, goal.npc));
+
 /** The one whose word, or whose question, the stage after the open one of `id` waits for. */
 function nextWith(g: Game, id: string): { npc: string; asks: boolean } | null {
   const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
@@ -225,6 +267,21 @@ export function settled(g: Game, id: string, npc: string, paid: boolean): void {
   if (goal?.kind === 'talk' && goal.npc === npc) advance(g, id, stageOf(g, id) + 1, paid);
 }
 
+/** Somebody was taken into the investigator's care (careLedger.ts): the quest that has it for its goal is under way, and at that stage, whether or not anybody had sent one. */
+export function cared(g: Game, who: CareId): void {
+  const id = careOf(who)?.quest;
+  if (!id || !Object.hasOwn(QUESTS, id)) return;
+  startQuest(g, id);
+  const at = QUESTS[id].stages.findIndex((s) => s.goal.kind === 'care' && s.goal.who === who);
+  if (at > stageOf(g, id)) advance(g, id, at, false);
+  follow(g, id);
+}
+
+/** ...and it has ended, one way or another: the stage closes at once, and the quest goes on, or is over. */
+export function careEnded(g: Game, who: CareId): void {
+  for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'care' && goal.who === who && met(g, id, goal)) advance(g, id);
+}
+
 /** A thing carried for somebody was set down, wherever it was (answers.ts, laying.ts): the stage that was waiting for it closes at once. */
 export function laid(g: Game, thing: string): void {
   for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'lay' && goal.thing === thing && met(g, id, goal)) advance(g, id);
@@ -245,11 +302,12 @@ function met(g: Game, id: string, goal: Goal): boolean {
   if (goal.kind === 'reach') return ow.discovered.has(goal.sign);
   if (goal.kind === 'read') return ow.read.has(goal.doc);
   if (goal.kind === 'step') return ow.told.has(stepKey(goal.boss, goal.i));
+  if (goal.kind === 'care') return careOver(g, goal.who);
   if (goal.kind === 'ending') return !!ow.ending;
   if (goal.kind === 'answer') return toldOf(ow.told, replyKey(goal.npc, goal.question, ''));
   if (goal.kind === 'visit') return goal.spots.every((s) => ow.told.has(visitKey(id, s.id)));
   if (goal.kind === 'lay') return goal.at.some((l) => ow.told.has(laidKey(goal.thing, l.id)));
-  return goal.kind === 'seals' && sealsBroken(g) >= goal.count;
+  return goal.kind === 'seals' && sealsBroken(g) >= goal.count; // (a road is met, and lost again, by roads.ts alone)
 }
 
 /** Every half second: spots stood at, bosses slain, Elder Signs found and seals broken close the stages waiting on them, and quests that begin by themselves, or come next in a chain, begin. */
@@ -269,11 +327,13 @@ export function questSystem(g: Game): void {
     if (goal.kind === 'visit') visitSystem(g, id, goal);
     const next = nextWith(g, id);
     const waits = !!speaker && !!next?.asks && next.npc === speaker; // (they have only now asked for what is in one's pocket: what comes of it is the next word with them, and is not put as a question before it was handed over)
-    if (!waits && met(g, id, goal)) advance(g, id);
+    if (gone(g, goal)) advance(g, id, stageOf(g, id) + 1, earned(QUESTS[id], stageOf(g, id)));
+    else if (!waits && met(g, id, goal)) advance(g, id);
     if (QUESTS[id].lenient) settle(g, id);
   }
   for (const [id, q] of Object.entries(QUESTS)) {
     if (q.auto && stageOf(g, id) === UNSTARTED) startQuest(g, id); // (startQuest waits on `after`)
     if (q.next && isDone(g, id)) beginNext(g, id); // (a save from the demo, whose chain ends in Arkham, goes on from there)
   }
+  roadsSystem(g);
 }

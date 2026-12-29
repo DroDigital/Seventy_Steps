@@ -11,7 +11,7 @@ export const MORGAN_TALK: ThreeTongues = {
     "It was not a rat.": "Es war keine Ratte.",
     "No. A rat doesn't space them so evenly. Give it here, I've kept the lamp turned up.": "Nein. Bei einer Ratte sitzen die Zähne nicht so gleichmäßig. Geben Sie her, ich habe die Lampe nicht heruntergedreht.",
     "What hurts a horror?": "Was setzt einem Schrecken zu?",
-    "I took a big-game rifle up into the hills, against advice, and I took it down again. The great ones hardly feel a bullet. They do flinch. Stand close, fire as it draws back, and the blow doesn't come.": "Ich bin mit einer Großwildbüchse in die Hügel hinauf, gegen jeden Rat, und mit ihr wieder hinunter. Die Großen spüren eine Kugel kaum. Aber sie zucken. Stehen Sie nah und schießen Sie, wenn so einer ausholt, dann bleibt der Schlag aus.",
+    "I took a big-game rifle up into the hills, against advice, and I took it down again. The big ones hardly feel a bullet. They do flinch. Stand close, fire as it draws back, and the blow doesn't come.": "Ich bin mit einer Großwildbüchse in die Hügel hinauf, gegen jeden Rat, und mit ihr wieder hinunter. Die Großen spüren eine Kugel kaum. Aber sie zucken. Stehen Sie nah und schießen Sie, wenn so einer ausholt, dann bleibt der Schlag aus.",
     "For the walking dead, and for the wet ones, oil. They burn very well.": "Gegen die wandelnden Toten, und gegen alles Nasse, Öl. Das brennt sehr gut.",
     ...(__DEMO__
       ? {}
@@ -60,7 +60,7 @@ export const MORGAN_TALK: ThreeTongues = {
     "It was not a rat.": "Ce n'était pas un rat.",
     "No. A rat doesn't space them so evenly. Give it here, I've kept the lamp turned up.": "Non. Un rat ne les espace pas si régulièrement. Donnez, je n'ai pas baissé la lampe.",
     "What hurts a horror?": "Qu'est-ce qui blesse une horreur ?",
-    "I took a big-game rifle up into the hills, against advice, and I took it down again. The great ones hardly feel a bullet. They do flinch. Stand close, fire as it draws back, and the blow doesn't come.": "J'ai monté un fusil à gros gibier dans les collines, contre l'avis général, et je l'ai redescendu. Les grandes sentent à peine une balle. Mais elles tressaillent. Tenez-vous près, tirez quand l'une d'elles prend son élan, et le coup ne vient pas.",
+    "I took a big-game rifle up into the hills, against advice, and I took it down again. The big ones hardly feel a bullet. They do flinch. Stand close, fire as it draws back, and the blow doesn't come.": "J'ai monté un fusil à gros gibier dans les collines, contre l'avis général, et je l'ai redescendu. Les grandes sentent à peine une balle. Mais elles tressaillent. Tenez-vous près, tirez quand l'une d'elles prend son élan, et le coup ne vient pas.",
     "For the walking dead, and for the wet ones, oil. They burn very well.": "Contre les morts qui marchent, et contre tout ce qui est mouillé, de l'huile. Cela brûle très bien.",
     ...(__DEMO__
       ? {}
@@ -109,7 +109,7 @@ export const MORGAN_TALK: ThreeTongues = {
     "It was not a rat.": "No fue una rata.",
     "No. A rat doesn't space them so evenly. Give it here, I've kept the lamp turned up.": "No. Una rata no deja las marcas tan parejas. A ver esa mano, no he bajado la lámpara.",
     "What hurts a horror?": "¿Qué le hace daño a un horror?",
-    "I took a big-game rifle up into the hills, against advice, and I took it down again. The great ones hardly feel a bullet. They do flinch. Stand close, fire as it draws back, and the blow doesn't come.": "Subí a las colinas con un rifle de caza mayor, contra todo consejo, y con él volví a bajar. Los grandes apenas notan una bala. Pero se encogen. Póngase cerca, dispare cuando tomen impulso, y el golpe no llega.",
+    "I took a big-game rifle up into the hills, against advice, and I took it down again. The big ones hardly feel a bullet. They do flinch. Stand close, fire as it draws back, and the blow doesn't come.": "Subí a las colinas con un rifle de caza mayor, contra todo consejo, y con él volví a bajar. Los grandes apenas notan una bala. Pero se encogen. Póngase cerca, dispare cuando tomen impulso, y el golpe no llega.",
     "For the walking dead, and for the wet ones, oil. They burn very well.": "Contra los muertos que andan, y contra todo lo mojado, aceite. Arden muy bien.",
     ...(__DEMO__
       ? {}

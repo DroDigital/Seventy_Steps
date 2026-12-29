@@ -17,7 +17,7 @@ export const ES_PAGES: Readonly<Record<PageKey, string>> = {
   'journal.notes': 'NOTAS Y CARTAS · {n}',
   'journal.creaturesNote': 'Cada criatura encontrada: una nota de campo, sus hábitos, su debilidad y dónde se la encuentra.',
   'lead.fallen': '({n} de {of} han caído.)',
-  'lead.speak': 'Habla con {name}, junto al Signo Arcano: {sign}.',
+  'lead.speak': 'Habla con: {name}. Junto al Signo Arcano: {sign}.',
   'lead.anySign': 'un Signo Arcano',
   'lead.rite': 'Acércate a una luz para encenderla, o interactúa cuando estés cerca. El marcador sigue a la luz siguiente.',
   'journey.theSign': 'EL SIGNO ARCANO',
@@ -137,5 +137,5 @@ export const ES_PAGES: Readonly<Record<PageKey, string>> = {
   'wind.sw': "al sudoeste",
   'wind.w': "al oeste",
   'wind.nw': "al noroeste",
-  'lead.sealNext': "El más cercano a tus fuerzas: {name}, en {realm}.",
+  'lead.sealNext': "El más cercano a tus fuerzas: {name} ({realm}).",
 };

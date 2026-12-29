@@ -4,7 +4,7 @@
  * of a window. She would like to call on him, and nobody thought to ask his name. His name is never told here either: the tale keeps it back.
  */
 
-import { heardKey, laidKey, replyKey } from '../outsideKeys';
+import { gaveKey, heardKey, keptKey, laidKey, lostKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -153,6 +153,10 @@ export const PTH_THYA: PlacePerson = {
           },
         ],
       },
+    ],
+    remarks: [ // (of Zadok Allen, whom she could see from here; docs/IN_YOUR_CARE.md 4.3)
+      ...[lostKey('zadok'), gaveKey('zadok')].map((how, i) => ({ id: `old_allen_${i}`, told: how, just: false, lines: ['[a little put out] They have sent old Allen down to us, in his boots, and nobody had said a word to ME. [pause] I had got used to him on that keg.'] })),
+      { id: 'old_allen_asleep', told: keptKey('zadok'), just: false, lines: ['[curiously] Old Allen was ASLEEP, on the wharf, with his mouth open. [fondly] I went by twice, to look.'] },
     ],
   },
 

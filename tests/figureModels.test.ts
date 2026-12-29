@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { TRADER_LAMP } from '../src/data/traders';
 import { lampPostRadius } from '../src/render/propShapes';
 import { NPCS, TRADERS } from '../src/data/npcs';
+import { PLACE_COMPANY, PLACE_PEOPLE } from '../src/data/placePeople';
 import { skinPoint } from '../src/render/figureSkinMath';
 import { bonesNow } from '../src/render/figureBones';
 import { loadFigureModels } from '../src/render/figureModels';
@@ -22,6 +23,7 @@ import { figureAssets } from '../tools/demo/assets';
 import { personPoses, playerPoses, STILL } from './figureSkinPoses';
 
 const ids = ['investigator', ...NPCS.filter((n) => !n.creature).map((n) => n.id)];
+const waits = [...PLACE_PEOPLE, ...PLACE_COMPANY].flatMap((p) => [p.id, ...(p.body.kind === 'person' ? (p.body.later ?? []).map(([, figure]) => figure) : [])]);
 const make = (id: string) => buildFigure(id === 'investigator' ? 'player' : 'npc:' + id);
 const original = new Map<string, Figure>();
 const fitted = new Map<string, Figure>();
@@ -42,8 +44,9 @@ beforeAll(async () => {
 describe('the shipped people', () => {
   it('ships one bake per person and only the opening cast in the demo', () => {
     expect(ids).toHaveLength(15);
-    expect(figureAssets(process.cwd(), false)).toEqual([...ids].sort());
-    expect(figureAssets(process.cwd(), true)).toEqual(['gilman', 'investigator', 'morgan', 'peaslee']);
+    // since 2026-12-29 those who wait at the places have bodies of their own beside these fifteen (tools/people/body.py): placeBodies.test.ts holds them
+    expect(figureAssets(process.cwd(), false).filter((id) => !waits.includes(id))).toEqual([...ids].sort());
+    expect(figureAssets(process.cwd(), true).filter((id) => !waits.includes(id))).toEqual(['gilman', 'investigator', 'morgan', 'peaslee']);
   });
 
   it.each(ids)('%s keeps its height, original joints and one page at all three distances', (id) => {

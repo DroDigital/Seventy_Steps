@@ -4,7 +4,8 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEEDS, isChalk, NAMES } from '../src/data/deeds';
+import { CARE_IDS } from '../src/data/careFolk/types';
+import { DEEDS, isChalk, lostDeed, NAMES } from '../src/data/deeds';
 import { OUTSIDE, WEIGHT } from '../src/data/outside';
 import { bargainKey, CLAIM, CONFIDED, courtesyKey, deedKey, LOOKED_AWAY, stepStruck, stepTaken, turnedKey } from '../src/data/outsideKeys';
 import { REGIONS } from '../src/data/regions';
@@ -84,7 +85,7 @@ describe('what the stage rises by', () => {
     expect(OUTSIDE.asks[2] + OUTSIDE.weighs[2], 'the threshold is the last page, full, and the last step').toBe(OUTSIDE.herald);
   });
 
-  it('and is never a kill, a death, a failing mind, a dose, or standing by somebody', () => {
+  it('and is never a kill, a death, a failing mind, a dose, or standing by somebody; but for the seven who can be in his care', () => {
     const g = begun();
     deed(g, 'a_rat');
     const told = record(g, 'Deed');
@@ -109,6 +110,10 @@ describe('what the stage rises by', () => {
     run(g, 5);
     expect(told).toEqual([]);
     expect([outsideness(g), outsideStage(g)]).toEqual([3, 1]);
+    // (2026-12-29, the author's word: "you have to make sure the NPC doesn't die, otherwise it contributes to your corruption". Those are named one
+    // by one, by the list of the quests in which somebody is in his care, and there is no other deed that comes of a death: docs/IN_YOUR_CARE.md 3.1)
+    expect(ids.filter((id) => id.startsWith('lost_')).sort()).toEqual(CARE_IDS.map(lostDeed).sort());
+    for (const id of CARE_IDS) expect([DEEDS[lostDeed(id)]!.weight, lostDeed(id)]).toEqual([WEIGHT.wrong, `lost_${id}`]);
   });
 
   it('three signs wiped from doors count, whichever they are, and one drawn again makes room for another', () => {
@@ -382,6 +387,7 @@ describe("the developer's levers", () => {
     const c = lever(g);
     expect(c.execute('claim')).toContain('Stage 1 (claim)');
     expect(claimed(g)).toBe(true);
+    expect(c.execute('offers'), 'before the levers below have done what weighs most and is done to nobody: the stones are the first of it').toContain('stone_');
     expect(c.execute('outside 3')).toContain('Stage 3 (mark)');
     expect(c.execute('outside')).toContain('Stage 3 (mark)');
     expect(c.execute('outside 6')).toContain('Usage');
@@ -393,7 +399,7 @@ describe("the developer's levers", () => {
     expect(c.execute('turn kept_leaf')).toContain('So it is.');
     expect(isTurned(g, 'kept_leaf')).toBe(true);
     expect(c.execute('deed names')).toContain('Usage');
-    expect(c.execute('offers')).toContain('stone_');
+    expect(c.execute('offers')).toContain('at_rest (errand');
     expect(c.execute('sleepwalk')).toContain('influence');
     expect([walksAsleep(g), walksAsleep(g)]).toEqual([true, false]);
     for (const { command } of c.commands.filter((x) => /^(claim|outside|step|offers|sleepwalk)/.test(x.command))) expect(c.execute(command), command).not.toMatch(/Usage|Unknown/);

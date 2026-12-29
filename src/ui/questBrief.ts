@@ -17,13 +17,15 @@ import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
+import { careOpen } from '../systems/careKept';
 import { huntCount } from '../systems/hunts';
 import { calledNow, calledWithin, named } from '../systems/known';
-import { layPlaces, visitPlace } from '../systems/lead';
+import { careLine, layPlaces, visitPlace } from '../systems/lead';
 import { sealsBroken } from '../systems/sealCount';
 import { worldLayout } from '../world/placements';
+import { nameWithin } from './nameWithin';
 
-const npcName = (id: string): string => story(speakerDef(id)?.name ?? id);
+const npcName = (id: string): string => nameWithin(story(speakerDef(id)?.name ?? id));
 const kindName = (id: string): string => story(getEntity(id)?.name ?? id);
 const signName = (id: string): string => story(worldLayout().signs.find((s) => s.id === id)?.name ?? id);
 const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -36,25 +38,29 @@ export function briefLine(goal: Goal, n = 0, known = true): string {
     case 'give':
       return tr('hud.track.give', { name: npcName(goal.npc) });
     case 'slay':
-      return tr('hud.track.slay', { name: kindName(goal.boss) });
+      return tr('hud.track.slay', { name: nameWithin(kindName(goal.boss)) });
     case 'hunt':
       return tr('hud.track.hunt', { name: kindName(goal.kinds[0]!), n: Math.min(n, goal.n), of: goal.n });
     case 'fetch':
       return tr('hud.track.fetch', { name: story(ERRANDS[goal.thing]?.name ?? goal.thing) });
     case 'reach':
-      return tr('hud.track.reach', { name: signName(goal.sign) });
+      return tr('hud.track.reach', { name: nameWithin(signName(goal.sign)) });
     case 'read':
       return tr('hud.track.read', { name: story(goal.doc) });
     case 'answer':
       return tr('hud.track.answer', { name: npcName(goal.npc) });
     case 'visit':
-      return tr('hud.track.visit', { name: story(poiDef(goal.spots[0]!.poi)?.name ?? '') });
+      return tr('hud.track.visit', { name: nameWithin(story(poiDef(goal.spots[0]!.poi)?.name ?? '')) });
     case 'lay':
       return tr('hud.track.lay', { name: story(ERRANDS[goal.thing]?.name ?? goal.thing) });
+    case 'care':
+      return tr('hud.track.care', { name: npcName(goal.who) });
     case 'seals':
       return tr('hud.track.seals', { n: Math.min(n, goal.count), of: goal.count });
+    case 'road':
+      return goal.place ? tr('hud.track.visit', { name: nameWithin(goal.place) }) : tr(`ways.${goal.id}`); // (whom to speak with on it, or what to put down, is a goal of its own: systems/roadLead.ts)
     case 'ending':
-      return tr('hud.track.ending', { name: signName(COURT_SIGN) });
+      return tr('hud.track.ending', { name: nameWithin(signName(COURT_SIGN)) });
     case 'step': {
       const step = DISCOVERIES[goal.boss]?.steps[goal.i];
       if (step?.kind === 'offer') return upper(story(step.label)); // (the altar's own words: "lay your blood on the stone")
@@ -73,6 +79,11 @@ function comesBack(goal: Goal & { kind: 'answer' }, quest: string): boolean {
 /** What the game as it stands makes of a goal that has more to say than its kind: undefined where it has not. */
 function lineNow(g: Game, goal: Goal, quest?: string): string | undefined {
   if (goal.kind === 'talk' && calledNow(g, goal.npc)) return named(g, goal.npc) ? undefined : tr('hud.track.seek', { name: calledWithin(g, goal.npc)! });
+  if (goal.kind === 'care') {
+    if (careOpen(g) !== goal.who) return lineNow(g, { kind: 'talk', npc: goal.who }) ?? briefLine({ kind: 'talk', npc: goal.who });
+    const line = careLine(g, goal.who);
+    return line && story(line);
+  }
   if (goal.kind === 'answer') return quest && comesBack(goal, quest) ? tr('hud.track.back', { name: npcName(goal.npc) }) : undefined;
   if (goal.kind === 'lay') {
     const places = layPlaces(g, goal);
@@ -80,7 +91,7 @@ function lineNow(g: Game, goal: Goal, quest?: string): string | undefined {
     return places.length ? tr(places.length > 1 ? 'hud.track.layAny' : 'hud.track.layAt', { name: thing, place: places[0]!.name }) : undefined;
   }
   const spot = goal.kind === 'visit' && quest ? visitPlace(g, quest, goal) : null;
-  return spot ? tr('hud.track.visit', { name: story(poiDef(spot.poi)?.name ?? '') }) : undefined;
+  return spot ? tr('hud.track.visit', { name: nameWithin(story(poiDef(spot.poi)?.name ?? '')) }) : undefined;
 }
 
 /** The same as the game stands: what it counts counted, and whoever it goes to named only once met. `quest`: whose stage it is (a hunt is counted by its quest, a visit's spots are kept by it). */

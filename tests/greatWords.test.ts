@@ -115,6 +115,19 @@ describe('the great words', () => {
     for (const f of card) expect(f.paddingLeft).toBe(f.letterSpacing);
   });
 
+  it('that no picture was drawn of have their time again, and none stays behind it', () => { // (a tab in the background, a land being built: the card came in after its end, and never went)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    const { made } = shown('ARKHAM', 'realm', '', 'West of Arkham the hills rise wild.');
+    const live = (): Playing[] => made.flatMap((n) => n.live);
+    const rising = live() as (Playing & { pending?: boolean })[];
+    for (const a of rising) a.pending = true;
+    vi.advanceTimersByTime(30_000);
+    expect(live()).toHaveLength(rising.length); // nobody has seen it yet
+    for (const a of rising) a.pending = false;
+    vi.advanceTimersByTime(8_000);
+    expect(live()).toHaveLength(0);
+  });
+
   it('are bound by no width that the interface\'s scale leaves behind', () => {
     vi.useFakeTimers();
     for (const n of shown('HORROR VANQUISHED', 'victory', 'KEZIAH MASON', 'She went out by the angles.').made)

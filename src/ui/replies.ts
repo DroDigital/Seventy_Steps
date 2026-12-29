@@ -39,6 +39,8 @@ export interface RepliesHost {
   words(): { hold: string; again: string };
   /** The hand shakes, by how far the ink has run (0..1), or is still again (null). */
   tremble?(share: number | null): void;
+  /** The ink of a line has run so far (0..1), once a frame; null: the hand is off it, or it was taken. */
+  runs?(row: number, share: number | null): void;
   /** A second hand on the list, that may move the light and take nothing (the companion's stick): up, down or neither. */
   other?(): -1 | 0 | 1;
   /** The caught mouse's button, while no list stands: somebody is still speaking, and it goes on. */
@@ -108,6 +110,7 @@ export function createReplies(host: RepliesHost): Replies {
   /** The hand is still, and no ink runs. */
   function settle(): void {
     if (shook) host.tremble?.(null);
+    if (inked >= 0) host.runs?.(inked, null);
     shook = false;
     inked = -1;
   }
@@ -136,6 +139,7 @@ export function createReplies(host: RepliesHost): Replies {
       was?.style?.setProperty?.('--ink', '0');
       if (was?.style) was.style.transform = '';
       if (shook) host.tremble?.(null);
+      host.runs?.(inked, null);
       shook = false;
     }
     const began = inked !== on;
@@ -148,6 +152,7 @@ export function createReplies(host: RepliesHost): Replies {
     }
     l?.classList?.add('runs');
     l?.style?.setProperty?.('--ink', share.toFixed(3));
+    host.runs?.(on, share);
     if (!rows[on]?.trembles) return;
     shook = true;
     host.tremble?.(share);
@@ -191,6 +196,8 @@ export function createReplies(host: RepliesHost): Replies {
     swallowed = false;
     padDown = false;
   };
+  /** The window left; and not a line that loses the light, or is drawn anew as the other device is picked up: whoever holds then holds on. */
+  const onBlur = (e: FocusEvent): void => void (!(e.target as Partial<Element> | null)?.closest && letGo());
   const onHidden = (): void => void (document.visibilityState === 'hidden' && letGo());
   let attends = false;
 
@@ -209,7 +216,7 @@ export function createReplies(host: RepliesHost): Replies {
       set('mouseup', onButtonUp as EventListener, true);
       if (on) addEventListener('wheel', onWheel, { capture: true, passive: false });
       else removeEventListener('wheel', onWheel, true);
-      set('blur', letGo, true);
+      set('blur', onBlur as EventListener, true);
       if (typeof document !== 'undefined') (on ? document.addEventListener : document.removeEventListener)?.call(document, 'visibilitychange', onHidden);
     },
     open(next, o) {
@@ -232,13 +239,13 @@ export function createReplies(host: RepliesHost): Replies {
       const pad = deviceInUse() === 'pad';
       const words = host.words();
       lines = rows.map((r, k) => {
-        const line = Object.assign(el(list, 'div', '', `--k:${k}`), { className: `say${r.asked ? ' asked' : ''}`, tabIndex: -1 });
+        const line = Object.assign(el(list, 'div', '', `--k:${k}`), { className: `say${r.asked ? ' spent' : ''}`, tabIndex: -1 });
         line.setAttribute?.('role', 'option');
         line.setAttribute?.('data-row', '');
         const key = Object.assign(el(line, 'span', ''), { className: 'by' });
         Object.assign(el(key, 'kbd', glyph('interact')), { className: pad ? 'pad' : '' });
         if (!pad && k < 6) el(key, 'i', String(k + 1));
-        const say = Object.assign(el(line, 'span', r.say, `font-size:${captionSize(18.5)}`), { className: 'mine' });
+        const say = Object.assign(el(line, 'span', r.say, `font-size:calc(${captionSize(18.5)} * var(--fit, 1))`), { className: 'mine' });
         say.setAttribute?.('data-say', say.textContent ?? '');
         const small = Object.assign(el(line, 'small', ''), { className: 'tapped' });
         Object.assign(el(small, 'b', words.hold), { className: 'once' });

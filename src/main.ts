@@ -71,6 +71,7 @@ import { lampQuality, modelQuality } from './render/autoQuality';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
+import { createTalkTilt } from './render/talkTilt';
 import { allEffectsOn, computeFx, lensAt, type FxParams, type FxState } from './render/fx';
 import { createHeldPicture } from './render/heldPicture';
 import { createFxController } from './render/fxController';
@@ -145,7 +146,7 @@ import { takeCarry } from './systems/records';
 import { takeFlag, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
-import { signPlace } from './systems/checkpoints';
+import { interactable, signPlace } from './systems/checkpoints';
 import { hallAt, roofedAt } from './world/terrain';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
@@ -388,6 +389,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   game.lit = (p) => lights.lightAt(p.x, p.y, p.z, simTime); // the mind mends faster in lamplight (round 22: sanity.ts)
   game.seaTime = () => simTime; // a body that falls into the sea meets the wave that is drawn (round 55: waterFall.ts)
   let frames = 0;
+  const talkTilt = createTalkTilt();
+  let tiltedAt = 0;
   const picture = createHeldPicture(); // behind a menu that holds the world still, the last frame is left as it is (2026-12-25)
   let [softness, softAt] = [0, performance.now()]; // how far the picture is softened behind a menu, 0..1
   let heldFx: FxParams | null = null; // what the mind made of the last frame drawn: its sound goes on while that is held
@@ -427,6 +430,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (!cinema.step(dt)) return; // a cutscene: the world stands still, or takes only some of its steps
         const held = menu?.open || shop.open || rise?.open || ending.open || cinema.active;
         game.sheltered = dialogue.open || shop.open || !!menu?.open; // a dialogue, a trade or a sign's rest is open: nothing reaches the investigator, and the foes let go of them (targets.ts, brain.ts)
+        if (through.pressed.interact && !held) dialogue.meets(interactable(game));
         stepGame(game, held ? emptyInput() : dialogue.talking ? { ...emptyInput(), lookX: through.lookX, lookY: through.lookY } : through); // talking, the world goes on while the investigator listens, and the camera is theirs to turn (round 68)
       },
       render(blend) {
@@ -469,6 +473,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           return;
         }
         placeCamera(camera, game, alpha, still || extras.hidesHud ? 0 : hud.calm); // (round 80: the quiet walk draws the camera back a little)
+        talkTilt.apply(camera, game, dialogue.wordsFrom, (wall - tiltedAt) / 1000); // (a long list of questions leaves the speaker's face free)
+        tiltedAt = wall;
         cinema.update(camera, still ? 0 : blend); // over the follow camera's pose
         flight.apply(camera);
         editor?.apply(camera);

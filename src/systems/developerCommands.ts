@@ -5,13 +5,16 @@ import type { Entity } from '../core/ecs';
 import { yawOf } from '../core/geom';
 import type { Place } from '../data/arena';
 import type { Stage } from '../data/asks/types';
+import { CARES } from '../data/careFolk';
 import { DEEDS, NAMES } from '../data/deeds';
 import { isTreasure, LOOT_IDS, type LootId } from '../data/foeLoot';
 import { ENTITIES, getEntity, variantOf, type Variant } from '../data/registry';
+import { ROAD_IDS } from '../data/roads';
 import { resolveCapsule } from '../world/colliders';
 import { gatePlan } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
 import { resetFight } from './bossFight';
+import { careCommand } from './careLever';
 import { teleport } from './checkpoints';
 import type { Game } from './components';
 import { bodyOf, resolveCreature, spawnCreature } from './creatures';
@@ -20,7 +23,8 @@ import { leaveLoot, lootName } from './foeLoot';
 import { setLock } from './lockOn';
 import { offered } from './offers';
 import { lastStage, setStage, sleepwalk, stepNow, told } from './outsideLever';
-import { claim, deed, turn, type Step } from './outsideness';
+import { claim, deed, openHand, turn, type Step } from './outsideness';
+import { makeReady, roadsStand } from './roadLever';
 
 export interface DeveloperCommand { command: string; description: string }
 export interface DeveloperFlight { setFlight(on: boolean): void; flightEnabled(): boolean }
@@ -32,7 +36,7 @@ export interface DeveloperCommands {
 }
 
 const LIMIT = 20;
-const PATH: ReadonlySet<string> = new Set(['claim', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk']);
+const PATH: ReadonlySet<string> = new Set(['claim', 'outside', 'step', 'deed', 'turn', 'offers', 'sleepwalk', 'roads', 'road', 'open']);
 const foes = ENTITIES.filter((d) => d.tier !== 'ally');
 const boss = (id: string): boolean => !!(getEntity(id)?.bossScript || getEntity(id)?.bossVariant?.bossScript);
 
@@ -107,6 +111,11 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       ...Array.from({ length: Math.max(0, lastStage(g) - 2) }, (_, i) => ({ command: `step ${i + 1}`, description: `Take step ${i + 1} of the path now` })),
       { command: 'offers', description: 'What can be done on the path now' },
       { command: 'sleepwalk', description: 'The next rest is one he walks from in his sleep' },
+      { command: 'care', description: 'How it stands with those who can be in your care' },
+      ...CARES.map((c) => ({ command: `care ${c.id}`, description: 'Go to where they are' })),
+      { command: 'roads', description: 'What each way out still wants' },
+      ...ROAD_IDS.map((id) => ({ command: `road ${id}`, description: `Do all that the way out ${id} wants` })),
+      ...(__DEMO__ ? [] : [{ command: 'open hand', description: 'Open the hand at the throne: the steps are struck' }]),
     ] : []),
     { command: 'loot all', description: 'Drop one of everything an ordinary enemy may leave' },
     ...LOOT_IDS.map((id) => ({ command: `loot ${id}`, description: `Drop ${lootName(g, id)}` })),
@@ -162,13 +171,24 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
       const all = offered(g);
       return all.length ? all.map((o) => `${o.id} (${[o.kind, o.weight, o.who, o.realm].filter(Boolean).join(', ')})`).join('; ') : 'Nothing is offered.';
     }
+    if (cmd === 'roads') return roadsStand(g);
+    if (cmd === 'road') {
+      const id = ROAD_IDS.find((x) => x === arg);
+      if (!id) return `Usage: road <${ROAD_IDS.join('|')}>`;
+      makeReady(g, id);
+      return roadsStand(g);
+    }
+    if (cmd === 'open') {
+      if (arg !== 'hand') return 'Usage: open hand';
+      return `${openHand(g) ? 'The hand is open.' : 'It is opened at the throne, when all else is done, by whoever has gone the whole way.'} ${told(g)}`;
+    }
     sleepwalk(g);
     return 'Asked for: the next rest is one he walks from in his sleep, once systems/influence.ts looks for it. Until then nothing comes of it.';
   };
   const execute = (line: string): string => {
     const [cmd, ...args] = line.trim().toLowerCase().split(/\s+/);
     if (!cmd) return 'Enter a command, or type help.';
-    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The Tall Man\'s path: claim; outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk (these change the save). Showcase creatures grant no rewards or progression.';
+    if (cmd === 'help' && !args.length) return 'Commands: help; list bosses|enemies|places; teleport <boss_id> [entrance|room]; spawn <enemy_id> [boss|eldritch]; loot <item|all>; fly [on|off]; where; clear. The Tall Man\'s path: claim; outside [0-5]; step <1-3>; deed <id>; turn <id>; offers; sleepwalk; roads; road <ending>; open hand (these change the save). In your care: care [id]. Showcase creatures grant no rewards or progression.';
     if (cmd === 'where' && !args.length) {
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       return `Player: ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}.`;
@@ -186,6 +206,7 @@ export function createDeveloperCommands(g: Game, flight: DeveloperFlight): Devel
     }
     if (cmd === 'clear' && !args.length) return `Removed ${clear()} showcase creature(s).`;
     if (g.overworld && PATH.has(cmd)) return path(cmd, args);
+    if (g.overworld && cmd === 'care') return careCommand(g, args);
     if (cmd === 'loot') {
       const one = LOOT_IDS.find((id) => id === args[0]);
       if (args.length !== 1 || (!one && args[0] !== 'all')) return `Usage: loot <item|all>. Items: ${LOOT_IDS.join(', ')}.`;

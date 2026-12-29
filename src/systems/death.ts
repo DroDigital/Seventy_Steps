@@ -6,6 +6,7 @@
  */
 
 import { candleFor } from './candles';
+import { careRise } from './care';
 import { signPlace } from './checkpoints';
 import { echoesKept } from './keepsakes';
 import { bountyOf } from './relics';
@@ -38,15 +39,20 @@ function dropEchoes(g: Game, at: V3): void {
   echoes(g, 'dropped', amount);
 }
 
+/** What a foe is worth is paid: for its fall, or (the Guide's) for standing aside. */
+export function bounty(g: Game, entity: Entity): void {
+  const worth = g.ecs.c.combatant.get(entity)?.bounty ?? 0;
+  if (worth <= 0) return;
+  const earned = bountyOf(g, worth);
+  g.player.echoes += earned;
+  echoes(g, 'earned', earned, 'foe');
+}
+
 /** Subscribes the Echo rules to deaths. Call once per game. */
 export function registerDeath(g: Game): void {
   g.events.on('Died', ({ entity, killer, at }) => {
     if (entity === g.player.id) return dropEchoes(g, at);
-    const bounty = g.ecs.c.combatant.get(entity)?.bounty ?? 0;
-    if (killer !== g.player.id || bounty <= 0) return;
-    const earned = bountyOf(g, bounty);
-    g.player.echoes += earned;
-    echoes(g, 'earned', earned, 'foe');
+    if (killer === g.player.id) bounty(g, entity);
   });
 }
 
@@ -101,7 +107,7 @@ function respawn(g: Game, candle: Place | null): void {
   g.events.emit('Respawned', { entity: p.id });
 }
 
-/** The choice made: rise at the candle that reaches the fall, or at the last Elder Sign. */
+/** The choice made: rise at the candle that reaches the fall (or beside whoever is in their care, at the last halt: care.ts), or at the last Elder Sign. */
 export function riseAt(g: Game, where: 'candle' | 'sign'): void {
   const c = g.player.rising;
   if (c) respawn(g, where === 'candle' ? c : null);
@@ -112,11 +118,12 @@ export function deathSystem(g: Game): void {
   for (const [id, a] of actor) {
     if (a.move !== 'death' || dead.has(id) || a.frame < a.moves.death.frames - 1 || isCompanion(g, id)) continue; // (a companion struck down lies where it fell: coop.ts)
     if (id === g.player.id) {
-      const candle = candleFor(g, transform.get(id)!.pos);
+      const beside = careRise(g); // with somebody in their care, first of all: beside them
+      const candle: Game['player']['rising'] = beside ? { ...beside, wall: '', care: g.care!.id } : candleFor(g, transform.get(id)!.pos);
       if (!candle || !g.player.ask) respawn(g, candle);
       else if (!g.player.rising) { // a lit candle reaches the fall, and a screen is there to ask: they choose where to rise
         g.player.rising = candle;
-        g.events.emit('RiseChoice', { candle, wall: candle.wall });
+        g.events.emit('RiseChoice', { candle, wall: candle.wall, ...(candle.care && { care: candle.care }) });
       }
     } else dead.set(id, true);
   }

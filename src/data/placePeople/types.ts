@@ -22,11 +22,12 @@ export interface Standing extends Cond {
   spot: readonly [out: number, left: number]; // metres out of its front, and metres to its left (world/sceneKit.ts)
   face?: number; // radians in the place's own frame, 0 looking out of its front; else toward the way in
   up?: number; // metres over the ground: on a step, a box, a stair
+  lamp?: readonly [before: number, right: number, up: number, power: number]; // their act has a lantern of its own (render/personActs/), whose flame is so many metres before them, to their right and over the ground: the land lays its light there, and sets no lantern down
 }
 
 /** What is drawn of them. */
 export type PlaceBody =
-  | { kind: 'person'; look: NpcLook; figure?: string } // on the people's own rig (docs/FIGURE_MODELS.md); `figure`: another's body
+  | { kind: 'person'; look: NpcLook; figure?: string; later?: readonly (readonly [standing: number, figure: string])[] } // on the people's own rig (docs/FIGURE_MODELS.md); `figure`: another's body; `later`: the one they have from a standing on (what became of her)
   | { kind: 'creature'; of: string; scale?: number } // a creature's model (its roster id), which stands here and speaks, and is no foe
   | { kind: 'light'; hue: string } // no body at all: a light in the air
   | { kind: 'none' }; // heard, and not seen
