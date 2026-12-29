@@ -11,6 +11,7 @@ import { ERRANDS, errandAt } from '../src/data/errands';
 import type { Speaker, Topic } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_IN_QUESTS } from '../src/data/questsShutIns';
+import { SHUT_INS } from '../src/data/shutIns';
 import { SPEAKERS } from '../src/data/speakers';
 import { GUN } from '../src/data/tuning';
 import { strike } from '../src/systems/combat';
@@ -334,6 +335,29 @@ describe('a favour played through', () => {
     expect(isDone(g, 'cold_room')).toBe(true);
     expect(g.player.echoes - before).toBe(QUESTS.cold_room.reward.echoes);
     expect(stageOf(g, 'thirty_two')).toBe(0);
+  });
+
+  it('nobody is sent against a horror that fell while the favour was under way: they give their thanks, say no more than still holds, and pay for both', () => {
+    let doors = 0;
+    for (const [id, q] of Object.entries(SHUT_IN_QUESTS)) {
+      const last = q.stages.findIndex(({ goal }) => goal.kind === 'slay');
+      const { goal } = q.stages[last] ?? {};
+      const first = q.stages[0].goal;
+      if (goal?.kind !== 'slay' || first.kind !== 'talk' || !SHUT_INS.some((s) => s.id === first.npc)) continue;
+      const [before, after] = [false, true].map((fallen) => {
+        const g = createWorldGame();
+        if (fallen) g.overworld!.slain.add(`boss:${goal.boss}`);
+        g.overworld!.quests.set(id, last - 1);
+        g.player.laudanum = 2; // (the Captain's Widow asks for some)
+        const heard = say(g, first.npc);
+        settle(g);
+        return { heard, done: isDone(g, id) };
+      });
+      expect(before.heard.startsWith(after.heard) && after.heard.length < before.heard.length && after.heard.length > 0, `${id}: "${after.heard}"`).toBe(true);
+      expect([before.done, after.done], id).toEqual([false, true]);
+      doors++;
+    }
+    expect(doors).toBe(18);
   });
 
   it('a link whose horror is down already is passed over by the chain, but still paid at its own door', () => {

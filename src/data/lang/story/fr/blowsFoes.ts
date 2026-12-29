@@ -155,7 +155,7 @@ export const FR_BLOWSFOES: StoryTable = {
   },
   hybrid_mummy: { // (2026-12-17, Phase 14a)
     "The pitch-stitched crocodile snout darts forward in a dry snap. Guard quick, or step a pace back.": "Le museau de crocodile cousu à la poix jaillit d'un claquement sec. Parez vite, ou reculez d'un pas.",
-    "Both bandaged arms lock overhead and crash down before it. Roll aside as they fall, then strike while it rights itself.": "Les deux bras bandés se raidissent en l'air et s'abattent devant lui. Roulez de côté quand ils tombent, puis frappez tandis qu'elle se redresse.",
+    "Both bandaged arms lock overhead and crash down before it. Roll aside as they fall, then strike while it rights itself.": "Les deux bras bandés se raidissent en l'air et s'abattent devant elle. Roulez de côté quand ils tombent, puis frappez tandis qu'elle se redresse.",
     "Wide rigid elbows draw back to lock you in a dead priest-grip; no guard holds it. Roll out as its fingers spread.": "Ses coudes raides s'écartent pour vous saisir d'une poigne funéraire ; nulle parade ne tient. Roulez dès que ses doigts s'ouvrent.",
     "Rigid wrapped arms club across right then left in wooden cadence. Guard the first, and brace or roll the return.": "Ses bras raides et bandés assènent à droite puis à gauche d'un rythme ligneux. Parez le premier coup, puis tenez ou roulez au retour.",
     "It heaves an ancient clay offering jar that shatters into lingering tomb-dust. Keep moving away from where it falls.": "Il lance une vieille jarre d'offrande en argile qui éclate en poussière funéraire persistante. Éloignez-vous de son point de chute.",

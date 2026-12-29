@@ -129,7 +129,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
         fallen = true;
         const asked = g.player.ask && candleFor(g, g.ecs.c.transform.get(g.player.id)!.pos) !== null; // a lit candle reaches the fall: the rise menu stands on the veil, with no place's name on it (riseMenu.ts)
         const taught = asked ? undefined : deathLine(g); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
-        if (taught) least = epigraphHold(taught);
+        least = taught ? epigraphHold(taught) : HOLD_MS[0];
         void veil.cover(asked ? '' : restPlace(), 1.2, taught, undefined, !!taught);
       }
       if (phase !== 'holding') return;

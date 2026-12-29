@@ -30,7 +30,7 @@ const STATES = {
   critical: { scene: 'sign', hold: { hp: 0.16, st: 0.08, san: 38, reagent: 2, ammo: 0, laudanum: 2, echoes: 90 } },
   pad: { scene: 'sign', pad: true, hold: { hp: 0.16, st: 0.5, san: 38, reagent: 10, reagentMax: 10, ammo: 0, rounds: 24, oil: 5 } },
   unmoored: { scene: 'sign', hold: { hp: 0.8, st: 0.7, san: 12, laudanum: 0 } },
-  rich: { scene: 'sign', hold: { hp: 1, st: 0.9, san: 88, reagent: 10, reagentMax: 10, oil: 5, rounds: 24, echoes: 128450, insight: 27, laudanum: 5 } },
+  rich: { scene: 'sign', hold: { hp: 1, st: 0.9, san: 88, reagent: 10, reagentMax: 10, oil: 5, rounds: 24, echoes: 128450, insight: 27, laudanum: 4 } },
   notice: { scene: 'sign', hold: { hp: 0.9, st: 1, san: 90 }, say: 'The door is sealed. Something on the other side has been waiting for you to try it.', wait: 700 },
   hurt: { scene: 'sign', hold: { hp: 0.9, st: 1, san: 90 }, blow: 34, wait: 260 },
   gain: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, echoes: 212 }, events: [['Echoes', { change: 'earned', amount: 48, total: 212, on: 'foe' }], ['Echoes', { change: 'earned', amount: 64, total: 212, on: 'foe' }]], wait: 200 },
@@ -49,7 +49,7 @@ const STATES = {
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
 /** What is carried where a state does not say (or a state would show the last one's). */
-const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
+const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 2, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
 const names = asked.length ? asked : Object.keys(STATES);
 
 const { browser, page } = await openGame(base, pageOptions(args));
