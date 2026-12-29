@@ -8472,6 +8472,40 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Not measured.** The author: "skip/ignore the balance checks". So the fights were not measured with two to four doses, and `docs/BALANCE.md` still holds the figures of three. (Measured on the way, with one to three doses: what a horror costs at its standing was the same from the sixth on,
   and Ephraim Waite, who wears at the mind, was the one plainly harder. His numbers were not changed.)
 
+## 2026-12-29: a test's setup has as long as the test (asked: "Fix the time limit")
+
+- **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
+- **What was done.** `hookTimeout` is the same thirty seconds as `testTimeout`, in `vitest.config.ts`, for the everyday tests, the audits and the demo's alike. Nothing is skipped, and a setup that hangs still fails.
+
+## 2026-12-29, every dungeon, boss hall and arena has a sound of its own (the author, 2026-12-28: "significantly increase the sound design of all dungeons, boss rooms and arenas"; and "you can of course use my elevenlabs connector")
+
+- **What was wrong.** Nothing sounded *of* a place. A dungeon had the beds and spots of the kit it is built from, so two houses of one kit were one house to the ear; a hall sounded like the corridor before it, and an open arena
+  like the land about it. Some had next to nothing: measured in the running game, Cthulhu's court lay at −57 dBFS, Shub-Niggurath's at −59, the colossus under the pyramids at −50, Ghatanothoa's hall and Father Dagon's flooded one at
+  −57, where a room is at −34. Nothing that stands there was heard from where it stands, no blow, no waking and no death was answered by the place it happened in, and every vault, garret and cave gave a sound back with one of two tails.
+- **What was done** (`docs/PLACE_SOUND.md` says it place by place; the tables are `src/data/places/`):
+  - *An air for each zone, hall and arena*, and a second for a hall when the fight is on.
+  - *What stands there sounds from where it stands*: Muñoz's engine, the foyer's clock at its pendulum's own beat, the bell and louvres of the steeple, the Shining Trapezohedron. It is heard round the corner and dulled by walls, and
+    it changes with the fight: his engine stops with him, and his ice begins to drip.
+  - *What stands along the walls, and the roof*: counted once the tables were written, only 73 of the 367 rooms that are no horror's hall had a thing in them that sounds. So the dressing now writes down what it stood where, and seldom, one of
+    those settles or stirs: a cask, a coffin's lid, a pipe, ice, a stone.
+  - *What goes by*, seldom and never in a fight: rats keeping pace in a wall, a tread overhead, something under a floor. It is never an enemy.
+  - *The place in the fight*: it wakes as the fight closes, heavy blows and landings shake loose what it is built and furnished of, and it ends with the horror.
+  - *Echo from the place itself*: each room's tail is worked out from its size and what its walls drink, and the steeple hums, the pit claps, the great stair chirps back.
+  - *Thresholds*: the next zone through its doorway, a hall through the fog at its gate, an arena from outside its ring.
+- **Made, not found.** 522 sounds (660 recordings, 66 MB) of a thousand takes, with ElevenLabs sound effects on the author's account: about 28,000 credits (the account's count went from 12,982 to 41,032 in that time; if another session drew on it too, less). Each is in `public/audio/places/CREDITS.md` with the words it was asked for with.
+- **Why recordings, and why a table to a place.** Made sounds (the recipes) were considered and set aside: an engine, bellows or a flock of bats made of noise and sines is a sign for the thing and not the thing. One larger pool of shared sounds would
+  have been quicker and left the fault as it was: that any room could be any other.
+- **Fair play first.** In a fight the place sinks under the horror, uses no horror's warning as a shaken thing, and gives way when many voices sound; a haunt has no enemy's sound. The boss themes, the voices and every word of the lore are as they were.
+- **Made as large as what is seen.** Found late, by measure: the generator had made much of it small. Lilith's bronze bells rang at 10 kHz, Tsathoggua's slime heaved at 6, falling grit was a hiss, which is the very thing the author had put to
+  rest before. Running all of it down to a set pitch lost what it was; so 134 takes were each tried at several speeds and with their tops let down, and the darkest that the listening model still knew for the thing was kept. 105 are changed. They lie half an
+  octave lower at the middle, and fit their descriptions better than they did.
+- **Kept from before.** The kits' beds and spots lie beneath at half. No air is let be bright, since rain "like static", constant high buzzes and drips everywhere had been put to rest on the author's word.
+- **Measured in the running game, and mended.** The table is in `docs/PLACE_SOUND.md` ("Before and after"). The quietest hall or arena rose from −59 dBFS to −37, the middle one by one or two decibels; in a fight the place lies about two lower than it did. A listening model knows a
+  place from half of its recording at the first guess 81 times in a hundred, 73 before. The last recordings showed fourteen airs too loud or too faint in the game though alike on paper; they were set by measure (the Tomb in the Swamp had stood four decibels over every other dungeon).
+- **Chosen without an ear.** Two listening models rated every take and a third wrote down what it heard in 58 doubtful ones; about a dozen were asked for again. See "How they were chosen" there.
+- **What fell short.** Nobody who made this can hear, so whether a sound is *right* for its place is the author's to say. By plain tone two places differ no more than before, and a hall or an arena at rest moves no more in ten seconds than it did. The recordings add 66 MB to the game.
+  Cthulhu's sounds are for his court as it stands on `main`; the remade fight at sea (`claude/wonderful-rubin-tpygge`) will want its own.
+
 ## 2026-12-28, what the foes leave is seen (asked: "make the new loot more visible")
 
 - **What was wrong.** What an ordinary foe leaves (`docs/LOOT.md`, the same day) wore a pool of light, a point and a spark. Photographed by the game's own camera it was next to nothing: a common thing sixteen metres off plainly changed 0 to 13 of the picture's 230,400
