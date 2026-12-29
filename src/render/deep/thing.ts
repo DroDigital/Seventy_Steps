@@ -21,7 +21,7 @@ export const SKIN_GRID = [128, 40] as const;
 
 const SHARED = `
 const float TAU=6.28318530718, LOOP=${LOOP.toFixed(1)}, BEATS=${BEATS.toFixed(1)};
-uniform float t, face, rise, sunk, aspect; uniform vec3 lean;
+uniform float t, face, rise, sunk, aspect; uniform vec3 lean; uniform vec4 eye;   // eye: where it is seen, how large and how bright (between two places it looks in from behind the sky)
 ${HASH}
 float beatAt(float x){ x=fract(x); return smoothstep(0.,.16,x)*(1.-smoothstep(.16,.86,x)); }   // drawn in quickly, let go slowly
 float wave(float x,float at,float w){ x=fract(x)-at; return exp(-x*x/(w*w)); }
@@ -41,8 +41,9 @@ vec3 bell(float s,float phi,float beat){
 }
 vec4 seen(vec3 p,out float depth){
   vec3 at; mat3 m=pose(at); p=m*p+at; float z=3.0-p.z; depth=p.z;
-  return vec4(p.xy*4.4712*min(1.,aspect/1.5)/vec2(aspect,1.),0.,z);
-}`;
+  return vec4(p.xy*4.4712*eye.z*min(1.,aspect/1.5)/vec2(aspect,1.)+eye.xy*2.*z,0.,z);
+}
+float dimmed(){ return eye.w*mix(1.,eye.z*eye.z,.7); }   // (as many lights in less room)`;
 
 /** Every light of it: which part, and where on that part, is reckoned from the point's own number. `lit`: how far down its lights have come on (the crown at 0, the ends of the threads at 2). */
 export const BODY = `#version 300 es
@@ -94,11 +95,11 @@ void main(){
     float from=.345+.05*r1*r1, to=mix(.50,.86,r2*r2); float s=mix(from,to,u), phi=TAU*(id+r3)/float(FIBRES)+.035*sin(u*7.+id*2.+TAU*k*5.)+.02*sin(u*17.+id);
     p=bell(s,phi,beat); float glow=.5+.5*sin(TAU*(k*4.+r1)+id*.4);
     gl_Position=seen(p,depth); gl_PointSize=1.;
-    l=vec2(f*f*(.10+.55*r3*r3)*(.35+.65*glow)*pow(1.-u,.8)*smoothstep(0.,.06,u)*(.55+.9*alive*alive)*woken(s),0.); return;
+    l=vec2(f*f*(.10+.55*r3*r3)*(.35+.65*glow)*pow(1.-u,.8)*smoothstep(0.,.06,u)*(.55+.9*alive*alive)*woken(s)*dimmed(),0.); return;
   }
   gl_Position=seen(p,depth); gl_PointSize=1.;
   light*=mix(.40,1.,smoothstep(-.75,.75,depth));          // what is behind is dimmer for the water between
-  l=vec2(light*(.55+.9*alive*alive)*woken(down),0.);
+  l=vec2(light*(.55+.9*alive*alive)*woken(down)*dimmed(),0.);
 }`;
 
 /** The bell's skin: thin, so that it shows where it is seen along itself, at its edge and its folds. r its light, g how much of the water behind it it hides. */
@@ -112,24 +113,31 @@ precision highp float; precision highp int; in vec2 q; in float back; out vec4 o
 uniform float lit, rows;
 void main(){ vec2 s=q*vec2(5.2,1.6); vec2 a=dFdx(s), b=dFdy(s); float j=abs(a.x*b.y-a.y*b.x)*2.4e4*(rows*rows/129600.)*max(sin(min(q.y*1.92,3.1)),.05);
   float beat=t*BEATS/LOOP; float glow=.30+1.5*wave(beat-q.y*.42,.12,.09), x=lit-q.y;
-  o=vec4((1.-exp(-j*.085))*glow*mix(1.,.5,back)*smoothstep(0.,.25,q.y)*smoothstep(0.,.10,x)*(1.+1.6*exp(-x*x*22.)),.30,0.,1.); }`;
+  o=vec4((1.-exp(-j*.085))*glow*mix(1.,.5,back)*smoothstep(0.,.25,q.y)*smoothstep(0.,.10,x)*(1.+1.6*exp(-x*x*22.))*eye.w,.30*min(1.,eye.w*1.6),0.,1.); }`;
 
 /**
  * All of it brought together. What it knows of the page: where the name and the menu stand (`title`, `menu`: middle and half size, 0..1 from the
  * bottom left), where the chosen line is and how many seconds ago it was chosen (`lean`). The light is quiet behind the words, and a choice sends a
- * faint ring of light out through it; `open`: how far there is a page at all (before the menu there is none).
+ * faint ring of light out through it; `open`: how far there is a page at all (before the menu there is none). Under a place's name (`title`, between
+ * two places) a thread of light lives, as under a chosen line: `thread`, how far it is drawn out and how strong.
  */
 export const GATHER = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D points, soft, skin; uniform vec4 title, menu; uniform vec3 lean; uniform float face, aspect, open, lit, calm;
+uniform sampler2D points, soft, skin; uniform vec4 title, menu, eye; uniform vec3 lean; uniform vec2 thread; uniform float face, aspect, open, lit, calm, rows, t;
 float quiet(vec2 uv){ vec2 a=(uv-title.xy)/(title.zw*1.6), b=(uv-menu.xy)/(menu.zw*vec2(1.6,1.35)); float p=.66*exp(-dot(a,a)*dot(a,a)*.7), q=.84*exp(-dot(b,b)*dot(b,b)*.6); return (1.-p*open)*(1.-q*open); }
 float answer(vec2 uv){ vec2 d=(uv-lean.xy)*vec2(aspect,1.); float r=length(d*vec2(.86,1.1)), at=.05+lean.z*.34;
   return exp(-pow((r-at)/(.035+lean.z*.055),2.))*exp(-lean.z*.95)*smoothstep(0.,.2,lean.z)*open*calm; }
 float near(vec2 uv){ vec2 d=(uv-lean.xy)*vec2(aspect,1.); return exp(-dot(d,d)*5.)*open; }
+float under(vec2 uv){
+  if(thread.y<=0.) return 0.;
+  float x=(uv.x-title.x)/max(title.z*.92*thread.x,.001), y=(uv.y-title.y+title.w+4.5/rows)*rows, a=abs(x);
+  float run=.62+.38*sin(x*7.-t*1.9*calm)*sin(x*3.1+t*1.2*calm), glint=exp(-pow(fract(x*.5+.5-t*.23*calm)-.5,2.)*420.);
+  return thread.y*smoothstep(1.,.25,a)*(run*step(abs(y),.5)*(.42+.75*glint)+.10*exp(-y*y*.045));
+}
 void main(){
-  vec2 points_=texture(points,uv).rg, skin_=texture(skin,uv).rg; vec3 soft_=texture(soft,uv).rgb; vec2 p=(uv-.5)*vec2(aspect,1.)/min(1.,aspect/1.5);
-  float pupil=face*smoothstep(.43,.12,length(p-vec2(0.,(lean.y-.36)*.10)));
-  float l=(points_.r+skin_.r*.55+soft_.r*1.5)*(1.+.3*near(uv)+2.4*answer(uv))*quiet(uv)*(1.-.7*pupil), seventy=points_.g+soft_.g*2.6;
+  vec2 points_=texture(points,uv).rg, skin_=texture(skin,uv).rg; vec3 soft_=texture(soft,uv).rgb; vec2 p=(uv-.5-eye.xy)*vec2(aspect,1.)/min(1.,aspect/1.5)/eye.z;
+  float pupil=face*min(1.,eye.w)*smoothstep(.43,.12,length(p-vec2(0.,(lean.y-.36)*.10)));
+  float l=(points_.r+skin_.r*.55+soft_.r*1.5)*(1.+.3*near(uv)+2.4*answer(uv))*quiet(uv)*(1.-.7*pupil)+under(uv), seventy=points_.g+soft_.g*2.6;
   float hue=mix(-.45,.55,smoothstep(.12,.9,l)); hue=mix(hue,-.10,smoothstep(0.,.5,seventy));
-  o=vec4(1.-exp(-(l+seventy)*1.6),hue,mix(soft_.b*.74,min(skin_.g,1.)*.55,min(1.,lit))*(1.-face)+pupil*.66,1.);
+  o=vec4(1.-exp(-(l+seventy)*1.6),hue,mix(soft_.b*.74,min(skin_.g,1.)*.55,min(1.,lit))*(1.-face)+pupil*.66,seventy/(l+seventy+.0001));
 }`;

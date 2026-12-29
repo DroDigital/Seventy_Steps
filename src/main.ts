@@ -128,6 +128,7 @@ import { createJourneys } from './ui/journeys';
 import { createShell, type Shell } from './ui/shell';
 import { createSignMenu, type SignMenu } from './ui/signMenu';
 import { createSkyline } from './render/skyline';
+import { createSight } from './render/sight';
 import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
@@ -232,7 +233,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
-  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.alone) : null; // the world is made behind it
+  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
   const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
@@ -262,7 +263,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     coop: (back) => coopPage(game, coop, back), // local co-op (2026-11-30): a companion on a second controller
     facts: () => pauseFacts(game, store, coop.state === 'here'),
     dossier: (stage) => pauseDossier(stage, game),
-    quit: () => void veil.cover('', 0.8).then(() => (location.href = location.pathname)),
+    quit: () => journeys.leave(() => void (location.href = location.pathname)), // out of the world, into the title's water
     held: () => building || cinema.active || journeys.busy, // check building first: cinema is not made yet while the sprites load; leaving during loading or a cutscene must not pause
   });
   if (store) startAutosave(game, store);
@@ -319,6 +320,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
+  veil.sees(createSight(pipeline.passage, camera, () => worldUniforms.uFlamePos.value, () => Math.min(1 - game.mind.sanity / 100, settings.fxCap))); // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);
@@ -352,7 +354,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
+  if (debug) Object.assign(window, { journeys, veil, game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -435,7 +437,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           resize(); // (and when the window has moved to a screen of another pixel ratio, which need not fire a resize)
         }
         const wall = performance.now();
-        const softer = Math.min(1, Math.max(0, softness + ((menuVeils() ? 1 : -1) * (wall - softAt)) / SOFTEN_MS));
+        const softer = Math.min(1, Math.max(0, softness + ((menuVeils() && !veil.active ? 1 : -1) * (wall - softAt)) / SOFTEN_MS));
         const softened = softer !== softness;
         [softness, softAt] = [softer, wall];
         pipeline.soften(SOFTENED * softness * (2 - softness));
@@ -460,7 +462,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         cinema.update(camera, still ? 0 : blend); // over the follow camera's pose
         flight.apply(camera);
         editor?.apply(camera);
-        hud.hide(cinema.active || extras.hidesHud || !!editor?.active);
+        hud.hide(cinema.active || extras.hidesHud || !!editor?.active, veil.bare);
         const enclosed = !!world && roofedAt(camera.position.x, camera.position.z); // open ruins keep the sky (round 13)
         const lantern = lanternGain(game, alpha); // (the eye widens where it has gone out: world/gloom.ts)
         const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
@@ -516,7 +518,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         lootTake.update(time);
         signs.update(time, camera.position);
         signCallMarks.update(time, camera.position);
-        portals.update(time, camera.position, veil.active);
+        portals.update(time, camera.position, veil.bare);
         bossFx.update(alpha, time, camera);
         deaths.update(time, camera);
         shadows.update(alpha);
@@ -548,10 +550,11 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         updateWorldUniforms(fx, time, cinema.active || free ? camera.position : nearLens(camera, game), views.glow ?? noGlow, pipeline.size);
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
+        veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
-        coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
+        coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active || veil.bare);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);
         if (!panel) return;
         panel.refresh();

@@ -1,7 +1,8 @@
 /**
- * The water's clock (2026-12-28; docs/TITLE.md): what is seen at a moment, out of what has happened so far. The page says what happens (so much is
- * made ready, the menu opens, a line is chosen, a choice begins the dream, so much of the world is made); from then on all of it is time. Pure: no
- * canvas, so a test can live through a start in a blink (tests/deepMoment.test.ts), and a picture can be taken of any second.
+ * The water's clock before the menu and behind it (2026-12-28; docs/TITLE.md): what is seen at a moment, out of what has happened so far. The page
+ * says what happens (so much is made ready, the menu opens, a line is chosen, a choice begins the dream); from then on all of it is time. What is
+ * seen between two places, and under the title once we have sunk, has a clock of its own (between.ts). Pure: no canvas, so a test can live
+ * through a start in a blink (tests/deepMoment.test.ts), and a picture can be taken of any second.
  */
 
 import { FALL, LIGHT_POINTS, lightsAt, SEVENTY, type Swim } from './seventy';
@@ -9,6 +10,7 @@ import { LOOP } from './thing';
 
 export type Four = readonly [number, number, number, number];
 const FOUR = [0, 1, 2, 3] as const;
+export type Three = readonly [number, number, number];
 export type Two = readonly [number, number];
 
 export interface Moment {
@@ -25,7 +27,24 @@ export interface Moment {
   lean: readonly [number, number, number]; // the chosen line, and how many seconds ago it was chosen
   lights: Float32Array; // the seventy (render/deep/seventy.ts)
   calm: boolean;
+  // between two places (between.ts)
+  eye: Four; // where the thing is seen: aside from the picture's middle (shares of its width and height, y up), its size and how bright, each against the title's
+  flame: Four; // the lantern's flame: where (the picture's pixels from its top left), how strong, how large
+  glow: Three; // the colour it burns in (0..1)
+  door: Four; // the light in a far gate's arch: where its middle is (pixels), how near (its size against the arch's own), how strong
+  stair: Four; // the stair into the dream: how many turns down it we are, how far it has turned (turns), how many of its steps are lit, how strong all of it is
+  tint: Four; // the colour the seventy are lit in, and how far they take it (0: the violets)
+  thread: Two; // the living line under the place's name: how far it is drawn out from its middle, how strong
+  onward: Three; // how far we have gone forward, how fast we go (flake lengths), and whether that is what the snow shows (0: it sinks; 1: it comes toward us)
 }
+
+/** Water with nothing in it. */
+export const still = (): Moment => ({
+  t: 0, face: 0, rise: 0, lit: 0, open: 0, sunk: 0, speed: 0, dusk: 0,
+  title: [0.5, 0.7, 0.145, 0.095], menu: [0.5, 0.34, 0.12, 0.175], lean: [0.5, 0.36, 99],
+  lights: new Float32Array(LIGHT_POINTS * 4), calm: false,
+  eye: [0, 0, 1, 1], flame: [0, 0, 0, 1], glow: [1, 0.62, 0.24], door: [0, 0, 1, 0], stair: [0, 0, 0, 0], tint: [0, 0, 0, 0], thread: [0, 0], onward: [0, 0, 0],
+});
 
 /** When, before the menu, the thing begins to come up in the dark, and when it is there (s): a quick start never sees it. */
 const COMES = [5, 27] as const;
@@ -43,29 +62,24 @@ const FALLS = 3.6;
 /** The thing's own light goes with it, back up its threads from their ends and out at its crown, and this much of the water's (0..1). */
 const DIMS = 0.15;
 /** Far down, where we wait for the world: how fast we drift on, how long the fall takes to ease into it (s), and how long the eye to see again (s). */
-const DRIFTS = 0.045;
+export const DRIFTS = 0.045;
 const EASES = 0.5;
-const SEES = 0.6;
-/**
- * The lights that come up out of the dark there: ever fewer as the wait goes on (this share of them, and in how many seconds the most of it), so that
- * something always comes; more where the making is ahead of that (`earned`: it begins quickly, and is long at its end); and the last ones only once it
- * is done, one so soon after another (s).
- */
-const COMING = [0.86, 3.4] as const;
-const earned = (share: number): number => share ** 3;
-const RUSH = 0.006;
-
-const clamp = (v: number): number => Math.min(1, Math.max(0, v));
-const smooth = (a: number, b: number, v: number): number => ((x) => x * x * (3 - 2 * x))(clamp((v - a) / (b - a)));
+export const SEES = 0.6;
+/** How fast we go `down` seconds after the fall's end. */
+export const eased = (down: number): number => DRIFTS + (FALLS - DRIFTS) * Math.exp(-down / EASES);
+export const clamp = (v: number): number => Math.min(1, Math.max(0, v));
+export const smooth = (a: number, b: number, v: number): number => ((x) => x * x * (3 - 2 * x))(clamp((v - a) / (b - a)));
 
 /** How far it has turned to face us, `c` seconds into its loop. */
 export const facing = (c: number): number => ((k) => smooth(0.4, 0.56, k) * (1 - smooth(0.74, 0.92, k)))((((c % LOOP) + LOOP) % LOOP) / LOOP);
+
+export const toward = (a: Four, b: Four, k: number): Four => FOUR.map((i) => a[i] + (b[i] - a[i]) * k) as unknown as Four;
 
 export interface Clock {
   readonly now: Moment;
   /** The picture's size, in its own pixels. */
   size(w: number, h: number): void;
-  /** So much of the game is made ready (0..1): as many of the seventy come down. Once all is `gone`: so much of the world, and they come up. */
+  /** So much of the game is made ready (0..1): as many of the seventy come down. */
   kindle(share: number): void;
   /** The menu opened `ago` seconds since: the seventy leave for the letters, and the thing wakes. */
   open(to: Swim['to'], ago?: number): void;
@@ -76,7 +90,7 @@ export interface Clock {
   calm(on: boolean): void;
   /** Lets `dt` seconds pass. */
   pass(dt: number): void;
-  /** Whether every light has landed; and whether we have sunk past all of it, into the dark where they come again. */
+  /** Whether every light has landed; and whether we have sunk past all of it, into the dark where they come again (between.ts). */
   readonly whole: boolean;
   readonly gone: boolean;
 }
@@ -91,15 +105,10 @@ export function createClock(): Clock {
   let sinking = -1;
   let aim: Two = [0.5, 0.36];
   let struck = 99;
-  let [name, page]: [Four, Four] = [[0.5, 0.7, 0.145, 0.095], [0.5, 0.34, 0.12, 0.175]]; // where the name and the menu stand
-  const toward = (a: Four, b: Four, k: number): Four => FOUR.map((i) => a[i] + (b[i] - a[i]) * k) as unknown as Four;
-  const now: Moment = {
-    t: 0, face: 0, rise: 0, lit: 0, open: 0, sunk: 0, speed: 0, dusk: 0,
-    title: name, menu: page, lean: [0.5, 0.36, 99],
-    lights: new Float32Array(LIGHT_POINTS * 4), calm: false,
-  };
+  const now = still();
+  let [name, page]: [Four, Four] = [now.title, now.menu]; // where the name and the menu stand
   const gone = (): boolean => sinking >= SINKS;
-  const draw = (): void => lightsAt(now.lights, now.t, since, w, h, swim, now.calm, gone() ? 0 : now.sunk * h, gone());
+  const draw = (): void => lightsAt(now.lights, now.t, since, w, h, swim, now.calm, now.sunk * h);
   return {
     now,
     size(width, height) {
@@ -126,12 +135,10 @@ export function createClock(): Clock {
     pass(dt) {
       now.t += now.calm ? 0 : dt;
       gap += dt;
-      const down = Math.max(0, sinking - SINKS); // seconds we have been down there
-      const wanted = Math.floor((down ? Math.max(earned(share), COMING[0] * (1 - Math.exp(-down / COMING[1]))) : share) * SEVENTY + 1e-6);
-      const apart = down && share >= 1 ? RUSH : APART;
-      while (sent < wanted && gap >= apart && !swim) { // no faster than they can be seen to come, and never all in one frame
+      const wanted = Math.floor(share * SEVENTY + 1e-6);
+      while (sent < wanted && gap >= APART && !swim) { // no faster than they can be seen to come, and never all in one frame
         since[sent++] = 0;
-        gap = Math.min(gap - apart, apart * 3);
+        gap = Math.min(gap - APART, APART * 3);
       }
       for (let i = 0; i < SEVENTY; i++) if (since[i] >= 0) since[i] += dt;
       if (swim) swim.seconds += dt;
@@ -151,13 +158,14 @@ export function createClock(): Clock {
         const there = gone();
         sinking += dt;
         const k = clamp(sinking / SINKS);
-        now.speed = now.calm ? 0 : there ? DRIFTS + (FALLS - DRIFTS) * Math.exp(-down / EASES) : FALLS * k * k;
+        const down = Math.max(0, sinking - SINKS); // seconds we have been down there
+        now.speed = now.calm ? 0 : there ? eased(down) : FALLS * k * k;
         now.sunk += now.speed * dt;
         now.dusk = (now.calm ? smooth(0, 0.97, k) : DIMS * smooth(0.3, 0.9, k)) * (1 - smooth(0, SEES, down)); // (where nothing moves, only the dark can take it away)
         if (!now.calm) now.lit = Math.min(now.lit, k < 0.85 ? 3 - 2 * smooth(0.25, 0.85, k) : 1 - smooth(0.85, 1, k));
         now.open *= 1 - smooth(0, 0.3, k); // (the words are going: there is nothing left to be quiet behind)
         if (there) [now.rise, now.lit, now.face] = [0, 0, 0]; // (it hangs far above us)
-        else if (gone()) { // we are past them all: they are let go of, to come again
+        else if (gone()) { // we are past them all: they are let go of
           [share, sent, gap, swim] = [0, 0, 0, null];
           since.fill(-1);
         }

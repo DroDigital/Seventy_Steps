@@ -4,6 +4,8 @@
  * size, and the last pass (present.ts, 2026-11-03) puts it on the canvas: with even pixels, a canvas as many pixels as the screen gives
  * its letterboxed 16:9 box, every picture pixel drawn the same size (evenPixels.ts); without, a canvas of the picture's size, which CSS
  * upscales nearest-neighbour (`image-rendering: pixelated`), as before.
+ * Between the two, while a journey is made, the picture comes apart or together (2026-12-28: render/passage.ts): it is clear where nothing stands, and
+ * the page shows the water that lies under the canvas.
  * The shaders a scene needs are compiled ahead, out of sight (playtest round 10: compiled on the
  * first frame drawn, they held the page on black): in parallel, where the browser can.
  */
@@ -20,6 +22,7 @@ import { createMirrorView, type MirrorView } from './mirrorView';
 import { createMoments } from './moments';
 import { createReflection, type Reflection } from './reflection';
 import { createMoonShadow, type MoonShadow } from './moonShadow';
+import { createPassage, type Passage } from './passage';
 import { createPostPass, type PostPass } from './postPass';
 import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
@@ -41,6 +44,8 @@ export interface Pipeline {
   /** The sea's mirror (round 35): drawn before the frame when there is water about. */
   reflection: Reflection;
   mirror: MirrorView;
+  /** The world coming apart between two places, and together again (2026-12-28): what of it stands is said here, by the veil (ui/veil.ts). */
+  passage: Passage;
   /** What it draws over the world's picture and out of it: scenes of its own. */
   readonly passes: readonly THREE.Object3D[];
   /** Internal render size in pixels (low-res target, or full canvas when pixelation is off). */
@@ -55,7 +60,7 @@ export interface Pipeline {
   render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: boolean): void;
   /** Softens the picture as it is put on the canvas, behind an open menu: the radius, as a share of its height (0: sharp). */
   soften(share: number): void;
-  /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed. */
+  /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed, and what stands of it. */
   again(): void;
   /** The particles' batch, drawn after the world and softened where they meet it (round 113: render/softParticles.ts); none: drawn with the world. */
   softParticles(mesh: THREE.Mesh | undefined): void;
@@ -111,6 +116,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   let near: NearField | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
   const present = createPresent(picture.texture);
+  const passage = createPassage(picture.texture, target.depthTexture, post.uniforms, RENDER.width, RENDER.height);
   const canvasSize = new THREE.Vector2(RENDER.width, RENDER.height);
   let dpr = 1;
   const shadow = createMoonShadow();
@@ -166,6 +172,10 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     bloom.render(renderer, target.texture, { depth: target.depthTexture, projInv: camera.projectionMatrixInverse }); // (2026-12-15: with the depth, so the mist scatters a far light's glow alone)
     renderer.setRenderTarget(picture);
     renderer.render(post.scene, post.camera);
+    show();
+  };
+  const show = (): void => {
+    present.shows(passage.render(renderer));
     renderer.setRenderTarget(null);
     renderer.render(present.scene, present.camera);
   };
@@ -174,7 +184,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
-  const passes = [...grounding.scenes, post.scene, present.scene];
+  const passes = [...grounding.scenes, post.scene, ...passage.scenes, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
     await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));
@@ -190,6 +200,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     grounding,
     reflection,
     mirror,
+    passage,
     passes,
     size,
     get dpr() {
@@ -197,10 +208,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     },
     render,
     soften: present.soften,
-    again() {
-      renderer.setRenderTarget(null);
-      renderer.render(present.scene, present.camera);
-    },
+    again: show,
     compile,
     prepare: (o, camera) => renderer.compileAsync(o, camera).then(() => use(o)),
     softParticles(mesh) {
@@ -256,6 +264,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       grounding.setSize(w, h);
       reflection.setSize(w, h); // the sea's mirror and a hall's are sized from the picture, as the picture is
       mirror.setSize(w, h);
+      passage.setSize(w, h);
       size.set(w, h);
       present.set(size, canvasSize, spread);
     },

@@ -4,8 +4,8 @@
  * hold; the theme begins; and out of the finished sign the menu opens. A browser that lets nothing sound before a key or a click is the one case
  * in which a word is said, "press any key", under the sign (a press made while the lights were still coming counts); THEME.wait seconds are given to
  * a theme that has neither sounded nor been refused (a slow line: it joins when it can). The desktop menu waits for no sound at all. A choice made,
- * we sink: the thing goes up past us, and once it is dark the world is made, under a veil that has the water in its dark's place (ui/veil.ts): the
- * seventy come again there, up out of the deep, until it draws back.
+ * we sink: the thing goes up past us, and once it is dark the world is made, under the veil (ui/veil.ts): the seventy come again there, up out of the
+ * deep, until it lifts.
  */
 
 import { THEME, type DifficultyId } from '../data/tuning';
@@ -14,7 +14,6 @@ import { activeSlot, useSlot } from '../systems/save';
 import { slotLines } from './titleSlots';
 import { theDeep } from './deep';
 import { desktop } from './desktop';
-import { onReducedMotion, reducedMotion } from './menuFx';
 import type { Shell } from './shell';
 import { callOut } from './titleCall';
 import { showTitle } from './titleScreen';
@@ -25,16 +24,9 @@ export const HOLD = 0.55;
 
 const after = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
-/** The water behind the title, which stands still where nothing is to move. */
-function stillWhereAsked(deep = theDeep()): typeof deep {
-  deep.calm(reducedMotion());
-  onReducedMotion(() => deep.calm(reducedMotion()));
-  return deep;
-}
-
 /** Shows the title once all is `ready`; `start` makes the world once a choice is made (fresh: a new game, with its opening). */
 export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: boolean, difficulty?: DifficultyId) => void): void {
-  const deep = stillWhereAsked();
+  const deep = theDeep();
   let hush = (): void => undefined; // takes back the call, where one was made
   let opened = false;
   const stands = ready.then(() => deep.whole);
@@ -73,17 +65,13 @@ export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: bool
 
 /** The dream begun anew from an ending: no menu, only the water, the seventy, and down. */
 export function anew(shell: Shell, ready: Promise<unknown>, start: () => void): void {
-  const deep = stillWhereAsked();
-  void ready.then(() => deep.whole).then(() => after(HOLD)).then(() => sinkInto(shell, start));
+  void ready.then(() => theDeep().whole).then(() => after(HOLD)).then(() => sinkInto(shell, start));
 }
 
-/** Once it is dark, the world is made under the veil: with the water in the place of its dark, or that dark alone where nothing can draw the water. */
+/** Once it is dark, the world is made under the veil, which has it from there. */
 function sinkInto(shell: Shell, start: () => void): void {
-  const deep = theDeep();
-  void deep.sink().then(() => {
-    const goesOn = deep.stands;
-    shell.veil.darken('', goesOn ? deep : undefined);
+  void theDeep().sink().then(() => {
+    shell.veil.darken();
     start();
-    if (!goesOn) deep.end(); // (it stayed until there was something over it)
   });
 }

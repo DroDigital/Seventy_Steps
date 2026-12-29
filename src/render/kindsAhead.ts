@@ -142,6 +142,7 @@ export function* kindsAhead(): Generator<Ask> {
   yield* before(shape(FACE), propMaterial('glass'), MIRRORED);
   yield* before(shape(FACE), propMaterial('rune'), SEEN);
   yield* before(shape(FACE), propMaterial('rune', true), SEEN);
+  yield* before(shape(MOVES), propMaterial('rune', false, true), SEEN); // (three of the gates have parts that wake and move: render/gateFrames.ts)
   const pane: readonly Name[] = [...FACE, 'aPane', 'aPaneUv'];
   yield* before(shape(pane), propMaterial('pane'), SEEN);
   yield* before(shape(pane), propMaterial('pane', true), SEEN);

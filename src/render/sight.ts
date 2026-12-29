@@ -1,0 +1,77 @@
+/**
+ * What the veil must know of the world it is drawn over (2026-12-28; ui/veil.ts, docs/VEIL.md): where the lantern hangs, and a gate stands, in the
+ * picture; whether there is a roof over it; how much a failing mind sees; and what stands of it all (render/passage.ts), which the veil says. Read as
+ * a journey begins and as it ends, from the camera the last picture was drawn with. Render only.
+ */
+
+import * as THREE from 'three';
+import { GATE_FRAME } from '../data/gateFrames';
+import { gatePlace } from '../systems/checkpoints';
+import { roofedAt } from '../world/terrain';
+import { GATE_MIDDLE } from './deep/figures';
+import type { Opening } from './deep/picture';
+import { GATE_OPENING } from './gateOpenings';
+import type { Passage } from './passage';
+import { openingOf } from './portalOutline';
+import { portalWindow } from './portalWindow';
+
+export interface Spot {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** A gate that is walked into. */
+export interface GateSeen {
+  /** Its middle, in the world. */
+  readonly heart: Spot;
+  /** The corners of its opening (metres from the middle of its threshold), and how far inside it each place is. */
+  readonly corners: readonly (readonly [x: number, y: number])[];
+  readonly opening: Opening;
+  /** The picture of the land beyond it; null where there is none (the demo), or none yet. */
+  readonly land: Promise<ImageBitmap | null>;
+}
+
+export interface Sight {
+  readonly passage: Pick<Passage, 'stand'>;
+  /** Where a place is seen: shares of the picture from its top left, and how large a metre is there (a share of the picture's height). Null where it is behind the eye. */
+  seen(p: Spot): { readonly x: number; readonly y: number; readonly metre: number } | null;
+  /** Where the lantern's flame is. */
+  flame(): Spot;
+  /** Whether the camera is under a roof. */
+  roofed(): boolean;
+  /** How much a failing mind sees (0..1). */
+  stress(): number;
+  gate(id: string): GateSeen | null;
+}
+
+/** `flame`: where the lantern hangs now; `stress`: 0..1. */
+export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.PerspectiveCamera, flame: () => Spot, stress: () => number): Sight {
+  const v = new THREE.Vector4();
+  return {
+    passage,
+    seen(p) {
+      camera.updateMatrixWorld();
+      v.set(p.x, p.y, p.z, 1).applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+      if (v.w <= camera.near) return null;
+      return { x: v.x / v.w / 2 + 0.5, y: 0.5 - v.y / v.w / 2, metre: camera.projectionMatrix.elements[5]! / v.w / 2 };
+    },
+    flame() {
+      const { x, y, z } = flame();
+      return { x, y, z }; // (as it is now: it goes on moving)
+    },
+    roofed: () => roofedAt(camera.position.x, camera.position.z),
+    stress,
+    gate(id) {
+      const [at, frame] = [gatePlace(id), GATE_FRAME[id]];
+      if (!at || !frame) return null;
+      const picture = portalWindow(id)?.image as ImageBitmapSource | undefined;
+      return {
+        heart: { x: at.x, y: at.y + GATE_MIDDLE, z: at.z },
+        corners: GATE_OPENING[frame],
+        opening: openingOf(frame),
+        land: picture ? createImageBitmap(picture, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) : Promise.resolve(null),
+      };
+    },
+  };
+}

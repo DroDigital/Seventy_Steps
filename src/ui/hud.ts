@@ -82,8 +82,8 @@ const sign = (n: number): string => (n > 0 ? '+' : '−');
 
 export interface Hud {
   update(camera: Camera): void;
-  /** The bars and counters fade away (a cutscene has the screen) or come back. */
-  hide(on: boolean): void;
+  /** The bars and counters fade away (a cutscene has the screen) or come back. `gone`: the world itself is going from under them, and they are out of it at once, the great words too (ui/veil.ts `bare`). */
+  hide(on: boolean, gone?: boolean): void;
   /** The quiet walk's drawing back of the camera, 0..1 (read by render/followCamera.ts). */
   readonly calm: number;
 }
@@ -133,6 +133,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const show = (text: string): void => great.show(text, 'place');
   const bosses = createBossHud(g, root, say, show, vitals.root);
   let screenHeld = false; // a cutscene has the screen (hide)
+  let worldGone = false; // a journey has the world (hide)
   const cardsHeld = (): boolean => screenHeld || menuOpen() || !!opts.held?.();
   const realms = createRealmCards(g, great, cardsHeld); // a realm's name inked in, with its epigraph the first time (round 80)
   const partCards = createPartCards(g, great, cardsHeld); // a part of the journey begun (2026-11-28): after the realm's card, which the banner ranks over it
@@ -233,9 +234,12 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   g.events.on('PoiAgain', (e) => mutter(story(e.name), story(e.line)));
 
   const v = new Vector3();
-  root.style.transition = 'opacity .6s';
   return {
-    hide: (on) => void ((screenHeld = on), (root.style.opacity = on || dying ? '0' : '1')),
+    hide(on, gone = false) {
+      [screenHeld, worldGone] = [on || gone, gone];
+      setStyle(root, 'transition', gone ? 'opacity .22s' : 'opacity .6s');
+      setStyle(root, 'opacity', screenHeld || dying ? '0' : '1');
+    },
     get calm() {
       return calmNow.camera;
     },
@@ -246,7 +250,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       hours.update();
       calmNow = calm.update();
       const open = menuOpen();
-      banner.suppress(open);
+      banner.suppress(open || worldGone);
       setStyle(dim, 'opacity', open ? '0' : calmNow.hud > 0 ? (1 - (1 - QUIET.hudTo) * calmNow.hud).toFixed(2) : '1');
       setStyle(questLayer, 'opacity', open ? '0' : calmNow.hud > 0 ? (1 - 0.15 * calmNow.hud).toFixed(2) : '1');
       if (!open) hints.update();

@@ -10,25 +10,29 @@ import { hash2 } from '../../core/rng';
 
 export const SEVENTY = 70;
 /** The most points they are drawn with: each one, and the wake behind it as it swims. */
-const WAKE = 6;
+export const WAKE = 6;
 export const LIGHT_POINTS = SEVENTY * WAKE;
 
-/** A light's place in the sign: from its middle, in the picture's pixels (y down), and how far along the sign from its root (0 to 1). */
+/** A light's place in the sign: from its middle, in the picture's pixels (y down), how far along the sign from its root (0 to 1), and where its stroke leaves the stem. */
 export interface Place {
   readonly x: number;
   readonly y: number;
   readonly along: number;
+  readonly joint: number;
 }
 
-/** Between two lights, in the picture's pixels: the sign is as large as the veil's own (ui/veil.ts `glyphMask`, drawn 8/3 as large), and stands where that does. */
-const STEP = 8 / 3;
+/** Between two lights, in the picture's pixels; and how far down the picture the sign's middle stands. */
+export const STEP = 8 / 3;
 export const SIGN_AT = 0.44;
 
 /** The sign, light by light, in the order they come: up the stem from its root, out along each pair of branches as it is reached. */
 export const SIGN: readonly Place[] = (() => {
-  const out: { x: number; y: number; d: number; side: number }[] = [];
+  const out: { x: number; y: number; d: number; side: number; joint: number }[] = [];
   const line = (from: number, angle: number, start: number, end: number): void => {
-    for (let s = start; s <= end; s++) out.push({ x: Math.sin(angle) * s * STEP, y: (15 - from - Math.cos(angle) * s) * STEP, d: from + s, side: angle });
+    for (let s = start; s <= end; s++) {
+      const y = (15 - from - Math.cos(angle) * s) * STEP;
+      out.push({ x: Math.sin(angle) * s * STEP, y, d: from + s, side: angle, joint: angle ? (15 - from) * STEP : y });
+    }
   };
   line(0, 0, 0, 29); // the stem
   line(10, -0.8, 1, 9); // the lower pair
@@ -36,7 +40,7 @@ export const SIGN: readonly Place[] = (() => {
   line(19, -0.65, 1, 11); // the upper pair
   line(19, 0.65, 1, 11);
   out.sort((a, b) => a.d - b.d || a.side - b.side);
-  return out.map(({ x, y, d }) => ({ x, y, along: d / 30 }));
+  return out.map(({ x, y, d, joint }) => ({ x, y, along: d / 30, joint }));
 })();
 
 /** The letters of the name in the order they take fire, and how many lights go to each. */

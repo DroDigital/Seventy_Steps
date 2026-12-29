@@ -6,8 +6,10 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FOG_THEMES } from '../src/data/fogThemes';
+import { GATE_FRAMES } from '../src/data/gateFrames';
 import { REGIONS } from '../src/data/regions';
 import { fogCurtain } from '../src/render/bossFog';
+import { buildFigure } from '../src/render/figures';
 import { footMesh, footOf } from '../src/render/glassGround';
 import { asksOf, kindsAhead, peopleAhead } from '../src/render/kindsAhead';
 import { lies, programOf, type Ask } from '../src/render/programsAhead';
@@ -66,4 +68,8 @@ describe('every kind of surface that stands in the world', () => {
     const flask = footOf(new THREE.BoxGeometry(0.2, 0.4, 0.2), -0.2, null)!;
     expect(late(footMesh([flask])!)).toEqual([]);
   });
+
+  it('and so is every gate, those whose carvings move among them', () => {
+    for (const frame of GATE_FRAMES) expect(late(buildFigure(`gate:${frame}`).root), frame).toEqual([]);
+  }, 60_000);
 });

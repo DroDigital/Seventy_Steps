@@ -1,21 +1,23 @@
 /**
  * Journeys (playtest round 2): every long jump happens under the veil (veil.ts), so the world is
  * built out of sight — arriving in a game begun or continued, fast travel, the descent into dream,
- * a gate, waking after death. The veil covers while the world stands still; the jump is made; the
- * world takes one step without the investigator's hand (the creatures about the arrival rise), then
- * waits in the dark while the chunks about it are built at a larger budget, the veil's line filling
- * as they stand (playtest round 10); the shaders the world needs are made ready out of sight (`ready`:
+ * a gate, waking after death. The world comes apart while it stands still; the jump is made; it
+ * takes one step without the investigator's hand (the creatures about the arrival rise), then
+ * waits in the dark while the chunks about it are built at a larger budget, the veil told as they
+ * stand (playtest round 10); the shaders the world needs are made ready out of sight (`ready`:
  * nothing is drawn while the veil covers all), and the veil lifts, the world moving again as it does.
  * Dying, the veil falls as the investigator does, and the death throes wait for it before the respawn.
  * Round 60: a gate walked into (systems/gateWalk.ts) is a journey whose veil falls over the walk on into its light, the
- * world still stepping, in the light of the realm beyond, from the middle of the screen out (veil.ts); the gate's own
- * `Travelled` then holds it while the far side is made.
+ * world still stepping, in the light of the realm beyond; the gate's own `Travelled` then holds it while the far side is
+ * made. 2026-12-28: each journey says which way it goes (veil.ts), for the world comes apart in a way of its own for each, and the
+ * last step into a gate waits until nothing of this side is seen, as the last of a death does.
  */
 
 import { story, t } from '../core/i18n';
 import { candleFor } from '../systems/candles';
 import { emptyInput, type InputFrame } from '../core/input';
 import { LOOKS } from '../data/looks';
+import { CLOSES, LAST_FLIGHT } from '../data/passage';
 import { epigraphHold } from '../data/uiMood';
 import { WORLD } from '../data/tuning';
 import { gatePlace, signPlace } from '../systems/checkpoints';
@@ -26,10 +28,12 @@ import { firstEpigraph } from './loreLine';
 import type { Veil } from './veil';
 
 export interface Journeys {
-  /** Covers, makes the jump, and lifts once the world about the investigator stands; a journey with its own `line` falls slower and holds until it can be read. `region` (round 80): where it goes, whose epigraph the first journey there says. */
+  /** Covers, makes the jump, and lifts once the world about the investigator stands; a journey with its own `line` (the descent into dream) goes its own way, slower, and holds until it can be read. `region` (round 80): where it goes, whose epigraph the first journey there says. */
   go(words: string, jump: () => void, line?: string, region?: string): void;
   /** The veil already covers (a game begun, even before its making is done): names the region the investigator stands in, lifts once the world stands, then calls `then`. */
   arrive(then?: () => void): void;
+  /** Out of the world altogether (quit to the title): it stands still and comes apart, and `then` is called with nothing of it left. */
+  leave(then: () => void): void;
   /** Before a step: the input the world steps with, or null while it stands still. */
   before(frame: InputFrame): InputFrame | null;
   /** Each drawn frame, with the land's jobs still pending, and how many of them are of buildings too far off to be waited for as long. */
@@ -39,11 +43,12 @@ export interface Journeys {
   readonly budget: number; // ms of chunk building this frame (and, under the veil, as many for the surface relief's sets: main.ts)
 }
 
-const HOLD_MS = [900, 4000] as const; // under the veil after a jump, from its first drawn frame: at least (the sign shows), and at most while chunks build
+const HOLD_MS = [700, 4000] as const; // under the veil after a jump, from its first frame: at least (the seventy lights take as long again to come in once all is made: `settled`), and at most while chunks build
 const FARTHER_MS = 1800; // ...and at most while nothing is left but a building far off, which goes on being raised in sight (2026-12-28: one dungeon held a full sign its whole four seconds)
 const READ_MS = 3400; // under the veil at least, when it says a journey's own line (round 17: the descent's)
 const BUILD_MS = 24; // chunk building a frame while nothing shows (nothing is drawn under the veil, so it has the frame)
 export const DYING_MS = 2600; // the fall shows this long before the veil comes (round 14: UNMADE had a second, then was gone under the dark)
+const WALK = 0.85; // the share of a walk into a gate in which this side of it goes, to the last pixel
 
 /** `ready` makes the world ready to be seen before the veil lifts (the shaders it needs, main.ts). */
 export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>): Journeys {
@@ -52,7 +57,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   let then: (() => void) | undefined;
   let fallen = false; // the veil has begun to fall on a death
   let rise = 0; // steps the world takes on arrival, before it waits
-  let [from, peak] = [0, 0]; // the hold's line: the share made before it, and the most jobs it has seen pending of what it waits for
+  let [from, peak] = [0, 0]; // the share made before this hold, and the most jobs it has seen pending of what it waits for
   let least: number = HOLD_MS[0]; // this hold's shortest
 
   const hold = (after?: () => void): void => {
@@ -60,7 +65,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   };
   const lift = (): void => {
     phase = 'idle';
-    void veil.lift(1.4);
+    void veil.lift();
     const after = then;
     then = undefined;
     after?.();
@@ -69,6 +74,8 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     const a = g.ecs.c.actor.get(g.player.id)!;
     return phase === 'dying' && !veil.covered && a.move === 'death' && a.frame >= a.moves.death.frames - 2;
   };
+  /** The last step into a gate is not taken before this side of it is gone. */
+  const gateWaits = (): boolean => phase === 'entering' && !veil.covered && !!g.player.gatePass && g.player.gatePass.frame >= g.player.gatePass.frames - 1;
   const met = (region: string | undefined): boolean => !!region && !!g.overworld?.told.has(`seen:${region}`); // a realm this save has been in has said its epigraph (ui/realmCards.ts)
   const restPlace = (): string => {
     const name = g.overworld ? signPlace(g.overworld.sign)?.name : undefined;
@@ -76,7 +83,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   };
 
   g.events.on('Died', ({ entity }) => {
-    if (entity !== g.player.id || phase !== 'idle') return;
+    if (entity !== g.player.id || (phase !== 'idle' && phase !== 'entering')) return; // (one that bleeds may fall on the last steps into a gate: that is a death, and no way through)
     [phase, since, fallen] = ['dying', performance.now(), false];
   });
   g.events.on('Respawned', () => void (phase === 'dying' && hold()));
@@ -87,7 +94,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     const light = [0, 1, 2].map((k) => Math.min(1, look.grade[3][k] * 0.7 + look.accents[0][k] * 0.3 + 0.08)) as [number, number, number];
     const epigraph = firstEpigraph(twin?.region, met(twin?.region)); // a realm come to for the first time says its epigraph under the veil (round 80)
     [phase, least] = ['entering', epigraph ? epigraphHold(epigraph) : HOLD_MS[0]];
-    void veil.cover(story(twin?.name ?? '').toUpperCase(), (frames / 60) * 0.85, epigraph, light); // made to close as the walk ends
+    void veil.cover(story(twin?.name ?? '').toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light }); // made to close as the walk ends
   });
   g.events.on('Travelled', ({ via }) => void (via === 'gate' && phase === 'entering' && hold()));
 
@@ -96,7 +103,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       if (phase !== 'idle') return;
       const said = line ?? firstEpigraph(region, met(region)); // (round 80: else a realm's epigraph, once; the pool of lines as before)
       [phase, least] = ['covering', line ? READ_MS : said ? epigraphHold(said) : HOLD_MS[0]];
-      void veil.cover(words, line ? 1.6 : 0.9, said).then(() => {
+      void veil.cover(words, undefined, said, { way: line ? 'dream' : 'travel' }).then(() => {
         jump();
         hold();
       });
@@ -109,6 +116,10 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       }
       hold(after);
     },
+    leave(after) {
+      phase = 'covering';
+      void veil.cover('', undefined, undefined, { way: 'title' }).then(after);
+    },
     before(frame) {
       if (phase === 'holding') return rise-- > 0 ? emptyInput() : null;
       if (self.still) return null;
@@ -120,7 +131,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       if (phase === 'dying' && !fallen && now - since > DYING_MS) {
         fallen = true;
         const asked = g.player.ask && candleFor(g, g.ecs.c.transform.get(g.player.id)!.pos) !== null; // a lit candle reaches the fall: the rise menu stands on the veil, with no place's name on it (riseMenu.ts)
-        void veil.cover(asked ? '' : restPlace(), 1.2, asked ? undefined : deathLine(g)); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
+        void veil.cover(asked ? '' : restPlace(), undefined, asked ? undefined : deathLine(g), { way: 'death' }); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
       }
       if (phase !== 'holding') return;
       if (since < 0) [since, from, peak] = [now, veil.fill, 0];
@@ -129,12 +140,10 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       veil.progress(from + (1 - from) * (peak > 0 ? 1 - near / peak : 1));
       if (now - since < Math.max(least, near > 0 ? HOLD_MS[1] : farther > 0 ? FARTHER_MS : 0)) return;
       [phase, least] = ['readying', HOLD_MS[0]];
-      const waits = [ready?.(), veil.settled()].filter((w) => w !== undefined); // (what stands in the veil's place comes to its end meanwhile: the last of the seventy)
-      if (waits.length) void Promise.all(waits).then(lift, lift);
-      else lift();
+      void Promise.all([ready?.(), veil.settled()]).then(lift, lift); // (what is seen in the dark comes to its end meanwhile: the last of the seventy)
     },
     get still() {
-      return phase === 'covering' || (phase === 'holding' && rise <= 0) || phase === 'readying' || dyingWaits();
+      return phase === 'covering' || (phase === 'holding' && rise <= 0) || phase === 'readying' || dyingWaits() || gateWaits();
     },
     get busy() {
       return phase !== 'idle';

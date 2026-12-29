@@ -8,15 +8,31 @@
 import type { Moment } from './moment';
 import { LIGHT_POINTS } from './seventy';
 import { BODY, GATHER, LOOP, pointsOf, SKIN, SKIN_GRID, SKIN_LIGHT } from './thing';
-import { LAST, LIGHTS, POINT, QUAD, SHADE, SNOW, SOFTEN } from './water';
+import { LAST, LIGHTS, POINT, QUAD, SHADE, SNOW, SOFTEN, STEPS } from './water';
 
 /** Flakes of snow in a picture of 640 x 360: as many to the same water in any other. */
 const FLAKES = 9000;
 /** Screens a second past which we sink, and a flake is a streak. */
 const SINKING = 0.05;
+/** And the same going forward (flake lengths a second). */
+const ONWARD = 0.7;
+
+/** The opening of a gate: how far inside it every point of the box about it is (render/portalOutline.ts). */
+export interface Opening {
+  readonly x0: number;
+  readonly y0: number;
+  readonly w: number;
+  readonly h: number;
+  readonly cols: number;
+  readonly rows: number;
+  readonly data: Uint8Array;
+}
 
 export interface Picture {
   size(w: number, h: number): void;
+  /** The gate that is gone through, and the picture of the land beyond it (null: none, or not yet). */
+  gate(opening: Opening): void;
+  land(picture: ImageBitmap | null): void;
   draw(m: Moment): void;
   /** Lets go of the graphics card. */
   end(): void;
@@ -76,6 +92,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const last = ask(gl, QUAD, LAST);
   let body: ReturnType<typeof ask> | null = null; // the thing's own: asked for once there is a picture up
   let skin: ReturnType<typeof ask> | null = null;
+  let steps: ReturnType<typeof ask> | null = null; // and the stair's
 
   const array = (data: AllowSharedBufferSource | number, size: number, usage: number): WebGLVertexArrayObject => {
     const vao = gl.createVertexArray()!;
@@ -104,6 +121,20 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, faces, gl.STATIC_DRAW);
   gl.bindVertexArray(null);
 
+  const plain = (texture: WebGLTexture): void => {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  };
+  const [edge, land] = [gl.createTexture()!, gl.createTexture()!];
+  for (const texture of [edge, land]) {
+    plain(texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  }
+  const field = new Float32Array(4);
+  let landed = false; // the picture of the land beyond is here
+  let seen = 0; // how far it has come in (0..1)
+
   let sheets: { points: Sheet; hull: Sheet; light: Sheet; small: Sheet; smaller: Sheet } | null = null;
   let [w, h] = [0, 0];
 
@@ -122,9 +153,9 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     gl.bindFramebuffer(gl.FRAMEBUFFER, s?.frame ?? null);
     gl.viewport(0, 0, s?.w ?? w, s?.h ?? h);
   };
-  const read = (unit: number, s: Sheet, at: WebGLUniformLocation | null): void => {
+  const read = (unit: number, s: Sheet | WebGLTexture, at: WebGLUniformLocation | null): void => {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, s.texture);
+    gl.bindTexture(gl.TEXTURE_2D, 'texture' in s ? s.texture : s);
     gl.uniform1i(at, unit);
   };
   /** Takes up a program and tells it what it asks for of the moment (a name it does not use is passed over). */
@@ -140,6 +171,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     gl.uniform1f(at.aspect, w / h);
     gl.uniform1f(at.rows, h);
     gl.uniform3f(at.lean, ...m.lean);
+    gl.uniform4f(at.eye, ...m.eye);
     return at;
   };
   const fill = (): void => {
@@ -169,6 +201,22 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       const [sw, sh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
       sheets = { points: sheet(w, h), hull: sheet(w, h), light: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh) };
     },
+    gate(o) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, edge);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, o.cols, o.rows, 0, gl.RED, gl.UNSIGNED_BYTE, o.data);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      field.set([o.x0, o.y0, 1 / o.w, 1 / o.h]);
+    },
+    land(picture) {
+      [landed, seen] = [!!picture, 0];
+      if (!picture) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, land);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+      picture.close();
+    },
     draw(m) {
       if (!sheets || gl.isContextLost()) return;
       const { points, hull, light, small, smaller } = sheets;
@@ -181,6 +229,11 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
+      const stair = m.stair[3] > 0 ? steps?.ready() : null;
+      if (stair) {
+        gl.uniform4f(use(stair, m).stair, ...m.stair);
+        fill();
+      }
       if (there) {
         use(skinned, m);
         gl.bindVertexArray(mesh);
@@ -191,11 +244,12 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.clear(gl.COLOR_BUFFER_BIT);
       let at = use(snow.now(), m);
       read(0, hull, at.hull);
-      const [flakes, streaks] = [Math.round((FLAKES * w * h) / (640 * 360)), m.speed > SINKING];
+      const [flakes, streaks] = [Math.round((FLAKES * w * h) / (640 * 360)), m.onward[2] ? m.onward[1] > ONWARD : m.speed > SINKING];
       gl.uniform1f(at.loop_, LOOP);
       gl.uniform1f(at.speed, m.speed);
       gl.uniform1f(at.dark, 1 - Math.min(1, m.lit));
       gl.uniform1i(at.streaks, streaks ? 1 : 0);
+      gl.uniform3f(at.onward, ...m.onward);
       gl.bindVertexArray(none);
       if (streaks) gl.drawArraysInstanced(gl.LINES, 0, flakes * 2, 4);
       else gl.drawArrays(gl.POINTS, 0, flakes);
@@ -227,14 +281,26 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.uniform4f(at.title, ...m.title);
       gl.uniform4f(at.menu, ...m.menu);
       gl.uniform1f(at.calm, m.calm ? 0 : 1);
+      gl.uniform2f(at.thread, ...m.thread);
       fill();
       into(null);
       at = use(last.now(), m);
       read(0, light, at.light);
       gl.uniform1f(at.gain, 1 - m.dusk);
       gl.uniform1f(at.dusk, m.dusk);
+      gl.uniform4f(at.flame, ...m.flame);
+      gl.uniform3f(at.glow, ...m.glow);
+      gl.uniform4f(at.door, ...m.door);
+      gl.uniform4f(at.tint, ...m.tint);
+      if (m.door[3] > 0) {
+        read(1, edge, at.edge);
+        read(2, land, at.land);
+        gl.uniform4fv(at.field, field);
+        seen = landed ? Math.min(1, seen + 0.12) : 0;
+        gl.uniform1f(at.landed, seen);
+      }
       fill();
-      if (!body) [skin, body] = [ask(gl, SKIN, SKIN_LIGHT), ask(gl, BODY, POINT)];
+      if (!body) [skin, body, steps] = [ask(gl, SKIN, SKIN_LIGHT), ask(gl, BODY, POINT), ask(gl, QUAD, STEPS)];
     },
     end: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };

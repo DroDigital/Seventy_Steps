@@ -5,7 +5,7 @@
  */
 import { installCrashLog } from './ui/crashLog';
 import { showCrash } from './ui/crashScreen';
-import { theDeep } from './ui/deep';
+import { deepMade, theDeep } from './ui/deep';
 import { desktop } from './ui/desktop';
 import { entryOf, flagged, NEW_GAME_FLAG, underWater } from './ui/entry';
 import { loadFonts } from './ui/fonts';
@@ -13,12 +13,12 @@ import { loadSettings } from './ui/settings';
 
 installCrashLog();
 const deep = underWater(entryOf(new URLSearchParams(location.search), flagged(NEW_GAME_FLAG))) ? theDeep() : null;
-/** What the player has set, read before what keeps it is made (ui/shell.ts): the water stands still from its first moment where nothing is to move. */
+/** What the player has set, read before what keeps it is made (ui/shell.ts): the water stands still from its first moment where nothing is to move (it knows of the system's own wish by itself). */
 const kept = { getItem: (key: string): string | null => desktop?.store?.get(key) ?? localStorage.getItem(key) };
-deep?.calm(loadSettings(kept).reducedMotion > 0.5);
-/** Without the water, its ground goes as the game takes the screen. */
+if (loadSettings(kept).reducedMotion > 0.5) deep?.calm(true);
+/** Without the water, its ground goes as the game takes the screen (unless that has made its own of it: ui/veil.ts). */
 const cleared = (): void => {
-  if (!deep) document.getElementById('deep')?.remove();
+  if (!deepMade()) document.getElementById('deep')?.remove();
 };
 void loadFonts() // never rejects: a font that fails leaves the system serif in its place
   .then(() => {

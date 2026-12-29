@@ -1,0 +1,52 @@
+/**
+ * How the world comes apart between two places, and together again (2026-12-28; docs/VEIL.md), in numbers. A journey has its way: what it closes
+ * on, what becomes of the picture's pixels once they have let go, and how long it takes. render/shaders/passage.ts draws by them.
+ */
+
+export type WayId = 'travel' | 'gate' | 'death' | 'dream';
+
+export interface PassageLook {
+  /** What draws what has let go: 0 the eye behind the sky, by threads; 1 the gate's mouth; 2 nothing: it sinks as snow does; 3 nothing: we sink, and it goes by us. */
+  readonly pull: 0 | 1 | 2 | 3;
+  /** Metres from the heart at which half of the way is gone. */
+  readonly near: number;
+  /** Of the way (0..1): how long the sky takes to open; when the horizon begins to go. */
+  readonly sky: number;
+  readonly land: number;
+  /** How far the dark runs ahead in tendrils (of the way), and how much longer a light holds on. */
+  readonly ink: number;
+  readonly lights: number;
+  /** Seconds a pixel is on its way, at the most; and in how many it would be wholly where it is drawn to. */
+  readonly life: number;
+  readonly flight: number;
+  /** How far the threads are wound about where they go (radians), and how many there are. */
+  readonly twist: number;
+  readonly threads: number;
+  /** Seconds before a pixel lets go in which it takes fire. */
+  readonly heat: number;
+}
+
+/** The world comes apart. */
+export const CLOSES: Record<WayId, PassageLook> = {
+  travel: { pull: 0, near: 4, sky: 0.36, land: 0.13, ink: 0.13, lights: 0.2, life: 0.5, flight: 0.62, twist: 1.5, threads: 110, heat: 0.24 },
+  gate: { pull: 1, near: 3.2, sky: 0.3, land: 0.1, ink: 0.12, lights: 0.16, life: 0.5, flight: 0.6, twist: 2.6, threads: 90, heat: 0.24 },
+  death: { pull: 2, near: 5, sky: 0.42, land: 0.1, ink: 0.16, lights: 0.24, life: 0.95, flight: 1.2, twist: 0, threads: 0, heat: 0.36 },
+  dream: { pull: 3, near: 3.4, sky: 0.9, land: 0.05, ink: 0.16, lights: 0.18, life: 0.7, flight: 0.9, twist: 0, threads: 0, heat: 0.26 },
+};
+
+/** And together, about the lantern. */
+export const OPENS: PassageLook = { pull: 0, near: 4.6, sky: 0.34, land: 0.16, ink: 0.13, lights: -0.3, life: 0.34, flight: 0.34, twist: 0.9, threads: 110, heat: 0.34 };
+
+/** Under a roof nothing is far off, and there is no sky to open first: the way is laid out over what there is. */
+export const underRoof = (look: PassageLook): PassageLook => ({ ...look, near: look.near * 0.4, land: 0.02, ink: look.ink * 0.8 });
+
+/** Seconds the world takes to come apart, but for the last pixels' flight; a gate's is as long as the walk into it (ui/journeys.ts). 'title': out of the world altogether, into the title's water. */
+export const CLOSES_IN: Record<WayId | 'title', number> = { travel: 0.9, gate: 0.7, death: 1.2, dream: 1.5, title: 1 };
+/** Seconds the world takes to come together about the lantern. */
+export const OPENS_IN = 1.1;
+/** Seconds after the deep's end has begun (render/deep/between.ts: its lights turn back, or we go through the gate) that the world begins to come over it. */
+export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, gate: 0.36 };
+/** The part of the last pixels' flight that is still seen once nothing of the world stands: the jump is made after it, for that may hold the page. */
+export const LAST_FLIGHT = 0.6;
+/** A journey that comes to nothing (a fight takes hold on the way into a gate) goes back the way it came, so many times as fast. */
+export const TURNS_BACK = 1.7;

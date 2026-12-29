@@ -1,0 +1,100 @@
+/**
+ * What the seventy lights show between two places (2026-12-28; docs/VEIL.md): the Elder Sign; on the way through a gate, the arch of the gate on the
+ * other side; and on the way down into the dream, the seventy steps themselves, seen from above. Each light has its way through its figure, stroke by
+ * stroke from the root: it runs up it as the other place is made, and back down it into the flame as that opens. Pure numbers, in the picture's
+ * pixels from the figure's middle (y down): tests/deepBetween.test.ts.
+ */
+
+import { SEVENTY, SIGN, STEP } from './seventy';
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface Figure {
+  /** For each light its way from the root to its place, a step of `STEP` pixels at a time; the last is where it stands. */
+  readonly ways: readonly (readonly Point[])[];
+  /** How far along the figure from its root each stands (0..1). */
+  readonly along: readonly number[];
+  /** The root, where all of them set out. */
+  readonly root: Point;
+}
+
+/** Points each `STEP` apart from `a` to `b`, without `a` itself; the last is `b`. */
+function line(a: Point, b: Point): Point[] {
+  const n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / STEP));
+  return Array.from({ length: n }, (_, i) => ({ x: a.x + ((b.x - a.x) * (i + 1)) / n, y: a.y + ((b.y - a.y) * (i + 1)) / n }));
+}
+
+/** The Elder Sign: up the stem, and out along a branch. */
+export const THE_SIGN: Figure = (() => {
+  const root = { x: 0, y: 15 * STEP };
+  return {
+    root,
+    along: SIGN.map((p) => p.along),
+    ways: SIGN.map((p) => {
+      const joint = { x: 0, y: p.joint };
+      const stem = p.joint < root.y - 0.01 ? [root, ...line(root, joint)] : [root];
+      return p.x === 0 ? stem : [...stem, ...line(joint, p)];
+    }),
+  };
+})();
+
+/** The picture's pixels to a metre of a gate (at `door` 1), and how high over its threshold its middle is taken to be (metres). */
+export const GATE_PIXELS = 17.5;
+export const GATE_MIDDLE = 2.2;
+
+/** The opening of a gate, lit about its edge (render/gateOpenings.ts gives the corners, in metres): from the middle of the threshold round both sides, in turns, to where they meet over it. */
+export function gateFigure(outline: readonly (readonly [x: number, y: number])[]): Figure {
+  const corners = outline.map(([x, y]) => ({ x: x * GATE_PIXELS * 1.09, y: (GATE_MIDDLE - y) * GATE_PIXELS * 1.07 })); // (just outside it, on the dark)
+  const foot = Math.max(...corners.map((p) => p.y));
+  const root = { x: 0, y: foot };
+  const n = corners.length;
+  const first = corners.findIndex((p, i) => p.x <= 0 && corners[(i + 1) % n]!.x > 0 && Math.min(p.y, corners[(i + 1) % n]!.y) > foot - GATE_PIXELS); // the sill runs from this corner to the next
+  const at = first < 0 ? 0 : first;
+  const round = [root, ...Array.from({ length: n }, (_, i) => corners[(at + 1 + i) % n]!), root];
+  const each = (way: readonly Point[]): Point[] => { // a pixel at a time along it, as far as half way round
+    const whole = way.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - way[i]!.x, p.y - way[i]!.y), 0);
+    const out: Point[] = [];
+    for (let i = 1, walked = 0; i < way.length && walked < whole / 2; i++) {
+      const [a, b] = [way[i - 1]!, way[i]!];
+      const long = Math.hypot(b.x - a.x, b.y - a.y);
+      for (let d = 0; d < long && walked + d < whole / 2; d++) out.push({ x: a.x + ((b.x - a.x) * d) / long, y: a.y + ((b.y - a.y) * d) / long });
+      walked += long;
+    }
+    return out;
+  };
+  const sides = [each(round), each([...round].reverse())] as const;
+  const half = SEVENTY / 2;
+  const share = Array.from({ length: SEVENTY }, (_, i) => ((i >> 1) + 0.5) / half);
+  return {
+    root,
+    along: share,
+    ways: share.map((k, i) => {
+      const side = sides[i % 2]!;
+      const way = side.slice(0, Math.max(2, Math.round(k * (side.length - 1)) + 1));
+      return way.filter((_, j) => j % 3 === 0 || j === way.length - 1);
+    }),
+  };
+}
+
+/** The point `k` (0..1) of the way along `way`. */
+export function onWay(way: readonly Point[], k: number): Point {
+  const at = Math.min(1, Math.max(0, k)) * (way.length - 1);
+  const i = Math.min(way.length - 2, Math.floor(at));
+  if (i < 0) return way[0]!;
+  const [a, b, f] = [way[i]!, way[i + 1]!, at - i];
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+}
+
+/** The stair into the dream, as it is looked down on: how many steps to a turn, how much smaller each turn is than the one over it, and how far from the well's middle the first step's inner edge is. */
+export const STAIR = { turn: 14, shrinks: 1.72, first: 226 } as const;
+
+/** Where step `n` (0: the highest) has its light when we are `down` turns into the stair and it has turned by `round` (turns); and how large all is there. */
+export function onStair(n: number, down: number, round: number): Point & { readonly size: number } {
+  const size = STAIR.shrinks ** (down - n / STAIR.turn);
+  const a = Math.PI * 2 * ((n + 0.55) / STAIR.turn + round);
+  const r = STAIR.first * size * 1.16;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r, size };
+}

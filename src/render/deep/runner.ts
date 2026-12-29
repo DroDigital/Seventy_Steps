@@ -1,26 +1,39 @@
 /**
- * Runs the deep (2026-12-28; docs/TITLE.md): the clock (moment.ts) and what draws it (picture.ts), a frame at a time, told what happens by the
- * page (ui/deep.ts) and telling it back when the first picture is up, when the seventy have landed (before the menu, and again far down, where
- * the world is waited for) and when all has gone dark. It runs in a worker (deepWorker.ts), where nothing the game prepares on the page can hold it up, or on the page itself where a worker cannot draw.
+ * Runs the deep (2026-12-28; docs/TITLE.md, docs/VEIL.md): its two clocks (moment.ts for the title, between.ts for what is seen between two places)
+ * and what draws them (picture.ts), a frame at a time, told what happens by the page (ui/deep.ts) and telling it back when the first picture is up,
+ * when the seventy stand, and when we have sunk past the title. Once a journey is over it rests until the next. It runs in a worker (deepWorker.ts),
+ * where nothing the game prepares on the page can hold it up, or on the page itself where a worker cannot draw.
  */
 
+import { type Begun, createBetween } from './between';
 import { createClock, type Four, type Two } from './moment';
-import { createPicture } from './picture';
+import { createPicture, type Opening } from './picture';
 import type { Swim } from './seventy';
 
 export type Told =
   | { readonly size: Two } // of the picture, in its own pixels
-  | { readonly kindle: number } // so much of the game is made ready (0..1); once all is gone, of the world
+  | { readonly kindle: number } // so much of the game is made ready (0..1); on a journey, of the other place
   | { readonly open: Swim['to']; readonly at: number } // the menu opens: `at`, by the wall clock (ms), for the name is lit by the page
-  | { readonly title: Four | null; readonly menu: Four | null } // where the name and the menu stand
+  | { readonly title: Four | null; readonly menu: Four | null } // where the name and the menu stand, or a place's name and the line under it
   | { readonly lean: Two; readonly chosen: boolean } // where the chosen line is; whether it was chosen just now
-  | { readonly sink: true }
+  | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
+  | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
+  | { readonly gate: Opening } // the opening of the gate that is walked into
+  | { readonly land: ImageBitmap | null } // the picture of the land beyond it, once it is there
+  | { readonly shut: true } // nothing of it stands any more
+  | { readonly lift: Two } // the other place comes: where the lantern hangs in it (the picture's pixels)
+  | { readonly rest: true } // the world is whole over it
   | { readonly calm: boolean }
   | { readonly hold: boolean } // the clock stands (for a photograph), and is let go by `step`
   | { readonly step: number; readonly id: number; readonly seen: boolean } // so many seconds go by; `seen`: and a picture of it is drawn
   | { readonly end: true };
 
-export type Said = { readonly drawn: true } | { readonly whole: true } | { readonly gone: true } | { readonly stepped: number } | { readonly failed: string };
+export type Said =
+  | { readonly drawn: true }
+  | { readonly whole: number } // every one of the seventy stands: before the menu (0), or on journey number so and so
+  | { readonly gone: true } // we have sunk past the title
+  | { readonly stepped: number }
+  | { readonly failed: string };
 
 /** Frames that come this far apart (ms, on the whole) are a machine that cannot keep up: it is let off every other one. */
 const SLOW = 26;
@@ -35,76 +48,110 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
     say({ failed: 'no WebGL2' });
     return () => undefined;
   }
-  const clock = createClock();
+  const title = createClock();
+  const journey = createBetween();
+  let on: number | null = null; // the journey we are on
+  let under = 0; // the journey that begins once we have sunk past the title
+  let [w, h] = [640, 360];
+  let fallen = false; // we have sunk past the title
+  let resting = false; // nothing of it is seen
+  const now = () => (on === null ? title.now : journey.now);
+  const pass = (dt: number): void => {
+    if (on !== null) return journey.pass(dt);
+    title.pass(dt);
+    if (!title.gone) return;
+    [on, fallen] = [under, true];
+    journey.begin({ way: 'title', eye: [0, 0], flame: [w / 2, h / 2], stress: 0 }, title.now);
+    journey.shut();
+  };
   const next: (fn: () => void) => void = typeof requestAnimationFrame === 'function' ? (fn) => void requestAnimationFrame(fn) : (fn) => void setTimeout(fn, 16);
   let [sized, held, ended, asked] = [false, false, false, false];
   let last = performance.now();
   let shown = last; // when the last frame came round
   let [frames, spent, skip, odd] = [0, 0, false, false];
-  const told = { drawn: false, whole: false, gone: false };
+  const told = { drawn: false, whole: -1, gone: false };
   (canvas as EventTarget).addEventListener('webglcontextlost', () => { // the graphics card was reset, or put away under a machine that slept
     if (ended) return;
     ended = true;
     say({ failed: 'the picture was lost' });
   });
-  const tell = (what: keyof typeof told, on: boolean): void => {
-    if (!on || told[what]) return;
-    told[what] = true;
-    say({ [what]: true } as unknown as Said);
-  };
   const reached = (): void => {
-    tell('whole', clock.whole);
-    if (clock.gone && !told.gone) told.whole = false; // (they come again: it is told again)
-    tell('gone', clock.gone);
+    if (fallen && !told.gone) {
+      told.gone = true;
+      say({ gone: true });
+    }
+    const n = on ?? 0;
+    if ((on === null ? title.whole : journey.whole) && told.whole !== n) {
+      told.whole = n;
+      say({ whole: n });
+    }
+    if (on !== null && journey.over) resting = true; // (its last picture stays: water, and nothing in it)
   };
   const draw = (dt: number): void => {
     try {
-      clock.pass(dt);
-      picture.draw(clock.now);
+      pass(dt);
+      picture.draw(now());
     } catch (e) {
       ended = true;
       say({ failed: String(e) });
       return;
     }
-    tell('drawn', true);
+    if (!told.drawn) {
+      told.drawn = true;
+      say({ drawn: true });
+    }
     reached();
   };
   function frame(): void {
     asked = false;
-    if (ended || held) return;
-    const now = performance.now();
-    if (!skip && now - shown < 400) { // (a longer gap is a tab put away)
-      spent += now - shown;
+    if (ended || held || resting) return;
+    const at = performance.now();
+    if (!skip && at - shown < 400) { // (a longer gap is a tab put away)
+      spent += at - shown;
       if (++frames === JUDGED) [skip, frames, spent] = [spent / JUDGED > SLOW, 0, 0];
     }
-    shown = now;
+    shown = at;
     odd = !odd;
     if (!skip || odd) {
-      draw((now - last) / 1000);
-      last = now;
+      draw((at - last) / 1000);
+      last = at;
     }
     run();
   }
   function run(): void {
-    if (asked || !sized || held || ended) return;
+    if (asked || !sized || held || ended || resting) return;
     asked = true;
     next(frame);
   }
   return (m) => {
     if ('size' in m) {
-      picture.size(...m.size);
-      clock.size(...m.size);
+      [w, h] = m.size;
+      picture.size(w, h);
+      title.size(w, h);
+      journey.size(w, h);
       if (!sized) [sized, last] = [true, performance.now()];
-      if (held) picture.draw(clock.now);
-    } else if ('kindle' in m) clock.kindle(m.kindle);
-    else if ('open' in m) clock.open(m.open, held ? 0 : Math.max(0, wall() - m.at) / 1000);
-    else if ('title' in m) clock.place(m.title, m.menu);
-    else if ('lean' in m) clock.lean(m.lean, m.chosen);
-    else if ('sink' in m) clock.sink();
-    else if ('calm' in m) clock.calm(m.calm);
-    else if ('hold' in m) [held, last] = [m.hold, performance.now()];
+      if (held) picture.draw(now());
+    } else if ('kindle' in m) (on === null ? title : journey).kindle(m.kindle);
+    else if ('open' in m) title.open(m.open, held ? 0 : Math.max(0, wall() - m.at) / 1000);
+    else if ('title' in m) (on === null ? title : journey).place(m.title, m.menu);
+    else if ('lean' in m) title.lean(m.lean, m.chosen);
+    else if ('sink' in m) {
+      under = m.sink;
+      title.sink();
+    } else if ('begin' in m) {
+      [on, resting, last] = [m.journey, false, performance.now()];
+      journey.begin(m.begin);
+    } else if ('gate' in m) picture.gate(m.gate);
+    else if ('land' in m) picture.land(m.land);
+    else if ('shut' in m) journey.shut();
+    else if ('lift' in m) journey.lift(m.lift);
+    else if ('rest' in m) resting = true;
+    else if ('calm' in m) {
+      title.calm(m.calm);
+      journey.calm(m.calm);
+    } else if ('hold' in m) [held, last] = [m.hold, performance.now()];
     else if ('step' in m) {
-      for (let left = m.step; left > 1e-6 && !ended; left -= 1 / 60) clock.pass(Math.min(left, 1 / 60)); // as many frames as would have been
+      for (let left = m.step; left > 1e-6 && !ended; left -= 1 / 60) pass(Math.min(left, 1 / 60)); // as many frames as would have been
       if (m.seen) draw(0);
       else reached();
       say({ stepped: m.id });
