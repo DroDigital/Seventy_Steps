@@ -172,6 +172,12 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   });
   /** When the act of a fight's change of phase begins (systems/fightPhase.ts), in the views' seconds. */
   const actsAt = (f: Fight): number => time + (actBegins(f) - f.frames) / SIM.hz;
+  g.events.on('Teleported', ({ entity }) => { // however near it stands again it took no step there: its feet, its robe and what hangs from it begin anew where it was put (2026-12-29)
+    const body = bodies.get(entity);
+    if (!body) return;
+    body.x = Infinity;
+    body.chains.live = body.chains.drape.live = false;
+  });
   g.events.on('BossPhase', ({ entity, phase }) => { // a horror's phase begins with an act of its own (docs/CREATURE_MODELS.md §8), the phase's own where it has one (`phase@2`)
     const fight = g.ecs.c.fight.get(entity);
     if (phase > 0 && fight) {

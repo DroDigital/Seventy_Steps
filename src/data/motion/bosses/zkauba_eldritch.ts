@@ -15,6 +15,7 @@ export const MOTION: Motion = {
     arms: [...arms('clav*', 'arm*', 'fore*', 'hand*', [0.3, 0.2]), ...arms('clavL*', 'armL*', 'foreL*', 'handL*', [0, 0])], legs: legs('foot*', 'thigh*', 'foot*'),
   },
   steps: { turn: { hips: 0.5, chest: 0.12, feet: 0.55 }, stride: [0.7, 1.3], lift: 0.12, quick: 0.65 },
+  sets: { bone: 'clock', door: [-0.1, 0.45], far: 0.15, leaf: { bone: 'door', back: 85 } }, // the coffin-shaped clock, as in the costume
   carriage: { hips: 5, chest: 4, list: 2.5, sway: 0.008, bob: 0.004, arms: 8, elbow: 4 },
   breath: { every: 1.7, chest: 0.9, shoulders: 0.8, belly: 0.8, winded: 1 },
   shift: null,

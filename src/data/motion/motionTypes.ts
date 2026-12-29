@@ -5,7 +5,7 @@
  * number given for a body is that body's own, and what it does not say is its kind's (motionKinds.ts).
  */
 
-import type { MotionPlace } from './placeTypes';
+import type { MotionPlace, MotionSet } from './placeTypes';
 
 /** The bones that matter to how a body moves, by name. A side is `L` or `R`, written `*` in a limb's names. */
 export interface MotionRig {
@@ -434,6 +434,8 @@ export interface Motion {
   lies?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
   place?: MotionPlace;
+  /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */
+  sets?: MotionSet;
   /** What of it drags over the ground besides, and is held by it: a train of rags, a hem that sweeps the floor (render/models/dragged.ts). What `lies` is held too. */
   trails?: MotionTrail;
   /** What of it is a serpent's body on the ground. */

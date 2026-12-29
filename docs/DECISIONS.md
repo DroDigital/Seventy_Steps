@@ -8471,3 +8471,22 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Weighed and dropped:** turning them more slowly, or not at all (their blows are aimed by the body's yaw, and the fights would have changed); doing all of it in the picture alone (the window stands up to 25 degrees behind its yaw as it is walked, and a blade would have missed what one sees); a rocking block with its own fall for the chair (the swing a wound leaves in every body already dies away as one does).
 - **The window** is up to 25 degrees behind on a quick turn, 14 in the middle, and never when a blow of its strikes (.13 at the most over 68 blows).
 - **What fell short:** the long arm's elbow in the pit shows the facets of its mesh when it is bent as sharply as the crawl bends it.
+
+## 2026-12-29, nothing a great adversary stands on slides (asked on 2026-12-28, while the motion of all fifty was being reworked: "also while you're at it, make sure the bosses feet/grounding never slides even when it turns on the spot")
+
+Read at its full width: all that touches the ground (feet, paws, hooves, hands walked or leant on, a cane, a coil, the foot of a mass, a slug's sole, a thing set down), and all a boss does. How it is done: [docs/BOSS_MOTION.md](BOSS_MOTION.md), "The feet", "The foot of a mass", 13 and 15 to 20. Judgment calls:
+
+- **Measured on the skin, in fights that were fought.** What had been measured was one point in the middle of a sole, over single clips, and by that the feet stood. What an eye sees is toes and heels. So every fight of the fifty was played by the persona who is still learning (twice each), and every point of the drawn skin
+  that is at the ground was followed from picture to picture. By that the rat's paws went over the floor at 29 times his height a second, the Unnamable's foot at 1.4, a flying polyp's at 1.5, Yig's coil at 2.3.
+- **A foot that stands is held by whatever of its sole touched the ground last**, and one in the air clears it by the lowest point it has. The test (`tests/bossFeet.test.ts`) lets no such point go further than 2.2 % of the height over the ground in one stance. Mother Hydra has 7: each of her feet is the first link of a tendril.
+- **The skin of a sole is let go of the shin and the thigh as the model is loaded**, not in the files (another session was writing them anew): ten bodies had it so.
+- **Brown Jenkin leaps.** At 5.5 m a second he is carried more than half his height a picture. No walk of any rat could keep a paw in place under that; and a rat that is in a hurry bounds. His sharpest joints are what they are for that reason, and it is the only one of the fifty of whom that is true.
+- **The step aside is a leap** and no longer skims the floor (the simulation carries a boss 3.2 m in 14 frames: one foot cannot stay behind for that).
+- **Giants' hands are feet while they lie on the ground**, and none of Cthulhu's hands goes to a wound any more: on film it made him small.
+- **What flies was taken off the floor.** The tale gives the polyps aerial motion and five toe marks, so the lesser flies as it goes and stands on its toes between whiles; the great one never lands. It is picture only: 7.5 % of its height at the most, 3 to 4 in the frames that strike, so nothing is out of reach that was in it.
+- **What cannot walk is not turned like a figure on a clock**: the entry above.
+- **Zkauba goes into his clock without turning after you.** He turned by up to 77 degrees as he backed into it, and the clock with him; it stands now, and he goes in straight (`faces` in the blow's data; three of its frames where there were twenty-eight). He is put down facing whoever he fights as he comes out elsewhere, as before, so
+  the blow asks nothing else of a player; the fights measured the same (`tools/bands.mjs`: a learner wins 92 of 100 at his standing, 205 s where it was 204).
+- **The clock stands 15 cm further behind him where it comes for him** than his clips have it, so that he is clear of its jambs whichever way he comes round; and its open leaf is thrown back by him. Weighed: moving him instead (up to 27 cm off where a blade finds him), or letting the case turn a little (that is the slide).
+- **A jump is told to the picture as one** (`Teleported`). Four metres and more were taken for one before, and less for a stride.
+- **What still glides**: Hastur and the High Priest, by the tale's words; what hangs in the air; hems, tails and ropes along their own line, never across it if the ground can hold them.

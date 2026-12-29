@@ -10,6 +10,7 @@ import type { Motion } from '../motionTypes';
 export const MOTION: Motion = {
   ...MAN,
   rig: man([0.5, 0.3]),
+  sets: { bone: 'clock', door: [-0.1, 0.45], far: 0.15, leaf: { bone: 'door', back: 85 } }, // the coffin-shaped clock: he comes round after who he fights as he comes out at its door
   carriage: { hips: 5, chest: 4, list: 5, sway: 0.016, bob: 0.012, arms: 11, elbow: 4 },
   breath: { every: 3.1, chest: 1.7, shoulders: 2.8, winded: 0.8 },
   gaze: { chest: 0.05, yaw: 52, up: 30, down: 30, hz: 0.5, keep: 0.5 },

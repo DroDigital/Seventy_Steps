@@ -51,6 +51,7 @@ import { clearPosture, createPosture, layPosture } from './posture';
 import { keepShape, layRiders, ridersOf } from './ride';
 import { rigOf, underneath } from './rig';
 import { createSerpent } from './serpent';
+import { createSetDown } from './setDown';
 import { createSlip, laySlip, laySpring, stepSlip, stillSlip } from './slip';
 import { keepSwing, softsOf, swingOn } from './soft';
 import { carryBone, clearLay, createLay, createStand, layOn, layShapes, placeOn, solveBone, solveStand, type Stand } from './stand';
@@ -178,6 +179,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
   const casting = createCasting();
   const adds = motion.adds ? addsOf(model, motion.adds) : null;
   const place = motion.place ? createPlace(model, motion.place, size) : null; // it cannot walk, and what of it is part of the place stays where it is
+  const setDown = motion.sets ? createSetDown(model, rig.hips, motion.sets) : null; // what it steps into stands where it was set down
   const rounds = createRounds();
   const things = motion.holds ? heldOf(model, rig, motion.holds) : null;
   const serpent = motion.serpent ? createSerpent(model, motion.serpent, idle, root) : null;
@@ -366,6 +368,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       const strikesAt = now.clip && now.strikes ? now.cast?.from ?? now.clip.markers.hit0?.[0] ?? -1 : -1;
       place?.lay(pose, placed, fresh ? null : gone, now.frame <= strikesAt ? (strikesAt - now.frame) / 60 : Infinity, dt);
+      setDown?.lay(pose, now.clip, now.frame, fresh ? null : gone, dt);
       solveStand(model, pose, clipStand);
       if (fresh) {
         [alive, held, within, still, eased, walks, busy] = [now.dying ? 0 : 1, now.whole ? 0 : 1, now.whole ? HOLD.within : 1, now.gait || now.clip ? 0 : 1, now.clip ? 0 : 1, now.gait ? 1 : 0, now.clip ? 1 : 0];
@@ -477,6 +480,7 @@ export function createLife(model: CreatureModel, motion: Motion, size: number = 
       }
       layAnswer(hurt, manner.hurting, model, posture, rig, answer, thrown);
       layPosture(posture, rig, lay, manner.plumb, passing, dt);
+      setDown?.clear(lay, posture.move, clipStand, rig);
       layThrows(hurt, manner.hurting, lay, posture.move, dt, answer, thrown, root);
       if (manner.habits) layHabits(manner.habits, lay, posture.move, dt, fresh ? 0 : eased, free * statue, root);
       if (adds) {

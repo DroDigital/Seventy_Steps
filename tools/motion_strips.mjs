@@ -13,7 +13,7 @@
  *   dodge                     its step aside
  *   blow:<move>               a blow of its own; `blows` all it has, `casts` those that strike at nothing of themselves, `hits` the others
  *   blow:<move>+              it and the one it goes over into (`then`): a breath drawn in, and let go
- *   blow:<move>:round         it, while the investigator runs round it: it turns after him as that blow does in a fight
+ *   blow:<move>:round[:right] it, while the investigator runs round it, to its left (or its right): it turns after him as that blow does in a fight
  *   act:<clip>[:seconds]      an act laid over it (`act:arrive`, `act:phase@1`); `acts`: all it has
  *   speak[:seconds]           it talks
  *   react:stagger             it is staggered, its guard broken, a blow of its parried; `reactions`: all of them
@@ -189,7 +189,7 @@ const sheet = [];
 function film(who, body, skin, text, row, takes, view) {
   const box = view === 'player' ? null : boxOf(body, takes.flatMap((t) => t.shots));
   const every = takes.flatMap((t) => t.shots);
-  if (row.stays && box) for (const s of every) s.yaw = 0; // (the lens stays where it is, and the body comes round)
+  if (row.stays && box) for (const s of every) s.yaw = s.faced; // (the lens stays where it is, and the body comes round)
   for (const s of every) s.lens = lensTo(body, box, s, view);
   const cut = view === 'player' ? cutOf(every) : null;
   for (const { name, ticks, shots } of takes) {

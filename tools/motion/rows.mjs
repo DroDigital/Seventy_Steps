@@ -11,6 +11,7 @@ const FROM = { front: 0, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2 }
 const KINDS = ['cut', 'stab', 'crush', 'shot', 'burn'];
 const WAYS = ['ahead', 'back', 'aside'];
 const RUNS = 3.4 / 60; // metres a tick the investigator runs round it
+const ELSEWHERE = [2.2, 5]; // one that is gone and there again stands so far round him (radians), and, where no blow of its own waits on it, so many metres off
 
 const spread = (from, to, n) => Array.from({ length: n }, (_, i) => Math.round(from + (i * (to - from)) / Math.max(1, n - 1)));
 const total = (beats) => beats.reduce((sum, b) => sum + b.ticks, 0);
@@ -22,16 +23,20 @@ function gaitOf(body, way) {
   return { ahead: { ahead: v }, back: { ahead: -0.6 * v }, aside: { left: round, turn: -round / body.away } }[way];
 }
 
+/** How far off him one stands that has just come out of nowhere: within reach of the blow that follows (systems/specials.ts `landing`). */
+const reachOf = (next) => (next?.hit ? next.hit.reach + next.hit.radius * 0.5 + (next.motion && next.motion.dir !== 'back' ? next.motion.distance : 0) : ELSEWHERE[1]);
+
 function blowRow(body, name, per) {
   const { game, moves } = body;
   const move = name === 'evade' ? moves.evade ?? game.EVADE : moves[name];
   if (!move) throw new Error(`no blow ${name}; it has ${body.blows.join(' ')}`);
   const carried = (f) => (move.motion ? game.stepAt(move.motion, f) * (move.motion.dir === 'back' ? -1 : 1) : 0);
   const cast = name === 'evade' ? null : game.castOf(move);
+  const jumps = move.effect?.kind === 'teleport' ? { at: move.effect.window[0], round: ELSEWHERE[0], off: reachOf(moves[move.then]) } : null;
   const window = move.hit?.window ?? (cast && [cast.from, cast.to]);
   const beats = [
     { ticks: BEFORE },
-    { ticks: move.frames, kind: name === 'evade' ? 'evade' : 'attack', move: name, window: move.hit?.window, cast, hot: window, go: (f) => ({ [move.motion?.dir === 'input' ? 'left' : 'ahead']: carried(f) }) },
+    { ticks: move.frames, kind: name === 'evade' ? 'evade' : 'attack', move: name, window: move.hit?.window, cast, hot: window, jumps, go: (f) => ({ [move.motion?.dir === 'input' ? 'left' : 'ahead']: carried(f) }) },
     { ticks: AFTER },
   ];
   const at = spread(BEFORE, BEFORE + move.frames + AFTER - 6, per);
@@ -51,16 +56,16 @@ function blowsRow(body, name, per) {
 }
 
 /**
- * The same with him running round it to its left all the while, as he does in most of a fight: it comes round after him as quick as it can, and
+ * The same with him running round it all the while, to its left or its right, as he does in most of a fight: it comes round after him as quick as it can, and
  * in a blow of its own no more than that follows him (`track` in src/data/moves.ts; systems/movement.ts).
  */
-function hunting(body, row) {
+function hunting(body, row, runs) {
   const follows = (beat) => {
     if (!beat.move) return () => body.turns / 60;
     const track = (body.moves[beat.move] ?? body.game.EVADE).track;
     return (f) => (track && f >= track.window[0] && f < track.window[1] ? track.rate / 60 : 0);
   };
-  return { ...row, beats: row.beats.map((beat) => ({ ...beat, runs: RUNS, follows: follows(beat) })), stays: true };
+  return { ...row, beats: row.beats.map((beat) => ({ ...beat, runs, follows: follows(beat) })), stays: true };
 }
 
 function woundRow(body, text, slow) {
@@ -125,7 +130,7 @@ export function rowOf(text, body, per) {
 
 function wholeRow(text, body, per) {
   const { model, moves } = body;
-  const [what, a, b] = text.split(':');
+  const [what, a, b, c] = text.split(':');
   const slow = Math.sqrt(Math.max(1, model.height / 1.8)); // a great body's own time is longer
   const step = Math.round(5 * slow);
   if (what === 'stand') {
@@ -143,7 +148,7 @@ function wholeRow(text, body, per) {
   if (what === 'dodge') return blowRow(body, 'evade', per);
   if (what === 'blow') {
     const row = a.endsWith('+') ? blowsRow(body, a.slice(0, -1), per) : blowRow(body, a, per);
-    return b === 'round' ? hunting(body, row) : row;
+    return b === 'round' ? hunting(body, row, c === 'right' ? -RUNS : RUNS) : row;
   }
   if (what === 'act') {
     const [name, stage] = a.split('@');

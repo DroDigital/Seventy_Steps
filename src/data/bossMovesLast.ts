@@ -18,7 +18,7 @@ export const LAST_MOVES = {
     zkauba_spell: own('projectile', { windup: 36, range: [0, 18], bolts: { count: 2, spread: 4, radius: 0.25 }, by: 'key', from: 'key' }, 'Two bolts, almost one. Step well off their line.'),
     zkauba_rays: own('beam', { windup: 46, recovery: 10, follow: 'zkauba_rays_2', by: 'key', from: 'key' }, 'Two rays of Yaddith, one after the other. Move, then move again.'),
     zkauba_rays_2: link('beam', { windup: 28, shot: 28, power: 0.8, by: 'key', from: 'key' }),
-    zkauba_clock: own('teleport', { windup: 32, range: [0, 30], follow: 'zkauba_hands', by: 'clock', from: 'clock' }, 'The clock opens beside you, and his claws come round out of it. Roll through them.'),
+    zkauba_clock: own('teleport', { windup: 32, faces: 3, range: [0, 30], follow: 'zkauba_hands', by: 'clock', from: 'clock' }, 'The clock opens beside you, and his claws come round out of it. Roll through them.'),
     zkauba_hands: link('sweep', { windup: 16, active: 18, arc: [84, -72], reach: 1.6, power: 0.8, by: 'clawR', from: 'clawR' }),
     zkauba_prism: own('rebound', { bolts: { count: 4, spread: 72, bounces: 1 }, by: 'clawL', from: 'clawL' }, 'Four bolts fan out and glance once off the walls. Watch the walls.'),
     zkauba_fan: own('projectile_fan', { windup: 44, bolts: { count: 6, spread: 70, speed: 12 }, by: 'claws', from: 'key' }, 'Six bolts in a wide fan. Stand in a gap.'),

@@ -50,6 +50,15 @@ export interface PlaceGrip {
   gives: readonly [behind: number, ahead: number]; // degrees round the hole that it may be from where its clip has it: toward its shoulder, and past where it lies
 }
 
+/** A thing it sets down, and steps into or out of: it stands where it was set down till it is gone, however he comes round beside it (render/models/life/setDown.ts). */
+export interface MotionSet {
+  bone: string;
+  door: readonly [inside: number, out: number]; // metres of the model: how far ahead of that bone his hips are while he still stands in it, and as it does; and when he is out of it, and faces who he fights
+  far: number; // metres of the model: so much further behind him than his clips have it, when he is there again with it somewhere else: he comes clear of it whichever way he turns as he steps out
+  /** The leaf of that door, hinged at its left (or, less than nought, its right): once it stands open it is thrown back by who comes round against it, so many degrees at the most, and it does not swing shut through who stands before it. */
+  leaf?: { bone: string; back: number };
+}
+
 /** Cloth that hangs over what lies still: it is dragged round after the body, each length of it later than the last, and borne out by the corners it goes over. */
 export interface PlaceTrail {
   bones: RegExp; // of each hanging length the first bone, and those after it
