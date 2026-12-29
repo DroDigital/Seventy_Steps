@@ -1,21 +1,23 @@
 /**
  * The curios as things one can turn in the hand (2026-12-23, asked for: every menu made to look better): the nine relics, the eleven
- * keepsakes, the three salts for the lamp oil, a star-stone, a shard of the Shining Trapezohedron and an Echo, which had a line mark each and no form anywhere in the
+ * keepsakes, the three salts for the lamp oil, the five weapon oils (curioOils.ts), a star-stone, a shard of the Shining Trapezohedron and an Echo, which had a line mark each and no form anywhere in the
  * game. Each is modelled from its own name and line (data/relics.ts, data/keepsakes.ts), in code, out of the kit the loot on the ground
  * is built with (lootKit.ts), and shown by the menus' showcase (showcase.ts, showpieces.ts). About a hand high, standing at the origin.
  * Render only.
  */
 
 import * as THREE from 'three';
+import type { BladeOilId } from '../data/bladeOils';
 import type { KeepsakeId } from '../data/keepsakes';
 import type { RelicId } from '../data/relics';
 import { SALTS, type SaltId } from '../data/salts';
 import { BLACK, BRASS, BRONZE, facets, GOLD, IRON, LEATHER, p, ROPE, round, SILVER, slab, SOAPSTONE, star, tube, V, type Curio } from './curioKit';
+import { OIL_CURIOS } from './curioOils';
 import { cyl, gem, jitter, lathe, merge, ring, rivet } from './lootKit';
 import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 
-export type CurioId = RelicId | KeepsakeId | SaltId | 'star_stone' | 'shard' | 'echo';
+export type CurioId = RelicId | KeepsakeId | SaltId | BladeOilId | 'star_stone' | 'shard' | 'echo';
 
 /** The Yellow Sign as this game draws it (the relic's mark): three arms turned out of one heart, no two alike. */
 function yellowSign(c: Rgb): THREE.BufferGeometry {
@@ -556,7 +558,7 @@ const SALT_PAPERS: Record<SaltId, () => Curio> = {
   potash: () => paper(scaleRgb(hex(SALTS.potash.crystal), 0.72), 6.2, 1, 0.0044, 62, 3),
 };
 
-const ALL: Record<CurioId, () => Curio> = { ...RELICS, ...KEEPSAKES, ...STONES, ...SALT_PAPERS };
+const ALL: Record<CurioId, () => Curio> = { ...RELICS, ...KEEPSAKES, ...STONES, ...SALT_PAPERS, ...OIL_CURIOS };
 
 /** Every curio there is a form for. */
 export const CURIO_IDS = Object.keys(ALL) as CurioId[];

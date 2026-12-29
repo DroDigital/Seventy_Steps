@@ -1,0 +1,36 @@
+/** Las dolencias, los aceites de arma y las presas, en español (ails/en.ts). */
+
+import type { AilKey } from './en';
+
+export const ES_AILS: Readonly<Record<AilKey, string>> = {
+  'ail.bleed': 'Hemorragia',
+  'ail.poison': 'Veneno',
+  'ail.burn': 'Quemadura',
+  'ail.frost': 'Congelación',
+  'ail.delirium': 'Delirio',
+  'ail.on.bleed': 'HEMORRAGIA',
+  'ail.on.poison': 'ENVENENADO',
+  'ail.on.burn': 'EN LLAMAS',
+  'ail.on.frost': 'CONGELADO',
+  'ail.on.delirium': 'DELIRIO',
+  'beast.frail': 'Débil ante {what}.',
+  'beast.hardy': 'Firme ante {what}.',
+  'beast.immune': 'Inmune ante {what}.',
+  'beast.ail.bleed': 'la hemorragia',
+  'beast.ail.poison': 'el veneno',
+  'beast.ail.burn': 'la quemadura',
+  'beast.ail.frost': 'la congelación',
+  'beast.ail.delirium': 'el delirio',
+  'beast.brings': 'Causa: {what}.',
+  'ctl.coat': 'Untar el arma',
+  'ctl.nextCoat': 'Siguiente aceite de arma',
+  'pad.held': '{button} (mantener)',
+  'hud.blade': 'ARMA',
+  'shop.carried.bladeOil': 'Llevas {have} de {most} frascos',
+  'loot.some.bladeOils': 'aceites de arma, sobre todo {oil}',
+  'hold.break': 'Golpea, rueda o cúbrete para soltarte',
+  'guide.title.bladeOils': 'Aceites de arma',
+  'hint.bladeOils': 'Un aceite untado en el arma que empuñas ({coat}) dura un minuto, y cada golpe que acierta lo hunde un poco más: el aceite de sanguijuela, hasta que la herida mana; el de acónito, hasta que la sangre se envenena; el de fósforo, hasta que arde; el de escarcha, hasta que se congela; el del árbol lunar, hasta que la mente cede. {nextCoat} elige el siguiente. Un segundo aceite borra el primero; otra arma conserva el suyo. El Bestiario dice a qué cede pronto cada criatura y qué no la toca nunca.',
+  'guide.title.ails': 'Hemorragia, veneno, fuego, escarcha, delirio',
+  'hint.ails': 'Algunos golpes dejan algo más que una herida. Un signo junto a tu salud se llena con cada uno de ellos y se vacía si pasas un rato sin recibir otro; lleno, el mal se declara. La hemorragia te arranca de golpe un buen trozo. El veneno te consume y el aliento vuelve despacio. La quemadura es breve y feroz: rueda, o métete en el agua, para apagarla. La congelación te vuelve lento, y cada golpe duele más. El delirio se lleva tu cordura. El reactivo corta la hemorragia y diluye el veneno; el láudano despeja el delirio; el fuego y la escarcha se expulsan entre sí.',
+};

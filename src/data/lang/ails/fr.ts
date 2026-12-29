@@ -1,0 +1,36 @@
+/** Les maux, les huiles d’arme et les prises, en français (ails/en.ts). */
+
+import type { AilKey } from './en';
+
+export const FR_AILS: Readonly<Record<AilKey, string>> = {
+  'ail.bleed': 'Hémorragie',
+  'ail.poison': 'Poison',
+  'ail.burn': 'Brûlure',
+  'ail.frost': 'Gelure',
+  'ail.delirium': 'Délire',
+  'ail.on.bleed': 'HÉMORRAGIE',
+  'ail.on.poison': 'EMPOISONNÉ',
+  'ail.on.burn': 'EN FEU',
+  'ail.on.frost': 'GELÉ',
+  'ail.on.delirium': 'DÉLIRE',
+  'beast.frail': 'Vite gagné par {what}.',
+  'beast.hardy': 'Lent à subir {what}.',
+  'beast.immune': 'Jamais atteint par {what}.',
+  'beast.ail.bleed': 'l’hémorragie',
+  'beast.ail.poison': 'l’empoisonnement',
+  'beast.ail.burn': 'la brûlure',
+  'beast.ail.frost': 'la gelure',
+  'beast.ail.delirium': 'l’égarement',
+  'beast.brings': 'Provoque : {what}.',
+  'ctl.coat': 'Huiler l’arme',
+  'ctl.nextCoat': 'Huile d’arme suivante',
+  'pad.held': '{button} (maintenir)',
+  'hud.blade': 'ARME',
+  'shop.carried.bladeOil': '{have} fioles portées sur {most}',
+  'loot.some.bladeOils': 'huiles d’arme, surtout {oil}',
+  'hold.break': 'Frappez, roulez ou parez pour vous dégager',
+  'guide.title.bladeOils': 'Les huiles d’arme',
+  'hint.bladeOils': 'Une huile passée sur l’arme en main ({coat}) y reste une minute, et chaque coup porté la fait pénétrer un peu plus : l’huile de sangsue, jusqu’à ce que la plaie ruisselle ; l’huile d’aconit, jusqu’à ce que le sang soit empoisonné ; l’huile de phosphore, jusqu’à ce que tout s’embrase ; l’huile de givre, jusqu’à ce que tout gèle ; l’huile d’arbre-lune, jusqu’à ce que l’esprit cède. {nextCoat} choisit la suivante. Une seconde huile essuie la première ; une autre arme garde la sienne. Le Bestiaire dit à quoi chaque créature cède vite, et ce qui ne l’atteint jamais.',
+  'guide.title.ails': 'Hémorragie, poison, feu, givre, délire',
+  'hint.ails': 'Certains coups laissent plus qu’une blessure. Un signe à côté de votre santé se remplit à chacun d’eux et se vide si vous n’en recevez plus pendant un moment ; plein, le mal se déclare. L’hémorragie vous arrache un morceau d’un seul coup. Le poison vous ronge, et votre souffle revient lentement. La brûlure est brève et féroce : roulez, ou entrez dans l’eau, pour l’éteindre. La gelure vous ralentit, et chaque coup fait plus mal. Le délire emporte votre raison. Le réactif arrête l’hémorragie et dilue le poison ; le laudanum dissipe le délire ; le feu et le givre se chassent l’un l’autre.',
+};

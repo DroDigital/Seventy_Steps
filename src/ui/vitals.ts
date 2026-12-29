@@ -7,6 +7,7 @@
  * consumables shelf (faceted Reagent crystals & machined brass Revolver chambers).
  */
 
+import { createAilMedals, type AilRow } from './ailSigns';
 import { el, flinch, GOLD } from './hudKit';
 import { pipRow, type Pips } from './gauges';
 import { claspSvg, hpDecaySvg, sanityCracksSvg } from './vitalsArt';
@@ -98,6 +99,12 @@ export interface VitalsCluster {
   readonly gun: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
   /** Flasks of lamp oil: hidden until one is carried. */
   readonly oil: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
+  /** The weapon oil next to hand (2026-12-29): hidden until one is carried. */
+  readonly blade: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
+  /** What is left of the oil on the weapon in hand, a thin line under its row. */
+  readonly coat: { readonly track: HTMLDivElement; readonly fill: HTMLDivElement };
+  /** The afflictions, beside the bars. */
+  readonly ails: AilRow;
   setStates(hpRatio: number, staminaRatio: number, band: Band, bleed: boolean, mending?: boolean): void;
   /** Brightens the Health fill with the heartbeat's swell (0..1). */
   setHeart(swell: number): void;
@@ -108,7 +115,7 @@ export interface VitalsCluster {
 }
 
 /** Builds the stylized occult vitals reliquary inside `parent`. */
-export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, revolverLabel: string, oilLabel: string): VitalsCluster {
+export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, revolverLabel: string, oilLabel: string, bladeLabel: string): VitalsCluster {
   installCss();
   const root = el('', '', parent);
   root.className = 'v-cluster';
@@ -180,6 +187,10 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
   const reagent = pipRow(pipsBox, reagentLabel, 'diamond', '#cbb06e');
   const gun = pipRow(pipsBox, revolverLabel, 'round', '#c4b89e');
   const oil = pipRow(pipsBox, oilLabel, 'drop', '#d59a4a'); // a row of its own (2026-12-23: its words followed the Reagent's doses, and wrapped over the lines about them once there were ten)
+  const blade = pipRow(pipsBox, bladeLabel, 'drop', '#c4b89e');
+  const track = el('position:relative;height:3px;width:112px;margin:2px 0 1px 85px;background:#0b0913;box-shadow:0 0 0 1px #000c,0 0 0 1.5px rgba(168,147,95,.4);display:none', '', pipsBox);
+  const coat = { track, fill: el('height:100%;width:0', '', track) };
+  const ails = createAilMedals(root, 'position:absolute;left:290px;top:9px');
 
   let lastKey = '';
   let lastPulse = '';
@@ -201,6 +212,9 @@ export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, r
     reagent,
     gun,
     oil,
+    blade,
+    coat,
+    ails,
     setStates(hpRatio, stRatio, band, bleed, mending = false) {
       const hpState = hpRatio < 0.32 ? 'critical' : hpRatio < 0.65 ? 'wounded' : 'calm';
       const stState = stRatio < 0.16 ? 'spent' : stRatio < 0.45 ? 'winded' : 'calm';

@@ -9,7 +9,7 @@ import { DEFAULT_KEYS, keyLayout, keyName, rebind, swapOf, type Action, type Key
 import { t } from '../core/i18n';
 import { calibratePadTriggers, padReport } from '../core/pads';
 import type { Key } from '../data/lang';
-import { keyGlyph, padName, type Act } from './glyphs';
+import { keyGlyph, padCap, type Act } from './glyphs';
 import type { Page } from './menuKit';
 import { box, button, el, fades, footer, toggle } from './menuParts';
 
@@ -27,7 +27,7 @@ const PAUSE: Fixed = ['ctl.fixed.pause', 'pause', 'pause'];
 const GROUPS: readonly (readonly [Key, readonly (Action | Fixed)[]])[] = [
   ['tip.head.walk', ['forward', 'back', 'left', 'right', 'dodge', 'mount', LOOK]],
   ['tip.head.strike', [LIGHT, HEAVY, BLOCK, PARRY, 'lock', SWITCH, 'shoot', 'reload']],
-  ['ctl.group.self', ['throw', 'salt', 'heal', 'item', 'interact', 'map', 'journal', PAUSE]],
+  ['ctl.group.self', ['throw', 'salt', 'coat', 'nextCoat', 'heal', 'item', 'interact', 'map', 'journal', PAUSE]],
 ];
 
 export interface Controls {
@@ -53,7 +53,10 @@ export function createControls(save: () => void, swapped: () => boolean, swap: (
   };
   const cap = (row: HTMLElement, what: Act | Key, pad: boolean): void => {
     if (what.includes('.')) return void box(row, 'way', t(what as Key), 'span'); // a way of moving something, not a button
-    box(row, pad ? 'pad' : '', pad ? padName(what as Act) : keyGlyph(what as Act), 'kbd');
+    if (!pad) return void box(row, '', keyGlyph(what as Act), 'kbd');
+    const [button, how] = padCap(what as Act);
+    const k = box(row, 'pad', button, 'kbd');
+    if (how) el(k, 'i', how);
   };
   return {
     cancel: () => {

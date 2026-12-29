@@ -1,0 +1,36 @@
+/** Die Leiden, die Waffenöle und der Griff, auf Deutsch (ails/en.ts). */
+
+import type { AilKey } from './en';
+
+export const DE_AILS: Readonly<Record<AilKey, string>> = {
+  'ail.bleed': 'Blutung',
+  'ail.poison': 'Gift',
+  'ail.burn': 'Brand',
+  'ail.frost': 'Erfrierung',
+  'ail.delirium': 'Delirium',
+  'ail.on.bleed': 'BLUTUNG',
+  'ail.on.poison': 'VERGIFTET',
+  'ail.on.burn': 'IN BRAND',
+  'ail.on.frost': 'ERFROREN',
+  'ail.on.delirium': 'DELIRIUM',
+  'beast.frail': 'Rasch anfällig für {what}.',
+  'beast.hardy': 'Kaum anfällig für {what}.',
+  'beast.immune': 'Unberührt von {what}.',
+  'beast.ail.bleed': 'Blutung',
+  'beast.ail.poison': 'Gift',
+  'beast.ail.burn': 'Brand',
+  'beast.ail.frost': 'Frost',
+  'beast.ail.delirium': 'Delirium',
+  'beast.brings': 'Bringt: {what}.',
+  'ctl.coat': 'Waffe einölen',
+  'ctl.nextCoat': 'Nächstes Waffenöl',
+  'pad.held': '{button} (halten)',
+  'hud.blade': 'WAFFE',
+  'shop.carried.bladeOil': '{have} von {most} Fläschchen getragen',
+  'loot.some.bladeOils': 'Waffenöle, vor allem {oil}',
+  'hold.break': 'Schlagen, rollen oder abwehren, um loszukommen',
+  'guide.title.bladeOils': 'Waffenöle',
+  'hint.bladeOils': 'Ein Öl, das Ihr auf die Waffe in Eurer Hand streicht ({coat}), hält eine Minute, und jeder Hieb, der trifft, treibt es ein wenig tiefer: Blutegelöl, bis die Wunde strömt, Eisenhutöl, bis das Blut vergiftet ist, Phosphoröl, bis es brennt, Reiföl, bis es erfriert, Mondbaumöl, bis der Verstand weicht. {nextCoat} wählt das nächste. Ein zweites Öl wischt das erste ab; eine andere Waffe behält ihr eigenes. Das Bestiarium sagt, wofür ein Geschöpf rasch anfällig ist und was ihm nie etwas anhat.',
+  'guide.title.ails': 'Blutung, Gift, Feuer, Frost, Delirium',
+  'hint.ails': 'Manche Hiebe hinterlassen mehr als eine Wunde. Ein Zeichen neben Eurer Lebenskraft füllt sich mit jedem von ihnen und leert sich wieder, wenn Ihr eine Weile nicht so getroffen werdet; ist es voll, bricht das Leiden aus. Eine Blutung reißt Euch auf einmal ein Stück heraus. Gift zehrt an Euch, und Euer Atem kommt langsam. Brand ist kurz und heftig: Rollt Euch oder steht ins Wasser, um ihn zu löschen. Frost macht Euch langsam, und jeder Hieb trifft härter. Delirium nimmt Euch den Verstand. Reagenz stillt Blutungen und verdünnt Gift; Laudanum vertreibt das Delirium; Feuer und Frost treiben einander aus.',
+};

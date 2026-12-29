@@ -14,7 +14,7 @@ spent was gone until the next sign, box or merchant. Now what is killed may leav
    - *Mercy.* Each kill that leaves nothing adds 3 points to the next one's threshold, 15 at most; anything left takes them away again. It
      only shortens the long dry runs: the chance is never below what the table says.
    - A foe that wears its eldritch body (it does while the mind fails) is likelier by a quarter: the fight was worse.
-2. **What does it leave?** The secondary weights, by whose purse it is (`PURSES`): eight purses of twelve things, each row summing to 100.
+2. **What does it leave?** The secondary weights, by whose purse it is (`PURSES`): eight purses of seventeen things, each row summing to 100.
    A second thing, never the same as the first, comes with it one time in seven from a lesser foe and one in three from a greater.
 
 A pocket that is full never wastes a drop: what cannot be carried (counting what already lies on the ground) is drawn again among the common
@@ -23,7 +23,7 @@ things there is room for, and when there is room for none it is gold. It is neve
 Who leaves nothing: bosses and what stands in a boss's fight, their summons and decoys, phantoms, friends, the console's showcase creatures,
 and whatever died of a trap or a fall, by the rule that already decides Echoes (a bounty, and the investigator's hand in it).
 
-## The twelve things
+## The seventeen things
 
 | Thing | What it is worth |
 |---|---|
@@ -31,6 +31,7 @@ and whatever died of a trap or a fall, by the rule that already decides Echoes (
 | Laudanum | one more draught |
 | Flask of lamp oil | one more to throw |
 | Muriate of copper, verdigris, permanganate of potash | one paper of the salt for the oil |
+| Leech oil, aconite oil, phosphorus oil, refrigerant brine, moon-tree oil | one bottle of a weapon oil (2026-12-29, docs/AFFLICTIONS.md §4), 5 of each at most |
 | Loose cartridges | 2 to 3 from a lesser foe, 3 to 5 from a greater |
 | Strange gold | Echoes, about what the foe itself paid again; half that when it comes only because the pockets were full |
 | Ruby of the black galleys | the same, of the dream's own (The Dream-Quest: the great rubies the turbaned merchants pay in) |
@@ -46,6 +47,12 @@ No Silver Vial (it raises the most he can hold for good: they are placed by hand
 with them) · `sea` (Deep Ones, the beings of Ib: gold, copper and its green rust; few star-stones, which ward them) · `beast` (what was in
 its gut or its den) · `dream` and `galley` (rubies and laudanum) · `learned` (Mi-Go, Yithians, Elder Things, serpent men: salts, leaves, and
 the best odds of a star-stone) · `outside` (shoggoths, polyps, star-spawn: Reagent, gold that was somebody's).
+
+The weapon oils lie where they would (2026-12-29: "integrated into the existing enemy loot table"): each purse gave up a part of its lamp oil,
+rounds, salts and doses for them, none of its rare things, and leans to the one that belongs to who carries it. Men's pockets hold wolfsbane
+and phosphorus out of a druggist's shop; the dead, leeches and the phosphorus that is got out of bones; the sea, leeches and cold brine; the
+dens, the bait of whoever came to lay it; the dream and the galleys, what is pressed from the zoogs' tree; those that know, the brine of
+engines like Dr. Muñoz's. Every purse holds a little of each, so that no oil is out of anyone's reach.
 
 `node tools/foe_loot.mjs` prints each foe's odds for each thing, and what a journey pays.
 

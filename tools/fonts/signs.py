@@ -427,6 +427,51 @@ def leaf():
     return U([sheet.difference(U([*lines, fold, disc(66, 18, 11), box(33, 69, 54, 73.6)])), seal])
 
 
+def drop(x, y, r, tall):
+    """A hanging drop: its round foot at (x, y), its point `tall` over it."""
+    return U([disc(x, y, r), Polygon(curve([(x - r * 0.97, y + r * 0.25), (x - r * 0.62, y + r * 0.95), (x - r * 0.16, y + tall * 0.72), (x, y + tall), (x + r * 0.16, y + tall * 0.72), (x + r * 0.62, y + r * 0.95), (x + r * 0.97, y + r * 0.25)])).buffer(0)]).buffer(r * 0.5).buffer(-r * 0.5)
+
+
+def oiled():
+    """A blade standing on its point, and what it is wet with running down to it in a drop."""
+    blade = poly((60, 100), (73, 88), (70, 28), (53, 4), (47, 20), (47, 92)).difference(brush([(58, 90), (58, 26)], [3, 4.6], smooth=False))
+    return U([blade, drop(24, 22, 17, 52), drop(27, 86, 6, 17)])
+
+
+def bleeding():
+    """A cut laid open, and what runs from it."""
+    cut = brush([(4, 92), (34, 86), (66, 74), (96, 54)], [2, 13, 13, 2])
+    return U([cut, drop(36, 22, 19, 52), drop(72, 26, 10.5, 30)])
+
+
+def poison():
+    """Wolfsbane: the hood of the flower on its bent stalk, and a drop at its lip."""
+    hood = Polygon(curve([(22, 44), (18, 66), (30, 88), (52, 98), (76, 88), (88, 66), (84, 50), (66, 56), (46, 54)], closed=True)).buffer(0)
+    vein = brush([(34, 60), (44, 78), (62, 86)], [2, 4.6, 2])
+    lip = brush([(24, 40), (44, 46), (66, 48), (86, 43)], [2, 5, 5, 2])
+    return U([hood.difference(vein), lip.difference(hood.buffer(3)), drop(40, 12, 12, 29), drop(68, 20, 7.5, 21)])
+
+
+def burning():
+    """A flame, a second tongue of it licking up within."""
+    out = Polygon(curve([(50, 0), (22, 8), (10, 32), (20, 54), (30, 68), (34, 84), (30, 100), (52, 90), (64, 72), (66, 60), (74, 68), (77, 78), (90, 52), (90, 28), (76, 8)], closed=True)).buffer(0)
+    heart = Polygon(curve([(50, 9), (36, 17), (33, 32), (43, 44), (49, 58), (60, 46), (67, 32), (63, 16)], closed=True)).buffer(0)
+    return U([out.difference(heart), Polygon(curve([(50, 13), (43, 20), (44, 30), (51, 40), (57, 30), (57, 20)], closed=True)).buffer(0)])
+
+
+def freezing():
+    """A crystal of frost: six arms, each barbed twice."""
+    arm = U([brush([(50, 50), (50, 101)], [8, 5], smooth=False), brush([(32, 92), (50, 74), (68, 92)], [3, 6.4, 3], smooth=False), brush([(39, 74), (50, 62), (61, 74)], [3, 5.4, 3], smooth=False)])
+    return U([rotate(arm, 60 * i, origin=(50, 50)) for i in range(6)])
+
+
+def delirium():
+    """An eye whose pupil winds in upon itself."""
+    lids = U([brush([(0, 50), (24, 78), (50, 87), (76, 78), (100, 50)], [2, 8, 9, 8, 2]), brush([(0, 50), (24, 22), (50, 13), (76, 22), (100, 50)], [2, 6, 7, 6, 2])])
+    turn = [(50 + (3 + 23 * t) * cos(t * 4.6 * pi + 0.6), 50 + (3 + 23 * t) * sin(t * 4.6 * pi + 0.6)) for t in (i / 46 for i in range(47))]
+    return U([lids, brush(turn, [8, 7.4, 6.4, 5, 2.4], smooth=False)])
+
+
 # character: (mark, advance in units of a hundred, how tall it is drawn as a share of the box, name for src/ui/signs.ts or None)
 SIGNS = {
     0x2190: (lambda: arrow(180), 96, 0.62, None), 0x2191: (lambda: arrow(90), 74, 0.72, None), 0x2192: (lambda: arrow(0), 96, 0.62, None), 0x2193: (lambda: arrow(-90), 74, 0.72, None),
@@ -442,4 +487,5 @@ SIGNS = {
     0xE019: (wheel, 104, 0.96, 'wheel'), 0xE01A: (arch, 104, 0.96, 'gate'), 0xE01B: (glass, 86, 0.94, 'time'), 0xE01C: (key_sign, 104, 0.92, 'key'), 0xE01D: (speaker, 98, 0.86, 'sound'),
     0xE01E: (hand, 108, 0.92, 'hand'), 0xE01F: (tentacle, 92, 0.96, 'tentacle'), 0xE020: (deep, 108, 1, 'deep'), 0xE021: (light, 100, 1, 'light'), 0xE022: (nightmare, 112, 1.04, 'nightmare'), 0xE023: (salts, 104, 0.96, 'salts'),
     0xE024: (coins, 104, 0.94, 'coins'), 0xE025: (ruby, 104, 0.88, 'ruby'), 0xE026: (leaf, 88, 0.94, 'leaf'),
+    0xE027: (oiled, 78, 1, 'oiled'), 0xE028: (bleeding, 100, 0.98, 'bleed'), 0xE029: (poison, 98, 1, 'poison'), 0xE02A: (burning, 92, 1, 'burn'), 0xE02B: (freezing, 104, 1.04, 'frost'), 0xE02C: (delirium, 108, 0.92, 'delirium'),
 }

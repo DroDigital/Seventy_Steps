@@ -6,13 +6,15 @@
  * (`createRng`), so nothing else in the fight is thrown differently because of them. Pure: no Three.js.
  */
 
-import { t } from '../core/i18n';
+import { story, t } from '../core/i18n';
 import type { Entity } from '../core/ecs';
 import { distXZ, yawOf, type V3 } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import { isRare, isSupply, isTreasure, LOOT, LOOT_IDS, LOOT_OF, PURSES, TRINKET, type LootId, type LootRank, type SupplyId } from '../data/foeLoot';
 import { flightOf } from '../data/foeLootTuning';
+import { BLADE_OIL_CARRY, isBladeOil } from '../data/bladeOils';
 import { isSalt, SALT_CARRY } from '../data/salts';
+import { WARES } from '../data/wares';
 import { PLAYER } from '../data/tuning';
 import { hasLineOfSight, resolveCapsule } from '../world/colliders';
 import { inlandWater } from '../world/inlandWater';
@@ -89,6 +91,7 @@ function pocket(g: Game, p: Pilot, id: SupplyId): [held: number, most: number] {
   if (id === 'laudanum') return [p.laudanum, laudanumMax(g)];
   if (id === 'oil') return [p.oil, oilCarry(g)];
   if (id === 'rounds') return [p.rounds, roundsCarry(g)];
+  if (isBladeOil(id)) return [p.bladeOils[id], BLADE_OIL_CARRY];
   return [p.salts[id], SALT_CARRY];
 }
 
@@ -103,7 +106,7 @@ export function heldOf(g: Game, id: LootId, whose?: Entity): [held: number, most
 }
 
 /** What a thing is called: a salt by its crystals until its flame has been seen (salts.ts). */
-export const lootName = (g: Pick<Game, 'overworld'>, id: LootId): string => (isSalt(id) ? saltName(g, id) : t(`loot.${id}`));
+export const lootName = (g: Pick<Game, 'overworld'>, id: LootId): string => (isSalt(id) ? saltName(g, id) : isBladeOil(id) ? story(WARES[id].name) : t(`loot.${id}`));
 
 /** How many more of a supply go into a hand's pocket. */
 function space(g: Game, p: Pilot, id: SupplyId): number {
@@ -235,6 +238,7 @@ function pocketLoot(g: Game, l: Loot, hand: Pilot): number {
   if (isSupply(l.id)) {
     const n = Math.min(l.n, space(g, hand, l.id));
     if (isSalt(l.id)) hand.salts[l.id] += n;
+    else if (isBladeOil(l.id)) hand.bladeOils[l.id] += n;
     else hand[l.id] += n;
     return n;
   }

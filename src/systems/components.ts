@@ -1,6 +1,7 @@
 /** Components, events and the Game state shared by the systems. Pure: no Three.js. */
 
 import type { Ailment } from './afflictions';
+import type { Coat } from './bladeOils';
 import type { Held } from './heldBlows';
 import type { Ecs, Entity } from '../core/ecs';
 import type { EventBus } from '../core/events';
@@ -9,6 +10,7 @@ import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { LootId } from '../data/foeLoot';
 import type { MoveSet } from '../data/moves';
+import type { BladeOilId } from '../data/bladeOils';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
 import type { AssemblyRecipe, Squeeze, Tier } from '../data/schema';
@@ -341,6 +343,9 @@ export interface Pilot {
   salts: Record<SaltId, number>; // papers of the salts that colour it (2026-12-23: salts.ts)...
   salt: SaltId | null; // ...the one that is to go in the next flask (null: plain oil)...
   flask: SaltId | null; // ...and the one in the flask last taken up to throw
+  bladeOils: Record<BladeOilId, number>; // the weapon oils carried (2026-12-29: bladeOils.ts)...
+  bladeOil: BladeOilId | null; // ...the one chosen as next to hand (null: whichever comes first)...
+  coats: Partial<Record<WeaponId, Coat>>; // ...and what is on each blade, and for how long
   ammo: number; // rounds in the revolver's cylinder (round 22)...
   rounds: number; // ...and the spare rounds carried (gun.ts), of lead...
   silver: number; // ...and of silver (2026-12-27)...

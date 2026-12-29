@@ -2,6 +2,7 @@
 
 import type { Key } from './en';
 import { ES_KEEPSAKES } from './keepsakes/es';
+import { ES_AILS } from './ails/es';
 import { ES_COOP } from './coop/es';
 import { ES_LOOT } from './loot/es';
 import { ES_MENUS } from './menus/es';
@@ -526,4 +527,5 @@ export const ES: Readonly<Record<Key, string>> = {
   ...ES_KEEPSAKES, // the keepsakes' words (2026-11-29)
   ...ES_COOP, // local co-op's words (2026-11-30)
   ...ES_LOOT, // what the foes leave (2026-12-28)
+  ...ES_AILS, // the afflictions, the weapon oils and the holds (2026-12-29)
 };

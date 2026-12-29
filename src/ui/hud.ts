@@ -40,9 +40,13 @@ import { createRealmCards } from './realmCards';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
 import { DYING_MS } from './journeys';
-import { BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
+import { blend, BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
 import { createLootFeed } from './lootFeed';
 import { bleeding } from '../systems/sanity';
+import { AIL_COLOUR } from '../data/afflictions';
+import { BLADE_OIL_CARRY, BLADE_OILS, COATING } from '../data/bladeOils';
+import { WARES } from '../data/wares';
+import { coatOn, readyOil } from '../systems/bladeOils';
 import { oilCarry } from '../systems/keepsakes';
 import { saltColour, saltName } from '../systems/salts';
 import { createRun } from './damageTally';
@@ -107,7 +111,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const minimap = createMinimap(g, dim, painter, northUp);
   const steps = createSteps(g); // before the hints: what a save loaded had been told already
   const hints = createHints(g);
-  const vitals = createVitalsCluster(dim, tr('hud.reagent'), tr('hud.revolver'), tr('hud.oil'));
+  const vitals = createVitalsCluster(dim, tr('hud.reagent'), tr('hud.revolver'), tr('hud.oil'), tr('hud.blade'));
   const initH = g.ecs.c.health.get(g.player.id);
   let chipPct = initH ? (100 * initH.hp) / (initH.max || 1) : 100;
   let chipHold = 0;
@@ -148,6 +152,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const me = g.player.id;
   const gains = createRun(GAIN_MS.hold, GAIN_MS.fade);
   let oilAsked = -Infinity;
+  let bladeAsked = -Infinity;
   let counts = ''; // what is carried, as it was last written: a change of it ends the quiet walk's dimness, so it is seen
   let calls = { at: -Infinity, of: new Map<string, SignCall[]>() };
   /** Subtle single-glyph cue when an Elder Sign has pending levels, star-stones, or relics, keeping the interact prompt clean and uncluttered. */
@@ -169,18 +174,32 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     oilAsked = performance.now();
     setStyle(vitals.oil.row, 'display', 'flex');
   };
+  const askBlade = (): void => {
+    bladeAsked = performance.now();
+    setStyle(vitals.blade.row, 'display', 'flex');
+  };
   g.events.on('Refused', (e) => {
     if (e.entity !== me) return;
     calm.poke();
     if (e.want === 'stamina') vitals.refuseBreath();
     else if (e.want === 'reagent') flinch(vitals.reagent.row);
     else if (e.want === 'laudanum') mind.refuse();
+    else if (e.want === 'bladeOil') {
+      askBlade();
+      flinch(vitals.blade.row);
+    }
     else {
       askOil();
       flinch(vitals.oil.row);
     }
   });
   g.events.on('SaltChosen', () => (calm.poke(), askOil())); // (a salt chosen with no flask to put it in is still seen)
+  g.events.on('OilChosen', () => (calm.poke(), askBlade()));
+  g.events.on('Afflicted', (e) => {
+    if (e.entity !== me) return;
+    calm.poke();
+    say(tr(`ail.on.${e.kind}`));
+  });
   g.events.on('DryFire', (e) => e.entity === me && (calm.poke(), flinch(vitals.gun.row)));
   g.events.on('Died', (e) => {
     if (e.entity !== me) return;
@@ -287,6 +306,23 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(vitals.oil.after, salt ? `· ${saltName(g, salt)} ×${g.player.salts[salt]}` : '');
       setStyle(vitals.oil.after, 'color', salt ? saltColour(g, salt) : BONE);
       setStyle(vitals.oil.row, 'display', g.player.oil > 0 || now0 - oilAsked < ASKED_MS ? 'flex' : 'none'); // flasks once any are carried (round 12), or asked for
+      const blade = readyOil(g); // the weapon oil next to hand, in its own colour, and what is left of the one on the weapon (2026-12-29)
+      const coat = coatOn(g);
+      const bladeColour = blade ? AIL_COLOUR[BLADE_OILS[blade]] : BONE;
+      setText(vitals.blade.label, tr('hud.blade'));
+      vitals.blade.tint(blade ? bladeColour : '');
+      vitals.blade.set(blade ? g.player.bladeOils[blade] : 0, BLADE_OIL_CARRY);
+      setText(vitals.blade.after, blade ? `· ${story(WARES[blade].name)}` : '');
+      setStyle(vitals.blade.after, 'color', bladeColour);
+      setStyle(vitals.blade.row, 'display', blade || coat || now0 - bladeAsked < ASKED_MS ? 'flex' : 'none');
+      setStyle(vitals.coat.track, 'display', coat ? 'block' : 'none');
+      if (coat) {
+        const colour = AIL_COLOUR[BLADE_OILS[coat.oil]];
+        setStyle(vitals.coat.fill, 'width', percent(coat.left, COATING.frames));
+        setStyle(vitals.coat.fill, 'background', `linear-gradient(180deg,${blend(colour, '#ffffff', 0.35)},${colour})`);
+        setStyle(vitals.coat.fill, 'opacity', coat.left < COATING.dry && !reducedMotion() ? (0.65 + 0.35 * Math.sin(now0 / 130)).toFixed(2) : '1');
+      }
+      vitals.ails.show(g, me);
       setText(vitals.gun.label, tr('hud.revolver'));
       vitals.gun.call(callsForReload(g) ? glyph('reload').toUpperCase() : '');
       const { silver, silvered } = g.player; // silver in the cylinder: the pips and what is spare are silver too (2026-12-27)
@@ -309,8 +345,8 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setStyle(echoesRow.level.track, 'visibility', share === null ? 'hidden' : 'inherit');
       setStyle(echoesRow.level.fill, 'width', percent(share ?? 0, 1));
       setStyle(echoesRow.level.fill, 'background', ready ? '#9cd8a9' : GOLD);
-      const { reagent, laudanum, oil, ammo, rounds, salts } = g.player;
-      const carried = [reagent, laudanum, oil, salt, ...Object.values(salts), ammo, rounds, silver, silvered, echoes, g.mind.insight].join();
+      const { reagent, laudanum, oil, ammo, rounds, salts, bladeOils } = g.player;
+      const carried = [reagent, laudanum, oil, salt, ...Object.values(salts), blade, ...Object.values(bladeOils), ammo, rounds, silver, silvered, echoes, g.mind.insight].join();
       if (carried !== counts) {
         if (counts) calm.poke();
         counts = carried;

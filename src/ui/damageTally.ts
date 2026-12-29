@@ -53,6 +53,11 @@ export function createTally(g: Game): Tally {
     runs.get(target)!.add(damage, performance.now());
     if (keen) struck.set(target, performance.now());
   });
+  g.events.on('Ailed', ({ entity, by, damage }) => { // what an oil on the investigator's weapon does to them is theirs too (2026-12-29)
+    if (by !== g.player.id || entity === g.player.id) return;
+    if (!runs.has(entity)) runs.set(entity, createRun(HOLD_MS, FADE_MS));
+    runs.get(entity)!.add(damage, performance.now());
+  });
   return {
     total(id, now) {
       const [sum, opacity] = runs.get(id)?.total(now) ?? [0, 0];

@@ -17,6 +17,7 @@ import { heldFrame } from './heldBlows';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
 import { spentShare } from './measure';
+import { readyOil } from './bladeOils';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
@@ -154,6 +155,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
     g.player.oil--; // and a flask of oil (round 12)
     saltFlask(g); // with the salt chosen for it (2026-12-23)
   }
+  if (action === 'coat' && readyOil(g) === null) return refuse('bladeOil'); // (the oil is spent only when the cloth has run the blade: bladeOils.ts)
   if (st && cost) spend(st, cost * spentShare(g), true);
   startMove(a, move);
   if (move === 'reload') g.events.emit('Reloading', { entity: id });

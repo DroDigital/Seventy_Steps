@@ -3,12 +3,14 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import type { AfflictionId } from '../data/afflictions';
+import type { BladeOilId } from '../data/bladeOils';
 import type { LootId } from '../data/foeLoot';
 import type { CloudLook, LaneLook, MarkLook } from '../data/moves';
 import type { Variant } from '../data/registry';
 import type { SaltId } from '../data/salts';
 import type { SampleSetId } from '../data/samples';
 import type { LevelId } from '../data/tuning';
+import type { WeaponId } from '../data/weapons';
 
 export type HitOutcome =
   | 'dodged'
@@ -48,8 +50,11 @@ export interface GameEvents {
   Reloading: { entity: Entity }; // a reload begun: the cylinder swings out (gun.ts; round 22)
   Reloaded: { entity: Entity; loaded: number }; // the revolver's cylinder filled from the spare rounds
   DryFire: { entity: Entity }; // the trigger pulled on an empty cylinder with nothing to load it from
-  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
+  Refused: { entity: Entity; want: 'stamina' | 'reagent' | 'laudanum' | 'oil' | 'salt' | 'bladeOil' }; // 2026-12-23: a button pressed for a move that did not begin, and what was wanting: breath, or a dose or flask (actions.ts), or any salt to choose (salts.ts); an empty gun has DryFire
   SaltChosen: { salt: SaltId | null }; // 2026-12-23: which salt goes in the next flask of oil (null: none)
+  OilChosen: { oil: BladeOilId }; // 2026-12-29: which weapon oil is next to hand (bladeOils.ts)...
+  OilLaid: { entity: Entity; oil: BladeOilId; weapon: WeaponId }; // ...it is on the blade...
+  OilSpent: { oil: BladeOilId }; // ...and has worn off the weapon in hand
   Died: { entity: Entity; killer: Entity | null; at: V3 };
   Afflicted: { entity: Entity; by: Entity; kind: AfflictionId }; // 2026-12-29: one of the five has taken hold (afflictions.ts)...
   Ailed: { entity: Entity; by: Entity; kind: AfflictionId; damage: number }; // ...a hurt of it, which is no blow...

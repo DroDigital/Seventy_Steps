@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_KEYS, keyLayout, rebind } from '../src/core/bindings';
 import { useDevice } from '../src/core/device';
-import { BUTTONS, PAD } from '../src/core/input';
+import { BUTTONS, PAD, PAD_HELD } from '../src/core/input';
 import type { PadFamily } from '../src/core/padFamily';
 import { LANGS } from '../src/data/lang';
 import { fillPad, glyph, padName } from '../src/ui/glyphs';
@@ -30,7 +30,8 @@ describe('the button named is the button read', () => {
 
   it.each(Object.keys(PRINTED) as PadFamily[])('on a pad of the %s kind, for every act', (family) => {
     const named = Object.fromEntries(BUTTONS.map((b) => [b, padName(b, family)]));
-    expect(named).toEqual(Object.fromEntries(BUTTONS.map((b) => [b, PRINTED[family][PAD[b]]])));
+    const held = PAD_HELD.map(([act]) => act); // (2026-12-28: two acts are another's button kept down, and the name says so)
+    expect(named).toEqual(Object.fromEntries(BUTTONS.map((b) => [b, PRINTED[family][PAD[b]] + (held.includes(b) ? ' (hold)' : '')])));
     expect([padName('map', family), padName('pause', family), padName('back', family)]).toEqual([8, 9, 1].map((i) => PRINTED[family][i]));
   });
 

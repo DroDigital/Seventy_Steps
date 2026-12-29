@@ -11,6 +11,7 @@ import { WEAPONS } from '../data/weapons';
 import type { Game } from '../systems/components';
 import { canRaise } from '../systems/coopLife';
 import { aimPoint } from '../systems/lockOn';
+import { createAilMedals } from './ailSigns';
 import { gauge, pipRow } from './gauges';
 import { glyph } from './glyphs';
 import { BLOOD, BONE, el, flinch, GOLD, LEAF, percent, SERIF, setStyle, setText } from './hudKit';
@@ -31,6 +32,7 @@ export function createCoopHud(g: Game): CoopHud {
   el(`color:${GOLD};font-size:12px;letter-spacing:3px`, t('coop.tag'), head);
   const weapon = el('opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '', head);
   const state = el('margin-left:auto;color:#d2674f', '', head);
+  const ails = createAilMedals(box, 'position:absolute;right:0;bottom:100%;margin-bottom:5px;justify-content:flex-end'); // what bleeds, burns or sickens them, over their bars (2026-12-29)
   const hp = gauge(box, BLOOD, 7);
   const st = gauge(box, LEAF, 4);
   const reagent = pipRow(box, t('hud.reagent'), 'diamond', '#8a8678');
@@ -65,6 +67,7 @@ export function createCoopHud(g: Game): CoopHud {
       setStyle(state, 'color', c.aboard ? BONE : '#d2674f');
       if (h) setStyle(hp, 'width', percent(c.away > 0 ? 0 : h.hp, h.max));
       if (s) setStyle(st, 'width', percent(s.value, s.max));
+      ails.show(g, id);
       reagent.set(c.seat.reagent, c.seat.reagentMax);
       gun.set(c.seat.ammo, GUN.chamber);
       setText(gun.after, `· ${c.seat.rounds}`);

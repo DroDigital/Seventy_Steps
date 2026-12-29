@@ -16,6 +16,7 @@ import { FOE_BARS } from '../data/tuning';
 import { isAbsent, isConcealed, isUnseen, type Game } from '../systems/components';
 import { hasLineOfSight } from '../world/colliders';
 import { BLOOD, BONE, el, percent, SEA, setStyle, setText } from './hudKit';
+import { createAilMarks, type AilRow } from './ailSigns';
 import { createTally, markKeen } from './damageTally';
 import { layoutPlates, plateWidth, type PlateIn } from './plateLayout';
 import { uiScale } from './uiScale';
@@ -30,6 +31,7 @@ interface Slot {
   sum: HTMLDivElement;
   chip: HTMLDivElement;
   fill: HTMLDivElement;
+  ails: AilRow;
 }
 
 export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
@@ -40,7 +42,8 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
     const chip = el('position:absolute;left:0;top:0;height:100%;background:rgba(226,184,158,.48)', '', frame);
     const fill = el(`position:relative;height:100%;background:linear-gradient(180deg,#d15748,${BLOOD})`, '', frame);
     const sum = el(`position:absolute;left:100%;bottom:-2px;margin-left:5px;font-size:12px;letter-spacing:.3px;color:${BONE};white-space:nowrap;transform-origin:0 100%`, '', root);
-    return { root, name, sum, chip, fill };
+    const ails = createAilMarks(root, 'position:absolute;left:0;right:0;top:100%;margin-top:3px'); // what bleeds, burns or sickens it (2026-12-29)
+    return { root, name, sum, chip, fill, ails };
   });
   const v = new Vector3();
   const eye = new Vector3();
@@ -105,6 +108,7 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
         setText(s.sum, sum);
         setStyle(s.sum, 'opacity', shown.toFixed(2));
         markKeen(s.sum, tally.keen(at.id, now), BONE);
+        s.ails.show(g, at.id);
         setStyle(s.root, 'left', `${at.x}px`);
         setStyle(s.root, 'top', `${at.y}px`);
         setStyle(s.root, 'display', 'block');

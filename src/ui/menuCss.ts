@@ -418,6 +418,8 @@ const SETTINGS = `
 [data-menu] .bind.fixed{color:${DIM}}
 [data-menu] .bind kbd{justify-self:center;font-size:13px;min-width:30px;height:25px}
 [data-menu] .bind.fixed kbd{opacity:.72}
+[data-menu] .bind kbd.pad:has(i){flex-direction:column;height:auto;padding:4px 9px 5px;line-height:1.1}
+[data-menu] .bind kbd.pad i{font-style:normal;font-size:13px;font-weight:400;opacity:.85}
 [data-menu] .bind .way{justify-self:center;max-width:104px;text-align:center;font-size:13px;line-height:1.18;color:${DIM}}
 [data-menu] .bind.waits{color:${BRIGHT}}
 [data-menu] .bind.waits kbd:not(.pad){color:#0b0a10;background:${LILAC};box-shadow:0 0 18px ${ACCENT};animation:menu-breathe 1.4s ease-in-out infinite}

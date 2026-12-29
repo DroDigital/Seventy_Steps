@@ -10,6 +10,7 @@
  */
 
 import { brittle, load } from './afflictions';
+import { oilOn } from './bladeOils';
 import { kindWeight } from './affinity';
 import type { Entity } from '../core/ecs';
 import { segSegDist2, wrapAngle, yawOf, type V3 } from '../core/geom';
@@ -282,7 +283,8 @@ export function meleeSystem(g: Game): void {
       const sharp = asSeat(g, id, () => edge(g, id));
       const keen = keenBlow(g, id, t); // a critical strike, by the weapon's own chance
       const kinds = asSeat(g, id, () => (isPilot(g, id) ? kindsOf(g.player.weapon, a.moves[a.move ?? '']) : undefined));
-      const outcome = strike(g, id, t, { ...hit, ...(kinds && { kinds }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });
+      const oil = asSeat(g, id, () => (isPilot(g, id) ? oilOn(g, a.moves[a.move ?? ''], keen > 1) : undefined)); // (and what is on the blade)
+      const outcome = strike(g, id, t, { ...hit, ...(kinds && { kinds }), ...(oil && { carries: oil }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });
       if (hit.push && outcome !== 'dodged' && outcome !== 'parried') shove(g, t, tr.pos, hit.push);
       if (a.move === 'parried') break; // recoiled off a parry
     }

@@ -266,6 +266,7 @@ export const CAMERA = {
 
 export const INPUT = {
   deadzone: 0.2, // gamepad sticks
+  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
   mouseSensitivity: 0.0025, // rad per pixel
   lockGuardMoves: 3, // nonzero reports after a lock change, however long the mouse lay still
   lockWarpPixels: 96, // a single jump of this size during those first reports is a probable cursor recenter
