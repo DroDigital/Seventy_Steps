@@ -58,9 +58,9 @@ export function cried(g: Pick<Game, 'mind' | 'frame'>, move: string | null | und
   g.mind.cries.set(move, { at: g.frame, amount: more + amount });
 }
 
-/** The blow that has taken the most of the mind lately. */
+/** The blow that has taken the most of the mind lately, if it was enough to have to do with its breaking. */
 export function worstCry(g: Pick<Game, 'mind' | 'frame'>): string | undefined {
-  const lately = [...g.mind.cries].filter(([, t]) => g.frame - t.at <= SANITY.cries * SIM.hz);
+  const lately = [...g.mind.cries].filter(([, t]) => g.frame - t.at <= SANITY.cries * SIM.hz && t.amount >= SANITY.cryLeast);
   return lately.sort((a, b) => b[1].amount - a[1].amount)[0]?.[0];
 }
 

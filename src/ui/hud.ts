@@ -51,6 +51,7 @@ import { HEART } from '../render/feel';
 import type { MapPainter } from './mapPainter';
 import { reducedMotion } from './menuFx';
 import { menuOpen } from './menuKit';
+import { bySentence } from './menuParts';
 import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
 import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
@@ -118,14 +119,20 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   el(`position:absolute;inset:1px;border:1.5px solid ${BONE};transform:rotate(45deg);box-shadow:0 0 0 1px #000e,inset 0 0 0 1px #000b,0 0 7px #000d`, '', reticle);
   el(`position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:${PAPER};box-shadow:0 0 0 1px #000e`, '', reticle);
   const { notice, noticeText, prompt, promptKey, promptMain, promptCall } = createHudRibbons(root, HUD_KEYCAP_CSS);
-  const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
+  const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;text-wrap:balance;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
   document.body.append(root);
 
   let mountTip = '';
   let mountTipUntil = 0;
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
-  const board = createNoticeBoard((text) => (noticeText.textContent = fill(text, true))); // a notice may name a button: {pause}
+  noticeText.style.setProperty('text-wrap', 'balance'); // (2026-12-29: a border's warning left its last word alone on a second row)
+  const board = createNoticeBoard((text) => {
+    const words = fill(text, true); // a notice may name a button: {pause}
+    noticeText.textContent = words;
+    bySentence(noticeText);
+    return words;
+  });
   const clock = createNoticeClock(performance.now());
   const aside = createAside();
   const say = (text: string, must = false): void => {
@@ -229,7 +236,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const mutter = (name: string, text: string): void => {
     const band = el(`display:inline;${CAPTION_BAND}`); // (the band, where asked for, follows each wrapped line)
     heard.replaceChildren(band);
-    band.append(el('display:inline;font-style:normal;font-size:.8em;letter-spacing:3px;color:#b9a577;margin-right:10px', name.toUpperCase()), text);
+    band.append(el('display:inline;font-style:normal;font-size:.8em;letter-spacing:3px;color:#dcc691;margin-right:10px', name.toUpperCase()), text);
     heardAt = performance.now();
   };
   g.events.on('Overheard', (e) => mutter(story(e.name), tr('hud.quoted', { text: story(e.text) })));

@@ -83,6 +83,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
   const chapter = part ? `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id)}` : t('journal.story');
   if (underway(g)) resources(p, [{ label: t('journal.tab.quests'), value: underway(g), hot: true, mark: 'quill' }]);
   const { split, list } = columns(p);
+  split.style.setProperty('--widest', '168px'); // (its picture lower than on other pages: under the note stand the steps, and the open one, the last, was cut off below)
   list.classList.add('emblems');
   let first: InspectSpec | undefined; // the leaf the page opens on: what is followed, else the topmost
   const put = (row: HTMLElement, spec: InspectSpec, held = false): void => (tagInspect(row, spec), void (first = held ? spec : first ?? spec));

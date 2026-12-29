@@ -30,7 +30,7 @@ const STATES = {
   critical: { scene: 'sign', hold: { hp: 0.16, st: 0.08, san: 38, reagent: 2, ammo: 0, laudanum: 2, echoes: 90 } },
   pad: { scene: 'sign', pad: true, hold: { hp: 0.16, st: 0.5, san: 38, reagent: 10, reagentMax: 10, ammo: 0, rounds: 24, oil: 5 } },
   unmoored: { scene: 'sign', hold: { hp: 0.8, st: 0.7, san: 12, laudanum: 0 } },
-  rich: { scene: 'sign', hold: { hp: 1, st: 0.9, san: 88, reagent: 10, reagentMax: 10, oil: 5, rounds: 24, echoes: 128450, insight: 27, laudanum: 5 } },
+  rich: { scene: 'sign', hold: { hp: 1, st: 0.9, san: 88, reagent: 10, reagentMax: 10, oil: 5, rounds: 24, echoes: 128450, insight: 27, laudanum: 4 } },
   notice: { scene: 'sign', hold: { hp: 0.9, st: 1, san: 90 }, say: 'The door is sealed. Something on the other side has been waiting for you to try it.', wait: 700 },
   hurt: { scene: 'sign', hold: { hp: 0.9, st: 1, san: 90 }, blow: 34, wait: 260 },
   gain: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, echoes: 212 }, events: [['Echoes', { change: 'earned', amount: 48, total: 212, on: 'foe' }], ['Echoes', { change: 'earned', amount: 64, total: 212, on: 'foe' }]], wait: 200 },
@@ -41,6 +41,9 @@ const STATES = {
   loot: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 3, rounds: 15, echoes: 1240, insight: 6 }, events: [['LootRefused', { item: 'oil' }], ['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'rounds', n: 3, worth: 0 }], ['Looted', { item: 'gold', n: 1, worth: 60 }], ['Echoes', { change: 'earned', amount: 60, total: 1240, on: 'foe' }], ['Looted', { item: 'leaf', n: 1, worth: 0 }]], wait: 500 },
   lootSalts: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper', echoes: 1240, insight: 6 }, events: [['Looted', { item: 'copper', n: 1, worth: 0 }], ['Looted', { item: 'verdigris', n: 1, worth: 0 }], ['Looted', { item: 'ruby', n: 1, worth: 180 }], ['Looted', { item: 'laudanum', n: 1, worth: 0 }], ['Looted', { item: 'star_stone', n: 1, worth: 0 }], ['Notice', { text: 'A STAR-STONE' }]], wait: 500 },
   coopLoot: { scene: 'sign', joined: true, hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 4, echoes: 1240, insight: 6 }, events: [['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'reagent', n: 1, worth: 0, into: 'companion' }], ['Looted', { item: 'rounds', n: 3, worth: 0, into: 'companion' }], ['Looted', { item: 'gold', n: 1, worth: 120 }], ['LootRefused', { item: 'oil' }]], wait: 500 },
+  // the companion struck down beside them, and the investigator dead after it: UNMADE alone on the screen (last of all, or what follows is seen under the dark)
+  coopDown: { scene: 'sign', joined: true, hold: { hp: 0.7, st: 1, san: 90, bleeds: 29 }, wait: 300 },
+  coopUnmade: { scene: 'sign', joined: true, hold: { hp: 0.7, st: 1, san: 90, bleeds: 28 }, events: [['Died', { killer: null, at: { x: 0, y: 0, z: 0 } }]], wait: 1100 },
   // what they follow ends in a horror past them, and what is nearer their strength stands under it: someone behind a lit door, or a favour begun; and the longest notice of a deep land's border
   nearer: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, wait: 600 },
   favour: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4, cold_room: 1 }, wait: 600 },
@@ -49,7 +52,7 @@ const STATES = {
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
 /** What is carried where a state does not say (or a state would show the last one's). */
-const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
+const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 2, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
 const names = asked.length ? asked : Object.keys(STATES);
 
 const { browser, page } = await openGame(base, pageOptions(args));
@@ -69,6 +72,7 @@ await page.evaluate(() => {
     for (const k of ['reagent', 'reagentMax', 'ammo', 'laudanum', 'oil', 'salts', 'salt', 'rounds', 'echoes']) if (h[k] !== undefined) g.player[k] = h[k];
     for (const id of h.known ?? []) g.overworld.told.add(`salt:${id}`);
     if (h.insight !== undefined) g.mind.insight = h.insight;
+    if (h.bleeds && g.coop) g.coop.downed = h.bleeds * 60; // (seconds it has left)
     for (const k of ['gaze', 'petrify']) if (h[k] !== undefined) g.reality[k] = h[k];
   }, 16);
 });

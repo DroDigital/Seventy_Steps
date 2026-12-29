@@ -180,9 +180,9 @@ export function createVeil(): Veil {
   let shownAt = -1; // when full cover was first drawn (for the glyph's fade and the promise)
   let running = false;
   let settle: (() => void) | null = null;
-  let [made, shownMade, lastAt] = [-1, 0, 0];
+  let [made, shownMade, lastAt] = [-1, 0, 0]; // the making's share (-1: no line), as drawn, and the last frame's time
   let wordsShown = 0; // how far the words and the sign show (0..1)
-  let rim = 0; // the fringe's widening as the dark draws back (0..1) // the making's share (-1: no line), as drawn, and the last frame's time
+  let rim = 0; // the fringe's widening as the dark draws back (0..1)
   let light: Light | null = null; // a gate's journey: the dark wells up from the middle behind a ring of this light
 
   /** The line beneath the name: a dim purple track, lit bone from the middle outwards in a purple glow, its tips glinting. */

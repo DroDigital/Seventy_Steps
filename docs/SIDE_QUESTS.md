@@ -407,7 +407,8 @@ door, who "know where the lesser things live".
    `tests/shutIns.test.ts` holds the two together and shows what it found where they differ.
 3. **What they say.** An entry in `data/speechShutIns.ts` (or `speechShutInsFar.ts` past Providence): `ask`, `wait`, `back`, `done`,
    and `already` if there is a horror that may be down before anyone knocks (it takes the place of `ask`, so it must stand alone);
-   `after` and `backSlain` where they are wanted. No line
+   `after` and `backSlain` where they are wanted, and `still`: how many lines of `back` hold when the horror fell while the favour was
+   under way (the rest send one against it). No line
    may name a point of the compass: a recorded line cannot be turned with the map. Two lines to mutter in `data/overheard.ts`.
 4. **The quest.** In `data/questsShutIns.ts`, by `favour(title, next, done, reward, knock, ..., back, slay)`. Point the link before
    it at it (`next`), and have the one before send people on in `done`. The first note says whose door it is and how to know it.

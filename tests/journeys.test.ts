@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyInput } from '../src/core/input';
+import { candlesOf } from '../src/systems/candles';
 import { gatePlace, signPlace, travel } from '../src/systems/checkpoints';
 import { WORLD } from '../src/data/tuning';
 import { createWorldGame, stepGame } from '../src/systems/game';
@@ -189,6 +190,36 @@ describe('journeys (ui/journeys.ts)', () => {
     expect(j.before(press('light'))).toBeNull();
     j.update(4); // the ground they wake on is not whole yet: it waits for that as ever
     expect(asked.at(-1)).not.toBe('lift');
+    j.update(0);
+    expect(asked.at(-1)).toBe('lift');
+  });
+
+  it('a fall whose line is read on the page that asks where to rise holds no longer for a journey broken off before it', async () => {
+    const kept = new Map<string, string>(); // (where the epigraphs already said are kept: without it none is)
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+    const g = createWorldGame();
+    const { veil, asked, covers } = fakeVeil();
+    const j = createJourneys(g, veil);
+    const gate = gatePlace('hub_australia')!;
+    g.events.emit('GateEntering', { gate: gate.id, x: gate.x, z: gate.z, frames: 60 }); // a walk into a gate, whose realm's epigraph takes seconds to read, broken off by a fight
+    j.update(0);
+    expect(asked).toEqual([expect.stringMatching(/^cover .+ · \S/), 'lift']);
+    vi.unstubAllGlobals();
+    const candle = candlesOf()[0];
+    g.overworld!.candles.add(candle.id);
+    goTo(g, candle.x, candle.z);
+    g.player.ask = true;
+    g.events.emit('Died', { entity: g.player.id, killer: null, at: pos(g) });
+    at(DYING_MS + 100);
+    j.update(0);
+    expect(asked.at(-1)).toBe('cover '); // the page stands on the dark, and nothing is written on it
+    await covers();
+    g.events.emit('Respawned', { entity: g.player.id });
+    j.before(emptyInput());
+    const dark = DYING_MS + 2000;
+    at(dark);
+    j.update(0);
+    at(dark + 1000);
     j.update(0);
     expect(asked.at(-1)).toBe('lift');
   });

@@ -1,7 +1,8 @@
 /**
  * The companion on the screen (2026-11-30, local co-op): its vitals at the lower right (health, stamina, the weapon in its hand, its Reagent
  * and its revolver), a small "II" over its head (at the screen's edge, pointing, when it is out of the picture), and, struck down, how long
- * it has, with the host's prompt to kneel and raise it and the kneeling's progress. Hidden while no companion is called.
+ * it has, with the host's prompt to kneel and raise it and the kneeling's progress. Hidden while no companion is called, and faded once the
+ * investigator is dead: UNMADE stands alone on the screen, as it does over their own bars (hud.ts).
  */
 
 import { Vector3, type Camera } from 'three';
@@ -11,6 +12,7 @@ import { WEAPONS } from '../data/weapons';
 import type { Game } from '../systems/components';
 import { canRaise } from '../systems/coopLife';
 import { aimPoint } from '../systems/lockOn';
+import { hostId } from '../systems/seats';
 import { gauge, pipRow } from './gauges';
 import { glyph } from './glyphs';
 import { BLOOD, BONE, el, flinch, GOLD, LEAF, percent, SERIF, setStyle, setText } from './hudKit';
@@ -25,12 +27,12 @@ export interface CoopHud {
 }
 
 export function createCoopHud(g: Game): CoopHud {
-  const root = el(`${PICTURE_LAYER};pointer-events:none;font:13px/1.4 ${SERIF};color:${BONE};text-shadow:0 0 3px #000,0 1px 2px #000c;z-index:1;display:none`);
+  const root = el(`${PICTURE_LAYER};pointer-events:none;font:13px/1.4 ${SERIF};color:${BONE};text-shadow:0 0 3px #000,0 1px 2px #000c;z-index:1;display:none;transition:opacity .22s`);
   const box = el('position:absolute;right:18px;bottom:74px;width:188px;transition:opacity .3s', '', root); // (at the lower right, over the counters: the lower left is the first steps' card)
   const head = el('display:flex;gap:8px;align-items:baseline;font-size:10px;letter-spacing:2px', '', box);
   el(`color:${GOLD};font-size:12px;letter-spacing:3px`, t('coop.tag'), head);
   const weapon = el('opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '', head);
-  const state = el('margin-left:auto;color:#d2674f', '', head);
+  const state = el('flex:none;margin-left:auto;white-space:nowrap;color:#d2674f', '', head); // (the weapon's name gives way to it: how long one bleeds stood on two rows)
   const hp = gauge(box, BLOOD, 7);
   const st = gauge(box, LEAF, 4);
   const reagent = pipRow(box, t('hud.reagent'), 'diamond', '#8a8678');
@@ -49,6 +51,9 @@ export function createCoopHud(g: Game): CoopHud {
   const theirs = (id: number): boolean => id === g.coop?.seat.id;
   g.events.on('Refused', (e) => theirs(e.entity) && (e.want === 'stamina' ? flinch(st.parentElement!) : e.want === 'reagent' && flinch(reagent.row))); // as the host's do (ui/hud.ts)
   g.events.on('DryFire', (e) => theirs(e.entity) && flinch(gun.row));
+  let unmade = false; // from the investigator's death until they rise
+  for (const event of ['Died', 'Fell'] as const) g.events.on(event, (e) => void (e.entity === hostId(g) && (unmade = true)));
+  g.events.on('Respawned', () => void (unmade = false));
 
   return {
     update(camera, canvas, hidden) {
@@ -56,7 +61,7 @@ export function createCoopHud(g: Game): CoopHud {
       setStyle(root, 'display', c && !hidden ? 'block' : 'none');
       if (!c || hidden) return;
       const open = menuOpen();
-      setStyle(root, 'opacity', open ? '0' : '1');
+      setStyle(root, 'opacity', open || unmade ? '0' : '1');
       const id = c.seat.id;
       const h = g.ecs.c.health.get(id);
       const s = g.ecs.c.stamina.get(id);
