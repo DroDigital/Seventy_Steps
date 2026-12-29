@@ -102,5 +102,12 @@
   "description": "An American man of about twenty-eight, a farmer's son and an old soldier, from the Dutch families of the Hudson valley, in 1762: careful, slightly formal English learned in the ranks, with a faint old Dutch colour in the consonants. A light, level baritone, dry, on guard. Stern and courteous, sparing of words, with a very dry humour he does not point out. When he is moved the voice gets quieter and stiffer. Every word clear. Perfect audio quality, a close and dry studio recording.",
   "seed": 1762,
   "preview": 2
+ },
+ "tall_man": {
+  "voice": "AldAd9W5knnDuq7rgmKq",
+  "model": "eleven_ttv_v4",
+  "description": "A gentleman of about fifty who has travelled everywhere and is at home in all of it. A clear, light, supple baritone, dry and gentle like good paper, with a family doctor's quiet manner at a bedside late at night. Perfect, careful English that he learnt long ago as one of many languages, with a very slight foreign colour in the vowels that belongs to no country one can name. He is attentive, patient and sincerely kind, and he sounds interested in the smallest thing one tells him. Conversational and close, a normal speaking voice, steady pace, no pauses for effect; he lets each sentence go as soon as it is said. Warm without sweetness, exact without coldness. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1927,
+  "preview": 3
  }
 }

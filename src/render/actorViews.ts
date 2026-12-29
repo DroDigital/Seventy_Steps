@@ -44,7 +44,10 @@ import { applyGaitLife, newGaitLife, stepGaitLife, type GaitLife } from './gaitL
 import { groundAbout, placeAt, pointOfPlace } from './actorPlace';
 import { bodyReady } from './figureModels';
 import { bodyOf } from './npcFigures';
+import { kindle } from './looseFires';
 import { personAct, type PersonAct, type Struck } from './personActs';
+import { thingsReady } from './personThings';
+import { lay } from './struckHeard';
 import { FX_PREFIX } from './fightViews';
 import { SHRINE_MODEL } from './signViews';
 import { box } from './meshKit';
@@ -202,7 +205,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   /** Whether somebody is near enough to be built and their body is here (sent for, long before they can be seen, if it is not). */
   function personNear(id: Entity, who: string): boolean {
     const d = id === nearest ? 0 : metresTo(id);
-    return d < PEOPLE_VIEW.asked && bodyReady(bodyOf(who, stoodAt(g, who)?.n)) && d < PEOPLE_VIEW.built;
+    const here = d < PEOPLE_VIEW.asked && bodyReady(bodyOf(who, stoodAt(g, who)?.n));
+    return d < PEOPLE_VIEW.asked && thingsReady(who) && here && d < PEOPLE_VIEW.built; // (and what they work with)
   }
 
   findNearest();
@@ -215,6 +219,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   function letGo(id: Entity, v: View): void {
     scene.remove(v.figure.root);
     v.uncast?.();
+    if (v.own?.lamp) kindle(v, null);
     dispose(v.figure);
     views.delete(id);
   }
@@ -277,7 +282,12 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       foe: foe ? at.world(foe.x, g.world.ground(foe.x, foe.z) + 0.5, foe.z) : null,
       at: at.place, ground: groundAbout(g, f.root),
     });
-    if (v.own!.struck) struck.push(...v.own!.struck);
+    if (v.own!.struck?.length) {
+      struck.push(...v.own!.struck);
+      lay(v.own!.struck);
+    }
+    const lamp = v.own!.lamp;
+    if (lamp) kindle(v, { x: lamp.at.x, y: lamp.at.y, z: lamp.at.z, kind: 'lamp', flame: 0, power: lamp.power });
   }
 
   function draw(id: Entity, v: View, alpha: number, time: number): void {
@@ -340,7 +350,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (person) { // sitting down to it, standing up from it, as they take it up and put it down (round 39)
       const doing = actOf(g, id);
       if (doing) v.act = doing;
-      const at = doing || (v.own && !waryOf(g, id)) ? 1 : 0;
+      const at = doing || (v.own && !waryOf(g, id) && g.care?.e !== id) ? 1 : 0; // (nor is one who is on the way in somebody's care at what they do at home)
       v.actK = v.actK < 0 ? at : v.actK + (at - v.actK) * Math.min(1, dt * 2.2); // (whoever comes into view is at it already: nobody gets up out of nothing to begin)
       if (!doing && v.actK < 0.004) [v.actK, v.act] = [0, null];
       if (v.act && v.actK > 0) act = { kind: v.act, k: v.actK };

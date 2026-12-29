@@ -7,6 +7,7 @@
  * is with the others in the investigator's care: careFolk/zadok.ts. Data only.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, keptKey, replyKey, stoodKey } from '../outsideKeys';
 import { ask, at, during } from '../topics';
 import { ASK_HORROR, ASK_LIKE_THIS, ASK_SKY } from './common';
@@ -46,7 +47,7 @@ export const ZADOK: Asks = {
       replies: [
         { id: 'watch', say: 'Not tonight. Sleep. I will watch.', cares: 'zadok', then: WATCH },
         {
-          id: 'come_away', say: 'Not here. Drink this, and come away from the water.', costs: { laudanum: 1 }, // (it buys him the one night)
+          id: 'come_away', good: GOOD.silence, say: 'Not here. Drink this, and come away from the water.', costs: { laudanum: 1 }, // (it buys him the one night)
           then: [
             '[astonished] The WHOLE of it?',
             "[gruffly] All right. I'll set at the fire station till the tide's out. They got a door there that shets.",

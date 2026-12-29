@@ -22,6 +22,8 @@ It is the body the game has for a scholar (`yithian_archivist`). It must be know
 | the captives “appeared to be under some kind of restraint” [sot], and had “a diversity of gestures and habits” [sot] | no gold, no head-cloth, no eye-paint, no mask. Only the posture is Egypt's: that of a scribe, broad, still, bent, everything he needs in reach of his right hand |
 | “clever machines would be made, on which the alien speech could be played as on a musical instrument” [sot] | to the left of the page a frame of glass tubes and thin rods, no higher than an arm is long |
 
+**His desk is his own, not the lectern of the place:** he stands in the middle of the floor (`[1.6, 0]`), and it is a plain high table of rustless metal, as high as a man's breast, its top a metre and a half before the middle of his cone. It goes with his act.
+
 At the right of the page a scribe's palette, long and narrow, with two wells: black, and red.
 
 **One would draw:** a mountain doing sums.

@@ -45,6 +45,8 @@ export interface Comer {
   turned: number; // steps he is still after whoever struck him
   spot?: XZ; // where he stands and waits
   after: number; // steps until he goes, each behind the other
+  set?: number; // steps in which he turns to them, before he bends
+  held?: { at: XZ; steps: number }; // where he has got no farther, and for how long
 }
 
 interface Company {
@@ -55,6 +57,7 @@ interface Company {
   face: number; // ...and how he is turned there
   near: XZ | null; // where they lie: what those who stand by look at, and keep off
   back: readonly XZ[]; // the way home over the planks
+  astray?: (at: V3) => XZ[] | null; // the way back on to it for one who has been knocked off it
 }
 
 const companies = new WeakMap<Game, Company>();
@@ -203,9 +206,19 @@ export function careMind(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr:
   const company = companies.get(g);
   const x = company?.comers.get(id);
   if (!company || !x) return false;
-  if (x.does === 'fights') return careInDanger(g) || br.state === 'engage' ? false : true;
+  if (x.does === 'fights') {
+    const round = g.frame % 20 === 0 && standingPilots(g).every((p) => distXZ(g.ecs.c.transform.get(p)!.pos, tr.pos) > CARE_FOES.fetch) ? company.astray?.(tr.pos) : null;
+    if (!round) return careInDanger(g) || br.state === 'engage' ? false : true;
+    calm(br);
+    turnTo(x, 'comes');
+    x.way = [...round];
+  }
   if (g.cutscene || a.frozen || (a.move !== null && a.move !== CARE_FOES.takes.move && a.move !== CARE_FOES.hauls.move && a.move !== CARE_FOES.heaves.move && a.move !== CARE_FOES.hat.move)) return true; // (struck: he reels first)
   x.at++;
+  if (x.at % 20 === 0 && x.way.length < 3 && x.does !== 'hauls' && x.does !== 'takes') { // (he has been knocked off the planks, and walks round and up again)
+    const round = company.astray?.(tr.pos);
+    if (round) x.way = [...round, ...(x.does === 'goes' ? [{ ...x.home }] : [])];
+  }
   if (g.care?.wanter !== id && x.does !== 'hauls' && br.state !== 'idle') calm(br); // (the others of his kind call to him in vain)
   if (x.does === 'hat') {
     if (x.at <= x.after) return true;
@@ -225,6 +238,7 @@ export function careMind(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr:
     return true;
   }
   if (x.way.length) { // on his way from the town
+    getsOn(g, x, tr);
     if (walksTo(g, x, m, tr, x.way[0]!, speedOf(x), 0.5)) x.way.shift();
     return true;
   }
@@ -262,14 +276,30 @@ export function careMind(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr:
     m.face = company.face;
     return true;
   }
-  if (!walksTo(g, x, m, tr, at, speedOf(x), 0.3)) {
+  if (!walksTo(g, x, m, tr, at, speedOf(x), x.set ? 0.45 : 0.12) && !(x.set === undefined && distXZ(tr.pos, at) < 0.4 && x.at % 60 === 59)) {
     if (x.does !== 'comes') turnTo(x, 'comes');
+    delete x.set;
     return true;
   }
-  m.face = company.face;
+  m.face = company.face; // (he sets his feet beside them first: his hands go where the body is that they reach for)
+  x.set = (x.set ?? 0) + 1;
+  if (x.set < CARE_FOES.sets && Math.cos(tr.yaw - company.face) < 0.995) return true;
+  delete x.set;
   turnTo(x, 'takes');
   startMove(a, CARE_FOES.takes.move);
   return true;
+}
+
+/** A stone, a crate, one of the townspeople: he is held up on his way. When nobody can see it he is past it. */
+function getsOn(g: Game, x: Comer, tr: Transform): void {
+  if (!x.held || distXZ(x.held.at, tr.pos) > 0.6) x.held = { at: { x: tr.pos.x, z: tr.pos.z }, steps: 0 };
+  else if (++x.held.steps >= CARE_FOES.stuck * SIM.hz && x.held.steps % 30 === 0) {
+    const next = x.way[0]!;
+    const to = { x: next.x, y: g.world.ground(next.x, next.z), z: next.z };
+    if (!unseen(g, tr.pos, 1.8) || !unseen(g, to, 1.8)) return;
+    [tr.pos, tr.prev] = [to, { ...to }];
+    delete x.held;
+  }
 }
 
 /** Whether a point of the way home still lies before him. */
@@ -278,6 +308,11 @@ const ahead = (at: XZ, p: XZ, home: XZ): boolean => distXZ(p, home) < distXZ(at,
 /** The way home over the planks, for everybody. */
 export function wayHome(g: Game, way: readonly XZ[]): void {
   companyOf(g).back = [...way];
+}
+
+/** Where somebody who has got off the way (over the edge, on to the sand) has to go to be on it again; null where he is on it. */
+export function astray(g: Game, round: (at: V3) => XZ[] | null): void {
+  companyOf(g).astray = round;
 }
 
 /** He stands off a little, and looks at them. */

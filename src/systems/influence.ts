@@ -4,7 +4,10 @@
  * flickers. Never in a fight, by an Elder Sign, after a death or when life is low. Pure: no Three.js.
  */
 
+import { northSystem } from './byHand';
 import type { Game } from './components';
 
 /** Every step: whether anything is due. */
-export function influenceSystem(_g: Game): void {}
+export function influenceSystem(g: Game): void {
+  northSystem(g); // (and what is done against it, with the legs: byHand.ts)
+}

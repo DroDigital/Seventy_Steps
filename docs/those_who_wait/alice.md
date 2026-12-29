@@ -24,6 +24,12 @@ The tale has not a word on her looks. What follows is ours, from the time and th
 **One would draw:** a woman with her hat on, in a waiting room, where there is no room. One chair alone at the end of a great paved floor, and before it the half-ring of brick benches and the empty rostrum.
 **The light:** a lantern at her foot; the two on the floor before her show her outline to whoever comes in from behind.
 
+**As the body is made** (2026-12-29, `tools/people/bodies/alice.py`; the generator's body `alice_e`, its texture kept as it came): the coat ends below the knee, and under it is a black skirt to the ankle.
+A coat to the ankle and one skirt under it were tried by length: once she sits, whatever is cut longer lies on the ground before her shoes, for the lap takes less of it than the hips did. So both shoes show,
+side by side. Both hang from twelve columns of bones (`BODY_JOINTS.alice`), and she sits *in* them (`src/render/lapCloth.ts`): in front from the belt into the lap, along the thighs, over the knees and straight down;
+behind, on the seat and over its edge. Her left eye had come brown with a white ring, and has the right one's now, mirrored. She has a round upturned felt hat and a grey tie. The chairs are 43 cm high (`waitingRoom.ts`, `CHAIR`), low enough for
+somebody of her size to have both soles on the floor.
+
 ## 3. What it does
 
 She waits as one waits for somebody else's train. An act of her own, about twenty seconds, sitting:
@@ -38,6 +44,11 @@ She waits as one waits for somebody else's train. An act of her own, about twent
 **After the end:** with the glove gone, the clasp stays shut and the hands lie apart. If she has it back, one hand keeps the clasp.
 
 **As it is made** (2026-12-29, `src/render/personActs/alice.ts`): the bag stands on the empty chair and keeps the place; somebody comes, and she takes it on her knees. After the end nobody's place is kept, and the bag stays with her: with the glove gone her hand lies a while on the empty seat, or smooths the coat over her knee; with the glove back her thumb goes over the clasp. All four standings are the same chair, so the change happens before one's eyes. The act brings the two folding chairs and the lantern itself (`waitingRoom.ts`, its group `site`): whoever builds the row of chairs in the theatre hides that group and puts theirs where it stood, the empty one 0.6 m to her left.
+
+**Her son, two rows off** (2026-12-29, `src/data/sitsAway.ts`, `src/systems/sitsAway.ts`): once Wingate has the glove, he is found on a folding chair of the college's two rows before her and a little to one side, with his book and his back to
+her: she has him before her eyes, and he need not know it. He stays until somebody has told her what the boy was asked for; from then on she says herself that he has been. It is one body, at one place: there while the investigator is within sixty
+metres of that chair, on the quad for whoever goes to the quad, changed over only where neither chair can be seen, and not within a minute of his saying so. His own armchair, with its table, stands on the quad meanwhile, empty.
+He is not to be spoken with in the theatre: he has no words written for it, and what he says on the quad is of having been there.
 
 **What is heard:** the clasp. Her voice, small and clear in the open. The rats, below.
 

@@ -29,6 +29,7 @@ import { paper } from './skins/paper';
 import { tome } from './skins/tome';
 import { spokenFor } from '../data/speechLines';
 import type { Interactable } from '../systems/checkpoints';
+import { firstPaled } from '../systems/book';
 import type { Game } from '../systems/components';
 import { calledNow } from '../systems/known';
 import { button, createScreen, el, type Page, type Screen } from './menuKit';
@@ -111,6 +112,7 @@ export function showDocument(name: string, label = t('talk.putAway')): boolean {
 export interface TalkHands {
   vibration?(): number;
   pen?(): void;
+  paler?(): void; // the same, from the other side of the sheet: something was well said, and a line has gone pale
 }
 
 /** A line as it is shown: a performed one without its [tags], one that nobody speaks without its mark, any other as it stands. */
@@ -234,7 +236,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     let handing: HandedPage | undefined = handed; // handed over when it has been said
     let lists = false; // what can be said stands below the last line
     let over = false; // what was said was the last of it: there is something to go and do now
-    let note = false; // "It is written down." stands with it: the first answer of the journey that is remembered
+    let note: 'talk.written' | 'talk.paled' | null = null; // "It is written down." stands with it: the first answer of the journey that is remembered; or that a line of the page has gone pale, the first time one does
     let sheetUp = false; // the sheet is up already: drawn again, it does not come up again
     let stranger = before?.unnamed && before.id === npc ? before.name : ''; // what they are called until they have said their name
     before = null;
@@ -298,7 +300,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
         return letterScreen().show(handedPage(page, npc, () => {
           letterScreen().close();
           hide(false);
-          if (noted) note = false;
+          if (noted) note = null;
           tell(asking());
         }, t('talk.putAway'), (e) => void list.keys(e)));
       }
@@ -331,8 +333,9 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       const first = !answeredEver(g);
       const got = answer(g, npc, row);
       if (!talk.open) return; // (it ended the dream: the scene has the screen)
-      note = first && answeredEver(g);
-      if (note) hands.pen?.();
+      note = got.eased && firstPaled(g) ? 'talk.paled' : first && answeredEver(g) ? 'talk.written' : null;
+      if (got.eased) hands.paler?.();
+      else if (note) hands.pen?.();
       handing = got.page;
       over = !!got.over;
       if (over) return tell(got.lines);
@@ -376,7 +379,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
           });
           if (lists) said = spans.length;
         }
-        if (note) part(p, `talk-note${lists ? ' still' : ''}`, t('talk.written'), 'div', `font-family:${handOf(OWN).face};font-size:calc(${captionSize(18 * handOf(OWN).size)} * var(--fit, 1))`);
+        if (note) part(p, `talk-note${lists ? ' still' : ''}`, t(note), 'div', `font-family:${handOf(OWN).face};font-size:calc(${captionSize(18 * handOf(OWN).size)} * var(--fit, 1))`);
         if (lists) return list.draw(p);
         const row = part(p, 'talk-foot');
         part(row, 'talk-count', telling.length > 1 ? `${i + 1} / ${telling.length}` : '');
@@ -386,7 +389,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     const next = (): void => {
       if (lists) return;
       if (last()) return after();
-      note = false;
+      note = null;
       const voiced = speaking();
       i++;
       if (voiced && manner() !== 'said') g.events.emit('Silenced', {});

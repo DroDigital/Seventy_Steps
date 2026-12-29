@@ -73,6 +73,7 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 | *He cannot spend it now.* | `at_place` (dunwich_old_plot) | “Old Whateley always paid for his cattle in gold pieces of extremely ancient date” [dh] | He is dead, and sits beside it. |
 | *Nothing grows here. How clean it is.* | `at_place` (dunwich_hop_yard) | “a bleak, blasted hillside where no tree, shrub, or grass-blade will grow” [dh] | Nothing does. Nobody but he would call it clean, and at the first reading one agrees. |
 | *It is quiet enough, just now.* | `person_ahead` (curtis) | Curtis Whateley, and what walks the hills there | The Horror lives, and has not been told of. "Just now" is honest. |
+| *It was only a signature. One has given a good many.* | `set_out` | “He must sign in his own blood the book of Azathoth” [dwh] | To whoever had signed on Meadow Hill, and has not any more. It was one, and he has. What it was the signature to is left out. |
 | *It is pointed at the church. One could go and see why.* | `at_place` (providence_observatory) | "The Haunter of the Dark": Blake's field-glasses, always on that steeple | The telescope is trained on it. He has not been there. Something of use lies there, and so does the rest. |
 | *It was lying there. Nobody had come back for it.* | `carrying` (easter_candle) | “praying crowds had clustered round the church in the rain with lighted candles” [hd] | It lay by a hat. He leaves out that somebody is waiting for it. |
 | *He is a very old man. He ought to have his sleep.* | `person_ahead` (zadok) | “Zadok Allen, was ninety-six years old” [soi] | He has asked whether he can sleep, and has not been answered. He ought to have it. What comes while he sleeps is left out. |
@@ -95,6 +96,7 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 | *There is no light there now. He may have gone to sleep.* | `dark_door` (9 doors) | ours | The sign is wiped off and the lamp is out. He may have. What sleep is, here, the investigator knows. |
 | *You read what you are given. Very few do. I was glad to see it.* | `page_closed` | ours | More than half of all that lies about has been read. Few do. |
 | *She said yes, too. This was her house.* | `in_house` (witch_house) | “her dwelling was still standing after more than 235 years” [dwh]; Gilman and the book | He is in the house of the last who signed, and she is dead by his hand. Two plain facts, and nothing is said about how they hang together. |
+| *You have the old name again. I can remember both.* | `set_out` | “take a new secret name” [dwh] | To whoever has had his own name back. He has, and it can. |
 | *They speak well of you. I had wondered whether they would.* | `stood_by_three` | ours | He has stood by three, and they do. |
 | *Mind the glass.* | `carrying` (glass_instrument) | “always buying strange instruments of glass and metal” [n] | It is in his bag, and it breaks. |
 | *They were a very good audience.* | `at_place` (hub_theatre) | “exhibitions of power which sent his spectators away speechless” [n] | The theatre's own line: "until the year the audience kept their seats all night". |
@@ -148,7 +150,7 @@ A closed table (`MOMENTS`): one small function each that says yes or no, asked o
 | Moment | About | Read from | It stands when | Lines |
 |---|---|---|---|---|
 | `long_unrested` |  | clock | He is walking, and it is twenty minutes or more since he last rested at an Elder Sign. | `tired` `on_your_feet` `not_tired` |
-| `set_out` |  | clock | He has rested, and is on his way: past the light of that sign, and not two minutes from it. | `a_light` `looked_away` `by_our_name` `small_things` |
+| `set_out` |  | clock | He has rested, and is on his way: past the light of that sign, and not two minutes from it. | `a_light` `looked_away` `signature` `both_names` `by_our_name` `small_things` |
 | `night_turned` |  | event | The night has come round to its beginning again without a dawn, within the last minute. | `eleven` |
 | `rain_coming` |  | clock | He is out of doors, the weather has already chosen rain or a storm, and no drop of it has fallen yet. | `rain` |
 | `rain_falls` |  | clock | He is out of doors, and it has been raining for half a minute. | `did_rain` |

@@ -29,7 +29,11 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/fxTuning.ts', decl: 'SPEAKS_WITH', shape: 'properties', keep: speaks }, // how strongly each of them shows that they speak
   // what they do while they wait: how they come round to somebody, and the act itself with all it is made of
   { file: 'src/data/ownActs.ts', decl: 'OWN_ACTS', shape: 'properties', keep: waiting },
+  { file: 'src/data/personThings.ts', decl: 'PERSON_THINGS', shape: 'properties', keep: waiting, mustRemove: false },
   { file: 'src/render/personActs/index.ts', decl: 'OWN', shape: 'properties', keep: waiting },
+  // somebody in the investigator's care (docs/IN_YOUR_CARE.md): what they do in its scene, and the shadow of whoever was lost
+  { file: 'src/render/careActs/index.ts', decl: 'CARE_ACTS', shape: 'properties', keep: waiting },
+  { file: 'src/data/careShadows.ts', decl: 'CARE_SHAPES', shape: 'properties', keep: waiting },
   // the deeds that can be done in its two lands, and their lines in the other languages (those of the rest stand together: story/outside/deedsFar.ts)
   { file: 'src/data/deeds.ts', decl: 'DEEDS', shape: 'properties', keep: kept('deeds') },
   { file: 'src/data/lang/story/outside/index.ts', decl: 'OUTSIDE_LINES', shape: 'properties', keep: (part) => !part.endsWith('_far') },

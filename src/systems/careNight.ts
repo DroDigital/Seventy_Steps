@@ -10,7 +10,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, turnToward, yawOf, type V3, type XZ } from '../core/geom';
+import { distXZ, turnToward, wrapAngle, yawOf, type V3, type XZ } from '../core/geom';
 import { CARE } from '../data/care';
 import { CARE_FOES } from '../data/careFoes';
 import { ZADOK_CARE } from '../data/careFolk/zadok';
@@ -20,13 +20,14 @@ import { WORLD } from '../data/tuning';
 import { inWindow, moveDef, startMove } from './actions';
 import { careFar, careFewer, careInDanger, careStill, endCare } from './care';
 import { beatOf, careBeat, endBeat } from './careBeat';
-import { comers, comes, dismiss, hauls, othersGo, isBeaten, letGo, lookAt, newCompany, sendHome, stillThere, takesHold, wantedAt, wayHome, type Comer } from './careFoes';
-import { beginMinute, mendedAt, troubled, worsen } from './careTrouble';
+import { astray, comers, comes, dismiss, hauls, othersGo, isBeaten, letGo, lookAt, newCompany, sendHome, stillThere, takesHold, wantedAt, wayHome, type Comer } from './careFoes';
+import { beginMinute, mend, mendedAt, troubled, worsen } from './careTrouble';
 import { nobodySees, setCare } from './careWalk';
 import { hushCare, sayLines, stillSpeaking, tellCare } from './careWords';
 import { speakerDef } from '../data/speakers';
 import { hitCentre } from './combat';
 import type { CareState, Game } from './components';
+import type { GameEvents } from './gameEvents';
 import { outsideStage } from './outsideness';
 import { unseen } from './placeFolk';
 import { standingPilots } from './seats';
@@ -58,17 +59,21 @@ interface Night {
   woken: number; // times something woke him
   back: number | null; // seconds since they let go of him, until he is in his place again...
   seated: number | null; // ...and since he has been sitting there
-  heels: number | null; // seconds since two of them went for his heels
+  heels: number | null; // seconds since two of them went for his heels...
+  two: Entity[]; // ...and which two
   civil?: Civil;
   climbs: Map<Entity, number>; // whoever comes up out of the water, and the seconds he has been at it
   lamp: number; // seconds until the harbour lamp goes out; -1: it is out; Infinity: it burns
   over: number; // seconds since it was all over
+  shown: boolean; // what he sees as he gives him up has been shown (render/careSea.ts)
+  seaward: number; // ...and which way he looks meanwhile
+  breath: number; // seconds of the breath he is at, asleep
   from: V3 | null; // where he went over the edge from
 }
 
 const nights = new WeakMap<CareState, Night>();
 const nightOf = (care: CareState): Night => nights.get(care) ?? nights.set(care, {
-  hour: 'sits', next: 'water', t: 0, spoken: 0, begun: new Set(), lain: 0, awake: 0, woken: 0, back: null, seated: null, heels: null, climbs: new Map(), lamp: Infinity, over: 0, from: null,
+  hour: 'sits', next: 'water', t: 0, spoken: 0, begun: new Set(), lain: 0, awake: 0, woken: 0, back: null, seated: null, heels: null, two: [], climbs: new Map(), lamp: Infinity, over: 0, shown: false, seaward: 0, breath: 0, from: null,
 }).get(care)!;
 
 /** The night as it is, for whoever draws it, hears it or asks after it; null when there is none. */
@@ -88,7 +93,7 @@ export function snores(g: Game): boolean {
 /** Whether the civil man has had his answer, in this journey: he does not ask twice. */
 const answered = (g: Game): boolean => ['drunk', 'asleep'].some((r) => told(g, replyKey(CIVIL, 'jury', r)));
 
-const sound = (g: Game, what: 'boards' | 'splash' | 'climbs' | 'tide' | 'lamp', at: XZ, y = g.world.ground(at.x, at.z)): void => g.events.emit('CareSound', { what, at: { x: at.x, y, z: at.z } });
+const sound = (g: Game, what: GameEvents['CareSound']['what'], at: XZ, y = g.world.ground(at.x, at.z)): void => g.events.emit('CareSound', { what, at: { x: at.x, y, z: at.z } });
 
 // --- the civil man -----------------------------------------------------------------------------------------------------------------------------
 
@@ -308,8 +313,9 @@ function helpedBack(g: Game, n: Night, care: CareState, dt: number): void {
     if (n.seated > CARE_NIGHT.helped && !stillSpeaking(g)) liesDown(g, n, care);
     return;
   }
-  const at = g.ecs.c.transform.get(care.e)!.pos;
-  const away = dist(at, WHARF.lies) > 0.3;
+  const him = g.ecs.c.transform.get(care.e)!;
+  const away = dist(him.pos, WHARF.lies) > 0.3;
+  if (away && n.back < CARE_NIGHT.freed + CARE_NIGHT.rises) keptThere(care, him);
   if (n.back < CARE_NIGHT.freed && away) careBeat(g, care.e, 'freed');
   else if (away) {
     endBeat(g, care.e);
@@ -335,21 +341,30 @@ function takenByTheHeels(g: Game, n: Night, care: CareState): void {
   const others = [...comers(g).values()].filter((x) => x !== wanter && !x.idle && !x.way.length && x.does !== 'hat' && x.does !== 'goes' && x.turned <= 0);
   others.sort((a, b) => dist(g.ecs.c.transform.get(a.e)!.pos, at) - dist(g.ecs.c.transform.get(b.e)!.pos, at));
   if (others[0]) hauls(others[0]);
+  n.two = pullers(g).map((x) => x.e);
 }
 
 /** Where each of the two stands who have him by the heels. */
-const heelsAt = (him: XZ, k: number): XZ => (k === 0 ? { x: him.x + WHARF.heels, z: him.z + 0.05 } : { x: him.x + WHARF.heels * 0.92, z: him.z - 0.72 });
+const heelsAt = (him: XZ, k: number): XZ => {
+  const way = WHARF.pulls[k]!;
+  return { x: him.x + WHARF.heels * Math.cos(way), z: him.z - WHARF.heels * Math.sin(way) };
+};
+
+/** He is where they have him, and not where he sat: his own feet take him nowhere (care.ts, ownWay). */
+const keptThere = (care: CareState, him: { pos: V3; yaw: number }): void => void (care.drawn = { x: him.pos.x, z: him.pos.z, yaw: him.yaw, pace: 0 });
 
 /** They go to his feet, and then with him to the edge. There he has his arms round the bollard. */
 function hauledStep(g: Game, n: Night, care: CareState, dt: number): void {
   if (n.heels === null) return;
   const two = pullers(g);
   const him = g.ecs.c.transform.get(care.e)!;
-  if (!two.length) {
-    n.heels = null;
+  if (two.length < n.two.length) { // (one of them has been struck: it wants two, and they let go of him)
+    mend(g);
     return;
   }
   n.heels += dt;
+  troubled(g); // (nothing of it goes again while they have him)
+  keptThere(care, him);
   const hang = { x: WHARF.bollard.x + WHARF.hangs, z: WHARF.bollard.z };
   const hangs = care.minute !== null;
   if (care.held && !hangs) return;
@@ -365,12 +380,15 @@ function hauledStep(g: Game, n: Night, care: CareState, dt: number): void {
     const face = d > 0.25 ? yawOf(to.x - tr.pos.x, to.z - tr.pos.z) : yawOf(him.pos.x - tr.pos.x, him.pos.z - tr.pos.z);
     if (m) m.face = face;
     if (d > 0.12) ready = false;
-    else if (a.move === null || (hangs && a.move === CARE_FOES.hauls.move)) startMove(a, hangs ? CARE_FOES.heaves.move : CARE_FOES.hauls.move);
+    else if (a.move === null || (hangs && a.move === CARE_FOES.hauls.move)) {
+      startMove(a, hangs ? CARE_FOES.heaves.move : CARE_FOES.hauls.move);
+      if (k === 0) sound(g, 'pull', him.pos);
+    }
   });
   const [first, second] = [two[0]!.e, two[1]?.e];
   if (hangs) {
     him.pos = { x: him.pos.x + (hang.x - him.pos.x) * Math.min(1, dt * 5), y: g.world.ground(hang.x, hang.z), z: him.pos.z + (hang.z - him.pos.z) * Math.min(1, dt * 5) };
-    him.yaw = turnToward(him.yaw, -Math.PI / 2, 5 * dt);
+    [him.yaw, him.prevYaw] = [-Math.PI / 2, -Math.PI / 2]; // (he rolls over on his face, his feet where they were: the body finds its way to it, render/careActs/posture.ts `Mover`, and is not swung round)
     careBeat(g, care.e, 'hangs', first, false, second);
     return;
   }
@@ -378,6 +396,7 @@ function hauledStep(g: Game, n: Night, care: CareState, dt: number): void {
   careBeat(g, care.e, 'hauled', first, false, second);
   him.yaw = turnToward(him.yaw, Math.PI / 2, 3 * dt);
   him.pos = { ...him.pos, x: Math.min(hang.x, him.pos.x + CARE_NIGHT.hauled * dt) };
+  keptThere(care, him);
   if (him.pos.x < hang.x - 0.02) return;
   beginMinute(g);
   othersWait(g);
@@ -534,7 +553,7 @@ export function nightStep(g: Game, care: CareState, dt: number): void {
     if (pulled) {
       [n.back, n.seated] = [0, null];
       othersGo(g);
-    } else if (n.awake <= 0) {
+    } else if (n.awake <= 0 && n.back === null) {
       n.awake = CARE_NIGHT.awake * 0.6;
       careBeat(g, care.e, 'sits_up');
     }
@@ -546,6 +565,11 @@ export function nightStep(g: Game, care: CareState, dt: number): void {
   swimStep(g, n, dt);
   handsStep(g, n, care);
   hauledStep(g, n, care, dt);
+  n.breath = snores(g) ? n.breath + dt : 0;
+  if (n.breath >= CARE_NIGHT.breathes) {
+    n.breath -= CARE_NIGHT.breathes;
+    sound(g, 'snore', him);
+  }
   if (n.lamp > 0 && n.lamp !== Infinity) {
     n.lamp -= dt;
     if (n.lamp <= 0) {
@@ -558,6 +582,24 @@ export function nightStep(g: Game, care: CareState, dt: number): void {
   const man = n.civil && g.ecs.c.transform.get(n.civil.e)?.pos;
   if (man && n.civil!.does !== 'goes' && n.civil!.does !== 'hat') care.points = { x: man.x, z: man.z };
   else delete care.points;
+}
+
+/** Which way the water is to be looked at from where he stands, so that neither the one who asked nor the one it is about is in the picture. */
+function seaView(g: Game, n: Night): number {
+  const me = g.ecs.c.transform.get(standingPilots(g)[0]!)!.pos;
+  const man = n.civil && g.ecs.c.transform.get(n.civil.e)?.pos;
+  const clear = (yaw: number): number => {
+    const lens = { x: me.x - Math.sin(yaw) * CARE_NIGHT.seaLens, z: me.z - Math.cos(yaw) * CARE_NIGHT.seaLens };
+    return Math.min(...[WHARF.lies, ...(man ? [man] : [])].map((p) => Math.abs(wrapAngle(yawOf(p.x - lens.x, p.z - lens.z) - yaw))));
+  };
+  return CARE_NIGHT.seaward.reduce((best, yaw) => (clear(yaw) > clear(best) ? yaw : best));
+}
+
+/** One of the two at the screen turns to the water, and stands there. */
+function looksSeaward(g: Game, id: Entity, yaw: number, dt: number): void {
+  const [tr, m] = [g.ecs.c.transform.get(id)!, g.ecs.c.mover.get(id)];
+  tr.yaw = turnToward(tr.yaw, yaw, CARE_NIGHT.seaTurn * dt);
+  if (m) Object.assign(m, { vx: 0, vz: 0, face: tr.yaw });
 }
 
 /** It is over. */
@@ -607,6 +649,11 @@ function overStep(g: Game, n: Night, care: CareState, dt: number): void {
   if (first) {
     hushCare(g);
     care.sea = true;
+    n.seaward = seaView(g, n);
+  }
+  if (care.sea) {
+    n.shown ||= g.cutscene;
+    for (const id of standingPilots(g)) looksSeaward(g, id, n.seaward, dt);
   }
   if (n.over < CARE_NIGHT.sea) return;
   if (care.sea) {
@@ -616,15 +663,23 @@ function overStep(g: Game, n: Night, care: CareState, dt: number): void {
     tr.pos = { ...WHARF.over, y: -20 };
     tr.prev = { ...tr.pos };
     endBeat(g, care.e);
-    tellCare(g, DEF, DEF.gave!.seen);
+    if (!n.shown) tellCare(g, DEF, DEF.gave!.seen);
   }
   delete care.holds;
+}
+
+/** Somebody who has been knocked off the planks walks back along the sand to where they begin. */
+function backUp(g: Game, at: V3): XZ[] | null {
+  if (at.x < WHARF.planks || at.y > g.world.ground(WHARF.lies.x, WHARF.lies.z) - WHARF.below) return null;
+  const side = at.z > WHARF.middle ? 1 : -1;
+  return WHARF.round.map((p) => ({ x: p.x, z: WHARF.middle + side * p.z }));
 }
 
 /** He begins to be somebody's care, or the game goes on from a save: a night of its own. */
 export function nightBegins(g: Game, care: CareState): void {
   newCompany(g);
   wayHome(g, [...WHARF.way].reverse());
+  astray(g, (at) => backUp(g, at));
   nights.delete(care);
   setCare(g, care.e, g.ecs.c.transform.get(care.e) ? { ...g.ecs.c.transform.get(care.e)!.pos, yaw: g.ecs.c.transform.get(care.e)!.yaw } : WHARF.lies);
 }

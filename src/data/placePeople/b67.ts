@@ -10,7 +10,7 @@
  */
 
 import { ASK_HORROR } from '../asks/common';
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { gaveKey, heardKey, keptKey, lostKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -68,7 +68,7 @@ export const B67: PlacePerson = {
   name: 'The Gentleman in B-67',
   title: 'Of Thirty-Seven Celestial Bodies',
   region: 'yuggoth',
-  at: [{ poi: VAULT, spot: [-1.4, 0], untold: [keptKey(ID), lostKey(ID), gaveKey(ID)] }],
+  at: [{ poi: VAULT, spot: [0.2, 0], untold: [keptKey(ID), lostKey(ID), gaveKey(ID)] }],
   body: { kind: 'none' },
   act: { kind: 'own', heeds: true, calm: true },
   hail: 'A metal cylinder, with a label',
@@ -109,14 +109,14 @@ export const B67: PlacePerson = {
           id: `anybody_met_${stage}`,
           say: 'He has asked me along on Thursday.',
           when: [at(QUEST, stage)],
-          then: ["[flatly] He has me down for it as well. I never said that I would go. [pause] I said that I'd think it over. It's all one can say to him."],
+          then: ["[flatly] He has me down for it as well. [pause] I said that I'd think it over. It's all one can say to him."],
         })),
         { ...ask('company', 'Is he good company?', "[flatly] He's telling me the thirty-seven, in their order. We are at the ninth. [pause] I find that I'd like to know how it comes out."), told: keptKey(ID) },
       ],
       after: [
         { told: HOUR, lines: ["[flatly] You came by here, while you were in there with him. I said good evening to you. [pause] You walk better when it isn't you."] },
         { told: STRUCK, lines: ["[flatly] They've read me the list for Thursday, and I'm not on it. [pause] He told them that I was shy. [long pause] Thank you."] },
-        { told: WALKS, lines: ["[flatly] He tells me that you wouldn't come. You said you would sooner walk. [pause] He stopped for so long, after that, that I thought they had switched one of us off."] },
+        { told: WALKS, lines: ["[flatly] He tells me that you would sooner walk. [pause] He stopped for so long, after that, that I thought they had switched one of us off."] },
       ],
     },
   ],
@@ -124,7 +124,6 @@ export const B67: PlacePerson = {
   topics: [
     { told: keptKey(ID), lines: ['[evenly] Good evening. [long pause] Do not mind us. Mr. Akeley and I were not saying anything.'] }, // (at Akeley's side, once he has been carried there)
     { told: OFFERED, lines: ['[evenly] Good evening. [pause] You did say that you would. I have told Mr. Akeley. I have told him twice.'] },
-    { just: true, told: HOUR, lines: ['[evenly] Do sit down, if you feel that you ought.'] },
     { told: HOUR, lines: ['[evenly] Good evening. [pause] They have asked after your boots.'] },
     { told: STRUCK, lines: ['[evenly] I have sent Mr. Akeley a line, to say that there is no ill feeling. [pause] Somebody else had to hold the pen.'] },
     { when: [at(QUEST, 'done')], lines: ['[evenly] I heard you coming for quite five minutes. [pause] Gravel. It is a very good sound.'] },
@@ -144,6 +143,13 @@ export const B67: PlacePerson = {
 
   asks: {
     inquiries: [
+      {
+        id: 'name_off', say: 'I should not have lent myself. Take my name off the label.', turn: 'lent_out',
+        then: [
+          seen('The lenses go past me, and come back. Behind the racks somebody scrapes at a label with a claw.'),
+          '[evenly] It is off. [long pause] They asked me why. I said that you were fond of walking.',
+        ],
+      },
       ask('where_been', 'Where have you been?', '[evenly] Thirty-seven celestial bodies, and eight of them outside the galaxy. [pause] I have not once been asked to wipe my feet.'),
       { ...ask('horror', ASK_HORROR, '[evenly] Rhan-Tegoth. We were introduced. When it stamps, a ring runs out along the floor, and one of my lens machines tried to outrun it. [pause] Go through the ring. This is the new machine.'), first: true, alive: HALL },
       ask('no_harm', 'Has it done you no harm?', '[evenly] Not in the least. When the plugs are out I drop off, and have the most vivid dreams. [pause] Of late I dream that I am going upstairs.'),
@@ -170,6 +176,7 @@ export const B67: PlacePerson = {
           },
           {
             id: 'on_foot',
+            good: GOOD.silence,
             say: 'No, thank you. I came on foot, and I will go home on foot.',
             then: [
               '[evenly] Of course. [long pause] On foot.',
@@ -178,6 +185,7 @@ export const B67: PlacePerson = {
           },
           {
             id: 'strike_out',
+            good: GOOD.wrong,
             say: 'Strike Mr. Akeley off your list. He does not want to go.',
             alive: HALL,
             met: 'akeley',
@@ -193,8 +201,8 @@ export const B67: PlacePerson = {
         id: ROAD,
         when: [at(QUEST, 'done')],
         asks: [
-          '[evenly] I wonder whether I might ask you something. I did want to look in at Round Hill before I go. I have asked since 1902. It is always the next time.',
-          '[evenly] And I should like, just once, to be taken by somebody who walks. Only as far as the sign at the rivers of pitch. [pause] Would you mind? I understand that it is some way.',
+          '[evenly] I wonder whether I might ask you something. I did want to look in at Round Hill before I go. I have asked since 1902. [pause] It is always the next time.',
+          '[evenly] And I should like, just once, to be taken by somebody who walks. Only as far as the sign at the rivers of pitch. [pause] I understand that it is some way.',
         ],
         leave: 'Not now.',
         replies: [
@@ -215,7 +223,6 @@ export const B67: PlacePerson = {
 
   mutters: [
     '[evenly] Do come in. There is nothing whatever to be afraid of.',
-    '[evenly] Good evening. [pause] Good evening. [pause] No. That was the wind.',
     seen('The lenses are turned away, to a gap between the racks. The sun is in it. It is no larger than the other stars.'),
     '[evenly] I make it Tuesday.',
   ],

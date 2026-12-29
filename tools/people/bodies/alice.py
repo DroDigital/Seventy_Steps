@@ -126,16 +126,16 @@ def laid(kit, rig, takes):
         inner = (y < HEM + 0.13) & (r < 0.72)
         leg = (y < HEM - 0.012) | (inner & (y < HEM + 0.02) & (r < 0.55))
         cloth = ~leg & ~arm & (y < BELT + 0.12)
-        # coat and skirt: let down to the shoes, round, and hung on their own bones
+        # coat and skirt: round, and hung on their own bones. As long as they came, to the calf and to the ankle: once she sits, a longer one lies on the ground before her shoes
         low = kit.ramp(BELT + 0.1, BELT - 0.1, y) * cloth
-        down = np.interp(y, [HEM, COAT, BELT, 1.2], [0.05, 0.278, 0.9, 1.2])
+        down = np.interp(y, [HEM, COAT, BELT, 1.2], [0.162, 0.352, 0.9, 1.2])
         q[:, 1] = np.where(cloth, q[:, 1] + low * (down - q[:, 1]), q[:, 1])
         hung = np.stack([(x + 0.006) * 0.985, q[:, 1], z * 0.985], 1)
         q[:, [0, 2]] += low[:, None] * (hung[:, [0, 2]] - q[:, [0, 2]])
         within = cloth & inner
         # what closes the skirt from below is drawn up into the dark of it, and goes with her shins: hung on the cloth it would come up through her lap where that lies on the seat
         up = within * kit.ramp(0.64, 0.46, r)
-        q[:, 1] += up * np.maximum(0.26 - q[:, 1], 0)
+        q[:, 1] += up * np.maximum(0.27 - 0.2 * r - 0.6 * q[:, 1], 0)
         shares.over(low)
         kit.cloth_shares(shares, rig, q, low * (1 - up), belt=0.1)
         left = kit.ramp(-0.05, 0.05, x)

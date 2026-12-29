@@ -67,7 +67,7 @@ It cannot know more English than two weeks with picture books give. It answers a
 | **the men who died here too** | eleven matches. It adds a twelfth, a little apart, and half a one beside it, which the investigator does not understand. It lays Lake's knives down before them, clean | Dyer understands the twelfth: it is Gedney, and the half is the dog. The knives lie by the grave and are kept free of snow |
 | **its own, met on the way up** | he lays down as many as he remembers; it watches his hand; then it looks into the box, and he lays down one more. It holds the torch so that he can see | it stands them all upright, its own and his. Dyer goes across, and shakes a sleeve |
 
-Neither is wrong and neither is a deed. Both pay the same: its people's money, a five-pointed piece of green stone.
+Neither is wrong and neither is a deed: each takes 2 off the Tall Man's page ([OUTSIDENESS.md](../OUTSIDENESS.md) 3). Both pay the same: its people's money, a five-pointed piece of green stone.
 
 ## 6. What we filled in
 

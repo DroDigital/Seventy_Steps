@@ -419,6 +419,20 @@
           "pose": "curled"
         }
       ]
+    },
+    "civil_man": {
+      "selected": "civil_man_a",
+      "sha256": "061fdb0970f888ab380ea6254950b808927bc59152ae1cfa88a791e2f467568c",
+      "attempts": [
+        {
+          "id": "civil_man_a",
+          "gen": "01a2c17b-73d3-7e0f-9b93-9e399de09df5",
+          "model": "01a2c17c-71e5-7eca-b52b-af73717bb149",
+          "exportTask": "01a2c17c-c73e-7a0b-ba2e-b3cb57ce17aa",
+          "exportId": "01a2c17c-c753-790c-b421-950445968918",
+          "pose": "curled"
+        }
+      ]
     }
   }
 }

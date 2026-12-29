@@ -77,7 +77,7 @@ export function roundOf(c: number): Round {
 }
 
 const GRASP = 0.04; // how far below its palm a closed hand has the handle
-const LIES = 0.25; // how far before her the bag stands on her knees, metres of the figure's
+const LIES = 0.275; // how far before her the bag stands on her knees, metres of the figure's
 const CARRY = 2.6; // seconds from the hand's going to the bag until it lies on her knees, or stands on the chair
 
 export function alice(f: Figure): PersonAct {
@@ -179,6 +179,7 @@ export function alice(f: Figure): PersonAct {
     const holds = moving ? hold(carried, 0.25, 2.5, 0.5, 0.4) : 0; // her left hand has it by the handle
     if (!moving && goal === 0 && carried < CARRY + dt * 1.5) askew = 0.1 + 0.16 * hash2(SEED, n, 50);
     const onKnees = goal ? ramp(carried, 1.8, 2.7) : 1 - ramp(carried, 0.1, 0.7);
+    const onKneesR = goal ? ramp(carried, 2.05, 3) : 1 - ramp(carried, 0, 0.5); // (one hand after the other)
 
     // The clasp: open while she looks in.
     const u = t - r.clasp;
@@ -297,8 +298,8 @@ export function alice(f: Figure): PersonAct {
       ? [{ at: own(0.19, 0.1 + b, 0.35), fingers: dir(-0.12, -0.3, 0.95) }, { at: own(-0.19, 0.1 + b, 0.33), fingers: dir(0.16, -0.3, 0.95) }] // apart, on her knees either side of it
       : [{ at: onBag(0.075, BAG.high + 0.03, 0.012), fingers: dir(-0.45, -0.25, 0.85) }, { at: onBag(m.n === HAS_IT ? -0.02 : -0.075, BAG.high + 0.03, m.n === HAS_IT ? 0.02 : 0.012), fingers: dir(m.n === HAS_IT ? 0.55 : 0.45, -0.25, 0.85) }];
     goes(L, onKnees * flat, { ...topL, palm: dir(-0.05, -1, -0.15), elbow: dir(0.45, -0.8, -0.5) });
-    goes(R, onKnees * flat, { ...topR, palm: dir(0.05, -1, -0.15), elbow: dir(-0.45, -0.8, -0.5) });
-    if (smooths > 0) goes(R, smooths, { at: own(-0.17, mix(0.135, 0.1, stroking), mix(0.2, 0.47, stroking)), fingers: dir(0.1, -0.35, 0.95), palm: dir(0.1, -1, -0.25), elbow: dir(-1, -0.2, -0.5) });
+    goes(R, onKneesR * flat, { ...topR, palm: dir(0.05, -1, -0.15), elbow: dir(-0.45, -0.8, -0.5) });
+    if (smooths > 0) goes(R, smooths, { at: own(-0.17, mix(0.145, 0.1, stroking), mix(0.24, 0.47, stroking)), fingers: dir(0.1, -0.35, 0.95), palm: dir(0.1, -1, -0.25), elbow: dir(-1, -0.2, -0.5) });
     if (empty > 0) goes(L, empty, { at: V(OTHER.x * k - 0.03, SEAT + 0.028, 0.04 + 0.03 * stroking), fingers: dir(0.45, -0.3, 0.85), palm: dir(0, -1, -0.15), elbow: dir(0.7, 0.2, -0.7) });
     if (thumbs > 0) goes(R, thumbs, { at: onBag(-0.03 + 0.05 * stroking, BAG.high + 0.032, BAG.deep * 0.5 - 0.005), fingers: dir(0.7, -0.45, 0.4), palm: dir(0.15, -0.8, -0.6), elbow: dir(-1, -0.2, -0.3) });
     // Its handle, on the way.
@@ -307,7 +308,7 @@ export function alice(f: Figure): PersonAct {
     // The clasp: the thumb on it, and the left hand has the frame.
     if (atClasp > 0) {
       goes(R, atClasp, { at: onBag(-0.03, BAG.high + 0.026, BAG.deep * 0.5 + 0.05 * gape + 0.012), fingers: dir(0.75, -0.55, 0.15), palm: dir(0.3, -0.45, -0.85), elbow: dir(-0.75, -0.5, -0.4) });
-      goes(L, atClasp, { at: onBag(0.095, BAG.high + 0.03 - 0.01 * gape, -0.005), fingers: dir(-0.5, -0.35, 0.75), palm: dir(-0.35, -0.9, 0.1), elbow: dir(0.7, -0.55, -0.4) });
+      goes(L, atClasp, { at: onBag(0.095, BAG.high + 0.04 - 0.01 * gape, 0.02), fingers: dir(-0.5, -0.35, 0.75), palm: dir(-0.35, -0.9, 0.1), elbow: dir(0.7, -0.55, -0.4) });
     }
     if (situp > 0) { // both hands bear on her knees as she comes up
       goes(L, situp * (1 - place), { at: own(0.13, 0.1, 0.33), fingers: dir(-0.15, -0.3, 0.95), palm: dir(-0.05, -1, -0.2), elbow: dir(1, -0.1, -0.5) });
@@ -335,8 +336,9 @@ export function alice(f: Figure): PersonAct {
     glove.visible = false;
     gloveInHand = 0;
     if (gives < 0 && takes < 0) return;
-    const to = m.me ? clamp(Math.atan2(m.me.x, m.me.z), -1.4, 1.4) : 0;
-    const out = V(Math.sin(to) * 0.42, f.body.position.y + 0.34, Math.cos(to) * 0.42 + 0.06);
+    const way = m.me ? Math.atan2(m.me.x, m.me.z) : 0;
+    const to = way > 2.1 ? -1.3 : clamp(way, -1.3, 0.3); // (to one at her left it is held out before her: her right arm does not go across her; to one behind her she has turned by her right)
+    const out = V(-0.08, f.body.position.y + 0.46, 0.55).applyAxisAngle(V(0, 1, 0), to); // over the bag, and past it
     const offers = { at: out, fingers: V(Math.sin(to), 0.05, Math.cos(to)), palm: V(0.25, 0.95, 0).applyAxisAngle(V(0, 1, 0), to), elbow: dir(-0.8, -0.8, -0.2) };
     const inside = { at: onBag(-0.02, BAG.high - 0.012, 0.005), fingers: dir(0.35, -0.9, 0.1), palm: dir(0.2, -0.1, -0.95), elbow: dir(-1, 0.45, -0.1) };
     const lies = onBag(0, BAG.high + 0.012, 0);
@@ -344,10 +346,10 @@ export function alice(f: Figure): PersonAct {
       const G = GIVES;
       goes(R, hold(gives, G.opens + 0.45, G.has + 0.5, 0.4, 0.45), inside);
       goes(R, ramp(gives, G.has, G.lays) * (1 - ramp(gives, G.lays + 0.1, G.lays + 0.5)), { at: onBag(-0.06, BAG.high + 0.06, 0.02), fingers: dir(0.9, -0.2, 0.2), palm: dir(0, -1, -0.1), elbow: dir(-1, 0.1, -0.2) });
-      const stroke = clamp((gives - G.smooths) / (G.offers - G.smooths - 0.2)) * 2;
+      const stroke = clamp((gives - G.smooths) / (G.offers - G.smooths - 0.2)) * 1.999; // (the second one ends at the tips, and stays there)
       const along = ease(clamp((stroke % 1) / 0.72)) * (1 - ease(clamp(((stroke % 1) - 0.72) / 0.28)) * (stroke < 1 ? 1 : 0));
       const lifted = 0.03 * Math.sin(Math.PI * clamp(((stroke % 1) - 0.72) / 0.28));
-      goes(R, hold(gives, G.smooths - 0.4, G.offers, 0.4, 0.3), { at: onBag(mix(-0.1, 0.09, along), BAG.high + 0.045 + lifted, 0.012), fingers: dir(0.75, -0.55, 0.3), palm: dir(0.1, -0.95, -0.25), elbow: dir(-1, 0.1, -0.25) });
+      goes(R, hold(gives, G.smooths - 0.4, G.offers + 0.6, 0.4, 0.6), { at: onBag(mix(-0.1, 0.09, along), BAG.high + 0.045 + lifted, 0.012), fingers: dir(0.75, -0.55, 0.3), palm: dir(0.1, -0.95, -0.25), elbow: dir(-1, -0.25, -0.3) });
       goes(L, hold(gives, G.lays - 0.2, G.offers + 0.3, 0.5, 0.5), { at: onBag(0.12, BAG.high + 0.015, -0.035), fingers: dir(-0.7, -0.2, 0.6), palm: dir(-0.1, -1, 0), elbow: dir(1, -0.3, -0.3) });
       goes(R, hold(gives, G.offers + 0.25, G.end - 0.6, 0.8, 0.6), offers);
       glove.visible = gives > G.has - 0.1 && gives < G.gone;
@@ -355,7 +357,8 @@ export function alice(f: Figure): PersonAct {
     } else {
       const T = TAKES;
       goes(R, hold(takes, 0, T.has + 0.15, 0.55, 0.6), offers);
-      goes(R, hold(takes, T.opens + 0.45, T.in + 0.2, 0.5, 0.35), inside);
+      const over = 0.16 * (1 - ramp(takes, T.opens + 0.75, T.in - 0.05)); // over the mouth of the bag first, and then down into it: the fingers of it are long
+      goes(R, hold(takes, T.opens - 0.15, T.in + 0.2, 0.55, 0.35), { ...inside, at: inside.at.clone().add(dir(0, over, 0.05)) });
       glove.visible = takes > T.has && takes < T.in;
       gloveInHand = 1;
       goes(L, hold(takes, 0, T.opens, 0.5, 0.5), { at: onBag(0.095, BAG.high + 0.016, -0.02), fingers: dir(-0.5, -0.35, 0.75), palm: dir(-0.35, -0.9, 0.1), elbow: dir(1, 0.05, -0.3) });

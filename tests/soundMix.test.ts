@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACT_CUES } from '../src/data/actBeats';
-import { ACTS, CLASS_GAIN, HANDS, MIST_CLOSE, mistPass, STINGER_VARY, UI } from '../src/data/foleySounds';
+import { ACTS, CLASS_GAIN, HANDS, MIST_CLOSE, mistPass, STINGER_VARY, STRUCK, UI } from '../src/data/foleySounds';
 import { LOOT_LANDS, LOOT_LEVEL, LOOT_RARE, LOOT_TAKES } from '../src/data/foeLootSounds';
 import { SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
 import { SAMPLE_LEVELS as levels } from '../src/data/sampleLevels';
@@ -41,6 +41,12 @@ describe('the mix: nothing too loud, nothing too quiet (round 40)', () => {
       expect(r.rms, `act ${id}`).toBeGreaterThan(-48);
       expect(r.rms, `act ${id}`).toBeLessThan(-28);
       expect(r.peak, `act ${id}`).toBeLessThan(-10);
+    }
+    for (const [id, { sound }] of Object.entries(STRUCK)) { // (2026-12-29: what those who wait strike and set down)
+      const r = render(scaled(sound, CLASS_GAIN.acts));
+      expect(r.rms, `struck ${id}`).toBeGreaterThan(-48);
+      expect(r.rms, `struck ${id}`).toBeLessThan(-26);
+      expect(r.peak, `struck ${id}`).toBeLessThan(-8);
     }
     for (const cues of Object.values(ACT_CUES)) for (const c of cues!) expect(c.gain ?? 1).toBeLessThanOrEqual(1);
   });

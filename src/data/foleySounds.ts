@@ -109,6 +109,21 @@ export const ACTS = {
 } satisfies Record<string, Sound>;
 
 /**
+ * What those who wait at the places strike, set down and stir (2026-12-29; their acts say when, where and how hard: render/personActs/ `Struck`), as loud as the people's acts, and how
+ * many metres each is heard. A mason's knocks are what one finds him by, and carry over the open ground as such a sound does at night; the rest is for whoever stands by.
+ */
+export const STRUCK = {
+  wood: { range: 26, sound: [noise('bandpass', 900, 0.03, 0.62, { q: 1.6, attack: 0.001 }), tone('sine', 210, 0.11, 0.36, { to: 165, attack: 0.002 }), tone('sine', 430, 0.05, 0.16, { attack: 0.002 }), noise('lowpass', 420, 0.09, 0.3, { at: 0.01 })] }, // knuckles on a door's leaf, and the room behind it
+  brick: { range: 36, sound: [noise('bandpass', 2700, 0.012, 0.62, { q: 2.2, attack: 0.001 }), tone('sine', 1240, 0.045, 0.22, { to: 1180, attack: 0.001 }), tone('sine', 690, 0.07, 0.22, { to: 640, attack: 0.001 }), tone('sine', 250, 0.06, 0.19, { to: 190, attack: 0.002 }), noise('lowpass', 700, 0.05, 0.22, { at: 0.004 })] }, // ash wood on a baked brick, wet lime under it
+  clasp: { range: 12, sound: [noise('bandpass', 4600, 0.014, 0.6, { q: 5, attack: 0.001 }), tone('sine', 2900, 0.05, 0.09, { attack: 0.001 }), noise('bandpass', 1500, 0.03, 0.3, { at: 0.012, q: 1.5 })] }, // a handbag snapped to
+  lifted: { range: 14, sound: [noise('bandpass', 1900, 0.07, 0.4, { to: 2500, q: 1.5, attack: 0.012 }), noise('bandpass', 2900, 0.014, 0.34, { at: 0.075, q: 3, attack: 0.001 }), tone('sine', 820, 0.035, 0.1, { at: 0.075, attack: 0.001 })] }, // a brick drawn off its fellows
+  mortar: { range: 14, sound: [noise('bandpass', 1500, 0.2, 0.34, { to: 800, q: 1.2, attack: 0.03 }), noise('lowpass', 520, 0.16, 0.42, { at: 0.1, attack: 0.04 }), tone('sine', 2350, 0.11, 0.035, { at: 0.02, to: 2300 })] }, // steel into a bucket of wet lime, and out with a load of it
+  spread: { range: 14, sound: [noise('bandpass', 3000, 0.3, 0.4, { to: 2100, q: 1.3, attack: 0.05 }), noise('bandpass', 5200, 0.22, 0.14, { at: 0.03, q: 3, attack: 0.05 }), tone('sine', 2600, 0.2, 0.025, { at: 0.04, to: 2480 })] }, // a stroke of the trowel along a brick
+  laid: { range: 14, sound: [noise('lowpass', 640, 0.13, 0.55, { to: 300, attack: 0.012 }), noise('bandpass', 1300, 0.24, 0.28, { at: 0.05, to: 1700, q: 1, attack: 0.06 }), tone('sine', 150, 0.08, 0.2, { to: 105, attack: 0.004 })] }, // set on its bed and worked down
+  rats: { range: 24, sound: [0, 0.055, 0.1, 0.19, 0.235, 0.29, 0.41, 0.45].map((at, k) => noise('bandpass', 3300 + 350 * (k % 3), 0.022, 0.34 - 0.02 * k, { at, q: 3, attack: 0.002 })) }, // claws on a stone floor: a few steps, and a few more
+} satisfies Record<string, { range: number; sound: Sound }>;
+
+/**
  * How far each stinger is drawn anew each time it plays (render/audio/vary.ts; 1 is the usual): a blow a good deal, for a
  * fight plays it a hundred times; the sounds that are notes or a bell's stroke hardly at all, for they are tuned to one another.
  */

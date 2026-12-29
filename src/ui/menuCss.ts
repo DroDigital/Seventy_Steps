@@ -8,6 +8,7 @@
  */
 
 import { DISPLAY, PERIOD, SERIF, STRONG } from './hudKit';
+import { bookCss } from './bookCss';
 import { waysCss } from './waysCss';
 
 /** The menus' colours (round 38): ash for the print and the ground, and the haunt's eldritch purple for what is lit. */
@@ -591,7 +592,7 @@ const SAYS = `
 [data-menu][data-brief=line]>.talk-title,[data-menu][data-brief=bare]>:is(.talk-title,.talk-line,.talk-sheet,.talk-note){display:none}`;
 
 /** The page Ways Out of the journal (ui/waysOut.ts). */
-const NOTEBOOK = waysCss();
+const NOTEBOOK = waysCss() + bookCss();
 
 /** The developer console (ui/developerConsole.ts). */
 const CONSOLE = `

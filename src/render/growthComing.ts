@@ -2,7 +2,7 @@
  * How the growth comes and goes (docs/OUTSIDENESS.md 7.1). The first limb comes in play, in four seconds, once the Oath has been signed and
  * he is his own master again: it looks out of the sleeve, draws back, and comes. Those of the Name come at the next rest, in the dark, by
  * sound, and he gets up with them; so do the third and the fourth, as the book fills. The Throne's come before one's eyes, and his coat opens. One that is
- * undone draws back into the cloth; and when the hand is opened at the foot of the throne they fall from him. What was there when he is first
+ * undone draws back into the cloth, and one whose step lets go at a rest does so in the dark, by sound (2026-12-29); and when the hand is opened at the foot of the throne they fall from him. What was there when he is first
  * seen (a journey gone on with, the lever) is simply there.
  *
  * It goes by itself, from the game's own events; a scene that wants to lead it calls `holdGrowth` as it begins, `bringGrowth` at the moment it wants them to
@@ -185,6 +185,10 @@ export function stepGrowth(g: Game, dt: number): GrowthNow {
     const way = s.fallen ? 'fall' : 'back';
     begin(l, way, after);
     if (!after) sound(s, way === 'fall' ? 'spill' : 'strain', 0.7, way === 'fall' ? 0.85 : 1.05, 0.1);
+    if (s.rested && way === 'back') { // (the page did not hold it any more, and it lets go in the dark in which it came: the same sounds, the other way about)
+      sound(s, 'spill', 0.75, 0.92 - 0.05 * i, after + 0.3);
+      sound(s, 'swell', 0.6, 1.02 - 0.06 * i, after + 1.5);
+    }
     after += COMING[way].apart;
   });
   s.fallen = false;

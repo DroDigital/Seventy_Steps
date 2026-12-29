@@ -176,7 +176,7 @@ async function main(): Promise<void> {
     const [deg, up, off, x, y, z] = view.split(':').map(Number) as number[];
     const who = scene.middle ?? scene.care;
     const tr = c.transform.get(ids[who]!)!.pos;
-    const to = x === undefined || Number.isNaN(x) ? (scene.follows ? new THREE.Vector3(tr.x, tr.y + 0.6, tr.z).sub(zero) : new THREE.Vector3(...(scene.look ?? [0, 0.6, 0]))) : new THREE.Vector3(x, y, z);
+    const to = x === undefined || Number.isNaN(x) ? (scene.follows ? new THREE.Vector3(tr.x, tr.y + (scene.look?.[1] ?? 0.6), tr.z).sub(zero) : new THREE.Vector3(...(scene.look ?? [0, 0.6, 0]))) : new THREE.Vector3(x, y, z);
     const a = (deg! * Math.PI) / 180;
     const far = off ?? 4;
     const at = new THREE.Vector3(Math.sin(a) * far, up ?? 1.5, Math.cos(a) * far).add(to).setY(up ?? 1.5);
@@ -210,6 +210,7 @@ async function main(): Promise<void> {
       }
     }
     for (const p of beasts.pieces(zero)) draw(pic, eye, p, lights);
+    for (const p of beasts.caps((name) => c.transform.get(ids[name]!)!, zero)) draw(pic, eye, p, lights);
     return pic;
   };
 

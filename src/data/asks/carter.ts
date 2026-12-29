@@ -6,6 +6,7 @@
  * (docs/OUTSIDENESS.md 9.3, 9.5). Data only.
  */
 
+import { GOOD } from '../outside';
 import { askedKey, courtesyKey, deedKey, HE_SPOKE, replyKey, stepStruck, stepTaken, turnedKey, turningKey } from '../outsideKeys';
 import { REGIONS } from '../regions';
 import { CARTER_SAYS } from '../roads';
@@ -68,13 +69,13 @@ export const CARTER: Asks = {
       id: 'offer', told: askedKey(ID, 'silver_key'),
       asks: ['[quietly] What did he offer you?'],
       replies: [
-        { id: 'nothing_yet', say: 'Nothing. He has not spoken with me.', untold: HE_SPOKE, keeps: NINTH, then: ["[quietly] He will. He'll come when you're in want of something, and he'll have it by him.", ...THE_LAST] },
+        { id: 'nothing_yet', good: GOOD.silence, say: 'Nothing. He has not spoken with me.', untold: HE_SPOKE, keeps: NINTH, then: ["[quietly] He will. He'll come when you're in want of something, and he'll have it by him.", ...THE_LAST] },
         // (every kindness he offered turned down, and his book not signed)
-        { id: 'took_none', say: 'Kindnesses. I took none of them.', told: HE_SPOKE, untold: [stepTaken(1), stepStruck(1), ...REGIONS.map((r) => courtesyKey(r.id))], keeps: NINTH, then: ["[quietly] And you let it lie. [pause] That's more than I did.", ...THE_LAST] },
-        { id: 'everything', say: 'Whatever I happened to want just then.', told: HE_SPOKE, keeps: NINTH, then: ["[quietly] Yes. They're useful, too. [pause] Thank you for saying so.", ...THE_LAST] },
-        { id: 'i_signed', say: 'His book. My name is in it.', told: stepTaken(1), keeps: NINTH, then: ["[quietly] Thank you for saying so. [pause] I'll give it you all the same. It won't turn in a hand that has signed for him. Have that struck out first, and then go to the Guide.", ...THE_LAST] },
+        { id: 'took_none', good: GOOD.silence, say: 'Kindnesses. I took none of them.', told: HE_SPOKE, untold: [stepTaken(1), stepStruck(1), ...REGIONS.map((r) => courtesyKey(r.id))], keeps: NINTH, then: ["[quietly] And you let it lie. [pause] That's more than I did.", ...THE_LAST] },
+        { id: 'everything', good: GOOD.silence, say: 'Whatever I happened to want just then.', told: HE_SPOKE, keeps: NINTH, then: ["[quietly] Yes. They're useful, too. [pause] Thank you for saying so.", ...THE_LAST] },
+        { id: 'i_signed', good: GOOD.silence, say: 'His book. My name is in it.', told: stepTaken(1), keeps: NINTH, then: ["[quietly] Thank you for saying so. [pause] I'll give it you all the same. It won't turn in a hand that has signed for him. Have that struck out first, and then go to the Guide.", ...THE_LAST] },
         // (true of everybody, whatever has happened)
-        { id: 'cannot_say', say: 'I could not tell you which of it was an offer.', keeps: NINTH, then: ["[slowly] No. [pause] I couldn't either, until I'd taken it.", ...THE_LAST] },
+        { id: 'cannot_say', good: GOOD.silence, say: 'I could not tell you which of it was an offer.', keeps: NINTH, then: ["[slowly] No. [pause] I couldn't either, until I'd taken it.", ...THE_LAST] },
         { id: 'only_that', say: 'Only what he offered you.', deed: ONLY, then: ["[pause] That's what I said, when I was asked. [quietly] I'll be here, if you think of anything else."] },
       ],
     },

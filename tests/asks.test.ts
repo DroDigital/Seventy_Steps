@@ -42,7 +42,7 @@ const KEPT = new Set<string>([
   K.CLAIM, K.LOOKED_AWAY, K.CONFIDED, K.HE_SPOKE,
   K.BLESSED_FIRED, // (BLESSED is Father Iwanicki's to keep)
   ...Object.keys(DEEDS).flatMap((d) => [K.deedKey(d), K.turnedKey(d)]),
-  ...[1, 2, 3].flatMap((n) => [K.stepTaken(n), K.stepStruck(n)]),
+  ...[1, 2, 3].flatMap((n) => [K.stepTaken(n), K.stepStruck(n), K.byHandKey(n), K.slippedKey(n)]), // (undone, and by whom: with one's own hand, or by the page itself)
   ...REGIONS.flatMap((r) => [K.courtesyKey(r.id), K.declinedKey(r.id)]),
   ...POIS.map((p) => K.quietKey(p.id)),
   ...CARE_IDS.flatMap((c) => [K.careKey(c, 'asked'), K.careKey(c, 'orchard'), K.keptKey(c), K.lostKey(c), K.lostKey(c, 'tried'), K.lostKey(c, 'away'), K.lostKey(c, 'near'), K.gaveKey(c), K.broughtKey(c, 'true'), K.broughtKey(c, 'kind')]), // (what becomes of somebody in one's care: systems/care.ts, docs/IN_YOUR_CARE.md)

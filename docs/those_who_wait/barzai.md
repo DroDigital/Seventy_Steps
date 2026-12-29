@@ -8,9 +8,11 @@
 
 “Barzai the Wise they never found, nor could the holy priest Atal ever be persuaded to pray for his soul’s repose.” [og] The tale leaves it there, and gives no reason. Here is one: **one prays for the dead, and he had fallen up.** So nobody has prayed, and he hangs where he fell, neither up nor down.
 
-He wants three things: to be admired, to have the matter settled, and to know whether the boy is still living. He would name them in that order. **He is not in pain, he is not afraid, and he is never pitiable.** He has fallen for three hundred years and calls it a success.
+The last words that he said to anybody were for the boy: “Look away! . . . Go back! . . . Do not see! . . . Do not see!” [og]. He does not know whether he was heard.
 
-What he has never told anybody is that the gods did not run from him. He finds that out at the end, or rather he finds out what one has to do to see them dance: be quiet.
+He wants three things: to be admired, to have the matter settled, and to know that the boy did look away. He would name them in that order. **He is not in pain, he is not afraid, and he is never pitiable.** He has fallen for three hundred years and calls it a success.
+
+That the gods did not run from him he knows by now, and tells whoever asks, rather quietly. What he has not found out is what one has to do to see them dance: be quiet.
 
 ## 2. How it looks
 
@@ -18,16 +20,16 @@ What he has never told anybody is that the gods did not run from him. He finds t
 
 | | |
 |---|---|
-| what is seen | **a tall old man upside down in the air, and nothing holds him.** The crown of his head is about a metre and a third over the rock, so that his face is at one's own height, the wrong way up; his feet are at more than three |
+| what is seen | **a tall old man upside down in the air, and nothing holds him.** He hangs at the far end of the ledge, which is a metre and a half high, just where the footprints on the rock leave off: one sees him against the cloud from below, and climbs up to him. The crown of his head is about a metre and a third over the rock, so that his face is at one's own height, the wrong way up; his feet are at more than three |
 | build | all bone and beard: long hands, deep eyes, heavy white brows, a great nose |
 | face | the one in the picture scowls. **Lift the corners of the mouth and the inner ends of the brows:** he is delighted. Upside down a scowl looks like a smile and a smile like a scowl, so it is judged as it hangs, not as it stands |
-| hair, beard | white, to the waist; both stream **up**, past his chin and his chest, and never lie still |
+| hair, beard | white, the beard to the breastbone, the hair over the shoulders; both stream **up**, past his chin and his chest, and never lie still |
 | dress | a scholar's robe of grey-white wool, torn at the hem, a rope girdle whose ends float; it is bound in under the knees with the girdle's end, for decency, and billows; legs wrapped in felt and thongs; one sandal, and after the first talk **one bare foot** |
 | light | from below and in front, off a lantern on the rock under him (`light: 'lantern'`), to the side of his hands: under the brows, on the teeth, along the beard |
 
 **One would draw:** a flame in the shape of a man, burning upwards from his own head.
 **No rope, no edge, no hand that holds on,** nothing about the neck, nothing over him. The first thing one hears is a hale loud voice, before one has seen the face.
-The small falling figure on this ledge (`hk_barzai` in the scene `barzaisLedge`) goes away: he is here himself.
+The small falling figure on this ledge (`hk_barzai` in the scene `barzaisLedge`), five metres from him, goes away: he is here himself. The place's own lantern stands on the rock some five metres before him, and is Atal's.
 
 ## 3. What it does
 
@@ -53,6 +55,7 @@ About twenty-three seconds. **He turns as a man does floating on his back in a p
 
 He proclaims first and talks afterwards. Short, whole sentences, each of them set down like a foot on a summit. He has no doubts, and he corrects. Everything on earth is upside down and he is patient with it. The words of the tale are his at full voice (“The wisdom of Barzai hath made him greater than earth’s gods” [og]); since then he has got rid of *hath*, and says *I*.
 **He is funny because he is magnificent, and never at the cost of it.** When he whispers, at the end, it is the first time in his life.
+Of the boy he asks one thing without any thunder: *I told the boy to look away. Did he?* Atal did, and sends word of it.
 Atal, on him, is brief, very fond, and has not finished being angry.
 
 ## 5. What there is to do, and to decide
@@ -69,7 +72,7 @@ It loosens him, and in the same moment the cloud opens: “earth’s gods someti
 | **He would tell you to stay, and look.** | he folds his arms and is quiet. *You breathe very loud* | he *whispered*? Then he has seen them. Atal has been up on the roof with his lantern, and held it rather high |
 | *Are you not afraid to go on falling?* (only asks back) | of what? He has never hit anything | |
 
-Neither is a deed; both are what somebody prayed for.
+Neither is a deed; both are what somebody prayed for, and each takes 2 off the Tall Man's page ([OUTSIDENESS.md](../OUTSIDENESS.md) 3).
 
 ## 6. What we filled in
 

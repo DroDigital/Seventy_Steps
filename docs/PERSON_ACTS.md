@@ -48,10 +48,16 @@ In the order an act uses them in a frame. `alice.ts` is the plainest act to read
 | `gaze.ts` `Gaze.look(f, at, dt)` | the head toward a point, after the chest. Blend the *points*, not the angles |
 | `touch.ts` `goes(hand, k, to)`, `reach(f, side, hand, dt)` | the hands: begin with where a hand rests, and let each beat draw it to its own place by its own `k`; `reach` once, at the end. `handOf` gives what is held its place, `open` the fingers |
 | `hangs.ts` | the skirt |
+| `gown.ts` `seated(f, seat)` | the same for a body with cloth of its own (`BODY_JOINTS`), on a chair: called first in every frame, with the middle, the height and the edges of the seat; the coat lies in the lap, hangs from the knees and lies on the seat (`lapCloth.ts`) |
 | `blend.ts` `partWay(f, m.k, pose)` | round the whole of it: they come out of the stand that everybody has |
 | `limbs.ts` `hold(t, from, to, in, out)`, `ramp`, `ease`, `Follower` | time: a thing that is begun, held and let go; something that comes after and settles |
 
-What an act gives back: `struck` (wood, brick, clasp: where and how hard; whoever makes the sounds hears it by `views.struck`), `measure` (the breath somebody keeps, for what goes by it: the birds follow hers, until one is there oneself), `site`.
+What an act gives back: `struck` (what sounds at that moment, where and how hard: a name of the table `STRUCK` in `src/data/foleySounds.ts`, which says which recordings it is and from how far it is heard; a new sound is a line there and nothing else), `lamp` (the
+flame of a lantern that is the act's own, wherever it is now and how strong: the world is lit by it, so it moves as the hand does; the person's `light` in `src/data/placePeople/` is then `'own'`), `measure` (the breath somebody keeps, for what goes by it: the birds follow
+hers, until one is there oneself), `site`.
+
+What they work with may be a model of its own: `thing(f, parent, id, built)` (`src/render/personThings.ts`), its id in `src/data/personThings.ts`, made by `tools/people/thing.py`; `built` is what is shown where the file is not. What stays where it is while they work, and
+must be walked round (a wall, a pile), belongs to the place (`src/render/scenes/`, `src/world/monuments/`) and not to the act: the act shows its own copy on the light table alone (`personActs/bareStage.ts`), and the standing says with `works` how far one cannot stand before them.
 
 Yaw 0 faces +z; left is +x; y is up; metres in the figure's own frame, and the figure may be scaled: what is of the place's size is divided by `f.root.scale.y`.
 

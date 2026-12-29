@@ -13,6 +13,8 @@ export const VOCABULARY: ReadonlySet<string> = new Set([
   'names', 'ward', 'square',
   // the old general of the cats, and what most licences and half the Spanish tongue say; the tall man's instrument, and the brass one of the surveyor, who stands in the demo
   'general', 'instrument',
+  // Kuranes's nurse, and the night nurse at St. Mary's whom Joel Manton believes in, who is the demo's
+  'nurse',
   // a side quest's id, and the tale of a secret the demo keeps ("The Thing on the Doorstep": data/poisWaking.ts, arkham_doorstep)
   'doorstep',
   // kits and materials of the dungeons' looks (data/kits.ts)

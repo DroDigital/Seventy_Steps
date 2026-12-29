@@ -20,6 +20,28 @@ export const OUTSIDE = {
 /** The weights of the deeds (data/deeds.ts). */
 export const WEIGHT = { silence: 3, courtesy: 3, wrong: 5, chalk: 5, stone: 6, betrayal: 8 } as const;
 
+/**
+ * What a good decision takes off again (the author, 2026-12-29: "making good decisions should also lower the state of corruption accordingly"): the
+ * one beside each of the weights above, by what it would have weighed to do the other thing; and what is reckoned with no answer to mark it by.
+ */
+export const GOOD = {
+  silence: 2, // beside a silence or a courtesy; and what ends somebody's waiting where nothing evil could have been said
+  wrong: 3,
+  betrayal: 5,
+  kept: 5, // somebody brought through who was in his care, whoever it was (docs/IN_YOUR_CARE.md)
+  declined: 2, // the tall man's courtesy turned down
+} as const;
+
+/** The ways back that are done with one's own hands and feet (docs/OUTSIDENESS.md 3.3). */
+export const BY_HAND = {
+  stood: 20, // seconds he has stood still, so that he has been turned
+  within: 12, // ...and so many seconds after that he has to be walking against it
+  north: 30, // seconds of walking north in which it lets go
+  off: 0.7, // radians to either side that are still north
+  pause: 2, // seconds he may stop on the way
+  hurt: 0.9, // of his whole health, once he has said his name at a sign, until a horror falls
+} as const;
+
 /** How an answer is taken (docs/OUTSIDENESS.md 5.1 and 6.3): every one is held alike until the Secret Name; from then on the one that is his comes easily, and the others do not. And the light moves to his by itself. */
 export const LEAN = {
   hold: 0.5, // seconds any answer is held

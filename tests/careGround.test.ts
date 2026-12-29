@@ -413,11 +413,11 @@ describe('the way back', () => {
     }
   });
 
-  it('is said aloud too where whoever had sent one is gone themselves; and not to anybody\'s face, nor past the last step, nor after the end', () => {
+  it('is said aloud too where whoever had sent one is gone themselves; at the last step as well; and not to anybody\'s face, nor after the end', () => {
     const c = CARES.find((x) => !x.sender)!;
     const g = doneTo(c, 'lost');
     for (const n of [1, 2, 3] as const) takeStep(g, n);
-    expect(aloudNow(g), 'at the last step nothing is put right').toEqual([]);
+    expect(aloudNow(g).map((a) => a.deed), 'what is put right counts at the last step too (2026-12-29: docs/OUTSIDENESS.md 3.3)').toContain(lostDeed(c.id));
     const h = doneTo(c, 'lost');
     h.overworld!.ending = 'seal';
     expect(aloudNow(h)).toEqual([]);

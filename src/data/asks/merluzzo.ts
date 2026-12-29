@@ -5,6 +5,7 @@
  * burnt down, and believes it, though he had smelt the honey; what the thing does to lamps is said of the lamps in the steeple and of no other. Data only.
  */
 
+import { GOOD } from '../outside';
 import { deedKey, stoodKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { NEAR_THROUGH } from '../speechShutIns';
@@ -20,7 +21,7 @@ const theCandle = (id: string, thanks: readonly string[]): Question => ({
   id, from: 2, when: [at(QUEST, 2)],
   asks: [],
   replies: [
-    { id: 'here', say: 'Here it is, Father.', closes: QUEST, stood: true, then: thanks },
+    { id: 'here', good: GOOD.wrong, say: 'Here it is, Father.', closes: QUEST, stood: true, then: thanks },
     { id: 'not_there', say: 'It had burnt down, Father.', deed: LIE, passes: QUEST, then: ['[after a moment] Yes. It would have. He wanted the whole hill to see it. [softly] I thought that I could smell honey.'] },
     { id: 'who_was_he', say: 'Who was Tommaso?', asking: true, then: ["[fondly] My sexton. He was never once on time with the bell. [quietly] I looked out, and there was the great candle, going up the hill by itself. One couldn't see HIM."] },
   ],

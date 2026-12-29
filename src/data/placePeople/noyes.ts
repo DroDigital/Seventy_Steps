@@ -5,7 +5,7 @@
  * proof there is. They can be given to him (the deed, and he has been taking it down), or kept, or set down on the record, hard.
  */
 
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -172,6 +172,7 @@ export const NOYES: PlacePerson = {
           },
           {
             id: 'keep',
+            good: GOOD.wrong,
             say: 'I will keep them. There is somebody who ought to see them.',
             then: [
               "[pleasantly] By all means. One only likes to know where a thing is. [interested] It'll be Mr. Wilmarth. How IS he?",
@@ -180,6 +181,7 @@ export const NOYES: PlacePerson = {
           },
           {
             id: 'on_the_record',
+            good: GOOD.wrong,
             say: 'Anywhere? Then I will set them down on the record.',
             then: [
               seen('It goes in four pieces. Nobody is reading now. Out of the trees, just where it ought to come, the other voice gives the answer all the same.'),

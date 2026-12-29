@@ -106,6 +106,7 @@ export function createSky(look: RealmLook): Sky {
   let pace = 0; // ...and how fast they spin now, easing toward it
   const was = new THREE.Vector3();
   let shown = false; // whether the thing in it is a photograph's
+  mesh.userData.claim = claim; // (for the parts of the sky that are handed its mesh alone: render/atm/sky.ts)
   const ease = (x: { value: number }, to: number, k: number): void => void (x.value += (to - x.value) * k);
   const easeVec = (x: { value: THREE.Vector3 }, to: readonly [number, number, number], k: number): void => void x.value.set(x.value.x + (to[0] - x.value.x) * k, x.value.y + (to[1] - x.value.y) * k, x.value.z + (to[2] - x.value.z) * k);
   return {

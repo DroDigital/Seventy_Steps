@@ -1,8 +1,10 @@
 /** Creatures on the light table of the care's scenes (tools/acts/careTable.ts): their own files' clips, played by the frame and skinned here as the vertex stage does it. Development only. */
 
 import { readFileSync } from 'node:fs';
-import type * as THREE from 'three';
+import * as THREE from 'three';
+import { capForm, capWay } from '../../src/render/careActs/hats';
 import { parseModel, type CreatureModel } from '../../src/render/models/modelFormat';
+import { morphOffsets } from '../../src/render/models/modelMorphs';
 import { boneMatrices, createPose, createScratch, sampleClip } from '../../src/render/models/modelPose';
 import type { Piece } from './surface';
 
@@ -11,6 +13,8 @@ interface Beast {
   clip: string;
   at: number; // the frame of it
   mats: Float32Array;
+  morphs: Float32Array[]; // what each morph gives every vertex...
+  weights: Float32Array; // ...and how far each is on
   piece: Piece;
 }
 
@@ -31,7 +35,7 @@ export class Beasts {
       name: asset, mesh: null as unknown as THREE.Mesh, body: false, n, index: lod.index, uv: Float32Array.from({ length: n * 2 }, (_, i) => lod.uv[i]! / 65535),
       color: Float32Array.from({ length: n * 3 }, (_, i) => lod.ao[Math.floor(i / 3)]! / 255), picture: { data: rgba, w: page.size, h: page.size }, parts: null, at: new Float32Array(n * 3), normal: new Float32Array(n * 3), double: false, glow: 0,
     };
-    this.all.set(name, { model, clip: 'idle', at: 0, mats: new Float32Array(model.bones.length * 12), piece });
+    this.all.set(name, { model, clip: 'idle', at: 0, mats: new Float32Array(model.bones.length * 12), morphs: morphOffsets(model, 0), weights: new Float32Array(16), piece });
   }
 
   /** `clip` at its frame `at` from now on. */
@@ -46,15 +50,36 @@ export class Beasts {
     const pose = createPose(b.model.bones.length);
     const clip = b.model.clips.get(b.clip)!;
     sampleClip(clip, clip.loop ? b.at % clip.frames : Math.min(b.at, clip.frames), pose);
+    b.weights.set(pose.morph);
     boneMatrices(b.model, pose, { ...tr.pos, yaw: tr.yaw, scale: 1 }, createScratch(b.model.bones.length), b.mats, 0);
   }
 
+  /** The cap that is off somebody's head (src/render/careActs/hats.ts). */
+  caps(of: (name: string) => { pos: { x: number; y: number; z: number }; yaw: number }, zero: THREE.Vector3): Piece[] {
+    const out: Piece[] = [];
+    for (const [name, { model, clip, at }] of this.all) {
+      if (clip !== 'hybrid_hat') continue;
+      this.way ??= capWay(model);
+      this.form ??= capForm(model);
+      const m = this.way(at);
+      if (!m) continue;
+      const tr = of(name);
+      const g = this.form.clone().applyMatrix4(new THREE.Matrix4().makeRotationY(tr.yaw).setPosition(tr.pos.x - zero.x, tr.pos.y - zero.y, tr.pos.z - zero.z).multiply(m));
+      const n = g.getAttribute('position').count;
+      const take = (k: string): Float32Array => Float32Array.from(g.getAttribute(k).array);
+      out.push({ name: 'cap', mesh: null as unknown as THREE.Mesh, body: false, n, index: Array.from({ length: n }, (_, i) => i) as unknown as Piece['index'], uv: take('uv'), color: take('color').map((c) => c / 1.9), picture: null, parts: null, at: take('position'), normal: take('normal'), double: true, glow: 0 });
+    }
+    return out;
+  }
+  private way?: (frame: number) => THREE.Matrix4 | null;
+  private form?: THREE.BufferGeometry;
+
   pieces(zero: THREE.Vector3): Piece[] {
-    return [...this.all.values()].map(({ model, mats, piece }) => {
+    return [...this.all.values()].map(({ model, mats, piece, morphs, weights }) => {
       const lod = model.lods[0]!;
       for (let i = 0; i < piece.n; i++) {
         let [x, y, z, a, b, c] = [0, 0, 0, 0, 0, 0];
-        const [px, py, pz] = [lod.pos[i * 3]!, lod.pos[i * 3 + 1]!, lod.pos[i * 3 + 2]!];
+        const [px, py, pz] = [0, 1, 2].map((k) => morphs.reduce((sum, m, j) => sum + weights[j]! * m[i * 3 + k]!, lod.pos[i * 3 + k]!)) as [number, number, number];
         const [nx, ny, nz] = [lod.nrm[i * 4]! / 127, lod.nrm[i * 4 + 1]! / 127, lod.nrm[i * 4 + 2]! / 127];
         for (let k = 0; k < 4; k++) {
           const w = lod.weights[i * 4 + k]! / 255;

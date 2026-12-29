@@ -19,7 +19,7 @@ import { careAsked, careOpen, careOver, isGiven, isKept } from './careKept';
 import type { Game } from './components';
 import { creatureOf } from './creatures';
 import { realmAt } from '../world/worldMap';
-import { deed, isDone, isTurned, remeasure, standBy } from './outsideness';
+import { deed, isDone, isTurned, keepGood, remeasure, standBy } from './outsideness';
 import { careEnded, cared } from './quests';
 
 /** Takes somebody into the investigator's care: false if somebody else is in it, if theirs is over, or once an ending has been told. One at a time. */
@@ -47,8 +47,7 @@ export function closeCare(g: Game, id: CareId, end: 'kept' | 'lost' | 'gave', ho
   const ow = g.overworld;
   if (!ow || careOpen(g) !== id) return false;
   if (end === 'kept') {
-    ow.told.add(keptKey(id));
-    remeasure(g);
+    keepGood(g, keptKey(id));
     standBy(g, id);
   } else {
     const name = end === 'lost' ? lostDeed(id) : gaveDeed(id);

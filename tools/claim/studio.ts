@@ -126,7 +126,7 @@ function place(still: Still): Place {
       if (wet) {
         CLAIM_MIRRORED.value = 1;
         renderer.setRenderTarget(pooled);
-        renderer.render(pool, flat);
+        renderer.render(pool, eye); // (its clouds drift by where the eye stands)
         CLAIM_MIRRORED.value = 0;
       }
       renderer.setRenderTarget(laid);

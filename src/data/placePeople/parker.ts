@@ -3,9 +3,10 @@
  * Johansen swears he was swallowed up by an angle of masonry which shouldn't have been there; an angle which was acute, but behaved as if it were
  * obtuse." Of the seven who went ashore he is the only one nobody saw dead. He went into a corner, and for him it is still that minute: he is running
  * for the boat, and there is more of this stair than he remembers. Johansen has the other end of his line. He is never lied to, and he comes out or goes
- * on up as he likes; and not while the thing is behind him. Neither is a deed.
+ * on up as he likes; and not while the thing is behind him. The tower stands at his right hand, and it is his right side that it has. Neither is a deed.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -64,14 +65,14 @@ export const PARKER: PlacePerson = {
   name: 'Parker',
   title: 'Of the schooner Emma, out of Auckland',
   region: 'rlyeh',
-  at: [{ poi: SPIRE, spot: [3.5, -3.5], face: 0, untold: OUT }],
+  at: [{ poi: SPIRE, spot: [3.5, -3.5], face: 0.6, untold: OUT }], // (hard against the foot of the tower, which is at his right hand: he runs along it, and his face is toward whoever comes)
   body: { kind: 'person', look: { coat: 'black', hat: 'none', hair: 'dark' }, figure: 'parker' },
   act: { kind: 'own', heeds: true },
   hail: 'A man running up the same step',
   light: 'lantern',
   placeSays: [
     { told: OUT, line: 'Each course is turned a little on the one below. A line is made fast to the foot of it, and there is nobody on the line.' },
-    { told: UP, line: 'Somebody is climbing, a long way up. The line at the foot of the tower draws tight, and slackens, once in every round.' },
+    { told: UP, line: 'He is still climbing. The line at the foot of the tower draws tight, and slackens, once in every round.' },
   ],
   quest: QUEST,
   tale: TALE,
@@ -88,7 +89,7 @@ export const PARKER: PlacePerson = {
           starts: QUEST,
           marks: SPIRE,
           then: [
-            "[evenly] I say seven names. For six of them I know where they are. [pause] Parker slipped, and went in at a corner. I told the court so, and they wrote down that he fell.",
+            "[evenly] I say seven names. For six of them I know where they are. [pause] Parker slipped, and went in at a corner. [flatly] To the court I said that he fell down a hole.",
             "[quietly] He had a line on him off the yacht, and I had the other end. I came to the boat with forty feet of it, cut off clean. I've been splicing on to that ever since. [pause] There's a tower, all twisted. Would you go and look?",
           ],
         },
@@ -97,7 +98,7 @@ export const PARKER: PlacePerson = {
           say: 'Which corner did he go in at?',
           when: [at(QUEST, 0)],
           marks: SPIRE,
-          then: ['[flatly] I drew it for the court. They turned the paper round, and round again. [pause] It looked right to me each time.'],
+          then: ["[flatly] I have tried to draw it. I turn the paper round, and round again. [pause] It looks right to me each time."],
         },
         {
           id: 'his_line',
@@ -142,7 +143,7 @@ export const PARKER: PlacePerson = {
     { just: true, told: OUT, lines: ["[stamping his feet] It doesn't MOVE. [pause] Lovely. Look at that."] },
     { told: [OUT], lines: ['[shaking his arm] Which way did you say the mate was?'] },
     { just: true, told: UP, lines: ['[panting] Four hundred and one. Four hundred and two.'] },
-    { told: [UP, LATER], lines: ["[from above] All well! [pause] Tell the mate that he splices like a grocer."] },
+    { told: [UP, LATER], lines: ["[calling out] All well! [pause] Tell the mate that he splices like a grocer."] },
     { told: UP, keeps: LATER, lines: ["[cheerfully] I nearly had him that time. Hawkins. I saw his boot. [pause] It's not so bad, now that I've a line on me. You'd be surprised."] },
     { when: [at(QUEST, 3)], told: QUIET, lines: ['[panting] It HAS gone quiet. [pause] Hasn\'t it?'] },
     { when: [at(QUEST, 3)], keeps: QUIET, lines: ["[slowing down] Hold on. It's gone quiet. [pause] I can hear the water in my own boots."] },
@@ -157,11 +158,11 @@ export const PARKER: PlacePerson = {
     { when: [at(QUEST, 1)], told: SENT, lines: ['[panting] Once round. Stone on your left hand. [pause] Four hundred and thirty.'] },
     { when: [at(QUEST, 1)], keeps: SENT, lines: ["[panting] Go right round the foot of it, to the other side of the steps. If a corner goes in where it came out, take no notice. They all do it."] },
     ...asks(QUEST, [
-      seen('A man in a wet oilskin is running up the side of the tower, and he has been on the same step ever since I came. His left arm and his shoulder are not behind the stone. They stop at it, along an edge as straight as a ruler.'),
+      seen('A man in a wet oilskin is running up the side of the tower, and he has been on the same step ever since I came. His right arm and his shoulder are not behind the stone. They stop at it, along an edge as straight as a ruler.'),
       "[out of breath] You're not one of ours. Never mind. Get ON, get on, the mate's holding the boat!",
       "[panting] He'll hold it. He's Norwegian. He went back two miles once, for my cap. [annoyed] And now I've lost the thing again.",
       '[counting] Four hundred and eleven. Four hundred and twelve. [pause] There was a good deal less of this coming up.',
-      "[puzzled] I put my left hand out when I slipped, and it went in somewhere. Can you see it? [pause] No. Nor can I.",
+      "[puzzled] I put my right hand out when I slipped, and it went in somewhere. Can you see it? [pause] No. Nor can I.",
       "[practical] I've got a line on me. If you took it once round the foot of this thing, I'd know which way round I was. [quickly] Only don't pull.",
       seen('He shakes a coil off his shoulder without stopping, and the end of it falls past me. A little later it lands at my feet.'),
     ]),
@@ -172,7 +173,7 @@ export const PARKER: PlacePerson = {
       { ...ask('who_opened', 'Who opened the great door?', "[panting] Donovan. He'd very good hands. He could open a tin with a spoon. [pause] We all told him to, mind."), untold: OUT },
       { ...ask('anybody_else', 'Do you meet anybody in there?', "[panting] There's a fellow goes past, the other way. I say good day to him. [pause] [thoughtfully] He's got my cap on."), untold: OUT },
       { ...ask('what_day', 'What day is it, where you are?', '[panting] Monday. [pause] The twenty-third of March. Why, what have YOU got?'), untold: [OUT, UP] },
-      { ...ask('look_back', 'What is it that is behind you?', "[quickly] I didn't look. Briden looked. [pause] Where was I? Four hundred and something."), untold: [OUT, UP] },
+      { ...ask('look_back', 'What is it that is behind you?', "[quickly] I didn't look. [pause] Nobody gave the word to run, you know. We were just all of us running. [pause] Where was I? Four hundred and something."), untold: [OUT, UP] },
     ],
     questions: [
       {
@@ -183,18 +184,19 @@ export const PARKER: PlacePerson = {
         replies: [
           {
             id: 'the_mate',
+            good: GOOD.wrong,
             say: 'It has gone down. The mate got away. He has your other end.',
             then: [
               '[pleased] Has he? Good old... [pause] Who else?',
               seen('I tell him who else.'),
-              "[after a while] I had Hawkins by the sleeve. [pause] [hoarsely] Stand clear, will you?",
+              "[after a while] I had Hawkins by the sleeve. [pause] He wouldn't come. [hoarsely] Stand clear, will you?",
               seen('He takes hold of the line, leans back on it, and steps out of the corner sideways, as a man comes out of a narrow hatch. All of him is there.'),
-              "[shaking his left arm] It's gone to sleep. [pause] It's got a different sort of wet on it.",
+              "[shaking his right arm] It's gone to sleep. [laughing] It's only gone to SLEEP!",
             ],
           },
           {
             id: 'three_years',
-            say: 'It has gone down. But it was three years ago. One is left.',
+            say: 'It has gone down. But it was three years ago. Only the mate is left.',
             then: [
               '[pause] Three YEARS? [slowly] I had Hawkins by the sleeve just now.',
               seen('He looks up the stair. It is the first time that I have seen him stand still.'),
@@ -206,7 +208,7 @@ export const PARKER: PlacePerson = {
             id: 'would_you',
             say: 'Do you want to come out, whatever I tell you?',
             asking: true,
-            then: ["[panting] If the mate's there, I'm coming. [pause] If it's only you and the rocks, no offence, I'd sooner go after the others."],
+            then: ["[panting] If there's a boat to come out TO, I'm coming. [pause] If it's only you and the rocks, no offence, I'd sooner go after the others."],
           },
         ],
       },
@@ -221,7 +223,7 @@ export const PARKER: PlacePerson = {
 
   mutters: [
     '[panting] Four hundred and nine. Four hundred and ten.',
-    '[shouting over his shoulder] Come ON, Hawkins!',
+    '[calling up the stair] Hawkins! [pause] Is that YOU?',
     '[panting] I had it on my head when we landed. I know I did.',
     seen('He looks back over the shoulder that he has, as far as his own ear, and thinks better of it.'),
   ],

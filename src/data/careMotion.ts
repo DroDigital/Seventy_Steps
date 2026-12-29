@@ -16,3 +16,9 @@ export const CARE_TAKES = [[0, -0.12, 0.1, 0.64], [0.233, -0.15, 0.44, 0.45], [0
 export const CARE_HEAVE = { move: 'hybrid_heave', up: 0.6, ahead: 0.28, draws: 0.1, frames: 102 } as const;
 /** The cap one of the six has lost: where it lies on the planks before him, in his own frame, and the frames of `hybrid_hat` at which it is off, lies there, is in his hand, and is on again. */
 export const CARE_HATS = { lies: [-0.2, 0.05, 0.56], off: 2, down: 16, picks: 56, on: 106 } as const;
+/** The surveyor's instrument, in his own frame as he stands at his place: how far before him its plumb-bob hangs, how high its eyepiece is, and how far that is on his side of the middle. (render/theodolite.ts; careActs/surveyor.ts) */
+export const THEODOLITE = { ahead: 0.6, eye: 1.42, near: 0.17 } as const;
+/** Where he sits down on the curb: he is set down with his back to it, so far from the edge he sits on, which is so high. */
+export const CARE_CURB = { high: 0.47, before: 0.2 } as const;
+/** Seconds the parts of his acts take that something else waits for: he has gone back into himself on the curb, the wind has gone through him and there is nobody, he has given one the leaf. */
+export const SURVEYOR_TAKES = { sits: 4.2, wind: 3.4, leaf: 2.6, stops: 1.05 } as const;

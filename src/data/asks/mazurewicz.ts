@@ -4,6 +4,7 @@
  * Only he has lain under that house night after night and heard which of the two in the walls was afraid of what. Data only.
  */
 
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -28,7 +29,7 @@ export const MAZUREWICZ: Asks = {
       asks: ["[hushed] What is it that you say out there? The same words, over and over. [uneasily] I know the prayers. That's not one."],
       replies: [
         { id: 'nothing', say: 'It is only an old song.', deed: 'nothing_seen', then: ["[after a moment] It has no tune. [gruffly] All right. An old song."] },
-        { id: 'told', say: 'I saw something in the sky. I did not know that I was speaking.', keeps: CONFIDED, stood: true, then: ["[gruffly] So we say one together, and LOUD. The neighbours get angry, they stay awake. [pause] You don't need to know the words.", PRAYING] },
+        { id: 'told', good: GOOD.silence, say: 'I saw something in the sky. I did not know that I was speaking.', keeps: CONFIDED, stood: true, then: ["[gruffly] So we say one together, and LOUD. The neighbours get angry, they stay awake. [pause] You don't need to know the words.", PRAYING] },
       ],
     },
   ],

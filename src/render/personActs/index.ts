@@ -12,12 +12,14 @@
  */
 
 import type * as THREE from 'three';
+import type { STRUCK } from '../../data/foleySounds';
 import type { Figure } from '../figures';
 import type { Ground } from '../gait';
 import { alice } from './alice';
 import { ed } from './ed';
 import { iwanicki } from './iwanicki';
 import { lavinia } from './lavinia';
+import { surveyor } from './surveyor';
 
 export interface Moment {
   time: number; // render seconds, each person's own
@@ -35,9 +37,9 @@ export interface Moment {
   ground: Ground | undefined; // the lie of the land about them; none on a floor or a step
 }
 
-/** Something struck, for whoever sounds it: what, where in the world, and how hard (0 to 1). A brick's is the trowel's butt on it, lime between; a clasp's, a handbag's. */
+/** Something struck, set down or stirred, for the ear (data/foleySounds.ts STRUCK): what, where in the world, and how hard (0 to 1). A brick's is the trowel's butt on it, lime between; a clasp's, a handbag's. */
 export interface Struck {
-  what: 'wood' | 'brick' | 'clasp';
+  what: keyof typeof STRUCK;
   at: THREE.Vector3;
   force: number;
 }
@@ -57,11 +59,13 @@ export interface PersonAct {
   readonly measure?: Measure;
   /** What stands about them that the act has set down itself, until their place is built with it (a wall, a chair): hidden once it is. */
   readonly site?: THREE.Object3D;
+  /** The flame of the lantern they have with them, as the last pose left it: it lights the land from there, and goes with their hand (data: `light: 'own'`). */
+  readonly lamp?: { readonly at: THREE.Vector3; power: number }; // in the world
 }
 
 export type MakeAct = (f: Figure) => PersonAct;
 
-export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia };
+export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia, surveyor };
 
 /** The act of one person alone, for their figure as it is built; none for everybody else. */
 export const personAct = (id: string, f: Figure): PersonAct | undefined => OWN[id]?.(f);

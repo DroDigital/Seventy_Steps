@@ -4,6 +4,7 @@
  * she is handled; and what he wrote of it lies under his coat, the names on the last leaf. Data only.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask } from '../topics';
@@ -47,7 +48,7 @@ export const JOHANSEN: Asks = {
       replies: [
         { id: 'lend_it', say: 'Give it to me. I will see that he gets it.', deed: LENT, then: ["[relieved] Good. [pause] The names are on the last leaf. Ask him if he'd read as far as that."] },
         {
-          id: 'keep_it', say: 'Nobody gets it. Seal it, and send it to your wife.', stood: true,
+          id: 'keep_it', good: GOOD.betrayal, say: 'Nobody gets it. Seal it, and send it to your wife.', stood: true,
           page: {
             title: "The Last Leaf of Johansen's Paper",
             text: [

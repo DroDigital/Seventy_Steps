@@ -93,6 +93,7 @@ function sentence(g: Game, id: EndingId, w: Want): string {
     case 'undo': return line(w.step === 3 ? 'ways.undo3' : w.step === 2 ? 'ways.undo2' : 'ways.undo1');
     case 'land': return line('ways.lands');
     case 'names': return line('ways.names');
+    case 'copy': return line('ways.copy');
     case 'hill': {
       const step = stepLines(g, id);
       if (!step) return line('ways.hill');

@@ -11,6 +11,7 @@ export const CARE_FOES = {
   round: 1.3, // metres at which he begins to walk round somebody who stands in his way...
   berth: 0.95, // ...and by how much
   takes: { move: 'hybrid_take_hold', frames: 100, blow: 72 }, // he looks, bends, and has hold of them on that frame: more than `CARE.shows` after he began
+  sets: 45, // frames at the most in which he turns to them before he bends
   again: 3.2, // seconds before he bends down to them again
   hauls: { move: 'hybrid_haul', frames: 60, pace: 0.9 },
   heaves: { move: 'hybrid_heave', frames: 102 }, // ...where they do not come away: they have their arms round something
@@ -20,7 +21,8 @@ export const CARE_FOES = {
   follows: 0.7, // seconds after one another in which they turn to go home
   gone: 45, // metres from everybody at the screen past which nobody asks whether he is seen to go
   floor: 1, // the health at which he has had enough of it
-  leash: 60, // metres
+  stuck: 4, // seconds in which he gets no farther on his way, until he is past what holds him up as soon as nobody looks
+  fetch: 5, // metres from everybody past which one who has been knocked off the planks gives up on the straight way, and walks round
 } as const;
 
 export const CARE_WORDS = {

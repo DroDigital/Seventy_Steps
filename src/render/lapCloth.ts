@@ -23,6 +23,8 @@ export const LAP = {
   falls: 0.02, // how far it hangs down beside the chair where it is sat on
   shin: 0.062, // it hangs no nearer to the middle of a shin than this
   calf: 0.07,
+  instep: 0.035, // how far over the middle of an ankle a shoe holds up what comes down on it,
+  shoe: 0.13, // and how far ahead of it
   round: 0.05, // how round it goes over an edge
   over: 0.012, // its own thickness on the seat
 } as const;
@@ -89,6 +91,8 @@ export function layOnLap(at: Float32Array, lap: Lap, seat: Seat, fx: number, fz:
     const crease = Math.max(Math.abs(out0) + 0.015 * size, hip[0] + 0.11 * size);
     const onThigh = (o: number): number => hip[1] + (o - hip[0]) * Math.tan(lean) + thigh / Math.cos(lean) - dip;
     const before = Math.max(knee[0] + LAP.knee * size, ankle[0] + LAP.shin * size * 0.9) - dip * 0.8;
+    const instep = ankle[1] + LAP.instep * size;
+    const overShoe = Math.min(1, Math.max(0, (ankle[0] + LAP.shoe * size - before) / (0.06 * size))); // (with the feet drawn back there is none under it)
     const upper: P2[] = [[Math.abs(out0), y0], [crease, onThigh(crease) + 0.01 * size], [knee[0] + nx * thigh * 0.4, knee[1] + ny * thigh - dip], [before, knee[1] - 0.01 * size]];
     // Behind: down on the seat, over it to its edge, and down from there, before or behind the calf as it comes.
     const facing = fx * cx + fz * cz;
@@ -110,8 +114,9 @@ export function layOnLap(at: Float32Array, lap: Lap, seat: Seat, fx: number, fz:
     for (let k = 1; k < rows; k++) {
       s += lap.down[c * rows + k - 1] * size;
       const [p, q] = [along(upper, s), along(lower, s)];
-      const o = p[0] + (q[0] - p[0]) * share;
-      let y = p[1] + (q[1] - p[1]) * share;
+      const short = Math.max(0, instep - p[1]) * overShoe; // what would hang down before the shoe lies on it, and forward along it
+      const o = p[0] + short * 0.9 + (q[0] - p[0] - short * 0.9) * share;
+      let y = p[1] + short * 0.8 + (q[1] - p[1] - short * 0.8) * share;
       const lapped = Math.min(1, Math.max(0, (s - 0.05 * size) / (0.18 * size))) * Math.min(1, Math.max(0, (0.75 * size - s) / (0.2 * size))); // on the way along the thigh
       y -= LAP.falls * size * side ** 4 * lapped;
       const broad = knee[2] === 0 ? 0 : Math.abs(knee[2]);

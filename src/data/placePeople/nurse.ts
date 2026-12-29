@@ -5,6 +5,7 @@
  * is wanted. Whether she has come here or he has dreamt her he does not know himself, and she does not ask. Both answers are kind: neither is a deed.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -55,7 +56,7 @@ export const NURSE: PlacePerson = {
   name: 'The Old Nurse',
   title: 'Of Trevor Towers',
   region: 'dreamlands',
-  at: [{ poi: HOLLOW, spot: [3.6, 1.6], face: 0, untold: [TO_HIM, LET_OFF] }],
+  at: [{ poi: HOLLOW, spot: [1.6, 0.6], face: 0, untold: [TO_HIM, LET_OFF] }],
   body: { kind: 'person', look: { coat: 'grey', hat: 'cap', hair: 'white' }, figure: 'nurse' },
   act: { kind: 'own', heeds: true, calm: true },
   hail: 'An old woman on a folding stool',
@@ -139,7 +140,7 @@ export const NURSE: PlacePerson = {
 
   asks: {
     inquiries: [
-      ask('slipped_away', 'How did he slip away from you?', "[brushing] It was a warm afternoon. He was watching the clouds, and I was watching him. [pause] We found him by the hat. He wasn't grateful. He told me that he'd been just about to sail."),
+      ask('slipped_away', 'How did he slip away from you?', "[brushing] It was a warm afternoon. He was watching the clouds, and I was watching him. [pause] We found the hat first, in the gorse. He wasn't grateful, when we woke him. He'd been just about to sail."),
       ask('the_party', 'What is he late for?', "[briskly] The vicar's lawn-party. The carriage has been round this half hour, and his mother in it. [pause] He hates it. There's a girl there who laughs at him. [firmly] He'll go, and he'll hand the cake."),
       ask('is_it_a_dream', 'Do you know that this is a dream?', "[comfortably] I should think I do. Look at you, you're fast asleep. [pause] Somebody was minding you, all the same. [dryly] You kick."),
     ],
@@ -152,6 +153,7 @@ export const NURSE: PlacePerson = {
         replies: [
           {
             id: 'go_to_him',
+            good: GOOD.silence,
             say: 'Go to him. He would like to be scolded.',
             then: [
               '[pause] WOULD he? [with relish] Would he, indeed.',
@@ -161,6 +163,7 @@ export const NURSE: PlacePerson = {
           },
           {
             id: 'go_home',
+            good: GOOD.silence,
             say: 'You can go home. He can manage.',
             then: [
               "[slowly] Can he? [pause] Nobody ever came to say. You don't like to get up, until somebody does.",

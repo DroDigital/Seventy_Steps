@@ -18,7 +18,7 @@ The tales give her no look. This is a nurse in a great house by the Cornish sea 
 
 | | |
 |---|---|
-| what is seen | a stout old woman, as solid as a teapot in a country made of moonlight; round red cheeks, bright blue eyes, white hair parted in the middle; a mouth that is about to be amused and will not have it seen |
+| what is seen | a stout old woman of about seventy, as solid as a teapot in a country made of moonlight; a broad square face, bright blue eyes under straight brows, white hair parted in the middle; a thin mouth that is about to be amused and will not have it seen. **The picture has her cheeks painted red like a doll's: they are only weathered** |
 | dress | dark grey stuff to the ankles, a small white collar, a long white apron with a frill at the shoulders, creased from the lap; a full white cap; black laced boots. Everything has been washed a hundred times and mended twice |
 | stool | a folding one, of ash and carpet, the carpet worn pale in the middle |
 | in her lap | **a very small sailor hat**: straw, a navy ribbon, one end of it chewed |
@@ -29,7 +29,7 @@ Nothing about her is strange. In that wood, that is what is strange.
 
 ## 3. What it does
 
-The light is the moon's, high and to her left, on the cap, the apron and the hat. The lantern of the place burns behind her by the hollow and rims her; nothing stands between her and whoever comes.
+The light is the moon's, high and to her left, on the cap, the apron and the hat. She sits beside the hollow, on the side one comes from, near enough to put a hand down into the grass of it. The lantern of the place burns behind her on her right, and rims her; nothing stands between her and whoever comes.
 
 About twenty-two seconds, all of it sitting, the back never touching anything:
 
@@ -72,7 +72,7 @@ The name is not told: “when awake he was called by another name” [c].
 | **You can go home. He can manage.** | nobody ever came to say. She gives one the hat and goes along “the long white road to the village” [c] | the hat does not fit; he did try it. *She said that I could manage?* Then he had better see about the sky |
 | *How long have you been sitting here?* (only asks back) | a minute. A good minute. *I've got my mother's hands* | |
 
-Neither is wrong. The first gives a man what he wants, the second what she can give. Neither is a deed.
+Neither is wrong. The first gives a man what he wants, the second what she can give. Neither is a deed, and each takes 2 off the Tall Man's page ([OUTSIDENESS.md](../OUTSIDENESS.md) 3).
 
 ## 6. What we filled in
 

@@ -14,12 +14,16 @@ import type { Figure } from '../figures';
 import type { Ground } from '../gait';
 import { civilMan } from './civilMan';
 import { heldOut, newHandLife, type HandLife, type HandOut } from './hand';
+import { Played } from './played';
 import { surveyor } from './surveyor';
 import type { CareAct, CareMoment, MakeCareAct } from './types';
 import { zadok } from './zadok';
 
 /** Whose acts are made. Whoever is not here stands and walks as everybody does, and still answers to a hand. */
 export const CARE_ACTS: Readonly<Record<string, MakeCareAct>> = { zadok, civil_man: civilMan, surveyor };
+
+/** ...and who has something of their act about them whatever they are at (a hat that is no part of the body): made as soon as they are drawn. */
+const ALWAYS: ReadonlySet<string> = new Set(['civil_man']);
 
 interface Player {
   figure: Figure;
@@ -52,13 +56,14 @@ export function createCareCast(g: Game): CareCast {
       let p = players.get(id);
       if (p && p.figure !== f) players.delete(id), (p = undefined);
       if (!p) {
-        if (!beat && !(theirs && g.care?.held)) return 0;
-        const make = CARE_ACTS[who] ?? CARE_ACTS.surveyor;
-        players.set(id, (p = { figure: f, act: make(f) }));
+        if (!beat && !(theirs && g.care?.held) && !ALWAYS.has(who)) return 0;
+        const make = CARE_ACTS[who];
+        players.set(id, (p = { figure: f, act: make ? make(f) : new Played(f, {}) }));
       }
       const held = theirs ? g.care?.held : undefined;
       const life = theirs ? [...hands.values()].find((h) => h.to === id) : undefined;
-      const other = (e: Entity | undefined): CareMoment['with'] => {
+      const other = (e: Entity | { x: number; z: number } | undefined): CareMoment['with'] => {
+        if (typeof e === 'object') return { at: own(f, new THREE.Vector3(e.x, g.world.ground(e.x, e.z), e.z)), yaw: 0 };
         const tr = e !== undefined ? g.ecs.c.transform.get(e) : undefined;
         return tr ? { at: own(f, new THREE.Vector3(tr.pos.x, tr.pos.y, tr.pos.z)), yaw: tr.yaw - f.root.rotation.y } : null;
       };
@@ -71,7 +76,7 @@ export function createCareCast(g: Game): CareCast {
         hand: held ? { kind: held.kind, since: (g.frame - held.at) / SIM.hz, at: life ? own(f, at.copy(life.palm)).clone() : null } : null,
       };
       const k = p.act.pose(moment);
-      if (k <= 0 && !beat && !held) players.delete(id);
+      if (k <= 0 && !beat && !held && !ALWAYS.has(who)) players.delete(id);
       return k;
     },
     hand(id, f, time, dt) {

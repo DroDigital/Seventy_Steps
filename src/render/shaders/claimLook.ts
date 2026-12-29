@@ -213,7 +213,8 @@ vec4 claimLook(vec3 ray) {
     presence = max(presence, inside * smoothstep(0.0, 0.08, uClaimOpen));
   }
 
-  float seed = exp(-r * r / (0.0036 * size * size)) * smoothstep(0.1, 0.5, uClaimOpen) * (1.0 - uClaimPetal[19]);
+  vec2 core = p - uClaimGaze * (0.015 + 0.2 * uClaimNear) * size;
+  float seed = exp(-dot(core, core) / (0.006 * size * size)) * smoothstep(0.1, 0.5, uClaimOpen) * (1.0 - uClaimPetal[19]);
   col = mix(col, foldHue(0.9, hue), 0.85 * seed);
 
   if (uClaimFigure > 0.001) {

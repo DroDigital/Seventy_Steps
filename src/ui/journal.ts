@@ -35,6 +35,9 @@ import { box, button, columns, el, footer, heading, pictured, tabs, title } from
 import { plateOf } from './plates';
 import { briefLine, goalLine } from './questBrief';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
+import { bookTitle } from '../systems/bookWords';
+import { pageLines } from '../systems/outsideness';
+import { openBook, writeBook } from './bookPage';
 import { waysPage, writeWays } from './waysOut';
 
 const TABS = (): string[] => [t('journal.tab.quests'), t('journal.tab.journey'), t('journal.tab.docs'), t('journal.tab.guide'), t('journal.tab.bestiary')];
@@ -169,7 +172,7 @@ function handedTo(g: Game): Handed[] {
   return [...(g.overworld?.told ?? [])].flatMap((k) => by.get(k) ?? []).reverse();
 }
 
-function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void): void {
+function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, openPage: () => void): void {
   const read = [...(g.overworld?.read ?? [])].filter((n) => DOCUMENTS[n]);
   const handed = handedTo(g);
   resources(p, [
@@ -178,7 +181,13 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void): vo
   ]);
   const { split, list } = columns(p);
   let first: InspectSpec | undefined;
-  // (the page in the investigator's own hand, docs/OUTSIDENESS.md 3.4, comes here, before everybody else's)
+  if (pageLines(g).length) { // the page in the investigator's own hand (docs/OUTSIDENESS.md 3.4), before everybody else's
+    heading(list, t('ways.own'));
+    const row = button(list, bookTitle(g), openPage, true, t('book.open'));
+    pictured(row, mark('quill'));
+    first = { kicker: t('ways.head'), title: bookTitle(g), body: (host) => void writeBook(host, g, true) };
+    tagInspect(row, first);
+  }
   if (handed.length) heading(list, t('journal.handedHead', { n: handed.length }));
   for (const { who, page } of handed) {
     const from = t('talk.from', { name: story(speakerDef(who)?.name ?? '') });
@@ -221,7 +230,7 @@ export function journalPage(g: Game, back: () => void, show: (p: Page) => void, 
     tabs(p, TABS(), at, open, page);
     if (at === 0) questsTab(p, g, () => open(0), () => show(waysPage(g, () => show(page))));
     else if (at === 1) journeyTab(p, g);
-    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))));
+    else if (at === 2) documentsTab(p, g, (name) => void (showDocument(name, t('keys.back')) || show(documentPage(name, () => show(page)))), () => show(openBook(g, () => show(page))));
     else if (at === 3) fieldGuideTab(p, g);
     else bestiaryTab(p, g);
     footer(p, at === 1 ? t('journey.standingNote') : at === 4 ? t('journal.creaturesNote') : '\u00a0', back); // (a line kept for a hint on every tab, so that the foot stays where it is from one to the next)

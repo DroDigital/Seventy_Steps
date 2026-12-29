@@ -12,6 +12,7 @@ import { isGone } from './careKept';
 import type { Game } from './components';
 import { ended } from './endings';
 import { firstMeeting, sameMeeting } from './meetings';
+import { byHis, copyDue } from './fairCopy';
 import { claimed, freeHand, outsideStage } from './outsideness';
 import { stageOf, UNSTARTED } from './quests';
 import { isVoice, openEndings } from './roads';
@@ -51,6 +52,7 @@ export function stands(g: Game, c: Cond, who?: string): boolean {
   if (c.claimed !== undefined && c.claimed !== claimed(g)) return false;
   if (c.helped && (who === undefined || !isVoice(g, who))) return false;
   if (c.free !== undefined && c.free !== freeHand(g)) return false;
+  if (c.copy !== undefined && !(c.copy === 'his' ? byHis(g) : copyDue(g))) return false;
   if (c.whole !== undefined && c.whole !== (ended(g) || openEndings(g).length > 0)) return false; // (once an ending has been told there is nothing to be gone and got any more)
   if (c.from === undefined && c.upto === undefined) return true;
   const stage = outsideStage(g);

@@ -37,8 +37,8 @@ const SEAT = {
 /** On his back, a little over to his left, the head on the planks and fallen that way; the bottle along his ribs in the crook of that arm, the other arm flung out with its palm up. */
 const BED = {
   hips: [0, 0.192, -0.02] as const, body: [-89, 0, 0, 9] as const, torso: [-2, 3, 0] as const, head: [4, 26, 4] as const,
-  R: { at: [-0.56, 0.045, -0.5], fingers: [-0.82, -0.02, 0.42], palm: [-0.05, 1, 0.1], elbow: [-0.6, -0.2, -0.7], on: 'ground', curl: -1.05 } as HandKey,
-  L: { at: [0.035, 0.3, 0.175], fingers: [-0.86, 0.5, 0.05], palm: [0.05, -0.1, -1], elbow: [0.9, -0.55, 0.05], curl: -0.45 } as HandKey,
+  R: { at: [-0.6, 0.05, -0.72], fingers: [-0.55, -0.02, -0.83], palm: [0, 1, 0.05], elbow: [-0.6, -0.2, 0.8], on: 'ground', curl: -1.05 } as HandKey,
+  L: { at: [0.02, 0.29, 0.275], fingers: [-0.86, 0.5, 0.05], palm: [0.05, -0.1, -1], elbow: [0.9, -0.55, 0.05], curl: -0.45 } as HandKey,
   footR: foot(-0.17, 0.07, 0.4, [0, -22, 0], [-0.3, 1, 0.2]),
   footL: foot(0.16, 0.08, 0.74, [-62, 30, 0], [0.4, 1, 0]),
 };
@@ -68,6 +68,7 @@ const sitsDown = new Score([
   { t: 2.2, hips: SEAT.hips, footR: SEAT.footR, R: { at: [-0.36, 0.045, -0.3], fingers: [-0.5, -0.2, -0.5], palm: [0, -1, 0], elbow: [-0.6, 0.4, -0.6], on: 'ground', curl: -1.5 }, torso: [18, 2, 0] },
   { t: 2.45, footL: foot(0.18, 0.14, 0.36, [-18, 16, 0]), L: { at: [0.2, 0.26, 0.26], fingers: [-0.6, -0.3, 0.7], palm: [-0.4, -0.9, 0] } },
   { t: 2.62, R: { at: [-0.01, 0.62, 0.27], fingers: [0.75, 0.4, -0.35], palm: [0.2, -0.1, -1], elbow: [-1, -0.7, 0.1], curl: -0.2 }, head: [4, 6, 0] }, // the pipe out of his mouth, and by
+  { t: 2.66, footL: foot(0.19, 0.14, 0.53, [-40, 20, 0]) },
   { t: 2.85, footL: SEAT.footL, body: SEAT.body, head: [16, 14, 0] },
   { t: 3, R: { at: [-0.06, 0.3, 0.17], fingers: [0.75, -0.3, -0.4], palm: [0.2, -0.1, -1], elbow: [-1, -0.7, 0], curl: -0.2 } },
   { t: 3.15, L: { at: [-0.06, 0.34, 0.14], fingers: [-0.8, 0.45, -0.35], palm: [0.1, 0, -1], elbow: [0.9, -0.4, 0.3], curl: -0.9 }, torso: [24, 6, 0] }, // into his coat for it
@@ -84,6 +85,8 @@ const liesDown = new Score([
   { t: 0.4, head: [10, -30, 0], L: { ...SEAT.L } },
   { t: 0.8, L: { at: [0.06, 0.27, 0.24], fingers: [-0.7, 0.3, 0.6], palm: [-0.5, -0.1, -0.9], curl: -0.35 }, torso: [22, -16, 0], R: { at: [-0.3, 0.2, 0], fingers: [-0.4, -0.8, -0.3], palm: [0.3, -0.7, -0.6], on: 'ground', curl: -1 } },
   { t: 1.25, hips: [0, 0.15, HIP + 0.02], body: [-24, -6, -8], torso: [16, -18, -6], head: [6, -34, 0], R: { at: [-0.44, 0.045, -0.4], fingers: [-0.6, -0.15, -0.5], palm: [0, -1, 0], elbow: [-0.7, 0.2, -0.6], on: 'ground', curl: -1.5 } },
+  { t: 1.35, footL: SEAT.footL },
+  { t: 1.65, footL: foot(0.18, 0.16, 0.68, [-50, 26, 0], [0.4, 1, 0]) },
   { t: 1.95, hips: [0, 0.165, HIP + 0.06], body: [-50, -6, -8, -8], torso: [14, -8, -4], head: [24, -10, 0], R: { at: [-0.44, 0.045, -0.44], fingers: [-0.7, -0.1, -0.35], palm: [0, -1, 0], elbow: [-0.4, -0.2, -1], on: 'ground', curl: -1.2 }, footL: { ...BED.footL } },
   { t: 2.75, hips: [0, 0.185, -0.03], body: [-82, 0, 0, -10], torso: [6, 0, 0], head: [30, -6, 0], R: { at: [-0.45, 0.05, -0.46], fingers: [-0.75, -0.05, 0.1], palm: [0, -1, 0.1], elbow: [-0.5, -0.2, -0.9], on: 'ground', curl: -0.9 }, L: { ...BED.L, at: [0.04, 0.27, 0.2] } },
   { t: 3.3, hips: BED.hips, body: [-87, 0, 0, 2], torso: [0, 2, 0], head: [10, 4, 0], R: { at: [-0.4, 0.12, -0.3], fingers: [-0.4, 0.3, 0.8], palm: [0.6, -0.6, 0.3], elbow: [-0.7, 0.2, -0.7], on: 'ground', curl: -0.8 } },
@@ -122,6 +125,7 @@ const takenHold = new Score([
   { t: 0, ...BED },
   { t: 0.14, head: [26, 6, 0], hips: [0, 0.2, 0.01] },
   { t: 0.34, body: [-74, 0, 0, 4], torso: [10, -4, 0], R: { ...HELD.R, at: [-0.5, 0.1, -0.44] }, hips: [0.02, 0.2, 0.0], L: { ...BED.L, at: [0.06, 0.3, 0.2] } },
+  { t: 0.47, L: { at: [0.38, 0.27, 0.24], fingers: [0.5, 0.2, 0.6], palm: [-0.6, -0.5, -0.5], elbow: [0.9, -0.3, -0.4], curl: -1 } },
   { t: 0.42, footL: foot(0.36, 0.44, 0.52, [-30, -10, 0], [0.4, 1, 0.1]) },
   { t: 0.56, footL: foot(0.3, 0.3, 0.68, [-40, -10, 0], [0.4, 1, 0.1]), footR: foot(-0.17, 0.07, 0.34, [0, -20, 0]) }, // the kick
   { t: 0.62, ...HELD, footR: undefined, L: { at: [0.42, 0.14, -0.3], fingers: [0.6, -0.6, -0.3], palm: [0, -1, 0.2], on: 'ground', curl: -1.3 } },
@@ -136,8 +140,8 @@ const takenHold = new Score([
 /** By the heels, on his back, both arms after him and his nails on the planks. */
 const DRAGGED = {
   hips: [0, 0.18, 0.02] as const, body: [-80, 0, 0, 0] as const, torso: [-4, 0, 0] as const, head: [22, 0, 0] as const,
-  R: { at: [-0.3, 0.04, -0.98], fingers: [0.1, -0.25, -1], palm: [0.1, -1, 0.1], elbow: [-1, 0.1, 0.1], on: 'ground', curl: -0.9 } as HandKey,
-  L: { at: [0.38, 0.04, -0.9], fingers: [-0.05, -0.25, -1], palm: [-0.1, -1, 0.1], elbow: [1, 0.1, 0.1], on: 'ground', curl: -0.9 } as HandKey,
+  R: { at: [-0.3, 0.04, -0.98], fingers: [0.1, -0.2, -1], palm: [0.75, -0.65, 0.1], elbow: [-1, -0.1, 0.1], on: 'ground', curl: -0.9 } as HandKey,
+  L: { at: [0.38, 0.04, -0.9], fingers: [-0.05, -0.2, -1], palm: [-0.75, -0.65, 0.1], elbow: [1, -0.1, 0.1], on: 'ground', curl: -0.9 } as HandKey,
   footR: foot(-0.1, 0.55, 0.66, [-20, 0, 0], [0, 1, 0]),
   footL: foot(0.1, 0.55, 0.66, [-20, 0, 0], [0, 1, 0]),
 };
@@ -262,8 +266,9 @@ export const zadok: MakeCareAct = (f: Figure) => {
       h.elbow.lerp(V(1, -0.6 + 0.5 * tilt, 0.1).applyQuaternion(ribs), up).normalize();
       p.head.multiply(nod(-20 * tilt, 6 * up, 0));
       p.torso.multiply(nod(-9 * tilt, 0, 0));
-    } else if (m.me && s > 0) { // else his eyes go to whoever has come, now and then
-      const k = 0.75 * ease(clamp(0.5 + 1.4 * life.w(12.2, 0.35)));
+    }
+    if (m.me && s > 0) { // else his eyes go to whoever has come, now and then
+      const k = 0.75 * (1 - up) * ramp(s, 0, 1.2) * ease(clamp(0.5 + 1.4 * life.w(12.2, 0.35)));
       p.head.slerp(nod(-14, clamp(Math.atan2(m.me.x, m.me.z), -1, 1) * 57, 0), k);
     }
   };
@@ -411,7 +416,7 @@ export const zadok: MakeCareAct = (f: Figure) => {
     sits_up: { score: sitsUp, ends: 'sits', from: { sits: 1.95 }, within: 0.5, lives: afraid, free: { L: false, torso: 0.8 } },
     hands: { score: takenHold, ends: 'lies', from: { sits: 0.3, lies: 0, low: 0.3, stands: 0.3 }, within: 0.6, lives: struggles, free: { R: false, L: false, torso: 0.4 } },
     hauled: { score: goesOff, ends: 'lies', from: { stands: 0.7 }, within: 0.45, lives: hauledOff, free: { R: false, L: false, torso: 0.15 } },
-    hangs: { score: hangsOn, ends: 'low', within: 0.7, lives: clings, free: { R: false, L: false, torso: 0.3 } },
+    hangs: { score: hangsOn, ends: 'low', within: 0.85, lives: clings, free: { R: false, L: false, torso: 0.3 } },
     freed: { score: letsGo, ends: 'low', within: 0.5, lives: spent, free: { torso: 0.8 } },
     wakes: { score: wakesUp, ends: 'sits', from: { sits: 4.8, low: 4.8 }, within: 0.9, lives: (p, t) => breathes(p, 1.4, ramp(t, 4, 6)), free: { L: false } },
     laughs: { score: laughsOut, ends: 'sits', within: 0.7, lives: shakes, free: { L: false } },
@@ -440,7 +445,7 @@ export const zadok: MakeCareAct = (f: Figure) => {
       q.setFromRotationMatrix(m1.makeBasis(side, up, V().crossVectors(side, up)));
       m1.compose(h.at.clone().addScaledVector(h.palm, 0.043).addScaledVector(h.fingers, -0.012), q, one);
       const ribs = f.body.quaternion.clone().multiply(f.torso.quaternion);
-      const at = V(0.13, 0.35, 0.185).applyQuaternion(ribs).add(f.body.position);
+      const at = V(0.115, 0.335, 0.245).applyQuaternion(ribs).add(f.body.position);
       m2.compose(at, ribs.multiply(turnFrom(-4, 0, 26)), one);
       m1.decompose(laid.p, laid.q, laid.k);
       const to = { p: V(), q: new THREE.Quaternion(), k: V() };

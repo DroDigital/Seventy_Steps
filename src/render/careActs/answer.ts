@@ -27,6 +27,7 @@ export class Answer {
   private readonly gives = new Follower(1.6, 0.6); // (it dips under the hand, and comes back up a little)
   private readonly covers = new Follower(0.85, 1);
   private readonly comes = new Follower(0.8, 1);
+  private readonly leaves = new Follower(1.1, 1); // their eyes, off him again as they come
   private side: Side = 'R';
   private kind: 'hand' | 'arm' = 'hand';
   private since = 0;
@@ -57,6 +58,8 @@ export class Answer {
     const gives = this.gives.step(after(LATE.gives), dt);
     const covers = this.covers.step(!arm && free[other] && m.speed < 0.2 ? after(LATE.hand) : 0, dt);
     const comes = this.comes.step(arm && (after(LATE.comes) || led) ? 1 : 0, dt);
+    if (Number.isNaN(this.leaves.at)) this.leaves.at = 0;
+    const leaves = this.leaves.step(led && !on ? 1 : 0, dt);
     if (this.much < 0.002) return;
     const s = this.side === 'R' ? -1 : 1; // that shoulder: to their right, or to their left
 
@@ -73,17 +76,17 @@ export class Answer {
       const to = m.me.clone().lerp(this.at, arm ? 0.8 * (1 - ramp(this.since, 0.35, 0.95)) : 0.25 * (1 - ramp(this.since, 0.2, 0.6))).sub(neck);
       const own = to.applyQuaternion(ribs.clone().invert());
       const [yaw, down] = [clamp(Math.atan2(own.x, own.z), -1.15, 1.15), clamp(-Math.atan2(own.y, Math.hypot(own.x, own.z)), -0.72, 0.6)];
-      p.head.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(down, yaw, -0.09 * s * gives, 'YXZ')), clamp(look, 0, 1) * (led && !on ? 0.5 : 0.92));
+      p.head.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(down, yaw, -0.09 * s * gives, 'YXZ')), clamp(look, 0, 1) * (0.92 - 0.42 * clamp(leaves, 0, 1)));
     }
     // the hand that comes up and lies on his
     if (covers > 0.002) {
       const h = p.hand[other];
       const to = this.at.clone().add(V(-s * 0.035, 0.035, 0.05).applyQuaternion(ribs));
       const k = clamp(covers, 0, 1);
-      h.at.lerp(to, k).add(V(0, 0, 0.16 * k * (1 - k)).applyQuaternion(ribs)); // (out round the breast, not through it)
+      h.at.lerp(to, k).add(V(0, 0, 0.5 * k * (1 - k)).applyQuaternion(ribs)); // (out round the breast, not through it)
       h.fingers.lerp(V(s, 0.42, -0.1).applyQuaternion(ribs), k).normalize();
       h.palm.lerp(V(0, -0.35, -1).applyQuaternion(ribs), k).normalize();
-      h.elbow.lerp(V(-s * 0.55, -1, 0.1).applyQuaternion(ribs), k).normalize();
+      h.elbow.lerp(V(-s * 0.6, -0.75, 0.75).applyQuaternion(ribs), k).normalize();
       h.curl += (-0.75 - h.curl) * k;
     }
     // the arm that was taken: held a little out and on, the elbow bent, until they walk by themselves

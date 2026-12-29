@@ -69,7 +69,7 @@ Short sentences, mild, exact, with a proud house behind them. She does not compl
 | **end it** | one takes the torch out of her hand, finger by finger. It burns yellow and goes out. She asks one to look the other way: *We are a proud family.* | she is not there any more. He has a second place laid at his supper |
 | **leave it to her** | the watch stays, and is hers: *My family never guarded a gate. We owned one.* | she stands above before the door and receives people as far as the second step. He has had his chair moved so that he can see her light |
 
-Neither is a deed. Nobody is lost unseen: she goes only when the player has taken the torch and she has said what will come.
+Neither is a deed: each takes 3 off the Tall Man's page ([OUTSIDENESS.md](../OUTSIDENESS.md) 3). Nobody is lost unseen: she goes only when the player has taken the torch and she has said what will come.
 
 She knows a piece of the silver key (`ASK_KEY`), and says it only to one who has helped her.
 

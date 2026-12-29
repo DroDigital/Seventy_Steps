@@ -186,8 +186,8 @@ describe('turning', () => {
     expect(deed(g, 'cold_doctor'), 'what was turned is not done again').toBe(false);
     expect(turned).toEqual([{ id: 'cold_doctor', stage: 1, before: 2 }]);
     for (const n of [1, 2, 3] as const) takeStep(g, n);
-    expect(turn(g, 'a_rat')).toBe(false);
-    expect(undoStep(g)).toBeNull();
+    expect(turn(g, 'a_rat'), 'at the last stage as well (2026-12-29: what is put right and well done counts there, and it is how that stage is left)').toBe(true);
+    expect(undoStep(g), 'but the last step is not undone by saying so').toBeNull();
     expect(outsideStage(g)).toBe(5);
   });
 

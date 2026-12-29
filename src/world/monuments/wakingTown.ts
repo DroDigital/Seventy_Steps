@@ -130,6 +130,8 @@ export function abbey(k: Kit): void {
   k.chest(-7.4, 0);
   k.flask(-9.6, 3);
   for (const [a, c] of [[4, 0], [-1, 2.4], [-1, -2.4], [-4.6, 0], [7, 7.3], [7, -7.3], [-5, 7.3], [15, -2]] as const) k.post(a, c);
+  k.built('sc_new_wall', 22.76, -1.32, [1.44, 0.24, 0.58], { face: 90 }); // where Father Iwanicki kneels (data/placePeople/iwanicki.ts, render/personActs/brickwork.ts: 0.26 to his left, 0.68 before him)
+  k.built('sc_brick_stack', 24.5, -2.75, [0.88, 0.46, 0.38], { face: 104 });
 }
 
 export function lighthouse(k: Kit): void {

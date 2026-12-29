@@ -5,7 +5,7 @@
  */
 
 import { ASK_KEY } from '../asks/common';
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -204,6 +204,7 @@ export const WARD: PlacePerson = {
           },
           {
             id: 'words',
+            good: GOOD.wrong,
             say: 'Write them out for me. I will read them to you.',
             page: {
               title: 'A Leaf from Charles Ward',
@@ -218,6 +219,7 @@ export const WARD: PlacePerson = {
           },
           {
             id: 'stay',
+            good: GOOD.silence,
             say: 'Stay here. I will come by and tell you what is lit.',
             then: [
               "[surprised] Would you really? [warmly] Then I'd like to. There's a Tillinghast by the wall I haven't read properly.",

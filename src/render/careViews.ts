@@ -10,10 +10,12 @@ import { CARE_NIGHT, WHARF } from '../data/careNight';
 import type { Game } from '../systems/components';
 import { isLost } from '../systems/careKept';
 import { spotAt } from '../systems/careWalk';
+import { createCareHats } from './careActs/hats';
 import { createCareShadow } from './careShadow';
 import { errandForm } from './errandCurios';
 import type { Figure } from './figures';
 import { lootSkeleton, put } from './lootKit';
+import { createSurveyorStand } from './surveyorStand';
 import { LAMPS_OUT } from './worldLights';
 
 const BOTTLE = { built: 45, size: 1.12, gleam: 0.16 } as const; // metres from him within which it is there; how much larger than life it stands, to be found; and what light of its own its liquor has
@@ -34,6 +36,8 @@ function bottle(): Figure {
 
 export function createCareViews(scene: THREE.Scene, g: Game): CareViews {
   const shadow = createCareShadow(scene, g);
+  const stand = createSurveyorStand(scene, g); // the surveyor's instrument, whether he is at it or not
+  const hats = createCareHats(scene, g); // the cap one of the six has lost, until he has it on again
   let left: Figure | undefined;
   let out = false; // whether the lamp is out
   let outAt = 0;
@@ -75,6 +79,7 @@ export function createCareViews(scene: THREE.Scene, g: Game): CareViews {
 
   return {
     update(alpha, time) {
+      stand.update();
       if (__DEMO__) { // (the demo has no wharf)
         shadow.update(alpha, time);
         return;
@@ -83,6 +88,7 @@ export function createCareViews(scene: THREE.Scene, g: Game): CareViews {
       was = time;
       lampStep(time);
       bottleStep();
+      hats.update(alpha);
       shadow.update(alpha, time);
     },
   };

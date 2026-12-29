@@ -5,6 +5,7 @@
  * knows (data/speechShutIns.ts), and so may the investigator; nobody here tells him. Data only.
  */
 
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, turningKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -50,7 +51,7 @@ export const GILMAN: Asks = {
       asks: ["[quickly] You're burnt. Only on the one side. Did you see something, out there?"],
       replies: [
         { id: 'nothing', say: 'Nothing. It is only the wind.', deed: 'nothing_seen', then: ["[relieved] Yes. It'll be the wind. Mine was the wind, too."] },
-        { id: 'told', say: 'I saw something. I have lost some hours.', keeps: CONFIDED, stood: true, then: ["[softly] Then it isn't only me. [pause] I'm sorry, that's a rotten thing to be glad of.", "[quickly] Sit here, with your back to the wall. I've got some bread."] },
+        { id: 'told', good: GOOD.silence, say: 'I saw something. I have lost some hours.', keeps: CONFIDED, stood: true, then: ["[softly] Then it isn't only me. [pause] I'm sorry, that's a rotten thing to be glad of.", "[quickly] Sit here, with your back to the wall. I've got some bread."] },
       ],
     },
     {
@@ -60,7 +61,7 @@ export const GILMAN: Asks = {
       replies: [
         { id: 'try_to', say: 'You should try to sleep. I will come back.', deed: 'left_gilman', then: ["[agreeing] Yes. That's sensible. I'll wait up for you."] },
         {
-          id: 'sit_up', say: 'I will sit up with you.', stood: true, token: true,
+          id: 'sit_up', good: GOOD.wrong, say: 'I will sit up with you.', stood: true, token: true,
           then: [
             seen('He lies down with his boots on. I turn the lamp low. It is a long while. Nothing comes.'),
             "[astonished] I didn't GO anywhere.",

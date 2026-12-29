@@ -5,6 +5,7 @@
  * quieter as it grows serious. He is met at the lamps of the whole world: nothing here says where he stands. Data only.
  */
 
+import { GOOD } from '../outside';
 import { askedKey, CONFIDED, deedKey, replyKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask } from '../topics';
@@ -54,7 +55,7 @@ export const MORGAN: Asks = {
       asks: ["[quietly] Hold still. One of your pupils minds the lamp, and the other doesn't. [pause] Did you look at something, out there?"],
       replies: [
         { id: 'nothing', say: 'Nothing that a night of rest will not mend.', deed: 'nothing_seen', then: ["[satisfied] Then you're tired. I'll put that down. Something hot, and no reading."] },
-        { id: 'told', say: 'I saw something. There are hours that I cannot find.', keeps: CONFIDED, stood: true, then: ['[quietly] How many?', seen('I say that I do not know. He writes that down, and turns the lamp up.'), "[gently] Sit there till your hands are warm."] },
+        { id: 'told', good: GOOD.silence, say: 'I saw something. There are hours that I cannot find.', keeps: CONFIDED, stood: true, then: ['[quietly] How many?', seen('I say that I do not know. He writes that down, and turns the lamp up.'), "[gently] Sit there till your hands are warm."] },
       ],
     },
     {
@@ -62,7 +63,7 @@ export const MORGAN: Asks = {
       asks: ['[quietly] Let me see that wrist. [pause] Two of them, and very neat. What bit you?'],
       replies: [
         { id: 'rat', say: 'A rat, I suppose. I was asleep.', deed: 'a_rat', then: ['[doubtfully] They do bite, in the old houses. Put iodine on it.'] },
-        { id: 'signed', say: 'I signed something.', stood: true, then: ['[very quietly] Did you read it first?', seen('I do not say anything.'), '[pause] No. [gently] Come here, under the lamp.'] },
+        { id: 'signed', good: GOOD.silence, say: 'I signed something.', stood: true, then: ['[very quietly] Did you read it first?', seen('I do not say anything.'), '[pause] No. [gently] Come here, under the lamp.'] },
       ],
     },
   ],

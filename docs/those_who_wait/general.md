@@ -4,7 +4,7 @@
 
 ## 1. Who it is
 
-*The Dream-Quest of Unknown Kadath* (text `dq`). When the toad-things of the moon were leading Randolph Carter away, he gave the cry of a cat, and the hills over him were already full of them. He had once given a very little kitten at the inn “a saucer of rich cream in the morning before he left” [dq], and “The grandfather of that very little kitten was the leader of the army now assembled” [dq]. Later the two of them fought the zoogs, who meant to have the cats' kittens, and there is peace between the tribes on terms ever since.
+*The Dream-Quest of Unknown Kadath* (text `dq`). When the toad-things of the moon were leading Randolph Carter away, he gave the cry of a cat, and the hills over him were already full of them. He had once given a very little kitten at the inn “a saucer of rich cream in the morning before he left” [dq], and “The grandfather of that very little kitten was the leader of the army now assembled” [dq]. Later the two of them surrounded the zoogs, who “were about to strike the whole feline tribe in a series of surprise attacks” [dq], and there has been peace between the tribes on terms ever since.
 
 He is that old field-marshal. He has turned out an army for a saucer of cream, and he knows what a small thing can cost. Now the zoogs are at it again, his grandson wants a captaincy, and that takes one more campaign: “he might well expect a captaincy after one more campaign” [dq], the old cat said himself, when it was a proud thing to say. **He would like there not to be one, and he will not say so.** The player hears it from Atal, or sees it.
 
@@ -29,7 +29,7 @@ No uniform, no hat, no sword; he never stands on two legs. He is a cat.
 
 ## 3. What it does
 
-The brazier burns before him and to his left, beside the way to him: his face and his chest are lit, and nothing stands between him and whoever comes.
+The brazier burns before him and to his right, beside the way to him: his face and his chest are lit, and nothing stands between him and whoever comes.
 
 **He**, about twenty seconds:
 
@@ -40,7 +40,7 @@ The brazier burns before him and to his left, beside the way to him: his face an
 
 **The grandson**, about twelve, and never in step with him:
 
-1. At attention: chin up, chest out, a metre to his grandfather's side and in line with him, the tail straight behind him, trembling a little with it.
+1. At attention: chin up, chest out, a good metre from his grandfather's left side and in line with him, the tail straight behind him, trembling a little with it.
 2. The moth. The eyes go first, then the ears, then the whiskers; the hindquarters begin to tread.
 3. One forepaw is off the ground. He remembers, and snaps back so hard that he sits down.
 4. He looks up sideways at his grandfather, to see whether he saw. He did.
@@ -69,12 +69,12 @@ Funny because he is exact: *that's a private opinion*.
 | What is said | What he says | Afterwards |
 |---|---|---|
 | **They bit all three. They will pay.** (the truth) | *Then nobody goes anywhere.* Along the roofs they lie down | a grouse on every step about the market. The grandson is to count the birds, a very great responsibility; two pheasants have come down to one, and he is looking into it |
-| **They laughed.** (a lie, and a deed: `they_laughed`) | he has fought zoogs all his life and never heard one laugh; but one went as his, and he takes one's word. *He goes too.* | there is not a zoog in the wood. He has called at nine hearths himself. The grandson is a captain, in a collar too big for him, and a moth sat down on his nose and he never moved |
+| **They laughed.** (a lie, and a deed: `they_laughed`) | he has fought zoogs all his life and never heard one laugh; but one went as his, and he takes one's word. *He goes too.* | what is left of the zoogs has gone down its holes, and bites. He has called at nine hearths himself. The grandson is a captain, in a collar too big for him, and a moth sat down on his nose and he never moved |
 | *And if they will not have your terms?* (only asks back) | he would say one word, and there would not be a cat on a hearth | nobody can say afterwards that he did not know |
 
 There is no gain in the lie but to have said it. It is there because it is the smallest sentence in the game with the largest thing behind it.
 
-**On the Tall Man's path** (from the third step) every hair on him stands up when one comes near: “in a black cave on a far unhallowed summit of the moon-mountains still vainly waited the crawling chaos Nyarlathotep” [dq], and he went past the mouth of it with Carter on his back. He sends one all the same. The zoogs have no nose for it.
+**On the Tall Man's path** (from the third step) every hair on him stands up when one comes near: “in a black cave on a far unhallowed summit of the moon-mountains still vainly waited the crawling chaos Nyarlathotep” [dq], and the army went home past the mouth of it with Carter in its midst. He sends one all the same. The zoogs have no nose for it.
 
 ## 6. What we filled in
 
@@ -83,6 +83,7 @@ There is no gain in the lie but to have said it. It is there because it is the s
 - That the terms have lapsed. In the tale they hold; Atal's errand says that kittens are being taken again.
 - His white muzzle, the torn ear, the disc on the collar. What he thinks of his grandson's captaincy.
 - Nine hearths, nine saucers.
+- That the army came past the mouth of the black cave on its way home; the tale only says who was waiting in it while they leaped.
 - **The hostages are left out** and nobody speaks of them. The tale's twelve belong to a peace that this one is not.
 
 ## 7. What must not go wrong

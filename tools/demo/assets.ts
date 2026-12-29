@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
+import { thingsOf } from '../../src/data/personThings.ts';
 import { clipOf } from '../../src/data/speech.ts';
 import { hasPlaceSound, hasVoice } from './rules/keep.ts';
 
@@ -92,6 +93,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
   const files = [
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
+    ...KEEP.placePeople.flatMap(thingsOf).flatMap((id) => [`people/things/${id}.s7m`, `people/textures/${id}.jpg`]), // (what those who wait work with: tools/people/thing.py)
     ...MOUNTS,
     ...plates(pub),
     'RENDERER-LICENSES.txt',

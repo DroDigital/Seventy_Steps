@@ -74,11 +74,36 @@ export function handHeld(b: BodyPose, h: HandOut): void {
   const looks = Q().setFromEuler(new THREE.Euler(clamp(ex, e.x - 0.75, e.x + 0.7), e.y + clamp(wrap(ey - e.y), -GIVES.neck, GIVES.neck), 0.05 * Math.sin(h.time * 0.9) + 0.06 * on, 'YXZ'));
   b.head.slerp(looks, clamp(h.look, 0, 1));
 
+  // knelt he has what he carries stood beside him, and not before his mouth: it is a man he is kneeling to, and no stone
+  if (knelt > 0) {
+    const i = slot('armR');
+    const beside = Q().fromArray(b.arms, i).premultiply(turn(Z, ASIDE.out * knelt)).premultiply(turn(X, ASIDE.on * knelt));
+    beside.toArray(b.arms, i);
+    Q().fromArray(b.arms, slot('elbowR')).premultiply(turn(X, ASIDE.down * knelt)).toArray(b.arms, slot('elbowR'));
+  }
+
   if (h.arm <= 0) return;
   copyBody(b, OVER);
   solve(OVER, reach, h);
   mixArms(b, OVER, clamp(h.arm, 0, 1), 1);
+  // It is led from one to the other, and where the shorter way between them changes it does not leap.
+  const past = h.time - h.was.time;
+  const most = PACE * past;
+  LEFT.forEach((j, i) => {
+    const now = Q().fromArray(b.arms, slot(j));
+    const was = h.was.arm[i];
+    if (was && past < 0.12) now.copy(was.clone().rotateTowards(now, most)).toArray(b.arms, slot(j));
+    h.was.arm[i] = now;
+  });
+  h.was.time = h.time;
 }
+
+const LEFT = ['armL', 'elbowL', 'handL'] as const;
+const PACE = 13; // radians a second a joint of it goes round at the most
+
+/** Radians the right arm stands off from where the kneel before a stone has it: out from him, on, and its elbow opened. */
+const ASIDE = { out: -0.9, on: 0, down: 0.5 } as const;
+const Z = new THREE.Vector3(0, 0, 1);
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 

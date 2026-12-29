@@ -84,6 +84,13 @@ export function playNight(run: NightRun): NightWent {
 
 /** The night played on from where it is, to its end. */
 export function playOn(g: Game, run: NightRun): NightWent {
+  const hand = nightPlayer(g, run);
+  while (hand.step());
+  return hand.went();
+}
+
+/** Whoever plays it, a step of the world at a time (tools/care_shots.mjs photographs them in between): `step` is false when it is over. */
+export function nightPlayer(g: Game, run: NightRun): { step(): boolean; went(): NightWent } {
   const c = g.ecs.c;
   const out: NightWent = { end: 'open', hour: undefined, seconds: 0, minutes: 0, hands: 0, woken: 0, struck: 0, doses: 0, left: 0, trail: [] };
   const said = (what: string): void => void out.trail.push(`${(frame / 60).toFixed(0)} ${what}`);
@@ -159,23 +166,30 @@ export function playOn(g: Game, run: NightRun): NightWent {
   };
 
   const last = Math.round((run.limit ?? 600) * 60);
-  for (; frame < last; frame++) {
-    run.each?.(g, frame);
-    const care = g.care;
-    if (!care || care.over || out.end === 'died') break;
-    const n = nightNow(g)!;
-    if (n.hour !== hour) {
-      hour = n.hour;
-      said(`${hour}${out.left ? '' : ` (${[...comers(g).values()].length})`}`);
-    }
-    out.woken = n.woken;
-    if (g.coop) g.coop.input = mateStep();
-    stepGame(g, hostStep());
-  }
-  const care = g.care;
-  if (out.end !== 'died' && care?.over) out.end = care.over;
-  const h = c.health.get(g.player.id)!;
-  return Object.assign(out, { hour, seconds: frame / 60, doses: g.player.reagentMax - g.player.reagent, left: Math.max(0, h.hp / h.max) });
+  return {
+    step() {
+      if (frame >= last) return false;
+      run.each?.(g, frame);
+      const care = g.care;
+      if (!care || care.over || out.end === 'died') return false;
+      const n = nightNow(g)!;
+      if (n.hour !== hour) {
+        hour = n.hour;
+        said(`${hour}${out.left ? '' : ` (${[...comers(g).values()].length})`}`);
+      }
+      out.woken = n.woken;
+      if (g.coop) g.coop.input = mateStep();
+      stepGame(g, hostStep());
+      frame++;
+      return true;
+    },
+    went() {
+      const care = g.care;
+      if (out.end !== 'died' && care?.over) out.end = care.over;
+      const h = c.health.get(g.player.id)!;
+      return Object.assign(out, { hour, seconds: frame / 60, doses: g.player.reagentMax - g.player.reagent, left: Math.max(0, h.hp / h.max) });
+    },
+  };
 }
 
 /** The word with the man at the shore end of the planks. */

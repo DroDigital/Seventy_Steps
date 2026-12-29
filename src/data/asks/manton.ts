@@ -5,6 +5,7 @@
  * The friend has no name here, for the demo has not got him. Data only.
  */
 
+import { GOOD } from '../outside';
 import { askedKey, CONFIDED, deedKey, replyKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { NEAR_THROUGH } from '../speechShutIns';
@@ -37,7 +38,7 @@ export const MANTON: Asks = {
       asks: ["[dryly] You've begun four sentences with 'it,' and you haven't finished one. [pause] [lower] I know that sentence. What was it?"],
       replies: [
         { id: 'nothing', say: 'It was a cloud.', deed: 'nothing_seen', then: ['[slowly] A cloud. Yes. That is a perfectly good noun. [pause] I said a bull.'] },
-        { id: 'told', say: 'It was in the sky, and there is no word for it.', keeps: CONFIDED, stood: true, then: ['[quietly] No. There isn\'t, is there? [pause] One moment.', ...TORN] },
+        { id: 'told', good: GOOD.silence, say: 'It was in the sky, and there is no word for it.', keeps: CONFIDED, stood: true, then: ['[quietly] No. There isn\'t, is there? [pause] One moment.', ...TORN] },
       ],
     },
   ],

@@ -10,12 +10,12 @@
 
 import { courtesyDeed } from '../deeds';
 import { CARE_IDS } from '../careFolk/types';
-import { deedKey, gaveKey, heardKey, lostKey, stepStruck, stepTaken, turnedKey } from '../outsideKeys';
+import { byHandKey, deedKey, gaveKey, heardKey, lostKey, slippedKey, stepTaken, turnedKey } from '../outsideKeys';
 import { CHALK, INSTRUMENT, LETTER_PAGE, REST } from '../questsTallMan';
 import { ask, at, during } from '../topics';
 import { ASK_KEY } from './common';
 import { THE_NAME, THE_OATH, THE_THRONE, refused } from './tallManSteps';
-import type { Asks, Inquiry, Remark } from './types';
+import type { Asks, Inquiry, Question, Remark } from './types';
 
 /** The one row by which one comes by an errand of his. One at a meeting (`just`), and none waits for the one before it to be done. */
 const WORK = 'Is there something I can do?';
@@ -75,9 +75,17 @@ const IN_YOUR_CARE: readonly Remark[] = [
 ];
 
 const TAKE_BACK = 'Can one take it back?';
+const GO_BY_HIS = 'Go by yours.';
+const GO_BY_MINE = 'Go by mine.';
 
 export const TALL_MAN: Asks = {
   inquiries: [
+    // --- his fair copy of the page, once he has spoken of it (systems/fairCopy.ts): by which of the two one goes
+    ...(__DEMO__ ? [] : [
+      { ...ask('by_yours', GO_BY_HIS, '[pleasantly] As of tonight, then.'), copy: 'due', held: true, book: 'his' },
+      { ...ask('by_mine', GO_BY_MINE, '[pleasantly] As you like. It will keep.'), copy: 'his', held: true, book: 'mine' },
+    ] satisfies Inquiry[]),
+
     // --- what he was refused, and does not ask again: the investigator has thought about it
     { ...ask('about_the_page', 'I have thought about the page.', '[pleasantly] Have you?'), told: refused(1), untold: stepTaken(1), reopens: THE_OATH.id, first: true },
     ...(__DEMO__ ? [] : [
@@ -116,7 +124,16 @@ export const TALL_MAN: Asks = {
 
   questions: [
     THE_OATH,
-    ...(__DEMO__ ? [] : [THE_NAME, THE_THRONE]),
+    ...(__DEMO__ ? [] : [THE_NAME, THE_THRONE, {
+      // Only when his road could not be gone to its end any more by the page as it is. (Left out: that whoever was told the truth has been told it, copy or no copy)
+      id: 'copy', copy: 'due',
+      asks: ['[pleasantly] I kept a fair copy of your page. [pause] It has only what you wrote, and none of what has been said since.'],
+      leave: 'I shall have to think.',
+      replies: [
+        { id: 'his', say: GO_BY_HIS, book: 'his', then: ['[warmly] Thank you. It is a good deal easier to read.'] },
+        { id: 'mine', say: GO_BY_MINE, then: ['[pleasantly] Certainly. It will keep.'] },
+      ],
+    } satisfies Question]),
     {
       // He asked all of the sleepers, and they all looked, and told him (Peaslee). Nothing comes of it, whatever is said.
       id: 'time', again: true,
@@ -132,10 +149,14 @@ export const TALL_MAN: Asks = {
   remarks: [
     ...IN_YOUR_CARE,
     // --- what was undone. He is not put out
-    { id: 'page_burnt', told: stepStruck(1), untold: stepTaken(1), lines: ['[pleasantly] I see that you found your page. It makes a very small fire.'] },
+    { id: 'page_burnt', told: byHandKey(1), untold: stepTaken(1), lines: ['[pleasantly] I see that you found your page. It makes a very small fire.'] },
     ...(__DEMO__ ? [] : [
-      { id: 'name_said', told: stepStruck(2), untold: stepTaken(2), lines: ['[pleasantly] I heard you, the third time. You have a good clear voice.'] },
+      { id: 'name_said', told: byHandKey(2), untold: stepTaken(2), lines: ['[pleasantly] I heard you, the third time. You have a good clear voice.'] },
+      // ...and what let go by itself, for the page did not hold it any more
+      { id: 'throne_let_go', told: slippedKey(3), untold: stepTaken(3), lines: ['[quietly] I had said that you were coming. [pause] There is no hurry.'] },
+      { id: 'name_let_go', told: slippedKey(2), untold: stepTaken(2), lines: ['[pleasantly] You answer to the old one again. [pause] Well, it suits you.'] },
     ] satisfies Remark[]),
+    { id: 'page_let_go', told: slippedKey(1), untold: stepTaken(1), lines: ['[pleasantly] Your name has come off the page, I see. [pause] It does that, if it is not kept up.'] },
     // --- how it went with an errand
     { id: 'three_doors', when: [at(CHALK, 'done')], lines: ['[warmly] Three doors. Thank you. I had been meaning to call.'] },
     { id: 'reassuring', told: deedKey('at_rest'), untold: turnedKey('at_rest'), lines: ['[pleasantly] I hear that she took it in. Yours is a very reassuring hand.'] },

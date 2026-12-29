@@ -6,6 +6,7 @@
  */
 
 import { ASK_HORROR } from '../asks/common';
+import { GOOD } from '../outside';
 import { heardKey, laidKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -175,6 +176,7 @@ export const OLD_ONE: PlacePerson = {
         replies: [
           {
             id: 'the_men',
+            good: GOOD.silence,
             say: 'It is for the men who died here too. There were eleven.',
             then: [
               seen('I lay down eleven, and point to the tents. It goes along them with one tip. Then it asks for the box, and adds one more, a little apart, and beside that one half a match. I do not know whose they are.'),
@@ -184,6 +186,7 @@ export const OLD_ONE: PlacePerson = {
           },
           {
             id: 'its_own',
+            good: GOOD.silence,
             say: 'I met others of yours on the way here. It is for them too.',
             then: [
               seen('I lay down as many as I remember. It does not watch the matches. It watches my hand. When I have done, it looks into the box, and I lay down one more.'),

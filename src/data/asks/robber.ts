@@ -5,6 +5,7 @@
  */
 
 import { chalkDeed } from '../deeds';
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { NEAR_THROUGH } from '../speechShutIns';
@@ -23,7 +24,7 @@ const theJade = (id: string, thanks: readonly string[]): Question => ({
   id, from: 2, when: [at(QUEST, 2)],
   asks: [],
   replies: [
-    { id: 'here', say: 'I have it here.', closes: QUEST, stood: true, then: thanks },
+    { id: 'here', good: GOOD.wrong, say: 'I have it here.', closes: QUEST, stood: true, then: thanks },
     { id: 'not_there', say: 'It was not there.', deed: LIE, passes: QUEST, then: ["[slowly] Wasn't it. [pause] Then there's a real dog out tonight. [lightly] How very nice for it."] },
     { id: 'what_is_it', say: 'What was it for?', asking: true, then: ["[dryly] It's a soul, on a string. There's a page about it in a book we had. We were so PLEASED, you know, to recognise it."] },
   ],
@@ -51,7 +52,7 @@ export const ROBBER: Asks = {
       asks: ["[softly] You stopped twice on the path, to listen. I know that walk. [pause] There wasn't anything, I was listening too. What was it?"],
       replies: [
         { id: 'nothing', say: 'It was only a bat.', deed: 'nothing_seen', then: ['[after a pause] Yes. [lightly] We said bats.'] },
-        { id: 'told', say: 'It was in the sky, and it made no sound at all.', keeps: CONFIDED, stood: true, then: ["[thoughtfully] No sound. Then it's none of mine.", WATCHES, CORNER] },
+        { id: 'told', good: GOOD.silence, say: 'It was in the sky, and it made no sound at all.', keeps: CONFIDED, stood: true, then: ["[thoughtfully] No sound. Then it's none of mine.", WATCHES, CORNER] },
       ],
     },
   ],

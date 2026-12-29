@@ -79,7 +79,7 @@ function sleeveOf(f: Figure, out: THREE.Matrix4): THREE.Matrix4 {
 }
 
 /** Where the cuff stands open: before the wrist, where the sleeve is a hand's breadth wider than the arm in it. In the sleeve's frame, metres. */
-const CUFF = { deep: [0, -0.13, 0.042], mouth: [0, -0.272, 0.06], out: [0.12, -0.93, 0.35], under: { deep: [0.012, -0.13, 0.012], mouth: [0.03, -0.272, -0.002], out: [0.42, -0.9, -0.12] } } as const;
+const CUFF = { deep: [0, -0.13, 0.042], mouth: [0, -0.272, 0.06], out: [0.5, -0.8, 0.2], aside: [0.12, -0.93, 0.35], under: { deep: [0.012, -0.13, 0.012], mouth: [0.03, -0.272, -0.002], out: [0.42, -0.9, -0.12] } } as const;
 /** Below his left ear, where the collar stands four centimetres off the neck, and over its edge. In the frame of his ribs. */
 const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.8, 0.35, -0.4], aside: [0.3, 0.45, -0.8] } as const;
 /** Of one that hangs in a skirt (where round him: its `seat`): how far in from the cloth its side is in the opening and further up, and how far above the edge its last hidden joint. Metres. */
@@ -296,13 +296,13 @@ const OPENINGS: Readonly<Record<Opening, (f: Figure, l: Living) => boolean>> = {
   cuffL(f, l) {
     sleeveOf(f, m);
     const second = l.of.nature.curl < 0; // (the second of the two comes from the other side of the wrist)
-    straight(l, m, second ? CUFF.under.deep : CUFF.deep, second ? CUFF.under.mouth : CUFF.mouth, second ? CUFF.under.out : CUFF.out);
+    straight(l, m, second ? CUFF.under.deep : CUFF.deep, second ? CUFF.under.mouth : CUFF.mouth, second ? CUFF.under.out : between(CUFF.out, CUFF.aside, l.lamp));
     m.extractBasis(a, b, c);
     a.toArray(l.back);
-    // it hangs from his hand out past the lantern, where the camera behind his right shoulder sees it, and turns its end up there
+    // it bows from his hand out past the lantern, away from its light and where the camera behind his right shoulder sees the whole of it, and turns its end up there
     // (once they carry the lantern out on that side, these two keep behind him, and out of its light)
     const off = 1 - 0.85 * l.lamp;
-    out(f, (second ? 0.5 : 0.95) * off, -0.85, (second ? -0.75 : -0.2 - 0.35 * l.lamp) - 0.5 * l.frame.haste, l.frame.hang);
+    out(f, (second ? 0.5 : 1.7 - 0.75 * l.lamp) * off, -0.85, (second ? -0.75 : -0.2 - 0.35 * l.lamp) - 0.5 * l.frame.haste, l.frame.hang);
     if (second) out(f, -0.5 * off, -0.55 + 0.25 * l.lamp, 0.75, l.frame.toward); // (its curl is the other way about: its end goes behind him and up, clear of the lantern at his hip, which it went round before)
     else out(f, 0.75 * off, 0.6 - 0.3 * l.lamp, -0.3 - 0.5 * l.lamp, l.frame.toward);
     return true;
@@ -310,7 +310,7 @@ const OPENINGS: Readonly<Record<Opening, (f: Figure, l: Living) => boolean>> = {
   collarL(f, l) {
     const ribs = (f.chest ?? f.torso).matrixWorld;
     // (once another has the lantern out on that side, it goes behind him and down his back, out of the light)
-    straight(l, ribs, COLLAR.deep, COLLAR.mouth, l.lamp > 0 ? [0, 1, 2].map((k) => COLLAR.out[k] + (COLLAR.aside[k] - COLLAR.out[k]) * l.lamp) as unknown as Way : COLLAR.out);
+    straight(l, ribs, COLLAR.deep, COLLAR.mouth, between(COLLAR.out, COLLAR.aside, l.lamp));
     c.setFromMatrixColumn(ribs, 0).toArray(l.back);
     out(f, 0.22 - 0.4 * l.lamp, -1, -0.16 - 0.35 * l.lamp - 0.9 * l.frame.haste, l.frame.hang);
     out(f, 0.75 - 1.1 * l.lamp, 0.3, -0.7, l.frame.toward);
@@ -336,6 +336,9 @@ const OPENINGS: Readonly<Record<Opening, (f: Figure, l: Living) => boolean>> = {
 };
 
 type Way = readonly [left: number, up: number, front: number];
+
+/** One way, or another, or what lies between them: `k` of the second. */
+const between = (one: Way, other: Way, k: number): Way => [one[0] + (other[0] - one[0]) * k, one[1] + (other[1] - one[1]) * k, one[2] + (other[2] - one[2]) * k];
 
 /** One that hangs behind a skirt and comes out below its edge. */
 function skirted(f: Figure, l: Living, hang: Way, toward: Way): boolean {

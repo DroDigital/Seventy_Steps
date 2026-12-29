@@ -46,6 +46,17 @@ export const stoodKey = (who: string): string => `stood:${who}`;
 /** One of the three steps is taken; or was, and was undone. */
 export const stepTaken = (n: number): string => `step:${n}`;
 export const stepStruck = (n: number): string => `struck:${n}`;
+/** ...and how: with his own hand (the leaf burnt, the name said), or it let go by itself, because the page no longer held it. */
+export const byHandKey = (n: number): string => `undid:${n}`;
+export const slippedKey = (n: number): string => `slipped:${n}`;
+/** The tall man's fair copy of the page is what counts: nothing that was put right or done well before this stands in it. Its place among the rest is when that was said, or said again. */
+export const HIS_COPY = 'copy:his';
+/** A line has gone pale before, so nothing is said of it any more. */
+export const PALED = 'book.paled';
+/** He has walked north until it let go, and has not rested since. */
+export const NORTH = 'north.walked';
+/** He has said his own name at a sign, and no horror has fallen since: it still hurts. */
+export const NAME_HURTS = 'name.hurts';
 /** The tall man's courtesy in a land was taken, or turned down. */
 export const courtesyKey = (realm: string): string => `courtesy:${realm}`;
 export const declinedKey = (realm: string): string => `declined:${realm}`;

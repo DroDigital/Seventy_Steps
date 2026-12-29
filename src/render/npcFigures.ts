@@ -12,7 +12,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WARE_SHOWN } from '../data/fxTuning';
 import { ACTS, SEATED } from '../data/npcActs';
+import { SITS_AWAY } from '../data/sitsAway';
 import { npcDef, type NpcLook } from '../data/npcs';
+import { careOther } from '../data/careFolk/others';
 import { waiting } from '../data/placeFolk';
 import { SHOPS, WARES, type WareId } from '../data/wares';
 import { bevel, coatForms, coatSkirt, faceForms, fist, foreArm, loft, prism, shin, shoe, thigh, upperArm } from './bodyKit';
@@ -22,6 +24,7 @@ import { cylinder, part as hung, shade, skeleton, type Figure, type Loose } from
 import { bag, beltFlask, mouthPipe, staff, walkingStick } from './npcBaggage';
 import { disc, stud } from './propCraft';
 import { addProps } from './npcProps';
+import { foldingChair } from './personActs/waitingRoom';
 import { box, tint } from './meshKit';
 import { ANOMALY, BASE, mixRgb, type Rgb } from './palette';
 
@@ -37,7 +40,7 @@ const HAIR: Readonly<Record<NpcLook['hair'], Rgb>> = { grey: mixRgb(BASE.bone, B
 type Cut = 'combed' | 'short' | 'wild' | 'long' | 'bald';
 type Item = 'spectacles' | 'chain' | 'satchel' | 'bag' | 'cane' | 'pipe' | 'flask' | 'shawl' | 'morion' | 'cuirass' | 'knit' | 'staff' | 'scarf' | 'braces' | 'gloves' | 'moustache';
 /** What each is, beyond their coat, hat and beard: their hair, how pale, a waistcoat's colour, and what they carry or wear. */
-const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number]; skin?: number; vest?: Rgb; tie?: Rgb; build?: readonly [height: number, width: number]; shoulder?: number; items: readonly Item[] }>> = {
+const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number]; skin?: number; vest?: Rgb; tie?: Rgb; build?: readonly [height: number, width: number]; shoulder?: number; scarf?: Rgb; items: readonly Item[] }>> = {
   peaslee: { build: [1.02, 0.96], cut: 'combed', vest: [0.42, 0.34, 0.2], tie: [0.3, 0.16, 0.14], items: ['spectacles', 'chain', 'moustache'] },
   gilman: { build: [1.03, 0.9], cut: 'wild', skin: 0.92, tie: [0.28, 0.3, 0.34], items: ['satchel', 'scarf'] },
   morgan: { build: [0.99, 1.08], cut: 'short', vest: [0.3, 0.3, 0.32], tie: [0.2, 0.2, 0.22], items: ['bag', 'gloves', 'moustache'] },
@@ -55,6 +58,8 @@ const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number
   nasht: { cut: 'long', skin: 0.96, items: ['staff'] },
   iwanicki: { build: [1.02, 1.02], cut: 'bald', items: [] }, // (broad, and no taller than others: the breadth is the body's own)
   ed: { build: [0.88, 0.88], cut: 'bald', items: [] }, // (whoever has a body of their own has its breadth in the body: one scale both ways, or a sleeve grows longer as it is raised)
+  civil_man: { build: [0.97, 0.97], cut: 'bald', items: [] }, // (the man at the shore end of the planks, in Zadok Allen's night: his hat is his act's, render/careActs/civilMan.ts)
+  surveyor: { build: [1.01, 0.95], cut: 'combed', scarf: [0.62, 0.6, 0.56], tie: [0.3, 0.32, 0.36], items: ['scarf'] },
   alice: { build: [0.88, 0.88], shoulder: 0.225, cut: 'bald', items: [] }, // (a small woman; her hat makes some of it)
 };
 
@@ -125,7 +130,7 @@ export function bodyOf(id: string, n = 0): string {
 /** The person `id` as a figure, in the `n`th of the places they stand at (a plain grey stranger if the id is unknown). */
 export function npcFigure(id: string, n = 0): Figure {
   const waits = waiting(id);
-  const look: NpcLook = (waits?.body.kind === 'person' ? waits.body.look : npcDef(id)?.look) ?? { coat: 'grey', hat: 'none', hair: 'dark' };
+  const look: NpcLook = (waits?.body.kind === 'person' ? waits.body.look : npcDef(id)?.look ?? careOther(id)?.look) ?? { coat: 'grey', hat: 'none', hair: 'dark' };
   const asset = bodyOf(id, n);
   const who = WHO[asset] ?? { cut: 'short' as Cut, items: [] as readonly Item[] }; // (the trader at the lamps is built as Morgan)
   const has = (i: Item): boolean => who.items.includes(i);
@@ -166,7 +171,7 @@ export function npcFigure(id: string, n = 0): Figure {
   ];
   if (has('chain')) torso.push(slab(0.1, 0.012, 0.012, -0.05, 0.28, 0.138, brass, -0.35), box(0.03, 0.04, 0.012, -0.1, 0.25, 0.14, brass));
   if (has('braces')) torso.push(box(0.03, 0.55, 0.02, -0.09, 0.32, 0.13, leather), box(0.03, 0.55, 0.02, 0.09, 0.32, 0.13, leather));
-  const scarfC = shade(mixRgb(BASE.rust, BASE.charcoal, 0.4), 1.6);
+  const scarfC = shade(who.scarf ?? mixRgb(BASE.rust, BASE.charcoal, 0.4), 1.6);
   if (has('scarf')) torso.push(box(0.28, 0.07, 0.26, 0, 0.63, 0, scarfC)); // (its end hangs from a joint of its own, below)
   const shawl: THREE.BufferGeometry[] = []; // draped over the shoulders and down the back, its fringe at the hem: on a joint of its own at the shoulders, below
   if (has('shawl')) {
@@ -277,5 +282,6 @@ export function npcFigure(id: string, n = 0): Figure {
   const act = ACTS[id] ?? ACTS[npcDef(id)?.figure ?? '']; // (the trader at the lamps leans and smokes as Morgan does)
   if (act) addProps(f, act.kind, SEATED.has(act.kind), act.post); // what they hold, and sit on, while they are at what they do (round 39)
   else if (waits && waits.act.kind !== 'still' && waits.act.kind !== 'own') addProps(f, waits.act.kind, SEATED.has(waits.act.kind)); // (an act of their own brings what it holds: render/personActs/)
+  if (SITS_AWAY[id]) f.away = foldingChair(f);
   return f;
 }

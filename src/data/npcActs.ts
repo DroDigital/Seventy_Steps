@@ -22,8 +22,9 @@ export interface Post {
   x: number;
   z: number;
   yaw: number; // the way they face
-  fixture: 'chair' | 'post' | 'none'; // a chair set with a table and a book, or a street lamp's post to lean on; or nothing: they only stand there (2026-12-28)
+  fixture: 'chair' | 'folding' | 'post' | 'none'; // a chair set with a table and a book, or a folding one (data/sitsAway.ts), or a street lamp's post to lean on; or nothing: they only stand there (2026-12-28)
   rise: number; // metres they step forward as they stand up from it, so the chair or the post is not in them
+  home?: Post; // where their own chair stands on, empty, while they have this one (data/sitsAway.ts)
 }
 
 export interface Act<K extends Doing = ActKind> {

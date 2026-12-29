@@ -9,13 +9,14 @@
 import type { Entity } from '../core/ecs';
 import type { CareBeat, Game } from './components';
 
-/** `e` is at `is` from now on; said again of the same, nothing changes. `again`: it begins anew all the same (they have laid hands on him a second time). `withWhom`: who has hold of them, or whom they have hold of; `and`: a second who has. */
-export function careBeat(g: Game, e: Entity, is: string, withWhom?: Entity, again = false, and?: Entity): void {
+/** `e` is at `is` from now on; said again of the same, nothing changes. `again`: it begins anew all the same (they have laid hands on him a second time). `withWhom`: who has hold of them, or whom they have hold of, or the place it is about (the well); `and`: a second who has. */
+export function careBeat(g: Game, e: Entity, is: string, withWhom?: Entity | { x: number; z: number }, again = false, and?: Entity): void {
   const care = g.care;
   if (!care) return;
   const beats = (care.beats ??= new Map());
   const now = beats.get(e);
-  if (!again && now?.is === is && now.with === withWhom && now.and === and) return;
+  const same = now?.with === withWhom || (typeof withWhom === 'object' && typeof now?.with === 'object' && now.with.x === withWhom.x && now.with.z === withWhom.z);
+  if (!again && now?.is === is && same && now.and === and) return;
   beats.set(e, { is, at: g.frame, ...(withWhom !== undefined && { with: withWhom }), ...(and !== undefined && { and }) });
 }
 

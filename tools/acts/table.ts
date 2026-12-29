@@ -95,7 +95,7 @@ function surroundings(stage: Stage): { ground: Piece; blocks: Boxed[] } {
       points.push(x, stage.ground(stage.at.x + x, stage.at.z + z) - stage.at.y, z);
       if (i < n - 1 && j < n - 1 && Math.hypot(x + 0.07, z + 0.07) < half) index.push(j * n + i, (j + 1) * n + i, j * n + i + 1, j * n + i + 1, (j + 1) * n + i, (j + 1) * n + i + 1);
     }
-  const blocks = stage.blocks.map((b): Boxed => {
+  const blocks = stage.blocks.filter((b) => b.kind !== 'sc_new_wall').map((b): Boxed => { // (his wall: the act has it here by itself, personActs/bareStage.ts)
     const corners: number[] = [];
     const [s, c] = [Math.sin(b.yaw), Math.cos(b.yaw)];
     const faces: number[] = [];

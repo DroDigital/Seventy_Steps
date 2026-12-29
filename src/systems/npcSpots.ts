@@ -22,9 +22,9 @@ export function clearStep(g: Game, a: XZ, b: XZ): boolean {
 }
 
 /** What `id` does here, and where. */
-export function placeFor(id: string, home: Spot): { kind: ActKind; spot: Spot } | null {
-  const act = actFor(id);
-  if (!act) return null;
+export function placeFor(id: string, home: Spot, g?: Game): { kind: ActKind; spot: Spot } | null {
+  const act = g ? actFor(id, g) : actFor(id);
+  if (!act || act.kind === 'still' || act.kind === 'own') return null; // (those two are of people who wait at a place, and are not asked here)
   if (act.post) return { kind: act.kind, spot: { x: act.post.x, z: act.post.z, yaw: act.post.yaw } }; // exactly where they are put
   const turn = (hash2(id.length, [...id].reduce((h, c) => h + c.charCodeAt(0), 0), 3) - 0.5) * 1.1; // a little turned from the sign, each their own way
   return { kind: act.kind, spot: { x: home.x, z: home.z, yaw: home.yaw + turn } };

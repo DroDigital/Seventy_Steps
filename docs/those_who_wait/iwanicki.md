@@ -69,6 +69,30 @@ Both ends are worth the same, and neither is the Tall Man's. If the witch still 
 - Joe's cousins, and that they ask for bullets. The mill is the tale's: Joe comes home from it with what “people at the mill were whispering” [dwh].
 - In the tale Gilman's hand drew the chain; in the game the chain takes her by the throat when the investigator brings her down.
 
+## The body, his tools and his wall (made 2026-12-29)
+
+`public/people/iwanicki.s7m`, by `tools/people/bodies/iwanicki.py` from the take `iwanicki_d`, in the generator's own picture. Asked for in these words:
+
+> Full body character in a straight symmetrical T pose with BOTH HANDS IN LOOSE FISTS. Both fists are empty, naturally curled fingers folded down to the palms and thumbs wrapped over index fingers, as if gripping, small hollow inside each fist. Arms held straight out
+> horizontal. Polish immigrant parish priest of fifty-five, broad heavy workman's build, short neck. Wide plain Slavic face, high broad cheekbones, soft tired pouched eyes, relaxed brow, gentle closed mouth, sagging cheeks, shaven, reddish brick dust in the creases.
+> Thick grey hair, short, uneven, home-cut fringe on the forehead. Worn black cassock with small black buttons and white clerical collar, the front hem lifted and tucked up into a plain brown belt, so that both legs show in grey work trousers. Sleeves rolled to the
+> elbows, forearms white with lime. Brown leather work boots, white with lime dust. Realistic 1920s survival horror game model, detailed realistic face, weathered fabric. Facing front, feet slightly apart. Only the clothed man, no props.
+
+Not asked for: open hands, flat palms, straight or spread fingers, anything in the hands, weapons, bags, packs, lanterns, a base, extra or fused limbs, cartoon, big head, dwarf, crucifix, rosary, green, frown, angry, stern, hero, long hair, bald, military, beard. What came
+otherwise and stayed: white cuffs turned back instead of rolled sleeves.
+
+**What he works with** (`tools/people/thing.py`, `src/render/personThings.ts`): a mason's trowel and a bucket of mortar with a board across it, made the same way. **His wall** (`src/render/personActs/brickwork.ts`) is two bricks thick and stands seven courses high, its left
+end two courses higher and stepped back to where he is. In the church it belongs to the church (`sc_new_wall`, `sc_brick_stack`: one walks round it, and it stays when he has gone to the door); the string, the bucket, the pile, the bricks he lays, the trowel and the
+lantern are the act's.
+
+**How long he can be watched.** He lays twelve bricks, which takes him about five minutes. Then all he can reach from where he kneels is laid, and the wall grows no more: he fills the joint between its two sides with mortar, and every fourth time takes up a brick that
+does not please him, butters it anew and knocks it level again. When whoever watched has gone far off, the twelve are bricks in a pile again.
+
+**The lantern's flame** goes where the lantern goes: on the wall, along the string in his hand (weaker there, for it is so near his cuffs), and with him to the church door. **What is heard**: the brick lifted, the blade in the mortar, its two strokes, the brick set down,
+and the knocks, two and one more softly, from thirty metres off; and the rats behind him, who stop for some seconds at every knock (`src/data/foleySounds.ts` STRUCK: the game's own recordings).
+
+One eye he does not shut as he looks along the string: the eyes are part of the generator's picture and have no lids. He bends to the string, puts his head on one side and holds still.
+
 ## 7. What must not go wrong
 
 - No joke about the church, and none about how he speaks.

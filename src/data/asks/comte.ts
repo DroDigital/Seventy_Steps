@@ -5,6 +5,7 @@
  */
 
 import { chalkDeed } from '../deeds';
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -30,7 +31,7 @@ export const COMTE: Asks = {
       asks: ["[lightly] You stood out there for eleven minutes before you knocked. I count, you understand, I can't help it. Were you looking at something?"],
       replies: [
         { id: 'nothing', say: 'At nothing. I was getting my breath.', deed: 'nothing_seen', then: ["[politely] But of course. Eleven minutes of it."] },
-        { id: 'told', say: 'I saw something. I thought that it was one minute.', keeps: CONFIDED, stood: true, then: ["[gently] It was eleven. I have them here. Wait, I'll pass them out to you.", ELEVEN, "[quietly] There. Now they're not lost."] },
+        { id: 'told', good: GOOD.silence, say: 'I saw something. I thought that it was one minute.', keeps: CONFIDED, stood: true, then: ["[gently] It was eleven. I have them here. Wait, I'll pass them out to you.", ELEVEN, "[quietly] There. Now they're not lost."] },
       ],
     },
   ],

@@ -15,6 +15,8 @@ import { RENDER, WORLD } from '../../src/data/tuning';
 import { REGIONS } from '../../src/data/regions';
 import { createActorViews } from '../../src/render/actorViews';
 import { loadFigureModels } from '../../src/render/figureModels';
+import { loadThings } from '../../src/render/personThings';
+import { PERSON_THINGS } from '../../src/data/personThings';
 import { loadFlora } from '../../src/render/floraData';
 import { allEffectsOn, computeFx, type FxState } from '../../src/render/fx';
 import { lightNight } from '../../src/render/lantern';
@@ -52,7 +54,7 @@ import { houseHalf } from '../../src/world/houseAddons';
 
 const PIECE = Symbol('piece'); // the lights of the piece on the stand
 
-await Promise.all([loadModels(), loadFlora(), loadFigureModels()]);
+await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadThings(Object.keys(PERSON_THINGS))]);
 (WORLD as { load: number }).load = 1; // the nine chunks about a place, and no more
 (WORLD as { keep: number }).keep = 1;
 const g = createWorldGame({ demo: false } as never);

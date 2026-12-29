@@ -22,11 +22,15 @@ export const WHARF = {
   lamp: { x: 1045.95, z: 856.35 }, // the harbour lamp (world/piers.ts)
   over: { x: 1047.8, z: 859.2 }, // where the water is
   heels: 1.15, // metres from him to where somebody stands who has him by the feet
+  pulls: [0.33, 0.95], // ...each of the two from his own side of him, radians off his line, toward the open planks: the bollard is on the other side
   beside: { x: 0.74, z: -0.8 }, // ...and to where one stands who bends over him: by his shins, his left ankle before that one's right hand (data/careMotion.ts CARE_TAKES)
   bystanders: [{ x: 1031.4, z: 857.2 }, { x: 1030.2, z: 858.9 }, { x: 1028.8, z: 857.5 }, { x: 1027.6, z: 859 }, { x: 1026.4, z: 857.4 }] as readonly XZ[], // where the others wait with their hats on
   /** From the town to the planks: where they are first, out of anybody's sight, and the points of their way. */
   town: [{ x: 1000, z: 850 }, { x: 1000, z: 866 }, { x: 998, z: 858 }, { x: 990, z: 868 }, { x: 990, z: 848 }] as readonly XZ[],
   way: [{ x: 1008, z: 858 }, { x: 1019, z: 858 }] as readonly XZ[],
+  /** ...and back on to them for one who has been knocked off: along the sand to where the wharf meets the land. */
+  round: [{ x: 1021.4, z: 6 }, { x: 1021.4, z: 0 }] as readonly XZ[], // (z: off the middle, on the side he fell to)
+  below: 0.7, // metres under the planks from which on he is not on them
   /** ...and up out of the water: where the third is seen first, where he comes to the planks, and where he stands on them. */
   swims: [{ x: 1059, z: 862 }, { x: 1047.5, z: 857.4 }, { x: 1045.4, z: 857.4 }] as readonly [XZ, XZ, XZ],
 } as const;
@@ -45,6 +49,7 @@ export const CARE_NIGHT = {
   tide: 6, // seconds in which the tide turns
   lampAt: 4, // seconds after the third has come up, at the latest, when the lamp goes out
   lampOut: 1.1, // seconds it takes
+  breathes: 4.65, // seconds a breath of his takes, asleep (render/careActs/zadok.ts breathes at the same pace)
   awake: 7, // seconds he sits up, woken
   freed: 3.2, // seconds he lies there holding on, after they have let go
   helped: 6, // ...and in his place again, after he was helped back
@@ -58,6 +63,9 @@ export const CARE_NIGHT = {
   hauled: 0.7, // m/s
   heels: 2.5, // seconds at the most until they have him by the heels
   slides: 1.6, // seconds in which he is gone over the edge
-  sea: 9, // seconds in which one looks at the sea
+  sea: 11.5, // seconds in which one looks at the sea...
+  seaward: [-0.5, -0.25, 0, 0.25, 0.5].flatMap((off) => [off, Math.PI + off]), // ...off either side of the planks (yaw): where neither the sleeper nor the man at the shore end is in the picture
+  seaLens: 2.2, // metres the lens stands behind him by then (render/careSea.ts)
+  seaTurn: 1.5, // rad/s: he turns to it
   meekHp: 2, // the two from the fire station: one blow is enough
 } as const;

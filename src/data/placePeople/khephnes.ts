@@ -6,7 +6,7 @@
  */
 
 import { ASK_KEY } from '../asks/common';
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { heardKey, HE_SPOKE, replyKey, turnedKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -47,7 +47,7 @@ export const KHEPHNES: PlacePerson = {
   name: 'Khephnes',
   title: 'Scribe of the Granary at Xois',
   region: 'pnakotus',
-  at: [{ poi: 'pnakotus_archive', spot: [0, 0], face: Math.PI }], // at the high desk, with his back to whoever comes in
+  at: [{ poi: 'pnakotus_archive', spot: [1.6, 0], face: Math.PI }], // at a high desk of his own in the middle of the floor, with his back to whoever comes in
   body: { kind: 'creature', of: 'yithian_archivist' },
   act: { kind: 'own', heeds: true, calm: true },
   bulk: { radius: 1.1, height: 3, aim: 2 },
@@ -167,7 +167,7 @@ export const KHEPHNES: PlacePerson = {
         'others', 'Who else has had a desk here?',
         "[considering] A Roman, who hummed. A king of Lomar, who had never had to ask for ink. And a Mr. Kingston-Brown, who knew the year in which he will die. [warmly] He was by far the most cheerful.",
       ),
-      ask('beer', 'What do you miss?', "[after a moment] Beer. [pause] I have nothing here to drink it with."),
+      ask('beer', 'What do you miss from home?', "[after a moment] Beer. [pause] I have nothing here to drink it with."),
       {
         ...ask('barley_tax', 'What will you do when you are home?', "[evenly] The barley tax. [with interest] Professor Peaslee tells me that you have none in Massachusetts. Who feeds the clerks?"),
         untold: BURNED,
@@ -189,6 +189,7 @@ export const KHEPHNES: PlacePerson = {
           },
           {
             id: 'hear',
+            good: GOOD.wrong,
             say: 'Read it to me.',
             then: [
               seen('He reads it to me as accounts are read, one item and then the next, and after each of them he waits until I have nodded. Then he reads me the sum.'),
@@ -207,6 +208,7 @@ export const KHEPHNES: PlacePerson = {
           },
           {
             id: 'file',
+            good: GOOD.silence,
             say: 'File it under his name.',
             then: [
               seen('He writes a new label, and lets the ink dry. Then he puts the case up on the shelf behind me, over my head, without getting up. His arm is long enough.'),

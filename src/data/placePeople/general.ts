@@ -5,7 +5,7 @@
  * (`cats_of_ulthar`). Both speak the language of cats, which is understood here. A zoog cannot laugh: the answer that says so is a lie, and he knows it.
  */
 
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { heardKey, replyKey } from '../outsideKeys';
 import type { Topic } from '../npcs';
 import type { QuestDef } from '../quests';
@@ -111,7 +111,7 @@ export const GENERAL: PlacePerson = {
   bulk: { radius: 0.35, height: 0.8, aim: 0.55 },
   hail: 'An old brown cat in a collar',
   greet: 'Sit down before him',
-  light: 'none', // (the brazier of the place, before him and to his left)
+  light: 'none', // (the brazier of the place, before him and at his right hand)
   placeSays: [
     { told: PEACE, line: 'There is a grouse on the step of every house about the market.' },
     { told: WAR, line: 'They arrange themselves a little, to make you room. There is more of it than there was.' },
@@ -178,7 +178,7 @@ export const GENERAL: PlacePerson = {
     { told: PEACE, keeps: BIRDS, lines: ['[dryly] Eleven grouse, fourteen quail and a pheasant. He has counted them four times. [pause] I believe that there were two pheasants.'] },
     { just: true, told: WAR, lines: ['[evenly] Not now.'] },
     { told: [WAR, HEARTHS], lines: ['[low] He has his captaincy. [pause] A moth sat down on his nose last night, and he never moved.'] },
-    { told: WAR, keeps: HEARTHS, lines: ["[evenly] It's done. There isn't a zoog in the wood. [pause] I called at nine hearths afterwards, myself. You sit until somebody puts a hand down."] },
+    { told: WAR, keeps: HEARTHS, lines: ["[evenly] It's done. What is left of the zoogs has gone down its holes, and bites. [pause] I called at nine hearths afterwards, myself. You sit until somebody puts a hand down."] },
     { when: [at(QUEST, 1)], lines: ["[dryly] On the flat stone, in the middle of their ring. If one of them bites you, that's a private opinion."] },
     { when: [at(QUEST, 2)], told: LISTENS, lines: ['[quietly] I am still sitting up.'] },
     { when: [at(QUEST, 2)], keeps: LISTENS, lines: ['[looking him over] You came by the road, and nobody was behind you. [pause] Go on.'] },
@@ -204,6 +204,7 @@ export const GENERAL: PlacePerson = {
         replies: [
           {
             id: 'bitten',
+            good: GOOD.betrayal,
             say: 'They bit all three. They will pay.',
             then: [
               '[pause] All three? [satisfied] They used to haggle over the quail.',

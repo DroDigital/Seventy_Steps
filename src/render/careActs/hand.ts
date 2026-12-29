@@ -26,6 +26,7 @@ export interface HandOut {
   fingers: THREE.Vector3;
   eyes: THREE.Vector3; // whom he looks at
   time: number;
+  was: { arm: THREE.Quaternion[]; time: number }; // that arm as it was last set: no joint of it goes round faster than an arm can (careHand.ts)
 }
 
 interface Part {
@@ -41,12 +42,15 @@ export interface HandLife {
   offers: number;
   age: number; // seconds since it was held out, and since it was let go
   gone: number;
+  clock: number; // his own: it neither stops nor begins anew
   kind: 'hand' | 'arm';
   readonly parts: Record<'look' | 'trunk' | 'step' | 'arm' | 'grip', Part>;
   kneel: number;
+  round: number; // which way round their arm his fingers go: chosen as it begins, and kept
   readonly draw: Follower;
   readonly spot: { at: THREE.Vector3; face: THREE.Vector3; palm: THREE.Vector3; fingers: THREE.Vector3 }; // in the world, eased: they breathe, and may stir under it
   known: boolean;
+  readonly was: HandOut['was'];
 }
 
 export const HAND = {
@@ -56,9 +60,9 @@ export const HAND = {
 } as const;
 
 export const newHandLife = (): HandLife => ({
-  palm: new THREE.Vector3(), side: null, low: false, offers: 0, age: 0, gone: 0, kind: 'hand',
+  palm: new THREE.Vector3(), side: null, low: false, offers: 0, age: 0, gone: 0, clock: 0, kind: 'hand',
   parts: { look: { of: new Follower(2.1, 0.95), late: 0 }, trunk: { of: new Follower(1.25, 0.92), late: 0.05 }, step: { of: new Follower(1.7, 1), late: 0.02 }, arm: { of: new Follower(1.25, 0.9), late: 0.13 }, grip: { of: new Follower(1.7, 1), late: 0.42 } },
-  kneel: 0, draw: new Follower(0.95, 0.9), spot: { at: V(), face: V(), palm: V(0, -1, 0), fingers: V(0, 0, 1) }, known: false,
+  kneel: 0, round: 0, draw: new Follower(0.95, 0.9), spot: { at: V(), face: V(), palm: V(0, -1, 0), fingers: V(0, 0, 1) }, known: false, was: { arm: [], time: 0 },
 });
 
 export interface HandAsk {
@@ -78,10 +82,11 @@ const REST = ['look', 'trunk', 'step', 'arm', 'grip'] as const;
 export function heldOut(life: HandLife, f: Figure, o: HandAsk): HandOut | undefined {
   const { dt } = o;
   const on = o.kind !== undefined;
+  life.clock += dt;
   if (on && life.gone > 0) [life.age, life.gone] = [0, 0];
   if (on) {
     life.kind = o.kind!;
-    if (life.to !== o.to) [life.to, life.side, life.known] = [o.to, null, false];
+    if (life.to !== o.to) [life.to, life.side, life.known, life.round] = [o.to, null, false, 0];
     life.age += dt;
     aim(life, f, o);
   } else life.gone += dt;
@@ -103,7 +108,7 @@ export function heldOut(life: HandLife, f: Figure, o: HandAsk): HandOut | undefi
   return {
     look: at('look'), trunk: at('trunk'), step: at('step') * (1 - clamp(life.kneel * 3)), kneel: life.kneel, arm: at('arm'),
     grip: at('grip') * (life.kind === 'arm' ? 0.62 : 0.2 + 0.1 * Math.sin(life.age * 2.1) ** 2) * (1 - 0.6 * life.offers), offered: life.offers, draw: 0.09 * Math.max(0, life.draw.at),
-    to: o.own(spot.at.clone()), palm: way(spot.palm), fingers: way(spot.fingers), eyes: o.own(spot.face.clone()), time: life.age,
+    to: o.own(spot.at.clone()), palm: way(spot.palm), fingers: way(spot.fingers), eyes: o.own(spot.face.clone()), time: life.clock, was: life.was,
   };
 }
 
@@ -126,6 +131,7 @@ function aim(life: HandLife, f: Figure, o: HandAsk): void {
     const joint = (s: Side): THREE.Vector3 => world(s === 'R' ? other.armR : other.armL);
     life.side ??= joint('R').distanceTo(mine) <= joint('L').distanceTo(mine) + 0.04 ? 'R' : 'L';
     const shoulder = joint(life.side);
+    if (life.age < 0.1) life.round = 0;
     if (life.age < 0.1) life.low = shoulder.y - f.root.position.y < HAND.kneel.below;
     const arm = life.side === 'R' ? other.armR : other.armL;
     const bone = world(arm, V(0, -1, 0)).sub(shoulder).normalize(); // down the upper arm
@@ -136,7 +142,8 @@ function aim(life: HandLife, f: Figure, o: HandAsk): void {
       at = shoulder.clone().addScaledVector(bone, 0.2).addScaledVector(outward, 0.05);
       palm = outward.clone().negate();
       fingers = V().crossVectors(bone, palm);
-      if (fingers.dot(away) < 0) fingers.negate();
+      life.round ||= fingers.dot(away) < 0 ? -1 : 1;
+      fingers.multiplyScalar(life.round);
       fingers.addScaledVector(up, 0.25).normalize();
     } else { // on the round of the shoulder: over its top and a little before it, the fingers on behind
       const top = up.clone().addScaledVector(away, -0.55).addScaledVector(side, 0.4).normalize();

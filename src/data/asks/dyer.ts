@@ -6,6 +6,7 @@
  * men!" is his, and he says it of worse than the investigator. Data only.
  */
 
+import { GOOD } from '../outside';
 import { deedKey, replyKey, turnedKey } from '../outsideKeys';
 import { ask } from '../topics';
 import { ASK_HORROR, ASK_SKY } from './common';
@@ -61,7 +62,7 @@ export const DYER: Asks = {
       replies: [
         { id: 'keep_back', say: 'Keep them back. They would only laugh, and you have lost enough.', deed: KEPT, then: ["[relieved] Yes. I suppose they would. [pause] It was the wind, then. We'll say the wind."] },
         {
-          id: 'print', say: 'Print them. All of them.', stood: true,
+          id: 'print', good: GOOD.wrong, say: 'Print them. All of them.', stood: true,
           then: ["[slowly] Then Pabodie will see them, and the rest of my own people. I told them we'd been sixteen hours up there collecting ROCKS. [pause] Very well. I'll get the trays out."],
         },
         {

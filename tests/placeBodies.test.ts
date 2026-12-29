@@ -41,6 +41,12 @@ beforeAll(async () => {
   }
 }, 60_000);
 
+/** Whether a point is of what closes a skirt from below, in the dark of it: that may go with the shins, as hers does who sits in hers (on the cloth it would come up through her lap). */
+function within(id: string, x: number, y: number, z: number): boolean {
+  const [hem, wide, deep, ahead] = BODY_JOINTS[id]?.cloth?.rows.at(-1) ?? [0, 1, 1, 0];
+  return y < hem + 0.15 && Math.hypot(x / wide, (z - ahead) / deep) < 0.75;
+}
+
 const levels = (f: Figure): THREE.Mesh[] => (f.skin!.mesh.parent as THREE.LOD).levels.map((l) => l.object as THREE.Mesh);
 
 describe('the bodies of those who wait', () => {
@@ -80,7 +86,7 @@ describe('the bodies of those who wait', () => {
           if (share > 0.5 && name in sole) sole[name] = Math.min(sole[name], at.getY(i));
         }
         expect(Math.abs(sum - 1)).toBeLessThan(0.002);
-        if (cloth > 0.5) expect(leg, 'a coat hangs on no knee').toBeLessThan(0.2); // (in the dark within, where the lining comes down to the legs, a corner may have a little of both)
+        if (cloth > 0.5 && !within(id, at.getX(i), at.getY(i), at.getZ(i))) expect(leg, 'a coat hangs on no knee').toBeLessThan(0.2);
       }
       if (Number.isFinite(sole.footR + sole.footL)) expect(Math.abs(sole.footR - sole.footL), 'both soles at one height').toBeLessThan(0.02); // (one who ends at the hips has none)
     }

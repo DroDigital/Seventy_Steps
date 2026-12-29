@@ -6,6 +6,7 @@
  */
 
 import { ASK_KEY } from '../asks/common';
+import { GOOD } from '../outside';
 import { askedKey, heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -149,8 +150,8 @@ export const TLA_YUB: PlacePerson = {
     ...asks(QUEST, [
       seen("Somebody stands in the way to the gate and moves a torch from side to side. The flame is blue. I see a slave's torn mantle, and under it a robe with gold at the hem."),
       seen('The collar of the robe is high and wide, green gold, and empty.'),
-      seen('I say good evening, and who sent me. The torch stops. The collar turns to me, and there are words in my head that I did not put there.'),
-      seen('"Does he still count his beads?"'),
+      seen('I say good evening. The torch stops. The collar turns to me, and there are words in my head that I did not put there.'),
+      seen('"Does Pánfilo still count his beads?"'),
       seen('"Tell him to come by no gate. They send me from one to the next, and it would be my hand."'),
       seen("She takes the cord of the mantle and lifts it off over the collar without untying it. Nothing is in its way. She lays it in my hand, and shuts my fingers on it."),
       seen('"He will know the knot."'),
@@ -191,6 +192,7 @@ export const TLA_YUB: PlacePerson = {
           },
           {
             id: 'end',
+            good: GOOD.wrong,
             say: 'Give it to me. Your watch is over.',
             then: [
               seen('I have to open the fingers one after the other. In my hand the flame turns yellow, like anybody\'s, and then it goes out.'),
@@ -200,6 +202,7 @@ export const TLA_YUB: PlacePerson = {
           },
           {
             id: 'hers',
+            good: GOOD.wrong,
             say: 'Keep it. But let it be your gate, and not theirs.',
             then: [
               seen('The arm comes in again. For a while the flame does not move at all.'),

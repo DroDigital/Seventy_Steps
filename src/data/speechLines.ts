@@ -7,6 +7,10 @@
  */
 
 import { ASKS } from './asks';
+import { TALL_MAN } from './asks/tall_man';
+import { TALL_MAN_CORNER } from './asks/tall_man_corner';
+import { TALL_MAN_COURT } from './asks/tall_man_court';
+import { TALL_MAN_HERE } from './asks/tall_man_here';
 import { ID as GUIDE, TO_THE_TURNINGS } from './asks/umr_at_tawil';
 import type { Asks } from './asks/types';
 import { CARES } from './careFolk';
@@ -24,6 +28,7 @@ import { CAST } from './speechCast';
 import { FAR_SAID } from './speechFar';
 import { NPC_SAID } from './speechNpcs';
 import { DEMO_OWN } from './speechShutIns';
+import { HIS_WORDS } from './tallMan';
 
 export type Moment = 'arrive' | 'fall';
 
@@ -44,6 +49,9 @@ const saidOf = (a: Asks): string[] => [
   ...(a.remarks ?? []).flatMap((r) => r.lines),
   ...(a.instead ?? []).flatMap((t) => t.lines),
 ];
+
+/** What can be asked of the tall man, by where he stands: four speakers and one voice (docs/THE_TALL_MAN.md). The demo has him on his hill alone (data/demoContent.ts). */
+const HIS_ASKS: readonly Asks[] = __DEMO__ ? [TALL_MAN] : [TALL_MAN, TALL_MAN_HERE, TALL_MAN_CORNER, TALL_MAN_COURT];
 
 /**
  * Every line said aloud to what the investigator asks and answers (data/asks/), by those who wait at the places, and by whoever sends one to them
@@ -66,6 +74,7 @@ export function askLines(): Line[] {
   }
   for (const s of Object.values(STRANGERS)) add(s.id, linesOf(s));
   if (!__DEMO__) add(GUIDE, TO_THE_TURNINGS); // (and what the Guide says to however many turnings he is shown: systems/guide.ts)
+  add('tall_man', [...HIS_WORDS, ...HIS_ASKS.flatMap(saidOf)]);
   if (!__DEMO__) add(CARTER, Object.values(CARTER_SAYS)); // (what is wanting for a way out, after whatever he is asked of it: systems/roads.ts `carterSays`)
   return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: spokenAs(who, STRANGERS[who]?.voice), text: shown(say), say })));
 }

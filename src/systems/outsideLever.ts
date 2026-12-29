@@ -11,7 +11,7 @@
 import type { Stage } from '../data/asks/types';
 import { careOfDeed, DEEDS, NAMES } from '../data/deeds';
 import { OUTSIDE, STAGE_IDS } from '../data/outside';
-import { bargainKey, CLAIM, CONFIDED, courtesyKey, declinedKey, deedKey, LOOKED_AWAY, stepStruck, stepTaken, turnedKey } from '../data/outsideKeys';
+import { bargainKey, byHandKey, CLAIM, CONFIDED, courtesyKey, declinedKey, deedKey, HIS_COPY, LOOKED_AWAY, NAME_HURTS, slippedKey, stepStruck, stepTaken, turnedKey } from '../data/outsideKeys';
 import type { Game } from './components';
 import { DEMO_STEPS } from './steps';
 import { isDone, outsideness, outsideStage, remeasure, takeStep, type Step } from './outsideness';
@@ -48,8 +48,8 @@ export function setStage(g: Game, to: Stage): void {
   const stage = Math.min(to, lastStage(g));
   const ours = [deedKey(''), turnedKey(''), courtesyKey(''), declinedKey(''), bargainKey('')];
   for (const key of [...told]) if (ours.some((o) => key.startsWith(o)) && !careOfDeed(key.replace(/^(deed|turned):/, ''))) told.delete(key); // (but whoever was lost stays lost)
-  for (const n of [1, 2, 3]) for (const key of [stepTaken(n), stepStruck(n)]) told.delete(key);
-  for (const key of [CLAIM, LOOKED_AWAY, CONFIDED]) told.delete(key);
+  for (const n of [1, 2, 3]) for (const key of [stepTaken(n), stepStruck(n), byHandKey(n), slippedKey(n)]) told.delete(key);
+  for (const key of [CLAIM, LOOKED_AWAY, CONFIDED, HIS_COPY, NAME_HURTS]) told.delete(key);
   if (stage >= 1) told.add(CLAIM);
   remeasure(g);
   if (stage >= 2) fill(g, OUTSIDE.shadow);

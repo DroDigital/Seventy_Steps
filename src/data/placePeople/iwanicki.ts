@@ -4,6 +4,7 @@
  * would finish, and he asks what he is to bless from now on. In the demo as in the whole game: nothing here is of another land.
  */
 
+import { GOOD } from '../outside';
 import { askedKey, BLESSED, BLESSED_FIRED, heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -57,7 +58,7 @@ const [TELL_ME, IN_THE_WALL] = [
   "[quietly] Now nobody has to carry it. Sit down, if you are tired. They will not come out, I think.",
 ];
 
-const AT_HIS_WALL = { poi: 'arkham_roofless_nave', spot: [22.5, -2], face: Math.PI / 2, lamp: [0.68, -0.8, 0.69, 1.35] } as const;
+const AT_HIS_WALL = { poi: 'arkham_roofless_nave', spot: [22.5, -2], face: Math.PI / 2, lamp: [0.68, -0.8, 0.69, 1.35], works: 1.3 } as const; // (he kneels at the wall he is building: world/monuments/wakingTown.ts lays it)
 
 export const IWANICKI: PlacePerson = {
   id: ID,
@@ -73,7 +74,7 @@ export const IWANICKI: PlacePerson = {
   body: { kind: 'person', look: { coat: 'black', hat: 'none', hair: 'grey' }, figure: ID },
   act: { kind: 'own', heeds: true, calm: true }, // (calm: on his knees with a brick in his hand he leaves off in his own way)
   hail: 'A priest with a trowel',
-  light: 'lantern',
+  light: 'own', // (his lantern: its flame goes with his hand, and with him to the church door)
   quietAfter: { told: WALL },
   placeSays: [{ told: WALL, line: 'There is a patch of new mortar by the door, and nothing stirs in the nave.' }],
   quest: QUEST,
@@ -178,6 +179,7 @@ export const IWANICKI: PlacePerson = {
         replies: [
           {
             id: 'bullets',
+            good: GOOD.silence,
             say: 'Bless the bullets. They have to get home.',
             gives: { silver: 6 },
             keeps: BLESSED,
@@ -189,6 +191,7 @@ export const IWANICKI: PlacePerson = {
           },
           {
             id: 'the_wall',
+            good: GOOD.silence,
             say: 'Put it in the wall.',
             gives: { echoes: 300 },
             then: [

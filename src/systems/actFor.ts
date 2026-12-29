@@ -11,6 +11,7 @@ import { personSpot, type PersonSpot } from '../world/personAt';
 import { traderSpot } from '../world/traderAt';
 import type { Game } from './components';
 import { stoodAt } from './placeFolk';
+import { sitsAwayAct } from './sitsAway';
 
 const traders = new Map<string, Act>();
 const placed = new WeakMap<PersonSpot, Act<Doing>>();
@@ -30,7 +31,7 @@ export function actFor(id: string): Act | undefined;
 export function actFor(id: string, g: Game): Act<Doing> | undefined;
 export function actFor(id: string, g?: Game): Act<Doing> | undefined {
   const own = ACTS[id];
-  if (own) return own;
+  if (own) return (g && sitsAwayAct(g, id)) ?? own; // (away from it for a while: data/sitsAway.ts)
   const who = g && waiting(id);
   if (who) {
     const spot = stoodAt(g, id) ?? personSpot(id, g);

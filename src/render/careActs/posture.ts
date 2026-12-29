@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { wrapAngle } from '../../core/geom';
 import type { Figure } from '../figures';
-import { armTo, clamp, inFigure, turnOf, V, type Side } from '../personActs/limbs';
+import { armTo, clamp, ease, inFigure, turnOf, V, type Side } from '../personActs/limbs';
 import { Track, type Keys } from '../personActs/keys';
 import { handOf, open } from '../personActs/touch';
 
@@ -65,6 +65,17 @@ export function copyPosture(from: Posture, to: Posture): Posture {
 const legOf = (f: Figure, s: Side): readonly [THREE.Object3D, THREE.Object3D, THREE.Object3D] => (s === 'R' ? [f.legR, f.kneeR, f.footR] : [f.legL, f.kneeL, f.footL]);
 const armOf = (f: Figure, s: Side): THREE.Object3D => (s === 'R' ? f.armR : f.armL);
 
+/** Which way the elbow stands off the line from the shoulder to the hand; of an arm that is all but straight, its back. */
+function poleOf(f: Figure, s: Side, hand: THREE.Vector3, out: THREE.Vector3): THREE.Vector3 {
+  const arm = armOf(f, s);
+  const shoulder = inFigure(f, arm, V());
+  const line = hand.clone().sub(shoulder).normalize();
+  inFigure(f, arm, out.set(0, -0.3, 0)).sub(shoulder);
+  out.addScaledVector(line, -out.dot(line));
+  const back = V(0, 0, -1).applyQuaternion(turnOf(f, arm));
+  return out.multiplyScalar(12).add(back).normalize(); // (the straighter it is, the more its back tells)
+}
+
 /** The figure as it is posed now. */
 export function readPosture(f: Figure, out: Posture): Posture {
   out.hips.copy(f.body.position);
@@ -76,7 +87,7 @@ export function readPosture(f: Figure, out: Posture): Posture {
     out.hand[s].at.copy(h.at);
     out.hand[s].fingers.copy(h.fingers);
     out.hand[s].palm.copy(h.palm);
-    out.hand[s].elbow.set(0, 0, -1).applyQuaternion(turnOf(f, armOf(f, s)));
+    poleOf(f, s, h.at, out.hand[s].elbow);
     out.hand[s].curl = f.skin?.hands?.[s].curl ?? -0.5;
     const [leg, , foot] = legOf(f, s);
     inFigure(f, foot, out.foot[s].ankle.set(0, 0, 0));
@@ -121,6 +132,42 @@ function writeLeg(f: Figure, s: Side, p: FootPose): void {
   foot.quaternion.copy(q.copy(f.body.quaternion).multiply(leg.quaternion).multiply(knee.quaternion).invert()).multiply(p.turn);
 }
 
+/** One who stands stands on his feet: where a leg would be too short the hips come down (and with them all that is not laid on the ground). */
+export function footed(f: Figure, p: Posture): void {
+  const most = f.thigh + f.shin - f.ankle - 0.004;
+  let down = 0;
+  for (const s of SIDES) {
+    const hip = axis.copy(legOf(f, s)[0].position).applyQuaternion(p.body).add(p.hips);
+    const over = hip.sub(p.foot[s].ankle);
+    const flat = over.x * over.x + over.z * over.z;
+    down = Math.max(down, over.y - Math.sqrt(Math.max(0, most * most - flat)));
+  }
+  if (down <= 0) return;
+  p.hips.y -= down;
+  for (const s of SIDES) p.hand[s].at.y -= down;
+}
+
+const swivels = new WeakMap<THREE.Object3D, number>(); // by a hand: radians its elbow stands off where it was wanted
+const TWIST = { easy: 1.2, most: 1.45, gain: 16, far: 1.1 } as const; // radians a forearm turns a hand without a thought, and at the most; past that the elbow goes out or in, at that rate, and so far
+const [reach, ownTwist] = [V(), (o: THREE.Quaternion): number => 2 * Math.atan2(o.w < 0 ? -o.y : o.y, Math.abs(o.w))];
+
+/** A hand that would have to be turned farther than a forearm turns it: the elbow swings about the line from the shoulder to it, as anybody's does, and gives it the rest. */
+function swung(f: Figure, s: Side, h: HandPose): THREE.Vector3 {
+  const a = swivels.get(s === 'R' ? f.handR : f.handL) ?? 0;
+  if (Math.abs(a) < 1e-3) return h.elbow;
+  const [arm] = s === 'R' ? [f.armR] : [f.armL];
+  reach.copy(h.at).sub(inFigure(f, arm, V())).normalize();
+  return h.elbow.clone().applyAxisAngle(reach, a);
+}
+function swing(f: Figure, s: Side, dt: number): void {
+  const [elbow, hand] = s === 'R' ? [f.elbowR, f.handR] : [f.elbowL, f.handL];
+  const turn = ownTwist(elbow.quaternion) + ownTwist(hand.quaternion);
+  const past = turn - clamp(turn, -TWIST.most, TWIST.most);
+  const had = swivels.get(hand) ?? 0;
+  const next = past !== 0 ? clamp(had - past * TWIST.gain * dt, -TWIST.far, TWIST.far) : Math.abs(turn) < TWIST.easy ? had * Math.exp(-dt * 1.6) : had;
+  swivels.set(hand, next);
+}
+
 /** The figure set as `p` has it. `dt`: seconds since it was last set, so that no arm goes round faster than an arm can. `legs` false: they are left as the walk has them. */
 export function writePosture(f: Figure, p: Posture, dt?: number, legs = true): void {
   f.torso.quaternion.copy(p.torso);
@@ -132,7 +179,8 @@ export function writePosture(f: Figure, p: Posture, dt?: number, legs = true): v
   }
   for (const s of SIDES) {
     const h = p.hand[s];
-    armTo(f, s, { at: h.at, fingers: h.fingers, palm: h.palm, elbow: h.elbow, soft: 0.02 }, dt);
+    armTo(f, s, { at: h.at, fingers: h.fingers, palm: h.palm, elbow: dt === undefined ? h.elbow : swung(f, s, h), soft: 0.02 }, dt);
+    if (dt !== undefined) swing(f, s, dt);
     open(f, s, h.curl);
   }
 }
@@ -194,7 +242,8 @@ export class Score {
     const part = (name: 'hips' | 'body' | 'torso' | 'head'): Track => new Track(keys.filter((k) => k[name]).map((k) => [k.t, ...k[name]!]));
     this.parts = { hips: part('hips'), body: new Track(keys.filter((k) => k.body).map((k) => [k.t, ...k.body!, ...(k.body!.length < 4 ? [0] : [])])), torso: part('torso'), head: part('head') };
     const hand = (s: Side): HandTracks => {
-      const all = keys.filter((k) => k[s]).map((k) => ({ t: k.t, h: k[s]! }));
+      const late = (t: number): number => (s === 'L' && t > 0 && t < this.long ? t + 0.09 : t); // (never both hands on one moment)
+      const all = keys.filter((k) => k[s]).map((k) => ({ t: late(k.t), h: k[s]! }));
       const rows = (on: boolean): Keys => all.filter(({ h }) => (h.on === 'ground') === on).map(({ t, h }) => [t, ...h.at, ...h.fingers, ...h.palm, ...(h.elbow ?? ELBOW[s])]);
       const [chest, ground] = [rows(false), rows(true)];
       return { chest: chest.length ? new Track(chest) : null, ground: ground.length ? new Track(ground) : null, on: new Track(all.map(({ t, h }) => [t, h.on === 'ground' ? 1 : 0])), curl: new Track(all.map(({ t, h }) => [t, h.curl ?? -0.5])) };
@@ -274,6 +323,20 @@ function fromArrow(v: THREE.Vector3, out: THREE.Quaternion): THREE.Quaternion {
 
 const LEAPS = { metres: 0.3, turn: 0.5 } as const; // more than this between two pictures is no walk: they were set down there
 
+/** A hand on its way from one place to another goes round the ribs and not through them; `k`: how far it is under way. */
+const GIRTH = { x: 0.31, z: 0.22, low: -0.3, high: 0.58 } as const; // metres: where the middle of a hand is clear of a coat
+function roundTheBody(p: Posture, s: Side, k: number): void {
+  const h = p.hand[s];
+  const ribs = p.body.clone().multiply(p.torso);
+  const at = h.at.clone().addScaledVector(h.fingers, 0.04).sub(p.hips).applyQuaternion(ribs.clone().invert());
+  if (at.y < GIRTH.low || at.y > GIRTH.high) return;
+  const deep = 1 - Math.hypot(at.x / GIRTH.x, at.z / GIRTH.z);
+  if (deep <= 0) return;
+  const edge = clamp(Math.min(at.y - GIRTH.low, GIRTH.high - at.y) / 0.1);
+  const out = V(at.x / GIRTH.x ** 2 + (s === 'R' ? -1 : 1) * 0.6, 0, at.z / GIRTH.z ** 2).normalize();
+  h.at.add(out.multiplyScalar(deep * GIRTH.z * edge * clamp(k * 1.6)).applyQuaternion(ribs));
+}
+
 export class Mover {
   private readonly now = newPosture(); // as it was last drawn, and the time before
   private readonly before = newPosture();
@@ -297,7 +360,9 @@ export class Mover {
   }
   /** How much of a change is still to do, 1 to 0. */
   get rest(): number {
-    return this.age >= this.seconds ? 0 : left(this.age / this.seconds);
+    if (this.fresh) return 1;
+    const all = this.seconds * (SHARE.L + LATE.L); // (until the last of its parts is there)
+    return this.age >= all ? 0 : left(this.age / all);
   }
 
   /** Where they were set down in between, they are still as they were, and come to it from there. */
@@ -357,7 +422,9 @@ export class Mover {
         if (k.endsWith('ankle')) { // a foot that has to go elsewhere is picked up, and set down there
           const far = this.off.get(k)!.x;
           const w = u(part);
-          vec(to, k).y += 4 * w * (1 - w) * 0.075 * clamp(Math.hypot(far.x, far.z) / 0.22);
+          vec(to, k).y += 4 * w * (1 - w) * 0.075 * clamp(Math.hypot(far.x, far.z) / 0.1);
+          const goes = 1 - ease(clamp((w - 0.14) / 0.72)); // (up before it goes, and over its place before it comes down)
+          [o.x, o.z] = [far.x * goes, far.z * goes];
         }
         vec(to, k).add(o);
       }
@@ -366,6 +433,7 @@ export class Mover {
         to.hand[s].curl += rest(`curl${s}`, s).x;
         for (const k of ['fingers', 'palm', 'elbow'] as const) to.hand[s][k].normalize();
         to.foot[s].knee.normalize();
+        roundTheBody(to, s, 4 * u(s) * (1 - u(s)));
       }
     }
     copyPosture(this.now, this.before);

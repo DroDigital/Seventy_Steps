@@ -54,7 +54,7 @@ export function browserStore(): SaveStore | null {
 }
 
 /** What one said and did is on the disk before anybody could close the page on it, and choose again (2026-12-28; docs/OUTSIDENESS.md 5.2). An inquiry is not among it: it can be put as often as one likes. */
-const KEPT = ['Deed', 'Turned', 'Signed', 'Unsigned', 'HandOpened', 'StoodBy', 'Laid', 'Claimed'] as const;
+const KEPT = ['Deed', 'Turned', 'Signed', 'Unsigned', 'Eased', 'Copied', 'HandOpened', 'StoodBy', 'Laid', 'Claimed'] as const;
 
 let flush: (() => void) | null = null;
 let halted = false;

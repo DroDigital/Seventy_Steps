@@ -22,7 +22,7 @@ import { layDoor } from '../world/layDoors';
 import { startMove } from './actions';
 import type { Game } from './components';
 import { stands } from './conditions';
-import { deed } from './outsideness';
+import { deed, keepGood } from './outsideness';
 import { aloudNow, leftNow, sayAloud, takeLeft, type Aloud, type Left } from './sayAloud';
 import { laid, visited } from './quests';
 import { spotAt, spotsLeft, standOn, visit, VISIT, type Visit } from './visits';
@@ -195,7 +195,7 @@ function done(g: Game, h: Hand): void {
     visited(g, h.quest);
     return;
   }
-  g.overworld!.told.add(laidKey(h.thing!, h.id));
+  keepGood(g, laidKey(h.thing!, h.id));
   g.events.emit('Laid', { thing: h.thing!, spot: h.id, at: { x: h.at.x, y: g.world.ground(h.at.x, h.at.z) + h.up, z: h.at.z } }); // (first: what the quest and the deed then say waits behind the line of what was seen)
   if (h.deed) deed(g, h.deed);
   laid(g, h.thing!);

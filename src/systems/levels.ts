@@ -8,6 +8,8 @@
 
 import { t } from '../core/i18n';
 import type { Entity } from '../core/ecs';
+import { BY_HAND } from '../data/outside';
+import { NAME_HURTS } from '../data/outsideKeys';
 import { LAUDANUM, LEVEL_COST, LEVELS, UPGRADES, type LevelId } from '../data/tuning';
 import type { Game } from './components';
 import { healthAt, mightAt, staminaAt, staminaRegen } from './levelWorth';
@@ -39,11 +41,14 @@ export const canLevel = (g: Pick<Game, 'player'>, id: LevelId): boolean => g.pla
  * Sets maximum health, stamina and recovery from the full value of the purchased levels.
  * A rise is felt at once; existing bosses keep their health and wounds.
  */
+/** He has said his own name at a sign, and no horror has fallen since (byHand.ts `sayName`): a tenth of the whole is wanting. */
+const nameHurt = (g: Game): number => (g.overworld?.told.has(NAME_HURTS) ? BY_HAND.hurt : 1);
+
 function applyVitals(g: Game, preserveFraction: boolean): void {
   const h = g.ecs.c.health.get(g.player.id)!;
   const s = g.ecs.c.stamina.get(g.player.id)!;
   const held = g.player.levels; // (every level counts, a horror's fight too: 2026-12-04, the measure gone)
-  const hp = Math.round(healthAt(held.vigour) * boon(g, 'health'));
+  const hp = Math.round(healthAt(held.vigour) * boon(g, 'health') * nameHurt(g));
   const stamina = Math.round(staminaAt(held.endurance) * boon(g, 'stamina'));
   const nextHp = preserveFraction ? (h.hp <= 0 ? h.hp : h.hp * hp / h.max) : Math.max(1, h.hp + hp - h.max);
   const nextStamina = s.value < 0 ? s.value : preserveFraction ? s.value * stamina / s.max : Math.max(0, s.value + stamina - s.max);
@@ -60,7 +65,7 @@ export function applyLevels(g: Game): void { applyVitals(g, false); }
  */
 export function savedHealth(g: Game): number {
   const h = g.ecs.c.health.get(g.player.id)!;
-  const whole = Math.round(healthAt(g.player.levels.vigour) * boon(g, 'health'));
+  const whole = Math.round(healthAt(g.player.levels.vigour) * boon(g, 'health') * nameHurt(g));
   return h.max > 0 && h.max !== whole ? (h.hp / h.max) * whole : h.hp;
 }
 

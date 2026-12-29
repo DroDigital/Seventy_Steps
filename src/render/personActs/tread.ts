@@ -111,7 +111,7 @@ export class Tread {
       const [x, z, yaw] = this.into(f, foot);
       let [up, toe] = [0, 0];
       if (foot.t < 1) {
-        up = this.lift * Math.sin(Math.PI * Math.min(1, foot.t * 1.12));
+        up = this.lift * Math.sin(Math.PI * Math.min(1, foot.t * 1.02));
         toe = Math.min(0.35, 5.5 * this.lift) * Math.sin(Math.PI * foot.t) * (1 - foot.t); // (no more than there is room for under the toes)
       }
       const at = V(x, (ground?.(x * f.root.scale.x, z * f.root.scale.z) ?? 0) / f.root.scale.y + up, z);

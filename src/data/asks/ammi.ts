@@ -5,6 +5,7 @@
  * man at the well stands with that man (placePeople/surveyor.ts, careFolk/surveyor.ts). Data only.
  */
 
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -32,7 +33,7 @@ export const AMMI: Asks = {
       replies: [
         // ("Nothin' . . . nothin' . . . the colour . . . it burns")
         { id: 'nothing', say: 'There was nothing.', deed: 'nothing_seen', then: ["[slowly] That's what Nahum said. 'Nothing.' He said it twice, before he got to it. [pause] All right."] },
-        { id: 'told', say: 'I could not tell you what colour it was.', keeps: CONFIDED, stood: true, then: [`[heavily] No. You couldn't. [pause] ${SLEEVE}`, ...TOLD_OVER] },
+        { id: 'told', good: GOOD.silence, say: 'I could not tell you what colour it was.', keeps: CONFIDED, stood: true, then: [`[heavily] No. You couldn't. [pause] ${SLEEVE}`, ...TOLD_OVER] },
       ],
     },
   ],

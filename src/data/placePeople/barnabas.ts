@@ -4,7 +4,7 @@
  * in one line of his, and cannot say her name, his own, or either of the two notes that he has written her: keep to it in every tongue.
  */
 
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { heardKey, laidKey, replyKey } from '../outsideKeys';
 import type { LaySpot, QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -39,7 +39,7 @@ const HERS: readonly LaySpot[] = [
     then: ['[touched] He remembers that I feel the cold.', seen('She turns up her veil and drinks it all, sitting very straight.'), "[puzzled] It's rather salt."],
   },
   {
-    kind: 'with', id: 'poured', npc: 'mrs_marsh', told: said('sea'), say: 'There was a flask with it. I poured it away.',
+    kind: 'with', id: 'poured', good: GOOD.wrong, npc: 'mrs_marsh', told: said('sea'), say: 'There was a flask with it. I poured it away.',
     then: ["[quietly] Did you? [pause] I won't tell him. He'd have meant it kindly.", '[briskly] Come and see me, it says. Give me your arm. No, leave the trunk.'],
   },
 ];
@@ -223,6 +223,7 @@ export const BARNABAS: PlacePerson = {
         replies: [
           {
             id: 'go',
+            good: GOOD.silence,
             say: 'Send her home.',
             then: [
               '[slowly] Yes. That is the decent one. [lightly] Her sister always said it would not last.',
@@ -231,6 +232,7 @@ export const BARNABAS: PlacePerson = {
           },
           {
             id: 'come',
+            good: GOOD.wrong,
             say: 'Ask her to come and see you.',
             then: ['[startled] Like THIS? [pause] Then I shall want a fresh flower.', "[hurriedly] If she asks, I was dressed. And it's gout."],
           },

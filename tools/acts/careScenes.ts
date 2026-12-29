@@ -59,6 +59,17 @@ export const SCENES: Readonly<Record<string, () => CareScene>> = {
     cast: { zadok: { is: 'zadok', at: [0, 0, 0] } },
     script: beats('zadok', [[0.5, 'sits'], [7, 'lies'], [18, 'sits_up'], [24, 'lies'], [34, 'wakes'], [42, 'laughs'], [48, 'whistle'], [56, null]]),
   }),
+  /** The man at the shore end: he comes, takes his hat off, asks, puts it on, and goes. */
+  civil: () => ({
+    care: 'civil', look: [0, 0.95, 0], follows: true, cast: { civil: { is: 'civil_man', at: [0, -4, 0] }, me: { at: [0.5, 3, H] } },
+    script: (s) => {
+      const walk = (z: number, to: number, from: number): number => z + Math.sign(to - z) * Math.min(Math.abs(to - z), Math.max(0, s.t - from) * 1.35);
+      if (s.t < 13.4) s.place('civil', [0, walk(-4, 0, 0), 0]);
+      else if (s.t > 15.6) s.place('civil', [0, walk(0, -6, 16.2), H * Math.min(1, (s.t - 15.6) / 1.2)]);
+      if (s.t < 2.97) endBeat(s.g, s.ids.civil!);
+      else careBeat(s.g, s.ids.civil!, s.t < 13.2 ? 'stands' : 'hat_on');
+    },
+  }),
   hand_stand: () => ({
     care: 'zadok', look: [0, 0.9, 0.5], cast: { zadok: { is: 'zadok', at: [0, 0, 0] }, me: { at: [0.1, 1.2, H] } },
     script: hands([[1, 3.2, 'hand'], [6, 7.1, 'arm']]),
@@ -71,38 +82,39 @@ export const SCENES: Readonly<Record<string, () => CareScene>> = {
     care: 'zadok', look: [0, 0.5, 0.1], cast: { zadok: { is: 'zadok', at: [0, 0, 0] }, me: { at: [-0.95, -0.35, H / 2] } },
     script: both(beats('zadok', [[0, 'lies']]), hands([[8, 10.2, 'hand']])),
   }),
-  /** He sleeps, and one of the six bends over him: the grip, and once more, and then two of them have him by the heels, to the bollard; let go; and one picks up his cap. */
-  taken: () => ({
-    care: 'zadok', look: [0.4, 0.5, 0.3], cast: { zadok: { is: 'zadok', at: [0, 0, 0] }, one: { beast: 'innsmouth_hybrid', at: [0.8, 0.74, -H / 2] }, two: { beast: 'innsmouth_hybrid', at: [1.9, 2.4, -H * 0.8] } },
-    solids: [{ geometry: new THREE.CylinderGeometry(0.13, 0.15, 0.62, 10).translate(-0.0, 0.31, 3.35), colour: [0.25, 0.25, 0.28] }], follows: true,
-    script: (s) => {
-      const T = { grip: 2, haul: 6, hang: 8.4, freed: 14 };
-      const f = (from: number): number => Math.round((s.t - from) * 60);
-      const say = beats('zadok', [[0, 'lies'], [T.grip, 'hands', 'one'], [T.haul, 'hauled', 'one'], [T.hang, 'hangs', 'one'], [T.freed, 'freed']]);
-      if (s.t < T.haul) {
-        say(s);
-        const at = f(T.grip) + 72;
-        s.play('one', at >= 0 && at <= 100 ? 'hybrid_take_hold' : 'idle', at >= 0 && at <= 100 ? at : f(0));
-        s.play('two', 'idle', f(0));
-        return;
-      }
-      if (s.t >= T.freed) {
-        say(s);
-        s.play('one', f(T.freed) < 130 ? 'hybrid_hat' : 'idle', f(T.freed));
-        s.play('two', 'idle', f(T.freed));
-        return;
-      }
-      const hangs = s.t >= T.hang;
-      const z = Math.min(1.68, (s.t - T.haul) * 0.7) + (hangs ? 2.12 : 0);
-      careBeat(s.g, s.ids.zadok!, hangs ? 'hangs' : 'hauled', s.ids.one, false, s.ids.two);
-      const yaw = hangs ? H : 0;
-      s.place('zadok', [0, hangs ? 3.8 : z, yaw]);
-      const base = hangs ? 3.8 : z;
-      s.place('one', [0, base + 1.15, H]);
-      s.place('two', [0.72, base + 1.06, H + Math.atan2(0.72, 1.06)]);
-      for (const who of ['one', 'two']) s.play(who, hangs ? 'hybrid_heave' : 'hybrid_haul', hangs ? f(T.hang) % 102 : (f(T.haul) + (who === 'two' ? 0 : 0)) % 60);
-    },
+  /** One of them has had enough: his cap. */
+  hat: () => ({
+    care: 'one', look: [0, 0.9, 0.1], cast: { one: { beast: 'innsmouth_hybrid', at: [0, 0, 0] } }, script: (s) => s.play('one', 'hybrid_hat', Math.min(130, s.t * 60)),
   }),
+  /** He sleeps, and one of the six bends over him: the grip, and once more, and then two of them have him by the heels, to the bollard; let go; and one picks up his cap. */
+  taken: () => {
+    const T = { grip: 7.5, haul: 11.5, hang: 13.9, freed: 20 };
+    const end = 1.68; // metres he is hauled
+    return {
+      care: 'zadok', look: [0, 0.4, 0.3], follows: true,
+      cast: { zadok: { is: 'zadok', at: [0, 0, 0] }, one: { beast: 'innsmouth_hybrid', at: [0.8, 0.74, -H / 2] }, two: { beast: 'innsmouth_hybrid', at: [1.9, 2.4, -H * 0.8] } },
+      solids: [{ geometry: new THREE.CylinderGeometry(0.13, 0.15, 0.62, 12).translate(-0.5, 0.31, end - 0.45), colour: [0.5, 0.5, 0.55] }],
+      script: (s) => {
+        const f = (from: number): number => Math.round((s.t - from) * 60);
+        if (s.t < T.haul || s.t >= T.freed) {
+          beats('zadok', [[0, 'lies'], [T.grip, 'hands', 'one'], [T.freed, 'freed'], [T.freed + 4, null]])(s);
+          const [clip, at] = s.t >= T.freed ? ['hybrid_hat', f(T.freed) - 20] as const : ['hybrid_take_hold', f(T.grip) + 72] as const;
+          const plays = at >= 0 && at <= (clip === 'hybrid_hat' ? 130 : 100);
+          s.play('one', plays ? clip : 'idle', plays ? at : f(0));
+          s.play('two', 'idle', f(0));
+          return;
+        }
+        const hangs = s.t >= T.hang;
+        const z = Math.min(end, (s.t - T.haul) * 0.7);
+        const x = hangs ? -0.5 * (1 - Math.exp(-5 * (s.t - T.hang))) : 0;
+        careBeat(s.g, s.ids.zadok!, hangs ? 'hangs' : 'hauled', s.ids.one, false, s.ids.two);
+        s.place('zadok', [x, z, hangs ? H : 0]);
+        s.place('one', [x, z + 1.15, H]);
+        s.place('two', [x + 0.72, z + 1.06, H + Math.atan2(0.72, 1.06)]);
+        for (const who of ['one', 'two']) s.play(who, hangs ? 'hybrid_heave' : 'hybrid_haul', hangs ? f(T.hang) % 102 : f(T.haul) % 60);
+      },
+    };
+  },
   /** ...as he stands. */
   hybrid_idle: () => ({
     care: 'zadok', look: [0, 0.9, 0.2], cast: { zadok: { is: 'zadok', at: [0, -30, 0] }, six: { beast: 'innsmouth_hybrid', at: [0, 0, 0] } },
@@ -121,5 +133,53 @@ export const SCENES: Readonly<Record<string, () => CareScene>> = {
       }
       s.play('six', 'idle', f - from);
     },
+  }),
+
+  /** The surveyor on the way: comes, slows, goes back; the well is behind them. */
+  walks: () => ({
+    care: 'surveyor', follows: true, look: [0, 0.95, 0],
+    cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.9, 0.5, 0] } },
+    script: (s) => {
+      const { t } = s;
+      const way = (a: number, b: number): number => Math.min(Math.max(t - a, 0), b - a);
+      // up the slope at a walk; the pace runs out over two seconds from the ninth on; round, and back
+      const out = 1.5 * way(0.5, 9) + (t > 9 ? 1.5 * (way(9, 11) - way(9, 11) ** 2 / 4) : 0);
+      const back = 1.15 * way(13, 30);
+      const round = Math.PI * Math.min(1, way(12.4, 13.6) / 1.2);
+      s.place('surveyor', [0, out - back, round]);
+      s.place('me', [-0.95, out + 0.35, 0]);
+      const well = { x: 1.5, z: -9 };
+      careBeat(s.g, s.ids.surveyor!, t < 9 ? 'comes' : t < 12.4 ? 'slows' : 'goes_back', well);
+    },
+  }),
+  /** At his side in the orchard: he argues, a word reaches him, and he goes. */
+  orchard: () => ({
+    care: 'surveyor', look: [0, 0.95, 0.3], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.5, 1.5, H - 0.3] } },
+    script: beats('surveyor', [[0.5, 'argues'], [14, 'word'], [19, null], [20.5, 'argues'], [26, 'good_lord', 'me'], [27.7, null]]),
+  }),
+  stays: () => ({
+    care: 'surveyor', follows: true, look: [0, 0.95, 0.3], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.4, 1.5, H] } },
+    script: (s) => {
+      const goes = Math.max(0, s.t - 14.2);
+      careBeat(s.g, s.ids.surveyor!, s.t < 13 ? 'stays' : 'after_book', s.t < 13 ? undefined : s.ids.me!);
+      if (goes > 0) {
+        s.place('surveyor', [0, 2.4 * goes, 0]);
+        s.place('me', [-0.4, 1.5 + 2.5 * goes, 0]);
+      }
+    },
+  }),
+  curb: () => ({
+    care: 'surveyor', look: [0, 0.7, 0], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.15, 0.95, H] } },
+    solids: [{ geometry: new THREE.CylinderGeometry(1.1, 1.2, 0.47, 14).translate(0, 0.235, -1.3), colour: [0.42, 0.42, 0.44] }],
+    script: beats('surveyor', [[0.5, 'curb_stop'], [3.5, 'curb_sits'], [12, 'helped_up'], [18, 'curb_sits'], [24, 'wind']]),
+  }),
+  lamp: () => ({
+    care: 'surveyor', look: [0, 0.95, 0], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.7, 1.1, H + 0.5] } },
+    script: beats('surveyor', [[0.5, 'lamp'], [9, 'leaf'], [13, 'wipes'], [22, null]]),
+  }),
+  /** Taken by the arm where he stands, and he comes. */
+  arm: () => ({
+    care: 'surveyor', look: [0, 0.95, 0.4], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.55, 0.95, H + 0.55] } },
+    script: both(beats('surveyor', [[0.5, 'argues'], [5, null]]), hands([[4, 5, 'arm']])),
   }),
 };

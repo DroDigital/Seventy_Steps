@@ -6,6 +6,7 @@
  */
 
 import { ASK_KEY, ASK_SKY } from '../asks/common';
+import { GOOD } from '../outside';
 import { heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -168,6 +169,7 @@ export const DANFORTH: PlacePerson = {
           },
           {
             id: 'cap',
+            good: GOOD.wrong,
             say: 'Give me the cap.',
             then: [
               seen('It takes him a moment to open his fingers. I go round behind him with my eyes on my own boots, feel for the end of the glass, and push the cap on.'),
@@ -178,6 +180,7 @@ export const DANFORTH: PlacePerson = {
           },
           {
             id: 'look',
+            good: GOOD.silence,
             say: 'I will look.',
             then: [
               seen('I bent down to the glass. That night I wrote here what I saw, and I have torn the page out since.'),

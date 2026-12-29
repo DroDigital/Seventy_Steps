@@ -11,6 +11,7 @@ import type { Game } from './components';
 
 /** Keeps `at`, where a step from a height of `was` leads, on the planks. */
 export function keptOnPlanks(g: Game, was: number, at: XZ): void {
+  if (__DEMO__) return; // (it has no wharf)
   if (g.care?.id !== 'zadok' || g.care.over || was < DECK - 0.3 || at.x < WHARF.planks || at.x > WHARF.end + 1.5) return;
   const out = at.z - WHARF.middle;
   if (Math.abs(out) > WHARF.half + 1) return;

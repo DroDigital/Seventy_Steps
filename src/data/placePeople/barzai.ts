@@ -5,7 +5,8 @@
  * he does with that he settles by what one tells him: he goes up, or he stays, and is quiet at last, for he can see them. Neither is a deed.
  */
 
-import { heardKey, replyKey } from '../outsideKeys';
+import { GOOD } from '../outside';
+import { askedKey, heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -37,7 +38,7 @@ const TALE: QuestDef = {
           ],
         },
       ] },
-      note: 'Barzai floats upside down before his ledge, because nobody has ever prayed for him. He has given me one of his sandals, for Atal, who will know it. It pulls upwards in my pocket. I am to take it to Atal, behind the door in Ulthar with the cat against it.',
+      note: 'Barzai floats upside down at the end of his ledge, because nobody has ever prayed for him. He has given me one of his sandals, for Atal, who will know it. It pulls upwards in my pocket. I am to take it to Atal, behind the door in Ulthar with the cat against it.',
     },
     {
       goal: { kind: 'answer', npc: ID, question: QUESTION },
@@ -53,7 +54,7 @@ export const BARZAI: PlacePerson = {
   name: 'Barzai the Wise',
   title: 'Of Ulthar',
   region: 'cloud_summit',
-  at: [{ poi: LEDGE, spot: [10.4, -1], face: 0, untold: UP }],
+  at: [{ poi: LEDGE, spot: [-6, 2.5], face: 0, untold: UP }], // (up on the ledge, where the footprints end, with the cloud behind him: one climbs to him)
   body: { kind: 'person', look: { coat: 'robe', hat: 'none', hair: 'white', beard: true }, figure: 'barzai' },
   act: { kind: 'own', heeds: true, calm: true },
   bulk: { radius: 0.45, height: 3.4, aim: 1.6 },
@@ -103,7 +104,7 @@ export const BARZAI: PlacePerson = {
           id: 'any_message',
           say: 'Shall I tell him anything else?',
           when: [at('kittens', 'done'), at(QUEST, 2)],
-          then: ["[fondly] You won't get a word in. [pause] I didn't, in thirteen days."],
+          then: ["[quietly] He called down to me to look away. You might say that I did. [fondly] If you can get a word in. [pause] I couldn't, in thirteen days."],
         },
       ],
       after: [
@@ -134,7 +135,7 @@ export const BARZAI: PlacePerson = {
     { when: [at(QUEST, 1)], told: SENT, lines: ['[calling] Mind the sky!'] },
     { when: [at(QUEST, 1)], keeps: SENT, lines: ['[loudly] Not yet? [loftily] I can wait. I have become extremely good at it. [pause] Is he still afraid of everything? He was a very sensible boy.'] },
     ...asks(QUEST, [
-      seen('An old man is upside down in the air before the ledge, and nothing holds him. His beard and his robe stream up towards the stars, and he is looking at me with great interest.'),
+      seen('Where the footprints end, an old man is upside down in the air, and nothing holds him. His beard and his robe stream up towards the stars, and he is looking at me with great interest.'),
       "[loudly] You are standing on the CEILING! [pause] [kindly] Don't look at your feet. It will come to you.",
       '[grandly] Barzai. The Wise. I climbed Hatheg-Kla to look upon the gods of earth, and I fell off it. [with pride] UPWARD. It had not been done before.',
       "[vexed] And here I stick, neither up nor down, for want of a prayer. For my soul's repose! [haughtily] I don't need one. I am told that it is customary.",
@@ -147,8 +148,11 @@ export const BARZAI: PlacePerson = {
   asks: {
     inquiries: [
       ask('gods_of_earth', 'What do the gods of earth look like?', "[in a loud whisper] Smaller than you'd think. [pause] They had taken off their shoes to dance."),
-      ask('other_gods', 'And the other gods?', "I shouted that I was greater than the gods, and they fled, and I thought that it was from me. [pause] [quietly] Something was standing behind me. It didn't so much as look at me. I've had three hundred years to be glad of that."),
-      ask('the_climb', 'What should I beware of, so high up?', '[sharply] Is it getting easier? The climb? Then lie DOWN, and take hold of something. When a mountain begins to help you, it wants you at the top.'),
+      { ...ask('other_gods', 'And the other gods?', "I shouted that I was greater than the gods, and they fled, and I thought that it was from me. [pause] [quietly] Something was standing behind me. It didn't so much as look at me. I've had three hundred years to be glad of that."), untold: STAYS }, // (once he is quiet he only whispers, and of one thing)
+      // ("Look away! . . . Go back! . . . Do not see!": the last of him that anybody heard was for the boy, and Atal "shut his eyes and stopped his ears")
+      { ...ask('last_words', 'What did you call out, at the end?', "[loftily] A number of things. It was very loud up there. [pause] [gruffly] I told the boy to look away. [quietly] Did he?"), untold: STAYS },
+      { ...ask('he_did', 'Atal looked away. He has asked me to tell you.', "[pause] Good. [gruffly] Good. [brightly] He missed a great DEAL, of course."), told: [askedKey(ID, 'last_words'), askedKey('atal', 'any_message')], untold: STAYS },
+      { ...ask('the_climb', 'What should I beware of, so high up?', '[sharply] Is it getting easier? The climb? Then lie DOWN, and take hold of something. When a mountain begins to help you, it wants you at the top.'), untold: STAYS },
     ],
     questions: [
       {
@@ -159,6 +163,7 @@ export const BARZAI: PlacePerson = {
         replies: [
           {
             id: 'go_up',
+            good: GOOD.silence,
             say: 'He prayed for you to get there. Go up.',
             then: [
               '[delighted] He did, did he? [loudly] ATAL! You may bring the lantern down!',
@@ -169,6 +174,7 @@ export const BARZAI: PlacePerson = {
           },
           {
             id: 'stay_and_look',
+            good: GOOD.silence,
             say: 'He would tell you to stay, and look.',
             then: [
               '[pause] He would. He did. All the way up the mountain. [whispering] And I told him to make haste.',

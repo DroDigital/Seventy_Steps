@@ -451,7 +451,7 @@ export interface CareState {
 export interface CareBeat {
   is: string;
   at: number;
-  with?: Entity;
+  with?: Entity | { x: number; z: number }; // (or a place: the well he turns back to)
   and?: Entity; // ...and a second who has
 }
 

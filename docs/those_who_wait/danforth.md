@@ -67,7 +67,7 @@ Quick, soft, polite; begins well and runs out of breath. New England, well read,
 | **Put the cap on the lens** | he watches whether one looks; then he turns round on the crate by inches: a brass tube with a lid on it | he goes down to the tents to eat and comes back up on purpose. He sits half turned round. A scarf is tied about the cap |
 | **Look** | the investigator wrote down what was there and has torn the page out. Danforth sees it in his face: *Oh, thank God*, and is horrified at himself; and it is he who says sit down, you're shaking | there are two crates. *Has it got any smaller?* He laughs, and Dyer hears it, and does not ask |
 
-Neither is a deed, and nothing is lost for good by either. Both pay the same.
+Neither is a deed, and nothing is lost for good by either. The cap left on takes 3 off the Tall Man's page, to have looked with him 2 ([OUTSIDENESS.md](../OUTSIDENESS.md) 3). Both pay the same.
 
 He knows a piece of the silver key (`ASK_KEY`), out of the book, and wishes that he did not.
 

@@ -4,6 +4,7 @@
  * what people said of her husband was proven to her, and nobody had shown her anything. She would like to know whether she swore false.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -196,6 +197,7 @@ export const ELIZA: PlacePerson = {
         replies: [
           {
             id: 'his',
+            good: GOOD.wrong,
             say: 'His name. And what he was.',
             then: [
               '[considering] Joseph Curwen, Merchant. [pause] He was always civil to his wife.',
@@ -213,6 +215,7 @@ export const ELIZA: PlacePerson = {
           },
           {
             id: 'ezra',
+            good: GOOD.silence,
             say: "Ezra Weeden's. That is who has been counting.",
             told: WEEDEN_MET,
             then: [

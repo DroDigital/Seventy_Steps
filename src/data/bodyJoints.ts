@@ -36,7 +36,7 @@ export const BODY_JOINTS: Readonly<Record<string, OwnBody>> = {
   alice: { // a wool coat to below the knee over a skirt to the ankle, both closed all round: she sits in them (render/lapCloth.ts), so there is a ring at the lap, at the knees and at each hem
     cloth: {
       columns: 12,
-      rows: [[0.93, 0.205, 0.165, 0.005], [0.84, 0.215, 0.17, 0.005], [0.72, 0.228, 0.178, 0.005], [0.59, 0.238, 0.184, 0.004], [0.46, 0.248, 0.19, 0.002], [0.37, 0.254, 0.194, 0], [0.27, 0.256, 0.196, 0], [0.16, 0.247, 0.188, 0], [0.05, 0.25, 0.19, 0]],
+      rows: [[0.93, 0.205, 0.165, 0.005], [0.84, 0.215, 0.17, 0.005], [0.72, 0.228, 0.178, 0.005], [0.6, 0.238, 0.184, 0.004], [0.49, 0.247, 0.19, 0.002], [0.4, 0.253, 0.194, 0], [0.32, 0.256, 0.196, 0], [0.235, 0.252, 0.192, 0], [0.155, 0.25, 0.19, 0]],
       drawn: [0, 260, 230, 200, 170, 120, 85, 60, 46],
       settles: [0, 22, 20, 18, 15, 11, 8, 6.5, 5.5],
       legs: { hip: 0.085, knee: 0.062, ankle: 0.05 },

@@ -10,6 +10,7 @@ import type { LaySpot, QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
 import type { PlacePerson } from './types';
+import { WINGATE_HAS_BEEN } from '../sitsAway';
 
 const [ID, QUEST, GLOVE] = ['alice', 'left_glove', 'left_hand_glove'];
 /** With whom the glove was left. (Her husband's id stands only where the demo does not look.) */
@@ -195,9 +196,10 @@ export const ALICE: PlacePerson = {
             ],
           },
         ]),
-    { just: false, told: [left('wingate'), TOLD], lines: ["[dryly] Wingate has been. We talked about his shoes. He's coming again."] },
+    { just: false, told: [left('wingate'), TOLD, WINGATE_HAS_BEEN], lines: ["[dryly] Wingate has been. We talked about his shoes. He's coming again."] },
     {
       told: left('wingate'),
+      untold: TOLD, // (it is told her once)
       keeps: TOLD,
       lines: [
         seen('I tell her about the right-hand one, and what a boy was asked for.'),

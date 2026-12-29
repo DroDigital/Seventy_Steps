@@ -5,7 +5,7 @@
  * It is never uncovered, and nobody says what is under the muffler. The demo has neither the other Edward nor him who did it, and names neither.
  */
 
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { deedKey, heardKey, laidKey, turnedKey } from '../outsideKeys';
 import type { LaySpot, QuestDef } from '../quests';
 import { seen, sheet } from '../speech';
@@ -24,7 +24,7 @@ const UNWRITTEN: readonly string[] = __DEMO__ ? [] : [taken('derby'), taken('der
 /** Where the letter can go: to him it is written to, to the one it is about, or to the one it is against. */
 const DOORS: readonly LaySpot[] = [
   {
-    kind: 'door', id: 'dan', region: 'arkham', at: [493, 163], name: "Dan Upton's door", lights: true,
+    kind: 'door', id: 'dan', good: GOOD.betrayal, region: 'arkham', at: [493, 163], name: "Dan Upton's door", lights: true,
     press: 'Knock, and put the letter under the door',
     seen: 'Three, and then two. A light goes on upstairs, and somebody comes down too fast. The paper is taken in. For a long time there is nothing. Then somebody sits down on the stairs.',
   },
@@ -32,7 +32,7 @@ const DOORS: readonly LaySpot[] = [
     ? []
     : ([
         {
-          kind: 'with', id: 'derby', npc: 'derby', alive: 'ephraim_waite',
+          kind: 'with', id: 'derby', good: GOOD.betrayal, npc: 'derby', alive: 'ephraim_waite',
           say: 'This was written to somebody else. I think it is yours.',
           then: [
             "[slowly] That's how I make my E's.",
@@ -42,7 +42,7 @@ const DOORS: readonly LaySpot[] = [
           ],
         },
         {
-          kind: 'with', id: 'derby_after', npc: 'derby', slain: 'ephraim_waite',
+          kind: 'with', id: 'derby_after', good: GOOD.betrayal, npc: 'derby', slain: 'ephraim_waite',
           say: 'This was written to somebody else. I think it is yours.',
           then: [
             "[slowly] That's how I make my E's. [pause] But I never wrote this. I never had to.",

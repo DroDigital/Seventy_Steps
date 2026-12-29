@@ -5,6 +5,7 @@
  * for him, and nobody has told him. What is cut under the tile is for the investigator to say, and whoever passes can read it afterwards.
  */
 
+import { GOOD } from '../outside';
 import { askedKey, heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -158,6 +159,7 @@ export const JAN_MARTENSE: PlacePerson = {
         replies: [
           {
             id: 'by_his_brothers',
+            good: GOOD.wrong,
             say: 'Jan Martense. Killed by his brothers.',
             then: [
               '[reading it slowly] That is so.',
@@ -166,6 +168,7 @@ export const JAN_MARTENSE: PlacePerson = {
           },
           {
             id: 'to_albany',
+            good: GOOD.silence,
             say: 'Jan Martense. Gone to Albany.',
             keeps: heardKey(ID, 'leaves_off'),
             then: [

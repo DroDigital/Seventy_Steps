@@ -4,6 +4,7 @@
  * of a window. She would like to call on him, and nobody thought to ask his name. His name is never told here either: the tale keeps it back.
  */
 
+import { GOOD } from '../outside';
 import { gaveKey, heardKey, keptKey, laidKey, lostKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -144,6 +145,7 @@ export const PTH_THYA: PlacePerson = {
           },
           {
             id: 'torn',
+            good: GOOD.silence,
             say: 'The page was torn out.',
             then: [
               '[amused] Was it? There is a corner of it sticking out of your coat.',

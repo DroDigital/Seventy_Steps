@@ -62,6 +62,16 @@ const STATES = {
   ways_hand: (l) => l.ways('hand'),
   ways_followed: async (l) => { await l.ways('half'); await l.focus(1); await l.click(1, 700); await l.painted(); },
   ways_journal: (l) => l.ways('half', false),
+  // the page he does not remember writing: three lines; pale and struck lines with a step among them; a name the page does not hold any more; his copy, with all three steps; as it lies in the journal; and its foot at an Elder Sign (another name, with the row to say one's own; that said; what let go in the dark of this rest; what is held)
+  book_first: (l) => l.book('book_first'),
+  book_pale: (l) => l.book('book_pale'),
+  book_loose: (l) => l.book('book_loose'),
+  book_copy: async (l) => { await l.book('book_copy'); l.foot(); await l.wait(300); },
+  book_journal: (l) => l.book('book_pale', 'journal'),
+  book_sign: (l) => l.book('book_name', 'sign'),
+  book_sign_said: async (l) => { await l.book('book_name', 'sign'); await l.click(l.t('book.sayName').toLowerCase(), 700); },
+  book_sign_slip: (l) => l.book('book_loose', 'sign'),
+  book_sign_held: (l) => l.book('book_pale', 'sign'),
   ways_sign: (l) => l.waysSign('all'), // the Court's own sign: with one of its two endings to be had, and with neither
   ways_sign_none: (l) => l.waysSign('court'),
   journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); await l.painted(); },

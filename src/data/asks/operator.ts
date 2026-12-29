@@ -6,6 +6,7 @@
  */
 
 import { chalkDeed } from '../deeds';
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, keptKey, lostKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -47,7 +48,7 @@ export const OPERATOR: Asks = {
       asks: ["[warily] Who's there? I've only got breathing. [pause] Oh, it's YOU. [gently] You sound like that line did. What's happened?"],
       replies: [
         { id: 'nothing', say: 'Nothing. It must be a bad connection.', deed: 'nothing_seen', then: ["[lightly] We get a lot of those. [pause] I'll just stay on, if it's all the same to you."] },
-        { id: 'told', say: 'I saw something over the town. It knew that I was looking.', keeps: CONFIDED, stood: true, then: ['[quietly] Mine knows my name. [pause] Right.', PLUGGED] },
+        { id: 'told', good: GOOD.silence, say: 'I saw something over the town. It knew that I was looking.', keeps: CONFIDED, stood: true, then: ['[quietly] Mine knows my name. [pause] Right.', PLUGGED] },
       ],
     },
   ],
