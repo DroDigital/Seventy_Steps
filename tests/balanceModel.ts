@@ -30,11 +30,14 @@ export const VIALS = 13;
 export const dosesAt = (rank: number, bosses: number): number => Math.min(REAGENT.maxDoses, REAGENT.doses + Math.floor((VIALS * rank) / bosses));
 
 /**
- * The Laudanum a person carries at a boss, by how many they have met before it (2026-12-29: the start's two and one more a Draught, four at the most; until then
- * everyone measured had the start's three and no Draught, whatever they had grown to). A Draught is three insight, a horror's sight is one or two, and the books
- * of the hub and Arkham are eight: the first is had by the third horror, the second by the sixth, with as much left over for the rest of the mind.
+ * The Laudanum the measured players carry past the start's two doses, by how many horrors they have met: one Draught, from the third horror on. A Draught is three
+ * insight, a horror's sight is one or two, and the books of the hub and Arkham are eight, so that a person who wants both has them by the sixth horror, and all of
+ * Resolve soon after, which takes three fifths off whatever the mind loses. These players are given neither the second Draught nor Resolve: what their fights
+ * may come to (bands.ts) was set with three doses and no more, and holds only for them. (For half a day, 2026-12-29, they had both Draughts from the sixth horror on.
+ * One who never dodges beat Cthulhu eight times in twelve where it had been four at the most, and nothing about Cthulhu had changed.) What a whole mind is worth stands
+ * in docs/REBALANCE.md.
  */
-export const draughtsAt = (rank: number): number => (rank < 2 ? 0 : rank < 5 ? 1 : 2);
+export const draughtsAt = (rank: number): number => (rank < 2 ? 0 : 1);
 
 export const KILLED = 0.6; // the share of a ring's lesser foes a person has killed by the time they leave it
 const KEPT = 0.85; // the share of a boss's Echoes that are kept (some are lost to a death on the way)
