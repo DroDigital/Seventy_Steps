@@ -24,7 +24,7 @@
  *     pool[:<metres up>]               its light on the ground, from above       eye:<x>,<y>,<z>,<tx>,<ty>,<tz>[,<fov>]    from metres about him: right, up, ahead
  *     go:<walk|run|sprint|roll|turn|stop>[,<frames>,<every>[,<side|front|back|play|macro>]]   a row of frames as he moves
  *     act:<pour|hood>[,<oil>[,<frames>,<every>[,<side|front|back|play|macro|hip|hipfront|hipback>[,<walk|run|stop>]]]]   a row of frames as he pours that oil or works the shutter
- *     film:<ticks>[,<side|front|back|play|macro|hip>[,<walk|run|sprint|roll|turn>]]    every second tick as a picture of its own, for a video
+ *     film:<ticks>[,<side|front|back|play|macro|hip>[,<walk|run|sprint|roll|turn|stop>[,<oil>[,<tick>]]]]    every second tick as a picture of its own, for a video; with an oil, he pours a flask of it at that tick (30), with `hood` he works the shutter
  *
  *   options: --zoom 1 (each picture, times its own size)   --row 4 (pictures to a row)   --name <prefix>   --url http://127.0.0.1:5173   --quick
  *            --bright 0 (light added to the ambient: to read form, never to judge light)
@@ -284,9 +284,9 @@ const SCENE = {
       await window.__lab.see(2);
       const { renderer } = window.pipeline;
       const { info } = renderer;
-      const draw = renderer.render;
+      const draw = renderer.__draw;
       const [passes, whole] = [{}, []];
-      renderer.render = function (...what) { // (some of the shadows are drawn anew every few frames only: one frame alone says little)
+      renderer.__draw = function (...what) { // (some of the shadows are drawn anew every few frames only: one frame alone says little)
         const [calls, triangles] = [info.render.calls, info.render.triangles];
         draw.apply(this, what);
         const who = /\/src\/render\/(\w+)\.ts/.exec((new Error().stack ?? '').split('\n').slice(2).join('\n'))?.[1] ?? 'elsewhere';
@@ -300,7 +300,7 @@ const SCENE = {
           whole.push([info.render.calls, info.render.triangles]);
         }
       } finally {
-        renderer.render = draw;
+        renderer.__draw = draw;
       }
       const mean = (k) => Math.round(whole.reduce((sum, w) => sum + w[k], 0) / frames);
       const most = (k) => Math.max(...whole.map((w) => w[k]));
@@ -345,6 +345,16 @@ const rowOf = (way, count, every, lead, press = null) => page.evaluate(async ({ 
   return shots;
 }, { zoom: o.zoom, way, count, every, lead, press });
 
+/** A flask of `oil` carried and chosen; null: none chosen, so that the same key works the shutter. */
+const inHand = (oil) => page.evaluate(async (oil) => {
+  const { takeLanternOil } = await import('/src/systems/lanternOil.ts');
+  const { lanternOf } = await import('/src/systems/lanternLight.ts');
+  const g = window.game;
+  await window.__lab.step(60);
+  if (oil) takeLanternOil(g, oil, 1);
+  lanternOf(g).next = oil;
+}, oil);
+
 const PICTURES = {
   hip: async (a = 'side') => { await eyeOf(a, 'hip'); return one(`hip ${a}`); },
   macro: async (a = 'side') => { await eyeOf(a, 'macro'); return one(`macro ${a}`); },
@@ -373,21 +383,15 @@ const PICTURES = {
   },
   act: async (a) => {
     const [act, oil = 'olibanum', n = '14', every = '6', from = 'side', way = 'stop'] = a.split(',');
-    await page.evaluate(async ({ act, oil }) => {
-      const { takeLanternOil } = await import('/src/systems/lanternOil.ts');
-      const { lanternOf } = await import('/src/systems/lanternLight.ts');
-      const g = window.game;
-      await window.__lab.step(60);
-      if (act === 'pour') takeLanternOil(g, oil, 1);
-      lanternOf(g).next = act === 'pour' ? oil : null; // (with no oil chosen the same key works the shutter)
-    }, { act, oil });
+    await inHand(act === 'pour' ? oil : null);
     await eyeOf(from, 'body');
     return rowOf(way, Number(n), Number(every), 0, 'pour');
   },
   film: async (a) => {
-    const [ticks, from = 'macro', way = 'stop'] = a.split(',');
+    const [ticks, from = 'macro', way = 'stop', oil = null, at = '30'] = a.split(',');
+    if (oil) await inHand(oil === 'hood' ? null : oil);
     await eyeOf(from, 'body');
-    return { film: true, ticks: Number(ticks), way };
+    return { film: true, ticks: Number(ticks), way, pours: oil ? Number(at) : -1 };
   },
 };
 
@@ -438,7 +442,11 @@ for (const s of steps) {
   const name = n > 1 ? `${stem}~${n}` : stem;
   if (got.film) {
     mkdirSync(`${out}/${name}`, { recursive: true });
-    await page.evaluate((way) => { window.__way = window.__lab.ways[way](); }, got.way);
+    await page.evaluate(({ way, pours }) => {
+      const goes = window.__lab.ways[way]();
+      let t = 0;
+      window.__way = () => { const i = goes(); return t++ === pours ? { ...i, pressed: { ...i.pressed, pour: true } } : i; };
+    }, got);
     for (let t = 0, k = 0; t < got.ticks; t += 2, k++) {
       const shot = await page.evaluate(async (zoom) => { await window.__lab.step(2, window.__way); return window.__lab.shoot(zoom, ''); }, o.zoom);
       writeFileSync(`${out}/${name}/${String(k).padStart(4, '0')}.png`, Buffer.from(shot.url.split(',')[1], 'base64'));

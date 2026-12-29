@@ -91,8 +91,11 @@ The look is Doom's billboarded sprites plus PS1-era low-poly worlds, with a thir
   - the player can switch targets left/right
   - lock breaks automatically on range or LOS loss
 - Animation is procedural (tweened primitives and sprite frames), but for the adversaries' models (2026-11-29, `docs/CREATURE_MODELS.md` §8: clips on skeletons, made for the game's frame data and carrying its markers) and the investigator (`docs/PLAYER.md`); nothing is forbidden (2026-12-12).
-- What a slain foe leaves (2026-12-28, `docs/LOOT.md`): besides its Echoes an ordinary foe may leave something on the ground. One roll says whether (by its rank), a second what (by its kind): doses, laudanum, oil, cartridges, the salts, gold, rubies, torn
+- What a slain foe leaves (2026-12-28, `docs/LOOT.md`): besides its Echoes an ordinary foe may leave something on the ground. One roll says whether (by its rank), a second what (by its kind): doses, laudanum, oil, cartridges, the salts, the lantern's oils, gold, rubies, torn
   leaves, and seldom a star-stone or a shard. A horror's rewards are its own.
+- What the lantern burns (asked, 2026-12-28: "various oils to fuel the lantern, providing temporary buffs within its radius"; `docs/LANTERN.md`): plain oil never runs out and does nothing but light the way. Six others are found, bought and left by foes; each burns 40 to 75 seconds and works
+  only within the light, five to eight metres and a clear line to the flame: olibanum mends the investigator and whoever stands by them, petrol sears foes, sanctuary oil keeps off those whose tale says that they fear the light, Kingsport's hides, Ibn Ghazi's lays the unseen bare, Dothur's
+  gives the investigator heart and makes foes slower to strike. Hooded, or put out by an Unmoored mind, the lantern gives none of it and the oil waits. None is meant to decide a fight.
 - Death: the player drops currency ("Echoes") where they fell and respawns at the last Elder Sign (checkpoint). Non-boss enemies reset. Touching the drop recovers it. Every arrival (round 88: a rising, fast travel, a rest, a game continued at its stone) is at peace: nothing notices or reaches the investigator until they have moved or acted and a few seconds more have passed, or at once if they strike, shoot or throw first, or come to a sleeping horror's ring, which they then wake as ever.
 
 ### C. Entity registry
