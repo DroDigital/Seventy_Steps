@@ -35,6 +35,7 @@ import { createLurkFx } from './lurkFx';
 import { createFauna, type Fauna } from './fauna';
 import { createCandleViews } from './candleViews';
 import { createFoeLootViews, type FoeLootViews } from './foeLootViews';
+import type { Figure } from './figures';
 import { createGlints } from './glints';
 import { LIGHT_NERVES } from './worldLights';
 import { createLandings } from './landings';
@@ -60,6 +61,7 @@ import { createWayFx } from './wayFx';
 import { createVigilMarks } from './vigilMarks';
 import { createWayViews } from './wayViews';
 import { createTrapViews } from './trapViews';
+import { createVialViews } from './vialViews';
 import { createWeatherFx } from './weather';
 import type { Skyline } from './skyline';
 import type { WorldLights } from './worldLights';
@@ -76,6 +78,7 @@ export interface WorldLife {
 }
 
 export interface LifeParts {
+  bodies: () => Iterable<readonly [Entity, Figure]>; // the people and the finds as they are drawn and posed this frame (actorViews.ts)
   sky: THREE.Mesh; // the sky dome, whose haze the lightning brightens
   post: PostPass; // the post pass, whose mist it lights
   sheet: { atlas: SpriteAtlas; texture: THREE.Texture }; // the creatures' sprites, for the great winged things
@@ -96,6 +99,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
   strikes = createSkyStrikeFx(g, parts.particles, parts.ground, parts.beams, lightning); // round 52: a thunderstorm's bolts on the ground, a ring of light before them
   const glints = createGlints(scene, g);
   const foeLoot = createFoeLootViews(scene, g, { particles: parts.particles, audio }); // 2026-12-28: what the ordinary foes leave
+  const vials = createVialViews(scene, g, { particles: parts.particles, audio, figures: parts.bodies }); // 2026-12-28: a Silver Vial's coming, its light and its sound
   const candles = createCandleViews(scene, g); // the candles before the horrors' fog (round 45)
   const watchers = createWatchers(scene, g);
   const shutIns = createShutInLife(g); // 2026-12-28: what a lit window's curtains show of whoever is behind them, which is next to nothing
@@ -176,6 +180,7 @@ export function createWorldLife(scene: THREE.Scene, g: Game, audio: GameAudio, p
       shortcuts.update(camera, time, !g.overworld);
       glints.update(camera.position, time, !g.overworld);
       foeLoot.update(camera.position, time, alpha);
+      vials.update(camera.position, time, alpha);
       candles.update(camera.position, time, !g.overworld);
       shutIns.update(time);
       landings.update(camera.position, time);

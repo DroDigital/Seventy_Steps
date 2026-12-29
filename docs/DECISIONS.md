@@ -8421,3 +8421,28 @@ The author: "Some windows on the house models are overlapping/clipping with othe
   sound between 5.5 and 8 kHz lies 10 to 21 dB under his middle now, where it lay 35 to 53 under it.
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
+
+## 2026-12-29, the Silver Vials of the horrors' halls (the author: "The silver vials in boss rooms should only spawn after a boss is killed, and also those can easily be missed(overseen, so Make the silver vials more visible and also give them a fancy new model and floating animation.")
+
+- **What was wrong.** Ten of the eleven vials that lie in the world lie in a horror's hall. Each stood there from the start, by a wall and off the way in, a hand high on a dark stand, with the faint gold glint that every find has: photographed from the way in
+  of the Cold Room it was a dozen dark pixels at the edge of the lantern's light. Nothing said that it had come, for it had always been there.
+- **When it comes.** It is not in the world while the horror lives (`systems/keptVials.ts`; `after` in `world/placements.ts`). When the horror has fallen, and the scene made of its fall is over, and not quite a second more, so that the body is seen to go down: then
+  it rises. It cannot be taken for 2.3 seconds, or whoever stood on the spot would have it before they saw it. It is read from the world's own state (who is slain, what is taken), not from the moment of the kill: a game saved between the two, or an old save
+  whose horror is slain and whose vial was missed, finds it hanging there. One taken in an older version stays taken.
+- **Where.** In the middle of the hall, where the horror first stood, and not by the wall nor where the body lies: the middle is clear floor in all ten halls, is seen from the way in, and cannot be behind a pillar or under a corpse. Silver runs over the floor
+  to it from where the horror fell, so the two belong together.
+- **The model** (`render/lootVial.ts`, made in code: it is glass, silver and light, and every part of it moves by itself). An ampoule of the Reagent, thick glass with the green in it, bubbles rising and a level that tilts as it leans; five silver arms that grip it,
+  as of something from the sea; a needle under it, for it is what West's Reagent is given with; the five-pointed star-stone for a stopper, with an ember in it. Two graven hoops turn about it on axes of their own. On the floor under it lies a ring, with the
+  star-stone's outline and an eye at its heart. The first drawing of that was a pentagram, which could be any game's: taken out.
+- **How it floats.** It bobs on two swells of different length, so no two rises are alike, leans as it turns, its arms stir and its light beats twice and rests, as a heart does. Every 3.4 seconds a drop gathers at the needle's point, falls, and rings outward in the
+  floor's ring, with a small sound for whoever stands by. Coming, the ring opens first, the vial climbs small out of it with its arms shut, passes its height a little and settles, then the arms let go and the hoops swing out, with a ring of sparks and a chord of struck glass.
+- **How it is seen.** A pale column stands five metres over it. It widens with distance, or it would be a thread, and draws back from close by, where the vial itself is to be seen. Its light falls on the walls and the floor. All of it is silver: only the glass is
+  green, for a green that filled the hall would read as a failing mind's. No words were added to the screen and no mark to the map: the thing itself is enough.
+- **The eleventh**, of the Essential Saltes under Curwen's farm, is in no horror's keeping. It is there from the start, as it was, with the new look.
+- **Dr. Morgan's** has the new look in his shop, where it turns and lives as it does in a hall (it is posed before it is measured: its hoops lay flat about it like a coin). The author, the same day: "while you are at it, make the silver vial at the trader way more
+  expensive": **12,000 Echoes**, where it was 2,500 since round 12. Every ordinary creature of the hub and of Arkham's country killed once pays about 14,200 (`tools/foe_loot.mjs`), so 2,500 was had in passing in the first realm, for a dose that is kept for good. Now it
+  is weighed against several levels. He still has one. The traders at the lamps sell none.
+- **Left alone**: the tomes, weapons and other finds that lie in horrors' halls still lie there during the fight. The author spoke of the vials.
+- **Checked** by a real kill of Dr. Muñoz (`tools/vial_shots.mjs fall`), and from the way in of every hall that has one (`halls`); the "before" from the same places. `tests/keptVials.test.ts` holds when it comes, where, what a save does, and the pose;
+  `tests/soundMix.test.ts` how loud its two sounds are.
+- **What fell short, or could not be judged here.** The two sounds are measured and not heard. The frame rate on a real graphics card was not measured: a vial adds one light and some forty soft discs, in one hall at a time.
