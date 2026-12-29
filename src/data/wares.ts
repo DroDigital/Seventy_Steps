@@ -34,7 +34,7 @@ export const WARES: Readonly<Record<WareId, Ware>> = {
   ghazi: { name: 'Ash-grey oil', note: 'Lamp oil with a grey powder ground into it. "Shake it first," says Morgan, "and count the people in the room before you light it." {oil} chooses what goes in the lantern, {pour} pours it in.', price: 300 },
   dothur: { name: 'Dark red oil', note: 'In a jar of a glass no one blows any more, sealed with the head of a king whose name has worn away. {oil} chooses what goes in the lantern, {pour} pours it in.', price: 360 },
   star_stone: { name: 'Star-stone', note: 'A five-pointed greenish soapstone from a drawer of the Exhibition Hall. Set into a weapon at an Elder Sign.', price: 3500, stock: 3 },
-  vial: { name: 'Silver Vial', note: "One more dose of West's Reagent carried, from Morgan's own bag.", price: 2500, stock: 1 },
+  vial: { name: 'Silver Vial', note: "One more dose of West's Reagent carried, from Morgan's own bag.", price: 12000, stock: 1 }, // (2026-12-29, asked: "way more expensive"; it was 2,500, a third of what Arkham's ordinary creatures pay)
 };
 
 /** Each merchant's wares, in the order they are shown. */

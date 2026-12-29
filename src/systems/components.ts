@@ -190,6 +190,8 @@ export interface Tome {
   name: string;
   insight: number;
   vial?: boolean; // a Silver Vial: one more dose of West's Reagent
+  rose?: number; // the frame it began to rise, where the horror that kept it has just fallen (keptVials.ts); it is taken only once it has risen
+  from?: V3; // ...and where that horror went down
   note?: boolean; // a letter, clipping or report (documents.ts), not a tome
   echoes?: number; // an Echo cache (world/caches.ts), not a tome
   stones?: number; // ...holding star-stones besides (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)

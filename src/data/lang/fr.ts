@@ -434,7 +434,7 @@ export const FR: Readonly<Record<Key, string>> = {
   'hint.lead': "La clé de laiton sur la mini-carte marque où mène l’histoire. Le journal ({journal}) dit quoi y faire, et garde chaque conseil reçu dans son Guide de terrain.",
   'hint.fight': "{light} frappe ({heavy} : un coup lourd). {block} pare et annule un coup qui n’a pas encore porté ; {parry} pare au bon moment. {lock} verrouille la cible.",
   'hint.hurt': "{heal} injecte le Réactif de West et ferme les plaies. Les doses reviennent quand vous vous reposez.",
-  'hint.mind': "{item} avale une gorgée de laudanum et apaise l’esprit ; repris dans la minute, il s’émousse. Hors combat, il guérit seul (▲), plus vite à la lueur d’une lampe ou d’un feu (▲▲) ; les Signes des Anciens, les Échos et votre lanterne ne comptent pas.",
+  'hint.mind': "{item} avale une gorgée de laudanum et apaise l’esprit. Hors combat, il guérit seul (▲), plus vite à la lueur d’une lampe ou d’un feu (▲▲) ; les Signes des Anciens, les Échos et votre lanterne ne comptent pas.",
   'hint.sign': "Reposez-vous à un Signe des Anciens avec {interact} pour en faire votre point de retour. Les ennemis ordinaires vaincus reviennent au repos. Les gardes vaincus près du signe restent à terre jusqu’à ce que vous vous reposiez ou vous releviez ailleurs.",
   'hint.echoes': "Vous avez laissé vos Échos là où vous êtes tombé. Retournez à cet endroit pour les reprendre.",
   'hint.level': "Vous portez assez d’Échos pour un niveau (▲). Reposez-vous à un Signe des Anciens pour devenir plus fort, avant de tomber et de les perdre.",

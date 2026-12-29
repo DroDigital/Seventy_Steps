@@ -326,6 +326,19 @@ function convexPair(pos: Float32Array, uv: Float32Array, tris: Uint32Array, tn: 
   return Math.abs(du) < 1 / 48 && Math.abs(dv) < 1 / 48; // (a texel and a third)
 }
 
+/** Metres: a triangle no wider faces whichever way the rounding of its corners has it, over on its back as soon as not (2026-12-29). */
+export const SLIVER = 2e-4;
+
+/** The way a sliver faces, by what its corners' own normals say, into `tn` from `o` on (nothing, where they say nothing). */
+function facing(nrm: Float32Array, a: number, b: number, c: number, tn: Float32Array, o: number): void {
+  const x = nrm[a * 3] + nrm[b * 3] + nrm[c * 3], y = nrm[a * 3 + 1] + nrm[b * 3 + 1] + nrm[c * 3 + 1], z = nrm[a * 3 + 2] + nrm[b * 3 + 2] + nrm[c * 3 + 2];
+  const l = Math.sqrt(x * x + y * y + z * z);
+  if (l < 1e-6) return;
+  tn[o] = x / l;
+  tn[o + 1] = y / l;
+  tn[o + 2] = z / l;
+}
+
 /** The mesh read, welded, its edges sorted and its faces made, a few thousand vertices or triangles a step (a sliced job: core/slicer.ts). */
 export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void, DisplaceAnalysis> {
   const count = Math.floor(src.position.length / 3);
@@ -398,6 +411,7 @@ export function* analyseMesh(src: DisplaceSource, segPad = 0.12): Generator<void
     tn[o] = cx / area;
     tn[o + 1] = cy / area;
     tn[o + 2] = cz / area;
+    if (area < SLIVER * Math.sqrt(Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz))) facing(nrm, a, b, c, tn, o);
     size[nt] = area / 2;
     const uvArea = Math.abs((uv[b * 2] - uv[a * 2]) * (uv[c * 2 + 1] - uv[a * 2 + 1]) - (uv[c * 2] - uv[a * 2]) * (uv[b * 2 + 1] - uv[a * 2 + 1]));
     const d = Math.sqrt(uvArea / area);

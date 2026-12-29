@@ -454,7 +454,7 @@ export const EN = {
   'hint.lead': 'The brass key on the minimap marks where the story leads. The Journal ({journal}) says what to do there, and keeps every hint you are given in its Field Guide.',
   'hint.fight': 'Strike with {light} or use {heavy} for a heavy blow. Use {block} to guard or cancel a swing before it lands. Parry with {parry} and lock on with {lock}.',
   'hint.hurt': "{heal} injects West's Reagent and closes wounds. Its doses come back when you rest.",
-  'hint.mind': 'Take Laudanum with {item} to steady your mind. Another dose within a minute restores less sanity. Away from a fight, your mind mends by itself (▲) and faster by the light of a nearby lamp or fire (▲▲). Elder Signs, Echoes and your own lantern do not speed this recovery.',
+  'hint.mind': 'Take Laudanum with {item} to steady your mind. Away from a fight, your mind mends by itself (▲) and faster by the light of a nearby lamp or fire (▲▲). Elder Signs, Echoes and your own lantern do not speed this recovery.',
   'hint.sign': 'Rest at an Elder Sign with {interact} to make it your checkpoint. Slain ordinary foes return when you rest. Defeated guards near that sign stay down until you rest or rise elsewhere.',
   'hint.echoes': 'You dropped your Echoes where you fell. Reach the spot again to take them back.',
   'hint.level': 'You carry Echoes enough for a level (▲). Rest at an Elder Sign to grow stronger, before you fall and drop them.',
