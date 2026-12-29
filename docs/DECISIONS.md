@@ -8472,6 +8472,11 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Not measured.** The author: "skip/ignore the balance checks". So the fights were not measured with two to four doses, and `docs/BALANCE.md` still holds the figures of three. (Measured on the way, with one to three doses: what a horror costs at its standing was the same from the sixth on,
   and Ephraim Waite, who wears at the mind, was the one plainly harder. His numbers were not changed.)
 
+## 2026-12-29: a test's setup has as long as the test (asked: "Fix the time limit")
+
+- **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
+- **What was done.** `hookTimeout` is the same thirty seconds as `testTimeout`, in `vitest.config.ts`, for the everyday tests, the audits and the demo's alike. Nothing is skipped, and a setup that hangs still fails.
+
 ## 2026-12-28 and 29, the lantern: its body, its flame, its light, and what it burns (asked: "The lantern's combustion is now more dynamic and realistic. Players can acquire various oils to fuel the lantern, providing temporary buffs within its radius. These effects include friendly health regeneration, minor damage-over-time burns to enemies, and deterrence of specific foes that only approach when the light is extinguished, among other enhancements.")
 
 And, sent while it was being built: "Make the lantern look as good as possible overall in every way"; "the lantern light as well of course"; "While you're at it dramatically improve the model of the lantern."; "you can websource a fitting one that is is touched
