@@ -18,14 +18,15 @@ import { askedKey, handedKey, laidKey, markedKey, replyKey, tokenKey } from '../
 import { leadsOf } from '../data/placePeople';
 import { QUESTS, type LayWith } from '../data/quests';
 import { speakerDef } from '../data/speakers';
-import { careAsked, careOpen, careOver } from './careKept';
+import { careAsked, careOpen, careOver, isGone } from './careKept';
 import { beginCare, giveUp } from './care';
 import type { Game } from './components';
-import { stands } from './conditions';
+import { ofTheGone, stands } from './conditions';
 import { endGame } from './endings';
 import { ended } from './endings';
 import { sameMeeting, wordWith } from './meetings';
 import { canTurn, deed, outsideStage, remeasure, signed, standBy, takeStep, turn } from './outsideness';
+import { canShow, openGate, showTurnings, standAside } from './guide';
 import { give } from './questGifts';
 import { answered, asked, isDone, laid, settled } from './quests';
 import { carterSays, needs, takeRoad, withheld } from './roads';
@@ -53,6 +54,7 @@ export interface Open {
 export interface Answer {
   lines: readonly string[];
   page?: HandedPage;
+  over?: true; // and the talk is over with it: there is something to go and do now
 }
 
 const MOST = 3; // inquiries at a time
@@ -69,7 +71,7 @@ function affords(g: Game, r: Reply): boolean {
 const mayCare = (g: Game, r: Reply): boolean => (!r.yields || careOpen(g) === r.yields) && (!r.cares || (!careOpen(g) && !careOver(g, r.cares) && !ended(g)));
 
 /** The answers that can be given to `who` now: their conditions hold, and what they cost is there. */
-export const repliesOf = (g: Game, who: string, q: Question): Reply[] => q.replies.filter((r) => stands(g, r, who) && affords(g, r) && mayCare(g, r) && !(r.ends && needs(g, r.ends).length)); // (and nothing is wanting for the end that it brings)
+export const repliesOf = (g: Game, who: string, q: Question): Reply[] => q.replies.filter((r) => stands(g, r, who) && affords(g, r) && mayCare(g, r) && !(r.ends && needs(g, r.ends).length) && (!r.opens || canShow(g))); // (and nothing is wanting for the end that it brings; and a Gate that stands open is not asked for)
 
 /** Whom a question would bring into the investigator's care, if it is such a one: it stands open beside everything else, for as long as one likes, and is no matter that has to be settled first. */
 export const caresFor = (q: Question | null): CareId | undefined => q?.replies.find((r) => r.cares)?.cares;
@@ -87,7 +89,7 @@ export function openQuestion(g: Game, who: string): Question | null {
     if (careAsked(g, care) || !q.replies.some((r) => r.cares && mayCare(g, r))) return true; // (it was said, and nothing takes it back; or somebody else needs him now)
     return settledBy(q) && sameMeeting(g, who); // (whatever else was answered: it is asked again the next time)
   };
-  const settledBy = (q: Question): boolean => q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
+  const settledBy = (q: Question): boolean => !q.anew && q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
   const due = (q: Question): boolean => !stepAsked(q) || stepAsked(q) === stepDue(g);
   return asksOf(who)?.questions.find((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, who, q).length > 0) ?? null;
 }
@@ -116,8 +118,11 @@ function holdOf(r: Reply, his: Reply | undefined, stage: number): number {
   return r === his ? pull.his : pull.other;
 }
 
+/** Whether an inquiry is about somebody it sends one to, who was lost since or given up, and was not written for that: nobody is sent after them, or asked for the way to them, any more. */
+const sendsToGone = (g: Game, who: string, q: Inquiry): boolean => leadsOf(who).some((p) => isGone(g, p.id) && !ofTheGone(q, p.id) && p.leads.some((l) => l.by === who && l.asks.includes(q)));
+
 /** Whether an inquiry can be put now. One that takes a deed back stands while the deed does, and is gone with it; and nobody tells what they know of a key to one who has wronged them. */
-const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && !withheld(g, who, q) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
+const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && !sendsToGone(g, who, q) && !withheld(g, who, q) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
 
 /** The rows by which `who` sends one to somebody at a place, or can be asked the way there again, for as long as that is not over. */
 const sending = (g: Game, who: string): ReadonlySet<Inquiry> => new Set(leadsOf(who).filter((p) => !isDone(g, p.quest)).flatMap((p) => p.leads.filter((l) => l.by === who).flatMap((l) => l.asks)));
@@ -224,7 +229,7 @@ export function answer(g: Game, who: string, row: Row): Answer {
     return { lines: [] };
   }
   if (r.costs) pay(g, r.costs);
-  told.add(replyKey(who, question.id, r.id));
+  if (!question.anew) told.add(replyKey(who, question.id, r.id));
   if (r.keeps) told.add(r.keeps);
   if (r.page) told.add(handedKey(who, r.page.title));
   if (r.cares) beginCare(g, r.cares);
@@ -242,5 +247,11 @@ export function answer(g: Game, who: string, row: Row): Answer {
   answered(g, who);
   wordWith(g, who);
   g.events.emit('Answered', { who, id: `${question.id}.${r.id}`, kind: 'reply', ...(r.deed && { deed: r.deed }) });
+  if (r.opens) { // (the Guide: systems/guide.ts)
+    const heard = showTurnings(g);
+    if (heard.opens) openGate(g);
+    return { lines: [...r.then, ...heard.lines], ...(heard.opens && { over: true }) };
+  }
+  if (r.aside) return { lines: standAside(g) ? r.then : [], over: true };
   return { lines: r.leads ? [...r.then, ...carterSays(g, r.leads)] : r.then, ...(r.page && { page: r.page }) };
 }

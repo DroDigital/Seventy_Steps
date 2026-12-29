@@ -39,13 +39,18 @@ export const ZADOK_CARE: Care = {
     leaves: 'zadok_bottle',
     seen: 'lost',
     at: wharf(21.5, 1.2),
-    back: { // nobody sent one: it is said where the bottle stands, whichever way he went, and nobody answers
+    back: { // nobody sent one: it is said where the bottle stands, and nobody answers
       true: { say: 'I said that they would not come, Zadok. They came.', then: [seen('The water goes in under the planks, and draws out again.')] },
       kind: { say: 'You never woke, Zadok. You never knew of it.', then: [seen('It is a brown bottle, full to the stopper.')] },
       late: { say: 'That was not so, Zadok. You were awake.', then: [seen('The water goes in under the planks, and draws out again.')] },
     },
   },
-  gave: { deed: 'rest_zadok', seen: 'gave', lets: TOWN },
+  gave: {
+    deed: 'rest_zadok',
+    seen: 'gave',
+    lets: TOWN,
+    back: { say: 'They asked me for you, Zadok, and I let them.', then: [seen('The water goes in under the planks, and draws out again.')] }, // (said there too, and there is no kinder way to say it)
+  },
   stages: { 3: 'one_oath', 4: 'two_oaths', 5: 'three_oaths' },
   again: 'two_bottles',
 
@@ -71,11 +76,11 @@ export const ZADOK_CARE: Care = {
     held: ['[panting] They gone? [pause] Set where I can see ye.'],
     // a shot, or steel beside his ear
     woken: ["[startled] What's that? Who's there?", "[crossly] Can't a man SLEEP?"],
-    settles: ["[grumbling] Well, tell 'em to come quieter."],
     // to whoever goes off; to whoever comes back, and to whoever fell
     calls: ["[calling] Ye said ye'd SET!"],
     wakes: ["[sourly] I been settin' here with my eyes open, same as any night."],
     fell: ["[hushed] I thought they'd got ye. [pause] I ain't slept a wink."],
+    brings: ["[gruffly] That's yourn. I ain't touched it."], // (after `fell`, where he has the Echoes that were dropped)
     // the tide has turned: he has slept through, or he has not
     kept_slept: ['[yawning] Is it turned? [pause] Quietest night I had in eighty YEAR.', seen('He laughs out loud, and has to hold on to the bollard.')],
     kept: [seen('He looks at the planks, which are wet all the way along, and then at me.'), "[quietly] Well. [pause] It's turned."],
@@ -104,6 +109,10 @@ export const ZADOK_CARE: Care = {
           },
         ],
       },
+      design: {
+        voice: 'A New England townsman of sixty in 1928, a vestryman and shopkeeper of a small decayed seaport, speaking for his neighbours on a painful errand. A soft, level baritone, a little thick and wet at the back of the throat, with an old coastal Massachusetts accent worn smooth. Unhurried, considerate, truly sorry about it, and quite sure. He never threatens and never lowers his voice for effect. Every word clear. Perfect audio quality, a close and dry studio recording.',
+        sample: "Good evening. It's about old Mr. Allen. We don't want any unpleasantness. He swore twice, you see, and nobody likes to. We would only take him home. Mind the edge, there. It's wet.",
+      },
     },
     firemen: {
       who: 'fireman',
@@ -117,6 +126,10 @@ export const ZADOK_CARE: Care = {
           },
         ],
         questions: [],
+      },
+      design: {
+        voice: 'A big, slow New England man of forty in 1928, who has the night watch at the fire station of a small decayed seaport and would much rather be back at its stove. A low, hoarse, slightly bubbling bass with a cough in it, broad coastal Massachusetts vowels, few words and all of them unwilling. Shy, ashamed, kind. Never menacing. Every word clear. Perfect audio quality, a close and dry studio recording.',
+        sample: "We got nothing against him. He sets by the stove, winters, and he don't take up no room. What does he want to do that for? I told them I didn't like it. Nobody likes it.",
       },
     },
   },

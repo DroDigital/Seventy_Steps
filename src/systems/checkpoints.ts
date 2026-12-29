@@ -15,6 +15,7 @@ import { talk } from './npcs';
 import { placePerson } from '../data/placePeople';
 import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
+import { isStranger } from '../data/strangers';
 import type { InputFrame } from '../core/input';
 import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
@@ -239,7 +240,7 @@ export function interactable(g: Game): Interactable | null {
     const door = shutIn(id) && (met.has(id) ? 'known' : 'strange');
     const strange = !named(g, id);
     const greet = met.has(id) ? undefined : placePerson(id)?.greet;
-    consider({ kind: 'npc', id, name: door === 'strange' ? t('hud.litDoor') : strange ? calledWithin(g, id)! : speakerDef(id)?.name ?? id, ...(door && { door }), ...(strange && { unnamed: true as const }), ...(greet && { greet }) }, g.ecs.c.transform.get(e)!.pos, WORLD.reach);
+    consider({ kind: 'npc', id, name: door === 'strange' ? t('hud.litDoor') : strange ? calledWithin(g, id)! : speakerDef(id)?.name ?? id, ...(door && { door }), ...(strange && { unnamed: true as const }), ...(greet && { greet }) }, g.ecs.c.transform.get(e)!.pos, WORLD.reach + (isStranger(id) ? g.ecs.c.body.get(e)?.radius ?? 0 : 0)); // (from the hem of a thing twice a man's height, and not from its middle)
   }
   for (const h of handsNow(g)) if (Math.abs(g.world.ground(h.at.x, h.at.z) - tr.pos.y) < HAND_LEVEL) consider({ kind: h.kind === 'lay' || h.kind === 'door' ? 'lay' : 'visit', id: `${h.quest}.${h.id}`, name: h.press }, h.at, WORLD.reach);
   const fog = fogToPass(g); // a boss's fog, close by: E passes it (round 35)

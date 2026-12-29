@@ -16,6 +16,7 @@ import { fogGrade, type Grade } from './threat';
 import { gatePlan, type FogWall, type GatePlan, type Wake } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
+import { quelled } from './endings';
 
 export const FOG_REACH = 2.6; // metres from a wall within which E passes it
 const FOG_BEYOND = 1.8; // metres past the wall they are walked to (round 60: 2.4, and the walk ran on long after the fog let them by)
@@ -31,10 +32,10 @@ export const allFogs = (): readonly FogWall[] => planned().fogs;
 /** The lines at which the horrors of the open wake. */
 export const allWakes = (): readonly Wake[] => planned().wakes;
 
-/** The walls still standing: those whose horrors are not all slain. */
+/** The walls still standing: those whose horrors are not all slain (nor parted from: endings.ts). */
 export function fogsUp(g: Game): FogWall[] {
   const ow = g.overworld;
-  return ow ? allFogs().filter((w) => !w.spawns.every((s) => ow.slain.has(s))) : [];
+  return ow ? allFogs().filter((w) => !w.spawns.every((s) => quelled(g, s))) : [];
 }
 
 /** Which side of a wall `p` is on: positive on its far (in-room, or in the court) side, negative on the near, 0 on it. */
@@ -65,7 +66,7 @@ export function wakeBetween(g: Game, a: XZ, b: XZ): boolean {
   if (!ow) return false;
   for (const w of allWakes()) {
     if (withinWake(w, a) === withinWake(w, b)) continue;
-    if (w.spawns.every((s) => ow.slain.has(s))) continue;
+    if (w.spawns.every((s) => quelled(g, s))) continue;
     for (const f of g.ecs.c.fight.values()) if (f.engaged && w.bosses.includes(f.id)) return false; // awake: it tracks them where it will
     return true;
   }
@@ -76,7 +77,7 @@ export function wakeBetween(g: Game, a: XZ, b: XZ): boolean {
 export function fogBetween(g: Game, a: XZ, b: XZ): boolean {
   const ow = g.overworld;
   if (!ow) return false;
-  for (const w of allFogs()) if (crosses(w, a, b) && !w.spawns.every((s) => ow.slain.has(s))) return true;
+  for (const w of allFogs()) if (crosses(w, a, b) && !w.spawns.every((s) => quelled(g, s))) return true;
   return wakeBetween(g, a, b);
 }
 

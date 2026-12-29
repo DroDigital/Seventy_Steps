@@ -3,13 +3,14 @@
  * the Elder Sign they rest at and those found, bosses slain or called, tomes read, the ending chosen, Echoes carried and dropped,
  * health, levels, arms (and the star-stones set into them), the mind (sanity, insight, upgrades, horrors beheld), Laudanum, the ground seen, the
  * quests and the people met, and the wounds of foes still standing. Parsing checks every
- * field, so a damaged or foreign save is ignored. Three slots (round 12), one in use. Pure: the storage
- * is handed in.
+ * field, so a damaged or foreign save is ignored. Three slots (round 12), one in use, and beside each
+ * the night before its ending, once there was one (2026-12-29). Pure: the storage is handed in.
  */
 
 import { distXZ } from '../core/geom';
 import type { Place } from '../data/arena';
 import { ENDING_IDS } from '../data/endings';
+import { NIGHT_KEPT } from '../data/outsideKeys';
 import { QUESTS } from '../data/quests';
 import { shardsOpened } from '../data/pois';
 import { isSalt, SALT_CARRY, SALT_IDS } from '../data/salts';
@@ -416,7 +417,58 @@ export function takeRecovery(slot = active): boolean {
   return recovered.delete(slot);
 }
 
-/** Empties a slot: its save, its backup and its balance backups. False when the store refused a removal (the slot may still hold some of them); it never throws. */
+/**
+ * The night before the Court (2026-12-29; docs/OUTSIDENESS.md 9.5): the last save from before an ending could be had, beside the slot's own, so
+ * that the last of another road can be walked without a second journey. It is written at the last sign and when the Gate opens (ui/autosave.ts),
+ * never once an ending has been told, and only another such night takes its place: a new journey in the slot leaves it where it is.
+ */
+export const nightKey = (slot = active): string => `${slotKey(slot)}-court`;
+
+/** Keeps it. False where the dream has ended, and where the store would not take it: whatever was kept before is kept then. */
+export function keepNight(g: Game, store: SaveStore, slot = active): boolean {
+  const ow = g.overworld;
+  if (__DEMO__ || !ow || ow.ending) return false;
+  const first = !ow.told.has(NIGHT_KEPT);
+  ow.told.add(NIGHT_KEPT); // (it is in the night's own save too: whoever comes back to it is not told of it again)
+  try {
+    if (store.setItem(nightKey(slot), JSON.stringify(snapshot(g))) !== false) return true;
+  } catch {
+    // Storage refused: play on without it.
+  }
+  if (first) ow.told.delete(NIGHT_KEPT);
+  return false;
+}
+
+/** What was kept of it: null where there is none, or it cannot be read. */
+export function peekNight(store: SaveStore, slot = active): SaveData | null {
+  if (__DEMO__) return null;
+  try {
+    return parseSave(store.getItem(nightKey(slot)));
+  } catch {
+    return null;
+  }
+}
+
+/** Puts the slot back to that night: it takes the place of the slot's save, and of the backup, which is of what came after it. Whoever calls this has seen to it that nothing saves over it (ui/autosave.ts `haltAutosave`). False, and nothing changed, where there is none or the store refused it. */
+export function backToNight(store: SaveStore, slot = active): boolean {
+  if (!peekNight(store, slot)) return false;
+  const key = slotKey(slot);
+  try {
+    const night = store.getItem(nightKey(slot))!;
+    if (store.setItem(key, night) === false || store.getItem(key) !== night) return false;
+  } catch {
+    return false;
+  }
+  try {
+    store.removeItem(backupKey(key));
+  } catch {
+    // It stays, and is only read if the save itself is damaged.
+  }
+  backedAt.get(store)?.delete(key);
+  return true;
+}
+
+/** Empties a slot: its save, its backup and its balance backups; not the night before the Court, which only another takes the place of. False when the store refused a removal (the slot may still hold some of them); it never throws. */
 export function clearSave(store: SaveStore, slot = active): boolean {
   const key = slotKey(slot);
   let cleared = true;

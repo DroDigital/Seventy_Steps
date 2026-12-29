@@ -1,4 +1,4 @@
-/** Measure the actual unposed figures. The root's scale must never be baked into the mesh. */
+/** Measure the actual unposed figures: the fifteen, the investigator, and those who wait at the places (data/placePeople/), each by the id of their body. The root's scale must never be baked into the mesh. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -9,9 +9,19 @@ try {
   const { buildFigure } = await server.ssrLoadModule('/src/render/figures.ts');
   const { ACTS } = await server.ssrLoadModule('/src/data/npcActs.ts');
   const { NPCS } = await server.ssrLoadModule('/src/data/npcs.ts');
+  const { everybody } = await server.ssrLoadModule('/src/data/placeFolk.ts');
+  const { bodyOf } = await server.ssrLoadModule('/src/render/npcFigures.ts');
   const result = {};
-  for (const id of NPCS.filter((n) => !n.creature).map((n) => n.id)) {
-    const f = buildFigure('npc:' + id);
+  const all = NPCS.filter((n) => !n.creature).map((n) => ({ id: n.id, who: n.id, standing: 0 }));
+  for (const { who } of everybody()) {
+    if (who.body.kind !== 'person') continue;
+    for (const standing of [0, ...(who.body.later ?? []).map(([n]) => n)]) {
+      const id = bodyOf(who.id, standing);
+      if (!all.some((one) => one.id === id)) all.push({ id, who: who.id, standing });
+    }
+  }
+  for (const { id, who, standing } of all) {
+    const f = buildFigure('npc:' + who, standing);
     const { names, bones, inverseBind, mesh, blends } = f.skin;
     const joints = bones.map((joint, i) => ({
       name: names[i],
@@ -32,7 +42,7 @@ try {
       top: max.y,
       swing: blends.find((b) => b.swing).swing.chest,
       steps: blends.find((b) => b.made).made.length,
-      act: ACTS[id]?.kind,
+      act: ACTS[who]?.kind,
       triangles,
     };
     console.log(id, ((max.y - min.y) * f.root.scale.y).toFixed(4), 'm', triangles, 'triangles');

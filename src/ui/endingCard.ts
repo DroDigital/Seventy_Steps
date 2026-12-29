@@ -7,31 +7,31 @@
  * strength (NG+, systems/cycles.ts). Round 17: the title's theme sounds again under it, and its
  * words come out of the dark one after another. Round 20: the ending's cutscene plays first
  * (main.ts opens the card once it is done). 2026-12-23: the people stand beside what became of them, and the last page is the run's numbers
- * at the left and what comes next at the right.
+ * at the left and what comes next at the right. 2026-12-29: among what comes next is the way back to the night before the Court (nightOffer.ts),
+ * and of the people met eight are told of at most, those behind the lit doors and at the places among them (systems/fates.ts).
  */
 
 import { ENDINGS, type EndingId } from '../data/endings';
 import { grouped, story, t as tr } from '../core/i18n';
-import { fateOf } from '../data/epilogues';
-import { NPCS } from '../data/npcs';
-import { QUESTS } from '../data/quests';
 import { REGIONS } from '../data/regions';
 import { NEW_GAME_PLUS } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { carryOf } from '../systems/cycles';
+import { toldFates } from '../systems/fates';
 import { levelsBought } from '../systems/levels';
-import { isDone } from '../systems/quests';
 import { clearCarry, noteEnding, storeCarry, type Records } from '../systems/records';
-import type { SaveStore } from '../systems/save';
+import { backToNight, peekNight, type SaveStore } from '../systems/save';
 import { runCard, savePng } from './keepsake';
 import { bossesSlain, playTime } from '../systems/tally';
 import { placesOf } from '../world/namedPlaces';
 import type { Music } from '../render/audio/music';
+import { inPlaceOfSave } from './autosave';
 import { creditsPage } from './credits';
 import { ENDING_SIGNS } from './endingSigns';
 import { personIcon } from './leafArt';
 import { button, createScreen, heading, type Page } from './menuKit';
 import { box, fades, title } from './menuParts';
+import { nightNote } from './nightOffer';
 import { SIGNS } from './signs';
 
 /** Set before a reload: the page opens straight into a new game with its opening (main.ts). */
@@ -59,16 +59,6 @@ export function beginAnew(): boolean {
 /** Brings `nodes` out of the dark one after another. */
 function staged(nodes: Element[], first = 300, gap = 1100): void {
   nodes.forEach((n, i) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, delay: first + i * gap, easing: 'ease-out', fill: 'backwards' }));
-}
-
-/** The people met, each with what became of them under this ending. */
-function fates(g: Game, id: EndingId): { who: string; line: string }[] {
-  const met = g.overworld?.met ?? new Set<string>();
-  return NPCS.filter((n) => met.has(n.id)).flatMap((n) => {
-    const quest = n.topics.find((t) => t.starts)?.starts;
-    const line = fateOf(n.id, id, !quest || !QUESTS[quest] || isDone(g, quest));
-    return line ? [{ who: n.id, line: story(line) }] : [];
-  });
 }
 
 /** The dream's numbers, a line each. */
@@ -106,7 +96,7 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     if (!e || !g.overworld) return;
     music ??= theme?.();
     const records = noted ?? noteEnding(store, id as EndingId);
-    const told = fates(g, id as EndingId);
+    const told = toldFates(g, id as EndingId);
     const sign = SIGNS[ENDING_SIGNS[id as EndingId] ?? 'elder'];
     const goOn = (p: HTMLElement, next: Page): void => {
       const list = box(p, 'pause go-on');
@@ -132,7 +122,7 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
         const rows = told.map(({ who, line }) => {
           const row = box(all, 'fate');
           row.append(personIcon(who));
-          box(row, '', line);
+          box(row, '', story(line));
           return row;
         });
         goOn(page, credits);
@@ -186,6 +176,10 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
     const freshStart = confirmation(tr('end.freshTitle'), [tr('end.freshLine'), tr('end.freshCleared')], tr('end.freshButton'), () => {
       if (!clearCarry(store) || !beginAnew()) return storageError;
     });
+    const nightBefore = confirmation(tr('end.nightTitle'), [tr('end.nightLine')], tr('end.nightButton'), () => {
+      if (!store || !inPlaceOfSave(() => backToNight(store))) return tr('end.nightStorage');
+      location.href = location.pathname; // to the title, which goes on from it
+    });
     const end: Page = {
       build(page) {
         title(page, story(e.title), { kicker: tr('end.afterwards') });
@@ -198,6 +192,7 @@ export function createEndingCard(g: Game, store: SaveStore | null, theme?: () =>
         heading(next, tr('end.whatNext'));
         choice(next, tr('end.plusChoice', { n: nextJourney }), tr('end.plusChoiceNote'), newGamePlus, true);
         choice(next, tr('end.continueChoice'), tr('end.continueChoiceNote'), continueJourney);
+        if (!__DEMO__ && store && peekNight(store)) choice(next, tr('end.nightChoice'), nightNote(g, id as EndingId, records.endings), nightBefore);
         choice(next, tr('end.freshChoice'), tr('end.freshChoiceNote'), freshStart);
         choice(next, tr('end.saveChoice'), tr('end.saveChoiceNote'), saveCard);
       },

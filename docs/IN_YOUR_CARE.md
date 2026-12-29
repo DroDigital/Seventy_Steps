@@ -233,7 +233,7 @@ And its last thought is for Ammi himself, who is old and will not move away. “
 
 **Who sends one.** Himself, some time after his own quest is done. *They SEEN us talkin'. I ain't shet my eyes since. I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?*
 
-**The place.** The end of the North Wharf, forty-odd metres from his place at the square, his back to a warehouse wall. He goes there himself: there are but two ways to come at a man on it, the planks, and up out of the water. Twelve metres of planking, a bollard at each side, the harbour lamp overhead.
+**The place.** The end of the North Wharf, at the harbour, on the other side of the town from his place at the square (some five hundred metres by the plan, and a hundred and thirty-five from the sign at the reef). He goes there himself, out of sight, and sits up until one comes and speaks to him; nobody comes for one who is awake. He chose it because there are but two ways to come at a man on it, the planks, and up out of the water. Twelve metres of planking, a bollard at each side, the harbour lamp overhead.
 
 **How it begins.** *Not tonight. Sleep. I will watch.* Beside it stand two others: *Not here. Drink this, and come away from the water*, which costs a dose of Laudanum and buys him one night at the fire station (*That was one night. I'm obliged to ye. There's another one comin'*, he says the next time, and the question stands open again); and *I will come back*, which costs nothing. Whoever says that he will watch follows him down to the wharf. He lies down with the bottle in the crook of his arm and is asleep at once. Then for a while there is only the water. One hears him snore.
 

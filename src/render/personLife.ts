@@ -14,6 +14,7 @@ import { gustAt } from './airKinds';
 import { lidAt, blinkAt } from './figureBlink';
 import { easeGaze, gazeAt, gazeTurn, newGaze, type Gaze } from './figureGaze';
 import { newHang, stepHang, type Hang, type LooseKind, type SwayIn } from './figureSway';
+import { stirGown } from './gown';
 import type { Figure } from './figures';
 import { worldUniforms } from './worldMaterial';
 
@@ -42,6 +43,7 @@ export interface Standing {
   me: { x: number; y: number; z: number } | null;
   sheltered: boolean; // under a roof: no breeze
   dozing: boolean; // the waning hour, on their feet, at no post
+  ground?: (x: number, z: number) => number; // the lie of the land about them, on which a long coat comes down
   stock(ware: WareId): number | undefined; // how many of a ware may still be bought; undefined: no end to them
 }
 
@@ -103,6 +105,7 @@ export function livePerson(f: Figure, life: Life, s: Standing): void {
       panel.rotation.z += h.roll;
     }
   }
+  stirGown(f, s.time, dt, s.ground, [blow * BLOWS[0], blow * BLOWS[1]]);
   // the eyes
   if (L?.eyes) {
     life.drowsy += ((s.dozing && life.gaze.weight < 0.1 ? 1 : 0) - life.drowsy) * Math.min(1, dt * 1.5);

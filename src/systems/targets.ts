@@ -2,6 +2,7 @@
 
 import type { Entity } from '../core/ecs';
 import { isAbsent, isConcealed, isSheltered, type Combatant, type Game } from './components';
+import { GUIDE_SPAWN, parted } from './endings';
 import { awaitsIntroduction } from './npcIntroduction';
 import { hostId, isCompanion } from './seats';
 
@@ -21,12 +22,14 @@ export function beyondReach(g: Game, id: Entity): boolean {
 
 /** Who a blow from `faction` can touch: living, present, unconcealed combatants of the other side with a body. Hallucinations and the investigator touch only each other. */
 export function hostiles(g: Game, faction: Combatant['faction'] | undefined, conjured: boolean, byPlayer: boolean): Entity[] {
-  const { combatant, health, body, phantom } = g.ecs.c;
+  const { combatant, health, body, phantom, fight } = g.ecs.c;
   const out: Entity[] = [];
   for (const [t, c] of combatant) {
     if (c.faction === faction || beyondReach(g, t) || awaitsIntroduction(g, t)) continue; // (nothing in the room can reach a body that has gone over an edge, round 54, or one in the fog, round 60)
     if (isAbsent(g, t) || !body.has(t) || isConcealed(g, t)) continue;
     if (phantom.has(t) ? !byPlayer : conjured && t !== g.player.id) continue;
+    const f = fight.get(t);
+    if (f && parted(g, f.id) && (!byPlayer || isSheltered(g) || g.overworld!.slain.has(GUIDE_SPAWN))) continue; // (the Guide, once he has yielded: only the investigator's own hand can still strike him down, never in a talk, and never a second time)
     if ((health.get(t)?.hp ?? 0) > 0) out.push(t);
   }
   return out;

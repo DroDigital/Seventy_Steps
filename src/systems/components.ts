@@ -26,6 +26,7 @@ import type { Coop } from './coopTypes';
 export type { ArenaCircle, Bolt, Fight, Hazard, Mark, Prop, Reality, Wave } from './fightTypes';
 export type { Overworld } from './overworldTypes';
 export { BANDS, type Band, type GameEvents, type HitOutcome } from './gameEvents';
+import { parted } from './endings';
 import type { InputBuffer } from './inputBuffer';
 import type { LockState } from './lockOn';
 import type { MountState } from './mounts';
@@ -279,7 +280,7 @@ export const isConcealed = (g: Pick<Game, 'ecs'>, id: Entity): boolean => g.ecs.
  */
 export const isUnroused = (g: Pick<Game, 'ecs' | 'overworld'>, id: Entity): boolean => {
   const f = g.overworld ? g.ecs.c.fight.get(id) : undefined;
-  if (!f || f.engaged || f.script.unseen) return false;
+  if (!f || f.engaged || f.script.unseen || parted(g, f.id)) return false; // (the Guide, once he has yielded, is seen for good)
   return (g.ecs.c.health.get(id)?.hp ?? 1) > 0; // a horror that has fallen is roused: its death ends its fight, and it is seen to fall
 };
 

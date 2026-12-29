@@ -208,7 +208,13 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   g.events.on('InsightChanged', (e) => { // (what an upgrade costs is seen as it is bought, in the sign's menu)
     if (e.cause === 'tome') say(`${story(e.source).toUpperCase()}  ${tr('hud.insightGain', { sign: sign(e.change), n: Math.abs(e.change) })}`);
   });
-  g.events.on('Vanquished', (e) => great.show(tr('hud.vanquished'), 'victory', story(e.name).toUpperCase(), story(EPITAPHS[creatureOf(g, e.entity)?.id ?? ''] ?? '') || undefined));
+  g.events.on('Vanquished', (e) => {
+    const tell = (): void => {
+      if (e.aside && g.sheltered) return void setTimeout(tell, 200); // (he is still saying so)
+      great.show(tr(e.aside ? 'hud.aside' : 'hud.vanquished'), 'victory', story(e.name).toUpperCase(), story(EPITAPHS[creatureOf(g, e.entity)?.id ?? ''] ?? '') || undefined);
+    };
+    tell();
+  });
   g.events.on('Exhaled', (e) => setTimeout(() => great.show(tr('hud.breathes'), 'place', story(e.name).toUpperCase(), tr('hud.breathesNote')), 7500)); // after the fall's own words (round 26)
   g.events.on('Foreboding', (e) => setTimeout(() => great.show(tr('hud.stirs'), 'place', e.words, ''), 2500)); // after the sound has reached them (round 26)
   g.events.on('WayOmen', (e) => say(story(e.words))); // a line said on a trail to a horror (round 62)
@@ -371,7 +377,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       if (mountKey !== mountTip) { mountTip = mountKey; mountTipUntil = 0; }
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const land = !act && !near && !gate ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27)
+      const land = !act && !near && !gate && !seen.busy ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27); never under what is being read of what was just done
       const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
       const mountTurn = mountKey !== '' && !hands && !gate && !land && (!!mounted || (!act && !near)); // nothing that stands before it has the line
       if (mountTurn && busy === 'visible' && mountTipUntil === 0) mountTipUntil = now + MOUNT_TIP_MS; // its time runs from when it is first seen

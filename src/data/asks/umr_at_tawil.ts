@@ -10,7 +10,8 @@ import { ROADS } from '../roads';
 import { BOSS_SAY } from '../speechBosses';
 import type { Asks } from './types';
 
-const ID = 'umr_at_tawil';
+/** Whose words these are. */
+export const ID = 'umr_at_tawil';
 
 /** What he has heard, by how many of the eight it was: each a recording of its own. */
 export const HEARD: readonly string[] = __DEMO__ ? [] : ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'].map((n) => `[calmly] I have heard ${n}.`);

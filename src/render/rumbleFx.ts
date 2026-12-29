@@ -72,8 +72,9 @@ export function createRumbleFx(g: Game, now: () => number = () => performance.no
   events.on('LevelUp', () => add(RUMBLE.levelUp));
   events.on('BossEngaged', () => add(RUMBLE.engaged));
   events.on('BossPhase', () => add(RUMBLE.phase));
-  events.on('Vanquished', () => add(RUMBLE.vanquished));
+  events.on('Vanquished', (e) => void (!e.aside && add(RUMBLE.vanquished)));
   events.on('GateOpened', () => add(RUMBLE.gate));
+  events.on('ArchOpened', () => add(RUMBLE.gate));
   events.on('MountJolt', (e) => add(RUMBLE.jolt, 0.35 + 0.65 * e.force)); // (whoever is aboard feels it: the companion rides with the investigator)
   events.on('Quaked', (e) => ground(e.at));
   events.on('Erupted', (e) => ground(e.at, 0.8));

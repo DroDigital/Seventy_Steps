@@ -26,11 +26,13 @@ export function holds(g: Game, w: When): boolean {
 }
 
 /** Whether something was written for the time after somebody was lost, or given up: it asks for the very key by which they are gone. */
-const ofTheGone = (c: Cond, who: string): boolean => list(c.told).some((k) => k === gaveKey(who) || k === lostKey(who) || k.startsWith(`${lostKey(who)}.`));
+export const ofTheGone = (c: Cond, who: string): boolean => list(c.told).some((k) => k === gaveKey(who) || k === lostKey(who) || k.startsWith(`${lostKey(who)}.`));
 
 /**
  * Whether all of it holds. Of somebody who was lost out of the investigator's care, or given up, nothing holds any more but what was written for
- * exactly that: so whatever they would say, ask, be asked or send one to is gone with them, in this one place (docs/IN_YOUR_CARE.md 6.3). `who`: whose it is, for what goes by the meeting with them (`again`, `just`) or by what one has done for them (`helped`); without them those never hold. */
+ * exactly that: so whatever they would say, ask, be asked or send one to is gone with them, in this one place (docs/IN_YOUR_CARE.md 6.3).
+ * `who`: whose it is, for what goes by the meeting with them (`again`, `just`) or by what one has done for them (`helped`); without them those never hold.
+ */
 export function stands(g: Game, c: Cond, who?: string): boolean {
   const ow = g.overworld;
   const down = (id: string): boolean => !!ow?.slain.has(`boss:${id}`);

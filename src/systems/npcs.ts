@@ -17,6 +17,7 @@ import { handedKey, laidKey } from '../data/outsideKeys';
 import { isPlaceFolk, leadsOf } from '../data/placePeople';
 import { SHUT_INS, shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
+import { isStranger } from '../data/strangers';
 import { worldLayout } from '../world/placements';
 import { personSpot } from '../world/personAt';
 import { shutInSpot } from '../world/shutInAt';
@@ -159,7 +160,7 @@ export function talk(g: Game, id: string): void {
   g.overworld?.met.add(id);
   g.player.listening = npcEntity(g, id) ?? null; // turned to them, the camera framing them (round 12) until the hand turns it (round 68)
   g.player.glance = false;
-  const rumor = n.voice || isGone(g, id) || shutIn(id) || isPlaceFolk(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
+  const rumor = n.voice || isStranger(id) || isGone(g, id) || shutIn(id) || isPlaceFolk(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
   g.events.emit('Talked', { npc: id, name: n.name, title: n.title, lines, ...(page && { page }), ...(n.voice && { voice: n.voice }), ...(rumor && { rumor }), ...(n.shop && { shop: n.shop }) });
 }
 

@@ -26,7 +26,7 @@ export interface Standing extends Cond {
 
 /** What is drawn of them. */
 export type PlaceBody =
-  | { kind: 'person'; look: NpcLook; figure?: string } // on the people's own rig (docs/FIGURE_MODELS.md); `figure`: another's body
+  | { kind: 'person'; look: NpcLook; figure?: string; later?: readonly (readonly [standing: number, figure: string])[] } // on the people's own rig (docs/FIGURE_MODELS.md); `figure`: another's body; `later`: the one they have from a standing on (what became of her)
   | { kind: 'creature'; of: string; scale?: number } // a creature's model (its roster id), which stands here and speaks, and is no foe
   | { kind: 'light'; hue: string } // no body at all: a light in the air
   | { kind: 'none' }; // heard, and not seen

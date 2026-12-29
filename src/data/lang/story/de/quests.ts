@@ -39,6 +39,13 @@ export const DE_QUESTS: StoryTable = {
     "Zadok Allen, in Innsmouth Square, will talk for a swallow of Laudanum.": "Zadok Allen auf dem Platz von Innsmouth erzählt für einen Schluck Laudanum.",
     "Zadok told me about Devil Reef and the Marshes, and gave me a Silver Vial.": "Zadok hat mir vom Teufelsriff und von den Marshes erzählt und mir ein silbernes Fläschchen gegeben.",
   },
+  till_the_tide_turns: {
+    "Till the Tide Turns": "Bis die Flut umschlägt",
+    "Zadok Allen has not shut his eyes since they saw him talking to me. I said that I would watch until the tide turns. He has gone down to the end of the North Wharf, on the harbour. They can come by the planks there, or up out of the water.": "Zadok Allen hat kein Auge zugetan, seit sie ihn mit mir reden sahen. Ich habe gesagt, ich würde wachen, bis die Flut umschlägt. Er ist ans Ende des Nordkais hinuntergegangen, am Hafen. Dort können sie über die Planken kommen oder aus dem Wasser herauf.",
+    "The tide turned, and Zadok Allen was still there. He says that he never snored.": "Die Flut schlug um, und Zadok Allen war noch da. Er sagt, er habe nie geschnarcht.",
+    "I was to watch by Zadok Allen until the tide turned. When it turned there was only his bottle.": "Ich sollte bei Zadok Allen wachen, bis die Flut umschlägt. Als sie umschlug, war nur noch seine Flasche da.",
+    "I was to watch by Zadok Allen until the tide turned. It was a fine night, and I watched the water.": "Ich sollte bei Zadok Allen wachen, bis die Flut umschlägt. Es war eine schöne Nacht, und ich sah aufs Wasser.",
+  },
   akeley: {
     "Akeley's Chair": "Akeleys Sessel",
     "Something sits in Henry Akeley's chair at the farmhouse up the road in Vermont. Wilmarth does not think it is Akeley.": "Etwas sitzt in Henry Akeleys Sessel, im Farmhaus weiter oben an der Straße in Vermont. Wilmarth glaubt nicht, dass es Akeley ist.",

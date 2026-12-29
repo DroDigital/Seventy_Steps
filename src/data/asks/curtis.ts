@@ -2,7 +2,8 @@
  * Curtis Whateley, of "The Dunwich Horror", "of the undecayed branch": he sold the old wizard two cows, and he held the telescope on the day three
  * men went up Sentinel Hill, and what he saw through it had his family's face. He wants to have nothing to do with that house, and has always been
  * asked about it. Only he can tell what it is to be kin to such a thing and no worse for it: the blood never asked for anything, somebody had to go
- * up and ask. Earl Sawyer, who had the telescope before him, is a grown man alone in his barn. What the three men did on the hill was in September;
+ * up and ask. Earl Sawyer, who had the telescope before him, is a grown man alone in his barn: whoever sends him out of it too early has him back alive,
+ * and no more than that (nobody dies in the background: docs/IN_YOUR_CARE.md). What the three men did on the hill was in September;
  * now it walks again. What there is between Curtis and the old wizard is in placePeople/old_whateley.ts. Data only.
  */
 
@@ -73,7 +74,7 @@ export const CURTIS: Asks = {
   ],
 
   remarks: [
-    { id: 'the_cows', told: deedKey(LIE), untold: turnedKey(LIE), just: false, lines: ['[flatly] Earl went out to see to the cows. The cows are all right.'] },
+    { id: 'the_cows', told: deedKey(LIE), untold: turnedKey(LIE), just: false, lines: ["[flatly] Earl went out to see to the cows. [pause] He's to our place now. Ma feeds him with a spoon. [flatly] The cows are all right."] },
     { id: 'knothole', told: WAIT, alive: HORROR, just: false, upto: 4, lines: ["[dryly] I milked Earl's cows for him. He told me how, the whole time, out of a knothole."] },
     { id: 'came_out', told: WAIT, slain: HORROR, just: false, upto: 4, lines: ["[warmly] Earl's out. He went straight across the grass and stood in with the cows. He ain't come away yet."] },
     { id: 'by_himself', told: replyKey(ID, 'earl', 'what_he_saw'), slain: HORROR, just: false, upto: 4, lines: ["[dryly] Earl come out by himself, when the birds quit. He walked round the grass."] },

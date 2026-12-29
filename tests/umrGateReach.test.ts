@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { distXZ } from '../src/core/geom';
+import { distXZ, yawOf } from '../src/core/geom';
 import { GATE_REACH } from '../src/data/finale';
-import { UMR_SIGNATURE } from '../src/systems/signatures/umr';
+import { reachableGate } from '../src/systems/guide';
 import { resolveCapsule, type Collider } from '../src/world/colliders';
 import { bossGame } from './bossHelpers';
 import { place } from './helpers';
@@ -15,22 +15,18 @@ describe("the Guide's gate", () => {
     g.world.colliders = colliders;
     place(g, boss, guideX, 0, 0);
     place(g, g.player.id, playerX, 0, 0);
-    UMR_SIGNATURE.action!(g, boss, fight)!.run();
-    return b;
+    const [him, me] = [boss, g.player.id].map((e) => g.ecs.c.transform.get(e)!.pos);
+    return { ...b, gate: reachableGate(g, fight, him!, yawOf(him!.x - me!.x, him!.z - me!.z)) }; // (2026-12-29: it opens in answer to the turnings; the talk is tests/guide.test.ts's)
   }
 
   it('keeps the gate inside the fog when the Guide yields at the rim', () => {
-    const { g, boss, fight } = openGate(17, 12);
-    const gate = { x: fight.sig.gx!, z: fight.sig.gz! };
+    const { g, fight, gate } = openGate(17, 12);
     expect(distXZ(gate, fight.arena)).toBeLessThanOrEqual(fight.arena.radius - g.ecs.c.body.get(g.player.id)!.radius);
-    place(g, g.player.id, gate.x, gate.z, 0);
-    expect(UMR_SIGNATURE.action!(g, boss, fight)?.label).toBe('step through the Gate');
   });
 
   it('chooses a clear route when a wall blocks the original direction', () => {
     const wall: Collider = { kind: 'box', min: { x: 2, y: -1, z: -2 }, max: { x: 4, y: 4, z: 2 } };
-    const { g, boss, fight } = openGate(0, -4, [wall]);
-    const gate = { x: fight.sig.gx!, z: fight.sig.gz! };
+    const { g, gate } = openGate(0, -4, [wall]);
     expect(gate).not.toEqual({ x: 9, z: 0 });
     const body = g.ecs.c.body.get(g.player.id)!;
     for (let i = 1; i <= 100; i++) {
@@ -40,8 +36,6 @@ describe("the Guide's gate", () => {
       resolveCapsule(g.world, pos, body.radius, body.height);
       expect(Math.hypot(pos.x - x, pos.z - z)).toBeLessThan(0.01);
     }
-    place(g, g.player.id, gate.x, gate.z, 0);
-    expect(UMR_SIGNATURE.action!(g, boss, fight)?.label).toBe('step through the Gate');
   });
 
   it('leaves passage available even when no candidate has a clear route', () => {
@@ -51,9 +45,8 @@ describe("the Guide's gate", () => {
       { kind: 'box', min: { x: -5.5, y: -1, z: -1.5 }, max: { x: -2.5, y: 4, z: -1 } },
       { kind: 'box', min: { x: -5.5, y: -1, z: 1 }, max: { x: -2.5, y: 4, z: 1.5 } },
     ];
-    const { g, boss, fight } = openGate(0, -4, walls);
+    const { g, gate } = openGate(0, -4, walls);
     const me = g.ecs.c.transform.get(g.player.id)!.pos;
-    expect(distXZ(me, { x: fight.sig.gx!, z: fight.sig.gz! })).toBeLessThanOrEqual(GATE_REACH);
-    expect(UMR_SIGNATURE.action!(g, boss, fight)?.label).toBe('step through the Gate');
+    expect(distXZ(me, gate)).toBeLessThanOrEqual(GATE_REACH);
   });
 });

@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { FOG_THEMES, type FogTheme } from '../data/fogThemes';
 import { CLASS_GAIN, MIST_CLOSE, mistPass } from '../data/foleySounds';
 import type { Game } from '../systems/components';
+import { quelled } from '../systems/endings';
 import { gatePlan, type FogWall } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
 import type { GameAudio } from './audio/gameAudio';
@@ -130,7 +131,7 @@ export function createBossFog(scene: THREE.Scene, g: Game, particles: Particles,
       const me = g.ecs.c.transform.get(g.player.id)?.pos;
       const fights = [...g.ecs.c.fight.values()];
       for (const b of walls) {
-        const slain = !ow || b.w.spawns.every((s) => ow.slain.has(s));
+        const slain = !ow || b.w.spawns.every((s) => quelled(g, s));
         const near = wallGap(b.w, camera.position);
         const held = fights.some((f) => f.veiled && b.w.bosses.includes(f.id));
         const engaged = fights.some((f) => f.engaged && b.w.bosses.includes(f.id));

@@ -102,7 +102,7 @@ const farFrom = (g: Game, at: XZ): number => distXZ(at, me(g)) + (placeKey(at) =
 
 /** All the places the thing of a goal can be set down at as the world stands, the nearest first: which of them it is to be is the investigator's to say, and the map shows every one. */
 export function layPlaces(g: Game, goal: Extract<Goal, { kind: 'lay' }>): LayPlace[] {
-  const open = goal.at.filter((l) => stands(g, l)).flatMap((l) => {
+  const open = goal.at.filter((l) => stands(g, l, l.kind === 'with' ? l.npc : undefined)).flatMap((l) => {
     const at = layPlace(goal.thing, l, g);
     return at && demoAllows(g, at) ? [{ id: l.id, kind: l.kind, name: layName(g, l), at }] : [];
   });

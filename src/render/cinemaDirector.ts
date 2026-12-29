@@ -100,7 +100,8 @@ export function createDirector(g: Game, cinema: Cinema, opens: (endingId: string
   g.events.on('FirstSight', ({ entity }) => {
     if (!g.ecs.c.fight.has(entity) && !cinema.active) notice(rosterId(entity), 'arrive'); // the Voice in the Tomb has words, but no phase script to send BossEngaged
   });
-  g.events.on('Vanquished', ({ entity }) => {
+  g.events.on('Vanquished', ({ entity, aside }) => {
+    if (aside) return; // (nobody falls, and he says his last words himself, in the talk: systems/guide.ts)
     const id = rosterId(entity);
     if (cinema.active) return;
     if (worth(entity)) return void cinema.play(speaking((id && bespokeFall(id)) || fall(scaleOf(height(entity))), id, 'fall'), { target: entity }); // the great horrors fall each their own way too

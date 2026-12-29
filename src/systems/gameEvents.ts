@@ -41,6 +41,7 @@ export interface GameEvents {
   HouseSeen: { boss: string; name: string; line: string }; // a horror's house come within sight (systems/discovery.ts; round 63): its name, and a line under it
   VigilKept: { boss: string; at: V3; share: number }; // a vigil begun (0), half kept (0.5), and kept (1)
   Offered: { boss: string; at: V3; gift: string }; // a gift laid on an altar of a house's court
+  ArchOpened: { x: number; z: number }; // the Ultimate Gate stands open before the Guide (systems/guide.ts; 2026-12-29)
   GateOpened: { boss: string; at: V3 }; // a house's gate gives: the horror has been found
   RiteLit: { at: V3; look: string; glow: string; rank: number; of: number }; // one of a rite's lights taken by the flame, in its turn
   RiteFailed: { at: V3; look: string }; // the wrong light: they all go out
@@ -87,7 +88,7 @@ export interface GameEvents {
   Travelled: { via: 'sign' | 'gate' | 'dream'; to: string; name: string };
   RegionEntered: { region: string; name: string };
   PartBegun: { id: string; n: number }; // the main line has come into a part of the journey (systems/journey.ts; 2026-11-28)
-  Vanquished: { entity: Entity; name: string }; // a boss or optional boss, slain for good
+  Vanquished: { entity: Entity; name: string; aside?: true }; // a boss or optional boss, slain for good; `aside`: the Guide, who stood aside and lives (systems/guide.ts)
   Looted: { item: LootId; n: number; worth: number; by: Entity; into: Entity; at: V3 }; // 2026-12-28: something a foe left is taken up (systems/foeLoot.ts): how many of it went into a pocket and whose, or the Echoes it was worth
   LootRefused: { item: LootId; by: Entity }; // ...or there is no room for it, said now and then while they stand over it
   Taken: { model: string; at: V3; yaw: number; echoes?: number; by?: Entity }; // a find of the loot taken up off the ground (not a tome or a note), as it is despawned: its picture is drawn in (render/lootTake.ts; 2026-12-10)
@@ -126,7 +127,7 @@ export interface GameEvents {
   Explored: { region: string }; // more of a region seen (exploration.ts)
   Talked: { npc: string; name: string; title: string; lines: readonly string[]; page?: HandedPage; voice?: string; rumor?: { boss: string; text: string }; shop?: string }; // recorded dialogue (in the recordings of `voice`, when someone speaks as another: the trader at the lamps); an optional written rumour and a merchant's wares follow
   RumorRead: { npc: string; boss: string }; // a written rumour was shown after a completed conversation (omens.ts)
-  Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
+  Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array; loud?: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
   BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
   BodyGlimpse: { entity: Entity; as: Variant; seconds: number; back: number }; // a scene has a body seen as another of its own for a moment (data/cutscenes.ts `glimpse`; render/models/modelGlimpse.ts)
   Said: { speaker: string; text: string }; // a line said aloud, by `npc:<id>` (ui/dialogue.ts) or `boss:<id>` (a horror's scene: render/cinema.ts, cinemaDirector.ts): its recording plays (render/audio/speech.ts; the voices)

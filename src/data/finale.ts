@@ -14,6 +14,8 @@ export const MAN_ASIDE = 7.6; // opposite the rise's side, past the sign's reach
 export const MAN_REACH = 2.2;
 export const GATE_AHEAD = 9; // where the Guide's turned back opens the Gate
 export const GATE_REACH = 2.1;
+/** The Guide once he has yielded: the share of his strength that is left him, and the metres within which he turns to whoever comes. */
+export const GUIDE = { left: 0.25, heeds: 16 } as const;
 
 /**
  * The key tried while its road wants something yet (2026-12-29; docs/OUTSIDENESS.md 9.5): "as far as it will go and no farther". It turns so many

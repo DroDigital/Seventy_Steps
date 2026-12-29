@@ -5,6 +5,7 @@
  * read. Pure: no Three.js.
  */
 
+import type { Entity } from '../core/ecs';
 import { newTally } from './tally';
 import { newWeather } from './weather';
 import { HINTS_KEPT } from '../data/fieldGuide';
@@ -51,6 +52,14 @@ export function woundsNow(g: Game): Map<string, number> {
   return out;
 }
 
+/** A horror is down for good, struck down or (`aside`: the Guide) standing aside: remembered by its spawn, and told to whatever pays or opens for it. */
+export function felled(g: Game, entity: Entity, aside = false): void {
+  const origin = g.ecs.c.origin.get(entity);
+  if (origin === undefined) return;
+  g.overworld?.slain.add(origin);
+  g.events.emit('Vanquished', { entity, name: g.ecs.c.combatant.get(entity)?.name ?? origin, ...(aside && { aside: true as const }) });
+}
+
 /** Subscribes the world's rules: kills are remembered (bosses for good), foes return on respawn, tomes stay read. */
 export function registerOverworld(g: Game): void {
   const ow = g.overworld!;
@@ -63,8 +72,7 @@ export function registerOverworld(g: Game): void {
       if (post) ow.posts.set(origin, { x: post.x, z: post.z });
       return;
     }
-    ow.slain.add(origin);
-    g.events.emit('Vanquished', { entity, name: g.ecs.c.combatant.get(entity)?.name ?? origin });
+    felled(g, entity);
   });
   g.events.on('Respawned', ({ entity }) => reopen(g, g.ecs.c.transform.get(entity)?.pos));
   g.events.on('InsightChanged', ({ cause, source }) => {

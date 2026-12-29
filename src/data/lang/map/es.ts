@@ -77,6 +77,8 @@ export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mark.slain': 'Un horror, derrotado',
   'mark.lair': 'La guarida de un horror',
   'mark.noRise': 'No volverá a alzarse',
+  'mark.yielded': 'Uno que ya no lucha',
+  'mark.aside': 'Está en su círculo, y te escuchará',
   'mark.dwells': 'Algo grande mora aquí',
   'mark.met': 'Alguien a quien has conocido',
   'mark.figure': 'Una figura',

@@ -11,6 +11,7 @@
  */
 
 import type { Asks, HandedPage } from '../asks/types';
+import type { VoiceBrief } from '../placePeople/types';
 
 export type CareId = 'surveyor' | 'ward_father' | 'zadok' | 'casey' | 'nathaniel' | 'b67' | 'zann';
 /** All seven by name, for whatever is said of any of them (the demo has the first). */
@@ -63,6 +64,7 @@ export interface CareOther {
   name: string; // what stands over their words: nobody has told him who they are
   lines: readonly string[];
   asks?: Asks;
+  design?: VoiceBrief; // how their voice is made, as with those who wait at the places
 }
 
 export interface Care {

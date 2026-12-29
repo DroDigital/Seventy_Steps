@@ -39,15 +39,20 @@ function dropEchoes(g: Game, at: V3): void {
   echoes(g, 'dropped', amount);
 }
 
+/** What a foe is worth is paid: for its fall, or (the Guide's) for standing aside. */
+export function bounty(g: Game, entity: Entity): void {
+  const worth = g.ecs.c.combatant.get(entity)?.bounty ?? 0;
+  if (worth <= 0) return;
+  const earned = bountyOf(g, worth);
+  g.player.echoes += earned;
+  echoes(g, 'earned', earned, 'foe');
+}
+
 /** Subscribes the Echo rules to deaths. Call once per game. */
 export function registerDeath(g: Game): void {
   g.events.on('Died', ({ entity, killer, at }) => {
     if (entity === g.player.id) return dropEchoes(g, at);
-    const bounty = g.ecs.c.combatant.get(entity)?.bounty ?? 0;
-    if (killer !== g.player.id || bounty <= 0) return;
-    const earned = bountyOf(g, bounty);
-    g.player.echoes += earned;
-    echoes(g, 'earned', earned, 'foe');
+    if (killer === g.player.id) bounty(g, entity);
   });
 }
 

@@ -400,7 +400,7 @@ function neckAt(of: GrownLimb, i: number): number {
 /** How much of the page's own green they keep: the tale's are "greenish-grey". Its lights and darks are left as they are. */
 const GREY = 0.5;
 /** Its thickness runs down it in slow swellings, as his own did ("as if from some circulatory cause"). */
-const PULSE = { deep: 0.05, hertz: 0.6, waves: 1.3 } as const;
+const PULSE = { deep: 0.05, hertz: 0.3, waves: 1.3 } as const; // (hertz: a man's breath at rest)
 
 /** How much of its length it draws in when he goes hard, and when it is held close; and how quickly (1/s). */
 const DRAWN = { haste: 0.38, tense: 0.25, quick: 5 } as const;
@@ -421,6 +421,8 @@ export async function createGrowth(scene: THREE.Scene): Promise<Growth | null> {
 export function growthOf(scene: THREE.Scene, donor: CreatureModel, grown: readonly GrownLimb[] = GROWN): Growth {
   const { model, limbs } = cutLimbs(donor, grown.map((g) => g.cut));
   const batch: ModelBatch = createModelBatch(scene, model, 'base', 1, MODELS.filter);
+  batch.material.uniforms.uSpriteRevealMost = { value: 0 }; // (a creature gets its own colours back in the lantern's light, for it wears its realm's outside it; what these wear is `GREY`, and he always stands in that light)
+  (batch.material.uniforms.uBreath.value as THREE.Vector3).z = PULSE.hertz; // (their green deepens as he breathes, as the tale has it: with his breath, not at the pace of Wilbur's, who lay dying)
   const scratch = createScratch(model.bones.length);
   for (let i = 3; i < scratch.wq.length; i += 4) scratch.wq[i] = 1;
   const living = grown.map((of, k): Living => ({

@@ -177,7 +177,7 @@ export const ninthKnown = (g: Told): boolean => !__DEMO__ && !!g.overworld?.told
 export const turningRow = (who: string): Inquiry | undefined => asksOf(who)?.inquiries.find((q) => q.keeps === turningKey(who));
 
 /** Whether an inquiry of `who` is kept back from one who has wronged them: what they know of the key (docs/OUTSIDENESS.md 9.3). What was sold to him is no wrong. */
-export const withheld = (g: Told, who: string, q: Inquiry): boolean => !!q.keeps?.startsWith(turningKey('')) && wrongsTo(g, who).some((id) => !SOLD.includes(id));
+export const withheld = (g: Told, who: string, q: Inquiry): boolean => !q.turn && !!q.keeps?.startsWith(turningKey('')) && wrongsTo(g, who).some((id) => !SOLD.includes(id));
 
 // --- what is wanting ------------------------------------------------------------------------------------------------------------------------
 

@@ -19,6 +19,7 @@ import { LAUDANUM, SANITY, SIM, UPGRADES } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
+import { parted } from './endings';
 import { laudanumMax } from './levels';
 import { aimPoint, playerEye } from './lockOn';
 
@@ -110,7 +111,7 @@ function drain(g: Game, dt: number): number {
   const pp = transform.get(me)!.pos;
   let [top, rest] = [0, 0]; // the strongest aura, and the sum of the others
   for (const [id, d] of dread) {
-    if (d.aura <= 0 || isAbsent(g, id)) continue;
+    if (d.aura <= 0 || isAbsent(g, id) || parted(g, d.id)) continue; // (beside the Guide, once he has yielded, one can stand for as long as one likes)
     const gap = distXZ(transform.get(id)!.pos, pp) - (body.get(id)?.radius ?? 0);
     const a = d.aura * auraShare(gap) * auraWeight(d.tier);
     if (a > top) [top, rest] = [a, rest + top];

@@ -50,6 +50,7 @@ import { insightSystem, spawnTome } from './insight';
 import { aimPoint, frameOf, lockSystem } from './lockOn';
 import { movementSystem } from './movement';
 import { createOverworld, registerOverworld } from './overworld';
+import { registerGuide } from './guide';
 import { registerArms, unreinforced } from './arms';
 import { registerRelics } from './relics';
 import { applyCarry, type Carry } from './cycles';
@@ -175,6 +176,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   if (difficulty) g.player.difficulty = difficulty; // a new dream's, chosen at the title (a save or a carry brings its own, which replaces it)
   g.overworld = createOverworld(START_SIGN);
   registerOverworld(g);
+  registerGuide(g);
   registerArms(g);
   registerRelics(g);
   registerTally(g);

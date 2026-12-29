@@ -19,19 +19,20 @@ import { distXZ, type V3, type XZ } from '../core/geom';
 import { story, t } from '../core/i18n';
 import type { Place } from '../data/arena';
 import { CARE } from '../data/care';
-import { careOf } from '../data/careFolk';
+import { careOf, CARES } from '../data/careFolk';
 import type { Care, CareId, LostHow } from '../data/careFolk/types';
 import { CARE_WALK } from '../data/careWalk';
 import { npcDef } from '../data/npcs';
 import { careKey } from '../data/outsideKeys';
 import { engagedFights } from './bossFight';
 import { careFoe, clearWay, newGait, setCare, spotAt, stepCare, type Stand } from './careWalk';
-import { careOpen } from './careKept';
+import { careAsked, careOpen } from './careKept';
 import { closeCare, haltReached, openCare } from './careLedger';
 import { interactable } from './checkpoints';
 import { isSheltered, type CareState, type Game } from './components';
 import type { CareChange } from './gameEvents';
 import { npcEntity, npcPlace } from './npcs';
+import { hushed } from './careHush';
 import { bringFolk, seatAgain, unseen } from './placeFolk';
 import type { FightAction } from './signatures';
 
@@ -46,7 +47,7 @@ interface Side {
   behind: boolean; // they have said that they are coming, since he ran ahead
   sat: number; // seconds they have sat at this halt
   seat: Stand | null; // where they are to sit
-  stay: boolean; // they are to be at their last halt, as soon as nobody can see them brought there
+  stay: boolean; // they are on their way to their last halt by themselves: there, as soon as nobody can see them go or come
   rose: boolean; // they get up of themselves when he goes on
   point: number; // one who leads: the next point of his way
   waits: boolean; // ...and whether he stands and waits for whoever has fallen behind
@@ -114,11 +115,10 @@ function say(g: Game, change: CareChange, halt?: string): void {
 
 const haltSpot = (care: CareState): Stand | undefined => spotAt(defOf(care).halts[care.halt]!.at);
 
-/** They are well again, and what was said on the stretch is behind them. */
+/** They are well again. */
 function well(g: Game, care: CareState): void {
   Object.assign(care, { trouble: 0, minute: null, spent: 0, hand: 0, how: 'near' as LostHow, turned: 0 });
   delete care.wanter;
-  care.said.clear();
   Object.assign(sideOf(g), { calls: 0, called: false, behind: false });
 }
 
@@ -158,7 +158,13 @@ export function beginCare(g: Game, id: CareId): boolean {
   if (open !== null && open !== id) return false;
   if (g.care?.id === id && !g.care.over) return true;
   if (open !== id && !openCare(g, id)) return false;
-  if (!take(g, id, 0)) return false;
+  const care = take(g, id, 0);
+  if (!care) return false;
+  const spot = haltSpot(care);
+  if (careOf(id)!.mode === 'stays' && spot && distXZ(spot, posOf(g, care.e)) > CARE_WALK.away) { // (he said where he would be, and goes there by himself, out of sight; a word there wakes it)
+    care.asleep = true;
+    sideOf(g).stay = true;
+  }
   say(g, 'begun');
   return true;
 }
@@ -233,13 +239,21 @@ export function wakeCare(g: Game): void {
   else if (goes !== 'sits') say(g, 'comes');
 }
 
+/** They have something to ask on the way, or have asked it (piece by piece: whoever builds their minutes): while they have, a press beside them is a talk like any other, in which everything stands still. */
+export function letSpeak(g: Game, speaks: boolean): void {
+  const care = g.care;
+  if (!care || care.over) return;
+  if (speaks) g.ecs.c.npc.set(care.e, defOf(care).who);
+  else g.ecs.c.npc.delete(care.e);
+}
+
 /** One press: they stay where they are until he fetches them. */
 function waitHere(g: Game): void {
   g.care!.doing = 'waits';
   say(g, 'waits');
 }
 
-/** Asleep: nothing about them moves until a word or a hand. In their minute they stay as he left them; told to wait, or left on the way, where they are. */
+/** Asleep: nothing about them moves until a word or a hand. In their minute they stay as he left them, and told to wait, where they were told; left on the way they get back into cover, which is their last halt. */
 function sleep(g: Game, atTheHalt: boolean): void {
   const care = g.care!;
   if (care.over || care.asleep) return;
@@ -247,7 +261,10 @@ function sleep(g: Game, atTheHalt: boolean): void {
   delete care.passing;
   delete care.wanter;
   if (atTheHalt && care.minute === null) atHalt(g, care);
-  else if (care.doing === 'follows' || care.doing === 'leads') care.doing = 'waits';
+  else if (care.minute === null && (care.doing === 'follows' || care.doing === 'leads')) {
+    care.doing = 'waits';
+    sideOf(g).stay = true;
+  }
   say(g, 'sleeps');
 }
 
@@ -256,7 +273,7 @@ export function careAction(g: Game): FightAction | null {
   const care = g.care;
   if (!care || care.over) return null;
   const still = careStill(g);
-  if (still !== null && still !== 'asleep') return null;
+  if ((still !== null && still !== 'asleep') || (sideOf(g).stay && defOf(care).mode === 'stays')) return null; // (nor is there a word for one who is on his way to where he said he would be)
   const def = defOf(care);
   const me = g.ecs.c.transform.get(g.player.id)!;
   if (care.doing === 'carried') {
@@ -269,6 +286,7 @@ export function careAction(g: Game): FightAction | null {
   const faces = d < 0.3 ? 1 : ((at.x - me.pos.x) * Math.sin(me.yaw) + (at.z - me.pos.z) * Math.cos(me.yaw)) / d;
   if (faces < CARE_WALK.faces) return null;
   if (care.minute !== null) return null; // the hand comes first (whoever builds it)
+  if (!care.asleep && g.ecs.c.npc.has(care.e)) return null; // (they have something to say: `letSpeak`)
   const other = interactable(g);
   if (other && (faces < 0.95 || (!care.asleep && care.doing === 'follows'))) return null;
   const waiting = care.asleep || care.doing === 'waits' || (care.doing === 'sits' && def.mode !== 'stays');
@@ -309,6 +327,8 @@ export function careLead(g: Game): (XZ & { of: 'them' | 'halt' | 'end'; line?: s
   const def = defOf(care);
   const at = posOf(g, care.e);
   const line = def.halts[care.halt]!.lead;
+  const cover = sideOf(g).stay ? haltSpot(care) : undefined; // (where they will be by the time he comes)
+  if (cover) return { x: cover.x, z: cover.z, of: 'them' };
   if (care.asleep || care.doing === 'waits' || def.mode === 'stays' || careFar(g) > CARE.calls) return { x: at.x, z: at.z, of: 'them' };
   const next = def.halts[care.halt + 1];
   const to = spotAt(next ? next.at : def.end);
@@ -321,11 +341,12 @@ export const careFewer = (g: Game): 0 | 1 => ((g.care?.falls ?? 0) >= CARE_WALK.
 /** The small lights that burn at the halts he has reached with anybody, for good: a light, and no more. */
 export function careCandles(g: Game): Stand[] {
   const out: Stand[] = [];
-  const care = g.care;
-  if (!care) return out;
-  for (const h of defOf(care).halts.slice(0, care.halt + 1)) {
-    const at = h.candle && spotAt(h.at);
-    if (at) out.push(at);
+  for (const c of CARES) {
+    if (!careAsked(g, c.id)) continue;
+    c.halts.forEach((h, i) => {
+      const at = h.candle && (i === 0 || g.overworld!.told.has(careKey(c.id, h.id))) && spotAt(h.at);
+      if (at) out.push(at);
+    });
   }
   return out;
 }
@@ -375,6 +396,7 @@ function halt(g: Game, n: number): void {
   const h = def.halts[n]!;
   care.halt = n;
   care.falls = 0;
+  care.said.clear(); // (what was said on the stretch is behind them: a fall on it has nothing said again)
   well(g, care);
   haltReached(g, def.id, h.id);
   const side = sideOf(g);
@@ -484,6 +506,11 @@ export function careSystem(g: Game, dt: number): void {
     return;
   }
   side.heard = null;
+  if (g.frame % 15 === 0) {
+    hushed(g);
+    const spot = side.stay && haltSpot(care);
+    if (spot && unseen(g, posOf(g, care.e), 1.8) && unseen(g, { x: spot.x, y: g.world.ground(spot.x, spot.z), z: spot.z }, 1.8)) atHalt(g, care);
+  }
   if (still === 'far') distances(g, care);
   if (side.fell && careFar(g) < 7 && !g.sheltered && g.player.listening === null) {
     side.fell = false;

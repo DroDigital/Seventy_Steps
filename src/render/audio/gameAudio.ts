@@ -22,7 +22,7 @@ import { CREATURE_STEPS } from '../../data/creatureSteps';
 import { ENDING_NARRATION } from '../../data/endingNarration';
 import type { EndingId } from '../../data/endings';
 import { NARRATOR } from '../../data/intro';
-import { shown } from '../../data/speech';
+import { shown, spokenAs } from '../../data/speech';
 import { bossLine } from '../../data/speechLines';
 import type { VoiceId } from '../../data/voices';
 import type { Game, GameEvents } from '../../systems/components';
@@ -47,6 +47,7 @@ import { impactLayers, landedBlow } from './impact';
 import type { Drones } from './drones';
 import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
+import { createHeldAudio } from './heldAudio';
 import { createKeyTrial } from './keyTrial';
 import { createFoley } from './foley';
 import { createCreatureFoley } from './creatureFoley';
@@ -62,7 +63,7 @@ import { createShipAudio } from './shipAudio';
 import { createMountBed } from './mountBed';
 import { createVarier } from './vary';
 import { createSampler, setFiles } from './sampler';
-import { voicedCurve } from '../../core/pace';
+import { loudCurve, voicedCurve } from '../../core/pace';
 import { createSpeech } from './speech';
 import { HEART } from '../feel';
 import { DREAD_AIR } from '../shock';
@@ -143,6 +144,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
   createKeyTrial(g, recipe); // 2026-12-29: the key at the Court, tried and held back
+  createHeldAudio(g, recipe); // 2026-12-29: a low note with each turning at the Guide, and with each name at the Court
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));
@@ -208,11 +210,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     throats.died(entity);
   });
 
-  const speech = createSpeech(e, undefined, (speaker, text, buf, rate) => g.events.emit('Speaking', { speaker, text, rate, seconds: buf.duration / rate, curve: voicedCurve(buf.getChannelData(0), buf.sampleRate) })); // the voices of the people and of the horrors that speak; a caption is told when and how a line sounds
+  const speech = createSpeech(e, undefined, (speaker, text, buf, rate) => g.events.emit('Speaking', { speaker, text, rate, seconds: buf.duration / rate, curve: voicedCurve(buf.getChannelData(0), buf.sampleRate), loud: loudCurve(buf.getChannelData(0), buf.sampleRate) })); // the voices of the people and of the horrors that speak; a caption is told when and how a line sounds
   g.events.on('Said', ({ speaker, text }) => speech.say(speaker, text));
   g.events.on('Speaking', ({ speaker, seconds }) => void (speaker.startsWith('boss:') && music.duck(seconds))); // a horror's line: its theme goes low under it (round 44)
   g.events.on('Silenced', () => speech.stop());
-  g.events.on('Talked', ({ npc, voice, lines }) => speech.ahead(`npc:${voice ?? npc}`, lines.slice(0, AHEAD))); // their recordings loaded before they are said
+  g.events.on('Talked', ({ npc, voice, lines }) => speech.ahead(spokenAs(npc, voice), lines.slice(0, AHEAD))); // their recordings loaded before they are said
   const warmBoss = ({ entity }: { entity: Entity }): void => {
     const id = g.ecs.c.fight.get(entity)?.id ?? g.ecs.c.dread.get(entity)?.id;
     if (id) speech.ahead(`boss:${id}`, (['arrive', 'fall'] as const).flatMap((moment) => bossLine(id, moment)?.text ?? []));

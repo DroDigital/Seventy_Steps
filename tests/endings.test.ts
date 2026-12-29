@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENDING_IDS, ENDINGS } from '../src/data/endings';
+import { GUIDE_YIELDED } from '../src/data/outsideKeys';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_INS } from '../src/data/shutIns';
 import type { Game } from '../src/systems/components';
@@ -75,7 +76,7 @@ describe('the three endings (spec §5)', () => {
     expect(g.overworld!.ending).toBe('seal');
   });
 
-  it('the Guide is parted from in peace only by going through the Gate with it, and a save keeps it so', () => {
+  it('the Guide is parted from by going through the Gate with him, by his yielding and by his fall, and a save keeps it so (2026-12-29: until then by the Gate alone)', () => {
     const g = createWorldGame();
     expect(parted(g, 'umr_at_tawil')).toBe(false);
     endGame(g, 'silver_key');
@@ -85,6 +86,10 @@ describe('the three endings (spec §5)', () => {
     const loaded = createWorldGame();
     applySave(loaded, parseSave(JSON.stringify(snapshot(g)))!);
     expect(parted(loaded, 'umr_at_tawil')).toBe(true);
+    const [yielded, fallen] = [createWorldGame(), createWorldGame()];
+    yielded.overworld!.told.add(GUIDE_YIELDED);
+    fallen.overworld!.slain.add('boss:umr_at_tawil');
+    for (const w of [yielded, fallen]) expect([parted(w, 'umr_at_tawil'), parted(w, 'yog_sothoth')]).toEqual([true, false]);
     const sealed = createWorldGame();
     endGame(sealed, 'seal');
     expect(parted(sealed, 'umr_at_tawil')).toBe(false);

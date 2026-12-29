@@ -15,7 +15,9 @@ import { chunkContent, forgetChunks } from '../world/chunks';
 import { chunksAround, chunkSpan } from '../world/streaming';
 import { chunkKey, chunkOf, realmAt } from '../world/worldMap';
 import { setArena } from './bossFight';
+import { keptAway } from './careHush';
 import type { Game } from './components';
+import { guideRises, standsAgain } from './guide';
 import { spawnCreature } from './creatures';
 import { demoAllows } from './demo';
 import { voice } from './npcs';
@@ -74,8 +76,9 @@ export function populationSystem(g: Game): void {
   for (const ch of chunksAround(pcx, pcz, WORLD.load)) {
     for (const s of chunkContent(ch.cx, ch.cz).spawns) {
       if (ow.alive.size >= WORLD.maxActive && !s.id.startsWith('boss:')) continue; // a full house keeps out the lesser foes (and the horrors further on are still looked at)
-      if (ow.alive.has(s.id) || ow.killed.has(s.id) || ow.slain.has(s.id)) continue;
+      if (ow.alive.has(s.id) || ow.killed.has(s.id) || (ow.slain.has(s.id) && !standsAgain(s.id))) continue;
       if (hushed(ow.told, s.id)) continue; // (2026-12-28) the guard of a place that has been made quiet comes back no more
+      if (keptAway(g, s.id, s.at)) continue; // (2026-12-29) nor do those along the way of somebody in the investigator's care, while it lasts
       if (!demoAllows(g, s.at)) continue; // at the demo's edge the loaded chunks reach beyond its border: what lives there is not brought in (it would see the investigator, and come over)
       const script = getEntity(s.entity)?.bossScript;
       if (script?.joins && ow.slain.has(`boss:${script.joins.with}`)) {
@@ -96,6 +99,7 @@ export function populationSystem(g: Game): void {
       if (s.arena) setArena(g, e, s.arena);
       if (s.lurk) lieInWait(g, e); // round 127: hidden until it springs
       voice(g, e, s.entity);
+      guideRises(g, e, s.entity);
       c.origin.set(e, s.id);
       ow.alive.set(s.id, e);
     }

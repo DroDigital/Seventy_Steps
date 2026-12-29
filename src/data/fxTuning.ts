@@ -503,6 +503,25 @@ export const FIGURE_LIFE = {
   blink: { cell: 4.2, shut: 0.14, doze: 0.88 }, // seconds in which each person blinks once (somewhere in it), the length of a blink, and how nearly shut the eyes of one dozing on their feet are
 } as const;
 
+/** Whoever speaks is seen to speak (render/speakingNow.ts; 2026-12-29). Angles are rad, times seconds. */
+export const SPEAKING = {
+  never: ['ed'] as readonly string[], // who writes what they say, and only makes a sound beside it
+  of: { akeley: 0.25, zadok: 1.35, gilman: 1.1, nathaniel: 0.8, willett: 0.8 } as Readonly<Record<string, number>>, // how much of all this is theirs: one is as the Outer Ones keep him, one has told it a hundred times to a bottle
+  attack: 0.05, // how soon the body hears a syllable...
+  release: 0.16, // ...and lets it go
+  stress: [0.34, 0.55] as readonly [from: number, over: number], // a stress is a rise over the second out of the first
+  apart: 0.45, // at the least, between two that are shown
+  beat: 0.14, // from the start of a stress to its lowest
+  pause: 0.24, // of silence: what follows is a new phrase
+  lingers: 1.3, // they go on looking at whom they spoke to
+  unheard: 2.6, // and look up so long for a line that has no voice
+  up: 0.9, // how far they turn from a book or a pen to whom they speak with
+  turns: 0.55, // and how long it takes
+  chest: { breath: 0.022, beat: 0.016, turn: 0.045 },
+  head: { nod: 0.05, tilt: 0.045, shake: 0.055, late: 0.07, pitch: 0.04, yaw: 0.075, roll: 0.045, eases: 0.5 }, // (three degrees)
+  hand: { open: -1.8, often: 0.6, late: 0.15, beat: 0.27, point: 0.13, palm: 0.95, eases: 0.55 },
+} as const;
+
 /** What a merchant shows of the wares they still have to sell (render/personLife.ts; round 83): the rare ones, in their coat, while any is left. */
 export const WARE_SHOWN = {
   star_stone: { x: 0.095, y: 0.47, z: 0.143, size: 0.05, glow: 0.55 }, // a star-stone pinned to the lapel

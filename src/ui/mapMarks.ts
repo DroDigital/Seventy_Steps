@@ -31,6 +31,7 @@ import { npcPlace, speakerPlace } from '../systems/npcs';
 import { poiMark } from '../systems/pois';
 import { canTrack } from '../systems/quests';
 import { DEMO, demoAllows } from '../systems/demo';
+import { parted } from '../systems/endings';
 import { grave, gravest, horrorGrade, landGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
@@ -126,10 +127,11 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
       }, 1, full && detail >= DETAIL.doorNames ? { text: story(p.name), x, y, size: 13 * k, color: DOOR_NAME, gap: 0 } : null, 'doors');
     } else {
       const done = p.bosses.every(slain);
+      const calm = p.bosses.every((b) => parted(g, b)); // (the Guide, once he has yielded: slain or not, he stands there)
       const known = p.bosses.filter((b) => g.mind.seen.has(b) || slain(b)).map((b) => story(getEntity(b)?.name ?? ''));
       add(middle, {
         kind: 'boss', x, y, state: { slain: done }, place: p,
-        title: done ? t('mark.slain') : t('mark.lair'), name: known.join(' · '), note: done ? t('mark.noRise') : `${t('mark.dwells')}${threatWords(gravest(p.bosses.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (and a lair's: seen or not, what it asks is known)
+        title: calm ? t('mark.yielded') : done ? t('mark.slain') : t('mark.lair'), name: known.join(' · '), note: calm ? t('mark.aside') : done ? t('mark.noRise') : `${t('mark.dwells')}${threatWords(gravest(p.bosses.filter((b) => !slain(b)).map((b) => horrorGrade(g, b))))}`, // (and a lair's: seen or not, what it asks is known)
       }, 1.05, null, 'doors');
     }
   }

@@ -15,6 +15,7 @@ import { careAction } from './care';
 import type { Game } from './components';
 import { discoveryAction } from './discovery';
 import { finaleAction } from './finale';
+import { gateAction } from './guide';
 import { lampsOf } from './reality';
 import { SIGNATURES, type FightAction } from './signatures';
 import { riteAction } from './ways';
@@ -26,6 +27,8 @@ export function fightAction(g: Game): FightAction | null {
   if (a.move !== null) return null;
   const finale = finaleAction(g); // the key and the tall man, before a fight's own offer
   if (finale) return finale;
+  const gate = gateAction(g); // the Gate the Guide has opened
+  if (gate) return gate;
   const pp = c.transform.get(g.player.id)!.pos;
   for (const [e, f] of engagedFights(g)) {
     for (const l of lampsOf(g, f)) {

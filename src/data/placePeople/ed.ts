@@ -93,7 +93,10 @@ export const ED: PlacePerson = {
   name: 'Ed',
   title: 'Who Left in January',
   region: 'arkham',
-  at: [{ poi: 'arkham_doorstep', spot: [1, 0], face: Math.PI, untold: UNWRITTEN }],
+  at: [
+    { poi: 'arkham_doorstep', spot: [0.85, 0], face: Math.PI, untold: [...UNWRITTEN, taken('dan')] },
+    { poi: 'arkham_doorstep', spot: [0.62, 0.12], face: 0.1, told: [taken('dan')], untold: UNWRITTEN }, // (it is delivered: down on the step, its back against the door)
+  ],
   body: { kind: 'person', look: { coat: 'black', hat: 'fedora', hair: 'dark', stoop: 1 }, figure: ID },
   act: { kind: 'own', calm: true },
   bulk: { radius: 0.4, height: 1.45, aim: 1.1 },

@@ -22,7 +22,7 @@ import { DOCUMENTS, documentSkin } from '../data/documents';
 import { LEAN } from '../data/outside';
 import { replyKey } from '../data/outsideKeys';
 import { speakerDef } from '../data/speakers';
-import { mannerOf, plain, shown, unmarked, type Manner } from '../data/speech';
+import { mannerOf, plain, shown, spokenAs, unmarked, type Manner } from '../data/speech';
 import { RUN } from '../systems/runSetting';
 import { answer, openAsks, type Open, type Row } from '../systems/answers';
 import { paper } from './skins/paper';
@@ -228,11 +228,12 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
   let before: Interactable | null = null; // who stood there as the investigator spoke
   g.events.on('Talked', ({ npc, name, title, lines, page: handed, voice, rumor, shop }) => {
     g.sheltered = true; // at once: a talk may open within a step, and the rest of that step must hold the investigator safe too (main.ts syncs it again at the next)
-    const speaker = `npc:${voice ?? npc}`;
+    const speaker = spokenAs(npc, voice);
     let telling: readonly string[] = lines; // what is said now, a line at a time, and which of them
     let i = 0;
     let handing: HandedPage | undefined = handed; // handed over when it has been said
     let lists = false; // what can be said stands below the last line
+    let over = false; // what was said was the last of it: there is something to go and do now
     let note = false; // "It is written down." stands with it: the first answer of the journey that is remembered
     let sheetUp = false; // the sheet is up already: drawn again, it does not come up again
     let stranger = before?.unnamed && before.id === npc ? before.name : ''; // what they are called until they have said their name
@@ -248,7 +249,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     /** Whether a voice may still be saying this line: its last word begins a moment before it ends. */
     const speaking = (): boolean => manner() === 'said' && (!whole || performance.now() - whole < 1500);
     /** Whether the talk goes on once these lines are said. */
-    const goesOn = (): boolean => !!handing || openAsks(g, npc).rows.length > 0;
+    const goesOn = (): boolean => !!handing || (!over && openAsks(g, npc).rows.length > 0);
     /** What they ask, if they ask something and have not in this talk: said on after their other lines. */
     const asking = (): readonly string[] => {
       const q = openAsks(g, npc).question;
@@ -300,6 +301,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
           tell(asking());
         }, t('talk.putAway'), (e) => void list.keys(e)));
       }
+      if (over) return finish(false);
       const more = asking();
       if (more.length) return tell(more);
       const open = openAsks(g, npc);
@@ -318,7 +320,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       stranger = ''; // (whoever never says it is known by it from here on, as the journal has it)
       const at = open.leans ? rows.findIndex((r) => r.id === open.leans!.id && r.kind === 'reply') : -1;
       list.open(
-        rows.map((r) => ({ say: story(r.say), asked: r.asked, hold: r.hold, trembles: r.hold >= LEAN.last.other })),
+        rows.map((r) => ({ say: story(r.say), asked: r.asked, hold: r.hold, trembles: !r.shows && r.hold >= LEAN.last.other })),
         { rest: trades() < 0 ? rows.length - 1 : trades(), lean: at < 0 ? null : { at, after: open.leans!.after * 1000, back: LEAN.after * 1000 } },
       );
       draw();
@@ -331,6 +333,8 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       note = first && answeredEver(g);
       if (note) hands.pen?.();
       handing = got.page;
+      over = !!got.over;
+      if (over) return tell(got.lines);
       tell(handing ? got.lines : [...got.lines, ...asking()]);
     };
 

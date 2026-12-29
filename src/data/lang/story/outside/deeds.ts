@@ -18,6 +18,9 @@ export const DEEDS_LINES: ThreeTongues = {
     "I wiped the sign from the door of the telephone exchange.": "Ich wischte das Zeichen von der Tür der Telefonvermittlung.",
     "I wiped the sign from the door by the old churchyard.": "Ich wischte das Zeichen von der Tür beim alten Kirchhof.",
     "I wiped the sign from Frank Elwood's door.": "Ich wischte das Zeichen von Frank Elwoods Tür.",
+    "I had the surveyor by the arm, and I let go.": "Ich hatte den Landvermesser am Arm, und ich ließ los.",
+    "I left the surveyor sitting by the well.": "Ich ließ den Landvermesser am Brunnen sitzen.",
+    "I stood by the well and watched the surveyor go grey.": "Ich stand am Brunnen und sah zu, wie der Landvermesser grau wurde.",
   },
   fr: {
     "I said that it was nothing worth their worrying over.": "J'ai dit que ce n'était rien dont il fallût s'inquiéter.",
@@ -34,6 +37,9 @@ export const DEEDS_LINES: ThreeTongues = {
     "I wiped the sign from the door of the telephone exchange.": "J'ai effacé le signe sur la porte du central téléphonique.",
     "I wiped the sign from the door by the old churchyard.": "J'ai effacé le signe sur la porte près du vieux cimetière.",
     "I wiped the sign from Frank Elwood's door.": "J'ai effacé le signe sur la porte de Frank Elwood.",
+    "I had the surveyor by the arm, and I let go.": "Je tenais le géomètre par le bras, et j'ai lâché.",
+    "I left the surveyor sitting by the well.": "J'ai laissé le géomètre assis près du puits.",
+    "I stood by the well and watched the surveyor go grey.": "Debout près du puits, j'ai regardé le géomètre devenir gris.",
   },
   es: {
     "I said that it was nothing worth their worrying over.": "Dije que no era nada por lo que mereciera la pena preocuparse.",
@@ -50,5 +56,8 @@ export const DEEDS_LINES: ThreeTongues = {
     "I wiped the sign from the door of the telephone exchange.": "Borré el signo de la puerta de la central telefónica.",
     "I wiped the sign from the door by the old churchyard.": "Borré el signo de la puerta que hay junto al viejo cementerio.",
     "I wiped the sign from Frank Elwood's door.": "Borré el signo de la puerta de Frank Elwood.",
+    "I had the surveyor by the arm, and I let go.": "Tenía al agrimensor del brazo, y lo solté.",
+    "I left the surveyor sitting by the well.": "Dejé al agrimensor sentado junto al pozo.",
+    "I stood by the well and watched the surveyor go grey.": "De pie junto al pozo, vi cómo el agrimensor se volvía gris.",
   },
 };

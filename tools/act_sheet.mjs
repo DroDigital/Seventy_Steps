@@ -21,6 +21,7 @@
  *   --whole             each picture whole, not cut to what is in it: at 185 lines a view as in poi_studio, or the player's, is the game's own of 640 by 360, dot for dot
  *   --film <mp4>        a film of the first two views, 30 pictures a second (with --frames 0 no row)
  *   --talk <s>          somebody comes and speaks with them at that second, --for <s> long (8), a line of theirs every --lines <s> (2.6)
+ *   --voice <recording>  with --talk: they say that recording then (public/voice/npc-<who>-*.mp3; the light table hears it by ffmpeg), and move as they speak
  *   --me <out,left>     where that somebody stands, in metres from them in the place's own frame (2.1,0.25)
  *   --foe <s>           a foe is upon somebody close by, for four seconds
  *   --told <a,b>        what has happened (the keys of `told`)
@@ -44,7 +45,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -54,7 +55,7 @@ const text = { type: 'string' };
 const flag = { type: 'boolean', default: false };
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
-  options: { standing: text, from: text, to: text, frames: text, views: text, size: text, out: text, film: text, talk: text, for: text, lines: text, me: text, foe: text, told: text, file: text, measure: text, shape: flag, paths: flag, points: flag, parts: flag, whole: flag, old: flag, alone: flag, far: flag, pose: flag, quick: flag, fresh: flag },
+  options: { standing: text, from: text, to: text, frames: text, views: text, size: text, out: text, film: text, talk: text, for: text, lines: text, voice: text, me: text, foe: text, told: text, file: text, measure: text, shape: flag, paths: flag, points: flag, parts: flag, whole: flag, old: flag, alone: flag, far: flag, pose: flag, quick: flag, fresh: flag },
   args: process.argv.slice(2).map((a, i, all) => (/^-\d/.test(a) && /^--(me|views)$/.test(all[i - 1] ?? '') ? ` ${a}` : a)), // (a value that begins with a minus)
 });
 const [id] = positionals;
@@ -67,6 +68,14 @@ const list = (x) => (x ? x.split(',').map((s) => s.trim()).filter(Boolean) : [])
 const from = num(o.from, 2);
 const long = o.measure !== undefined;
 const frames = long ? 0 : num(o.frames, 16);
+/** A recording as bare samples, 16,000 a second, in a file beside the bundles. */
+function heard(path) {
+  const { stdout, status: failed } = spawnSync('ffmpeg', ['-v', 'error', '-i', path, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] });
+  if (failed !== 0) throw new Error(`cannot hear ${path}`);
+  const to = join(tmpdir(), `heard-${process.pid}.f32`);
+  writeFileSync(to, stdout);
+  return to;
+}
 const asked = {
   id, old: o.old, from, frames, base: join(ROOT, 'public'),
   to: long ? from + Number(o.measure) : num(o.to, from + 12),
@@ -78,6 +87,7 @@ const asked = {
   talk: num(o.talk, undefined), talkFor: num(o.for, 8), lines: num(o.lines, 2.6), foe: num(o.foe, undefined),
   me: o.me ? list(o.me).map(Number) : undefined,
   told: list(o.told),
+  voice: o.voice ? heard(resolve(o.voice)) : undefined,
   shape: o.shape, paths: o.paths, points: o.points, parts: o.parts, whole: o.whole, far: o.far, company: !o.alone, pose: o.pose ? 1 : null, measure: !o.quick,
 };
 if (o.file && !existsSync(o.file)) throw new Error(`no file ${o.file}`);

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import type { Entity } from '../../src/core/ecs';
 import { yawOf, type V3 } from '../../src/core/geom';
+import { loudCurve, voicedCurve } from '../../src/core/pace';
 import { ACTS, type ActKind } from '../../src/data/npcActs';
 import { waiting, regionOfWaiting } from '../../src/data/placeFolk';
 import type { Standing } from '../../src/data/placePeople/types';
@@ -86,6 +87,7 @@ export interface StageOptions {
   standing: number;
   talk?: number; // the second somebody comes and speaks with them...
   talkFor: number; // ...for so long
+  voice?: Float32Array; // what they say then, 16,000 samples a second
   lines: number; // seconds from one line of theirs to the next
   from?: readonly [out: number, left: number]; // where that somebody stands, in the place's own frame from where they stand (for the fifteen: before them)
   foe?: number; // the second a foe is upon somebody close by, for four seconds
@@ -210,6 +212,7 @@ export async function setStage(kept: Places, o: StageOptions): Promise<Stage> {
       if (speaks && t >= o.talk! + spokenOf * o.lines) {
         spokenOf++;
         g.events.emit('Said', { speaker: `npc:${o.id}`, text: '' });
+        if (o.voice && spokenOf === 1) g.events.emit('Speaking', { speaker: `npc:${o.id}`, text: '', rate: 1, seconds: o.voice.length / 16000, curve: voicedCurve(o.voice, 16000), loud: loudCurve(o.voice, 16000) });
       }
       if (o.foe !== undefined && !foe && t >= o.foe) {
         foe = g.ecs.spawn();

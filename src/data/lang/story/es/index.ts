@@ -1,6 +1,7 @@
 /** The story in Spanish (data/lang/story/index.ts): a table for every domain. */
 
 import type { StoryBook } from '..';
+import { MORE_FATES_LINES } from '../fatesMore';
 import { OUTSIDE_LINES } from '../outside';
 import { mergeStoryTables } from '../table';
 import { TALKS } from '../talks';
@@ -43,7 +44,7 @@ export const ES_STORY: StoryBook = {
   people: { ...ES_PEOPLE, ...ES_PEOPLESHUTINS },
   rumors: ES_RUMORS,
   overheard: ES_OVERHEARD,
-  fates: ES_FATES,
+  fates: { ...ES_FATES, ...tableIn(MORE_FATES_LINES, 'es') },
   quests: { ...ES_QUESTS, ...ES_QUESTSSHUTINS },
   errands: ES_ERRANDS,
   documents: { ...ES_DOCUMENTS, ...ES_DOCUMENTSMORE },

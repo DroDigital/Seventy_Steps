@@ -17,6 +17,7 @@ import { WEAPONS } from '../data/weapons';
 import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
 import { COURT_SIGN, courtOpen, ended } from '../systems/endings';
+import { roadLead } from '../systems/roadLead';
 import { courtEndings, noWayYet } from '../systems/roads';
 import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
@@ -185,12 +186,14 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     return place;
   };
 
-  /** What the Court's own sign says of the ways out: while Azathoth is awake, that nothing is ready for afterwards (if nothing is); then which of the Court's two can be had, or that neither is had for the asking. */
+  /** What the Court's own sign says of the ways out: while Azathoth is awake, that nothing is ready for afterwards (if nothing is); then which of the Court's two can be had, and how; or that the key does not turn yet, and what comes first of what is wanting, unless the foot of the page says that already. */
   const courtLine = (): string | null => {
     if (g.overworld?.sign !== COURT_SIGN || ended(g)) return null;
     if (!courtOpen(g)) return noWayYet(g) ? t('sign.courtBefore') : null;
     const open = courtEndings(g, COURT_SIGN);
-    return open.length ? open.map((id) => t(id === 'herald' ? 'road.whole.herald' : 'road.whole.seal')).join(' ') : t('sign.courtLine');
+    if (open.length) return open.map((id) => t(id === 'herald' ? 'sign.courtHerald' : 'sign.courtSeal')).join(' ');
+    const first = roadLead(g).text;
+    return first === currentLead(g)?.text ? t('sign.courtNone') : `${t('sign.courtNone')} ${first}`;
   };
 
   function build(panel: HTMLElement): void {

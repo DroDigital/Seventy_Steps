@@ -47,8 +47,10 @@ export const CARE_WALK = {
   // Stuck
   gain: 0.3, // metres in a second that are getting on
   stuck: 1.6, // seconds without, after which they are set down farther on, if nobody can see it
+  picture: 1.25, // radians to either side of the way the camera looks beyond which nothing is in the picture, however wide it is
   setDown: 2.6, // metres from him at the least that they are set down
   // Halts
+  away: 6, // metres from where one who stays said he would be, beyond which he goes there by himself, out of sight
   reach: 4, // metres from a halt at which they have come to it...
   with: 12, // ...with him no farther from them than this
   sits: 4, // seconds they sit there at the least

@@ -8,6 +8,7 @@
 import { BOSS_MUSIC, bossTrackOf, type BossTrackId } from '../../data/bossMusic';
 import { engagedFights } from '../../systems/bossFight';
 import type { Game } from '../../systems/components';
+import { parted } from '../../systems/endings';
 import type { Scored } from './bossPlan';
 
 export interface BossScene {
@@ -22,7 +23,7 @@ export function bossScene(g: Game): BossScene {
   if (me) {
     for (const [id, f] of g.ecs.c.fight) {
       const track = bossTrackOf(f.id);
-      if (!track || f.engaged || f.script.unseen || g.ecs.c.dead.has(id) || (g.ecs.c.health.get(id)?.hp ?? 0) <= 0) continue;
+      if (!track || f.engaged || f.script.unseen || parted(g, f.id) || g.ecs.c.dead.has(id) || (g.ecs.c.health.get(id)?.hp ?? 0) <= 0) continue;
       const past = Math.hypot(f.arena.x - me.x, f.arena.z - me.z) - f.arena.radius;
       if (past < nearest) [warm, nearest] = [track, past];
     }

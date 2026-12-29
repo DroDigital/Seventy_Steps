@@ -12,7 +12,8 @@ import { careOf } from '../data/careFolk';
 import { CARE_IDS, type CareId, type LostHow } from '../data/careFolk/types';
 import { DEEDS, gaveDeed, lostDeed } from '../data/deeds';
 import { careKey, gaveKey, keptKey, lostKey, truceKey } from '../data/outsideKeys';
-import { careAsked, careOpen, careOver } from './careKept';
+import type { CareFate } from '../data/epilogues';
+import { careAsked, careOpen, careOver, isGiven, isKept } from './careKept';
 import type { Game } from './components';
 import { deed, isDone, isTurned, remeasure, standBy } from './outsideness';
 import { careEnded, cared } from './quests';
@@ -58,6 +59,14 @@ export function closeCare(g: Game, id: CareId, end: 'kept' | 'lost' | 'gave', ho
   }
   careEnded(g, id);
   return true;
+}
+
+/** How it ended with whoever the last card has a line for (data/epilogues.ts): with themselves, or with whoever they had sent one after. Null: nobody was ever asked for. */
+export function careFate(g: Game, who: string): CareFate | null {
+  const id = CARE_IDS.find((k) => careOf(k)?.who === who && careOver(g, k)) ?? CARE_IDS.find((k) => careOf(k)?.sender === who && careOver(g, k));
+  if (!id) return null;
+  if (isKept(g, id)) return 'kept';
+  return untold(g, id) ? (isGiven(g, id) ? 'gave' : 'lost') : 'told';
 }
 
 // --- the second shadow ------------------------------------------------------------------------------------------------------------------------

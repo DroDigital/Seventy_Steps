@@ -7,7 +7,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, story, t } from '../src/core/i18n';
 import { ASKS, asksOf } from '../src/data/asks';
-import { DEEDS, isChalk } from '../src/data/deeds';
+import { CARES, careOf } from '../src/data/careFolk';
+import { CARE_IDS } from '../src/data/careFolk/types';
+import { careOfDeed, DEEDS, isChalk, lostDeed } from '../src/data/deeds';
 import { ENDING_IDS, type EndingId } from '../src/data/endings';
 import { LANGS } from '../src/data/lang';
 import { CLAIM, deedKey, GUIDE_YIELDED, HE_SPOKE, KEY_TRIED, replyKey, stepTaken, turnedKey, turningKey } from '../src/data/outsideKeys';
@@ -25,7 +27,7 @@ import { createDeveloperCommands } from '../src/systems/developerCommands';
 import { COURT_SIGN, endGame } from '../src/systems/endings';
 import { createWorldGame } from '../src/systems/game';
 import { currentLead, mainLead } from '../src/systems/lead';
-import { deed, openHand, remeasure, standBy, takeStep, turn, undoStep } from '../src/systems/outsideness';
+import { deed, isTurned, openHand, remeasure, standBy, takeStep, turn, undoStep } from '../src/systems/outsideness';
 import { isDone, isRoad, questSystem, startQuest, stageOf, track } from '../src/systems/quests';
 import { roadLead, roadWants, type Want } from '../src/systems/roadLead';
 import {
@@ -34,6 +36,7 @@ import {
 } from '../src/systems/roads';
 import { waysOut, type Line } from '../src/systems/roadWords';
 import { parseSave, snapshot } from '../src/systems/save';
+import { aloudNow, sayAloud } from '../src/systems/sayAloud';
 import { goTo, record } from './worldHelpers';
 
 /** Half a second of the journal's own clock. */
@@ -240,7 +243,7 @@ describe('a voice', () => {
 /** What nobody can put right yet, because those who take it back are not built or not written: this list may only grow shorter. */
 const NO_WAY_BACK: readonly string[] = [
   // whose words are not written yet, or have no row for it
-  'rest_zadok', 'cold_doctor', 'amulet_kept', 'kept_leaf', 'candle_kept', 'himself_again',
+  'cold_doctor', 'amulet_kept', 'kept_leaf', 'candle_kept', 'himself_again',
   // with those who wait at the places
   'her_mail', 'red_for_ward', 'salt_wine', 'chant_learned', 'plates_given', 'on_his_step',
   // the tall man's errand with the instrument: there is no window-sill in Pickman Street yet, and nothing on it (docs/OUTSIDENESS.md 3.3)
@@ -255,7 +258,14 @@ describe('everybody can be won back', () => {
     ]));
     // (courtesies, stones and a word that hurt nobody are walked off in the night, and the names are given back at the throne)
     const hurts = Object.entries(DEEDS).filter(([id, d]) => d.about || id === 'instrument').map(([id]) => id);
-    const missing = hurts.filter((id) => !back.has(id)).sort();
+    // (nobody can be lost out of the investigator's care, or given up, before there is a quest in which he has them: data/careFolk/. Whoever adds one adds their way back)
+    const never = (id: string): boolean => !!careOfDeed(id) && !careOf(careOfDeed(id)!.id);
+    // (and what was done to somebody who is nowhere any more is said aloud where they stood: systems/sayAloud.ts)
+    const aloud = (id: string): boolean => {
+      const g = createWorldGame();
+      return deed(g, id) && aloudNow(g).some((x) => x.deed === id && sayAloud(g, x)) && isTurned(g, id);
+    };
+    const missing = hurts.filter((id) => !back.has(id) && !never(id) && !aloud(id)).sort();
     expect(missing.filter((id) => !NO_WAY_BACK.includes(id)), 'a deed nobody could put right').toEqual([]);
     expect([...NO_WAY_BACK].sort().filter((id) => !missing.includes(id)), 'it can be put right now: strike it from the list').toEqual([]);
   });
@@ -495,7 +505,12 @@ function doIt(g: Game, w: Want, road: EndingId): void {
     expect(ninthKnown(g), 'Carter gives the last turn').toBe(true);
   }
   else if (w.how === 'key') tell(g, turningKey(w.who!));
-  else if (w.how === 'right') turn(g, w.deed!);
+  else if (w.how === 'undo') undoStep(g);
+  else if (w.how === 'right') { // (whoever is told it stands by him again, where their words say so)
+    const stood = asksOf(w.who!)?.inquiries.some((q) => q.turn === w.deed && q.stood && stands(g, q, w.who!));
+    turn(g, w.deed!);
+    if (stood) standBy(g, w.who!);
+  }
   else if (w.how === 'answer' || (w.how === 'ask' && !w.quest)) {
     const q = openQuestion(g, w.who!)!;
     const best = q.replies.filter((r) => !r.leads || r.leads === road).sort((a, b) => Number(!!b.stood || !!b.token) - Number(!!a.stood || !!a.token)).find((r) => stands(g, r, w.who!))!;
@@ -547,6 +562,23 @@ describe('each road can be walked, doing only what is named', () => {
     const named = walkRoad(g, 'silver_key');
     expect(named.at(-1)).toBe('ninth:carter');
   });
+
+  it('with all seven lost who could be, and nobody told of it: to wake and to go through, whatever he has signed', () => { // (docs/IN_YOUR_CARE.md 3.1, 6.6)
+    for (const n of [0, 1, 2] as const) {
+      for (const id of ['seal', 'silver_key'] as const) {
+        const g = createWorldGame();
+        main(g);
+        tell(g, CLAIM);
+        for (const who of CARE_IDS) expect(deed(g, lostDeed(who)), who).toBe(true);
+        if (n > 0) takeStep(g, 1);
+        if (n > 1) takeStep(g, 2);
+        if (id === 'silver_key') tell(g, ...ROW_WANTING.filter((x) => x !== NINTH.from && !CARE_IDS.some((c) => c === x)).slice(0, 5).map(turningKey)); // (as above: whoever has no row for it yet has told theirs)
+        const named = walkRoad(g, id);
+        for (const who of [...CARE_IDS, ...CARES.flatMap((c) => c.sender ?? [])]) expect(named.filter((x) => x.endsWith(`:${who}`)), `${who} is wanted by nobody`).toEqual([]);
+        expect(standing(g).filter((x) => (CARE_IDS as readonly string[]).includes(x))).toEqual([]);
+      }
+    }
+  }, 120000);
 
   it('whom the lead has named it stays with, while they are wanted, however one walks about', () => {
     const g = createWorldGame();

@@ -40,8 +40,8 @@ export const ZADOK: Asks = {
 
   questions: [
     {
-      id: 'rest', again: true, when: [at('zadok', 'done')],
-      asks: ["[whispers] Don't turn round. They SEEN us talkin'. I ain't shet my eyes since. [pause] I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?"],
+      id: 'rest', again: true, untold: STATION, when: [at('zadok', 'done')],
+      asks: ["[whispers] Don't turn round. They SEEN us talkin'. It's when he's asleep they come for a man, and I ain't shet my eyes since. [pause] I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?"],
       leave: 'I will come back.',
       replies: [
         { id: 'watch', say: 'Not tonight. Sleep. I will watch.', cares: 'zadok', then: WATCH },
@@ -55,12 +55,12 @@ export const ZADOK: Asks = {
       ],
     },
     {
-      id: 'another', just: false, told: STATION, untold: replyKey(ID, 'rest', 'watch'), when: [at('zadok', 'done')], // (the night after that)
+      id: 'another', just: false, told: STATION, when: [at('zadok', 'done')], // (the night after that)
       asks: ["[gruffly] That was one night. I'm obliged to ye. [low] There's another one comin'."],
       leave: 'I will come back.',
       replies: [
         { id: 'watch', say: 'Then sleep. I will watch.', cares: 'zadok', then: WATCH },
-        { id: 'a_dose', say: 'I have another dose for you.', has: 'laudanum', asking: true, then: ["[after a moment] No. Ye'll want it yourself. [low] It ain't a drink I'm short of."] },
+        { id: 'a_dose', say: 'I have another dose for you.', has: 'laudanum', then: ["[after a moment] No. Ye'll want it yourself. [low] It ain't a drink I'm short of."] },
       ],
     },
   ],

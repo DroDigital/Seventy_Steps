@@ -9,7 +9,7 @@
 import type { QuestDef } from './quests';
 
 /** The surveyor's: whoever waits at a place has theirs among what is theirs as well (data/placePeople/types.ts `tale`), and it is this one. */
-const ONE_MORE_READING: QuestDef = {
+export const ONE_MORE_READING: QuestDef = {
   title: 'One More Reading',
   stages: [
     { goal: { kind: 'talk', npc: 'surveyor' }, note: 'There is somebody down by the well on the blasted heath, with a brass instrument on three legs. Ammi Pierce says that he is a civil man, and has just the one more figure to take. Ammi called to him, and did not go down.' },

@@ -23,11 +23,18 @@ import { unseen } from './placeFolk';
 import { hostId } from './seats';
 
 export interface Stand extends XZ {
-  yaw: number;
+  readonly yaw: number;
 }
 
 /** A spot of somebody's way in the world (data/careFolk/types.ts `CareSpot`), and which way one looks there; a room by its own name, or by `dungeon/room` where two have it. */
 export function spotAt(spot: CareSpot): Stand | undefined {
+  if (!spots.has(spot)) spots.set(spot, find(spot));
+  return spots.get(spot);
+}
+
+const spots = new WeakMap<CareSpot, Stand | undefined>(); // (the world is laid once: it is asked at every step)
+
+function find(spot: CareSpot): Stand | undefined {
   if ('poi' in spot) return placeSpot(spot.poi, spot.spot);
   if ('sign' in spot) {
     const s = worldLayout().signs.find((x) => x.id === spot.sign);
@@ -298,6 +305,13 @@ function pressing(g: Game, w: Gait, care: CareState, me: V3, at: V3): void {
   w.pressed = 0;
 }
 
+/** Whether nobody can see what happens to a body at `at`: it is behind something, too far off, or not in the picture at all (which is the same one for two at one screen). */
+export function nobodySees(g: Game, at: XZ): boolean {
+  const cam = g.camera;
+  const off = Math.abs(wrapAngle(yawOf(at.x - cam.pos.x, at.z - cam.pos.z) - cam.yaw));
+  return (off > CARE_WALK.picture && distXZ(at, cam.pos) > 1) || unseen(g, { x: at.x, y: g.world.ground(at.x, at.z), z: at.z }, 1.8);
+}
+
 /** Whether they get on; and where they do not, they are set down on his path behind him, if nobody can see them go or come. */
 function gettingOn(g: Game, w: Gait, care: CareState, me: V3, tr: { pos: V3; yaw: number }, dt: number): void {
   w.since += dt;
@@ -309,11 +323,11 @@ function gettingOn(g: Game, w: Gait, care: CareState, me: V3, tr: { pos: V3; yaw
     return;
   }
   w.stuck += 1;
-  if (w.stuck < CARE_WALK.stuck || !unseen(g, tr.pos, 1.8)) return;
+  if (w.stuck < CARE_WALK.stuck || !nobodySees(g, tr.pos)) return;
   for (let i = w.trail.length - 1; i >= 0; i--) {
     const p = w.trail[i];
     if (distXZ(p, me) < CARE_WALK.setDown || distXZ(p, me) >= distXZ(tr.pos, me)) continue;
-    if (narrow(g, p, w.way) || !unseen(g, p, 1.8)) continue;
+    if (narrow(g, p, w.way) || !nobodySees(g, p)) continue;
     w.trail.splice(0, i + 1);
     setCare(g, care.e, { x: p.x, z: p.z, yaw: yawOf(me.x - p.x, me.z - p.z) });
     return;

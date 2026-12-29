@@ -16,6 +16,7 @@ import { distXZ, type XZ } from '../core/geom';
 import { PEACE, SIM } from '../data/tuning';
 import { moveDef } from './actions';
 import type { Game } from './components';
+import { quelled } from './endings';
 import { allWakes } from './fogGates';
 import { createBuffer } from './inputBuffer';
 
@@ -46,10 +47,9 @@ export function registerPeace(g: Game): void {
 
 /** Whether `p` stands within the ring of a horror that sleeps: not slain, not woken. It wakes there by what it sees and hears, and nothing it keeps can while the investigator is out of reach. */
 function inSleepersRing(g: Game, p: XZ): boolean {
-  const ow = g.overworld;
-  if (!ow) return false;
+  if (!g.overworld) return false;
   const awake = (bosses: string[]): boolean => [...g.ecs.c.fight.values()].some((f) => f.engaged && bosses.includes(f.id));
-  return allWakes().some((w) => distXZ(w, p) <= w.radius && !w.spawns.every((s) => ow.slain.has(s)) && !awake(w.bosses));
+  return allWakes().some((w) => distXZ(w, p) <= w.radius && !w.spawns.every((s) => quelled(g, s)) && !awake(w.bosses));
 }
 
 /** One step: they rise from it on a first move or press; it ends on a blow of their own, or `PEACE.after` seconds after they have risen. Before the foes' turn. */

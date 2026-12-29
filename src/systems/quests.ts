@@ -20,7 +20,7 @@ import type { CareId } from '../data/careFolk/types';
 import { QUESTS, type Goal, type QuestDef, type QuestStage } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { openQuestion } from './answers';
-import { careAsked, careOver, isGiven, isGone, isKept, isLost } from './careKept';
+import { careAsked, careOver, isAway, isGiven, isGone, isKept, isLost } from './careKept';
 import type { Game } from './components';
 import { DEMO } from './demo';
 import { huntCount } from './hunts';
@@ -217,6 +217,15 @@ function* openGoals(g: Game): Generator<[string, Goal]> {
   }
 }
 
+/**
+ * Whether the open stage waits for somebody who is not there to be waited for any more (2026-12-29; docs/IN_YOUR_CARE.md 6.3): lost out of the
+ * investigator's care, or given up. No quest hangs on them: the stage is passed over, without what it would have given. Of the quests there are only
+ * those of Nathaniel Peaslee (`low_ceilings`, `archives`) name one of the seven, and his care begins when both are done; so this is for a journal
+ * that comes to it by another way, and for the quests still to come.
+ */
+const gone = (g: Game, goal: Goal): boolean =>
+  ((goal.kind === 'talk' || goal.kind === 'give') && isAway(g, goal.npc)) || (goal.kind === 'answer' && isGone(g, goal.npc));
+
 /** The one whose word, or whose question, the stage after the open one of `id` waits for. */
 function nextWith(g: Game, id: string): { npc: string; asks: boolean } | null {
   const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
@@ -318,7 +327,8 @@ export function questSystem(g: Game): void {
     if (goal.kind === 'visit') visitSystem(g, id, goal);
     const next = nextWith(g, id);
     const waits = !!speaker && !!next?.asks && next.npc === speaker; // (they have only now asked for what is in one's pocket: what comes of it is the next word with them, and is not put as a question before it was handed over)
-    if (!waits && met(g, id, goal)) advance(g, id);
+    if (gone(g, goal)) advance(g, id, stageOf(g, id) + 1, earned(QUESTS[id], stageOf(g, id)));
+    else if (!waits && met(g, id, goal)) advance(g, id);
     if (QUESTS[id].lenient) settle(g, id);
   }
   for (const [id, q] of Object.entries(QUESTS)) {

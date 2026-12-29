@@ -5,12 +5,14 @@
 //  - the endings: each of the three is offered where the lead says it is.
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS } from '../src/data/dungeons';
-import { KEY_REACH, courtPlaces } from '../src/data/finale';
+import { KEY_REACH, KEY_TRIAL, courtPlaces } from '../src/data/finale';
+import { stepTaken } from '../src/data/outsideKeys';
 import { ENDING_IDS } from '../src/data/endings';
 import { NPCS } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_INS } from '../src/data/shutIns';
 import { SEALS } from '../src/data/tuning';
+import { answer, openAsks, repliesOf } from '../src/systems/answers';
 import { gatePlace } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { COURT_SIGN, endGame, ended } from '../src/systems/endings';
@@ -19,13 +21,14 @@ import { createWorldGame } from '../src/systems/game';
 import { goalPlace, mainLead } from '../src/systems/lead';
 import { wayTo } from '../src/systems/leadWay';
 import { talk, topicOf } from '../src/systems/npcs';
+import { remeasure } from '../src/systems/outsideness';
 import { isDone, stageOf, UNSTARTED } from '../src/systems/quests';
 import { courtEndings, openEndings } from '../src/systems/roads';
 import { bossAwake, SEAL_REGIONS, sealsBroken } from '../src/systems/sealCount';
 import { briefLine } from '../src/ui/questBrief';
 import { worldLayout } from '../src/world/placements';
 import { bossGame, engage } from './bossHelpers';
-import { place, press, steps } from './helpers';
+import { place, steps } from './helpers';
 import { goTo, record, run } from './worldHelpers';
 
 const RILEY = "Officer Riley's Report";
@@ -257,7 +260,7 @@ describe('the endings are told where they are chosen', () => {
     expect(briefLine({ kind: 'ending' })).toBe(`There is a way out at ${court.name}`); // (2026-12-28: only where one is ready, so nothing is promised that is not to be had)
   });
 
-  it("'Umr at-Tawil says it yields, once, where the offer is not yet a prompt", () => {
+  it("'Umr at-Tawil says that he yields, once; where there is a world to go on in he can be heard, and how is said with it (2026-12-29: the two steps to the Gate are a talk now, tests/guide.test.ts)", () => {
     const b = bossGame('umr_at_tawil', undefined, 5);
     const { g, boss } = b;
     engage(b);
@@ -267,36 +270,84 @@ describe('the endings are told where they are chosen', () => {
     steps(g, 3);
     steps(g, 60);
     expect(said.filter((n) => /YIELDS/.test(n.text))).toHaveLength(1);
-    expect(said.find((n) => /YIELDS/.test(n.text))!.text).toContain('{interact}');
     const at = g.ecs.c.transform.get(boss)!.pos;
-    place(g, g.player.id, at.x, at.z + 20, Math.PI);
-    expect(fightAction(g)).toBeNull(); // too far to hear the offer: the notice said it
     place(g, g.player.id, at.x, at.z + 4, Math.PI);
-    const endings = record(g, 'Ending');
-    expect(fightAction(g)?.label).toBe('follow the Guide');
-    steps(g, 1, press('interact'));
-    expect(endings).toEqual([]);
-    const f = g.ecs.c.fight.get(boss)!;
-    expect(f.sig.gate).toBe(1);
-    place(g, g.player.id, f.sig.gx!, f.sig.gz!, Math.PI);
-    expect(fightAction(g)?.label).toBe('step through the Gate');
-    steps(g, 1, press('interact'));
-    expect(endings).toEqual([{ id: 'silver_key' }]);
+    expect(fightAction(g), 'the arena has no Gate').toBeNull();
   });
 
-  it('the silver key and the tall man end the dream, and the rise before the stone does not take the key', () => {
+  it('the key ends nothing while a way out is not ready, and says what is wanting, one thing of it: the hand first, then the words, then the voices (2026-12-28; docs/OUTSIDENESS.md 9.5: until then it ended the dream for whoever closed a hand on it)', () => {
     const g = createWorldGame();
     g.overworld!.slain.add('boss:azathoth');
     const sign = worldLayout().signs.find((s) => s.id === COURT_SIGN)!;
     const at = courtPlaces(sign);
     expect(Math.hypot(sign.rest.x - at.key.x, sign.rest.z - at.key.z)).toBeGreaterThan(KEY_REACH);
     place(g, g.player.id, sign.rest.x, sign.rest.z, 0);
-    expect(fightAction(g)?.label ?? '').not.toBe('close your hand on the key');
+    expect(fightAction(g)?.label ?? '', 'the rise before the stone does not take the key').not.toMatch(/key/);
     place(g, g.player.id, at.key.x, at.key.z, 0);
     const endings = record(g, 'Ending');
-    expect(fightAction(g)?.label).toBe('close your hand on the key');
+    const said = record(g, 'Notice');
+    const talks = record(g, 'Talked');
+    const tried = record(g, 'KeyTried');
+    const attempt = (): string => {
+      steps(g, Math.ceil(KEY_TRIAL.over * 60) + 2); // while it turns there is nothing to press
+      said.length = 0;
+      const a = fightAction(g);
+      expect(a?.label).toBe('try the key');
+      a!.run();
+      expect(fightAction(g)?.label ?? '', 'not twice in one turn').not.toMatch(/key/);
+      return said.map((n) => n.text).join('|');
+    };
+    expect(attempt()).toBe('There are words for this, and I do not have them.');
+    g.overworld!.quests.set('curwen', QUESTS.curwen!.stages.length); // Dr. Willett has been told, and has given them
+    expect(attempt()).toBe('I know the words. There is nobody yet who would hear me.');
+    READY[1](g);
+    g.overworld!.told.add(stepTaken(1));
+    remeasure(g);
+    expect(attempt()).toBe('It will not turn in this hand.');
+    expect(tried).toHaveLength(3);
+    expect(talks, 'and nobody has begun to talk').toEqual([]);
+    expect(endings).toEqual([]);
+    expect(g.overworld!.ending).toBeNull();
+  });
+
+  it('with everything ready the key asks, and only its one held answer ends the dream, as it always ended', () => {
+    const g = createWorldGame();
+    g.overworld!.slain.add('boss:azathoth');
+    const at = courtPlaces(worldLayout().signs.find((s) => s.id === COURT_SIGN)!);
+    READY[1](g);
+    place(g, g.player.id, at.key.x, at.key.z, 0);
+    const endings = record(g, 'Ending');
+    const talks = record(g, 'Talked');
+    expect(fightAction(g)?.label).toBe('reach for the silver key');
     fightAction(g)!.run();
+    expect(endings, 'to reach for it is not to have chosen').toEqual([]);
+    expect(talks).toEqual([{ npc: 'silver_key', name: 'The Silver Key', title: '', lines: [] }]);
+    const { question } = openAsks(g, 'silver_key');
+    expect(question?.leave).toBe('Not yet.');
+    expect(repliesOf(g, 'silver_key', question!).map((r) => r.id)).toEqual(['words']);
+    const row = openAsks(g, 'silver_key').rows.find((r) => r.kind === 'reply')!;
+    expect([row.say, row.hold, row.shows]).toEqual(['Close my hand on it, and say the words.', 3, 'voices']);
+    answer(g, 'silver_key', row);
     expect(endings).toEqual([{ id: 'seal' }]);
+    expect(g.overworld!.ending).toBe('seal');
+    steps(g, 100);
+    expect(fightAction(g)?.label ?? '', 'and nothing is asked again').not.toMatch(/key/);
+  });
+
+  it('a voice lost between the asking and the answer takes the answer away', () => {
+    const g = createWorldGame();
+    g.overworld!.slain.add('boss:azathoth');
+    READY[1](g);
+    const row = openAsks(g, 'silver_key').rows.find((r) => r.kind === 'reply')!;
+    const endings = record(g, 'Ending');
+    g.overworld!.told.add(stepTaken(1));
+    remeasure(g);
+    expect(openAsks(g, 'silver_key').rows.some((r) => r.kind === 'reply')).toBe(false);
+    answer(g, 'silver_key', row);
+    expect(endings).toEqual([]);
+  });
+
+  it('the tall man at the throne still ends the dream for whoever goes with him (until his own work: docs/OUTSIDENESS.md 9.5, the order of building)', () => {
     const g2 = createWorldGame();
     g2.overworld!.slain.add('boss:azathoth');
     const man = courtPlaces(worldLayout().signs.find((s) => s.id === COURT_SIGN)!).man;

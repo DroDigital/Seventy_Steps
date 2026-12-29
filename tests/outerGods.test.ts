@@ -6,6 +6,7 @@ import { AZATHOTH, BOSS, SHUB, YOG } from '../src/data/tuning';
 import { strike } from '../src/systems/combat';
 import { bodyOf } from '../src/systems/creatures';
 import { fightAction } from '../src/systems/fightActions';
+import { targetsOf } from '../src/systems/targets';
 import { createWorldGame } from '../src/systems/game';
 import { givenShare } from '../src/systems/measure';
 import { setSanity } from '../src/systems/sanity';
@@ -184,7 +185,7 @@ describe('the outer gods (spec §3E)', () => {
     expect(AZATHOTH.heed.shot * 32).toBeGreaterThan(1); // one shot is an answer, whole
   });
 
-  it("'Umr at-Tawil yields in its last phase and offers passage through the Gate", () => {
+  it("'Umr at-Tawil yields in his last phase and strikes no more; in the arena, where nobody goes on anywhere, he can only be struck down (2026-12-29: the Gate opens in the world alone, in answer to the nine turnings: tests/guide.test.ts)", () => {
     const b = bossGame('umr_at_tawil', undefined, 5);
     const { g, boss } = b;
     engage(b);
@@ -192,36 +193,22 @@ describe('the outer gods (spec §3E)', () => {
     steps(g, 2);
     expect(g.ecs.c.brain.get(boss)!.cooldown).toBe(Infinity);
     place(g, g.player.id, g.ecs.c.transform.get(boss)!.pos.x, g.ecs.c.transform.get(boss)!.pos.z + 4, Math.PI);
-    const endings = record(g, 'Ending');
-    expect(fightAction(g)?.label).toBe('follow the Guide');
-    steps(g, 1, press('interact'));
-    expect(endings).toEqual([]);
-    expect(b.fight.sig.gate).toBe(1);
-    place(g, g.player.id, b.fight.sig.gx!, b.fight.sig.gz!, Math.PI);
-    expect(fightAction(g)?.label).toBe('step through the Gate');
-    steps(g, 1, press('interact'));
-    expect(endings).toEqual([{ id: 'silver_key' }]);
+    expect(fightAction(g)).toBeNull();
+    expect(targetsOf(g, g.player.id)).toContain(boss);
   });
 
-  it("after the passage through the Gate the Guide takes no more part: its fight and fog are let go of, and the investigator is not held in its ring (round 55)", () => {
+  it('once he has yielded in the world he takes no more part: his fight and its fog are let go of, and the investigator is not held in his ring (round 55; 2026-12-29: by his yielding, and no longer by the ending)', () => {
     const b = bossGame('umr_at_tawil', undefined, 5);
     const { g, boss, fight } = b;
-    g.overworld = createWorldGame().overworld; // (the ending is the world's: the arena has none)
+    g.overworld = createWorldGame().overworld; // (it is the world's: the arena has none)
     engage(b);
-    g.ecs.c.health.get(boss)!.hp *= 0.2;
-    steps(g, 2);
     const me = (): { x: number; z: number } => g.ecs.c.transform.get(g.player.id)!.pos; // (place() sets a new position: read it afresh)
     const outside = (): void => place(g, g.player.id, fight.arena.x, fight.arena.z + fight.arena.radius + 2, Math.PI);
     outside();
     steps(g, 1);
     expect(distXZ(me(), fight.arena)).toBeLessThanOrEqual(fight.arena.radius); // while it is engaged, the fog sets them back at the rim
-    const at = g.ecs.c.transform.get(boss)!.pos;
-    place(g, g.player.id, at.x, at.z + 4, Math.PI);
-    steps(g, 1, press('interact'));
-    expect(g.overworld!.ending).toBeNull();
-    place(g, g.player.id, fight.sig.gx!, fight.sig.gz!, Math.PI);
-    steps(g, 1, press('interact'));
-    expect(g.overworld!.ending).toBe('silver_key');
+    g.ecs.c.health.get(boss)!.hp *= 0.2;
+    steps(g, 2);
     const health = g.ecs.c.health.get(g.player.id)!.hp;
     steps(g, 2);
     expect(fight.engaged).toBe(false);

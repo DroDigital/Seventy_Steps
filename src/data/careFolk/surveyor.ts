@@ -28,10 +28,10 @@ export const SURVEYOR_CARE: Care = {
   quest: 'one_more_reading',
   mode: 'follows',
   halts: [
-    { id: 'tripod', at: yard(-4.6, -3.6), rise: yard(-7.6, -0.6), lead: 'lead_wall' },
+    { id: 'tripod', at: yard(-5.2, -4.4), rise: yard(-7.8, -0.8), lead: 'lead_wall' },
     { id: 'gap', at: yard(-6.8, 10.4), rise: yard(-8, 9), lead: 'lead_lamp' }, // (between the first wall and the first of the trees)
   ],
-  end: yard(28.2, 28), // before Ammi's step, in the light of his lamp
+  end: yard(32.5, 24), // before Ammi's step, in the light of his lamp
   trouble: { steps: 3, signs: ['hem', 'waist', 'collar'], minute: { half: 'half', late: 'late' }, hand: 'arm', eases: 4 },
   calls: { says: 'calls', sound: 'whistle_teeth' },
   lost: {
@@ -45,7 +45,7 @@ export const SURVEYOR_CARE: Care = {
         then: ['[after a while] He come to see if I was all right.', "[quietly] Give it here. It's damp. I'll hang it by the stove."],
       },
       kind: { say: 'It was very quick. He never knew.', then: ['[slowly] Quick. [pause] Well. It was a year, with Nahum.'] },
-      late: { say: 'It was not quick. I told you that it was.', then: ["[quietly] I know it. I've SEEN it. [pause] It was kindly meant."] },
+      late: { say: 'It was not quick. I told you that it was.', then: ["[quietly] I know it. I've SEEN it."] },
     },
   },
   stages: { 3: 'upright', 4: 'level', 5: 'which_side' },
@@ -54,10 +54,9 @@ export const SURVEYOR_CARE: Care = {
 
   says: { // (what goes by the name of a change of the event Care, systems/gameEvents.ts, is said at it: halt, waits, comes, behind, calls, wakes, fell, kept)
     // company
-    way: ["[chattily] It's one in forty, just here. One wouldn't think it, to walk it."],
-    way_wall: ["[chattily] All this goes under, you know. There'll be a good deal of sky in it. [pause] I don't believe that I shall drink it."],
+    way: ["[surprised] It's got dark. [pause] I thought that it was the lens."],
+    way_wall: ["[chattily] All this goes under, you know. [pause] I don't believe that I shall drink it."],
     way_trees: ["[interested] There ought to be a wind, to move them like that. I haven't got one written down."],
-    way_hill: ["[puffing] He'll want to give me his chair. One must on no account take it."],
     // (once, to whoever has gone so far)
     upright: ["[interested] You stand an inch out of the upright, did you know? One can't help seeing it."],
     level: ["[puzzled] I can't get you level. I've tried you against two of the trees."],
@@ -66,7 +65,7 @@ export const SURVEYOR_CARE: Care = {
     turns: ["[absently] Just a moment. I don't believe that I wrote it down."],
     second: ["[hopefully] Would you mind? Ten seconds. I'd have two, then, and one could take the mean."],
     second_done: ['[writing] The same. [pause] How very odd.'],
-    comes: ['[pleasantly] Quite right. Where were we?', '[pleasantly] Yes, yes. I was only looking.'],
+    comes: ['[pleasantly] Quite right. Where were we?'],
     // twenty steps from the lamp. Neither the arm nor a word; the book
     stays: ["[calmly] Do you know, I believe that I'd rather stay."],
     stays_still: ["[kindly] You've been very good company."],
@@ -79,11 +78,12 @@ export const SURVEYOR_CARE: Care = {
     late: ['[mildly] It is really quite all right.'],
     held: ['[blinking] Was I sitting down? How very rude.'],
     // to whoever has him wait, or runs ahead; to whoever goes off, comes back, or fell
-    waits: ['[pleasantly] By all means. I have plenty to write up.'],
+    waits: ['[pleasantly] By all means.'],
     behind: ['[calling] Coming, coming!'],
-    calls: ['[calling] I say!', "[calling] I SAY! You've left me behind."],
-    wakes: ['[pleasantly] There you are. I did one more, while I waited.'],
-    fell: ['[concerned] You went down rather hard. Do sit a minute. [pause] I shan\'t be long.'],
+    calls: ['[calling] I say!'],
+    wakes: ["[pleasantly] There you are. I've been adding up."],
+    fell: ['[concerned] You went down rather hard. Do sit a minute.'],
+    brings: ['[politely] I believe that this is yours.'], // (after `fell`, where he has the Echoes that were dropped)
     halt: ['[sitting down] One can see his lamp from here.'],
     // under the lamp
     kept: ["[quietly] I was going to stop there. [pause] I'd got quite comfortable.", "[recovering himself] You had better have this. I shan't be wanting it."],
