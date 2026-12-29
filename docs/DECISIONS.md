@@ -8421,3 +8421,19 @@ The author: "Some windows on the house models are overlapping/clipping with othe
   sound between 5.5 and 8 kHz lies 10 to 21 dB under his middle now, where it lay 35 to 53 under it.
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
+
+## 2026-12-29, no slab of stone thrown across the sky (asked, with two recordings: "fix this glitch")
+
+- **What it was**: long flat shreds of a stone's own texture, shot sideways from the tops of the standing stones 7 to 10 metres away and thrown another way each frame. The place is the altar on Sentinel Hill
+  (`dunwich_sentinel_altar`), at a sanity of about 30. Found again in the running game there, from just outside the ring, in every frame taken; from
+  within it, with every stone nearer than the 7 metres where the warp begins, there was nothing to see, before or after.
+- **Why**: within 10 m a face is drawn as patches (docs/SURFACE_MAPS.md), which must go where a failing mind's warp takes the flat face's corners. The shader worked out how much of each point belongs to each corner from where the point
+  stands, dividing by the face's area. The baked stones have triangles 0.006 mm wide and up to a metre long; in 32 bits those shares came out at up to 60,000 where none may pass 1, and a warp of a centimetre became hundreds of metres.
+  Only a failing mind (`uDisplace`) and what sways ask for the shares, so it was not seen with a calm mind.
+- **Chosen**: the cutter knows those shares exactly, so it writes them down (`displaceTess.ts` `packPlace`, one texel a patch) and the shader no longer divides at all. No point can go further than its face's corners, however thin the face. **Not chosen**: a
+  better-conditioned solve, or shares held between 0 and 1, which would still guess, and leaving the slivers out, which would open hairlines where they stood.
+- **Its other places**: the same sum carried whatever sways, at any sanity: a test face of such slivers threw 334,000 pixels in a gale. 211 slivers thinner than 0.05 mm lie in 18 of the 342 baked models: 132 in `gate_demon_ring`, others in `nt_menhir_a` and
+  `_c`, `rock_tall`, `wf_barn`, the lilies. All go through the one function. A sliver's own facing is rounding noise too, and one turned over by it was given up as seen from behind, a pixel of sky showing along it: it takes its corners' normals now (`displaceMesh.ts` `SLIVER`).
+- **Measured** (`tests/renderNear.ts` `slivers`, twelve of them in a face as far from the world's middle as the altar): pixels drawn outside the flat face, 73,421 before in a failing mind's warp and 333,782 in a gale, none after; pixels of sky seen through it, 1,707 and 735 before, none after. The other cases of that
+  fixture measure as they did.
+- **What fell short**: the pictures here are drawn in software. The sum that failed is gone, whatever the card, but the author's own Mac has not been seen with it.
