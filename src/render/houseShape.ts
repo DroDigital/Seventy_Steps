@@ -7,7 +7,7 @@
 
 import { createRng, type Rng } from '../core/rng';
 import { houseLookOf, type HouseLook } from '../data/houseLooks';
-import { houseAddons, type HouseAddons } from '../world/houseAddons';
+import { houseAddons, houseHalf, porticoColumns, type HouseAddons } from '../world/houseAddons';
 import type { Prop } from '../world/props';
 import { BASE, mixRgb, scaleRgb, type Rgb } from './palette';
 import { roofAt, type Profile } from './houseRoof';
@@ -91,15 +91,23 @@ export function planDormers(profile: Profile, wx: number, wd: number, rng: Rng, 
   return out;
 }
 
+/** The gable over a hall's portico: half its breadth at the foot, its foot's height and its rise to the apex; null for a house with none. */
+export interface Pediment { half: number; foot: number; rise: number }
+export function pedimentOf(p: Prop, top: number): Pediment | null {
+  const outer = porticoColumns(p)[0];
+  if (!outer) return null;
+  const span = Math.abs(outer[0]) * 2 + 1;
+  return { half: span / 2 + 0.45, foot: top - 0.06, rise: span * 0.2 };
+}
+
 /** A house's shape, in its realm's look (round 111: data/houseLooks.ts; with no region, round 35's). */
 export function houseShape(p: Prop, c: Rgb, region?: string): HouseShape & { tone: Rgb } {
   const rng = createRng(p.seed);
   const look = houseLookOf(region);
   const extra = createRng(p.seed * 13 + 5); // what a realm adds draws from its own stream, so a house without it is as it was
   const style = p.style ?? 'clapboard';
-  const { w, d } = p;
   const h = style === 'hovel' ? Math.min(p.h, 3.4) : style === 'brick' ? p.h + 1.5 : p.h;
-  const [wx, wd] = style === 'hovel' ? [w * 0.75, d * 0.75] : [w, d];
+  const [wx, wd] = houseHalf(p);
   const top = 0.4 + h; // the eaves
   const tone0 = scaleRgb(mixRgb(BASE.bone, BASE.seaGrey, 0.25 + 0.35 * rng()), 1.25);
   const tone = style === 'clapboard' || style === 'hovel' ? scaleRgb(mixRgb(pick(rng, look.paints), tone0, 0.35), 1.2) : tone0; // each house its own paint (round 35)
@@ -142,7 +150,9 @@ export function houseShape(p: Prop, c: Rgb, region?: string): HouseShape & { ton
   if (crown) keep.push({ x: 0, z: ridge[0], r: 0.8 });
   if (turretSide) keep.push(turretSpot(turretSide, wx, wd));
   if (p.civic === 'stack') keep.push({ x: wx * 0.62, z: -wd * 0.45, r: 0.9 }); // a mill's stack (civicForms.ts)
-  const dormers = !flat && style !== 'hovel' && extra() < look.dormer ? planDormers(profile, wx, wd, extra, keep) : []; // round 117
+  const before = pedimentOf(p, top);
+  const planned = !flat && style !== 'hovel' && extra() < look.dormer ? planDormers(profile, wx, wd, extra, keep) : []; // round 117
+  const dormers = planned.filter((q) => !before || Math.abs(q.x) - q.half - 0.16 > before.half); // (2026-12-28: a hall's stood behind its pediment, their windows cut by its slopes and its apex)
   return { rng, extra, look, style, h, wx, wd, top, tone, wallTint, flat, rh, over, profile, ridge, roofTint, stacks, stackC, addons, turretSide, crown, dormers };
 }
 
@@ -150,6 +160,16 @@ export function houseShape(p: Prop, c: Rgb, region?: string): HouseShape & { ton
 export function wingProfile(w: NonNullable<HouseAddons['wing']>): [number, number][] {
   const topw = 0.4 + w.hw;
   return [[-w.wwd - 0.3, topw - 0.2], [0, topw + w.wwd * 0.9], [w.wwd + 0.3, topw - 0.2]];
+}
+
+/** Whether a house's wing or its roof stands before a window of the side wall `side` that reaches `reach` either way of the wall's middle, its sill `foot` high (2026-12-28). */
+export function wingCovers(s: Pick<HouseShape, 'addons'>, side: -1 | 1, reach: number, foot: number): boolean {
+  const w = s.addons.wing;
+  if (!w || w.side !== side) return false;
+  const roof = wingProfile(w);
+  const [a, b] = [Math.max(-reach, w.z0 + roof[0]![0]), Math.min(reach, w.z0 + roof[2]![0])]; // the breadth of the window it stands before
+  if (a >= b) return false;
+  return Math.max(roofAt(roof, a - w.z0), roofAt(roof, b - w.z0), a <= w.z0 && w.z0 <= b ? roof[1]![1] : -Infinity) > foot - 0.1;
 }
 
 /** How far a roof falls below its ridge within `half` metres of it, before and behind: what a thing on the ridge must reach down to meet it. */

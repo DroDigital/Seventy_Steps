@@ -3,7 +3,8 @@
  * thump for everything). A landed blow has a weight, from its damage and what kind of blow it is; the
  * heavier, the more layers, a moment apart: the flesh it meets always, a smack or an axe's bite, bone
  * and a wet burst for a killing blow or a riposte, and a low boom for a great foe's fall or a
- * crushing one. A bigger body sounds lower. Read-only on the simulation; the table is pure.
+ * crushing one. A bigger body sounds lower. A critical strike (2026-12-27, systems/keen.ts) is heard as one: bone goes, with the axe's
+ * bite over it, pitched high. Read-only on the simulation; the table is pure.
  */
 
 import type { SampleSetId } from '../../data/samples';
@@ -19,6 +20,7 @@ export interface Landed {
   chop: boolean; // an axe's
   size: number; // the body it met: its radius, metres
   great: boolean; // a boss, or a body as big as IMPACT.big
+  keen?: boolean; // a critical strike (systems/keen.ts)
 }
 
 export interface Layer {
@@ -34,7 +36,7 @@ export const LANDS: readonly HitOutcome[] = ['hit', 'stagger', 'riposte', 'kill'
 /** How hard a blow lands, 0.5 to IMPACT.weight.most. */
 export function blowWeight(l: Landed): number {
   const w = IMPACT.weight;
-  const sum = w.base + w.damage * Math.min(1, l.damage / w.full) + (l.heavy ? w.heavy : 0) + (l.outcome === 'stagger' ? w.stagger : 0) + (l.outcome === 'riposte' ? w.riposte : 0) + (l.outcome === 'kill' ? w.kill : 0);
+  const sum = w.base + w.damage * Math.min(1, l.damage / w.full) + (l.heavy ? w.heavy : 0) + (l.outcome === 'stagger' ? w.stagger : 0) + (l.keen ? w.keen : 0) + (l.outcome === 'riposte' ? w.riposte : 0) + (l.outcome === 'kill' ? w.kill : 0);
   return Math.min(w.most, sum);
 }
 
@@ -47,7 +49,8 @@ export function impactLayers(l: Landed): Layer[] {
   const out: Layer[] = [{ set: 'flesh', gain: 0.55 + 0.4 * w, pitch, delay: 0 }];
   if (l.chop) out.push({ set: 'chop', gain: 0.7 * w, pitch, delay: 0.005 });
   else if (w >= 0.85) out.push({ set: 'smack', gain: 0.6 * w, pitch: pitch * 1.05, delay: 0.012 });
-  if (finish || w >= 1.1) out.push({ set: 'crunch', gain: 0.6 * Math.min(1, w), pitch, delay: 0.03 });
+  if (l.keen && !l.chop) out.push({ set: 'chop', gain: 0.75, pitch: pitch * 1.3, delay: 0 });
+  if (finish || l.keen || w >= 1.1) out.push({ set: 'crunch', gain: 0.6 * Math.min(1, w), pitch, delay: 0.03 });
   if (finish) out.push({ set: 'splat', gain: 0.55, pitch, delay: 0.045 });
   if ((l.outcome === 'kill' && (l.great || w >= 1.2)) || (l.heavy && w >= 1.25)) out.push({ set: 'boom', gain: 0.5 + (l.great ? 0.3 : 0), pitch: Math.min(pitch, 1), delay: 0 });
   return out;
@@ -68,5 +71,6 @@ export function landedBlow(g: Game, e: GameEvents['Hit']): Landed | null {
     chop: !__DEMO__ && g.player.weapon === 'axe', // (the axe is not in the demo)
     size,
     great: c.fight.has(e.target) || size >= IMPACT.big,
+    keen: e.keen,
   };
 }

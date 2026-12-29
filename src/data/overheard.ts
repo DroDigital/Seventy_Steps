@@ -1,5 +1,5 @@
 /**
- * What the people say to themselves (round 34): the fifteen met in the dream are not still while the investigator
+ * What the people say to themselves (round 34): those met in the dream are not still while the investigator
  * walks by. Passing near one, who has not yet been heard since the last rest or death, a line of what is on their mind
  * is overheard, a few words low on the screen (systems/overheard.ts, ui/hud.ts). Each says what they would not say to a
  * stranger's face, and none says anything that depends on how far the story has gone. Text only: not spoken, so no
@@ -82,4 +82,26 @@ export const OVERHEARD: Readonly<Record<string, readonly string[]>> = {
     'Those who seek Kadath are told. They go on.',
     'The flame knows who has passed it.',
   ],
+  // Those shut in (2026-12-27; data/shutIns.ts), heard through the door as one passes it: until they have been spoken with, by no name.
+  herrero: ['There was ice on my ceiling every summer. I had stopped wiping it.', 'He is a good lodger. He pays. He is a good lodger.'],
+  comte: ['Four minutes past. Five. I have had longer minutes.', 'Grandfather had a cough that week. He thought it would be the cough.'],
+  assistant: ['They are slow on the stairs. They were always slow on the stairs.', 'Wash. Rinse. West used to say that I had a good pair of hands.'],
+  operator: ['Number, please. Number, please. Somebody say a number.', "One word left in this crossword, and I don't care for the word."],
+  mazurewicz: ['A rat with hands, I tell the landlord. So charge him rent, he says.', 'Saint Stanislaus, it is in the wall by the bed again.'],
+  ammi: ["There's no wind, and the trees are moving.", "Forty years, and I still don't draw from that well."],
+  robber: ['That was a hinge. It was only a hinge.', 'St. John would have laughed. That is where they found him.'],
+  manton: ['A noun is the name of a person, a place or a thing. It was none of them.', "The night nurse says there's nothing at the window. She says it with her back to it."],
+  elwood: ["Violet light is only light. It doesn't come through walls.", 'I ought to have knocked. I had my hand up to knock.'],
+  merluzzo: ['One candle. The Lord has done more with less. I would not mind two.', 'It is afraid of a match, and the whole hill is afraid of it.'],
+  czanek: ['I kept the motor running. That was all I did.', "Angelo owes me four dollars. Angelo's in a bottle."],
+  nephew: ["The mould has a shape. I've stopped telling people what shape.", 'Uncle packed camp chairs, sandwiches and a flame-thrower. He was a thorough man.'],
+  malone: ['Low roofs, they promised me. Low roofs and cows.', "I'll not sit with my back to a cellar door again."],
+  derby: ['Count to ten. If I get to ten it is still me.', 'That is my handwriting, and I did not write it.'],
+  widow: ["Tide's turned. I can hear it in the rope.", 'Twelve strong men, and every one of them in step.'],
+  derussy: ['She used to sit just there of an evening, brushing it.', 'A gentleman does not discuss what is under his own floor.'],
+  mamie: ['Talking at eleven months and shaving at four. I said it was peculiar. They said I was.', "That dog hasn't barked in an hour. I'd sooner it barked."],
+  munroe: ["It's all right. I'm facing the wall. It's all right.", "Don't turn me round."],
+  atal: ['Yes, yes, you may have the cushion. You had it yesterday as well.', 'Barzai went up to look at the gods. I held the lantern. That was my whole career.'],
+  sculptor: ['Every time I blink I count. Four hundred and nine.', 'The Northern Crown is up. I can feel it through the shutters.'],
+  ilarnek: ['Dry. Dry. Dry. There was a damp one here a moment ago.', 'He was only a small god. Somebody ought to have minded him.'],
 };

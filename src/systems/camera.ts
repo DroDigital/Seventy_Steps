@@ -11,10 +11,10 @@
  * and the investigator are in the picture together, rather than the foe's middle with its top cut off.
  */
 
-import { clamp, wrapAngle, yawOf, type V3 } from '../core/geom';
+import { clamp, segmentCylinder, wrapAngle, yawOf, type V3 } from '../core/geom';
 import { CAMERA_MODES, type CameraMode, type FrameTuning, type CameraTuning } from '../data/cameraModes';
 import { CAMERA, FALL, PLAYER, WATER } from '../data/tuning';
-import { raycast, type CollisionWorld } from '../world/colliders';
+import { raycast, type Collider, type CollisionWorld } from '../world/colliders';
 
 export interface CameraRig {
   mode: CameraMode;
@@ -96,12 +96,34 @@ export function anchorPoint(pivot: V3, yaw: number, lead: number, rise: number):
   return { x: pivot.x + Math.sin(yaw) * lead, y: pivot.y + rise, z: pivot.z + Math.cos(yaw) * lead };
 }
 
+const GAP = 0.001; // keep the next leg of the camera rig clear of the expanded collider
+const slim = (c: Collider): boolean => c.kind === 'cylinder' && !!c.slim;
+const stopsLens = (c: Collider): boolean => !slim(c);
+
+/**
+ * Metres of `clear` the lens may stand out along `direction` without standing in a porch's post or a portico's column (`slim`): such a thing hides a
+ * strip of the picture and no more, so the boom passes it, and is only kept from ending in it, short of it by the least the lens's corners need.
+ * (2026-12-28: read as a wall, a post brought the lens from five metres behind the investigator to the back of their head for as long as it lay
+ * across the boom: on every walk up to a lit door that has a porch.)
+ */
+function offPosts(w: CollisionWorld, from: V3, direction: V3, clear: number): number {
+  const at = { x: from.x + direction.x * clear, y: from.y + direction.y * clear, z: from.z + direction.z * clear };
+  let out = clear;
+  for (const c of w.near?.(at.x - CAMERA.post, at.z - CAMERA.post, at.x + CAMERA.post, at.z + CAMERA.post) ?? w.colliders) {
+    if (c.kind !== 'cylinder' || !c.slim || w.off.has(c)) continue;
+    const r = c.radius + CAMERA.post;
+    if (at.y < c.y0 - CAMERA.post || at.y > c.y1 + CAMERA.post || Math.hypot(at.x - c.x, at.z - c.z) >= r) continue;
+    const to = { x: direction.x * clear, y: direction.y * clear, z: direction.z * clear };
+    out = Math.min(out, Math.max(0, segmentCylinder(from, to, c.x, c.z, r, c.y0 - CAMERA.post, c.y1 + CAMERA.post) * clear - GAP));
+  }
+  return out;
+}
+
 /** Leave room for the corners of the lens's near plane, including when its path grazes a wall. */
 function clearOffset(w: CollisionWorld, from: V3, direction: V3, distance: number): number {
-  const gap = 0.001; // keep the next leg of the camera rig clear of the expanded collider
-  const reach = distance + gap;
+  const reach = distance + GAP;
   const end = { x: from.x + direction.x * reach, y: from.y + direction.y * reach, z: from.z + direction.z * reach };
-  return Math.max(0, raycast(w, from, end, undefined, CAMERA.margin) * reach - gap);
+  return offPosts(w, from, direction, Math.max(0, raycast(w, from, end, stopsLens, CAMERA.margin) * reach - GAP));
 }
 
 /** How much lock-on lead and rise will fit between the pivot and a wall or ceiling. */

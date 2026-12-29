@@ -11,15 +11,17 @@ import type { XZ } from '../core/geom';
 import { story, t } from '../core/i18n';
 import { NPCS } from '../data/npcs';
 import type { PoiKind } from '../data/pois';
+import { SHUT_INS } from '../data/shutIns';
 import { getEntity } from '../data/registry';
 import type { RegionDef } from '../data/regions';
 import type { Game } from '../systems/components';
 import { isExplored } from '../systems/exploration';
 import { gateGrade } from '../systems/gateWalk';
 import { markerDistance, markersHere, markersIn } from '../systems/marker';
-import { npcPlace } from '../systems/npcs';
+import { npcPlace, speakerPlace } from '../systems/npcs';
 import { poiMark } from '../systems/pois';
-import { gravest, horrorGrade } from '../systems/threat';
+import { DEMO } from '../systems/demo';
+import { grave, gravest, horrorGrade, landGrade } from '../systems/threat';
 import { mapPlaces, type MapPlace } from '../world/mapData';
 import { placeAt, placesOf } from '../world/namedPlaces';
 import { poiSitesOf } from '../world/poiSites';
@@ -29,7 +31,7 @@ import type { MapLabel } from './mapLabels';
 import { falseStar, slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
 import { BRASS } from './menuCss';
-import { threatWords } from './threatWords';
+import { GRADE_COLOUR, threatWords } from './threatWords';
 
 export interface Mark {
   kind: MarkKind;
@@ -133,6 +135,16 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
     }
   }
 
+  for (const s of SHUT_INS) { // those shut in (2026-12-27): their lit door, at every zoom, for it is somewhere to go
+    const at = inRealm.has(s.region) ? speakerPlace(s.id) : undefined;
+    if (!at || !isExplored(ow.explored, at.x, at.z)) continue;
+    const [x, y] = slid(s.id, screenX(view, at.x), screenY(view, at.z));
+    if (!near(x, y)) continue;
+    const met = ow.met.has(s.id);
+    add(under, { kind: 'person', x, y, state: { met, door: true }, title: met ? t('mark.doorMet') : t('mark.door'), name: met ? story(s.name) : '', note: met ? '' : t('mark.doorNote') }, 0.9,
+      full && met && detail >= DETAIL.peopleNames ? { text: story(s.name), x, y, size: 13 * k, color: DIM, gap: 0 } : null, 'people');
+  }
+
   if (!full || detail >= DETAIL.places) {
     for (const pl of realm.flatMap((r) => placesOf(r.id))) { // the named places found, marked and named last (round 18)
       if (!ow.places.has(pl.id)) continue;
@@ -206,10 +218,14 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
 
   if (full) {
     for (const r of realm) {
-      if (!ow.explored.get(r.id)?.some((v) => v > 0)) continue;
+      const walked = ow.explored.get(r.id)?.some((v) => v > 0);
+      const grade = r.bosses.length && (!g.demo || DEMO.regions.has(r.id)) ? landGrade(g, r.id) : null;
+      if (!walked && !grade) continue; // (a realm that has nothing to say of itself is named once it is walked)
       const rc = regionRect(r);
       const land = { x0: screenX(view, rc.x1), y0: screenY(view, rc.z1), x1: screenX(view, rc.x0), y1: screenY(view, rc.z0) };
-      labels.regions.push({ text: story(r.name).toUpperCase(), x: (land.x0 + land.x1) / 2, y: land.y0 + 8 * k, size: 14 * k, color: BRASS, gap: 0, land });
+      const [x, y] = [(land.x0 + land.x1) / 2, walked ? land.y0 + 8 * k : (land.y0 + land.y1) / 2 - 18 * k]; // 2026-12-27: a realm not yet walked is named too, in the middle of its dark, so the map says what lies which way
+      labels.regions.push({ text: story(r.name).toUpperCase(), x, y, size: 14 * k, color: walked ? BRASS : DIM, gap: 0, land });
+      if (grave(grade)) labels.regions.push({ text: t(`threat.${grade}`), x, y: y + 20 * k, size: 11 * k, color: GRADE_COLOUR[grade], gap: 0, land }); // ...and whether it asks more than they have
     }
   }
   out.marks.push(...under, ...middle, ...over);

@@ -10,6 +10,7 @@
 
 import { windowShare, phaseOf } from '../systems/clock';
 import { CLOCK } from '../data/tuning';
+import { isShut } from './shutPane';
 
 const fract = (x: number): number => x - Math.floor(x);
 const smoothstep = (a: number, b: number, x: number): number => {
@@ -17,8 +18,9 @@ const smoothstep = (a: number, b: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** How lit a pane of seed `s` (0..1) is at `t` seconds: 1 fully, 0 put out. */
+/** How lit a pane of seed `s` (0..1) is at `t` seconds: 1 fully, 0 put out. The window of somebody shut in (shutPane.ts: a seed past those) is lit all night. */
 export function paneLit(s: number, t: number): number {
+  if (isShut(s)) return 0.97 + 0.03 * Math.sin(t * 5.3 + s * 3);
   let lit = 1 - 0.08 * (0.5 + 0.5 * Math.sin(t * (5 + 4 * s) + s * 40)) * (fract(s * 7) < 0.5 ? 0 : 1); // a candle's waver
   if (s < 0.4) {
     const ph = fract(t / (70 + s * 275) + s * 3.1); // put out for a quarter of a minute or two

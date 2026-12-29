@@ -95,6 +95,38 @@ it.each([
   expect(clearBoom(w, at(-0.1, -0.1), away, 0, tune.distance)).toBe(0);
 });
 
+describe("a porch's post across the boom", () => {
+  const post = (x: number, z: number, slim = true): CollisionWorld => ({ ...open, colliders: [{ kind: 'cylinder', x, z, radius: 0.1, y0: -0.5, y1: 3.1, slim }] });
+  const tune = CAMERA_MODES.classic;
+  const lens = (w: CollisionWorld, pivot: V3): V3 => {
+    const rig = createCameraRig(0);
+    stepCamera(rig, { ...still, pivot, focus: null }, w, 1 / 60);
+    return rig.pos;
+  };
+
+  it('is looked past: the lens keeps its place behind the investigator all the way by it', () => {
+    let last = 0;
+    for (let z = 0; z <= 5; z += 0.05) { // walking away from the lens, the post falling back from beside the investigator toward it
+      const pivot = v3(0, CAMERA.pivotHeight, z);
+      const out = horizontal(lens(post(-tune.shoulder, 0), pivot), pivot);
+      expect(out, `the post ${z.toFixed(2)} m behind`).toBeGreaterThan(horizontal(lens(open, pivot), pivot) - 0.7); // (a wall there would leave it at their head)
+      last = out;
+    }
+    expect(last).toBeGreaterThan(4);
+    expect(horizontal(lens(post(-tune.shoulder, -1, false), v3(0, CAMERA.pivotHeight, 0)), v3(0, CAMERA.pivotHeight, 0))).toBeLessThan(1.2); // (what is not slim still pulls it in)
+  });
+
+  it('never has the lens standing in it', () => {
+    const pivot = v3(0, CAMERA.pivotHeight, 0);
+    for (let x = -1.2; x <= 0.4; x += 0.04) {
+      for (let z = -6.4; z <= -4.4; z += 0.04) {
+        const at = lens(post(x, z), pivot);
+        expect(Math.hypot(at.x - x, at.z - z), `a post at ${x.toFixed(2)}, ${z.toFixed(2)}`).toBeGreaterThan(0.1 + CAMERA.post - 0.01);
+      }
+    }
+  });
+});
+
 it('keeps the near plane inside the room when orbiting almost parallel to a wall', () => {
   const { g, player } = scriptedGame();
   (g as { world: CollisionWorld }).world = {

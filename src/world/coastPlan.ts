@@ -47,7 +47,7 @@ export function coastPlan(cx: number, cz: number): CoastPlan | null {
     kept.push(...(plan.spawns.get(key) ?? []).map((p) => ({ ...p.at, r: 0.7 })));
   }
   const pads = worldLayout().chunk(cx, cz).pads; // (once the realm is planned: a secret on its cliff lays its own ground)
-  for (const p of regionPlan(realm).pois) if (Math.abs(p.x - (cx + 0.5) * s) < s && Math.abs(p.z - (cz + 0.5) * s) < s) kept.push({ x: p.x, z: p.z, r: 2 }, ...[p.chest, p.flask, p.keep].flatMap((q) => (q ? [{ ...q, r: 1.6 }] : [])));
+  for (const p of regionPlan(realm).pois) if (Math.abs(p.x - (cx + 0.5) * s) < s && Math.abs(p.z - (cz + 0.5) * s) < s) kept.push({ x: p.x, z: p.z, r: 2 }, ...[p.chest, p.flask, p.keep, p.errand].flatMap((q) => (q ? [{ ...q, r: 1.6 }] : [])));
   const spread = (p: Prop): number => Math.max(p.w, p.d, colliderReach(p));
   const clear = (x: number, z: number, room: number): boolean =>
     !pads.some((p) => padDistance(p, x, z) < room) && !inHarbourWay(x, z, room) && !kept.some((o) => Math.hypot(o.x - x, o.z - z) < room + o.r) && ![...others, ...props].some((o) => Math.hypot(o.x - x, o.z - z) < room + spread(o));

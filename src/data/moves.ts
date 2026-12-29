@@ -180,6 +180,7 @@ export interface MoveDef {
   track?: { window: Window; rate: number }; // turn toward the target during these frames (rad/s)
   sanity?: SanityDef;
   item?: number; // the frame a consumable takes effect
+  raps?: readonly number[]; // the frames knuckles meet a door on (`knock`)
   use?: 'laudanum' | 'reagent' | 'rounds'; // which consumable (default Laudanum); rounds: the revolver's cylinder is loaded
   anim?: SwingAnim; // how the weapon arm moves (poses.ts); by default it follows the hit arc
   hold?: boolean; // stays on its last frame until the game ends it (death)
@@ -267,7 +268,7 @@ export const PLAYER_MOVES = {
     cancel: 27,
     release: 27,
     track: { window: [0, 8], rate: 10 },
-    shot: { frame: 9, damage: 30, poise: 16, range: 22, hitstop: 3 },
+    shot: { frame: 9, damage: 45, poise: 18, range: 22, hitstop: 3 },
   },
   reload: { frames: 80, stamina: 6, cancel: 66, release: 56, item: 48, use: 'rounds', walk: 0.35 }, // the spare rounds go in on the item frame; walked out of after it, a blow cuts it short, and nothing loaded is lost
   drink: { frames: 46, cancel: 32, release: 30, item: 26, use: 'laudanum', walk: 0.4 }, // walking on slowly as they drink (playtest round 7) (2026-11-29, asked: as quick as a Souls game's flask: it took 60 frames, the draught on 34 and a roll out on 48)
@@ -283,6 +284,7 @@ export const PLAYER_MOVES = {
   scatter: { frames: 30, cancel: 22 }, // a boss fight's E actions (spec §3E): the Powder of Ibn Ghazi...
   kindle: { frames: 40, cancel: 30 }, // ...relighting a lamp...
   unbar: { frames: 40, cancel: 30 }, // (the bar of a shortcut's door worked: the lamp's motions, and no match in them: render/playerClips.ts `clipOf`)
+  knock: { frames: 62, cancel: 44, walk: 1, raps: [18, 28, 38] }, // at a lit door (2026-12-28; systems/knock.ts): his knuckles meet the wood on these frames
   chant: { frames: 180, iframes: [0, 180] }, // ...and the incantation, which works only if it is chanted to its end: nothing the Horror throws lands on the chanter while it lasts, as at the helm (round 68; it was broken off by the first blow, and the last phase has little else)
   helm: { frames: 600, iframes: [0, 600] }, // at the Alert's helm, riding the deck: the ram ends it
 } satisfies MoveSet;

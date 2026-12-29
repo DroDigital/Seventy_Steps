@@ -32,7 +32,7 @@ export function takeUp(g: Game, id: string, from?: string): void {
   if (!isWeapon(id) || g.player.arms.includes(id)) return;
   g.player.arms.push(id);
   markNew(g, 'weapon', id);
-  g.events.emit('Notice', { text: t('n.newWeapon', { name: story(WEAPONS[id].name).toUpperCase() }) }); // the HUD names the button
+  g.events.emit('Notice', { text: t('n.newWeapon', { name: story(WEAPONS[id].name).toUpperCase() }), must: true }); // the HUD names the button
   g.events.emit('Found', { kind: 'weapon', id, from });
 }
 

@@ -17,10 +17,11 @@ import { parts } from '../systems/journey';
 import { landGrade, realmDepth, standing, type Grade } from '../systems/threat';
 import { sign } from './leafArt';
 import { resources } from './menuChips';
-import { ACCENT, box, BRASS, button, columns, el, GOOD, heading, pictured } from './menuParts';
+import { ACCENT, box, button, columns, el, heading, pictured } from './menuParts';
 import { plateOf, regionPlate, viewIcon } from './plates';
 import { createInspector, tagInspect, type InspectSpec } from './signInspector';
 import { SIGNS } from './signs';
+import { GRADE_COLOUR } from './threatWords';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 /** A part's number as it is printed. */
@@ -29,9 +30,6 @@ export const roman = (n: number): string => ROMAN[n - 1] ?? String(n);
 /** A part's name, and the line of what it asks, in the language chosen. */
 export const partName = (id: string): string => t(`part.${id as PartId}`);
 export const partLine = (id: string): string => t(`part.${id as PartId}.line`);
-
-/** The colour a grade is written in: a quiet green, old brass, rust (no anomaly hue: nothing here is wrong, only deep). */
-export const GRADE_COLOUR: Readonly<Record<Grade, string>> = { within: GOOD, hard: BRASS, beyond: '#e0705c' };
 
 export interface RealmRow {
   id: string;

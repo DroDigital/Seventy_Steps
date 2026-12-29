@@ -29,6 +29,7 @@ export interface CylinderCollider {
   stands?: boolean;
   fall?: boolean;
   low?: boolean;
+  slim?: boolean; // a porch's post or a portico's column: the lens looks past it and is not pulled in by it (systems/camera.ts; 2026-12-28)
 }
 
 /** A box turned about the vertical axis: walls, fences and houses at any angle. */
