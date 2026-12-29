@@ -36,7 +36,8 @@ export function onlyPassing(at: XZ | null, goal?: Goal): boolean {
 }
 
 export interface QuestTracker {
-  update(): void;
+  /** `room`: how much of the screen's height, from its upper edge and in the interface's own pixels, is free for it: it is not drawn while it would reach past that (ui/lootFeed.ts). */
+  update(room?: number): void;
 }
 
 /** The angle, radians clockwise from the right of the screen, of a place seen from `from` by a camera turned to `yaw` (as the minimap turns its picture: ui/leadMark.ts `beaconPlace`). 0 points right, −π/2 straight ahead. */
@@ -62,9 +63,10 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   let [key, since, readAt, at, instead]: [string, number, number, XZ | null, XZ | null] = ['', 0, -Infinity, null, null];
   let on = false;
   let passing = false; // `at` is only where the way goes on
+  let [given, ends] = [Infinity, 0]; // the room it was last given, and how far down it reached then
 
   return {
-    update() {
+    update(room = Infinity) {
       const now = performance.now();
       if (!g.overworld || !shown() || engagedFights(g).length > 0) on = false;
       else if (now - readAt >= READ_MS) {
@@ -92,7 +94,10 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
         }
       }
       const fresh = now - since < NEW_MS;
-      setStyle(box, 'opacity', on ? (fresh ? '1' : String(RESTING)) : '0');
+      if (room !== given || (room < Infinity && readAt === now)) [given, ends] = [room, room < Infinity ? box.offsetTop + box.offsetHeight : 0];
+      const aside = ends > room; // (what was just picked up stands for four seconds: in a low window or with a large interface the two would be written over one another, and it goes first)
+      setStyle(box, 'transition', aside ? 'opacity .15s' : 'opacity .7s');
+      setStyle(box, 'opacity', on && !aside ? (fresh ? '1' : String(RESTING)) : '0');
       if (!on) return;
       title.style.color = fresh ? PAPER : GOLD;
       rule.style.transform = `scaleX(${fresh ? 1 : 0.55})`;
