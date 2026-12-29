@@ -330,7 +330,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(echoesRow.extra, ready ? '▲' : '');
       setStyle(echoesRow.extra, 'display', ready ? 'inline' : 'none');
       const now = performance.now();
-      clock.set(now, open);
+      clock.set(now, open || screenHeld); // (nor does it go on under a cutscene: a horror falls into one of seven seconds, and its star-stone, relic and Echoes were all said to a hidden HUD; 2026-12-29)
       lootFeed.update(clock.now);
       if (!open) say(aside.take(now));
       board.step(clock.now, !dying && !cardsHeld());
