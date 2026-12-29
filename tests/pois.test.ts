@@ -199,7 +199,7 @@ describe('the points of interest: where they stand', () => {
 
   it('they are planned after everything else: the ordinary posts keep their ids, one to each (the number of one left out of a crowd stays empty: crowds.test.ts)', () => {
     for (const r of REGIONS) {
-      const ids = [...regionPlan(r).spawns.values()].flat().filter((x) => x.id.startsWith(`p:${r.id}:`)).map((x) => Number(x.id.split(':')[2])).sort((a, b) => a - b);
+      const ids = [...regionPlan(r).spawns.values()].flat().filter((x) => x.id.startsWith(`p:${r.id}:`)).map((x) => x.id);
       expect(new Set(ids).size, r.id).toBe(ids.length);
     }
   });
