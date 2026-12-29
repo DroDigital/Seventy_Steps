@@ -8,6 +8,7 @@ import type { Entity } from '../core/ecs';
 import type { XZ } from '../core/geom';
 import type { PoolDef } from '../data/moves';
 import type { SaltId } from '../data/salts';
+import { load } from './afflictions';
 import { drift } from './clouds';
 import { hostiles, strike } from './combat';
 import { live } from './targets';
@@ -20,7 +21,7 @@ export function spawnPool(g: Game, owner: Entity, faction: Combatant['faction'],
   const e = g.ecs.spawn();
   const pos = { x: at.x, y: g.world.ground(at.x, at.z), z: at.z };
   g.ecs.c.transform.set(e, { pos, prev: { ...pos }, yaw: 0, prevYaw: 0 });
-  g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }), ...(salt && { salt }) });
+  g.ecs.c.hazard.set(e, { owner, faction, enemyScale: faction === 'enemy' ? capturedScale ?? (g.ecs.c.phantom.has(owner) ? 0 : foeDamage(g, owner)) : undefined, radius: pool.radius, damage: pool.damage, tick: pool.tick, life: pool.life, next: 0, ...(pool.fire && { fire: true }), ...(salt && { salt }), ...(pool.carries && { carries: pool.carries }) });
   g.ecs.c.model.set(e, 'fx:pool');
   return e;
 }
@@ -33,12 +34,16 @@ export function hazardSystem(g: Game): void {
       continue;
     }
     if (h.drift) drift(g, id);
-    if (--h.next > 0 || h.damage <= 0) continue;
+    if (--h.next > 0 || (h.damage <= 0 && !h.carries)) continue;
     h.next = h.tick;
     const at = transform.get(id)!.pos;
     for (const t of live(g, hostiles(g, h.faction, false, false))) {
       if (!onGround(g, t, at, h.radius, 1.5)) continue; // (where its parts stand over the pool, for a body that has them: hurtParts.ts)
-      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true }, at);
+      if (h.damage <= 0) { // a dreaming cloud hurts no body: it works on the mind alone (sanity.ts), and may turn it
+        if (h.enemyScale !== 0) load(g, t, h.owner, h.carries!, 1, true);
+        continue;
+      }
+      strike(g, h.owner, t, { damage: h.damage * flameWeight(g, h, t), enemyScale: h.enemyScale, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, ...(h.carries && { carries: h.carries }) }, at);
     }
   }
 }

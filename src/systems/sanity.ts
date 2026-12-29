@@ -10,6 +10,7 @@
  * count). Pure.
  */
 
+import { cure, load } from './afflictions';
 import { placeDread } from './placeAura';
 import { boon } from './relics';
 import type { Entity } from '../core/ecs';
@@ -123,7 +124,9 @@ function drain(g: Game, dt: number): number {
     if (distXZ(transform.get(id)!.pos, pp) > s.range) continue;
     const seen = hasLineOfSight(g.world, aimPoint(g, id)!, playerEye(g));
     if (s.sight && !seen) continue;
-    loss += (s.amount / (s.window[1] - s.window[0])) * blowWeight(dread.get(id)?.tier ?? 'lesser') * (seen ? 1 : SANITY.muffled); // a roar past a wall is muffled (round 12)
+    loss += (s.amount / (s.window[1] - s.window[0])) * blowWeight(dread.get(id)?.tier ?? 'lesser') * (seen ? 1 : SANITY.muffled);
+    if (s.carries) load(g, me, id, s.carries, (seen ? 1 : SANITY.muffled) / (s.window[1] - s.window[0])); // (heard to its end it has loaded the whole)
+    // a roar past a wall is muffled (round 12)
   }
   return loss;
 }
@@ -185,6 +188,7 @@ export function sanitySystem(g: Game, dt: number): void {
   if (a.frozen || a.frame !== def?.item || (def.use ?? 'laudanum') !== 'laudanum') return;
   restoreSanity(g, LAUDANUM.sanity); // a fixed draught, however soon after the last (2026-11-29: round 58's dulling of a dose taken again within the minute is gone, asked)
   g.player.steady = Math.round(LAUDANUM.steady * SIM.hz);
+  cure(g, g.player.id, 'delirium');
 }
 
 /**

@@ -56,6 +56,7 @@ export const EN_PAGES = {
   'beast.kind.ally': 'those who do not wish you harm',
   'beast.what.slash': 'the blade',
   'beast.what.blunt': 'a heavy blow',
+  'beast.what.thrust': 'the point',
   'beast.what.shot': 'the revolver',
   'beast.what.fire': 'fire',
   'beast.what.light': 'light',

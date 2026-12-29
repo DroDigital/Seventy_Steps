@@ -9,11 +9,16 @@
  * deal (arms.ts). Grabs pass a guard; wind shoves.
  */
 
+import { brittle, load } from './afflictions';
+import { kindWeight } from './affinity';
 import type { Entity } from '../core/ecs';
 import { segSegDist2, wrapAngle, yawOf, type V3 } from '../core/geom';
+import type { Carried } from '../data/afflictions';
 import type { HitDef } from '../data/moves';
+import type { DamageType } from '../data/schema';
 import { STANCE } from '../data/bossStance';
 import { BOSS, COMBAT, IMPACT, KEEN, STAMINA } from '../data/tuning';
+import { kindsOf } from '../data/weapons';
 import { inWindow, moveDef, startMove } from './actions';
 import { isAbsent, type Actor, type Game, type Health, type HitOutcome, type Poise, type Stamina } from './components';
 import { edge } from './arms';
@@ -51,6 +56,8 @@ export interface Blow {
   silver?: boolean; // a silver round in what silver hurts: its weight is in them too (revolver.ts)
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
   thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
+  carries?: Carried; // the affliction it loads where it lands (afflictions.ts)
+  kinds?: readonly DamageType[]; // what sort of blow the investigator's is: one creature is weak to it, another turns it (affinity.ts)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
 }
 
@@ -187,9 +194,10 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const fight = g.ecs.c.fight.get(target);
   const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');
   const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
+  const kin = isPilot(g, attacker) ? kindWeight(g, target, blow.kinds) : 1;
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }
-    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
+    : { ...blow, damage: Math.round(blow.damage * asSeat(g, attacker, () => damageScale(g, attacker, target) * relicScale(g, attacker, target) * might(g, attacker) * (isPilot(g, attacker) ? givenShare(g, target, blow.edge, blow.ranged) : 1)) * (blow.enemyScale ?? foeDamage(g, attacker)) * (h.ward ?? 1) * coopTakes(g, target) * kin * brittle(g, target) * (foe && isPilot(g, target) ? asSeat(g, target, () => takenShare(g)) : 1)) }; // (a companion's blow weighs as the investigator's would: seats.ts; with one standing, the foes take less: coop)
   if (isPilot(g, target) && foe) {
     felt.damage = Math.min(felt.damage, Math.floor(h.max * BOSS.blowMost));
     felt.guard *= asSeat(g, target, () => spentShare(g));
@@ -205,10 +213,14 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }), ...(kin !== 1 && { bite: kin > 1 ? 'weak' as const : 'turned' as const }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
+  else if (blow.carries && felt.enemyScale !== 0 && LANDS.has(outcome) && !g.ecs.c.phantom.has(attacker)) load(g, target, blow.credit ?? attacker, blow.carries, 1, blow.lingering);
   return outcome;
 }
+
+/** What of a blow has touched the body, so that what it carries is in the wound. */
+const LANDS: ReadonlySet<HitOutcome> = new Set<HitOutcome>(['hit', 'stagger', 'riposte', 'interrupted', 'guardBreak']);
 
 const SHOVE_FRAMES = 12;
 const KNEE = 0.25; // metres over the ground the attacker stands on: no blow comes down lower
@@ -269,7 +281,8 @@ export function meleeSystem(g: Game): void {
       const crit = backstab(g, id, t);
       const sharp = asSeat(g, id, () => edge(g, id));
       const keen = keenBlow(g, id, t); // a critical strike, by the weapon's own chance
-      const outcome = strike(g, id, t, { ...hit, damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });
+      const kinds = asSeat(g, id, () => (isPilot(g, id) ? kindsOf(g.player.weapon, a.moves[a.move ?? '']) : undefined));
+      const outcome = strike(g, id, t, { ...hit, ...(kinds && { kinds }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });
       if (hit.push && outcome !== 'dodged' && outcome !== 'parried') shove(g, t, tr.pos, hit.push);
       if (a.move === 'parried') break; // recoiled off a parry
     }

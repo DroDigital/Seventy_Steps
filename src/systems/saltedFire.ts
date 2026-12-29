@@ -7,6 +7,7 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, type V3 } from '../core/geom';
 import type { VolleyDef } from '../data/moves';
+import { AFFINITY } from '../data/affinities';
 import { FLAME_WEAK, SALTS, type SaltId } from '../data/salts';
 import { hasLineOfSight } from '../world/colliders';
 import { strike } from './combat';
@@ -22,7 +23,8 @@ export const saltedVolley = (v: VolleyDef, salt: SaltId | null): VolleyDef => (s
 export function flameWeight(g: Game, fire: { owner: Entity; fire?: boolean; salt?: SaltId }, target: Entity): number {
   if (!fire.fire || !isPilot(g, fire.owner)) return 1;
   const kind = fire.salt ? SALTS[fire.salt].kind : 'fire';
-  return defOf(g, target)?.weak?.includes(kind) ? FLAME_WEAK[kind] : 1;
+  const def = defOf(g, target);
+  return def?.weak?.includes(kind) ? FLAME_WEAK[kind] : def?.resist?.includes(kind) ? AFFINITY.resist : 1;
 }
 
 /** A salted flask breaks at `at`: where its salt goes up all at once, every foe near it that no wall shields takes the blow. */

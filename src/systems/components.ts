@@ -1,5 +1,6 @@
 /** Components, events and the Game state shared by the systems. Pure: no Three.js. */
 
+import type { Ailment } from './afflictions';
 import type { Held } from './heldBlows';
 import type { Ecs, Entity } from '../core/ecs';
 import type { EventBus } from '../core/events';
@@ -230,6 +231,7 @@ export function createStores() {
     body: new Map<Entity, Body>(),
     mover: new Map<Entity, Mover>(),
     health: new Map<Entity, Health>(),
+    ail: new Map<Entity, Ailment>(), // bleeding, poisoned, burning, freezing, out of its mind, or on the way to it (afflictions.ts)
     poise: new Map<Entity, Poise>(),
     stamina: new Map<Entity, Stamina>(),
     actor: new Map<Entity, Actor>(),

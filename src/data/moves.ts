@@ -4,11 +4,17 @@
  * Each combatant owns a MoveSet; poses are derived from these fields, so a move needs no anim code.
  */
 
+import type { Carried } from './afflictions';
 import type { SaltId } from './salts';
 
 export type Window = readonly [from: number, to: number];
 
-export interface HitDef {
+/** (2026-12-29) What any of these may carry besides its hurt: an affliction, and the load one touch of it leaves (data/blowAfflictions.ts). */
+export interface Carrying {
+  carries?: Carried;
+}
+
+export interface HitDef extends Carrying {
   window: Window; // active frames
   damage: number;
   poise: number; // poise damage
@@ -23,7 +29,7 @@ export interface HitDef {
   thrust?: boolean; // a point at the end of a blade: the line from the hand to it wounds too, so what stands close is struck as well as what stands at its reach (round 24)
 }
 
-export interface ShotDef {
+export interface ShotDef extends Carrying {
   frame: number; // the frame the bullet leaves the barrel (hitscan)
   damage: number;
   poise: number;
@@ -32,7 +38,7 @@ export interface ShotDef {
 }
 
 /** A lingering pool (spec §3E): it hurts every hostile standing in it, one tick at a time. */
-export interface PoolDef {
+export interface PoolDef extends Carrying {
   radius: number;
   life: number; // frames
   tick: number; // frames between hurts
@@ -41,7 +47,7 @@ export interface PoolDef {
 }
 
 /** A volley (spec §3E): real bolts that fly (or arc, lobbed) and can be dodged, blocked or outrun. */
-export interface VolleyDef {
+export interface VolleyDef extends Carrying {
   frame: number; // the frame they leave
   count: number;
   spread: number; // degrees across the fan
@@ -72,7 +78,7 @@ export type MarkLook = 'tentacle' | 'star' | 'flame' | 'bolt' | 'rift' | 'rubble
 export type MarkPattern = 'ring' | 'rain' | 'spokes' | 'seek' | 'beats' | 'spiral' | 'scatter' | 'rows' | 'wedges' | 'rim' | 'pillars'; // round 107: rows marching out with a gap each, the court's floor in quarters, its rim, the feet of its pillars (courtPlans.ts)
 
 /** Marked ground (the eruption): spots about the target that burst in turn once their delay runs out. */
-export interface MarksDef {
+export interface MarksDef extends Carrying {
   frame: number; // the frame they are marked
   count: number;
   ring: readonly [number, number]; // metres from the target the spots after the first lie (the first is under it); for spokes, from the attacker along each line; for rain, the shower's radius
@@ -94,7 +100,7 @@ export interface MarksDef {
 export type LaneLook = 'earth';
 
 /** A ring racing out along the ground from the attacker (the quake): roll through it or guard. */
-export interface WaveDef {
+export interface WaveDef extends Carrying {
   frame: number;
   speed: number; // m/s
   width: number; // metres thick
@@ -108,7 +114,7 @@ export interface WaveDef {
 export type CloudLook = 'miasma' | 'mist';
 
 /** Clouds that rise about the attacker and drift after the target (round 70): a toxic one hurts the body, a dreaming one the mind. */
-export interface CloudDef {
+export interface CloudDef extends Carrying {
   frame: number; // the frame they rise
   count: number;
   radius: number;
@@ -124,7 +130,7 @@ export interface CloudDef {
 }
 
 /** A beam swept across an arc over its window (the sweeping beam): get behind it or roll through it. */
-export interface SweepDef {
+export interface SweepDef extends Carrying {
   window: Window;
   arc: readonly [from: number, to: number]; // degrees, as a hit's
   length: number;
@@ -136,7 +142,7 @@ export interface SweepDef {
 }
 
 /** Bolts loosed every few frames in several directions at once, the pattern turning as it goes (the barrage). */
-export interface BarrageDef {
+export interface BarrageDef extends Carrying {
   window: Window;
   arms: number;
   every: number; // frames between bursts
@@ -152,7 +158,7 @@ export interface BarrageDef {
 export type EffectKind = 'teleport' | 'summon' | 'gaze' | 'darkness';
 
 /** A roar or a gaze (spec §3A): it takes sanity from the investigator in range. */
-export interface SanityDef {
+export interface SanityDef extends Carrying {
   window: Window; // the frames it works on the mind
   amount: number; // sanity taken over the whole window
   range: number; // metres
@@ -279,7 +285,7 @@ export const PLAYER_MOVES = {
     cancel: 30,
     release: 32,
     track: { window: [0, 12], rate: 10 },
-    volley: { frame: 16, count: 1, spread: 0, speed: 12, radius: 0.25, range: 24, damage: 16, poise: 12, lob: true, pool: { radius: 1.9, life: 300, tick: 20, damage: 9, fire: true } },
+    volley: { frame: 16, count: 1, spread: 0, speed: 12, radius: 0.25, range: 24, damage: 16, poise: 12, lob: true, carries: { kind: 'burn', load: 34 }, pool: { radius: 1.9, life: 300, tick: 20, damage: 9, fire: true, carries: { kind: 'burn', load: 11 } } }, // (2026-12-29: who stands in it takes fire)
   },
   scatter: { frames: 30, cancel: 22 }, // a boss fight's E actions (spec §3E): the Powder of Ibn Ghazi...
   kindle: { frames: 40, cancel: 30 }, // ...relighting a lamp...

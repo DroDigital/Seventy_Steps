@@ -7,7 +7,7 @@ export const LESSER = tier('lesser', [
     id: 'deep_one', name: 'Deep One', source: 'The Shadow over Innsmouth', regions: ['innsmouth', 'rlyeh'], canonLooks: true, voice: 'croak',
     sprite: { silhouette: 'hunched', palette: 'sea', scale: 2.3, eyes: 2 }, model: { asset: 'deep_one', approved: true }, // the tale's body, its kin's hide, no fin (docs/creature_models/deep_one.md)
     behavior: { archetype: 'pack_hunter', attacks: ['deep_rake', 'deep_drag', 'deep_flail', 'deep_hop', 'deep_gout', 'deep_bay'] }, // its own blows (2026-12-07, Phase 9: data/foeMovesLesser.ts)
-    stats: st(330, 44, 46, 3.2, 0.3, 2), weak: ['fire'], drops: { echoes: 150 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 260 to 360, damage 28 to 57; eased after it was played to 330 and 46)
+    stats: st(330, 44, 46, 3.2, 0.3, 2), drops: { echoes: 150 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 260 to 360, damage 28 to 57; eased after it was played to 330 and 46)
     eldritchVariant: { sprite: { eyes: 4, glow: 'green' }, model: { asset: 'deep_one_eldritch' } }, // the same body gone further from man, webbed and gilled (2026-12-24)
   },
   {
@@ -34,14 +34,14 @@ export const LESSER = tier('lesser', [
     id: 'ghoul', name: 'Ghoul', source: __DEMO__ ? 'An Arkham Tale' : "Pickman's Model", regions: ['providence', 'dreamlands', 'slumber_stairs', 'arkham'], canonLooks: true, voice: 'meep',
     sprite: { silhouette: 'hunched', palette: 'mold', scale: 2.2, eyes: 2 }, model: { asset: 'ghoul', approved: true },
     behavior: { archetype: 'pack_hunter', attacks: ['ghoul_snap', 'ghoul_rake', 'ghoul_worry', 'ghoul_bound', 'ghoul_bone', 'ghoul_glibber'] }, // its own blows (2026-12-02: data/foeMoves.ts)
-    stats: st(260, 42, 23, 3.8, 0.3, 2), weak: ['silver'], drops: { echoes: 120 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 220 to 310, damage 26 to 26; eased after it was played to 260 and 23)
+    stats: st(260, 42, 23, 3.8, 0.3, 2), drops: { echoes: 120 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 220 to 310, damage 26 to 26; eased after it was played to 260 and 23)
     eldritchVariant: { sprite: { eyes: 3 }, model: { skin: 'eldritch' } }, // its eyes stand plain, no glow (round 46: it looked silly)
   },
   {
     id: 'ghast', name: 'Ghast', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'cough',
     sprite: { silhouette: 'quadruped', palette: 'pallid', scale: 2.2, eyes: 0 }, model: { asset: 'ghast', approved: true }, // the kangaroo's hind legs on hooves, the noseless face (docs/creature_models/ghast.md)
     behavior: { archetype: 'pack_hunter', attacks: ['ghast_nip', 'ghast_hooves', 'ghast_leap', 'ghast_maul', 'ghast_cough', 'ghast_fling'] }, // its own blows (2026-12-21, Phase 16a: data/foeMovesLesser.ts)
-    stats: st(320, 46, 54, 4.6, 0.4, 2), weak: ['light'], drops: { echoes: 110 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 250 to 350, damage 28 to 64; eased after it was played to 320 and 54)
+    stats: st(320, 46, 54, 4.6, 0.4, 2), drops: { echoes: 110 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 250 to 350, damage 28 to 64; eased after it was played to 320 and 54)
   },
   {
     id: 'zoog', name: 'Zoog', source: 'The Dream-Quest of Unknown Kadath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'flutter',
@@ -106,7 +106,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2.1, eyes: 2, body: [0.85, 0.18] }, // 0.38, as it stands drawn (round 56)
     model: { asset: 'ym_bhi', approved: true }, // the stooped dead labourer, bald and grey-pink, a dark rag at its waist and a graft seam round one forearm (docs/creature_models/ym_bhi.md, 2026-12-18, Phase 15a)
     behavior: { archetype: 'brute', attacks: ['bhi_check', 'bhi_tamp', 'bhi_take', 'bhi_cast', 'bhi_tread'] }, // its own blows (2026-12-18, Phase 15a: data/foeMovesLesser.ts)
-    stats: st(315, 46, 72, 2.2, 0.3, 2), weak: ['silver'], drops: { echoes: 70 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 240 to 340, damage 24 to 94; eased after it was played to 315 and 72)
+    stats: st(315, 46, 72, 2.2, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 240 to 340, damage 24 to 94; eased after it was played to 315 and 72)
   },
   {
     id: 'gyaa_yothn', name: 'Gyaa-yothn', source: 'The Mound', regions: ['kn_yan'], canonLooks: true,
@@ -119,13 +119,13 @@ export const LESSER = tier('lesser', [
     id: 'reanimated_corpse', name: 'Reanimated Corpse', source: 'Herbert West—Reanimator', regions: ['arkham', 'hub'], canonLooks: true,
     sprite: { silhouette: 'humanoid', palette: 'flesh', scale: 2.1, eyes: 2 }, model: { asset: 'reanimated_corpse', approved: true },
     behavior: { archetype: 'brute', attacks: ['corpse_claw', 'corpse_seize', 'corpse_batter', 'corpse_stone', 'corpse_scream'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
-    stats: st(200, 46, 18, 3, 0.3, 2), weak: ['fire', 'silver'], drops: { echoes: 70 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 180 to 250, damage 14 to 30; eased after it was played to 200 and 18)
+    stats: st(200, 46, 18, 3, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 180 to 250, damage 14 to 30; eased after it was played to 200 and 18)
   },
   {
     id: 'martense_degenerate', name: 'Martense Degenerate', source: 'The Lurking Fear', regions: ['vermont', 'dunwich'], canonLooks: true,
     sprite: { silhouette: 'hunched', palette: 'charcoal', scale: 1.7, eyes: 2 }, model: { asset: 'martense_degenerate', approved: true }, // the tale's filthy whitish gorilla thing, one eye blue, one brown (docs/creature_models/martense_degenerate.md)
     behavior: { archetype: 'pack_hunter', attacks: ['martense_fang', 'martense_claw', 'martense_tear', 'martense_drop', 'martense_clod', 'martense_stare'] }, // its own blows (2026-12-08, Phase 11: data/foeMovesLesser.ts)
-    stats: st(210, 34, 50, 4.4, 0.3, 2), weak: ['silver'], drops: { echoes: 70 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 150 to 255, damage 22 to 79; eased after it was played to 210 and 50)
+    stats: st(210, 34, 50, 4.4, 0.3, 2), drops: { echoes: 70 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 150 to 255, damage 22 to 79; eased after it was played to 210 and 50)
   },
   {
     id: 'exham_troglodyte', name: 'Exham Priory Troglodyte', source: 'The Rats in the Walls', regions: ['hub'], canonLooks: true,
@@ -138,7 +138,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'swarm', palette: 'charcoal', scale: 1.4, eyes: 2 },
     model: { asset: 'rat_swarm', approved: true }, // ten rats of one small model, filling the swarm's capsule (2026-12-03, docs/creature_models/rat_swarm.md)
     behavior: { archetype: 'swarm', attacks: ['rats_devour'] }, // its own blow (2026-12-02, Phase 3: data/foeMovesLesser.ts)
-    stats: st(75, 10, 11, 4.5, 0.4, 1), weak: ['fire'], drops: { echoes: 30 }, insightOnSight: 0,
+    stats: st(75, 10, 11, 4.5, 0.4, 1), drops: { echoes: 30 }, insightOnSight: 0,
   },
   {
     id: 'winged_hybrid', name: 'Winged Hybrid', source: 'The Festival', regions: ['providence'], canonLooks: true,
@@ -150,7 +150,7 @@ export const LESSER = tier('lesser', [
     id: 'moon_bog_wraith', name: 'Moon-Bog Wraith', source: 'The Moon-Bog', regions: ['arkham', 'vermont'], canonLooks: true,
     sprite: { silhouette: 'spectre', palette: 'pallid', scale: 2.2, eyes: 0, glow: 'green' }, model: { asset: 'moon_bog_wraith', approved: true }, // the bodiless plan: ribbons, light and mist (docs/creature_models/moon_bog_wraith.md)
     behavior: { archetype: 'mind_thief', attacks: ['wraith_pipes', 'wraith_beckon', 'wraith_drown'] }, // its own blows (2026-12-02, Phase 3: data/foeMovesLesser.ts)
-    stats: st(155, 30, 28, 3.2, 0.8, 5), resist: ['slash', 'blunt'], weak: ['light', 'silver'], drops: { echoes: 80 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 120 to 205, damage 14 to 56; eased after it was played to 155 and 28)
+    stats: st(155, 30, 28, 3.2, 0.8, 5), drops: { echoes: 80 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 120 to 205, damage 14 to 56; eased after it was played to 155 and 28)
   },
   {
     id: 'being_of_ib', name: 'Being of Ib', source: 'The Doom that Came to Sarnath', regions: ['dreamlands', 'slumber_stairs'], canonLooks: true, voice: 'silent', // ("without voice": 2026-12-21, Phase 16b)
@@ -170,7 +170,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'humanoid', palette: 'sand', scale: 2.2, eyes: 2 },
     model: { asset: 'hybrid_mummy', approved: true },
     behavior: { archetype: 'brute', attacks: ['mummy_snap', 'mummy_slam', 'mummy_grab', 'mummy_swipe', 'mummy_urn', 'mummy_groan'] }, // its own blows (2026-12-17, Phase 14a: data/foeMovesLesser.ts)
-    stats: st(330, 46, 56, 2.6, 0.4, 2), weak: ['fire', 'silver'], drops: { echoes: 100 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 260 to 360, damage 26 to 73; eased after it was played to 330 and 56)
+    stats: st(330, 46, 56, 2.6, 0.4, 2), drops: { echoes: 100 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 260 to 360, damage 26 to 73; eased after it was played to 330 and 56)
   },
   {
     id: 'venusian_man_lizard', name: 'Venusian Man-Lizard', source: 'In the Walls of Eryx', regions: ['yuggoth'], canonLooks: true, voice: 'silent',
@@ -184,7 +184,7 @@ export const LESSER = tier('lesser', [
     sprite: { silhouette: 'hunched', palette: 'pallid', scale: 2, eyes: 2 },
     model: { asset: 'beast_in_the_cave', approved: true }, // the lost man, snow-white, long white hair, open hands that cannot grasp (docs/creature_models/beast_in_the_cave.md, 2026-12-18, Phase 15b)
     behavior: { archetype: 'ambusher', attacks: ['cave_chop', 'cave_pin', 'cave_stumble', 'cave_echo', 'cave_voice'] }, // its own blows (2026-12-18, Phase 15b: data/foeMovesLesser.ts)
-    stats: st(220, 34, 67, 3.8, 0.2, 2), weak: ['silver'], drops: { echoes: 60 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 160 to 240, damage 22 to 88; eased after it was played to 220 and 67)
+    stats: st(220, 34, 67, 3.8, 0.2, 2), drops: { echoes: 60 }, insightOnSight: 0, // (2026-12-25, the rebalance: health 160 to 240, damage 22 to 88; eased after it was played to 220 and 67)
   },
   {
     id: 'child_of_yig', name: 'Child of Yig', source: 'The Curse of Yig', regions: ['kn_yan'], canonLooks: true, voice: 'hiss',

@@ -1,0 +1,363 @@
+import { describe, expect, it } from 'vitest';
+import type { Entity } from '../src/core/ecs';
+import { AFFINITIES } from '../src/data/affinities';
+import { AFFLICTION_IDS, AILING, ON_FOES, ON_HIM, type AfflictionId } from '../src/data/afflictions';
+import { ATTACKS, compileAttack } from '../src/data/attacks';
+import { BLOW_AFFLICTIONS, BLOW_LINES } from '../src/data/blowAfflictions';
+import type { MoveDef } from '../src/data/moves';
+import { ENTITIES, getEntity } from '../src/data/registry';
+import type { AttackId } from '../src/data/schema';
+import { DIFFICULTIES, SIM } from '../src/data/tuning';
+import { startMove } from '../src/systems/actions';
+import { breathOf, brittle, cure, holds, load, paceOf } from '../src/systems/afflictions';
+import { kindWeight, temperOf } from '../src/systems/affinity';
+import { strike } from '../src/systems/combat';
+import type { Game } from '../src/systems/components';
+import { attacksOf, resolveCreature, spawnCreature, toCombatant } from '../src/systems/creatures';
+import { restore } from '../src/systems/death';
+import { createGame } from '../src/systems/game';
+import { emptyInput } from '../src/core/input';
+import { bossGame, calm, engage } from './bossHelpers';
+import { place, press, scriptedGame, steps } from './helpers';
+
+const FULL = 100;
+const hp = (g: Game, id: Entity): number => g.ecs.c.health.get(id)!.hp;
+const maxOf = (g: Game, id: Entity): number => g.ecs.c.health.get(id)!.max;
+/** Brings `kind` on `id` at once. */
+const afflict = (g: Game, id: Entity, by: Entity, kind: AfflictionId): boolean => load(g, id, by, { kind, load: 1000 });
+
+/** The arena with `id` in it, its mind taken out, and the investigator well away from it. */
+function foeGame(id: string): { g: Game; foe: Entity; me: Entity } {
+  const g = createGame({ creature: id });
+  const foe = [...g.ecs.c.model].find(([, m]) => m === `creature:${id}`)![0];
+  g.ecs.c.brain.delete(foe);
+  const at = g.ecs.c.transform.get(foe)!.pos;
+  place(g, g.player.id, at.x, at.z + 14, Math.PI);
+  return { g, foe, me: g.player.id };
+}
+
+/** Everything of a move that can carry one. */
+const carriers = (m: MoveDef): unknown[] =>
+  [m.hit, m.shot, m.volley, m.volley?.pool, m.pool, m.marks, m.marks?.leaves, m.wave, m.cloud, m.sweep, m.barrage, m.sanity].filter((x) => x && (x as { carries?: unknown }).carries);
+
+describe('which blows carry what (data/blowAfflictions.ts)', () => {
+  it('names only blows there are, each once, with a load that tells', () => {
+    for (const [id, , n] of BLOW_LINES) {
+      expect(ATTACKS[id as AttackId], id).toBeDefined();
+      expect(n, id).toBeGreaterThanOrEqual(10);
+      expect(n, id).toBeLessThanOrEqual(FULL);
+    }
+    expect(BLOW_LINES.length).toBe(BLOW_AFFLICTIONS.size); // (none in two of the tables)
+  });
+
+  it('lays each on the move it compiles to, for some creature that strikes it', () => {
+    const struck = new Map<string, MoveDef[]>();
+    const all = ENTITIES.flatMap((d) => [d, ...(['eldritch', 'boss'] as const).flatMap((v) => resolveCreature(d.id, v) ?? [])]);
+    for (const d of all) for (const [id, m] of Object.entries(toCombatant(d).moves)) struck.set(id, [...(struck.get(id) ?? []), m]);
+    const lost: string[] = [];
+    for (const [id] of BLOW_LINES) {
+      const moves = struck.get(id) ?? [];
+      if (!moves.some((m) => carriers(m).length > 0)) lost.push(`${id} (${moves.length ? 'carries nothing' : 'struck by none'})`);
+    }
+    expect(lost).toEqual([]);
+  });
+
+  it('gives every sort to the ordinary foes, and leaves some blows only to hurt', () => {
+    const kinds = new Set<AfflictionId>();
+    let [plain, carrying] = [0, 0];
+    for (const d of ENTITIES.filter((e) => e.tier === 'lesser' || e.tier === 'greater')) {
+      for (const id of attacksOf(d)) {
+        const c = BLOW_AFFLICTIONS.get(id);
+        if (c) kinds.add(c.kind);
+        if (c) carrying++;
+        else plain++;
+      }
+    }
+    expect([...kinds].sort()).toEqual([...AFFLICTION_IDS].sort());
+    expect(carrying).toBeGreaterThan(plain * 0.4);
+    expect(plain).toBeGreaterThan(carrying * 0.4);
+  });
+
+  it('counts a pool by the second, whatever its tick', () => {
+    const [id] = BLOW_LINES.find(([x]) => ATTACKS[x as AttackId].pool && ENTITIES.some((e) => attacksOf(e).includes(x as AttackId)))!;
+    const d = ENTITIES.find((e) => attacksOf(e).includes(id as AttackId))!;
+    const m = compileAttack(id as AttackId, d.stats, 1.8);
+    const pool = (m.pool ?? m.volley?.pool)!;
+    expect(pool.carries!.load * (60 / pool.tick)).toBeCloseTo(BLOW_AFFLICTIONS.get(id)!.load, 5);
+  });
+});
+
+describe('how one takes hold', () => {
+  it('loads by the blows that land, and by none that is dodged, guarded or a phantom\'s', () => {
+    const { g, player, deepOne } = scriptedGame();
+    const blow = { damage: 10, poise: 5, guard: 5, hitstop: 0, parryable: true, interrupts: false, carries: { kind: 'bleed', load: 40 } } as const;
+    const a = g.ecs.c.actor.get(player)!;
+    const carried = (): number => g.ecs.c.ail.get(player)?.load.bleed ?? 0;
+    startMove(a, 'roll');
+    a.frame = 5;
+    expect(strike(g, deepOne, player, blow)).toBe('dodged');
+    expect(carried()).toBe(0);
+    a.move = null;
+    expect(strike(g, deepOne, player, blow)).not.toBe('dodged');
+    expect(carried()).toBe(40);
+  });
+
+  it('runs off when it is left alone, and not before', () => {
+    const { g, player, deepOne } = scriptedGame();
+    place(g, player, 40, 40, 0);
+    load(g, player, deepOne, { kind: 'poison', load: 60 });
+    steps(g, AILING.calm);
+    expect(g.ecs.c.ail.get(player)!.load.poison).toBe(60);
+    steps(g, 60);
+    expect(g.ecs.c.ail.get(player)!.load.poison!).toBeLessThan(50);
+    steps(g, 60 * 5);
+    expect(g.ecs.c.ail.has(player)).toBe(false);
+  });
+
+  it('is not loaded again while it holds', () => {
+    const { g, player, deepOne } = scriptedGame();
+    expect(afflict(g, player, deepOne, 'burn')).toBe(true);
+    expect(afflict(g, player, deepOne, 'burn')).toBe(false);
+    expect(g.ecs.c.ail.get(player)!.load.burn).toBeUndefined();
+  });
+
+  it('fire and frost put each other out', () => {
+    const { g, player, deepOne } = scriptedGame();
+    afflict(g, player, deepOne, 'burn');
+    afflict(g, player, deepOne, 'frost');
+    expect([holds(g, player, 'burn'), holds(g, player, 'frost')]).toEqual([false, true]);
+    afflict(g, player, deepOne, 'burn');
+    expect([holds(g, player, 'burn'), holds(g, player, 'frost')]).toEqual([true, false]);
+  });
+
+  it('leaves the dream\'s own companions alone, and nothing at all to a phantom', () => {
+    const g = createGame();
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    const cat = spawnCreature(g, ENTITIES.find((e) => e.tier === 'ally')!.id, { x: at.x + 3, z: at.z, yaw: 0 }, undefined, g.player.id)!;
+    expect(afflict(g, cat, g.player.id, 'bleed')).toBe(false);
+  });
+});
+
+describe('on the investigator', () => {
+  const start = (): { g: Game; me: Entity; foe: Entity } => {
+    const { g, player, deepOne } = scriptedGame();
+    const at = g.ecs.c.transform.get(deepOne)!.pos;
+    place(g, player, at.x, at.z + 16, Math.PI);
+    return { g, me: player, foe: deepOne };
+  };
+  /** The share of the whole health lost over `n` frames with `input` held. */
+  const lost = (g: Game, me: Entity, n: number, input = emptyInput()): number => {
+    const from = hp(g, me);
+    steps(g, n, input);
+    return (from - hp(g, me)) / maxOf(g, me);
+  };
+
+  it('bleeding takes its share at once and by the second, twice as fast of one who runs', () => {
+    const { g, me, foe } = start();
+    const whole = hp(g, me);
+    afflict(g, me, foe, 'bleed');
+    expect((whole - hp(g, me)) / maxOf(g, me)).toBeCloseTo(ON_HIM.bleed.atOnce, 1);
+    const still = lost(g, me, 240);
+    expect(still).toBeCloseTo(ON_HIM.bleed.second * 4, 1);
+    const b = start();
+    afflict(b.g, b.me, b.foe, 'bleed');
+    const run = { ...emptyInput(), moveY: 1 };
+    run.held.dodge = true;
+    steps(b.g, 1, { ...press('dodge'), moveY: 1 });
+    b.g.ecs.c.stamina.get(b.me)!.value = 1e6;
+    expect(lost(b.g, b.me, 240, run)).toBeGreaterThan(still * 1.5);
+  });
+
+  it('Reagent closes a wound, and burns a poison out for half its good', () => {
+    const { g, me, foe } = start();
+    afflict(g, me, foe, 'bleed');
+    afflict(g, me, foe, 'poison');
+    g.ecs.c.health.get(me)!.hp = 20;
+    let healed = 0;
+    g.events.on('Healed', (e) => void (healed = e.amount));
+    steps(g, 1, press('heal'));
+    steps(g, 90);
+    expect([holds(g, me, 'bleed'), holds(g, me, 'poison')]).toEqual([false, false]);
+    const sound = start();
+    sound.g.ecs.c.health.get(sound.me)!.hp = 20;
+    let whole = 0;
+    sound.g.events.on('Healed', (e) => void (whole = e.amount));
+    steps(sound.g, 1, press('heal'));
+    steps(sound.g, 90);
+    expect(healed / whole).toBeCloseTo(ON_HIM.poison.dose, 1);
+  });
+
+  it('a burn is rolled out in two rolls, and wears one who stands there by a tenth and more', () => {
+    const { g, me, foe } = start();
+    afflict(g, me, foe, 'burn');
+    expect(lost(g, me, ON_HIM.burn.frames + 5)).toBeGreaterThan(0.1);
+    expect(holds(g, me, 'burn')).toBe(false);
+    afflict(g, me, foe, 'burn');
+    const roll = { ...press('dodge'), moveY: 1 };
+    for (let i = 0; i < 2; i++) {
+      steps(g, 1, roll);
+      steps(g, 45, { ...emptyInput(), moveY: 1 });
+    }
+    expect(holds(g, me, 'burn')).toBe(false);
+  });
+
+  it('the cold slows the breath and the pace, and burning oil beside them drives it off', () => {
+    const { g, me, foe } = start();
+    expect([paceOf(g, me), breathOf(g, me)]).toEqual([1, 1]);
+    afflict(g, me, foe, 'frost');
+    expect([paceOf(g, me), breathOf(g, me)]).toEqual([ON_HIM.frost.pace, ON_HIM.frost.breath]);
+    steps(g, 30);
+    expect(holds(g, me, 'frost')).toBe(true);
+    const at = g.ecs.c.transform.get(me)!.pos;
+    const fire = g.ecs.spawn();
+    g.ecs.c.transform.set(fire, { pos: { x: at.x + 1.5, y: at.y, z: at.z }, prev: { ...at }, yaw: 0, prevYaw: 0 });
+    g.ecs.c.hazard.set(fire, { owner: me, faction: 'ally', radius: 1, life: 200, tick: 20, next: 20, damage: 1, fire: true } as never);
+    steps(g, 2);
+    expect(holds(g, me, 'frost')).toBe(false);
+  });
+
+  it('delirium takes the mind, Laudanum ends it and keeps it off', () => {
+    const { g, me, foe } = start();
+    const sane = g.mind.sanity;
+    afflict(g, me, foe, 'delirium');
+    expect(sane - g.mind.sanity).toBeCloseTo(ON_HIM.delirium.mind, 0);
+    steps(g, 60);
+    expect(sane - g.mind.sanity).toBeGreaterThan(ON_HIM.delirium.mind + 0.5);
+    steps(g, 1, press('item'));
+    steps(g, 90);
+    expect(holds(g, me, 'delirium')).toBe(false);
+    expect(afflict(g, me, foe, 'delirium')).toBe(false);
+  });
+
+  it('can kill, and nothing of it is left on one who rises', () => {
+    const { g, me, foe } = start();
+    let by: Entity | null | undefined;
+    g.events.on('Died', (e) => void (e.entity === me && (by = e.killer)));
+    afflict(g, me, foe, 'poison');
+    g.ecs.c.health.get(me)!.hp = 1;
+    steps(g, 300);
+    expect(by).toBe(foe);
+    restore(g, me, { x: 0, z: 0, yaw: 0 });
+    expect(g.ecs.c.ail.has(me)).toBe(false);
+  });
+
+  it('weighs as the difficulty has it', () => {
+    const at = (difficulty: 'light' | 'nightmare'): number => {
+      const { g, me, foe } = start();
+      g.player.difficulty = difficulty;
+      const from = hp(g, me);
+      afflict(g, me, foe, 'bleed');
+      steps(g, 300);
+      return from - hp(g, me);
+    };
+    expect(at('nightmare') / at('light')).toBeCloseTo(DIFFICULTIES.nightmare.foe / DIFFICULTIES.light.foe, 0);
+  });
+});
+
+describe('on a foe', () => {
+  it('bleeding bursts for a share of its health, less of a greater one, least of a horror', () => {
+    const share = (id: string): number => {
+      const { g, foe, me } = foeGame(id);
+      const from = hp(g, foe);
+      expect(afflict(g, foe, me, 'bleed'), id).toBe(true);
+      return (from - hp(g, foe)) / maxOf(g, foe);
+    };
+    expect(share('man_of_leng')).toBeCloseTo(ON_FOES.bleed.atOnce.lesser * (getEntity('man_of_leng')!.frail?.includes('bleed') ? 1.25 : 1), 1);
+    expect(share('gug')).toBeLessThan(0.12);
+    expect(share('father_dagon')).toBeLessThan(0.05);
+  });
+
+  it('poison and fire take theirs in time, and a death by them is the investigator\'s', () => {
+    const { g, foe, me } = foeGame('moon_beast');
+    let killer: Entity | null | undefined;
+    g.events.on('Died', (e) => void (e.entity === foe && (killer = e.killer)));
+    const from = hp(g, foe);
+    afflict(g, foe, me, 'poison');
+    steps(g, ON_FOES.poison.frames + 10);
+    const share = (from - hp(g, foe)) / maxOf(g, foe);
+    expect(share).toBeGreaterThan(0.12);
+    expect(share).toBeLessThan(0.27);
+    g.ecs.c.health.get(foe)!.hp = 1;
+    afflict(g, foe, me, 'burn');
+    steps(g, 120);
+    expect(killer).toBe(me);
+  });
+
+  it('the cold opens it to every blow and slows it, and a horror keeps its pace', () => {
+    const { g, foe, me } = foeGame('man_of_leng');
+    expect(brittle(g, foe)).toBe(1);
+    afflict(g, foe, me, 'frost');
+    expect(brittle(g, foe)).toBeGreaterThan(1.1);
+    expect(paceOf(g, foe)).toBe(ON_FOES.frost.pace);
+    const b = foeGame('father_dagon');
+    afflict(b.g, b.foe, b.me, 'frost');
+    expect(paceOf(b.g, b.foe)).toBe(1);
+  });
+
+  it('delirium leaves an ordinary foe reeling, open to a critical blow; and takes a third of a horror\'s stance', () => {
+    const { g, foe, me } = foeGame('man_of_leng');
+    afflict(g, foe, me, 'delirium');
+    expect(g.ecs.c.actor.get(foe)!.move).toBe('parried');
+    const b = bossGame('the_outsider');
+    engage(b);
+    calm(b);
+    const po = b.g.ecs.c.poise.get(b.boss)!;
+    po.value = po.max;
+    if (temperOf(b.g, b.boss, 'delirium') !== 'immune') {
+      afflict(b.g, b.boss, b.g.player.id, 'delirium');
+      expect(po.value / po.max).toBeCloseTo(2 / 3, 1);
+    }
+  });
+
+  it('a horror hardens to each a little more every time', () => {
+    const { g, foe, me } = foeGame('father_dagon');
+    const needed = (): number => {
+      let n = 0;
+      while (!load(g, foe, me, { kind: 'bleed', load: 5 }) && n < 500) n++;
+      return n;
+    };
+    const first = needed();
+    steps(g, ON_FOES.bleed.frames + 2);
+    expect(needed() / first).toBeCloseTo(AILING.harden, 0);
+  });
+
+  it('takes it by its nature: sooner, later, or never', () => {
+    const { g, foe, me } = foeGame('hybrid_mummy');
+    const def = getEntity('hybrid_mummy')!;
+    expect(def.immune?.length).toBeGreaterThan(0);
+    expect(afflict(g, foe, me, def.immune![0])).toBe(false);
+  });
+
+  it('is cleared by a cure', () => {
+    const { g, foe, me } = foeGame('man_of_leng');
+    afflict(g, foe, me, 'burn');
+    expect(cure(g, foe, 'burn')).toBe(true);
+    expect(cure(g, foe, 'burn')).toBe(false);
+  });
+});
+
+describe('strengths and weaknesses (data/affinities.ts)', () => {
+  it('has a line for every creature that is fought, and none for one there is not', () => {
+    const fought = ENTITIES.filter((e) => e.tier !== 'ally').map((e) => e.id);
+    expect(fought.filter((id) => !(id in AFFINITIES))).toEqual([]);
+    expect(Object.keys(AFFINITIES).filter((id) => !fought.includes(id))).toEqual([]);
+  });
+
+  it('never says two things of one affliction', () => {
+    for (const [id, a] of Object.entries(AFFINITIES)) {
+      const all = [...(a.frail ?? []), ...(a.hardy ?? []), ...(a.immune ?? [])];
+      expect(new Set(all).size, id).toBe(all.length);
+      expect((a.weak ?? []).filter((x) => a.resist?.includes(x)), id).toEqual([]);
+    }
+  });
+
+  it('weighs a blow by the kind that serves it best, and only the investigator\'s', () => {
+    const e = ENTITIES.find((d) => d.resist?.includes('slash') && d.tier === 'greater')!;
+    const { g, foe } = foeGame(e.id);
+    expect(kindWeight(g, foe, ['slash'])).toBeLessThan(1);
+    expect(kindWeight(g, foe, undefined)).toBe(1);
+    expect(kindWeight(g, g.player.id, ['slash'])).toBe(1);
+  });
+});
+
+it('keeps its clock by the frame', () => expect(AILING.second).toBe(SIM.hz));

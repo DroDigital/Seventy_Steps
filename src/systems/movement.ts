@@ -10,6 +10,7 @@ import { STANCE } from '../data/bossTuning';
 import { REALITY } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
+import { paceOf } from './afflictions';
 import { stepAt } from './travel';
 import { isAbsent, type Game } from './components';
 import { managed } from './npcLife';
@@ -52,6 +53,7 @@ export function movementSystem(g: Game, dt: number): void {
     const m = mover.get(id);
     const def = a && moveDef(a);
     const k = id === g.player.id ? wading : 1;
+    const walk = k * paceOf(g, id); // (the cold slows a walk, not a blow or a roll)
     if (a && def) {
       const mo = def.motion;
       if (mo && inWindow(mo.window, a.frame)) {
@@ -63,13 +65,13 @@ export function movementSystem(g: Game, dt: number): void {
       const tk = def.track;
       if (tk && m?.face != null && inWindow(tk.window, a.frame)) tr.yaw = turnToward(tr.yaw, m.face, tk.rate * dt);
       if (def.walk && m) { // walking on, slowly (a swallow, a shot of Reagent)
-        tr.pos.x += m.vx * dt * k * def.walk;
-        tr.pos.z += m.vz * dt * k * def.walk;
+        tr.pos.x += m.vx * dt * walk * def.walk;
+        tr.pos.z += m.vz * dt * walk * def.walk;
         if (m.face !== null && !tk) tr.yaw = turnToward(tr.yaw, m.face, m.turnRate * dt);
       }
     } else if (m) {
-      tr.pos.x += m.vx * dt * k;
-      tr.pos.z += m.vz * dt * k;
+      tr.pos.x += m.vx * dt * walk;
+      tr.pos.z += m.vz * dt * walk;
       if (m.face !== null) tr.yaw = turnToward(tr.yaw, m.face, m.turnRate * dt);
     }
     const s = shove.get(id);

@@ -7,7 +7,9 @@
 
 import { t } from '../core/i18n';
 import { MEASURE, REAGENT, SIM } from '../data/tuning';
+import { ON_HIM } from '../data/afflictions';
 import { moveDef } from './actions';
+import { cure } from './afflictions';
 import type { Game } from './components';
 import { doseShare } from './measure';
 
@@ -20,7 +22,9 @@ export function reagentSystem(g: Game): void {
   g.player.reagent--; // spent as it takes: a dose cut short by a blow before its item frame is kept
   const h = g.ecs.c.health.get(id)!;
   const share = doseShare(g);
-  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share));
+  cure(g, id, 'bleed'); // it closes a wound...
+  const poisoned = cure(g, id, 'poison'); // ...and burns a poison out, which takes half of it
+  const amount = Math.min(h.max - h.hp, Math.round(h.max * REAGENT.heal * share * (poisoned ? ON_HIM.poison.dose : 1)));
   h.hp += amount;
   g.player.mended = Math.round(REAGENT.mend * SIM.hz); // and holds: lingering hurts do no harm for a while (combat.ts)
   g.events.emit('Healed', { entity: id, amount });

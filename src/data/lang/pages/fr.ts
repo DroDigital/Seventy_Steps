@@ -50,6 +50,7 @@ export const FR_PAGES: Readonly<Record<PageKey, string>> = {
   'beast.kind.ally': 'ceux qui ne vous veulent pas de mal',
   'beast.what.slash': 'la lame',
   'beast.what.blunt': 'un coup lourd',
+  'beast.what.thrust': 'la pointe',
   'beast.what.shot': 'le revolver',
   'beast.what.fire': 'le feu',
   'beast.what.light': 'la lumière',

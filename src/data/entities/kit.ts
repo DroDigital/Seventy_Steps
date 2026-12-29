@@ -1,5 +1,6 @@
 /** Shorthands that keep each roster entry a few lines of data. */
 
+import { AFFINITIES } from '../affinities';
 import type { ArchetypeId, ArchetypeParams, ArenaChange, AttackId, BossPhase, BossScript, EntityDef, PhaseOpening, RealityHook, Stats, Tier } from '../schema';
 
 export type Entry = Omit<EntityDef, 'tier'>;
@@ -14,7 +15,8 @@ export const st = (hp: number, poise: number, damage: number, speed: number, san
   sanityDamage,
 });
 
-export const tier = (t: Tier, entries: readonly Entry[]): EntityDef[] => entries.map((e) => ({ ...e, tier: t }));
+/** The entries of a tier, each with what it is weak to and what it withstands (data/affinities.ts) laid on it. */
+export const tier = (t: Tier, entries: readonly Entry[]): EntityDef[] => entries.map((e) => ({ ...e, ...AFFINITIES[e.id], tier: t }));
 
 /** What a boss phase brings besides its attacks. */
 interface PhaseExtras {

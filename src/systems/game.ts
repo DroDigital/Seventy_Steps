@@ -96,6 +96,7 @@ import { registerNyarlathotep } from './signatures/nyarlathotep';
 import { shotSystem } from './revolver';
 import { gunSystem, registerGun } from './gun';
 import { createMind, registerSanity, sanitySystem } from './sanity';
+import { afflictionSystem } from './afflictions';
 import { applySave, type SaveData } from './save';
 import { spawnCombatant, spawnPlayer } from './spawn';
 import { specialSystem } from './specials';
@@ -301,6 +302,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   dungeonTrapSystem(g); // 2026-11-27: the dungeons' traps: spikes, darts, blades, flames, crushers, boulders, gas, watchers, tides
   discoverySystem(g); // round 63: a house seen, a page read, a vigil kept, a gate given
   vitalsSystem(g, dt);
+  afflictionSystem(g, dt); // 2026-12-29: bleeding, poison, burning, freezing, delirium, once every blow of the step has landed and before a remedy taken in it
   sanitySystem(g, dt);
   reagentSystem(g);
   gunSystem(g);
