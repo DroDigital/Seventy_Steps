@@ -47,7 +47,7 @@ describe('the quest tracker (ui/questTracker.ts)', () => {
     for (const { id, table } of LANGS) {
       if (id === 'en') continue; // (there they read as titles: "Call on The Captain's Widow")
       for (const k of ['hud.track.door', 'hud.track.give'] as const) expect(table[k], `${id} ${k}`).toMatch(/: \{name\}$/);
-      expect(table['hud.callOn'], id).toMatch(/:$/); // (the prompt at the door puts the name after it)
+      for (const k of ['hud.callOn', 'hud.restAt'] as const) expect(table[k], `${id} ${k}`).toMatch(/:$/); // (the prompt at a door, and at an Elder Sign, puts the name after it)
     }
   });
 
