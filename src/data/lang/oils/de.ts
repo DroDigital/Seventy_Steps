@@ -32,7 +32,7 @@ export const DE_OILS: Readonly<Record<OilsKey, string>> = {
   'loot.some.lantern': 'Öle für die Laterne',
   'beast.shuns': 'Fürchtet das Licht: Es hält sich vom Schein der Laterne fern, solange Altaröl darin brennt.',
   'guide.title.lantern': 'Öle für die Laterne',
-  'hint.lantern': 'Lampenöl brennt in der Laterne, so lange ihr wollt. Andere Öle brennen darin etwa eine Minute, jedes in seiner eigenen Farbe, und jedes wirkt auf die, die in seinem Licht stehen, Freund wie Feind: Ein schwacher Ring am Boden zeigt, wie weit es reicht. {oil} wählt eines, {pour} gießt es ein. Bis ihr es verbrannt habt, kennt ihr ein Öl nur nach seinem Aussehen.',
+  'hint.lantern': 'Lampenöl brennt in der Laterne, so lange ihr wollt. Andere Öle brennen darin etwa eine Minute, jedes in seiner eigenen Farbe, und jedes wirkt auf die, die in seinem Licht stehen, Freund wie Feind. {oil} wählt eines, {pour} gießt es ein. Bis ihr es verbrannt habt, kennt ihr ein Öl nur nach seinem Aussehen.',
   'guide.title.hood': 'Die Haube der Laterne',
   'hint.hood': 'Ist kein Öl gewählt, zieht {pour} die Haube über die Flamme der Laterne oder öffnet sie wieder. Unter der Haube gibt sie kein Licht: Gegner sehen euch aus geringerer Entfernung, und das Öl darin bleibt für später erhalten. Was ihr Licht fürchtete, wird kommen. Ein entwurzelter Geist löscht die Laterne von selbst.',
   'guide.title.shy': 'Was das Licht fürchtet',

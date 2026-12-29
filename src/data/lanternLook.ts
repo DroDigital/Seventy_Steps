@@ -2,7 +2,7 @@
  * How the investigator's lantern looks (2026-12-28; docs/LANTERN.md): its brass, its glass, the oil in its font, the way it hangs. What its fire does is
  * data/lanternFire.ts's, what its oils do in the light data/lanternOils.ts's. Metres, seconds, display colours.
  */
-import { LANTERN_WORK, type LanternOilId } from './lanternOils';
+import type { LanternOilId } from './lanternOils';
 import { LANTERN, type Vec3 } from './tuning';
 
 /** Its metal (render/shaders/lanternMetal.ts). A pair is what a dull place takes and what a polished one does, where nothing else is said. */
@@ -97,6 +97,7 @@ export const LANTERN_POOL = {
   over: 0.55, // where the flame outshines the moon and the sky, how much of their light gives way to it: as bright as it was, and of the flame's colour (its light thrown about by the ground and the walls)
   high: 0.74, // metres the flame hangs over the ground he stands on
   eases: 5, // 1/s: how quickly the light of one oil takes over from that of another
+  past: 1.2, // an oil's light is gone at so many times as far as what it does there: what the eye takes for the end of it is the end of that, with no line to say so (2026-12-29: there was one, and "there shouldn't be a ring")
 };
 
 /** The places told to the world's shader of what stands in the lantern's light beside him: his hip, knee and ankle, the right and then the left. */
@@ -131,15 +132,8 @@ export const LANTERN_FRIEZE = {
   turns: [11, 3] as const, // seconds before the oil is out: from when, and till when, the men in the line turn into something else
   ground: { deep: 0.5, feet: [1.2, 1.7] as const, long: 2.6, wide: 1.2, widens: 0.45, soft: 0.014 }, // on the ground, lying: from where his feet are, how long for a man's height, how broad for one, and how much they broaden outward (1: as a wedge does, all legs and one huge head; 0: not at all)
   near: [0.8, 1.4] as const, // how far off they come in...
-  far: [5, 7.6] as const, // ...and are lost
-};
-
-/** The line on the ground where a special oil's light ends to do what it does. */
-export const LANTERN_RING = {
-  within: 1.1, high: LANTERN_WORK.rise, // metres inward it fades over; and it lies on ground as far over or under his as the oil does its work
-  thread: 0.11, without: 0.05, wanders: [0.34, 0.46] as const, // its two threads: metres each fades over inward and outward, and how far they wander across the true line, from side to side
-  light: 0.5, evens: [0.36, 5] as const, // how bright it is on ground so pale, and how many times more of it darker ground is given to show it as well, at the most
-  runs: 3.2, shows: 5, fades: 4, // how quickly it runs out as an oil takes, comes, and fades: shares a second
+  far: [0.66, 0.95] as const, // ...and are lost, in shares of the way to where the light itself ends (so they draw in with it as the oil fails)
+  evens: [0.36, 5] as const, // how bright its lines are on ground so pale, and how many times more of them darker ground is given to show them as well, at the most
 };
 
 /** On a page of the menus (render/showpieces.ts). */

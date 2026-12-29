@@ -6,8 +6,8 @@
  */
 
 import type { FxParams } from './fx';
-import { LANTERN, REALITY } from '../data/tuning';
 import type { Reality } from '../systems/components';
+import { POOL } from './lanternPool';
 import { night } from './realmLook';
 import { worldUniforms } from './worldMaterial';
 
@@ -23,10 +23,10 @@ export function applyReality(fx: FxParams, r: Reality): void {
   fx.ripple += 0.004 * r.warp;
 }
 
-/** The night's light under the darkness hook (the realm's, render/realmLook.ts, is the base). */
-export function lightReality(r: Reality, reach = 1): void {
+/** The night's light under the darkness hook (the realm's, render/realmLook.ts, is the base). `carried`: how much farther or less far the lantern's goes here than of itself (systems/lanternLight.ts). */
+export function lightReality(r: Reality, carried = 1): void {
   const u = worldUniforms;
-  u.uLanternRange.value = LANTERN.range * reach * (1 - REALITY.darkLantern * r.darkness); // (`reach`: a keepsake's lens, systems/keepsakes.ts; within the shadow map's far plane, LANTERN_SHADOW.reach)
+  u.uLanternRange.value = POOL.range * carried; // (within the shadow map's far plane, LANTERN_SHADOW.reach)
   u.uLightColor.value.copy(night.moon).multiplyScalar(1 - r.darkness);
   u.uAmbient.value.copy(night.ambient).multiplyScalar(1 - 0.6 * r.darkness);
 }

@@ -32,7 +32,7 @@ export const ES_OILS: Readonly<Record<OilsKey, string>> = {
   'loot.some.lantern': 'aceites para el farol',
   'beast.shuns': 'Teme a la luz: se mantiene fuera de la del farol mientras arda en él aceite de santuario.',
   'guide.title.lantern': 'Aceites para el farol',
-  'hint.lantern': 'El aceite de lámpara arde en el farol todo el tiempo que quieras. Otros aceites arden en él alrededor de un minuto, cada uno de su propio color, y cada uno hace algo a quienes están a su luz, amigos o enemigos: un tenue anillo en el suelo muestra hasta dónde llega. {oil} elige uno, {pour} lo vierte. Hasta que lo hayas quemado, solo conoces un aceite por su aspecto.',
+  'hint.lantern': 'El aceite de lámpara arde en el farol todo el tiempo que quieras. Otros aceites arden en él alrededor de un minuto, cada uno de su propio color, y cada uno hace algo a quienes están a su luz, amigos o enemigos. {oil} elige uno, {pour} lo vierte. Hasta que lo hayas quemado, solo conoces un aceite por su aspecto.',
   'guide.title.hood': 'La capucha del farol',
   'hint.hood': 'Sin ningún aceite elegido, {pour} baja la capucha sobre la llama del farol, o la abre. Bajo la capucha no da luz: los enemigos te ven desde menos lejos, y el aceite que contiene se guarda para después. Lo que temía su luz vendrá. Una mente a la deriva apaga el farol por sí sola.',
   'guide.title.shy': 'Lo que teme a la luz',

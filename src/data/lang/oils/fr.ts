@@ -32,7 +32,7 @@ export const FR_OILS: Readonly<Record<OilsKey, string>> = {
   'loot.some.lantern': 'huiles pour la lanterne',
   'beast.shuns': 'Craint la lumière : se tient hors de celle de la lanterne tant qu’il y brûle de l’huile de sanctuaire.',
   'guide.title.lantern': 'Des huiles pour la lanterne',
-  'hint.lantern': 'L’huile de lampe brûle dans la lanterne aussi longtemps que vous voulez. D’autres huiles y brûlent une minute environ, chacune de sa propre couleur, et chacune agit sur ceux qui se tiennent dans sa lumière, amis ou ennemis : un faible anneau au sol montre jusqu’où elle porte. {oil} en choisit une, {pour} la verse. Tant que vous ne l’avez pas brûlée, vous ne la connaissez qu’à son aspect.',
+  'hint.lantern': 'L’huile de lampe brûle dans la lanterne aussi longtemps que vous voulez. D’autres huiles y brûlent une minute environ, chacune de sa propre couleur, et chacune agit sur ceux qui se tiennent dans sa lumière, amis ou ennemis. {oil} en choisit une, {pour} la verse. Tant que vous ne l’avez pas brûlée, vous ne la connaissez qu’à son aspect.',
   'guide.title.hood': 'Le capuchon de la lanterne',
   'hint.hood': 'Si aucune huile n’est choisie, {pour} rabat le capuchon sur la flamme de la lanterne, ou le relève. Sous le capuchon, elle n’éclaire plus : les ennemis vous voient de moins loin, et l’huile qu’elle contient est gardée pour plus tard. Ce qui craignait sa lumière viendra. Un esprit à la dérive éteint la lanterne de lui-même.',
   'guide.title.shy': 'Ce qui craint la lumière',

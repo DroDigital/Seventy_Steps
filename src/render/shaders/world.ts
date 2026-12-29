@@ -42,7 +42,7 @@ import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { LANTERN_CAST } from '../../data/lanternLook';
-import { LANTERN_RING_GLSL } from './lanternCast';
+import { LANTERN_PAINT_GLSL } from './lanternCast';
 import { LANTERN_MARCH_GLSL } from './lanternMarch';
 import { LANTERN_OVER, LANTERN_POOL_GLSL } from './lanternPool';
 import { BAYER_GLSL, NEAR_CUT_FRAG, NEAR_CUT_VERT, NEAR_LEFT_GLSL, NEAR_SHADE_GLSL, NEAR_SOFT_GLSL, NEAR_UNIFORMS, NEAR_VERT, TILE_GLSL } from './displace';
@@ -421,7 +421,7 @@ ${TILE_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
-${LANTERN_RING_GLSL}
+${LANTERN_PAINT_GLSL}
 ${LANTERN_MARCH_GLSL}
 ${SNOW_FRAG}
 ${EMBER_FRAG_HEAD}
@@ -983,7 +983,7 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   lamp *= min(1.0, 1.15 / max(max(lamp.r, lamp.g), max(lamp.b, 0.001))); // a limb held against the lantern's glass does not burn white: a body's own colours are kept
 #else
   vec3 flame = lamp * (1.0 - uEmissive) * vTint; // the lantern's own, on this
-  lamp += (oilRing(vWorld, n, tex * vTint) + painted * paintOn(tex * vTint)) * (1.0 - character); // the line where a special oil's light ends to do what it does, and what an oil paints on the walls
+  lamp += painted * paintOn(tex * vTint) * (1.0 - character); // what an oil paints on the walls
   float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
   lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
 #endif

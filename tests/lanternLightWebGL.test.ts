@@ -3,13 +3,13 @@ import { chromium } from 'playwright-core';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 import { LANTERN_CAST, LANTERN_FRIEZE } from '../src/data/lanternLook';
-import type { renderLanternLight } from './renderLanternLight';
+import { OUT, type renderLanternLight } from './renderLanternLight';
 
 // 2026-12-28, asked: "Make the lantern look as good as possible overall in every way", "the lantern light as well of course" (docs/LANTERN.md "The light"). What stands in the lantern's light,
-// what an oil shows in it and where that ends are worked out in the world's shader alone: here they are measured as a graphics card draws them.
+// what an oil shows in it and how it ends are worked out in the world's shader alone: here they are measured as a graphics card draws them.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('the lantern throws the shadows of its own brass and of his legs, shows the procession on walls and a little of it on the ground, and draws the line where its oil ends', async () => {
+it.skipIf(!chrome && !process.env.CI)('the lantern throws the shadows of its own brass and of his legs, shows the procession on walls and a little of it on the ground, and runs out with no ring about it', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderLanternLight.ts', name: 'fixture', formats: ['iife'] } },
@@ -72,15 +72,18 @@ it.skipIf(!chrome && !process.env.CI)('the lantern throws the shadows of its own
     expect(r.march.hue.things).toBeGreaterThan(r.march.hue.men + 15);
     expect(r.march.hue.things, 'short of the green of what is not of this world, by the breadth palette.test.ts keeps').toBeLessThan(153 - 36);
 
-    // The line where a special oil's light ends: brightest at its reach, dark a hand's breadth past it, as plain on black ground as on pale; plain oil draws none.
-    const { pale, dark } = r.ring, line = 2, past = 4;
-    expect(Math.max(...pale)).toBe(pale[line]);
-    expect(pale[line]).toBeGreaterThan(0.05);
-    expect(pale[past]!).toBeLessThan(pale[line]! * 0.1);
-    expect(pale[0]!).toBeLessThan(pale[line]! * 0.5);
-    expect(dark[line]! / pale[line]!).toBeGreaterThan(0.6);
-    expect(dark[line]! / pale[line]!).toBeLessThan(1.7);
-    expect(r.ring.plain).toBe(0);
+    // Its end (2026-12-29, the author: "there shouldn't be a ring"): from the flame outward the ground only ever grows darker, and the farther out the more gently, so that there is neither a line
+    // nor the edge of a disc anywhere; a little is left where the oil's work ends, and nothing a quarter of the way farther on.
+    for (const [oil, fades] of Object.entries(r.fades)) {
+      const falls = fades.slice(1).map((v, i) => (fades[i]! - v) / (OUT[i + 1]! - OUT[i]!));
+      for (let i = 0; i < falls.length; i++) {
+        expect(falls[i], `${oil}: no brighter at ${OUT[i + 1]} of its reach than nearer in`).toBeGreaterThan(-0.02);
+        if (i > 0) expect(falls[i], `${oil}: nor of a sudden darker there`).toBeLessThan(falls[i - 1]! + 0.02);
+      }
+      expect(fades[OUT.indexOf(1)], `${oil}: at the end of its work`).toBeGreaterThan(0.012);
+      expect(fades[OUT.indexOf(1)], oil).toBeLessThan(0.12);
+      expect(fades.at(-1), `${oil}: past the end of its light`).toBeLessThan(0.002);
+    }
 
     // Over a cold sky: warmer than the two lights added, and as bright.
     expect(r.over.laid).toBeGreaterThan(r.over.sum * 1.05);

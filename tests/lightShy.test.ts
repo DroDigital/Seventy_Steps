@@ -51,7 +51,7 @@ describe('sanctuary oil keeps them out', () => {
     expect(isLightShy(g, e)).toBe(true);
     const seen = watch(g, e, 60 * 20);
     expect(seen.nearest).toBeGreaterThan(LANTERN_OILS.sanctuary.reach - 0.2);
-    expect(seen.last).toBeLessThan(LANTERN_OILS.sanctuary.reach + LIGHT_SHY.ring + 4);
+    expect(seen.last).toBeLessThan(LANTERN_OILS.sanctuary.reach + LIGHT_SHY.band + 4);
     expect(seen.blows).toBe(0);
     expect(g.ecs.c.brain.get(e)!.state).toBe('engage');
   });
@@ -69,6 +69,26 @@ describe('sanctuary oil keeps them out', () => {
       was = a;
     }
     expect(turned).toBeGreaterThan(0.5);
+  });
+
+  it('several of them stand about the light and not in one another, and hold to it all the while', () => {
+    const { g, e } = hunted('mi_go', 13);
+    const three = [e, ...[-1.6, 1.6].map((x) => {
+      const o = spawnCreature(g, 'mi_go', { x, z: 13.4, yaw: Math.PI })!;
+      Object.assign(g.ecs.c.brain.get(o)!, { state: 'engage', target: g.player.id, last: { x: 0, z: 0 } });
+      return o;
+    })];
+    fillLantern(g, 'sanctuary');
+    steps(g, 60 * 9);
+    let [closest, looks] = [0, 0];
+    for (; looks < 20; looks++) {
+      steps(g, 30);
+      const at = three.map((o) => g.ecs.c.transform.get(o)!.pos);
+      closest += Math.min(distXZ(at[0]!, at[1]!), distXZ(at[0]!, at[2]!), distXZ(at[1]!, at[2]!));
+      expect(three.some((o) => inLight(g, o))).toBe(false);
+      for (const o of three) expect(gap(g, o)).toBeLessThan(LANTERN_OILS.sanctuary.reach + LIGHT_SHY.gap + LIGHT_SHY.band + 3);
+    }
+    expect(closest / looks, 'the two that stand closest, on the average').toBeGreaterThan(LIGHT_SHY.apart * 0.85);
   });
 
   it('comes at once when the oil is out, or the hood is drawn', () => {

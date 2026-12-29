@@ -135,8 +135,6 @@ export const worldUniforms = {
   uMarchTurned: { value: 0 },
   uCastLegs: { value: Array.from({ length: CAST_JOINTS }, () => new THREE.Vector4(0, -1e4, 0, 0.1)) },
   uFontGlow: { value: new THREE.Vector3(1, 1, 1) },
-  uOilRing: { value: new THREE.Vector4() }, // and the line where a special oil's light ends to do what it does
-  uOilRingLight: { value: new THREE.Vector3() },
   // Round 80, the coats of the land (data/coats.ts, render/coat.ts): what lies on the stones of the realm, in the world shader
   uCoatCol: { value: new THREE.Vector3(1, 1, 1) }, // the matter that lies on what faces up and into the wind (snow, sand, soot, slime)
   uCoatStain: { value: new THREE.Vector3(1, 1, 1) }, // what a stained surface's colour is multiplied by (brine, slime)

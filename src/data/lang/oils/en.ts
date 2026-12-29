@@ -32,7 +32,7 @@ export const EN_OILS = {
   'loot.some.lantern': 'oils for the lantern',
   'beast.shuns': 'Fears the light: it keeps out of the lantern’s while sanctuary oil burns there.',
   'guide.title.lantern': 'Oils for the lantern',
-  'hint.lantern': 'Lamp oil burns in the lantern for as long as you like. Other oils burn there for a minute or so, each in a colour of its own, and each does something to those who stand in its light, friend or foe: a faint ring on the ground shows how far it reaches. {oil} chooses one, {pour} pours it in. You know each by its look until you have burnt it.',
+  'hint.lantern': 'Lamp oil burns in the lantern for as long as you like. Other oils burn there for a minute or so, each in a colour of its own, and each does something to those who stand in its light, friend or foe. {oil} chooses one, {pour} pours it in. You know each by its look until you have burnt it.',
   'guide.title.hood': 'The lantern’s hood',
   'hint.hood': 'With no oil chosen, {pour} draws the hood down over the lantern’s flame, or opens it. Under the hood it gives no light: foes see you from less far, and the oil in it is kept for later. What feared its light will come. A mind that is Unmoored puts the lantern out by itself.',
   'guide.title.shy': 'What fears the light',

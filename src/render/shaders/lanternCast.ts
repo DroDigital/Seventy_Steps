@@ -6,7 +6,7 @@
  * rays, a flame of its size against its own metal, and is said here by a few curves. Some light always comes round: off the glass, which glows, and off the ground.
  * After LANTERN_GLSL. (SHADOW_GLSL holds it: whatever takes the lantern's shadows takes these.)
  */
-import { CAST_JOINTS, LANTERN_CAST as C, LANTERN_RING as R } from '../../data/lanternLook';
+import { CAST_JOINTS, LANTERN_CAST as C, LANTERN_FRIEZE as K } from '../../data/lanternLook';
 
 const f = (n: number): string => n.toFixed(4);
 
@@ -61,29 +61,11 @@ float lanternCast(vec3 wp) {
 }
 `;
 
-/** The line that says how far a special oil's light does what it does. The world's shader alone, after NOISE_GLSL and what declares its clock (ELDRITCH_FRAG). */
-export const LANTERN_RING_GLSL = /* glsl */ `
+/** What the world's shader alone needs of an oil: the colour of the light that comes down through it, and how the light of what it paints on a wall is given (shaders/lanternMarch.ts). */
+export const LANTERN_PAINT_GLSL = /* glsl */ `
 uniform vec3 uFontGlow; // the colour of what comes down through the oil
-uniform vec4 uOilRing; // how far a special oil's light does what it does: round where (x, z), how high that ground lies, and how far (0: no ring)
-uniform vec3 uOilRingLight;
 
-// Light that says something says it as plainly on black earth as on snow: how many times more of it \`ground\` is given, that it shows there as well.
-float evened(vec3 ground) { return min(${f(R.evens[1])}, ${f(R.evens[0])} / max(dot(ground, vec3(0.2126, 0.7152, 0.0722)), 0.02)); }
-vec3 paintOn(vec3 ground) { return mix(vec3(evened(ground)), ${f(R.evens[0])} / max(ground, vec3(0.05)), 0.7); } // (paint has a colour of its own: the most of it whatever it lies on)
-
-// The line on the ground where a special oil's light ends to do what it does. It is what blown glass throws: two threads of light, sharp on their outer side and fading inward, that
-// cross and part as they go round, brighter here and there, and never quite still. \`ground\` is what it lies on.
-float thread(float d) { return d > 0.0 ? 1.0 - smoothstep(0.0, ${f(R.without)}, d) : exp(d / ${f(R.thread)}); }
-vec3 oilRing(vec3 at, vec3 n, vec3 ground) {
-  if (uOilRing.w <= 0.0 || n.y < 0.35) return vec3(0.0);
-  vec2 to = at.xz - uOilRing.xy;
-  float off = length(to), d = off - uOilRing.w;
-  if (abs(d) > ${f(R.within)} || abs(at.y - uOilRing.z) > ${f(R.high)}) return vec3(0.0);
-  vec2 way = to / max(off, 0.01); // (round and round without a seam)
-  float one = (vnoise(way * 2.7 + vec2(uTime * 0.09, 3.1)) - 0.5) * ${f(R.wanders[0])}, two = (vnoise(way * 4.3 + vec2(7.7, -uTime * 0.13)) - 0.5) * ${f(R.wanders[1])};
-  float glints = 0.45 + 1.1 * smoothstep(0.3, 0.85, vnoise(way * 9.0 + vec2(uTime * 0.17, -uTime * 0.06)));
-  float glow = d > 0.0 ? 0.0 : exp(d / ${f(R.within * 0.3)}) * (1.0 - smoothstep(0.7, 1.0, -d / ${f(R.within)}));
-  float level = 1.0 - smoothstep(${f(R.high * 0.8)}, ${f(R.high)}, abs(at.y - uOilRing.z));
-  return uOilRingLight * evened(ground) * level * ((thread(d + one) * 0.75 + thread(d + two) * 0.6) * glints + 0.3 * glow) * smoothstep(0.35, 0.75, n.y);
-}
+// Light that says something says it as plainly on black boards as on snow: how many times more of it \`ground\` is given, that it shows there as well.
+float evened(vec3 ground) { return min(${f(K.evens[1])}, ${f(K.evens[0])} / max(dot(ground, vec3(0.2126, 0.7152, 0.0722)), 0.02)); }
+vec3 paintOn(vec3 ground) { return mix(vec3(evened(ground)), ${f(K.evens[0])} / max(ground, vec3(0.05)), 0.7); } // (paint has a colour of its own: the most of it whatever it lies on)
 `;

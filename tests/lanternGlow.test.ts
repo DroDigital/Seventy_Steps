@@ -1,7 +1,7 @@
 /** The light each oil gives (2026-12-28; docs/LANTERN.md "The light"): as bright as the wick's own, of no anomaly's hue, told from the others on plain ground, and as far under a roof as what it does there. */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { LANTERN_FRIEZE, LANTERN_LIGHTS, LANTERN_RING } from '../src/data/lanternLook';
+import { LANTERN_FRIEZE, LANTERN_LIGHTS, LANTERN_POOL } from '../src/data/lanternLook';
 import { LANTERN_OIL_IDS, LANTERN_OILS, LANTERN_WORK, type LanternOilId } from '../src/data/lanternOils';
 import { LOOKS } from '../src/data/looks';
 import { FX, HDR, LANTERN } from '../src/data/tuning';
@@ -10,6 +10,9 @@ import { easeLight, lightOf, PLAIN_POOL, type PoolLight } from '../src/render/la
 import { ANOMALY_HUES, luma, rgbToHsv, type Rgb } from '../src/render/palette';
 import { toneScale } from '../src/render/shaders/tone';
 import { worldUniforms as u } from '../src/render/worldMaterial';
+import { createGame } from '../src/systems/game';
+import { carriedBy, reachOf } from '../src/systems/lanternLight';
+import { fillLantern } from '../src/systems/lanternOil';
 import { worldLayout } from '../src/world/placements';
 import { MATTER, PLAIN, tintOff } from './litMatter';
 
@@ -79,7 +82,7 @@ describe('the light an oil gives', () => {
   it('eases from one to the next, every part of it between the two', () => {
     const [a, b] = [lightOf(null), lightOf('dothur')], half = easeLight(a, b, 0.5);
     for (const key of ['near', 'far'] as const) half[key].forEach((v, i) => expect(v).toBeCloseTo((a[key][i]! + b[key][i]!) / 2, 10));
-    for (const key of ['casts', 'soft', 'frieze', 'special'] as const) expect(half[key]).toBeCloseTo((a[key] + b[key]) / 2, 10);
+    for (const key of ['range', 'casts', 'soft', 'frieze', 'special'] as const) expect(half[key]).toBeCloseTo((a[key] + b[key]) / 2, 10);
     expect(easeLight(a, b, 1)).toBe(b);
   });
 });
@@ -88,28 +91,55 @@ describe('how far it holds', () => {
   const foyer = worldLayout().dungeons.find((d) => d.layout.def.id === 'library')!.layout.rooms[0]!;
   const inside = { x: foyer.x, y: foyer.level, z: foyer.z };
   /** The lantern's light where he stands in the unlit foyer. */
-  const under = (special: boolean): { range: number; bright: number } => {
+  const under = (special: boolean, range: number = LANTERN.range): { range: number; bright: number } => {
     for (const lamp of u.uLamps.value) lamp.setScalar(0);
     u.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity);
-    u.uLanternRange.value = LANTERN.range;
+    u.uLanternRange.value = range;
     createDungeonLantern()(0, inside, special);
     return { range: u.uLanternRange.value, bright: u.uLanternColor.value.dot(new THREE.Vector3(0.2126, 0.7152, 0.0722)) };
   };
 
-  it('is at least as far as what the oil does, in the open and under a roof', () => {
+  /** How much of a light is left so far from the flame, as every shader has it (shaders/common.ts `lanternFalloff`). */
+  const falls = (d: number, range: number): number => Math.max(0, 1 - (d / range) ** 4) ** 2 / (1 + LANTERN.decay * d * d);
+
+  it('is as far as what the oil does, in the open and under a roof: there still, and soon gone past it', () => {
     const [plain, oiled] = [under(false), under(true)];
     expect(oiled.range).toBeGreaterThan(plain.range * 1.2);
     expect(oiled.bright).toBeGreaterThan(plain.bright * 1.2);
+    expect(lightOf(null).range).toBe(LANTERN.range);
     for (const id of LANTERN_OIL_IDS) {
-      expect(LANTERN_OILS[id].reach, `${id}: in the open`).toBeLessThan(LANTERN.range);
-      expect(LANTERN_OILS[id].reach, `${id}: in a room`).toBeLessThan(oiled.range);
+      const { reach } = LANTERN_OILS[id], open = lightOf(id).range, room = under(true, open).range;
+      expect(open, id).toBeCloseTo(reach * LANTERN_POOL.past, 10);
+      for (const [where, range] of [['in the open', open], ['in a room', room]] as const) {
+        expect(falls(reach, range), `${id}, ${where}: seen where it still works`).toBeGreaterThan(0.018);
+        expect(falls(reach, range), `${id}, ${where}: and near its end there`).toBeLessThan(falls(reach * 0.6, range) * 0.35);
+        expect(range - reach, `${id}, ${where}: nothing of it a stride and a half past that`).toBeLessThan(1.6);
+      }
     }
+    expect(Math.max(...LANTERN_OIL_IDS.map((id) => lightOf(id).range)), 'the night stays dark').toBeLessThanOrEqual(9);
   });
 
-  it('is drawn as high as the oil works, and the procession walks within it, taller than no man and never at his feet', () => {
-    expect(LANTERN_RING.high).toBe(LANTERN_WORK.rise);
+  it('it draws in by as much as what the oil does as that fails, and the lens and the darkness move both alike', () => {
+    const g = createGame();
+    const flask = LANTERN_OILS.sanctuary.seconds * 60;
+    const both = (): number[] => [reachOf(g) * LANTERN_POOL.past, lightOf('sanctuary', g.player.lantern.left / flask).range * carriedBy(g)];
+    fillLantern(g, 'sanctuary');
+    const [whole] = both();
+    for (const seconds of [60, LANTERN_WORK.wanes, 4, 1, 0.1]) {
+      g.player.lantern.left = seconds * 60;
+      const [works, shines] = both();
+      expect(shines, `${seconds} s left`).toBeCloseTo(works!, 10);
+    }
+    expect(both()[0]).toBeLessThan(whole! * 0.5);
+    g.player.lantern.left = flask;
+    g.reality.darkness = 1;
+    expect(both()[0]).toBeLessThan(whole! * 0.6);
+    expect(both()[1]).toBeCloseTo(both()[0]!, 10);
+  });
+
+  it('the procession walks within it, taller than no man and never at his feet', () => {
     expect(LANTERN_FRIEZE.near[0]).toBeGreaterThan(0.5);
-    expect(LANTERN_FRIEZE.far[1]).toBeLessThan(LANTERN.range);
+    expect(LANTERN_FRIEZE.far[1], 'a share of the way to where the light ends').toBeLessThan(1);
     expect(LANTERN_FRIEZE.tall).toBeGreaterThan(1.6);
     expect(LANTERN_FRIEZE.tall).toBeLessThan(1.95);
   });

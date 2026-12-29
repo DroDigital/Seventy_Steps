@@ -110,12 +110,13 @@ burner, so a gust outside makes it duck, then leap, and lie over a little to the
   his on the ground, most plainly when it is hooded; its own fifty thousand triangles would be drawn again for every one of those maps, whose points are centimetres wide.
 - **In mist** its glow is no ball: the brass stands in it as well (`shaders/fogLantern.ts`), so it goes out to the sides in a broad band, dark over the hood and under the tank, and swings and turns as the lantern does.
 - The halo, the glow in the mist, the glints on wet stone and the motes in the air share the flame's flicker and the oil's colour.
+- **A special oil's light goes as far as the oil works, and no farther** (`LANTERN_POOL.past`): there it is down to a twentieth of what it is beside him or less, which is where the eye takes it to end, and a fifth of the way
+  farther on the last of it is gone. So petrol's is closer about him than plain oil's and sanctuary oil's goes a little farther; it comes to that within the second as the oil takes, draws in on him as the oil fails, goes farther with
+  the starry lens and less far in a horror's darkness, and what the oil does goes with it in all of that (`reachOf` and `carriedBy` in `systems/lanternLight.ts`). It only ever grows darker outward, and the farther out
+  the more gently: **nothing marks its end, no line, no ring, no edge of a disc** (the author, 2026-12-29: "there shouldn't be a ring"; for a day there had been one, threads of light on the ground).
 - Under a roof the pool is smaller and less amber than in the open, as it was, but not a special oil's, which reaches in a room as far as what it does there.
 
 What stays: darkness is wanted. The pool is no brighter than it was; it is warmer.
-
-**The ring.** What an oil does it does in its light, so its light shows where that ends: threads of light on the ground and up the walls, wandering a little and gleaming
-here and there, as a glass globe throws them, as plain on dark ground as on pale. It runs outward as the oil catches and fades as it goes. Plain oil has none.
 
 **Dothur's procession** (`shaders/lanternMarch.ts`). The tale has it on walls, and there it is a show: a king in his cloak and tall crown, his beard in rows of curls, under a ribbed and fringed sunshade that another carries;
 spearmen in greaves and crested helmets behind studded shields; standards with an eye on them, whose cloth flies; riders on plumed horses. They go slowly round him, upright, in profile, as tall as men and taller the farther
@@ -174,8 +175,8 @@ Only those of whom the tales say so (`shunsLight` in their entry; `src/systems/l
 - **The Haunter of the Dark**, "something that can't exist in light": a boss, so it is not held off, but close by the lantern counts for it as one of the lit
   lamps its fight turns on, half as strong, and its darkness drinks twenty seconds of the oil as it puts out a lamp.
 
-While sanctuary oil burns they stop at the edge of the light and go round it, their faces to it, stopping now and then to stare, and neither strike nor shoot into it. As he comes
-on they give ground. Struck from inside it they draw off farther, so that the light is a shelter and not a hide to shoot from (measured: his whole pocket of 24 rounds, fired from inside it in the 75 s
+While sanctuary oil burns they stop at the edge of the light and go round it, their faces to it, stopping now and then to stare, and neither strike nor shoot into it. Several stand about it and
+not in one another, four metres apart where there is room. As he comes on they give ground. Struck from inside it they draw off farther, so that the light is a shelter and not a hide to shoot from (measured: his whole pocket of 24 rounds, fired from inside it in the 75 s
 that a flask burns, takes 15 in a hundred of a ghast's health, 10 of a Mi-Go's, 7 of a bhole's and 30 of the beast's: the revolver bites up close, and they keep 11 to 15 m off). One that
 has got no farther from him in 75 ticks, with nowhere to go, turns and fights for 150. In the last eight seconds the light draws in and they creep in with it, and when it is out they come.
 
@@ -229,7 +230,7 @@ How it sounds: docs/SOUND.md, "The lantern and its oils".
   after; the Haunter's law; saves old and new; new game plus; the four languages.
 - `tests/lanternFire.test.ts`: the fire at rest, hurried, blown on, starved, put out and lit again.
 - `tests/lanternBody.test.ts`, `lanternDrive`: the file whole; its programs given all they ask for; the driver from picture to picture; the shutter; the pour; what rises out of it.
-- `tests/lanternGlow.test.ts`, `lanternLightWebGL` (the world's shader itself, measured as a graphics card draws it): the light of each oil; the shadows of the brass and the legs, the ring, the procession.
+- `tests/lanternGlow.test.ts`, `lanternLightWebGL` (the world's shader itself, measured as a graphics card draws it): the light of each oil; how each runs out, with no line or edge to it; the shadows of the brass and the legs; the procession.
 - `tests/lanternSounds.test.ts`: each sound on the frame of its picture.
 - `tests/searFx.test.ts`: what petrol's light does to a foe's skin.
 - `tests/baredDust.test.ts`, `modelShows`, `unseenFade`: what Ibn Ghazi's light makes of the unseen.

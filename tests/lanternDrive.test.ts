@@ -2,9 +2,9 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { LANTERN_FONT, LANTERN_FRIEZE, LANTERN_HOOD, LANTERN_LIGHTS, LANTERN_PAGE, LANTERN_POUR, LANTERN_RING } from '../src/data/lanternLook';
+import { LANTERN_FONT, LANTERN_FRIEZE, LANTERN_HOOD, LANTERN_LIGHTS, LANTERN_PAGE, LANTERN_POOL, LANTERN_POUR } from '../src/data/lanternLook';
 import { OIL_MOTES } from '../src/data/lanternMotes';
-import { LANTERN_OIL_IDS, LANTERN_OILS, type LanternOilId } from '../src/data/lanternOils';
+import { LANTERN_OIL_IDS, LANTERN_OILS, LANTERN_WORK, type LanternOilId } from '../src/data/lanternOils';
 import { OIL_SMOKES } from '../src/data/lanternSmoke';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { LANTERN } from '../src/data/tuning';
@@ -12,7 +12,6 @@ import { loadFigureModels } from '../src/render/figureModels';
 import { buildFigure, type Figure } from '../src/render/figures';
 import { HUE_ORDER } from '../src/render/flameRamp';
 import { haloOf, lightNight, placeLantern, throwLight } from '../src/render/lantern';
-import { ringLantern } from '../src/render/lanternCast';
 import { flameGain, hoodShare, LANTERN_LIFE, lanternGain } from '../src/render/lanternLife';
 import { parseLantern, setLanternModel } from '../src/render/lanternModel';
 import { lightOf } from '../src/render/lanternPool';
@@ -23,6 +22,7 @@ import { driveLantern, newLanternState, settleLantern, turnedAt, weatherAbout, t
 import { oilVessel, openVessel } from '../src/render/oilVessels';
 import type { Particles, ParticleSpec } from '../src/render/particles';
 import { pose } from '../src/render/poses';
+import { lightReality } from '../src/render/realityFx';
 import { hoodAt, lanternAlone, standing } from '../src/render/showpieces';
 import { worldUniforms as u } from '../src/render/worldMaterial';
 import { createGame, createWorldGame } from '../src/systems/game';
@@ -223,32 +223,27 @@ describe('an oil in it', () => {
 });
 
 describe('the light it is asked for', () => {
-  it('lies about the place the simulation has him at, as far as the oil does what it does, runs out as it takes and fades when it is gone; plain oil draws no line', () => {
-    const g = createGame();
+  it('goes as far as the oil works and a little past it, comes to that as the oil takes, and closes in on him as it fails', () => {
     const h = hung();
-    throwLight(h.s);
-    let time = 100;
-    const pass = (seconds: number): void => {
-      for (let i = 0; i < seconds * 60; i++) ringLantern(g, 1, (time += 1 / 60), h.s);
+    const burn = (seconds: number, w: LanternAir): number => {
+      h.run(seconds, w);
+      return h.s.light.range;
     };
-    pass(1);
-    expect(u.uOilRing.value.w).toBe(0);
-    g.player.lantern!.flasks.sanctuary = 1;
-    fillLantern(g, 'sanctuary');
-    pass(0.1);
-    const early = u.uOilRing.value.w;
-    expect(early).toBeGreaterThan(0);
-    expect(early).toBeLessThan(LANTERN_OILS.sanctuary.reach * 0.6);
-    pass(3);
-    expect(u.uOilRing.value.w).toBeCloseTo(LANTERN_OILS.sanctuary.reach, 1);
-    const at = g.ecs.c.transform.get(g.player.id)!.pos;
-    expect([u.uOilRing.value.x, u.uOilRing.value.y]).toEqual([at.x, at.z]);
-    expect(u.uOilRingLight.value.length()).toBeGreaterThan(LANTERN_RING.light * 0.4);
-    g.player.lantern!.hooded = true;
-    pass(0.2);
-    expect(u.uOilRing.value.w, 'where it lay, fading').toBeGreaterThan(LANTERN_OILS.sanctuary.reach * 0.9);
-    pass(3);
-    expect(u.uOilRing.value.w).toBe(0);
+    expect(burn(1, {})).toBeCloseTo(LANTERN.range, 5);
+    const { reach, seconds } = LANTERN_OILS.petrol, whole = reach * LANTERN_POOL.past;
+    const taking = burn(0.1, { oil: 'petrol' });
+    expect(taking, 'not at a stroke').toBeGreaterThan(whole + 0.5);
+    expect(taking).toBeLessThan(LANTERN.range);
+    expect(burn(2, { oil: 'petrol' })).toBeCloseTo(whole, 2);
+    const last = burn(2, { oil: 'petrol', left: 0.5 / seconds });
+    expect(last).toBeGreaterThan(whole * LANTERN_WORK.shrink);
+    expect(last).toBeLessThan(whole * 0.55);
+    throwLight(h.s);
+    lightReality(createGame().reality);
+    expect(u.uLanternRange.value).toBeCloseTo(last, 10);
+    lightReality(createGame().reality, 1.2);
+    expect(u.uLanternRange.value).toBeCloseTo(last * 1.2, 10);
+    expect(burn(2, {}), 'and plain oil lights the way again').toBeCloseTo(LANTERN.range, 2);
   });
 
   it('has nothing standing in it where no lantern is drawn', () => {
@@ -258,7 +253,7 @@ describe('the light it is asked for', () => {
     const m = u.uCageWay.value.elements, column = (k: number): number => Math.hypot(m[k * 3]!, m[k * 3 + 1]!, m[k * 3 + 2]!);
     for (const k of [0, 1, 2]) expect(column(k), 'a turn, and no more').toBeCloseTo(1, 5);
     lightNight();
-    expect(u.uCage.value.x + u.uCage.value.z + u.uCage.value.w + u.uOilRing.value.w).toBe(0);
+    expect(u.uCage.value.x + u.uCage.value.z + u.uCage.value.w).toBe(0);
     throwLight(h.s);
     placeLantern(createGame(), 0);
     expect(u.uCage.value.x + u.uCage.value.z + u.uCage.value.w).toBe(0);

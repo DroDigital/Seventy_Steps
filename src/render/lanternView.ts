@@ -162,7 +162,7 @@ export function driveLantern(f: Bearer, s: LanternState, time: number, w: Lanter
     if (s.time !== -Infinity && dt) s.fire.heat *= 0.3; // (the new one catches: the flame sinks, and comes up past itself)
     s.oil = oil;
   }
-  s.light = easeLight(s.light, lightOf(oil), eased(LANTERN_POOL.eases));
+  s.light = easeLight(s.light, lightOf(oil, left), eased(LANTERN_POOL.eases));
   if (oil === null || !LANTERN_LIGHTS[oil].frieze) s.turned = s.light.frieze > 0.01 ? s.turned : 0; // (what the walls showed last is what fades from them)
   else s.turned += (turnedAt(LANTERN_OILS[oil].seconds * left) - s.turned) * eased(LANTERN_POOL.eases);
   const [low, full] = LANTERN_FONT.full;

@@ -8,10 +8,11 @@
 import type { Entity } from '../core/ecs';
 import { distXZ, type V3 } from '../core/geom';
 import { LANTERN_OILS, LANTERN_WORK, type LanternOilDef } from '../data/lanternOils';
-import { SIM } from '../data/tuning';
+import { REALITY, SIM } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import type { Game, LanternState } from './components';
 import { fogBetween } from './fogGates';
+import { keepScale } from './keepsakes';
 import { hostId } from './seats';
 
 type Lit = Pick<Game, 'player' | 'coop' | 'mind'>;
@@ -28,16 +29,26 @@ export function burning(g: Lit): LanternOilDef | null {
   return oil !== null && lanternLit(g) ? LANTERN_OILS[oil] : null;
 }
 
-/** How much of its strength the oil has: all of it, until it begins to fail, and at its last drop none. */
+/** How much of its strength an oil has with so many seconds of it left: all of it, until it begins to fail, and at its last drop none. */
+const strength = (seconds: number): number => Math.min(1, Math.max(0, seconds / LANTERN_WORK.wanes));
 export function strengthOf(g: Lit): number {
   const l = lanternOf(g);
-  return l.oil === null ? 1 : Math.min(1, Math.max(0, l.left / (LANTERN_WORK.wanes * SIM.hz)));
+  return l.oil === null ? 1 : strength(l.left / SIM.hz);
 }
 
-/** Metres from the lantern within which the oil that burns does what it does; it draws in as the oil fails. */
-export function reachOf(g: Lit): number {
+/** And the share of its light's reach. */
+export const drawnIn = (seconds: number): number => LANTERN_WORK.shrink + (1 - LANTERN_WORK.shrink) * strength(seconds);
+
+/** How much farther, or less far, whatever light the lantern gives goes here than it would of itself: a lens carries it (keepsakes.ts), a horror's darkness draws it in (reality.ts). */
+export const carriedBy = (g: Pick<Game, 'overworld' | 'reality'>): number => keepScale(g, 'lantern') * (1 - REALITY.darkLantern * g.reality.darkness);
+
+/**
+ * Metres from the lantern within which the oil that burns does what it does. It is its light that does it: so as far as that goes, drawn in as the oil fails, farther with a lens, less far in a
+ * horror's darkness. The light is drawn by the same three (render/lanternPool.ts, render/realityFx.ts), and that is all that tells how far it is (2026-12-29).
+ */
+export function reachOf(g: Game): number {
   const def = burning(g);
-  return def === null ? 0 : def.reach * (LANTERN_WORK.shrink + (1 - LANTERN_WORK.shrink) * strengthOf(g));
+  return def === null ? 0 : def.reach * drawnIn(lanternOf(g).left / SIM.hz) * carriedBy(g);
 }
 
 /** Where the flame is, for the lines from it. */

@@ -62,7 +62,6 @@ import { createGore } from './render/gore';
 import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
 import { createPipeSmoke } from './render/pipeSmoke';
-import { ringLantern } from './render/lanternCast';
 import { createLanternSmoke } from './render/lanternSmoke';
 import { createBaredDust } from './render/baredDust';
 import { createSearFx } from './render/searFx';
@@ -140,8 +139,7 @@ import { createSkyline } from './render/skyline';
 import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
-import { keepScale } from './systems/keepsakes';
-import { burning } from './systems/lanternLight';
+import { burning, carriedBy } from './systems/lanternLight';
 import { createRiseMenu } from './ui/riseMenu';
 import { graphicsBegan, graphicsLost, graphicsStage, lostWhen, worldDrawn } from './ui/graphicsWatch';
 import { takeCarry } from './systems/records';
@@ -505,7 +503,6 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const lamp = views.lamp;
         if (lamp) { // (2026-12-28: from its flame, as strong as that burns)
           throwLight(lamp, !game.player.mount.active);
-          ringLantern(game, alpha, time, lamp);
         } else placeLantern(game, alpha);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
@@ -550,7 +547,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         look.apply(fx, state);
         applyReality(fx, game.reality);
         weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
-        lightReality(game.reality, keepScale(game, 'lantern'));
+        lightReality(game.reality, carriedBy(game));
         if (world) dungeonLantern(time, at, !!burning(game));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
         looseFires.update(camera.position, time); // (after all that lays a fire of its own this frame)

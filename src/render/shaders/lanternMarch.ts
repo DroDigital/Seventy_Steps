@@ -185,7 +185,7 @@ vec4 marchShows(vec3 to, vec3 n, float px) {
   const vec4 NOTHING = vec4(1.0, 0.0, 0.0, 0.0);
   if (uCage.w <= 0.0 || n.y < -0.3) return NOTHING;
   float off = length(to.xz);
-  float shows = uCage.w * smoothstep(${f(K.near[0])}, ${f(K.near[1])}, off) * (1.0 - smoothstep(${f(K.far[0])}, ${f(K.far[1])}, off));
+  float shows = uCage.w * smoothstep(${f(K.near[0])}, ${f(K.near[1])}, off) * (1.0 - smoothstep(${f(K.far[0])}, ${f(K.far[1])}, off / max(uLanternRange, 0.001)));
   if (shows <= 0.0) return NOTHING;
   float turn = atan(to.z, to.x) / 6.2831853 * ${f(K.places)} + uTime * ${f(K.goes)};
   float place = floor(turn), across = (0.5 - (turn - place)) * ${f(2 * Math.PI / K.places)};

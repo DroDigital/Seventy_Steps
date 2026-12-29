@@ -70,11 +70,12 @@ export const LANTERN_WORK = {
 /** How what shuns the light keeps out of it (systems/lightShy.ts). */
 export const LIGHT_SHY = {
   gap: 0.8, // metres past the edge of the light it holds at...
-  ring: 2.6, // ...and the breadth of the ring it goes round in there
+  band: 2.6, // ...and how deep the dark is that it goes round in there
   pace: 0.55, // share of its speed it circles at...
   turns: [260, 90], // ...in turns of so many frames, for so many of which it stands and stares
   veers: 0.006, // chance each frame of its going round the other way
-  comes: [3, 0.6], // it comes on at its full speed until it is this many rings' breadths off, and at this share of it from there
+  apart: 4, // metres it keeps from the next of them there: they stand about the light, and not in one another
+  comes: [3, 0.6], // it comes on at its full speed until it is so many times as deep in the dark, and at this share of it from there
   back: 1.15, // share of its speed it gives ground at
   struck: 210, // frames it keeps farther off, having been struck out of the light...
   farther: 6, // ...by so many metres

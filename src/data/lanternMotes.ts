@@ -9,7 +9,7 @@ import type { LanternOilId } from './lanternOils';
 export const LANTERN_MOTES = {
   rate: { open: 5, roofed: 9 }, // specks a second
   reach: [0.8, 5.5] as readonly [number, number], // metres from the lantern
-  lens: 1, // metres: none within this of the lens
+  lens: 2.4, // metres: none within this of the lens (2026-12-29: at 1 a speck was a square of fifteen pixels, and an oil's light has more of them)
   size: [0.02, 0.035] as readonly [number, number],
   life: [6, 10] as readonly [number, number],
   drift: [0.04, 0.15] as readonly [number, number], // m/s

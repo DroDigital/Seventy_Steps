@@ -8,7 +8,7 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { distXZ, yawOf } from '../core/geom';
+import { distXZ, yawOf, type XZ } from '../core/geom';
 import { LIGHT_SHY } from '../data/lanternOils';
 import type { Brain, Game, Mover, Transform } from './components';
 import { defOf } from './creatures';
@@ -27,6 +27,19 @@ export interface LightShyness {
 
 /** Whether `id` is of those who shun the light. */
 export const isLightShy = (g: Game, id: Entity): boolean => !!defOf(g, id)?.shunsLight && !g.ecs.c.fight.has(id);
+
+/** Which way round the light `id` is to go (as `circle` has it) to stand clear of its fellows there; 0 where none of them is too near, or one is on either hand. */
+function clearWay(g: Game, id: Entity, at: XZ, light: XZ): -1 | 0 | 1 {
+  let [before, behind] = [false, false];
+  for (const [other, br] of g.ecs.c.brain) {
+    const to = other !== id && br.shy ? g.ecs.c.transform.get(other)?.pos : undefined;
+    if (!to || distXZ(at, to) >= LIGHT_SHY.apart) continue;
+    const side = (at.x - light.x) * (to.z - light.z) - (at.z - light.z) * (to.x - light.x) || other - id;
+    if (side < 0) before = true;
+    else behind = true;
+  }
+  return before === behind ? 0 : before ? -1 : 1;
+}
 
 /**
  * One step of a creature that shuns the light: true when the light has decided what it does (`m` holds its movement), false when it goes about its hunt
@@ -75,12 +88,14 @@ export function shunsLight(g: Game, id: Entity, br: Brain, m: Mover, tr: Transfo
   }
   if (!sheltered || !home) return false; // its quarry is out in the dark with it; or it has come as far as it goes
   const near = edge + (shy.struck > 0 ? LIGHT_SHY.farther : 0);
-  const [{ ring }, [rings, slower], [turn, stares]] = [LIGHT_SHY, LIGHT_SHY.comes, LIGHT_SHY.turns];
-  if (d > near + ring) walk(m, tr.pos, light, br.speed * (d > near + rings * ring ? 1 : slower));
+  const [{ band }, [bands, slower], [turn, stares]] = [LIGHT_SHY, LIGHT_SHY.comes, LIGHT_SHY.turns];
+  if (d > near + band) walk(m, tr.pos, light, br.speed * (d > near + bands * band ? 1 : slower));
   else if (d < near) walk(m, tr.pos, light, br.speed * (shy.struck > 0 ? 1 : slower), true);
-  else if ((g.frame + id * 97) % turn > stares) {
-    if (g.rng() < LIGHT_SHY.veers) br.strafe = br.strafe === 1 ? -1 : 1;
-    circle(m, tr.pos, light, br.speed * LIGHT_SHY.pace, br.strafe);
+  else {
+    const way = clearWay(g, id, tr.pos, light);
+    if (way) br.strafe = way;
+    else if (g.rng() < LIGHT_SHY.veers) br.strafe = br.strafe === 1 ? -1 : 1;
+    if (way || (g.frame + id * 97) % turn > stares) circle(m, tr.pos, light, br.speed * LIGHT_SHY.pace, br.strafe);
   }
   keepApart(g, id, tr.pos, m, br.speed);
   unstick(g, br, tr, m);

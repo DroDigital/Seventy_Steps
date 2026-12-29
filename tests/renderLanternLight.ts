@@ -3,8 +3,9 @@
  * body, seen square on. Every number is a share: a point's light against the same point's with nothing standing in it, so the cloth's grain and the falling off do not count.
  */
 import * as THREE from 'three';
-import { LANTERN_FRIEZE, LANTERN_RING } from '../src/data/lanternLook';
-import type { LanternOilId } from '../src/data/lanternOils';
+import { LANTERN_FRIEZE } from '../src/data/lanternLook';
+import { LANTERN_OILS, type LanternOilId } from '../src/data/lanternOils';
+import { LANTERN } from '../src/data/tuning';
 import { lightNight, throwLight } from '../src/render/lantern';
 import { lightOf } from '../src/render/lanternPool';
 import { newLanternState, type LanternState } from '../src/render/lanternView';
@@ -30,15 +31,16 @@ export interface LanternLight {
   /** Dothur's procession: on a wall three metres off, on the floor, and how much of the wall has changed a second and a half later. `lines`: how much light they are drawn with, on a pale
    *  wall and on a black one; `turned`: how much of the wall is no longer as it was when half of the line, and all of it, are men no longer; `hue`: of the lines on the black one, in degrees, before and after. */
   march: { wall: Shown; high: number; floor: Shown; moves: number; without: number; lines: { pale: number; black: number }; turned: { half: number; all: number }; hue: { men: number; things: number } };
-  /** The line where a special oil's light ends: how much brighter the ground is there than without it, by metres past its reach, on pale ground and on dark. */
-  ring: { out: readonly number[]; pale: number[]; dark: number[]; plain: number };
+  /** How bright a pale floor is, farther and farther out (metres `out`, or shares of what each oil reaches), against a metre from it: the light runs out, and nothing marks where. */
+  fades: Record<'sanctuary' | 'petrol' | 'dothur', number[]>;
   /** Red over blue where the lantern outshines a cold sky, a metre off: the two lights added, and as they are laid; and how bright that is against the sum. */
   over: { sum: number; laid: number; bright: number };
 }
 /** Of the places looked at: how many are darker by a quarter, the least and the most light there is. */
 export interface Shown { dark: number; least: number; most: number }
 
-const OUT = [-0.9, -0.3, -0.05, 0.25, 0.6] as const;
+/** Shares of the way to where an oil's work ends. */
+export const OUT = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.25] as const;
 const UNDER = [0.1, 0.3, 0.6, 1.2, 2.4] as const;
 
 export function renderLanternLight(): LanternLight {
@@ -187,28 +189,34 @@ export function renderLanternLight(): LanternLight {
   look(0);
   const floor = shown(lit(red), lit(none), grid(4.5, -4.5, 4.5, 0.06, (x, y) => Math.hypot(x, y) > 1.6 && Math.hypot(x, y) < 4.5));
 
-  // The ring.
-  const reach = 4;
-  const lay = (material: THREE.ShaderMaterial): number[] => {
-    plane.material = material;
-    const gold = lamp('sanctuary');
-    const off = lit(gold);
-    u.uOilRing.value.set(0, 0, 0, reach);
-    u.uOilRingLight.value.set(...gold.light.near).multiplyScalar(LANTERN_RING.light);
-    const on = lit(gold);
-    u.uOilRing.value.w = 0;
-    return OUT.map((d) => {
-      let more = 0;
-      for (let i = 0; i < 72; i++) { // (its threads wander, and gleam here and there: all round)
-        const a = i * Math.PI / 36 + 0.02;
-        const [x, y] = [(reach + d) * Math.cos(a), (reach + d) * Math.sin(a)];
-        more += on(x, y)[1] - off(x, y)[1];
-      }
-      return more / 72;
-    });
-  };
-  const ringed = { out: OUT, pale: lay(pale), dark: lay(black), plain: u.uOilRing.value.w };
+  // How it runs out, by its corners: clear of the shadows of its own brass. (Seen from high enough to have the whole of a wide one.)
   plane.material = pale;
+  plane.scale.setScalar(2);
+  const fading = (oil: LanternOilId): number[] => {
+    const s = lamp(oil);
+    s.light = { ...s.light, frieze: 0 };
+    u.uLanternRange.value = s.light.range;
+    const on = lit(s, false, true);
+    const round = (d: number): number => {
+      let sum = 0;
+      for (let i = 0; i < 96; i++) {
+        const a = i * Math.PI / 48 + 0.02;
+        sum += on(d * Math.cos(a), d * Math.sin(a))[1];
+      }
+      return sum / 96;
+    };
+    const by = round(1);
+    return OUT.map((k) => round(k * LANTERN_OILS[oil].reach) / by);
+  };
+  const sees = (half: number): void => {
+    Object.assign(camera, { left: -half, right: half, top: half, bottom: -half });
+    camera.updateProjectionMatrix();
+  };
+  sees(WIDE); // (twice as wide)
+  const fades = { sanctuary: fading('sanctuary'), petrol: fading('petrol'), dothur: fading('dothur') };
+  sees(WIDE / 2);
+  plane.scale.setScalar(1);
+  u.uLanternRange.value = LANTERN.range;
 
   // Over a cold sky.
   const cold = (): void => void u.uAmbient.value.set(0.1, 0.13, 0.24);
@@ -229,7 +237,7 @@ export function renderLanternLight(): LanternLight {
       wall: wallShown, high: 1 - high.least + high.most - 1, floor, moves: moved, without: without.dark + without.most - without.least,
       lines: { pale: paleDrawn.more, black: blackDrawn.more }, turned: turnedInto, hue: { men: blackDrawn.hue, things: thingsDrawn.hue },
     },
-    ring: ringed,
+    fades,
     over: { sum: (sr + lr) / (sb + lb), laid: br / bb, bright: luma(br, bg, bb) / luma(sr + lr, sg + lg, sb + lb) },
   };
 }
