@@ -111,6 +111,35 @@ What was chosen is a key (`data/outsideKeys.ts`), and every later word that hang
 - No body stands stiff: weight on one leg, breath, a glance, an act with a beginning and an end; hands that face what they do; feet that never slide; and whoever speaks is seen to speak.
 - Compared in the game beside Morgan and Peaslee, by the lantern, in moonlight, from four sides and by the talk's own camera; three rounds at least.
 
+### What they do while they wait
+
+The author, 2026-12-29: "all new NPC's shall have good looking idle animations that fit the story".
+
+So nobody new stands about. Each has an act of their own out of their own tale, some twenty seconds with a beginning, a rest and an end, never twice the same length, and each of the standings they may be found in later has its own. It is written in section 3 of the sheet and made in `src/render/personActs/<id>.ts`. This is what one sees from the path, before a word is said:
+
+| Who | While nobody is there | What it tells |
+|---|---|---|
+| Ed | knocks three and two on a door that stands in no wall, listens with the hat against the wood, writes, loses the pencil, finds it | somebody is trying to reach a friend, in a body that hardly does as it is told |
+| Clapham-Lee | stands at ease while the black case turns from side to side as a head does that listens; one hand relieves the other of it; he looks to his cuff, like a surgeon | who of the two is the Major |
+| his man | stands in the dark by the chimney as he was put, without a breath; half a step when the case has said something low, and stands again | he is not alive, and he obeys |
+| Alice Peaslee | sits very straight, watches the rostrum, turns a ring through her glove that is not there any more, stops it; opens her bag, looks in, shuts it | whom she has been waiting for since 1908, and that she left him |
+| Father Iwanicki | turns a brick over, two strokes of mortar, sets it, knocks it level, holds the lantern along the string with one eye shut, and corrects a word of his English under his breath | a sensible man, who builds a wall where others pray |
+| Charles Ward | bends to a gravestone as to a picture in a gallery, goes round one letter with a finger, is pleased, looks for somebody to show it to; there is nobody | the boy who loved old things, before one of them answered |
+| Eliza Tillinghast | looks at the house, counts with a finger on the back of her hand as one who is kept waiting in a hall, lifts her skirt an inch to see that her shoes are still on their side of the line | whose doorstep it was |
+| Ezra Weeden | his back to one, looks at the house and at nothing else, counts on his fingers to four, makes a stroke on his forearm, shifts his weight like a man on watch | a hundred and fifty years of watching one door |
+| Barnabas Marsh | turns a page that is too wet to turn, blots a figure, tips back his head and bathes his eyes, holds one envelope in each hand and puts both away; the scarf breathes by itself | what is coming to him, and that he has not told his family |
+| Mrs. Marsh | looks along the rails with her hands on the trunk, and once in a while at the small watch on her coat | the train that is not coming |
+| Pth'thya-l'yi | her arms folded on the last plank, looks along the town with one eye a little ahead of the other, points a finger at a house she knew, taps a hornpipe with one nail | that she once lived here, and remembers it fondly |
+| Lavinia Whateley | rocks a big child that is not in her arms, hums, stops, listens to the hills; it was nothing; she settles it a little higher and begins again. The birds take the time from her | whom she calls, and that he does not come |
+| Old Whateley | breathes, and the black tree full of birds calls on every breath; then he holds it, and all of them stop at once | what they are waiting for |
+| Mr. Noyes | winds his machine and hears his own voice read, the lips moving with it, the hand coming down a little before the voice does; takes the needle off and begins again | that he is learning somebody by heart |
+| Jan Martense | walks guard along his own grave, six paces, turns as a sentry does, looks up at the window that was his, hums five notes of a marching tune | a soldier who came home |
+| the tall man | his hands folded, stiller than anybody and never stiff; the watch chain moves with his breath; he moves the open book half an inch, out of a beetle's way | manners, and all the time there is |
+
+The others' are written with their sheets, the beings' and the things' too: nobody new is left with the breathing everybody has.
+
+**What good looking means, and how it is held.** Each pose reads as a black shape at twelve metres. The weight is over the foot that carries it, and goes there before the hand reaches. Nothing moves alone: a move starts in the hips and ends in the fingers, the head leads a look, cloth and hair come a moment late. What is quick is quick, what is slow is slow, and a hold is alive. Hands close on what they hold, and it has weight. Feet never slide. From any moment of it one goes over into *somebody comes*, into the talk and back again without a jump. Whoever knows the tale recognises one thing in it; whoever does not wants to come nearer. The measurable part of this is held by a test for everybody (`tests/personActs.test.ts`); the rest by somebody who made none of them and watches each for three minutes.
+
 ## 7. What is held by tests
 
 Every region with places has one of them. Every spot is even, dry, reachable, lit or seen, two metres from chest and thing, four metres free before it for the talk's camera, and no guard at one's back. Every quest is played three ways (sent, found first, found and never sent) to each of its ends, with a save and a load in every state, and in every state each of the two has words of their own. Nothing they say names a point of the compass. No name is shown before it has been told. Their pay is one to two and a half levels
