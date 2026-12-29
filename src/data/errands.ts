@@ -25,6 +25,8 @@ export const ERRANDS: Readonly<Record<string, Errand>> = {
   wilburs_diary: { poi: 'dunwich_covered_bridge', name: "Wilbur's Diary", found: "A ledger, all in cipher, in a hand that was never a child's." },
   marble_head: { poi: 'dream_leng_edge', name: 'The Marble Head', found: 'A young man with his eyes closed. There are Greek letters round the base.' },
   green_idol: { poi: 'dream_wamp_fen', name: 'The Idol of Ib', found: 'Sea-green, and no longer than a hand. It was facing the other way a moment ago.' },
+  // --- what is left of whoever was lost out of the investigator's care (docs/IN_YOUR_CARE.md): it lies nowhere until then (data/careFolk/ `lost.at`)
+  ...(__DEMO__ ? {} : { zadok_bottle: { poi: '', name: "Zadok's Bottle", found: 'Brown glass, and full to the stopper. He had been keeping it for when he woke.' } }),
   ...PLACE_THINGS, // and what is found, carried or set down for those who wait at the places (2026-12-28)
 };
 

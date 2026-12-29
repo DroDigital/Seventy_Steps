@@ -83,6 +83,9 @@ export const MOMENTS = {
   shadow_shown: { reads: 'ground', is: 'His shadow has limbs, and lies before him in the light of a lamp for the first time since it has.' },
   arm_steadied: { reads: 'event', is: 'The first blow of a fight did not stagger him, as it would have, and that fight is over.' },
   by_a_lamp: { reads: 'ground', is: 'He has stood in the light of a lamp, and of no fire, for fifteen seconds, and his mind is not whole.' },
+  // --- whom he has in his care (data/careFolk/)
+  led_behind: { reads: 'people', is: 'Somebody whom he leads by his own light, between the first lamp and the second, has fallen four metres behind, and nothing is the matter with him.' },
+  after_loss: { reads: 'event', is: 'Somebody in his care has been lost: whoever came for them is gone, nothing hunts him, and he has stood or walked in quiet for half a minute.' },
   wound_closes: { reads: 'event', is: 'His wounds have just closed by themselves, as far as they do.' },
 } as const satisfies Readonly<Record<string, MomentDef>>;
 
@@ -97,6 +100,7 @@ export interface Whisper {
   of?: string | readonly string[]; // whom or what the moment is about; or one of several
   cond?: Cond; // and what must be so besides
   first?: true; // it goes before all others while its moment stands
+  ever?: true; // at whatever stage, from its own on: it has no pronoun in it, so nobody can tell from it how far along he is
   must?: true; // one after each of the three steps: what is left of him with the setting "Only when he must"
 }
 
@@ -130,6 +134,7 @@ const NEAR: readonly Whisper[] = [
   { id: 'by_rights', stage: 1, say: "It is the doctor's, by rights.", band: 'low', when: 'carrying', of: 'ammonia', cond: { alive: 'dr_munoz' } },
   { id: 'a_knife', stage: 1, say: 'She was an old woman with a knife, and I did what there was to do.', band: 'low', when: 'horror_fell', of: 'keziah_mason' },
   { id: 'a_colour', stage: 1, say: 'It is only a colour.', band: 'low', when: 'at_place', of: 'arkham_blasted_well', cond: { alive: 'colour_out_of_space' } },
+  { id: 'quieter', stage: 1, say: 'It is quieter now.', band: 'low', when: 'after_loss', first: true, ever: true }, // (once in the whole game, after the first who is lost. It is so)
 
   // --- II, the Shadow: "one", "you"
   { id: 'shadow', stage: 2, say: 'It is your shadow. It goes where you go.', band: 'low', when: 'shadow_shown', first: true },
@@ -153,6 +158,7 @@ const FAR: readonly Whisper[] = __DEMO__ ? [] : [
   // --- I
   { id: 'the_smell', stage: 1, say: 'I have stopped noticing the smell.', band: 'low', when: 'in_land', of: 'innsmouth' },
   { id: 'the_peaks', stage: 1, say: 'I could whistle that.', band: 'low', when: 'at_place', of: 'mountains_piping_peaks' },
+  { id: 'is_slow', stage: 1, say: 'He is slow.', band: 'low', when: 'led_behind', ever: true }, // (a man of sixty in the dark: docs/IN_YOUR_CARE.md 4.2)
 
   // --- II
   { id: 'no_use', stage: 2, say: 'He cannot spend it now.', band: 'low', when: 'at_place', of: 'dunwich_old_plot', cond: { untold: keepKey('oldGold') } },

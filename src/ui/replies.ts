@@ -39,6 +39,8 @@ export interface RepliesHost {
   words(): { hold: string; again: string };
   /** The hand shakes, by how far the ink has run (0..1), or is still again (null). */
   tremble?(share: number | null): void;
+  /** The ink of a line has run so far (0..1), once a frame; null: the hand is off it, or it was taken. */
+  runs?(row: number, share: number | null): void;
   /** A second hand on the list, that may move the light and take nothing (the companion's stick): up, down or neither. */
   other?(): -1 | 0 | 1;
   /** The caught mouse's button, while no list stands: somebody is still speaking, and it goes on. */
@@ -108,6 +110,7 @@ export function createReplies(host: RepliesHost): Replies {
   /** The hand is still, and no ink runs. */
   function settle(): void {
     if (shook) host.tremble?.(null);
+    if (inked >= 0) host.runs?.(inked, null);
     shook = false;
     inked = -1;
   }
@@ -136,6 +139,7 @@ export function createReplies(host: RepliesHost): Replies {
       was?.style?.setProperty?.('--ink', '0');
       if (was?.style) was.style.transform = '';
       if (shook) host.tremble?.(null);
+      host.runs?.(inked, null);
       shook = false;
     }
     const began = inked !== on;
@@ -148,6 +152,7 @@ export function createReplies(host: RepliesHost): Replies {
     }
     l?.classList?.add('runs');
     l?.style?.setProperty?.('--ink', share.toFixed(3));
+    host.runs?.(on, share);
     if (!rows[on]?.trembles) return;
     shook = true;
     host.tremble?.(share);

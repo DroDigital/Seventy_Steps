@@ -24,6 +24,7 @@ import { OWN_ACTS } from '../data/ownActs';
 import { WARY } from '../data/peopleTuning';
 import { waiting } from '../data/placeFolk';
 import { SIM } from '../data/tuning';
+import { careFoe } from './careWalk';
 import { hourOf, phaseOf, type Hour } from './clock';
 import { isAbsent, type Game } from './components';
 import { npcPlace } from './npcs';
@@ -107,25 +108,28 @@ function stroll(g: Game, from: XZ, home: XZ, reach: number): XZ {
 const between = (g: Game, [lo, hi]: readonly [number, number]): number => lo + (hi - lo) * g.rng();
 
 /** Whether `e` is at their act now (and so keeps to it while spoken with: npcs.ts does not turn them). */
-export const atAct = (g: Game, e: Entity): boolean => !!walkers.get(g)?.get(e)?.doing;
+export const atAct = (g: Game, e: Entity): boolean => g.care?.e !== e && !!walkers.get(g)?.get(e)?.doing;
 
 /** Whether `e` lives a round of its own (its turning is its own: npcs.ts leaves it, but for the one being talked with). */
-export const managed = (g: Game, e: Entity): boolean => !!walkers.get(g)?.has(e);
+export const managed = (g: Game, e: Entity): boolean => g.care?.e === e || !!walkers.get(g)?.has(e);
 
 /** Where `e` does what they do, and what, if they have a place of their own (the view stands their chair or post there). */
 export const postOf = (g: Game, e: Entity): Spot | null => {
+  if (g.care?.e === e) return null; // on their feet beside the investigator, or at a halt of the way (care.ts)
   const w = walkers.get(g)?.get(e);
   return w && w.kind !== null && actFor(g.ecs.c.npc.get(e) ?? '', g)?.post ? w.spot : null;
 };
 
 /** What `e` is doing now of the people's acts, if they are at it (the view sits them down, or lifts the book). */
 export const actOf = (g: Game, e: Entity): ActKind | null => {
+  if (g.care?.e === e) return null; // (whoever draws them asks systems/care.ts what they are at)
   const w = walkers.get(g)?.get(e);
   return w?.doing && w.kind !== 'still' && w.kind !== 'own' ? w.kind : null;
 };
 
 /** Where the foe is that `e` has left off for and looks at, while there is one (the view has them stand warily: render/personActs/). */
 export const waryOf = (g: Game, e: Entity): XZ | null => {
+  if (g.care?.e === e) return careFoe(g);
   const w = walkers.get(g)?.get(e);
   return w?.wary ? w.foe ?? null : null;
 };
@@ -196,9 +200,9 @@ export function npcLife(g: Game, dt: number): void {
   const hour = hourOf(phaseOf(g.frame / SIM.hz));
   const me = c.transform.get(g.player.id)!.pos;
   const foes = fighting(g);
-  for (const [e, id] of standing(g)) wait(g, e, id, table, foes, me, dt);
+  for (const [e, id] of standing(g)) if (g.care?.e !== e) wait(g, e, id, table, foes, me, dt);
   for (const [e, id] of c.npc) {
-    if (waiting(id)) continue;
+    if (waiting(id) || g.care?.e === e) continue; // (one in the investigator's care goes with him: care.ts)
     const def = npcDef(id);
     const tr = c.transform.get(e);
     if (!tr || !def || def.creature) continue;

@@ -18,12 +18,13 @@ import { BARNABAS } from './barnabas';
 import { NOYES } from './noyes';
 import { JAN_MARTENSE } from './jan_martense';
 import { PTH_THYA } from './pth_thya';
+import { SURVEYOR } from './surveyor';
 import type { Company, PlacePerson } from './types';
 
 export type { Company, PlacePerson, Standing } from './types';
 
 /** All of them, by the lands' order. (The demo's build keeps those of its two lands: tools/demo/rules/outside.ts.) */
-export const PLACE_PEOPLE: readonly PlacePerson[] = [CLAPHAM_LEE, ALICE, ED, IWANICKI, WARD, ELIZA, BARNABAS, PTH_THYA, LAVINIA, OLD_WHATELEY, NOYES, JAN_MARTENSE];
+export const PLACE_PEOPLE: readonly PlacePerson[] = [CLAPHAM_LEE, ALICE, SURVEYOR, ED, IWANICKI, WARD, ELIZA, BARNABAS, PTH_THYA, LAVINIA, OLD_WHATELEY, NOYES, JAN_MARTENSE];
 
 /** One of them by their id. */
 export const placePerson = (id: string): PlacePerson | undefined => PLACE_PEOPLE.find((p) => p.id === id);

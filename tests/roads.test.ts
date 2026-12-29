@@ -29,7 +29,7 @@ import { deed, openHand, remeasure, standBy, takeStep, turn, undoStep } from '..
 import { isDone, isRoad, questSystem, startQuest, stageOf, track } from '../src/systems/quests';
 import { roadLead, roadWants, type Want } from '../src/systems/roadLead';
 import {
-  carterSays, courtEndings, dearest, errandsTo, favourOf, followedRoad, followRoad, heardOf, isVoice, needs, nearestRoad, noWayYet, openEndings, picked, roadNow,
+  carterSays, courtEndings, dearest, errandsTo, favourOf, followedRoad, followRoad, heardOf, isVoice, needs, nearestRoad, ninthKnown, noWayYet, openEndings, picked, roadNow,
   standing, takeRoad, turningRow, turnings, voiceOf, voices, withheld, wordsKnown, wronged, wrongsTo, type Need,
 } from '../src/systems/roads';
 import { waysOut, type Line } from '../src/systems/roadWords';
@@ -240,7 +240,7 @@ describe('a voice', () => {
 /** What nobody can put right yet, because those who take it back are not built or not written: this list may only grow shorter. */
 const NO_WAY_BACK: readonly string[] = [
   // whose words are not written yet, or have no row for it
-  'rest_zadok', 'quiet_now', 'kept_back', 'report_taken', 'paper_given', 'george', 'only_offered', 'cold_doctor', 'amulet_kept', 'kept_leaf', 'candle_kept', 'himself_again',
+  'rest_zadok', 'cold_doctor', 'amulet_kept', 'kept_leaf', 'candle_kept', 'himself_again',
   // with those who wait at the places
   'her_mail', 'red_for_ward', 'salt_wine', 'chant_learned', 'plates_given', 'on_his_step',
   // the tall man's errand with the instrument: there is no window-sill in Pickman Street yet, and nothing on it (docs/OUTSIDENESS.md 3.3)
@@ -297,8 +297,8 @@ describe('everybody can be won back', () => {
   });
 });
 
-/** Whose row about the key is not written yet: this list may only grow shorter. `carter` is the ninth, without whom nobody goes through. */
-const ROW_WANTING: readonly string[] = ['nasht', 'atal', 'danforth', 'nathaniel', 'khephnes', 'zamacona', 'tla_yub', 'akeley', 'de_marigny', 'edmund', 'sngac', 'zebulon', 'carter'];
+/** Whose row about the key is not written yet: this list may only grow shorter. */
+const ROW_WANTING: readonly string[] = ['atal', 'danforth', 'khephnes', 'tla_yub', 'de_marigny', 'edmund', 'sngac', 'zebulon'];
 
 describe('the turnings of the key', () => {
   it('each is told in a row that keeps it, but for those not written yet', () => {
@@ -480,17 +480,25 @@ describe('what is said of it as it goes on', () => {
   });
 });
 
-/** Does what a road's lead names, as playing it would: helps, answers, asks, puts right, reads. */
-function doIt(g: Game, w: Want): void {
+/** Does what a road's lead names, as playing it would: helps, answers, asks, puts right, reads. (Asked which way they mean to go, they say the one they are on: any other answer would turn the lead to that.) */
+function doIt(g: Game, w: Want, road: EndingId): void {
   const ow = g.overworld!;
   if (w.who) ow.met.add(w.who);
   if (w.how === 'page') ow.read.add(w.doc!);
-  else if (w.how === 'ninth') tell(g, turningKey(NINTH.from));
+  else if (w.how === 'ninth') { // (asked of the key he asks what he was offered, and gives it for a plain answer: data/asks/carter.ts)
+    for (let i = 0; i < 6 && !ninthKnown(g); i++) {
+      const { rows } = openAsks(g, NINTH.from);
+      const q = openQuestion(g, NINTH.from);
+      const said = q ? q.replies.find((r) => stands(g, r, NINTH.from) && !r.deed && (!r.leads || r.leads === road))!.id : 'silver_key';
+      answer(g, NINTH.from, rows.find((x) => x.id === said)!);
+    }
+    expect(ninthKnown(g), 'Carter gives the last turn').toBe(true);
+  }
   else if (w.how === 'key') tell(g, turningKey(w.who!));
   else if (w.how === 'right') turn(g, w.deed!);
   else if (w.how === 'answer' || (w.how === 'ask' && !w.quest)) {
     const q = openQuestion(g, w.who!)!;
-    const best = [...q.replies].sort((a, b) => Number(!!b.stood || !!b.token) - Number(!!a.stood || !!a.token)).find((r) => stands(g, r, w.who!))!;
+    const best = q.replies.filter((r) => !r.leads || r.leads === road).sort((a, b) => Number(!!b.stood || !!b.token) - Number(!!a.stood || !!a.token)).find((r) => stands(g, r, w.who!))!;
     answer(g, w.who!, openAsks(g, w.who!).rows.find((r) => r.id === best.id)!);
   } else if (w.quest) {
     if (w.boss) down(g, w.boss);
@@ -514,7 +522,7 @@ describe('each road can be walked, doing only what is named', () => {
       expect(lead.at, `${id}: ${w!.id} is somewhere`).not.toBeNull();
       named.push(`${w!.how}:${w!.id}`);
       const far = errandsTo(g, id);
-      doIt(g, w!);
+      doIt(g, w!, id);
       expect(errandsTo(g, id), `${w!.how} ${w!.id} was of use`).toBeLessThan(far);
     }
     return named;

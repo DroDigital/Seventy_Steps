@@ -19,11 +19,11 @@ They are always there. Whoever finds them first, unsent, is spoken to all the sa
 
 1. **The tale's, or not at all.** Name, look, manner, fate and tie to the sender stand in a tale of Lovecraft's; what we fill in is marked so on the character's sheet and is quiet. Nobody is made up.
 2. **Seen before they are heard.** Each has an outline of their own at 640 by 360, from thirty metres: the one thing one would draw of them. A light finds them in the dark.
-3. **One thing to do, one thing to decide.** What there is to do can be told in one sentence and cannot be failed: nothing to be guessed, timed or waited for. What is decided is decided once, by the held answer of [OUTSIDENESS.md](OUTSIDENESS.md) 5, or by where a thing is set down.
+3. **One thing to do, one thing to decide.** What there is to do can be told in one sentence and cannot be failed: nothing to be guessed, timed or waited for. (Two of them can be lost all the same, the gentleman in cylinder B-67 and Erich Zann, by the rules of [IN_YOUR_CARE.md](IN_YOUR_CARE.md) and no others.) What is decided is decided once, by the held answer of [OUTSIDENESS.md](OUTSIDENESS.md) 5, or by where a thing is set down.
 4. **No two alike.** Not twice a page to give or burn, not twice truth or kindness (only Lavinia Whateley and Benijah Corey). At least half of them are still there afterwards.
 5. **Both ends are kind to somebody**, and at most one of them is a deed of the Tall Man's path. Those who ask after others are the opposite of him: *somebody was minding you.* Never said, only to be felt.
 6. **Nobody's death or madness is a show.** No child in any of it, no cruelty to a beast, no self-harm, no race.
-7. **They cannot be hurt**, nothing hunts them, and one does not talk while hunted.
+7. **They cannot be hurt**, nothing hunts them, and one does not talk while hunted. What can befall the two who can be lost begins with an answer, stands still when the player is not there, and is no blow ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 2).
 8. **What one did stays done**: a stone with a name cut on it, a lamp in a window that was dark, a place whose guard comes back no more.
 
 ## 3. Who, where, and who sends one
@@ -50,12 +50,12 @@ They are always there. Whoever finds them first, unsent, is spoken to all the sa
 | | **Kuranes's old nurse**, `dream_sleepers_hollow` | Kuranes | gather testimonials | bring her to him, or let her off |
 | Cloud summit | **Barzai the Wise**, `cloud_barzai_ledge` | Atal | fetch Atal's prayer | up, or stay |
 | R'lyeh | **Parker of the *Emma***, `rlyeh_wrong_spire` | Johansen | carry a line once round the tower | which way he goes |
-| Yuggoth | **the gentleman in cylinder B-67**, `yuggoth_cylinder_vault` | Akeley | carry him out before the hall opens | whether to accept his invitation |
+| Yuggoth | **the gentleman in cylinder B-67**, `yuggoth_cylinder_vault` | Akeley | hear him out, and carry him to the sign, as he would like to be carried ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 4.6) | whether to accept his invitation |
 | the Beyond | **Etienne-Laurent de Marigny**, `beyond_coffin_clock` | Randolph Carter | take three rubbings | who has the parchment |
 | the Black Wood | **Old Zebulon Whateley**, `wood_black_altar` | Dr. Morgan | have him telephoned | let him finish the closing half, wake him, or let him answer |
 | the Pale Lattice | **Edmund Carter**, `lattice_first_facet` | Randolph Carter | look behind him | what goes into the box with the key |
 | the Piping Dark | **S'ngac, the violet gas**, `flute_mute_choir` | Kuranes | show it what it asks after | take it in the bottle, or ask it to stay |
-| | *Erich Zann, `flute_zann_stair`: nobody sends one. One hears him.* | nobody | | |
+| | *Erich Zann, `flute_zann_stair`: nobody sends one. One hears him ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 4.7).* | nobody | | |
 | the Spheres | **Benijah Corey**, `spheres_great_key` | Randolph Carter | follow him, scolded | "Is he in, or ain't he?" |
 | the Court | **Edwin M. Lillibridge**, `court_spiral` | Father Merluzzo, once the Haunter is down | bear witness | send him home, or ask him to stay for the end |
 

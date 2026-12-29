@@ -81,12 +81,13 @@ describe('the rules the code is written by (2026-12-08)', () => {
     expect(order).toEqual([ // (2026-12-24: `measureSystem` out of it, taken away on 2026-12-04: every level bought counts in a horror's fight, docs/SPEC.md §4E)
       // (2026-12-28: `tallManSystem`, `claimSystem` and `influenceSystem` into it: the Tall Man's path, docs/OUTSIDENESS.md)
       // (2026-12-28: `foeLootSystem` into it, once everyone has moved and before the finds that lie in rooms: docs/LOOT.md)
+      // (2026-12-29: `careWalkSystem` and `careSystem` into it: somebody in the investigator's care, docs/IN_YOUR_CARE.md; with nobody in it neither does anything)
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
-      'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'tallManSystem', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'wanderSystem', 'hookSystem', 'claimSystem', 'movementSystem', 'fallSystem',
+      'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'tallManSystem', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'careWalkSystem', 'wanderSystem', 'hookSystem', 'claimSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
       'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
       'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'guidanceSystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'influenceSystem', 'sealSystem', 'hallucinationSystem',
-      'coopSystem', 'deathSystem', 'populationSystem',
+      'coopSystem', 'careSystem', 'deathSystem', 'populationSystem',
     ]);
   });
 

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ASKS } from '../src/data/asks';
 import type { Asks, Cond, Ids, Reply } from '../src/data/asks/types';
 import { waysBackOf } from '../src/data/asks/waysBack';
+import { CARE_IDS } from '../src/data/careFolk/types';
 import { DEEDS } from '../src/data/deeds';
 import { ERRANDS } from '../src/data/errands';
 import * as K from '../src/data/outsideKeys';
@@ -44,6 +45,7 @@ const KEPT = new Set<string>([
   ...[1, 2, 3].flatMap((n) => [K.stepTaken(n), K.stepStruck(n)]),
   ...REGIONS.flatMap((r) => [K.courtesyKey(r.id), K.declinedKey(r.id)]),
   ...POIS.map((p) => K.quietKey(p.id)),
+  ...CARE_IDS.flatMap((c) => [K.careKey(c, 'asked'), K.keptKey(c), K.lostKey(c), K.lostKey(c, 'tried'), K.lostKey(c, 'away'), K.lostKey(c, 'near'), K.gaveKey(c), K.broughtKey(c, 'true'), K.broughtKey(c, 'kind')]), // (what becomes of somebody in one's care: systems/care.ts, docs/IN_YOUR_CARE.md)
 ]);
 const everything = [...Object.entries(ASKS).map(([id, asks]) => ({ by: id, asks })), ...PLACE_PEOPLE.flatMap((p) => [{ by: p.id, asks: p.asks }, ...p.leads.map((l) => ({ by: l.by, asks: { inquiries: l.asks, questions: [] } as Asks }))])];
 for (const { by, asks } of everything) {
@@ -154,9 +156,13 @@ describe('what can be asked and answered', () => {
     }
   });
 
+  // (one that can take somebody into the investigator's care may have the one answer and its leaving row, which then has words of its own: nobody is made to say that he will not. docs/IN_YOUR_CARE.md 4)
   it('never leaves a question with fewer than two answers, whatever has happened', () => {
     const free = (r: Reply): boolean => !(r.when?.length || r.slain || r.alive || r.told || r.untold || r.met || r.unmet || r.claimed !== undefined || r.from || r.upto !== undefined || r.has || r.costs);
-    for (const { who, asks } of PARTS) for (const q of asks.questions) expect(q.replies.filter(free).length, `${who}.${q.id}: answers that always stand`).toBeGreaterThanOrEqual(2);
+    for (const { who, asks } of PARTS) for (const q of asks.questions) {
+      const open = q.leave !== undefined && q.replies.some((r) => r.cares && free(r)) ? 1 : 0;
+      expect(q.replies.filter(free).length + open, `${who}.${q.id}: answers that always stand`).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it('is said in words that a voice, a sheet or an eye can give, and that keep to this night and this land', () => {

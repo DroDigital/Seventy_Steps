@@ -5,6 +5,9 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'hud.track.answer': 'Antwortet: {name}',
   'hud.track.visit': 'Geht dorthin: {name}',
   'hud.track.lay': 'Legt ab: {name}',
+  'hud.track.care': "Bleibt bei: {name}", // somebody in one's care (docs/IN_YOUR_CARE.md)
+  'hud.sayAloud': "Sprecht es laut aus", // where somebody stood
+  'hud.takeUp': "Hebt auf: {name}", // ...and what they left there
   'talk.goodNight': 'Gute Nacht.',
   'talk.rather': 'Das möchte ich lieber nicht sagen.',
   'talk.forSale': 'Was steht zum Verkauf?',
@@ -46,6 +49,10 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'road.whole.herald': "Es bleibt nur noch der Thron.",
   'hud.track.noWay': "Noch kein Weg bereit. Tagebuch: Wege hinaus.",
   'sign.courtBefore': "Für danach ist nichts bereit. Es kann warten.",
+  'act.keyTry': "den Schlüssel versuchen",
+  'court.words': "Hierfür gibt es Worte, und ich habe sie nicht.",
+  'court.voices': "Ich weiß die Worte. Noch ist niemand da, der mich hören würde.",
+  'court.hand': "In dieser Hand lässt er sich nicht drehen.",
   'ways.title': "Wege hinaus",
   'ways.seal': "Aufwachen",
   'ways.silver_key': "Hindurchgehen",
@@ -108,6 +115,16 @@ export const DE_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'lead.turnings': "Zum Hindurchgehen muss der Schlüssel neunmal gedreht werden: {n}, die ich wüsste.",
   // die Stimme und was ein wenig falsch ist: zwei Einstellungen, eine Seite des Feldführers, und die kleinere Zeile unter einem Gefallen (docs/THE_VOICE.md)
   'hud.track.keepIt': "Oder behaltet es.",
+  // somebody in the investigator's care: the press beside them, what one carries, and where to rise (docs/IN_YOUR_CARE.md 2)
+  'act.waitHere': "Wartet hier",
+  'act.come': "Kommt",
+  'act.goOn': "Geht weiter",
+  'act.backAgain': "Ich bin da",
+  'act.setDown': "absetzen",
+  'act.takeUp': "aufnehmen",
+  'n.careCarried': "SETZT ZUERST AB, WAS IHR TRAGT",
+  'rise.halt': "Wo ihr zuletzt zusammen gesessen habt",
+  'rise.haltHint': "Man hat euch fallen hören und ist dorthin zurückgegangen. Die Wesen kehren zurück. Eure Echos sind dort.",
   'set.heSpeaks': "Wie oft er spricht",
   'set.hint.heSpeaks': "Wie oft von selbst eine kurze Zeile kommt, unten auf dem Bildschirm oder am Rand des Tagebuchs.",
   'val.heSpeaks.written': "Wie geschrieben",

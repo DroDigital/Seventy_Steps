@@ -15,9 +15,12 @@ import { stepKey } from '../data/discoveries';
 import { errandName } from '../data/errands';
 import { laidKey, replyKey, visitKey } from '../data/outsideKeys';
 import { isPlaceFolk, PLACE_QUESTS } from '../data/placePeople';
+import { careOf } from '../data/careFolk';
+import type { CareId } from '../data/careFolk/types';
 import { QUESTS, type Goal, type QuestDef, type QuestStage } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { openQuestion } from './answers';
+import { careAsked, careOver, isGiven, isGone, isKept, isLost } from './careKept';
 import type { Game } from './components';
 import { DEMO } from './demo';
 import { huntCount } from './hunts';
@@ -52,6 +55,22 @@ export function track(g: Game, id: string): boolean {
   return true;
 }
 
+/** Whether the open stage of `id` ends with somebody lost, or given up: nothing is given for it, and nothing of the quest is left to do. */
+const lostCare = (g: Game, id: string): boolean => {
+  const goal = QUESTS[id]?.stages[stageOf(g, id)]?.goal;
+  return goal?.kind === 'care' && careOver(g, goal.who) && !isKept(g, goal.who);
+};
+
+/** The journal's line for a quest that is over: of somebody who was in the investigator's care, by what became of them. */
+export function closingLine(g: Game, id: string): string {
+  const q = QUESTS[id];
+  const who = q.stages.flatMap((s) => (s.goal.kind === 'care' ? [s.goal.who] : []))[0];
+  if (who && isGiven(g, who)) return q.gaveDone ?? q.lostDone ?? q.done;
+  return who && isLost(g, who) ? (q.lostDone ?? q.done) : q.done;
+}
+/** Whether it ended with somebody lost, or given up: it is over like any other, and no laurel stands beside it. */
+export const endedInLoss = (g: Game, id: string): boolean => QUESTS[id].stages.some((s) => s.goal.kind === 'care' && isGone(g, s.goal.who));
+
 /** Begins a quest (if it may begin): its first stage opens. */
 export function startQuest(g: Game, id: string): boolean {
   const q = QUESTS[id];
@@ -69,14 +88,16 @@ function advance(g: Game, id: string, to = stageOf(g, id) + 1, paid = true): voi
   const ow = g.overworld!;
   const q = QUESTS[id];
   const stage = stageOf(g, id);
+  const lost = lostCare(g, id);
+  if (lost) [to, paid] = [q.stages.length, false]; // (a loss pays nothing, and there is nothing to go on to; what comes after the quest comes all the same)
   ow.quests.set(id, to);
   ow.hunted.delete(id); // (a hunt's count is its stage's own)
   if (paid) give(g, q.stages[stage].gift ?? {}, q.title);
   const done = to >= q.stages.length;
   const followed = done && ow.tracked === id;
   if (followed) ow.tracked = null; // done: there is nothing more to follow
-  if (done) give(g, q.reward, q.title);
-  g.events.emit('QuestChanged', { id, title: q.title, stage: to, done });
+  if (done && !lost) give(g, q.reward, q.title);
+  g.events.emit('QuestChanged', { id, title: q.title, stage: to, done, ...(lost && { lost }) });
   if (!done) return;
   beginNext(g, id);
   if (followed) ow.tracked = firstOpen(g, id) ?? (Object.hasOwn(PLACE_QUESTS, id) ? doorOpen(g) : null); // (2026-12-27: whoever followed one link of a chain is led on along it; and whoever turned aside from it to somebody at a place, back to it)
@@ -136,7 +157,14 @@ function follow(g: Game, id: string): void {
  * whoever leaves the list without one has settled nothing (2026-12-28). A question that is a stage of its own (a goal `answer`) is no such thing:
  * the word before it has been had, and nobody hears twice how they are come upon.
  */
-const owed = (g: Game, id: string, npc: string): boolean => !!openQuestion(g, npc)?.replies.some((r) => r.closes === id || r.passes === id);
+const owed = (g: Game, id: string, npc: string): boolean =>
+  !!openQuestion(g, npc)?.replies.some((r) => r.closes === id || r.passes === id) || (nextCare(g, id)?.who === npc && !careAsked(g, nextCare(g, id)!.who)); // (nor is a word with somebody who has yet to be taken into one's care: it is had with the answer that does that)
+
+/** The care that the stage after the open one of `id` waits for. */
+function nextCare(g: Game, id: string): { who: CareId } | null {
+  const next = QUESTS[id].stages[stageOf(g, id) + 1]?.goal;
+  return next?.kind === 'care' ? next : null;
+}
 
 /**
  * Someone has asked quest `id` of the investigator (npcs.ts): it begins, and if its first stage is a word with the same person, the word has
@@ -230,6 +258,21 @@ export function settled(g: Game, id: string, npc: string, paid: boolean): void {
   if (goal?.kind === 'talk' && goal.npc === npc) advance(g, id, stageOf(g, id) + 1, paid);
 }
 
+/** Somebody was taken into the investigator's care (careLedger.ts): the quest that has it for its goal is under way, and at that stage, whether or not anybody had sent one. */
+export function cared(g: Game, who: CareId): void {
+  const id = careOf(who)?.quest;
+  if (!id || !Object.hasOwn(QUESTS, id)) return;
+  startQuest(g, id);
+  const at = QUESTS[id].stages.findIndex((s) => s.goal.kind === 'care' && s.goal.who === who);
+  if (at > stageOf(g, id)) advance(g, id, at, false);
+  follow(g, id);
+}
+
+/** ...and it has ended, one way or another: the stage closes at once, and the quest goes on, or is over. */
+export function careEnded(g: Game, who: CareId): void {
+  for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'care' && goal.who === who && met(g, id, goal)) advance(g, id);
+}
+
 /** A thing carried for somebody was set down, wherever it was (answers.ts, laying.ts): the stage that was waiting for it closes at once. */
 export function laid(g: Game, thing: string): void {
   for (const [id, goal] of [...openGoals(g)]) if (goal.kind === 'lay' && goal.thing === thing && met(g, id, goal)) advance(g, id);
@@ -250,6 +293,7 @@ function met(g: Game, id: string, goal: Goal): boolean {
   if (goal.kind === 'reach') return ow.discovered.has(goal.sign);
   if (goal.kind === 'read') return ow.read.has(goal.doc);
   if (goal.kind === 'step') return ow.told.has(stepKey(goal.boss, goal.i));
+  if (goal.kind === 'care') return careOver(g, goal.who);
   if (goal.kind === 'ending') return !!ow.ending;
   if (goal.kind === 'answer') return toldOf(ow.told, replyKey(goal.npc, goal.question, ''));
   if (goal.kind === 'visit') return goal.spots.every((s) => ow.told.has(visitKey(id, s.id)));

@@ -37,6 +37,7 @@ import { allPads, handKey } from '../core/pads';
 import { PAD_BUTTON } from '../core/padMap';
 import { sendToPad } from '../core/rumble';
 import { glyph } from './glyphs';
+import { createHeldWords } from './heldWords';
 import { handOf, loadHands, OWN, stray } from './hands';
 import { reducedMotion } from './menuFx';
 import { fades } from './menuParts';
@@ -145,11 +146,14 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
   const talk = createScreen(8, 'transparent', 'left:50%;bottom:15%;transform:translateX(-50%);width:min(calc(720px * clamp(1, var(--caption, 1), 1.4)),92vw);padding:14px 18px;isolation:isolate', true, true); // no box: the words stand on the world (round 30); and larger words have the wider page, not one line more of it
   const read = createScreen(8, '#050506cc'); // borderless Obsidian Veil mist for plain reading sheets
 
+  const held = createHeldWords(g); // what is seen while the answer that ends a road is held (2026-12-29)
+
   /** Closes the talk, and whoever is speaking is cut off (the voices). */
   const leave = (): void => {
     stopSaying();
     list.close();
     list.attend(false);
+    held.clear();
     talk.close();
     g.events.emit('Silenced', {});
   };
@@ -204,6 +208,12 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     words: () => ({ hold: t('talk.hold'), again: t('talk.again') }),
     onward: () => talk.open && onward(),
     other: () => companionsWay(g),
+    runs(k, share) {
+      const what = rows[k]?.shows;
+      if (!what) return;
+      if (what === 'voices') held.run(share, panelOf(talk));
+      g.events.emit('Holding', { what, share });
+    },
     tremble(share) { // straight to the pad: the game's own rumble is held off for as long as a talk is open (main.ts)
       const gain = deviceInUse() === 'pad' ? Math.max(0, Math.min(1, hands.vibration?.() ?? 0)) : 0;
       const now = performance.now();
@@ -317,6 +327,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       if (row.kind === 'trade' || row.kind === 'leave') return finish(row.kind === 'trade' || trades() < 0); // (where they have asked something no line asks for the wares: whoever will not say goes on to them)
       const first = !answeredEver(g);
       const got = answer(g, npc, row);
+      if (!talk.open) return; // (it ended the dream: the scene has the screen)
       note = first && answeredEver(g);
       if (note) hands.pen?.();
       handing = got.page;
@@ -406,6 +417,8 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
     from = settle(talk, null);
     say();
   });
+
+  g.events.on('Ending', () => talk.open && leave()); // (2026-12-29: an answer can bring it, and its scene does not begin behind a talk)
 
   /** The words of the talk out of sight while a page is read over them. */
   const hide = (on: boolean): void => {

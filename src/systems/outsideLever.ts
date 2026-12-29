@@ -9,7 +9,7 @@
  */
 
 import type { Stage } from '../data/asks/types';
-import { DEEDS, NAMES } from '../data/deeds';
+import { careOfDeed, DEEDS, NAMES } from '../data/deeds';
 import { OUTSIDE, STAGE_IDS } from '../data/outside';
 import { bargainKey, CLAIM, CONFIDED, courtesyKey, declinedKey, deedKey, LOOKED_AWAY, stepStruck, stepTaken, turnedKey } from '../data/outsideKeys';
 import type { Game } from './components';
@@ -18,7 +18,7 @@ import { isDone, outsideness, outsideStage, remeasure, takeStep, type Step } fro
 
 /** The order in which the lever writes them: what is done for him and with the stones first, the heaviest at the head, so that the book stays short; then what was said to people. */
 const ORDER: readonly string[] = Object.entries(DEEDS)
-  .filter(([id]) => id !== NAMES)
+  .filter(([id]) => id !== NAMES && !careOfDeed(id)) // (nobody is lost by a lever)
   .sort(([, a], [, b]) => Number(!!a.about) - Number(!!b.about) || b.weight - a.weight)
   .map(([id]) => id);
 
@@ -47,7 +47,7 @@ export function setStage(g: Game, to: Stage): void {
   if (!told) return;
   const stage = Math.min(to, lastStage(g));
   const ours = [deedKey(''), turnedKey(''), courtesyKey(''), declinedKey(''), bargainKey('')];
-  for (const key of [...told]) if (ours.some((o) => key.startsWith(o))) told.delete(key);
+  for (const key of [...told]) if (ours.some((o) => key.startsWith(o)) && !careOfDeed(key.replace(/^(deed|turned):/, ''))) told.delete(key); // (but whoever was lost stays lost)
   for (const n of [1, 2, 3]) for (const key of [stepTaken(n), stepStruck(n)]) told.delete(key);
   for (const key of [CLAIM, LOOKED_AWAY, CONFIDED]) told.delete(key);
   if (stage >= 1) told.add(CLAIM);

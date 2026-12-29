@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { COURT_SIGN, UMR, courtOpen, ended } from '../systems/endings';
 import type { Fight, Game } from '../systems/components';
-import { courtPlaces } from '../data/finale';
+import { courtPlaces, KEY_TRIAL, keyTurn } from '../data/finale';
+import { keyTriedAt } from '../systems/finale';
 import type { SetLook } from '../world/props';
 import { worldLayout } from '../world/placements';
 import { tallMan, type TallMan } from './finaleMan';
@@ -59,6 +60,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
   let grown = 0;
   let last = 0;
   const hover = new THREE.Vector3();
+  let trial = { frame: -1, at: -Infinity }; // the last trying of the key, and when it was seen
 
   const build = (): void => {
     key = model({ id: 'fn_key', dye: { metal: [0.8, 0.82, 0.86] }, keep: 0.62 }, true);
@@ -95,6 +97,9 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       if (at) {
         key.position.copy(hover);
         key.rotation.set(0.22 + Math.sin(time * 0.9) * 0.06, at.key.yaw + Math.sin(time * 0.55) * 0.28, 0.06);
+        const frame = keyTriedAt(g) ?? -1;
+        if (frame !== trial.frame) trial = { frame, at: frame >= 0 ? time : -Infinity };
+        if (time - trial.at < KEY_TRIAL.over) key.rotation.y -= THREE.MathUtils.degToRad(keyTurn(time - trial.at)); // tried, it goes as far as it will and no farther (2026-12-29)
       }
       if (hand && reachOf() > 0 && at) { // it comes to him as his hand comes up, and is laid in it
         hand.updateWorldMatrix(true, false);

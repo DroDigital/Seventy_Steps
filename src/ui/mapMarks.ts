@@ -20,6 +20,7 @@ import { QUESTS } from '../data/quests';
 import { SHUT_INS } from '../data/shutIns';
 import { getEntity } from '../data/registry';
 import type { RegionDef } from '../data/regions';
+import { isAway } from '../systems/careKept';
 import type { Game } from '../systems/components';
 import { isExplored } from '../systems/exploration';
 import { gateGrade } from '../systems/gateWalk';
@@ -134,7 +135,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   }
 
   for (const n of NPCS) { // the people met in the dream: a figure where they stand, named once met (2026-12-28: at every zoom; below .9 they were gone, and they are somewhere to go as much as a lit door is)
-    const at = npcPlace(n);
+    const at = isAway(g, n.id) ? undefined : npcPlace(n);
     if (!at || !inRealm.has(realmAt(at.x, at.z)?.id ?? '') || !isExplored(ow.explored, at.x, at.z)) continue;
     const [x, y] = slid(n.id, screenX(view, at.x), screenY(view, at.z));
     if (!near(x, y)) continue;

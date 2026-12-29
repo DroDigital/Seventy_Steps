@@ -42,15 +42,15 @@ export const KEEP = {
   /** The things those favours send one to fetch (data/errands.ts), each at a point of interest kept below. */
   errands: ['ammonia', 'counts_paper', 'field_telephone', 'merwins_lantern', 'jade_amulet', 'signed_leaf'],
   /** Those who wait at a place of interest kept below (data/placePeople/): a person brings whoever is beside them, their quest, their things and their deeds along, so these are named here and cut nowhere else. Whoever comes to one of its two realms is added here (tests/demoContent.test.ts says what is wanting). */
-  placePeople: ['clapham_lee', 'majors_man', 'alice', 'ed', 'iwanicki'],
-  placeQuests: ['both_hands_free', 'left_glove', 'three_and_two', 'what_did_they_do'],
-  placeThings: ['black_case', 'left_hand_glove', 'last_letter', 'nickel_cross'],
+  placePeople: ['clapham_lee', 'majors_man', 'alice', 'surveyor', 'ed', 'iwanicki'],
+  placeQuests: ['both_hands_free', 'left_glove', 'one_more_reading', 'three_and_two', 'what_did_they_do'],
+  placeThings: ['black_case', 'left_hand_glove', 'surveyors_muffler', 'field_book', 'last_letter', 'nickel_cross'],
   /** Whoever else can be spoken with (data/asks/): the tall man, whose courtesy, errands and first step the demo has. */
   strangers: ['tall_man'],
   /** The deeds of the Tall Man's path that can be done in its two realms (data/deeds.ts), which is enough for the first of its three steps (systems/steps.ts). */
   deeds: [
     'nothing_seen', 'left_gilman', 'cold_doctor', 'kept_leaf', 'amulet_kept', 'a_rat', 'courtesy_hub', 'courtesy_arkham', 'at_rest',
-    'chalk_comte', 'chalk_assistant', 'chalk_operator', 'chalk_robber', 'chalk_elwood', 'on_his_step',
+    'chalk_comte', 'chalk_assistant', 'chalk_operator', 'chalk_robber', 'chalk_elwood', 'on_his_step', 'lost_surveyor',
   ],
   documents: [
     'Arkham Advertiser, October 2nd', "Frank's Letter Home", 'Necronomicon', 'Liber Ivonis', "Michel Mauvais's Notes", "Officer Riley's Report", "Ammi Pierce's Letter",

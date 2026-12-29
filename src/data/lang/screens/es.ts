@@ -163,7 +163,7 @@ export const ES_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'map.gift': 'Regalo a los {at} secretos ({n} hallados)',
   'map.surveyBegun': 'Reconocimiento iniciado',
   'act.relight': 'reavivar la lámpara',
-  'act.key': 'cerrar la mano en torno a la llave',
+  'act.key': 'alargar la mano hacia la llave de plata',
   'act.man': 'atender al hombre alto',
   'act.helm': 'tomar el timón del Alert',
   'act.chant': 'entonar el conjuro',

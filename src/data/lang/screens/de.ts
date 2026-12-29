@@ -163,7 +163,7 @@ export const DE_SCREENS: Readonly<Record<ScreenKey, string>> = {
   'map.gift': 'Gabe bei {at} Geheimnissen ({n} gefunden)',
   'map.surveyBegun': 'Vermessung begonnen',
   'act.relight': 'die Lampe neu entzünden',
-  'act.key': 'die Hand um den Schlüssel schließen',
+  'act.key': 'nach dem silbernen Schlüssel greifen',
   'act.man': 'dem hochgewachsenen Mann folgen',
   'act.helm': 'das Steuer der Alert übernehmen',
   'act.chant': 'die Beschwörung anstimmen',

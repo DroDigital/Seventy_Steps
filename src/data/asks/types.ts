@@ -9,6 +9,7 @@
  * Data only.
  */
 
+import type { CareId } from '../careFolk/types';
 import type { EndingId } from '../endings';
 import type { QuestGift } from '../quests';
 import type { Topic, When } from '../npcs';
@@ -37,6 +38,7 @@ export interface Cond {
   has?: 'laudanum'; // the investigator carries some
   helped?: true; // (of what somebody says or can be asked) only to one who has been of use to them: a favour of theirs is done, or they were stood by, and nothing that was done to them still stands (docs/OUTSIDENESS.md 9.2)
   free?: boolean; // no step on the tall man's path stands (true), or one does (false)
+  carries?: string; // a thing somebody left has been taken up (data/errands.ts): what one has to have in hand to speak of it
   whole?: boolean; // one of the three ways out of the dream has all it wants (true), or none has yet (false) (docs/OUTSIDENESS.md 9.5)
 }
 
@@ -55,6 +57,7 @@ export interface Inquiry extends Cond {
   page?: HandedPage; // and what they hand over
   once?: true; // gone once asked (else it stays, dimmed, at the foot of the list)
   first?: true; // stands at the head of the list
+  held?: true; // held like an answer, for it is one: what is told of somebody who was lost (data/asks/careBack.ts)
   starts?: string; // asking it begins this quest
   marks?: string; // the place of interest it puts on the map
   keeps?: string; // a key kept with it (data/outsideKeys.ts), beside its own
@@ -84,6 +87,13 @@ export interface Reply extends Cond {
   costs?: { echoes?: number; laudanum?: number; doses?: number; mind?: number }; // or given
   starts?: string; // it begins this quest
   step?: 1 | 2 | 3; // one of the three steps of the path: the tall man's alone
+  cares?: CareId; // from now on whoever asked is in the investigator's care (data/careFolk/; docs/IN_YOUR_CARE.md): the only thing with which that ever begins
+  yields?: CareId; // somebody in his care is given up, to whoever asked for them so politely (likewise; with its `deed`)
+  held?: number; // it is held for so many seconds, whoever one is by then (else data/outside.ts `LEAN`)
+  opens?: 'gate'; // (the Guide's alone) he hears the turnings of the key, and opens the Gate or says what is wanting (systems/guide.ts): his words stand after `then`, and with the Gate open the talk is over
+  aside?: true; // (likewise) he stands aside, which is his fall, and the talk is over
+  shows?: 'turnings' | 'voices'; // and what its road was made of is seen and heard for as long as it is held (data/held.ts)
+  ends?: EndingId; // the dream ends with it, and it can only be given while nothing is wanting for that end (systems/roads.ts `needs`)
   leads?: EndingId; // this is the way out one means to take: it is followed from now on, and after `then` stands what is still wanting for it (data/roads.ts). It binds nobody
 }
 
@@ -91,6 +101,7 @@ export interface Reply extends Cond {
 export interface Question extends Cond {
   id: string; // within this person
   asks: readonly string[]; // said after their topic's own lines (empty where the topic itself ends in the question)
+  anew?: true; // it is put anew each time one comes to them, whatever was answered, and no answer to it is kept
   leave?: string; // the words of the leaving row while it stands open (else "I would rather not say.")
   replies: readonly Reply[]; // two or three
 }

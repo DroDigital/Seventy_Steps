@@ -96,6 +96,7 @@ interface ThingTrack {
   loose: number; // seconds together that it has been moving with nothing at it
   loosest: Most;
   was: THREE.Vector3 | null;
+  hands: Record<Side, THREE.Vector3> | null; // where the hands were then
 }
 
 /** A body's trunk and head seen from before, behind and both sides, by the centimetre: whether a point is in it, and how deep. */
@@ -340,7 +341,7 @@ export class Measures {
     for (const q of things) {
       const hung = this.held(f, q.mesh)!;
       const thing = this.things.get(q.mesh) ?? this.things.set(q.mesh, new Thing(q.mesh)).get(q.mesh)!;
-      const track = this.tracks.get(q.mesh) ?? this.tracks.set(q.mesh, { name: q.name, hand: hung === '' ? null : hung, touched: 0, seen: 0, gap: new Most(), loose: 0, loosest: new Most(), was: null }).get(q.mesh)!;
+      const track = this.tracks.get(q.mesh) ?? this.tracks.set(q.mesh, { name: q.name, hand: hung === '' ? null : hung, touched: 0, seen: 0, gap: new Most(), loose: 0, loosest: new Most(), was: null, hands: null }).get(q.mesh)!;
       const back = q.mesh.matrixWorld.clone().invert();
       const size = q.mesh.getWorldScale(v()).x;
       let near = 1;
@@ -360,8 +361,11 @@ export class Measures {
       }
       const now = f.root.worldToLocal(q.mesh.localToWorld(thing.middle.clone()));
       const pace = track.was ? now.distanceTo(track.was) * 10 : 0; // metres a second: it is asked ten times in one
+      const palms = { R: knucklesOf(f, 'R'), L: knucklesOf(f, 'L') };
+      const along = !!track.was && SIDES.some((s) => palms[s].clone().sub(track.hands![s]).distanceTo(now.clone().sub(track.was!)) * 10 < pace * 0.6); // (or it has been let fall)
       track.was = now;
-      later.push([q, track, pace, near]);
+      track.hands = palms;
+      later.push([q, track, pace, along ? near : 1]);
       if (hung) track.gap.see(near * 100, t);
     }
     // What moves with no hand on it, and nothing else that is held (a sheet on a pencil), moves of itself.
@@ -446,7 +450,7 @@ export class Measures {
     for (const track of this.tracks.values()) {
       const name = track.name.replace(/^own-/, '') || 'what is held';
       if (track.gap.value > -Infinity) row(`the hand off ${name}`, track.gap, 1, 'cm');
-      if (track.hand === null && track.loosest.value > 0) row(`${name} moves of itself`, track.loosest, 0.5, 's');
+      if (track.hand === null && track.loosest.value > 0) row(`${name} moves of itself`, track.loosest, 1, 's'); // (what falls takes half a second)
     }
     row('elbow bent', b.elbow, 150, 'deg', 0);
     row('elbow bent backward', b.stretch, 5, 'deg', 0);

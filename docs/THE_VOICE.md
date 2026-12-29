@@ -1,7 +1,7 @@
 # The voice, and what is a little wrong
 
 The sheet of what he says when he is not there: every line, the moment it is said at, what it leans on, and why it is so. The design is in [OUTSIDENESS.md](OUTSIDENESS.md) 6; the man himself in [THE_TALL_MAN.md](THE_TALL_MAN.md). The words are in `src/data/whispers.ts` (the voice and its moments), `src/data/wrongs.ts` (what is a little wrong) and `src/data/sleepwalks.ts` (three wakings); `tests/whispers.test.ts` holds what a test can hold of them, and that each line of the voice stands here.
-What stands in curved quotation marks with a tag after it is a tale's own words; *ours* is what no tale says and we had to fill in. Tags: dwh The Dreams in the Witch House, n Nyarlathotep, b The Book, p Polaris, p289 Fungi from Yuggoth, dq The Dream-Quest of Unknown Kadath, wid The Whisperer in Darkness, hd The Haunter of the Dark, cs The Colour Out of Space, dh The Dunwich Horror, soi The Shadow over Innsmouth, sot The Shadow Out of Time, mm At the Mountains of Madness, o The Outsider.
+What stands in curved quotation marks with a tag after it is a tale's own words; *ours* is what no tale says and we had to fill in. Tags: dwh The Dreams in the Witch House, n Nyarlathotep, b The Book, p Polaris, p289 Fungi from Yuggoth, dq The Dream-Quest of Unknown Kadath, wid The Whisperer in Darkness, hd The Haunter of the Dark, cs The Colour Out of Space, dh The Dunwich Horror, soi The Shadow over Innsmouth, sot The Shadow Out of Time, mm At the Mountains of Madness, o The Outsider, cdw The Case of Charles Dexter Ward.
 
 ## 1. In one page
 
@@ -49,6 +49,8 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 | *It is only a colour.* | `at_place` (arkham_blasted_well) | “It was just a colour” [cs] | He stands at the well, and what is in it lives. The tale says "just". What follows there is “a frightful messenger” [cs]. |
 | *I have stopped noticing the smell.* | `in_land` (innsmouth) | “Pervading everything was the most nauseous fishy odour imaginable” [soi] | He has been ten minutes in Innsmouth, and has done nothing about it. |
 | *I could whistle that.* | `at_place` (mountains_piping_peaks) | “musical piping, with notes extending over a wide range” [mm] | He is where the peaks pipe. In the tale it is “disquieting and even dimly terrible” [mm]. He has the tune. |
+| *It is quieter now.* (at any stage) | `after_loss` | ours (docs/IN_YOUR_CARE.md 3.5) | Somebody he had in his care has been lost. Something has stopped, and it is quieter. It is said once in the whole game, after the first, and nothing is said of the others. |
+| *He is slow.* (at any stage) | `led_behind` | “crawled in agonised caution on hands and knees” [cdw], of whoever has walked there without a light | Old Mr. Ward is sixty, and has fallen a few steps behind. It is so, and that is the whole of it. |
 
 ### II, the Shadow: "one", "you"
 
@@ -106,7 +108,9 @@ In "The Dreams in the Witch House" nobody speaks to Gilman. There is only “a g
 
 | Line | When (`MOMENTS`) | It leans on | Why it is so |
 |---|---|---|---|
-| *It does not hurt. It did, and then it was ours.* | `wound_closes` | ours: the wounds that close (docs/OUTSIDENESS.md 7.2) | It did hurt. |
+| *It does not hurt. It did, and then it was ours.* | `led_behind` |  | people | Somebody whom he leads by his own light, between the first lamp and the second, has fallen four metres behind, and nothing is the matter with him. | `is_slow` |
+| `after_loss` |  | event | Somebody in his care has been lost: whoever came for them is gone, nothing hunts him, and he has stood or walked in quiet for half a minute. | `quieter` |
+| `wound_closes` | ours: the wounds that close (docs/OUTSIDENESS.md 7.2) | It did hurt. |
 | *Leave it done up. They would only ask.* (must) | `person_ahead` | the author's design has it: the flattest of all of them | The coat is done up over what is under it. They would ask. |
 | *Nobody has called us by our name in some time.* | `set_out` | “His folk and friends are now an alien throng” [p289] | Since the Secret Name he is called something else, and by few. |
 | *We might walk.* | `horse_shies` | “wild beasts followed him and licked his hands” [p289], which is the other half of it | The horse will not be mounted. |

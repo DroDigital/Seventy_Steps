@@ -23,6 +23,8 @@ import { shutInSpot } from '../world/shutInAt';
 import { DIRS } from '../world/worldMap';
 import { actFor } from './actFor';
 import { hunted } from './checkpoints';
+import { careWaits } from './answers';
+import { isAway, isGone } from './careKept';
 import type { Game } from './components';
 import { holds, stands } from './conditions';
 import { firstMeeting, greet, sameMeeting, wordWith } from './meetings';
@@ -50,6 +52,7 @@ export function npcPlace(n: NpcDef): { x: number; z: number; yaw: number } | und
 
 /** Where one goes to speak with someone: beside them, or to the step before their door. One who waits at a place (2026-12-28) can have several, one after the other: with the game, the one that is theirs now. */
 export function speakerPlace(id: string, g?: Game): { x: number; z: number } | undefined {
+  if (g && isAway(g, id)) return undefined; // (lost out of one's care, or given up: they are nowhere)
   const behind = shutIn(id);
   if (behind) return shutInSpot(id)?.step;
   if (isPlaceFolk(id)) return personSpot(id, g);
@@ -82,6 +85,11 @@ export function spawnNpcs(g: Game): void {
   }
 }
 
+/** Takes whoever was lost, or given up, out of the world (careKept.ts): at once where a game is begun or loaded; in play (placeFolk.ts) as soon as nobody could see it, if whoever told of it has not done so already. */
+export function takeGone(g: Game, may: (e: Entity) => boolean = () => true): void {
+  for (const [e, id] of [...g.ecs.c.npc]) if (isAway(g, id) && e !== g.player.listening && may(e)) g.ecs.despawn(e);
+}
+
 /** A creature just risen: if someone speaks through it (round 12: the Cavern's priests), E beside it talks with them. */
 export function voice(g: Game, e: Entity, roster: string): void {
   const n = NPCS.find((x) => x.creature === roster);
@@ -95,7 +103,7 @@ export const topicOf = (g: Game, n: Speaker): Topic => [...(asksOf(n.id)?.instea
 function thanksOf(g: Game, n: Speaker): readonly string[] {
   const key = `thanks:${n.id}`;
   const told = g.overworld?.told;
-  if (!n.thanks || !told || told.has(key) || !isDone(g, n.thanks.quest)) return [];
+  if (isGone(g, n.id) || !n.thanks || !told || told.has(key) || !isDone(g, n.thanks.quest)) return [];
   told.add(key);
   return n.thanks.lines;
 }
@@ -128,7 +136,7 @@ function sequelOf(g: Game, id: string): readonly string[] {
 /** Talks with them: what they say goes to the dialogue (the Talked event). */
 export function talk(g: Game, id: string): void {
   const n = speakerDef(id);
-  if (!n) return;
+  if (!n || isAway(g, id)) return;
   if (isPlaceFolk(id) && hunted(g)) { // (2026-12-28: a talk shelters, and among a place's guard that would win every fight. A sign refuses its rest for the same reason; at the signs and the doors it is as it was)
     g.events.emit('TalkRefused', { npc: id, why: 'hunted' });
     return;
@@ -138,7 +146,7 @@ export function talk(g: Game, id: string): void {
   const unready = topic.unready && horrorGrade(g, topic.unready.boss) !== 'within' ? topic.unready.lines : [];
   const own = [...thanksOf(g, n), ...sequelOf(g, id)];
   const remark = remarkNow(g, id); // (of their own accord, once: before what is on their mind; not where they have had a word on somebody they sent one to)
-  const lines = [...own, ...(remark?.lines ?? []), ...topic.lines, ...unready];
+  const lines = [...own, ...(remark?.lines ?? []), ...topic.lines, ...unready, ...careWaits(g, id)];
   const page = topic.page ?? remark?.page; // (one opens at the end of a talk; the other lies in the journal)
   talked(g, id, topic.leaves);
   if (topic.starts) asked(g, topic.starts, id);
@@ -151,7 +159,7 @@ export function talk(g: Game, id: string): void {
   g.overworld?.met.add(id);
   g.player.listening = npcEntity(g, id) ?? null; // turned to them, the camera framing them (round 12) until the hand turns it (round 68)
   g.player.glance = false;
-  const rumor = n.voice || shutIn(id) || isPlaceFolk(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
+  const rumor = n.voice || isGone(g, id) || shutIn(id) || isPlaceFolk(id) ? undefined : rumorFor(g, id); // unrecorded world news is a written note after the voiced conversation (the trader at the lamps brings none: Morgan has told it; nor does one who never goes out)
   g.events.emit('Talked', { npc: id, name: n.name, title: n.title, lines, ...(page && { page }), ...(n.voice && { voice: n.voice }), ...(rumor && { rumor }), ...(n.shop && { shop: n.shop }) });
 }
 

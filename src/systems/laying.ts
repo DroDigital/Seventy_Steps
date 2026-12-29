@@ -11,7 +11,9 @@
  */
 
 import { distXZ, wrapAngle, yawOf, type XZ } from '../core/geom';
+import { story, t } from '../core/i18n';
 import type { Button, InputFrame } from '../core/input';
+import { ERRANDS } from '../data/errands';
 import { laidKey } from '../data/outsideKeys';
 import { QUESTS, type LayAtDoor, type LayAtSpot, type LaySpot, type Spot } from '../data/quests';
 import { PLAYER, SHUT_IN } from '../data/tuning';
@@ -21,12 +23,13 @@ import { startMove } from './actions';
 import type { Game } from './components';
 import { stands } from './conditions';
 import { deed } from './outsideness';
+import { aloudNow, leftNow, sayAloud, takeLeft, type Aloud, type Left } from './sayAloud';
 import { laid, visited } from './quests';
 import { spotAt, spotsLeft, standOn, visit, VISIT, type Visit } from './visits';
 
 /** Something the hand can do at a place now. */
 export interface Hand {
-  kind: 'lay' | 'door' | 'visit';
+  kind: 'lay' | 'door' | 'visit' | 'aloud' | 'left'; // (the two last are of nobody's quest: what is said aloud where somebody stood, and what one of the lost has left there: sayAloud.ts)
   quest: string;
   id: string; // the spot's
   press: string; // the prompt's words, in English
@@ -37,6 +40,8 @@ export interface Hand {
   thing?: string; // what is set down
   deed?: string;
   spot?: Spot; // what is looked to, on a visit
+  aloud?: Aloud;
+  left?: Left;
 }
 
 const REACH = {
@@ -90,6 +95,12 @@ export function handsNow(g: Game): Hand[] {
       if (at) out.push({ kind: 'visit', quest, id: spot.id, press: spot.press!, at, up: spot.up ?? 0, spot });
     }
   }
+  const left = leftNow(g);
+  for (const x of left) out.push({ kind: 'left', quest: 'left', id: x.thing, press: t('hud.takeUp', { name: story(ERRANDS[x.thing]!.name) }), at: x.at, up: 0, left: x });
+  aloudNow(g).forEach((x, i) => {
+    if (left.some((l) => distXZ(l.at, x.at) < 1)) return; // (what lies there is taken up first)
+    out.push({ kind: 'aloud', quest: 'aloud', id: `${x.deed}.${i}`, press: t('hud.sayAloud'), at: x.at, up: 0, aloud: x });
+  });
   return out;
 }
 
@@ -177,6 +188,8 @@ function wayTo(g: Game, h: Hand, from: XZ): XZ {
 
 /** It is done: kept, its deed with it, and said. */
 function done(g: Game, h: Hand): void {
+  if (h.aloud) return void sayAloud(g, h.aloud);
+  if (h.left) return void takeLeft(g, h.left);
   if (h.spot) {
     visit(g, h.quest, h.spot);
     visited(g, h.quest);

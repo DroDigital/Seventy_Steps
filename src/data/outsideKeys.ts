@@ -4,6 +4,8 @@
  * never spell it two ways. (`said:` belongs to the hints, `thanks:` to the people's thanks.) Data only.
  */
 
+import type { LostHow } from './careFolk/types';
+
 /** The thing in the night sky has been seen. */
 export const CLAIM = 'claim';
 /** ...and it was looked away from. */
@@ -68,3 +70,14 @@ export const handedKey = (who: string, title: string): string => `page:${who}.${
 export const markedKey = (poi: string): string => `marked:${poi}`;
 /** A place's own guard comes back no more: somebody there has been helped (data/placePeople/types.ts `quietAfter`). */
 export const quietKey = (poi: string): string => `quiet:${poi}`;
+/**
+ * Somebody in the investigator's care (data/careFolk/; docs/IN_YOUR_CARE.md): that it has begun (`asked`) and which halts were reached; that they
+ * were brought through; that they were lost, and what one did in their last minute; that they were given up; that what was left of them was brought
+ * back, and in which words; and that what had come for somebody given up lets one pass in its land until the next rest.
+ */
+export const careKey = (id: string, what: string): string => `care:${id}.${what}`;
+export const keptKey = (id: string): string => `kept:${id}`;
+export const lostKey = (id: string, how?: LostHow): string => (how ? `lost:${id}.${how}` : `lost:${id}`);
+export const gaveKey = (id: string): string => `gave:${id}`;
+export const broughtKey = (id: string, how: 'true' | 'kind'): string => `brought:${id}.${how}`;
+export const truceKey = (realm: string): string => `truce:${realm}`;

@@ -152,20 +152,19 @@ function viewOf(name: string, stage: Stage, size: number, w: number, h: number, 
   return eyeAt(at, way, (size / 1.8) * way.length(), w / 2, h * 0.52);
 }
 
-/** One picture of the figure as it stands now. */
-function photograph(pic: Picture, stage: Stage, around: ReturnType<typeof surroundings>, pieces: readonly Piece[], company: readonly Piece[], eye: Eye, shape: boolean): void {
-  pic.fill(shape ? GREY : PAPER);
-  if (shape) {
-    for (const p of pieces) draw(pic, eye, p, null, [0, 0, 0]);
-    return;
-  }
-  const from = Math.atan2(eye.at.x, eye.at.z);
-  const lamp = (turn: number, far: number, up: number): THREE.Vector3 => new THREE.Vector3(Math.sin(from + turn) * far, up, Math.cos(from + turn) * far);
-  const lights: Lights = {
-    lamps: [{ at: lamp(-0.7, 2.6, 1.3), color: [1.35, 1.1, 0.82] }],
-    moon: { from: lamp(2.5, 1, 0.9).normalize(), color: [0.32, 0.4, 0.55] },
-    sky: [0.6, 0.63, 0.7],
-  };
+/** What does not move, as a view has it: drawn once for as long as the lens stays where it is. */
+interface Behind {
+  of: string;
+  pic: Picture;
+  near: Boxed[]; // what stands between them and the lens
+}
+const behind = new Map<string, Behind>();
+
+function backdrop(stage: Stage, around: ReturnType<typeof surroundings>, eye: Eye, lights: Lights, w: number, h: number, view: string): Behind {
+  const of = [...eye.at.toArray(), ...eye.way.toArray(), eye.focal, eye.cx, eye.cy, w, h].map((x) => x.toFixed(4)).join();
+  const before = behind.get(view);
+  if (before?.of === of) return before;
+  const pic = new Picture(w, h).fill(PAPER);
   draw(pic, eye, around.ground, lights);
   for (let i = -3; i <= 3; i++) // half metres on the ground, to see a foot slide by
     for (const [ax, az, bx, bz] of [[i * 0.5, -1.5, i * 0.5, 1.5], [-1.5, i * 0.5, 1.5, i * 0.5]] as const) {
@@ -179,7 +178,27 @@ function photograph(pic: Picture, stage: Stage, around: ReturnType<typeof surrou
     if (project(eye, b.middle.x, b.middle.y, b.middle.z)[2] < mine - 0.15) near.push(b);
     else draw(pic, eye, b.piece, lights);
   }
-  for (const p of company) draw(pic, eye, p, lights);
+  const made = { of, pic, near };
+  behind.set(view, made);
+  return made;
+}
+
+/** One picture of the figure as it stands now. */
+function photograph(pic: Picture, view: string, stage: Stage, around: ReturnType<typeof surroundings>, pieces: readonly Piece[], company: readonly Piece[], eye: Eye, shape: boolean): void {
+  if (shape) {
+    pic.fill(GREY);
+    for (const p of pieces) draw(pic, eye, p, null, [0, 0, 0]);
+    return;
+  }
+  const from = Math.atan2(eye.at.x, eye.at.z);
+  const lamp = (turn: number, far: number, up: number): THREE.Vector3 => new THREE.Vector3(Math.sin(from + turn) * far, up, Math.cos(from + turn) * far);
+  const lights: Lights = { // he who looks holds the lantern, a little to one side
+    lamps: [{ at: lamp(-0.7, 2.6, 1.3), color: [1.35, 1.1, 0.82] }],
+    moon: { from: lamp(2.5, 1, 0.9).normalize(), color: [0.32, 0.4, 0.55] },
+    sky: [0.6, 0.63, 0.7],
+  };
+  const { pic: before, near } = backdrop(stage, around, eye, lights, pic.w, pic.h, view);
+  pic.copy(before);
   pic.depth.fill(0); // (what stands behind never hides them)
   for (const p of company) draw(pic, eye, p, lights);
   if (asked.parts) { // the body alone, each part of it in its own colour: where a hand is cut off by a belly, it is in it
@@ -258,7 +277,7 @@ async function main(): Promise<void> {
       for (const v of asked.views) {
         const pic = new Picture(...tileOf(v, size));
         const eye = viewOf(v, stage, size, pic.w, pic.h);
-        photograph(pic, stage, around, pieces, v === 'player' ? [...company, ...me] : company, eye, asked.shape);
+        photograph(pic, v, stage, around, pieces, v === 'player' ? [...company, ...me] : company, eye, asked.shape);
         mark(pic, eye);
         tiles.get(v)!.push(pic);
       }
@@ -268,7 +287,7 @@ async function main(): Promise<void> {
     if (filming) {
       filmViews.forEach((v, j) => {
         const eye = viewOf(v, stage, size, filmW, h, true);
-        photograph(tile, stage, around, pieces, v === 'player' ? [...company, ...me] : company, eye, asked.shape);
+        photograph(tile, v, stage, around, pieces, v === 'player' ? [...company, ...me] : company, eye, asked.shape);
         mark(tile, eye);
         lay(film, j * filmW, 0, tile);
       });

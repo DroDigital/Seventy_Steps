@@ -5,6 +5,9 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'hud.track.answer': 'Répondez : {name}',
   'hud.track.visit': 'Allez-y : {name}',
   'hud.track.lay': 'Déposez : {name}',
+  'hud.track.care': "Restez auprès de : {name}", // somebody in one's care (docs/IN_YOUR_CARE.md)
+  'hud.sayAloud': "Dites-le à voix haute", // where somebody stood
+  'hud.takeUp': "Ramassez : {name}", // ...and what they left there
   'talk.goodNight': 'Bonne nuit.',
   'talk.rather': 'Je préfère ne pas répondre.',
   'talk.forSale': "Qu'avez-vous à vendre ?",
@@ -46,6 +49,10 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'road.whole.herald': "Il ne reste que le trône.",
   'hud.track.noWay': "Aucune issue n’est prête. Journal : Issues.",
   'sign.courtBefore': "Rien n’est prêt pour la suite. Cela peut attendre.",
+  'act.keyTry': "essayer la clé",
+  'court.words': "Il y a des mots pour cela, et je ne les ai pas.",
+  'court.voices': "Je connais les mots. Il n’y a encore personne qui m’entendrait.",
+  'court.hand': "Elle ne tournera pas dans cette main.",
   'ways.title': "Issues",
   'ways.seal': "S’éveiller",
   'ways.silver_key': "Passer au travers",
@@ -108,6 +115,16 @@ export const FR_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'lead.turnings': "Pour passer, la clé se tourne neuf fois : {n} que je sache dire.",
   // la voix, et ce qui n'est pas tout à fait juste : deux réglages, une page du Guide de terrain, et la petite ligne sous un service (docs/THE_VOICE.md)
   'hud.track.keepIt': "Ou gardez cela.",
+  // somebody in the investigator's care: the press beside them, what one carries, and where to rise (docs/IN_YOUR_CARE.md 2)
+  'act.waitHere': "Attendez ici",
+  'act.come': "Venez",
+  'act.goOn': "Continuez",
+  'act.backAgain': "Me voici",
+  'act.setDown': "poser",
+  'act.takeUp': "reprendre",
+  'n.careCarried': "POSEZ D'ABORD CE QUE VOUS PORTEZ",
+  'rise.halt': "Là où vous vous êtes assis ensemble",
+  'rise.haltHint': "On vous a entendu tomber, et on y est retourné. Les créatures reviennent. Vos Échos y sont.",
   'set.heSpeaks': "À quelle fréquence il parle",
   'set.hint.heSpeaks': "À quelle fréquence une courte ligne vient d’elle-même, au bas de l’écran ou dans la marge du journal.",
   'val.heSpeaks.written': "Comme c’est écrit",

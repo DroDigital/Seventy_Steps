@@ -17,7 +17,7 @@ import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
 import { currentLead, mainLead, underway } from '../systems/lead';
-import { canTrack, isDone, isRoad, stageOf, track, UNSTARTED } from '../systems/quests';
+import { canTrack, closingLine, endedInLoss, isDone, isRoad, stageOf, track, UNSTARTED } from '../systems/quests';
 import { followedRoad, leaveRoad } from '../systems/roads';
 import { waysOut } from '../systems/roadWords';
 import { beastIcon, isPictured } from './beastView';
@@ -62,6 +62,7 @@ function goalArt(g: Game, goal: Goal, boss?: string): LeafArt {
     case 'fetch': return item(`errand:${goal.thing}`); // (as it was told of: one is sent to look for it)
     case 'reach': return { kind: 'plate', src: plateOf(goal.sign) };
     case 'read': return sign('book');
+    case 'care': return { kind: 'person', id: goal.who };
     case 'seals': return sign('gate');
     case 'ending': return g.overworld?.discovered.has(COURT_SIGN) ? { kind: 'plate', src: plateOf(COURT_SIGN) } : sign('key');
   }
@@ -72,6 +73,7 @@ function goalIcon(g: Game, goal: Goal, boss?: string): HTMLElement {
   const horror = horrorOf(goal, boss);
   if (horror) return beastIcon(horror, 42, !g.mind.seen.has(horror));
   if (goal.kind === 'talk' || goal.kind === 'give' || goal.kind === 'answer') return personIcon(goal.npc);
+  if (goal.kind === 'care') return personIcon(goal.who);
   if (goal.kind === 'fetch' || goal.kind === 'lay') return icon(`errand:${goal.thing}` satisfies ShowId, false, 42);
   return mark(goal.kind === 'read' || goal.kind === 'visit' ? 'book' : goal.kind === 'seals' ? 'gate' : goal.kind === 'reach' ? 'elder' : goal.kind === 'ending' || goal.kind === 'road' ? 'key' : 'horror');
 }
@@ -145,10 +147,11 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
   if (done.length) heading(list, t('journal.done', { n: done.length }));
   for (const id of [...done].reverse()) {
     const row = button(list, story(QUESTS[id].title), () => undefined);
-    pictured(row, mark('laurel'));
+    const lost = endedInLoss(g, id); // (no laurel for it, and no word more than his own line)
+    pictured(row, mark(lost ? 'book' : 'laurel'));
     row.classList.add('past');
     const from = giver(id);
-    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: { kind: 'sign', sign: 'laurel', won: true }, note: story(QUESTS[id].done) });
+    put(row, { kicker: QUESTS[id].main ? t('journal.story') : from ? t('journal.favour', { name: story(from) }) : t('journal.side'), title: story(QUESTS[id].title), art: lost ? sign('book') : { kind: 'sign', sign: 'laurel', won: true }, note: story(closingLine(g, id)) });
   }
   if (first) createInspector(split, list, first);
   else empty(split, 'quill', t('journal.nothing'));

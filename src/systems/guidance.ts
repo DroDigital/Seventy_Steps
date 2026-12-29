@@ -29,6 +29,7 @@ import { GUIDE, SIM } from '../data/tuning';
 import { inDungeon } from '../world/terrain';
 import { realmAt, regionRect, toWorld } from '../world/worldMap';
 import { engagedFights } from './bossFight';
+import { isGone } from './careKept';
 import type { Game } from './components';
 import { DEMO } from './demo';
 import { currentLead, questPlace } from './lead';
@@ -68,11 +69,11 @@ const doorsOf = (g: Game, region: string): readonly ShutIn[] => SHUT_INS.filter(
 function askersOf(g: Game, region: string): { id: string; at: XZ }[] {
   const from = me(g);
   const waiting = PLACE_PEOPLE.flatMap((p) => {
-    const at = p.region === region && !g.overworld!.met.has(p.id) && stageOf(g, p.quest) === UNSTARTED && !outgrown(g, asks(p.quest, 0, region)) ? speakerPlace(p.id, g) : undefined;
+    const at = p.region === region && !isGone(g, p.id) && !g.overworld!.met.has(p.id) && stageOf(g, p.quest) === UNSTARTED && !outgrown(g, asks(p.quest, 0, region)) ? speakerPlace(p.id, g) : undefined;
     return at ? [{ id: p.id, at }] : [];
   });
   const fifteen = NPCS.flatMap((n) => {
-    const at = n.creature ? undefined : npcPlace(n);
+    const at = n.creature || isGone(g, n.id) ? undefined : npcPlace(n);
     if (!at || realmAt(at.x, at.z)?.id !== region) return [];
     const quest = topicOf(g, n).starts;
     const q = quest ? QUESTS[quest] : undefined;

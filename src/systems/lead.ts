@@ -14,6 +14,8 @@ import { ARENA_WAYS } from '../data/arenaWaysAll';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import type { EndingId } from '../data/endings';
 import { ERRANDS } from '../data/errands';
+import { careOf } from '../data/careFolk';
+import type { CareId } from '../data/careFolk/types';
 import { NPCS } from '../data/npcs';
 import { getEntity } from '../data/registry';
 import { getRegion } from '../data/regions';
@@ -27,6 +29,9 @@ import { stepPlace } from '../world/discoveryPlan';
 import { layDoor } from '../world/layDoors';
 import { worldLayout } from '../world/placements';
 import { poiSite } from '../world/poiSites';
+import { careOpen } from './careKept';
+import { careLead } from './care';
+import { spotAt as careSpot } from './careWalk';
 import type { Game } from './components';
 import { stands } from './conditions';
 import { demoAllows } from './demo';
@@ -111,9 +116,24 @@ export function visitPlace(g: Game, quest: string, goal: Extract<Goal, { kind: '
   return left.sort((a, b) => farFrom(g, a) - farFrom(g, b))[0] ?? null;
 }
 
+/** The line for the stretch that whoever is in one's care has before them: to what light, and what for (data/careFolk/types.ts `CareHalt.lead`). None while one has to go back to them. */
+export function careLine(g: Game, who: CareId): string | undefined {
+  const line = careOpen(g) === who ? careLead(g)?.line : undefined;
+  return line === undefined ? undefined : (careOf(who)?.reads[line] ?? line);
+}
+
+/** Where one goes for somebody in one's care: to them, until they are in it; then to the next halt, or the end (care.ts). */
+function carePlace(who: CareId, g?: Game): XZ | null {
+  const first = careOf(who)?.halts[0].at;
+  const ahead = g && careOpen(g) === who ? careLead(g) : null;
+  const at = ahead ?? npcAt(who, g) ?? (first ? careSpot(first) : undefined);
+  return at ? { x: at.x, z: at.z } : null;
+}
+
 /** Where a goal is met: with the game, as it stands now. */
 export function goalPlace(goal: Goal, g?: Game): XZ | null {
   if (goal.kind === 'talk' || goal.kind === 'give' || goal.kind === 'answer') return npcAt(goal.npc, g);
+  if (goal.kind === 'care') return carePlace(goal.who, g);
   if (goal.kind === 'reach') return signAt(goal.sign);
   if (goal.kind === 'seals' || goal.kind === 'road') return null; // they have no one place (sealLead; roadLead.ts)
   if (goal.kind === 'hunt') return null; // nor has a hunt: it goes to the nearest of them left standing (stageLead)
@@ -208,7 +228,7 @@ function stageLead(g: Game, id: string, stage: number): Lead {
   const run = rite && wayRuns(g).find((r) => r.plan.boss === goal.boss);
   const light = run && run.lights.find((l) => !l.lit && l.rank === run.progress);
   const at = light ? { x: light.x, z: light.z } : questPlace(g, id);
-  const text = story(q.stages[stage].note) + (rite ? ` ${t('lead.rite')}` : '');
+  const text = story((goal.kind === 'care' && careLine(g, goal.who)) || q.stages[stage].note) + (rite ? ` ${t('lead.rite')}` : '');
   return { text, at: at && wayTo(g, me(g), at), title: q.title, goal, quest: id };
 }
 

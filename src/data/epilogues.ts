@@ -12,7 +12,11 @@ export interface Fate {
   undone?: string; // their favour left undone (else `done` serves)
   undoneEndings?: Partial<Record<EndingId, string>>; // their favour left undone, under an ending that says something of them (round 55)
   endings?: Partial<Record<EndingId, string>>;
+  care?: Partial<Record<CareFate, string>>; // whoever was in the investigator's care, by how that ended, before all of the others (2026-12-29; docs/IN_YOUR_CARE.md 4)
 }
+
+/** How it ended with somebody in the investigator's care: brought through; lost; lost, and it has been told truly since; given up. Whoever was never asked has the line they always had. */
+export type CareFate = 'kept' | 'lost' | 'told' | 'gave';
 
 export const FATES: Readonly<Record<string, Fate>> = {
   peaslee: {
@@ -39,6 +43,12 @@ export const FATES: Readonly<Record<string, Fate>> = {
     quest: 'zadok',
     done: 'Zadok Allen was found on the Innsmouth breakwater a week later, quite dead, with his bottle still stoppered.',
     undone: 'Nobody in Innsmouth would say where Zadok Allen had gone.',
+    care: { // (the tale: "The government men never found poor Zadok")
+      kept: 'Zadok Allen was ninety-seven that spring, and spent the evening of it beside the stove at the fire station. He would not sit with his back to the window.',
+      lost: 'Zadok Allen was never found. In Innsmouth they said that he had always been a great one for wandering off.',
+      told: 'Zadok Allen was never found. His name has been cut into the last plank of the North Wharf, and it is not in an Innsmouth hand.',
+      gave: 'In Innsmouth they spoke of you very kindly for years. Nobody there could remember a Zadok Allen.',
+    },
   },
   wilmarth: {
     quest: 'akeley',
@@ -79,6 +89,15 @@ export const FATES: Readonly<Record<string, Fate>> = {
     done: 'Somewhere past Neptune a metal cylinder stands open and empty. Henry Akeley is at rest.',
     undone: 'Henry Akeley\'s cylinder stands on a shelf with hundreds of others. He sees and hears when they allow it.',
   },
+  surveyor: { // (he has no Elder Sign: he is named here as one of those who were in the investigator's care)
+    quest: 'one_more_reading',
+    done: 'The surveyor did write to the chief engineer, that somebody should look in on the old man by the heath. He never would drink the water in Arkham.',
+    undone: 'A brass instrument stands by the well on the blasted heath, and there is a man beside it who has just one more figure to take.',
+    care: {
+      lost: 'The company wrote twice to ask for its instrument. It is still standing by the well on the blasted heath.',
+      told: 'Ammi Pierce kept a striped muffler by his stove for the rest of his life, and showed it to whoever came to see how he was.',
+    },
+  },
   carter: {
     quest: 'silver_key',
     done: 'Randolph Carter\'s cousins still wait for him to come back and claim his estate.',
@@ -86,10 +105,12 @@ export const FATES: Readonly<Record<string, Fate>> = {
   },
 };
 
-/** The line for someone met, under the ending chosen, their favour done or not. */
-export function fateOf(npc: string, ending: EndingId, done: boolean): string | undefined {
+/** The line for someone met, under the ending chosen, their favour done or not; and, of somebody who was in the investigator's care, how that ended. */
+export function fateOf(npc: string, ending: EndingId, done: boolean, care?: CareFate): string | undefined {
   const f = FATES[npc];
   if (!f) return undefined;
+  const cared = care && f.care?.[care];
+  if (cared) return cared;
   const open = !!f.quest && !done;
   return (open ? f.undoneEndings?.[ending] : undefined) ?? f.endings?.[ending] ?? (open ? (f.undone ?? f.done) : f.done);
 }

@@ -219,7 +219,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const questNews = createQuestNews();
   g.events.on('QuestChanged', (e) => {
     const news = questNews(e, g.frame);
-    if (news) say(tr(`hud.quest${news}`, { title: story(e.title).toUpperCase() }), news !== 'Updated'); // (one done and one begun must be read: they are the last of all that a horror's fall has to say)
+    if (news && !e.lost) say(tr(`hud.quest${news}`, { title: story(e.title).toUpperCase() }), news !== 'Updated'); // (one done and one begun must be read: they are the last of all that a horror's fall has to say)
   });
   g.events.on('Hunted', (e) => { // (the tracker counts the hunt it follows, and the last of any closes its stage, which has a line of its own)
     const goal = QUESTS[e.quest]?.stages[g.overworld!.quests.get(e.quest) ?? -1]?.goal;
@@ -248,6 +248,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   };
   g.events.on('Laid', (e) => see(laidWords(e.thing, e.spot)));
   g.events.on('Visited', (e) => see(e.seen));
+  g.events.on('SaidAloud', (e) => see(e.words)); // (he has no voice: his words are read)
 
   /** The low line: what was seen stands there once nothing else is being read, on it or in the middle of the screen; else what somebody mutters, or a place says. */
   function lowLine(now: number, page: number): void {

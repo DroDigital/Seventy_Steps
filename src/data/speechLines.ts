@@ -8,6 +8,7 @@
 
 import { ASKS } from './asks';
 import type { Asks } from './asks/types';
+import { CARES } from './careFolk';
 import { endingLines } from './endingNarration';
 import { INTRO, introText, NARRATOR } from './intro';
 import { linesOf } from './npcs';
@@ -56,6 +57,11 @@ export function askLines(): Line[] {
     for (const s of p.tale.stages) if (s.goal.kind === 'lay') for (const at of s.goal.at) if (at.kind === 'with') add(at.npc, at.then);
   }
   for (const c of PLACE_COMPANY) add(c.id, linesOf(c));
+  for (const c of CARES) { // (whoever is in the investigator's care, on the way; whoever else has a voice in it; and whoever is told how it went: docs/IN_YOUR_CARE.md)
+    add(c.who, [...Object.values(c.says).flat(), ...(c.waits ?? [])]);
+    for (const o of Object.values(c.others ?? {})) add(o.who, [...o.lines, ...(o.asks ? saidOf(o.asks) : [])]);
+    if (c.sender) add(c.sender, [c.lost.back?.true, c.lost.back?.kind, c.lost.back?.late, c.gave?.back].flatMap((x) => x?.then ?? []));
+  }
   if (!__DEMO__) add(CARTER, Object.values(CARTER_SAYS)); // (what is wanting for a way out, after whatever he is asked of it: systems/roads.ts `carterSays`)
   return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: `npc:${who}`, text: shown(say), say })));
 }

@@ -5,6 +5,9 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'hud.track.answer': 'Responde: {name}',
   'hud.track.visit': 'Ve allí: {name}',
   'hud.track.lay': 'Deposita: {name}',
+  'hud.track.care': "Quédate junto a: {name}", // somebody in one's care (docs/IN_YOUR_CARE.md)
+  'hud.sayAloud': "Dilo en voz alta", // where somebody stood
+  'hud.takeUp': "Recoge: {name}", // ...and what they left there
   'talk.goodNight': 'Buenas noches.',
   'talk.rather': 'Prefiero no decirlo.',
   'talk.forSale': '¿Qué tiene a la venta?',
@@ -46,6 +49,10 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'road.whole.herald': "Solo queda el trono.",
   'hud.track.noWay': "Ninguna salida lista aún. Diario: Salidas.",
   'sign.courtBefore': "No hay nada listo para después. Puede esperar.",
+  'act.keyTry': "probar la llave",
+  'court.words': "Hay palabras para esto, y no las tengo.",
+  'court.voices': "Sé las palabras. Todavía no hay nadie que me oiría.",
+  'court.hand': "En esta mano no girará.",
   'ways.title': "Salidas",
   'ways.seal': "Despertar",
   'ways.silver_key': "Pasar al otro lado",
@@ -108,6 +115,16 @@ export const ES_OUTSIDE: Record<keyof typeof EN_OUTSIDE, string> = {
   'lead.turnings': "Para pasar, la llave se gira nueve veces: {n} que yo sepa decir.",
   // la voz, y lo que no es del todo como es: dos ajustes, una página de la Guía de campo, y la línea menor bajo un favor (docs/THE_VOICE.md)
   'hud.track.keepIt': "O quédate con ello.",
+  // somebody in the investigator's care: the press beside them, what one carries, and where to rise (docs/IN_YOUR_CARE.md 2)
+  'act.waitHere': "Espere aquí",
+  'act.come': "Venga",
+  'act.goOn': "Siga",
+  'act.backAgain': "Aquí estoy",
+  'act.setDown': "dejarlo en el suelo",
+  'act.takeUp': "cargarlo",
+  'n.careCarried': "DEJA PRIMERO LO QUE LLEVAS",
+  'rise.halt': "Donde os sentasteis por última vez",
+  'rise.haltHint': "Te oyeron caer y volvieron allí. Las criaturas regresan. Tus Ecos están allí.",
   'set.heSpeaks': "Con qué frecuencia habla él",
   'set.hint.heSpeaks': "Con qué frecuencia viene por sí sola una línea corta, al pie de la pantalla o al margen del diario.",
   'val.heSpeaks.written': "Como está escrito",

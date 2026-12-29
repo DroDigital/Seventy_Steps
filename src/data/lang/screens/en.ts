@@ -173,7 +173,7 @@ export const EN_SCREENS = {
   'map.surveyBegun': 'Survey begun',
   // what a key does in a fight and elsewhere, the omens, the mounts' names (systems/fightActions.ts, finale.ts, ways.ts, signatures, hook.ts)
   'act.relight': 'relight the lamp',
-  'act.key': 'close your hand on the key',
+  'act.key': 'reach for the silver key',
   'act.man': 'attend the tall man',
   'act.helm': 'take the Alert\'s helm',
   'act.chant': 'chant the incantation',

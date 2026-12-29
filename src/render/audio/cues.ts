@@ -80,7 +80,7 @@ export const CUES: Handlers = {
   Ending: () => inside('ending'),
   Healed: () => inside('healed'),
   Read: () => inside('page'),
-  QuestChanged: () => inside('quest'),
+  QuestChanged: (e) => (e.lost ? null : inside('quest')),
 };
 
 /** The cue for an event, or null when it makes no sound. */

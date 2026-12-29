@@ -6,6 +6,7 @@ import type { EventBus } from '../core/events';
 import type { V3, XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
+import type { CareId, LostHow } from '../data/careFolk/types';
 import type { LootId } from '../data/foeLoot';
 import type { MoveSet } from '../data/moves';
 import type { SaltId } from '../data/salts';
@@ -355,7 +356,7 @@ export interface Pilot {
   kneeling: { x: number; z: number } | null; // the Elder Sign rested at: they kneel to it until they move or act (round 15)
   falling: Falling | null; // over an edge and dropping, until the death at the foot of it (systems/falls.ts; round 54)
   ask: boolean; // a screen asks where to rise when a lit candle reaches a fall (ui/riseMenu.ts); without one the candle is where they rise (round 45)
-  rising: (Place & { wall: string }) | null; // the candle that reaches the fall, while the choice waits
+  rising: (Place & { wall: string; care?: CareId }) | null; // the candle that reaches the fall, while the choice waits
   fogPass: { wall: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a boss's fog being walked through (round 35: fogGates.ts)
   gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts)
   knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
@@ -412,6 +413,29 @@ export interface Toll {
   amount: number;
 }
 
+/**
+ * Somebody in the investigator's care (2026-12-29; data/careFolk/, docs/IN_YOUR_CARE.md; systems/care.ts). Never saved: which halt was reached
+ * is told (data/outsideKeys.ts `careKey`), and a load has them sit there, well.
+ */
+export interface CareState {
+  id: CareId;
+  e: Entity; // their body
+  halt: number; // the last halt reached, by its number
+  doing: 'follows' | 'waits' | 'sits' | 'leads' | 'carried'; // beside him; told to wait; at a halt (on their way to it, and there); before him; on his back
+  asleep: boolean; // nothing about them moves until a word or a hand wakes it (`careAwake` also asks whether he can be of any use now)
+  over?: 'kept' | 'lost' | 'gave'; // it has ended, and they are only not gone home yet
+  trouble: number; // 0 well, up to their steps
+  minute: number | null; // seconds of it left
+  spent: number; // minutes had on this stretch
+  hand: number; // seconds a hand was held out to them
+  falls: number; // times he has fallen on this stretch
+  how: LostHow; // what he does in their minute
+  wanter?: Entity; // the one foe that wants them...
+  turned: number; // ...and for how many seconds more it is turned on him instead
+  said: Set<string>; // what has been said on this stretch, and is not said twice
+  passing?: true; // the investigator goes through them: they stood in his way and could not get out of it
+}
+
 export interface Game {
   ecs: Ecs<Stores>;
   events: EventBus<GameEvents>;
@@ -435,4 +459,6 @@ export interface Game {
   demo?: boolean;
   /** Local co-op (2026-11-30, systems/coop.ts): a companion at the same screen, while one has been called. */
   coop?: Coop;
+  /** Somebody in the investigator's care (2026-12-29, systems/care.ts), from their yes until it is over. */
+  care?: CareState;
 }

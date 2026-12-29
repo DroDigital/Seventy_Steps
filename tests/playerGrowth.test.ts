@@ -17,7 +17,7 @@ import { skinPoint, type V3 } from '../src/render/figureSkinMath';
 import type { Figure } from '../src/render/figures';
 import { cutLimbs, LIMB_JOINTS } from '../src/render/growthLimbs';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
-import { GROWN, growthOf, type Growth } from '../src/render/playerGrowth';
+import { carried, GROWN, growthOf, HEM, sewn, type Growth } from '../src/render/playerGrowth';
 import { startMove } from '../src/systems/actions';
 import { stepGame } from '../src/systems/game';
 import { place, scriptedGame } from './helpers';
@@ -84,6 +84,53 @@ function meter(f: Figure, growth: Growth): () => { off: number; slid: number }[]
   };
 }
 
+/**
+ * How far the flesh that lies under his skirt stands out through the outer face of it, metres: at places down the hidden length, from the middle
+ * of the flesh to the cloth before it. The last of it, by the edge, is not asked: there the cloth ends, and the limb with it comes out.
+ */
+function through(f: Figure, growth: Growth): () => number {
+  const skin = f.skin!;
+  const g = skin.mesh.geometry;
+  const index = g.getIndex()!;
+  const four = (key: string, v: number): number[] => [0, 1, 2, 3].map((k) => (g.attributes[key] as THREE.BufferAttribute).getComponent(v, k));
+  const k = GROWN.findIndex((l) => l.opening === 'hemL');
+  const { hidden, radius } = growth.lie(k);
+  const side = sewn(skin, HEM.angle, [0.05], [0.05])[0];
+  const [way, from, q] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const near = (v: number): boolean => skin.names[four('aSkinIndex', v)[0]].startsWith('coatL') && Math.hypot(g.attributes.position.getX(v) - side.bind.x, g.attributes.position.getZ(v) - side.bind.z) < 0.2 && g.attributes.position.getY(v) < side.bind.y + 0.4;
+  const faces: [number, number, number][] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const face: [number, number, number] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (face.every(near)) faces.push(face);
+  }
+  const points = new Map([...new Set(faces.flat())].map((v) => [v, { p: [g.attributes.position.getX(v), g.attributes.position.getY(v), g.attributes.position.getZ(v)] as V3, index: four('aSkinIndex', v), weight: four('aSkinWeight', v), now: new THREE.Vector3() }]));
+  const into = new THREE.Matrix4();
+  const ray = new THREE.Ray();
+  return () => {
+    const bones = bonesNow(skin);
+    into.copy(skin.root.matrixWorld).invert();
+    for (const e of points.values()) e.now.fromArray(skinPoint(bones, e.index, e.weight, e.p).at);
+    way.copy(carried(side, new THREE.Vector3(), true)).sub(carried(side, from)).transformDirection(into);
+    const { joints } = growth.lie(k);
+    let most = 0;
+    for (let at = 0; at <= hidden - 0.5; at += 0.25) {
+      const [i, t] = [Math.floor(at), at % 1];
+      from.fromArray(joints, i * 3).lerp(q.fromArray(joints, i * 3 + 3), t).applyMatrix4(into);
+      const thick = (radius[i] * (1 - t) + radius[i + 1] * t) * GROWN[k].neck[0];
+      ray.set(from, way);
+      let cloth = -1; // (the outermost face of the cloth before it, or behind the middle of it)
+      for (const [a, b, c] of faces) if (ray.intersectTriangle(points.get(a)!.now, points.get(b)!.now, points.get(c)!.now, false, q)) cloth = Math.max(cloth, q.distanceTo(from));
+      if (cloth >= 0) {
+        most = Math.max(most, thick - cloth);
+        continue;
+      }
+      ray.direction.negate(); // (nothing before it: it lies in the vent and is seen from there, or it is out of the coat altogether)
+      for (const [a, b, c] of faces) if (ray.intersectTriangle(points.get(a)!.now, points.get(b)!.now, points.get(c)!.now, false, q) && q.distanceTo(from) < 0.06) most = Math.max(most, thick + q.distanceTo(from));
+    }
+    return most;
+  };
+}
+
 function stage() {
   const { g, player } = scriptedGame();
   for (const id of g.ecs.c.model.keys()) if (id !== player) g.ecs.c.model.delete(id);
@@ -130,10 +177,16 @@ describe('the limbs that come out of him', () => {
     const read = meter(f, growth);
     read();
     const worst = GROWN.map(() => ({ off: 0, slid: 0, offIn: '', slidIn: '' }));
-    const watch = (what: string): void => read().forEach(({ off, slid }, k) => {
-      if (off > worst[k].off) [worst[k].off, worst[k].offIn] = [off, what];
-      if (slid > worst[k].slid) [worst[k].slid, worst[k].slidIn] = [slid, what];
-    });
+    const out = through(f, growth);
+    let [frames, stood] = [0, 0];
+    const watch = (what: string): void => {
+      frames++;
+      if (out() > 0.004) stood++;
+      read().forEach(({ off, slid }, k) => {
+        if (off > worst[k].off) [worst[k].off, worst[k].offIn] = [off, what];
+        if (slid > worst[k].slid) [worst[k].slid, worst[k].slidIn] = [slid, what];
+      });
+    };
     for (const weapon of WEAPON_IDS) {
       g.player.weapon = weapon;
       actor.moves = armedMoves(weapon);
@@ -155,5 +208,7 @@ describe('the limbs that come out of him', () => {
       expect(w.off, `${GROWN[k].opening} stands off its cloth: ${w.offIn}`).toBeLessThan(0.02);
       expect(w.slid, `${GROWN[k].opening} has gone along its cloth: ${w.slidIn}`).toBeLessThan(0.025);
     }
+    // (it was one frame in twenty before the cloth itself kept it back; the few left are where a lunge folds the skirt over on itself)
+    expect(stood / frames, 'the flesh under his skirt stands through the flat of it').toBeLessThan(0.01);
   }, 240000);
 });

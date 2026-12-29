@@ -3,15 +3,17 @@
  * (data/deeds.ts) and of the steps taken, less those turned. The stage is the step taken; the sum only fills the page, and past the last
  * step it opens the herald's ending. The names read at the foot of the throne weigh nothing: they are the last thing one has (9.4). A hand with
  * none of the three steps on it is a free one, and it is also what the two other roads want (roads.ts). Everything is kept in what has been told (data/outsideKeys.ts), so a save holds it as it is, and is written here and
- * nowhere else. It is asked for in every step of the simulation and every frame of the picture, so it is worked out once and kept until
+ * nowhere else. Of somebody lost out of the investigator's care, or given up, there is one deed and never both (docs/IN_YOUR_CARE.md 3.1), and
+ * the key by which they are gone goes with it. It is asked for in every step of the simulation and every frame of the picture, so it is worked out once and kept until
  * something of it changes. Whether a step is due is asked in steps.ts, and what there is to do now in offers.ts. Pure: no Three.js.
  */
 
 import type { Stage } from '../data/asks/types';
-import { DEEDS, isChalk, NAMES } from '../data/deeds';
+import { careOfDeed, DEEDS, gaveDeed, isChalk, lostDeed, NAMES } from '../data/deeds';
 import { OUTSIDE, STAGE_ROWS, type StageRow } from '../data/outside';
-import { CLAIM, CONFIDED, deedKey, LOOKED_AWAY, stepStruck, stepTaken, stoodKey, turnedKey } from '../data/outsideKeys';
+import { CLAIM, CONFIDED, deedKey, gaveKey, keptKey, LOOKED_AWAY, lostKey, stepStruck, stepTaken, stoodKey, turnedKey } from '../data/outsideKeys';
 import type { Game } from './components';
+import { lostHow } from './careKept';
 import { courtOpen, ended } from './endings';
 
 type Told = Pick<Game, 'overworld'>;
@@ -106,10 +108,32 @@ function write(g: Game, id: string): void {
   g.events.emit('Deed', { id, weight: now.sum - before.sum, stage: now.stage, before: before.stage });
 }
 
+/** The key by which somebody is gone once this deed is done, if it is such a one; null where it cannot be: whoever was brought through, or is gone the other way already, is neither lost nor given up. */
+function goneBy(g: Game, id: string): string | null | undefined {
+  const care = careOfDeed(id);
+  if (!care) return undefined;
+  const told = g.overworld!.told;
+  const other = care.how === 'lost' ? gaveDeed(care.id) : lostDeed(care.id);
+  const never = [keptKey(care.id), care.how === 'lost' ? gaveKey(care.id) : lostKey(care.id), ...(other ? [deedKey(other)] : [])];
+  if (never.some((k) => told.has(k))) return null;
+  return care.how === 'lost' ? lostKey(care.id) : gaveKey(care.id);
+}
+
+/** What stands in the book of a deed: of a loss, one of three lines, by what one did in their last minute. */
+export function lineOf(g: Told, id: string): string {
+  const d = DEEDS[id];
+  const care = d?.lines && careOfDeed(id);
+  const how = care && lostHow(g as Game, care.id);
+  return (how ? d?.lines?.[how] : undefined) ?? d?.line ?? '';
+}
+
 /** Does a deed: false if it was done already, or once an ending has been told. (The names are read, and not done: steps.ts.) */
 export function deed(g: Game, id: string): boolean {
   const ow = g.overworld;
   if (!ow || !Object.hasOwn(DEEDS, id) || id === NAMES || ow.ending || ow.told.has(deedKey(id))) return false;
+  const gone = goneBy(g, id);
+  if (gone === null) return false;
+  if (gone) ow.told.add(gone);
   write(g, id);
   return true;
 }

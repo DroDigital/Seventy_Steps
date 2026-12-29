@@ -9,7 +9,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -22,8 +22,8 @@ export const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const tree = createHash('sha1').update(ROOT).digest('hex').slice(0, 8);
 export const KEPT = join(tmpdir(), `seventy-steps-acts-${tree}`);
 
-/** The plugin: `act` is { id, file } or null. */
-function stands({ id, file, old }) {
+/** The plugin. `file`: the act that is tried, if one is (whose it is, the table itself is told). */
+function stands({ file }) {
   const at = (p) => join(ROOT, p);
   const tail = (p, end) => !!p && p.split('?')[0].endsWith(end);
   return {
@@ -43,11 +43,12 @@ function stands({ id, file, old }) {
 import { personAct as real } from ${JSON.stringify(at('src/render/personActs/index.ts'))};
 ${file ? `import * as tried from ${JSON.stringify(file)};` : 'const tried = null;'}
 import { watched } from ${JSON.stringify(at('tools/acts/stage.ts'))};
-const make = tried && (tried[${JSON.stringify(id)}] ?? tried.act ?? tried.default ?? Object.values(tried).find((x) => typeof x === 'function'));
-if (tried && !make) throw new Error('that file gives no act: export const ${id} = (f) => ({ pose(m) {} })');
 import { OWN_ACTS } from ${JSON.stringify(at('src/data/ownActs.ts'))};
-if (tried?.comes) OWN_ACTS[${JSON.stringify(id)}] = tried.comes;
-export const personAct = (who, f) => watched(who, f, who !== ${JSON.stringify(id)} ? real(who, f) : ${old ? 'undefined' : 'make ? make(f) : real(who, f)'});`;
+const { id, old } = JSON.parse(process.argv[2]);
+const make = tried && (tried[id] ?? tried.act ?? tried.default ?? Object.values(tried).find((x) => typeof x === 'function'));
+if (tried && !make) throw new Error(\`that file gives no act: export const \${id} = (f) => ({ pose(m) {} })\`);
+if (tried?.comes) OWN_ACTS[id] = tried.comes;
+export const personAct = (who, f) => watched(who, f, who !== id ? real(who, f) : old ? undefined : make ? make(f) : real(who, f));`;
       if (name === '\0their-hours')
         return `export * from ${JSON.stringify(at('src/systems/npcLife.ts'))};
 import { actOf as real } from ${JSON.stringify(at('src/systems/npcLife.ts'))};
@@ -61,6 +62,8 @@ export const regionPlan = (region) => placesPlan(region.id);`;
     },
   };
 }
+
+const KEEP = 20 * 60e3; // milliseconds: each trial of an act is a module of ten megabytes of its own
 
 /** Makes one module of `entry`, and says where it is: named by what is in it, so that what has not changed is not read anew by Node either. */
 export async function bundle(entry, name, act = null) {
@@ -78,11 +81,14 @@ export async function bundle(entry, name, act = null) {
   const { output } = await made.generate({ format: 'esm', codeSplitting: false });
   await made.close();
   const path = join(KEPT, `${name}-${createHash('sha1').update(output[0].code).digest('hex').slice(0, 12)}.mjs`);
-  for (const f of readdirSync(KEPT)) { // (what nobody has asked for in six hours)
+  for (const f of readdirSync(KEPT)) { // (what nobody has asked for for a while)
     const at = join(KEPT, f);
-    if (f.startsWith(`${name}-`) && at !== path && Date.now() - (statSync(at, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > 6 * 3600e3) rmSync(at, { force: true });
+    if (f.startsWith(`${name}-`) && at !== path && Date.now() - (statSync(at, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > KEEP) rmSync(at, { force: true });
   }
-  if (!existsSync(path)) {
+  const compiled = join(KEPT, 'compiled'); // (and Node's own reading of them: tools/act_sheet.mjs)
+  if (existsSync(compiled)) for (const f of files(compiled)) if (Date.now() - (statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? Infinity) > KEEP) rmSync(f, { force: true });
+  if (existsSync(path)) utimesSync(path, new Date(), new Date());
+  else {
     writeFileSync(`${path}.${process.pid}`, output[0].code);
     renameSync(`${path}.${process.pid}`, path);
   }
@@ -95,7 +101,8 @@ const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => 
 export async function places(again = false) {
   mkdirSync(KEPT, { recursive: true });
   const key = createHash('sha1');
-  for (const f of [...files(join(ROOT, 'src/world')), join(ROOT, 'tools/acts/places.ts')].sort()) key.update(f + statSync(f).mtimeMs);
+  const said = files(join(ROOT, 'src/data')).filter((f) => /poi|scene|region|monument|spot/i.test(f.slice(ROOT.length)) && !/lang|speech|placePeople/.test(f)); // (what the land is built from; where somebody stands is asked by the stage itself)
+  for (const f of [...files(join(ROOT, 'src/world')), ...said, join(ROOT, 'tools/acts/places.ts')].sort()) key.update(f + statSync(f).mtimeMs);
   const path = join(KEPT, `places-${key.digest('hex').slice(0, 12)}.json`);
   if (existsSync(path) && !again) return path;
   console.log('(measuring the land about everybody, once: ten seconds or so)');

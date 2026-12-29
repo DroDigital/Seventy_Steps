@@ -6,6 +6,7 @@
 
 import { regionOfWaiting, waiting } from '../data/placeFolk';
 import { REGIONS } from '../data/regions';
+import { isAway } from '../systems/careKept';
 import type { Game } from '../systems/components';
 import { stands } from '../systems/conditions';
 import type { PersonSpot } from './placePeople';
@@ -26,6 +27,7 @@ export function personSpots(id: string): readonly PersonSpot[] {
 export function personSpot(id: string, g?: Game): PersonSpot | undefined {
   const spots = personSpots(id);
   if (!g) return spots[0];
+  if (isAway(g, id)) return undefined; // (lost, or given up: data/careFolk/)
   const at = waiting(id)?.at;
   return at && spots.find((s) => stands(g, at[s.n]!));
 }

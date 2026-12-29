@@ -918,3 +918,7 @@ New work adds its line here, not to CLAUDE.md.
   held to the English by `tests/storyTallMan.ts`.
 - 2026-12-28, the voice that is taken for one's own, and what is a little wrong (docs/THE_VOICE.md: every line with its reason; docs/OUTSIDENESS.md 6): `data/whispers.ts` (the lines by stage, and `MOMENTS`, when each may come), `data/wrongs.ts` (papers, notes, letters and
   answers that are not quite as they were, and what shows it), `data/sleepwalks.ts` (three wakings somewhere else); `data/lang/story/outside/{voice,wrongs}.ts`; `tests/whispers.test.ts`.
+- 2026-12-29, the light table, on which the idle acts are made: `tools/act_sheet.mjs` (how it is asked) and `tools/acts/`: `bundle.mjs` (the game's code made into one module for Node, with the act that is tried in it), `places.ts` (the land about
+  everybody, measured once and kept in the machine's temporary folder), `stage.ts` (one person where they stand, moved by the game's own systems and `render/actorViews.ts`; somebody who comes and speaks), `surface.ts` (what there is to draw of a figure, its skin
+  laid as the shader does it), `raster.ts` (the drawing), `sheet.ts` (letters, curves, PNG), `measure.ts` (what is measured, and each limit), `table.ts` (rows, films, the table of measures). The acts: `render/personActs/`.
+- 2026-12-29, the people in one's care, who are led, saved or defended and can be lost (docs/IN_YOUR_CARE.md: the seven, the rules that nobody is lost unseen, what a loss weighs and how it is told). The design alone: whoever builds it puts its files here.

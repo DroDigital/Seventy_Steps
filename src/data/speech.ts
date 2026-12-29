@@ -16,6 +16,9 @@ export interface Line {
   say: string; // the words, as performed: [tags], and marks of delivery
 }
 
+/** The speaker of somebody's lines: a person's own recordings, or another's (`voice`: data/npcs.ts `Speaker`), which is said whole where it is no person's (a horror that is spoken with: data/strangers.ts). */
+export const spokenAs = (id: string, voice?: string): string => (voice?.includes(':') ? voice : `npc:${voice ?? id}`);
+
 /** The words of a line and nothing else: lower case, no tags, no marks, no spaces. */
 export const wordsOf = (s: string): string => s.replace(TAG, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 

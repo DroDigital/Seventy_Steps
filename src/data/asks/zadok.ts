@@ -3,16 +3,23 @@
  * second with everybody else, and stopped before the third. He wants a drink, and to be believed, and one night's sleep, in that order. Only he can
  * say what it is to have said yes a little, and how it goes on from there, one oath after another. He tells nobody anything until he has had his
  * swallow, so all of this waits for that. What he knows of old Marsh and the second wife is with them: placePeople/barnabas.ts, pth_thya.ts.
- * The words are the tale's, their spelling thinned as in all he says. (What comes of `watch` is decided in play, not here.) Data only.
+ * The words are the tale's, their spelling thinned as in all he says. What comes of `watch` is played, and what he says in it
+ * is with the others in the investigator's care: careFolk/zadok.ts. Data only.
  */
 
-import { stoodKey } from '../outsideKeys';
-import { seen } from '../speech';
+import { keptKey, replyKey, stoodKey } from '../outsideKeys';
 import { ask, at, during } from '../topics';
 import { ASK_HORROR, ASK_LIKE_THIS, ASK_SKY } from './common';
 import type { Asks } from './types';
 
 const ID = 'zadok';
+const STATION = replyKey(ID, 'rest', 'come_away'); // he had one night at the fire station
+
+/** To whoever says that he will watch: he goes there by himself. */
+const WATCH: readonly string[] = [
+  "[wearily] Ye will? [pause] Not here, then. The end of the North Wharf. There's only the planks to watch, there, and the water.",
+  "[whispers] I'll go round by the shore. Don't let 'em see ye come with me.",
+];
 
 export const ZADOK: Asks = {
   inquiries: during(
@@ -28,34 +35,39 @@ export const ZADOK: Asks = {
     { ...ask('sky', ASK_SKY, "[low] It was the reef, wrong side up, with lights all over it. I shet the blind. I looked at a thing too long once, through pa's glass, when I was little. Ye don't get it back out."), claimed: true },
     ask('away', 'Did you never go away from here?', "[gruffly] I went to the war. Then somebody wrote me it weren't so bad here now, so I come back. [low] I been askin' round since 'sixty-five who wrote that letter."),
     ask('firemen', 'Have you any friends in this town?', "[brightly] There's two fellers let me set by the stove, at the fire station. They ain't never been to a fire. There's nothin' in Innsmouth dry enough to catch."),
+    { ...ask('the_two', 'Two of them were from the fire station.', "[quietly] I know it. I know that cough. [pause] They had the stove goin' when I come by. None of us said nothin'."), told: keptKey(ID) },
   ),
 
   questions: [
     {
       id: 'rest', again: true, when: [at('zadok', 'done')],
       asks: ["[whispers] Don't turn round. They SEEN us talkin'. I ain't shet my eyes since. [pause] I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?"],
+      leave: 'I will come back.',
       replies: [
+        { id: 'watch', say: 'Not tonight. Sleep. I will watch.', cares: 'zadok', then: WATCH },
         {
-          id: 'watch', say: 'Not tonight. Sleep. I will watch.', // (six come within half a minute, and what is done then decides: whoever reads the reply does the rest)
+          id: 'come_away', say: 'Not here. Drink this, and come away from the water.', costs: { laudanum: 1 }, // (it buys him the one night)
           then: [
-            "[wearily] Ye will? [pause] Jest till the tide turns. Don't go off, now.",
-            seen('He lies down on the stones with his bottle in the crook of his arm. He is asleep at once.'),
-          ],
-        },
-        {
-          id: 'come_away', say: 'Not here. Drink this, and come away from the water.', stood: true, costs: { laudanum: 1 },
-          then: [
-            "[astonished] The WHOLE of it?",
+            '[astonished] The WHOLE of it?',
             "[gruffly] All right. I'll set at the fire station till the tide's out. They got a door there that shets.",
           ],
         },
-        { id: 'not_mine', say: 'They may. I cannot promise you anything.', then: ["[slowly] No. Obed was a great hand to promise. I'd sooner have it straight. I'll stay up."] },
+      ],
+    },
+    {
+      id: 'another', just: false, told: STATION, untold: replyKey(ID, 'rest', 'watch'), when: [at('zadok', 'done')], // (the night after that)
+      asks: ["[gruffly] That was one night. I'm obliged to ye. [low] There's another one comin'."],
+      leave: 'I will come back.',
+      replies: [
+        { id: 'watch', say: 'Then sleep. I will watch.', cares: 'zadok', then: WATCH },
+        { id: 'a_dose', say: 'I have another dose for you.', has: 'laudanum', asking: true, then: ["[after a moment] No. Ye'll want it yourself. [low] It ain't a drink I'm short of."] },
       ],
     },
   ],
 
   remarks: [
-    { id: 'whistle', told: stoodKey(ID), just: false, token: true, lines: ["[gruffly] Here. It's a bosun's whistle, it was pa's. What comes up out of the water goes to the sound, and not to him that blowed it. I ain't got the wind for it no more."] },
+    { id: 'whistle', told: stoodKey(ID), token: true, lines: ["[gruffly] Here. It's a bosun's whistle, it was pa's. What comes up out of the water goes to the sound, and not to him that blowed it. I ain't got the wind for it no more."] },
+    { id: 'the_apron', told: keptKey(ID), just: false, lines: ["[uneasily] The feller with the apron touched his hat to me. [pause] I liked it better when they crossed over."] },
     { id: 'civil', from: 2, upto: 2, lines: ["[low] Somebody's been talkin' nice to ye. I can tell. Obed always asked after your mother, first."] },
     { id: 'one', from: 3, upto: 3, lines: ["[quietly] Ye've swore to one. Mine was Dagon's, and yours ain't. But I walked home jest like that, with a hand in my pocket."] },
     { id: 'two', from: 4, upto: 4, lines: ["[very low] That's two, ain't it? I stopped at two. They ask ye so civil, for the third."] },

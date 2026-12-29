@@ -24,6 +24,7 @@ import { fogToPass, passFog } from './fogGates';
 import { worldLayout, type GatePlace, type SignPlace } from '../world/placements';
 import { yawOfDir } from '../world/worldMap';
 import { engagedFights } from './bossFight';
+import { isAway } from './careKept';
 import { isAbsent, type Game } from './components';
 import { resetFoes, restore } from './death';
 import { loadRounds } from './gun';
@@ -94,11 +95,11 @@ export function discover(g: Game, id: string): boolean {
   return true;
 }
 
-/** Whether a foe is hunting the investigator close by (no resting then). */
+/** Whether a foe is hunting the investigator close by, or whoever is in their care (no resting then). */
 export function hunted(g: Game): boolean {
   const pp = g.ecs.c.transform.get(g.player.id)!.pos;
   for (const [id, br] of g.ecs.c.brain) {
-    if (br.target !== g.player.id || br.state !== 'engage' || isAbsent(g, id)) continue;
+    if ((br.target !== g.player.id && !(g.care && br.target === g.care.e)) || br.state !== 'engage' || isAbsent(g, id)) continue;
     if (distXZ(g.ecs.c.transform.get(id)!.pos, pp) <= WORLD.restFoes) return true;
   }
   return false;
@@ -196,7 +197,7 @@ export function passGate(g: Game, id: string): boolean {
 }
 
 export interface Interactable {
-  kind: 'sign' | 'npc' | 'fog' | 'lay' | 'visit'; // (2026-12-28: a place where something carried can be set down, or something is to be done: laying.ts)
+  kind: 'sign' | 'npc' | 'fog' | 'lay' | 'visit'; // (the hand's: what is said aloud where somebody stood, and what they left, are `visit` too; 2026-12-28: a place where something carried can be set down, or something is to be done: laying.ts)
   id: string;
   name: string; // for those two: the prompt's own words, whole
   door?: 'strange' | 'known'; // someone behind a door (data/shutIns.ts), before they have been spoken with and after
@@ -234,12 +235,13 @@ export function interactable(g: Game): Interactable | null {
   for (const s of w.signs) consider({ kind: 'sign', id: s.id, name: s.name }, s, WORLD.signReach);
   const met = g.overworld.met;
   for (const [e, id] of g.ecs.c.npc) {
+    if (isAway(g, id)) continue;
     const door = shutIn(id) && (met.has(id) ? 'known' : 'strange');
     const strange = !named(g, id);
     const greet = met.has(id) ? undefined : placePerson(id)?.greet;
     consider({ kind: 'npc', id, name: door === 'strange' ? t('hud.litDoor') : strange ? calledWithin(g, id)! : speakerDef(id)?.name ?? id, ...(door && { door }), ...(strange && { unnamed: true as const }), ...(greet && { greet }) }, g.ecs.c.transform.get(e)!.pos, WORLD.reach);
   }
-  for (const h of handsNow(g)) if (Math.abs(g.world.ground(h.at.x, h.at.z) - tr.pos.y) < HAND_LEVEL) consider({ kind: h.kind === 'visit' ? 'visit' : 'lay', id: `${h.quest}.${h.id}`, name: h.press }, h.at, WORLD.reach);
+  for (const h of handsNow(g)) if (Math.abs(g.world.ground(h.at.x, h.at.z) - tr.pos.y) < HAND_LEVEL) consider({ kind: h.kind === 'lay' || h.kind === 'door' ? 'lay' : 'visit', id: `${h.quest}.${h.id}`, name: h.press }, h.at, WORLD.reach);
   const fog = fogToPass(g); // a boss's fog, close by: E passes it (round 35)
   if (fog && best === null) return { kind: 'fog', id: fog.id, name: t('hud.theFog') };
   return best;

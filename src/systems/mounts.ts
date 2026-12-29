@@ -83,6 +83,7 @@ export function mountBar(g: Game): string | null {
   if (!mountAvailable(g, p.mount.selected)) return t('n.mountDlc', { name: MOUNTS[p.mount.selected].name.toUpperCase(), free: MOUNTS.grey.name.toUpperCase() });
   if ((g.ecs.c.health.get(p.id)?.hp ?? 0) <= 0 || g.ecs.c.actor.get(p.id)?.move !== null || p.fogPass || p.gatePass || g.reality.stolen > 0) return t('n.mountStand');
   if (g.frame < p.mount.cooldownUntil) return t('n.mountHurt');
+  if (g.care?.doing === 'carried') return t('n.careCarried'); // nobody rides along: what one carries is set down first (care.ts)
   const tr = g.ecs.c.transform.get(p.id)!;
   if (!mountGroundAllowed(g, tr.pos)) return t('n.mountGround');
   if (!footprintClear(g, tr.pos, tr.yaw)) return t('n.mountRoom');

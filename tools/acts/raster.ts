@@ -44,7 +44,7 @@ export class Picture {
     this.depth = new Float32Array(w * h);
   }
   fill(c: Rgb): this {
-    for (let i = 0; i < this.w * this.h; i++) this.rgb.set(c, i * 3);
+    for (let i = 0; i < this.rgb.length; i += 3) [this.rgb[i], this.rgb[i + 1], this.rgb[i + 2]] = c as [number, number, number];
     this.depth.fill(0);
     return this;
   }

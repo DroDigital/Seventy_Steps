@@ -21,7 +21,8 @@ import { shutIn } from '../data/shutIns';
 import { SPEAKERS } from '../data/speakers';
 import { NINTH, TURNINGS, type Turning } from '../data/turnings';
 import { worldLayout } from '../world/placements';
-import { openQuestion, repliesOf } from './answers';
+import { caresFor, openQuestion, repliesOf } from './answers';
+import { isGone } from './careKept';
 import type { Game } from './components';
 import { stands } from './conditions';
 import { COURT_SIGN, courtOpen, ended } from './endings';
@@ -125,7 +126,7 @@ function whoStands(g: Game): string[] {
   const seen = new Set<string>();
   return everybody
     .filter((id) => {
-      if (seen.has(voiceOf(id)) || !served(g, id, stood) || wronged(g, id)) return false;
+      if (isGone(g, id) || seen.has(voiceOf(id)) || !served(g, id, stood) || wronged(g, id)) return false; // (whoever was lost notices nobody's going, whatever one had done for them before)
       seen.add(voiceOf(id));
       return true;
     })
@@ -273,7 +274,7 @@ const canStandBy = (g: Game, who: string, q: Question | null): boolean => !!q &&
 
 /** What it takes for somebody to be a voice: null where they are one, or could not be one now. */
 function toVoice(g: Game, who: string): Ahead | null {
-  if (isVoice(g, who)) return null;
+  if (isVoice(g, who) || isGone(g, who)) return null;
   const wrongs = wrongsTo(g, who);
   const stood = new Set(stoodBy(g));
   if (wrongs.length) {
@@ -290,13 +291,15 @@ function toVoice(g: Game, who: string): Ahead | null {
 function toTurning(g: Game, x: Turning): Ahead | null {
   if (x.doc) return x.hidden ? null : { need: 'turnings', how: 'page', cost: ERRANDS_OF.talk, doc: x.doc };
   const who = x.from;
+  if (isGone(g, who)) return null;
   const row = turningRow(who);
   if (!row || !stands(g, { ...row, helped: undefined, again: undefined, just: undefined }, who)) return null; // (what goes by the meeting comes with the next, and being of use to them is an errand)
   if (withheld(g, who, row) || (row.helped && !isVoice(g, who))) {
     const first = toVoice(g, who);
     return first && { ...first, need: 'turnings', cost: first.cost + ERRANDS_OF.talk };
   }
-  if (openQuestion(g, who)) return { need: 'turnings', how: g.overworld!.met.has(who) ? 'answer' : 'key', cost: 2 * ERRANDS_OF.talk, who }; // (one matter at a time: what they have asked comes first)
+  const open = openQuestion(g, who);
+  if (open && !caresFor(open)) return { need: 'turnings', how: g.overworld!.met.has(who) ? 'answer' : 'key', cost: 2 * ERRANDS_OF.talk, who }; // (one matter at a time: what they have asked comes first)
   return { need: 'turnings', how: 'key', cost: ERRANDS_OF.talk, who };
 }
 

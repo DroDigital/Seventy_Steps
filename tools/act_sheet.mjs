@@ -68,7 +68,7 @@ const from = num(o.from, 2);
 const long = o.measure !== undefined;
 const frames = long ? 0 : num(o.frames, 16);
 const asked = {
-  id, from, frames, base: join(ROOT, 'public'),
+  id, old: o.old, from, frames, base: join(ROOT, 'public'),
   to: long ? from + Number(o.measure) : num(o.to, from + 12),
   standing: num(o.standing, 0),
   views: o.views ? list(o.views) : ['quarter', 'side'],
@@ -82,7 +82,7 @@ const asked = {
 };
 if (o.file && !existsSync(o.file)) throw new Error(`no file ${o.file}`);
 let path = await places(o.fresh);
-const code = await bundle(join(ROOT, 'tools/acts/table.ts'), 'table', { id, file: o.file ? resolve(o.file) : null, old: o.old });
+const code = await bundle(join(ROOT, 'tools/acts/table.ts'), 'table', { file: o.file ? resolve(o.file) : null });
 const env = { ...process.env, NODE_COMPILE_CACHE: join(KEPT, 'compiled') }; // (ten megabytes of game are read once and not every time)
 let status = 1;
 for (let again = 0; again < 2; again++) {

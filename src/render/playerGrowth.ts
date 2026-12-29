@@ -45,15 +45,15 @@ export const GROWN: readonly GrownLimb[] = [
   {
     opening: 'cuffL',
     cut: { chain: 2, from: 0.35, long: 0.86, girth: [1.9, 1] },
-    nature: { hidden: 3, fall: 0.45, curl: 4.2, late: 2, sway: 0.4, wave: 0.4, pace: 0.23, wag: 0.36, firm: 125, phase: 0.13 },
-    neck: [0.6, 0.66, 3],
+    nature: { hidden: 2, fall: 0.45, curl: 4.2, late: 2, sway: 0.4, wave: 0.4, pace: 0.23, wag: 0.36, firm: 125, phase: 0.13 },
+    neck: [0.4, 0.66, 3], // (two joints in the sleeve and no more: the third lay in the crook of his elbow, and came through it when he bent his arm)
     against: ['thighL', 'shinL', 'handL', 'lantern'],
   },
   {
     opening: 'hemL',
     cut: { chain: 5, from: 0.2, long: 1.2, girth: [1.6, 0.85] },
     nature: { hidden: 3, fall: 0.4, curl: 4, late: 1.5, sway: 0.35, wave: 0.36, pace: 0.15, wag: 0.42, firm: 84, phase: 0.57 },
-    neck: [0.2, 0.75, 2],
+    neck: [0.3, 0.8, 2],
     against: ['shinL', 'shinR'],
   },
   {
@@ -132,6 +132,7 @@ interface Living {
   frame: LimbFrame;
   sewn?: Stitch[]; // for one that hangs in the coat: where its hidden joints are on the cloth
   over?: Cloth; // ...and the cloth it lies behind
+  tight: Float32Array; // how thick each joint of it is now for want of room, of what it would be: 1 but where the cloth lies close on him
   back: Float32Array; // which side of it is its back, where it begins: carried down it without a twist
 }
 
@@ -202,8 +203,8 @@ export function carried(stitch: Stitch, into: THREE.Vector3, cloth = false): THR
   return into;
 }
 
-/** Points of his coat, each as it stands in the bind, with the bones that carry it. */
-export interface Cloth { bones: readonly { of: THREE.Object3D; bind: THREE.Matrix4 }[]; carry: Float32Array; count: number; at: Float32Array; index: Uint8Array; share: Float32Array }
+/** Points of his coat, each as it stands in the bind (`at`) and as it is `now` in the world, with the bones that carry it. */
+export interface Cloth { bones: readonly { of: THREE.Object3D; bind: THREE.Matrix4 }[]; carry: Float32Array; count: number; at: Float32Array; now: Float32Array; index: Uint8Array; share: Float32Array }
 
 /** How near to the hidden flesh a point of the cloth must stand in the bind to be asked for, and how far apart those asked for are, metres. */
 const OVER = { near: 0.07, apart: 0.011 } as const;
@@ -234,11 +235,13 @@ export function clothOver(skin: FigureSkin, path: readonly THREE.Vector3[]): Clo
       share.push(w);
     }
   }
-  return { bones: carriers.map((bone) => ({ of: skin.bones[bone], bind: skin.inverseBind[bone] })), carry: new Float32Array(carriers.length * 16), count: at.length / 3, at: new Float32Array(at), index: new Uint8Array(own), share: new Float32Array(share) };
+  return { bones: carriers.map((bone) => ({ of: skin.bones[bone], bind: skin.inverseBind[bone] })), carry: new Float32Array(carriers.length * 16), count: at.length / 3, at: new Float32Array(at), now: new Float32Array(at.length), index: new Uint8Array(own), share: new Float32Array(share) };
 }
 
-/** The flesh is not round, and its thickness is told as the mean of it: how much thicker it is at the most; how softly the cloth about it is asked for, and how far the edge may move it, metres. */
-const KEPT = { thick: 1.3, soft: 0.03, mouth: 0.012 } as const;
+/** The flesh is not round, and its thickness is told as the mean of it: how much thicker it is at the most; how softly the cloth about it is asked for; how often it is looked at
+ * in a frame; and from how far a push to how far it goes thin, and how thin (where a skirt is drawn over a bent knee there is no room behind it). `behind`: a point this far
+ * behind the flesh is of another fold, and `most` is as far as it is ever pushed: or it came out on his other side. Metres. */
+const KEPT = { thick: 1.3, soft: 0.03, looks: 2, behind: 0.05, most: 0.07, tight: [0.02, 0.06, 0.3] } as const;
 const [inward, shove] = [new Float32Array(16 * 3), new Float32Array(16)];
 
 /**
@@ -255,11 +258,15 @@ function keepBehind(l: Living): void {
   for (let i = 0; i <= hidden; i++) {
     carried(l.sewn![i], a, true);
     b.fromArray(path, i * 3).sub(a).normalize().toArray(inward, i * 3);
-    shove[i] = 0;
+    l.tight[i] = 0;
   }
   for (let v = 0; v < cloth.count; v++) {
-    const [px, py, pz] = [cloth.at[v * 3], cloth.at[v * 3 + 1], cloth.at[v * 3 + 2]];
-    let [x, y, z] = [0, 0, 0];
+    const px = cloth.at[v * 3];
+    const py = cloth.at[v * 3 + 1];
+    const pz = cloth.at[v * 3 + 2];
+    let x = 0;
+    let y = 0;
+    let z = 0;
     for (let k = v * 4; k < v * 4 + 4; k++) {
       const w = cloth.share[k];
       if (!w) continue;
@@ -268,25 +275,61 @@ function keepBehind(l: Living): void {
       y += w * (carry[e + 1] * px + carry[e + 5] * py + carry[e + 9] * pz + carry[e + 13]);
       z += w * (carry[e + 2] * px + carry[e + 6] * py + carry[e + 10] * pz + carry[e + 14]);
     }
-    for (let i = 0; i < hidden; i++) {
-      const [o, n] = [i * 3, i * 3 + 3];
-      const [dx, dy, dz] = [path[n] - path[o], path[n + 1] - path[o + 1], path[n + 2] - path[o + 2]];
-      const t = ((x - path[o]) * dx + (y - path[o + 1]) * dy + (z - path[o + 2]) * dz) / (dx * dx + dy * dy + dz * dz);
+    cloth.now[v * 3] = x;
+    cloth.now[v * 3 + 1] = y;
+    cloth.now[v * 3 + 2] = z;
+  }
+  for (let look = 0; look < KEPT.looks; look++) {
+    pressed(l, cloth);
+    for (let i = 0; i < hidden; i++) { // (the last stays by the edge)
+      const far = Math.min(shove[i], KEPT.most - l.tight[i]);
+      l.tight[i] += far;
+      for (let k = 0; k < 3; k++) path[i * 3 + k] += inward[i * 3 + k] * far;
+    }
+  }
+  const [from, to, least] = KEPT.tight;
+  for (let i = 0; i <= hidden; i++) l.tight[i] = 1 - (1 - least) * Math.min(1, Math.max(0, (l.tight[i] - from) / (to - from)));
+}
+
+/** How far each hidden joint of a limb must go inward, for the cloth as it is now, to have the flesh about it behind it: into `shove`. */
+function pressed(l: Living, cloth: Cloth): void {
+  const { path } = l.frame;
+  const { hidden } = l.of.nature;
+  const { now } = cloth;
+  shove.fill(0);
+  for (let i = 0; i < hidden; i++) {
+    const o = i * 3;
+    const n = o + 3;
+    const px = path[o];
+    const py = path[o + 1];
+    const pz = path[o + 2];
+    const dx = path[n] - px;
+    const dy = path[n + 1] - py;
+    const dz = path[n + 2] - pz;
+    const long = dx * dx + dy * dy + dz * dz;
+    const thick0 = KEPT.thick * l.cut.radius[i] * neckAt(l.of, i);
+    const thick1 = KEPT.thick * l.cut.radius[i + 1] * neckAt(l.of, i + 1);
+    const reach = Math.max(thick0, thick1) + KEPT.soft + KEPT.behind;
+    for (let v = 0; v < cloth.count * 3; v += 3) {
+      const x = now[v] - px;
+      const y = now[v + 1] - py;
+      const z = now[v + 2] - pz;
+      const t = (x * dx + y * dy + z * dz) / long;
       if (t < (i ? 0 : -0.3) || t > 1) continue;
-      const [vx, vy, vz] = [x - path[o] - dx * t, y - path[o + 1] - dy * t, z - path[o + 2] - dz * t];
-      const [ix, iy, iz] = [inward[o] + (inward[n] - inward[o]) * t, inward[o + 1] + (inward[n + 1] - inward[o + 1]) * t, inward[o + 2] + (inward[n + 2] - inward[o + 2]) * t];
-      const outside = -(vx * ix + vy * iy + vz * iz); // how far the cloth is outside the middle of it
-      const beside = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - outside * outside));
-      const thick = KEPT.thick * (l.cut.radius[i] * neckAt(l.of, i) * (1 - t) + l.cut.radius[i + 1] * neckAt(l.of, i + 1) * t);
+      const vx = x - dx * t;
+      const vy = y - dy * t;
+      const vz = z - dz * t;
+      const away = vx * vx + vy * vy + vz * vz;
+      if (away > reach * reach) continue;
+      const outside = -(vx * (inward[o] + (inward[n] - inward[o]) * t) + vy * (inward[o + 1] + (inward[n + 1] - inward[o + 1]) * t) + vz * (inward[o + 2] + (inward[n + 2] - inward[o + 2]) * t)); // how far the cloth is outside the middle of it
+      if (outside < -KEPT.behind) continue;
+      const beside = Math.sqrt(Math.max(0, away - outside * outside));
+      const thick = thick0 + (thick1 - thick0) * t;
       if (beside > thick + KEPT.soft) continue;
       const need = (thick + HEM.off * 0.5 - outside) * Math.min(1, (thick + KEPT.soft - beside) / KEPT.soft);
       if (need > shove[i]) shove[i] = need;
       if (need > shove[i + 1]) shove[i + 1] = need;
     }
-  }
-  for (let i = 0; i <= hidden; i++) {
-    const far = i === hidden ? Math.min(KEPT.mouth, shove[i]) : shove[i];
-    for (let k = 0; k < 3; k++) path[i * 3 + k] += inward[i * 3 + k] * far;
   }
 }
 
@@ -381,7 +424,7 @@ export function growthOf(scene: THREE.Scene, donor: CreatureModel, grown: readon
   const scratch = createScratch(model.bones.length);
   for (let i = 3; i < scratch.wq.length; i += 4) scratch.wq[i] = 1;
   const living = grown.map((of, k): Living => ({
-    of, cut: limbs[k], state: createLimb(limbs[k].joints, of.nature.hidden), back: new Float32Array(3),
+    of, cut: limbs[k], state: createLimb(limbs[k].joints, of.nature.hidden), back: new Float32Array(3), tight: new Float32Array(of.nature.hidden + 1).fill(1),
     frame: { path: new Float32Array((of.nature.hidden + 1) * 3), out: new Float32Array(3), hang: new Float32Array(3), toward: new Float32Array(3), bodies: new Float32Array(of.against.length * 8), floor: 0, haste: 0, tense: 0, long: 1, quick: 1 },
   }));
   let clock = 0;
@@ -405,7 +448,7 @@ export function growthOf(scene: THREE.Scene, donor: CreatureModel, grown: readon
       turnFrame(REST_WAY, REST_BACK, way, back, scratch.wq, bone * 4);
       at[0] = p[o]; at[1] = p[o + 1]; at[2] = p[o + 2];
       scratch.wp.set(at, bone * 3);
-      const thick = neckAt(l.of, i) * (1 + PULSE.deep * Math.sin(2 * Math.PI * (clock * PULSE.hertz - (PULSE.waves * i) / joints)));
+      const thick = neckAt(l.of, i) * (i < l.of.nature.hidden ? l.tight[i] : 1) * (1 + PULSE.deep * Math.sin(2 * Math.PI * (clock * PULSE.hertz - (PULSE.waves * i) / joints)));
       const drawn = long / step;
       scratch.ws[bone * 3] = scratch.ws[bone * 3 + 2] = thick * (i > l.of.nature.hidden ? Math.min(1.35, 1 / Math.sqrt(Math.max(0.1, drawn))) : 1); // (what it loses in length it has in girth)
       scratch.ws[bone * 3 + 1] = drawn;

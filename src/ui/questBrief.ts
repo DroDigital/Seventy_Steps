@@ -17,9 +17,10 @@ import { shutIn } from '../data/shutIns';
 import { speakerDef } from '../data/speakers';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
+import { careOpen } from '../systems/careKept';
 import { huntCount } from '../systems/hunts';
 import { calledNow, calledWithin, named } from '../systems/known';
-import { layPlaces, visitPlace } from '../systems/lead';
+import { careLine, layPlaces, visitPlace } from '../systems/lead';
 import { sealsBroken } from '../systems/sealCount';
 import { worldLayout } from '../world/placements';
 import { nameWithin } from './nameWithin';
@@ -52,6 +53,8 @@ export function briefLine(goal: Goal, n = 0, known = true): string {
       return tr('hud.track.visit', { name: nameWithin(story(poiDef(goal.spots[0]!.poi)?.name ?? '')) });
     case 'lay':
       return tr('hud.track.lay', { name: story(ERRANDS[goal.thing]?.name ?? goal.thing) });
+    case 'care':
+      return tr('hud.track.care', { name: npcName(goal.who) });
     case 'seals':
       return tr('hud.track.seals', { n: Math.min(n, goal.count), of: goal.count });
     case 'road':
@@ -76,6 +79,11 @@ function comesBack(goal: Goal & { kind: 'answer' }, quest: string): boolean {
 /** What the game as it stands makes of a goal that has more to say than its kind: undefined where it has not. */
 function lineNow(g: Game, goal: Goal, quest?: string): string | undefined {
   if (goal.kind === 'talk' && calledNow(g, goal.npc)) return named(g, goal.npc) ? undefined : tr('hud.track.seek', { name: calledWithin(g, goal.npc)! });
+  if (goal.kind === 'care') {
+    if (careOpen(g) !== goal.who) return lineNow(g, { kind: 'talk', npc: goal.who }) ?? briefLine({ kind: 'talk', npc: goal.who });
+    const line = careLine(g, goal.who);
+    return line && story(line);
+  }
   if (goal.kind === 'answer') return quest && comesBack(goal, quest) ? tr('hud.track.back', { name: npcName(goal.npc) }) : undefined;
   if (goal.kind === 'lay') {
     const places = layPlaces(g, goal);

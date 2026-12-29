@@ -8,6 +8,7 @@
  */
 
 import type { Cond } from './asks/types';
+import type { CareId } from './careFolk/types';
 import type { EndingId } from './endings';
 
 export type Goal =
@@ -24,6 +25,7 @@ export type Goal =
   | { kind: 'visit'; spots: readonly Spot[]; ordered?: true } // each of these stood at: in this order, or in any
   | { kind: 'lay'; thing: string; at: readonly LaySpot[] } // a thing one carries set down at one of these: whichever it is, and it is remembered
   | { kind: 'road'; id: EndingId; place?: string } // a road to an ending has all it wants (systems/roads.ts, which begins, keeps and closes the two quests that have it). `place`: where the nearest of it is, for the tracker's line, as the lead has it (systems/roadLead.ts)
+  | { kind: 'care'; who: CareId } // somebody in the investigator's care brought through (data/careFolk/; docs/IN_YOUR_CARE.md): met as well where they were lost, or given up. Only whoever was brought through is paid for; the line in the journal goes by how it ended
   | { kind: 'ending' }; // the dream brought to one of its endings (systems/endings.ts): had at the Court, or from the Guide, by whoever has what it wants
 
 /** Somewhere a quest sends one to stand: a spot of a place of interest. Nothing there can be failed, and what is left half done waits. */
@@ -95,11 +97,14 @@ export interface QuestDef {
   next?: string; // the next link of a chain (2026-12-27): begun as this one is done, or the first after it that is neither done nor has its horror down already (one under way is not passed over); whoever followed this one is led on to the first of the chain that stands open
   stages: readonly QuestStage[];
   done: string; // the journal's line once it is done
+  lostDone?: string; // ...where whoever was in the investigator's care was lost (every quest with a goal `care` has it): what he came back with, and no word of failing
+  gaveDone?: string; // ...or was given up
   reward: QuestGift;
 }
 
 import { discoveryQuests } from './discoveriesQuests';
 import { PLACE_QUESTS } from './placePeople';
+import { CARE_QUESTS } from './questsCare';
 import { SHUT_IN_QUESTS } from './questsShutIns';
 import { SEALS } from './tuning';
 import type { WeaponId } from './weapons';
@@ -249,4 +254,4 @@ const HAND: Readonly<Record<string, QuestDef>> = {
 };
 
 /** The quests of the story, the favours of the people shut in (questsShutIns.ts), and the discovery of every open horror (round 63: data/discoveriesQuests.ts). */
-export const QUESTS: Readonly<Record<string, QuestDef>> = { ...HAND, ...SHUT_IN_QUESTS, ...PLACE_QUESTS, ...discoveryQuests() };
+export const QUESTS: Readonly<Record<string, QuestDef>> = { ...HAND, ...SHUT_IN_QUESTS, ...CARE_QUESTS, ...PLACE_QUESTS, ...discoveryQuests() };

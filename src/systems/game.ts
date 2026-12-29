@@ -60,7 +60,9 @@ import { registerPeace, peaceSystem } from './peace';
 import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
-import { npcSystem, spawnNpcs } from './npcs';
+import { careSystem, careWalkSystem, registerCare, resumeCare } from './care';
+import { registerCareLedger } from './careLedger';
+import { npcSystem, spawnNpcs, takeGone } from './npcs';
 import { populationSystem } from './population';
 import { boltSystem } from './projectiles';
 import { skyStrikeSystem } from './skyStrikes';
@@ -160,6 +162,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerPerception(g);
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
+  registerCare(g); // whoever is in the investigator's care, after his rising and on a journey (care.ts)
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
   return g;
 }
@@ -187,12 +190,17 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerSurvey(g);
   registerDeathNotes(g);
   registerJourney(g); // what is said to one out of their depth (2026-11-28)
+  registerCareLedger(g); // the truce that a rest ends (2026-12-29: docs/IN_YOUR_CARE.md)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
   spawnNpcs(g);
-  if (save) applySave(g, save);
+  if (save) {
+    applySave(g, save);
+    resumeCare(g); // whoever was in the investigator's care sits at the last halt, well
+  }
   else if (carry) applyCarry(g, carry); // a new journey (NG+): before the world fills, so its foes are that journey's
+  takeGone(g); // (whoever was lost out of his care, or given up, is not set down again)
   startQuest(g, MOUNT_QUEST); // offered on new and older saves; no boss or purchase is required
   refreshSeals(g); // bosses slain in the save break their seals
   populationSystem(g);
@@ -289,6 +297,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   companionActs(g);
   peaceSystem(g, input); // round 88: an arrival's peace ends on their own blow or the seconds after they rise, before the foes' turn
   brainSystem(g);
+  careWalkSystem(g, dt); // somebody in the investigator's care goes with him (2026-12-29)
   wanderSystem(g);
   hookSystem(g);
   claimSystem(g); // the thing in the night sky: when its hour has come (2026-12-28)
@@ -334,6 +343,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   sealSystem(g);
   hallucinationSystem(g);
   coopSystem(g); // the companion struck down, raised, bled out, back; aboard; never left behind (coopLife.ts)
+  careSystem(g, dt); // ...their halts, the calls, the pauses and the end of the way, before a fall is told (2026-12-29)
   deathSystem(g);
   populationSystem(g);
 }

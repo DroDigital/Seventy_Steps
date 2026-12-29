@@ -3,6 +3,9 @@ export const EN_OUTSIDE = {
   'hud.track.answer': 'Answer {name}',
   'hud.track.visit': 'Go to {name}',
   'hud.track.lay': 'Set down: {name}',
+  'hud.track.care': "Stay beside {name}", // somebody in one's care (docs/IN_YOUR_CARE.md)
+  'hud.sayAloud': "Say it aloud", // where somebody stood
+  'hud.takeUp': "Take up {name}", // ...and what they left there
   'talk.goodNight': 'Good night.',
   'talk.rather': 'I would rather not say.',
   'talk.forSale': 'What have you for sale?',
@@ -45,6 +48,10 @@ export const EN_OUTSIDE = {
   'road.whole.herald': "There is only the throne.",
   'hud.track.noWay': "No way out is ready yet. Journal: Ways Out.",
   'sign.courtBefore': "Nothing is ready for afterwards. It will keep.",
+  'act.keyTry': "try the key",
+  'court.words': "There are words for this, and I do not have them.",
+  'court.voices': "I know the words. There is nobody yet who would hear me.",
+  'court.hand': "It will not turn in this hand.",
   'ways.title': "Ways Out",
   'ways.seal': "To wake",
   'ways.silver_key': "To go through",
@@ -107,6 +114,16 @@ export const EN_OUTSIDE = {
   'lead.turnings': "To go through, the key has to be turned nine times: {n} that I could say.",
   // the voice and what is a little wrong: two settings, a page of the Field Guide, and the smaller line under a favour (docs/THE_VOICE.md)
   'hud.track.keepIt': "Or keep it.",
+  // somebody in the investigator's care: the press beside them, what one carries, and where to rise (docs/IN_YOUR_CARE.md 2)
+  'act.waitHere': "wait here",
+  'act.come': "come",
+  'act.goOn': "go on",
+  'act.backAgain': "I am here",
+  'act.setDown': "set it down",
+  'act.takeUp': "take it up",
+  'n.careCarried': "SET DOWN WHAT YOU CARRY FIRST",
+  'rise.halt': "Where you last sat down together",
+  'rise.haltHint': "They heard you fall, and went back to it. The creatures come back. Your Echoes are there.",
   'set.heSpeaks': "How often he speaks",
   'set.hint.heSpeaks': "How often a short line comes by itself, low on the screen or in the margin of the Journal.",
   'val.heSpeaks.written': "As written",

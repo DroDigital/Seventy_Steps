@@ -13,7 +13,7 @@ import type { Entity } from '../core/ecs';
 import { distXZ, type V3 } from '../core/geom';
 import { quietKey } from '../data/outsideKeys';
 import { PLACE_FOLK } from '../data/peopleTuning';
-import { everybody, type Waiting } from '../data/placeFolk';
+import { everybody, waiting, type Waiting } from '../data/placeFolk';
 import { PLACE_PEOPLE } from '../data/placePeople';
 import { POI } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
@@ -23,6 +23,7 @@ import type { Game } from './components';
 import { stands } from './conditions';
 import { creatureModel } from './creatures';
 import { demoAllows } from './demo';
+import { takeGone } from './npcs';
 
 interface Folk {
   stood: Map<string, { e: Entity; spot: PersonSpot }>; // who stands in this world, and where
@@ -69,12 +70,32 @@ export function unseen(g: Game, at: V3, height: number): boolean {
   return eyes.every((eye) => [0, 1, -1].every((k) => [0.35, 0.95].every((share) => !hasLineOfSight(g.world, eye, { x: at.x + ax * k, y: at.y + height * share, z: at.z + az * k }))));
 }
 
+/** The body of one who waits, for whoever takes them over (care.ts): where they stand, or set down at the spot that is theirs if nobody has come near it yet. */
+export function bringFolk(g: Game, id: string): Entity | undefined {
+  const { stood } = folkOf(g);
+  const was = stood.get(id);
+  if (was) return was.e;
+  const who = waiting(id);
+  const spot = personSpot(id, g) ?? personSpot(id);
+  if (!who || !spot) return undefined;
+  const e = stand(g, who, spot);
+  stood.set(id, { e, spot });
+  return e;
+}
+
+/** Somebody let go of again (care.ts), somewhere on the way: the next look takes them from there, as anybody who has moved on, and sets them down where they belong now. */
+export function seatAgain(g: Game, id: string): void {
+  const was = folk.get(g)?.stood.get(id);
+  if (was) was.spot = { ...was.spot, n: -1 };
+}
+
 /** One look, a few times a second (pois.ts): whoever is due near `me` is set down, whoever has gone on is taken away once it cannot be seen. */
 export function folkSystem(g: Game, region: string): void {
   const { stood, near } = folkOf(g);
   const c = g.ecs.c;
   const me = c.transform.get(g.player.id)!.pos;
   for (const [id, was] of [...stood]) {
+    if (was.e === g.care?.e) continue; // in the investigator's care, and moved by nobody else until it is over (care.ts)
     const now = personSpot(id, g);
     if (now?.n === was.spot.n) continue;
     const [tr, body] = [c.transform.get(was.e), c.body.get(was.e)];
@@ -98,6 +119,10 @@ export function folkSystem(g: Game, region: string): void {
     }
     near.add(key!);
   }
+  takeGone(g, (e) => {
+    const [tr, body] = [c.transform.get(e), c.body.get(e)];
+    return !tr || !body || unseen(g, tr.pos, body.height);
+  });
   hushPlaces(g);
 }
 

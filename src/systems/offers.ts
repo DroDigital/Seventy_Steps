@@ -9,7 +9,7 @@
  */
 
 import { ASKS } from '../data/asks';
-import { chalkDeed, courtesyDeed, DEEDS, HIS_ERRANDS, isChalk, NAMES, stoneDeed } from '../data/deeds';
+import { careOfDeed, chalkDeed, courtesyDeed, DEEDS, HIS_ERRANDS, isChalk, NAMES, stoneDeed } from '../data/deeds';
 import { npcDef } from '../data/npcs';
 import { OUTSIDE } from '../data/outside';
 import { declinedKey, stepTaken } from '../data/outsideKeys';
@@ -19,7 +19,8 @@ import { SHUT_INS, shutIn } from '../data/shutIns';
 import { personSpot } from '../world/personAt';
 import { worldLayout } from '../world/placements';
 import { realmAt } from '../world/worldMap';
-import { openQuestion, repliesOf } from './answers';
+import { caresFor, openQuestion, repliesOf } from './answers';
+import { isAway } from './careKept';
 import { descentOpen } from './checkpoints';
 import type { Game } from './components';
 import { stands } from './conditions';
@@ -65,6 +66,7 @@ export function landOpen(g: Game, land: string): boolean {
 
 /** The land in which somebody can be spoken with now; null while they are nowhere, or out of reach. */
 export function foundIn(g: Game, who: string): string | null {
+  if (isAway(g, who)) return null;
   const waits = placePerson(who);
   if (waits && !personSpot(who, g)) return null;
   const sign = npcDef(who)?.sign;
@@ -77,7 +79,7 @@ function answers(g: Game): Offer[] {
   return [...new Set([...Object.keys(ASKS), ...PLACE_PEOPLE.map((p) => p.id)])].flatMap((who): Offer[] => {
     const realm = foundIn(g, who);
     const asked = realm ? openQuestion(g, who) : null;
-    const his = asked && repliesOf(g, who, asked).find((r) => r.deed);
+    const his = asked && repliesOf(g, who, asked).find((r) => r.deed && !careOfDeed(r.deed)); // (nobody in one's care is ever named as something to be done)
     return realm && his ? [{ kind: 'answer', id: his.deed!, weight: 0, who, realm }] : [];
   });
 }
@@ -90,7 +92,8 @@ function layings(g: Game): Offer[] {
     return goal.at.flatMap((l): Offer[] => {
       if (!l.deed || !stands(g, l)) return [];
       const who = l.kind === 'with' ? l.npc : undefined;
-      if (who && openQuestion(g, who)) return []; // (one matter at a time: what they have asked comes first)
+      const open = who ? openQuestion(g, who) : null;
+      if (open && !caresFor(open)) return []; // (one matter at a time: what they have asked comes first)
       const realm = who ? foundIn(g, who) : l.kind === 'door' ? l.region : DEEDS[l.deed]?.realm;
       if (realm === null || (realm && !landOpen(g, realm))) return [];
       return [{ kind: 'lay', id: l.deed, weight: 0, quest, spot: l.id, ...(who && { who }), ...(realm && { realm }) }];

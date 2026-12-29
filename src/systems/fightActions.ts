@@ -11,6 +11,7 @@ import type { InputFrame } from '../core/input';
 import { REALITY } from '../data/tuning';
 import { startMove } from './actions';
 import { engagedFights } from './bossFight';
+import { careAction } from './care';
 import type { Game } from './components';
 import { discoveryAction } from './discovery';
 import { finaleAction } from './finale';
@@ -42,7 +43,7 @@ export function fightAction(g: Game): FightAction | null {
     const act = SIGNATURES[f.id]?.action?.(g, e, f);
     if (act) return act;
   }
-  return discoveryAction(g) ?? riteAction(g) ?? shortcutAction(g); // an altar or a rite's light in a horror's court; a shortcut's bar (round 127)
+  return discoveryAction(g) ?? riteAction(g) ?? shortcutAction(g) ?? careAction(g); // an altar or a rite's light in a horror's court; a shortcut's bar (round 127); a word to somebody in the investigator's care (2026-12-29)
 }
 
 /** What the hands can do now, in a fight that has put something else in them (the Alert's wheel): the prompt's line, its buttons as `{act}`. */

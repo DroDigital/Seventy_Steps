@@ -16,7 +16,7 @@ import { NINTH, type Turning } from '../data/turnings';
 import type { Game } from './components';
 import { ended } from './endings';
 import { calledNow, noted } from './known';
-import { isDone, signed } from './outsideness';
+import { isDone, lineOf, signed } from './outsideness';
 import { roadWants, type Want } from './roadLead';
 import { heardOf, inWords, needs, ninthKnown, roadNow, sentences, turnings, voices, wordsHeard, wordsKnown, type Need } from './roads';
 
@@ -85,7 +85,7 @@ function sentence(g: Game, id: EndingId, w: Want): string {
     case 'promised': return line('ways.waits');
     case 'ask': return line(w.need === 'turnings' ? 'ways.mindFirst' : 'ways.mind');
     case 'answer': return line(w.need === 'ninth' ? 'ways.ninthAsked' : two ? 'ways.askedTwo' : 'ways.asked');
-    case 'right': return line('ways.right', { line: story(DEEDS[w.deed!]?.line ?? '') });
+    case 'right': return line('ways.right', { line: story(lineOf(g, w.deed!)) });
     case 'key': return line(two ? 'ways.nearTwo' : 'ways.near');
     case 'page': return line('ways.page');
     case 'words': return line(w.boss ? 'ways.words' : 'ways.wordsDown', { name: `${NAME}${t('ways.willett')}${NAME}` });
