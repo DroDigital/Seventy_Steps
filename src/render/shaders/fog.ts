@@ -238,6 +238,18 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
 
 ${SHAFT_GLSL}
 
+// What the mist's own light (rgb, and in alpha the share of the scene it lets through) is multiplied by to stay within the colours the realm has for
+// it (2026-12-29, FOG.bright): judged by how bright it is where it stands, not by how much of it there is, so a thin bright veil is eased as a
+// wall is. In a flash of lightning the whole mist is brighter, and may be.
+float mistScale(vec4 mist) {
+  float own = max(max(mist.r, mist.g), mist.b) / max(1.0 - mist.a, 1e-3);
+  float full = max(uShaft.w, max(max(uFogColor.r, uFogColor.g), uFogColor.b));
+  float knee = full * ${FOG.bright[0].toFixed(4)};
+  float room = full * ${(FOG.bright[1] - FOG.bright[0]).toFixed(4)};
+  if (own <= knee || room <= 0.0) return 1.0;
+  return (knee + room * (1.0 - exp((knee - own) / room))) / own;
+}
+
 // rgb: the light the mist adds along the ray; a: the share of what lies behind that shows through.
 vec4 fogAlong(vec3 view, float jitter) {
   if (uFog.x <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
@@ -245,7 +257,7 @@ vec4 fogAlong(vec3 view, float jitter) {
   float len = length(ray);
   vec3 dir = ray / max(len, 1e-4);
   vec4 mist = shaftAlong(dir, len, jitter);
-  vec3 light = mist.rgb;
+  vec3 light = mist.rgb * mistScale(mist);
   float k = uLanternDecay * 2.0;
   vec3 halo = glowAlong(uCamPos, dir, len, uLanternPos, uLanternColor * uFogLantern, uLanternRange * 1.2, k, vec4(0.0), vec4(0.0));
   if (dot(halo, vec3(0.333)) > LANTERN_SHAFT_LEAST) halo *= lanternShaft(uCamPos, dir, len, uLanternRange * 1.2, k, jitter); // (round 116: cut by its own shadows, fogLantern.ts; not marched where the halo is too faint for its cut to show)

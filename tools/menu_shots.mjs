@@ -91,6 +91,8 @@ const STATES = {
   map: async (l) => { l.map.show(); await l.chart(); await l.wait(900); },
   minimap: async (l) => { await l.minimap(); },
   map_near: async (l) => { l.map.show(); await l.chart(); l.press('KeyC'); for (let i = 0; i < 4; i++) l.press('Equal'); await l.wait(900); },
+  map_word: async (l) => { l.map.show(); await l.chart(); for (const code of ['KeyF', 'ArrowLeft', 'KeyF', 'Backspace']) { l.press(code); await l.wait(200); dispatchEvent(new KeyboardEvent('keyup', { code })); } await l.wait(500); },
+  map_word_key: async (l) => { l.map.show(); await l.chart(); l.press('KeyL'); await l.wait(500); for (const code of ['KeyF', 'ArrowLeft', 'KeyF', 'Backspace']) { l.press(code); await l.wait(200); dispatchEvent(new KeyboardEvent('keyup', { code })); } await l.wait(500); },
   map_dream: async (l) => { l.map.show(); await l.chart(); l.press('KeyE'); await l.chart(); await l.wait(900); },
   map_sign: async (l) => { l.map.show(); await l.chart(); await l.wait(600); l.press('Tab'); await l.wait(700); },
   map_key: async (l) => { localStorage.setItem('lovecraft-souls-like/map-key', '1'); l.map.show(); await l.chart(); await l.wait(600); l.press('KeyL'); await l.wait(500); l.press('Tab'); await l.wait(700); },
