@@ -55,7 +55,8 @@ measured the games, and from the games' published systems (sources at the end).
 | **Adept** | dodges 90%, keeps stamina for the roll, strikes in openings, uses heavy blows in the long ones | the practised player the author means |
 
 They fight with the levels, the cane and the Reagent a person has where the enemy is met ("the standing"), and again with everything
-bought ("the cap"). *Lives*: 1 is a person's whole health and all the Reagent they carry.
+bought ("the cap"). *Lives*: 1 is a person's whole health and all the Reagent they carry. Of what insight buys they have one Draught from the third horror on: two
+doses of Laudanum at the first two, three after them, and no Resolve ("The mind", below).
 
 ### The bosses: 47, twelve fights a figure
 
@@ -118,6 +119,13 @@ edge and the doses: `SHORT`), for whoever comes too early, and the cap's bands a
   of them is worth little, and one with everything bought who never dodged won about half of them. They were tried longer and lighter, shorter and
   heavier, with other weights to their blows and with quicker answers to greed; none of it parts the two. Now that what is bought counts for more
   everywhere, they need no bands of their own.
+- **The mind is worth more than these figures show.** Both Draughts and all of Resolve cost fourteen insight together, and a person can have them long before the
+  middle of the journey: four doses, and every loss of the mind less than half of what it was. The measured players have three doses and no Resolve. Fought at the
+  standing with all of it (2026-12-29, nothing else changed, twelve fights a figure), one who never dodges wins 11% of the middle ones instead of 4%, 20% of the
+  deep ones instead of 2% and 27% of the last instead of 3%; one still learning wins 90% instead of 64%, 91% instead of 69% and 98% instead of 55%. It is not spread
+  evenly: the Dunwich Horror, Cthulhu, Hastur, Ghatanothoa, the Window Thing, the Other Gods and Yog-Sothoth, who fight the mind as much as the body, fall to
+  blows struck without dodging in half of the fights or more, and Azathoth falls to one still learning every time. It is no new gap (until that day the fifth dose stood on top of it), and
+  it is to be closed by the horrors' health and blows once their new movements are in, for those move the same figures.
 - **Azathoth has bands of its own** (`OWN`): it is to be the hardest fight of all (asked, 2026-10-29). The adept needs 200 to 400 s at the standing, and one still
   learning wins it there one time in twelve; with everything bought one who never dodges still loses it two times in three.
 - Vermin (rats, zoogs, wamps, cats from Saturn, the children of Yig) are outside the bands: they are there to be swept aside.

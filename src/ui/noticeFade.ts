@@ -75,7 +75,7 @@ export interface NoticeBoard {
 /**
  * The notices' own clock, in ms, set on once a frame by the page's. It stands while any screen is open over the world (`stands`), so that what was said
  * is read after it: a favour's pay is handed over in the talk at the door, and was said behind it; and a relic's card opens by itself within seconds of a
- * horror's fall, over the star-stone that the same fall had just named (2026-12-28).
+ * horror's fall, over the star-stone that the same fall had just named (2026-12-28). It stands under a cutscene as well, which hides the HUD (2026-12-29).
  */
 export function createNoticeClock(page: number): { readonly now: number; set(page: number, stands: boolean): void } {
   let [now, last] = [0, page];

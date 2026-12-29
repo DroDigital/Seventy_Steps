@@ -54,9 +54,14 @@ export function lineTail(g: Game, l: FeedLine): string {
 /** A hue as the interface writes it: lighter, so that a small mark reads on the dark. */
 const inked = (id: LootId): string => `rgb(${LOOT_HUES[id].map((v) => Math.round(255 * (0.3 + 0.7 * v))).join(',')})`;
 
+/** Where its lowest line stands: over the counts, or over the companion's vitals. */
+const bottomOf = (g: Game): number => (g.coop ? LOOT_FEED.bottom.companion : LOOT_FEED.bottom.alone);
+
 export interface LootFeed {
   /** Whether a line of it is up. */
   readonly up: boolean;
+  /** How far up the screen it reaches from the lower edge, in the interface's own pixels; 0 while no line is up. */
+  readonly reach: number;
   update(now: number): void;
   clear(): void;
 }
@@ -69,6 +74,7 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void, c
   const box = el('position:absolute;right:18px;bottom:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px', '', parent);
   const lines: FeedLine[] = [];
   let drawn = -Infinity; // the clock as it was last drawn
+  let [counted, tall] = [0, 0]; // its lines as they last were, and how high they stood then
   const rows = Array.from({ length: LOOT_FEED.most }, () => {
     const row = el('display:none;align-items:baseline;justify-content:flex-end;gap:7px;padding:1px 0 1px 26px;background:linear-gradient(90deg,transparent,rgba(6,5,8,.42) 34%,rgba(6,5,8,.2))', '', box);
     const whose = el(`font-size:11px;letter-spacing:2px;color:${GOLD}`, t('coop.tag'), row);
@@ -88,9 +94,12 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void, c
     get up() {
       return lines.length > 0;
     },
+    get reach() {
+      return counted ? tall + bottomOf(g) : 0;
+    },
     update(now) {
       while (lines.length && lineAlpha(now - lines[0].at) <= 0) lines.shift();
-      setStyle(box, 'bottom', `${g.coop ? LOOT_FEED.bottom.companion : LOOT_FEED.bottom.alone}px`);
+      setStyle(box, 'bottom', `${bottomOf(g)}px`);
       const first = rows.length - lines.length; // the newest is always the lowest row
       rows.forEach((r, i) => {
         const l = lines[i - first];
@@ -114,6 +123,7 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void, c
         r.sign.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
       });
       drawn = now;
+      if (lines.length !== counted) [counted, tall] = [lines.length, lines.length ? box.offsetHeight : 0]; // (the page is asked only when a line comes or goes)
     },
     clear: () => void (lines.length = 0),
   };

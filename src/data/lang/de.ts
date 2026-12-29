@@ -410,7 +410,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'hud.litDoor': "die erleuchtete Tür",
   'hud.behindDoor': "Jemand hinter der Tür",
   'hud.callOn': "anklopfen:",
-  'hud.restAt': "ruhen an",
+  'hud.restAt': "ruhen:",
   'sign.call.descend': "die Siebzig Stufen hinab",
   'sign.call.travel': "weiterreisen",
   'sign.call.ending': "die Enden warten",

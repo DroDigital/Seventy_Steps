@@ -58,7 +58,7 @@ import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
 import { createAside, createNoticeBoard, createNoticeClock, createQuestNews } from './noticeFade';
 import { createMindHud, mendingInLight } from './mindHud';
 import { createMinimap, minimapYaw } from './minimap';
-import { PICTURE_LAYER, uiScale } from './uiScale';
+import { PICTURE_LAYER, pictureBox, uiScale } from './uiScale';
 import { mountUnlocked } from '../systems/mounts';
 import { signCalls, type SignCall } from '../systems/signCalls';
 import { createVitalsCluster, HP_CALM, HP_HOT } from './vitals';
@@ -330,7 +330,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(echoesRow.extra, ready ? '▲' : '');
       setStyle(echoesRow.extra, 'display', ready ? 'inline' : 'none');
       const now = performance.now();
-      clock.set(now, open);
+      clock.set(now, open || screenHeld); // (nor does it go on under a cutscene: a horror falls into one of seven seconds, and its star-stone, relic and Echoes were all said to a hidden HUD; 2026-12-29)
       lootFeed.update(clock.now);
       if (!open) say(aside.take(now));
       board.step(clock.now, !dying && !cardsHeld());
@@ -385,7 +385,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       bosses.update();
       foes.update(camera, canvas);
       questSigns.update(camera, canvas);
-      quest.update();
+      quest.update(lootFeed.reach ? pictureBox(innerWidth, innerHeight).height / uiScale() - lootFeed.reach : Infinity);
 
       const t = g.lock.target;
       const aim = open || t === null ? null : aimPoint(g, t);
