@@ -122,7 +122,7 @@ export const ARENAS: Readonly<Record<string, StageSound>> = {
     ],
   },
   nug: {
-    bed: { id: 'nug/air' },
+    bed: { id: 'nug/air', gain: 0.85 },
     roused: { id: 'nug/roused' },
     wake: 'nug/wake',
     end: 'nug/end',
@@ -217,7 +217,7 @@ export const ARENAS: Readonly<Record<string, StageSound>> = {
     ],
   },
   ancient_ones: {
-    bed: { id: 'ancient_ones/air', gain: 1.7 },
+    bed: { id: 'ancient_ones/air', gain: 2.1 },
     roused: { id: 'ancient_ones/roused' },
     wake: 'ancient_ones/wake',
     end: 'ancient_ones/end',

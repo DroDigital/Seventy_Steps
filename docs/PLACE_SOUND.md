@@ -184,6 +184,25 @@ manifest). They lie a good half octave lower at the middle than they did, and fi
 **None of this is an ear**: a sound that is wrong for its place in a way no
 description says will still be there, and the author's is the last word.
 
+## Before and after
+
+Recorded from the running game's own mixer (`tools/place_ab.mjs`) at the same spots, ten seconds each and twelve in a fight, the boss halls from before their gates, the arenas from the edge of the ring. Levels are of the beds and the place alone, weighed as the ear weighs a quiet sound.
+
+| | Before: middle (quietest … loudest) | After |
+|---|---|---|
+| 28 boss halls | −34.3 (−57.9 … −28.1) | −32.4 (−36.7 … −26.1) |
+| 20 arenas | −30.6 (−58.9 … −27.6) | −30.0 (−36.6 … −27.8) |
+| 28 rooms, one to a dungeon | −34.7 (−37.9 … −28.1) | −33.0 (−36.1 … −28.8) |
+| 6 halls in a fight | −33.5 (−35.4 … −31.2) | −35.4 (−37.1 … −31.2) |
+| 6 arenas in a fight | −30.2 (−35.1 … −28.8) | −32.0 (−34.1 … −29.3) |
+
+- **Nowhere is empty any more**, and nowhere is much louder: it is the places with next to nothing that rose, by about twenty decibels and more. In a fight the place lies a little lower than it did, so the horror is the clearer.
+- **It lies about the listener** (the sides 8 dB under the middle, where they were 11) and lower in tone (the middle of a hall's sound at 680 Hz, where it was 915).
+- **A place is better known by ear**: a listening model given half of a recording finds the other half of the same place among the 48 at its first guess 81 times in a hundred (73 before).
+- **What did not grow**: by plain tone two places differ no more than they did (5.5 dB between their spectra, 6.1 before), and in ten seconds a hall or an arena moves about as much as it did (3.9 dB, 4.3 before; a room more, 5.5 for 3.8). The difference is in what is heard, not in how bright or restless it is.
+
+An air's `gain` in the tables is there because the same loudness on paper lands anywhere within ten decibels once in the game: a deep air is faint to the ear. Set it by measure.
+
 ## Adding or changing one
 
 1. The table: a line in `src/data/places/{lairs,waking,deep,arenas}.ts`. Give a thing a `piece` where one stands there; `off(degrees, metres)` in an arena,

@@ -45,7 +45,7 @@ const all = await page.evaluate(async ({ wants, within }) => {
     const some = new Set([plain[0], plain[Math.floor(plain.length / 2)], ...layout.rooms.filter((r) => r.def.boss)]);
     for (const r of layout.rooms) {
       if (!has(`${id}/${r.def.id}`, ...(some.has(r) ? [id, 'dungeons'] : []), ...(r === plain[Math.floor(plain.length / 2)] ? ['rooms'] : []), ...(r.def.boss ? ['halls', ...r.def.boss] : []))) continue;
-      const at = roomPoint(r, 0, r.def.boss && within ? -r.half * 0.35 : r.def.boss ? -r.half - 3 : 0);
+      const at = roomPoint(r, 0, r.def.boss && within ? -r.half * 0.35 : r.def.boss ? -r.half - 3 : ['pit', 'well'].includes(r.def.kind) ? 1 - r.half : 0); // (at the brink of a pit: its middle is the hole)
       list.push({ key: r.def.boss ? `hall-${r.def.boss[0]}` : `${id}-${r.def.id}`, x: at.x, z: at.z, tx: r.x, tz: r.z, spawns: (r.def.boss ?? []).map((b) => `boss:${b}`) });
     }
   }

@@ -37,7 +37,7 @@ export const WAKING: Readonly<Record<string, readonly PlaceZone[]>> = {
 
   yhanthlei: [
     {
-      bed: { id: 'yhanthlei/halls' },
+      bed: { id: 'yhanthlei/halls', gain: 1.25 },
       matter: 'water',
       things: [
         { id: 'shared/bubbles', at: [inRoom('drowned', -4, 3, 0), inRoom('drowned', 4, -3, 0), inRoom('cells', 0, 3, 0), inRoom('causeway', 0, -3, 0), inRoom('mouth', 0, 3, 0)], range: 12, gain: 0.45 },
@@ -83,7 +83,7 @@ export const WAKING: Readonly<Record<string, readonly PlaceZone[]>> = {
     },
     {
       rooms: ['pens', 'catacomb', 'charnel', 'crypt'],
-      bed: { id: 'curwen_catacombs/pens' },
+      bed: { id: 'curwen_catacombs/pens', gain: 1.3 },
       matter: 'iron',
       things: [
         { id: 'shared/chain_clink', at: [inRoom('pens', 1.8, -4, 1.4), inRoom('pens', -1.8, 0, 1.4), inRoom('pens', 1.8, 4, 1.4)], range: 13, every: [9, 26], gain: 0.55 },
@@ -119,7 +119,7 @@ export const WAKING: Readonly<Record<string, readonly PlaceZone[]>> = {
     },
     {
       rooms: ['organ', 'loft', 'gallery', 'balcony', 'choir', 'belfry', 'spire', 'tower'],
-      bed: { id: 'starry_wisdom/heights' },
+      bed: { id: 'starry_wisdom/heights', gain: 0.8 },
       matter: 'timber',
       things: [
         { id: 'starry_wisdom/organ', at: piece('sw_organ', 3), range: 24, every: [16, 46], gain: 0.55, pitch: [0.8, 1.12] },
@@ -152,7 +152,7 @@ export const WAKING: Readonly<Record<string, readonly PlaceZone[]>> = {
       ],
     },
     {
-      bed: { id: 'akeley/mine', gain: 1.35 },
+      bed: { id: 'akeley/mine', gain: 1.6 },
       matter: 'grit',
       things: [
         { id: 'akeley/wheel', at: inRoom('outpost', 0, 0, 4), range: 20, gain: 0.65 },

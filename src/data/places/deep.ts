@@ -63,7 +63,7 @@ export const DEEP: Readonly<Record<string, readonly PlaceZone[]>> = {
     },
     {
       rooms: ['landing_1', 'turn_1', ...DEEP_FLIGHTS],
-      bed: { id: 'slumber/deep' },
+      bed: { id: 'slumber/deep', gain: 1.3 },
       matter: 'stone',
       things: [{ id: 'shared/chasm_air', at: gulfs(DEEP_FLIGHTS), range: 28, gain: 0.6 }],
       spots: [{ id: 'slumber/sleeper', every: [55, 130], gain: 0.6, lowpass: 600, away: [14, 24] }],

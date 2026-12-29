@@ -102,7 +102,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
   // seen himself, no one dances.
   outsider_crypt: [
     {
-      bed: { id: 'outsider_crypt/crypt' },
+      bed: { id: 'outsider_crypt/crypt', gain: 1.3 },
       matter: 'bone',
       things: [
         well('shaft'),
@@ -119,7 +119,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
     },
     {
       rooms: ['gallery', 'cloister', 'antechamber', 'climb'],
-      bed: { id: 'outsider_crypt/castle' },
+      bed: { id: 'outsider_crypt/castle', gain: 0.75 },
       matter: 'stone',
       things: [
         { id: 'outsider_crypt/revel', at: inRoom('antechamber', 0, 1.9, 1.6), range: 30, gain: 0.6, when: 'living' },
@@ -244,7 +244,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
       spots: [{ id: 'swamp_tomb/reeds', every: [40, 100], gain: 0.35, lowpass: 3000 }],
     },
     {
-      bed: { id: 'swamp_tomb/tomb', gain: 1.25 },
+      bed: { id: 'swamp_tomb/tomb', gain: 0.82 },
       matter: 'stone',
       things: [
         { id: 'swamp_tomb/line', at: [inRoom('side_vault', 0, 0, 0.5), inRoom('passage', 0, 0, 0.5)], range: 12, every: [20, 55], gain: 0.4, when: 'living' },
@@ -258,7 +258,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
 
   shunned_cellar: [
     {
-      bed: { id: 'shunned_cellar/house', gain: 1.35 },
+      bed: { id: 'shunned_cellar/house', gain: 1.6 },
       matter: 'timber',
       spots: [
         { id: 'shared/wood_creak', every: [30, 75], gain: 0.4, lowpass: 2600 },
@@ -268,7 +268,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
     },
     {
       rooms: ['cellar_stair', 'nitre', 'grave'],
-      bed: { id: 'shunned_cellar/cellar', gain: 1.4 },
+      bed: { id: 'shunned_cellar/cellar', gain: 2.2 },
       matter: 'earth',
       things: [
         { id: 'shunned_cellar/sigh', at: [inRoom('nitre', 1, 3, 0.1), inRoom('nitre', 1, -4, 0.1)], range: 12, every: [12, 30], gain: 0.5, when: 'living' },
@@ -357,7 +357,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
     },
     {
       rooms: ['garret', 'landing', 'loft', 'boarded'],
-      bed: { id: 'whateley_farm/boarded' },
+      bed: { id: 'whateley_farm/boarded', gain: 0.8 },
       matter: 'timber',
       spots: [
         { id: 'whateley_farm/lapping', every: [60, 140], gain: 0.55, lowpass: 900, when: 'living' },
@@ -396,7 +396,7 @@ export const LAIRS: Readonly<Record<string, readonly PlaceZone[]>> = {
   // Hypnos: "I heard a clock strike somewhere, not ours", and "a low and damnably insistent whine... from the northeast".
   sculptor_studio: [
     {
-      bed: { id: 'sculptor_studio/tower' },
+      bed: { id: 'sculptor_studio/tower', gain: 0.75 },
       matter: 'stone',
       things: [{ id: 'shared/draught', at: [inRoom('outer_stair', 0, 4, 3), inRoom('turret', 0, -4, 3)], range: 13, gain: 0.4 }],
       spots: [
