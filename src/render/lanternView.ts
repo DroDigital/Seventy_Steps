@@ -195,6 +195,17 @@ export function driveLantern(f: Bearer, s: LanternState, time: number, w: Lanter
   if (f.lamp) tell(f, s, shut, eased(LANTERN_FONT.mixes), floor, carried, pours && pours.share > 0.12 ? pours.oil : s.oil);
 }
 
+const SETTLES = { for: 2, step: 1 / 30 }; // seconds
+
+/**
+ * Works it on to `time` as if it had hung and burnt like this for a while: its flame, its light and the oil in its tank are what they come to. So a page of
+ * the menus shows it from its first picture on; and one that keeps still (Reduced motion) shows no more than that one.
+ */
+export function settleLantern(f: Bearer, s: LanternState, time: number, w: LanternAir = {}): void {
+  s.time = -Infinity;
+  for (let k = Math.round(SETTLES.for / SETTLES.step); k >= 0; k--) driveLantern(f, s, time - k * SETTLES.step, w);
+}
+
 const colour = new THREE.Vector3();
 
 /** Tells the lantern's programs. `inIt`: the oil in its tank, which is a new one before the flame has caught it. */

@@ -360,7 +360,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (pilot && f.lantern) { // what is in his lantern, once it hangs as it does now. (A companion's burns plain oil, and has no hood.)
       const his = id === g.player.id;
       const tank = lanternOf(g);
-      const poured = his && move === 'pour' ? (poseFrame < (def?.item ?? 0) ? tank.next : tank.oil) : null; // (the one he has chosen; and it burns from the moment it is in)
+      const poured = his && move === 'pour' ? tank.pouring ?? tank.oil : null; // (the one he took up; and it burns from the moment it is in)
       driveLantern(f, v.lamp, time, {
         ...work, pours: poured && { oil: poured, share: pouredIn(poseFrame) },
         ...weatherAbout(g, f.root.position, sheltered), gain: flameGain(g, alpha), hood: his ? hoodShare(g, alpha) : 0, oil: his ? tank.oil : null, left: his ? lanternShare(g) : 1, still: halted, floor: foot,

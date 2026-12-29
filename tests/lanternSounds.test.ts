@@ -30,7 +30,7 @@ describe('his hands at the lantern (2026-12-28)', () => {
   it('every oil is opened as its flask is, poured, and drips, each sound once and all of them within the move', () => {
     const g = createWorldGame({});
     for (const oil of LANTERN_OIL_IDS) {
-      Object.assign(g.player.lantern, { next: oil, oil: null });
+      Object.assign(g.player.lantern, { pouring: oil, oil: null });
       g.player.lantern.flasks[oil] = 1;
       const all = heard(g, 'pour');
       expect(all.map(([, set]) => set), oil).toEqual([OIL_SOUNDS[oil].opens.set, 'oilPour', 'oilDrop', 'oilDrop', 'oilDrop']);
@@ -41,13 +41,13 @@ describe('his hands at the lantern (2026-12-28)', () => {
 
   it('the drops are still heard when the last flask of it is spent and nothing is chosen any more', () => {
     const g = createWorldGame({});
-    Object.assign(g.player.lantern, { next: null, oil: 'river' });
+    Object.assign(g.player.lantern, { next: null, pouring: null, oil: 'river' });
     expect(heard(g, 'pour').some(([, set]) => set === 'oilDrop')).toBe(true);
   });
 
   it('with the hood down over the flame he pours to, it is heard to go up as the oil catches', () => {
     const g = createWorldGame({});
-    Object.assign(g.player.lantern, { next: 'river', oil: null, hooded: true });
+    Object.assign(g.player.lantern, { pouring: 'river', oil: null, hooded: true });
     const shutters = heard(g, 'pour').filter(([, set]) => set === 'lanternShutter');
     expect(shutters).toHaveLength(1);
     expect(shutters[0]![0]).toBe(LANTERN_FRAMES.pour.lifts);
@@ -186,7 +186,7 @@ describe("the lantern's voice", () => {
     const { g, asked, run } = listening();
     run(0, 0.1);
     expect(asked).toEqual([]);
-    Object.assign(g.player.lantern, { next: 'dothur' });
+    Object.assign(g.player.lantern, { pouring: 'dothur' });
     g.ecs.c.actor.get(g.player.id)!.move = 'pour';
     run(0.1, 0.2);
     expect(asked).toEqual(['amb/lantern_dothur']);

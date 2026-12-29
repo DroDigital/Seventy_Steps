@@ -105,7 +105,7 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
     startMove(d.actor, 'parried');
     return { outcome: 'interrupted', damage };
   }
-  d.poise.calm = 0;
+  if (!blow.light) d.poise.calm = 0; // (the lantern's light burns, but bears down on nobody: under it a stance is whole again as soon as without)
   if ((d.poise.grace ?? 0) > 0) return { outcome: 'hit', damage }; // just staggered: it hurts, but it does not hold them down
   if (d.stance) {
     if (!wearStance(d.poise, blow.poise, d.stance)) return { outcome: 'hit', damage };

@@ -325,6 +325,7 @@ export interface LanternState {
   hooded: boolean; // the hood is drawn down over the flame: it gives no light, and burns nothing
   flasks: Record<LanternOilId, number>; // carried
   next: LanternOilId | null; // the one that is to be poured (null: none, and the hand works the hood)
+  pouring: LanternOilId | null; // the one his hand is at: settled as the move begins, for the choice may go on to another meanwhile
 }
 
 /** Player-only state that is not a component. */

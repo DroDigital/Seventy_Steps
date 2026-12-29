@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { LANTERN_FONT, LANTERN_FRIEZE, LANTERN_HOOD, LANTERN_LIGHTS, LANTERN_POUR, LANTERN_RING } from '../src/data/lanternLook';
+import { LANTERN_FONT, LANTERN_FRIEZE, LANTERN_HOOD, LANTERN_LIGHTS, LANTERN_PAGE, LANTERN_POUR, LANTERN_RING } from '../src/data/lanternLook';
 import { OIL_MOTES } from '../src/data/lanternMotes';
 import { LANTERN_OIL_IDS, LANTERN_OILS, type LanternOilId } from '../src/data/lanternOils';
 import { OIL_SMOKES } from '../src/data/lanternSmoke';
@@ -19,10 +19,11 @@ import { lightOf } from '../src/render/lanternPool';
 import { handOn, pouredIn, pourOil, runOf } from '../src/render/lanternPour';
 import { createLanternSmoke } from '../src/render/lanternSmoke';
 import { newSwing, swingLantern, type Swing } from '../src/render/lanternSwing';
-import { driveLantern, newLanternState, turnedAt, weatherAbout, type LanternAir, type LanternState } from '../src/render/lanternView';
+import { driveLantern, newLanternState, settleLantern, turnedAt, weatherAbout, type LanternAir, type LanternState } from '../src/render/lanternView';
 import { oilVessel, openVessel } from '../src/render/oilVessels';
 import type { Particles, ParticleSpec } from '../src/render/particles';
 import { pose } from '../src/render/poses';
+import { hoodAt, lanternAlone, standing } from '../src/render/showpieces';
 import { worldUniforms as u } from '../src/render/worldMaterial';
 import { createGame, createWorldGame } from '../src/systems/game';
 import { fillLantern, workHood } from '../src/systems/lanternOil';
@@ -87,6 +88,22 @@ describe('driven from picture to picture', () => {
     const taking = [...h.s.light.near];
     driveLantern(h.f, h.s, h.time, { oil: 'dothur' });
     expect([...h.s.light.near]).toEqual(taking); // (half way between two oils it waits there)
+  });
+
+  it('settled, it is at once what it comes to, though the moment it is drawn at is the one it was last drawn at', () => {
+    const h = hung();
+    const river: LanternAir = { oil: 'river', left: 0.2 };
+    driveLantern(h.f, h.s, h.time, river);
+    expect(h.s.light.near, 'the same moment: as it was').toEqual(lightOf(null).near);
+    settleLantern(h.f, h.s, h.time, river);
+    const [low, full] = LANTERN_FONT.full;
+    h.s.light.near.forEach((c, i) => expect(c).toBeCloseTo(lightOf('river').near[i]!, 2));
+    expect(h.s.hang.level).toBeCloseTo(low + (full - low) * 0.2, 2);
+    expect(h.s.fire.heat).toBeGreaterThan(0.8);
+    expect(h.s.time).toBeCloseTo(h.time, 9);
+    settleLantern(h.f, h.s, h.time, { gain: 0 });
+    expect(h.s.fire.heat, 'of an Unmoored mind: out').toBeLessThan(0.02);
+    expect(h.f.lamp!.flames.every((m) => !m.visible)).toBe(true);
   });
 
   it('takes a journey, a stall and a blow\'s held frames for no jolt', () => {
@@ -448,5 +465,40 @@ describe('what rises out of it', () => {
     expect(OIL_MOTES.river.times).toBe(0);
     expect(OIL_MOTES.ghazi.times).toBe(Math.max(...Object.values(OIL_MOTES).map((m) => m.times)));
     expect(OIL_MOTES.ghazi.falls).toBe(0);
+  });
+});
+
+describe('on a page of the menus', () => {
+  const lantern = (root: THREE.Object3D): Record<string, THREE.IUniform> => (root.getObjectByName('shutter') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms;
+
+  it('burns at his belt from the page\'s first picture as it burns in the game, though the page keeps still (Reduced motion) and is always drawn at its first moment', () => {
+    const page = (burns: Parameters<typeof standing>[3]): { hue: number[]; strong: number } => {
+      const { x, lit } = standing('investigator', 'cane', 'whole', burns);
+      x.tick!(0);
+      return { hue: x.hue!.toArray(), strong: lit.w };
+    };
+    const [plain, river, out, again] = [page({}), page({ oil: 'river', left: 0.2 }), page({ gain: 0 }), page({})];
+    expect(plain.hue[0]!, 'lamplight').toBeGreaterThan(plain.hue[1]! * 1.3);
+    expect(river.hue[1]!, 'the river\'s green').toBeGreaterThan(river.hue[0]!);
+    expect(plain.strong).toBeGreaterThan(0.5);
+    expect(out.strong).toBeLessThan(0.02);
+    again.hue.forEach((c, i) => expect(c).toBeCloseTo(plain.hue[i]!, 2));
+  });
+
+  it('goes by the page\'s own time, and the page about its hood shows that down where it keeps still', () => {
+    const drum = (still: boolean, at: number): number => {
+      const x = lanternAlone('hood', [], still)!;
+      x.tick!(at);
+      const now = lantern(x.scene);
+      expect(now.uTime!.value).toBe(at);
+      expect(now.uTime).not.toBe(u.uTime);
+      return now.uDrum!.value as number;
+    };
+    expect([hoodAt(0), hoodAt(LANTERN_PAGE.hood[0] + LANTERN_PAGE.hood[1] + 1)]).toEqual([0, 1]);
+    const [up, down] = [drum(false, 0), drum(false, LANTERN_PAGE.hood[0] + LANTERN_PAGE.hood[1] + 1)];
+    expect(up).not.toBeCloseTo(down, 3);
+    expect(drum(true, 0)).toBeCloseTo(down, 6);
+    const h = hung();
+    expect(lantern(h.f.root).uTime, 'at his belt in the game it goes by the world\'s').toBe(u.uTime);
   });
 });

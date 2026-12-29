@@ -157,6 +157,25 @@ describe('choosing and pouring', () => {
     expect([g.player.lantern.oil, g.player.lantern.flasks.petrol]).toEqual([null, 2]);
   });
 
+  it('the one chosen as he begins is the one that is poured, whatever is chosen on the way', () => {
+    const changing = (b: Game, from: LanternOilId): (string | number | null)[] => {
+      b.player.lantern.next = from;
+      steps(b, 1, press('pour'));
+      steps(b, 10);
+      steps(b, 1, press('oil'));
+      expect(b.player.lantern.next, 'the choice goes on').not.toBe(from);
+      steps(b, POUR.frames);
+      const { oil, flasks, next, pouring } = b.player.lantern;
+      expect(pouring).toBeNull();
+      return [oil, flasks.olibanum, flasks.petrol, next];
+    };
+    expect(changing(g, 'olibanum'), 'on to another: that one waits').toEqual(['olibanum', 0, 2, 'petrol']);
+    expect(changing(bench({ olibanum: 1 }), 'olibanum'), 'on to none: the flask in his hand still goes in').toEqual(['olibanum', 0, 0, null]);
+    const burns = bench({ olibanum: 1, petrol: 1 });
+    fillLantern(burns, 'petrol');
+    expect(changing(burns, 'olibanum'), 'on to the one that burns: no second flask of that').toEqual(['olibanum', 0, 1, 'petrol']);
+  });
+
   it('is not poured over the same oil while that is nearly full, and is when it is further down', () => {
     g.player.lantern.next = 'petrol';
     fillLantern(g, 'petrol');
@@ -223,6 +242,29 @@ describe('the hood', () => {
     expect([g.player.lantern.hooded, g.player.lantern.oil]).toEqual([false, 'river']);
   });
 
+  it('is opened though the oil chosen is in the lantern already: nothing burns away under it, so to wait would not help', () => {
+    const g = bench({ olibanum: 1 });
+    fillLantern(g, 'olibanum');
+    Object.assign(g.player.lantern, { hooded: true, next: 'olibanum' });
+    const refused = record(g, 'Refused');
+    steps(g, 1, press('pour'));
+    steps(g, HOOD.frames + 2);
+    expect([g.player.lantern.hooded, g.player.lantern.flasks.olibanum, refused.length]).toEqual([false, 1, 0]);
+    steps(g, 1, press('pour'));
+    expect([moveNow(g), refused.length], 'open, there is nothing to do').toEqual([null, 1]);
+  });
+
+  it('the first flask that comes to hand while it is down is not chosen: the hand opens it, and does not pour over what is saved up', () => {
+    const g = bench();
+    fillLantern(g, 'sanctuary', 0.6);
+    g.player.lantern.hooded = true;
+    expect(takeLanternOil(g, 'petrol', LANTERN_OIL_CARRY)).toBe(true);
+    expect([g.player.lantern.next, lanternMove(g)]).toEqual([null, 'hood']);
+    steps(g, 1, press('pour'));
+    steps(g, HOOD.frames + 2);
+    expect([g.player.lantern.hooded, g.player.lantern.oil, g.player.lantern.flasks.petrol]).toEqual([false, 'sanctuary', 1]);
+  });
+
   it('an Unmoored mind puts the lantern out, and the oil waits in it', () => {
     const g = createWorldGame();
     fillLantern(g, 'olibanum');
@@ -279,14 +321,14 @@ describe('what is known of them, and what is kept', () => {
     expect(back.player.lantern).toEqual(g.player.lantern);
     const { lantern: _l, ...old } = JSON.parse(text) as Record<string, unknown>;
     const before = createWorldGame({ save: parseSave(JSON.stringify(old))! });
-    expect(before.player.lantern).toEqual({ oil: null, left: 0, hooded: false, flasks: { olibanum: 0, petrol: 0, sanctuary: 0, river: 0, ghazi: 0, dothur: 0 }, next: null });
+    expect(before.player.lantern).toEqual({ oil: null, left: 0, hooded: false, flasks: { olibanum: 0, petrol: 0, sanctuary: 0, river: 0, ghazi: 0, dothur: 0 }, next: null, pouring: null });
   });
 
   it('a save that holds what cannot be is read for what can: no more than fit, no oil there is not, none chosen that is not carried', () => {
     const g = createWorldGame();
     const old = JSON.parse(JSON.stringify(snapshot(g))) as Record<string, unknown>;
     const odd = createWorldGame({ save: parseSave(JSON.stringify({ ...old, lantern: { oil: 'whale', left: 9e9, flasks: { petrol: 99, whale: 4, river: 'x' }, next: 'river' } }))! });
-    expect(odd.player.lantern).toEqual({ oil: null, left: 0, hooded: false, flasks: { olibanum: 0, petrol: LANTERN_OIL_CARRY, sanctuary: 0, river: 0, ghazi: 0, dothur: 0 }, next: null });
+    expect(odd.player.lantern).toEqual({ oil: null, left: 0, hooded: false, flasks: { olibanum: 0, petrol: LANTERN_OIL_CARRY, sanctuary: 0, river: 0, ghazi: 0, dothur: 0 }, next: null, pouring: null });
     const long = createWorldGame({ save: parseSave(JSON.stringify({ ...old, lantern: { oil: 'petrol', left: 9e9 } }))! });
     expect(long.player.lantern.left).toBe(burnsFor('petrol'));
   });

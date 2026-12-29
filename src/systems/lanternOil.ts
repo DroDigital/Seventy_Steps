@@ -14,7 +14,7 @@ import type { Game, LanternState } from './components';
 import { burning, inLight, lanternOf } from './lanternLight';
 
 export const noLanternOils = (): Record<LanternOilId, number> => Object.fromEntries(LANTERN_OIL_IDS.map((id) => [id, 0])) as Record<LanternOilId, number>;
-export const plainLantern = (): LanternState => ({ oil: null, left: 0, hooded: false, flasks: noLanternOils(), next: null });
+export const plainLantern = (): LanternState => ({ oil: null, left: 0, hooded: false, flasks: noLanternOils(), next: null, pouring: null });
 
 /** Whether they have seen it burn. */
 export const knowsLanternOil = (g: Pick<Game, 'overworld'>, id: LanternOilId): boolean => !!g.overworld?.told.has(LANTERN_OIL_KNOWN + id);
@@ -44,20 +44,32 @@ export function nextLanternOil(g: Game): void {
   g.events.emit('LanternOilChosen', { oil: l.next });
 }
 
-/** A flask of `id` comes to hand. The first of any is chosen at once, so that the button that pours has something to pour. False when no more can be carried. */
+/**
+ * A flask of `id` comes to hand. The first of any is chosen at once, so that the button that pours has something to pour; but not while the lantern is
+ * hooded, or the hand that means to open the hood would pour it over what is saved up under there. False when no more can be carried.
+ */
 export function takeLanternOil(g: Game, id: LanternOilId, most: number): boolean {
   const l = lanternOf(g);
   if (l.flasks[id] >= most) return false;
-  if (!carriesLanternOil(g)) l.next = id;
+  if (!carriesLanternOil(g) && !l.hooded) l.next = id;
   l.flasks[id]++;
   return true;
 }
 
-/** What the lantern's button asks of the hand now: to pour the oil chosen, or, with none chosen, to draw the hood or open it; null when the oil chosen burns already and is not far down. */
+/**
+ * What the lantern's button asks of the hand now: to pour the oil chosen, or, with none chosen, to draw the hood or open it. Where the oil chosen is in it
+ * already and not far down there is nothing to pour: a hood that is down is opened, and else the press is refused (null).
+ */
 export function lanternMove(g: Game): 'pour' | 'hood' | null {
   const l = g.player.lantern;
   if (l.next === null || l.flasks[l.next] <= 0) return 'hood';
-  return l.next === l.oil && l.left > burnsFor(l.oil) * LANTERN_WORK.topUp ? null : 'pour';
+  if (l.next !== l.oil || l.left <= burnsFor(l.oil) * LANTERN_WORK.topUp) return 'pour';
+  return l.hooded ? 'hood' : null;
+}
+
+/** The hand takes up the flask chosen: that one is poured, whatever is chosen while it is. */
+export function takeUpOil(g: Game): void {
+  g.player.lantern.pouring = g.player.lantern.next;
 }
 
 /** Oil of `id` burns in the lantern from now, `share` of a flask of it; its hood is up. */
@@ -77,13 +89,14 @@ export function emptyLantern(g: Game): void {
   g.events.emit('LanternFed', { oil: null, was });
 }
 
-/** The flask chosen is tipped into the lantern: it is spent now, and not before, so a blow that lands first keeps it. With the last of them the choice goes to another that is carried. */
+/** The flask in his hand is tipped into the lantern: it is spent now, and not before, so a blow that lands first keeps it. With the last of them the choice goes to another that is carried. */
 export function pourLantern(g: Game): void {
   const l = g.player.lantern;
-  const id = l.next;
+  const id = l.pouring;
+  l.pouring = null;
   if (id === null || l.flasks[id] <= 0) return;
   l.flasks[id]--;
-  if (l.flasks[id] <= 0) l.next = LANTERN_OIL_IDS.find((o) => l.flasks[o] > 0) ?? null;
+  if (l.next === id && l.flasks[id] <= 0) l.next = LANTERN_OIL_IDS.find((o) => l.flasks[o] > 0) ?? null;
   fillLantern(g, id);
 }
 

@@ -21,7 +21,7 @@ export function lanternHands(g: Pick<Game, 'player' | 'coop'>, id: string, frame
   if (id !== 'pour') return;
   const F = LANTERN_FRAMES.pour;
   const l = lanternOf(g);
-  const oil = l.next ?? l.oil; // (chosen before he began; the choice may move on once the last flask of it is poured)
+  const oil = l.pouring ?? l.oil; // (the one he took up as he began, and from the moment it is in, what burns)
   if (!oil) return;
   const { opens } = OIL_SOUNDS[oil];
   if (now(F.opens)) play(opens.set, opens.gain, V.pan, opens.pitch);

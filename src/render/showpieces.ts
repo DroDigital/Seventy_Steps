@@ -22,7 +22,7 @@ import type { Figure } from './figures';
 import { investigator } from './investigator';
 import { buildLantern } from './lanternBody';
 import { lanternModel } from './lanternModel';
-import { driveLantern, newLanternState, type LanternAir, type LanternState } from './lanternView';
+import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
@@ -258,10 +258,13 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   }
   const lit = new THREE.Vector4();
   const hue = (x.hue ??= new THREE.Vector3());
+  let burnt = false; // (the page's first picture has been drawn)
   x.tick = (time) => {
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
     f.root.updateWorldMatrix(true, true);
-    driveLantern(f, lamp, time, burns); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)
+    (burnt ? driveLantern : settleLantern)(f, lamp, time, burns); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)
+    burnt = true;
+    if (f.lamp) f.lamp.clock.value = time;
     lit.set(lamp.flame.x, lamp.flame.y, lamp.flame.z, lamp.fire.cast * (1 - lamp.hood));
     const [r, gr, b] = lamp.light.near, most = Math.max(r, gr, b);
     hue.set((r / most) ** PAGE_HUE, (gr / most) ** PAGE_HUE, (b / most) ** PAGE_HUE);
@@ -285,7 +288,7 @@ export function hoodAt(time: number): number {
  * The lantern by itself, hung from its chain and burning: each of `oils` in turn, one poured as the last runs low (plain oil, where there are none), or, for `hood`, its hood let down over the flame and up again. Turned by hand it swings, its oil
  * slops and its flame leans, as at his belt. Null where its model could not be read.
  */
-export function lanternAlone(shows: 'oils' | 'hood', oils: readonly LanternOilId[] = []): Exhibit | null {
+export function lanternAlone(shows: 'oils' | 'hood', oils: readonly LanternOilId[] = [], still = false): Exhibit | null {
   const model = lanternModel();
   if (!model) return null;
   if (!alone) {
@@ -297,10 +300,14 @@ export function lanternAlone(shows: 'oils' | 'hood', oils: readonly LanternOilId
     alone = { x: exhibit(hung, { way: 'stand', spin: 'round', from: 0.5, pitch: 0.1, fill: 0.94 }, box), hung, lamp, s: newLanternState(0.53) };
   }
   const { x, hung, lamp, s } = alone;
+  let burnt = false;
   x.tick = (time) => {
     const turn = time / LANTERN_PAGE.oil;
     const oil = shows === 'oils' && oils.length ? oils[Math.floor(turn) % oils.length]! : null;
-    driveLantern({ lantern: hung, lamp }, s, time, { oil, left: 1 - LANTERN_PAGE.spends * (turn % 1), hood: shows === 'hood' ? hoodAt(time) : 0, carried: false });
+    const hood = shows !== 'hood' ? 0 : still ? 1 : hoodAt(time);
+    (burnt ? driveLantern : settleLantern)({ lantern: hung, lamp }, s, time, { oil, left: 1 - LANTERN_PAGE.spends * (turn % 1), hood, carried: false });
+    burnt = true;
+    lamp.clock.value = time;
   };
   return x;
 }

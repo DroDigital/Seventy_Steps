@@ -69,6 +69,10 @@ export interface LanternBody {
   readonly flames: readonly THREE.Mesh[];
   /** What stands for it in the shadow maps; none on a page of the menus. */
   readonly cast?: THREE.Mesh;
+  /** The time its programs go by, seconds: the world's; on a page of the menus its own, which that page keeps. */
+  readonly clock: THREE.IUniform<number>;
+  /** Takes in a program made elsewhere that is this lantern's alone (lanternPour.ts): it is let go with the lantern's own. */
+  adopt(m: THREE.Material): void;
   dispose(): void;
 }
 
@@ -78,7 +82,7 @@ function pageLight(share: number): Record<string, THREE.IUniform> {
   const none4 = (n: number): THREE.Vector4[] => Array.from({ length: n }, () => new THREE.Vector4());
   const lamps = w.uLamps.value.length;
   return {
-    uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1280, 1280) }, uSnap: { value: 0 }, uDisplace: { value: 0 }, uClipY: { value: -1e9 }, uGradeShare: { value: 0 }, uWet: { value: 0 },
+    uRes: { value: new THREE.Vector2(1280, 1280) }, uSnap: { value: 0 }, uDisplace: { value: 0 }, uClipY: { value: -1e9 }, uGradeShare: { value: 0 }, uWet: { value: 0 },
     uAmbient: { value: v3(0.36, 0.36, 0.46).multiplyScalar(share) }, uHemi: { value: new THREE.Vector2(0.7, 1.3) }, uFill: { value: v3(0, 0, 0) },
     uLightDir: { value: v3(-0.62, 0.78, 0.66).normalize() }, uLightColor: { value: v3(1.62, 1.44, 1.18).multiplyScalar(share) },
     uFogColor: { value: v3(0.44, 0.38, 0.62).multiplyScalar(share) }, uFogAmount: { value: 0 }, uFogNear: { value: 1e5 }, uFogFar: { value: 2e5 },
@@ -104,8 +108,9 @@ export function buildLantern(model: LanternModel, shown = false, alone = { light
   if (shown) now.uMark.value = 1; // (a page's picture says by it what is there)
   const page = shown ? pageLight(alone.light) : {};
   const pages = { uPageColour: { value: model.pages.colour }, uPageForm: { value: model.pages.form }, uPageLight: { value: model.pages.light }, uPageSize: { value: (model.pages.colour.image as { width: number }).width } };
-  const world = { ...worldUniforms, ...page, ...now };
-  const materials: THREE.ShaderMaterial[] = [];
+  const clock: THREE.IUniform<number> = shown ? { value: 0 } : worldUniforms.uTime;
+  const world = { ...worldUniforms, ...page, ...now, uTime: clock };
+  const materials: THREE.Material[] = [];
   const made = (o: THREE.ShaderMaterialParameters): THREE.ShaderMaterial => {
     const m = new THREE.ShaderMaterial(o);
     materials.push(m);
@@ -180,7 +185,8 @@ export function buildLantern(model: LanternModel, shown = false, alone = { light
   const cast = shown ? undefined : lanternCaster();
   if (cast) turned.add(cast);
   return {
-    model, group, turned, now, flames, cast,
+    model, group, turned, now, flames, cast, clock,
+    adopt: (m) => void materials.push(m),
     dispose() {
       card.dispose();
       for (const m of materials) m.dispose();

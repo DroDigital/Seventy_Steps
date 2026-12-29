@@ -125,7 +125,7 @@ export function createLanternVoice({ e, g, sampler, recipe, recorded }: Pick<Atm
       [quiet, clock] = [paused || g.cutscene, seconds];
       const l = lanternOf(g);
       ready(l.oil);
-      if (g.ecs.c.actor.get(g.player.id)?.move === 'pour') ready(l.next);
+      if (g.ecs.c.actor.get(g.player.id)?.move === 'pour') ready(l.pouring);
       fail(seconds);
       if (e.ctx && e.bed) burn(e.ctx, e.bed, seconds);
     },

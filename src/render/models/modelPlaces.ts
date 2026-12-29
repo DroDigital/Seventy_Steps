@@ -71,19 +71,23 @@ export function litPlace(p: Posed, to: V3, light: V3): Spot | undefined {
   return best;
 }
 
-/** Another place on the same stretch of its skin and on the same bone, so that the two move as one, about `far` metres off, whichever way; the same one, if there is none. */
+/**
+ * Another place on the same stretch of its skin and on the same bone, so that the two move as one, about `far` metres off, whichever way; the same one, if there is none. The points are gone
+ * through from one of them taken at random, and the first that will do is as good as any: on a great body there are many, and all 26,000 of its points are seldom looked at.
+ */
 export function placeBeside(p: Posed, spot: Spot, far: number): Spot {
   const lod = p.model.lods[0]!, { pos, nrm, verts } = lod, at = spot.vertex * 3, up = spot.vertex * 4, bone = chiefOf(lod, spot.vertex);
   const [low, high] = [(0.6 * far) / p.scale, (1.4 * far) / p.scale];
-  let seen = 0, vertex = spot.vertex;
-  for (let v = 0; v < verts; v++) {
+  const first = Math.floor(Math.random() * verts);
+  for (let n = 0; n < verts; n++) {
+    const v = (first + n) % verts;
     const [x, y, z] = [pos[v * 3]! - pos[at]!, pos[v * 3 + 1]! - pos[at + 1]!, pos[v * 3 + 2]! - pos[at + 2]!];
     const d = x * x + y * y + z * z;
     if (d < low * low || d > high * high) continue;
     if (nrm[v * 4]! * nrm[up]! + nrm[v * 4 + 1]! * nrm[up + 1]! + nrm[v * 4 + 2]! * nrm[up + 2]! < ALIKE * 127 * 127 || chiefOf(lod, v) !== bone) continue;
-    if (Math.random() * ++seen < 1) vertex = v; // (each of them as likely)
+    return { ...spot, vertex: v };
   }
-  return { ...spot, vertex };
+  return { ...spot };
 }
 
 /** Where a place is now; nowhere, once the body has changed into another model. */

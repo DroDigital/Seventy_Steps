@@ -17,7 +17,7 @@ import { heldFrame } from './heldBlows';
 import { ageBuffer, takeBuffered, type ActionId } from './inputBuffer';
 import { gunAction } from './gun';
 import { spentShare } from './measure';
-import { lanternMove } from './lanternOil';
+import { lanternMove, takeUpOil } from './lanternOil';
 import { saltFlask } from './salts';
 import { canStart, spend } from './stamina';
 import { targetsOf } from './targets';
@@ -157,6 +157,7 @@ function startAction(g: Game, a: Actor, action: ActionId): void {
     g.player.oil--; // and a flask of oil (round 12)
     saltFlask(g); // with the salt chosen for it (2026-12-23)
   }
+  if (move === 'pour') takeUpOil(g); // the oil chosen now is the one that is poured (2026-12-29: a choice changed on the way changed the flask in his hand)
   if (st && cost) spend(st, cost * spentShare(g), true);
   startMove(a, move);
   if (move === 'reload') g.events.emit('Reloading', { entity: id });

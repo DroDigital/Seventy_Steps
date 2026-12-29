@@ -25,8 +25,6 @@ export interface LightShyness {
   struck: number; // frames it keeps farther off, having been struck
 }
 
-const PACES = [260, 90] as const; // it goes round the light in turns this long, and stands staring for so much of each
-
 /** Whether `id` is of those who shun the light. */
 export const isLightShy = (g: Game, id: Entity): boolean => !!defOf(g, id)?.shunsLight && !g.ecs.c.fight.has(id);
 
@@ -77,10 +75,11 @@ export function shunsLight(g: Game, id: Entity, br: Brain, m: Mover, tr: Transfo
   }
   if (!sheltered || !home) return false; // its quarry is out in the dark with it; or it has come as far as it goes
   const near = edge + (shy.struck > 0 ? LIGHT_SHY.farther : 0);
-  if (d > near + LIGHT_SHY.ring) walk(m, tr.pos, light, br.speed * (d > near + 3 * LIGHT_SHY.ring ? 1 : 0.6));
-  else if (d < near) walk(m, tr.pos, light, br.speed * (shy.struck > 0 ? 1 : 0.6), true);
-  else if ((g.frame + id * 97) % PACES[0] > PACES[1]) {
-    if (g.rng() < 0.006) br.strafe = br.strafe === 1 ? -1 : 1;
+  const [{ ring }, [rings, slower], [turn, stares]] = [LIGHT_SHY, LIGHT_SHY.comes, LIGHT_SHY.turns];
+  if (d > near + ring) walk(m, tr.pos, light, br.speed * (d > near + rings * ring ? 1 : slower));
+  else if (d < near) walk(m, tr.pos, light, br.speed * (shy.struck > 0 ? 1 : slower), true);
+  else if ((g.frame + id * 97) % turn > stares) {
+    if (g.rng() < LIGHT_SHY.veers) br.strafe = br.strafe === 1 ? -1 : 1;
     circle(m, tr.pos, light, br.speed * LIGHT_SHY.pace, br.strafe);
   }
   keepApart(g, id, tr.pos, m, br.speed);

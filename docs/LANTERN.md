@@ -76,7 +76,8 @@ page has no bloom, a card of its own draws the haze about the flame (`LANTERN_HA
 
 The field guide's two pages on it show the lantern by itself, hung from its chain and to be turned with the mouse (`lanternAlone` in `render/showpieces.ts`, `LANTERN_PAGE` in `data/lanternLook.ts`): one burns each oil
 that this investigator has come to know, one after another, its tank running down before the next is poured; the other lets its hood down over the flame and up again. There its own flame is what lights it, with
-only so much of the page's light that its dark side can be read.
+only so much of the page's light that its dark side can be read. Every page shows it from its first picture on as it has come to burn (`settleLantern` in `render/lanternView.ts`), and goes by its own time (`clock` in
+`render/lanternBody.ts`); one that keeps still (Reduced motion) shows only that picture, and the hood's page then has the hood down.
 
 ## The flame
 
@@ -150,6 +151,7 @@ It bites twice a second, and it is seen to (`src/render/searFx.ts`, `SEARED` in 
 fire that lies on the skin, and a lick climbing out of the skin a little to one side; a couple of sparks fly as a place catches, and a thread of black smoke goes up as it dies. A man has two such places at a time, the greatest bodies up to eight, and each springs up and dies down in its own time,
 so that what stands in the light is never quite out, and is never hidden. They are the world's own fires (`render/looseFires.ts`, the forms `mantle` and `lick`), they lie on the model's own mesh and stay on the limb they burn as its bones move (`render/models/modelPlaces.ts`; laid on the capsules a blow is measured against, they stood a hand's breadth off a Gug's shoulder), and a
 sizzle is heard now and then. (A single tongue to a place looked like a candle stuck on him.) A body that is seared so neither flinches nor flashes white, as one does that a blow has struck (`light` on a `Hit`): it would have blinked twice a second.
+Nor does it bear down on anyone: a horror's stance and a foe's balance are whole again in it as soon as without it.
 
 ### What Ibn Ghazi's light lays bare
 
@@ -173,17 +175,21 @@ Only those of whom the tales say so (`shunsLight` in their entry; `src/systems/l
   lamps its fight turns on, half as strong, and its darkness drinks twenty seconds of the oil as it puts out a lamp.
 
 While sanctuary oil burns they stop at the edge of the light and go round it, their faces to it, stopping now and then to stare, and neither strike nor shoot into it. As he comes
-on they give ground. Struck from inside it they draw off farther, so that the light is a shelter and not a hide to shoot from. One that
+on they give ground. Struck from inside it they draw off farther, so that the light is a shelter and not a hide to shoot from (measured: his whole pocket of 24 rounds, fired from inside it in the 75 s
+that a flask burns, takes 15 in a hundred of a ghast's health, 10 of a Mi-Go's, 7 of a bhole's and 30 of the beast's: the revolver bites up close, and they keep 11 to 15 m off). One that
 has got no farther from him in 75 ticks, with nowhere to go, turns and fights for 150. In the last eight seconds the light draws in and they creep in with it, and when it is out they come.
 
 ### The lantern put out
 
 It can be hooded by hand. In the dark, foes see him from less far, and whatever fears the light has no reason left to stay away. The oil does not burn away under the hood. An Unmoored mind still
-kills the flame, as it has since round 58, and the oil waits.
+kills the flame, as it has since round 58, and the oil waits. When he lies dead the flame burns on beside him, but his light does nothing to anyone and uses no oil: no foe dies of it, no Echoes come of
+it, and what was in the tank is there when he rises.
 
 ### Pouring one
 
 `Z` goes to the next oil he carries (and past the last to none), as `C` goes to the next salt; `X` pours the one chosen or, with none chosen, hoods the lantern and opens it again.
+What is chosen as he begins to pour is what goes in, whatever is chosen on the way (`pouring` in his `LanternState`). Where the oil chosen is in the tank already, and more than eight tenths of it, `X` opens a hood that is down,
+and else is refused. The first flask of any that comes to hand is chosen for him; not while the lantern is hooded, or the press that is to open it would pour that flask over what he has saved up under there.
 On a pad the D-pad's two buttons for the thrown flask do the same when held (`src/core/tapHold.ts`): right to choose, up to pour. So a pad's throw and salt go off as the button is let go, about a tenth of a second later than they did.
 
 He goes on walking as he pours (`pour` in `tools/player/clips/items.py`, 78 ticks): his left hand takes the flask from his belt, his thumb has the stopper off, he bows over his hip and holds its lip high over the lantern, and the

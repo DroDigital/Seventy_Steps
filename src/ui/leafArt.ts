@@ -114,7 +114,7 @@ function pieceOf(a: InTheRound): { x: Exhibit; lit?: Parameters<typeof paint>[6]
   switch (a.kind) {
     case 'item': return { x: showpiece(a.id) };
     case 'person': return { x: person(a.id) };
-    case 'lantern': return { x: lanternAlone(a.shows, a.oils) ?? showpiece('sanctuary') }; // (an oil for it, where its model could not be read)
+    case 'lantern': return { x: lanternAlone(a.shows, a.oils, reducedMotion()) ?? showpiece('sanctuary') }; // (an oil for it, where its model could not be read)
     case 'figure': return standing(a.who ?? 'investigator', a.weapon, a.frame, a.burns);
   }
 }

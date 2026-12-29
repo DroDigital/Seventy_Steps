@@ -2,7 +2,8 @@
  * The lantern burns (2026-12-28; docs/LANTERN.md): each step the oil in it goes down a little, and its light mends, sears, inspires or lays bare those who
  * stand in it (data/lanternOils.ts; who stands in it is lanternLight.ts's). What only weighs on something else's rule is asked for there: the foes' senses,
  * their wait between blows, the mind's losses, the breath. The hand's two works at it, a flask tipped in and the hood, land on their moves' own frame. While the
- * world waits (a talk, a trade, a scene) nothing burns away, and nor does it under the hood or for an Unmoored mind, where there is no flame. Pure.
+ * world waits (a talk, a trade, a scene) nothing burns away, and nor does it under the hood or for an Unmoored mind, where there is no flame; and the
+ * lantern of a dead man does nothing to anyone, and keeps its oil. Pure.
  */
 
 import { LANTERN_WORK, type LanternOilDef } from '../data/lanternOils';
@@ -76,7 +77,7 @@ export function lanternSystem(g: Game, dt: number): void {
   workLantern(g);
   const l = lanternOf(g);
   const def = burning(g);
-  if (def === null || l.oil === null || g.cutscene || isSheltered(g)) return;
+  if (def === null || l.oil === null || g.cutscene || isSheltered(g) || (g.ecs.c.health.get(hostId(g))?.hp ?? 0) <= 0) return;
   if (burnsFor(l.oil) - l.left >= LANTERN_WORK.learn) learnLanternOil(g, l.oil);
   if (def.mend) mend(g, def.mend, dt);
   if (def.sear && g.frame % def.sear.every === 0) sear(g, def.sear);

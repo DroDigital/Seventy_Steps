@@ -60,18 +60,21 @@ export function inLight(g: Game, id: Entity): boolean {
   return !fogBetween(g, flame, p) && hasLineOfSight(g.world, flame, { x: p.x, y: p.y + Math.min(body?.aimHeight ?? 1, 1.6), z: p.z });
 }
 
+/** What the oil from under Kingsport does for `other`, who stands in its light: for the investigator, a companion and allies, and not for the foes their allies look for. */
+function hushOver(g: Game, other: Entity): LanternOilDef['hush'] {
+  const hush = burning(g)?.hush;
+  const { combatant } = g.ecs.c;
+  return hush && combatant.get(other)?.faction === combatant.get(hostId(g))?.faction && inLight(g, other) ? hush : undefined;
+}
+
 /** What share of its sight a foe has of `other` now: less while the lantern is out, and less yet of one in the light of the oil from under Kingsport. */
 export function seenShare(g: Game, other: Entity): number {
   if (!lanternLit(g)) return other === hostId(g) ? LANTERN_WORK.hooded : 1;
-  const hush = burning(g)?.hush;
-  return hush && inLight(g, other) ? hush.sight : 1;
+  return hushOver(g, other)?.sight ?? 1;
 }
 
 /** ...and the share of the pace at which it grows sure of them. */
-export function sureShare(g: Game, other: Entity): number {
-  const hush = burning(g)?.hush;
-  return hush && inLight(g, other) ? hush.sure : 1;
-}
+export const sureShare = (g: Game, other: Entity): number => hushOver(g, other)?.sure ?? 1;
 
 /** Whether this step of a foe's wait between blows does not count: it stands in the light of the oil of Dothur, and stares. */
 export function stupefied(g: Game, id: Entity): boolean {

@@ -316,7 +316,20 @@ const SCENE = {
     const lab = window.__lab;
     const { g, me } = lab;
     if (a === 'none') { for (const e of lab.foes) if (g.ecs.c.transform.has(e)) g.ecs.despawn(e); lab.foes = []; return; }
-    if (a === 'off') { for (const e of [...g.ecs.c.brain.keys()]) g.ecs.despawn(e); lab.foes = []; await lab.step(4); return; }
+    if (a === 'off') {
+      lab.foes = [];
+      for (let quiet = 0; quiet < 3;) { // (systems/population.ts brings back what lives here unless it was killed, and lets in more as the house empties)
+        const there = [...g.ecs.c.brain.keys()];
+        for (const e of there) {
+          const home = g.ecs.c.origin.get(e);
+          if (home) g.overworld.killed.add(home);
+          g.ecs.despawn(e);
+        }
+        quiet = there.length ? 0 : quiet + 1;
+        await lab.step(20);
+      }
+      return;
+    }
     const [id, ahead, aside = '0'] = a.split(',');
     const { spawnCreature } = await import('/src/systems/creatures.ts');
     g.player.peace = null; // (the peace he arrives in is over: until then no light of his does anything to anyone, systems/peace.ts)

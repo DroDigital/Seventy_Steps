@@ -4,9 +4,12 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
+import { STANCE } from '../src/data/bossStance';
 import { LANTERN_OILS, LANTERN_WORK, type LanternOilDef, type LanternOilId } from '../src/data/lanternOils';
 import { FLAME_WEAK } from '../src/data/salts';
-import { REALITY, SIM } from '../src/data/tuning';
+import { PLAYER_MOVES } from '../src/data/moves';
+import { COMBAT, REALITY, SIM } from '../src/data/tuning';
+import { startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
 import { defOf, spawnCreature } from '../src/systems/creatures';
@@ -134,6 +137,21 @@ describe('petrol: foes in the light burn a little', () => {
     expect(burns('keziah_mason')).toBe(8 / LANTERN_WORK.horror);
   });
 
+  it('holds back no horror’s stance, nor a foe’s balance: both are whole again as soon as without it', () => {
+    for (const [id, off] of [['keziah_mason', STANCE.mend], ['ghoul', COMBAT.poiseReset]] as const) {
+      const whole = [null, 'petrol' as const].map((oil) => {
+        const g = bench(oil);
+        const e = stand(g, id, 0, 3);
+        const poise = g.ecs.c.poise.get(e)!;
+        [poise.value, poise.calm] = [poise.max / 2, 0];
+        let n = 0;
+        while (poise.value < poise.max && n < 1000) (steps(g, 1), n++);
+        return n;
+      });
+      expect(whole, id).toEqual([off, off]);
+    }
+  });
+
   it('one that had not noticed the investigator has now', () => {
     const g = bench('petrol');
     const e = spawnCreature(g, 'ghoul', { x: 0, z: 5, yaw: 0 })!; // its back to them
@@ -178,6 +196,31 @@ describe('river oil: eyes that miss', () => {
     expect(seenShare(g, g.player.id)).toBe(OILS.river.hush.sight);
     expect(sureShare(g, g.player.id)).toBe(OILS.river.hush.sure);
     expect(sureShare(bench(null), g.player.id)).toBe(1);
+  });
+
+  it('hides nobody but him and his: an ally sees the foe that stands in it as far as ever', () => {
+    const g = bench('river');
+    const ally = spawnCreature(g, 'pickman', { x: 1.5, z: 0, yaw: 0 })!;
+    const foe = stand(g, 'ghoul', 0, 3);
+    expect([inLight(g, ally), inLight(g, foe)]).toEqual([true, true]);
+    expect([seenShare(g, ally), sureShare(g, ally)]).toEqual([OILS.river.hush.sight, OILS.river.hush.sure]);
+    expect([seenShare(g, foe), sureShare(g, foe)]).toEqual([1, 1]);
+  });
+});
+
+describe('the lantern of a dead man', () => {
+  it('burns nobody, wins him nothing, and keeps its oil', () => {
+    const g = bench('petrol');
+    const e = stand(g, 'ghoul', 0, 3);
+    g.ecs.c.health.get(e)!.hp = 1;
+    g.ecs.c.health.get(g.player.id)!.hp = 0;
+    startMove(g.ecs.c.actor.get(g.player.id)!, 'death');
+    const { left } = g.player.lantern, { echoes } = g.player;
+    const frames = PLAYER_MOVES.death.frames - 2;
+    expect(frames).toBeGreaterThan(OILS.petrol.sear.every * 2);
+    steps(g, frames);
+    expect(g.ecs.c.actor.get(g.player.id)!.move).toBe('death');
+    expect([hp(g, e), g.player.echoes, g.player.lantern.oil, g.player.lantern.left]).toEqual([1, echoes, 'petrol', left]);
   });
 });
 

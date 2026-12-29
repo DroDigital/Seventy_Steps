@@ -21,7 +21,7 @@ export const FR_OILS: Readonly<Record<OilsKey, string>> = {
   'lantern.sanctuary.note': 'Brûle haut et droit dans la lanterne. Ce qui craint la lumière s’en tient à l’écart et attend à sa lisière qu’elle s’éteigne. En elle, votre esprit ne perd que la moitié de ce qu’il perdrait. {oil} choisit l’huile, {pour} la verse.',
   'lantern.sanctuary.found': 'HUILE DE SANCTUAIRE · CE QUI CRAINT LA LUMIÈRE S’EN TIENT À L’ÉCART',
   'lantern.river': 'Huile de la rivière',
-  'lantern.river.note': 'Puisée à la rivière qui coule sous Kingsport. Brûle froid et vert dans la lanterne, et ne projette aucune ombre. À sa lumière, les ennemis vous voient d’à peine plus de moitié moins loin et tardent à être sûrs de vous. {oil} choisit l’huile, {pour} la verse.',
+  'lantern.river.note': 'Puisée à la rivière qui coule sous Kingsport. Brûle froid et vert dans la lanterne, et ne projette aucune ombre. À sa lumière, les ennemis ne vous voient que d’un peu plus de la moitié de la distance habituelle et tardent à être sûrs de vous. {oil} choisit l’huile, {pour} la verse.',
   'lantern.river.found': 'HUILE DE LA RIVIÈRE · SA LUMIÈRE FROIDE VOUS CACHE',
   'lantern.ghazi': 'Huile d’Ibn Ghazi',
   'lantern.ghazi.note': 'Brûle violet dans la lanterne et remplit l’air d’une poussière brillante. L’invisible se montre à sa lumière, ce qui guette est débusqué, et vos coups frappent plus fort tout ce qui s’y tient. {oil} choisit l’huile, {pour} la verse.',

@@ -87,6 +87,7 @@ export function fitPour(f: Figure): void {
     uFlameAt: { value: new THREE.Vector3() }, uOilColour: { value: new THREE.Vector3() },
   };
   const material = new THREE.ShaderMaterial({ uniforms: { ...w, ...own, uFire: now.uFire, uMark: now.uMark }, vertexShader: LANTERN_POUR_VERT, fragmentShader: LANTERN_POUR_FRAG, side: THREE.DoubleSide });
+  f.lamp.adopt(material);
   const mesh = new THREE.Mesh(thread(), material);
   mesh.name = 'lantern-pour';
   mesh.userData.lantern = true;
