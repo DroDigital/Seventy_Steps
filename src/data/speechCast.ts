@@ -74,6 +74,10 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:iwanicki': v(['s6HtTmSmC0ZMloGVx3sz', 'Father Iwanicki (the church with no roof)']), // a Polish priest of fifty, warm, tired and bookish
   'npc:barnabas': v(['a0Wj9URvpxLGYPyM4Krk', 'Barnabas Marsh (the refinery at Innsmouth)']), // an old gentleman of seventy-six, vain, amused and kind; his lips no longer meet, and he says no m, b or p
   'npc:mrs_marsh': v(['tI31K2efl8n9mLaex3fi', 'Emmeline Marsh (Rowley Branch Station)']), // his wife, of seventy-two, from Ipswich: small, dry and brisk
+  'npc:lavinia': v(['N1ZngOBoEykM1d5HyRpQ', 'Lavinia Whateley (the ridge of the whippoorwills)']), // a woman of fifty from the hills behind Dunwich: high, light, soft and eager
+  'npc:noyes': v(['BuTo7qFwXSraF3DJPz1T', 'Mr. Noyes (the Akeley farm)']), // a Boston gentleman of forty-two, warm and beautifully spoken
+  'npc:old_whateley': v(['DfBiXNceLO2fWPUEqBXX', 'Old Wizard Whateley (Dunwich)']), // her father, of eighty: high, dry and cracked, sly, and very much amused
+  'npc:jan_martense': v(['U3HeDhhWc0n8I7pLWsTb', 'Jan Martense (Tempest Mountain)']), // a Dutch farmer's son of twenty-eight, home from the war in 1762: light, level and stiff
   'npc:pth_thya': v(['T95pCGfmdcKwaHPKSSkt', 'Pth\'thya-l\'yi (Zadok\'s old slip)']), // a great lady of the sea, eighty thousand years old: a deep, dark contralto, clear and gracious
   // those shut in behind the lit doors (2026-12-28, the author's word: "create custom voices for the new questgiver voices"): twenty-one, each designed
   // for its speaker from the tale's words, and heard through a door

@@ -200,7 +200,7 @@ Read before, and opened again: one sentence of it is another. The third time it 
 |---|---|---|---|
 | Frank's Letter Home, I | Last night I walked past at midnight and saw him standing at the window, looking out at the quad as if he was waiting for somebody. | *Last night I walked past at midnight and saw him through the window, sitting beside a bench with somebody asleep on it.* | The reading room, where Armitage does sit beside a bench, and somebody is asleep on it. It is false of the letter and true of the night. |
 | Officer Riley's Report, II | Found the upper floor empty. | *Found one person on the upper floor, asleep.* | The room with the wrong corner. A policeman would put it so. |
-| Akeley's Last Letter, II | there are more tracks than ever, all of them pointing toward my house. | *there are more tracks than ever, all of them pointing toward yours.* | The last word of it. He writes to Mr. Wilmarth, and it is not Mr. Wilmarth who is reading. |
+| Akeley's Last Letter, II | there are more tracks than ever, all of them pointing toward my house. | *there are more tracks than ever, all of them pointing toward your house.* | The last word of it. He writes to Mr. Wilmarth, and it is not Mr. Wilmarth who is reading. |
 | Cylinder Labels, III | The last label has been left blank, and a mark in the same metal beside it says, in English, that it is not to be opened until it asks. | *The last label has my name on it, and a mark in the same metal beside it says, in English, that it is not to be opened until it asks.* | Whose name it is. The label next to it says that it is not to be opened until it asks. |
 
 ### Three lines in the notebook
@@ -285,4 +285,4 @@ Left out, because it would not have been so, or was somebody else's: anything ab
 ## 8. For whoever translates
 
 The voice addresses him as people do and not as the interface does: German *Sie* (at II also *man*), French *vous* (*on*), Spanish *usted* (*uno*), and never *ihr* or *tú*: that is a tell of its own, since what he writes for himself in the notebook is said the other way. At IV *wir*, *nous* (not *on*), *nosotros*. No turn of phrase that is livelier than the English. Where a language must show whether he is a man or a woman, say it another way. *I said that it would rain* has to answer *It looks like rain* so that nobody can miss it, and *You have not been tired for some time* the first line of all. The verse from "Polaris" should scan and rhyme.
-The lines are story text (`tests/storyText.ts`, `src/data/lang/story/outside/`), and are not translated yet.
+The lines are story text (`tests/storyText.ts`, `src/data/lang/story/outside/`), and stand in German, French and Spanish.

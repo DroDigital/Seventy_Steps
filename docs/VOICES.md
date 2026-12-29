@@ -1,10 +1,10 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 609 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 79 minutes, 78.9 MB. 163 are
+`public/voice`: 783 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 94 minutes, 93.1 MB. 163 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
 `npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
-demo only; 139 are those of the first six who wait at the places (`data/placePeople/`, 2026-12-28; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
+demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
 this: no horror spoke before): a line as it arrives and a last as it falls; 14 are the narrator's (`narrator:intro`: the opening's five cards, and the nine lines
 he speaks over the three endings, round 55). The Dunwich Horror (unseen)
 says only a last, shown as a notice. The Voice in the Tomb has no phase script: its arrival line is a
@@ -139,6 +139,10 @@ the game's, applied at playback, so a recast does not need them again.
 | `npc:barnabas` | Barnabas Marsh (designed, 28 December 2026) | `a0Wj9URvpxLGYPyM4Krk` | — |
 | `npc:mrs_marsh` | Emmeline Marsh (designed, 28 December 2026) | `tI31K2efl8n9mLaex3fi` | — |
 | `npc:pth_thya` | Pth'thya-l'yi (designed, 28 December 2026) | `T95pCGfmdcKwaHPKSSkt` | — |
+| `npc:lavinia` | Lavinia Whateley (designed, 28 December 2026) | `N1ZngOBoEykM1d5HyRpQ` | — |
+| `npc:old_whateley` | Old Wizard Whateley (designed, 28 December 2026) | `DfBiXNceLO2fWPUEqBXX` | — |
+| `npc:noyes` | Mr. Noyes (designed, 28 December 2026) | `BuTo7qFwXSraF3DJPz1T` | — |
+| `npc:jan_martense` | Jan Martense (designed, 28 December 2026) | `U3HeDhhWc0n8I7pLWsTb` | — |
 | `boss:wilbur_whateley` | Harry - Fierce Warrior (premade) | `SOYHLrjzK2X1ezoPC6cr` | rate: 0.96 |
 | `boss:dunwich_horror` | Harry - Fierce Warrior (premade) | `SOYHLrjzK2X1ezoPC6cr` | rate: 0.72, echo: 0.5 |
 | `boss:keziah_mason` | Keziah Mason (designed) | `BbF0R6lcyCsZVwnjHzwi` | — |
@@ -245,6 +249,10 @@ one comes near, is not recorded. `tools/voices/people.json` holds each design, w
 | Barnabas Marsh | an old gentleman of seventy-six, the head of a counting-house: a light, cultivated baritone, vain, amused and kind, a little water low in the throat | 1852 | 2 |
 | Emmeline Marsh | his wife, of seventy-two, from Ipswich: light, dry and clear, brisk, a tenderness she would rather one did not notice | 1877 | 3 |
 | Pth'thya-l'yi | a great lady of the sea, eighty thousand years old, with a Yankee sea-captain's English: a deep, dark contralto, grand, amused, never in a hurry | 1846 | 2 |
+| Lavinia Whateley | a woman of fifty from the hills behind Dunwich: high, light and soft, eager, and shy of having said too much | 1928 | 1 |
+| Old Wizard Whateley | her father, of eighty: dry, high and cracked, a wheeze under it, sly and very much amused by himself | 1924 | 3 |
+| Mr. Noyes | a Boston gentleman of forty-two: a warm baritone with beautiful diction, the pleasantest person one has met in weeks | 1930 | 2 |
+| Jan Martense | a Dutch farmer's son of twenty-eight, home from the war in 1762: a light, level baritone, stiff, courteous, on guard | 1762 | 2 |
 
 They are recorded as the people behind the lit doors are: through the design call itself (`eleven_ttv_v4`), four to ten lines of one person to a take, an empty line between two,
 the take cut at the quiet. The text a voice is designed on is the person's own first lines, so the preview that is chosen is already a take of theirs. **To give one of them a
@@ -259,6 +267,11 @@ written into the mp3's own frames (steps of 1.5 dB), so that nothing is coded tw
   in two calmer ones a recogniser of sounds heard "What's led?" and "What's laid?".
 - **Eliza Tillinghast** speaks English as it was before there was an America: of her three previews one was a modern American, and was left. Years are written out in the request
   (*seventeen sixty-three*). Ward and Weeden are Americans, and had to stay so. **Ezra Weeden** was chosen for being nobody else: his other two previews were too near to Ammi Pierce and Zadok.
+- **Barnabas Marsh** says no *m*, no *b* and no *p*, for his lips no longer meet: his lines are written so, and a new one must be. Nothing in his description says it, or the voice would lisp.
+- **Pth'thya-l'yi** says her name as "Pith-thee-ya lee". Her voice is strange by its depth alone: every word is finished, and nothing in it growls.
+- **Old Whateley** is asked for with *aout* as `/ˈæʊt/`: as it is spelled he said "about". *Drat ye* is `/ˈdræt ˈjiː/`, *arter* `/ˈɑːftə/`, *Whateley* "Whaitly", *Yog-Sothoth* in IPA. **Lavinia's** *yourn*
+  is `/jɔːɹn/`: as it is spelled it was heard as "urine". Her other spellings stand as they are written.
+- **Jan Martense** says his own name as a Dutchman does, "Yahn Mar-ten-seh", with a rolled r; Arthur Munroe, who is none, says "Mar-tens". Both are left so.
 - **Whoever comes to a place next is done in the same way**, and gets a row in the table above, an entry in `people.json`, one in the cast, and leaves `UNHEARD` (`data/asks/unheard.ts`).
 
 ## Making the recordings, and making them again
@@ -284,6 +297,16 @@ A designed voice is made with `creative_design_voice` (a description and a line 
 refused one description once (Brown Jenkin's, which said a man trapped in a rat; it passed said plainly as a creature).
 
 ## What was checked, and what was not
+
+**29 December 2026 (the other seven who wait at the places: Barnabas Marsh 27, his wife 19, Pth'thya-l'yi 23, Lavinia 31, Old Whateley 27, Noyes 22, Jan Martense 25): 174 recordings, 15 minutes, 14.2 MB,** in 25
+takes, one design each, chosen and read back as the first six were (next paragraph). Every word is there. What the recogniser wrote otherwise is the hill people's spelling ("sit down" for *set daown*), names and numbers.
+**Fifteen lines were asked for again.** Three of Lavinia's: one word heard as another, and two so hushed that they were hardly like her. Eight of her father's: *aout* had come out as "about" in three, *arter*, *twicet*
+and *drat ye* were not clear, and "Milk." was high for him; two of those eight (*twicet*, "Milk.") stay as they were first said, being better so. His take was also cut again by hand between two lines, where the recogniser had missed "How'd he make aout?". Of four short lines of Jan
+Martense's made again two were kept. A recogniser of sounds that knows no words went through all twenty-seven of Barnabas Marsh's lines for an *m*, a *b* or a *p*, and heard none. By the speaker network a line is like its own
+person's others by 0.74 to 0.80 on the average; the least alike are words of a second or less, or hushed: Old Whateley's "Milk." (0.27), Noyes's "Not now." (0.38, the one time he is sharp), Jan Martense's "That is so." (0.45). The nearest
+other person is like them by 0.23 (Pth'thya-l'yi) to 0.49 (Old Whateley, to Ammi Pierce: two old farmers of one country). By the judge of accents Noyes stands above 95 in a hundred true Americans, Barnabas Marsh above 72, his wife 57, Old
+Whateley 56, and Jan Martense 29, who has something of Dutch, Pth'thya-l'yi 29, who is no American, and Lavinia 22, who was chosen for being the lightest and cleanest of her three and not for it. Twelve lines
+that stood too soft were brought up. One take of Pth'thya-l'yi's (nine lines) had a rumble between 30 and 50 Hz under it: it was taken out under 60 Hz, well below her voice, before the take was cut. **Nobody has listened to them:** whether Barnabas's water is charming or a cold, whether Pth'thya-l'yi is grand, whether Lavinia is fifty and not a girl, and whether her father is funny, is the author's to say.
 
 **28 December 2026 (the first six who wait at the places: Clapham-Lee 22, Alice 26, Iwanicki 24, Ward 30, Eliza 29, Weeden 8): 139 recordings, 13 minutes, 12.6 MB,** in 25 takes. Each voice was
 kept from three previews of one design, by what can be measured: a judge of accents, pitch and roughness, the words read back, and how unlike it is to everybody who speaks already. Each line was

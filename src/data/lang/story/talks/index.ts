@@ -20,6 +20,10 @@ import { GILMAN_TALK } from './gilman';
 import { KURANES_TALK } from './kuranes';
 import { MORGAN_TALK } from './morgan';
 import { PEASLEE_TALK } from './peaslee';
+import { TALL_MAN_TALK } from './tall_man';
+import { TALL_MAN_CORNER_TALK } from './tall_man_corner';
+import { TALL_MAN_COURT_TALK } from './tall_man_court';
+import { TALL_MAN_HERE_TALK } from './tall_man_here';
 import { WAYS_BACK_TALK } from './waysBack';
 import { WILLETT_TALK } from './willett';
 import { WILMARTH_TALK } from './wilmarth';
@@ -42,7 +46,11 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   kuranes: KURANES_TALK,
   morgan: MORGAN_TALK,
   peaslee: PEASLEE_TALK,
-  ways_back: WAYS_BACK_TALK, // (nobody's own: data/asks/waysBack.ts)
+  tall_man: TALL_MAN_TALK,
+  tall_man_corner: TALL_MAN_CORNER_TALK,
+  tall_man_court: TALL_MAN_COURT_TALK,
+  tall_man_here: TALL_MAN_HERE_TALK,
+  ways_back: WAYS_BACK_TALK,
   willett: WILLETT_TALK,
   wilmarth: WILMARTH_TALK,
   zadok: ZADOK_TALK,

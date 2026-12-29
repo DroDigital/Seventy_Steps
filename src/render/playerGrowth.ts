@@ -38,13 +38,13 @@ export interface GrownLimb {
   against: readonly BodyName[];
 }
 
-type BodyName = 'thighR' | 'thighL' | 'shinR' | 'shinL' | 'back' | 'shoulders' | 'armL' | 'foreL' | 'handL' | 'lantern';
+type BodyName = 'thighR' | 'thighL' | 'shinR' | 'shinL' | 'back' | 'shoulders' | 'brim' | 'armL' | 'foreL' | 'handL' | 'lantern';
 
 /** The three of the trial, in the order they come. */
 export const GROWN: readonly GrownLimb[] = [
   {
     opening: 'cuffL',
-    cut: { chain: 2, from: 0.42, long: 0.76, girth: [1.9, 0.9] },
+    cut: { chain: 2, from: 0.35, long: 0.86, girth: [1.9, 1] },
     nature: { hidden: 3, fall: 0.45, curl: 4.2, late: 2, sway: 0.4, wave: 0.4, pace: 0.23, wag: 0.36, firm: 125, phase: 0.13 },
     neck: [0.6, 0.66, 3],
     against: ['thighL', 'shinL', 'handL', 'lantern'],
@@ -53,7 +53,7 @@ export const GROWN: readonly GrownLimb[] = [
     opening: 'hemL',
     cut: { chain: 5, from: 0.2, long: 1.2, girth: [1.6, 0.85] },
     nature: { hidden: 3, fall: 0.4, curl: 4, late: 1.5, sway: 0.35, wave: 0.36, pace: 0.15, wag: 0.42, firm: 84, phase: 0.57 },
-    neck: [0.4, 0.8, 2],
+    neck: [0.2, 0.75, 2],
     against: ['shinL', 'shinR'],
   },
   {
@@ -61,7 +61,7 @@ export const GROWN: readonly GrownLimb[] = [
     cut: { chain: 7, from: 0.25, long: 1.15, girth: [1.55, 0.75] },
     nature: { hidden: 2, fall: 0.5, curl: 4.2, late: 2.2, sway: 0.45, wave: 0.4, pace: 0.19, wag: 0.4, firm: 108, phase: 0.81 },
     neck: [0.4, 0.45, 4],
-    against: ['back', 'shoulders', 'armL', 'foreL', 'lantern'],
+    against: ['back', 'shoulders', 'brim', 'armL', 'foreL', 'lantern'],
   },
 ];
 
@@ -97,6 +97,7 @@ const BODIES: Readonly<Record<BodyName, (f: Figure, out: Float32Array, o: number
   shinL: (f, out, o) => bone(f.kneeL, f.footL, 0.07, 0.06, out, o),
   back: (f, out, o) => span(f.torso, [0.02, 0.0, 0.0], f.chest ?? f.torso, [0.03, 0.12, 0.0], 0.125, 0.125, out, o),
   shoulders: (f, out, o) => span(f.chest ?? f.torso, [-0.12, 0.15, -0.02], f.chest ?? f.torso, [0.15, 0.17, -0.015], 0.1, 0.075, out, o),
+  brim: (f, out, o) => span(f.head, [-0.09, 0.2, 0.05], f.head, [0.07, 0.2, 0.05], 0.125, 0.125, out, o), // his hat's, as measured: it stands 0.22 above the joint of his head and 0.2 out from it
   armL: (f, out, o) => bone(f.armL, f.elbowL, 0.075, 0.06, out, o),
   foreL: (f, out, o) => bone(f.elbowL, f.handL, 0.06, 0.055, out, o),
   handL: (f, out, o) => span(f.handL, [0, 0, 0], f.handL, [0, -0.13, 0.01], 0.035, 0.045, out, o),
@@ -130,6 +131,7 @@ interface Living {
   state: LimbState;
   frame: LimbFrame;
   sewn?: Stitch[]; // for one that hangs in the coat: where its hidden joints are on the cloth
+  over?: Cloth; // ...and the cloth it lies behind
   back: Float32Array; // which side of it is its back, where it begins: carried down it without a twist
 }
 
@@ -146,14 +148,14 @@ function sleeveOf(f: Figure, out: THREE.Matrix4): THREE.Matrix4 {
 /** Where the cuff stands open: before the wrist, where the sleeve is a hand's breadth wider than the arm in it. In the sleeve's frame, metres. */
 const CUFF = { deep: [0, -0.13, 0.042], mouth: [0, -0.272, 0.06], out: [0.12, -0.93, 0.35] } as const;
 /** Below his left ear, where the collar stands four centimetres off the neck, and over its edge. In the frame of his ribs. */
-const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.66, 0.72, -0.25] } as const;
-/** Where round his left skirt it hangs (radians from behind him to his left), how far in from the cloth its side is, and how far above the edge its last hidden joint. Metres. */
-export const HEM = { angle: 0.55, off: 0.012, short: 0.02 } as const;
+const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.78, 0.56, -0.27] } as const;
+/** Where round his left skirt it hangs (radians from behind him to his left), how far in from the cloth its side is in the opening and further up, and how far above the edge its last hidden joint. Metres. */
+export const HEM = { angle: 0.55, off: 0.012, deep: 0.03, short: 0.02 } as const;
 /** The middle of his skirts, front to back, as he stands in the bind. */
 const HIPS = 0.025;
 
-/** A place behind a point of his coat, kept as that point is: by each bone that carries it, where it is in that bone's own frame. `on`: the point of the cloth itself. */
-export interface Stitch { bones: { of: THREE.Object3D; share: number; at: THREE.Vector3; on: THREE.Vector3 }[] }
+/** A place behind a point of his coat, kept as that point is: `bind`, in the bind; and by each bone that carries it, where it is in that bone's own frame. `on`: the point of the cloth itself. */
+export interface Stitch { bind: THREE.Vector3; bones: { of: THREE.Object3D; share: number; at: THREE.Vector3; on: THREE.Vector3 }[] }
 
 /**
  * Places down the inside of his left skirt, `up` metres above its edge and `deep` behind the cloth: each hangs on the bones of the point of the
@@ -189,7 +191,7 @@ export function sewn(skin: FigureSkin, angle: number, up: readonly number[], dee
       const bone = index.getComponent(best, k);
       bones.push({ of: skin.bones[bone], share, at: at.clone().applyMatrix4(skin.inverseBind[bone]), on: on.clone().applyMatrix4(skin.inverseBind[bone]) });
     }
-    return { bones };
+    return { bind: at, bones };
   });
 }
 
@@ -200,15 +202,103 @@ export function carried(stitch: Stitch, into: THREE.Vector3, cloth = false): THR
   return into;
 }
 
+/** Points of his coat, each as it stands in the bind, with the bones that carry it. */
+export interface Cloth { bones: readonly { of: THREE.Object3D; bind: THREE.Matrix4 }[]; carry: Float32Array; count: number; at: Float32Array; index: Uint8Array; share: Float32Array }
+
+/** How near to the hidden flesh a point of the cloth must stand in the bind to be asked for, and how far apart those asked for are, metres. */
+const OVER = { near: 0.07, apart: 0.011 } as const;
+
+/** The points of his left skirt that lie over the hidden length of a limb: both faces of it, thinned out evenly. `path`: where `sewn` puts that length in the bind. */
+export function clothOver(skin: FigureSkin, path: readonly THREE.Vector3[]): Cloth {
+  const g = skin.mesh.geometry;
+  const [pos, index, weight] = ['position', 'aSkinIndex', 'aSkinWeight'].map((key) => g.attributes[key] as THREE.BufferAttribute);
+  const at: number[] = [];
+  const carriers: number[] = [];
+  const own: number[] = [];
+  const share: number[] = [];
+  const line = new THREE.Line3();
+  for (let v = 0; v < pos.count; v++) {
+    if (!skin.names[index.getX(v)].startsWith('coatL')) continue;
+    a.fromBufferAttribute(pos, v);
+    let near = Infinity;
+    for (let i = 1; i < path.length; i++) near = Math.min(near, line.set(path[i - 1], path[i]).closestPointToPoint(a, true, b).distanceTo(a));
+    if (near > OVER.near) continue;
+    let close = false;
+    for (let k = 0; k < at.length && !close; k += 3) close = Math.hypot(at[k] - a.x, at[k + 1] - a.y, at[k + 2] - a.z) < OVER.apart;
+    if (close) continue;
+    at.push(a.x, a.y, a.z);
+    for (let k = 0; k < 4; k++) {
+      const [bone, w] = [index.getComponent(v, k), weight.getComponent(v, k)];
+      if (w && !carriers.includes(bone)) carriers.push(bone);
+      own.push(w ? carriers.indexOf(bone) : 0);
+      share.push(w);
+    }
+  }
+  return { bones: carriers.map((bone) => ({ of: skin.bones[bone], bind: skin.inverseBind[bone] })), carry: new Float32Array(carriers.length * 16), count: at.length / 3, at: new Float32Array(at), index: new Uint8Array(own), share: new Float32Array(share) };
+}
+
+/** The flesh is not round, and its thickness is told as the mean of it: how much thicker it is at the most; how softly the cloth about it is asked for, and how far the edge may move it, metres. */
+const KEPT = { thick: 1.3, soft: 0.03, mouth: 0.012 } as const;
+const [inward, shove] = [new Float32Array(16 * 3), new Float32Array(16)];
+
+/**
+ * Keeps the hidden length of a limb behind the cloth that is over it. Its joints are a hand's breadth apart and each goes with the cloth before
+ * it, but the skirt folds between them, and there the flesh stood out through the flat of it in every second stride. So each point of the
+ * cloth over it that comes nearer than the flesh is thick pushes that length inward, toward his legs.
+ */
+function keepBehind(l: Living): void {
+  const { path } = l.frame;
+  const { hidden } = l.of.nature;
+  const cloth = l.over!;
+  const { carry } = cloth;
+  cloth.bones.forEach(({ of, bind }, i) => m.multiplyMatrices(of.matrixWorld, bind).toArray(carry, i * 16));
+  for (let i = 0; i <= hidden; i++) {
+    carried(l.sewn![i], a, true);
+    b.fromArray(path, i * 3).sub(a).normalize().toArray(inward, i * 3);
+    shove[i] = 0;
+  }
+  for (let v = 0; v < cloth.count; v++) {
+    const [px, py, pz] = [cloth.at[v * 3], cloth.at[v * 3 + 1], cloth.at[v * 3 + 2]];
+    let [x, y, z] = [0, 0, 0];
+    for (let k = v * 4; k < v * 4 + 4; k++) {
+      const w = cloth.share[k];
+      if (!w) continue;
+      const e = cloth.index[k] * 16;
+      x += w * (carry[e] * px + carry[e + 4] * py + carry[e + 8] * pz + carry[e + 12]);
+      y += w * (carry[e + 1] * px + carry[e + 5] * py + carry[e + 9] * pz + carry[e + 13]);
+      z += w * (carry[e + 2] * px + carry[e + 6] * py + carry[e + 10] * pz + carry[e + 14]);
+    }
+    for (let i = 0; i < hidden; i++) {
+      const [o, n] = [i * 3, i * 3 + 3];
+      const [dx, dy, dz] = [path[n] - path[o], path[n + 1] - path[o + 1], path[n + 2] - path[o + 2]];
+      const t = ((x - path[o]) * dx + (y - path[o + 1]) * dy + (z - path[o + 2]) * dz) / (dx * dx + dy * dy + dz * dz);
+      if (t < (i ? 0 : -0.3) || t > 1) continue;
+      const [vx, vy, vz] = [x - path[o] - dx * t, y - path[o + 1] - dy * t, z - path[o + 2] - dz * t];
+      const [ix, iy, iz] = [inward[o] + (inward[n] - inward[o]) * t, inward[o + 1] + (inward[n + 1] - inward[o + 1]) * t, inward[o + 2] + (inward[n + 2] - inward[o + 2]) * t];
+      const outside = -(vx * ix + vy * iy + vz * iz); // how far the cloth is outside the middle of it
+      const beside = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - outside * outside));
+      const thick = KEPT.thick * (l.cut.radius[i] * neckAt(l.of, i) * (1 - t) + l.cut.radius[i + 1] * neckAt(l.of, i + 1) * t);
+      if (beside > thick + KEPT.soft) continue;
+      const need = (thick + HEM.off * 0.5 - outside) * Math.min(1, (thick + KEPT.soft - beside) / KEPT.soft);
+      if (need > shove[i]) shove[i] = need;
+      if (need > shove[i + 1]) shove[i + 1] = need;
+    }
+  }
+  for (let i = 0; i <= hidden; i++) {
+    const far = i === hidden ? Math.min(KEPT.mouth, shove[i]) : shove[i];
+    for (let k = 0; k < 3; k++) path[i * 3 + k] += inward[i * 3 + k] * far;
+  }
+}
+
 const OPENINGS: Readonly<Record<Opening, (f: Figure, l: Living) => boolean>> = {
   cuffL(f, l) {
     sleeveOf(f, m);
     straight(l, m, CUFF.deep, CUFF.mouth, CUFF.out);
     m.extractBasis(a, b, c);
     a.toArray(l.back);
-    // it hangs from his hand and away from the lantern, and turns its end outward
-    out(f, 0.35, -1, 0.05 - 0.6 * l.frame.haste, l.frame.hang);
-    out(f, 0.9, 0.35, 0.25, l.frame.toward);
+    // it hangs from his hand out past the lantern, where the camera behind his right shoulder sees it, and turns its end up there
+    out(f, 0.85, -0.9, -0.25 - 0.5 * l.frame.haste, l.frame.hang);
+    out(f, 0.75, 0.6, -0.3, l.frame.toward);
     return true;
   },
   collarL(f, l) {
@@ -225,8 +315,10 @@ const OPENINGS: Readonly<Record<Opening, (f: Figure, l: Living) => boolean>> = {
     f.skin!.grip?.(); // (the coat's bones are laid from its nodes only as he is drawn, and that comes after this)
     const { path } = l.frame;
     const { hidden } = l.of.nature;
-    l.sewn ??= sewn(f.skin!, HEM.angle, Array.from({ length: hidden + 1 }, (_, i) => HEM.short + (hidden - i) * l.cut.step), l.cut.radius.map((r, i) => HEM.off + r * neckAt(l.of, i)));
+    l.sewn ??= sewn(f.skin!, HEM.angle, Array.from({ length: hidden + 1 }, (_, i) => HEM.short + (hidden - i) * l.cut.step), l.cut.radius.map((r, i) => (i < hidden ? HEM.deep : HEM.off) + r * neckAt(l.of, i)));
+    l.over ??= clothOver(f.skin!, l.sewn.map((stitch) => stitch.bind));
     l.sewn.forEach((stitch, i) => carried(stitch, a).toArray(path, i * 3));
+    keepBehind(l);
     carried(l.sewn[hidden], a, true).sub(b.fromArray(path, hidden * 3)).toArray(l.back);
     out(f, 0.42, -0.8, -0.4 - 0.6 * l.frame.haste, l.frame.hang);
     // (as the skirt lies there, but not wholly: a skirt is thrown about by his knees, and what hangs in it is heavier than it is)

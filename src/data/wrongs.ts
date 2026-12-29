@@ -48,7 +48,7 @@ export const WRONG_PAGES: readonly WrongPage[] = __DEMO__ ? [] : [
   {
     id: 'akeleys_letter', from: 2, paper: "Akeley's Last Letter",
     is: 'there are more tracks than ever, all of them pointing toward my house.',
-    seems: 'there are more tracks than ever, all of them pointing toward yours.',
+    seems: 'there are more tracks than ever, all of them pointing toward your house.',
   },
   {
     id: 'the_labels', from: 3, paper: 'Cylinder Labels',

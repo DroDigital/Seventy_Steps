@@ -73,5 +73,34 @@
   "seed": 1846,
   "preview": 2,
   "spelled": "Pth'thya-l'yi as Pith-thee-ya lee"
+ },
+ "lavinia": {
+  "voice": "N1ZngOBoEykM1d5HyRpQ",
+  "model": "eleven_ttv_v4",
+  "description": "An American woman of fifty from the back hills of Massachusetts, with an old rural Yankee accent, in 1928. The voice is high, light and soft, like that of a girl who was never much talked to. She confides: hurries a little, stops as if she had said too much, and goes on more quietly. Eager, plain and gentle, never tearful, never eerie, not a child. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1928,
+  "preview": 1
+ },
+ "noyes": {
+  "voice": "BuTo7qFwXSraF3DJPz1T",
+  "model": "eleven_ttv_v4",
+  "description": "An educated American man of about forty-two from Boston, with an old Beacon Hill accent, light and natural. A warm baritone, smooth, unhurried and amused, with beautiful diction: he has read aloud in church, and knows how well he does it. Helpful, sociable, considerate. He never raises his voice and never sounds sinister, sly or false: he is the pleasantest person one has met in weeks. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1930,
+  "preview": 2
+ },
+ "old_whateley": {
+  "voice": "DfBiXNceLO2fWPUEqBXX",
+  "model": "eleven_ttv_v4",
+  "description": "An American man of eighty from the back hills of Massachusetts, thin and tough, with a thick old rural Yankee accent, in 1928. The voice is dry, high and cracked, with a wheeze under it: he breathes slowly, loudly and on purpose between the phrases. Sly, proud and hospitable, very much amused by himself, like a horse trader at a stove. Wicked, and never sinister about it. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1924,
+  "preview": 3,
+  "spelled": "Yog-Sothoth as /ˈjɒɡ ˈsɒθoʊθ/; Whateley as Whaitly"
+ },
+ "jan_martense": {
+  "voice": "U3HeDhhWc0n8I7pLWsTb",
+  "model": "eleven_ttv_v4",
+  "description": "An American man of about twenty-eight, a farmer's son and an old soldier, from the Dutch families of the Hudson valley, in 1762: careful, slightly formal English learned in the ranks, with a faint old Dutch colour in the consonants. A light, level baritone, dry, on guard. Stern and courteous, sparing of words, with a very dry humour he does not point out. When he is moved the voice gets quieter and stiffer. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1762,
+  "preview": 2
  }
 }

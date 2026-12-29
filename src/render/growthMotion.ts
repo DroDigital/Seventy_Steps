@@ -55,7 +55,7 @@ export interface LimbState {
 export const LIMB = {
   hz: 120, // substeps a second
   loose: 0.94, // each joint down it is drawn at this share of the one above it
-  ease: 1, // the share of the damping that would stop it swinging at all: it is muscle, and carried, not a rope that is flung
+  ease: 0.7, // the share of the damping that would stop it swinging at all: it is muscle, and carried, not a rope that is flung (at 0.4 a walk threw the one at his collar over his hat; at 1 it went along like a handle)
   air: [1.6, 0.6], // 1/s and 1/m: what the air it is carried through takes from it, so that a run trails it
   sag: 1.6, // m/s²: what of its own weight it does not carry
   jump: 1.3, // metres a joint may be from where it was: beyond this he was set down elsewhere

@@ -46,10 +46,12 @@ import { NINTH, TURNINGS } from '../src/data/turnings';
 import { KEEP } from '../src/data/demoContent';
 import { isPlaceFolk, PLACE_DEEDS, PLACE_PEOPLE, PLACE_QUESTS, PLACE_THINGS } from '../src/data/placePeople';
 import { shown, unmarked } from '../src/data/speech';
+import { HIS_THINGS, TALL_MAN_QUESTS } from '../src/data/questsTallMan';
 import { PASSAGES } from '../src/systems/veil';
 import { placesOf } from '../src/world/namedPlaces';
 import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
+import { HIS_ASKS, hisParts } from './storyTallMan';
 
 /** A domain's lines: the source's id -> the English of each line it shows. */
 export type StorySource = ReadonlyMap<string, readonly string[]>;
@@ -102,9 +104,9 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // the quests: a title, each stage's line in the journal, the line once done. A horror's discovery (`discover_<horror>`) is left out:
   // round 69 switched the discoveries off (systems/discovery.ts), so none begins and none is shown (docs/LOCALIZATION.md)
   quests: () =>
-    new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_') && !PLACE_QUESTS[id]).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done)])),
+    new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_') && !PLACE_QUESTS[id] && !(id in TALL_MAN_QUESTS)).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done)])),
   // the things the side quests send one to fetch: a name, and what is seen of it as it is taken up
-  errands: () => new Map(Object.entries(ERRANDS).filter(([id]) => !PLACE_THINGS[id]).map(([id, e]) => [id, lines(e.name, e.found)])),
+  errands: () => new Map(Object.entries(ERRANDS).filter(([id]) => !PLACE_THINGS[id] && !(id in HIS_THINGS)).map(([id, e]) => [id, lines(e.name, e.found)])),
   // the tomes, notes and letters: a name and its paragraphs, by name (the pages of the horrors' courts and the Outer Dark among them)
   documents: () => new Map(Object.entries(DOCUMENTS).map(([name, doc]) => [name, lines(name, ...doc.text)])),
   // the places, by realm: its name, its lesser places' names (world/namedPlaces.ts), and its Elder Signs', gates' and dungeons' names
@@ -188,7 +190,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // what can be asked of people and what they say to it (data/asks/), and every word of those who wait at the places (data/placePeople/), by person
   talks: () =>
     new Map([
-      ...Object.entries(ASKS).map(([id, a]) => [id, [...new Set(asksText(a))]] as [string, string[]]),
+      ...Object.entries({ ...ASKS, ...HIS_ASKS }).map(([id, a]) => [id, [...new Set(asksText(a))]] as [string, string[]]), // (the tall man's stand here before he does: tests/storyTallMan.ts)
       ...PLACE_PEOPLE.map((p) => [p.id, [...new Set(placeText(p))]] as [string, string[]]),
       ['ways_back', [...new Set(SPEAKERS.flatMap((s) => asksText({ inquiries: waysBackOf(s.id), questions: [] })))]],
     ]),
@@ -197,7 +199,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     const roads = (): string[] => (__DEMO__ ? [] : [...[...TURNINGS, NINTH].flatMap((x) => [x.line, ...(x.source ? [x.source] : [])]), ...Object.values(CARTER_SAYS).map((l) => shown(l))]);
     const near = new Set<string>(KEEP.deeds);
     const book = (part: (id: string) => boolean): string[] => [...new Set(Object.entries(DEEDS).filter(([id]) => !PLACE_DEEDS[id] && part(id)).map(([, d]) => d.line))];
-    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()]];
-    return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of the second and the third)
+    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()], ...hisParts()];
+    return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of those whose name ends in `_far`)
   },
 };

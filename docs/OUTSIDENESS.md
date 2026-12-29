@@ -282,7 +282,7 @@ Settings: **How often he speaks** (as written, seldom, only when he must) and **
 "from the abdomen a score of long greenish-grey tentacles with red sucking mouths protruded limply. Their arrangement was odd, and seemed to follow the symmetries of some cosmic geometry unknown to earth" `[dh]`: Wilbur Whateley, the one man in the tales with such limbs under a coat buttoned to the chin. They are what the Outside does with a body that let it in. They are not a piece of Nyarlathotep, whom the tales give none; the tabletop game's tentacle is not used.
 
 - **The left side alone, till the last.** From the camera behind his right shoulder his left arm, his hem and his back are what is always in the picture, and never over the aim. Few and long: 6 to 12 cm at the root.
-- **From II his shadow has them.** No scene, no word, but the voice once: *It is the lamp. Shadows do that.*
+- **From II his shadow has them.** No scene, no word, but the voice once: *It is your shadow. It goes where you go.*
 - **III: one, from the left sleeve**, 7 cm at the root, half a metre below the cuff, curling back when he uses the hand. Four seconds of it in play, after the Oath, and it is there. It strikes by itself (§7.3).
 - **IV: two, a metre long; a third from under the scarf, a fourth at the hem.** It happens at the next rest, in the dark, by sound, and he gets up with them. From here the spine takes part: the left shoulder 4 cm lower, the head a little toward it, the left foot turned out, a drag in the walk of a tenth of a second. That is what makes an outline wrong from thirty metres off.
 - **V: six, the coat open**, before the player's eyes. The left arm hangs, and it is they that hold the lantern.
@@ -311,7 +311,7 @@ Everything here is measured by a fourth test player before it is fixed (§12).
 
 ### 7.3 The blows
 
-**X**, and on a pad **guard held and the left stick pressed**, under its own name in the controls, *The other hand*. Held 0.6 s it is the greater one. The heavy blow out of a guard stays what it is.
+**H**, and on a pad **guard held and the left stick pressed**, under its own name in the controls, *The other hand*. Held 0.6 s it is the greater one. The heavy blow out of a guard stays what it is.
 
 | | Name | When | What it is |
 |---|---|---|---|
