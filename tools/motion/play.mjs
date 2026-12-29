@@ -7,6 +7,17 @@ const DT = 1 / 60;
 const SEED = 0.3; // its own place in its breath and its small stirrings: the same each time
 const EYES = 1.45; // metres over his feet: what it looks at on who it fights
 
+/** He runs `metres` on round it, to its left; and how far it comes round after him, `most` radians at a time. */
+function runsRound(him, place, metres, most) {
+  const [x, z] = [him.x - place.x, him.z - place.z];
+  const far = Math.hypot(x, z);
+  const at = Math.atan2(x, z) + metres / far;
+  him.x = place.x + far * Math.sin(at);
+  him.z = place.z + far * Math.cos(at);
+  const off = Math.atan2(Math.sin(at - place.yaw), Math.cos(at - place.yaw));
+  return Math.min(most, Math.max(-most, off));
+}
+
 /** Which of a part's volumes is struck, and how far along it: `share` of the way along them all, or, where none is said, the middle of the biggest (a breast, and not the collar bone). */
 function struckAt(caps, share) {
   if (share !== null) {
@@ -52,7 +63,8 @@ export function played(body, row, motion, kept = new Set()) {
   let k = 0;
   for (const beat of row.beats) {
     for (let f = 0; f < beat.ticks; f++) {
-      const { left = 0, ahead = 0, turn = 0 } = (typeof beat.go === 'function' ? beat.go(f) : beat.go) ?? {};
+      const { left = 0, ahead = 0, turn: asked = 0 } = (typeof beat.go === 'function' ? beat.go(f) : beat.go) ?? {};
+      const turn = beat.runs ? runsRound(him, place, beat.runs, beat.follows(f)) : asked;
       const [sin, cos] = [Math.sin(place.yaw), Math.cos(place.yaw)];
       const [dx, dz] = [left * cos + ahead * sin, ahead * cos - left * sin];
       place.x += dx;

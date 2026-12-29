@@ -10,6 +10,7 @@ const WOUND = [0, 2, 4, 6, 9, 13, 18, 24, 31, 40, 52, 66]; // frames after a blo
 const FROM = { front: 0, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2 };
 const KINDS = ['cut', 'stab', 'crush', 'shot', 'burn'];
 const WAYS = ['ahead', 'back', 'aside'];
+const RUNS = 3.4 / 60; // metres a tick the investigator runs round it
 
 const spread = (from, to, n) => Array.from({ length: n }, (_, i) => Math.round(from + (i * (to - from)) / Math.max(1, n - 1)));
 const total = (beats) => beats.reduce((sum, b) => sum + b.ticks, 0);
@@ -49,6 +50,19 @@ function blowsRow(body, name, per) {
   return { ...one, first: BEFORE, beats, at: spread(BEFORE, total(beats) - 6, per), note: `${one.note}; then ${body.moves[name].then}, ${two.note}` };
 }
 
+/**
+ * The same with him running round it to its left all the while, as he does in most of a fight: it comes round after him as quick as it can, and
+ * in a blow of its own no more than that follows him (`track` in src/data/moves.ts; systems/movement.ts).
+ */
+function hunting(body, row) {
+  const follows = (beat) => {
+    if (!beat.move) return () => body.turns / 60;
+    const track = (body.moves[beat.move] ?? body.game.EVADE).track;
+    return (f) => (track && f >= track.window[0] && f < track.window[1] ? track.rate / 60 : 0);
+  };
+  return { ...row, beats: row.beats.map((beat) => ({ ...beat, runs: RUNS, follows: follows(beat) })), stays: true };
+}
+
 function woundRow(body, text, slow) {
   const [spot, from = 'front', ...said] = text.split(':');
   const [part, share] = spot.split('/');
@@ -63,9 +77,9 @@ function woundRow(body, text, slow) {
     kind: KINDS.find((w) => said.includes(w)) ?? 'cut', across: said.includes('other') ? -1 : 1, down: said.includes('down') ? -0.8 : said.includes('up') ? 0.8 : 0,
   };
   const way = WAYS.find((w) => said.includes(w));
-  const going = way && gaitOf(body, way);
+  const going = way ? gaitOf(body, way) : said.includes('turning') ? { turn: Math.min(body.turns, Math.PI / 2) / 60 } : undefined;
   const amid = said.find((w) => w.startsWith('in='))?.slice(3).split('/');
-  const first = amid ? BEFORE + Number(amid[1]) : way ? STRIDES : BEFORE;
+  const first = amid ? BEFORE + Number(amid[1]) : going ? STRIDES : BEFORE;
   const at = WOUND.map((f) => first + Math.round(f * slow));
   const ends = at.at(-1) + 2;
   if (amid) { // (its own blow goes on under it)
@@ -125,9 +139,12 @@ function wholeRow(text, body, per) {
     const beats = what === 'start' ? [{ ticks: BEFORE }, { ticks: long, go: going }] : [{ ticks: STRIDES, go: going }, { ticks: long }];
     return { beats, at: spread(beats[0].ticks - 4, total(beats) - 1, per) };
   }
-  if (what === 'turn') return { beats: [{ ticks: BEFORE }, { ticks: 70, go: { turn: ((Number(a ?? 90) / 60) * Math.PI) / 180 } }, { ticks: AFTER }], at: spread(BEFORE - 2, BEFORE + 70 + AFTER - 2, per), stays: true };
+  if (what === 'turn') return { beats: [{ ticks: BEFORE }, { ticks: 70, go: { turn: a === 'own' ? body.turns / 60 : ((Number(a ?? 90) / 60) * Math.PI) / 180 } }, { ticks: AFTER }], at: spread(BEFORE - 2, BEFORE + 70 + AFTER - 2, per), stays: true };
   if (what === 'dodge') return blowRow(body, 'evade', per);
-  if (what === 'blow') return a.endsWith('+') ? blowsRow(body, a.slice(0, -1), per) : blowRow(body, a, per);
+  if (what === 'blow') {
+    const row = a.endsWith('+') ? blowsRow(body, a.slice(0, -1), per) : blowRow(body, a, per);
+    return b === 'round' ? hunting(body, row) : row;
+  }
   if (what === 'act') {
     const [name, stage] = a.split('@');
     const clip = model.clips.get(a) ?? model.clips.get(name);

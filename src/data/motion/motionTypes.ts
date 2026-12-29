@@ -262,7 +262,7 @@ export interface MotionStroke {
 
 /** Something of its own laid over one of its clips, where that holds a pose too long, or moves one part and leaves out the rest. */
 export interface MotionAdd {
-  from: number; // the frames of the clip it is laid over: it is nought at both
+  from: number; // the frames of the clip it is laid over: it is nought at both (of a death, `to` may lie past the clip's end: what has fallen stays down)
   to: number;
   does: readonly MotionStroke[]; // the times of each are shares of that
   /** Of a loop: it has neither a beginning nor an end, but goes round with it, `from` to `to` being once round. A stroke with `beats` sways so many times (a whole number, or it jumps), begun at its `from`; one without is at its furthest all the way: a lean the loop has not, or has and should not. */
