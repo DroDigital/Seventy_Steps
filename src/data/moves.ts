@@ -289,8 +289,8 @@ export const PLAYER_MOVES = {
   helm: { frames: 600, iframes: [0, 600] }, // at the Alert's helm, riding the deck: the ram ends it
   coat: { frames: 70, cancel: 56, release: 54, item: 46, use: 'coat', walk: 0.35 }, // (2026-12-29) a weapon oil rubbed along the blade with a cloth, walking on slowly; a blow that lands before the cloth has run it keeps the oil
   held: { frames: 100000, hold: true }, // (2026-12-29, docs/AFFLICTIONS.md) in a grabber's hold: systems/grapple.ts ends it, by one of the four below
-  tear: { frames: 42, cancel: 32, release: 30, iframes: [0, 32], motion: { window: [3, 16], distance: 1.1, dir: 'back', ease: [0.15, 0.5] } }, // ...torn out of it on his feet, and off it
-  kickoff: { frames: 66, cancel: 56, release: 54, iframes: [0, 58], motion: { window: [8, 30], distance: 1.4, dir: 'back', ease: [0.2, 0.5] } }, // ...from under what had him on his back: both boots into it, and up
-  flung: { frames: 96, cancel: 84, release: 82, iframes: [0, 88], motion: { window: [0, 26], distance: 3.2, dir: 'back', ease: [0, 0.45] } }, // ...thrown from it: he lands on his back, rolls and rises
+  tear: { frames: 42, cancel: 32, release: 30, iframes: [0, 32], motion: { window: [5, 20], distance: 1.1, dir: 'back', ease: [0.15, 0.5] } }, // ...torn out of it on his feet, and off it
+  kickoff: { frames: 66, cancel: 56, release: 54, iframes: [0, 58], motion: { window: [8, 34], distance: 1.4, dir: 'back', ease: [0.2, 0.4] } }, // ...from under what had him on his back: both boots into it, and up
+  flung: { frames: 96, cancel: 84, release: 82, iframes: [0, 88], motion: { window: [0, 50], distance: 3.2, dir: 'back', ease: [0, 0.75] } }, // ...thrown from it: he lands on his back, rolls and rises
   dropped: { frames: 68, cancel: 58, release: 56, iframes: [0, 60] }, // ...let fall where he hung: to his knees and a hand, and up
 } satisfies MoveSet;

@@ -216,6 +216,39 @@ def powder_packet():
     return [skin.glossy(.08), heap.glossy(.12)]
 
 
+def oilcloth():
+    """What a weapon oil is laid on with: a square of old linen folded in four and wound once about the blade (which runs down the middle of it), a corner of it hanging, wet where it has been used;
+    and stopped in its upper end the phial it was wetted from, small and black, with a paper band."""
+    linen, wet, black = np.array([.52, .46, .36]), np.array([.21, .185, .14]), np.array([.075, .070, .085])
+    n = 14
+    rng = np.random.default_rng(11)
+    pleat = 1 + rng.uniform(-.09, .11, n)
+
+    def hoop(y, r, twist, slant=0.0, deep=1.0):
+        a = 2 * np.pi * np.arange(n) / n + twist
+        k = 1 + (pleat - 1) * deep
+        return np.column_stack([r * k * np.cos(a), y + slant * np.cos(a) + .003 * np.sin(3 * a), .02 + r * k * np.sin(a)])
+
+    around = [hoop(.006, .0195, 0, .006, 1.6), hoop(-.004, .0245, .1, .006, 1.4), hoop(-.022, .0215, .2, .003), hoop(-.050, .0205, .3), hoop(-.076, .0215, .4, -.003), hoop(-.096, .0250, .5, -.007, 1.4), hoop(-.106, .0205, .6, -.008, 1.8)]
+    skin = outward(loft(around, linen, cols=[wet, wet * 1.3, linen * .82, linen, linen * .88, wet * 1.35, wet]))
+    # the corner that hangs from it, folded down its middle
+    drop = []
+    for s, w in ((0.0, .030), (.030, .026), (.062, .017), (.092, .006)):
+        bow = .010 * np.sin(s * 34)
+        drop.append(np.array([(-w, -.088 - s * .35, .036 + s * .80 + bow), (-w * .35, -.090 - s * .35, .043 + s * .80 + bow), (w * .2, -.090 - s * .35, .035 + s * .80 + bow), (w, -.088 - s * .35, .041 + s * .80 + bow),
+                              (w * .2, -.094 - s * .35, .031 + s * .80 + bow), (-w * .35, -.094 - s * .35, .039 + s * .80 + bow)]))
+    tail = outward(loft(drop, linen, cols=[linen * .86, linen, wet * 1.5, wet]))
+    phial = lathe([(-.020, .0075), (-.004, .0080), (.002, .0135), (.010, .0150), (.052, .0150), (.057, .0130), (.058, 0)], black, n=16, cols=[black, black * 1.4, black, black * 1.25, black, black * .8]).glossy(GLASS)
+    band = lathe([(.018, .0154), (.020, .0157), (.040, .0157), (.042, .0154)], bone, n=16, cols=[INK, bone * .82, INK])
+    m = np.radians(24)  # leant out from under his thumb
+    out = [skin.glossy(.06), tail.glossy(.06)]
+    for part in (phial, band):
+        y, z = part.v[:, 1].copy(), part.v[:, 2].copy()
+        part.v[:, 1], part.v[:, 2] = y * np.cos(m) - z * np.sin(m) + .004, y * np.sin(m) + z * np.cos(m) + .036
+        out.append(part)
+    return out
+
+
 def match():
     """A lucifer for the lamp: a split of pine, charred by the head, and the head a spark."""
     stick = loft([ring(y, w, w, 0, .02, n=4, rot=np.pi / 4) for y, w in ((-.130, .0030), (-.119, .0036), (-.108, .0038), (-.060, .0039), (-.015, .0038))], shade(bone, .95), cols=[charcoal * .8, shade(bone, .35), shade(bone, .82), shade(bone, .95)])
