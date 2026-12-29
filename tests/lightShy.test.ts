@@ -56,6 +56,21 @@ describe('sanctuary oil keeps them out', () => {
     expect(g.ecs.c.brain.get(e)!.state).toBe('engage');
   });
 
+  it('nor does one that only now takes notice of whom it shelters open with a blow or a shot', () => {
+    for (const id of ['mi_go', 'ghast', 'dhole', 'beast_in_the_cave']) for (const z of [9.5, 11, 13]) {
+      const { g, e } = hunted(id, z);
+      Object.assign(g.ecs.c.brain.get(e)!, { state: 'idle', target: null, last: null, aware: 0, cooldown: 0 });
+      fillLantern(g, 'sanctuary');
+      let hunts = 0;
+      for (let i = 0; i < 60 * 12; i++) {
+        steps(g, 1);
+        if (g.ecs.c.brain.get(e)!.state === 'engage') hunts++;
+        expect(g.ecs.c.actor.get(e)!.move, `${id} from ${z} m, at step ${i}`).toBeNull();
+      }
+      if (id === 'mi_go') expect(hunts, 'it did take notice').toBeGreaterThan(60);
+    }
+  });
+
   it('it goes round, and does not stand like a post', () => {
     const { g, e } = hunted('ghast', 9);
     fillLantern(g, 'sanctuary');

@@ -230,12 +230,12 @@ describe('the light it is asked for', () => {
       return h.s.light.range;
     };
     expect(burn(1, {})).toBeCloseTo(LANTERN.range, 5);
-    const { reach, seconds } = LANTERN_OILS.petrol, whole = reach * LANTERN_POOL.past;
-    const taking = burn(0.1, { oil: 'petrol' });
+    const { reach, seconds } = LANTERN_OILS.olibanum, whole = reach * LANTERN_POOL.past;
+    const taking = burn(0.1, { oil: 'olibanum' });
     expect(taking, 'not at a stroke').toBeGreaterThan(whole + 0.5);
     expect(taking).toBeLessThan(LANTERN.range);
-    expect(burn(2, { oil: 'petrol' })).toBeCloseTo(whole, 2);
-    const last = burn(2, { oil: 'petrol', left: 0.5 / seconds });
+    expect(burn(2, { oil: 'olibanum' })).toBeCloseTo(whole, 2);
+    const last = burn(2, { oil: 'olibanum', left: 0.5 / seconds });
     expect(last).toBeGreaterThan(whole * LANTERN_WORK.shrink);
     expect(last).toBeLessThan(whole * 0.55);
     throwLight(h.s);

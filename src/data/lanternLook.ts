@@ -132,7 +132,7 @@ export const LANTERN_FRIEZE = {
   turns: [11, 3] as const, // seconds before the oil is out: from when, and till when, the men in the line turn into something else
   ground: { deep: 0.5, feet: [1.2, 1.7] as const, long: 2.6, wide: 1.2, widens: 0.45, soft: 0.014 }, // on the ground, lying: from where his feet are, how long for a man's height, how broad for one, and how much they broaden outward (1: as a wedge does, all legs and one huge head; 0: not at all)
   near: [0.8, 1.4] as const, // how far off they come in...
-  far: [0.66, 0.95] as const, // ...and are lost, in shares of the way to where the light itself ends (so they draw in with it as the oil fails)
+  far: [0.6, 0.92] as const, // ...and are lost, in shares of the way to where the light itself ends (so they draw in with it as the oil fails)
   evens: [0.36, 5] as const, // how bright its lines are on ground so pale, and how many times more of them darker ground is given to show them as well, at the most
 };
 

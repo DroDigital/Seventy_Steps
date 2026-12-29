@@ -38,11 +38,11 @@ export interface LanternOilDef {
 
 export const LANTERN_OILS: Readonly<Record<LanternOilId, LanternOilDef>> = {
   olibanum: { seconds: 45, reach: 6, dry: '#d99a7a', flame: '#ffb28c', hue: 'rose', mend: 0.008 },
-  petrol: { seconds: 40, reach: 5.5, dry: '#cfdad6', flame: '#fff0c4', hue: 'white', sear: { every: 30, damage: 2 } },
+  petrol: { seconds: 40, reach: 6.5, dry: '#cfdad6', flame: '#fff0c4', hue: 'white', sear: { every: 30, damage: 2 } },
   sanctuary: { seconds: 75, reach: 7.5, dry: '#e3c46a', flame: '#ffdc82', hue: 'gold', ward: { lamp: 3.5 }, mind: { loses: 0.5 } },
   river: { seconds: 75, reach: 6.5, dry: '#4c6b58', flame: '#a4e0b8', hue: 'corpse', hush: { sight: 0.55, sure: 0.5 } },
   ghazi: { seconds: 75, reach: 7, dry: '#8f8a9c', flame: '#b8a4ff', hue: 'violet', bare: { blow: 1.12, linger: 60 } },
-  dothur: { seconds: 50, reach: 6, dry: '#96322e', flame: '#ff8a5a', hue: 'ruby', mind: { gains: 0.6 }, breath: 1.35, dull: { foe: 3, horror: 6 } },
+  dothur: { seconds: 50, reach: 7, dry: '#96322e', flame: '#ff8a5a', hue: 'ruby', mind: { gains: 0.6 }, breath: 1.35, dull: { foe: 3, horror: 6 } },
 };
 
 /** The most flasks of each carried. */

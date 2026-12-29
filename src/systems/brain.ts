@@ -194,6 +194,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
     }
     br.state = 'engage';
     callPack(g, id, br.target);
+    if (shunsLight(g, id, br, m, tr, home <= p.leash)) return; // (2026-12-29: and it does not open with a blow into that light as it takes notice)
   }
   if (br.state === 'engage') {
     if (br.target === null || !tp || home > p.leash) return void Object.assign(br, { state: 'return', target: null, aware: 0 });

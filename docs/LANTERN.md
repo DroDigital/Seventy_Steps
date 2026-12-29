@@ -111,7 +111,7 @@ burner, so a gust outside makes it duck, then leap, and lie over a little to the
 - **In mist** its glow is no ball: the brass stands in it as well (`shaders/fogLantern.ts`), so it goes out to the sides in a broad band, dark over the hood and under the tank, and swings and turns as the lantern does.
 - The halo, the glow in the mist, the glints on wet stone and the motes in the air share the flame's flicker and the oil's colour.
 - **A special oil's light goes as far as the oil works, and no farther** (`LANTERN_POOL.past`): there it is down to a twentieth of what it is beside him or less, which is where the eye takes it to end, and a fifth of the way
-  farther on the last of it is gone. So petrol's is closer about him than plain oil's and sanctuary oil's goes a little farther; it comes to that within the second as the oil takes, draws in on him as the oil fails, goes farther with
+  farther on the last of it is gone. So olibanum's is closer about him than plain oil's and sanctuary oil's goes a little farther; it comes to that within the second as the oil takes, draws in on him as the oil fails, goes farther with
   the starry lens and less far in a horror's darkness, and what the oil does goes with it in all of that (`reachOf` and `carriedBy` in `systems/lanternLight.ts`). It only ever grows darker outward, and the farther out
   the more gently: **nothing marks its end, no line, no ring, no edge of a disc** (the author, 2026-12-29: "there shouldn't be a ring"; for a day there had been one, threads of light on the ground).
 - Under a roof the pool is smaller and less amber than in the open, as it was, but not a special oil's, which reaches in a room as far as what it does there.
@@ -133,7 +133,7 @@ The lines that draw those are a sicklier gold, short of the green of an anomaly.
 Plain lamp oil burns always and never runs out: nobody is ever left in the dark for want of buying something. Six others can be poured in, and each
 burns for a while with a flame, a light and a power of its own. As with the salts, an oil goes by its look until it has once been burnt.
 
-What each does it does **within the light** (`LANTERN_OILS[id].reach`, about six metres and a clear line to the lantern). The numbers are `src/data/lanternOils.ts`'s; how each looks, `src/data/lanternLook.ts`'s; how each burns, `src/data/lanternFire.ts`'s.
+What each does it does **within the light** (`LANTERN_OILS[id].reach`, six to seven and a half metres and a clear line to the lantern). The numbers are `src/data/lanternOils.ts`'s; how each looks, `src/data/lanternLook.ts`'s; how each burns, `src/data/lanternFire.ts`'s.
 
 | Oil | From | Its flame and light | What it does in the light |
 |---|---|---|---|
