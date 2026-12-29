@@ -165,7 +165,23 @@ STRIKES = {  # what delivers each blow (check.py)
     'hybrid_batter': ('shoulderL', 'belly'),
 }
 LOOSES = {'hybrid_lantern': 'palmL'}  # the lantern leaves the left hand where the simulation looses its bolt, on that frame
-MORPHS = {'stowed': lantern.stowed}  # the lantern put away once thrown: from the frame it leaves, to the end of the throw's clip
+
+
+def _bare(p, n, bones, w):
+    """The morph that takes the golf cap from his head (2026-12-29; innsmouth_hybrid_care.py `hybrid_hat`): its crown and its peak drawn in on the skull under them. The cap
+    that lies on the planks then is a thing of its own (render/careActs/hats.ts)."""
+    head = ((bones == 'head') * w).sum(1) > 0.5
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    cap = head & ((y > 1.722) | ((z > 0.128) & (y > 1.692)))
+    middle, half = np.array([0.0, 1.702, -0.022]), np.array([0.116, 0.112, 0.128])
+    q = np.stack([x, np.maximum(y, 1.722), np.where(z > 0.1, 0.1 + (z - 0.1) * 0.2, z)], 1) - middle  # (the peak goes to the brow under it, and not to the crown)
+    on = middle + q / np.maximum(np.linalg.norm(q / half, axis=1, keepdims=True), 1e-6)
+    d = np.zeros_like(p)
+    d[cap] = on[cap] - p[cap]
+    return d
+
+
+MORPHS = {'stowed': lantern.stowed, 'bare': _bare}  # the lantern put away once thrown: from the frame it leaves, to the end of the throw's clip; the cap off
 BORROWS = {'guardBreak': 'stagger', 'parried': 'stagger', 'evade': 'run'}
 
 PARTS = {

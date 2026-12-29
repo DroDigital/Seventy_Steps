@@ -23,7 +23,7 @@ import { ground } from '../src/world/terrain';
 import { createWorldCollision } from '../src/world/worldCollision';
 
 const world = createWorldCollision();
-const spots = Object.entries(ERRANDS).map(([id, e]) => {
+const spots = Object.entries(ERRANDS).filter(([, e]) => e.poi !== '').map(([id, e]) => { // (what is given into the hand, or left by whoever was lost, lies nowhere)
   const site = poiSite(e.poi)!;
   const plan = regionPlan(REGIONS.find((r) => r.id === site.def.region)!);
   const near = [...plan.props.values()].flat().filter((p) => Math.hypot(p.x - site.x, p.z - site.z) < 60);
@@ -46,7 +46,7 @@ function drawn(p: Prop, region: string): THREE.Mesh[] {
 
 describe('where a thing sent for lies', () => {
   it('each has its place, a few steps from the hoard, the oil and the keepsake', () => {
-    expect(spots).toHaveLength(12);
+    expect(spots).toHaveLength(18); // the twelve of the doors, and the six of those who wait at the places
     for (const { id, site, at } of spots) {
       expect(at, id).toBeTruthy();
       for (const q of [site.chest, site.flask, site.keep]) if (q) expect(Math.hypot(at.x - q.x, at.z - q.z), id).toBeGreaterThanOrEqual(ERRAND_SPOT.near);

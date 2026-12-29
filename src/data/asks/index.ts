@@ -6,32 +6,39 @@
 
 import { leadsOf, placePerson } from '../placePeople';
 import { careBackOf } from './careBack';
+import { careOther } from '../careFolk/others';
 import { waysBackOf } from './waysBack';
 import { AKELEY } from './akeley';
 import { AMMI } from './ammi';
 import { ASSISTANT } from './assistant';
+import { ATAL } from './atal';
 import { CARTER } from './carter';
 import { COMTE } from './comte';
 import { CURTIS } from './curtis';
 import { CZANEK } from './czanek';
 import { DERBY } from './derby';
+import { DERUSSY } from './derussy';
 import { DYER } from './dyer';
 import { ELWOOD } from './elwood';
 import { GILMAN } from './gilman';
 import { HERRERO } from './herrero';
+import { ILARNEK } from './ilarnek';
 import { JOHANSEN } from './johansen';
 import { KURANES } from './kuranes';
 import { MALONE } from './malone';
+import { MAMIE } from './mamie';
 import { MANTON } from './manton';
 import { MAZUREWICZ } from './mazurewicz';
 import { MERLUZZO } from './merluzzo';
 import { MORGAN } from './morgan';
+import { MUNROE } from './munroe';
 import { NASHT } from './nasht';
 import { NATHANIEL } from './nathaniel';
 import { NEPHEW } from './nephew';
 import { OPERATOR } from './operator';
 import { PEASLEE } from './peaslee';
 import { ROBBER } from './robber';
+import { SCULPTOR } from './sculptor';
 import { SILVER_KEY } from './silver_key';
 import { UMR_AT_TAWIL } from './umr_at_tawil';
 import { WIDOW } from './widow';
@@ -46,28 +53,34 @@ export const ASKS: Readonly<Record<string, Asks>> = {
   akeley: AKELEY,
   ammi: AMMI,
   assistant: ASSISTANT,
+  atal: ATAL,
   carter: CARTER,
   comte: COMTE,
   curtis: CURTIS,
   czanek: CZANEK,
   derby: DERBY,
+  derussy: DERUSSY,
   dyer: DYER,
   elwood: ELWOOD,
   gilman: GILMAN,
   herrero: HERRERO,
+  ilarnek: ILARNEK,
   johansen: JOHANSEN,
   kuranes: KURANES,
   malone: MALONE,
+  mamie: MAMIE,
   manton: MANTON,
   mazurewicz: MAZUREWICZ,
   merluzzo: MERLUZZO,
   morgan: MORGAN,
+  munroe: MUNROE,
   nasht: NASHT,
   nathaniel: NATHANIEL,
   nephew: NEPHEW,
   operator: OPERATOR,
   peaslee: PEASLEE,
   robber: ROBBER,
+  sculptor: SCULPTOR,
   silver_key: SILVER_KEY,
   umr_at_tawil: UMR_AT_TAWIL,
   widow: WIDOW,
@@ -81,7 +94,7 @@ const NOTHING: Asks = { inquiries: [], questions: [] };
 
 /** All that can be asked of somebody, and all they may ask; undefined where there is nothing. */
 export function asksOf(who: string): Asks | undefined {
-  const own = ASKS[who] ?? placePerson(who)?.asks;
+  const own = ASKS[who] ?? placePerson(who)?.asks ?? careOther(who)?.asks;
   const leads = leadsOf(who).flatMap((p) => p.leads.filter((l) => l.by === who).flatMap((l) => l.asks));
   const back = [...waysBackOf(who), ...careBackOf(who)];
   if (!own && !leads.length && !back.length) return undefined;

@@ -506,7 +506,6 @@ export const FIGURE_LIFE = {
 /** Whoever speaks is seen to speak (render/speakingNow.ts; 2026-12-29). Angles are rad, times seconds. */
 export const SPEAKING = {
   never: ['ed'] as readonly string[], // who writes what they say, and only makes a sound beside it
-  of: { akeley: 0.25, zadok: 1.35, gilman: 1.1, nathaniel: 0.8, willett: 0.8 } as Readonly<Record<string, number>>, // how much of all this is theirs: one is as the Outer Ones keep him, one has told it a hundred times to a bottle
   attack: 0.05, // how soon the body hears a syllable...
   release: 0.16, // ...and lets it go
   stress: [0.34, 0.55] as readonly [from: number, over: number], // a stress is a rise over the second out of the first
@@ -521,6 +520,9 @@ export const SPEAKING = {
   head: { nod: 0.065, tilt: 0.055, shake: 0.065, late: 0.07, pitch: 0.045, yaw: 0.1, roll: 0.055, eases: 0.5 }, // (three degrees)
   hand: { open: -1.8, often: 0.6, late: 0.15, beat: 0.27, point: 0.16, points: [0.42, 0.5], aside: 0.4, palm: 0.95, eases: 0.55 }, // (`points`: how far a hand that holds something goes out from the breast with it, at the shoulder and the elbow; `aside`: how much more to one side in one phrase than in another)
 } as const;
+
+/** How much of all this is theirs, where it is not the common measure: one is as the Outer Ones keep him, one has told it a hundred times to a bottle. (By itself: the demo cuts it, tools/demo/rules/outside.ts.) */
+export const SPEAKS_WITH: Readonly<Record<string, number>> = { akeley: 0.25, zadok: 1.35, gilman: 1.1, nathaniel: 0.8, willett: 0.8 };
 
 /** What a merchant shows of the wares they still have to sell (render/personLife.ts; round 83): the rare ones, in their coat, while any is left. */
 export const WARE_SHOWN = {

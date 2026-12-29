@@ -42,4 +42,4 @@ over whatever clip he is in; `openCoat.ts` opens the coat; `growthLantern.ts` pu
 
 Where it is worn its greens are drawn half toward grey ("greenish-grey" beside his coat), the red of the mouths kept.
 
-See it: `?outside=<stage>` (0 to 5), with `?debug` or `?arena`. Tests: `tests/playerGrowth.test.ts`, `tests/growthPlace.test.ts`.
+See it: `?fresh&outside=<stage>` (0 to 5; not in `?arena`, which has no world to keep his path in). Tests: `tests/playerGrowth.test.ts`, `tests/growthPlace.test.ts`.

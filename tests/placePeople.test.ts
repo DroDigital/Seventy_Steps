@@ -40,7 +40,7 @@ import { goTo, run } from './worldHelpers';
  * name stands in this list the last two cases only say what is still missing; once every region has somebody they hold all of it.
  */
 const WAITING: readonly string[] = [
-  'mountains', 'pnakotus', 'kn_yan', 'dreamlands', 'rlyeh', 'yuggoth', 'beyond',
+  'dreamlands', 'rlyeh', 'yuggoth', 'beyond',
   'cloud_summit', 'black_wood', 'pale_lattice', 'piping_dark', 'spheres', 'court_centre',
 ];
 

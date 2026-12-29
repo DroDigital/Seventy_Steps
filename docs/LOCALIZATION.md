@@ -39,6 +39,7 @@ Two lookups, both in `core/i18n.ts`:
   | `scenes` | the cutscenes' captions and titles, the horrors' spoken lines as shown, each ending's narration, choice, title and lines |
   | `arms`, `wares`, `achievements` | weapons (how each handles, where it is had, its temper), relics, the merchants' wares, the achievements |
   | `rooms`, `ways`, `credits` | the words a dungeon's room says as it is entered, the omens of each horror's court, the credits |
+  | `talks`, `care`, `outside` | (2026-12-28) what can be asked of people and all that is said by those who wait at the places; what is said and seen while somebody is in the investigator's care, and how it is told afterwards; the Tall Man's path. A file a person or a part, all three languages in it (`story/{talks,care,outside}/`) |
 
 - **Provably complete.** `tests/storyI18n.test.ts` fails if any line the game shows has no translation in a language, if a
   translation's `{places}` differ from its English, if a translation is left over after its English changed or went (so an edited

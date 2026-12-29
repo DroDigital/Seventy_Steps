@@ -17,6 +17,7 @@ export const CARE_WALK = {
   // Their place beside him: turned so far from the way he goes, and so many metres off. The first that is free and out of the picture
   places: [
     { turn: 2.1, off: 1.4, cost: 0 }, // over the shoulder: seen without looking
+    { turn: 1.65, off: 1.4, cost: 0.3 }, // abreast of him, where the camera looks across his way
     { turn: 2.6, off: 1.8, cost: 0.35 }, // closer in behind him, where the way is narrow
     { turn: Math.PI, off: 2.3, cost: 0.9 }, // behind him, where it is narrower still
   ],

@@ -6,7 +6,7 @@ export const DEEDS_LINES: ThreeTongues = {
   de: {
     "I said that it was nothing worth their worrying over.": "Ich sagte, es sei nichts, worüber man sich sorgen müsse.",
     "I told Gilman that he should try to sleep, and that I would come back.": "Ich sagte Gilman, er solle versuchen zu schlafen, und ich käme wieder.",
-    "I set the ammonia down at the doctor's own door.": "Ich stellte das Ammoniak vor die Tür des Doktors selbst.",
+    'I took the ammonia up to the doctor after all.': "Ich brachte dem Doktor das Ammoniak doch noch hinauf.",
     "I told Elwood that the leaf was not there. I have it.": "Ich sagte Elwood, das Blatt sei nicht dort gewesen. Ich habe es.",
     "I told him that the jade was not there. I have it.": "Ich sagte ihm, die Jade sei nicht dort gewesen. Ich habe sie.",
     "I told Dr. Morgan that it was a rat.": "Ich sagte Dr. Morgan, es sei eine Ratte gewesen.",
@@ -25,7 +25,7 @@ export const DEEDS_LINES: ThreeTongues = {
   fr: {
     "I said that it was nothing worth their worrying over.": "J'ai dit que ce n'était rien dont il fallût s'inquiéter.",
     "I told Gilman that he should try to sleep, and that I would come back.": "J'ai dit à Gilman d'essayer de dormir, et que je reviendrais.",
-    "I set the ammonia down at the doctor's own door.": "J'ai déposé l'ammoniac devant la porte du docteur lui-même.",
+    'I took the ammonia up to the doctor after all.': "J'ai fini par monter l'ammoniac au docteur.",
     "I told Elwood that the leaf was not there. I have it.": "J'ai dit à Elwood que le feuillet n'y était pas. Je l'ai.",
     "I told him that the jade was not there. I have it.": "Je lui ai dit que le jade n'y était pas. Je l'ai.",
     "I told Dr. Morgan that it was a rat.": "J'ai dit au Dr Morgan que c'était un rat.",
@@ -44,7 +44,7 @@ export const DEEDS_LINES: ThreeTongues = {
   es: {
     "I said that it was nothing worth their worrying over.": "Dije que no era nada por lo que mereciera la pena preocuparse.",
     "I told Gilman that he should try to sleep, and that I would come back.": "Le dije a Gilman que intentara dormir, y que yo volvería.",
-    "I set the ammonia down at the doctor's own door.": "Dejé el amoníaco ante la puerta del propio doctor.",
+    'I took the ammonia up to the doctor after all.': "Al final le subí el amoníaco al doctor.",
     "I told Elwood that the leaf was not there. I have it.": "Le dije a Elwood que la hoja no estaba allí. La tengo yo.",
     "I told him that the jade was not there. I have it.": "Le dije que el jade no estaba allí. Lo tengo yo.",
     "I told Dr. Morgan that it was a rat.": "Le dije al Dr. Morgan que había sido una rata.",

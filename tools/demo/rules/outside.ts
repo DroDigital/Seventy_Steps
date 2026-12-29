@@ -24,7 +24,12 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/placePeople/index.ts', decl: 'PLACE_PEOPLE', shape: 'elements', by: 'name', keep: waiting, mustRemove: false },
   { file: 'src/data/asks/index.ts', decl: 'ASKS', shape: 'properties', keep: speaks, mustRemove: false },
   { file: 'src/data/lang/story/talks/index.ts', decl: 'TALKS', shape: 'properties', keep: (who) => who === 'ways_back' || speaks(who), mustRemove: false },
+  { file: 'src/data/lang/story/care/index.ts', decl: 'CARE_LINES', shape: 'properties', keep: waiting }, // whoever is in the investigator's care in its two lands is one who waits at a place
   { file: 'src/ui/hands.ts', decl: 'OF', shape: 'properties', keep: speaks }, // in whose hand a sheet or a page is written
+  { file: 'src/data/fxTuning.ts', decl: 'SPEAKS_WITH', shape: 'properties', keep: speaks }, // how strongly each of them shows that they speak
+  // what they do while they wait: how they come round to somebody, and the act itself with all it is made of
+  { file: 'src/data/ownActs.ts', decl: 'OWN_ACTS', shape: 'properties', keep: waiting },
+  { file: 'src/render/personActs/index.ts', decl: 'OWN', shape: 'properties', keep: waiting },
   // the deeds that can be done in its two lands, and their lines in the other languages (those of the rest stand together: story/outside/deedsFar.ts)
   { file: 'src/data/deeds.ts', decl: 'DEEDS', shape: 'properties', keep: kept('deeds') },
   { file: 'src/data/lang/story/outside/index.ts', decl: 'OUTSIDE_LINES', shape: 'properties', keep: (part) => !part.endsWith('_far') },

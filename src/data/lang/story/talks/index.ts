@@ -6,6 +6,7 @@
 import type { ThreeTongues } from '../tongues';
 import { CLAPHAM_LEE_TALK } from './clapham_lee';
 import { ALICE_TALK } from './alice';
+import { SURVEYOR_TALK } from './surveyor';
 import { ED_TALK } from './ed';
 import { IWANICKI_TALK } from './iwanicki';
 import { WARD_TALK } from './ward';
@@ -19,28 +20,34 @@ import { JAN_MARTENSE_TALK } from './jan_martense';
 import { AKELEY_TALK } from './akeley';
 import { AMMI_TALK } from './ammi';
 import { ASSISTANT_TALK } from './assistant';
+import { ATAL_TALK } from './atal';
 import { CARTER_TALK } from './carter';
 import { COMTE_TALK } from './comte';
 import { CURTIS_TALK } from './curtis';
 import { CZANEK_TALK } from './czanek';
 import { DERBY_TALK } from './derby';
+import { DERUSSY_TALK } from './derussy';
 import { DYER_TALK } from './dyer';
 import { ELWOOD_TALK } from './elwood';
 import { GILMAN_TALK } from './gilman';
 import { HERRERO_TALK } from './herrero';
+import { ILARNEK_TALK } from './ilarnek';
 import { JOHANSEN_TALK } from './johansen';
 import { KURANES_TALK } from './kuranes';
 import { MALONE_TALK } from './malone';
+import { MAMIE_TALK } from './mamie';
 import { MANTON_TALK } from './manton';
 import { MAZUREWICZ_TALK } from './mazurewicz';
 import { MERLUZZO_TALK } from './merluzzo';
 import { MORGAN_TALK } from './morgan';
+import { MUNROE_TALK } from './munroe';
 import { NASHT_TALK } from './nasht';
 import { NATHANIEL_TALK } from './nathaniel';
 import { NEPHEW_TALK } from './nephew';
 import { OPERATOR_TALK } from './operator';
 import { PEASLEE_TALK } from './peaslee';
 import { ROBBER_TALK } from './robber';
+import { SCULPTOR_TALK } from './sculptor';
 import { SILVER_KEY_TALK } from './silver_key';
 import { TALL_MAN_TALK } from './tall_man';
 import { TALL_MAN_CORNER_TALK } from './tall_man_corner';
@@ -57,6 +64,7 @@ import { ZAMACONA_TALK } from './zamacona';
 export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   clapham_lee: CLAPHAM_LEE_TALK,
   alice: ALICE_TALK,
+  surveyor: SURVEYOR_TALK,
   ed: ED_TALK,
   iwanicki: IWANICKI_TALK,
   ward: WARD_TALK,
@@ -70,28 +78,34 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   akeley: AKELEY_TALK,
   ammi: AMMI_TALK,
   assistant: ASSISTANT_TALK,
+  atal: ATAL_TALK,
   carter: CARTER_TALK,
   comte: COMTE_TALK,
   curtis: CURTIS_TALK,
   czanek: CZANEK_TALK,
   derby: DERBY_TALK,
+  derussy: DERUSSY_TALK,
   dyer: DYER_TALK,
   elwood: ELWOOD_TALK,
   gilman: GILMAN_TALK,
   herrero: HERRERO_TALK,
+  ilarnek: ILARNEK_TALK,
   johansen: JOHANSEN_TALK,
   kuranes: KURANES_TALK,
   malone: MALONE_TALK,
+  mamie: MAMIE_TALK,
   manton: MANTON_TALK,
   mazurewicz: MAZUREWICZ_TALK,
   merluzzo: MERLUZZO_TALK,
   morgan: MORGAN_TALK,
+  munroe: MUNROE_TALK,
   nasht: NASHT_TALK,
   nathaniel: NATHANIEL_TALK,
   nephew: NEPHEW_TALK,
   operator: OPERATOR_TALK,
   peaslee: PEASLEE_TALK,
   robber: ROBBER_TALK,
+  sculptor: SCULPTOR_TALK,
   silver_key: SILVER_KEY_TALK,
   tall_man: TALL_MAN_TALK,
   tall_man_corner: TALL_MAN_CORNER_TALK,

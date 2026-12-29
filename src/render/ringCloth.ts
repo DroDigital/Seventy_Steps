@@ -178,7 +178,14 @@ export function stepRing(c: RingCloth, f: RingFrame, dt: number, calm = 1): void
         p[a + 2] += dz * back;
       }
       const deep = within(f.limbs, p[a], p[a + 1], p[a + 2]);
-      if (deep > 0) for (let x = 0; x < 3; x++) p[a + x] += away[x] * Math.min(deep, RING.push);
+      if (deep > 0) {
+        const [ox, oy, oz] = away;
+        const sat = within(f.limbs, f.cut[a], f.cut[a + 1], f.cut[a + 2]) > 0.02; // (what somebody sits on belongs under the leg: put out of it, it would come up through the lap)
+        const out = sat ? 0 : Math.min(deep, RING.push);
+        p[a] += ox * out;
+        p[a + 1] += oy * out;
+        p[a + 2] += oz * out;
+      }
       const ground = f.floor(p[a], p[a + 2]) + 0.01;
       if (p[a + 1] < ground) {
         p[a + 1] = ground;

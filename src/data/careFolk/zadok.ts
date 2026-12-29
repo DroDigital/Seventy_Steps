@@ -16,7 +16,7 @@ import type { Care, CareSpot } from './types';
 
 // The pier is boards of four metres by twenty-three, and runs straight out to sea. All of it from the sign at the reef, which is the nearer of the two
 const wharf = (past: number, side = 0): CareSpot => ({ sign: 'innsmouth_reef', off: [64 + past, 122 + side] }); // metres past the land's edge, and to the left of the pier's middle
-const [SHORE, HEAD, OUT] = [wharf(3), wharf(19), wharf(35, 4)];
+const [SHORE, HEAD, OUT] = [wharf(3), wharf(18.8, 0.95), wharf(35, 4)]; // (he lies beside the bollards' line, his feet to the sea: careNight.ts)
 const TOWN = ['innsmouth_hybrid', 'deep_one', 'dagon_priest'] as const;
 
 export const ZADOK_CARE: Care = {
@@ -33,6 +33,7 @@ export const ZADOK_CARE: Care = {
     { id: 'three', from: [SHORE, SHORE, OUT], who: ['innsmouth_hybrid', 'innsmouth_hybrid', 'innsmouth_hybrid'], wants: 1 }, // the second in a clerk's sleeves; the third swims in, and climbs up over the end; the harbour lamp goes out as he does
     { id: 'firemen', from: [SHORE, SHORE], who: ['innsmouth_hybrid', 'innsmouth_hybrid'], wants: 1 }, // the two who let him sit by the stove. After ten quiet seconds; one blow sends either home, or a word does (`others.firemen`)
   ],
+  hush: ['p:innsmouth:33', 'p:innsmouth:45'], // (the two posts of the shore from which one hears a shot on the wharf)
   calls: { says: 'calls', sound: 'boards' },
   lost: {
     deed: 'lost_zadok',

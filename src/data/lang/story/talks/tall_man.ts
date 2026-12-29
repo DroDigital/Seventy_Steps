@@ -56,6 +56,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
     "I will write it.": "Ich schreibe ihn.",
     "He says nothing. He points to the page.": "Er sagt nichts. Er deutet auf die Seite.",
     "Say nothing of it.": "Sprechen Sie nicht davon.",
+    "Nobody could have been expected to do more.": "Mehr hätte man von niemandem erwarten können.",
     "Not yet.": "Noch nicht.",
     "Certainly.": "Gewiss.",
     "No.": "Nein.",
@@ -82,6 +83,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
       "This one is borrowed. I asked the gentleman for it, and he said no. I have not returned it yet.": "Dieser ist geliehen. Ich bat den Herrn darum, und er sagte Nein. Ich habe ihn noch nicht zurückgegeben.",
     } : {
       "I have thought about the name.": "Ich habe über den Namen nachgedacht.",
+      "That was considerate.": "Das war rücksichtsvoll.",
       "Yes?": "Ja?",
       "I have thought about the throne.": "Ich habe über den Thron nachgedacht.",
       "Yes.": "Ja.",
@@ -162,6 +164,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
     "I will write it.": "Je vais l'écrire.",
     "He says nothing. He points to the page.": "Il ne dit rien. Il désigne la page.",
     "Say nothing of it.": "N'en parlez pas.",
+    "Nobody could have been expected to do more.": "On n'aurait pu en demander davantage à personne.",
     "Not yet.": "Pas encore.",
     "Certainly.": "Certainement.",
     "No.": "Non.",
@@ -188,6 +191,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
       "This one is borrowed. I asked the gentleman for it, and he said no. I have not returned it yet.": "Celle-ci est empruntée. Je l'ai demandée à ce monsieur, et il a dit non. Je ne la lui ai pas encore rendue.",
     } : {
       "I have thought about the name.": "J'ai réfléchi au nom.",
+      "That was considerate.": "Voilà qui était prévenant.",
       "Yes?": "Oui ?",
       "I have thought about the throne.": "J'ai réfléchi au trône.",
       "Yes.": "Oui.",
@@ -268,6 +272,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
     "I will write it.": "Lo escribiré.",
     "He says nothing. He points to the page.": "No dice nada. Señala la página.",
     "Say nothing of it.": "Ni lo mencione.",
+    "Nobody could have been expected to do more.": "A nadie se le podía haber pedido más.",
     "Not yet.": "Todavía no.",
     "Certainly.": "Desde luego.",
     "No.": "No.",
@@ -294,6 +299,7 @@ export const TALL_MAN_TALK: ThreeTongues = {
       "This one is borrowed. I asked the gentleman for it, and he said no. I have not returned it yet.": "Esta es prestada. Se la pedí al caballero, y dijo que no. Todavía no se la he devuelto.",
     } : {
       "I have thought about the name.": "He pensado en el nombre.",
+      "That was considerate.": "Fue un gesto muy considerado.",
       "Yes?": "¿Sí?",
       "I have thought about the throne.": "He pensado en el trono.",
       "Yes.": "Sí.",

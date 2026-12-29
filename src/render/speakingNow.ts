@@ -3,14 +3,14 @@
  * with it, laid over the pose it has: with a new phrase the head is carried a little otherwise and the chest turns with it; what is stressed is said with the head, and a
  * moment later with a hand, if one is free, its palm toward the one it is said to; and one who is bent over a book or a pen looks up while they talk. Never every stress and
  * never the same way: which it is falls by chance (hash2), so that nobody nods in time like a toy. No hand leaves what it holds, and in a scene all is the scene's.
- * The numbers: data/fxTuning.ts `SPEAKING`.
+ * The numbers: data/fxTuning.ts `SPEAKING`, `SPEAKS_WITH`.
  */
 
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { voiceLevel } from '../core/pace';
 import { hash2 } from '../core/rng';
-import { SPEAKING } from '../data/fxTuning';
+import { SPEAKING, SPEAKS_WITH } from '../data/fxTuning';
 import type { ActKind } from '../data/npcActs';
 import type { Game } from '../systems/components';
 import type { Figure } from './figures';
@@ -190,7 +190,7 @@ export function createSpeakingNow(g: Game): SpeakingNow {
       if (g.cutscene) return;
       const talks = sounds && s.quiet < 0.8;
       const me = g.ecs.c.transform.get(g.player.id)?.pos;
-      const [H, much] = [SPEAKING.head, (SPEAKING.of as Record<string, number>)[who] ?? 1];
+      const [H, much] = [SPEAKING.head, SPEAKS_WITH[who] ?? 1];
       // Up from what they do, toward whom they speak to; one with an act of their own has that in the act.
       const to = me && act && !own ? gazeAt(f.root.rotation.y, me.x - f.root.position.x, me.z - f.root.position.z, me.y - f.root.position.y) : null;
       const up = step(s.up, to && time < s.looks ? to.weight * SPEAKING.up : 0, SPEAKING.turns, dt);

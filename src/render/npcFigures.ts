@@ -37,7 +37,7 @@ const HAIR: Readonly<Record<NpcLook['hair'], Rgb>> = { grey: mixRgb(BASE.bone, B
 type Cut = 'combed' | 'short' | 'wild' | 'long' | 'bald';
 type Item = 'spectacles' | 'chain' | 'satchel' | 'bag' | 'cane' | 'pipe' | 'flask' | 'shawl' | 'morion' | 'cuirass' | 'knit' | 'staff' | 'scarf' | 'braces' | 'gloves' | 'moustache';
 /** What each is, beyond their coat, hat and beard: their hair, how pale, a waistcoat's colour, and what they carry or wear. */
-const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number]; skin?: number; vest?: Rgb; tie?: Rgb; build?: readonly [height: number, width: number]; items: readonly Item[] }>> = {
+const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number]; skin?: number; vest?: Rgb; tie?: Rgb; build?: readonly [height: number, width: number]; shoulder?: number; items: readonly Item[] }>> = {
   peaslee: { build: [1.02, 0.96], cut: 'combed', vest: [0.42, 0.34, 0.2], tie: [0.3, 0.16, 0.14], items: ['spectacles', 'chain', 'moustache'] },
   gilman: { build: [1.03, 0.9], cut: 'wild', skin: 0.92, tie: [0.28, 0.3, 0.34], items: ['satchel', 'scarf'] },
   morgan: { build: [0.99, 1.08], cut: 'short', vest: [0.3, 0.3, 0.32], tie: [0.2, 0.2, 0.22], items: ['bag', 'gloves', 'moustache'] },
@@ -53,7 +53,9 @@ const WHO: Readonly<Record<string, { cut: Cut; pipeAt?: readonly [number, number
   akeley: { build: [1.01, 0.88], cut: 'wild', skin: 0.9, items: ['shawl', 'cane'] },
   carter: { build: [1.04, 0.96], cut: 'combed', vest: [0.26, 0.22, 0.3], tie: [0.36, 0.14, 0.18], items: ['satchel', 'cane', 'gloves'] },
   nasht: { cut: 'long', skin: 0.96, items: ['staff'] },
+  iwanicki: { build: [1.02, 1.02], cut: 'bald', items: [] }, // (broad, and no taller than others: the breadth is the body's own)
   ed: { build: [0.88, 0.88], cut: 'bald', items: [] }, // (whoever has a body of their own has its breadth in the body: one scale both ways, or a sleeve grows longer as it is raised)
+  alice: { build: [0.88, 0.88], shoulder: 0.225, cut: 'bald', items: [] }, // (a small woman; her hat makes some of it)
 };
 
 const slab = (w: number, h: number, d: number, x: number, y: number, z: number, c: Rgb, rz = 0): THREE.BufferGeometry => box(w, h, d, 0, 0, 0, c).rotateZ(rz).translate(x, y, z);
@@ -128,7 +130,7 @@ export function npcFigure(id: string, n = 0): Figure {
   const who = WHO[asset] ?? { cut: 'short' as Cut, items: [] as readonly Item[] }; // (the trader at the lamps is built as Morgan)
   const has = (i: Item): boolean => who.items.includes(i);
   const robe = look.coat === 'robe';
-  const f = skeleton('humanoid', { hip: 0.9, hunch: look.stoop ?? 0, shoulder: [0.27, 0.57], hipX: 0.11, neck: [0.63, 0], leg: 0.88, thigh: 0.42, upper: 0.3, fore: 0.28 });
+  const f = skeleton('humanoid', { hip: 0.9, hunch: look.stoop ?? 0, shoulder: [who.shoulder ?? 0.27, 0.57], hipX: 0.11, neck: [0.63, 0], leg: 0.88, thigh: 0.42, upper: 0.3, fore: 0.28 });
   const body: THREE.Mesh[] = []; // 2026-12-06: what the one skin is made of (figureSkin.ts): every part of plain cloth made below, but the eyes, which close, and a band that glows
   const part = (fig: Figure, parent: THREE.Object3D, geo: THREE.BufferGeometry, texture: Parameters<typeof hung>[3], emissive = 0): THREE.Mesh => {
     const mesh = hung(fig, parent, geo, texture, emissive);

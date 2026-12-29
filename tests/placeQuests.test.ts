@@ -199,9 +199,17 @@ function reply(g: Game, who: string, plan: Plan): void {
     const q = openQuestion(g, who);
     if (!q) return;
     const rows = openAsks(g, who).rows.filter((r) => r.kind === 'reply');
-    const row = rows.find((r) => r.id === plan.replies[q.id]) ?? rows[0];
+    const back = q.replies.find((r) => r.asking && r.id === plan.replies[q.id]);
+    if (back) { // (to ask something back is no answer: they say it, and what they asked still stands)
+      const asked = rows.find((r) => r.id === back.id);
+      expect(asked, `${who} can be asked back: ${q.id}.${back.id}`).toBeDefined();
+      expect(answer(g, who, asked!).lines.length, `${who}: ${q.id}.${back.id}`).toBeGreaterThan(0);
+      expect(openQuestion(g, who)?.id, `${who}: ${q.id} goes on waiting`).toBe(q.id);
+    }
+    const answers = rows.filter((r) => r.held);
+    const row = answers.find((r) => r.id === plan.replies[q.id]) ?? answers[0];
     expect(row, `${who} can be answered: ${q.id}`).toBeDefined();
-    if (plan.replies[q.id]) expect(row!.id).toBe(plan.replies[q.id]);
+    if (plan.replies[q.id] && !back) expect(row!.id).toBe(plan.replies[q.id]);
     expect(answer(g, who, row!).lines.length, `${who}: ${q.id}.${row!.id}`).toBeGreaterThan(0);
   }
 }

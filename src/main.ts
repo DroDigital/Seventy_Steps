@@ -157,6 +157,8 @@ import { createDeveloperCommands } from './systems/developerCommands';
 import { setStage, stageOf } from './systems/outsideLever';
 import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
+import { createCareHud } from './ui/careHud';
+import { createCareViews } from './render/careViews';
 import { createCoopHud } from './ui/coopHud';
 
 const SOFTEN_MS = 260; // how long the picture takes to soften behind a menu, and to come sharp again
@@ -310,6 +312,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
   const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
+  const careViews = createCareViews(scene, game); // a lamp that goes out, a bottle that is left, a second shadow (2026-12-29, docs/IN_YOUR_CARE.md)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
   const sky = createSky(look);
@@ -339,6 +342,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const hud = createHud(game, canvas, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5 }); // round 80: the cards wait for the veil; the quiet walk
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
+  const careHud = createCareHud(game); // somebody in his care: the hand that is asked for, the mark at the picture's edge, and what is heard, for whoever plays without sound (2026-12-29)
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
   const map = createMapScreen(game, painter, journeys.go);
   const panel = debug || opts.arena ? createDebugPanel(state, [...HINTS, ...(!__DEMO__ && opts.arena ? spawnHint(creature, variant) : [])], panelOptions(game, settings, shell.change)) : null;
@@ -470,6 +474,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           photo.after();
           hud.update(camera);
           coopHud.update(camera, canvas, extras.hidesHud);
+          careHud.update(camera, canvas, extras.hidesHud);
           return;
         }
         placeCamera(camera, game, alpha, still || extras.hidesHud ? 0 : hud.calm); // (round 80: the quiet walk draws the camera back a little)
@@ -513,6 +518,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
+        careViews.update(alpha, time);
         lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern, enclosed && !hall); // (a flame gone dark has no halo)
         shafts.update(camera.position, time, camera);
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
@@ -570,6 +576,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
         coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
+        careHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);
         if (!panel) return;
         panel.refresh();

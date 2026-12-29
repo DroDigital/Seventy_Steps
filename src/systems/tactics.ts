@@ -27,7 +27,7 @@ import { seaPartnerBusy, seaStruck } from './seaBosses';
 import { chooseAttack, remember, type Situation } from './attackChoice';
 import { afarFits, chooseOwn, isAfar, keepsOff } from './foeChoice';
 import { hasLineOfSight } from '../world/colliders';
-import { isPilot, standingPilots } from './seats';
+import { hostId, isPilot, standingPilots } from './seats';
 
 export { chooseAttack } from './attackChoice';
 
@@ -81,7 +81,7 @@ function tokensFor(g: Game, who: Entity): void {
   }
   hunters.sort((a, b) => a.key - b.key);
   let servants = 0; // a boss's summons share one place between them (round 46)
-  let given = 0;
+  let given = g.care?.wanter !== undefined && who === hostId(g) ? 1 : 0; // (one place of the crowd's is his who wants whoever is in the investigator's care: careFoes.ts, 2026-12-29)
   for (const h of hunters) {
     if (given >= AI.tokens) break;
     if (h.servant && servants++ >= 1) continue;

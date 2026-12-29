@@ -438,7 +438,21 @@ export interface CareState {
   turned: number; // ...and for how many seconds more it is turned on him instead
   said: Set<string>; // what has been said on this stretch, and is not said twice
   drawn?: { x: number; z: number; yaw: number; pace: number }; // where their trouble takes them, against his will and theirs, and how fast (m/s): they walk there instead of after him until it is mended
+  dark?: boolean; // the light they were by has gone out (the harbour lamp: systems/careNight.ts, render/careViews.ts)
+  sea?: boolean; // he has given them up, and looks away while they are fetched
+  points?: { x: number; z: number }; // who else is to be gone to first: the tracker points there
+  holds?: true; // it is over, and something of it is still to be seen: nobody is taken home before that
   passing?: true; // the investigator goes through them: they stood in his way and could not get out of it
+  beats?: Map<Entity, CareBeat>; // what each body in the scene is at, theirs and whoever has a part in it (systems/careBeat.ts)
+  held?: { by: Entity; kind: 'hand' | 'arm'; at: number }; // a hand is held out to them: whose, laid on them or taking them by the arm, and the frame it began at
+}
+
+/** What a body in a care's scene is at: a word, the frame it began at, and who has hold of them, or whom they have hold of. */
+export interface CareBeat {
+  is: string;
+  at: number;
+  with?: Entity;
+  and?: Entity; // ...and a second who has
 }
 
 export interface Game {

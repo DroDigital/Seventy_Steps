@@ -77,8 +77,9 @@ function wayOf(g: Game, name: string): XZ[] {
 
 /** He stands at the beginning of `way`, with them beside him, and it has begun. */
 function set(name: string, back = false): { g: Game; way: XZ[]; care: Care } {
-  const { care } = ROADS[name]!;
-  if (care.id === 'casey') (CARES as Care[])[CARES.length - 1] = back ? { ...care, halts: [{ id: 'back', at: care.end, rise: care.end }], end: care.halts[0].at } : care;
+  const there = ROADS[name]!.care;
+  const care = back ? mid('back', there.end, there.halts[0].at) : there; // (nobody is walked back to the well: only whether it can be walked)
+  if (care.id === 'casey') (CARES as Care[])[CARES.length - 1] = care;
   const g = createWorldGame();
   g.overworld!.slain.add('boss:curwen_pit_thing'); // (the hall of the pit lies on that road, and there is a wall of fog before it while its horror lives)
   const way = back ? [...wayOf(g, name)].reverse() : wayOf(g, name);
@@ -87,7 +88,6 @@ function set(name: string, back = false): { g: Game; way: XZ[]; care: Care } {
   for (let i = 0; i < 20; i++) stepGame(g, emptyInput());
   expect(beginCare(g, care.id), name).toBe(true);
   setCare(g, g.care!.e, { ...way[1]!, yaw: 0 });
-  if (back && care.id !== 'casey') g.care!.halt = care.halts.length - 1; // (nobody is walked back to the well: only whether it can be walked)
   return { g, way, care: careOf(care.id)! };
 }
 
@@ -125,6 +125,7 @@ describe.each(Object.keys(ROADS))('%s', (name) => {
       },
     });
     sound(`${name}, back`, w);
+    expect(w.there || g.care?.over === 'kept' || !careOpen(g), JSON.stringify(w)).toBe(true);
   }, 300000);
 
   it('at every fifth second of it he falls, rides, travels, loads, or goes sixty metres off: one of them, at the last halt, well, and nobody lost', () => {

@@ -27,6 +27,7 @@ import { createPlayerCloth } from './playerCloth';
 import { createGrowthView, type GrownFrame } from './growthViews';
 import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
+import { createCareCast } from './careActs';
 import { createSpeakingNow } from './speakingNow';
 import { edgeOf } from './swingTrails';
 import { isPostLean, type ActKind } from '../data/npcActs';
@@ -258,6 +259,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   }
 
   const speaking = createSpeakingNow(g);
+  const cast = createCareCast(g); // whoever is in the investigator's care, and whoever has a part in that (docs/IN_YOUR_CARE.md)
   let sheltered = false;
   const standing: Standing = { id: 0, dt: 0, time: 0, speed: 0, y: 0, free: 0, me: null, sheltered: false, dozing: false, stock: (ware) => stockLeft(g, ware) };
 
@@ -377,8 +379,9 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (v.stoneAt !== null) {
       pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), snow: v.sunk, kneel: set, weapon: pilot?.weapon });
       cower(f, set);
-    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, turning: id === g.player.id ? turningOf() ?? undefined : undefined, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
+    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, turning: id === g.player.id ? turningOf() ?? undefined : undefined, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined, held: pilot ? cast.hand(id, f, time, dt) : undefined });
     if (v.own && v.actK > 0) atTheirOwn(id, v, post?.yaw ?? tr.yaw, dt, time);
+    const cared = person ? cast.pose(id, v.who!, f, { time: time + id * 1.7, dt, speed, ground: groundAbout(g, f.root) }) : 0; // in his care, or in the scene of it
     if (id === g.player.id) setFinaleHand(f.handL);
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -430,7 +433,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
       const me = g.ecs.c.transform.get(g.player.id);
-      const free = (1 - Math.min(1, Math.max(0, v.actK))) * (flinch > 0 ? 0 : 1) * (g.player.mount.active || g.player.falling ? 0 : 1);
+      const free = (1 - Math.min(1, Math.max(0, v.actK, cared))) * (flinch > 0 ? 0 : 1) * (g.player.mount.active || g.player.falling ? 0 : 1);
       standing.id = id;
       standing.dt = dt;
       standing.time = time;
@@ -442,7 +445,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       standing.ground = groundAbout(g, f.root);
       standing.dozing = !post && !v.act && g.care?.e !== id && !!g.overworld && hourOf(phaseOf(simTime())) === 'waning'; // (the last hour is dozing on their feet: systems/npcLife.ts)
       livePerson(f, v.life, standing);
-      speaking.move(f, id, v.who!, v.own ? null : v.act, !!v.own && v.actK > 0.05, time, dt);
+      speaking.move(f, id, v.who!, v.own ? null : v.act, (!!v.own && v.actK > 0.05) || cared > 0.05, time, dt);
     }
     if (id === g.player.id && a && def?.hit) {
       const [from, to] = def.hit.window; // a blow cutting: its edge is followed from just before the first frame it can hit to just after the last

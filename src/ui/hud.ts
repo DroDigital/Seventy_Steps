@@ -259,6 +259,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   };
   g.events.on('Laid', (e) => see(laidWords(e.thing, e.spot)));
   g.events.on('Visited', (e) => see(e.seen));
+  g.events.on('CareSeen', (e) => see(e.words)); // (while somebody is in his care: systems/careWords.ts)
   g.events.on('SaidAloud', (e) => { // (he has no voice: his words are read, and then what comes of them)
     seen.say(tr('hud.quoted', { text: story(e.words) }));
     if (e.then) seen.say(story(e.then));

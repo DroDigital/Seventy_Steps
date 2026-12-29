@@ -17,6 +17,8 @@ import * as THREE from 'three';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
 import { part, type Figure } from '../figures';
+import { seated } from '../gown';
+import { LAP } from '../lapCloth';
 import { partWay } from './blend';
 import { Company } from './company';
 import { Gaze } from './gaze';
@@ -38,7 +40,7 @@ const [HAS_IT, GONE, GIVEN] = [0, 1, 2];
 
 const SIDE_BY_SIDE: Stance = { R: [-0.068, 0.36, -0.03], L: [0.068, 0.36, 0.03] };
 const DRAWN_IN: Stance = { R: [-0.075, 0.17, -0.02], L: [0.078, 0.185, 0.02] };
-const OTHER = { x: 0.6, z: -0.05, yaw: -0.12 } as const; // the empty chair, at her left
+const OTHER = { x: 0.6, z: 0.02, yaw: -0.16 } as const; // the empty chair, at her left
 
 type Kind = 'round' | 'chair' | 'shift'; // she begins to look round; she looks at the empty chair, and sets the bag square; she sits up
 
@@ -74,6 +76,8 @@ export function roundOf(c: number): Round {
   };
 }
 
+const GRASP = 0.04; // how far below its palm a closed hand has the handle
+const LIES = 0.25; // how far before her the bag stands on her knees, metres of the figure's
 const CARRY = 2.6; // seconds from the hand's going to the bag until it lies on her knees, or stands on the chair
 
 export function alice(f: Figure): PersonAct {
@@ -111,6 +115,7 @@ export function alice(f: Figure): PersonAct {
   const [turnWay, twistWay, leanWay, tallWay] = [new Follower(0.6, 1), new Follower(0.8, 0.95), new Follower(0.9, 0.95), new Follower(0.7, 1)];
 
   const SEAT = CHAIR.high * k;
+  const chair = { x: 0, y: SEAT, z: -0.05, yaw: 0, half: CHAIR.half * k, ahead: CHAIR.ahead * k } as const; // what her coat lies on, and hangs from
   let place = 0; // the bag: 0 on the chair, 1 on her knees...
   let goal = 0; // ...where it is going...
   let carried = 9; // ...and seconds since a hand went to it for that
@@ -124,10 +129,18 @@ export function alice(f: Figure): PersonAct {
   let faced = 0;
   let begun = false;
 
+  /** A place on her lap, `out` ahead of her hips, on the coat as it lies over her thighs. */
+  function onLap(x: number, out: number): THREE.Vector3 {
+    const knee = inFigure(f, f.legR, f.kneeR.position.clone()).add(inFigure(f, f.legL, f.kneeL.position.clone())).multiplyScalar(0.5).sub(f.body.position);
+    const long = Math.hypot(knee.x, knee.z);
+    const at = V(x, 0, out).applyAxisAngle(V(0, 1, 0), Math.atan2(knee.x, knee.z)).add(f.body.position);
+    return at.setY(f.body.position.y + (knee.y * out) / long + LAP.thigh / Math.cos(Math.atan2(knee.y, long)));
+  }
+
   /** The bag as it stands: its foot, and the way it is turned. `on`: 0 on the chair to 1 on her knees, by way of the air. */
   function bagAt(on: number): { at: THREE.Vector3; turn: THREE.Quaternion } {
-    const knees = inFigure(f, f.body, V(0, 0.085, 0.31));
-    const seat = V(OTHER.x * k - 0.02, SEAT, OTHER.z + 0.05);
+    const knees = onLap(0, LIES);
+    const seat = V(OTHER.x * k - 0.045, SEAT, OTHER.z + 0.1);
     const at = seat.lerp(knees, on);
     at.y += 0.07 * Math.sin(Math.PI * on);
     at.z += 0.2 * Math.sin(Math.PI * on); // out before her: no arm goes past its own shoulder with a weight in it
@@ -137,6 +150,7 @@ export function alice(f: Figure): PersonAct {
 
   function pose(m: Moment): void {
     const { dt } = m;
+    seated(f, chair);
     struck.length = 0;
     const w = (seed: number, pace = 1): number => life.w(seed, pace);
     if (was >= 0 && was !== m.n) since = m.n === GIVEN || m.n === HAS_IT ? 0 : -1;
@@ -218,8 +232,8 @@ export function alice(f: Figure): PersonAct {
     const toChair = Math.max(holds * (1 - ease(place)), 0.75 * squares);
     const lean = leanWay.step(Math.max(toChair, 0.7 * empty) * (1 + clamp(short * 9, 0, 1.6)), dt); // (as far as an arm asks for)
     const tall = tallWay.step(1 + 0.7 * situp + 0.5 * chin - 0.5 * looksIn - 0.25 * stopped + (m.n === GONE ? -0.35 : 0), dt);
-    f.body.position.set(0.3 * lh[0] + 0.022 * lean + 0.03 * other0, SEAT + 0.1 + 0.018 * situp * Math.sin(Math.PI * clamp((t - r.other) / 1.6)) + 0.0015 * breath, 0.02 + 0.3 * lh[2]);
-    f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.1 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
+    f.body.position.set(0.3 * lh[0] + 0.035 * lean + 0.03 * other0, SEAT + 0.085 + 0.018 * situp * Math.sin(Math.PI * clamp((t - r.other) / 1.6)) + 0.0015 * breath, 0.02 + 0.3 * lh[2]);
+    f.body.rotation.set(0.02 - 0.03 * tall + 0.4 * ll[0], legs.yaw + 0.05 * lean, -0.13 * lean + 0.05 * other0 + 0.4 * ll[2], 'YXZ');
     const shoulders = twistWay.step(clamp(wrapAngle(near - legs.yaw), -0.5, 0.5) * heeds * ramp(seen, 0.5, 1.3) * (1 - 0.7 * holds) + 0.42 * round * (n % 2 ? -1 : 1) + 0.2 * beside + 0.3 * lean, dt);
     f.torso.rotation.set(
       0.1 - 0.06 * tall - 0.022 * breath + 0.17 * gape + 0.05 * atClasp + 0.06 * ringing + 0.1 * lean + 0.13 * smooths + 0.09 * thumbs - 0.05 * flinch + 0.5 * lc[0] + 0.03 * talk,
@@ -270,43 +284,43 @@ export function alice(f: Figure): PersonAct {
     const dir = (x: number, y: number, z: number): THREE.Vector3 => V(x, y, z).applyAxisAngle(V(0, 1, 0), legs.yaw);
     const onBag = (x: number, y: number, z: number): THREE.Vector3 => V(x, y, z).multiplyScalar(1.12 * k).applyQuaternion(stands.turn).add(stands.at);
     const b = 0.003 * breath;
-    const L: Hand = { at: own(0.03, 0.135 + b, 0.27), fingers: dir(-0.85, -0.15, 0.55), palm: dir(-0.1, -1, 0), elbow: dir(0.9, -0.6, -0.35) };
-    const R: Hand = { at: own(-0.012, 0.175 + b, 0.275), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.9, -0.6, -0.35) };
+    const L: Hand = { at: own(0.03, 0.092 + b, 0.285), fingers: dir(-0.85, -0.15, 0.55), palm: dir(-0.1, -1, 0), elbow: dir(0.5, -0.8, -0.5) };
+    const R: Hand = { at: own(-0.012, 0.131 + b, 0.29), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) };
     // The ring that is not there: the left hand comes up a little, the thumb and two fingers of the right go about its fourth finger, and turn.
     const twirl = Math.sin(life.time * 6.4) * turning;
-    goes(L, ringing, { at: own(0.03, 0.185 + b, 0.27), fingers: dir(-0.75, 0.1, 0.65), palm: dir(-0.25, -0.95, -0.1) });
-    goes(R, ringing, { at: own(-0.055 + 0.008 * twirl, 0.235 + b - 0.012 * stopped, 0.32), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-1, -0.15 + 0.2 * twirl, -0.3) });
-    goes(R, stopped, { at: own(-0.012, 0.215 + b, 0.285), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.9, -0.6, -0.35) });
+    goes(L, ringing, { at: own(0.03, 0.175 + b, 0.315), fingers: dir(-0.75, 0.1, 0.65), palm: dir(-0.25, -0.95, -0.1) });
+    goes(R, ringing, { at: own(-0.055 + 0.008 * twirl, 0.225 + b - 0.012 * stopped, 0.35), fingers: dir(0.8, -0.35, 0.3), palm: dir(0.15 + 0.4 * twirl, -0.85, -0.5), elbow: dir(-0.65, -0.6 + 0.2 * twirl, -0.45) });
+    goes(R, stopped, { at: own(-0.012, 0.16 + b, 0.3), fingers: dir(0.85, -0.2, 0.5), palm: dir(0.05, -1, 0.05), elbow: dir(-0.5, -0.8, -0.5) });
     // On the bag.
     const flat = 1 - Math.max(atClasp, 0);
     const [topL, topR] = m.n === GONE
       ? [{ at: own(0.19, 0.1 + b, 0.35), fingers: dir(-0.12, -0.3, 0.95) }, { at: own(-0.19, 0.1 + b, 0.33), fingers: dir(0.16, -0.3, 0.95) }] // apart, on her knees either side of it
       : [{ at: onBag(0.075, BAG.high + 0.03, 0.012), fingers: dir(-0.45, -0.25, 0.85) }, { at: onBag(m.n === HAS_IT ? -0.02 : -0.075, BAG.high + 0.03, m.n === HAS_IT ? 0.02 : 0.012), fingers: dir(m.n === HAS_IT ? 0.55 : 0.45, -0.25, 0.85) }];
-    goes(L, onKnees * flat, { ...topL, palm: dir(-0.05, -1, -0.15), elbow: dir(1, -0.5, -0.35) });
-    goes(R, onKnees * flat, { ...topR, palm: dir(0.05, -1, -0.15), elbow: dir(-1, -0.5, -0.35) });
+    goes(L, onKnees * flat, { ...topL, palm: dir(-0.05, -1, -0.15), elbow: dir(0.45, -0.8, -0.5) });
+    goes(R, onKnees * flat, { ...topR, palm: dir(0.05, -1, -0.15), elbow: dir(-0.45, -0.8, -0.5) });
     if (smooths > 0) goes(R, smooths, { at: own(-0.17, mix(0.135, 0.1, stroking), mix(0.2, 0.47, stroking)), fingers: dir(0.1, -0.35, 0.95), palm: dir(0.1, -1, -0.25), elbow: dir(-1, -0.2, -0.5) });
     if (empty > 0) goes(L, empty, { at: V(OTHER.x * k - 0.03, SEAT + 0.028, 0.04 + 0.03 * stroking), fingers: dir(0.45, -0.3, 0.85), palm: dir(0, -1, -0.15), elbow: dir(0.7, 0.2, -0.7) });
     if (thumbs > 0) goes(R, thumbs, { at: onBag(-0.03 + 0.05 * stroking, BAG.high + 0.032, BAG.deep * 0.5 - 0.005), fingers: dir(0.7, -0.45, 0.4), palm: dir(0.15, -0.8, -0.6), elbow: dir(-1, -0.2, -0.3) });
     // Its handle, on the way.
-    if (holds > 0) goes(L, holds, { at: onBag(0, BAG.high + BAG.handle + 0.004, 0), fingers: dir(mix(0.3, -0.5, place), -0.75, 0.55), palm: dir(-0.8, -0.35, mix(0.1, -0.35, place)), elbow: dir(mix(0.6, 1, place), mix(0.45, -0.45, place), mix(-0.7, -0.45, place)) });
+    if (holds > 0) goes(L, holds, { at: onBag(0, BAG.high + BAG.handle - GRASP, 0), fingers: dir(mix(0.3, -0.5, place), -0.75, 0.55), palm: dir(-0.8, -0.35, mix(0.1, -0.35, place)), elbow: dir(mix(0.75, 0.6, place), mix(-0.1, -0.7, place), mix(-0.6, -0.5, place)) });
     if (squares > 0) goes(L, squares, { at: V(-0.06, BAG.high + 0.035, 0.02).multiplyScalar(1.12 * k).applyQuaternion(stands.turn).add(stands.at), fingers: dir(0.75, -0.45, 0.45), palm: dir(0.25, -0.95, -0.15), elbow: dir(0.4, 0.35, -0.9) });
     // The clasp: the thumb on it, and the left hand has the frame.
     if (atClasp > 0) {
-      goes(R, atClasp, { at: onBag(-0.03, BAG.high + 0.026, BAG.deep * 0.5 + 0.05 * gape + 0.012), fingers: dir(0.75, -0.55, 0.15), palm: dir(0.3, -0.45, -0.85), elbow: dir(-1, 0.05, -0.2) });
-      goes(L, atClasp, { at: onBag(0.095, BAG.high + 0.03 - 0.01 * gape, -0.005), fingers: dir(-0.5, -0.35, 0.75), palm: dir(-0.35, -0.9, 0.1), elbow: dir(1, 0.05, -0.3) });
+      goes(R, atClasp, { at: onBag(-0.03, BAG.high + 0.026, BAG.deep * 0.5 + 0.05 * gape + 0.012), fingers: dir(0.75, -0.55, 0.15), palm: dir(0.3, -0.45, -0.85), elbow: dir(-0.75, -0.5, -0.4) });
+      goes(L, atClasp, { at: onBag(0.095, BAG.high + 0.03 - 0.01 * gape, -0.005), fingers: dir(-0.5, -0.35, 0.75), palm: dir(-0.35, -0.9, 0.1), elbow: dir(0.7, -0.55, -0.4) });
     }
     if (situp > 0) { // both hands bear on her knees as she comes up
       goes(L, situp * (1 - place), { at: own(0.13, 0.1, 0.33), fingers: dir(-0.15, -0.3, 0.95), palm: dir(-0.05, -1, -0.2), elbow: dir(1, -0.1, -0.5) });
       goes(R, situp * (1 - place), { at: own(-0.13, 0.1, 0.33), fingers: dir(0.15, -0.3, 0.95), palm: dir(0.05, -1, -0.2), elbow: dir(-1, -0.1, -0.5) });
     }
     theGlove(m, gives, takes, L, R, onBag, dir);
-    open(f, 'L', -0.95 - 0.5 * squares + 1.1 * holds);
-    open(f, 'R', -0.95 + 0.5 * ringing * (1 - stopped) + 0.5 * atClasp);
+    open(f, 'L', -1.6 + 1.75 * holds + 0.4 * ringing * (1 - stopped));
+    open(f, 'R', -1.6 + 1.1 * ringing * (1 - stopped) + 1.1 * atClasp);
     short = Math.max(short - dt * 0.05, holds > 0.3 || squares > 0.3 || empty > 0.3 ? beyond(f, 'L', L.at, 0.56) : 0);
     reach(f, 'L', L, dt);
     reach(f, 'R', R, dt);
-    const aloft = holds * Math.min(1, 5 * place, 5 * (1 - place)); // in the air it hangs from the hand itself
-    if (aloft > 0) bag.group.position.addScaledVector(handOf(f, 'L').at.sub(onBag(0, BAG.high + BAG.handle + 0.004, 0)), aloft);
+    const aloft = holds * Math.min(1, 14 * place, 14 * (1 - place)); // in the air it hangs from the hand itself
+    if (aloft > 0) bag.group.position.addScaledVector(handOf(f, 'L').at.sub(onBag(0, BAG.high + BAG.handle - GRASP, 0)), aloft);
     if (glove.visible && gloveInHand > 0) { // it goes where the hand is, once that is set
       const palm = handOf(f, 'R');
       glove.position.lerp(palm.at.clone().addScaledVector(palm.palm, 0.03), gloveInHand);

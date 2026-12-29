@@ -11,6 +11,8 @@ export const VOCABULARY: ReadonlySet<string> = new Set([
   'seal', 'seals', 'sealed', 'shub', 'void', 'slumber', 'archives',
   // a deed of the Tall Man's path (the names read at the throne), one who waits at a place (Charles Ward: his whole name is looked for), and another's quest: English words, and the lantern's ward
   'names', 'ward', 'square',
+  // the old general of the cats, and what most licences and half the Spanish tongue say; the tall man's instrument, and the brass one of the surveyor, who stands in the demo
+  'general', 'instrument',
   // a side quest's id, and the tale of a secret the demo keeps ("The Thing on the Doorstep": data/poisWaking.ts, arkham_doorstep)
   'doorstep',
   // kits and materials of the dungeons' looks (data/kits.ts)

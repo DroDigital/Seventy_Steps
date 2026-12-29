@@ -52,7 +52,8 @@ export interface Moments {
   drop(): void;
 }
 
-export function createMoments({ every, hold, wants, shown }: MomentPlan = LAST): Moments {
+export function createMoments(plan: MomentPlan = LAST): Moments {
+  const { wants, shown } = plan;
   let target: THREE.WebGLRenderTarget | null = null;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -67,13 +68,13 @@ export function createMoments({ every, hold, wants, shown }: MomentPlan = LAST):
   return {
     take(renderer, from) {
       const now = performance.now() / 1000;
-      if (!wants(now) || now - last < every) return;
+      if (!wants(now) || now - last < plan.every) return;
       if (!target) {
         target = new THREE.WebGLRenderTarget(TILE[0] * ACROSS, TILE[1] * DOWN, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false });
         target.scissorTest = true;
         shown.uMoments.value = target.texture;
       }
-      const all = fresh || now - last > hold + every;
+      const all = fresh || now - last > plan.hold + plan.every;
       fresh = false;
       last = now;
       (quad.material as THREE.ShaderMaterial).uniforms.uFrom.value = from;

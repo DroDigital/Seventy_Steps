@@ -263,13 +263,15 @@ written into the mp3's own frames (steps of 1.5 dB), so that nothing is coded tw
 - **Father Iwanicki** needs what the Count and Father Merluzzo needed: a first sentence of his description in Polish, `[strong Polish accent]` before every line, and the spelling
   (*de*, *dat*, *dey*, *vent*, *vould*, *vindow*; *Ivanitski*, *Joe Mazurevich*), in about one word of five, so that he is understood at the first hearing. *What*, *were*, *words*, *wall* and
   *with a* are left as they stand: as *vat*, *vere*, *vords*, *vall* and *vit a* a recogniser heard other words in them (*that*, *divorce*, *Duval*), and six of his lines were made again for it. A thicker tag and doubled r's bring no more of the accent.
-- **Charles Dexter Ward** says *Jenckes* Street as "Jenks", and *Pawtuxet* is given in IPA, as for the others who say it. "You did come. What's lit?" is his first take, the brightest thing he says:
-  in two calmer ones a recogniser of sounds heard "What's led?" and "What's laid?".
+- **Charles Dexter Ward** says *Jenckes* Street as "Jenks", and *Pawtuxet* is given in IPA, as for the others who say it. "You did come. What's lit?" is put together from two takes
+  (29 December): his first try went up to 380 Hz, and in two calmer ones a recogniser heard "What's led?" and "What's laid?"; so "You did come." is the warm one, and "What's lit?" is as he says it, clearly, at
+  the end of another line. It lies between 96 and 320 Hz.
 - **Eliza Tillinghast** speaks English as it was before there was an America: of her three previews one was a modern American, and was left. Years are written out in the request
   (*seventeen sixty-three*). Ward and Weeden are Americans, and had to stay so. **Ezra Weeden** was chosen for being nobody else: his other two previews were too near to Ammi Pierce and Zadok.
 - **Barnabas Marsh** says no *m*, no *b* and no *p*, for his lips no longer meet: his lines are written so, and a new one must be. Nothing in his description says it, or the voice would lisp.
 - **Pth'thya-l'yi** says her name as "Pith-thee-ya lee". Her voice is strange by its depth alone: every word is finished, and nothing in it growls.
-- **Old Whateley** is asked for with *aout* as `/ˈæʊt/`: as it is spelled he said "about". *Drat ye* is `/ˈdræt ˈjiː/`, *arter* `/ˈɑːftə/`, *Whateley* "Whaitly", *Yog-Sothoth* in IPA. **Lavinia's** *yourn*
+- **Old Whateley** is asked for with *aout* as `/ˈæʊt/`: as it is spelled he said "about". *Drat ye* is `/ˈdræt ˈjiː/`, *arter* `/ˈɑːftə/`, *Whateley* "Whaitly", *Yog-Sothoth* in IPA.
+  *Twicet*, one syllable, came out as "twice-it": the small vowel was cut out of the take. **Lavinia's** *yourn*
   is `/jɔːɹn/`: as it is spelled it was heard as "urine". Her other spellings stand as they are written.
 - **Jan Martense** says his own name as a Dutchman does, "Yahn Mar-ten-seh", with a rolled r; Arthur Munroe, who is none, says "Mar-tens". Both are left so.
 - **Whoever comes to a place next is done in the same way**, and gets a row in the table above, an entry in `people.json`, one in the cast, and leaves `UNHEARD` (`data/asks/unheard.ts`).
@@ -297,6 +299,15 @@ A designed voice is made with `creative_design_voice` (a description and a line 
 refused one description once (Brown Jenkin's, which said a man trapped in a rat; it passed said plainly as a creature).
 
 ## What was checked, and what was not
+
+**29 December 2026 (a second pair of ears over all thirteen who wait at the places, 313 recordings):** somebody who had made none of them measured each file again and trusted no report. Every line was read back by
+`small.en`, and the 104 where it wrote something else, or that are short or were made again, once more by `medium.en`; where the two did not agree, by a recogniser of sounds and by the shape of the sound at that place. Every file was laid
+back onto the take it was cut from, to see what stood just outside each cut. **Three were mended, none asked for again:** Old Whateley's "A key?" began with the last *k* of the line before it in the take ("Milk."), and was cut again; his
+*twicet* had two syllables; and Ward's "You did come. What's lit?" was too shrill (above). Twelve soft lines of Clapham-Lee, Alice, Barnabas Marsh and Pth'thya-l'yi were raised by 1.5 to 3 dB. Every file begins within
+0.2 s and ends within 0.4 s, no peak stands over -1 dB, and no click was found. Each person's middle loudness lies between -20.9 and -23.4 LUFS (the fifteen at the signs: -18.8 to -26.1, their middle -23), and the softest lines at the shore stand over the surf.
+They speak 4.1 to 5.3 syllables a second without the pauses, as everybody else does; Jan Martense and Ward are the quickest. The nearest pairs, over every line: Iwanicki and Joe Mazurewicz 0.62, Clapham-Lee and Johansen 0.53 (another
+accent and another land), then nobody over 0.49; people cast long ago come to 0.63. None has a telephone's band. **What stays:** "arter me" is said "after me"; "Drat ye" runs together; Lavinia's *daown*, *aout* and *naow* are nearly plain; Noyes's "Nobody's said" sounds
+much like "Nobody said". Nobody has listened to them.
 
 **29 December 2026 (the other seven who wait at the places: Barnabas Marsh 27, his wife 19, Pth'thya-l'yi 23, Lavinia 31, Old Whateley 27, Noyes 22, Jan Martense 25): 174 recordings, 15 minutes, 14.2 MB,** in 25
 takes, one design each, chosen and read back as the first six were (next paragraph). Every word is there. What the recogniser wrote otherwise is the hill people's spelling ("sit down" for *set daown*), names and numbers.

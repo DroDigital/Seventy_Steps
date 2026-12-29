@@ -75,16 +75,17 @@ export function course(keys: readonly Key[], t: number): number {
   const h = t1 - t0;
   const s = (t - t0) / h;
   const [s2, s3] = [s * s, s * s * s];
-  return v0 * (2 * s3 - 3 * s2 + 1) + slope(i) * h * (s3 - 2 * s2 + s) + v1 * (3 * s2 - 2 * s3) + slope(i + 1) * h * (s3 - s2);
+  const v = v0 * (2 * s3 - 3 * s2 + 1) + slope(i) * h * (s3 - 2 * s2 + s) + v1 * (3 * s2 - 2 * s3) + slope(i + 1) * h * (s3 - s2);
+  return Math.min(Math.max(v, Math.min(v0, v1)), Math.max(v0, v1)); // (it lies between them but for a rounding)
 }
 
 /** What changes over the scene, led through its beats. */
 const COURSE: Readonly<Record<'size' | 'shown' | 'dark' | 'dust' | 'open' | 'turn' | 'blend' | 'near' | 'past' | 'figure' | 'head' | 'shaft' | 'hush' | 'bud', readonly Key[]>> = {
-  size: [[6, 5 * DEG], [14, 9 * DEG], [24, 22 * DEG], [34, 35 * DEG], [42, 45 * DEG], [50, 46 * DEG], [64, 30 * DEG], [68, 27 * DEG], [75, 2 * DEG]],
+  size: [[6, 5 * DEG], [14, 9 * DEG], [24, 22 * DEG], [34, 35 * DEG], [42, 45 * DEG], [50, 46 * DEG], [64, 30 * DEG], [68, 27 * DEG], [71.5, 18 * DEG], [75, 2 * DEG]],
   shown: [[6, 0], [10, 1], [71.5, 1], [75, 0]],
   dark: [[6, 0], [12, 1], [70, 1], [75, 0]],
   dust: [[7, 0], [13, 1], [34, 0.75], [54, 0.35], [68, 0.2], [74, 0]],
-  open: [[13.5, 0], [24, 0.42], [34, 0.8], [42, 1], [66, 1], [74.5, 0]],
+  open: [[13.5, 0], [24, 0.42], [34, 0.8], [42, 1], [69, 1], [75, 0]],
   turn: [[42, 0], [47, 0.42], [54, 1], [65.5, 1], [71, 2]],
   blend: [[44.2, 0], [46.3, 1], [47, 1], [49.6, 0]],
   near: [[14, 0], [34, 0.35], [42, 1], [56, 1], [68, 0.7], [75, 0]],

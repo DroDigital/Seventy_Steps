@@ -10,7 +10,7 @@ import { part, shade, type Figure } from '../figures';
 import { box, tint } from '../meshKit';
 import { BASE, mixRgb, type Rgb } from '../palette';
 
-export const CHAIR = { high: 0.47, half: 0.215 } as const; // to the top of its seat; and half as broad
+export const CHAIR = { high: 0.43, half: 0.215, ahead: 0.185 } as const; // to the top of its seat; half as broad; and from the middle of the seat to its front edge
 
 const joined = (all: readonly THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(all.map((g) => (g.index ? g.toNonIndexed() : g)));
 

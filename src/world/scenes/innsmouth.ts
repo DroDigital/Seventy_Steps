@@ -113,7 +113,7 @@ export function marshRefinery(k: SceneKit): void {
   k.chest(6.2, 3.4); // (by the crates, ready for the cart: not before whoever keeps the counter)
   k.flask(3.4, -3.3);
   k.keep(7.2, -1.4);
-  for (const [a, c] of [[5.4, 2.6], [5, -1.4], [3.6, -6.2], [7.4, 1.2]] as const) k.post(a, c);
+  for (const [a, c] of [[5, 1.9], [5, -1.4], [3.6, -6.2], [7.4, 1.2]] as const) k.post(a, c);
   k.strew(5, 2, 8, (a, c, i) => k.put(i % 2 ? 'rh_plank' : 'sc_boards', a, c, { face: k.rng() * 360, walk: true }));
 }
 

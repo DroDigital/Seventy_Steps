@@ -57,4 +57,8 @@ export const ES_ERRANDS: StoryTable = {
     "The Idol of Ib": "El ídolo de Ib",
     "Sea-green, and no longer than a hand. It was facing the other way a moment ago.": "Verde mar, y no más largo que una mano. Hace un momento miraba hacia el otro lado.",
   },
+  zadok_bottle: {
+    "Zadok's Bottle": "La botella de Zadok",
+    "Brown glass, and full to the stopper. He had been keeping it for when he woke.": "Vidrio marrón, y llena hasta el tapón. La guardaba para cuando despertara.",
+  },
 };

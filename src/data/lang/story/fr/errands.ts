@@ -57,4 +57,8 @@ export const FR_ERRANDS: StoryTable = {
     "The Idol of Ib": "L'Idole d'Ib",
     "Sea-green, and no longer than a hand. It was facing the other way a moment ago.": "Vert de mer, et pas plus longue qu'une main. Il y a un instant, elle regardait de l'autre côté.",
   },
+  zadok_bottle: {
+    "Zadok's Bottle": "La Bouteille de Zadok",
+    "Brown glass, and full to the stopper. He had been keeping it for when he woke.": "Du verre brun, et pleine jusqu'au bouchon. Il la gardait pour son réveil.",
+  },
 };

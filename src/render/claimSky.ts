@@ -51,8 +51,8 @@ export interface ClaimSky {
   update(state: ClaimState | null, dt: number, quality?: 0 | 1 | 2): void;
   /** What stays of it in the sky (null: nothing), and the seconds its slow breath goes by. */
   rest(bud: ClaimRest | null, time: number): void;
-  /** Where the eye looks, from which it takes how it turns; `now`: at once, not a beat late (a photograph). */
-  gaze(camera: THREE.Camera, dt: number, now?: boolean): void;
+  /** Where the eye looks, from which it takes how it turns; `atOnce`: not a beat late, and the square drawn anew this frame (a photograph). */
+  gaze(camera: THREE.Camera, dt: number, atOnce?: boolean): void;
   /** Draws the square if this is a frame for it, and keeps his last minutes of `last`, the picture as the frame before left it. */
   march(renderer: THREE.WebGLRenderer, last?: THREE.Texture): void;
   /** Its programs made ready while the world is quiet, so that nothing stutters when it opens. After the world's own (`warm`), never beside them. */
@@ -150,6 +150,7 @@ export function createClaimSky(): ClaimSky {
       if (bud) claimFrame(bud.bearing, bud.elevation, uniforms.uClaimBudTo.value);
     },
     gaze(camera, dt, atOnce = false) {
+      if (atOnce) since = Infinity;
       if (!now || now.look) return;
       camera.getWorldDirection(forward).applyMatrix3(claimFrame(now.bearing, now.elevation, toward));
       const k = atOnce || since === Infinity ? 1 : 1 - Math.exp(-dt / CLAIM.lag);

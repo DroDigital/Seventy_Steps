@@ -8,6 +8,8 @@
  * Pure: no Three.js.
  */
 
+import type { Entity } from '../core/ecs';
+import type { XZ } from '../core/geom';
 import { careOf } from '../data/careFolk';
 import { CARE_IDS, type CareId, type LostHow } from '../data/careFolk/types';
 import { DEEDS, gaveDeed, lostDeed } from '../data/deeds';
@@ -15,6 +17,8 @@ import { careKey, gaveKey, keptKey, lostKey, truceKey } from '../data/outsideKey
 import type { CareFate } from '../data/epilogues';
 import { careAsked, careOpen, careOver, isGiven, isKept } from './careKept';
 import type { Game } from './components';
+import { creatureOf } from './creatures';
+import { realmAt } from '../world/worldMap';
 import { deed, isDone, isTurned, remeasure, standBy } from './outsideness';
 import { careEnded, cared } from './quests';
 
@@ -96,6 +100,25 @@ export const truceIn = (g: Game, realm: string): boolean => !!g.overworld?.told.
 export function letsPass(g: Game, creature: string, realm: string): boolean {
   if (!truceIn(g, realm)) return false;
   return CARE_IDS.some((id) => g.overworld!.told.has(gaveKey(id)) && DEEDS[gaveDeed(id) ?? '']?.realm === realm && !!careOf(id)?.gave?.lets?.includes(creature));
+}
+
+const looked = new WeakMap<Game, { frame: number; is: boolean }>();
+
+/** Whether there is any truce at all: looked up once in a step, for every foe asks. */
+function anyTruce(g: Game): boolean {
+  const was = looked.get(g);
+  if (was?.frame === g.frame) return was.is;
+  const is = [...(g.overworld?.told ?? [])].some((k) => k.startsWith(truceKey('')));
+  looked.set(g, { frame: g.frame, is });
+  return is;
+}
+
+/** ...and the same of one that stands there. */
+export function letsBy(g: Game, e: Entity, at: XZ): boolean {
+  if (!anyTruce(g)) return false;
+  const creature = creatureOf(g, e)?.id;
+  const realm = realmAt(at.x, at.z)?.id;
+  return creature !== undefined && realm !== undefined && letsPass(g, creature, realm);
 }
 
 /** The next rest ends it, wherever that is. */

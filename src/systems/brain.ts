@@ -34,6 +34,8 @@ import { targetsOf } from './targets';
 import { awaitsIntroduction } from './npcIntroduction';
 import { catchUp, followPace, followPoint, recordTrail } from './allyTrail';
 import { springs } from './ambush';
+import { careMind } from './careFoes';
+import { letsBy } from './careLedger';
 import { isPilot } from './seats';
 
 export { chooseAttack } from './tactics';
@@ -156,13 +158,14 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   const dt = 1 / SIM.hz;
   if (br.evadeIn) br.evadeIn--;
   let [quarry, clarity]: [Entity | null, number] = [null, 0];
+  const passes = br.state !== 'engage' && letsBy(g, id, tr.pos); // (whoever was given somebody lifts no head as the investigator goes by, until his next rest: careLedger.ts, 2026-12-29)
   if (br.state === 'engage' && br.target !== null && tracks(g, id, br.target, p, noise)) [quarry, clarity] = [br.target, 1];
-  else for (const f of targetsOf(g, id)) {
+  else if (!passes) for (const f of targetsOf(g, id)) {
     const s = sight(g, id, f, p);
     if (s > clarity) [quarry, clarity] = [f, s];
   }
   const pp = c.transform.get(g.player.id)?.pos;
-  const heard = quarry === null && pp !== undefined && noise > 0 && targetsOf(g, id).includes(g.player.id) && hears(g, id, pp, noise);
+  const heard = !passes && quarry === null && pp !== undefined && noise > 0 && targetsOf(g, id).includes(g.player.id) && hears(g, id, pp, noise);
   if (quarry !== null || heard) {
     const at = quarry !== null ? c.transform.get(quarry)!.pos : pp!;
     [br.target, br.last, br.lost] = [quarry ?? g.player.id, { x: at.x, z: at.z }, 0];
@@ -224,6 +227,7 @@ export function brainSystem(g: Game): void {
     const tr = transform.get(id)!;
     m.vx = 0;
     m.vz = 0;
+    if (careMind(g, id, br, a, m, tr)) continue; // (one of those who come for somebody in the investigator's care: careFoes.ts, 2026-12-29)
     if (isSheltered(g) && isPilot(g, br.target)) letGo(br); // (nothing reaches the investigator while they are sheltered: targets.ts)
     if (g.cutscene && (isPilot(g, br.target) || g.ecs.c.fight.get(id)?.engaged)) continue; // (a horror stands through a scene whoever it is after)
     if (isAbsent(g, id) || a.frozen || (health.get(id)?.hp ?? 0) <= 0 || waitsToJoin(g, id, br)) continue;

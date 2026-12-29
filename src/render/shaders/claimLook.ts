@@ -141,7 +141,7 @@ float foldDust(vec2 p, float reach) {
   return (light * 0.8 + cloud * 0.62) * (1.0 - smoothstep(0.35 * reach, reach, length(p)));
 }
 
-vec4 foldFigure(vec2 p, float tall) {
+vec3 foldFigure(vec2 p, float tall) {
   vec2 q = p / tall;
   q.y += 0.5;
   float lift = uClaimHead;
@@ -156,7 +156,7 @@ vec4 foldFigure(vec2 p, float tall) {
   float arm = max(abs(q.x - mix(0.19, 0.15, smoothstep(0.35, 0.72, q.y))) - 0.032, abs(q.y - 0.54) - 0.2);
   body = min(body, arm);
   float lamp = length(q - vec2(0.225, 0.3));
-  return vec4(1.0 - smoothstep(-0.006, 0.012, body), exp(-lamp * lamp * 260.0), exp(-lamp * 6.5), q.x);
+  return vec3(1.0 - smoothstep(-0.006, 0.012, body), exp(-lamp * lamp * 260.0), exp(-lamp * 6.5));
 }
 
 vec4 claimLook(vec3 ray) {
@@ -183,7 +183,7 @@ vec4 claimLook(vec3 ray) {
     vec2 q = p - uClaimGaze * (0.015 + 0.2 * k * uClaimNear) * size;
     q = foldTurned(q, -(float(i) * 2.39996 + uClaimRoll + 0.05 * sin(uClaimTime * 0.23 + float(i))));
     float len = size * mix(1.0, 0.36, k) * (0.88 + 0.2 * own) * mix(0.16, 1.0, opened);
-    float root = mix(-0.04, 0.86, shut) * len;
+    float root = mix(-0.14, 0.86, shut) * len;
     float tip = mix(1.0, -0.2, shut) * len;
     float span = tip - root;
     span = abs(span) < 0.12 * len ? 0.12 * len * (span < 0.0 ? -1.0 : 1.0) : span;
@@ -213,13 +213,16 @@ vec4 claimLook(vec3 ray) {
     presence = max(presence, inside * smoothstep(0.0, 0.08, uClaimOpen));
   }
 
+  float seed = exp(-r * r / (0.0036 * size * size)) * smoothstep(0.1, 0.5, uClaimOpen) * (1.0 - uClaimPetal[19]);
+  col = mix(col, foldHue(0.9, hue), 0.85 * seed);
+
   if (uClaimFigure > 0.001) {
     float behind = exp(-dot(p, p) / (0.085 * size * size)) * uClaimFigure;
     col = mix(col, foldHue(0.35 + 0.6 * behind, max(hue - 0.55, 0.0)), 0.92 * behind);
-    float beam = (1.0 - smoothstep(0.05 * size, 0.13 * size, abs(p.x))) * smoothstep(-0.24 * size, -0.12 * size, p.y) * uClaimShaft;
-    col = mix(col, vec3(0.86, 0.6, 0.36), 0.7 * beam);
-    vec4 man = foldFigure(p, 0.42 * size);
-    vec3 cloth = mix(vec3(0.05, 0.03, 0.035), vec3(0.57, 0.39, 0.145), uClaimShaft * smoothstep(-0.02, 0.09, abs(man.w)) * 0.8);
+    float beam = exp(-pow(p.x / ((0.09 + 0.05 * p.y / size) * size), 2.0)) * smoothstep(-0.26 * size, -0.1 * size, p.y) * (1.0 - smoothstep(0.5 * size, 1.1 * size, p.y)) * uClaimShaft;
+    col = mix(col, vec3(0.9, 0.62, 0.36), 0.62 * beam);
+    vec3 man = foldFigure(p, 0.42 * size);
+    vec3 cloth = mix(vec3(0.05, 0.03, 0.035), vec3(0.93, 0.84, 0.58), uClaimShaft * max(smoothstep(0.7, 0.98, p.y / (0.42 * size) + 0.5), 0.9 * man.z));
     col = mix(col, cloth, man.x * uClaimFigure);
     col = mix(col, vec3(0.93, 0.84, 0.58), clamp(man.y + 0.3 * man.z, 0.0, 1.0) * uClaimFigure);
   }

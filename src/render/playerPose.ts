@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import type { MoveDef } from '../data/moves';
 import type { Stowed } from '../data/player/playerClips';
 import { SIM } from '../data/tuning';
+import type { HandOut } from './careActs/hand';
+import { handHeld } from './careHand';
 import type { Figure } from './figures';
 import { blendAt, type Ground } from './gait';
 import { breathe } from './playerActing';
@@ -58,6 +60,7 @@ export interface PlayerInput {
   footing?: Footing; // where his boots stand in the world (none: where the clip has them)
   turning?: { at: number; sure: number }; // the silver key turned before the Guide (turningHand.ts)
   offered?: { out: number; closed: number }; // his free hand held out for what is given him, and closed on it: 0 to 1
+  held?: HandOut; // his free hand held out to somebody in his care, or laid on them (careHand.ts)
 }
 
 /** A clip of his at frame `t`, as a body. */
@@ -162,6 +165,7 @@ function kneeling(p: PlayerInput, k: number, out: BodyPose): void {
   mixBody(out, OVER, on);
 }
 const X = new THREE.Vector3(1, 0, 0);
+const KNELT = 0.8; // how far into that kneel he goes to somebody who sits or lies: down, and his brow not bent to his hands
 
 /** His left arm at his holster for as long as the revolver he is done with wants it there (weaponStow.ts), whatever else he does: but in a move that needs that hand, and with his guard up. */
 function putAway(f: Figure, p: PlayerInput, out: BodyPose): void {
@@ -185,12 +189,14 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   if (!playerClip(`${p.weapon}.idle`)) return false;
   if (f.hold) f.hold.weapon = p.weapon;
   carried(p, BODY);
-  if (p.kneel) kneeling(p, p.kneel, BODY);
+  const knelt = Math.max(p.kneel ?? 0, KNELT * (p.held?.kneel ?? 0));
+  if (knelt) kneeling(p, knelt, BODY);
   else if (!p.guard) sheathe(p, BODY);
   putAway(f, p, BODY);
   if (p.offered) offered(p.offered.out, BODY);
   else if (p.turning) turned(p.turning.at, p.turning.sure, BODY);
-  lay(BODY, p, blendAt(p.speed).stride * (1 - (p.kneel ?? 0)));
+  if (p.held) handHeld(BODY, p.held);
+  lay(BODY, p, blendAt(p.speed).stride * (1 - knelt));
   setBody(f, BODY);
   const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)
   const busy = drawn && gunOut(f, p.time);
