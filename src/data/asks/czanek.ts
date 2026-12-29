@@ -23,7 +23,7 @@ export const CZANEK: Asks = {
       first: true, alive: 'terrible_old_man', when: [at(QUEST, 3)],
     },
     ask('the_wait', 'What did you do, while you waited?', "[defensively] I looked at my watch. [pause] I ate Manny's doughnut. He said, don't you touch that, and I figured, he's gonna be rich in ten minutes, what's a doughnut? [quietly] I owe him a nickel. I don't know how you'd get it to him."),
-    { ...ask('the_car', 'Did you try the car?', "[sheepishly] I sat in it. I got the key in and everything. [pause] It's an awful big car, for one guy."), when: [at(QUEST, 'done')] },
+    { ...ask('the_car', 'What is wrong with the car?', "[sheepishly] It runs. I sat in it. I got the key in and everything. [pause] It's an awful big car, for one guy."), when: [at(QUEST, 'done')] },
   ],
 
   questions: [],

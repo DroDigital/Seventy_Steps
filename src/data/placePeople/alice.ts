@@ -94,8 +94,8 @@ export const ALICE: PlacePerson = {
   region: 'hub',
   at: [ // the same chair in all of them: what is changed is what she has in her bag (render/personActs/alice.ts)
     { ...LAST_CHAIR, told: left('hers') }, // it is in it again
-    { ...LAST_CHAIR, when: at(QUEST, 'done') }, // it is with her son, or with whoever lost it
-    { ...LAST_CHAIR, when: at(QUEST, 2) }, // the investigator has it
+    { ...LAST_CHAIR, when: [at(QUEST, 'done')] }, // it is with her son, or with whoever lost it
+    { ...LAST_CHAIR, when: [at(QUEST, 2)] }, // the investigator has it
     LAST_CHAIR,
   ],
   body: { kind: 'person', look: { coat: 'grey', hat: 'cap', hair: 'grey' }, figure: ID },

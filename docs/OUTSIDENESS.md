@@ -509,6 +509,7 @@ other players; Chinese and Russian.
 | `systems/roadLever.ts` | the developer's levers: `roads`, `road <ending>`, `open hand` |
 | `data/strangers.ts` | those who can be spoken with and stand at no sign, behind no door and at no place: the Guide once he has yielded, the tall man beside the throne |
 | `systems/guide.ts` | the Guide who has yielded: his fight over for good, the talk, the nine turnings shown, standing aside, and how he stands in his ring afterwards |
+| `render/turningHand.ts`, `render/dreamedKey.ts`, the clip `turnings` | what is seen while the turnings are held: his free hand, the key that is dreamt into it, the light in the Guide's sphere, and the Gate coming up out of the floor |
 | `data/epilogues.ts`, `systems/fates.ts` | what became of whom, on the card: eight at most, the weightiest first |
 
 What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a count); read `told` in an inner loop (the stage is cached and refreshed on `Deed`); write anything of the lantern's; add to `data/npcs.ts`; put a screen's blow into the fight when a talk ends by a click. Its programs are made ready while the world loads: **the scene in the sky must not stutter.**

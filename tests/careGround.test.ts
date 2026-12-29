@@ -345,6 +345,8 @@ describe('the way back', () => {
       const g = doneTo(c, 'lost');
       expect(secondShadow(g)).toBe(c.id);
       expect(aloudNow(g).filter((x) => careOfDeed(x.deed)), 'there is somebody to say it to').toEqual([]);
+      const theirs = openAsks(g, who); // (a question of their own is put first, and nothing is told them before it is answered: Ammi's, of the sky)
+      if (theirs.question) answer(g, who, theirs.rows.find((r) => r.kind === 'reply' && !theirs.question!.replies.find((x) => x.id === r.id)!.deed)!);
       const rows = (): string[] => openAsks(g, who).rows.map((r) => r.id);
       expect(rows().filter((r) => /^(told|kind)_/.test(r)), 'nothing in his hand yet').toEqual([]);
       const [left] = leftNow(g);

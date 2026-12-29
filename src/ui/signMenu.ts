@@ -193,7 +193,9 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     const open = courtEndings(g, COURT_SIGN);
     if (open.length) return open.map((id) => t(id === 'herald' ? 'sign.courtHerald' : 'sign.courtSeal')).join(' ');
     const first = roadLead(g).text;
-    return first === currentLead(g)?.text ? t('sign.courtNone') : `${t('sign.courtNone')} ${first}`;
+    if (first === currentLead(g)?.text) return t('sign.courtNone');
+    const here = ` ${story(signPlace(COURT_SIGN)?.name ?? '')}.`; // (what is to be done at the Court itself needs no word of where)
+    return `${t('sign.courtNone')} ${first.endsWith(here) ? first.slice(0, -here.length) : first}`;
   };
 
   function build(panel: HTMLElement): void {

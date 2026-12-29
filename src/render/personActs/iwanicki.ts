@@ -214,8 +214,9 @@ export function iwanicki(f: Figure): PersonAct {
     const brow = way === 'work' && r.kind === 'brow' && m.n !== BULLETS ? hold(t, r.lamp + 0.25, r.back, 0.75, 0.75) : 0;
     const collar = way === 'work' && r.kind === 'brow' && m.n === BULLETS ? hold(t, r.lamp + 0.3, r.back + 0.4, 0.9, 0.9) : 0;
     const go = ease(clamp((t - r.along) / (r.back - 1.1 - r.along)));
-    const right = clamp(-slot.x - 0.05, 0, 0.3) * hold(t, r.over + 0.3, r.done + 1, 1.2, 1.2) * (way === 'work' ? 1 : 0); // for a place far to his right he turns to it, and makes room for the arm
-    const leftward = clamp((slot.x - 0.1) / 0.11) * hold(t, r.over + 0.5, r.done + 0.9, 1.2, 1.1) * (way === 'work' ? 1 : 0); // and for one at his left he brings the right shoulder round
+    const lets = way === 'work' ? 1 : way === 'rise' ? 1 - ramp(u, 0, 0.8) : 0; // what he was turned to he turns back from, and does not drop
+    const right = clamp(-slot.x - 0.05, 0, 0.3) * hold(t, r.over + 0.3, r.done + 1, 1.2, 1.2) * lets; // for a place far to his right he turns to it, and makes room for the arm
+    const leftward = clamp((slot.x - 0.1) / 0.11) * hold(t, r.over + 0.5, r.done + 0.9, 1.2, 1.1) * lets; // and for one at his left he brings the right shoulder round
     const middle = (KNEES.R.z + KNEES.L.z) / 2;
     const ahead = mix(b.hips[2] - 0.345 + 0.02, -0.29, sit); // of the knees
     const reaching0 = short > 0 ? Math.max(0, extraWas - 0.004) : 0;
@@ -437,7 +438,7 @@ export function iwanicki(f: Figure): PersonAct {
     f.body.rotation.set(0.02 + lean[0], legs.yaw + lean[1], 0.8 * lean[2] - 0.04 * legs.over, 'YXZ');
     const breath = Math.sin(time * 1.5);
     // What he does while he hears it: wipes his hands first; then has them together before him; opens one to a line of his own.
-    const been = way === 'stand' ? u : way === 'rise' ? 0 : 99;
+    const been = way === 'stand' ? u : way === 'rise' ? 0 : stood + u;
     rubbing += ((m.spoken && been > 6 && company.way(5, 3) > 2 ? 0.55 * hold(m.since, 0.4, 2.6, 0.6, 0.7) : 0) - rubbing) * (1 - Math.exp(-dt * 9));
     const rubs = rubbing; // there is still some on them
     const wipes = Math.max(rubs, hold(been, 1.0, 5.2, 1.0, 0.9));
@@ -547,6 +548,7 @@ export function iwanicki(f: Figure): PersonAct {
     lantern.rotation.set(0, 0.5, 0);
   }
   let settle = 0;
+  let stood = 0; // seconds he has stood when he goes down again
   let both = false; // two ways of holding his arms are played over each other (kneel.ts armsAsTaken)
   let foeWay = 0;
   /** Where the nearest that fights close by is, in the figure's frame (he is `calm`, for nobody gets up from his knees with a brick in his hand). */
@@ -609,9 +611,12 @@ export function iwanicki(f: Figure): PersonAct {
         if (m.spoken && free()) [way, u] = ['rise', 0];
       } else if (way === 'rise' && u > RISE.lays + RISE.takes) {
         [way, u, faced, facingWay.at] = ['stand', 0, 0, 0];
-      } else if (way === 'stand' && !m.spoken && alone > 1.8 && Math.abs(facingWay.at) < 0.012 && tread.still && u > 2) [way, u, sinking.at] = ['kneel', 0, 1];
+      } else if (way === 'stand' && !m.spoken && alone > 1.8 && Math.abs(facingWay.at) < 0.012 && tread.still && u > 6.4) {
+        [way, u, sinking.at, stood] = ['kneel', 0, 1, u];
+        [t, r] = [0, roundOf(++round)]; // (he goes down to the next brick, not to what he left off)
+      }
       else if (way === 'kneel' && u > RISE.turns + RISE.takes + RISE.lays) {
-        [way, u, t, r] = ['work', 0, 0, roundOf(++round)];
+        [way, u] = ['work', 0];
       }
 
       bricks.forEach(({ brick, mortar }, i) => {

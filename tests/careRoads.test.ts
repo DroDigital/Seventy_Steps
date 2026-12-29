@@ -24,7 +24,6 @@ import { teleport } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
 import { riseAt } from '../src/systems/death';
-import { allFogs } from '../src/systems/fogGates';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { toggleMount } from '../src/systems/mounts';
 import { npcEntity } from '../src/systems/npcs';
@@ -84,7 +83,7 @@ function set(name: string, back = false): { g: Game; way: XZ[]; care: Care } {
   const way = back ? [...wayOf(g, name)].reverse() : wayOf(g, name);
   teleport(g, { ...way[0]!, yaw: yawOf(way[2]!.x - way[0]!.x, way[2]!.z - way[0]!.z) });
   quiet(g);
-  for (const f of allFogs()) for (const s of f.spawns) if (s.startsWith('curwen_catacombs')) g.overworld!.slain.add(s); // (the hall of the pit lies on that road, and there is a wall of fog before it while its horror lives)
+  g.overworld!.slain.add('boss:curwen_pit_thing'); // (the hall of the pit lies on that road, and there is a wall of fog before it while its horror lives)
   for (let i = 0; i < 20; i++) stepGame(g, emptyInput());
   expect(beginCare(g, care.id), name).toBe(true);
   setCare(g, g.care!.e, { ...way[1]!, yaw: 0 });

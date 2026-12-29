@@ -13,3 +13,10 @@ made on (Starter) grants commercial use; that it still does is the author's to c
 
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
+
+Since 2026-12-29 recorded movement (docs/PERSON_ACTS.md), small pieces of it written into `src/render/personActs/motion/*.ts` by `tools/people/motion.py`; each file names its source, its seconds and its licence in its head, and the
+downloads themselves are not in the repository:
+
+- **100STYLE**, Ian Mason, Sebastian Starke and Taku Komura, 2022 (https://zenodo.org/records/8127870): Creative Commons Attribution 4.0 International; shortened, smoothed and carried to another body (`oldStanding`, `rocking`);
+- **Microsoft Rocketbox**, Copyright (c) Microsoft Corporation (https://github.com/microsoft/Microsoft-Rocketbox): MIT (`listening`, `hearingOut`);
+- **Tripo**, made from words on the author's account (`atTheWall`, `kneelingDown`, `onHeels`, `lap`; the words in `tools/people/motions.json`): the author's own, by the account's terms.

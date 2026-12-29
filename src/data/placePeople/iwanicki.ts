@@ -65,7 +65,7 @@ export const IWANICKI: PlacePerson = {
   title: "Of St. Stanislaus' Church",
   region: 'arkham',
   at: [
-    { poi: 'arkham_roofless_nave', spot: [11.54, -3.1], face: 0, told: WALL }, // by the church door, on the bricks that are left, beside the four that are new
+    { poi: 'arkham_roofless_nave', spot: [11.63, -3.1], face: 0, told: WALL }, // by the church door, on the bricks that are left, beside the four that are new
     { ...AT_HIS_WALL, told: BULLETS },
     { ...AT_HIS_WALL, told: HANDED }, // he has the cross, and has not been told what for
     AT_HIS_WALL,

@@ -5,10 +5,11 @@
  * and how it rests. His hang in curves out of his belly; these are laid straight, so that a joint of theirs can be bent, swollen or drawn
  * in without the old curve showing in it, and are given more joints than his, since a limb seen from two metres shows each knee it has.
  * What comes out is a creature's model like any other (modelFormat.ts), with nothing in it but limbs, which the creatures' own batch draws
- * (models/modelBatch.ts); render/playerGrowth.ts lays it. Pure: no Three.js.
+ * (models/modelBatch.ts); render/playerGrowth.ts lays it. The cutting is done once, by tools/creatures/outsideness.mjs, which writes
+ * public/creatures/models/outsideness.s7m by `writeLimbs`; the game only reads that file (`limbsOf`). Pure: no Three.js.
  */
 
-import type { CreatureModel, ModelBone, ModelClip, ModelLod } from './models/modelFormat';
+import { MODEL_VERSION, parseModel, type CreatureModel, type ModelBone, type ModelClip, type ModelLod } from './models/modelFormat';
 
 /** One limb to be cut: which of the creature's chains, how much of it from the root is left off, and how large what is kept is to be. */
 export interface LimbCut {
@@ -215,3 +216,96 @@ function finer(o: Flesh): void {
 }
 
 const partOf = (model: CreatureModel, chain: number): number => model.parts.findIndex((p) => p.bones.includes(model.chains[chain].bones[0]));
+
+/** The limbs a file of them holds, as they were cut (its meta's `limbs`); none where it is some other model. */
+export const limbsOf = (model: CreatureModel): readonly CutLimb[] => (model.meta.limbs as CutLimb[] | undefined) ?? [];
+
+const QUANTUM = 65535;
+
+/** The bytes of a model of limbs, named `id`, cut from the model in `bytes`: the container modelFormat.ts reads. The page is that model's own, but for what lies further than `margin` texels from anything a limb wears. */
+export function writeLimbs(bytes: ArrayBuffer, id: string, cuts: readonly LimbCut[], margin: number): Uint8Array {
+  const donor = parseModel(bytes);
+  const { model, limbs } = cutLimbs(donor, cuts);
+  const parts: Uint8Array[] = [];
+  let long = 0;
+  const lay = (a: { buffer: ArrayBufferLike; byteOffset: number; byteLength: number }): number => {
+    const at = long;
+    parts.push(new Uint8Array(a.buffer as ArrayBuffer, a.byteOffset, a.byteLength));
+    long += a.byteLength;
+    const pad = (4 - (long % 4)) % 4;
+    if (pad) parts.push(new Uint8Array(pad));
+    long += pad;
+    return at;
+  };
+  const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (const lod of model.lods) lod.pos.forEach((x, i) => {
+    box[i % 3] = Math.min(box[i % 3], x);
+    box[(i % 3) + 3] = Math.max(box[(i % 3) + 3], x);
+  });
+  const lods = model.lods.map((l) => ({
+    verts: l.verts, tris: l.tris,
+    pos: lay(Int16Array.from(l.pos, (x, i) => Math.round(((x - box[i % 3]) / (box[(i % 3) + 3] - box[i % 3])) * QUANTUM) - 32768)),
+    nrm: lay(l.nrm), uv: lay(l.uv), ao: lay(l.ao), bi: lay(l.bones), bw: lay(l.weights), part: lay(l.part), idx: lay(l.index),
+  }));
+  const raw = (donor.meta.pages as { name: string; size: number; colours: number; palette: number; texels: number }[])[(donor.skins.base ?? [0])[0]];
+  const { size } = raw;
+  const texels = new Uint8Array(donor.slice(raw.texels, size * size));
+  const worn = wornOf(model.lods, size, margin);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!worn[(size - 1 - y) * size + x]) texels[y * size + x] = 0; // (the file's rows run top first)
+  const pages = [{ name: raw.name, size, colours: raw.colours, palette: lay(new Uint8Array(donor.slice(raw.palette, raw.colours * 4))), texels: lay(texels) }];
+  const girth = model.clips.get('girth')!;
+  const clips = [{ name: girth.name, frames: girth.frames, loop: girth.loop, stride: girth.stride, markers: {}, tracks: girth.tracks.map((t) => ({ bone: t.bone, kind: t.kind, keys: t.times.length, scale: t.scale, times: lay(t.times), values: lay(t.values) })) }];
+  const meta = { id, plan: model.plan, height: model.height, radius: model.radius, box, bones: model.bones, anchors: [], chains: [], parts: model.parts, lods, pages, skins: { base: [0] }, clips, limbs };
+  let text = JSON.stringify(meta);
+  text += ' '.repeat((4 - (text.length % 4)) % 4); // (all of it is plain letters: a character is a byte)
+  const out = new Uint8Array(12 + text.length + long);
+  const head = new DataView(out.buffer);
+  [...'S7CM'].forEach((c, i) => head.setUint8(i, c.charCodeAt(0)));
+  head.setUint32(4, MODEL_VERSION, true);
+  head.setUint32(8, text.length, true);
+  out.set(new TextEncoder().encode(text), 12);
+  let at = 12 + text.length;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/** Which texels of a page of `size` the triangles of `lods` lie on, and those within `margin` of them; the row at v = 0 first. */
+function wornOf(lods: readonly ModelLod[], size: number, margin: number): Uint8Array {
+  const worn = new Uint8Array(size * size);
+  for (const { uv, index } of lods) for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i], index[i + 1], index[i + 2]].map((v) => [(uv[v * 2] / QUANTUM) * size, (uv[v * 2 + 1] / QUANTUM) * size]);
+    const [x0, x1] = [Math.min(a[0], b[0], c[0]), Math.max(a[0], b[0], c[0])];
+    const [y0, y1] = [Math.min(a[1], b[1], c[1]), Math.max(a[1], b[1], c[1])];
+    if (x1 - x0 > size / 2 || y1 - y0 > size / 2) continue; // (across the page's own edge)
+    const steps = Math.ceil(Math.max(x1 - x0, y1 - y0)) + 1;
+    for (let p = 0; p <= steps; p++) for (let q = 0; q <= steps - p; q++) {
+      const [u, w] = [p / steps, q / steps];
+      const x = Math.min(size - 1, Math.floor(a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * w));
+      const y = Math.min(size - 1, Math.floor(a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * w));
+      worn[y * size + x] = 1;
+    }
+  }
+  return spread(spread(worn, size, margin, 1), size, margin, size);
+}
+
+/** Every set texel widened by `margin` to both sides, along a row (`step` 1) or a column (`step` the row's length). */
+function spread(set: Uint8Array, size: number, margin: number, step: number): Uint8Array {
+  const out = new Uint8Array(set.length);
+  const across = step === 1 ? size : 1;
+  for (let line = 0; line < size; line++) {
+    let left = -Infinity;
+    for (let i = 0; i < size; i++) {
+      if (set[line * across + i * step]) left = i;
+      if (i - left <= margin) out[line * across + i * step] = 1;
+    }
+    let right = Infinity;
+    for (let i = size - 1; i >= 0; i--) {
+      if (set[line * across + i * step]) right = i;
+      if (right - i <= margin) out[line * across + i * step] = 1;
+    }
+  }
+  return out;
+}

@@ -57,6 +57,7 @@ interface Gait {
   side: 1 | -1; // which side of him they are on
   goal: XZ | null; // where they mean to stand
   next: XZ | null; // ...and what they walk to now to come there
+  lead: number; // seconds of his way that their place is ahead of itself, as he walks: so much of it as is free
   rest: number; // metres it is there yet, by the way they go
   speed: number; // m/s they walk at now
   spin: number; // rad/s they turn at now
@@ -70,7 +71,7 @@ interface Gait {
 }
 
 const gaits = new WeakMap<Game, Gait>();
-const fresh = (): Gait => ({ trail: [], way: 0, pace: 0, last: null, side: 1, goal: null, next: null, rest: 0, speed: 0, spin: 0, settled: null, look: 0, pressed: 0, since: 0, was: null, stuck: 0, foe: null });
+const fresh = (): Gait => ({ trail: [], way: 0, pace: 0, last: null, side: 1, goal: null, next: null, lead: 0, rest: 0, speed: 0, spin: 0, settled: null, look: 0, pressed: 0, since: 0, was: null, stuck: 0, foe: null });
 const gaitOf = (g: Game): Gait => gaits.get(g) ?? gaits.set(g, fresh()).get(g)!;
 
 /** Whoever he went with before, his footsteps are forgotten. */
@@ -200,6 +201,8 @@ function lookAhead(g: Game, w: Gait, me: V3, at: V3): void {
   }
   if (w.goal && distXZ(at, w.goal) <= CARE_WALK.straight && clearWay(g, at, w.goal, CARE_WALK.wide)) {
     w.next = w.goal;
+    w.lead = 0;
+    if (w.pace > 0.5) w.lead = [CARE_WALK.lead, CARE_WALK.lead / 2].find((s) => clearWay(g, at, { x: w.goal!.x + Math.sin(w.way) * w.pace * s, z: w.goal!.z + Math.cos(w.way) * w.pace * s }, CARE_WALK.wide)) ?? 0; // (never into the corner he goes round)
     w.rest = distXZ(at, w.goal);
     // His older footsteps are behind them now
     while (w.trail.length > 1 && distXZ(w.trail[0], me) > distXZ(at, me)) w.trail.shift();
@@ -437,7 +440,7 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
     return;
   }
   // Beside him their place goes on with him: they walk to where it will be, so that they go his way and not at him
-  const lead = there ? w.pace * 0.45 : 0;
+  const lead = there ? w.pace * w.lead : 0;
   const aim = { x: w.next.x + Math.sin(w.way) * lead, z: w.next.z + Math.cos(w.way) * lead };
   const late = there ? (w.next.x - tr.pos.x) * Math.sin(tr.yaw) + (w.next.z - tr.pos.z) * Math.cos(tr.yaw) : w.rest;
   const cap = w.pace <= 1 ? CARE_WALK.pace : near > CARE_WALK.behind ? CARE_WALK.catches : CARE_WALK.hurry;

@@ -30,12 +30,12 @@ export const MERLUZZO: Asks = {
   inquiries: [
     {
       id: 'candle_back', say: 'Your candle had not burnt down. I have it here.', turn: LIE, stood: true, gives: { echoes: 1200 },
-      then: ['[slowly] So it WAS honey. [pause] I told myself, you smell what you would like to smell, old man.', seen('The door opens by the breadth of a candle, and shuts. Then the light under it goes from grey to gold.')],
+      then: ['[slowly] So it WAS honey. [pause] I could smell it through the slot. I put it down to hunger.', seen('The door opens by the breadth of a candle, and shuts. Then the light under it goes from grey to gold.')],
     },
     // (data/bossMovesFirst.ts: haunter_snuff puts out the lit lamp nearest it, and haunter_plunge follows at once: "Roll the moment the light dies". systems/reality.ts
-    // `lightBound`: out of a lit lamp's reach it takes a tenth. "A rising wind blew out most of the candles", and then it was out of the tower)
+    // `lightBound`: out of a lit lamp's reach it takes a tenth. "A rising wind blew out most of the candles", and then "the smoke-grimed louver-boarding of that tower's east window" fell into the yard)
     {
-      ...ask('afraid', ASK_AFRAID, "[low voice] Of a lamp. In the storm there came a wind, and our candles went, and in the same breath it was OUT. [firmly] So if a lamp dies up there, don't look up. Get out from under. Then light that one again, and fight it THERE. In the dark it hardly feels you."),
+      ...ask('afraid', ASK_AFRAID, "[low voice] Of a lamp. In the storm a wind took our candles, and in the same breath the boards of its window came down on us. [firmly] So if a lamp dies up there, don't look up. Get out from under. Then light that one again, and fight it THERE. In the dark it hardly feels you."),
       first: true, alive: HAUNTER, when: [at(QUEST, 3)],
     },
     { ...ask('sky', ASK_SKY, '[ashamed] Yes. I took my hat off to it. [pause] I do that for one thing only, and I had it in my hand before I knew. [quietly] I have told nobody but you.'), claimed: true },

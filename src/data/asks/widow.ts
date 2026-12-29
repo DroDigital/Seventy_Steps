@@ -20,7 +20,7 @@ export const WIDOW: Asks = {
     },
     // ("rudimentary forelegs and six-toed feet in place of pectoral fins"; "Capt. Orne, with typical Yankee shrewdness")
     ask('the_toes', 'Did he know what he had caught?', "[flatly] I looked it over, the day they brought it in. I said, James, it's got six toes. A fish hasn't got TOES. [pause] He said no, and that's what they'll pay for."),
-    { ...ask('under_the_bed', 'What do you keep under your bed?', "[sharply] Who told you that? [pause] It came in with the tide. I know the splice, it's his. I'd put it on the stove, only it won't dry."), when: [at('doorstep', 'done')], met: 'derby' }, // (he tells of it when he sends one here)
+    { ...ask('under_the_bed', 'What do you keep under your bed?', "[sharply] Who told you that? [pause] It came in with the tide. It's the hotel's, and they've never sent to ask for it. I'd put it on the stove, only it won't dry."), when: [at('doorstep', 'done')], met: 'derby' }, // (he tells of it when he sends one here; "an air-cushion, which with its attached coil of rope lay always at hand", the Wavecrest Inn's, and "the efforts made by the fashionable Wavecrest Inn to hush it up")
   ],
 
   questions: [],

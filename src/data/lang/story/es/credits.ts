@@ -30,6 +30,8 @@ export const ES_CREDITS: StoryTable = {
     "Bruno Macchioni · Bl4ckGh0st · mynameismary · Animex · zacharykozak": "Bruno Macchioni · Bl4ckGh0st · mynameismary · Animex · zacharykozak",
     "dedicated to the public domain (CC0 1.0): Kenney · Quaternius · Kay Lousberg · chilly_durango · Elegant Crow · SigilsVault · RotoPoly": "de dominio público (CC0 1.0): Kenney · Quaternius · Kay Lousberg · chilly_durango · Elegant Crow · SigilsVault · RotoPoly",
     "Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool · Mesh2Motion · ambientCG": "Kyle Fuji · Poly Haven · MilkAndBanana · rubberduck · Fertile Soil Productions · pistachio · Paul Wortmann · Goth Scarecrow · ZomBCool · Mesh2Motion · ambientCG",
+    "recorded movement, shortened and carried to other bodies: 100STYLE · Ian Mason, Sebastian Starke, Taku Komura · CC BY 4.0": "movimiento grabado, acortado y llevado a otros cuerpos: 100STYLE · Ian Mason, Sebastian Starke, Taku Komura · CC BY 4.0",
+    "Microsoft Rocketbox · © Microsoft Corporation · MIT License": "Microsoft Rocketbox · © Microsoft Corporation · licencia MIT",
     "TITLE THEME": "TEMA DEL TÍTULO",
     "\"Subterranean Pulse\"": "«Subterranean Pulse»",
     "Thank you for dreaming.": "Gracias por soñar.",

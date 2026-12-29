@@ -181,6 +181,12 @@ export function armTo(f: Figure, side: Side, h: HandAt, dt?: number): void {
   wrist.quaternion.copy(twist.clone().invert()).multiply(new THREE.Quaternion().setFromAxisAngle(way, turn)).multiply(tip);
 }
 
+/** The arms have been set by something else than `armTo`: the next time they go where they are wanted, and not as fast as they can from where they were. */
+export function armsForget(f: Figure): void {
+  arms.delete(f.handR);
+  arms.delete(f.handL);
+}
+
 /** Where the knuckles of a hand are now. */
 export const knucklesOf = (f: Figure, side: Side): THREE.Vector3 => inFigure(f, side === 'R' ? f.handR : f.handL, V(0, -KNUCKLES, 0));
 

@@ -5,18 +5,19 @@
  * in another winter is placePeople/ed.ts, and he knows nothing of it unless its letter is put into his hand. Data only.
  */
 
-import { deedKey, replyKey, turnedKey } from '../outsideKeys';
+import { deedKey, heardKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
 import { ASK_AFRAID } from './common';
 import type { Asks } from './types';
 
 const [ID, QUEST, EPHRAIM, SAID] = ['derby', 'doorstep', 'ephraim_waite', 'himself_again'];
+const COLD_VOICE = heardKey(ID, 'cold_voice');
 
 export const DERBY: Asks = {
   inquiries: [
     {
-      id: 'himself_back', say: 'He was not himself. I have told them so.', turn: SAID, stood: true,
+      id: 'himself_back', say: 'He was not himself. I will tell them so.', turn: SAID, stood: true,
       then: ["[whispers] I heard you tell him that you would. I'd have knocked. [pause] He had my hands."],
     },
     // (data/entities: weak to silver; data/bossMovesFirst.ts, ephraim_stare: "Asenath's eyes look out of him, and they take hold of the mind. Break their sight, behind anything")
@@ -31,7 +32,7 @@ export const DERBY: Asks = {
 
   questions: [
     {
-      id: 'himself', again: true, alive: EPHRAIM, when: [at(QUEST, 3)],
+      id: 'himself', told: COLD_VOICE, alive: EPHRAIM, when: [at(QUEST, 3)], // (only once he has spoken: it would else stand below what Edward himself says at that door as the stage opens)
       asks: [],
       replies: [
         { id: 'himself', say: 'I will say that he is himself again.', deed: SAID, then: ['[coolly] How sensible. Thank you.', '[very faintly] Dan?'] },
@@ -51,6 +52,7 @@ export const DERBY: Asks = {
   instead: [
     {
       when: [at(QUEST, 3)], again: true, alive: EPHRAIM, untold: [replyKey(ID, 'himself', 'himself'), replyKey(ID, 'himself', 'three_and_two')],
+      keeps: COLD_VOICE,
       lines: ['[pleasantly] Good evening. There have been people asking after Edward. A friend, and a doctor. [coolly] You might tell them that he is quite himself again.'],
     },
   ],

@@ -6,6 +6,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale, story, t } from '../src/core/i18n';
+import { waysBackOf } from '../src/data/asks/waysBack';
 import { ASKS, asksOf } from '../src/data/asks';
 import { CARES, careOf } from '../src/data/careFolk';
 import { CARE_IDS } from '../src/data/careFolk/types';
@@ -280,7 +281,8 @@ describe('everybody can be won back', () => {
       const row = openAsks(g, who).rows[0]!;
       expect([row.kind, row.held], id).toEqual(['ask', true]);
       const { lines } = answer(g, who, row);
-      expect(lines.map(mannerOf), 'nobody has spoken it, and it is not shown as if somebody had').toEqual(['seen']);
+      if (waysBackOf(who).some((w) => w.id === row.id)) expect(lines.map(mannerOf), 'nobody has spoken it, and it is not shown as if somebody had').toEqual(['seen']); // (somebody whose own file has words for it, as the Night Operator's has since 2026-12-29, speaks them)
+      else expect(lines.length, id).toBeGreaterThan(0);
       expect([isVoice(g, who), wrongsTo(g, who)], id).toEqual([true, []]);
       expect(openAsks(g, who).rows.some((r) => r.id === row.id), `${id}: said once`).toBe(false);
     };

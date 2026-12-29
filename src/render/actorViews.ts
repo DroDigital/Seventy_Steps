@@ -24,6 +24,7 @@ import { createErrandGlow, layErrand } from './errandFigures';
 import { buildFigure, type Figure } from './figures';
 import { frameReady } from './gateFrameAhead';
 import { createPlayerCloth } from './playerCloth';
+import { createGrowthView, type GrownFrame } from './growthViews';
 import { showCarriedOil } from './investigator';
 import { livePerson, newLife, type Life, type Standing } from './personLife';
 import { createSpeakingNow } from './speakingNow';
@@ -251,6 +252,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
   }
 
   const errandGlow = createErrandGlow(scene);
+  const growth = createGrowthView(scene, g); // what grows out of the investigator (docs/OUTSIDENESS.md 7.1)
   function* shown(): Generator<Figure> {
     for (const v of views.values()) yield v.figure;
   }
@@ -397,6 +399,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       // then carries them to rest by the first active frame of a move.
       if (!move) applyGaitLife(f, life, f.root.rotation.y, speed, v.stride, time);
     }
+    const grown: GrownFrame | null = id === g.player.id && f.character === 'player' ? { time, dt, halted: (!!a && a.hitstop > 0 && !v.landing?.on) || set >= 1, move, guard, speed, kneel: v.kneel, sunk: v.sunk } : null;
+    if (grown) growth.bend(f, footing, grown);
     v.blend.apply(time, inCutscene && stopped, footing && (() => standFast(f, footing)));
     if (f.rig === 'humanoid') (stepHitReact(v.react, dt), applyHitReact(f, v.react)); // (over the pose and its easing: a spring is its own)
     if (f.arms && pilot) { // the weapon in hand: the sword-cane's blade is out for as long as the fight lasts, its sheath in his other hand or through his belt (playerPose.ts)
@@ -416,6 +420,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (id === g.player.id) (cushion = mounts.place(f, time, dt, alpha), swingLantern(f, v.swing, time, halted, foot));
     else if (pilot) (cushion = mounts.mate(f, time, aboard), swingLantern(f, v.swing, time, halted, foot)); // (a companion's lantern swings as it goes, unlit: the light is the investigator's) // (round 116: the lantern swung from how his belt truly moves)
     v.cloth?.(time, halted, sheltered, cushion, v.sunk, !!move && !!def?.hit);
+    if (grown) growth.follow(f, grown);
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);
@@ -488,6 +493,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       muzzle = null;
       swingEdge = null;
       for (const [id, v] of views) draw(id, v, alpha, time);
+      growth.end();
       errandGlow.update(shown(), time, g.ecs.c.transform.get(g.player.id)?.pos);
       tracer.visible = time < tracerUntil;
     },

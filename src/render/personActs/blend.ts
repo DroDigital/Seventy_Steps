@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import type { Figure } from '../figures';
-import { ease, V } from './limbs';
+import { armsForget, ease, V } from './limbs';
 
 const jointsOf = (f: Figure): THREE.Object3D[] => [f.torso, f.head, f.armR, f.armL, f.elbowR, f.elbowL, f.handR, f.handL, f.legR, f.legL, f.kneeR, f.kneeL, f.footR, f.footL, ...f.skirt];
 
@@ -20,6 +20,7 @@ export function toward(f: Figure, k: number, pose: () => void): void {
   f.body.position.lerpVectors(place, f.body.position.clone(), k);
   f.body.quaternion.copy(turn.slerp(f.body.quaternion, k));
   joints.forEach((j, i) => j.quaternion.copy(was[i].slerp(j.quaternion, k)));
+  armsForget(f); // (what they remember is the one way of holding them or the other, and they are at neither)
 }
 
 /** Eases an act in from the stand that everybody has: `k` is how far they are at it (index.ts Moment.k). */

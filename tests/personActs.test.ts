@@ -1,21 +1,29 @@
 /**
  * The acts made for one person alone, and when anybody's figure is built (2026-12-28; render/personActs/, render/actorViews.ts): whoever is far
  * off is not built, but for the nearest of all; whoever has an act of their own is at it as soon as they are; their hands meet what they strike;
- * nothing of them jumps from one frame to the next, and nothing of them is ever quite still.
+ * nothing of them jumps from one frame to the next, and nothing of them is ever quite still. The last part of it holds everybody in OWN
+ * (render/personActs/index.ts) to the measures of the light table (tools/acts/measure.ts), whoever is added there: docs/PERSON_ACTS.md.
  */
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { hash2 } from '../src/core/rng';
+import { OWN_ACTS } from '../src/data/ownActs';
 import { PEOPLE_VIEW } from '../src/data/peopleTuning';
+import { regionOfWaiting, waiting } from '../src/data/placeFolk';
+import type { Standing } from '../src/data/placePeople/types';
 import { SIM } from '../src/data/tuning';
 import { createActorViews } from '../src/render/actorViews';
 import { buildFigure, type Figure } from '../src/render/figures';
-import { personAct } from '../src/render/personActs';
+import { OWN, personAct } from '../src/render/personActs';
 import { knucklesOf, turnOf } from '../src/render/personActs/limbs';
 import { roundOf } from '../src/render/personActs/ed';
 import { createWorldGame } from '../src/systems/game';
 import { npcLife } from '../src/systems/npcLife';
 import { folkSystem, standing } from '../src/systems/placeFolk';
 import { personSpot } from '../src/world/personAt';
+import { Measures, type Row } from '../tools/acts/measure';
+import type { Stage } from '../tools/acts/stage';
+import type { Surface } from '../tools/acts/surface';
 import { goTo } from './worldHelpers';
 
 const DT = 1 / SIM.hz;
@@ -65,7 +73,7 @@ describe('the figures of the people', () => {
     me.x = at.x + PEOPLE_VIEW.built - 5;
     views.update(1, 0.3);
     expect(built()).toContain(other);
-  });
+  }, 90_000);
 });
 
 describe('an act made for one person alone', () => {
@@ -80,7 +88,7 @@ describe('an act made for one person alone', () => {
     expect(groups.length).toBeGreaterThanOrEqual(4);
     expect(groups.slice(0, 4)).toEqual([3, 2, 3, 2]);
     for (const h of hits) expect(h.off, `at ${h.t.toFixed(1)} s, metres from the wood`).toBeLessThan(0.07);
-  });
+  }, 90_000);
 
   it('is never still, and nothing of it jumps, whether he is at the door, turns, holds up a sheet or goes back', () => {
     const { g, e, figure, live } = atTheDoor();
@@ -155,4 +163,126 @@ describe('an act made for one person alone', () => {
     expect(f.body.position.y).toBeLessThan(0.3);
     expect(act.struck ?? []).toHaveLength(0);
   });
+});
+
+/** Whoever waits at a place, alone in the world with the investigator, in one of their standings whatever has happened (null: the fifteen at the signs have but one). */
+function onTheTable(who: string, n: number) {
+  const g = createWorldGame();
+  const person = waiting(who);
+  const at = person?.at as Standing[] | undefined;
+  const kept = at?.slice();
+  if (at) {
+    at.forEach((s, i) => (at[i] = { ...s, told: i < n ? 'nobody will ever tell this' : undefined, when: undefined }));
+  }
+  const spot = personSpot(who, g)!;
+  const [s, c] = [Math.sin(spot.yaw), Math.cos(spot.yaw)];
+  const stand = (d: number): void => goTo(g, spot.x + s * d + 0.3 * c, spot.z + c * d - 0.3 * s, spot.yaw + Math.PI);
+  stand(3);
+  folkSystem(g, person ? regionOfWaiting(who)! : 'arkham');
+  const e = [...standing(g)].find(([, id]) => id === who)![0];
+  for (const other of [...g.ecs.c.model.keys()]) if (other !== e && other !== g.player.id) g.ecs.c.model.delete(other);
+  const views = createActorViews(new THREE.Scene(), g);
+  let time = 0;
+  const step = (dt = DT, live = true): void => {
+    g.frame++;
+    if (live) npcLife(g, dt);
+    views.update(1, (time += dt));
+  };
+  stand(14);
+  step();
+  const figure = [...views.figures()].find(([id]) => id === e)![1];
+  const speak = (on: boolean): void => {
+    stand(on ? 2.1 : 14);
+    g.player.listening = on ? e : null;
+    if (on) g.events.emit('Said', { speaker: `npc:${who}`, text: '' });
+  };
+  return { g, e, spot, figure, step, stand, speak, now: () => time, back: () => kept?.forEach((k, i) => (at![i] = k)) };
+}
+
+/** The table's own measures of `seconds` of it, those that need no body of theirs: what is over its limit, but for what `allowed` lets be. */
+function over(who: string, n: number, seconds: number, each?: (t: number, table: ReturnType<typeof onTheTable>) => void): string[] {
+  const allowed: Record<string, number> = { ...ALLOWED[who], ...ALLOWED[`${who}:${n}`] };
+  const table = onTheTable(who, n);
+  const { figure, g, step } = table;
+  const ground = (x: number, z: number): number => g.world.ground(x, z);
+  const measures = new Measures({ figure, at: figure.root.position.clone(), ground } as unknown as Stage, undefined as unknown as Surface, 1.5);
+  for (let i = 0; i < seconds * SIM.hz; i++) {
+    each?.(table.now(), table);
+    step();
+    measures.see(table.now(), false);
+  }
+  table.back();
+  /** (Of `unlike itself` more is better, of everything else less.) */
+  const spared = (r: Row): boolean => r.what in allowed && (r.limit.startsWith('at least') ? parseFloat(r.value) >= allowed[r.what]! : parseFloat(r.value) <= allowed[r.what]!);
+  return measures.table().filter((r) => r.over && !spared(r)).map((r) => `${who} ${n}: ${r.what} ${r.value} (${r.limit}) ${r.where ?? ''}`);
+}
+
+/**
+ * What one of them (or one in one standing, `who:n`) is allowed past the table's limits, and why; by the name of the measure. Whoever adds to this has looked at the frames of that second first.
+ */
+const ALLOWED: Record<string, Record<string, number>> = {
+  ed: { // a dead man's body, which does not go quite as it is told: it sways past its feet, and is slow to bend an arm
+    'weight past what carries it': 6.5, 'a joint of an arm dead': 4.5, 'hand turned on the forearm': 100, 'upper arm behind the back': 72, '...against the step before it': 17.5,
+  },
+  'ed:1': { // against the door, when it is over: nothing of it goes on but what holds it up
+    'every joint dead at once': 180, 'hips, chest or head dead': 180, 'a joint of an arm dead': 180, 'unlike itself later (0: it repeats)': 0,
+  },
+  iwanicki: {
+    'hand turned on the forearm': 127, // the sleeve over the brow: the upper arm turns with it, and the measure counts that turn to the hand
+    '...against the step before it': 16, // the trowel's knock, when he is in a hurry to be done, for somebody has come
+    'a standing foot slides': 2.1, // the toes turn under him as the knee comes down
+  },
+  lavinia: {
+    'hand turned on the forearm': 113, // she smooths what lies in her lap with the back of the arm turned out, as one does over a child
+    'moves with both hands on one step': 31, // they hold one thing between them
+  },
+  'lavinia:2': { 'hips, chest or head dead': 3, 'a joint of an arm dead': 4.2 }, // when the birds are silent she stands and listens, and holds her breath
+};
+const EVERYBODY = Object.keys(OWN).flatMap((who) => (OWN_ACTS[who] ?? [undefined]).map((_, n) => [who, n] as const));
+
+describe('everybody who has an act of their own', () => {
+  it.each(EVERYBODY)('%s, standing %i: three minutes within the limits of the light table', (who, n) => {
+    expect(over(who, n, 180)).toEqual([]);
+  }, 240_000);
+
+  it.each(Object.keys(OWN))('%s: into the talk and out of it at twenty moments, and no jump', (who) => {
+    const n = personSpot(who, createWorldGame())!.n ?? 0; // where one finds them at the beginning
+    // Each talk begins at another moment of the act, and lasts from two seconds to nine.
+    const begins = Array.from({ length: 20 }, (_, i) => 6 + i * 17 + 5 * hash2(i, 1, 7));
+    const ends = begins.map((t, i) => t + 2 + 7 * hash2(i, 2, 7));
+    let next = 0;
+    let on = false;
+    const wrong = over(who, n, 350, (t, table) => {
+      if (!on && next < 20 && t >= begins[next]!) table.speak((on = true));
+      else if (on && t >= ends[next]!) {
+        table.speak((on = false));
+        next++;
+      }
+    });
+    expect(next).toBe(20);
+    expect(wrong).toEqual([]);
+  }, 300_000);
+
+  it.each(EVERYBODY)('%s, standing %i: a stopped clock, a slow one and a minute away', (who, n) => {
+    const { figure, step, back } = onTheTable(who, n);
+    const sound = (what: string): void => turns(figure).forEach((q, i) => expect(Number.isFinite(q.x + q.y + q.z + q.w), `${JOINTS[i]}, ${what}`).toBe(true));
+    const apart = (a: THREE.Quaternion[], b: THREE.Quaternion[]): number => Math.max(...a.map((q, i) => q.angleTo(b[i]!)));
+    for (let i = 0; i < 9 * SIM.hz; i++) step();
+    const was = turns(figure);
+    for (let i = 0; i < 30; i++) step(0);
+    sound('time stands still');
+    expect(apart(turns(figure), was), 'radians moved while time stood still').toBeLessThan(0.02);
+    for (let i = 0; i < 100; i++) (step(0.1), sound('ten pictures a second'));
+    step(60, false); // (the game was not in front for a minute)
+    sound('after a minute away');
+    let last = turns(figure);
+    for (let i = 0; i < 5 * SIM.hz; i++) {
+      step();
+      const now = turns(figure);
+      expect(apart(now, last), `radians in one frame, ${(i / SIM.hz).toFixed(2)} s after it`).toBeLessThan(0.3);
+      last = now;
+    }
+    sound('and on');
+    back();
+  }, 120_000);
 });

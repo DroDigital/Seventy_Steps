@@ -7,7 +7,8 @@
  *
  * What an act is told of the moment is all it needs to be of a piece with the world: how far they are into it, which of their standings they are
  * in, whether they are spoken with and how long ago their last line began, where the investigator is, and any point of their place (the door
- * that is knocked on, the wall that is written on) in the figure's own frame. limbs.ts has the hands, the feet and what follows late.
+ * that is knocked on, the wall that is written on) in the figure's own frame. How one is made, and what the shared modules of this folder are for:
+ * docs/PERSON_ACTS.md.
  */
 
 import type * as THREE from 'three';
@@ -60,7 +61,7 @@ export interface PersonAct {
 
 export type MakeAct = (f: Figure) => PersonAct;
 
-const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia };
+export const OWN: Readonly<Record<string, MakeAct>> = { alice, ed, iwanicki, lavinia };
 
 /** The act of one person alone, for their figure as it is built; none for everybody else. */
 export const personAct = (id: string, f: Figure): PersonAct | undefined => OWN[id]?.(f);

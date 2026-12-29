@@ -19,15 +19,12 @@ export const NEPHEW: Asks = {
       first: true, alive: ID, when: [at(QUEST, 3)],
     },
     // ("my neglected hat, and the yellowed straw hat of my uncle")
-    ask('the_hat', 'What have you kept of his?', "[lightly] His hat. A yellow straw one. It was on the camp chair when I went back. [pause] I tried it on, and it came down over my ears. I'd always thought of him as a small man."),
+    ask('the_hat', 'What have you kept of his?', "[lightly] His hat. It's straw, and it's gone quite yellow. I gave him a new one every June. [pause] He thanked me, and went out in that."),
     // ("in the composition of inane verses to counteract my mood")
-    ask('the_verses', 'How did you get through the night after?', "[embarrassed] I wrote verses, until the vitriol came. 'Acid' and 'placid'. [quietly] He'd have sent them back with the spelling put right."),
+    ask('the_verses', 'How did you get through the night after?', "[embarrassed] I wrote verses, until the vitriol came. 'Acid' and 'placid'. [quietly] He'd have sent them back with the metre put right."),
+    // ("The barren old trees in the yard have begun to bear small, sweet apples"; he has just said that he has ordered tulips for it)
+    { ...ask('the_yard', 'Has anything come up in that yard?', "[pleased] Not the tulips. But one of the old trees had an apple on it. I went over in my slippers. [pause] I ate it, seeds and all."), when: [at(QUEST, 'done')] },
   ],
 
   questions: [],
-
-  remarks: [
-    // ("The barren old trees in the yard have begun to bear small, sweet apples")
-    { id: 'the_yard', when: [at(QUEST, 'done')], lines: ["[pleased] One of the old trees in that yard has an apple on it. I went over in my slippers to see. [pause] I ate it, seeds and all."] },
-  ],
 };

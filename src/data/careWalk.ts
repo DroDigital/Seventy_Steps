@@ -20,6 +20,7 @@ export const CARE_WALK = {
     { turn: 2.6, off: 1.8, cost: 0.35 }, // closer in behind him, where the way is narrow
     { turn: Math.PI, off: 2.3, cost: 0.9 }, // behind him, where it is narrower still
   ],
+  lead: 0.45, // seconds of his way that they walk ahead of that place, so that they go his way and not at him
   change: 0.5, // what it takes to change from one side of him to the other
   middle: 0.95, // metres to either side of the middle of the picture that are kept free of them...
   inIt: 1.1, // ...and what it costs a place to lie there
