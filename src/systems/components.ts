@@ -9,6 +9,8 @@ import type { V3, XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { LootId } from '../data/foeLoot';
+import type { GripRank } from '../data/grips';
+import type { HeldPose } from '../data/holdStyles';
 import type { MoveSet } from '../data/moves';
 import type { BladeOilId } from '../data/bladeOils';
 import type { SaltId } from '../data/salts';
@@ -97,6 +99,8 @@ export interface Actor {
   idle: number; // frames since it finished
   guard: boolean; // blocking this step
   held?: Held; // the stretch of this move's wind-up that is drawn out (heldBlows.ts)
+  worry?: { was: number; now: number }; // (2026-12-29) it has hold of somebody and worries at them: where in the move it was on the last step, and is on this (grapple.ts)
+  risen?: { was: number; now: number }; // ...and how far off the ground it has gone with them, metres
 }
 
 export interface Combatant {
@@ -357,6 +361,7 @@ export interface Pilot {
   helm?: HelmHand; // at the Alert's wheel: what their hand asks of her (signatures/alert.ts)
   mended: number; // frames left in which a shot of Reagent holds the body: lingering hurts (pools, the void) do no harm
   escape: number; // (2026-12-04) the frame until which no foe's blow lands: staggered by one, and a breath to roll after (systems/escape.ts)
+  held?: Hold | null; // (2026-12-29) what has hold of them (grapple.ts)
   listening: Entity | null; // the person talked with: they face them and the camera frames them until they move (round 12; round 68: or until the hand takes the camera, `glance`; looking about no longer ends the talk)
   glance: boolean; // the hand has turned the camera since this talk began: it lets go of the speaker and stays where it is put (round 68)
   kneeling: { x: number; z: number } | null; // the Elder Sign rested at: they kneel to it until they move or act (round 15)
@@ -367,6 +372,20 @@ export interface Pilot {
   gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts)
   knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
   peace: Peace | null; // just arrived, and at peace: sheltered, so no foe notices them and nothing reaches them (round 88: peace.ts)
+}
+
+/** A grab that has hold of the investigator (2026-12-29, grapple.ts). */
+export interface Hold {
+  pose: HeldPose; // how, for how long, how hard they fight it and how high they hang: what the picture is told (data/holdStyles.ts)
+  by: Entity;
+  move: string; // the blow it has them in (data/grips.ts)
+  rank: GripRank; // what the grabber is: how much breaks its hold
+  made: number; // wrenches at it so far
+  pressed: number; // the frame of the last
+  kept: number; // frames the dodge has been kept down since
+  hurts: number; // hurts of the hold so far
+  worry: number; // frames it has worried at them
+  from: V3; // where they stood when it caught them
 }
 
 /** A knock at a lit door (2026-12-28, knock.ts). */

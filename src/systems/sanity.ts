@@ -208,10 +208,10 @@ export function tollOnce(t: Toll, frame: number, cost: number, spell: number): n
 
 /** Subscribes the event-driven rules: landed blows take the attacker's sanityDamage, once a volley; respawning restores sanity and Laudanum. */
 export function registerSanity(g: Game): void {
-  g.events.on('Hit', ({ attacker, target, damage, lingering }) => {
+  g.events.on('Hit', ({ attacker, target, damage, lingering, held }) => {
     const dread = g.ecs.c.dread.get(attacker);
     const blow = dread?.blow ?? 0;
-    if (target === g.player.id && damage > 0 && !lingering && blow > 0 && g.player.steady <= 0) {
+    if (target === g.player.id && damage > 0 && !lingering && !held && blow > 0 && g.player.steady <= 0) {
       loseSanity(g, tollOnce(g.mind.struck, g.frame, blow * blowWeight(dread!.tier), SANITY.volley));
     }
     const me = g.player.id;

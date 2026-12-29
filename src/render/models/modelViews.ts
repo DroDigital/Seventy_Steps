@@ -21,6 +21,7 @@ import { hoverOf, type Fight, type Game } from '../../systems/components';
 import { actBegins } from '../../systems/fightPhase';
 import { stooped } from '../../systems/hurt';
 import { roomOf } from '../../systems/squeeze';
+import { heldBy } from '../../systems/grapple';
 import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
@@ -39,6 +40,8 @@ import { gleamOf, layGleam, type Shine } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
 import { loadedModel, loadedModels } from './modelLoad';
+import { meeting } from '../heldMeeting';
+import { layGrip, type GripState } from './modelGrip';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
@@ -115,7 +118,7 @@ export interface ModelViews {
   readonly stats: { drawn: number; triangles: number; markers: number; playing: Map<Entity, ModelPlayer['state']> };
 }
 
-interface Body { fur?: FurState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
+interface Body { fur?: FurState; grip?: GripState; player: ModelPlayer; chains: ChainState; model: CreatureModel; x: number; z: number; yaw: number; at: number; seen: boolean; ghost: number; dissolve: number; shown?: Float32Array; caps?: Float32Array; mats?: Float32Array; gaze?: { x: number; y: number; z: number }[]; head?: { x: number; y: number; z: number }; eyes?: { x: number; y: number; z: number }; beam?: { x: number; y: number; z: number }; swarm?: SwarmBody; press?: Press; posed?: Posed; fell?: { input: PlayInput; place: Placement } }
 const HEAD = new Float32Array(16); // a row's first four texels, as the body being drawn has them
 const LIT = new Float32Array(3); // the colour of a light it carries, as far as that light burns now
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
@@ -327,7 +330,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       const stepped = Math.hypot(d.x - body.x, d.z - body.z);
       const input: PlayInput = {
         time, dt, kind, move: kind === 'attack' && model.id === BORROWER && !model.clips.has(a!.move!) ? struckAs(move!) : a?.move ?? null, // (a blow of somebody else's is struck with its own hands: data/borrowedBlows.ts)
-        frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, frames: move?.frames ?? 1, window: move?.hit?.window, held: a && move ? heldAt(a, d.alpha) : undefined,
+        frame: a && move ? Math.min(move.frames, shownFrame(a, d.alpha)) : 0, worries: !!a?.worry, frames: move?.frames ?? 1, window: move?.hit?.window, held: a && move ? heldAt(a, d.alpha) : undefined,
         travelled: stepped < 4 ? stepped : 0, // (further in a frame is a move to another place, not a step)
         turned: Math.atan2(Math.sin(d.yaw - body.yaw), Math.cos(d.yaw - body.yaw)),
         seed: (d.id * 0.6180339887) % 1,
@@ -432,6 +435,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
       const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
+      const has = heldBy(g, d.id); // whoever it holds: its hands are on them (modelGrip.ts)
+      if (has || body.grip?.size) layGrip(model, (body.grip ??= new Map()), has?.held!.move ?? null, has ? meeting(has.id) : null, s, mats, scale, dt);
       if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
       const joints = model.bones.length * 12;

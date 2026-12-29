@@ -11,6 +11,7 @@ import type { InputFrame } from '../core/input';
 import { yawOf } from '../core/geom';
 import { PLAYER } from '../data/tuning';
 import type { Game } from './components';
+import { struggle } from './grapple';
 import { bufferPress } from './inputBuffer';
 import { listenward } from './knock';
 import { possessed } from './realityTricks';
@@ -35,6 +36,11 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
     Object.assign(m, { vx: 0, vz: 0, face: null });
     p.sprinting = false;
     p.runLatched = false;
+    return;
+  }
+  if (p.held) {
+    struggle(g, p, real); // in something's hold: all the hand can do is wrench at it (grapple.ts)
+    Object.assign(m, { vx: 0, vz: 0, face: null });
     return;
   }
   const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;

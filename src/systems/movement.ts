@@ -22,6 +22,7 @@ import { fallStep, grounded, heldAt } from './drops';
 import { stopAtRock } from './rockWall';
 import { hasStance, stancePush } from './stance';
 import { feelRoom, giveWay } from './squeeze';
+import { pilotOf } from './seats';
 
 export function movementSystem(g: Game, dt: number): void {
   const { transform, body, mover, actor, shove } = g.ecs.c;
@@ -41,6 +42,7 @@ export function movementSystem(g: Game, dt: number): void {
       shove.delete(id);
       continue;
     }
+    if (pilotOf(g, id)?.held) continue; // in something's hold: grapple.ts has them where its hands are
     if (id === g.player.id && g.cutscene) continue; // a slow scene lets the world move, but holds the investigator in place
     if (!b || b.fixed || isAbsent(g, id) || a?.frozen) continue;
     if (id === g.player.id && g.player.falling) continue; // over an edge: gravity has it (falls.ts), not the ground it was snapped to (round 54)
@@ -127,10 +129,11 @@ function separate(g: Game): void {
   const { transform, body } = g.ecs.c;
   // Keep the original pair order and live positions: resolving one overlap can create another.
   const bodies = [];
+  const held = new Set((g.coop ? [g.coop.host, g.coop.seat] : [g.player]).flatMap((p) => (p.held ? [p.id, p.held.by] : []))); // one held and what holds them stand where the hold has them
   for (const [id, b] of body) {
     const tr = transform.get(id);
     if (!tr || isAbsent(g, id)) continue;
-    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
+    bodies.push({ id, pos: tr.pos, radius: b.radius, height: b.height, stands: hasStance(g, id), fixed: b.fixed || held.has(id) || (g.cutscene && id === g.player.id) || awaitsIntroduction(g, id) });
   }
   const [me, mate] = [g.player.id, g.player.knock && g.coop ? g.coop.seat.id : undefined];
   for (let i = 0; i < bodies.length; i++) {

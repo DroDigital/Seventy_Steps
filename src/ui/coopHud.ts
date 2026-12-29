@@ -74,8 +74,8 @@ export function createCoopHud(g: Game): CoopHud {
       setStyle(box, 'opacity', c.away > 0 ? '0.55' : '1');
 
       const raising = canRaise(g);
-      setText(promptText, raising ? t('coop.raise', { key: glyph('interact').toUpperCase() }) : '');
-      setStyle(prompt, 'display', raising && !open ? 'block' : 'none');
+      setText(promptText, raising ? t('coop.raise', { key: glyph('interact').toUpperCase() }) : c.seat.held ? t('hold.break') : '');
+      setStyle(prompt, 'display', (raising || c.seat.held) && !open ? 'block' : 'none');
       setStyle(ring, 'display', c.downed > 0 ? 'block' : 'none');
       setStyle(fillRing, 'width', `${Math.min(100, (100 * c.reviving) / (COOP.revive * SIM.hz)).toFixed(0)}%`);
       setStyle(fillRing, 'background', c.reviving > 0 ? BONE : '#d2674f');

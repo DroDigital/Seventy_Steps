@@ -57,6 +57,7 @@ import { reducedMotion } from './menuFx';
 import { menuOpen } from './menuKit';
 import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
+import { createHoldSign } from './holdSign';
 import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
 import { createNoticeBoard, createNoticeClock, createQuestNews } from './noticeFade';
 import { createMindHud, mendingInLight } from './mindHud';
@@ -122,6 +123,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   el(`position:absolute;inset:1px;border:1.5px solid ${BONE};transform:rotate(45deg);box-shadow:0 0 0 1px #000e,inset 0 0 0 1px #000b,0 0 7px #000d`, '', reticle);
   el(`position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:${PAPER};box-shadow:0 0 0 1px #000e`, '', reticle);
   const { notice, noticeText, prompt, promptKey, promptMain, promptCall } = createHudRibbons(root, HUD_KEYCAP_CSS);
+  const holdSign = createHoldSign(g, root);
   const heard = el('position:absolute;left:0;right:0;bottom:98px;padding:0 14%;text-align:center;font-style:italic;line-height:1.55;font-size:calc(var(--caption, 1) * 1.04em);letter-spacing:.5px;opacity:0;text-shadow:0 0 6px #000,0 1px 3px #000', '', root); // what someone near says to themselves (round 34)
   let heardAt = -Infinity;
   document.body.append(root);
@@ -273,7 +275,8 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const busy = open ? 'hidden' : 'visible'; // a dialogue or menu has the screen
       setStyle(prompt, 'visibility', busy);
       setStyle(notice, 'visibility', busy);
-      setStyle(heard, 'visibility', busy);
+      setStyle(heard, 'visibility', g.player.held ? 'hidden' : busy);
+      holdSign.update(open || dying);
       const c = g.ecs.c;
       const h = c.health.get(me)!;
       const s = c.stamina.get(me)!;
@@ -376,7 +379,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
       const land = !act && !near && !gate ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27)
-      const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
+      const hands = g.player.held ? null : fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
       const mountTurn = mountKey !== '' && !hands && !gate && !land && (!!mounted || (!act && !near)); // nothing that stands before it has the line
       if (mountTurn && busy === 'visible' && mountTipUntil === 0) mountTipUntil = now + MOUNT_TIP_MS; // its time runs from when it is first seen
       const mountShown = mountTurn && now < mountTipUntil;
@@ -399,7 +402,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(promptCall, callText);
       setStyle(promptCall, 'display', callText ? 'inline-block' : 'none');
       if (callText) setStyle(promptCall, 'opacity', (0.68 + 0.28 * Math.sin(now / 520)).toFixed(2));
-      const showPrompt = mainText !== '';
+      const showPrompt = mainText !== '' && !g.player.held; // (what has hold of them has the line: holdSign.ts)
       setStyle(prompt, 'opacity', showPrompt ? '0.92' : '0');
       prompt.style.transform = showPrompt ? 'translate(-50%,0)' : 'translate(-50%,4px)';
       bosses.update();

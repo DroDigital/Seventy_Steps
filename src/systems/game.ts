@@ -18,6 +18,7 @@ import { DEEP_ONE, TRAINING_DUMMY } from '../data/placeholders';
 import type { Place } from '../data/arena';
 import { START_SIGN } from '../data/sites';
 import { CAMERA_MODES } from '../data/cameraModes';
+import { HOLD } from '../data/grips';
 import { CAMERA, DEFAULT_DIFFICULTY, GUN, LAUDANUM, REAGENT, SIM, WORLD, type DifficultyId } from '../data/tuning';
 import { createArenaWorld } from '../world/arena';
 import type { CollisionWorld } from '../world/colliders';
@@ -48,6 +49,7 @@ import { poiSystem } from './pois';
 import { createBuffer } from './inputBuffer';
 import { insightSystem, spawnTome } from './insight';
 import { aimPoint, frameOf, lockSystem } from './lockOn';
+import { grappleSystem } from './grapple';
 import { movementSystem } from './movement';
 import { createOverworld, registerOverworld } from './overworld';
 import { registerArms, unreinforced } from './arms';
@@ -244,7 +246,7 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   const tr = g.ecs.c.transform.get(g.player.id)!;
   g.camera.prevMountLift = g.camera.mountLift;
   const helm = !!g.player.helm; // at the Alert's wheel it stands off and above her, to see the whole of her and what lies ahead
-  g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : 0) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
+  g.camera.mountLift += ((helm ? ALERT.view.lift : g.player.mount.active ? 1.05 : (g.player.held?.pose.lift ?? 0) * HOLD.watched) - g.camera.mountLift) * Math.min(1, dt * (helm ? 2.5 : 6));
   const tune = CAMERA_MODES[g.camera.mode];
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
   const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
@@ -288,6 +290,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   wanderSystem(g);
   hookSystem(g);
   movementSystem(g, dt);
+  grappleSystem(g); // 2026-12-29: whoever is in a creature's hold is where its hands are, once both have moved
   fallSystem(g);
   fogBlockSystem(g);
   gateStepSystem(g);

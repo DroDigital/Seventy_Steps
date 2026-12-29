@@ -22,6 +22,7 @@
 import type { Entity } from '../core/ecs';
 import { t } from '../core/i18n';
 import { distXZ, yawOf, type XZ } from '../core/geom';
+import { HOLD } from '../data/grips';
 import { AI, BOSS, SIM } from '../data/tuning';
 import { arenaOf, inRing, within } from './bossArena';
 import { isAbsent, isSheltered, type Actor, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
@@ -33,7 +34,7 @@ import { targetsOf } from './targets';
 import { awaitsIntroduction } from './npcIntroduction';
 import { catchUp, followPace, followPoint, recordTrail } from './allyTrail';
 import { springs } from './ambush';
-import { isPilot } from './seats';
+import { isPilot, pilotOf } from './seats';
 
 export { chooseAttack } from './tactics';
 
@@ -227,6 +228,8 @@ export function brainSystem(g: Game): void {
     const tr = transform.get(id)!;
     m.vx = 0;
     m.vz = 0;
+    const hold = pilotOf(g, br.target)?.held;
+    if (hold && hold.by !== id) br.cooldown = Math.max(br.cooldown, HOLD.waits); // another has them: it circles, and waits its turn (grapple.ts)
     if (isSheltered(g) && isPilot(g, br.target)) letGo(br); // (nothing reaches the investigator while they are sheltered: targets.ts)
     if (g.cutscene && (isPilot(g, br.target) || g.ecs.c.fight.get(id)?.engaged)) continue; // (a horror stands through a scene whoever it is after)
     if (isAbsent(g, id) || a.frozen || (health.get(id)?.hp ?? 0) <= 0 || waitsToJoin(g, id, br)) continue;

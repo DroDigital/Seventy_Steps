@@ -37,6 +37,7 @@ import { liesLow, partsGap, partsTop } from './hurtParts';
 import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { escaping, ward } from './escape';
+import { firstShare, mayHold, seize, shareOf } from './grapple';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
 
@@ -51,6 +52,7 @@ export interface Blow {
   parryable: boolean;
   interrupts: boolean; // breaks a foe's wind-up (the revolver)
   unblockable?: boolean; // a grab, or a pool: no guard stops it
+  held?: boolean; // a later hurt of the hold its target is in (grapple.ts): the same blow still
   lingering?: boolean; // a pool's or the void's tick: it hurts, but it is no blow on the mind, and it takes no opening
   critical?: boolean; // a precise heavy attack into an unguarded back earns the riposte bonus
   keen?: boolean; // a critical strike, by chance: its weight is in `damage` and `poise` already (keen.ts)
@@ -185,7 +187,8 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   if (beyondReach(g, target) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
   if (blow.lingering && (pilotOf(g, target)?.mended ?? 0) > 0) return 'dodged'; // the Reagent holds: a pool's or the void's tick does nothing
   const foe = blow.lingering || blow.enemyScale !== undefined || g.ecs.c.combatant.get(attacker)?.faction === 'enemy';
-  if (foe && escaping(g, target)) return 'dodged'; // (2026-12-04) staggered by a foe's blow, and the breath after: no true combos (escape.ts)
+  if (foe && !blow.held && pilotOf(g, target)?.held) return 'dodged'; // (2026-12-29) in something's hold: nobody else's blow finds them there (grapple.ts)
+  if (foe && !blow.held && escaping(g, target)) return 'dodged'; // (2026-12-04) staggered by a foe's blow, and the breath after: no true combos (escape.ts)
   const { actor, health, poise, stamina, transform } = g.ecs.c;
   const aa = actor.get(attacker);
   const ta = actor.get(target)!;
@@ -214,7 +217,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }), ...(kin !== 1 && { bite: kin > 1 ? 'weak' as const : 'turned' as const }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.held && { held: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }), ...(kin !== 1 && { bite: kin > 1 ? 'weak' as const : 'turned' as const }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   else if (blow.carries && felt.enemyScale !== 0 && LANDS.has(outcome) && !g.ecs.c.phantom.has(attacker)) load(g, target, blow.credit ?? attacker, blow.carries, 1, blow.lingering);
   return outcome;
@@ -284,7 +287,13 @@ export function meleeSystem(g: Game): void {
       const keen = keenBlow(g, id, t); // a critical strike, by the weapon's own chance
       const kinds = asSeat(g, id, () => (isPilot(g, id) ? kindsOf(g.player.weapon, a.moves[a.move ?? '']) : undefined));
       const oil = asSeat(g, id, () => (isPilot(g, id) ? oilOn(g, a.moves[a.move ?? ''], keen > 1) : undefined)); // (and what is on the blade)
-      const outcome = strike(g, id, t, { ...hit, ...(kinds && { kinds }), ...(oil && { carries: oil }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) });
+      const takes = mayHold(g, id, t); // a grab takes hold of them, and hurts them by its shares (grapple.ts)
+      const blow: Blow = { ...hit, ...(kinds && { kinds }), ...(oil && { carries: oil }), damage: hit.damage * sharp * best.damage * keen, poise: hit.poise * keen, edge: sharp, parryable: !hit.unblockable, interrupts: false, ...(crit && { critical: true }), ...(keen > 1 && { keen: true }) };
+      const outcome = strike(g, id, t, takes ? shareOf(blow, firstShare(g, id)) : blow);
+      if (takes && LANDS.has(outcome)) {
+        seize(g, id, t);
+        break;
+      }
       if (hit.push && outcome !== 'dodged' && outcome !== 'parried') shove(g, t, tr.pos, hit.push);
       if (a.move === 'parried') break; // recoiled off a parry
     }

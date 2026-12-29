@@ -6,6 +6,9 @@
 export const HOLD_STYLES = ['throat', 'clasp', 'borne', 'wrapped', 'engulfed', 'pinned', 'clung', 'shoulder'] as const;
 export type HoldStyle = (typeof HOLD_STYLES)[number];
 
+/** The places on his body a grip lies on (render/playerHeld.ts says where each is as he is posed); L is his own left, which is on the right of what faces him. */
+export type HoldPoint = 'neckL' | 'neckR' | 'shoulderL' | 'shoulderR' | 'upperArmL' | 'upperArmR' | 'ribsL' | 'ribsR' | 'back' | 'waistL' | 'waistR' | 'thighL' | 'thighR';
+
 /** How a hold ends when it is not broken: thrown clear, or let fall where he was. */
 export type HoldEnd = 'flung' | 'dropped';
 

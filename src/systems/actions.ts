@@ -68,6 +68,7 @@ export function startMove(a: Actor, id: string): void {
   a.hits.clear();
   a.guard = false;
   a.held = undefined;
+  a.worry = undefined;
 }
 
 /** One step: hitstop freezes the actor; a finished move frees it, except `hold` moves (death). */
@@ -77,6 +78,7 @@ export function advance(a: Actor): void {
     a.hitstop--;
     return;
   }
+  if (a.worry) return; // it has hold of somebody: grapple.ts says where in its blow it is
   const def = moveDef(a);
   if (def && a.held && a.frame >= a.held.from && a.held.at < a.held.ticks) {
     a.frame = Math.floor(heldFrame(a.held, ++a.held.at)); // drawn out (heldBlows.ts)

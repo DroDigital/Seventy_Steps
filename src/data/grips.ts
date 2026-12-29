@@ -1,0 +1,136 @@
+/**
+ * The grabs that take hold of the investigator (2026-12-29, docs/AFFLICTIONS.md §5): for each blow that seizes, how he is held in it (data/holdStyles.ts), what of the grabber's
+ * body has him, the stretch of its own clip in which it worries what it holds, and how it lets him go. Where the hands are in that stretch, frame by frame, is read off the
+ * models by tools/grip_paths.mjs (data/gripPaths.ts). What a hold costs, how long it lasts and what breaks it: `HOLD`. Played by systems/grapple.ts. Data only.
+ */
+
+import type { HoldEnd, HoldPoint, HoldStyle } from './holdStyles';
+
+export type GripRank = 'lesser' | 'greater' | 'horror';
+
+export interface Grip {
+  style: HoldStyle;
+  hands: readonly string[]; // the model's points that hold him: he is where the middle of them is
+  worry: readonly [from: number, to: number]; // the frames of the blow it goes back and forth between while it has him
+  end: HoldEnd; // how he leaves it who did not tear free
+  height?: number; // metres up him that they hold, where it is not his style's (HOLD.at)
+  off?: readonly [side: number, ahead: number]; // metres the middle of him is from the middle of the hands, to the grabber's left and away from it, where it is not his style's
+  rise?: number; // metres it goes up with him (what flies with him)
+  chained?: boolean; // the blow a chain runs on to while it has him (its hands are followed from its first frame)
+  on?: readonly (HoldPoint | null)[]; // where on him each of the hands closes, where it is not its style's (GRIP_ON); none: what has him has no limb to close (a mouth, a mass)
+  limb?: readonly [from: number, to: number]; // the bones that bend to bring a hand there, counted up from the hand's own (a hand on a forearm on an arm on a collar bone: [1, 4))
+}
+
+/** Where a grabber's left and right hand close on him, by the hold: he faces it, so its left is on his right. */
+export const GRIP_ON: Readonly<Record<HoldStyle, readonly [left: HoldPoint, right: HoldPoint] | null>> = {
+  throat: ['neckR', 'neckL'],
+  clasp: ['upperArmR', 'upperArmL'],
+  borne: ['ribsR', 'ribsL'],
+  wrapped: ['waistR', 'waistL'],
+  engulfed: null,
+  pinned: ['shoulderR', 'shoulderL'],
+  clung: ['shoulderR', 'shoulderL'],
+  shoulder: ['shoulderR', 'shoulderL'],
+};
+export const GRIP_LIMB = [1, 4] as const;
+
+/** Where the `i`th hand of a grip closes on him, or null where it has nothing to close. */
+export function closesOn(grip: Grip, i: number): HoldPoint | null {
+  if (grip.on) return grip.on[i] ?? null;
+  const sides = GRIP_ON[grip.style];
+  return sides && sides[grip.hands[i].includes('R') ? 1 : 0];
+}
+
+export const HOLD = {
+  draw: 8, // frames over which he is drawn from where he stood to where it has him
+  /** By the grabber's rank: the wrenches that break it, the shares of the blow's harm and the frame each comes on, and the frame it lets him go. */
+  rank: {
+    lesser: { wrenches: 8, hurts: [[0, 0.55], [74, 0.35], [112, 0.35]], over: 130 },
+    greater: { wrenches: 11, hurts: [[0, 0.5], [88, 0.4], [138, 0.35]], over: 156 },
+    horror: { wrenches: 13, hurts: [[0, 0.5], [98, 0.4], [160, 0.35]], over: 178 },
+  } satisfies Record<GripRank, { wrenches: number; hurts: readonly (readonly [frame: number, share: number])[]; over: number }>,
+  apart: 4, // frames between two presses that both count
+  kept: 14, // frames of the dodge button kept down that come to one wrench
+  hitstop: 3, // frames both stand still at each of the later hurts
+  spent: 45, // frames after he has torn free before the grabber may strike again
+  watched: 0.85, // the share of how high he is lifted that the camera goes up with him
+  waits: 26, // frames after somebody else has let go of him before another foe begins a blow
+  /** How each hold lies on him: metres up him, and how far the middle of him is past the hands. */
+  at: {
+    throat: { height: 1.46, ahead: 0.05 },
+    clasp: { height: 1.2, ahead: 0.02 },
+    borne: { height: 1.3, ahead: 0.05 },
+    wrapped: { height: 1.05, ahead: 0.05 },
+    engulfed: { height: 0.95, ahead: -0.1 },
+    pinned: { height: 0.25, ahead: 0 },
+    clung: { height: 1.15, ahead: 0.16 },
+    shoulder: { height: 1.42, ahead: 0.1 },
+  } satisfies Record<HoldStyle, { height: number; ahead: number }>,
+  keeps: 0.4, // the share of the way back to where its hands are that he goes on each frame once he is there...
+  lifts: 0.3, // ...and up or down to their height
+  rises: 26, // frames over which it goes up with him...
+  sinks: 0.06, // ...and metres a frame it comes down again without him
+  hangs: 0.06, // metres its hands are above where they would hold him standing before his boots leave the ground
+  ledge: 1.2, // metres of a drop or a step that he is never held out over
+  ebbs: 0.07, // of a wrench, a frame
+  /** Frames a radian of its worrying takes, for a stretch of so many of the blow's frames: never quicker than the clip itself, nor quicker than a big thing shakes. */
+  slow: (stretch: number): number => Math.max(7, stretch * 0.6),
+  least: 0.42, // metres between the middle of him and the middle of a grabber his own size: nearer, one would stand in the other
+  steady: 0.14, // metres he hangs off the ground at the least where he is borne
+} as const;
+
+const PALMS = ['palmL', 'palmR'] as const;
+const CLAWS = ['clawL', 'clawR'] as const;
+
+export const GRIPS: Readonly<Record<string, Grip>> = {
+  // the lesser
+  corpse_seize: { style: 'clasp', hands: PALMS, worry: [48, 66], end: 'dropped' },
+  trog_drag: { style: 'pinned', hands: ['knuckL', 'knuckR'], worry: [55, 72], end: 'dropped', limb: [2, 5] },
+  deep_drag: { style: 'clasp', hands: PALMS, worry: [53, 66], end: 'dropped' },
+  hybrid_seize: { style: 'throat', hands: ['knuckleL', 'knuckleR'], worry: [49, 61], end: 'dropped' },
+  wraith_drown: { style: 'clasp', hands: PALMS, worry: [50, 68], end: 'dropped', limb: [1, 3] },
+  mummy_grab: { style: 'clasp', hands: ['handL', 'handR'], worry: [40, 53], end: 'dropped' },
+  bhi_take: { style: 'shoulder', hands: ['palmR'], worry: [41, 46], end: 'dropped' },
+  bhi_take_2: { chained: true, style: 'shoulder', hands: ['palmL'], worry: [32, 43], end: 'dropped' },
+  cave_pin: { style: 'pinned', hands: ['palmL', 'palmR'], worry: [48, 66], end: 'dropped' },
+  gaunt_clutch: { style: 'borne', hands: PALMS, worry: [38, 47], end: 'dropped', rise: 0.5 },
+  gaunt_knead: { chained: true, style: 'borne', hands: PALMS, worry: [34, 60], end: 'dropped', rise: 0.5 },
+  // the greater
+  being_devour: { style: 'engulfed', hands: ['maw'], worry: [44, 62], end: 'dropped', off: [0, -0.3], on: [] },
+  migo_seize: { style: 'borne', hands: ['nipperL', 'nipperR'], worry: [43, 53], end: 'dropped', rise: 0.35, limb: [1, 3] },
+  shog_engulf: { style: 'wrapped', hands: ['gullet'], worry: [39, 56], end: 'flung', off: [0, 0.35], on: [] },
+  spawn_seize: { style: 'wrapped', hands: ['armR_tip', 'armL_far'], worry: [52, 63], end: 'flung', on: ['waistL', 'thighR'], limb: [1, 8] },
+  yith_clamp: { style: 'borne', hands: CLAWS, worry: [43, 55], end: 'dropped', limb: [1, 6] },
+  polyp_snare: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [44, 57], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', 'thighL', 'thighR'], limb: [0, 4] },
+  nkai_fold: { style: 'engulfed', hands: ['curlL'], worry: [46, 57], end: 'flung', on: [] },
+  gug_seize: { style: 'borne', hands: ['palmRA', 'palmRB'], worry: [44, 53], end: 'flung', on: ['ribsL', 'ribsR'], limb: [1, 2] },
+  gug_jaws: { chained: true, style: 'borne', hands: ['palmRA', 'palmRB'], worry: [47, 58], end: 'flung', on: ['ribsL', 'ribsR'], limb: [1, 2] },
+  yekub_clasp: { style: 'clasp', hands: CLAWS, worry: [48, 62], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [2, 4] },
+  // the horrors
+  munoz_clasp: { style: 'shoulder', hands: ['palmL'], worry: [45, 62], end: 'dropped' },
+  charles_poison: { style: 'throat', hands: PALMS, worry: [45, 66], end: 'dropped' },
+  outsider_clutch: { style: 'clasp', hands: CLAWS, worry: [45, 60], end: 'dropped', limb: [2, 5] },
+  jenkin_hands: { style: 'clung', hands: ['handL', 'handR'], worry: [35, 46], end: 'dropped', on: ['neckR', 'neckL'] },
+  ephraim_hold: { style: 'shoulder', hands: ['palmR'], worry: [44, 62], end: 'dropped' },
+  keziah_throttle: { style: 'throat', hands: PALMS, worry: [45, 66], end: 'dropped' },
+  keziah_yank: { style: 'shoulder', hands: ['palmL'], worry: [42, 56], end: 'flung' },
+  unnamable_engulf: { style: 'engulfed', hands: ['mawL', 'mawR'], worry: [46, 62], end: 'flung', on: [] },
+  blackman_choke: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped' },
+  blackman_seize: { style: 'throat', hands: PALMS, worry: [46, 66], end: 'dropped' },
+  haunter_talon: { style: 'clasp', hands: ['fore', 'mouth'], worry: [46, 58], end: 'flung', on: [] },
+  gorgon_coil: { style: 'wrapped', hands: ['knotL', 'knotR'], worry: [47, 61], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [0, 7] },
+  lilith_embrace: { style: 'clasp', hands: CLAWS, worry: [45, 64], end: 'dropped', on: ['ribsR', 'ribsL'], limb: [2, 5] },
+  shunned_elbow: { style: 'engulfed', hands: ['lapMid', 'knee'], worry: [50, 61], end: 'flung', on: [] },
+  pit_reach: { style: 'wrapped', hands: ['tipLong'], worry: [42, 49], end: 'flung', on: ['waistL'], limb: [0, 5] },
+  wilbur_hands: { style: 'borne', hands: CLAWS, worry: [49, 61], end: 'flung', limb: [2, 5] },
+  dunwich_suck: { style: 'wrapped', hands: ['mawL0', 'mawR0'], worry: [50, 56], end: 'flung', limb: [1, 6] },
+  whisperer_seize: { style: 'borne', hands: CLAWS, worry: [49, 63], end: 'dropped', limb: [1, 3] },
+  martin_rope: { style: 'wrapped', hands: ['rope_end'], worry: [42, 50], end: 'flung', on: ['waistL'], limb: [0, 6] },
+  hydra_clasp: { style: 'borne', hands: CLAWS, worry: [114, 148], end: 'flung', limb: [1, 5] },
+  colossus_grasp: { style: 'pinned', hands: ['palmL'], worry: [88, 112], end: 'dropped', on: [] },
+  shoggoth_engulf: { style: 'wrapped', hands: ['front', 'gullet'], worry: [48, 64], end: 'flung', on: [] },
+  polyp_grip: { style: 'wrapped', hands: ['tipR0', 'tipL0', 'tipR1', 'tipL1', 'tipR2', 'tipL2'], worry: [48, 60], end: 'flung', on: ['shoulderL', 'shoulderR', 'ribsL', 'ribsR', 'thighL', 'thighR'], limb: [0, 4] },
+  rhan_suckers: { style: 'clasp', hands: ['clawfL', 'clawfR'], worry: [54, 65], end: 'dropped', limb: [1, 6] },
+  cthulhu_seize: { style: 'borne', hands: ['claw1R', 'claw2R', 'claw3R', 'claw1L', 'claw2L', 'claw3L'], worry: [163, 183], end: 'flung', on: ['shoulderL', 'ribsL', 'thighL', 'shoulderR', 'ribsR', 'thighR'], limb: [0, 2] },
+  nyar_grip: { style: 'borne', hands: ['palm0', 'palm1', 'palm2', 'tip0', 'tip1'], worry: [48, 64], end: 'flung', on: ['ribsR', 'ribsL', 'shoulderR', null, null], limb: [1, 3] },
+};

@@ -57,7 +57,8 @@ export function heldFrame(h: Held, at: number): number {
 }
 
 /** Where a move stands to the eye, `alpha` of the way to the next step. */
-export const shownFrame = (a: { frame: number; held?: Held }, alpha: number): number => {
+export const shownFrame = (a: { frame: number; held?: Held; worry?: { was: number; now: number } }, alpha: number): number => {
+  if (a.worry) return a.worry.was + (a.worry.now - a.worry.was) * alpha; // (back and forth, with what it has hold of: grapple.ts)
   const h = a.held;
   return h && a.frame >= h.from && h.at < h.ticks ? heldFrame(h, h.at + alpha) : a.frame + alpha;
 };
