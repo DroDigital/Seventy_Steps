@@ -1,0 +1,81 @@
+/**
+ * What comes back of what the tall man was told (data/tallManEchoes.ts), in the three, each in the voice of whoever mutters it: Mamie Bishop's country
+ * speech, Elwood's short breath, Merluzzo's courtesy. The free demo has those of its two lands.
+ */
+
+import type { ThreeTongues } from '../tongues';
+
+export const HIS_ECHOES_LINES: ThreeTongues = {
+  de: {
+    "Somebody asked me where Armitage sleeps. It seemed a kind thing to ask.": "Jemand hat mich gefragt, wo Armitage schläft. Mir schien, es war freundlich gefragt.",
+    "He was out there the whole night. He never knocked. I kept waiting for him to knock.": "Er war die ganze Nacht da draußen. Er hat nicht geklopft. Ich habe die ganze Zeit darauf gewartet, dass er klopft.",
+    "Somebody stood outside again last night. He did not knock.": "Gestern Nacht stand wieder jemand draußen. Er hat nicht geklopft.",
+    ...(__DEMO__ ? {} : {
+      "Somebody's made friends with that dog. It walked him to the gate.": "Da hat sich einer mit dem Hund angefreundet. Bis ans Tor ist er mit ihm mitgegangen.",
+      "A man goes down the street of a night. He stops at my door, and at one other.": "Nachts geht ein Mann die Straße hinunter. Er bleibt vor meiner Tür stehen und vor einer anderen.",
+      "Two, somebody said, out in the road. He sounded pleased. I had only got to two myself.": "Zwei, sagte jemand, draußen auf der Straße. Er klang zufrieden. Ich war selbst erst bei zwei.",
+      "A gentleman was very sorry to hear about my candles. I had told nobody.": "Ein Herr bedauerte sehr, das von meinen Kerzen zu hören. Ich hatte es niemandem erzählt.",
+      "Somebody has mended the road up to the farm. It was never so good when Akeley lived there.": "Jemand hat die Straße zum Hof hinauf ausgebessert. So gut war sie nie, als Akeley dort wohnte.",
+      "We laid for one too many at supper. Nobody cared to say so.": "Zum Abendessen haben wir für einen zu viel gedeckt. Keiner mochte es sagen.",
+      "The men say that somebody goes round at night and tries the tent ropes. He ties them very well.": "Die Männer sagen, nachts geht jemand herum und prüft die Zeltseile. Er bindet sie sehr gut.",
+      "They asked me whether I was homesick. In all these years they had never asked it.": "Sie fragten mich, ob ich Heimweh hätte. In all den Jahren hatten sie das nie gefragt.",
+      "There is a street in Celephaïs that I did not put there. It has elms in it.": "In Celephaïs gibt es eine Straße, die ich nicht dorthin gesetzt habe. Es stehen Ulmen darin.",
+      "Somebody has written to my wife, to say when I shall be home. I never asked him to.": "Jemand hat meiner Frau geschrieben, wann ich nach Hause komme. Ich habe ihn nie darum gebeten.",
+      "They go down the row now, and ask, quite softly, whether one of us is awake.": "Sie gehen jetzt die Reihe entlang und fragen, ganz leise, ob einer von uns wach ist.",
+      "He has sent to ask how I am. He always does send.": "Er hat fragen lassen, wie es mir geht. Er lässt immer fragen.",
+      "They come down from there and tell me that they met nobody. I never ask. They say it.": "Sie kommen von dort herunter und sagen mir, sie seien niemandem begegnet. Ich frage nie. Sie sagen es.",
+      "A lady was here, looking for somebody with a lamp. She had brought a scarf, in case it was cold.": "Eine Dame war hier und suchte jemanden mit einer Lampe. Sie hatte einen Schal mitgebracht, falls es kalt wäre.",
+      "There is a bowl of soup on the reading-room table. It is still hot, and nobody will say whom it is for.": "Auf dem Tisch im Lesesaal steht ein Teller Suppe. Sie ist noch heiß, und niemand will sagen, für wen sie ist.",
+      "The flutes have got hold of a hymn. They have it very nearly right.": "Die Flöten haben ein Kirchenlied aufgeschnappt. Sie haben es schon fast richtig.",
+      "The third of November is ringed on my calendar. I did not ring it.": "Auf meinem Kalender ist der dritte November eingekringelt. Das war ich nicht.",
+    }),
+  },
+  fr: {
+    "Somebody asked me where Armitage sleeps. It seemed a kind thing to ask.": "Quelqu'un m'a demandé où dort Armitage. La question m'a paru aimable.",
+    "He was out there the whole night. He never knocked. I kept waiting for him to knock.": "Il est resté dehors toute la nuit. Il n'a jamais frappé. J'attendais tout le temps qu'il frappe.",
+    "Somebody stood outside again last night. He did not knock.": "Il y avait encore quelqu'un dehors, la nuit dernière. Il n'a pas frappé.",
+    ...(__DEMO__ ? {} : {
+      "Somebody's made friends with that dog. It walked him to the gate.": "Y a quelqu'un qui s'est fait ami avec c'chien. Il l'a raccompagné jusqu'à la barrière.",
+      "A man goes down the street of a night. He stops at my door, and at one other.": "La nuit, un homme descend la rue. Il s'arrête à ma porte, et à une autre.",
+      "Two, somebody said, out in the road. He sounded pleased. I had only got to two myself.": "Deux, a dit quelqu'un, dehors, dans la rue. Il avait l'air content. Moi-même, je n'en étais qu'à deux.",
+      "A gentleman was very sorry to hear about my candles. I had told nobody.": "Un monsieur a été désolé d'apprendre, pour mes cierges. Je n'en avais parlé à personne.",
+      "Somebody has mended the road up to the farm. It was never so good when Akeley lived there.": "Quelqu'un a réparé la route qui monte à la ferme. Elle n'a jamais été aussi bonne du temps où Akeley y vivait.",
+      "We laid for one too many at supper. Nobody cared to say so.": "Au souper, nous avons mis un couvert de trop. Personne n'a voulu le dire.",
+      "The men say that somebody goes round at night and tries the tent ropes. He ties them very well.": "Les hommes disent que quelqu'un fait le tour, la nuit, et éprouve les cordes des tentes. Il les noue très bien.",
+      "They asked me whether I was homesick. In all these years they had never asked it.": "Ils m'ont demandé si j'avais le mal du pays. En toutes ces années, ils ne l'avaient jamais demandé.",
+      "There is a street in Celephaïs that I did not put there. It has elms in it.": "Il y a dans Céléphaïs une rue que je n'y ai pas mise. Il y a des ormes.",
+      "Somebody has written to my wife, to say when I shall be home. I never asked him to.": "Quelqu'un a écrit à ma femme, pour lui dire quand je rentrerai. Je ne le lui ai jamais demandé.",
+      "They go down the row now, and ask, quite softly, whether one of us is awake.": "Ils longent la rangée, maintenant, et demandent, tout bas, si l'un de nous est réveillé.",
+      "He has sent to ask how I am. He always does send.": "Il a fait demander de mes nouvelles. Il en fait toujours demander.",
+      "They come down from there and tell me that they met nobody. I never ask. They say it.": "Ils redescendent de là-haut et me disent qu'ils n'ont rencontré personne. Je ne demande jamais. Ils le disent.",
+      "A lady was here, looking for somebody with a lamp. She had brought a scarf, in case it was cold.": "Une dame est venue, qui cherchait quelqu'un avec une lampe. Elle avait apporté une écharpe, au cas où il ferait froid.",
+      "There is a bowl of soup on the reading-room table. It is still hot, and nobody will say whom it is for.": "Il y a un bol de soupe sur la table de la salle de lecture. Elle est encore chaude, et personne ne veut dire pour qui.",
+      "The flutes have got hold of a hymn. They have it very nearly right.": "Les flûtes ont attrapé un cantique. Elles y sont presque.",
+      "The third of November is ringed on my calendar. I did not ring it.": "Le trois novembre est entouré, sur mon calendrier. Ce n'est pas moi qui l'ai entouré.",
+    }),
+  },
+  es: {
+    "Somebody asked me where Armitage sleeps. It seemed a kind thing to ask.": "Alguien me preguntó dónde duerme Armitage. Me pareció una pregunta amable.",
+    "He was out there the whole night. He never knocked. I kept waiting for him to knock.": "Estuvo ahí fuera toda la noche. No llamó. Yo no hacía más que esperar a que llamara.",
+    "Somebody stood outside again last night. He did not knock.": "Anoche volvió a haber alguien ahí fuera. No llamó.",
+    ...(__DEMO__ ? {} : {
+      "Somebody's made friends with that dog. It walked him to the gate.": "Alguien se ha hecho amigo de ese perro. Lo acompañó hasta la cancela.",
+      "A man goes down the street of a night. He stops at my door, and at one other.": "Por las noches baja un hombre por la calle. Se para en mi puerta, y en otra.",
+      "Two, somebody said, out in the road. He sounded pleased. I had only got to two myself.": "Dos, dijo alguien, ahí fuera, en la calle. Parecía contento. Yo mismo solo iba por el dos.",
+      "A gentleman was very sorry to hear about my candles. I had told nobody.": "Un caballero sintió mucho lo de mis velas. Yo no se lo había contado a nadie.",
+      "Somebody has mended the road up to the farm. It was never so good when Akeley lived there.": "Alguien ha arreglado el camino que sube a la granja. Nunca estuvo tan bien cuando Akeley vivía allí.",
+      "We laid for one too many at supper. Nobody cared to say so.": "En la cena pusimos un cubierto de más. Nadie quiso decirlo.",
+      "The men say that somebody goes round at night and tries the tent ropes. He ties them very well.": "Los hombres dicen que alguien hace la ronda de noche y prueba las cuerdas de las tiendas. Las ata muy bien.",
+      "They asked me whether I was homesick. In all these years they had never asked it.": "Me preguntaron si añoraba mi tierra. En todos estos años nunca lo habían preguntado.",
+      "There is a street in Celephaïs that I did not put there. It has elms in it.": "Hay en Celephaïs una calle que yo no puse allí. Tiene olmos.",
+      "Somebody has written to my wife, to say when I shall be home. I never asked him to.": "Alguien le ha escrito a mi mujer, para decirle cuándo volveré a casa. Yo nunca se lo pedí.",
+      "They go down the row now, and ask, quite softly, whether one of us is awake.": "Ahora recorren la fila, y preguntan, muy bajito, si alguno de nosotros está despierto.",
+      "He has sent to ask how I am. He always does send.": "Ha mandado preguntar cómo estoy. Siempre manda preguntar.",
+      "They come down from there and tell me that they met nobody. I never ask. They say it.": "Bajan de allí y me dicen que no se encontraron con nadie. Yo nunca pregunto. Lo dicen ellos.",
+      "A lady was here, looking for somebody with a lamp. She had brought a scarf, in case it was cold.": "Estuvo aquí una señora, buscando a alguien con una lámpara. Había traído una bufanda, por si hacía frío.",
+      "There is a bowl of soup on the reading-room table. It is still hot, and nobody will say whom it is for.": "Hay un plato de sopa en la mesa de la sala de lectura. Sigue caliente, y nadie quiere decir para quién es.",
+      "The flutes have got hold of a hymn. They have it very nearly right.": "Las flautas han dado con un himno. Ya casi les sale bien.",
+      "The third of November is ringed on my calendar. I did not ring it.": "En mi calendario, el tres de noviembre tiene un círculo. No lo hice yo.",
+    }),
+  },
+};
