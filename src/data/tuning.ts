@@ -180,6 +180,7 @@ export const SANITY = {
   firstSight: { lesser: 0, greater: 6, named: 9, great_old_one: 13, outer_god: 15, ally: 0 }, // sanity lost on first sight, by tier (round 58: was 0, 4, 6, 10, 12)...
   muffled: 0.35, // share of a roar's toll that carries through a wall (round 12: whole, from 12 m)
   together: 240, // ...but of those first seen within this many frames of each other, only the greatest (round 12)
+  cries: 45, // seconds a cry or a gaze is held to have to do with a mind that is broken now (the word after a death: deathNotes.ts)
   volley: 75, // frames in which landed blows take the mind once: the greatest of them (a barrage's bolts, a swarm's bites; round 12)
   dealt: [1, 0.95, 0.9, 0.85], // damage multipliers by band: a failing mind hits weaker at every band below Lucid, and Unmoored can barely lift its arm (2026-11-28: Uneasy and Fractured hit harder, 1.1 and 1.2)
   taken: [1, 1.1, 1.25, 1.35], // ...and is hit harder (round 23: Unmoored took 1.5, and now suffers more besides, so a little less of it here)

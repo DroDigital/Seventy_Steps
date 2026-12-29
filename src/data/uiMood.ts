@@ -30,6 +30,8 @@ export const VEIL = {
   epigraphMost: 8000, // ...and at most, however long the epigraph (`epigraphHold`)
   loreDelay: 450, // ms after the dark covers all that the line beneath the name begins to come (a journey may be held no longer than 0.9 s: the line must be there to be read)
   loreRise: 700, // ms the line beneath the name takes to come
+  lore: 0.6, // how strongly it stands there
+  taught: 0.94, // ...and what the last blow teaches (2026-12-29: small, italic and at 0.6 it was there for less than a second, and could not be read)
 };
 
 /** Reading, for what is said once: a quick reader's pace, so an epigraph is up long enough to be read (the veil and the realm's card keep it for this). */
@@ -43,7 +45,10 @@ export const READ = {
 /** Seconds a line of `text` wants to be read in. */
 export const readSeconds = (text: string): number => Math.min(READ.most, Math.max(READ.least, READ.base + text.length * READ.perChar));
 
-/** Milliseconds the veil is held, once the dark covers all, to say `line` (a realm's epigraph) and have it read. */
+/** Milliseconds from the dark covering all until the line beneath the name is wholly there: from then on a button goes on (ui/journeys.ts). */
+export const LINE_THERE = VEIL.loreDelay + VEIL.loreRise;
+
+/** Milliseconds the veil is held, once the dark covers all, to say `line` (a realm's epigraph, what a blow teaches) and have it read. */
 export const epigraphHold = (line: string): number => Math.min(VEIL.epigraphMost, Math.max(VEIL.epigraphMs, VEIL.loreDelay + VEIL.loreRise + readSeconds(line) * 1000));
 
 /** The night's turns announced (ui/hourCards.ts). */

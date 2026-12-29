@@ -6,7 +6,8 @@
  * waits in the dark while the chunks about it are built at a larger budget, the veil's line filling
  * as they stand (playtest round 10); the shaders the world needs are made ready out of sight (`ready`:
  * nothing is drawn while the veil covers all), and the veil lifts, the world moving again as it does.
- * Dying, the veil falls as the investigator does, and the death throes wait for it before the respawn.
+ * Dying, the veil falls as the investigator does, and the death throes wait for it before the respawn. 2026-12-29: what the last
+ * blow teaches was under it for nine tenths of a second; it stands until it can be read now, and once it is wholly there any button goes on.
  * Round 60: a gate walked into (systems/gateWalk.ts) is a journey whose veil falls over the walk on into its light, the
  * world still stepping, in the light of the realm beyond, from the middle of the screen out (veil.ts); the gate's own
  * `Travelled` then holds it while the far side is made.
@@ -16,7 +17,7 @@ import { story, t } from '../core/i18n';
 import { candleFor } from '../systems/candles';
 import { emptyInput, type InputFrame } from '../core/input';
 import { LOOKS } from '../data/looks';
-import { epigraphHold } from '../data/uiMood';
+import { epigraphHold, LINE_THERE } from '../data/uiMood';
 import { WORLD } from '../data/tuning';
 import { gatePlace, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
@@ -74,6 +75,11 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     return name ? story(name).toUpperCase() : t('journey.theSign');
   };
 
+  /** Whoever has read the line goes on: a button pressed under the veil once the line is there ends a hold that was for reading it. */
+  const goesOn = (frame: InputFrame): void => {
+    if (since >= 0 && performance.now() - since >= LINE_THERE && Object.values(frame.pressed).some(Boolean)) least = HOLD_MS[0];
+  };
+
   g.events.on('Died', ({ entity }) => {
     if (entity !== g.player.id || phase !== 'idle') return;
     [phase, since, fallen] = ['dying', performance.now(), false];
@@ -109,7 +115,10 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       hold(after);
     },
     before(frame) {
-      if (phase === 'holding') return rise-- > 0 ? emptyInput() : null;
+      if (phase === 'holding') {
+        goesOn(frame);
+        return rise-- > 0 ? emptyInput() : null;
+      }
       if (self.still) return null;
       return frame;
     },
@@ -119,7 +128,9 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       if (phase === 'dying' && !fallen && now - since > DYING_MS) {
         fallen = true;
         const asked = g.player.ask && candleFor(g, g.ecs.c.transform.get(g.player.id)!.pos) !== null; // a lit candle reaches the fall: the rise menu stands on the veil, with no place's name on it (riseMenu.ts)
-        void veil.cover(asked ? '' : restPlace(), 1.2, asked ? undefined : deathLine(g)); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
+        const taught = asked ? undefined : deathLine(g); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
+        if (taught) least = epigraphHold(taught);
+        void veil.cover(asked ? '' : restPlace(), 1.2, taught, undefined, !!taught);
       }
       if (phase !== 'holding') return;
       if (since < 0) [since, from, peak] = [now, veil.fill, 0];

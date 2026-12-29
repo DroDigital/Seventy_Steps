@@ -6,7 +6,7 @@ import { FOG } from '../../data/playTuning';
 
 export const SHAFT_GLSL = /* glsl */ `
 ${MOON_MAPS}
-uniform vec4 uShaft; // gain, average exposure, reach, unused
+uniform vec4 uShaft; // gain, average exposure, reach, the brightest channel of the realm's mist at full (fog.ts mistScale)
 
 float moonReaches(vec3 p) {
   if (uShadow.x <= 0.0) return 1.0;

@@ -97,6 +97,29 @@ describe('the things, made once', () => {
     expect(isMade('ammonia', true), 'what is not carved is one and the same on the ground and in the hand').toBe(true);
   });
 
+  it('each sculpture is whole: nothing of it is cut off at the edge of what is carved, but underneath, where it stands; and the marble head has a round crown, not a sawn one', async () => {
+    const { cuttingsOf, ERRAND_IDS } = await import('../src/render/errandCurios');
+    const { shapeOf, solidOf } = await import('../src/render/carveShape');
+    let carved = 0;
+    for (const id of ERRAND_IDS) for (const { solid, box, cell, hollow } of cuttingsOf(id, false)) {
+      carved++;
+      const { points, index } = shapeOf(solidOf(solid), box, cell, hollow);
+      const edges = new Map<string, number>();
+      for (let i = 0; i < index.length; i += 3) for (let k = 0; k < 3; k++) {
+        const [a, b] = [index[i + k]!, index[i + ((k + 1) % 3)]!].sort((p, q) => p - q);
+        edges.set(`${a},${b}`, (edges.get(`${a},${b}`) ?? 0) + 1);
+      }
+      const ends = [...edges].filter(([, n]) => n % 2).flatMap(([e]) => e.split(',').map((i) => points[Number(i) * 3 + 1]! - box[0][1])); // (how high over the box's floor)
+      expect(ends.filter((y) => y > cell * 1.5).length, `${id}: edges with nothing beyond them`).toBe(0);
+      if (id !== 'marble_head') continue;
+      const at = Array.from({ length: points.length / 3 }, (_, i) => [points[i * 3]!, points[i * 3 + 1]!, points[i * 3 + 2]!] as const);
+      const top = Math.max(...at.map((q) => q[1]));
+      const flat = Math.max(...at.filter((q) => q[1] > top - 0.0015).map((q) => Math.hypot(q[0], q[2] + 0.0105)));
+      expect(flat, 'metres from the middle of its crown that are as high as that').toBeLessThan(0.02);
+    }
+    expect(carved).toBeGreaterThan(4);
+  });
+
   it('with no worker to be had, one is made where it is asked for', async () => {
     const { formReady, whenForm } = await import('../src/render/errandCarveAhead');
     const { isMade } = await import('../src/render/errandCurios');
@@ -204,5 +227,41 @@ describe('the things, made once', () => {
     errandFigure('counts_paper');
     expect(layReady('signed_leaf'), 'the next one has the same stone').toBe(true);
     expect(w.asked).toHaveLength(1);
+  });
+});
+
+describe('the sign over a thing', () => {
+  it('stands over it for whoever is some way off, turned to them, and is gone before they stand by it', async () => {
+    const THREE = await import('three');
+    const { createErrandGlow, errandFigure, SIGN_OVER } = await import('../src/render/errandFigures');
+    const f = errandFigure('ammonia');
+    const sign = f.root.getObjectByName('errand-sign')!;
+    expect(sign.visible, 'the picture of it that goes into the chest has none').toBe(false);
+    f.root.position.set(40, 6, -20);
+    f.root.rotation.y = 1.1;
+    const glow = createErrandGlow(new THREE.Scene());
+    const seenAt = (metres: number, bearing: number): { foot: number; tall: number; facing: number } => {
+      glow.update([f], 3, { x: 40 + Math.sin(bearing) * metres, z: -20 + Math.cos(bearing) * metres });
+      f.root.updateMatrixWorld(true);
+      const front = new THREE.Vector3(0, 0, 1).transformDirection(sign.matrixWorld);
+      return { foot: sign.getWorldPosition(new THREE.Vector3()).y - 6, tall: sign.scale.y, facing: front.x * Math.sin(bearing) + front.z * Math.cos(bearing) };
+    };
+    for (const bearing of [0, 1.7, -2.6]) {
+      const [near, far] = [seenAt(10, bearing), seenAt(30, bearing)];
+      expect(sign.visible).toBe(true);
+      for (const s of [near, far]) {
+        expect(s.facing, 'it faces whoever looks').toBeGreaterThan(0.999);
+        expect(Math.abs(s.foot - SIGN_OVER.foot)).toBeLessThan(0.06);
+      }
+      expect(far.tall).toBeGreaterThan(near.tall);
+      const sinking = seenAt(6.5, bearing);
+      expect(sinking.foot, 'on its way down into the flame').toBeLessThan(near.foot);
+      expect(sinking.tall).toBeLessThan(near.tall);
+    }
+    seenAt(4, 0);
+    expect(sign.visible).toBe(false);
+    seenAt(30, 0);
+    glow.update([f], 3, undefined);
+    expect(sign.visible, 'and where nobody looks from anywhere').toBe(false);
   });
 });

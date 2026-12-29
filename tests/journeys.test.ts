@@ -4,8 +4,12 @@ import { gatePlace, signPlace, travel } from '../src/systems/checkpoints';
 import { WORLD } from '../src/data/tuning';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { createJourneys, DYING_MS } from '../src/ui/journeys';
-import { inkLine, lineLight, veilField, type Veil } from '../src/ui/veil';
+import { epigraphHold, LINE_THERE } from '../src/data/uiMood';
+import { inkLine, lineLight, lineRow, sentencesOf, veilField, type Veil } from '../src/ui/veil';
 import { worldLayout } from '../src/world/placements';
+import { setLocale, story } from '../src/core/i18n';
+import { ATTACK_IDS } from '../src/data/schema';
+import { tipOf } from '../src/systems/deathNotes';
 import { press, scriptedGame } from './helpers';
 import { goTo, record, slay } from './worldHelpers';
 
@@ -151,6 +155,40 @@ describe('journeys (ui/journeys.ts)', () => {
     j.update(0);
     at(DYING_MS + 3100);
     j.update(0);
+    expect(asked.at(-1)).not.toBe('lift'); // what the blow teaches stands until it can be read (2026-12-29: it had nine tenths of a second)...
+    at(DYING_MS + 2100 + epigraphHold(asked[0].split(' · ')[1]));
+    j.update(0);
+    expect(asked.at(-1)).toBe('lift');
+  });
+
+  it('...and whoever has read it goes on with any button, once the line is wholly there (2026-12-29)', async () => {
+    const { g, deepOne } = scriptedGame();
+    const { veil, asked, covers } = fakeVeil();
+    const j = createJourneys(g, veil);
+    slay(g, deepOne);
+    at(DYING_MS + 100);
+    j.update(0);
+    for (let i = 0; i < 400; i++) {
+      const input = j.before(emptyInput());
+      if (input) stepGame(g, input);
+    }
+    await covers();
+    for (let i = 0; i < 5; i++) {
+      const input = j.before(emptyInput());
+      if (input) stepGame(g, input);
+    }
+    const dark = DYING_MS + 1400;
+    at(dark);
+    j.update(0); // the hold's clock starts
+    at(dark + LINE_THERE - 50);
+    expect(j.before(press('dodge'))).toBeNull(); // a roll still mashed from the fight does not take it away unread
+    at(dark + LINE_THERE + 20);
+    j.update(0);
+    expect(asked.at(-1)).not.toBe('lift');
+    expect(j.before(press('light'))).toBeNull();
+    j.update(4); // the ground they wake on is not whole yet: it waits for that as ever
+    expect(asked.at(-1)).not.toBe('lift');
+    j.update(0);
     expect(asked.at(-1)).toBe('lift');
   });
 });
@@ -233,5 +271,25 @@ describe('the veil (ui/veil.ts)', () => {
     expect(lineLight(33, 1)).toBe(1);
     expect(lineLight(34, 1)).toBe(0.5);
     expect(lineLight(35, 1)).toBe(-1); // beyond its ends
+    for (const foot of [0.65, 0.68]) expect(lineRow(foot)).toBe(97); // under a name, or a name and one line, it lies where it always did...
+    for (const foot of [0.72, 0.8, 0.9]) expect(lineRow(foot) / 135).toBeGreaterThan(foot + 0.02); // ...and clear below whatever takes more (2026-12-29)
+    expect(lineRow(1.1)).toBeLessThan(135);
+  });
+
+  it('keeps each sentence of what is taught whole, in every language, and loses no letter by it (2026-12-29)', () => {
+    expect(sentencesOf('It comes down where it stands. The weight lands late: roll to the side as it does.')).toEqual(['It comes down where it stands.', 'The weight lands late: roll to the side as it does.']);
+    expect(sentencesOf('Es holt aus… dann erst schlägt es zu. „Zurück!“ Und zur Seite.')).toEqual(['Es holt aus… dann erst schlägt es zu.', '„Zurück!“', 'Und zur Seite.']);
+    expect(sentencesOf('Il recule ? Suivez-le. « Non ! » Attendez.')).toEqual(['Il recule ?', 'Suivez-le.', '« Non ! »', 'Attendez.']);
+    expect(sentencesOf('¿Se aparta? ¡Sígalo!')).toEqual(['¿Se aparta?', '¡Sígalo!']);
+    for (let l = 0; l < 4; l++) {
+      setLocale(l);
+      for (const move of ATTACK_IDS) {
+        const line = story(tipOf(move)!);
+        const said = sentencesOf(line);
+        expect(said.join(' '), `${move}, ${l}`).toBe(line);
+        expect(said.every((x) => x.length > 2), `${move}, ${l}: ${said.join(' | ')}`).toBe(true);
+      }
+    }
+    setLocale(0);
   });
 });
