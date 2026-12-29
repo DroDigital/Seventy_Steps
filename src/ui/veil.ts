@@ -23,6 +23,8 @@ export interface How {
   /** The gate that is walked into (its id), and the light of the realm beyond it. */
   readonly gate?: string;
   readonly light?: Light;
+  /** Seconds that the walk into it takes: the light in it swells as long. */
+  readonly walk?: number;
 }
 
 export interface Veil {
@@ -113,12 +115,12 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     heart = gate?.heart ?? sight?.flame() ?? NOTHING.heart;
     seed = 1 + Math.floor(Math.random() * 1e6);
     eye = [EYE[0] + (Math.random() * 2 - 1) * STRAYS[0], EYE[1] + (Math.random() * 2 - 1) * STRAYS[1]];
-    const p = sight?.seen(heart) ?? { x: 0.5, y: 0.6, metre: 0.05 };
+    const [p, mouth] = [sight?.seen(heart) ?? { x: 0.5, y: 0.6 }, gate?.mouth()];
     deep().begin({
       way: w === 'gate' && !gate ? 'travel' : w,
       eye: [eye[0] - 0.5, eye[1] - 0.5],
       flame: [p.x, p.y],
-      gate: gate ? { corners: gate.corners, metre: p.metre } : undefined,
+      gate: gate ? { corners: gate.opening.corners, metre: mouth?.metre ?? 0.05, wide: mouth?.wide ?? 1, walk: by.walk ?? long } : undefined,
       light: by.light,
       stress: sight?.stress() ?? 0,
     });
@@ -129,19 +131,19 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
 
   /** What stands `t` seconds into the coming apart. */
   const apart = (t: number): Stand => {
-    const p = gate && sight?.seen(heart); // (it is walked into: where it is seen changes from frame to frame, and the water has it where the world does)
-    if (p) {
-      eye = [p.x, 1 - p.y];
-      deep().mouth([p.x, p.y], p.metre);
+    const mouth = gate?.mouth(); // (it is walked into: where it is seen changes from frame to frame, and the water has it where the world does)
+    if (mouth) {
+      eye = [mouth.at[0], 1 - mouth.at[1]];
+      deep().mouth(mouth.at, mouth.metre, mouth.wide);
     }
-    return { look, go: 1, at: t, long, heart, eye, light: how.light, who: way() === 'death' ? null : sight?.who(), seed, calm: reducedMotion() }; // (who has fallen goes as the ground does they lie on)
+    return { look, go: 1, at: t, long, heart, eye, light: how.light, pane: gate?.faces, who: way() === 'death' ? null : sight?.who(), seed, calm: reducedMotion() }; // (who has fallen goes as the ground does they lie on)
   };
 
   function closing(dt: number): void {
     const w = way();
     if (gone) { // that has been shown
       state = 'shut';
-      if (w !== 'title' && at < long + NAME_AFTER[w]) words.come(); // (the last flight was over sooner than that)
+      if (w !== 'title' && at < long + NAME_AFTER[w]) words.come(long + NAME_AFTER[w] - at); // (the last flight was over sooner than that)
       return done();
     }
     const before = at;

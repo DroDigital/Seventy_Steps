@@ -42,6 +42,7 @@ uniform vec2 uHold;   // how much longer a light holds on; the pull
 uniform float uSeed;
 uniform vec4 uWho;    // where the investigator stands, and how far about there is theirs (0: they go with the rest)
 uniform float uTall;  // and how high (m)
+uniform vec2 uPane;   // which way the gate looks that is walked into (0: there is none): its window, about the heart
 
 float hash3(ivec3 p) { return h(uint(p.x) * 1597u + uint(p.y) * 51749u + uint(p.z) * 244957u + uint(uSeed)); }
 float noise(vec3 p) {
@@ -78,6 +79,11 @@ void main() {
     float run = ink(vec3(way * 5.5 + vec3(0.0, log(far + 0.6) * 0.55, 0.0))) - 0.5; // tendrils: they reach along the ground toward the heart
     float fine = noise((from + uHeart) * 1.7) - 0.5;
     m = uOrder.z + (1.0 - uOrder.z) * near + 0.05 * (clamp(lid, 0.0, 1.0) - 0.5) * (1.0 - near) + (run * 2.2 + fine * 0.5) * uOrder.w * (1.0 - near) * smoothstep(0.0, 0.10, near + 0.03);
+  }
+  bool pane = dot(uPane, uPane) > 0.0 && abs(dot(from.xz, uPane)) < 0.12 && far < 3.6; // (the investigator, and its frame, stand out before it or behind)
+  if (pane) { // its light is there already, in the water behind (render/deep/water.ts): it lets that through, and nothing of it flies
+    gl_FragColor = vec4(0.70 + 0.22 * bayer(px), 0.0, 0.0, 0.0);
+    return;
   }
   float bright = smoothstep(0.42, 0.9, max(c.r, max(c.g, c.b)));
   // the lines a thing would be drawn with: where its light or its depth breaks off
@@ -121,7 +127,7 @@ void main() {
     return;
   }
   gl_FragDepth = min(texelFetch(tDepth, px, 0).r, 0.99999);
-  {
+  if (w.a > 0.5) {
     float dither = bayer(px), grain = h(uint(px.x) + uint(px.y) * 4099u);
     float left = -a / uHeat;                                   // 1: the front has just come near; 0: it goes
     float chill = smoothstep(1.0, 0.45, left), burn = smoothstep(0.55, 0.12, left), flash = smoothstep(0.16, 0.0, left);
@@ -145,6 +151,7 @@ uniform float uStep;   // seconds the line of a pixel is long
 uniform ivec3 uGrid;   // pixels taken, across and down, and how far apart
 flat out vec4 vInk;    // how bright; how old (0..1); its own colour's share; its hash
 flat out vec3 vOwn;
+flat out float vInto;  // how far it has flown into the light it goes to (0..1)
 
 vec2 fly(vec2 p0, float a, vec4 r, float close) {
   float s = a / uMove.y;
@@ -176,12 +183,14 @@ void main() {
   if (uGrid.z > 1) px = min(px + ivec2(r.zw * float(uGrid.z)), ivec2(uSize) - 1);
   vec4 w = texelFetch(tWhen, px, 0);
   float a = gone(w.r);
+  if (w.a < 0.5) a = 0.0; // (a gate's window)
   bool sky = w.b <= 0.0;
   float life = uMove.x * mix(mix(0.05, 0.30, w.g), mix(0.42, 1.0, w.g), r.x * r.x * r.x) * (sky ? 0.75 : 1.0); // (the lines are drawn out the longest)
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   gl_PointSize = 1.0;
   vInk = vec4(0.0);
   vOwn = vec3(0.0);
+  vInto = 0.0;
   if (uCalm > 0.5 || a <= 0.0 || a >= life) return;
   vec3 c = texelFetch(tPicture, px, 0).rgb;
   float l = luma(c);
@@ -197,6 +206,7 @@ void main() {
   float age = a / life;
   vInk = vec4(l * 0.45 + 0.16 + 0.12 * r.y + 0.52 * w.g, age, max(0.0, 1.0 - a * 4.5), r.z);
   vOwn = c;
+  vInto = smoothstep(0.62, 0.14, length(head - uEye) / uSize.y) * smoothstep(0.0, 0.09, a);
 }
 `;
 
@@ -205,13 +215,15 @@ ${SHARED}
 uniform vec3 uLight;
 flat in vec4 vInk;
 flat in vec3 vOwn;
+flat in float vInto;
 ${RAMP}
 void main() {
   float dither = bayer(ivec2(gl_FragCoord.xy));
   float shine = vInk.x * (1.0 - vInk.y * vInk.y * 0.8) + 0.22 * exp(-vInk.y * 9.0);
   vec3 lit = ramp(floor(shine * 26.0 + dither) / 26.0) / 255.0;
-  if (uLight.r + uLight.g + uLight.b > 0.0) lit = mix(lit, uLight * (0.42 + shine * 1.15), 0.8); // (it flies through the light of a gate, and is never darker than that)
+  float into = uLight.r + uLight.g + uLight.b > 0.0 ? vInto : 0.0;
+  if (uLight.r + uLight.g + uLight.b > 0.0) lit = mix(mix(lit, uLight * (0.42 + shine * 1.15), 0.8), 0.35 * uLight + 0.65, into); // (it flies through the light of a gate, is never darker than that, and is lost in it at the last)
   if (vInk.w > 0.985 && vInk.y < 0.6) lit = vec3(0.91, 0.84, 0.98);
-  gl_FragColor = vec4(mix(lit, vOwn, vInk.z * 0.6), 1.0);
+  gl_FragColor = vec4(mix(lit, vOwn, vInk.z * 0.6 * (1.0 - into)), 1.0);
 }
 `;

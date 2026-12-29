@@ -3,6 +3,8 @@
  * on, what becomes of the picture's pixels once they have let go, and how long it takes. render/shaders/passage.ts draws by them.
  */
 
+import { LOOKS } from './looks';
+
 export type WayId = 'travel' | 'gate' | 'death' | 'dream';
 
 export interface PassageLook {
@@ -37,6 +39,13 @@ export const CLOSES: Record<WayId, PassageLook> = {
 /** And together, about the lantern. */
 export const OPENS: PassageLook = { pull: 0, near: 4.6, sky: 0.34, land: 0.16, ink: 0.13, lights: -0.3, life: 0.34, flight: 0.34, twist: 0.9, threads: 110, heat: 0.34 };
 
+/** The light that a journey through a gate into `region` lies in (0..1 a channel): that realm's lamps, with something of its first accent, and dark in no colour. */
+export const gateLight = (region = ''): readonly [number, number, number] => {
+  const { grade, accents } = LOOKS[region] ?? LOOKS.hub;
+  const at = (k: 0 | 1 | 2): number => Math.min(1, grade[3][k] * 0.7 + accents[0][k] * 0.3 + 0.08);
+  return [at(0), at(1), at(2)];
+};
+
 /** Under a roof nothing is far off, and there is no sky to open first: the way is laid out over what there is. */
 export const underRoof = (look: PassageLook): PassageLook => ({ ...look, near: look.near * 0.4, land: 0.02, ink: look.ink * 0.8 });
 
@@ -48,8 +57,8 @@ export const OPENS_IN = 1.1;
 export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, gate: 0.36 };
 /** Seconds before nothing of the world stands that the first of the seventy lights sets out behind what is left of it. */
 export const LIGHTS_BEFORE = 0.24;
-/** Seconds after it that the place's name begins to come: once the lantern's flame, on its way to the sign's root, is past where that stands. */
-export const NAME_AFTER: Record<WayId, number> = { travel: 0.08, gate: 0.2, death: 0.42, dream: 0.1 };
+/** Seconds after it that the place's name begins to come: once the lantern's flame, on its way to the sign's root, is past where that stands, and a gate has gone on before us and is no longer in its light. */
+export const NAME_AFTER: Record<WayId, number> = { travel: 0.08, gate: 0.5, death: 0.42, dream: 0.1 };
 /** The part of the last pixels' flight that is still seen once nothing of the world stands: the jump is made after it, for that may hold the page. */
 export const LAST_FLIGHT = 0.6;
 /** A journey that comes to nothing (a fight takes hold on the way into a gate) goes back the way it came, so many times as fast. */

@@ -18,8 +18,8 @@ import { PICTURE_LAYER, uiScale } from './uiScale';
 export interface VeilWords {
   /** What is to be said from now on: a place's name, and the line under it (none given: the next of the lore lines); nothing at all without a name. */
   say(name: string, line?: string): void;
-  /** Nothing of the world stands: they come out of the dark (nothing, where they are there already). */
-  come(): void;
+  /** Nothing of the world stands: they come out of the dark, so many seconds from now (nothing, where they are there already). It is the browser that waits: the page may be held up by then. */
+  come(after?: number): void;
   /** The world comes: the name goes, and the line, unless it is still to be read. */
   go(): void;
   /** Whether something of the page's own stands over the world: a line that stayed on is not to be read through it. */
@@ -111,7 +111,7 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
         later(VEIL.out + 0.05, gone);
       }
     },
-    come() {
+    come(after = 0) {
       if (there) return;
       there = true;
       if (!name) return;
@@ -123,14 +123,14 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
       const { span, letter, sink, glow } = VEIL.name;
       if (reducedMotion()) {
         for (const s of light.children) (s as HTMLElement).style.opacity = '0';
-        moving = [over.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out', fill: 'both' })];
+        moving = [over.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: after * 1000, easing: 'ease-out', fill: 'both' })];
       } else {
-        const delays = inkDelays(letters.children.length, inkSeed(name), span, INK.jitter);
+        const delays = inkDelays(letters.children.length, inkSeed(name), span, INK.jitter).map((s) => s + after);
         [...light.children].forEach((s, i) => moving.push(s.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2, easing: 'ease-in-out' }, { opacity: 0 }], { duration: glow * 1000, delay: delays[i]! * 1000, easing: 'ease-out', fill: 'both' })));
         [...letters.children].forEach((s, i) => moving.push(s.animate([{ opacity: 0, transform: `translateY(${sink}px)` }, { opacity: 1, transform: 'none' }], { duration: letter * 1000, delay: delays[i]! * 1000 + 90, easing: 'ease-out', fill: 'both' })));
         moving.push(over.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'both' }));
       }
-      lineComes(VEIL.loreDelay);
+      lineComes(VEIL.loreDelay + after * 1000);
     },
     go() {
       if (!there) return;

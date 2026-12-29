@@ -2,7 +2,7 @@
  * Photographs the gates in the studio (tools/gates/studio.ts): the frame, the veil and the ground alone, in seconds, for work on them; how a gate
  * looks where it stands is tools/gate_shots.mjs. Needs Playwright (`PLAYWRIGHT_MODULE`) and the dev server (`npm run dev`).
  *
- *   node tools/gate_studio.mjs <out.png> [--views front,near] [--cols 4] [--scale 1.6] [--width 512] [--gain 1] [--warm 3] [--flare in|out] [--me a:c] [--url u] <gate id | frame> ... | all | frames
+ *   node tools/gate_studio.mjs <out.png> [--views front,near] [--cols 4] [--scale 1.6] [--width 512] [--gain 1] [--warm 3] [--flare in|out[:seconds into it]] [--me a:c] [--url u] <gate id | frame> ... | all | frames
  *
  * Writes one sheet of every gate asked for in every view (as gate_shots.mjs names them). `--me` stands the investigator there (metres out from the
  * veil and to the right), as `--me 30:0` for a gate asleep.

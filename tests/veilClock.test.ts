@@ -94,7 +94,7 @@ describe('a journey', () => {
   });
 
   it.each(['travel', 'gate', 'death', 'dream'] as const satisfies readonly WayId[])('by %s sends the first light out behind the last of the world, and says where we are going once the flame is past it: all of it before a journey is made', (way) => {
-    const mouth = { heart: { x: 7, y: 2.2, z: 9 }, corners: [], opening: {} as GateSeen['opening'], land: Promise.resolve(null) } satisfies GateSeen;
+    const mouth = { heart: { x: 7, y: 2.2, z: 9 }, faces: { x: 0, z: 1 }, mouth: () => null, opening: { corners: [] } as unknown as GateSeen['opening'], land: Promise.resolve(null) } satisfies GateSeen;
     const { veil, stand, told } = scene({ gate: () => mouth });
     void veil.cover('ARKHAM', undefined, undefined, { way, gate: way === 'gate' ? 'hub_australia' : undefined });
     const when: Record<string, number> = {};
@@ -220,18 +220,18 @@ describe('a journey that is not like the others', () => {
 
   it('into a gate: the world goes into its mouth, wherever that is seen from, frame by frame, and both sides lie in the light of the realm beyond', () => {
     const land = Promise.resolve(null);
-    const mouth: GateSeen = { heart: { x: 7, y: 2.2, z: 9 }, corners: [[-1, 0], [1, 0], [1, 3], [-1, 3]], opening: {} as GateSeen['opening'], land };
     let near = 0.05;
+    const mouth: GateSeen = { heart: { x: 7, y: 2.2, z: 9 }, faces: { x: 0.6, z: 0.8 }, mouth: () => ({ at: [0.5, 0.4], metre: near, wide: 0.7 }), opening: { corners: [[-1, 0], [1, 0], [1, 3], [-1, 3]] } as unknown as GateSeen['opening'], land };
     const { veil, stand, deep, told } = scene({ gate: (id) => (id === 'hub_australia' ? mouth : null), seen: () => ({ x: 0.5, y: 0.4, metre: near }) });
     const light = [0.2, 0.4, 0.6] as const;
-    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia', light });
-    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'gate', gate: { corners: mouth.corners, metre: 0.05 }, light, flame: [0.5, 0.4] });
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia', light, walk: 1.2 });
+    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'gate', gate: { corners: mouth.opening.corners, metre: 0.05, wide: 0.7, walk: 1.2 }, light, flame: [0.5, 0.4] });
     expect(deep.gate).toHaveBeenCalledWith(mouth.opening, land);
     frame(veil);
-    expect(stand()).toMatchObject({ look: CLOSES.gate, long: 0.8, heart: mouth.heart, light, eye: [0.5, 0.6] });
+    expect(stand()).toMatchObject({ look: CLOSES.gate, long: 0.8, heart: mouth.heart, light, eye: [0.5, 0.6], pane: mouth.faces });
     near = 0.08;
     frame(veil);
-    expect(deep.mouth).toHaveBeenLastCalledWith([0.5, 0.4], 0.08); // (the water has it where the world does: it stands there until nothing else does)
+    expect(deep.mouth).toHaveBeenLastCalledWith([0.5, 0.4], 0.08, 0.7); // (the water has it where the world does: it stands there until nothing else does)
     until(veil, () => veil.covered);
     void veil.lift();
     until(veil, () => !veil.active, () => !nothing(stand()) && stand() && expect(stand()).toMatchObject({ go: -1, light, heart: FLAME }));

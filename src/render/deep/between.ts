@@ -8,7 +8,7 @@
  * a stair. Pure: no canvas (tests/deepBetween.test.ts).
  */
 
-import { type Figure, GATE_PIXELS, gateFigure, mostOf, onStair, onWay, type Point, STAIR, THE_SIGN } from './figures';
+import { type Figure, GATE_PIXELS, gateFigure, mostOf, onStair, onWay, type Outline, type Point, STAIR, THE_SIGN } from './figures';
 import { clamp, DRIFTS, eased, type Four, type Moment, SEES, smooth, still, type Three, toward, type Two } from './moment';
 import { FALL, FOOT, lightsAt, SEVENTY, SIGN_AT, sway, THREAD, WAKE } from './seventy';
 
@@ -21,8 +21,8 @@ export interface Begun {
   readonly eye: Two;
   /** Where the lantern's flame is, or a gate's middle (the picture's pixels, from its top left). */
   readonly flame: Two;
-  /** The gate that is walked into: the corners of its opening (metres), and how large a metre of it is seen (the picture's pixels). */
-  readonly gate?: { readonly corners: readonly (readonly [x: number, y: number])[]; readonly metre: number };
+  /** The gate that is walked into: the corners of its opening (metres), how large a metre of it is seen (the picture's pixels) and how wide against its own width, and the seconds the walk into it takes. */
+  readonly gate?: { readonly corners: Outline; readonly metre: number; readonly wide: number; readonly walk: number };
   /** The light of the realm beyond it (0..1 a channel). */
   readonly light?: Three;
   /** How much a failing mind sees of what looks in (0..1). */
@@ -45,8 +45,8 @@ const TAIL = 0.016;
 /** Once it stands: how bright it is; and the beat that goes up from the flame through all that stand, for as long as it lasts: how strong, how many figures a second, how far apart, and how long (of a figure). */
 const STANDS = 0.84;
 const BEAT = { strong: 0.62, pace: 0.55, apart: 2.1, long: 0.11 } as const;
-/** Points of the thread between two lights of a gate's edge, which stand farther apart than the sign's; how bright it is, and they are, beside the light that comes out of it. */
-const EDGE = { points: 4, bright: 0.62, stands: 1.12 } as const;
+/** A gate's edge takes light where they come to it, and they are gone into that: so quickly (a second). */
+const INTO = 6;
 /** The least seconds between two of them while the other place is being made. */
 const APART = 0.017;
 /**
@@ -71,6 +71,7 @@ const ENDS = 1.7;
 /** Once nothing else stands, the gate goes on before us from where it was walked into (from when, and until when), as small as this against the most that it has room for, and nears again as the far side is made; as it goes the light in it settles, and the land beyond is seen; how large it is as we go through, and in how many seconds. */
 const RECEDES = [0.08, 1.05] as const;
 const FAR = 0.62;
+const TURNS = 0.6;
 const SETTLES = [0.05, 0.8] as const;
 const THROUGH = [16, 0.62] as const;
 /** Flake lengths a second that we go forward, on the way through a gate or down the stair; and at its end. */
@@ -94,8 +95,8 @@ export interface Between {
   place(name: Four | null, line: Four | null): void;
   /** The world begins to come apart (or we have sunk under the title: `from` its moment). */
   begin(b: Begun, from?: Moment): void;
-  /** Where the gate that is walked into is seen by now, and how large a metre of it. */
-  mouth(at: Two, metre: number): void;
+  /** Where the gate that is walked into is seen by now, how large a metre of it, and how wide. */
+  mouth(at: Two, metre: number, wide: number): void;
   /** The last of the world is going: the first light may set out. */
   stir(): void;
   /** Nothing of it stands any more: the wait begins. */
@@ -126,9 +127,10 @@ export function createBetween(): Between {
   const held = new Float64Array(SEVENTY * 3); // where each light stood as its end began, and how bright
   let flame: Point = { x: 0, y: 0 };
   let to: Point = { x: 0, y: 0 };
-  let mouth: { at: Point; size: number } = { at: { x: 0, y: 0 }, size: 1 }; // the gate, where it is walked into
+  let mouth: { at: Point; size: number; wide: number } = { at: { x: 0, y: 0 }, size: 1, wide: 1 }; // the gate, where it is walked into
   let near = 1; // ...and how large it is by now
   let entered = 1; // ...and was, as the far side began to come
+  let edge = 0; // the share of its edge that has taken light
   let down = 0; // turns of the stair that we have sunk
   let words = false;
   let [name, line]: [Four, Four] = [now.title, now.menu];
@@ -137,7 +139,7 @@ export function createBetween(): Between {
   const middle = (size = 1): Point => ({ x: w / 2, y: b.way === 'dream' ? h * SIGN_AT : h * FOOT - figure.root.y * size });
   const root = (): Point => {
     if (b.way === 'dream') return middle();
-    if (b.way === 'gate') return { x: now.door[0] + figure.root.x * near, y: now.door[1] + (figure.root.y + 1.5) * near };
+    if (b.way === 'gate') return { x: now.door[0] + figure.root.x * near * now.wide, y: now.door[1] + (figure.root.y + 1.5) * near };
     return { x: w / 2 + figure.root.x, y: h * FOOT + 1.5 };
   };
   /** The beat, at a light so far along the figure. */
@@ -154,16 +156,16 @@ export function createBetween(): Between {
       return { x: m.x + p.x, y: m.y + p.y };
     }
     const p = onWay(figure.ways[i]!, k);
-    if (b.way === 'gate') return { x: now.door[0] + p.x * near, y: now.door[1] + p.y * near };
+    if (b.way === 'gate') return { x: now.door[0] + p.x * near * now.wide, y: now.door[1] + p.y * near };
     return { x: m.x + p.x + (now.calm ? 0 : sway(figure.along[i]! * k, now.t)), y: m.y + p.y };
   };
   /** The thread between light `i` and the one before it on its stroke, `strong` once both stand. */
   const thread = (i: number, strong: number): void => {
-    const [prior, { points, bright }] = [figure.before[i]!, b.way === 'gate' ? EDGE : THREAD];
+    const prior = figure.before[i]!;
     if (b.way === 'dream' || prior >= 1 || !(strong > 0)) return;
-    for (let n = 1; n <= points; n++) {
-      const p = along(i, 1 - ((1 - prior) * n) / (points + 1));
-      put(i, n, p.x, p.y, strong * bright);
+    for (let n = 1; n <= THREAD.points; n++) {
+      const p = along(i, 1 - ((1 - prior) * n) / (THREAD.points + 1));
+      put(i, n, p.x, p.y, strong * THREAD.bright);
     }
   };
   /** Light `i` sets out: out of the flame, or not. */
@@ -188,8 +190,12 @@ export function createBetween(): Between {
         if (age > run) now.lights[i * WAKE * 4 + 2]! += beat(a) * clamp((age - run) * 2);
         continue;
       }
-      const stands = b.way === 'gate' ? EDGE.stands : STANDS;
-      const glimmer = now.calm ? stands : stands + 0.08 * Math.sin(i * 2.4) + 0.12 * Math.sin(now.t * (1.3 + (i % 7) * 0.27) + i * 1.7) + beat(a);
+      if (b.way === 'gate' && (now.calm || age >= run)) {
+        const p = along(i, 1);
+        if (!now.calm) put(i, 0, p.x, p.y, 1.5 * Math.exp(-(age - run) * INTO));
+        continue;
+      }
+      const glimmer = now.calm ? STANDS : STANDS + 0.08 * Math.sin(i * 2.4) + 0.12 * Math.sin(now.t * (1.3 + (i % 7) * 0.27) + i * 1.7) + beat(a);
       if (now.calm) {
         const p = along(i, 1);
         put(i, 0, p.x, p.y, clamp(age / run) * glimmer);
@@ -224,10 +230,10 @@ export function createBetween(): Between {
         thread(i, bright * (1 - smooth(0, 0.3, o)));
         continue;
       }
-      if (b.way === 'gate' || b.way === 'dream') { // (we go through the gate, or fall down the well: its lights go by)
+      if (b.way === 'gate') continue; // (they are its edge by now, and we go through it)
+      if (b.way === 'dream') { // (we fall down the well: its lights go by)
         const p = along(i, 1);
         put(i, 0, p.x, p.y, (bright + flare) * (1 - smooth(0.24, 0.5, o)));
-        thread(i, bright * (1 - smooth(0.05, 0.3, o)));
         continue;
       }
       const [starts, takes] = [BACK[0] + PULSE * a, BACK[1] + 0.05 * a];
@@ -276,11 +282,11 @@ export function createBetween(): Between {
       b = how;
       figure = how.gate ? gateFigure(how.gate.corners) : THE_SIGN;
       [c, r, s, o] = [0, -1, -1, -1];
-      [share, sent, gap, made, down, words] = [0, 0, 0, 0, 0, false];
+      [share, sent, gap, made, down, edge, words] = [0, 0, 0, 0, 0, 0, false];
       since.fill(-1);
       now.lights.fill(0);
       flame = { x: how.flame[0], y: how.flame[1] };
-      mouth = { at: flame, size: (how.gate?.metre ?? GATE_PIXELS) / GATE_PIXELS };
+      mouth = { at: flame, size: (how.gate?.metre ?? GATE_PIXELS) / GATE_PIXELS, wide: how.gate?.wide ?? 1 };
       near = mouth.size;
       const looks = how.way === 'travel';
       Object.assign(now, { t: was?.t ?? now.t, face: looks ? 1 : 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? 0, speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
@@ -289,7 +295,7 @@ export function createBetween(): Between {
       now.tint = how.light ? [...how.light, 0.6] : [0, 0, 0, 0];
       self.pass(0);
     },
-    mouth: (at, metre) => void (mouth = { at: { x: at[0], y: at[1] }, size: Math.max(metre / GATE_PIXELS, 0.05) }),
+    mouth: (at, metre, wide) => void (mouth = { at: { x: at[0], y: at[1] }, size: Math.max(metre / GATE_PIXELS, 0.05), wide }),
     stir: () => void (r = Math.max(r, 0)),
     shut: () => void ([r, s] = [Math.max(r, 0), Math.max(s, 0)]),
     kindle: (v) => void (share = Math.max(share, clamp(v))),
@@ -345,8 +351,12 @@ export function createBetween(): Between {
         } else near = entered * (THROUGH[0] / entered) ** (clamp(ends / THROUGH[1]) ** 2.1);
         const at = between(between(mouth.at, middle(near), k), { x: w / 2, y: h * SIGN_AT }, now.calm ? 0 : smooth(0, 0.5, ends) * k);
         now.door = [at.x, at.y, near, smooth(0.05, 0.3, c) * (now.calm ? 1 - smooth(0, 0.5, ends) : 1)];
-        now.flare = now.calm ? 0 : 1 - smooth(SETTLES[0], SETTLES[1], waits);
-      } else [now.door, now.flare] = [[0, 0, 1, 0], 0];
+        now.wide = now.calm ? 1 : Math.max(0.06, mouth.wide + (1 - mouth.wide) * smooth(0, TURNS, waits)); // (walked into from aside, it turns to face us)
+        now.flare = now.calm ? 0 : clamp(c / (b.gate?.walk ?? 1)) * (1 - smooth(SETTLES[0], SETTLES[1], waits));
+        const stand = since.reduce((n, age, i) => n + (age >= 0 && age >= takes[i]! ? 1 : 0), 0) / SEVENTY;
+        edge += (stand - edge) * (1 - Math.exp(-dt * 12));
+        now.rim = now.calm ? [edge, 0, 0, 1] : o >= 0 ? [edge, o / PULSE, 1.5, 0.45] : [edge, ((waits * BEAT.pace) % BEAT.apart) - 0.2, BEAT.strong * edge, BEAT.long]; // (whole, it flares from its threshold to its crown)
+      } else [now.door, now.wide, now.flare, now.rim] = [[0, 0, 1, 0], 1, 0, [0, 0, 0, 1]];
 
       // the seventy steps, and we sink down their well
       if (b.way === 'dream') {

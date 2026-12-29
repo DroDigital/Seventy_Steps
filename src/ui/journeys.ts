@@ -16,8 +16,7 @@
 import { story, t } from '../core/i18n';
 import { candleFor } from '../systems/candles';
 import { emptyInput, type InputFrame } from '../core/input';
-import { LOOKS } from '../data/looks';
-import { CLOSES, LAST_FLIGHT } from '../data/passage';
+import { CLOSES, gateLight, LAST_FLIGHT } from '../data/passage';
 import { epigraphHold } from '../data/uiMood';
 import { WORLD } from '../data/tuning';
 import { gatePlace, signPlace } from '../systems/checkpoints';
@@ -94,11 +93,9 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   g.events.on('GateEntering', ({ gate, frames }) => {
     if (phase !== 'idle') return;
     const twin = gatePlace(gatePlace(gate)?.to ?? '');
-    const look = LOOKS[twin?.region ?? ''] ?? LOOKS.hub;
-    const light = [0, 1, 2].map((k) => Math.min(1, look.grade[3][k] * 0.7 + look.accents[0][k] * 0.3 + 0.08)) as [number, number, number];
     const epigraph = firstEpigraph(twin?.region, met(twin?.region)); // a realm come to for the first time says its epigraph under the veil (round 80)
     [phase, least] = ['entering', epigraph ? epigraphHold(epigraph) : HOLD_MS[0]];
-    void veil.cover(gateCalled(gate).toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light }); // made to close as the walk ends
+    void veil.cover(gateCalled(gate).toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light: gateLight(twin?.region), walk: frames / 60 }); // made to close as the walk ends
   });
   g.events.on('Travelled', ({ via }) => void (via === 'gate' && phase === 'entering' && hold()));
 

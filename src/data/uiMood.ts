@@ -30,7 +30,7 @@ export const VEIL = {
   epigraphMost: 8000, // ...and at most, however long the epigraph (`epigraphHold`)
   loreDelay: 380, // ms after nothing of the world stands that the line under the name begins to come (a journey may be in the dark for no longer than a second: it must be there to be read, and what is not read by then stays on over the world that comes)
   loreRise: 640, // ms the line takes to come
-  name: { size: 30, fit: 26, spacing: 0.2, span: 0.48, letter: 0.42, sink: 3, glow: 1.5 }, // the place's name: its size (px at UI scale 1) up to so many letters, and smaller past that; its spacing (em); seconds from its first letter's start to its last's, that a letter takes, px below its place that it begins, and seconds of the light each comes out of
+  name: { size: 30, fit: 26, spacing: 0.2, span: 0.36, letter: 0.36, sink: 3, glow: 1.4 }, // the place's name: its size (px at UI scale 1) up to so many letters, and smaller past that; its spacing (em); seconds from its first letter's start to its last's, that a letter takes, px below its place that it begins, and seconds of the light each comes out of
   out: 0.34, // seconds the words take to go as the world comes
   lingers: 0.7, // seconds a line that stayed on to be read takes to go
   stays: { at: 0.845, takes: 1.1 }, // where such a line goes, out of the investigator's way (its middle: a share of the height), and seconds it takes to get there

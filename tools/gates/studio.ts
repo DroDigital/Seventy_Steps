@@ -97,7 +97,7 @@ function frame(dt: number, region: string): void {
   pipeline.render(scene, camera, at, true);
 }
 
-export interface Shot { gate: string; view: number[]; me?: number[]; flare?: 'in' | 'out'; frames?: number; dt?: number; gain?: number; warm?: number; scale?: number }
+export interface Shot { gate: string; view: number[]; me?: number[]; flare?: string; frames?: number; dt?: number; gain?: number; warm?: number; scale?: number }
 
 /** One picture: `view` a:c:h:ta:tc:th as tools/gate_shots.mjs has it; `me`, where the investigator stands (a, c); `warm` how many seconds go by first. */
 async function shoot(s: Shot): Promise<string> {
@@ -117,9 +117,10 @@ async function shoot(s: Shot): Promise<string> {
   for (let k = 0; k < 40 && !portalWindow(t.id); k++) await new Promise((r) => setTimeout(r, 50)); // the land beyond, if it has its picture
   // the mind of it goes by unseen: only the last frame is drawn
   for (let k = 0; k < (s.warm ?? 3) * 20; k++) { clock += 0.05; portals.update(clock, camera.position, false); particles.update(clock, camera); }
-  if (s.flare === 'in') g.events.emit('GateEntering', { gate: t.id, x: 0, z: 0, frames: 72 } as never);
-  if (s.flare === 'out') g.events.emit('Travelled', { via: 'gate', to: t.id, name: t.id } as never);
-  if (s.flare) for (let k = 0; k < 9; k++) { clock += 0.05; portals.update(clock, camera.position, false); particles.update(clock, camera); }
+  const [flare, into] = (s.flare ?? '').split(':');
+  if (flare === 'in') g.events.emit('GateEntering', { gate: t.id, x: 0, z: 0, frames: 72 } as never);
+  if (flare === 'out') g.events.emit('Travelled', { via: 'gate', to: t.id, name: t.id } as never);
+  if (flare) for (let k = 0; k < Number(into ?? 0.45) * 20; k++) { clock += 0.05; portals.update(clock, camera.position, false); particles.update(clock, camera); }
   frame(0.016, t.region);
   reliefFinish();
   frame(0.016, t.region);

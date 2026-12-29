@@ -19,7 +19,7 @@ export type Told =
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
   | { readonly gate: Opening } // the opening of the gate that is walked into
-  | { readonly mouth: Two; readonly metre: number } // where that gate is seen by now (its middle), and how large a metre of it (the picture's pixels)
+  | { readonly mouth: Two; readonly metre: number; readonly wide: number } // where that gate is seen by now (its middle), how large a metre of it (the picture's pixels), and how wide against its own width
   | { readonly land: ImageBitmap | null } // the picture of the land beyond it, once it is there
   | { readonly stir: true } // the last of it is going
   | { readonly shut: true } // nothing of it stands any more
@@ -145,7 +145,7 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
       journey.begin(m.begin);
     } else if ('gate' in m) picture.gate(m.gate);
     else if ('land' in m) picture.land(m.land);
-    else if ('mouth' in m) journey.mouth(m.mouth, m.metre);
+    else if ('mouth' in m) journey.mouth(m.mouth, m.metre, m.wide);
     else if ('stir' in m) journey.stir();
     else if ('shut' in m) journey.shut();
     else if ('lift' in m) journey.lift(m.lift);

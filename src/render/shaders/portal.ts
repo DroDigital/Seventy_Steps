@@ -4,7 +4,9 @@
  * far hills as the eye moves, and it widens as one comes near (`land`: the ray through the pixel is carried through the gate and followed into the picture). Over
  * the window lies the veil itself, the far realm's mist in slow arms about the heart, which draws back to the stone as the investigator comes near, its edge
  * burning in the far realm's lamplight and, at the last of it, Cosmic Purple. The skin of it bends what is seen through it as water does: most at the stone, and in rings from
- * whoever stands before it. Where no picture is there (it has not come yet, or the gate leads nowhere that has one: the demo's mist) the veil is all there is.
+ * whoever stands before it. Stepping in, the veil draws back to the stone altogether and the land comes clear to its edge: nothing is ever laid over it
+ * (2026-12-29, asked: "the portals should still have the cool lookthrough effect and your bright starburst covers the cool effect"): the touch sends one swell
+ * through the skin, and what blazes is the rim. Where no picture is there (it has not come yet, or the gate leads nowhere that has one: the demo's mist) the veil is all there is.
  * It is written as a thing that keeps its own colours (alpha 0.75, and proof against the realm's grade): it is another realm's light. It is opaque: the mist
  * before it lies over it, and its edge is cut, not faded.
  */
@@ -39,7 +41,7 @@ export const PORTAL_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uTurn; // radians its arms have gone round (render/portalViews.ts adds them up: they go the faster the wider it is awake)
 uniform float uWake; // 0 asleep .. 1 wide awake
-uniform float uFlare; // stepping in (0 .. 1.4), or just come through
+uniform float uFlare; // stepping in (0 .. 1.4), or just come through: the rim blazes, and what is seen through it does not
 uniform float uBurst; // 0 .. 1: a ring running out from the heart as one comes through (0: none)
 uniform float uSeen; // 0 .. 1: the picture of the land beyond is there
 uniform vec3 uSky; // the far realm's sky, its lamplight, its mist
@@ -115,7 +117,8 @@ void main() {
   vec2 b = p - uBody.xy;
   float bd = length(b);
   slope += b / max(bd, 1e-3) * sin(bd * 11.0 - uTime * 6.5) * exp(-bd * 1.1) * 0.22 * uBody.z;
-  slope += out2 * sin(r * 14.0 - uTime * 16.0) * 0.12 * stress;
+  float past = (bd - uFlare * 2.7) / 0.55; // the touch: a few crests that run out from them through the skin, once
+  float swell = sin(past * 5.0) * exp(-past * past) * smoothstep(0.0, 0.12, uFlare) * exp(-bd * 0.35);
   float ringAt = uBurst * 3.4;
   float ring = uBurst > 0.0 ? exp(-pow((r - ringAt) / 0.22, 2.0)) * (1.0 - uBurst) : 0.0;
   slope += out2 * ring * 0.6;
@@ -139,18 +142,17 @@ void main() {
 
   // The land beyond.
   vec3 look = normalize(vec3(p, 0.0) - vEye);
-  look.xy += slope * (0.055 + 0.3 * rim + 0.2 * uBody.z * exp(-bd * 1.4) + 0.3 * (stress + ring)); // hardly at all in the middle, that the land is seen for what it is; strongly at the stone
-  look.xy -= out2 * r * 0.16 * stress; // stepping in, it rushes up
+  look.xy += slope * (0.055 + 0.3 * rim + 0.2 * uBody.z * exp(-bd * 1.4) + 0.3 * ring) + b / max(bd, 1e-3) * swell * 0.05; // hardly at all in the middle, that the land is seen for what it is; strongly at the stone
   float front = look.z < 0.0 ? 1.0 : -1.0; // from before the gate, or from behind it: either way one looks out of the twin
-  vec2 from = vec2(-front * p.x, p.y) + slope * vec2(-front, 1.0) * 0.08 * (rim + stress);
+  vec2 from = vec2(-front * p.x, p.y) + slope * vec2(-front, 1.0) * 0.08 * rim;
   vec3 col = uMist * 0.5;
   if (clear > 0.002) {
     vec2 at = land(from, vec3(-front * look.x, look.y, abs(look.z)));
-    vec2 split = slope * vec2(1.0, 0.8) * (0.004 + 0.035 * rim + 0.02 * stress);
+    vec2 split = slope * vec2(1.0, 0.8) * (0.004 + 0.035 * rim);
     col = vec3(landAt(at + split).r, landAt(at).g, landAt(at - split).b);
     vec2 over = max(abs(at - 0.5) - 0.44, 0.0) / 0.06;
     col = mix(col, uMist * (0.4 + 0.5 * body), clamp(max(over.x, over.y), 0.0, 1.0)); // past what the picture holds, its mist
-    col *= 0.92 + 0.25 * uWake;
+    col *= 0.92 + 0.25 * uWake + 0.14 * min(stress, 1.0);
     col += uLamp * exp(-r * r * 1.1) * 0.05;
   }
 
@@ -172,12 +174,13 @@ void main() {
   col += mix(uEdge, uLamp, 0.35 + 0.4 * runs) * thread * (0.55 + 0.75 * uWake + 1.2 * stress);
   col += mix(uEdge, uSky, 0.35) * rim * runs * (0.35 + 0.7 * uWake);
   // The light on its skin.
+  slope += b / max(bd, 1e-3) * swell * 0.22;
   vec3 n = normalize(vec3(-slope * 1.6, 1.0));
   col += (uLamp * 0.6 + 0.4) * pow(max(dot(n, normalize(vec3(-0.35, 0.62, 0.7))), 0.0), 60.0) * (0.10 + 0.35 * uWake) * smoothstep(0.02, 0.12, length(slope));
-  // Stepping in, and coming through.
+  // Stepping in, and coming through: its light leaps from the stone, a hand's breadth into the opening and no farther.
   float rays = pow(vnoise(vec2(along * 5.0, uTime * 1.4 - r * 1.2)), 3.0);
-  col += uLamp * stress * (exp(-r * r * (3.0 - 1.8 * min(stress, 1.0))) * 1.7 + rays * 1.2 * smoothstep(0.1, 0.9, r)) + stress * stress * exp(-r * r * 2.2) * 0.8;
-  col += (uLamp + 0.3) * ring * 1.6;
+  col += mix(uEdge, uLamp, 0.6) * stress * rays * exp(-max(d, 0.0) / 0.13) * 1.6;
+  col += (uLamp + 0.3) * ring * 0.9;
 
   col = mix(col, uFogColor, vFog * 0.45);
   gl_FragColor = vec4(keepWhole(vec3(0.0), max(col, 0.0), 1.0), ${(0.75 - OWN_MARK).toFixed(2)}); // (0.75: it keeps its colour through the realm's grade, as a body does)

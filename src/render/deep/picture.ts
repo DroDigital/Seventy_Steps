@@ -5,6 +5,7 @@
  * first, so that there is a picture at once, and the thing's behind the first frames.
  */
 
+import { alongEdge, type Outline } from './figures';
 import type { Moment } from './moment';
 import { LIGHT_POINTS } from './seventy';
 import { BODY, GATHER, LOOP, pointsOf, SKIN, SKIN_GRID, SKIN_LIGHT } from './thing';
@@ -17,8 +18,9 @@ const SINKING = 0.05;
 /** And the same going forward (flake lengths a second). */
 const ONWARD = 0.7;
 
-/** The opening of a gate: how far inside it every point of the box about it is (render/portalOutline.ts). */
+/** The opening of a gate: its corners, and how far inside it every point of the box about it is (render/portalOutline.ts). */
 export interface Opening {
+  readonly corners: Outline;
   readonly x0: number;
   readonly y0: number;
   readonly w: number;
@@ -205,7 +207,10 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, edge);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, o.cols, o.rows, 0, gl.RED, gl.UNSIGNED_BYTE, o.data);
+      const along = alongEdge(o, o.corners);
+      const both = new Uint8Array(along.length * 2);
+      for (let i = 0; i < along.length; i++) [both[i * 2], both[i * 2 + 1]] = [o.data[i]!, along[i]!];
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, o.cols, o.rows, 0, gl.RG, gl.UNSIGNED_BYTE, both);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       field.set([o.x0, o.y0, 1 / o.w, 1 / o.h]);
     },
@@ -299,6 +304,8 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
         seen = landed ? Math.min(1, seen + 0.12) : 0;
         gl.uniform1f(at.landed, seen);
         gl.uniform1f(at.flare, m.flare);
+        gl.uniform1f(at.wide, m.wide);
+        gl.uniform4f(at.rim, ...m.rim);
       }
       fill();
       if (!body) [skin, body, steps] = [ask(gl, SKIN, SKIN_LIGHT), ask(gl, BODY, POINT), ask(gl, QUAD, STEPS)];

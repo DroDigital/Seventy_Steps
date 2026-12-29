@@ -46,15 +46,44 @@ export const THE_SIGN: Figure = (() => {
 export const GATE_PIXELS = 17.5;
 export const GATE_MIDDLE = 2.2;
 
-/** The opening of a gate, lit about its edge (render/gateOpenings.ts gives the corners, in metres): from the middle of the threshold round both sides, in turns, to where they meet over it. */
-export function gateFigure(outline: readonly (readonly [x: number, y: number])[]): Figure {
-  const corners = outline.map(([x, y]) => ({ x: x * GATE_PIXELS * 1.09, y: (GATE_MIDDLE - y) * GATE_PIXELS * 1.07 })); // (just outside it, on the dark)
+/** The corners of a gate's opening, in metres from the middle of its threshold (render/gateOpenings.ts). */
+export type Outline = readonly (readonly [x: number, y: number])[];
+
+/** Its edge, from the middle of the threshold round and back there: in the gate's own pixels, about its middle. */
+function round(outline: Outline): Point[] {
+  const corners = outline.map(([x, y]) => ({ x: x * GATE_PIXELS, y: (GATE_MIDDLE - y) * GATE_PIXELS }));
   const foot = Math.max(...corners.map((p) => p.y));
   const root = { x: 0, y: foot };
   const n = corners.length;
   const first = corners.findIndex((p, i) => p.x <= 0 && corners[(i + 1) % n]!.x > 0 && Math.min(p.y, corners[(i + 1) % n]!.y) > foot - GATE_PIXELS); // the sill runs from this corner to the next
   const at = first < 0 ? 0 : first;
-  const round = [root, ...Array.from({ length: n }, (_, i) => corners[(at + 1 + i) % n]!), root];
+  return [root, ...Array.from({ length: n }, (_, i) => corners[(at + 1 + i) % n]!), root];
+}
+
+/** How far round the edge that place on it is which lies nearest to each point of a box about it (render/portalOutline.ts): 0 at the middle of the threshold, 255 over it, on either side. */
+export function alongEdge(box: { readonly x0: number; readonly y0: number; readonly w: number; readonly h: number; readonly cols: number; readonly rows: number }, outline: Outline): Uint8Array {
+  const way = round(outline);
+  const legs = way.slice(1).map((b, i) => ({ a: way[i]!, x: b.x - way[i]!.x, y: b.y - way[i]!.y, long: Math.hypot(b.x - way[i]!.x, b.y - way[i]!.y) }));
+  const whole = legs.reduce((sum, l) => sum + l.long, 0);
+  const out = new Uint8Array(box.cols * box.rows);
+  for (let j = 0; j < box.rows; j++) for (let i = 0; i < box.cols; i++) {
+    const [px, py] = [(box.x0 + ((i + 0.5) / box.cols) * box.w) * GATE_PIXELS, (GATE_MIDDLE - box.y0 - ((j + 0.5) / box.rows) * box.h) * GATE_PIXELS];
+    let [least, at, walked] = [Infinity, 0, 0];
+    for (const l of legs) {
+      const k = l.long ? Math.min(1, Math.max(0, ((px - l.a.x) * l.x + (py - l.a.y) * l.y) / (l.long * l.long))) : 0;
+      const off = Math.hypot(px - l.a.x - l.x * k, py - l.a.y - l.y * k);
+      if (off < least) [least, at] = [off, walked + k * l.long];
+      walked += l.long;
+    }
+    out[j * box.cols + i] = Math.round((Math.min(at, whole - at) / (whole / 2)) * 255);
+  }
+  return out;
+}
+
+/** The opening of a gate, lit about its edge: from the middle of the threshold round both sides, in turns, to where they meet over it. */
+export function gateFigure(outline: Outline): Figure {
+  const about = round(outline);
+  const root = about[0]!;
   const each = (way: readonly Point[]): Point[] => { // a pixel at a time along it, as far as half way round
     const whole = way.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - way[i]!.x, p.y - way[i]!.y), 0);
     const out: Point[] = [];
@@ -66,12 +95,12 @@ export function gateFigure(outline: readonly (readonly [x: number, y: number])[]
     }
     return out;
   };
-  const sides = [each(round), each([...round].reverse())] as const;
+  const sides = [each(about), each([...about].reverse())] as const;
   const half = SEVENTY / 2;
   const share = Array.from({ length: SEVENTY }, (_, i) => ((i >> 1) + 0.5) / half);
   return {
     root,
-    top: Math.min(...corners.map((p) => p.y)),
+    top: Math.min(...about.map((p) => p.y)),
     along: share,
     before: share.map((k, i) => (i < 2 ? 0 : share[i - 2]! / k)),
     ways: share.map((k, i) => {

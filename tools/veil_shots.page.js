@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { CLOSES, LIGHTS_BEFORE, OPENS } from '../src/data/passage';
+import { CLOSES, gateLight, LIGHTS_BEFORE, OPENS } from '../src/data/passage';
 import { createBetween } from '../src/render/deep/between';
 import { createPicture } from '../src/render/deep/picture';
 import { GATE_FRAME } from '../src/data/gateFrames';
@@ -73,6 +73,8 @@ export async function startLab() {
     passage.stand = o.at === undefined ? null : {
       look: { ...base, ...o.look }, go: o.go ?? 1, at: o.at, long: o.long ?? 1, seed: o.seed ?? 7, calm: o.calm,
       heart: { x: heart[0], y: heart[1], z: heart[2] }, eye: o.eye ?? [0.56, 0.74], light: o.light,
+      who: o.way !== 'death' && f.feet ? { x: f.feet[0], y: f.feet[1], z: f.feet[2], around: 0.8, tall: 2.05 } : null,
+      pane: o.go !== -1 && o.way === 'gate' && f.gate ? { x: Math.sin(f.gate[3] ?? 0), z: Math.cos(f.gate[3] ?? 0) } : undefined,
     };
     present.scene.children[0].material.uniforms.tPicture.value = passage.render(renderer);
     renderer.setRenderTarget(null);
@@ -81,6 +83,12 @@ export async function startLab() {
   }
   const heartOf = (f) => [f.gate[0], f.gate[1] + 2.2, f.gate[2]];
   const metreAt = (f, p) => (grid.h / 2) * f.projM.elements[5] / project(f, p)[2];
+  /** How wide the gate is seen against its own width. */
+  const wideAt = (f, p) => {
+    const yaw = f.gate[3] ?? 0;
+    const beside = (m) => project(f, [p[0] + Math.cos(yaw) * m, p[1], p[2] - Math.sin(yaw) * m])[0] * grid.w;
+    return Math.abs(beside(0.5) - beside(-0.5)) / metreAt(f, p);
+  };
   const pixels = (f, p) => {
     const [x, y] = project(f, p);
     return [x * grid.w, (1 - y) * grid.h];
@@ -101,16 +109,19 @@ export async function startLab() {
      */
     async journey(name, o, t) {
       const [from, to] = [await load(name), await load(o.to ?? name)];
-      const { closes = 1, waits = 1.6, opens = 1.1, after = 0.18, way = 'travel', eye = [0.56, 0.74] } = o;
+      if (o.way === 'gate') o.light ??= gateLight(to.region);
+      const { closes = 1, waits = 1.6, opens = 1.1, after = 0.18, way = 'travel' } = o;
+      const at_ = way === 'gate' && from.gate ? project(from, heartOf(from)) : null;
+      const eye = at_ ? [at_[0], at_[1]] : (o.eye ?? [0.56, 0.74]);
       const lifts = closes + waits;
       const frameOf = GATE_FRAME[o.gate ?? 'hub_antarctic'];
       if (way === 'gate') {
-        deep.gate(openingOf(frameOf));
+        deep.gate({ ...openingOf(frameOf), corners: GATE_OPENING[frameOf] });
         const picture = o.blind ? null : await createImageBitmap(await (await fetch(`/gates/${o.gate ?? 'hub_antarctic'}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
         deep.land(picture);
         for (let i = 0; i < 12; i++) deep.draw(between.now);
       }
-      const begun = { way, eye: [eye[0] - 0.5, eye[1] - 0.5], flame: pixels(from, way === 'gate' && from.gate ? heartOf(from) : from.flame), light: o.light, stress: o.stress ?? 0.2, gate: way === 'gate' ? { corners: GATE_OPENING[frameOf], metre: from.gate ? metreAt(from, heartOf(from)) : 30 } : undefined };
+      const begun = { way, eye: [eye[0] - 0.5, eye[1] - 0.5], flame: pixels(from, way === 'gate' && from.gate ? heartOf(from) : from.flame), light: o.light, stress: o.stress ?? 0.2, gate: way === 'gate' ? { corners: GATE_OPENING[frameOf], metre: from.gate ? metreAt(from, heartOf(from)) : 30, wide: from.gate ? wideAt(from, heartOf(from)) : 1, walk: o.walk ?? 1.2 } : undefined };
       between.calm(!!o.calm);
       between.begin(begun);
       between.now.t = o.since ?? 40;

@@ -41,8 +41,8 @@ export interface Deep {
   begin(how: Journey, over?: boolean): void;
   /** The gate that is walked into, and the picture of the land beyond it, once that is there. */
   gate(opening: Opening, land: Promise<ImageBitmap | null>): void;
-  /** Where that gate is seen by now (its middle, in shares of the game's picture from its top left), and how large a metre of it (a share of the picture's height): it stands there until nothing else does. */
-  mouth(at: readonly [number, number], metre: number): void;
+  /** Where that gate is seen by now (its middle, in shares of the game's picture from its top left), how large a metre of it (a share of the picture's height), and how wide against its own width: it stands there until nothing else does. */
+  mouth(at: readonly [number, number], metre: number, wide: number): void;
   /** The last of the world is going: the first of the seventy lights may set out. */
   stir(): void;
   /** Nothing of the world stands any more. */
@@ -271,7 +271,7 @@ function createDeep(): Deep {
       tell({ land: null });
       void land.catch(() => null).then((picture) => (mine === journey && awake ? picture && tell({ land: picture }) : picture?.close()));
     },
-    mouth: (place, metre) => tell({ mouth: at(place), metre: high(metre) }),
+    mouth: (place, metre, wide) => tell({ mouth: at(place), metre: high(metre), wide }),
     stir: () => tell({ stir: true }),
     shut: () => tell({ shut: true }),
     again: () => again,

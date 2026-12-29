@@ -16,7 +16,7 @@ const [W, H] = [640, 360];
 const WAYS: readonly Way[] = ['travel', 'gate', 'death', 'dream', 'title'];
 const begun = (way: Way): Begun => ({
   way, eye: [0.05, 0.24], flame: way === 'title' ? [W / 2, H / 2] : [246, 292], stress: 0.3,
-  ...(way === 'gate' && { gate: { corners: GATE_OPENING.miskatonic, metre: 24 }, light: [0.4, 0.5, 0.6] as const }),
+  ...(way === 'gate' && { gate: { corners: GATE_OPENING.miskatonic, metre: 24, wide: 0.8, walk: 1.2 }, light: [0.4, 0.5, 0.6] as const }),
 });
 const start = (way: Way, calm = false): Between => {
   const b = createBetween();
