@@ -8421,3 +8421,8 @@ The author: "Some windows on the house models are overlapping/clipping with othe
   sound between 5.5 and 8 kHz lies 10 to 21 dB under his middle now, where it lay 35 to 53 under it.
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
+
+## 2026-12-29: a test's setup has as long as the test (asked: "Fix the time limit")
+
+- **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
+- **What was done.** `hookTimeout` is the same thirty seconds as `testTimeout`, in `vitest.config.ts`, for the everyday tests, the audits and the demo's alike. Nothing is skipped, and a setup that hangs still fails.
