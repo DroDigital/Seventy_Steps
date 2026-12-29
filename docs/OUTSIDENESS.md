@@ -35,7 +35,7 @@ So there are three ways out of the dream, the three endings the game has always 
 2. **What is *said* is his; what is *wrong* is the investigator's own eye, or his own hand.** A page that reads otherwise the second time is nobody's lie.
 3. **Useful before it is dreadful.** For the first hours the voice helps: there is a thing behind that wall. Later it helps too, at a price.
 4. **He asks once for a thing. Refused, he never asks for that thing again.** He does not threaten, plead, hurry or laugh. After a no he is silent for a long time.
-5. **Done by the hand or the tongue, never by accident.** Outsideness never grows by killing, dying, a failing mind or Laudanum. Every line of it was chosen, and what the choice does can be foreseen by whoever thinks for a moment about who is asking and what they are afraid of.
+5. **Done by the hand or the tongue, never by accident.** Outsideness never grows by killing, dying, a failing mind or Laudanum. Every line of it was chosen, and what the choice does can be foreseen by whoever thinks for a moment about who is asking and what they are afraid of. **One exception, by the author's own word (2026-12-29):** somebody whom one has taken into one's charge by an answer, and who is lost there ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)). It needs that answer, one's being there, a warning, a whole minute, and no hand put out. It is never one's own death, a stray blow, or having gone away.
 6. **Both answers are kind to somebody.** The one that refuses him costs something at once; the one that serves him helps at once.
 7. **Nothing of the main road, no quest and no counter is lost.** Nobody leaves his post for longer than to the next rest. Every ending has to be earned, and none is ever out of reach (§9.5).
 8. **Never too often** (§6.4), with a setting for each kind.
@@ -89,7 +89,7 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 | `a_rat` | Morgan, from III: *Let me see that wrist.* | *A rat, I suppose. I was asleep.* | he puts iodine on it | 3 |
 | `candle_kept` | Father Merluzzo's great candle | *It had burnt down, Father.* | Federal Hill sits in the dark; kept, the lantern shows a fifth farther | 5 |
 | `no_word_of_it` | Willett | *He had nothing to say.* | Curwen had: that he was dust before one was born | 3 |
-| `rest_zadok` | Zadok | *Not tonight. Sleep. I will watch.* | they do come, six of them, within half a minute. Stand to it and it was no lie: he was **stood by**. Walk away while he sleeps, and it is this | 8 |
+| `rest_zadok` | Zadok | *Not tonight. Sleep. I will watch.* | they do come. Stand to it and it was no lie: he was **stood by**. The deed is not this answer but the one given to the man who comes first, hat in hand: *Take him home, then. I will look at the water.* ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 4.3) | 8 |
 | `quiet_now` | Curtis, for Earl Sawyer, a grown man alone in his barn: *He'll come out if I tell him it's quiet. Is it?* | *It is quiet now. He can come out.* | *Earl went out to see to the cows. The cows are all right.* | 8 |
 | `himself_again` | Derby's door, a cold, pleasant voice: *You might tell them that he is quite himself again.* | *I will say that he is himself again.* | *How sensible.* Then, very faint: *Dan?* | 8 |
 | `proofs_returned` | Wilmarth: of the letters and the prints: *He has asked me, very pleasantly, to bring them up to the house. Would you?* | *They are his. I will take them up to him.* | of the matter of Akeley there is no evidence at all | 5 |
@@ -99,6 +99,18 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 | `george` | Akeley, of his son: *He won't have known what to say. Would you?* | *I will tell him that you are well, and that he need not come.* | *That's very like the letter they wrote for me.* | 5 |
 | `the_clerk` | Kuranes, of one of the eleven, a grown man: *I could send him up again if I were quick about it. Shall I?* | *Let him stay. He is happy there.* | *So was I.* One of the sleepers does not wake with the rest | 5 |
 | `only_offered` | Carter: *What did he offer you?* | *Only what he offered you.* | he does not ask again, and keeps the ninth turning to himself (§9.3) | 3 |
+
+**With those in one's care** ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)): seven people who can be led, saved or defended, and lost. Kept, they are **stood by**. Lost, it is a wrong, once for each. Three of them can be given up instead, by an answer to somebody who asks for them politely; that is a betrayal, it takes the place of the loss, and it helps at once: whatever had come for them lets one pass until the next rest.
+
+| id | Who | About | |
+|---|---|---|---|
+| `lost_surveyor` | the surveyor at the well | Ammi | 5 |
+| `lost_ward_father`, or `gave_ward_father` | old Mr. Ward, in Curwen's catacombs: *This one, I think.* | Willett | 5, or 8 |
+| `lost_zadok`, or `rest_zadok` (above) | Zadok, on the wharf | Zadok | 5, or 8 |
+| `lost_casey` | Mr. Casey, on the dead railway | the Night Operator | 5 |
+| `lost_nathaniel` | Nathaniel Peaslee, asleep | Peaslee, his son | 5 |
+| `lost_b67`, or `gave_b67` | the gentleman in cylinder B-67: *He is yours. He will be glad to go.* | Akeley | 5, or 8 |
+| `lost_zann` | Erich Zann, playing | Zann | 5 |
 
 Two answers were in the list and weigh nothing: what one tells the two priests at the cavern of flame is the one true answer there is, and it brings only the look they give one another. The new people at the places ([THOSE_WHO_WAIT.md](THOSE_WHO_WAIT.md)) have one deed each at most.
 
@@ -113,7 +125,7 @@ Two answers were in the list and weigh nothing: what one tells the two priests a
 **With the place.** Five **white stones**, "in a place queerly void of all plant-life" `[dwh]`, each on a ring of ground where nothing grows, seen from the sky on: Shub-Niggurath's (a tenth of the Echoes carried), Nug's (two doses of Reagent), Cthulhu's (400 Echoes), Yog-Sothoth's (a measure of the mind), the Ancient Ones' (a dose of Laudanum). 6 each. What is laid down helps in the
 fight beside it; when that is over it brings up the Echoes of somebody who died there. These are new and small (`data/bargains.ts`): the old offerings went with the puzzles at the author's word, and stay gone.
 
-**What is always open**, whoever one was: steps 31, errands 16 (31 for whoever has done three people a favour), stones 30. That is 77 of the 70 asked at the least, without a single courtesy.
+**What is always open**, whoever one was: steps 31, errands 16 (31 for whoever has done three people a favour), stones 30. That is 77 of the 70 asked at the least, without a single courtesy. The losses are not in that sum: nobody needs one for this road, and neither he nor the book ever names one as something that could still be done. All seven are 35 (44 with the three given up). With the first two steps that is 51, and the third is asked for at 55: whoever only loses people is never asked for the throne.
 
 ### 3.3 Turning
 
@@ -122,6 +134,7 @@ fight beside it; when that is over it brings up the Echoes of somebody who died 
 A deed that is turned keeps its line in the book, struck through, and weighs nothing. Below V it is always possible to:
 
 - **say it.** Whoever was lied to can be told: *I told you there was nothing. That was not true.* The row is there the next time one meets them. If they are gone or will not open, it can be said aloud where they stood.
+- **bring back what is left** of somebody who was lost in one's care, to whoever had sent one, and say how it was; or, where nobody had, say it aloud at the spot. The true answer strikes the line; the kinder one does not. The lost stay lost, and are nobody's voice again: what comes back is the voice of whoever had sent one ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 3.3).
 - **give it back**: the leaf to Elwood's stove, the candle to the Father, the amulet to the robber.
 - **sit up with Gilman.** *I will sit up with you.* A press and a fade, never minutes. He was free of it only in company, until the company fell asleep `[dwh]`.
 - **draw it again.** The sign on a door whose chalk was wiped off can be drawn by the same hand that wiped it; the lamp is there the next time one comes.
@@ -504,7 +517,7 @@ What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a coun
 
 ## 12. Measured and held
 
-- **Reach**: every deed can be done and every question reached; every `about` is somebody who is there then; what is always open suffices; no deed comes from a kill, a death, the mind or a dose; every answer that serves him has one beside it that does not. Each of the three endings is walked to from an empty save, from the main road alone and from the wrong way round (§9.5), and none can be had without what it asks for.
+- **Reach**: every deed can be done and every question reached; every `about` is somebody who is there then; what is always open suffices; no deed comes from a kill, the mind or a dose, nor from a death, but for the seven of [IN_YOUR_CARE.md](IN_YOUR_CARE.md), each only by an answer given and a hand not put out; every answer that serves him has one beside it that does not. Each of the three endings is walked to from an empty save, from the main road alone and from the wrong way round (§9.5), and none can be had without what it asks for.
 - **Truth**: every line of his that names a thing has a condition, and a test holds it to the world.
 - **How often**: a journey simulated at three paces keeps to §6.4.
 - **Fairness**: a fourth test player with the gifts and prices of each stage fights every horror: at V the first and middle rings may be easier by at most what a well chosen pair of relics is, the last not at all (Azathoth stays the hardest fight of the game). If V loses more than IV, the tenth goes before the quarter.
