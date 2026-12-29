@@ -8471,3 +8471,8 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **The players of the balance table** always had the start's doses and never a Draught. They now have as many as a person has by then (`draughtsAt` in `tests/balanceModel.ts`): two doses at the first two horrors, three at the next three, four after.
 - **Not measured.** The author: "skip/ignore the balance checks". So the fights were not measured with two to four doses, and `docs/BALANCE.md` still holds the figures of three. (Measured on the way, with one to three doses: what a horror costs at its standing was the same from the sixth on,
   and Ephraim Waite, who wears at the mind, was the one plainly harder. His numbers were not changed.)
+
+## 2026-12-29: a test's setup has as long as the test (asked: "Fix the time limit")
+
+- **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
+- **What was done.** `hookTimeout` is the same thirty seconds as `testTimeout`, in `vitest.config.ts`, for the everyday tests, the audits and the demo's alike. Nothing is skipped, and a setup that hangs still fails.
