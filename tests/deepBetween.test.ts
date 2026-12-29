@@ -8,15 +8,19 @@ import { GATE_FRAMES } from '../src/data/gateFrames';
 import { OPENS, OPENS_AFTER, OPENS_IN } from '../src/data/passage';
 import { type Begun, type Between, createBetween, THERE, type Way } from '../src/render/deep/between';
 import { gateFigure, onStair, onWay, STAIR, THE_SIGN } from '../src/render/deep/figures';
+import type { Eye, Pane } from '../src/render/deep/gate';
 import { SEVENTY, SIGN_AT, WAKE } from '../src/render/deep/seventy';
 import { GATE_OPENING } from '../src/render/gateOpenings';
 
 const FRAME = 1 / 60;
 const [W, H] = [640, 360];
 const WAYS: readonly Way[] = ['travel', 'gate', 'death', 'dream', 'title'];
+/** The eye behind one who has walked into a gate, a little from aside; and how its window is by then. */
+const BEFORE: Eye = { at: [0.9, 2.6, 4.2], turn: 0.24, tilt: -0.14, roll: 0, focal: 0.77 };
+const PANE: Pane = { time: 1234.5, turn: 7, wake: 1, flare: 1.2, touch: 3.4, seen: 1, body: [0.1, 1.1, 0.5] };
 const begun = (way: Way): Begun => ({
   way, eye: [0.05, 0.24], flame: way === 'title' ? [W / 2, H / 2] : [246, 292], stress: 0.3,
-  ...(way === 'gate' && { gate: { corners: GATE_OPENING.miskatonic, metre: 24, wide: 0.8, walk: 1.2 }, light: [0.4, 0.5, 0.6] as const }),
+  ...(way === 'gate' && { gate: { corners: GATE_OPENING.miskatonic, eye: BEFORE, pane: PANE }, light: [0.4, 0.5, 0.6] as const }),
 });
 const start = (way: Way, calm = false): Between => {
   const b = createBetween();
@@ -34,6 +38,8 @@ const pass = (b: Between, seconds: number, each?: (s: number) => void): void => 
 };
 const head = (b: Between, i: number): [number, number, number] => [b.now.lights[i * WAKE * 4]!, b.now.lights[i * WAKE * 4 + 1]!, b.now.lights[i * WAKE * 4 + 2]!];
 const seen = (b: Between): number => Array.from({ length: SEVENTY }, (_, i) => head(b, i)[2]).filter((v) => v > 0).length;
+/** How many have come: into a gate's edge they are gone, and it is lit by so much. */
+const came = (b: Between): number => (b.now.door ? Math.round(b.now.door.rim[0] * SEVENTY) : seen(b));
 /** The farthest any light, and the flame, went in one frame. */
 const leaps = (b: Between, seconds: number): { light: number; flame: number } => {
   const far = { light: 0, flame: 0 };
@@ -66,7 +72,7 @@ describe.each(WAYS)('on the way by %s', (way) => {
     let before = 0;
     const lives = (seconds: number): number => {
       pass(b, seconds, () => {
-        const now = seen(b);
+        const now = came(b);
         expect(now).toBeGreaterThanOrEqual(before);
         expect(now - before).toBeLessThanOrEqual(6);
         before = now;

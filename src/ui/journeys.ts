@@ -95,7 +95,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     const twin = gatePlace(gatePlace(gate)?.to ?? '');
     const epigraph = firstEpigraph(twin?.region, met(twin?.region)); // a realm come to for the first time says its epigraph under the veil (round 80)
     [phase, least] = ['entering', epigraph ? epigraphHold(epigraph) : HOLD_MS[0]];
-    void veil.cover(gateCalled(gate).toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light: gateLight(twin?.region), walk: frames / 60 }); // made to close as the walk ends
+    void veil.cover(gateCalled(gate).toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light: gateLight(twin?.region) }); // made to close as the walk ends
   });
   g.events.on('Travelled', ({ via }) => void (via === 'gate' && phase === 'entering' && hold()));
 

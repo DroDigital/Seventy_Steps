@@ -9,6 +9,7 @@
 
 import { ABYSS_GROUND } from '../data/abyss';
 import type { Begun } from '../render/deep/between';
+import type { Eye, Pane, PaneLight } from '../render/deep/gate';
 import type { Opening } from '../render/deep/picture';
 import type { Said, Told } from '../render/deep/runner';
 import { onReducedMotion, reducedMotion } from './menuFx';
@@ -39,10 +40,10 @@ export interface Deep {
   readonly awake: boolean;
   /** The world begins to come apart over it (its places in shares of the game's picture, from the top left); `over`: there is no world, and it lies over the page. */
   begin(how: Journey, over?: boolean): void;
-  /** The gate that is walked into, and the picture of the land beyond it, once that is there. */
-  gate(opening: Opening, land: Promise<ImageBitmap | null>): void;
-  /** Where that gate is seen by now (its middle, in shares of the game's picture from its top left), how large a metre of it (a share of the picture's height), and how wide against its own width: it stands there until nothing else does. */
-  mouth(at: readonly [number, number], metre: number, wide: number): void;
+  /** The gate that is walked into, what lights its window, and the picture of the land beyond it, once that is there. */
+  gate(opening: Opening, lit: PaneLight, land: Promise<ImageBitmap | null>): void;
+  /** The eye that gate is seen by in the world by now, and how its window is: it stands there until nothing else does; and once the other place comes, the eye that sees that, in the room of the gate one comes out of (render/deep/gate.ts). */
+  mouth(eye: Eye, pane?: Pane | null): void;
   /** The last of the world is going: the first of the seventy lights may set out. */
   stir(): void;
   /** Nothing of the world stands any more. */
@@ -62,7 +63,7 @@ export interface Deep {
   step(seconds: number, seen?: boolean): Promise<void>;
 }
 
-/** What a journey begins with (render/deep/between.ts), its places as shares of the game's picture instead of the deep's own pixels, and so a metre of the gate (of its height). */
+/** What a journey begins with (render/deep/between.ts), its places as shares of the game's picture instead of the deep's own pixels. */
 export type Journey = Begun;
 
 /** The rows a picture has, about: the game's own picture (640 x 360 by default), and the name's pixels. */
@@ -140,8 +141,6 @@ function createDeep(): Deep {
     const [dpr, picture] = [devicePixelRatio || 1, pictureBox(innerWidth, innerHeight)];
     return [((picture.left + x * picture.width - box.left) * dpr - grid.left) / grid.k, ((picture.top + y * picture.height - box.top) * dpr - grid.top) / grid.k];
   };
-  /** So much of the height of the game's picture, in the deep's own pixels. */
-  const high = (share: number): number => (share * pictureBox(innerWidth, innerHeight).height * (devicePixelRatio || 1)) / grid.k;
   const setOut = (): void => {
     stood(); // (whoever waited for the one before)
     [journey, awake] = [journey + 1, true];
@@ -263,15 +262,15 @@ function createDeep(): Deep {
       setOut();
       el.style.zIndex = over ? LIES.over : LIES.under;
       keepWithin(!over);
-      tell({ begin: { ...how, flame: at(how.flame), gate: how.gate && { ...how.gate, metre: high(how.gate.metre) } }, journey });
+      tell({ begin: { ...how, flame: at(how.flame) }, journey });
     },
-    gate(opening, land) {
+    gate(opening, lit, land) {
       const mine = journey;
-      tell({ gate: opening });
+      tell({ gate: opening, lit });
       tell({ land: null });
       void land.catch(() => null).then((picture) => (mine === journey && awake ? picture && tell({ land: picture }) : picture?.close()));
     },
-    mouth: (place, metre, wide) => tell({ mouth: at(place), metre: high(metre), wide }),
+    mouth: (eye, pane = null) => tell({ mouth: eye, pane }),
     stir: () => tell({ stir: true }),
     shut: () => tell({ shut: true }),
     again: () => again,

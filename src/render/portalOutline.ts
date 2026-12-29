@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { GATE_FRAMES, type GateFrame } from '../data/gateFrames';
+import { FIELD } from '../data/portalTuning';
 import { GATE_OPENING } from './gateOpenings';
 
 export type Outline = readonly (readonly [x: number, y: number])[];
@@ -34,8 +35,6 @@ export function insideBy(outline: Outline, x: number, y: number): number {
   }
   return inside ? best : -best;
 }
-
-export const FIELD = { cell: 0.05, margin: 0.1, low: 0.5, span: 2.5 } as const;
 
 export function outlineField(outline: Outline): OutlineField {
   const [xs, ys] = [outline.map((p) => p[0]), outline.map((p) => p[1])];

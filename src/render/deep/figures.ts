@@ -80,6 +80,36 @@ export function alongEdge(box: { readonly x0: number; readonly y0: number; reado
   return out;
 }
 
+/** How far off a gate's opening every point about it is, over a square grid: 0 at its edge and within it, 255 at `reach` metres. `x0`, `y0`: the corner of what it covers (metres, y up from the threshold); `w`, `h`: how much. */
+export interface Off {
+  readonly x0: number;
+  readonly y0: number;
+  readonly w: number;
+  readonly h: number;
+  readonly cells: number;
+  readonly reach: number;
+  readonly data: Uint8Array;
+}
+export function offEdge(outline: Outline, reach = 5, cells = 96): Off {
+  const [xs, ys] = [outline.map((p) => p[0]), outline.map((p) => p[1])];
+  const [x0, y0] = [Math.min(...xs) - reach, Math.min(...ys) - reach];
+  const [w, h] = [Math.max(...xs) + reach - x0, Math.max(...ys) + reach - y0];
+  const data = new Uint8Array(cells * cells);
+  for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+    const [px, py] = [x0 + ((i + 0.5) / cells) * w, y0 + ((j + 0.5) / cells) * h];
+    let [least, within] = [Infinity, false];
+    for (let k = 0; k < outline.length; k++) {
+      const [[ax, ay], [bx, by]] = [outline[k]!, outline[(k + 1) % outline.length]!];
+      const [ex, ey] = [bx - ax, by - ay];
+      const along = Math.min(1, Math.max(0, ((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey || 1)));
+      least = Math.min(least, Math.hypot(px - ax - ex * along, py - ay - ey * along));
+      if (ay > py !== by > py && px < ax + (ex * (py - ay)) / ey) within = !within;
+    }
+    data[j * cells + i] = within ? 0 : Math.min(255, Math.round((least / reach) * 255));
+  }
+  return { x0, y0, w, h, cells, reach, data };
+}
+
 /** The opening of a gate, lit about its edge: from the middle of the threshold round both sides, in turns, to where they meet over it. */
 export function gateFigure(outline: Outline): Figure {
   const about = round(outline);

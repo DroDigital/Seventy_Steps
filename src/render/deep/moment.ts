@@ -5,6 +5,7 @@
  * through a start in a blink (tests/deepMoment.test.ts), and a picture can be taken of any second.
  */
 
+import type { Door } from './gate';
 import { FALL, LIGHT_POINTS, lightsAt, SEVENTY, type Swim } from './seventy';
 import { LOOP } from './thing';
 
@@ -31,10 +32,7 @@ export interface Moment {
   eye: Four; // where the thing is seen: aside from the picture's middle (shares of its width and height, y up), its size and how bright, each against the title's
   flame: Four; // the lantern's flame: where (the picture's pixels from its top left), how strong, how large
   glow: Three; // the colour it burns in (0..1)
-  door: Four; // a gate in the dark: where its middle is (pixels), how near (its size against its own), how strong
-  wide: number; // ...and how wide it is seen, against its own width: narrower from aside
-  flare: number; // how strong the light is that one walks into: the land beyond is lost in it (0..1)
-  rim: Four; // how much of its edge has taken light, from the middle of its threshold up both sides (0..1); and a beat that runs up it: where it is, how strong, how long
+  door: Door | null; // a gate in the dark, with the land beyond it in its window
   stair: Four; // the stair into the dream: how many turns down it we are, how far it has turned (turns), how many of its steps are lit, how strong all of it is
   tint: Four; // the colour the seventy are lit in, and how far they take it (0: the violets)
   thread: Two; // the living line under the place's name: how far it is drawn out from its middle, how strong
@@ -46,7 +44,7 @@ export const still = (): Moment => ({
   t: 0, face: 0, rise: 0, lit: 0, open: 0, sunk: 0, speed: 0, dusk: 0,
   title: [0.5, 0.7, 0.145, 0.095], menu: [0.5, 0.34, 0.12, 0.175], lean: [0.5, 0.36, 99],
   lights: new Float32Array(LIGHT_POINTS * 4), calm: false,
-  eye: [0, 0, 1, 1], flame: [0, 0, 0, 1], glow: [1, 0.62, 0.24], door: [0, 0, 1, 0], wide: 1, flare: 0, rim: [0, 0, 0, 1], stair: [0, 0, 0, 0], tint: [0, 0, 0, 0], thread: [0, 0], onward: [0, 0, 0],
+  eye: [0, 0, 1, 1], flame: [0, 0, 0, 1], glow: [1, 0.62, 0.24], door: null, stair: [0, 0, 0, 0], tint: [0, 0, 0, 0], thread: [0, 0], onward: [0, 0, 0],
 });
 
 /** When, before the menu, the thing begins to come up in the dark, and when it is there (s): a quick start never sees it. */

@@ -8,8 +8,10 @@ import { CLOSES, gateLight, LIGHTS_BEFORE, OPENS } from '../src/data/passage';
 import { createBetween } from '../src/render/deep/between';
 import { createPicture } from '../src/render/deep/picture';
 import { GATE_FRAME } from '../src/data/gateFrames';
+import { PORTAL } from '../src/data/portalTuning';
 import { GATE_OPENING } from '../src/render/gateOpenings';
 import { openingOf } from '../src/render/portalOutline';
+import { seenBeyond } from '../src/render/portalViews';
 import { createPassage } from '../src/render/passage';
 import { createPresent } from '../src/render/present';
 import { gridOf } from '../src/ui/deep';
@@ -82,13 +84,16 @@ export async function startLab() {
     return renderer.info.programs?.map((p) => p.diagnostics).filter(Boolean).map((d) => `${d.programLog}\n${d.fragmentShader?.log}\n${d.vertexShader?.log}`).join('\n');
   }
   const heartOf = (f) => [f.gate[0], f.gate[1] + 2.2, f.gate[2]];
-  const metreAt = (f, p) => (grid.h / 2) * f.projM.elements[5] / project(f, p)[2];
-  /** How wide the gate is seen against its own width. */
-  const wideAt = (f, p) => {
-    const yaw = f.gate[3] ?? 0;
-    const beside = (m) => project(f, [p[0] + Math.cos(yaw) * m, p[1], p[2] - Math.sin(yaw) * m])[0] * grid.w;
-    return Math.abs(beside(0.5) - beside(-0.5)) / metreAt(f, p);
+  /** The camera of a kept frame in the room of the gate it was taken by (src/render/sight.ts); one taken by none stands before it. */
+  const eyeOf = (f) => {
+    const focal = f.projM.elements[5] / 2;
+    if (!f.gate) return { at: [0.4, 2.7, 4.6], turn: 0.08, tilt: -0.16, roll: 0, focal };
+    const room = new THREE.Matrix4().makeRotationY(f.gate[3] ?? 0).setPosition(f.gate[0], f.gate[1], f.gate[2]).invert().multiply(new THREE.Matrix4().fromArray(f.camWorld));
+    const turn = new THREE.Euler().setFromRotationMatrix(room, 'YXZ');
+    return { at: [room.elements[12], room.elements[13], room.elements[14]], turn: turn.y, tilt: turn.x, roll: turn.z, focal };
   };
+  /** The gate's window as it is `t` seconds into a walk of `walk` (src/render/portalViews.ts). */
+  const paneAt = (t, walk) => ({ time: (t) + 40, turn: 3 + 0.26 * t + (1.4 * 0.7 * t * t) / walk, wake: 1, flare: Math.min(1.4, (t / walk) * 1.4), touch: t * PORTAL.touch, seen: 1, body: [0, 1.1, 0.6] });
   const pixels = (f, p) => {
     const [x, y] = project(f, p);
     return [x * grid.w, (1 - y) * grid.h];
@@ -116,17 +121,19 @@ export async function startLab() {
       const lifts = closes + waits;
       const frameOf = GATE_FRAME[o.gate ?? 'hub_antarctic'];
       if (way === 'gate') {
-        deep.gate({ ...openingOf(frameOf), corners: GATE_OPENING[frameOf] });
-        const picture = o.blind ? null : await createImageBitmap(await (await fetch(`/gates/${o.gate ?? 'hub_antarctic'}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+        deep.gate({ ...openingOf(frameOf), corners: GATE_OPENING[frameOf] }, seenBeyond(o.gate ?? 'hub_antarctic'));
+        const picture = o.blind ? null : await createImageBitmap(await (await fetch(`/gates/${o.gate ?? 'hub_antarctic'}.webp`)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
         deep.land(picture);
         for (let i = 0; i < 12; i++) deep.draw(between.now);
       }
-      const begun = { way, eye: [eye[0] - 0.5, eye[1] - 0.5], flame: pixels(from, way === 'gate' && from.gate ? heartOf(from) : from.flame), light: o.light, stress: o.stress ?? 0.2, gate: way === 'gate' ? { corners: GATE_OPENING[frameOf], metre: from.gate ? metreAt(from, heartOf(from)) : 30, wide: from.gate ? wideAt(from, heartOf(from)) : 1, walk: o.walk ?? 1.2 } : undefined };
+      const begun = { way, eye: [eye[0] - 0.5, eye[1] - 0.5], flame: pixels(from, way === 'gate' && from.gate ? heartOf(from) : from.flame), light: o.light, stress: o.stress ?? 0.2, gate: way === 'gate' ? { corners: GATE_OPENING[frameOf], eye: eyeOf(from), pane: paneAt(0, o.walk ?? 1.2) } : undefined };
       between.calm(!!o.calm);
       between.begin(begun);
       between.now.t = o.since ?? 40;
       if (o.words) between.place([0.5, 0.36, 0.13, 0.03], [0.5, 0.26, 0.2, 0.04]);
       for (let at = 0; at < t - 1e-6; at += 1 / 60) {
+        if (way === 'gate' && at < closes) between.mouth(eyeOf(from), paneAt(at, o.walk ?? 1.2));
+        if (way === 'gate' && at >= lifts && to.gate) between.mouth(eyeOf(to));
         if (way !== 'title' && at >= closes - LIGHTS_BEFORE) between.stir();
         if (at >= closes) between.shut();
         if (at >= closes) between.kindle(Math.min(1, (at - closes) / (waits - 0.35)));

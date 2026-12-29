@@ -13,6 +13,7 @@ export const PORTAL = {
   ahead: 230, // its frame is built this near (render/gateFrameAhead.ts): well before it can be seen
   motes: 14, // a second, drawn in, wide awake
   burst: 70, // motes torn in as they step in, and blown out as they come through
+  touch: 3.2, // metres a second that the swell of their touch runs out through the skin
   out: 2.6, // seconds the coming-through blazes
   air: 9, // specks a second of the far realm's own air, blown out over the threshold, wide awake
   wisps: 3.2, // breaths of its mist a second, spilling over the sill
@@ -20,5 +21,8 @@ export const PORTAL = {
   light: { asleep: 3, awake: 6, flare: 5, range: 13, out: 2.2, up: 1.7 },
 } as const;
 
-/** How the picture of the land beyond is taken: metres the eye stood behind the veil and over its foot, its field from top to bottom (degrees), and its breadth over its height. */
-export const FAR_VIEW = { back: 2.5, up: 1.9, fov: 100, aspect: 1.5 } as const;
+/** How the picture of the land beyond is taken: metres the eye stood behind the veil and over its foot, its field from top to bottom (degrees), its breadth over its height, and how many pixels wide it is kept. */
+export const FAR_VIEW = { back: 2.5, up: 1.9, fov: 100, aspect: 1.5, wide: 1152 } as const;
+
+/** How the shape of a gate's opening is kept (render/portalOutline.ts): how far inside it every point of a box about it is, each so many metres, the box so much wider than the opening; from so far outside it (0) to `span` more (1). */
+export const FIELD = { cell: 0.05, margin: 0.1, low: 0.5, span: 2.5 } as const;

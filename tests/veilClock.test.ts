@@ -68,6 +68,14 @@ const flushed = async (): Promise<void> => {
 };
 const nothing = (s: Stand | null): boolean => !!s && s.go === 1 && s.at > s.long + s.look.life;
 
+/** A gate, seen from before its face, and its twin from out of it. */
+const gateSeen = (over: Partial<GateSeen> = {}): GateSeen => ({
+  heart: { x: 7, y: 2.2, z: 9 }, faces: { x: 0.6, z: 0.8 },
+  eye: () => ({ at: [0, 2, 5], turn: 0, tilt: 0, roll: 0, focal: 0.77 }), beyond: () => ({ at: [0, 2, 2.8], turn: Math.PI, tilt: 0, roll: 0, focal: 0.77 }),
+  pane: () => ({ time: 9, turn: 1, wake: 1, flare: 0, touch: 0, seen: 1, body: [0, 1, 0] }), lit: { sky: [0, 0, 1], lamp: [1, 1, 0], mist: [0, 1, 0], edge: [0.4, 0, 0.7] },
+  opening: { corners: [[-1, 0], [1, 0], [1, 3], [-1, 3]] } as unknown as GateSeen['opening'], land: Promise.resolve(null), ...over,
+});
+
 describe('a journey', () => {
   it('takes the world apart, and is made only once nothing of it stands and that has been seen', async () => {
     const { veil, stand, told, deep } = scene();
@@ -94,15 +102,14 @@ describe('a journey', () => {
   });
 
   it.each(['travel', 'gate', 'death', 'dream'] as const satisfies readonly WayId[])('by %s sends the first light out behind the last of the world, and says where we are going once the flame is past it: all of it before a journey is made', (way) => {
-    const mouth = { heart: { x: 7, y: 2.2, z: 9 }, faces: { x: 0, z: 1 }, mouth: () => null, opening: { corners: [] } as unknown as GateSeen['opening'], land: Promise.resolve(null) } satisfies GateSeen;
-    const { veil, stand, told } = scene({ gate: () => mouth });
+    const { veil, stand, told } = scene({ gate: () => gateSeen() });
     void veil.cover('ARKHAM', undefined, undefined, { way, gate: way === 'gate' ? 'hub_australia' : undefined });
     const when: Record<string, number> = {};
+    const long = CLOSES_IN[way];
     until(veil, () => veil.covered, () => {
       const s = stand()!;
-      for (const what of ['stir', 'shut', 'come']) if (told.includes(what)) when[what] ??= nothing(s) ? s.long + LAST_FLIGHT * CLOSES[way].life : s.at;
+      for (const what of ['stir', 'shut', 'come']) if (told.includes(what)) when[what] ??= nothing(s) ? long + LAST_FLIGHT * CLOSES[way].life : s.at;
     });
-    const long = CLOSES_IN[way];
     expect(when.stir).toBeCloseTo(long - LIGHTS_BEFORE, 1);
     expect(when.shut).toBeCloseTo(long, 1);
     expect(when.come).toBeCloseTo(Math.min(long + NAME_AFTER[way], long + LAST_FLIGHT * CLOSES[way].life), 1);
@@ -218,23 +225,26 @@ describe('a journey that is not like the others', () => {
     expect(told).toEqual(['say ARKHAM', 'begin travel', 'go', 'rest']); // (nothing was said in a dark that never came)
   });
 
-  it('into a gate: the world goes into its mouth, wherever that is seen from, frame by frame, and both sides lie in the light of the realm beyond', () => {
-    const land = Promise.resolve(null);
-    let near = 0.05;
-    const mouth: GateSeen = { heart: { x: 7, y: 2.2, z: 9 }, faces: { x: 0.6, z: 0.8 }, mouth: () => ({ at: [0.5, 0.4], metre: near, wide: 0.7 }), opening: { corners: [[-1, 0], [1, 0], [1, 3], [-1, 3]] } as unknown as GateSeen['opening'], land };
-    const { veil, stand, deep, told } = scene({ gate: (id) => (id === 'hub_australia' ? mouth : null), seen: () => ({ x: 0.5, y: 0.4, metre: near }) });
+  it('into a gate: the world goes into its mouth, wherever that is seen from; the water has its window as the world does, frame by frame, and then the eye that sees the land beyond; and both sides lie in that land\'s light', () => {
+    let [out, flare] = [5, 0];
+    const gate = gateSeen({ eye: () => ({ at: [0, 2, out], turn: 0, tilt: 0, roll: 0, focal: 0.77 }), pane: () => ({ time: 9, turn: 1, wake: 1, flare, touch: 0, seen: 1, body: [0, 1, 0] }) });
+    const { veil, stand, deep, told } = scene({ gate: (id) => (id === 'hub_australia' ? gate : null), seen: () => ({ x: 0.5, y: 0.4, metre: 0.05 }) });
     const light = [0.2, 0.4, 0.6] as const;
-    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia', light, walk: 1.2 });
-    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'gate', gate: { corners: mouth.opening.corners, metre: 0.05, wide: 0.7, walk: 1.2 }, light, flame: [0.5, 0.4] });
-    expect(deep.gate).toHaveBeenCalledWith(mouth.opening, land);
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia', light });
+    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'gate', gate: { corners: gate.opening.corners, eye: gate.eye(), pane: gate.pane() }, light, flame: [0.5, 0.4] });
+    expect(deep.gate).toHaveBeenCalledWith(gate.opening, gate.lit, gate.land);
     frame(veil);
-    expect(stand()).toMatchObject({ look: CLOSES.gate, long: 0.8, heart: mouth.heart, light, eye: [0.5, 0.6], pane: mouth.faces });
-    near = 0.08;
+    expect(stand()).toMatchObject({ look: CLOSES.gate, long: 0.8, heart: gate.heart, light, eye: [0.5, 0.6], pane: gate.faces });
+    [out, flare] = [4.4, 0.7];
     frame(veil);
-    expect(deep.mouth).toHaveBeenLastCalledWith([0.5, 0.4], 0.08, 0.7); // (the water has it where the world does: it stands there until nothing else does)
+    expect(deep.mouth).toHaveBeenLastCalledWith(gate.eye(), gate.pane()); // (it stands there until nothing else does)
+    expect(gate.eye().at[2]).toBe(4.4);
     until(veil, () => veil.covered);
     void veil.lift();
-    until(veil, () => !veil.active, () => !nothing(stand()) && stand() && expect(stand()).toMatchObject({ go: -1, light, heart: FLAME }));
+    until(veil, () => !veil.active, () => {
+      if (told.includes('lift')) expect(deep.mouth).toHaveBeenLastCalledWith(gate.beyond());
+      if (!nothing(stand()) && stand()) expect(stand()).toMatchObject({ go: -1, light, heart: FLAME });
+    });
     expect(told).toEqual(['say KADATH', 'begin gate', 'gate', 'stir', 'shut', 'come', 'go', 'lift', 'rest']);
   });
 

@@ -81,7 +81,7 @@ void main() {
     m = uOrder.z + (1.0 - uOrder.z) * near + 0.05 * (clamp(lid, 0.0, 1.0) - 0.5) * (1.0 - near) + (run * 2.2 + fine * 0.5) * uOrder.w * (1.0 - near) * smoothstep(0.0, 0.10, near + 0.03);
   }
   bool pane = dot(uPane, uPane) > 0.0 && abs(dot(from.xz, uPane)) < 0.12 && far < 3.6; // (the investigator, and its frame, stand out before it or behind)
-  if (pane) { // its light is there already, in the water behind (render/deep/water.ts): it lets that through, and nothing of it flies
+  if (pane) { // the same window hangs in the water behind (render/deep/pane.ts): it lets that through, and nothing of it flies
     gl_FragColor = vec4(0.70 + 0.22 * bayer(px), 0.0, 0.0, 0.0);
     return;
   }
@@ -197,6 +197,7 @@ void main() {
   if (sky && r.y > 0.10 + l * 2.5) return; // (of an empty sky only a few)
   vec2 p0 = vec2(px) + 0.5;
   vec2 head = fly(p0, a, r, w.b), tail = fly(p0, max(0.0, a - uStep), r, w.b);
+  if (min(texelFetch(tWhen, clamp(ivec2(head), ivec2(0), ivec2(uSize) - 1), 0).a, texelFetch(tWhen, clamp(ivec2(tail), ivec2(0), ivec2(uSize) - 1), 0).a) < 0.5) return; // (what flies into a gate is taken by its rim: nothing is seen before the land beyond)
   vec2 along = head - tail;
   float len = max(abs(along.x), abs(along.y));
   if (len < 1.0) tail = head - vec2(1.0, 0.0);

@@ -1,12 +1,14 @@
 /**
  * Draws the water and what hangs in it (water.ts, thing.ts) as it stands at a moment (moment.ts): WebGL2 on a canvas of its own, in a worker
  * (deepWorker.ts) or on the page. In order: the thing's skin; the points of light (the snow, the thing, the seventy) over one another; a
- * soft glow of them at a quarter of the size; all brought together; and the last pass over the ground. The water's own programs are made
- * first, so that there is a picture at once, and the thing's behind the first frames.
+ * soft glow of them at a quarter of the size; all brought together; the window of a gate that is gone through (pane.ts); and the last pass over the
+ * ground. The water's own programs are made first, so that there is a picture at once, and the thing's behind the first frames.
  */
 
-import { alongEdge, type Outline } from './figures';
+import { alongEdge, offEdge, type Outline } from './figures';
+import type { PaneLight } from './gate';
 import type { Moment } from './moment';
+import { PANE } from './pane';
 import { LIGHT_POINTS } from './seventy';
 import { BODY, GATHER, LOOP, pointsOf, SKIN, SKIN_GRID, SKIN_LIGHT } from './thing';
 import { LAST, LIGHTS, POINT, QUAD, SHADE, SNOW, SOFTEN, STEPS } from './water';
@@ -32,8 +34,8 @@ export interface Opening {
 
 export interface Picture {
   size(w: number, h: number): void;
-  /** The gate that is gone through, and the picture of the land beyond it (null: none, or not yet). */
-  gate(opening: Opening): void;
+  /** The gate that is gone through, what its window is lit by, and the picture of the land beyond it (null: none, or not yet). */
+  gate(opening: Opening, lit: PaneLight): void;
   land(picture: ImageBitmap | null): void;
   draw(m: Moment): void;
   /** Lets go of the graphics card. */
@@ -94,7 +96,8 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const last = ask(gl, QUAD, LAST);
   let body: ReturnType<typeof ask> | null = null; // the thing's own: asked for once there is a picture up
   let skin: ReturnType<typeof ask> | null = null;
-  let steps: ReturnType<typeof ask> | null = null; // and the stair's
+  let steps: ReturnType<typeof ask> | null = null; // and the stair's, and the gate's window
+  let pane: ReturnType<typeof ask> | null = null;
 
   const array = (data: AllowSharedBufferSource | number, size: number, usage: number): WebGLVertexArrayObject => {
     const vao = gl.createVertexArray()!;
@@ -128,16 +131,17 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
   };
-  const [edge, land] = [gl.createTexture()!, gl.createTexture()!];
-  for (const texture of [edge, land]) {
+  const [edge, land, about] = [gl.createTexture()!, gl.createTexture()!, gl.createTexture()!]; // a gate's: its field and how far round its edge, the land beyond, and how far off it all about it is
+  for (const texture of [edge, land, about]) {
     plain(texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
-  const field = new Float32Array(4);
+  const [field, off] = [new Float32Array(4), new Float32Array(5)];
+  let glass: PaneLight | null = null; // what the gate's window is lit by
   let landed = false; // the picture of the land beyond is here
   let seen = 0; // how far it has come in (0..1)
 
-  let sheets: { points: Sheet; hull: Sheet; light: Sheet; small: Sheet; smaller: Sheet } | null = null;
+  let sheets: { points: Sheet; hull: Sheet; light: Sheet; window: Sheet; small: Sheet; smaller: Sheet } | null = null;
   let [w, h] = [0, 0];
 
   function sheet(width: number, height: number): Sheet {
@@ -201,9 +205,11 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
         }
       }
       const [sw, sh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
-      sheets = { points: sheet(w, h), hull: sheet(w, h), light: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh) };
+      sheets = { points: sheet(w, h), hull: sheet(w, h), light: sheet(w, h), window: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh) };
     },
-    gate(o) {
+    gate(o, lit) {
+      glass = lit;
+      (pane ??= ask(gl, QUAD, PANE)).now(); // (waited for, here: the window must be there by the time the world's own goes)
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, edge);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -211,8 +217,12 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       const both = new Uint8Array(along.length * 2);
       for (let i = 0; i < along.length; i++) [both[i * 2], both[i * 2 + 1]] = [o.data[i]!, along[i]!];
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, o.cols, o.rows, 0, gl.RG, gl.UNSIGNED_BYTE, both);
+      const all = offEdge(o.corners);
+      gl.bindTexture(gl.TEXTURE_2D, about);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, all.cells, all.cells, 0, gl.RED, gl.UNSIGNED_BYTE, all.data);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       field.set([o.x0, o.y0, 1 / o.w, 1 / o.h]);
+      off.set([all.x0, all.y0, 1 / all.w, 1 / all.h, all.reach]);
     },
     land(picture) {
       [landed, seen] = [!!picture, 0];
@@ -224,7 +234,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     },
     draw(m) {
       if (!sheets || gl.isContextLost()) return;
-      const { points, hull, light, small, smaller } = sheets;
+      const { points, hull, light, window, small, smaller } = sheets;
       gl.clearColor(0, 0, 0, 0);
       // the thing's skin: what it hides, and its own thin light
       const [skinned, bodied] = [skin?.ready() ?? null, body?.ready() ?? null];
@@ -288,6 +298,25 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.uniform1f(at.calm, m.calm ? 0 : 1);
       gl.uniform2f(at.thread, ...m.thread);
       fill();
+      // the gate's window, as it is in the world, and the light it throws into the water
+      const door = pane && glass ? m.door : null;
+      if (door) {
+        into(window);
+        at = use(pane!.now(), m);
+        read(0, edge, at.tOutline);
+        read(1, land, at.tView);
+        read(2, about, at.tOff);
+        gl.uniform4fv(at.uOutline, field);
+        gl.uniform4fv(at.off_, off, 0, 4);
+        gl.uniform1f(at.reach, off[4]!);
+        const { time, turn, wake, flare, touch, body: who } = door.pane;
+        seen = landed ? Math.max(door.pane.seen, Math.min(1, seen + 0.12)) : 0; // (it is there as far as it is in the world)
+        for (const [name, v] of Object.entries({ uTime: time, uTurn: turn, uWake: wake, uFlare: flare, uTouch: touch, uBurst: 0, uSeen: seen, front: door.front, skin_: door.skin, past: door.past, ember: door.ember })) gl.uniform1f(at[name] ?? null, v);
+        for (const [name, v] of Object.entries({ uSky: glass!.sky, uLamp: glass!.lamp, uMist: glass!.mist, uEdge: glass!.edge, uBody: who, stands: door.at })) gl.uniform3f(at[name] ?? null, ...v);
+        gl.uniform4f(at.rim, ...door.rim);
+        gl.uniformMatrix3fv(at.rays, false, door.rays);
+        fill();
+      }
       into(null);
       at = use(last.now(), m);
       read(0, light, at.light);
@@ -295,20 +324,12 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.uniform1f(at.dusk, m.dusk);
       gl.uniform4f(at.flame, ...m.flame);
       gl.uniform3f(at.glow, ...m.glow);
-      gl.uniform4f(at.door, ...m.door);
+      gl.uniform2f(at.door, door?.shown ?? 0, door?.lights ?? 0);
       gl.uniform4f(at.tint, ...m.tint);
-      if (m.door[3] > 0) {
-        read(1, edge, at.edge);
-        read(2, land, at.land);
-        gl.uniform4fv(at.field, field);
-        seen = landed ? Math.min(1, seen + 0.12) : 0;
-        gl.uniform1f(at.landed, seen);
-        gl.uniform1f(at.flare, m.flare);
-        gl.uniform1f(at.wide, m.wide);
-        gl.uniform4f(at.rim, ...m.rim);
-      }
+      read(1, window, at.pane);
       fill();
       if (!body) [skin, body, steps] = [ask(gl, SKIN, SKIN_LIGHT), ask(gl, BODY, POINT), ask(gl, QUAD, STEPS)];
+      pane ??= ask(gl, QUAD, PANE);
     },
     end: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };

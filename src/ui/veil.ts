@@ -8,6 +8,7 @@
  */
 
 import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_IN, TURNS_BACK, underRoof, type PassageLook, type WayId } from '../data/passage';
+import type { Pane } from '../render/deep/gate';
 import type { Stand } from '../render/passage';
 import type { GateSeen, Sight, Spot } from '../render/sight';
 import { theDeep, type Deep } from './deep';
@@ -23,8 +24,6 @@ export interface How {
   /** The gate that is walked into (its id), and the light of the realm beyond it. */
   readonly gate?: string;
   readonly light?: Light;
-  /** Seconds that the walk into it takes: the light in it swells as long. */
-  readonly walk?: number;
 }
 
 export interface Veil {
@@ -65,6 +64,8 @@ const PATIENCE = 1200;
 /** Where the sky opens: a share of the picture from its bottom left, and how far it may lie from there. */
 const EYE = [0.5, 0.74] as const;
 const STRAYS = [0.13, 0.04] as const;
+/** A gate's window that has not been drawn yet. */
+const ASLEEP: Pane = { time: 0, turn: 0, wake: 0, flare: 0, touch: 0, seen: 0, body: [0, 1, 0] };
 /** Nothing of the world stands. */
 const NOTHING: Stand = { look: CLOSES.travel, go: 1, at: 99, long: 1, heart: { x: 0, y: 0, z: 0 }, eye: EYE, seed: 1 };
 
@@ -115,26 +116,26 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     heart = gate?.heart ?? sight?.flame() ?? NOTHING.heart;
     seed = 1 + Math.floor(Math.random() * 1e6);
     eye = [EYE[0] + (Math.random() * 2 - 1) * STRAYS[0], EYE[1] + (Math.random() * 2 - 1) * STRAYS[1]];
-    const [p, mouth] = [sight?.seen(heart) ?? { x: 0.5, y: 0.6 }, gate?.mouth()];
+    const p = sight?.seen(heart) ?? { x: 0.5, y: 0.6 };
     deep().begin({
       way: w === 'gate' && !gate ? 'travel' : w,
       eye: [eye[0] - 0.5, eye[1] - 0.5],
       flame: [p.x, p.y],
-      gate: gate ? { corners: gate.opening.corners, metre: mouth?.metre ?? 0.05, wide: mouth?.wide ?? 1, walk: by.walk ?? long } : undefined,
+      gate: gate ? { corners: gate.opening.corners, eye: gate.eye(), pane: gate.pane() ?? ASLEEP } : undefined,
       light: by.light,
       stress: sight?.stress() ?? 0,
     });
-    if (gate) deep().gate(gate.opening, gate.land);
+    if (gate) deep().gate(gate.opening, gate.lit, gate.land);
     fill = 0;
     go('closing');
   }
 
   /** What stands `t` seconds into the coming apart. */
   const apart = (t: number): Stand => {
-    const mouth = gate?.mouth(); // (it is walked into: where it is seen changes from frame to frame, and the water has it where the world does)
-    if (mouth) {
-      eye = [mouth.at[0], 1 - mouth.at[1]];
-      deep().mouth(mouth.at, mouth.metre, mouth.wide);
+    if (gate) { // (it is walked into: how it is seen changes from frame to frame, and the water has it as the world does)
+      const middle = sight?.seen(heart);
+      if (middle) eye = [middle.x, 1 - middle.y];
+      deep().mouth(gate.eye(), gate.pane());
     }
     return { look, go: 1, at: t, long, heart, eye, light: how.light, pane: gate?.faces, who: way() === 'death' ? null : sight?.who(), seed, calm: reducedMotion() }; // (who has fallen goes as the ground does they lie on)
   };
@@ -175,6 +176,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       const p = sight?.seen(heart);
       deep().lift([p?.x ?? 0.5, p?.y ?? 0.6]);
     } else at += dt * (next ? HURRY : 1);
+    if (gate) deep().mouth(gate.beyond()); // (we go through it, and come to rest where the world is seen from: that may be walking on already)
     const t = at - OPENS_AFTER[way()];
     if (t <= 0) return show(NOTHING);
     if (t < OPENS_IN + look.heat) return show({ look, go: -1, at: t, long: OPENS_IN, heart, eye, light: how.light, who: sight?.who(), seed, calm: reducedMotion() });
@@ -215,7 +217,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       next = null;
       state = 'shut';
       show(NOTHING);
-      how = { way: 'title' };
+      [how, gate] = [{ way: 'title' }, null];
       if (!deep().awake) {
         deep().begin({ way: 'title', eye: [0, 0], flame: [0.5, 0.5], stress: 0 }, true);
         deep().shut();

@@ -6,6 +6,7 @@
  */
 
 import { type Begun, createBetween } from './between';
+import type { Eye, Pane, PaneLight } from './gate';
 import { createClock, type Four, type Two } from './moment';
 import { createPicture, type Opening } from './picture';
 import type { Swim } from './seventy';
@@ -18,8 +19,8 @@ export type Told =
   | { readonly lean: Two; readonly chosen: boolean } // where the chosen line is; whether it was chosen just now
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
-  | { readonly gate: Opening } // the opening of the gate that is walked into
-  | { readonly mouth: Two; readonly metre: number; readonly wide: number } // where that gate is seen by now (its middle), how large a metre of it (the picture's pixels), and how wide against its own width
+  | { readonly gate: Opening; readonly lit: PaneLight } // the opening of the gate that is walked into, and what its window is lit by
+  | { readonly mouth: Eye; readonly pane: Pane | null } // the eye that gate is seen by now, and how its window is; and where the other place is seen from, once that comes (between.ts)
   | { readonly land: ImageBitmap | null } // the picture of the land beyond it, once it is there
   | { readonly stir: true } // the last of it is going
   | { readonly shut: true } // nothing of it stands any more
@@ -143,9 +144,9 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
     } else if ('begin' in m) {
       [on, resting, last] = [m.journey, false, performance.now()];
       journey.begin(m.begin);
-    } else if ('gate' in m) picture.gate(m.gate);
+    } else if ('gate' in m) picture.gate(m.gate, m.lit);
     else if ('land' in m) picture.land(m.land);
-    else if ('mouth' in m) journey.mouth(m.mouth, m.metre, m.wide);
+    else if ('mouth' in m) journey.mouth(m.mouth, m.pane);
     else if ('stir' in m) journey.stir();
     else if ('shut' in m) journey.shut();
     else if ('lift' in m) journey.lift(m.lift);
