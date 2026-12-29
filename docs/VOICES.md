@@ -1,10 +1,10 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 470 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 66 minutes, 66.6 MB. 163 are
+`public/voice`: 783 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 94 minutes, 93.1 MB. 163 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
 `npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
-demo only; 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
+demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
 this: no horror spoke before): a line as it arrives and a last as it falls; 14 are the narrator's (`narrator:intro`: the opening's five cards, and the nine lines
 he speaks over the three endings, round 55). The Dunwich Horror (unseen)
 says only a last, shown as a notice. The Voice in the Tomb has no phase script: its arrival line is a
@@ -23,7 +23,8 @@ role requires authored lines, a cast entry and recordings; a narrative caption i
 any NPC's voice. They appear in a separate “A rumour” reading card after a completed conversation,
 outside its numbered, voiced lines. Aborting a conversation leaves its note unread for next time;
 showing the note marks it read, and dismissing it opens a merchant's wares where applicable.
-All 400 authored lines of the people have recordings, the demo's three too, required by `voiceCoverage.test.ts`.
+All 400 authored lines of the people at the signs and behind the doors have recordings, the demo's three too, required by `voiceCoverage.test.ts`. Of those who wait at the places, and of what the
+others can be asked since, whoever is not yet recorded stands in `UNHEARD` (`data/asks/unheard.ts`), which the same test reads and which is empty before the work is handed over.
 
 ## Where it is
 
@@ -34,7 +35,9 @@ All 400 authored lines of the people have recordings, the demo's three too, requ
 | `data/speechLines.ts` | every line said aloud, gathered (`speechLines()`, and the demo's own `demoLines()`); `spokenFor`: how long a caption is held |
 | `render/audio/throughDoor.ts` | what a door does to a voice (`door: true` in the cast) |
 | `tools/voices/doors.json`, `tools/voice_lines.py` | the twenty-one designs, and the tool that asks for a new line of one and cuts a take of several |
-| `tools/voices/people.json` | the designs of the people at the signs whose voices were made anew (Zadok, 28 December 2026): description, seed, preview |
+| `tools/voices/people.json` | the designs of the people who wait at the places (below), and of those at the signs whose voices were made anew (Zadok): description, seed, preview, how a name is spelled in the request |
+| `data/placePeople/` | the lines of those who wait at the places, as they are performed (what they are asked, and what they answer, too) |
+| `data/asks/unheard.ts` | who still waits for a recording: empty before the work is handed over |
 | `data/speechCast.ts` | who speaks in which voice, and how the game plays it |
 | `render/audio/speech.ts` | the player: `public/voice/index.json` once, a recording fetched and decoded when its line is first said (a talk's next five are fetched ahead, a horror's two on first sight or engagement), ten decoded ones kept, one voice at a time (the next cuts off the last in 0.14 s), the cast's playback rate (lowers and slows a great voice) and echo |
 | `render/audio/engine.ts`, `gameAudio.ts` | the speech bus (before the limiter, after the sanity shaper and the muffle, so a failing mind does not smear the voices; `AUDIO.speech`, a make-up gain of 1.5); the `Said`, `Silenced` and `Talked` events |
@@ -127,6 +130,19 @@ the game's, applied at playback, so a recast does not need them again.
 | `npc:atal` | Atal (designed, 28 December 2026) | `arRrl1pGekkwsijzkfNN` | through the door |
 | `npc:sculptor` | The Sculptor (designed, 28 December 2026) | `VZdZvlsguZX7Byhp7ye8` | through the door |
 | `npc:ilarnek` | A Priest of Ilarnek (designed, 28 December 2026) | `YSPRbmvmaB8E0uk5BfVJ` | through the door |
+| `npc:clapham_lee` | Major Clapham-Lee (designed, 28 December 2026) | `Ks1MuyywRdC1fG6UF9dL` | — |
+| `npc:alice` | Alice Keezar (designed, 28 December 2026) | `llLDq5bK0R4QskhB68Ml` | — |
+| `npc:iwanicki` | Father Iwanicki (designed, 28 December 2026) | `s6HtTmSmC0ZMloGVx3sz` | — |
+| `npc:ward` | Charles Dexter Ward (designed, 28 December 2026) | `7Pgv79cSMorp14Qkxmr6` | — |
+| `npc:eliza` | Eliza Tillinghast (designed, 28 December 2026) | `QmljYgv5ZsndVlNaO393` | — |
+| `npc:weeden` | Ezra Weeden (designed, 28 December 2026) | `RsK5AQjhdvZ2XjmODhPz` | — |
+| `npc:barnabas` | Barnabas Marsh (designed, 28 December 2026) | `a0Wj9URvpxLGYPyM4Krk` | — |
+| `npc:mrs_marsh` | Emmeline Marsh (designed, 28 December 2026) | `tI31K2efl8n9mLaex3fi` | — |
+| `npc:pth_thya` | Pth'thya-l'yi (designed, 28 December 2026) | `T95pCGfmdcKwaHPKSSkt` | — |
+| `npc:lavinia` | Lavinia Whateley (designed, 28 December 2026) | `N1ZngOBoEykM1d5HyRpQ` | — |
+| `npc:old_whateley` | Old Wizard Whateley (designed, 28 December 2026) | `DfBiXNceLO2fWPUEqBXX` | — |
+| `npc:noyes` | Mr. Noyes (designed, 28 December 2026) | `BuTo7qFwXSraF3DJPz1T` | — |
+| `npc:jan_martense` | Jan Martense (designed, 28 December 2026) | `U3HeDhhWc0n8I7pLWsTb` | — |
 | `boss:wilbur_whateley` | Harry - Fierce Warrior (premade) | `SOYHLrjzK2X1ezoPC6cr` | rate: 0.96 |
 | `boss:dunwich_horror` | Harry - Fierce Warrior (premade) | `SOYHLrjzK2X1ezoPC6cr` | rate: 0.72, echo: 0.5 |
 | `boss:keziah_mason` | Keziah Mason (designed) | `BbF0R6lcyCsZVwnjHzwi` | — |
@@ -216,6 +232,48 @@ every word stays clear. The files themselves are clean and dry.
 **The demo** has nine of them, and three lines of its own (Manton's two that would name Carter, and Elwood's last): `DEMO_OWN` in
 `data/speechShutIns.ts`, recorded beside the full game's.
 
+## The people who wait at the places
+
+Those who stand at the points of interest (docs/THOSE_WHO_WAIT.md, `data/placePeople/`; 28 December 2026) speak in the same way, by the same word of the author's: each in
+a voice designed for them from what the tale says of them, and for nobody else. Their lines stand as they are performed in their own files; what is only seen, or muttered as
+one comes near, is not recorded. `tools/voices/people.json` holds each design, with Zadok's.
+
+| who | a voice of | seed | preview |
+|---|---|---|---|
+| Major Clapham-Lee | an English army surgeon of fifty-five: a light dry baritone, clipped, courteous, amused at himself | 1922 | 3 |
+| Alice Keezar | a professor's former wife of fifty-five from a Massachusetts mill town: a small, exact alto, tart, tenderness kept well down | 1935 | 1 |
+| Father Iwanicki | a Polish priest of fifty: warm, low, a little rough, looking for the right word | 1932 | 3 |
+| Charles Dexter Ward | a shy young man of twenty-six from an old Providence house: a light tenor, a little short of air, quick and warm when something delights him | 1928 | 1 |
+| Eliza Tillinghast | a gentlewoman of twenty-seven out of 1772: a low, level alto, every consonant finished, the humour held well back | 1772 | 3 |
+| Ezra Weeden | a seaman of eighty-four, born in 1740: a low, dry, weathered baritone, clipped as a ship's log | 1770 | 2 |
+| Barnabas Marsh | an old gentleman of seventy-six, the head of a counting-house: a light, cultivated baritone, vain, amused and kind, a little water low in the throat | 1852 | 2 |
+| Emmeline Marsh | his wife, of seventy-two, from Ipswich: light, dry and clear, brisk, a tenderness she would rather one did not notice | 1877 | 3 |
+| Pth'thya-l'yi | a great lady of the sea, eighty thousand years old, with a Yankee sea-captain's English: a deep, dark contralto, grand, amused, never in a hurry | 1846 | 2 |
+| Lavinia Whateley | a woman of fifty from the hills behind Dunwich: high, light and soft, eager, and shy of having said too much | 1928 | 1 |
+| Old Wizard Whateley | her father, of eighty: dry, high and cracked, a wheeze under it, sly and very much amused by himself | 1924 | 3 |
+| Mr. Noyes | a Boston gentleman of forty-two: a warm baritone with beautiful diction, the pleasantest person one has met in weeks | 1930 | 2 |
+| Jan Martense | a Dutch farmer's son of twenty-eight, home from the war in 1762: a light, level baritone, stiff, courteous, on guard | 1762 | 2 |
+
+They are recorded as the people behind the lit doors are: through the design call itself (`eleven_ttv_v4`), four to ten lines of one person to a take, an empty line between two,
+the take cut at the quiet. The text a voice is designed on is the person's own first lines, so the preview that is chosen is already a take of theirs. **To give one of them a
+new line:** `python3 -I tools/voice_lines.py ask <person> "<performed line>"`, as above. A line that comes out much softer or louder than its person's others is set right by a gain
+written into the mp3's own frames (steps of 1.5 dB), so that nothing is coded twice.
+
+- **Major Clapham-Lee** speaks out of a closed leather case. His recordings are dry; the case is a sound of the game's, still to be built.
+- **Father Iwanicki** needs what the Count and Father Merluzzo needed: a first sentence of his description in Polish, `[strong Polish accent]` before every line, and the spelling
+  (*de*, *dat*, *dey*, *vent*, *vould*, *vindow*; *Ivanitski*, *Joe Mazurevich*), in about one word of five, so that he is understood at the first hearing. *What*, *were*, *words*, *wall* and
+  *with a* are left as they stand: as *vat*, *vere*, *vords*, *vall* and *vit a* a recogniser heard other words in them (*that*, *divorce*, *Duval*), and six of his lines were made again for it. A thicker tag and doubled r's bring no more of the accent.
+- **Charles Dexter Ward** says *Jenckes* Street as "Jenks", and *Pawtuxet* is given in IPA, as for the others who say it. "You did come. What's lit?" is his first take, the brightest thing he says:
+  in two calmer ones a recogniser of sounds heard "What's led?" and "What's laid?".
+- **Eliza Tillinghast** speaks English as it was before there was an America: of her three previews one was a modern American, and was left. Years are written out in the request
+  (*seventeen sixty-three*). Ward and Weeden are Americans, and had to stay so. **Ezra Weeden** was chosen for being nobody else: his other two previews were too near to Ammi Pierce and Zadok.
+- **Barnabas Marsh** says no *m*, no *b* and no *p*, for his lips no longer meet: his lines are written so, and a new one must be. Nothing in his description says it, or the voice would lisp.
+- **Pth'thya-l'yi** says her name as "Pith-thee-ya lee". Her voice is strange by its depth alone: every word is finished, and nothing in it growls.
+- **Old Whateley** is asked for with *aout* as `/ˈæʊt/`: as it is spelled he said "about". *Drat ye* is `/ˈdræt ˈjiː/`, *arter* `/ˈɑːftə/`, *Whateley* "Whaitly", *Yog-Sothoth* in IPA. **Lavinia's** *yourn*
+  is `/jɔːɹn/`: as it is spelled it was heard as "urine". Her other spellings stand as they are written.
+- **Jan Martense** says his own name as a Dutchman does, "Yahn Mar-ten-seh", with a rolled r; Arthur Munroe, who is none, says "Mar-tens". Both are left so.
+- **Whoever comes to a place next is done in the same way**, and gets a row in the table above, an entry in `people.json`, one in the cast, and leaves `UNHEARD` (`data/asks/unheard.ts`).
+
 ## Making the recordings, and making them again
 
 1. `VOICES_TODO=todo.json npx vitest run tests/voiceCoverage.test.ts` writes every line that has no recording:
@@ -239,6 +297,29 @@ A designed voice is made with `creative_design_voice` (a description and a line 
 refused one description once (Brown Jenkin's, which said a man trapped in a rat; it passed said plainly as a creature).
 
 ## What was checked, and what was not
+
+**29 December 2026 (the other seven who wait at the places: Barnabas Marsh 27, his wife 19, Pth'thya-l'yi 23, Lavinia 31, Old Whateley 27, Noyes 22, Jan Martense 25): 174 recordings, 15 minutes, 14.2 MB,** in 25
+takes, one design each, chosen and read back as the first six were (next paragraph). Every word is there. What the recogniser wrote otherwise is the hill people's spelling ("sit down" for *set daown*), names and numbers.
+**Fifteen lines were asked for again.** Three of Lavinia's: one word heard as another, and two so hushed that they were hardly like her. Eight of her father's: *aout* had come out as "about" in three, *arter*, *twicet*
+and *drat ye* were not clear, and "Milk." was high for him; two of those eight (*twicet*, "Milk.") stay as they were first said, being better so. His take was also cut again by hand between two lines, where the recogniser had missed "How'd he make aout?". Of four short lines of Jan
+Martense's made again two were kept. A recogniser of sounds that knows no words went through all twenty-seven of Barnabas Marsh's lines for an *m*, a *b* or a *p*, and heard none. By the speaker network a line is like its own
+person's others by 0.74 to 0.80 on the average; the least alike are words of a second or less, or hushed: Old Whateley's "Milk." (0.27), Noyes's "Not now." (0.38, the one time he is sharp), Jan Martense's "That is so." (0.45). The nearest
+other person is like them by 0.23 (Pth'thya-l'yi) to 0.49 (Old Whateley, to Ammi Pierce: two old farmers of one country). By the judge of accents Noyes stands above 95 in a hundred true Americans, Barnabas Marsh above 72, his wife 57, Old
+Whateley 56, and Jan Martense 29, who has something of Dutch, Pth'thya-l'yi 29, who is no American, and Lavinia 22, who was chosen for being the lightest and cleanest of her three and not for it. Twelve lines
+that stood too soft were brought up. One take of Pth'thya-l'yi's (nine lines) had a rumble between 30 and 50 Hz under it: it was taken out under 60 Hz, well below her voice, before the take was cut. **Nobody has listened to them:** whether Barnabas's water is charming or a cold, whether Pth'thya-l'yi is grand, whether Lavinia is fifty and not a girl, and whether her father is funny, is the author's to say.
+
+**28 December 2026 (the first six who wait at the places: Clapham-Lee 22, Alice 26, Iwanicki 24, Ward 30, Eliza 29, Weeden 8): 139 recordings, 13 minutes, 12.6 MB,** in 25 takes. Each voice was
+kept from three previews of one design, by what can be measured: a judge of accents, pitch and roughness, the words read back, and how unlike it is to everybody who speaks already. Each line was
+then read back by faster-whisper (`small.en`), alone and within its take; what it wrote otherwise is names it cannot know (*Curwen* as "Kerwin"), numbers, and Iwanicki's accent. **Read back so, nine lines were made
+again and are right now:** two of Clapham-Lee's had lost or changed a word ("Nodding." was never said), one word of his was not clear, and six of Iwanicki's were spelled so far that another word was heard. Three of Ward's
+were tried again for being shrill or drowsy; two of them stay as they were first said, for the new takes were less clear. Nine of Iwanicki's were tried again for
+more of an accent, with a thicker tag and doubled r's: the judge heard no more of it than before (five were kept, for being more like his others). The accent is plain to it in ten of his twenty-four lines; in
+the others it hears about as much of it as in Joe Mazurewicz's, and less than in most true speakers. The tool cut two takes before a line's last word instead of after it ("Here.", "Green."): they were cut
+again, and its rule was mended. By a speaker network a line is like its own person's others by 0.75 (Clapham-Lee) to 0.87 (Weeden) on the average; the least alike are short ones: Ward's "You did come. What's lit?"
+(0.48, the most excited thing he says), one of Clapham-Lee's (0.51). The nearest other person is like them by 0.18 (Eliza) to 0.41, where two different people come to 0.15 to 0.4; **Iwanicki alone stands nearer to
+somebody, by 0.63 to Joe Mazurewicz:** two Poles of an age, in one accent and out of one parish, who a listener may take for brothers. Every take was levelled to -21 LUFS; ten lines that
+stood more than 4 dB from their person's middle were brought to within it. **Nobody has listened to them:** whether a voice is right for its person, whether Ward's delight is charming or shrill, whether Iwanicki is a priest
+and not a joke, whether Weeden sounds eighty-four, is the author's to say, and any of them can be cast again.
 
 **28 December 2026 (the people behind the lit doors, and new lines for five others): 274 recordings, 39 minutes, 37 MB.** 240 were made by the twenty-one
 designs (above), 82 takes in all, and 34 in the cast voices of Gilman (4), Wilmarth (8), Willett (11), Dyer (5) and Nathaniel (6), eight takes in all, one try each.
