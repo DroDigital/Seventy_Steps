@@ -8,7 +8,8 @@
  */
 
 import type { HouseStyle } from '../data/townTypes';
-import { houseHalf } from './houseAddons';
+import { houseAddons, houseHalf } from './houseAddons';
+import { planFront, windowColumns, type Front } from './houseFront';
 import type { Prop } from './props';
 
 export const SHUT_FRONT = {
@@ -20,26 +21,35 @@ export const SHUT_FRONT = {
 /** How far in from the front wall's face the wood of such a door is, in metres, by how the house is built (render/houseDetail.ts sets the leaf there: tests/shutIns.test.ts holds the two together). */
 export const LEAF_IN: Readonly<Record<HouseStyle, number>> = { brick: 0.15, stone: 0.15, clapboard: 0.06, hovel: 0.015 };
 
-/** The middles, along the front, of a ground-floor row on a wall `wx` half wide: every 2.3 m, none before the door. */
-const row = (wx: number): number[] => {
-  const out: number[] = [];
-  for (let x = -wx + 1.3; x <= wx - 1.2; x += 2.3) if (Math.abs(x) >= 1.1) out.push(x);
-  return out;
-};
+/** Columns this near the middle stand over the door. */
+const OVER_DOOR = 1.1;
 
-/** Where a window of the front's row that would stand at `x` stands on such a house: no nearer the door than leaves room for the lantern. */
-export const rowX = (x: number): number => Math.sign(x) * Math.max(Math.abs(x), SHUT_FRONT.near);
+/** Where a window of the front that would stand at `x` stands on such a house: no nearer the door than leaves room for the lantern. */
+const rowX = (x: number): number => (Math.abs(x) < OVER_DOOR ? x : Math.sign(x) * Math.max(Math.abs(x), SHUT_FRONT.near));
+
+/** The columns of such a house's front (2026-12-28: laid out about its door as every front is, houseFront.ts). Its ground-floor row has no shutters, and stands under a porch's roof where there is no room beside it. */
+function rowsOf(p: Prop): Front {
+  const plan = { masonry: p.style === 'brick' || p.style === 'stone', porch: houseAddons(p).porch, bay: null, shutters: false };
+  const wx = houseHalf(p)[0];
+  const front = planFront(wx, plan);
+  const { low, high } = front.low.length ? front : planFront(wx, { ...plan, porch: false });
+  return { low: low.map(rowX), high: high.map(rowX) };
+}
 
 export interface ShutFront {
   window: { x: number; y: number }; // the middle of their window, on the front wall's face
   lamp: { x: number; y: number; z: number }; // the lantern's flame, z from the front wall's face
   side: -1 | 1; // the side of the door their window is on; the lantern hangs on the other
+  rows: Front; // the middles of all the front's windows
 }
 
 /** The front of a shut-in's house, or null where it has no window to be seen at. */
-export function shutFront(p: Pick<Prop, 'w' | 'd' | 'style'>): ShutFront | null {
-  const near = row(houseHalf(p)[0]).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+export function shutFront(p: Prop): ShutFront | null {
+  const rows = rowsOf(p);
+  const nearest = (xs: readonly number[]): number | undefined => [...xs].sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+  const kept = nearest(windowColumns(houseHalf(p)[0]).filter((x) => Math.abs(x) >= OVER_DOOR)) ?? -1; // (an even front has one as near on either hand: theirs is on the side it was first given, by data/shutIns.ts)
+  const near = nearest(rows.low.filter((x) => x * kept > 0)) ?? nearest(rows.low);
   if (near === undefined) return null;
   const side = near < 0 ? -1 : 1;
-  return { window: { x: rowX(near), y: SHUT_FRONT.eye }, lamp: { x: -side * SHUT_FRONT.lamp.x, y: SHUT_FRONT.lamp.y, z: SHUT_FRONT.lamp.z }, side };
+  return { window: { x: near, y: SHUT_FRONT.eye }, lamp: { x: -side * SHUT_FRONT.lamp.x, y: SHUT_FRONT.lamp.y, z: SHUT_FRONT.lamp.z }, side, rows };
 }

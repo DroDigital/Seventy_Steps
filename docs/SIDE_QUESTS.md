@@ -54,7 +54,7 @@ always comes back. The same chalk is on the ground by each thing they send one t
 | --- | --- |
 | `data/shutIns.ts` | Who they are: name, title, realm, the place (`at`, metres from the realm's south-west corner), their quest, the front of their house, and what little of them dims the curtain (`dim`: broad or slight, how bent, a knot of hair or a hat, or `away` for one who keeps from the window) |
 | `world/shutInPlan.ts` | Gives each the house nearest that place, laid last and with no draw from the plan's stream, so the rest of the town stands where it stood. Clears what is strewn in the way to the door and the window (`SHUT_IN.clear`), and takes out any foe's post within 14 m (`SHUT_IN.peace`): nobody is set upon while they talk |
-| `world/shutInHouse.ts` | The front: its lower windows brought down to 1.95 m, where one can stand before them, none nearer the door than 1.7 m, and the lantern on the door's other side |
+| `world/shutInHouse.ts` | The front: its lower windows brought down to 1.95 m, where one can stand before them, laid out about the door as every front is (`world/houseFront.ts`), none nearer it than 1.7 m, and the lantern on the door's other side |
 | `world/shutInAt.ts` | Where one of them is, for whatever else must know: the door, the step, the window; and the trodden ground before it, on which no grass grows |
 | `world/stoops.ts` | The stone at the door is ground, so whoever knocks stands up on it. Where the land falls away more than 0.33 m before it, a second and lower stone is laid |
 
