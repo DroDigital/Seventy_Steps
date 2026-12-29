@@ -27,7 +27,7 @@ export interface Legs {
 }
 
 /** How high the lowest of each sole is over the ground as the body stands. */
-function standsOf(model: CreatureModel, legs: Rig['legs'], treads: readonly Tread[], clips: readonly ModelClip[]): number[] {
+function lowsOf(model: CreatureModel, legs: Rig['legs'], treads: readonly Tread[], clips: readonly ModelClip[]): number[] {
   const [pose, stand] = [createPose(model.bones.length), createStand(model.bones.length)];
   if (clips.length) sampleClip(clips[0], 0, pose);
   solveStand(model, pose, stand);
@@ -48,13 +48,16 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
   const F: [number, number] = [0, 0];
   const clips4 = new Float32Array(Math.max(1, ...legs.map((l) => l.bones.length + l.below.length)) * 4); // a leg's joints as its clip has them
   const back = new Float32Array(4);
-  const lows = standsOf(model, legs, treads, clips);
+  const lows = lowsOf(model, legs, treads, clips);
   const floors = lows.map((low) => Math.min(0, Math.max(-FEET.sunk * model.height, low))); // what each sole stands on: the ground, or a little in it, where its maker has it so
   const hovers = lows.map((low, i) => (!legs[i].hand && low > 0 && low < FEET.hovers * model.height ? low : 0)); // (and one its maker left a little over the ground is let down on it)
   let drop = 0; // how far the hips are brought down...
   let props = 0; // ...and how far the body is held up over a leg that can fold no further
   const straights = new Float32Array(legs.length); // how near straight each leg was let be...
   const hangs = new Float32Array(legs.length); // ...how far each foot was lifted as it was last laid, for what of it hung lower than it was to be: its toes, its heel...
+  const rooms = new Float32Array(legs.length); // ...how much lower than its course has it each could be carried before that would come too near to the ground...
+  const lowered = new Float32Array(legs.length); // ...how much lower it was...
+  const least = new Float32Array(legs.length); // ...how near is too near...
   const sits = new Float32Array(legs.length); // ...and how far each is let down, where its clip has it hang a little over the ground it bears on
 
   /** How long leg `i` is with its knee straight, how long its pose has it, and how far its foot is where its pose has it (0 to 1): into `L`. */
@@ -171,7 +174,8 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
     const along = (v[0] - stand.p[a]) * ux + (v[2] - stand.p[a + 2]) * uz;
     const { most, over } = ROLL.picks;
     const u = feet.through[i];
-    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(Math.min(u, 1 - u) / over) : 0;
+    const goes = feet.drawn[i] ? feet.clear[i] / (FEET.skims * model.height) : Math.min(u, 1 - u) / over; // (how well it is on its way)
+    const by = along > 0 ? Math.min(most, Math.atan2(lacks, along)) * smooth(goes) : 0;
     if (by < 1e-3) return false;
     rolled(-by, ux, uz, v, 0, turn, 0);
     return true;
@@ -230,6 +234,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
       drop = 0;
       props = 0;
       hangs.fill(0);
+      rooms.fill(0);
       straights.fill(0);
       sits.fill(0);
       for (const r of rolls) r.by = 0;
@@ -258,8 +263,17 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
         }
         const flat = (ankle[0] - p[h]) ** 2 + (ankle[2] - p[h + 2]) ** 2;
         const rests = ankle[1] + (held ? hangs[i] : 0); // (it is to be lifted that much further, for its toes)
-        const folded = shortest(L[0], L[1]) ** 2 - flat;
-        if (folded > (rests - p[h + 1]) ** 2) crowds = Math.max(crowds, rests + Math.sqrt(folded) - p[h + 1]);
+        const folded = shortest(L[0], L[1], leg.bones.length) ** 2 - flat;
+        const lifts = folded > (rests - p[h + 1]) ** 2 ? rests + Math.sqrt(folded) - p[h + 1] : 0;
+        // (one on its way through the air under its own hip is carried lower instead, as far as there is room for its toes: nobody hoists himself up
+        // to lift a foot. 2026-12-29: Rhan-Tegoth hopped by a seventh of his height as he stopped)
+        least[i] = Math.min(feet.clear[i], Math.max(FEET.scuffs * feet.clear[i], FEET.skims * model.height));
+        lowered[i] = hips >= 0 && held && !stands ? Math.min(lifts, Math.max(0, rooms[i])) : 0;
+        if (lowered[i] > 0) {
+          feet.at[i * 3 + 1] -= lowered[i];
+          feet.clear[i] = Math.max(least[i], feet.clear[i] - lowered[i]);
+        }
+        crowds = Math.max(crowds, lifts - lowered[i]);
         const long = may(FEET.straight[0]);
         if (!stands || far <= long || feet.stood[i] > FEET.folds) return; // (for one about to go they are not brought down)
         lacks = Math.max(lacks, Math.min(DROP.most * leg.length, p[h + 1] - ankle[1] - Math.sqrt(Math.max(0, long * long - flat))));
@@ -307,6 +321,7 @@ export function createLegs(model: CreatureModel, rig: Rig, feet: Feet, clips: re
           sinks = lowestMay(clip, i) - lowestOf(model, stand, treads[i]);
         }
         hangs[i] = Math.max(0, sinks);
+        rooms[i] = lowered[i] + feet.clear[i] - least[i] + Math.max(0, -sinks);
         const stands = !!feet.down[i] && !leg.hand && !feet.loose[i] && feet.deep[i] === 0;
         const to = stands ? Math.min(FEET.sits.most * leg.length, Math.max(0, sits[i] - sinks)) : 0;
         sits[i] += (to - sits[i]) * near((to > sits[i] ? FEET.sits.over : FEET.sits.lets) * root, dt);

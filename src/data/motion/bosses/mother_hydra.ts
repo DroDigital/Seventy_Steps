@@ -4,7 +4,7 @@
  */
 
 import { cries, GIANT } from '../motionKinds';
-import { ARM, arms, HEAD, many, odd, run, TRUNK } from '../motionRigs';
+import { ARM, arms, COLLAR, HEAD, many, odd, run, TRUNK } from '../motionRigs';
 import type { Motion } from '../motionTypes';
 
 export const MOTION: Motion = {
@@ -16,23 +16,86 @@ export const MOTION: Motion = {
   shift: { every: [3, 6], over: 1.8, far: 0.022, list: 3, turn: 2.6 },
   waves: [{ bones: /^tl\d_[2-4]$/, deg: 4, every: 2.8, late: 0.18 }],
   swells: [{ bones: /^under$/, much: 0.05, every: 4, late: 0 }],
+  lies: /^mw\d_\d$/, // (when she falls)
+  bends: [{ bones: /^flap\d$/, most: 14 }, { bones: /^mw\d_\d$/, most: 6 }, { bones: /^crest$/, most: 7 }], // (her fins are stiff with their spines: they lift as she drops, and are never blown up over her breast like a parasol; and the necks go where they mean to, or they whip about over her as if in a gale)
   soft: [
     { bones: /^head$/, hz: 2.2, damp: 0.52, share: 0.24, most: 8 },
     { bones: /^hand[LR]$/, hz: 3, damp: 0.42, share: 0.38, most: 15 },
     { bones: /^([fc][123]|th)[LR]$/, hz: 3.8, damp: 0.36, share: 0.42, most: 16 },
   ],
-  hurt: { // the tendril that was cut is snatched off the ground and those beside it shrink; her crest goes up, her arms come out, and the mouths at her back turn on you
-    looks: 0.6, slow: 1.05, give: 1.2,
-    shy: [{ bones: /^tl\d_[234]$/, deg: 12, reach: 0.16 }, { bones: /^mw\d_[1-8]$/, deg: 7, after: 'foe', reach: 1.1 }],
+  adds: {
+    speak: [{ from: 0, to: 48, round: true, does: [ // she speaks as a priestess does, from the waist: every word goes up through her, and out along her arms (as loud as it is said: nothing here is held, or it would twitch from word to word)
+      { bones: TRUNK, turn: [-2.2, 0, 1.2], beats: 1, late: 0.08 }, { bones: HEAD, turn: [2.6, 0, 1.8], beats: 1, late: 0.08 }, { bones: /^crest$/, turn: [5, 0, 0], beats: 1 }, { bones: /^gill[LR]$/, turn: [0, 9, 0], side: 'pair', beats: 1 },
+      { bones: /^armL$/, turn: [-5, 0, 6], side: 'own', beats: 1, from: 0.12, to: 1.12 }, { bones: /^armR$/, turn: [-6, 0, -6], side: 'own', beats: 1, from: 0.27, to: 1.27 },
+      { bones: /^foreL$/, turn: [-7, 0, 0], beats: 1, from: 0.24, to: 1.24 }, { bones: /^foreR$/, turn: [-9, 0, 0], beats: 1, from: 0.39, to: 1.39 },
+    ] }],
+    stagger: [{ from: 0, to: 53, does: [ // struck out of her balance she goes back like a reed, from the hips up, her arms thrown wide after her
+      { bones: TRUNK, turn: [-9, 5, 0], side: 'own', late: 0.06, hold: 0.25 }, { bones: HEAD, turn: [-9, -8, 5], side: 'own', from: 0.1, hold: 0.2 }, { bones: /^jaw$/, turn: [20, 0, 0], hold: 0.45 },
+      { bones: /^armL$/, turn: [-14, 0, 26], side: 'own', from: 0.06, hold: 0.25 }, { bones: /^armR$/, turn: [-24, 0, -20], side: 'own', from: 0.14, hold: 0.22 }, { bones: /^crest$/, turn: [9, 0, 0], hold: 0.4 },
+    ] }],
+    death: [{ from: 58, to: 330, does: [ // and the necks at her back go down with her, one after another
+      { bones: /^mw0_[1-4]$/, turn: [0, 0, -7], side: 'own', to: 0.95, hold: 0.72 }, { bones: /^mw1_[1-4]$/, turn: [0, 0, 7], side: 'own', from: 0.03, to: 0.95, hold: 0.7 },
+      { bones: /^mw2_[1-4]$/, turn: [0, 0, -5], side: 'own', from: 0.05, to: 0.95, hold: 0.7 }, { bones: /^mw3_[1-4]$/, turn: [0, 0, 6], side: 'own', from: 0.02, to: 0.95, hold: 0.72 },
+    ] }],
+  },
+  hurt: { // she stands on eight tendrils as a reed on its roots: whatever is cut, all that is above it bends, and it runs up her to the crest. The mouths at her back turn on you
+    looks: 0.7, dwells: 0.6, slow: 0.68, give: 2.6, pain: 1.8, guard: 0.3, clip: 0.7, draws: 2.8,
+    shy: [{ bones: /^tl\d_[234]$/, deg: 46, reach: 0.15 }, { bones: /^flap\d$/, deg: 22, reach: 0.3 }, { bones: /^mw\d_[1-8]$/, deg: 9, after: 'foe', reach: 1.1 }],
     own: [
-      cries(14, 0.9),
-      { over: 1.1, does: [{ bones: /^crest$/, turn: [-15, 0, 0] }, { bones: /^gill[LR]$/, turn: [0, 16, 0], side: 'pair', beats: 1.5 }] },
-      { at: /^leg$/, over: 1.3, does: [{ bones: /^arm[LR]$/, turn: [-6, 0, 18], side: 'pair', hold: 0.2 }] },
+      cries(18, 1),
+      { not: /^crest$/, over: 1.2, does: [{ bones: /^crest$/, turn: [9, 0, 0], hold: 0.4 }, { bones: /^gill[LR]$/, turn: [0, 20, 0], side: 'pair', beats: 2 }] },
+      { at: /^head$/, not: /^(jaw|crest)$/, over: 1.05, does: [ // struck in the face she is thrown back from it, that hand comes up with its claws before her, and the other arm is flung out
+        { bones: TRUNK, turn: [-10, 0, 0], late: 0.08, hold: 0.4 }, { bones: HEAD, turn: [-7, 14, 7], beats: 1.5, from: 0.3, late: 0.05 }, { bones: /^arm[LR]$/, turn: [-8, 0, 8], from: 0.08, hold: 0.4 },
+        { bones: /^fore[LR]$/, turn: [-6, 0, 0], from: 0.13, hold: 0.36 }, { bones: /^arm[LR]$/, turn: [14, 0, -26], side: 'far', from: 0.12, hold: 0.42 },
+      ] },
+      { at: /^jaw$/, over: 1.2, does: [ // struck in the mouth her head is wrenched aside; then she bends over with her claws at her breast and retches
+        { bones: HEAD, turn: [-9, 22, 14], to: 0.5, hold: 0.45 }, { bones: /^jaw$/, turn: [30, 0, 0], hold: 0.6 }, { bones: TRUNK, turn: [-5, 5, 0], to: 0.4, hold: 0.35 }, { bones: TRUNK, turn: [18, 0, 0], from: 0.3, late: 0.05, hold: 0.38 },
+        { bones: HEAD, turn: [13, 0, 0], beats: 2.5, from: 0.45 }, { bones: ARM, turn: [6, 0, 14], side: 'pair', from: 0.26, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-26, 0, 0], side: 'pair', from: 0.3, hold: 0.42 },
+      ] },
+      { at: /^crest$/, over: 1, does: [ // it is laid flat, and she ducks under what struck it, her claws drawn in
+        { bones: /^crest$/, turn: [-36, 0, 0], hold: 0.6 }, { bones: HEAD, turn: [15, 0, 9], hold: 0.5 }, { bones: TRUNK, turn: [14, 0, 6], hold: 0.5 }, { bones: /^hips$/, turn: [0, 0, 0], move: [0, -0.03, 0], hold: 0.5 }, { bones: COLLAR, turn: [0, 0, 13], side: 'pair', hold: 0.5 },
+        { bones: ARM, turn: [12, 0, -10], side: 'pair', from: 0.06, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-30, 0, 0], side: 'pair', from: 0.1, hold: 0.42 },
+      ] },
+      { at: /^chest$/, over: 1.15, does: [ // it closes over the place, and then she draws herself up over you with her arms wide
+        { bones: TRUNK, turn: [10, 5, 0], to: 0.44, hold: 0.45 }, { bones: COLLAR, turn: [0, 14, 0], side: 'pair', to: 0.46, hold: 0.4 }, { bones: TRUNK, turn: [-9, 0, 0], from: 0.38, late: 0.08, hold: 0.4 },
+        { bones: ARM, turn: [16, 0, 24], side: 'pair', from: 0.4, hold: 0.36 }, { bones: /^fore[LR]$/, turn: [8, 0, 0], side: 'pair', from: 0.44, hold: 0.34 },
+      ] },
+      { at: /^(hips|skirt)$/, over: 1, does: [ // she folds at the waist over that side, and sinks among her tendrils
+        { bones: /^hips$/, turn: [0, 0, 0], move: [-0.018, -0.04, 0], hold: 0.5 }, { bones: TRUNK, turn: [9, 5, 9], hold: 0.5, late: 0.05 }, { bones: /^arm[LR]$/, turn: [8, 0, 10], hold: 0.45, from: 0.06 },
+        { bones: /^arm[LR]$/, turn: [-12, 0, -30], side: 'far', from: 0.1, hold: 0.42 },
+      ] },
+      { at: /^arm[LR]$/, over: 1, does: [ // that shoulder is whipped round behind her, and the other hand comes over with its claws
+        { bones: TRUNK, turn: [0, 9, 4], hold: 0.45, late: 0.05 }, { bones: COLLAR, turn: [0, 14, 10], hold: 0.45 }, { bones: /^arm[LR]$/, turn: [24, 0, 12], from: 0.08, hold: 0.42 },
+        { bones: /^arm[LR]$/, turn: [-34, 0, -6], side: 'far', from: 0.14, hold: 0.42 }, { bones: /^fore[LR]$/, turn: [-30, 0, 0], side: 'far', from: 0.2, hold: 0.36 },
+      ] },
+      { at: /^fore[LR]$/, over: 1, does: [ // the forearm is snatched up high beside her head
+        { bones: /^arm[LR]$/, turn: [-20, 0, 34], from: 0.06, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-52, 0, 0], from: 0.1, hold: 0.42 }, { bones: TRUNK, turn: [-3, 0, -9], hold: 0.45, late: 0.05 },
+        { bones: HEAD, turn: [0, 10, 0], from: 0.1, hold: 0.45 },
+      ] },
+      { at: /^hand[LR]$/, over: 1, does: [ // the hand is drawn back behind her and shaken, the claws loose
+        { bones: /^arm[LR]$/, turn: [34, 0, 16], from: 0.06, hold: 0.45 }, { bones: /^fore[LR]$/, turn: [-22, 0, 0], from: 0.1, hold: 0.42 }, { bones: /^hand[LR]$/, turn: [0, 0, 24], beats: 2.5, from: 0.3, to: 0.95 },
+        { bones: TRUNK, turn: [5, 7, 3], hold: 0.45 },
+      ] },
+      { at: /^maw\d$/, over: 1.1, does: [ // she is bent away under it by its weight, and looks round over that shoulder
+        { bones: TRUNK, turn: [4, 12, -14], hold: 0.45, late: 0.06 }, { bones: HEAD, turn: [0, 18, 5], from: 0.08, hold: 0.45 }, { bones: COLLAR, turn: [0, 6, 14], hold: 0.45 }, { bones: /^arm[LR]$/, turn: [-10, 0, 26], from: 0.1, hold: 0.4 },
+      ] },
+      { at: /^stalks$/, over: 1.15, does: [ // she bows over the tendril that was cut, whichever that is, with her claws going down to it, and the far arm flung out
+        { bones: TRUNK, turn: [12, 0, 0], toward: true, hold: 0.45, late: 0.06 }, { bones: /^hips$/, turn: [0, 0, 0], move: [-0.014, -0.026, 0], hold: 0.5 }, { bones: /^arm[LR]$/, turn: [-20, 0, -26], from: 0.08, hold: 0.42 },
+        { bones: /^arm[LR]$/, turn: [6, 0, -16], side: 'far', from: 0.1, hold: 0.42 }, { bones: /^fore[LR]$/, turn: [-20, 0, 0], side: 'far', from: 0.16, hold: 0.38 },
+      ] },
+      { at: /^roots$/, over: 1.1, does: [ // struck where it grows out of her it gives, and she comes down on that side
+        { bones: /^hips$/, turn: [0, 0, 7], move: [0.02, -0.055, 0], hold: 0.5 }, { bones: TRUNK, turn: [4, 0, -10], hold: 0.45, late: 0.06 }, { bones: ARM, turn: [-6, 0, 12], side: 'pair', from: 0.06, hold: 0.42 },
+      ] },
+      { at: /^tails$/, over: 1, does: [ // only its end: she turns on it, hissing, and draws all of them in
+        { bones: TRUNK, turn: [3, 13, 0], hold: 0.45, late: 0.06 }, { bones: HEAD, turn: [6, 8, 0], from: 0.05, hold: 0.45 }, { bones: /^arm[LR]$/, turn: [22, 0, -12], from: 0.06, hold: 0.42 },
+        { bones: /^arm[LR]$/, turn: [-26, 0, 20], side: 'far', from: 0.1, hold: 0.42 }, { bones: /^tl\d_[234]$/, turn: [0, 15, 0], side: 'pair', beats: 1, late: 0.06 },
+      ] },
     ],
   },
-  habits: [ // Her crest goes up and her gills flare; the mouths at her back turn about; her arms come out from her sides and sink again.
-    { every: [3, 6], over: 1.4, does: [{ bones: /^crest$/, turn: [-17, 0, 0], hold: 0.35 }, { bones: /^gill[LR]$/, turn: [0, 17, 0], side: 'pair', beats: 2 }, { bones: HEAD, turn: [-6, 0, 0], hold: 0.35 }] },
+  habits: [ // Her crest goes up and her gills flare; the mouths at her back turn about; her arms come out from her sides and sink again; and she sways on her tendrils as weed does in the sea.
+    { every: [3, 6], over: 1.4, does: [{ bones: /^crest$/, turn: [8, 0, 0], hold: 0.35 }, { bones: /^gill[LR]$/, turn: [0, 17, 0], side: 'pair', beats: 2 }, { bones: HEAD, turn: [-6, 0, 0], hold: 0.35 }, { bones: /^jaw$/, turn: [13, 0, 0], from: 0.15, hold: 0.3 }] },
     { every: [4, 8], over: 2, does: [{ bones: /^mw\d_[1-8]$/, turn: [0, 4, 0], side: 'own', beats: 1.5, late: 0.03 }] },
     { every: [5, 10], over: 2.2, does: [{ bones: TRUNK, turn: [0, 5, 4], beats: 1, late: 0.1 }, { bones: ARM, turn: [0, 0, 10], side: 'pair', hold: 0.3 }, { bones: HEAD, turn: [0, 5, 7], beats: 1, from: 0.12 }] },
+    { every: [6, 11], over: 3, does: [{ bones: TRUNK, turn: [2, 0, 5], beats: 1, late: 0.14 }, { bones: HEAD, turn: [0, 0, -8], beats: 1, from: 0.16 }, { bones: /^fore[LR]$/, turn: [-20, 0, 0], late: 0.1, hold: 0.3 }] },
   ],
 };

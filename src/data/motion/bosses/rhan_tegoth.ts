@@ -6,11 +6,22 @@
 import { BEAST } from '../motionKinds';
 import { legs } from '../motionRigs';
 import { shaped } from '../motionShapes';
-import type { Motion } from '../motionTypes';
+import type { Motion, MotionStroke } from '../motionTypes';
+
+/** What it sucks up goes along its snout to the head, a lump at a time. */
+const swallows = (beats: number): readonly MotionStroke[] =>
+  [4, 3, 2, 1, 0].map((k, i) => ({ bones: new RegExp(`^prob${k}$`), turn: [0, 0, 0], size: [0.2, 0.2, 0], side: 'own', beats, from: 0.05 * i, to: 0.8 + 0.05 * i }));
+
+/** The claw of the struck limb, on its fore (`f`), its middle (`m`) or its hind pair (`h`), opened and shut on nothing. */
+const clacks = (of: string, beats: number): readonly MotionStroke[] => [
+  { bones: new RegExp(`^jawA${of}[LR]$`), turn: [15, 0, 0], beats, from: 0.12 },
+  { bones: new RegExp(`^jawB${of}[LR]$`), turn: [-15, 0, 0], beats, from: 0.12 },
+];
 
 export const MOTION: Motion = {
   ...BEAST,
-  rig: { hips: 'root', trunk: ['breast'], head: 'head', legs: [...legs('clawf*', 'f*0', 'pawf*', 'f*2'), ...legs('clawh*', 'h*0', 'pawh*', 'h*2')], limbs: /^(m[LR]\d|pawm[LR]|prob\d)$/ },
+  rig: { hips: 'root', trunk: ['breast'], head: 'head', legs: [...legs('clawf*', 'f*0', 'pawf*', 'f*2'), ...legs('clawh*', 'h*0', 'pawh*', 'h*2')], hands: legs('pawm*', 'm*0', 'pawm*', 'm*2'), limbs: /^(m[LR]\d|pawm[LR]|prob\d)$/ },
+  belly: { of: /^(root|low|breast|fur[MB])$/, clear: 0.015 }, // the globe of it hangs low among its limbs, and sinks lower as it feeds
   steps: { turn: { hips: 0.25, chest: 0.05, feet: 0.45 }, stride: [0.72, 1.32] },
   carriage: { hips: 5, chest: 4, list: 4, sway: 0.016, bob: 0.014, arms: 0, elbow: 0 },
   breath: { every: 3.2, chest: 1.2, shoulders: 0, belly: 0.6, winded: 1.2 },
@@ -25,13 +36,57 @@ export const MOTION: Motion = {
     { bones: /^head$/, hz: 2, damp: 0.5, share: 0.22, most: 8 },
     { bones: /^prob[1-4]$/, hz: 2.4, damp: 0.32, share: 0.35, most: 14 },
   ],
-  hurt: { // the limb that was struck folds up with its claw shut and the globe of it settles on the others; its snout is drawn in and its gills stand open
-    guard: 0, give: 1.4, pain: 1.35, looks: 0.6, draws: 1.2,
-    dent: { bones: /^(low|breast|fur[BHTM])$/, push: 0.022, girth: 0.08, reach: 0.25, speed: 1.6, hz: 2.2, damp: 0.24, over: true },
+  adds: {
+    arrive: [{ from: 24, to: 196, does: [...swallows(6), { bones: /^gill\d[LR]$/, turn: [0, 12, 0], side: 'pair', beats: 7 }, { bones: /^head$/, turn: [5, 0, 3], beats: 6, side: 'own' }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.035, 0.035, 0.035], beats: 5 }] }], // (it is at its meal, and sees nobody yet)
+    phase: [{ from: 34, to: 102, does: [{ bones: /^root$/, turn: [0, 0, 3], move: [0, -0.012, 0], beats: 3, side: 'own' }, { bones: /^head$/, turn: [6, 0, -6], beats: 3, from: 0.05, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 15, 0], side: 'pair', beats: 3 }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.05, 0.05, 0.05], beats: 3 }] }], // (it is wrung three times, and all of it wrings)
+    rhan_hum: [ // (the breath for it is drawn through every gill, and when it is out it hangs there empty)
+      { from: 2, to: 30, does: [{ bones: /^gill\d[LR]$/, turn: [0, 16, 0], side: 'pair', beats: 2 }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.08, 0.08, 0.08], hold: 0.3 }, { bones: /^head$/, turn: [6, 0, 7], beats: 1.5, side: 'own' }, { bones: /^prob[0-4]$/, turn: [8, 0, 0], hold: 0.3, late: 0.03, side: 'own' }] },
+      { from: 52, to: 86, does: [{ bones: /^gill\d[LR]$/, turn: [0, 16, 0], side: 'pair', beats: 3 }, { bones: /^head$/, turn: [5, 10, 8], beats: 1.5, side: 'own' }, { bones: /^root$/, turn: [0, 0, 3], move: [0.008, -0.02, 0], beats: 1, side: 'own' }] },
+    ],
+    rhan_stomp: [ // (the two paws are not one: the left goes up first and the right follows, the globe rolling under them)
+      { from: 6, to: 46, does: [{ bones: /^breast$/, turn: [0, 5, 7], beats: 1, side: 'own' }, { bones: /^head$/, turn: [0, -6, -9], beats: 1, from: 0.1, side: 'own' }, { bones: /^fL[0-2]$/, turn: [-6, 0, 5], to: 0.7, side: 'own' }, { bones: /^fR[0-2]$/, turn: [6, 0, 5], to: 0.55, side: 'own' }, { bones: /^fR[0-2]$/, turn: [-6, 0, -4], from: 0.45, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 14, 0], side: 'pair', beats: 2 }] },
+      { from: 62, to: 98, does: [{ bones: /^root$/, turn: [2, 0, 4], move: [0.012, -0.016, 0], beats: 1, side: 'own' }, { bones: /^head$/, turn: [0, 8, 8], beats: 1.5, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 14, 0], side: 'pair', beats: 2.5 }] },
+    ],
+    rhan_throne: [ // (squatting there it is not a stone: it is hauled back on its six ropes, all of its coat up, before they let it go)
+      { from: 18, to: 47, does: [{ bones: /^root$/, turn: [-6, 0, 5], move: [0.014, 0.006, -0.032], side: 'own' }, { bones: /^head$/, turn: [-15, 0, -8], from: 0.05, side: 'own' }, { bones: /^prob[1-4]$/, turn: [-8, 0, 0], from: 0.1, late: 0.03, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 17, 0], side: 'pair', beats: 2.5 }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.1, 0.1, 0.1] }] },
+      { from: 103, to: 138, does: [{ bones: /^root$/, turn: [0, 0, 4], move: [0.012, -0.018, 0], beats: 1, side: 'own' }, { bones: /^head$/, turn: [4, 10, 8], beats: 2, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 15, 0], side: 'pair', beats: 2.5 }] },
+    ],
+    rhan_proboscis: [ // (it is drawn in with the head laid over, as a heron's; and what it has had is swallowed, a lump at a time)
+      { from: 3, to: 36, does: [{ bones: /^head$/, turn: [-9, 12, 17], hold: 0.45, side: 'own' }, { bones: /^root$/, turn: [-4, 0, -4], move: [0, 0.008, -0.02], hold: 0.45, side: 'own' }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.45 }, { bones: /^gill\d[LR]$/, turn: [0, 24, 0], side: 'pair', hold: 0.45 }] },
+      { from: 55, to: 90, does: [...swallows(3), { bones: /^head$/, turn: [-7, 0, 5], beats: 1.5, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 11, 0], side: 'pair', beats: 3 }] },
+    ],
+    rhan_feast_3: [
+      { from: 3, to: 32, does: [{ bones: /^head$/, turn: [-9, -12, -17], hold: 0.45, side: 'own' }, { bones: /^root$/, turn: [-4, 0, 4], move: [0, 0.008, -0.02], hold: 0.45, side: 'own' }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.45 }, { bones: /^gill\d[LR]$/, turn: [0, 24, 0], side: 'pair', hold: 0.45 }] },
+      { from: 51, to: 90, does: [...swallows(3), { bones: /^head$/, turn: [-7, 0, -5], beats: 1.5, side: 'own' }, { bones: /^gill\d[LR]$/, turn: [0, 11, 0], side: 'pair', beats: 3 }] },
+    ],
+  },
+  // A bag of water slung between ropes that stay where they stand: a blow sets it swinging between them, and it sinks and rises and is wrung,
+  // but it does not go far, or a paw would have to go under it. A globe has no spine to bend: what is a flank's or a belly's answer in
+  // others is in its head, its gills, its coat and the limbs that are free. It is greedy before all: it guards its meal.
+  hurt: {
+    guard: 0, give: 1.7, pain: 0.25, looks: 0.5, draws: 1.2, clip: 0.25, slow: 0.78,
+    knock: { far: 0.012, hz: 1.4, damp: 0.4, tilt: 3 },
+    dent: { bones: /^(low|breast|fur[BHTM])$/, push: 0.028, girth: 0.09, reach: 0.28, speed: 1.6, hz: 2.2, damp: 0.24, over: true },
     shy: [{ bones: /^prob\d$/, deg: 15, reach: 0.7 }, { bones: /^lock\d[ab]$/, deg: 10, reach: 0.3 }],
+    shrinks: [{ bones: /^prob\d$/, by: 0.4 }],
     own: [
-      { over: 1, does: [{ bones: /^gill\d[LR]$/, turn: [0, 22, 0], side: 'pair', beats: 1.5 }, shaped({ gill: 0.75 }, { hold: 0.35 })] },
-      { at: /^(proboscis|head)$/, over: 1.1, does: [{ bones: /^head$/, turn: [-10, -9, 5], hold: 0.2 }, { bones: /^prob[0-2]$/, turn: [15, 0, 0], hold: 0.35, late: 0.04 }, shaped({ lid0: 0.95, lid1: 0.95, lid2: 0.95 }, { to: 0.65, hold: 0.55 })] },
+      { over: 1, does: [{ bones: /^gill0[LR]$/, turn: [0, 18, 0], side: 'pair', beats: 1.5 }, { bones: /^gill1\w*$/, turn: [0, 9, 0], side: 'pair', beats: 1.5 }, shaped({ gill: 0.38 }, { hold: 0.5 })] },
+      // the globe: it sags on its ropes and is thrown up by them again, the coat of mouths on end, the snout tucked under
+      { at: /^(body|fur)$/, over: 1.25, does: [{ bones: /^root$/, turn: [-4, 0, 0], move: [0, -0.05, -0.008], hold: 0.55, along: true }, { bones: /^root$/, turn: [0, 0, 0], move: [0, 0.016, 0], from: 0.55 }, { bones: /^fur[BHTM]$/, turn: [0, 0, 0], size: [0.07, 0.07, 0.07], hold: 0.5, to: 0.75 }, { bones: /^head$/, turn: [19, 0, 0], hold: 0.55, along: true }, { bones: /^prob[0-4]$/, turn: [12, 0, 0], from: 0.05, hold: 0.55, late: 0.03, along: true }, { bones: /^m[LR][0-2]$/, turn: [-9, 0, 0], side: 'pair', hold: 0.5, late: 0.03 }] },
+      // the meal: what it has it holds: the middle claws hug it in, and all the head goes down over it
+      { at: /^meal$/, over: 1.4, does: [{ bones: /^root$/, turn: [3, 0, 0], move: [0, -0.045, -0.006], hold: 0.62 }, { bones: /^m[LR][12]$/, turn: [-10, 0, 0], hold: 0.65, late: 0.03, side: 'pair' }, { bones: /^head$/, turn: [16, 0, 0], from: 0.08, hold: 0.62 }, { bones: /^prob[0-4]$/, turn: [9, 0, 0], from: 0.12, hold: 0.6, late: 0.03 }] },
+      // the head: it is dragged down and aside with its three eyes shut, and shaken
+      { at: /^head$/, not: /^locks$/, over: 1.2, does: [{ bones: /^head$/, turn: [15, -14, 15], hold: 0.5 }, { bones: /^head$/, turn: [0, 11, 0], from: 0.42, beats: 2.5 }, { bones: /^prob[0-2]$/, turn: [15, 0, 0], hold: 0.5, late: 0.04 }, { bones: /^root$/, turn: [2, 0, 2], move: [-0.008, -0.045, -0.006], hold: 0.55 }, shaped({ lid0: 0.95, lid1: 0.95, lid2: 0.95 }, { to: 0.65, hold: 0.65 })] },
+      // the snout: that is snatched up out of the way, rolled in on itself, the head thrown back over it and the globe hauled up after it
+      { at: /^proboscis$/, over: 1.3, does: [{ bones: /^head$/, turn: [-24, 0, 0], hold: 0.6 }, { bones: /^breast$/, turn: [-3, 0, 0], hold: 0.55, from: 0.04 }, { bones: /^root$/, turn: [-3, 0, 0], move: [0, 0.03, -0.008], hold: 0.6, from: 0.04 }, { bones: /^prob[0-4]$/, turn: [21, 0, 0], hold: 0.6, late: 0.025 }, { bones: /^head$/, turn: [0, 9, 9], from: 0.4, beats: 2 }, shaped({ lid1: 0.8, lid2: 0.8 }, { to: 0.5, hold: 0.62 })] },
+      // its locks: they are snatched in, and the head only laid over after them
+      { at: /^locks$/, over: 0.9, does: [{ bones: /^head$/, turn: [5, -9, 15], hold: 0.4, from: 0.1 }, { bones: /^head$/, turn: [0, 0, -9], beats: 2.5, from: 0.4 }, { bones: /^lock\d[abc]$/, turn: [-16, 0, 0], beats: 2, late: 0.05 }] },
+      // a limb in front: that corner of it goes down, the claw snapping at what is there, and the snout comes across to smell the place
+      { at: /^(limb|forepaw|foreclaw)[LR]$/, over: 1.35, does: [{ bones: /^root$/, turn: [2, 0, -4], move: [0.008, -0.05, 0.004], hold: 0.6 }, { bones: /^breast$/, turn: [2, 0, -4], hold: 0.6 }, { bones: /^f[LR][13]$/, turn: [0, 0, 15], hold: 0.45, to: 0.75, late: 0.03 }, { bones: /^head$/, turn: [8, 24, 0], from: 0.1, hold: 0.62 }, { bones: /^prob[1-4]$/, turn: [0, 9, 0], from: 0.25, beats: 3, late: 0.03 }, ...clacks('f', 2.5)] },
+      // one of the middle pair: it is hauled up to the flank, and all of it draws itself up off the ground after it
+      { at: /^(limb|claw)[LR]2$/, over: 1.2, does: [{ bones: /^root$/, turn: [0, 0, 4], move: [-0.008, 0.026, 0], hold: 0.6 }, { bones: /^m[LR][0-2]$/, turn: [-8, 0, 0], side: 'far', hold: 0.6, late: 0.03 }, { bones: /^head$/, turn: [14, 14, -8], from: 0.08, hold: 0.6 }, ...clacks('m', 3)] },
+      // one behind: it sits down on that haunch, its front heaved up, and the head comes round over the shoulder
+      { at: /^(limb|claw)[LR]3$/, over: 1.4, does: [{ bones: /^root$/, turn: [-4, 0, -3], move: [0.006, -0.045, -0.006], hold: 0.62 }, { bones: /^h[LR][13]$/, turn: [0, 0, 15], hold: 0.45, to: 0.75, late: 0.03 }, { bones: /^breast$/, turn: [-3, 3, 0], from: 0.08, hold: 0.6 }, { bones: /^head$/, turn: [-9, 30, 7], from: 0.1, hold: 0.62 }, { bones: /^prob[1-4]$/, turn: [-9, 0, 0], from: 0.15, hold: 0.55, late: 0.03 }, ...clacks('h', 2.5)] },
     ],
   },
   habits: [ // The snout goes out and smells you; the gills flare; the claws of a spare limb open and shut.

@@ -18,6 +18,8 @@ export interface Limb {
 const GIVES = 0.025; // of its whole length: that much before it is as straight as it may be a limb begins to come short of what is asked of it, little by little: a knee nearly straight turns a long way for a very little, and never locks
 const FOLDED = 0.3; // how short it folds
 const FOLDS = [0.45, 0.92] as const; // and a foot nearer its hip than this is brought down from it: of its length, or of how long its clip has it
+const ROPED = 0.34; // (of the length of a limb that is a rope, and not a thigh and a shin: that many joints fold it shorter)
+const ROPE = 5; // the joints that make it one
 const SEEN = 16; // the frames of a clip a knee's way of bending is read at
 const PLAIN = 0.55; // a knee bent further than this (the sine of it) says itself about what it bends; the nearer straight one is, the more it goes by its own hinge
 const SURE = 3; // over the last third of the way to that, one bent to its side comes to say so
@@ -62,8 +64,8 @@ export function eased(far: number, long: number, was: number, near: number, give
   return from + room * Math.tanh((far - from) / Math.max(1e-6, room));
 }
 
-/** How near its hip the foot of a limb of the length `long` can be, that its clip has `was` long: as short as its clip folds it, it may be (a fist at its shoulder, a god hunkered down over his feet). */
-export const shortest = (long: number, was: number): number => Math.min(FOLDS[0] * long, FOLDS[1] * was);
+/** How near its hip the foot of a limb of the length `long` can be, that its clip has `was` long and that has so many `joints`: as short as its clip folds it, it may be (a fist at its shoulder, a god hunkered down over his feet). */
+export const shortest = (long: number, was: number, joints: number): number => Math.min((joints < ROPE ? FOLDS[0] : ROPED) * long, FOLDS[1] * was);
 
 /** The way each of `limbs` bends, about its upper bone's own axes: the mean of how it does in `clips` (at a knee nearly straight it cannot be read off the pose), and how truly it always does so, 0 to 1 (a knee or a hock; not a limb that curls any way it likes). */
 export function hingesOf(model: CreatureModel, limbs: readonly Limb[], clips: readonly ModelClip[]): Float32Array[] {
@@ -108,7 +110,7 @@ export function reach(model: CreatureModel, pose: Pose, stand: Stand, limb: Limb
   if (upper < 1e-5 || lower < 1e-5) return;
   const whole = upper + lower;
   const was = Math.hypot(ux + lx, uy + ly, uz + lz);
-  const low = Math.max(0, shortest(whole, was) - Math.hypot(x - p[h], y - p[h + 1], z - p[h + 2])); // (one that would come up into its own hip is held under it)
+  const low = Math.max(0, shortest(whole, was, bones.length) - Math.hypot(x - p[h], y - p[h + 1], z - p[h + 2])); // (one that would come up into its own hip is held under it)
   const far = Math.hypot(x - p[h], y - low - p[h + 1], z - p[h + 2]);
   const long = eased(far, whole, was, near, most - GIVES, most);
   const want = Math.max(Math.abs(upper - lower) * 1.02, Math.min(FOLDED * whole, 0.85 * was), long);

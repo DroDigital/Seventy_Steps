@@ -76,6 +76,8 @@ export interface Feet {
   readonly held: Float32Array;
   /** And how high the lowest of it is to be over the ground at the least, metres: nought of one that stands. */
   readonly clear: Float32Array;
+  /** Which are on their way over the ground because a blow has them go there (1). */
+  readonly drawn: Uint8Array;
   /** And how far (0 to 1) it may lie in the ground as its clip has it: that of a body that comes up out of it, or goes down into it. */
   readonly deep: Float32Array;
   /** Which are held by nothing at all (1): those of a body in a leap, thrown off its feet, or about an act of the whole of it. */
@@ -124,6 +126,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
   const [through, left, passed, strain] = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)];
   const held = new Float32Array(n).fill(1);
   const clear = new Float32Array(n);
+  const drawn = new Uint8Array(n);
   const deep = new Float32Array(n);
   const loose = new Uint8Array(n);
   const comes = new Uint8Array(n);
@@ -170,7 +173,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
   };
 
   return {
-    treads, at, q, down, through, left, stood: passed, held, clear, deep, loose, comes, taken: away, tips, landed, strain,
+    treads, at, q, down, through, left, stood: passed, held, clear, drawn, deep, loose, comes, taken: away, tips, landed, strain,
     forget() {
       begun = true;
       thrown = -Infinity;
@@ -385,6 +388,7 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         const [X, Z] = [tx + foot.ex, tz + foot.ez];
         const fast = begun || dt <= 0 ? 0 : Math.hypot(X - wx, Z - wz) / dt; // (over the ground, metres a second)
         const clears = (spec?.clear ?? FEET.clear) * long;
+        drawn[i] = 0;
         if (foot.step) clear[i] = clears * rise(foot.step.at);
         else if (foot.down) clear[i] = 0;
         else if (skim) clear[i] = skim.high[i];
@@ -392,7 +396,8 @@ export function createFeet(model: CreatureModel, rig: Rig, spec: MotionSteps | n
         else { // (a blow that has a foot go along the ground picks it up for that, the higher the faster it goes; a hand little by little, and it is down again when it is to bear)
           const [most, by] = leg.hand ? LEANS.drawn : FEET.drawn;
           clear[i] = Math.min(most * long, by * fast * (leg.hand ? 1 : root)); // (what is slow in a giant is quick for its size)
-          if (leg.hand) {
+          if (!leg.hand) drawn[i] = 1;
+          else {
             const soon = footing.clip ? landsIn(footing.clip.work, n, footing.clip.frame, i) / 60 : Infinity;
             clear[i] = foot.over + (clear[i] * smooth(soon / (LEANS.comes * root)) - foot.over) * near(LEANS.lands * root, dt);
           }

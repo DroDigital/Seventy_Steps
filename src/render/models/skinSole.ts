@@ -275,9 +275,9 @@ export function soled(model: CreatureModel): void {
   const low = lowsOf(model, lod, own);
   const lies: boolean[] = [];
   model.bones.forEach((b, i) => lies.push(!mine[i] && !own[i] && b.parent >= 0 && (mine[b.parent] || lies[b.parent]) && low[i] < rim.lowest + SOLE.low * model.height));
-  const rides = motionOf(model.id)?.rig?.rides; // (these go with the skin about them wherever on it they are: life/ride.ts)
+  const { rig, strewn } = motionOf(model.id) ?? {}; // (what `rides` goes with the skin about it wherever on it that is, life/ride.ts; and what is strewn about it has ground of its own, life/strewn.ts)
   const riders = model.bones.flatMap((b, bone): Rider[] => {
-    if (mine[bone] || rides?.test(b.name) || !mine[b.parent] || Math.hypot(b.at[0] - rim.x, b.at[2] - rim.z) < 0.35 * rim.far[0]) return [];
+    if (mine[bone] || rig?.rides?.test(b.name) || strewn?.test(b.name) || !mine[b.parent] || Math.hypot(b.at[0] - rim.x, b.at[2] - rim.z) < 0.35 * rim.far[0]) return [];
     const much = lies[bone] ? 1 : held(sole, b.at[1] / model.height);
     if (much < SOLE.rides) return [];
     const [lobe, most, next] = shareOf(edges, Math.atan2(b.at[0] - rim.x, b.at[2] - rim.z), much);

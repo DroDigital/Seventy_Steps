@@ -40,9 +40,8 @@ export function loadedOf(id: string): CreatureModel {
   return model;
 }
 
-export function living(id: string, life = true, seed = 0.3): Living {
+export function living(id: string, life = true, seed = 0.3, motion: Motion = motionOf(id)!): Living {
   const model = loadedOf(id);
-  const motion = motionOf(id)!;
   const rig = rigOf(model, motion);
   const player = createModelPlayer(model, life ? createLife(model, motion, model.height, seed) : undefined);
   const n = model.bones.length;

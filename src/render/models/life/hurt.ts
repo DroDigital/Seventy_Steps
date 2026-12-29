@@ -13,7 +13,7 @@ import type { MotionHurt, WoundRegion } from '../../../data/motion/motionTypes';
 import { ANSWER, CATCH, DRIVEN, ENDS, FLINCH, FORCE, HANDS, KNOCK, LAMED, LEVEL, SOFT, THROW, UPRIGHT } from '../../../data/motion/woundTuning';
 import type { CreatureModel, ModelClip } from '../modelFormat';
 import type { Pose } from '../modelPose';
-import { near } from './drift';
+import { near, smooth } from './drift';
 import type { Feet } from './feet';
 import { dent, fleshOf, layFlesh, layShying, shy, shyingOf, type Flesh, type Shying } from './flesh';
 import type { Quarry } from './gaze';
@@ -183,8 +183,8 @@ export function wounded(h: Hurt, m: Hurting, model: CreatureModel, rig: Rig, sta
   if (h.hinges) flingLeaf(h.hinges, model, stand, struck, w.at, w.way, hard, root);
   const knock = spec.knock ?? KNOCK;
   const driven = hard * loose * DRIVEN[of] * flung((2 * Math.PI * knock.hz) / root, knock.damp);
-  h.push[0] += w.way[0] * knock.far * model.height * driven;
-  h.push[1] += w.way[2] * knock.far * model.height * driven;
+  h.push[0] += w.way[0] * farOf(knock) * model.height * driven;
+  h.push[1] += w.way[2] * farOf(knock) * model.height * driven;
   if (knock.spin) { // (by the lever it has about its middle)
     const { middle } = massesOf(model);
     const [lx, ly, lz] = [0, 1, 2].map((c) => (2 * (w.at[c] - middle[c])) / model.height);
@@ -300,10 +300,14 @@ function lamed(h: Hurt, rig: Rig, stand: Stand, w: Wound, limb: number, hard: nu
 }
 
 /** What it does as a wound is taken, that says how much of all this there is. */
+/** How far a blow drives it, of its height: one that nothing drives back (`far: 0`) is still tilted, and let down, by it. */
+const farOf = ({ far }: { far: number }): number => Math.max(far, 1e-3);
+
 export interface Taking {
   dying: boolean;
   blow: boolean; // it is about a blow of its own...
-  spent: boolean; // ...that has struck for the last time
+  spent: boolean; // ...that has struck for the last time...
+  soon: number; // ...or strikes in so many seconds
   reels: boolean;
   living: number; // how much of its life is on at all
   strike: number; // how near a blow of its own is to striking
@@ -315,7 +319,8 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
   const { spec } = m;
   const slow = root * (spec.slow ?? 1);
   const comes = near(ANSWER.over * root, dt);
-  h.eases += ((t.blow ? (t.spent ? ANSWER.after : ANSWER.busy) : t.reels ? ANSWER.reels : 1) - h.eases) * comes;
+  const busy = ANSWER.busy + (ANSWER.early - ANSWER.busy) * smooth((t.soon / root - ANSWER.room[0]) / (ANSWER.room[1] - ANSWER.room[0]));
+  h.eases += ((t.blow ? (t.spent ? ANSWER.after : busy) : t.reels ? ANSWER.reels : 1) - h.eases) * comes;
   h.throws += ((t.blow && !t.spent ? ANSWER.thrown : 1) - h.throws) * comes;
   h.dies = t.dying ? h.dies * Math.exp(-dt / ANSWER.dies) : 1;
   const gives = (1 - t.strike * (1 - ANSWER.strikes)) * (1 - ANSWER.bowed * t.bowed);
@@ -354,7 +359,7 @@ export function stepHurt(h: Hurt, m: Hurting, t: Taking, dt: number, root: numbe
   const knock = spec.knock ?? KNOCK;
   if (h.hinges && swings(h.hinges)) any = true;
   if (h.hinges && (h.hinges.bang[0] || h.hinges.bang[1])) { // (a leaf has banged on its frame)
-    const by = knock.far * height * flung((2 * Math.PI * knock.hz) / root, knock.damp);
+    const by = farOf(knock) * height * flung((2 * Math.PI * knock.hz) / root, knock.damp);
     for (const c of [0, 1] as const) h.push[c] += h.hinges.bang[c] * by;
     h.hinges.bang = [0, 0];
   }
@@ -447,7 +452,7 @@ export function layAnswer(h: Hurt, m: Hurting, model: CreatureModel, p: Posture,
     }
   }
   if (!knock.tilt && !knock.drop) return;
-  const whole = 1 / (knock.far * height);
+  const whole = 1 / (farOf(knock) * height);
   const [u, v] = [x * whole, z * whole];
   const tilt = (knock.tilt ?? 0) * DEG;
   add(p.hips, tilt * v, 0, -tilt * u);

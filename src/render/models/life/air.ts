@@ -18,7 +18,7 @@ import { add, type Posture } from './posture';
 import { pourDown, poursOf } from './pours';
 import { underneath, type Rig } from './rig';
 import { carryBone, putBone, type Stand } from './stand';
-import type { Moment } from './strike';
+import { soonOf, type Moment } from './strike';
 import { createToes, type Toes } from './toes';
 
 const DEG = Math.PI / 180;
@@ -49,12 +49,6 @@ export interface Air {
 const SWELL = 5.87; // seconds the slowest of a wanderer's waves takes to go round (drift.ts)
 const LOWERS = 0.18; // seconds in which it sinks again after it had to be held clear of the ground
 const EASES = 0.3; // of how far it is to be clear, how much before that it begins to be held up
-
-/** Seconds from `frame` until it strikes: nought in the midst of it, Infinity if it does no more. */
-function soonOf(moments: readonly Moment[] | null, frame: number): number {
-  for (const [from, to] of moments ?? []) if (frame <= to) return Math.max(0, from - frame) / 60;
-  return Infinity;
-}
 
 export function createAir(model: CreatureModel, rig: Rig, spec: MotionBorne, skin: SkinToes | undefined, drags: RegExp | undefined, root: number): Air {
   const { hips } = rig;

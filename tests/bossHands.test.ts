@@ -77,12 +77,15 @@ const HANDED = ADVERSARIES.filter((id) => {
   return rig.arms.some((a) => a.swing >= HANDS.free && palmOf(model, a.hand, a.side));
 });
 
+/** Those whose hand comes all the way there; the arm of the others only starts for it, and does something of its own (Dagon's, Hydra's). */
+const whollyOf = (id: string): boolean => (motionOf(id)!.hurt!.guard ?? 1) >= 1;
+
 describe('a hand that goes to a wound', () => {
   it('is what most of those have that are built as men are', () => {
     expect(HANDED.length).toBeGreaterThanOrEqual(12);
   });
 
-  it.each(HANDED)('of %s lies on it with its palm, before the body', (id) => {
+  it.each(HANDED)('of %s lies on it with its palm, before the body, or makes for it', (id) => {
     const l = living(id);
     const { model, rig } = l;
     const { chest } = rig;
@@ -103,14 +106,18 @@ describe('a hand that goes to a wound', () => {
     // the hand that comes nearest to it, when it is nearest
     const [spot, faces, palmAt, palmOut, along] = [0, 1, 2, 3, 4].map(() => new Float32Array(3));
     let best = { far: Infinity, off: 180, bent: 180, arm: rig.arms[0], tick: ticks[0] };
+    let [set, came] = [Infinity, 0]; // how far off it a hand was as it set out, and how much nearer it came
     for (const arm of rig.arms) {
       const palm = palmOf(model, arm.hand, arm.side);
       if (!palm) continue;
+      set = Infinity;
       for (const tick of ticks) {
         holdAt(hold, arm.side, model, rig, tick, NaN, false, spot, faces);
         faceOf(tick, arm.hand, ...palm.middle, palmAt);
         for (let c = 0; c < 3; c++) palmAt[c] += tick.p[arm.hand * 3 + c];
         const far = Math.hypot(palmAt[0] - spot[0], palmAt[1] - spot[1], palmAt[2] - spot[2]) / model.height;
+        if (set === Infinity) set = far;
+        came = Math.max(came, set - far);
         if (far >= best.far) continue;
         faceOf(tick, arm.hand, ...palm.out, palmOut);
         faceOf(tick, arm.hand, ...palm.along, along);
@@ -124,8 +131,12 @@ describe('a hand that goes to a wound', () => {
     const elbow = deep(model, bulk, best.tick, best.tick.p.subarray(e, e + 3));
     // and all the way there: through nothing of the trunk
     const through = Math.max(...ticks.map((t) => deep(model, bulk, t, t.p.subarray(best.arm.hand * 3, best.arm.hand * 3 + 3))));
-    expect(best.far, 'so much of its height off the place').toBeLessThan(0.08);
-    expect(best.off, 'its palm to the flesh, degrees').toBeLessThan(50);
+    if (whollyOf(id)) {
+      expect(best.far, 'so much of its height off the place').toBeLessThan(0.08);
+      expect(best.off, 'its palm to the flesh, degrees').toBeLessThan(50);
+    } else {
+      expect(came, 'so much of its height nearer to the place').toBeGreaterThan(0.03);
+    }
     expect(best.bent, 'its wrist, degrees').toBeLessThan(80);
     expect(elbow, 'its elbow, so deep in its own trunk').toBeLessThan(0.05);
     expect(through, 'and its wrist, at any time').toBeLessThan(0.03);

@@ -38,6 +38,8 @@ export const FEET = {
   sits: { most: 0.1, over: 0.045, lets: 0.07 }, // of the leg: how far one that bears weight is let down where its clip has it hang over the ground at that moment; the seconds that takes, and those in which it is lost again as it is taken up
   held: 0.12, // of the leg: higher than this off the ground as the body stands, a foot stands on nothing: it is a hand that holds something
   clear: 0.03, // of the leg: the least a foot in its swing is lifted off it...
+  scuffs: 0.3, // ...how much of that is left one that goes by right under its own hip, where its leg is folded as far as it goes: the body is not hoisted for it...
+  skims: 0.008, // ...of the height: but so much at the least, or it is a foot dragged along...
   rise: 3, // ...and how suddenly: the more, the sooner it is that high, and the longer it stays so
   carried: 0.4, // of the leg a second: a blow that has a foot go along the ground quicker than this means to...
   drawn: [0.06, 0.03] as const, // ...and it is picked up for that: so high at the most, of the leg, and so many metres for each it goes a second
@@ -83,6 +85,18 @@ export const FEET = {
   sinks: 0.02, // of the leg: how much lower the hips may be brought for that
   shortest: 0.12, // of the leg: the least its foot is let go either way from the middle of its line, and the least a step of its own is worth in a walk
   soon: 0.55, // of its stance: what is left of it when a foot out of reach is better swung early than stepped
+} as const;
+
+/** A belly that lies on the ground, or goes close over it (render/models/life/belly.ts). */
+export const BELLY = {
+  ways: 8, // it is felt for under each of its bones straight down, and on the slant in so many directions...
+  slant: 0.5, // ...so steep: metres up for one out
+  goes: [0.025, 0.08] as const, // of the height a second: from how fast it goes over the ground on it begins to be lifted, and from where on it is wholly
+  up: 0.06, // seconds it takes to be lifted: the simulation has it at its full pace between one picture and the next
+  waits: 0.25, // seconds it has to have lain still before it is let down...
+  down: 0.5, // ...and those it takes
+  eases: 0.5, // of how far it is to be clear, how much before that it begins to be held up
+  falls: [3, 5] as const, // the frames before its clip throws it on the ground in which it is let come down there (and it lies as long after that), and those in which it is lifted off it again
 } as const;
 
 /** A giant's hands on the ground (render/models/life/hands.ts), in shares of the arm. */

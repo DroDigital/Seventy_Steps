@@ -29,6 +29,21 @@ export function momentsOf(rig: Rig, clip: ModelClip): readonly Moment[] {
   return moments;
 }
 
+const FALLS = /^land/; // where something of it only comes down on the ground
+const struck = new WeakMap<ModelClip, readonly Moment[]>();
+
+/** Those of them at which `clip` strikes, or lets something go: not where it only comes down on the ground, which what is laid over its trunk need not wait for (2026-12-29). */
+export function strikesOf(rig: Rig, clip: ModelClip): readonly Moment[] {
+  let strikes = struck.get(clip);
+  if (strikes) return strikes;
+  const { markers } = clip;
+  const falls = new Set(Object.keys(markers).filter((name) => FALLS.test(name)).flatMap((name) => markers[name]));
+  const [from, to] = [markers.hit0 ?? [], markers.hit1 ?? []];
+  strikes = momentsOf(rig, clip).filter(([a, b]) => !falls.has(a) || a !== b || from.some((f, i) => a >= f && a <= (to[i] ?? f)));
+  struck.set(clip, strikes);
+  return strikes;
+}
+
 /** How near frame `f` is to a strike: 1 in it, 0 clear of it. `root`: the time its size takes, against a man's (a giant has further to come back to its clip). */
 export function strikeAt(moments: readonly Moment[], f: number, root: number): number {
   let most = 0;
@@ -45,4 +60,10 @@ export function clearOf(moments: readonly Moment[], f: number, frames: number): 
   let least = Math.min(f, frames - f);
   for (const [from, to] of moments) least = Math.min(least, f < from ? from - f : f > to ? f - to : 0);
   return Math.max(0, least);
+}
+
+/** Seconds from `frame` until it strikes: nought in the midst of it, Infinity if it does no more. */
+export function soonOf(moments: readonly Moment[] | null, frame: number): number {
+  for (const [from, to] of moments ?? []) if (frame <= to) return Math.max(0, from - frame) / 60;
+  return Infinity;
 }

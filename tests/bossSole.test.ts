@@ -151,7 +151,7 @@ describe('the foot of a mass', () => {
   it.each(MASSES)('of %s stays where it was set down, whichever way it goes and however fast it turns', (id) => {
     for (const [name, drew] of goings(id)) {
       const { much, on } = slides(id, drew);
-      expect(much, `${name}: so much of its height a second`).toBeLessThan(0.05);
+      expect(much, `${name}: so much of its height a second`).toBeLessThan(motionOf(id)!.strewn ? 0.07 : 0.05); // (the end of a trunk goes about on the ground, among sixteen arms that stay: bossStrewn.test.ts)
       expect(on, `${name}: so much of it is on the ground`).toBeGreaterThan(0.15);
     }
   });

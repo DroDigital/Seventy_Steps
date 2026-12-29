@@ -161,6 +161,9 @@ export interface MotionHover {
   lift?: number; // and how much higher it hangs than its clips have it, always (a share of the height)
 }
 
+/** The belly of one that goes low: the bones whose skin it is, and how far clear of the ground it is as it goes over that (a share of the height). */
+export interface MotionBelly { of: RegExp; clear: number }
+
 /** What goes over the ground in the air, and stands on it between whiles: it is borne up as it goes and as it comes round, and let down as it means to stand (render/models/life/borne.ts). */
 export interface MotionBorne {
   high: number; // how far it is borne up as it goes (a share of the height)
@@ -432,6 +435,10 @@ export interface Motion {
   trembles?: RegExp;
   /** What of it lies on the ground where it comes down to it, and goes not through (a tail, a rope, a tendril's end): each such limb from the bone that bears it (render/models/lying.ts). */
   lies?: RegExp;
+  /** Of one whose belly lies on the ground, or goes close over it: that is lifted clear as it goes over the ground, and let down as it lies still (render/models/life/belly.ts). */
+  belly?: MotionBelly;
+  /** The arms a mass lays on the ground about itself, bone by bone: what of them lies there stays there, and they are peeled off, swung over and laid down again as the body goes on or comes round (render/models/life/strewn.ts). */
+  strewn?: RegExp;
   /** Of a body that cannot walk: what of it is part of the place it was set down in, and how the rest gets round there (placeTypes.ts). */
   place?: MotionPlace;
   /** What it sets down beside it and steps into, a clock as tall as he is: that stands where it was set down, and does not go round with him (placeTypes.ts). */
@@ -455,7 +462,7 @@ export interface Motion {
 }
 
 /** What may change with its fight's phase: how it holds itself, not what it is built of. */
-export type MotionManner = Pick<Motion, 'breath' | 'shift' | 'gaze' | 'lean' | 'carriage' | 'drive' | 'casts' | 'hover' | 'floats' | 'slips' | 'waves' | 'swells' | 'still' | 'hurt'>;
+export type MotionManner = Pick<Motion, 'breath' | 'shift' | 'gaze' | 'lean' | 'carriage' | 'drive' | 'casts' | 'hover' | 'floats' | 'slips' | 'waves' | 'swells' | 'soft' | 'still' | 'hurt'>;
 export interface MotionLater extends MotionManner {
   from: number; // the phase
 }
