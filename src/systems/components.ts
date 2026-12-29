@@ -404,6 +404,7 @@ export interface Mind {
   mending: number; // sanity being regained a second now (0: not mending), for the HUD
   struck: Toll; // the last landed blow's toll on the mind (sanity.ts)...
   beheld: Toll; // ...and the last first sight's (insight.ts)
+  cries: Map<string, Toll>; // what each cry, gaze and dreaming cloud of a foe's has taken of it lately, and when it last did (2026-12-29: the word after a death, deathNotes.ts)
 }
 
 /** A toll on the mind taken once within a spell (round 12): when the spell began, and the most it has taken. */

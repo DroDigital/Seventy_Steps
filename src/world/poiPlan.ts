@@ -7,6 +7,7 @@
 
 import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
+import { bodyOf } from '../data/bodies';
 import { errandAt } from '../data/errands';
 import { poisOf, type PoiDef } from '../data/pois';
 import type { RegionDef } from '../data/regions';
@@ -169,12 +170,17 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
     }
   }
   const stand = [...props, ...plan.props];
+  const guards = [...posts, ...plan.spawns].map(({ at, entity }) => {
+    const kind = getEntity(entity);
+    return { x: at.x, z: at.z, ...(kind ? bodyOf(kind) : { radius: 0, height: 0 }) };
+  });
   for (const site of plan.sites) { // and, once every guard is posted, what somebody sends one here to fetch (2026-12-27; no draw, no post moved)
     if (!errandAt(site.def.id)) continue;
     const clear = 'near' in site.def.at && site.def.at.as === 'shore' ? set.ashore : set.clear;
     site.errand = errandSpot(site, {
       props: stand,
-      posts: [...posts, ...plan.spawns].map((p) => p.at),
+      posts: guards,
+      come: site.yaw,
       others: [site.chest, site.flask, site.keep],
       free: (p) => clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z),
     });

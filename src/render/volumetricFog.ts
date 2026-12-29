@@ -156,6 +156,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       MIST.thickness = f.enclosed ? 0 : now.density * thick;
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, f.enclosed ? 0 : LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
       u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(f.dark ?? 0, roof) * veil);
+      if (u.uShaft) u.uShaft.value.w = Math.max(...now.color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
       u.uFogDrift.value.set(dx, dz, time);
       // 2026-12-15: the banks and the ceiling (data/fogBanks.ts): slower than the low mist, they swell, part and close of themselves, faster in a gale
       const wantBanks = banksOf(f.region, f.enclosed, f.court, f.hall);

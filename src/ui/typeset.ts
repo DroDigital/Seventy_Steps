@@ -14,3 +14,6 @@ export function typeset(line: string): string {
   const [open, close] = QUOTES[localeId()];
   return text.replace(/(^|[\s([—–])"(?=\S)/g, `$1${open}`).replace(/"/g, close).replace(/'/g, '’');
 }
+
+/** The sentences of a line that teaches: each stays whole on a row of its own where one row does not hold them all, so that it is read at one glance (2026-12-29). */
+export const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?…](?:[)”’“"']|[\u00a0 ]?»)?) +(?=[\p{Lu}\d¡¿“„«"(])/u);

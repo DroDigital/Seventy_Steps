@@ -47,7 +47,21 @@ export function nextBand(current: Band, sanity: number): Band {
 }
 
 export function createMind(): Mind {
-  return { sanity: SANITY.max, band: 'lucid', insight: 0, seen: new Set(), upgrades: { resolve: 0, draught: 0 }, phantomIn: 0, fought: -Infinity, mending: 0, struck: { at: -Infinity, amount: 0 }, beheld: { at: -Infinity, amount: 0 } };
+  return { sanity: SANITY.max, band: 'lucid', insight: 0, seen: new Set(), upgrades: { resolve: 0, draught: 0 }, phantomIn: 0, fought: -Infinity, mending: 0, struck: { at: -Infinity, amount: 0 }, beheld: { at: -Infinity, amount: 0 }, cries: new Map() };
+}
+
+/** Remembers that the blow `move` has taken `amount` of the mind, beside what it took within SANITY.cries seconds before. */
+export function cried(g: Pick<Game, 'mind' | 'frame'>, move: string | null | undefined, amount: number): void {
+  if (!move || amount <= 0) return;
+  const held = g.mind.cries.get(move);
+  const more = held && g.frame - held.at <= SANITY.cries * SIM.hz ? held.amount : 0;
+  g.mind.cries.set(move, { at: g.frame, amount: more + amount });
+}
+
+/** The blow that has taken the most of the mind lately. */
+export function worstCry(g: Pick<Game, 'mind' | 'frame'>): string | undefined {
+  const lately = [...g.mind.cries].filter(([, t]) => g.frame - t.at <= SANITY.cries * SIM.hz);
+  return lately.sort((a, b) => b[1].amount - a[1].amount)[0]?.[0];
 }
 
 /** Sets sanity (clamped to 0–100) and moves the band, announcing a change. */
@@ -90,17 +104,21 @@ export const auraShare = (gap: number): number => Math.min(1, Math.max(0, (SANIT
  * Sanity a second that the dreaming clouds (round 70; clouds.ts) take of the investigator now: the greatest of the banks they stand in
  * (a second bank does not double it), weighed as the horror's blows are, thickening as a bank rises and thinning as it goes.
  */
-export function cloudDread(g: Game): number {
+export const cloudDread = (g: Game): number => thickest(g).dread;
+
+/** That bank, and the blow it rose out of. */
+function thickest(g: Game): { dread: number; move?: string } {
   const { hazard, transform, dread } = g.ecs.c;
   const pp = transform.get(g.player.id)?.pos;
-  let most = 0;
+  let [most, move]: [number, string | undefined] = [0, undefined];
   for (const [e, h] of pp ? hazard : []) {
     const at = h.mind && h.cloud ? transform.get(e)?.pos : undefined;
     if (!at || distXZ(at, pp!) > h.radius) continue;
     const fade = Math.min(1, h.life / 30, ((h.total ?? h.life) - h.life + 1) / 20);
-    most = Math.max(most, h.mind! * blowWeight(dread.get(h.owner)?.tier ?? 'lesser') * fade);
+    const taken = h.mind! * blowWeight(dread.get(h.owner)?.tier ?? 'lesser') * fade;
+    if (taken > most) [most, move] = [taken, h.move];
   }
-  return most;
+  return { dread: most, ...(move && { move }) };
 }
 
 /** Sanity lost this step to auras and to the roars and gazes of foes. */
@@ -116,14 +134,18 @@ function drain(g: Game, dt: number): number {
     if (a > top) [top, rest] = [a, rest + top];
     else rest += a;
   }
-  let loss = (top + SANITY.auraStack * rest) * SANITY.auraScale * dt + placeDread(g) * dt + cloudDread(g) * dt; // passive dread builds over a fight, with a crowd still weighing in part; a place's own dread (round 61) presses on the mind too
+  const cloud = thickest(g);
+  cried(g, cloud.move, cloud.dread * dt);
+  let loss = (top + SANITY.auraStack * rest) * SANITY.auraScale * dt + placeDread(g) * dt + cloud.dread * dt; // passive dread builds over a fight, with a crowd still weighing in part; a place's own dread (round 61) presses on the mind too
   for (const [id, a] of actor) {
     const s = moveDef(a)?.sanity;
     if (!s || a.frozen || !inWindow(s.window, a.frame) || isAbsent(g, id) || combatant.get(id)?.faction !== 'enemy') continue;
     if (distXZ(transform.get(id)!.pos, pp) > s.range) continue;
     const seen = hasLineOfSight(g.world, aimPoint(g, id)!, playerEye(g));
     if (s.sight && !seen) continue;
-    loss += (s.amount / (s.window[1] - s.window[0])) * blowWeight(dread.get(id)?.tier ?? 'lesser') * (seen ? 1 : SANITY.muffled); // a roar past a wall is muffled (round 12)
+    const cry = (s.amount / (s.window[1] - s.window[0])) * blowWeight(dread.get(id)?.tier ?? 'lesser') * (seen ? 1 : SANITY.muffled); // a roar past a wall is muffled (round 12)
+    cried(g, a.move, cry);
+    loss += cry;
   }
   return loss;
 }

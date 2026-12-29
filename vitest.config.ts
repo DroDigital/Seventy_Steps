@@ -36,6 +36,7 @@ export const AUDITS = [
   'tests/bandsLast.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
+  'tests/blowHints.test.ts', // (2026-12-29: every blow struck at somebody who does as its hint under UNMADE says)
 ];
 
 // Round 38: several tests build a whole world (npcLife, worldDeath, worldLights, nightWeather, outerGods, wanderers, overheard) and

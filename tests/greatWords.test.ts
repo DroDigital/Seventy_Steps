@@ -101,6 +101,24 @@ describe('the great words', () => {
     expect(words.style['text-box']).toBe('trim-both cap alphabetic'); // the capitals are what is centred, not the line they stand in
   });
 
+  it('stand in the picture and between the HUD\'s columns, whatever the window\'s shape', () => {
+    vi.useFakeTimers();
+    for (const tone of ['victory', 'realm', 'part', 'place', 'hour'] as const) {
+      const { made, words } = shown('LA MAISON DE LA SORCIÈRE', tone, 'PARTIE II', 'Arkham.');
+      expect(made.find((n) => n.style.top)!.style.top, tone).toMatch(/var\(--view-t.*var\(--view-h/); // (a window of 4:3 is taller than its picture, and the bars hang from the picture's edge)
+      if (tone !== 'victory') expect(words.style.fontSize, tone).toMatch(/var\(--view-w/); // (that one stands below the bars)
+    }
+    // the room the title takes: between the columns on a picture 1024 wide, and as large as ever on one of 1280
+    const size = (view: number, ui: number, letters: number): number => {
+      const css = shown('x'.repeat(letters), 'part').words.style.fontSize.replaceAll('var(--ui, 1)', String(ui)).replaceAll('var(--view-w, 100vw)', `${view}px`).replaceAll('calc', '').replaceAll('px', '');
+      return Number(new Function('max', 'min', `return ${css}`)(Math.max, Math.min));
+    };
+    expect(size(1280, 1, 24)).toBeCloseTo(27.5, 1);
+    expect(size(1024, 1, 24) * 24 * 0.77).toBeLessThanOrEqual(1024 - 600); // (0.77 em a letter: as measured of LA MAISON DE LA SORCIÈRE at the end of its spacing)
+    expect(size(1024, 1, 24)).toBeGreaterThan(21);
+    expect(size(640, 1, 24)).toBe(20); // (never smaller than this)
+  });
+
   it('leave as much room before the first letter as the spacing leaves after the last, so the ink is centred', () => {
     vi.useFakeTimers();
     for (const tone of ['death', 'victory', 'realm', 'part', 'place', 'hour'] as const) {
