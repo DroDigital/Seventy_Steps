@@ -11,7 +11,7 @@
 import { BLAST } from '../data/groundSkin';
 import { SURFACE_RELIEF } from '../data/surfaceRelief';
 import { WIND } from '../data/windTuning';
-import { LEAN_MOST } from './displaceMesh';
+import { LEAN_MOST, SLIVER } from './displaceMesh';
 import { CORNER_TEXELS, HEAD_TEXELS } from './displaceTess';
 
 /** The numbers kept of a patch: its corners (12), its two triangles' normals (6), the most its face's corners lean and sway in a wind, and its owner's texel. */
@@ -35,9 +35,10 @@ export function readPatch(u: Uint32Array, f: Float32Array, block: number, sways:
     const x = ey * gz - ez * gy, y = ez * gx - ex * gz, z = ex * gy - ey * gx;
     const l = Math.sqrt(x * x + y * y + z * z);
     if (l > 1e-12) whole |= 1 << t;
-    out[n] = l > 1e-12 ? x / l : 0;
-    out[n + 1] = l > 1e-12 ? y / l : 0;
-    out[n + 2] = l > 1e-12 ? z / l : 0;
+    const wide = l > SLIVER * Math.sqrt(Math.max(ex * ex + ey * ey + ez * ez, gx * gx + gy * gy + gz * gz)); // (2026-12-29: a sliver's face says nothing of which way it looks, so none is given up for it)
+    out[n] = wide ? x / l : 0;
+    out[n + 1] = wide ? y / l : 0;
+    out[n + 2] = wide ? z / l : 0;
   }
   if (whole === 1 || whole === 2) { // (of three corners: one of the two is a line, and faces as the other)
     const [from, to] = whole === 1 ? [o + 12, o + 15] : [o + 15, o + 12];

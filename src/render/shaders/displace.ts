@@ -22,14 +22,13 @@
 import { SURFACE_RELIEF } from '../../data/surfaceRelief';
 import { LEAN_MOST } from '../displaceMesh';
 import { TEXTURE_SIZE } from '../textures';
-import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, TABLE_WIDTH } from '../displaceTess';
+import { CORNER_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, PLACE_AT, PLACE_ONE, REFS_AT, TABLE_WIDTH } from '../displaceTess';
 import { NOISE_GLSL } from './common';
 import { RELIEF_SHARED_GLSL } from './relief';
 import { SNOW_SHARED_GLSL } from './snow';
 
 const D = SURFACE_RELIEF.displace;
 const f = (x: number): string => x.toFixed(6);
-const REST = HEAD_TEXELS + 4 * CORNER_TEXELS; // where a block's further creases and pins begin
 
 /** One of eight copies of a tile (shaders/world.ts tileCopy): the shift of copy `i` (0..9), the same in either stage. */
 export const TILE_OFFSETS: readonly (readonly [number, number])[] = Array.from({ length: 10 }, (_, i) =>
@@ -220,6 +219,8 @@ vec2 nearUv;
 float nearSplat, nearEdge, nearDens; // (the density by its logarithm)
 float nearRoom; // how much of its form's depth the point may go in, by what lies right behind it (render/displaceRoom.ts)
 uvec4 nearOwn[4]; // its face's own corners: where they stand, and what the wind does with them (displaceMesh.ts packBend)
+uvec4 nearPlace; // where on that face each corner of the patch lies (displaceTess.ts packPlace)
+vec4 nearOn; // how much of the point each corner of the face has
 varying vec2 vNearBlock; // its block, by its column and its row (whole numbers both: not a flat number, for which some drivers write every grid's index anew at each draw)
 varying vec3 vNearShare; // where on the patch the point is: the shares its second, third and fourth corner have of it, the rest its first's
 varying float vNearSink; // how far it goes into the face
@@ -233,7 +234,7 @@ vec4 nearFloats(int i) { return uintBitsToFloat(nearTexel(i)); }
 // the block's \`k\`-th crease or pin: two in its head, the rest four a texel past its corners
 uint nearRef(int block, uvec4 head, int k) {
   if (k < 2) return k == 0 ? head.z : head.w;
-  uvec4 four = nearTexel(block + ${REST} + (k - 2) / 4);
+  uvec4 four = nearTexel(block + ${REFS_AT} + (k - 2) / 4);
   int s = (k - 2) % 4;
   return s == 0 ? four.x : s == 1 ? four.y : s == 2 ? four.z : four.w;
 }
@@ -253,6 +254,12 @@ void nearAdd(int block, int k, uvec4 c, float w) {
   nearEdge += shares.y * w;
   nearDens += (shares.z * 12.0 - 6.0) * w;
   nearRoom += shares.w * w;
+#ifndef SWAY
+  if (uDisplace <= 0.0) return;
+#endif
+  uint at = k == 0 ? nearPlace.x : k == 1 ? nearPlace.y : k == 2 ? nearPlace.z : nearPlace.w;
+  uint x = at & 0xffffu, y = at >> 16, all = ${PLACE_ONE}u; // (whole numbers till the last, so that the two faces beside an edge have the same shares of it to the bit)
+  nearOn += vec4(x >= y ? uvec4(all - x, x - y, y, 0u) : uvec4(all - y, 0u, x, y - x)) / ${PLACE_ONE}.0 * w;
 }
 
 // a form's texels at \`level\`, wrapped and filtered between the four about \`uv\`
@@ -427,21 +434,27 @@ vec3 nearGone(uvec4 corner) {
   return p - a;
 }
 
-// how far the flat face is carried where the point is: the face goes at its own corners alone and straight between them, and its patches go with it
+// how far the flat face is carried where the point is: the face goes at its own corners alone and straight between them, and its patches go with it.
+// Each corner's share is known from the cut and never less than none nor more than all, so no point is carried further than the face's corners are
 vec3 nearCarried() {
+  vec3 gone = vec3(0.0);
 #ifndef SWAY
-  if (uDisplace <= 0.0) return vec3(0.0);
+  if (uDisplace <= 0.0) return gone;
 #endif
-  uvec4 ta = nearOwn[0], tb = nearOwn[1], tc = nearOwn[2], td = nearOwn[3];
-  vec3 a = uintBitsToFloat(ta.xyz), b = uintBitsToFloat(tb.xyz), c = uintBitsToFloat(tc.xyz), d = uintBitsToFloat(td.xyz);
-  vec3 e = b - a, f = c - a, p = nearFlat - a;
-  if (d != a && dot(cross(e, f), cross(p, f)) < 0.0) { // over the diagonal from its first corner to its third: its other triangle
-    tb = td;
-    e = d - a;
+  int a = -1, b = -1;
+  for (int k = 0; k < 4; k++) if (nearOn[k] > 0.0) {
+    if (a < 0) a = k;
+    else if (b < 0) b = k;
+    else gone += nearGone(nearOwn[k]) * nearOn[k];
   }
-  float ee = dot(e, e), ef = dot(e, f), ff = dot(f, f), pe = dot(p, e), pf = dot(p, f);
-  float k = max(ee * ff - ef * ef, 1e-12), v = (pe * ff - pf * ef) / k, w = (pf * ee - pe * ef) / k;
-  return nearGone(ta) * (1.0 - v - w) + nearGone(tb) * v + nearGone(tc) * w;
+  if (b >= 0 && nearLess(uintBitsToFloat(nearOwn[b].xyz), uintBitsToFloat(nearOwn[a].xyz))) { // (on a side: from its lesser end, as the face beside it has it)
+    int x = a;
+    a = b;
+    b = x;
+  }
+  if (a >= 0) gone += nearGone(nearOwn[a]) * nearOn[a];
+  if (b >= 0) gone += nearGone(nearOwn[b]) * nearOn[b];
+  return gone;
 }
 
 void nearSetup() {
@@ -449,6 +462,7 @@ void nearSetup() {
   nearPosition = vec3(0.0, -1e5, 0.0); // (nothing drawn, if it is given up here)
   nearFlat = nearNormal = vec3(0.0);
   nearUv = vec2(0.0);
+  nearOn = vec4(0.0);
   vNearShare = vec3(0.0);
 #ifdef NEAR_FADES
   vNearKeep = 1.0;
@@ -461,7 +475,10 @@ void nearSetup() {
 #ifndef SWAY
   if (uDisplace > 0.0)
 #endif
-  for (int k = 0; k < 4; k++) nearOwn[k] = nearTexel(face + k * next);
+  {
+    for (int k = 0; k < 4; k++) nearOwn[k] = nearTexel(face + k * next);
+    nearPlace = nearTexel(block + ${PLACE_AT});
+  }
   float sunk = nearFloats(int(head.x & 0xffffu)).x; // how far its mesh's faces are sunk: 0 once it has moved or gone since it was cut
   uvec4 c[4];
   for (int k = 0; k < 4; k++) c[k] = nearTexel(block + ${HEAD_TEXELS} + ${CORNER_TEXELS} * k);
