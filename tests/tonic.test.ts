@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LAUDANUM, SANITY, SIM } from '../src/data/tuning';
+import { LAUDANUM, SANITY, SIM, UPGRADES } from '../src/data/tuning';
 import { startMove } from '../src/systems/actions';
 import type { Game } from '../src/systems/components';
+import { laudanumMax } from '../src/systems/levels';
 import { auraWeight, blowWeight, sanitySystem, setSanity } from '../src/systems/sanity';
 import { scriptedGame } from './helpers';
 
@@ -37,8 +38,13 @@ describe('the Laudanum restores a fixed draught (2026-11-29: round 58\'s dulling
     expect(g.player.steady).toBe(Math.round(LAUDANUM.steady * SIM.hz));
   });
 
-  it('three whole doses, taken as a fight asks, are a hundred and five: no longer a whole mind and more', () => {
-    expect(LAUDANUM.doses * LAUDANUM.sanity).toBeLessThan(SANITY.max * 1.1);
+  it('two doses at the start and four at the most, each Draught one more (2026-12-29, asked); those of the start are less than a whole mind', () => {
+    const { g } = scriptedGame();
+    expect(g.player.laudanum).toBe(2);
+    expect(laudanumMax(g)).toBe(2);
+    g.mind.upgrades.draught = UPGRADES.draught.max;
+    expect(laudanumMax(g)).toBe(4);
+    expect(LAUDANUM.doses * LAUDANUM.sanity).toBeLessThan(SANITY.max);
     expect(LAUDANUM.sanity).toBeLessThanOrEqual(SANITY.max / 2.5);
   });
 });

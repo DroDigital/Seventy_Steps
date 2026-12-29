@@ -13,3 +13,6 @@ made on (Starter) grants commercial use; that it still does is the author's to c
 
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
+
+Since 2026-12-28 (asked for: "significantly increase the sound design of all dungeons, boss rooms and arenas", and "you can of course use my elevenlabs connector") every
+dungeon, boss hall and open arena has too, in `public/audio/places`, each credited in `public/audio/places/CREDITS.md` with its prompt and date (docs/PLACE_SOUND.md).

@@ -35,6 +35,7 @@ export const ES_CREDITS: StoryTable = {
     "Thank you for dreaming.": "Gracias por soñar.",
     "TOOLS": "HERRAMIENTAS",
     "the voices of the people and the horrors are synthesised voices, made with ElevenLabs (Eleven v4 and its Voice Design)": "las voces de las personas y de los horrores son voces sintéticas, hechas con ElevenLabs (Eleven v4 y su Voice Design)",
+    "many of the sounds of the creatures, and most of those of the dungeons and of the horrors' halls, were made with ElevenLabs (its sound effects)": "muchos de los sonidos de las criaturas, y la mayoría de los de las mazmorras y las salas de los horrores, se hicieron con ElevenLabs (sus efectos de sonido)",
     "the fifteen tracks of the realms and the forty-eight boss themes were made with Suno": "las quince pistas de los reinos y los cuarenta y ocho temas de jefe se hicieron con Suno",
     "the code was written with the help of Claude Code, from Anthropic; the text and dialogue with the help of Claude": "el código se escribió con ayuda de Claude Code, de Anthropic; el texto y los diálogos con ayuda de Claude",
     "the pictures of the creatures were made with image-generation tools (ChatGPT, ElevenLabs), with frames the author drew afterwards": "las imágenes de las criaturas se hicieron con herramientas de generación de imágenes (ChatGPT, ElevenLabs), con fotogramas que el autor dibujó después",

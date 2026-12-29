@@ -74,6 +74,7 @@ const STATES = {
   sign_region: async (l) => { await l.rested(); await l.tab(3, 600); await l.click(5, 900); },
   sign_move: async (l) => { await l.rested(); await l.tab(1, 600); await l.click('›', 900); },
   shop: async (l) => { l.g.events.emit('Trade', { shop: 'morgan', name: 'Dr. Francis Morgan' }); await l.wait(900); await l.focus(2); },
+  shop_vial: async (l) => { l.g.events.emit('Trade', { shop: 'morgan', name: 'Dr. Francis Morgan' }); await l.wait(900); await l.focus(7); await l.wait(500); },
   find_weapon: async (l) => { l.g.player.arms.push('cutlass'); l.g.events.emit('Found', { kind: 'weapon', id: 'cutlass', from: 'Innsmouth' }); await l.wait(2600); l.finds.update(); await l.wait(900); },
   find_relic: async (l) => { l.g.events.emit('Found', { kind: 'relic', id: 'yellowSeal', from: 'Hastur', worn: true }); await l.wait(7000); l.finds.update(); await l.wait(900); },
   find_keepsake: async (l) => { l.g.events.emit('Found', { kind: 'keepsake', id: 'campBoots', from: "Lake's Camp" }); await l.wait(2600); l.finds.update(); await l.wait(900); },

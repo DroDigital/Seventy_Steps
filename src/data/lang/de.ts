@@ -433,7 +433,7 @@ export const DE: Readonly<Record<Key, string>> = {
   'hint.lead': "Der Messingschlüssel auf der Minikarte zeigt, wohin die Geschichte führt. Das Tagebuch ({journal}) sagt, was dort zu tun ist, und bewahrt jeden Hinweis in seinem Feldführer auf.",
   'hint.fight': "{light} schlägt zu ({heavy}: ein schwerer Schlag). {block} blockt und bricht einen Hieb ab, der noch nicht getroffen hat; {parry} pariert. {lock} visiert an.",
   'hint.hurt': "{heal} spritzt Wests Reagenz und schließt Wunden. Die Dosen kehren zurück, wenn ihr ruht.",
-  'hint.mind': "{item} nimmt einen Schluck Laudanum und beruhigt den Geist; binnen einer Minute erneut genommen, stumpft es ab. Abseits eines Kampfes heilt er von selbst (▲), schneller bei Lampen- und Feuerschein (▲▲); die Ältesten Zeichen, Echos und die eigene Laterne zählen nicht.",
+  'hint.mind': "{item} nimmt einen Schluck Laudanum und beruhigt den Geist. Abseits eines Kampfes heilt er von selbst (▲), schneller bei Lampen- und Feuerschein (▲▲); die Ältesten Zeichen, Echos und die eigene Laterne zählen nicht.",
   'hint.sign': "Rastet mit {interact} an einem Ältesten Zeichen, um es zu eurem Zufluchtspunkt zu machen. Gewöhnliche besiegte Gegner kehren bei einer Rast zurück. Besiegte Wachen in der Nähe bleiben liegen, bis ihr anderswo rastet oder erwacht.",
   'hint.echoes': "Ihr habt eure Echos dort verloren, wo ihr gefallen seid. Erreicht die Stelle wieder, um sie zurückzunehmen.",
   'hint.level': "Ihr tragt Echos genug für eine Stufe (▲). Ruht an einem Ältesten Zeichen, um stärker zu werden, bevor ihr fallt und sie verliert.",

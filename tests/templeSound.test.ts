@@ -13,7 +13,7 @@ import { createWorldGame } from '../src/systems/game';
 import { worldLayout } from '../src/world/placements';
 
 const heard = vi.hoisted(() => ({ bed: vi.fn(), voices: vi.fn() }));
-vi.mock('../src/render/audio/ambience', () => ({ createAmbience: () => ({ set: heard.bed, update: () => undefined }) }));
+vi.mock('../src/render/audio/ambience', () => ({ createAmbience: () => ({ set: heard.bed, update: () => undefined, yield: () => undefined }) }));
 vi.mock('../src/render/audio/placeVoices', () => ({ createPlaceVoices: () => ({ update: heard.voices }) }));
 
 const world = worldLayout();
