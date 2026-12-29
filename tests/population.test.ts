@@ -15,7 +15,7 @@ const game = () => {
 };
 
 describe('population', () => {
-  it('spawns the creatures of the 5 × 5 chunks around the investigator, never more than 60', () => {
+  it('spawns the creatures of the 5 × 5 chunks around the investigator, never more than the house holds', () => {
     const g = game();
     for (const sign of ['hub_quad', 'dream_ulthar', 'innsmouth_yhanthlei', 'dream_zin', 'knyan_tsath', 'rlyeh_deck']) {
       travel(g, sign);
@@ -44,6 +44,30 @@ describe('population', () => {
       const lesser = [...g.overworld!.alive.keys()].filter((k) => !k.startsWith('boss:'));
       expect(lesser.length, 'the lesser foes are kept to the house').toBeLessThanOrEqual(w.maxActive);
       expect(creatureOf(g, boss.id), 'the horror stands in its arena').toBeDefined();
+    } finally {
+      w.maxActive = was;
+    }
+  });
+
+  it('in a full house one a good way nearer takes the place of the farthest (2026-12-29: those left behind kept out those on the way ahead)', () => {
+    const w = WORLD as { maxActive: number };
+    const was = w.maxActive;
+    try {
+      const g = game();
+      run(g, 31);
+      const p = g.ecs.c.transform.get(g.player.id)!.pos;
+      const off = (id: string): number => { const at = g.ecs.c.home.get(creatureOf(g, id)!)!; return Math.hypot(at.x - p.x, at.z - p.z); };
+      const all = [...g.overworld!.alive.keys()].filter((k) => !k.startsWith('boss:')).map((id) => ({ id, d: off(id) })).sort((a, b) => a.d - b.d);
+      for (const { id } of all.slice(0, 10)) { // the ten nearest are not there yet
+        g.ecs.despawn(creatureOf(g, id)!);
+        g.overworld!.alive.delete(id);
+      }
+      w.maxActive = g.overworld!.alive.size; // and the house is full without them
+      g.overworld!.dirty = true;
+      run(g, 3);
+      expect(g.overworld!.alive.size).toBeLessThanOrEqual(w.maxActive);
+      expect(creatureOf(g, all[0]!.id), 'the nearest stands at its post').toBeDefined();
+      expect(creatureOf(g, all.at(-1)!.id), 'and the farthest has made room').toBeUndefined();
     } finally {
       w.maxActive = was;
     }
