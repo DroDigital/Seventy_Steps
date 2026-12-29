@@ -7,6 +7,7 @@ import type { V3, XZ } from '../core/geom';
 import type { Rng } from '../core/rng';
 import type { HiddenPieceDef, Place } from '../data/arena';
 import type { LootId } from '../data/foeLoot';
+import type { HeldPose } from '../data/holdStyles';
 import type { MoveSet } from '../data/moves';
 import type { SaltId } from '../data/salts';
 import type { BrainDef } from '../data/archetypes';
@@ -344,6 +345,7 @@ export interface Pilot {
   silver: number; // ...and of silver (2026-12-27)...
   silvered: boolean; // ...and whether it is silver that is in the cylinder
   gun: number; // levels of star-stones set into the revolver (gun.ts)
+  held?: { pose: HeldPose }; // (2026-12-29) what has hold of them, while something has (docs/AFFLICTIONS.md §5): what the picture is told of it
   difficulty: DifficultyId; // chosen when the dream began, never after (round 38; data/playTuning.ts)
   cycle: number; // the journey through the dream, 0 the first (NG+, cycles.ts; round 12)
   steady: number; // frames left in which a swallow of Laudanum holds the mind: no sanity lost to auras, roars, gazes or the void

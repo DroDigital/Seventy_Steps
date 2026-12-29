@@ -1,27 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { HOLD_STYLES } from '../src/data/holdStyles';
 import { PLAYER_MOVES, type MoveDef } from '../src/data/moves';
 import { PLAYER_CLIPS } from '../src/data/player/playerClips';
 import { PLAYER_JOINTS, type PlayerJoint } from '../src/data/player/playerIndex';
 import { WEAPON_IDS, armedMoves } from '../src/data/weapons';
 import { clipOf, clipTime, newPose, playerClip, sampleClip, type Clip } from '../src/render/playerClips';
+import { WAYS_OUT } from './heldPoses';
 
 const LOOPS = ['idle', 'ready', 'guard', 'walk', 'run', 'sprint'];
 const J = PLAYER_JOINTS.length;
 const RITES = ['chant', 'helm']; // the same for every weapon, and each of them his whole body: the game comes to his stance from it (playerPose.ts)
-const SPIN = /roll$|death$/; // clips in which the whole body may turn through more than a frame's worth
+const SPIN = /roll$|death$|flung$|kickoff$/; // clips in which the whole body may turn through more than a frame's worth
 
 const get = (id: string): Clip => {
   const c = playerClip(id);
   if (!c) throw new Error(`no clip ${id}`);
   return c;
 };
-const moves = WEAPON_IDS.flatMap((w) => Object.entries(armedMoves(w) as Record<string, MoveDef>).map(([move, def]) => ({ w, move, def })));
+const moves = WEAPON_IDS.flatMap((w) => Object.entries(armedMoves(w) as Record<string, MoveDef>).filter(([move]) => move !== 'held').map(([move, def]) => ({ w, move, def })));
 const clipFor = (w: string, move: string): Clip => {
   const c = clipOf(w, move);
   if (!c) throw new Error(`no clip for ${w}'s ${move}`);
   return c;
 };
-const ids = new Set<string>(['cane.sheathe', 'cane.wary', 'take', ...WEAPON_IDS.flatMap((w) => [...LOOPS, 'kneel'].map((l) => `${w}.${l}`)), ...moves.map(({ w, move }) => clipFor(w, move).id)]);
+const HOLDS = HOLD_STYLES.map((s) => `held.${s}`); // his fight in each grip: loops of a length of their own (playerHeld.ts)
+const ids = new Set<string>([...HOLDS, 'cane.sheathe', 'cane.wary', 'take', ...WEAPON_IDS.flatMap((w) => [...LOOPS, 'kneel', 'slain'].map((l) => `${w}.${l}`)), ...moves.map(({ w, move }) => clipFor(w, move).id)]);
 
 /** The angle between joint j's rotations in two poses (radians). */
 function turn(a: Float32Array, b: Float32Array, j: number): number {
@@ -98,6 +101,10 @@ describe('the investigator’s clips (tools/player, docs/PLAYER.md)', () => {
         expect(apart(last, stance).most, `${c.id} ends`).toBeLessThan(0.35);
         continue;
       }
+      if ((WAYS_OUT as readonly string[]).includes(move)) { // they begin in the grip that let him go, wherever in his struggle that was (tests/playerHeld.test.ts)
+        expect(apart(last, stance).most, `${c.id} ends`).toBeLessThan(0.35);
+        continue;
+      }
       const from = [stance, ...(move === 'guardBreak' ? [poseAt(`${w}.guard`, 0)] : []), ...moves.filter((m) => m.w === w && m.def.cancel && (m.def.combo?.light === move || m.def.combo?.heavy === move)).map((m) => sampleClip(clipFor(w, m.move), m.def.cancel!, newPose()).q)];
       const begins = from.map((q) => apart(first, q, free)).sort((a, b) => a.most - b.most)[0];
       expect(begins.most, `${c.id} begins (${begins.joint})`).toBeLessThan(move === 'roll' ? 0.95 : 0.5); // (he may be caught at anything when he rolls, and is in it at once; a hand may turn on a haft)
@@ -143,6 +150,8 @@ describe('the investigator’s clips (tools/player, docs/PLAYER.md)', () => {
       expect(props('scatter')).toEqual(['powder']);
       expect(props('kindle')).toEqual(['match']);
       expect(props('chant')).toEqual(['book']);
+      expect(props('coat')).toEqual(['oilcloth']);
+      expect(clipFor(w, 'coat').marks.props, 'the cloth is in his hand until it has run the weapon').toBeGreaterThan(PLAYER_MOVES.coat.item!);
       expect(clipFor(w, 'helm').bare, 'both his hands are on the wheel').toBe(true);
     }
   });
