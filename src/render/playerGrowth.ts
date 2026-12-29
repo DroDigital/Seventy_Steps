@@ -95,6 +95,8 @@ const PULSE = { deep: 0.05, hertz: 0.3, waves: 1.3 } as const; // (hertz: a man'
 /** How quickly its length changes (1/s); of one that comes, the share of its way by which it has its thickness; and of one that has fallen, the seconds after which it shrivels. */
 const GROW = { quick: 5, thick: 0.7, slender: 0.34, withers: [0.9, 1.7] } as const;
 const FALL = 9.81;
+/** How much of the hue of his lantern and of the lamps they take. A creature takes a fifth, and is its own colour beside a fire; his coat takes all of it: by that alone they looked laid over him. */
+const WARM = 0.7;
 /** The least of its length one that holds something draws itself in to. */
 const SHORT = 0.35;
 
@@ -116,6 +118,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
   const cuts = limbsOf(model);
   const batch: ModelBatch = createModelBatch(scene, model, 'base', 2, MODELS.filter);
   batch.material.uniforms.uSpriteRevealMost = { value: 0 }; // (a creature gets its own colours back in the lantern's light, for it wears its realm's outside it; what these wear is `GREY`, and he always stands in that light)
+  batch.material.uniforms.uSpriteWarm = { value: WARM };
   (batch.material.uniforms.uBreath.value as THREE.Vector3).set(2 ** six.length - 1, 0, PULSE.hertz); // (their green deepens as he breathes, as the tale has it: with his breath, not at the pace of Wilbur's, who lay dying)
   const meshes = scene.children.filter((o) => o.name === `creature:${model.id}:base`);
   meshes[AHEAD]?.layers.set(GLASS);

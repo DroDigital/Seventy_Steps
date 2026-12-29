@@ -271,8 +271,8 @@ He is never drawn or named by the colour of his skin; nor is the horror whose pl
 
 ### 6.1 The voice
 
-Some seventy lines (`data/whispers.ts`), each with its condition: where, after what, at which stage. Once each in a journey; the most particular wins; it may well be that none fits. They stand low on the screen where he mutters, or in the journal's margin. **The tell is the pronoun**, and nobody is ever told of it: at I the voice says *I*, and passes for his own thought (*It was a light, and I looked at it.
-People always have.*); at II *one* and *you*; at III *you* and *I*, two people with manners; at IV *we*; at V it says *I* again, and it is no longer he (*I looked up. That was all I ever did.*).
+Some ninety lines (`data/whispers.ts`), each with its condition: where, after what, at which stage. Once each in a journey; the most particular wins; it may well be that none fits. They stand low on the screen where he mutters, or in the journal's margin. **The tell is the pronoun**, and nobody is ever told of it: at I the voice says *I*, and passes for his own thought (*It was a light, and I looked at it.
+People always have.*); at II *one* and *you*; at III *you* and *I*, two people with manners; at IV *we*; at V it says *I* again, and it is no longer he (*I looked up. That was all I ever did.*). The stage goes back with what is well done (§3.4), and the pronoun with it. Of a step that has let go it speaks once, at the next setting out, and as of something that hardly matters: *It was only a signature. One has given a good many.*
 
 Its rules: it is so when it is said; it does not threaten, plead, hurry, laugh or raise its voice; it leaves the matter to you; it praises skill and blames nobody; it is short and concrete, a door, a coat, a dog, the rain; it has no contractions, as the investigator's notebook has none; and **no epigrams**: a sentence that turns on itself is a cleverer man's devil, of whom there are hundreds. This one is dull on purpose. What is dreadful is
 that he is considerate. It never speaks at an Elder Sign, in a fight, when life is low or after a death.
@@ -302,7 +302,7 @@ Now and then a thing is not as it is: a page that says something else the second
 |---|---|
 | the voice, hours 0 to 4 after the sky | once in 15 minutes of play, 8 in all |
 | hours 4 to 12 | once in 30, 8 more |
-| later | once in 90, 10 more. **About 26 in a journey**, of some seventy written: a second journey is another one |
+| later | once in 90, 10 more. **About 26 in a journey**, of some ninety written: a second journey is another one |
 | a thing a little wrong | once in 25 minutes, never the same kind twice running; **36 in a journey** (4 at I, 10 at II, 12 at III, 10 at IV, none at V: he sees rightly now, and that is the horror). For whoever refuses him 12, and the last of them is a friend's true line where he expects a false one |
 | after a no | 15 minutes of nothing; after being seen through 20 |
 | after the Secret Name | an hour of nothing at all: he has what he wanted, and goes. It is noticed then |

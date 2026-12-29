@@ -30,7 +30,7 @@ const chestOf = (b: BodyPose): THREE.Vector3 => CHEST.clone().applyQuaternion(b.
 const OVER = newBody();
 
 /** `b` with his hand held out as `h` has it. */
-export function handHeld(b: BodyPose, h: HandOut): void {
+export function handHeld(b: BodyPose, h: HandOut, weapon: string): void {
   const reach = h.to.clone();
   const flat = Math.hypot(reach.x, reach.z) || 1;
   const way = V(reach.x / flat, 0, reach.z / flat); // to them, over the ground
@@ -75,12 +75,14 @@ export function handHeld(b: BodyPose, h: HandOut): void {
   b.head.slerp(looks, clamp(h.look, 0, 1));
 
   // knelt he has what he carries stood beside him, and not before his mouth: it is a man he is kneeling to, and no stone
-  if (knelt > 0) {
+  if (knelt > 0 && STOOD.has(weapon)) {
     const i = slot('armR');
     const beside = Q().fromArray(b.arms, i).premultiply(turn(Z, ASIDE.out * knelt)).premultiply(turn(X, ASIDE.on * knelt));
     beside.toArray(b.arms, i);
     Q().fromArray(b.arms, slot('elbowR')).premultiply(turn(X, ASIDE.down * knelt)).toArray(b.arms, slot('elbowR'));
   }
+
+  if (knelt > 0) Q().fromArray(b.arms, slot('armL')).premultiply(turn(Z, 0.4 * knelt)).toArray(b.arms, slot('armL')); // (nor the other hand at his breast, where it comes from and goes back to)
 
   if (h.arm <= 0) return;
   copyBody(b, OVER);
@@ -99,8 +101,10 @@ export function handHeld(b: BodyPose, h: HandOut): void {
 }
 
 const LEFT = ['armL', 'elbowL', 'handL'] as const;
-const PACE = 13; // radians a second a joint of it goes round at the most
+const PACE = 7.5; // radians a second a joint of it goes round at the most
 
+/** What he stands on the ground before him when he kneels at a stone; the others he has at his side already. */
+const STOOD: ReadonlySet<string> = new Set(['cane', 'axe', 'cutlass']);
 /** Radians the right arm stands off from where the kneel before a stone has it: out from him, on, and its elbow opened. */
 const ASIDE = { out: -0.9, on: 0, down: 0.5 } as const;
 const Z = new THREE.Vector3(0, 0, 1);

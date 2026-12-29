@@ -132,6 +132,7 @@ const takenHold = new Score([
   { t: 0.95, footL: foot(0.17, 0.07, 0.36, [0, 16, 0], [0.3, 1, 0.2]), L: HELD.L, head: [30, 14, 0] },
   { t: 1.5, ...HELD, head: [24, -16, 0], torso: [24, -5, 0] },
   { t: 2.1, body: HELD.body, head: [26, 10, 0], torso: HELD.torso, hips: HELD.hips, R: HELD.R, L: HELD.L },
+  { t: 2.36, L: { at: [0.42, 0.2, 0.02], fingers: [0.3, 0.35, 0.85], palm: [-0.7, -0.6, 0], elbow: [0.9, -0.2, -0.5], curl: -0.7 } }, // round by his side, and not through it
   { t: 2.7, body: [-76, 0, 0, 3], torso: [8, 0, 0], head: [20, 6, 0], hips: BED.hips, R: { ...HELD.R, at: [-0.48, 0.05, -0.48], curl: -1 }, L: { at: [0.1, 0.28, 0.2], fingers: [-0.8, 0.5, 0.2], palm: [0, -0.2, -1], elbow: [0.9, -0.55, 0.05], curl: -0.6 } },
   { t: 2.9, footL: foot(0.17, 0.07, 0.36, [0, 16, 0], [0.3, 1, 0.2]) },
   { t: 3.5, ...BED },

@@ -18,6 +18,7 @@ import { QUESTS } from '../src/data/quests';
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
 import { speakerDef, SPEAKERS } from '../src/data/speakers';
+import { SITS_AWAY } from '../src/data/sitsAway';
 import { mannerOf, shown, unmarked } from '../src/data/speech';
 
 const env = (globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -70,6 +71,7 @@ for (const [id, q] of Object.entries(QUESTS))
     if (s.goal.kind === 'lay') for (const at of s.goal.at) KEPT.add(K.laidKey(s.goal.thing, at.id));
     if (s.goal.kind === 'visit') for (const at of s.goal.spots) KEPT.add(K.visitKey(id, at.id));
   }
+for (const away of Object.values(SITS_AWAY)) KEPT.add(away.been); // (somebody has been somewhere, and is home again: systems/sitsAway.ts)
 for (const p of PLACE_PEOPLE) for (const t of [...p.topics, ...(p.company ?? []).flatMap((c) => c.topics)]) if (t.keeps) KEPT.add(t.keeps);
 
 function sound(c: Cond, where: string): void {

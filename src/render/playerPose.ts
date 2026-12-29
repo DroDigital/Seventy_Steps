@@ -195,7 +195,7 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   putAway(f, p, BODY);
   if (p.offered) offered(p.offered.out, BODY);
   else if (p.turning) turned(p.turning.at, p.turning.sure, BODY);
-  if (p.held) handHeld(BODY, p.held);
+  if (p.held) handHeld(BODY, p.held, p.weapon);
   lay(BODY, p, blendAt(p.speed).stride * (1 - knelt));
   setBody(f, BODY);
   const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)

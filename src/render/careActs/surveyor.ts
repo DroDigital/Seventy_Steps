@@ -170,7 +170,7 @@ const LAP = { R: { at: [-0.025, high + 0.262, -0.075], fingers: [0.85, -0.1, 0.5
 const CROSSED = { footR: { at: [0.045, 0.085, 0.235], knee: [-0.05, 1, 0.5], turn: [-16, -16, -12] } as FootKey, footL: { at: [-0.03, 0.07, 0.15], knee: [0.05, 1, 0.5], turn: [-4, 14, 8] } as FootKey };
 const sitting: Key = { t: 0, ...SAT, ...LAP, ...CROSSED };
 const sits = new Score([
-  STAND,
+  { ...STAND, footR: foot(-0.13, 0.02, -10), footL: foot(0.13, 0, 10) }, // (they stand where they will bear him, before he lets himself down)
   { t: 0.5, head: [22, -30, 0], torso: [8, -12, 0], L: TUCK, R: HANG },
   { t: 1.05, hips: [0, 0.79, -0.16], body: [14, -6, 0], torso: [24, -14, -4], head: [14, -34, 0], R: { at: [-0.27, high + 0.035, -(before + 0.06)], fingers: [-0.9, -0.1, -0.2], palm: [0, -1, -0.1], elbow: [-0.7, 0.6, -0.3], on: 'ground', curl: -1.3 }, footR: foot(-0.13, 0.02, -10), footL: foot(0.13, 0, 10) }, // the stone, with a flat hand
   { t: 1.45, R: { at: [-0.25, high + 0.035, -(before + 0.1)], fingers: [-0.9, -0.1, -0.2], palm: [0, -1, -0.1], elbow: [-0.7, 0.6, -0.3], on: 'ground', curl: -1.3 }, L: { at: [0.27, 0.04, -0.12], fingers: [0.1, -0.9, -0.4], palm: [-0.5, 0, 0.8], elbow: [1, 0, -0.3], curl: -0.8 } }, // his coat under him
@@ -271,6 +271,8 @@ export class SurveyorBody implements CareAct {
   private readonly leaf: Kept;
   private readonly turned = new Follower(0.9, 1);
   private readonly heed = new Follower(1.1, 1); // how far his eyes are on whoever he talks to
+  private readonly hears = new Follower(0.9, 1); // ...and in a talk where he stands: they do not leave one who is gone all at once
+  private heard: THREE.Vector3 | null = null;
   private readonly shut = new Follower(2.6, 1);
   private pageTurns = 0;
   private gesture = { n: 0, from: 0, long: 2.2, rest: 0.8 };
@@ -347,7 +349,7 @@ export class SurveyorBody implements CareAct {
   /** From the one leg to the other, now and then: the hips go, the shoulders stay over the feet. */
   private weight(p: Posture, much = 1): void {
     const over = Math.tanh(2 * this.act.life.w(6.4, 0.36)) * much;
-    p.hips.x -= 0.045 * Math.max(0, over);
+    p.hips.x -= 0.043 * Math.max(0, over);
     p.hips.x += 0.012 * Math.min(0, over);
     p.body.multiply(turnFrom(0, -3 * over, 2.6 * over));
     p.torso.multiply(turnFrom(0, 2.4 * over, -3.6 * over));
@@ -549,11 +551,14 @@ export class SurveyorBody implements CareAct {
         this.onPage(p, 1, 0.4 + 0.5 * ramp(t, 0, 0.7), 0.15 + 0.03 * Math.sin(t * 17), 0, ramp(t, 0.1, 0.6) * (1 - ramp(t, 0.9, 1.35)));
         this.explains(p, t, ramp(t, 1.3, 1.9), -0.4, this.told.speaks);
         p.head.multiply(turnFrom(4 * (1 - this.told.speaks) * Math.max(0, life().w(2.2, 1.3)), 0, 0)); // (he hears one out, nodding)
-        const ear = this.ear(m);
+        const there = this.ear(m);
+        this.heard = there ?? this.heard;
+        const ear = this.heard && this.unturned(this.heard);
         const s = t - 1.1;
+        const heeds = this.hears.step(there ? ramp(s, 0, 0.55) : 0, m.dt);
         const gone = clamp(-0.5 + 2.2 * life().w(4.4, 0.55)); // his eyes go to what he is drawing, too
         const h = p.hand.R.at.clone();
-        if (ear) this.looks(p, this.unturned(ear).lerp(h, 0.75 * gone), 0.92 * ramp(s, 0, 0.55), 1.1, 5 * life().w(3.9, 0.5));
+        if (ear) this.looks(p, ear.lerp(h, 0.75 * gone), 0.92 * clamp(heeds), 1.1, 5 * life().w(3.9, 0.5));
       }) },
 
       /* on one's arm, and beside one */
@@ -771,10 +776,11 @@ export class SurveyorBody implements CareAct {
     const takes = is === 'stays' || is === 'wipes';
     if (takes && t > HAT_TAKEN) this.hatIn = true;
     const jams = is === 'after_book' && t > 0.92;
-    if (jams || (is && !takes && !['after_book', 'goes_in'].includes(is)) || k <= 0) this.hatIn = false;
-    if (is === 'after_book' && !this.hatIn) this.hat.lay('head', dt, { crooked: ramp(t, 0, 0.2) });
+    if (jams || (!takes && !(is && ['after_book', 'goes_in'].includes(is))) || k <= 0) this.hatIn = false; // (nothing more is asked of him: it goes back where it belongs before that hand hangs)
+    if (k <= 0) this.hat.lay(null, dt);
+    else if (is === 'after_book' && !this.hatIn) this.hat.lay('head', dt, { crooked: ramp(t, 0, 0.2) });
     else if (this.hatIn) this.hat.lay('R', dt);
-    else if (takes) this.hat.lay('head', dt);
+    else if (takes || !is) this.hat.lay('head', dt);
     else this.hat.lay(null, dt);
   }
 }

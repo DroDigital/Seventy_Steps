@@ -76,7 +76,7 @@ export const SCENES: Readonly<Record<string, () => CareScene>> = {
   }),
   hand_sit: () => ({
     care: 'zadok', look: [0, 0.6, 0.4], cast: { zadok: { is: 'zadok', at: [0, 0, 0] }, me: { at: [0.7, 0.95, H + 0.65] } },
-    script: both(beats('zadok', [[0, 'sits']]), hands([[6, 8.2, 'hand'], [12, 13.1, 'arm']])),
+    script: both(beats('zadok', [[0, 'sits']]), hands([[6, 8.2, 'hand'], [12, 13.7, 'arm']])),
   }),
   hand_lie: () => ({
     care: 'zadok', look: [0, 0.5, 0.1], cast: { zadok: { is: 'zadok', at: [0, 0, 0] }, me: { at: [-0.95, -0.35, H / 2] } },
@@ -160,7 +160,8 @@ export const SCENES: Readonly<Record<string, () => CareScene>> = {
   stays: () => ({
     care: 'surveyor', follows: true, look: [0, 0.95, 0.3], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.4, 1.5, H] } },
     script: (s) => {
-      const goes = Math.max(0, s.t - 14.2);
+      const since = Math.max(0, s.t - 14.2);
+      const goes = since - (1 - Math.exp(-3 * since)) / 3; // (nobody has his pace at once)
       careBeat(s.g, s.ids.surveyor!, s.t < 13 ? 'stays' : 'after_book', s.t < 13 ? undefined : s.ids.me!);
       if (goes > 0) {
         s.place('surveyor', [0, 2.4 * goes, 0]);
