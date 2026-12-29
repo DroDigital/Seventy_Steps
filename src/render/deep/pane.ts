@@ -20,6 +20,7 @@ uniform vec4 rim;     // how much of the edge has taken light; and a beat that r
 uniform sampler2D tOff; uniform vec4 off_; uniform float reach;   // how far off the opening a point is (figures.ts offEdge): the box that is kept over, and 1 over its sides; and the farthest
 ${WINDOW_GLSL}
 ${TONE_GLSL}
+vec4 themAt(vec3 from, vec3 way, float side) { return vec4(0.0); }
 void main() {
   vec3 look = rays * vec3(gl_FragCoord.x, rows - gl_FragCoord.y, 1.0);
   o = vec4(0.0);

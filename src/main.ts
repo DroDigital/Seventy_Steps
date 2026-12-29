@@ -37,6 +37,7 @@ import { endingSanity } from './render/finaleMind';
 import { createSignViews } from './render/signViews';
 import { createSignCallViews } from './render/signCallViews';
 import { createPortalViews } from './render/portalViews';
+import { createStepThrough } from './render/stepThrough';
 import { createRealmLook } from './render/realmLook';
 import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
@@ -297,7 +298,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const signs = createSignViews(scene, game, particles, lights);
   const signCallMarks = createSignCallViews(scene, game); // what a sign is worth resting at for now (systems/signCalls.ts)
   const finale = __DEMO__ ? null : createFinaleLook(scene);
-  const portals = createPortalViews(scene, game, particles); // round 60: the gates' veils, walked through
+  const step = createStepThrough(game, views.walkers, () => !!game.player.mount.active); // 2026-12-29: whoever walks into a gate is seen in its window
+  pipeline.stepThrough(step);
+  const portals = createPortalViews(scene, game, particles, step); // round 60: the gates' veils, walked through
   const ground = createGroundFx(); // what blows and bolts leave on the ground and send along it, shared by the horrors' attacks and the storm's (round 51, 52)
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
   const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
@@ -496,6 +499,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         placeLantern(game, alpha);
         if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
+        step.update(camera.position, views.flame, lantern);
         pharaoh?.update(alpha);
         lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern, enclosed && !hall); // (a flame gone dark has no halo)
         shafts.update(camera.position, time, camera);

@@ -18,8 +18,17 @@ import { burnRigLamps } from './rigLamps';
 import { rutOf } from './snowPrints';
 import { worldUniforms } from './worldMaterial';
 
-/** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
-export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure, time: number, dt: number, alpha?: number): number | undefined; cover(eye: THREE.Vector3, lamp: THREE.Vector3): number; mate(f: Figure, time: number, rides: boolean): number | undefined } {
+export interface MountViews {
+  /** `place` and `mate` say how high the cushion they sit on is, in the world, while there is one: what the skirts of a coat lie on. */
+  place(f: Figure, time: number, dt: number, alpha?: number): number | undefined;
+  mate(f: Figure, time: number, rides: boolean): number | undefined;
+  /** What carries them, as it stands in the world (null: nothing does). */
+  readonly root: THREE.Object3D | null;
+  /** How much of a light at `lamp` the seat back takes from `eye`, 0 to 1 (the lantern's halo is drawn by what it leaves). */
+  cover(eye: THREE.Vector3, lamp: THREE.Vector3): number;
+}
+
+export function createMountViews(scene: THREE.Scene, g: Game): MountViews {
   const visuals = new Map<string, MountVisual>();
   let current: MountVisual | null = null;
   let shown = 0;
@@ -193,6 +202,10 @@ export function createMountViews(scene: THREE.Scene, g: Game): { place(f: Figure
       }
       f.root.updateMatrixWorld(true);
       return f.root.matrixWorld.elements[13] + blend * benchOf(current.mate);
+    },
+    /** What carries them, as it stands in the world (null: nothing does). */
+    get root() {
+      return current?.root.visible ? current.root : null;
     },
     /** How much of a light at `lamp` the seat back takes from `eye`, 0 to 1 (the lantern's halo is drawn by what it leaves). */
     cover(eye, lamp) {

@@ -6,6 +6,7 @@ import { enterGate } from '../src/systems/gateWalk';
 import { passGate } from '../src/systems/checkpoints';
 import type { ParticleSpec, Particles } from '../src/render/particles';
 import { createPortalViews, PORTAL } from '../src/render/portalViews';
+import { createStepThrough } from '../src/render/stepThrough';
 import { goTo } from './worldHelpers';
 
 function rig() {
@@ -13,7 +14,7 @@ function rig() {
   const scene = new THREE.Scene();
   const got: ParticleSpec[] = [];
   const fx: Particles = { spawn: (p) => void got.push(p), update: () => undefined };
-  const views = createPortalViews(scene, g, fx);
+  const views = createPortalViews(scene, g, fx, createStepThrough(g, () => [], () => false));
   const veils = (): THREE.Mesh[] => scene.children.flatMap((c) => c.children).filter((m): m is THREE.Mesh => m instanceof THREE.Mesh);
   const at = (id: string): THREE.ShaderMaterial => {
     const t = gatePlace(id)!;

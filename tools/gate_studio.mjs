@@ -2,21 +2,22 @@
  * Photographs the gates in the studio (tools/gates/studio.ts): the frame, the veil and the ground alone, in seconds, for work on them; how a gate
  * looks where it stands is tools/gate_shots.mjs. Needs Playwright (`PLAYWRIGHT_MODULE`) and the dev server (`npm run dev`).
  *
- *   node tools/gate_studio.mjs <out.png> [--views front,near] [--cols 4] [--scale 1.6] [--width 512] [--gain 1] [--warm 3] [--flare in|out[:seconds into it]] [--me a:c] [--url u] <gate id | frame> ... | all | frames
+ *   node tools/gate_studio.mjs <out.png> [--views front,near] [--cols 4] [--scale 1.6] [--width 512] [--gain 1] [--warm 3] [--flare in|out[:seconds into it]] [--walk seconds[:grey|automobile][:back][:across],...] [--me a:c] [--url u] <gate id | frame> ... | all | frames
  *
  * Writes one sheet of every gate asked for in every view (as gate_shots.mjs names them). `--me` stands the investigator there (metres out from the
- * veil and to the right), as `--me 30:0` for a gate asleep.
+ * veil and to the right), as `--me 30:0` for a gate asleep. `--walk 0.3,0.6,0.9` has them walk in on the game's own steps, a picture at each of those seconds after the step
+ * into it (below 0: before it), riding or not, from the gate's back, or so many metres off the middle; the view `eye` is the game's own camera behind them.
  */
 
 import { writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const out = args[0];
-const FLAGS = ['--views', '--cols', '--scale', '--width', '--gain', '--warm', '--flare', '--me', '--url'];
+const FLAGS = ['--views', '--cols', '--scale', '--width', '--gain', '--warm', '--flare', '--walk', '--me', '--url'];
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const taken = new Set(FLAGS.flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wants = args.slice(1).filter((a, i) => !a.startsWith('--') && !taken.has(i + 1));
-const VIEWS = { far: [22, 5, 2.0, 0, 0, 2.6], front: [8.5, 2.2, 1.9, 0, 0, 2.7], near: [4.6, -0.9, 1.75, 0, 0, 2.15], close: [2.4, 0.5, 1.7, 0, 0, 1.9], side: [4.2, 4.6, 1.8, 0, 0, 2.4], back: [-8, 2.4, 1.9, 0, 0, 2.7], square: [7.5, 0, 2.2, 0, 0, 2.9] };
+const VIEWS = { eye: null, far: [22, 5, 2.0, 0, 0, 2.6], front: [8.5, 2.2, 1.9, 0, 0, 2.7], near: [4.6, -0.9, 1.75, 0, 0, 2.15], close: [2.4, 0.5, 1.7, 0, 0, 1.9], side: [4.2, 4.6, 1.8, 0, 0, 2.4], back: [-8, 2.4, 1.9, 0, 0, 2.7], square: [7.5, 0, 2.2, 0, 0, 2.9] };
 const views = flag('--views', 'front').split(',').map((v) => (v.startsWith('p:') ? v.slice(2).split(':').map(Number) : VIEWS[v]));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -35,10 +36,10 @@ const list = await page.evaluate((wants) => {
   }).map((g) => ({ id: g.id, theme: g.theme }));
 }, wants);
 const shots = [];
-for (const g of list) for (const view of views) {
+for (const g of list) for (const view of views) for (const walk of flag('--walk', '').split(',')) {
   const t = Date.now();
   const me = flag('--me', '');
-  shots.push({ name: g.theme, url: await page.evaluate((s) => window.studio.shoot(s), { gate: g.id, view, flare: flag('--flare', undefined), gain: Number(flag('--gain', 1)), warm: Number(flag('--warm', 3)), scale: Number(flag('--scale', 1.6)), ...(me && { me: me.split(':').map(Number) }) }) });
+  shots.push({ name: `${g.theme} ${walk}`, url: await page.evaluate((s) => window.studio.shoot(s), { gate: g.id, view: view ?? null, walk: walk || undefined, flare: flag('--flare', undefined), gain: Number(flag('--gain', 1)), warm: Number(flag('--warm', 3)), scale: Number(flag('--scale', 1.6)), ...(me && { me: me.split(':').map(Number) }) }) });
   if (args.includes('--times')) console.log(g.id, `${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
 const cols = Math.min(shots.length, Number(flag('--cols', 4)));

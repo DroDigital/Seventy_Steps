@@ -28,6 +28,7 @@ import { createPresent } from './present';
 import { castSilhouettes } from './silhouetteCasters';
 import { halosIn } from './halos';
 import { createSoftDepth, drawSoft, softenedIn } from './softParticles';
+import type { StepThrough } from './stepThrough';
 import { worldUniforms } from './worldMaterial';
 
 export interface Pipeline {
@@ -66,6 +67,8 @@ export interface Pipeline {
   softParticles(mesh: THREE.Mesh | undefined): void;
   /** The faces near the eye displaced (2026-12-22: render/displaceField.ts): what the camera sees of them drawn before the world is, for it to light. */
   nearField(field: NearField): void;
+  /** Who walks into a gate (2026-12-29: render/stepThrough.ts): what of them is past its pane is pictured before the world is drawn, for the gate's window to show. */
+  stepThrough(step: StepThrough): void;
   /** Starts compiling every shader the scene and the post pass need; resolves once they can be drawn without a stall. */
   compile(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
   /** The same for what draws `o` alone, whatever scene it comes to stand in (three's lights and fog are used by none; 2026-12-21: the near field's programs, render/displaceField.ts). */
@@ -114,6 +117,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const softDepth = createSoftDepth(target.depthTexture!, RENDER.width, RENDER.height); // the world's depth for the particles to meet softly (round 113)
   let soft: THREE.Mesh | null = null;
   let near: NearField | null = null;
+  let step: StepThrough | null = null;
   const picture = new THREE.WebGLRenderTarget(RENDER.width, RENDER.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); // what the post pass draws, at the low-res size (the last pass filters it bilinearly where two of its pixels share a screen pixel)
   const present = createPresent(picture.texture);
   const passage = createPassage(picture.texture, target.depthTexture, post.uniforms, RENDER.width, RENDER.height);
@@ -160,6 +164,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
       pu.uProj.value.copy(camera.projectionMatrix);
       pu.uView.value.copy(camera.matrixWorldInverse);
       near?.draw(renderer, camera, target.width, target.height);
+      step?.draw(renderer, camera, target.width, target.height);
       renderer.setRenderTarget(target);
       drawSoft(renderer, target, softDepth, [...halosIn(scene), ...softenedIn(scene), ...(soft ? [soft] : [])], camera, () => {
         renderer.render(scene, camera);
@@ -216,6 +221,9 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     },
     nearField(field) {
       near = field;
+    },
+    stepThrough(who) {
+      step = who;
     },
     async warm(scene, camera) {
       await compile(scene, camera);

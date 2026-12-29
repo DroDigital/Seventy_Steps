@@ -57,6 +57,7 @@ import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
 import { wickFlame } from './lantern';
+import { goneThrough } from './stepThrough';
 import { burnMatch } from './matchFlame';
 import { lanternGain } from './lanternLife';
 import { isPilot, pilotOf } from '../systems/seats';
@@ -98,6 +99,8 @@ export interface ActorViews {
   rise(seconds: number): void;
   /** The figures drawn, posed as they are this frame. */
   figures(): Iterable<readonly [Entity, Figure]>;
+  /** What is drawn of the investigator: themselves, what carries them, and whoever rides along (stepThrough.ts: all of them go through a gate together). */
+  walkers(): readonly THREE.Object3D[];
   /** The smokers at their pipes this frame (render/pipeSmoke.ts draws the smoke). */
   readonly smokers: readonly Smoker[];
   /** Where the glow light sits this frame (the Echo drop), or null. */
@@ -360,7 +363,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
     if (f.flame && id === g.player.id) flame = f.flame.getWorldPosition(flameAt); // posed: it tumbles with a roll
-    if (f.flameMesh && pilot) wickFlame(f.flameMesh, lanternGain(g, alpha), id === g.player.id ? 0.37 : 0.71); // (a companion's flame burns as the investigator's does)
+    if (f.flameMesh && pilot) wickFlame(f.flameMesh, flame && id === g.player.id && goneThrough(flame) ? 0 : lanternGain(g, alpha), id === g.player.id ? 0.37 : 0.71); // (a companion's flame burns as the investigator's does)
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
       const me = g.ecs.c.transform.get(g.player.id);
@@ -410,7 +413,11 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       return swingEdge;
     },
     flameCover(eye) {
-      return flame ? mounts.cover(eye, flame) : 0;
+      return !flame ? 0 : goneThrough(flame) ? 1 : mounts.cover(eye, flame); // (past a gate's pane it is that window's to show)
+    },
+    walkers() {
+      const mate = g.coop?.aboard && g.player.mount.active ? views.get(g.coop.seat.id)?.figure.root : undefined;
+      return [views.get(g.player.id)?.figure.root, mounts.root, mate].filter((o) => !!o);
     },
     update(alpha, time, shelter = false, budget = Infinity) {
       sheltered = shelter;

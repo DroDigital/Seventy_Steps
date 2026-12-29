@@ -72,6 +72,7 @@ export const worldUniforms = {
   uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point (said in full: a Vector4's own w is 1, and a lamp of a scene that lays none was a window that lit nothing) light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
+  uGone: { value: new THREE.Vector4(0, 0, 0, 1) }, // 2026-12-29: nothing past this plane is drawn (which way that lies, and how far off): whoever walks into a gate is in the land beyond it from its pane on (stepThrough.ts, which gives their own materials one of their own); here: there is none
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
   uReflectOn: { value: 0 },
   uReflectLevel: { value: WORLD.seaLevel }, // 2026-12-23: the height of the water it is mirrored in: the sea's, or an inland water's (reflection.ts)

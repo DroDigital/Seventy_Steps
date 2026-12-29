@@ -24,6 +24,7 @@ import { createPortalAir } from './portalAir';
 import { openingOf, outlineTexture } from './portalOutline';
 import { portalWindow } from './portalWindow';
 import { PORTAL_FRAG, PORTAL_VERT } from './shaders/portal';
+import type { StepThrough } from './stepThrough';
 import { worldUniforms } from './worldMaterial';
 
 export { PORTAL };
@@ -70,7 +71,8 @@ export function seenBeyond(id: string): PaneLight {
   return { sky, lamp, mist, edge: ANOMALY.purple };
 }
 
-export function createPortalViews(scene: THREE.Scene, g: Game, particles: Particles): PortalViews {
+/** `step`: who goes through, for the windows to show (stepThrough.ts). */
+export function createPortalViews(scene: THREE.Scene, g: Game, particles: Particles, step: Pick<StepThrough, 'through'>): PortalViews {
   const views = new Map<Entity, View>();
   const byGate = new Map<string, View>();
   const air = createPortalAir(particles);
@@ -100,7 +102,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
       uniforms: {
         ...worldUniforms, uTime: { value: 0 }, uTurn: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uTouch: { value: 0 }, uBurst: { value: 0 }, uSeen: { value: 0 },
         uSky: { value: v3(sky) }, uLamp: { value: v3(lamp) }, uMist: { value: v3(mist) }, uEdge: { value: v3(ANOMALY.purple) },
-        uBody: { value: new THREE.Vector3() }, uOutline: { value: pane.box }, tOutline: { value: pane.tex }, tView: { value: nothing },
+        uBody: { value: new THREE.Vector3() }, uOutline: { value: pane.box }, tOutline: { value: pane.tex }, tView: { value: nothing }, ...step.through(gate),
       },
       vertexShader: PORTAL_VERT,
       fragmentShader: PORTAL_FRAG,
@@ -156,7 +158,6 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
     if (!v) return;
     v.pull = { at: NaN, seconds: frames / 60 };
     for (let i = 0; i < PORTAL.burst; i++) mote(v, 2);
-    ring(v, 1);
   });
   g.events.on('Travelled', ({ via, to }) => {
     const v = via === 'gate' ? byGate.get(to) : undefined;
