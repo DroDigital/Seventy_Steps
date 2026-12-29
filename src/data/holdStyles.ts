@@ -1,0 +1,19 @@
+/**
+ * The ways the investigator is held by what has caught him (2026-12-29, docs/AFFLICTIONS.md §5), one for each kind of grip: which of his clips plays (`held.<style>`,
+ * tools/player/clips/held.py), where on his body the grabber's hands, nippers or coils lie, and how he comes out of it. Which blow holds him how: data/grips.ts.
+ */
+
+export const HOLD_STYLES = ['throat', 'clasp', 'borne', 'wrapped', 'engulfed', 'pinned', 'clung', 'shoulder'] as const;
+export type HoldStyle = (typeof HOLD_STYLES)[number];
+
+/** How a hold ends when it is not broken: thrown clear, or let fall where he was. */
+export type HoldEnd = 'flung' | 'dropped';
+
+/** What the picture is told of a hold (systems/grapple.ts writes it, render/playerPose.ts plays it). */
+export interface HeldPose {
+  style: HoldStyle;
+  t: number; // frames since he was caught
+  wrench: number; // 0 to 1: how hard he is fighting the grip at this moment
+  hurt: number; // frames since it last hurt him
+  lift: number; // metres his whole body is off the ground
+}
