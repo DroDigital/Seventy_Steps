@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { locale, setLocale } from '../src/core/i18n';
 import { emptyInput } from '../src/core/input';
 import { gatePlace, signPlace, travel } from '../src/systems/checkpoints';
+import { CLOSES_IN } from '../src/data/passage';
 import { WORLD } from '../src/data/tuning';
 import { createWorldGame, stepGame } from '../src/systems/game';
-import { createJourneys, DYING_MS } from '../src/ui/journeys';
-import { inkLine, lineLight, veilField, type Veil } from '../src/ui/veil';
+import { createJourneys, DYING_MS, gateCalled, UNMADE_MS } from '../src/ui/journeys';
+import type { How, Veil } from '../src/ui/veil';
 import { worldLayout } from '../src/world/placements';
 import { press, scriptedGame } from './helpers';
 import { goTo, record, slay } from './worldHelpers';
@@ -15,13 +17,16 @@ function fakeVeil() {
   let finish: (() => void) | null = null;
   let fill = 0;
   const asked: string[] = [];
+  const hows: (How & { seconds?: number })[] = [];
   const veil: Veil = {
-    cover: (words = '', _secs?: number, line?: string) => (asked.push(line ? `cover ${words} · ${line}` : `cover ${words}`), (fill = 0), new Promise<void>((r) => (finish = () => ((covered = true), r())))),
+    cover: (words = '', seconds?: number, line?: string, how: How = {}) => (asked.push(line ? `cover ${words} · ${line}` : `cover ${words}`), hows.push({ ...how, seconds }), (fill = 0), new Promise<void>((r) => (finish = () => ((covered = true), r())))),
     lift: () => (asked.push('lift'), (covered = false), Promise.resolve()),
     darken: () => void (covered = true),
-    alone: () => undefined,
-    settled: () => undefined,
+    hidden: () => undefined,
+    settled: () => Promise.resolve(),
     progress: (share) => void (fill = Math.max(fill, share)),
+    sees: () => undefined,
+    frame: () => undefined,
     get fill() {
       return fill;
     },
@@ -31,9 +36,16 @@ function fakeVeil() {
     get active() {
       return covered;
     },
+    get bare() {
+      return covered;
+    },
   };
-  return { veil, asked, covers: async () => (finish?.(), await Promise.resolve()) };
+  return { veil, asked, hows, covers: async () => (finish?.(), await Promise.resolve()) };
 }
+/** What waits on what is done already comes to its turn. */
+const flushed = async (): Promise<void> => {
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+};
 
 let now = 0;
 const at = (ms: number): void => void (now = ms);
@@ -43,13 +55,11 @@ afterEach(() => at(0));
 const pos = (g: ReturnType<typeof createWorldGame>) => g.ecs.c.transform.get(g.player.id)!.pos;
 
 describe('journeys (ui/journeys.ts)', () => {
-  it('a gate walked into is a journey: the veil falls over the walk in the light of the realm beyond, the world still stepping, and holds once they are through (round 60)', () => {
+  /** Walked into the gate `hub_australia`, as far as its veil. */
+  const enters = () => {
     const g = createWorldGame();
-    const { veil, asked } = fakeVeil();
-    const lights: unknown[] = [];
-    const cover = veil.cover;
-    veil.cover = (words, secs, line, light) => (lights.push(light), cover(words, secs, line));
-    const j = createJourneys(g, veil);
+    const f = fakeVeil();
+    const j = createJourneys(g, f.veil);
     const gate = gatePlace('hub_australia')!;
     goTo(g, gate.arrive.x, gate.arrive.z);
     stepGame(g, emptyInput());
@@ -60,14 +70,74 @@ describe('journeys (ui/journeys.ts)', () => {
       if (f) stepGame(g, f);
     }
     expect(g.player.gatePass).not.toBeNull();
-    expect(asked).toEqual([`cover ${gatePlace(gate.to)!.name.toUpperCase()}`]);
-    expect(lights[0]).toHaveLength(3); // the far realm's light
+    return { g, j, gate, ...f };
+  };
+
+  it('a gate walked into is a journey: this side of it goes into its mouth over the walk, in the light of the realm beyond, the world still stepping, and holds once they are through (round 60)', async () => {
+    const { g, j, gate, asked, hows, covers } = enters();
+    expect(asked).toEqual([`cover ${gateCalled(gate.id).toUpperCase()}`]); // the gate that is walked into: the realm beyond is named by its own card
+    expect(hows[0]).toMatchObject({ way: 'gate', gate: gate.id });
+    expect(hows[0]!.light).toHaveLength(3); // the far realm's light
+    expect(hows[0]!.seconds).toBeLessThan(g.player.gatePass!.frames / 60 - 0.3); // (and its last pixels are in before the walk is done)
     expect(j.busy).toBe(true);
     expect(j.still).toBe(false); // the walk on into the light goes on under it
+    for (let i = 0; i < 400; i++) {
+      const f = j.before(emptyInput());
+      if (f) stepGame(g, f);
+    }
+    expect(g.player.gatePass).toMatchObject({ frame: g.player.gatePass!.frames - 1 }); // its last step waits until nothing of this side is seen (2026-12-28)
+    await covers();
     while (g.player.gatePass) stepGame(g, j.before(emptyInput()) ?? emptyInput());
     expect(pos(g)).toMatchObject({ x: gatePlace(gate.to)!.arrive.x, z: gatePlace(gate.to)!.arrive.z });
     expect(j.before(emptyInput())).toEqual(emptyInput()); // then as any journey: one step on arrival...
     expect(j.before(emptyInput())).toBeNull(); // ...and the world waits while the far side is made
+  });
+
+  it('one who falls on the last steps into a gate has died, and wakes from under the veil (2026-12-28)', async () => {
+    const { g, j, asked, hows, covers } = enters();
+    const respawned = record(g, 'Respawned');
+    const id = g.player.id;
+    const a = g.ecs.c.actor.get(id)!;
+    g.ecs.c.health.get(id)!.hp = 0;
+    Object.assign(a, { move: 'death', frame: 0 });
+    g.events.emit('Died', { entity: id, killer: null, at: { ...pos(g) } });
+    await covers(); // (what was going goes)
+    for (let i = 0; i < 5; i++) stepGame(g, j.before(emptyInput()) ?? emptyInput());
+    expect(g.player.gatePass).toBeNull();
+    j.update(0);
+    expect(asked).toHaveLength(1); // (nothing draws back: they are not to be seen lying there and then not)
+    at(DYING_MS + 100);
+    j.update(0);
+    expect(asked[1]).toMatch(/^cover MISKATONIC QUAD · \S/);
+    expect(hows[1]).toMatchObject({ way: 'death' });
+    for (let i = 0; i < 400 && !respawned.length; i++) {
+      const f = j.before(emptyInput());
+      if (f) stepGame(g, f);
+    }
+    expect(respawned).toHaveLength(1);
+    j.update(0);
+    at(DYING_MS + 1200);
+    j.update(0);
+    await flushed();
+    expect(asked.at(-1)).toBe('lift');
+  });
+
+  it('each goes its own way: across the land, down into the dream, into death; and out of the world to the title, which stands still meanwhile (2026-12-28)', async () => {
+    const g = createWorldGame();
+    const { veil, hows, covers } = fakeVeil();
+    createJourneys(g, veil).go('ARKHAM', () => undefined);
+    createJourneys(g, veil).go('THE WOOD', () => undefined, 'A line of its own.');
+    expect(hows.map((h) => h.way)).toEqual(['travel', 'dream']);
+    const j = createJourneys(g, veil);
+    const left = vi.fn();
+    j.leave(left);
+    expect(hows[2]!.way).toBe('title');
+    expect([j.busy, j.still, j.before(emptyInput())]).toEqual([true, true, null]);
+    expect(left).not.toHaveBeenCalled();
+    await covers();
+    await flushed();
+    expect(left).toHaveBeenCalledOnce();
+    expect(j.still).toBe(true); // (nothing goes on in a world that has been left)
   });
 
   it('a jump waits under the veil: the world stands still while it covers, takes a step on arrival, waits for the chunks, then the veil lifts', async () => {
@@ -89,6 +159,7 @@ describe('journeys (ui/journeys.ts)', () => {
     j.update(3); // chunks still building
     expect(asked).toEqual(['cover ARKHAM']);
     j.update(0);
+    await flushed();
     expect(asked).toEqual(['cover ARKHAM', 'lift']);
     expect(j.still).toBe(false);
   });
@@ -108,6 +179,7 @@ describe('journeys (ui/journeys.ts)', () => {
     expect(asked).toHaveLength(1); // a journey without a line would have lifted by now
     at(3500);
     j.update(0);
+    await flushed();
     expect(asked.at(-1)).toBe('lift');
   });
 
@@ -126,7 +198,7 @@ describe('journeys (ui/journeys.ts)', () => {
 
   it('dying, the veil falls and the death throes wait for it before the respawn', async () => {
     const { g, deepOne } = scriptedGame();
-    const { veil, asked, covers } = fakeVeil();
+    const { veil, asked, hows, covers } = fakeVeil();
     const j = createJourneys(g, veil);
     const respawned = record(g, 'Respawned');
     slay(g, deepOne);
@@ -137,6 +209,7 @@ describe('journeys (ui/journeys.ts)', () => {
     j.update(0);
     expect(asked).toHaveLength(1);
     expect(asked[0]).toMatch(/^cover THE ELDER SIGN · \S/); // in the dark, where UNMADE stood alone before it, what the last blow teaches is read (round 54)
+    expect(hows[0]!.way).toBe('death');
     for (let i = 0; i < 400; i++) {
       const input = j.before(emptyInput());
       if (input) stepGame(g, input);
@@ -152,6 +225,7 @@ describe('journeys (ui/journeys.ts)', () => {
     j.update(0);
     at(DYING_MS + 3100);
     j.update(0);
+    await flushed();
     expect(asked.at(-1)).toBe('lift');
   });
 });
@@ -177,7 +251,7 @@ describe('loading under the veil (playtest round 10)', () => {
     expect(veil.fill).toBe(1);
   });
 
-  it('what is left to make only farther out, in the mist, is not told on the line, and holds the journey no longer than a moment (2026-12-28)', () => {
+  it('what is left to make only farther out, in the mist, is not told on the line, and holds the journey no longer than a moment (2026-12-28)', async () => {
     const { veil, j, asked } = arrived();
     veil.progress(0.5);
     j.arrive();
@@ -189,22 +263,25 @@ describe('loading under the veil (playtest round 10)', () => {
     expect(veil.fill).toBe(1);
     at(1700);
     j.update(1, 1);
+    await flushed();
     expect(asked).not.toContain('lift');
     at(1900);
     j.update(1, 1);
+    await flushed();
     expect(asked).toContain('lift');
   });
 
-  it('and does not wait for them at all once they are made', () => {
+  it('and does not wait for them at all once they are made', async () => {
     const { j, asked } = arrived();
     j.arrive();
     j.update(2, 2);
     at(1000);
     j.update(0, 0);
+    await flushed();
     expect(asked).toContain('lift');
   });
 
-  it('what stands in the place of the veil\'s dark comes to its end before the veil draws back (2026-12-28)', async () => {
+  it('what is seen in the dark comes to its end before the other place does (2026-12-28)', async () => {
     let whole = (): void => undefined;
     const { j, asked, veil } = arrived(() => Promise.resolve());
     veil.settled = () => new Promise<void>((r) => (whole = r));
@@ -212,24 +289,26 @@ describe('loading under the veil (playtest round 10)', () => {
     j.update(0);
     at(1000);
     j.update(0);
-    for (let i = 0; i < 5; i++) await Promise.resolve();
+    await flushed();
     expect(asked).not.toContain('lift'); // (the world is ready; the last of the seventy is not down yet)
     expect(j.still).toBe(true);
     whole();
-    for (let i = 0; i < 5; i++) await Promise.resolve();
+    await flushed();
     expect(asked).toContain('lift');
   });
 
-  it('the hold counts from its first frame, so a slow making does not rob the chunks of their time', () => {
+  it('the hold counts from its first frame, so a slow making does not rob the chunks of their time', async () => {
     const { j, asked } = arrived();
     j.arrive();
     at(5000); // the making took five seconds
     j.update(3);
     at(8000);
     j.update(3);
+    await flushed();
     expect(asked).not.toContain('lift'); // three seconds of building so far: they wait on
     at(9100);
     j.update(3);
+    await flushed();
     expect(asked).toContain('lift'); // at most four
   });
 
@@ -249,33 +328,32 @@ describe('loading under the veil (playtest round 10)', () => {
     expect(j.before(emptyInput())).toBeNull(); // still, while it is made ready
     expect(j.still).toBe(true);
     done();
-    await Promise.resolve();
-    await Promise.resolve();
+    await flushed();
     expect(asked).toEqual(['lift']);
     expect(reveal).toHaveBeenCalledOnce();
     expect(j.still).toBe(false);
   });
 });
 
-describe('the veil (ui/veil.ts)', () => {
-  it('creeps in from the edges: nothing covered at 0, everything at 1, the corners before the centre', () => {
-    const [w, h] = [48, 27];
-    const f = veilField(w, h);
-    const values = [...f];
-    expect(Math.max(...values)).toBeLessThan(inkLine(0));
-    expect(Math.min(...values)).toBeGreaterThan(inkLine(1));
-    const centre = f[Math.floor(h / 2) * w + Math.floor(w / 2)];
-    for (const corner of [f[0], f[w - 1], f[(h - 1) * w], f[h * w - 1]]) expect(corner).toBeGreaterThan(centre);
+describe('what is said on the way', () => {
+  const was = locale();
+  afterEach(() => setLocale(was));
+
+  it('a gate is called what it is, and no more, in every language: where it leads is a note for the map', () => {
+    for (let l = 0; l < 4; l++) {
+      setLocale(l);
+      for (const { id } of worldLayout().gates) {
+        const name = gateCalled(id);
+        expect(name.length, `${id} in ${l}`).toBeGreaterThan(3);
+        expect(name, `${id} in ${l}`).not.toMatch(/[()]/);
+      }
+    }
+    setLocale(0);
+    expect(['innsmouth_alert', 'dream_wood_gate', 'dream_deeper', 'vermont_cylinder'].map(gateCalled)).toEqual(['The Alert', 'Gate of Deeper Slumber', 'Gate of Deeper Slumber', 'Brain Cylinder']);
   });
 
-  it('fills its line from the middle outwards, its tips glinting, the rest a dim track (playtest round 10)', () => {
-    expect(lineLight(0, 0)).toBe(0); // nothing made yet: all track
-    for (const dx of [0, 10, -10, 16, -16]) expect(lineLight(dx, 0.5)).toBe(1);
-    expect(lineLight(17, 0.5)).toBe(0.5);
-    expect(lineLight(-17, 0.5)).toBe(0.5);
-    expect(lineLight(25, 0.5)).toBe(0);
-    expect(lineLight(33, 1)).toBe(1);
-    expect(lineLight(34, 1)).toBe(0.5);
-    expect(lineLight(35, 1)).toBe(-1); // beyond its ends
+  it('UNMADE stands on while the world is unmade behind it, and has begun to go before nothing of that is left', () => {
+    expect(UNMADE_MS).toBeGreaterThan(DYING_MS);
+    expect(UNMADE_MS).toBeLessThan(DYING_MS + CLOSES_IN.death * 1000);
   });
 });

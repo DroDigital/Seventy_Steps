@@ -39,7 +39,7 @@ import { createPartCards } from './partCards';
 import { createRealmCards } from './realmCards';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
-import { DYING_MS } from './journeys';
+import { UNMADE_MS } from './journeys';
 import { BONE, createHudCounters, createHudRibbons, el, flinch, GOLD, PAPER, percent, SERIF, setStyle, setText } from './hudKit';
 import { createLootFeed } from './lootFeed';
 import { bleeding } from '../systems/sanity';
@@ -189,7 +189,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
     dying = true; // UNMADE alone: the bars, notices and plates fade, and no other great words are shown over it
     board.clear(clock.now); // (and the notice that is up goes, not to be seen again at the waking)
     banner.show(tr('hud.unmade'), 'death');
-    setTimeout(() => banner.hide(), DYING_MS); // it fades as the veil falls (journeys.ts), which says what the last blow teaches
+    setTimeout(() => banner.hide(), UNMADE_MS); // it stands while the world is unmade behind it, and goes with the last of that (journeys.ts); what the last blow teaches is said in the dark
   });
   g.events.on('Fell', () => void ((dying = true), board.clear(clock.now))); // over an edge: the screen is already giving way to the dark, and nothing else is written on it
   g.events.on('Respawned', () => {

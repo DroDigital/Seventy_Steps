@@ -40,6 +40,8 @@ uniform vec3 uHeart;  // what it closes on, in the world
 uniform vec4 uOrder;  // near (m), sky, land, ink
 uniform vec2 uHold;   // how much longer a light holds on; the pull
 uniform float uSeed;
+uniform vec4 uWho;    // where the investigator stands, and how far about there is theirs (0: they go with the rest)
+uniform float uTall;  // and how high (m)
 
 float hash3(ivec3 p) { return h(uint(p.x) * 1597u + uint(p.y) * 51749u + uint(p.z) * 244957u + uint(uSeed)); }
 float noise(vec3 p) {
@@ -67,10 +69,10 @@ void main() {
   vec3 way = from / max(far, 0.001);
   bool sky = d > 0.99999 || far > 700.0;
   vec2 e = (p - uEye) / uSize.y;
-  float lid = abs(e.y) * 2.1 + e.x * e.x * 0.8 + abs(e.x) * 0.24; // the sky opens as an eye does: a slit, then a lens
+  float brow = pow(abs(e.y), 0.74), lid = (brow + sqrt(brow * brow + 2.44 * e.x * e.x)) / 1.48; // the sky opens as an eye does: a slit, then an almond, round over its middle and drawn out to a point at either side
   float m;
   if (sky) {
-    m = uOrder.y * sqrt(clamp((lid + (ink(vec3(way * 5.0)) - 0.5) * 0.26 * min(1.0, 0.15 + lid * 2.0)) / 1.35, 0.0, 1.0));
+    m = uOrder.y * sqrt(clamp((lid + (ink(vec3(way * 5.0)) - 0.5) * 0.15 * min(1.0, 0.1 + lid * 2.0)) / 1.35, 0.0, 1.0));
   } else {
     float near = uOrder.x / (uOrder.x + far);
     float run = ink(vec3(way * 5.5 + vec3(0.0, log(far + 0.6) * 0.55, 0.0))) - 0.5; // tendrils: they reach along the ground toward the heart
@@ -83,6 +85,12 @@ void main() {
   float z = depth_(px), zx = depth_(px + ivec2(1, 0)), zy = depth_(px + ivec2(0, 1)), zw = depth_(px - ivec2(1, 0)), zs = depth_(px - ivec2(0, 1));
   float fold = abs(zx + zw - 2.0 * z) + abs(zy + zs - 2.0 * z);
   float line = sky ? 0.0 : max(smoothstep(0.07, 0.30, length(tone)) * 0.8, smoothstep(0.05, 0.30, fold));
+  if (uWho.w > 0.0 && !sky) { // the investigator goes last, and as one: from the hands and the hat inward
+    vec3 at = from + uHeart - uWho.xyz;
+    float is = smoothstep(uWho.w, uWho.w * 0.8, length(at.xz)) * smoothstep(0.02, 0.10, at.y) * smoothstep(uTall + 0.2, uTall, at.y);
+    float out_ = length(vec3(at.x, (at.y - uTall * 0.55) * 0.8, at.z)) / uTall + (noise(at * 6.0) - 0.5) * 0.12;
+    m = mix(m, max(m, 0.80 + 0.18 * clamp(1.0 - out_ * 1.7, 0.0, 1.0)), is);
+  }
   m += uHold.x * bright * (uHold.x > 0.0 ? 1.0 - m : m);
   m = clamp(m, 0.0, 1.0);
   if (uGo > 0.0) m = mix(uHeat / uLong * (sky ? 0.22 : 1.0), 1.0, m); // (the front comes before the going: a sky, which has little to burn, is quicker lit)
@@ -202,7 +210,7 @@ void main() {
   float dither = bayer(ivec2(gl_FragCoord.xy));
   float shine = vInk.x * (1.0 - vInk.y * vInk.y * 0.8) + 0.22 * exp(-vInk.y * 9.0);
   vec3 lit = ramp(floor(shine * 26.0 + dither) / 26.0) / 255.0;
-  if (uLight.r + uLight.g + uLight.b > 0.0) lit = mix(lit, uLight * (0.2 + shine * 1.25), 0.7);
+  if (uLight.r + uLight.g + uLight.b > 0.0) lit = mix(lit, uLight * (0.42 + shine * 1.15), 0.8); // (it flies through the light of a gate, and is never darker than that)
   if (vInk.w > 0.985 && vInk.y < 0.6) lit = vec3(0.91, 0.84, 0.98);
   gl_FragColor = vec4(mix(lit, vOwn, vInk.z * 0.6), 1.0);
 }

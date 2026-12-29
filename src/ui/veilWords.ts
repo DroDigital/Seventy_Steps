@@ -1,8 +1,8 @@
 /**
  * What is said in the dark between two places (2026-12-28, asked: the loading screen brought up to the standard of the rest; docs/VEIL.md): the name of
  * where we are bound, under the sign, and a line to read under that. The name comes a letter at a time, each out of a violet light that sinks into
- * bone; the line a moment after it. Nothing that is said is snatched away: a line that could not be read in so short a dark stays where it is, over the
- * world that comes, for as long as it wants to be read in, and in a long wait another comes in its place. All that moves here is an opacity or a shift,
+ * bone; the line a moment after it. Nothing that is said is snatched away: a line that could not be read in so short a dark stays on over the world
+ * that comes, for as long as it wants to be read in, sinking out of the investigator's way; and in a long wait another comes in its place. All that moves here is an opacity or a shift,
  * which the browser goes on drawing while the page itself is busy making the world.
  */
 
@@ -10,10 +10,10 @@ import { INK, readSeconds, VEIL } from '../data/uiMood';
 import { CAPTION_BAND, captionSize } from './captions';
 import { BONE, el, PERIOD } from './hudKit';
 import { inkDelays, inkLetters, inkSeed } from './inkTitle';
-import { nextLore } from './loreLine';
+import { nameUnderVeil, nextLore } from './loreLine';
 import { reducedMotion } from './menuFx';
 import { HALO_SMALL } from './softShade';
-import { PICTURE_LAYER } from './uiScale';
+import { PICTURE_LAYER, uiScale } from './uiScale';
 
 export interface VeilWords {
   /** What is to be said from now on: a place's name, and the line under it (none given: the next of the lore lines); nothing at all without a name. */
@@ -50,6 +50,7 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
   const letters = el(`position:relative;text-shadow:${DUSK}`, '', over);
   const under = el(`max-width:min(600px,80%);margin-top:26px;font-style:italic;letter-spacing:.015em;line-height:1.5;font-size:${captionSize(17)};text-wrap:balance;text-shadow:${HALO_SMALL}`, '', column);
   const read = el(`display:inline;${CAPTION_BAND}`, '', under);
+  document.body.append(root);
 
   let [name, line] = ['', '']; // what is to be said, or is
   let there = false; // they stand in the dark
@@ -117,6 +118,7 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
       clear();
       set();
       Object.assign(root.style, { display: 'block', visibility: 'visible' });
+      nameUnderVeil(name);
       placed();
       const { span, letter, sink, glow } = VEIL.name;
       if (reducedMotion()) {
@@ -143,6 +145,11 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
         later(VEIL.out + 0.05, gone);
         return;
       }
+      const [whole, stands] = [root.getBoundingClientRect(), read.getBoundingClientRect()];
+      const down = Math.max(0, whole.top + whole.height * VEIL.stays.at - (stands.top + stands.height / 2)) / uiScale();
+      if (reducedMotion()) { // (it is not to move: it goes, and is there)
+        moving.push(under.animate([{ opacity: 0.9 }, { opacity: 0, offset: 0.4 }, { opacity: 0, transform: `translateY(${down}px)`, offset: 0.401 }, { opacity: 0.9, transform: `translateY(${down}px)` }], { duration: VEIL.stays.takes * 1000, fill: 'both' }));
+      } else moving.push(under.animate([{ transform: 'none' }, { transform: `translateY(${down}px)` }], { duration: VEIL.stays.takes * 1000, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'both' }));
       later(left, () => {
         fades(under, VEIL.lingers);
         later(VEIL.lingers + 0.05, gone);

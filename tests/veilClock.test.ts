@@ -1,0 +1,353 @@
+/**
+ * The veil's clock (ui/veil.ts, docs/VEIL.md): the world comes apart over the water and is gone before a journey is made; the other place comes together
+ * about the lantern; a late frame skips nothing that is to be seen, and a slow machine is not held by it for ever; a journey begun too soon, or come to
+ * nothing, leaves no half of a world behind; and the water is told each of these things once, in time.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_IN, type WayId } from '../src/data/passage';
+import type { Stand } from '../src/render/passage';
+import type { GateSeen, Sight } from '../src/render/sight';
+import type { Deep } from '../src/ui/deep';
+import { createVeil, type Veil } from '../src/ui/veil';
+import type { VeilWords } from '../src/ui/veilWords';
+
+let clock = 0;
+beforeEach(() => {
+  clock = 1000;
+  vi.spyOn(performance, 'now').mockImplementation(() => clock);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const FLAME = { x: 3, y: 1.1, z: -4 };
+/** A veil with a water, words and a world that only write down what they are told. */
+function scene(world: Partial<Sight> = {}) {
+  const told: string[] = [];
+  let awake = false;
+  const deep = {
+    begin: vi.fn((how: { way: string }, over = false) => (told.push(`begin ${how.way}${over ? ' over the page' : ''}`), void (awake = true))),
+    gate: vi.fn(() => void told.push('gate')),
+    mouth: vi.fn(),
+    stir: vi.fn(() => void told.push('stir')),
+    shut: vi.fn(() => void told.push('shut')),
+    kindle: vi.fn(),
+    lift: vi.fn(() => void told.push('lift')),
+    rest: vi.fn(() => (awake && told.push('rest'), void (awake = false))),
+    again: vi.fn(() => Promise.resolve()),
+    get awake() {
+      return awake;
+    },
+    set awake(on) {
+      awake = on;
+    },
+  };
+  const words = { say: vi.fn((name: string, line?: string) => void told.push(line ? `say ${name} · ${line}` : `say ${name}`)), come: vi.fn(() => void told.push('come')), go: vi.fn(() => void told.push('go')), hide: vi.fn() };
+  const sight = { passage: { stand: null as Stand | null }, seen: () => ({ x: 0.4, y: 0.8, metre: 0.06 }), flame: () => ({ ...FLAME }), who: () => ({ x: 0, y: 0, z: 0, around: 0.8, tall: 2 }), roofed: () => false, stress: () => 0.2, gate: () => null, ...world } satisfies Sight;
+  const veil = createVeil(() => deep as unknown as Deep, words satisfies VeilWords);
+  veil.sees(sight);
+  told.length = 0;
+  return { veil, deep, words, sight, told, stand: () => sight.passage.stand };
+}
+const frame = (veil: Veil, ms = 1000 / 60): void => {
+  clock += ms;
+  veil.frame(clock);
+};
+/** Frames until `done`, `each` after every one; the seconds they took. */
+const until = (veil: Veil, done: () => boolean, each?: () => void, ms = 1000 / 60): number => {
+  const from = clock;
+  while (!done() && clock - from < 60_000) {
+    frame(veil, ms);
+    each?.();
+  }
+  return (clock - from) / 1000;
+};
+const flushed = async (): Promise<void> => {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+};
+const nothing = (s: Stand | null): boolean => !!s && s.go === 1 && s.at > s.long + s.look.life;
+
+describe('a journey', () => {
+  it('takes the world apart, and is made only once nothing of it stands and that has been seen', async () => {
+    const { veil, stand, told, deep } = scene();
+    let covered = false;
+    void veil.cover('ARKHAM', undefined, 'A line.').then(() => (covered = true));
+    expect(told).toEqual(['say ARKHAM · A line.', 'begin travel']);
+    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'travel', flame: [0.4, 0.8], stress: 0.2 });
+    expect([veil.active, veil.bare, veil.covered]).toEqual([true, true, false]);
+    let last = 0;
+    let seenGone = 0;
+    const took = until(veil, () => veil.covered, () => {
+      const s = stand()!;
+      if (nothing(s)) return void seenGone++;
+      expect(s).toMatchObject({ go: 1, long: CLOSES_IN.travel, heart: FLAME, look: CLOSES.travel });
+      expect(s.at).toBeGreaterThan(last);
+      last = s.at;
+      if (s.at < s.long) expect(told).not.toContain('shut');
+    });
+    await flushed();
+    expect(covered).toBe(true);
+    expect(seenGone).toBe(2); // (a frame of nothing, and the one that finds it shown)
+    expect(took).toBeCloseTo(CLOSES_IN.travel + LAST_FLIGHT * CLOSES.travel.life, 1);
+    expect(told).toEqual(['say ARKHAM · A line.', 'begin travel', 'stir', 'shut', 'come']);
+  });
+
+  it.each(['travel', 'gate', 'death', 'dream'] as const satisfies readonly WayId[])('by %s sends the first light out behind the last of the world, and says where we are going once the flame is past it: all of it before a journey is made', (way) => {
+    const mouth = { heart: { x: 7, y: 2.2, z: 9 }, corners: [], opening: {} as GateSeen['opening'], land: Promise.resolve(null) } satisfies GateSeen;
+    const { veil, stand, told } = scene({ gate: () => mouth });
+    void veil.cover('ARKHAM', undefined, undefined, { way, gate: way === 'gate' ? 'hub_australia' : undefined });
+    const when: Record<string, number> = {};
+    until(veil, () => veil.covered, () => {
+      const s = stand()!;
+      for (const what of ['stir', 'shut', 'come']) if (told.includes(what)) when[what] ??= nothing(s) ? s.long + LAST_FLIGHT * CLOSES[way].life : s.at;
+    });
+    const long = CLOSES_IN[way];
+    expect(when.stir).toBeCloseTo(long - LIGHTS_BEFORE, 1);
+    expect(when.shut).toBeCloseTo(long, 1);
+    expect(when.come).toBeCloseTo(Math.min(long + NAME_AFTER[way], long + LAST_FLIGHT * CLOSES[way].life), 1);
+  });
+
+  it('and brings the other place together about the lantern, once it has been drawn unseen and the water knows where that hangs', async () => {
+    const { veil, stand, told, deep, sight } = scene();
+    void veil.cover('ARKHAM');
+    until(veil, () => veil.covered);
+    told.length = 0;
+    let [flame, whole] = [{ x: 90, y: 2, z: 50 }, false];
+    sight.flame = () => ({ ...flame });
+    void veil.lift().then(() => (whole = true));
+    expect(told).toEqual(['go']);
+    expect(veil.covered).toBe(false); // its frames are drawn from here on...
+    frame(veil, 900); // ...the first of them long in coming
+    expect(nothing(stand())).toBe(true);
+    expect(deep.lift).not.toHaveBeenCalled();
+    flame = { x: 91, y: 2, z: 50 }; // (a scene that begins with it has its camera from the second)
+    frame(veil);
+    expect(deep.lift).toHaveBeenCalledWith([0.4, 0.8]);
+    flame = { x: 95, y: 2, z: 50 }; // (it is walking on already)
+    let [waited, last, back] = [0, 0, 0];
+    const from = clock;
+    until(veil, () => !veil.active, () => {
+      const s = stand();
+      if (nothing(s)) return void (waited = (clock - from) / 1000);
+      if (s) {
+        expect(s).toMatchObject({ go: -1, long: OPENS_IN, heart: { x: 91, y: 2, z: 50 }, look: OPENS });
+        expect(s.at).toBeGreaterThan(last);
+        last = s.at;
+        if (!veil.bare && !back) back = s.at / s.long;
+      }
+    });
+    await flushed();
+    expect(waited).toBeCloseTo(OPENS_AFTER.travel, 1);
+    expect(back).toBeGreaterThan(0.55); // the bars come back once most of it stands
+    expect(back).toBeLessThan(0.75);
+    expect(whole).toBe(true);
+    expect(stand()).toBeNull(); // the picture itself, and not a pass more than that
+    expect(told).toEqual(['go', 'lift', 'rest']);
+  });
+
+  it('skips nothing for a frame that came late, and is not for ever about it on a machine that has only such', () => {
+    const { veil, stand } = scene();
+    void veil.cover('ARKHAM');
+    frame(veil);
+    const before = stand()!.at;
+    frame(veil, 1500);
+    expect(stand()!.at - before).toBeCloseTo(1 / 12);
+    const slow = scene();
+    void slow.veil.cover('ARKHAM');
+    expect(until(slow.veil, () => slow.veil.covered, undefined, 700)).toBeLessThan(8);
+    void slow.veil.lift();
+    expect(until(slow.veil, () => !slow.veil.active, undefined, 700)).toBeLessThan(8);
+  });
+
+  it('begins anew each time: another rift, another place in the sky', () => {
+    const { veil, stand } = scene();
+    const seen = [0, 1, 2].map(() => {
+      void veil.cover('ARKHAM');
+      frame(veil);
+      const { seed, eye } = stand()!;
+      expect(eye[0]).toBeGreaterThan(0.35);
+      expect(eye[0]).toBeLessThan(0.65);
+      expect(eye[1]).toBeGreaterThan(0.68);
+      expect(eye[1]).toBeLessThan(0.8);
+      until(veil, () => veil.covered);
+      void veil.lift();
+      until(veil, () => !veil.active);
+      return `${seed} ${eye.join()}`;
+    });
+    expect(new Set(seen).size).toBe(3);
+  });
+});
+
+describe('a journey that is not like the others', () => {
+  it('begun while the world still comes together lets it be whole first, and hurries that', async () => {
+    const { veil, stand, told } = scene();
+    void veil.cover('ARKHAM');
+    until(veil, () => veil.covered);
+    let [lifted, covered] = [false, false];
+    void veil.lift().then(() => (lifted = true));
+    for (let i = 0; i < 30; i++) frame(veil);
+    const at = stand()!.at;
+    void veil.cover('KADATH').then(() => (covered = true));
+    await flushed();
+    expect([lifted, covered]).toEqual([true, false]);
+    frame(veil);
+    expect(stand()!.at - at).toBeCloseTo(3 / 60);
+    told.length = 0;
+    until(veil, () => veil.covered);
+    await flushed();
+    expect(covered).toBe(true);
+    expect(told).toEqual(['rest', 'begin travel', 'stir', 'shut', 'come']);
+  });
+
+  it('that comes to nothing goes back the way it came, and leaves the world whole', async () => {
+    const { veil, stand, told } = scene();
+    void veil.cover('ARKHAM');
+    for (let i = 0; i < 30; i++) frame(veil);
+    let [last, whole] = [stand()!.at, false];
+    void veil.lift().then(() => (whole = true));
+    until(veil, () => !veil.active, () => {
+      if (!stand()) return;
+      expect(stand()!.go).toBe(1);
+      expect(stand()!.at).toBeLessThan(last);
+      last = stand()!.at;
+    });
+    await flushed();
+    expect(whole).toBe(true);
+    expect(stand()).toBeNull();
+    expect(told).toEqual(['say ARKHAM', 'begin travel', 'go', 'rest']); // (nothing was said in a dark that never came)
+  });
+
+  it('into a gate: the world goes into its mouth, wherever that is seen from, frame by frame, and both sides lie in the light of the realm beyond', () => {
+    const land = Promise.resolve(null);
+    const mouth: GateSeen = { heart: { x: 7, y: 2.2, z: 9 }, corners: [[-1, 0], [1, 0], [1, 3], [-1, 3]], opening: {} as GateSeen['opening'], land };
+    let near = 0.05;
+    const { veil, stand, deep, told } = scene({ gate: (id) => (id === 'hub_australia' ? mouth : null), seen: () => ({ x: 0.5, y: 0.4, metre: near }) });
+    const light = [0.2, 0.4, 0.6] as const;
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia', light });
+    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'gate', gate: { corners: mouth.corners, metre: 0.05 }, light, flame: [0.5, 0.4] });
+    expect(deep.gate).toHaveBeenCalledWith(mouth.opening, land);
+    frame(veil);
+    expect(stand()).toMatchObject({ look: CLOSES.gate, long: 0.8, heart: mouth.heart, light, eye: [0.5, 0.6] });
+    near = 0.08;
+    frame(veil);
+    expect(deep.mouth).toHaveBeenLastCalledWith([0.5, 0.4], 0.08); // (the water has it where the world does: it stands there until nothing else does)
+    until(veil, () => veil.covered);
+    void veil.lift();
+    until(veil, () => !veil.active, () => !nothing(stand()) && stand() && expect(stand()).toMatchObject({ go: -1, light, heart: FLAME }));
+    expect(told).toEqual(['say KADATH', 'begin gate', 'gate', 'stir', 'shut', 'come', 'go', 'lift', 'rest']);
+  });
+
+  it('through a gate that cannot be seen is one across the land', () => {
+    const { veil, deep } = scene();
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'nowhere' });
+    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'travel', gate: undefined });
+    expect(until(veil, () => veil.covered)).toBeLessThan(1.6);
+  });
+
+  it('out of the world, to the title, is into water alone: no sign, no words', async () => {
+    const { veil, told, stand } = scene();
+    let left = false;
+    void veil.cover('', undefined, undefined, { way: 'title' }).then(() => (left = true));
+    until(veil, () => veil.covered);
+    await flushed();
+    expect(left).toBe(true);
+    expect(nothing(stand())).toBe(true);
+    expect(told).toEqual(['say ', 'begin title']);
+  });
+
+  it('under a roof lays the way out over what there is, and nothing is seen of a sky', () => {
+    const { veil, stand } = scene({ roofed: () => true });
+    void veil.cover('ARKHAM');
+    frame(veil);
+    expect(stand()!.look.near).toBeLessThan(CLOSES.travel.near);
+    expect(stand()!.look.land).toBeLessThan(CLOSES.travel.land);
+  });
+
+  it('where nothing is to move is told so to the picture, and has no last flight to wait for', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { veil, stand } = scene();
+    void veil.cover('ARKHAM');
+    frame(veil);
+    expect(stand()!.calm).toBe(true);
+    expect(until(veil, () => veil.covered)).toBeCloseTo(CLOSES_IN.travel, 1);
+  });
+});
+
+describe('a world that is only being made', () => {
+  it('is dark at once: the water, the sign as it is made, and where we are once that is known', () => {
+    const { veil, told, deep, stand } = scene();
+    veil.darken();
+    expect([veil.covered, veil.active, veil.bare]).toEqual([true, true, true]);
+    expect(nothing(stand())).toBe(true);
+    veil.progress(0.4);
+    veil.progress(0.2); // (never less)
+    expect(veil.fill).toBe(0.4);
+    veil.darken('THE QUAD');
+    expect(veil.fill).toBe(0.4);
+    expect(told).toEqual(['begin title over the page', 'shut', 'say ', 'come', 'say THE QUAD', 'come']);
+    expect(deep.kindle.mock.calls.map(([share]) => share)).toEqual([0, 0.4, 0.4]);
+  });
+
+  it('goes on from the title in the water that we have sunk into', () => {
+    const { veil, told, deep } = scene();
+    deep.awake = true;
+    veil.darken();
+    expect(told).toEqual(['say ', 'come']);
+  });
+
+  it('is hidden by the opening of a new game, and shows the sign again once that is over and it is not made yet', () => {
+    const { veil, told, deep } = scene();
+    deep.awake = true;
+    veil.darken();
+    veil.hidden();
+    veil.progress(0.7); // (made behind it: nobody is there to be told)
+    expect(deep.kindle).not.toHaveBeenCalled();
+    veil.darken('THE QUAD');
+    expect(told).toEqual(['say ', 'come', 'rest', 'begin title over the page', 'shut', 'say THE QUAD', 'come']);
+    expect(deep.kindle).toHaveBeenLastCalledWith(0.7);
+  });
+
+  it('opens as every other does', () => {
+    const { veil, stand, told } = scene();
+    veil.darken('THE QUAD');
+    void veil.lift();
+    until(veil, () => !veil.active);
+    expect(stand()).toBeNull();
+    expect(told.slice(-3)).toEqual(['go', 'lift', 'rest']);
+  });
+});
+
+describe('what it waits for, and what it keeps out of', () => {
+  it('waits for the last of the seventy, but not for ever', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const { veil, deep } = scene();
+    deep.again.mockReturnValue(new Promise(() => undefined));
+    veil.darken();
+    let over = false;
+    void veil.settled().then(() => (over = true));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(over).toBe(false);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(over).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('a line that stayed on is not read through a menu', () => {
+    const { veil, words } = scene();
+    veil.frame(clock, true);
+    veil.frame(clock);
+    expect(words.hide.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('the next journey is told from its own beginning', () => {
+    const { veil } = scene();
+    veil.darken();
+    veil.progress(1);
+    void veil.lift();
+    until(veil, () => !veil.active);
+    void veil.cover('ARKHAM');
+    expect(veil.fill).toBe(0);
+  });
+});

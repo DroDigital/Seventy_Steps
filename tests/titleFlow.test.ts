@@ -13,7 +13,7 @@ const state = vi.hoisted(() => ({ desktop: undefined as object | undefined }));
 const play = vi.hoisted(() => vi.fn());
 const show = vi.hoisted(() => vi.fn());
 const call = vi.hoisted(() => vi.fn());
-const deep = vi.hoisted(() => ({ whole: Promise.resolve() as Promise<void>, stands: false, sink: vi.fn(), end: vi.fn(), calm: vi.fn() }));
+const deep = vi.hoisted(() => ({ whole: Promise.resolve() as Promise<void>, sink: vi.fn(), end: vi.fn(), calm: vi.fn() }));
 vi.mock('../src/ui/desktop', () => ({ get desktop() { return state.desktop; } }));
 vi.mock('../src/render/audio/music', () => ({ playMenuMusic: play }));
 vi.mock('../src/ui/deep', () => ({ theDeep: () => deep }));
@@ -39,7 +39,6 @@ beforeEach(() => {
   state.desktop = undefined;
   opened = 0;
   deep.whole = Promise.resolve();
-  deep.stands = false;
   for (const f of [play, show, call, deep.sink, deep.end, deep.calm]) f.mockReset();
   call.mockReturnValue(vi.fn());
   play.mockReturnValue(music());
@@ -144,21 +143,7 @@ describe('the dream begins once it is dark', () => {
     expect(start).toHaveBeenCalledWith(true, 'deep');
     expect(vi.mocked(s.veil.darken).mock.invocationCallOrder[0]).toBeLessThan(start.mock.invocationCallOrder[0]!);
     expect(close.mock.invocationCallOrder[0]).toBeLessThan(start.mock.invocationCallOrder[0]!);
-    expect(start.mock.invocationCallOrder[0]).toBeLessThan(deep.end.mock.invocationCallOrder[0]!); // (the water stays until there is something over it)
-  });
-
-  it('leaves the water standing in the place of the veil\'s dark, whose own it is to let go of', async () => {
-    state.desktop = {};
-    deep.sink.mockResolvedValue(undefined);
-    deep.stands = true;
-    const [s, start] = [shell(), vi.fn()];
-    title(s, Promise.resolve(), start);
-    await held();
-    options.start(false, vi.fn(), undefined);
-    await settle();
-    expect(s.veil.darken).toHaveBeenCalledWith('', deep);
-    expect(start).toHaveBeenCalledTimes(1);
-    expect(deep.end).not.toHaveBeenCalled();
+    expect(deep.end).not.toHaveBeenCalled(); // (the water stays: it is the veil's from there on, and its own to let go of)
   });
 
   it('begun anew from an ending, it goes the same way down with no menu and no theme between', async () => {

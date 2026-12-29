@@ -320,7 +320,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
-  veil.sees(createSight(pipeline.passage, camera, () => worldUniforms.uFlamePos.value, () => Math.min(1 - game.mind.sanity / 100, settings.fxCap))); // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)
+  veil.sees(createSight(pipeline.passage, camera, () => worldUniforms.uFlamePos.value, () => ({ at: game.ecs.c.transform.get(game.player.id)!.pos, rides: !!game.player.mount.active }), () => Math.min(1 - game.mind.sanity / 100, settings.fxCap))); // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);

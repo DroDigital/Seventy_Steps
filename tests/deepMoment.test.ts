@@ -1,9 +1,10 @@
 /**
- * The water's clock (render/deep/moment.ts): a quick start still shows the seventy, a slow one lets the thing come up unlit in the dark; the menu wakes
- * it; its loop has no seam; and a choice takes us down past it, into a dark where the seventy come again as the world is made. And the grid the picture
- * is drawn on (ui/deep.ts), at every window's size.
+ * The water's clock before the menu and behind it (render/deep/moment.ts): a quick start still shows the seventy, a slow one lets the thing come up unlit
+ * in the dark; the menu wakes it; its loop has no seam; and a choice takes us down past it, into the dark that every journey goes through
+ * (tests/deepBetween.test.ts). And the grid the picture is drawn on (ui/deep.ts), at every window's size.
  */
 import { describe, expect, it } from 'vitest';
+import { createBetween } from '../src/render/deep/between';
 import { createClock, facing, SINKS, type Clock, type Moment } from '../src/render/deep/moment';
 import { SEVENTY, SIGN, type Swim } from '../src/render/deep/seventy';
 import { BEATS, LOOP } from '../src/render/deep/thing';
@@ -181,59 +182,32 @@ describe('when the dream begins', () => {
     expect(clock.gone).toBe(false);
     pass(clock, 0.1);
     expect(clock.gone).toBe(true);
-    expect([clock.now.lit, clock.now.rise, seen(clock.now)]).toEqual([0, 0, 0]);
+    expect([clock.now.lit, seen(clock.now)]).toEqual([0, 0]);
     expect(clock.now.dusk).toBeLessThan(0.2); // (what drifts by is still seen: a picture that went black here looked like a game that had stopped)
     expect(clock.now.sunk).toBeGreaterThan(1.5); // (the thing, and the name's own light, are far above by then)
   });
 
-  it('eases out of the fall without a jerk, and drifts on for as long as it takes', () => {
+  it('goes on into the dark between two places without a jerk, eases out of the fall there, and drifts on for as long as it takes', () => {
     const clock = under();
+    const dark = createBetween();
+    dark.size(640, 360);
     let last = { ...clock.now };
-    pass(clock, 20, (m) => {
-      expect(m.speed).toBeLessThanOrEqual(last.speed);
-      expect(last.speed - m.speed).toBeLessThan(0.15);
+    dark.begin({ way: 'title', eye: [0, 0], flame: [320, 180], stress: 0 }, clock.now);
+    dark.shut();
+    expect(dark.now).toMatchObject({ t: last.t, sunk: last.sunk });
+    for (let s = 0; s < 20; s += FRAME) {
+      dark.pass(FRAME);
+      const m = dark.now;
+      expect(m.speed).toBeLessThanOrEqual(last.speed + 1e-9);
+      expect(last.speed - m.speed).toBeLessThan(0.25); // (3.6 screens a second, let go of over a second)
       expect(m.speed).toBeGreaterThan(0.04);
       expect(m.sunk).toBeGreaterThan(last.sunk);
       expect(m.dusk).toBeLessThanOrEqual(last.dusk);
+      expect([m.lit, m.rise]).toEqual([0, 0]);
       last = { ...m };
-    });
-    expect(last.dusk).toBe(0);
-  });
-
-  it.each([false, true])('there the seventy come again as the world is made, never at a blow, and all of them only once it is (where nothing moves: %s)', (calm) => {
-    const clock = under(calm);
-    const lives = (seconds: number): number => {
-      let before = seen(clock.now);
-      pass(clock, seconds, (m) => {
-        const now = seen(m);
-        expect(now).toBeGreaterThanOrEqual(before);
-        expect(now - before).toBeLessThanOrEqual(6);
-        before = now;
-      });
-      return before;
-    };
-    const first = lives(1);
-    expect(first).toBeGreaterThan(5); // (told of nothing yet, some come all the same: nobody is to think that it stands)
-    expect(lives(1)).toBeGreaterThan(first);
-    expect(lives(60)).toBeLessThan(SEVENTY);
-    expect(clock.whole).toBe(false);
-    clock.kindle(1);
-    lives(0.5);
-    expect(clock.whole).toBe(false); // (the last are still on their way)
-    lives(1);
-    expect(clock.whole).toBe(true);
-  });
-
-  it('is not long about it where the world was made in a moment', () => {
-    const clock = under();
-    clock.kindle(1);
-    let took = 0;
-    while (!clock.whole) {
-      clock.pass(FRAME);
-      took += FRAME;
     }
-    expect(took).toBeGreaterThan(1);
-    expect(took).toBeLessThan(1.5);
+    expect(last.dusk).toBe(0);
+    expect(last.speed).toBeLessThan(0.05);
   });
 
   it('only darkens where nothing is to move, and before that stands lit and still', () => {
@@ -252,9 +226,9 @@ describe('when the dream begins', () => {
       last = m.dusk;
     });
     expect(last).toBe(1);
-    pass(clock, 1);
-    expect(clock.gone).toBe(true);
-    expect(clock.now).toMatchObject({ t: 0, sunk: 0, speed: 0, dusk: 0, lit: 0, rise: 0 });
+    while (!clock.gone) clock.pass(FRAME);
+    expect(clock.now).toMatchObject({ t: 0, sunk: 0, speed: 0, dusk: 1 });
+    expect(seen(clock.now)).toBe(0);
   });
 });
 

@@ -31,7 +31,8 @@ export interface Moment {
   eye: Four; // where the thing is seen: aside from the picture's middle (shares of its width and height, y up), its size and how bright, each against the title's
   flame: Four; // the lantern's flame: where (the picture's pixels from its top left), how strong, how large
   glow: Three; // the colour it burns in (0..1)
-  door: Four; // the light in a far gate's arch: where its middle is (pixels), how near (its size against the arch's own), how strong
+  door: Four; // a gate in the dark: where its middle is (pixels), how near (its size against its own), how strong
+  flare: number; // how far there is nothing but light in it yet, and not the land beyond (0..1)
   stair: Four; // the stair into the dream: how many turns down it we are, how far it has turned (turns), how many of its steps are lit, how strong all of it is
   tint: Four; // the colour the seventy are lit in, and how far they take it (0: the violets)
   thread: Two; // the living line under the place's name: how far it is drawn out from its middle, how strong
@@ -43,7 +44,7 @@ export const still = (): Moment => ({
   t: 0, face: 0, rise: 0, lit: 0, open: 0, sunk: 0, speed: 0, dusk: 0,
   title: [0.5, 0.7, 0.145, 0.095], menu: [0.5, 0.34, 0.12, 0.175], lean: [0.5, 0.36, 99],
   lights: new Float32Array(LIGHT_POINTS * 4), calm: false,
-  eye: [0, 0, 1, 1], flame: [0, 0, 0, 1], glow: [1, 0.62, 0.24], door: [0, 0, 1, 0], stair: [0, 0, 0, 0], tint: [0, 0, 0, 0], thread: [0, 0], onward: [0, 0, 0],
+  eye: [0, 0, 1, 1], flame: [0, 0, 0, 1], glow: [1, 0.62, 0.24], door: [0, 0, 1, 0], flare: 0, stair: [0, 0, 0, 0], tint: [0, 0, 0, 0], thread: [0, 0], onward: [0, 0, 0],
 });
 
 /** When, before the menu, the thing begins to come up in the dark, and when it is there (s): a quick start never sees it. */
@@ -65,7 +66,7 @@ const DIMS = 0.15;
 export const DRIFTS = 0.045;
 const EASES = 0.5;
 export const SEES = 0.6;
-/** How fast we go `down` seconds after the fall's end. */
+/** How fast we go `down` seconds after the fall's end (between.ts goes on from there). */
 export const eased = (down: number): number => DRIFTS + (FALLS - DRIFTS) * Math.exp(-down / EASES);
 export const clamp = (v: number): number => Math.min(1, Math.max(0, v));
 export const smooth = (a: number, b: number, v: number): number => ((x) => x * x * (3 - 2 * x))(clamp((v - a) / (b - a)));
@@ -155,20 +156,13 @@ export function createClock(): Clock {
       struck += dt;
       now.lean = [now.lean[0] + (aim[0] - now.lean[0]) * ease, now.lean[1] + (aim[1] - now.lean[1]) * ease, struck];
       if (sinking >= 0) {
-        const there = gone();
         sinking += dt;
         const k = clamp(sinking / SINKS);
-        const down = Math.max(0, sinking - SINKS); // seconds we have been down there
-        now.speed = now.calm ? 0 : there ? eased(down) : FALLS * k * k;
+        now.speed = now.calm ? 0 : FALLS * k * k;
         now.sunk += now.speed * dt;
-        now.dusk = (now.calm ? smooth(0, 0.97, k) : DIMS * smooth(0.3, 0.9, k)) * (1 - smooth(0, SEES, down)); // (where nothing moves, only the dark can take it away)
+        now.dusk = now.calm ? smooth(0, 0.97, k) : DIMS * smooth(0.3, 0.9, k); // (where nothing moves, only the dark can take it away)
         if (!now.calm) now.lit = Math.min(now.lit, k < 0.85 ? 3 - 2 * smooth(0.25, 0.85, k) : 1 - smooth(0.85, 1, k));
         now.open *= 1 - smooth(0, 0.3, k); // (the words are going: there is nothing left to be quiet behind)
-        if (there) [now.rise, now.lit, now.face] = [0, 0, 0]; // (it hangs far above us)
-        else if (gone()) { // we are past them all: they are let go of
-          [share, sent, gap, swim] = [0, 0, 0, null];
-          since.fill(-1);
-        }
       }
       draw();
     },

@@ -11,7 +11,7 @@ import { roofedAt } from '../world/terrain';
 import { GATE_MIDDLE } from './deep/figures';
 import type { Opening } from './deep/picture';
 import { GATE_OPENING } from './gateOpenings';
-import type { Passage } from './passage';
+import type { Body, Passage } from './passage';
 import { openingOf } from './portalOutline';
 import { portalWindow } from './portalWindow';
 
@@ -38,6 +38,8 @@ export interface Sight {
   seen(p: Spot): { readonly x: number; readonly y: number; readonly metre: number } | null;
   /** Where the lantern's flame is. */
   flame(): Spot;
+  /** Where the investigator stands, with what carries them. */
+  who(): Body;
   /** Whether the camera is under a roof. */
   roofed(): boolean;
   /** How much a failing mind sees (0..1). */
@@ -45,8 +47,12 @@ export interface Sight {
   gate(id: string): GateSeen | null;
 }
 
-/** `flame`: where the lantern hangs now; `stress`: 0..1. */
-export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.PerspectiveCamera, flame: () => Spot, stress: () => number): Sight {
+/** The investigator's share of the picture on foot, and in a saddle (m). */
+const ON_FOOT = { around: 0.8, tall: 2.05 } as const;
+const MOUNTED = { around: 1.7, tall: 3.1 } as const;
+
+/** `flame`: where the lantern hangs now; `stands`: where the investigator does, and whether something carries them; `stress`: 0..1. */
+export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.PerspectiveCamera, flame: () => Spot, stands: () => { readonly at: Spot; readonly rides: boolean }, stress: () => number): Sight {
   const v = new THREE.Vector4();
   return {
     passage,
@@ -59,6 +65,10 @@ export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.Persp
     flame() {
       const { x, y, z } = flame();
       return { x, y, z }; // (as it is now: it goes on moving)
+    },
+    who() {
+      const { at, rides } = stands();
+      return { x: at.x, y: at.y, z: at.z, ...(rides ? MOUNTED : ON_FOOT) };
     },
     roofed: () => roofedAt(camera.position.x, camera.position.z),
     stress,

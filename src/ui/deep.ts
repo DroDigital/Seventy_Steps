@@ -41,6 +41,10 @@ export interface Deep {
   begin(how: Journey, over?: boolean): void;
   /** The gate that is walked into, and the picture of the land beyond it, once that is there. */
   gate(opening: Opening, land: Promise<ImageBitmap | null>): void;
+  /** Where that gate is seen by now (its middle, in shares of the game's picture from its top left), and how large a metre of it (a share of the picture's height): it stands there until nothing else does. */
+  mouth(at: readonly [number, number], metre: number): void;
+  /** The last of the world is going: the first of the seventy lights may set out. */
+  stir(): void;
   /** Nothing of the world stands any more. */
   shut(): void;
   /** Every one of the seventy stands on this journey (or nothing can draw them). */
@@ -136,6 +140,8 @@ function createDeep(): Deep {
     const [dpr, picture] = [devicePixelRatio || 1, pictureBox(innerWidth, innerHeight)];
     return [((picture.left + x * picture.width - box.left) * dpr - grid.left) / grid.k, ((picture.top + y * picture.height - box.top) * dpr - grid.top) / grid.k];
   };
+  /** So much of the height of the game's picture, in the deep's own pixels. */
+  const high = (share: number): number => (share * pictureBox(innerWidth, innerHeight).height * (devicePixelRatio || 1)) / grid.k;
   const setOut = (): void => {
     stood(); // (whoever waited for the one before)
     [journey, awake] = [journey + 1, true];
@@ -257,8 +263,7 @@ function createDeep(): Deep {
       setOut();
       el.style.zIndex = over ? LIES.over : LIES.under;
       keepWithin(!over);
-      const metre = (pictureBox(innerWidth, innerHeight).height * (devicePixelRatio || 1)) / grid.k;
-      tell({ begin: { ...how, flame: at(how.flame), gate: how.gate && { ...how.gate, metre: how.gate.metre * metre } }, journey });
+      tell({ begin: { ...how, flame: at(how.flame), gate: how.gate && { ...how.gate, metre: high(how.gate.metre) } }, journey });
     },
     gate(opening, land) {
       const mine = journey;
@@ -266,6 +271,8 @@ function createDeep(): Deep {
       tell({ land: null });
       void land.catch(() => null).then((picture) => (mine === journey && awake ? picture && tell({ land: picture }) : picture?.close()));
     },
+    mouth: (place, metre) => tell({ mouth: at(place), metre: high(metre) }),
+    stir: () => tell({ stir: true }),
     shut: () => tell({ shut: true }),
     again: () => again,
     lift(flame) {

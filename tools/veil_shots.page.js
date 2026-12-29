@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { CLOSES, OPENS } from '../src/data/passage';
+import { CLOSES, LIGHTS_BEFORE, OPENS } from '../src/data/passage';
 import { createBetween } from '../src/render/deep/between';
 import { createPicture } from '../src/render/deep/picture';
 import { GATE_FRAME } from '../src/data/gateFrames';
@@ -116,6 +116,7 @@ export async function startLab() {
       between.now.t = o.since ?? 40;
       if (o.words) between.place([0.5, 0.36, 0.13, 0.03], [0.5, 0.26, 0.2, 0.04]);
       for (let at = 0; at < t - 1e-6; at += 1 / 60) {
+        if (way !== 'title' && at >= closes - LIGHTS_BEFORE) between.stir();
         if (at >= closes) between.shut();
         if (at >= closes) between.kindle(Math.min(1, (at - closes) / (waits - 0.35)));
         if (at >= lifts) between.lift(pixels(to, to.flame));

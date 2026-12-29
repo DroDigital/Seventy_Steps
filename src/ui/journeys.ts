@@ -43,12 +43,16 @@ export interface Journeys {
   readonly budget: number; // ms of chunk building this frame (and, under the veil, as many for the surface relief's sets: main.ts)
 }
 
-const HOLD_MS = [700, 4000] as const; // under the veil after a jump, from its first frame: at least (the seventy lights take as long again to come in once all is made: `settled`), and at most while chunks build
+const HOLD_MS = [850, 4000] as const; // under the veil after a jump, from its first frame: at least (the place's name is read, and the seventy lights stand by then or soon after: `settled`), and at most while chunks build
 const FARTHER_MS = 1800; // ...and at most while nothing is left but a building far off, which goes on being raised in sight (2026-12-28: one dungeon held a full sign its whole four seconds)
 const READ_MS = 3400; // under the veil at least, when it says a journey's own line (round 17: the descent's)
 const BUILD_MS = 24; // chunk building a frame while nothing shows (nothing is drawn under the veil, so it has the frame)
-export const DYING_MS = 2600; // the fall shows this long before the veil comes (round 14: UNMADE had a second, then was gone under the dark)
+export const DYING_MS = 1900; // the fall shows this long before the world begins to go (round 14: UNMADE had a second, then was gone under the dark; 2026-12-28: it stands on over the world as that is unmade behind it, `UNMADE_MS`)
+export const UNMADE_MS = 2300; // ...and UNMADE this long, before it begins to fade: it goes with the last of the world
 const WALK = 0.85; // the share of a walk into a gate in which this side of it goes, to the last pixel
+const GATE_CALLED: Readonly<Record<string, string>> = { dream_wood_gate: 'Gate of Deeper Slumber' }; // the one that is named on the map for the wood it stands in: it is the same gate from either side
+/** What a gate is called, without the note on where it leads that the map needs ("The Alert (to R'lyeh)"): in the dark it is the gate itself that stands over its name, and the card of the realm beyond says that one (ui/realmCards.ts). */
+export const gateCalled = (id: string): string => story(GATE_CALLED[id] ?? gatePlace(id)?.name ?? '').replace(/\s*\([^()]*\)$/, '');
 
 /** `ready` makes the world ready to be seen before the veil lifts (the shaders it needs, main.ts). */
 export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>): Journeys {
@@ -94,7 +98,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     const light = [0, 1, 2].map((k) => Math.min(1, look.grade[3][k] * 0.7 + look.accents[0][k] * 0.3 + 0.08)) as [number, number, number];
     const epigraph = firstEpigraph(twin?.region, met(twin?.region)); // a realm come to for the first time says its epigraph under the veil (round 80)
     [phase, least] = ['entering', epigraph ? epigraphHold(epigraph) : HOLD_MS[0]];
-    void veil.cover(story(twin?.name ?? '').toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light }); // made to close as the walk ends
+    void veil.cover(gateCalled(gate).toUpperCase(), (frames / 60) * WALK - LAST_FLIGHT * CLOSES.gate.life, epigraph, { way: 'gate', gate, light }); // made to close as the walk ends
   });
   g.events.on('Travelled', ({ via }) => void (via === 'gate' && phase === 'entering' && hold()));
 
@@ -111,8 +115,8 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     arrive(after) {
       const at = g.ecs.c.transform.get(g.player.id)!.pos;
       if (g.overworld) {
-        const realm = realmAt(at.x, at.z)?.name;
-        veil.darken(realm && story(realm).toUpperCase());
+        const realm = realmAt(at.x, at.z);
+        veil.darken(realm && met(realm.id) ? story(realm.name).toUpperCase() : ''); // (one come to for the first time is named by its own card, as it is seen: ui/realmCards.ts)
       }
       hold(after);
     },

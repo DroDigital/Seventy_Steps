@@ -298,6 +298,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
         gl.uniform4fv(at.field, field);
         seen = landed ? Math.min(1, seen + 0.12) : 0;
         gl.uniform1f(at.landed, seen);
+        gl.uniform1f(at.flare, m.flare);
       }
       fill();
       if (!body) [skin, body, steps] = [ask(gl, SKIN, SKIN_LIGHT), ask(gl, BODY, POINT), ask(gl, QUAD, STEPS)];

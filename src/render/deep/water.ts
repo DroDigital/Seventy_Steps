@@ -8,7 +8,7 @@
  */
 
 import { ABYSS } from '../../data/abyss';
-import { FAR_VIEW } from '../../data/portalTuning';
+import { FAR_VIEW, PORTAL } from '../../data/portalTuning';
 import { GATE_MIDDLE, GATE_PIXELS, STAIR } from './figures';
 import { SIGN_AT } from './seventy';
 
@@ -38,8 +38,9 @@ const LAND = [122, 0.686] as const;
 export const LAST = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
-uniform sampler2D light, land, edge; uniform float rows, gain, dusk, sunk, t, landed; uniform vec4 flame, door, tint, field; uniform vec3 glow;
+uniform sampler2D light, land, edge; uniform float rows, gain, dusk, sunk, t, landed, flare; uniform vec4 flame, door, tint, field; uniform vec3 glow;
 ${RAMP}
+${HASH}
 float bayer(ivec2 p){ int x=p.x&7, y=p.y&7, v=0; for(int i=0;i<3;i++){ int a=(x>>(2-i))&1, b=(y>>(2-i))&1; v|=((a^b)<<(2*i+1))|(b<<(2*i)); } return (float(v)+.5)/64.; }
 vec3 lean_(vec3 c,float h){ vec3 cold=c*vec3(.52,1.05,1.16)+vec3(0.,c.b*.10,0.), warm=c*vec3(1.30,.92,.93)+vec3(c.b*.05,0.,0.); return h<0.?mix(c,cold,-h):mix(c,warm,h); }
 ${BODY}
@@ -47,21 +48,31 @@ ${BODY}
 vec3 burn(vec3 c,float v){ v=clamp(v,0.,1.); return 255.*(v<.34?c*c*.6*(v/.34):v<.72?mix(c*c*.6,c,(v-.34)/.38):mix(c,mix(c,vec3(1.,.98,.92),.85),(v-.72)/.28)); }
 float halo(vec2 p){ float d=length(p-flame.xy)/flame.w; return .34*exp(-d*d/90.)+.17*exp(-d/24.); }
 float fire(vec2 p){ vec2 q=(p-flame.xy)/flame.w; vec2 k=vec2(q.x*(1.+max(0.,-q.y)*.16),q.y<0.?q.y*.52:q.y*1.25); return 1.05*exp(-dot(k,k)/3.2)+halo(p); }
+/** Where the gate's light comes from, in its own pixels about its middle; and its rays, which stream out from there, as its window in the world has them (render/shaders/portal.ts): the one goes over into the other. */
+const vec2 HEART=vec2(0.,${F((GATE_MIDDLE - PORTAL.heart) * GATE_PIXELS)});
+float ray_(float i,float j){ return h(uint(mod(i,94.))*613u+uint(j+4096.)*1877u); }
+float rays(vec2 q){
+  float a=(atan(q.y,q.x)/6.28318530718+.5)*94., b=t*1.4-length(q)*${F(1.2 / GATE_PIXELS)}, i=floor(a), j=floor(b), f=a-i, g=b-j;
+  f=f*f*(3.-2.*f); g=g*g*(3.-2.*g);
+  return pow(mix(mix(ray_(i,j),ray_(i+1.,j),f),mix(ray_(i,j+1.),ray_(i+1.,j+1.),f),g),3.);
+}
 /** Metres inside the gate's opening (below 0: outside it) at \`q\`, in its own pixels about its middle. */
 float inside(vec2 q){ return textureLod(edge,(vec2(q.x,-q.y)/${F(GATE_PIXELS)}+vec2(0.,${F(GATE_MIDDLE)})-field.xy)*field.zw,0.).r*2.5-.5; }
 /** The light a far gate throws into the water before it: rays, and a glow along its edge. */
 float beyond(vec2 p,float in_){
   vec2 q=(p-door.xy)/door.z; float d=length(q*vec2(1.,.82)), th=atan(q.y,q.x), ray=pow(.5+.5*sin(th*11.+t*.35)*sin(th*7.-t*.27+1.),2.);
-  return (1.-smoothstep(-.03,.03,in_))*(.34*exp(-d/44.)*(.35+.9*ray)+.06*exp(-d/130.));
+  return (1.-smoothstep(-.03,.03,in_))*(.34*exp(-d/44.)*(.35+.9*mix(ray,1.7*rays(q-HEART),flare))+.06*exp(-d/130.));
 }
-/** The land beyond it, as its window shows it; where there is no picture of it (yet), its mist. */
+/** The land beyond it, as its window shows it; where there is no picture of it (yet), its mist; and over that the light one walks into (flare). */
 vec3 there(vec2 p,float in_){
   vec2 q=(p-door.xy)/door.z, u=(p-door.xy)/(${F(LAND[0])}*pow(door.z,${F(LAND[1])})); u.x/=${F(FAR_VIEW.aspect)};
   float rim=exp(-max(in_,0.)*door.z*2.2), fog=.5+.25*sin(q.y*.11-t*.7+sin(q.x*.13+t*.5)*1.7)+.25*sin(q.x*.17+t*.43+sin(q.y*.09-t*.31)*2.1);
   vec3 mist=burn(tint.rgb,.30+.24*fog+.3*rim);
   u.y=u.y>0.?.30*(1.-exp(-u.y/.30)):u.y;                                  // (what lies under the picture's own foot is made up: the ground before it reaches down instead)
   vec2 at=clamp(u+.5,.004,.996); vec3 far=textureLod(land,vec2(at.x,at.y*2./3.),0.).rgb*255.;
-  return mix(mist,far*(.72-.25*rim)+burn(tint.rgb,.45*rim),landed);
+  vec3 seen=mix(mist,far*(.72-.25*rim)+burn(tint.rgb,.45*rim),landed);
+  float r=length(q-HEART)/${F(GATE_PIXELS)}, s=flare*1.4;
+  return seen+255.*(tint.rgb*s*(exp(-r*r*(3.-1.8*min(s,1.)))*1.7+rays(q-HEART)*1.2*smoothstep(.1,.9,r))+s*s*exp(-r*r*2.2)*.8);
 }
 void main(){
   ivec2 px=ivec2(gl_FragCoord.xy); ivec2 at=ivec2(px.x,int(rows)-1-px.y); float d=bayer(at); vec2 p=vec2(at)+.5;
@@ -74,7 +85,7 @@ void main(){
   if(flame.z>0.) c=mix(c,burn(glow,v),min(1.,flame.z*halo(p)*2.4))+burn(glow,floor(flame.z*fire(p)*gain*26.+d)/26.);   // (what is near it is seen in its light)
   if(door.w>0.){
     float in_=inside((p-door.xy)/door.z), open=smoothstep(-.5,.5,in_*door.z*${F(GATE_PIXELS)})*min(1.,door.w);
-    c+=burn(tint.rgb,floor(door.w*beyond(p,in_)*gain*26.+d)/26.);
+    c+=burn(tint.rgb,floor(door.w*(1.+.9*flare)*beyond(p,in_)*gain*26.+d)/26.);
     if(open>0.) ground=mix(ground,there(p,in_)*min(1.,door.w),open*(1.-l.a*min(1.,v*2.)));
   }
   o=vec4(floor((ground+c)/2.+d)*2./255.,1.);

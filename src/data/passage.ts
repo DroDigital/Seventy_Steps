@@ -46,6 +46,10 @@ export const CLOSES_IN: Record<WayId | 'title', number> = { travel: 0.9, gate: 0
 export const OPENS_IN = 1.1;
 /** Seconds after the deep's end has begun (render/deep/between.ts: its lights turn back, or we go through the gate) that the world begins to come over it. */
 export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, gate: 0.36 };
+/** Seconds before nothing of the world stands that the first of the seventy lights sets out behind what is left of it. */
+export const LIGHTS_BEFORE = 0.24;
+/** Seconds after it that the place's name begins to come: once the lantern's flame, on its way to the sign's root, is past where that stands. */
+export const NAME_AFTER: Record<WayId, number> = { travel: 0.08, gate: 0.2, death: 0.42, dream: 0.1 };
 /** The part of the last pixels' flight that is still seen once nothing of the world stands: the jump is made after it, for that may hold the page. */
 export const LAST_FLIGHT = 0.6;
 /** A journey that comes to nothing (a fight takes hold on the way into a gate) goes back the way it came, so many times as fast. */

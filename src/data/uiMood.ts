@@ -33,6 +33,7 @@ export const VEIL = {
   name: { size: 30, fit: 26, spacing: 0.2, span: 0.48, letter: 0.42, sink: 3, glow: 1.5 }, // the place's name: its size (px at UI scale 1) up to so many letters, and smaller past that; its spacing (em); seconds from its first letter's start to its last's, that a letter takes, px below its place that it begins, and seconds of the light each comes out of
   out: 0.34, // seconds the words take to go as the world comes
   lingers: 0.7, // seconds a line that stayed on to be read takes to go
+  stays: { at: 0.845, takes: 1.1 }, // where such a line goes, out of the investigator's way (its middle: a share of the height), and seconds it takes to get there
   rests: 2.4, // seconds a line stands on once it can have been read, before another comes in its place (a long wait)
 };
 

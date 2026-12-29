@@ -1,0 +1,219 @@
+/**
+ * The water between two places (render/deep/between.ts, docs/VEIL.md): the seventy leave the lantern's flame one by one as the other place is made,
+ * and stand only once it is; something always comes, however long that takes; nothing in it leaps, on any way, nor as it ends; and by the time the
+ * other place has come together about the lantern, the light they ran back into hangs there. And the figures they show (figures.ts).
+ */
+import { describe, expect, it } from 'vitest';
+import { GATE_FRAMES } from '../src/data/gateFrames';
+import { OPENS, OPENS_AFTER, OPENS_IN } from '../src/data/passage';
+import { type Begun, type Between, createBetween, THERE, type Way } from '../src/render/deep/between';
+import { gateFigure, onStair, onWay, STAIR, THE_SIGN } from '../src/render/deep/figures';
+import { SEVENTY, SIGN_AT, WAKE } from '../src/render/deep/seventy';
+import { GATE_OPENING } from '../src/render/gateOpenings';
+
+const FRAME = 1 / 60;
+const [W, H] = [640, 360];
+const WAYS: readonly Way[] = ['travel', 'gate', 'death', 'dream', 'title'];
+const begun = (way: Way): Begun => ({
+  way, eye: [0.05, 0.24], flame: way === 'title' ? [W / 2, H / 2] : [246, 292], stress: 0.3,
+  ...(way === 'gate' && { gate: { corners: GATE_OPENING.miskatonic, metre: 24 }, light: [0.4, 0.5, 0.6] as const }),
+});
+const start = (way: Way, calm = false): Between => {
+  const b = createBetween();
+  b.size(W, H);
+  b.calm(calm);
+  b.begin(begun(way));
+  return b;
+};
+/** Lives through `seconds`, `each` told of every frame. */
+const pass = (b: Between, seconds: number, each?: (s: number) => void): void => {
+  for (let s = 0; s < seconds - 1e-9; s += FRAME) {
+    b.pass(FRAME);
+    each?.(s + FRAME);
+  }
+};
+const head = (b: Between, i: number): [number, number, number] => [b.now.lights[i * WAKE * 4]!, b.now.lights[i * WAKE * 4 + 1]!, b.now.lights[i * WAKE * 4 + 2]!];
+const seen = (b: Between): number => Array.from({ length: SEVENTY }, (_, i) => head(b, i)[2]).filter((v) => v > 0).length;
+/** The farthest any light, and the flame, went in one frame. */
+const leaps = (b: Between, seconds: number): { light: number; flame: number } => {
+  const far = { light: 0, flame: 0 };
+  let before = Array.from({ length: SEVENTY }, (_, i) => head(b, i));
+  let flame = [...b.now.flame];
+  pass(b, seconds, () => {
+    const now = Array.from({ length: SEVENTY }, (_, i) => head(b, i));
+    now.forEach(([x, y, v], i) => {
+      if (v > 0.02 && before[i]![2] > 0.02) far.light = Math.max(far.light, Math.hypot(x - before[i]![0], y - before[i]![1]));
+    });
+    if (flame[2]! > 0.02 && b.now.flame[2] > 0.02) far.flame = Math.max(far.flame, Math.hypot(b.now.flame[0] - flame[0]!, b.now.flame[1] - flame[1]!));
+    [before, flame] = [now, [...b.now.flame]];
+  });
+  return far;
+};
+
+describe.each(WAYS)('on the way by %s', (way) => {
+  it('no light comes before all of the world is gone', () => {
+    const b = start(way);
+    b.kindle(1);
+    pass(b, 2);
+    expect(seen(b)).toBe(0);
+    expect(b.whole).toBe(false);
+  });
+
+  it.each([false, true])('they come one by one, never fewer than before and never at a blow, and stand only once the other place is made (where nothing moves: %s)', (calm) => {
+    const b = start(way, calm);
+    pass(b, 1);
+    b.shut();
+    let before = 0;
+    const lives = (seconds: number): number => {
+      pass(b, seconds, () => {
+        const now = seen(b);
+        expect(now).toBeGreaterThanOrEqual(before);
+        expect(now - before).toBeLessThanOrEqual(6);
+        before = now;
+      });
+      return before;
+    };
+    expect(lives(1)).toBeGreaterThan(5); // (told of nothing yet, some come all the same)
+    expect(lives(60)).toBeLessThan(SEVENTY);
+    expect(b.whole).toBe(false);
+    b.kindle(1);
+    lives(way === 'title' || way === 'death' ? 2.4 : 0.9); // (these come down through the water, and are longer about it)
+    expect(b.whole).toBe(true);
+  });
+
+  it('is not long about it where the other place was made in a moment', () => {
+    const b = start(way);
+    pass(b, 1);
+    b.shut();
+    b.kindle(1);
+    let took = 0;
+    while (!b.whole && took < 5) {
+      b.pass(FRAME);
+      took += FRAME;
+    }
+    expect(took).toBeGreaterThan(0.6);
+    expect(took).toBeLessThan(1.5);
+  });
+
+  it('nothing in it leaps, and by the time the other place has come together the flame hangs where the lantern does, and is out', () => {
+    const b = start(way);
+    const out = leaps(b, 1);
+    b.shut();
+    const waits = leaps(b, 1);
+    b.kindle(1);
+    const last = leaps(b, 1.5);
+    b.lift([400, 250]);
+    const home = leaps(b, way === 'gate' || way === 'dream' ? 0.2 : 1.6); // (through the gate, and down the well, its lights fly by us)
+    for (const far of [out, waits, last, home]) {
+      expect(far.light).toBeLessThan(42);
+      expect(far.flame).toBeLessThan(34);
+    }
+    if (way === 'gate' || way === 'dream') pass(b, 1.4);
+    expect(b.now.flame.slice(0, 2).map(Math.round)).toEqual([400, 250]);
+    expect(b.now.flame[2]).toBeLessThan(0.01);
+    expect(Math.max(...b.now.lights.filter((_, i) => i % 4 === 2))).toBeLessThan(0.02);
+    pass(b, 0.2);
+    expect(b.over).toBe(true);
+  });
+
+  it('stands still where nothing is to move: its lights only brighten, and fade', () => {
+    const b = start(way, true);
+    pass(b, 0.8);
+    b.shut();
+    b.kindle(1);
+    pass(b, 2.6);
+    const at = Array.from({ length: SEVENTY }, (_, i) => head(b, i));
+    expect(b.whole).toBe(true);
+    expect(b.now).toMatchObject({ t: 0, speed: 0 });
+    expect(b.now.onward[2]).toBe(0);
+    pass(b, 1);
+    Array.from({ length: SEVENTY }, (_, i) => head(b, i)).forEach(([x, y], i) => expect([x, y]).toEqual(at[i]!.slice(0, 2)));
+    b.lift([400, 250]);
+    let bright = Infinity;
+    pass(b, 1, () => {
+      const now = Math.max(...b.now.lights.filter((_, i) => i % 4 === 2));
+      expect(now).toBeLessThanOrEqual(bright + 1e-6);
+      bright = now;
+    });
+    expect(bright).toBeLessThan(0.02);
+  });
+});
+
+describe('a long wait', () => {
+  it('always has something coming, for as long as a journey may be held', () => {
+    const b = start('travel');
+    pass(b, 1);
+    b.shut();
+    let [before, quiet, longest] = [0, 0, 0];
+    pass(b, 6, () => {
+      const now = seen(b);
+      quiet = now > before ? 0 : quiet + FRAME;
+      longest = Math.max(longest, quiet);
+      before = now;
+    });
+    expect(longest).toBeLessThan(0.7);
+    expect(before).toBeGreaterThan(45);
+  });
+
+  it('is told by what is made where that is ahead of it', () => {
+    const [slow, quick] = [start('travel'), start('travel')];
+    for (const b of [slow, quick]) {
+      pass(b, 1);
+      b.shut();
+    }
+    quick.kindle(0.95);
+    pass(slow, 1.5);
+    pass(quick, 1.5);
+    expect(seen(quick)).toBeGreaterThan(seen(slow) + 15);
+  });
+});
+
+describe('the end of it, against the world that comes over it (data/passage.ts)', () => {
+  it('has the flame at the lantern as the first of the world lands about it, and is done before that is whole', () => {
+    for (const way of ['travel', 'title', 'death'] as const) {
+      expect(OPENS_AFTER[way]).toBeLessThan(THERE.by[1]);
+      expect(OPENS_AFTER[way] + OPENS.life).toBeGreaterThan(THERE.by[1]);
+    }
+    expect(OPENS_AFTER.dream + OPENS.life).toBeGreaterThan(THERE.down[1]);
+    for (const way of ['travel', 'title', 'death', 'dream', 'gate'] as const) expect(OPENS_AFTER[way] + OPENS_IN + OPENS.heat).toBeGreaterThan(1.2);
+  });
+});
+
+describe('what they show (render/deep/figures.ts)', () => {
+  /** Where the words begin (ui/veilWords.ts: 61.5 % of the height), in the picture's pixels under the figure's middle. */
+  const words = H * (0.615 - SIGN_AT);
+
+  it('the sign: each light runs up the stem and out along its own branch, and stands over the words', () => {
+    expect(THE_SIGN.ways).toHaveLength(SEVENTY);
+    for (const way of THE_SIGN.ways) {
+      expect(way[0]).toEqual(THE_SIGN.root);
+      for (let i = 1; i < way.length; i++) expect(Math.hypot(way[i]!.x - way[i - 1]!.x, way[i]!.y - way[i - 1]!.y)).toBeLessThan(8);
+      expect(way.at(-1)!.y).toBeLessThan(words);
+    }
+  });
+
+  it.each(GATE_FRAMES)('the gate %s: its opening, lit about its edge from the threshold up both sides, over the words, however near it is before we go through', (frame) => {
+    const f = gateFigure(GATE_OPENING[frame]);
+    expect(f.ways).toHaveLength(SEVENTY);
+    const ends = f.ways.map((way) => onWay(way, 1));
+    expect(f.ways.every((way) => Math.hypot(way[0]!.x - f.root.x, way[0]!.y - f.root.y) < 1)).toBe(true);
+    const [left, right] = [ends.filter((p) => p.x < -4).length, ends.filter((p) => p.x > 4).length];
+    expect(Math.min(left, right)).toBeGreaterThan(24); // both jambs, and what meets over them
+    const gaps = [0, 1].map((side) => ends.filter((_, i) => i % 2 === side)).flatMap((row) => row.slice(1).map((p, i) => Math.hypot(p.x - row[i]!.x, p.y - row[i]!.y)));
+    expect(Math.max(...gaps)).toBeLessThan(9); // a line of lights, with no hole in it
+    for (const p of ends) {
+      expect(Math.abs(p.x)).toBeLessThan(W * 0.3);
+      expect(p.y * 1.06).toBeLessThan(words);
+      expect(p.y * 1.06).toBeGreaterThan(-H * SIGN_AT + 6);
+    }
+  });
+
+  it('the stair: each step a little on from the last, smaller and nearer the well\'s middle the deeper it is, and nearer us as we sink', () => {
+    for (let n = 1; n < SEVENTY; n++) {
+      const [over, at] = [onStair(n - 1, 0, 0), onStair(n, 0, 0)];
+      expect(at.size).toBeLessThan(over.size);
+      expect(Math.hypot(at.x, at.y)).toBeLessThan(Math.hypot(over.x, over.y));
+    }
+    expect(onStair(STAIR.turn, 1, 0).size).toBeCloseTo(onStair(0, 0, 0).size);
+  });
+});

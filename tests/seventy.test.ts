@@ -1,6 +1,6 @@
 /** The seventy lights (render/deep/seventy.ts): they come down one by one into the Elder Sign, and leave it for the letters of the name. */
 import { describe, expect, it } from 'vitest';
-import { FALL, LETTERS, letterOf, LIGHT_POINTS, lightsAt, SEVENTY, SIGN, SIGN_AT, SWIM, type Swim } from '../src/render/deep/seventy';
+import { FALL, FOOT, LETTERS, letterOf, LIGHT_POINTS, lightsAt, ROOT, SEVENTY, SIGN, STEP, SWIM, type Swim } from '../src/render/deep/seventy';
 import { LOGO, letterTime } from '../src/ui/logoPlan';
 
 const [W, H] = [640, 360];
@@ -21,8 +21,17 @@ describe('the sign they make', () => {
     expect(SIGN).toHaveLength(70);
     expect(SIGN.map((p) => p.along)).toEqual(SIGN.map((p) => p.along).sort((a, b) => a - b));
     expect(SIGN[0]!.y).toBe(Math.max(...SIGN.map((p) => p.y)));
-    expect(SIGN.at(-1)!.y).toBeLessThan(Math.min(...SIGN.map((p) => p.y)) + 4); // (the tips of its upper pair)
+    expect(SIGN.at(-1)!.y).toBeLessThan(Math.min(...SIGN.map((p) => p.y)) + 5); // (the tips of its upper pair)
     for (const p of SIGN) expect(SIGN.some((q) => Math.abs(q.x + p.x) < 1e-9 && Math.abs(q.y - p.y) < 1e-9)).toBe(true);
+  });
+
+  it('has its foot where it is told to, and every other light one step from the one before it on its stroke', () => {
+    expect(SIGN[0]).toMatchObject({ x: 0, y: ROOT, before: -1 });
+    SIGN.slice(1).forEach((p, i) => {
+      expect(p.before).toBeGreaterThanOrEqual(0);
+      expect(p.before).toBeLessThan(i + 1);
+      expect(apart(p, SIGN[p.before]!)).toBeCloseTo(STEP, 6);
+    });
   });
 
   it('is as many lights as the name\'s letters are given, and the crown\'s go to the letters that take fire first', () => {
@@ -44,7 +53,7 @@ describe('their coming', () => {
     since[69] = FALL + 4;
     const now = lights(3, since);
     expect(now.filter((l) => l.bright > 0)).toHaveLength(2);
-    for (const i of [0, 69]) expect(apart(now[i]!, { x: W / 2 + SIGN[i]!.x, y: H * SIGN_AT + SIGN[i]!.y }), `${i}`).toBeLessThan(7); // (it stands in slow water, and sways)
+    for (const i of [0, 69]) expect(apart(now[i]!, { x: W / 2 + SIGN[i]!.x, y: H * FOOT - ROOT + SIGN[i]!.y }), `${i}`).toBeLessThan(7); // (it stands in slow water, and sways)
   });
 
   it('comes down from above, and nothing of it jumps: not as it falls, nor as it lands', () => {
@@ -96,6 +105,46 @@ describe('their coming', () => {
       expect(later[i]!.bright).toBeGreaterThan(0.45);
       expect(later[i]!.bright).toBeLessThan(1.05);
     }
+  });
+});
+
+describe('the thread between them', () => {
+  const thread = (t: number, since: ArrayLike<number>, swim: Swim | null = null): { x: number; y: number; bright: number }[][] => {
+    const into = new Float32Array(LIGHT_POINTS * 4);
+    lightsAt(into, t, since, W, H, swim, false, 0, false);
+    return Array.from({ length: SEVENTY }, (_, i) => [1, 2].map((n) => {
+      const [x, y, bright] = into.subarray((i * STEPS_OF + n) * 4);
+      return { x: x!, y: y!, bright: bright! };
+    }));
+  };
+
+  it('is seen between two that stand, fainter than they are, and comes and goes without a step', () => {
+    const since = all(-1);
+    since[0] = 9;
+    since[1] = FALL;
+    expect(thread(4, since)[1]!.every((p) => p.bright === 0)).toBe(true);
+    since[1] = FALL + 1;
+    const [a, b] = [lights(4, since)[0]!, lights(4, since)[1]!];
+    for (const p of thread(4, since)[1]!) {
+      expect(apart(p, a) + apart(p, b)).toBeCloseTo(apart(a, b), 1);
+      expect(p.bright).toBeGreaterThan(0.1);
+      expect(p.bright).toBeLessThan(b.bright * 0.6);
+    }
+    let last = 0;
+    for (let s = FALL; s < FALL + 1; s += 1 / 60) {
+      since[1] = s;
+      const now = thread(4, since)[1]![0]!.bright;
+      expect(Math.abs(now - last)).toBeLessThan(0.03);
+      last = now;
+    }
+  });
+
+  it('goes as they leave for the letters, before any of them is under way', () => {
+    const to = SIGN.map(() => ({ x: 200, y: 90, at: SWIM * 2 }));
+    const at = (seconds: number): number => Math.max(...thread(40, all(60), { to, seconds }).map((p) => p[0]!.bright));
+    expect(at(0)).toBeGreaterThan(0.1);
+    expect(at(0.15)).toBeLessThan(at(0));
+    expect(at(0.3)).toBeLessThan(0.001);
   });
 });
 
