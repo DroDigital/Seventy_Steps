@@ -5,6 +5,7 @@
  * carry back. Keyed by the attack the blow was (data/attacks.ts) and by region. Data only (systems/deathNotes.ts).
  */
 
+import type { AfflictionId } from './afflictions';
 import type { LibraryId } from './schema';
 
 /** Over an edge (round 54): the floor is not always where the eye leaves it. */
@@ -20,6 +21,15 @@ export const SEAS: readonly string[] = [
   'What has hold of you in the water does not let go. Keep to the land, and do not wade where the ground gives way.',
   'The deep takes what the shore lets slip. Turn back before the ground goes under the water.',
 ];
+
+/** When it was no blow but what a blow left (2026-12-29: data/afflictions.ts): how each is ended. */
+export const AILINGS: Readonly<Record<AfflictionId, string>> = {
+  bleed: 'Blood runs faster from a man who runs. Stand still, and let the Reagent close the wound.',
+  poison: 'Venom goes on with its work when the tooth is gone. A dose of the Reagent burns it out.',
+  burn: 'Fire is put out on the ground. Roll, and roll again, or go into the water.',
+  frost: 'The cold takes the breath first, and then the feet. Any flame undoes it: stand by one.',
+  delirium: 'A mind that has begun to swim goes on sinking. Keep a draught of Laudanum for it.',
+};
 
 /** How each blow of the library is met (a horror's own blows carry their own lines: data/bossMoves.ts). */
 export const TIPS: Readonly<Record<LibraryId, string>> = {

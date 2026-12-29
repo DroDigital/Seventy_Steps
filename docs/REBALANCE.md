@@ -103,9 +103,12 @@ edge and the doses: `SHORT`), for whoever comes too early, and the cap's bands a
 
 | Ordinary enemies (health bars lost) | Masher | Learner | Adept |
 |---|---|---|---|
-| A lesser one alone | 0.05 to 0.3 | up to 0.2 | up to 0.1 |
-| Three lesser ones together | 0.4 or more | up to 0.75 | up to 0.6 |
-| A greater one alone | 0.3 or more | up to 0.55 | up to 0.4 |
+| A lesser one alone | 0.13 to 0.4 | 0.08 to 0.25 | up to 0.15 |
+| Three lesser ones together | 0.6 or more | 0.4 to 0.85 | up to 0.65 |
+| A greater one alone | 0.4 or more | 0.25 to 0.65 | up to 0.4 |
+
+(Since 2026-12-29, "The land's rebalance" below. Until then 0.05 to 0.3, up to 0.2 and up to 0.1; 0.4 or more, up to 0.75 and up to 0.6; 0.3 or more, up to 0.55 and up to
+0.4. The floors are new: without them the ordinary enemies had sunk to a twentieth of a bar.)
 
 - These are what all of a rank come to together. A dozen fights are few, and any change to the game deals them anew, so one enemy alone may
   stray further (`EACH` and `COMMON_EACH`, `tests/bands.ts`).
@@ -247,6 +250,8 @@ Everybody comes back past the standing of nearly every horror. So what one has p
 - **Three greater ones together** kill whoever stands and fights them, however well: 1.48 (0.63 to 2.85) bars for the adept. That is one to lead away, or to
   leave. No camp, place or room holds three any more (docs/LEVEL_DESIGN.md).
 
+The table above is of 2026-12-28. What they cost since the day after stands in the next section.
+
 ### The road between the bosses
 
 The learner was walked through every camp, guarded place and dungeon room, each from full health with the levels, the cane and the doses a person has there, and
@@ -271,6 +276,49 @@ through the first two regions again as a brand-new character. The bars of health
 
 - **What still kills in the rooms is mostly a fall**, eighteen times in twenty-two: the test player is careless at the edge of a pit, and the pits are as they were.
 - **Arkham stays a step up** for whoever walks in with nothing bought: its ghoul warren, its illegible tomb and the Hound's churchyard are places to come back to.
+
+## The land's rebalance (2026-12-29)
+
+The author: "the damage output of most standard enemies is disproportionately low relative to their established lore, rendering open-world encounters excessively
+simple and not cautious enough for a souls-like", and "a substantial increase in damage output consistent with their respective narratives, provided these
+adjustments maintain overall balance". It stands against two older words of theirs, which hold: the game may not be made hard early on, nor by numbers of enemies
+at one place (2026-12-25, 2026-12-27).
+
+### What was wrong
+
+1. **A blow weighed too little.** A Deep One's three claws together took a fifth of a bar; a moon-beast, which the tale has gorging on slaves, took 6% with a blow.
+2. **It never fell.** Three in four of a lone creature's blows were cut short: the first light blow broke its poise, at any frame of its wind-up, and the second
+   felled it. One who only struck lost a twentieth of a bar, less than one who dodged well.
+3. **And so only packs hurt**, which is the thing the author found frustrating in the places of interest.
+
+### What was done
+
+- **Each creature's damage is set by its tale** (`src/data/entities/lesser.ts`, `greater.ts`; the number each had stands beside it). What tears a grown man apart in
+  its story takes a sixth to a third of a bar with its heaviest blow at the standing (ghast, gnoph-keh, moon-beast, the thing in the cave, wamp); what is as strong
+  as a man, a tenth to a fifth (Deep One, ghoul, cultist); vermin a twentieth, each. Nothing ordinary takes more than 36% with one blow.
+- **The first hours rose least**: the reanimated, the troglodytes and the rats of the university by a third to a half, to 5% to 18% a blow; the deep realms' own by
+  two thirds and more.
+- **Nerve** (`src/data/foeNerve.ts`): the last frames of a wind-up are the creature's own. A light blow there hurts it and wears its poise as ever, but does not take
+  the swing out of it; it reels at the next. A heavy blow, a critical one, a shot, a flask and a parry stop it as they did. How many frames is its tale's to say:
+  the dead feel nothing (16 to 20), a beast in its rage little (14 to 20), a worshipper is a man (8).
+- **Company** (`AI.company`, `src/data/lifeTuning.ts`): a lone lesser hunter waits a quarter less between its blows, and three or more wait two fifths longer each. So
+  one of them alone is something to watch, and a pack costs less than three times one.
+- Bleeding, poison, fire, frost and delirium come on top, from the blows whose tale has them (docs/AFFLICTIONS.md); the figures below hold their hurts.
+
+### Where it came to (health bars lost; twelve fights a figure; vermin left out)
+
+| | Masher | Learner | Adept |
+|---|---|---|---|
+| A lesser one alone, before | 0.09 (0.00 to 0.17) | 0.06 (0.00 to 0.17) | 0.03 (0.00 to 0.07) |
+| A lesser one alone, **now** | **0.18** (0.05 to 0.31) | **0.12** (0.02 to 0.27) | **0.05** (0.00 to 0.14) |
+| Three lesser ones, before | 0.52 (0.19 to 1.01) | 0.40 (0.18 to 0.69) | 0.34 (0.11 to 0.65) |
+| Three lesser ones, **now** | **0.83** (0.32 to 1.69) | **0.63** (0.25 to 1.03) | **0.45** (0.11 to 0.77) |
+| A greater one alone, before | 0.40 (0.11 to 0.95) | 0.30 (0.11 to 0.72) | 0.19 (0.04 to 0.45) |
+| A greater one alone, **now** | **0.56** (0.14 to 1.28) | **0.42** (0.13 to 0.92) | **0.25** (0.07 to 0.58) |
+
+- **Whoever pays attention is not punished**: one who dodges nine in ten loses a twentieth of a bar to a lone creature. One who does not loses twice what they did.
+- Every fight of one against one is won by all three players; three lesser ones together are won by each of them 98 times in 100 and more.
+- The Yithian's and the gug's damage was raised once more after this run (they had come out no harder than before): 70 and 85.
 
 ## Done when
 

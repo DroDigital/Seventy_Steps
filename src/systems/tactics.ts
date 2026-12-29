@@ -73,12 +73,16 @@ function tokensFor(g: Game, who: Entity): void {
   const c = g.ecs.c;
   const pp = c.transform.get(who)?.pos;
   const hunters: { br: Brain; key: number; servant: boolean }[] = [];
+  const all: Brain[] = [];
   for (const [id, br] of c.brain) {
     const held = br.held === true;
     const p = br.def.params;
-    if (!pp || br.state !== 'engage' || br.target !== who || c.fight.has(id) || !p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
+    if (!pp || br.state !== 'engage' || br.target !== who || c.fight.has(id)) continue;
+    all.push(br);
+    if (!p.mobile || p.range[1] > AI.wait || isAbsent(g, id)) continue;
     hunters.push({ br, key: distXZ(c.transform.get(id)!.pos, pp) - (held ? 1.5 : 0), servant: c.minion.has(id) });
   }
+  for (const br of all) br.company = all.length;
   hunters.sort((a, b) => a.key - b.key);
   let servants = 0; // a boss's summons share one place between them (round 46)
   let given = 0;
@@ -203,13 +207,15 @@ export function fight(g: Game, id: Entity, br: Brain, m: Mover, target: Entity, 
   const waiting = !arena && isPilot(g, target) && !br.token && p.mobile && p.range[1] <= AI.wait;
   const servant = c.minion.has(id);
   const pressed = !servant && c.dread.get(id)?.tier === 'lesser' && (RANK.tempers as readonly string[]).includes(br.def.archetype);
-  const [lo, hi] = servant
+  const many = Math.min(br.company ?? 1, AI.company.length);
+  const pace = servant || arena || !isPilot(g, target) || (many === 1 && !pressed) ? 1 : AI.company[many - 1];
+  const [lo, hi] = (servant
     ? [Math.max(p.cooldown[0] * 1.4, BOSS.servantGap[0]), Math.max(p.cooldown[1] * 1.4, BOSS.servantGap[1])]
     : pressed
       ? RANK.cooldown
       : arena
         ? gapFor(p.cooldown, c.fight.get(id)?.id)
-        : p.cooldown; // (round 46; a lesser hunter's own wait is RANK)
+        : p.cooldown).map((w) => Math.round(w * pace)); // (round 46; a lesser hunter's own wait is RANK)
   const punish = pressed ? RANK.punish : AI.punish;
   const into = (pressed || !arena) && isPilot(g, target) && br.cooldown <= hi * (1 - punish) && opening(g, target);
   const seaWaiting = seaPartnerBusy(g, id, target);

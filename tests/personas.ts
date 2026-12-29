@@ -323,6 +323,11 @@ function fightOut(g: Game, foes: readonly Entity[], run: Pick<FightRun, 'id' | '
     if (e.attacker === g.player.id && foes.includes(e.target) && e.damage > 0) out.landed++;
     if (foes.includes(e.target) && e.outcome === 'stagger') out.broken++;
   });
+  g.events.on('Ailed', (e) => {
+    if (e.entity !== g.player.id) return;
+    taken += e.damage;
+    out.by[e.kind] = (out.by[e.kind] ?? 0) + e.damage / body.max;
+  });
   const stands = (e: Entity): boolean => !c.dead.has(e) && c.transform.has(e) && (c.health.get(e)?.hp ?? 0) > 0;
   const m: Mind = { rng, decided: new Map(), held: new Set(), side: 1, into: false, focus: foes[0], hiding: false, drank: -Infinity };
   const most = run.frames ?? LIMIT;

@@ -71,6 +71,13 @@ export const FR_DEATHS: StoryTable = {
     "A well has no bottom a living man has found. Go round it.": "Un puits n'a pas de fond qu'un vivant ait trouvé. Contournez-le.",
     "Stone takes eight seconds. Break its sight behind a monolith, and it wears off.": "La pierre prend huit secondes. Rompez sa vue derrière un monolithe, et cela passe.",
   },
+  ailings: {
+    "Blood runs faster from a man who runs. Stand still, and let the Reagent close the wound.": "Le sang coule plus vite chez qui court. Restez immobile, et laissez le Réactif refermer la plaie.",
+    "Venom goes on with its work when the tooth is gone. A dose of the Reagent burns it out.": "Le venin poursuit son œuvre quand la dent est partie. Une dose de Réactif le brûle.",
+    "Fire is put out on the ground. Roll, and roll again, or go into the water.": "Le feu s'éteint au sol. Roulez, et roulez encore, ou entrez dans l'eau.",
+    "The cold takes the breath first, and then the feet. Any flame undoes it: stand by one.": "Le froid prend d'abord le souffle, puis les pieds. Toute flamme le défait : tenez-vous près de l'une d'elles.",
+    "A mind that has begun to swim goes on sinking. Keep a draught of Laudanum for it.": "Un esprit qui commence à chavirer continue de sombrer. Gardez-lui une gorgée de Laudanum.",
+  },
   seas: {
     "The sea at the land's edge is not empty. Something waits under the dark water, and it is not shy of the shore.": "La mer au bord des terres n'est pas vide. Quelque chose attend sous l'eau sombre, et ne craint pas le rivage.",
     "What has hold of you in the water does not let go. Keep to the land, and do not wade where the ground gives way.": "Ce qui vous tient dans l'eau ne lâche pas. Restez sur la terre, et ne pataugez pas là où le sol se dérobe.",

@@ -128,6 +128,7 @@ export interface Brain {
   aware?: number; // 0..1: how sure it is that a foe is about (alert below 1, hunting at 1)
   last?: XZ | null; // where it last saw or heard its quarry
   searching?: number; // frames it has left to look about there
+  company?: number; // how many hunt the same person, itself among them (`AI.company`)
   token?: boolean; // one of the few closing in on the investigator at once (the rest wait their turn)
   held?: boolean; // it had one last step (it keeps it a little more readily: tactics.ts)
   lookIn?: number; // frames before an idle creature next looks about or moves on

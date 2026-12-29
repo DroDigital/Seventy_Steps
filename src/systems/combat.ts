@@ -37,6 +37,7 @@ import { liesLow, partsGap, partsTop } from './hurtParts';
 import { beyondReach, live, targetsOf } from './targets';
 import { asSeat, coopTakes, creditOf, isPilot, pilotOf } from './seats';
 import { escaping, ward } from './escape';
+import { NERVE } from '../data/foeNerve';
 import { firstShare, mayHold, seize, shareOf } from './grapple';
 import { awaitsIntroduction } from './npcIntroduction';
 import { walled } from './walled';
@@ -71,6 +72,7 @@ export interface Defender {
   stamina?: Stamina;
   riposte?: number; // what a riposte weighs on it (COMBAT.riposte unless said: a boss's is BOSS.riposte)
   stance?: Bearing; // a horror's: its poise is a stance (bossStance.ts), and how this blow bears on it
+  set?: boolean; // its own blow is all but struck, and this one is too light to take it out of its hands (data/foeNerve.ts)
 }
 
 /**
@@ -122,6 +124,7 @@ export function resolveHit(d: Defender, blow: Blow, frontal: boolean): { outcome
     return { outcome: 'stagger', damage };
   }
   d.poise.value -= blow.poise;
+  if (d.set) d.poise.value = Math.max(d.poise.value, 1); // (the next one after its own has fallen breaks it)
   if (d.poise.value > 0) return { outcome: 'hit', damage };
   d.poise.value = d.poise.max;
   d.poise.grace = d.poise.respite;
@@ -182,6 +185,13 @@ export function capsuleGap2(g: Game, target: Entity, a: V3, b: V3, reach = 0): {
  * Applies a blow from `attacker` to `target`: resolution, parry recoil, hitstop, events. `from` is
  * where it comes from, for the guard arc (a bolt or a pool; else the attacker, who may be gone).
  */
+/** Whether a creature is in the last frames of a wind-up, which are its own (data/foeNerve.ts), or its blow is falling. */
+function setOn(a: Actor, id: string | undefined): boolean {
+  const hit = moveDef(a)?.hit;
+  const nerve = (id && NERVE[id]) || 0;
+  return !!hit && nerve > 0 && a.frame >= hit.window[0] - nerve && a.frame < hit.window[1];
+}
+
 export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, from?: V3): HitOutcome {
   if (g.cutscene && g.ecs.c.fight.get(target)?.engaged) return 'dodged'; // a horror whose fight is held by a scene is not worn down, or killed, behind it (2026-12-25)
   if (beyondReach(g, target) || awaitsIntroduction(g, target)) return 'dodged'; // (a body over an edge is out of reach of every source, a ground strike's included: round 54)
@@ -197,7 +207,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
   const h = health.get(target)!;
   const fight = g.ecs.c.fight.get(target);
   const heavy = !blow.ranged && !!aa?.move?.startsWith('heavy');
-  const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }) };
+  const defender: Defender = { actor: ta, health: h, poise: poise.get(target)!, stamina: stamina.get(target), ...(fight && { riposte: BOSS.riposte, stance: { heavy, recovery: recovering(ta) } }), set: !heavy && !fight && isPilot(g, attacker) && !blow.ranged && !blow.thrown && setOn(ta, g.ecs.c.dread.get(target)?.id) };
   const kin = isPilot(g, attacker) ? kindWeight(g, target, blow.kinds) : 1;
   const felt = g.ecs.c.phantom.has(attacker) || blow.enemyScale === 0
     ? { ...blow, damage: 0, poise: 0, guard: 0 }

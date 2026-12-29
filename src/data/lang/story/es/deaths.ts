@@ -71,6 +71,13 @@ export const ES_DEATHS: StoryTable = {
     "A well has no bottom a living man has found. Go round it.": "Un pozo no tiene fondo que un vivo haya encontrado. Rodéalo.",
     "Stone takes eight seconds. Break its sight behind a monolith, and it wears off.": "La piedra tarda ocho segundos. Rompe su línea de visión tras un monolito, y se pasa.",
   },
+  ailings: {
+    "Blood runs faster from a man who runs. Stand still, and let the Reagent close the wound.": "La sangre corre más deprisa en quien corre. Quédate quieto, y deja que el Reactivo cierre la herida.",
+    "Venom goes on with its work when the tooth is gone. A dose of the Reagent burns it out.": "El veneno sigue su trabajo cuando el diente ya se ha ido. Una dosis del Reactivo lo quema.",
+    "Fire is put out on the ground. Roll, and roll again, or go into the water.": "El fuego se apaga en el suelo. Rueda, y vuelve a rodar, o métete en el agua.",
+    "The cold takes the breath first, and then the feet. Any flame undoes it: stand by one.": "El frío se lleva primero el aliento, y luego los pies. Cualquier llama lo deshace: quédate junto a una.",
+    "A mind that has begun to swim goes on sinking. Keep a draught of Laudanum for it.": "Una mente que ha empezado a flotar sigue hundiéndose. Guarda un trago de Láudano para ella.",
+  },
   seas: {
     "The sea at the land's edge is not empty. Something waits under the dark water, and it is not shy of the shore.": "El mar al borde de la tierra no está vacío. Algo espera bajo el agua oscura, y no teme a la orilla.",
     "What has hold of you in the water does not let go. Keep to the land, and do not wade where the ground gives way.": "Lo que te tiene agarrado en el agua no te suelta. Quédate en tierra, y no vadees donde el suelo cede.",

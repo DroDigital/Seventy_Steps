@@ -24,6 +24,7 @@ export const AI = {
   tokens: 2, // hunters closing in to strike the investigator at once; the rest keep off, circling, waiting their turn
   wait: 4.5, // how far the waiting ones keep (at least this far beyond their reach)
   space: 1.1, // hunters keep this far apart (beyond their bodies)
+  company: [0.75, 1, 1.4] as const, // (2026-12-29) a hunter's wait between its blows, by how many hunt the same person: a lesser one alone presses, two take turns, three or more leave each other room. A blow weighs what its tale gives it, and so what a pack costs is held by its pace
   punish: 0.5, // a hunter strikes into an opening (a swallow, a blow's recovery, a stagger) once this share of its cooldown has passed
   fallBack: 0.6, // seconds a skirmisher falls back after its blow
   stuck: 0.5, // pushing this long without getting anywhere...
