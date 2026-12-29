@@ -10,7 +10,7 @@ import solve as S
 from clipkit import timing, LENGTH
 from clips import dodges, hurts, stance
 from clips.items import turned
-from motion import maths as M
+from motion import wrist, maths as M
 from motion.take import AT, BALL, SIDES, SIGN, Played, Take, stride
 
 WEAPONS = ('cane', 'axe', 'razor', 'cutlass', 'rapier')
@@ -139,12 +139,18 @@ def within(t, s, easy=0.49, most=0.568, least=0.27):
 
 def held(style, n, t, loose=(-34.0, 30.0), free=False, elbow=1.0, wide=2.2):
     """The clip of three rounds `t`: its arms put to what a man's give, one round of it cut out. (The arms are put so over all three: an elbow's way round is counted from where it began.)"""
+    solved(t, loose, elbow, wide)
+    return Played(timing('cane', 'held'), f'held.{style}', middle(t, n), loop=True, marks={}, cap=not free)
+
+
+def solved(t, loose=(-34.0, 30.0), elbow=1.0, wide=2.2):
+    """His arms put to what a man's give, his knees' way evened."""
     within(t, 'R').settle('R', roll=0.5, line=0.5, elbow=elbow, quick=1.6)
     within(outside(t), 'L').elbowed('L', quick=1.6)
     evened(t, 'L', wide).limber('L', flex=loose)
     for s in SIDES:
         t.knee[s] = M.unit(_gauss(t.knee[s], 4.0))
-    return Played(timing('cane', 'held'), f'held.{style}', middle(t, n), loop=True, marks={}, cap=not free)
+    return t
 
 
 # ---- what the holds share ---------------------------------------------------------------------------------------------------------------------------------
@@ -186,11 +192,11 @@ def throat():
     n = 112
     up = lambda dx=0.0, dy=0.0, dz=0.0: (0.0 + dx, 0.945 + dy, 0.0 + dz)
     claw = lambda x=0.06, y=1.50, z=0.27, f=(-0.45, 0.85, 0.10): ((x, y, z), f, (-0.80, -0.45, -0.35), (0.80, -0.65, 0.10))
-    hang = key(up(), (-2, -6, -1), (-4, -8, 1), (-6, -10, 2), (-27, 5, -6), R=((-0.44, 1.05, -0.02), (62, -28), (150, -40), (-0.7, -0.3, -0.6)), L=claw())
+    hang = key(up(), (-2, -6, -1), (-4, -8, 1), (-6, -10, 2), (-33, 5, -6), R=((-0.44, 1.05, -0.02), (62, -28), (150, -40), (-0.7, -0.3, -0.6)), L=claw())
     haul = key(up(.03, .012, .03), (-8, 6, -5), (-13, 14, -4), (-19, 20, -6), (-32, -9, 8), R=((-0.52, 1.24, 0.10), (56, -2), (140, -30), (-0.8, -0.2, -0.5)), L=claw(.075, 1.46, .285))
     wrung = key(up(.05, .02, .05), (-11, 12, -8), (-17, 24, -7), (-24, 33, -9), (-38, -15, 13), R=((-0.55, 1.33, 0.18), (70, 16), (150, -20), (-0.85, -0.2, -0.4)), L=claw(.09, 1.43, .30, (-0.5, 0.8, 0.1)))
-    fail = key(up(-.01, -.03, -.03), (3, -4, 2), (5, -7, 3), (4, -10, 6), (-18, 10, -12), R=((-0.41, 0.98, -0.08), (56, -38), (150, -40), (-0.65, -0.3, -0.7)), L=claw(.055, 1.50, .255))
-    gasp = key(up(-.025, -.012, -.01), (0, -10, 3), (-2, -14, 4), (-6, -18, 6), (-31, 17, -10), R=((-0.43, 1.02, -0.06), (66, -32), (150, -40), (-0.68, -0.3, -0.65)), L=claw(.06, 1.51, .26))
+    fail = key(up(-.01, -.03, -.03), (3, -4, 2), (5, -7, 3), (4, -10, 6), (-29, 10, -12), R=((-0.41, 0.98, -0.08), (56, -38), (150, -40), (-0.65, -0.3, -0.7)), L=claw(.055, 1.50, .255))
+    gasp = key(up(-.025, -.012, -.01), (0, -10, 3), (-2, -14, 4), (-6, -18, 6), (-37, 17, -10), R=((-0.43, 1.02, -0.06), (66, -32), (150, -40), (-0.68, -0.3, -0.65)), L=claw(.06, 1.51, .26))
     turn = key(up(-.06, .006, .01), (-4, -20, 8), (-9, -25, 8), (-14, -32, 11), (-28, 26, -16), R=((-0.44, 1.12, -0.24), (96, -14), (170, -30), (-0.75, -0.2, -0.6)), L=claw(-.03, 1.47, .36, (-0.35, 0.90, 0.15)))
     t = cycled(n, [(0, hang), (10, haul), (17, wrung), (23, haul), (30, wrung), (41, fail), (53, gasp), (62, hang), (71, turn), (77, hang), (84, turn), (96, fail), (105, gasp)], lag=dict(hips=-1.5, B=-1.0, T=-0.5, C=0.0, H=2.5, R=2.5, L=1.0, hand=4.0))
     shiver(t, n, [(0, .25), (12, .9), (31, 1), (42, .15), (55, .1), (70, .8), (84, .9), (96, .2)], {'C': 1.1, 'H': 1.7, 'R.arm': 1.6, 'L.arm': 1.2}, (15, 21))
@@ -307,6 +313,37 @@ def pinned():
     tread(t, 'L', (0.17, 0.47, 10), paces([(24, 31, 0.18, 0.55, 12, .08, -10), (44, 52, 0.17, 0.47, 10, .06, 8), (74, 81, 0.20, 0.42, 16, .09, 8), (99, 107, 0.17, 0.47, 10, .05, 8)], n), cyc([(0, 2), (12, 22), (33, 26), (46, 0), (72, 10), (87, 28), (99, 2)], n))
     t.knee['L'] = M.unit(np.stack([0.30 + 0 * t.t, 1.0 + 0 * t.t, 0.10 + 0 * t.t], -1))
     return held('pinned', n, t, free=True, elbow=3.0)
+
+
+def slain(w):
+    """Dead under it: one more heave that comes to nothing, and it goes out of him from the breast outward: his head falls aside, the forearm that kept the teeth off slides from his breast to the ground, his knees fall
+    out and his heels run away from him. He lies on his back, whatever he has still loose in his right hand."""
+    m = timing(w, 'death')
+    n = m.frames
+    at = lambda dx=0.0, dy=0.0, dz=0.0: (dx, FLAT + dy, dz)
+    bar = lambda x=-0.03, y=0.56, z=-0.36, f=(-0.93, 0.22, 0.10), p=(0.05, 0.25, 0.95), e=(0.95, 0.0, 0.35): ((x, y, z), f, p, e)
+    out = lambda x=-0.65, y=0.10, z=-0.27, az=116, el=3: ((x, y, z), (az, el), (0, 60), (-0.3, -0.9, -0.1))
+    flat = key(at(), (-88, 0, 0), (-80, 0, 0), (-72, 0, 0), (-58, 26, -6), R=out(), L=bar())
+    heave = key(at(.0, .035, .0), (-94, 2, 1), (-82, 4, 3), (-68, 6, 4), (-44, 6, 2), R=out(-.63, .13, -.25, 113, 7), L=bar(-.05, .63, -.34))
+    fails = key(at(.0, .004, .0), (-89, 1, 0), (-83, 1, 1), (-78, 2, 1), (-70, 18, -6), R=out(-.66, .10, -.27, 117, 3), L=bar(.02, .47, -.36))
+    slips = key(at(.0, -.006, .0), (-89, 0, 0), (-86, -1, 0), (-84, -2, 0), (-82, 46, -14), R=((-.67, .095, -.26), (104, 1), (0, 60), (-0.3, -0.9, -0.1)), L=((.27, .30, -.29), (-0.15, 0.55, 0.8), (-0.6, -0.55, 0.5), (0.95, -0.2, 0.2)))
+    fallen = key(at(.0, -.010, .0), (-90, 0, 0), (-88, -2, 0), (-87, -3, 0), (-86, 62, -16), R=((-.67, .092, -.25), (104, 1), (0, 60), (-0.3, -0.9, -0.1)), L=((.54, .06, -.16), (0.75, -0.02, 0.62), (-0.35, 0.55, 0.75), (0.5, 0.0, -0.8)))
+    t = Take.keyed(n, [(0, flat), (8, heave), (19, fails), (31, slips), (43, fallen), (n, fallen)], lag=dict(hips=0.0, B=0.0, T=0.5, C=1.0, H=4.0, R=2.0, L=0.0, hand=2.0))
+    legs(t, 'R', [(0, 92), (9, 110), (22, 84), (38, 50), (56, 14), (70, 5), (n, 5)], [(0, 104), (9, 114), (22, 104), (40, 74), (58, 24), (72, 9), (n, 9)], [(0, 16), (30, 24), (60, 16), (n, 16)], [(0, 6), (30, 14), (60, 26), (n, 28)])
+    legs(t, 'L', [(0, 46), (9, 50), (24, 48), (44, 46), (64, 28), (86, 12), (n, 12)], [(0, 84), (9, 88), (24, 88), (44, 86), (66, 54), (88, 22), (n, 22)], [(0, 12), (30, 20), (64, 34), (n, 38)], [(0, 10), (30, 6), (64, 18), (n, 24)])
+    solved(t, elbow=3.0)
+    for s, x, z, a, b, elbow in (('R', -.58, -.18, 20, 46, (0, -.45, -.9)), ('L', .60, -.27, 26, 48, (0, -.4, -.9))):  # each arm let down along the ground, its elbow on it beside him, the hand as his forearm has it
+        by = M.ramp(t.t, a, b)[:, None]
+        t.put_wrist(s, t.wrist_at(s) * (1 - by) + np.array([x, .055, z]) * by)
+        t.pole[s] = M.unit(t.pole[s] * (1 - by) + M.T(t.C) @ np.array(elbow) * by)
+    was = wrist.of(t, 'R')
+    hurts.lay_down(t, np.ones(t.n), 'R', length=hurts.LENGTH[w], thick=hurts.THICK[w], lies=46)
+    by = M.ramp(t.t, 22, 46)
+    wrist.bend(t, 'R', *(a + (b - a) * by for a, b in zip(was, wrist.of(t, 'R'))))  # (turned over by the forearm as a man turns it, not the short way through the air)
+    raised(t, w)
+    for s in SIDES:
+        cleared(t, s)
+    return Played(m, f'{w}.slain', t, marks={}, drawn=False)
 
 
 def clung():
@@ -519,9 +556,10 @@ def backward(w, z, t0, pace=1.0):
 def risen(w, z):
     """[kneeling, half up]: on the one knee, his free hand on the other to get him up by, his eyes on what is before him."""
     K = lambda *a, **k: key(*a, w=w, **k)
-    x = shod(w)[2][0]
-    kneel = K((0.0, 0.395, z + .11), (18, 0, 2), (26, -5, 3), (33, -10, 4), (12, 4, 0), R=((-0.46, 0.56, z + 0.36), (74, -8), (150, -40), (-0.7, 0.1, -0.7)), L=((x * .9, 0.575, z + 0.47), (-0.2, -0.45, 0.87), (0, -0.9, -0.45), (0.85, 0.0, -0.3)))
-    half = K((0.0, 0.63, z + .05), (17, -4, 0), (25, -8, 0), (32, -12, 0), (6, 4, 0), R=((-0.46, 0.86, z + 0.24), (66, -14), (150, -40), (-0.7, -0.2, -0.6)), L=((x * .9 + .04, 0.66, z + 0.45), (-0.1, -0.5, 0.85), (0, -0.85, -0.5), (0.85, -0.1, -0.4)))
+    x = max(shod(w)[2][0] * .9, .06)  # (the rapier has his other foot ahead: his hand stays on its own side of that knee)
+    out = (1.0, 0.1, 0.2) if w == 'rapier' else None
+    kneel = K((0.0, 0.395, z + .11), (18, 0, 2), (26, -5, 3), (33, -10, 4), (12, 4, 0), R=((-0.46, 0.56, z + 0.36), (74, -8), (150, -40), (-0.7, 0.1, -0.7)), L=((x, 0.575, z + 0.47), (-0.2, -0.45, 0.87), (0, -0.9, -0.45), out or (0.85, 0.0, -0.3)))
+    half = K((0.0, 0.63, z + .05), (17, -4, 0), (25, -8, 0), (32, -12, 0), (6, 4, 0), R=((-0.46, 0.86, z + 0.24), (66, -14), (150, -40), (-0.7, -0.2, -0.6)), L=((x + .04, 0.66, z + 0.45), (-0.1, -0.5, 0.85), (0, -0.85, -0.5), out or (0.85, -0.1, -0.4)))
     return kneel, half
 
 
@@ -584,7 +622,7 @@ def flung(w):
     landed(t, lead, front, [], [(0, 30), (62, 14), (74, 4), (n, 0)], 52, 61, .15)
     dodges.lift(t, 16, 59)
     aloft(t, 20, 59)
-    t = on_guard(t, w, 'flung', (n - 18, n - 7), [('L', (0.22, end + .70), 57, 64, -6, 7)])
+    t = on_guard(t, w, 'flung', (n - 21, n - 6), [('L', (0.22, end + .70), 57, 64, -6, 7)])
     return way_out(t, w, 'flung', path)
 
 
@@ -603,10 +641,10 @@ def dropped(w):
     fall = K((0.0, 0.92, 0.0), (2, 0, 0), (0, 2, 0), (-3, 4, 0), (20, 0, 0), R=((-0.57, 1.44, 0.10), (92, 22), (40, -30), (-0.5, -0.8, -0.3)), L=((0.55, 1.50, 0.14), (0.7, 0.65, 0.3), (0.3, -0.6, 0.75), (0.5, -0.8, -0.3)))
     touch = K((0.0, 0.84, 0.0), (8, 0, 0), (12, 0, 0), (16, 0, 0), (16, 0, 0), R=((-0.60, 1.32, 0.10), (88, 8), (90, -40), (-0.6, -0.7, -0.3)), L=((0.48, 1.02, 0.44), (0.25, -0.15, 0.95), (-0.1, -0.98, -0.15), (0.75, -0.5, -0.4)))
     deep = K((0.0, 0.56, .04), (26, 0, 0), (38, 0, 0), (50, 0, 0), (34, 0, 0), R=((-0.52, 0.56, 0.44), (78, -6), (150, -40), (-0.7, 0.0, -0.6)), L=((0.26, 0.26, 0.62), (-0.1, -0.4, 0.9), (0, -0.9, -0.4), (0.8, 0.0, -0.3)))
-    knees = K((0.0, 0.392, .20), (50, 0, 2), (69, -3, 3), (81, -6, 5), (74, 2, 0), R=side(.24), L=ground())
-    sag = K((0.0, 0.378, .21), (52, 0, 2), (74, -3, 4), (90, -6, 6), (104, 3, -2), R=side(.21), L=ground())
-    cough = K((0.0, 0.395, .17), (44, 0, 2), (70, -3, 3), (95, -7, 4), (76, 4, 2), R=side(.23, .61), L=ground())
-    breath = K((0.0, 0.392, .20), (50, 0, 2), (68, -3, 3), (78, -6, 5), (80, 2, 0), R=side(.25, .61), L=ground())
+    knees = K((0.0, 0.438, .13), (50, 0, 2), (69, -3, 3), (81, -6, 5), (74, 2, 0), R=side(.24), L=ground())
+    sag = K((0.0, 0.424, .14), (52, 0, 2), (74, -3, 4), (90, -6, 6), (104, 3, -2), R=side(.21), L=ground())
+    cough = K((0.0, 0.441, .10), (44, 0, 2), (70, -3, 3), (95, -7, 4), (76, 4, 2), R=side(.23, .61), L=ground())
+    breath = K((0.0, 0.438, .13), (50, 0, 2), (68, -3, 3), (78, -6, 5), (80, 2, 0), R=side(.25, .61), L=ground())
     kneel, half = risen(w, 0.0)
     r = stance.ready(w)
     low = crouched(w, .045, 7, (4, 0, 0))
@@ -617,9 +655,9 @@ def dropped(w):
     legs(t, 'L', [(0, 4), (8, 14), (15, 20)], [(0, 34), (8, 30), (15, 26)], 6, [(0, 44), (15, 24)])
     lead, rear, front, behind = shod(w)
     foot = float(M.euler_of(stance.ready(w).foot[rear])[0, 0])
-    landed(t, rear, (behind[0] * .9, -.13, behind[2] * .6), [(56, 62, *behind, .03, 0)], [(0, 24), (FALL, 14), (22, 40), (26, 66), (44, 66), (51, 40), (58, 14), (n, foot)], 11, FALL, .1)
+    landed(t, rear, (behind[0] * .9, -.13, behind[2] * .6), [(56, 62, *behind, .03, 0)], [(0, 24), (FALL, 14), (22, 40), (26, 70), (44, 70), (51, 40), (58, 14), (n, foot)], 11, FALL, .1)
     landed(t, lead, (front[0] * .9, -.07, front[2] * .6 + 6), [(43, 50, *front, .05, 10)], [(0, 24), (FALL, 14), (22, 42), (26, 66), (42, 66), (49, 10), (54, 2), (n, 0)], 11, FALL, .1)
-    t = on_guard(t, w, 'dropped', (n - 16, n - 6), [('L', (0.21, .74), 26, 40, -6, 7)])
+    t = on_guard(t, w, 'dropped', (n - 20, n - 5), [('L', (0.21, .74), 26, 40, -6, 7)])
     return way_out(t, w, 'dropped', path)
 
 
@@ -627,4 +665,4 @@ OUT = dict(tear=tear, kickoff=kickoff, flung=flung, dropped=dropped)
 
 
 def build():
-    return [f() for f in LOOPS.values()] + [f(w) for w in WEAPONS for f in OUT.values()]
+    return [f() for f in LOOPS.values()] + [f(w) for w in WEAPONS for f in (*OUT.values(), slain)]

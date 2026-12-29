@@ -291,6 +291,6 @@ export const PLAYER_MOVES = {
   held: { frames: 100000, hold: true }, // (2026-12-29, docs/AFFLICTIONS.md) in a grabber's hold: systems/grapple.ts ends it, by one of the four below
   tear: { frames: 42, cancel: 32, release: 30, iframes: [0, 32], motion: { window: [5, 20], distance: 1.1, dir: 'back', ease: [0.15, 0.5] } }, // ...torn out of it on his feet, and off it
   kickoff: { frames: 66, cancel: 56, release: 54, iframes: [0, 58], motion: { window: [8, 34], distance: 1.4, dir: 'back', ease: [0.2, 0.4] } }, // ...from under what had him on his back: both boots into it, and up
-  flung: { frames: 96, cancel: 84, release: 82, iframes: [0, 88], motion: { window: [0, 50], distance: 3.2, dir: 'back', ease: [0, 0.75] } }, // ...thrown from it: he lands on his back, rolls and rises
+  flung: { frames: 96, cancel: 84, release: 82, iframes: [0, 88], motion: { window: [0, 60], distance: 3.2, dir: 'back', ease: [0, 0.6] } }, // ...thrown from it: he lands on his back, rolls and rises
   dropped: { frames: 68, cancel: 58, release: 56, iframes: [0, 60] }, // ...let fall where he hung: to his knees and a hand, and up
 } satisfies MoveSet;
