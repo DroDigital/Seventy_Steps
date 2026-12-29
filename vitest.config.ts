@@ -40,6 +40,8 @@ export const AUDITS = [
 
 // Round 38: several tests build a whole world (npcLife, worldDeath, worldLights, nightWeather, outerGods, wanderers, overheard) and
 // took longer than the default five seconds whenever the machine was busy (CI, or a browser open beside it): they failed by the clock, not the code.
+// 2026-12-29: what a test sets up first (`beforeEach`, `beforeAll`) has as long: it builds the same worlds, and was left at the default ten seconds,
+// which mapPainter's overran in a full run (it takes eight with the machine to itself).
 const TIMEOUT = 30_000;
 
 // 2026-12-14: the git worktrees Claude Code's parallel workers keep under .claude/ hold whole copies of tests/: the main checkout runs its own alone.
@@ -52,6 +54,7 @@ export default defineConfig(({ mode }) => ({
   plugins: mode === 'demo' ? [demoStrip(), restStub()] : [],
   test: {
     testTimeout: TIMEOUT,
+    hookTimeout: TIMEOUT,
     ...(mode === 'demo'
       ? { include: ['tests/demo/**/*.test.ts'] }
       : mode === 'audit'
