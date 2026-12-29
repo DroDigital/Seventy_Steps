@@ -112,13 +112,18 @@ while it lies there, nor under it.
   Medusa's boots, each of which hung on both feet); the Black Man's train, which lay on his heels, on his toes (`skinTrain.ts`).
 - **It rolls over its edge, not over its middle** (`roll.ts`): the heel comes up over the ball whichever way the body goes; a cane has no heel. In the air the toes are picked up at the ankle (20 degrees) before the whole leg is lifted, and it is carried so high that the lowest of it clears the floor.
 - **It leaves from where it stood**, and one that is taken up out of its turn has its knee drawn in and not snapped. At the end of a leg's reach it takes a step of its own.
-- **A body is held up by its legs** (`legs.ts`). It comes up out of the ground if a sole would go into it, and is raised for a leg only where that leg can fold no further. A foot that its clip leaves hanging a little over the ground, though it bears weight, is let down onto it (`FEET.sits`); one that a
+- **A body is held up by its legs** (`legs.ts`). It comes up out of the ground if a sole would go into it. It is not hoisted for a foot on its way through the air: that foot is carried lower under its own hip, as far as there is room beneath its sole, and only what is
+  left over by a leg that can fold no further raises the body. (Before that Rhan-Tegoth and Tsathoggua hopped at every step as they stopped or came round, by 8 % of their height.) A foot that its clip leaves hanging a little over the ground, though it bears weight, is let down onto it (`FEET.sits`); one that a
   leap or a whole act of the body left is set down where it is drawn. What a blow drags over the ground is picked up the higher the bigger the body is.
 - **A turn on the spot is stepped**, and so is a blow in which it turns after you.
-- **A giant's hands are feet while they lie on the ground** (`hands.ts`, `hands` in the data): Cthulhu goes with his knuckles on the floor, Father Dagon drops onto his palms, the Other Gods dance on theirs. Such a hand stays as it came down, fingers and all, while the arm goes over it at the wrist; it takes
+- **A giant's hands are feet while they lie on the ground** (`hands.ts`, `hands` in the data): Cthulhu goes with his knuckles on the floor, Father Dagon drops onto his palms, the Other Gods dance on theirs, and Rhan-Tegoth leans on the middle two of his six paws. Such a hand stays as it came down, fingers and all, while the arm goes over it at the wrist; it takes
   up its own step if the walk is too late for it, and goes to no wound while it bears. None of Cthulhu's goes to a wound at all: filmed, he looked like a man with a stitch in his side.
 - **The rat goes in bounds** (`bound.ts`). The simulation carries him at 5.5 m a second, over half his height a picture, which no gait of his could walk. So he does what a rat does: both hind feet drive, he flies, comes down on one hand and then the other, and gathers. Each paw is down for exactly as long as it
   can stay in one place. A hard blow throws him on a true arc, and he is on his feet when he is down.
+- **A belly has ground of its own** (`belly.ts`, `belly` in the data): Bokrug waits on his, as a crocodile does, and Rhan-Tegoth's globe hangs between his limbs. On feet that stood it was dragged over the floor between them. As soon as it would go over the ground it is heaved clear of it, and let down
+  again once it lies still. It is never pressed lower than its clip has it, and where a clip throws the belly itself on the ground (its own `land` marks) it comes down there. Bokrug's belly slid 19 % of his height a second as he went and slides 5 now, 15 and 1 as he turns.
+- **So have the arms Ghatanothoa has strewn about him** (`strewn.ts`, `strewnArm.ts`, `strewnClock.ts`, `strewn`): sixteen in a ring, that went over the floor with him like the spokes of a wheel. What of one lies on the ground has hold of it and stays; between that and the body it is drawn out, or thrown up in
+  an arch; pulled further it is peeled off from the body outward, swung over, its end last, and laid down again ahead. What his clips do with them off the ground, the ring reared up and flung down, is as it was made. As he turns they slid 34 % of his height a second, and now less than 1.
 - **What a paw holds is no part of it** (`things`): the High Priest's flute and lamp had been taken for his sole.
 
 Not held, and meant so: what glides by the tale's own words (Hastur "goes over the ground", the High Priest "glides and pads" under his silk), what hangs in the air, a mouth or claw that rakes the ground in a blow, and what is under the ground or the sea already.
@@ -186,8 +191,8 @@ What the blow did is told by the game (`modelBlows.ts`): the part, the place, th
    - a mouth that gapes and an eye that goes out and forms again (`motionShapes.ts`: a stroke may draw the model's own shapes, always within what they were made for).
    And **a stroke may go by the way the blow came** (`along`) **or by where on the body it landed** (`toward`): a flying polyp is wrung round and driven off, and then goes down over the limb that was cut, wherever that hangs.
 
-While it is about a blow of its own, less than a third of the answer is left, and in the frames that strike almost none, so a blow can be read as before. No part takes more harm than another: that is
-as it was decided ("no weak points").
+Half of a fight and more is its own blows, so most wounds are taken in the midst of one, and there they hardly showed. While the strike is still far off, seven tenths of the answer are left (`ANSWER.early`), a third as it comes near, and in the frames that strike almost none, so a blow can be read
+as before; of the throw, which is what the blow does to it and not what it does itself, four fifths. No part takes more harm than another: that is as it was decided ("no weak points").
 
 ## Each of them
 
@@ -262,12 +267,13 @@ why; and its line in the index, `bossMotion.ts`. `motionTypes.ts` says what each
 - `sole`: the foot of a mass that has no feet: whose skin it is, into how many lobes it parts, how high up the skin goes with them.
 - `hands` (in `rig`): hands that come down on the ground and are feet while they lie there; `things`: what a paw holds, that is no part of its sole. `steps.bounds`: it goes in leaps. `floats`: it steps on nothing.
 - `borne`, `toes`, `darts`, `hover.lift`: how it is carried on the air, what it stands on between whiles, how it goes out of the way of a blow. `sets`: a thing it sets down and steps into.
+- `belly`: whose skin lies on the ground between its feet, and how far that is heaved clear. `strewn`: the arms of a mass that lie about it on the ground.
 - `lies`: what of it reaches the ground and is to lie on it, and is held by it. `trails`: what else drags over it. `serpent`: a serpent's body, that goes its own line. `skin`: which of its skin hangs on bones it has nothing to do with.
-- `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames. `holds`: what lies in which hand.
-- `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`).
+- `casts`: how its body goes with what it casts, by kind (`poses`) or by the blow (`blows`). `adds`: strokes laid over one clip, by its name, between two of its frames; they are hushed near what that clip strikes at, lets go or casts, and by nothing else. `holds`: what lies in which hand.
+- `hurt`: how it takes a wound; `own` is what it alone does, for a part (`at`) or for all but one (`not`). `guard`: how far its arms come to the place; under 1 an arm only starts for it, and does something of its own.
 - `bends`: how far a link of what hangs in a chain may stand bent against the one before it.
 - `place`: how it stands, if it cannot walk: what of it is part of the floor, what it stands or is walked on, by what it hauls itself round (`placeTypes.ts`).
-- `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise.
+- `still` with `why`, if the tale says it is still. `later`: from which phase it is otherwise (its springs, `soft`, too).
 
 A stroke is said in degrees about the body's own axes for a wound on its left (x leans ahead and looks down, y turns to its left, z leans to its right); the other side is mirrored. One with `along` is said for a blow from in front, and turned to the way each came;
 one with `toward` is said for what is struck at the front, and turned to where the struck part is. `morph` draws the model's own shapes and `size` its bones.
@@ -286,6 +292,8 @@ wound how many pixels of the game's picture the struck place and the whole body 
 - `tests/bossGround.test.ts`: what reaches down to the ground lies on it, neither under it nor bent like a wire; what its skin is let go of drags it no more; a beast that rears lets go of the ground with its forepaws.
 - `tests/bossPlace.test.ts`: nothing pushes what cannot walk; what is part of its place lies as it lay; a corner, a chair's foot or a hand that bears goes nowhere, and one always bears; and each is struck where it is drawn.
 - `tests/bossFeet.test.ts`: every point of a sole that touches the ground stays where it came down for as long as it lies there, to 2.2 % of the height: standing, going every way, coming round as fast as the simulation turns it, in each of its blows, struck as it goes; and a giant's hands with it.
+- `tests/bossBelly.test.ts`: a belly goes over the ground on nothing it touches, is pressed no lower than its clip has it, and is let down where its body stays.
+- `tests/bossStrewn.test.ts`: an arm strewn on the ground stays where it was laid, neither under the ground nor longer than its clip draws it; and none of it leaps.
 - `tests/bossAir.test.ts`: what is borne up is up before it is out from over its toes, nothing of it drags, and it comes down on them one by one.
 - `tests/bossElsewhere.test.ts`: one that is gone and there again stands on its feet there; the clock stands where it was set down however he comes round, he strikes where he was made to, and neither his back nor an arm goes through it.
 - `tests/bossSole.test.ts`: the foot of a mass stays where it was set down, whichever way it goes; it is let go lobe by lobe, never two side by side; its skin hangs whole on the lobes; no blow draws it out long; the High Priest’s second body is not to be seen before its time.
