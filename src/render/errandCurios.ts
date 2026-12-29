@@ -8,10 +8,11 @@
 
 import * as THREE from 'three';
 import { block, carve, cut, egg, heap, limb, melt, noting, strand, twin, type Cutting, type Solid } from './carve';
-import { BLACK, BRASS, BRONZE, GOLD, IRON, LEATHER, p, ROPE, SILVER, slab, tube, V, type Curio, type CurioPart } from './curioKit';
+import { BLACK, BRASS, BRONZE, chance, GOLD, INK, IRON, LEATHER, p, PARCHMENT, ROPE, SILVER, slab, stain, STRAW, stroke, tube, V, warp, type Curio, type CurioPart } from './curioKit';
 import { cyl, gem, jitter, lathe, merge, ring, rivet } from './lootKit';
 import { box, tint } from './meshKit';
 import { ANOMALY, mixRgb, scaleRgb, type Rgb } from './palette';
+import { PLACE_FORMS } from './placeCurios';
 
 export type Alive = 'stir' | 'turn' | 'lift' | 'wane';
 
@@ -21,39 +22,6 @@ export interface ErrandForm extends Curio {
   lies?: readonly [x: number, y: number, z: number]; // how it is turned to lie there
   lift?: number; // metres (of its own size) its origin stands over what it lies on
   alive?: { parts: readonly number[]; way: Alive; about: readonly [number, number, number] };
-}
-
-/** A number of its own for the `i`th piece of a set, 0..1, the same every time. */
-const chance = (i: number, of = 0): number => {
-  const s = Math.sin(i * 127.1 + of * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-const PARCHMENT: Rgb = [0.84, 0.74, 0.55];
-const INK: Rgb = [0.2, 0.13, 0.1];
-const STRAW: Rgb = [0.78, 0.63, 0.33];
-
-/** Moves the points of a form, and lights it again. */
-function warp(geo: THREE.BufferGeometry, to: (v: THREE.Vector3) => void): THREE.BufferGeometry {
-  const pos = geo.getAttribute('position');
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    to(v.fromBufferAttribute(pos, i));
-    pos.setXYZ(i, v.x, v.y, v.z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-/** Colours the points of a form by where they are, over the colour they have. */
-function stain(geo: THREE.BufferGeometry, by: (x: number, y: number, z: number, was: Rgb) => Rgb): THREE.BufferGeometry {
-  const [pos, col] = [geo.getAttribute('position'), geo.getAttribute('color') as THREE.BufferAttribute];
-  for (let i = 0; i < pos.count; i++) col.setXYZ(i, ...by(pos.getX(i), pos.getY(i), pos.getZ(i), [col.getX(i), col.getY(i), col.getZ(i)]));
-  return geo;
-}
-
-/** A line of handwriting or paint along points on the page, flat on it: `at` lays a point of the page in space. */
-function stroke(points: readonly (readonly [number, number])[], wide: number, c: Rgb, at: (x: number, y: number) => THREE.Vector3): THREE.BufferGeometry {
-  return tube(points.map(([x, y]) => at(x, y)), wide, c, 4, Math.max(4, points.length * 3));
 }
 
 /** Rows of a reckoning nobody can read: each mark two or three strokes of its own. */
@@ -629,12 +597,14 @@ function corner(): THREE.Shape {
 }
 
 export const ERRAND_IDS = Object.keys(FORMS);
-export const isErrandForm = (id: string): boolean => Object.hasOwn(FORMS, id);
+/** All of them: those of the lit doors, and those of the people who wait at the places (placeCurios.ts). */
+const ALL: typeof FORMS = { ...FORMS, ...PLACE_FORMS };
+export const isErrandForm = (id: string): boolean => Object.hasOwn(ALL, id);
 
 /** Each form as it was first made, by its name and how fine it is (2026-12-28: a sculpture is a second's work, and was carved anew each time it was met, taken up and looked at). */
 const made = new Map<string, ErrandForm>();
 /** What a form goes by: a sculpture is carved coarsely for the ground and finely for the hand, and the builders of the others do not ask which it is for. */
-export const formName = (id: string, fine: boolean): string => `${id}:${fine && FORMS[id]!.length > 0 ? 'fine' : 'plain'}`;
+export const formName = (id: string, fine: boolean): string => `${id}:${fine && ALL[id]!.length > 0 ? 'fine' : 'plain'}`;
 
 /** Whether a form is made already. */
 export const isMade = (id: string, fine = true): boolean => made.has(formName(id, fine));
@@ -642,7 +612,7 @@ export const isMade = (id: string, fine = true): boolean => made.has(formName(id
 /** What has to be cut before a form can be made without waiting (render/errandCarveAhead.ts has it done off the frame); where that is nothing, the form is made by this. */
 export function cuttingsOf(id: string, fine = true): Cutting[] {
   if (isMade(id, fine)) return [];
-  const { made: form, cuttings } = noting(() => FORMS[id]!(fine));
+  const { made: form, cuttings } = noting(() => ALL[id]!(fine));
   if (!cuttings.length) made.set(formName(id, fine), form);
   return cuttings;
 }
@@ -651,7 +621,7 @@ export function cuttingsOf(id: string, fine = true): Cutting[] {
 export function errandForm(id: string, fine = true): ErrandForm {
   const name = formName(id, fine);
   let form = made.get(name);
-  if (!form) made.set(name, (form = FORMS[id]!(fine)));
+  if (!form) made.set(name, (form = ALL[id]!(fine)));
   return { ...form, parts: form.parts.map((part) => ({ ...part, geo: part.geo.clone() })) };
 }
 

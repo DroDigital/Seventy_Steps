@@ -17,7 +17,7 @@ export const DE_PAGES: Readonly<Record<PageKey, string>> = {
   'journal.notes': 'NOTIZEN UND BRIEFE · {n}',
   'journal.creaturesNote': 'Jedes Wesen, dem ihr begegnet seid: eine Feldnotiz, seine Gewohnheiten, seine Schwäche und wo es zu finden ist.',
   'lead.fallen': '({n} von {of} sind gefallen.)',
-  'lead.speak': 'Sprecht mit {name}, beim Ältesten Zeichen: {sign}.',
+  'lead.speak': 'Sprecht mit: {name}. Beim Ältesten Zeichen: {sign}.',
   'lead.anySign': 'ein Ältestes Zeichen',
   'lead.rite': 'Nähert euch einem Licht, um es zu entzünden, oder interagiert in seiner Nähe. Die Markierung folgt dem nächsten Licht.',
   'journey.theSign': 'DAS ÄLTESTE ZEICHEN',
@@ -137,5 +137,5 @@ export const DE_PAGES: Readonly<Record<PageKey, string>> = {
   'wind.sw': "im Südwesten",
   'wind.w': "im Westen",
   'wind.nw': "im Nordwesten",
-  'lead.sealNext': "Eurer Kraft am nächsten: {name}, in {realm}.",
+  'lead.sealNext': "Eurer Kraft am nächsten: {name} ({realm}).",
 };

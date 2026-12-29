@@ -2,9 +2,10 @@
 """Several lines of one person recorded in one take, made into the game's recordings (28 December 2026; docs/VOICES.md).
 
     python3 -I tools/voice_lines.py ask <person> "<performed line>" ["<performed line>" ...]
-        for one of those behind the lit doors: what ElevenLabs' voice design is to be given (`creative_design_voice`) so that the same person says
-        new lines: their description, the seed, the text, and which of the three previews is theirs. From tools/voices/doors.json, where every take
-        they were recorded in stands as it was asked for.
+        for anybody whose voice was designed for the game and is kept in no library (those behind the lit doors, those who wait at the places, Zadok):
+        what ElevenLabs' voice design is to be given (`creative_design_voice`) so that the same person says new lines: their description, the model and
+        the seed, the text, and which of the three previews is theirs, counted from one. From tools/voices/doors.json (which holds every take as it was
+        asked for, too) and tools/voices/people.json.
     python3 -I tools/voice_lines.py cut <take.mp3> <lines.json> <folder> [--lufs -20] [--model small.en]
         cuts a take that holds several lines, in the order of `lines.json` ([{clip, say}], as VOICES_TODO writes them), and writes <folder>/<clip>.mp3
         for each. It prints what a speech recogniser heard in each beside what was to be said: read that before the files go into public/voice.
@@ -20,15 +21,18 @@ import os
 import re
 import subprocess
 
-DOORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voices', 'doors.json')
+DESIGNS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'voices', name) for name in ('doors.json', 'people.json')]
 RATE = 44100
 QUIET = 36  # dB under the take's loud parts: less than this is quiet
 LEAD, TAIL = 0.06, 0.16  # seconds kept before a line's first sound and after its last
 
 
 def ask(person: str, lines: list[str]) -> None:
-    p = json.load(open(DOORS, encoding='utf-8'))[person]
-    print(f"voice_description:\n{p['description']}\n\nseed: {p['seed']}\nlanguage: en\ntext (100 to 1000 characters):")
+    kept = {who: design for path in DESIGNS for who, design in json.load(open(path, encoding='utf-8')).items()}
+    if person not in kept:
+        raise SystemExit(f"no design of {person} is kept; there are {', '.join(kept)}")
+    p = kept[person]
+    print(f"voice_description:\n{p['description']}\n\nmodel_id: {p.get('model', 'eleven_ttv_v4')}\nseed: {p['seed']}\nlanguage: en\ntext (100 to 1000 characters):")
     print('\n\n'.join(f"{p['opens']} {line}" if 'opens' in p else line for line in lines))
     print(f"\ntheirs is preview {p['preview']} of the three" + (f"; in the request spell {p['spelled']}" if 'spelled' in p else ''))
 
@@ -82,7 +86,10 @@ def cuts(lines: list[str], said: list[tuple[str, float, float]], quiet: list[tup
     for k in range(1, len(lines)):
         end = said[[a for a, (_, line) in zip(at, want) if line == k - 1 and a is not None][-1]][2]
         begin = said[[a for a, (_, line) in zip(at, want) if line == k and a is not None][0]][1]
-        near = lambda q: (max(0, q[0] - max(end, begin) - 0.35) + max(0, min(end, begin) - 0.35 - q[1]), q[0] - q[1])  # noqa: E731 (the nearest, and of two as near the longest)
+        middle = (end + begin) / 2
+        # The nearest within a third of a second; of several as near, the longest, less half a second for each second it lies off the middle: a line may end in
+        # a word of its own after a pause as long as the one that follows it ("... of my parlour. Green.").
+        near = lambda q: (max(0, q[0] - max(end, begin) - 0.35) + max(0, min(end, begin) - 0.35 - q[1]), q[0] - q[1] + 0.5 * abs((q[0] + q[1]) / 2 - middle))  # noqa: E731
         out.append(min((q for q in quiet if q[0] > 0.3), key=near))
     return out
 

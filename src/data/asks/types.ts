@@ -71,7 +71,7 @@ export interface Reply extends Cond {
   say: string; // the investigator's words
   then: readonly string[]; // what they say, or what is seen of them (data/speech.ts `seen`)
   inTurn?: true; // not all of `then`, but one line of it at a time: the next each time it is given, to whichever of their questions it is, and after the last the first again
-  asking?: true; // it asks something back: `then` is said, nothing is kept of it, and the question still stands open
+  asking?: true; // it asks something back: `then` is said, nothing is kept of it, and the question still stands open. The row is on the list once a meeting; and with `inTurn`, not at all any more when the last line has been said, so that nobody hears one of them twice
   page?: HandedPage;
   deed?: string; // it is a deed of the Tall Man's path (data/deeds.ts)
   turn?: string; // it turns one done before

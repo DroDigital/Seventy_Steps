@@ -4,13 +4,15 @@
  * and where that is. The journal says it, and the map and minimap mark it, so a new investigator
  * always has somewhere to go; a goal in another realm is marked where the way to it begins (round
  * 17, leadWay.ts). A side quest followed from the journal leads in its place. 2026-12-28: a thing that can be set down in one of several
- * places leads to the nearest of those that stand open, and the map shows them all (`layPlaces`). Pure: no Three.js.
+ * places leads to the nearest of those that stand open, and the map shows them all (`layPlaces`). The ways out of the dream lead from roadLead.ts.
+ * Pure: no Three.js.
  */
 
 import { story, t } from '../core/i18n';
 import { distXZ, type XZ } from '../core/geom';
 import { ARENA_WAYS } from '../data/arenaWaysAll';
 import { DISCOVERIES } from '../data/discoveriesAll';
+import type { EndingId } from '../data/endings';
 import { ERRANDS } from '../data/errands';
 import { NPCS } from '../data/npcs';
 import { getEntity } from '../data/registry';
@@ -18,6 +20,7 @@ import { getRegion } from '../data/regions';
 import { speakerDef } from '../data/speakers';
 import { poiDef } from '../data/pois';
 import { QUESTS, type Goal, type LaySpot } from '../data/quests';
+import { THE_WORDS } from '../data/roads';
 import { shutIn } from '../data/shutIns';
 import { courtPoint } from '../world/arenaWay';
 import { stepPlace } from '../world/discoveryPlan';
@@ -31,9 +34,11 @@ import { huntPlace } from './hunts';
 import { calledNow, noted } from './known';
 import { speakerPlace } from './npcs';
 import { placeKey, wayTo } from './leadWay';
-import { isDone, stageOf, UNSTARTED } from './quests';
+import { isDone, isRoad, stageOf, UNSTARTED } from './quests';
 import { SEAL_REGIONS, sealBroken, sealsBroken } from './sealCount';
-import { COURT_SIGN, ended } from './endings';
+import { COURT_SIGN, courtOpen, ended } from './endings';
+import { endLead, placeOf, roadLead } from './roadLead';
+import { followedRoad, needs, openEndings } from './roads';
 import { horrorGrade, horrorStanding } from './threat';
 import { spotAt, spotsLeft } from './visits';
 import { wayRuns } from './ways';
@@ -45,15 +50,17 @@ export interface Lead {
   goal: Goal; // what is asked, for the HUD's short line of it (ui/questBrief.ts)
   boss?: string; // the horror it goes to where the goal names none: the next of the seals'
   quest?: string; // the quest whose stage it is, once it is begun (a hunt's count is kept by it: hunts.ts)
+  road?: EndingId; // the road to an ending it goes along (roadLead.ts)
 }
 
+// (the places below are roadLead.ts's too)
 /** Beside someone, or on the step before the door of one who is shut in. One who waits at one place after another is where they are now (2026-12-28), or where they first stood if they are nowhere. */
-const npcAt = (id: string, g?: Game): XZ | null => {
+export const npcAt = (id: string, g?: Game): XZ | null => {
   const at = speakerPlace(id, g) ?? speakerPlace(id);
   return at ? { x: at.x, z: at.z } : null;
 };
 
-const signAt = (id: string): XZ | null => {
+export const signAt = (id: string): XZ | null => {
   const s = worldLayout().signs.find((x) => x.id === id);
   return s ? { x: s.x, z: s.z } : null;
 };
@@ -108,7 +115,7 @@ export function visitPlace(g: Game, quest: string, goal: Extract<Goal, { kind: '
 export function goalPlace(goal: Goal, g?: Game): XZ | null {
   if (goal.kind === 'talk' || goal.kind === 'give' || goal.kind === 'answer') return npcAt(goal.npc, g);
   if (goal.kind === 'reach') return signAt(goal.sign);
-  if (goal.kind === 'seals') return null; // it has no one place (sealLead)
+  if (goal.kind === 'seals' || goal.kind === 'road') return null; // they have no one place (sealLead; roadLead.ts)
   if (goal.kind === 'hunt') return null; // nor has a hunt: it goes to the nearest of them left standing (stageLead)
   if (goal.kind === 'fetch') return errandPlace(goal.thing);
   if (goal.kind === 'ending') return signAt(COURT_SIGN); // the choice is made at the Court's Elder Sign
@@ -130,7 +137,7 @@ function stepGoalPlace(boss: string, i: number): XZ | null {
 }
 
 /** Where a tome or note lies: where it is set in the open, or the room of the dungeon that holds it. */
-function docPlace(name: string): XZ | null {
+export function docPlace(name: string): XZ | null {
   const w = worldLayout();
   const open = w.tomes.find((t) => t.name === name);
   if (open) return { x: open.at.x, z: open.at.z };
@@ -142,7 +149,7 @@ function docPlace(name: string): XZ | null {
 }
 
 /** Where a boss is met: its arena, or where it stands. */
-function bossPlace(boss: string): XZ | null {
+export function bossPlace(boss: string): XZ | null {
   const s = worldLayout().spawns.find((x) => x.id === `boss:${boss}`);
   return s ? { x: s.arena?.x ?? s.at.x, z: s.arena?.z ?? s.at.z } : null;
 }
@@ -178,7 +185,17 @@ function sealLead(g: Game, count: number, note: string): Omit<Lead, 'title'> {
   }
   const fallen = t('lead.fallen', { n: Math.min(count, sealsBroken(g)), of: count });
   const next = best ? ` ${t('lead.sealNext', { name: story(getEntity(best.boss)?.name ?? best.boss), realm: story(getRegion(best.region)?.name ?? best.region) })}` : '';
-  return { text: `${story(note)} ${fallen}${next}`, at: best && wayTo(g, from, best.at), goal: { kind: 'seals', count }, ...(best && { boss: best.boss }) };
+  return { text: `${story(note)} ${fallen}${next}${best ? doctorFirst(g, best.region) : ''}`, at: best && wayTo(g, from, best.at), goal: { kind: 'seals', count }, ...(best && { boss: best.boss }) };
+}
+
+/** Who has the words that shut a gate, in the same breath: where the horror to go for next is of his city and he has not been met, or his own is down and he has not been told. */
+function doctorFirst(g: Game, region: string): string {
+  const { who, quest } = THE_WORDS;
+  if (__DEMO__ || isDone(g, quest)) return '';
+  const goal = QUESTS[quest]?.stages[0]?.goal;
+  const down = goal?.kind === 'slay' && g.overworld!.slain.has(`boss:${goal.boss}`);
+  if (!down && (region !== 'providence' || g.overworld!.met.has(who))) return '';
+  return ` ${t(down ? 'ways.toldNot' : 'lead.doctor', { name: t('ways.willett'), place: placeOf(who, g) })}`;
 }
 
 /** The lead a quest's open stage gives: what to do, and where. */
@@ -186,6 +203,7 @@ function stageLead(g: Game, id: string, stage: number): Lead {
   const q = QUESTS[id];
   const goal = q.stages[stage].goal;
   if (goal.kind === 'seals') return { ...sealLead(g, goal.count, q.stages[stage].note), title: q.title, quest: id };
+  if (!__DEMO__ && goal.kind === 'ending') return { ...endLead(g, endNow(g)), text: story(q.stages[stage].note), title: q.title, quest: id };
   const rite = goal.kind === 'step' && DISCOVERIES[goal.boss]?.steps[goal.i]?.kind === 'rite';
   const run = rite && wayRuns(g).find((r) => r.plan.boss === goal.boss);
   const light = run && run.lights.find((l) => !l.lit && l.rank === run.progress);
@@ -206,9 +224,22 @@ export function mainSteps(g: Game): { id: string; stage: number }[] {
     .map(([id]) => ({ id, stage: stageOf(g, id) }));
 }
 
-/** The main line's next step, or null once the dream has ended (or out of the open world): the first of `mainSteps` under way, or that someone can ask. */
+/** The stage of the main line's last quest that Azathoth closes. */
+const AZATHOTH = __DEMO__ ? 0 : QUESTS.silver_key?.stages.findIndex((s) => s.goal.kind === 'slay' && s.goal.boss === 'azathoth') ?? 0;
+
+/** Of the ways out that want nothing any more, the one to go to: the one followed, else the first of them. */
+function endNow(g: Game): EndingId {
+  const [open, own] = [openEndings(g), followedRoad(g)];
+  return own && open.includes(own) ? own : open[0] ?? 'seal';
+}
+
+/**
+ * The main line's next step, or null once the dream has ended (or out of the open world): the first of `mainSteps` under way, or that someone can ask.
+ * 2026-12-28: once Azathoth slumbers and no way out has all it wants, the line goes on along the nearest of them (roadLead.ts).
+ */
 export function mainLead(g: Game): Lead | null {
   if (!g.overworld || ended(g)) return null;
+  if (!__DEMO__ && courtOpen(g) && stageOf(g, 'silver_key') > AZATHOTH && !openEndings(g).length) return roadLead(g);
   for (const { id, stage } of mainSteps(g)) {
     const q = QUESTS[id];
     if (stage !== UNSTARTED) return stageLead(g, id, stage);
@@ -224,7 +255,7 @@ export function mainLead(g: Game): Lead | null {
 
 /** How many things are under way, as the journal lists them: the quests begun and not done, and the story's next step while no quest of its own is open. */
 export function underway(g: Game): number {
-  const open = Object.keys(QUESTS).filter((id) => stageOf(g, id) !== UNSTARTED && !isDone(g, id));
+  const open = Object.keys(QUESTS).filter((id) => !isRoad(id) && stageOf(g, id) !== UNSTARTED && !isDone(g, id));
   return open.length + (!open.some((id) => QUESTS[id].main) && mainLead(g) ? 1 : 0);
 }
 
@@ -235,5 +266,13 @@ export function trackedLead(g: Game): Lead | null {
   return stageLead(g, id, stageOf(g, id));
 }
 
-/** Where the minimap and the map lead: the side quest followed, else the main line. */
-export const currentLead = (g: Game): Lead | null => trackedLead(g) ?? mainLead(g);
+/** The road that is followed from the journal, or was named to Randolph Carter. One that has all it wants leads to its end as soon as that can be come to: the main line does until then. */
+function followedLead(g: Game): Lead | null {
+  if (__DEMO__) return null;
+  const id = followedRoad(g);
+  if (!id || (!needs(g, id).length && id !== 'silver_key' && !courtOpen(g))) return null;
+  return roadLead(g, id);
+}
+
+/** Where the minimap and the map lead: the side quest followed, else the road, else the main line. */
+export const currentLead = (g: Game): Lead | null => trackedLead(g) ?? followedLead(g) ?? mainLead(g);

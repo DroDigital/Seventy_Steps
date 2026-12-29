@@ -17,7 +17,7 @@ export const FR_PAGES: Readonly<Record<PageKey, string>> = {
   'journal.notes': 'NOTES ET LETTRES · {n}',
   'journal.creaturesNote': 'Chaque créature rencontrée : une note de terrain, ses habitudes, sa faiblesse, et où on la trouve.',
   'lead.fallen': '({n} sur {of} sont tombées.)',
-  'lead.speak': 'Parlez à {name}, près du Signe des Anciens : {sign}.',
+  'lead.speak': 'Parlez à : {name}. Près du Signe des Anciens : {sign}.',
   'lead.anySign': 'un Signe des Anciens',
   'lead.rite': 'Approchez-vous d’une lumière pour l’allumer, ou interagissez quand vous êtes près. Le repère suit la lumière suivante.',
   'journey.theSign': 'LE SIGNE DES ANCIENS',
@@ -137,5 +137,5 @@ export const FR_PAGES: Readonly<Record<PageKey, string>> = {
   'wind.sw': "au sud-ouest",
   'wind.w': "à l’ouest",
   'wind.nw': "au nord-ouest",
-  'lead.sealNext': "La plus proche de vos forces : {name}, à {realm}.",
+  'lead.sealNext': "La plus proche de vos forces : {name} ({realm}).",
 };

@@ -9,6 +9,7 @@ import { GILMAN } from './gilman';
 import { KURANES } from './kuranes';
 import { MORGAN } from './morgan';
 import { PEASLEE } from './peaslee';
+import { waysBackOf } from './waysBack';
 import { WILLETT } from './willett';
 import { WILMARTH } from './wilmarth';
 import { ZADOK } from './zadok';
@@ -31,7 +32,8 @@ const NOTHING: Asks = { inquiries: [], questions: [] };
 export function asksOf(who: string): Asks | undefined {
   const own = ASKS[who] ?? placePerson(who)?.asks;
   const leads = leadsOf(who).flatMap((p) => p.leads.filter((l) => l.by === who).flatMap((l) => l.asks));
-  if (!own && !leads.length) return undefined;
+  const back = waysBackOf(who);
+  if (!own && !leads.length && !back.length) return undefined;
   const { inquiries, ...rest } = own ?? NOTHING;
-  return { ...rest, inquiries: [...leads, ...inquiries] }; // (three stand on the list at a time: whom they can send one to goes before what they only know)
+  return { ...rest, inquiries: [...leads, ...inquiries, ...back.filter((b) => !inquiries.some((q) => q.turn === b.turn))] }; // (three stand on the list at a time: whom they can send one to goes before what they only know)
 }

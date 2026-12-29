@@ -191,6 +191,8 @@ export function createReplies(host: RepliesHost): Replies {
     swallowed = false;
     padDown = false;
   };
+  /** The window left; and not a line that loses the light, or is drawn anew as the other device is picked up: whoever holds then holds on. */
+  const onBlur = (e: FocusEvent): void => void (!(e.target as Partial<Element> | null)?.closest && letGo());
   const onHidden = (): void => void (document.visibilityState === 'hidden' && letGo());
   let attends = false;
 
@@ -209,7 +211,7 @@ export function createReplies(host: RepliesHost): Replies {
       set('mouseup', onButtonUp as EventListener, true);
       if (on) addEventListener('wheel', onWheel, { capture: true, passive: false });
       else removeEventListener('wheel', onWheel, true);
-      set('blur', letGo, true);
+      set('blur', onBlur as EventListener, true);
       if (typeof document !== 'undefined') (on ? document.addEventListener : document.removeEventListener)?.call(document, 'visibilitychange', onHidden);
     },
     open(next, o) {
@@ -232,13 +234,13 @@ export function createReplies(host: RepliesHost): Replies {
       const pad = deviceInUse() === 'pad';
       const words = host.words();
       lines = rows.map((r, k) => {
-        const line = Object.assign(el(list, 'div', '', `--k:${k}`), { className: `say${r.asked ? ' asked' : ''}`, tabIndex: -1 });
+        const line = Object.assign(el(list, 'div', '', `--k:${k}`), { className: `say${r.asked ? ' spent' : ''}`, tabIndex: -1 });
         line.setAttribute?.('role', 'option');
         line.setAttribute?.('data-row', '');
         const key = Object.assign(el(line, 'span', ''), { className: 'by' });
         Object.assign(el(key, 'kbd', glyph('interact')), { className: pad ? 'pad' : '' });
         if (!pad && k < 6) el(key, 'i', String(k + 1));
-        const say = Object.assign(el(line, 'span', r.say, `font-size:${captionSize(18.5)}`), { className: 'mine' });
+        const say = Object.assign(el(line, 'span', r.say, `font-size:calc(${captionSize(18.5)} * var(--fit, 1))`), { className: 'mine' });
         say.setAttribute?.('data-say', say.textContent ?? '');
         const small = Object.assign(el(line, 'small', ''), { className: 'tapped' });
         Object.assign(el(small, 'b', words.hold), { className: 'once' });

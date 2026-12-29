@@ -15,11 +15,15 @@ const [npcs, shutIns, waiting] = [kept('npcs'), kept('shutIns'), kept('placePeop
 /** Whoever can be spoken with in the demo: at their signs, behind their doors, at the places; and the tall man, whom it has too. */
 const speaks = (id: string): boolean => npcs(id) || shutIns(id) || waiting(id) || (KEEP.strangers as readonly string[]).includes(id);
 
+/** The three ways out of the dream (data/roads.ts): the demo has none, so what is said of them is not in it, nor whom it names. */
+const ofRoads = (key: string): boolean => /^(road|ways)\./.test(key) || ['lead.voices', 'lead.turnings', 'lead.doctor', 'hud.track.noWay', 'sign.courtBefore'].includes(key);
+
 export const rules: readonly PruneRule[] = [
+  ...(['en', 'de', 'fr', 'es'] as const).map((l): PruneRule => ({ file: `src/data/lang/outside/${l}.ts`, decl: `${l.toUpperCase()}_OUTSIDE`, shape: 'properties', keep: (key) => !ofRoads(key) })),
   // (each of these three removes nothing while whoever stands in it is the demo's own: what is added for the other lands is cut from the day it is there)
   { file: 'src/data/placePeople/index.ts', decl: 'PLACE_PEOPLE', shape: 'elements', by: 'name', keep: waiting, mustRemove: false },
   { file: 'src/data/asks/index.ts', decl: 'ASKS', shape: 'properties', keep: speaks, mustRemove: false },
-  { file: 'src/data/lang/story/talks/index.ts', decl: 'TALKS', shape: 'properties', keep: speaks, mustRemove: false },
+  { file: 'src/data/lang/story/talks/index.ts', decl: 'TALKS', shape: 'properties', keep: (who) => who === 'ways_back' || speaks(who), mustRemove: false },
   { file: 'src/ui/hands.ts', decl: 'OF', shape: 'properties', keep: speaks }, // in whose hand a sheet or a page is written
   // the deeds that can be done in its two lands, and their lines in the other languages (those of the rest stand together: story/outside/deedsFar.ts)
   { file: 'src/data/deeds.ts', decl: 'DEEDS', shape: 'properties', keep: kept('deeds') },

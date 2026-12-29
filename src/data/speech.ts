@@ -24,7 +24,7 @@ export const plain = (say: string): string => say.replace(TAG, '').replace(/\s+/
 
 /** What is shown of a performed line: its tags out, and a word set in capitals for emphasis let down again (a sentence's first keeps its capital). */
 export const shown = (say: string): string =>
-  plain(say).replace(/\p{Lu}{2,}/gu, (w: string, at: number, all: string) => {
+  plain(say).replace(/\p{Lu}{2,}(?:['’]\p{Lu}+)*/gu, (w: string, at: number, all: string) => {
     const low = w.toLowerCase();
     return at === 0 || /[.!?…]["')\]]*\s$/.test(all.slice(0, at)) ? low[0].toUpperCase() + low.slice(1) : low;
   });

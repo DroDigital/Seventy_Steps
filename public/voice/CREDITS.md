@@ -16,6 +16,9 @@ The twenty-one people behind the lit doors (Señora Herrero to the priest of Ila
 for this game, and their lines were recorded in Voice Design itself (`eleven_ttv_v4`, 28 December 2026): each voice's description
 and seed are in `tools/voices/doors.json`. Zadok Allen's voice was designed again on the same day, for the first had the sound of a telephone in it: `tools/voices/people.json`.
 
+The people who wait at the places (Major Clapham-Lee and the rest; `src/data/placePeople/`, where their lines stand as they are performed) have a voice each that was
+designed for them for this game in the same way, on the same day and after it: `tools/voices/people.json`.
+
 A file is named by who says the line and a hash of its words (`src/data/speech.ts`, `clipOf`), so a line
 whose words change needs a new recording, and one whose capitals or marks change does not.
 `index.json` lists the files there are; a line with no file here is shown, and not heard.

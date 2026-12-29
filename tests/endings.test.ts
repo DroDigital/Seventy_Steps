@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { ENDING_IDS, ENDINGS } from '../src/data/endings';
-import { COURT_SIGN, courtEndings, courtOpen, endGame, parted } from '../src/systems/endings';
+import { QUESTS } from '../src/data/quests';
+import { SHUT_INS } from '../src/data/shutIns';
+import type { Game } from '../src/systems/components';
+import { COURT_SIGN, courtOpen, endGame, parted } from '../src/systems/endings';
 import { createWorldGame } from '../src/systems/game';
+import { setStage } from '../src/systems/outsideLever';
+import { courtEndings } from '../src/systems/roads';
 import { applySave, parseSave, snapshot } from '../src/systems/save';
 import { signPlace } from '../src/systems/checkpoints';
+import { readNames } from '../src/systems/steps';
 import { record } from './worldHelpers';
+
+/** All that the way which wakes wants: Dr. Willett's favour and six more, the seven voices and the words (systems/roads.ts). */
+const ready = (g: Game): void => {
+  for (const id of ['curwen', ...SHUT_INS.slice(0, 6).map((s) => s.quest)]) g.overworld!.quests.set(id, QUESTS[id]!.stages.length);
+};
 
 describe('the three endings (spec §5)', () => {
   it('are wake and seal the Gate, pass through with ’Umr at-Tawil, and become Nyarlathotep’s herald', () => {
@@ -15,14 +26,27 @@ describe('the three endings (spec §5)', () => {
     }
   });
 
-  it("the Court's Elder Sign offers the Gate's sealing and the herald's kneeling once Azathoth slumbers", () => {
+  // (2026-12-28, the author: "with the right decisions and quests, so the player can't just simply choose an ending like it currently is". Both stood there for whoever put Azathoth down.)
+  it("the Court's Elder Sign has the Gate's sealing or the herald's kneeling once Azathoth slumbers, for whoever has come to it by its own road, and never both", () => {
     const g = createWorldGame();
     expect(signPlace(COURT_SIGN)).toBeDefined();
     expect(courtOpen(g)).toBe(false);
+    ready(g);
     expect(courtEndings(g, COURT_SIGN)).toEqual([]);
     g.overworld!.slain.add('boss:azathoth');
-    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']);
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal']);
     expect(courtEndings(g, 'hub_quad')).toEqual([]);
+    const bare = createWorldGame();
+    bare.overworld!.slain.add('boss:azathoth');
+    expect([courtOpen(bare), courtEndings(bare, COURT_SIGN)]).toEqual([true, []]);
+    const his = createWorldGame();
+    his.overworld!.slain.add('boss:azathoth');
+    setStage(his, 5);
+    expect(courtEndings(his, COURT_SIGN)).toEqual(['herald']);
+    ready(his);
+    expect(courtEndings(his, COURT_SIGN), 'the key will not turn in his hand, and he would hear the names first').toEqual([]);
+    readNames(his);
+    expect(courtEndings(his, COURT_SIGN)).toEqual(['herald']);
   });
 
   it('an ending is announced and remembered, through a save', () => {
@@ -40,8 +64,9 @@ describe('the three endings (spec §5)', () => {
   it('the dream ends once: the Court offers nothing after an ending, and a second choice tells nothing more (round 55)', () => {
     const g = createWorldGame();
     g.overworld!.slain.add('boss:azathoth');
+    ready(g);
     const told = record(g, 'Ending');
-    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']);
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal']);
     endGame(g, 'seal');
     expect(courtEndings(g, COURT_SIGN)).toEqual([]);
     endGame(g, 'herald'); // (a stale menu, or any other way to a second)

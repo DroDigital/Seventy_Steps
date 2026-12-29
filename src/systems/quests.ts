@@ -22,6 +22,7 @@ import type { Game } from './components';
 import { DEMO } from './demo';
 import { huntCount } from './hunts';
 import { give } from './questGifts';
+import { leaveRoad, roadsSystem } from './roads';
 import { sealsBroken } from './sealCount';
 import { visitSystem } from './visits';
 
@@ -31,8 +32,11 @@ export const UNSTARTED = -1;
 export const stageOf = (g: Game, id: string): number => g.overworld?.quests.get(id) ?? UNSTARTED;
 export const isDone = (g: Game, id: string): boolean => stageOf(g, id) >= (QUESTS[id]?.stages.length ?? Infinity);
 
+/** Whether a quest is one of the two that carry a road to an ending (data/roads.ts): begun, kept and ended by roads.ts, followed on the page Ways Out, and shown nowhere else. */
+export const isRoad = (id: string): boolean => QUESTS[id]?.stages[0]?.goal.kind === 'road';
+
 /** Whether a side quest is under way and can be followed (the main line leads by itself). */
-export const canTrack = (g: Game, id: string): boolean => Object.hasOwn(QUESTS, id) && !QUESTS[id].main && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
+export const canTrack = (g: Game, id: string): boolean => Object.hasOwn(QUESTS, id) && !QUESTS[id].main && !isRoad(id) && stageOf(g, id) !== UNSTARTED && !isDone(g, id);
 
 /** Follows a side quest: the minimap and the map lead to it in place of the main line. Again, it is let go. False when it cannot be followed. */
 export function track(g: Game, id: string): boolean {
@@ -43,6 +47,7 @@ export function track(g: Game, id: string): boolean {
     return true;
   }
   if (!canTrack(g, id)) return false;
+  leaveRoad(g); // (one thing is followed at a time)
   ow.tracked = id;
   return true;
 }
@@ -249,7 +254,7 @@ function met(g: Game, id: string, goal: Goal): boolean {
   if (goal.kind === 'answer') return toldOf(ow.told, replyKey(goal.npc, goal.question, ''));
   if (goal.kind === 'visit') return goal.spots.every((s) => ow.told.has(visitKey(id, s.id)));
   if (goal.kind === 'lay') return goal.at.some((l) => ow.told.has(laidKey(goal.thing, l.id)));
-  return goal.kind === 'seals' && sealsBroken(g) >= goal.count;
+  return goal.kind === 'seals' && sealsBroken(g) >= goal.count; // (a road is met, and lost again, by roads.ts alone)
 }
 
 /** Every half second: spots stood at, bosses slain, Elder Signs found and seals broken close the stages waiting on them, and quests that begin by themselves, or come next in a chain, begin. */
@@ -276,4 +281,5 @@ export function questSystem(g: Game): void {
     if (q.auto && stageOf(g, id) === UNSTARTED) startQuest(g, id); // (startQuest waits on `after`)
     if (q.next && isDone(g, id)) beginNext(g, id); // (a save from the demo, whose chain ends in Arkham, goes on from there)
   }
+  roadsSystem(g);
 }

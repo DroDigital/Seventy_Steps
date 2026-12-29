@@ -6,8 +6,10 @@
 import type { ThreeTongues } from '../tongues';
 import { DEEDS_LINES } from './deeds';
 import { DEEDS_FAR_LINES } from './deedsFar';
+import { TURNINGS_FAR_LINES } from './turningsFar';
 
 export const OUTSIDE_LINES: Readonly<Record<string, ThreeTongues>> = {
   deeds: DEEDS_LINES,
   deeds_far: DEEDS_FAR_LINES,
+  turnings_far: TURNINGS_FAR_LINES,
 };

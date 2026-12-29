@@ -3,7 +3,8 @@
  * become Nyarlathotep's herald. 'Umr at-Tawil offers the second when it yields, in two steps
  * (signatures/umr.ts). The other two are done in the world before the Court's Elder Sign once
  * Azathoth slumbers: the silver key, and the tall man aside (systems/finale.ts). An ending closes
- * the dream: the world remembers which (it is saved), and the investigator may walk on in it. Pure.
+ * the dream: the world remembers which (it is saved), and the investigator may walk on in it. What each of them wants
+ * before it can be had is asked in roads.ts. Pure.
  */
 
 import type { EndingId } from '../data/endings';
@@ -17,9 +18,6 @@ export const courtOpen = (g: Game): boolean => !__DEMO__ && !!g.overworld?.slain
 
 /** The dream has been brought to an ending (it is saved: the world remembers which). */
 export const ended = (g: Game): boolean => !!g.overworld?.ending;
-
-/** The endings on offer when resting at this Elder Sign: none once the dream has ended (round 55: the Court went on offering them, and a second choice told another and overwrote the first). */
-export const courtEndings = (g: Game, sign: string): EndingId[] => (sign === COURT_SIGN && courtOpen(g) && !ended(g) ? ['seal', 'herald'] : []);
 
 /** The Guide's roster id (signatures/umr.ts); none in the demo. */
 export const UMR = __DEMO__ ? '' : 'umr_at_tawil';

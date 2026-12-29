@@ -42,12 +42,19 @@ describe('the quest tracker (ui/questTracker.ts)', () => {
     for (const lang of LANGS) for (const k of ['talk', 'give', 'slay', 'reach', 'read', 'seals', 'rite', 'vigil', 'step', 'here', 'hunt', 'fetch', 'knock', 'door', 'nearer'] as const) expect(lang.table[`hud.track.${k}`], `${lang.id} ${k}`).toBeTruthy();
   });
 
-  it('sets whoever is behind a door after a colon in German, French and Spanish, for many of their names begin with an article that a word before it would have to bend', () => {
+  it('sets a name after a colon in German, French and Spanish, for many begin with a title or an article that a word before it would have to bend', () => {
     for (const { id, table } of LANGS) {
-      if (id === 'en') continue; // (there they read as titles: "Call on The Captain's Widow")
-      for (const k of ['hud.track.door', 'hud.track.give'] as const) expect(table[k], `${id} ${k}`).toMatch(/: \{name\}$/);
-      expect(table['hud.callOn'], id).toMatch(/:$/); // (the prompt at the door puts the name after it)
+      if (id === 'en') continue; // (there the article stands small within the line: the next test)
+      for (const k of ['talk', 'door', 'give', 'reach', 'ending', 'answer', 'visit', 'lay', 'seek', 'back'] as const) expect(table[`hud.track.${k}`], `${id} ${k}`).toMatch(/:[ \u00A0]\{name\}$/);
+      for (const k of ['lead.speak', 'find.from', 'find.leftBy', 'talk.from'] as const) expect(table[k], `${id} ${k}`).toMatch(/:[ \u00A0]\{name\}/);
+      for (const k of ['hud.callOn', 'hud.talkTo', 'hud.restAt'] as const) expect(table[k], `${id} ${k}`).toMatch(/:$/); // (the prompts put the name after them)
     }
+  });
+
+  it('sets a name that begins with an article small within an English line', () => {
+    expect(briefLine({ kind: 'talk', npc: 'operator' })).toBe('Call on the Night Operator');
+    expect(briefLine({ kind: 'slay', boss: 'dunwich_horror' })).toBe('Slay the Dunwich Horror');
+    expect(briefLine({ kind: 'talk', npc: 'gilman' })).toBe('Speak with Walter Gilman');
   });
 
   it("reads a discovery's acts: the altar's own words, a rite, a vigil", () => {

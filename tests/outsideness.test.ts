@@ -382,6 +382,7 @@ describe("the developer's levers", () => {
     const c = lever(g);
     expect(c.execute('claim')).toContain('Stage 1 (claim)');
     expect(claimed(g)).toBe(true);
+    expect(c.execute('offers'), 'before the levers below have done what weighs most and is done to nobody: the stones are the first of it').toContain('stone_');
     expect(c.execute('outside 3')).toContain('Stage 3 (mark)');
     expect(c.execute('outside')).toContain('Stage 3 (mark)');
     expect(c.execute('outside 6')).toContain('Usage');
@@ -393,7 +394,7 @@ describe("the developer's levers", () => {
     expect(c.execute('turn kept_leaf')).toContain('So it is.');
     expect(isTurned(g, 'kept_leaf')).toBe(true);
     expect(c.execute('deed names')).toContain('Usage');
-    expect(c.execute('offers')).toContain('stone_');
+    expect(c.execute('offers')).toContain('at_rest (errand');
     expect(c.execute('sleepwalk')).toContain('influence');
     expect([walksAsleep(g), walksAsleep(g)]).toEqual([true, false]);
     for (const { command } of c.commands.filter((x) => /^(claim|outside|step|offers|sleepwalk)/.test(x.command))) expect(c.execute(command), command).not.toMatch(/Usage|Unknown/);

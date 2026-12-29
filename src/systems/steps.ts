@@ -2,16 +2,16 @@
  * The three steps of the Tall Man's path (2026-12-28; docs/OUTSIDENESS.md 3.1 and 9.4): which of them is due, and how much is still wanting
  * for it. A step is due when the page is full (data/outside.ts `OUTSIDE.asks`), when horrors have fallen in lands enough, and when the one
  * before it is taken; it is asked by the tall man, who sees to it that it is never at the first meeting, and never two at one. Taking and
- * undoing one is in outsideness.ts. And the shorter way at the foot of the throne, for whoever has not gone the long one: the names are read.
+ * undoing one is in outsideness.ts. And the last thing that is asked, at the foot of the throne, of whoever has gone the whole way: the names.
  * Pure: no Three.js.
  */
 
-import { DEEDS, NAMES } from '../data/deeds';
 import { OUTSIDE, WEIGHT } from '../data/outside';
 import { worldLayout } from '../world/placements';
 import type { Game } from './components';
 import { courtOpen, ended } from './endings';
-import { claimed, outsideness, outsideStage, signed, takeNames, type Step } from './outsideness';
+import { claimed, heraldOpen, namesRead, outsideness, signed, takeNames, type Step } from './outsideness';
+import { standing } from './roads';
 
 /** The land each horror stands in, by its spawn's id. */
 let homes: ReadonlyMap<string, string> | null = null;
@@ -55,8 +55,8 @@ export function stepDue(g: Game): Step | null {
   return w && !w.weight && !w.lands ? w.step : null;
 }
 
-/** Whether the names can be read: at the foot of the throne, below the last stage, and when the page is not full (if it is, he asks for the step that is due). */
-export const namesOpen = (g: Game): boolean => Object.hasOwn(DEEDS, NAMES) && courtOpen(g) && !ended(g) && outsideStage(g) < 5 && stepDue(g) === null;
+/** Whether the names can be read: at the foot of the throne, by whoever has gone the whole way and still has somebody who would notice (roads.ts). They are no way there (docs/OUTSIDENESS.md 9.4). */
+export const namesOpen = (g: Game): boolean => courtOpen(g) && !ended(g) && heraldOpen(g) && !namesRead(g) && standing(g).length > 0;
 
-/** The names are read aloud, once: all three steps, and whatever is lacking to the herald's threshold. It is not undone. False where they cannot be. */
+/** The names are read aloud, once: they weigh nothing. They are had back only with the hand (outsideness.ts `openHand`). False where they cannot be read. */
 export const readNames = (g: Game): boolean => namesOpen(g) && takeNames(g);

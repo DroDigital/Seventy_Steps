@@ -1,6 +1,6 @@
 /**
- * Who speaks with which voice (the voices): an ElevenLabs voice for each person met at an Elder Sign
- * (`npc:<id>`) and each horror that speaks (`boss:<roster id>`). Licence rule (round 41): only ElevenLabs'
+ * Who speaks with which voice (the voices): an ElevenLabs voice for each person met at an Elder Sign,
+ * behind a lit door or at a place (`npc:<id>`) and each horror that speaks (`boss:<roster id>`). Licence rule (round 41): only ElevenLabs'
  * own **premade** voices, or voices **designed for this game** in its Voice Design (ours, no library
  * licence in between). The library voices the cast once used could not be checked for their licence
  * through the tools, and are gone from it; the narrator (round 46) is designed for the game too; the library voice once left open is gone. See
@@ -65,6 +65,16 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:akeley': v(['brfCSgEWKhVUk7i3sPp9', 'Henry Akeley (Yuggoth)']), // designed: a frail old Vermont farmer
   'npc:carter': v(DANIEL),
   'npc:nasht': v(PRIESTS, { echo: 0.2 }),
+  // those who wait at the places (2026-12-28, the author's word: "create custom voices for the new questgiver voices"): each designed for its speaker from the tale's words, and for nobody else (tools/voices/people.json)
+  'npc:clapham_lee': v(['Ks1MuyywRdC1fG6UF9dL', 'Major Clapham-Lee (the burned laboratory)']), // an English army surgeon of fifty-five, light, dry and courteous (the case: to come)
+  'npc:alice': v(['llLDq5bK0R4QskhB68Ml', 'Alice Keezar (the Commencement Theatre)']), // a professor's former wife of fifty-five, small, exact and tart
+  'npc:eliza': v(['QmljYgv5ZsndVlNaO393', 'Eliza Tillinghast (Pawtuxet)']), // a gentlewoman of twenty-seven out of 1772, low, level and finished
+  'npc:ward': v(['7Pgv79cSMorp14Qkxmr6', 'Charles Dexter Ward (the North Burial Ground)']), // a shy young man of twenty-six from an old Providence house, light and short of air
+  'npc:weeden': v(['RsK5AQjhdvZ2XjmODhPz', 'Ezra Weeden (Pawtuxet)']), // a hale old seaman of eighty-four, born in 1740, low, dry and exact
+  'npc:iwanicki': v(['s6HtTmSmC0ZMloGVx3sz', 'Father Iwanicki (the church with no roof)']), // a Polish priest of fifty, warm, tired and bookish
+  'npc:barnabas': v(['a0Wj9URvpxLGYPyM4Krk', 'Barnabas Marsh (the refinery at Innsmouth)']), // an old gentleman of seventy-six, vain, amused and kind; his lips no longer meet, and he says no m, b or p
+  'npc:mrs_marsh': v(['tI31K2efl8n9mLaex3fi', 'Emmeline Marsh (Rowley Branch Station)']), // his wife, of seventy-two, from Ipswich: small, dry and brisk
+  'npc:pth_thya': v(['T95pCGfmdcKwaHPKSSkt', 'Pth\'thya-l\'yi (Zadok\'s old slip)']), // a great lady of the sea, eighty thousand years old: a deep, dark contralto, clear and gracious
   // those shut in behind the lit doors (2026-12-28, the author's word: "create custom voices for the new questgiver voices"): twenty-one, each designed
   // for its speaker from the tale's words, and heard through a door
   'npc:herrero': through('J015PduaDnZDWt7kDkL9', 'Señora Herrero'), // a landlady of seventy from Valencia

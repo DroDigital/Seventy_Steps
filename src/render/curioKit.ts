@@ -103,3 +103,36 @@ export function facets(geo: THREE.BufferGeometry, c: Rgb, k = 0.2): THREE.Buffer
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return g;
 }
+
+/** A number of its own for the `i`th piece of a set, 0..1, the same every time. */
+export const chance = (i: number, of = 0): number => {
+  const s = Math.sin(i * 127.1 + of * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+export const PARCHMENT: Rgb = [0.84, 0.74, 0.55];
+export const INK: Rgb = [0.2, 0.13, 0.1];
+export const STRAW: Rgb = [0.78, 0.63, 0.33];
+
+/** Moves the points of a form, and lights it again. */
+export function warp(geo: THREE.BufferGeometry, to: (v: THREE.Vector3) => void): THREE.BufferGeometry {
+  const pos = geo.getAttribute('position');
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    to(v.fromBufferAttribute(pos, i));
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Colours the points of a form by where they are, over the colour they have. */
+export function stain(geo: THREE.BufferGeometry, by: (x: number, y: number, z: number, was: Rgb) => Rgb): THREE.BufferGeometry {
+  const [pos, col] = [geo.getAttribute('position'), geo.getAttribute('color') as THREE.BufferAttribute];
+  for (let i = 0; i < pos.count; i++) col.setXYZ(i, ...by(pos.getX(i), pos.getY(i), pos.getZ(i), [col.getX(i), col.getY(i), col.getZ(i)]));
+  return geo;
+}
+
+/** A line of handwriting or paint along points on the page, flat on it: `at` lays a point of the page in space. */
+export function stroke(points: readonly (readonly [number, number])[], wide: number, c: Rgb, at: (x: number, y: number) => THREE.Vector3): THREE.BufferGeometry {
+  return tube(points.map(([x, y]) => at(x, y)), wide, c, 4, Math.max(4, points.length * 3));
+}

@@ -40,6 +40,7 @@ import { createCalm } from './calm';
 import { createHourCards } from './hourCards';
 import { createPartCards } from './partCards';
 import { createRealmCards } from './realmCards';
+import { nameWithin } from './nameWithin';
 import { createSeenLines } from './seenLine';
 import { threatWords } from './threatWords';
 import { QUIET } from '../data/uiMood';
@@ -362,7 +363,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       const near = interactable(g);
       const verb = cap(tr(near?.door ? (near.door === 'strange' ? 'hud.knockAt' : 'hud.callOn') : near?.kind === 'npc' ? 'hud.talkTo' : near?.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough'));
       const whole = near?.greet ?? (near?.kind === 'lay' || near?.kind === 'visit' ? near.name : undefined); // (2026-12-28: what has words of its own for it: "Knock back", "Put the letter through the door")
-      const nearWords = !near ? '' : whole ? story(whole) : near.unnamed ? cap(tr('hud.speakTo', { name: near.name })) : `${verb} ${story(near.name)}`;
+      const nearWords = !near ? '' : whole ? story(whole) : near.unnamed ? cap(tr('hud.speakTo', { name: near.name })) : `${verb} ${nameWithin(story(near.name))}`;
       const e = glyph('interact');
       const mounted = g.player.mount.active;
       const mountKey = mounted ? mounted : mountUnlocked(g) && !(tipsOn() && tipWaiting(steps, 'mount')) ? `summon:${g.player.mount.selected}` : ''; // the first steps' card teaches the summons first

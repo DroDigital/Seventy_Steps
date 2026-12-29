@@ -204,7 +204,7 @@ export const ED: PlacePerson = {
         seen('It lets itself down on the step by the lamp, a little at a time, and puts its back against the door. It does not knock again.'),
       ],
     },
-    { when: [at(QUEST, 1)], lines: [sheet('Three, and then two. He always comes down in his dressing gown.'), seen('It has gone back to the door. I do not think it knows that there is no house behind it.')] },
+    { when: [at(QUEST, 1)], lines: [sheet('Three, and then two. He always comes down in his dressing gown.'), seen('It has gone back to the door. I do not think it knows that the door leads nowhere.')] },
     ...asks(QUEST, [
       seen("It comes round by stages. A man's overcoat, with the hem nearly on the ground, and nobody big enough inside it. It holds a sheet of paper out to me on the end of a long pencil, a little too high."),
       sheet('Please stand where the wind goes past you. I know.'),

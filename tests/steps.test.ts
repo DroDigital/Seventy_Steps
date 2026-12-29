@@ -9,7 +9,7 @@ import { ASKS } from '../src/data/asks';
 import type { Asks, Reply } from '../src/data/asks/types';
 import { courtesyDeed, DEEDS, isChalk, NAMES } from '../src/data/deeds';
 import { OUTSIDE, WEIGHT } from '../src/data/outside';
-import { courtesyKey, declinedKey, laidKey, stepTaken } from '../src/data/outsideKeys';
+import { courtesyKey, declinedKey, laidKey, replyKey, stepTaken } from '../src/data/outsideKeys';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import type { PlacePerson } from '../src/data/placePeople/types';
 import { QUESTS, type QuestDef } from '../src/data/quests';
@@ -19,8 +19,9 @@ import type { Game } from '../src/systems/components';
 import { endGame } from '../src/systems/endings';
 import { createWorldGame } from '../src/systems/game';
 import { foundIn, landOpen, offered, type Offer } from '../src/systems/offers';
-import { claim, claimed, deed, heraldOpen, isDone, namesRead, outsideness, outsideStage, signed, takeStep, turn, undoStep } from '../src/systems/outsideness';
+import { claim, claimed, deed, freeHand, heraldOpen, isDone, namesRead, openHand, outsideness, outsideStage, standBy, takeStep, turn, undoStep } from '../src/systems/outsideness';
 import { setStage } from '../src/systems/outsideLever';
+import { standing, voices } from '../src/systems/roads';
 import { parseSave, snapshot } from '../src/systems/save';
 import { landsFallen, namesOpen, nextStep, readNames, stepDue, wanting } from '../src/systems/steps';
 import { worldLayout } from '../src/world/placements';
@@ -133,40 +134,66 @@ describe('when a step is due', () => {
   });
 });
 
+// (2026-12-28: they were all three steps at once and weighed whatever was lacking, so that the herald's ending was open to anybody who had done nothing. The
+// author: "the player can't just simply choose an ending". They are the last thing one has now, asked of whoever has gone the whole way: docs/OUTSIDENESS.md 9.4.)
 describe('the names, read at the foot of the throne', () => {
-  const court = (stage: 0 | 1 | 2 | 3 | 4 | 5): Game => {
+  /** At the throne with Azathoth down, at a stage, and with one person who would notice, or none. */
+  const court = (stage: 0 | 1 | 2 | 3 | 4 | 5, somebody = true): Game => {
     const g = createWorldGame();
     setStage(g, stage);
+    if (somebody) standBy(g, 'wilmarth');
     fell(g, 'azathoth');
     return g;
   };
 
-  it('are open once Azathoth slumbers, below the last stage, and where no step is due', () => {
-    const early = begun();
+  it('are asked of whoever has gone the whole way and still has somebody who would notice, once Azathoth slumbers', () => {
+    expect([0, 1, 2, 3, 4, 5].map((n) => namesOpen(court(n as 0)))).toEqual([false, false, false, false, false, true]);
+    expect([0, 1, 2, 3, 4].map((n) => readNames(court(n as 0))), 'they are no way there').toEqual([false, false, false, false, false]);
+    expect(namesOpen(court(5, false)), 'nobody is left to name').toBe(false);
+    const early = court(5);
+    early.overworld!.slain.clear();
     expect([namesOpen(early), readNames(early)]).toEqual([false, false]);
-    expect([1, 2, 3, 4, 5].map((n) => namesOpen(court(n as 1)))).toEqual([true, true, true, true, false]);
-    const g = court(1);
-    for (const id of ['at_rest', 'cold_doctor']) deed(g, id);
-    expect([stepDue(g), namesOpen(g), readNames(g)], 'the page is full: he asks for the step').toEqual([1, false, false]);
-    takeStep(g, 1);
-    expect(namesOpen(g)).toBe(true);
+    const g = court(5);
     endGame(g, 'seal');
     expect([namesOpen(g), readNames(g)]).toEqual([false, false]);
   });
 
-  it('are all three steps at once, and whatever is lacking to the threshold; once, and for good', () => {
-    for (const stage of [1, 2, 3, 4] as const) {
-      const g = court(stage);
-      const [had, lacking] = [outsideness(g), offered(g).find((o) => o.kind === 'names')!.weight];
-      const heard = [record(g, 'Deed'), record(g, 'Signed')];
-      expect(readNames(g)).toBe(true);
-      expect([outsideStage(g), heraldOpen(g), namesRead(g)]).toEqual([5, true, true]);
-      expect(outsideness(g)).toBe(Math.max(OUTSIDE.herald, had + lacking));
-      expect(heard).toEqual([[{ id: NAMES, weight: outsideness(g) - had, stage: 5, before: stage }], []]);
-      expect([1, 2, 3].every((n) => signed(g, n as 1))).toBe(true);
-      expect([readNames(g), undoStep(g), turn(g, NAMES), namesOpen(g)]).toEqual([false, null, false, false]);
-      expect([outsideStage(loaded(g)), outsideness(loaded(g))]).toEqual([5, outsideness(g)]);
+  it('weigh nothing and take no step; once they are read nobody would call, and that is kept', () => {
+    const g = court(5);
+    const had = outsideness(g);
+    const heard = [record(g, 'Deed'), record(g, 'Signed')];
+    expect(offered(g).at(-1)).toEqual({ kind: 'names', id: NAMES, weight: 0 });
+    expect(standing(g)).toEqual(['wilmarth']);
+    expect(readNames(g)).toBe(true);
+    expect(heard).toEqual([[{ id: NAMES, weight: 0, stage: 5, before: 5 }], []]);
+    expect([outsideness(g), namesRead(g), voices(g), standing(g)]).toEqual([had, true, [], ['wilmarth']]);
+    expect([readNames(g), undoStep(g), turn(g, NAMES), namesOpen(g)]).toEqual([false, null, false, false]);
+    expect([outsideness(loaded(g)), namesRead(loaded(g))]).toEqual([had, true]);
+  });
+
+  it('are had back with the hand, which can be opened there and nowhere else: every step is struck, and the way is as open as it was', () => {
+    for (const read of [false, true]) {
+      const g = court(5);
+      if (read) readNames(g);
+      const deeds = Object.keys(DEEDS).filter((id) => id !== NAMES && isDone(g, id));
+      const heard = record(g, 'HandOpened');
+      expect([freeHand(g), undoStep(g)], 'the third is undone nowhere else').toEqual([false, null]);
+      expect(openHand(g)).toBe(true);
+      expect(heard).toEqual([{ stage: 2 }]);
+      expect([freeHand(g), namesRead(g), heraldOpen(g), outsideStage(g)]).toEqual([true, false, false, 2]);
+      expect(voices(g)).toEqual(['wilmarth']);
+      expect(deeds.every((id) => isDone(g, id)), 'what was done stays in the book').toBe(true);
+      expect(openHand(g)).toBe(false);
+      expect([freeHand(loaded(g)), outsideStage(loaded(g))]).toEqual([true, 2]);
+      expect(takeStep(g, 1), 'he can be signed for again').toBe(true);
     }
+    for (const n of [1, 2, 3, 4] as const) expect(openHand(court(n)), `at stage ${n}`).toBe(false);
+    const early = court(5);
+    early.overworld!.slain.clear();
+    expect(openHand(early), 'before Azathoth slumbers').toBe(false);
+    const late = court(5);
+    endGame(late, 'herald');
+    expect(openHand(late), 'after an ending').toBe(false);
   });
 });
 
@@ -289,6 +316,8 @@ describe('what can be done now', () => {
     expect(offered(g).filter((o) => o.kind === 'lay')).toEqual([{ kind: 'lay', id: 'kept_leaf', weight: 8, quest: 'made_up', spot: 'friend', who: 'elwood', realm: 'arkham' }]);
     expect(kinds(g, 'errand'), 'a thing there are two ways to is named once').toContain('at_rest');
     fell(g, 'black_man', 'keziah_mason');
+    expect(kinds(g, 'lay'), 'Kuranes asks what he has to ask first (data/asks/kuranes.ts)').toEqual(['kept_leaf', 'cold_doctor']);
+    g.overworld!.told.add(replyKey('kuranes', 'wake', 'somebody'));
     expect(kinds(g, 'lay')).toEqual(['kept_leaf', 'the_clerk', 'cold_doctor']);
     invent('elwood', { questions: [{ id: 'q', asks: ['Well?'], replies: [reply('yes'), reply('no')] }] });
     expect(kinds(g, 'lay'), 'what he has asked comes first').toEqual(['the_clerk', 'cold_doctor']);
@@ -296,15 +325,13 @@ describe('what can be done now', () => {
     expect(kinds(g, 'lay')).toEqual([]);
   });
 
-  it('has the step that is due at its head, and the names at its foot', () => {
+  it('has the step that is due at its head', () => { // (and the names at its foot: above)
     const g = begun();
     for (const id of ['at_rest', 'cold_doctor']) deed(g, id);
     fell(g, 'black_man');
     expect(offered(g)[0]).toEqual({ kind: 'step', id: stepTaken(1), weight: 6, n: 1 });
     takeStep(g, 1);
     expect(kinds(g, 'step')).toEqual([]);
-    fell(g, 'azathoth');
-    expect(offered(g).at(-1)).toEqual({ kind: 'names', id: NAMES, weight: OUTSIDE.herald - outsideness(g) });
   });
 
   it('weighs what it offers as the book will: the sum of it is what is gained by doing it', () => {
@@ -324,7 +351,6 @@ describe('what can be done now', () => {
 /** Does one thing of the list, by the way the game has for it. */
 function take(g: Game, o: Offer): void {
   if (o.kind === 'step') expect(takeStep(g, o.n!), o.id).toBe(true);
-  else if (o.kind === 'names') expect(readNames(g)).toBe(true);
   else if (o.kind === 'answer') {
     const asks = [...Object.entries(ASKS), ...PLACE_PEOPLE.map((p) => [p.id, p.asks] as const)].find(([id]) => id === o.who)![1];
     const said = new Set(asks.questions.flatMap((q) => q.replies).filter((r) => r.deed === o.id).map((r) => r.id));
@@ -379,7 +405,7 @@ describe("the herald's ending can be reached", () => {
     const g = begun();
     refused(g);
     helped(g);
-    const took = walk(g, (o) => refusing(o) && o.kind !== 'names');
+    const took = walk(g, refusing);
     expect(heraldOpen(g)).toBe(true);
     expect(took.every((id) => /^(step:|chalk_|stone_)|^(at_rest|instrument)$/.test(id)), took.join(' ')).toBe(true);
   });
@@ -393,13 +419,11 @@ describe("the herald's ending can be reached", () => {
     expect(heraldOpen(g)).toBe(true);
   });
 
-  it('at the very foot of the throne by one who has done nothing, and by one who will do nothing else', () => {
-    for (const start of [() => undefined, refused]) {
-      const g = begun();
-      start(g);
-      expect(walk(g, (o) => o.kind === 'names')).toEqual([NAMES]);
-      expect(heraldOpen(g)).toBe(true);
-    }
+  it('and not at the foot of the throne by one who has done nothing: the names are no shorter way (2026-12-28)', () => {
+    const g = begun();
+    helped(g);
+    expect(walk(g, (o) => o.kind === 'names')).toEqual([]);
+    expect([heraldOpen(g), namesOpen(g)]).toEqual([false, false]);
   });
 
   it('by one who turned back from all of it, once', () => {

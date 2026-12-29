@@ -9,16 +9,18 @@ import { KEY_REACH, courtPlaces } from '../src/data/finale';
 import { ENDING_IDS } from '../src/data/endings';
 import { NPCS } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
+import { SHUT_INS } from '../src/data/shutIns';
 import { SEALS } from '../src/data/tuning';
 import { gatePlace } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
-import { COURT_SIGN, courtEndings, endGame, ended } from '../src/systems/endings';
+import { COURT_SIGN, endGame, ended } from '../src/systems/endings';
 import { fightAction } from '../src/systems/fightActions';
 import { createWorldGame } from '../src/systems/game';
 import { goalPlace, mainLead } from '../src/systems/lead';
 import { wayTo } from '../src/systems/leadWay';
 import { talk, topicOf } from '../src/systems/npcs';
 import { isDone, stageOf, UNSTARTED } from '../src/systems/quests';
+import { courtEndings, openEndings } from '../src/systems/roads';
 import { bossAwake, SEAL_REGIONS, sealsBroken } from '../src/systems/sealCount';
 import { briefLine } from '../src/ui/questBrief';
 import { worldLayout } from '../src/world/placements';
@@ -87,7 +89,7 @@ function lead(g: Game, at: string) {
   expect(l, `${at}: the main line fell silent`).not.toBeNull();
   expect(l!.text.length, at).toBeGreaterThan(20);
   expect(briefLine(l!.goal, sealsBroken(g)), at).not.toMatch(/[{}]|undefined/);
-  if (l!.goal.kind !== 'seals') expect(goalPlace(l!.goal), `${at}: the lead has no place`).not.toBeNull();
+  if (l!.goal.kind !== 'seals') expect(l!.goal.kind === 'road' ? l!.at : goalPlace(l!.goal), `${at}: the lead has no place`).not.toBeNull(); // (a road's is the lead's own: systems/roadLead.ts)
   if (l!.goal.kind === 'slay') expect(bossAwake(g, l!.goal.boss), `${at}: leads to ${l!.goal.boss}, which still sleeps`).toBe(true);
   if (l!.goal.kind === 'slay') expect(g.overworld!.slain.has(`boss:${l!.goal.boss}`), `${at}: leads to ${l!.goal.boss}, already slain`).toBe(false);
   return l!;
@@ -112,6 +114,12 @@ const BEYOND: Step[] = [
   ['Yog-Sothoth', (g) => fell(g, 'yog_sothoth')],
   ['Azathoth', (g) => fell(g, 'azathoth')],
 ];
+/** What the way that wakes wants, done as it is done in play: Dr. Willett's favour, and seven more. (2026-12-28: no ending is had for the asking any more, so the last leads stand only for whoever has made one ready: docs/OUTSIDENESS.md 9.) */
+const READY: Step = ['seven voices and the words', (g) => {
+  for (const id of ['curwen', ...SHUT_INS.slice(0, 6).map((s) => s.quest)]) g.overworld!.quests.set(id, QUESTS[id]!.stages.length);
+  run(g, 31);
+  expect(openEndings(g)).toEqual(['seal']);
+}];
 const SEALS_BROKEN: Step[] = others(SEALS.kadath - 1).map((b, i): Step => [`seal ${i + 2}`, (g) => fell(g, b)]);
 const DREAM: Step[] = [['Kuranes', (g) => meet(g, 'kuranes')], ...SEALS_BROKEN];
 const WAKING: Step[] = [
@@ -129,11 +137,13 @@ describe('the story walked in several orders: the next step is always told, and 
     const g = walk([...WAKING, ...DREAM, ...BEYOND]);
     expect(isDone(g, 'kadath')).toBe(true);
     expect(stageOf(g, 'silver_key')).toBe(3);
+    expect(lead(g, 'after Azathoth, with nothing ready').road, 'the line goes on along the nearest way out (2026-12-28)').toBeDefined();
+    READY[1](g);
     expect(lead(g, 'after Azathoth').goal).toEqual({ kind: 'slay', boss: 'nyarlathotep' }); // (2026-12-08: the main line leads to his hall)
     const court = worldLayout().signs.find((x) => x.id === COURT_SIGN)!;
     goTo(g, court.x + 3, court.z + 3);
     expect(lead(g, 'at the Court').at).toEqual(goalPlace({ kind: 'slay', boss: 'nyarlathotep' })); // (in the Court at the Centre itself, so the lead is the hall itself)
-    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']); // the Court's sign needs no one's leave
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal']); // the Court's sign needs no one's leave, but it has only what was made ready (2026-12-28)
     endGame(g, 'herald');
     run(g, 31);
     expect(isDone(g, 'silver_key')).toBe(true); // the ending closes his stage though he never fell
@@ -141,7 +151,7 @@ describe('the story walked in several orders: the next step is always told, and 
   });
 
   it('with the Crawling Chaos put down after Azathoth: the last lead is the Court', () => {
-    const g = walk([...WAKING, ...DREAM, ...BEYOND, ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    const g = walk([...WAKING, ...DREAM, ...BEYOND, ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')], READY]);
     expect(stageOf(g, 'silver_key')).toBe(4);
     const court = worldLayout().signs.find((x) => x.id === COURT_SIGN)!;
     goTo(g, court.x + 3, court.z + 3);
@@ -151,7 +161,7 @@ describe('the story walked in several orders: the next step is always told, and 
   });
 
   it('with the Crawling Chaos put down before Azathoth: the lead stays on Azathoth, and his own stage closes as it falls', () => {
-    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 4), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    const g = walk([...WAKING, ...DREAM, READY, ...BEYOND.slice(0, 4), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
     expect(stageOf(g, 'silver_key')).toBe(2); // (an optional stage never closes the stages before it: the Court offers no ending while Azathoth lives)
     expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'slay', boss: 'azathoth' });
     fell(g, 'azathoth');
@@ -161,7 +171,7 @@ describe('the story walked in several orders: the next step is always told, and 
   });
 
   it('with the Crawling Chaos put down before the Guide: the line still asks for the Guide, then Yog-Sothoth and Azathoth', () => {
-    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 2), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
+    const g = walk([...WAKING, ...DREAM, READY, ...BEYOND.slice(0, 2), ['the Crawling Chaos', (g) => fell(g, 'nyarlathotep')]]);
     expect(stageOf(g, 'silver_key')).toBe(0);
     expect(lead(g, 'after the Crawling Chaos').goal).toEqual({ kind: 'slay', boss: 'umr_at_tawil' });
     for (const b of ['umr_at_tawil', 'yog_sothoth', 'azathoth']) fell(g, b);
@@ -200,9 +210,9 @@ describe('the story walked in several orders: the next step is always told, and 
   });
 
   it('with the Beyond walked before Carter was spoken to: Carter is still the lead, and the last choice follows him', () => {
-    const g = walk([...WAKING, ...DREAM, ['the Threshold', (g) => find(g, 'beyond_threshold')], ["'Umr, Yog-Sothoth, Azathoth", (g) => fell(g, 'umr_at_tawil', 'yog_sothoth', 'azathoth')]]);
+    const g = walk([...WAKING, ...DREAM, READY, ['the Threshold', (g) => find(g, 'beyond_threshold')], ["'Umr, Yog-Sothoth, Azathoth", (g) => fell(g, 'umr_at_tawil', 'yog_sothoth', 'azathoth')]]);
     expect(lead(g, 'unasked').goal).toEqual({ kind: 'talk', npc: 'carter' });
-    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']); // the Court's sign needs no one's leave
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal']); // the Court's sign needs no one's leave
     meet(g, 'carter');
     expect(lead(g, 'asked').goal).toEqual({ kind: 'slay', boss: 'nyarlathotep' }); // (the quest settles at the horrors already slain)
     fell(g, 'nyarlathotep');
@@ -220,7 +230,7 @@ describe('the story walked in several orders: the next step is always told, and 
   });
 
   it('each horror of the Beyond is led to only once the one before has fallen, then the Crawling Chaos, and the last lead is the Court', () => {
-    const g = walk([...WAKING, ...DREAM, ...BEYOND.slice(0, 2)]);
+    const g = walk([...WAKING, ...DREAM, READY, ...BEYOND.slice(0, 2)]);
     const goals = [];
     for (const b of ['umr_at_tawil', 'yog_sothoth', 'azathoth']) {
       const l = lead(g, `before ${b}`);
@@ -244,7 +254,7 @@ describe('the endings are told where they are chosen', () => {
     expect(wayTo(g, gatePlace('court_in')!.arrive, { x: court.x, z: court.z })).toEqual({ x: court.x, z: court.z }); // already in the Court at the Centre
     const gulf = gatePlace('beyond_gate')!.arrive; // and from the Gate, the Court is six dimensions on: the way is the Storm Gate's, the first of the chain (round 73)
     expect(wayTo(g, gulf, { x: court.x, z: court.z })).toEqual({ x: gatePlace('beyond_cloud')!.x, z: gatePlace('beyond_cloud')!.z });
-    expect(briefLine({ kind: 'ending' })).toBe(`The silver key and the tall man wait at ${court.name}`);
+    expect(briefLine({ kind: 'ending' })).toBe(`There is a way out at ${court.name}`); // (2026-12-28: only where one is ready, so nothing is promised that is not to be had)
   });
 
   it("'Umr at-Tawil says it yields, once, where the offer is not yet a prompt", () => {
@@ -301,7 +311,9 @@ describe('the endings are told where they are chosen', () => {
     expect([...ENDING_IDS].sort()).toEqual(['herald', 'seal', 'silver_key']);
     const g = createWorldGame();
     g.overworld!.slain.add('boss:azathoth');
-    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal', 'herald']);
+    expect(courtEndings(g, COURT_SIGN), 'and none of them is had for the asking (2026-12-28)').toEqual([]);
+    READY[1](g);
+    expect(courtEndings(g, COURT_SIGN)).toEqual(['seal']);
     expect(Object.values(QUESTS).filter((q) => q.main).at(-1)!.stages.at(-1)!.goal).toEqual({ kind: 'ending' });
   });
 });

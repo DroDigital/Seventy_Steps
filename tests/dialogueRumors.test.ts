@@ -95,12 +95,14 @@ describe('voiced conversations and written rumours', () => {
     expect(dialogue.reading).toBe(true);
   });
 
+  const UNASKED = 'a_trader'; // one whom nothing can be asked: a trader with questions has the wares in the list of them (tests/dialogueAsks.test.ts)
+
   it('a merchant opens their wares after the written note is dismissed', () => {
     const g = createWorldGame();
     const dialogue = createDialogue(g);
     const trades = record(g, 'Trade');
     g.overworld!.slain.add('boss:keziah_mason');
-    g.events.emit('Talked', { npc: 'morgan', name: 'Morgan', title: 'Merchant', lines: ['Welcome.'], shop: 'morgan', rumor: { boss: 'keziah_mason', text: RUMORS.keziah_mason } });
+    g.events.emit('Talked', { npc: UNASKED, name: 'Morgan', title: 'Merchant', lines: ['Welcome.'], shop: 'morgan', rumor: { boss: 'keziah_mason', text: RUMORS.keziah_mason } });
     advance();
     expect(dialogue.reading).toBe(true);
     expect(trades).toHaveLength(0);
@@ -113,7 +115,7 @@ describe('voiced conversations and written rumours', () => {
     const g = createWorldGame();
     const dialogue = createDialogue(g);
     const trades = record(g, 'Trade');
-    g.events.emit('Talked', { npc: 'morgan', name: 'Morgan', title: 'Merchant', lines: ['Welcome.'], shop: 'morgan' });
+    g.events.emit('Talked', { npc: UNASKED, name: 'Morgan', title: 'Merchant', lines: ['Welcome.'], shop: 'morgan' });
     advance();
     expect(dialogue.open).toBe(false);
     expect(trades).toEqual([{ shop: 'morgan', name: 'Morgan' }]);

@@ -15,6 +15,20 @@ export const CONFIDED = 'claim.told';
 export const HE_SPOKE = 'he.spoke';
 /** One of the nine turnings of the silver key is known, by whose piece of it it is (data/turnings.ts; docs/OUTSIDENESS.md 9.3). */
 export const turningKey = (from: string): string => `turning:${from}`;
+/** The road to an ending that is followed from the journal, or was named to Randolph Carter; the one the main line has taken by itself, and keeps to; and whom or what on it was picked on the page (systems/roads.ts). At most one of each. */
+export const roadKey = (id: string): string => `road:${id}`;
+export const ledKey = (id: string): string => `led:${id}`;
+export const pickedKey = (what: string): string => `picked:${what}`;
+/** It has been said that there is more than one way out; that a road has all it wants; and how many voices have been told of, up to the seven that are asked for. */
+export const ROADS_TOLD = 'roads.told';
+export const wholeKey = (id: string): string => `whole:${id}`;
+export const voiceKey = (n: number | ''): string => `voice:${n}`;
+/** The key at the Court was tried, and did not turn. */
+export const KEY_TRIED = 'key.tried';
+/** The Guide has yielded, for good (docs/OUTSIDENESS.md 9.3). */
+export const GUIDE_YIELDED = 'guide.yielded';
+/** The night before the Court has been kept as a save of its own (docs/OUTSIDENESS.md 9.5). */
+export const NIGHT_KEPT = 'court.night';
 
 /** An inquiry has been put to somebody. */
 export const askedKey = (who: string, inquiry: string): string => `asked:${who}.${inquiry}`;

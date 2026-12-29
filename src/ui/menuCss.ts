@@ -8,6 +8,7 @@
  */
 
 import { DISPLAY, PERIOD, SERIF, STRONG } from './hudKit';
+import { waysCss } from './waysCss';
 
 /** The menus' colours (round 38): ash for the print and the ground, and the haunt's eldritch purple for what is lit. */
 export const INK = '#d2ccc0';
@@ -524,7 +525,7 @@ const TALK = `
 [data-menu] .talk-title{margin-top:3px;font-size:15px;color:${BRASS};text-shadow:0 1px 3px #000,0 0 9px #000}
 [data-menu] .talk-line{margin:12px -8px 0;padding:2px 8px;min-height:3.1em;line-height:1.56;color:${BRIGHT};background:var(--caption-bg,transparent);border-radius:2px;text-shadow:0 0 9px #000,0 0 3px #000,0 1px 2px #000}
 [data-menu] .talk-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-[data-menu] .talk-count{font-size:14px;color:${DIM};font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 3px #000,0 0 9px #000}
+[data-menu] .talk-count{font-size:14px;color:#c0b7a7;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 3px #000,0 0 9px #000}
 [data-menu] button.act{display:inline-flex;align-items:center;gap:10px;font-size:17px}
 [data-menu] button.act kbd{order:-1}
 [data-menu]>button.act{display:flex;width:max-content;margin:18px 0 0 auto}
@@ -558,18 +559,18 @@ const SAYS = `
 [data-menu] .sayings>.glide{background:radial-gradient(ellipse 46% 50% at 20% 50%,${ACCENT}4d,${ACCENT}24 50%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
 [data-menu] .say{position:relative;z-index:1;display:flex;align-items:baseline;padding:4px 14px 5px 4px;outline:none;font:italic 400 1em/1.36 ${PERIOD};color:#c3bbac;text-shadow:0 0 9px #000,0 0 3px #000,0 1px 2px #000;transition:color .16s ease;--ink:0}
 [data-menu] .sayings.come .say{animation:say-in .62s ease-out calc(var(--k)*75ms + 90ms) backwards}
-[data-menu] .say.asked{color:#9c9486}
+[data-menu] .say.spent{color:#9c9486}
 [data-menu] .say.on{color:${BRIGHT}}
-[data-menu] .say.on.asked{color:#d6cebf}
+[data-menu] .say.on.spent{color:#d6cebf}
 [data-menu] .say .by{flex:none;display:flex;align-items:baseline;justify-content:center;width:28px;margin-right:10px;font-style:normal}
-[data-menu] .say .by i{font:400 13px/1 ${SERIF};font-variant-numeric:lining-nums tabular-nums;color:#999183}
+[data-menu] .say .by i{font:400 max(13px,calc(13px*var(--caption,1)*var(--fit,1)))/1 ${SERIF};font-variant-numeric:lining-nums tabular-nums;color:#999183}
 [data-menu] .say .by kbd{display:none;min-width:24px;height:23px;padding:0 6px 1px;font-size:13px}
 [data-menu] .say.on .by kbd{display:inline-flex}
 [data-menu] .say.on .by i{display:none}
-[data-menu] .say .mine{position:relative;min-width:0;text-wrap:pretty}
+[data-menu] .say .mine{position:relative;min-width:0;text-wrap:pretty;background:var(--caption-bg,transparent);border-radius:2px}
 [data-menu] .say .mine::after{content:attr(data-say);position:absolute;inset:0;color:${WET};text-shadow:0 0 14px ${ACCENT},0 0 3px #000;-webkit-mask:linear-gradient(90deg,#000 calc(var(--ink)*118% - 18%),transparent calc(var(--ink)*118%)) -20px -8px/calc(100% + 40px) calc(100% + 16px) no-repeat;mask:linear-gradient(90deg,#000 calc(var(--ink)*118% - 18%),transparent calc(var(--ink)*118%)) -20px -8px/calc(100% + 40px) calc(100% + 16px) no-repeat;mask-clip:no-clip;pointer-events:none;text-wrap:pretty}
 [data-menu] .say:not(.runs){transition:color .16s ease,--ink .42s cubic-bezier(.3,.1,.3,1)}
-[data-menu] .say .tapped{flex:none;margin-left:14px;font-size:max(13px,.78em);letter-spacing:.3px;color:${LILAC};visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s .3s}
+[data-menu] .say .tapped{flex:none;margin-left:14px;font-size:max(14px,calc(14.5px*var(--caption,1)*var(--fit,1)));letter-spacing:.3px;color:color-mix(in srgb,${LILAC} 62%,${BRIGHT});visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s .3s}
 [data-menu] .say.told .tapped{visibility:visible;opacity:1;transition:opacity .1s ease}
 [data-menu] .say .tapped b{font-weight:400}
 [data-menu] .say .tapped .more,[data-menu] .say.again .tapped .once{display:none}
@@ -578,13 +579,16 @@ const SAYS = `
 [data-menu] .talk-note.still{animation:none}
 [data-menu] .talk-sheet{width:fit-content;max-width:100%;margin:14px 0 4px;transform:rotate(-1.1deg);transform-origin:20% 60%;filter:drop-shadow(0 1px 1px #000a) drop-shadow(0 9px 18px #000b);animation:sheet-up .52s cubic-bezier(.16,.84,.3,1) backwards}
 [data-menu] .talk-sheet.still{animation:none}
-[data-menu] .talk-sheet .written{box-sizing:border-box;width:fit-content;max-width:min(600px,100%);margin:0;padding:15px 30px 17px 26px;line-height:1.24;text-wrap:balance;color:#211b22;background:${GRAIN},linear-gradient(96deg,#0000 49.6%,#3b2f2226 50%,#fff2 50.3%,#0000 51%),radial-gradient(ellipse at 38% 30%,#c6b896,#ab9c7b 62%,#8a7c60);box-shadow:inset 0 0 24px #5a462b70;clip-path:polygon(0 1px,9% 0,21% 1.5px,38% .5px,52% 1.5px,69% 0,84% 1px,calc(100% - 1px) .5px,100% 22%,calc(100% - 1.5px) 47%,calc(100% - .5px) 71%,calc(100% - 2px) calc(100% - 1px),87% 100%,71% calc(100% - 1.5px),55% 100%,36% calc(100% - 1px),18% 100%,1.5px calc(100% - 1.5px),0 78%,1.5px 51%,.5px 24%)}
+[data-menu] .talk-sheet .written{box-sizing:border-box;width:fit-content;max-width:min(calc(600px*clamp(1,var(--caption,1),1.4)),100%);margin:0;padding:15px 30px 17px 26px;line-height:1.24;text-wrap:balance;color:#211b22;background:${GRAIN},linear-gradient(96deg,#0000 49.6%,#3b2f2226 50%,#fff2 50.3%,#0000 51%),radial-gradient(ellipse at 38% 30%,#c6b896,#ab9c7b 62%,#8a7c60);box-shadow:inset 0 0 24px #5a462b70;clip-path:polygon(0 1px,9% 0,21% 1.5px,38% .5px,52% 1.5px,69% 0,84% 1px,calc(100% - 1px) .5px,100% 22%,calc(100% - 1.5px) 47%,calc(100% - .5px) 71%,calc(100% - 2px) calc(100% - 1px),87% 100%,71% calc(100% - 1.5px),55% 100%,36% calc(100% - 1px),18% 100%,1.5px calc(100% - 1.5px),0 78%,1.5px 51%,.5px 24%)}
 [data-menu] .talk-sheet u{text-decoration:underline;text-decoration-thickness:.075em;text-underline-offset:.14em;text-decoration-skip-ink:none}
 [data-menu] .page-text.by-hand{line-height:1.32}
 [data-menu] .leaf.by-hand{line-height:1.34}
 [data-menu] .leaf.by-hand p:first-child::first-letter{float:none;font:inherit;color:inherit;padding:0}
 [data-menu][data-brief=line]>.talk-line{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 [data-menu][data-brief=line]>.talk-title,[data-menu][data-brief=bare]>:is(.talk-title,.talk-line,.talk-sheet,.talk-note){display:none}`;
+
+/** The page Ways Out of the journal (ui/waysOut.ts). */
+const NOTEBOOK = waysCss();
 
 /** The developer console (ui/developerConsole.ts). */
 const CONSOLE = `
@@ -611,4 +615,4 @@ const NARROW = `
 [data-menu] .emblem{font-size:44px}[data-menu] .closing{margin-top:8px;font-size:17px;line-height:1.6}[data-menu] .closing div{margin-bottom:8px}[data-menu] .go-on{margin-top:8px}[data-menu] .reckoning{margin-top:10px;gap:22px}[data-menu] .run .emblem{display:none}[data-menu] .run .facts{margin-top:0;gap:5px 18px;font-size:15px}[data-menu] .next .head{display:none}[data-menu] .next button{padding:2px 2px 3px 34px;font-size:16.5px}[data-menu] .next .sub{font-size:13.5px;line-height:1.3}[data-menu] .asked{margin:2px auto 5px;gap:4px}[data-menu] .asked .prose{font-size:14.5px;line-height:1.32}[data-menu] .asked+.pause{flex-direction:row;justify-content:center;gap:8px}[data-menu] .asked+.pause button{min-width:0;padding:6px 40px}[data-menu] .asked+.pause button::before{left:18px}[data-menu] .asked+.pause button::after{right:18px}[data-menu] .anew{padding:2px 4px}[data-menu] .anew .pause button{min-width:0;padding-left:44px;padding-right:44px}[data-menu] .anew .pause button::before{left:18px}[data-menu] .anew .pause button::after{right:18px}[data-menu] .anew .prose{padding-bottom:5px;line-height:1.38}[data-menu] .page-kind{display:none}[data-menu] .page-name{margin:0 0 6px;font-size:23px}[data-menu] .page-text{font-size:15.5px;line-height:1.42}[data-menu]>button.act{margin-top:8px}}
 ${STILL.join('\n')}`;
 
-export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, SAYS, CONSOLE, NARROW].join('');
+export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, SAYS, NOTEBOOK, CONSOLE, NARROW].join('');

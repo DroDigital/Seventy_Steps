@@ -4,7 +4,8 @@
  * list alone play the game as it was. What they say of their own accord is in remarks.ts.
  *
  * A question that asks one of the three steps (`Reply.step`: the tall man's alone) stands open only while that step is due (steps.ts). A yes
- * takes it. A no is kept, and he leaves it at that until he has it put again (`askAgain`). Pure: no Three.js.
+ * takes it. A no is kept, and he leaves it at that until he has it put again (`askAgain`). What is wanting for a way out of the dream is said
+ * after what they say to it (`tells`, `leads`: roads.ts). Pure: no Three.js.
  */
 
 import { t } from '../core/i18n';
@@ -21,6 +22,7 @@ import { wordWith } from './meetings';
 import { canTurn, deed, outsideStage, remeasure, signed, standBy, takeStep, turn } from './outsideness';
 import { give } from './questGifts';
 import { answered, asked, isDone, laid, settled } from './quests';
+import { carterSays, takeRoad, withheld } from './roads';
 import { setSanity } from './sanity';
 import { stepDue } from './steps';
 
@@ -87,8 +89,8 @@ function holdOf(r: Reply, his: Reply | undefined, stage: number): number {
   return r === his ? pull.his : pull.other;
 }
 
-/** Whether an inquiry can be put now. One that takes a deed back stands while the deed does, and is gone with it. */
-const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
+/** Whether an inquiry can be put now. One that takes a deed back stands while the deed does, and is gone with it; and nobody tells what they know of a key to one who has wronged them. */
+const canAsk = (g: Game, who: string, q: Inquiry): boolean => stands(g, q, who) && !withheld(g, who, q) && (q.turn ? canTurn(g, q.turn) : !(q.once && g.overworld!.told.has(askedKey(who, q.id))));
 
 /** The rows by which `who` sends one to somebody at a place, or can be asked the way there again, for as long as that is not over. */
 const sending = (g: Game, who: string): ReadonlySet<Inquiry> => new Set(leadsOf(who).filter((p) => !isDone(g, p.quest)).flatMap((p) => p.leads.filter((l) => l.by === who).flatMap((l) => l.asks)));
@@ -183,7 +185,7 @@ export function answer(g: Game, who: string, row: Row): Answer {
     if (q.turn) wordWith(g, who);
     if (q.starts) asked(g, q.starts, who);
     g.events.emit('Answered', { who, id: q.id, kind: 'ask' });
-    return { lines: q.then, ...(q.page && { page: q.page }) };
+    return { lines: q.tells ? [...q.then, ...carterSays(g)] : q.then, ...(q.page && { page: q.page }) };
   }
   const question = row.kind === 'reply' ? openQuestion(g, who) : null;
   const r = question && repliesOf(g, who, question).find((x) => x.id === row.id);
@@ -201,8 +203,9 @@ export function answer(g: Game, who: string, row: Row): Answer {
   if (r.starts) asked(g, r.starts, who);
   if (r.closes) settled(g, r.closes, who, true);
   if (r.passes) settled(g, r.passes, who, false);
+  if (r.leads) takeRoad(g, r.leads);
   answered(g, who);
   wordWith(g, who);
   g.events.emit('Answered', { who, id: `${question.id}.${r.id}`, kind: 'reply', ...(r.deed && { deed: r.deed }) });
-  return { lines: r.then, ...(r.page && { page: r.page }) };
+  return { lines: r.leads ? [...r.then, ...carterSays(g, r.leads)] : r.then, ...(r.page && { page: r.page }) };
 }

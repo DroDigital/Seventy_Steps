@@ -13,6 +13,7 @@ import { INTRO, introText, NARRATOR } from './intro';
 import { linesOf } from './npcs';
 import { SHUT_IN_SAID } from './shutIns';
 import { isPlaceFolk, PLACE_COMPANY, PLACE_PEOPLE } from './placePeople';
+import { CARTER, CARTER_SAYS } from './roads';
 import { SPEAKERS } from './speakers';
 import { mannerOf, plain, shown, wordsOf, type Line } from './speech';
 import { BOSS_SAY } from './speechBosses';
@@ -55,6 +56,7 @@ export function askLines(): Line[] {
     for (const s of p.tale.stages) if (s.goal.kind === 'lay') for (const at of s.goal.at) if (at.kind === 'with') add(at.npc, at.then);
   }
   for (const c of PLACE_COMPANY) add(c.id, linesOf(c));
+  if (!__DEMO__) add(CARTER, Object.values(CARTER_SAYS)); // (what is wanting for a way out, after whatever he is asked of it: systems/roads.ts `carterSays`)
   return [...by].flatMap(([who, ls]) => [...new Set(ls.filter((l) => mannerOf(l) === 'said'))].map((say): Line => ({ speaker: `npc:${who}`, text: shown(say), say })));
 }
 

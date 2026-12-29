@@ -84,6 +84,7 @@ import { journeySystem, registerJourney } from './journey';
 import { guidanceSystem } from './guidance';
 import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
+import { registerRoads } from './roads';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
@@ -186,6 +187,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerSurvey(g);
   registerDeathNotes(g);
   registerJourney(g); // what is said to one out of their depth (2026-11-28)
+  registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
   spawnNpcs(g);

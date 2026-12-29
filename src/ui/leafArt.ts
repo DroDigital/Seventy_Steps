@@ -52,7 +52,22 @@ function glyphFor(id: string, size: number): SVGSVGElement | null {
   return g;
 }
 
-const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', star_stone: 'stone', shard: 'shard', echo: 'echo' };
+/** A thing of an errand that is not in the round yet, by what it is (without this each of them was a medal on a chain, a letter too). */
+const ERRAND_SIGN: Readonly<Record<string, SignName>> = {
+  last_letter: 'leaf',
+  marsh_note: 'leaf',
+  hotel_leaf: 'leaf',
+  akeleys_plates: 'leaf',
+  left_hand_glove: 'hand',
+  price_of_a_cow: 'coins',
+  coffin_lead: 'skull',
+  black_case: 'keepsake',
+  first_tile: 'keepsake',
+};
+const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = {
+  gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', star_stone: 'stone', shard: 'shard', echo: 'echo',
+  ...Object.fromEntries(Object.entries(ERRAND_SIGN).map(([id, name]) => [`errand:${id}`, name])),
+};
 
 /** And in place of someone: two heads together, or for one who is shut in, of whom nothing is ever seen, the lantern that burns at their door. */
 const signOfPerson = (id: string): SignName => (shutIn(id) ? 'lantern' : 'pair');

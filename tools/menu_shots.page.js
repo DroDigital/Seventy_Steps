@@ -53,7 +53,11 @@ import { paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
 import { ERRAND_IDS } from '/src/render/errandCurios.ts';
+import { PLACE_FORMS } from '/src/render/placeCurios.ts';
 import { loadFigureModels } from '/src/render/figureModels.ts';
+import { questSystem } from '/src/systems/quests.ts';
+import { COURT_SIGN } from '/src/systems/endings.ts';
+import { waysSave } from './menu_shots.ways.js';
 
 const q = new URLSearchParams(location.search);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -229,7 +233,7 @@ export async function startLab() {
   /** Leaves whatever is open, for the next picture on this same page (planning the world again is three seconds): false where a screen cannot be left. */
   const reset = async () => {
     for (let i = 0; i < 9 && menuOpen(); i++) { esc(); await wait(50); }
-    if (menuOpen() || document.querySelector('[data-lab-stays]')) return false;
+    if (spoilt || menuOpen() || document.querySelector('[data-lab-stays]')) return false;
     g.player.arms.splice(0, 9, ...arms);
     g.overworld.told.clear();
     for (const k of told) g.overworld.told.add(k);
@@ -240,8 +244,7 @@ export async function startLab() {
   const talk = (npc) => { const n = NPCS.find((x) => x.id === npc); const topic = n.topics.at(-1); g.events.emit('Talked', { npc, name: n.name, title: n.title, lines: topic.lines }); };
   /** The lamplighter speaks (LAMP): `asks` is what they can be asked and ask, `more` what comes with it. */
   const lamp = LAMP[q.get('lang') ?? 'en'];
-  const lampSays = (asks = {}, more = {}) => {
-    const who = 'lab_lamplighter';
+  const lampSays = (asks = {}, more = {}, who = 'lab_lamplighter') => { // (`who`: whose list it is, where that matters: only a trader's has the wares in it)
     ASKS[who] = { inquiries: [], questions: [], ...asks };
     g.events.emit('Talked', { npc: who, name: lamp.name, title: lamp.title, lines: [lamp.lines[1]], ...more });
   };
@@ -255,17 +258,21 @@ export async function startLab() {
   };
   const release = (code) => void dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
   const tap = async (code, ms = 60) => { press(code); await wait(ms); release(code); await wait(240); };
-  /** Holds `code` for so many ms of the page's own time, and no longer: what is held stands as it is then (the next picture starts from a page of its own). */
-  const hold = async (code, ms) => {
-    const from = performance.now();
-    let on = 0;
-    performance.now = () => from + on;
+  /** Holds `code` until the line under the light is taken, however few frames a busy machine draws meanwhile. */
+  const answer = async (code) => {
     press(code);
-    await wait(150);
-    while (on < ms) { // (a frame at a time: the list never counts more than a tenth of a second for one)
-      on = Math.min(ms, on + 80);
-      await new Promise(requestAnimationFrame);
-    }
+    for (let k = 0; k < 250 && panel()?.querySelector('.sayings'); k++) await wait(100);
+    release(code);
+    await wait(240);
+  };
+  /** Holds `code` until the ink of the line has run by `share` (0..1), and stops the page there: no frame comes after it (the next picture starts from a page of its own). */
+  const hold = async (code, share) => {
+    const ink = () => Number(panel()?.querySelector('.say.runs')?.style.getPropertyValue('--ink') ?? 0);
+    const raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = (f) => (ink() >= share ? 0 : raf(f));
+    press(code);
+    for (let k = 0; k < 250 && ink() < share; k++) await wait(100); // (the ink runs by frames: a busy machine draws few of them)
+    if (ink() < share) throw new Error('no ink ran');
     await wait(500);
   };
   /** Until every word of the line has come out of the dark (half a minute at the most). */
@@ -309,10 +316,33 @@ export async function startLab() {
     createDeveloperConsole({ commands: made.commands, execute: made.execute });
     dispatchEvent(new KeyboardEvent('keydown', { key: '<' }));
   };
+  /** The journal's page Ways Out, for one of the saves of menu_shots.ways.js. */
+  let spoilt = false; // (the journey is another one after it: the next picture starts from a page of its own)
+  const ways = async (which, open = true) => {
+    spoilt = true;
+    waysSave(g, which);
+    for (let i = 0; i < 61; i++) { g.frame++; questSystem(g); }
+    await paused();
+    await click(2, 900);
+    if (open) await click(t('ways.title'), 900);
+    else await focus(t('ways.title').toLowerCase());
+    await wait(500);
+    await painted();
+  };
+  /** The menu of the Court's own Elder Sign, for one of them. */
+  const waysSign = async (which) => {
+    spoilt = true;
+    waysSave(g, which);
+    for (let i = 0; i < 61; i++) { g.frame++; questSystem(g); }
+    g.overworld.sign = COURT_SIGN;
+    await rested(COURT_SIGN);
+  };
   const plate = () => {
     const card = runCard('The Gate Is Sealed', [['Journey', '1'], ['Time in the dream', '11:24'], ['Level', '22'], ['Horrors put down', '4 of 51'], ['Foes killed', '214'], ['Deaths', '23'], ['Echoes earned', '48,210'], ['Places found', '212 of 577'], ['Endings reached', '1 of 3']]);
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { lamp, lampSays, inquiry, question, toList, tap, hold, allSaid, seen, sheet, HANDED, ERRAND_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  /** The end of the page that is open. */
+  const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
+  return { ways, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

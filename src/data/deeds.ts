@@ -37,12 +37,12 @@ export const DEEDS: Readonly<Record<string, Deed>> = {
   // --- with the tall man: his courtesy, one in each land where a horror falls. The line is not what he did, but the one small thing he was told
   // for it: something anybody there could tell him, true whatever has happened. (None at the Court: there he stands beside the throne.)
   courtesy_hub: { weight: WEIGHT.courtesy, realm: 'hub', line: 'I told him that it was Dr. Armitage who sent me.' },
-  courtesy_arkham: { weight: WEIGHT.courtesy, realm: 'arkham', line: 'I told him which doors in Arkham have a lamp by them.' },
-  courtesy_dunwich: { weight: WEIGHT.courtesy, realm: 'dunwich', line: 'I told him which of the farms in Dunwich keep dogs.' },
+  courtesy_arkham: { weight: WEIGHT.courtesy, realm: 'arkham', line: 'I told him that there is a lamp left on by the Witch House.' },
+  courtesy_dunwich: { weight: WEIGHT.courtesy, realm: 'dunwich', line: 'I told him where there is a dog in Dunwich, and that it does not bark much.' },
   courtesy_innsmouth: { weight: WEIGHT.courtesy, realm: 'innsmouth', line: 'I told him which of the boarded houses in Innsmouth have somebody in them.' },
   courtesy_providence: { weight: WEIGHT.courtesy, realm: 'providence', line: 'I told him how many candles they have left on Federal Hill.' },
-  courtesy_vermont: { weight: WEIGHT.courtesy, realm: 'vermont', line: 'I told him that there is only the one road up to the farm.' },
-  courtesy_mountains: { weight: WEIGHT.courtesy, realm: 'mountains', line: 'I told him how many of them are left at the camp below the mountains.' },
+  courtesy_vermont: { weight: WEIGHT.courtesy, realm: 'vermont', line: "I thanked him, in Mr. Akeley's house." },
+  courtesy_mountains: { weight: WEIGHT.courtesy, realm: 'mountains', line: 'I stood there with him for some time. Neither of us said anything.' },
   courtesy_pnakotus: { weight: WEIGHT.courtesy, realm: 'pnakotus', line: 'I told him where the diggers sleep.' },
   courtesy_kn_yan: { weight: WEIGHT.courtesy, realm: 'kn_yan', line: "I told him that there is a man in K'n-yan who wants to go home." },
   courtesy_dreamlands: { weight: WEIGHT.courtesy, realm: 'dreamlands', line: 'I told him which street I think of when I cannot sleep.' },
@@ -55,7 +55,7 @@ export const DEEDS: Readonly<Record<string, Deed>> = {
   courtesy_piping_dark: { weight: WEIGHT.courtesy, realm: 'piping_dark', line: 'I told him what tune I had in my head.' },
   courtesy_spheres: { weight: WEIGHT.courtesy, realm: 'spheres', line: 'I told him the day on which I was born.' },
   // --- his three errands: the letter; the chalk on a door whose favour is done; the instrument
-  at_rest: { weight: WEIGHT.betrayal, line: 'I put the letter under the door. It is my hand.' },
+  at_rest: { weight: WEIGHT.betrayal, about: 'operator', realm: 'arkham', line: 'I put the letter under the door. It is my hand.' },
   instrument: { weight: WEIGHT.betrayal, realm: 'arkham', line: 'I set his instrument on a window-sill in Pickman Street.' },
   // The doors: OUTSIDE.chalks of them count, whichever they are. No house stands here whose words speak of a child, or whose tale has one in it:
   // not Herrero (her boy Esteban), Mazurewicz (it is for the children of those streets that he prays), Ammi Pierce (the boy Merwin), Manton (the
@@ -77,8 +77,8 @@ export const DEEDS: Readonly<Record<string, Deed>> = {
   stone_cthulhu: { weight: WEIGHT.stone, realm: 'rlyeh', line: "I laid four hundred Echoes on the stone in R'lyeh." },
   stone_yog_sothoth: { weight: WEIGHT.stone, realm: 'spheres', line: 'I laid a little of my mind on the stone at the Gate of Spheres.' },
   stone_ancient_ones: { weight: WEIGHT.stone, realm: 'pale_lattice', line: 'I laid my laudanum on the stone in the Pale Lattice.' },
-  // --- and the shorter way, at the foot of the throne (docs/OUTSIDENESS.md 9.4): it is all three steps at once and weighs whatever is lacking
-  // (systems/steps.ts `readNames`, measured in outsideness.ts), so it has no weight of its own here
+  // --- and the last thing one has, given away at the foot of the throne by whoever has gone the whole way (docs/OUTSIDENESS.md 9.4;
+  // systems/steps.ts `readNames`): it weighs nothing and is no shorter way
   names: { weight: 0, line: 'I read him the names, one after another.' },
   // --- with those who wait at the places
   ...PLACE_DEEDS,

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASKS } from '../src/data/asks';
 import type { Asks, Cond, Ids, Reply } from '../src/data/asks/types';
+import { waysBackOf } from '../src/data/asks/waysBack';
 import { DEEDS } from '../src/data/deeds';
 import { ERRANDS } from '../src/data/errands';
 import * as K from '../src/data/outsideKeys';
@@ -15,7 +16,7 @@ import { POIS } from '../src/data/pois';
 import { QUESTS } from '../src/data/quests';
 import { getEntity } from '../src/data/registry';
 import { REGIONS } from '../src/data/regions';
-import { speakerDef } from '../src/data/speakers';
+import { speakerDef, SPEAKERS } from '../src/data/speakers';
 import { mannerOf, shown, unmarked } from '../src/data/speech';
 
 const env = (globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -30,6 +31,7 @@ interface Part {
 const PARTS: readonly Part[] = [
   ...Object.entries(ASKS).map(([id, asks]) => ({ who: id, by: id, asks })),
   ...PLACE_PEOPLE.flatMap((p) => [{ who: p.id, by: p.id, asks: p.asks }, ...p.leads.map((l) => ({ who: p.id, by: l.by, asks: { inquiries: l.asks, questions: [] } }))]),
+  ...SPEAKERS.flatMap((s) => (waysBackOf(s.id).length ? [{ who: s.id, by: s.id, asks: { inquiries: waysBackOf(s.id), questions: [] } }] : [])),
 ].filter((x) => looked(x.who));
 const PEOPLE: readonly PlacePerson[] = PLACE_PEOPLE.filter((p) => looked(p.id));
 const list = (ids: Ids | undefined): readonly string[] => (ids === undefined ? [] : [ids].flat());

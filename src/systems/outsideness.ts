@@ -1,8 +1,8 @@
 /**
  * How much of what does not belong here is in the investigator (2026-12-28; docs/OUTSIDENESS.md 3): the weights of the deeds done
  * (data/deeds.ts) and of the steps taken, less those turned. The stage is the step taken; the sum only fills the page, and past the last
- * step it opens the herald's ending. Whoever has read the names at the foot of the throne (9.4) has taken all three at once, and whatever was
- * lacking is made up. Everything is kept in what has been told (data/outsideKeys.ts), so a save holds it as it is, and is written here and
+ * step it opens the herald's ending. The names read at the foot of the throne weigh nothing: they are the last thing one has (9.4). A hand with
+ * none of the three steps on it is a free one, and it is also what the two other roads want (roads.ts). Everything is kept in what has been told (data/outsideKeys.ts), so a save holds it as it is, and is written here and
  * nowhere else. It is asked for in every step of the simulation and every frame of the picture, so it is worked out once and kept until
  * something of it changes. Whether a step is due is asked in steps.ts, and what there is to do now in offers.ts. Pure: no Three.js.
  */
@@ -12,6 +12,7 @@ import { DEEDS, isChalk, NAMES } from '../data/deeds';
 import { OUTSIDE, STAGE_ROWS, type StageRow } from '../data/outside';
 import { CLAIM, CONFIDED, deedKey, LOOKED_AWAY, stepStruck, stepTaken, stoodKey, turnedKey } from '../data/outsideKeys';
 import type { Game } from './components';
+import { courtOpen, ended } from './endings';
 
 type Told = Pick<Game, 'overworld'>;
 export type Step = 1 | 2 | 3;
@@ -31,7 +32,6 @@ function measure(g: Told): Measure {
   if (!told) return NOTHING;
   const kept = measured.get(told);
   if (kept && kept.size === told.size) return kept;
-  const names = told.has(deedKey(NAMES));
   let sum = 0;
   let doors = 0; // wiped clean, and not drawn again
   for (const [id, d] of Object.entries(DEEDS)) {
@@ -41,11 +41,10 @@ function measure(g: Told): Measure {
   }
   let steps = 0;
   for (const n of __DEMO__ ? [1] : [1, 2, 3]) { // (a save of the full game goes on in the demo as far as the demo goes)
-    if (!names && !told.has(stepTaken(n))) break; // (they are taken in their order, and undone from the last)
+    if (!told.has(stepTaken(n))) break; // (they are taken in their order, and undone from the last)
     steps = n;
     sum += OUTSIDE.weighs[n - 1]!;
   }
-  if (names) sum = Math.max(sum, OUTSIDE.herald);
   const stage = (steps ? steps + 2 : !told.has(CLAIM) ? 0 : sum >= OUTSIDE.shadow ? 2 : 1) as Stage;
   const now: Measure = { size: told.size, sum, stage };
   measured.set(told, now);
@@ -56,6 +55,9 @@ function measure(g: Told): Measure {
 export function remeasure(g: Told): void {
   if (g.overworld) measured.delete(g.overworld.told);
 }
+
+/** Another object as soon as anything of what has been told has changed: for whoever keeps what was worked out from it (roads.ts). */
+export const toldNow = (g: Told): object => measure(g);
 
 export const outsideness = (g: Told): number => measure(g).sum;
 export const outsideStage = (g: Told): Stage => measure(g).stage;
@@ -74,11 +76,14 @@ export function claim(g: Game, away = false): boolean {
   return true;
 }
 
-/** The names were read at the foot of the throne: all three steps at once (steps.ts `readNames`). */
+/** The names of those who stood by the investigator were read at the foot of the throne (steps.ts `readNames`): nobody would call any more. */
 export const namesRead = (g: Told): boolean => !!g.overworld?.told.has(deedKey(NAMES));
 
 /** One of the three steps is taken, and stands. */
-export const signed = (g: Told, n: Step): boolean => !!g.overworld?.told.has(stepTaken(n)) || namesRead(g);
+export const signed = (g: Told, n: Step): boolean => !!g.overworld?.told.has(stepTaken(n));
+
+/** The hand is one's own: no step of the path stands. The key wants it so, and so does the Guide (roads.ts). */
+export const freeHand = (g: Told): boolean => !signed(g, 1) && !signed(g, 2) && !signed(g, 3);
 
 /** The herald's ending: the last step taken, and the threshold passed. */
 export const heraldOpen = (g: Told): boolean => outsideStage(g) === 5 && outsideness(g) >= OUTSIDE.herald;
@@ -134,7 +139,7 @@ export function takeStep(g: Game, n: Step): boolean {
   return true;
 }
 
-/** Undoes the last step taken; the third is not undone, and nothing is once an ending has been told. */
+/** Undoes the last step taken; the third is not undone but at the throne (`openHand`), and nothing is once an ending has been told. */
 export function undoStep(g: Game): Step | null {
   const ow = g.overworld;
   const n = signed(g, 3) ? 0 : signed(g, 2) ? 2 : signed(g, 1) ? 1 : 0;
@@ -147,19 +152,28 @@ export function undoStep(g: Game): Step | null {
   return n;
 }
 
-/** What the names would weigh now: whatever is lacking to the herald's threshold, and never less than the steps they stand for. */
-export function namesWeigh(g: Told): number {
-  if (namesRead(g)) return 0;
-  const { sum } = measure(g);
-  const steps = ([1, 2, 3] as const).reduce((n, k) => n + (signed(g, k) ? 0 : OUTSIDE.weighs[k - 1]!), 0);
-  return Math.max(OUTSIDE.herald - sum, steps);
+/** The names are read aloud, once. They weigh nothing and take no step. Whether they can be is asked in systems/steps.ts (`readNames`), which is where it is called from. */
+export function takeNames(g: Game): boolean {
+  if (!g.overworld || ended(g) || !Object.hasOwn(DEEDS, NAMES) || namesRead(g)) return false;
+  write(g, NAMES);
+  return true;
 }
 
-/** The names are read aloud: all three steps at once, and whatever is lacking. Whether they can be is asked in systems/steps.ts (`readNames`), which is where it is called from. */
-export function takeNames(g: Game): boolean {
-  const ow = g.overworld;
-  if (!ow || ow.ending || !Object.hasOwn(DEEDS, NAMES) || signed(g, 3)) return false;
-  write(g, NAMES);
+/**
+ * The hand is opened at the foot of the throne (docs/OUTSIDENESS.md 9.4): the last stage is undone there, and only there. All three steps are
+ * struck and the names had back, if they were read; what was done stays in the book, and can be put right from now on. The path is open as it
+ * was the first time. False anywhere else.
+ */
+export function openHand(g: Game): boolean {
+  if (!courtOpen(g) || ended(g) || outsideStage(g) !== 5) return false;
+  const told = g.overworld!.told;
+  for (const n of [1, 2, 3] as const) {
+    told.delete(stepTaken(n));
+    told.add(stepStruck(n));
+  }
+  told.delete(deedKey(NAMES));
+  remeasure(g);
+  g.events.emit('HandOpened', { stage: outsideStage(g) });
   return true;
 }
 

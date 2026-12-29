@@ -4,6 +4,74 @@
   "model": "eleven_ttv_v4",
   "description": "A ninety-six-year-old American man, the town drunk of a rotting old fishing port in Massachusetts, with a thick old-time coastal New England accent: dropped r's, \"ye\" for you, long drawled vowels. A high, wheezy, cracked old man's voice, loose with whiskey: he slurs a little, cackles, breaks off, then leans in close like a man telling a secret. Sly, merry and frightened by turns. Medium pace, every word can be made out. Perfect audio quality, a full, warm, natural voice recorded close and dry in a modern studio.",
   "seed": 1928,
+  "preview": 2
+ },
+ "clapham_lee": {
+  "voice": "Ks1MuyywRdC1fG6UF9dL",
+  "model": "eleven_ttv_v4",
+  "description": "An English army surgeon of about fifty-five, a Major with a knighthood, from a good county family. A light, dry baritone, unhurried and perfectly courteous, with the clipped, precise vowels of an officers' mess before the First World War. Quietly amused at himself, never at others; he makes light of dreadful things out of good manners. Very near the listener, not loud. Not old, no wheeze, nothing ghostly. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1922,
+  "preview": 3
+ },
+ "alice": {
+  "voice": "llLDq5bK0R4QskhB68Ml",
+  "model": "eleven_ttv_v4",
+  "description": "A New England woman of fifty-five from an old mill town in Massachusetts, a professor's former wife. A small, clear, dry alto with exact consonants and old-fashioned schoolroom diction, an American voice of the nineteen twenties. She weighs each word before she lets it out, and never raises her voice. Tart, upright, tired of not being believed, with something tender kept well down that shows only when a word catches. Not quavering, not sweet, not British. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1935,
   "preview": 1
+ },
+ "iwanicki": {
+  "voice": "s6HtTmSmC0ZMloGVx3sz",
+  "model": "eleven_ttv_v4",
+  "description": "Polski ksiądz, pięćdziesiąt lat, szeroki w barach i zmęczony, od dwudziestu lat proboszcz biednej robotniczej parafii w Ameryce. A Polish priest speaking English with a very thick Polish accent: hard rolled r's, every w said as v, th said as t or d, short clean vowels, flat hard consonants. A warm, low, slightly rough voice from the chest, unhurried, with small pauses where he looks for the exact word. Correct, stiff, bookish English. Dry, kind, never comic, a tired man who is laying bricks while he talks. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1932,
+  "preview": 3,
+  "opens": "[strong Polish accent]",
+  "spelled": "th as d, and now and then w as v, in about one word of five (de, dat, dey, dis, vent, vould, vindow, vit you); Ivanitski, Joe Mazurevich, Saint Stanislaus'; what, were, with a, words and wall as they stand"
+ },
+ "eliza": {
+  "voice": "QmljYgv5ZsndVlNaO393",
+  "model": "eleven_ttv_v4",
+  "description": "A young gentlewoman of twenty-seven with a clear, low, level alto, from a good house in colonial Rhode Island, in 1772. Formal and well schooled, nearer to the English of England than to modern American, every consonant finished. Composed and exact, with a dry humour held well back, and a warmth that shows only when she forgets herself. Unhurried. Young, smooth and steady, never tearful, never grand. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1772,
+  "preview": 3,
+  "spelled": "1763 and 1768 as seventeen sixty-three, seventeen sixty-eight"
+ },
+ "ward": {
+  "voice": "7Pgv79cSMorp14Qkxmr6",
+  "model": "eleven_ttv_v4",
+  "description": "An American man of twenty-six with a light, clear tenor, the son of an old, well-to-do family of Providence, Rhode Island, in 1928. Educated New England speech with soft, half-dropped r's; an American, not an Englishman. Shy and apologetic, polite to everybody, suddenly quick and warm when something delights him, trailing off when he is ashamed. A little thin and dry, as if short of air. Boyish, gentle, natural and restrained, never theatrical. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1928,
+  "preview": 1,
+  "spelled": "Jenckes as Jenks; Pawtuxet as /pɔːˈtʌksɪt/"
+ },
+ "weeden": {
+  "voice": "RsK5AQjhdvZ2XjmODhPz",
+  "model": "eleven_ttv_v4",
+  "description": "A hale old man of eighty-four with a low, dry, weathered baritone, an American seaman born in 1740, once a ship's mate out of a New England port. There is grain in the voice, and he keeps it down as if somebody might hear, yet always voiced and firm. Plain old Yankee seaman's speech, hard r's, clipped and exact, like a man reading from a log. Patient, stubborn, mild underneath. Not drunk, not quavering, no cackle. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1770,
+  "preview": 2
+ },
+ "barnabas": {
+  "voice": "a0Wj9URvpxLGYPyM4Krk",
+  "model": "eleven_ttv_v4",
+  "description": "An old American gentleman of seventy-six with a light, cultivated baritone, head of an old New England counting-house, born in 1852, once the best dressed man in his county. Amused, vain and kind, with very good manners and a smile in the voice. There is a little water low in the throat, and now and then a soft gulp of breath between two sentences. Old New England vowels, clean finished consonants; an American, not an Englishman. Never croaking, never sinister, never feeble. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1852,
+  "preview": 2
+ },
+ "mrs_marsh": {
+  "voice": "tI31K2efl8n9mLaex3fi",
+  "model": "eleven_ttv_v4",
+  "description": "A small, upright American woman of seventy-two from a respectable old Massachusetts town, born in 1856. A light, dry, clear old voice, a little worn at the edges, plain New England speech with soft r's; an American, not an Englishwoman. Practical and brisk, with humour kept to herself and a great tenderness that she would rather one did not notice. Not frail, not sweet, never tearful. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1877,
+  "preview": 3
+ },
+ "pth_thya": {
+  "voice": "T95pCGfmdcKwaHPKSSkt",
+  "model": "eleven_ttv_v4",
+  "description": "An immensely old great lady of the sea, who learned her English from a Yankee sea-captain in 1846. A woman's deep, dark, resonant contralto out of a very large chest, with a wet depth under it, a slight hoarse grain, and a long bell-like swell in the open vowels. Every word is finished, clear and gracious, like a dowager receiving callers in her own drawing room. Dry, grand, amused, warm and stately, never in a hurry, never menacing, never sad. Old New England vowels. Every word clear. Perfect audio quality, a close and dry studio recording.",
+  "seed": 1846,
+  "preview": 2,
+  "spelled": "Pth'thya-l'yi as Pith-thee-ya lee"
  }
 }

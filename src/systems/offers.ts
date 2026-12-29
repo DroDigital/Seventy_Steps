@@ -4,8 +4,8 @@
  * wherever one stands. Nothing stands in it that could not be done now, and doing one of it never needs another of it to be done first.
  *
  * In this order: the step that is due; his courtesy, in each land where a horror has fallen; his errands; the white stones; what people have
- * asked and can be answered his way; a thing one carries for somebody that can be set down the wrong way; and, at the foot of the throne, the
- * names. Before the thing in the sky has been seen there is none of it, and none once an ending has been told. Pure: no Three.js.
+ * asked and can be answered his way; a thing one carries for somebody that can be set down the wrong way; and, at the foot of the throne, for
+ * whoever has gone the whole way, the names, which weigh nothing. Before the thing in the sky has been seen there is none of it, and none once an ending has been told. Pure: no Three.js.
  */
 
 import { ASKS } from '../data/asks';
@@ -25,7 +25,7 @@ import type { Game } from './components';
 import { stands } from './conditions';
 import { DEMO } from './demo';
 import { ended } from './endings';
-import { claimed, isDone, isTurned, namesWeigh, type Step } from './outsideness';
+import { claimed, isDone, isTurned, type Step } from './outsideness';
 import { isDone as questDone } from './quests';
 import { landsFallen, namesOpen, stepDue } from './steps';
 
@@ -125,6 +125,6 @@ export function offered(g: Game): Offer[] {
       seen.add(o.id);
       return [{ ...o, weight: d.weight }];
     }),
-    ...(namesOpen(g) ? [{ kind: 'names', id: NAMES, weight: namesWeigh(g) } satisfies Offer] : []),
+    ...(namesOpen(g) ? [{ kind: 'names', id: NAMES, weight: 0 } satisfies Offer] : []),
   ];
 }

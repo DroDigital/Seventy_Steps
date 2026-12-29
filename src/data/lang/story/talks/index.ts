@@ -20,6 +20,7 @@ import { GILMAN_TALK } from './gilman';
 import { KURANES_TALK } from './kuranes';
 import { MORGAN_TALK } from './morgan';
 import { PEASLEE_TALK } from './peaslee';
+import { WAYS_BACK_TALK } from './waysBack';
 import { WILLETT_TALK } from './willett';
 import { WILMARTH_TALK } from './wilmarth';
 import { ZADOK_TALK } from './zadok';
@@ -41,6 +42,7 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   kuranes: KURANES_TALK,
   morgan: MORGAN_TALK,
   peaslee: PEASLEE_TALK,
+  ways_back: WAYS_BACK_TALK, // (nobody's own: data/asks/waysBack.ts)
   willett: WILLETT_TALK,
   wilmarth: WILMARTH_TALK,
   zadok: ZADOK_TALK,

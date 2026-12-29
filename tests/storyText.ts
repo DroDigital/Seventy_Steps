@@ -39,7 +39,10 @@ import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
 import { ASKS } from '../src/data/asks';
 import type { Asks } from '../src/data/asks/types';
+import { waysBackOf } from '../src/data/asks/waysBack';
 import { DEEDS } from '../src/data/deeds';
+import { CARTER_SAYS } from '../src/data/roads';
+import { NINTH, TURNINGS } from '../src/data/turnings';
 import { KEEP } from '../src/data/demoContent';
 import { isPlaceFolk, PLACE_DEEDS, PLACE_PEOPLE, PLACE_QUESTS, PLACE_THINGS } from '../src/data/placePeople';
 import { shown, unmarked } from '../src/data/speech';
@@ -187,12 +190,14 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
     new Map([
       ...Object.entries(ASKS).map(([id, a]) => [id, [...new Set(asksText(a))]] as [string, string[]]),
       ...PLACE_PEOPLE.map((p) => [p.id, [...new Set(placeText(p))]] as [string, string[]]),
+      ['ways_back', [...new Set(SPEAKERS.flatMap((s) => asksText({ inquiries: waysBackOf(s.id), questions: [] })))]],
     ]),
   // the Tall Man's path (docs/OUTSIDENESS.md), by its parts: the book's lines, those of the free demo's deeds and those of the rest
   outside: () => {
+    const roads = (): string[] => (__DEMO__ ? [] : [...[...TURNINGS, NINTH].flatMap((x) => [x.line, ...(x.source ? [x.source] : [])]), ...Object.values(CARTER_SAYS).map((l) => shown(l))]);
     const near = new Set<string>(KEEP.deeds);
     const book = (part: (id: string) => boolean): string[] => [...new Set(Object.entries(DEEDS).filter(([id]) => !PLACE_DEEDS[id] && part(id)).map(([, d]) => d.line))];
-    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))]];
-    return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of the second)
+    const parts: [string, string[]][] = [['deeds', book((id) => near.has(id))], ['deeds_far', book((id) => !near.has(id))], ['turnings_far', roads()]];
+    return new Map(parts.filter(([, l]) => l.length)); // (the demo has nothing of the second and the third)
   },
 };

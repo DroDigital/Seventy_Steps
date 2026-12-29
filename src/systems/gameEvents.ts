@@ -135,6 +135,7 @@ export interface GameEvents {
   Turned: { id: string; stage: Stage; before: Stage }; // ...turned
   Signed: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // one of its three steps taken
   Unsigned: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // ...undone
+  HandOpened: { stage: Stage }; // the hand was opened at the foot of the throne: all three steps are struck (outsideness.ts), and the stage after it
   StoodBy: { who: string }; // somebody was stood by
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)
   Claimed: { away: boolean }; // ...and has been seen; `away`: he looked away from it

@@ -5,6 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setPadSwap } from '../src/core/padMap';
+import { CSS } from '../src/ui/menuCss';
 import { createReplies, type Replies, type RepliesHost, type ReplyRow } from '../src/ui/replies';
 import { clearStage, Fake, padWith, send, setStage, stage } from './talkStage';
 
@@ -49,9 +50,23 @@ describe('the lines as they are drawn', () => {
   it('stand in their order, his words and no quotation, those asked before dimmed, the light on the last', () => {
     const s = open([TAP, ASKED, LEAVE]);
     expect(lines(s).map((l) => l.all('mine')[0].textContent)).toEqual([TAP.say, ASKED.say, LEAVE.say]);
-    expect(lines(s).map((l) => l.classList.contains('asked'))).toEqual([false, true, false]);
+    expect(lines(s).map((l) => l.classList.contains('spent'))).toEqual([false, true, false]);
     expect(lit(s)).toBe(2);
     expect(stage.focused).toBe(lines(s)[2]);
+  });
+  it("wears no look another page's rules dress: a line asked before stood broken under the rule for what a page asks (2026-12-28)", () => {
+    const s = open([TAP, ASKED, YES, NO, LEAVE]);
+    lines(s)[1].classList.add('told');
+    const drawn = (f: Fake): string[] => [...f.className.split(' ').filter(Boolean), ...f.children.filter((c) => c.tag !== 'kbd').flatMap(drawn)]; // (a key is drawn as every key is)
+    const looks = new Set(drawn(s.panel));
+    expect([...looks]).toEqual(expect.arrayContaining(['say', 'spent', 'by', 'mine', 'tapped', 'told']));
+    const selectors = [...CSS.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1]!.split(','));
+    const others = selectors.filter((sel) => !/\.(?:say|sayings|talk-[\w-]+)(?![\w-])/.test(sel));
+    const dressed = others.filter((sel) => {
+      const worn = [...sel.replace(/:(?:not|has)\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].map((m) => m[1]!);
+      return worn.length > 0 && worn.every((c) => looks.has(c));
+    });
+    expect(dressed).toEqual([]);
   });
   it('nothing about an answer says which is which: two that are held are drawn alike, whatever they are', () => {
     const s = open([YES, NO, LEAVE]);
@@ -144,6 +159,17 @@ describe('keys', () => {
     send('blur');
     run(s, 1000);
     expect([s.taken, ink(s, 0)]).toEqual([[], 0]);
+  });
+  it('a list drawn anew under the hand, as the other device is picked up, lets go of nothing (2026-12-28: the line that lost the focus was taken for the window)', () => {
+    const s = open([YES, LEAVE]);
+    run(s, 420);
+    key(s, 'ArrowUp');
+    key(s, 'KeyE');
+    run(s, 200);
+    s.list.draw(s.panel as unknown as HTMLElement);
+    send('blur', { target: { closest: () => null } });
+    run(s, 400);
+    expect(s.taken).toEqual([0]);
   });
 });
 

@@ -16,7 +16,8 @@ import { DEFAULT_DIFFICULTY, GUN, LEVELS, UPGRADES, type UpgradeId } from '../da
 import { WEAPONS } from '../data/weapons';
 import { canReinforce, edgeAt, reinforce, reinforceCost, STONE_LEVELS } from '../systems/arms';
 import { descentOpen, dream, signBeyondDemo, signPlace, travel } from '../systems/checkpoints';
-import { courtEndings } from '../systems/endings';
+import { COURT_SIGN, courtOpen, ended } from '../systems/endings';
+import { courtEndings, noWayYet } from '../systems/roads';
 import { canUpgradeGun, gunCost, gunEdge, upgradeGun } from '../systems/gun';
 import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
@@ -184,6 +185,14 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     return place;
   };
 
+  /** What the Court's own sign says of the ways out: while Azathoth is awake, that nothing is ready for afterwards (if nothing is); then which of the Court's two can be had, or that neither is had for the asking. */
+  const courtLine = (): string | null => {
+    if (g.overworld?.sign !== COURT_SIGN || ended(g)) return null;
+    if (!courtOpen(g)) return noWayYet(g) ? t('sign.courtBefore') : null;
+    const open = courtEndings(g, COURT_SIGN);
+    return open.length ? open.map((id) => t(id === 'herald' ? 'road.whole.herald' : 'road.whole.seal')).join(' ') : t('sign.courtLine');
+  };
+
   function build(panel: HTMLElement): void {
     const ow = g.overworld!;
     const here = signPlace(ow.sign);
@@ -196,7 +205,8 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       { label: t('sign.stonesLabel'), value: g.player.stones, hot: tab === 1, mark: 'stone' },
       ...(g.player.shards || Object.values(g.player.reinforced).some((n) => n >= STONE_LEVELS) ? [{ label: t('sign.shardsLabel'), value: g.player.shards, hot: tab === 1, mark: 'shard' as const }] : []),
     ]);
-    if (!__DEMO__ && courtEndings(g, ow.sign).length) box(pinned(panel, t('sign.court')), 'prose', t('sign.courtLine'));
+    const court = __DEMO__ ? null : courtLine();
+    if (court) box(pinned(panel), 'fine', court); // (the page bears the Court's name already)
     if (here?.dream) {
       const place = pinned(panel); // (the page bears the stone's own name already)
       if (descentOpen(g) && g.demo) box(place, 'fine', t('demo.closed'));
