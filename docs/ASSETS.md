@@ -14,6 +14,9 @@ made on (Starter) grants commercial use; that it still does is the author's to c
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
 
+Since 2026-12-28 (asked for: "significantly increase the sound design of all dungeons, boss rooms and arenas", and "you can of course use my elevenlabs connector") every
+dungeon, boss hall and open arena has too, in `public/audio/places`, each credited in `public/audio/places/CREDITS.md` with its prompt and date (docs/PLACE_SOUND.md).
+
 Since 2026-12-28 (asked for: "dramatically improve the model of the lantern", "you can websource a fitting one that is is touched up in code perfectly"; docs/LANTERN.md, "The body") the
 lantern at the investigator's belt is a file of its own, `public/lantern/lantern.s7m`: Poly Haven's "Lantern 01" (CC0), rebuilt, painted and baked by `tools/lantern/build.py` and credited in
 `public/lantern/CREDITS.md`. The source's files are fetched by the tool and never committed.
