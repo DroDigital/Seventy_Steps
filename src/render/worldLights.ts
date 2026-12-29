@@ -23,7 +23,7 @@ import { HUE_LIGHT, type FlameHue } from './flameRamp';
 import { movedPoint, type Move } from './motion';
 import { createFlames } from './flames';
 import { createHalos } from './halos';
-import { layFlashes } from './flashLights';
+import { KEY_LIGHT, layFlashes } from './flashLights';
 import { kindled } from './looseFires';
 import type { Collider } from '../world/colliders';
 import { createLightSight } from './lightSight';
@@ -166,7 +166,7 @@ function layKey(s: LightSpot, key: KeySpot, share: number, i: number, time: numb
   uLamps.value[i].set(s.x, s.y, s.z, share > 0 ? key.reach : 0);
   uLampPlane.value[i].set(0, key.spared, 0, 0);
   uLampColors.value[i].set(...key.colour).multiplyScalar(share * (key.waver > 0 ? waver(s, key.waver, time) : 1));
-  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `key ${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
+  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `${KEY_LIGHT}${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
 }
 
 /** `world`: what stands between the eye and a light (none: every light shows); `keys`: the great lights of the place a boss is fought in, about a point (none: keyLights.ts). */

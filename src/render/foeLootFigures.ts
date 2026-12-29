@@ -3,11 +3,12 @@
  * Reagent, green and beating; a squat brown bottle of Laudanum behind its druggist's label; lamp oil with a rag in its neck; cartridges
  * rolled apart; a chemist's paper, thrown shut and burst open on its crystals; pale foreign gold, an armlet and coins; a great ruby of the
  * black galleys; a leaf torn out of its book; a star-stone; a splinter of the Shining Trapezohedron, which does not lie but hangs. Larger
- * than life by about a half, or they would be lost at the game's resolution. Built once each and shared: a drop in the middle of a fight
+ * than life by about a half, and laid larger still (LOOT_SIZE), or they would be lost at the game's resolution. Built once each and shared: a drop in the middle of a fight
  * must cost nothing. What moves them is foeLootPose.ts, by the names they give their parts. Render only.
  */
 import * as THREE from 'three';
 import type { LootId } from '../data/foeLoot';
+import { LOOT_SIZE } from '../data/foeLootTuning';
 import { SALTS, type SaltId } from '../data/salts';
 import type { CurioPart } from './curioKit';
 import { curio } from './curios';
@@ -243,7 +244,7 @@ function starStone(f: Figure): void {
   fromCurio(f, named(at, 'loot-dots'), 'star_stone', [1], 1);
 }
 
-/** The height a shard hangs at, over the ground. */
+/** The height a shard hangs at, over the ground (of the model: LOOT_SIZE times that in the world). */
 export const SHARD_HANGS = 0.42;
 function shard(f: Figure): void {
   f.body.position.y = 0;
@@ -255,6 +256,7 @@ function shard(f: Figure): void {
 export function foeLootFigure(id: LootId, n = 3): Figure {
   const f = lootSkeleton();
   f.root.userData.foeLoot = id;
+  f.root.scale.setScalar(LOOT_SIZE);
   if (id === 'reagent') reagent(f);
   else if (id === 'laudanum') laudanum(f);
   else if (id === 'oil') oil(f);

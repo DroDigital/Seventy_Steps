@@ -8421,3 +8421,22 @@ The author: "Some windows on the house models are overlapping/clipping with othe
   sound between 5.5 and 8 kHz lies 10 to 21 dB under his middle now, where it lay 35 to 53 under it.
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
+
+## 2026-12-28, what the foes leave is seen (asked: "make the new loot more visible")
+
+- **What was wrong.** What an ordinary foe leaves (`docs/LOOT.md`, the same day) wore a pool of light, a point and a spark. Photographed by the game's own camera it was next to nothing: a common thing sixteen metres off plainly changed 0 to 13 of the picture's 230,400
+  pixels, a ruby none. Four causes: a thing a hand long lies lower than the grass; its light was a glow with no shape, and lit nothing; a red or a blue one was laid as strong as a yellow one, which the eye does not see so; and the mist drowned it.
+- **The mist was the least plain and the worst.** The post pass lays the mist over a pixel by how far off what stands there is, and a light is drawn without a depth, so a flame seven metres off took all the mist before the hills behind it. No brightness mends that (the
+  scene is brought under white before the mist is laid). The flames are drawn once more, last of all, into the depth alone, so that they take the mist to their own distance and six tenths of that (`flame.through`): a light comes through mist as a dark thing does not. Whatever
+  else shines and has no depth (halos, particles) is still drowned so; it was left alone, for it is their look everywhere.
+- **What was chosen.** A *corpse-light* over each (`render/corpseLights.ts`): the flame country people saw over the dead, over what the dead have dropped. It is this game's own, where a beam from the sky would be any game's. A metre over a common thing, five over a star-stone or
+  a shard. It hides a part of what is behind it, so its hue holds on snow and on mist; stands behind the thing as the eye sees it, so the thing is never hidden by it; grows with the distance past nine metres; and sinks to a third at arm's length. The nearest three are lamps
+  that throw shadows (`carriedLight`'s new `broad`), so that a wall stops them: they stand in the line for the eight maps by how near they are, after a stage's great lights, for a street of lit windows would have taken every map before them. (Measured with the clock held and the lamp made strong: behind the sign's stone its light
+  falls from 16.5 to 9.0 of 255 across a strip only part of which is in the stone's shadow, and on the near side from 33 to 31.) The grass lies down round a thing (the trampling a foot does). The things are 1.35 times as large. Hues are evened in brightness. The rare two are glints on the minimap;
+  the common are not, for a map 110 m across says no more of them than the eye does.
+- **Tried and left.** The first columns were strings of discs and read as beads; all flames alike read as thorns; light alone was washed white by the mist and gone on snow; a gain that was right before the mist was mended was neon after it, and was taken down.
+- **Measured** (`loot_shots.mjs seen`, Arkham at night, the pixels of 640x360 plainly changed, before and after): six metres off a common thing 19 to 90, now 81 to 236; sixteen metres off 0 to 13, now 52 to 68. A star-stone at sixteen 42, now 307; a shard 9, now 402.
+  Photographed before and after in Arkham, in its mist, on the snow of the Mountains, in the Dreamlands and in Sentinel Hill's hall.
+- **A fault the tests found.** Where two things changed places in the order of the nearest, a lamp jumped. Each now gives way by how much nearer it is than the first that gets none.
+- **What fell short.** The mist pass costs one draw and the flames another, and up to three more lamps wait their turn at the shadows' maps, within the budget of faces a frame they already had (`LAMP_SHADOWS.budget`): not timed on a real graphics card. Where eight lamps burn nearer than
+  a thing's own, or fewer on a slow machine (`LAMP_RUNGS`), it throws no shadow. In deep grass behind a rise only the flame's tip is seen.

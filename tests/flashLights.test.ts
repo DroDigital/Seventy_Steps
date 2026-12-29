@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FLASH_LIGHTS } from '../src/data/fxTuning';
 import { FEEL } from '../src/render/feel';
-import { flashLight, layFlashes, level, putOutFlashes } from '../src/render/flashLights';
+import { carriedLight, flashLight, KEY_LIGHT, layFlashes, level, putOutFlashes } from '../src/render/flashLights';
 import { createLampAim } from '../src/render/lampAim';
 import { createPostPass } from '../src/render/postPass';
 import { LAMP_SLOTS } from '../src/render/shaders/world';
@@ -48,6 +48,18 @@ describe('a flash of light', () => {
     expect(colors[LAMP_SLOTS - 1].x).toBeGreaterThan(colors[LAMP_SLOTS - 2].x);
     expect(casters.map((c) => c.key)).toEqual(['a']); // b and c lost their slots
     expect(lamps[0].toArray()).toEqual([0, 0, 0, 5]); // the nearest lamps are left
+  });
+
+  it('a lamp that lies where it is throws shadows in its place by nearness, behind a stage\'s great lights and before a window across the street', () => {
+    const { lamps, colors } = slots();
+    const lamp = (key: string, x: number, slot: number) => ({ slot, x, y: 1, z: 0, key });
+    const casters = [lamp(`${KEY_LIGHT}great`, 30, 0), lamp('torch', 2, 1), ...Array.from({ length: 8 }, (_, i) => lamp(`window ${i}`, 12 + i, 2 + i))];
+    carriedLight('left', { x: 6, y: 1, z: 0 }, [1, 1, 1], 1.7, 4, 0.08);
+    carriedLight('mount', { x: 1, y: 1, z: 0 }, [1, 1, 1], 1.7, 4); // (a mount's has no breadth given: it throws none, as before)
+    expect(layFlashes(lamps, colors, casters, 1, at)).toBe(2);
+    expect(casters.map((c) => c.key).slice(0, 4)).toEqual([`${KEY_LIGHT}great`, 'torch', 'left', 'window 0']);
+    expect(casters.some((c) => c.key === 'mount')).toBe(false);
+    expect(layFlashes(lamps, colors, [], 1.1, at)).toBe(0); // out once they are laid no more
   });
 
   it('uses at most FLASH_LIGHTS.slots, puts the rest out when their moment is by, and ignores what is far from the investigator', () => {

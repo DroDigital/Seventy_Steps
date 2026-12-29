@@ -2,14 +2,18 @@
  * Photographs what the ordinary foes leave (2026-12-28; docs/LOOT.md), in the running game, stepped by hand (window.fxlab), so that a row
  * of frames is a row of the simulation's own. The page is opened once and everything asked for is taken from it.
  *
- *   node tools/loot_shots.mjs <out dir> [options] things|toss:<id>|kill:<foe>[:<id>,<id>]|take:<id>|eye|row|column ...
+ *   node tools/loot_shots.mjs <out dir> [options] things|toss:<id>|kill:<foe>[:<id>,<id>]|take:<id>|eye|row|column|far|seen ...
  *
  *   things        each of the twelve at rest, close, on one sheet        eye     all twelve about the investigator, from the game's own camera
  *   row           all twelve in a row, near                              column  a star-stone and a shard from near, 14, 30 and 50 metres
  *   toss:<id>     one thrown from a body: a row of frames                take:<id>  one taken up: a row of frames
  *   kill:<foe>    a foe killed before the investigator, from the game's own camera, and what it leaves (what is rolled, or the things named)
+ *   far           the twelve strewn 4 to 26 metres ahead, from the game's own camera
+ *   seen          how well each is seen from the game's own camera, 6 and 16 metres off: printed as the pixels (of 640x360) it changes plainly
+ *                 against the same picture without it, and by how much the ten strongest of them stand out (0..1)
  *
- *   options: --at x,z (where to stand; default: where a journey begins)   --frames 0,6,12 (of a toss, a kill or a taking)   --zoom 1 (of a
+ *   options: --at (where to stand; default: where a journey begins) x,z | <realm>[:<dx>:<dz>] (its first sign, and so many metres off it) |
+ *            <dungeon>/<room>, or its boss hall: <dungeon>/boss   --yaw 1.57 (which way to look)   --frames 0,6,12 (of a toss, a kill or a taking)   --zoom 1 (of a
  *            picture, times 640x360)   --row 4 (pictures to a row)   --dist 1.6 --up 1 (the near eye)   --url http://127.0.0.1:5173   --quick
  *
  * Needs Playwright with a Chromium, and `npm run dev` running.
@@ -23,8 +27,8 @@ const out = args[0];
 if (!out || out.startsWith('--')) throw new Error('usage: loot_shots.mjs <out dir> [options] things|eye|row|column|toss:<id>|kill:<foe>|take:<id> ...');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const base = flag('--url', 'http://127.0.0.1:5173');
-const o = { at: flag('--at', ''), frames: flag('--frames', ''), zoom: Number(flag('--zoom', '1')), row: Number(flag('--row', '4')), dist: Number(flag('--dist', '1.5')), up: Number(flag('--up', '0.95')) };
-const valued = new Set(['--url', '--at', '--frames', '--zoom', '--row', '--dist', '--up', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
+const o = { at: flag('--at', ''), yaw: flag('--yaw', ''), frames: flag('--frames', ''), zoom: Number(flag('--zoom', '1')), row: Number(flag('--row', '4')), dist: Number(flag('--dist', '1.5')), up: Number(flag('--up', '0.95')) };
+const valued = new Set(['--url', '--at', '--yaw', '--frames', '--zoom', '--row', '--dist', '--up', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args.indexOf(f) + 1] : [])));
 const wanted = args.map((a, i) => [a, i]).slice(1).filter(([a, i]) => !a.startsWith('--') && !valued.has(i)).map(([a]) => a);
 if (!wanted.length) wanted.push('things', 'eye');
 mkdirSync(out, { recursive: true });
@@ -34,9 +38,18 @@ await page.evaluate(async (at) => {
   const g = window.game;
   const me = g.ecs.c.transform.get(g.player.id);
   if (at) {
-    const [x, z] = at.split(',').map(Number);
-    me.pos = { x, y: g.world.ground(x, z), z };
-    me.prev = { ...me.pos };
+    const { worldLayout } = await import('/src/world/placements.ts');
+    const { regionAt } = await import('/src/world/worldMap.ts');
+    const { teleport } = await import('/src/systems/checkpoints.ts');
+    const [name, dx = 0, dz = 0] = at.split(':');
+    const [dungeon, room] = name.split('/');
+    const there = room ? worldLayout().dungeons.find((d) => d.layout.def.id === dungeon)?.layout.rooms.find((r) => r.def.id === room || (room === 'boss' && r.def.boss))
+      : /^-?[\d.]+,/.test(name) ? { x: Number(name.split(',')[0]), z: Number(name.split(',')[1]) }
+        : worldLayout().signs.find((s) => regionAt(s.x, s.z)?.id === name);
+    if (!there) throw new Error(`no such place: ${at}`);
+    teleport(g, { x: there.x + Number(dx), z: there.z + Number(dz), yaw: me.yaw });
+    window.world.update(there.x + Number(dx), there.z + Number(dz), 300000);
+    g.ecs.c.health.get(g.player.id).immortal = true;
   }
   window.settings.fxCap = 0;
   const camera = window.camera;
@@ -55,7 +68,7 @@ await page.evaluate(async (at) => {
 }, o.at);
 await settle(page, pageOptions(args).settle);
 
-await page.evaluate(async () => {
+await page.evaluate(async (yaw) => {
   const g = window.game;
   const frame = () => new Promise((done) => requestAnimationFrame(done));
   const loot = await import('/src/systems/foeLoot.ts');
@@ -64,7 +77,7 @@ await page.evaluate(async () => {
   const r = window.pipeline.renderer;
   window.fxlab.hold(true);
   const start = { ...g.ecs.c.transform.get(g.player.id).pos };
-  const away = g.ecs.c.transform.get(g.player.id).yaw + Math.PI; // from the sign's stone, before which a journey begins
+  const away = yaw ? Number(yaw) : g.ecs.c.transform.get(g.player.id).yaw + Math.PI; // from the sign's stone, before which a journey begins
   const stand = (x, z, yaw) => {
     const t = g.ecs.c.transform.get(g.player.id);
     t.pos = { x, y: g.world.ground(x, z), z };
@@ -103,7 +116,7 @@ await page.evaluate(async () => {
     }
   };
   window.__loot = { g, LOOT_IDS, LOOT, TOSS, MATTER_OF, loot, start, away, stand, clear, lay, see, shoot, step, frame };
-});
+}, o.yaw);
 await blind(page, true);
 lap('ready');
 
@@ -162,6 +175,58 @@ const TAKES = {
     const shot = await shoot(Math.max(1.5, o.zoom), "the game's own camera");
     clear();
     return [shot];
+  }, o),
+  far: () => page.evaluate(async (o) => {
+    const { LOOT_IDS, away, clear, lay, start, stand, shoot, step } = window.__loot;
+    window.__eye = null;
+    stand(start.x, start.z, away);
+    clear();
+    const order = ['laudanum', 'reagent', 'rounds', 'potash', 'gold', 'oil', 'leaf', 'copper', 'ruby', 'verdigris', 'star_stone', 'shard'];
+    order.forEach((id, i) => {
+      const on = 4 + i * 2;
+      const side = [0.24, -0.42, 0.5, 0.1][i % 4] * on; // (clear of the investigator, who stands left of the middle)
+      lay(id, start.x + Math.sin(away) * on - Math.cos(away) * side, start.z + Math.cos(away) * on + Math.sin(away) * side, { yaw: away + 0.4 * i });
+    });
+    if (order.length !== LOOT_IDS.length) throw new Error('a thing is missing from the strewn ones');
+    await step(60);
+    const shot = await shoot(Math.max(1.5, o.zoom), "strewn 4 to 26 m ahead, the game's own camera");
+    clear();
+    return [shot];
+  }, o),
+  seen: () => page.evaluate(async (o) => {
+    const { LOOT_IDS, away, clear, lay, start, stand, see, step } = window.__loot;
+    window.__eye = null;
+    stand(start.x, start.z, away);
+    const cv = Object.assign(document.createElement('canvas'), { width: 640, height: 360 });
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const look = async () => {
+      await see(1);
+      ctx.drawImage(window.pipeline.shot(), 0, 0, 640, 360);
+      return ctx.getImageData(0, 0, 640, 360).data;
+    };
+    const out = [];
+    for (const on of [6, 16]) for (const id of LOOT_IDS) {
+      const side = 0.25 * on;
+      const [x, z] = [start.x + Math.sin(away) * on - Math.cos(away) * side, start.z + Math.cos(away) * on + Math.sin(away) * side];
+      clear();
+      const e = lay(id, x, z);
+      await step(2); // (it has lain there ten seconds already)
+      const p = window.game.ecs.c.transform.get(e).pos;
+      const at = new window.camera.position.constructor(p.x, p.y + 0.3, p.z).project(window.camera);
+      const [cx, cy] = [(at.x * 0.5 + 0.5) * 640, (0.5 - at.y * 0.5) * 360];
+      const withIt = await look();
+      clear();
+      const without = await look();
+      const reach = 640 / on; // pixels about it that are looked at, over a metre and a half
+      const by = [];
+      for (let y = Math.max(0, Math.floor(cy - reach * 1.6)); y < Math.min(360, cy + reach * 0.6); y++) for (let x = Math.max(0, Math.floor(cx - reach)); x < Math.min(640, cx + reach); x++) {
+        const i = (y * 640 + x) * 4;
+        by.push(Math.hypot(withIt[i] - without[i], withIt[i + 1] - without[i + 1], withIt[i + 2] - without[i + 2]) / 441);
+      }
+      by.sort((a, b) => b - a);
+      out.push({ on, id, pixels: by.filter((d) => d > 0.12).length, peak: by.slice(0, 10).reduce((a, b) => a + b, 0) / 10 });
+    }
+    return out;
   }, o),
   column: () => page.evaluate(async (o) => {
     const { g, clear, lay, start, stand, shoot, step } = window.__loot;
@@ -291,8 +356,14 @@ const sheet = async (name, shots, row) => {
 for (const w of wanted) {
   const [what, id, ids] = w.split(':');
   if (!TAKES[what]) throw new Error(`no such picture: ${w} (${Object.keys(TAKES).join(', ')})`);
+  if (what === 'seen') {
+    const rows = await TAKES.seen();
+    for (const on of [6, 16]) console.log(`${on} m: ` + rows.filter((r) => r.on === on).map((r) => `${r.id} ${r.pixels}/${r.peak.toFixed(2)}`).join('  '));
+    lap(w);
+    continue;
+  }
   const shots = what === 'kill' ? await TAKES.kill(id, ids?.split(',') ?? null) : await TAKES[what](id);
-  await sheet(w.replace(/[:,]/g, '_'), shots, what === 'row' || what === 'eye' ? 1 : o.row);
+  await sheet(w.replace(/[:,]/g, '_'), shots, what === 'row' || what === 'eye' || what === 'far' ? 1 : o.row);
   lap(w);
   console.log(w);
 }
