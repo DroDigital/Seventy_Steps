@@ -22,6 +22,7 @@
 import type { Entity } from '../core/ecs';
 import { t } from '../core/i18n';
 import { distXZ, yawOf, type XZ } from '../core/geom';
+import { STRAYS } from '../data/openGround';
 import { AI, BOSS, SIM } from '../data/tuning';
 import { arenaOf, inRing, within } from './bossArena';
 import { isAbsent, isSheltered, type Actor, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
@@ -183,7 +184,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
     return;
   }
   const home = distXZ(tr.pos, anchor);
-  const rounds = g.overworld && post && p.mobile && p.hide === 'none' ? p.roam : 0; // how far it strays on its rounds
+  const rounds = g.overworld && post && p.mobile && p.hide === 'none' ? (br.does ? STRAYS[br.does] : p.roam) : 0; // how far it strays on its rounds
   if (br.state !== 'engage' && (br.aware ?? 0) >= 1 && br.target !== null && (br.state !== 'return' || home < p.leash * 0.8)) {
     if (p.rears && br.state !== 'search') { // (not again when it finds what it had lost)
       br.rearing = p.rears;
@@ -212,7 +213,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   else if ((br.lookIn = (br.lookIn ?? 0) - 1) <= 0) { // idle at its post: now and then it looks about
     const [lo, hi] = AI.lookEvery;
     br.lookIn = Math.round((lo + (hi - lo) * g.rng()) * SIM.hz);
-    if (p.mobile && p.hide === 'none') m.face = (post?.yaw ?? tr.yaw) + (g.rng() - 0.5) * 2.4;
+    if (p.mobile && p.hide === 'none') m.face = (post?.yaw ?? tr.yaw) + (g.rng() - 0.5) * (br.does === 'feed' ? AI.busyLook : 2.4);
   }
 }
 
