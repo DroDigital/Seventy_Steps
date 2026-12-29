@@ -21,7 +21,9 @@ import { broughtKey, careKey, CLAIM, keptKey, stoodKey, truceKey } from '../src/
 import { leadsOf } from '../src/data/placePeople';
 import { QUESTS, type QuestDef } from '../src/data/quests';
 import { speakerDef, SPEAKERS } from '../src/data/speakers';
+import { unmarked } from '../src/data/speech';
 import { answer, openAsks, openQuestion } from '../src/systems/answers';
+import { interactable } from '../src/systems/checkpoints';
 import { careAsked, careOpen, careOver, isAway, isGone, isGiven, isKept, isLost } from '../src/systems/careKept';
 import { careFate, closeCare, haltReached, letsPass, openCare, secondShadow, truceIn } from '../src/systems/careLedger';
 import type { Game } from '../src/systems/components';
@@ -40,7 +42,8 @@ import { aloudNow, leftNow, sayAloud, takeLeft } from '../src/systems/sayAloud';
 import { parseSave, snapshot } from '../src/systems/save';
 import { stepDue } from '../src/systems/steps';
 import { personSpot } from '../src/world/personAt';
-import { record, run } from './worldHelpers';
+import { press, steps } from './helpers';
+import { goTo, record, run, sendAway } from './worldHelpers';
 
 const HOW: readonly LostHow[] = ['tried', 'away', 'near'];
 const GIVEN = CARE_IDS.filter((id) => gaveDeed(id));
@@ -208,6 +211,16 @@ describe('whoever is lost, or given up', () => {
     }
   }, 240000);
 
+  it('while whoever was not is found in many of them, by the same looking', () => {
+    const g = wholeRoad(game());
+    run(g, 40);
+    for (const id of ['zadok', 'nathaniel']) expect(found(g, id).length, id).toBeGreaterThan(0);
+    const h = game();
+    run(h, 40);
+    expect(found(h, 'zadok')).toEqual(expect.arrayContaining(['a land', 'a place', 'a figure', 'words']));
+    expect(found(h, 'surveyor')).toEqual(expect.arrayContaining(['a land', 'a place', 'words']));
+  });
+
   it('is asked of by nobody\'s quest: the open stages that would want them are passed over, and nothing of the main road is one of them', () => {
     const wants = Object.entries(QUESTS).flatMap(([id, q]) => q.stages.flatMap((s, k) => {
       const goal = s.goal;
@@ -341,7 +354,7 @@ describe('the way back', () => {
       expect(leftNow(g)).toEqual([]);
       expect(rows()).toEqual(expect.arrayContaining([`told_${c.id}`, `kind_${c.id}`]));
       const say = (id: string) => answer(g, who, openAsks(g, who).rows.find((r) => r.id === id)!);
-      expect(say(`kind_${c.id}`).lines).toEqual(c.lost.back!.kind.then);
+      expect(say(`kind_${c.id}`).lines).toEqual(c.lost.back!.kind!.then);
       expect([isTurned(g, lostDeed(c.id)), secondShadow(g), standing(g).includes(who)], 'kind, and not true').toEqual([false, c.id, false]);
       expect(careFate(g, c.id)).toBe('lost');
       expect(rows().filter((r) => /^(told|kind)_/.test(r))).toEqual([`told_after_${c.id}`]);
@@ -366,11 +379,35 @@ describe('the way back', () => {
         const said = record(g, 'SaidAloud');
         expect(secondShadow(g)).toBe(c.id);
         expect(sayAloud(g, x!)).toBe(true);
-        expect(said.map((s) => [s.deed, s.words])).toEqual([[id, lineOf(g, id)]]);
+        const back = end === 'lost' ? c.lost.back?.true : c.gave!.back; // (the true words written for them, where there are any; else the line of the book)
+        expect(said.map((s) => [s.deed, s.words])).toEqual([[id, back?.say ?? lineOf(g, id)]]);
+        expect(said[0]!.then ?? '').toBe(unmarked(back?.then[0] ?? ''));
         expect([isTurned(g, id), secondShadow(g), aloudNow(g), sayAloud(g, x!)]).toEqual([true, null, [], false]);
         expect(isAway(g, c.id)).toBe(true);
         expect(standing(g)).not.toContain(c.id);
       }
+    }
+  });
+
+  it('is a press of the hand there, in the running game: what was left is taken up, and what is to be said is said', () => {
+    for (const c of CARES) {
+      const g = doneTo(c, 'lost');
+      const hand = handsNow(g).find((h) => h.kind === (c.sender ? 'left' : 'aloud'))!;
+      const level = g.world.ground(hand.at.x, hand.at.z);
+      const [x, z] = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [hand.at.x + 1.1 * a!, hand.at.z + 1.1 * b!] as const).find(([a, b]) => Math.abs(g.world.ground(a, b) - level) < 0.4)!; // (the bottle stands near the edge of the pier)
+      goTo(g, x, z, Math.atan2(hand.at.x - x, hand.at.z - z));
+      sendAway(g);
+      run(g, 5);
+      expect(interactable(g)?.name, c.id).toBe(hand.press);
+      const said = record(g, 'SaidAloud');
+      steps(g, 1, press('interact'));
+      for (let i = 0; i < 300; i++) {
+        sendAway(g);
+        steps(g, 1);
+      }
+      if (c.sender) expect(leftNow(g), `${c.lost.leaves} is in his hand`).toEqual([]);
+      else expect(said).toHaveLength(1);
+      expect(isTurned(g, lostDeed(c.id))).toBe(!c.sender);
     }
   });
 
@@ -457,7 +494,7 @@ describe('the last card', () => {
     for (const c of CARES.filter((x) => FATES[x.who]?.care)) {
       const lines = (['kept', 'lost', 'told', ...(c.gave ? ['gave' as const] : [])] as const).map((f) => fateOf(c.who, 'seal', true, f));
       expect(new Set(lines).size, c.id).toBe(lines.length);
-      expect(lines).not.toContain(fateOf(c.who, 'seal', true));
+      expect(lines.slice(1), 'and nobody who was lost reads as if nothing had been').not.toContain(fateOf(c.who, 'seal', true));
     }
   });
 });

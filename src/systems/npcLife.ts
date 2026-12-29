@@ -70,6 +70,7 @@ interface Walker {
   spin?: number; // rad/s they are coming round at (`comeRound`)
   wary?: number; // seconds left of looking where the last foe was
   foe?: XZ | null; // the foe they look at now
+  by?: XZ | null; // the one that fights close by, whether they leave off for it or not
   stays?: number; // seconds more they face the one they spoke with (data/ownActs.ts)
 }
 
@@ -134,6 +135,9 @@ export const waryOf = (g: Game, e: Entity): XZ | null => {
   return w?.wary ? w.foe ?? null : null;
 };
 
+/** Where the nearest that fights is, close by one who waits: for those who are `calm`, and have an answer of their own to it (render/personActs/). */
+export const foeBy = (g: Game, e: Entity): XZ | null => walkers.get(g)?.get(e)?.by ?? null;
+
 /** The foes that are fighting now, whoever it is they fight. */
 function fighting(g: Game): V3[] {
   const c = g.ecs.c;
@@ -160,7 +164,7 @@ function comeRound(w: Walker, tr: { yaw: number }, want: number, rate: number, d
 }
 
 /** Whether they have left off for a fight close by, or for a moment after one: they stand where they are and look that way. */
-function wary(w: Walker, tr: { pos: V3; prev: V3; yaw: number; prevYaw: number }, foe: V3 | null, dt: number): boolean {
+function wary(w: Walker, tr: { pos: V3; prev: V3; yaw: number; prevYaw: number }, foe: XZ | null, dt: number): boolean {
   if (foe) [w.foe, w.wary] = [{ x: foe.x, z: foe.z }, WARY.settle];
   else w.wary = Math.max(0, (w.wary ?? 0) - dt);
   if (!w.wary || !w.foe) {
@@ -181,7 +185,8 @@ function wait(g: Game, e: Entity, id: string, table: Map<Entity, Walker>, foes: 
   if (!tr || !act?.post) return;
   const spot = { x: act.post.x, z: act.post.z, yaw: act.post.yaw };
   const w = table.get(e) ?? table.set(e, { home: spot, spot, kind: act.kind, doing: true, breather: false, left: 0, goal: null, wait: 0, look: spot.yaw, pace: 0 }).get(e)!;
-  if (wary(w, tr, act.calm ? null : nearestFoe(foes, tr.pos), dt)) return;
+  w.by = nearestFoe(foes, tr.pos);
+  if (wary(w, tr, act.calm ? null : w.by, dt)) return;
   const spoken = g.player.listening === e;
   const own = act.kind === 'own' ? OWN_ACTS[id]?.[stoodAt(g, id)?.n ?? 0] : undefined; // one with an act of their own may come round only to one who speaks with them, and at their own pace
   if (own?.comes) w.stays = spoken ? own.stays : Math.max(0, (w.stays ?? 0) - dt);

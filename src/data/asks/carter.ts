@@ -30,11 +30,9 @@ const THREE_WAYS = "It can be shut, or it can be gone through, or there's his wa
 export const CARTER: Asks = {
   inquiries: [
     {
-      id: 'offer_back', say: 'He offered me more than that. I will tell you what.', turn: ONLY, told: replyKey(ID, 'offer', 'only_that'), stood: true,
-      then: ['[quietly] Go on.', seen('I tell him. He has me say one part of it again, slowly, and he nods.'), "[wryly] Yours is longer than mine was. [pause] Ask me now, if you like."],
+      id: 'offer_back', say: 'He offered me more than that. I will tell you what.', turn: ONLY, told: replyKey(ID, 'offer', 'only_that'), keeps: NINTH, stood: true,
+      then: ['[quietly] Go on.', seen('I tell him. He has me say one part of it again, slowly, and he nods.'), "[wryly] Yours is longer than mine was. [pause] I'll give it you.", ...THE_LAST],
     },
-    // (a row of its own: what somebody knows of the key is kept from whoever has wronged them, systems/roads.ts `withheld`, and so could never stand on the row that puts the wrong right)
-    { id: 'the_last', say: 'Will you tell me the last turn?', first: true, told: turnedKey(ONLY), untold: NINTH, keeps: NINTH, then: THE_LAST },
     // (it leads to what he asks, and is gone once that is answered: he would ask nothing more, whatever he says here)
     { id: 'silver_key', say: ASK_KEY, first: true, met: 'kuranes', untold: [NINTH, replyKey(ID, 'offer', 'only_that')], then: ["[pause] I have the last one, yes. I'll ask you something first, and I'd like it plainly."] },
     { id: 'all_of_it', say: 'Is that all of it?', first: true, told: NINTH, then: ["[slowly] It's all there is for going. What brings one back the same was written on a parchment, and I left that in the car. [pause] I thought I had everything."] },
@@ -46,11 +44,11 @@ export const CARTER: Asks = {
     // (data/bossMovesLast.ts: yog_quarters, ten pieces, half of them and 50 frames later the other half. Tried from forty bearings at each of six distances: of 240 who walked onto the burst ones the second five caught 14, of 240 who rolled onto them one)
     { ...ask('horror_gate', ASK_HORROR, "[quietly] The floor goes in ten pieces, five and then the other five. Stand on one that's waiting. The moment the first have gone off, ROLL across onto them."), first: true, slain: GUIDE, alive: GATE },
     { ...ask('like', ASK_LIKE_THIS, "[quietly] He told me where to find a city I'd lost, and had something saddled to take me there. [pause] It was all quite true. I only noticed how fast we were going."), first: true, claimed: true },
-    ask('who_is_he', 'Who is the tall man?', "[low voice] Nyarlathotep. He runs errands for some things that can't speak. [pause] He told me how to steer, and when to turn back. It was good advice. [dryly] He had told the bird something else."),
+    ask('who_is_he', 'Who is the tall man?', "[low voice] Nyarlathotep. He came down a long hall to trumpets, and then he talked to me about Boston. [pause] He told me how to steer, and when to turn back. [dryly] He had told the bird something else."),
     ask('away', 'How did you get away from him?', "[plainly] I remembered that I could turn. I let go, and it was a long drop. [pause] Then I was in Boston, and the cat got up off the hearth and yawned at me."),
     { ...ask('who_else', 'Who else is in there with you?', "[quietly] Zkauba. He's a wizard, from Yaddith, and I was some thousands of years in him. He still drops in. [buzzing] It shivers. It is repellent. [pause] [quietly] I beg your pardon. Was that me?"), alive: WIZARD },
     // (data/bossMovesLast.ts: zkauba_clock and zkauba_hands, "his claws come round out of it": a roll as they come, or going back, is clear at every distance)
-    { ...ask('wizard', 'Where is he now, your wizard?', "[dryly] On the terraces here. He goes through his clock, and it opens beside you, and his hands come round out of it. Roll when you see the hands."), told: askedKey(ID, 'who_else'), alive: WIZARD },
+    { ...ask('wizard', 'Where is he now, your wizard?', "[dryly] On the terraces here. He goes through his clock, and it opens beside you, and his own hands come round out of it. Roll when you see them."), told: askedKey(ID, 'who_else'), alive: WIZARD },
     { ...ask('alone', 'Who else is in there with you?', "[quietly] Nobody, since you were on the terraces. [pause] I keep leaving him room."), slain: WIZARD },
     { ...ask('which_way', WHICH, `${WRONG_MAN} [pause] ${THREE_WAYS}`), untold: NOT_THOUGHT, whole: false, alive: GATE, tells: 'ways' },
     { ...ask('which_now', WHICH, WRONG_MAN), whole: true, tells: 'ways' },
@@ -62,7 +60,7 @@ export const CARTER: Asks = {
       asks: ['[pause] And how do you mean to get out again?'],
       replies: [
         { id: 'shut_it', say: 'I mean to shut it.', leads: 'seal', then: ["[with interest] I never thought of that. I'd come such a long way."] },
-        { id: 'go_through', say: 'I mean to go through.', leads: 'silver_key', then: ["[wryly] I'd come with you this minute, if you asked me. [pause] Don't ask me."] },
+        { id: 'go_through', say: 'I mean to go through.', leads: 'silver_key', then: ["[wryly] I'd come with you this minute, if you asked me."] },
         { id: 'not_thought', say: 'I had not thought of that.', then: [`[dryly] No. Neither had I. [pause] ${THREE_WAYS}`, CARTER_SAYS.after] },
       ],
     },

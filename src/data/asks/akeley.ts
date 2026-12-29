@@ -37,22 +37,22 @@ export const AKELEY: Asks = {
 
   questions: [
     {
-      id: 'george', again: true,
+      id: 'george', again: true, upto: 4,
       asks: ["[flatly] I've a boy in San Diego. George. He means to come up and see to the house. [pause] I asked Wilmarth to write to him, and he won't have known what to say. Would you?"],
       replies: [
         { id: 'he_is_well', say: 'I will tell him that you are well, and that he need not come.', deed: WELL, then: ["[flatly] That's kind. [long pause] That's very like the letter they wrote for me."] },
         {
           id: 'not_him', say: 'I will tell him that it is not you in the chair.', stood: true,
-          then: ["[flatly] He'll think you're mad, and then he'll think I was. [pause] Tell him about the dog that got up on the roof, off the low ell. He'll know who told you that."],
+          then: ["[flatly] He'll think you're mad, and then he'll think I was. [pause] Put in the dog that got up on the roof, off the low ell. I'd written him about that one."],
         },
-        { id: 'what_was_he_like', say: 'What is he like?', then: ["[flatly] Sensible. He wanted me to sell up, and come out to him. [pause] I had a very good telescope, you see."] },
+        { id: 'what_was_he_like', say: 'What is he like?', then: ["[flatly] Sensible. He wanted me to sell up, and come out to him. [pause] I didn't like to sell that house to anybody, by then."] },
       ],
     },
   ],
 
   remarks: [
     { id: 'george_glad', told: TOLD_WELL, untold: turnedKey(WELL), just: false, lines: ["[flatly] They've read me George's answer to you. He's so glad, and he won't trouble to come. They read it to me twice."] },
-    { id: 'george_asks', told: replyKey(ID, 'george', 'not_him'), just: false, upto: 4, lines: ["[flatly] They've read me George's answer to you. He says you ought to be locked up. [pause] Then he asks what became of the dogs. I don't think they knew what that was."] },
+    { id: 'george_asks', told: replyKey(ID, 'george', 'not_him'), just: false, upto: 4, lines: ["[flatly] They've read me George's answer to you. He says you ought to be locked up. [pause] And at the foot of it he asks what became of the dogs. They left that in."] },
     { id: 'agreed', from: 2, upto: 2, lines: ["[flatly] You agreed with everything I said, the last time. I've gone over it since. Some of it was wrong."] },
     { id: 'look_well', from: 3, upto: 3, lines: ["[flatly] They asked me what I thought of you. They never ask. They think you look very well."] },
     { id: 'the_lens', from: 4, upto: 4, lines: ["[flatly] I can't get you sharp. I asked them for another lens. [pause] They say there's nothing the matter with the lens."] },

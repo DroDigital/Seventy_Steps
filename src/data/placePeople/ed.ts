@@ -95,7 +95,7 @@ export const ED: PlacePerson = {
   region: 'arkham',
   at: [
     { poi: 'arkham_doorstep', spot: [0.85, 0], face: Math.PI, untold: [...UNWRITTEN, taken('dan')] },
-    { poi: 'arkham_doorstep', spot: [0.62, 0.12], face: 0.1, told: [taken('dan')], untold: UNWRITTEN }, // (it is delivered: down on the step, its back against the door)
+    { poi: 'arkham_doorstep', spot: [0.82, 0.14], face: 0.1, told: [taken('dan')], untold: UNWRITTEN }, // (it is delivered: down on the step, its back against the door)
   ],
   body: { kind: 'person', look: { coat: 'black', hat: 'fedora', hair: 'dark', stoop: 1 }, figure: ID },
   act: { kind: 'own', calm: true },

@@ -1,10 +1,13 @@
 // The night before the Court (2026-12-29; docs/OUTSIDENESS.md 9.5): kept beside the slot's save, overwritten only by another such night, and put
 // back whole or not at all.
 import { describe, expect, it } from 'vitest';
+import { t } from '../src/core/i18n';
 import { NIGHT_KEPT } from '../src/data/outsideKeys';
+import { ROAD_QUEST } from '../src/data/roads';
 import { endGame } from '../src/systems/endings';
 import { createWorldGame } from '../src/systems/game';
 import { backToNight, backupKey, clearSave, keepNight, nightKey, parseSave, peekNight, peekSave, saveGame, slotKey, type SaveStore } from '../src/systems/save';
+import { stageOf, UNSTARTED } from '../src/systems/quests';
 import { makeReady } from '../src/systems/roadLever';
 import { nightNote, nightOffered } from '../src/ui/nightOffer';
 
@@ -100,9 +103,10 @@ describe('the night before the Court', () => {
     const g = createWorldGame();
     makeReady(g, 'seal');
     makeReady(g, 'silver_key');
-    g.overworld!.met.add('carter');
+    expect(nightNote(g, 'seal', ['seal']), 'nothing is told of a road he never heard of').toBe(t('end.nightNote'));
+    for (const id of ['seal', 'silver_key'] as const) if (stageOf(g, ROAD_QUEST[id]!) === UNSTARTED) g.overworld!.quests.set(ROAD_QUEST[id]!, 0);
     expect(nightNote(g, 'seal', ['seal'])).toMatch(/nine/i);
     expect(nightNote(g, 'silver_key', ['silver_key'])).toMatch(/seven|eight|nine|1\d/i);
-    expect(nightNote(g, 'seal', ['seal', 'silver_key', 'herald'])).toBe(nightNote(createWorldGame(), 'seal', []));
+    expect(nightNote(g, 'seal', ['seal', 'silver_key', 'herald'])).toBe(t('end.nightNote'));
   });
 });

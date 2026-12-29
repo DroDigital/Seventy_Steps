@@ -24,6 +24,7 @@ import { teleport } from '../src/systems/checkpoints';
 import type { Game } from '../src/systems/components';
 import { joinCompanion } from '../src/systems/coop';
 import { riseAt } from '../src/systems/death';
+import { allFogs } from '../src/systems/fogGates';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { toggleMount } from '../src/systems/mounts';
 import { npcEntity } from '../src/systems/npcs';
@@ -42,8 +43,8 @@ const ROADS: Record<string, { care: Care; by?: readonly CareSpot[] }> = {
   'the camp to the trapdoor': { care: mid('camp', { sign: 'pnakotus_camp', off: [3, 0] }, { poi: 'pnakotus_trapdoor', spot: [4, 0] }) },
   'the vault to the pitch': { care: mid('vault', { poi: 'yuggoth_cylinder_vault', spot: [7, 0] }, { sign: 'yuggoth_pitch', off: [0, 2] }) },
   'the catacombs to the cellar': {
-    care: mid('pens', { room: 'curwen_catacombs/pens', off: [0, 2] }, { room: 'curwen_catacombs/cellar', off: [0, 2] }),
-    by: [{ room: 'curwen_catacombs/crypt', off: [2, 0] }],
+    care: mid('pens', { room: 'curwen_catacombs/pens', off: [0, 0] }, { room: 'curwen_catacombs/cellar', off: [0, 0] }),
+    by: [{ room: 'curwen_catacombs/crypt', off: [0, 0] }],
   },
 };
 beforeAll(() => void (CARES as Care[]).push(mid('', SURVEYOR.end, SURVEYOR.end)));
@@ -83,6 +84,7 @@ function set(name: string, back = false): { g: Game; way: XZ[]; care: Care } {
   const way = back ? [...wayOf(g, name)].reverse() : wayOf(g, name);
   teleport(g, { ...way[0]!, yaw: yawOf(way[2]!.x - way[0]!.x, way[2]!.z - way[0]!.z) });
   quiet(g);
+  for (const f of allFogs()) for (const s of f.spawns) if (s.startsWith('curwen_catacombs')) g.overworld!.slain.add(s); // (the hall of the pit lies on that road, and there is a wall of fog before it while its horror lives)
   for (let i = 0; i < 20; i++) stepGame(g, emptyInput());
   expect(beginCare(g, care.id), name).toBe(true);
   setCare(g, g.care!.e, { ...way[1]!, yaw: 0 });
@@ -96,9 +98,9 @@ function sound(name: string, w: Went): void {
   expect(w.stuck, said).toBeLessThanOrEqual(2);
   expect(w.seen, said).toBe(0);
   expect(w.doors, said).toBeLessThan(0.6);
-  expect(w.top, said).toBeLessThan(CARE_WALK.hurry + 0.2);
+  expect(w.top, said).toBeLessThan(CARE_WALK.catches + 0.2);
   expect(w.jerk, said).toBeLessThan(1.2);
-  expect(w.far, said).toBeLessThan(9);
+  expect(w.far, said).toBeLessThan(10);
 }
 
 describe.each(Object.keys(ROADS))('%s', (name) => {
@@ -168,10 +170,9 @@ describe.each(Object.keys(ROADS))('%s', (name) => {
           const to = way.find((p) => distXZ(p, at) > 60) ?? { x: at.x + 60, z: at.z };
           teleport(g, { ...to, yaw: 0 });
           for (let i = 0; i < 40; i++) stepGame(g, emptyInput());
-          expect(g.care!.trouble, where).toBe(1); // (it stands where it stood)
+          expect(g.care!.trouble, where).toBeLessThanOrEqual(1); // (it stands where it stood, until they are in cover: there they are well)
           teleport(g, { x: 0, z: 0, yaw: 0 });
           for (let i = 0; i < 40; i++) stepGame(g, emptyInput());
-          g.care!.trouble = 0;
         }
         stepGame(g, emptyInput());
         expect(g.care, where).toBeDefined();

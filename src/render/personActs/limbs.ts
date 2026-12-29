@@ -59,8 +59,8 @@ function facing(down: THREE.Vector3, ahead: THREE.Vector3): THREE.Quaternion {
 }
 
 /** Where the thumb's side of a hand is, and where its palm looks, in the hand's own frame: a hanging hand has the thumb ahead and a little out, the palm to the thigh and a little ahead (as npcContacts.ts has it). */
-const THUMB = { R: V(-0.64, 0, 0.768), L: V(0.64, 0, 0.768) } as const;
-const PALM = { R: V(0.768, 0, 0.64), L: V(-0.768, 0, 0.64) } as const;
+export const THUMB = { R: V(-0.64, 0, 0.768), L: V(0.64, 0, 0.768) } as const;
+export const PALM = { R: V(0.768, 0, 0.64), L: V(-0.768, 0, 0.64) } as const;
 /** From the wrist to the knuckles, and the most a wrist is bent. */
 export const KNUCKLES = 0.09;
 const WRIST = 1.15;
@@ -78,6 +78,8 @@ export interface HandAt {
   thumb?: THREE.Vector3;
   /** Where the elbow goes: else down, a little out and back. */
   elbow?: THREE.Vector3;
+  /** Metres short of its full stretch from which the arm gives way softly: what is wanted beyond its reach does not have it snap straight, nor snap out of it again. */
+  soft?: number;
 }
 
 /** What an arm was at when it was last set, in the chest's frame: which way its hand lay from the shoulder, where its elbow stood, how the fingers pointed, and how far the hand was turned on its forearm (radians). */
@@ -140,6 +142,11 @@ export function armTo(f: Figure, side: Side, h: HandAt, dt?: number): void {
   let fingers = much > 0 ? along.clone().lerp(h.fingers!.clone().normalize().applyQuaternion(toChest), much).normalize() : along;
   if (last) fingers = toward(last.fingers, fingers, step(PACE.fingers));
   goal.addScaledVector(fingers, -KNUCKLES);
+  if (h.soft) {
+    const from = upper + fore - 0.004 - h.soft;
+    const d = goal.length();
+    if (d > from) goal.setLength(from + h.soft * (1 - Math.exp(-(d - from) / h.soft)));
+  }
   let axis = goal.clone().normalize();
   if (last) axis = toward(last.axis, axis, step(PACE.axis * (goal.length() / 0.25) ** 2));
   let aside = elbowOff(axis, pole, out);

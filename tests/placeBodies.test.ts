@@ -92,7 +92,7 @@ describe('the bodies of those who wait', () => {
     expect(bones.length).toBeGreaterThan(0);
     const now = new THREE.Vector3();
     const last: THREE.Vector3[] = [];
-    let quickest = 0;
+    let [quickest, widest] = [0, 0];
     for (let n = 0; n < 60 * 12; n++) {
       const t = n / 60;
       const down = Math.max(0, Math.sin((t * Math.PI) / 4)) ** 2;
@@ -109,11 +109,13 @@ describe('the bodies of those who wait', () => {
         now.setFromMatrixPosition(b.matrixWorld);
         expect(Number.isFinite(now.x + now.y + now.z)).toBe(true);
         expect(now.y).toBeGreaterThan(-0.01);
+        widest = Math.max(widest, Math.hypot(now.x - f.root.position.x, now.z - f.root.position.z));
         if (last[i] && n > 5) quickest = Math.max(quickest, now.distanceTo(last[i]));
         (last[i] ??= new THREE.Vector3()).copy(now);
       });
     }
     expect(quickest, 'metres in a step').toBeLessThan(0.08);
+    expect(widest, 'metres from the middle: it falls about its wearer, and no fold of it is flung out like a wing').toBeLessThan(0.95);
   });
 });
 

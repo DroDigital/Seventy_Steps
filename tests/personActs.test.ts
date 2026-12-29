@@ -150,7 +150,7 @@ describe('an act made for one person alone', () => {
     const f = buildFigure('npc:ed');
     const act = personAct('ed', f)!;
     const home = f.root.rotation.y;
-    for (let i = 0; i < 120; i++) act.pose({ time: i / 60, dt: DT, k: 1, n: 1, spoken: false, lines: 0, since: 99, me: null, home, at: () => new THREE.Vector3(), ground: undefined });
+    for (let i = 0; i < 120; i++) act.pose({ time: i / 60, dt: DT, k: 1, n: 1, spoken: false, lines: 0, since: 99, me: null, foe: null, home, at: () => new THREE.Vector3(), ground: undefined });
     for (const q of turns(f)) expect(Number.isFinite(q.x + q.y + q.z + q.w)).toBe(true);
     expect(f.body.position.y).toBeLessThan(0.3);
     expect(act.struck ?? []).toHaveLength(0);

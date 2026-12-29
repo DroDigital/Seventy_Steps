@@ -29,11 +29,11 @@ npx vitest run tests/placeBodies.test.ts tests/figureModels.test.ts
 
 | | |
 |---|---|
-| a coat or skirt to the ground | `cloth` in `bodyJoints.ts`: rings of points from the hips to the hem (each with its height, half its width and depth), and how firmly each is held; `kit.cloth_shares` in the recipe hangs the points on them. `src/render/gown.ts` moves them: late, over the knees, down on the ground. Never on a leg: a knee comes through. `open`: from which ring the front parts. A skirt that is closed all round has no `open` |
+| a coat or skirt to the ground | `cloth` in `bodyJoints.ts`: rings of points from the hips to the hem (each with its height, half its width and depth), and how firmly each is held; `kit.cloth_shares` in the recipe hangs the points on them. `src/render/gown.ts` moves them: late, over the knees, down on the ground. Never on a leg: a knee comes through. `open`: from which ring the front parts. A skirt that is closed all round has no `open`. Whoever sits or leans against something says so in their act each frame (`against(f, place, way out)`, `gown.ts`): the cloth stops there and lies along its foot |
 | a hat, a veil, a muffler that moves | `joints` in `bodyJoints.ts` (`veil: { on: 'head', at: [...] }`), the points put on it in the recipe's `laid` (`shares.put('veil', ...)`), and the act turns it: `f.skin.bones[f.skin.names.indexOf('veil')]` |
 | two files for one body | `takes` returns two `Take`s, cut with `only` and set with `moved`; each is wrapped by itself and keeps its own picture, so one may stand in the other's collar. `bodies/clapham_lee.py` is the proof |
-| a head or a hand cut away | `take.only(mask)`; what is cut is closed by itself, dark and sunk in (`closed(ink=...)` for another place on the picture) |
-| one who ends at the hips | cut the legs with `only`, `closed`; the test asks no soles of them. The act sets the height in the water |
+| a head or a hand cut away | `take.only(mask)`; what is cut is closed by itself, dark and sunk in (`closed(ink=...)` for another place on the picture). They are laid out by the take as it was before the cut (`Take.whole`). Tried on T'la-yub's download: her collar stands empty |
+| one who ends at the hips | `take.only(take.mid[:, 1] > 0.4 * kit.TALL)`; what is cut is closed, the test asks no soles of them, and the act sets the height in the water. Tried on Pth'thya-l'yi's download |
 | hollow sleeves, open hems, thin brims | `SHELL = 'own'`: the generator's surface itself. `'closed'` would fill the sleeve |
 | nobody's hands seen | `HANDS = None` |
 | another body from some moment on | make it under its own id, and name it in `data/placePeople/<who>.ts`: `later: [[<standing>, '<id>']]`. It changes when they go over to that standing, so do it while they are out of sight or under a scene |
@@ -43,7 +43,9 @@ npx vitest run tests/placeBodies.test.ts tests/figureModels.test.ts
 - A closed wrap of 6 mm fills whatever is hollow and joins what nearly touches: fingers of an open hand, a sleeve against the hip. Hence the T pose and the fists.
 - `body.py` prints the open edges of each level. A closed body has none. With `'own'` there are a few at the hems: look at them with `beside.py --close`.
 - The lining of a coat that hangs on cloth swings out under the hem and shows as a tongue between the feet: lift it and weigh it to the hips (`bodies/ed.py`).
-- Smoothing the cloth too much shortens it and the hem lifts off the ground. Too little and a stoop makes shards. Look at a crouch from the front, the side and quarter-back.
+- A long coat is hung before it is swung (`ringCloth.ts`: `hangColumn` lays each column of points clear of the legs, `stepRing` lets it get there late). Cloth that finds its way out of the legs
+  by pushes alone folds through itself in a crouch and throws shards. Look at a crouch from the front, the side and quarter-back.
+- An arm that reaches farther than it is long snaps as it comes back: `soft: 0.05` in the act's `armTo` eases the last of its stretch.
 - The light table counts a wide coat as body: "a hand in the body" of thirty centimetres is a sleeve before the cloth. Look, then judge.
 - The fists are baked. A hand can be opened to a loose cup (`hand.curl` about -1.8), not laid flat.
 - Pictures of the running game are read late: the first one after a load may lack the person. Take a second.
@@ -52,5 +54,6 @@ npx vitest run tests/placeBodies.test.ts tests/figureModels.test.ts
 ## Whoever speaks
 
 `src/render/speakingNow.ts` moves everybody with a recording: head, chest and, where one is free, a hand, by how loud the voice is. Nothing is to be done for a new person who has no
-act of their own. With an act of their own (`src/render/personActs/`) the head and chest are moved over it and the hands are left to the act. How much of it is theirs, and who has none
+act of their own. With an act of their own (`src/render/personActs/`) the head and chest are moved over it and the hands are left to the act. Which hand is free in each of the common acts,
+and which goes out though it holds something: `FREE`, `HOLDS` and `PEN` in `speakingNow.ts`; a new common act gets its line there. How much of it is theirs, and who has none
 of it: `SPEAKING.of` and `SPEAKING.never` in `src/data/fxTuning.ts`.

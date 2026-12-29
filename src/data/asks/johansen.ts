@@ -39,7 +39,7 @@ export const JOHANSEN: Asks = {
 
   questions: [
     {
-      id: 'paper', again: true,
+      id: 'paper', again: true, upto: 4, // (whom he keeps off with steam up he gives nothing to carry)
       asks: [
         "[pause] I wrote it all down, what I told you. It's here, under my coat. There's only the one. [evenly] A stranger has asked for the loan of it. Very civil. He says you go his way, and would you bring it?",
         "[wearily] Then he could read it, and I needn't be asked.",

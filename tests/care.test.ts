@@ -28,7 +28,7 @@ import { riseAt } from '../src/systems/death';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import type { CareChange } from '../src/systems/gameEvents';
 import { toggleMount } from '../src/systems/mounts';
-import { npcEntity } from '../src/systems/npcs';
+import { npcEntity, talk } from '../src/systems/npcs';
 import { parseSave, snapshot } from '../src/systems/save';
 import { standing } from '../src/systems/placeFolk';
 import { toward, walker, wayBetween } from './careBots';
@@ -124,7 +124,7 @@ describe('it begins with an answer, and with nothing else', () => {
     const was = trace(g, 'surveyor');
     expect(was).toContain('false]');
     const at = spotAt(SURVEYOR.halts[0].at)!;
-    for (let i = 0; i < 120 * 60; i++) {
+    for (let i = 0; i < (process.env.CARE_LONG ? 600 : 120) * 60; i++) { // (CARE_LONG=1: the ten minutes of the page)
       const f = emptyInput();
       const p = me(g).pos;
       const s = i / 60;
@@ -144,6 +144,8 @@ describe('it begins with an answer, and with nothing else', () => {
 
   it('the held answer takes him into it, there and then, and his quest with him; and nobody can be asked for twice', () => {
     const g = atWell();
+    talk(g, 'surveyor'); // (whom one has not spoken with asks for nothing)
+    g.player.listening = null;
     const said = changes(g);
     const q = openQuestion(g, 'surveyor')!;
     const row = openAsks(g, 'surveyor').rows.find((r) => r.kind === 'reply')!;
@@ -204,8 +206,8 @@ describe('beside him', () => {
       if (along > 0.4 && across / along < 0.12) middle++;
     }
     expect(isKept(g, 'casey')).toBe(true);
-    expect(top).toBeLessThan(CARE_WALK.hurry + 0.15); // nobody of sixty is made to sprint
-    expect(far).toBeLessThan(6);
+    expect(top).toBeLessThan(CARE_WALK.catches + 0.15); // nobody of sixty is made to sprint
+    expect(far).toBeLessThan(9); // (they sat down for a moment on the shore, and he went straight on)
     expect(middle / Math.max(1, seen)).toBeLessThan(0.15);
   }, 120000);
 
@@ -223,6 +225,27 @@ describe('beside him', () => {
     expect(pressBeside(g)).toBe('come');
     expect(care.doing).toBe('follows');
     expect(said).toEqual(['waits', 'comes']);
+  }, 60000);
+
+  it('their trouble may take them off, at its own pace; and in their minute they stay where it has come to that', () => {
+    const { g, care } = onWharf();
+    wait(g, 2);
+    const to = spotAt({ sign: 'innsmouth_reef', off: [70, 122] })!;
+    care.drawn = { ...to, pace: 1.1 };
+    let top = 0;
+    for (let i = 0; i < 60 * 14; i++) {
+      stepGame(g, emptyInput());
+      top = Math.max(top, distXZ(them(g).pos, them(g).prev) * 60);
+    }
+    expect(distXZ(them(g).pos, to)).toBeLessThan(0.3);
+    expect(top).toBeLessThan(1.3);
+    delete care.drawn;
+    care.minute = 40;
+    wait(g, 3);
+    expect(distXZ(them(g).pos, to)).toBeLessThan(0.3);
+    care.minute = null;
+    wait(g, 6);
+    expect(gap(g)).toBeLessThan(3.5); // mended: they come after him
   }, 60000);
 
   it('he can walk through them in the end, and they are never pressed off their feet', () => {
@@ -246,6 +269,58 @@ describe('beside him', () => {
     for (let i = 0; i < 300; i++) stepGame(g, { ...emptyInput(), lookX: Math.sin(i / 20) * 0.05 });
     expect(distXZ(them(g).pos, at)).toBeLessThan(0.05);
     expect(Math.abs(wrapAngle(them(g).yaw - yaw))).toBeLessThan(0.05);
+  }, 60000);
+});
+
+describe('where they cannot get on', () => {
+  it('they are set down on his path behind him, and only when nobody can see it; as long as it can be seen they go on trying', () => {
+    const { g, care } = onWharf();
+    const far = spotAt({ sign: 'innsmouth_reef', off: [68, 122] })!;
+    const start = { ...me(g).pos };
+    const w = walker(g, wayBetween(g, start, far)!, 'stares');
+    while (!w.there()) stepGame(g, w.step());
+    const long = distXZ(start, me(g).pos);
+    const out = { x: (me(g).pos.x - start.x) / long, z: (me(g).pos.z - start.z) / long }; // (the way he has come, on past him)
+    const sea = { x: me(g).pos.x - out.x * 3 + out.z * 9, z: me(g).pos.z - out.z * 3 - out.x * 9, yaw: 0 }; // (beside the boards, in the water, where no feet go)
+    setCare(g, care.e, sea);
+    const looks = (at: { x: number; z: number }): InputFrame => ({ ...emptyInput(), lookX: Math.max(-0.05, Math.min(0.05, -wrapAngle(yawOf(at.x - g.camera.pos.x, at.z - g.camera.pos.z) - g.camera.yaw))) });
+    expect(clearWay(g, sea, me(g).pos)).toBe(false);
+    for (let i = 0; i < 360; i++) stepGame(g, looks(sea));
+    expect(distXZ(them(g).pos, sea)).toBeLessThan(1.5); // he looks at them the whole time
+    const away = { x: me(g).pos.x + out.x * 60, z: me(g).pos.z + out.z * 60 };
+    let n = 0;
+    for (; n < 600 && gap(g) > 6; n++) stepGame(g, looks(away));
+    expect(gap(g)).toBeLessThan(6);
+    expect(clearWay(g, them(g).pos, me(g).pos)).toBe(true);
+  }, 60000);
+});
+
+describe('one who stays', () => {
+  it('goes to where he said he would be by himself, out of sight; there is no word for him on the way, and only one there wakes him', () => {
+    const g = createWorldGame();
+    const zadok = careOf('zadok')!;
+    const home = { ...g.ecs.c.transform.get(npcEntity(g, 'zadok')!)!.pos };
+    teleport(g, { x: home.x + 2, z: home.z, yaw: -Math.PI / 2 });
+    quiet(g);
+    expect(beginCare(g, 'zadok')).toBe(true);
+    wait(g, 2);
+    expect(distXZ(them(g).pos, home)).toBeLessThan(0.5); // he is looked at
+    expect(careAction(g)).toBeNull();
+    const pier = spotAt(zadok.halts[0].at)!;
+    expect(careLead(g)).toMatchObject({ x: pier.x, z: pier.z });
+    teleport(g, { x: home.x - 150, z: home.z, yaw: 0 });
+    wait(g, 1);
+    expect(distXZ(them(g).pos, pier)).toBeLessThan(0.1);
+    expect(g.care!.asleep).toBe(true);
+    teleport(g, { ...spotAt(zadok.halts[0].rise)!, yaw: Math.PI / 2 });
+    wait(g, 3);
+    expect(g.care!.asleep).toBe(true);
+    pressBeside(g);
+    expect(g.care!.asleep).toBe(false);
+    expect(g.care!.doing).toBe('sits');
+    wait(g, 5);
+    expect(distXZ(them(g).pos, pier)).toBeLessThan(0.3);
+    expect(isLost(g, 'zadok')).toBe(false);
   }, 60000);
 });
 
@@ -448,6 +523,43 @@ describe('over', () => {
   });
 });
 
+describe("the land's own posts along the way", () => {
+  it('stay empty while it is open, are emptied unseen where somebody stood there already, and fill again afterwards, unseen as well', () => {
+    const g = createWorldGame();
+    const at = { ...spotAt(MADE_UP.halts[1]!.at)!, yaw: 0 };
+    teleport(g, at);
+    for (let i = 0; i < 40; i++) stepGame(g, emptyInput());
+    const near = [...g.overworld!.alive].filter(([, e]) => !g.ecs.c.fight.has(e)).sort(([, a], [, b]) => distXZ(g.ecs.c.transform.get(a)!.pos, at) - distXZ(g.ecs.c.transform.get(b)!.pos, at));
+    const [post, other] = [near[0]![0], near[1]![0]];
+    const run = (n: number): void => {
+      for (let i = 0; i < n; i++) {
+        for (const br of g.ecs.c.brain.values()) Object.assign(br, { state: 'idle', target: null, aware: 0 }); // (nobody has seen him: a fight that is on is fought out)
+        stepGame(g, emptyInput());
+      }
+    };
+    (MADE_UP as { hush?: readonly string[] }).hush = [post];
+    try {
+      expect(beginCare(g, 'casey')).toBe(true);
+      const far = { ...at, x: at.x - 100 };
+      teleport(g, far);
+      run(120);
+      expect(g.overworld!.alive.has(post)).toBe(false);
+      teleport(g, at);
+      run(120);
+      expect(g.overworld!.alive.has(post)).toBe(false);
+      expect(g.overworld!.alive.has(other)).toBe(true);
+      endCare(g, 'kept');
+      teleport(g, far);
+      run(240);
+      teleport(g, at);
+      run(240);
+      expect(g.overworld!.alive.has(post) || g.overworld!.killed.has(post)).toBe(true);
+    } finally {
+      delete (MADE_UP as { hush?: readonly string[] }).hush;
+    }
+  }, 60000);
+});
+
 describe('two at one screen', () => {
   it('either may give the word, the nearer of the two counts, and it is awake as long as the first lives', () => {
     const { g, care } = onWharf();
@@ -456,6 +568,12 @@ describe('two at one screen', () => {
     const mate = g.ecs.c.transform.get(g.coop!.seat.id)!;
     expect(careAwake(g)).toBe(true);
     mate.pos = { ...them(g).pos, x: them(g).pos.x - 1.2 };
+    mate.yaw = Math.PI / 2;
+    g.coop!.input = press('interact');
+    me(g).yaw = -Math.PI / 2; // (and the first looks the other way)
+    stepGame(g, emptyInput());
+    g.coop!.input = emptyInput();
+    expect(care.doing).toBe('waits');
     me(g).pos = { ...me(g).pos, x: them(g).pos.x - 24 };
     expect(careFar(g)).toBeLessThan(2);
     expect(careAwake(g)).toBe(true);

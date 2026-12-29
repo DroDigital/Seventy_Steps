@@ -2,8 +2,9 @@
  * The deeds of the Tall Man's path (2026-12-28; docs/OUTSIDENESS.md 3.2): each was chosen, with the tongue or the hand, and never happens by
  * accident, by a kill or by a death. One kind stands apart by the author's word (2026-12-29: "you have to make sure the NPC doesn't die,
  * otherwise it contributes to your corruption"): whoever took somebody into his care, by a held answer, and lost them while he was there
- * (docs/IN_YOUR_CARE.md). They are the `lost_` of data/careFolk/, and nobody else's death is ever one. `line` is what stands in the book of it afterwards, in the investigator's own hand: one short sentence,
- * no excuse. Most are an answer in a talk (data/asks/), some are something done for the tall man (systems/tallMan.ts, bargains.ts).
+ * (docs/IN_YOUR_CARE.md). They are the `lost_` of the seven (data/careFolk/), and nobody else's death is ever one.
+ *
+ * `line` is what stands in the book of it afterwards, in the investigator's own hand: one short sentence, no excuse. Most are an answer in a talk (data/asks/), some are something done for the tall man (systems/tallMan.ts, bargains.ts).
  * What can only be done with somebody who waits at a place stands in that person's own file (data/placePeople/) and is gathered here.
  *
  * What there is to do now is worked out in systems/offers.ts, and what it all weighs in systems/outsideness.ts. The demo's build keeps those of

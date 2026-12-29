@@ -10,8 +10,8 @@ import { ROADS } from '../roads';
 import { seen } from '../speech';
 import type { Asks } from './types';
 
-/** What stands over the list. */
-export const KEY = { id: 'silver_key', name: 'The Silver Key' } as const;
+/** What stands over the list. (The demo has no Court, and so not the name either.) */
+export const KEY = { id: __DEMO__ ? '' : 'silver_key', name: __DEMO__ ? '' : 'The Silver Key' } as const;
 
 export const SILVER_KEY: Asks = {
   inquiries: [],

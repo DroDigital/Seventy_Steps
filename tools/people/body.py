@@ -82,7 +82,7 @@ def fetched(keys, raw):
 
 
 def as_the_fifteen(rig, takes, said):
-    fit = Fit(rig.bound, takes[0].P / kit.TALL, grip=said.get('grip', 0.069))
+    fit = Fit(rig.bound, takes[0].whole / kit.TALL, grip=said.get('grip', 0.069))
     return lambda P, which: fit.place(P / kit.TALL)
 
 

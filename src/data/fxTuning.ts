@@ -517,9 +517,9 @@ export const SPEAKING = {
   unheard: 2.6, // and look up so long for a line that has no voice
   up: 0.9, // how far they turn from a book or a pen to whom they speak with
   turns: 0.55, // and how long it takes
-  chest: { breath: 0.022, beat: 0.016, turn: 0.045 },
-  head: { nod: 0.05, tilt: 0.045, shake: 0.055, late: 0.07, pitch: 0.04, yaw: 0.075, roll: 0.045, eases: 0.5 }, // (three degrees)
-  hand: { open: -1.8, often: 0.6, late: 0.15, beat: 0.27, point: 0.13, palm: 0.95, eases: 0.55 },
+  chest: { breath: 0.03, beat: 0.03, turn: 0.085 },
+  head: { nod: 0.065, tilt: 0.055, shake: 0.065, late: 0.07, pitch: 0.045, yaw: 0.1, roll: 0.055, eases: 0.5 }, // (three degrees)
+  hand: { open: -1.8, often: 0.6, late: 0.15, beat: 0.27, point: 0.16, points: [0.42, 0.5], aside: 0.4, palm: 0.95, eases: 0.55 }, // (`points`: how far a hand that holds something goes out from the breast with it, at the shoulder and the elbow; `aside`: how much more to one side in one phrase than in another)
 } as const;
 
 /** What a merchant shows of the wares they still have to sell (render/personLife.ts; round 83): the rare ones, in their coat, while any is left. */

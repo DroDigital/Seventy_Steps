@@ -154,7 +154,7 @@ export interface GameEvents {
   LashRefused: { why: 'mount' | 'breath' | 'none' }; // ...or cannot
   Laid: { thing: string; spot: string; at: V3 }; // a thing carried for somebody set down (quests' goal `lay`)
   Visited: { quest: string; spot: string; seen?: string }; // a spot a quest sends one to, stood at
-  SaidAloud: { deed: string; words: string; at: V3 }; // said where somebody stood, for there is nobody to say it to (sayAloud.ts): the line of the book, in English
+  SaidAloud: { deed: string; words: string; then?: string; at: V3 }; // said where somebody stood, for there is nobody to say it to (sayAloud.ts), and what is seen after it: in English
   TalkRefused: { npc: string; why: 'hunted' }; // somebody at a place does not speak while one is hunted
   Read: { name: string }; // a tome or a note picked up (documents.ts has its text)
   Care: { id: CareId; change: CareChange; at: V3; halt?: string }; // somebody in the investigator's care (care.ts): taken into it, at a halt, told to wait or to come, left behind and coming on, calling one back, asleep and awake again, with him after a fall, and the three ways it ends

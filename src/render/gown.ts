@@ -8,16 +8,17 @@
 import * as THREE from 'three';
 import { BODY_JOINTS, type Ring } from '../data/bodyJoints';
 import type { Figure } from './figures';
-import { createRing, dropRing, LIMB, stepRing, type RingCloth, type RingFrame } from './ringCloth';
+import { createRing, dropRing, evenOut, hangColumn, LIMB, stepRing, type RingCloth, type RingFrame } from './ringCloth';
 
 const V = (): THREE.Vector3 => new THREE.Vector3();
 
 /** How much of the way down a column a point hangs of itself, and does not lean as the hips do. */
 const FALLS = 1.6;
-/** How much of what is too long lies outward on the ground; the rest is heaped where it is. */
-const HEAPS = 0.55;
 /** The legs as the cloth meets them, trousers and all: how thick at the hip, the knee and the ankle. */
 const LEGS = { hip: 0.115, knee: 0.115, ankle: 0.085, foot: 0.07 } as const;
+
+/** Metres below its wearer's feet the ground is felt at the most: a hem does not go down over the edge of a step like a tongue. */
+const EDGE = -0.03;
 
 interface Gown {
   ring: Ring;
@@ -29,6 +30,7 @@ interface Gown {
   frame: RingFrame;
   now: Float32Array; // in the world
   live: boolean;
+  wall: THREE.Plane | null; // what they sit or stand against, in the figure's frame
 }
 const gowns = new WeakMap<Figure, Gown>();
 
@@ -64,8 +66,8 @@ export function ownJoints(f: Figure, body: string): Record<string, THREE.Object3
     });
   }
   const gown: Gown = {
-    ring: own.cloth, rest, bones, restFrames: [], measures: new Float32Array(2 * bones.length), now: rest.slice(), live: false,
-    cloth: createRing(rest, columns, rows.length, own.cloth, 4),
+    ring: own.cloth, rest, bones, restFrames: [], measures: new Float32Array(2 * bones.length), now: rest.slice(), live: false, wall: null,
+    cloth: createRing(rest, columns, rows.length, own.cloth),
     frame: { cut: rest.slice(), limbs: new Float32Array(4 * LIMB), floor: () => 0, wind: [0, 0], time: 0 },
   };
   for (let c = 0; c < columns; c++)
@@ -152,7 +154,9 @@ export function wearGown(f: Figure): void {
   };
 }
 
-const [at, to, along, axis, hipsDown] = [V(), V(), V(), V(), V()];
+const [at, to] = [V(), V()];
+let way = new Float32Array(0);
+const wall = new THREE.Plane(); // what is at the back of whoever is seen to now, in the world
 const [upright, turned, swing] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
 const euler = new THREE.Euler();
 const origin = new WeakMap<Gown, THREE.Vector3>();
@@ -166,70 +170,54 @@ function measure(f: Figure, g: Gown): void {
   f.body.getWorldQuaternion(turned);
   euler.setFromQuaternion(turned, 'YXZ');
   upright.setFromEuler(euler.set(0, euler.y, 0, 'YXZ'));
-  for (let i = 0; i < cut.length; i += 3) {
-    const k = (i / 3) % rows;
-    if (!k) {
-      at.fromArray(g.rest, i).applyMatrix4(f.body.matrixWorld).toArray(cut, i);
-      continue;
-    }
-    // from the point above it, the way it was cut, and that upright; what would go into the ground lies out along it
-    swing.copy(turned).slerp(upright, Math.min(1, (FALLS * k) / (rows - 1)));
-    to.fromArray(g.rest, i).sub(r.fromArray(g.rest, i - 3)).multiply(size);
-    const long = to.length();
-    to.applyQuaternion(swing);
-    at.fromArray(cut, i - 3).add(to);
-    const ground = floor(at.x, at.z) + 0.01;
-    if (at.y < ground) {
-      const column = (i / 3 - k) / rows;
-      const fall = Math.max(-long, Math.min(long, ground - cut[i - 2]));
-      r.set(g.cloth.home[2 * column], 0, g.cloth.home[2 * column + 1]).applyQuaternion(upright);
-      at.fromArray(cut, i - 3).addScaledVector(r, HEAPS * Math.sqrt(long * long - fall * fall));
-      at.y = cut[i - 2] + fall;
-    }
-    at.toArray(cut, i);
-  }
-  const body = f.body.matrixWorld.elements;
-  hipsDown.set(-body[4], -body[5], -body[6]).normalize();
+  if (way.length !== 3 * (rows - 1)) way = new Float32Array(3 * (rows - 1));
   let l = 0;
   const limb = (from: THREE.Object3D, a: number, end: THREE.Object3D, b: number): void => {
     at.setFromMatrixPosition(from.matrixWorld).toArray(limbs, l);
     to.setFromMatrixPosition(end.matrixWorld).toArray(limbs, l + 4);
     limbs[l + 3] = a * size.x;
     limbs[l + 7] = b * size.x;
-    swing.setFromUnitVectors(hipsDown, along.subVectors(to, at).normalize());
-    axis.set(body[0], body[1], body[2]).normalize().applyQuaternion(swing).toArray(limbs, l + 8);
-    axis.set(body[8], body[9], body[10]).normalize().applyQuaternion(swing).toArray(limbs, l + 11);
     l += LIMB;
   };
   for (const [leg, knee, foot] of [[f.legR, f.kneeR, f.footR], [f.legL, f.kneeL, f.footL]]) {
     limb(leg, LEGS.hip, knee, LEGS.knee);
     limb(knee, LEGS.knee, foot, LEGS.ankle);
   }
+  s.set(1, 0, 0).applyQuaternion(upright);
+  const sideOf = s.x * wall.normal.z - s.z * wall.normal.x > 0 ? 1 : -1; // (which way along the wall their left is)
+  for (let c = 0; c < g.ring.columns; c++) {
+    const first = c * rows;
+    at.fromArray(g.rest, 3 * first).applyMatrix4(f.body.matrixWorld).toArray(cut, 3 * first);
+    for (let k = 1; k < rows; k++) {
+      // each length the way it was cut, and that upright: only near the belt does it lean with the hips
+      const i = 3 * (first + k);
+      swing.copy(turned).slerp(upright, Math.min(1, (FALLS * k) / (rows - 1)));
+      to.fromArray(g.rest, i).sub(r.fromArray(g.rest, i - 3)).multiply(size).applyQuaternion(swing).toArray(way, 3 * k - 3);
+    }
+    r.set(g.cloth.home[2 * c], 0, g.cloth.home[2 * c + 1]).applyQuaternion(upright);
+    const into = g.wall ? r.dot(wall.normal) : 0;
+    if (into < 0) { // what faces the wall has no room behind it: its spare length lies along the wall's foot, to its own side of the middle
+      r.addScaledVector(wall.normal, -into);
+      s.set(wall.normal.z, 0, -wall.normal.x).multiplyScalar(c < g.ring.columns / 2 ? sideOf : -sideOf);
+      r.addScaledVector(s, 0.4).normalize();
+    }
+    hangColumn(cut, first, way, r.x, r.z, limbs, floor);
+  }
+  at.setFromMatrixPosition(f.body.matrixWorld);
+  evenOut(cut, g.ring.columns, rows, g.cloth.open, at.x, at.z);
 }
 
-let even = new Float32Array(0);
-/** Where the cloth is crumpled its points lie in a heap, one bone against the other: what is drawn of a heap is its shape, evened out over its neighbours. */
-function settle(g: Gown, floor: RingFrame['floor']): void {
-  const { columns, rows, down, across } = g.cloth;
-  const p = g.now;
-  if (even.length !== p.length) even = new Float32Array(p.length);
-  const far = (a: number, b: number): number => Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]);
-  for (let round = 0; round < 3; round++) {
-    even.set(p);
-    for (let c = 0; c < columns; c++)
-      for (let k = 1; k < rows; k++) {
-        const i = c * rows + k;
-        const [left, right] = [((c + 1) % columns) * rows + k, ((c + columns - 1) % columns) * rows + k];
-        const open = k >= g.cloth.open;
-        const sides = [open && c === columns - 1 ? -1 : left, open && c === 0 ? -1 : right].filter((n) => n >= 0);
-        const pressed = 1 - Math.min(far(3 * i, 3 * i - 3) / down[i - 1], k + 1 < rows ? far(3 * i, 3 * i + 3) / down[i] : 1, far(3 * i, 3 * left) / across[i] + (open && c === columns - 1 ? 1 : 0));
-        const share = Math.min(0.75, Math.max(0, pressed - 0.3) * 4);
-        if (share <= 0) continue;
-        const about = k + 1 < rows ? [i - 1, i + 1, ...sides] : [...sides, i]; // (the hem stays where it lies)
-        for (let x = 0; x < 3; x++) even[3 * i + x] += share * (about.reduce((sum, n) => sum + p[3 * n + x], 0) / about.length - p[3 * i + x]);
-        even[3 * i + 1] = Math.max(even[3 * i + 1], floor(even[3 * i], even[3 * i + 2]) + 0.01);
-      }
-    p.set(even);
+/** Something upright at somebody's back, that their coat does not go through: a place on its face and the way out of it, in the figure's own frame. None: nothing any more. An act says so each frame. */
+export function against(f: Figure, at?: THREE.Vector3, out?: THREE.Vector3): void {
+  const g = gowns.get(f);
+  if (g) g.wall = at && out ? new THREE.Plane().setFromNormalAndCoplanarPoint(out.clone().normalize(), at) : null;
+}
+
+/** Brings every point of the cloth out of what is at its wearer's back. */
+function clear(points: Float32Array): void {
+  for (let i = 0; i < points.length; i += 3) {
+    const deep = 0.012 - wall.distanceToPoint(at.fromArray(points, i));
+    if (deep > 0) at.addScaledVector(wall.normal, deep).toArray(points, i);
   }
 }
 
@@ -242,17 +230,19 @@ export function stirGown(f: Figure, time: number, dt: number, ground?: (x: numbe
   const [sin, cos] = [Math.sin(root.rotation.y), Math.cos(root.rotation.y)];
   frame.floor = (wx, wz) => {
     const [dx, dz] = [wx - root.position.x, wz - root.position.z];
-    return root.position.y + (ground?.(dx * cos - dz * sin, dx * sin + dz * cos) ?? 0);
+    return root.position.y + Math.max(EDGE, ground?.(dx * cos - dz * sin, dx * sin + dz * cos) ?? 0);
   };
   frame.wind = wind;
   frame.time = time;
+  if (g.wall) wall.copy(g.wall).applyMatrix4(root.matrixWorld);
   measure(f, g);
+  if (g.wall) clear(frame.cut);
   const was = origin.get(g);
   const jumped = !g.live || !was || was.distanceToSquared(root.position) > 1 || dt > 0.25;
   origin.set(g, (was ?? V()).copy(root.position));
   if (jumped) dropRing(cloth, frame);
   else if (dt > 0) stepRing(cloth, frame, dt);
+  if (g.wall) clear(cloth.p);
   g.now.set(cloth.p);
-  settle(g, frame.floor);
   g.live = true;
 }

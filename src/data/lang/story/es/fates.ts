@@ -24,11 +24,11 @@ export const ES_FATES: StoryTable = {
     "Dr. Morgan had traps set all over the library, and never caught a rat. He did not ask about your wrist again.": "El Dr. Morgan mandó poner trampas por toda la biblioteca, y nunca cazó una rata. No volvió a preguntarte por la muñeca.",
   },
   zadok: {
-    "Zadok Allen was found on the Innsmouth breakwater a week later, quite dead, with his bottle still stoppered.": "Zadok Allen apareció una semana después en el rompeolas de Innsmouth, bien muerto, con la botella aún tapada.",
+    "Zadok Allen still sits up on the Innsmouth breakwater, with his eyes open. He says that he will sleep when there is somebody to watch.": "Zadok Allen sigue en vela en el rompeolas de Innsmouth, con los ojos abiertos. Dice que dormirá cuando haya alguien que vigile.",
     "Nobody in Innsmouth would say where Zadok Allen had gone.": "Nadie en Innsmouth quiso decir adónde había ido Zadok Allen.",
     "Zadok Allen was ninety-seven that spring, and spent the evening of it beside the stove at the fire station. He would not sit with his back to the window.": "Zadok Allen cumplió noventa y siete años aquella primavera, y pasó la noche junto a la estufa del cuartel de bomberos. No quiso sentarse de espaldas a la ventana.",
     "Zadok Allen was never found. In Innsmouth they said that he had always been a great one for wandering off.": "A Zadok Allen no lo encontraron nunca. En Innsmouth decían que siempre había sido muy dado a irse por ahí.",
-    "Zadok Allen was never found. His name has been cut into the last plank of the North Wharf, and it is not in an Innsmouth hand.": "A Zadok Allen no lo encontraron nunca. Su nombre está grabado en la última tabla del Muelle Norte, y no es letra de Innsmouth.",
+    "Zadok Allen was never found. His name has been cut into the last plank of the North Wharf, and his age under it.": "A Zadok Allen no lo encontraron nunca. Su nombre está grabado en la última tabla del Muelle Norte, y debajo, su edad.",
     "In Innsmouth they spoke of you very kindly for years. Nobody there could remember a Zadok Allen.": "En Innsmouth hablaron de ti con mucho cariño durante años. Nadie allí recordaba a ningún Zadok Allen.",
   },
   wilmarth: {

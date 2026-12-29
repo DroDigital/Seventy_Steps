@@ -85,7 +85,7 @@ export interface Care {
     leaves: string;
     seen: string;
     at?: CareSpot; // where that thing lies; and where it is said aloud, if nobody had sent one, or whoever did is gone too (systems/sayAloud.ts). Without it: where they stood
-    back?: { true: CareTold; kind: CareTold; late?: CareTold }; // to the sender, with the thing in hand: how it was, which strikes the line through; or a kinder thing that is not so, which strikes nothing; and how it was after all, once the kinder thing was said (without it: as at first). They are laid into the sender's list by data/asks/careBack.ts
+    back?: { true: CareTold; kind?: CareTold; late?: CareTold }; // to the sender, with the thing in hand: how it was, which strikes the line through; or a kinder thing that is not so, which strikes nothing; and how it was after all, once the kinder thing was said (without it: as at first). They are laid into the sender's list by data/asks/careBack.ts. Where nobody had sent one there is the true one alone: it is said aloud where they stood, by one press, with the first line of its `then` for what is seen after it (systems/sayAloud.ts)
   }; // the deed (data/deeds.ts), the thing of theirs that can be taken up there (data/errands.ts), and what is seen and heard as it ends (a key of `reads`)
   gave?: {
     deed: string;

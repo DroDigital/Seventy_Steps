@@ -5,7 +5,8 @@
  * found in a land one can go to; and for a loss, or a giving up, wherever nobody had sent one, or whoever had is gone, or has no ear for it.
  *
  * It is one press at the spot, and an act of the body like any other of the hand's (laying.ts): he goes down on one knee where they stood, and
- * says the line that stands in the book, and no more. Beside it, at the same places, is what one of the lost has left behind, to be taken up and brought to
+ * says the line that stands in the book, and no more; to one of the lost, the words that are written for them (data/careFolk/ `back.true`: nobody is there
+ * for whom a kinder one would be kind). Beside it, at the same places, is what one of the lost has left behind, to be taken up and brought to
  * whoever had sent one (data/asks/careBack.ts). Pure: no Three.js.
  */
 
@@ -18,6 +19,7 @@ import { ERRANDS } from '../data/errands';
 import { npcDef } from '../data/npcs';
 import { placePerson } from '../data/placePeople';
 import { shutIn } from '../data/shutIns';
+import { unmarked } from '../data/speech';
 import { personSpots } from '../world/personAt';
 import { isAway, isLost } from './careKept';
 import { spotAt } from './careWalk';
@@ -100,11 +102,19 @@ export function leftNow(g: Game): Left[] {
   });
 }
 
+/** What he says there: to one of the lost whom nobody had sent him after, the true words that are written for them, and what is seen after it; of everything else the line that stands in the book, and no more. */
+function aloudWords(g: Game, deed: string): { words: string; then?: string } {
+  const of = careOfDeed(deed);
+  const care = of && careOf(of.id);
+  const back = care && !care.sender ? (of.how === 'gave' ? care.gave?.back : care.lost.back?.true) : undefined;
+  return back ? { words: back.say, ...(back.then[0] && { then: unmarked(back.then[0]) }) } : { words: lineOf(g, deed) };
+}
+
 /** Says it. */
 export function sayAloud(g: Game, x: Aloud): boolean {
-  const words = lineOf(g, x.deed);
+  const said = aloudWords(g, x.deed);
   if (!turn(g, x.deed)) return false;
-  g.events.emit('SaidAloud', { deed: x.deed, words, at: { x: x.at.x, y: g.world.ground(x.at.x, x.at.z), z: x.at.z } });
+  g.events.emit('SaidAloud', { deed: x.deed, ...said, at: { x: x.at.x, y: g.world.ground(x.at.x, x.at.z), z: x.at.z } });
   return true;
 }
 

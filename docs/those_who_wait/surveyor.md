@@ -27,7 +27,7 @@ The body is made: `surveyor_c` (`agents/cast/pics/surveyor_c.png` in the caster'
 
 **One would draw:** a hat, a striped scarf, a long brown coat, and three thin legs beside him that are not his.
 
-**The instrument** (`theodolite`): brass, worn bright at the two screws, on a tripod of yellowed ash with iron points. Its eyepiece stands at 1.5 m, so that he has to stoop to it a little. It has a small level on top, whose bubble is always in the middle. It never falls over, and nobody ever takes it away.
+**The instrument** (`theodolite`): brass, worn bright at the two screws, on a tripod of yellowed ash with iron points. Its eyepiece stands at 1.5 m, so that he has to stoop to it a little. It has a small level on top, whose bubble is always in the middle. It never falls over. If he is lost it stands there for good. If he was brought through, the company has sent for it by the next time one comes, and there are three small holes in the dust.
 
 **The field-book:** narrow, black oilcloth, an elastic band round it, thick with use. He holds it in the left hand. It is thicker each time one comes back.
 
@@ -69,9 +69,9 @@ He heeds nobody who only comes near. **Spoken with,** he finishes his line, look
 
 Educated, Bostonian, quick, exact and friendly, in whole sentences. He explains things because they interest him. He calls people nothing, begs one's pardon for nothing, and hears about half of what is said to him. Numbers are the nearest he comes to feeling: he will say *a hundred and sixty and THREE* as another man would say that he had seen a ghost.
 
-Three traps. He is no comic professor. He is never eerie: the lines that ought to raise one's hair (*It's quite gone off. I thought that it was the lens*) are the ones he says most cheerfully. And on the curb he says two sentences and no more, both of them ordinary.
+Three traps. He is no comic professor. He is never eerie: the lines that ought to raise one's hair (*It's quite gone off. I thought it was the lens*) are the ones he says most cheerfully. And on the curb he says two sentences and no more, both of them ordinary.
 
-**His voice.** A light, clear tenor to baritone, thirty-five, near, out of doors, with warm breath in it. It is quickest over the figures. The nearer he is to the well, the slower and the more content: not lower, not fainter, only in less of a hurry. *I say!* is called across a field to a friend. At the lamp, *I was going to stop there*, he hears for the first time what he is saying, and that is the only place where he is quiet.
+**His voice.** A light, clear tenor to baritone, thirty-five, near, out of doors, with warm breath in it. It is quickest over the figures. The nearer he is to the well, the slower and the more content: not lower, not fainter, only in less of a hurry. *I say!* is called across a field to a friend. At the lamp, *I was going to stay there*, he hears for the first time what he is saying, and that is the only place where he is quiet.
 
 ## 5. What there is to do, and to decide
 
@@ -83,7 +83,7 @@ Three traps. He is no comic professor. He is never eerie: the lines that ought t
 |---|---|
 | **brought through** | he is behind Ammi's door, and measures the kitchen. *I give him a cup of water,* Ammi says. *He looked at it some, and set it down* |
 | **lost** | grey dust on the curb, and the muffler. The lamp on the slope is out until one knocks. The instrument stands there for good |
-| **the muffler, to Ammi** | *He was in my charge, and I did not bring him back.* Or: *It was very quick. He never knew.* Only the first strikes the line through |
+| **the muffler, to Ammi** | *He was in my charge, and I did not bring him back.* Or: *He went home. He left you this.* Only the first strikes the line through, and Ammi, who can see the instrument from his step, has not believed the other |
 | **in another journey** | on the first page of his book there is one line in the investigator's own hand |
 
 ## 6. What we filled in

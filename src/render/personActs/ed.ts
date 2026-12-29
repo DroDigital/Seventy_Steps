@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
 import { cylinder, part, shade, type Figure } from '../figures';
+import { against } from '../gown';
 import { box, tint } from '../meshKit';
 import { BASE, type Rgb } from '../palette';
 import type { Moment, PersonAct, Struck } from './index';
@@ -30,7 +31,7 @@ const WAY = { left: -Math.cos(LEAF.open), out: Math.sin(LEAF.open) } as const; /
 const FACE = { left: Math.sin(LEAF.open), out: Math.cos(LEAF.open) } as const; // out of its face
 const KNOCK = { along: 0.545, up: 1.13 } as const; // where on the leaf the cuff meets it, with whatever is in it
 
-const PENCIL = { long: 0.56, thick: 0.01, held: 0.08, writes: 0.32 } as const; // metres; how far from its end it is held out, and from its point it writes. It comes out of the dark of the sleeve, and by nothing that holds it
+const PENCIL = { long: 0.56, thick: 0.01, held: 0.08, writes: 0.27 } as const; // metres; how far from its end it is held out, and from its point it writes. It comes out of the dark of the sleeve, and by nothing that holds it
 const SHEET = { w: 0.34, h: 0.44, over: 0.09 } as const; // and how far below its top edge it is run through
 
 /** A line of its writing: how long it takes, and what share of that the words do before the hand goes back. */
@@ -207,16 +208,18 @@ export function ed(f: Figure): PersonAct {
 
   /** Seated on the step, its back against the door: what was in the coat has gone, or sleeps. Only the breeze is in it (personLife.ts), and in the sheet. */
   function sit(m: Moment): void {
+    against(f, leafAt(m, 0.4, 0), m.at(1 + FACE.out, FACE.left, 0).sub(m.at(1, 0, 0)));
     const breeze = wander(m.time * 0.8, 3);
-    f.body.position.set(0, 0.17 / f.root.scale.y, -0.22);
+    const back = -0.2 / f.root.scale.z; // (it stands clear of the door, as far as a body in the world must; what sits is behind that, its back to the wood)
+    f.body.position.set(0, 0.17 / f.root.scale.y, back - 0.22);
     f.body.rotation.set(-0.12, 0, 0.05, 'YXZ');
     f.torso.rotation.set(0.42, 0.06, 0.07, 'YXZ');
-    f.head.rotation.set(0.62, 0.16, 0.2, 'YXZ');
-    legTo(f, 'R', V(-0.19, 0, 0.44), 0.1, -0.12);
-    legTo(f, 'L', V(0.17, 0, 0.5), 0.62, -0.2);
+    f.head.rotation.set(0.3, 0.16, 0.24, 'YXZ'); // (as far down as hides what is not there, and no farther: from above, a hat hung lower is a ring)
+    legTo(f, 'R', V(-0.19, 0, back + 0.44), 0.1, -0.12);
+    legTo(f, 'L', V(0.17, 0, back + 0.5), 0.62, -0.2);
     f.skirt.forEach((panel, i) => panel.rotation.set(-0.95, 0, (i ? 1 : -1) * 0.22, 'YXZ'));
-    armTo(f, 'L', { at: V(0.23, 0.2, 0.3), fingers: V(0.05, -0.5, 1), palm: V(0, -1, 0) });
-    armTo(f, 'R', { at: V(-0.3, 0.13, 0.33), fingers: V(-0.2, -0.45, 1), palm: V(0.4, -1, 0) });
+    armTo(f, 'L', { at: V(0.23, 0.2, back + 0.3), fingers: V(0.05, -0.5, 1), palm: V(0, -1, 0) });
+    armTo(f, 'R', { at: V(-0.3, 0.13, back + 0.33), fingers: V(-0.2, -0.45, 1), palm: V(0.4, -1, 0) });
     const hand = knucklesOf(f, 'R');
     const way = V(-0.5, 0.1, 0.86).normalize();
     pencil.position.copy(hand).addScaledVector(way, -0.12);
@@ -245,7 +248,7 @@ export function ed(f: Figure): PersonAct {
     const later = atMoment(r, t - 0.21);
     // A new sheet, while it is spoken with: down, a few words, and up again.
     const line = m.lines > 0 && out > 0.05 ? m.since : 99;
-    const again = hold(line, 0, 2.15, 0.5, 0.65) * out;
+    const again = hold(line, 0, 2.15, 0.5, 0.95) * out;
     const desk = Math.max(now.desk * at, again);
     const taken = Math.max(now.taken * at, hold(line, 0.32, 1.72, 0.2, 0.25) * out);
     const low = now.low * at;
@@ -313,7 +316,7 @@ export function ed(f: Figure): PersonAct {
     const page = chestAt(0.03, 0.2, 0.44).lerp(chestAt(0.04, 0.3, 0.36), low); // the sheet's middle; pressed to the coat while it stoops
     const look = V(0, 0.8, -0.6).lerp(chestWay(0, 0.15, -1), low).normalize(); // the way the sheet looks as it is written on: up, to the hat; its face to the coat while it stoops, and the palm behind it
     const top = V(0.12, 0, 1).addScaledVector(look, -V(0.12, 0, 1).dot(look)).normalize();
-    const knuckles = leafAt(m, KNOCK.along, KNOCK.up).addScaledVector(face, 0.056 + 0.25 * now.away).add(V(0, 0.09 * now.away, 0));
+    const knuckles = leafAt(m, KNOCK.along, KNOCK.up).addScaledVector(face, 0.052 + 0.25 * now.away).add(V(0, 0.09 * now.away, 0));
     const flat = leafAt(m, KNOCK.along - 0.06, KNOCK.up - 0.03).addScaledVector(face, 0.07);
     const pull = Math.max(now.pull * at, 0.75 * out * (1 - again) * (1 - 0.45 * Math.max(0, sinksLater))); // (and while it is looked at, it keeps the coat shut)
     const holds = page.clone().addScaledVector(top, -0.07).addScaledVector(look, -0.15).add(V(0.2, 0, 0)); // (the whole sleeve lies under it, and does not come up through it)
@@ -326,7 +329,7 @@ export function ed(f: Figure): PersonAct {
       .lerp(face.clone().negate().add(V(-0.6, 0, 0)), wood)
       .lerp(chestWay(0, 0.1, -1), pull)
       .lerp(look, desk);
-    armTo(f, 'L', { at: left, fingers, palm, elbow: V(0.75, -1, -0.3).lerp(V(0.55, -1, 0.05), wood) }, dt);
+    armTo(f, 'L', { at: left, fingers, palm, elbow: V(0.75, -1, -0.3).lerp(V(0.55, -1, 0.05), wood), soft: 0.05 }, dt);
 
     // The hand that writes. The pencil stands up from it with the sheet on its end; is held out; is at the sheet; or is not there.
     const waits: Hold = { hand: V(-0.34 + 0.012 * w(19, 0.6), 1.27 - drop + 0.014 * w(20, 0.9) - 0.03 * later.away * wood, 0.26), up: 1.2 + 0.03 * w(21, 0.7), left: 0.25 + 0.05 * w(22, 0.5), grip: PENCIL.held };
@@ -346,7 +349,7 @@ export function ed(f: Figure): PersonAct {
       .addScaledVector(side, mix(-0.09, 0.09, along < LINE.done ? along / LINE.done : 1 - ease(back)))
       .addScaledVector(top, 0.09 - 0.03 * mix(row % 5, (row + 1) % 5, ease(back)) + 0.007 * Math.sin(time * 23) * strokes)
       .addScaledVector(look, 0.004 + 0.03 * Math.sin(Math.PI * back) * strokes + 0.05 * (1 - strokes));
-    const slant = { up: -0.8, left: 0.8 };
+    const slant = { up: -0.5, left: 0.75 }; // (low and across: the hand well before the shoulder, not folded up against it)
     const grip = PENCIL.long - PENCIL.writes;
     const writes: Hold = { hand: nib.addScaledVector(toward(slant.up, slant.left), -PENCIL.writes), ...slant, grip };
     let has = between(held, writes, desk);
@@ -371,6 +374,7 @@ export function ed(f: Figure): PersonAct {
       fingers: pointing.clone().multiplyScalar(1 - open).addScaledVector(V(0.35, 0.35, 0.8), sees).addScaledVector(V(0.15, -0.75, 0.6), feels), // (the pencil comes straight out of the sleeve's end, which goes wherever it points)
       palm: V(1, 0.3, 0).multiplyScalar(1 - open).addScaledVector(V(0.1, 0.75, -0.65), sees).addScaledVector(V(0, -0.6, -0.8), feels),
       elbow: V(-0.75, -1, -0.35),
+      soft: 0.05,
     }, dt);
 
     // The pencil and the sheet, in what truly holds them.

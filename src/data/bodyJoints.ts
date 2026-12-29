@@ -12,7 +12,6 @@ export interface Ring {
   columns: number; // points in a ring, the first a half step to the left of the middle of the front
   rows: readonly (readonly [y: number, side: number, front: number, at: number])[]; // each ring's height, half its width, half its depth, and how far ahead of the hips its middle is
   open?: number; // the front is open from this ring down...
-  parts?: number; // ...and its edges may stand so far apart at the hem, metres
   /** How firmly each ring is drawn to where the cut would have it (1/s²), and how soon it stops swinging (1/s): wool is slow and heavy, muslin quick. */
   drawn: readonly number[];
   settles: readonly number[];
@@ -28,7 +27,7 @@ export const BODY_JOINTS: Readonly<Record<string, OwnBody>> = {
     cloth: {
       columns: 12,
       rows: [[0.93, 0.34, 0.285, 0.02], [0.76, 0.395, 0.3, 0.02], [0.57, 0.47, 0.315, 0.015], [0.37, 0.545, 0.33, 0.005], [0.17, 0.56, 0.34, 0]],
-      open: 2, parts: 0.14,
+      open: 2,
       drawn: [0, 95, 48, 30, 22],
       settles: [0, 9, 5, 3.8, 3.2],
     },

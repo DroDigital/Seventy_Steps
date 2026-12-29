@@ -56,6 +56,7 @@ export interface PlayerInput {
   draw?: number; // 0 to 1: how far the sword-cane's blade is out of its sheath
   kneel?: number; // 0 to 1: kneeling before an Elder Sign
   footing?: Footing; // where his boots stand in the world (none: where the clip has them)
+  turning?: { at: number; sure: number }; // the silver key turned before the Guide (turningHand.ts)
   offered?: { out: number; closed: number }; // his free hand held out for what is given him, and closed on it: 0 to 1
 }
 
@@ -137,6 +138,18 @@ function offered(k: number, out: BodyPose): void {
   mixArms(out, OVER, smoothstep(k, 0, 0.35), 1);
 }
 
+/** The nine turnings of the silver key (`turnings`): his left arm the clip's, his ribs and his head turned by as much as the clip turns them from where it begins, whatever he stands with in the other. */
+function turned(at: number, sure: number, out: BodyPose): void {
+  const c = playerClip('turnings');
+  if (!c || sure <= 0) return;
+  bodyOf(sampleClip(c, 0, pose), REST, false);
+  bodyOf(sampleClip(c, at, pose), OVER, false);
+  const k = smoothstep(sure, 0, 1);
+  for (const part of ['torso', 'chest', 'head'] as const) out[part].premultiply(TURN.copy(REST[part]).invert().premultiply(OVER[part]).slerp(NONE, 1 - k));
+  mixArms(out, OVER, k, 1);
+}
+const NONE = new THREE.Quaternion();
+
 /** Resting at an Elder Sign: down on his right knee before the stone, his head bowed, what he carries laid by (`<weapon>.kneel`, its first frame his stand and its last his rest). */
 function kneeling(p: PlayerInput, k: number, out: BodyPose): void {
   const c = playerClip(`${p.weapon}.kneel`);
@@ -176,6 +189,7 @@ export function playerStride(f: Figure, p: PlayerInput): boolean {
   else if (!p.guard) sheathe(p, BODY);
   putAway(f, p, BODY);
   if (p.offered) offered(p.offered.out, BODY);
+  else if (p.turning) turned(p.turning.at, p.turning.sure, BODY);
   lay(BODY, p, blendAt(p.speed).stride * (1 - (p.kneel ?? 0)));
   setBody(f, BODY);
   const drawn = isDrawn(p) && !p.guard; // (he blocks with the cane whole)

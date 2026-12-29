@@ -243,7 +243,7 @@ export class Measures {
       s.b = Math.max(s.b, Math.hypot(ball.x - s.ball.x, ball.z - s.ball.z));
       this.slide.see(Math.min(s.h, s.b) * 100, t, side === 'R' ? 'right' : 'left');
     }
-    const low = f.body.position.y < f.hip * 0.7;
+    const low = f.body.position.y < f.hip * 0.77; // (on a chair, on a step, on their knees)
     if (low) this.seated++;
     else this.float.see(Math.min(soles[0]!.up, soles[1]!.up) * 100, t);
     if (low) return;

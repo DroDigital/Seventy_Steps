@@ -11,7 +11,7 @@ import { BOSS_SAY } from '../speechBosses';
 import type { Asks } from './types';
 
 /** Whose words these are. */
-export const ID = 'umr_at_tawil';
+export const ID = __DEMO__ ? '' : 'umr_at_tawil';
 
 /** What he has heard, by how many of the eight it was: each a recording of its own. */
 export const HEARD: readonly string[] = __DEMO__ ? [] : ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'].map((n) => `[calmly] I have heard ${n}.`);
@@ -27,7 +27,7 @@ export const READY: readonly string[] = ['[calmly] The Key is not with you. The 
 /** All that he may answer to the turnings (data/speechLines.ts gathers them; the talk is given what fits: systems/guide.ts `showTurnings`). */
 export const TO_THE_TURNINGS: readonly string[] = __DEMO__ ? [] : [...HEARD, COME_AGAIN, ...NOT_THE_NINTH, SIGNED_HAND, ...READY];
 
-export const UMR_AT_TAWIL: Asks = {
+export const UMR_AT_TAWIL: Asks = __DEMO__ ? { inquiries: [], questions: [] } : {
   inquiries: [],
   questions: [
     { // (his welcome ends in it: data/strangers.ts)

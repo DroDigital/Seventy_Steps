@@ -434,6 +434,7 @@ export interface CareState {
   wanter?: Entity; // the one foe that wants them...
   turned: number; // ...and for how many seconds more it is turned on him instead
   said: Set<string>; // what has been said on this stretch, and is not said twice
+  drawn?: { x: number; z: number; yaw: number; pace: number }; // where their trouble takes them, against his will and theirs, and how fast (m/s): they walk there instead of after him until it is mended
   passing?: true; // the investigator goes through them: they stood in his way and could not get out of it
 }
 

@@ -120,6 +120,7 @@ export function startAutosave(g: Game, store: SaveStore): void {
     g.events.on('ArchOpened', night);
   }
   g.events.on('Answered', ({ kind }) => kind === 'reply' && soon());
+  g.events.on('Care', ({ change }) => ['begun', 'halt', 'kept', 'lost', 'gave'].includes(change) && soon()); // somebody in one's care (systems/care.ts): a halt, and how it ended, in the moment it happens
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save());
   setInterval(save, WORLD.saveSeconds * 1000);

@@ -12,8 +12,8 @@ import type { QuestDef } from './quests';
 export const ONE_MORE_READING: QuestDef = {
   title: 'One More Reading',
   stages: [
-    { goal: { kind: 'talk', npc: 'surveyor' }, note: 'There is somebody down by the well on the blasted heath, with a brass instrument on three legs. Ammi Pierce says that he is a civil man, and has just the one more figure to take. Ammi called to him, and did not go down.' },
-    { goal: { kind: 'care', who: 'surveyor' }, note: "The surveyor came to see how Ammi Pierce was, and stopped by the well for one figure. He ought to be up at Ammi's lamp. Not straight back, past the curb of the well: round behind the walls, and up through the dead orchard." },
+    { goal: { kind: 'talk', npc: 'surveyor' }, waits: true, note: 'There is somebody down by the well on the blasted heath, with a brass instrument on three legs. Ammi Pierce says that he is a civil man, and has just the one more figure to take. Ammi called to him, and did not go down.' },
+    { goal: { kind: 'care', who: 'surveyor' }, note: "The surveyor came to see how Ammi Pierce was, and stopped by the well for one figure. He ought to be up at Ammi's lamp. Not straight back, past the curb of the well: round behind the walls, and up through the dead orchard. If he stops, and the grey comes up his coat, I must take his arm again, or he will die there." },
   ],
   done: "The surveyor came up to the lamp on his own feet. Ammi Pierce's door opened a hand's breadth, and shut behind him.",
   lostDone: 'I was to bring the surveyor up to the lamp. I came up alone.',
@@ -27,7 +27,7 @@ export const CARE_QUESTS: Readonly<Record<string, QuestDef>> = {
     title: 'Till the Tide Turns',
     after: 'zadok',
     stages: [
-      { goal: { kind: 'care', who: 'zadok' }, note: 'Zadok Allen has not shut his eyes since they saw him talking to me. I said that I would watch until the tide turns. He has gone down to the end of the North Wharf, on the harbour. They can come by the planks there, or up out of the water.' },
+      { goal: { kind: 'care', who: 'zadok' }, note: 'Zadok Allen has not shut his eyes since they saw him talking to me. They come for a man when he is asleep. I said that I would watch until the tide turns. He has gone down to the end of the North Wharf, on the harbour. They can come by the planks there, or up out of the water. If they get him to the edge, I must take hold of him.' },
     ],
     done: 'The tide turned, and Zadok Allen was still there. He says that he never snored.',
     lostDone: 'I was to watch by Zadok Allen until the tide turned. When it turned there was only his bottle.',

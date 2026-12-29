@@ -49,12 +49,12 @@ export const FATES: Readonly<Record<string, Fate>> = {
   },
   zadok: {
     quest: 'zadok',
-    done: 'Zadok Allen was found on the Innsmouth breakwater a week later, quite dead, with his bottle still stoppered.',
+    done: 'Zadok Allen still sits up on the Innsmouth breakwater, with his eyes open. He says that he will sleep when there is somebody to watch.',
     undone: 'Nobody in Innsmouth would say where Zadok Allen had gone.',
     care: { // (the tale: "The government men never found poor Zadok")
       kept: 'Zadok Allen was ninety-seven that spring, and spent the evening of it beside the stove at the fire station. He would not sit with his back to the window.',
       lost: 'Zadok Allen was never found. In Innsmouth they said that he had always been a great one for wandering off.',
-      told: 'Zadok Allen was never found. His name has been cut into the last plank of the North Wharf, and it is not in an Innsmouth hand.',
+      told: 'Zadok Allen was never found. His name has been cut into the last plank of the North Wharf, and his age under it.',
       gave: 'In Innsmouth they spoke of you very kindly for years. Nobody there could remember a Zadok Allen.',
     },
   },

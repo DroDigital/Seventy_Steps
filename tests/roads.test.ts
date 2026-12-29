@@ -242,8 +242,6 @@ describe('a voice', () => {
 
 /** What nobody can put right yet, because those who take it back are not built or not written: this list may only grow shorter. */
 const NO_WAY_BACK: readonly string[] = [
-  // whose words are not written yet, or have no row for it
-  'cold_doctor', 'amulet_kept', 'kept_leaf', 'candle_kept', 'himself_again',
   // with those who wait at the places
   'her_mail', 'red_for_ward', 'salt_wine', 'chant_learned', 'plates_given', 'on_his_step',
   // the tall man's errand with the instrument: there is no window-sill in Pickman Street yet, and nothing on it (docs/OUTSIDENESS.md 3.3)
@@ -481,12 +479,21 @@ describe('what is said of it as it goes on', () => {
     expect(carterSays(g, 'seal')).toEqual([CARTER_SAYS.voices, CARTER_SAYS.after]);
     expect(carterSays(g, 'silver_key')[0]).toBe(CARTER_SAYS.turnings);
     tell(g, ...others);
-    expect(carterSays(g, 'silver_key')[0]).toBe(CARTER_SAYS.ninth);
-    expect(carterSays(g, 'herald')[0]).toBe(CARTER_SAYS.third);
+    expect(carterSays(g, 'silver_key'), 'it is his own to give').toEqual([CARTER_SAYS.ninth]);
+    expect(carterSays(g, 'herald'), 'he urges nobody to pay').toEqual([CARTER_SAYS.third]);
     helped(g, 7);
     expect(carterSays(g, 'seal')).toEqual([CARTER_SAYS.whole]);
     tell(g, CLAIM, stepTaken(1));
     expect(carterSays(g, 'seal')[0]).toBe(CARTER_SAYS.hand);
+  });
+
+  it('Carter sends nobody down the tall man\'s road who has not taken it, though it is the nearest', () => {
+    const g = createWorldGame();
+    tell(g, CLAIM, HE_SPOKE, stepTaken(1), stepTaken(2), stepTaken(3));
+    expect(nearestRoad(g)).toBe('herald');
+    expect(carterSays(g)).toEqual([CARTER_SAYS.hand, CARTER_SAYS.after]); // (of either of the other two the hand comes first)
+    takeRoad(g, 'herald');
+    expect(carterSays(g)).toEqual([CARTER_SAYS.third]);
   });
 });
 
@@ -538,7 +545,9 @@ describe('each road can be walked, doing only what is named', () => {
       named.push(`${w!.how}:${w!.id}`);
       const far = errandsTo(g, id);
       doIt(g, w!, id);
-      expect(errandsTo(g, id), `${w!.how} ${w!.id} was of use`).toBeLessThan(far);
+      const now = errandsTo(g, id);
+      if (w!.how === 'undo') expect(now, 'a step undone').toBeLessThanOrEqual(far); // (somebody may have had a question for him only as long as it stood: Dr. Morgan has)
+      else expect(now, `${w!.how} ${w!.id} was of use`).toBeLessThan(far);
     }
     return named;
   }

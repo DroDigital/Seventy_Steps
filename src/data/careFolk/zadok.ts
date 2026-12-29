@@ -39,17 +39,15 @@ export const ZADOK_CARE: Care = {
     leaves: 'zadok_bottle',
     seen: 'lost',
     at: wharf(21.5, 1.2),
-    back: { // nobody sent one: it is said where the bottle stands, and nobody answers
-      true: { say: 'I said that they would not come, Zadok. They came.', then: [seen('The water goes in under the planks, and draws out again.')] },
-      kind: { say: 'You never woke, Zadok. You never knew of it.', then: [seen('It is a brown bottle, full to the stopper.')] },
-      late: { say: 'That was not so, Zadok. You were awake.', then: [seen('The water goes in under the planks, and draws out again.')] },
+    back: { // nobody sent one: it is said aloud where the bottle stands. There is nobody there to be kind to, so it has no kinder way
+      true: { say: 'I told you to sleep, Zadok. I said I would watch. They took you.', then: [seen('The water goes in under the planks, and draws out again.')] },
     },
   },
   gave: {
     deed: 'rest_zadok',
     seen: 'gave',
     lets: TOWN,
-    back: { say: 'They asked me for you, Zadok, and I let them.', then: [seen('The water goes in under the planks, and draws out again.')] }, // (said there too, and there is no kinder way to say it)
+    back: { say: 'They asked me for you, Zadok. I said yes.', then: [seen('The water goes in under the planks, and draws out again.')] }, // (said there too)
   },
   stages: { 3: 'one_oath', 4: 'two_oaths', 5: 'three_oaths' },
   again: 'two_bottles',
@@ -77,7 +75,7 @@ export const ZADOK_CARE: Care = {
     // a shot, or steel beside his ear
     woken: ["[startled] What's that? Who's there?", "[crossly] Can't a man SLEEP?"],
     // to whoever goes off; to whoever comes back, and to whoever fell
-    calls: ["[calling] Ye said ye'd SET!"],
+    calls: ["[calling] Hey! Where ye goin' to?"],
     wakes: ["[sourly] I been settin' here with my eyes open, same as any night."],
     fell: ["[hushed] I thought they'd got ye. [pause] I ain't slept a wink."],
     brings: ["[gruffly] That's yourn. I ain't touched it."], // (after `fell`, where he has the Echoes that were dropped)
@@ -98,12 +96,12 @@ export const ZADOK_CARE: Care = {
             id: 'jury',
             asks: [
               "[politely] Good evening. It's about old Mr. Allen. We don't want any unpleasantness.",
-              "[regretfully] He swore twice. We've sat on it tonight, and nobody liked to. [hopefully] You were there when he told. You could say that he was only drunk.",
+              "[regretfully] He swore twice, and then he told. We've sat on it tonight, and nobody liked to. [hopefully] You were there. You could say that he was only drunk.",
               "[gently] Or we'd take him home. He won't be back, you understand. [kindly] You needn't see it. It's a fine night, for the water.",
             ],
             replies: [
-              { id: 'drunk', say: 'He was only drunk.', then: ["[sadly] We thought that you'd say so."] },
-              { id: 'asleep', say: 'He is asleep. Go home.', then: ['[politely] As you like.', seen('He puts his hat on.')] },
+              { id: 'drunk', say: 'He was only drunk.', then: ["[sadly] We thought you'd say so. [pause] We'll have to come for him, all the same."] },
+              { id: 'asleep', say: 'He is asleep. Go home.', then: ["[politely] As you like. [pause] There'll be some of us along.", seen('He puts his hat on.')] },
               { id: 'the_water', say: 'Take him home, then. I will look at the water.', yields: 'zadok', deed: 'rest_zadok', then: ["[relieved] That's good of you. [pause] Mind the edge, there. It's wet."] },
             ],
           },
@@ -139,7 +137,7 @@ export const ZADOK_CARE: Care = {
     hold: 'Hold on to him',
     two_bottles: 'There are two bottles by the bollard. One of them has been in the water.', // in another journey, as he lies down
     lamp: 'The harbour lamp goes out.',
-    quiet: 'Nobody else is coming along the planks. He is snoring.',
+    quiet: 'There is nobody on the planks. He is snoring.',
     turns: 'The tide turns. Under the planks it sounds like one long breath.',
     lost: 'There is hardly a splash. They stand a little, with their hats on, and then they go back along the planks, one behind the other. Nobody is snoring.',
     gave: 'It is a fine night, and the sea is quite smooth. Behind me a good many people are walking on the planks, and taking care about it. When I turn round there is nobody.',

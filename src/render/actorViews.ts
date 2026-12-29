@@ -33,7 +33,7 @@ import { PEOPLE_VIEW } from '../data/peopleTuning';
 import { actFor } from '../systems/actFor';
 import { pipeBeat } from './npcActs';
 import type { Smoker } from './pipeSmoke';
-import { actOf, waryOf } from '../systems/npcLife';
+import { actOf, foeBy, waryOf } from '../systems/npcLife';
 import { stoodAt } from '../systems/placeFolk';
 import { stockLeft } from '../systems/trade';
 import { sinkOf } from './snowPrints';
@@ -59,6 +59,7 @@ import { hangGun, hangWeapon } from './weaponStow';
 import { landing, newLanding, stillToGo, type Landing } from './blowLands';
 import { pose } from './poses';
 import { graspOf, reachOf, setFinaleHand } from './finalePose';
+import { turningOf } from './turningHand';
 import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
@@ -81,7 +82,7 @@ interface View {
   blend: PoseBlend; // eases one pose into the next when the move or guard changes
   kneel: number; // 0–1, easing toward kneeling while the investigator rests (round 15)
   act: ActKind | null; // what a person was last doing, and how far into it they are (round 39)
-  actK: number;
+  actK: number; // (below 0: just made, and not yet asked)
   life: Life; // what a person has that moves of itself: the head, the cloth, the eyes (personLife.ts; round 83)
   bearing: Bearing; // the investigator's: at his ease or on guard, the sword-cane drawn or not (playerBearing.ts)
   lead: boolean; // which boot a walk next begins with (2026-11-28: the stride waits at a first step while the figure stands; stridePhase.ts)
@@ -241,7 +242,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
         if (at && me) layErrand(figure, at.pos, at.yaw, me.pos, g.world.ground);
       }
       // One who is on the knee as they are first drawn is down already (2026-12-25: a new game's investigator is set kneeling before he has a figure, and got down on it as the picture opened).
-      views.set(id, { figure, ...(who && { body: bodyOf(who, n) }), stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast, who, own, lines: 0, lineAt: -Infinity });
+      views.set(id, { figure, ...(who && { body: bodyOf(who, n) }), stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: -1, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast, who, own, lines: 0, lineAt: -Infinity });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id) && !(v.who && id !== nearest && metresTo(id) > PEOPLE_VIEW.gone)) continue;
@@ -264,10 +265,12 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     const spot = stoodAt(g, v.who!);
     const at = pointOfPlace(g, f.root, spot?.poi);
     const me = g.ecs.c.transform.get(g.player.id)?.pos;
+    const foe = foeBy(g, id);
     v.own!.pose({
       time: time + id * 1.7, dt, k: v.actK, n: spot?.n ?? 0, home,
       spoken: g.player.listening === id, lines: v.lines, since: time - v.lineAt,
       me: me ? at.world(me.x, me.y + PEOPLE_VIEW.face, me.z) : null,
+      foe: foe ? at.world(foe.x, g.world.ground(foe.x, foe.z) + 0.5, foe.z) : null,
       at: at.place, ground: groundAbout(g, f.root),
     });
     if (v.own!.struck) struck.push(...v.own!.struck);
@@ -333,7 +336,8 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (person) { // sitting down to it, standing up from it, as they take it up and put it down (round 39)
       const doing = actOf(g, id);
       if (doing) v.act = doing;
-      v.actK += ((doing || (v.own && !waryOf(g, id)) ? 1 : 0) - v.actK) * Math.min(1, dt * 2.2);
+      const at = doing || (v.own && !waryOf(g, id)) ? 1 : 0;
+      v.actK = v.actK < 0 ? at : v.actK + (at - v.actK) * Math.min(1, dt * 2.2); // (whoever comes into view is at it already: nobody gets up out of nothing to begin)
       if (!doing && v.actK < 0.004) [v.actK, v.act] = [0, null];
       if (v.act && v.actK > 0) act = { kind: v.act, k: v.actK };
     }
@@ -371,7 +375,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (v.stoneAt !== null) {
       pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), snow: v.sunk, kneel: set, weapon: pilot?.weapon });
       cower(f, set);
-    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
+    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, turning: id === g.player.id ? turningOf() ?? undefined : undefined, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
     if (v.own && v.actK > 0) atTheirOwn(id, v, post?.yaw ?? tr.yaw, dt, time);
     if (id === g.player.id) setFinaleHand(f.handL);
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
@@ -431,7 +435,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       standing.me = me?.pos ?? null;
       standing.sheltered = sheltered;
       standing.ground = groundAbout(g, f.root);
-      standing.dozing = !post && !v.act && !!g.overworld && hourOf(phaseOf(simTime())) === 'waning'; // (the last hour is dozing on their feet: systems/npcLife.ts)
+      standing.dozing = !post && !v.act && g.care?.e !== id && !!g.overworld && hourOf(phaseOf(simTime())) === 'waning'; // (the last hour is dozing on their feet: systems/npcLife.ts)
       livePerson(f, v.life, standing);
       speaking.move(f, id, v.who!, v.own ? null : v.act, !!v.own && v.actK > 0.05, time, dt);
     }

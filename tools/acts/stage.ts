@@ -25,7 +25,7 @@ import type { Game } from '../../src/systems/components';
 import { createGame } from '../../src/systems/game';
 import { npcLife } from '../../src/systems/npcLife';
 import { createOverworld } from '../../src/systems/overworld';
-import { folkSystem, standing } from '../../src/systems/placeFolk';
+import { folkSystem, standing, stoodAt } from '../../src/systems/placeFolk';
 import type { Block, Patch, Places, Stand } from './places';
 
 const DT = 1 / SIM.hz;
@@ -91,6 +91,7 @@ export interface StageOptions {
   lines: number; // seconds from one line of theirs to the next
   from?: readonly [out: number, left: number]; // where that somebody stands, in the place's own frame from where they stand (for the fifteen: before them)
   foe?: number; // the second a foe is upon somebody close by, for four seconds
+  then?: readonly [seconds: number, standing: number]; // at that second they are in another of their standings at the same spot: before one's eyes
   told: readonly string[]; // what has happened
   company: boolean;
   off: number; // metres farther than that he stands off while nobody is to speak
@@ -223,6 +224,8 @@ export async function setStage(kept: Places, o: StageOptions): Promise<Stage> {
         c.health.set(foe, { hp: 1, max: 1 } as never);
       }
       if (foe && t >= o.foe! + 4) c.health.set(foe, { hp: 0, max: 1 } as never);
+      const stood = stoodAt(g, o.id);
+      if (stood && o.then && t >= o.then[0]) (stood as { n: number }).n = o.then[1];
       if (who) npcLife(g, DT);
       const pivot = { x: me.pos.x, y: me.pos.y + CAMERA_MODES[rig.mode].pivotHeight, z: me.pos.z };
       const tr = c.transform.get(e)!.pos;

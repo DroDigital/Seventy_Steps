@@ -49,6 +49,9 @@ const LETTERS: Readonly<Record<string, readonly Line[]>> = {
   3: [[[0.02, 0.9], [0.28, 1], [0.44, 0.78], [0.18, 0.54], [0.5, 0.3], [0.28, 0], [0, 0.12]]],
   6: [[[0.44, 1], [0.1, 0.56], [0.04, 0.2], [0.28, 0], [0.5, 0.22], [0.3, 0.48], [0.06, 0.32]]],
   7: [[[0, 1], [0.5, 1], [0.16, 0]]],
+  0: [[[0.3, 1], [0.06, 0.74], [0.04, 0.26], [0.26, 0], [0.48, 0.26], [0.5, 0.74], [0.3, 1]]],
+  "'": [[[0.06, 1.06], [0, 0.78]]],
+  '"': [[[0.06, 1.06], [0, 0.78]], [[0.2, 1.06], [0.14, 0.78]]],
   '.': [[[0, 0], [0.05, 0.06]]],
   ',': [[[0.05, 0.08], [0, -0.14]]],
 };
@@ -140,6 +143,23 @@ const PENCIL: Rgb = [0.3, 0.3, 0.33];
 const KID: Rgb = [0.52, 0.52, 0.55];
 const DELFT: Rgb = [0.16, 0.27, 0.56];
 const GLAZE: Rgb = [0.88, 0.9, 0.9];
+const [CREAM, WOOL_BLUE]: readonly Rgb[] = [[0.86, 0.82, 0.7], [0.2, 0.3, 0.56]];
+const YELLOW: Rgb = [0.88, 0.66, 0.16];
+
+/** A yellow pencil along x, `long` metres from its rubber to its point: six sides of paint, the wood where it was cut, the lead. */
+function pencil(long: number, r = 0.0036): { wood: THREE.BufferGeometry[]; metal: THREE.BufferGeometry[] } {
+  const along = (g: THREE.BufferGeometry, x: number): THREE.BufferGeometry => g.rotateZ(-Math.PI / 2).translate(x, 0, 0);
+  const [from, cut] = [-long / 2 + 0.012, long / 2 - 0.016];
+  return {
+    wood: [
+      along(cyl(r, r, cut - from, YELLOW, 6), (from + cut) / 2),
+      along(cyl(r * 0.42, r * 0.98, 0.0105, [0.78, 0.6, 0.4], 10), cut + 0.00525),
+      along(cyl(0.0001, r * 0.42, 0.0055, [0.16, 0.16, 0.18], 8), cut + 0.01325),
+      along(cyl(r * 0.92, r * 0.92, 0.007, [0.62, 0.34, 0.3], 10), from - 0.0085),
+    ],
+    metal: [along(cyl(r * 1.06, r * 1.06, 0.007, BRASS, 12), from - 0.0025), ...[-0.0045, -0.0005].map((x) => along(cyl(r * 1.14, r * 1.14, 0.0012, scaleRgb(BRASS, 0.8), 12), from + x))],
+  };
+}
 
 export const PLACE_FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>> = {
   /** Father Iwanicki's: a parish shop's cross, cast and not chased, its chain snapped, and what the rat left in the links. */
@@ -404,6 +424,95 @@ export const PLACE_FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>
     return {
       parts: [p('leather', [...body, gap, ...corners]), p('leather', [...straps, ...handle]), p('metal', brass), p('cloth', [...stitched, keyhole])],
       pose: { way: 'stand', spin: 'sway', from: 0.5, pitch: 0.2, fill: 0.92 }, size: 1.15, on: 'ground',
+    };
+  },
+  /** What is left of the surveyor: his sister's knitting, dropped in a loose S, the stripes narrower toward the end where the blue ran short, and one of his pencils caught in it. */
+  surveyors_muffler: (fine) => {
+    const way = new THREE.CatmullRomCurve3([V(-0.125, 0.006, -0.1), V(-0.03, 0.007, -0.093), V(0.085, 0.007, -0.088), V(0.142, 0.011, -0.05), V(0.1, 0.019, -0.012), V(0, 0.021, 0.002), V(-0.1, 0.019, 0.008), V(-0.145, 0.014, 0.046), V(-0.095, 0.008, 0.084), V(0.01, 0.007, 0.088), V(0.13, 0.006, 0.108)], false, 'centripetal');
+    const [steps, round] = fine ? [420, 64] : [170, 28];
+    const long = way.getLength();
+    const ends: number[] = []; // where one colour gives way to the other, metres along it: broad at the one end, and at the other whatever wool there was
+    for (let at = 0, wide = 0.072; at < long; wide = Math.max(0.02, wide * 0.89)) ends.push((at += wide));
+    const geo = new THREE.PlaneGeometry(1, 1, steps, round);
+    const [pos, col] = [geo.getAttribute('position'), new Float32Array((steps + 1) * (round + 1) * 3)];
+    const lay = (u: number, a: number, out: number): THREE.Vector3 => { // a point of its skin: `u` along it, `a` about it
+      const at = way.getPointAt(u);
+      const on = way.getTangentAt(u);
+      const side = V(on.z, 0, -on.x).normalize();
+      const turn = way.getTangentAt(Math.min(1, u + 0.02)).angleTo(way.getTangentAt(Math.max(0, u - 0.02)));
+      const [w, t] = [0.043 - 0.02 * Math.min(1, turn / 0.6) + 0.002 * Math.sin(u * 41), 0.0055 + 0.006 * Math.min(1, turn / 0.6)]; // it bunches where it turns
+      const across = Math.cos(a);
+      const roll = 0.004 * across * across * Math.sin(u * 29 + 1) * Math.sign(across); // its edges curl, as knitting's do
+      return at.addScaledVector(side, across * (w + out)).add(V(0, Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.7 * (t + out) + roll, 0));
+    };
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const blue = ends.filter((e) => e < u * long).length % 2 === 1;
+      for (let j = 0; j <= round; j++) {
+        const a = (j / round) * Math.PI * 2;
+        const rib = Math.cos(Math.cos(a) * 24); // the ribs run its length, and each row of stitches slants from rib to rib
+        const stitch = Math.sin(u * long * 1150 + 1.6 * Math.abs(Math.sin(Math.cos(a) * 12)) * 2);
+        const v = lay(u, a, 0.0011 * rib + (fine ? 0.0004 * stitch : 0));
+        const k = j + (round + 1) * i;
+        pos.setXYZ(k, v.x, v.y, v.z);
+        col.set(scaleRgb(blue ? WOOL_BLUE! : CREAM!, 0.84 + 0.13 * rib + (fine ? 0.08 * stitch : 0)), k * 3);
+      }
+    }
+    // (PlaneGeometry counts its points row by row: `round` of them about it, `steps` along it)
+    const index: number[] = [];
+    for (let i = 0; i < steps; i++) for (let j = 0; j < round; j++) {
+      const [q, r] = [i * (round + 1) + j, (i + 1) * (round + 1) + j];
+      index.push(q, q + 1, r, r, q + 1, r + 1);
+    }
+    geo.setIndex(index);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.computeVertexNormals();
+    const fringe = [0, 1].flatMap((end) => Array.from({ length: 11 }, (_, i) => {
+      const from = lay(end, Math.acos(-0.92 + (i / 10) * 1.84), 0);
+      const on = way.getTangentAt(end).multiplyScalar(end ? 1 : -1);
+      const l = 0.017 + 0.006 * chance(i, 181 + end);
+      const side = (chance(i, 183 + end) - 0.5) * 0.012;
+      return tube([V(from.x - on.x * 0.003, 0.0045, from.z - on.z * 0.003), V(from.x + on.x * l * 0.5, 0.0042, from.z + on.z * l * 0.5 + side * 0.4), V(from.x + on.x * l, 0.0016, from.z + on.z * l + side)], 0.0019, jitter((end ? ends.length % 2 === 0 : false) ? WOOL_BLUE! : CREAM!, i, 0.12), 5, 8, 0.7);
+    }));
+    const lead = pencil(0.128);
+    const caught = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateZ(0.07).rotateY(-0.5).translate(0.012, 0.0275, 0.004);
+    return {
+      parts: [p('cloth', [geo, ...fringe]), p('wood', lead.wood.map(caught)), p('metal', lead.metal.map(caught))],
+      pose: { way: 'stand', spin: 'sway', from: 0.3, pitch: 0.86, fill: 0.96 }, size: 2.4, on: 'ground',
+    };
+  },
+  /** His field-book: narrow, in black oilcloth, fat with what he has written, and open where he left off: the one figure, and the same on the page before. */
+  field_book: () => {
+    const [W, D] = [0.078, 0.158];
+    const rise = (x: number): number => 0.0125 + 0.0105 * Math.sin(Math.min(1, x / 0.024) * 1.45) * (1 - 0.5 * (x / W) ** 1.5);
+    const pages = [1, -1].flatMap((s) => {
+      const block = new THREE.Shape();
+      block.moveTo(0, 0.004);
+      for (let i = 0; i <= 14; i++) block.lineTo((s * i * W) / 14, rise((i * W) / 14));
+      block.lineTo(s * W, 0.004);
+      block.lineTo(0, 0.004);
+      const paper = stain(tint(new THREE.ExtrudeGeometry(block, { depth: D, bevelEnabled: false }).translate(0, 0, -D / 2), [0.86, 0.82, 0.7]), (x, y, z, was) =>
+        mixRgb(was, [0.5, 0.42, 0.32], Math.min(0.7, Math.max(0, Math.max(Math.abs(x) / W, Math.abs(z) / (D / 2)) - 0.82) * 2.4 + (y < rise(Math.abs(x)) - 0.0012 ? 0.26 : 0))));
+      const leaves = [0, 1, 2, 3, 4].map((i) => box(0.0009, 0.0005, D - 0.003, s * (W + 0.0003), 0.0062 + i * 0.0018, 0, [0.44, 0.36, 0.27])); // the leaves' edges, thumbed
+      return [paper, ...leaves];
+    });
+    const on = (s: 1 | -1): Lay => (x, y) => V(s * 0.047 + x, rise(Math.abs(s * 0.047 + x)) + 0.0006, -y);
+    const ruled = ([1, -1] as const).flatMap((s) => [
+      ...Array.from({ length: 13 }, (_, r) => tube([0.008, 0.024, 0.04, 0.056, 0.074].map((x) => V(s * x, rise(x) + 0.0003, -0.066 + r * 0.011)), 0.00026, [0.5, 0.6, 0.68], 3, 10)),
+      tube([V(s * 0.07, rise(0.07) + 0.0004, -D / 2 + 0.003), V(s * 0.07, rise(0.07) + 0.0004, D / 2 - 0.003)], 0.00034, [0.68, 0.3, 0.26], 3, 4),
+    ]);
+    const figures = ([1, -1] as const).flatMap((s) => [
+      ...capitals(`160' 3"`, s > 0 ? -0.002 : 0.001, s > 0 ? 0.006 : 0.0125, 0.0132, 0.09),
+      ...(s > 0 ? [[[-0.022, 0.0012], [-0.008, -0.0002], [0.01, 0.0004], [0.021, -0.0008]]] : [[[-0.018, 0.0078], [0, 0.0068], [0.021, 0.0074]]]) as unknown as Line[],
+    ].map((line) => stroke(line, 0.00065, PENCIL, on(s))));
+    const oilcloth: Rgb = [0.15, 0.15, 0.16];
+    const boards = [1, -1].map((s) => slab(rounded(W + 0.007, D + 0.012, 0.007), 0.0042, 0.0012, oilcloth, 2).rotateX(-Math.PI / 2).translate(s * (W / 2 + 0.0035), 0.0022, 0));
+    const band = tube([V(-W - 0.004, 0.003, -0.034), V(-W - 0.0065, 0.0075, -0.012), V(-W - 0.0125, 0.002, 0.018), V(-W - 0.0105, 0.0016, 0.046), V(-W - 0.004, 0.003, 0.062)], 0.0016, [0.3, 0.12, 0.12], 6, 26); // the elastic that will not go round it any more
+    const lead = pencil(0.112, 0.0033);
+    const laid = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.rotateY(1.53).translate(0.001, 0.0185, 0.018); // in the gutter
+    return {
+      parts: [p('leather', [...boards, box(0.012, 0.005, D + 0.01, 0, 0.0022, 0, scaleRgb(oilcloth, 0.8)), band]), p('cloth', pages), p('cloth', [...ruled, ...figures]), p('wood', lead.wood.map(laid)), p('metal', lead.metal.map(laid))],
+      pose: { way: 'stand', spin: 'sway', from: 0.2, pitch: 0.86, fill: 1.0 }, size: 1.7, on: 'stone',
     };
   },
 };

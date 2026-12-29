@@ -7,10 +7,11 @@ import { FATES, fateOf, FATES_TOLD, fatesOf } from '../src/data/epilogues';
 import { MORE_FATES } from '../src/data/epiloguesMore';
 import { ENDING_IDS } from '../src/data/endings';
 import { NPCS } from '../src/data/npcs';
-import { deedKey, laidKey, lostKey, replyKey, turnedKey } from '../src/data/outsideKeys';
+import { deedKey, laidKey, replyKey, turnedKey } from '../src/data/outsideKeys';
 import { PLACE_PEOPLE } from '../src/data/placePeople';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_INS } from '../src/data/shutIns';
+import { closeCare, openCare } from '../src/systems/careLedger';
 import type { Game } from '../src/systems/components';
 import { toldFates } from '../src/systems/fates';
 import { createWorldGame } from '../src/systems/game';
@@ -119,9 +120,14 @@ describe('whose is told', () => {
 
   it('whoever was lost is told of as lost', () => {
     const g = met('zadok');
-    g.overworld!.told.add(lostKey('zadok'));
-    const [z] = toldFates(g, 'seal');
-    expect([z!.kind, z!.line]).toEqual(['wronged', FATES.zadok!.care!.lost]);
+    expect(openCare(g, 'zadok')).toBe(true);
+    expect(closeCare(g, 'zadok', 'lost', 'tried')).toBe(true);
+    const lost = toldFates(g, 'seal')[0]!;
+    expect([lost.kind, lost.line]).toEqual(['wronged', FATES.zadok!.care!.lost]);
+    for (const d of Object.keys(DEEDS)) if (DEEDS[d]!.about === 'zadok') g.overworld!.told.add(turnedKey(d)); // and it has been told truly since
+    remeasure(g);
+    const told = toldFates(g, 'seal')[0]!;
+    expect([told.kind, told.line]).toEqual(['left', FATES.zadok!.care!.told]);
   });
 
   it('a favour that could end in more than one way is told of as it ended', () => {

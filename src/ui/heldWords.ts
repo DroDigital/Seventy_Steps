@@ -24,18 +24,19 @@ export interface HeldWords {
   clear(): void;
 }
 
+// (every name has its place from the first: what comes moves none of those that are there)
 const EDGE = 0.24; // of a line's time on the screen: it comes, and goes, over so much of it
 
 const CSS = `
-.held-names{position:absolute;z-index:-1;left:50%;top:11%;width:min(780px,88%);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:9px 46px;pointer-events:none;transition:opacity .7s ease-out}
-.held-names b{font:italic 400 ${captionSize(23)}/1.3 ${PERIOD};color:#ece3cf;letter-spacing:.16em;white-space:nowrap;opacity:0;filter:blur(5px);text-shadow:0 0 12px #000,0 0 4px #000,0 1px 3px #000;transition:opacity .5s ease-out,filter .6s ease-out,letter-spacing 1.1s cubic-bezier(.2,.7,.3,1)}
-.held-names b.said{opacity:1;filter:none;letter-spacing:.04em}
+.held-names{position:absolute;z-index:-1;left:50%;top:6%;width:min(780px,90%);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 38px;pointer-events:none;transition:opacity .7s ease-out}
+.held-names b{font:italic 400 ${captionSize(23)}/1.3 ${PERIOD};color:#ece3cf;letter-spacing:.04em;white-space:nowrap;opacity:0;filter:blur(5px);transform:scale(1.07);text-shadow:0 0 12px #000,0 0 4px #000,0 1px 3px #000;transition:opacity .5s ease-out,filter .6s ease-out,transform 1.1s cubic-bezier(.2,.7,.3,1)}
+.held-names b.said{opacity:1;filter:none;transform:none}
 .held-line{position:absolute;left:0;right:0;top:0;font:400 ${captionSize(25)}/1.2 ${DISPLAY};letter-spacing:.13em;color:#f0e7d2;opacity:0;text-shadow:0 0 14px #000,0 0 5px #000,0 1px 3px #000;pointer-events:none}
 [data-menu][data-held]>:is(.talk-name,.talk-title,.talk-line){opacity:0!important}
 [data-menu]>:is(.talk-name,.talk-title,.talk-line){transition:opacity .35s ease-out}
 [data-menu][data-held] .say:not(.runs){opacity:0!important}
 [data-menu] .sayings .say:not(.runs){transition:color .16s ease,--ink .42s cubic-bezier(.3,.1,.3,1),opacity .35s ease-out}
-@media (prefers-reduced-motion:reduce){.held-names b{filter:none!important;letter-spacing:.04em!important}}`;
+@media (prefers-reduced-motion:reduce){.held-names b{filter:none!important;transform:none!important}}`;
 
 /** How plainly a line stands, by how far its own part of the hold has run (0 to 1); the last of them stays. */
 export const plainness = (part: number, last: boolean): number => {
@@ -74,6 +75,7 @@ export function createHeldWords(g: Game): HeldWords {
     for (const n of heldNames(g)) names.append(Object.assign(document.createElement('b'), { textContent: n }));
     panel.parentElement?.append(names);
     line = Object.assign(document.createElement('div'), { className: 'held-line' });
+    line.style.left = `${panel.querySelector<HTMLElement>('.talk-name')?.offsetLeft ?? 0}px`; // (in the column of the words it stands in for)
     held = panel;
     panel.dataset.held = '';
     panel.append(line);

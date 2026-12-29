@@ -254,7 +254,12 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   };
   g.events.on('Laid', (e) => see(laidWords(e.thing, e.spot)));
   g.events.on('Visited', (e) => see(e.seen));
-  g.events.on('SaidAloud', (e) => see(e.words)); // (he has no voice: his words are read)
+  g.events.on('SaidAloud', (e) => { // (he has no voice: his words are read, and then what comes of them)
+    seen.say(tr('hud.quoted', { text: story(e.words) }));
+    if (e.then) seen.say(story(e.then));
+    lowLine(clock.now, performance.now());
+    board.step(clock.now, false);
+  });
 
   /** The low line: what was seen stands there once nothing else is being read, on it or in the middle of the screen; else what somebody mutters, or a place says. */
   function lowLine(now: number, page: number): void {

@@ -7,6 +7,8 @@ export const CARE_WALK = {
   // How fast
   pace: 3.4, // m/s: a brisk walk, up to one who stands and waits...
   hurry: 4.4, // ...and the most they do, beside one who is on his way (he is carried at 4.2): nobody is left behind who does not run, and nobody runs
+  catches: 4.9, // ...and once they have fallen behind by...
+  behind: 5, // ...so many metres (at a halt, at a door), until they have come up with him
   gather: 5, // m/s²: they get up to it and out of it, never at a jerk
   closes: 1.4, // m/s faster for every metre they are behind their place
   turn: 5.5, // radians a second they come round at as they walk: the way bends, and their feet go where they look
@@ -28,6 +30,7 @@ export const CARE_WALK = {
   leap: 8, // metres in one step of the simulation that are no step: a journey, a gate
   ahead: 5, // footsteps they look ahead for one they can go straight to
   straight: 7, // metres within which they come straight to their place, if nothing is between
+  wide: 0.45, // ...to either side of them: their shoulders, and a hand's breadth, so that they do not graze what they pass
   sample: 0.5, // metres between two looks at the ground of a straight way
   rise: 0.45, // metres the ground may rise or fall from one of those to the next
   sinks: 4, // m/s they come up a step or down one at, so that no kerb is a jerk
@@ -53,7 +56,8 @@ export const CARE_WALK = {
   away: 6, // metres from where one who stays said he would be, beyond which he goes there by himself, out of sight
   reach: 4, // metres from a halt at which they have come to it...
   with: 12, // ...with him no farther from them than this
-  sits: 4, // seconds they sit there at the least
+  sits: 1.5, // seconds they sit there at the least, if he goes straight on...
+  sitsAhead: 5, // ...and one who leads, who gets up of himself
   gets: 6, // metres he has gone from it when they get up and come after him
   arrives: 3, // metres from the end of the way that are the end of it
   falls: 3, // times he has fallen on a stretch after which there is a foe the fewer on it

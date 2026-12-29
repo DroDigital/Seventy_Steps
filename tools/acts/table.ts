@@ -36,6 +36,7 @@ export interface Asked {
   talk?: number;
   voice?: string; // a file of bare samples (tools/act_sheet.mjs `heard`)
   talkFor: number;
+  then?: [number, number];
   lines: number;
   me?: [number, number];
   foe?: number;
@@ -226,7 +227,7 @@ async function main(): Promise<void> {
   const kept: Places = JSON.parse(readFileSync(asked.places, 'utf8'));
   const seesPlayer = asked.views.includes('player');
   const stage = await setStage(kept, {
-    id: asked.id, standing: asked.standing, talk: asked.talk, talkFor: asked.talkFor, lines: asked.lines, voice: asked.voice ? new Float32Array(new Uint8Array(readFileSync(asked.voice)).buffer) : undefined, from: asked.me, foe: asked.foe, told: asked.told, company: asked.company, body: seesPlayer,
+    id: asked.id, standing: asked.standing, talk: asked.talk, talkFor: asked.talkFor, then: asked.then, lines: asked.lines, voice: asked.voice ? new Float32Array(new Uint8Array(readFileSync(asked.voice)).buffer) : undefined, from: asked.me, foe: asked.foe, told: asked.told, company: asked.company, body: seesPlayer,
     off: asked.talk === undefined && seesPlayer ? 1.2 : 14,
   });
   const surface = new Surface(stage.figure, asked.far);

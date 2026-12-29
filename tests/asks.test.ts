@@ -156,11 +156,11 @@ describe('what can be asked and answered', () => {
     }
   });
 
-  // (one that can take somebody into the investigator's care may have the one answer and its leaving row, which then has words of its own: nobody is made to say that he will not. docs/IN_YOUR_CARE.md 4)
+  // (one that can take somebody into the investigator's care may have the one answer and its leaving row, which then has words of its own: nobody is made to say that he will not. docs/IN_YOUR_CARE.md 4; and so may one that ends the dream, or opens the gate that does: whoever stands there has walked the whole road to it, the one answer is held, and the other is *Not yet.* docs/OUTSIDENESS.md 9.2, 9.3)
   it('never leaves a question with fewer than two answers, whatever has happened', () => {
     const free = (r: Reply): boolean => !(r.when?.length || r.slain || r.alive || r.told || r.untold || r.met || r.unmet || r.claimed !== undefined || r.from || r.upto !== undefined || r.has || r.costs);
     for (const { who, asks } of PARTS) for (const q of asks.questions) {
-      const open = q.leave !== undefined && q.replies.some((r) => r.cares && free(r)) ? 1 : 0;
+      const open = q.leave !== undefined && q.replies.some((r) => (r.cares || r.ends || r.opens) && free(r)) ? 1 : 0;
       expect(q.replies.filter(free).length + open, `${who}.${q.id}: answers that always stand`).toBeGreaterThanOrEqual(2);
     }
   });

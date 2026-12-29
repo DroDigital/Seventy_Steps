@@ -7,7 +7,7 @@
  * is with the others in the investigator's care: careFolk/zadok.ts. Data only.
  */
 
-import { keptKey, replyKey, stoodKey } from '../outsideKeys';
+import { heardKey, keptKey, replyKey, stoodKey } from '../outsideKeys';
 import { ask, at, during } from '../topics';
 import { ASK_HORROR, ASK_LIKE_THIS, ASK_SKY } from './common';
 import type { Asks } from './types';
@@ -35,13 +35,13 @@ export const ZADOK: Asks = {
     { ...ask('sky', ASK_SKY, "[low] It was the reef, wrong side up, with lights all over it. I shet the blind. I looked at a thing too long once, through pa's glass, when I was little. Ye don't get it back out."), claimed: true },
     ask('away', 'Did you never go away from here?', "[gruffly] I went to the war. Then somebody wrote me it weren't so bad here now, so I come back. [low] I been askin' round since 'sixty-five who wrote that letter."),
     ask('firemen', 'Have you any friends in this town?', "[brightly] There's two fellers let me set by the stove, at the fire station. They ain't never been to a fire. There's nothin' in Innsmouth dry enough to catch."),
-    { ...ask('the_two', 'Two of them were from the fire station.', "[quietly] I know it. I know that cough. [pause] They had the stove goin' when I come by. None of us said nothin'."), told: keptKey(ID) },
+    { ...ask('the_two', 'Two of them were from the fire station.', "[quietly] I figgered. [pause] They had the stove goin' when I come by, and my chair pulled up. None of us said nothin'."), told: [keptKey(ID), heardKey(ID, 'the_apron')] } // (he slept, and has it from their faces; and he has been back there before he says so),
   ),
 
   questions: [
     {
       id: 'rest', again: true, untold: STATION, when: [at('zadok', 'done')],
-      asks: ["[whispers] Don't turn round. They SEEN us talkin'. It's when he's asleep they come for a man, and I ain't shet my eyes since. [pause] I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?"],
+      asks: ["[whispers] Don't turn round. They SEEN us talkin'. They come for a man when he's asleep, and he goes in the water. I ain't shet my eyes since. [pause] I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?"],
       leave: 'I will come back.',
       replies: [
         { id: 'watch', say: 'Not tonight. Sleep. I will watch.', cares: 'zadok', then: WATCH },
@@ -60,7 +60,7 @@ export const ZADOK: Asks = {
       leave: 'I will come back.',
       replies: [
         { id: 'watch', say: 'Then sleep. I will watch.', cares: 'zadok', then: WATCH },
-        { id: 'a_dose', say: 'I have another dose for you.', has: 'laudanum', then: ["[after a moment] No. Ye'll want it yourself. [low] It ain't a drink I'm short of."] },
+        { id: 'a_dose', say: 'I have another dose for you.', has: 'laudanum', untold: replyKey(ID, 'another', 'a_dose'), then: ["[after a moment] No. Ye'll want it yourself. [low] It ain't a drink I'm short of."] },
       ],
     },
   ],

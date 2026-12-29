@@ -47,14 +47,18 @@ interface Speaker {
   roll: Eased;
   chest: Eased;
   hand: Eased;
+  aside: Eased; // the hand of this phrase, more to one side than the last
   up: Eased; // how far they look up from what they do
-  mark: Record<'pitch' | 'yaw' | 'roll' | 'chest' | 'hand', number>; // where this phrase has them
+  mark: Record<'pitch' | 'yaw' | 'roll' | 'chest' | 'hand' | 'aside', number>; // where this phrase has them
 }
 
-/** Which hand may say something with them, at each of the acts: one that holds nothing or can let go, or a pipe or a bottle that may be pointed with. The rest hold what takes both. */
-const FREE: Readonly<Partial<Record<ActKind, 'R' | 'L'>>> = { read: 'L', lounge: 'R', shoulder: 'R', smoke: 'R', drink: 'R', key: 'R', vial: 'L', watch: 'L' };
+/** Which hand may say something with them, at each of the acts: one that holds nothing or can let go, or a pipe, a pen or a bottle that may be pointed with. The rest hold what takes both. */
+const FREE: Readonly<Partial<Record<ActKind, 'R' | 'L'>>> = { write: 'R', read: 'L', lounge: 'R', shoulder: 'R', smoke: 'R', drink: 'R', key: 'L', vial: 'L', watch: 'R', gaze: 'R' };
 /** ...and of these, the hands that hold something: they point with it and are not raised. */
-const HOLDS: ReadonlySet<ActKind> = new Set(['lounge', 'shoulder', 'smoke', 'drink']);
+const HOLDS: ReadonlySet<ActKind> = new Set(['lounge', 'shoulder', 'smoke', 'drink', 'key', 'watch']);
+
+/** ...and one that is raised like an empty hand, and keeps its pen. */
+const PEN: ReadonlySet<ActKind> = new Set(['write']);
 
 const eased = (): Eased => ({ x: 0, v: 0 });
 
@@ -94,7 +98,7 @@ export function createSpeakingNow(g: Game): SpeakingNow {
     if (!s) {
       s = {
         loud: null, curve: new Float32Array(0), rate: 1, seconds: 0, start: -1e6, looks: 0, level: 0, stressed: false, last: -1e6, quiet: 9, phrase: 0, count: 0, beats: [],
-        pitch: eased(), yaw: eased(), roll: eased(), chest: eased(), hand: eased(), up: eased(), mark: { pitch: 0, yaw: 0, roll: 0, chest: 0, hand: 0 },
+        pitch: eased(), yaw: eased(), roll: eased(), chest: eased(), hand: eased(), aside: eased(), up: eased(), mark: { pitch: 0, yaw: 0, roll: 0, chest: 0, hand: 0, aside: 0 },
       };
       speakers.set(who, s);
     }
@@ -126,7 +130,7 @@ export function createSpeakingNow(g: Game): SpeakingNow {
         const chance = (n: number): number => hash2(id * 131 + s.phrase * 977, n * 53 + 11, s.phrase + 5);
         s.phrase++;
         const about = (most: number, n: number): number => most * (2 * chance(n) - 1);
-        s.mark = { pitch: about(SPEAKING.head.pitch, 1), yaw: about(SPEAKING.head.yaw, 2), roll: about(SPEAKING.head.roll, 3), chest: about(SPEAKING.chest.turn, 4), hand: s.mark.hand === 0 || chance(5) < SPEAKING.hand.often ? 0.7 + 0.3 * chance(6) : 0 }; // (a hand that rested through one phrase speaks in the next)
+        s.mark = { pitch: about(SPEAKING.head.pitch, 1), yaw: about(SPEAKING.head.yaw, 2), roll: about(SPEAKING.head.roll, 3), chest: about(SPEAKING.chest.turn, 4), hand: s.mark.hand === 0 || chance(5) < SPEAKING.hand.often ? 0.55 + 0.45 * chance(6) : 0, aside: about(SPEAKING.hand.aside, 7) }; // (a hand that rested through one phrase speaks in the next)
       }
       s.quiet = 0;
     }
@@ -150,27 +154,28 @@ export function createSpeakingNow(g: Game): SpeakingNow {
   };
 
   /** An arm that hangs is raised before them, the palm open; one that holds something points with it. */
-  function gesture(f: Figure, s: Speaker, side: 'R' | 'L', holds: boolean, much: number, time: number): void {
+  function gesture(f: Figure, s: Speaker, side: 'R' | 'L', holds: boolean, pen: boolean, much: number, time: number): void {
     const [arm, elbow, hand] = side === 'R' ? [f.armR, f.elbowR, f.handR] : [f.armL, f.elbowL, f.handL];
     const out = side === 'R' ? -1 : 1;
     const H = SPEAKING.hand;
     const hit = felt(s, H.late, time) * much;
     const lift = s.hand.x * much;
     if (holds) {
-      e.set(-H.point * hit - 0.08 * lift, 0, out * 0.1 * lift, 'YXZ');
-      arm.quaternion.multiply(q.setFromEuler(e));
-      e.set(H.point * 1.8 * hit + 0.22 * lift, 0, 0, 'YXZ');
+      const [shoulder, bend] = H.points;
+      e.set(-shoulder * lift - H.point * hit, s.aside.x * lift, 0, 'YXZ'); // (away from the breast, toward the one it is said to: that is seen at twelve metres, a nod is not)
+      arm.quaternion.premultiply(q.setFromEuler(e));
+      e.set(bend * lift + H.point * 1.8 * hit, 0, 0, 'YXZ');
       elbow.quaternion.multiply(q.setFromEuler(e));
       return;
     }
     const fingers = f.skin?.hands?.[side];
-    if (fingers) {
+    if (fingers && !pen) {
       fingers.curl += (SPEAKING.hand.open - fingers.curl) * lift;
       fingers.turn.slerp(q.identity(), lift);
     }
-    e.set(-0.2 - 0.1 * hit, -out * 0.12, out * 0.1, 'YXZ');
+    e.set(-0.4 - 0.1 * hit - 0.25 * Math.max(0, out * s.aside.x), -out * 0.12 + 0.6 * s.aside.x, out * 0.12, 'YXZ');
     arm.quaternion.slerp(q.setFromEuler(e), lift);
-    e.set(-1.24 + H.beat * hit, 0, 0, 'YXZ'); // (the forearm falls with the stress)
+    e.set(-1.42 + H.beat * hit, 0, 0, 'YXZ'); // (the forearm falls with the stress)
     elbow.quaternion.slerp(q.setFromEuler(e), lift);
     e.set(-0.18 + 0.3 * hit, out * H.palm, 0, 'YXZ'); // (thumb outward: what is offered, not what is pointed at; the wrist gives a little after it)
     hand.quaternion.slerp(q.setFromEuler(e), lift);
@@ -207,11 +212,12 @@ export function createSpeakingNow(g: Game): SpeakingNow {
       if (own) return; // (their hands are their act's)
       const L = f.loose;
       const side = act ? FREE[act] : L?.bag || L?.staff ? (L.cane ? undefined : 'R') : 'L';
-      if (!side) return;
+      if (!side || (side === 'L' && L?.bag)) return; // (a bag is not lifted at anybody)
       const near = (side === 'R' ? f.handR : f.handL).getWorldPosition(new THREE.Vector3()).y - f.head.getWorldPosition(new THREE.Vector3()).y; // (a pipe at the lips is left there)
       const holds = !!act && HOLDS.has(act);
       step(s.hand, talks && !(holds && near > -0.12) ? m.hand : 0, SPEAKING.hand.eases, dt);
-      if (s.hand.x > 0.002) gesture(f, s, side, holds, Math.min(1, much), time);
+      step(s.aside, m.aside, SPEAKING.hand.eases, dt);
+      if (s.hand.x > 0.002) gesture(f, s, side, holds, !!act && PEN.has(act), Math.min(1, much), time);
     },
   };
 }

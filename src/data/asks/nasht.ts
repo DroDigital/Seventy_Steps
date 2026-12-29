@@ -30,8 +30,8 @@ export const NASHT: Asks = {
   ],
 
   questions: [
-    { // (no condition: asked at the end of the first talk, once)
-      id: 'will',
+    { // (at the end of the first talk, once; not of somebody who has been down already and met Carter, for they have just said that they will not ask what he chose)
+      id: 'will', unmet: 'carter',
       asks: ["[gravely] We ask this of everyone. Do you go down of your own will?"],
       replies: [
         { id: 'of_my_own', say: 'Of my own.', then: [A_LOOK, '[gently] Yes.'] },

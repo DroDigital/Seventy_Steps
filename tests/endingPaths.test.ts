@@ -289,12 +289,15 @@ describe('the endings are told where they are chosen', () => {
     const talks = record(g, 'Talked');
     const tried = record(g, 'KeyTried');
     const attempt = (): string => {
-      steps(g, Math.ceil(KEY_TRIAL.over * 60) + 2); // while it turns there is nothing to press
+      steps(g, Math.ceil(KEY_TRIAL.over * 60) + 2);
       said.length = 0;
       const a = fightAction(g);
       expect(a?.label).toBe('try the key');
       a!.run();
-      expect(fightAction(g)?.label ?? '', 'not twice in one turn').not.toMatch(/key/);
+      const turns = tried.length;
+      expect(fightAction(g)?.label, 'the line stands while it turns, or the sign behind it would be offered').toBe('try the key');
+      fightAction(g)!.run();
+      expect(tried.length, 'but not twice in one turn').toBe(turns);
       return said.map((n) => n.text).join('|');
     };
     expect(attempt()).toBe('There are words for this, and I do not have them.');
@@ -332,6 +335,31 @@ describe('the endings are told where they are chosen', () => {
     expect(g.overworld!.ending).toBe('seal');
     steps(g, 100);
     expect(fightAction(g)?.label ?? '', 'and nothing is asked again').not.toMatch(/key/);
+  });
+
+  it('the camera steps aside for the key while it is tried, so that it is not hidden behind his back, and is the player\'s again at a touch', () => {
+    const g = createWorldGame();
+    g.overworld!.slain.add('boss:azathoth');
+    const at = courtPlaces(worldLayout().signs.find((s) => s.id === COURT_SIGN)!).key;
+    const behind = (): number => {
+      const { pos } = g.camera;
+      const me = g.ecs.c.transform.get(g.player.id)!.pos;
+      const [a, b] = [Math.atan2(at.x - pos.x, at.z - pos.z), Math.atan2(me.x - pos.x, me.z - pos.z)];
+      return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    };
+    place(g, g.player.id, at.x + Math.sin(at.yaw) * 1.2, at.z + Math.cos(at.yaw) * 1.2, at.yaw + Math.PI);
+    g.camera.yaw = g.camera.prevYaw = at.yaw + Math.PI;
+    steps(g, 60);
+    const before = g.camera.yaw;
+    steps(g, 60);
+    expect(g.camera.yaw, 'it looks where it was left').toBeCloseTo(before, 3);
+    fightAction(g)!.run();
+    steps(g, 40);
+    expect(behind(), 'the key stands clear of him').toBeGreaterThan(0.12);
+    steps(g, 200);
+    const left = g.camera.yaw;
+    steps(g, 60);
+    expect(g.camera.yaw, 'and it is let go of again').toBeCloseTo(left, 3);
   });
 
   it('a voice lost between the asking and the answer takes the answer away', () => {

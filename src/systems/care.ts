@@ -34,6 +34,7 @@ import type { CareChange } from './gameEvents';
 import { npcEntity, npcPlace } from './npcs';
 import { hushed } from './careHush';
 import { bringFolk, seatAgain, unseen } from './placeFolk';
+import { asSeat, standingPilots } from './seats';
 import type { FightAction } from './signatures';
 
 export { careOpen, spotAt };
@@ -119,16 +120,18 @@ const haltSpot = (care: CareState): Stand | undefined => spotAt(defOf(care).halt
 function well(g: Game, care: CareState): void {
   Object.assign(care, { trouble: 0, minute: null, spent: 0, hand: 0, how: 'near' as LostHow, turned: 0 });
   delete care.wanter;
+  delete care.drawn;
   Object.assign(sideOf(g), { calls: 0, called: false, behind: false });
 }
 
-/** They sit at their last halt, at once: for whatever happens behind a veil, or far off. */
+/** They sit at their last halt, at once, and nothing is the matter with them there: for whatever happens behind a veil, or far off. (How many minutes they have had on the stretch is not forgotten by it.) */
 function atHalt(g: Game, care: CareState): void {
   const spot = haltSpot(care);
   const side = sideOf(g);
   [side.stay, side.sat, side.seat] = [false, 0, spot ?? null];
   if (spot) setCare(g, care.e, spot);
-  care.doing = 'sits';
+  Object.assign(care, { doing: 'sits', trouble: 0, minute: null, hand: 0 });
+  delete care.drawn;
 }
 
 /** Whoever it is, taken from where they stand: a body of their own, with nothing else about them that anybody else would move. */
@@ -194,6 +197,7 @@ export function endCare(g: Game, how: 'kept' | 'lost' | 'gave', by?: LostHow): v
   const care = g.care;
   if (!care || care.over) return;
   care.over = how;
+  delete care.drawn;
   delete care.passing;
   delete care.wanter;
   closeCare(g, care.id, how, by);
@@ -376,7 +380,7 @@ function risen(g: Game): void {
   const rise = spotAt(defOf(care).halts[care.halt]!.rise);
   for (const id of g.ecs.query('drop')) {
     const tr = g.ecs.c.transform.get(id)!;
-    if (distXZ(tr.pos, heard) > 4) continue; // (an older one lies where it lay)
+    if (distXZ(tr.pos, heard) > 12) continue; // (an older one lies where it lay)
     const to = rise ? { x: at.x + (rise.x - at.x) * 0.45, z: at.z + (rise.z - at.z) * 0.45 } : { x: at.x, z: at.z };
     tr.pos = { x: to.x, y: g.world.ground(to.x, to.z), z: to.z };
     tr.prev = { ...tr.pos };
@@ -420,7 +424,7 @@ function onTheWay(g: Game, care: CareState, dt: number): void {
   if (def.mode === 'stays') return;
   if (care.doing === 'sits') {
     side.sat += dt;
-    if (side.rose && side.sat >= CARE_WALK.sits && (def.mode === 'leads' || careFar(g) > CARE_WALK.gets)) {
+    if (side.rose && side.sat >= (def.mode === 'leads' ? CARE_WALK.sitsAhead : CARE_WALK.sits) && (def.mode === 'leads' || careFar(g) > CARE_WALK.gets)) {
       care.doing = def.mode === 'leads' ? 'leads' : 'follows';
       side.seat = null;
     }
@@ -471,6 +475,8 @@ function leadsTo(g: Game, care: CareState): Stand | null {
 
 /** Where they walk to on their own now: their seat at a halt, or the next point of a way they lead. */
 function ownWay(g: Game, care: CareState): Stand | null {
+  if (care.drawn) return care.drawn;
+  if (care.minute !== null) return null; // (where it has come to that, there they stay)
   if (care.doing === 'sits') return sideOf(g).seat;
   if (care.doing !== 'leads') return null;
   const far = careFar(g);
@@ -483,6 +489,7 @@ function ownWay(g: Game, care: CareState): Stand | null {
 export function careWalkSystem(g: Game, dt: number): void {
   const care = g.care;
   if (!care || !g.ecs.c.transform.has(care.e)) return;
+  if (g.coop?.input.pressed.interact && standingPilots(g).includes(g.coop.seat.id)) asSeat(g, g.coop.seat.id, () => careAction(g)?.run()); // (a second at the screen gives the word as well: it is all that its hand does with that button)
   stepCare(g, care, careAwake(g), ownWay(g, care), dt);
 }
 

@@ -450,14 +450,25 @@ export function leaveRoad(g: Game): void {
 
 // --- what is said of it ---------------------------------------------------------------------------------------------------------------------
 
-/** What Randolph Carter says is wanting for a road, as performed: one sentence for what comes first of it, and that the Court will keep. That he has named the doctor is remembered. */
-export function carterSays(g: Game, id: EndingId = roadNow(g)): readonly string[] {
+/** Which road Randolph Carter speaks of to whoever asks him the way: the tall man's only where one has taken it oneself. */
+function carterMeans(g: Game): EndingId {
+  const id = roadNow(g);
+  if (id !== 'herald' || followedRoad(g) === id) return id;
+  return ROAD_IDS.filter((x) => x !== 'herald').map((x) => ({ x, far: errandsTo(g, x) })).reduce((a, b) => (b.far < a.far ? b : a)).x;
+}
+
+/**
+ * What Randolph Carter says is wanting for a road, as performed: one sentence for what comes first of it, and that the Court will keep. He sends
+ * nobody off for the last turning, which is his own to give, nor for what the tall man is owed. That he has named the doctor is remembered.
+ */
+export function carterSays(g: Game, id: EndingId = carterMeans(g)): readonly string[] {
   if (__DEMO__ || !g.overworld || ended(g)) return [];
   const first = needs(g, id)[0]?.kind;
   if (!first) return [CARTER_SAYS.whole];
   if (first === 'words') g.overworld.told.add(heardKey(CARTER, 'words'));
-  const says = first === 'sky' || first === 'step' || first === 'names' ? CARTER_SAYS.third : CARTER_SAYS[first];
-  return [says, CARTER_SAYS.after];
+  if (first === 'ninth') return [CARTER_SAYS.ninth];
+  if (first === 'sky' || first === 'step' || first === 'names') return [CARTER_SAYS.third];
+  return [CARTER_SAYS[first], CARTER_SAYS.after];
 }
 
 // --- as it goes on --------------------------------------------------------------------------------------------------------------------------

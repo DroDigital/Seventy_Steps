@@ -54,13 +54,14 @@ export const SURVEYOR: PlacePerson = {
           marks: WELL,
           then: [
             "[uneasily] There's a fellow, with a brass thing on three legs. Come to see how I was, he says. He's a civil man.",
-            "[quietly] I called to him to come up. He called back that he'd just the one more to do. [pause] I know what that is.",
+            "[quietly] I called to him to come up. He called back that he'd just the one more to do. [pause] He'll stand there till it kills him.",
             "[firmly] Don't you fetch him past the well. There's a way back of the walls, and up through the trees. I took six men out by it, once.",
             "[ashamed] I did NOT go down to him. I'm telling you, so you'll know.",
           ],
         },
-        { id: 'fellow_go', say: 'Where is he standing?', when: [RESERVOIR, at(QUEST, 0)], marks: WELL, then: ["[uneasily] The far side of the well. [firmly] Go round it. And come back round it."] },
-        { id: 'fellow_met', say: 'I have spoken with him.', when: [RESERVOIR, at(QUEST, 1)], then: ["[anxiously] Was he cheerful? [pause] Nahum got so he didn't mind it."] },
+        { id: 'fellow_go', say: 'Where is he standing?', when: [RESERVOIR, at(QUEST, 0)], unmet: ID, marks: WELL, then: ["[uneasily] The far side of the well. [firmly] Go round it. And come back round it."] },
+        { id: 'fellow_met', say: 'I have spoken with him.', when: [RESERVOIR, at(QUEST, 0)], met: ID, then: ["[anxiously] Was he cheerful? [pause] Nahum got so he didn't mind it."] },
+        { id: 'fellow_way', say: 'He is on his way up with me.', when: [RESERVOIR, at(QUEST, 1)], then: ["[low] Then don't leave go of him."] },
         { id: 'fellow_now', say: 'Is he still with you?', told: keptKey(ID), then: ["[mildly] He's measuring the kitchen. [pause] Then he comes and has his supper."] },
       ],
       after: [
@@ -71,9 +72,9 @@ export const SURVEYOR: PlacePerson = {
   ],
 
   topics: [
-    { told: ORCHARD, untold: answered, lines: ["[reasonably] One ought really to have four, you know. With three there's always one that's out by itself."] }, // (and he asks: `four`)
+    { told: ORCHARD, untold: answered, lines: ["[reasonably] I ought really to have a fourth reading, you know. Three can be wrong together."] }, // (and he asks: `four`)
     { told: ASKED, lines: ["[pleasantly] After you. No, do."] },
-    { when: [at(QUEST, 1)], lines: [seen('His notebook is thicker. There is the same figure on every page of it.'), "[pleasantly] Oh, hello again! Just the one more."] },
+    { met: ID, when: [at(QUEST, 0)], lines: [seen('His notebook is thicker. There is the same figure on every page of it.'), "[pleasantly] Oh, hello again! Just the one more."] },
     ...asks(QUEST, [
       seen('A man in a canvas coat is bending to a brass instrument on three legs. He lifts a hand to nobody, writes something down, and blows on his fingers.'),
       "[pleasantly] Good evening! Would you mind the legs? It takes me a quarter of an hour to get her level.",
@@ -84,7 +85,7 @@ export const SURVEYOR: PlacePerson = {
 
   asks: {
     inquiries: [
-      { ...ask('figure', 'Which figure is it?', "[eagerly] From that tree to where the grey begins. A hundred and sixty feet and four inches, it was. And now it's a hundred and sixty and THREE. [pause] One doesn't lose an inch."), untold: ASKED },
+      { ...ask('figure', 'Which figure is it?', "[eagerly] From that tree to where the grey begins. A hundred and sixty feet and four inches, it was. And now it's a hundred and sixty and THREE. [pause] An inch doesn't just go."), untold: ASKED },
       { ...ask('afraid', 'Were you not afraid to come back?', "[cheerfully] Horribly, all the way out in the motor! [pause] It's quite gone off."), untold: ASKED },
     ],
     questions: [
@@ -95,14 +96,14 @@ export const SURVEYOR: PlacePerson = {
         replies: [ // (any of them will do)
           { id: 'supper', say: 'When did you last eat?', then: ["[considering] I had a sandwich, on the train. [pause] It's in my pocket. [surprised] It's the WHOLE sandwich."] },
           { id: 'muffler', say: 'Who knitted you that muffler?', then: ["[warmly] My sister. She was short of the blue, and it had to go in stripes. [pause] She'll be wondering where I've got to."] },
-          { id: 'pierce', say: 'Has anybody looked in on Mr. Pierce?', then: ['[stopping short] Good LORD. [quickly] No. No, and I came out here on purpose.'] },
+          { id: 'pierce', say: 'Has anybody looked in on Mr. Pierce?', then: ['[stopping short] Good Lord. [quickly] No. No, and I came out here on purpose.'] },
         ],
       },
       {
-        id: 'arm', when: [at(QUEST, 1)], untold: ASKED,
-        asks: ["[amused] They tell me that I shall turn grey, and then I shan't want to go. You must say if you see it."],
+        id: 'arm', when: [at(QUEST, 0)], untold: ASKED, // (the first word with him is had with the answer that takes his arm: systems/quests.ts `owed`)
+        asks: ["[amused] Mr. Pierce has it that people turn grey here, and then they don't want to go, and then they die of it. You must say if you see it on me."],
         leave: 'I will let you finish.',
-        replies: [{ id: 'take_it', say: 'You are coming with me. Take my arm.', cares: 'surveyor', then: ['[politely] Must I? [pause] Well, if somebody is waiting. One can always do it again.'] }],
+        replies: [{ id: 'take_it', say: 'You are coming with me. Take my arm.', cares: 'surveyor', then: ['[politely] Must I? [pause] Oh, very well. I can always do it again.'] }],
       },
     ],
   },

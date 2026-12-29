@@ -73,7 +73,7 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('rumors', entities),
   ...storyTable('overheard', (id) => npcs(id) || shutIns(id)),
   ...storyTable('fates', npcs),
-  { file: 'src/data/lang/story/fatesMore.ts', decl: 'MORE_FATES_LINES', shape: 'properties', keep: (id) => shutIns(id) || kept('placePeople')(id) },
+  { file: 'src/data/lang/story/fatesMore.ts', decl: 'MORE_FATES_LINES', shape: 'properties', keep: () => false }, // (no last page in the demo: rules/creatures.ts)
   ...storyTable('quests', kept('quests')),
   ...storyTable('questsShutIns', kept('quests')), // their favours
   ...storyTable('errands', kept('errands')), // and the things they send one to fetch

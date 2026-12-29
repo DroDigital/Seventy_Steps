@@ -49,6 +49,9 @@ const PALE = [0.80, 0.875, 0.965] as const; // the pale of his own blows (data/b
 const ROUND = [0.071, 0.071 * Math.SQRT2, 0.071 * Math.sqrt(3)] as const; // turns a second of each colour's own going
 const ASIDE = [0.115, 0.085, 0.06] as const; // how far each goes: never so far that it could be named, nor to a warning's red, gold or green
 
+/** How much brighter than it is by itself: something outside him that it answers (render/dreamedKey.ts; the one body with such a light is the Guide's). 0: nothing. */
+export const SPHERE = { lift: 0 };
+
 /** How bright the light is at `time` against its own mean, where `beats` of it beats (0: it stands). */
 export function gleamBeat(time: number, beats: number): number {
   let sum = 0;
@@ -76,7 +79,7 @@ export function layGleam(g: Gleam, mats: Float32Array, rows: Float32Array, o: nu
   const swell = o + (SKIN_HEADER + g.light * SKIN_BONE.swollen + 2) * 4;
   const [far, beats, halo] = [rows[swell], Math.min(1, rows[swell + 1]), rows[swell + 2]];
   gleamColour(time, beats, RGB);
-  out.level = far * gleamBeat(time, beats);
+  out.level = far * gleamBeat(time, beats) * (1 + SPHERE.lift);
   pointOn(mats, 0, g.light, g.at, P);
   const at = o + SKIN_GLEAM * 4;
   for (let c = 0; c < 3; c++) rows[at + c] = out.rgb[c] = RGB[c] * out.level;

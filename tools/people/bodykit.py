@@ -53,15 +53,17 @@ def pieces(T, n, P=None):
 
 class Take:
     """A download, or some of one: points `P`, triangles `T`, each corner's place on its picture `UV` (v up), and the picture, as an array `tex` and as the bytes it
-    came in. `name`: what the picture is called among the game's (the person's id, or `<id>_<what>` for a second)."""
+    came in. `name`: what the picture is called among the game's (the person's id, or `<id>_<what>` for a second). `whole`: the points of the take before anything was
+    cut from it, by which a body without head or legs is still laid out as one with them."""
 
-    def __init__(self, P, T, UV, tex, picture, name):
+    def __init__(self, P, T, UV, tex, picture, name, whole=None):
         self.P, self.T, self.UV, self.tex, self.picture, self.name = P, T, UV, tex, picture, name
+        self.whole = P if whole is None else whole
 
     def only(self, mask):
         """Of its triangles, those of `mask`."""
         used, t = np.unique(self.T[mask], return_inverse=True)
-        return Take(self.P[used], t.reshape(-1, 3), self.UV[mask], self.tex, self.picture, self.name)
+        return Take(self.P[used], t.reshape(-1, 3), self.UV[mask], self.tex, self.picture, self.name, self.whole)
 
     def moved(self, points):
         return Take(np.asarray(points, float), self.T, self.UV, self.tex, self.picture, self.name)
@@ -118,7 +120,7 @@ class Take:
             n += len(loop) + 1
             added += len(loop)
         spot = uv + np.random.default_rng(3).uniform(-1, 1, (added, 3, 2)) * 1e-4
-        return Take(np.concatenate(points), np.concatenate(tris), np.concatenate([self.UV, spot]), self.tex, self.picture, self.name)
+        return Take(np.concatenate(points), np.concatenate(tris), np.concatenate([self.UV, spot]), self.tex, self.picture, self.name, self.whole)
 
 
 def take(key, sha256=None, name=None, tall=TALL):

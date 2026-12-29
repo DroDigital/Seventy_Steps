@@ -192,6 +192,11 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   let hushTo = 0;
   g.events.on('Respawned', () => void (hushTo = 0));
   g.events.on('Fell', ({ sea }) => void (!sea && play({ sound: 'plunge', at: null }))); // over an edge (round 54): the breath, the rush of air; the death at the foot of it is UNMADE's (into the sea it is the splash's, round 55)
+  g.events.on('ArchOpened', ({ x, z }) => { // the Ultimate Gate comes up out of the floor before the Guide (render/dreamedKey.ts): stone, far down, and the light in his sphere
+    const at = { x, y: g.world.ground(x, z) + 1, z };
+    recorded('rumble', at, 60, { gain: 1, pitch: 0.55 });
+    recorded('umrWake', at, 60, { gain: 0.8, pitch: 0.7 });
+  });
   g.events.on('Splash', ({ at, size }) => {
     play({ sound: 'splash', at, gain: 0.55 + 0.6 * size, pitch: 1.2 - 0.45 * size }); // by how hard it came: a step in is a plash, a fall a crash
     hushTo = Math.max(hushTo, 0.45); // and the water closes over the world's high end

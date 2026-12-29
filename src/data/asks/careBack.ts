@@ -14,9 +14,9 @@ export const careBackOf = (who: string): readonly Inquiry[] =>
     const [truth, kind] = [broughtKey(c.id, 'true'), broughtKey(c.id, 'kind')];
     const { back, deed, leaves } = c.lost;
     const rows: Inquiry[] = [];
-    if (back) {
-      const about = { carries: leaves, held: true as const };
-      rows.push({ ...about, id: `told_${c.id}`, say: back.true.say, then: back.true.then, told: lostKey(c.id), untold: kind, turn: deed, keeps: truth });
+    const about = { carries: leaves, held: true as const };
+    if (back) rows.push({ ...about, id: `told_${c.id}`, say: back.true.say, then: back.true.then, told: lostKey(c.id), untold: kind, turn: deed, keeps: truth });
+    if (back?.kind) {
       const late = back.late ?? back.true;
       rows.push({ ...about, id: `told_after_${c.id}`, say: late.say, then: late.then, told: [lostKey(c.id), kind], turn: deed, keeps: truth });
       rows.push({ ...about, id: `kind_${c.id}`, say: back.kind.say, then: back.kind.then, told: lostKey(c.id), untold: [truth, kind], keeps: kind });

@@ -8,7 +8,6 @@ import { CLAPHAM_LEE_TALK } from './clapham_lee';
 import { ALICE_TALK } from './alice';
 import { ED_TALK } from './ed';
 import { IWANICKI_TALK } from './iwanicki';
-import { UMR_AT_TAWIL_TALK } from './umr_at_tawil';
 import { WARD_TALK } from './ward';
 import { ELIZA_TALK } from './eliza';
 import { BARNABAS_TALK } from './barnabas';
@@ -17,11 +16,15 @@ import { LAVINIA_TALK } from './lavinia';
 import { OLD_WHATELEY_TALK } from './old_whateley';
 import { NOYES_TALK } from './noyes';
 import { JAN_MARTENSE_TALK } from './jan_martense';
+import { AKELEY_TALK } from './akeley';
+import { CARTER_TALK } from './carter';
 import { CURTIS_TALK } from './curtis';
 import { DYER_TALK } from './dyer';
 import { GILMAN_TALK } from './gilman';
+import { JOHANSEN_TALK } from './johansen';
 import { KURANES_TALK } from './kuranes';
 import { MORGAN_TALK } from './morgan';
+import { NASHT_TALK } from './nasht';
 import { NATHANIEL_TALK } from './nathaniel';
 import { PEASLEE_TALK } from './peaslee';
 import { SILVER_KEY_TALK } from './silver_key';
@@ -29,6 +32,7 @@ import { TALL_MAN_TALK } from './tall_man';
 import { TALL_MAN_CORNER_TALK } from './tall_man_corner';
 import { TALL_MAN_COURT_TALK } from './tall_man_court';
 import { TALL_MAN_HERE_TALK } from './tall_man_here';
+import { UMR_AT_TAWIL_TALK } from './umr_at_tawil';
 import { WAYS_BACK_TALK } from './waysBack';
 import { WILLETT_TALK } from './willett';
 import { WILMARTH_TALK } from './wilmarth';
@@ -48,11 +52,15 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   old_whateley: OLD_WHATELEY_TALK,
   noyes: NOYES_TALK,
   jan_martense: JAN_MARTENSE_TALK,
+  akeley: AKELEY_TALK,
+  carter: CARTER_TALK,
   curtis: CURTIS_TALK,
   dyer: DYER_TALK,
   gilman: GILMAN_TALK,
+  johansen: JOHANSEN_TALK,
   kuranes: KURANES_TALK,
   morgan: MORGAN_TALK,
+  nasht: NASHT_TALK,
   nathaniel: NATHANIEL_TALK,
   peaslee: PEASLEE_TALK,
   silver_key: SILVER_KEY_TALK,

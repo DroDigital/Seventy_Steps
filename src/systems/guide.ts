@@ -44,7 +44,7 @@ export function yielded(g: Game, e: Entity): void {
   const a = g.ecs.c.actor.get(e);
   if (a?.move && a.move !== 'death') callOff(a); // no blow of his is struck to its end
   if (g.lock.target === e) setLock(g, null); // and the eye is let go of him: whoever still means to strike has to mean it
-  g.events.emit('Notice', { text: t('sig.umrOffer') });
+  g.events.emit('Notice', { text: t('sig.umrOffer'), must: true }); // (the scene of his stopping has the screen as it is said: it waits until it can be read)
 }
 
 /** Whether this spawn stands in the world though it was slain: he does. */
@@ -77,10 +77,11 @@ export function keepsHisPeace(g: Game, e: Entity, br: Brain, m: Mover, tr: Trans
 export const gateStands = (g: Game): boolean => guideOf(g)?.f.sig.gate === 1;
 
 /** Whether he can be shown the turnings now: he is there, the Gate is still shut, and the dream has not ended. */
-export const canShow = (g: Game): boolean => !ended(g) && !!guideOf(g) && !gateStands(g);
+export const canShow = (g: Game): boolean => !__DEMO__ && !ended(g) && !!guideOf(g) && !gateStands(g);
 
 /** What he says to the turnings he has been shown, and whether he opens the Gate for them. */
 export function showTurnings(g: Game): { lines: readonly string[]; opens: boolean } {
+  if (__DEMO__) return { lines: [], opens: false }; // (it has no Guide, and holds none of his words)
   const wants = needs(g, 'silver_key');
   if (wants.some((n) => n.kind === 'hand')) return { lines: [SIGNED_HAND], opens: false };
   for (const n of wants) if (n.kind === 'turnings') return { lines: [HEARD[n.have]!, COME_AGAIN], opens: false };
@@ -132,6 +133,7 @@ export function openGate(g: Game): void {
 
 /** What E does at the open Gate: the investigator goes through with him, if the hand is still his own. */
 export function gateAction(g: Game): FightAction | null {
+  if (__DEMO__) return null;
   const sig = guideOf(g)?.f.sig;
   if (sig?.gate !== 1 || g.sheltered || ended(g)) return null; // (not in the middle of a talk)
   const me = g.ecs.c.transform.get(g.player.id)!.pos;

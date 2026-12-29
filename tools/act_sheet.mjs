@@ -23,6 +23,7 @@
  *   --talk <s>          somebody comes and speaks with them at that second, --for <s> long (8), a line of theirs every --lines <s> (2.6)
  *   --voice <recording>  with --talk: they say that recording then (public/voice/npc-<who>-*.mp3; the light table hears it by ffmpeg), and move as they speak
  *   --me <out,left>     where that somebody stands, in metres from them in the place's own frame (2.1,0.25)
+ *   --then <s>:<n>      at that second they are in their standing <n>, at the same spot (what has happened changes them before one's eyes)
  *   --foe <s>           a foe is upon somebody close by, for four seconds
  *   --told <a,b>        what has happened (the keys of `told`)
  *   --file <ts>         an act that is not in the tree's table: a file that exports it by their name, as `act` or as default ((f) => ({ pose(m) {} })), and
@@ -55,7 +56,7 @@ const text = { type: 'string' };
 const flag = { type: 'boolean', default: false };
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
-  options: { standing: text, from: text, to: text, frames: text, views: text, size: text, out: text, film: text, talk: text, for: text, lines: text, voice: text, me: text, foe: text, told: text, file: text, measure: text, shape: flag, paths: flag, points: flag, parts: flag, whole: flag, old: flag, alone: flag, far: flag, pose: flag, quick: flag, fresh: flag },
+  options: { standing: text, from: text, to: text, frames: text, views: text, size: text, out: text, film: text, talk: text, for: text, lines: text, voice: text, me: text, foe: text, then: text, told: text, file: text, measure: text, shape: flag, paths: flag, points: flag, parts: flag, whole: flag, old: flag, alone: flag, far: flag, pose: flag, quick: flag, fresh: flag },
   args: process.argv.slice(2).map((a, i, all) => (/^-\d/.test(a) && /^--(me|views)$/.test(all[i - 1] ?? '') ? ` ${a}` : a)), // (a value that begins with a minus)
 });
 const [id] = positionals;
@@ -84,7 +85,7 @@ const asked = {
   size: num(o.size, 185),
   out: frames && o.out !== 'none' ? resolve(o.out ?? join(tmpdir(), 'act_sheets', `${id}.png`)) : null,
   film: o.film ? resolve(o.film) : null,
-  talk: num(o.talk, undefined), talkFor: num(o.for, 8), lines: num(o.lines, 2.6), foe: num(o.foe, undefined),
+  talk: num(o.talk, undefined), talkFor: num(o.for, 8), then: o.then?.split(':').map(Number), lines: num(o.lines, 2.6), foe: num(o.foe, undefined),
   me: o.me ? list(o.me).map(Number) : undefined,
   told: list(o.told),
   voice: o.voice ? heard(resolve(o.voice)) : undefined,

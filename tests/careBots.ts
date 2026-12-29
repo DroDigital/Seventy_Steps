@@ -13,7 +13,7 @@ import { emptyInput, type Button, type InputFrame } from '../src/core/input';
 import { createRng } from '../src/core/rng';
 import { CARE } from '../src/data/care';
 import { careAwake } from '../src/systems/care';
-import { careStuck, narrow, nobodySees } from '../src/systems/careWalk';
+import { careStuck, clearWay, narrow, nobodySees } from '../src/systems/careWalk';
 import type { Game } from '../src/systems/components';
 import { stepGame } from '../src/systems/game';
 import { clearStep } from '../src/systems/npcSpots';
@@ -50,8 +50,8 @@ export function wayBetween(g: Game, a: XZ, b: XZ, most = 60000): XZ[] | null {
       const p = { x: a.x + i, y: 0, z: a.z + j };
       p.y = g.world.ground(p.x, p.z);
       const q = { ...p };
-      resolveCapsule(g.world, q, 0.5, 1.8);
-      roomy.set(k, (v = distXZ(p, q) < 0.2));
+      resolveCapsule(g.world, q, 0.42, 1.8);
+      roomy.set(k, (v = distXZ(p, q) < 0.22));
     }
     return v;
   };
@@ -115,7 +115,7 @@ function straight(g: Game, a: XZ, b: XZ): boolean {
     if (!clearStep(g, was, to)) return false;
     was = to;
   }
-  return true;
+  return clearWay(g, a, b, 0.5); // (and room for his shoulders)
 }
 
 export interface Walker {
@@ -160,7 +160,7 @@ export function walker(g: Game, way: readonly XZ[], manner: Manner = 'learns', {
 
   const on = (): InputFrame => {
     const p = me();
-    while (n < way.length - 1 && distXZ(way[n]!, p) < 0.8) n++;
+    while (n < way.length - 1 && (distXZ(way[n]!, p) < 0.8 || distXZ(way[n + 1]!, p) < distXZ(way[n]!, p))) n++;
     let aim = n;
     for (let k = Math.min(way.length - 1, n + 6); k > n; k--) {
       if (!straight(g, p, way[k]!)) continue;
