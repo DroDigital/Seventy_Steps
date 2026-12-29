@@ -88,7 +88,8 @@ lantern are the act's.
 **How long he can be watched.** He lays twelve bricks, which takes him about five minutes. Then all he can reach from where he kneels is laid, and the wall grows no more: he fills the joint between its two sides with mortar, and every fourth time takes up a brick that
 does not please him, butters it anew and knocks it level again. When whoever watched has gone far off, the twelve are bricks in a pile again.
 
-**The lantern's flame** goes where the lantern goes: on the wall, along the string in his hand (weaker there, for it is so near his cuffs), and with him to the church door. **What is heard**: the brick lifted, the blade in the mortar, its two strokes, the brick set down,
+**The lantern's flame** goes where the lantern goes: on the wall, along the string in his hand (weaker there, for it is so near his cuffs), and with him to the church door, where it stands before
+the four new bricks: they are in the face of the buttress beside the door, the one part of that wall a player sees squarely as he comes. It is a lamp to rest by, as every lantern of those who wait is. **What is heard**: the brick lifted, the blade in the mortar, its two strokes, the brick set down,
 and the knocks, two and one more softly, from thirty metres off; and the rats behind him, who stop for some seconds at every knock (`src/data/foleySounds.ts` STRUCK: the game's own recordings).
 
 One eye he does not shut as he looks along the string: the eyes are part of the generator's picture and have no lids. He bends to the string, puts his head on one side and holds still.

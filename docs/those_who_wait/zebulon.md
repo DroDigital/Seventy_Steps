@@ -21,7 +21,7 @@
 
 **Clothes:** a cream flannel nightshirt to the knee, half tucked into brown work trousers; heavy farm boots, laced, with the mud of two countries on them; between the shoulders **a sheet of ruled paper, fixed with a safety pin**.
 
-**What stands beside him:** he sits on **a black root** that comes up out of the ground before the altar like a bench, and is a hand too high for him, so that his boots hang. Beside him on the root lies his pipe, a short briar, cold.
+**What stands beside him:** he sits on **a black root** that comes up out of the ground before the altar like a bench, and is a hand too high for him, so that his boots hang. (The place has no such root: it is made with his body, and goes with him.) Beside him on the root lies his pipe, a short briar, cold.
 
 **Light:** the two fires of the altar behind him, which make a black shape of him; the moon on his hair and on the paper on his back. No light of his own.
 
@@ -43,7 +43,7 @@ He keeps something in with both hands. About twenty seconds:
 
 **What is heard:** the wood, two or three deep voices a long way apart, half a verse that ends where nobody would end it; then a silence. His breath through his fingers. Later, very small, a farm telephone: three long.
 **The hands:** the left is under and the right over; the wedding ring is on the left. They are tired.
-**What its reader knows again:** the party telephone of Dunwich, which “all the party telephones rang tremulously” [dh] once before.
+**What its reader knows again:** the party line of Dunwich, on the night when “all the party telephones rang tremulously” [dh].
 
 **Never:** a comic yokel; a hand to the heart; a stagger.
 
@@ -57,14 +57,14 @@ He is funny when he is most exact: about cows, about the party line, about his l
 
 **To do:** have him telephoned. The paper pinned to his back says whose he is, that he walks, and *three long*. One takes it to the Night Operator's door in Arkham. She rings, and goes on ringing. (She has a wording for each of the three states that she may be in: her lines alive again, all of them dead, or herself put to rest.) When one comes back to the altar there is a telephone ringing in the Black Wood, a long way off between the trunks.
 
-Asked about the silver key, he gives one its turning with both arms raised (`turnings.ts`): while he is here.
+Asked about the silver key, he gives one its turning with both arms raised (`turnings.ts`), whether he has been helped or not: after any of the three answers he is gone.
 
 **To decide:** there are two ways to sing it back. One shuts it: that is what he had been coming to, at Dunwich, when they stopped him. The other says *come in, an' welcome*. And there is the telephone. *My hands is so tired. What'll I dew?*
 
 | What one says | What happens | Afterwards |
 |---|---|---|
 | **And what then? Sing it shut. I am listening.** | it is what his wife would say. He sings it, in a cracked voice, straight through. *That's the fust time I ever got to the end.* Then he goes to the telephone | the altar's own guard comes back no more, and not a hoof is to be heard. He told them all of it, sitting up in bed; Armitage has it by heart |
-| **Do not sing at all. That is your telephone.** | he would rather. It is a pity, he had it all ready; the way it goes is... | he is awake and hungry and does not remember a thing, and asks where he left his pipe. It is on the root |
+| **Do not sing at all. That is your telephone.** | he would rather. It is a pity, he had it all ready; the way it goes is... | he is awake and hungry and does not remember a thing, and asks where he left his pipe. It is in the mud by the altar |
 | **Tell them to come in, then, and welcome.** (a deed: `come_in`) | *I s'pose it's only manners.* A fine strong voice, as if he were twenty. The wood comes a step nearer. They are pleased, and want to know where he lives, and he calls it out to them | the cloven prints lead away from the altar, in a line. He is awake, very cheerful, and has another place laid at table |
 
 The deed can be put right where he sat: there is nobody to say it to, so it is said aloud (`src/systems/sayAloud.ts`).

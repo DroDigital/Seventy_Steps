@@ -112,8 +112,11 @@ function facing(down: THREE.Vector3, ahead: THREE.Vector3, out: THREE.Quaternion
 
 const [axis, pole, thighWay, shinWay, q] = [V(), V(), V(), V(), new THREE.Quaternion()];
 
+const knees = new WeakMap<THREE.Object3D, THREE.Vector3>(); // by a leg: which way its knee stood when it was last set, in the pelvis' own frame
+const KNEE = 10; // radians a second a knee goes round the line from the hip to the ankle at the most (as one turns over with his legs out straight it would be on the other side at once)
+
 /** One leg, from the hip as the pelvis has it to where its ankle is to be; what it cannot reach it reaches toward. */
-function writeLeg(f: Figure, s: Side, p: FootPose): void {
+function writeLeg(f: Figure, s: Side, p: FootPose, dt?: number): void {
   const [leg, knee, foot] = legOf(f, s);
   const [upper, shank] = [f.thigh, f.shin - f.ankle];
   const pelvis = q.copy(f.body.quaternion).invert().clone();
@@ -124,6 +127,16 @@ function writeLeg(f: Figure, s: Side, p: FootPose): void {
   pole.addScaledVector(axis, -pole.dot(axis));
   if (pole.lengthSq() < 1e-6) pole.set(0, 0, 1).addScaledVector(axis, -axis.z);
   pole.normalize();
+  const had = knees.get(leg);
+  if (had && dt !== undefined) {
+    bx.copy(had).addScaledVector(axis, -had.dot(axis));
+    if (bx.lengthSq() > 1e-4) {
+      bx.normalize();
+      const round = Math.atan2(by.crossVectors(bx, pole).dot(axis), bx.dot(pole));
+      if (Math.abs(round) > KNEE * dt) pole.copy(bx).applyAxisAngle(axis, Math.sign(round) * KNEE * dt);
+    }
+  }
+  knees.set(leg, (had ?? new THREE.Vector3()).copy(pole));
   const along = (upper * upper + d * d - shank * shank) / (2 * d);
   thighWay.copy(axis).multiplyScalar(along).addScaledVector(pole, Math.sqrt(Math.max(0, upper * upper - along * along)));
   shinWay.copy(axis).multiplyScalar(d).sub(thighWay).normalize();
@@ -148,7 +161,7 @@ export function footed(f: Figure, p: Posture): void {
 }
 
 const swivels = new WeakMap<THREE.Object3D, number>(); // by a hand: radians its elbow stands off where it was wanted
-const TWIST = { easy: 1.2, most: 1.45, gain: 16, far: 1.1 } as const; // radians a forearm turns a hand without a thought, and at the most; past that the elbow goes out or in, at that rate, and so far
+const TWIST = { easy: 1.2, most: 1.45, gain: 22, far: 1.1 } as const; // radians a forearm turns a hand without a thought, and at the most; past that the elbow goes out or in, at that rate, and so far
 const [reach, ownTwist] = [V(), (o: THREE.Quaternion): number => 2 * Math.atan2(o.w < 0 ? -o.y : o.y, Math.abs(o.w))];
 
 /** A hand that would have to be turned farther than a forearm turns it: the elbow swings about the line from the shoulder to it, as anybody's does, and gives it the rest. */
@@ -175,8 +188,8 @@ export function writePosture(f: Figure, p: Posture, dt?: number, legs = true): v
   if (legs) {
     f.body.position.copy(p.hips);
     f.body.quaternion.copy(p.body);
-    for (const s of SIDES) writeLeg(f, s, p.foot[s]);
-  }
+    for (const s of SIDES) writeLeg(f, s, p.foot[s], dt);
+  } else for (const s of SIDES) knees.delete(legOf(f, s)[0]);
   for (const s of SIDES) {
     const h = p.hand[s];
     armTo(f, s, { at: h.at, fingers: h.fingers, palm: h.palm, elbow: dt === undefined ? h.elbow : swung(f, s, h), soft: 0.02 }, dt);

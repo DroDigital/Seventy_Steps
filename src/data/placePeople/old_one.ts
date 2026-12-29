@@ -18,7 +18,7 @@ const [MEN, KIN] = [replyKey(ID, QUESTION, 'the_men'), replyKey(ID, QUESTION, 'i
 /** The box of matches has been handed over: once. */
 const BOX = heardKey(ID, 'the_box');
 
-/** What it gives for the digging. Its people had such pieces for money. */
+/** What it gives for the work. Its people had such pieces for money. */
 const PAID = seen('Last of all it counts one five-pointed piece of green stone into my palm, and folds my fingers over it, all five.');
 
 const TALE: QuestDef = {
@@ -48,7 +48,7 @@ const TALE: QuestDef = {
       note: 'There are six graves in the row now. It lays a match in the snow for whoever is in one, and it has given me the box. I think that I am being asked whose grave this is besides.',
     },
   ],
-  done: 'There are six graves at the wrecked camp, and I dug one of them.',
+  done: 'There are six graves at the wrecked camp. I filled in the last of them.',
   reward: { echoes: 9000, stones: 1, insight: 1 },
 };
 
@@ -88,7 +88,7 @@ export const OLD_ONE: PlacePerson = {
           then: [
             "[low] There's an electric torch burning over there. It's one of ours. Nobody of ours is holding it.",
             "[thinking] I've had the glass on it for two nights. It lays small things out in the snow, looks at them, and moves one. [quietly] I've seen Lake do that with a jaw.",
-            "[urgent] Go across and see what it wants. And put that revolver AWAY first, where it can watch you do it. None of us thought of that, the last time.",
+            "[urgent] Go across and see what it wants. And put that revolver AWAY first, where it can watch you do it. Nobody thought of that, the last time.",
           ],
         },
         {
@@ -96,7 +96,7 @@ export const OLD_ONE: PlacePerson = {
           say: 'What do I say to it?',
           when: [at('sledge_dogs', 'done'), at(QUEST, 0)],
           marks: CAMP,
-          then: ["[dryly] I haven't an idea. We had fourteen of them in that camp, and it didn't occur to anybody to say good evening."],
+          then: ["[dryly] I haven't an idea. Lake had fourteen of them in that camp, and it didn't occur to anybody to say good evening."],
         },
         {
           id: 'a_torch_grave',
@@ -177,9 +177,9 @@ export const OLD_ONE: PlacePerson = {
           {
             id: 'the_men',
             good: GOOD.silence,
-            say: 'It is for the men who died here too. There were eleven.',
+            say: 'It is for the men who died here too.',
             then: [
-              seen('I lay down eleven, and point to the tents. It goes along them with one tip. Then it asks for the box, and adds one more, a little apart, and beside that one half a match. I do not know whose they are.'),
+              seen('I lay down eleven, for that is how many Professor Dyer buried, and point to the tents. It goes along them with one tip. Then it asks for the box, and adds one more, a little apart, and beside that one half a match. I do not know whose they are.'),
               seen("It unrolls a strip of fur. Lake's knives are in it, washed and dried, in the order of their size. It lays them in the snow in front of the twelve. One of them it takes up again, and wipes."),
               PAID,
             ],
@@ -187,7 +187,7 @@ export const OLD_ONE: PlacePerson = {
           {
             id: 'its_own',
             good: GOOD.silence,
-            say: 'I met others of yours on the way here. It is for them too.',
+            say: 'It is for those of yours too who have fallen up here since.',
             then: [
               seen('I lay down as many as I remember. It does not watch the matches. It watches my hand. When I have done, it looks into the box, and I lay down one more.'),
               seen('It holds the torch closer, so that I can see what I am doing.'),

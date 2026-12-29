@@ -40,7 +40,7 @@ const TALE: QuestDef = {
           {
             id: 'spires', poi: SPIRES, spot: [14.6, 5], up: 1.2,
             press: 'Take a rubbing',
-            seen: 'It is cut into the tower beside the door, where we should put the number of a house. It is the same word as on the arch, but for one letter.',
+            seen: 'It is cut into the tower beside the door, where we should put the number of a house. One short word, hanging from its bar, and worn shallow by a great many sleeves.',
           },
           {
             id: 'signboard', poi: ROAD, spot: [6.4, -5.6], up: 1.4,
@@ -96,7 +96,7 @@ export const DE_MARIGNY: PlacePerson = {
           say: 'How shall I know his clock?',
           when: [at(QUEST, 0)],
           marks: CLOCK,
-          then: ["[dryly] It's as tall as a steeple. It stood in the corner, in New Orleans."],
+          then: ["[dryly] It's as tall as a steeple. It stood in a niche, in New Orleans."],
         },
         ...([1, 2] as const).map((stage) => ({
           id: `a_friend_met_${stage}`,
@@ -156,7 +156,6 @@ export const DE_MARIGNY: PlacePerson = {
       { ...ask('horror', ASK_HORROR, "[lowering his voice] The Guide. I've a page on him, by a man who stood there. A light comes out of his sphere, and swings across from his right hand. [pause] Don't run ahead of it. ROLL through, to where it began."), first: true, alive: 'umr_at_tawil' },
       ask('legion', 'What was Carter like, in the Legion?', "[amused] He marched very well, and he was never there. [pause] [softly] I took him down under Bayonne, on a furlough, to see something. He took his cap off to it."),
       ask('the_clock', 'Who made your clock?', "[warmly] It came in a crate, from a man who had been to Yian-Ho. Nobody else ever has, so I've had nobody to ask. [pause] There's a small door in the foot of it. I lose things in there."),
-      ask('small_clocks', 'What do the small clocks say?', '[lightly] They contradict one another. That one behind me is counting down. I turned my chair, so as not to look. [pause] You might tell me, if it gets to ten.'),
     ],
     questions: [
       {
@@ -166,7 +165,7 @@ export const DE_MARIGNY: PlacePerson = {
         asks: ["[after a while] I heard him laugh once, up at the Threshold. [pause] You'll have come by there. How does he look?"],
         leave: 'I must be going.',
         replies: [
-          { id: 'tired', good: GOOD.silence, say: 'Tired. He is not always alone in there.', then: ['[quietly] No. [pause] He never was, altogether. Thank you.'] },
+          { id: 'tired', good: GOOD.silence, say: 'Tired. He talks as if there were somebody with him.', then: ['[quietly] He always did, a little. [pause] Thank you.'] }, // (so before Zkauba has fallen, and after: "I keep leaving him room", asks/carter.ts)
           { id: 'told_not_to', say: 'He asked me not to tell you.', told: askedKey('carter', 'a_friend'), then: ['[laughing softly] He would. [pause] Then he looks dreadful.'] },
           { id: 'well', say: 'He looks well.', then: ["[politely] You're kind. [pause] That's what one says to the family."] },
         ],
@@ -191,7 +190,7 @@ export const DE_MARIGNY: PlacePerson = {
             then: [
               "[quietly] No. [pause] I would have, you know. I'd have sat here and gone on.",
               seen('He lays it in a carved box beside his chair, and shuts the lid. There is a smell of old, sweet wood.'),
-              '[softly] And if somebody comes to the house who can read it? [pause] One would have to ask him in.',
+              '[softly] And if somebody comes to the house who can read it? [pause] I should have to ask him in.',
             ],
           },
           {

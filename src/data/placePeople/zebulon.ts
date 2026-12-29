@@ -82,7 +82,7 @@ export const ZEBULON: PlacePerson = {
   quietAfter: { told: SHUT },
   placeSays: [
     { told: SHUT, line: 'There is nobody by the altar. In all the wood there is not a hoof to be heard.' },
-    { told: WOKE, line: 'There is nobody by the altar. A pipe lies on the root where he sat, and it is cold.' },
+    { told: WOKE, line: 'There is nobody by the altar. A pipe lies in the mud where he sat, and it is cold.' },
     { told: ASKED_IN, line: 'The cloven prints lead away from the altar now. They go in a line, like people who have been told the way.' },
   ],
   quest: QUEST,
@@ -104,7 +104,7 @@ export const ZEBULON: PlacePerson = {
           starts: QUEST,
           marks: ALTAR,
           then: [
-            "[quietly] At Dunwich, when it was over, an old man began to tell us something. He got out one sentence. Then somebody cut in with a question for me. [pause] I answered it.",
+            "[quietly] At Dunwich, when it was over, an old man began to tell us something. He got out one sentence. Then somebody cut in with a question, and Armitage answered it. [pause] Nobody went back to him.",
             "[lower] His people write that he went to bed in his boots, and they can't wake him. He talks of a black altar, in a wood. If you come by it, let him finish.",
           ],
         },
@@ -144,22 +144,23 @@ export const ZEBULON: PlacePerson = {
         "[in a low voice] Thar's tew ways to sing it back. One shets it. That's what I was a-goin' to tell them Arkham men. [pause] T'other says, come in, an' welcome.",
       ],
     },
-    { when: [at(QUEST, 1)], lines: ["[through his fingers] Three long. [pause] Tew short is Seth Bishop's."] },
+    { when: [at(QUEST, 1)], lines: ["[through his fingers] Three long. [pause] Tew short was Seth Bishop's."] },
     ...asks(QUEST, [
       seen('An old man in a nightshirt sits on a root before the altar, in his boots, with both hands over his mouth. He looks me up and down. Then he takes one hand away.'),
       '[wandering] Be ye from the telephone? [pause] No. Ye wouldn\'t be.',
       "[wandering] I went to bed. I wear my boots, naow, on account o' my walkin'. An' then it was all daownhill.",
       "[lower] They sing, aout thar in the trees. The fust half. Then they stop, an' WAIT for ye.",
       seen('He claps both hands to his mouth. His shoulders shake. After a while he takes the hands down again, and looks at them.'),
-      "[ashamed] I know haow it goes on, ye see. We allus sung it back, up to the stones. I cain't hold it much longer, an' I cain't wake.",
-      "[hopefully] I'd wake for the 'phone. My darter's pinned a paper on me. [pause] Behind. I cain't reach it.",
+      "[ashamed] I know haow it goes on, ye see. We allus sung it back, up to the stones. I can't hold it much longer, an' I can't wake.",
+      "[hopefully] I'd wake for the 'phone. My darter's pinned a paper on me. [pause] Behind. I can't reach it.",
     ]),
   ],
 
   asks: {
     inquiries: [
       {
-        id: 'silver_key', say: ASK_KEY, first: true, met: 'kuranes', helped: true, keeps: turningKey(ID),
+        // (told when he has been found, as with Ward and Old Whateley: whichever answer he is given, he goes home with it, and there is nobody left to ask)
+        id: 'silver_key', say: ASK_KEY, first: true, met: 'kuranes', keeps: turningKey(ID),
         then: [
           "[wandering] Key... I dun't rightly know o' no key. I heerd 'em, though, up to the stone circles. They'd put up their arms. Both arms, allus. [pause] An' then the hills'd commence to rumble.",
         ],
@@ -168,7 +169,7 @@ export const ZEBULON: PlacePerson = {
       { ...ask('horror', ASK_HORROR, "[wandering] The Goat? [pause] Ye ever been kicked by a caow? She lifts it up, an' then she THINKS abaout it. Dun't ye jump then. Jump when it's a-comin' daown. Then hit her."), first: true, alive: 'shub_niggurath' },
       ask(
         'on_the_hill', 'What did you want to say, at Dunwich?',
-        "[wandering] Fifteen year gone, I heerd Ol' Whateley say as haow some day we'd hear it a-callin'. I told 'em that. An' then they all got to talkin'. [pause] What I was a-COMIN' to was, they'd sent it back, an' nobody'd sung it shet.",
+        "[wandering] Fifteen year gone, I heerd Ol' Whateley say as haow some day we'd hear a child o' Lavinny's a-callin' its father's name. I'd got that far, an' they all went to talkin'. [pause] What I was a-COMIN' to was, they'd sent it back, an' nobody'd sung it shet.",
       ),
       ask('interrupted', 'Has nobody ever let you finish?', "[mildly] My wife did. Forty year. She'd go on a-knittin', an' then she'd say, 'An' what then, Zeb?'"),
       ask('party_line', 'Who else is on your line?', "[warmly] Everybody. I sneezed into it, onct, an' four on 'em says God bless ye. [pause] It's comp'ny, nights."),
@@ -187,7 +188,7 @@ export const ZEBULON: PlacePerson = {
             then: [
               "[softly] That's what my wife'd say.",
               seen('He lays both hands on his knees. Then he sings it, in a cracked voice, looking straight before him. It is quite short. Nobody interrupts him.'),
-              "[surprised] Waal. [pause] That's the fust time I ever got to the end.",
+              "[surprised] Wal. [pause] That's the fust time I ever got to the end.",
               "[getting up] An' that's our 'phone.",
             ],
           },
@@ -205,7 +206,7 @@ export const ZEBULON: PlacePerson = {
             say: 'Tell them to come in, then, and welcome.',
             deed: 'come_in',
             then: [
-              "[doubtfully] T'other one? [pause] Waal. I s'pose it's only manners.",
+              "[doubtfully] T'other one? [pause] Wal. I s'pose it's only manners.",
               seen('He puts back his head and sings it out, in a fine, strong voice, as if he were twenty. All round us the wood comes one step nearer.'),
               "[happily] They're real pleased! They want to know whar I live. [pause] [calling] Fust haouse past the bridge!",
             ],

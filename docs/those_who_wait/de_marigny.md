@@ -74,7 +74,7 @@ On the way he asks how Carter looks. One can say it, or say that all is well, or
 | What one says | What happens | Afterwards |
 |---|---|---|
 | **It is his. I will take it to him.** | he folds it into one's coat and does up the buttons himself, to the top | Carter holds it upside down for some time. Etienne used to do up his buttons too. He answers *Is that all of it?* otherwise from then on |
-| **Keep it, and do not read any further.** | *I would have, you know.* He shuts it in the box. And if somebody comes to the house who can read it? One would have to ask him in | he has not opened the box, and knows how the second line begins. Carter: it is in a cabinet, and nobody is allowed to dust |
+| **Keep it, and do not read any further.** | *I would have, you know.* He shuts it in the box. And if somebody comes to the house who can read it? He would have to ask him in | he has not opened the box, and knows how the second line begins. Carter: it is in a cabinet, and nobody is allowed to dust |
 | **Put it in the clock.** | an umbrella and a very good pair of gloves went in there, and he never saw them again. Nor does one see this | the clock strikes, for the first time since he has had it. Forty-one. Carter may run across it |
 
 All three pay the same, none is a deed, and **none of them is wanted for any ending, helps with one, or stands in the way of one.** Nobody says that the parchment would be of use to the investigator. None of the three takes anything off the Tall Man's page either; to have told him how his friend looks, that he is tired, takes 2 ([OUTSIDENESS.md](../OUTSIDENESS.md) 3).

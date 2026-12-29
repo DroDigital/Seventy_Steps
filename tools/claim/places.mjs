@@ -7,7 +7,7 @@
  */
 
 export const VIEWS = {
-  campus: { eye: [286, 282], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // the university's quadrangle, the open sky over its roofs
+  campus: { eye: [286, 275], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // the university's quadrangle, the open sky over its roofs
   steeple: { eye: [-74.9, 246.4], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // a steeple of Arkham's before it
   pool: { eye: [955, 564.6], up: 1.75, turn: 0, pitch: -14, fov: 66 }, // the long pool of a court of Innsmouth's under it
   road: { eye: [-217, 450], up: 1.75, turn: 0, pitch: 14, fov: 66 }, // a road out of Arkham, no light but the lantern's

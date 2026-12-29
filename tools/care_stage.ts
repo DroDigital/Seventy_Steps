@@ -8,6 +8,7 @@ import { emptyInput } from '../src/core/input';
 import { WHARF } from '../src/data/careNight';
 import { careOf } from '../src/data/careFolk';
 import { LIGHT_VIEW } from '../src/render/worldLights';
+import { answer, openAsks } from '../src/systems/answers';
 import { beginCare, careAction } from '../src/systems/care';
 import { comers } from '../src/systems/careFoes';
 import { nightNow, nightParts, snores, type Hour } from '../src/systems/careNight';
@@ -17,16 +18,16 @@ import { strike } from '../src/systems/combat';
 import { spotAt } from '../src/systems/careWalk';
 import { stepGame } from '../src/systems/game';
 import { talk } from '../src/systems/npcs';
-import { nightPlayer, speak } from '../tests/nightBots';
+import { nightPlayer } from '../tests/nightBots';
 
-const w = window as unknown as { game: Game; world: { update(x: number, z: number, ms: number): void }; fxlab: { skip(s: number): void } };
+const w = window as unknown as { game: Game; world: { update(x: number, z: number, ms: number): void }; fxlab: { pass(seconds: number): void } };
 const g = w.game;
 const c = g.ecs.c;
 const at = (e: number): XZ => c.transform.get(e)!.pos;
 
 export interface Take {
   /** Brings it to where the first picture is taken. */
-  start(): void;
+  start(): Promise<void>;
   frames: number;
   every: number; // seconds between them
   /** Something done between two pictures, `i` counting from 1. */
@@ -55,14 +56,24 @@ function step(): void {
   stepGame(g, f);
 }
 
-export function go(seconds: number): void {
-  for (let i = 0; i < Math.round(seconds * 60); i++) step();
+let since = 0;
+/** ...and at every sixth of them the page has its turn: the bodies are posed, and find their way from one thing to the next as they would. */
+async function stepped(): Promise<void> {
+  step();
+  if (++since < 6) return;
+  w.fxlab.pass(since / 60);
+  since = 0;
+  await new Promise((done) => requestAnimationFrame(done));
 }
-function until(what: string, when: () => boolean, most = 200, each?: () => void): void {
+
+export async function go(seconds: number): Promise<void> {
+  for (let i = 0; i < Math.round(seconds * 60); i++) await stepped();
+}
+async function until(what: string, when: () => boolean, most = 200, each?: () => void): Promise<void> {
   for (let i = 0; i < most * 60; i++) {
     if (when()) return;
     each?.();
-    step();
+    await stepped();
   }
   throw new Error(`it did not come to that: ${what} (${nightNow(g)?.hour}, ${g.care?.trouble}, ${g.care?.minute})`);
 }
@@ -76,7 +87,7 @@ export function stand(x: number, z: number, to: XZ, off = 0.17, pitch = 0.12): v
   w.world.update(x, z, 300000);
 }
 
-function begins(): void {
+async function begins(): Promise<void> {
   bot = null;
   [button, walks] = [false, false];
   const o = g.overworld!;
@@ -100,79 +111,88 @@ function begins(): void {
   }
   o.met.add('zadok');
   teleport(g, { x: 1000, z: 830, yaw: 0 });
-  for (let i = 0; i < 30; i++) step();
+  await go(0.5);
   if (!beginCare(g, 'zadok')) throw new Error('he is in nobody\'s care');
-  for (let i = 0; i < 40; i++) step();
+  await go(0.7);
   stand(1041.3, 858.4, WHARF.lies);
-  for (let i = 0; i < 6; i++) step();
+  await go(0.1);
   careAction(g)?.run();
-  until('he sleeps', () => snores(g), 60);
+  await until('he sleeps', () => snores(g), 60);
 }
 
+/** What the man at the shore end is told, without the talk's own frame, which the page would open and keep open. */
+function says(reply: string): void {
+  const row = openAsks(g, 'civil_man').rows.find((r) => r.id === reply);
+  if (!row) throw new Error(`he cannot be told: ${reply}`);
+  answer(g, 'civil_man', row);
+  g.player.listening = null;
+}
 const enough = (): void => {
   for (const x of comers(g).values()) if (!x.idle && x.does !== 'hat' && x.does !== 'goes') c.health.get(x.e)!.hp = 0.5;
 };
-const to = (hour: Hour): void => until(hour, () => nightNow(g)!.hour === hour, 200, enough);
+const to = (hour: Hour): Promise<void> => until(hour, () => nightNow(g)!.hour === hour, 200, enough);
 const him = (): XZ => at(g.care!.e);
 
-function answered(): void {
-  begins();
+async function answered(): Promise<void> {
+  await begins();
   stand(1036, 857.4, WHARF.lies);
-  until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands');
-  speak(g, 'asleep');
+  await until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands');
+  says('asleep');
   g.player.listening = null;
 }
 const wanter = (): number => g.care!.wanter ?? [...comers(g).values()][0]!.e;
 const nearHim = (d: number): boolean => g.care!.wanter !== undefined && distXZ(at(wanter()), him()) < d;
 
-function hauled(): void {
-  answered();
-  to('apron');
+async function hauled(): Promise<void> {
+  await answered();
+  await to('apron');
   stand(1038.4, 859, { x: 1044.6, z: 858 }, 0.05, 0.2);
-  until('they have him by the heels', () => nightNow(g)!.heels !== null);
+  await until('they have him by the heels', () => nightNow(g)!.heels !== null);
   stand(1038.4, 859, { x: 1044.6, z: 858 }, 0.05, 0.2);
 }
-function minute(): void {
-  hauled();
-  until('his minute', () => g.care!.minute !== null);
+async function minute(): Promise<void> {
+  await hauled();
+  await until('his minute', () => g.care!.minute !== null);
 }
-function lostNow(): void {
-  minute();
+async function lostNow(): Promise<void> {
+  await minute();
   g.care!.minute = 0.05;
-  until('it is over', () => g.care?.over === 'lost');
+  await until('it is over', () => g.care?.over === 'lost');
 }
 
 const TAKES: Readonly<Record<string, Take>> = {
   /** The man at the shore end, hat in hand; he is answered, puts it on, and goes. */
   civil: {
-    start() {
-      begins();
+    async start() {
+      await begins();
       stand(1036, 857.4, WHARF.lies);
-      until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands');
+      await until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands');
       stand(1030.6, 857.6, WHARF.shore, 0.2);
-      go(1.2);
+      await go(1.2);
     },
     frames: 9, every: 0.7,
-    then: (i) => void (i === 2 && (speak(g, 'asleep'), (g.player.listening = null))),
+    then: (i) => void (i === 2 && (says('asleep'), (g.player.listening = null))),
   },
   /** ...as one sees him from the sleeper's side. */
-  far: { start() { begins(); stand(1036, 857.4, WHARF.lies); until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands'); stand(1040.5, 857.7, WHARF.shore, 0.1, 0.05); go(1); }, frames: 2, every: 2 },
+  far: { async start() { await begins(); stand(1036, 857.4, WHARF.lies); await until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands'); stand(1040.5, 857.7, WHARF.shore, 0.1, 0.05); await go(1); }, frames: 2, every: 2 },
   /** ...and in the talk, with the words. */
-  talk: { start() { begins(); stand(1036, 857.4, WHARF.lies); until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands'); stand(1029, 857.8, WHARF.shore, 0.2); go(0.6); talk(g, 'civil_man'); }, frames: 2, every: 1, film: true },
+  talk: { async start() { await begins(); stand(1036, 857.4, WHARF.lies); await until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands'); stand(1029, 857.8, WHARF.shore, 0.2); await go(0.6); talk(g, 'civil_man'); }, frames: 2, every: 1, film: true },
+  /** The wharf on any other night: what the place looks like by itself. */
+  plain: { async start() { stand(1030.6, 857.6, WHARF.shore, 0.2); await go(4); }, frames: 3, every: 1.5 },
   /** He, the sleeper and the lamp. */
-  sleeper: { start() { begins(); stand(1037.6, 857.5, { x: 1044, z: 858.2 }, 0.12, 0.1); go(1); }, frames: 3, every: 1.55 },
+  sleeper: { async start() { await begins(); stand(1037.6, 857.5, { x: 1044, z: 858.2 }, 0.12, 0.1); await go(1); }, frames: 3, every: 1.55 },
   /** One comes who looks at the sleeper. */
-  looks: { start() { answered(); to('apron'); stand(1039.4, 859.2, { x: 1043.4, z: 858.4 }, 0.1, 0.16); until('one is near him', () => nearHim(4.2)); }, frames: 12, every: 0.42 },
+  looks: { async start() { await answered(); await to('apron'); stand(1039.4, 859.2, { x: 1043.4, z: 858.4 }, 0.1, 0.16); await until('one is near him', () => nearHim(4.2)); }, frames: 12, every: 0.42 },
   /** The third comes up out of the water, and the lamp goes out. */
-  dark: { start() { answered(); to('three'); stand(1038.6, 857.8, { x: 1045.4, z: 857.6 }, 0.12, 0.1); until('one comes up', () => [...nightNow(g)!.climbs.values()].some((t) => t >= 0)); }, frames: 12, every: 0.4 },
+  dark: { async start() { await answered(); await to('three'); stand(1038.6, 857.8, { x: 1045.4, z: 857.6 }, 0.12, 0.1); await until('one comes up', () => [...nightNow(g)!.climbs.values()].some((t) => t >= 0)); }, frames: 12, every: 0.4 },
   /** As it is played: the three of them. */
-  three: { start() { answered(); to('three'); stand(1040.6, 857.6, { x: 1030, z: 858 }, 0.12, 0.1); bot = nightPlayer(g, { manner: 'learns', seed: 4 }); until('they are here', () => [...comers(g).values()].some((x) => distXZ(at(x.e), at(g.player.id)) < 4)); }, frames: 15, every: 0.7, hand: 'fights' },
+  three: { async start() { await answered(); await to('three'); stand(1040.6, 857.6, { x: 1030, z: 858 }, 0.12, 0.1); bot = nightPlayer(g, { manner: 'learns', seed: 4 }); await until('they are here', () => [...comers(g).values()].some((x) => distXZ(at(x.e), at(g.player.id)) < 4)); }, frames: 15, every: 0.7, hand: 'fights' },
   /** One who has had enough picks up his hat, and goes home. */
   hat: {
-    start() {
-      answered();
-      to('apron');
-      until('one is near him', () => nearHim(4.6));
+    async start() {
+      await answered();
+      await to('apron');
+      await until('one is near him', () => nearHim(4.6));
       const e = wanter();
       const p = at(e);
       stand(p.x + 2.6, p.z + 0.7, p, 0.25, 0.14);
@@ -182,28 +202,28 @@ const TAKES: Readonly<Record<string, Take>> = {
     frames: 12, every: 0.32,
   },
   hauled: { start: hauled, frames: 12, every: 0.45 },
-  minute: { start() { minute(); go(6); }, frames: 6, every: 0.8 },
+  minute: { async start() { await minute(); await go(6); }, frames: 6, every: 0.8 },
   /** A hand is held out to him, and they let go. */
-  hand: { start() { minute(); go(3); stand(him().x - 0.9, him().z - 1.1, him(), 0.5, 0.22); button = true; }, frames: 12, every: 0.55, then: (i) => void (button = i < 6) },
+  hand: { async start() { await minute(); await go(3); stand(him().x - 0.9, him().z - 1.1, him(), 0.5, 0.22); button = true; }, frames: 12, every: 0.55, then: (i) => void (button = i < 6) },
   /** The sea has him. */
   lost: { start: lostNow, frames: 9, every: 0.25 },
   /** The planks afterwards. */
   after: {
-    start() {
-      lostNow();
-      go(20);
+    async start() {
+      await lostNow();
+      await go(20);
       const spot = spotAt(careOf('zadok')!.lost.at!)!;
       stand(spot.x - 2.6, spot.z - 0.6, spot, 0.12, 0.24);
-      go(2);
+      await go(2);
     },
     frames: 2, every: 1,
   },
   /** At a lamp of the town: the investigator, and what he throws. */
-  town: { start() { lostNow(); go(20); stand(1003, 853, { x: 990, z: 850 }); go(1); }, frames: 1, every: 1 },
-  shadow: { start() { byLamp(); go(0.6); }, frames: 3, every: 0.8 }, // (after `town`: the lamps are those that are drawn)
-  shadow_walks: { start() { byLamp(); walks = true; }, frames: 9, every: 0.3 },
+  town: { async start() { await lostNow(); await go(20); stand(1003, 853, { x: 990, z: 850 }); await go(1); }, frames: 1, every: 1 },
+  shadow: { async start() { byLamp(); await go(0.6); }, frames: 3, every: 0.8 }, // (after `town`: the lamps are those that are drawn)
+  shadow_walks: { async start() { byLamp(); walks = true; }, frames: 9, every: 0.3 },
   /** He is given up, and one looks at the sea. */
-  sea: { start() { begins(); stand(1036, 857.4, WHARF.lies); until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands'); stand(1028.7, 857.9, WHARF.shore, 0.2); go(0.4); speak(g, 'the_water'); g.player.listening = null; }, frames: 12, every: 1.1, film: true },
+  sea: { async start() { await begins(); stand(1036, 857.4, WHARF.lies); await until('the man at the shore end', () => nightNow(g)!.civil?.does === 'stands'); stand(1028.7, 857.9, WHARF.shore, 0.2); await go(0.4); says('the_water'); g.player.listening = null; }, frames: 12, every: 1.1, film: true },
 };
 
 /** Beside the nearest lamp that is lit, two metres from it. */

@@ -11,7 +11,7 @@
 
 import { ASK_HORROR } from '../asks/common';
 import { GOOD, WEIGHT } from '../outside';
-import { gaveKey, heardKey, keptKey, lostKey, replyKey } from '../outsideKeys';
+import { gaveKey, heardKey, keptKey, lostKey, replyKey, turnedKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
 import { ask, asks, at } from '../topics';
@@ -124,7 +124,7 @@ export const B67: PlacePerson = {
   topics: [
     { told: keptKey(ID), lines: ['[evenly] Good evening. [long pause] Do not mind us. Mr. Akeley and I were not saying anything.'] }, // (at Akeley's side, once he has been carried there)
     { told: OFFERED, lines: ['[evenly] Good evening. [pause] You did say that you would. I have told Mr. Akeley. I have told him twice.'] },
-    { told: HOUR, lines: ['[evenly] Good evening. [pause] They have asked after your boots.'] },
+    { told: HOUR, untold: turnedKey('lent_out'), lines: ['[evenly] Good evening. [pause] They have asked after your boots.'] },
     { told: STRUCK, lines: ['[evenly] I have sent Mr. Akeley a line, to say that there is no ill feeling. [pause] Somebody else had to hold the pen.'] },
     { when: [at(QUEST, 'done')], lines: ['[evenly] I heard you coming for quite five minutes. [pause] Gravel. It is a very good sound.'] },
     { when: [at(QUEST, 1)], lines: ['[evenly] The Roost. You will know it by the hole in the roof. That is the way out.'] },
@@ -153,7 +153,6 @@ export const B67: PlacePerson = {
       ask('where_been', 'Where have you been?', '[evenly] Thirty-seven celestial bodies, and eight of them outside the galaxy. [pause] I have not once been asked to wipe my feet.'),
       { ...ask('horror', ASK_HORROR, '[evenly] Rhan-Tegoth. We were introduced. When it stamps, a ring runs out along the floor, and one of my lens machines tried to outrun it. [pause] Go through the ring. This is the new machine.'), first: true, alive: HALL },
       ask('no_harm', 'Has it done you no harm?', '[evenly] Not in the least. When the plugs are out I drop off, and have the most vivid dreams. [pause] Of late I dream that I am going upstairs.'),
-      ask('switches', 'What are all the switches for?', '[evenly] To the left, and I am off. The order does not matter. I like the lens machine to be the last. [pause] I like to see who it is.'),
       { ...ask('of_akeley', 'What do you make of Mr. Akeley?', '[evenly] A delightful man. He has answered everything I ever asked him. [pause] I do not know one thing about him.'), met: 'akeley' },
     ],
     questions: [
@@ -197,12 +196,13 @@ export const B67: PlacePerson = {
           },
         ],
       },
-      { // THE ROAD BEGINS HERE (docs/IN_YOUR_CARE.md 4.6): `carry` gets `cares: ID`, and his words as the plugs come out for `then`; this question goes then, and `OFFERED` with it
+      { // THE ROAD BEGINS HERE (docs/IN_YOUR_CARE.md 4.6): `carry` gets `cares: ID`, and his words as the plugs come out for `then`; `OFFERED` goes then. And *Not before Thursday* becomes the leaving row, in place of *Not now*: kept as an answer it would shut the road for good
         id: ROAD,
         when: [at(QUEST, 'done')],
         asks: [
           '[evenly] I wonder whether I might ask you something. I did want to look in at Round Hill before I go. I have asked since 1902. [pause] It is always the next time.',
-          '[evenly] And I should like, just once, to be taken by somebody who walks. Only as far as the sign at the rivers of pitch. [pause] I understand that it is some way.',
+          '[evenly] And I should like, just once, to be taken by somebody who walks. Only as far as the sign at the rivers of pitch.',
+          '[evenly] They will not be angry. [pause] They will simply want me back, and then I should be gone for rather a long time.',
         ],
         leave: 'Not now.',
         replies: [

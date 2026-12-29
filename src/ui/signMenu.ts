@@ -26,7 +26,7 @@ import type { Game } from '../systems/components';
 import { buyUpgrade, upgradeName } from '../systems/insight';
 import { closedBy, heldOpen, listed, nextNeed } from '../systems/veil';
 import { currentLead } from '../systems/lead';
-import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nextLevelCost } from '../systems/levels';
+import { buyLevel, canLevel, LEVEL_IDS, levelName, levelsBought, might, nameHurt, nextLevelCost } from '../systems/levels';
 import { boon } from '../systems/relicLoadout';
 import { slotsOf } from '../systems/relics';
 import { levelGain } from './levelGains';
@@ -97,7 +97,7 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
       b.dataset.ignite = `lvl:${id}`;
       count(b, bought, LEVELS[id].max);
       withSign(b, LEVEL_SIGN[id]);
-      if (!full) chips(b, [{ text: levelGain(id, bought, boon(g, 'health'), boon(g, 'stamina')), tone: 'good' }]);
+      if (!full) chips(b, [{ text: levelGain(id, bought, boon(g, 'health') * nameHurt(g), boon(g, 'stamina')), tone: 'good' }]);
       meter(b, bought / LEVELS[id].max);
       price(b, full ? t('sign.max') : t('sign.echoes', { n: grouped(nextLevelCost(g, id)) }), full ? 'max' : canLevel(g, id) ? 'ok' : 'no');
       tagInspect(b, bodyInspect(g, id, bought, full));
@@ -200,19 +200,27 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     return `${t('sign.courtNone')} ${first.endsWith(here) ? first.slice(0, -here.length) : first}`;
   };
 
-  /** The foot of the page in his own hand (docs/OUTSIDENESS.md 3.4), for whoever never opens a journal: what let go in the dark of this rest, or what is held and by how much, and how much room there is; and, where he has another name, the row by which he says his own. */
+  /**
+   * The foot of the page in his own hand (docs/OUTSIDENESS.md 3.4), for whoever never opens a journal: what let go in the dark of this rest, or what is held and by how
+   * much, and how much room there is (which a small window leaves to the page itself).
+   */
   const page = (panel: HTMLElement): void => {
-    const { lines, canSay } = signBook(g);
-    if (!lines.length && !canSay && !said) return;
+    const { lines } = signBook(g);
+    if (!lines.length && !said) return;
     const place = pinned(panel);
     if (said) box(place, 'fine', t('book.said'));
-    if (lines.length) box(place, 'fine', lines.join(' '));
-    if (!canSay || said) return; // (one step at a rest)
-    marked(button(place, t('book.sayName'), () => {
+    if (!lines.length) return;
+    const foot = box(place, 'fine', lines[0]);
+    if (lines[1]) box(foot, 'room', ` ${lines[1]}`, 'span');
+  };
+  /** Where he has another name: his own, said three times. It stands at the head of the levels, and scrolls away with them; the light begins on the tab above it, so that nobody says it by hammering E. */
+  const ownName = (list: HTMLElement): void => {
+    if (!signBook(g).canSay || said) return; // (one step at a rest)
+    marked(button(list, t('book.sayName'), () => {
       said = sayName(g);
       screen.pulse?.();
       main.redraw?.();
-    }, true, t('book.sayNote'), t('book.sayNote')), SIGNS.elder);
+    }, true, '', t('book.sayNote')), SIGNS.elder);
   };
   let said = false; // he has said his name at this rest
 
@@ -239,7 +247,10 @@ export function createSignMenu(g: Game, go: (words: string, jump: () => void, li
     }
     tabs(panel, TABS(), tab, (i) => ((tab = i), main.redraw?.()), main);
     const { split, list } = columns(panel);
-    if (tab === 0) grow(list);
+    if (tab === 0) {
+      ownName(list);
+      grow(list);
+    }
     else if (tab === 1) arms(list);
     else if (tab === 2) relicsTab(list, g, (slot, on) => screen.show(slotPage(g, slot, () => (screen.pulse(), screen.show(main)), on)));
     else if (tab === 3) travelTab(list);

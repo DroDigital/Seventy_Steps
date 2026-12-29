@@ -287,7 +287,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       lay(v.own!.struck);
     }
     const lamp = v.own!.lamp;
-    if (lamp) kindle(v, { x: lamp.at.x, y: lamp.at.y, z: lamp.at.z, kind: 'lamp', flame: 0, power: lamp.power });
+    if (lamp) kindle(v, { x: lamp.at.x, y: lamp.at.y, z: lamp.at.z, kind: 'lamp', flame: 0, power: lamp.power, mendsSanity: true });
   }
 
   function draw(id: Entity, v: View, alpha: number, time: number): void {

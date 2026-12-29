@@ -19,6 +19,8 @@ and seed are in `tools/voices/doors.json`. Zadok Allen's voice was designed agai
 The people who wait at the places (Major Clapham-Lee and the rest; `src/data/placePeople/`, where their lines stand as they are performed) have a voice each that was
 designed for them for this game in the same way, on the same day and after it: `tools/voices/people.json`.
 
+The tall man (`src/data/tallMan.ts`, `src/data/asks/tall_man*.ts`) has one that was designed for him in the same way on 29 December 2026: `tools/voices/people.json`.
+
 A file is named by who says the line and a hash of its words (`src/data/speech.ts`, `clipOf`), so a line
 whose words change needs a new recording, and one whose capitals or marks change does not.
 `index.json` lists the files there are; a line with no file here is shown, and not heard.

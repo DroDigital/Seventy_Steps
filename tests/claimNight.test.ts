@@ -10,6 +10,8 @@ import { claim } from '../src/systems/outsideness';
 /** The seconds at which the night stands at a phase. */
 const at = (phase: number): number => (phase - CLOCK.start + 1) * CLOCK.night;
 
+createWorldGame(); // the land is planned once, before any one test's time runs
+
 describe('what stays of the thing in the night sky (docs/OUTSIDENESS.md 4.4)', () => {
   it('is not there before it has been seen, nor under a roof, nor early in the night', () => {
     const g = createWorldGame();

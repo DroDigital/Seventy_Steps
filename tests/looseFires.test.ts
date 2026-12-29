@@ -90,6 +90,8 @@ describe('the fires that belong to no place (2026-12-22)', () => {
     const full = lamp();
     expect(full).toBeGreaterThan(0);
     expect(lights.lightAt(2, 0, 0, 3)).toBe(0); // (what burns in a fight is no lamp to rest by: the simulation is as it was)
+    kindle(id, { ...spot, kind: 'lamp', mendsSanity: true });
+    expect(lights.lightAt(2, 0, 0, 3)).toBeGreaterThan(0); // (2026-12-29: but the lantern of somebody who waits is one: it stood in the land before it went with his hand)
     kindle(id, { ...spot, power: 0.25 });
     expect(lamp()).toBeCloseTo(full * 0.25, 5);
     kindle(id, null);

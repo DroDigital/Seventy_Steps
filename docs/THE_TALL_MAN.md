@@ -23,6 +23,8 @@ He stands by the white stone with his hands folded. The book lies open and he is
 
 One voice for all four speakers and the corner, made for him and near none of the others: a cultivated man of no age, mellow, close, warm, unhurried; an accent nobody could name. Not deep on purpose. He pauses seldom, and never before the word that matters: a line of his is over before one has heard what was in it. No growl, no whisper, no breath, no menace, and above all no smile: the actor must believe that he is being kind, since he is. Whoever listens should like him. (The Black Man, the Pharaoh and the Crawling Chaos keep their own voices.)
 
+He has it since 29 December 2026: the third of six trial voices, the author's choice, a clear and light baritone of about fifty, dry and gentle (`tools/voices/people.json`, `tall_man`; [VOICES.md](VOICES.md), "The tall man").
+
 Sample for the casting, three sentences: *[pleasantly] Good evening. I did not like to interrupt. It was a hard bench to lie down on. I would have asked for a cushion.*
 
 ## How he stands and moves

@@ -6,7 +6,7 @@
 
 *The Mound* (text `mo`). A “noblewoman of moderate beauty and of at least average intelligence named T’la-yub” [mo], out of “a primordial family of gate-lords” [mo] that had come down in the world and kept one thing: a way out that everybody else had forgotten. She loved the Spaniard and gave it to him, “under the promise that he would let her accompany him” [mo]. He meant to leave her with the Indians and marry in Spain. Three days up, at what was to be the last rest, they were woken. One of the five beasts with his gold had gone home. He was given back his rooms. She was sent to the arena, and set to watch at the place where her own way out came to the surface.
 
-What we make of it: she is a lady of a poor and proud house, and she is tired. She does not reproach him. She has understood that one night it may be he who comes to the gate and she who has to stop him, and she would like that not to happen. After that she would like the rest of the sleep they were woken out of.
+What we make of it: she is a lady of a poor and proud house, and she is tired. She does not reproach him. She has understood that one night it may be he who comes to the gate and she who has to stop him, and she would like that not to happen. After that she would like the rest of the sleep they were woken out of; or, if she is to stand at a gate, that it should be somebody's, and best of all hers.
 
 **This is not the gate she was set at.** That was the mound, far above. They send her from one to the next, and she says so.
 
@@ -46,7 +46,7 @@ What reads as black at twelve metres: 1 a tall bell with a light swinging beside
 **The cord:** the right hand goes to the mantle, takes the cord, and lifts it straight up and over the collar, still tied, without bending or slowing; and lays it in the other's hand, and closes that hand with her own.
 **After the warning is carried:** the torch is held out as far from her as the arm will go. It is heavy now, and it was not before.
 **The watch ended** (`end`): the fingers are opened one by one by somebody else. The flame turns yellow and goes out. Both hands hang. Then the right one comes up in the old greeting, and it finishes: it passes on over where the brow was, and down, in one long easy line. She stands like that until one looks away. When one looks back there is nobody, and the torch lies burnt out on the lowest step.
-**The gate her own** (`hers`): she stands above, on the platform before the door, the torch upright and still. No more swing. She turns to look the door over; the right hand strokes the dust off a carving and looks for somewhere to put it. The greeting has come right here too. When somebody comes, the torch dips to show them the step.
+**The gate her own** (`hers`): she stands above, on the platform before the door, the torch upright and still. No more swing. She turns to the door, and the torch goes slowly up it from sill to lintel; the right hand strokes the dust off a carving and looks for somewhere to put it. The greeting has come right here too. When somebody comes, the torch dips to show them the step.
 
 **What is heard:** nothing of her at all, not even cloth. The flame has a thin high note like a wet finger on a glass, and it stops while there are words. That is how one knows that they are words.
 

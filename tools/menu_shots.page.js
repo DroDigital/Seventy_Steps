@@ -62,6 +62,7 @@ import { questSystem } from '/src/systems/quests.ts';
 import { COURT_SIGN } from '/src/systems/endings.ts';
 import { waysSave } from './menu_shots.ways.js';
 import { bookTitle } from '/src/systems/bookWords.ts';
+import { PALED } from '/src/data/outsideKeys.ts';
 
 const q = new URLSearchParams(location.search);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -350,6 +351,8 @@ export async function startLab() {
     await wait(500);
     await painted();
   };
+  /** One of those saves, with nothing open. */
+  const saved = (which) => { spoilt = true; waysSave(g, which); g.overworld.told.delete(PALED); };
   /** The menu of the Court's own Elder Sign, for one of them. */
   const waysSign = async (which) => {
     spoilt = true;
@@ -365,5 +368,5 @@ export async function startLab() {
   };
   /** The end of the page that is open. */
   const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
-  return { ways, book, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { ways, book, saved, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

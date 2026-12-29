@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { capForm, capWay } from '../../src/render/careActs/hats';
+import { capForm, capWay, skullForm, type CapWay } from '../../src/render/careActs/hats';
 import { parseModel, type CreatureModel } from '../../src/render/models/modelFormat';
 import { morphOffsets } from '../../src/render/models/modelMorphs';
 import { boneMatrices, createPose, createScratch, sampleClip } from '../../src/render/models/modelPose';
@@ -60,19 +60,21 @@ export class Beasts {
     for (const [name, { model, clip, at }] of this.all) {
       if (clip !== 'hybrid_hat') continue;
       this.way ??= capWay(model);
-      this.form ??= capForm(model);
-      const m = this.way(at);
-      if (!m) continue;
+      this.form ??= { cap: capForm(model), head: skullForm(model) };
+      const both = this.way(at);
+      if (!both) continue;
       const tr = of(name);
-      const g = this.form.clone().applyMatrix4(new THREE.Matrix4().makeRotationY(tr.yaw).setPosition(tr.pos.x - zero.x, tr.pos.y - zero.y, tr.pos.z - zero.z).multiply(m));
-      const n = g.getAttribute('position').count;
-      const take = (k: string): Float32Array => Float32Array.from(g.getAttribute(k).array);
-      out.push({ name: 'cap', mesh: null as unknown as THREE.Mesh, body: false, n, index: Array.from({ length: n }, (_, i) => i) as unknown as Piece['index'], uv: take('uv'), color: take('color').map((c) => c / 1.9), picture: null, parts: null, at: take('position'), normal: take('normal'), double: true, glow: 0 });
+      for (const what of ['cap', 'head'] as const) {
+        const g = this.form[what].clone().applyMatrix4(new THREE.Matrix4().makeRotationY(tr.yaw).setPosition(tr.pos.x - zero.x, tr.pos.y - zero.y, tr.pos.z - zero.z).multiply(both[what]));
+        const n = g.getAttribute('position').count;
+        const take = (k: string): Float32Array => Float32Array.from(g.getAttribute(k).array);
+        out.push({ name: what, mesh: null as unknown as THREE.Mesh, body: false, n, index: Array.from({ length: n }, (_, i) => i) as unknown as Piece['index'], uv: take('uv'), color: take('color').map((c) => c / 1.9), picture: null, parts: null, at: take('position'), normal: take('normal'), double: true, glow: 0 });
+      }
     }
     return out;
   }
-  private way?: (frame: number) => THREE.Matrix4 | null;
-  private form?: THREE.BufferGeometry;
+  private way?: (frame: number) => CapWay | null;
+  private form?: { cap: THREE.BufferGeometry; head: THREE.BufferGeometry };
 
   pieces(zero: THREE.Vector3): Piece[] {
     return [...this.all.values()].map(({ model, mats, piece, morphs, weights }) => {

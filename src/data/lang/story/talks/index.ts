@@ -17,6 +17,14 @@ import { LAVINIA_TALK } from './lavinia';
 import { OLD_WHATELEY_TALK } from './old_whateley';
 import { NOYES_TALK } from './noyes';
 import { JAN_MARTENSE_TALK } from './jan_martense';
+import { OLD_ONE_TALK } from './old_one';
+import { DANFORTH_TALK } from './danforth';
+import { KHEPHNES_TALK } from './khephnes';
+import { TLA_YUB_TALK } from './tla_yub';
+import { GENERAL_TALK } from './general';
+import { NURSE_TALK } from './nurse';
+import { BARZAI_TALK } from './barzai';
+import { PARKER_TALK } from './parker';
 import { AKELEY_TALK } from './akeley';
 import { AMMI_TALK } from './ammi';
 import { ASSISTANT_TALK } from './assistant';
@@ -75,6 +83,14 @@ export const TALKS: Readonly<Record<string, ThreeTongues>> = {
   old_whateley: OLD_WHATELEY_TALK,
   noyes: NOYES_TALK,
   jan_martense: JAN_MARTENSE_TALK,
+  old_one: OLD_ONE_TALK,
+  danforth: DANFORTH_TALK,
+  khephnes: KHEPHNES_TALK,
+  tla_yub: TLA_YUB_TALK,
+  general: GENERAL_TALK,
+  nurse: NURSE_TALK,
+  barzai: BARZAI_TALK,
+  parker: PARKER_TALK,
   akeley: AKELEY_TALK,
   ammi: AMMI_TALK,
   assistant: ASSISTANT_TALK,

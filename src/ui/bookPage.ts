@@ -37,12 +37,12 @@ export function writeBook(host: HTMLElement, g: Game, small = false): BookPage |
   Object.assign(leaf.style, { fontFamily: hand.face, fontSize: captionSize((small ? 13.5 : 16) * hand.size) });
   if (page.head) el(leaf, 'p', page.head).className = 'whose';
   for (const line of small ? page.lines.slice(-LAST) : page.lines) writeLine(leaf, line);
-  const foot = box(leaf, 'foot');
+  const foot = box(leaf, 'pagefoot');
   for (const line of page.foot) el(foot, 'p', line);
   if (page.small) el(foot, 'small', page.small);
   return page;
 }
-const LAST = 6; // lines seen of it in the journal's list
+const LAST = 3; // lines seen of it in the journal's list, with what the page says under them
 
 /** The page held open. */
 export function openBook(g: Game, back: () => void): Page {
@@ -50,6 +50,7 @@ export function openBook(g: Game, back: () => void): Page {
     back,
     wide: 760,
     high: 690,
+    atEnd: true, // (what was written last, and what the page says of itself)
     get backKeys() { return [keyLayout.journal]; },
     build(p) {
       title(p, bookPage(g)?.title ?? '', { kicker: t('journal.title') });

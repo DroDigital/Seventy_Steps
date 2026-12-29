@@ -98,8 +98,13 @@ function place(still: Still): Place {
   const bloom = createBloom(w, h, THREE.HalfFloatType);
   tell(post.uniforms, still.post);
   // (the shafts of the moon and the lantern in the mist are cut by depth maps that a still does not keep)
-  post.uniforms.uShaft.value.set(0, post.uniforms.uShaft.value.y, post.uniforms.uShaft.value.z, 0);
-  post.uniforms.uLanternShaft.value.set(0, 0, 0, 0);
+  const lit = new THREE.DataTexture(new Uint8Array(4).fill(255), 1, 1); // the shadows' depth maps are not kept: the moon and the lantern light the mist as if nothing stood in their way
+  lit.needsUpdate = true;
+  for (const map of ['uShadowMap', 'uShadowFarMap', 'uLShadowMap'] as const) post.uniforms[map].value = lit;
+  if (still.flow) {
+    (post.uniforms.tFlow.value as THREE.DataTexture).image.data!.set(still.flow);
+    post.uniforms.tFlow.value.needsUpdate = true;
+  } else post.uniforms.uFlow.value.w = 0;
   const palette: [number, number, number][] = [];
   for (let i = 0; i < still.palette.length; i += 4) palette.push([still.palette[i]! / 255, still.palette[i + 1]! / 255, still.palette[i + 2]! / 255]);
   post.uniforms.tPalette.value = paletteTexture(palette);

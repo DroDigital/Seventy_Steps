@@ -23,7 +23,7 @@ import { zadok } from './zadok';
 export const CARE_ACTS: Readonly<Record<string, MakeCareAct>> = { zadok, civil_man: civilMan, surveyor };
 
 /** ...and who has something of their act about them whatever they are at (a hat that is no part of the body): made as soon as they are drawn. */
-const ALWAYS: ReadonlySet<string> = new Set(['civil_man']);
+const ALWAYS: ReadonlySet<string> = new Set(__DEMO__ ? [] : ['civil_man']);
 
 interface Player {
   figure: Figure;

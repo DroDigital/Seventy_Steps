@@ -20,6 +20,8 @@ const HANDED = heardKey(ID, 'handed_over');
 /** Zamacona has owned to what he meant to do with her. */
 const OWNED = askedKey('zamacona', 'did_you_go_alone');
 const SENT = at('zamacona', 'done');
+/** What he has to own to, whoever has begun it. */
+const MEANT = "[ashamed] She was to come with me. I meant to leave her with the Indians on the plains, and marry in Spain. I hadn't told her that.";
 
 const TALE: QuestDef = {
   title: 'By No Gate',
@@ -41,7 +43,7 @@ const TALE: QuestDef = {
               "[formally] A slave's cord. [pause] [lower] That's a fisherman's knot. We tie it at Luarca, and nobody ties it here.",
               "[quietly] I did it up for her myself, under the chin. She laughed at me for taking such pains.",
               "[slowly] By no gate. [pause] Because it would be her hand. [low] Yes.",
-              "[ashamed] I've written of her, you know. Of moderate beauty, I put, and average sense. I thought that I was being fair.",
+              "[ashamed] I've written of her, you know. Of moderate beauty, I put, and of at least average wits. I thought that I was being fair.",
             ],
           },
         ],
@@ -79,7 +81,7 @@ export const TLA_YUB: PlacePerson = {
   quest: QUEST,
   tale: TALE,
   things: {
-    [CORD]: { poi: '', name: "The Slave's Cord", found: 'It is brown and coarse, as long as my forearm, for holding a mantle shut. Whoever tied it did not mean it to come undone.' },
+    [CORD]: { poi: '', name: "The Slave's Cord", found: 'It is brown and coarse, for holding a mantle shut. Whoever tied it did not mean it to come undone.' },
   },
 
   leads: [
@@ -95,7 +97,7 @@ export const TLA_YUB: PlacePerson = {
           marks: 'knyan_sealed_gate',
           then: [
             "[after a silence] No. There was a lady of Tsath, T'la-yub. It was her family's own way out, and they had kept it secret since before the Flood. She made me a present of it.",
-            "[ashamed] She was to come with me. I meant to leave her with the Indians on the plains, and marry in Spain. I hadn't told her that.",
+            MEANT,
             "[lower] They gave me back my rooms. They gave her to the arena. [pause] There's a blue torch now at the sealed gate, going from side to side. I've not gone nearer than I can see it. Would you?",
           ],
         },
@@ -106,6 +108,14 @@ export const TLA_YUB: PlacePerson = {
           marks: 'knyan_sealed_gate',
           then: ["[formally] Good evening, as one does to a lady. [pause] [lower] And say who sent you. Then watch her HANDS."],
         },
+        ...([1, 2] as const).map((stage) => ({ // (to one who found her unsent)
+          id: `did_she_go_too_${stage}`,
+          say: 'Did the lady at the gate go with you?',
+          when: [SENT, at(QUEST, stage)],
+          untold: OWNED,
+          keeps: OWNED,
+          then: ["[after a silence] She did. It was her family's own way out, and she made me a present of it.", MEANT],
+        })),
         {
           id: 'caught_at_a_gate',
           say: 'What would they do, if they caught you at a gate?',
@@ -153,7 +163,7 @@ export const TLA_YUB: PlacePerson = {
       seen('I say good evening. The torch stops. The collar turns to me, and there are words in my head that I did not put there.'),
       seen('"Does Pánfilo still count his beads?"'),
       seen('"Tell him to come by no gate. They send me from one to the next, and it would be my hand."'),
-      seen("She takes the cord of the mantle and lifts it off over the collar without untying it. Nothing is in its way. She lays it in my hand, and shuts my fingers on it."),
+      seen("She takes the cord of the mantle and lifts it off over the collar without untying it. She lays it in my hand, and shuts my fingers on it."),
       seen('"He will know the knot."'),
     ]),
   ],
@@ -181,6 +191,7 @@ export const TLA_YUB: PlacePerson = {
         id: QUESTION,
         when: [at(QUEST, 2)],
         asks: [
+          seen('"It is a fine gate. Nobody has been able to tell me whose."'),
           seen('"I was asleep when they came for us. It was to be the last rest before the top. I should like to have the remainder of it."'),
           seen('She holds the torch out to one side, as far from herself as the arm will go. The fingers do not open. I do not think that they can.'),
         ],
@@ -207,7 +218,7 @@ export const TLA_YUB: PlacePerson = {
             then: [
               seen('The arm comes in again. For a while the flame does not move at all.'),
               seen('"My family never guarded a gate. We owned one."'),
-              seen('She turns round, and looks the door up and down, as far as one can say so. Then she straightens the mantle.'),
+              seen('She turns round to the door, and the light goes slowly from the sill of it to the lintel. Then she straightens the mantle.'),
               seen('"This one will want sweeping."'),
             ],
           },

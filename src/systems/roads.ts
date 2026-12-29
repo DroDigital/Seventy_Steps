@@ -297,7 +297,8 @@ function toTurning(g: Game, x: Turning): Ahead | null {
   if (!row || !stands(g, { ...row, helped: undefined, again: undefined, just: undefined }, who)) return null; // (what goes by the meeting comes with the next, and being of use to them is an errand)
   if (withheld(g, who, row) || (row.helped && !isVoice(g, who))) {
     const first = toVoice(g, who);
-    return first && { ...first, need: 'turnings', cost: first.cost + ERRANDS_OF.talk };
+    const asked = first?.how === 'right' ? openQuestions(g, who).filter((q) => !caresFor(q)).length : 0; // (what they have asked still stands when the wrong is put right)
+    return first && { ...first, need: 'turnings', cost: first.cost + (1 + asked) * ERRANDS_OF.talk };
   }
   const open = openQuestions(g, who);
   if (open[0] && !caresFor(open[0])) return { need: 'turnings', how: g.overworld!.met.has(who) ? 'answer' : 'key', cost: (1 + open.filter((q) => !caresFor(q)).length) * ERRANDS_OF.talk, who }; // (one matter at a time: what they have asked comes first)
@@ -307,7 +308,7 @@ function toTurning(g: Game, x: Turning): Ahead | null {
 function toNinth(g: Game): Ahead {
   const [who, need] = [NINTH.from, 'ninth' as const];
   const [wrong] = wrongsTo(g, who);
-  if (wrong) return { need, how: 'right', cost: 2 * ERRANDS_OF.talk, who, deed: wrong };
+  if (wrong) return { need, how: 'right', cost: (2 + openQuestions(g, who).filter((q) => !caresFor(q)).length) * ERRANDS_OF.talk, who, deed: wrong }; // (and what he has asked comes before it)
   if (g.overworld!.met.has(who) && openQuestion(g, who)) return { need, how: 'answer', cost: 2 * ERRANDS_OF.talk, who };
   return { need, how: 'ninth', cost: ERRANDS_OF.talk, who };
 }

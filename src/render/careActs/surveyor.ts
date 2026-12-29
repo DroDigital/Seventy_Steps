@@ -349,7 +349,7 @@ export class SurveyorBody implements CareAct {
   /** From the one leg to the other, now and then: the hips go, the shoulders stay over the feet. */
   private weight(p: Posture, much = 1): void {
     const over = Math.tanh(2 * this.act.life.w(6.4, 0.36)) * much;
-    p.hips.x -= 0.043 * Math.max(0, over);
+    p.hips.x -= 0.041 * Math.max(0, over);
     p.hips.x += 0.012 * Math.min(0, over);
     p.body.multiply(turnFrom(0, -3 * over, 2.6 * over));
     p.torso.multiply(turnFrom(0, 2.4 * over, -3.6 * over));
@@ -515,7 +515,7 @@ export class SurveyorBody implements CareAct {
         p.head.slerp(turnFrom(1, -4, 2), up * 0.9);
       }) },
       warms: { score: warms, ends: 'stands', within: 0.7, steps: true, lives: standing((p, t) => {
-        this.weight(p, 0.8);
+        this.weight(p, 0.8 * ramp(t, 0.9, 2.2)); // (not while the other foot is in the air)
         const s = t - 1.2;
         // he blows into the one fist and into the other: a breath in, and out; beats them together twice; and tucks the muffler in
         const [one, two] = [hold(s, -0.6, 2.6, 0.5, 0.55), hold(s, 2.2, 5.6, 0.7, 0.5)];
@@ -545,13 +545,14 @@ export class SurveyorBody implements CareAct {
         if (well) this.looks(p, this.unturned(well), on, 1.22, 5 * hold(t, 4.8, 7.6, 1.2, 1.6));
         p.torso.multiply(turnFrom(0.5 * Math.sin(t * 0.9), 0, 0));
       }) },
-      talks: { score: talks, ends: 'stands', within: 0.6, steps: true, free: { L: false }, lives: standing((p, t, m) => {
+      talks: { score: talks, ends: 'stands', within: 0.75, steps: true, free: { L: false }, lives: standing((p, t, m) => {
         this.breathes(p, 1, ramp(t, 1, 2));
         this.weight(p, ramp(t, 2, 4));
         this.onPage(p, 1, 0.4 + 0.5 * ramp(t, 0, 0.7), 0.15 + 0.03 * Math.sin(t * 17), 0, ramp(t, 0.1, 0.6) * (1 - ramp(t, 0.9, 1.35)));
         this.explains(p, t, ramp(t, 1.3, 1.9), -0.4, this.told.speaks);
         p.head.multiply(turnFrom(4 * (1 - this.told.speaks) * Math.max(0, life().w(2.2, 1.3)), 0, 0)); // (he hears one out, nodding)
-        const there = this.ear(m);
+        const ears = this.ear(m);
+        const there = ears && Math.hypot(ears.x, ears.z) < 5 ? ears : null; // (nobody is talked to from farther off: whoever is, has gone)
         this.heard = there ?? this.heard;
         const ear = this.heard && this.unturned(this.heard);
         const s = t - 1.1;
@@ -641,7 +642,8 @@ export class SurveyorBody implements CareAct {
         p.head.multiply(turnFrom(-7, 0, 0));
         if (!this.lost) this.hand(p, 'L', [[0.25, 0.13, 0.14 + 0.05 * Math.sin(this.act.life.time * 5)], [0, -0.6, 0.8], [-1, 0, 0]], 0.75, [0.6, -0.2, -1], -0.35); // the book in his fist
         // a hand to his hat, for as long as it wants one
-        this.hand(p, 'R', [[-0.09, 0.79, 0.19], [0.55, 0.75, -0.35], [0.3, -0.5, -0.8]], hold(t % 5.2, 0.5, 2.6, 0.45, 0.5), [-1, -0.15, 0.35], -0.6);
+        this.hand(p, 'R', [[-0.09, 0.79, 0.19], [0.55, 0.75, -0.35], [0.3, -0.5, -0.8]], hold(t % 5.2, 0.5, 2.8, 0.65, 0.85), [-1, -0.15, 0.35], -0.6);
+        this.hand(p, 'R', [[-0.36, 0.42, 0.24], [0.1, 0.1, 0.95], [1, 0, 0]], hold(t % 5.2, 2.2, 3.4, 0.4, 0.6), [-0.8, -0.8, -0.3], -0.6); // (and down again by his side)
         const w = m.with ? m.with.at.clone().add(V(0, 1.4, 0)) : null;
         if (w) this.looks(p, w, 0.7, 0.8);
         this.remember(p);

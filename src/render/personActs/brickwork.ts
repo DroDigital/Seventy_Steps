@@ -46,7 +46,8 @@ const WET = lime(mixRgb(BASE.bone, BASE.seaGrey, 0.15), 1.35); // as it comes of
 const clay = (seed: number): Rgb => {
   const kind = hash2(7, seed, 3);
   const red = mixRgb(BASE.rust, BASE.bone, 0.03 + 0.1 * hash2(7, seed, 1));
-  return shade(kind < 0.14 ? mixRgb(red, BASE.charcoal, 0.5) : kind > 0.89 ? mixRgb(red, BASE.bone, 0.18) : red, 0.82 + 0.34 * hash2(7, seed, 2));
+  const [r, g, b] = shade(kind < 0.14 ? mixRgb(red, BASE.charcoal, 0.5) : kind > 0.89 ? mixRgb(red, BASE.bone, 0.18) : red, 0.82 + 0.34 * hash2(7, seed, 2));
+  return [r * 0.84, g * 0.8, b * 1.2]; // (the same yellow taken out of the sand's grain: by the lantern a stack of them was a truss of straw)
 };
 export const GRAIN = 0.8; // metres the stone's texture is laid over: a brick is a piece of it, and not all of it
 const grained = (geo: THREE.BufferGeometry): THREE.BufferGeometry => worldUv(geo, { x: 0, z: 0 }, GRAIN);

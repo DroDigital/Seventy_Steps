@@ -24,7 +24,7 @@ const TALE: QuestDef = {
     {
       goal: { kind: 'talk', npc: ID },
       waits: true,
-      note: 'Danforth is up at the lookout, on a crate, with his back to the pass. He looked behind him once, flying out, and he has never said what was there. Professor Dyer has given up asking. I am only to sit with him for a while.',
+      note: 'Danforth is up at the lookout, on a crate, with his back to the pass. He looked behind him once, flying out, and he has never said what was there. Professor Dyer has asked him often enough. I am only to sit with him for a while.',
     },
     {
       goal: {
@@ -65,7 +65,7 @@ export const DANFORTH: PlacePerson = {
   light: 'lantern',
   placeSays: [
     { told: CAP, line: 'The glass has its cap on. Somebody has tied a scarf round it as well.' },
-    { told: LOOK, line: 'There is a second crate beside the first. Both of them have their backs to the pass.' },
+    { told: LOOK, line: 'Danforth is sitting at the one end of his crate now, and there is room at the other.' },
   ],
   quest: QUEST,
   tale: TALE,
@@ -92,7 +92,7 @@ export const DANFORTH: PlacePerson = {
           say: 'What did Danforth see?',
           when: [at('elder_city', 'done'), at(QUEST, 0)],
           marks: VISTA,
-          then: ["[low] I don't know. He whispers a word or two, and takes it back the moment he has hold of himself. I've a page of them. They don't add up to anything I'd care to add up."],
+          then: ["[low] I don't know. He whispers a word or two, and takes it back the moment he has hold of himself. I've a page of them."],
         },
         ...([1, 2] as const).map((stage) => ({
           id: `danforth_glass_${stage}`,
@@ -102,7 +102,7 @@ export const DANFORTH: PlacePerson = {
         })),
       ],
       after: [
-        { told: CAP, lines: ["[warmly] He walked in here while we were eating, and had two helpings, and beat me at cribbage. Then he went back up. [amused] He says that somebody has to mind the cap."] },
+        { told: CAP, lines: ["[warmly] He walked in here while we were eating, and had two helpings, and beat me at cribbage. [pause] I didn't ask him a thing."] },
         { lines: ["[slowly] I asked him again, from habit. He said that there were two of you now, and I'd get nothing out of either. He was LAUGHING. [pause] No. I shan't ask you."] },
       ],
     },
@@ -138,7 +138,7 @@ export const DANFORTH: PlacePerson = {
         id: 'silver_key', say: ASK_KEY, first: true, met: 'kuranes', helped: true, keeps: turningKey(ID),
         then: ["[whispering] Yog-Sothoth. The moon-ladder. The original, the eternal, the undying. [pause] [too loud] No. That's out of the book. I read the whole of the book. [pause] That was reading."],
       },
-      { ...ask('sky', ASK_SKY, "[rocking faster] I was sitting this way round. The snow lit up, all of it, with me in the middle. [pause] So I looked at my shadow. I've had practice."), claimed: true },
+      { ...ask('sky', ASK_SKY, "[rocking faster] I was sitting this way round. The snow lit up, all of it, with me in the middle. [pause] So I looked at my shadow, and I said my stations."), claimed: true },
       ask(
         'the_stations', 'What is it that you say under your breath?',
         "[embarrassed] Stations. It's the tunnel from Boston out to Cambridge. I said them out loud, running, with that thing coming up behind us. [pause] They came out in the right order every time.",
@@ -146,12 +146,12 @@ export const DANFORTH: PlacePerson = {
       ),
       ask(
         'penguins', 'Is there anything up here that is harmless?',
-        "[brightening] The penguins! They're six feet high, and they've no eyes, and all they ever do is run away. [ruefully] I met one in the dark. I screamed, and IT screamed.",
+        "[brightening] The penguins! They're six feet high, and they've no eyes. [ruefully] I met one in the dark. I screamed, and IT screamed.",
       ),
-      ask(
-        'the_cry', 'What was it that the thing in the city sang?',
-        "[flatly] Tekeli-li. Poe has it, and nobody could ever tell me where he got it. [quickly] There are more of them. If one starts, get a rock between you, and stay there until it stops.",
-      ),
+      {
+        ...ask('the_cry', 'What was it that the thing in the city sang?', "[flatly] Tekeli-li. Poe has it, and nobody could ever tell me where he got it. [quickly] There are more of them. If one starts, get a rock between you."),
+        when: [at('elder_city', 'done')],
+      },
       ask('tell_dyer', 'Would it help to tell Professor Dyer?', "[with a short laugh] He thinks it's a TOOTH. He thinks that it'll stop once it's out. [pause] It would only be out."),
     ],
     questions: [
@@ -198,7 +198,7 @@ export const DANFORTH: PlacePerson = {
     'South Station Under. Washington Under. Park Street Under.',
     'Kendall. Central. Harvard.',
     "[whispering] The windowless solids. [sharply] I didn't say anything.",
-    seen('He has heard somebody coming. He looks at my boots, and moves along the crate.'),
+    seen('He has heard me. He looks at my boots, and moves along the crate.'),
   ],
   hush: { told: CAP },
 

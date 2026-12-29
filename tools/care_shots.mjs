@@ -5,8 +5,8 @@
  *
  *   node tools/care_shots.mjs <out> [--url http://127.0.0.1:5173] [--takes civil,sleeper,looks,...] [--hud] [--across 3] [--every 0.4] [--frames 9] [--bright]
  *
- * The takes, in the order in which they are best asked for: civil far talk sleeper looks dark three hat hauled minute hand lost after town shadow shadow_walks sea. --hud: the whole page
- * with its words and marks, and not the game's picture alone. --bright: for seeing form, never for judging light.
+ * The takes, in the order in which they are best asked for: plain civil far talk sleeper looks dark three hat hauled minute hand lost after town shadow shadow_walks sea. --hud: the whole page
+ * with its words and marks, and not the game's picture alone (or for one take: minute@hud). --bright: for seeing form, never for judging light.
  */
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ const TAKES = ['--url', '--takes', '--across', '--every', '--frames', ...PAGE_FL
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const [out] = args.filter((a, i) => !a.startsWith('--') && !TAKES.includes(args[i - 1]));
 const across = Number(flag('--across', 3));
-const hud = args.includes('--hud');
+let hud = args.includes('--hud');
 mkdirSync(out, { recursive: true });
 
 /** The stage and the tests' players as one module; whatever is the game's stays the page's own, so that there is one night and not two. */
@@ -63,7 +63,6 @@ await page.evaluate(async (bright) => {
   window.careStage = await import('/__care_stage.js');
   window.world.update(1030, 858, 300000);
 }, args.includes('--bright'));
-if (!hud) await page.evaluate(() => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = 'hidden')));
 
 const draw = async (n = 2) => {
   await page.evaluate(async (count) => {
@@ -76,12 +75,15 @@ const draw = async (n = 2) => {
   return url;
 };
 
-for (const name of flag('--takes', 'civil,sleeper,looks,dark,hat,minute').split(',')) {
+for (const asked of flag('--takes', 'civil,sleeper,looks,dark,hat,minute').split(',')) {
+  hud = args.includes('--hud') || asked.endsWith('@hud');
+  const name = asked.replace('@hud', '');
+  await page.evaluate((words) => document.querySelectorAll('body > div').forEach((d) => (d.style.visibility = words ? '' : 'hidden')), hud);
   try {
     const t = await page.evaluate(async (which) => {
       window.fxlab.hold(true);
       const one = window.careStage.take(which);
-      one.start();
+      await one.start();
       return { frames: one.frames, every: one.every, film: !!one.film };
     }, name);
     await made(page);
@@ -97,11 +99,7 @@ for (const name of flag('--takes', 'civil,sleeper,looks,dark,hat,minute').split(
           await page.waitForFunction(([was, n]) => window.game.frame >= was + n, [from, Math.round(every * 60)], { timeout: 60000 }).catch(() => {});
           await page.evaluate(() => window.fxlab.hold(true));
         } else for (let left = every; left > 1e-6; left -= 0.1) {
-          await page.evaluate(async (s) => {
-            window.careStage.go(s);
-            window.fxlab.pass(s);
-            await new Promise((done) => requestAnimationFrame(done)); // (the bodies are posed at every tenth, as they would be)
-          }, Math.min(0.1, left));
+          await page.evaluate((s) => window.careStage.go(s), Math.min(0.1, left));
         }
       }
       pics.push(await draw(i ? 1 : 3));

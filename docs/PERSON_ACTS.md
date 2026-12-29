@@ -118,3 +118,15 @@ themselves are not in the repository. Before a new one is made look whether `lif
 ## In the running game
 
 `node tools/act_shots.mjs <out> <who> ...` (`npm run dev` running): from the path, from four metres, in the talk, and with a rat between. It is the last look, and not the first: a sheet takes seconds, and this takes minutes.
+
+## Two bodies
+
+Somebody in the investigator's care (docs/IN_YOUR_CARE.md) is not at an act of their own but at what is done to them: they are lain down, woken, dragged, taken by the arm. The systems say one word
+for each body and nothing of how (`careBeat(g, e, is, with?, again?, and?)`, src/systems/careBeat.ts); the act in `src/render/careActs/<who>.ts` finds its way there from wherever the body is, and may be
+broken off at any step. A new one of the seven is a file there with `moves` (a `Score` of postures: hips, trunk, hands and feet as places, not angles), and a line in `CARE_ACTS`. What holds for all:
+
+- **A posture is wanted, and a body is led to it** (`posture.ts`): hips first, the hands later, the head on its own time, each with the speed it already had. A foot that must go elsewhere is lifted, goes, and is set down; a hand that crosses goes round the ribs; an elbow swings out before a wrist is turned past what a forearm can do; hips come down where a leg would not reach (`footed`). In a `Score` give the first key the feet of the second, or the sole is drawn over the ground.
+- **Whoever is taken goes bent, a step behind**: `answer.ts` does it for anybody, whether they have an act or not. They answer a moment late (a third of a second for the head, longer for the shoulder).
+- **Where two meet, the numbers stand once**, in `src/data/careMotion.ts`: the clip of the one is made to them (`innsmouth_hybrid_care.py`), the posture of the other reads them, the system sets the distance by them, and tests/careActs.test.ts holds the clip's palms to them.
+- **The hand** (`hand.ts`, `careHand.ts`): how much of his body it takes follows from what the arm lacks. To whoever is low he kneels, what he carries stood beside him. Farther than 1.18 m he holds it out open, to be taken.
+- **What stays over its limit and is meant**: heels that are dragged slide; a hand under a coat, at a breast or in the crook of an arm is in the body as the table measures it; two hands that hold one thing move on one step.

@@ -127,6 +127,7 @@ const LEAPS: Record<string, { joint: number; seconds: number; who: string }> = {
   orchard: { who: 'surveyor', seconds: 14, joint: 17 },
   stays: { who: 'surveyor', seconds: 17, joint: 20 },
   curb: { who: 'surveyor', seconds: 28, joint: 17 },
+  home: { who: 'surveyor', seconds: 13, joint: 21 },
   lamp: { who: 'surveyor', seconds: 24, joint: 19 },
   arm: { who: 'surveyor', seconds: 8, joint: 17 },
   hand_stand: { who: 'me', seconds: 8, joint: 17 },

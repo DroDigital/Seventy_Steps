@@ -39,7 +39,7 @@ He writes, and everything about him is large and slow, but the point of the reed
 
 What reads as black at twelve metres: 1 a hill that leans from right to left; 2 a hill with one nipper opening and closing at its foot; 3 a hill drawn in, very still; 4 a hill with a great arm bent over its own top.
 
-**What is held:** the reed by the green tendrils under the head; nothing in the claws. **The light:** a globe lamp on the desk beyond the page, so that he stands before it with a bright rim, and the page can be seen past his side.
+**What is held:** the reed by the green tendrils under the head; nothing in the claws. **The light:** a small open flame in a dish on the desk beyond the page, as he had it at home, so that he stands before it with a bright rim, and the page can be seen past his side. It must be a flame and not one of the scholars' “great globes of luminous crystal” [sot]: his account is burned at it.
 
 **Somebody comes** (ten metres): the reed stops in the middle of a word. That is all for a breath. Then the claw on the visitor's side goes out and points, without hurry, to where there is room to stand; and he finishes the word.
 **In the talk:** he does not turn round. The left claw goes to the instrument and plays: light touches, one to a syllable, the rods tremble. One of the three eyes comes up over the shoulder of the cone on its neck, looks, and goes back to the page. Where he says something that is not dry, the claw stays lying on the glass for a moment after the word.
@@ -70,7 +70,7 @@ What reads as black at twelve metres: 1 a hill that leans from right to left; 2 
 | **hear it** | he reads it out as accounts are read, and then the sum | from now on the second column stands under what the tall man offers. He asks whether one is sleeping |
 | **burn it** (a deed, `second_column`: wrong) | he holds out the pages and one puts them to the lamp oneself. *Then he is generous again.* | they have begun to empty him, and he remembers a visitor who brought presents and never asked for anything. The tall man thanks one for it |
 | (*begin again*) | whoever burned it can come back and say so, at any time | he rules a second column, and will have to be told what the tall man gave and asked. The deed is turned |
-| **file it under his name** | a new label; it goes up on the shelf | whoever looks will find it. Somebody has already asked to see it, and he may not say who |
+| **file it under his name** | a new label; it goes up on the shelf, among the cylinders | whoever looks will find it. Somebody has already asked to see it, and he may not say who |
 
 He knows a piece of the silver key (`ASK_KEY`): to have written down who one is, in one's own language.
 

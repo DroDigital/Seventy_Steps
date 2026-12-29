@@ -58,7 +58,7 @@ export const WILMARTH: Asks = {
           ],
         },
         {
-          id: 'the_dogs', good: GOOD.silence, say: 'Write back, and ask him about his dogs.',
+          id: 'the_dogs', good: GOOD.wrong, say: 'Write back, and ask him about his dogs.',
           then: ["[startled] I did. [reading] 'The dogs will have no further occupation.' [pause] [low] He used to sit up with them. I don't think I'll send it tonight."],
         },
       ],

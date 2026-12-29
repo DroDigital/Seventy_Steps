@@ -89,13 +89,15 @@ describe('what is well done', () => {
         return w.side === 'his' && outsideness(g) ? [outsideness(g)] : [];
       });
       if (!weights.length) continue; // (no wrong side: what the true or kind answer is worth stands beside it in the data)
-      for (const w of c.ways.filter((x) => x.side === 'good')) {
+      const off = c.ways.filter((x) => x.side === 'good').map((w) => {
         const g = begun();
         setStage(g, 5);
         const was = outsideness(g);
         w.do(g);
-        expect(weights.map((x) => worth[x]), `${c.id}.${w.id}`).toContain(was - outsideness(g));
-      }
+        return was - outsideness(g);
+      });
+      // (where there are two good answers the better one is worth it, and the other may be worth less: it does less for them)
+      expect(weights.map((x) => worth[x]), c.id).toContain(Math.max(...off));
     }
   });
 
@@ -391,12 +393,14 @@ describe('with his own hands', () => {
     expect([burnLeaf(g), canSayName(g), sayName(g)]).toEqual([false, false, false]);
     setStage(g, 4);
     expect(burnLeaf(g), 'the name comes first').toBe(false);
-    const { max } = g.ecs.c.health.get(g.player.id)!;
     expect(sayName(g)).toBe(true);
     expect([outsideStage(g), g.overworld!.told.has(NAME_HURTS), g.overworld!.told.has(byHandKey(2))]).toEqual([3, true, true]);
-    expect(g.ecs.c.health.get(g.player.id)!.max).toBeLessThan(max);
-    g.events.emit('Vanquished', { entity: spawnCreature(g, 'ghoul', { x: 0, z: 0, yaw: 0 })!, name: 'x' });
-    expect([g.overworld!.told.has(NAME_HURTS), g.ecs.c.health.get(g.player.id)!.max]).toEqual([false, max]);
+    const whole = (x: Game): number => x.ecs.c.health.get(x.player.id)!.max;
+    const other = far(); // (one who has not said it, to compare with: a horror's death may give health of its own)
+    setStage(other, 3);
+    expect(whole(g)).toBe(Math.round(whole(other) * BY_HAND.hurt));
+    for (const x of [g, other]) x.events.emit('Vanquished', { entity: spawnCreature(x, 'ghoul', { x: 0, z: 0, yaw: 0 })!, name: 'x' });
+    expect([g.overworld!.told.has(NAME_HURTS), whole(g)]).toEqual([false, whole(other)]);
     expect(burnLeaf(g)).toBe(true);
     expect(freeHand(g)).toBe(true);
   });
@@ -420,24 +424,24 @@ describe('with his own hands', () => {
     home = { x, z };
     const stones = Object.keys(DEEDS).filter((id) => id.startsWith('stone_')).slice(0, 2);
     for (const id of stones) deed(g, id);
-    go(g, 60, 0, 3);
+    go(g, 40, 0, 2);
     expect(stones.some((id) => isTurned(g, id)), 'merely walking about does nothing').toBe(false);
     go(g, BY_HAND.stood + 1, 0, 0);
-    go(g, BY_HAND.north + 1, 3, 0);
+    go(g, BY_HAND.north + 1, 2, 0);
     expect(stones.some((id) => isTurned(g, id)), 'east is not north').toBe(false);
     go(g, BY_HAND.stood + 1, 0, 0);
-    go(g, BY_HAND.north / 2, 0, 3);
+    go(g, BY_HAND.north / 2, 0, 2);
     expect(stones.some((id) => isTurned(g, id)), 'half of it is not enough').toBe(false);
-    go(g, BY_HAND.north / 2 + 1, 0, 3);
+    go(g, BY_HAND.north / 2 + 1, 0, 2);
     expect(stones.map((id) => isTurned(g, id))).toEqual([false, true]);
     expect(isTurned(g, 'left_gilman')).toBe(false);
     go(g, BY_HAND.stood + 1, 0, 0);
-    go(g, BY_HAND.north + 1, 0, 3);
+    go(g, BY_HAND.north + 1, 0, 2);
     expect(isTurned(g, stones[0]!), 'once between two rests').toBe(false);
     rest(g);
     expect(g.overworld!.told.has(NORTH)).toBe(false);
     go(g, BY_HAND.stood + 1, 0, 0);
-    go(g, BY_HAND.north + 1, 0, 3);
+    go(g, BY_HAND.north + 1, 0, 2);
     expect(isTurned(g, stones[0]!)).toBe(true);
     expect(northLine(g), 'what was done to somebody is told to them').toBeNull();
   });

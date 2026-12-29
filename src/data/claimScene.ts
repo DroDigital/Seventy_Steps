@@ -147,6 +147,7 @@ export function claimAt(t: number, still = false): ClaimState {
 export const CLAIM_REST = {
   size: [2 * DEG, 1 * DEG, 2 * DEG, 3.5 * DEG, 6 * DEG, 0],
   first: 2 * DEG, // on the night of the scene itself: about as large as the moon
+  shut: 2, // the painting's flower, shut, reaches about half of its size: so much larger is it begun when it comes out of the bud
   turn: [0, 0, 0.35, 0.8, 1.35, 1.35], // and how far its colour has gone
 } as const;
 
@@ -176,14 +177,16 @@ export function claimRestAt(phase: number, stage: number, first = false): ClaimR
 /** The six seconds in which what stays of it opens again, `t` seconds in: out of the bud, and back into it. */
 export function claimAgainAt(t: number, rest: ClaimRest, still = false): ClaimState {
   const swell = smooth(0, 2.6, t) * (1 - smooth(3.4, CLAIM.again, t));
-  const seen = smooth(0, 0.7, t) * (1 - smooth(CLAIM.again - 0.7, CLAIM.again, t));
+  const from = Math.min(t, CLAIM.again - t); // it goes as it came
+  const seen = smooth(0.7, 1.1, from);
+  const shut = rest.size * CLAIM_REST.shut; // so that, shut, it is as large as what it comes out of
   return {
     ...claimAt(24, still),
     bearing: rest.bearing,
     elevation: rest.elevation,
     clock: 24 + t * (still ? CLAIM.still : 1),
     shown: seen,
-    size: rest.size + (Math.max(16 * DEG, rest.size * 3) - rest.size) * swell,
+    size: shut + (Math.max(16 * DEG, rest.size * 3) - shut) * swell,
     dark: swell,
     dust: 0.5 * swell,
     open: 0.7 * swell,
@@ -191,6 +194,6 @@ export function claimAgainAt(t: number, rest: ClaimRest, still = false): ClaimSt
     near: 0.3 * swell,
     roll: still ? 0 : 0.011 * t,
     hush: 0.8 * swell,
-    bud: 1 - seen,
+    bud: 1 - smooth(1, 1.5, from), // (it stays till the flower has grown past it)
   };
 }

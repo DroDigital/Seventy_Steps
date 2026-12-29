@@ -55,8 +55,8 @@ export const KHEPHNES: PlacePerson = {
   light: 'lantern',
   quietAfter: { when: [at(QUEST, 'done')] },
   placeSays: [
-    { told: BURNED, line: 'There is a smell of burnt reed in here. Somebody is still writing.' },
-    { told: FILED, line: 'One of the cases on the shelves has a new label. The ink is black, and one word of it is red.' },
+    { told: BURNED, line: 'It smells of burnt paper in here. Somebody is still writing.' },
+    { told: FILED, line: 'A thin grey case stands among the cylinders on the shelf, with a new label. One word of it is red.' },
   ],
   quest: QUEST,
   tale: TALE,
@@ -101,7 +101,7 @@ export const KHEPHNES: PlacePerson = {
           id: 'the_next_desk_what',
           say: 'What was it that he told you?',
           when: [at('archives', 'done'), at(QUEST, 2)],
-          then: ["[slowly] He says that I wept, and then asked for the catalogue. I don't remember either."],
+          then: ["[slowly] I can see him rule the page for it. Then it's the next day, and I'm at my own desk, and I'm not writing."],
         },
       ],
       after: [
@@ -165,7 +165,7 @@ export const KHEPHNES: PlacePerson = {
       ask('the_chain', 'Who has put you on a chain?', "[evenly] It is for the satchel. There was a theft. [pause] My keeper has gone to look something up. I have not heard him for some time."),
       ask(
         'others', 'Who else has had a desk here?',
-        "[considering] A Roman, who hummed. A king of Lomar, who had never had to ask for ink. And a Mr. Kingston-Brown, who knew the year in which he will die. [warmly] He was by far the most cheerful.",
+        "[considering] A Roman, who hummed. And a Mr. Kingston-Brown, who knew the year in which he will die. [warmly] He was very cheerful.",
       ),
       ask('beer', 'What do you miss from home?', "[after a moment] Beer. [pause] I have nothing here to drink it with."),
       {

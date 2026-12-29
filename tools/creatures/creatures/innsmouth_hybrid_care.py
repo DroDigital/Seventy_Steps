@@ -168,11 +168,11 @@ def hybrid_hat(sk, mod):
         c.key(at, ease='smooth', handR=np.array([-0.29 - x, 0.86 + 0.6 * abs(x), 0.2 + 0.4 * x]), chest=(8 + 40 * x, 2, 0), head=(12, -8 + 30 * x, 0))
     on = dict(r, hips=(0.0, -0.01, 0.0), hips_rot=(2, 0, 0), chest=(2, 6, 2), neck=(14, 0, 0), head=(10, -6, -6), elbowR=(-0.9, 0.5, 0.1), curlR=(50.0,), thumbR=(24.0,))
     c.key(95, ease='smooth', handR=np.array([-0.46, 1.42, 0.4]), elbowR=(-0.9, 0.1, -0.1), chest=(4, 4, 1), neck=(11, 0, 0), head=(10, -6, -3))  # out and up, clear of the breast
-    crown = place(mod, sk, on, 'R', 'palmR', (-0.05, 1.835, 0.24), rounds=8)
+    crown = place(mod, sk, on, 'R', 'palmR', (-0.055, 1.85, 0.25), rounds=8)
     c.key(103, ease='smooth', **crown)
-    set_ = place(mod, sk, dict(on, head=(4, -4, -2), neck=(10, 0, 0)), 'R', 'palmR', (-0.06, 1.775, 0.31), rounds=8)
+    set_ = place(mod, sk, dict(on, head=(4, -4, -2), neck=(10, 0, 0)), 'R', 'palmR', (-0.066, 1.785, 0.33), rounds=8)
     c.key(109, ease='smooth', **set_)  # pulled down on it by the peak
-    c.key(114, ease='smooth', **place(mod, sk, dict(on, head=(0, 2, 2), neck=(8, 0, 0)), 'R', 'palmR', (-0.14, 1.82, 0.32), rounds=8))
+    c.key(114, ease='smooth', **place(mod, sk, dict(on, head=(0, 2, 2), neck=(8, 0, 0)), 'R', 'palmR', (-0.15, 1.825, 0.335), rounds=8))
     c.key(120, ease='smooth', handR=np.array([-0.44, 1.36, 0.36]))
     c.key(f, ease='smooth', **r)
     c.key(1, morph_bare=(0.0,))

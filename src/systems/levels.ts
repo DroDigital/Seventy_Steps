@@ -42,7 +42,7 @@ export const canLevel = (g: Pick<Game, 'player'>, id: LevelId): boolean => g.pla
  * A rise is felt at once; existing bosses keep their health and wounds.
  */
 /** He has said his own name at a sign, and no horror has fallen since (byHand.ts `sayName`): a tenth of the whole is wanting. */
-const nameHurt = (g: Game): number => (g.overworld?.told.has(NAME_HURTS) ? BY_HAND.hurt : 1);
+export const nameHurt = (g: Game): number => (g.overworld?.told.has(NAME_HURTS) ? BY_HAND.hurt : 1);
 
 function applyVitals(g: Game, preserveFraction: boolean): void {
   const h = g.ecs.c.health.get(g.player.id)!;

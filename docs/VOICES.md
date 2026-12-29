@@ -1,10 +1,10 @@
 # The voices
 
 Every line the people of the realms and the horrors that speak say is spoken by a recording in
-`public/voice`: 783 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 94 minutes, 93.1 MB. 163 are
+`public/voice`: 966 clips of ElevenLabs' **Eleven v4** (`eleven_v4`), about 109 minutes, 104.2 MB. 163 are
 the lines of the fifteen people met at the Elder Signs (`npc:<id>`, written in `data/npcs.ts` and
 `npcsFar.ts`); 237 are those of the twenty-one behind the lit doors (`data/shutIns.ts`, 2026-12-28; below), and three more are said in the
-demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
+demo only; 313 are those of the thirteen who wait at the places (`data/placePeople/`, 2026-12-28; below); 183 are the tall man's (`data/tallMan.ts`, `data/asks/tall_man*.ts`, 2026-12-29; below); 53 are those of the horrors that speak in their own stories (`boss:<roster id>`, written for
 this: no horror spoke before): a line as it arrives and a last as it falls; 14 are the narrator's (`narrator:intro`: the opening's five cards, and the nine lines
 he speaks over the three endings, round 55). The Dunwich Horror (unseen)
 says only a last, shown as a notice. The Voice in the Tomb has no phase script: its arrival line is a
@@ -276,6 +276,18 @@ written into the mp3's own frames (steps of 1.5 dB), so that nothing is coded tw
 - **Jan Martense** says his own name as a Dutchman does, "Yahn Mar-ten-seh", with a rolled r; Arthur Munroe, who is none, says "Mar-tens". Both are left so.
 - **Whoever comes to a place next is done in the same way**, and gets a row in the table above, an entry in `people.json`, one in the cast, and leaves `UNHEARD` (`data/asks/unheard.ts`).
 
+## The tall man
+
+One man and one voice (`npc:tall_man`) for all four places where he can be spoken with: Meadow Hill, where something has fallen, the corner, and beside the throne (docs/THE_TALL_MAN.md, "His voice"). Of six
+trial voices the author chose the third (29 December 2026): a gentleman of about fifty who is at home everywhere, a clear, light baritone, dry and gentle, close, kind, never a threat. Seed 1927,
+preview 3; the design is `tall_man` in `tools/voices/people.json`, and the trial take itself holds nine of his lines. His lines stand as they are performed in `data/tallMan.ts` (`HIS_WORDS`) and
+`data/asks/tall_man*.ts`, and `askLines()` gathers them. In the demo he says those of the hill alone.
+
+- **To give him a new line:** `python3 -I tools/voice_lines.py ask tall_man "<performed line>" ...`, ten to fifteen of his lines to a take, as they are short.
+- *Gaol* is asked for as "jail"; every other name as it is written.
+- What is marked `[quietly]` or `[gently]` tends to come out hushed, with breath in it, which he must not have: most such lines came out nearer when they were asked for again with `[kindly]` in the request. The data keep their tags.
+- One or two words alone (*Yes?*, *Quite.*, *Certainly.*) were always asked for in the middle of a longer take.
+
 ## Making the recordings, and making them again
 
 1. `VOICES_TODO=todo.json npx vitest run tests/voiceCoverage.test.ts` writes every line that has no recording:
@@ -299,6 +311,12 @@ A designed voice is made with `creative_design_voice` (a description and a line 
 refused one description once (Brown Jenkin's, which said a man trapped in a rat; it passed said plainly as a creature).
 
 ## What was checked, and what was not
+
+**29 December 2026 (the tall man: 183 recordings, 11 minutes, 11 MB),** nine from the trial take the author chose and the rest in sixteen takes, the last two of them second tries. The speaker network holds the whole of him against that trial at 0.90, and one line against all his others at 0.78 on the average;
+the four it does not know him by (*Yes?*, *Have you?*, *Not at all.*, and *Quite.* at the edge) are a second long or less. Nobody he was measured against comes nearer to him than 0.50 (the robber), and the Black Man, whom he is, stands at 0.42. Every line was read back by itself by `small.en`, and 34 that were short, soft,
+made again or written otherwise once more by `medium.en`: every word is there but one that wants an ear, *wants* in *"That wants looking at"*. Both recognisers write "one's" for it, in all three tries; a recogniser of bare sounds hears "wants".
+Seventeen lines are second tries, most of them because the first was hushed or rough, one because it was heard as other words. His middle loudness is -21.3 LUFS; twenty lines that lay more than 3 dB from it were moved towards it by a gain in the mp3's frames. His voice lies at 127 Hz in the middle, at 4.9 syllables a second.
+No pause that is not written is longer than 0.7 s, and the longest of them stand between two sentences. Nobody has listened to the recordings. The lines written for him after 11:30 UTC of that day, and those of the fair copy, were left for a later call (nine of 192 at 13:45 UTC), and he stands in `UNHEARD` until they are recorded.
 
 **29 December 2026 (a second pair of ears over all thirteen who wait at the places, 313 recordings):** somebody who had made none of them measured each file again and trusted no report. Every line was read back by
 `small.en`, and the 102 where it wrote something else, or that are short or were made again, once more by `medium.en`; where the two did not agree, by a recogniser of sounds and by the shape of the sound at that place. Every file was laid

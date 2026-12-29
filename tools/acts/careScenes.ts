@@ -35,7 +35,6 @@ export interface CareScene {
   script(s: CareStage): void;
 }
 
-const box = (w: number, h: number, d: number, x: number, y: number, z: number, colour: Rgb): Solid => ({ geometry: new THREE.BoxGeometry(w, h, d).translate(x, y, z), colour });
 /** Says beats at their seconds. */
 const beats = (who: string, rows: readonly (readonly [t: number, is: string | null, withWhom?: string])[]) => (s: CareStage): void => {
   const now = [...rows].reverse().find(([t]) => s.t >= t);
@@ -156,6 +155,19 @@ export const SCENES: Readonly<Record<string, () => CareScene>> = {
   orchard: () => ({
     care: 'surveyor', look: [0, 0.95, 0.3], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.5, 1.5, H - 0.3] } },
     script: beats('surveyor', [[0.5, 'argues'], [14, 'word'], [19, null], [20.5, 'argues'], [26, 'good_lord', 'me'], [27.7, null]]),
+  }),
+  /** Good Lord, is that the time: he makes for the lamp so fast that one must hurry, and goes in at the door sideways. */
+  home: () => ({
+    care: 'surveyor', follows: true, look: [0, 0.95, 0.3], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.7, -0.8, 0] } },
+    script: (s) => {
+      const t = Math.max(0, s.t - 5);
+      const goes = Math.min(t, 5) - (1 - Math.exp(-3 * Math.min(t, 5))) / 3;
+      const slow = Math.max(0, t - 5);
+      const z = 2.2 * goes + 0.5 * slow + 0.5 * (1 - Math.exp(-3 * slow));
+      careBeat(s.g, s.ids.surveyor!, s.t < 2 ? 'argues' : s.t < 4.6 ? 'good_lord' : s.t < 10.2 ? 'hurries' : 'goes_in');
+      s.place('surveyor', [0, z, 0]);
+      s.place('me', [-0.7, z - 0.8, 0]);
+    },
   }),
   stays: () => ({
     care: 'surveyor', follows: true, look: [0, 0.95, 0.3], cast: { surveyor: { is: 'surveyor', at: [0, 0, 0] }, me: { at: [-0.4, 1.5, H] } },

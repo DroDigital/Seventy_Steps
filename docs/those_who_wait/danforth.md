@@ -28,7 +28,7 @@ Cold light from behind, along the shoulders and the helmet; the lantern low on h
 
 ## 3. What it does
 
-**He rocks, and he never quite leaves off.** An inch forward and back, from the hips, a little uneven: it is not a cradle but a seat in a train. Every ten or twelve seconds there is a jolt in it, as over points, and he rights himself. Seated on a crate, feet apart, heels up; the coat hides the crate, so that he is a heap with a head. All of it with his back to the glass. About twenty-four seconds, with holds:
+**He rocks, and he never quite leaves off.** An inch forward and back, from the hips, a little uneven: it is not a cradle but a seat in a train. Every ten or twelve seconds there is a jolt in it, as over points, and he rights himself. Seated on a crate, feet apart, heels up; the coat hides the crate, so that he is a heap with a head. The crate belongs to his figure (nothing stands at that spot on the ground): long enough for two, open at his right. All of it with his back to the glass. About twenty-four seconds, with holds:
 
 1. **The stations.** The right hand lies on the right knee, and one finger after another goes down on the fur: three, a rest, three. The lips move with it. After the sixth the hand opens, the shoulders come down, he breathes out: he has got off. Then a jolt, and it begins again.
 2. **The cap.** The lens cap hangs from the left hand on its cord, and trembles there when nothing else does. He looks at it, winds the cord round one finger, lets it down again.
@@ -65,7 +65,7 @@ Quick, soft, polite; begins well and runs out of breath. New England, well read,
 | | What happens | Afterwards |
 |---|---|---|
 | **Put the cap on the lens** | he watches whether one looks; then he turns round on the crate by inches: a brass tube with a lid on it | he goes down to the tents to eat and comes back up on purpose. He sits half turned round. A scarf is tied about the cap |
-| **Look** | the investigator wrote down what was there and has torn the page out. Danforth sees it in his face: *Oh, thank God*, and is horrified at himself; and it is he who says sit down, you're shaking | there are two crates. *Has it got any smaller?* He laughs, and Dyer hears it, and does not ask |
+| **Look** | the investigator wrote down what was there and has torn the page out. Danforth sees it in his face: *Oh, thank God*, and is horrified at himself; and it is he who says sit down, you're shaking | there is room for two on the crate, and he moves along it. *Has it got any smaller?* He laughs, and Dyer hears it, and does not ask |
 
 Neither is a deed, and nothing is lost for good by either. The cap left on takes 3 off the Tall Man's page, to have looked with him 2 ([OUTSIDENESS.md](../OUTSIDENESS.md) 3). Both pay the same.
 

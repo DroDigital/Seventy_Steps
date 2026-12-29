@@ -134,6 +134,9 @@ export function iwanicki(f: Figure): PersonAct {
   f.root.add(porch);
   part(f, porch, seatForm(), 'sand');
   const patch = part(f, porch, patchForm(), 'sand');
+  const spent = thing(f, porch, 'mortar_bucket', () => [[bucketForm(), 'stone']]); // scraped out, beyond the bricks that are left
+  spent.position.set(0.8, BUCKET.at.y, -0.06);
+  spent.rotation.y = 0.9;
   const cross = part(f, f.root, crossForm(), 'stone');
   cross.scale.setScalar(1.35); // (at the size it has it is a grey dot, and it is what he looks at)
   const trowel = new THREE.Group();
@@ -540,8 +543,8 @@ export function iwanicki(f: Figure): PersonAct {
     tools(m, 0, 0, LAMP);
   }
 
-  /** The four new bricks beside the church door, at the height of a hand; and what he lays his palm on. In the place's frame. */
-  const PATCH = { out: 11.12, left: -2.36, up: 0.98 } as const;
+  /** The four new bricks beside the church door, at the height of a hand, in the face of the buttress that stands there; and what he lays his palm on. In the place's frame. */
+  const PATCH = { out: 11.395, left: -2.49, up: 0.98 } as const;
 
   /** By the door, on the bricks that are left. Nobody has to carry it now. */
   function sits(m: Moment): void {
@@ -569,8 +572,8 @@ export function iwanicki(f: Figure): PersonAct {
     const breath = Math.sin(time * 1.35 + 0.6 * w(1, 0.25));
     const bow = 0.42 * (1 - 0.55 * Math.max(settle, hark, 0.8 * feels));
     f.body.position.set(0.35 * h[0] - 0.02 * feels + 0.02 * bids, SEAT.high + 0.1, -0.13 + 0.01 * w(2, 0.4));
-    f.body.rotation.set(-0.05 + 0.3 * bow + 0.5 * lean[0], 0.4 * lean[1] - 0.36 * toWall, 0.5 * lean[2] + 0.05 * feels - 0.05 * bids, 'YXZ');
-    f.torso.rotation.set(0.75 * bow + 0.08 + 0.6 * chest[0] - 0.02 * breath, 0.7 * chest[1] - 0.64 * toWall - 0.16 * hark + 0.25 * bids, 0.5 * chest[2] + 0.12 * feels - 0.09 * bids, 'YXZ');
+    f.body.rotation.set(-0.05 + 0.3 * bow + 0.5 * lean[0], 0.4 * lean[1] - 0.3 * toWall, 0.5 * lean[2] - 0.03 * feels - 0.05 * bids, 'YXZ');
+    f.torso.rotation.set(0.75 * bow + 0.08 + 0.6 * chest[0] - 0.02 * breath, 0.7 * chest[1] - 0.55 * toWall - 0.16 * hark + 0.25 * bids, 0.5 * chest[2] - 0.04 * feels - 0.09 * bids, 'YXZ');
     legTo(f, 'R', V(-0.17, 0, 0.3), -0.2, 0);
     legTo(f, 'L', V(0.16, 0, 0.37), 0.18, 0);
     f.skirt.forEach((panel, i) => turnJoint(panel, -1.15, 0, (i ? 1 : -1) * 0.05));
@@ -581,7 +584,7 @@ export function iwanicki(f: Figure): PersonAct {
     put(R, 0.5 * settle, V(-0.17, 0.53, 0.24), V(0.3, -0.35, 0.9), V(0, -1, -0.1), V(-1, 0, -0.5));
     put(L, 0.5 * settle, V(0.18, 0.53, 0.27), V(-0.3, -0.35, 0.9), V(0, -1, -0.1), V(1, 0, -0.5));
     put(R, ramp(feels, 0, 0.5), V(-0.5, 0.75, 0.32), V(-0.3, 0.3, 0.9), V(0.8, 0.3, -0.2), V(-0.7, -0.7, 0)); // out past his own side first
-    put(R, ramp(feels, 0.42, 1), at0.clone().addScaledVector(wayOut, 0.062 - 0.01 * presses + 0.1 * (1 - ramp(feels, 0.7, 1))), V(-0.8, 0.6, 0.06), wayOut.clone().negate(), V(-0.6, -0.9, 0.15));
+    put(R, ramp(feels, 0.42, 1), at0.clone().addScaledVector(wayOut, 0.062 - 0.01 * presses + 0.1 * (1 - ramp(feels, 0.7, 1))), V(-0.35, 0.93, 0.06), wayOut.clone().negate(), V(-0.7, -0.9, 0.05));
     put(R, wipes, V(-0.19, 0.56, 0.31 + 0.085 * Math.sin(t * 6)), V(0.15, -0.25, 1), V(0.15, -1, -0.4), V(-1, 0, -0.5));
     put(R, gesture, V(-0.26, 0.72, 0.36), V(0.1, 0.25, 1), V(0.35, 0.95, 0), V(-1, -0.6, -0.3));
     // The place beside him, patted twice.

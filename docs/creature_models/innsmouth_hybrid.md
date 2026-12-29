@@ -151,6 +151,10 @@ gait"), `run`, `turn`, four hurts, `stagger` (thrown back, the lantern swinging 
 its face, the lantern put down before it), and its seven blows. `guardBreak` and `parried` play `stagger`, `evade` plays `run`
 (`BORROWS`). Nothing of the body through itself on any frame (`selfhit.py`; the lantern is held to the cloth's measure).
 
+### Four more, for whoever is in the investigator's care (2026-12-29)
+
+`tools/creatures/creatures/innsmouth_hybrid_care.py`; docs/IN_YOUR_CARE.md 3 (Zadok Allen's night). They are not blows, and nobody but that night plays them. `hybrid_take_hold` (100): he looks at the sleeper and not at the one who fights him, bends from the hips, and at frame 72 his right hand is round an ankle; it is torn from him at 92. `hybrid_haul` (60, a round of 0.7 m): backwards, bent, both heels in his hands. `hybrid_heave` (102, a round): he pulls and it does not come away. `hybrid_hat` (130): his cap is off him from frame 2, lies before him on the planks, he picks it up at 57, has it on at 106, and goes. For the last there is a shape more in the model, `bare` (the cap drawn in upon the skull; `tools/creatures/add_morph.py`). The cap that lies there is cut out of the same mesh, and over the drawn-in one lies his skull, in the grey of his cheeks and with the "sparse yellow hairs" in patches that the tale gives them (`src/render/careActs/hats.ts`). Where the hands are in them stands in `src/data/careMotion.ts` and is held by tests/careActs.test.ts.
+
 ## Its blows (as built)
 
 | move | frames | strikes on | the game's volume | what strikes (`STRIKES`) | the worst frame (check.py) |

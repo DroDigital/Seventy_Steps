@@ -185,7 +185,7 @@ function documentsTab(p: HTMLElement, g: Game, open: (name: string) => void, ope
     heading(list, t('ways.own'));
     const row = button(list, bookTitle(g), openPage, true, t('book.open'));
     pictured(row, mark('quill'));
-    first = { kicker: t('ways.head'), title: bookTitle(g), body: (host) => void writeBook(host, g, true) };
+    first = { kicker: t('ways.head'), title: bookTitle(g), body: (host) => void writeBook(host, g, true), atEnd: true };
     tagInspect(row, first);
   }
   if (handed.length) heading(list, t('journal.handedHead', { n: handed.length }));

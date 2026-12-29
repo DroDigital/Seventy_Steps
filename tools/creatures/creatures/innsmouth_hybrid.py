@@ -172,8 +172,9 @@ def _bare(p, n, bones, w):
     that lies on the planks then is a thing of its own (render/careActs/hats.ts)."""
     head = ((bones == 'head') * w).sum(1) > 0.5
     x, y, z = p[:, 0], p[:, 1], p[:, 2]
-    cap = head & ((y > 1.722) | ((z > 0.128) & (y > 1.692)))
     middle, half = np.array([0.0, 1.702, -0.022]), np.array([0.116, 0.112, 0.128])
+    far = np.linalg.norm((p - middle) / half, axis=1) > 1.22  # (the corners of the peak, at his temples)
+    cap = head & ((y > 1.722) | ((z > 0.128) & (y > 1.692)) | ((z > 0.07) & (y > 1.69) & far))
     q = np.stack([x, np.maximum(y, 1.722), np.where(z > 0.1, 0.1 + (z - 0.1) * 0.2, z)], 1) - middle  # (the peak goes to the brow under it, and not to the crown)
     on = middle + q / np.maximum(np.linalg.norm(q / half, axis=1, keepdims=True), 1e-6)
     d = np.zeros_like(p)

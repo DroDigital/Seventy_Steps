@@ -114,7 +114,9 @@ export function live(l: Life, forHim: number): string {
       return id && deed(g, id) ? `alone ${id}` : 'nothing';
     }
     const id = pick(Object.keys(DEEDS).filter((d) => canTurn(g, d)));
-    return id && turn(g, id) ? `right ${id}` : 'nothing';
+    if (!id || !turn(g, id)) return 'nothing';
+    for (const { inquiries } of Object.values(ASKS)) for (const q of inquiries) if (q.turn === id && q.keeps) g.overworld!.told.add(q.keeps); // (what they give with it: Carter his last turn)
+    return `right ${id}`;
   }
   if (x < 0.44 && roll() > forHim) {
     if (burnLeaf(g)) return 'leaf burnt';

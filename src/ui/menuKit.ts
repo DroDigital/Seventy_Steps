@@ -35,6 +35,7 @@ export interface Page {
   focus?: number; // the choice the focus begins on when it is first opened (else the first)
   wide?: number; // the panel's most width in px (else 640, a page of a few choices)
   high?: number; // the panel's height in px, kept whatever it holds, so its pages and tabs never jump (else as tall as its words); a small window gives less
+  atEnd?: boolean; // it is opened at its end, where its last lines are (else at its beginning)
   full?: boolean; // spans the full viewport (asymmetric editorial pause layout) with zero centered box
   redraw?: () => void; // set by the screen that shows it: draws it again, keeping the focus
 }
@@ -477,7 +478,7 @@ export function createScreen(z: number, backdrop = '#050508c8', panelCss?: strin
       }
       if (!keepLock) document.exitPointerLock?.();
       focusAt(panel, Math.max(0, at), fresh);
-      if (fresh) scroller(panel).scrollTop = 0;
+      if (fresh) scroller(panel).scrollTop = page.atEnd ? scroller(panel).scrollHeight : 0;
     },
     close(instant = false) {
       if (!entry) return;

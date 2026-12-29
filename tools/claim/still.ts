@@ -26,6 +26,7 @@ export interface Still {
   post: Record<string, Told>;
   sky: Record<string, Told>;
   palette: number[];
+  flow: number[]; // the current of the low mist about the investigator (render/mistCurrent.ts), rgba in bytes, a square
   truths: { t: number; picture: Uint8Array<ArrayBuffer> }[]; // the same frame as the game shows it at some seconds of the scene
 }
 
@@ -119,6 +120,7 @@ export function take(pipeline: Pipeline, sky: Sky, scene: THREE.Scene, camera: T
     post: told(post.uniforms),
     sky: told(own.uniforms),
     palette: Array.from((post.uniforms.tPalette.value as THREE.DataTexture).image.data as Uint8Array),
+    flow: Array.from((post.uniforms.tFlow.value as THREE.DataTexture).image.data as Uint8Array),
   };
 }
 
