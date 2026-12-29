@@ -87,6 +87,7 @@ export interface Bolt {
   pool?: PoolDef; // spreads where it lands
   bounces?: number; // round 107: walls, pillars and its court's rim it may yet glance off
   salt?: SaltId; // a flask's: what was stirred into its oil (2026-12-23)
+  move?: string; // the blow it came of (2026-12-29: whoever loosed it may be at another by the time it lands: deathNotes.ts)
 }
 
 /** A lingering pool on the ground (spec §3E): it hurts each hostile inside it, one tick at a time. */
@@ -107,6 +108,7 @@ export interface Hazard {
   heading?: number; // 2026-10-29: a blind horror's bank creeps this way instead (radians, yaw 0 = +z), after no one
   mind?: number; // sanity a second it takes of the investigator within it (before the horror's weight)
   total?: number; // its life when it rose (the picture swells in and thins out over it)
+  move?: string; // the blow it came of
 }
 
 /** A marked spot on the ground (the eruption): it bursts once its delay runs out. */
@@ -121,6 +123,7 @@ export interface Mark {
   look?: MarkLook; // round 70: what rises or falls here (the picture, the sound)
   leaves?: PoolDef; // and what it leaves where it fell
   seek?: { speed: number; lock: number; target: Entity }; // it creeps after its target until `lock` frames remain, and holds
+  move?: string; // the blow it came of
 }
 
 /** A ring racing out along the ground from where it was loosed (the quake). */
@@ -136,6 +139,7 @@ export interface Wave {
   poise: number;
   struck: Entity[]; // each body it passes it strikes once
   lane?: { dx: number; dz: number; half: number; push: number; look?: LaneLook }; // round 70 (the tidal surge): a straight wall along this line instead of a ring
+  move?: string; // the blow it came of
 }
 
 /** The world as the bosses' reality hooks bend it (spec §3E); the renderer and HUD read it. */

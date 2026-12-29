@@ -107,7 +107,7 @@ interface Lay {
 const lays = new Map<string, Lay>(); // each lies in one place only: the picture of it that is drawn into the investigator's chest (lootTake.ts) is built anew, and lies as this one did
 const STEEP = 0.8; // radians: no thing leans more than this, whatever it was put down on
 
-interface Laid { id: string; set: THREE.Group; chalk: THREE.Mesh; stubs: readonly THREE.Group[]; flat: Float32Array; middle: THREE.Vector3; flame: THREE.Object3D; wide: number }
+interface Laid { id: string; set: THREE.Group; chalk: THREE.Mesh; stubs: readonly THREE.Group[]; flat: Float32Array; middle: THREE.Vector3; flame: THREE.Object3D; sign: THREE.Object3D; wide: number }
 const laidOf = (f: Figure): Laid | undefined => f.root.userData.errand as Laid | undefined;
 
 function settle(f: Figure, lay: Lay): void {
@@ -188,7 +188,11 @@ export function errandFigure(id: string): Figure {
   put(f, light, merge([gem(0.05, 3.5, FLAME).translate(0, 0.17, 0), gem(0.024, 2.6, [1, 1, 0.94]).translate(0, 0.15, 0), gem(0.015, 2, CHALK).translate(0, 0.39, 0)]), 'glow');
   const orbit = named(f.root, 'cache-orbit', top + 0.08);
   put(f, orbit, motes(9, 0.22, 0.09, 0.13, 0.017, CHALK, FLAME), 'glow');
-  f.root.userData.errand = { id, set, chalk, stubs, flat: Float32Array.from({ length: p.count * 2 }, (_, i) => (i % 2 ? p.getZ(i >> 1) : p.getX(i >> 1))), middle: new THREE.Vector3(), flame: light, wide } satisfies Laid;
+  // And the sign over that, for one who is still some way off: stood up and turned to them by `writeSign`, and by nobody else.
+  const sign = named(f.root, 'errand-sign');
+  put(f, sign, chalkSign(1, SIGN_OVER.across, (x, y) => [x, y, 0], [0, 0, 1]), 'glow');
+  sign.visible = false;
+  f.root.userData.errand = { id, set, chalk, stubs, flat: Float32Array.from({ length: p.count * 2 }, (_, i) => (i % 2 ? p.getZ(i >> 1) : p.getX(i >> 1))), middle: new THREE.Vector3(), flame: light, sign, wide } satisfies Laid;
   const lay = lays.get(id);
   if (lay) settle(f, lay);
   return f;
@@ -205,30 +209,33 @@ const AFAR = { from: 4, to: 14, over: [1.5, 1.2], core: [1.6, 1.1] } as const; /
 
 /**
  * The sign over a thing (2026-12-28: from fifteen metres most of the twelve were not to be found, the flame lying in the grass and the ground's
- * mist): the chalk's own sign, written in light where a lintel would be, over what grows and over the mist. It is written stroke by stroke by one
- * bright point, as the stranger's hand drew it on the doors, stands a while, pales, and is written again: what moves is what the eye finds. It
- * faces whoever looks, is larger the farther off they are, and is gone before they stand by the thing, which is then seen for itself. Sparks rise
- * to it from the flame, so that it leads down to what lies under it. No lamp is drawn, no soul keeps still, and an anomaly is never this pale.
+ * mist): the chalk's own sign, standing in light where a lintel would be, over what grows and over the mist. One bright point goes over it stroke
+ * by stroke, as the stranger's hand drew it on the doors, and leaves it brighter; so it stands a while, pales, and is gone over again: what moves
+ * is what the eye finds. It faces whoever looks, is larger the farther off they are, and sinks into the flame as they come up to the thing, which
+ * is then seen for itself. Sparks rise to it from the flame, so that it leads down to what lies under it. No lamp is drawn, no soul keeps still,
+ * and an anomaly is never this pale. Its strokes are drawn as a solid thing is, with a glow about them: a glow alone has no place of its own in the
+ * picture's depth, and the post pass lays over it all the mist there is between the lens and whatever stands behind it, so that a sign before the
+ * open sky or a far hill was put out by mist that lies beyond it.
  */
 export const SIGN_OVER = {
   foot: 1.8, // metres over the ground its stem begins
   tall: [0.95, 2], // metres tall, for one who stands `grows[0]` metres off and `grows[1]`
-  grows: [8, 34],
-  near: [4.5, 8.5], // metres off: not seen at the first, whole at the second
+  grows: [8, 26],
+  near: [4.5, 8.5], // metres off: sunk into the flame at the first, in its place at the second
   far: [70, 100], // and paling between these, where the figure itself is let go
-  every: 0.05, // of its height, between the points of a stroke
-  point: 0.1, // of its height, a point's radius...
-  bright: [1.3, 2.8], // ...and its strength, for one who stands `mist[0]` metres off and `mist[1]`: there is that much of it before the sign
-  mist: [8, 18],
-  hand: 0.2, // and the radius of the point that writes, which is half as bright again
-  write: 2.2, // seconds the writing takes, all five strokes
+  across: 0.1, // of its height, how broad its strokes are
+  every: 0.05, // of its height, between the points of light along a stroke
+  point: 0.1, // of its height, such a point's radius...
+  bright: 0.9, // ...and its strength: a glow about the strokes and no more, or from thirty metres the twigs run into one white clot
+  hand: 0.2, // and the radius of the point that goes over them, which is half as bright again
+  write: 2.2, // seconds it takes over all five strokes
   stand: 3.4, // seconds it stands
   pale: 1.6, // seconds it takes to pale...
-  rest: 0.75, // ...to this share, which is never less: it is there to be seen whenever one looks
+  rest: 0.6, // ...to this share of that glow: the strokes themselves never pale, and are there to be seen whenever one looks
   sparks: 5, // on their way up from the flame
 } as const;
 
-/** Its points in the order they are written, shares of its height (x to the reader's right, y up): what chalkSign.ts draws, twig by twig from the stem. */
+/** The points of light along it in the order they are gone over, shares of its height (x to the reader's right, y up): what chalkSign.ts draws, twig by twig from the stem. */
 export const SIGN_POINTS: readonly (readonly [x: number, y: number])[] = SIGN_STROKES.flatMap(([x0, y0, x1, y1], k) => {
   const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / SIGN_OVER.every);
   return Array.from({ length: k ? n : n + 1 }, (_, i) => {
@@ -237,7 +244,7 @@ export const SIGN_POINTS: readonly (readonly [x: number, y: number])[] = SIGN_ST
   });
 });
 
-/** How bright each of the sign's points stands at a time, and how far the hand that writes it has come (0 to 1; 1: it has done). */
+/** How bright each of the sign's points of light stands at a time, and how far the hand that goes over it has come (0 to 1; 1: it has done). */
 export function signWriting(time: number): { hand: number; at(share: number): number } {
   const S = SIGN_OVER;
   const t = ((time % (S.write + S.stand + S.pale)) + S.write + S.stand + S.pale) % (S.write + S.stand + S.pale);
@@ -246,18 +253,25 @@ export function signWriting(time: number): { hand: number; at(share: number): nu
   return { hand, at: (share) => (share <= hand ? pale : S.rest) };
 }
 
-/** Puts the sign over a thing whose flame is at (x, y, z), `ground` being the height it stands on, for an eye at `eye`. */
-function writeSign(halos: Halos, x: number, y: number, z: number, ground: number, time: number, eye: { x: number; z: number }): void {
+/** Stands the sign over a thing, whose flame burns at the height `y`, for an eye at `eye`. */
+function writeSign(halos: Halos, f: Figure, y: number, time: number, eye: { x: number; z: number }): void {
   const S = SIGN_OVER;
   const { smoothstep, lerp } = THREE.MathUtils;
+  const { x, y: ground, z } = f.root.position;
   const [dx, dz] = [eye.x - x, eye.z - z];
   const d = Math.hypot(dx, dz);
-  const seen = smoothstep(d, S.near[0], S.near[1]) * (1 - smoothstep(d, S.far[0], S.far[1]));
-  if (seen <= 0) return;
-  const tall = lerp(S.tall[0], S.tall[1], smoothstep(d, S.grows[0], S.grows[1]));
-  const bright = lerp(S.bright[0], S.bright[1], smoothstep(d, S.mist[0], S.mist[1])) * seen;
+  const risen = smoothstep(d, S.near[0], S.near[1]);
+  const seen = risen * (1 - smoothstep(d, S.far[0], S.far[1]));
+  const { sign } = laidOf(f)!;
+  sign.visible = seen > 0.02;
+  if (!sign.visible) return;
+  const tall = lerp(S.tall[0], S.tall[1], smoothstep(d, S.grows[0], S.grows[1])) * seen;
+  const bright = S.bright * seen;
   const [ax, az] = [dz / d, -dx / d]; // to the reader's right
-  const foot = ground + S.foot + 0.05 * Math.sin(time * 0.9 + x);
+  const foot = lerp(y, ground + S.foot + 0.05 * Math.sin(time * 0.9 + x), risen);
+  sign.position.y = foot - ground;
+  sign.rotation.y = Math.atan2(dx, dz) - f.root.rotation.y;
+  sign.scale.setScalar(tall);
   const { hand, at } = signWriting(time + x * 0.7 + z * 0.3);
   const n = SIGN_POINTS.length;
   for (const [i, [px, py]] of SIGN_POINTS.entries()) {
@@ -292,7 +306,8 @@ export function createErrandGlow(scene: THREE.Scene): ErrandGlow {
           halos.put(x, over, z, GLOW[part][0] * (1 + (AFAR[part][0] - 1) * far), FLAME, GLOW[part][1] * (1 + (AFAR[part][1] - 1) * far) * breath);
         }
         halos.put(x, y + 0.12, z, GLOW.low[0], FLAME, GLOW.low[1] * breath);
-        if (eye) writeSign(halos, x, over, z, y, time, eye);
+        if (eye) writeSign(halos, f, over, time, eye);
+        else e.sign.visible = false;
         f.root.updateMatrixWorld();
         for (const [i, s] of e.stubs.entries()) {
           e.middle.set(0, (s.userData.h as number) + 0.036, 0).applyMatrix4(s.matrixWorld);

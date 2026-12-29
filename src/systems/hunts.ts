@@ -1,8 +1,9 @@
 /**
  * The hunts the side quests ask for (2026-12-27, asked for: "elimination tasks"; data/quests.ts `hunt`): each creature of the kinds asked
- * that falls to the investigator while the stage is open counts, wherever it is met, once for every hunt that wants it. The count is kept in
- * the overworld by quest, and so in the save, until the stage closes. The map leads to the nearest of them left standing at its post, so a
- * hunt is a walk to a known place and never a search. Pure: no Three.js.
+ * that falls to the investigator while the stage is open counts, wherever it is met, once for every hunt that wants it. What falls to their
+ * companion, to a fire of theirs or to a dungeon's trap falls to them too (combat.ts credits them with it); what another creature fells does
+ * not. The count is kept in the overworld by quest, and so in the save, until the stage closes. The map leads to the nearest of them left
+ * standing at its post, so a hunt is a walk to a known place and never a search. Pure: no Three.js.
  */
 
 import type { XZ } from '../core/geom';

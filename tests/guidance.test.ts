@@ -9,7 +9,7 @@ import type { Game } from '../src/systems/components';
 import { spawnCreature } from '../src/systems/creatures';
 import { createWorldGame } from '../src/systems/game';
 import { GATE_WALK, gateStepSystem } from '../src/systems/gateWalk';
-import { fittingRealm, fitWords, guidanceSystem, landAhead, nearer, turnTo, windOf, WINDS } from '../src/systems/guidance';
+import { fittingRealm, fitWords, guidanceSystem, landAhead, landLine, nearer, turnTo, windOf, WINDS } from '../src/systems/guidance';
 import { journeySystem } from '../src/systems/journey';
 import { currentLead, goalPlace, questPlace } from '../src/systems/lead';
 import { speakerPlace } from '../src/systems/npcs';
@@ -30,6 +30,10 @@ const place = (g: Game, x: number, z: number, yaw: number): void => {
 const look = (g: Game): void => {
   g.frame += GUIDE.every - (g.frame % GUIDE.every);
   guidanceSystem(g);
+};
+/** Headed the same way for two seconds of looks: long enough to be going there. */
+const goOn = (g: Game): void => {
+  for (let f = 0; f < 2 * SIM.hz; f += GUIDE.every) look(g);
 };
 const soon = (g: Game): void => {
   g.frame += THREAT.after + 1;
@@ -154,8 +158,8 @@ describe('2026-12-27: which way to go, and which not yet', () => {
     place(g, (hub.x0 + hub.x1) / 2, hub.z1 - 40, 0);
     const notices = record(g, 'Notice');
     const both = ['Vermont Hills lies ahead. Its horrors are beyond you yet.', 'Nearer your strength: someone behind a lit door, to the south.'];
-    look(g);
-    look(g);
+    goOn(g);
+    goOn(g);
     expect(notices.map((n) => n.text)).toEqual(both);
     g.frame += GUIDE.again * SIM.hz;
     look(g);
@@ -164,6 +168,69 @@ describe('2026-12-27: which way to go, and which not yet', () => {
     look(g);
     expect(notices).toHaveLength(4); // they have been told, and go on: the HUD's line is enough
     expect(landAhead(g)).toEqual({ region: 'vermont', grade: 'beyond' });
+  });
+
+  it('a swerve toward a border is no heading, and says nothing; the line, once up, stands a moment past the turn away, but not into a fight or over the border', () => {
+    const g = createWorldGame();
+    const hub = rectOf('hub');
+    const mid = (hub.x0 + hub.x1) / 2;
+    const notices = record(g, 'Notice');
+    for (let i = 0; i < 6; i++) { // round one tree after another, a quarter of a second toward it each time
+      place(g, mid, hub.z1 - 40, 0);
+      look(g);
+      look(g);
+      place(g, mid, hub.z1 - 40, Math.PI / 2);
+      look(g);
+    }
+    expect(notices).toEqual([]);
+    expect(landLine(g)).toBeNull();
+    place(g, mid, hub.z1 - 40, 0);
+    goOn(g);
+    expect(notices).toHaveLength(2);
+    expect(landLine(g)).toEqual({ region: 'vermont', grade: 'beyond' });
+    place(g, mid, hub.z1 - 40, Math.PI);
+    look(g);
+    expect(landAhead(g)).toBeNull();
+    expect(landLine(g)).not.toBeNull();
+    g.player.knock = { npc: 'herrero', frame: g.frame, free: true, rapped: false };
+    expect(landLine(g)).toBeNull(); // at once
+    g.player.knock = null;
+    place(g, mid, hub.z1 + 5, 0);
+    expect(landLine(g)).toBeNull(); // they are in it
+    place(g, mid, hub.z1 - 40, Math.PI);
+    goOn(g);
+    goOn(g);
+    expect(landLine(g)).toBeNull(); // and gone, once they have gone from it
+  });
+
+  it('walked along for a minute, weaving, a border\'s line does not flicker', () => {
+    const g = createWorldGame();
+    const hub = rectOf('hub');
+    let [flips, turns, brief] = [0, 0, 0]; // turns: the same, had the line been up only while the border is faced
+    for (let walk = 0; walk < 4; walk++) {
+      let [x, yaw, seed] = [hub.x0 + 60, Math.PI / 2, 7 + walk];
+      let [was, faced, up] = ['', '', 0];
+      for (let f = 0; f < 60 * SIM.hz; f += GUIDE.every) {
+        if (f % SIM.hz === 0) {
+          seed = (seed * 16807) % 2147483647; // each second another heading, up to fifty degrees toward the border or from it, as round trees
+          yaw = Math.PI / 2 + ((seed / 2147483647) * 2 - 1) * 0.9;
+        }
+        x += (Math.sin(yaw) * 4.6 * GUIDE.every) / SIM.hz;
+        place(g, x, hub.z1 - 30, yaw);
+        look(g);
+        const [facing, now] = [landAhead(g)?.region ?? '', landLine(g)?.region ?? ''];
+        up += GUIDE.every;
+        if (facing !== faced) turns++;
+        faced = facing;
+        if (now === was) continue;
+        flips++;
+        if (was && up < SIM.hz) brief++;
+        [was, up] = [now, 0];
+      }
+    }
+    expect(brief).toBe(0); // never up for less than a second
+    expect(turns).toBeGreaterThan(80);
+    expect(flips).toBeLessThan(turns * 0.6);
   });
 
   it('in a horror\'s rooms no border is ahead, near as one runs: neither the line nor a notice stands over the fight', () => {
@@ -218,6 +285,27 @@ describe('2026-12-27: which way to go, and which not yet', () => {
     g.overworld!.quests.set('cold_room', 1);
     walk(speakerPlace('herrero')!, 30);
     expect(notices[0]?.text).toBe('Providence & Kingsport lies ahead. Its horrors are hard at your strength.');
+  });
+
+  it('where what they followed has just been done they have yet to turn round: no border is warned of till they have left the spot', () => {
+    const g = createWorldGame();
+    asked(g, 'cold_room', 'herrero');
+    const at = questPlace(g, 'cold_room')!; // the bottle at the theatre, a few steps from the border of Providence
+    const notices = record(g, 'Notice');
+    place(g, at.x + 5, at.z, Math.PI / 2);
+    goOn(g);
+    g.overworld!.quests.set('cold_room', 2); // it is taken up: the way is back now, and they still face the border
+    goOn(g);
+    goOn(g);
+    expect(landAhead(g)?.region).toBe('providence');
+    expect(notices).toEqual([]);
+    expect(landLine(g)).toBeNull();
+    for (let i = 5; i < 25; i++) { // going on toward it, they are told
+      place(g, at.x + i, at.z, Math.PI / 2);
+      look(g);
+    }
+    expect(notices).toHaveLength(2);
+    expect(landLine(g)?.region).toBe('providence');
   });
 
   it('a gate into a realm beyond them holds them at its veil and says so, and lets them through when they press on', () => {

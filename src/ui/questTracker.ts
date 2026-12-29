@@ -11,11 +11,13 @@
 
 import type { XZ } from '../core/geom';
 import { story, t as tr } from '../core/i18n';
+import type { Goal } from '../data/quests';
 import type { Game } from '../systems/components';
 import { engagedFights } from '../systems/bossFight';
 import { turnTo } from '../systems/guidance';
-import { currentLead } from '../systems/lead';
+import { currentLead, goalPlace } from '../systems/lead';
 import { grave, horrorGrade } from '../systems/threat';
+import { worldLayout } from '../world/placements';
 import { BONE, el, GOLD, PAPER, setStyle, setText } from './hudKit';
 import { distanceWords, goalLine } from './questBrief';
 import { GOOD } from './menuParts';
@@ -25,6 +27,13 @@ const READ_MS = 250; // how often the lead is asked for again
 const NEW_MS = 9000; // how long a quest or a stage that is new stands out
 const HERE = 9; // metres from the place within which the pointer gives way to a word
 const RESTING = 0.78; // the opacity of a tracker at rest
+
+/** Whether the way there goes by `at`, a gate or an Elder Sign to travel from, and does not end at it: what is sought is not there, however close they stand. */
+export function onlyPassing(at: XZ | null, goal?: Goal): boolean {
+  const same = (p: XZ | null): boolean => !!at && !!p && p.x === at.x && p.z === at.z;
+  const { gates, signs } = worldLayout();
+  return [...gates, ...signs].some(same) && !(goal && same(goalPlace(goal)));
+}
 
 export interface QuestTracker {
   update(): void;
@@ -52,6 +61,7 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   const second = createWay(other, GOOD);
   let [key, since, readAt, at, instead]: [string, number, number, XZ | null, XZ | null] = ['', 0, -Infinity, null, null];
   let on = false;
+  let passing = false; // `at` is only where the way goes on
 
   return {
     update() {
@@ -78,6 +88,7 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
             setText(line, words);
           }
           at = lead.at;
+          passing = onlyPassing(at, lead.goal);
         }
       }
       const fresh = now - since < NEW_MS;
@@ -86,22 +97,23 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
       title.style.color = fresh ? PAPER : GOLD;
       rule.style.transform = `scaleX(${fresh ? 1 : 0.55})`;
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
-      main(p, at, yaw());
-      second(p, instead, yaw());
+      main(p, at, yaw(), passing);
+      second(p, instead, yaw(), onlyPassing(instead));
     },
   };
 }
 
-/** The way to a place, in a line of its own: a pointer turned as the minimap's picture is, and the distance; or, come to it, a word. */
-function createWay(box: HTMLElement, colour: string): (from: XZ, to: XZ | null, yaw: number) => void {
+/** The way to a place, in a line of its own: a pointer turned as the minimap's picture is, and the distance; or, come to it, a word (not where the way only goes on from there: `passing`). */
+function createWay(box: HTMLElement, colour: string): (from: XZ, to: XZ | null, yaw: number, passing?: boolean) => void {
   const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;letter-spacing:.5px;color:${BONE};opacity:.86`, '', box);
   const arrow = el(`width:8px;height:9px;background:${colour};clip-path:polygon(100% 50%,0 0,22% 50%,0 100%)`, '', where);
   const away = el('', '', where);
-  return (from, to, yaw) => {
+  return (from, to, yaw, passing = false) => {
     const far = to ? Math.hypot(from.x - to.x, from.z - to.z) : 0;
+    const come = far <= HERE && !passing;
     setStyle(where, 'display', to ? 'flex' : 'none');
-    setStyle(arrow, 'display', to && far > HERE ? 'block' : 'none');
-    if (to && far > HERE) arrow.style.transform = `rotate(${pointerAngle(from, to, yaw).toFixed(3)}rad)`;
-    setText(away, to ? (far > HERE ? distanceWords(far) : tr('hud.track.here')) : '');
+    setStyle(arrow, 'display', to && !come ? 'block' : 'none');
+    if (to && !come) arrow.style.transform = `rotate(${pointerAngle(from, to, yaw).toFixed(3)}rad)`;
+    setText(away, to ? (come ? tr('hud.track.here') : distanceWords(far)) : '');
   };
 }
