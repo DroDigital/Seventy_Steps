@@ -39,7 +39,7 @@ export const OIL_SOUNDS: Readonly<Record<LanternOilId, OilSound>> = {
 
 /** The frames of his two moves at the lantern (data/moves.ts `pour`, `hood`) at which each sound begins: as the picture has them (data/lanternLook.ts LANTERN_POUR, LANTERN_HOOD). */
 export const LANTERN_FRAMES = {
-  pour: { opens: 12, glugs: 27, lands: 41, drops: [57, 59.5] },
+  pour: { opens: 12, glugs: 27, lands: 41, lifts: 42, drops: [57, 59.5] }, // (`lifts`: the hood, when it is down over the flame he pours to)
   hood: { slides: 8 }, // (its tock, a third of a second on, as the drum meets the tank)
 } as const;
 

@@ -123,6 +123,9 @@ const vec3 KEY = normalize(vec3(-0.62, 0.78, 0.66));
 const vec3 RIM = normalize(vec3(0.7, 0.35, -0.78));
 void main() {
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+#ifdef FLIP_SIDED
+  n = -n; // (the far wall of a liquid, drawn before its near one: what faces us there is its inside)
+#endif
   vec3 v = normalize(cameraPosition - vP);
   vec3 tex = texture2D(uMap, vUv).rgb;
 #ifdef PLAYER_EYES
@@ -202,7 +205,7 @@ export function showMaterial(map: THREE.Texture, matter: Matter, o: { glow?: num
     side: THREE.DoubleSide,
     defines: clear ? { CLEAR: '' } : {},
   });
-  if (clear || matter === 'liquid') Object.assign(m, { transparent: true, depthWrite: matter === 'liquid', side: clear ? THREE.FrontSide : THREE.DoubleSide });
+  if (clear || matter === 'liquid') Object.assign(m, { transparent: true, depthWrite: matter === 'liquid', side: clear ? THREE.FrontSide : THREE.DoubleSide, forceSinglePass: clear }); // (a liquid's far wall first, then its near one: in one pass half of it showed its back through its front, up to a hard line down its middle)
   return m;
 }
 

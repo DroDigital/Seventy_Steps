@@ -12,7 +12,7 @@ export interface PlayerClipData {
   loop: boolean;
   marks: Readonly<Record<string, number>>; // the frames of hit0, hit1, item, shot, volley, parry0, parry1; and took and props: what the hand takes up is in it from the one (its first frame where it is not said) and goes at the other
   drawn?: boolean; // the sword-cane's blade is drawn for it
-  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book)
+  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book, round, vial)
   step?: number; // frames from one sample to the next (1 where it is not said)
   stride?: number; // a gait: the ground one cycle covers, metres...
   stance?: number; // ...and the share of it a boot is down

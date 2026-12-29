@@ -60,9 +60,6 @@ function lifeOf(g: Game): Life {
       const out = e.to === 'unmoored';
       if (out !== l.out) [l.out, l.since] = [out, g.frame / 60];
     });
-    g.events.on('LanternHooded', (e) => {
-      if (e.hooded !== l.hooded) [l.hooded, l.slid] = [e.hooded, g.frame / 60];
-    });
   }
   return life;
 }
@@ -74,9 +71,11 @@ export function lanternLifeGain(g: Game, alpha = 0): number {
   return life.out ? gutterGain(age) : kindleGain(age);
 }
 
-/** How far its shutter is down, 0 to 1: it falls by its weight, and is drawn up. */
+/** How far its shutter is down, 0 to 1: it falls by its weight, and is drawn up. It goes by what the lantern is and not by who worked it: a pour lifts it too. */
 export function hoodShare(g: Game, alpha = 0): number {
   const life = lifeOf(g);
+  const { hooded } = lanternOf(g);
+  if (hooded !== life.hooded) [life.hooded, life.slid] = [hooded, g.frame / 60];
   const k = clamp(((g.frame + alpha) / 60 - life.slid) / LANTERN_LIFE.slides);
   return life.hooded ? k * k : 1 - k * (2 - k);
 }

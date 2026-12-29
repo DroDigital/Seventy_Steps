@@ -27,5 +27,6 @@ export function lanternHands(g: Pick<Game, 'player' | 'coop'>, id: string, frame
   if (now(F.opens)) play(opens.set, opens.gain, V.pan, opens.pitch);
   if (now(F.glugs)) play('oilPour', V.pours, V.pan, 1);
   if (now(F.lands)) play('oilDrop', V.lands, V.pan, 0.86);
+  if (l.hooded && now(F.lifts)) play('lanternShutter', 1, V.pan, 1);
   F.drops.forEach((at, k) => now(at) && play('oilDrop', V.drips[k]!, V.pan, 1));
 }

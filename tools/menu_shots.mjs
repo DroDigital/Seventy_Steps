@@ -104,6 +104,7 @@ const STATES = {
   people: (l) => l.curios([]),
   people_doors: (l) => l.curios([], 'doors'),
   curios_errands: (l) => l.curios([0, 1.2], l.ERRAND_IDS.map((x) => `errand:${x}`)),
+  curios_oils: (l) => l.curios([0, 1.2], l.LANTERN_OIL_IDS),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);

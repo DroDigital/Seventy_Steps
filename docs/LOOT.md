@@ -39,14 +39,16 @@ and whatever died of a trap or a fall, by the rule that already decides Echoes (
 | Star-stone | rare |
 | Shard of the Shining Trapezohedron | rarest |
 
-The six oils came later the same day. Their hundredths were taken a little from every common thing in a purse, so a foe leaves something as often as it did.
+The six oils came later the same day. Their hundredths were taken a little from every common thing in a purse, so a foe leaves something as often as it did. (Asked again on
+2026-12-29: "add all the new oils to the loot table from normal enemies". All six were there, but the sanctuary's was in one purse at two hundredths, and a journey in which every
+foe falls once gave about two of it against seventeen of petrol. It has four in the pockets of men now and three among the dead: about eight, as many as of Kingsport's and Dothur's.)
 
 No Silver Vial (it raises the most he can hold for good: they are placed by hand) and no weapon, relic or keepsake.
 
 ## Whose purse
 
-`hands` (cultists, hybrids, degenerates: cartridges, oil, laudanum; petrol, and now and then a church's oil) · `grave` (ghouls, the reanimated, mummies: Reagent, and
-what was buried with them, olibanum too) · `sea` (Deep Ones, the beings of Ib: gold, copper and its green rust, the river's oil; few star-stones, which ward them) · `beast`
+`hands` (cultists, hybrids, degenerates: cartridges, oil, laudanum; petrol, and the oil of the churches they have taken) · `grave` (ghouls, the reanimated, mummies: Reagent, and
+what was buried with them, olibanum and the sanctuary's oil too) · `sea` (Deep Ones, the beings of Ib: gold, copper and its green rust, the river's oil; few star-stones, which ward them) · `beast`
 (what was in its gut or its den) · `dream` and `galley` (rubies and laudanum, the oil of Dothur) · `learned` (Mi-Go, Yithians, Elder Things, serpent men: salts, leaves, Ibn
 Ghazi's oil, and the best odds of a star-stone) · `outside` (shoggoths, polyps, star-spawn: Reagent, gold that was somebody's).
 

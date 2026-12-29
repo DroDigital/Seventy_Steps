@@ -50,6 +50,7 @@ import { paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
 import { ERRAND_IDS } from '/src/render/errandCurios.ts';
+import { LANTERN_OIL_IDS } from '/src/data/lanternOils.ts';
 import { loadFigureModels } from '/src/render/figureModels.ts';
 import { loadLanternModel } from '/src/render/lanternModel.ts';
 
@@ -229,5 +230,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { ERRAND_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { ERRAND_IDS, LANTERN_OIL_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

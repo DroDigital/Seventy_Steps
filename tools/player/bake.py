@@ -271,7 +271,7 @@ def bake_clips(only=None):
                 "export interface Stowed {\n  from: number;\n  to: number;\n  lies?: readonly number[];\n}\n"
                 "\nexport interface PlayerClipData {\n  frames: number; // the move's length in 60 Hz frames (a loop's period)\n  loop: boolean;\n"
                 "  marks: Readonly<Record<string, number>>; // the frames of hit0, hit1, item, shot, volley, parry0, parry1; and took and props: what the hand takes up is in it from the one (its first frame where it is not said) and goes at the other\n"
-                "  drawn?: boolean; // the sword-cane's blade is drawn for it\n  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book)\n"
+                "  drawn?: boolean; // the sword-cane's blade is drawn for it\n  props?: readonly string[]; // what the off-hand holds (the groups of the figure shown: sheath, gun, flask, laudanum, syringe, powder, match, book, round, vial)\n"
                 "  step?: number; // frames from one sample to the next (1 where it is not said)\n  stride?: number; // a gait: the ground one cycle covers, metres...\n  stance?: number; // ...and the share of it a boot is down\n"
                 "  both?: boolean; // done as he walks on: his right arm is the clip's as well as his left\n  bare?: boolean; // the weapon is laid by for it\n"
                 "  stow?: Stowed; // the weapon out of his right hand for a part of it\n  rounds?: readonly number[]; // the revolver loaded: the first round in his right fingers, that one home in its chamber, and the frames from each of the six to the next\n"

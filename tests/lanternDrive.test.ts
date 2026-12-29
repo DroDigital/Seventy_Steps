@@ -25,7 +25,7 @@ import type { Particles, ParticleSpec } from '../src/render/particles';
 import { pose } from '../src/render/poses';
 import { worldUniforms as u } from '../src/render/worldMaterial';
 import { createGame, createWorldGame } from '../src/systems/game';
-import { fillLantern } from '../src/systems/lanternOil';
+import { fillLantern, workHood } from '../src/systems/lanternOil';
 import { STILL } from './figureSkinPoses';
 
 beforeAll(async () => {
@@ -265,7 +265,7 @@ describe('its shutter', () => {
   it('comes down in a moment and goes up in one, and dims no flame: only what falls from it', () => {
     const g = createGame();
     expect(hoodShare(g)).toBe(0);
-    g.events.emit('LanternHooded', { hooded: true });
+    workHood(g);
     const half = LANTERN_LIFE.slides * 30;
     expect(hoodShare(g, 0)).toBe(0);
     expect(hoodShare(g, half)).toBeGreaterThan(0.1);
@@ -274,7 +274,22 @@ describe('its shutter', () => {
     expect(hoodShare(g)).toBe(1);
     expect(flameGain(g)).toBeGreaterThan(0.95);
     expect(lanternGain(g)).toBe(0);
-    g.events.emit('LanternHooded', { hooded: false });
+    workHood(g);
+    expect(hoodShare(g)).toBe(1); // (the picture after it was worked: it has just begun to move)
+    g.frame += Math.ceil(LANTERN_LIFE.slides * 60);
+    expect(hoodShare(g)).toBe(0);
+    expect(lanternGain(g)).toBeGreaterThan(0.95);
+  });
+
+  it('is lifted by an oil poured under it: what works on them is seen to burn', () => {
+    const g = createGame();
+    expect(hoodShare(g)).toBe(0);
+    workHood(g);
+    expect(hoodShare(g)).toBe(0);
+    g.frame += 60;
+    expect([hoodShare(g), lanternGain(g)]).toEqual([1, 0]);
+    fillLantern(g, 'petrol');
+    expect(hoodShare(g)).toBe(1);
     g.frame += Math.ceil(LANTERN_LIFE.slides * 60);
     expect(hoodShare(g)).toBe(0);
     expect(lanternGain(g)).toBeGreaterThan(0.95);

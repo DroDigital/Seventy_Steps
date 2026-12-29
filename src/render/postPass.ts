@@ -66,7 +66,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLShadowMat: w.uLShadowMat,
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
-    uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, LANTERN_SHAFT.brass, 0) },
+    uCageWay: w.uCageWay, // 2026-12-28: and the shadow of the lantern's own brass (render/lanternCast.ts fills them)
+    uCage: w.uCage,
     uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },

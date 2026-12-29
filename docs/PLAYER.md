@@ -48,8 +48,8 @@ Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> t
   in each glove, seven columns of coat each side, and one each for the satchel, the holster and the flask. Skinning is by dual quaternions, up to four bones a point.
 - Where the file cannot be read he is drawn from its coarsest level cut at the joints, baked with his parts.
 
-What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the lantern, the flask, and what the left hand takes
-up), assembled by `model.py`. `kit.py` and `kit_forms.py` are what they are built with: a curve through a few points (`curve`, `turned`), a bowl beaten into lobes (`gadrooned`), a plate with its edges broken
+What he carries is modelled in code: `model_arms.py` (the five weapons; the sword-cane as a stick and as a drawn blade), `model_revolver.py`, `model_gear.py` (the flask, and what the left hand takes
+up), assembled by `model.py`. The lantern at his belt has been a model of its own since 2026-12-28, with its own programs, flame and light (docs/LANTERN.md); the plainer one in `model_gear.py` stands in where its file cannot be read. `kit.py` and `kit_forms.py` are what they are built with: a curve through a few points (`curve`, `turned`), a bowl beaten into lobes (`gadrooned`), a plate with its edges broken
 (`pillow`), a groove down a blade (`fullered_section`), a haft's grain (`grained`). Each face has a colour and a **gloss** (`Shape.glossy`: 0 for cloth and paper, about 0.4 for leather and waxed wood, 0.64 for lacquer,
 0.76 for forged iron, 0.9 and up for bright metal), and two faces that meet at under 33° are shaded as one round surface (`playerParts.ts` `CREASE`): give a turned thing sixteen sides or more, and keep an edge that is
 meant to be seen sharper than that.
@@ -92,6 +92,8 @@ At run time two poses are never blended joint by joint where an arm is concerned
 - `<weapon>.<move>` for everything he does with his whole body, the roll and the shot too, since he begins it and ends it on guard with the weapon he has;
 - `drink`, `inject`: done as he walks on. The game takes the ribs, the head and the arm that does it, and leaves the rest to his stride;
 - `knock` (2026-12-28, `items.py`): at a lit door (docs/SIDE_QUESTS.md), and laid over his stride as those two are. His free hand comes up before his face and raps three times from the wrist, each let spring back, then waits by the wood while he bends his head to listen. Its marks `rap0`, `rap1`, `rap2` are the move's `raps` (`src/data/moves.ts`), on which the sound is played; `DOOR` in `items.py`, 0.56 m, is how far before his feet the wood is, and must be `SHUT_IN.arm` in `src/data/lifeTuning.ts`; `KNUCKLES` is the place of his closed left hand that meets it (measured on the skin: his foremost knuckle is within half a centimetre of the leaf at each rap);
+- `pour` and `hood` (2026-12-28, `items.py`): at the lantern on his left hip (docs/LANTERN.md), and laid over his stride too. In the one a vessel comes out of his belt and his thumb takes the stopper off; he bows over his hip, holds its lip high over the filler of the tank, tips it as it empties and shakes out the last (`item`: the frame the oil catches, and his hand is away);
+  in the other he takes the top of it between finger and thumb and gives it a turn. Which vessel he holds, its stopper, the thread of oil and the tank's cap are the picture's (`src/render/lanternPour.ts`);
 - `<weapon>.reload`: done as he walks on too, but with both arms (`both`): see below;
 - `chant`, `helm`: the two rites; `take`: his free hand held out open for the silver key, in the last scene (read by how far it is out: `finalePose.ts`);
 - the loops `<weapon>.idle`, `.ready`, `.guard`, `.walk`, `.run`, `.sprint`, and `cane.wary` (on guard with the sword-cane still whole); `<weapon>.kneel`; `cane.sheathe`.
@@ -163,7 +165,7 @@ Over that, and render only:
 - `gaitLife.ts`: his weight as he starts, stops and turns. `poseBlend.ts`: how one move becomes the next, each joint keeping its speed. `hitReact.ts`: the way a blow came.
 - `coatCloth.ts`: the coat's skirts, a cloth solved in the world about his legs and hips, the ground and what he sits on (seated, `CoatSeat`: the front laid along his thighs and falling before his shins, the tails under him). `playerCloth.ts`: the scarf's end and the hat on springs, and the satchel, the holster and the flask as weights
   that swing from his belt and strap and come to rest (`WEIGHTS`).
-- `lanternSwing.ts`: the lantern, a pendulum hung from his belt; where his belt is too low for it to hang, in a roll, a kneel or a fall, it tips over away from him and lies on its side.
+- `lanternSwing.ts`: the lantern, a pendulum hung from his belt; where his belt is too low for it to hang, in a roll, a kneel or a fall, it tips over away from him and lies on its side. `lanternHang.ts`: how it turns on its chain, and how its oil slops.
 - `playerHands.ts`: the gloves and the sleeves. `playerActing.ts`: his eyes, blinks and breath. `riderPose.ts`: driving; the cushion's height and what his hands and boots are on are the mount's own say (`mountSeats.ts` `Holds`, docs/MOUNTS.md).
 - A door's bar (the move `unbar`) is lifted by the clip that lights a lamp, `kindle`, with nothing in the hand (`playerClips.ts` `clipOf`, `playerPose.ts`). The match in that clip takes fire by the game (`matchFlame.ts`), on the frames he strikes it and shakes it out.
 - `systems/travel.ts`: how a move covers its ground: it gathers speed and settles (`motion.ease` in the data; `clipkit.covered` is the same formula). `stridePhase.ts`: his cadence at each speed, for legs, sound and prints.
@@ -174,7 +176,7 @@ Everyone else takes an even share of the lantern whichever way they face, as the
 faces it (`src/render/shaders/playerShade.ts`, compiled into his own materials alone; the numbers are `PLAYER_LIGHT` in `src/data/fxTuning.ts`):
 
 - **From where the flame is.** His own lantern lights him from its flame as it swings (`uFlamePos`), most of all the cloth beside it: the coat's left side, the hem and the boots are warm, his face and his right side
-  are the moon's. The light it throws on the land still comes from ahead of him (`lantern.ts`).
+  are the moon's. Since 2026-12-28 the light it throws on the land falls from that flame as well, and his legs' shadows walk in it (`lantern.ts`, `lanternCast.ts`).
 - **By each texel's own way.** The page of forms turns the light on every fold, seam and stitch; his bones turn it with his skin. A side turned from a flame keeps a good part of its light: no side of him is ever black.
   Over the whole of him he is about as bright as he was.
 - **Gloss.** Wool and felt have next to none, leather some, brass and steel most: on metal a highlight takes the metal's colour. What he carries shines by its faces' own gloss, and what is plain (lacquer, horn, metal)

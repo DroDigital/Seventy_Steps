@@ -107,6 +107,7 @@ burner, so a gust outside makes it duck, then leap, and lie over a little to the
   of it, so no foe is ever lost in one.
 - **It stands in other lights too.** In the moon's maps and the street lamps' it is an outline of its own (`render/lanternShape.ts`: a few turned shapes and tubes, the globe left open), so its shadow hangs and swings beside
   his on the ground, most plainly when it is hooded; its own fifty thousand triangles would be drawn again for every one of those maps, whose points are centimetres wide.
+- **In mist** its glow is no ball: the brass stands in it as well (`shaders/fogLantern.ts`), so it goes out to the sides in a broad band, dark over the hood and under the tank, and swings and turns as the lantern does.
 - The halo, the glow in the mist, the glints on wet stone and the motes in the air share the flame's flicker and the oil's colour.
 - Under a roof the pool is smaller and less amber than in the open, as it was, but not a special oil's, which reaches in a room as far as what it does there.
 
@@ -190,11 +191,26 @@ oil falls in a thread past the lit glass into the filler; he shakes the last dro
 is a rod of clear oil with the flame in it (`shaders/lanternPour.ts`), the tank fills and turns its colour as it lands, and the lantern hangs still under his hand. A blow that lands before it is in (tick 46) keeps the flask.
 `hood` (30 ticks): finger and thumb take the lantern by the rim of its hood and give it a turn.
 
+### What they come in
+
+Each oil has a vessel of its own, and he who has not burnt it yet knows it by that alone: in his hand as he pours, on the ground where a foe left it, in a trader's list (`render/oilVessels.ts`; the forms they are made of,
+`render/vesselKit.ts`). They are made in code, 3,000 to 25,000 triangles each, once, as the investigator is built, and copied from there.
+
+- **Olibanum**: a physician's square bottle, sealed in red wax that ran, a measure a line down its label. The resin has not all gone into the oil and lies in tears along its foot.
+- **Petrol**: a flat tin of the expedition's, a cross pressed into it to stiffen it, M.U. stencilled on a red band. Its enamel is off at every edge and rust has its foot. The searchers at Lake's camp found the "tin cans pried open in the most unlikely ways", and near them
+  "five-pointed mounds punched over with groups of dots" (At the Mountains of Madness): something has pricked a five-pointed star of dots into this one as well, with great care.
+- **Sanctuary**: a cruet from an altar, gilt at foot and neck, small gilt lamps hung about its belly, its lid sealed down with tallow.
+- **Kingsport's**: an onion bottle two hundred years in the river, glass as good as black, coming away in skins that have every colour as old glass does (the colours go by how thick the skin lies there), limed and barnacled up the side it lay on, weed still wound about its neck, the seal
+  of whoever had it blown on its shoulder. In the neck, where the oil ends, lies a line of the light it will burn with.
+- **Ibn Ghazi's**: a chemist's round flask, its cork wired down. The powder has neither dissolved nor settled: it goes about in the oil in veils. A horned moon is drawn on its tag.
+- **Dothur's**: a ribbed jar of the old glass of Sarnath trailed with gold, in the little stand it kept, sealed with the head of a king.
+
 ### Where they come from
 
 - Three of each can be carried. New Game Plus keeps what is known of them, not the flasks. A companion carries none: there is one lantern that lights.
 - **Traders**: Morgan (petrol, olibanum, Ibn Ghazi's), Dyer (petrol), the wayside trader (petrol, olibanum, Kingsport's, sanctuary). Dothur's is sold by nobody.
-- **The foes**: docs/LOOT.md.
+- **The foes** (docs/LOOT.md): every ordinary foe may leave at least one kind, by whose purse it is. Men: petrol, sanctuary, olibanum. The dead: olibanum, Kingsport's, sanctuary. The sea's: Kingsport's. Beasts: petrol, olibanum. The dream's and the black galleys': Dothur's, olibanum. Those that know:
+  Ibn Ghazi's. What came from outside: Ibn Ghazi's, petrol. If each foe of the land falls once, that is about fifteen of olibanum, eighteen of petrol, twenty-three of Ibn Ghazi's and seven or eight of each of the others (`node tools/foe_loot.mjs`).
 - **One sure flask of each**, where its tale leaves it: olibanum in the burned laboratory of the hub, petrol at the wrecked camp in the mountains, sanctuary in Starry Wisdom's chapel, the river's in the festival's crypt,
   Ibn Ghazi's on Whateley's old plot, Dothur's on the shore of Ib.
 

@@ -60,10 +60,10 @@ export const TRINKET: Readonly<Record<PurseId, 'gold' | 'ruby'>> = { hands: 'gol
 
 /** The second roll: what is in each purse, in hundredths. Each row sums to 100 (a test holds it). */
 export const PURSES: Readonly<Record<PurseId, Readonly<Partial<Record<LootId, number>>>>> = {
-  // Men, and what were men: what a pocket holds in 1928, the motor's petrol and the church's oil with it.
-  hands: { rounds: 21, oil: 17, laudanum: 16, reagent: 10, gold: 8, leaf: 5, potash: 5, copper: 4, verdigris: 4, petrol: 5, sanctuary: 2, olibanum: 2, star_stone: 0.8, shard: 0.2 },
-  // The dead and what eats them: West's work still in the veins, and what was buried with them, the river's oil and the vault's olibanum.
-  grave: { reagent: 23, laudanum: 18, rounds: 14, gold: 13, oil: 10, potash: 4, copper: 3, verdigris: 3, olibanum: 5, river: 4, leaf: 2.2, star_stone: 0.6, shard: 0.2 },
+  // Men, and what were men: what a pocket holds in 1928, the motor's petrol and the oil of the churches they have taken with it.
+  hands: { rounds: 20, oil: 16, laudanum: 16, reagent: 10, gold: 8, leaf: 5, potash: 5, copper: 4, verdigris: 4, petrol: 5, sanctuary: 4, olibanum: 2, star_stone: 0.8, shard: 0.2 },
+  // The dead and what eats them: West's work still in the veins, and what was buried with them, the river's oil, the vault's olibanum and the priest's last oil.
+  grave: { reagent: 22, laudanum: 17, rounds: 14, gold: 13, oil: 10, potash: 4, copper: 3, verdigris: 3, olibanum: 4, river: 4, sanctuary: 3, leaf: 2.2, star_stone: 0.6, shard: 0.2 },
   // The sea's: "a queer foreign kind" of gold, copper and its green rust, and the oil of the river under Kingsport. The stars of the Old Ones ward them, and few carry one.
   sea: { gold: 27, verdigris: 14, copper: 11, laudanum: 11, reagent: 11, oil: 9, rounds: 6, river: 6, potash: 4, star_stone: 0.8, shard: 0.2 },
   // Beasts: whoever came this way before.

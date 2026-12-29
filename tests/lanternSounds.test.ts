@@ -45,6 +45,16 @@ describe('his hands at the lantern (2026-12-28)', () => {
     expect(heard(g, 'pour').some(([, set]) => set === 'oilDrop')).toBe(true);
   });
 
+  it('with the hood down over the flame he pours to, it is heard to go up as the oil catches', () => {
+    const g = createWorldGame({});
+    Object.assign(g.player.lantern, { next: 'river', oil: null, hooded: true });
+    const shutters = heard(g, 'pour').filter(([, set]) => set === 'lanternShutter');
+    expect(shutters).toHaveLength(1);
+    expect(shutters[0]![0]).toBe(LANTERN_FRAMES.pour.lifts);
+    expect(LANTERN_FRAMES.pour.lifts).toBeLessThan(PLAYER_MOVES.pour.item!); // (then it is up, and nothing would tell that it had been down)
+    expect(LANTERN_FRAMES.pour.lifts + seconds('lanternShutter') * SIM.hz).toBeGreaterThan(PLAYER_MOVES.pour.item! + LANTERN_LIFE.slides * SIM.hz);
+  });
+
   it('the oil is heard as it is seen: out of the neck as the thread leaves it, into the tank as it lands, and each last drop', () => {
     const { pour, hood } = LANTERN_FRAMES;
     const P = LANTERN_POUR;

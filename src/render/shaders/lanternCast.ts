@@ -10,10 +10,10 @@ import { CAST_JOINTS, LANTERN_CAST as C, LANTERN_RING as R } from '../../data/la
 
 const f = (n: number): string => n.toFixed(4);
 
-export const LANTERN_CAST_GLSL = /* glsl */ `
+/** The lantern's own brass by itself: what the mist takes as well (shaders/fogLantern.ts). */
+export const LANTERN_CAGE_GLSL = /* glsl */ `
 uniform mat3 uCageWay; // from the world's ways to the lantern's own, as it hangs and is turned: x along its tubes
 uniform vec4 uCage; // how deep its own shadows are, how soft its tubes', how deep his legs', and how much of the procession is seen (shaders/lanternMarch.ts; 0: none)
-uniform vec4 uCastLegs[${CAST_JOINTS}]; // his hip, knee and ankle, the right and then the left: where, and how thick
 
 // Of the flame's light, what comes past the lantern's own brass the way \`to\` a point; and in y, how much of that has come down through its font.
 vec2 cageLets(vec3 to) {
@@ -28,6 +28,10 @@ vec2 cageLets(vec3 to) {
   float lets = mix(${f(C.lets.under)}, 1.0, under) * mix(${f(C.lets.over)}, 1.0, over) * mix(${f(C.lets.bars)}, 1.0, bars) * mix(${f(C.lets.wires)}, 1.0, wires);
   return vec2(mix(1.0, lets, uCage.x), (1.0 - under) * uCage.x);
 }
+`;
+
+export const LANTERN_CAST_GLSL = /* glsl */ `${LANTERN_CAGE_GLSL}
+uniform vec4 uCastLegs[${CAST_JOINTS}]; // his hip, knee and ankle, the right and then the left: where, and how thick
 
 // ...and what comes past his legs: two bones to each, a soft edge the softer the farther behind them, and gone a few metres on.
 float legsLet(vec3 from, vec3 to) {

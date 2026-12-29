@@ -11,7 +11,8 @@
  *     weather:<kind>[,<amount>]   rain, storm, gale, motes, clear          wind:<n>    how hard it blows, held (1 a calm night, 3.4 a gale's worst)
  *     hour:<0..1>           where in the night (0 the gloaming, 0.3 the deep, 0.86 before dawn)     court:<boss>[,<metres>]   in an open horror's court, so far from its middle
  *     mind:<n>              his Sanity          wait:<ticks>          oil:<id>[,<share left>]   what the lantern burns (`none`: nothing but its wick's own)
- *     info                  the next frame's draw calls and triangles, written to the log: what it costs, against another checkout's
+ *     tune:<uniform>[.x|y|z|w]=<n>   one number of the picture's or the world's shaders, held: to see what it does and how much of it is right
+ *     info[:<frames>]       draw calls and triangles, the mean of so many frames (24) and the most in one, whole and pass by pass, written to the log: what it costs, against another checkout's
  *     hud:on|off            the interface over the picture (off)      fine:<n>    the picture's size, x 400 x 225 (1.6: the game's own 640 x 360)
  *     palette:on|off        the realm's few colours, or the scene's own before they are chosen: to see which of the two is at fault
  *     wall:<metres>[,<turn>]   up to the nearest flat wall, so far from it, his face to it (or turned from it by `turn` radians)
@@ -268,12 +269,46 @@ const SCENE = {
       await window.__lab.see(2);
     }, a !== 'off');
   },
-  info: async () => {
-    const n = await page.evaluate(async () => {
+  tune: async (a) => {
+    const [, name, part, value] = /^(\w+)(?:\.([xyzw]))?=(.+)$/.exec(a);
+    await page.evaluate(async ({ name, part, value }) => {
+      const { worldUniforms } = await import('/src/render/worldMaterial.ts');
+      const u = window.pipeline.post.uniforms[name] ?? worldUniforms[name];
+      if (!u) throw new Error(`neither the picture nor the world has a number named ${name}`);
+      Object.defineProperty(part ? u.value : u, part ?? 'value', { get: () => value, set: () => {}, enumerable: true, configurable: true }); // (held: some are set anew every frame)
       await window.__lab.see(2);
-      const { info } = window.pipeline.renderer;
-      return { calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries, textures: info.memory.textures };
-    });
+    }, { name, part, value: Number(value) });
+  },
+  info: async (a) => {
+    const n = await page.evaluate(async (frames) => {
+      await window.__lab.see(2);
+      const { renderer } = window.pipeline;
+      const { info } = renderer;
+      const draw = renderer.render;
+      const [passes, whole] = [{}, []];
+      renderer.render = function (...what) { // (some of the shadows are drawn anew every few frames only: one frame alone says little)
+        const [calls, triangles] = [info.render.calls, info.render.triangles];
+        draw.apply(this, what);
+        const who = /\/src\/render\/(\w+)\.ts/.exec((new Error().stack ?? '').split('\n').slice(2).join('\n'))?.[1] ?? 'elsewhere';
+        const sum = (passes[who] ??= { calls: 0, triangles: 0 });
+        sum.calls += info.render.calls - calls;
+        sum.triangles += info.render.triangles - triangles;
+      };
+      try {
+        for (let i = 0; i < frames; i++) {
+          await window.__lab.see(1);
+          whole.push([info.render.calls, info.render.triangles]);
+        }
+      } finally {
+        renderer.render = draw;
+      }
+      const mean = (k) => Math.round(whole.reduce((sum, w) => sum + w[k], 0) / frames);
+      const most = (k) => Math.max(...whole.map((w) => w[k]));
+      return {
+        calls: mean(0), triangles: mean(1), most: { calls: most(0), triangles: most(1) }, geometries: info.memory.geometries, textures: info.memory.textures,
+        passes: Object.fromEntries(Object.entries(passes).sort((x, y) => y[1].triangles - x[1].triangles).map(([who, v]) => [who, [Math.round(v.calls / frames), Math.round(v.triangles / frames)]])),
+      };
+    }, Number(a) || 24);
     console.log(`info ${scene || 'start'}: ${JSON.stringify(n)}`);
   },
   fine: async (a) => { await page.evaluate(async (n) => { window.settings.resolution = n; await window.__lab.see(3); }, Number(a)); },
