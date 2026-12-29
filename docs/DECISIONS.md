@@ -8440,3 +8440,16 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **A fault the tests found.** Where two things changed places in the order of the nearest, a lamp jumped. Each now gives way by how much nearer it is than the first that gets none.
 - **What fell short.** The mist pass costs one draw and the flames another, and up to three more lamps wait their turn at the shadows' maps, within the budget of faces a frame they already had (`LAMP_SHADOWS.budget`): not timed on a real graphics card. Where eight lamps burn nearer than
   a thing's own, or fewer on a slow machine (`LAMP_RUNGS`), it throws no shadow. In deep grass behind a rise only the flame's tip is seen.
+
+## 2026-12-29, the light over what the foes leave is dithered and quieter (asked: "make the flames/lights dithered and more subtle")
+
+- **What was wrong.** The corpse-lights of the day before were smooth, bright tongues in a picture whose every thin thing is dithered (trails, tracks, blood, sparks): they looked laid on it, and twelve of them together were neon. The two asks pull apart (more visible; more subtle), so what was
+  kept is that a thing is found from across a yard, and what went is the glare.
+- **What was done.** *The flame* (`render/corpseLights.ts`): a pixel of it is there or not, by the screen's 4 x 4 pattern, close together at its heart and sparse at its edge and tip, where the pixels are also half as bright. It thins as one comes near or it goes out, and does not darken. The pass that
+  gives it its distance in the mist drops the very same pixels. *The haze* at its foot (`halos.ts`, `sieved`) is many dim pixels. *The light on the ground* falls off in four steps broken into each other by the pattern (`uLampSteps`, `steppedLamp`), at under half its strength (1.7 to 0.8). No other lamp
+  has steps: the lantern's light and the street's are as they were. The tall ones stand 4.4 m, where they stood 5.
+- **Tried and left.** A flat half of the pixels lit all through (the first version) had no shape: a grid of dots, and the haze a spray of confetti on snow. At a flame half as bright as its hue a reagent and a copper salt sixteen metres off were at 13 and 19 pixels, near where the first complaint began: it is
+  0.6 now, with less of the mist laid over it (`through` 0.6 to 0.45).
+- **Measured** as before (the pixels plainly changed, Arkham at night; at first, then the day before, then now): a common thing at six metres 19 to 90, 81 to 236, 52 to 97; at sixteen 0 to 13, 52 to 68, 24 to 48; a star-stone at sixteen 42, 307, 150; a shard 9, 402, 169. The ten strongest pixels of a
+  thing (the rare two with them) stood out by 0.27 to 0.56 of the whole scale at six metres the day before, and by 0.25 to 0.35 now.
+- **What fell short.** Copper, blue on blue mist, is the least seen of them (24 pixels at sixteen metres). The motion of the pattern in play, on a real screen, was judged from rows of frames only.

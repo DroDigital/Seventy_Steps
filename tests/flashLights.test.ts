@@ -62,6 +62,18 @@ describe('a flash of light', () => {
     expect(layFlashes(lamps, colors, [], 1.1, at)).toBe(0); // out once they are laid no more
   });
 
+  it('a lamp that falls off in dithered steps says so in its own slot, and a flash that takes the slot after it does not', () => {
+    const { lamps, colors } = slots();
+    const steps = Array.from({ length: lamps.length }, () => 0);
+    carriedLight('left', { x: 6, y: 1, z: 0 }, [1, 1, 1], 1, 4, undefined, 4);
+    layFlashes(lamps, colors, [], 1, at, steps);
+    expect(steps[steps.length - 1]).toBe(4);
+    expect(steps.filter((n) => n > 0)).toHaveLength(1);
+    flashLight({ x: 1, y: 1, z: 0 }, [1, 1, 1], 2, 5, 0.5);
+    layFlashes(lamps, colors, [], 1.1, at, steps);
+    expect(steps[steps.length - 1]).toBe(0);
+  });
+
   it('uses at most FLASH_LIGHTS.slots, puts the rest out when their moment is by, and ignores what is far from the investigator', () => {
     const { lamps, colors } = slots();
     for (let i = 0; i < 6; i++) flashLight({ x: i, y: 1, z: 0 }, [1, 1, 1], 1 + i, 5, 0.2);

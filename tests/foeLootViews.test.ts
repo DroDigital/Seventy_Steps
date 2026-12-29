@@ -12,6 +12,7 @@ import { createBodyPush } from '../src/render/bodyPush';
 import { createCorpseLights } from '../src/render/corpseLights';
 import { layFlashes, putOutFlashes } from '../src/render/flashLights';
 import { createFoeLootViews } from '../src/render/foeLootViews';
+import { createHalos } from '../src/render/halos';
 import type { Caster } from '../src/render/lampShadows';
 import { trample } from '../src/render/trample';
 import { LAMP_SLOTS } from '../src/render/shaders/world';
@@ -20,7 +21,7 @@ import type { Game } from '../src/systems/components';
 import { leaveLoot } from '../src/systems/foeLoot';
 import { createGame } from '../src/systems/game';
 
-interface Flame { x: number; z: number; tall: number; half: number; hue: number[]; rare: boolean }
+interface Flame { x: number; z: number; tall: number; half: number; hue: number[]; there: number; rare: boolean }
 
 /** The things laid in a row before the investigator, `apart` metres one from the next, and what is drawn of them. */
 function strewn(ids: readonly LootId[], apart = 1.2, first = 2) {
@@ -36,7 +37,7 @@ function strewn(ids: readonly LootId[], apart = 1.2, first = 2) {
     const at = (name: string, i: number) => new THREE.Vector4().fromBufferAttribute(batch.geometry.getAttribute(name) as THREE.BufferAttribute, i);
     return Array.from({ length: batch.geometry.instanceCount }, (_, i) => {
       const [foot, light, own] = [at('aFoot', i), at('aLight', i), at('aOwn', i)];
-      return { x: foot.x, z: foot.z, tall: foot.w, half: light.w, hue: [light.x, light.y, light.z], rare: own.w > 0.5 };
+      return { x: foot.x, z: foot.z, tall: foot.w, half: light.w, hue: [light.x, light.y, light.z], there: own.w % 2, rare: own.w >= 2 };
     });
   };
   const land = (): void => void (g.frame = Math.max(...[...g.ecs.c.loot.values()].map((l) => l.land)) + 240);
@@ -49,8 +50,9 @@ function lamps(at: { x: number; y: number; z: number }) {
   const slots = Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4());
   const colors = Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3());
   const casters: Caster[] = [];
-  const n = layFlashes(slots, colors, casters, 1, at);
-  return { n, slots: slots.slice(LAMP_SLOTS - n), colors: colors.slice(LAMP_SLOTS - n), casters };
+  const steps = Array.from({ length: LAMP_SLOTS }, () => 0);
+  const n = layFlashes(slots, colors, casters, 1, at, steps);
+  return { n, steps: steps.slice(LAMP_SLOTS - n), slots: slots.slice(LAMP_SLOTS - n), colors: colors.slice(LAMP_SLOTS - n), casters };
 }
 
 afterEach(putOutFlashes);
@@ -100,7 +102,7 @@ describe('the corpse-lights over what the foes have left', () => {
     s.land();
     const { pos } = s.lying()[0];
     const from = (far: number) => s.draw(new THREE.Vector3(pos.x, pos.y + 1, pos.z - far));
-    const [close, off] = [from(1)[0].hue[0], from(9)[0].hue[0]];
+    const [close, off] = [from(1)[0].there, from(9)[0].there];
     expect(close).toBeLessThan(off * 0.6);
     expect(close).toBeGreaterThan(0.2);
     expect(from(LOOT_GLINT.reach + 1).map((f) => f.rare)).toEqual([true]);
@@ -115,6 +117,33 @@ describe('the corpse-lights over what the foes have left', () => {
     const spread = (v: number[]) => Math.max(...v) / Math.min(...v);
     expect(spread(shines)).toBeLessThan(2);
     expect(spread(shines)).toBeLessThan(spread(raw) * 0.7);
+  });
+});
+
+describe('how they are drawn (2026-12-29: "make the flames/lights dithered and more subtle")', () => {
+  const material = (m: THREE.Mesh) => m.material as THREE.ShaderMaterial;
+
+  it('is by the picture\'s own sieve, the flame and what it is to the mist by the same one: a pixel of either, or none', () => {
+    const { meshes: [flames, veils] } = createCorpseLights(4);
+    expect(material(flames).fragmentShader).toContain('< bayerAt(gl_FragCoord.xy)) discard');
+    expect(material(veils).fragmentShader).toBe(material(flames).fragmentShader);
+  });
+
+  it('is never whole, nor bright to the eye in any hue: one sees through it', () => {
+    expect(LOOT_GLINT.flame.most).toBeLessThan(1);
+    expect(LOOT_GLINT.flame.bright).toBeLessThan(0.7);
+    const s = strewn(LOOT_IDS);
+    s.land();
+    for (const f of s.draw()) {
+      expect(f.there).toBeGreaterThan(0);
+      expect(f.there).toBeLessThanOrEqual(1);
+      expect(0.2126 * f.hue[0] + 0.7152 * f.hue[1] + 0.0722 * f.hue[2]).toBeLessThan(0.55); // as the eye sees it (a red one is laid stronger to look as bright as a yellow: `evenly`)
+    }
+  });
+
+  it('sieves the haze about a thing, and leaves the haze of the world\'s own lamps smooth', () => {
+    expect(material(createHalos(1, 0.35, true, LOOT_GLINT.sieved).mesh).defines).toEqual({ LIGHT: 1, SIEVED: LOOT_GLINT.sieved.toFixed(3) });
+    expect(material(createHalos(1, 0.35, true).mesh).defines).toEqual({ LIGHT: 1 });
   });
 });
 
@@ -139,6 +168,7 @@ describe('the light they give', () => {
     s.land();
     s.draw();
     const lit = lamps(s.me);
+    expect(lit.steps).toEqual(Array.from({ length: lit.n }, () => LOOT_GLINT.lamp.steps)); // dithered on the ground, not smooth
     expect(lit.n).toBe(LOOT_GLINT.lamp.most);
     const nearest = s.lying().map(({ pos }) => pos.z).sort((a, b) => a - b).slice(0, lit.n);
     expect(lit.slots.map((l) => l.z).sort((a, b) => a - b)).toEqual(nearest.map((z) => expect.closeTo(z, 4)));

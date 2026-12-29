@@ -87,6 +87,7 @@ export const worldUniforms = {
   uLSInfo: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
   uLSBias: { value: new THREE.Vector4() },
   uLampColors: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) },
+  uLampSteps: { value: Array.from({ length: LAMP_SLOTS }, () => 0) }, // in how many dithered steps a lamp's light falls off on the ground (0: smoothly; shaders/common.ts steppedLamp)
   uLampPlane: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // windows shine out from their glass (x, z, w); zero leaves other lights omnidirectional; y: the share of the falloff a stage's great light is spared (keyLights.ts)
   uCharacterLight: { value: LIGHT.character },
   uLanternSelf: { value: LANTERN.self },

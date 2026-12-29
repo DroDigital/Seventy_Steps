@@ -292,7 +292,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const hot = k.flicker > 0 ? warmth(now) : STEADY;
         colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1) * (n.s.gain ?? 1) * (casts ? lift : 1));
       }
-      const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
+      const flashes = layFlashes(lamps, colors, casters, time, at, worldUniforms.uLampSteps.value.fill(0)); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
       // Include flashes (even when there are empty slots before them). Beyond this box
       // every lamp's diffuse and specular falloffs are zero. Sea glints and fog extend farther.

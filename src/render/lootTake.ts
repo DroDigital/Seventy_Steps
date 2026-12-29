@@ -122,7 +122,7 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
         f.root.position.y += s.lift * (1 - s.drawn);
         f.root.rotation.y = t.yaw + s.spin;
         f.root.scale.setScalar(Math.max(1e-3, s.scale * (t.loot ? LOOT_SIZE : 1)));
-        if (t.loot && i < LOOT_GLINT.lamp.most) carriedLight(`loot:take:${i}`, { x: f.root.position.x, y: f.root.position.y + 0.3, z: f.root.position.z }, t.hue, LOOT_GLINT.lamp.strength * (1 - s.ghost), LOOT_GLINT.lamp.range); // (its lamp goes with it into the coat)
+        if (t.loot && i < LOOT_GLINT.lamp.most) carriedLight(`loot:take:${i}`, { x: f.root.position.x, y: f.root.position.y + 0.3, z: f.root.position.z }, t.hue, LOOT_GLINT.lamp.strength * (1 - s.ghost), LOOT_GLINT.lamp.range, undefined, LOOT_GLINT.lamp.steps); // (its lamp goes with it into the coat)
         for (const m of f.materials) {
           m.uniforms.uGhost.value = s.ghost;
           m.uniforms.uEmissive.value = (m.userData.emissive as number) + s.glow;

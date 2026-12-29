@@ -53,15 +53,16 @@ export function level(age: number, seconds: number, attack = FLASH_LIGHTS.attack
  * A lamp that is carried (a mount's: mountViews.ts), laid again each frame it burns, and out when it is not. No flash: the Flashes setting leaves it be.
  * One that lies where it is (what a foe has left: foeLootViews.ts) gives the half of its flame's breadth, `broad`, and throws shadows with the
  * lamps, in its place among them by how near it is (the windows across the street would take every map before it), so its light stops at a wall.
+ * `steps`: in how many dithered steps its light falls off on the ground (0: smoothly).
  */
-interface Held { x: number; y: number; z: number; rgb: Rgb; strength: number; range: number; broad?: number; fresh: boolean }
+interface Held { x: number; y: number; z: number; rgb: Rgb; strength: number; range: number; broad?: number; steps: number; fresh: boolean }
 const carried = new Map<string, Held>();
 /** How the key of a stage's great light begins among the casters (worldLights.ts `layKey`). */
 export const KEY_LIGHT = 'key ';
-export function carriedLight(key: string, at: V3, rgb: Rgb, strength: number, range: number, broad?: number): void {
+export function carriedLight(key: string, at: V3, rgb: Rgb, strength: number, range: number, broad?: number, steps = 0): void {
   const h = carried.get(key);
-  if (h) Object.assign(h, { x: at.x, y: at.y, z: at.z, rgb, strength, range, broad, fresh: true });
-  else carried.set(key, { x: at.x, y: at.y, z: at.z, rgb, strength, range, broad, fresh: true });
+  if (h) Object.assign(h, { x: at.x, y: at.y, z: at.z, rgb, strength, range, broad, steps, fresh: true });
+  else carried.set(key, { x: at.x, y: at.y, z: at.z, rgb, strength, range, broad, steps, fresh: true });
 }
 
 const picked: { f: Flash; v: number }[] = [];
@@ -69,14 +70,16 @@ const picked: { f: Flash; v: number }[] = [];
 /**
  * Lays the flashes alive at `time` over the farthest slots of the lamps (`lamps`, `colors`, the shader's), choosing the strongest
  * about `at` (the investigator), and takes from `casters` any lamp whose slot it has taken (its shadow map is the lamp's, not the flash's).
+ * `steps`, the shader's too: in how many dithered steps each falls off (`carriedLight`).
  * The Flashes setting (round 47, `FEEL.flashes`) governs them as it does the sky's own flash: all of them dimmed by it, none at nought.
  */
-export function layFlashes(lamps: readonly THREE.Vector4[], colors: readonly THREE.Vector3[], casters: Caster[], time: number, at: V3): number {
+export function layFlashes(lamps: readonly THREE.Vector4[], colors: readonly THREE.Vector3[], casters: Caster[], time: number, at: V3, steps?: number[]): number {
   let used = 0; // the slots taken, from the last
-  const take = (l: { x: number; y: number; z: number; range: number; rgb: Rgb }, s: number): number => {
+  const take = (l: { x: number; y: number; z: number; range: number; rgb: Rgb; steps?: number }, s: number): number => {
     const slot = lamps.length - 1 - used++;
     lamps[slot].set(l.x, l.y, l.z, l.range);
     colors[slot].set(l.rgb[0] * s, l.rgb[1] * s, l.rgb[2] * s);
+    if (steps) steps[slot] = l.steps ?? 0;
     for (let c = casters.length - 1; c >= 0; c--) if (casters[c].slot === slot) casters.splice(c, 1);
     return slot;
   };

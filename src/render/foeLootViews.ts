@@ -51,7 +51,7 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
   const views = new Map<Entity, View>();
   const figures = new Map<Entity, Figure>();
   const spare = new Map<string, Figure[]>();
-  const halos = createHalos(160, 0.35, true); // (a light of its own: its hue says what it is, whatever the realm's grade)
+  const halos = createHalos(160, 0.35, true, LOOT_GLINT.sieved); // (a light of its own: its hue says what it is, whatever the realm's grade)
   const flames = createCorpseLights(80);
   scene.add(halos.mesh, ...flames.meshes);
   const lamps: { d: number; key: string; at: V3; hue: readonly [number, number, number]; gain: number }[] = []; // those near enough to light the world about them
@@ -132,7 +132,7 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
     }
     if (s - v.shed < (rare ? 0.022 : 0.045)) return;
     v.shed = s;
-    o.particles.spawn({ x: at.x, y: at.y + 0.08, z: at.z, vy: 0.1, life: rare ? 0.6 : 0.42, size: rare ? 0.085 : 0.07, grow: 0.15, color: LOOT_HUES[v.id], alpha: rare ? 0.95 : 0.85, glow: true, shape: rare ? 'spark' : 'disc' });
+    o.particles.spawn({ x: at.x, y: at.y + 0.08, z: at.z, vy: 0.1, life: rare ? 0.6 : 0.42, size: rare ? 0.085 : 0.07, grow: 0.15, color: LOOT_HUES[v.id], alpha: rare ? 0.95 : 0.85, glow: true, shape: 'spark' });
   }
 
   /** The turn from the upright to the ground's own at a point: a thing lies along a slope, not across it. */
@@ -213,7 +213,8 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
         const breath = 0.5 + 0.5 * Math.sin(own * 2.1);
         const twinkle = Math.max(0, Math.sin(own * LOOT_GLINT.twinkle)) ** 24;
         const off = Math.hypot(far, eye.y - y);
-        const ease = (near.share + (1 - near.share) * clamp01((off - near.from) / (near.to - near.from))) * even * shown;
+        const nearly = near.share + (1 - near.share) * clamp01((off - near.from) / (near.to - near.from));
+        const ease = nearly * even * shown;
         const lift = (l.id === 'shard' ? SHARD_HANGS : core.lift) * LOOT_SIZE;
         const from = Math.hypot(x - me.x, y - me.y, z - me.z); // its lamp is for the ground about the investigator, whatever way the camera is turned
         const lights = 1 - clamp01((from - lamp.out[0]) / (lamp.out[1] - lamp.out[0]));
@@ -226,21 +227,21 @@ export function createFoeLootViews(scene: THREE.Scene, g: Game, o: { particles: 
           o.particles.spawn({ x: x + Math.cos(a) * 0.12, y: y + 0.08, z: z + Math.sin(a) * 0.12, vx: Math.cos(a) * 0.05, vy: 0.42 + 0.25 * Math.random(), vz: Math.sin(a) * 0.05, drag: 0.35, life: motes.life * (0.7 + 0.6 * Math.random()), size: 0.034, grow: 0.3, color: hue, alpha: 0.9, glow: true, shape: 'spark', hold: 0.3 });
         }
         if (p.air) continue;
-        const { height, half, gain } = rare ? flame.rare : flame.common;
+        const { height, half, there } = rare ? flame.rare : flame.common;
         const since = clamp01((s - TOSS[MATTER_OF[l.id]].flight / SIM.hz) / flame.catches);
         const stands = since * (1 + 0.9 * (1 - since)); // it catches as the thing lands: up past its height, and back to it
         const wide = Math.max(1, off / flame.full);
         const tall = height * wide ** flame.grows[0] * stands * (0.94 + 0.06 * breath);
         const gust = flame.bend * Math.min(1.6, tall) * gustAt(time, x, z);
         const back = flame.behind / (far || 1); // rooted behind the thing as the eye sees it, which stands dark or shining before its own light
-        flames.put(x + (x - eye.x) * back, y + (l.id === 'shard' ? 0 : 0.03), z + (z - eye.z) * back, tall, half * wide ** flame.grows[1], hue, gain * ease * (0.88 + 0.12 * breath), own, [windDir.x * gust, windDir.z * gust], rare);
+        flames.put(x + (x - eye.x) * back, y + (l.id === 'shard' ? 0 : 0.03), z + (z - eye.z) * back, tall, half * wide ** flame.grows[1], hue.map((c) => c * even * flame.bright), there * nearly * shown * (0.88 + 0.12 * breath), own, [windDir.x * gust, windDir.z * gust], rare);
       }
       lamps.sort((a, b) => a.d - b.d);
-      const { most, strength, range, white, broad } = LOOT_GLINT.lamp;
+      const { most, strength, steps, range, white, broad } = LOOT_GLINT.lamp;
       const next = lamps[most]?.d ?? Infinity; // the nearest of those that get none: each lamp gives way as it comes to stand no nearer than that one, so none goes out at a step
       for (const n of lamps.slice(0, most)) {
         const [r, gr, b] = n.hue.map((c) => c + (1 - c) * white) as [number, number, number];
-        carriedLight(n.key, n.at, [r, gr, b], strength * n.gain * clamp01(next - n.d), range, broad);
+        carriedLight(n.key, n.at, [r, gr, b], strength * n.gain * clamp01(next - n.d), range, broad, steps);
       }
       flames.end();
       halos.end();

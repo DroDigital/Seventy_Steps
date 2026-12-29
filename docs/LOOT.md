@@ -64,11 +64,15 @@ the best odds of a star-stone) · `outside` (shoggoths, polyps, star-spawn: Reag
 - Each is found by its light (made anew the same day; asked: "make the new loot more visible"; `src/render/foeLootViews.ts`, all its numbers in
   `LOOT_GLINT`, `src/data/foeLootTuning.ts`):
   - *A corpse-light* stands over it (`src/render/corpseLights.ts`): the pale flame country people saw over the dead, over what the dead have
-    dropped. A metre of it over a common thing, higher than the grass; a five-metre veil over a star-stone or a shard. Its hue is the
+    dropped. A metre of it over a common thing, higher than the grass; a veil of over four metres over a star-stone or a shard. Its hue is the
     thing's own, and holds in every realm, on the mist and on snow. It catches as the thing lands, wavers, bends with the wind, and stands behind
     the thing as the eye sees it, so that the thing is never hidden by it. The mist is laid
     before it by its own distance (its second mesh, `veils`), not by the hills' behind it. From nine metres on it grows with the distance, so that it does
     not shrink to nothing; at arm's length it sinks to a third, for there the thing itself is seen.
+  - *All of it is dithered and quiet* (asked 2026-12-29: "make the flames/lights dithered and more subtle"). The flame and the haze at its foot are whole
+    pixels or none, by the game's own 4 x 4 pattern: close together at the heart, fewer and dimmer toward the edge and the tip (`flame.there`,
+    `most`, `bright`; `sieved`). The light on the ground falls off in four steps, each broken into the next by the same pattern (`lamp.steps`;
+    `uLampSteps`, `src/render/shaders/common.ts`). Only these lamps do so: the lantern's light and the street's stay smooth.
   - *It lights the place.* The three nearest are lamps to the ground, the walls and whoever stands by, and throw shadows, so that a
     wall stops their light.
   - *The grass lies down about it*, as it does under a foot.

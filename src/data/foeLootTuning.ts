@@ -64,23 +64,27 @@ export const evenly = ([r, g, b]: Rgb): number => Math.min(1.6, (0.8 / (0.2126 *
 export const LOOT_GLINT = {
   reach: 60, // metres from the eye it is still lit at...
   fades: 12, // ...and over how many it goes out before that
-  pool: { radius: 0.6, lift: 0.05, breath: [0.26, 0.16] as const, lit: 0.45 }, // the haze on the ground about a thing: how bright, how much more as it breathes, and the share of it left where its lamp lights the ground
-  core: { radius: 0.17, lift: 0.1, breath: [0.34, 0.24] as const }, // the point of light on it
+  pool: { radius: 0.5, lift: 0.05, breath: [0.12, 0.06] as const, lit: 0.6 }, // the haze on the ground about a thing: how bright, how much more as it breathes, and the share of it left where its lamp lights the ground
+  core: { radius: 0.17, lift: 0.1, breath: [0.22, 0.14] as const }, // the point of light on it
+  sieved: 0.12, // the haze and the point are dithered: each pixel of them this bright, or not there (render/halos.ts)
   twinkle: 1.1, // the brighter glint, now and then
-  near: { from: 2.2, to: 7, share: 0.36 }, // metres from the eye between which its light eases to this share: from close by the thing itself is seen, not its glow
+  near: { from: 2.2, to: 5.5, share: 0.36 }, // metres from the eye between which its light eases to this share: from close by the thing itself is seen, not its glow
   motes: { every: 26, life: 1.5, reach: 26 }, // the sparks that climb out of it: frames between them, seconds each lives, metres from the eye
-  /** The corpse-light over it (render/corpseLights.ts): metres tall and to either side, how bright, over a common thing and over a star-stone or a shard. */
+  /** The corpse-light over it (render/corpseLights.ts): metres tall and to either side, and how much of it is there (0..1: it is dithered, so this is the share of its pixels), over a common thing and over a star-stone or a shard. */
   flame: {
-    common: { height: 1.05, half: 0.19, gain: 1.3 },
-    rare: { height: 5, half: 0.36, gain: 0.95 },
+    common: { height: 1.05, half: 0.18, there: 0.95 },
+    rare: { height: 4.4, half: 0.34, there: 0.85 },
+    bright: 0.6, // how bright a pixel of it is at its heart, of its hue: at its edges and its tip it is half that...
+    hides: 0.5, // ...and how much it hides of what stands behind it, so that it is seen on snow and in mist
+    most: 0.86, // of its pixels that are ever lit, even at its heart: it is a thing one sees through
     full: 9, // metres from the eye past which it grows, to be seen from afar...
     grows: [0.35, 0.8] as const, // ...in height and in width, by this power of the distance
     catches: 0.55, // seconds it takes to stand up once the thing has landed
     behind: 0.24, // metres behind the thing it is rooted, as the eye sees it: the thing is not hidden by its own light
-    through: 0.6, // the share of the mist between it and the eye that lies over it: it is a light, and comes through
+    through: 0.45, // the share of the mist between it and the eye that lies over it: it is a light, and comes through
     bend: 0.22, // of its height that a full gust carries its tip
   },
-  /** The lamp it is to the world about it (render/flashLights.ts `carriedLight`): of how many at once, how strong, how far it lights, how high over the thing it hangs, how much white is in it, the half of its flame's breadth (what a wall, a stone or a body near it throws a shadow by), and the metres from the investigator over which it goes out. */
-  lamp: { most: 3, strength: 1.7, range: 4.2, lift: 0.42, white: 0.25, broad: 0.08, out: [10, 17] as const },
+  /** The lamp it is to the world about it (render/flashLights.ts `carriedLight`): of how many at once, how strong, in how many dithered steps it falls off, how far it lights, how high over the thing it hangs, how much white is in it, the half of its flame's breadth (what a wall, a stone or a body near it throws a shadow by), and the metres from the investigator over which it goes out. */
+  lamp: { most: 3, strength: 0.8, steps: 4, range: 4.2, lift: 0.42, white: 0.25, broad: 0.08, out: [10, 17] as const },
   grass: { radius: 0.8, falls: 20 }, // the grass laid down about it (render/bodyPush.ts): metres, and the frames after it lands
 };
