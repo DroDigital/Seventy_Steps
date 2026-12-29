@@ -38,7 +38,7 @@ and whatever died of a trap or a fall, by the rule that already decides Echoes (
 | Star-stone | rare |
 | Shard of the Shining Trapezohedron | rarest |
 
-No Silver Vial (it raises the most he can hold for good: they are placed by hand) and no weapon, relic or keepsake.
+No Silver Vial (it raises the most he can hold for good: they are placed by hand, ten of them in a horror's keeping, which come when it is slain: `systems/keptVials.ts`) and no weapon, relic or keepsake.
 
 ## Whose purse
 

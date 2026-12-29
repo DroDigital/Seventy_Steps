@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { RENDER, WORLD } from '../data/tuning';
 import { SHEET } from '../data/waterTuning';
+import { CLAIM_MIRRORED } from './claimSky';
 import { nearestMirror, sheetMeshes, type WaterSheet } from './waterSheets';
 import { worldUniforms } from './worldMaterial';
 import { GLASS } from './playerGrowth';
@@ -73,8 +74,10 @@ export function createReflection(): Reflection {
       for (const o of waters) o.visible = false;
       const was = renderer.getRenderTarget();
       u.uClipY.value = level - 0.02;
+      CLAIM_MIRRORED.value = 1; // (what hangs in the sky is dithered and marked in the eye's own picture alone)
       renderer.setRenderTarget(target);
       renderer.render(scene, mirror);
+      CLAIM_MIRRORED.value = 0;
       u.uClipY.value = -1e9;
       renderer.setRenderTarget(was);
       for (const o of waters) o.visible = true;

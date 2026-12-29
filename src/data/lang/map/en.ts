@@ -95,6 +95,7 @@ export const EN_MAP = {
   'mark.echo': 'Your lost Echoes',
   'mark.echoNote': 'Walk over them to take them back',
   'mark.marker': 'Your marker',
+  'mark.away': '{far} away',
   'mark.markerNote': 'Right-click the marker, or aim at it and press F or Y, to remove it',
 } as const satisfies Record<string, string>;
 

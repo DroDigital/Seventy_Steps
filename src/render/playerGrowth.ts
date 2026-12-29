@@ -1,6 +1,6 @@
 /**
  * What grows out of the investigator as he goes the Tall Man's way (docs/OUTSIDENESS.md 7.1): the limbs of growthSix.ts, taken from Wilbur
- * Whateley's own (public/creatures/models/outsideness.s7m), drawn by the creatures' batch. Nothing of his own body, his skin or his clips is
+ * Whateley's own (public/creatures/models/worn/outsideness.s7m), drawn by the creatures' batch. Nothing of his own body, his skin or his clips is
  * touched by them: each frame, once he is posed and his coat hung, `follow` lays the first joints of each inside the cloth it leaves by
  * (growthOpenings.ts) and lets the rest of it live (growthMotion.ts). A limb is drawn on him, or, before it has come, only in his shadow,
  * in glass and in still water: `GLASS` is the layer that only a mirror's camera looks at, and the shadow maps look at whatever is drawn.
@@ -52,6 +52,7 @@ export interface GrowthState {
   beat: number; // how much of the beat is in them, and where in it they are (growthPlace.ts `keepBeat`)
   time: number;
   stone: number; // 0..1: how far he is stone
+  lamp: number; // 0..1: how far one of them has the lantern out on his left
   far: boolean; // he is seen from far off
   shun: THREE.Vector3; // away from a light, by how much they mind it
   floor: number; // the ground's height at him, and how it slopes, metres for each metre along x and z
@@ -61,7 +62,7 @@ export interface GrowthState {
 }
 
 export const createState = (): GrowthState => ({
-  haste: 0, tense: 0, limp: 0, beat: 0, time: 0, stone: 0, far: false, shun: new THREE.Vector3(), floor: 0, slope: [0, 0], wall: new Float32Array(4), saddle: null,
+  haste: 0, tense: 0, limp: 0, beat: 0, time: 0, stone: 0, lamp: 0, far: false, shun: new THREE.Vector3(), floor: 0, slope: [0, 0], wall: new Float32Array(4), saddle: null,
 });
 
 export interface Growth {
@@ -77,6 +78,8 @@ export interface Growth {
   at(n: number, u: number, out: THREE.Vector3): THREE.Vector3;
   /** For the measure of it (tests, tools): each limb's joints, in the world, and which of them stands in the opening. */
   lie(n: number): { joints: Float32Array; hidden: number; radius: readonly number[]; live: boolean };
+  /** The model, how each of its bones lies now, and which limbs are there: for whoever draws them elsewhere (growthShown.ts). */
+  readonly flesh: { model: CreatureModel; pose: ReturnType<typeof createScratch>; on(k: number): boolean };
   readonly triangles: number;
 }
 
@@ -86,7 +89,7 @@ const AHEAD = 1;
 export const NO_FLOOR = -1e6;
 
 /** How much of the page's own green they keep: the tale's are "greenish-grey". Its lights and darks are left as they are. */
-const GREY = 0.5;
+export const GREY = 0.5;
 /** Its thickness runs down it in slow swellings, as his own did ("as if from some circulatory cause"). */
 const PULSE = { deep: 0.05, hertz: 0.3, waves: 1.3 } as const; // (hertz: a man's breath at rest)
 /** How quickly its length changes (1/s); of one that comes, the share of its way by which it has its thickness; and of one that has fallen, the seconds after which it shrivels. */
@@ -119,7 +122,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
   const scratch = createScratch(model.bones.length);
   for (let i = 3; i < scratch.wq.length; i += 4) scratch.wq[i] = 1;
   const living = six.map((of, k): Living => ({
-    of, cut: cuts[k], state: createLimb(cuts[k].joints, of.nature.hidden), back: new Float32Array(3), tight: new Float32Array(of.nature.hidden + 1).fill(1),
+    of, cut: cuts[k], state: createLimb(cuts[k].joints, of.nature.hidden), back: new Float32Array(3), lamp: 0, tight: new Float32Array(of.nature.hidden + 1).fill(1),
     frame: createFrame(of.nature.hidden, of.against.length + 1),
   }));
   const shows = six.map((): LimbShow => ({ on: false, ahead: false, out: 0, long: 1, hand: 0, fell: -1 }));
@@ -228,6 +231,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
       living.forEach((l, k) => {
         const show = shows[k];
         const there = show.on || show.ahead;
+        l.lamp = s.lamp;
         drawn[k] = there && show.out > 0.004 && lead(f, l);
         if (!drawn[k]) return void (l.state.live = false);
         if (show.fell >= 0) drop(k, l, show.fell, s.floor);
@@ -258,6 +262,7 @@ export function growthOf(scene: THREE.Scene, model: CreatureModel, six: readonly
       return into.fromArray(state.p, i * 3).lerp(spots.fromArray(state.p, i * 3 + 3), x - i);
     },
     lie: (n) => ({ joints: living[n].state.p, hidden: living[n].of.nature.hidden, radius: living[n].cut.radius, live: living[n].state.live }),
+    flesh: { model, pose: scratch, on: onHim },
     get triangles() { return batch.triangles; },
   };
 }

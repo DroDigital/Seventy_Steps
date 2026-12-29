@@ -22,6 +22,7 @@ export interface Standing extends Cond {
   spot: readonly [out: number, left: number]; // metres out of its front, and metres to its left (world/sceneKit.ts)
   face?: number; // radians in the place's own frame, 0 looking out of its front; else toward the way in
   up?: number; // metres over the ground: on a step, a box, a stair
+  lamp?: readonly [before: number, right: number, up: number, power: number]; // their act has a lantern of its own (render/personActs/), whose flame is so many metres before them, to their right and over the ground: the land lays its light there, and sets no lantern down
 }
 
 /** What is drawn of them. */

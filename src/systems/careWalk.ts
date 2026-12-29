@@ -51,6 +51,7 @@ function find(spot: CareSpot): Stand | undefined {
 /** How they are going now: nothing of it is kept in a save. */
 interface Gait {
   trail: V3[]; // his footsteps they have not come to yet, the oldest first
+  past: V3[]; // ...and his last ones, whether they have come to them or not: where they can be set down
   way: number; // the way he goes
   pace: number; // ...and how fast, m/s, smoothed
   last: XZ | null; // where he was a step ago
@@ -71,7 +72,7 @@ interface Gait {
 }
 
 const gaits = new WeakMap<Game, Gait>();
-const fresh = (): Gait => ({ trail: [], way: 0, pace: 0, last: null, side: 1, goal: null, next: null, lead: 0, rest: 0, speed: 0, spin: 0, settled: null, look: 0, pressed: 0, since: 0, was: null, stuck: 0, foe: null });
+const fresh = (): Gait => ({ trail: [], past: [], way: 0, pace: 0, last: null, side: 1, goal: null, next: null, lead: 0, rest: 0, speed: 0, spin: 0, settled: null, look: 0, pressed: 0, since: 0, was: null, stuck: 0, foe: null });
 const gaitOf = (g: Game): Gait => gaits.get(g) ?? gaits.set(g, fresh()).get(g)!;
 
 /** Whoever he went with before, his footsteps are forgotten. */
@@ -95,24 +96,32 @@ export function setCare(g: Game, e: Entity, at: Stand): void {
 }
 
 /** Whether one can walk straight from `a` to `b`: nothing between, at either shoulder, no step too high, and ground that bears all the way. */
-export function clearWay(g: Game, a: XZ, b: XZ, wide = 0.3): boolean {
+export function clearWay(g: Game, a: XZ, b: XZ, wide = 0.3, rise: number = CARE_WALK.rise): boolean {
   const d = distXZ(a, b);
   if (d < 0.05) return true;
   const n = Math.max(1, Math.ceil(d / CARE_WALK.sample));
+  const bank = rise > CARE_WALK.rise; // (a bank is looked along step by step: a straight look from its foot to its top goes through it)
   let y = g.world.ground(a.x, a.z);
   const from = y;
+  let was: V3 = { x: a.x, y, z: a.z };
   for (let i = 1; i <= n; i++) {
     const at = { x: a.x + ((b.x - a.x) * i) / n, y: 0, z: a.z + ((b.z - a.z) * i) / n };
     at.y = g.world.ground(at.x, at.z);
-    if (Math.abs(at.y - y) > CARE_WALK.rise) return false;
+    if (Math.abs(at.y - y) > rise) return false;
     if (!footingSafe(g, at, 0.3, 1.8)) return false;
+    if (bank && raycast(g.world, { ...was, y: y + 0.5 }, { ...at, y: at.y + 0.5 }) < 1) return false;
     y = at.y;
+    was = at;
   }
+  if (bank) return true;
   const [px, pz] = [((b.z - a.z) / d) * wide, (-(b.x - a.x) / d) * wide];
   const los = (h: number, k: number): boolean =>
     raycast(g.world, { x: a.x + px * k, y: from + h, z: a.z + pz * k }, { x: b.x + px * k, y: y + h, z: b.z + pz * k }) >= 1;
   return los(0.2, 1) && los(0.2, -1) && los(1.2, 0); // (whatever stands higher than their feet stops them: colliders.ts `pushOut`)
 }
+
+/** The same for a way back to one of his footsteps: he has been through there with his own shoulders, and, close to it, up whatever bank it was. */
+const onPath = (g: Game, a: XZ, b: XZ): boolean => clearWay(g, a, b, CARE_WALK.slim, distXZ(a, b) <= CARE_WALK.step * 1.6 ? CARE_WALK.climbs : CARE_WALK.rise);
 
 /** Whether `at` is a doorway, or as narrow as one: a wall at both hands of whoever goes through it by `way`. */
 export function narrow(g: Game, at: XZ, way: number): boolean {
@@ -127,6 +136,7 @@ function record(g: Game, w: Gait, me: V3, dt: number): void {
   const moved = w.last ? distXZ(me, w.last) : 0;
   if (w.last && moved > CARE_WALK.leap) { // a journey: the way there was none that can be walked after him
     w.trail.length = 0;
+    w.past.length = 0;
     w.pace = 0;
   } else if (w.last) {
     w.pace += (moved / dt - w.pace) * Math.min(1, dt * 6);
@@ -137,10 +147,13 @@ function record(g: Game, w: Gait, me: V3, dt: number): void {
   }
   w.last = { x: me.x, z: me.z };
   const end = w.trail[w.trail.length - 1];
-  if (!end || distXZ(end, me) >= CARE_WALK.step) {
-    if (footingSafe(g, me, 0.3, 1.8)) w.trail.push({ ...me });
-    if (w.trail.length > CARE_WALK.trail) w.trail.shift();
+  if (end && distXZ(end, me) < CARE_WALK.step) return;
+  if (footingSafe(g, me, 0.3, 1.8)) {
+    w.trail.push({ ...me });
+    w.past.push({ ...me });
   }
+  if (w.trail.length > CARE_WALK.trail) w.trail.shift();
+  if (w.past.length > CARE_WALK.past) w.past.shift();
 }
 
 /** The nearest foe that hunts him, or them, close by. */
@@ -165,6 +178,9 @@ function inPicture(g: Game, at: XZ): number {
   return Math.max(0, 1 - across / CARE_WALK.middle) * CARE_WALK.inIt;
 }
 
+/** `at`, `d` metres on by the way he goes. */
+const ahead = (w: Gait, at: XZ, d: number): XZ => ({ x: at.x + Math.sin(w.way) * d, z: at.z + Math.cos(w.way) * d });
+
 /** Their place beside him now: the best that is free, or null if there is none and they stay on his path. */
 function besideHim(g: Game, w: Gait, me: V3): { at: XZ; side: 1 | -1 } | null {
   const all: { at: XZ; side: 1 | -1; cost: number; end: XZ }[] = [];
@@ -176,7 +192,10 @@ function besideHim(g: Game, w: Gait, me: V3): { at: XZ; side: 1 | -1 } | null {
       all.push({ at, side, cost, end: { x: me.x + Math.sin(a) * (p.off + 0.35), z: me.z + Math.cos(a) * (p.off + 0.35) } });
     }
   }
-  return all.sort((a, b) => a.cost - b.cost).find((x) => clearWay(g, me, x.end, 0.15)) ?? null;
+  const on = w.pace > 0.5 ? w.pace * CARE_WALK.lead : 0; // (and where it will be when he has gone on: a wall that begins there has them fall in behind him in good time)
+  const level = (p: XZ): boolean => Math.abs(g.world.ground(p.x, p.z) - me.y) <= CARE_WALK.level; // (not up on the bank that he goes along)
+  const free = (x: { at: XZ; end: XZ }): boolean => level(x.at) && clearWay(g, me, x.end, 0.15) && (!on || (level(ahead(w, x.at, on)) && clearWay(g, me, ahead(w, x.at, on), 0.3)));
+  return all.sort((a, b) => a.cost - b.cost).find(free) ?? null;
 }
 
 /** One look at the way: where they mean to stand, and what they walk to now. */
@@ -199,11 +218,13 @@ function lookAhead(g: Game, w: Gait, me: V3, at: V3): void {
     }
     if (!w.goal && distXZ(at, me) < 3 && !narrow(g, at, w.way)) w.goal = { x: at.x, z: at.z }; // already short of it
   }
-  if (w.goal && distXZ(at, w.goal) <= CARE_WALK.straight && clearWay(g, at, w.goal, CARE_WALK.wide)) {
-    w.next = w.goal;
-    w.lead = 0;
-    if (w.pace > 0.5) w.lead = [CARE_WALK.lead, CARE_WALK.lead / 2].find((s) => clearWay(g, at, { x: w.goal!.x + Math.sin(w.way) * w.pace * s, z: w.goal!.z + Math.cos(w.way) * w.pace * s }, CARE_WALK.wide)) ?? 0; // (never into the corner he goes round)
-    w.rest = distXZ(at, w.goal);
+  const { goal } = w;
+  const lead = !goal || distXZ(at, goal) > CARE_WALK.straight || !clearWay(g, at, goal, CARE_WALK.wide) ? undefined
+    : w.pace <= 0.5 ? 0 : [CARE_WALK.lead, CARE_WALK.lead / 2].find((s) => clearWay(g, at, ahead(w, goal, w.pace * s), CARE_WALK.wide)); // (never into the corner he goes round)
+  if (goal && lead !== undefined) {
+    w.next = goal;
+    w.lead = lead;
+    w.rest = distXZ(at, goal);
     // His older footsteps are behind them now
     while (w.trail.length > 1 && distXZ(w.trail[0], me) > distXZ(at, me)) w.trail.shift();
     return;
@@ -212,9 +233,9 @@ function lookAhead(g: Game, w: Gait, me: V3, at: V3): void {
   let near = 0;
   const upTo = Math.min(w.trail.length, 12);
   for (let i = 1; i < upTo; i++) if (distXZ(w.trail[i], at) < distXZ(w.trail[near], at) && distXZ(w.trail[i], at) < 1.6) near = i;
-  if (near > 0) w.trail.splice(0, near);
+  if (near > 0 && onPath(g, at, w.trail[near])) w.trail.splice(0, near); // (not where it lies near, but on the other side of a wall)
   if (!w.trail.length) return;
-  if (distXZ(w.trail[0], at) < 0.35 && w.trail.length > 1) w.trail.shift();
+  if (w.trail.length > 1 && (distXZ(w.trail[0], at) < 0.35 || (distXZ(w.trail[0], at) < CARE_WALK.passes && onPath(g, at, w.trail[1])))) w.trail.shift();
   let to = 0;
   for (let i = Math.min(CARE_WALK.ahead, w.trail.length - 1); i > 0; i--) {
     if (!clearWay(g, at, w.trail[i], CARE_WALK.wide)) continue;
@@ -222,6 +243,13 @@ function lookAhead(g: Game, w: Gait, me: V3, at: V3): void {
     break;
   }
   if (to > 0) w.trail.splice(0, to);
+  else if (w.stuck >= 1 && !onPath(g, at, w.trail[0])) { // something has come between them and his path as they went beside it: back onto it, where they can
+    for (let i = w.past.length - 1; i >= Math.max(0, w.past.length - CARE_WALK.back * 2); i--) {
+      if (!onPath(g, at, w.past[i])) continue;
+      w.trail = w.past.slice(i);
+      break;
+    }
+  }
   w.next = w.trail[0];
   w.rest = distXZ(at, w.trail[0]) + (w.trail.length - 1) * CARE_WALK.step;
 }
@@ -272,15 +300,15 @@ function moveBy(g: Game, w: Gait, tr: { pos: V3; yaw: number }, d: number, dt: n
   tr.pos = { x: to.x, y: Math.abs(ground - y) > 0.5 ? ground : y, z: to.z };
 }
 
-/** They walk to `to`, `rest` metres off, up to `cap` and slower toward the end of it. */
-function walkTo(g: Game, w: Gait, tr: { pos: V3; yaw: number }, to: XZ, rest: number, cap: number, with_: number, dt: number): void {
+/** They walk to `to`, `rest` metres off, up to `cap` and slower toward the end of it. `stops`: it is where they mean to stand, and not a point on the way. */
+function walkTo(g: Game, w: Gait, tr: { pos: V3; yaw: number }, to: XZ, rest: number, cap: number, with_: number, stops: boolean, dt: number): void {
   const d = distXZ(to, tr.pos);
   const want = d > 0.02 ? yawOf(to.x - tr.pos.x, to.z - tr.pos.z) : tr.yaw;
   const off = Math.abs(wrapAngle(want - tr.yaw));
   comeRound(w, tr, want, CARE_WALK.turn, dt);
-  const goes = off > CARE_WALK.aside ? 0 : clamp(with_ + (rest - 0.15) * CARE_WALK.closes, 0.35, cap) * (1 - 0.45 * Math.min(1, off));
+  const goes = off > CARE_WALK.aside ? 0 : clamp(with_ + (rest - 0.15) * CARE_WALK.closes, 0.35, cap) * (1 - (stops || d > 1.5 ? 0.45 : 0.8) * Math.min(1, off)); // (a footstep close at hand and to one side is not run round)
   w.speed += clamp(goes - w.speed, -CARE_WALK.gather * 1.4 * dt, CARE_WALK.gather * dt);
-  moveBy(g, w, tr, rest > d + 0.4 ? w.speed * dt : Math.min(w.speed * dt, d), dt); // (a footstep on the way is not a place to stop at)
+  moveBy(g, w, tr, stops ? Math.min(w.speed * dt, d) : w.speed * dt, dt);
 }
 
 /** He walks at them: they step out of his way, to the side they are nearer to and where there is room. */
@@ -333,11 +361,11 @@ function gettingOn(g: Game, w: Gait, care: CareState, me: V3, tr: { pos: V3; yaw
   }
   w.stuck += 1;
   if (w.stuck < CARE_WALK.stuck || !nobodySees(g, tr.pos)) return;
-  for (let i = w.trail.length - 1; i >= 0; i--) {
-    const p = w.trail[i];
+  for (let i = w.past.length - 1; i >= 0; i--) {
+    const p = w.past[i];
     if (distXZ(p, me) < CARE_WALK.setDown || distXZ(p, me) >= distXZ(tr.pos, me)) continue;
     if (narrow(g, p, w.way) || !nobodySees(g, p)) continue;
-    w.trail.splice(0, i + 1);
+    w.trail = w.past.slice(i + 1);
     setCare(g, care.e, { x: p.x, z: p.z, yaw: yawOf(me.x - p.x, me.z - p.z) });
     return;
   }
@@ -356,6 +384,7 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
   else {
     w.last = null;
     w.trail.length = 0;
+    w.past.length = 0;
   }
   if (care.doing === 'carried') { // on his back: wherever he is
     tr.pos = { ...me };
@@ -379,7 +408,7 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
     const d = distXZ(to, tr.pos);
     if (d > 0.12) {
       const path = clearWay(g, tr.pos, to) || !w.trail.length ? to : w.trail[w.trail.length - 1];
-      walkTo(g, w, tr, path, d, care.drawn?.pace ?? (care.doing === 'leads' ? CARE_WALK.leads : CARE_WALK.pace * 0.75), 0, dt);
+      walkTo(g, w, tr, path, d, care.drawn?.pace ?? (care.doing === 'leads' ? CARE_WALK.leads : CARE_WALK.pace * 0.75), 0, path === to, dt);
     } else {
       if (care.doing === 'sits') [tr.pos.x, tr.pos.z] = [tr.pos.x + (to.x - tr.pos.x) * Math.min(1, dt * 6), tr.pos.z + (to.z - tr.pos.z) * Math.min(1, dt * 6)];
       w.speed = 0;
@@ -394,7 +423,7 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
   const aside = care.doing === 'sits' ? null : outOfWay(g, w, me, tr.pos);
   if (aside && !care.passing) {
     w.settled = null;
-    walkTo(g, w, tr, aside, distXZ(aside, tr.pos) + 1, CARE_WALK.pace, 0, dt);
+    walkTo(g, w, tr, aside, distXZ(aside, tr.pos) + 1, CARE_WALK.pace, 0, true, dt);
     return;
   }
   if (care.doing !== 'follows') {
@@ -407,7 +436,7 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
       const a = yawOf(tr.pos.x - w.foe.x, tr.pos.z - w.foe.z);
       const back = { x: tr.pos.x + Math.sin(a) * 1.5, z: tr.pos.z + Math.cos(a) * 1.5 };
       if (clearStep(g, tr.pos, back) && clearWay(g, tr.pos, back)) {
-        walkTo(g, w, tr, back, 1.5, CARE_WALK.pace, 0, dt);
+        walkTo(g, w, tr, back, 1.5, CARE_WALK.pace, 0, true, dt);
         return;
       }
     }
@@ -433,7 +462,7 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
     return;
   }
   const there = w.next === w.goal;
-  if (!there && w.trail.length > 1 && distXZ(w.next, tr.pos) < 0.45) w.look = 0; // (come to one of his footsteps: to the next, at once)
+  if (!there && w.trail.length > 1 && distXZ(w.next, tr.pos) < CARE_WALK.passes) w.look = Math.min(w.look, 1); // (come to one of his footsteps: to the next, at once)
   if (there && w.pace < 0.4 && distXZ(w.next, tr.pos) < 0.2) {
     w.settled = { x: me.x, z: me.z };
     standStill(g, w, tr, me, dt);
@@ -441,10 +470,10 @@ export function stepCare(g: Game, care: CareState, goes: boolean, to: Stand | nu
   }
   // Beside him their place goes on with him: they walk to where it will be, so that they go his way and not at him
   const lead = there ? w.pace * w.lead : 0;
-  const aim = { x: w.next.x + Math.sin(w.way) * lead, z: w.next.z + Math.cos(w.way) * lead };
-  const late = there ? (w.next.x - tr.pos.x) * Math.sin(tr.yaw) + (w.next.z - tr.pos.z) * Math.cos(tr.yaw) : w.rest;
+  const aim = ahead(w, w.next, lead);
+  const late = there ? (w.next.x - tr.pos.x) * Math.sin(tr.yaw) + (w.next.z - tr.pos.z) * Math.cos(tr.yaw) : w.rest - CARE_WALK.heels; // (on his path they keep off his heels)
   const cap = w.pace <= 1 ? CARE_WALK.pace : near > CARE_WALK.behind ? CARE_WALK.catches : CARE_WALK.hurry;
-  walkTo(g, w, tr, aim, late, cap, there ? w.pace : 0, dt);
+  walkTo(g, w, tr, aim, late, cap, there || near < CARE_WALK.behind ? w.pace : 0, there ? w.pace <= 0.5 : w.trail.length < 2, dt);
   if (near > 2.6) gettingOn(g, w, care, me, tr, dt);
   else [w.stuck, w.since, w.was] = [0, 0, null];
 }

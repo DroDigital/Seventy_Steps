@@ -18,13 +18,14 @@ interface Words {
   partings: number; // how often one has rested, gone away by a sign or a gate, or fallen
   last: Map<string, Word>; // the last word that mattered, by whom it was had with
   first: Map<string, Word>; // the meeting at which one first met them: the last time they were spoken with at it
+  back: Map<string, Word>; // what they were asked back instead of being answered, and when
 }
 const words = new WeakMap<Game, Words>();
 
 function wordsOf(g: Game): Words {
   let w = words.get(g);
   if (!w) {
-    const mine: Words = { partings: 0, last: new Map(), first: new Map() };
+    const mine: Words = { partings: 0, last: new Map(), first: new Map(), back: new Map() };
     const part = (): void => void mine.partings++;
     g.events.on('Rested', part);
     g.events.on('Travelled', part);
@@ -43,6 +44,12 @@ export const wordWith = (g: Game, who: string): void => void wordsOf(g).last.set
 
 /** Whether it is still the meeting at which the last word that mattered was had with `who`. */
 export const sameMeeting = (g: Game, who: string): boolean => lasts(g, wordsOf(g).last.get(who));
+
+/** `row` was asked back of somebody, where they had asked something themselves (data/asks/types.ts `Reply.asking`). It is no word that matters: nothing was decided by it. */
+export const askBack = (g: Game, row: string): void => void wordsOf(g).back.set(row, word(g));
+
+/** Whether it is still the meeting at which it was. */
+export const justAskedBack = (g: Game, row: string): boolean => lasts(g, wordsOf(g).back.get(row));
 
 /** `who` is spoken with: call it as a talk begins, before they count as met. If it is the first time, or that meeting still goes on, it goes on from here. */
 export function greet(g: Game, who: string): void {

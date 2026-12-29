@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import type { Game } from '../systems/components';
+import { gateWaits } from '../systems/guide';
 import { turningOf, dropTurning, holdTurning, keyThere, stepTurning, turnedBy } from './turningHand';
 import { SPHERE } from './models/modelGleam';
 
@@ -61,7 +62,7 @@ export function createDreamedKey(key: THREE.Object3D): DreamedKey {
       if (heard !== g) listen(g);
       if (owed) [came, owed] = [time, false];
       if (g.cutscene) dropTurning();
-      stepTurning(dt);
+      stepTurning(dt, gateWaits(g));
       const t = turningOf();
       const { there, glint } = t ? keyThere(t) : { there: 0, glint: 0 };
       const last = t && turnedBy(t.at) > 8.5;

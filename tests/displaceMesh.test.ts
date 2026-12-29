@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { SURFACE_RELIEF } from '../src/data/surfaceRelief';
 import { CREASE_FLOATS, LEAN_MOST, SIDE_FACE, SIDE_RIDGE, SIDE_STRAIGHT, analyseMesh, lexLess, packBend, type DisplaceAnalysis, type DisplaceSource } from '../src/render/displaceMesh';
-import { CORNER_TEXELS, CREASE_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, SHAPES, choose, cutFace, facesNear, layOut, mergeShapes, newCells, newList, newTable, packColour, packNormal, release, shapeSides, type NearCells, type NearTable, type NearView } from '../src/render/displaceTess';
+import { CORNER_TEXELS, CREASE_TEXELS, FOREIGN, HEAD_TEXELS, LADDER, PLACE_AT, PLACE_ONE, REFS_AT, SHAPES, choose, cutFace, facesNear, layOut, mergeShapes, newCells, newList, newTable, packColour, packNormal, release, shapeSides, type NearCells, type NearTable, type NearView } from '../src/render/displaceTess';
 
 // 2026-12-21, the surface displaced up close (docs/SURFACE_MAPS.md): a mesh read for the near field (render/displaceMesh.ts) and its
 // faces near the eye cut into patches (render/displaceTess.ts), as the vertex stage (render/shaders/displace.ts) reads them.
@@ -56,7 +56,7 @@ function cut(A: DisplaceAnalysis, eye: Vec, { owner = 1, view = null, reach = D.
   for (let i = 0; i < list.count; i++) {
     const at = list.block[i], code = list.code[i];
     const head = u[at * 4], many = (head >> 16) & 63, pins = (head >> 22) & 63;
-    const ref = (k: number): number => u[k < 2 ? at * 4 + 2 + k : (at + HEAD_TEXELS + 4 * CORNER_TEXELS) * 4 + k - 2];
+    const ref = (k: number): number => u[k < 2 ? at * 4 + 2 + k : (at + REFS_AT) * 4 + k - 2];
     const [a, b] = shapeSides(list.shape[i]);
     patches.push({
       at,
@@ -266,6 +266,45 @@ describe('the near field\'s patches', () => {
         expect(c[a]).toBeGreaterThanOrEqual(Math.min(...own.map((q) => q[a])) - 1e-6);
         expect(c[a]).toBeLessThanOrEqual(Math.max(...own.map((q) => q[a])) + 1e-6);
       }
+    }
+  });
+
+  // 2026-12-29: a stone's sliver thrown across the sky in a failing mind's warp
+  it('say where on its face each of their corners lies, on a face a hundredth of a millimetre wide as on any other', () => {
+    const at = (x: number, y: number): Vec => [-237.4 + 0.8 * x, 13.9 + y, 555.2 - 0.6 * x]; // (as far from the world's middle as a stone stands: there 32 bits hold three hundredths of a millimetre)
+    const n: Vec = [0.6, 0, 0.8];
+    const slivers = new THREE.BufferGeometry();
+    const corners = [0.2, 0.35, 0.5, 0.65, 0.8].flatMap((s, i) => {
+      const [a, b, c, d] = [at(i, 0), at(i + s + 1e-5, 3 * s), at(i + 1, 3), at(i, 3)];
+      return [a, b, c, a, c, d];
+    });
+    slivers.setAttribute('position', new THREE.Float32BufferAttribute(corners.flat(), 3));
+    slivers.setAttribute('normal', new THREE.Float32BufferAttribute(corners.flatMap(() => n), 3));
+    slivers.setAttribute('uv', new THREE.Float32BufferAttribute(corners.flatMap(([x, y]) => [x + 237.4, y]), 2));
+    const cuts: [THREE.BufferGeometry, Vec, number][] = [
+      [slivers, at(2, 1), 1e-4],
+      [new THREE.BoxGeometry(1.3, 2.2, 0.7), [0, 0, 2], 1e-4],
+      [new THREE.PlaneGeometry(3, 2), [0, 0, 1], 1e-4],
+      [new THREE.CircleGeometry(1.6, 5), [0, 0, 1], 1e-4],
+      [new THREE.CylinderGeometry(0.4, 0.9, 3, 7, 2), [0, 0, 2], 1e-4],
+    ];
+    for (const [g, eye, near] of cuts) {
+      const { patches, table } = cut(analyse(g), eye);
+      expect(patches.length).toBeGreaterThan(4);
+      let thin = 0;
+      for (const p of patches) {
+        const [face, next] = [table.u[p.at * 4 + 1] & 0x7fffffff, table.u[p.at * 4 + 1] >>> 31 ? CORNER_TEXELS : 1];
+        const own = [0, 1, 2, 3].map((k) => table.f.subarray((face + k * next) * 4, (face + k * next) * 4 + 3));
+        const [e, f] = [1, 2].map((k) => new THREE.Vector3(...own[k]).sub(new THREE.Vector3(...own[0])));
+        if (e.clone().cross(f).length() / Math.max(e.length(), f.length()) < 1e-4) thin++;
+        p.corners.forEach((c, k) => {
+          const place = table.u[(p.at + PLACE_AT) * 4 + k];
+          const [x, y] = [(place & 0xffff) / PLACE_ONE, (place >>> 16) / PLACE_ONE];
+          const shares = x >= y ? [1 - x, x - y, y, 0] : [1 - y, 0, x, y - x]; // (as the vertex stage has them)
+          for (let a = 0; a < 3; a++) expect(Math.abs(shares.reduce((sum, w, i) => sum + w * own[i][a], 0) - c[a])).toBeLessThan(near);
+        });
+      }
+      expect(thin > 0).toBe(g === slivers);
     }
   });
 

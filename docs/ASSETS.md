@@ -20,3 +20,5 @@ downloads themselves are not in the repository:
 - **100STYLE**, Ian Mason, Sebastian Starke and Taku Komura, 2022 (https://zenodo.org/records/8127870): Creative Commons Attribution 4.0 International; shortened, smoothed and carried to another body (`oldStanding`, `rocking`);
 - **Microsoft Rocketbox**, Copyright (c) Microsoft Corporation (https://github.com/microsoft/Microsoft-Rocketbox): MIT (`listening`, `hearingOut`);
 - **Tripo**, made from words on the author's account (`atTheWall`, `kneelingDown`, `onHeels`, `lap`; the words in `tools/people/motions.json`): the author's own, by the account's terms.
+Since 2026-12-28 (asked for: "significantly increase the sound design of all dungeons, boss rooms and arenas", and "you can of course use my elevenlabs connector") every
+dungeon, boss hall and open arena has too, in `public/audio/places`, each credited in `public/audio/places/CREDITS.md` with its prompt and date (docs/PLACE_SOUND.md).

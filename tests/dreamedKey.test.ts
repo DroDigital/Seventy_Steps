@@ -50,6 +50,25 @@ describe('the turnings, shown', () => {
     expect(turningOf()).toBeNull();
   });
 
+  it('while the Guide says that it will be found in one\'s hand it is there, and the arm is never quite still; then it comes down', () => {
+    holdFor(ROADS.held);
+    holdTurning(null);
+    let was = turningOf()!.at;
+    let moved = 0;
+    for (let i = 0; i < 600; i++) {
+      stepTurning(DT, true);
+      const t = turningOf()!;
+      expect(keyThere(t).there).toBe(1);
+      expect(turnedBy(t.at)).toBeCloseTo(9, 6);
+      expect(Math.abs(t.at - was), 'and no jump, to begin with either').toBeLessThan(1);
+      moved += Math.abs(t.at - was);
+      was = t.at;
+    }
+    expect(moved).toBeGreaterThan(20);
+    run(1.5);
+    expect(turningOf()).toBeNull();
+  });
+
   it('let go too early, the key is gone and the arm let down, without a jump', () => {
     holdFor(1.4);
     const at = turningOf()!.at;

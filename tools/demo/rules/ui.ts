@@ -12,6 +12,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/ui/keepsakeGlyphs.ts', decl: 'MARKS', shape: 'properties', keep: kept('keepsakes') },
   { file: 'src/ui/endingSigns.ts', decl: 'ENDING_SIGNS', shape: 'properties', keep: () => false }, // the endings, which the demo does not reach
   { file: 'src/ui/hints.ts', decl: 'BOSS_HINTS', shape: 'properties', keep: bosses },
+  { file: 'src/ui/leafArt.ts', decl: 'ERRAND_SIGN', shape: 'properties', keep: (id) => kept('errands')(id) || kept('placeThings')(id) },
 ];
 
 export const rest: readonly string[] = [];

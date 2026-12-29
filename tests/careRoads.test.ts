@@ -80,10 +80,10 @@ function set(name: string, back = false): { g: Game; way: XZ[]; care: Care } {
   const { care } = ROADS[name]!;
   if (care.id === 'casey') (CARES as Care[])[CARES.length - 1] = back ? { ...care, halts: [{ id: 'back', at: care.end, rise: care.end }], end: care.halts[0].at } : care;
   const g = createWorldGame();
+  g.overworld!.slain.add('boss:curwen_pit_thing'); // (the hall of the pit lies on that road, and there is a wall of fog before it while its horror lives)
   const way = back ? [...wayOf(g, name)].reverse() : wayOf(g, name);
   teleport(g, { ...way[0]!, yaw: yawOf(way[2]!.x - way[0]!.x, way[2]!.z - way[0]!.z) });
   quiet(g);
-  g.overworld!.slain.add('boss:curwen_pit_thing'); // (the hall of the pit lies on that road, and there is a wall of fog before it while its horror lives)
   for (let i = 0; i < 20; i++) stepGame(g, emptyInput());
   expect(beginCare(g, care.id), name).toBe(true);
   setCare(g, g.care!.e, { ...way[1]!, yaw: 0 });
@@ -100,6 +100,8 @@ function sound(name: string, w: Went): void {
   expect(w.top, said).toBeLessThan(CARE_WALK.catches + 0.2);
   expect(w.jerk, said).toBeLessThan(1.2);
   expect(w.far, said).toBeLessThan(10);
+  expect(w.still, said).toBeLessThan(1); // (they were with him all the way, and not asleep at the beginning of it)
+  expect(w.seconds, said).toBeGreaterThan(8);
 }
 
 describe.each(Object.keys(ROADS))('%s', (name) => {

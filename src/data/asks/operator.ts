@@ -20,6 +20,10 @@ const PLUGGED = "[firmly] I'm plugging you in. There's nothing on it, it's only 
 /** The tall man's letter is under her door, and nobody has told her whose words it was (data/questsTallMan.ts): she is rested, and speaks as from a pillow. */
 const RESTED = { told: deedKey('at_rest'), untold: turnedKey('at_rest') } as const;
 const rested = (...topics: readonly Topic[]): Topic[] => topics.map((t) => ({ ...t, ...RESTED }));
+/** What is said to somebody wide awake: before the letter, and again once she has been told whose it was. */
+const AWAKE = { undone: 'at_rest' } as const;
+const BEST = 'Whom did you like best to put through?';
+const COUPLE = "[warmly] There was a couple who never could hang up. Twenty minutes of 'No, you first.' I charged them for three. [pause] [softly]";
 const PAID = '[drowsily] That light went out. I saw it, turning over. [yawning] The company owes you for forty hours.';
 
 export const OPERATOR: Asks = {
@@ -28,15 +32,18 @@ export const OPERATOR: Asks = {
       id: 'letter_back', say: 'I brought you that. It was my hand. I did not write it.', turn: 'at_rest', stood: true,
       then: [seen('The headset is picked up from the table, and a plug goes home.'), '[awake] Exchange. [pause] Go ahead, I can hear you now.', "[slowly] It had your hand and it had your manners. [pause] It never asked me how I was. [quietly] I'd noticed that."],
     },
-    { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ['[warmly] I know. You rang off too quick.', PLUGGED] },
+    { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', ...AWAKE, told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ['[warmly] I know. You rang off too quick.', PLUGGED] },
     // (data/entities/named.ts: it never leaves its place. data/bossMovesFirst.ts: tomb_voice takes the mind of whoever is within ten metres; tomb_gases come up over the opening within four)
-    { ...ask('afraid', ASK_AFRAID, "[briskly] Being hung up on. [pause] It can't come after you, so it has to keep you TALKING. Don't stay on the line with it. Go in, hit it, and get well away again. And when the ground breathes out, don't be over it."), first: true, alive: HELD, when: [at(QUEST, 3)] },
-    ask('the_couple', 'Whom did you like best to put through?', "[warmly] There was a couple who never could hang up. Twenty minutes of 'No, you first.' I charged them for three. [pause] [softly] I've still got their plug in."),
+    { ...ask('afraid', ASK_AFRAID, "[briskly] Being hung up on. [pause] It can't come after you, so it has to keep you TALKING. Don't stay on the line with it. Go in, hit it, and get well away again. And when the ground breathes out, don't be over it."), ...AWAKE, first: true, alive: HELD, when: [at(QUEST, 3)] },
+    { ...ask('afraid_rested', ASK_AFRAID, "[drowsily] Of my ringing off, I suppose. [pause] It can't get out, you know. You go in, and hit it, and come away. [yawning] Only don't stop to chat."), ...RESTED, first: true, alive: HELD, when: [at(QUEST, 3)] },
+    { ...ask('the_couple', BEST, `${COUPLE} I've still got their plug in.`), untold: RESTED.told },
+    { ...ask('the_couple_rested', BEST, "[drowsily] There was a couple who never could hang up. 'No, you first.' [yawning] I took their plug out, I think. It was in the way."), ...RESTED },
+    { ...ask('the_couple_since', BEST, `${COUPLE} I've put their plug in again.`), told: RESTED.untold },
   ],
 
   questions: [
     {
-      id: 'pale', claimed: true, again: true, untold: [deedKey('nothing_seen'), CONFIDED],
+      id: 'pale', claimed: true, again: true, untold: [deedKey('nothing_seen'), CONFIDED], ...AWAKE, // (she would not hear it, from a pillow)
       asks: ["[warily] Who's there? I've only got breathing. [pause] Oh, it's YOU. [gently] You sound like that line did. What's happened?"],
       replies: [
         { id: 'nothing', say: 'Nothing. It must be a bad connection.', deed: 'nothing_seen', then: ["[lightly] We get a lot of those. [pause] I'll just stay on, if it's all the same to you."] },
@@ -49,9 +56,9 @@ export const OPERATOR: Asks = {
     { id: 'letter', ...RESTED, just: false, lines: ["[slowly] I've read it over. There isn't one word in it that you wouldn't have said. [pause] I think that's what's the matter with it.", '[drowsily] There was a light on the board, after. It said to let it. So I let it burn.'] },
     { id: 'no_lamp', told: deedKey(LAMP), untold: turnedKey(LAMP), just: false, lines: ["[low] The lamp's out, on the step. I've been keeping my voice down ever since. [pause] I don't know who for."] },
     { id: 'lamp_again', told: turnedKey(LAMP), just: false, lines: ['[loudly] Number, please! [pause] [relieved] Oh, that is better.'] },
-    // (of the surveyor, whom Ammi Pierce sends one to: careFolk/surveyor.ts)
-    { id: 'the_sister', just: false, told: lostKey('surveyor'), lines: ["[quietly] There's a lady in Boston asks for a line to her brother. He's a surveyor. I tell her there's no answer, and she says thank you."] },
-    { id: 'the_sandwich', just: false, told: keptKey('surveyor'), lines: ['[brightly] A gentleman put a call through to his sister, in Boston. It was mostly about a sandwich.'] },
+    // (of the surveyor, whom Ammi Pierce sends one to: careFolk/surveyor.ts. "Every line out of Arkham is dead but one": they come back once that one has been hung up)
+    { id: 'the_sister', just: false, when: [at(QUEST, 'done')], told: lostKey('surveyor'), lines: ["[quietly] The Boston line's come up again. There's a lady on it, asking for her brother. He's a surveyor. I tell her there's no answer, and she says thank you."] },
+    { id: 'the_sandwich', just: false, when: [at(QUEST, 'done')], told: keptKey('surveyor'), lines: ["[brightly] The Boston line's come up again! A gentleman put a call through to his sister. It was mostly about a sandwich."] },
   ],
 
   instead: rested( // (each has what is still wanted from the words it stands for: data/speechShutIns.ts)

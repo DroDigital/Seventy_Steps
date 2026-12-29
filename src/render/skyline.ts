@@ -23,6 +23,7 @@ import { SKYLINES, type Silhouette } from '../data/skylines';
 import { LIGHT, RENDER, SKY } from '../data/tuning';
 import { phaseOf } from '../systems/clock';
 import { regionRect } from '../world/worldMap';
+import { CLAIM_OPEN } from './claimSky';
 import { beamAt, domeStrength, glowGeometry, glows, lampFor, lampPlace } from './horizonGlow';
 import { ANOMALY } from './palette';
 import { night, type RealmLook } from './realmLook';
@@ -108,7 +109,7 @@ function silhouetteMaterial(tone: THREE.Vector3, region: string, alpha: { value:
     uniforms: {
       ...shared.sky,
       uColor: { value: tone }, uGlow: { value: new THREE.Vector3(...GLOWS[def.glow ?? 'amber']) }, uFade: { value: def.fade ?? 0 }, uLit: { value: def.lit ?? 0 }, uAlpha: alpha,
-      uWink: shared.wink, uNerves: shared.nerves, uHurried: worldUniforms.uHurried,
+      uWink: shared.wink, uNerves: shared.nerves, uClaimed: CLAIM_OPEN, uHurried: worldUniforms.uHurried,
       uDome: { value: new THREE.Vector3(0, DOME.across, DOME.up) }, // its strength (set each frame), how far it spreads across and up
       uLamp: { value: new THREE.Vector4() }, uLampCol: { value: new THREE.Vector3(...(lamp?.colour ?? [1, 1, 1])) }, uLampBox: { value: new THREE.Vector2(...BEAM.box).multiplyScalar(lamp?.size ?? 1) }, uPer: { value: new THREE.Vector2(1, 1) },
       uLightDir: worldUniforms.uLightDir, uLightColor: worldUniforms.uLightColor, uAmbient: worldUniforms.uAmbient, uMoonRef: { value: night.moon },
@@ -123,12 +124,13 @@ function silhouetteMaterial(tone: THREE.Vector3, region: string, alpha: { value:
     fragmentShader: SKYLINE_FRAG,
     // Drawn with the opaque, so its render order puts it after the sky and before the world (round 19: as a transparent it came after the
     // world and, testing no depth, was painted over it, the investigator and all, the mist ghosting what it hid): blended over the sky by
-    // hand, the sky's alpha kept. Round 80: the blend is premultiplied (the outline outputs its colour already scaled by its alpha, the glow
+    // hand, the sky's alpha kept (2026-12-29: or its own where that is more: what hangs in the sky may be marked as no realm's, and the land before it is not). Round 80: the blend is premultiplied (the outline outputs its colour already scaled by its alpha, the glow
     // and the lamp a light with no alpha at all, which adds): the same blend for the outline, and one draw for a town, its glow and its lamp.
     blending: THREE.CustomBlending,
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneMinusSrcAlphaFactor,
-    blendSrcAlpha: THREE.ZeroFactor,
+    blendEquationAlpha: THREE.MaxEquation,
+    blendSrcAlpha: THREE.OneFactor,
     blendDstAlpha: THREE.OneFactor,
     depthTest: false,
     depthWrite: false,

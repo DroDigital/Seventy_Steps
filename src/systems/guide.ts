@@ -65,7 +65,8 @@ export function keepsHisPeace(g: Game, e: Entity, br: Brain, m: Mover, tr: Trans
   const me = g.ecs.c.transform.get(g.player.id)!.pos;
   br.target = null;
   br.state = 'idle';
-  if (f.sig.gate === 1) m.face = yawOf(f.sig.gx! - tr.pos.x, f.sig.gz! - tr.pos.z);
+  if (f.sig.gate === 1 && f.sig.up !== 1 && !g.sheltered) gateRises(g); // (whoever does not hear him out does not wait for it)
+  if (f.sig.up === 1) m.face = yawOf(f.sig.gx! - tr.pos.x, f.sig.gz! - tr.pos.z);
   else if (g.player.listening === e || distXZ(me, tr.pos) < GUIDE.heeds) m.face = yawOf(me.x - tr.pos.x, me.z - tr.pos.z);
   const h = g.ecs.c.health.get(e);
   if (h && h.hp > 0 && !g.overworld?.slain.has(GUIDE_SPAWN)) h.hp = Math.min(h.hp, h.max * GUIDE.left); // (a rest does not make him whole: he has yielded)
@@ -73,7 +74,13 @@ export function keepsHisPeace(g: Game, e: Entity, br: Brain, m: Mover, tr: Trans
 
 // --- the turnings, and the Gate -------------------------------------------------------------------------------------------------------------
 
-/** Whether the Gate stands open. */
+/** Whether he has heard all nine, and the Gate is still to come: he says the Key will be found in one's hand, and there it is, until he says that the Gate is ready. */
+export const gateWaits = (g: Game): boolean => {
+  const sig = __DEMO__ ? undefined : guideOf(g)?.f.sig;
+  return sig?.gate === 1 && sig.up !== 1;
+};
+
+/** Whether the Gate is open: from the moment he has heard the nine, though it comes up out of the floor only as he says so (`gateRises`). */
 export const gateStands = (g: Game): boolean => guideOf(g)?.f.sig.gate === 1;
 
 /** Whether he can be shown the turnings now: he is there, the Gate is still shut, and the dream has not ended. */
@@ -120,7 +127,7 @@ export function reachableGate(g: Game, f: Fight, guide: { x: number; z: number }
   return { x: me.x, z: me.z };
 }
 
-/** He turns from the investigator and opens the Gate ahead of him. */
+/** He has heard all nine: where the Gate will stand is settled, and nothing takes it back but a death, a rest or a load. */
 export function openGate(g: Game): void {
   const him = guideOf(g);
   if (!him) return;
@@ -128,14 +135,21 @@ export function openGate(g: Game): void {
   const me = g.ecs.c.transform.get(g.player.id)!.pos;
   const at = reachableGate(g, him.f, tr.pos, yawOf(tr.pos.x - me.x, tr.pos.z - me.z));
   Object.assign(him.f.sig, { gate: 1, gx: at.x, gz: at.z });
-  g.events.emit('ArchOpened', { x: at.x, z: at.z });
+}
+
+/** "Now the Ultimate Gate is ready for your trial": he turns from the investigator to where it stands, and it comes. Once. */
+function gateRises(g: Game): void {
+  const sig = guideOf(g)?.f.sig;
+  if (sig?.gate !== 1 || sig.up === 1) return;
+  sig.up = 1;
+  g.events.emit('ArchOpened', { x: sig.gx!, z: sig.gz! });
 }
 
 /** What E does at the open Gate: the investigator goes through with him, if the hand is still his own. */
 export function gateAction(g: Game): FightAction | null {
   if (__DEMO__) return null;
   const sig = guideOf(g)?.f.sig;
-  if (sig?.gate !== 1 || g.sheltered || ended(g)) return null; // (not in the middle of a talk)
+  if (sig?.gate !== 1 || sig.up !== 1 || g.sheltered || ended(g)) return null; // (not in the middle of a talk)
   const me = g.ecs.c.transform.get(g.player.id)!.pos;
   if (Math.hypot(me.x - sig.gx!, me.z - sig.gz!) > GATE_REACH || needs(g, 'silver_key').length) return null;
   return { label: t('act.gate'), run: () => endGame(g, 'silver_key') };
@@ -155,6 +169,9 @@ export function standAside(g: Game): boolean {
 /** Subscribes what his being struck down leaves otherwise than another horror's: the body is no longer spoken with, and after the next rest he stands again. Call once per game, after the world's rules. */
 export function registerGuide(g: Game): void {
   if (__DEMO__) return;
+  g.events.on('LineUp', ({ npc, text }) => {
+    if (npc === UMR && text === READY.at(-1)) gateRises(g);
+  });
   g.events.on('Died', ({ entity }) => {
     if (g.ecs.c.origin.get(entity) !== GUIDE_SPAWN) return;
     g.ecs.c.npc.delete(entity);

@@ -21,6 +21,7 @@ export const CARE_WALK = {
     { turn: Math.PI, off: 2.3, cost: 0.9 }, // behind him, where it is narrower still
   ],
   lead: 0.45, // seconds of his way that they walk ahead of that place, so that they go his way and not at him
+  heels: 1.6, // metres behind him that they keep where they can only go in his footsteps
   change: 0.5, // what it takes to change from one side of him to the other
   middle: 0.95, // metres to either side of the middle of the picture that are kept free of them...
   inIt: 1.1, // ...and what it costs a place to lie there
@@ -28,12 +29,17 @@ export const CARE_WALK = {
   // Their path
   step: 1, // metres between two of his footsteps that are kept...
   trail: 200, // ...and how many
+  past: 40, // ...and how many of his last ones they may be set down on, whether they had come to them or not
   leap: 8, // metres in one step of the simulation that are no step: a journey, a gate
+  passes: 0.8, // metres from one of them at which it is behind them
   ahead: 5, // footsteps they look ahead for one they can go straight to
   straight: 7, // metres within which they come straight to their place, if nothing is between
   wide: 0.45, // ...to either side of them: their shoulders, and a hand's breadth, so that they do not graze what they pass
+  slim: 0.12, // ...and on his own footsteps, where he has been through with his own shoulders
   sample: 0.5, // metres between two looks at the ground of a straight way
   rise: 0.45, // metres the ground may rise or fall from one of those to the next
+  climbs: 1.2, // ...and on his own footsteps, up a bank that he has gone up
+  level: 1, // metres that their place beside him may lie above him or below
   sinks: 4, // m/s they come up a step or down one at, so that no kerb is a jerk
   look: 7, // steps of the simulation between two looks at the way
   // Not in the way

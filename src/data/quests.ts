@@ -83,6 +83,7 @@ export interface QuestGift {
 export interface QuestStage {
   goal: Goal;
   note: string; // the journal's line while it is open
+  instead?: readonly (Cond & { note: string })[]; // or, while one of these holds, the first that does: what `note` says is not so for whoever told somebody that there is nothing to wait for
   gift?: QuestGift; // what closing this stage by its own goal gives (a stage the world passed over gives nothing, but the pay for a thing already fetched or a hunt already done)
   waits?: true; // never passed over, whatever is met after it: it closes by its own goal and no other (2026-12-28: the knock at a lit door, and the first of two horrors)
   optional?: boolean; // may be gone past: its goal closes this stage alone, and never the stages before it (2026-12-08: the Crawling Chaos's)

@@ -15,10 +15,10 @@ const PRAYING = seen('He begins, and I come in a word behind him. After a while 
 
 export const MAZUREWICZ: Asks = {
   inquiries: [
-    { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ['[gruffly] A song, he tells me. [firmly] Come here to the door. We say one together, and LOUD.', PRAYING] },
-    // (data/entities/named.ts: weak to silver, and `joins`: he keeps in the walls until Keziah Mason has lost half her strength. data/bossMovesFirst.ts: jenkin_hands,
+    { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ['[gruffly] A song, you tell me. [firmly] Come here to the door. We say one together, and LOUD.', PRAYING] },
+    // (data/entities/named.ts: both weak to silver, and `joins`: he keeps in the walls until Keziah Mason has lost half her strength. data/bossMovesFirst.ts: jenkin_hands,
     // the small hands, which no guard holds. In the tale it is she whom the crucifix puts in a panic; he only goes on biting)
-    { ...ask('afraid', ASK_AFRAID, "[hushed] The cross, that's for HER. Him you must give silver. [pause] And you don't see him at first. She has to be losing, then he comes out of the wall. Don't put up your arm to him. He has hands, he holds on."), first: true, alive: ['brown_jenkin', 'keziah_mason'], when: [at(QUEST, 'done')] },
+    { ...ask('afraid', ASK_AFRAID, "[hushed] A cross, that's for HER. With him I never saw it help. [firmly] So silver, for the two of them. [pause] Him you don't see at first. She has to be losing, then he comes out of the wall. Don't put up your arm to him. He has hands, he holds on."), first: true, alive: ['brown_jenkin', 'keziah_mason'], when: [at(QUEST, 'done')] },
     ask('who_for', 'Whom do you pray for?', "[gruffly] For the house. Desrochers, Choynski, the landlord too, he owes me for two traps. I go up by the stairs, you understand, floor by floor. [quietly] Under the roof I say it quicker."),
   ],
 

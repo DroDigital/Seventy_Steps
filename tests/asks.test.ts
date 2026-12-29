@@ -81,6 +81,7 @@ function sound(c: Cond, where: string): void {
   for (const id of [...list(c.slain), ...list(c.alive)]) expect(getEntity(id)?.tier, `${where}: no horror ${id}`).toBeDefined();
   for (const id of [...list(c.met), ...list(c.unmet)]) expect(speakerDef(id), `${where}: nobody is called ${id}`).toBeDefined();
   for (const k of [...list(c.told), ...list(c.untold)]) expect(KEPT.has(k), `${where}: nothing ever keeps ${k}`).toBe(true);
+  for (const id of list(c.undone)) expect(DEEDS[id], `${where}: no such deed ${id}`).toBeDefined();
 }
 
 /** Who may be named by nobody's sex or title, when words neither a voice nor a night like this has, and the winds, which a recorded line does not say. */
@@ -156,9 +157,31 @@ describe('what can be asked and answered', () => {
     }
   });
 
+  it('keeps nothing of what was only asked back: the question still stands, and nothing hangs on it', () => {
+    let back = 0;
+    for (const { who, asks } of PARTS) for (const q of asks.questions) for (const r of q.replies) {
+      if (!r.asking) continue;
+      back++;
+      const { id, say, then, asking, inTurn, page, ...rest } = r;
+      const holds = (['when', 'slain', 'alive', 'told', 'untold', 'undone', 'met', 'unmet', 'again', 'just', 'claimed', 'in', 'from', 'upto', 'has', 'helped', 'free', 'carries', 'whole'] as const).filter((k) => k in rest);
+      expect(Object.keys(rest).filter((k) => !(holds as readonly string[]).includes(k)), `${who}.${q.id}.${r.id}: it does something, and is no question`).toEqual([]);
+      expect(say, `${who}.${q.id}.${id}: it is asked`).toMatch(/\?$/);
+      expect(then.length > 0 && (!inTurn || then.length > 1) && (page === undefined || asking), `${who}.${q.id}.${id}: it is answered`).toBe(true);
+    }
+    if (!only) expect(back, 'somebody can be asked back').toBeGreaterThan(3);
+  });
+
+  it('writes other words into the journal only for something that can come to be', () => {
+    for (const [id, q] of Object.entries(QUESTS)) for (const s of q.stages) for (const x of s.instead ?? []) {
+      sound(x, `${id}: "${x.note}"`);
+      expect(x.note, id).not.toBe(s.note);
+      expect(x.note.length, `${id}: "${x.note}"`).toBeLessThan(420);
+    }
+  });
+
   // (one that can take somebody into the investigator's care may have the one answer and its leaving row, which then has words of its own: nobody is made to say that he will not. docs/IN_YOUR_CARE.md 4; and so may one that ends the dream, or opens the gate that does: whoever stands there has walked the whole road to it, the one answer is held, and the other is *Not yet.* docs/OUTSIDENESS.md 9.2, 9.3)
   it('never leaves a question with fewer than two answers, whatever has happened', () => {
-    const free = (r: Reply): boolean => !(r.when?.length || r.slain || r.alive || r.told || r.untold || r.met || r.unmet || r.claimed !== undefined || r.from || r.upto !== undefined || r.has || r.costs);
+    const free = (r: Reply): boolean => !(r.when?.length || r.slain || r.alive || r.told || r.untold || r.undone || r.asking || r.met || r.unmet || r.claimed !== undefined || r.from || r.upto !== undefined || r.has || r.costs);
     for (const { who, asks } of PARTS) for (const q of asks.questions) {
       const open = q.leave !== undefined && q.replies.some((r) => (r.cares || r.ends || r.opens) && free(r)) ? 1 : 0;
       expect(q.replies.filter(free).length + open, `${who}.${q.id}: answers that always stand`).toBeGreaterThanOrEqual(2);

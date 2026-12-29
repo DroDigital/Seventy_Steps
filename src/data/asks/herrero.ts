@@ -16,16 +16,16 @@ export const HERRERO: Asks = {
   inquiries: [
     { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ["[dryly] I have kept lodgers for twenty years. [warmly] Sit on the step. You needn't talk."] },
     { id: 'bottle_back', say: 'I should not have taken it up to him.', turn: BOTTLE, alive: DOCTOR, stood: true, then: ["[low voice] Then go up again, while he's pleased with you. He'll offer you a chair. Don't sit down in it."] },
-    { id: 'bottle_back_late', say: 'I should not have taken it up to him.', turn: BOTTLE, slain: DOCTOR, stood: true, then: ["[quietly] He came over to thank me, you know. He was very correct. [pause] And then you went up all the same. I don't know which of you was kinder."] },
-    // (data/entities: dr_munoz is weak to fire)
-    { ...ask('afraid', ASK_AFRAID, "[low voice] Of a MATCH. A man came to mend his lamp, and struck one, and the doctor went back from it the whole length of the room. He said, forgive me, it is my complaint. [firmly] Take him fire."), first: true, alive: DOCTOR, when: [at(QUEST, 3)] },
-    ask('lodger', 'Was he a good lodger?', "[fairly] He paid on the first. He set the plumber's arm for him, and took nothing for it. [pause] But he came through my ceiling, in drops. I put a basin under it, and the basin SMOKED."),
+    { id: 'bottle_back_late', say: 'I should not have taken it up to him.', turn: BOTTLE, slain: DOCTOR, stood: true, then: ["[quietly] I know. It was me he thanked for it, and I stood there and told him that he was welcome. [pause] [firmly] Next time you ask me first."] },
+    // (data/entities/named.ts: dr_munoz is weak to fire, and a flask of lamp oil is fire. "He must not get excited, or warm": her own words of him in the tale)
+    { ...ask('afraid', ASK_AFRAID, "[low voice] Of getting WARM. He told me so, the day he took the rooms. I had lit the parlour fire for him, to be kind, and he went out of the door backwards. [firmly] Take him lamp oil, and light it."), first: true, alive: DOCTOR, when: [at(QUEST, 3)] },
+    ask('lodger', 'Did he pay his rent?', "[fairly] On the first, always. And he set the plumber's arm for him, and took nothing for it. [pause] But what he spilled came through my ceiling, in drops. I put a basin under it, and the basin SMOKED."),
   ],
 
   questions: [
     {
       id: 'pale', claimed: true, again: true, untold: [deedKey('nothing_seen'), CONFIDED],
-      asks: ["[wary] Stand where the lamp is, again. [pause] It's only the one. But it came a moment AFTER you. What have you been looking at, out there?"],
+      asks: ["[wary] Stand where the lamp is, again. [pause] You've only the one shadow. But it came a moment AFTER you. What have you been looking at, out there?"],
       replies: [
         { id: 'nothing', say: 'Nothing that need keep you up.', deed: 'nothing_seen', then: ["[relieved] Good. It's this lamp, then. It wants a new wick."] },
         {
@@ -46,7 +46,12 @@ export const HERRERO: Asks = {
   ],
 
   remarks: [
-    { id: 'bell', told: stoodKey(ID), just: false, token: true, lines: ["[warmly] Look on the step. It's a bell. I sewed it in Esteban's coat, to hear him on the stairs, and now it rings by itself if there's somebody behind him. [softly] He has me to look behind him. You take it."] },
+    // (first: it is past as soon as he has fallen, and the bell can wait)
     { id: 'he_came_over', told: deedKey(BOTTLE), untold: turnedKey(BOTTLE), alive: DOCTOR, just: false, lines: ["[hushed] He came over, to thank me. He bowed. I could hear his knees. [pause] There's ice on the door handle. Don't touch it."] },
+    { id: 'bell', told: stoodKey(ID), just: false, token: true, lines: ["[warmly] Look on the step. It's a bell. I sewed it in Esteban's coat, to hear him on the stairs, and now it rings by itself if there's somebody behind him. [softly] He has me to look behind him. You take it."] },
+  ],
+
+  instead: [ // (his engine runs again: what she says otherwise is that it has stopped)
+    { told: deedKey(BOTTLE), when: [at(QUEST, 3)], lines: ["[uneasy] The pipes are singing again. I can hear them from over here. [pause] You will still have to go up, you know. The house past the theatre, the top floor. [dryly] He'll be at his best."] },
   ],
 };

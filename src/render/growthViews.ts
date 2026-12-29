@@ -16,6 +16,7 @@ import { raycast, type Collider } from '../world/colliders';
 import { HEARD_LIGHTS } from './audio/heardLights';
 import type { Figure } from './figures';
 import { COMING, growthNow, stepGrowth } from './growthComing';
+import { hangLantern, HELD, reachLantern } from './growthLantern';
 import { foldAt, keepBeat, lengthFor, mindsLight, WALL, YOUNG, type Beat } from './growthPlace';
 import { newStoop, stoop, type Stoop } from './growthPosture';
 import { createOpenCoat, type OpenCoat } from './openCoat';
@@ -36,27 +37,32 @@ export interface GrownFrame {
   sunk: number; // metres he is down in the snow
 }
 
-/** The lantern, where they hold it: from the middle of his back, toward his left, up and ahead, metres; how long the limb takes to it, and to bring it up, seconds; and which limb it is. */
-export const HELD = { at: [0.5, 0.2, 0.3], to: 0.7, up: 1.1, limb: 4, round: 0.03, sag: 0.02, share: 0.8, eager: 1.15 } as const;
 /** Which of them come out of his left sleeve, and which hang under him when he rides. */
 const [SLEEVE, UNDER] = [[0, 1], [3, 5]] as const;
 /** One talk out of so many he does up his coat; how long it takes him, and by how much it is drawn to and they with it. */
 export const DONE_UP = { of: 4, in: 0.9, out: 0.7, closed: 0.8, fold: 0.6 } as const;
 
-const [a, b, to] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const [a, b] = [new THREE.Vector3(), new THREE.Vector3()];
 const STANDS = (c: Collider): boolean => !c.low && !c.fall;
 const ease = (from: number, want: number, rate: number, dt: number): number => from + (want - from) * Math.min(1, rate * dt);
 const smooth = (x: number): number => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+
+/** Whose body it is that was last drawn: what a menu shows of it is his (growthShown.ts). */
+let played: Game | null = null;
+export const bodyOf = (): Game | null => played;
+
+const onThem = new WeakMap<Game, Growth>();
+/** The limbs of the one who plays `g`, once they are there: for whoever leads one (a blow of theirs), and for the measure of them. */
+export const growthOn = (g: Game): Growth | null => onThem.get(g) ?? null;
 
 export interface GrowthView {
   bend(f: Figure, footing: Footing | undefined, now: GrownFrame): void;
   follow(f: Figure, now: GrownFrame): void;
   end(): void;
-  /** The limbs, once they are there: for whoever leads one (a blow of theirs), and for the measure of them. */
-  readonly growth: Growth | null;
 }
 
 export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
+  played = g; // (a journey begun anew shows nothing of the last one's)
   let growth: Growth | null = null;
   let asked = false;
   let drawn = false;
@@ -153,43 +159,12 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
   /** The lantern in the limb that has it; or on its hook, as it hung. */
   function carry(f: Figure, now: GrownFrame, there: boolean): void {
     const { lantern } = f;
-    const own = growth!.asks[HELD.limb];
-    if (!lantern) return;
-    const can = there && !lantern.userData.stands && !g.player.mount.active && now.move !== 'death' && lantern.visible;
+    const can = there && !!lantern && !lantern.userData.stands && !g.player.mount.active && now.move !== 'death' && lantern.visible;
     held = Math.min(2, Math.max(0, held + (can ? now.dt / (held < 1 ? HELD.to : HELD.up) : -now.dt * 3)));
-    own.hold = smooth(held);
-    if (held <= 0) return;
-    const belt = (lantern.userData.belt ??= lantern.position.clone()) as THREE.Vector3; // (as mountSeats.ts keeps it)
-    const up = smooth(held - 1);
-    const yaw = f.root.rotation.y;
-    const [left, over, ahead] = HELD.at;
-    const sway = state.beat * 0.05;
-    f.torso.getWorldPosition(to);
-    const [x, y, z] = [left + sway * Math.sin(state.time - 0.5), over + sway * 0.6 * Math.sin(2 * state.time - 0.8), ahead - 0.12 * state.haste];
-    to.x += x * Math.cos(yaw) + z * Math.sin(yaw);
-    to.y = Math.max(to.y + y, state.floor + 0.42);
-    to.z += -x * Math.sin(yaw) + z * Math.cos(yaw);
-    f.torso.updateWorldMatrix(true, false);
-    b.copy(belt).applyMatrix4(f.torso.matrixWorld);
-    own.aim.copy(b).lerp(to, up);
-    own.round = HELD.round;
-    own.by.set(0, 1, 0);
-    own.reach = HELD.eager;
-  }
-
-  /** ...and once the limb is where it is, the lantern is in it. */
-  function hang(f: Figure): void {
-    const { lantern } = f;
-    if (!lantern || held < 1) return;
-    const belt = lantern.userData.belt as THREE.Vector3;
-    growth!.at(HELD.limb, HELD.share, a);
-    a.y -= HELD.sag;
-    lantern.position.copy(belt).lerp(f.torso.worldToLocal(a), smooth((held - 1) * 4));
-    lantern.updateWorldMatrix(false, true);
+    reachLantern(f, growth!, state, held);
   }
 
   return {
-    get growth() { return growth; },
     bend(f, footing, now) {
       const n = growthNow(g);
       if (!growth || (n.bent <= 0 && n.open <= 0 && n.first < 0 && shut <= 0)) return;
@@ -204,11 +179,15 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
       });
     },
     follow(f, now) {
+      played = g;
       const n = stepGrowth(g, now.halted ? 0 : now.dt);
       if (!wanted()) return;
       if (!asked) {
         asked = true;
-        void createGrowth(scene).then((made) => (growth = made));
+        void createGrowth(scene).then((made) => {
+          growth = made;
+          if (made) onThem.set(g, made);
+        });
       }
       if (!growth) return;
       drawn = true;
@@ -250,7 +229,7 @@ export function createGrowthView(scene: THREE.Scene, g: Game): GrowthView {
         coat?.open.set(Math.round(open * 100) / 100);
       }
       growth.follow(f, state, dt);
-      hang(f);
+      hangLantern(f, growth, held);
     },
     end() {
       if (!drawn) growth?.hide();

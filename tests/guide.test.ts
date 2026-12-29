@@ -4,7 +4,7 @@
  * stands in his ring after the next rest and will still hear whoever comes with the nine, so that this way out can be lost to nobody.
  */
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Entity } from '../src/core/ecs';
 import { distXZ, yawOf } from '../src/core/geom';
 import { COME_AGAIN, HEARD, NOT_THE_NINTH, READY, SIGNED_HAND } from '../src/data/asks/umr_at_tawil';
@@ -20,7 +20,7 @@ import { isUnseen, type Fight, type Game } from '../src/systems/components';
 import { endGame, GUIDE_SPAWN, parted, UMR } from '../src/systems/endings';
 import { fightAction } from '../src/systems/fightActions';
 import { createWorldGame } from '../src/systems/game';
-import { gateStands } from '../src/systems/guide';
+import { gateStands, gateWaits } from '../src/systems/guide';
 import { bossPlace } from '../src/systems/lead';
 import { toggleLock } from '../src/systems/lockOn';
 import { talk } from '../src/systems/npcs';
@@ -78,6 +78,8 @@ const rest = (g: Game): void => {
   restAt(g, g.overworld!.sign);
   run(g, 2);
 };
+
+beforeAll(() => void yielding(), 240000); // (the first world of a run is made slowly, and by none of the tests)
 
 describe('he yields', () => {
   it('once and for good: no fight, no veil, nothing that served him, and no second beginning of it, not in a talk and not after one', () => {
@@ -238,6 +240,31 @@ describe('the Gate', () => {
     fightAction(g)!.run();
     expect(endings).toEqual([{ id: 'silver_key' }]);
     expect(fightAction(g)?.label ?? '').not.toMatch(/Gate/);
+  });
+
+  it('comes up as he says that it is ready, and not while he says that the Key will be found in one\'s hand; and at once for whoever does not hear him out', () => {
+    for (const hears of [true, false]) {
+      const { g, him, f } = yielding();
+      tell(g, ...NINE);
+      const came = record(g, 'ArchOpened');
+      g.sheltered = true; // (the talk: ui/dialogue.ts)
+      answer(g, UMR, row(g, 'advance'));
+      g.events.emit('LineUp', { npc: UMR, text: READY[0]! });
+      run(g, 200);
+      expect(gateWaits(g)).toBe(true);
+      expect(came).toEqual([]);
+      const p = g.ecs.c.transform.get(him)!;
+      const me = g.ecs.c.transform.get(g.player.id)!.pos;
+      const off = p.yaw - yawOf(me.x - p.pos.x, me.z - p.pos.z);
+      expect(Math.abs(Math.atan2(Math.sin(off), Math.cos(off))), 'he faces whoever he says it to').toBeLessThan(0.1);
+      if (hears) g.events.emit('LineUp', { npc: UMR, text: READY[1]! });
+      else g.sheltered = false;
+      run(g, 2);
+      expect(gateWaits(g)).toBe(false);
+      expect(came).toEqual([{ x: f.sig.gx, z: f.sig.gz }]);
+      run(g, 60);
+      expect(came, 'once').toHaveLength(1);
+    }
   });
 
   it('lets no hand through that has signed since', () => {

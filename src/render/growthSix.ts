@@ -9,8 +9,8 @@
 import type { LimbCut } from './growthLimbs';
 import type { LimbNature } from './growthMotion';
 
-/** The model they are, in public/creatures/models. It has no creature: it is drawn on the investigator alone. */
-export const LIMBS_ASSET = 'outsideness';
+/** The model they are, in public/creatures/models. It has no creature, and lies apart from theirs: it is drawn on the investigator alone (docs/creature_models/outsideness.md). */
+export const LIMBS_ASSET = 'worn/outsideness';
 
 /** The openings of his clothes a limb may come out of. */
 export type Opening = 'cuffL' | 'collarL' | 'hemL' | 'breast' | 'vent';
@@ -44,10 +44,10 @@ export const SIX: readonly GrownLimb[] = [
     neck: [0.36, 0.55, 3],
     against: ['thighL', 'shinL', 'handL', 'lantern'],
   },
-  { // from under the scarf, over the shoulder and down his back: slow, and heavy at its end
+  { // from under the scarf, over the shoulder and down behind his arm: slow, and heavy at its end
     opening: 'collarL',
     cut: { chain: 7, from: 0.25, long: 1.2, girth: [1.55, 0.75] },
-    nature: { hidden: 2, fall: 0.5, curl: 4.2, late: 2.2, sway: 0.45, wave: 0.44, pace: 0.19, wag: 0.42, firm: 96, phase: 0.81 },
+    nature: { hidden: 2, fall: 0.25, curl: 3.7, late: 2.3, sway: 0.2, wave: 0.44, pace: 0.19, wag: 0.42, firm: 96, phase: 0.81 },
     neck: [0.4, 0.45, 4],
     against: ['back', 'shoulders', 'brim', 'armL', 'foreL', 'lantern'],
   },

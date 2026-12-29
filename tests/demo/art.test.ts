@@ -67,7 +67,8 @@ describe("the demo's creature models (docs/CREATURE_MODELS.md)", () => {
   it('ships the model of a creature it keeps, and of no other', async () => {
     const { demoShip } = await import('../../tools/demo/assets.ts');
     const shipped = demoShip(ROOT, new Set()).files.filter((f) => f.startsWith('creatures/models/')).map((f) => f.slice('creatures/models/'.length).replace(/\.s7m$/, ''));
-    for (const id of shipped) expect(KEEP.entities, id).toContain(id);
+    expect(shipped, 'what grows on the investigator (render/playerGrowth.ts)').toContain('worn/outsideness');
+    for (const id of shipped.filter((s) => s !== 'worn/outsideness')) expect(KEEP.entities, id).toContain(id);
     for (const d of ENTITIES) if (d.model) expect(shipped, `${d.id}'s model is shipped`).toContain(d.model.asset); // (the demo's entities are the kept ones: the rest are pruned)
   });
 });

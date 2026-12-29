@@ -10,7 +10,7 @@ import type { XZ } from '../src/core/geom';
 import { emptyInput, type InputFrame } from '../src/core/input';
 import { asksOf } from '../src/data/asks';
 import type { Cond, Ids } from '../src/data/asks/types';
-import { careKey, CLAIM, heardKey, laidKey, replyKey } from '../src/data/outsideKeys';
+import { careKey, CLAIM, deedKey, heardKey, laidKey, replyKey } from '../src/data/outsideKeys';
 import { waiting } from '../src/data/placeFolk';
 import { leadsOf, PLACE_PEOPLE, placeCompany, type PlacePerson } from '../src/data/placePeople';
 import { QUESTS, type Goal } from '../src/data/quests';
@@ -51,7 +51,7 @@ interface Plan {
 }
 
 /** What a topic may wait for. */
-const FIELDS = ['when', 'slain', 'alive', 'told', 'untold', 'met', 'unmet', 'has', 'claimed', 'from', 'upto'] as const;
+const FIELDS = ['when', 'slain', 'alive', 'told', 'untold', 'undone', 'met', 'unmet', 'has', 'claimed', 'from', 'upto'] as const;
 
 const press: InputFrame = { ...emptyInput(), pressed: { ...emptyInput().pressed, interact: true } };
 const list = (ids: Ids | undefined): readonly string[] => (ids === undefined ? [] : [ids].flat());
@@ -315,7 +315,9 @@ describe('the quests of those who wait', () => {
       expect(p.topics.some((t) => t.starts === p.quest), `${p.id} begins it of themselves`).toBe(true);
       for (const l of p.leads) {
         expect(speakerDef(l.by), `${p.id}: ${l.by}`).toBeDefined();
-        expect(l.asks.filter((q) => q.starts === p.quest).length, `${p.id}: ${l.by} sends one there`).toBe(1);
+        const begins = l.asks.filter((q) => q.starts === p.quest);
+        expect(begins.length, `${p.id}: ${l.by} sends one there`).toBeGreaterThan(0);
+        for (const a of begins) for (const b of begins) if (a !== b) expect(list(a.undone).some((d) => list(b.told).includes(deedKey(d))) || list(b.undone).some((d) => list(a.told).includes(deedKey(d))), `${p.id}: ${l.by} says it in two ways, ${a.id} and ${b.id}, and only one of them stands at a time`).toBe(true);
         expect(leadsOf(l.by)).toContain(p);
       }
     }

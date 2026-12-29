@@ -29,7 +29,7 @@ export type Band = (typeof BANDS)[number];
 export type CareChange = 'begun' | 'halt' | 'waits' | 'comes' | 'behind' | 'calls' | 'sleeps' | 'wakes' | 'fell' | 'kept' | 'lost' | 'gave';
 
 export interface GameEvents {
-  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; keen?: boolean; silver?: boolean }; // lingering: a pool's or the void's tick; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
+  Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; keen?: boolean; silver?: boolean; move?: string }; // move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
   Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null; silver?: boolean }; // silver: a silver round of the investigator's
   StrikeWarned: { at: V3; radius: number; frames: number }; // a ring of light marks ground where a bolt will fall (systems/skyStrikes.ts; round 52)
   StrikeLanded: { at: V3; radius: number }; // the bolt falls
@@ -130,6 +130,7 @@ export interface GameEvents {
   Speaking: { speaker: string; text: string; rate: number; seconds: number; curve: Float32Array; loud?: Float32Array }; // a recording has begun to sound: how long it is (as played) and where in it the voice sounds (core/pace.ts), so a caption can be said as it is spoken (ui/dialogue.ts)
   BodyAct: { entity: Entity; act: string }; // a scene bids a body do an act of its own (data/cutscenes.ts `does`): a model plays its clip of that name over what it plays (render/models/modelPlayer.ts)
   BodyGlimpse: { entity: Entity; as: Variant; seconds: number; back: number }; // a scene has a body seen as another of its own for a moment (data/cutscenes.ts `glimpse`; render/models/modelGlimpse.ts)
+  LineUp: { npc: string; text: string }; // a line of a talk stands on the screen, said or only written (ui/dialogue.ts): for what happens as it is said (systems/guide.ts)
   Said: { speaker: string; text: string }; // a line said aloud, by `npc:<id>` (ui/dialogue.ts) or `boss:<id>` (a horror's scene: render/cinema.ts, cinemaDirector.ts): its recording plays (render/audio/speech.ts; the voices)
   Knocked: { npc: string; at: V3; nth: number }; // the investigator's knuckles meet a lit door, the first, second or third time (2026-12-28: knock.ts)
   Silenced: Record<string, never>; // a talk ended, or a scene was skipped: whoever was speaking is cut off

@@ -5,6 +5,7 @@
  * sends one to them, and they bring no rumour. Data only.
  */
 
+import { KEY } from './asks/silver_key';
 import type { Speaker } from './npcs';
 
 /** Whose recordings these are is said whole (`voice`): a horror that is spoken with goes on in the voice it came with (data/speech.ts `spokenAs`). */
@@ -17,6 +18,7 @@ export const STRANGERS: Readonly<Record<string, Speaker>> = __DEMO__ ? {} : {
       { lines: ['[patient] You are welcome, even though long delayed.', '[calmly] If you fear, you need not advance. You may still go back unharmed the way you came. [pause] But if you choose to advance...'] },
     ],
   },
+  [KEY.id]: { ...KEY, title: '', topics: [] }, // the key before the Court's stone: a hand is held out to it, and it says nothing (data/asks/silver_key.ts)
 };
 
 /** Whether somebody is one of them. */

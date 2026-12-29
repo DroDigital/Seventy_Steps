@@ -12,11 +12,13 @@
  * 2026-11-25: a failing mind's stars spin (`uCrawl`, summed on the CPU at the pace fx.ts `spinOf` sets: still in a sound mind, wild at the last),
  * and a fast one is drawn with a streak behind it (`uTrail`, `stars`). 2026-11-29: they turn about the pole the night wheels on, not the zenith, the ones gone wrong
  * are the anomaly colours and streak into them, and the great stars kindle among them (shaders/skyWrong.ts).
+ * 2026-12-29: and once, and small in the last part of every later night, the thing between Hydra and Argo Navis (shaders/claimDome.ts; docs/OUTSIDENESS.md 4).
  */
 
 import { HDR } from '../../data/fxTuning';
 import { HOURS } from '../../data/hours';
 import { WRONG_STARS } from '../../data/skyAir';
+import { CLAIM_DOME_GLSL } from './claimDome';
 import { CLOUDS_GLSL } from './clouds';
 import { COSMOS_GLSL } from './skyCosmos';
 import { OMEN_GLSL } from './skyOmen';
@@ -123,6 +125,7 @@ ${OMEN_GLSL}
 ${SKY_TONE_GLSL}
 ${CLOUDS_GLSL}
 ${WRONG_GLSL}
+${CLAIM_DOME_GLSL}
 
 // the stars wheel about the pole the sky turns on
 vec3 wheel(vec3 d, float ang) {
@@ -190,11 +193,14 @@ void main() {
   col = airAlong(d, col, start, phase);
   vec4 clouds = cloudsAlong(d, m, start, ov, bankCover, phase, hours);
   // Cloud transmittance is applied once, after all the celestial layers.
+  float parted = 1.0 - 0.8 * (1.0 - claimHush(d)); // (and it parts before the thing between the stars)
+  clouds *= parted;
   float cloud = clouds.a;
 
   vec3 fig = vec3(0.0); // the Alignment: the stars fallen into a figure, which does not spin
   if (uOmen > 0.001 && dot(d, normalize(uOmenAt)) > 0.88) fig = omenLight(d);
-  float seen = cloud < 0.995 ? lift : 0.0;
+  float dimmed = claimHush(d); // the stars about the thing that is not one of them
+  float seen = cloud < 0.995 ? lift * dimmed : 0.0;
   float tail = 0.0;
   vec4 st = seen > 0.0 ? stars(d, tail) : vec4(0.0); // spun about the sky, and not where they were
   vec3 cell = st.yzw;
@@ -208,7 +214,7 @@ void main() {
   if (seen > 0.0 && uWrong > 0.001 && uStars > 0.001) col += greatStars(d, uCrawl - uTurn) * hush * seen; // and the great stars kindle among them (shaders/skyWrong.ts): none in a realm with no stars
   col += vec3(0.86, 0.86, 0.9) * (fig.x * 0.95 + fig.y * 0.4) * uOmen * smoothstep(0.0, 0.1, h);
 
-  float clear = lift * smoothstep(0.0, 0.2, h);
+  float clear = lift * smoothstep(0.0, 0.2, h) * dimmed;
   col += vec3(0.55, 0.6, 0.78) * milkyWay(wheel(d, uTurn)) * 0.14 * uMilky * clear * (1.0 - 0.8 * exp(-a * 2.5)); // the moon washes it out near itself
   col += aurora(d, uTime) * uAuroraTint * 0.42 * uAurora * clear;
   col += vec3(1.0, 0.97, 0.9) * meteor(d, uTime) * 0.95 * clear;
@@ -222,6 +228,7 @@ void main() {
     vec3 t2 = cross(t1, m);
     vec2 mp = vec2(dot(d, t1), dot(d, t2)) / mr;
     float maria = 0.8 + 0.2 * smoothstep(0.35, 0.7, vnoise(mp * 2.2 + 4.0));
+    mc *= 0.4 + 0.6 * dimmed; // (never gone)
     float disc = 1.0 - smoothstep(mr * 0.93, mr, a);
     vec3 moon = mc * maria * (1.0 - 0.22 * min(dot(mp, mp), 1.0)) * ${HDR.emit.moon.toFixed(2)}; // (2026-12-12: brighter than white, so it blooms as the brightest thing in the sky: the picture holds it)
     col = mix(col, moon, disc);
@@ -240,6 +247,7 @@ void main() {
   if (uCanopy > 0.001) col = mix(col, canopy(d, uTime, col), uCanopy);
   col += vec3(0.8, 0.85, 1.0) * uFlash * (0.5 + 0.5 * exp(-rise * 3.0)) * (1.0 - 0.6 * ov);
   col = mix(col, uFogColor, 1.0 - smoothstep(-0.09, 0.03, h)); // below the horizon the mist (2026-11-29: a hard cut at the horizon showed as a line across the sky from a hilltop, now the land has hills)
-  gl_FragColor = vec4(mix(uFogColor, col, uOpen), 1.0);
+  vec4 with = claimOver(d, col);
+  gl_FragColor = vec4(mix(uFogColor, with.rgb, uOpen), uOpen > 0.99 ? with.a : 1.0);
 }
 `;

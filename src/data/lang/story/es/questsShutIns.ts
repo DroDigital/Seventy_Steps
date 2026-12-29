@@ -80,6 +80,7 @@ export const ES_QUESTSSHUTINS: StoryTable = {
     "The thing in the steeple cannot bear a light, and Father Merluzzo's people have burned nearly every candle they had. Old Tommaso carried the great one up to the Ladd Observatory and did not come down.": "La cosa del campanario no soporta la luz, y la gente del padre Merluzzo ha quemado casi todas las velas que tenía. El viejo Tommaso subió el gran cirio al Observatorio Ladd y no bajó.",
     "I have the Easter candle. I find that I am carrying it like a child.": "Tengo el cirio pascual. Me sorprendo llevándolo como a un niño.",
     "The great candle is in his window and the thing in the steeple is watching it, and not me. Go up into the black church while it burns.": "El gran cirio está en su ventana, y la cosa del campanario lo mira a él, y no a mí. Sube a la iglesia negra mientras arda.",
+    "I told Father Merluzzo that the great candle had burnt down. It is in my bag. The thing in the steeple has nothing to watch in his window now, and watches me. Go up into the black church.": "Le dije al padre Merluzzo que el gran cirio se había consumido. Lo llevo en la bolsa. La cosa del campanario ya no tiene nada que mirar en su ventana, y me mira a mí. Sube a la iglesia negra.",
     "Nothing in the steeple on Federal Hill minds a light any more.": "En el campanario de Federal Hill ya no hay nada a lo que le moleste una luz.",
   },
   third_man: {

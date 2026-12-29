@@ -27,6 +27,7 @@ export interface Cond {
   alive?: Ids; // horrors still up
   told?: Ids; // what has been done or chosen: keys of data/outsideKeys.ts
   untold?: Ids; // none of these
+  undone?: Ids; // deeds (their ids: data/deeds.ts) of which none stands: never done, or taken back since
   met?: Ids; // people spoken with before
   unmet?: Ids; // not one of these yet
   again?: true; // (of what somebody says, asks or can be asked) not at the meeting at which one first met them (systems/meetings.ts)
@@ -74,7 +75,7 @@ export interface Reply extends Cond {
   say: string; // the investigator's words
   then: readonly string[]; // what they say, or what is seen of them (data/speech.ts `seen`)
   inTurn?: true; // not all of `then`, but one line of it at a time: the next each time it is given, to whichever of their questions it is, and after the last the first again
-  asking?: true; // it asks something back: `then` is said, nothing is kept of it, and the question still stands open. The row is on the list once a meeting; and with `inTurn`, not at all any more when the last line has been said, so that nobody hears one of them twice
+  asking?: true; // it asks something back, by a tap: `then` is said, nothing is decided or kept by it, and the question still stands open. The row is on the list once a meeting; and with `inTurn`, not at all any more when the last line has been said, so that nobody hears one of them twice
   page?: HandedPage;
   deed?: string; // it is a deed of the Tall Man's path (data/deeds.ts)
   turn?: string; // it turns one done before

@@ -57,6 +57,7 @@ function span(from: THREE.Object3D, p: readonly [number, number, number], to: TH
 
 /** A limb as it is this frame, and what the opening it leaves by has to say of it. */
 export interface Living {
+  lamp: number; // 0..1: how far one of them has the lantern out on his left
   of: GrownLimb;
   cut: CutLimb;
   state: LimbState;
@@ -80,11 +81,12 @@ function sleeveOf(f: Figure, out: THREE.Matrix4): THREE.Matrix4 {
 /** Where the cuff stands open: before the wrist, where the sleeve is a hand's breadth wider than the arm in it. In the sleeve's frame, metres. */
 const CUFF = { deep: [0, -0.13, 0.042], mouth: [0, -0.272, 0.06], out: [0.12, -0.93, 0.35], under: { deep: [0.012, -0.13, 0.012], mouth: [0.03, -0.272, -0.002], out: [0.42, -0.9, -0.12] } } as const;
 /** Below his left ear, where the collar stands four centimetres off the neck, and over its edge. In the frame of his ribs. */
-const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.78, 0.56, -0.27] } as const;
+const COLLAR = { deep: [0.05, 0.33, 0], mouth: [0.077, 0.462, -0.002], out: [0.8, 0.35, -0.4], aside: [0.3, 0.45, -0.8] } as const;
 /** Of one that hangs in a skirt (where round him: its `seat`): how far in from the cloth its side is in the opening and further up, and how far above the edge its last hidden joint. Metres. */
 export const HEM = { off: 0.012, deep: 0.03, short: 0.02 } as const;
-/** Where his coat stands open, once it no longer shuts: from beside his ribs, out between its left edge and his shirt, over the belt. In the frame of his back. */
-const BREAST = { deep: [0.04, 0.42, 0.02], mouth: [0.09, 0.375, 0.135], out: [0.7, -0.1, 0.7] } as const;
+/** Where his coat stands open, once it no longer shuts: from beside his ribs, out between its left edge and his shirt, over the belt. In the frame of his back, as he stands
+ * in the bind; and kept from there as the coat about it is kept (`about`, metres): a blow turns his ribs a hand's breadth out of the frame of his back, and the coat goes with them. */
+const BREAST = { deep: [0.04, 0.42, 0.02], mouth: [0.09, 0.375, 0.135], out: [0.7, -0.1, 0.7], about: 0.09 } as const;
 /** The middle of his skirts, front to back, as he stands in the bind. */
 const HIPS = 0.025;
 
@@ -127,6 +129,30 @@ export function sewn(skin: FigureSkin, angle: number, up: readonly number[], dee
     }
     return { bind: at, bones };
   });
+}
+
+/** Of the one at his breast: its mouth, where it comes from, a place on its way out and one above it, all four hung on the bones that carry the coat about its mouth. */
+function breasted(skin: FigureSkin): Stitch[] {
+  const g = skin.mesh.geometry;
+  const [pos, index, weight] = ['position', 'aSkinIndex', 'aSkinWeight'].map((key) => g.attributes[key] as THREE.BufferAttribute);
+  const back = m.copy(skin.inverseBind[skin.names.indexOf('torso')]).invert();
+  const { mouth, deep, out: way } = BREAST;
+  const places = [mouth, deep, mouth.map((x, k) => x + 0.2 * way[k]), [mouth[0], mouth[1] + 0.2, mouth[2]]].map((p) => new THREE.Vector3().fromArray(p).applyMatrix4(back));
+  const shares = new Map<number, number>();
+  let all = 0;
+  for (let v = 0; v < pos.count; v++) {
+    const near = 1 - a.fromBufferAttribute(pos, v).distanceTo(places[0]) / BREAST.about;
+    if (near <= 0) continue;
+    all += near;
+    for (let k = 0; k < 4; k++) shares.set(index.getComponent(v, k), (shares.get(index.getComponent(v, k)) ?? 0) + near * weight.getComponent(v, k));
+  }
+  return places.map((bind) => ({
+    bind,
+    bones: [...shares].filter(([, share]) => share > 0).map(([bone, share]) => {
+      const at = bind.clone().applyMatrix4(skin.inverseBind[bone]);
+      return { of: skin.bones[bone], share: share / all, at, on: at };
+    }),
+  }));
 }
 
 /** Where a stitch is now, in the world; or the point of the cloth before it. */
@@ -274,25 +300,35 @@ const OPENINGS: Readonly<Record<Opening, (f: Figure, l: Living) => boolean>> = {
     m.extractBasis(a, b, c);
     a.toArray(l.back);
     // it hangs from his hand out past the lantern, where the camera behind his right shoulder sees it, and turns its end up there
-    out(f, second ? 0.5 : 0.95, -0.85, (second ? -0.75 : -0.2) - 0.5 * l.frame.haste, l.frame.hang);
-    if (second) out(f, -0.5, -0.55, 0.75, l.frame.toward); // (its curl is the other way about: its end goes behind him and up, clear of the lantern at his hip, which it went round before)
-    else out(f, 0.75, 0.6, -0.3, l.frame.toward);
+    // (once they carry the lantern out on that side, these two keep behind him, and out of its light)
+    const off = 1 - 0.85 * l.lamp;
+    out(f, (second ? 0.5 : 0.95) * off, -0.85, (second ? -0.75 : -0.2 - 0.35 * l.lamp) - 0.5 * l.frame.haste, l.frame.hang);
+    if (second) out(f, -0.5 * off, -0.55 + 0.25 * l.lamp, 0.75, l.frame.toward); // (its curl is the other way about: its end goes behind him and up, clear of the lantern at his hip, which it went round before)
+    else out(f, 0.75 * off, 0.6 - 0.3 * l.lamp, -0.3 - 0.5 * l.lamp, l.frame.toward);
     return true;
   },
   collarL(f, l) {
     const ribs = (f.chest ?? f.torso).matrixWorld;
-    straight(l, ribs, COLLAR.deep, COLLAR.mouth, COLLAR.out);
+    // (once another has the lantern out on that side, it goes behind him and down his back, out of the light)
+    straight(l, ribs, COLLAR.deep, COLLAR.mouth, l.lamp > 0 ? [0, 1, 2].map((k) => COLLAR.out[k] + (COLLAR.aside[k] - COLLAR.out[k]) * l.lamp) as unknown as Way : COLLAR.out);
     c.setFromMatrixColumn(ribs, 0).toArray(l.back);
-    out(f, 0.22, -1, -0.16 - 0.9 * l.frame.haste, l.frame.hang);
-    out(f, 0.75, 0.3, -0.7, l.frame.toward);
+    out(f, 0.22 - 0.4 * l.lamp, -1, -0.16 - 0.35 * l.lamp - 0.9 * l.frame.haste, l.frame.hang);
+    out(f, 0.75 - 1.1 * l.lamp, 0.3, -0.7, l.frame.toward);
     return true;
   },
   hemL: (f, l) => skirted(f, l, [0.42, -0.8, -0.4], [0.8, 0.6, -0.35]),
   vent: (f, l) => skirted(f, l, [-0.5, -0.62, -0.62], [-0.85, 0.5, -0.1]),
   breast(f, l) {
-    const back = f.torso.matrixWorld;
-    straight(l, back, BREAST.deep, BREAST.mouth, BREAST.out);
-    c.setFromMatrixColumn(back, 1).toArray(l.back);
+    const { skin } = f;
+    if (!skin) return false;
+    l.sewn ??= breasted(skin);
+    skin.grip?.();
+    const [mouth, deep, on, over] = l.sewn;
+    carried(mouth, a).toArray(l.frame.path, l.of.nature.hidden * 3);
+    carried(deep, b).sub(a).normalize();
+    for (let i = 0; i < l.of.nature.hidden; i++) c.copy(a).addScaledVector(b, (l.of.nature.hidden - i) * l.cut.step).toArray(l.frame.path, i * 3);
+    carried(on, b).sub(a).normalize().toArray(l.frame.out);
+    carried(over, b).sub(a).normalize().toArray(l.back);
     out(f, 0.8, -0.75, 0.35 - 0.7 * l.frame.haste, l.frame.hang);
     out(f, 0.9, 0.7, 0.1, l.frame.toward);
     return true;

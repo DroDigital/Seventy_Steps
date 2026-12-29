@@ -11,7 +11,7 @@ export const DEEDS_FAR_LINES: ThreeTongues = {
     "I told Dr. Willett that Curwen had had nothing to say.": "Ich sagte Dr. Willett, Curwen habe nichts zu sagen gehabt.",
     "I told Zadok that I would watch. I did not watch.": "Ich sagte Zadok, ich würde wachen. Ich habe nicht gewacht.",
     "I said that it was quiet now, and that he could come out.": "Ich sagte, es sei jetzt ruhig, und er könne herauskommen.",
-    "I said that I would tell them he was himself again.": "Ich sagte, ich würde ihnen ausrichten, er sei wieder ganz der Alte.",
+    "I said that I would tell them he was himself again.": "Ich sagte, ich würde ihnen ausrichten, er sei wieder er selbst.",
     "I took the proofs up to the house.": "Ich brachte die Beweise hinauf zum Haus.",
     "I told Dyer to keep the photographs back.": "Ich sagte Dyer, er solle die Fotografien zurückhalten.",
     "I gave Zamacona's report to the people he had run from.": "Ich gab Zamaconas Bericht den Leuten, vor denen er geflohen war.",

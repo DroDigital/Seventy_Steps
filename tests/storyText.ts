@@ -17,8 +17,7 @@ import { arrivalOf } from '../src/data/cutscenesMore';
 import { phaseScene } from '../src/data/cutscenesPhase';
 import { ENDINGS } from '../src/data/endings';
 import { bossLine } from '../src/data/speechLines';
-import { EDGES, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
-import { PETRIFIED } from '../src/systems/deathNotes';
+import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
 import { CREDITS } from '../src/data/credits';
 import { DOCUMENTS } from '../src/data/documents';
 import { EPITAPHS } from '../src/data/epitaphs';
@@ -40,7 +39,6 @@ import { STRANGERS } from '../src/data/strangers';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
 import { ASKS } from '../src/data/asks';
-import { KEY } from '../src/data/asks/silver_key';
 import { ID as GUIDE, TO_THE_TURNINGS } from '../src/data/asks/umr_at_tawil';
 import type { Asks } from '../src/data/asks/types';
 import { waysBackOf } from '../src/data/asks/waysBack';
@@ -113,7 +111,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // the quests: a title, each stage's line in the journal, the line once done. A horror's discovery (`discover_<horror>`) is left out:
   // round 69 switched the discoveries off (systems/discovery.ts), so none begins and none is shown (docs/LOCALIZATION.md)
   quests: () =>
-    new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_') && !PLACE_QUESTS[id] && !(id in TALL_MAN_QUESTS)).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done, q.lostDone, q.gaveDone)])),
+    new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_') && !PLACE_QUESTS[id] && !(id in TALL_MAN_QUESTS)).map(([id, q]) => [id, lines(q.title, ...q.stages.flatMap((s) => [s.note, ...(s.instead ?? []).map((x) => x.note)]), q.done, q.lostDone, q.gaveDone)])),
   // the things the side quests send one to fetch: a name, and what is seen of it as it is taken up
   errands: () => new Map(Object.entries(ERRANDS).filter(([id]) => !PLACE_THINGS[id] && !(id in HIS_THINGS)).map(([id, e]) => [id, lines(e.name, e.found)])),
   // the tomes, notes and letters: a name and its paragraphs, by name (the pages of the horrors' courts and the Outer Dark among them)
@@ -141,7 +139,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   deaths: () =>
     new Map<string, string[]>([
       ['library', lines(...Object.values(BLOW_TIPS))],
-      ['edges', lines(...EDGES, PETRIFIED)],
+      ['edges', lines(...EDGES, ...Object.values(ENDS))],
       ['seas', lines(...SEAS)],
       ['generic', lines(...GENERIC)],
       ...Object.entries(FRAGMENTS).map(([region, f]) => [region, lines(...f)] as [string, string[]]),
@@ -199,7 +197,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // what can be asked of people and what they say to it (data/asks/), and every word of those who wait at the places (data/placePeople/), by person
   talks: () =>
     new Map([
-      ...Object.entries({ ...ASKS, ...HIS_ASKS }).map(([id, a]) => [id, [...new Set([...strangerText(id), ...(id === KEY.id && !__DEMO__ ? [KEY.name] : []), ...asksText(a)])]] as [string, string[]]), // the key at the Court is nobody, and has a name over its list; (the tall man's stand here before he does: tests/storyTallMan.ts)
+      ...Object.entries({ ...ASKS, ...HIS_ASKS }).map(([id, a]) => [id, [...new Set([...strangerText(id), ...asksText(a)])]] as [string, string[]]), // (the tall man's stand here before he does: tests/storyTallMan.ts)
       ...PLACE_PEOPLE.map((p) => [p.id, [...new Set(placeText(p))]] as [string, string[]]),
       ['ways_back', [...new Set(SPEAKERS.flatMap((s) => asksText({ inquiries: waysBackOf(s.id), questions: [] })))]],
     ]),

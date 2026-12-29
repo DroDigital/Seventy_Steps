@@ -97,7 +97,7 @@ const platforms: HookStep = (g, fights) => {
   const [e, f] = fights.find(([, x]) => inRing(x.arena, pp)) ?? []; // the void is the ring, as it is drawn (fightViews `abyss`) and its platforms are laid
   if (e === undefined || !f || g.frame % REALITY.voidTick !== 0 || g.ecs.c.actor.get(g.player.id)!.move === 'death') return;
   if (platformsShown(g) && platformsOf(f).some((p) => distXZ(p, pp) <= REALITY.platformRadius)) return;
-  const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true };
+  const blow = { damage: REALITY.voidDamage, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true, lingering: true, move: 'void' };
   if (strike(g, e, g.player.id, blow, { x: f.arena.x, y: pp.y, z: f.arena.z }) !== 'dodged' && g.player.steady <= 0) loseSanity(g, REALITY.voidSanity);
 };
 

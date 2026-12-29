@@ -93,7 +93,7 @@ export function alice(f: Figure): PersonAct {
   part(f, lantern, iron, 'wood');
   part(f, lantern, glass, 'cloth', 1);
   lantern.scale.setScalar(k);
-  lantern.position.set(-0.36, LANTERN.hangs * k, 0.42);
+  lantern.position.set(0.56, LANTERN.hangs * k, 0.5); // (before the empty chair: that is what it is for, and her lap has its light from the side; `lamp` in data/placePeople/alice.ts)
   lantern.rotation.y = 0.5;
   const bag = handbag(f, f.root);
   bag.group.scale.setScalar(1.12 * k); // (a hand's breadth more than it would be, or it is not seen for what it is)

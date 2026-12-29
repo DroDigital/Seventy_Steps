@@ -14,7 +14,7 @@ import type { Asks, Question } from './types';
 
 const [ID, QUEST, HOUND, LIE] = ['robber', 'jade_hound', 'the_hound', 'amulet_kept'];
 const LAMP = chalkDeed(ID);
-const { back: THANKS, done: AFTERWARDS } = NEAR_THROUGH[ID]!;
+const { back: THANKS, done: AFTERWARDS, still: STILL } = NEAR_THROUGH[ID]!;
 const WATCHES = "[lightly] Walk down to the corner. I'll put my face to the glass, and watch the roofs for you. If I rap, don't look up.";
 const CORNER = seen('The curtain moves aside by a finger. I walk to the corner and back, and he does not rap.');
 
@@ -45,7 +45,7 @@ export const ROBBER: Asks = {
 
   questions: [
     { ...theJade('jade', THANKS), alive: HOUND },
-    { ...theJade('jade_late', THANKS.slice(0, 1)), slain: HOUND }, // (where to look for it, and what for, is past)
+    { ...theJade('jade_late', THANKS.slice(0, STILL)), slain: HOUND }, // (where to look for it, and what for, is past)
     {
       id: 'pale', claimed: true, again: true, untold: [deedKey('nothing_seen'), CONFIDED],
       asks: ["[softly] You stopped twice on the path, to listen. I know that walk. [pause] There wasn't anything, I was listening too. What was it?"],

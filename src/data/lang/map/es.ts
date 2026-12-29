@@ -94,5 +94,6 @@ export const ES_MAP: Readonly<Record<MapKey, string>> = {
   'mark.echo': 'Tus Ecos perdidos',
   'mark.echoNote': 'Camina sobre ellos para recuperarlos',
   'mark.marker': 'Tu marcador',
+  'mark.away': 'a {far}',
   'mark.markerNote': 'Haz clic derecho en el marcador o apunta a él y pulsa F o Y para quitarlo',
 };

@@ -1,8 +1,8 @@
 /**
  * The hand that shows the Guide the nine turnings (2026-12-29; docs/OUTSIDENESS.md 9.3): how far the investigator is in the clip that turns the
  * silver key (tools/player/clips/rest.py `turnings`), and how far his arm is that clip's. While the answer is held the clip goes by the share of
- * the hold, so that each turning falls with its low note (data/held.ts). Heard to the end, it goes on by itself: the ninth is held, and the arm
- * comes down out of it. Let go too early, the arm is let down from where it is and the key is gone. Render only, and pure: no Three.js.
+ * the hold, so that each turning falls with its low note (data/held.ts). Heard to the end, it goes on by itself: the ninth is held, for as long as
+ * the Guide says that the Key will be found in one's hand (`waits`), and the arm comes down out of it. Let go too early, the arm is let down from where it is and the key is gone. Render only, and pure: no Three.js.
  */
 
 import { HELD_COUNT, strokeAt } from '../data/held';
@@ -13,6 +13,8 @@ export const TURNING = { hold: 180, frames: 248 } as const;
 const EASE = { on: 0.16, off: 0.5 } as const;
 /** The frames before a note at which its turning begins, and those it takes. */
 const TURN = { before: 2, takes: 8 } as const;
+/** While the ninth is held and he speaks: the clip's frames between which the arm goes to and fro, with a breath, and how fast (radians a second). All of it lies past the last turning. */
+const KEPT = { middle: 182, sway: 6, pace: 1.35 } as const;
 /** The clip's frames in which the key comes to be between his fingers, and in which it is gone again. */
 const DREAMT = { from: 3, there: 15, fades: 194, gone: 214 } as const;
 
@@ -26,6 +28,7 @@ export interface Turning {
 const now: Turning = { at: 0, sure: 0 };
 let way: 'none' | 'held' | 'heard' | 'let go' = 'none';
 let share = 0;
+let kept = 0; // seconds the ninth has been held beyond the hold
 
 const smooth = (x: number): number => {
   const k = Math.max(0, Math.min(1, x));
@@ -39,6 +42,7 @@ export function holdTurning(to: number | null): void {
     return;
   }
   way = 'held';
+  kept = 0;
   share = to;
   now.at = to * TURNING.hold;
 }
@@ -46,15 +50,18 @@ export function holdTurning(to: number | null): void {
 /** Whatever was shown is over at once: another game, or a scene that has him as it poses him. */
 export function dropTurning(): void {
   way = 'none';
-  now.at = now.sure = share = 0;
+  now.at = now.sure = share = kept = 0;
 }
 
-/** `dt` seconds on. */
-export function stepTurning(dt: number): void {
+/** `dt` seconds on. `waits`: heard to the end, the ninth is held until this is over (systems/guide.ts `gateWaits`). */
+export function stepTurning(dt: number, waits = false): void {
   if (way === 'none') return;
   if (way === 'let go') now.sure = Math.max(0, now.sure - dt / EASE.off);
   else now.sure = Math.min(1, now.sure + dt / EASE.on);
-  if (way === 'heard') now.at += dt * 60;
+  if (way === 'heard' && waits && now.at < KEPT.middle + KEPT.sway + 1) {
+    kept += dt;
+    now.at = KEPT.middle + KEPT.sway * Math.sin(kept * KEPT.pace + Math.asin((TURNING.hold - KEPT.middle) / KEPT.sway));
+  } else if (way === 'heard') now.at += dt * 60;
   if (now.at >= TURNING.frames || (way === 'let go' && now.sure === 0)) dropTurning();
 }
 

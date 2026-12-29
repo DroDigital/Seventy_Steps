@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { EDGES, FRAGMENTS, GENERIC, SEAS, TIPS } from '../src/data/deathLines';
+import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS } from '../src/data/deathLines';
 import { REGIONS } from '../src/data/regions';
 import { ATTACK_IDS } from '../src/data/schema';
-import { deathLine, tipOf } from '../src/systems/deathNotes';
+import { deathLine, registerDeathNotes, tipOf } from '../src/systems/deathNotes';
 import { createWorldGame } from '../src/systems/game';
 import { spawnCreature } from '../src/systems/creatures';
+import { hazardSystem, spawnPool } from '../src/systems/hazards';
+import { boltSystem, loose } from '../src/systems/projectiles';
+import { cried, setSanity } from '../src/systems/sanity';
+import { layMark, strikeSystem } from '../src/systems/strikes';
+import type { Game } from '../src/systems/components';
+import { place, scriptedGame } from './helpers';
 
 describe('what the last blow teaches (round 26)', () => {
   it('has a line for every blow, short, and a fragment for every realm', () => {
@@ -50,5 +56,94 @@ describe('what the last blow teaches (round 26)', () => {
     g.events.emit('Fell', { entity: g.player.id, at: { x: 0, y: -2, z: 0 }, frames: 66, sea: true });
     expect(SEAS).toContain(deathLine(g));
     expect(EDGES).not.toContain(deathLine(g));
+  });
+});
+
+/** The line under a fall that comes now, and the rise after it. */
+function fallsAndRises(g: Game): string {
+  const line = deathLine(g);
+  g.events.emit('Respawned', { entity: g.player.id });
+  return line;
+}
+
+describe('which blow it was (2026-12-29)', () => {
+  const met = () => {
+    const w = scriptedGame();
+    registerDeathNotes(w.g); // (the world's games have it)
+    place(w.g, w.player, 0, 0, 0);
+    place(w.g, w.deepOne, 0, 6, Math.PI);
+    return { ...w, act: w.g.ecs.c.actor.get(w.deepOne)! };
+  };
+
+  it('a bolt that lands once its maker is at another blow speaks of the bolt', () => {
+    const { g, deepOne, act } = met();
+    act.move = 'spit';
+    loose(g, deepOne, { x: 0, y: 1, z: 2 }, { x: 0, y: 0, z: -6 }, { speed: 6, radius: 0.2, range: 20, damage: 5, poise: 0, lob: false });
+    act.move = 'slam';
+    for (let i = 0; i < 40; i++) boltSystem(g);
+    expect(deathLine(g)).toBe(TIPS.spit);
+  });
+
+  it('so does what a bolt leaves on the ground, a marked spot, and what that leaves', () => {
+    const pool = { radius: 3, damage: 4, tick: 1, life: 100 };
+    const a = met();
+    a.act.move = 'spit';
+    loose(a.g, a.deepOne, { x: 0, y: 1, z: 1.5 }, { x: 0, y: -20, z: 0 }, { speed: 20, radius: 0.1, range: 20, damage: 5, poise: 0, lob: false, pool });
+    a.act.move = 'slam';
+    for (let i = 0; i < 10; i++) (boltSystem(a.g), hazardSystem(a.g));
+    expect(deathLine(a.g)).toBe(TIPS.spit);
+    for (const leaves of [undefined, pool]) {
+      const b = met();
+      b.act.move = 'eruption';
+      layMark(b.g, b.deepOne, { x: 0, z: leaves ? 2.6 : 0 }, { radius: leaves ? 0.5 : 2, delay: 5, damage: 5, poise: 0, ...(leaves && { leaves }) });
+      b.act.move = 'slam';
+      for (let i = 0; i < 12; i++) (strikeSystem(b.g), hazardSystem(b.g));
+      expect(deathLine(b.g), leaves ? 'its pool' : 'the mark').toBe(TIPS.eruption);
+    }
+  });
+
+  it('a pool that was there before its maker began anything speaks of nothing it did not do', () => {
+    const { g, deepOne, act } = met();
+    act.move = null;
+    spawnPool(g, deepOne, 'enemy', { x: 0, z: 0 }, { radius: 3, damage: 4, tick: 1, life: 100 });
+    hazardSystem(g);
+    expect(GENERIC).toContain(deathLine(g));
+  });
+
+  it('the void off its stones and the blind god that heard them have lines of their own', () => {
+    for (const move of ['void', 'heard']) {
+      const { g, deepOne, act } = met();
+      act.move = 'slam';
+      g.events.emit('Hit', { attacker: deepOne, target: g.player.id, outcome: 'hit', damage: 8, lingering: true, move });
+      expect(deathLine(g)).toBe(ENDS[move]);
+    }
+  });
+
+  it('a cry that had broken the mind is spoken of once what took the life has been read, and only where it had broken it', () => {
+    const { g, deepOne, act } = met();
+    const struck = (sanity: number): string => {
+      cried(g, 'gaze', 3);
+      cried(g, 'roar', 20);
+      cried(g, 'gaze', 3);
+      setSanity(g, sanity);
+      act.move = 'slam';
+      g.events.emit('Hit', { attacker: deepOne, target: g.player.id, outcome: 'kill', damage: 40 });
+      return fallsAndRises(g);
+    };
+    expect(struck(20)).toBe(TIPS.slam); // what took the life comes first...
+    expect(struck(20)).toBe(TIPS.roar); // ...then, the same blow again, what took the most of the mind before it
+    expect(struck(20)).toBe(TIPS.slam); // ...and the blow again
+    expect(struck(60)).toBe(TIPS.slam); // a mind that had held is not spoken of
+  });
+
+  it('it is spoken of at once where nobody knows the blow, and forgotten with the life', () => {
+    const { g } = met();
+    cried(g, 'roar', 20);
+    setSanity(g, 10);
+    expect(deathLine(g)).toBe(TIPS.roar);
+    expect(deathLine(g)).toBe(TIPS.roar); // asked twice under one fall, it says the same
+    g.events.emit('Respawned', { entity: g.player.id });
+    setSanity(g, 10);
+    expect(GENERIC).toContain(deathLine(g));
   });
 });

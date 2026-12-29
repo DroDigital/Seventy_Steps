@@ -17,11 +17,13 @@ import { theirDoor } from './doorShown';
 import { formReady, whenForm } from './errandCarveAhead';
 import { errandForm, isErrandForm, live, livingParts, stillParts } from './errandCurios';
 import type { Figure } from './figures';
+import { growthShown } from './growthShown';
+import { poseGroundPickup } from './groundPickups';
 import { investigator } from './investigator';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
-import { vialFigure } from './lootVial';
+import { VIAL_BELOW, vialFigure } from './lootVial';
 import { partGeometry } from './playerParts';
 import { playerStride } from './playerPose';
 import { pose } from './poses';
@@ -95,6 +97,17 @@ function loot(f: Figure, hide: readonly string[], pose: Pose): Exhibit {
   return exhibit(f.root, pose);
 }
 
+const VIAL_SHOWN = 1.6; // the moment of a Silver Vial's own time that its small picture shows: its hoops crossed and open
+
+/** A Silver Vial as it hangs in a hall, its light left out; it goes on living while it is looked at. */
+function silverVial(): Exhibit {
+  const f = vialFigure();
+  poseGroundPickup(f, VIAL_SHOWN); // before it is measured: unposed, its hoops lie flat about it
+  const x = loot(f, VIAL_BELOW, { way: 'stand', spin: 'round', pitch: 0.12, fill: 1.25 });
+  x.tick = (time) => poseGroundPickup(f, VIAL_SHOWN + time);
+  return x;
+}
+
 /** A small thing the off-hand takes up. */
 function prop(id: string, pose: Pose): Exhibit {
   const root = new THREE.Group();
@@ -142,7 +155,7 @@ function build(id: ShowId): Exhibit {
     case 'gun': return prop('gun', { way: 'lie', spin: 'sway', from: Math.PI / 2, roll: 0.3 });
     case 'laudanum': return prop('prop_laudanum', { way: 'stand', spin: 'round' });
     case 'reagent': return prop('prop_syringe', { way: 'lie', spin: 'round' });
-    case 'vial': return loot(vialFigure(), ['vial-halo'], { way: 'stand', spin: 'round', pitch: 0.16 });
+    case 'vial': return silverVial();
     case 'rounds':
     case 'silver': return loot(ammoFigure(id === 'silver'), ['ammo-gleam'], { way: 'stand', spin: 'round', pitch: 0.5, fill: 1.25 });
     case 'oil': return loot(oilFigure(), ['oil-drip', 'oil-ripple', 'oil-gleam'], { way: 'stand', spin: 'round', pitch: 0.4, fill: 1.2 });
@@ -179,7 +192,7 @@ export type Who = 'investigator' | 'companion';
 
 /** How a person is framed: whole, or from the waist up. */
 const FRAMES: Readonly<Record<'whole' | 'bust', readonly [low: number, high: number]>> = { whole: [0, 1.9], bust: [0.86, 1.93] };
-const people = new Map<string, { f: Figure; x: Exhibit; weapon: string }>();
+const people = new Map<string, { f: Figure; x: Exhibit; weapon: string; grown?: (time: number) => void }>();
 const LANTERN = new THREE.Vector3();
 /** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
 const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
@@ -239,10 +252,10 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
     const [low, high] = FRAMES[frame];
     const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: 0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
-    p = { f, x, weapon: '' };
+    p = { f, x, weapon: '', grown: who === 'investigator' ? growthShown(f) : undefined }; // (the companion's body is their own)
     people.set(key, p);
   }
-  const { f, x } = p;
+  const { f, x, grown } = p;
   if (p.weapon !== weaponId) {
     p.weapon = weaponId;
     for (const [w, m] of Object.entries(f.arms ?? {})) m.visible = w === weaponId;
@@ -250,6 +263,7 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
   const lit = new THREE.Vector4();
   x.tick = (time) => {
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
+    grown?.(time);
     f.root.updateWorldMatrix(true, true);
     f.flame?.getWorldPosition(LANTERN);
     lit.set(LANTERN.x, LANTERN.y, LANTERN.z, 0.9 + 0.1 * Math.sin(time * 9.7) * Math.sin(time * 3.1));

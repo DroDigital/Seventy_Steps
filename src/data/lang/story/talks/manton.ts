@@ -1,0 +1,58 @@
+/** What can be asked of Joel Manton (data/asks/manton.ts), in the three: a principal's whole sentences. A noun is "Hauptwort", "nom", "sustantivo" as in his older lines; the word his
+ * sentences begin with and stick at is "es", "cela", "eso" (Spanish has no other to begin one with). */
+
+import type { ThreeTongues } from '../tongues';
+
+export const MANTON_TALK: ThreeTongues = {
+  de: {
+    "I told you there was nothing. That was not true.": "Ich habe Ihnen gesagt, da sei nichts gewesen. Das war nicht wahr.",
+    "I had wondered how one meets a cloud. One moment.": "Ich hatte mich schon gefragt, wie man einer Wolke begegnet. Einen Augenblick.",
+    "Behind the door a sheet of paper is torn across, and then across again.": "Hinter der Tür wird ein Blatt Papier durchgerissen und dann noch einmal durchgerissen.",
+    "That was for the school board. It had a bull in it. I'll write them another.": "Das war für die Schulbehörde. Es kam ein Stier darin vor. Ich schreibe ihr einen neuen Brief.",
+    "What is it afraid of?": "Wovor fürchtet es sich?",
+    "I can't say what it fears. It weighs about what a bull does, I was right as far as that. Once it's been hurt, it comes the whole length of a room at you, and you won't see it. You'll feel the air move, and it's cold. Then throw yourself to one side, and at once.": "Was es fürchtet, kann ich nicht sagen. Es wiegt ungefähr so viel wie ein Stier, insoweit hatte ich recht. Ist es einmal verletzt, dann kommt es durch die ganze Länge eines Zimmers auf Sie zu, und Sie werden es nicht sehen. Sie spüren, dass die Luft sich bewegt, und sie ist kalt. Dann werfen Sie sich zur Seite, und zwar sofort.",
+    "What do you believe in now?": "Woran glauben Sie jetzt?",
+    "In the night nurse. She comes at ten, and again at four. The rest I've marked 'Incomplete.'": "An die Nachtschwester. Sie kommt um zehn und dann wieder um vier. Den Rest habe ich mit „Unvollständig“ benotet.",
+    "You've begun four sentences with 'it,' and you haven't finished one. I know that sentence. What was it?": "Sie haben vier Sätze mit „es“ begonnen und keinen davon beendet. Ich kenne diesen Satz. Was war es?",
+    "It was a cloud.": "Es war eine Wolke.",
+    "A cloud. Yes. That is a perfectly good noun. I said a bull.": "Eine Wolke. Ja. Das ist ein vollkommen einwandfreies Hauptwort. Ich sagte Stier.",
+    "It was in the sky, and there is no word for it.": "Es war am Himmel, und es gibt kein Wort dafür.",
+    "No. There isn't, is there? One moment.": "Nein. Es gibt keins, nicht wahr? Einen Augenblick.",
+    "I've written to the school board that I don't know what it was. They reply that they'll need to put something. I said that I quite saw their difficulty.": "Ich habe der Schulbehörde geschrieben, dass ich nicht weiß, was es war. Man antwortet mir, irgendetwas müsse man eintragen. Ich habe erwidert, dass ich die Schwierigkeit durchaus sehe.",
+    "Look in on young Elwood, by the Witch House. He roomed under Gilman, and he hasn't put his lamp out since. See if he'll let you help him.": "Sehen Sie nach dem jungen Elwood, beim Hexenhaus. Er hatte das Zimmer unter Gilman, und seitdem hat er seine Lampe nicht mehr gelöscht. Vielleicht lässt er sich von Ihnen helfen.",
+  },
+  fr: {
+    "I told you there was nothing. That was not true.": "Je vous ai dit qu'il n'y avait rien. Ce n'était pas vrai.",
+    "I had wondered how one meets a cloud. One moment.": "Je me demandais aussi comment l'on rencontre un nuage. Un instant.",
+    "Behind the door a sheet of paper is torn across, and then across again.": "Derrière la porte, une feuille de papier est déchirée en deux, puis encore en deux.",
+    "That was for the school board. It had a bull in it. I'll write them another.": "C'était pour la commission scolaire. Il y avait un taureau dedans. Je leur en écrirai une autre.",
+    "What is it afraid of?": "Qu'est-ce qui lui fait peur ?",
+    "I can't say what it fears. It weighs about what a bull does, I was right as far as that. Once it's been hurt, it comes the whole length of a room at you, and you won't see it. You'll feel the air move, and it's cold. Then throw yourself to one side, and at once.": "Ce que la chose craint, je ne saurais le dire. Elle pèse à peu près autant qu'un taureau, sur ce point j'avais raison. Une fois blessée, elle traverse toute une pièce pour fondre sur vous, et vous ne la verrez pas. Vous sentirez l'air bouger, un air froid. Jetez-vous alors de côté, et sans attendre.",
+    "What do you believe in now?": "À quoi croyez-vous, maintenant ?",
+    "In the night nurse. She comes at ten, and again at four. The rest I've marked 'Incomplete.'": "À l'infirmière de nuit. Elle passe à dix heures, et de nouveau à quatre heures. Le reste, je l'ai noté « Incomplet ».",
+    "You've begun four sentences with 'it,' and you haven't finished one. I know that sentence. What was it?": "Vous avez commencé quatre phrases par « cela », et vous n'en avez achevé aucune. Je connais cette phrase. Qu'était-ce ?",
+    "It was a cloud.": "C'était un nuage.",
+    "A cloud. Yes. That is a perfectly good noun. I said a bull.": "Un nuage. Oui. C'est un nom parfaitement recevable. Moi, j'ai dit un taureau.",
+    "It was in the sky, and there is no word for it.": "C'était dans le ciel, et il n'y a pas de mot pour cela.",
+    "No. There isn't, is there? One moment.": "Non. Il n'y en a pas, n'est-ce pas ? Un instant.",
+    "I've written to the school board that I don't know what it was. They reply that they'll need to put something. I said that I quite saw their difficulty.": "J'ai écrit à la commission scolaire que je ne savais pas ce que c'était. On me répond qu'il faudra bien mettre quelque chose. J'ai dit que je comprenais tout à fait leur embarras.",
+    "Look in on young Elwood, by the Witch House. He roomed under Gilman, and he hasn't put his lamp out since. See if he'll let you help him.": "Allez prendre des nouvelles du jeune Elwood, près de la Maison de la Sorcière. Il logeait au-dessous de Gilman, et depuis, il n'a pas éteint sa lampe. Voyez s'il accepte votre aide.",
+  },
+  es: {
+    "I told you there was nothing. That was not true.": "Le dije que no había nada. No era verdad.",
+    "I had wondered how one meets a cloud. One moment.": "Ya me preguntaba yo cómo se topa uno con una nube. Un momento.",
+    "Behind the door a sheet of paper is torn across, and then across again.": "Detrás de la puerta alguien rasga una hoja de papel por la mitad, y luego otra vez por la mitad.",
+    "That was for the school board. It had a bull in it. I'll write them another.": "Era para el consejo escolar. Salía un toro. Les escribiré otra.",
+    "What is it afraid of?": "¿A qué le tiene miedo?",
+    "I can't say what it fears. It weighs about what a bull does, I was right as far as that. Once it's been hurt, it comes the whole length of a room at you, and you won't see it. You'll feel the air move, and it's cold. Then throw yourself to one side, and at once.": "No sé decirle qué teme. Pesa más o menos lo que un toro, hasta ahí tenía yo razón. Una vez herido, se le viene encima de punta a punta de la habitación, y usted no lo verá. Notará que el aire se mueve, y que está frío. Entonces láncese a un lado, y en el acto.",
+    "What do you believe in now?": "¿En qué cree ahora?",
+    "In the night nurse. She comes at ten, and again at four. The rest I've marked 'Incomplete.'": "En la enfermera de noche. Pasa a las diez, y otra vez a las cuatro. A lo demás le he puesto «Incompleto».",
+    "You've begun four sentences with 'it,' and you haven't finished one. I know that sentence. What was it?": "Ha empezado cuatro frases con «eso», y no ha terminado ninguna. Conozco esa frase. ¿Qué era?",
+    "It was a cloud.": "Era una nube.",
+    "A cloud. Yes. That is a perfectly good noun. I said a bull.": "Una nube. Sí. Es un sustantivo perfectamente válido. Yo dije un toro.",
+    "It was in the sky, and there is no word for it.": "Estaba en el cielo, y no hay palabra para eso.",
+    "No. There isn't, is there? One moment.": "No. No la hay, ¿verdad? Un momento.",
+    "I've written to the school board that I don't know what it was. They reply that they'll need to put something. I said that I quite saw their difficulty.": "He escrito al consejo escolar que no sé qué fue. Me contestan que algo tendrán que poner. Les he dicho que me hago perfecto cargo del problema.",
+    "Look in on young Elwood, by the Witch House. He roomed under Gilman, and he hasn't put his lamp out since. See if he'll let you help him.": "Pásese a ver al joven Elwood, junto a la Casa de la Bruja. Tenía el cuarto de debajo del de Gilman, y no ha apagado la lámpara desde entonces. A ver si le deja ayudarlo.",
+  },
+};

@@ -20,10 +20,11 @@ const TUBE = seen('A test tube comes out through the letter slot, corked, with a
 export const ASSISTANT: Asks = {
   inquiries: [
     { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ["[mildly] I know. I didn't write down the stairs.", TUBE, "[quickly] It's brandy. The tube is clean."] },
-    // (data/bossMovesFirst.ts: outsider_topple, forty-eight frames of swaying and a long breath before it falls; whoever rolls at the first of them is caught)
-    { ...ask('afraid', ASK_AFRAID, "[flatly] Its own face. You can't carry a mirror about down there. [pause] It's been dead a long while, and it isn't sure of its feet. When it draws a long breath and begins to sway, WAIT. Go when it falls, and not before. [quietly] Ours did the same."), first: true, alive: 'the_outsider', when: [at(QUEST, 3)] },
-    // (the tale: "he used to make me shudder by the way he looked at men of ... especially vigorous physique", and toward the last "he began to look at me that way")
+    // (data/bossMovesFirst.ts: outsider_topple, forty-eight frames of swaying and a long breath before it falls; it turns after whoever only walks round it, and a roll gets clear, but not one begun as it lands)
+    { ...ask('afraid', ASK_AFRAID, "[flatly] Its own face. You can't carry a mirror about down there. [pause] It isn't sure of its feet. When it draws a long breath and begins to sway, it's going to FALL on you. It's slow about it. Don't hold it off, get right out from under. [quietly] Ours did the same."), first: true, alive: 'the_outsider', when: [at(QUEST, 3)] },
+    // (the tale: he glanced "with a kind of hideous and calculating appraisal at men of especially sensitive brain and especially vigorous physique", and toward the last "he began to look at me that way")
     { ...ask('of_west', 'Were you never afraid of West?', "[dryly] Not while there were others. He'd go over a man with his eyes, the neck and the shoulders, as you would a horse. [pause] [quietly] Toward the last there was nobody in the house but me."), untold: STEP },
+    { ...ask('dictates', 'What does he dictate?', "[flatly] Doses. So much to the pound, for a man of such a weight. [pause] He wanted mine, to begin with."), told: STEP },
   ],
 
   questions: [

@@ -17,6 +17,15 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
 /** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
 export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
 
+/**
+ * Whether the demo has the recordings of the place `who` (public/audio/places/<who>): a dungeon it keeps, the hall or the arena of a horror it
+ * keeps, or what several places share. A sound's id (`library/air`) is asked of by its place.
+ */
+export const hasPlaceSound = (who: string): boolean => {
+  const place = who.split('/')[0]!;
+  return place === 'shared' || kept('dungeons')(place) || kept('bosses')(place);
+};
+
 /** Every realm of the full game, by id (data/regions.ts; `tests/demoContent.test.ts` holds this list to the file). */
 export const ALL_REALMS: readonly string[] = [
   'hub', 'arkham', 'dunwich', 'innsmouth', 'providence', 'vermont', 'mountains', 'pnakotus', 'kn_yan', 'dreamlands', 'rlyeh', 'yuggoth', 'beyond',

@@ -18,10 +18,10 @@ const ELEVEN = seen('A slip of paper comes out under the door. There are eleven 
 export const COMTE: Asks = {
   inquiries: [
     { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ["[gently] I did think it was a great deal of breath. I kept your eleven minutes. One doesn't throw such things away.", ELEVEN] },
-    // (data/bossMovesFirst.ts: charles_poison, both hands at the throat, which no guard holds; in the tale it is how he killed Robert)
-    { ...ask('afraid', ASK_AFRAID, "[dryly] Of dying, I imagine. Nobody ever went to more trouble about it. [pause] He took my ancestor Robert by the throat, and poured it down him. When he reaches out with BOTH hands, don't try to hold him off. Get out from between them."), first: true, alive: 'charles_le_sorcier', when: [at(QUEST, 3)] },
+    // (data/bossMovesFirst.ts: charles_poison, both hands at the throat, which no guard holds and one who steps back is out of; in the tale it is how he killed Robert)
+    { ...ask('afraid', ASK_AFRAID, "[dryly] Of dying, I imagine. Nobody ever went to more trouble about it. [pause] He took my ancestor Robert by the throat, and poured poison down him. When he reaches out with BOTH hands, don't try to hold him off. Go backwards. One needn't be polite."), first: true, alive: 'charles_le_sorcier', when: [at(QUEST, 3)] },
     { ...ask('plans', 'What will you do now?', "[wondering] Since I was twenty-one I've read the last chapter first, in case. [amused] It seems that a number of people were introduced earlier on."), when: [at(QUEST, 'done')] },
-    ask('pierre', 'Who was Pierre?', "[fondly] He brought me up. He told me that the village children weren't fit company for a Comte, and I was insufferable about it for years. [quietly] They knew about the curse, that was all. He was afraid they'd be sorry for me."),
+    ask('pierre', 'Who was Pierre?', "[fondly] He brought me up. He told me that the village children weren't fit company for a Comte, and I was insufferable about it for years. [quietly] In fact they knew about the curse. He was afraid that one of them would tell me."),
   ],
 
   questions: [
@@ -29,7 +29,7 @@ export const COMTE: Asks = {
       id: 'pale', claimed: true, again: true, untold: [deedKey('nothing_seen'), CONFIDED],
       asks: ["[lightly] You stood out there for eleven minutes before you knocked. I count, you understand, I can't help it. Were you looking at something?"],
       replies: [
-        { id: 'nothing', say: 'At nothing. I was getting my breath.', deed: 'nothing_seen', then: ["[politely] But of course. It's a steep little town."] },
+        { id: 'nothing', say: 'At nothing. I was getting my breath.', deed: 'nothing_seen', then: ["[politely] But of course. Eleven minutes of it."] },
         { id: 'told', say: 'I saw something. I thought that it was one minute.', keeps: CONFIDED, stood: true, then: ["[gently] It was eleven. I have them here. Wait, I'll pass them out to you.", ELEVEN, "[quietly] There. Now they're not lost."] },
       ],
     },

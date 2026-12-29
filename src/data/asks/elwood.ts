@@ -15,9 +15,9 @@ import type { Asks, Question, Reply } from './types';
 
 const [ID, QUEST, TALL, LIE] = ['elwood', 'black_book', 'black_man', 'kept_leaf'];
 const LAMP = chalkDeed(ID);
-const { back: THANKS, done: AFTERWARDS } = NEAR_THROUGH[ID]!;
-// ("They had flour ... sprinkled within the room" for the prints of whoever came and went: here it is for whoever walks)
-const FLOUR = [seen('An envelope comes out under the door. It has leaked, and my fingers are white.'), "[earnestly] It's flour. We put it down for Walter. All round the bed, and then if you've walked, you'll see it."];
+const { back: THANKS, done: AFTERWARDS, still: STILL } = NEAR_THROUGH[ID]!;
+// (Gilman's own notion in the tale: "sprinkling flour on the floor of the corridor to see where his footsteps might lead", and later "within the room as well")
+const FLOUR = [seen('An envelope comes out under the door. It has leaked, and my fingers are white.'), "[earnestly] It's flour. Walter put it down in the passage, to see if he'd walked. You want it all round the bed."];
 
 /** Whether one has it: asked by somebody who had been watching it from his window. */
 const theLeaf = (id: string, here: Partial<Reply>): Question => ({
@@ -45,7 +45,7 @@ export const ELWOOD: Asks = {
 
   questions: [
     { ...theLeaf('leaf', {}), alive: TALL },
-    { ...theLeaf('leaf_late', { keeps: replyKey(ID, 'leaf', 'here'), then: THANKS.slice(0, 2) }), slain: TALL }, // (nobody will want another signature. Gilman sleeps the better for it either way: asks/gilman.ts)
+    { ...theLeaf('leaf_late', { keeps: replyKey(ID, 'leaf', 'here'), then: THANKS.slice(0, STILL) }), slain: TALL }, // (nobody will want another signature. Gilman sleeps the better for it either way: asks/gilman.ts)
     {
       id: 'pale', claimed: true, again: true, untold: [deedKey('nothing_seen'), CONFIDED],
       asks: ["[uneasily] I can see your shoes, under the door. You've been talking to me, and they've been pointing at the street. [pause] Did something happen?"],

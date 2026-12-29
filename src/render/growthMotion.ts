@@ -1,9 +1,8 @@
 /**
  * How a limb that has come out of the investigator's clothes lives, once it is out of them (docs/OUTSIDENESS.md 7.1; render/playerGrowth.ts
  * says where each leaves him). The first joints lie inside the cloth on a path given anew each frame, and go with it to the hair: they
- * are what makes it come out of him. The rest are weights on a string of fixed lengths, as the creatures' own chains are
- * (models/modelPose.ts `swing`: the same springs, softer and later the further down), but with a floor, his legs and his lantern to
- * lie against, which those know nothing of. Each joint is drawn toward a shape the limb would hold if it were let: out of the opening,
+ * are what makes it come out of him. The rest are pieces of a fixed length, each swinging on the one above it (softer and
+ * later the further down) and lying against the floor, his legs and his lantern. Each joint is drawn toward a shape the limb would hold if it were let: out of the opening,
  * falling, and curling up at its end, with slow waves that run down it from the root, no two limbs' at one pace.
  * Pure: no Three.js; places are in the world, in metres. (Written flat, without small arrays: it runs some hundred times a frame.)
  */
@@ -77,14 +76,15 @@ export const LIMB = {
   hz: 120, // substeps a second
   loose: 0.94, // each joint down it is drawn at this share of the one above it
   ease: 0.7, // the share of the damping that would stop it swinging at all: it is muscle, and carried, not a rope that is flung (at 0.4 a walk threw the one at his collar over his hat; at 1 it went along like a handle)
-  air: [1.6, 0.6], // 1/s and 1/m: what the air it is carried through takes from it, so that a run trails it
-  sag: 1.6, // m/s²: what of its own weight it does not carry
-  given: 0.9, // the share of what keeps a joint at its length that the one above it is given back
+  air: [0.5, 0.3], // 1/s and 1/m: what the air it is carried through takes from it, so that a run trails it
+  sag: 3, // m/s²: what of its own weight it does not carry
+  lag: 0.32, // how much of what the joint above it does of a sudden a joint is left behind by: at 1 it is a rope
+  bend: [0.6, 0.45], // radians one free piece may turn from the one before it, at its root and how much more at its end: they are a hand's breadth long, and as thick as a wrist
   jump: 1.3, // metres a joint may be from where it was: beyond this he was set down elsewhere
   rub: 0.75, // the share of its speed along what it lies on that it keeps, a substep
   narrow: [0.35, 0.75, 1.3], // radians its first free pieces may turn from the way out of the opening: a mouth of cloth holds it
   settle: 1.6, // seconds it is let hang before it is first seen
-  beat: { nod: 0.24, lean: 0.2, late: 2.4 }, // radians it nods with each of his steps and goes over with each two, at its end; and how much of a turn later its end does than its root
+  beat: { nod: 0.7, lean: 0.65, late: 2.4 }, // radians it nods with each of his steps and goes over with each two, at its end; and how much of a turn later its end does than its root
   held: 420, // 1/s², how strongly a joint is drawn to its place on the way to what it holds
   wrap: 0.8, // the share of a limb that goes to what it holds: the rest lies round it
 } as const;
@@ -164,117 +164,115 @@ export function wayTo(n: LimbNature, f: LimbFrame): number {
   return far / (f.round > 0 ? LIMB.wrap : 1);
 }
 
-/** Puts joint `i` out of whatever it is in, and takes from it the speed it had into that. */
-function clear(s: LimbState, i: number, radius: number, f: LimbFrame): void {
-  const { bodies } = s;
+/** The way (x, y, z), `l` long, turned no more than `most` from the way (ox, oy, oz), which is 1 long: [x, y, z, how long that is]. */
+function within(x: number, y: number, z: number, l: number, ox: number, oy: number, oz: number, most: number): [number, number, number, number] {
+  const along = (x * ox + y * oy + z * oz) / l;
+  const least = Math.cos(most);
+  if (along >= least) return [x, y, z, l];
+  const [sx, sy, sz] = [x / l - ox * along, y / l - oy * along, z / l - oz * along];
+  const k = Math.sin(most) / (Math.sqrt(sx * sx + sy * sy + sz * sz) || 1);
+  return [ox * least + sx * k, oy * least + sy * k, oz * least + sz * k, 1];
+}
+
+/** Puts joint `i` out of whatever it is in. Whether it was in anything. */
+function clear(s: LimbState, i: number, radius: number, f: LimbFrame): boolean {
+  const { bodies, p } = s;
   const { wall } = f;
-  const { p, v } = s;
   const a = i * 3;
+  let met = false;
   for (let b = 0; b < bodies.length; b += 8) {
-    const [ux, uy, uz] = [bodies[b + 4] - bodies[b], bodies[b + 5] - bodies[b + 1], bodies[b + 6] - bodies[b + 2]];
+    const ux = bodies[b + 4] - bodies[b];
+    const uy = bodies[b + 5] - bodies[b + 1];
+    const uz = bodies[b + 6] - bodies[b + 2];
     let t = ((p[a] - bodies[b]) * ux + (p[a + 1] - bodies[b + 1]) * uy + (p[a + 2] - bodies[b + 2]) * uz) / (ux * ux + uy * uy + uz * uz + 1e-9);
     t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const [x, y, z] = [p[a] - bodies[b] - ux * t, p[a + 1] - bodies[b + 1] - uy * t, p[a + 2] - bodies[b + 2] - uz * t];
+    const x = p[a] - bodies[b] - ux * t;
+    const y = p[a + 1] - bodies[b + 1] - uy * t;
+    const z = p[a + 2] - bodies[b + 2] - uz * t;
     const r = bodies[b + 3] + (bodies[b + 7] - bodies[b + 3]) * t + radius;
     const d = Math.sqrt(x * x + y * y + z * z);
     if (d >= r || d < 1e-6) continue;
-    const [nx, ny, nz] = [x / d, y / d, z / d];
-    p[a] += nx * (r - d);
-    p[a + 1] += ny * (r - d);
-    p[a + 2] += nz * (r - d);
-    const into = v[a] * nx + v[a + 1] * ny + v[a + 2] * nz;
-    if (into >= 0) continue;
-    v[a] = (v[a] - nx * into) * LIMB.rub;
-    v[a + 1] = (v[a + 1] - ny * into) * LIMB.rub;
-    v[a + 2] = (v[a + 2] - nz * into) * LIMB.rub;
+    p[a] += (x / d) * (r - d);
+    p[a + 1] += (y / d) * (r - d);
+    p[a + 2] += (z / d) * (r - d);
+    met = true;
   }
   if (wall[0] || wall[2]) { // folded before a wall, and never in it
     const deep = wall[3] + radius - p[a] * wall[0] - p[a + 1] * wall[1] - p[a + 2] * wall[2];
     if (deep > 0) {
-      const into = Math.min(0, v[a] * wall[0] + v[a + 1] * wall[1] + v[a + 2] * wall[2]);
-      for (let k = 0; k < 3; k++) {
-        p[a + k] += wall[k] * deep;
-        v[a + k] = (v[a + k] - wall[k] * into) * LIMB.rub;
-      }
+      for (let k = 0; k < 3; k++) p[a + k] += wall[k] * deep;
+      met = true;
     }
   }
   const floor = f.floor + (p[a] - f.at[0]) * f.slope[0] + (p[a + 2] - f.at[1]) * f.slope[1];
-  if (p[a + 1] >= floor + radius) return;
+  if (p[a + 1] >= floor + radius) return met;
   p[a + 1] = floor + radius;
-  if (v[a + 1] < 0) v[a + 1] = 0;
-  v[a] *= LIMB.rub;
-  v[a + 2] *= LIMB.rub;
+  return true;
 }
 
-function substep(s: LimbState, n: LimbNature, f: LimbFrame, step: number, radius: readonly number[], h: number, u: number, moved: Float32Array): void {
+/** One step of `h` seconds, `u` of the way through a frame. Each piece swings on the one above it, and nothing runs back up: so nothing in it can feed itself. */
+function substep(s: LimbState, n: LimbNature, f: LimbFrame, step: number, radius: readonly number[], h: number, u: number): void {
   const { p, v, before } = s;
   const joints = radius.length;
-  for (let i = 0; i <= n.hidden; i++) for (let k = 0; k < 3; k++) {
-    const at = before[i * 3 + k] + (f.path[i * 3 + k] - before[i * 3 + k]) * u;
-    v[i * 3 + k] = (at - p[i * 3 + k]) / h;
-    p[i * 3 + k] = at;
-  }
-  const free = joints - n.hidden;
   const root = n.hidden * 3;
+  const free = joints - n.hidden;
+  let [px, py, pz] = [p[root], p[root + 1], p[root + 2]]; // where the joint above was
+  for (let i = 0; i <= n.hidden * 3 + 2; i++) p[i] = before[i] + (f.path[i] - before[i]) * u;
+  // how fast the joint above goes, and by how much that has changed
+  let [gx, gy, gz] = [(p[root] - px) / h, (p[root + 1] - py) / h, (p[root + 2] - pz) / h];
+  let [jx, jy, jz] = [gx - v[root], gy - v[root + 1], gz - v[root + 2]];
+  [v[root], v[root + 1], v[root + 2]] = [gx, gy, gz];
   const reach = f.hold > 0 ? Math.sqrt((f.aim[0] - f.path[root]) ** 2 + (f.aim[1] - f.path[root + 1]) ** 2 + (f.aim[2] - f.path[root + 2]) ** 2) : 0;
+  const lag = LIMB.lag * (1 - 0.6 * f.tense) * (1 - f.hold);
   for (let i = n.hidden + 1; i <= joints; i++) {
     const [a, b, down] = [i * 3, i * 3 - 3, i - n.hidden - 1];
+    // its piece, as it lay: from the joint above it, and how fast it turned on that (`v`)
+    const [qx, qy, qz] = [p[a] - px, p[a + 1] - py, p[a + 2] - pz];
+    [px, py, pz] = [p[a], p[a + 1], p[a + 2]];
     shapeAt(n, f, (down + 0.5) / free, s.clock);
     let g = n.firm * LIMB.loose ** down * (1 + f.tense) * (1 - 0.93 * f.limp);
     let c = 2 * LIMB.ease * Math.sqrt(g) * (1 + 1.2 * f.tense) + 3 * f.limp;
-    let x = p[b] + want[0] * step;
-    let y = p[b + 1] + want[1] * step;
-    let z = p[b + 2] + want[2] * step;
+    let [wx, wy, wz] = [want[0] * step, want[1] * step, want[2] * step];
     if (f.hold > 0) { // drawn to its place on the way to what it holds
       heldAt(f, (down + 1) / free, root, reach);
-      x += (want[0] - x) * f.hold;
-      y += (want[1] - y) * f.hold;
-      z += (want[2] - z) * f.hold;
+      wx += (want[0] - p[b] - wx) * f.hold;
+      wy += (want[1] - p[b + 1] - wy) * f.hold;
+      wz += (want[2] - p[b + 2] - wz) * f.hold;
       g += (LIMB.held - g) * f.hold;
       c += (2 * Math.sqrt(LIMB.held) - c) * f.hold;
     }
-    const speed = Math.sqrt(v[a] * v[a] + v[a + 1] * v[a + 1] + v[a + 2] * v[a + 2]);
-    const air = LIMB.air[0] + LIMB.air[1] * speed;
-    v[a] += h * (g * (x - p[a]) - c * (v[a] - v[b]) - air * v[a]);
-    v[a + 1] += h * (g * (y - p[a + 1]) - c * (v[a + 1] - v[b + 1]) - air * v[a + 1]);
-    v[a + 2] += h * (g * (z - p[a + 2]) - c * (v[a + 2] - v[b + 2]) - air * v[a + 2]);
-    v[a + 1] -= h * (LIMB.sag * (1 - f.hold) + 8 * f.limp);
-    for (let k = 0; k < 3; k++) {
-      moved[a + k] = p[a + k];
-      p[a + k] += h * v[a + k];
-    }
-    // the first pieces keep to the opening they came out of
-    [x, y, z] = [p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]];
+    // it is left behind by what the joint above it does of a sudden, and held back by the air
+    const [ax, ay, az] = [gx + v[a], gy + v[a + 1], gz + v[a + 2]];
+    const air = (LIMB.air[0] + LIMB.air[1] * Math.sqrt(ax * ax + ay * ay + az * az)) * (1 - f.hold);
+    let vx = v[a] - lag * jx + h * (g * (wx - qx) - c * v[a] - air * ax);
+    let vy = v[a + 1] - lag * jy + h * (g * (wy - qy) - c * v[a + 1] - air * ay - LIMB.sag * (1 - f.hold) - 8 * f.limp);
+    let vz = v[a + 2] - lag * jz + h * (g * (wz - qz) - c * v[a + 2] - air * az);
+    let [x, y, z] = [qx + h * vx, qy + h * vy, qz + h * vz];
     let l = Math.sqrt(x * x + y * y + z * z) || 1;
-    if (down < LIMB.narrow.length) {
-      const most = LIMB.narrow[down];
-      const c0 = (x * f.out[0] + y * f.out[1] + z * f.out[2]) / l;
-      if (c0 < Math.cos(most)) {
-        const [ox, oy, oz] = [x / l - f.out[0] * c0, y / l - f.out[1] * c0, z / l - f.out[2] * c0];
-        const m = Math.sqrt(ox * ox + oy * oy + oz * oz) || 1;
-        [x, y, z] = [f.out[0] * Math.cos(most) + (ox / m) * Math.sin(most), f.out[1] * Math.cos(most) + (oy / m) * Math.sin(most), f.out[2] * Math.cos(most) + (oz / m) * Math.sin(most)];
-        l = 1;
-      }
+    if (down < LIMB.narrow.length) [x, y, z, l] = within(x, y, z, l, f.out[0], f.out[1], f.out[2], LIMB.narrow[down]); // the first pieces keep to the opening they came out of
+    p[a] = p[b] + (x / l) * step;
+    p[a + 1] = p[b + 1] + (y / l) * step;
+    p[a + 2] = p[b + 2] + (z / l) * step;
+    const met = clear(s, i, radius[Math.min(joints - 1, i)], f);
+    [x, y, z] = [p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]];
+    l = Math.sqrt(x * x + y * y + z * z) || 1; // (put aside, it may have been drawn out: it keeps its length)
+    if (down >= LIMB.narrow.length) { // it is flesh, and as thick as a wrist: it bends, and never folds
+      const d = b - 3;
+      [x, y, z, l] = within(x, y, z, l, (p[b] - p[d]) / step, (p[b + 1] - p[d + 1]) / step, (p[b + 2] - p[d + 2]) / step, LIMB.bend[0] + LIMB.bend[1] * (down / free));
     }
     p[a] = p[b] + (x / l) * step;
     p[a + 1] = p[b + 1] + (y / l) * step;
     p[a + 2] = p[b + 2] + (z / l) * step;
-    clear(s, i, radius[Math.min(joints - 1, i)], f);
-    // (put aside, it may have been drawn out: it keeps its length)
-    [x, y, z] = [p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]];
-    l = step / (Math.sqrt(x * x + y * y + z * z) || 1);
-    p[a] = p[b] + x * l;
-    p[a + 1] = p[b + 1] + y * l;
-    p[a + 2] = p[b + 2] + z * l;
-    for (let k = 0; k < 3; k++) {
-      const set = p[a + k] - moved[a + k] - h * v[a + k]; // (what keeping its length has moved it: the joint above gets that back, or the chain is whipped by its own knots)
-      v[a + k] = (p[a + k] - moved[a + k]) / h;
-      if (down > 0) v[b + k] -= (LIMB.given * set) / h;
-    }
+    // what it did turn; and whatever has kept it from its way may take speed from it, and never gives it any
+    const most = Math.sqrt(vx * vx + vy * vy + vz * vz) * (met ? LIMB.rub : 1);
+    [vx, vy, vz] = [(p[a] - p[b] - qx) / h, (p[a + 1] - p[b + 1] - qy) / h, (p[a + 2] - p[b + 2] - qz) / h];
+    const fast = Math.sqrt(vx * vx + vy * vy + vz * vz);
+    const k = fast > most ? most / fast : 1;
+    [jx, jy, jz] = [jx + vx * k - v[a], jy + vy * k - v[a + 1], jz + vz * k - v[a + 2]];
+    [v[a], v[a + 1], v[a + 2]] = [vx * k, vy * k, vz * k];
+    [gx, gy, gz] = [gx + v[a], gy + v[a + 1], gz + v[a + 2]];
   }
 }
-
-const moved = new Float32Array(96);
 
 /** One frame of `dt` seconds. `piece`: the length of one, drawn neither in nor out; `radius`: how thick it is about each joint. */
 export function stepLimb(s: LimbState, n: LimbNature, f: LimbFrame, piece: number, radius: readonly number[], dt: number): void {
@@ -291,15 +289,25 @@ export function stepLimb(s: LimbState, n: LimbNature, f: LimbFrame, piece: numbe
     s.v.fill(0);
     for (let i = 0; i <= radius.length; i++) for (let k = 0; k < 3; k++) s.p[i * 3 + k] = i <= n.hidden ? f.path[i * 3 + k] : s.p[i * 3 - 3 + k] + (f.out[k] * 0.6 + f.hang[k] * 0.4) * step;
     s.live = true;
-    for (let i = 0; i < LIMB.settle * 60; i++) substep(s, n, f, step, radius, 1 / 60, 1, moved);
+    for (let i = 0; i < LIMB.settle * 60; i++) substep(s, n, f, step, radius, 1 / 60, 1);
     return;
   }
-  if (dt <= 0) return;
+  if (dt <= 0) { // a blow's stop holds it as it is; but he settles by a few centimetres even then, and it goes with him
+    const [x, y, z] = [f.path[root] - s.before[root], f.path[root + 1] - s.before[root + 1], f.path[root + 2] - s.before[root + 2]];
+    for (let i = 0; i < s.p.length; i += 3) {
+      s.p[i] += x;
+      s.p[i + 1] += y;
+      s.p[i + 2] += z;
+    }
+    for (let i = 0; i < root + 3; i++) s.p[i] = s.before[i] = f.path[i];
+    s.bodies.set(f.bodies);
+    return;
+  }
   const steps = Math.max(1, Math.ceil(dt * LIMB.hz - 1e-6));
   for (let k = 1; k <= steps; k++) {
     s.clock += (dt / steps) * f.quick;
     for (let i = 0; i < s.bodies.length; i++) s.bodies[i] += (f.bodies[i] - s.bodies[i]) / (steps - k + 1);
-    substep(s, n, f, step, radius, dt / steps, k / steps, moved);
+    substep(s, n, f, step, radius, dt / steps, k / steps);
   }
   s.before.set(f.path);
 }

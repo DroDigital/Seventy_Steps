@@ -12,7 +12,7 @@ import { clamp, distXZ, wrapAngle, yawOf, type XZ } from '../src/core/geom';
 import { emptyInput, type Button, type InputFrame } from '../src/core/input';
 import { createRng } from '../src/core/rng';
 import { CARE } from '../src/data/care';
-import { careAwake } from '../src/systems/care';
+import { careAction, careAwake } from '../src/systems/care';
 import { careStuck, clearWay, narrow, nobodySees } from '../src/systems/careWalk';
 import type { Game } from '../src/systems/components';
 import { stepGame } from '../src/systems/game';
@@ -183,7 +183,11 @@ export function walker(g: Game, way: readonly XZ[], manner: Manner = 'learns', {
       frame++;
       const near = fights ? foes() : [];
       if (manner === 'stares' && g.care && (g.care.trouble > 0 || g.care.minute !== null)) return emptyInput(); // (and stands, and watches)
-      if (near.length) return fights!(g, near, frame);
+      if (near.length) {
+        const f = fights!(g, near, frame);
+        if (careAction(g)) [f.pressed.interact, f.held.interact] = [false, false]; // (they press whatever a fight offers them, and nobody is told to wait by that)
+        return f;
+      }
       const give = hand();
       if (give) return give;
       held = false;

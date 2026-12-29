@@ -5,7 +5,7 @@
  * 2026-10-25 ("the large box clutters the view heavily"): the key is a small tab in the lower left, shut until it is asked for (L, the pad's
  * X or a click) and remembered; open, it is two short columns of figure and name, the longer word of what to do with one on a card beside it
  * while the pointer is over it. 2026-12-24 (every menu redrawn): nothing here has a box; what is read stands in a dark that thins to nothing,
- * its keys are the menus' key-caps, and a sign chosen shows a view of its own ground (`buildCard`).
+ * its keys are the menus' key-caps, and a sign chosen shows a view of its own ground (`buildCard`). What is to be said of the markers is said over the keys (`buildWord`).
  */
 
 import { keyName } from '../core/bindings';
@@ -176,6 +176,21 @@ export function buildHints(panel: HTMLElement, pad: boolean, mapKey: string, rea
     for (const k of keys) cap(item, k, pad);
     box(item, '', words, 'span');
   }
+}
+
+/** What the map has to say of its markers, for a moment, over the row of keys (2026-12-28: as notices the words lay unseen behind the map and came up once it was shut, "press again" among them). */
+export function buildWord(panel: HTMLElement): (words: string, ms: number) => void {
+  const line = box(panel, 'chart-word'); // (over all of the foot, however many rows its keys take and whether the key is open: never on the tab)
+  line.setAttribute('role', 'status');
+  const text = document.createElement('span');
+  line.append(text);
+  let fading: ReturnType<typeof setTimeout> | undefined;
+  return (words, ms) => {
+    text.textContent = words;
+    line.classList.add('on');
+    clearTimeout(fading);
+    fading = setTimeout(() => line.classList.remove('on'), ms);
+  };
 }
 
 /** A compass at (x, y): north is up on this map, and the needle says so. */

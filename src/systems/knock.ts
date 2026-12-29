@@ -7,7 +7,6 @@
 
 import type { Button, InputFrame } from '../core/input';
 import { distXZ, wrapAngle, yawOf, type XZ } from '../core/geom';
-import { shutIn } from '../data/shutIns';
 import { PLAYER, SHUT_IN } from '../data/tuning';
 import { resolveCapsule } from '../world/colliders';
 import { shutInSpot, type ShutInSpot } from '../world/shutInAt';
@@ -32,20 +31,23 @@ const wood = (s: ShutInSpot, y: number): { x: number; y: number; z: number } => 
 
 /** Sets the investigator going up to `id`'s door. */
 export function knockAt(g: Game, id: string): void {
-  if (!shutIn(id) || g.player.knock) return;
+  if (!shutInSpot(id) || g.player.knock) return;
   g.player.knock = { npc: id, frame: 0, free: false, rapped: false };
   g.player.listening = g.player.kneeling = null;
 }
 
-/** A blow calls it off, on the way up or at the door, whether or not it staggers. Call once per game. */
+/** A blow calls it off, on the way up or at the door, whether or not it staggers; and so does a journey begun from the map meanwhile. Call once per game. */
 export function registerKnocks(g: Game): void {
-  g.events.on('Hit', ({ target, damage, lingering }) => {
-    const p = g.player;
-    if (target !== p.id || damage <= 0 || lingering || !p.knock) return;
-    p.knock = null;
-    const a = g.ecs.c.actor.get(p.id)!;
+  const callOff = (): void => {
+    if (!g.player.knock) return;
+    g.player.knock = null;
+    const a = g.ecs.c.actor.get(g.player.id)!;
     if (a.move === 'knock') Object.assign(a, { move: null, frame: 0 }); // (a stagger or a death has taken its place already)
+  };
+  g.events.on('Hit', ({ target, damage, lingering }) => {
+    if (target === g.player.id && damage > 0 && !lingering) callOff();
   });
+  g.events.on('Travelled', callOff);
 }
 
 /** What may be pressed on the way without a change of mind: E again asks for the same, and to choose a salt is no move (playerControl.ts). */
@@ -88,11 +90,11 @@ export function knockSystem(g: Game, input: InputFrame): void {
   if (!k) return;
   const c = g.ecs.c;
   const [a, m, tr] = [c.actor.get(p.id)!, c.mover.get(p.id)!, c.transform.get(p.id)!];
-  const spot = shutInSpot(k.npc);
+  const spot = shutInSpot(k.npc)!;
   const rapping = a.move === 'knock';
-  const off = spot ? distXZ(spot.step, tr.pos) : 0;
-  const toward = !spot || off < HALT ? (spot ? doorward(spot) : 0) : yawOf(spot.step.x - tr.pos.x, spot.step.z - tr.pos.z);
-  if (!spot || g.cutscene || p.falling || p.mount.active || (a.move !== null && !rapping) || (k.rapped && !rapping) || (!rapping && thinksBetter(g, input, toward))) {
+  const off = distXZ(spot.step, tr.pos);
+  const toward = off < HALT ? doorward(spot) : yawOf(spot.step.x - tr.pos.x, spot.step.z - tr.pos.z);
+  if (g.cutscene || p.falling || p.mount.active || (a.move !== null && !rapping) || (k.rapped && !rapping) || (!rapping && thinksBetter(g, input, toward))) {
     p.knock = null;
     return;
   }

@@ -13,7 +13,7 @@ import { ASK_AFRAID, ASK_SKY } from './common';
 import type { Asks, Question } from './types';
 
 const [ID, QUEST, HAUNTER, LIE] = ['merluzzo', 'last_candle', 'haunter_of_the_dark', 'candle_kept'];
-const { back: THANKS, done: AFTERWARDS } = NEAR_THROUGH[ID]!;
+const { back: THANKS, done: AFTERWARDS, still: STILL } = NEAR_THROUGH[ID] ?? { back: [], done: [] }; // (the demo has no such door)
 
 /** Whether one has it: asked by somebody who would have smelt it. */
 const theCandle = (id: string, thanks: readonly string[]): Question => ({
@@ -35,7 +35,7 @@ export const MERLUZZO: Asks = {
     // (data/bossMovesFirst.ts: haunter_snuff puts out the lit lamp nearest it, and haunter_plunge follows at once: "Roll the moment the light dies". systems/reality.ts
     // `lightBound`: out of a lit lamp's reach it takes a tenth. "A rising wind blew out most of the candles", and then "the smoke-grimed louver-boarding of that tower's east window" fell into the yard)
     {
-      ...ask('afraid', ASK_AFRAID, "[low voice] Of a lamp. In the storm a wind took our candles, and in the same breath the boards of its window came down on us. [firmly] So if a lamp dies up there, don't look up. Get out from under. Then light that one again, and fight it THERE. In the dark it hardly feels you."),
+      ...ask('afraid', ASK_AFRAID, "[low voice] Of a lamp. In the storm a wind took our candles, and in the same breath the boards of its window came down on us. [firmly] So if a lamp dies up there, don't look up. Get out from under. Then light that one again, and fight it THERE. In the dark it hardly feels a blow."),
       first: true, alive: HAUNTER, when: [at(QUEST, 3)],
     },
     { ...ask('sky', ASK_SKY, '[ashamed] Yes. I took my hat off to it. [pause] I do that for one thing only, and I had it in my hand before I knew. [quietly] I have told nobody but you.'), claimed: true },
@@ -45,7 +45,7 @@ export const MERLUZZO: Asks = {
 
   questions: [
     { ...theCandle('candle', THANKS), alive: HAUNTER },
-    { ...theCandle('candle_late', THANKS.slice(0, 1)), slain: HAUNTER }, // (what it does up in the steeple is past, and he only looks at the light)
+    { ...theCandle('candle_late', THANKS.slice(0, STILL)), slain: HAUNTER }, // (what it does up in the steeple is past, and he only looks at the light)
   ],
 
   remarks: [

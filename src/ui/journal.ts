@@ -16,7 +16,7 @@ import { speakerDef, SPEAKERS } from '../data/speakers';
 import type { Game } from '../systems/components';
 import { COURT_SIGN } from '../systems/endings';
 import { parts } from '../systems/journey';
-import { currentLead, mainLead, underway } from '../systems/lead';
+import { currentLead, mainLead, noteOf, underway } from '../systems/lead';
 import { canTrack, closingLine, endedInLoss, isDone, isRoad, stageOf, track, UNSTARTED } from '../systems/quests';
 import { followedRoad, leaveRoad } from '../systems/roads';
 import { waysOut } from '../systems/roadWords';
@@ -99,8 +99,8 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
   if (underway(g)) resources(p, [{ label: t('journal.tab.quests'), value: underway(g), hot: true, mark: 'quill' }]);
   const { split, list } = columns(p);
   list.classList.add('emblems');
-  let first: InspectSpec | undefined;
-  const put = (row: HTMLElement, spec: InspectSpec): void => (tagInspect(row, spec), void (first ??= spec));
+  let first: InspectSpec | undefined; // the leaf the page opens on: what is followed, else the topmost
+  const put = (row: HTMLElement, spec: InspectSpec, held = false): void => (tagInspect(row, spec), void (first = held ? spec : first ?? spec));
 
   const line = (id: string): void => {
     const q = QUESTS[id];
@@ -121,9 +121,9 @@ function questsTab(p: HTMLElement, g: Game, again: () => void, openWays: () => v
       kicker: q.main ? chapter : from ? t('journal.favour', { name: story(from) }) : t('journal.side'),
       title: story(q.title),
       art: goalArt(g, goal, boss),
-      note: q.main && lead?.title === q.title ? lead.text : story(stage.note),
+      note: q.main && lead?.title === q.title ? lead.text : story(noteOf(g, stage)),
       body: (host) => steps(host, g, id),
-    });
+    }, followed === id);
   };
   const [main, side] = [open.filter((id) => QUESTS[id].main), open.filter((id) => !QUESTS[id].main)];
   if (main.length || lead) heading(list, t('journal.story'));

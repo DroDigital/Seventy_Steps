@@ -85,7 +85,7 @@ const TALE: QuestDef = {
   reward: { echoes: 650, insight: 1 },
 };
 
-const LAST_CHAIR = { poi: 'hub_theatre', spot: [20.5, 3.8], face: Math.PI } as const;
+const LAST_CHAIR = { poi: 'hub_theatre', spot: [20.5, 3.8], face: Math.PI, lamp: [0.5, -0.56, 0.12, 1.6] } as const;
 
 export const ALICE: PlacePerson = {
   id: ID,

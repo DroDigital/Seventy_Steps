@@ -6,7 +6,7 @@
 import type { Cond, Ids } from '../data/asks/types';
 import { errandName } from '../data/errands';
 import type { When } from '../data/npcs';
-import { gaveKey, lostKey } from '../data/outsideKeys';
+import { deedKey, gaveKey, lostKey, turnedKey } from '../data/outsideKeys';
 import { QUESTS } from '../data/quests';
 import { isGone } from './careKept';
 import type { Game } from './components';
@@ -42,6 +42,7 @@ export function stands(g: Game, c: Cond, who?: string): boolean {
   if (!(c.when ?? []).every((w) => holds(g, w))) return false;
   if (!list(c.slain).every(down) || list(c.alive).some(down)) return false;
   if (!list(c.told).every(told) || list(c.untold).some(told)) return false;
+  if (list(c.undone).some((id) => told(deedKey(id)) && !told(turnedKey(id)))) return false;
   if (!list(c.met).every(met) || list(c.unmet).some(met)) return false;
   if (c.again && (who === undefined || firstMeeting(g, who))) return false;
   if (c.just !== undefined && (who === undefined || c.just !== sameMeeting(g, who))) return false;

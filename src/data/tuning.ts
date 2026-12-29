@@ -180,6 +180,7 @@ export const SANITY = {
   firstSight: { lesser: 0, greater: 6, named: 9, great_old_one: 13, outer_god: 15, ally: 0 }, // sanity lost on first sight, by tier (round 58: was 0, 4, 6, 10, 12)...
   muffled: 0.35, // share of a roar's toll that carries through a wall (round 12: whole, from 12 m)
   together: 240, // ...but of those first seen within this many frames of each other, only the greatest (round 12)
+  cries: 45, // seconds a cry or a gaze is held to have to do with a mind that is broken now (the word after a death: deathNotes.ts)
   volley: 75, // frames in which landed blows take the mind once: the greatest of them (a barrage's bolts, a swarm's bites; round 12)
   dealt: [1, 0.95, 0.9, 0.85], // damage multipliers by band: a failing mind hits weaker at every band below Lucid, and Unmoored can barely lift its arm (2026-11-28: Uneasy and Fractured hit harder, 1.1 and 1.2)
   taken: [1, 1.1, 1.25, 1.35], // ...and is hit harder (round 23: Unmoored took 1.5, and now suffers more besides, so a little less of it here)
@@ -203,8 +204,8 @@ export const SANITY = {
 
 /** The investigator's sanity tonic, refilled at the Elder Sign. */
 export const LAUDANUM = {
-  doses: 3,
-  sanity: 35, // a third of the full sanity meter restored per dose (round 58: half, so that three swallows were a whole mind again)
+  doses: 2, // at the start; each Draught (UPGRADES) adds one, so four at the most (2026-12-29, asked: "laudaum should be from 2-4 max"; it was three, and five at the most)
+  sanity: 35, // a third of the full sanity meter restored per dose (round 58: a half)
   steady: 10, // seconds after a swallow in which auras, blows, roars, gazes and the void take no sanity (round 58: 20)
   // (2026-11-29, asked: "remove the laudanum intake debuff period and just make it replenish a fixed amount": round 58's dulling, a dose taken within a minute of
   // others restoring 40% less for each, to 30%, is gone; every swallow restores `sanity`.)

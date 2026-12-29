@@ -42,6 +42,7 @@ import type { MapLabel } from './mapLabels';
 import { falseStar, slip, SLIDE } from './mapWrong';
 import { screenX, screenY, type MapView } from './mapView';
 import { BRASS } from './menuCss';
+import { distanceWords } from './questBrief';
 import { GRADE_COLOUR, threatWords } from './threatWords';
 
 export interface Mark {
@@ -217,7 +218,7 @@ export function gatherMarks(g: Game, view: MapView, realm: readonly RegionDef[],
   const here = full ? new Set(markersHere(g)) : null;
   for (const pin of full ? markersIn(g, realm) : []) { // the investigator's own markers in the realm on show (the minimap draws them as beacons, upright: leadMark.ts)
     const r = unit * 0.95;
-    const away = here!.has(pin) ? `${Math.round(markerDistance(g, pin))} m away` : ''; // no distance across realms
+    const away = here!.has(pin) ? t('mark.away', { far: distanceWords(markerDistance(g, pin)) }) : ''; // no distance across realms
     add(over, { kind: 'marker', x: screenX(view, pin.x), y: screenY(view, pin.z) - PIN_TIP * r, state: {}, title: t('mark.marker'), name: away, note: t('mark.markerNote'), at: pin }, 0.95, null, 'places'); // its point on the place
   }
 

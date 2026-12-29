@@ -21,7 +21,7 @@ import { getEntity } from '../data/registry';
 import { getRegion } from '../data/regions';
 import { speakerDef } from '../data/speakers';
 import { poiDef } from '../data/pois';
-import { QUESTS, type Goal, type LaySpot } from '../data/quests';
+import { QUESTS, type Goal, type LaySpot, type QuestStage } from '../data/quests';
 import { THE_WORDS } from '../data/roads';
 import { shutIn } from '../data/shutIns';
 import { courtPoint } from '../world/arenaWay';
@@ -218,17 +218,20 @@ function doctorFirst(g: Game, region: string): string {
   return ` ${t(down ? 'ways.toldNot' : 'lead.doctor', { name: t('ways.willett'), place: placeOf(who, g) })}`;
 }
 
+/** What the journal says of a quest's open stage, as things stand with whoever asked for it. */
+export const noteOf = (g: Game, s: QuestStage): string => s.instead?.find((x) => stands(g, x))?.note ?? s.note;
+
 /** The lead a quest's open stage gives: what to do, and where. */
 function stageLead(g: Game, id: string, stage: number): Lead {
   const q = QUESTS[id];
   const goal = q.stages[stage].goal;
-  if (goal.kind === 'seals') return { ...sealLead(g, goal.count, q.stages[stage].note), title: q.title, quest: id };
-  if (!__DEMO__ && goal.kind === 'ending') return { ...endLead(g, endNow(g)), text: story(q.stages[stage].note), title: q.title, quest: id };
+  if (goal.kind === 'seals') return { ...sealLead(g, goal.count, noteOf(g, q.stages[stage])), title: q.title, quest: id };
+  if (!__DEMO__ && goal.kind === 'ending') return { ...endLead(g, endNow(g)), text: story(noteOf(g, q.stages[stage])), title: q.title, quest: id };
   const rite = goal.kind === 'step' && DISCOVERIES[goal.boss]?.steps[goal.i]?.kind === 'rite';
   const run = rite && wayRuns(g).find((r) => r.plan.boss === goal.boss);
   const light = run && run.lights.find((l) => !l.lit && l.rank === run.progress);
   const at = light ? { x: light.x, z: light.z } : questPlace(g, id);
-  const text = story((goal.kind === 'care' && careLine(g, goal.who)) || q.stages[stage].note) + (rite ? ` ${t('lead.rite')}` : '');
+  const text = story((goal.kind === 'care' && careLine(g, goal.who)) || noteOf(g, q.stages[stage])) + (rite ? ` ${t('lead.rite')}` : '');
   return { text, at: at && wayTo(g, me(g), at), title: q.title, goal, quest: id };
 }
 

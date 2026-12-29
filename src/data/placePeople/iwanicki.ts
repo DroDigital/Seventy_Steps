@@ -57,7 +57,7 @@ const [TELL_ME, IN_THE_WALL] = [
   "[quietly] Now nobody has to carry it. Sit down, if you are tired. They will not come out, I think.",
 ];
 
-const AT_HIS_WALL = { poi: 'arkham_roofless_nave', spot: [22.5, -2], face: Math.PI / 2 } as const;
+const AT_HIS_WALL = { poi: 'arkham_roofless_nave', spot: [22.5, -2], face: Math.PI / 2, lamp: [0.68, -0.8, 0.69, 1.35] } as const;
 
 export const IWANICKI: PlacePerson = {
   id: ID,
@@ -65,7 +65,7 @@ export const IWANICKI: PlacePerson = {
   title: "Of St. Stanislaus' Church",
   region: 'arkham',
   at: [
-    { poi: 'arkham_roofless_nave', spot: [11.63, -3.1], face: 0, told: WALL }, // by the church door, on the bricks that are left, beside the four that are new
+    { poi: 'arkham_roofless_nave', spot: [11.63, -3.1], face: 0, lamp: [-0.31, 0.74, 0.12, 1.6], told: WALL }, // by the church door, on the bricks that are left, beside the four that are new
     { ...AT_HIS_WALL, told: BULLETS },
     { ...AT_HIS_WALL, told: HANDED }, // he has the cross, and has not been told what for
     AT_HIS_WALL,

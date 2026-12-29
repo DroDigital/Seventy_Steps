@@ -264,6 +264,7 @@ export function createDialogue(g: Game, hands: TalkHands = {}): Dialogue {
       ended = () => undefined;
       current = manner() === 'said' ? wordsShown(telling[i]!) : '';
       if (stranger && saysName(telling[i]!, name)) stranger = '';
+      if (telling[i]) g.events.emit('LineUp', { npc, text: telling[i]! });
     };
     const say = (): void => {
       const text = wordsShown(telling[i]!);

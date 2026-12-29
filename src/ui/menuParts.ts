@@ -10,7 +10,7 @@ import { ACCENT } from './menuCss';
 import { reducedMotion } from './menuFx';
 import { menuSound } from './menuSounds';
 import { moreAt } from './scrollCue';
-import { typeset } from './typeset';
+import { sentencesOf, typeset } from './typeset';
 import type { Page } from './menuKit';
 
 export { ACCENT, BAD, BRASS, BRIGHT, CSS, DIM, GOOD, INK, LILAC } from './menuCss';
@@ -28,6 +28,17 @@ export function box<K extends keyof HTMLElementTagNameMap = 'div'>(parent: HTMLE
   const e = el(parent, tag, text);
   e.className = className;
   return e;
+}
+
+/** Keeps each sentence of the text already in `e` whole on a row, where the rows are wide enough for it (typeset.ts `sentencesOf`). */
+export function bySentence(e: HTMLElement): void {
+  const rows = sentencesOf(e.textContent ?? '').map((words) => {
+    const span = document.createElement('span');
+    span.style.display = 'inline-block';
+    span.textContent = words;
+    return span;
+  });
+  e.replaceChildren(...rows.flatMap((span, i) => (i ? [' ', span] : [span])));
 }
 
 /** A panel with no skin behind it (a screen that must stand on its own): the dark under its words, feathered away on every side (round 38: no edge and no box). */

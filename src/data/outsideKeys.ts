@@ -34,6 +34,8 @@ export const NIGHT_KEPT = 'court.night';
 
 /** An inquiry has been put to somebody. */
 export const askedKey = (who: string, inquiry: string): string => `asked:${who}.${inquiry}`;
+/** Of a row that says its lines one at a time (`inTurn`: data/asks/types.ts): this one of them has been said. */
+export const lineKey = (who: string, row: string, n: number): string => `line:${who}.${row}.${n}`;
 /** A question of theirs was answered, so. */
 export const replyKey = (who: string, question: string, reply: string): string => `reply:${who}.${question}.${reply}`;
 /** A deed of the Tall Man's path is done, or was turned afterwards (data/deeds.ts). */

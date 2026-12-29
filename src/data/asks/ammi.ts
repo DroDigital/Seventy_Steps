@@ -20,7 +20,7 @@ export const AMMI: Asks = {
     { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: [`[gently] I know it. [pause] ${SLEEVE}`, ...TOLD_OVER] },
     // (systems/signatures/colour.ts, data/bossTuning.ts COLOUR: while it is hurt it mends, and takes the colour out of the world for it; once the world is grey it can mend
     // no more. "Suckin' the life out of everything", and all of it greyish and brittle afterwards)
-    { ...ask('afraid', ASK_AFRAID, "[slowly] I never saw it flinch. You hurt it and it mends, and it takes the colour out of everything about you to do it with. [firmly] Don't you lose heart. When it's all gone grey, there's no more for it to have. It won't mend after that."), first: true, alive: 'colour_out_of_space', when: [at(QUEST, 3)] },
+    { ...ask('afraid', ASK_AFRAID, "[slowly] I never saw it flinch. It FEEDS. It had the grass, and the cows, and what was left of them was grey. [pause] You hurt it, and it'll feed to mend itself, and you'll see the colour go out of things. [firmly] Don't you lose heart. Once it's all grey, there's no more for it to have."), first: true, alive: 'colour_out_of_space', when: [at(QUEST, 3)] },
     // ("Why has he never been able to move away?")
     ask('moving', 'Why did you never move away?', "[mildly] I've a trunk packed. It's been packed since eighty-three. [pause] There was always just the one more thing to see to."),
   ],

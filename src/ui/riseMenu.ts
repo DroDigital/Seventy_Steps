@@ -15,7 +15,7 @@ import { deathLine } from '../systems/deathNotes';
 import { gatePlan } from '../world/gatePlan';
 import { worldLayout } from '../world/placements';
 import { createScreen, type Page } from './menuKit';
-import { box, button, title } from './menuParts';
+import { box, button, bySentence, title } from './menuParts';
 import { plateOf } from './plates';
 import { SIGNS } from './signs';
 
@@ -34,7 +34,7 @@ export function createRiseMenu(g: Game): RiseMenu {
     const page: Page = {
       build(panel) {
         title(panel, t('rise.title'), { centre: true, small: true, plain: true });
-        box(panel, 'prose mid call', deathLine(g)); // what the last blow teaches, which the veil does not say where a screen asks (round 5)
+        bySentence(box(panel, 'prose mid call', deathLine(g))); // what the last blow teaches, which the veil does not say where a screen asks (round 5)
         const two = box(panel, 'rises');
         two.dataset.grid = '';
         const way = (name: string, note: string, where: 'candle' | 'sign', light: (host: HTMLElement) => void): void => {

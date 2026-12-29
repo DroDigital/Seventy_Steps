@@ -6,7 +6,7 @@
  * in without the old curve showing in it, and are given more joints than his, since a limb seen from two metres shows each knee it has.
  * What comes out is a creature's model like any other (modelFormat.ts), with nothing in it but limbs, which the creatures' own batch draws
  * (models/modelBatch.ts); render/playerGrowth.ts lays it. The cutting is done once, by tools/creatures/outsideness.mjs, which writes
- * public/creatures/models/outsideness.s7m by `writeLimbs`; the game only reads that file (`limbsOf`). Pure: no Three.js.
+ * public/creatures/models/worn/outsideness.s7m by `writeLimbs`; the game only reads that file (`limbsOf`). Pure: no Three.js.
  */
 
 import { MODEL_VERSION, parseModel, type CreatureModel, type ModelBone, type ModelClip, type ModelLod } from './models/modelFormat';

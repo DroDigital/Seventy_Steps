@@ -10,6 +10,7 @@ import { COURT_SIGN, UMR, courtOpen, ended } from '../systems/endings';
 import type { Fight, Game } from '../systems/components';
 import { courtPlaces, KEY_TRIAL, keyTurn } from '../data/finale';
 import { keyTriedAt } from '../systems/finale';
+import { heraldOpen } from '../systems/outsideness';
 import type { SetLook } from '../world/props';
 import { worldLayout } from '../world/placements';
 import { tallMan, type TallMan } from './finaleMan';
@@ -90,7 +91,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       clock.visible = show;
       grown += ((show ? 1 : 0) - grown) * Math.min(1, dt * 0.55);
       man.root.visible = show;
-      man.writhe(time, grown);
+      man.writhe(time, heraldOpen(g) ? 0 : grown); // (his coat is whole when the one who kneels to him has it open: render/playerGrowth.ts)
       const at = sign && show ? courtPlaces(sign) : null;
       if (at) {
         hover.set(at.key.x, at.key.y + Math.sin(time * 1.5) * 0.05, at.key.z);
@@ -121,7 +122,7 @@ export function createFinaleLook(scene: THREE.Scene): FinaleLook {
       key.scale.setScalar(Math.max(0.001, 1 - fall));
       let guide: [Entity, Fight] | undefined;
       for (const pair of g.ecs.c.fight) if (pair[1].id === UMR) guide = pair;
-      const open = guide?.[1].sig.gate === 1;
+      const open = guide?.[1].sig.up === 1;
       const passing = !__DEMO__ && finaleScene() === 'ending:silver_key';
       arch.visible = !!guide && (open || passing) && (!ended(g) || g.cutscene);
       if (arch.visible && guide && open) {

@@ -24,7 +24,7 @@ export const GUIDE = { left: 0.25, heeds: 16 } as const;
 export const KEY_TRIAL = { degrees: 40, stop: 0.42, held: 0.66, over: 1.4 } as const; // (seconds from the trying)
 
 /** The camera, for as long as the key is tried (and a moment after) or a hand is held out to it: so many radians to one side of it, so that it does not hang hidden behind the investigator's own back. A hand on the camera has it at once. */
-export const KEY_VIEW = { turn: 0.72, after: 1.1 } as const;
+export const KEY_VIEW = { turn: 0.88, after: 1.1 } as const;
 
 /** How far round the tried key is, in degrees, `age` seconds after. */
 export function keyTurn(age: number): number {

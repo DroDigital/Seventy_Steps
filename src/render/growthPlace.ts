@@ -31,7 +31,7 @@ const SHADOWED = only(0, 2, 3);
 /** The herald's ending: whoever kneels has the coat open and six limbs. */
 const WHOLE: Shown = { on: first(LIMBS), ahead: first(LIMBS), bent: true, open: true };
 /** The endings in which he is a man to look at. */
-const PLAIN: ReadonlySet<string> = new Set(['seal', 'silver_key']);
+const PLAIN: ReadonlySet<string> = new Set(__DEMO__ ? [] : ['seal', 'silver_key']); // (the demo has no ending, and holds no name of one)
 
 /** How many limbs are on him. */
 export const onHim = (stage: Stage, weight: number): number => (stage === 4 ? STAGE_ROWS[4].limbs + MORE_LIMBS.filter((w) => weight >= w).length : STAGE_ROWS[stage].limbs);

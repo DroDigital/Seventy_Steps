@@ -25,9 +25,9 @@ const believed = (told: string): Topic => ({
 export const MANTON: Asks = {
   inquiries: [
     { id: 'pale_back', say: TAKE_BACK_NOTHING, turn: 'nothing_seen', told: replyKey(ID, 'pale', 'nothing'), keeps: CONFIDED, stood: true, then: ['[mildly] I had wondered how one meets a cloud. [pause] One moment.', ...TORN] },
-    // (data/bossMovesFirst.ts: unnamable_rush, the length of the room, once it has lost half its strength: "Step aside when the air moves". It is never seen.
-    // "A noxious rush of noisome, frigid air", and then "a titanic buffet from an unseen entity of titanic size")
-    { ...ask('afraid', ASK_AFRAID, "[precisely] I can't say what it fears. I can say what it WEIGHS. [pause] Once it's been hurt, it comes the whole length of a room at you, and you won't see it. You'll feel the air move, and it's cold. Then go sideways, and at once."), first: true, alive: 'the_unnamable', when: [at(QUEST, 3)] },
+    // (data/bossMovesFirst.ts: unnamable_rush, the length of the room, once it has lost half its strength: "Step aside when the air moves" (tried: walking is too slow, a roll is not). It is never seen.
+    // "A noxious rush of noisome, frigid air", and then "the devilish threshing of some unseen entity of titanic size")
+    { ...ask('afraid', ASK_AFRAID, "[precisely] I can't say what it fears. It weighs about what a bull does, I was right as far as that. [pause] Once it's been hurt, it comes the whole length of a room at you, and you won't see it. You'll feel the air move, and it's cold. Then throw yourself to one side, and at once."), first: true, alive: 'the_unnamable', when: [at(QUEST, 3)] },
     ask('believes', 'What do you believe in now?', "[dryly] In the night nurse. She comes at ten, and again at four. [pause] The rest I've marked 'Incomplete.'"),
   ],
 
