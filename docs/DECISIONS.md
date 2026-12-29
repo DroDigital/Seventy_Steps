@@ -8422,6 +8422,56 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
 
+## 2026-12-29, no slab of stone thrown across the sky (asked, with two recordings: "fix this glitch")
+
+- **What it was**: long flat shreds of a stone's own texture, shot sideways from the tops of the standing stones 7 to 10 metres away and thrown another way each frame. The place is the altar on Sentinel Hill
+  (`dunwich_sentinel_altar`), at a sanity of about 30. Found again in the running game there, from just outside the ring, in every frame taken; from
+  within it, with every stone nearer than the 7 metres where the warp begins, there was nothing to see, before or after.
+- **Why**: within 10 m a face is drawn as patches (docs/SURFACE_MAPS.md), which must go where a failing mind's warp takes the flat face's corners. The shader worked out how much of each point belongs to each corner from where the point
+  stands, dividing by the face's area. The baked stones have triangles 0.006 mm wide and up to a metre long; in 32 bits those shares came out at up to 60,000 where none may pass 1, and a warp of a centimetre became hundreds of metres.
+  Only a failing mind (`uDisplace`) and what sways ask for the shares, so it was not seen with a calm mind.
+- **Chosen**: the cutter knows those shares exactly, so it writes them down (`displaceTess.ts` `packPlace`, one texel a patch) and the shader no longer divides at all. No point can go further than its face's corners, however thin the face. **Not chosen**: a
+  better-conditioned solve, or shares held between 0 and 1, which would still guess, and leaving the slivers out, which would open hairlines where they stood.
+- **Its other places**: the same sum carried whatever sways, at any sanity: a test face of such slivers threw 334,000 pixels in a gale. 211 slivers thinner than 0.05 mm lie in 18 of the 342 baked models: 132 in `gate_demon_ring`, others in `nt_menhir_a` and
+  `_c`, `rock_tall`, `wf_barn`, the lilies. All go through the one function. A sliver's own facing is rounding noise too, and one turned over by it was given up as seen from behind, a pixel of sky showing along it: it takes its corners' normals now (`displaceMesh.ts` `SLIVER`).
+- **Measured** (`tests/renderNear.ts` `slivers`, twelve of them in a face as far from the world's middle as the altar): pixels drawn outside the flat face, 73,421 before in a failing mind's warp and 333,782 in a gale, none after; pixels of sky seen through it, 1,707 and 735 before, none after. The other cases of that
+  fixture measure as they did.
+- **What fell short**: the pictures here are drawn in software. The sum that failed is gone, whatever the card, but the author's own Mac has not been seen with it.
+
+## 2026-12-29, the Silver Vials of the horrors' halls (the author: "The silver vials in boss rooms should only spawn after a boss is killed, and also those can easily be missed(overseen, so Make the silver vials more visible and also give them a fancy new model and floating animation.")
+
+- **What was wrong.** Ten of the eleven vials that lie in the world lie in a horror's hall. Each stood there from the start, by a wall and off the way in, a hand high on a dark stand, with the faint gold glint that every find has: photographed from the way in
+  of the Cold Room it was a dozen dark pixels at the edge of the lantern's light. Nothing said that it had come, for it had always been there.
+- **When it comes.** It is not in the world while the horror lives (`systems/keptVials.ts`; `after` in `world/placements.ts`). When the horror has fallen, and the scene made of its fall is over, and not quite a second more, so that the body is seen to go down: then
+  it rises. It cannot be taken for 2.3 seconds, or whoever stood on the spot would have it before they saw it. It is read from the world's own state (who is slain, what is taken), not from the moment of the kill: a game saved between the two, or an old save
+  whose horror is slain and whose vial was missed, finds it hanging there. One taken in an older version stays taken.
+- **Where.** In the middle of the hall, where the horror first stood, and not by the wall nor where the body lies: the middle is clear floor in all ten halls, is seen from the way in, and cannot be behind a pillar or under a corpse. Silver runs over the floor
+  to it from where the horror fell, so the two belong together.
+- **The model** (`render/lootVial.ts`, made in code: it is glass, silver and light, and every part of it moves by itself). An ampoule of the Reagent, thick glass with the green in it, bubbles rising and a level that tilts as it leans; five silver arms that grip it,
+  as of something from the sea; a needle under it, for it is what West's Reagent is given with; the five-pointed star-stone for a stopper, with an ember in it. Two graven hoops turn about it on axes of their own. On the floor under it lies a ring, with the
+  star-stone's outline and an eye at its heart. The first drawing of that was a pentagram, which could be any game's: taken out.
+- **How it floats.** It bobs on two swells of different length, so no two rises are alike, leans as it turns, its arms stir and its light beats twice and rests, as a heart does. Every 3.4 seconds a drop gathers at the needle's point, falls, and rings outward in the
+  floor's ring, with a small sound for whoever stands by. Coming, the ring opens first, the vial climbs small out of it with its arms shut, passes its height a little and settles, then the arms let go and the hoops swing out, with a ring of sparks and a chord of struck glass.
+- **How it is seen.** A pale column stands five metres over it. It widens with distance, or it would be a thread, and draws back from close by, where the vial itself is to be seen. Its light falls on the walls and the floor. All of it is silver: only the glass is
+  green, for a green that filled the hall would read as a failing mind's. No words were added to the screen and no mark to the map: the thing itself is enough.
+- **The eleventh**, of the Essential Saltes under Curwen's farm, is in no horror's keeping. It is there from the start, as it was, with the new look.
+- **Dr. Morgan's** has the new look in his shop, where it turns and lives as it does in a hall (it is posed before it is measured: its hoops lay flat about it like a coin). The author, the same day: "while you are at it, make the silver vial at the trader way more
+  expensive": **12,000 Echoes**, where it was 2,500 since round 12. Every ordinary creature of the hub and of Arkham's country killed once pays about 14,200 (`tools/foe_loot.mjs`), so 2,500 was had in passing in the first realm, for a dose that is kept for good. Now it
+  is weighed against several levels. He still has one. The traders at the lamps sell none.
+- **Left alone**: the tomes, weapons and other finds that lie in horrors' halls still lie there during the fight. The author spoke of the vials.
+- **Checked** by a real kill of Dr. Muñoz (`tools/vial_shots.mjs fall`), and from the way in of every hall that has one (`halls`); the "before" from the same places. `tests/keptVials.test.ts` holds when it comes, where, what a save does, and the pose;
+  `tests/soundMix.test.ts` how loud its two sounds are.
+- **What fell short, or could not be judged here.** The two sounds are measured and not heard. The frame rate on a real graphics card was not measured: a vial adds one light and some forty soft discs, in one hall at a time.
+
+## 2026-12-29, less Laudanum (the author: "Reduce the max amount of laudanum, and also the starting laudanum to 2.", then "No actually it should start at 1 dose up to 3 max", and last "no sorry laudaum should be from 2-4 max")
+
+- **Two doses at the start and four at the most** (`LAUDANUM.doses` in `data/tuning.ts`), where it was three and five. The two Draughts learned at an Elder Sign still add one each, at the same price. What a dose restores is as it was.
+- **An old save** that carries five is brought down to what it may carry now when it loads.
+- **The hint about the mind** still said that a second dose within a minute restores less. That rule went on 2026-11-29: the sentence is out, in all four languages.
+- **The players of the balance table** always had the start's doses and never a Draught. They now have as many as a person has by then (`draughtsAt` in `tests/balanceModel.ts`): two doses at the first two horrors, three at the next three, four after.
+- **Not measured.** The author: "skip/ignore the balance checks". So the fights were not measured with two to four doses, and `docs/BALANCE.md` still holds the figures of three. (Measured on the way, with one to three doses: what a horror costs at its standing was the same from the sixth on,
+  and Ephraim Waite, who wears at the mind, was the one plainly harder. His numbers were not changed.)
+
 ## 2026-12-29: a test's setup has as long as the test (asked: "Fix the time limit")
 
 - **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
