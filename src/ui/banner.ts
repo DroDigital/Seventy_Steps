@@ -45,6 +45,16 @@ const LOOK: Record<Tone, Look> = {
 
 const FADE_MS = 920; // synchronized dissolve duration
 const FIT = 22;
+/** The HUD's column at either side (the vitals, the compass and what is followed), in the layout's pixels; and how wide one letter of a title stands at the end of its spacing, in ems. */
+const COLUMN = 306;
+const LETTER = 0.78;
+
+/**
+ * How large `px` may be set for a title of `letters` that stands between the HUD's columns (2026-12-28: on a window of 4:3, and with a large
+ * interface, a long one ran over the bars' ends). It gives way as far as it can still be read as a title.
+ */
+const between = (px: number, letters: number): string =>
+  `max(calc(20px * var(--ui, 1)),min(calc(${px.toFixed(1)}px * var(--ui, 1)),calc((var(--view-w, 100vw) - ${2 * COLUMN}px * var(--ui, 1)) / ${(letters * LETTER).toFixed(2)})))`;
 
 /** Fits visible hold duration (seconds) to total readable text length without lingering. */
 export function bannerHold(tone: Tone, text: string, sub = '', line = ''): number {
@@ -81,7 +91,7 @@ export function createBanner(): Banner {
   const sub = document.createElement('div');
   sub.style.cssText = `font-size:calc(12px * var(--ui, 1));letter-spacing:.28em;color:${BONE};opacity:.86;margin:calc(7px * var(--ui, 1)) auto 0;text-shadow:${HALO_SMALL};-webkit-text-stroke:.18px currentColor;max-width:min(calc(780px * var(--ui, 1)),90vw);padding-left:.28em;box-sizing:border-box`;
   const said = document.createElement('div');
-  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(calc(660px * var(--ui, 1)),84vw);margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-wrap:balance;text-shadow:${HALO_SMALL}`;
+  said.style.cssText = `font-size:${captionSize(15, true)};font-style:italic;color:${BONE};opacity:.88;max-width:min(calc(660px * var(--ui, 1)),84vw,max(calc(var(--view-w, 100vw) - ${2 * COLUMN + 60}px * var(--ui, 1)),calc(320px * var(--ui, 1))));margin:calc(9px * var(--ui, 1)) auto 0;line-height:1.6;text-wrap:balance;text-shadow:${HALO_SMALL}`;
   veil.append(words, ruleWrap, sub, said);
   root.append(veil);
   document.body.append(root);
@@ -165,12 +175,13 @@ export function createBanner(): Banner {
       ruleR.style.background = `linear-gradient(270deg,transparent,${colour}aa)`;
       ruleMid.style.borderColor = `${colour}bb`;
 
-      Object.assign(root.style, { top: `${L.top}%`, zIndex: String(L.z), transform: 'translateY(-50%)', visibility: suppressed && tone !== 'death' ? 'hidden' : 'visible' });
+      const top = tone === 'death' ? '50%' : `calc(var(--view-t, 0px) + var(--view-h, 100vh) * ${L.top / 100})`; // in the picture, as the rest of the HUD (ui/uiScale.ts), and not in a window taller than it
+      Object.assign(root.style, { top, zIndex: String(L.z), transform: 'translateY(-50%)', visibility: suppressed && tone !== 'death' ? 'hidden' : 'visible' });
       shade.style.background = L.band > 0 ? shadeGround(L.band) : 'none';
       words.style.minHeight = tone === 'death' ? '0' : '1.15em';
       words.style.setProperty('text-box', tone === 'death' ? 'trim-both cap alphabetic' : 'normal'); // UNMADE stands on the middle of the screen: its capitals do, not the line they are set in
       const fit = L.ink ? Math.min(1, FIT / Math.max(1, text.length)) : 1;
-      Object.assign(words.style, { color: colour, fontSize: `calc(${(L.size * fit).toFixed(1)}px * var(--ui, 1))` });
+      Object.assign(words.style, { color: colour, fontSize: L.ink ? between(L.size * fit, text.length) : `calc(${(L.size * fit).toFixed(1)}px * var(--ui, 1))` });
 
       const [from, to] = [`${L.space?.[0] ?? 0.24}em`, `${L.space?.[1] ?? 0.34}em`];
       const life = (Number.isFinite(hold) ? hold + 1.5 : 8) * 1000;

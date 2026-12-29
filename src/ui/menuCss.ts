@@ -481,6 +481,9 @@ const CHART = `
 [data-menu] .chart-key .tab:hover{color:${BRIGHT}}
 [data-menu] .chart-hints{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;padding:12px 30px 14px}
 [data-menu] .chart-hints::before{content:'';position:absolute;inset:-38px 0 0;background:linear-gradient(0deg,#06050af7 24%,#06050ab8 54%,transparent)}
+[data-menu] .chart-word{position:absolute;z-index:3;left:50%;bottom:min(100% + 8px,100cqh - 62px);transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 40px;text-align:center;font-size:15.5px;letter-spacing:1.6px;color:${BRIGHT};text-shadow:0 1px 3px #000,0 0 10px #000;opacity:0;transition:opacity .2s ease}
+[data-menu] .chart-word::before{content:'';position:absolute;z-index:-1;inset:-10px -50px;background:radial-gradient(closest-side,#06050af2 46%,#06050aa8 70%,transparent)}
+[data-menu] .chart-word.on{opacity:1}
 [data-menu] .hint-item{position:relative;z-index:2;display:flex;align-items:center;gap:4px;font-size:14.5px;color:${INK};text-shadow:0 1px 3px #000}
 [data-menu] .hint-item kbd,[data-menu] .realms kbd{min-width:22px;height:22px;padding:0 6px 1px;font-size:13px}
 [data-menu] .hint-item span{margin-left:3px}

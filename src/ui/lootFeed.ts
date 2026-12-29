@@ -28,7 +28,7 @@ export interface FeedLine {
   n: number;
   worth: number;
   theirs?: boolean; // it went into the companion's own pocket (local co-op)
-  at: number; // when it was last added to, milliseconds
+  at: number; // when it was last added to, milliseconds of the list's clock
 }
 
 /** Adds what was taken (or refused) to the list, on the line that already tells of it if one is still up; the oldest goes when there are too many. */
@@ -55,14 +55,20 @@ export function lineTail(g: Game, l: FeedLine): string {
 const inked = (id: LootId): string => `rgb(${LOOT_HUES[id].map((v) => Math.round(255 * (0.3 + 0.7 * v))).join(',')})`;
 
 export interface LootFeed {
+  /** Whether a line of it is up. */
+  readonly up: boolean;
   update(now: number): void;
   clear(): void;
 }
 
-/** The list, in `parent`; `poke` wakes the quiet walk's HUD (ui/calm.ts) so that a line is seen. */
-export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): LootFeed {
+/**
+ * The list, in `parent`; `poke` wakes the quiet walk's HUD (ui/calm.ts) so that a line is seen. `clock` is the notices' (ui/noticeFade.ts), which stands
+ * while a screen is open: what was picked up as somebody began to speak is still told when they have done.
+ */
+export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void, clock: () => number): LootFeed {
   const box = el('position:absolute;right:18px;bottom:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px', '', parent);
   const lines: FeedLine[] = [];
+  let drawn = -Infinity; // the clock as it was last drawn
   const rows = Array.from({ length: LOOT_FEED.most }, () => {
     const row = el('display:none;align-items:baseline;justify-content:flex-end;gap:7px;padding:1px 0 1px 26px;background:linear-gradient(90deg,transparent,rgba(6,5,8,.42) 34%,rgba(6,5,8,.2))', '', box);
     const whose = el(`font-size:11px;letter-spacing:2px;color:${GOLD}`, t('coop.tag'), row);
@@ -73,12 +79,15 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
     return { row, whose, sign, name, count, tail, shown: '' };
   });
   const tell = (add: Omit<FeedLine, 'at'>): void => {
-    addLine(lines, add, performance.now());
+    addLine(lines, add, clock());
     poke();
   };
   g.events.on('Looted', ({ item, n, worth, into }) => tell({ id: item, refused: false, n, worth, theirs: isCompanion(g, into) }));
   g.events.on('LootRefused', ({ item }) => tell({ id: item, refused: true, n: 0, worth: 0 }));
   return {
+    get up() {
+      return lines.length > 0;
+    },
     update(now) {
       while (lines.length && lineAlpha(now - lines[0].at) <= 0) lines.shift();
       setStyle(box, 'bottom', `${g.coop ? LOOT_FEED.bottom.companion : LOOT_FEED.bottom.alone}px`);
@@ -100,10 +109,11 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
         const key = `${l.id}${l.refused}${l.at}`;
         if (key === r.shown) return;
         r.shown = key;
-        if (now - l.at > 60 || reducedMotion()) return; // (a line that only went up by one is not new: it stays as it stands)
+        if (l.at < drawn || reducedMotion()) return; // (a line that only went up by one is not new: it stays as it stands)
         r.row.animate([{ transform: 'translateX(14px)', filter: 'brightness(1.9)' }, { transform: 'none', filter: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
         r.sign.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
       });
+      drawn = now;
     },
     clear: () => void (lines.length = 0),
   };

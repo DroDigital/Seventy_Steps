@@ -85,8 +85,9 @@ one ends on the step, the longest way in 112 frames. So do the starts from strai
 
 On the way up a fresh push of the stick or any other press breaks it off, and so does a stick turned away from the door; one still
 held from the walk there does not, nor does E pressed again, which asks for the same, nor a choice of salt. A blow that lands breaks it
-off at any time, whether or not it staggers him. While they talk the camera turns a little to have the window in the picture, and he
-turns toward it.
+off at any time, whether or not it staggers him (the burn of a pool does not), and so does a journey begun from the map. In local co-op a
+companion in his way makes room, and what befalls the companion calls nothing off. While they talk the camera turns a little to have the
+window in the picture, and he turns toward it.
 
 They mutter to themselves too, two lines each (`data/overheard.ts`), for whoever stands near and does not knock.
 
@@ -114,8 +115,8 @@ doors are in `data/questsShutIns.ts` and all have the same bones:
 
 | Rule | How it is |
 | --- | --- |
-| **Fetch** (`fetch`, `data/errands.ts`, `systems/errands.ts`) | The thing lies at a place of interest from the start of the dream until it is taken up. One found before anybody asked is kept, and is had already when they do |
-| **Hunt** (`hunt`, `systems/hunts.ts`) | Each of the creatures asked for that falls while the stage is open counts, wherever it is met, once for every hunt that wants it. The map leads to the nearest of them still at its post on the open land, in the realm one stands in or else the hunt's own; never down into a dungeon. With every one of them down it leads nowhere until the next rest |
+| **Fetch** (`fetch`, `data/errands.ts`, `systems/errands.ts`) | The thing lies at a place of interest from the start of the dream until it is taken up. One found before anybody asked is kept, and is had already when they do; its card says whose it is only once they have asked, not when the chain has merely named their door |
+| **Hunt** (`hunt`, `systems/hunts.ts`) | Each of the creatures asked for that falls to the investigator while the stage is open counts, wherever it is met, once for every hunt that wants it. So does what falls to a fire of theirs, to a dungeon's trap or to a companion; what another creature fells does not. The map leads to the nearest of them still at its post on the open land, in the realm one stands in or else the hunt's own; never down into a dungeon. With every one of them down it leads nowhere until the next rest |
 | **Give** (`give`) | Handed over at the door in the same word (the widow's laudanum) |
 | **The gift on the way** (`gift`) | Given as a stage closes by its own goal; a stage the world passed over gives none. But work that was done is paid for: a thing fetched or a hunt finished whose horror falls before the word is had brings its gift as the horror does |
 | **A horror already down** (`lenient`) | The later goals that are met close the stages before them, all at once. Whoever is behind the door is heard first all the same: the knock waits (`waits`), also where the chain had named the door and the horror fell on the way to it. They have a line of their own for it (`already`), and pay the reward, and the gift too if the thing they would have asked for had been found |
@@ -141,7 +142,8 @@ Hound, the Shunned House's entity, Lilith, the voice in the tomb, Dr. Muñoz, Ch
 
 Pay is given on the way + at the end. "Level" is what all of it comes to against the price of the next level where it is asked,
 silver at 50 Echoes a round, star-stones and insight not counted. The standing is the horror's (`data/bossStanding.ts`: Vigour and
-Might bought), by which the chain is put in order inside a realm.
+Might bought), by which the chain is put in order inside a realm, to within a level. When the standings move, `tests/questPay.test.ts`
+says which rows are to be mended.
 
 | # | Quest (`id`) | Asked by | Realm, and the nearest Elder Sign | The favour | Leads to (standing) | Pays | Level |
 | ---: | --- | --- | --- | --- | --- | --- | ---: |
@@ -151,7 +153,7 @@ Might bought), by which the chain is put in order inside a realm.
 | 4 | A Light on the Board (`light_on_the_board`) | The Night Operator | Arkham, Arkham Streets 21 m | Carter's Field Telephone, on Hangman's Hill | The Voice in the Tomb (9) | 800 + 1,800 | 1.6 |
 | 5 | The Loom-Fixer's Rats (`loom_fixer`) | Joe Mazurewicz | Arkham, Witch House Stair 70 m | Five heaps of rats | none: names Brown Jenkin | 1,700 and 12 silver | 1.4 |
 | 6 | What the Well Kept (`reservoir`) | Ammi Pierce | Arkham, Blasted Heath 43 m | Merwin's Lantern, at the Well on the Blasted Heath | The Colour Out of Space (11) | 900 + 2,200 and a star-stone | 1.5 |
-| 7 | The Jade Hound (`jade_hound`) | St. John's Friend | Arkham, Witch House Stair 257 m | The Green Jade Amulet, in the Ghoul-Warren under Hill Street | The Hound (12) | 1,000 + 2,600 | 1.4 |
+| 7 | The Jade Hound (`jade_hound`) | St. John's Friend | Arkham, Witch House Stair 257 m | The Green Jade Amulet, in the Ghoul-Warren under Hill Street | The Hound (12) | 1,000 + 2,600 | 1.7 |
 | 8 | Ward Two (`ward_two`) | Joel Manton | Arkham, Arkham Streets 61 m | Five ghouls | The Unnamable (14) | 1,000 + 2,800 | 1.4 |
 | 9 | The Leaf He Signed (`black_book`) | Frank Elwood | Arkham, Arkham Streets 102 m | The Leaf from the Black Book, on Meadow Hill | The Black Man (15) | 1,200 + 3,200 and a star-stone | 1.4 |
 | 10 | The Last Candle (`last_candle`) | Father Merluzzo | Providence, Belfry Stair 127 m | The Easter Candle, at the Ladd Observatory | The Haunter of the Dark (16) | 1,200 + 3,500 | 1.5 |
@@ -340,7 +342,9 @@ crawl, and they have had three of his men. He tells the others that it was ten a
 
 Twelve (`data/errands.ts`). Each lies at a place of interest that was there before it, clear of the chest, the flask and the
 keepsake there, on a flat stone or on the ground, in a ring of chalk with the same sign, with a pale candle's light about it
-(`render/errandFigures.ts`). Laying them moves nothing else at the place (`world/poiPlan.ts`). Taken up, one is shown on a card
+(`render/errandFigures.ts`); from farther off the same sign stands in light over it, and sinks into the flame as one comes up to
+it. The grass is trodden down about the ring, or the idol and the marble head would lie hidden in it (`world/shutInAt.ts`).
+Laying them moves nothing else at the place (`world/poiPlan.ts`). Taken up, one is shown on a card
 (`ui/findCard.ts`) with its line, and with whose door it is wanted at if anybody has asked. The things themselves are modelled in
 `render/errandCurios.ts`; three of them are sculptures (`render/carve.ts`): the hound, the head and the idol.
 
@@ -373,9 +377,11 @@ strength. It names something to do before it names a land:
 
 A favour or a door that asks more than five less than they have (`GUIDE.outgrown`) is not named. It is said:
 
-- **at the border of a deep land**, within 70 m and headed for it: the HUD keeps a line of it, and a notice says it twice in a
-  sitting at most. Nothing is said in a horror's fight, under a roof, at a door, or on the way to what they follow when that lies on
-  this side of the border: the first errand of the game ends forty metres short of Providence;
+- **at the border of a deep land**, within 70 m and headed for it for the better part of a second (a swerve about a tree says nothing):
+  the HUD keeps a line of it, which stands three seconds more once they turn away, so that it does not flicker for one who walks along
+  the border; and a notice says it twice in a sitting at most. Nothing is said in a horror's fight, under a roof, at a door, or on the
+  way to what they follow when that lies on this side of the border: the first errand of the game ends forty metres short of
+  Providence;
 - **at a gate into a realm beyond them**, which holds them at the first step and lets them through if they press on for some three
   seconds or come back within the minute. Whoever has been in that realm once is not held again;
 - **on first coming into such a realm**, and **after a fall** there or to a horror beyond them;
@@ -384,7 +390,8 @@ A favour or a door that asks more than five less than they have (`GUIDE.outgrown
 The warning and what to turn to instead are two notices, one after the other: a single one of both was too long to be read in the
 four seconds a notice stands. When a favour begins or ends, that line is always shown: whatever else a horror's fall has to say, and once
 the screen can be read again where a talk, a menu, the veil or a death covers it (`must`, `ui/noticeFade.ts`). The notices' clock stands
-while a talk is open, so what is asked and given at a door is read when the talk is over.
+while any screen is open over the world, so what is asked and given at a door is read when the talk is over, and what a horror left is
+still read after the card of its relic, which opens by itself.
 
 Walter Gilman does it in person: to whoever is not ready for Keziah he says so, and sends them to the people with a lamp by the
 door, who "know where the lesser things live".
@@ -420,9 +427,9 @@ door, who "know where the lesser things live".
 | Test | What it keeps |
 | --- | --- |
 | `tests/shutIns.test.ts` | Everyone has a house of their own near where they are said to be, with a window beside the door; the way to it is clear and close enough to knock from; the door is where the knuckles find it; the journal's front is the town's; no foe has its post near; the name is not told before they are met; no wind in a recorded line |
-| `tests/sideQuests.test.ts` | The chain runs from first to last in the order of the realms and of the horrors; each thing is asked for once and can be reached; a favour played through step by step; hunts, things found early, horrors down early, doors knocked at out of their order, the laudanum, silver past the pocket; every quest can be finished; old saves load. At the end every one of them is done in a hundred and fifty orders drawn at random, each twice, once with nights between: nobody's asking is passed over, each ends once and is paid once for all that was done for it, the chain waits for a link left open, the map never leads past one, and a night changes nothing |
-| `tests/questPay.test.ts` | What each pays, against a level; the older side quests; that the chain pays more as it goes |
-| `tests/knock.test.ts` | The walk up, round a porch's posts too, the three raps, the answer; what breaks it off and what does not; that he lets it be where he cannot come to the door; the stone as ground |
+| `tests/sideQuests.test.ts` | The chain runs from first to last in the order of the realms and of the horrors; each thing is asked for once and can be reached; a favour played through step by step; hunts and whose kills count in them, a horror's fall however it comes, things found early, horrors down early, doors knocked at out of their order, the laudanum, silver past the pocket; every quest can be finished; old saves load. At the end every one of them is done in a hundred and fifty orders drawn at random, each twice, once with nights between: nobody's asking is passed over, each ends once and is paid once for all that was done for it, the chain waits for a link left open, the map never leads past one, and a night changes nothing |
+| `tests/questPay.test.ts` | What each pays, against a level; the older side quests; that the chain pays more as it goes; that the table above has the standings, the pay and the levels as they are |
+| `tests/knock.test.ts` | The walk up, round a porch's posts too, the three raps, the answer; what breaks it off (a blow, a death, a journey, a change of mind) and what does not; that a companion is not in his way; that he lets it be where he cannot come to the door; the stone as ground |
 | `tests/winds.test.ts` | Every wind said of a place, in four languages, is the map's as it is drawn. A new line with a wind in it is listed there by hand |
 | `tests/guidance.test.ts` | What is named in place of a horror or a land past one's strength; when a border or a gate warns of what lies beyond it, and when it keeps quiet |
 | `tests/speech.test.ts` | Each line is said exactly as it is performed, and each speaker has a voice |
