@@ -94,5 +94,6 @@ export const FR_MAP: Readonly<Record<MapKey, string>> = {
   'mark.echo': 'Vos Échos perdus',
   'mark.echoNote': 'Marchez dessus pour les reprendre',
   'mark.marker': 'Votre repère',
+  'mark.away': 'à {far}',
   'mark.markerNote': 'Faites un clic droit sur le repère ou visez-le et appuyez sur F ou Y pour le retirer',
 };

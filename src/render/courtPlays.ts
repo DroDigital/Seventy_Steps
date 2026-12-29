@@ -15,11 +15,12 @@ import { worldLayout } from '../world/placements';
 import { propDrop } from '../world/propDrop';
 import { regionAt } from '../world/worldMap';
 import type { Prop } from '../world/props';
-import { COURT_TEMPO, courtPose, tempoAt, type CourtBeat, type CourtPart } from './courtTime';
+import { COURT_TEMPO, beatsBy, courtPose, tempoAt, type CourtBeat, type CourtPart } from './courtTime';
 import { loadedModel } from './models/modelLoad';
 import { showsModel } from './models/modelSwitch';
 import { casting } from './moonShadow';
 import { standingPieces } from './propMeshes';
+import { tellSeen } from './seenPlays';
 
 const NEAR = 150; // metres from the lens past which they are not drawn: his own dark is thicker than that
 const KEPT = 4; // seconds a blow of his is remembered: the last stamp of the dance is over by then
@@ -66,6 +67,12 @@ export function createCourtPlays(scene: THREE.Scene, g: Game): CourtPlays {
     }
     scene.add(c.root);
   };
+  /** The slow beat goes round the drums, and every third is struck the harder. */
+  const strike = (c: Court, beat: number): void => {
+    const drums = c.pieces.filter((p) => p.part === 'drum');
+    const p = drums[beat % Math.max(1, drums.length)];
+    if (p) tellSeen('drum', { x: p.at.x, y: p.at.y + p.tall, z: p.at.z }, beat % 3 === 0 ? 1 : 0.62);
+  };
   /** The fight about it, if there is one: what he does, and how far the change he is in has gone. */
   const beat = (c: Court, time: number, dt: number): CourtBeat => {
     let [phase, acting, over] = [0, -1, -1];
@@ -81,7 +88,9 @@ export function createCourtPlays(scene: THREE.Scene, g: Game): CourtPlays {
     if (g.overworld?.slain.has(`boss:${c.of}`)) over = Number.isNaN(c.slainAt) ? 60 : time - c.slainAt;
     else if (!Number.isNaN(c.slainAt)) over = time - c.slainAt;
     while (c.moves.length && time - c.moves[0].began > KEPT) c.moves.shift();
+    const struck = beatsBy(c.swing);
     c.swing += dt * tempoAt({ phase, acting, over });
+    if (beatsBy(c.swing) > struck) strike(c, beatsBy(c.swing));
     return { swing: c.swing, phase: Math.min(phase, COURT_TEMPO.length - 1), acting, over, moves: c.moves.map((m) => ({ move: m.move, at: time - m.began })) };
   };
   return {

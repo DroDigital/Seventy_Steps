@@ -60,6 +60,7 @@ export interface TomePlace {
   name: string;
   insight: number;
   vial?: boolean; // a Silver Vial, not a tome
+  after?: readonly string[]; // the horrors that keep it, by spawn id: it is not in the world until every one is slain (systems/keptVials.ts; 2026-12-28)
   note?: boolean; // a letter, clipping or report (documents.ts)
   echoes?: number; // an Echo cache, not a tome (caches.ts)
   stones?: number; // star-stones lying with the Echoes (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)

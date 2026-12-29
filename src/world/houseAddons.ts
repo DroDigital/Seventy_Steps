@@ -8,6 +8,7 @@
 import type { XZ } from '../core/geom';
 import { createRng, type Rng } from '../core/rng';
 import type { Collider } from './colliders';
+import { baySpot } from './houseFront';
 import type { Prop } from './props';
 
 /** A hovel is built three quarters the size of its plot. */
@@ -44,12 +45,14 @@ export function houseAddons(p: Prop): HouseAddons {
   const ww = p.w * (0.45 + 0.2 * rng());
   const wwd = p.d * (0.6 + 0.15 * rng());
   const bayOn = rng() < 0.35;
-  const bx = (rng() < 0.5 ? -1 : 1) * p.w * 0.5;
+  const baySide = rng() < 0.5 ? -1 : 1;
   const porchOn = rng() < 0.45;
+  const porch = style === 'clapboard' && porchOn && !p.civic;
+  const bx = solid && bayOn ? baySpot(p.w, baySide, { porch, masonry: style === 'brick' }) : null; // (2026-12-28: clear of the door and in its windows' place: houseFront.ts. It stood at half the wall's breadth, over whatever window or door was there)
   return {
     wing: solid && wingOn && !p.noWing ? { side, ww, wwd, hw: Math.max(2.6, h * 0.72), at: side * (p.w + ww - 0.35), z0: -(p.d - wwd) + WING_BACK } : null,
-    bay: solid && bayOn && !p.shutIn ? { x: bx, by: 0.4 + h * 0.3 } : null,
-    porch: style === 'clapboard' && porchOn && !p.civic,
+    bay: bx === null || p.shutIn ? null : { x: bx, by: 0.4 + h * 0.3 },
+    porch,
     rng,
   };
 }
@@ -67,13 +70,18 @@ export const STEP = { w: 1.8, d: 1.1, h: 0.25, z: 0.35 } as const;
 export const TREAD = { h: 0.06, out: 0.34 } as const;
 
 /** A hall's portico (2026-11-28): how far its columns stand out from the front wall, and their radius. */
-export const PORTICO = { out: 2.3, r: 0.32 };
+export const PORTICO = { out: 2.3, r: 0.32, bay: 0.5, lit: 1.16 }; // (`bay`: how far the middle two stand from the door's middle, in bays; `lit`: before a lit door)
 
-/** The columns of a hall's portico in the house's frame, (x, z) each: four, the door between the middle two. None for a house that has no portico. */
+/**
+ * The columns of a hall's portico in the house's frame, (x, z) each: four, the door between the middle two. None for a house that has no portico.
+ * 2026-12-29: before a lit door they stand in pairs at its ends, as many a hall's do. One of the middle two stood squarely before the lit window of the
+ * priest of Ilarnek, and between the lens and whoever came to ask at Goody Manton's.
+ */
 export function porticoColumns(p: Prop): [number, number][] {
   if (p.civic !== 'portico' || p.style === 'hovel') return [];
   const step = Math.min(p.w * 0.52, 3.4);
-  return [-1.5, -0.5, 0.5, 1.5].map((k) => [k * step, p.d + PORTICO.out]);
+  const middle = p.shutIn ? PORTICO.lit : PORTICO.bay;
+  return [-1.5, -middle, middle, 1.5].map((k) => [k * step, p.d + PORTICO.out]);
 }
 
 /** A house's solid parts beyond its walls, as colliders in the world: a wing's walls, a bay's box, a porch's posts, a portico's columns. (The stone before a lit door is ground: stoops.ts.) */

@@ -203,9 +203,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (opts.outside !== undefined) setStage(game, opts.outside);
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
-  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared') }), 6000);
-  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered') }), 6000); // (systems/save.ts)
-  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance') }), 6500);
+  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared'), must: true }), 6000);
+  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered'), must: true }), 6000); // (systems/save.ts)
+  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance'), must: true }), 6500);
   if (opts.intro && !opts.arena) wakeKneeling(game); // the wake (render/cinema.ts) begins on one knee
   else if (!opts.arena && !saved) {
     const s = game.overworld && signPlace(game.overworld.sign);
@@ -319,7 +319,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const mistCurrent = createMistCurrent(pipeline.post, game.world);
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
-  const life = createWorldLife(scene, game, audio, { sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
+  const life = createWorldLife(scene, game, audio, { bodies: views.figures, sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
   const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);

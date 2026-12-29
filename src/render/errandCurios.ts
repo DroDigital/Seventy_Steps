@@ -94,7 +94,7 @@ function hound(cell: number): THREE.BufferGeometry {
     ...Array.from({ length: 7 }, (_, i) => limb([-0.0515, 0.0045, i * 0.0135 - 0.0445], [-0.0515, 0.0125, i * 0.0135 - 0.041], 0.0011)),
   ), 0.0012);
   const whole = heap(melt(0.0035, cut(body, ribs, 0.002), wing), melt(0.003, mouth, limb([0, 0.118, 0.012], [0, 0.124, 0.018], 0.0125)), teeth, tail, plinth);
-  return carve(whole, [[-0.062, -0.002, -0.084], [0.062, 0.178, 0.068]], cell, (at, n, open) => {
+  return carve(whole, [[-0.062, -0.002, -0.092], [0.062, 0.178, 0.068]], cell, (at, n, open) => {
     const vein = Math.sin(at.x * 90 + at.y * 46 + 2.4 * Math.sin(at.z * 70 + at.y * 30));
     const c = mixRgb(JADE, vein > 0 ? [0.68, 0.87, 0.7] : [0.2, 0.48, 0.36], Math.abs(vein) ** 3 * 0.5);
     return mixRgb(c, [0.82, 0.96, 0.82], Math.max(0, open - 0.72) * (0.5 + 0.5 * n.y)); // its edges worn pale by hands, and it lets the light in
@@ -125,31 +125,49 @@ function sleeper(cell: number): THREE.BufferGeometry {
     twin(strand([[0, 0.1292, 0.0512], [0.0048, 0.1302, 0.0502], [0.0125, 0.1292, 0.0445]], [0.0026, 0.0026, 0.001])),
     twin(strand([[0, 0.1248, 0.0502], [0.005, 0.1253, 0.0488], [0.0115, 0.1283, 0.0448]], [0.003, 0.0029, 0.0011])),
   );
+  const cheek = (a: number, y: number): number => { // how far out from the middle of the head its skin lies, at a height and to a side
+    const at = Math.max(y, 0.106); // (the beard hangs on under the chin as it stands before it)
+    let r = 0.06;
+    for (let k = 0; k < 14; k++) r -= face.at(Math.sin(a) * r, at, Math.cos(a) * r + 0.006) * 0.8;
+    return r;
+  };
   const curls: Solid[] = [];
-  for (let i = 0; i < 45; i++) { // the beard, in small close curls from ear to ear, three deep
-    const low = Math.floor(i / 15);
-    const u = ((i % 15) + (low % 2) * 0.5) / 14.5 - 0.5;
-    const a = u * (2.75 - low * 0.5);
-    const [x, z] = [Math.sin(a) * (0.0355 - low * 0.0052), Math.cos(a) * (0.0305 - low * 0.0024) + 0.0105];
-    const y = 0.1215 + Math.abs(u) ** 1.7 * 0.082 - low * 0.0078;
+  for (let i = 0; i < 76; i++) { // the beard, in small close curls from ear to ear, four deep
+    const low = Math.floor(i / 19);
+    const u = ((i % 19) + (low % 2) * 0.5) / 9.25 - 1;
+    const a = u * (1.5 - low * 0.09);
+    const y = 0.1178 - low * 0.0066 + Math.abs(u) ** 1.6 * (0.041 - low * 0.0012);
+    const r = cheek(a, y) + 0.0004;
+    const [x, z] = [Math.sin(a) * r, Math.cos(a) * r + 0.006];
     const t = i * 2.1;
-    curls.push(strand([[x, y, z], [x + Math.cos(t) * 0.0036, y - 0.0036, z + 0.0026 * Math.cos(a)], [x + Math.cos(t + 1.8) * 0.0034, y - 0.0078, z + 0.0006]], [0.0046, 0.0042, 0.0024]));
+    curls.push(strand([[x, y, z], [x + Math.cos(t) * 0.0032, y - 0.0034, z + 0.0024 * Math.cos(a)], [x + Math.cos(t + 1.8) * 0.003, y - 0.0074, z + 0.0004]], [0.0043, 0.0039, 0.0024]));
   }
+  const lip = twin(strand([[0.0012, 0.1334, 0.0506], [0.0112, 0.1326, 0.0474], [0.0178, 0.1262, 0.0424], [0.0196, 0.1205, 0.0392]], [0.0021, 0.0025, 0.0026, 0.002])); // and what grows over the lip
   const locks: Solid[] = [];
-  for (let layer = 0; layer < 3; layer++) for (let i = 0; i < 17; i++) { // the hair in three falls, waving, leaving the face open
-    const a = ((i + layer * 0.5) / 17) * Math.PI * 2;
-    const front = Math.cos(a); // 1 over the brow
-    const long = layer === 0 ? 0.032 : front > 0.42 ? 0.018 : 0.03 + layer * 0.008;
-    const [y0, r0] = [[0.217, 0.02], [0.2, 0.0415], [0.176, 0.0535]][layer] as [number, number];
-    if (layer === 2 && front > 0.52) continue;
-    const pts = Array.from({ length: 5 }, (_, k): [number, number, number] => {
-      const u = k / 4;
-      const wave = Math.sin(u * 7 + i * 1.9 + layer) * 0.0042;
-      const r = r0 + (layer === 0 ? 0.027 : layer === 1 ? 0.0135 : -0.004) * u + 0.003 * Math.sin(u * Math.PI);
-      const b = a + wave * 18 * (0.4 + u);
-      return [Math.sin(b) * r * 0.93, y0 - long * u - (layer === 0 ? 0 : 0.004 * u), Math.cos(b) * r * (front > 0 ? 0.98 : 1.1) - 0.0085];
-    });
-    locks.push(strand(pts, [0.0088, 0.0092, 0.0082, 0.0066, 0.003]));
+  for (let i = 0; i < 17; i++) { // the hair, combed down from the crown of the head to the wreath...
+    const a = (i / 17) * Math.PI * 2 + 0.1;
+    locks.push(strand(Array.from({ length: 6 }, (_, k): [number, number, number] => {
+      const down = 0.07 + 0.2 * k;
+      const b = a + Math.sin(down * 4.2 + i * 1.9) * 0.07 + down * 0.25;
+      return [Math.sin(b) * Math.sin(down) * 0.0485, 0.171 + Math.cos(down) * 0.0515, Math.cos(b) * Math.sin(down) * 0.0575 - 0.0105];
+    }), [0.0052, 0.0062, 0.0072, 0.008, 0.0084, 0.0078]));
+  }
+  const falls = [ // ...and from under it in three falls, waving, one behind another, leaving the face open: how many locks, from what height and how far out, how long, how much further out at the end, how far round to the front (1 over the brow), and how thick
+    { n: 17, y: 0.2, r: 0.0415, long: 0.036, out: 0.0135, open: 1, thick: 1 },
+    { n: 19, y: 0.18, r: 0.0535, long: 0.043, out: -0.003, open: 0.5, thick: 0.92 },
+    { n: 17, y: 0.163, r: 0.0485, long: 0.047, out: -0.011, open: 0.22, thick: 0.9 },
+  ];
+  for (const f of falls) for (let i = 0; i < f.n; i++) {
+    const a = ((i + f.n * 0.031) / f.n) * Math.PI * 2;
+    const front = Math.cos(a);
+    if (front > f.open) continue;
+    const long = front > 0.52 ? 0.018 : f.long + 0.005 * Math.sin(i * 2.7 + f.n);
+    locks.push(strand(Array.from({ length: 6 }, (_, k): [number, number, number] => {
+      const u = k / 5;
+      const r = f.r + f.out * u + 0.003 * Math.sin(u * Math.PI) + 0.004 * u ** 4; // (its end turned out)
+      const b = a + Math.sin(u * 7 + i * 1.9 + f.n) * 0.1 * (0.35 + u);
+      return [Math.sin(b) * r * 0.93, f.y - long * u, Math.cos(b) * r * (front > 0 ? 0.98 : 1.1) - 0.0085];
+    }), [0.0086, 0.009, 0.0084, 0.0076, 0.0062, 0.0036].map((w) => w * f.thick)));
   }
   const crown: Solid[] = [];
   for (let i = 0; i < 12; i++) { // poppy heads, each with its little star, and a leaf between
@@ -161,8 +179,8 @@ function sleeper(cell: number): THREE.BufferGeometry {
     crown.push(limb([Math.sin(b) * 0.052, 0.1905, Math.cos(b) * 0.059 - 0.008], [Math.sin(b + 0.14) * 0.055, 0.197, Math.cos(b + 0.14) * 0.062 - 0.008], 0.0042, 0.0012));
   }
   const ears = twin(egg([0.0455, 0.15, -0.002], 0.0045, 0.0095, 0.0065));
-  const foot = melt(0.003, block([0, 0.033, -0.006], 0.049, 0.0125, 0.042, 0.002), limb([0, 0.048, -0.006], [0, 0.066, -0.006], 0.035, 0.0235), egg([0, 0.0725, -0.006], 0.031, 0.0055, 0.031), egg([0, 0.086, -0.007], 0.0345, 0.0125, 0.031));
-  const whole = heap(melt(0.0025, lids, lips, ears), melt(0.002, ...curls), melt(0.0016, ...locks), melt(0.0012, ...crown), foot);
+  const foot = melt(0.003, block([0, 0.033, -0.006], 0.049, 0.0125, 0.042, 0.002), limb([0, 0.048, -0.006], [0, 0.066, -0.006], 0.035, 0.0235), egg([0, 0.0725, -0.006], 0.031, 0.0055, 0.031), egg([0, 0.086, -0.004], 0.0355, 0.0115, 0.0365));
+  const whole = heap(melt(0.0025, lids, lips, ears), melt(0.002, ...curls, lip), melt(0.0016, ...locks), melt(0.0012, ...crown), foot);
   return carve(whole, [[-0.07, 0.018, -0.084], [0.07, 0.24, 0.072]], cell, (at, _n, open) => {
     const vein = Math.abs(Math.sin(at.x * 34 + at.y * 21 + 1.7 * Math.sin(at.y * 40 + at.z * 33)));
     const old = mixRgb([0.93, 0.9, 0.84], [0.62, 0.56, 0.47], Math.max(0, 0.75 - open) * 0.9); // ages of dust in the folds
@@ -313,10 +331,10 @@ const FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>> = {
       return V(x + Math.cos(a) * 0.0042, y + Math.sin(a) * 0.0042, z);
     }), 0.0017, hard, 4, 150);
     const wires = [-1, 1].map((s) => tube([V(s * 0.058, h + 0.012, 0.028), V(s * 0.07, h - 0.02, d / 2 + 0.012), V(0.03 + s * 0.022, 0.006, d / 2 + 0.034), V(0.075, 0.003, d / 2 + 0.05 + s * 0.006), V(0.14, 0.003, d / 2 + 0.036 + s * 0.007), V(0.19, 0.003, d / 2 + 0.062 + s * 0.004)], 0.0019, s > 0 ? [0.2, 0.17, 0.14] : [0.34, 0.15, 0.12], 4, 60));
-    const strap = [box(0.0175, 0.0032, 0.112, 0, 0, 0, LEATHER).rotateX(1.52).translate(-w / 2 - 0.002, 0.05, 0).rotateY(0), tube([V(-w / 2 - 0.003, 0.086, -0.02), V(-w / 2 - 0.028, 0.052, -0.03), V(-w / 2 - 0.036, 0.012, -0.004), V(-w / 2 - 0.024, 0.004, 0.034)], 0.0058, LEATHER, 5, 24).scale(1, 1, 1)];
+    const strap = tube([V(-w / 2 - 0.003, 0.086, -0.02), V(-w / 2 - 0.028, 0.052, -0.03), V(-w / 2 - 0.036, 0.012, -0.004), V(-w / 2 - 0.024, 0.004, 0.034)], 0.0058, LEATHER, 5, 24);
     const stencil = [box(0.034, 0.0036, 0.0006, -0.022, 0.0605, d / 2 + 0.0008, [0.82, 0.78, 0.66]), box(0.022, 0.0036, 0.0006, -0.028, 0.0665 - 0.013, d / 2 + 0.0008, [0.82, 0.78, 0.66]), ...Array.from({ length: 5 }, (_, i) => box(0.0032, 0.0125, 0.0006, 0, 0.0062, 0, [0.82, 0.78, 0.66]).rotateZ((i / 5) * Math.PI * 2).translate(0.034, 0.0585, d / 2 + 0.0008))];
     return {
-      parts: [p('wood', [...wood, ...lid]), p('leather', [...deck, ...strap.slice(1)]), p('metal', brass), p('metal', crank), p('leather', [...handset, cord]), p('leather', wires), p('cloth', stencil)],
+      parts: [p('wood', [...wood, ...lid]), p('leather', [...deck, strap]), p('metal', brass), p('metal', crank), p('leather', [...handset, cord]), p('leather', wires), p('cloth', stencil)],
       pose: { way: 'stand', spin: 'sway', from: 0.5, pitch: 0.3 }, size: 1.9, on: 'ground',
     };
   },
@@ -350,10 +368,11 @@ const FORMS: Readonly<Record<string, (fine: boolean) => ErrandForm>> = {
     ), [[-0.1, -0.002, -0.07], [0.108, 0.062, 0.078]], 0.0028, (at) => mixRgb(iron, [0.42, 0.24, 0.16], 0.25 + 0.25 * Math.sin(at.x * 90 + at.z * 70)));
     const glass = [0, 1, 2].map((i) => tint(new THREE.CylinderGeometry(0.03, 0.033, 0.05 + 0.012 * i, 5, 1, true, i * 2.1, 1.1), [0.56, 0.62, 0.6]).translate(0.014, 0.082, -0.002));
     const hue = mixRgb(ANOMALY.magenta, [0.7, 0.75, 1], 0.32);
-    const ember = [gem(0.0105, 1.9, hue).translate(0.013, 0.082, -0.003), gem(0.0058, 1.5, mixRgb(hue, [1, 1, 1], 0.4)).translate(0.0195, 0.071, 0.009), gem(0.004, 1.4, hue).translate(0.002, 0.099, -0.01)];
+    // What is left in it of what melted it, round and shut in as the globule in the stone was: so large that the bars stand dark against it, or all that is seen from three metres is a lump.
+    const ember = [tint(new THREE.IcosahedronGeometry(0.025, 1).scale(1, 1.15, 1), hue).translate(0.013, 0.088, -0.003), gem(0.0105, 1.4, mixRgb(hue, [1, 1, 1], 0.4)).translate(0.024, 0.066, 0.02), gem(0.0075, 1.4, hue).translate(-0.004, 0.118, -0.012)];
     return {
       parts: [p('metal', bits), p('metal', [runs, bail]), p('glow', ember, 0.95), p('glass', glass)],
-      pose: { way: 'stand', spin: 'round', from: 0.3, pitch: 0.24 }, size: 2.1, on: 'ground', alive: { parts: [2], way: 'wane', about: [0.013, 0.082, -0.003] },
+      pose: { way: 'stand', spin: 'round', from: 0.3, pitch: 0.24 }, size: 2.1, on: 'ground', alive: { parts: [2], way: 'wane', about: [0.013, 0.088, -0.003] },
     };
   },
   /** The hound on its base, on the chain it was worn by. */

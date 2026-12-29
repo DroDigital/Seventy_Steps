@@ -85,7 +85,7 @@ describe('the rules the code is written by (2026-12-08)', () => {
       'stepPortalRide', 'dismissMount', 'mountSystem', 'playerControl', 'companionControl', 'raiseStep', 'fogPassSystem', 'gatePassSystem', 'candleSystem', 'weatherSystem', 'easeSeaChop',
       'fightActionSystem', 'checkpointSystem', 'knockSystem', 'npcSystem', 'npcLife', 'tallManSystem', 'actionSystem', 'companionActs', 'peaceSystem', 'brainSystem', 'careWalkSystem', 'wanderSystem', 'hookSystem', 'claimSystem', 'movementSystem', 'fallSystem',
       'fogBlockSystem', 'gateStepSystem', 'demoSystem', 'meleeSystem', 'shotSystem', 'specialSystem', 'strikeSystem', 'boltSystem', 'hazardSystem', 'skyStrikeSystem', 'waySystem', 'dungeonTrapSystem',
-      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
+      'discoverySystem', 'vitalsSystem', 'sanitySystem', 'reagentSystem', 'gunSystem', 'fightSystem', 'realitySystem', 'keptLampSystem', 'keptVialSystem', 'lockSystem', 'cameraSystem', 'insightSystem', 'foeLootSystem', 'explorationSystem',
       'markerSystem', 'passageSystem', 'shortcutSystem', 'placeSystem', 'poiSystem', 'questSystem', 'journeySystem', 'guidanceSystem', 'tallySystem', 'roomWordsSystem', 'overheardSystem', 'influenceSystem', 'sealSystem', 'hallucinationSystem',
       'coopSystem', 'careSystem', 'deathSystem', 'populationSystem',
     ]);

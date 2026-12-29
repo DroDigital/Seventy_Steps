@@ -16,6 +16,8 @@
  *    before a green thing the field is not told of, it is.
  *  - `blown`: a trunk that sways, grooved like the wall, in a gale, in a gale with a blast's front on it and a mind failing, and blown into a
  *    picture it stands outside of: its patches where the wind has the flat trunk, notched like it.
+ *  - `slivers` (2026-12-29): a stone's face far from the world's middle, cut through by triangles a hundredth of a millimetre wide and a metre and
+ *    more long, as the stones' own meshes have them; in a failing mind's warp and, as bark, in a gale: nothing drawn past the flat face's outline.
  *  - `moved`: the wall moved after it was cut: drawn whole and flat at once, to the bit; and the relief switched off: the same.
  */
 import * as THREE from 'three';
@@ -368,6 +370,52 @@ export function renderNear() {
   scene.remove(trunk);
   wall.visible = true;
 
+  // a face of twelve strips, each cut over its diagonal, where a third point lies on that line but for what 32 bits round off: a sliver between
+  // two sound triangles. It stands where the Sentinel altar does, turned and tilted, nine metres from the eye: there the warp has begun
+  wall.visible = false;
+  const slivered = new THREE.BufferGeometry();
+  {
+    const at: number[] = [], uv: number[] = [];
+    const strips = 12, wide = 3 / strips;
+    for (let i = 0; i < strips; i++) {
+      const [x0, x1, s] = [i * wide, (i + 1) * wide, 0.2 + 0.05 * i];
+      const [a, b, c, d, e] = [[x0, 0], [x0 + wide * s + 4e-5, HIGH * s], [x1, HIGH], [x0, HIGH], [x1, 0]];
+      for (const [x, y] of [a, b, c, a, c, d, a, e, b, b, e, c]) {
+        at.push(x - 1.5, y, 0);
+        uv.push(x, y);
+      }
+    }
+    slivered.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+    slivered.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    slivered.setAttribute('normal', new THREE.Float32BufferAttribute(at.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3));
+    slivered.setAttribute('aSway', new THREE.Float32BufferAttribute(uv.filter((_, i) => i % 2 === 1).map((y) => 0.3 * (y / HIGH) ** 2), 1));
+    slivered.setAttribute('aWind', new THREE.BufferAttribute(Uint8Array.from({ length: (at.length / 3) * 4 }, (_, k) => [90, 0, 0, 170][k % 4]), 4, true));
+    slivered.rotateX(-0.13).rotateY(0.7).translate(-237.4, 13.9, 555.2);
+  }
+  const widths = Array.from({ length: 12 }, (_, i) => { // millimetres: each a triangle still, once its corners are rounded off (one that is none leaves a gap in the mesh itself)
+    const [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(slivered.attributes.position, i * 12 + k));
+    return (1000 * b.sub(a).cross(c.clone().sub(a)).length()) / c.distanceTo(a);
+  });
+  const slivers = ([['a failing mind', material, 1, 0], ['a gale', bark, 0, 3]] as [string, THREE.ShaderMaterial, number, number][]).map(([name, of, warp, wind]) => {
+    const stone = new THREE.Mesh(slivered, of);
+    scene.add(stone);
+    let [stray, seen, patches] = [0, 0, Infinity];
+    for (const time of [2, 5, 9]) {
+      u.uTime.value = time;
+      u.uDisplace.value = warp;
+      u.uWind.value = wind;
+      look([-237.4 + 8.6 * Math.sin(0.5), 15.6, 555.2 + 8.6 * Math.cos(0.5)], [-237.4, 15.5, 555.2]);
+      const off = frame(false), on = frame(true);
+      patches = Math.min(patches, nearStats.patches);
+      seen += through(off, on, 4).seen;
+      stray += through(on, off, 2).seen; // (drawn where the flat face is not, more than a pixel past its outline)
+    }
+    u.uDisplace.value = u.uWind.value = u.uTime.value = 0;
+    scene.remove(stone);
+    return { name, patches, stray, seen };
+  });
+  wall.visible = true;
+
   // moved after it was cut: whole and flat at once (its patches dropped by their owner's texel, its faces no longer cut)
   look([-2.5, 1.5, 0.3], [0, 1.5, 0]);
   const flatHere = frame(false);
@@ -407,5 +455,5 @@ export function renderNear() {
     }
     return { name: p.name, count };
   });
-  return { aside, textures, notched, coarse, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, moved, radius: SURFACE_RELIEF.displace.radius };
+  return { aside, textures, notched, coarse, holes, turned, walked, twoSided, warped, flatWarp, listed, mirrored, behind, blown, slivers, widths, moved, radius: SURFACE_RELIEF.displace.radius };
 }

@@ -19,7 +19,7 @@ import { GUN, HEARD, HURT } from '../data/tuning';
 import type { Game, HitOutcome } from '../systems/components';
 import { interactable } from '../systems/checkpoints';
 import { gateGrade, gateNear } from '../systems/gateWalk';
-import { landAhead } from '../systems/guidance';
+import { landLine } from '../systems/guidance';
 import { laidWords } from '../systems/laying';
 import { fogThreat } from '../systems/fogGates';
 import { aimPoint } from '../systems/lockOn';
@@ -59,7 +59,7 @@ import { menuOpen } from './menuKit';
 import { createHints } from './hints';
 import { createSteps, stepTips, tipWaiting } from './firstSteps';
 import { createTipCard, HUD_KEYCAP_CSS } from './tipCard';
-import { createNoticeBoard, createNoticeClock, createQuestNews } from './noticeFade';
+import { createAside, createNoticeBoard, createNoticeClock, createQuestNews } from './noticeFade';
 import { createMindHud, mendingInLight } from './mindHud';
 import { createMinimap, minimapYaw } from './minimap';
 import { PICTURE_LAYER, uiScale } from './uiScale';
@@ -133,7 +133,12 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
   const board = createNoticeBoard((text) => (noticeText.textContent = fill(text, true))); // a notice may name a button: {pause}
   const clock = createNoticeClock(performance.now());
-  const say = (text: string, must = false): void => void ((must || !dying) && board.say(text, clock.now, must));
+  const aside = createAside();
+  const say = (text: string, must = false): void => {
+    if (must) board.say(text, clock.now, true);
+    else if (menuOpen() && !g.sheltered) aside.keep(text, performance.now()); // the world is held, so it is the screen itself that says it: the map, a find's card
+    else if (!dying) board.say(text, clock.now);
+  };
   const banner = createBanner(); // a death, a horror's fall, a place: the great words (banner.ts)
   const great = { ...banner, show: ((...a: Parameters<typeof banner.show>) => void (dying || banner.show(...a))) as typeof banner.show };
   const show = (text: string): void => great.show(text, 'place');
@@ -145,7 +150,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
   const hours = createHourCards(g, (title, note) => great.show(title, 'hour', undefined, note), () => !dying && !cardsHeld());
   const calm = createCalm(g, () => !dying && !screenHeld && !menuOpen() && !opts.held?.() && (opts.quiet?.() ?? true));
   let calmNow = { hud: 0, camera: 0 };
-  const lootFeed = createLootFeed(g, dim, () => calm.poke()); // what is picked up from the slain (2026-12-28), over the counts at the lower right
+  const lootFeed = createLootFeed(g, dim, () => calm.poke(), () => clock.now); // what is picked up from the slain (2026-12-28), over the counts at the lower right
   const foes = createFoeBars(g, root);
   const tipCard = createTipCard(root); // the first steps' controls, as each is first needed (round 102)
   const tipsOn = (): boolean => opts.tips?.() ?? true;
@@ -360,8 +365,9 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       setText(echoesRow.extra, ready ? '▲' : '');
       setStyle(echoesRow.extra, 'display', ready ? 'inline' : 'none');
       const now = performance.now();
-      lootFeed.update(now);
-      clock.set(now, open && g.sheltered); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
+      clock.set(now, open);
+      lootFeed.update(clock.now);
+      if (!open) say(aside.take(now));
       board.step(clock.now, !dying && !cardsHeld() && !seen.busy); // (nor over what is being read on the low line)
       const mot = board.motion(clock.now);
       setStyle(notice, 'opacity', (mot.opacity * 0.9).toFixed(2));
@@ -370,6 +376,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
         notice.style.filter = still || mot.blur < 0.1 ? 'none' : `blur(${mot.blur.toFixed(1)}px)`;
         notice.style.transform = still ? 'translate(-50%,0)' : `translate(-50%,${mot.y.toFixed(1)}px)`;
       }
+      setStyle(heard, 'padding', lootFeed.up ? '0 21%' : '0 14%'); // (a long line of it would run into the names of what was picked up, at the right)
       lowLine(clock.now, now);
       const act = fightAction(g);
       const near = interactable(g);
@@ -382,7 +389,9 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
       if (mountKey !== mountTip) { mountTip = mountKey; mountTipUntil = 0; }
       const mountLine = fill(tr(mounted ? 'hud.mountRide' : 'hud.mountSummon', { name: tr(`mounts.name.${mounted ?? g.player.mount.selected}`) }));
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
-      const land = !act && !near && !gate && !seen.busy ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27); never under what is being read of what was just done
+      const ahead = !act && !near && !gate && !seen.busy ? landLine(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27); never under what is being read of what was just done
+      const aheadName = ahead ? story(getRegion(ahead.region)!.name) : '';
+      const land = mot.opacity > 0.3 && noticeText.textContent!.includes(aheadName) ? null : ahead; // (while the warning of it is up, that says it: the line takes over from it)
       const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
       const mountTurn = mountKey !== '' && !hands && !gate && !land && (!!mounted || (!act && !near)); // nothing that stands before it has the line
       if (mountTurn && busy === 'visible' && mountTipUntil === 0) mountTipUntil = now + MOUNT_TIP_MS; // its time runs from when it is first seen
@@ -392,7 +401,7 @@ export function createHud(g: Game, canvas: HTMLCanvasElement, painter: MapPainte
         : gate
         ? ['', `${tr('hud.gateLeads', { name: story(gate.leads) })}${threatWords(gateGrade(g, gate.id))}`, '']
         : land
-        ? ['', `${tr('hud.landAhead', { name: story(getRegion(land.region)!.name) })}${threatWords(land.grade)}`, '']
+        ? ['', `${tr('hud.landAhead', { name: aheadName })}${threatWords(land.grade)}`, '']
         : mountShown
           ? ['', mountLine, '']
           : act

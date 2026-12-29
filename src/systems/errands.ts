@@ -23,13 +23,13 @@ export function takeErrand(g: Game, id: string): boolean {
   return true;
 }
 
-/** Whoever is waiting for `id`: the person a quest under way brings it back to (null: nobody has asked for it, or they have it). */
+/** Whoever is waiting for `id`: the person a quest under way brings it back to (null: they have it, or nobody has asked for it, though the chain may have named their door). */
 export function wantedBy(g: Pick<Game, 'overworld'>, id: string): string | null {
   for (const [quest, stage] of g.overworld?.quests ?? []) {
     const stages = QUESTS[quest]?.stages ?? [];
     const k = stages.findIndex((s) => s.goal.kind === 'fetch' && s.goal.thing === id);
     const back = stages[k + 1]?.goal;
-    if (k >= 0 && stage >= 0 && stage <= k + 1 && (back?.kind === 'talk' || back?.kind === 'answer')) return back.npc; // (what is to be laid somewhere goes back to nobody: 2026-12-28)
+    if (k >= 0 && stage > 0 && stage <= k + 1 && (back?.kind === 'talk' || back?.kind === 'answer')) return back.npc; // (a quest's first stage is the asking itself; what is to be laid somewhere goes back to nobody: 2026-12-28)
   }
   return null;
 }

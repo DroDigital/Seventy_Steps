@@ -18,11 +18,12 @@ import { formReady, whenForm } from './errandCarveAhead';
 import { errandForm, isErrandForm, live, livingParts, stillParts } from './errandCurios';
 import type { Figure } from './figures';
 import { growthShown } from './growthShown';
+import { poseGroundPickup } from './groundPickups';
 import { investigator } from './investigator';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
-import { vialFigure } from './lootVial';
+import { VIAL_BELOW, vialFigure } from './lootVial';
 import { partGeometry } from './playerParts';
 import { playerStride } from './playerPose';
 import { pose } from './poses';
@@ -96,6 +97,17 @@ function loot(f: Figure, hide: readonly string[], pose: Pose): Exhibit {
   return exhibit(f.root, pose);
 }
 
+const VIAL_SHOWN = 1.6; // the moment of a Silver Vial's own time that its small picture shows: its hoops crossed and open
+
+/** A Silver Vial as it hangs in a hall, its light left out; it goes on living while it is looked at. */
+function silverVial(): Exhibit {
+  const f = vialFigure();
+  poseGroundPickup(f, VIAL_SHOWN); // before it is measured: unposed, its hoops lie flat about it
+  const x = loot(f, VIAL_BELOW, { way: 'stand', spin: 'round', pitch: 0.12, fill: 1.25 });
+  x.tick = (time) => poseGroundPickup(f, VIAL_SHOWN + time);
+  return x;
+}
+
 /** A small thing the off-hand takes up. */
 function prop(id: string, pose: Pose): Exhibit {
   const root = new THREE.Group();
@@ -143,7 +155,7 @@ function build(id: ShowId): Exhibit {
     case 'gun': return prop('gun', { way: 'lie', spin: 'sway', from: Math.PI / 2, roll: 0.3 });
     case 'laudanum': return prop('prop_laudanum', { way: 'stand', spin: 'round' });
     case 'reagent': return prop('prop_syringe', { way: 'lie', spin: 'round' });
-    case 'vial': return loot(vialFigure(), ['vial-halo'], { way: 'stand', spin: 'round', pitch: 0.16 });
+    case 'vial': return silverVial();
     case 'rounds':
     case 'silver': return loot(ammoFigure(id === 'silver'), ['ammo-gleam'], { way: 'stand', spin: 'round', pitch: 0.5, fill: 1.25 });
     case 'oil': return loot(oilFigure(), ['oil-drip', 'oil-ripple', 'oil-gleam'], { way: 'stand', spin: 'round', pitch: 0.4, fill: 1.2 });

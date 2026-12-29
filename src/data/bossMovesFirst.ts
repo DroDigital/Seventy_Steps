@@ -23,18 +23,18 @@ export const FIRST_MOVES = {
     charles_vial: own('projectile', { windup: 42, bolts: { speed: 10, radius: 0.32, lob: true }, pool: { radius: 1, life: 150, tick: 30, power: 0.12 } }, 'He throws a vial high, to break where you stood. Move once it leaves his hand, and keep off what it spills.'), // "a phial of colourless liquid which he threw"
     charles_splash: own('bite', { windup: 30, height: 0.8, reach: 1.1, radius: 0.45, arc: [10, -10], lunge: 0, leap: 3.5, power: 1, range: [0, 3], by: 'handR', from: 'phial' }, 'He dashes a phial in your face and leaps back into the dark. Guard it, or be out of his reach.'), // the phial "in the face of his father's slayer", then he "leapt backward into the black wood"
     charles_poison: own('grab', { windup: 30, reach: 1, height: 0.63, lunge: 0.8, power: 1.4, by: 'hands', from: 'phial' }, 'He seizes you by the throat to force his poison down it. A guard will not hold him: roll.'), // "seized him ... and forced poison down his throat" (Robert, by his own account)
-    charles_vials: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 9, radius: 0.32, lob: true }, pool: { radius: 0.9, life: 150, tick: 30, power: 0.1 } }, 'Three vials, thrown in a spread. They break where you are going: step back through a gap, not on.'),
-    charles_curse: own('roar', { windup: 40, active: 24, range: [0, 12], from: 'mouth' }, 'He speaks his father\'s curse, and it reaches the mind. Keep far from him while he speaks.'), // "May ne'er a noble of thy murd'rous line / Survive to reach a greater age than thine!"
+    charles_vials: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 9, radius: 0.32, lob: true }, pool: { radius: 0.9, life: 150, tick: 30, power: 0.1 } }, 'Three vials, thrown in a spread. They break where you are going: step back, not on.'),
+    charles_curse: own('roar', { windup: 40, active: 24, range: [0, 12], from: 'mouth' }, "He speaks his father's curse, and it reaches the mind. Steady yourself as he begins, or put stone between you."), // "May ne'er a noble of thy murd'rous line / Survive to reach a greater age than thine!"
   },
   the_outsider: {
-    outsider_rake: own('sweep', { windup: 20, arc: [40, -110], reach: 1.4 }, 'It rakes across from one side only, and far round. Go to the side it came from.'),
+    outsider_rake: own('sweep', { windup: 20, arc: [40, -110], reach: 1.4 }, 'It rakes across from one side only, and far round. Step back out of it, or roll through.'),
     outsider_clutch: own('grab', { windup: 32, reach: 0.9, lunge: 1.5 }, 'It lurches as it grabs, and covers ground doing it. Roll away early, and further than you think.'),
-    outsider_shriek: own('roar', { windup: 20, active: 24, range: [0, 9] }, "The revellers' shriek, as they saw it, takes the mind. Steady yourself, and keep your distance from it."),
+    outsider_shriek: own('roar', { windup: 20, active: 24, range: [0, 9] }, "The revellers' shriek, as they saw it, takes the mind. Put stone between you, and steady yourself after."),
     outsider_topple: own('delayed_slam', { windup: 48, arc: [30, -30], reach: 1.7 }, 'It topples onto you after a long, swaying breath. Do not roll early: roll as it falls.'),
     outsider_maul: own('combo', { windup: 18, arc: [70, -50], follow: 'outsider_maul_2' }, 'It claws twice and lurches in. Guard the claws, and roll the lurch.'),
     outsider_maul_2: link('combo_2', { windup: 12, arc: [-60, 70], follow: 'outsider_lurch' }),
     outsider_lurch: link('lunge', { windup: 28, active: 8, lunge: 2.4 }),
-    outsider_stumble: own('charge', { windup: 24, active: 28, lunge: 6, range: [4, 9] }, 'It stumbles across the hall at you, short and sudden. Step aside as it comes, not before.'), // (2026-12-04: 6 m over 28 frames, about 10 m/s; 14 was 18 m/s, past any body without wings)
+    outsider_stumble: own('charge', { windup: 24, active: 28, lunge: 6, range: [4, 9] }, 'It stumbles across the hall at you, short and sudden. Guard, or roll aside as it comes.'), // (2026-12-04: 6 m over 28 frames, about 10 m/s; 14 was 18 m/s, past any body without wings)
   },
   brown_jenkin: { // (2026-12-05, decided: its tale's, at a good-sized rat's size, docs/CREATURE_REVIEWS.md §5; its heights are of a body 0.16 m tall)
     jenkin_nip: own('bite', { reach: 0.45, radius: 0.22, lunge: 1, by: 'jaw', from: 'mouth' }, 'Quick and low, it nips and darts back. Block it, or be a step further off than it likes.'), // "he felt something bite at his ankle"
@@ -59,7 +59,7 @@ export const FIRST_MOVES = {
     ephraim_drawn_out: link('vortex_burst', { windup: 10, radius: 3.4, by: 'chest' }), // "through the whole body there passed a shivering motion"
   },
   colour_out_of_space: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §7: the shaft stands at the well and sweeps from there, and no longer falls on the investigator; the globules are cut, their weight to the column; it draws toward the well. `heart`: done from the fight's heart, the well's mouth)
-    colour_shaft: own('sweep_beam', { windup: 48, active: 72, recovery: 12, power: 1.4, poise: 1, range: [5, 22], sweep: { arc: [180, -180], length: 14, heart: true }, follow: 'colour_shaft_2', by: 'column' }, 'The shaft of colour stands up out of the well and sweeps the yard round, then back. Roll through it each time it comes.'), // "shoot up from the black pit like a softened ray from a searchlight"
+    colour_shaft: own('sweep_beam', { windup: 48, active: 72, recovery: 12, power: 1.4, poise: 1, range: [5, 22], sweep: { arc: [180, -180], length: 14, heart: true }, follow: 'colour_shaft_2', by: 'column' }, 'The shaft of colour sweeps the yard round, then back. Roll to the side it comes from, just before it reaches you.'), // "shoot up from the black pit like a softened ray from a searchlight"
     colour_shaft_2: link('sweep_beam', { windup: 30, active: 72, power: 0.7, poise: 1, sweep: { arc: [-180, 180], length: 14, heart: true }, by: 'column' }),
     colour_well: own('pool', { windup: 36, pool: { radius: 2.3, life: 360, power: 0.15 }, by: 'stream', from: 'wisp' }, // (2026-11-29: 0.25; with the bloom, half of what this early fight cost) "dull reflections in the little ground pools where the water had been emptied"
       'The ground under you goes grey and wrong. Step off it, and stay off it: it lingers.'),
@@ -79,14 +79,14 @@ export const FIRST_MOVES = {
     keziah_arms: own('vortex', { windup: 30, active: 48, rest: 240, range: [3, 8], pull: { speed: 3, range: 8 }, follow: 'keziah_throttle', by: 'arms' }, 'She crosses her arms, and you are drawn along their angle to her. Fight the pull, and roll as she reaches.'), // "dragged himself forward along a course determined by the angle of the old woman's arms"
     keziah_yank: own('grab', { windup: 26, reach: 1, radius: 0.6, height: 0.85, arc: [40, -40], power: 0.4, poise: 2, push: 4.2, range: [0, 2], by: 'hands' }, 'She seizes you by the shoulders and flings you into empty space. Roll from her hands, or come back in when you land.'), // "seized Gilman by the shoulders, yanking him out of bed and into empty space"
     keziah_eye: own('gaze', { windup: 34, active: 16, sanity: 0.6, by: 'head', from: 'brow' }, "The witch's look is short and sharp. Break her sight before it takes hold."), // "the evil, sardonic, and seemingly unmotivated stare of the beldame"
-    keziah_croak: own('roar', { windup: 46, active: 30, range: [0, 10], from: 'mouth' }, 'She croaks her ritual, and the words reach the mind. Keep far from her while she intones.'), // "a croaking voice that persuaded and threatened"; "intoning some croaking ritual"
+    keziah_croak: own('roar', { windup: 46, active: 30, range: [0, 10], from: 'mouth' }, 'She croaks her ritual, and the words reach the mind. Steady yourself as she begins, or put a wall between you.'), // "a croaking voice that persuaded and threatened"; "intoning some croaking ritual"
   },
   the_hound: {
     hound_snap: own('bite', { windup: 20, power: 0.7, follow: 'hound_snap_2', by: 'jaw' }, 'It snaps twice, the second quicker than the first. Guard both, or step back from the first.'),
     hound_snap_2: link('bite', { windup: 12, power: 0.6, lunge: 1, by: 'jaw' }),
     hound_pounce: own('lunge', { windup: 24, lunge: 6, follow: 'hound_worry', by: 'fore' }, 'It pounces from far off and worries what it lands on. Roll as it leaves the ground, and keep rolling.'),
     hound_worry: link('bite', { windup: 14, active: 10, arc: [40, -40], power: 0.7, by: 'jaw' }),
-    hound_wings: own('charge', { windup: 34, lunge: 10, radius: 0.9, height: 0.7, by: 'wings' }, 'It beats its wings and sweeps low and far. Step aside at the very last.'),
+    hound_wings: own('charge', { windup: 34, lunge: 10, radius: 0.9, height: 0.7, by: 'wings' }, 'It beats its wings and sweeps low and far. Roll aside at the very last.'),
     hound_dive: own('dive', { windup: 56, aloft: [6, 52], lunge: 7, power: 1.3, by: 'fore' }, "Its web-wings whir it up past any blade's reach, and it drops on you. A shot brings it down; else roll as it falls."), // (2026-12-04, asked: "shouldn't the hound ... have at least 1 flying attack": "the stealthy whirring and flapping of those accursed web-wings")
     hound_maul: own('combo', { arc: [60, -60], follow: 'hound_maul_2', by: 'foreR' }, 'Claw, claw, and the jaws. Guard the claws; roll the bite.'),
     hound_maul_2: link('combo_2', { arc: [-60, 60], follow: 'hound_maul_3', by: 'foreL' }),
@@ -96,19 +96,19 @@ export const FIRST_MOVES = {
   the_unnamable: { // (2026-12-06, decided: docs/CREATURE_REVIEWS.md §8, "Decided" 6-7: no tentacles; the lash is the threshing, the boards are falling bricks and plaster, the maw ends in the horns. Every number is as it was: each blow is given the part that does it, and that part alone is seen, as it strikes)
     unnamable_engulf: own('grab', { windup: 30, reach: 1.3, radius: 0.8, by: 'mass' }, 'It has no shape, and its grasp is wide. Roll away early; the guard is nothing to it.'), // "gored or smothered"; "a gelatin—a slime"
     unnamable_lash: own('tentacle_burst', { windup: 26, arc: [180, 0], by: 'hoof' }, 'Its bulk threshes round, a split hoof and claws flung out of it. Roll toward the side they came from.'), // "the print of a split hoof ... the marks of ... apelike claws"; "ploughed and kicked by ... infuriated herds" (the library's name of the blow is kept: its numbers are)
-    unnamable_shriek: own('roar', { windup: 18, active: 8, sanity: 1.1, by: 'bulk', from: 'core' }, 'A sudden shriek out of nothing takes the mind. Steady yourself.'), // "a piercing shriek just beside me"
+    unnamable_shriek: own('roar', { windup: 18, active: 8, sanity: 1.1, by: 'bulk', from: 'core' }, 'A sudden shriek out of nothing takes the mind. Put a wall between you, and steady yourself after.'), // "a piercing shriek just beside me"
     unnamable_boards: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 5, ring: [0, 4], delay: 46, radius: 1.4, look: 'rubble' }, by: 'bulk', from: 'core' }, 'Its threshing shakes loose bricks and plaster down about you, one after another. Keep moving between them.'), // "there came a hideous crash ... the fall of loose bricks and plaster"
-    unnamable_rush: own('charge', { windup: 26, lunge: 9, radius: 1, by: 'mass' }, 'It rushes the length of the room, unseen. Step aside when the air moves.'), // "a noxious rush of noisome, frigid air"; "a titanic buffet from an unseen entity of titanic size"
+    unnamable_rush: own('charge', { windup: 26, lunge: 9, radius: 1, by: 'mass' }, 'It rushes the length of the room, unseen. Roll aside when the air moves.'), // "a noxious rush of noisome, frigid air"; "a titanic buffet from an unseen entity of titanic size"
     unnamable_maw: own('vortex', { windup: 26, pull: { speed: 3.4, range: 9 }, follow: 'unnamable_maw_shut', by: 'bulk', from: 'core' }, 'It draws you into itself. Run out of the pull, then roll as its horns come.'), // "a vortex of withering, ice-cold wind"
     unnamable_maw_shut: link('vortex_burst', { windup: 6, reach: 2.1, radius: 1.5, height: 1, arc: [45, -45], by: 'horns' }), // (2026-12-06, reshaped, §9: the goring is the horns', before it and across, from its right to its left, as far as the burst reached; no longer all round it) // "the marks of horns on his chest"; "a beast with horns four inches long"
   },
   black_man: { // (2026-12-05, decided: he points, looks, waits and chokes, docs/CREATURE_REVIEWS.md §6: he throws nothing and holds nothing)
     blackman_regard: own('gaze', { windup: 40, active: 24, by: 'head', from: 'brow' }, 'He looks at you a long while, and the mind gives. Break his sight.'), // "bore no trace of expression on his small, regular features"
     blackman_draw: own('vortex', { active: 60, rest: 300, range: [3, 9], pull: { speed: 3, range: 9 }, follow: 'blackman_choke', by: 'armR', from: 'palmR' }, 'He points, and you go where he points. Fight the pull, and roll as his hands come up.'), // "He merely pointed"; "a dark open doorway on the right, to which the black man silently pointed"
-    blackman_door: own('teleport', { windup: 26, ahead: true, follow: 'blackman_choke' }, 'He is waiting ahead of you, where you were going. Turn aside before his hands close.'), // "Ahead was the robed black man"
+    blackman_door: own('teleport', { windup: 26, ahead: true, follow: 'blackman_choke' }, 'He is waiting ahead of you, where you were going. Step back before his hands close.'), // "Ahead was the robed black man"
     blackman_choke: link('grab', { windup: 22, reach: 1.1, height: 0.67, lunge: 0.6, power: 1.3, by: 'hands' }), // "seized and choked by the waiting black man"
     blackman_seize: own('grab', { windup: 34, reach: 1.1, height: 0.67, lunge: 1.6, power: 1.2, range: [0, 2.8], by: 'hands' }, 'His long hands reach for your throat as he steps in. A guard will not hold them: roll.'),
-    blackman_strike: own('sweep', { windup: 30, reach: 1.2, radius: 0.5, height: 0.67, arc: [80, -60], power: 1.1, range: [0, 2.4], by: 'handR' }, 'His long arm sweeps across. Guard it, or step inside his reach.'), // (what a tall man's body plainly can, docs/CREATURE_MODELS.md §3)
+    blackman_strike: own('sweep', { windup: 30, reach: 1.2, radius: 0.5, height: 0.67, arc: [80, -60], power: 1.1, range: [0, 2.4], by: 'handR' }, 'His long arm sweeps across. Guard it, or step back out of his reach.'), // (what a tall man's body plainly can, docs/CREATURE_MODELS.md §3)
     blackman_stride: own('charge', { windup: 30, active: 36, lunge: 6, power: 1.2, range: [4, 9], by: 'hands' }, 'He comes on in long strides, the clicks quickening. Roll aside as he arrives.'), // "there was a clicking whenever he changed position"
   },
   haunter_of_the_dark: {
@@ -128,7 +128,7 @@ export const FIRST_MOVES = {
     oldman_cutlass: own('combo', { arc: [90, -90], follow: 'oldman_cutlass_2', by: 'cane' }, 'As if by many cutlasses: three wide cuts, the last the heaviest. Guard two; roll the third.'),
     oldman_cutlass_2: link('combo_2', { windup: 12, arc: [-90, 90], follow: 'oldman_cutlass_3', by: 'cane' }),
     oldman_cutlass_3: link('combo_3', { windup: 24, arc: [120, -120], reach: 1.4, radius: 0.6, lunge: 0.8, by: 'cane' }),
-    oldman_pendulums: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 8, radius: 0.36 }, by: 'handL' }, 'The pendulums swing out of the bottles, three, slow and heavy. Step between them.'),
+    oldman_pendulums: own('projectile_fan', { windup: 48, bolts: { count: 3, spread: 36, speed: 8, radius: 0.36 }, by: 'handL' }, 'The pendulums swing out of the bottles, three, slow and heavy. Guard them, or roll through as they come.'),
     oldman_fog: own('teleport', { windup: 30, follow: 'oldman_cutlass', by: 'cane' }, 'A soft tapping of the cane behind you, and he is there, and the cutlasses with him. Turn, and guard.'),
     oldman_shipmates: own('eruption', { windup: 34, marks: { count: 3, ring: [1.6, 2.6], delay: 50, radius: 1.6 }, by: 'cane' }, 'He strikes the floor with his cane, and boot-heels come down on the marks about you. Leave them before they fall.'),
   },
@@ -140,10 +140,10 @@ export const FIRST_MOVES = {
     gorgon_dance: own('combo', { windup: 24, power: 1, arc: [180, -180], follow: 'gorgon_dance_2', by: 'tresses' }, 'She dances round once and lunges out of it. Guard the turn; roll the lunge.'),
     gorgon_dance_2: link('combo_3', { windup: 22, lunge: 2, by: 'hands', from: 'clawR' }),
     gorgon_tresses: own('tentacle_burst', { windup: 30, arc: [150, -150], reach: 2.6, by: 'tresses' }, 'The tresses sweep all about her, and far. Be beyond them, or roll through.'),
-    gorgon_portrait: own('sweep_beam', { windup: 40, sweep: { arc: [50, -50], length: 12, width: 0.8 }, by: 'braidR', from: 'knotR' }, "Her great braid uncoils and sweeps a short arc. Get behind where it began, or roll through."), // re-staged 2026-12-11 (¶, docs/creature_models/medusa_gorgon.md): her great braid, not the portrait's gaze; numbers kept
+    gorgon_portrait: own('sweep_beam', { windup: 40, sweep: { arc: [50, -50], length: 12, width: 0.8 }, by: 'braidR', from: 'knotR' }, 'Her great braid uncoils and sweeps a short arc. Run back, and roll as it reaches you.'), // re-staged 2026-12-11 (¶, docs/creature_models/medusa_gorgon.md): her great braid, not the portrait's gaze; numbers kept
   },
   voice_in_the_tomb: {
-    tomb_voice: own('roar', { windup: 30, active: 20, range: [0, 10], sanity: 0.9, by: 'tomb', from: 'aperture' }, 'The voice from the tomb takes the mind. Steady yourself, and do not linger near it.'),
+    tomb_voice: own('roar', { windup: 30, active: 20, range: [0, 10], sanity: 0.9, by: 'tomb', from: 'aperture' }, 'The voice from the tomb takes the mind. Put stone between you, and do not linger near it.'),
     // (2026-12-06, decided, docs/CREATURE_REVIEWS.md §9: nothing reaches up in the tale, and nothing is seen. The hand is replaced by the
     // "effluence of miasmal gases" that "rushed" from the "black aperture", at the hand's weight: the hand's wind-up; one bank, whose seven
     // ticks of 0.18 (35 at its damage) are the grab's 1.4 (36) to one who stands it out; struck from where it will cover, as the hand was from where it reached)

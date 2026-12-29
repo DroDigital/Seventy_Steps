@@ -40,6 +40,9 @@ import { createMapPainter } from '/src/ui/mapPainter.ts';
 import { createMinimap } from '/src/ui/minimap.ts';
 import { createMapScreen } from '/src/ui/mapScreen.ts';
 import { showCrash } from '/src/ui/crashScreen.ts';
+import { tipOf } from '/src/systems/deathNotes.ts';
+import { LINE_THERE } from '/src/data/uiMood.ts';
+import { epigraphKey } from '/src/data/regionEpigraphs.ts';
 import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
 import { createDeveloperCommands } from '/src/systems/developerCommands.ts';
 import { runCard } from '/src/ui/keepsake.ts';
@@ -282,6 +285,10 @@ export async function startLab() {
   };
   /** The dead of a fight chooses where to rise, before the fog of `boss`. */
   const risen = (boss) => { document.getElementById('world').style.display = 'none'; const fog = gatePlan(worldLayout()).fogs.find((f) => f.bosses.includes(boss)); g.events.emit('RiseChoice', { candle: { x: 0, z: 0, yaw: 0 }, wall: fog?.id ?? '' }); return wait(900); };
+  /** The dark after a death at `move`, once the line of it is wholly there. */
+  const fallen = async (move) => { await shell.veil.cover(story(signPlace('arkham_streets')?.name ?? 'Arkham').toUpperCase(), 0.1, story(tipOf(move)), undefined, true); shell.veil.progress(0.6); return wait(LINE_THERE + 400); };
+  /** The dark of a first journey to `region`, half its ground made. */
+  const journey = async (region) => { await shell.veil.cover(story(REGIONS.find((r) => r.id === region).name).toUpperCase(), 0.1, t(epigraphKey(region))); shell.veil.progress(0.6); return wait(LINE_THERE + 400); };
   /** Every thing the menus can show in the round, each on its own canvas (`turns`: how far round each is seen; `only`: these alone, larger). */
   const curios = async (turns = [0, 0.9], only) => {
     const sheet = document.createElement('div');
@@ -344,5 +351,5 @@ export async function startLab() {
   };
   /** The end of the page that is open. */
   const foot = () => panel()?.querySelectorAll('.scroll').forEach((b) => (b.scrollTop = b.scrollHeight));
-  return { ways, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { ways, waysSign, foot, lamp, lampSays, inquiry, question, toList, tap, hold, answer, allSaid, seen, sheet, HANDED, ERRAND_IDS, PLACE_IDS: Object.keys(PLACE_FORMS), bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, tipOf, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, fallen, journey, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

@@ -96,6 +96,7 @@ import { weatherSystem } from './weather';
 import { refreshSeals, registerSeals, sealSystem } from './seals';
 import { createReality, realitySystem, registerReality } from './reality';
 import { keptLampSystem } from './keptLamps';
+import { keptVialSystem, registerKeptVials } from './keptVials';
 import { reagentSystem, registerReagent } from './reagent';
 import { ALERT } from '../data/alertTuning';
 import { registerAlert } from './signatures/alert';
@@ -178,6 +179,7 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   g.overworld = createOverworld(START_SIGN);
   registerOverworld(g);
   registerGuide(g);
+  registerKeptVials(g); // 2026-12-28: a horror's Silver Vial rises where it fell
   registerArms(g);
   registerRelics(g);
   registerTally(g);
@@ -326,6 +328,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   fightSystem(g);
   realitySystem(g);
   keptLampSystem(g); // 2026-12-14: the lamp left at a light-bound horror's middle stands solid
+  keptVialSystem(g); // 2026-12-28: a slain horror's Silver Vial rises
   lockSystem(g);
   cameraSystem(g, input.lookX, input.lookY, dt);
   insightSystem(g);

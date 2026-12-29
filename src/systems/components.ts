@@ -189,6 +189,8 @@ export interface Tome {
   name: string;
   insight: number;
   vial?: boolean; // a Silver Vial: one more dose of West's Reagent
+  rose?: number; // the frame it began to rise, where the horror that kept it has just fallen (keptVials.ts); it is taken only once it has risen
+  from?: V3; // ...and where that horror went down
   note?: boolean; // a letter, clipping or report (documents.ts), not a tome
   echoes?: number; // an Echo cache (world/caches.ts), not a tome
   stones?: number; // ...holding star-stones besides (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
@@ -406,6 +408,7 @@ export interface Mind {
   mending: number; // sanity being regained a second now (0: not mending), for the HUD
   struck: Toll; // the last landed blow's toll on the mind (sanity.ts)...
   beheld: Toll; // ...and the last first sight's (insight.ts)
+  cries: Map<string, Toll>; // what each cry, gaze and dreaming cloud of a foe's has taken of it lately, and when it last did (2026-12-29: the word after a death, deathNotes.ts)
 }
 
 /** A toll on the mind taken once within a spell (round 12): when the spell began, and the most it has taken. */

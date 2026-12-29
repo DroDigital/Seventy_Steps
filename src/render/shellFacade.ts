@@ -9,7 +9,7 @@ import type * as THREE from 'three';
 import { hash2 } from '../core/rng';
 import type { HouseShell } from '../data/dungeonShells';
 import { DUNGEON } from '../data/tuning';
-import type { BoxPart } from '../world/dungeonParts';
+import type { BoxPart, Part } from '../world/dungeonParts';
 import type { BankEnd } from '../world/moundBanks';
 import { outerFace } from '../world/moundBanks';
 import { DIRS } from '../world/worldMap';
@@ -18,7 +18,7 @@ import { scaleRgb, type Rgb } from './palette';
 import { twoSided } from './shellRoofs';
 import type { ShellPiece } from './dungeonShell';
 
-const CLAD = 0.14; // the facing's distance off the wall's face
+export const CLAD = DUNGEON.relief + 0.02; // the facing's distance off the wall's face: past all that a room's posts and pilasters stand out of it, for they run through the wall (2026-12-28: at 14 cm they came through the boards by one, behind the windows)
 const DARK_PANE: Rgb = [0.07, 0.07, 0.08];
 const LIT_PANE: Rgb = [0.46, 0.34, 0.18];
 const BOARD: Rgb = [0.5, 0.44, 0.36];
@@ -62,8 +62,60 @@ export function windowSlots(a0: number, a1: number, margin = 1.5, step = 3.4): n
   return Array.from({ length: n }, (_, k) => (n > 1 ? a0 + margin + k * gap : (a0 + a1) / 2));
 }
 
-/** One window on a wall, its middle at `a` along and `y` up, `w` wide and `h` high. */
-export function windowAt(f: WallFrame, a: number, y: number, w: number, h: number, look: HouseShell, seed: number, out: ShellPiece[], base = CLAD): void {
+/** What is left of the stretch `a0`..`a1` when the `taken` ones are out of it, in order. */
+export function freeStretches(a0: number, a1: number, taken: readonly (readonly [number, number])[]): [number, number][] {
+  const out: [number, number][] = [];
+  let from = a0;
+  for (const [t0, t1] of [...taken].sort((p, q) => p[0] - q[0])) {
+    if (t1 <= from || t0 >= a1) continue;
+    if (t0 > from) out.push([from, t0]);
+    from = Math.max(from, t1);
+  }
+  if (from < a1) out.push([from, a1]);
+  return out;
+}
+
+const HOOD = 0.85; // how far a door's hood reaches past its opening
+const ROUND = 0.45; // how far the sills and shutters of the wall round an inner corner stand off it, and the air before them
+
+/**
+ * The stretches of an outer wall that something stands before (2026-12-28: a wall runs on a metre behind the wall of the room beside it, and the
+ * windows were spaced over all of it: the last hung half in that wall, its frame through the frames of the window round the corner): the
+ * walls of the other rooms, and the hoods of the ways in beside it. Of a metre that two walls in one line share, each has its half, or the last
+ * shutters of the one lay over the first of the other. `parts` the dungeon's.
+ */
+export function stoodBefore(p: BoxPart, parts: readonly Part[]): [number, number][] {
+  const f = wallFrame(p);
+  const [near, far] = [f.face + f.sign * 0.05, f.face + f.sign * 0.9].sort((a, b) => a - b) as [number, number];
+  const out: [number, number][] = [];
+  for (const q of parts) {
+    if (q === p || q.shape !== 'box' || q.look !== 'wall') continue;
+    const [q0, q1] = f.alongX ? [q.min.x, q.max.x] : [q.min.z, q.max.z];
+    const [o0, o1] = f.alongX ? [q.min.z, q.max.z] : [q.min.x, q.max.x];
+    if (q.max.y < f.y0 + 1 || q.min.y > f.y1) continue;
+    if (o0 < far && o1 > near) {
+      out.push([q0 - ROUND, q1 + ROUND]);
+      continue;
+    }
+    if (q.outer !== p.outer || Math.abs(outerFace(q) - f.face) > 0.01) continue;
+    if (q.min.y > f.y0 + 1) out.push([q0 - HOOD, q1 + HOOD]); // the wall over a way in, and the hood on it
+    else if (q0 < f.a0 && q1 > f.a0) out.push([q0, (f.a0 + q1) / 2]);
+    else if (q1 > f.a1 && q0 < f.a1) out.push([(q0 + f.a1) / 2, q1]);
+  }
+  return out;
+}
+
+/** The windows of an outer wall along what is left free of it: spaced as ever where nothing cuts it, a little closer on a cut one, and one alone, with no room for shutters, on a short piece of it. */
+function hung(a0: number, a1: number, taken: readonly (readonly [number, number])[]): { a: number; room: boolean }[] {
+  return freeStretches(a0, a1, taken).flatMap(([s0, s1]): { a: number; room: boolean }[] => {
+    const cut = s0 > a0 || s1 < a1;
+    if (cut && s1 - s0 < 3) return s1 - s0 < 1.9 ? [] : [{ a: (s0 + s1) / 2, room: false }];
+    return windowSlots(s0, s1, 1.5, cut ? 2.9 : 3.4).map((a) => ({ a, room: true }));
+  });
+}
+
+/** One window on a wall, its middle at `a` along and `y` up, `w` wide and `h` high; `room`: whether there is room beside it for shutters. */
+export function windowAt(f: WallFrame, a: number, y: number, w: number, h: number, look: HouseShell, seed: number, out: ShellPiece[], base = CLAD, room = true): void {
   const trim = look.trim;
   const roll = hash2(seed, Math.round(a * 7), Math.round(y * 5));
   const boarded = roll < look.boarded;
@@ -79,13 +131,13 @@ export function windowAt(f: WallFrame, a: number, y: number, w: number, h: numbe
   ]) out.push({ texture: 'wood+', geo });
   if (boarded) {
     for (let k = 0; k < 3; k++) out.push({ texture: 'wood+', geo: onWall(f, a, base + 0.2, y - h * 0.32 + k * h * 0.32, w + 0.5, 0.05, 0.26, scaleRgb(BOARD, 0.85 + 0.25 * hash2(seed, k, Math.round(a * 11)))) });
-  } else if (hash2(seed, Math.round(a * 13), Math.round(y * 3)) < look.shutters) {
+  } else if (room && hash2(seed, Math.round(a * 13), Math.round(y * 3)) < look.shutters) {
     for (const s of [-1, 1]) out.push({ texture: 'wood+', geo: onWall(f, a + s * (w / 2 + t + 0.32), base + 0.05, y, 0.58, 0.06, h + 0.2, scaleRgb(SHUTTER, 0.8 + 0.3 * hash2(seed, s, 5))) });
   }
 }
 
-/** A house room's outer wall dressed: its facing, its plinth, a board at each corner it turns, and its windows in two rows. */
-export function dressWall(p: BoxPart, ends: readonly [BankEnd, BankEnd], look: HouseShell, seed: number): ShellPiece[] {
+/** A house room's outer wall dressed: its facing, its plinth, a board at each corner it turns, and its windows in two rows, on the stretches of it that nothing stands before (`taken`). */
+export function dressWall(p: BoxPart, ends: readonly [BankEnd, BankEnd], look: HouseShell, seed: number, taken: readonly (readonly [number, number])[]): ShellPiece[] {
   const f = wallFrame(p);
   const out: ShellPiece[] = [];
   const corner = (e: BankEnd): number => (e === 'corner' ? CLAD : 0);
@@ -99,8 +151,8 @@ export function dressWall(p: BoxPart, ends: readonly [BankEnd, BankEnd], look: H
   }
   if (f.y1 - f.y0 < 3.5) return out;
   const rows = f.y1 - f.y0 >= DUNGEON.height - 0.5 ? [f.y0 + 2.2, f.y0 + 4.55] : [f.y0 + 2.2];
-  for (const a of windowSlots(f.a0, f.a1)) {
-    for (const y of rows) if (hash2(seed, Math.round(a * 5), Math.round(y * 9)) < look.windows) windowAt(f, a, y, 1.05, y < f.y0 + 3 ? 1.7 : 1.45, look, seed, out);
+  for (const { a, room } of hung(f.a0, f.a1, taken)) {
+    for (const y of rows) if (hash2(seed, Math.round(a * 5), Math.round(y * 9)) < look.windows) windowAt(f, a, y, 1.05, y < f.y0 + 3 ? 1.7 : 1.45, look, seed, out, CLAD, room);
   }
   return out;
 }

@@ -94,6 +94,15 @@ it.skipIf(!chrome && !process.env.CI)('notches a wall\'s corner at its joints, o
       expect(v.back, v.name).toBeLessThanOrEqual(v.deep + 2);
       expect(v.notched, v.name).toBeGreaterThan(0.1);
     }
+    // 2026-12-29: a face with slivers in it goes where the flat one does. Each patch's place on its face was worked out in the shader by a
+    // division by the face's area: a triangle a hundredth of a millimetre wide was thrown metres into the sky, another way each frame
+    expect(Math.min(...r.widths)).toBeGreaterThan(0.001);
+    expect(Math.max(...r.widths)).toBeLessThan(0.1);
+    for (const v of r.slivers) {
+      expect(v.patches, v.name).toBeGreaterThan(48);
+      expect(v.stray, v.name).toBe(0);
+      expect(v.seen, v.name).toBe(0);
+    }
     // drawn for a mirror's eye the wall is flat and whole, to the bit, and the picture after it is notched as before
     expect(r.aside).toEqual({ vsFlat: 0, after: 0 });
     // and no program reads more textures than every graphics card allows

@@ -620,7 +620,9 @@ What the engine does in the worker, without the rule and with it (Node, the code
 
 **In the wind.** What sways has a form too, but for grass and leaves (`worldMaterial.ts`). The wind moves a trunk in the vertex stage, at the flat faces' own corners and straight between them, so its patches must go exactly as those corners do.
 - What the wind does with each corner (its lean, its plant's phase, its bough's reach and phase) is packed in 32 bits (`displaceMesh.ts` `packBend`), in the number a face's own corners had to spare in the table.
-- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's three corners (`nearCarried`), as it already took a failing mind's warp.
+- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's own corners (`nearCarried`), as it already took a failing mind's warp.
+- How much of a point each of those corners has is written down as the face is cut (`displaceTess.ts` `packPlace`, one texel a patch), not worked out in the shader from where the point stands (2026-12-29). That took a division by the face's area, and the baked stones have triangles a hundredth of a millimetre wide and a metre long: their points came out at tens of thousands of times a corner's share, and were thrown across the sky.
+- Such a sliver faces no way of its own either: `displaceMesh.ts` `SLIVER` takes its facing from its corners' normals, and `nearSight.ts` never gives one up as seen from behind.
 - Two triangles are one face only where the wind treats the corners they share alike.
 - A twig thinner than 5 cm stays as it was.
 

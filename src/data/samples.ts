@@ -9,6 +9,7 @@
  */
 
 import { CREATURE_SETS, type CreatureSet, type CreatureSetId } from './creatureSets';
+import { PLACE_SETS, type PlaceSet, type PlaceSoundId } from './placeSets';
 import { PLANNED, type PlannedId } from './plannedSounds';
 import type { RoomSoundId } from './roomSounds';
 import type { StingerId } from './sounds';
@@ -402,8 +403,8 @@ export const PLANNED_SETS: Readonly<Record<PlannedId, SampleSet>> = Object.fromE
   PLANNED.map((p) => [p.id, { files: takes(p.file, p.takes), gain: p.gain, pitch: p.fit ? ([1, 1] as const) : ([0.96, 1.04] as const), planned: true }]),
 );
 
-/** A set by its id, a recorded one's or a planned one's. */
-export const setOf = (id: SampleSetId | PlannedId | CreatureSetId): SampleSet => SAMPLE_SETS[id as SampleSetId] ?? PLANNED_SETS[id] ?? creatureSet(id as CreatureSetId);
+/** A set by its id: a recorded one's, a planned one's, a creature's own (`deep_one.call`) or a place's (`dr_munoz/wake`). */
+export const setOf = (id: SampleSetId | PlannedId | CreatureSetId | PlaceSoundId): SampleSet => SAMPLE_SETS[id as SampleSetId] ?? PLANNED_SETS[id] ?? (id.includes('/') ? placeSet(id as PlaceSoundId) : creatureSet(id as CreatureSetId));
 
 const creatures = new Map<CreatureSetId, SampleSet>(); // (each made once: the sampler remembers what it last played of a set)
 /** A creature's own recording (2026-12-25: data/creatureSets.ts), as a set. Its files are fetched only while such a creature is about (render/audio/creatureVoices.ts). */
@@ -415,6 +416,23 @@ export function creatureSet(id: CreatureSetId): SampleSet {
     creatures.set(id, (made = set(takes(`foes/${who}/${what}`, n), gain)));
   }
   return made;
+}
+
+const places = new Map<PlaceSoundId, SampleSet>();
+const placed = (id: PlaceSoundId): PlaceSet => {
+  const [who, what] = id.split('/');
+  return (PLACE_SETS as Readonly<Record<string, Readonly<Record<string, PlaceSet>>>>)[who!]![what!]!;
+};
+/** A place's own recording (2026-12-28: data/placeSets.ts), as a set. Its files are fetched only while the investigator is there (render/audio/atm/places.ts). */
+export function placeSet(id: PlaceSoundId): SampleSet {
+  let made = places.get(id);
+  if (!made) places.set(id, (made = set(takes(`places/${id}`, placed(id).takes), placed(id).gain)));
+  return made;
+}
+/** A place's held recording: its file under audio/, its level, and the seconds between which it turns. */
+export function placeLoop(id: PlaceSoundId): { file: string; gain: number; loop: readonly [number, number] | null } {
+  const { gain, loop } = placed(id);
+  return { file: `places/${id}1`, gain, loop: loop ?? null };
 }
 
 /** Where a set's file is, under audio/. */

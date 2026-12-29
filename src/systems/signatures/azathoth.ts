@@ -44,6 +44,7 @@ function answer(g: Game, e: Entity, f: Fight): void {
     damage: Math.round(a.power * damage),
     poise: Math.round(a.poise * damage),
     leaves: { radius: a.pool.radius, life: a.pool.life, tick: a.pool.tick, damage: Math.max(1, Math.round(a.pool.power * damage)) },
+    move: 'heard',
   });
   if (f.sig.told) return;
   f.sig.told = 1;
