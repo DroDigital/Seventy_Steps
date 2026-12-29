@@ -101,12 +101,14 @@ What was chosen is a key (`data/outsideKeys.ts`), and every later word that hang
 
 ## 6. Their bodies
 
-**People** stand on the game's own rig (`docs/FIGURE_MODELS.md`), with its acts, hands, breath and gaze. A body is put together from good free models and made one: a base with hands (Microsoft Rocketbox, MIT), the clothes, hats and heads from museums' scans and open libraries (CC0, CC BY), each fitted, weighted, and painted broad and matt so that it stands beside the game's sculpted people as if one hand had made them all. **Beings** wear the
-bodies the game has for their kind (an Old One, a scholar of the Great Race, a cat), told apart by what they do, hold and wear.
+*Changed on 2026-12-29.* Until then they were to be put together from free models. Then the author wrote: "I have bought and connected a new tripo accounts with 6700 credits, so you can generate and implement all seen questgivers".
 
-- Every part's author, source and licence stand in `public/people/CREDITS.md`, with the notices that must travel. No licence that forbids what we do with it, no face of a real person, nothing taken from another game.
-- What the author asked of all models holds here: their own pictures, unbaked where they can be, parts of one body matched in colour, highlights kept, optimised only where needed.
-- No body stands stiff: weight on one leg, breath, a glance, an act with a beginning and an end; hands that face what they do.
+**People** are made as the fifteen of today were (`docs/FIGURE_MODELS.md`): a body from Tripo, by words (the same model, the same settings, the same frame of the prompt, so that all of them come from one hand), fitted to the game's own rig with its acts, hands, breath and gaze, and wearing Tripo's own picture, unbaked, its highlights left in. The words come from the tale and from section 2 of each one's sheet; the prompt, the takes and their numbers stand in the sheet and in `tools/people/sources.json`, so that any of them can be made again.
+**Beings** wear the bodies the game has for their kind (an Old One, a scholar of the Great Race, a cat), told apart by what they do, hold and wear. What a person holds or sits on comes from Tripo too where the eye comes close to it.
+
+- Several takes of each, held against the tale, against the sheet's *One would draw:*, and against all the others side by side: nobody is another's twin, nobody is prettier or younger than the tale has them, nobody wears the clothes of another year.
+- One look for all: brightness, strength of colour and grain like those of Morgan, Peaslee, Gilman and Zadok beside them, in one light.
+- No body stands stiff: weight on one leg, breath, a glance, an act with a beginning and an end; hands that face what they do; feet that never slide; and whoever speaks is seen to speak.
 - Compared in the game beside Morgan and Peaslee, by the lantern, in moonlight, from four sides and by the talk's own camera; three rounds at least.
 
 ## 7. What is held by tests
