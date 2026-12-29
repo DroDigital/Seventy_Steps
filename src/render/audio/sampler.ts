@@ -81,12 +81,13 @@ export function createSampler(e: AudioEngine, base = AUDIO_BASE): Sampler {
   const fetchOne = (ctx: BaseAudioContext, file: string): Promise<void> => {
     let p = pending.get(file);
     if (!p) {
+      const mine = (buf: AudioBuffer | null): void => void (pending.get(file) === p && buffers.set(file, buf)); // (let go while it was fetched, it is nobody's: not kept)
       p = fetch(`${base}${file}.mp3`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${file}: ${r.status}`))))
         .then((bytes) => ctx.decodeAudioData(bytes))
         .then(
-          (buf) => void buffers.set(file, buf),
-          () => void buffers.set(file, null), // the recipe plays instead
+          (buf) => mine(buf),
+          () => mine(null), // the recipe plays instead
         );
       pending.set(file, p);
     }
