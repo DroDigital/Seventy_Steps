@@ -8,7 +8,7 @@ import { wrapAngle } from '../src/core/geom';
 import { REGIONS } from '../src/data/regions';
 import { SHUT_INS } from '../src/data/shutIns';
 import { PLAYER } from '../src/data/tuning';
-import { interactable } from '../src/systems/checkpoints';
+import { interactable, travel } from '../src/systems/checkpoints';
 import { strike } from '../src/systems/combat';
 import { joinCompanion } from '../src/systems/coop';
 import { spawnCreature } from '../src/systems/creatures';
@@ -19,7 +19,7 @@ import { regionPlan } from '../src/world/regionPlan';
 import { shutInSpot } from '../src/world/shutInAt';
 import { surface } from '../src/world/terrain';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { goTo, record, sendAway } from './worldHelpers';
+import { goTo, record, sendAway, slay } from './worldHelpers';
 
 const button = (b: Button): InputFrame => ({ ...emptyInput(), pressed: { ...emptyInput().pressed, [b]: true } });
 const press = (o: Partial<InputFrame> = {}): InputFrame => ({ ...button('interact'), ...o });
@@ -112,6 +112,51 @@ describe('knocking at a lit door', () => {
       for (let i = 0; i < 160; i++) stepGame(g, emptyInput());
       expect(said.length, `${when}: nobody answers`).toBe(0);
       expect(knocked.length, `${when}: and nobody raps on`).toBe(raps);
+    }
+  });
+
+  it('is not called off by what only burns him, nor by a blow at the companion; but death ends it, and nothing of it is left when he rises', () => {
+    for (const when of ['on the way up', 'while he raps']) {
+      for (const how of ['a burn', 'a blow at the companion', 'death'] as const) {
+        const { g, me, move } = before('herrero', 2.4);
+        sendAway(g);
+        joinCompanion(g);
+        const [said, knocked] = [record(g, 'Talked'), record(g, 'Knocked')];
+        stepGame(g, press());
+        for (let i = 0; i < 200 && !(when === 'on the way up' ? g.player.knock!.frame > 8 : knocked.length === 1); i++) stepGame(g, emptyInput());
+        const foe = spawnCreature(g, 'ghoul', { x: me().pos.x + 3, z: me().pos.z, yaw: 0 })!;
+        const blow = { damage: 5, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false };
+        if (how === 'a burn') strike(g, foe, g.player.id, { ...blow, lingering: true });
+        if (how === 'a blow at the companion') strike(g, foe, g.coop!.seat.id, blow);
+        if (how === 'death') slay(g, foe);
+        expect(!!g.player.knock, `${when}: ${how}`).toBe(how !== 'death');
+        if (how === 'death') expect(move()).toBe('death');
+        sendAway(g);
+        const raps = knocked.length;
+        for (let i = 0; i < 900 && move() === 'death'; i++) stepGame(g, emptyInput());
+        for (let i = 0; i < 160; i++) stepGame(g, emptyInput());
+        expect(said.length, `${when}: ${how}`).toBe(how === 'death' ? 0 : 1);
+        if (how !== 'death') continue;
+        expect(g.ecs.c.health.get(g.player.id)!.hp, `${when}: risen`).toBeGreaterThan(0);
+        expect([knocked.length, move(), g.player.knock], `${when}: ${how}`).toEqual([raps, null, null]);
+      }
+    }
+  }, 60000);
+
+  it('is called off by a journey begun from the map meanwhile: he kneels where he arrives, and walks nowhere of himself', () => {
+    for (const when of ['on the way up', 'while he raps']) {
+      const { g, me, move } = before('ammi', 2.4);
+      sendAway(g);
+      const [said, knocked] = [record(g, 'Talked'), record(g, 'Knocked')];
+      stepGame(g, press());
+      for (let i = 0; i < 200 && !(when === 'on the way up' ? g.player.knock!.frame > 8 : knocked.length === 1); i++) stepGame(g, emptyInput());
+      expect(travel(g, 'hub_quad')).toBe(true);
+      expect([g.player.knock, move()], when).toEqual([null, null]);
+      const at = { ...me().pos };
+      for (let i = 0; i < 240; i++) stepGame(g, emptyInput());
+      expect(Math.hypot(me().pos.x - at.x, me().pos.z - at.z), when).toBeLessThan(0.05);
+      expect(g.player.kneeling, when).not.toBeNull();
+      expect(said.length, when).toBe(0);
     }
   });
 

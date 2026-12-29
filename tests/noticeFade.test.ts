@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { REAGENT } from '../src/data/tuning';
 import { createWorldGame } from '../src/systems/game';
 import { talk } from '../src/systems/npcs';
-import { NOTICE, createNoticeBoard, createNoticeClock, createQuestNews, noticeGone, noticeHold, noticeOpacity } from '../src/ui/noticeFade';
+import { give } from '../src/systems/questGifts';
+import { NOTICE, createAside, createNoticeBoard, createNoticeClock, createQuestNews, noticeGone, noticeHold, noticeOpacity } from '../src/ui/noticeFade';
 
 describe('round 58: a notice stands long enough to read, and fades slowly', () => {
   it('stands longer for longer words, within bounds', () => {
@@ -83,6 +85,36 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
     expect(NOTICE.queued).toBe(3);
   });
 
+  it('what waits goes before what is said just as the one up has run out: a warning and its advice are not parted by a parry', () => {
+    const { screen, board } = rig();
+    const hold = noticeHold('ELDER SIGN FOUND');
+    board.say('ELDER SIGN FOUND', 0);
+    board.say('THIS GATE LEADS TO PNAKOTUS', 0);
+    board.say('NEARER YOUR STRENGTH: ARKHAM', 0);
+    board.say('PARRY', hold + 5); // before the frame that would have taken the next
+    expect(screen.text).toBe('THIS GATE LEADS TO PNAKOTUS');
+    const seen: string[] = [];
+    for (let now = hold + 16; now < 20_000; now += 16) {
+      board.step(now);
+      if (screen.text !== seen[seen.length - 1]) seen.push(screen.text);
+    }
+    expect(seen).toEqual(['THIS GATE LEADS TO PNAKOTUS', 'NEARER YOUR STRENGTH: ARKHAM', 'PARRY']);
+  });
+
+  it('one that waits, or is up, and is then said as one that must be read, is one from then on', () => {
+    for (const waits of [false, true]) {
+      const { screen, board } = rig();
+      if (waits) board.say('PARRY', 0);
+      board.say('A STAR-STONE', 0);
+      board.say('A STAR-STONE', 10, true);
+      board.step(20, false); // a veil falls
+      board.step(30_000, false);
+      expect(screen.text).toBe(waits ? 'PARRY' : '');
+      board.step(30_016, true);
+      expect(screen.text).toBe('A STAR-STONE');
+    }
+  });
+
   it('a notice that must be read waits past the three, so the quest done and the next one begun are both shown at a horror\'s fall', () => {
     const { screen, board } = rig();
     const fall = ['A STAR-STONE', 'RELIC · THE RING · KEPT', 'SILVER ROUNDS · +6', 'ECHOES · +2,200'];
@@ -159,7 +191,7 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
 });
 
 describe("the notices' clock", () => {
-  it('stands while a talk is open, so what is given in one is read after it', () => {
+  it('stands while a screen is open, so what is given in a talk is read after it, and what a fall left after the card of its relic', () => {
     const clock = createNoticeClock(5000);
     expect(clock.now).toBe(0);
     clock.set(5016, false);
@@ -176,6 +208,39 @@ describe("the notices' clock", () => {
     expect(clock.now).toBe(400);
     clock.set(90_000, false);
     expect(clock.now).toBe(400 + NOTICE.frame);
+  });
+});
+
+describe('what a screen says behind itself', () => {
+  it('is shown after it if it was the last thing done there, once, and is stale any later', () => {
+    const aside = createAside();
+    expect(aside.take(0)).toBe('');
+    aside.keep('THE CAVALRY SABRE IN HAND', 1000); // a find's card says it and is put away in the same breath
+    expect(aside.take(1016)).toBe('THE CAVALRY SABRE IN HAND');
+    expect(aside.take(1032)).toBe('');
+    aside.keep('PRESS AGAIN TO CLEAR 3 MARKERS', 5000); // the map, put away ten seconds later
+    expect(aside.take(15_000)).toBe('');
+    expect(aside.take(15_016)).toBe('');
+  });
+});
+
+describe('what a favour gives', () => {
+  it('is said as one that must be read, whichever of the things with no count of its own on the screen it is', () => {
+    for (const gift of [{ vial: true }, { stones: 1 }, { stones: 2 }, { silver: 4 }] as const) {
+      const g = createWorldGame();
+      const said: { text: string; must?: boolean }[] = [];
+      g.events.on('Notice', (n) => said.push({ ...n }));
+      give(g, gift, 'a test');
+      expect(said, JSON.stringify(gift)).toHaveLength(1);
+      expect(said[0].must, JSON.stringify(gift)).toBe(true);
+    }
+    const g = createWorldGame();
+    g.player.reagentMax = REAGENT.maxDoses; // a kit that holds no more: its worth is given, and said
+    const [said, before]: [string[], number] = [[], g.player.echoes];
+    g.events.on('Notice', (n) => said.push(n.text));
+    give(g, { vial: true }, 'a test');
+    expect(g.player.echoes - before).toBe(REAGENT.surplus);
+    expect(said[0]).toContain(String(REAGENT.surplus));
   });
 });
 
