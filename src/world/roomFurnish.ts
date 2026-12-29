@@ -71,8 +71,8 @@ export function furnish(w: WorldLayout, region: RegionDef, dungeon: string, r: R
     w.tomes.push({ name: WEAPONS[d.weapon].name, insight: 0, weapon: d.weapon, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
   if (d.vial) {
-    const p = pt(d.tome ? [s.tome[0], -s.tome[1]] : s.tome);
-    w.tomes.push({ name: d.vial, insight: 0, vial: true, region: region.id, at: { x: p.x, z: p.z, yaw: face } });
+    const p = pt(d.boss ? d.bossAt ?? s.centre : d.tome ? [s.tome[0], -s.tome[1]] : s.tome); // a horror's comes once it is slain, where it first stood: floor known to be clear, in the middle of the hall (2026-12-28; it lay off by a wall from the first)
+    w.tomes.push({ name: d.vial, insight: 0, vial: true, ...(d.boss && { after: d.boss.map((id) => `boss:${id}`) }), region: region.id, at: { x: p.x, z: p.z, yaw: face } });
   }
   const spread = r.size === 3 ? 6 : 2.5;
   (d.boss ?? []).forEach((id, k) => {
