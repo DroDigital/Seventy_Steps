@@ -142,5 +142,5 @@ export function crowninshieldDoor(k: SceneKit): void {
   k.put('sc_boards', -1.3, 0.6, { walk: true, face: 70, s: 0.8 });
   k.put('sc_prints', 3.4, 0.1, { v: 1, face: 180, s: 0.75 });
   k.motes(0.2, 0, 1.4, [0.95, 0.8, 0.5], { rate: 2.5 });
-  k.chest(2.9, -2);
+  k.chest(0.3, -3.7); // (beside the door, not before it: whoever knocks there stood behind it all through a talk, 2026-12-29)
 }

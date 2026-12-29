@@ -110,10 +110,10 @@ export function marshRefinery(k: SceneKit): void {
   k.put('sc_counter', 6.2, -8.2, { v: 0, face: 300, s: 0.95 });
   k.put('lightpost', 8.2, -4.6, { lit: 'lamp', face: 120, s: 0.95 });
   k.put('sc_prints', 5, 0.2, { v: 1, face: 6, s: 0.85 });
-  k.chest(3.4, 1.8);
+  k.chest(6.2, 3.4); // (by the crates, ready for the cart: not before whoever keeps the counter)
   k.flask(3.4, -3.3);
-  k.keep(3.6, 7);
-  for (const [a, c] of [[5.4, 2.6], [5, -1.4], [3.6, -6.2], [7.4, 1.2]] as const) k.post(a, c);
+  k.keep(7.2, -1.4);
+  for (const [a, c] of [[5, 1.9], [5, -1.4], [3.6, -6.2], [7.4, 1.2]] as const) k.post(a, c);
   k.strew(5, 2, 8, (a, c, i) => k.put(i % 2 ? 'rh_plank' : 'sc_boards', a, c, { face: k.rng() * 360, walk: true }));
 }
 
@@ -140,5 +140,5 @@ export function zadoksSlip(k: SceneKit): void {
   k.glow(-8.5, 0.8, 'green', 0.9, 1.2);
   k.mist(-6, 0, 9);
   k.fx(-9, 0.6, 0, 8);
-  k.chest(1.2, -1.8);
+  k.chest(1.2, 5.2);
 }

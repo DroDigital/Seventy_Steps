@@ -22,7 +22,7 @@ export const DEEDS: Readonly<Record<string, Deed>> = {
   // --- with people: an answer in a talk
   nothing_seen: { weight: WEIGHT.silence, line: 'I said that it was nothing worth their worrying over.' },
   left_gilman: { weight: WEIGHT.wrong, about: 'gilman', realm: 'arkham', line: 'I told Gilman that he should try to sleep, and that I would come back.' },
-  cold_doctor: { weight: WEIGHT.wrong, about: 'herrero', realm: 'hub', line: "I set the ammonia down at the doctor's own door." },
+  cold_doctor: { weight: WEIGHT.wrong, about: 'herrero', realm: 'hub', line: 'I took the ammonia up to the doctor after all.' },
   kept_leaf: { weight: WEIGHT.betrayal, about: 'elwood', realm: 'arkham', line: 'I told Elwood that the leaf was not there. I have it.' },
   amulet_kept: { weight: WEIGHT.wrong, about: 'robber', realm: 'arkham', line: 'I told him that the jade was not there. I have it.' },
   a_rat: { weight: WEIGHT.silence, about: 'morgan', realm: 'hub', line: 'I told Dr. Morgan that it was a rat.' },

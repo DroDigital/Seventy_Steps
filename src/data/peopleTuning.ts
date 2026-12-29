@@ -13,6 +13,7 @@ export const PLACE_PLAN = {
   litter: 1.2, // metres: how broad such a small thing is at most
   lamp: [0.5, 0.7], // metres from them their lamp is set down: toward whoever comes, so that what is seen of them is lit, and to the side of the hand that holds nothing
   look: 6, // metres farther out than they are, on the middle line of the way in: what they look toward if nobody says where they look
+  things: { near: 2, far: 4.5, aside: 60 }, // the place's chest, its oil, its keepsake and what somebody sends for: never nearer to them than `near`; within `far` never less than `aside` degrees off the way one comes to them, or it stands in the picture before their faces for as long as they talk
 } as const;
 
 /** Them in the running game (systems/placeFolk.ts). */

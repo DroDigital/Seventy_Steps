@@ -26,7 +26,7 @@ import { folkSystem, standing, stoodAt } from '../src/systems/placeFolk';
 import { parseSave, snapshot } from '../src/systems/save';
 import { hasLineOfSight, resolveCapsule } from '../src/world/colliders';
 import { isFloor, onBoards, riseAbout, seenFrom, standingAbout } from '../src/world/errandSpots';
-import { landsOwn, type PersonSpot } from '../src/world/placePeople';
+import { aside, landsOwn, type PersonSpot } from '../src/world/placePeople';
 import { personSpots } from '../src/world/personAt';
 import { poiSite, poiSitesOf, type PoiSite } from '../src/world/poiSites';
 import { regionPlan, type RegionPlan } from '../src/world/regionPlan';
@@ -152,8 +152,8 @@ describe('those who wait at the places of interest', () => {
       const lit = one.who.body.kind === 'light' || (one.who.light !== undefined && one.who.light !== 'none');
       const props = [...regionPlan(regionOf(one.region)).props.values()].flat();
       const share = seenFrom(one.spot, standingAbout(props, one.spot, 24)).light;
-      // (since 2026-12-29: Ed stands as near his door as a hand must to knock on it, and later sits against it. Who comes from behind sees the one door in a field, and goes round it)
-      const most = one.who.id === 'ed' ? 0.5 : 0.6;
+      // (since 2026-12-29: Ed stands as near his door as a hand must to knock on it, and later sits against it, so that the whole half behind it is the door's. Who comes from behind sees the one door in a field, and goes round it)
+      const most = one.who.id === 'ed' ? 0.45 : 0.6;
       if (!lit && PLACE_PEOPLE.some((p) => p.id === one.who.id)) expect(share, `${one.name}: from how many of a hundred sides`).toBeGreaterThanOrEqual(most);
     }
   });
@@ -185,12 +185,9 @@ describe('those who wait at the places of interest', () => {
     }
   });
 
-  it('stand two metres clear of what is taken up at their place', () => {
-    for (const { name, spot, site } of all) {
-      for (const what of ['chest', 'flask', 'keep', 'errand'] as const) {
-        const at = site[what];
-        if (at) expect(metres(at, spot), `${name}: the ${what}`).toBeGreaterThanOrEqual(2);
-      }
+  it('have what is taken up at their place out of the way of a talk: its chest stood before the figure at the Crowninshield door all through what it had to say', () => { // (2026-12-29, seen in the running game)
+    for (const { name, spot, site } of all) for (const [what, q] of Object.entries({ chest: site.chest, oil: site.flask, keepsake: site.keep, 'thing sent for': site.errand })) {
+      if (q) expect(aside(q, spot, site), `${name}: the ${what} is ${metres(q, spot).toFixed(1)} m from them, in the picture of whoever talks with them (PLACE_PLAN.things)`).toBe(true);
     }
   });
 

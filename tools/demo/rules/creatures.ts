@@ -123,6 +123,7 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/epilogues.ts', decl: 'FATES', shape: 'properties', keep: npcs },
   { file: 'src/data/epiloguesMore.ts', decl: 'MORE_FATES', shape: 'properties', keep: () => false }, // (the demo has no ending, and so no last page: nobody's is told in it)
   { file: 'src/data/npcActs.ts', decl: 'ACTS', shape: 'properties', keep: npcs },
+  { file: 'src/data/overheard.ts', decl: 'NOT_BEFORE', shape: 'properties', keep: (id) => npcs(id) || shutIns(id) },
   { file: 'src/data/overheard.ts', decl: 'MET', shape: 'properties', keep: (id) => npcs(id) || shutIns(id) }, // (those who wait at the places have theirs in their own files: rules/outside.ts)
   // those shut in behind the lit doors (data/shutIns.ts, 2026-12-27): the arrays of the realms the demo has not are cut whole, and those of its own two (HUB, ARKHAM) stand
   ...['PROVIDENCE', 'COAST', 'HILLS', 'DREAM'].map((decl): PruneRule => ({ file: 'src/data/shutIns.ts', decl, shape: 'elements', by: 'id', keep: shutIns })),

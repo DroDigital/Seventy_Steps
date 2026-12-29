@@ -62,6 +62,16 @@ export function freeSpots(at: PersonSpot, site: Pick<PoiSite, 'yaw'>): XZ[] {
   ];
 }
 
+/** Whether a thing of the place's own (its chest, its oil, its keepsake, what is sent for) lies out of the way of a talk with whoever stands at `at`. */
+export function aside(thing: XZ, at: PersonSpot, site: Pick<PoiSite, 'yaw'>): boolean {
+  const [dx, dz] = [thing.x - at.x, thing.z - at.z];
+  const far = Math.hypot(dx, dz);
+  if (far < P.things.near) return false;
+  if (far >= P.things.far) return true;
+  const ways = backTurned(at, site) ? [at.yaw, site.yaw] : [at.yaw];
+  return ways.every((yaw) => (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / far < Math.cos((P.things.aside * Math.PI) / 180));
+}
+
 /** Whether a piece of the scene is a small thing lying about: a bone, a board, a tuft. Never what is walked on, burns, or is a light. */
 const litter = (p: Prop): boolean =>
   p.kind === 'set' && !!p.set && !p.set.lit && !p.set.glow && !isPaving(p.set.id) && !isStair(p.set.id) &&

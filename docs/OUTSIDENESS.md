@@ -83,7 +83,7 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 |---|---|---|---|---|
 | `nothing_seen` | whoever is spoken to first after the sky (Morgan, Gilman and the lit doors have their own words for it; Peaslee if nobody else) | *Nothing worth your worrying over.* | they leave off watching for it | 3 |
 | `left_gilman` | Gilman, who has said first: *It's when I sleep that she has me. It's easier with somebody in the room.* | *You should try to sleep. I will come back.* | he is alone with it | 5 |
-| `cold_doctor` | Señora Herrero's favour: the ammonia set down at the doctor's own door | *Leave it for the doctor.* | she sits under him in the cold; his fight's first part is a fifth shorter, and he is courteous | 5 |
+| `cold_doctor` | Señora Herrero's favour: the ammonia that has been brought to her step, taken up to the doctor after all | *I will take it up to him first. He has been kind.* | she sits under him in the cold; his fight's first part is a fifth shorter, and he is courteous | 5 |
 | `kept_leaf` | Elwood's door: the leaf with Gilman's name | *It was not there. You can stop looking.* | the hold on Gilman stays; kept, the leaf shows one hidden thing more | 8 |
 | `amulet_kept` | the robber's door: the jade amulet | *It was not there.* | he goes on listening for the hound; kept, it bays far off when something hunts one | 5 |
 | `a_rat` | Morgan, from III: *Let me see that wrist.* | *A rat, I suppose. I was asleep.* | he puts iodine on it | 3 |
@@ -218,8 +218,8 @@ Hands: the wheel, W and S, the arrows, the D-pad or the stick move the light; E,
 One file a person, whatever kind of person: `data/asks/<who>.ts`, found by `asksOf(who)` (what the people of the places bring of their own, and what whoever sends one there can be asked about them, stands in their file: `data/placePeople/`). Conditions are data and not code (`Cond`, `systems/conditions.ts`), so that a test can walk them and the demo can prune them. The shapes are in `data/asks/types.ts`:
 
 - **`Inquiry`**: what the investigator can ask (`say`), and what is said to it (`then`); `first` puts it above the others, `once` takes it off when it has been asked, `starts` and `marks` begin a quest and mark a place.
-- **`Question`**: what somebody asks him (`asks`), and the **`Reply`**s he can choose from. A reply may be a deed (`deed`), take one back (`turn`), stand by whoever asked (`stood`), give or cost something, or take a step.
-- **`Cond`**: how far a quest is, who has fallen, whom one has met, what has been told or done, the stage of the path; whether it is the first meeting with them or a later one (`again`), and whether something was only now decided between the two (`just`: what is said at once of a thing, and what there has to have been a while for).
+- **`Question`**: what somebody asks him (`asks`), and the **`Reply`**s he can choose from. A reply may be a deed (`deed`), take one back (`turn`), stand by whoever asked (`stood`), give or cost something, or take a step. One that only asks something back (`asking`) is a tap and decides nothing: it stands on the list once a meeting, and the question goes on waiting. What it answers with may be one line at a time (`inTurn`), the next each time, so that nobody hears the same again.
+- **`Cond`**: how far a quest is, who has fallen, whom one has met, what has been told or done and what never was, or is taken back (`undone`), the stage of the path; whether it is the first meeting with them or a later one (`again`), and whether something was only now decided between the two (`just`: what is said at once of a thing, and what there has to have been a while for).
 
 Two rows with the same words and different conditions are one row whose answer changes with the world.
 
