@@ -17,6 +17,7 @@ import { DUNGEON } from '../data/tuning';
 import { kitIdOfRoom, kitOfRoom, roomPoint, type DungeonLayout, type RoomLayout } from '../world/dungeonKit';
 import { standing } from '../world/dungeonParts';
 import { isAbyss } from '../world/abyssStair';
+import { clearStanding, tellStanding } from './standing';
 import { stairNewels } from './stairNewels';
 import { baysOf, cornersOf, pillarsOf, roomStyle } from '../world/roomStyle';
 import { DIRS } from '../world/worldMap';
@@ -159,6 +160,7 @@ function hall(d: DungeonLayout, r: RoomLayout, kitId: KitId, kit: DungeonKit, c:
       ledger.add(Object.values(stood).flat(), true);
       for (const key of Object.keys(stood) as (keyof Out)[]) out[key].push(...stood[key]);
       log?.items.push({ item: what, x: p.x, z: p.z, geos: Object.values(stood).flat() });
+      tellStanding(d, { item: what, room: r, at: { x: p.x, y: r.level + 1.1, z: p.z } });
     }
   }
   for (let k = 0; k < 5 && list.length; k++) { // small things strewn on the floor
@@ -210,6 +212,7 @@ export const dressing = (d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at:
 
 /** The same a room at a time (2026-12-22: it was one step, however many rooms: a frame that stood still as a dungeon came near). */
 export function* dressRooms(d: DungeonLayout, colour: (kit: DungeonKit) => Rgb, at: Origin, lights: LightSpot[], decor: readonly Prop[] = [], log?: DressLog): Generator<Dressed[], void> {
+  clearStanding(d);
   const torches = lights.filter((l) => l.kind === 'torch');
   const crypt = __DEMO__ ? undefined : cryptOf(d);
   for (const r of d.rooms) {
