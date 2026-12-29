@@ -8422,6 +8422,22 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
 
+## 2026-12-29, no slab of stone thrown across the sky (asked, with two recordings: "fix this glitch")
+
+- **What it was**: long flat shreds of a stone's own texture, shot sideways from the tops of the standing stones 7 to 10 metres away and thrown another way each frame. The place is the altar on Sentinel Hill
+  (`dunwich_sentinel_altar`), at a sanity of about 30. Found again in the running game there, from just outside the ring, in every frame taken; from
+  within it, with every stone nearer than the 7 metres where the warp begins, there was nothing to see, before or after.
+- **Why**: within 10 m a face is drawn as patches (docs/SURFACE_MAPS.md), which must go where a failing mind's warp takes the flat face's corners. The shader worked out how much of each point belongs to each corner from where the point
+  stands, dividing by the face's area. The baked stones have triangles 0.006 mm wide and up to a metre long; in 32 bits those shares came out at up to 60,000 where none may pass 1, and a warp of a centimetre became hundreds of metres.
+  Only a failing mind (`uDisplace`) and what sways ask for the shares, so it was not seen with a calm mind.
+- **Chosen**: the cutter knows those shares exactly, so it writes them down (`displaceTess.ts` `packPlace`, one texel a patch) and the shader no longer divides at all. No point can go further than its face's corners, however thin the face. **Not chosen**: a
+  better-conditioned solve, or shares held between 0 and 1, which would still guess, and leaving the slivers out, which would open hairlines where they stood.
+- **Its other places**: the same sum carried whatever sways, at any sanity: a test face of such slivers threw 334,000 pixels in a gale. 211 slivers thinner than 0.05 mm lie in 18 of the 342 baked models: 132 in `gate_demon_ring`, others in `nt_menhir_a` and
+  `_c`, `rock_tall`, `wf_barn`, the lilies. All go through the one function. A sliver's own facing is rounding noise too, and one turned over by it was given up as seen from behind, a pixel of sky showing along it: it takes its corners' normals now (`displaceMesh.ts` `SLIVER`).
+- **Measured** (`tests/renderNear.ts` `slivers`, twelve of them in a face as far from the world's middle as the altar): pixels drawn outside the flat face, 73,421 before in a failing mind's warp and 333,782 in a gale, none after; pixels of sky seen through it, 1,707 and 735 before, none after. The other cases of that
+  fixture measure as they did.
+- **What fell short**: the pictures here are drawn in software. The sum that failed is gone, whatever the card, but the author's own Mac has not been seen with it.
+
 ## 2026-12-29, the Silver Vials of the horrors' halls (the author: "The silver vials in boss rooms should only spawn after a boss is killed, and also those can easily be missed(overseen, so Make the silver vials more visible and also give them a fancy new model and floating animation.")
 
 - **What was wrong.** Ten of the eleven vials that lie in the world lie in a horror's hall. Each stood there from the start, by a wall and off the way in, a hand high on a dark stand, with the faint gold glint that every find has: photographed from the way in
@@ -8446,3 +8462,12 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Checked** by a real kill of Dr. Muñoz (`tools/vial_shots.mjs fall`), and from the way in of every hall that has one (`halls`); the "before" from the same places. `tests/keptVials.test.ts` holds when it comes, where, what a save does, and the pose;
   `tests/soundMix.test.ts` how loud its two sounds are.
 - **What fell short, or could not be judged here.** The two sounds are measured and not heard. The frame rate on a real graphics card was not measured: a vial adds one light and some forty soft discs, in one hall at a time.
+
+## 2026-12-29, less Laudanum (the author: "Reduce the max amount of laudanum, and also the starting laudanum to 2.", then "No actually it should start at 1 dose up to 3 max", and last "no sorry laudaum should be from 2-4 max")
+
+- **Two doses at the start and four at the most** (`LAUDANUM.doses` in `data/tuning.ts`), where it was three and five. The two Draughts learned at an Elder Sign still add one each, at the same price. What a dose restores is as it was.
+- **An old save** that carries five is brought down to what it may carry now when it loads.
+- **The hint about the mind** still said that a second dose within a minute restores less. That rule went on 2026-11-29: the sentence is out, in all four languages.
+- **The players of the balance table** always had the start's doses and never a Draught. They now have as many as a person has by then (`draughtsAt` in `tests/balanceModel.ts`): two doses at the first two horrors, three at the next three, four after.
+- **Not measured.** The author: "skip/ignore the balance checks". So the fights were not measured with two to four doses, and `docs/BALANCE.md` still holds the figures of three. (Measured on the way, with one to three doses: what a horror costs at its standing was the same from the sixth on,
+  and Ephraim Waite, who wears at the mind, was the one plainly harder. His numbers were not changed.)

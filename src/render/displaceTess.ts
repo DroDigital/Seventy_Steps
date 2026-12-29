@@ -38,12 +38,15 @@ const UP = Uint8Array.from({ length: 33 }, (_, n) => LADDER.findIndex((x) => x >
  * The table (RGBA32UI, four numbers a texel, a float by its bits). Its first row is the owners': a texel a mesh, how far its faces are sunk
  * (1: whole; 0: it has moved or gone, and none of it is drawn). A cell's block is its head (its owner, how many creases and pins it carries,
  * whether it is still; where its face's own corners stand, for the warp the flat face takes there; then the first two creases and pins), its
- * corners two texels each (where it is and its normal; its uv, colour, shares and how far it may go in), then the rest of its creases and pins four a texel, each
- * a crease's or a pin's own first texel, a crease's side in the top bits.
+ * corners two texels each (where it is and its normal; its uv, colour, shares and how far it may go in), where each of them lies on its face, a number a
+ * corner (`packPlace`), then the rest of its creases and pins four a texel, each a crease's or a pin's own first texel, a crease's side in the top bits.
  */
 export const TABLE_WIDTH = 2048;
 export const HEAD_TEXELS = 1;
 export const CORNER_TEXELS = 2;
+/** Where in a cell's block its corners' places on the face stand, and where the rest of its creases and pins begin. */
+export const PLACE_AT = HEAD_TEXELS + 4 * CORNER_TEXELS;
+export const REFS_AT = PLACE_AT + 1;
 /** A crease's texels: its ends (a, whether a ridge; b, the two regions it joins), each side's normal and density, each side's uv at a and b. */
 export const CREASE_TEXELS = CREASE_FLOATS / 4;
 export const PIN_TEXELS = 2;
@@ -195,8 +198,10 @@ function segSegDist(s: ArrayLike<number>, p: number, q: number, t: ArrayLike<num
   return Math.sqrt(x * x + y * y + z * z);
 }
 
-// a face's grid of points: where, normal, uv, road share, border share, density, colour, how much of its form's depth it may go in
-const PT = 15;
+// a face's grid of points: where, normal, uv, road share, border share, density, colour, how much of its form's depth it may go in, where on the face
+const PT = 17;
+/** Where a face's corners lie on it, as a square's: a triangle's fourth is its first. */
+const PLACE_X = [0, 1, 1, 0], PLACE_Y = [0, 0, 1, 1];
 let points = new Float32Array(64 * PT);
 let others = new Float32Array(64 * PT); // and that of a face laid out for whoever asks (`layOut`)
 const corners = new Float64Array(12); // the cell in hand
@@ -221,7 +226,7 @@ function blend(A: DisplaceAnalysis, f: number, a: number, b: number, t: number, 
   weigh(A, f, o, a, u, b, t, b, 0);
 }
 
-/** Three corners of a face weighed together (weights of 1 in all). */
+/** Three corners of a face weighed together (weights of 1 in all; all three of one of its two triangles, 0 1 2 or 0 2 3). */
 function weigh(A: DisplaceAnalysis, f: number, o: number, a: number, wa: number, b: number, wb: number, c: number, wc: number): void {
   const sa = A.faces[f * 4 + a], sb = A.faces[f * 4 + b], sc = A.faces[f * 4 + c];
   const { pos, nrm, uv, color } = A;
@@ -248,6 +253,10 @@ function weigh(A: DisplaceAnalysis, f: number, o: number, a: number, wa: number,
   q[o + 10] = A.dens[sa] * wa + A.dens[sb] * wb + A.dens[sc] * wc;
   const oa = A.orig[f * 4 + a] * 3, ob = A.orig[f * 4 + b] * 3, oc = A.orig[f * 4 + c] * 3;
   for (let k = 0; k < 3; k++) q[o + 11 + k] = color ? color[oa + k] * wa + color[ob + k] * wb + color[oc + k] * wc : 1;
+  const last = A.faces[f * 4 + 3] === A.faces[f * 4] ? 0 : 3;
+  const ka = a === 3 ? last : a, kb = b === 3 ? last : b, kc = c === 3 ? last : c;
+  q[o + 15] = PLACE_X[ka] * wa + PLACE_X[kb] * wb + PLACE_X[kc] * wc;
+  q[o + 16] = PLACE_Y[ka] * wa + PLACE_Y[kb] * wb + PLACE_Y[kc] * wc;
 }
 
 /** A normal in 32 bits: its octahedron unfolded, 16 bits each way, each axis exact. */
@@ -269,6 +278,19 @@ export function packColour(r: number, g: number, b: number): number {
   if (Math.round((m * 512) / 2 ** e) > 511) e++;
   const s = 512 / 2 ** e;
   return (Math.round(Math.max(r, 0) * s) | (Math.round(Math.max(g, 0) * s) << 9) | (Math.round(Math.max(b, 0) * s) << 18) | ((e + 16) << 27)) >>> 0;
+}
+
+/** What a place on a face counts to: a whole number of it for each of a side's points, into up to sixteen parts and most counts beyond, so that a point has the same shares from either end. */
+export const PLACE_ONE = 65520;
+/**
+ * Where on its face a point lies, x along the first side and y along the second, sixteen bits each: its corners' shares of it are 1 - x, x - y, y
+ * and 0 where x is the greater, else 1 - y, 0, x and y - x. (2026-12-29: written down as the face is cut, for the vertex stage to carry the point
+ * with the face's corners in a wind and in a failing mind's warp. It used to be worked out there from where the point stands, by a division by the
+ * face's area: a sliver of a stone a hundredth of a millimetre wide came out thousands of times its corners' shares, and was thrown across the sky.)
+ */
+export function packPlace(x: number, y: number): number {
+  const whole = (v: number): number => Math.round(Math.min(Math.max(v, 0), 1) * PLACE_ONE);
+  return (whole(x) | (whole(y) << 16)) >>> 0;
 }
 
 /** The road's and the border's shares, the density (by its logarithm) and how much of its form's depth the point may go in (never more than it is told), a byte each. */
@@ -471,14 +493,14 @@ function cutCell(C: NearCells, f: number, face: number, kinds: number, still: bo
     }
   }
   const refs = creases.length + pins.length;
-  const at = take(C, table, HEAD_TEXELS + 4 * CORNER_TEXELS + Math.ceil(Math.max(refs - 2, 0) / 4));
+  const at = take(C, table, REFS_AT + Math.ceil(Math.max(refs - 2, 0) / 4));
   if (at < 0) return false;
   const { u, f: w } = table;
   u[at * 4] = (C.owner | (creases.length << 16) | (pins.length << 22) | (still ? 1 << 28 : 0)) >>> 0;
   u[at * 4 + 1] = face < 0 ? (FACE_IN_BLOCK | (at + HEAD_TEXELS)) >>> 0 : face;
   for (let k = 0; k < refs; k++) {
     const ref = k < creases.length ? (C.creaseAt[creases[k].id] | (creases[k].side << 30)) >>> 0 : C.pinAt[pins[k - creases.length].id];
-    u[k < 2 ? at * 4 + 2 + k : (at + HEAD_TEXELS + 4 * CORNER_TEXELS) * 4 + k - 2] = ref;
+    u[k < 2 ? at * 4 + 2 + k : (at + REFS_AT) * 4 + k - 2] = ref;
   }
   for (let k = 0; k < 4; k++) {
     const o = at4[k], e = (at + HEAD_TEXELS + k * CORNER_TEXELS) * 4;
@@ -490,6 +512,7 @@ function cutCell(C: NearCells, f: number, face: number, kinds: number, still: bo
     w[e + 5] = q[o + 7];
     u[e + 6] = packColour(q[o + 11], q[o + 12], q[o + 13]);
     u[e + 7] = packShares(q[o + 8], q[o + 9], q[o + 10], q[o + 14]);
+    u[(at + PLACE_AT) * 4 + k] = packPlace(q[o + 15], q[o + 16]);
   }
   if (C.count === C.block.length) grow(C);
   const c = C.count++;
