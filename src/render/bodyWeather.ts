@@ -10,6 +10,7 @@ import type { V3 } from '../core/geom';
 import { BODY_MATTER } from '../data/bodyLight';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
+import { coveredAt } from '../world/openings';
 import type { Particles } from './particles';
 
 const NEAR = 30; // metres from the camera within which any of it is drawn
@@ -35,7 +36,7 @@ export function createBodyWeather(g: Game, fx: Particles, figure: (id: Entity) =
         if (!tr || !f || Math.hypot(tr.pos.x - camera.x, tr.pos.z - camera.z) > NEAR) continue;
         const broad = painted.get(id) ?? 0.8;
         const top = head(id); // (a model's own head: rain breaks there)
-        if (rain > 0.05 && Math.random() < BODY_MATTER.splash * rain * dt * Math.max(1, broad)) { // a drop breaks on its head or shoulder
+        if (rain > 0.05 && Math.random() < BODY_MATTER.splash * rain * dt * Math.max(1, broad) && !coveredAt(tr.pos.x, tr.pos.y, tr.pos.z)) { // a drop breaks on its head or shoulder
           const a = Math.random() * Math.PI * 2;
           const r = top ? Math.random() * 0.12 : broad * 0.3;
           const x = (top?.x ?? tr.pos.x) + Math.cos(a) * r;

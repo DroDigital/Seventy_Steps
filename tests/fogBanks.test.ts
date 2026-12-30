@@ -117,8 +117,8 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
     fog.update(camera, 4, { ...frame, enclosed: true });
     fog.snap();
     fog.update(camera, 5, { ...frame, enclosed: true });
-    expect(uniforms.uBank.value.x).toBe(0);
-    expect(MIST.bank).toBe(0);
+    expect(uniforms.uBank.value.x, 'they stand over the land all the while, seen from a doorway (2026-12-30)').toBeCloseTo(BANKS.arkham.density, 6);
+    expect(MIST.bank, 'and none is about whoever is under a roof').toBe(0);
   });
 
   it('a journey hangs the ceiling over the new ground at once (review: it lagged ~15 s after fast travel)', () => {
@@ -187,7 +187,8 @@ describe("the mist's formations (2026-12-15: banks that stand as high as the tre
 
   it('the march gathers them with the low mist, past its reach, and in the lights', () => {
     expect(FOG_GLSL).toContain(FOG_BANKS_GLSL);
-    expect(FOG_GLSL).toMatch(/float form = formations\(p, t,/); // in the low mist's density, parted by the wakes and the current
+    expect(FOG_GLSL).toMatch(/float land = overLand\(under, up\);\s*float form = land > 0\.0 \? formations\(p, t,.*\* land/); // in the low mist's density, parted by the wakes and the current, and along the floor where they come in at a door (2026-12-30)
+    expect(FOG_GLSL.match(/overLand\(/g)).toHaveLength(4); // the rule, the march, the lights and the march's tail
     expect(FOG_GLSL).toMatch(/thick \+= form;/); // in the lamps' glow
     expect(FOG_GLSL).toContain('FOG_TAIL_STEPS'); // past FOG.far
     expect(FORMATION.tail).toBeGreaterThan(FOG.far);

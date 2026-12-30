@@ -67,7 +67,7 @@ describe('the moon\'s shafts in the mist (round 80)', () => {
     expect(POST_FRAG).toContain('textureLod(uShadowMap');
     expect(POST_FRAG).toContain('uShaft.x > 0.0 && uShadow.x > 0.0');
     expect(POST_FRAG).toContain('SHAFT_STEPS');
-    expect(POST_FRAG).toContain('shaftAlong(dir, len, jitter)');
+    expect(POST_FRAG).toContain('shaftAlong(dir, len, jitter, full)');
   });
 
   it("makes the mist's bright quarter follow the moon across the sky, as the sky's own moon does (it stood where the night began)", () => {

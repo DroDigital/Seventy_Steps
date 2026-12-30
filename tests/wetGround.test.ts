@@ -1,6 +1,6 @@
 /**
  * The ground takes the wet of the rain (round 34): `uWet` rises as it falls, hangs on after it has passed and
- * dries over about a minute, is none under a roof, and a gale does not wet it. The shader (shaders/world.ts)
+ * dries over about a minute, is none deep under a roof (it leaves the view as one steps in at the door), and a gale does not wet it. The shader (shaders/world.ts)
  * darkens what is soaked and lays puddles on flat ground in the heaviest.
  */
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { WEATHER } from '../src/data/tuning';
 import { WORLD_FRAG } from '../src/render/shaders/world';
 import { createWeatherFx } from '../src/render/weather';
+import { wetness } from '../src/render/wetness';
 import type { Particles } from '../src/render/particles';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { createWorldGame } from '../src/systems/game';
@@ -22,6 +23,11 @@ function sky() {
     for (let i = 0; i < seconds * 60; i++) fx.update(camera, (t += 1 / 60), hidden);
     return worldUniforms.uWet.value;
   };
+  /** One frame, the lens `under` a roof or not, `hidden` from all of the open air or not. */
+  const step = (hidden: boolean, under: boolean): number => {
+    fx.update(camera, (t += 1 / 60), hidden, under);
+    return worldUniforms.uWet.value;
+  };
   const weather = (kind: 'clear' | 'rain' | 'gale', amount: number): void => void Object.assign(g.overworld!.weather, { kind, want: kind, amount });
   /** Walks the investigator `metres` along x over `seconds`, the sky stepped as they go. */
   const walk = (metres: number, seconds: number, hidden = false): void => {
@@ -34,7 +40,7 @@ function sky() {
   };
   /** The drops thrown by a stride (the rain's own splashes on the ground about the lens, round 52, are another size and shape). */
   const strides = (): number => drops.filter((p) => (p as { size: number }).size === 0.07).length;
-  return { run, weather, walk, drops: { get length(): number { return strides(); } }, g };
+  return { run, step, weather, walk, drops: { get length(): number { return strides(); } }, g };
 }
 
 describe('wet ground', () => {
@@ -56,13 +62,30 @@ describe('wet ground', () => {
     expect(wet).toBeLessThan(0.6);
   });
 
-  it('is dry at once under a roof, and a gale does not wet it', () => {
+  it('is dry deep under a roof, stays wet on the land the while, and a gale does not wet it', () => {
     const { run, weather } = sky();
     weather('rain', 1);
     expect(run(10)).toBeGreaterThan(0.9);
     expect(run(0.1, true)).toBe(0);
+    expect(wetness.land).toBeGreaterThan(0.9); // it rains there still (2026-12-30)
     weather('gale', 1);
-    expect(run(20)).toBeLessThan(0.1);
+    run(20);
+    expect(run(1)).toBeLessThan(wetness.land + 1e-9);
+    expect(run(200)).toBeLessThan(0.1);
+  });
+
+  it('leaves the view by little and little as one steps in at a door, not in one frame (2026-12-30)', () => {
+    const { step, weather } = sky();
+    weather('rain', 1);
+    for (let i = 0; i < 600; i++) step(false, false);
+    let was = step(false, false);
+    expect(was).toBeGreaterThan(0.9);
+    for (let i = 0; i < 180; i++) {
+      const now = step(false, true); // under the roof, with the way out before it
+      expect(was - now, `frame ${i}`).toBeLessThan(0.08);
+      was = now;
+    }
+    expect(was).toBeLessThan(0.02);
   });
 
   it('splashes under a walk on soaked ground, and not on dry ground, standing still or after a leap', () => {

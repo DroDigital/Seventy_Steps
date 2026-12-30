@@ -16,6 +16,7 @@ import type { Game } from '../systems/components';
 import type { Weather } from '../systems/weather';
 import type { FxParams } from './fx';
 import type { Particles } from './particles';
+import { coveredAt } from '../world/openings';
 import { wetness } from './wetness';
 import { worldUniforms } from './worldMaterial';
 import { turnWind } from './windField';
@@ -54,15 +55,16 @@ export function windOfSkin(skin: WeatherSkin, kind: string | undefined, amount: 
 const over: { skin: WeatherSkin } = { skin: DEFAULT_SKIN };
 
 /** The fog's reach in rain and storm (and a little in a gale's dust): drawn in as the spell gathers, and open again as it passes. Not under a roof. */
-export function weatherHaze(fx: Pick<FxParams, 'fogNear' | 'fogFar'>, w: Pick<Weather, 'kind' | 'amount'> | undefined, hidden: boolean): void {
-  const k = w && !hidden ? (over.skin.haze?.[w.kind] ?? WEATHER.haze[w.kind] ?? 0) * Math.min(1, Math.max(0, w.amount)) : 0;
+export function weatherHaze(fx: Pick<FxParams, 'fogNear' | 'fogFar'>, w: Pick<Weather, 'kind' | 'amount'> | undefined, hidden: boolean | number): void { // (`hidden`: or how far the lens has come in under a roof, 0..1)
+  const k = w ? (over.skin.haze?.[w.kind] ?? WEATHER.haze[w.kind] ?? 0) * Math.min(1, Math.max(0, w.amount)) * (1 - Number(hidden)) : 0;
   if (k <= 0) return;
   fx.fogNear *= 1 - 0.8 * k;
   fx.fogFar *= 1 - k;
 }
 
 export interface WeatherFx {
-  update(camera: THREE.Camera, time: number, hidden: boolean): void;
+  /** `hidden`: nothing of the open air is to be seen from where the lens is; `under`: it is under a roof (where it may be: near a doorway). */
+  update(camera: THREE.Camera, time: number, hidden: boolean, under?: boolean): void;
 }
 
 export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particles): WeatherFx {
@@ -81,6 +83,7 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
   lines.visible = false;
   scene.add(lines);
   let [last, seeded, owed, wet, splashed] = [-1, false, 0, 0, 0];
+  let dry = 0; // how far the lens has come in from the wet, eased
   let [px, pz, strode] = [NaN, NaN, 0]; // where the investigator was, and how far they have gone since the last splash
   let coloured = DEFAULT_SKIN; // whose lines' colour the lines are drawn in
   const wind = { x: 0.2, z: 0.08 };
@@ -98,7 +101,7 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
   };
 
   return {
-    update(camera, time, hidden) {
+    update(camera, time, hidden, under = hidden) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
       const w = g.overworld?.weather;
@@ -113,12 +116,15 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
       const cam = camera.position;
       const rain = (kind === 'rain' || kind === 'storm') && amount > 0;
       const heavy = kind === 'storm';
-      const soak = (rain ? Math.min(1, amount * (heavy ? 1.9 : 1.5)) : 0) * skin.wet; // the ground is soaked before the rain is at its fullest (and stays dry under snow and sand)
+      const falls = kind === 'rain' || kind === 'storm' ? w!.amount : 0; // (on the land, whoever is under a roof)
+      const soak = Math.min(1, falls * (heavy ? 1.9 : 1.5)) * skin.wet; // the ground is soaked before the rain is at its fullest (and stays dry under snow and sand)
       const lined = skin.precip === 'rain' ? rain : (rain || (skin.precip === 'snow' && kind === 'gale')) && amount > 0; // what streaks: rain, a blizzard's snow or a sandstorm's sand
-      wet = hidden ? 0 : wet + (soak - wet) * Math.min(1, dt * (soak > wet ? WEATHER.soak : WEATHER.dry)); // dry at once under a roof
-      wetness.value = wet;
+      wet += (soak - wet) * Math.min(1, dt * (soak > wet ? WEATHER.soak : WEATHER.dry));
+      wetness.land = wet;
+      dry = hidden ? 1 : dry + ((under ? 1 : 0) - dry) * Math.min(1, dt * WEATHER.sill); // a room's stone is dry
+      wetness.value = wet * (1 - dry);
       const me = g.ecs.c.transform.get(g.player.id)?.pos;
-      if (me && !hidden) {
+      if (me && !under) {
         const moved = Number.isNaN(px) ? 0 : Math.hypot(me.x - px, me.z - pz);
         [px, pz, strode] = [me.x, me.z, moved > 3 ? 0 : strode + moved]; // (a leap is not a stride)
         if (strode >= STRIDE && wet > 0.35 && me.y > WORLD.seaLevel) {
@@ -147,7 +153,7 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
             const low = at[i * 3 + 1] < cam.y - 3;
             if (low || Math.abs(dx) > BOX || Math.abs(dz) > BOX) seed(i, cam, false, loose && !low);
           }
-          const live = i < n;
+          const live = i < n && !coveredAt(at[i * 3]!, at[i * 3 + 1]!, at[i * 3 + 2]!);
           const len = blow.length * (0.5 + 0.9 * near[i]!); // near ones long, far ones short
           const [x, y, z] = [at[i * 3], at[i * 3 + 1], at[i * 3 + 2]];
           verts.set(live ? [x, y, z, x - wind.x * len, y + len, z - wind.z * len] : [0, -999, 0, 0, -999, 0], i * 6);
@@ -163,7 +169,7 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
           const [a, r] = [Math.random() * Math.PI * 2, 1 + Math.random() * 13];
           const [x, z] = [cam.x + Math.sin(a) * r, cam.z + Math.cos(a) * r];
           const y = g.world.ground(x, z);
-          if (y <= WORLD.seaLevel + 0.1) continue;
+          if (y <= WORLD.seaLevel + 0.1 || coveredAt(x, y, z)) continue;
           if (!loose) particles.spawn({ x, y: y + 0.03, z, vx: (Math.random() - 0.5) * 0.9, vy: 1.2 + Math.random() * 1.4, vz: (Math.random() - 0.5) * 0.9, life: 0.28, size: 0.05, grow: 0.5, color: DROP, alpha: 0.7, gravity: 9, shape: 'spark', glow: false });
           if (Math.random() < 0.3) particles.spawn({ x, y: y + 0.1, z, vx: loose ? Math.min(wind.x, 4) * 0.8 : 0, vz: loose ? Math.min(wind.z, 4) * 0.8 : 0, vy: 0.2, life: 0.5, size: 0.35, grow: 2.2, color: loose ? skin.cloud : MIST, alpha: loose ? 0.2 : 0.16, shape: 'wisp', drag: 1.5 });
         }
@@ -174,6 +180,7 @@ export function createWeatherFx(scene: THREE.Scene, g: Game, particles: Particle
         const [a, r] = [Math.random() * Math.PI * 2, 3 + Math.random() * 10];
         const [x, z] = [cam.x + Math.sin(a) * r, cam.z + Math.cos(a) * r];
         const y = g.world.ground(x, z);
+        if (coveredAt(x, y, z)) continue;
         if (kind === 'gale' || kind === 'storm') {
           const roll = Math.random();
           const gust = kind === 'storm' ? 1.3 : 1;

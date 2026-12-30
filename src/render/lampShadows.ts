@@ -5,14 +5,20 @@
  * far) the nearest eight lights, a stage's great ones first among them, each throw shadows all round: six faces about each, as a die has, in
  * one atlas (shaders/lampShadow.ts reads it), of the things' own shapes (render/casterScene.ts) and the foes'. A lamp keeps its place in it
  * while it is among them, its shadow comes in over a third of a second and goes as slowly, so none pops. Only the faces the eye can see into are drawn, a lamp's all
- * at once and from where its flame then stands, which is kept with them: so a face a few frames old is still true of the ground, and
- * the light and its shadows sway as one. Render only.
+ * at once and from where its flame then stands, which is kept with them, so that the light and its shadows sway as one.
+ *
+ * A face a few frames old is still true of the ground, but not of who walks on it (2026-12-30, asked: "the investigator exhibits anomalous shadow
+ * artifacts"): a body stepped into the shadow it had thrown some frames before, and flickered between lit and dark as it ran. So there are two
+ * atlases: one keeps what stands, a few frames old, and the one the shaders read has that laid in it and whatever moves (render/casterMotion.ts,
+ * render/silhouetteCasters.ts) drawn over it in every frame, in the faces it is before. Render only.
  */
 
 import * as THREE from 'three';
 import type { V3 } from '../core/geom';
 import { LAMP_SHADOWS } from '../data/fxTuning';
+import type { Ball, SortedCasters } from './casterMotion';
 import { LAMP_CASTER, LANTERN_CASTER, SOLID } from './casterScene';
+import { createPaneCopy } from './lampPanes';
 import { LAMP_BLOCKS } from './shaders/lampShadow';
 import { castSilhouettes } from './silhouetteCasters';
 import { worldUniforms } from './worldMaterial';
@@ -43,8 +49,10 @@ export interface LampShadows {
   budget: number;
   /** The lamps that may cast this frame, the first to be served first (worldLights.ts). */
   update(casters: readonly Caster[], dt: number): void;
-  /** Draws what is due of them, of the casters in `scene`, for what `camera` sees. */
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
+  /** Draws what is due of them, of the casters told apart, for what `camera` sees. */
+  render(renderer: THREE.WebGLRenderer, casters: SortedCasters, camera: THREE.Camera): void;
+  /** What it draws besides the casters, to be compiled ahead. */
+  readonly scene: THREE.Scene;
 }
 
 interface Held {
@@ -57,9 +65,13 @@ interface Held {
   far: number;
   broad: number;
   own: number;
+  stood: THREE.Vector3; // where its flame was when they were
   drawn: number; // the frame its faces were last drawn on (before any: it is new)
   have: number; // which of its faces have been drawn since it was given its place, a bit to each
-  turn: number; // whose turn it is of those the eye does not see
+  fresh: number; // which were drawn in this frame, and are to be laid in the atlas that is read
+  crossed: number; // which have a body that moves laid over them there
+  sees: number; // which the eye sees into
+  turn: number; // whose turn it is of those it does not
 }
 
 /** The six ways a lamp's faces look, in the order the shader has them: along, right and up. */
@@ -69,6 +81,7 @@ export const FACES = ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], 
   const right = along.clone().cross(up);
   return { along, right, up, turned: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, along.clone().negate())) };
 });
+const ALL = (1 << FACES.length) - 1;
 /** The ways looked at over a face, from its one side to the other, to tell whether any of a beam falls in it. */
 const ACROSS = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1];
 /** Whether any of what is lit about `aim`, out to the cosine `open`, falls within a lamp's face. */
@@ -79,6 +92,16 @@ export function fallsIn(f: (typeof FACES)[number], aim: V3, open: number): boole
     if (c / Math.hypot(1, x, y) + 0.01 >= open) return true; // (a hair more: it is looked at here and there)
   }
   return false;
+}
+const EDGE = Math.tan((LAMP_SHADOWS.fov * Math.PI) / 360); // how far to a side a face looks, a metre before it
+const SLANT = Math.hypot(1, EDGE);
+/** Whether any of a ball is before face `f` of a lamp at `from`, nearer than `far`. */
+export function before(f: (typeof FACES)[number], from: V3, far: number, b: Ball): boolean {
+  if (b.r === Infinity) return true;
+  const [x, y, z] = [b.x - from.x, b.y - from.y, b.z - from.z];
+  if (Math.hypot(x, y, z) > far + b.r) return false;
+  const reach = EDGE * (x * f.along.x + y * f.along.y + z * f.along.z) + b.r * SLANT;
+  return Math.abs(x * f.right.x + y * f.right.y + z * f.right.z) < reach && Math.abs(x * f.up.x + y * f.up.y + z * f.up.z) < reach;
 }
 /** How much wider than the picture the eye is taken to see, so that a face is drawn before it is turned to. */
 const WIDER = 1.2;
@@ -91,8 +114,9 @@ export function createLampShadows(): LampShadows {
   const { count, size, fov, near, reach, strength, bias, offset, fade, broad, every } = LAMP_SHADOWS;
   const FAR = 12 + reach; // (a stage's great light looks farther)
   const [across, down] = [LAMP_BLOCKS[0] * 3 * size, LAMP_BLOCKS[1] * 2 * size];
-  const atlas = lampMap(across, down);
-  atlas.scissorTest = true;
+  const [kept, atlas] = [lampMap(across, down), lampMap(across, down)]; // what stands; and all, which the shaders read
+  kept.scissorTest = atlas.scissorTest = true;
+  const panes = createPaneCopy(kept.depthTexture!, LAMP_BLOCKS[0] * 3, LAMP_BLOCKS[1] * 2);
   const lens = new THREE.PerspectiveCamera(fov, 1, near, FAR);
   lens.layers.set(LANTERN_CASTER);
   lens.layers.enable(LAMP_CASTER);
@@ -114,38 +138,84 @@ export function createLampShadows(): LampShadows {
     return false;
   });
 
-  const lay = (renderer: THREE.WebGLRenderer, x: number, y: number, w: number, h: number): void => {
-    atlas.viewport.set(x, y, w, h);
-    atlas.scissor.set(x, y, w, h);
-    renderer.setRenderTarget(atlas);
+  const lay = (renderer: THREE.WebGLRenderer, into: THREE.WebGLRenderTarget, x: number, y: number, w: number, h: number): void => {
+    into.viewport.set(x, y, w, h);
+    into.scissor.set(x, y, w, h);
+    renderer.setRenderTarget(into);
   };
-
-  const draw = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, h: Held, k: number, faces: readonly number[]): void => {
-    const [x, y] = [(k % LAMP_BLOCKS[0]) * 3 * size, Math.floor(k / LAMP_BLOCKS[0]) * 2 * size];
-    if (!h.have) { // what the lamp before it left there is not its own: all lit, till it is drawn
-      lay(renderer, x, y, 3 * size, 2 * size);
-      renderer.clear();
-    }
-    lens.position.copy(h.at);
+  /** The place of face `i` of the lamp that holds block `k`, counted in faces from the lower left. */
+  const paneOf = (k: number, i: number): [number, number] => [(k % LAMP_BLOCKS[0]) * 3 + (i % 3), Math.floor(k / LAMP_BLOCKS[0]) * 2 + Math.floor(i / 3)];
+  /** The lens looks out of lamp `h` by its face `i`, from where its maps are drawn from, into that face's place. */
+  const look = (renderer: THREE.WebGLRenderer, into: THREE.WebGLRenderTarget, h: Held, k: number, i: number): void => {
+    lens.position.copy(h.stood);
     if (lens.far !== h.far) {
       lens.far = h.far;
       lens.updateProjectionMatrix();
     }
+    lens.quaternion.copy(FACES[i]!.turned);
+    lens.updateMatrixWorld(true);
     SOLID.uniforms.uOwn!.value = h.own;
+    const [x, y] = paneOf(k, i);
+    lay(renderer, into, x * size, y * size, size, size);
+  };
+
+  /** What stands, drawn into the maps that are kept. */
+  const draw = (renderer: THREE.WebGLRenderer, still: THREE.Scene, h: Held, k: number, faces: readonly number[]): void => {
+    if (!h.have) { // what the lamp before it left there is not its own: all lit, till it is drawn
+      const [x, y] = paneOf(k, 0);
+      lay(renderer, kept, x * size, y * size, 3 * size, 2 * size);
+      renderer.clear();
+      h.fresh = ALL;
+    }
+    h.stood.copy(h.at);
     for (const i of faces) {
-      lens.quaternion.copy(FACES[i]!.turned);
-      lens.updateMatrixWorld(true);
-      lay(renderer, x + (i % 3) * size, y + Math.floor(i / 3) * size, size, size);
-      renderer.render(scene, lens);
-      castSilhouettes.draw(renderer, lens, { x: h.at.x, y: h.at.y, z: h.at.z, point: true }); // (round 94: the foes' own shapes, across the lamp)
+      look(renderer, kept, h, k, i);
+      renderer.render(still, lens);
       h.have |= 1 << i;
+      h.fresh |= 1 << i;
     }
     h.drawn = frame;
     (u.uLSAt.value[k] as THREE.Vector4).set(h.at.x, h.at.y, h.at.z, h.fade);
     (u.uLSInfo.value[k] as THREE.Vector4).set(near, h.far, h.broad, 0);
   };
 
+  /**
+   * The maps the shaders read: what stands laid in each face where it has been drawn anew, or where a body that moves is, or was; and those bodies over
+   * it. A face the eye does not see waits till it is drawn anew in its turn, or is seen.
+   */
+  const lap = (renderer: THREE.WebGLRenderer, casters: SortedCasters): void => {
+    const over: { h: Held; k: number; i: number; solids: boolean; bodies: boolean }[] = [];
+    held.forEach((h, k) => {
+      if (!h?.have) return;
+      FACES.forEach((f, i) => {
+        const bit = 1 << i;
+        if (!((h.fresh | h.sees) & bit)) return;
+        const touches = (b: Ball): boolean => before(f, h.stood, h.far, b);
+        const drawn = !!(h.have & bit);
+        const [solids, bodies] = [drawn && casters.balls.some(touches), drawn && castSilhouettes.within(touches)];
+        if (solids || bodies) over.push({ h, k, i, solids, bodies });
+        if (solids || bodies || (h.fresh | h.crossed) & bit) panes.ask(...paneOf(k, i));
+        h.crossed = solids || bodies ? h.crossed | bit : h.crossed & ~bit;
+      });
+      h.fresh = 0;
+    });
+    const clears = renderer.autoClear;
+    renderer.autoClear = false;
+    try {
+      lay(renderer, atlas, 0, 0, across, down);
+      panes.draw(renderer);
+      for (const { h, k, i, solids, bodies } of over) {
+        look(renderer, atlas, h, k, i);
+        if (solids) renderer.render(casters.moving, lens);
+        if (bodies) castSilhouettes.draw(renderer, lens, { x: h.stood.x, y: h.stood.y, z: h.stood.z, point: true }); // (round 94: the foes' own shapes, across the lamp)
+      }
+    } finally {
+      renderer.autoClear = clears;
+    }
+  };
+
   const self: LampShadows = {
+    scene: panes.scene,
     enabled: false,
     most: count,
     budget: LAMP_SHADOWS.budget,
@@ -168,7 +238,7 @@ export function createLampShadows(): LampShadows {
         if (held.some((h) => h?.key === c.key)) continue;
         const free = held.indexOf(null);
         if (free < 0 || free >= most) waiting++;
-        else held[free] = { key: c.key, rank, fade: 0, at: new THREE.Vector3(), open: 0, far: FAR, broad: broad.torch, own: 0, drawn: -Infinity, have: 0, turn: 0 };
+        else held[free] = { key: c.key, rank, fade: 0, at: new THREE.Vector3(), open: 0, far: FAR, broad: broad.torch, own: 0, stood: new THREE.Vector3(), drawn: -Infinity, have: 0, fresh: 0, crossed: 0, sees: 0, turn: 0 };
       }
       const last = held.slice(0, most).filter((h) => h && h.rank >= most).sort((a, b) => b!.rank - a!.rank).slice(0, waiting).concat(held.slice(most)); // the farthest give theirs up to those that wait, and so do all there are too many of
       held.forEach((h, k) => {
@@ -193,7 +263,7 @@ export function createLampShadows(): LampShadows {
         u.uLSAt.value[k].w = h.have ? h.fade : 0; // (till a face of it is drawn, what stands there is the lamp's before it)
       });
     },
-    render(renderer, scene, camera) {
+    render(renderer, casters, camera) {
       if (!self.enabled) return;
       frame++;
       clip.copy(camera.projectionMatrix);
@@ -205,23 +275,28 @@ export function createLampShadows(): LampShadows {
           if (!h) return [];
           const lit = FACES.flatMap((f, i) => (h.aim && !fallsIn(f, h.aim, h.open) ? [] : [i]));
           const faces = lit.filter((i) => seen(h, FACES[i]!));
+          h.sees = faces.reduce((all, i) => all | (1 << i), 0);
+          FACES.forEach((f, i) => { // what stood there has begun to move: it is taken out at once
+            if (casters.left.some((b) => before(f, h.stood, h.far, b))) h.have &= ~(1 << i);
+          });
           const age = faces.some((i) => !(h.have & (1 << i))) ? Infinity : (frame - h.drawn) / every[h.rank < 2 ? 0 : 1]!; // (a face the eye comes to for the first time is drawn at once)
           return faces.length && age >= 1 ? [{ h, k, faces, rest: lit.filter((i) => !faces.includes(i)), age }] : [];
         })
         .sort((a, b) => b.age - a.age);
-      if (!due.length) return;
-      const [was, material] = [renderer.getRenderTarget(), scene.overrideMaterial];
-      scene.overrideMaterial = SOLID;
+      const { still, moving } = casters;
+      const was = renderer.getRenderTarget();
+      still.overrideMaterial = moving.overrideMaterial = SOLID;
       let left = self.budget;
       for (const { h, k, faces, rest, age } of due) {
         if (age < Infinity && faces.length > left && left < self.budget) continue;
         const one = rest.find((i) => i >= h.turn); // and one the eye does not see, for a mirror to show, and for when it turns there
         h.turn = one === undefined ? 0 : one + 1;
-        draw(renderer, scene, h, k, age < Infinity && one !== undefined ? [...faces, one] : faces);
+        draw(renderer, still, h, k, age < Infinity && one !== undefined ? [...faces, one] : faces);
         left -= faces.length + 1;
       }
+      lap(renderer, casters);
       SOLID.uniforms.uOwn!.value = 0;
-      scene.overrideMaterial = material;
+      still.overrideMaterial = moving.overrideMaterial = null;
       renderer.setRenderTarget(was);
     },
   };

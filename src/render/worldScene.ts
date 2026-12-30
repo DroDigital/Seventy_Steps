@@ -31,6 +31,7 @@ import { arenaJob, dungeonJob } from './siteMeshes';
 import { groundMaterial, laidMaterial, landFace, terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
+import { createRoofMap } from './roofMap';
 import { createWaterMap } from './waterMap';
 import { streamCulling } from './streamCulling';
 import { thingGone, thingStood } from './breaks/drawnThings';
@@ -89,6 +90,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
   sea.group.name = 'sea'; // the mirrored scene leaves it out (reflection.ts)
   scene.add(sea.group);
   const waters = createWaterMap(sea); // where water lies, for the mist
+  const roofs = createRoofMap(); // and what is under a roof, whose mist is its own
   // The ground a coast is laid with has a shader of its own (LAID_GROUND), and no coast is near where a game begins: one face of it stands far under the world,
   // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23). And so have the lands of snow, theirs
   // and their coasts', where they are nothing but snow and where they are not (render/shaders/snow.ts). 2026-12-28: its points lie as the land's do; they had
@@ -243,6 +245,7 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
       }
       sea.update(x, z);
       waters.update(x, z);
+      roofs.update(x, z, worldLayout().dungeons);
       slicer.run(budgetMs, nearJobs(cx, cz)); // (2026-12-28: the sites about one too before the chunks farther out: a dungeon waited for them all, and was made in one piece as the veil lifted)
     },
     get loaded() {
