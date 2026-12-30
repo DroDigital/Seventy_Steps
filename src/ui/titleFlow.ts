@@ -24,7 +24,7 @@ import { t } from '../core/i18n';
 /** Seconds the finished sign stands before the menu opens. */
 export const HOLD = 0.55;
 /** ...and before whatever was not ready in time goes on behind it: its lines have come by then (LINES in ui/titleScreen.ts). */
-export const COMES = 2;
+export const COMES = 2.1;
 
 const after = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 

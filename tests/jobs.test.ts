@@ -1,6 +1,7 @@
 /** Work done side by side before the menu (core/jobs.ts): each piece after those it waits for, and how far it all is told as it goes. */
-import { describe, expect, it, vi } from 'vitest';
-import { doJobs, slices, turn, type Job } from '../src/core/jobs';
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { doJobs, hold, letGo, slices, still, turn, type Job } from '../src/core/jobs';
 
 /** A piece of work that is done when it is told to be. */
 function piece(name: string, weight = 1, after: string[] = []) {
@@ -111,5 +112,63 @@ describe('long work cut into slices', () => {
     const seen: string[] = [];
     await Promise.all(['a', 'b', 'c'].map((name) => turn().then(() => void seen.push(name))));
     expect(seen).toEqual(['a', 'b', 'c']);
+  });
+});
+
+/** 2026-12-30: at the limit the way was open for the menu, and yet each of the few turns it needs came only after a step of everything else. On a processor forty times slower that was more than two minutes. */
+describe('the work stands still while the menu comes', () => {
+  afterEach(letGo);
+  const soon = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it('gives nobody a turn until it is let go, and then everybody, in the order they asked', async () => {
+    const seen: string[] = [];
+    hold();
+    const all = Promise.all(['a', 'b', 'c'].map((name) => turn().then(() => void seen.push(name))));
+    await soon();
+    expect(seen).toEqual([]);
+    letGo();
+    await all;
+    expect(seen).toEqual(['a', 'b', 'c']);
+  });
+
+  it('begins no piece of work meanwhile, and leaves the one that is under way to its next turn', async () => {
+    const steps: string[] = [];
+    const a: Job = { name: 'a', weight: 1, run: async () => {
+      steps.push('a 1');
+      await turn();
+      steps.push('a 2');
+    } };
+    const b: Job = { name: 'b', weight: 1, after: ['first'], run: () => void steps.push('b') };
+    const first = piece('first');
+    const { done } = doJobs([a, first.job, b], { made: vi.fn(), failed: vi.fn() });
+    await settle();
+    hold();
+    first.end();
+    await soon();
+    expect(steps).toEqual(['a 1', 'a 2']); // (its turn had come before the word did)
+    letGo();
+    await done;
+    expect(steps).toEqual(['a 1', 'a 2', 'b']);
+  });
+
+  it('is what the way being open for the menu begins with (ui/ready.ts)', () => {
+    expect(readFileSync('src/ui/ready.ts', 'utf8')).toMatch(/behind = true;\n\s*hold\(\);/);
+  });
+
+  it('is nothing to wait for otherwise, and may be said twice', async () => {
+    expect(still()).toBeUndefined();
+    hold();
+    const one = still();
+    hold();
+    expect(still()).toBe(one);
+    letGo();
+    await one;
+    letGo();
+    expect(still()).toBeUndefined();
+  });
+
+  it.each(['render/figureModels.ts', 'render/mountModels.ts', 'render/models/modelLoad.ts'])('is asked by %s between a file and its opening: none of those goes by a turn', (file) => {
+    const source = readFileSync(`src/${file}`, 'utf8');
+    expect(source).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parseModel\(/);
   });
 });

@@ -137,7 +137,10 @@ pause before the menu. Where a worker cannot draw, the page does.
 
 - The game then **takes the stage as it stands** (`Stage.take`, `src/main.ts`): the same renderer, lights and land. What is not done it makes for itself, as
   it always did: nothing here is needed, it is only out of the way.
-- **45 seconds at the most.** Then the menu opens and the rest goes on behind it, 8 ms to a frame. A graphics card's very first meeting with the game may
+- **45 seconds at the most.** Then all of it **stands still** (`hold`, `src/core/jobs.ts`), but for the step it is in, until the menu's lines have come, and
+  goes on behind them, 8 ms to a frame (2026-12-30: until then the way was open for the menu, yet each of the few turns it needs came only after a step of
+  everything else; on a slow processor that was minutes). It goes on at once where a key is waited for, or a choice made. Whatever is new and long here
+  rests by `rest()`, or asks `still()` before a step that does not. A graphics card's very first meeting with the game may
   take that long; later starts find its programs in the browser's cache, which `desktop/main.js` makes large enough to hold them (256 MB on the disk,
   where Chromium keeps 6).
 - **A program is made wholly ready**: compiled, waited for, and drawn with once into a picture of the very kind it will be drawn to, for many drivers build it
