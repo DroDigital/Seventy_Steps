@@ -43,6 +43,7 @@ import { createStepThrough } from './render/stepThrough';
 import { createRealmLook } from './render/realmLook';
 import { createSky } from './render/sky';
 import { createMistWakes } from './render/mistWakes';
+import { createIndoors } from './render/indoors';
 import { createMistCurrent } from './render/mistCurrent';
 import { createSwingTrails } from './render/swingTrails';
 import { courtHere } from './render/courtMist';
@@ -156,6 +157,7 @@ import { anew, title } from './ui/titleFlow';
 import { createArenaScene } from './world/arenaScene';
 import { adapted, darkShare, gloomAt } from './world/gloom';
 import { signPlace } from './systems/checkpoints';
+import { seesOut } from './world/openings';
 import { hallAt, roofedAt } from './world/terrain';
 import { refreshMountEntitlement } from './ui/mounts';
 import { startMountGallery } from './ui/mountGallery';
@@ -336,6 +338,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const sheen = createWetSheen(game, pipeline.post); // round 113: wet ground mirrors
   const mistWakes = createMistWakes(game); // what moves through it parts it (round 83)
   const mistCurrent = createMistCurrent(pipeline.post, game.world);
+  const indoors = createIndoors();
   const swingTrails = createSwingTrails(scene); // the track a blow leaves (round 83)
   const skyline = createSkyline(scene, look, (sky.mesh.material as ShaderMaterial).uniforms); // round 117: the far land melts into the sky's own light
   const life = createWorldLife(scene, game, audio, { bodies: views.figures, sky: sky.mesh, post: pipeline.post, sheet: creatures.sheet, skyline, particles, lights, ground, beams: bossFx.beams, creatures }); // round 18: the world's own life
@@ -505,21 +508,23 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         editor?.apply(camera);
         hud.hide(cinema.active || extras.hidesHud || !!editor?.active, veil.bare);
         const enclosed = !!world && roofedAt(camera.position.x, camera.position.z); // open ruins keep the sky (round 13)
+        const outward = !world || seesOut(camera.position.x, camera.position.z); // whether the open air is to be seen from here: it is there still, through a door gone in at (2026-12-30)
+        const under = indoors(time, enclosed); // how far the lens has come in from it
         const lantern = lanternGain(game, alpha); // (the eye widens where it has gone out: world/gloom.ts)
         const gloom = enclosed ? gloomAt(camera.position.x, camera.position.z) : 0; // how dark the room under a roof is kept: the lantern is what is walked by (round 58)
         const hall = world ? hallAt(camera.position.x, camera.position.z) : null; // a boss's hall may have a look of its own (data/hallLooks.ts)
         const court = world && !enclosed ? courtHere(camera.position.x, camera.position.z) : null; // and an open horror's court (data/courtLooks.ts)
         vaultView(camera.position); // (a boss hall's raised roof, or the hill over it: render/vaults/)
         look.update(time, game.overworld?.region ?? null, enclosed, camera.position, false, game.overworld ? adapted(enclosed ? darkOf(CLOCK.start) * darkShare(gloom) : darkOf(phaseOf(time)), lantern) : 0, hall, court);
-        sky.update(camera, time, game.overworld?.region ?? null, enclosed);
+        sky.update(camera, time, game.overworld?.region ?? null, enclosed, outward);
         const playerAt = game.ecs.c.transform.get(game.player.id)!.pos;
         const feet = playerAt.y;
         const fallen = endingSanity(cinema.sceneId, cinema.time, game.mind.sanity); // an ending: the picture goes, and stays gone through the last fade
         const mind = fallen ?? game.mind.sanity;
-        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court, dark: look.dark });
+        mist.update(camera, time, { region: game.overworld?.region ?? null, enclosed, hall, ground: feet, at: playerAt, descent: descentAt(playerAt.x, feet, playerAt.z), stress: Math.min(1 - mind / 100, settings.fxCap), setting: 1, wood: world ? woodOf(game.overworld?.region ?? null, camera.position.x, camera.position.z) : 0, court, dark: look.dark, night: game.overworld ? adapted(darkOf(phaseOf(time)), lantern) : 0 });
         mistWakes.update(pipeline.post, camera.position, alpha);
-        mistCurrent(time, playerAt, !!game.overworld && !enclosed && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
-        skyline.update(camera, time, game.overworld?.region ?? null, enclosed);
+        mistCurrent(time, playerAt, !!game.overworld && (__DEMO__ || game.overworld.region !== 'slumber_stairs'));
+        skyline.update(camera, time, game.overworld?.region ?? null, !outward);
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
         hurt.update(pipeline.post, camera, time);
@@ -560,7 +565,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         gobbets.update(time);
         stains.update(time);
         bloodSteps.update(time);
-        bodyWeather.update(time, camera.position, enclosed);
+        bodyWeather.update(time, camera.position, !outward);
         sheen.update(time);
         hidden.update(time);
         fights.update(alpha, time);
@@ -589,7 +594,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         sky.strange(fx.strange, fx.spin);
         look.apply(fx, state);
         applyReality(fx, game.reality);
-        weatherHaze(fx, game.overworld?.weather, enclosed); // round 52: rain and storm close the world in
+        weatherHaze(fx, game.overworld?.weather, under); // round 52: rain and storm close the world in
         lightReality(game.reality, carriedBy(game));
         if (world) dungeonLantern(time, at, !!burning(game));
         life.update(camera, time, enclosed, alpha, gloom); // after the night's light: the lightning adds to it
@@ -607,7 +612,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         updatePostUniforms(pipeline.post, fx, time, pipeline.size);
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
         veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
-        if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
+        if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, outward ? 1 - under : null), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         walkers.take(time); // (after the world, whose shadows lie on them; and while nothing of it shows as well)
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);

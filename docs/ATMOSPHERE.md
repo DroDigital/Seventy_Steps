@@ -472,6 +472,39 @@ back 1.1, lift .04, in 2.5, out .4, sanity 70, still .2, turn .25). Card look (s
 - Narrow screens: the realm card is sized for 960 px up and shrinks for names over 22 letters; checked at 960x540 only.
 
 
+## Through a door: the land's mist and a room's (2026-12-30)
+
+Asked: "Upon entering a dungeon, the fog immediately dissipates." The mist was one thing for the whole picture, the land's or a crypt's, by where the lens was.
+
+
+### Built
+
+- **Two mists, each where it is.** `render/volumetricFog.ts` keeps the land's (`uFog`, `uFogAir`, `uFogColor`) and the room's (`uCrypt`, `uCryptColor`) all the time, and the march (`shaders/fog.ts`) asks at every step which one it is in: `roofOver` reads a map of the roofs about the investigator
+  (`render/roofMap.ts`: how far under a roof, the roof's height, the floor's; 128 m a side, laid again every ten metres walked). Nothing is switched as the lens goes in at a door, so nothing can leap.
+- **It pours in.** `world/openings.ts` finds the doorways between a roofed room and the open air, and from them how far the land's mist has come (`inletsOf`: on through the doors within, by the shortest way; not through a hidden one). It thins over `THRESHOLD.spill` metres. The land's tall banks come in too, but
+  lie along the floor (`THRESHOLD.pour`), so that a hall is waded into and its far wall stands clear.
+- **What is out of doors goes on while it can be seen.** Within `THRESHOLD.sight` metres of a doorway (`seesOut`) the sky, the moon's shadows, the rain and the land's own mist are as they are outside; what of them would fall on whoever stands indoors is taken off by `uAbove` (`render/sky.ts`) and `indoors.ts`.
+- **A room's own mist is what it was**: twenty dungeons read before and after, none further apart than 2%.
+
+
+### Knobs
+
+`data/fogs.ts` `THRESHOLD`: `spill` (how far it reaches in), `pour` (how high the banks stand indoors), `tide` (the current about the feet, deep inside), `sight`.
+
+
+### Left out
+
+- A window lets no mist in, and shows the land only where it did. `render/skyOmen.ts` still goes by the lens alone: no omen is seen through a door.
+- The dungeons with no roof have the land's mist throughout, as before; so do the open bosses' courts.
+
+
+### Watch
+
+- **What can be told place by place must be; only what is one thing for the whole picture may be eased by where the lens is.** This fault was mended once by easing one number, and came back with the next thing that asked `enclosed`.
+- **The mist beyond a gap is what shows the gap.** The grate at the end of the marsh tomb's first passage was seen, after the old build's door, only against the land's bright mist wrongly standing in the room behind it.
+- A backtick in a GLSL comment ends the shader's string.
+
+
 ## Light and shadow on the ground: what seats a thing where it stands (2026-12-28)
 
 Asked: "the absence of contact shadows … causes many assets, walls, props, etc. to appear detached and incongruous". How a boss's place is lit is in docs/BOSS_PLACES.md, what it costs in docs/PERFORMANCE.md.
@@ -484,6 +517,8 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
   SEAT: both smoothed and laid on, each weighed by what its light gave there. Bare ground keeps its light.
 - **Shadow maps drawn of the things themselves**, moving as they move, by both their faces (`render/casterScene.ts`), and read against the point's own surface (`shaders/softShadow.ts`): the shadow starts at the very foot, is sharp there and widens with the
   distance to what throws it. The moon's near and far (`moonShadow.ts`), the lantern's (`lanternShadow.ts`), and six faces round each of the eight nearest lamps (`lampShadows.ts`).
+- **The lamps' maps are drawn in two parts** (2026-12-30). Forty-eight faces are too many for one frame, so they were drawn in turns, bodies and all, and a body at a run walked into its own shadow of one to four frames ago: patches of dark flickering over the coat. What stands (`render/casterMotion.ts` tells it by watching) is
+  still drawn in turns, into a set of maps that is kept; every frame the kept ones are laid into the maps that are read (`render/lampPanes.ts`) and all that moves is drawn over them. A thing that starts to move has its face drawn anew that same frame, so it leaves no shadow behind.
 - **How soft a shadow is, is asked twice at every point** (`softLit`): at twelve places first, how far off what hides the light stands, the same from every pixel and most of them close about the point (what stands by the ground it shades is narrow in the map: a chair's leg under a hall's
   great window fell between six even ones, and had half a shadow of sand); then at sixteen, turned in the order of the picture's own dithering, how much of the light comes past. None or all twelve hidden: it stops there. `tests/softShadowWebGL.test.ts` holds it against the exact share of the flame a bar covers.
 - **A new thing casts only if it is told to.** What is merged into a room's or a chunk's meshes does. What is made on its own goes through `casting(o)` (`render/moonShadow.ts`): the moon's map, the lantern's and the lamps'. Clear glass writes no depth and goes
@@ -494,12 +529,13 @@ Asked: "the absence of contact shadows … causes many assets, walls, props, etc
 ### Knobs
 
 `data/fxTuning.ts`: `LIGHTING.ao` (`strength` for the light from all round, `direct` for the lights that shine, `power`, `radius`), `LIGHTING.contact`, `LIGHTING.gi`, `GROUNDING` (`body`: what a creature or a person takes of it, so that a horror in a corner is still read;
-`leaf`: what grows), `LANTERN_SHADOW`, `LAMP_SHADOWS`, `SHADOW`. `window.pipeline.grounding.uniforms` holds the same live (`?debug`): put `uSeat` to 0 and back to see what the passes do.
+`leaf`: what grows), `LANTERN_SHADOW`, `LAMP_SHADOWS`, `CASTER_MOTION` (what counts as moving, and for how long), `SHADOW`. `window.pipeline.grounding.uniforms` holds the same live (`?debug`): put `uSeat` to 0 and back to see what the passes do.
 
 
 ### Left out
 
 - No edge of light round a body: the author turned a rim light down three times.
+- A thing moved by its shader alone (`aMove`: a chandelier's slow swing) counts as standing, and its shadow is up to four frames old: it swings too slowly to show.
 - What is off the screen shades nothing in the passes (they read the picture's own depth); the maps carry that part.
 - A graphics card that cannot draw into half floats does without the passes.
 

@@ -15,6 +15,7 @@ import { FX, RENDER, SETTINGS } from '../data/tuning';
 import { createBloom } from './bloom';
 import { createGrounding, type Grounding } from './grounding';
 import { createLanternShadow, type LanternShadow } from './lanternShadow';
+import { createCasterMotion } from './casterMotion';
 import { castersIn, solidAhead } from './casterScene';
 import { createLampShadows, type LampShadows } from './lampShadows';
 import type { NearField } from './displaceField';
@@ -57,8 +58,8 @@ export interface Pipeline {
   readonly dpr: number;
   /** The last frame as shown, before it is spread over the screen: a canvas the picture's size (P keeps it). */
   shot(): HTMLCanvasElement;
-  /** `shadowAt`: where the shadow maps are centred (the investigator), or null for none (the setting off, not in the world: round 34); `moon`: the moon is drawn over the open ground too, and not under a roof or in a dungeon. */
-  render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: boolean): void;
+  /** `shadowAt`: where the shadow maps are centred (the investigator), or null for none (the setting off, not in the world: round 34); `moon`: how far the moon's shadows are laid too (0..1), or null for no map of it: deep in a dungeon. */
+  render(scene: THREE.Scene, camera: THREE.Camera, shadowAt?: { x: number; y: number; z: number } | null, moon?: number | null): void;
   /** Softens the picture as it is put on the canvas, behind an open menu: the radius, as a share of its height (0: sharp). */
   soften(share: number): void;
   /** Puts the last picture on the canvas again, the world undrawn (render/heldPicture.ts): only its softening may have changed, and what stands of it. */
@@ -126,13 +127,14 @@ export function createPipeline(parent: HTMLElement): Pipeline {
   const shadow = createMoonShadow();
   const lantern = createLanternShadow();
   const lamps = createLampShadows();
+  const apart = createCasterMotion();
   const reflection = createReflection();
   const mirror = createMirrorView();
   const moments = createMoments();
   worldUniforms.uMarkCharacters.value = 1; // the post pass reads characters from the target's alpha
   const size = new THREE.Vector2(RENDER.width, RENDER.height);
 
-  const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon = true): void => {
+  const render = (scene: THREE.Scene, camera: THREE.Camera, shadowAt: { x: number; y: number; z: number } | null = null, moon: number | null = 1): void => {
     renderer.info.reset();
     // Every pass sees the same pose. Three would otherwise rebuild the entire hierarchy
     // for every shadow layer, reflection and the main camera. Each camera still updates.
@@ -141,13 +143,14 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     scene.matrixWorldAutoUpdate = false;
     try {
       if (shadowAt) shadow.focus.set(shadowAt.x, shadowAt.y, shadowAt.z);
-      shadow.enabled = !!shadowAt && moon;
+      shadow.enabled = !!shadowAt && moon !== null;
+      shadow.share = moon ?? 1;
       shadow.render(renderer, scene);
       lantern.enabled = !!shadowAt;
       const casters = castersIn(scene);
       lantern.render(renderer, casters, camera, shadowAt ?? shadow.focus);
       lamps.enabled = !!shadowAt;
-      lamps.render(renderer, casters, camera);
+      if (lamps.enabled) lamps.render(renderer, apart(casters), camera);
       near?.aside(true);
       reflection.render(renderer, scene, camera);
       const watered = worldUniforms.uReflectOn.value; // (the water's picture is the eye's: a hall's mirror, which sees from another place, does without it)
@@ -189,7 +192,7 @@ export function createPipeline(parent: HTMLElement): Pipeline {
     root.traverse((o) => {
       for (const m of [(o as Partial<THREE.Mesh>).material ?? []].flat()) (renderer.properties.get(m) as { currentProgram?: THREE.WebGLProgram }).currentProgram?.getUniforms();
     });
-  const passes = [...grounding.scenes, post.scene, ...passage.scenes, present.scene];
+  const passes = [lamps.scene, ...grounding.scenes, post.scene, ...passage.scenes, present.scene];
   const compile = async (scene: THREE.Scene, camera: THREE.Camera): Promise<void> => {
     const roots = [scene, castSilhouettes.scene, solidAhead(), ...passes]; // (round 94: the foes' shapes in the shadow maps too)
     await Promise.all(roots.map((root) => renderer.compileAsync(root, camera)));

@@ -12,14 +12,15 @@ export function flowTexture(): THREE.DataTexture {
 }
 
 /** Feed the same visible bodies as the distant wake shader into a persistent
- * local current. Follow the player, never the camera or its rotation. */
+ * local current. Follow the player, never the camera or its rotation. It runs on under a roof, walled in by the rooms, where little of its tide
+ * lies (data/fogs.ts THRESHOLD.tide): it was let go as the lens went in at a door, and all the mist about the feet with it (2026-12-30). */
 export function createMistCurrent(post: PostPass, world: CollisionWorld) {
   const flow = new MistFlow();
   const u = post.uniforms;
   let last = -1, debt = 0, sampled = 0, dx = 0, dz = 0;
-  return (time: number, at: V3, outdoors: boolean): void => {
+  return (time: number, at: V3, on: boolean): void => {
     const rect = u.uFlow.value;
-    if (!outdoors || u.uFog.value.x <= 0) {
+    if (!on || u.uFog.value.x <= 0) {
       rect.w = 0;
       last = -1;
       return;

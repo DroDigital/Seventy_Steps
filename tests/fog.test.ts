@@ -7,7 +7,7 @@ import { NIGHT_DARK } from '../src/data/lifeTuning';
 import { FOG } from '../src/data/tuning';
 import { FOG_GLSL } from '../src/render/shaders/fog';
 import type { PostPass } from '../src/render/postPass';
-import { createVolumetricFog, easeFog, fogOf } from '../src/render/volumetricFog';
+import { createVolumetricFog, easeFog, fogOf, MIST } from '../src/render/volumetricFog';
 
 const EYE = 3.5; // metres above the ground: about where the follow camera stands
 
@@ -97,25 +97,34 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
     expect(easeFog(FOGS.hub, FOGS.innsmouth, 1)).toEqual({ ...FOGS.innsmouth, color: [...FOGS.innsmouth.color], wind: [...FOGS.innsmouth.wind] });
   });
 
-  it("carries the mist's night tone over a dungeon's threshold as it carries its density: eased, never in one frame (round 58)", () => {
+  it("has the open air's mist and the room's both at once, and neither changes as the lens goes in at the door (round 58; 2026-12-30: it dissipated at a step)", () => {
     const v3 = () => ({ value: new THREE.Vector3() }), v4 = () => ({ value: new THREE.Vector4() });
-    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 } };
+    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uCrypt: v4(), uCryptColor: v4(), uCryptFloor: { value: 0 }, uBank: v4() };
     const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
     const camera = new THREE.PerspectiveCamera();
-    const frame = (enclosed: boolean) => ({ region: 'hub', enclosed, ground: 0, stress: 0, setting: 1, dark: 1 });
-    const colour = () => uniforms.uFogColor.value.clone();
-    fog.update(camera, 10, frame(false));
-    const open = colour();
-    expect(open.length()).toBeGreaterThan(0);
-    const dt = 1 / 60, k = Math.min(1, dt * FOG.ease);
-    fog.update(camera, 10 + dt, frame(true)); // the step through the door
-    const into = colour(), room = new THREE.Vector3(...dungeonFogOf('hub').color).multiplyScalar(NIGHT_DARK.fog); // (the deepest night: the tone is the mist's share, k of the way from the open air's to the room's)
-    const want = new THREE.Vector3(...easeFog({ ...FOGS.hub, color: lookOf('hub').mist }, dungeonFogOf('hub'), k).color).multiplyScalar(NIGHT_DARK.openFog + (NIGHT_DARK.fog - NIGHT_DARK.openFog) * k);
-    expect(into.distanceTo(want)).toBeLessThan(1e-9); // one frame in: the tone is k of the way, as the density is
-    expect(into.length()).toBeGreaterThan(room.length() * 1.5); // not the room's dim tone at once
-    for (let i = 2; i < 4000; i++) fog.update(camera, 10 + i * dt, frame(true));
-    expect(colour().distanceTo(room)).toBeLessThan(1e-6); // and it arrives
+    const frame = (enclosed: boolean) => ({ region: 'hub', enclosed, ground: 0, stress: 0, setting: 1, dark: 1, night: 1 });
+    const all = () => [uniforms.uFog, uniforms.uFogAir, uniforms.uFogColor, uniforms.uCrypt, uniforms.uCryptColor, uniforms.uBank].map((u) => u.value.toArray());
+    const dt = 1 / 60;
+    let t = 10;
+    for (let i = 0; i < 4000; i++) fog.update(camera, (t += dt), frame(false));
+    const without = all();
+    const tone = (color: readonly number[], share: number) => new THREE.Vector3(...color).multiplyScalar(share);
+    expect(uniforms.uFogColor.value.distanceTo(tone(lookOf('hub').mist, NIGHT_DARK.openFog))).toBeLessThan(1e-6);
+    const room = uniforms.uCryptColor.value;
+    expect(new THREE.Vector3(room.x, room.y, room.z).distanceTo(tone(dungeonFogOf('hub').color, NIGHT_DARK.fog))).toBeLessThan(1e-6); // the room's own dim one, seen from the road
+    expect(uniforms.uCrypt.value.x).toBeCloseTo(dungeonFogOf('hub').density, 9);
+    for (let i = 0; i < 300; i++) {
+      fog.update(camera, (t += dt), frame(true));
+      all().forEach((now, k) => now.forEach((v, n) => expect(v, `frame ${i} within, uniform ${k}.${n}`).toBeCloseTo(without[k]![n]!, 6)));
+    }
+    expect(MIST.thickness).toBe(0); // (whoever asks how thick it is about them is told of the room)
+    expect(MIST.open).toBeCloseTo(FOGS.hub.density, 6);
     expect(NIGHT_DARK.fog).toBeLessThan(1);
+    // under a wood a cellar's mist is as close as the land's about its door, and no rain that falls there thickens it
+    fog.snap();
+    fog.update(camera, (t += dt), { ...frame(true), wood: 1, wet: 1 });
+    expect(uniforms.uCrypt.value.x).toBeCloseTo(dungeonFogOf('hub').density * 2.1, 6);
+    expect(uniforms.uCrypt.value.z).toBeCloseTo(dungeonFogOf('hub').haze * 2.1, 6);
   });
 
   it('is the new land\'s own as a journey ends, and eased where a border is walked over (2026-12-30: the last land\'s mist lay on the new one for seconds)', () => {

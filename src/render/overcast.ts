@@ -53,7 +53,8 @@ export function createOvercast(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       const w = g.overworld?.weather;
       const want = atm.force.over ?? (g.overworld ? overcastOf(w?.kind, w?.amount ?? 0) : 0);
       atm.over = !g.overworld && atm.force.over === undefined ? 0 : atm.force.snap ? want : slew(atm.over, want, dt, OVERCAST.rise, OVERCAST.fall); // (the arena has no weather)
-      const open = u.uOpen.value as number; // under a roof the room's light is nightFx's: the sky's weather does not reach it, and is there again at the door
+      const open = u.uOpen.value as number;
+      const above = u.uAbove.value as number; // under a roof the room's light is nightFx's: the sky's weather does not reach it, and is there again at the door (the land seen out of it is as dark as ever: 2026-12-30)
       const bank = atm.force.veil ?? veilAt(time) * bankShare(u.uClouds.value as number, u.uMoon.value as number);
       atm.veil = bank * (1 - atm.over);
       u.uOver.value = atm.over;
@@ -61,11 +62,11 @@ export function createOvercast(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       const k = atm.over * open;
       const v = atm.veil * open;
       const f = Math.max(0, flashOf(u.uFlash.value as number));
-      const moon = 1 - OVERCAST.moon * Math.max(k, VEIL.light * v);
+      const moon = 1 - OVERCAST.moon * Math.max(atm.over, VEIL.light * atm.veil) * above;
       const mist = 1 - OVERCAST.sky * k;
       if (moon < 1) take(worldUniforms.uLightColor.value, moon, LIGHTNING.light * f);
       if (k > 0) {
-        take(worldUniforms.uAmbient.value, 1 - OVERCAST.ambient * k, LIGHTNING.light * 0.5 * f);
+        take(worldUniforms.uAmbient.value, 1 - OVERCAST.ambient * atm.over * above, LIGHTNING.light * 0.5 * f);
         for (const c of [u.uHorizon, u.uZenith, u.uFogColor]) (c.value as THREE.Vector3).multiplyScalar(mist); // the sky is darker, and so is what the land fades into
         worldUniforms.uFogColor.value.multiplyScalar(mist);
         take(post.uniforms.uFogColor.value, mist, LIGHTNING.mist * f);

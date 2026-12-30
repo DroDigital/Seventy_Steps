@@ -127,9 +127,20 @@ export const LAMP_SHADOWS = {
   edge: [1.1, 0.14], // a shadow's edge: texels at the least, the share of half a face at the most
   broad: { torch: 0.07, lamp: 0.06, fire: 0.16, window: 0.24, great: 0.34 }, // the half of a flame's breadth, metres: how soon the edge of a shadow goes soft behind what throws it
   fade: 0.35, // seconds a lamp's shadow takes to come in, and to go
-  budget: 9, // faces drawn in a frame, at the least a whole lamp's
-  every: [2, 4], // frames between one lamp's drawings: the nearest two, and the rest
+  budget: 9, // faces drawn in a frame of what stands, at the least a whole lamp's (what moves is laid over them in every frame: CASTER_MOTION)
+  every: [2, 4], // frames between one lamp's drawings of what stands, whose flame sways and whose signs swing: the nearest two, and the rest
   rooms: 1.15, // what a lamp, a torch, a fire and the investigator's lantern give under a room's roof, against what they gave (2026-12-28: the corners' dark and what now stands in the light took about a tenth of a room, and only the horrors' halls, which take none of this, were to grow darker: what is lit is as bright as it was, what is hidden is dark)
+};
+
+/**
+ * What casts, told apart by whether it stands or moves (render/casterMotion.ts; 2026-12-30): what stands is kept in the lamps' maps from frame to
+ * frame, what moves is laid over them in each.
+ */
+export const CASTER_MOTION = {
+  slack: 0.002, // metres a thing may stir and still stand: less than any map can tell
+  settle: 30, // frames it must lie still before it is taken for standing...
+  both: 90, // ...and frames more it is laid over the maps as well, till each of them has been drawn with it
+  crowd: 256, // the most things drawn as one mesh whose whereabouts are looked up, one by one (more: they are taken to be anywhere)
 };
 
 /** The moon's shadows (round 34, render/moonShadow.ts): one depth map drawn from the moon over the investigator. Lengths in metres. */

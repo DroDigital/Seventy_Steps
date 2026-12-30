@@ -76,7 +76,7 @@ export function renderGrounded(): Grounded {
   const draw = (stands: boolean): ((x: number, z: number, y?: number) => number) => {
     pillar.visible = stands;
     const frames = w.uLamps.value[0]!.w > 0 ? LAMP_SHADOWS.every[0]! + 1 : 1; // (the moon's near map and the lantern's are drawn at every frame, the nearest lamp's every few)
-    for (let frame = 0; frame < frames; frame++) pipe.render(scene, camera, { x: FROM.x, y: 0, z: FROM.z }, true);
+    for (let frame = 0; frame < frames; frame++) pipe.render(scene, camera, { x: FROM.x, y: 0, z: FROM.z }, 1);
     const { data } = pipe.grab(); // (its rows from the bottom)
     return (x, z, y = 0) => {
       const p = new THREE.Vector3(x, y, z).project(camera);
