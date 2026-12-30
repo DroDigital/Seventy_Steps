@@ -1,0 +1,47 @@
+{
+  "about": "The four eyes of the HUD's dial (docs/HUD.md): made for this game with Tripo Studio on 2026-12-29 at the author's word, from these words and no picture. Export each as a GLB with a texture of 2048 into tools/eye/build/<band>.glb; bake.py asks for these very bytes.",
+  "made_with": {
+    "operation": "text_to_model",
+    "family": "hd",
+    "model_version": "v3.5-20261108",
+    "texture": true,
+    "texture_quality": "standard",
+    "delight": true,
+    "pbr": false
+  },
+  "eyes": {
+    "lucid": {
+      "model_id": "01a2bfa9-6360-7c3b-91bc-d05548b0cac2",
+      "task_id": "01a2bfa8-1f0f-7f30-a54b-adae87aae60a",
+      "sha256": "2c6bdcbc7fc730da06f2f213163cb7aa597a05a59739d5f2365138be351d8603",
+      "face_limit": 150000,
+      "prompt": "One single healthy human eyeball out of its socket, standing alone and looking straight forward. A true round ball, nowhere flattened; the iris lies flush in it under the clear swelling curve of the cornea, with no collar and no step round it. The white of the eye covers the whole ball, front, sides and back alike: clean, bright, living ivory with a breath of blue in it, smooth and moist, and on it a few hair-fine rose capillaries that wander and fork far out at the sides, each thinner than a thread. There is one iris only, dead centre on the front, large, half as wide as the ball: hazel, a ragged star of warm amber round the pupil breaking outward into grey-green and slate-blue fibres, each fibre finely drawn like combed silk, and a crisp dark ring where it meets the white. The pupil is perfectly round, deep black and of middling size. Photographic medical realism, the finest detail in the iris. Even light, no reflections painted on it. The eye of a sane man of the 1920s, not cartoon.",
+      "negative": "pink ball, pink back, red flesh, bloodshot, thick veins, wrinkles, iris on the back, two irises, flat front, flat iris disc, cylinder, cut-off ball, collar round the iris, step, flange, button, face, head, eyelid, eyelashes, eyebrow, skin, socket, optic nerve, stalk, tentacles, pair of eyes, stand, base, pedestal, hand, cartoon, cute, toy, doll, comic, text, glare, window reflection, baked highlights, specular spots, gem, marble"
+    },
+    "uneasy": {
+      "model_id": "01a2bfa1-d492-79a1-8bb7-3f029d0d9885",
+      "task_id": "01a2bfa0-7bf1-74e0-8963-2aec31987825",
+      "sha256": "13ba3f02b693cc5d0035179a9df1573138cd462d794b49e6270fd86db1143435",
+      "face_limit": 150000,
+      "prompt": "One single human eyeball that has not slept for many nights, whole, out of its socket, standing alone and looking straight forward: a perfect sphere with the slight clear bulge of the cornea over the iris. The white is raw, feverish and yellowed, and angrily bloodshot: a dense net of red and crimson vessels branches in from every side and from the back, thick and standing up a little from the surface at the edges, forking thinner and thinner toward the front until the finest hairs of them touch the rim of the iris. The iris is dead centre on the front and large, half as wide as the ball: hazel, a ragged star of amber round the pupil breaking outward into grey-green fibres, dulled and glassy, with a smoky dark ring where it meets the white. The pupil is perfectly round, deep black, and wide with fear. Toward the back the ball turns raw dark red, thick with branching arteries, and closes on the short cut stump of the optic nerve, hardly longer than it is wide. Wet, soft, organic, photographic medical realism, the finest detail in the vessels and the iris. Even light, no reflections painted on it. The eye of a man of the 1920s who has begun to see what he should not, not cartoon.",
+      "negative": "face, head, eyelid, eyelashes, eyebrow, skin, socket, long nerve, tentacles, second eye, pair of eyes, stand, base, pedestal, hand, cartoon, cute, toy, doll, comic, text, glare, window reflection, baked highlights, specular spots, flat disc, gem, marble, glass ball, blood drops, dripping"
+    },
+    "fractured": {
+      "model_id": "01a2bfa5-55fa-730c-8c83-a187bfdc81da",
+      "task_id": "01a2bfa4-2065-735b-a5dc-1c868fc4e382",
+      "sha256": "af74f24fc170c17d61f340af02a0687466fb49b3ac41c3e1df59e8aa1dde5532",
+      "face_limit": 150000,
+      "prompt": "One single human eyeball that is breaking apart, out of its socket, standing alone and looking straight forward. It is still a true round ball, nowhere flattened: over the iris the cornea swells outward from the front like a drop of water. Its pupil has split: in the one iris, dead centre on the front, lie two round, deep black pupils side by side, just touching, like a living cell dividing in two. The iris is large, half as wide as the ball, hazel gone to a burning amber with torn grey-blue fibres and a black, frayed rim. The white has gone the grey-yellow of old ivory and is crazed all over with dark cracks like the glaze of an old porcelain doll, dried blood black in them, the widest running in to the iris from every side; over it creep thin black thorny roots that reach across the rim of the iris, and at both sides the white is flooded with pools of dark crimson blood under the surface. The back half of the ball is dark raw violet and red flesh, cracked, closed, with nothing attached to it: no nerve. Wet, organic, photographic medical realism, grim cosmic horror, the finest detail in the iris and the cracks. Even light, no reflections painted on it. Not cartoon.",
+      "negative": "iris on the back, two irises, two eyeballs, flat front, flat iris disc, cylinder, cut-off ball, clouded pupil, cataract, optic nerve, stalk, face, head, eyelid, eyelashes, eyebrow, skin, socket, tentacles, stand, base, pedestal, hand, cartoon, cute, toy, comic, text, glare, window reflection, baked highlights, specular spots, gem, planet, egg, broken pieces lying apart"
+    },
+    "unmoored": {
+      "model_id": "01a2bfa1-e5a3-7a66-9f42-63ae62d45214",
+      "task_id": "01a2bfa0-b780-7109-a2ec-77d5676e044b",
+      "sha256": "8fae804ee71d8f7156c856546cb3ce817ac33f358f144fe2a6dbdcc023f72312",
+      "face_limit": 200000,
+      "prompt": "An eyeball that is human no longer, as if it had lain for ages in the abyss of the sea and something had opened it from within to look out. One single ball, standing alone, facing straight forward. Dead centre on the front, where the iris and the pupil should be, a wide round pit is sunk deep into the ball, a bottomless throat half as wide as the ball, its wall ringed with ridge within ridge of wet folds that whorl inward and down into pure black. The swollen lip of the pit is drawn into three lobes. From the lip grows a crown of a dozen or more short, thin, tapering tentacles, curling outward and back over the ball like the arms of a deep-sea anemone, none longer than half the width of the ball. The rest of the ball is the wet skin of some blind thing of the deepest trenches: blue-black and bruised violet, glistening, laced with thin pale veins, and among its folds five or six much smaller round eyes have opened, lidless, milky and fish-like, each with a pinprick black pupil, looking different ways. Along the inner ridges of the pit the flesh burns with a cold, sick light of magenta and violet. Grim cosmic horror after H. P. Lovecraft, biological, highly detailed, frightening. Even light, no reflections painted on it. Not cartoon.",
+      "negative": "face, head, eyelid, eyelashes, human skin, socket, whole octopus, squid body, fish body, long tentacles, legs, teeth, tongue, smile, hands, stand, base, pedestal, rock, water, cartoon, cute, toy, comic, text, glare, baked highlights, flat disc, flower petals, coral branch"
+    }
+  },
+  "tried": "Three each for lucid and uneasy, two for fractured, one for unmoored: lucid's third, uneasy's first, fractured's second and unmoored's first are the ones used."
+}

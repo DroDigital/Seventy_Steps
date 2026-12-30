@@ -112,6 +112,7 @@ import { startLookTest } from './ui/lookTest';
 import { loadModels } from './render/modelKit';
 import { loadFigureModels } from './render/figureModels';
 import { loadMountModels } from './render/mountModels';
+import { loadEyeModels } from './render/instrument/eyeModels';
 import { loadFireBook } from './render/fireBook';
 import { loadFlora } from './render/floraData';
 import { warmArt } from './ui/leafArt';
@@ -196,9 +197,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant, bare: true }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
-  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared') }), 6000);
-  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered') }), 6000); // (systems/save.ts)
-  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance') }), 6500);
+  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared'), mark: 'quill' }), 6000);
+  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered'), mark: 'quill' }), 6000); // (systems/save.ts)
+  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance'), mark: 'moon' }), 6500);
   if (opts.intro && !opts.arena) wakeKneeling(game); // the wake (render/cinema.ts) begins on one knee
   else if (!opts.arena && !saved) {
     const s = game.overworld && signPlace(game.overworld.sign);
@@ -270,7 +271,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
   const views = createActorViews(scene, game);
-  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined), loadFireBook(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them
+  await Promise.all([loadModels(), loadFlora(), loadFigureModels(), loadMountModels(__DEMO__ ? ['horse', 'wagon'] : undefined), loadEyeModels(), loadFireBook(), MODELS.on ? loadCreatureModels() : undefined]); // the arenas' models and (round 125) the flora library, read before the world is built about them; and the four eyes of the HUD's dial
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
@@ -328,7 +329,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || !!intro?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it
   const rise = opts.arena ? null : createRiseMenu(game); // where to rise, when a lit candle reaches a fall (round 45)
   const painter = createMapPainter(game);
-  const hud = createHud(game, canvas, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5 }); // round 80: the cards wait for the veil; the quiet walk
+  const hud = createHud(game, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5 }); // round 80: the cards wait for the veil; the quiet walk
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)

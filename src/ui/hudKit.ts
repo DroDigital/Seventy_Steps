@@ -35,6 +35,8 @@ export const STRONG = 'font-weight:600;-webkit-text-stroke:var(--ui-stroke, 0px)
 let face = 0;
 export const canvasSerif = (): string => FACES[face];
 export const canvasPeriod = (): string => PERIODS[face];
+/** How many pixels a canvas thickens a letter by where the face in use has no semi-bold of its own (0: it has one). */
+export const canvasStroke = (): number => parseFloat(STROKES[face]);
 /** Sets the face the interface is read in: `choice` its place in FACES. */
 export function applySerif(choice: number): void {
   face = Math.min(FACES.length - 1, Math.max(0, Math.round(choice) || 0));

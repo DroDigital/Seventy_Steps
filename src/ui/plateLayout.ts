@@ -20,11 +20,11 @@ export interface PlateOut {
   y: number;
 }
 
-export const PLATE_HEIGHT = 22; // pixels: a name, its bar and the space between
-export const PLATE_SIDE = 36; // pixels the damage a run of blows adds up to takes, to its right
+export const PLATE_HEIGHT = 27; // pixels: a name, its bar, what is worn of its poise, and the space between
+export const PLATE_SIDE = 40; // pixels the damage a run of blows adds up to takes, to its right
 
-/** How wide a plate is, by the length of its name (about 6.4 px a letter at the HUD's size, as little as the bar's 74). */
-export const plateWidth = (name: string): number => Math.max(74, Math.round(name.length * 6.4 + 8));
+/** How wide a plate is, by the length of its name (about 7 px a letter at the HUD's size, as little as the bar's 74). */
+export const plateWidth = (name: string): number => Math.max(74, Math.round(name.length * 7 + 8));
 
 const overlaps = (a: PlateIn, b: PlateIn, gap: number): boolean =>
   Math.abs(a.x - b.x) < (a.width + b.width) / 2 + PLATE_SIDE * 0.5 + gap && a.y < b.y + PLATE_HEIGHT + gap && b.y < a.y + PLATE_HEIGHT + gap;

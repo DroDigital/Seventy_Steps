@@ -50,7 +50,7 @@ export function grantKeepsake(g: Game, id: string): boolean {
   if (!told || !isKeepsake(id) || told.has(keepKey(id))) return false;
   told.add(keepKey(id));
   told.add(`new:keepsake:${id}`); // (systems/finds.ts `markNew`, written here so that finds.ts need not be imported: it imports the arms)
-  g.events.emit('Notice', { text: t('n.keepsake', { name: t(`keep.${id}`).toUpperCase() }) });
+  g.events.emit('Notice', { text: t('n.keepsake', { name: t(`keep.${id}`) }), mark: 'keepsake' });
   g.events.emit('Found', { kind: 'keepsake', id, from: POIS.find((p) => p.keep === id)?.name });
   return true;
 }

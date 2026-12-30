@@ -62,8 +62,9 @@ export const TIDE = {
 
 /** The quiet walk (ui/calm.ts): the bars recede and the camera draws back when nothing threatens. */
 export const QUIET = {
-  hudAfter: 7, // seconds with no blow, wound, lock-on or hunt before the bars recede
-  hudTo: 0.3, // the share of their strength they keep
+  hudAfter: 7, // seconds with no blow, wound, lock-on or hunt before the HUD draws back
+  hudTo: 0.55, // the share of its strength the compass keeps (the vitals and the counts draw themselves in: ui/vitals.ts, ui/counters.ts)
+  questTo: 0.85, // and the quest followed
   camAfter: 5, // seconds standing still (and not turning the view) after that before the camera draws back
   back: 1.1, // the boom grows by this share...
   lift: 0.04, // ...and the view rises by this many radians

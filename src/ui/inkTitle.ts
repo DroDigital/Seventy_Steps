@@ -9,6 +9,7 @@ import { hash2 } from '../core/rng';
 import { LOOKS } from '../data/looks';
 import { INK } from '../data/uiMood';
 import { blend, BONE } from './hudKit';
+import { reducedMotion } from './menuFx';
 
 /**
  * When each of `n` letters begins, in seconds from the first, over `span`: the middle first, the ends last, each strayed by up to `jitter`
@@ -35,7 +36,6 @@ export function realmTint(region: string | null | undefined): string {
   return tint;
 }
 
-const reduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Lays `text` into `parent` one inline-block span a glyph (a space is a space), and returns the glyphs' spans. */
 export function inkLetters(parent: HTMLElement, text: string): HTMLSpanElement[] {
@@ -57,7 +57,7 @@ export function inkLetters(parent: HTMLElement, text: string): HTMLSpanElement[]
 
 /** The letters come out of the dark, middle first. Returns the animations (to cancel); none with reduced motion. */
 export function playIn(spans: readonly HTMLElement[], seed: number, span: number = INK.span, extra = 0): Animation[] {
-  if (reduced()) return [];
+  if (reducedMotion()) return [];
   const delays = inkDelays(spans.length, seed, span);
   return spans.map((s, i) =>
     s.animate(
@@ -72,7 +72,7 @@ export function playIn(spans: readonly HTMLElement[], seed: number, span: number
 
 /** The letters sink away, the ends first. Returns the animations. */
 export function playOut(spans: readonly HTMLElement[], seed: number, span: number = INK.out): Animation[] {
-  if (reduced()) return [];
+  if (reducedMotion()) return [];
   const delays = inkDelays(spans.length, seed + 1, span, INK.jitter, true);
   return spans.map((s, i) =>
     s.animate(

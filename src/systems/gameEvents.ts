@@ -24,6 +24,11 @@ export type HitOutcome =
 export const BANDS = ['lucid', 'uneasy', 'fractured', 'unmoored'] as const;
 export type Band = (typeof BANDS)[number];
 
+/** What a notice is about: the mark that stands before its words, one of the interface's own (ui/signs.ts has each of them). */
+export type NoticeMark =
+  | 'insight' | 'stone' | 'echo' | 'elder' | 'shard' | 'reagent' | 'laudanum' | 'oil' | 'rounds' | 'blade' | 'revolver' | 'relic' | 'keepsake' | 'lantern' | 'skull' | 'horror'
+  | 'moon' | 'book' | 'chart' | 'laurel' | 'pair' | 'cog' | 'quill' | 'door' | 'wheel' | 'gate' | 'time' | 'key' | 'hand' | 'light' | 'salts' | 'sound';
+
 export interface GameEvents {
   Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; keen?: boolean; silver?: boolean }; // lingering: a pool's or the void's tick; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
   Shot: { shooter: Entity; from: V3; to: V3; target: Entity | null; silver?: boolean }; // silver: a silver round of the investigator's
@@ -107,7 +112,7 @@ export interface GameEvents {
   Rammed: { entity: Entity };
   Alert: { deed: 'comes' | 'boarded' | 'gun' | 'struck' | 'shoulders' | 'driven'; ship: Entity; at: V3; power: number }; // what the steam yacht does and is done (signatures/alert.ts): `power` a collision's share of her full speed, or the hull left her
   Title: { text: string }; // a set piece's words across the screen
-  Notice: { text: string; must?: boolean }; // a short line mid-screen (`must`: it waits its turn however many wait before it, as the pay of a favour does: ui/noticeFade.ts)
+  Notice: { text: string; must?: boolean; mark?: NoticeMark; tale?: boolean }; // a short line mid-screen, its first ` · ` parting what it says from what there is besides (`must`: it waits its turn however many wait before it, as the pay of a favour does: ui/noticeFade.ts; `mark`: what it is about; `tale`: the tale's own words, and not the game's: ui/notices.ts)
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)
   Ending: { id: string }; // one of the three endings (endings.ts)
   DemoEnded: Record<string, never>; // the demo's last horror has fallen: its end is said, once a save (systems/demo.ts; round 56)

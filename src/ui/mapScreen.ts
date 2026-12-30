@@ -115,7 +115,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     if (on?.kind === 'marker') return void (on.at && removeMarker(g, on.at));
     const [x, z] = [worldX(view, x0), worldZ(view, y0)];
     if (!shown.some((r) => r.id === realmAt(x, z)?.id)) return; // on the shown realm's own ground
-    if (addMarker(g, { x, z }) === 'full') g.events.emit('Notice', { text: t('n.markersFull', { n: MARKER.most }) });
+    if (addMarker(g, { x, z }) === 'full') g.events.emit('Notice', { text: t('n.markersFull', { n: MARKER.most }), mark: 'chart' });
   };
   /** Clears every marker, asked for twice: the first press says how many there are, a second within CLEAR_AGAIN ms clears them (round 68; a stray Backspace had lost them all, with nothing said). */
   let clearArmed = 0;
@@ -125,12 +125,12 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const now = performance.now();
     if (now - clearArmed > CLEAR_AGAIN) {
       clearArmed = now;
-      g.events.emit('Notice', { text: t('n.markersClear', { n }) });
+      g.events.emit('Notice', { text: t('n.markersClear', { n }), mark: 'chart' });
       return;
     }
     clearArmed = 0;
     clearMarkers(g);
-    g.events.emit('Notice', { text: t('n.markersCleared', { n }) });
+    g.events.emit('Notice', { text: t('n.markersCleared', { n }), mark: 'chart' });
   };
   const zoomBy = (k: number): void => {
     zoom = Math.min(ZOOM[1], Math.max(ZOOM[0], zoom * k));

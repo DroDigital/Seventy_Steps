@@ -84,8 +84,8 @@ export function registerRelics(g: Game): void {
     if (!id || !g.overworld) return;
     const on = grant(g, id);
     markNew(g, 'relic', id);
-    const words = t(on ? 'n.relicWorn' : 'n.relicKept', { name: story(RELICS[id].name).toUpperCase() });
-    g.events.emit('Notice', { text: words });
+    const words = t(on ? 'n.relicWorn' : 'n.relicKept', { name: story(RELICS[id].name) });
+    g.events.emit('Notice', { text: words, mark: 'relic' });
     g.events.emit('Found', { kind: 'relic', id, from: name, worn: on });
   });
   g.events.on('Died', ({ entity, killer }) => {
