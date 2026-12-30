@@ -16,6 +16,9 @@ const setBy = (code: string): string[] => [
   ...[...code.matchAll(/<\w+[^>]*?\sdata-([\w-]+)/g)].map(([, name]) => name!),
 ];
 
+/** Looked for on purpose, though the game sets them no more: a tool that photographs an older version as well, to set beside this one. */
+const OF_OLD = new Set(['tools/hud_sizes.mjs looks for data-veil']);
+
 const tools = globSync(['desktop/**/*.{js,cjs}', 'tools/**/*.{js,mjs}']);
 const set = new Set(setBy(read([...globSync('src/**/*.ts'), 'index.html', ...tools]))); // (a tool may look for a mark of its own)
 
@@ -26,7 +29,8 @@ describe('the marks on the page that the shell and the tools look for', () => {
   });
 
   it('are all still set by the game', () => {
-    const gone = tools.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/\[data-([\w-]+)/g)].filter(([, mark]) => !set.has(mark!)).map(([, mark]) => `${file} looks for data-${mark}`));
-    expect([...new Set(gone)]).toEqual([]);
+    const gone = new Set(tools.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/\[data-([\w-]+)/g)].filter(([, mark]) => !set.has(mark!)).map(([, mark]) => `${file.replaceAll('\\', '/')} looks for data-${mark}`)));
+    expect([...gone].filter((one) => !OF_OLD.has(one))).toEqual([]);
+    expect([...OF_OLD].filter((one) => !gone.has(one)), 'none of these is looked for any more').toEqual([]);
   });
 });

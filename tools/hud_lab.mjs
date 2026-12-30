@@ -311,11 +311,10 @@ async function check(page, shot) {
       if (box.left < view.left - 1 || box.right > view.right + 1 || box.top < view.top - 1 || box.bottom > view.bottom + 1) said.push(`off the picture (${[box.left, box.top, box.right, box.bottom].map(Math.round)}): ${what}`);
       const c = contrast(box);
       if (c !== null && c < (size * zoom >= 24 ? 3 : 4.5) && !sign) said.push(`hard to read, ${c.toFixed(1)}:1 (${size}px): ${what}`);
-      seen.push({ box, what, part: n.closest('[data-part]') });
+      seen.push({ box, what });
     }
     for (let i = 0; i < seen.length; i++) for (let j = i + 1; j < seen.length; j++) {
       const [p, r] = [seen[i], seen[j]];
-      if (p.part && p.part === r.part) continue;
       const [w, h] = [Math.min(p.box.right, r.box.right) - Math.max(p.box.left, r.box.left), Math.min(p.box.bottom, r.box.bottom) - Math.max(p.box.top, r.box.top)];
       if (w > 2 && h > 4) said.push(`lie over one another: ${p.what} and ${r.what}`);
     }
