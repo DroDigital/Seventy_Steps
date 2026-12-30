@@ -30,12 +30,16 @@ export interface Deep {
   kindle(share: number): void;
   /** Every one of the seventy has landed (or, where nothing can be drawn, all is made ready). */
   readonly whole: Promise<void>;
-  /** The menu opened, at `at` (performance.now()): the seventy swim to their places in the name, and the thing wakes. */
+  /** The menu opened, at `at` (performance.now()): the seventy are thrown to their places in the name by the thing's first beat. */
   open(spots: readonly Spot[], at: number): void;
   /** Where the name and the menu stand, or a place's name and the line under it: the light is quiet behind them (null: there is none). */
   place(name: DOMRect | null, menu: DOMRect | null): void;
   /** Where the chosen line is (CSS pixels): it is watched, and a new choice sends a ring through the water. */
   lean(x: number, y: number, chosen: boolean): void;
+  /** The pointer moved there (CSS pixels): where the thing is an eye, it looks. */
+  look(x: number, y: number): void;
+  /** The title's theme is heard `at` seconds into its track, a pass of which is `pass` seconds long (null: it is not): the thing beats with it. */
+  hear(at: number | null, pass: number): void;
   /** We sink past the title, and a journey begins in the dark under it: resolves once we are there. It lies over all of the page but the veil's words. */
   sink(): Promise<void>;
   /** A journey is on: from its beginning until the world is whole over it (`rest`). */
@@ -262,6 +266,8 @@ function createDeep(): Deep {
     },
     place: (name, menu) => tell({ title: name && across(name, 0.72, [0, 0]), menu: menu && across(menu, 0.9, [0.1, 0.12]) }),
     lean: (x, y, chosen) => tell({ lean: [x / innerWidth, 1 - y / innerHeight], chosen }),
+    look: (x, y) => tell({ look: [x / innerWidth, 1 - y / innerHeight] }),
+    hear: (theme, pass) => tell({ hear: theme, pass, at: performance.timeOrigin + performance.now() }),
     sink: () => new Promise((resolve) => {
       setOut();
       if (lost) {

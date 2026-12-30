@@ -103,6 +103,20 @@ describe('its judge', () => {
     expect(drawn(pace, 300, () => 1000 / 60)).toBe(1);
   });
 
+  it('says that a machine is let off just as long as it is, for the picture is drawn plainer then too', () => {
+    const pace = createPace();
+    drawn(pace, 300, () => 1000 / 60);
+    expect(pace.eased).toBe(false);
+    let [drew, eased, all] = [true, 0, 0];
+    for (let i = 0; i < 2400; i++) { // (a picture takes it two of the screen's frames)
+      drew = pace.frame(drew ? 100 / 3 : 50 / 3);
+      if (i >= 1200) [all, eased] = [all + 1, eased + (pace.eased ? 1 : 0)];
+    }
+    expect(eased / all).toBeGreaterThan(0.9);
+    drawn(pace, 3600, () => 1000 / 60);
+    expect(pace.eased).toBe(false);
+  });
+
   it('is not at odds with itself on a machine at the edge: two frames in three, or all, and not a change every second', () => {
     const pace = createPace();
     let [changes, was] = [0, 1];

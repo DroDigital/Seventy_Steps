@@ -37,7 +37,7 @@ in vec2 uv; out vec4 o;
 uniform sampler2D light, pane; uniform float rows, gain, dusk, sunk; uniform vec2 door; uniform vec4 flame, tint; uniform vec3 glow;
 ${RAMP}
 float bayer(ivec2 p){ int x=p.x&7, y=p.y&7, v=0; for(int i=0;i<3;i++){ int a=(x>>(2-i))&1, b=(y>>(2-i))&1; v|=((a^b)<<(2*i+1))|(b<<(2*i)); } return (float(v)+.5)/64.; }
-vec3 lean_(vec3 c,float h){ vec3 cold=c*vec3(.52,1.05,1.16)+vec3(0.,c.b*.10,0.), warm=c*vec3(1.30,.92,.93)+vec3(c.b*.05,0.,0.); return h<0.?mix(c,cold,-h):mix(c,warm,h); }
+vec3 lean_(vec3 c,float h){ vec3 cold=c*vec3(.40,1.12,1.16)+vec3(0.,c.b*.17,0.), warm=c*vec3(1.30,.92,.93)+vec3(c.b*.05,0.,0.); return h<0.?mix(c,cold,-h):mix(c,warm,h); }
 ${BODY}
 /** A light of colour \`c\`, as strong as \`v\` (0..1): deep in its own colour, then it, then nearly white. */
 vec3 burn(vec3 c,float v){ v=clamp(v,0.,1.); return 255.*(v<.34?c*c*.6*(v/.34):v<.72?mix(c*c*.6,c,(v-.34)/.38):mix(c,mix(c,vec3(1.,.98,.92),.85),(v-.72)/.28)); }
@@ -65,14 +65,16 @@ void main(){ vec4 s=vec4(0.); float w=0.; for(int i=-4;i<=4;i++){ float g=exp(-f
 
 /**
  * The snow: what sinks through deep water for ever. Far flakes sink once in the loop, near ones twice, each with its own drift and glimmer. What
- * hangs behind the thing (`hull`) is hidden by it, so that it is seen before any light of it is. When we sink (`sunk`, in screens, at `speed`)
+ * hangs behind the thing is hidden by it (`body`, as far as `hid`), so that it is seen before any light of it is; and what light it throws into the water
+ * (`wide`) every flake takes; and every beat of its heart goes out through the water as a front of light, in which they flare up as it comes by them (`front`: from where, how
+ * far out it is, how strong). When we sink (`sunk`, in screens, at `speed`)
  * it streams up past us, and each flake is a line drawn out along its way (`streaks`): a pair of corners to a flake, the second its tail, and four
  * times over, once more a screen higher for the tail of one that has just gone by, and twice as wide for those nearest us. On the way through a gate
  * it comes toward us instead (`onward`): how far we have gone, how fast, and whether we do.
  */
 export const SNOW = `#version 300 es
 precision highp float; precision highp int;
-uniform sampler2D hull; uniform float t, loop_, sunk, speed, dark, rows, aspect; uniform bool streaks; uniform vec3 onward;
+uniform sampler2D body, wide; uniform float t, loop_, sunk, speed, dark, hid, rows, aspect; uniform bool streaks; uniform vec3 onward; uniform vec4 front;
 const float TAU=6.28318530718;
 ${HASH}
 out vec2 l;
@@ -94,12 +96,14 @@ void main(){
   float live=h(i+5u), glimmer=.5+.5*sin(TAU*k*(11.+floor(h(i+3u)*9.))+ph*3.);
   float fast=min(1.,speed);
   float shine=(.022+mix(.20*pow(live,9.)*glimmer,.38*pow(live,20.),fast))/pow(z,.6)*mix(1.,2.1,dark);   // (before the thing's own lights are on, the eye is wider)
-  if(z>2.1) shine*=1.-min(1.,textureLod(hull,p*.5+.5,0.).g*mix(1.35,2.2,dark));
-  float wide=z<.95?2.:1.; gl_PointSize=wide; if(z<.95) shine*=.6;
+  if(z>2.1) shine*=1.-min(1.,textureLod(body,p*.5+.5,0.).b*hid);
+  shine+=textureLod(wide,p*.5+.5,0.).r*(.18+1.6*pow(live,5.))/pow(z,.7);
+  float by=(length(p*vec2(aspect,1.)-front.xy)-front.z)/(.05+.13*front.z); shine+=front.w*exp(-by*by*(by>0.?9.:1.))*(.07+1.1*pow(live,4.))/pow(z,.6);   // (sharp before it, and it dies away behind it)
+  float broad=z<.95?2.:1.; gl_PointSize=broad; if(z<.95) shine*=.6;
   shine*=(mix(1.,1.7,fast)+.25*max(0.,speed-1.))*(1.-.9*way*fast)/sqrt(1.+126.*long_);   // (the longer it is drawn out, the thinner; but it is to be seen at any speed)
   if(streaks){
-    p+=vec2(float(gl_InstanceID>>1)*2./(rows*aspect),(1.-2.*way)*max(0.,wide-long_*rows)/rows);   // (as long as it is wide, at the least)
-    if((gl_InstanceID&1)==1&&head>long_+.05||gl_InstanceID>1&&wide<2.) p=vec2(9.);
+    p+=vec2(float(gl_InstanceID>>1)*2./(rows*aspect),(1.-2.*way)*max(0.,broad-long_*rows)/rows);   // (as long as it is wide, at the least)
+    if((gl_InstanceID&1)==1&&head>long_+.05||gl_InstanceID>1&&broad<2.) p=vec2(9.);
   }
   l=vec2(shine,0.);
   gl_Position=vec4(p,0.,1.);
@@ -110,16 +114,18 @@ export const LIGHTS = `#version 300 es
 precision highp float; in vec4 one; uniform vec2 size; out vec2 l;
 void main(){ gl_Position=vec4(floor(one.x)/size.x*2.-1.+1./size.x,1.-floor(one.y)/size.y*2.-1./size.y,0.,1.); gl_PointSize=one.w; l=vec2(0.,one.z); }`;
 
-/** The thing's shadow laid in with the points (b), to be softened as their glow is: unlit it is a dark in the water, not a shape with an edge. */
-export const SHADE = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D hull; void main(){ o=vec4(0.,0.,min(1.,texture(hull,uv).g*1.5),0.); }`;
+/** What there is of light, a quarter as large, to be softened into its glow: the thing's (r, and g by how warm it is), what it hides (b), and the seventy's own (a). */
+export const DOWN = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D body, points; uniform vec2 step_;
+vec4 at(vec2 d){ return vec4(texture(body,uv+d*step_).rgb,texture(points,uv+d*step_).g); }
+void main(){ o=.25*(at(vec2(-1.,-1.))+at(vec2(1.,-1.))+at(vec2(-1.,1.))+at(vec2(1.,1.))); }`;
 
 export const POINT = `#version 300 es
 precision highp float; in vec2 l; out vec4 o; void main(){ o=vec4(l,0.,1.); }`;
 
 /**
  * The seventy steps, looked down on: a stair that winds down a well, each turn of it as much smaller than the last as that was than the one before it,
- * so that one could sink through it for ever. r what light there is on the stone, g how much of the water it hides. Of every tread what the
+ * so that one could sink through it for ever. a what light there is on the stone (kept apart from what shines of itself: stone has no glow about it), b how much of the water it hides. Of every tread what the
  * turn over it leaves free is seen. `stair`: how many turns down it we are, how far it has turned, how many of its steps are lit, how strong all of it is.
  */
 export const STEPS = `#version 300 es
@@ -142,5 +148,5 @@ void main(){
   float tread=(.045+.05*old+lit*(.10+.66*near))*shade*mix(.78,1.14,hewn);
   float lines=(smoothstep(1.5,.4,lip)*(1.-.5*v)+smoothstep(1.6,.4,in_))*shade*(.12+.66*lit);
   float far=smoothstep(.02,.34,size)*smoothstep(4.6,1.9,size);
-  o=vec4((tread+lines)*mix(.42,1.,far)*stair.w,min(1.,.9*stair.w),0.,1.);
+  o=vec4(0.,0.,min(1.,.9*stair.w),(tread+lines)*mix(.42,1.,far)*stair.w);
 }`;

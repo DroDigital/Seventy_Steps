@@ -22,6 +22,8 @@ const AWAY = 400;
 export interface Pace {
   /** A frame comes round, `gap` ms after the last one: whether it is to be drawn. */
   frame(gap: number): boolean;
+  /** It cannot keep up, and is let off every other one: what is drawn may be drawn a little plainer too. */
+  readonly eased: boolean;
 }
 
 export function createPace(): Pace {
@@ -49,6 +51,9 @@ export function createPace(): Pace {
   }
 
   return {
+    get eased() {
+      return half;
+    },
     frame(gap) {
       if (gap < AWAY) {
         spent += gap;

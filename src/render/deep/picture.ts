@@ -1,7 +1,7 @@
 /**
  * Draws the water and what hangs in it (water.ts, thing.ts) as it stands at a moment (moment.ts): WebGL2 on a canvas of its own, in a worker
- * (deepWorker.ts) or on the page. In order: the thing's skin; the points of light (the snow, the thing, the seventy) over one another; a
- * soft glow of them at a quarter of the size; all brought together; the window of a gate that is gone through (pane.ts); and the last pass over the
+ * (deepWorker.ts) or on the page. In order: the thing's body, its parts laid over one another as light; the seventy; the glow of both, close about them
+ * and far out into the water; the snow, which takes that light; all brought together; the window of a gate that is gone through (pane.ts); and the last pass over the
  * ground. The water's own programs are made first, so that there is a picture at once, and the thing's behind the first frames.
  */
 
@@ -9,15 +9,18 @@ import { alongEdge, offEdge, type Outline } from './figures';
 import type { PaneLight } from './gate';
 import type { Moment } from './moment';
 import { PANE } from './pane';
+import { BEAT, BEATS, LOOP, type Poise, poiseOf } from './score';
 import { LIGHT_POINTS } from './seventy';
-import { BODY, GATHER, LOOP, pointsOf, SKIN, SKIN_GRID, SKIN_LIGHT } from './thing';
+import { ARM, ARM_LIGHT, ARMS, BELL, BELL_SHADE, BELLS, CLEAR_LIGHT, CUP_LIGHT, GATHER, LINE_LIGHT, MOTE, MOTE_LIGHT, MOTES, THREAD, THREADS } from './thing';
 import { type Sheet as Pictures, type Shot, SLOTS } from './walker';
-import { LAST, LIGHTS, POINT, QUAD, SHADE, SNOW, SOFTEN, STEPS } from './water';
+import { DOWN, LAST, LIGHTS, POINT, QUAD, SNOW, SOFTEN, STEPS } from './water';
 
 /** Flakes of snow in a picture of 640 x 360: as many to the same water in any other. */
 const FLAKES = 9000;
 /** Screens a second past which we sink, and a flake is a streak. */
 const SINKING = 0.05;
+/** The light of a beat goes out through the snow: how strong the first one is and those after it, how fast it goes (halves of the picture's height a second) and how soon it is spent (1/s). */
+const FRONT = { first: 2.4, after: 0.8, goes: 1.5, fades: 1.05 } as const;
 /** And the same going forward (flake lengths a second). */
 const ONWARD = 0.7;
 
@@ -41,7 +44,8 @@ export interface Picture {
   /** How the pictures of whoever walks in are laid out; and one from each side, side by side, their lowest row first, for a place in their stride (those apart from it: from one side alone). */
   sheet(s: Pictures): void;
   shot(slot: Shot['slot'], pixels: Uint8Array): void;
-  draw(m: Moment): void;
+  /** `finely`: with what hangs in the water drawn at four times the points, so that its edges are smooth (not where the machine cannot keep up: pace.ts). */
+  draw(m: Moment, finely?: boolean): void;
   /** Lets go of the graphics card. */
   end(): void;
 }
@@ -56,6 +60,30 @@ interface Sheet {
   readonly frame: WebGLFramebuffer;
   readonly w: number;
   readonly h: number;
+}
+
+/** The thing's parts, each of a program of its own (thing.ts), in the order in which they are wanted: as a dark before its light comes on, the clear bell with the heart, the cup, and what hangs from them. */
+const PARTS = {
+  shade: [BELL, BELL_SHADE], threads: [THREAD, LINE_LIGHT], clear: [BELL, CLEAR_LIGHT], cup: [BELL, CUP_LIGHT], arms: [ARM, ARM_LIGHT], motes: [MOTE, MOTE_LIGHT],
+} as const;
+type Part = keyof typeof PARTS;
+type Asked = { ready(): Program | null };
+
+/** What can be done without: where a graphics card will not have it, there is water all the same. */
+function spare(asked: Asked): Asked {
+  let refused = false;
+  return {
+    ready() {
+      if (refused) return null;
+      try {
+        return asked.ready();
+      } catch (e) {
+        refused = true;
+        console.warn('A part of the thing in the deep is not drawn', e);
+        return null;
+      }
+    },
+  };
 }
 
 /** A program asked for but not waited for: `ready()` gives it once it is linked (where the machine can say so without being waited for), `now()` waits. */
@@ -94,12 +122,12 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const half = !!(gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float'));
   const snow = ask(gl, SNOW, POINT);
   const lights = ask(gl, LIGHTS, POINT);
-  const shade = ask(gl, QUAD, SHADE);
+  const down = ask(gl, QUAD, DOWN);
   const soften = ask(gl, QUAD, SOFTEN);
   const gather = ask(gl, QUAD, GATHER);
   const last = ask(gl, QUAD, LAST);
-  let body: ReturnType<typeof ask> | null = null; // the thing's own: asked for once there is a picture up
-  let skin: ReturnType<typeof ask> | null = null;
+  let thing: (readonly [Part, Asked])[] | null = null; // the thing's own: asked for once there is a picture up
+  const rehearsed = new Set<Program>(); // those of them that have been drawn with
   let steps: ReturnType<typeof ask> | null = null; // and the stair's, and the gate's window
   let pane: ReturnType<typeof ask> | null = null;
 
@@ -116,19 +144,24 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const seventy = array(LIGHT_POINTS * 16, 4, gl.DYNAMIC_DRAW);
   const seventyPoints = gl.getParameter(gl.ARRAY_BUFFER_BINDING) as WebGLBuffer;
   const none = gl.createVertexArray();
-  const [round, down] = SKIN_GRID;
-  const mesh = gl.createVertexArray();
-  gl.bindVertexArray(mesh);
-  const faces = new Uint16Array(round * down * 6);
-  for (let r = 0, n = 0; r < down; r++) {
-    for (let c = 0; c < round; c++) {
-      const a = r * (round + 1) + c;
-      for (const v of [a, a + 1, a + round + 1, a + 1, a + round + 2, a + round + 1]) faces[n++] = v;
+  /** A sheet of so many squares across and down, its corners told by their number alone. */
+  const net = (across: number, along: number): { readonly vao: WebGLVertexArrayObject; readonly count: number } => {
+    const vao = gl.createVertexArray()!;
+    gl.bindVertexArray(vao);
+    const faces = new Uint16Array(across * along * 6);
+    for (let r = 0, n = 0; r < along; r++) {
+      for (let c = 0; c < across; c++) {
+        const a = r * (across + 1) + c;
+        for (const v of [a, a + 1, a + across + 1, a + 1, a + across + 2, a + across + 1]) faces[n++] = v;
+      }
     }
-  }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, faces, gl.STATIC_DRAW);
-  gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, faces, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: faces.length };
+  };
+  const bells = net(BELLS.round, BELLS.down);
+  const arms = net(ARMS.across, ARMS.along);
 
   const plain = (texture: WebGLTexture): void => {
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -146,7 +179,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   let seen = 0; // how far it has come in (0..1)
   let them = gl.createTexture()!; // the pictures of whoever walks in: a layer to each place in the stride, side after side, and the last of them standing
   let theirs: Pictures | null = null;
-  const WALK = 3; // the unit they are read from: nothing else is
+  const WALK = 4; // the unit they are read from: nothing else is
   const layers = (cell: readonly [number, number], count: number): void => {
     gl.deleteTexture(them);
     them = gl.createTexture()!;
@@ -158,7 +191,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   };
   layers([1, 1], 1);
 
-  let sheets: { points: Sheet; hull: Sheet; light: Sheet; window: Sheet; small: Sheet; smaller: Sheet } | null = null;
+  let sheets: { points: Sheet; body: Sheet; light: Sheet; window: Sheet; small: Sheet; smaller: Sheet; wide: Sheet; wider: Sheet } | null = null;
   let [w, h] = [0, 0];
 
   function sheet(width: number, height: number): Sheet {
@@ -172,6 +205,25 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, gl!.TEXTURE_2D, texture, 0);
     return { texture, frame, w: width, h: height };
   }
+  /** The body's own sheet is drawn with as many samples to a pixel as the card has for it, up to four: its edges are slow and long, and would be seen to climb. */
+  const fine = (() => {
+    const format = half ? gl.RGBA16F : gl.RGBA8;
+    const most = (gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) as Int32Array | null)?.[0] ?? 0;
+    return { format, samples: Math.min(4, most) };
+  })();
+  let drawnOn: { readonly frame: WebGLFramebuffer; readonly store: WebGLRenderbuffer } | null = null;
+  const finer = (width: number, height: number): typeof drawnOn => {
+    if (fine.samples < 2) return null;
+    const [frame, store] = [gl.createFramebuffer()!, gl.createRenderbuffer()!];
+    gl.bindRenderbuffer(gl.RENDERBUFFER, store);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, fine.samples, fine.format, width, height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, store);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) return { frame, store };
+    gl.deleteFramebuffer(frame);
+    gl.deleteRenderbuffer(store);
+    return null;
+  };
   const into = (s: Sheet | null): void => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, s?.frame ?? null);
     gl.viewport(0, 0, s?.w ?? w, s?.h ?? h);
@@ -181,21 +233,62 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     gl.bindTexture(gl.TEXTURE_2D, 'texture' in s ? s.texture : s);
     gl.uniform1i(at, unit);
   };
+  let poise: Poise | null = null; // how the thing is seen at the moment that is drawn
   /** Takes up a program and tells it what it asks for of the moment (a name it does not use is passed over). */
   const use = (p: Program, m: Moment): Program['at'] => {
     gl.useProgram(p.program);
     const { at } = p;
     gl.uniform1f(at.t, m.t % LOOP);
-    gl.uniform1f(at.face, m.face);
-    gl.uniform1f(at.rise, m.rise);
+    gl.uniform1f(at.beats, m.beats);
+    gl.uniform1f(at.beat, m.beats - Math.floor(m.beats));
+    gl.uniform1f(at.course, m.beats / BEATS - Math.floor(m.beats / BEATS));
+    gl.uniform1f(at.stroke, m.stroke);
+    gl.uniform1f(at.shade, m.shade);
+    gl.uniform1f(at.dim, m.eye[3]);
+    if (poise) {
+      if (at['turns[0]']) gl.uniformMatrix3fv(at['turns[0]'], false, poise.turns);
+      if (at['ats[0]']) gl.uniform3fv(at['ats[0]'], poise.ats);
+      gl.uniform1f(at.faced, poise.eye);
+      gl.uniform1f(at.eyed, poise.looks);
+      gl.uniform3f(at.iris, ...poise.iris);
+      gl.uniform4f(at.pupil, ...poise.pupil);
+      gl.uniform2f(at.heart, ...poise.heart);
+      gl.uniform2f(at.glint, ...poise.glint);
+    }
     gl.uniform1f(at.sunk, m.sunk);
     gl.uniform1f(at.lit, m.lit);
     gl.uniform1f(at.open, m.open);
     gl.uniform1f(at.aspect, w / h);
     gl.uniform1f(at.rows, h);
     gl.uniform3f(at.lean, ...m.lean);
-    gl.uniform4f(at.eye, ...m.eye);
     return at;
+  };
+  /** So many of its bells: the first, and how far on the next is. */
+  const bell = (p: Program, m: Moment, first: number, next: number, of: number): void => {
+    gl.uniform2f(use(p, m).kinds, first, next);
+    gl.bindVertexArray(bells.vao);
+    gl.drawElementsInstanced(gl.TRIANGLES, bells.count, gl.UNSIGNED_SHORT, 0, of);
+  };
+  /** The thing's parts, each drawn into the sheet that is up, as light upon light. */
+  const drawPart: Record<Part, (p: Program, m: Moment) => void> = {
+    shade: (p, m) => bell(p, m, 0, 1, 2),
+    clear: (p, m) => bell(p, m, 0, 2, poise!.eye < 0.999 ? 2 : 1), // (an eye has no heart in it)
+    cup: (p, m) => bell(p, m, 1, 0, 1),
+    arms(p: Program, m: Moment): void {
+      use(p, m);
+      gl.bindVertexArray(arms.vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, arms.count, gl.UNSIGNED_SHORT, 0, ARMS.of);
+    },
+    threads(p: Program, m: Moment): void {
+      use(p, m);
+      gl.bindVertexArray(none);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (THREADS.along + 1) * 2, THREADS.bundles * THREADS.each);
+    },
+    motes(p: Program, m: Moment): void {
+      use(p, m);
+      gl.bindVertexArray(none);
+      gl.drawArrays(gl.POINTS, 0, MOTES.hem + MOTES.strewn);
+    },
   };
   const fill = (): void => {
     gl.bindVertexArray(quad);
@@ -221,8 +314,14 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
           gl.deleteFramebuffer(s.frame);
         }
       }
+      if (drawnOn) {
+        gl.deleteFramebuffer(drawnOn.frame);
+        gl.deleteRenderbuffer(drawnOn.store);
+      }
+      drawnOn = finer(w, h);
       const [sw, sh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
-      sheets = { points: sheet(w, h), hull: sheet(w, h), light: sheet(w, h), window: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh) };
+      const [ww, wh] = [Math.ceil(w / 16), Math.ceil(h / 16)];
+      sheets = { points: sheet(w, h), body: sheet(w, h), light: sheet(w, h), window: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh), wide: sheet(ww, wh), wider: sheet(ww, wh) };
     },
     gate(o, lit) {
       glass = lit;
@@ -268,67 +367,92 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
       gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
     },
-    draw(m) {
+    draw(m, finely = true) {
       if (!sheets || gl.isContextLost()) return;
-      const { points, hull, light, window, small, smaller } = sheets;
+      const { points, body, light, window, small, smaller, wide, wider } = sheets;
       gl.clearColor(0, 0, 0, 0);
-      // the thing's skin: what it hides, and its own thin light
-      const [skinned, bodied] = [skin?.ready() ?? null, body?.ready() ?? null];
-      const there = !!skinned && !!bodied && m.rise > 0.001;
-      into(hull);
-      gl.disable(gl.BLEND);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      const parts = thing?.flatMap(([part, asked]) => ((p) => (p ? [[part, p] as const] : []))(asked.ready())) ?? []; // those that can be drawn with
+      const there = m.rise > 0.001 && (m.lit > 0 || m.shade > 0) && m.eye[3] > 0.002;
+      poise = poiseOf(m, w / h);
+      const shows: Record<Part, boolean> = { shade: m.lit === 0, threads: true, clear: m.lit > 0, cup: m.lit > 0, arms: m.lit > 0 && poise.eye < 0.999, motes: m.lit > 0 };
+      // the thing's body, or the stair: its light, and what it hides of the water behind it
+      const learns = parts.find(([, p]) => !rehearsed.has(p)); // (one of them a frame)
+      const many = finely && drawnOn && ((there && m.lit > 0) || learns) ? drawnOn : null; // (unlit it is a soft dark: there are no edges to see)
+      into(body);
+      if (many) gl.bindFramebuffer(gl.FRAMEBUFFER, many.frame);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
+      if (learns) { // drawn once where it is not seen: many a graphics card makes a program ready only as it is first drawn with, and that must not fall on the first beat
+        drawPart[learns[0]](learns[1], m);
+        rehearsed.add(learns[1]);
+      }
+      gl.clear(gl.COLOR_BUFFER_BIT);
       const stair = m.stair[3] > 0 ? steps?.ready() : null;
       if (stair) {
         gl.uniform4f(use(stair, m).stair, ...m.stair);
         fill();
       }
-      if (there) {
-        use(skinned, m);
-        gl.bindVertexArray(mesh);
-        gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
+      if (there) for (const [part, p] of parts) if (shows[part]) drawPart[part](p, m);
+      if (many) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many.frame);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, body.frame);
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       }
-      // the points of light, over one another
+      // the seventy
       into(points);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      let at = use(snow.now(), m);
-      read(0, hull, at.hull);
-      const [flakes, streaks] = [Math.round((FLAKES * w * h) / (640 * 360)), m.onward[2] ? m.onward[1] > ONWARD : m.speed > SINKING];
-      gl.uniform1f(at.loop_, LOOP);
-      gl.uniform1f(at.speed, m.speed);
-      gl.uniform1f(at.dark, 1 - Math.min(1, m.lit));
-      gl.uniform1i(at.streaks, streaks ? 1 : 0);
-      gl.uniform3f(at.onward, ...m.onward);
-      gl.bindVertexArray(none);
-      if (streaks) gl.drawArraysInstanced(gl.LINES, 0, flakes * 2, 4);
-      else gl.drawArrays(gl.POINTS, 0, flakes);
-      if (there && m.lit > 0) {
-        use(bodied, m);
-        gl.drawArrays(gl.POINTS, 0, pointsOf(m.face));
-      }
-      if (there && m.lit < 1) {
-        read(0, hull, use(shade.now(), m).hull);
-        fill();
-      }
-      at = use(lights.now(), m);
+      let at = use(lights.now(), m);
       gl.uniform2f(at.size, w, h);
       gl.bindVertexArray(seventy);
       gl.bindBuffer(gl.ARRAY_BUFFER, seventyPoints);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, m.lights);
       gl.drawArrays(gl.POINTS, 0, LIGHT_POINTS);
       gl.disable(gl.BLEND);
-      // their glow
-      blur(points, small, 1.6 / w, 0, m);
-      blur(small, smaller, 0, 1.2 / small.h, m);
-      blur(smaller, small, 1.2 / small.w, 0, m);
+      // their glow, close about them and far out into the water
+      into(small);
+      at = use(down.now(), m);
+      read(0, body, at.body);
+      read(1, points, at.points);
+      gl.uniform2f(at.step_, 1 / w, 1 / h);
+      fill();
+      blur(small, smaller, 1.2 / small.w, 0, m);
+      blur(smaller, small, 0, 1.2 / small.h, m);
+      if (there) {
+        blur(small, wider, 2 / small.w, 0, m);
+        blur(wider, wide, 0, 1.3 / wide.h, m);
+        blur(wide, wider, 1.3 / wide.w, 0, m);
+        blur(wider, wide, 0, 1.3 / wide.h, m);
+      } else {
+        into(wide);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+      // the snow, in that light
+      into(points);
+      gl.enable(gl.BLEND);
+      at = use(snow.now(), m);
+      read(0, body, at.body);
+      read(1, wide, at.wide);
+      const [flakes, streaks] = [Math.round((FLAKES * w * h) / (640 * 360)), m.onward[2] ? m.onward[1] > ONWARD : m.speed > SINKING];
+      gl.uniform1f(at.loop_, LOOP);
+      gl.uniform1f(at.speed, m.speed);
+      gl.uniform1f(at.dark, 1 - Math.min(1, m.lit));
+      gl.uniform1f(at.hid, m.lit > 0 || !there ? 1.35 : 2.4 * m.shade);
+      gl.uniform1i(at.streaks, streaks ? 1 : 0);
+      gl.uniform3f(at.onward, ...m.onward);
+      const went = (m.beats < 0 ? 0 : m.beats - Math.floor(m.beats)) * BEAT;
+      const strong = there && !m.calm && !m.looks && m.lit > 0 && m.beats >= 0 ? (m.beats < 1 ? FRONT.first : FRONT.after) * Math.exp(-went * FRONT.fades) * m.eye[3] : 0;
+      gl.uniform4f(at.front, ...poise.heart, went * FRONT.goes, strong);
+      gl.bindVertexArray(none);
+      if (streaks) gl.drawArraysInstanced(gl.LINES, 0, flakes * 2, 4);
+      else gl.drawArrays(gl.POINTS, 0, flakes);
+      gl.disable(gl.BLEND);
       // all of it, and the ground
       into(light);
       at = use(gather.now(), m);
       read(0, points, at.points);
       read(1, small, at.soft);
-      read(2, hull, at.skin);
+      read(2, body, at.body);
+      read(3, wide, at.wide);
       gl.uniform4f(at.title, ...m.title);
       gl.uniform4f(at.menu, ...m.menu);
       gl.uniform1f(at.calm, m.calm ? 0 : 1);
@@ -380,7 +504,8 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.uniform4f(at.tint, ...m.tint);
       read(1, window, at.pane);
       fill();
-      if (!body) [skin, body, steps] = [ask(gl, SKIN, SKIN_LIGHT), ask(gl, BODY, POINT), ask(gl, QUAD, STEPS)];
+      thing ??= (Object.keys(PARTS) as Part[]).map((part) => [part, spare(ask(gl, PARTS[part][0], PARTS[part][1]))]);
+      steps ??= ask(gl, QUAD, STEPS);
       pane ??= ask(gl, QUAD, PANE);
     },
     end: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),

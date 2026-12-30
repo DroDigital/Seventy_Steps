@@ -18,6 +18,10 @@ while the world is made. Read this before changing any of it, the light under a 
 
 Three moving concepts were shown. The choice: **"I want the "The thing in the deep""**.
 
+2026-12-30:
+
+> review the new title screen animation frame by frame and make it better in every way (motion, color, design, Composition, UX, Lighting, Pacing, etc..)
+
 What they had said before, and what still holds:
 
 - No stairs and no flight of treads under the name (round 38). No box, frame or plaque in a menu. No line of keys ("this makes the player feel dumb").
@@ -27,24 +31,76 @@ What they had said before, and what still holds:
 - The desktop game's menu opens whatever the sound does (1.0.7).
 - Kept as chosen on 2026-12-24: the menus' mist without an edge, the lantern-light cursor, pages that dissolve in place.
 
+## The review of 2026-12-30, and what was made of it
+
+Three hundred frames of the title as it had been built two days before: the dark, the opening at a tenth of a second, one whole loop, a beat at a quarter, the way down, the browser's call, reduced motion, the pages.
+
+| | What was wrong | Why | Now |
+|---|---|---|---|
+| Design | A globe's wire frame: 72 straight meridians, five rings, all dots. It read as a drawing by a machine, or a balloon | Its body was points on a grid: no skin, no organ, no light inside | A body: surfaces, ribs, a heart, threads, lace |
+| Design | Its arms were a smear beside the menu; one of them, on edge, a straight ruled line | Sheets of dots, seen from the side | Gathered veils that turn slowly, and hang to either side of the menu |
+| Lighting | As the menu opened a flat black dome with a hard edge shot up the picture and passed behind the words | Unlit and not yet there, it had to come up in a second | It is there. Its light finds it where it hangs |
+| Lighting | The beat lit nothing: not the water, not the snow, not the name. Five seconds of every seven were all but dark | One small blur, and no light between things | It fills the water, runs out through the snow, lights the name from behind, and what it lit glows on until the next |
+| Motion | It squeezed on the spot: no thrust, no glide, nothing that came after | Three slow sines that knew nothing of the beat | It draws in, is thrust on, glides, sinks back; its threads come after, later the farther down |
+| Motion | The seventy left the sign as a cloud with no gesture | Each its own random curve | One gesture: a breath, and they are thrown |
+| Pacing | "New game" stood before the name did, over the sign's own stem; the name was whole at 2.8 s, its crown at 3.4 s | Two timetables | Name, then menu, both whole by 2.2 s |
+| Pacing | The eye, the best thing in it, came after eighteen to twenty-five seconds: hardly anyone still saw it | The loop began at its second quarter | At 7.8 s, with the theme's second hit |
+| Pacing | It beat every 7.0 s from a moment that depended on how long the game had taken to load | Its clock began with the page | It beats with the theme, and is told where that stands |
+| Colour | One violet throughout; then, every nine seconds, the letters split into red and blue | The hue hung on brightness alone; the split was an idea of round 20's builder, not the author's | Nearly white, orchid, violet, indigo, blue, as the light ages. No red, no split |
+| Composition | Its rim cut through the words or ran behind them as it liked; its crown was cut off by the window | It was placed in the window, not about the page | Four pictures, each made round the words where they stand in this window and this language |
+| Composition | The eye was a thin ring, cut above and below; its pupil moved by a pixel or two | The whole creature backed off to fit, and the words need the hole | Wider than the window, an iris of its own, the words in its pupil; it looks about |
+| The page | A click in the menu's first second was swallowed | A guard against a key struck twice | It brings the rest of the lines in at once |
+| The way down | The arms' ends hung in the picture, cut off | They were too short | Its light goes back up it and out at the crown before the ends are seen |
+
+**What it is made from.** Three things agree. *The theme*: measured, it keeps 66 beats a minute from its first hit to its last, and its great hits come every second bar, 7.273 s apart, each swelling and
+dying as a medusa beats. *The real animals*: in a lit *Aequorea* the outer jelly is all but unseen, only its edge shows, and what glows is a second, ribbed cup within; a medusa draws in quickly, lets go slowly, and glides. *The
+tale's own years*: Haeckel's plates (Kunstformen der Natur, 1904): *Desmonema* (8), a hundred threads in one long sweep, arms like lace; *Periphylla* (38), violet, seen from below, scalloped, curling lashes all about it: an eye already. (Looked at; nothing of them is in the game.)
+
+**The ways it could have been done.** (1) New numbers for the old dots: the wire frame stays, for it is how the thing was made. (2) A film, drawn in Blender: rich, but it cannot look at the chosen line, light the snow where
+it drifts, or go through the journeys' water, and its grain would not be the game's. (3) A volume marched by the pixel: the softest, and too dear for a machine without a graphics card. **(4) A body: thin lit surfaces, ribbons and
+lace, in the same small picture and the same thirteen violets.** That was the one.
+
+**What stayed**, as the author chose or asked: black water, violet light, silence and nothing written before the menu, the seventy and the sign, where the name stands, no box, no stairs, the quiet behind the words, the light under a chosen line, 1.7 s of sinking, a still picture under reduced motion.
+
 ## What is seen
 
 **The water.** Blue-black: `#081128` a little above the middle, `#020309` at the edges (`src/data/abyss.ts`). The page is that colour before any script
-has run (`index.html`), and so is the desktop's window before there is a page. Snow sinks through it for ever. All of it is drawn at the game's own
+has run (`index.html`), and so is the desktop's window before there is a page. Snow sinks through it for ever, and takes what light there is. All of it is drawn at the game's own
 grain, about 360 rows, in thirteen violets, dithered as the world's picture is.
 
 **The seventy.** One light for each step down. They fall with the snow, one by one as the game is made ready, and catch on something that cannot be
 seen; from its root to its crown they show what it is, the Elder Sign. They are the whole of the progress there is to read: no bar, no figure, no
 word. However quick the machine, they are seen to come (1.2 s at the least). On a long wait something else can be made out from about ten seconds
-on: a dark in the water, coming up. Nothing sounds.
+on: a dark in the water, domed, with strands hanging under it, coming up. Nothing sounds.
 
-**The opening.** The last light lands and the sign stands for a breath (0.55 s). The theme begins, and the seventy leave the sign and swim to the name:
-five to each letter of SEVENTY, seven to each letter of STEPS, and each letter takes fire as its own arrive. Below, the menu gathers a line at a
-time. Behind, light runs through the thing from its crown to the ends of its threads, and it is seen for what it is.
+**The opening is one gesture, and it is the theme's first hit.** Seconds after the menu opens, which is when the theme begins:
 
-**The thing.** It is drawn only in its own small lights: a bell that beats, rings, threads that fall about the menu, ruffled arms within. One loop is 84
-seconds and twelve beats, without a seam. It hangs and turns; about twenty seconds after the menu opens it has turned to face us, and is an eye,
-which watches the chosen line. It looks for some fifteen seconds and hangs again. A choice sends a faint ring of light out through it.
+| | |
+|---|---|
+| 0 | The sign draws its breath: its lights are drawn in and brighten. What had come up in a long wait goes back into the dark |
+| 0.55 | The hit. A light in the heart of the thing, right behind the sign: it was there all the time. The seventy are thrown out of the sign, each toward a letter on its own side, and the sign's threads are torn. The light goes on outward: over the bell to its hem (1.3 s), down the threads to their ends (3.6 s), and as a front through the snow |
+| 1.02 to 1.36 | The letters take fire as their lights come, from the middle of the name outward: five lights to each of SEVENTY, seven to each of STEPS |
+| 1.15 to 2.2 | The menu gathers a line at a time. From 1.37 s a line can be taken; a press before that brings all of them in within a quarter of a second |
+| 1.62 | The small sign over the name |
+
+**The thing.** It hangs in the water about the words and is lit by nothing but itself: a clear outer bell of which only the edge is seen; a ribbed cup within it; a heart in four lobes; a scalloped hem with a light at every
+notch; eighty threads in eight bundles that sweep and curl; four arms of lace. **It beats with the theme**, once to every second bar, where the great hits are: it draws in, is thrust on along its own way, glides, sinks back,
+and what hangs from it comes after. The light of a beat runs from the heart to the hem and down the threads to their ends, and leaves an afterglow that goes from orchid through violet to indigo and blue. It lights the snow about it and, from
+behind, the edges of the name's letters, from the middle outward; and the light under the chosen line beats too, faintly.
+
+**The loop** is twelve beats, 87.3 seconds, without a seam, and has four pictures in it, each made round the words. It goes from one to the next as its light fails, and the next beat shows where it has got to:
+
+| After the opening | |
+|---|---|
+| 0 to 4 s | The canopy: the bell over the name, its hem in the gap over the menu, the threads falling to either side of it |
+| 7.5 to 24 s | The eye: it has turned and come close, and the second hit shows it, wider than the window, with the name and the menu in its pupil |
+| 28 to 39 s | From right under it, as it goes up over us |
+| 47 to 57 s | The whole of it, small, off to the right, its threads swept out |
+| 65 to 78 s | The eye again, out of the dark at the side |
+| 84 s | The canopy, and the loop is whole |
+
+**The eye** is its own cup seen from below: the ribs are the iris's fibres, the hollow is the pupil, the threads stand about it as lashes, and there is a wet glint on it, which keeps clear of the letters (in a small window it lies out on the iris). It looks as eyes do, in one quick jump, and then holds: at the line that is
+chosen, at the pointer where that moves, and left alone at us again, and in a while back. The pupil is as large as the words need (`PUPIL` in `score.ts`), whatever the window, the language and the size of the letters.
 
 **The name.** It stands lower than it did: its middle at 0.62 of the room over the menu, so that it is nearer to the menu than to the window's edge, and
 the two read as one thing in the water in every phase of the loop (`nameAt`, `src/ui/titleScreen.ts`). The light behind the words is quiet. Percent of
@@ -63,8 +119,8 @@ Where a small window is filled by its menu (960×540 with a save, 640×360) ther
 
 **The light under a chosen line.** See below: it is every menu's.
 
-**Going down.** A choice begins the dream: the words drift up and thin out, the thing and its lights go up past us, faster and faster, and after 1.7 s
-there is only the snow, drawn out into long lines. Since 2026-12-30 it is heard, under the theme: the water shuts, and the thing goes by, turning over (`GOES_DOWN` in `src/data/journeySounds.ts`). Then the page has the world to make, and the water goes on, so there is no
+**Going down.** A choice begins the dream: the words drift up and thin out, the thing answers with a stroke of its own and goes up past us, faster and faster, its light running back up its threads and out at its crown (an eye goes on
+looking down at us as it goes), and after 1.7 s there is only the snow, drawn out into long lines. Since 2026-12-30 it is heard, under the theme: the water shuts, and the thing goes by, turning over (`GOES_DOWN` in `src/data/journeySounds.ts`). Then the page has the world to make, and the water goes on, so there is no
 black picture between the menu and the world. The fall eases into a slow drift within two seconds; the place's name is written, as at the end of any journey; and over it the seventy come once more, this time up from under us, and light the sign from its root to its crown as the world
 is made. They are the same sign, in the same place and of the same size, as on every journey after. When the world stands and the last light has landed (it is waited for 1.2 s at the most) the sign's lights run back into one flame, the flame goes to where the lantern hangs, and the world
 comes together about it: from here on it is a journey like any other (docs/VEIL.md, which took the place of the old veil's dark here a day after this was built).
@@ -73,7 +129,7 @@ comes together about it: from here on it is a journey like any other (docs/VEIL.
 
 **The dream begun anew** after an ending has no menu: the water, the seventy, and down.
 
-**With reduced motion** nothing falls, swims, sways or turns: the lights come and go where they are, the thing hangs lit and still, and the way down is a
+**With reduced motion** nothing falls, flies, sways, beats or turns: the lights come and go where they are, the thing comes up out of the dark as a whole (1.6 s) and hangs lit and still, a canopy over the name, and the way down is a
 dusk and a dawn. **Without WebGL 2** the water's ground stands alone, and nobody waits for a light: on the way in there is that ground, with the place's name on it.
 
 **In a browser** no sound is let out before a key or a click. There alone something is said, "press any key", under the finished sign, and only once
@@ -103,7 +159,9 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 | The water while the world is made | `src/ui/veil.ts` (`darken`: it takes the water over from the title), `src/ui/journeys.ts` (what the way in waits for); what is seen and heard there: [VEIL.md](VEIL.md) |
 | The menu, the name's place, its opening and going | `src/ui/titleScreen.ts`, `titleWake.ts`, `titleCall.ts` ("press any key") |
 | The water on the page: its canvas, its worker, its grid | `src/ui/deep.ts` |
-| The picture | `src/render/deep/`: `moment.ts` (the clock, pure: what is seen at a moment), `seventy.ts` (pure: the lights' places), `thing.ts` and `water.ts` (GLSL), `picture.ts` (WebGL 2), `runner.ts` and `deepWorker.ts` (its thread) |
+| The picture | `src/render/deep/`: `moment.ts` (the clock, pure: what is seen at a moment, and where the eye looks), `score.ts` (pure: the thing's beat, its loop, how it stands and is seen), `seventy.ts` (pure: the lights' places), `thing.ts` and `water.ts` (GLSL), `picture.ts` (WebGL 2), `runner.ts` and `deepWorker.ts` (its thread) |
+| The theme's beat | `THEME.pulse` in `src/data/playTuning.ts` (measured); `Music.stands` in `src/render/audio/music.ts` (where in its track the theme is heard to be, the sound card's delay reckoned in); `src/ui/titleFlow.ts` tells both the water and the page of it every 0.4 s |
+| What of the page beats | `src/ui/titlePulse.ts`: the name's edges (`letterBehind` in `logoPlan.ts`), the light under the chosen line (`--beat`) |
 | The name | `src/ui/logo.ts` (where in each letter the lights go, and when), `logoArt.ts`, `logoPlan.ts` |
 | What is made ready, and in what order | `src/ui/ready.ts` over `src/core/jobs.ts` |
 | The stage: renderer, land, bodies, programs | `src/render/stage.ts` |
@@ -114,6 +172,16 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 
 The water is drawn in a worker, on a canvas of its own, so nothing the page is busy with can make it stutter: this is what lets the page work without
 pause before the menu. Where a worker cannot draw, the page does.
+
+### If you change the thing
+
+- **What it does, and when**: the stances and `SCORE` in `score.ts`. `tests/deepScore.test.ts` holds, in five real layouts of the title (one of them an ultrawide window in French, one a small window that is full of its words), that the crown is never cut off and is
+  wider than the name, that nothing leaps anywhere in the loop, that the words lie in the pupil and the glint on none of them. A new layout: read `name` and `menu` out of the running title.
+- **Another theme, or this one cut anew,** has its hits elsewhere, and the thing would beat beside the music: `python3 tools/theme_pulse.py` measures them, for `THEME.hit` and `THEME.pulse`. `tests/themeLoop.test.ts` speaks up when the file is not the one that was measured.
+- **It is also what looks in between two places** (`looks` in a `Moment`; `PEERS`): photograph a journey too, `node tools/journey_film.mjs <out> travel`.
+- **A number that is none** (a normal of nothing, 0/0) is spread by the glow's blurs into a black hole in the picture. Everything is made one long by `unit()`, and what a body's shader writes is cut to `l>0.?min(l,…):0.`.
+- **Its programs are drawn with once, unseen, a frame each**, before they are wanted: many a graphics card makes them ready only then, and that must not fall on the first beat (`rehearsed` in `picture.ts`).
+- The sheet they draw into: r the light, g the light by how warm it is, b how much of the water it hides, a the light on the stair of dreams, which is stone and has no glow about it.
 
 ## What is made ready in the dark
 
@@ -171,14 +239,31 @@ pause before the menu. Where a worker cannot draw, the page does.
 ## See it, and measure it
 
 ```bash
-node tools/title_shots.mjs <out dir> [--saved] [--web] [--reduced] [--size 1280x720] [--lang de] dark:1.5 sign:0.2 open:1.2 open:8 open:26 page:1
+node tools/title_shots.mjs <out dir> [--saved] [--web] [--reduced] [--size 1280x720] [--lang de] dark:1.5 sign:0.2 open:0.6 open:0.8 open:1.4 open:2.4 open:8.3 open:30 open:52 page:1
 node tools/title_shots.mjs <out dir> --saved sink:0.8 down:0.1 down:0.8 down:2 down:4                            # the way down, while a world is made in 3 s
 node tools/menu_shots.mjs <out dir> --check title title_new title_load title_difficulty pause settings_display   # the light under a chosen line
 node tools/programs.mjs [--tour]                                                                                 # which programs were late
+python3 tools/theme_pulse.py                                                                                     # where the theme's great hits fall
 ```
 
-`title_shots` lets every clock of the page go a frame at a time, so the same moment is always the same picture. With `?debug`, `window.readied` says when each
+`title_shots` lets every clock of the page go a frame at a time, so the same moment is always the same picture (there is no sound there: the thing beats by itself, as it does until the theme is heard). With `?debug`, `window.readied` says when each
 piece of the work began and ended.
+
+**How closely it beats with the theme** (2026-12-30, the running game in Chromium with its own music): it stands some 30 ms behind the place the file is played at, steadily, which is the sound card's own delay, so it goes by what is heard. As the menu opens it is 90 to 110 ms off, and there within two seconds. Over the seam of the theme's loop
+it is 47 ms off at the most (a picture is 17).
+
+**What a picture costs** (2026-12-30, 640×360, four slow cores and no graphics card: all of it drawn by the processor, which is the worst there is):
+
+| | Before | Now | Now, on a machine that cannot keep up |
+|---|---|---|---|
+| The dark, as the lights come | 18 ms | 23 ms | the same |
+| The dark after twenty seconds, with the shade in it | 26 ms | 35 ms | the same |
+| The canopy, 2.4 s | 32 ms | 81 ms | 54 ms |
+| The eye, 8.2 s | 33 ms | 96 ms | 61 ms |
+| Small and whole, 52 s | 32 ms | 68 ms | 50 ms |
+
+A machine that cannot keep up is let off every other frame (`pace.ts`), and since 2026-12-30 off the finer edges too (four samples to a pixel), which are more than half of the difference. A graphics card, even one built into a processor, has this many points and pixels to spare many times over;
+it could not be measured here.
 
 Measured on 2026-12-28, the old game and the new one the same way, twice each: the bundle as it ships, a journey kept, four slow cores (2.1 GHz), and a
 graphics card that does nothing in place of a real one, so that only the processor's share is in it. What a real card and its driver need for the shaders
@@ -206,5 +291,5 @@ and the world is the sinking (1.7 s, on purpose), the game itself (some 0.3 s), 
 
 ## What was not judged
 
-A real graphics card (its first start with an empty cache, and its frame rate over the water), and the theme's entry by ear. The other two concepts (their
+A real graphics card (its first start with an empty cache, and its frame rate over the water), and by ear the theme's entry and how closely the light falls on its hits. The other two concepts (their
 pictures and code) are not in the repository.

@@ -26,7 +26,7 @@
     const animate = (ms) => {
       for (const a of document.getAnimations()) {
         const end = a.effect.getComputedTiming().endTime;
-        const at = (moving.get(a) ?? -ms) + ms;
+        const at = moving.has(a) ? moving.get(a) + ms * a.playbackRate : 0; // (at its own pace: a press before the menu stands hurries its lines)
         moving.set(a, at);
         if (at >= end) a.finish();
         else (a.pause(), (a.currentTime = at));
