@@ -17,10 +17,11 @@ function heardOf() {
   const log: { sets: string[]; at: unknown }[] = [];
   const [dazed, rung, old]: [number[], number[], GameEvents['Hit'][]] = [[], [], []];
   const ear: ImpactEar = { lay: (l, at) => { log.push({ sets: sets(l), at }); return true; }, ready: () => true, metres: () => 5, side: () => 0 };
-  const audio = createStruckAudio({ g, ear, right: { x: -1, y: 0, z: 0 }, daze: (a) => void dazed.push(a), ring: () => void rung.push(1), before: (e) => void old.push(e) });
+  const down: number[] = [];
+  const audio = createStruckAudio({ g, ear, right: { x: -1, y: 0, z: 0 }, daze: (a) => void dazed.push(a), ring: () => void rung.push(1), before: (e) => void old.push(e), fell: () => void down.push(1) });
   const hit = (o: Partial<GameEvents['Hit']> = {}): GameEvents['Hit'] => ({ attacker: deepOne, target: player, outcome: 'hit', damage: 20, ...o });
   const lay = (time: number, zone: Zone, o: { edged?: boolean; guarded?: boolean; weight?: number } = {}): void => layStruckHim({ time, zone, at: { x: 0, y: 1, z: 0 }, dir: { x: 0, y: 0, z: -1 }, weight: 0.6, edged: false, guarded: false, ...o });
-  return { audio, log, dazed, rung, old, hit, lay, deepOne };
+  return { g, audio, log, dazed, rung, old, down, hit, lay, deepOne };
 }
 
 describe('the blows he takes, from inside (docs/IMPACT.md §4: render/audio/struckAudio.ts)', () => {
@@ -77,6 +78,31 @@ describe('the blows he takes, from inside (docs/IMPACT.md §4: render/audio/stru
     expect(h.old).toHaveLength(1);
     h.audio.update(12);
     expect(h.old).toHaveLength(1);
+  });
+
+  it('a guard broken and the blow of what is not there wait for no place: the blow that finds its own is taken for neither', () => {
+    const h = heardOf();
+    h.audio.hit(h.hit({ outcome: 'guardBreak' }));
+    h.g.ecs.c.phantom.set(h.deepOne, { life: 100 } as never);
+    h.audio.hit(h.hit());
+    h.g.ecs.c.phantom.delete(h.deepOne);
+    h.audio.hit(h.hit({ damage: 33 }));
+    h.lay(30, 'chest');
+    h.audio.update(30);
+    h.audio.update(30 + STRUCK_MIX.wait + 0.01);
+    expect(h.old.map((e) => [e.outcome, e.damage])).toEqual([['guardBreak', 20], ['hit', 20]]);
+  });
+
+  it('the blow that kills him brings him down, and is heard to; no other does', () => {
+    const h = heardOf();
+    h.audio.hit(h.hit());
+    h.lay(40, 'chest');
+    h.audio.update(40);
+    expect(h.down).toHaveLength(0);
+    h.audio.hit(h.hit({ outcome: 'kill' }));
+    h.lay(41, 'chest');
+    h.audio.update(41);
+    expect(h.down).toHaveLength(1);
   });
 
   it('two blows close together do not begin two cries, but both are felt', () => {

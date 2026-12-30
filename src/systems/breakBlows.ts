@@ -10,6 +10,7 @@ import type { V3 } from '../core/geom';
 import { BREAKS } from '../data/breakables';
 import { foePush, PUSH, type WeaponPush } from '../data/impact';
 import type { HitDef } from '../data/moves';
+import { SALTS } from '../data/salts';
 import { breakDef, breakablesNear, type Breakable } from '../world/breakables';
 import { raycast, type Collider } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
@@ -46,15 +47,19 @@ const unit = (x: number, y: number, z: number): V3 => {
 /** Hears what flies and bursts; it is laid to the things about in the step's own turn. Call once per game with an open world. */
 export function registerBreaks(g: Game): void {
   const p = pendingOf(g);
-  g.events.on('Shot', ({ from, to }) => {
-    if (g.overworld) p.shots.push({ from: { ...from }, to: { ...to } });
-  });
-  g.events.on('BoltLanded', ({ at, vel, on, radius, conjured }) => {
-    if (g.overworld && on !== 'body' && !conjured) p.bursts.push({ at: { ...at }, radius: radius + 0.15, hurt: BREAKS.bolt, push: 8, dir: unit(vel.x, vel.y, vel.z) });
+  g.events.on('Shot', ({ shooter, from, to }) => {
+    if (g.overworld && !g.ecs.c.phantom.has(shooter)) p.shots.push({ from: { ...from }, to: { ...to } });
   });
   const blast = ({ at, radius }: { at: V3; radius: number }): void => {
     if (g.overworld) p.bursts.push({ at: { ...at }, radius, hurt: BREAKS.blast, push: 40 });
   };
+  g.events.on('BoltLanded', ({ bolt, at, vel, on, radius, conjured }) => {
+    if (!g.overworld || conjured) return;
+    const salt = bolt === undefined ? undefined : g.ecs.c.bolt.get(bolt)?.salt;
+    const burst = salt && SALTS[salt].burst;
+    if (burst) blast({ at, radius: burst.radius }); // (a salt that goes up all at once, on a body as on the ground: saltedFire.ts flareUp)
+    else if (on !== 'body') p.bursts.push({ at: { ...at }, radius: radius + 0.15, hurt: BREAKS.bolt, push: 8, dir: unit(vel.x, vel.y, vel.z) });
+  });
   g.events.on('Erupted', (e) => {
     if (!g.ecs.c.phantom.has(e.by)) blast(e); // (what is not there breaks nothing)
   });
@@ -106,7 +111,11 @@ function swings(g: Game, p: Pending): void {
   const { actor, transform, phantom } = g.ecs.c;
   for (const [id, a] of actor) {
     const hit = moveDef(a)?.hit;
-    if (!hit || a.frozen || isAbsent(g, id) || phantom.has(id) || !inWindow(hit.window, a.frame)) continue;
+    if (a.frozen) continue;
+    if (!hit || isAbsent(g, id) || phantom.has(id) || !inWindow(hit.window, a.frame)) {
+      p.swings.delete(a); // (that blow is over, or was broken off: the same one again is another)
+      continue;
+    }
     const w = weightOf(g, id, a, hit);
     if (!w) continue;
     const tr = transform.get(id)!;

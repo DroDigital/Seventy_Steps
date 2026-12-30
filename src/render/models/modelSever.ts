@@ -46,9 +46,11 @@ export function remnantOf(model: CreatureModel, carve?: Carve): Remnant {
 
 function remnant(model: CreatureModel, carve: Carve | undefined, its: Left): Remnant {
   let mesh: Carved | null = null;
+  let old: Carved | null = null; // what it was drawn with when a blade met it: in that frame it is seen as it was, and it goes when the new one is there
   const drop = (): void => {
     mesh?.drop();
-    mesh = null;
+    old?.drop();
+    mesh = old = null;
   };
   return {
     get flesh() { return its.flesh; },
@@ -59,8 +61,11 @@ function remnant(model: CreatureModel, carve: Carve | undefined, its: Left): Rem
       if (!carve) return -1;
       let redder = false;
       its.born.forEach((at, k) => { if (redden(its.flesh, k + 1, stageAt(time - at))) redder = true; });
-      if (!mesh) mesh = carve(its.flesh);
-      else if (redder) mesh.reddened();
+      if (!mesh) {
+        old?.drop();
+        old = null;
+        mesh = carve(its.flesh);
+      } else if (redder) mesh.reddened();
       return mesh.put();
     },
     sever(cut, { matter, ragged }, time) {
@@ -78,7 +83,10 @@ function remnant(model: CreatureModel, carve: Carve | undefined, its: Left): Rem
         lost: its.lost.map((l, b) => (l || cut.off[b] || b === bone ? 1 : 0)),
         gone: its.gone.map((l, b) => (l || cut.off[b] ? 1 : 0)),
       };
-      drop();
+      if (mesh) {
+        old?.drop();
+        [old, mesh] = [mesh, null];
+      }
       return remnant(model, carve, piece);
     },
     drop,

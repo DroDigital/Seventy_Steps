@@ -9,8 +9,9 @@ import { Vector3 } from 'three';
 import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import { DOLL } from '../../data/dollTuning';
-import { GORE_FX } from '../../data/gore';
+import { CREEPS, GORE_FX } from '../../data/gore';
 import { matterOf, PUSH } from '../../data/impact';
+import { SIM } from '../../data/tuning';
 import type { Game } from '../../systems/components';
 import { moveDef } from '../../systems/actions';
 import { isPilot, pilotOf } from '../../systems/seats';
@@ -44,8 +45,8 @@ export interface Slain {
 
 /** What a blow does to the body that falls or lies (render/models/modelGore.ts tells it). */
 export interface FallenBlows {
-  /** `cut` went through it, at `at` in the world, `out` the way out of the stump: `piece` is what came off, and falls on its own. False: it does not. */
-  cut(cut: Cut, piece: GoreBody, at: V3, out: V3): boolean;
+  /** `cut` went through it at `time`, at `at` in the world, `out` the way out of the stump: `piece` is what came off, and falls on its own. False: it does not (it creeps: modelPieces.ts). */
+  cut(cut: Cut, piece: GoreBody, at: V3, out: V3, time: number): boolean;
   /** Then: it landed at (x, y, z) on `bone` of the part called `part`. */
   struck(blow: Blow, bone: number, part: string, x: number, y: number, z: number): void;
 }
@@ -70,7 +71,7 @@ interface Half {
   trail: { x: number; z: number }; // where it left its last smear
   held: boolean; // it lies still and its row is as it should be
   pooled: number; // the pools it has laid
-  swing: number; // the last swing that met it
+  swing: Map<Entity, number>; // each pilot's last swing that met it
   born: number; // when it became a half of its own
   across: number; // metres: how thick it was where it was cut (0: the body itself)
   blows: FallenBlows;
@@ -161,11 +162,15 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
     const taken: { half: Half; cut: Cut; at: V3; out: V3 }[] = []; // by the blow that is being told
     const half: Half = {
       doll, ...its, place: { ...slain.place }, posed: { model: slain.model, mats, scale: slain.place.scale }, middle: { x: m[0], y: m[1], z: m[2] }, trail: { x: m[0], z: m[2] },
-      held: false, pooled: 0, swing: Math.max(0, ...swinging.values()),
+      held: false, pooled: 0, swing: new Map(swinging),
       blows: {
-        cut(cut, piece, at, out) {
-          const other = halfOf(halves, slain, doll.split({ bone: cut.length.bone, at: [cut.at[0], cut.at[1], cut.at[2]], out: [cut.out[0], cut.out[1], cut.out[2]], r: cut.across / 2, off: cut.off }),
-            { gore: piece, row: half.row.slice(), born: piece.born[0], across: cut.across * slain.place.scale }, half.posed.mats.slice());
+        cut(cut, piece, at, out, time) {
+          const off = doll.split({ bone: cut.length.bone, at: [cut.at[0], cut.at[1], cut.at[2]], out: [cut.out[0], cut.out[1], cut.out[2]], r: cut.across / 2, off: cut.off });
+          if (slain.key.split('#')[0] in CREEPS) { // what is cut from it creeps back, and is no body to the physics: the rest of it is without that weight
+            host?.fallen?.remove(off);
+            return false;
+          }
+          const other = halfOf(halves, slain, off, { gore: piece, row: half.row.slice(), born: time, across: cut.across * slain.place.scale }, half.posed.mats.slice());
           other.doll.slack(DOLL.muscle.off); // (nothing drives it any more)
           if (cut.length.neck) doll.slack(DOLL.muscle.off);
           halves.push(other);
@@ -228,8 +233,8 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
     for (const shot of shots.splice(0)) {
       const [dx, dy, dz] = [shot.to.x - shot.from.x, shot.to.y - shot.from.y, shot.to.z - shot.from.z];
       const l = Math.hypot(dx, dy, dz) || 1;
-      for (const [r, h] of everyHalf()) {
-        const t = ((h.middle.x - shot.from.x) * dx + (h.middle.y - shot.from.y) * dy + (h.middle.z - shot.from.z) * dz) / l;
+      const along = (h: Half): number => ((h.middle.x - shot.from.x) * dx + (h.middle.y - shot.from.y) * dy + (h.middle.z - shot.from.z) * dz) / l;
+      for (const { r, h, t } of everyHalf().map(([r, h]) => ({ r, h, t: along(h) })).sort((a, b) => a.t - b.t)) { // (the nearest first: it goes no further)
         if (t < 0 || t > l + 1 || time - h.born < 0.2) continue;
         const points: number[] = [];
         const about = h.place.scale * r.slain.model.height * 0.6;
@@ -246,7 +251,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
         continue;
       }
       if (a.frame < hit.window[0]) continue;
-      const every = everyHalf().filter(([, h]) => h.swing !== n);
+      const every = everyHalf().filter(([, h]) => h.swing.get(id) !== n);
       if (!every.length || !bladeLine(g, id, weapon, a, def, Math.min(def.frames - 1, a.frame + 1), hilt, end)) continue;
       ahead.copy(end);
       bladeLine(g, id, weapon, a, def, a.frame, hilt, end);
@@ -264,7 +269,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       const arm = pushOf(g, id);
       for (const [r, h] of every) {
         if (Math.hypot(h.middle.x - end.x, h.middle.z - end.z) > reach + r.slain.model.height * h.place.scale) continue;
-        if (meet(r, h, { kind: cuts ? 'cut' : 'stab', points, dx, dy, dz, ...from, heavy, cuts, kill: false, weight: 0.5, arm, push: arm && PUSH[arm][heavy ? 1 : 0], edge }, time)) h.swing = n;
+        if (meet(r, h, { kind: cuts ? 'cut' : 'stab', points, dx, dy, dz, ...from, heavy, cuts, kill: false, weight: 0.5, arm, push: arm && PUSH[arm][heavy ? 1 : 0], edge }, time)) h.swing.set(id, n);
       }
     }
   };
@@ -338,6 +343,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       slain.gore.kept = true;
       const r: Record_ = { id: slain.id, slain: rest, halves, ws: s.ws.slice(), since: time, going: Infinity, span: DOLL.lie.going, fresh: true, gone: 0, middle: body.middle, posed: body.posed, ...body.blows };
       lying.set(slain.id, r);
+      host.fallen!.hang((g.ecs.c.actor.get(slain.id)?.hitstop ?? 0) / SIM.hz); // (the blow that killed it hangs a moment, and it with the blow)
       KNOCKS.of.add(slain.id);
       const every = all();
       if (every.length > DOLL.lie.crowd) {
@@ -376,7 +382,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
         r.gone = Math.min(1, Math.max(0, (time - r.going) / r.span));
         if (r.gone >= 1) {
           drop(r);
-          lying.delete(r.id);
+          if (lying.delete(r.id)) gore.renew(r.id); // (its creature is still known, and may be called back: whole)
           const i = left.indexOf(r);
           if (i >= 0) left.splice(i, 1);
           continue;

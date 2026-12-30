@@ -28,6 +28,7 @@ import { raycast, resolveCapsule } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
 import type { Prop } from '../src/world/props';
 import { regionPlan } from '../src/world/regionPlan';
+import { chunkOf } from '../src/world/worldMap';
 import { goTo, record, run, sendAway } from './worldHelpers';
 
 /** Every thing in the world that can be broken, as it is laid out. */
@@ -102,6 +103,17 @@ describe('what in the world can be broken', () => {
     strikeThing(g, under, blow(under, 99));
     expect(broke.map((e) => e.prop)).toEqual(expect.arrayContaining([under.key, top.key]));
   });
+});
+
+it('nothing stands on what is kept in another lot of the land: what bears it is looked for in its own (systems/breakables.ts breakThing)', () => {
+  const w = worldLayout();
+  const whole = [
+    ...ALL,
+    ...REGIONS.flatMap((r) => breakablesOf([...regionPlan(r).props.values()].flat(), r.id)), // (each region's as one: across the lines between its lots)
+    ...[...w.arenas, ...w.dungeons].flatMap((a) => ('decor' in a ? breakablesOf(a.decor, 'here') : [])),
+  ];
+  expect(whole.filter((b) => b.on?.length).length).toBeGreaterThan(20);
+  for (const b of whole) for (const o of b.on ?? []) expect([chunkOf(b.x), chunkOf(b.z)], `${b.key} on ${o.key}`).toEqual([chunkOf(o.x), chunkOf(o.z)]);
 });
 
 describe('what is in them', () => {
@@ -244,9 +256,37 @@ describe('what they take', () => {
     g.ecs.c.phantom.set(ghost, { life: 9999, decoy: true });
     g.events.emit('Erupted', { at: { x: b.x, y: b.y, z: b.z }, radius: 1.5, by: ghost });
     spawnPool(g, ghost, 'enemy', b, { radius: 1.2, damage: 1, tick: 30, life: 1200, fire: true });
+    g.events.emit('Shot', { shooter: ghost, from: { x: b.x, y: b.y + b.h / 2, z: b.z + 2 }, to: { x: b.x, y: b.y + b.h / 2, z: b.z }, target: null });
     for (let i = 0; i < 120; i++) stepGame(g, emptyInput());
     expect(isBroken(g, b.key)).toBe(false);
     expect(g.overworld!.breaks.started.has(b.key)).toBe(false);
+  });
+
+  it('a flask whose salt goes up all at once breaks what stands about it, on a body as on the ground; another flask does not', () => { // (2026-12-30: the violet one struck every foe about and left a jar beside it whole)
+    for (const [salt, broken] of [['potash', true], [undefined, false]] as const) {
+      const b = some('jar', (x) => !!x.prop && !x.on);
+      const g = facing(b, 1.2);
+      const at = { ...g.ecs.c.transform.get(g.player.id)!.pos, y: b.y + 0.2 };
+      const bolt = 987654;
+      g.ecs.c.bolt.set(bolt, { salt } as never);
+      g.events.emit('BoltLanded', { bolt, owner: g.player.id, faction: 'player', at, vel: { x: 0, y: -1, z: 0 }, on: 'body', radius: 0.2, lob: true, fire: true, conjured: false });
+      g.ecs.c.bolt.delete(bolt);
+      stepGame(g, emptyInput());
+      expect(isBroken(g, b.key), salt).toBe(broken);
+    }
+  });
+
+  it('a blow broken off as it lands does not make the next one pass through what it struck', () => {
+    const b = some('crate', (x) => !!x.prop && !x.on);
+    const g = facing(b);
+    const a = g.ecs.c.actor.get(g.player.id)!;
+    startMove(a, 'light1');
+    for (let i = 0; i < 90 && !g.overworld!.breaks.started.has(b.key); i++) stepGame(g, emptyInput());
+    const once = g.overworld!.breaks.started.get(b.key)!.hurt;
+    startMove(a, 'stagger');
+    stepGame(g, emptyInput());
+    swing(g, 'light1');
+    expect(isBroken(g, b.key) || g.overworld!.breaks.started.get(b.key)!.hurt > once).toBe(true);
   });
 
   it('burning oil eats through wood in some seconds, and leaves a jar', () => {

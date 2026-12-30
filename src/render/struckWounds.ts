@@ -117,6 +117,7 @@ export function createStruckWounds(g: Game): StruckWounds {
   const last = new Map<Entity, number>();
   g.events.on('Rested', () => all.clear());
   g.events.on('Respawned', () => all.clear());
+  g.events.on('Companion', ({ entity, change }) => void (change === 'returned' && all.delete(entity))); // (who bled out comes back whole: systems/coopLife.ts)
 
   function lay(m: THREE.ShaderMaterial, list: readonly Wound[], time: number): void {
     const shown = GORE_SETTING.on ? list : [];

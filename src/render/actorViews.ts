@@ -68,7 +68,8 @@ import { burnMatch } from './matchFlame';
 import { flameGain, hoodShare, lanternGain } from './lanternLife';
 import { lanternOf } from '../systems/lanternLight';
 import { lanternShare } from '../systems/lanternOil';
-import { isPilot, pilotOf } from '../systems/seats';
+import { hostId, isPilot, pilotOf } from '../systems/seats';
+import { seaTimeOf } from '../systems/waterFall';
 import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './playerBearing';
 import { forget, goTo, newFooting, standFast, type Footing } from './playerFooting';
 
@@ -139,7 +140,10 @@ function dispose(f: Figure): void {
   f.root.traverse((o) => {
     if (o instanceof THREE.Mesh && !o.userData.lantern) o.geometry.dispose();
   });
-  for (const m of f.materials) m.dispose();
+  for (const m of f.materials) {
+    (m.uniforms.uWounds?.value as THREE.Texture | undefined)?.dispose(); // (each figure's own: figureWounds.ts)
+    m.dispose();
+  }
 }
 
 /** `limbsOf`: where on its body a creature strikes, as it was last drawn: how a blow on the investigator finds its place (struckRead.ts). `his`: his blood (struckWounds.ts). */
@@ -176,17 +180,17 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
   });
   g.events.on('Hit', (e) => {
     const v = views.get(e.target);
-    if (v && e.outcome !== 'dodged' && !e.light) v.hitAt = simTime();
+    if (v && e.outcome !== 'dodged' && !e.light) v.hitAt = seaTimeOf(g); // (the picture's clock: a cutscene stands the frames still, and one flinch after it was over before it began)
     const [from, to] = [g.ecs.c.transform.get(e.attacker), g.ecs.c.transform.get(e.target)];
     if (v && from && to && !e.lingering && !isPilot(g, e.target)) kickByBlow(v.react, from.pos, { ...to.pos, yaw: to.yaw }, e.outcome, e.damage); // (round 116: rocked the way it was struck)
   });
   g.events.on('Shot', ({ shooter, from: body, to }) => {
     if (BEAM_FROM[creatureOf(g, shooter)?.id ?? '']) return; // (a beam that leaves a palm: the straight line from its caster's axis would stand apart from it)
-    const from = shooter === g.player.id && muzzle ? muzzle : body; // the investigator's bullet leaves the muzzle, not their chest (round 22)
+    const from = shooter === hostId(g) && muzzle ? muzzle : body; // the investigator's bullet leaves the muzzle, not their chest (round 22)
     tracer.position.set(from.x, from.y, from.z);
     tracer.lookAt(to.x, to.y, to.z);
     tracer.scale.set(1, 1, Math.max(0.01, Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z)));
-    tracerUntil = simTime() + FEEDBACK.tracerSeconds;
+    tracerUntil = seaTimeOf(g) + FEEDBACK.tracerSeconds;
   });
 
   /** Whether a gate is near enough to be stood and its frame is built (asked for if it is not: gateFrameAhead.ts). */

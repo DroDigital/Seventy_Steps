@@ -12,7 +12,7 @@ import { GUN_MIX as MIX, GUN_RELOAD as RELOAD, GUN_TAIL, PLACE_OF_SPACE, flightO
 import type { SampleSetId } from '../../data/samples';
 import { GUN } from '../../data/tuning';
 import type { Game, GameEvents } from '../../systems/components';
-import { isPilot, pilotOf } from '../../systems/seats';
+import { hostId, isPilot, pilotOf } from '../../systems/seats';
 import { chunkContent } from '../../world/chunks';
 import { raycast } from '../../world/colliders';
 import { kitIdOfRoom } from '../../world/dungeonKit';
@@ -85,7 +85,7 @@ export function createGunAudio(d: { g: Game; ear: ImpactEar; duck: (amount: numb
     const p = c.transform.get(id)?.pos;
     return p ? { x: p.x, y: p.y + 1.1, z: p.z } : null;
   };
-  const mateOf = (id: Entity): number => (id === g.player.id ? 1 : MIX.mate);
+  const mateOf = (id: Entity): number => (id === hostId(g) ? 1 : MIX.mate); // (a companion's shot goes off while the seat is theirs, and `player` is them: systems/seats.ts asSeat)
 
   /** One hand's frames: the hammer before a shot, and the reload. */
   function handled(id: Entity): void {
@@ -124,7 +124,7 @@ export function createGunAudio(d: { g: Game; ear: ImpactEar; duck: (amount: numb
     },
     shot(e) {
       if (!isPilot(g, e.shooter) || !ear.ready('gunCrack')) return false;
-      const mine = e.shooter === g.player.id;
+      const mine = e.shooter === hostId(g);
       const gain = mateOf(e.shooter);
       const tail = GUN_TAIL[gunPlace(g, e.from)];
       ear.lay(shotLayers(), { ...e.from }, { gain });

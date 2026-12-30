@@ -9,7 +9,7 @@ const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true 
 it('is imported by nothing that starts with the game, but for its types', () => {
   const text = new Map(files('src').map((f) => [f, readFileSync(f, 'utf8')]));
   const imports = (f: string): string[] => [...text.get(f)!.matchAll(/^(?:import|export)\s+(?!type\b)([^;]*?)from '([^']+)'/gms)]
-    .filter((m) => !/^\{(\s*type [^,}]+,?)+\s*\}\s*$/.test(m[1]))
+    .filter((m) => !/^\{\s*type [^,}]+(?:,\s*type [^,}]+)*,?\s*\}\s*$/.test(m[1]))
     .map((m) => m[2]);
   const needs = new Set([...text.keys()].filter((f) => imports(f).includes('@dimforge/rapier3d')));
   expect(needs.size).toBeGreaterThan(2);

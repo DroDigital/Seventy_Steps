@@ -14,7 +14,7 @@
 import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { BOSS, COMBAT, GUN } from '../data/tuning';
-import { raycast } from '../world/colliders';
+import { landsAt, raycast } from '../world/colliders';
 import { moveDef } from './actions';
 import type { ShotDef } from '../data/moves';
 import { capsuleGap2, strike, targetsOf, type Blow } from './combat';
@@ -100,7 +100,8 @@ function fire(g: Game, id: Entity, shot: ShotDef): { target: Entity; blow: Blow 
     dir = strayed(g, dir, scatterAt(aimed.along * shot.range, g.player.gun));
   }
   const { along, target } = firstHit(g, id, from, dir, shot.range);
-  const end = { x: from.x + dir.x * shot.range * along, y: from.y + dir.y * shot.range * along, z: from.z + dir.z * shot.range * along };
+  const at = (share: number): V3 => ({ x: from.x + dir.x * shot.range * share, y: from.y + dir.y * shot.range * share, z: from.z + dir.z * shot.range * share });
+  const end = at(target === null && along < 1 ? landsAt(g.world, from, at(1)) : along); // (in the ground itself: it is seen, heard and breaks things where it ends)
   g.events.emit('Shot', { shooter: id, from, to: end, target, ...(silver && { silver }) });
   if (target === null) return null;
   const [d, level] = [along * shot.range, mine ? g.player.gun : 0];

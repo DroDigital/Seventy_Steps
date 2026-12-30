@@ -59,6 +59,7 @@ export const FALL_MIX = {
   wait: 0.34, // seconds a slain foe is given to be taken up by the physics; past it, the old fall is heard
   near: 2.6, // metres within which a fallen trunk is the slain one's
   old: 0.6, // the old fall's level
+  his: 0.38, // seconds from the blow that kills the investigator until he is down (render/poses.ts `fall`)
 };
 
 /** What cracks and what comes apart. */

@@ -205,6 +205,8 @@ export function createStruckReader(g: Game, limbsOf: LimbsOf = () => []): Struck
     watch(time) {
       for (const [id, a] of c.actor) {
         const def = moveDef(a);
+        const lands = def?.hit?.window ?? def?.sweep?.window;
+        if (!a.move || !lands || a.frame < lands[0]) swings.delete(id); // (the next blow is another, though it be the same one again)
         const w = def?.hit?.window;
         if (!w || !a.move || a.frame < w[0] - R.before || a.frame > w[1] || isPilot(g, id)) {
           if (tips.size && !(w && a.frame <= w[1])) tips.delete(id);

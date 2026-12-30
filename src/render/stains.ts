@@ -8,9 +8,9 @@ import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { isWet } from '../data/gore';
 import { STAINS } from '../data/stains';
-import { SIM } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { isPilot, pilotOf } from '../systems/seats';
+import { seaTimeOf } from '../systems/waterFall';
 import { inDungeon } from '../world/terrain';
 import { LANDS } from './audio/impact';
 import { GORE_SETTING, type Blood } from './blood';
@@ -70,7 +70,7 @@ export function createStains(g: Game, blood: Pick<Blood, 'kindOf' | 'colourOf'>,
     if (!isWet(kind)) return;
     const [from, to] = [g.ecs.c.transform.get(e.attacker), g.ecs.c.transform.get(e.target)];
     if (!from || !to) return;
-    const time = g.frame / SIM.hz;
+    const time = seaTimeOf(g); // (the picture's clock, which it dries by: the frames stand still through a cutscene)
     const far = Math.hypot(to.pos.x - from.pos.x, to.pos.z - from.pos.z) - (g.ecs.c.body.get(e.target)?.radius ?? 0.4);
     const move = g.ecs.c.actor.get(e.attacker)?.move ?? '';
     const kill = e.outcome === 'kill';
@@ -89,6 +89,7 @@ export function createStains(g: Game, blood: Pick<Blood, 'kindOf' | 'colourOf'>,
   });
   g.events.on('Rested', () => worn.clear());
   g.events.on('Respawned', ({ entity }) => void worn.delete(entity));
+  g.events.on('Companion', ({ entity, change }) => void (change === 'returned' && worn.delete(entity))); // (who bled out comes back whole: systems/coopLife.ts)
 
   const lay = (m: THREE.Material | THREE.Material[], s: Stain | undefined, low: number, along: number, time: number): void => {
     const u = (m as THREE.ShaderMaterial).uniforms;
