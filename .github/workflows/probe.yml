@@ -1,0 +1,37 @@
+name: Probe (temporary)
+on:
+  push:
+    branches: [claude/ecstatic-volta-xpnmhv]
+    paths: ['.github/probe/**', '.github/workflows/probe.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, src: before }
+          - { arch: x64, src: now }
+          - { arch: arm64, src: now }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - if: matrix.src == 'before'
+        run: git fetch --depth 1 origin c3b3edee2704840264849f561807de55401ec3e4 && git checkout FETCH_HEAD -- src
+      - run: python3 .github/probe/watch.py && npx vite build && npm run icon && node tools/package_mac.mjs --only ${{ matrix.arch }}
+      - name: Started, step by step
+        run: |
+          sysctl -n hw.ncpu
+          if [ ${{ matrix.arch }} = x64 ]; then
+            arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+            node tools/smoke_packaged.mjs --arch x86_64 --timeout 900 --app "release/mac/Seventy Steps.app/Contents/MacOS/Seventy Steps"
+          else
+            node tools/smoke_packaged.mjs --app "release/mac-arm64/Seventy Steps.app/Contents/MacOS/Seventy Steps"
+          fi
