@@ -60,7 +60,8 @@ export const LIGHT = `
 [data-menu] .glide u{position:absolute;display:block;translate:0 -50%}
 ${threadIn('[data-menu] .glide u')}
 [data-menu] .glide.from u{height:${THREAD_LOW}px;${fading(FROM)}}
-[data-menu] .glide.dim u{visibility:hidden}`;
+[data-menu] .glide.dim u{visibility:hidden}
+[data-menu] .title-lines .glide b{animation:none;opacity:calc(.62 + .38*var(--beat,0))}`; // (on the title it beats with what hangs behind it: ui/titleScreen.ts)
 
 /** What of it is stilled under reduced motion: the light stands where it is put, and its thread hangs still. */
 export const LIGHT_STILL = ['.glide b', '.glide u::before', '.glide u::after', '.tabs .under::before', '.tabs .under::after'];

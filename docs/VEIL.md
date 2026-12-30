@@ -20,7 +20,7 @@ travel (3.4 s):
 ## What it is
 
 **The world comes apart, and behind it is the deep.** Every place is a skin over the same black water. When a journey begins the sky opens first, and
-behind the sky the thing hangs that hung behind the title, and looks in. From the horizon inward the land goes: each of the picture's own pixels lets
+behind the sky the thing hangs that hung behind the title, and looks in: a dark pupil, and at one beat of its heart the light runs out over its iris (2026-12-30). From the horizon inward the land goes: each of the picture's own pixels lets
 go of what it was part of, takes fire in violet and is drawn away through the water. Lit windows and lamps hold on a moment after their walls are gone.
 It closes on the investigator, then on the lantern in their hand, and the flame is the last light there is.
 

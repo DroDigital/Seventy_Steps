@@ -1,9 +1,13 @@
-/** The seventy lights (render/deep/seventy.ts): they come down one by one into the Elder Sign, and leave it for the letters of the name. */
+/** The seventy lights (render/deep/seventy.ts): they come down one by one into the Elder Sign, and are thrown out of it to the letters of the name by the first beat of the heart behind them. */
 import { describe, expect, it } from 'vitest';
-import { FALL, FOOT, LETTERS, letterOf, LIGHT_POINTS, lightsAt, ROOT, SEVENTY, SIGN, STEP, SWIM, type Swim } from '../src/render/deep/seventy';
+import { FIRST } from '../src/render/deep/score';
+import { FALL, FOOT, LETTERS, letterOf, LIGHT_POINTS, lightsAt, ROOT, SEVENTY, SIGN, STEP, type Swim } from '../src/render/deep/seventy';
 import { LOGO, letterTime } from '../src/ui/logoPlan';
 
 const [W, H] = [640, 360];
+const FRAME = 1 / 60;
+/** What they are thrown out from: the heart of what hangs behind them (render/deep/score.ts `heartAt`). */
+const HEART = [320, 92] as const;
 const STEPS_OF = LIGHT_POINTS / SEVENTY; // the points one light is drawn with
 const lights = (t: number, since: ArrayLike<number>, swim: Swim | null = null, calm = false, sunk = 0, below = false) => {
   const into = new Float32Array(LIGHT_POINTS * 4);
@@ -34,14 +38,15 @@ describe('the sign they make', () => {
     });
   });
 
-  it('is as many lights as the name\'s letters are given, and the crown\'s go to the letters that take fire first', () => {
+  it('is as many lights as the name\'s letters are given: its upper half goes to SEVENTY, its lower to STEPS, and none has to cross another\'s way', () => {
     expect(LETTERS).toHaveLength(LOGO.words.reduce((n, w) => n + w.text.length, 0));
     expect(LETTERS.reduce((a, b) => a + b, 0)).toBe(SEVENTY);
-    const goes = SIGN.map((_, i) => letterOf(i));
-    expect(goes[SEVENTY - 1]).toBe(0);
-    expect(goes[0]).toBe(LETTERS.length - 1);
-    expect(goes).toEqual([...goes].sort((a, b) => b - a));
-    expect(LETTERS.map((_, l) => goes.filter((g) => g === l).length)).toEqual([...LETTERS]);
+    const goes = SIGN.map((p, i) => ({ ...p, to: letterOf(i) }));
+    expect(LETTERS.map((_, l) => goes.filter((g) => g.to === l).length)).toEqual([...LETTERS]);
+    const first = LOGO.words[0].text.length;
+    const [upper, lower] = [goes.filter((g) => g.to < first), goes.filter((g) => g.to >= first)];
+    expect(Math.max(...upper.map((g) => g.y))).toBeLessThanOrEqual(Math.min(...lower.map((g) => g.y)));
+    for (const half of [upper, lower]) for (const a of half) for (const b of half) if (a.x < b.x - 1e-9) expect(a.to).toBeLessThanOrEqual(b.to);
   });
 });
 
@@ -139,12 +144,12 @@ describe('the thread between them', () => {
     }
   });
 
-  it('goes as they leave for the letters, before any of them is under way', () => {
-    const to = SIGN.map(() => ({ x: 200, y: 90, at: SWIM * 2 }));
-    const at = (seconds: number): number => Math.max(...thread(40, all(60), { to, seconds }).map((p) => p[0]!.bright));
+  it('draws tight and brighter as the breath is held, and is torn as the beat throws them', () => {
+    const to = SIGN.map(() => ({ x: 200, y: 90, at: 1.4 }));
+    const at = (seconds: number): number => thread(40, all(60), { to, from: HEART, seconds })[1]![0]!.bright; // (at the sign's root, which the beat's light comes to last)
     expect(at(0)).toBeGreaterThan(0.1);
-    expect(at(0.15)).toBeLessThan(at(0));
-    expect(at(0.3)).toBeLessThan(0.001);
+    expect(at(FIRST - 0.01)).toBeGreaterThan(at(0) * 1.5);
+    expect(at(FIRST + 0.06)).toBe(0);
   });
 });
 
@@ -153,26 +158,51 @@ describe('their going', () => {
     const l = letterOf(i);
     return { x: 200 + l * 20, y: 90, at: l < 7 ? letterTime(0, l) : letterTime(1, l - 7) };
   });
-  const swimming = (seconds: number) => lights(40 + seconds, all(60), { to, seconds });
+  const flying = (seconds: number) => lights(40 + seconds, all(60), { to, from: HEART, seconds });
 
-  it('leaves the sign no sooner than the menu opens, and is in its letter as that takes fire', () => {
+  it('waits for the first beat: until then they are only drawn in toward the heart, and brighten, as a breath is held', () => {
     const still = lights(40, all(60));
-    swimming(0).forEach((l, i) => expect(apart(l, still[i]!)).toBeLessThan(0.5));
-    to.forEach(({ at, x, y }, i) => {
-      expect(at).toBeGreaterThan(SWIM * 0.5);
-      expect(apart(swimming(at)[i]!, { x, y }), `${i}`).toBeLessThan(1);
+    flying(0).forEach((l, i) => expect(apart(l, still[i]!)).toBeLessThan(0.5));
+    const heart = { x: HEART[0], y: HEART[1] };
+    let last = flying(0);
+    for (let s = FRAME; s < FIRST; s += FRAME) {
+      const now = flying(s);
+      now.forEach((l, i) => expect(apart(l, last[i]!), `${i} at ${s.toFixed(2)}`).toBeLessThan(3));
+      last = now;
+    }
+    last.forEach((l, i) => {
+      expect(apart(l, heart)).toBeLessThan(apart(still[i]!, heart) + 1);
+      expect(apart(l, still[i]!)).toBeLessThan(apart(still[i]!, heart) * 0.3 + 4);
+      expect(l.bright).toBeGreaterThan(still[i]!.bright * 1.8);
     });
   });
 
-  it('swims without a jump, and is gone into the stone soon after', () => {
-    for (const i of [0, 33, 69]) {
-      let last = swimming(0)[i]!;
-      for (let s = 1 / 60; s < to[i]!.at + 0.8; s += 1 / 60) {
-        const now = swimming(s)[i]!;
-        if (now.bright > 0.02) expect(apart(now, last), `${i} at ${s.toFixed(2)}`).toBeLessThan(9);
+  it('is outward, away from the heart, and each is in its letter as that takes fire', () => {
+    const [before, after] = [flying(FIRST), flying(FIRST + 0.16)];
+    const farther = after.filter((l, i) => apart(l, { x: HEART[0], y: HEART[1] }) > apart(before[i]!, { x: HEART[0], y: HEART[1] }) + 20);
+    expect(farther.length).toBeGreaterThan(SEVENTY * 0.9);
+    to.forEach(({ at, x, y }, i) => {
+      expect(at).toBeGreaterThan(FIRST + 0.3);
+      expect(apart(flying(at)[i]!, { x, y }), `${i}`).toBeLessThan(1);
+    });
+  });
+
+  it('is so quick that they are seen by the streaks behind them: from one frame to the next no way is left out, and then they are gone into the stone', () => {
+    for (const i of [0, 21, 33, 50, 69]) {
+      const streak = (seconds: number) => {
+        const into = new Float32Array(LIGHT_POINTS * 4);
+        lightsAt(into, 40 + seconds, all(60), W, H, { to, from: HEART, seconds });
+        return Array.from({ length: STEPS_OF }, (_, n) => [...into.subarray((i * STEPS_OF + n) * 4, (i * STEPS_OF + n) * 4 + 3)]).filter((p) => p[2]! > 0).map(([x, y, bright]) => ({ x: x!, y: y!, bright: bright! }));
+      };
+      let last = streak(FIRST + 0.1);
+      for (let s = FIRST + 0.1 + FRAME; s < to[i]!.at; s += FRAME) {
+        const now = streak(s);
+        const nearest = Math.min(...now.map((p) => apart(p, last[0]!)));
+        expect(nearest, `${i} at ${s.toFixed(2)}`).toBeLessThan(9); // (where it was a frame ago lies in its streak)
+        for (let n = 1; n < now.length; n++) expect(apart(now[n]!, now[n - 1]!), `${i} at ${s.toFixed(2)}`).toBeLessThan(16);
         last = now;
       }
-      expect(last.bright).toBeLessThan(0.01);
+      expect(flying(to[i]!.at + 0.8)[i]!.bright).toBeLessThan(0.01);
     }
   });
 });
@@ -183,11 +213,11 @@ describe('where nothing is to move', () => {
     const [a, b] = [lights(1, since, null, true), lights(47, since, null, true)];
     a.forEach((l, i) => expect(apart(l, b[i]!)).toBe(0));
     const to = SIGN.map(() => ({ x: 0, y: 0, at: 1 }));
-    const half = lights(47, since, { to, seconds: 0.75 }, true);
+    const half = lights(47, since, { to, from: HEART, seconds: 0.75 }, true);
     half.forEach((l, i) => {
       expect(apart(l, b[i]!)).toBe(0);
       expect(l.bright).toBeCloseTo(b[i]!.bright / 2);
     });
-    expect(lights(47, since, { to, seconds: 1 }, true).every((l) => l.bright === 0)).toBe(true);
+    expect(lights(47, since, { to, from: HEART, seconds: 1 }, true).every((l) => l.bright === 0)).toBe(true);
   });
 });
