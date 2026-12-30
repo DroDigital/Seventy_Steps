@@ -56,7 +56,7 @@ export function prepare(shell: Shell): Promise<void> {
     if (pause) await pause;
   };
   const ahead = makeAhead();
-  const stage = (shell.stage = createStage(rest));
+  const stage = (shell.stage = createStage(rest, () => behind));
   Object.assign(MODELS, modelQuality(settings.resolution));
 
   const jobs: Job[] = [

@@ -5,6 +5,9 @@
  * here as well, by a twin with three points, all in one place: it covers no pixel, and it is drawn into a picture of the very kind the real one will be.
  * A twin wears the real material, or, where that has pages of megabytes (a creature's), a copy with a speck in the place of each, so that none of them is
  * sent to the graphics card for this. What is asked for first is ready first. Render only.
+ *
+ * Only a few are under way at a time (2026-12-30). A driver makes them on a handful of threads, in the order they were asked for, and the page's own
+ * pictures need those threads too: with all 170 asked for at once, a menu opened over them stood on the page and was not seen until the last was made.
  */
 
 import * as THREE from 'three';
@@ -33,7 +36,7 @@ export interface Ask {
 const GREAT = 1 << 18; // bytes: a texture that holds more is not sent for a twin's sake
 const TOLD_EVERY = 4; // twins drawn before the graphics card is waited for
 const LOOK_MS = 12; // how often it is asked how far it is
-const ASKING = 0.3; // the share of the whole that asking for them is (they are thought of one at a time: about how many there will be, whoever asks says)
+const ASKED = 0.9; // the share of the whole that is done once the last is asked for (they are thought of one at a time: about how many there will be, whoever asks says)
 
 const small = 4; // pixels a side, of the pictures the twins are drawn to
 const PICTURES: Record<Into, (renderer: THREE.WebGLRenderer) => THREE.WebGLRenderTarget> = {
@@ -125,10 +128,10 @@ export async function settled(renderer: THREE.WebGLRenderer, on: () => boolean):
   gl.deleteSync(told);
 }
 
-interface Wanted {
-  readonly program: { isReady(): boolean; getUniforms(): unknown };
-  readonly twins: { readonly twin: Drawn; readonly into: readonly Into[] }[];
-  readonly drawn: Set<string>; // in what ways it has been drawn with, or will have been
+type Program = { isReady(): boolean; getUniforms(): unknown };
+interface Twin {
+  readonly twin: Drawn;
+  readonly into: readonly Into[];
 }
 
 /** Whatever of a material a driver may build a program anew for, beyond the program itself and how its points lie. */
@@ -150,14 +153,15 @@ export interface ProgramMaker {
   end(): void;
 }
 
-/** `draws`: whether each is drawn with as well. */
-export function programMaker(renderer: THREE.WebGLRenderer, draws = true): ProgramMaker {
+/** `most`: how many may be under way at a time, by now. */
+export function programMaker(renderer: THREE.WebGLRenderer, most: () => number): ProgramMaker {
   const gl = renderer.getContext();
   const camera = new THREE.PerspectiveCamera();
   const stage = new THREE.Scene();
   stage.matrixWorldAutoUpdate = false;
   const met = new Set<string>();
-  const ways = new Map<object, Set<string>>(); // each program, and in what ways it has been asked for
+  const ways = new Map<Program, Set<string>>(); // each program, and in what ways it has been drawn with, or will have been
+  const making = new Set<Program>(); // those under way, whoever asked for them
   const pictures = new Map<Into, THREE.WebGLRenderTarget>();
   let since = 0;
 
@@ -176,32 +180,8 @@ export function programMaker(renderer: THREE.WebGLRenderer, draws = true): Progr
   return {
     async make(asks, { rest, say, on }, about) {
       const alive = (): boolean => on() && !gl.isContextLost();
-      const wanted = new Map<object, Wanted>();
-      let asked = 0;
-      for (const { like, wears = like.material as THREE.Material, into } of asks) {
-        const pause = rest();
-        if (pause) await pause;
-        if (!alive()) return;
-        say(ASKING * Math.min(1, ++asked / about));
-        const key = lies(like);
-        const once = `${programOf(wears)} ${into.join()} ${key}`;
-        if (met.has(once)) continue;
-        met.add(once);
-        const twin = twinOf(like, lightly(wears), key);
-        renderer.compile(twin, camera, stage);
-        const program = (renderer.properties.get(twin.material as THREE.Material) as { currentProgram?: Wanted['program'] }).currentProgram;
-        if (!program) continue;
-        let drawn = ways.get(program);
-        if (!drawn) ways.set(program, (drawn = new Set()));
-        let w = wanted.get(program);
-        if (!w) wanted.set(program, (w = { program, twins: [], drawn }));
-        const places = into.filter((place) => {
-          const way = `${place} ${key} ${state(wears)}`;
-          return !w.drawn.has(way) && w.drawn.add(way);
-        });
-        if (places.length > 0 && draws) w.twins.push({ twin, into: places });
-      }
-      const use = async ({ program, twins }: Wanted): Promise<void> => {
+      const waiting = new Map<Program, Twin[]>(); // what was asked for here and is not ready, with what it is to be drawn with
+      const use = async (program: Program, twins: readonly Twin[]): Promise<void> => {
         program.getUniforms(); // (what is left of its making is waited for here, not when it is first drawn with)
         for (const { twin, into } of twins) for (const place of into) {
           draw(twin, place);
@@ -209,22 +189,57 @@ export function programMaker(renderer: THREE.WebGLRenderer, draws = true): Progr
           if (!alive()) return;
         }
       };
-      let waiting = [...wanted.values()];
-      while (waiting.length > 0 && alive()) {
-        const still: Wanted[] = [];
-        for (const w of waiting) {
-          if (!w.program.isReady()) {
-            still.push(w);
-            continue;
-          }
-          await use(w);
+      /** Takes those that are ready into use, or waits a little if none is; false: there is no more to do here. */
+      const some = async (): Promise<boolean> => {
+        let any = false;
+        for (const [program, twins] of waiting) {
+          if (!program.isReady()) continue;
+          any = true;
+          waiting.delete(program);
+          making.delete(program);
+          await use(program, twins);
+          const pause = rest();
+          if (pause) await pause;
+          if (!alive()) return false;
+        }
+        if (!any) await wait(LOOK_MS);
+        return alive();
+      };
+      let asked = 0;
+      try {
+        for (const { like, wears = like.material as THREE.Material, into } of asks) {
           const pause = rest();
           if (pause) await pause;
           if (!alive()) return;
+          say(ASKED * Math.min(1, ++asked / about));
+          const key = lies(like);
+          const once = `${programOf(wears)} ${into.join()} ${key}`;
+          if (met.has(once)) continue;
+          met.add(once);
+          while (making.size >= most()) if (!await some()) return;
+          const twin = twinOf(like, lightly(wears), key);
+          renderer.compile(twin, camera, stage);
+          const program = (renderer.properties.get(twin.material as THREE.Material) as { currentProgram?: Program }).currentProgram;
+          if (!program) continue;
+          let drawn = ways.get(program);
+          if (!drawn) {
+            ways.set(program, (drawn = new Set()));
+            waiting.set(program, []);
+            making.add(program);
+          }
+          const places = into.filter((place) => {
+            const way = `${place} ${key} ${state(wears)}`;
+            return !drawn.has(way) && drawn.add(way);
+          });
+          if (places.length === 0) continue;
+          const twins = waiting.get(program) ?? [];
+          twins.push({ twin, into: places });
+          waiting.set(program, twins);
         }
-        say(ASKING + (1 - ASKING) * (1 - still.length / wanted.size));
-        if (still.length === waiting.length) await wait(LOOK_MS);
-        waiting = still;
+        const last = waiting.size;
+        while (waiting.size > 0 && await some()) say(ASKED + (1 - ASKED) * (1 - waiting.size / last));
+      } finally {
+        for (const program of waiting.keys()) making.delete(program); // (the stage was taken, or the picture lost: nobody waits for them here any more)
       }
     },
     end() {

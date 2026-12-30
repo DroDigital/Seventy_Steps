@@ -31,7 +31,7 @@ import { automobileDlcAppId, bundleEdition, channel, edition, startSteam, steamA
 const ORIGIN = 'app://seventy-steps';
 const DEV = process.argv.includes('--dev');
 const SMOKE = process.argv.includes('--smoke-test'); // starts, reaches the title, reports, quits: a packed build's own check
-const SMOKE_LATE = Number(process.env.SMOKE_LATE) || 150; // seconds a smoke test waits for its title before it gives up (tools/smoke_packaged.mjs sets it under its own timeout: Rosetta starts slowly)
+const SMOKE_UNTIL = Number(process.env.SMOKE_UNTIL) || Date.now() + 150_000; // when a smoke test gives up waiting for its title (tools/smoke_packaged.mjs sets it, a little before it would end the game: under Rosetta this line alone is reached after a minute and a half)
 const SMOKE_HOLD = Number(process.env.SMOKE_HOLD) || 0; // seconds it stays open before it says how it did (past the first look for controllers, say: padRescan.js)
 const URL_TO_OPEN = DEV ? 'http://localhost:5173/' : `${ORIGIN}/`;
 const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page the game may open (src/data/links.ts says the same; tests/demo.test.ts)
@@ -284,7 +284,7 @@ ipcMain.handle('desktop:pads-get', () => pads); // a page loaded (or reloaded) a
 
 /**
  * What `--smoke-test` checks: the page reached its title (atTitle.js) and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1.
- * The page is asked, and a picture of the window taken, each on its own and never twice at once: with no graphics card a picture may be a minute in coming. The answer is given by SMOKE_LATE whatever either is waiting for, and says when each last
+ * The page is asked, and a picture of the window taken, each on its own and never twice at once: with no graphics card a picture may be a minute in coming. The answer is given by SMOKE_UNTIL whatever either is waiting for, and says when each last
  * came; if it is a no, the last picture is kept at SMOKE_PICTURE.
  */
 function smoke(win) {
@@ -318,7 +318,7 @@ function smoke(win) {
   const timer = setInterval(() => {
     const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: seconds(), title: !!page?.line && title, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, steamBinding: steamBinding(), controllers: padState, at, drawnBy };
     const settled = report.title && report.bridge && (padState === 'ready' || padState.startsWith('unavailable') || report.seconds > 45);
-    const late = report.seconds > SMOKE_LATE;
+    const late = Date.now() > SMOKE_UNTIL;
     if ((!settled || report.seconds < SMOKE_HOLD) && !late) return;
     clearInterval(timer);
     const missing = [

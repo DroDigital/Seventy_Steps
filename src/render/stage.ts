@@ -59,6 +59,7 @@ export interface Stage {
 }
 
 const EYE = 1.7; // metres
+const THREADS = Math.max(2, navigator.hardwareConcurrency || 4); // programs made at a time before the menu: as many as there may be threads to make them on
 const LOOKS = 4;
 const TINY = 0.1; // the share of the game's own picture that a look nobody sees is drawn at
 const HALF = 0.3; // the share of the bodies' work that building them is, before their programs
@@ -68,15 +69,19 @@ const KINDS = 330; // ...of the kinds of surface...
 const PEOPLE = 60; // ...of the people...
 const SCENE = 900; // ...and of what stands on the stage, most of them asked for already
 
-/** Whether pictures are drawn by the processor, there being no graphics card: a program's first use takes it a second, and there are hundreds. Nothing is drawn ahead there. */
+/**
+ * Whether pictures are drawn by the processor, there being no graphics card. Nothing is drawn ahead there, and no program made: each takes it a second or
+ * more, on the threads that everything seen is drawn by too, and with 170 of them to make, the menu was seen 14 seconds after it opened here, and on a
+ * Windows machine not in three minutes (2026-12-30).
+ */
 function drawnByProcessor(renderer: THREE.WebGLRenderer): boolean {
   const gl = renderer.getContext();
   const names = gl.getExtension('WEBGL_debug_renderer_info');
   return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
 }
 
-/** An empty stage. `rest`: lets the thread go between two steps of the work, when enough of it has been spent. */
-export function createStage(rest: Hearing['rest']): Stage {
+/** An empty stage. `rest`: lets the thread go between two steps of the work, when enough of it has been spent. `behind`: whether the menu is open, and all of this goes on behind it. */
+export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage {
   let pipeline: Pipeline | null = null;
   let programs: ProgramMaker | null = null;
   let draws = true; // whether what has been made is drawn with as well, out of sight
@@ -123,7 +128,7 @@ export function createStage(rest: Hearing['rest']): Stage {
         });
         pipeline = made;
         draws = !drawnByProcessor(made.renderer);
-        programs = programMaker(made.renderer, draws);
+        programs = draws ? programMaker(made.renderer, () => (behind() ? 1 : THREADS)) : null; // (behind the menu one at a time: what is on the screen comes first)
       },
       passes: (say) => make(passes(), say, 20),
       async bodies(say) {
