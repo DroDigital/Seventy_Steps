@@ -58,7 +58,7 @@ for (const [n, moment] of moments.entries()) {
     }
     if (!['dark', 'sign'].includes(stage) && l.said.opened === null) {
       if (web) (await l.until('sign', 0.8), l.key());
-      if (stage !== 'open') await l.until('open', 1.2); // (its lines can be chosen from then on)
+      if (stage !== 'open') await l.until('open', 2); // (its lines can be chosen by then: a press before that only hurries them)
     }
     if ((stage === 'sink' || stage === 'down') && l.said.chosen === null) {
       if (l.choices().length < 6) (l.click(0), await l.pass(1), l.click(0), await l.pass(1), l.click(0)); // (no journey kept: a new one, in the first slot, at the first depth)

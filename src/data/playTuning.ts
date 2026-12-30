@@ -69,6 +69,7 @@ export const THEME = {
   wait: 4, // the title opens by itself after this long if the theme has neither sounded nor been refused (a slow line)
   wake: 0.35, // seconds it gives WebAudio to start running once the theme may play, before it counts as refused (round 20)
   hit: 3.85, // where the first hit lands (playtest round 9)
+  pulse: { every: 7.273, last: 27 }, // its great hits come every second bar, 66 beats a minute from the first to the last (2026-12-30, measured: 3.6365 s a bar over 52 of them), and so many of them have come when the ending rings out: what hangs behind the title beats with them (render/deep/score.ts)
   overlap: 3.6, // looping, each pass gives way to the next over this long: the ending's decay fades out as the lead-in, from `hit − overlap`, fades in, and the first hit lands as it ends (round 22, themeLoop.ts)
   trim: 0.25, // the last of the file, its encoder's padding, is left out of the crossfade
   prepare: 30, // the whole track is decoded this long before its ending, for the crossfade to play from (never, if the title is left sooner)

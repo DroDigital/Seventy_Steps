@@ -1,11 +1,13 @@
 /**
  * How often the deep is drawn (2026-12-30): on every frame of the screen, but for a machine that cannot keep up, which is let off every other one. It goes on being judged while it is: most such machines were
  * only busy (with the making of the game, in the dark before the menu), and have every frame again as soon as they are done with that. Where it is let off and the frames come no quicker for it, it was
- * never the water that they waited for: the screen itself has so many and no more, or something else holds them up, and nothing is won by drawing half of them. Pure numbers (tests/deepPace.test.ts).
+ * never the water that they waited for: the screen itself has so many and no more, or something else holds them up, and nothing is won by drawing half of them. As the menu opens it is judged anew, whatever the
+ * dark before it was like. A machine with no graphics card begins by being let off. Pure numbers (tests/deepPace.test.ts).
  */
 
-/** The frames looked at before it is judged; and, once it is let off, before it is seen whether that is of use. */
+/** The frames looked at before it is judged, or as many as come in so many ms, if there are enough of them; and, once it is let off, before it is seen whether that is of use. */
 const JUDGED = 50;
+const SECOND = 1000;
 const SOON = 16;
 /** ms from one frame to the next, on a screen of sixty a second; and so many times a screen's own, on the whole, is a machine that cannot keep up. */
 const SIXTY = 1000 / 60;
@@ -16,17 +18,23 @@ const HELPS = 0.85;
 const STEADY = 8;
 const LATER = 4;
 const LATEST = 64;
-/** A longer gap (ms) is a tab put away, and says nothing of the machine. */
+/** A longer gap (ms) is a tab put away, and says nothing of the machine; and a frame held up for longer than so many ms counts for no more than that: one of them is not a slow machine. */
 const AWAY = 400;
+const HELD_UP = 120;
 
 export interface Pace {
   /** A frame comes round, `gap` ms after the last one: whether it is to be drawn. */
   frame(gap: number): boolean;
+  /** It cannot keep up, and is let off every other one: what is drawn may be drawn a little plainer too. */
+  readonly eased: boolean;
+  /** What comes now is no longer what it was judged by: it begins again. */
+  anew(): void;
 }
 
-export function createPace(): Pace {
+/** `weak`: it is known not to keep up, and begins by being let off. */
+export function createPace(weak = false): Pace {
   let own = SIXTY; // how the screen's own frames come, as far as is known
-  let half = false; // it is let off every other one...
+  let half = weak; // it is let off every other one...
   let odd = false; // ...and this is one of those
   let was = 0; // how they came before it was let off (0: that is seen to be of use)
   let [frames, spent] = [0, 0];
@@ -49,10 +57,17 @@ export function createPace(): Pace {
   }
 
   return {
+    get eased() {
+      return half;
+    },
+    anew() {
+      [half, was, frames, spent] = [weak, 0, 0, 0];
+      [waits, waited, since] = [1, 0, Infinity];
+    },
     frame(gap) {
       if (gap < AWAY) {
-        spent += gap;
-        if (++frames >= (half && was ? SOON : JUDGED)) {
+        spent += Math.min(gap, HELD_UP);
+        if (++frames >= (half && was ? SOON : JUDGED) || (spent >= SECOND && frames >= SOON)) {
           const mean = spent / frames;
           [frames, spent] = [0, 0];
           judge(mean);

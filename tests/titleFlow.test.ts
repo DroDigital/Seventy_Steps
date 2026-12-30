@@ -1,7 +1,7 @@
 /**
  * The way to the menu (ui/titleFlow.ts, 2026-12-28): nothing sounds, and no menu opens, before all is ready and the last of the seventy has landed;
- * the desktop's menu then waits for no sound (1.0.7), and a browser's asks for a key only where it lets nothing sound. A choice made, the world is
- * begun once it is dark, and not before.
+ * the desktop's menu then waits for no sound (1.0.7), and a browser's asks for a key only where it lets nothing sound. What beats behind the menu is told
+ * where the theme stands. A choice made, the world is begun once it is dark, and not before.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THEME } from '../src/data/tuning';
@@ -13,7 +13,8 @@ const state = vi.hoisted(() => ({ desktop: undefined as object | undefined }));
 const play = vi.hoisted(() => vi.fn());
 const show = vi.hoisted(() => vi.fn());
 const call = vi.hoisted(() => vi.fn());
-const deep = vi.hoisted(() => ({ whole: Promise.resolve() as Promise<void>, sink: vi.fn(), end: vi.fn(), calm: vi.fn() }));
+const deep = vi.hoisted(() => ({ whole: Promise.resolve() as Promise<void>, sink: vi.fn(), end: vi.fn(), calm: vi.fn(), hear: vi.fn() }));
+const pulse = vi.hoisted(() => ({ hear: vi.fn() }));
 vi.mock('../src/ui/desktop', () => ({ get desktop() { return state.desktop; } }));
 const goes = vi.hoisted(() => vi.fn());
 vi.mock('../src/render/audio/music', () => ({ playMenuMusic: play }));
@@ -21,6 +22,7 @@ vi.mock('../src/render/audio/journeyAudio', () => ({ createDescent: () => goes }
 vi.mock('../src/ui/deep', () => ({ theDeep: () => deep }));
 vi.mock('../src/ui/menuFx', () => ({ reducedMotion: () => false, onReducedMotion: vi.fn() }));
 vi.mock('../src/ui/titleCall', () => ({ callOut: call }));
+vi.mock('../src/ui/titlePulse', () => ({ titlePulse: pulse }));
 vi.mock('../src/ui/titleScreen', () => ({ showTitle: show }));
 vi.mock('../src/systems/save', () => ({ activeSlot: () => 1, useSlot: vi.fn() }));
 vi.mock('../src/ui/titleSlots', () => ({ slotLines: () => [] }));
@@ -29,20 +31,22 @@ import { hold, letGo, still } from '../src/core/jobs';
 import { anew, COMES, HOLD, title } from '../src/ui/titleFlow';
 
 const pending = (): Promise<void> => new Promise(() => {});
-const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), fadeOut: vi.fn() });
+const music = (sounding = pending(), refused = pending()): Music => ({ sounding, refused, setVolume: vi.fn(), stands: () => stands, fadeOut: vi.fn() });
 const shell = (): Shell => ({ engine: {}, settings: { volume: 1 }, veil: { darken: vi.fn() } } as unknown as Shell);
 /** Lets what waits for nothing but its turn have it. */
 const settle = (): Promise<unknown> => vi.advanceTimersByTimeAsync(0);
 const held = (): Promise<unknown> => vi.advanceTimersByTimeAsync(HOLD * 1000);
 
+let stands: ReturnType<Music['stands']>;
 let opened: number;
 let options: TitleOptions;
 beforeEach(() => {
   vi.useFakeTimers();
   state.desktop = undefined;
   opened = 0;
+  stands = null;
   deep.whole = Promise.resolve();
-  for (const f of [play, goes, show, call, deep.sink, deep.end, deep.calm]) f.mockReset();
+  for (const f of [play, goes, show, call, deep.sink, deep.end, deep.calm, deep.hear, pulse.hear]) f.mockReset();
   call.mockReturnValue(vi.fn());
   play.mockReturnValue(music());
   show.mockImplementation((o: TitleOptions) => {
@@ -126,6 +130,27 @@ describe('the menu opens when all is ready, and in silence until then', () => {
     expect(opened).toBe(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(opened).toBe(2);
+  });
+});
+
+describe('what beats behind the menu', () => {
+  it('is told where the theme stands, in the water and on the page alike, from the opening until a choice is made', async () => {
+    state.desktop = {};
+    deep.sink.mockReturnValue(pending());
+    title(shell(), Promise.resolve(), vi.fn());
+    await held();
+    await vi.advanceTimersByTimeAsync(1000);
+    for (const told of [deep.hear, pulse.hear]) {
+      expect(told.mock.calls.length).toBeGreaterThan(1);
+      expect(told).toHaveBeenLastCalledWith(null, 0); // (nothing sounds yet: it beats by itself)
+    }
+    stands = { at: 7.25, pass: 205 };
+    await vi.advanceTimersByTimeAsync(1000);
+    for (const told of [deep.hear, pulse.hear]) expect(told).toHaveBeenLastCalledWith(7.25, 205);
+    options.start(true, vi.fn(), 'deep');
+    const before = deep.hear.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(deep.hear).toHaveBeenCalledTimes(before);
   });
 });
 
