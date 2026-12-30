@@ -1,10 +1,11 @@
 /**
  * Trade (playtest round 12): Echoes spent with a merchant (data/wares.ts). A ware is refused when
  * the investigator is short of Echoes, when its stock is sold out, or when they could carry no more
- * of it (five flasks of oil, and as many papers of each salt; a Reagent kit already at its most; the rounds a pocket holds). What has been sold is kept in the
+ * of it (five flasks of oil, as many papers of each salt, and three flasks of each oil for the lantern; a Reagent kit already at its most; the rounds a pocket holds). What has been sold is kept in the
  * overworld and saved. Pure: no Three.js.
  */
 
+import { isLanternOil, LANTERN_OIL_CARRY } from '../data/lanternOils';
 import { isSalt, SALT_CARRY } from '../data/salts';
 import { GUN, REAGENT } from '../data/tuning';
 import { WARES, type WareId } from '../data/wares';
@@ -12,6 +13,7 @@ import { giveStones } from './arms';
 import { roomFor, silverHeld } from './gun';
 import type { Game } from './components';
 import { keepScale, oilCarry, roundsCarry } from './keepsakes';
+import { takeLanternOil } from './lanternOil';
 import { addVial } from './reagent';
 
 /** How many of a ware have been sold in this dream. */
@@ -29,6 +31,7 @@ export function hasRoom(g: Game, id: WareId): boolean {
   if (id === 'rounds' || id === 'silver') return roomFor(g, GUN.box, id === 'silver');
   if (id === 'vial') return g.player.reagentMax < REAGENT.maxDoses;
   if (isSalt(id)) return g.player.salts[id] < SALT_CARRY;
+  if (isLanternOil(id)) return g.player.lantern.flasks[id] < LANTERN_OIL_CARRY;
   return true;
 }
 
@@ -39,6 +42,7 @@ export function carried(g: Game, id: WareId): { have: number; most: number; unit
   if (id === 'silver') return { have: silverHeld(g.player), most: GUN.silver.carry, unit: 'silver rounds' };
   if (id === 'vial') return { have: g.player.reagentMax, most: REAGENT.maxDoses, unit: 'doses' };
   if (isSalt(id)) return { have: g.player.salts[id], most: SALT_CARRY, unit: 'papers' };
+  if (isLanternOil(id)) return { have: g.player.lantern.flasks[id], most: LANTERN_OIL_CARRY, unit: 'flasks' };
   return undefined;
 }
 
@@ -61,6 +65,7 @@ export function buy(g: Game, id: WareId): boolean {
   else if (id === 'silver') g.player.silver += GUN.box;
   else if (id === 'vial') addVial(g);
   else if (isSalt(id)) g.player.salts[id]++;
+  else if (isLanternOil(id)) takeLanternOil(g, id, LANTERN_OIL_CARRY);
   else giveStones(g, 1);
   g.events.emit('Echoes', { change: 'spent', amount: price, total: g.player.echoes, on: 'ware' }); // (told with the ware in the pocket: what explains a first flask or salt looks for it there, ui/hints.ts)
   return true;

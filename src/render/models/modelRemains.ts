@@ -10,6 +10,7 @@
 
 import { SKIN_PARTS } from '../shaders/skin';
 import type { CreatureModel } from './modelFormat';
+import type { Remnant } from './modelSever';
 
 const kept = new WeakMap<CreatureModel, Map<string, Uint8Array>>();
 
@@ -41,16 +42,16 @@ export function splitRemains(rows: Float32Array, o: number, stride: number, keep
   }
 }
 
-interface Held { model: CreatureModel; skin: string; row: Float32Array; x: number; y: number; z: number; drawn: boolean; settled: boolean }
+interface Held { model: CreatureModel; skin: string; row: Float32Array; x: number; y: number; z: number; cut?: Remnant | null; drawn: boolean; settled: boolean }
 
 export interface ModelRemains {
-  /** The remains of a dying body, as `splitRemains` wrote them this frame (the array is copied). */
-  hold(id: number, model: CreatureModel, skin: string, row: Float32Array, x: number, y: number, z: number): void;
+  /** The remains of a dying body, as `splitRemains` wrote them this frame (the array is copied); `cut`: what a blade had left of it. */
+  hold(id: number, model: CreatureModel, skin: string, row: Float32Array, x: number, y: number, z: number, cut?: Remnant | null): void;
   /** A body drawn this frame as itself, not dying: it leaves nothing (yet). */
   drop(id: number): void;
   /** Each held remains whose body was not drawn dying this frame (its death over): `put` gives it a row (null: none left), and `settle`,
    * once, poses the row held as its death ends: a hitch may have taken the last of the fall. */
-  draw(put: (model: CreatureModel, skin: string, x: number, y: number, z: number) => { rows: Float32Array; o: number } | null, settle?: (id: number, model: CreatureModel, row: Float32Array) => void): number;
+  draw(put: (model: CreatureModel, skin: string, x: number, y: number, z: number, cut?: Remnant | null) => { rows: Float32Array; o: number } | null, settle?: (id: number, model: CreatureModel, row: Float32Array) => void): number;
   /** Remains whose creature has left the world go with it. */
   forget(live: ReadonlySet<number>): void;
   readonly size: number;
@@ -59,10 +60,10 @@ export interface ModelRemains {
 export function createModelRemains(): ModelRemains {
   const held = new Map<number, Held>();
   return {
-    hold(id, model, skin, row, x, y, z) {
+    hold(id, model, skin, row, x, y, z, cut) {
       const h = held.get(id);
-      if (h && h.model === model && h.row.length === row.length) Object.assign(h, { skin, x, y, z, drawn: true, settled: false }).row.set(row);
-      else held.set(id, { model, skin, row: row.slice(), x, y, z, drawn: true, settled: false });
+      if (h && h.model === model && h.row.length === row.length) Object.assign(h, { skin, x, y, z, cut, drawn: true, settled: false }).row.set(row);
+      else held.set(id, { model, skin, row: row.slice(), x, y, z, cut, drawn: true, settled: false });
     },
     drop(id) {
       held.delete(id);
@@ -78,7 +79,7 @@ export function createModelRemains(): ModelRemains {
           h.settled = true;
           settle?.(id, h.model, h.row);
         }
-        const to = put(h.model, h.skin, h.x, h.y, h.z);
+        const to = put(h.model, h.skin, h.x, h.y, h.z, h.cut);
         if (!to) continue;
         to.rows.set(h.row, to.o);
         n++;

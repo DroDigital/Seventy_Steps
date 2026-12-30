@@ -97,7 +97,7 @@ describe('the great old ones (spec §3E)', () => {
     expect(distXZ(g.ecs.c.transform.get(g.player.id)!.pos, g.ecs.c.transform.get(boss)!.pos)).toBeLessThan(g.ecs.c.body.get(boss)!.radius + ALERT.stem - ALERT.wheel[1] + 3); // at the wheel, her stem in it
     steps(g, CTHULHU.burst);
     expect(deaths).toEqual([expect.objectContaining({ entity: boss, killer: g.player.id })]);
-    expect(titles.map((t) => t.text)).toEqual(['IT BURSTS', "IT REFORMS · R'LYEH SINKS"]);
+    expect(titles.map((t) => t.text)).toEqual(['It bursts', 'It reforms · R’lyeh sinks']);
     expect(g.ecs.c.actor.get(boss)!.move).toBe('death'); // it sinks
   });
 

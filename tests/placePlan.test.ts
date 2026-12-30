@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import { LEAP } from '../src/data/journeySounds';
 import { PLACE } from '../src/data/placeSound';
 import { AUDIO } from '../src/data/tuning';
 import { createHaunts, pathOf } from '../src/render/audio/haunts';
+import { PLACES_NOW } from '../src/render/audio/loopVoices';
 import { createWeariness, shaken } from '../src/render/audio/hallAnswer';
 import { held, planPlaces, ringShare, sounding, type LoopWant, type PlaceView, type StageState } from '../src/render/audio/placePlan';
 import { arenaSites, dungeonSites, entranceSites, type StageSite } from '../src/render/audio/placeSites';
@@ -171,18 +173,68 @@ describe('what goes by, what shakes, and what is seen', () => {
 });
 
 describe('the places as they are played (render/audio/atm/places.ts)', () => {
-  const setUp = (s: StageSite) => {
+  const setUp = (s: StageSite, o: { audio?: ReturnType<typeof silent>; leap?: () => number | undefined } = {}) => {
     const g = createWorldGame();
     const recorded = vi.fn((..._a: unknown[]) => true);
     const yieldBeds = vi.fn();
-    const sampler = { load: () => Promise.resolve(), forget: () => undefined, buffer: () => undefined, settled: () => true };
-    const e = { ctx: null, playing: 0 };
-    const places = createPlaces({ e, g, sampler, recorded, yieldBeds, listener: { x: s.x, y: s.y, z: s.z }, right: { x: 1, y: 0, z: 0 } } as unknown as AtmAudioContext);
-    Object.assign(g.ecs.c.transform.get(g.player.id)!.pos, { x: s.x, y: s.y, z: s.z });
-    const frame = (t: number): void => places.update({} as FxParams, t, {} as THREE.PerspectiveCamera, false);
+    const sampler = { load: () => Promise.resolve(), forget: () => undefined, buffer: () => (o.audio ? { duration: 12 } : undefined), settled: () => true };
+    const e = { ctx: o.audio?.ctx ?? null, placed: o.audio?.out, playing: 0 };
+    const places = createPlaces({ e, g, sampler, recorded, yieldBeds, leap: o.leap ?? (() => undefined), listener: { x: s.x, y: s.y, z: s.z }, right: { x: 1, y: 0, z: 0 } } as unknown as AtmAudioContext);
+    const pos = g.ecs.c.transform.get(g.player.id)!.pos;
+    Object.assign(pos, { x: s.x, y: s.y, z: s.z });
+    const frame = (t: number, paused = false): void => places.update({} as FxParams, t, {} as THREE.PerspectiveCamera, paused);
     const names = (): string[] => recorded.mock.calls.map((c) => c[0] as string);
-    return { e, g, recorded, yieldBeds, frame, names };
+    return { e, g, pos, recorded, yieldBeds, frame, names };
   };
+  /** A WebAudio that sounds nothing, and says when each recording begun in it is to end. */
+  const silent = () => {
+    const param = () => ({ value: 0, setTargetAtTime: () => undefined, setValueAtTime: () => undefined, cancelScheduledValues: () => undefined });
+    const node = () => {
+      const n = { gain: param(), frequency: param(), Q: param(), pan: param(), playbackRate: param(), ends: Infinity, connect: (to: unknown) => to, disconnect: () => undefined, start: () => undefined, stop: (at?: number) => void (n.ends = Math.min(n.ends, at ?? ctx.currentTime)) };
+      return n;
+    };
+    const begun: ReturnType<typeof node>[] = [];
+    const ctx = { currentTime: 0, createGain: node, createBiquadFilter: node, createStereoPanner: node, createBufferSource: () => (begun.push(node()), begun.at(-1)!) };
+    return { ctx, begun, out: node() };
+  };
+
+  it('under a journey a place is left, and another come to, out of hearing, though the world and its clock stand still; behind a menu it goes on as it was', () => {
+    const s = arenaSites().find((a) => a.id === 'cthulhu')!;
+    const audio = silent();
+    let leap: number | undefined;
+    const wall = vi.spyOn(performance, 'now').mockReturnValue(0);
+    try {
+      const { pos, frame, yieldBeds } = setUp(s, { audio, leap: () => leap });
+      const sounds = (): string[] => [...PLACES_NOW.sounding.keys()];
+      frame(0);
+      expect(sounds()).toContain(`bed:${s.id}`);
+      const left = [...audio.begun];
+      const sign = worldLayout().signs.find((x) => x.id === 'arkham_streets')!;
+      Object.assign(pos, { x: sign.x, z: sign.z });
+
+      wall.mockReturnValue(1000);
+      frame(0, true); // (a menu: nobody has gone anywhere by it)
+      expect(sounds()).toContain(`bed:${s.id}`);
+
+      leap = LEAP;
+      wall.mockReturnValue(2000);
+      frame(0, true);
+      expect(sounds()).not.toContain(`bed:${s.id}`);
+      expect(yieldBeds.mock.lastCall![0]).toBe(1);
+      audio.ctx.currentTime = LEAP + 0.01;
+      wall.mockReturnValue(3000);
+      frame(0, true);
+      for (const src of left) expect(src.ends).toBeLessThanOrEqual(LEAP + 0.01);
+
+      const { layout } = worldLayout().dungeons.find((d) => d.layout.def.id === 'witch_house')!;
+      Object.assign(pos, { x: layout.rooms[0]!.x, y: layout.rooms[0]!.level, z: layout.rooms[0]!.z });
+      wall.mockReturnValue(4000);
+      frame(0, true);
+      expect(sounds().filter((k) => k.startsWith('bed:'))).toHaveLength(1);
+    } finally {
+      wall.mockRestore();
+    }
+  });
 
   it("the horror's fight wakes its place, a blow shakes it, its fall is answered; the land's own beds sink beneath it", () => {
     const s = arenaSites().find((a) => a.id === 'cthulhu')!;

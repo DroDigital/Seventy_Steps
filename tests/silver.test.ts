@@ -149,7 +149,7 @@ describe('silver is bought, found and kept', () => {
     spawnTome(g, { ...at, name: 'Cartridges: more silver', insight: 0, rounds: 4, silver: true });
     steps(g, 1);
     expect(g.player.silver).toBe(GUN.silver.carry - 1);
-    expect(said).toContain('YOU CARRY ALL THE SILVER YOU CAN');
+    expect(said).toContain('You carry all the silver you can');
     expect([roomFor(g, 1, true), giveRounds(g, 2, true)]).toEqual([true, false]);
   });
 

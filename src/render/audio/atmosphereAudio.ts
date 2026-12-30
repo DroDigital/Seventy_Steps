@@ -15,6 +15,7 @@ import { createFooting } from './atm/footing';
 import { createNightVoices } from './atm/voices';
 import { createSpace } from './atm/space';
 import { createMindEars } from './atm/dread';
+import { createLanternVoice } from './lanternVoice';
 import { createPlaces } from './atm/places';
 
 /** How a recording is played: `lowpass`, Hz, if it is heard through something duller than the way there; `bus`, where to (the one-shots' unless told). */
@@ -33,6 +34,8 @@ export interface AtmAudioContext {
   right: V3;
   /** The realm's or the kit's own beds sink beneath what a place itself sounds of (audio/ambience.ts). */
   yieldBeds: (share: number, rarer: number) => void;
+  /** 2026-12-30: while a journey hides the world, the seconds in which what is heard of a place gives way to what is heard of the next (audio/journeyAudio.ts `leaps`); undefined: as one who walks from one into the other hears them. */
+  leap: () => number | undefined;
 }
 
 export interface AtmAudioPart {
@@ -40,7 +43,7 @@ export interface AtmAudioPart {
 }
 
 export function createAtmosphereAudio(ctx: AtmAudioContext): AtmAudioPart {
-  const parts: AtmAudioPart[] = [createSpace(ctx), createNightVoices(ctx), createFooting(ctx), createMindEars(ctx), createPlaces(ctx)];
+  const parts: AtmAudioPart[] = [createSpace(ctx), createNightVoices(ctx), createFooting(ctx), createMindEars(ctx), createPlaces(ctx), createLanternVoice(ctx)];
   return {
     update(fx, seconds, camera, paused) {
       for (const p of parts) p.update(fx, seconds, camera, paused);

@@ -7,7 +7,7 @@ import type { renderPortal } from './renderPortal';
 // 2026-12-24, the gates' veils and the two skies made anew with them, in WebGL. As haloWebGL.test.ts.
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((p) => existsSync(p));
 
-it.skipIf(!chrome && !process.env.CI)('a veil fills its frame and no more, wakes, shows the land beyond and blazes as one steps in; the glass roof and the pipe draw whole', async () => {
+it.skipIf(!chrome && !process.env.CI)('a veil fills its frame and no more, wakes, shows the land beyond, and still does as one steps in, when its rim blazes; the glass roof and the pipe draw whole', async () => {
   const bundle = await build({
     configFile: false, logLevel: 'error', define: { __DEMO__: 'false' },
     build: { write: false, lib: { entry: 'tests/renderPortal.ts', name: 'fixture', formats: ['iife'] } },
@@ -30,8 +30,14 @@ it.skipIf(!chrome && !process.env.CI)('a veil fills its frame and no more, wakes
       expect(sum(v.outside), `${name}: nothing past the stone's edge`).toBe(0);
     }
     expect(sum(veil.awake.middle)).toBeGreaterThan(sum(veil.asleep.middle));
-    expect(sum(veil.flare.middle)).toBeGreaterThan(sum(veil.seen.middle) * 1.5);
-    expect(veil.seen.middle[1], 'the land beyond, seen through it').toBeGreaterThan(Math.max(veil.seen.middle[0], veil.seen.middle[2]) * 1.3);
+    // 2026-12-29, asked: "the portals should still have the cool lookthrough effect and your bright starburst covers the cool effect" (until then the middle was to blaze here)
+    for (const name of ['seen', 'flare'] as const) {
+      const [r, g, b] = veil[name].middle;
+      expect(g, `${name}: the land beyond, seen through it`).toBeGreaterThan(Math.max(r, b) * 1.3);
+    }
+    expect(sum(veil.flare.middle), 'stepping in lays no light over the land').toBeLessThan(sum(veil.seen.middle) * 1.25);
+    expect(sum(veil.flare.middle), 'nor takes any from it').toBeGreaterThan(sum(veil.seen.middle) * 0.9);
+    expect(sum(veil.flare.rim), 'it is the rim that blazes').toBeGreaterThan(sum(veil.seen.rim) * 1.2);
     for (const [name, s] of Object.entries(sky)) expect(s.bad, name).toBe(0);
     for (const name of ['lattice', 'staff'] as const) { // each lays its light and its lines over the bare dark
       expect(sky[name].mean, name).toBeGreaterThan(sky.bare.mean * 1.1);

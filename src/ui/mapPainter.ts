@@ -18,7 +18,7 @@ import { drawMark } from './mapIcons';
 import { drawLabels } from './mapLabels';
 import { falseSign, gatherMarks, type Mark } from './mapMarks';
 import { stampMark } from './markSprites';
-import { screenX, screenY, type MapView } from './mapView';
+import { besideArrow, screenX, screenY, type MapView } from './mapView';
 import { slip, SLIDE } from './mapWrong';
 import { uiScale } from './uiScale';
 
@@ -28,6 +28,8 @@ export const UNIT = { full: 10, mini: 7.4 } as const;
 export interface MapPainter {
   /** Paints `realm` on `view`; `full`: the full map, with its names; `you`: the investigator's arrow (not on another realm than theirs). The marks drawn, the first underneath. */
   paint(ctx: CanvasRenderingContext2D, view: MapView, realm: readonly RegionDef[], full: boolean, you?: boolean): readonly Mark[];
+  /** That arrow alone, on a view turned by `yaw`: the compass lays it over everything else (ui/minimap.ts). */
+  arrow(ctx: CanvasRenderingContext2D, view: MapView, yaw: number): void;
 }
 
 const BARE = '#1a1614'; // the chart where its skin cannot be painted
@@ -187,7 +189,15 @@ export function createMapPainter(g: Game): MapPainter {
     drawVignette(to, view.w, view.h);
   }
 
+  /** The investigator's arrow; a failing mind's slides about (`slip`). */
+  function drawYou(ctx: Ink, view: MapView, unit: number, px: number, yaw = 0): void {
+    const tr = g.ecs.c.transform.get(g.player.id)!;
+    const s = slip('you', g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE), px);
+    drawMark(ctx, 'you', screenX(view, tr.pos.x) + s.dx, screenY(view, tr.pos.z) + s.dy, unit * 1.05, { turn: yaw - tr.yaw });
+  }
+
   return {
+    arrow: (ctx, view, yaw) => drawYou(ctx, view, UNIT.mini, 1, yaw),
     paint(ctx, view, realm, full, you = true) {
       const ow = g.overworld;
       const px = view.px ?? 1;
@@ -209,7 +219,10 @@ export function createMapPainter(g: Game): MapPainter {
       const { marks, labels } = gatherMarks(g, view, realm, full, unit, k);
       const upright = t ? Math.atan2(-t.b, t.a) : 0; // the minimap turns with the investigator, and its signs do not lie down with it (2026-12-25)
       const stand = (m: Mark, badge: boolean): void => {
+        const beside = full ? 1 : besideArrow(view, m.x, m.y);
+        if (beside <= 0) return;
         ctx.save();
+        if (beside < 1) ctx.globalAlpha = beside;
         ctx.translate(m.x, m.y);
         ctx.rotate(upright);
         if (badge) stampMark(ctx, 'boss', m.r * 0.95, -m.r * 0.95, m.r * 0.55, { slain: m.badge === 'slain' }, fine); // a dungeon's horror
@@ -219,12 +232,9 @@ export function createMapPainter(g: Game): MapPainter {
       for (const m of marks) stand(m, false);
       for (const m of marks) if (m.badge) stand(m, true);
       if (full) drawLabels(ctx, labels, marks.map((m) => ({ x: m.x, y: m.y, r: m.r * 1.2 })), view.title);
-      const tr = g.ecs.c.transform.get(g.player.id)!;
-      const [sanity, bucket] = [g.mind.sanity, Math.floor(performance.now() / 1000 / SLIDE)];
-      const s2 = slip('you', sanity, bucket, px);
       const lie = falseSign(g, view); // a star where there is none, for a moment of each slide
       if (lie) drawMark(ctx, 'sign', lie.x, lie.y, unit, { lit: false });
-      if (you) drawMark(ctx, 'you', screenX(view, tr.pos.x) + s2.dx, screenY(view, tr.pos.z) + s2.dy, unit * 1.05, { turn: -tr.yaw });
+      if (you) drawYou(ctx, view, unit, px);
       return marks;
     },
   };

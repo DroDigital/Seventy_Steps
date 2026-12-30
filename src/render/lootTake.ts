@@ -7,13 +7,14 @@
 import * as THREE from 'three';
 import type { Entity } from '../core/ecs';
 import { isRare, type LootId } from '../data/foeLoot';
-import { LOOT_HUES } from '../data/foeLootTuning';
+import { LOOT_GLINT, LOOT_HUES, LOOT_SIZE } from '../data/foeLootTuning';
 import { LOOT_TAKE as T, TAKE_HUES } from '../data/lootTuning';
 import { ECHO_FX } from '../data/tuning';
 import type { Game } from '../systems/components';
 import type { GameAudio } from './audio/gameAudio';
 import { layReady } from './errandCarveAhead';
 import { buildFigure, type Figure } from './figures';
+import { carriedLight } from './flashLights';
 import { poseFoeLoot } from './foeLootPose';
 import { poseGroundPickup } from './groundPickups';
 import { phaseAt } from './lootPose';
@@ -125,7 +126,8 @@ export function createLootTake(scene: THREE.Scene, g: Game, o: { particles: Part
         f.root.position.lerpVectors(t.from, chest, s.drawn);
         f.root.position.y += s.lift * (1 - s.drawn) - hangOf(f) * s.scale * s.drawn; // (what hangs is drawn in by its middle, not by the floor under it)
         f.root.rotation.y = t.yaw + s.spin;
-        f.root.scale.setScalar(Math.max(1e-3, s.scale));
+        f.root.scale.setScalar(Math.max(1e-3, s.scale * (t.loot ? LOOT_SIZE : 1)));
+        if (t.loot && i < LOOT_GLINT.lamp.most) carriedLight(`loot:take:${i}`, { x: f.root.position.x, y: f.root.position.y + 0.3, z: f.root.position.z }, t.hue, LOOT_GLINT.lamp.strength * (1 - s.ghost), LOOT_GLINT.lamp.range, undefined, LOOT_GLINT.lamp.steps); // (its lamp goes with it into the coat)
         for (const m of f.materials) {
           m.uniforms.uGhost.value = s.ghost;
           m.uniforms.uEmissive.value = (m.userData.emissive as number) + s.glow;

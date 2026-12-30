@@ -71,6 +71,6 @@ export function markerSystem(g: Game): void {
   for (const m of markersHere(g)) {
     if (markerDistance(g, m) > MARKER.arrive) continue;
     removeMarker(g, m);
-    g.events.emit('Notice', { text: t('n.markerReached') });
+    g.events.emit('Notice', { text: t('n.markerReached'), mark: 'chart' });
   }
 }

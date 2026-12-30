@@ -21,8 +21,15 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/player/playerHands.ts', decl: 'PLAYER_HANDS', path: ['R'], shape: 'properties', keep: weaponGripsOrOther() },
   { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_KNOBS', shape: 'properties', keep: kept('weapons') },
   { file: 'src/data/player/playerIndex.ts', decl: 'PLAYER_WEAPON_ENDS', shape: 'properties', keep: kept('weapons') },
+  // what a blow of each weapon gives, how thick a limb it goes through, how clean it leaves it, and what it does to a crate (2026-12-28, docs/IMPACT.md)
+  { file: 'src/data/impact.ts', decl: 'PUSH', shape: 'properties', keep: weaponsOrOther() },
+  { file: 'src/data/impact.ts', decl: 'SEVERS', shape: 'properties', keep: weaponsOrOther() },
+  { file: 'src/data/stumpTuning.ts', decl: 'RAGGED', shape: 'properties', keep: weaponsOrOther() },
+  { file: 'src/data/breakables.ts', decl: 'BREAKS', path: ['hurt'], shape: 'properties', keep: weaponsOrOther() },
   // the set pieces that burn (data/burns.ts, 2026-11-27): those the demo stands, a model or a built piece
   { file: 'src/data/burns.ts', decl: 'BURNING_MODEL_IDS', shape: 'elements', by: 'self', keep: (id) => models(id) || setKits(id) },
+  { file: 'src/data/breakables.ts', decl: 'FORM_OF', shape: 'properties', keep: models }, // (which of the models come apart, 2026-12-28)
+  { file: 'src/render/breaks/comeApart.ts', decl: 'MADE', shape: 'properties', keep: models },
   // the models with faces of two colours in one plane (render/modelTwins.ts, 2026-12-22)
   { file: 'src/render/modelTwins.ts', decl: 'TWINNED_IDS', shape: 'elements', by: 'self', keep: models },
   // the models mended as they are read, and those whose colours were read as the wrong stuff (render/modelMends.ts, 2026-12-22)

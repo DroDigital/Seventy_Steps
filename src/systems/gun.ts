@@ -40,7 +40,7 @@ export const gunEdge = (level: number): number => 1 + GUN.level.damage * level;
 /** What a shot of `base` damage does at `d` metres from a gun of `level`, before the investigator's Might and mind. */
 export const shotDamage = (base: number, d: number, level: number): number => base * gunEdge(level) * falloff(d, level);
 
-const notice = (g: Game, text: string, must?: boolean): void => g.events.emit('Notice', { text, ...(must && { must }) });
+const notice = (g: Game, text: string, must?: boolean): void => g.events.emit('Notice', { text, mark: 'rounds', ...(must && { must }) });
 
 type Rounds = Pick<Pilot, 'ammo' | 'rounds' | 'silver' | 'silvered'>;
 

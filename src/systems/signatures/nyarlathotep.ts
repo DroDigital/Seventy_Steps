@@ -74,13 +74,13 @@ function watch(g: Game): void {
   for (const store of [c.brain, c.fight, c.dread, c.home, c.swap]) store.delete(e);
   c.combatant.get(e)!.bounty = 0;
   c.phantom.set(e, { life: NYARLATHOTEP.watch });
-  g.events.emit('Notice', { text: t('sig.watches') });
+  g.events.emit('Notice', { text: t('sig.watches'), mark: 'horror' });
 }
 
 export function registerNyarlathotep(g: Game): void {
   g.events.on('Vanquished', ({ entity }) => {
     const id = creatureOf(g, entity)?.id;
-    if (id && AVATARS.includes(id)) g.events.emit('Notice', { text: t('sig.avatarFalls') });
+    if (id && AVATARS.includes(id)) g.events.emit('Notice', { text: t('sig.avatarFalls'), mark: 'skull' });
     else if (id && id !== ID && REGION_BOSSES.has(id)) watch(g);
   });
 }
@@ -108,7 +108,7 @@ export const NYARLATHOTEP_SIGNATURE: Signature = {
         const tr = g.ecs.c.transform.get(g.player.id)!;
         const ally: Entity | undefined = spawnCreature(g, 'nodens', { ...groundNear(g, tr.pos, [2, 4], 1, f.arena), yaw: tr.yaw });
         if (ally !== undefined) f.minions.push(ally); // it leaves with the fight
-        g.events.emit('Notice', { text: t('sig.nodens') });
+        g.events.emit('Notice', { text: t('sig.nodens'), mark: 'elder' });
       },
     };
   },

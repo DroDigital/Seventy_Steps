@@ -10,6 +10,7 @@
 
 import type { Entity } from '../core/ecs';
 import { BODY_PUSH as B, FOOT_RINGS as F, SWATH, TRAMPLE as T } from '../data/groundSkin';
+import { LOOT_GLINT } from '../data/foeLootTuning';
 import { hoverOf, isAbsent, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { trample } from './trample';
@@ -147,6 +148,11 @@ export function createBodyPush(g: Game): BodyPush {
       trample.recentre(me.x, me.z);
       trample.decay(dt);
       for (let i = 1; i < n; i++) trample.stamp(slots[i].x, slots[i].z, slots[i].lay ?? Math.max(T.least, slots[i].r * T.reach), slots[i].keep ?? 1);
+      for (const [e, l] of g.ecs.c.loot) { // 2026-12-28: what a foe has left is not lost in the grass: it lies down about it
+        const at = g.ecs.c.transform.get(e)?.pos;
+        const down = Math.min(1, (g.frame - l.land) / LOOT_GLINT.grass.falls);
+        if (at && down > 0) trample.stamp(at.x, at.z, LOOT_GLINT.grass.radius, down);
+      }
       trample.sweep(fromX, fromZ, me.x, me.z, Math.max(T.least, me.r * T.reach)); // (the investigator's lane is unbroken, however slow the frame)
       trample.upload();
       u.uTrampleBox.value.set(trample.cx, trample.cz, 1 / T.cell, T.size / 2);

@@ -256,11 +256,11 @@ describe('what an arrival carries over, and what waits for them (round 88)', () 
     steps(g, 60);
     expect(g.ecs.c.brain.get(jenkin)!.state).toBe('hidden');
     expect(g.player.peace).not.toBeNull();
-    expect(notices).not.toContain('BROWN JENKIN JOINS THE FIGHT');
+    expect(notices).not.toContain('Brown Jenkin joins the fight');
     g.player.peace = null;
     steps(g, 5);
     expect(g.ecs.c.brain.get(jenkin)!.state).toBe('engage');
-    expect(notices).toContain('BROWN JENKIN JOINS THE FIGHT');
+    expect(notices).toContain('Brown Jenkin joins the fight');
   });
 
   it.each(['at peace', 'in a talk'] as const)('a horror seen %s is beheld, with its shock, once they are free: nothing is forfeited', (how) => {

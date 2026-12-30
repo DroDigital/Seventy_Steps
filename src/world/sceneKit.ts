@@ -69,6 +69,9 @@ export interface SceneKit extends Kit {
   keepAt: XZ | null;
   /** Where its keepsake lies. */
   keep(a: number, c: number): void;
+  vesselAt: XZ | null;
+  /** Where an oil for the lantern lies in what it comes in (data/pois.ts `vessel`). */
+  vessel(a: number, c: number): void;
   /** The middle of a maze's passage (i, j), in the frame (a maze's scene alone). */
   cell(i: number, j: number): AC;
   /** The phenomenon's spot (data/pois.ts `fx`). */
@@ -100,6 +103,8 @@ export function makeSceneKit(site: MonumentSite, spec: KitSpec, id: string): Sce
   kit.fxAt = null;
   kit.keepAt = null;
   kit.keep = (a, c) => void (kit.keepAt = kit.at(a, c));
+  kit.vesselAt = null;
+  kit.vessel = (a, c) => void (kit.vesselAt = kit.at(a, c));
   kit.cell = () => [0, 0];
   kit.radius = 9;
   kit.put = (pid, a, c, o = {}) => {
@@ -151,7 +156,7 @@ export function makeSceneKit(site: MonumentSite, spec: KitSpec, id: string): Sce
       if (way > 0 && a > 0 && Math.abs(c) < way) continue;
       const p = kit.at(a, c);
       const stands = kit.props.some((q) => !q.set?.walk && Math.hypot(q.x - p.x, q.z - p.z) < Math.max(q.w, q.d) + gap);
-      const kept = [...kit.posts, ...(kit.chestAt ? [kit.chestAt] : []), ...(kit.flaskAt ? [kit.flaskAt] : []), ...(kit.keepAt ? [kit.keepAt] : [])].some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.5);
+      const kept = [...kit.posts, ...(kit.chestAt ? [kit.chestAt] : []), ...(kit.flaskAt ? [kit.flaskAt] : []), ...(kit.keepAt ? [kit.keepAt] : []), ...(kit.vesselAt ? [kit.vesselAt] : [])].some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1.5);
       const off = kit.pads.some((q) => Math.abs((q.level ?? site.y) - site.y) > 0.05 && padDistance(q, p.x, p.z) < q.blend); // (over a pool or a pit it hung at the level of the floor about it)
       if (stands || kept || off || mine.some((q) => Math.hypot(q[0] - a, q[1] - c) < apart)) continue;
       mine.push([a, c]);

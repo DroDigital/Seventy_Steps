@@ -12,8 +12,10 @@ import type { V3 } from '../core/geom';
 import type { CritterId } from '../data/fauna';
 import { FAUNA } from '../data/tuning';
 import type { VoiceId } from '../data/voices';
+import { isBroken } from '../systems/breakables';
 import type { Game } from '../systems/components';
 import { calmOf } from '../systems/omens';
+import { propKey } from '../world/breakables';
 import { nestsOf, type Nest } from '../world/haunts';
 import { chunkContent } from '../world/chunks';
 import { chunkKey, chunkOf } from '../world/worldMap';
@@ -78,6 +80,15 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
     const at = outcome === 'dodged' ? undefined : g.ecs.c.transform.get(target)?.pos;
     if (at) disturb(at, FAUNA.blow);
   });
+  g.events.on('Broke', ({ prop, at }) => { // 2026-12-28: a crow does not sit on a fence that is not there, and does not come back to it
+    unseated = unseated.filter((u) => !u.base.on || propKey(u.base.on) !== prop);
+    for (const list of lives.values()) for (const l of list) if (l.nest.on && propKey(l.nest.on) === prop) {
+      l.homeless = true;
+      if (l.waiting) [l.waiting, l.mode] = [false, 'gone'];
+      else if (startle(l, at)) heard(l);
+    }
+    disturb(at, FAUNA.blow);
+  });
 
   const seated = new WeakMap<Nest, Nest>(); // a nest as it sits on its drawn prop (render/perches.ts), by the nest the haunts gave
   let unseated: { life: Life; base: Nest; region: string | undefined; twin: boolean; key: number }[] = []; // lives on a prop not yet carried onto it
@@ -100,7 +111,7 @@ export function createFauna(scene: THREE.Scene, g: Game, cry: (voice: VoiceId, a
   const lived = (cx: number, cz: number): Life[] => {
     const here = chunkContent(cx, cz);
     const region = (here.region ?? here.coast)?.id;
-    const bases = nestsOf(cx, cz);
+    const bases = nestsOf(cx, cz).filter((n) => !n.on || !isBroken(g, propKey(n.on)));
     const more = Math.round(bases.length * 0.7 * calmOf(g, g.overworld?.region ?? null));
     const pairs = [...bases.map((base) => ({ base, twin: false })), ...bases.slice(0, more).map((base) => ({ base, twin: true }))];
     return pairs.map(({ base, twin }) => {

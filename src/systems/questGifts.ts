@@ -25,7 +25,7 @@ function pay(g: Game, amount: number): void {
 function stones(g: Game, n: number): void {
   if (n <= 0) return;
   g.player.stones += n;
-  g.events.emit('Notice', { text: t(n === 1 ? 'n.stoneFavour' : 'n.stonesFavour', { n }), must: true });
+  g.events.emit('Notice', { text: t(n === 1 ? 'n.stoneFavour' : 'n.stonesFavour', { n }), must: true, mark: 'stone' });
 }
 
 /** A Silver Vial: a dose more to the kit, or its worth in Echoes where the kit holds no more. */

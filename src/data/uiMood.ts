@@ -26,12 +26,15 @@ export const CARD = {
 
 /** The veil that knows where it is going (ui/veil.ts, ui/journeys.ts). */
 export const VEIL = {
-  epigraphMs: 3600, // ms under the veil, at least, when it says a realm's epigraph (once for each realm; any other journey is as quick as before)...
+  epigraphMs: 3600, // ms in the dark, at least, when it says a realm's epigraph (once for each realm; any other journey is as quick as before)...
   epigraphMost: 8000, // ...and at most, however long the epigraph (`epigraphHold`)
-  loreDelay: 450, // ms after the dark covers all that the line beneath the name begins to come (a journey may be held no longer than 0.9 s: the line must be there to be read)
-  loreRise: 700, // ms the line beneath the name takes to come
-  lore: 0.6, // how strongly it stands there
-  taught: 0.94, // ...and what the last blow teaches (2026-12-29: small, italic and at 0.6 it was there for less than a second, and could not be read)
+  loreDelay: 380, // ms after nothing of the world stands that the line under the name begins to come (a journey may be in the dark for no longer than a second: it must be there to be read, and what is not read by then stays on over the world that comes)
+  loreRise: 640, // ms the line takes to come
+  name: { size: 30, fit: 26, spacing: 0.2, span: 0.36, letter: 0.36, sink: 3, glow: 1.4 }, // the place's name: its size (px at UI scale 1) up to so many letters, and smaller past that; its spacing (em); seconds from its first letter's start to its last's, that a letter takes, px below its place that it begins, and seconds of the light each comes out of
+  out: 0.34, // seconds the words take to go as the world comes
+  lingers: 0.7, // seconds a line that stayed on to be read takes to go
+  stays: { at: 0.845, clear: 80, takes: 1.1 }, // where such a line goes, out of the investigator's way (its middle: a share of the height), how far its last row keeps from the foot of the picture whatever that comes to (px at UI scale 1: the HUD's prompt stands there), and seconds it takes to get there
+  rests: 2.4, // seconds a line stands on once it can have been read, before another comes in its place (a long wait)
 };
 
 /** Reading, for what is said once: a quick reader's pace, so an epigraph is up long enough to be read (the veil and the realm's card keep it for this). */
@@ -67,8 +70,9 @@ export const TIDE = {
 
 /** The quiet walk (ui/calm.ts): the bars recede and the camera draws back when nothing threatens. */
 export const QUIET = {
-  hudAfter: 7, // seconds with no blow, wound, lock-on or hunt before the bars recede
-  hudTo: 0.3, // the share of their strength they keep
+  hudAfter: 7, // seconds with no blow, wound, lock-on or hunt before the HUD draws back
+  hudTo: 0.55, // the share of its strength the compass keeps (the vitals and the counts draw themselves in: ui/vitals.ts, ui/counters.ts)
+  questTo: 0.85, // and the quest followed
   camAfter: 5, // seconds standing still (and not turning the view) after that before the camera draws back
   back: 1.1, // the boom grows by this share...
   lift: 0.04, // ...and the view rises by this many radians

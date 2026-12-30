@@ -31,6 +31,7 @@ import { engagedFights } from './bossFight';
 import { hunted } from './checkpoints';
 import type { Game } from './components';
 import { DEMO } from './demo';
+import type { GameEvents } from './gameEvents';
 import { currentLead, questPlace } from './lead';
 import { wayTo } from './leadWay';
 import { isDone, stageOf, UNSTARTED } from './quests';
@@ -134,9 +135,13 @@ export function fitWords(g: Game, region?: string): string {
   return `${way ? t('threat.fit', { realm, wind: t(`wind.${windOf(me(g), way)}`) }) : t('threat.fit.far', { realm })}${awake}`;
 }
 
-/** Warns of `region`, and then says what to turn to instead: two notices, for one line of both could not be read in the time a notice stands (ui/noticeFade.ts). */
+/** A warning, and what to turn to instead: two notices, each with its mark, for one line of both could not be read in the time a notice stands (ui/noticeFade.ts). */
+export const inTwo = (warning: string, instead: string): GameEvents['Notice'][] =>
+  [{ text: warning, mark: 'skull' as const }, { text: instead, mark: 'chart' as const }].filter((n) => n.text);
+
+/** Warns of `region`, and then says what to turn to instead. */
 export function warn(g: Game, warning: string, region: string): void {
-  for (const text of [warning, fitWords(g, region)]) if (text) g.events.emit('Notice', { text });
+  for (const notice of inTwo(warning, fitWords(g, region))) g.events.emit('Notice', notice);
 }
 
 /** A realm that asks more than the investigator has, close beyond the border they are headed for. */

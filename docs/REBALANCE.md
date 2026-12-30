@@ -283,7 +283,8 @@ through the first two regions again as a brand-new character. The bars of health
 ## Done when
 
 - Done: every scripted boss is inside its bands for the three players, at the standing and at the cap, and every ordinary enemy inside its
-  own. The audits that hold them are split by band (`tests/bandsFirst`, `Middle`, `Deep`, `Last`, and `Foes`), so that GitHub runs them side by side.
+  own. The audits that hold them are split by band (`tests/bandsFirst`, `Middle`, `Deep`, `Last`, and `Foes`), so that GitHub runs them side by side; since 2026-12-30 the adept's fights,
+  those of the later journeys and those come upon too early are in files of their own (`tests/bandsFirstAdept`, `bandsFirstLater`, `bandsFirstEarly` and the like).
 - Done: the checks loosened for the weight pass are gone (`LOOSE`): the bands hold what they held, and more tightly.
 - Done: docs/BALANCE.md is written again, and docs/DECISIONS.md lists what each boss's numbers were and are.
 - Done: the author played it and judged it (2026-12-25): "a little too hard now", "especially early on", with too many enemies together in some dungeons and
