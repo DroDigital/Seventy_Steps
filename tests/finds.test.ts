@@ -25,7 +25,7 @@ describe('a weapon found (round 60)', () => {
     expect(g.player.arms).toContain('razor');
     expect(isNew(g, 'weapon', 'razor')).toBe(true);
     expect(found).toEqual([{ kind: 'weapon', id: 'razor', from: undefined }]);
-    expect(said.at(-1)!.text).toMatch(/STRAIGHT RAZOR · WEAPON FOUND/);
+    expect(said.at(-1)!.text).toMatch(/^Straight Razor · Weapon found/);
     takeUp(g, 'razor');
     expect(found).toHaveLength(1); // not again
     expect(g.player.weapon).toBe('cane'); // and found is not taken up: that is the card's asking, or the Arms page's
@@ -90,7 +90,7 @@ describe('a relic found (round 60)', () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({ kind: 'relic', from: 'Wilbur Whateley', worn: true });
     expect(isNew(g, 'relic', found[0].id)).toBe(true);
-    expect(said.at(-1)!.text).toMatch(/^RELIC · .* · WORN$/);
+    expect(said.at(-1)!.text).toMatch(/^\S.* · Relic worn$/);
   });
 
   it('is kept, not worn, once the slots are full, and the Found event says so', () => {

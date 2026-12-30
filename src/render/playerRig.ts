@@ -314,21 +314,30 @@ export function reachIn(b: BodyPose, s: 0 | 1): THREE.Vector3 | null {
   return vc;
 }
 
+/** How far a boot that stands draws the pelvis down, once its heel is up (which is written into the leg). */
+function draws(b: BodyPose, s: 0 | 1, grounded: boolean, go: number): number {
+  const short = lacks(b, s);
+  if (short <= 1e-4 || !grounded) return short;
+  heelUp(b.legs[s], short);
+  const tiptoe = Math.asin(clamp(-va.set(0, 0, 1).applyQuaternion(b.legs[s].foot).y, -1, 1));
+  return lacks(b, s) - go * LEAVES * smoothstep(tiptoe, 0.6, 1); // (a boot up on its toe behind him leaves the ground a little sooner, sooner than it would draw his hips down)
+}
+
+const asWas = newLeg();
+/** The same, and the leg left as it is: how far a boot that is held where it stands would draw his hips down as he goes on (playerFooting.ts). */
+export function strains(b: BodyPose, s: 0 | 1): number {
+  copyLeg(b.legs[s], asWas);
+  const down = draws(b, s, true, 1);
+  copyLeg(asWas, b.legs[s]);
+  return Math.max(0, down);
+}
+
 /** The pelvis let down as far as the longer leg asks to reach its boot, once its heel is up (`grounded`: he stands on something); a boot in the air is brought nearer, and does not draw him down. */
 export function reachBoots(b: BodyPose, grounded: boolean, go = 0): void {
   let need = 0;
   for (const s of [0, 1] as const) {
-    if (b.legs[s].aloft) {
-      reachIn(b, s);
-      continue;
-    }
-    let short = lacks(b, s);
-    if (short > 1e-4 && grounded) {
-      heelUp(b.legs[s], short);
-      const tiptoe = Math.asin(clamp(-va.set(0, 0, 1).applyQuaternion(b.legs[s].foot).y, -1, 1));
-      short = lacks(b, s) - go * LEAVES * smoothstep(tiptoe, 0.6, 1); // (a boot up on its toe behind him leaves the ground a little sooner, sooner than it would draw his hips down)
-    }
-    need = Math.max(need, short);
+    if (b.legs[s].aloft) reachIn(b, s);
+    else need = Math.max(need, draws(b, s, grounded, go));
   }
   b.hips.y -= need;
 }

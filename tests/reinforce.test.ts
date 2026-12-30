@@ -69,14 +69,14 @@ describe('reinforcing arms with star-stones (round 12)', () => {
     expect(stonesOf('deep_one')).toBe(0);
   });
 
-  it('a single star-stone says SET IT and several say SET THEM', () => {
+  it('a single star-stone says "Set it" and several say "Set them"', () => {
     const { g } = scriptedGame();
     const notices: string[] = [];
     g.events.on('Notice', ({ text }) => void notices.push(text));
     giveStones(g, 1);
     giveStones(g, 3);
-    expect(notices[0]).toContain('A STAR-STONE · SET IT');
-    expect(notices[1]).toContain('3 STAR-STONES · SET THEM');
+    expect(notices[0]).toContain('A star-stone · Set it');
+    expect(notices[1]).toContain('3 star-stones · Set them');
   });
 
   it("an older save is paid the stones its slain bosses would have left", () => {

@@ -1,9 +1,10 @@
 /**
  * The quest tracker (asked: "when a quest is active a concise summary of what you have to do should be visible on the right side of the
  * screen in the HUD, stylized and non cluttering"): under the minimap, right-aligned, the quest being followed (the side quest picked in the
- * journal, else the main line: systems/lead.ts) as its name in small gold capitals, a rule fading to the left, the one line its open stage
+ * journal, else the main line: systems/lead.ts) as its name in brass, a rule fading to the left, the one line its open stage
  * asks (ui/questBrief.ts) and the way to it: a pointer turned as the minimap's picture is, and the distance. It stands out for a few
- * seconds when it is new, or its stage has moved on, and rests dimmer after. Where it ends in a horror that asks more than the investigator has,
+ * seconds when it is new, or its stage has moved on, and rests dimmer after. What has been done is crossed out before the next line is written in
+ * (2026-12-30, docs/HUD.md). Where it ends in a horror that asks more than the investigator has,
  * a second, quieter entry under it says what is nearer their strength and the way to that (2026-12-28; systems/guidance.ts `turnTo`): a favour
  * begun, someone behind a lit door, a realm. It is not shown in a menu, a fight with a horror, the dying, or
  * when the setting is off (Settings › Play). The lead is read a few times a second; the pointer follows the camera every frame.
@@ -16,15 +17,16 @@ import { engagedFights } from '../systems/bossFight';
 import { turnTo } from '../systems/guidance';
 import { currentLead } from '../systems/lead';
 import { grave, horrorGrade } from '../systems/threat';
-import { BONE, el, GOLD, PAPER, setStyle, setText } from './hudKit';
+import { el, setStyle, setText } from './hudKit';
+import { reducedMotion } from './menuFx';
 import { distanceWords, goalLine } from './questBrief';
-import { GOOD } from './menuParts';
 import { threatWords } from './threatWords';
 
 const READ_MS = 250; // how often the lead is asked for again
 const NEW_MS = 9000; // how long a quest or a stage that is new stands out
 const HERE = 9; // metres from the place within which the pointer gives way to a word
 const RESTING = 0.78; // the opacity of a tracker at rest
+const CROSSED_MS = 950; // how long a line that is done stands crossed out before the next is written in
 
 export interface QuestTracker {
   update(): void;
@@ -39,19 +41,40 @@ export function pointerAngle(from: XZ, to: XZ, yaw: number): number {
 /** `shown`: whether the HUD has the screen for it (no menu, not dying, the setting on). */
 /** `yaw`: how far the minimap's picture is turned (ui/minimap.ts `minimapYaw`), so the pointer agrees with it. */
 export function createQuestTracker(g: Game, root: HTMLElement, shown: () => boolean, yaw: () => number = () => g.camera.yaw): QuestTracker {
-  const box = el('position:absolute;right:18px;top:198px;width:236px;box-sizing:border-box;text-align:right;opacity:0;transition:opacity .7s', '', root);
-  const title = el(`font-size:11px;letter-spacing:2.2px;color:${GOLD};text-transform:uppercase;transition:color 1.2s;-webkit-text-stroke:.18px currentColor`, '', box);
-  const ruleWrap = el('display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:4px 0 5px', '', box);
-  const rule = el(`flex:1;height:1px;transform-origin:right;transition:transform 1.2s;background:linear-gradient(270deg,${GOLD}ee,${GOLD}00)`, '', ruleWrap);
-  el(`width:4px;height:4px;flex:none;transform:rotate(45deg);background:${GOLD}38;border:1px solid ${GOLD}cc`, '', ruleWrap);
-  const line = el(`font-size:13.5px;line-height:1.4;letter-spacing:.25px;color:${PAPER}`, '', box);
-  const main = createWay(box, GOLD);
-  const other = el('margin-top:10px;display:none', '', box); // what to turn to instead
-  const heading = el(`font-size:9.5px;letter-spacing:1.7px;color:${GOOD};text-transform:uppercase;opacity:.9`, '', other);
-  const name = el(`margin-top:2px;font-size:12.5px;line-height:1.35;letter-spacing:.25px;color:${BONE}`, '', other);
-  const second = createWay(other, GOOD);
+  const part = (cls: string, into: HTMLElement): HTMLDivElement => {
+    const e = el('', '', into);
+    e.className = cls;
+    return e;
+  };
+  const box = part('track', root);
+  const title = part('title', box);
+  part('rule', box);
+  const goal = part('goal', box);
+  const line = document.createElement('span');
+  line.className = 'line';
+  goal.append(line);
+  const main = createWay(box);
+  const other = part('other', box); // what to turn to instead
+  other.style.display = 'none';
+  const heading = part('heading', other);
+  const name = part('name', other);
+  const second = createWay(other);
   let [key, since, readAt, at, instead]: [string, number, number, XZ | null, XZ | null] = ['', 0, -Infinity, null, null];
   let on = false;
+  let next: { words: string; at: number } | null = null; // the line to be written in once the one before it has been crossed out
+  const flag = (e: HTMLElement, of: string, is: boolean): void => {
+    if ((e.dataset[of] === '1') !== is) e.dataset[of] = is ? '1' : '0';
+  };
+  const write = (words: string, now: number): void => {
+    const follows = next !== null;
+    [next, since] = [null, now];
+    flag(goal, 'done', false);
+    setText(line, words);
+    if (!follows || reducedMotion()) return;
+    line.style.transition = 'none'; // (it is another line: it is not the crossed one come back)
+    goal.animate?.([{ clipPath: 'inset(-4px 0 -4px 100%)', opacity: 0.2 }, { clipPath: 'inset(-4px 0 -4px 0)', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.3,.6,.3,1)' });
+    requestAnimationFrame(() => (line.style.transition = ''));
+  };
 
   return {
     update() {
@@ -73,18 +96,25 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
           }
           instead = turn?.at ?? null;
           if (`${lead.title}|${words}` !== key) {
+            const moves = key.startsWith(`${lead.title}|`) && box.style.opacity !== '0' && line.textContent !== '';
             [key, since] = [`${lead.title}|${words}`, now]; // a first sight stands out, and so does a stage that moves on
             setText(title, story(lead.title));
-            setText(line, words);
+            if (moves && !reducedMotion()) {
+              flag(goal, 'done', true);
+              next = { words, at: now + CROSSED_MS };
+            } else {
+              next = null;
+              write(words, now);
+            }
           }
           at = lead.at;
         }
       }
+      if (next && now >= next.at) write(next.words, now);
       const fresh = now - since < NEW_MS;
       setStyle(box, 'opacity', on ? (fresh ? '1' : String(RESTING)) : '0');
       if (!on) return;
-      title.style.color = fresh ? PAPER : GOLD;
-      rule.style.transform = `scaleX(${fresh ? 1 : 0.55})`;
+      flag(box, 'new', fresh);
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
       main(p, at, yaw());
       second(p, instead, yaw());
@@ -93,15 +123,22 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
 }
 
 /** The way to a place, in a line of its own: a pointer turned as the minimap's picture is, and the distance; or, come to it, a word. */
-function createWay(box: HTMLElement, colour: string): (from: XZ, to: XZ | null, yaw: number) => void {
-  const where = el(`display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:4px;font-size:11.5px;letter-spacing:.5px;color:${BONE};opacity:.86`, '', box);
-  const arrow = el(`width:8px;height:9px;background:${colour};clip-path:polygon(100% 50%,0 0,22% 50%,0 100%)`, '', where);
+function createWay(box: HTMLElement): (from: XZ, to: XZ | null, yaw: number) => void {
+  const where = el('', '', box);
+  where.className = 'way';
+  where.innerHTML = '<svg width="13" height="13" viewBox="-6.5 -6.5 13 13" aria-hidden="true"><path d="M6.4 0L-5.2 5.2L-2.6 0L-5.2 -5.2Z"/></svg>';
+  const arrow = where.querySelector('svg')!;
   const away = el('', '', where);
+  let turned = '';
   return (from, to, yaw) => {
     const far = to ? Math.hypot(from.x - to.x, from.z - to.z) : 0;
     setStyle(where, 'display', to ? 'flex' : 'none');
-    setStyle(arrow, 'display', to && far > HERE ? 'block' : 'none');
-    if (to && far > HERE) arrow.style.transform = `rotate(${pointerAngle(from, to, yaw).toFixed(3)}rad)`;
+    const turn = to && far > HERE ? `rotate(${pointerAngle(from, to, yaw).toFixed(2)}rad)` : '';
+    if (turn !== turned) {
+      turned = turn;
+      arrow.style.display = turn ? 'block' : 'none';
+      arrow.style.transform = turn;
+    }
     setText(away, to ? (far > HERE ? distanceWords(far) : tr('hud.track.here')) : '');
   };
 }

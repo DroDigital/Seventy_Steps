@@ -3,8 +3,8 @@
 import type { KeepsakeKey } from './en';
 
 export const DE_KEEPSAKES: Readonly<Record<KeepsakeKey, string>> = {
-  'n.keepsake': "ANDENKEN GEFUNDEN · {name}",
-  'n.errand': "GEFUNDEN · {name}",
+  'n.keepsake': "{name} · Andenken gefunden",
+  'n.errand': "{name} · Gefunden",
   'find.errandFor': "ERBETEN VON: {name}",
   'find.errandLost': "DAS HAT JEMAND VERLOREN",
   'find.errandTake': "Es ist bestimmt für: {name}. Euer Tagebuch führt euch hin.",

@@ -10,22 +10,26 @@
  * of convolution reverb (space.ts) that follows where the investigator stands; its answer joins before the shaper.
  * 2026-12-28 (docs/IMPACT.md §6): the blows go through a bus of their own into the one-shots', which holds a pile of them together, so
  * five foes struck at once do not press the last compressor down on the sound that warns of the sixth; a blow to the head closes the
- * world's high end for a moment (`daze`), and under a shot the bed and the music give way (`duck`), never the one-shots.
+ * world's high end for a moment (`daze`), and under a shot the bed, what a place sounds of and the music give way (`duck`), never the one-shots.
  */
 
+import { SPACE } from '../../data/acoustics';
 import { BLOW_BUS, DAZE, DUCK } from '../../data/impactMix';
 import { AUDIO } from '../../data/tuning';
 import { createSpaceBus, type SpaceBus } from './space';
+import { createDeepBus, type DeepBus } from './deepBus';
 
 export interface AudioEngine {
   readonly ctx: AudioContext | null;
   readonly sfx: AudioNode | null; // one-shots in
   readonly blows?: AudioNode | null; // hits, falls and shots in: held together, then on into the one-shots' (absent where a test casts a fake engine)
   readonly bed: AudioNode | null; // drones and ambience in
+  readonly placed?: AudioNode | null; // 2026-12-28: what a dungeon, a hall or an arena itself sounds of in: the ambience's level, a fuller share of the room's answer than the bed's, and heard on where the land has gone quiet before a horror (docs/PLACE_SOUND.md)
   readonly score: AudioNode | null; // the boss scores in (sanity FX, like the bed)
   readonly music: AudioNode | null; // the title's theme in: the volume setting only, no sanity FX
   readonly speech: AudioNode | null; // what the people and the horrors say in (the voices): the speech setting, and the volume; no sanity FX, no muffle
   readonly hushed: number; // how far the bed has given way (setHush), 0..1: the realm music follows it
+  readonly deep?: DeepBus; // 2026-12-30: how the world's sound goes under as a journey takes the world apart, and where the journey's own joins, past that (deepBus.ts; absent as `space` is)
   readonly space?: SpaceBus; // round 80: the room the one-shots are heard in (audio/space.ts; absent until WebAudio runs, and where a test casts a fake engine)
   detune: number; // cents new one-shots start at: the sanity FX's sag and drift
   playing: number; // one-shots sounding now (synth.ts counts them against AUDIO.polyphony)
@@ -42,7 +46,7 @@ export interface AudioEngine {
   setHush(amount: number): void;
   /** A blow to the head (2026-12-28): the world's high end shut at once by `amount` (0..1), and open again within a second. The spoken lines are not touched. */
   daze(amount: number): void;
-  /** Something louder than all else (a shot): the bed, the scores and the music give way by `amount` (0..1) for a moment. The one-shots do not, so no warning is lost under it. */
+  /** Something louder than all else (a shot): the bed, what a place sounds of, the scores and the music give way by `amount` (0..1) for a moment. The one-shots do not, so no warning is lost under it. */
   duck(amount: number): void;
   /** Runs `fn` once WebAudio has started (at once if it has). */
   onStart(fn: (ctx: AudioContext) => void): void;
@@ -75,16 +79,18 @@ interface Graph {
   ctx: AudioContext;
   sfx: GainNode;
   bed: GainNode;
+  placed: GainNode;
   score: GainNode;
   music: GainNode;
   speech: GainNode;
   shaper: WaveShaperNode;
   muffle: BiquadFilterNode;
   dazed: BiquadFilterNode;
-  under: readonly GainNode[]; // what gives way under a shot: the bed and the scores before the shaper, the music after the compressor
+  under: readonly GainNode[]; // what gives way under a shot: the bed, the places' own sounds and the scores before the shaper, the music after the compressor
   blows: AudioNode;
   master: GainNode;
   space?: SpaceBus;
+  deep?: DeepBus;
 }
 
 /** The blows' ceiling: straight to `straight`, then bending, and never past `ceiling` (data/impactMix.ts BLOW_BUS). Its range is four times full scale in. */
@@ -124,6 +130,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   const ctx = new AudioContext();
   const sfx = ctx.createGain();
   const bed = ctx.createGain();
+  const placed = ctx.createGain();
   const score = ctx.createGain();
   const shaper = ctx.createWaveShaper();
   shaper.curve = shaperCurve(0);
@@ -143,31 +150,40 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   dazed.type = 'lowpass';
   dazed.frequency.value = DAZE.open;
   dazed.Q.value = 0.5;
-  const under = [ctx.createGain(), ctx.createGain()]; // [the bed and the scores, the music]: what gives way under a shot
+  const under = [ctx.createGain(), ctx.createGain()]; // [the bed, the places' own sounds and the scores, the music]: what gives way under a shot
   sfx.connect(shaper);
   bed.connect(under[0]!);
+  placed.connect(under[0]!);
   score.connect(under[0]!);
   under[0]!.connect(shaper);
-  shaper.connect(muffle).connect(dazed).connect(limiter).connect(master).connect(ctx.destination);
+  const deep = createDeepBus(ctx, limiter, levels.sfx); // 2026-12-30: all of the world goes through it, and under with the world
+  shaper.connect(muffle).connect(dazed).connect(deep.world);
+  limiter.connect(master).connect(ctx.destination);
   music.connect(under[1]!).connect(master);
   speech.connect(limiter);
   let space: SpaceBus | undefined;
   try {
     space = createSpaceBus(ctx, sfx, bed, shaper); // round 80: the one-shots and a share of the bed are sent into the room the investigator stands in; its answer joins before the shaper
+    const send = ctx.createGain(); // (a thing that sounds in a hall is heard in it as a blow is)
+    send.gain.value = SPACE.placed;
+    placed.connect(send).connect(space.input);
   } catch {
     space = undefined; // no room: the sound is as it was
   }
-  const graph = { ctx, sfx, bed, score, music, speech, shaper, muffle, dazed, under, blows: createBlowBus(ctx, sfx), master, space };
+  const graph = { ctx, sfx, bed, placed, score, music, speech, shaper, muffle, dazed, under, blows: createBlowBus(ctx, sfx), master, space };
   setBusLevels(graph, levels);
-  return graph;
+  return { ...graph, deep };
 }
 
 const HUSHED = 0.94; // the share of the bed a full hush takes away
+const PLACED_HUSHED = 0.25; // ...and of what the place itself sounds of: the land falls still before a horror, and what is left to hear is its own ground
 
 function setBusLevels(g: Graph, l: Levels, hush = 0): void {
+  g.deep?.level(l.sfx);
   const at = g.ctx.currentTime;
   for (const [node, v] of [[g.music, l.music], [g.score, l.music], [g.sfx, l.sfx]] as const) node.gain.setTargetAtTime(v, at, 0.05);
   g.bed.gain.setTargetAtTime(l.ambience * (1 - HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
+  g.placed.gain.setTargetAtTime(l.ambience * (1 - PLACED_HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
 }
 
 export function createAudioEngine(volume: number, levels: Levels = { music: 1, sfx: 1, ambience: 1 }): AudioEngine {
@@ -204,6 +220,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     get bed() {
       return graph?.bed ?? null;
     },
+    get placed() {
+      return graph?.placed ?? null;
+    },
     get score() {
       return graph?.score ?? null;
     },
@@ -218,6 +237,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     get space() {
       return graph?.space;
+    },
+    get deep() {
+      return graph?.deep;
     },
     detune: 0,
     playing: 0,

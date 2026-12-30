@@ -9,6 +9,7 @@
 import { t as tr } from '../core/i18n';
 import type { Entity } from '../core/ecs';
 import { dist3, distXZ } from '../core/geom';
+import { KEPT_VIAL } from '../data/vialTuning';
 import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents, type Tome } from './components';
@@ -17,6 +18,7 @@ import { giveStones, takeUp } from './arms';
 import { takeErrand } from './errands';
 import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
+import { isBared } from './lanternLight';
 import { addVial } from './reagent';
 import { loseSanity, tollOnce } from './sanity';
 import { PASSAGE_NEED } from './veil';
@@ -44,7 +46,7 @@ export function changeInsight(g: Pick<Game, 'mind' | 'events'>, change: number, 
 export function inSight(g: Game, id: Entity): boolean {
   const c = g.ecs.c;
   if (isAbsent(g, id) || isConcealed(g, id) || isUnseen(g, id)) return false;
-  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null) return false;
+  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null && !isBared(g, id)) return false;
   const from = playerEye(g);
   const to = aimPoint(g, id)!;
   if (dist3(from, to) > SANITY.sightRange) return false;
@@ -74,6 +76,7 @@ export function insightSystem(g: Game): void {
   const pp = transform.get(g.player.id)!.pos;
   for (const [id, t] of tome) {
     if (distXZ(transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
+    if (t.rose !== undefined && g.frame - t.rose < KEPT_VIAL.ready) continue; // a vial still rising (keptVials.ts)
     if (t.rounds && !takeRounds(g, t)) continue; // more than they can carry: it lies where it is
     if (t.oil !== undefined) { // lamp oil: taken whole when the pockets hold all of it, else left where it lies (round 106)
       if (!takeOil(g, t)) continue;
@@ -96,11 +99,11 @@ export function insightSystem(g: Game): void {
       g.player.echoes += t.echoes;
       g.overworld?.read.add(t.name); // taken for good
       g.events.emit('Echoes', { change: 'earned', amount: t.echoes, total: g.player.echoes });
-      g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }) });
+      g.events.emit('Notice', { text: tr('n.cache', { n: t.echoes }), mark: 'echo' });
       if (t.stones) giveStones(g, t.stones); // a reliquary's star-stones (2026-11-29)
       if (t.shard) { // a shard of the Shining Trapezohedron lay with them (2026-11-29): a weapon's level past its fifth, at an Elder Sign
         g.player.shards++;
-        g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }) });
+        g.events.emit('Notice', { text: tr('n.shard', { n: g.player.shards }), mark: 'shard' });
       }
     } else if (!t.vial) {
       if (t.insight > 0) changeInsight(g, t.insight, 'tome', t.name);
@@ -109,7 +112,7 @@ export function insightSystem(g: Game): void {
     } else {
       const held = addVial(g);
       g.overworld?.read.add(t.name);
-      g.events.emit('Notice', { text: held ? tr('n.vial', { n: g.player.reagentMax }) : tr('n.vialSold', { n: REAGENT.surplus }) });
+      g.events.emit('Notice', { text: held ? tr('n.vial', { n: g.player.reagentMax }) : tr('n.vialSold', { n: REAGENT.surplus }), mark: 'reagent' });
     }
   }
 }
@@ -165,12 +168,12 @@ function takeOil(g: Game, t: { oil?: number; warned?: number }): boolean {
   const n = t.oil ?? 0;
   if (n <= oilCarry(g) - g.player.oil) {
     g.player.oil += n;
-    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }) });
+    g.events.emit('Notice', { text: tr('n.oil', { n: g.player.oil, most: oilCarry(g) }), mark: 'oil' });
     return true;
   }
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr('n.oilFull') });
+    g.events.emit('Notice', { text: tr('n.oilFull'), mark: 'oil' });
   }
   return false;
 }
@@ -188,7 +191,7 @@ function takeRounds(g: Game, t: { rounds?: number; silver?: boolean; warned?: nu
   if (giveRounds(g, t.rounds ?? 0, t.silver)) return true;
   if (g.frame - (t.warned ?? -Infinity) > 3 * SIM.hz) {
     t.warned = g.frame;
-    g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds') });
+    g.events.emit('Notice', { text: tr(t.silver ? 'n.silver' : 'n.rounds'), mark: 'rounds' });
   }
   return false;
 }

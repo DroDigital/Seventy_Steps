@@ -35,6 +35,7 @@ import { createDemoEnd } from '/src/ui/demoEnd.ts';
 import { createEndingCard } from '/src/ui/endingCard.ts';
 import { createMapPainter } from '/src/ui/mapPainter.ts';
 import { createMinimap } from '/src/ui/minimap.ts';
+import { hudCss } from '/src/ui/hudCss.ts';
 import { createMapScreen } from '/src/ui/mapScreen.ts';
 import { showCrash } from '/src/ui/crashScreen.ts';
 import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
@@ -42,6 +43,8 @@ import { createDeveloperCommands } from '/src/systems/developerCommands.ts';
 import { runCard } from '/src/ui/keepsake.ts';
 import { showIntro } from '/src/ui/intro.ts';
 import { showTitle } from '/src/ui/titleScreen.ts';
+import { theDeep } from '/src/ui/deep.ts';
+import { reducedMotion } from '/src/ui/menuFx.ts';
 import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
 import { SHUT_INS } from '/src/data/shutIns.ts';
@@ -50,7 +53,9 @@ import { paint } from '/src/render/showcase.ts';
 import { person, showpiece, standing } from '/src/render/showpieces.ts';
 import { CURIO_IDS } from '/src/render/curios.ts';
 import { ERRAND_IDS } from '/src/render/errandCurios.ts';
+import { LANTERN_OIL_IDS } from '/src/data/lanternOils.ts';
 import { loadFigureModels } from '/src/render/figureModels.ts';
+import { loadLanternModel } from '/src/render/lanternModel.ts';
 
 const q = new URLSearchParams(location.search);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -71,7 +76,7 @@ function halfway() {
   return h;
 }
 
-const READ = new Set(['door', 'keen', 'silver']); // the hints that a state of menu_shots.mjs turns to, given whatever their place in the guide
+const READ = new Set(['door', 'keen', 'silver', 'lantern', 'hood', 'shy']); // the hints that a state of menu_shots.mjs turns to, given whatever their place in the guide
 
 /** That dream as a save. */
 function seed() {
@@ -90,7 +95,7 @@ function seed() {
     quests: { borrowed_reins: 2, sleepers: 1, witch_house: 5, descent: 1, kadath: 0, zadok: 0, akeley: 0, curwen: 1, cold_room: 1, light_on_the_board: 2, ward_two: 1 }, tracked: 'zadok',
     met: ['peaslee', 'gilman', 'morgan', 'kuranes', 'zadok', 'wilmarth', 'willett', 'curtis'],
     places: [], sold: { star_stone: 1 }, tally: { frames: 60 * 60 * 60 * 11.4, kills: 214, deaths: 23, echoes: 48210 },
-    told: [...(s.told ?? []), ...HINT_IDS.filter((id, i) => i % 3 !== 2 || READ.has(id)).map((id) => HINT_KEPT + id), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots', ...['deep_one', 'serpent_man', 'zkauba'].map((id) => OTHER_BODY + id)],
+    told: [...(s.told ?? []), ...HINT_IDS.filter((id, i) => i % 3 !== 2 || READ.has(id)).map((id) => HINT_KEPT + id), ...['olibanum', 'petrol', 'ghazi'].map((o) => `lantern:${o}`), ...['hub', 'arkham', 'providence', 'innsmouth', 'vermont', 'dreamlands'].map((r) => `seen:${r}`), keepKey('sextonBelt'), keepKey('campBoots'), 'new:weapon:razor', 'new:keepsake:campBoots', ...['deep_one', 'serpent_man', 'zkauba'].map((id) => OTHER_BODY + id)],
   });
   return s;
 }
@@ -105,7 +110,7 @@ function flatten() {
 
 export async function startLab() {
   if (q.get('flat')) flatten();
-  await Promise.all([loadFonts(), loadFigureModels()]);
+  await Promise.all([loadFonts(), loadFigureModels(), loadLanternModel()]);
   const still = document.getElementById('world');
   still.onerror = () => (still.style.visibility = 'hidden'); // (no still was given: black, and no broken picture's mark in the corner)
   still.src = '/__world.png';
@@ -146,8 +151,10 @@ export async function startLab() {
   /** The minimap alone, drawn on until its ground is whole (photograph it with --size 260x220 --scale 3). */
   const minimap = async () => {
     const box = Object.assign(document.createElement('div'), { style: `position:fixed;inset:0;background:#23262b;z-index:99` });
+    box.dataset.hud = '';
     document.body.append(box);
-    const mini = createMinimap(g, box, painter);
+    hudCss();
+    const mini = createMinimap(g, box, painter, () => false);
     for (let i = 0; i < 24; i++) { mini.update(); workArt(30000); await wait(30); }
   };
   const panel = () => [...document.querySelectorAll('[data-menu]:not([data-ghost])')].filter((p) => p.offsetParent !== null || getComputedStyle(p.closest('div[style*="z-index"]') ?? p).display !== 'none').filter((p) => p.childElementCount && p.getClientRects().length).at(-1);
@@ -171,7 +178,9 @@ export async function startLab() {
   const press = (code, key = code) => { const held = deviceInUse(); dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true })); useDevice(held); };
   const esc = () => press('Escape');
   const title = (ms = 1900) => {
-    showTitle({ slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; shell.veil.haunt?.(true); }, start: go });
+    const deep = theDeep();
+    deep.calm(reducedMotion()); // (as ui/titleFlow.ts has it)
+    showTitle({ deep, slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, stands: Promise.resolve(), byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; }, start: go });
     return wait(ms);
   };
   const [arms, told, world] = [[...g.player.arms], [...g.overworld.told], document.getElementById('world')];
@@ -182,6 +191,7 @@ export async function startLab() {
     g.player.arms.splice(0, 9, ...arms);
     g.overworld.told.clear();
     for (const k of told) g.overworld.told.add(k);
+    if (document.getElementById('deep')) theDeep().end(); // (the title's water: another title has its own)
     world.style.display = '';
     await wait(640); // (the mist rolls off behind the one just left)
     return true;
@@ -228,5 +238,5 @@ export async function startLab() {
     card.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;width:auto;z-index:60;image-rendering:auto';
     document.body.append(card);
   };
-  return { ERRAND_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
+  return { ERRAND_IDS, LANTERN_OIL_IDS, bodies: BODIES, story, t, developer, plate, curios, chart, painted, press, g, shell, sign, pause, dialogue, finds, ending, map, minimap, coop, choices, click, focus, tab, esc, title, talk, risen, rested, reset, paused, wait, panel, showCrash, showIntro, NPCS, DOCUMENTS };
 }

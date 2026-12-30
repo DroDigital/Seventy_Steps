@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mistNoise } from './mistNoise';
 import { flowTexture } from './mistCurrent';
 import { LOOKS } from '../data/looks';
+import { LANTERN_TRUE } from '../data/lanternLook';
 import { LANTERN_SHAFT, SHAFT } from '../data/mistLight';
 import { brightnessGamma, FOG, FX, HDR, LIGHT, LIGHTING } from '../data/tuning';
 import type { FxParams } from './fx';
@@ -65,7 +66,9 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uLShadowMat: w.uLShadowMat,
     uLShadowNF: w.uLShadowNF,
     uLShadow: w.uLShadow,
-    uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, 0, 0) },
+    uLanternShaft: { value: new THREE.Vector4(LANTERN_SHAFT.gain, LANTERN_SHAFT.floor, LANTERN_SHAFT.brass, 0) },
+    uCageWay: w.uCageWay, // 2026-12-28: and the shadow of the lantern's own brass (render/lanternCast.ts fills them)
+    uCage: w.uCage,
     uBlastCount: w.uBlastCount,
     uBlasts: w.uBlasts, // round 116: the blasts' waves, which throw the mist out of their rings (render/blastWaves.ts, shaders/blast.ts)
     uRes: { value: new THREE.Vector2(1, 1) },
@@ -140,7 +143,7 @@ export function createPostPass(source: THREE.Texture, depth: THREE.Texture | nul
   const palette = buildRealmPalette(LOOKS.hub);
   const uniforms = createUniforms(source, depth, paletteTexture(palette));
   const material = new THREE.ShaderMaterial({
-    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
+    defines: { PALETTE_SIZE: palette.length, ...PALETTE_DEFINES, OWN_RIM: LANTERN_TRUE.rim.toFixed(3), OWN_FROM: LANTERN_TRUE.from.toFixed(2), OWN_STEPS: LANTERN_TRUE.steps.toFixed(1), OWN_GRAIN: LANTERN_TRUE.grain.toFixed(1), KEEP_MOST: HDR.keepMost.toFixed(2), FOG_STEPS: FOG.steps, FOG_TAIL_STEPS: FOG.tailSteps, SHAFT_STEPS: SHAFT.steps, LANTERN_SHAFT_STEPS: LANTERN_SHAFT.steps, LANTERN_SHAFT_LEAST: LANTERN_SHAFT.least.toFixed(4) },
     uniforms,
     vertexShader: POST_VERT,
     fragmentShader: POST_FRAG,

@@ -241,6 +241,16 @@ export function colliderReach(p: Prop): number {
   return Math.max(...bs.flatMap((b) => [Math.abs(b.x0 - p.x), Math.abs(b.x1 - p.x), Math.abs(b.z0 - p.z), Math.abs(b.z1 - p.z)]));
 }
 
+/** `colliderReach`, worked out once for each prop: for a search that asks it of the same ones over and over, none of them being turned or moved meanwhile. */
+export function reaches(): (p: Prop) => number {
+  const known = new Map<Prop, number>();
+  return (p) => {
+    let r = known.get(p);
+    if (r === undefined) known.set(p, (r = colliderReach(p)));
+    return r;
+  };
+}
+
 // The foot of a built wall can be wider than its shaft. The longitudinal
 // overlap at each join is already in p.w and must not extend into a gate.
 const WALL_FOOT: Readonly<Record<string, number>> = {

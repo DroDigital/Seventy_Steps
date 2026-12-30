@@ -12,8 +12,8 @@ import type { AudioEngine } from './engine';
 import { noiseSource } from './synth';
 
 export interface Drones {
-  /** Holds `bed` (a region id, 'arena', 'title', or null for silence), with a boss fight's bed beneath it or not. */
-  set(bed: string | null, boss: boolean): void;
+  /** Holds `bed` (a region id, 'arena', 'title', or null for silence), with a boss fight's bed beneath it or not. `leap` (2026-12-30): what changes does so out of hearing, under a journey, in so many seconds. */
+  set(bed: string | null, boss: boolean, leap?: number): void;
   /** Follows the sanity FX (none on the title screen). */
   update(fx: FxParams | null, seconds: number): void;
 }
@@ -21,7 +21,8 @@ export interface Drones {
 interface Bed {
   level: GainNode; // fades in and out
   oscs: OscillatorNode[];
-  stop(): void;
+  /** It goes, in `seconds` (else as it came). */
+  stop(seconds?: number): void;
 }
 
 function startBed(ctx: AudioContext, out: AudioNode, d: Drone, fade: number, swellHz: number): Bed {
@@ -62,12 +63,12 @@ function startBed(ctx: AudioContext, out: AudioNode, d: Drone, fade: number, swe
   return {
     level,
     oscs,
-    stop() {
+    stop(seconds = fade) {
       const t = ctx.currentTime;
       level.gain.cancelScheduledValues(t);
       level.gain.setValueAtTime(level.gain.value, t);
-      level.gain.linearRampToValueAtTime(0, t + fade);
-      for (const s of sources) s.stop(t + fade + 0.1);
+      level.gain.linearRampToValueAtTime(0, t + seconds);
+      for (const s of sources) s.stop(t + seconds + 0.1);
     },
   };
 }
@@ -75,6 +76,7 @@ function startBed(ctx: AudioContext, out: AudioNode, d: Drone, fade: number, swe
 export function createDrones(e: AudioEngine): Drones {
   let want: string | null = null;
   let wantBoss = false;
+  let leaps: number | undefined; // seconds in which what changes by now does so (`set`)
   let bedId: string | null = null;
   let bed: Bed | null = null;
   let boss: Bed | null = null;
@@ -83,21 +85,22 @@ export function createDrones(e: AudioEngine): Drones {
 
   function reconcile(ctx: AudioContext, out: AudioNode): void {
     if (want !== bedId) {
-      bed?.stop();
+      bed?.stop(leaps);
       const d = want === null ? undefined : droneOf(want);
-      bed = d ? startBed(ctx, out, d, AUDIO.fade, nextSwell()) : null;
+      bed = d ? startBed(ctx, out, d, leaps ?? AUDIO.fade, nextSwell()) : null;
       bedId = want;
     }
     if (wantBoss !== (boss !== null)) {
-      boss?.stop();
+      boss?.stop(leaps);
       boss = wantBoss ? startBed(ctx, out, DRONES.boss, AUDIO.bossFade, nextSwell()) : null;
     }
   }
 
   return {
-    set(id, b) {
+    set(id, b, leap) {
       want = id;
       wantBoss = b;
+      leaps = leap;
     },
     update(fx, seconds) {
       const { ctx, bed: out } = e;

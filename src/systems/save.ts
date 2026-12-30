@@ -35,6 +35,7 @@ import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { pocketHolds } from './gun';
 import { oilCarry } from './keepsakes';
+import { lanternFrom, lanternKept, type KeptLantern } from './lanternOil';
 import { canTrack } from './quests';
 import { settleRelics } from './relics';
 import { setSanity } from './sanity';
@@ -76,6 +77,7 @@ export interface SaveData {
   oil?: number; // flasks of lamp oil (round 12)
   salts?: Record<string, number>; // papers of the salts that colour it, and the one chosen (2026-12-23)
   salt?: string;
+  lantern?: KeptLantern; // what burns in the lantern, for how many steps more, and the flasks for it (2026-12-28; none in an older save: plain oil)
   ammo?: number; // the revolver's cylinder, the spare rounds and its levels (round 22)
   rounds?: number;
   silver?: number; // the spare silver rounds, and whether the cylinder holds silver (2026-12-27)
@@ -149,6 +151,7 @@ export function snapshot(g: Game): SaveData {
     oil: g.player.oil,
     salts: { ...g.player.salts },
     ...(g.player.salt && { salt: g.player.salt }),
+    lantern: lanternKept(g),
     ammo: g.player.ammo,
     rounds: g.player.rounds,
     ...(g.player.silver > 0 && { silver: g.player.silver }),
@@ -237,6 +240,7 @@ export function parseSave(json: string | null): SaveData | null {
     if (Array.isArray(m.markers)) m.markers = m.markers.filter((p) => has(p, 'x', 'z'));
     else leave('markers');
   }
+  if (m.lantern !== undefined && !isPlain(m.lantern)) leave('lantern'); // (what is in it is mended as it is put back: lanternOil.ts)
   if (m.mount !== undefined && !isMount(m.mount)) leave('mount');
   return m as unknown as SaveData;
 }
@@ -326,6 +330,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.oil = clampInt(s.oil ?? 0, 0, oilCarry(g)); // (what was told is loaded by now: a keepsake's room counts)
   for (const id of SALT_IDS) g.player.salts[id] = clampInt(s.salts?.[id] ?? 0, 0, SALT_CARRY);
   g.player.salt = isSalt(s.salt) && g.player.salts[s.salt] > 0 ? s.salt : null;
+  g.player.lantern = lanternFrom(s.lantern);
   g.player.gun = clampInt(s.gun ?? 0, 0, GUN.level.max);
   g.player.silvered = s.silvered === true;
   g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, pocketHolds(g));

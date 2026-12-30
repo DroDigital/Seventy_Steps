@@ -13,12 +13,16 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | A horror's blows | `render/audio/attackAudio.ts`, `data/plannedSounds.ts` `atk(...)`, `public/audio/sfx/atk_*`, `swipe*` | CC0 recordings by element for a bolt's landing, a burst and a throw; a foe's swing its own whoosh. Caster attacks add no procedural tones or fallback while recordings load. |
 | The standard creatures (2026-12-25) | `data/creatureSounds.ts` (who has what), `data/creatureSets.ts` (generated), `render/audio/creatureVoices.ts`, `public/audio/foes` | ElevenLabs sound effects of each creature's own (its call, its start, its hurts, its death, its effort, its blows, its body), beside the shared recordings that suit it (below) |
 | Rain and a bolt on the ground (round 59) | `render/audio/weatherBed.ts`, `public/audio/amb/rain_*`, `sfx/strike*` | a light rain and a downpour recorded, each read twice and panned apart; four close strikes |
+| What is drawn in code (2026-12-28) | `render/audio/drawnSounds.ts` | the loops that are reckoned rather than recorded: the rain's wash, drops and shower, a dungeon's still beds, the wheels on each ground, the car's engine, the flames. Another thread draws them behind the title's menu (`render/madeWorker.ts`), so that a world begun does not wait for them; one that has not come when it is first heard is drawn there and then, the same to the sample. The rain is at 48 kHz whatever the machine plays at |
 | Ambience | `data/samples.ts` `AMBIENCE`, `public/audio/amb`, `render/audio/ambience.ts` | looped beds with spot sounds, breathing |
 | The trees (round 126) | `render/audio/leafBed.ts`, `data/windTuning.ts` `LEAF_SOUND`, `public/audio/amb/{canopy,pines,boughs}`, `sfx/tree_creak*` | three CC0 recordings of wind in trees, mixed by the stand about the listener and the gust on it; a trunk's groan placed where it stands |
+| Between two places (2026-12-30) | `data/journeySounds.ts`, `render/audio/journeyAudio.ts`, `render/audio/deepBus.ts`, `public/audio/sfx/journey_*`, `amb/deep_water` | twenty-six ElevenLabs sound effects and a loop, by the way one goes; and the world's own sound, that goes under with it (below) |
 | Dungeons (round 124) | `data/dungeonAmbience.ts`, `data/roomSounds.ts`, `render/audio/bedTextures.ts`, `render/audio/roomAmbience.ts` | each roofed kit's own beds (recordings, and five loops made in code) and spots (recordings, and sixteen recipes), with a dungeon's own voices laid over its kit's |
+| Every dungeon, boss hall and open arena (2026-12-28) | `data/placeSound.ts`, `data/places/*.ts` (who has what), `data/placeSets.ts` (generated), `data/hallVoices.ts`, `render/audio/atm/places.ts` and the `place*`, `hall*`, `haunts`, `loopVoices` files beside it, `public/audio/places` | an air of its own, things that sound where they stand, what goes by, what a blow shakes loose, the place's answer as a fight closes and ends, and its own echo: ElevenLabs sound effects, over the kit's: [PLACE_SOUND.md](PLACE_SOUND.md) |
 | Doors | `data/doorSounds.ts`, `render/doorViews.ts`, `render/audio/throughDoor.ts` | a recipe made for each swing; the knock at a lit door, and the voice behind it (below) |
 | Menus | `data/foleySounds.ts` `UI`, `ui/menuSounds.ts` | seven small sounds (move, choose, back, tab, open, close, tick), quiet, wood and paper |
 | The investigator's hands | `data/foleySounds.ts` `HANDS`, `render/audio/foley.ts` | a guard lifted, a draught swallowed, the Reagent's needle and plunger, a flask lobbed and burst (with the violet salt in it, gone up at once), a paper of salts opened for the next one, an arm taken up, an arm reinforced, a knee bent and risen from, coins counted |
+| The lantern and its oils (2026-12-28) | `data/lanternSounds.ts`, `render/audio/lanternFoley.ts`, `render/audio/lanternVoice.ts`, `public/audio/sfx/{oil,lantern}_*`, `amb/lantern_*` | CC0 recordings of a flask opened and poured, of flames catching, shaking and going out, and of four oils burning; one more burning, and the powder that lays a thing bare, made in code (below) |
 | What the slain leave | `data/foeLootSounds.ts`, `render/foeLootViews.ts` | by what a thing is made of: its touches of the ground, softer each, and its going into the pocket; a star-stone and a shard ring four notes as they come to rest |
 | The mist wall | `data/foleySounds.ts` `mistPass`, `render/bossFog.ts` | made for the length of the walk through it |
 | The people | `data/actBeats.ts`, `render/audio/actFoley.ts` | each act's sounds on the beat of its pose (a page, a draw on the pipe, a knife's stroke, a nib…) |
@@ -231,6 +235,9 @@ recipes. Yuggoth and the realms of the Outer Dark were given far voices too (`da
 Piping Dark's flutes, the Black Wood's drum and chant, the Spheres' glassy notes, the Cloud Summit's piping and ice, the Mi-Go's drone
 and buzz, Zann's viol beyond the gate); the Pale Lattice keeps its silence.
 
+**Since 2026-12-28 a place's own sound lies over its kit's** ([PLACE_SOUND.md](PLACE_SOUND.md)): the kit's bed is kept beneath at 55 % (`PLACE.kit`), its spots come further apart
+(`PLACE.rarer`), and the room's echo is worked out from its size and stuff (`data/hallVoices.ts`) in place of the one long tail and the one short.
+
 ## Doors
 
 A door's sound is made for the swing it sounds with (`doorSound(look, seconds, closing, rand)`): the unlatching as the leaf
@@ -416,6 +423,37 @@ under the leaves and softened over them (the game's own low-pass does the rest),
 `tests/leafBed.test.ts` holds the woods heard and the desert not, the two kinds of wood, the gust, the dulling, the rain, the roof, the
 creaks' pace and that the recordings are there, measured, credited and not doubled.
 
+## The lantern and its oils (2026-12-28)
+
+Plain oil burns without a sound, as it always has (an always-on hiss was weighed for the lantern once and left out: `docs/ATMOSPHERE.md`). So what is heard at the
+investigator's left hip says that an oil burns, and which. Nothing of it rings or clatters: the author would hear no metal as he walks (round 83). The recordings are cut by
+`tools/lantern_sounds.py` from sixteen on Freesound; the numbers, the frames and the recipes are `data/lanternSounds.ts`.
+
+- **His hands** (`lanternFoley.ts`), on the frames of the two clips and of the oil that is drawn (`data/lanternLook.ts` `LANTERN_POUR`, `LANTERN_HOOD`): the flask opened as its own stopper is (a cork, a tin's cap,
+  a glass lid; a big bottle's lower), the oil out of the neck, the oil into the tank thirteen frames later, two last drops, and the shutter drawn. An oil chosen is a touch of glass under leather
+  (`HANDS.flask`), none chosen a flap folded.
+- **The flame takes it** (`LanternFed`): a soft whump for the oils, a rush for petrol, a low one for Dothur's. As the last of an oil goes there is a sigh.
+- **Its burning** is a loop at -39 to -48 dBFS, so it can be lived with for a minute: olibanum ticks and spits as resin does, petrol roars very small, the river's laps, Ibn Ghazi's powder goes up grain by
+  grain (drawn in code by the hearths' `flameTexture`), Dothur's is torches in a hall a long way down, and the golden oil is wholly still. Half of its level follows the flame that is drawn (`LANTERN_NOW` in
+  `render/lantern.ts`), so a gust is heard as it is seen; under the shutter it is dull. A loop is fetched as its flask is taken up, fades over 1.8 s when it is done, and is silent in a menu or a cutscene.
+- **It fails audibly**: in an oil's last eight seconds the flame flutters, every 1.7 s at first and twice a second at the end.
+- **What the light does to others**: a creature that cannot bear it cries out as if struck when it first falls on it; what Ibn Ghazi's light lays bare is a dry puff of powder where the thing stands;
+  the skin of a foe in petrol's light sizzles as it first takes, and then every second or two, however many of them burn.
+- What a failing mind does to the flame (its spit, its dying, its catching) is heard as before, beside these (`render/audio/mindEars.ts`).
+
+`tests/lanternSounds.test.ts` holds each sound to the frame its picture has it on, each oil to a burning of its own and quiet, the flutter to the last seconds, and silence in a menu.
+
+## Between two places (2026-12-30)
+
+What is heard of each journey, and why, is in [VEIL.md](VEIL.md), "What is heard". How the sound runs:
+
+- **All of the world goes through one place** (`deepBus.ts`): effects, beds and score come together as before, bend with the failing mind, are dulled near death, and only then go through the world's own low-pass and level, which close as a journey takes the world apart (`SUNK`: from 20 kHz to 260 Hz over the whole of it, to silence over
+  its second half). The music does not run through it; it dips (`musicUnder`). Speech does not either.
+- **What must be heard with no world there** is given `e.deep.node` as its bus: the journey's own sounds, UNMADE, the whispers under it. A menu's sounds ask `overWater(engine)`, which is that bus while the world is under and nothing otherwise. A new sound that belongs to the head and not to the land should do the same.
+- **The beds change behind the dark**: a land's beds take 0.8 s over it after a journey (`LEAP`) and as long as they always did at a border that is walked across.
+- **Over an edge** the rush of the air is the journey's own recording now. `STINGERS.plunge` had made one of noise, with a whistle in it, that was at its height just as the recording set in; it keeps the breath caught and the low weight.
+- **Levels**: -42 to -22 dBFS as they play, the water's loop under -32 (`tests/journeyAudio.test.ts`). `node tools/journey_hear.mjs <out>` writes down the whole mix of a journey in the running game: in it the water stands at -28 to -33 dBFS, where the lands on either side of it are at -22 to -28.
+
 ## Adding
 
 - A recipe: a `Sound` in `data/foleySounds.ts` (or `sounds.ts`), a class gain, and its place (an event in `cues.ts`, a frame in
@@ -423,6 +461,7 @@ creaks' pace and that the recordings are there, measured, credited and not doubl
 - A dungeon's sound (round 124): its kit's row in `data/dungeonAmbience.ts` `KIT_AMBIENCE` (a roofed kit without one falls back on its
   kind's), or a voice of its own tale in `DUNGEON_ACCENTS`; an indoor recipe in `data/roomSounds.ts` (`ROOM_MIX` levels it to -30 dBFS:
   `tests/roomSounds.test.ts`); a bed made in code in `render/audio/bedTextures.ts`, named `gen_<id>`, with a `BED_MANNER` row.
+- A place's own sound (a dungeon, a boss hall, an arena): the four steps at the end of [PLACE_SOUND.md](PLACE_SOUND.md).
 - A recording: see `src/data/plannedSounds.ts` for the planned ones; for any other, a set in `data/samples.ts`, a row in `public/audio/CREDITS.md`
   (CC0; made with Suno Sounds or ElevenLabs, with its date and plan or prompt; or made in code, naming the tool that makes it), and `python3 tools/audio_levels.py`.
 - A new arm: its row in `ARM_VOICE`; a new matter: one in `MATTER_VOICE` (`data/blowSounds.ts`). `tests/blowSounds.test.ts` holds that no two sound alike.

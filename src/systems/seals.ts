@@ -8,7 +8,7 @@
  */
 
 import { distXZ } from '../core/geom';
-import { t } from '../core/i18n';
+import { story, t } from '../core/i18n';
 import { FOUND } from '../data/discoveries';
 import { DISCOVERIES } from '../data/discoveriesAll';
 import { npcDef } from '../data/npcs';
@@ -31,7 +31,7 @@ export function registerSeals(g: Game): void {
     for (const [id, l] of g.ecs.c.layer) {
       if (l.met !== e.npc || l.shown) continue;
       applyLayer(g, id);
-      if (l.shown) g.events.emit('Notice', { text: t('n.wayOpened', { name: e.name.toUpperCase() }) });
+      if (l.shown) g.events.emit('Notice', { text: t('n.wayOpened', { name: story(e.name) }), mark: 'door' });
     }
   });
 }
@@ -47,7 +47,7 @@ export function sealedHere(g: Game): string | null {
   }
   for (const [id, p] of g.ecs.c.piece) {
     const keeper = p.def.met; // a door someone keeps (round 123): said by name, and that a word with them opens it
-    if (keeper !== undefined && !g.ecs.c.layer.get(id)?.shown && distXZ(p.def, me) <= SEALS.warn) return t('n.wayKept', { name: (npcDef(keeper)?.name ?? keeper).toUpperCase() });
+    if (keeper !== undefined && !g.ecs.c.layer.get(id)?.shown && distXZ(p.def, me) <= SEALS.warn) return t('n.wayKept', { name: story(npcDef(keeper)?.name ?? keeper) });
   }
   for (const [id, p] of g.ecs.c.piece) { // a passage the mind cannot see yet is felt from close by, and what it wants is said (2026-11-29): the deep ones want much, and would else never be known of
     const need = p.def.minInsight;
@@ -56,11 +56,11 @@ export function sealedHere(g: Game): string | null {
   }
   for (const [id, p] of g.ecs.c.piece) {
     const boss = p.def.minFound;
-    if (boss !== undefined && !g.ecs.c.layer.get(id)?.shown && distXZ(p.def, me) <= FOUND.gate) return DISCOVERIES[boss]?.shut.toUpperCase() ?? null; // a house's gate, shut until its horror is found (round 63; no gate has asked for one since round 69)
+    if (boss !== undefined && !g.ecs.c.layer.get(id)?.shown && distXZ(p.def, me) <= FOUND.gate) return DISCOVERIES[boss]?.shut ?? null; // a house's gate, shut until its horror is found (round 63; no gate has asked for one since round 69)
   }
   for (const s of worldLayout().spawns) {
     if (!s.arena || bossAwake(g, s.entity) || distXZ(s.arena, me) > s.arena.radius) continue;
-    return t('n.sleepsHere', { name: getEntity(priorOf(s.entity)!)?.name.toUpperCase() ?? t('n.another') });
+    return t('n.sleepsHere', { name: story(getEntity(priorOf(s.entity)!)?.name ?? '') || t('n.another') });
   }
   return null;
 }
@@ -83,5 +83,5 @@ export function sealSystem(g: Game): void {
   if (last) last.away = undefined;
   if (last && last.text === text && g.frame - last.at < SEALS.again * 60) return;
   warned.set(g, { text, at: g.frame });
-  g.events.emit('Notice', { text });
+  g.events.emit('Notice', { text, mark: 'door' });
 }

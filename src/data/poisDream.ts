@@ -19,7 +19,7 @@ export const POIS_DREAM: readonly PoiDef[] = [
   { id: 'dream_ngranek_face', region: 'dreamlands', at: { feature: 'outcrop', nth: 0 }, name: "Ngranek's Carved Face", kind: 'anomaly', story: 'The Dream-Quest of Unknown Kadath',
     line: 'A mountain-side with a face in it, and the face wears the look of one who has recognised you.', again: 'The face is nearer than the mountain.', fx: { form: 'ring', hue: 'bone' }, aura: -0.3, insight: 1, hoard: 1200 },
   { id: 'dream_ib_shore', region: 'dreamlands', at: { near: [6, 420], as: 'shore' }, name: 'The Shore of Ib', kind: 'rite', story: 'The Doom That Came to Sarnath',
-    line: 'A green idol at the water\'s edge, and under the sound of the surf: Bokrug, Bokrug, Bokrug.', foes: { ids: ['being_of_ib', 'gnorri'], n: 3 }, hoard: 4400, fx: { form: 'motes', hue: 'green' }, aura: -0.25 },
+    line: 'A green idol at the water\'s edge, and under the sound of the surf: Bokrug, Bokrug, Bokrug.', foes: { ids: ['being_of_ib', 'gnorri'], n: 3 }, hoard: 4400, fx: { form: 'motes', hue: 'green' }, aura: -0.25, vessel: 'dothur' },
   { id: 'dream_onyx_stair', region: 'dreamlands', at: { feature: 'ruin', nth: 3 }, name: "Celephaïs' Onyx Stair", kind: 'anomaly', story: 'Celephaïs',
     line: 'A gate of onyx on a stair of many steps. It sings softly with a dream-king\'s mercy.', again: 'For a moment you were not tired, and had never been.', fx: { form: 'sheet', hue: 'bone' }, aura: 0.55, insight: 1, hoard: 1200 },
   { id: 'dream_leng_edge', region: 'dreamlands', keep: 'silverChain', at: { feature: 'ruin', nth: 1 }, name: 'The Edge of Leng', kind: 'rite', story: 'The Dream-Quest of Unknown Kadath',

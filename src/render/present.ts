@@ -12,6 +12,8 @@ export interface Present {
   camera: THREE.Camera;
   /** The picture's size and the canvas's, each in its own pixels, and whether the picture is spread evenly over the canvas. */
   set(picture: THREE.Vector2, canvas: THREE.Vector2, even: boolean): void;
+  /** What it draws from now on: the picture, or what stands of it (render/passage.ts). */
+  shows(picture: THREE.Texture): void;
   /** Softens the picture (behind a menu): the radius, as a share of its height; 0 leaves it sharp. */
   soften(share: number): void;
 }
@@ -39,6 +41,7 @@ export function createPresent(picture: THREE.Texture): Present {
       uniforms.uOut.value.copy(out);
       uniforms.uEven.value = even ? 1 : 0;
     },
+    shows: (texture) => void (uniforms.tPicture.value = texture),
     soften(share) {
       uniforms.uSoft.value = share * uniforms.uSrc.value.y;
     },

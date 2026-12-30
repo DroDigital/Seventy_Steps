@@ -1,6 +1,6 @@
 /** Mount access, intent and lifecycle. No health, stamina or action state is restored on mounting. */
 import { yawOf } from '../core/geom';
-import { t } from '../core/i18n';
+import { story, t } from '../core/i18n';
 import type { InputFrame } from '../core/input';
 import { FREE_MOUNT, MOUNTS, MOUNT_QUEST, MOUNT_TRAVERSAL, type MountId } from '../data/mounts';
 import { PLAYER } from '../data/tuning';
@@ -80,7 +80,7 @@ export function mountBar(g: Game): string | null {
   const p = g.player;
   if (!g.overworld) return t('n.mountOpen');
   if (!mountUnlocked(g)) return t('n.mountQuest');
-  if (!mountAvailable(g, p.mount.selected)) return t('n.mountDlc', { name: MOUNTS[p.mount.selected].name.toUpperCase(), free: MOUNTS.grey.name.toUpperCase() });
+  if (!mountAvailable(g, p.mount.selected)) return t('n.mountDlc', { name: story(MOUNTS[p.mount.selected].name), free: story(MOUNTS.grey.name) });
   if ((g.ecs.c.health.get(p.id)?.hp ?? 0) <= 0 || g.ecs.c.actor.get(p.id)?.move !== null || p.fogPass || p.gatePass || g.reality.stolen > 0) return t('n.mountStand');
   if (g.frame < p.mount.cooldownUntil) return t('n.mountHurt');
   const tr = g.ecs.c.transform.get(p.id)!;
@@ -96,7 +96,7 @@ export function toggleMount(g: Game): boolean {
   }
   const reason = mountBar(g);
   if (reason) {
-    g.events.emit('Notice', { text: reason });
+    g.events.emit('Notice', { text: reason, mark: 'wheel' });
     return false;
   }
   const p = g.player;
@@ -152,6 +152,6 @@ export function registerMounts(g: Game): void {
   g.events.on('Travelled', () => { if (!portalVeil(g)) dismissMount(g); }); // a gate keeps a ride that was taken through it (mountPortal.ts)
   for (const event of ['Rested', 'Respawned', 'BossEngaged', 'FogPassing', 'BodyStolen'] as const) g.events.on(event, () => dismissMount(g));
   g.events.on('QuestChanged', ({ id, done }) => {
-    if (id === MOUNT_QUEST && done) g.events.emit('Notice', { text: t('n.mountYours') });
+    if (id === MOUNT_QUEST && done) g.events.emit('Notice', { text: t('n.mountYours'), mark: 'wheel' });
   });
 }

@@ -29,6 +29,7 @@ import type { Sound } from '../../data/sounds';
 import type { Game, GameEvents } from '../../systems/components';
 import { HORSE_TOSS, pawLanded } from '../../systems/horseIdle';
 import { LEG, gaitAt, gaitScale, hoofWeight, touchdowns, type GaitKind } from '../../systems/mountGait';
+import { pacing } from '../../systems/mountPortal';
 import { groundAt as kindUnder, type GroundKind } from '../../world/groundKind';
 import { CAR, WAGON, stoneMet } from '../rigSprings';
 import { ROLLING } from '../rolling';
@@ -232,8 +233,9 @@ export function createMountAudio(g: Game, play: Recipe, sampler?: Pick<Sampler, 
         }
         pawClock = clock;
 
-        strikes(id, touchdowns(was, phase, speed), speed, false, { share, wet });
-        if (id === 'chariot') strikes(id, touchdowns(was + PAIR, phase + PAIR, speed), speed, true, { share, wet });
+        const steps = Math.max(0, pacing(g)); // (through a gate they are a walk's, as they are seen, while the ride's own rush goes on over them)
+        strikes(id, touchdowns(was, phase, steps), steps, false, { share, wet });
+        if (id === 'chariot') strikes(id, touchdowns(was + PAIR, phase + PAIR, steps), steps, true, { share, wet });
         traceIn -= dt;
         if (traceIn <= 0 && speed > 2.5) { // leather and wood shifting, now and then
           traceIn = between(RIDE.trace);

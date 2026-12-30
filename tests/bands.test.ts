@@ -31,7 +31,7 @@ describe('the three players of the rebalance', () => {
     const def = getEntity('dr_munoz')!;
     const was = { ...def.stats };
     const s = encounters()[0];
-    const run = personaFight({ id: 'dr_munoz', kit: { levels: s.levels, reinforced: 0, doses: 0 }, persona: PERSONAS.masher, seed: 1, tried: { health: 0.01, damage: 1 } });
+    const run = personaFight({ id: 'dr_munoz', kit: { levels: s.levels, reinforced: 0, doses: 0, draughts: 0 }, persona: PERSONAS.masher, seed: 1, tried: { health: 0.01, damage: 1 } });
     expect(run.won).toBe(true);
     expect(def.stats).toEqual(was);
   });

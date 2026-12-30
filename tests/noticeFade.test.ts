@@ -70,6 +70,21 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
     expect(screen.text).toBe('RIPOSTE'); // once
   });
 
+  it('an answer to a press waits for nothing and takes the place of the last one, however fast they are pressed; what it found up comes again after it (2026-12-30)', () => {
+    const { screen, board } = rig();
+    board.say(GATE, 0);
+    board.say('PETROL', 300, false, undefined, 'lantern');
+    expect(screen.text).toBe('PETROL');
+    expect(board.opacity(300)).toBe(0); // (it comes in as any does...)
+    board.say('RIVER OIL', 380, false, undefined, 'lantern');
+    expect([screen.text, board.opacity(380)]).toEqual(['RIVER OIL', 1]); // (...and gives way to the next with no fade between)
+    board.say('THE HOOD', 460, false, undefined, 'lantern');
+    board.step(460 + noticeHold('THE HOOD'));
+    expect(screen.text).toBe(GATE);
+    board.step(460 + noticeHold('THE HOOD') + noticeHold(GATE) + NOTICE.fadeOut * 2);
+    expect(screen.text).toBe(GATE); // (and none of the answers that were passed over)
+  });
+
   it('keeps at most NOTICE.queued waiting', () => {
     const { screen, board } = rig();
     board.say('A', 0);

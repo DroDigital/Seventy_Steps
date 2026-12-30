@@ -108,7 +108,7 @@ describe('the Alert in his last phase', () => {
     place(g, g.player.id, boat.berth.x + 4, boat.berth.z, 0);
     steps(g, 10);
     expect(fightAction(g)).toBeNull(); // still coming in
-    expect(SIGNATURES.cthulhu.status?.(g, boss, fight)).toBe('THE ALERT STEAMS IN OUT OF THE FOG');
+    expect(SIGNATURES.cthulhu.status?.(g, boss, fight)).toBe('The Alert steams in out of the fog');
     steps(g, ALERT.arrive);
     expect(distXZ(at(), boat.berth)).toBeLessThan(0.5);
     expect(distXZ(at(), g.ecs.c.transform.get(boss)!.pos)).toBeGreaterThan(20); // the far side from him
@@ -126,7 +126,7 @@ describe('the Alert in his last phase', () => {
     expect(me.pos.y - st.pos.y).toBeGreaterThan(ALERT.wheel[0] - 0.7);
     expect(Math.abs(me.pos.y - me.prev.y)).toBeLessThan(0.1); // carried, not thrown to the floor and back
     expect(fightPrompt(g)).toContain('{light}');
-    expect(SIGNATURES.cthulhu.status?.(g, boss, fight)).toBe(`THE ALERT · FULL AHEAD · HULL ${ALERT.hull} OF ${ALERT.hull}`);
+    expect(SIGNATURES.cthulhu.status?.(g, boss, fight)).toBe(`The Alert · Full ahead · Hull ${ALERT.hull} of ${ALERT.hull}`);
     const hp = g.ecs.c.health.get(g.player.id)!.hp;
     strike(g, boss, g.player.id, { damage: 50, poise: 50, guard: 50, hitstop: 0, parryable: false, interrupts: false });
     expect(g.ecs.c.health.get(g.player.id)!.hp).toBe(hp);
@@ -227,7 +227,7 @@ describe('the Alert in his last phase', () => {
     expect(fight.sig.sailing).toBe(0);
     expect(g.ecs.c.actor.get(g.player.id)!.move).toBeNull();
     expect(distXZ(g.ecs.c.transform.get(g.player.id)!.pos, fight.arena)).toBeLessThan(fight.arena.radius);
-    expect(SIGNATURES.cthulhu.status?.(g, boss, fight)).toContain('SHE WILL COME AGAIN');
+    expect(SIGNATURES.cthulhu.status?.(g, boss, fight)).toContain('She will come again');
     expect(fightPrompt(g)).toBeNull();
     g.ecs.c.health.get(g.player.id)!.immortal = true;
     for (let i = 0; i < 4000 && boat.way !== 'moored'; i++) steps(g, 1);

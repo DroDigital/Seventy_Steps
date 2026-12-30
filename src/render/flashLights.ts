@@ -10,7 +10,7 @@
 
 import type * as THREE from 'three';
 import type { V3 } from '../core/geom';
-import { FLASH_LIGHTS } from '../data/fxTuning';
+import { FLASH_LIGHTS, LAMP_SHADOWS } from '../data/fxTuning';
 import { FEEL } from './feel';
 import type { Caster } from './lampShadows';
 import type { Rgb } from './palette';
@@ -49,13 +49,20 @@ export function level(age: number, seconds: number, attack = FLASH_LIGHTS.attack
   return k * k;
 }
 
-/** A lamp that is carried (a mount's: mountViews.ts), laid again each frame it burns, and out when it is not. No flash: the Flashes setting leaves it be. */
-interface Held { x: number; y: number; z: number; rgb: Rgb; strength: number; range: number; fresh: boolean }
+/**
+ * A lamp that is carried (a mount's: mountViews.ts), laid again each frame it burns, and out when it is not. No flash: the Flashes setting leaves it be.
+ * One that lies where it is (what a foe has left: foeLootViews.ts) gives the half of its flame's breadth, `broad`, and throws shadows with the
+ * lamps, in its place among them by how near it is (the windows across the street would take every map before it), so its light stops at a wall.
+ * `steps`: in how many dithered steps its light falls off on the ground (0: smoothly).
+ */
+interface Held { x: number; y: number; z: number; rgb: Rgb; strength: number; range: number; broad?: number; steps: number; fresh: boolean }
 const carried = new Map<string, Held>();
-export function carriedLight(key: string, at: V3, rgb: Rgb, strength: number, range: number): void {
+/** How the key of a stage's great light begins among the casters (worldLights.ts `layKey`). */
+export const KEY_LIGHT = 'key ';
+export function carriedLight(key: string, at: V3, rgb: Rgb, strength: number, range: number, broad?: number, steps = 0): void {
   const h = carried.get(key);
-  if (h) Object.assign(h, { x: at.x, y: at.y, z: at.z, rgb, strength, range, fresh: true });
-  else carried.set(key, { x: at.x, y: at.y, z: at.z, rgb, strength, range, fresh: true });
+  if (h) Object.assign(h, { x: at.x, y: at.y, z: at.z, rgb, strength, range, broad, steps, fresh: true });
+  else carried.set(key, { x: at.x, y: at.y, z: at.z, rgb, strength, range, broad, steps, fresh: true });
 }
 
 const picked: { f: Flash; v: number }[] = [];
@@ -63,19 +70,29 @@ const picked: { f: Flash; v: number }[] = [];
 /**
  * Lays the flashes alive at `time` over the farthest slots of the lamps (`lamps`, `colors`, the shader's), choosing the strongest
  * about `at` (the investigator), and takes from `casters` any lamp whose slot it has taken (its shadow map is the lamp's, not the flash's).
+ * `steps`, the shader's too: in how many dithered steps each falls off (`carriedLight`).
  * The Flashes setting (round 47, `FEEL.flashes`) governs them as it does the sky's own flash: all of them dimmed by it, none at nought.
  */
-export function layFlashes(lamps: readonly THREE.Vector4[], colors: readonly THREE.Vector3[], casters: Caster[], time: number, at: V3): number {
+export function layFlashes(lamps: readonly THREE.Vector4[], colors: readonly THREE.Vector3[], casters: Caster[], time: number, at: V3, steps?: number[]): number {
   let used = 0; // the slots taken, from the last
-  const take = (l: { x: number; y: number; z: number; range: number; rgb: Rgb }, s: number): void => {
+  const take = (l: { x: number; y: number; z: number; range: number; rgb: Rgb; steps?: number }, s: number): number => {
     const slot = lamps.length - 1 - used++;
     lamps[slot].set(l.x, l.y, l.z, l.range);
     colors[slot].set(l.rgb[0] * s, l.rgb[1] * s, l.rgb[2] * s);
+    if (steps) steps[slot] = l.steps ?? 0;
     for (let c = casters.length - 1; c >= 0; c--) if (casters[c].slot === slot) casters.splice(c, 1);
+    return slot;
   };
   for (const [key, h] of carried) {
     if (!h.fresh) carried.delete(key);
-    else if (used < lamps.length - FLASH_LIGHTS.slots) take(h, h.strength);
+    else if (used < lamps.length - FLASH_LIGHTS.slots) {
+      const slot = take(h, h.strength);
+      h.fresh = false;
+      if (h.broad === undefined) continue; // (its slot may have been a caster's, which `take` has struck from the line)
+      const d = Math.hypot(h.x - at.x, h.y - at.y, h.z - at.z);
+      const next = casters.findIndex((c) => !c.key.startsWith(KEY_LIGHT) && Math.hypot(c.x - at.x, c.y - at.y, c.z - at.z) > d); // (a stage's great lights keep their places before all)
+      casters.splice(next < 0 ? casters.length : next, 0, { slot, x: h.x, y: h.y, z: h.z, key, far: h.range + LAMP_SHADOWS.reach, broad: h.broad });
+    }
     h.fresh = false;
   }
   picked.length = 0;

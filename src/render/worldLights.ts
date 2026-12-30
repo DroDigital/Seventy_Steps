@@ -23,7 +23,7 @@ import { HUE_LIGHT, type FlameHue } from './flameRamp';
 import { movedPoint, type Move } from './motion';
 import { createFlames } from './flames';
 import { createHalos } from './halos';
-import { layFlashes } from './flashLights';
+import { KEY_LIGHT, layFlashes } from './flashLights';
 import { kindled } from './looseFires';
 import type { Collider } from '../world/colliders';
 import { createLightSight } from './lightSight';
@@ -98,7 +98,7 @@ export interface WorldLights {
   /** Calls `fn` with each fire and torch within `reach` metres of `at` (and its distance): what a fire gives off (round 79: fireLife.ts). */
   fires(at: V3, reach: number, fn: (s: LightSpot, d: number) => void): void;
   /** Lights the world about `at` (the investigator's chest); the eye controls halos only, so orbiting the camera never puts out a room's light. Defaults to the eye for scenes without an investigator. `room`: under an ordinary room's roof (not a horror's hall), where what casts a shadow burns a little higher (LAMP_SHADOWS.rooms). */
-  update(eye: THREE.Vector3, time: number, lantern: THREE.Vector3 | null, at?: V3, lanternCover?: number, room?: boolean): void;
+  update(eye: THREE.Vector3, time: number, lantern: THREE.Vector3 | null, at?: V3, lanternCover?: number, room?: boolean, halo?: { color: readonly [number, number, number]; gain: number }): void;
   /** The lamps among the shader's nearest that may cast a shadow (torches, fires, street lamps and oriented windows), nearest first. */
   readonly casters: readonly Caster[];
 }
@@ -166,7 +166,7 @@ function layKey(s: LightSpot, key: KeySpot, share: number, i: number, time: numb
   uLamps.value[i].set(s.x, s.y, s.z, share > 0 ? key.reach : 0);
   uLampPlane.value[i].set(0, key.spared, 0, 0);
   uLampColors.value[i].set(...key.colour).multiplyScalar(share * (key.waver > 0 ? waver(s, key.waver, time) : 1));
-  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `key ${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
+  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `${KEY_LIGHT}${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
 }
 
 /** `world`: what stands between the eye and a light (none: every light shows); `keys`: the great lights of the place a boss is fought in, about a point (none: keyLights.ts). */
@@ -219,7 +219,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       }
       return Math.min(1, sum);
     },
-    update(eye, time, lantern, at = eye, lanternCover = 0, room = false) {
+    update(eye, time, lantern, at = eye, lanternCover = 0, room = false, halo) {
       roofed += ((room ? 1 : 0) - roofed) * (last < 0 ? 1 : Math.min(1, Math.max(0, time - last) * DUNGEON_LIGHT.ease));
       last = time;
       const lift = (LIGHT_VIEW.lift = THREE.MathUtils.lerp(1, LAMP_SHADOWS.rooms, roofed));
@@ -292,7 +292,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const hot = k.flicker > 0 ? warmth(now) : STEADY;
         colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1) * (n.s.gain ?? 1) * (casts ? lift : 1));
       }
-      const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
+      const flashes = layFlashes(lamps, colors, casters, time, at, worldUniforms.uLampSteps.value.fill(0)); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
       // Include flashes (even when there are empty slots before them). Beyond this box
       // every lamp's diffuse and specular falloffs are zero. Sea glints and fog extend farther.
@@ -307,7 +307,10 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
       }
       LIGHT_VIEW.flashes = flashes; // (and none of the mist's aim of the light it displaced: lampAim.ts)
       batch.begin();
-      if (lantern && lanternCover < 1) batch.put(lantern.x, lantern.y, lantern.z, LIGHTS.lantern.halo, LIGHTS.lantern.color, LIGHTS.lantern.haloGain * (1 - lanternCover) * waver({ x: 0, y: 0, z: 0, kind: 'torch' }, 0.05, time)); // (a seat back between the eye and it takes its halo: round 57)
+      if (lantern && lanternCover < 1) { // (a seat back between the eye and it takes its halo: round 57)
+        const shines = halo?.gain ?? waver({ x: 0, y: 0, z: 0, kind: 'torch' }, 0.05, time); // (2026-12-28: `halo`: of its own oil's light, dancing with its own flame)
+        batch.put(lantern.x, lantern.y, lantern.z, LIGHTS.lantern.halo, halo?.color ?? LIGHTS.lantern.color, LIGHTS.lantern.haloGain * (1 - lanternCover) * shines);
+      }
       for (const { s, v } of visible) {
         if (v <= 0.02) continue;
         const k: LightDef = LIGHTS.kinds[s.kind];

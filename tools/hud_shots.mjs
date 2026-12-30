@@ -3,7 +3,7 @@
  * prompt, a notice, what is followed and what is nearer their strength, a foe locked on to, a horror's fight. The world behind it is drawn once for each scene and then left standing
  * (tools/shot_page.mjs, `blind`), while the HUD goes on being written at sixty frames a second, so a state costs a second or two.
  *
- *   node tools/hud_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--size 1280x720] [--clip left|right|bottom] [--lang de] [--quick] [state ...]
+ *   node tools/hud_shots.mjs <out dir> [--url http://localhost:5173] [--size 1280x720] [--clip left|right|bottom] [--lang de] [--quick] [state ...]
  *
  * No states: every one. Needs Playwright with a Chromium, and `npm run dev` running.
  */
@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const out = args[0];
 if (!out || out.startsWith('--')) throw new Error('usage: hud_shots.mjs <out dir> [--url u] [--size WxH] [--clip c] [state ...]');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const base = flag('--url', 'http://127.0.0.1:5173');
+const base = flag('--url', 'http://localhost:5173'); // (as `npm run dev` listens: on a Mac not at 127.0.0.1)
 const [width, height] = flag('--size', '1280x720').split('x').map(Number);
 const clip = flag('--clip', '');
 const taken = new Set(['--url', '--size', '--clip', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));
@@ -41,15 +41,18 @@ const STATES = {
   loot: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 3, rounds: 15, echoes: 1240, insight: 6 }, events: [['LootRefused', { item: 'oil' }], ['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'rounds', n: 3, worth: 0 }], ['Looted', { item: 'gold', n: 1, worth: 60 }], ['Echoes', { change: 'earned', amount: 60, total: 1240, on: 'foe' }], ['Looted', { item: 'leaf', n: 1, worth: 0 }]], wait: 500 },
   lootSalts: { scene: 'sign', hold: { hp: 1, st: 1, san: 100, oil: 3, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper', echoes: 1240, insight: 6 }, events: [['Looted', { item: 'copper', n: 1, worth: 0 }], ['Looted', { item: 'verdigris', n: 1, worth: 0 }], ['Looted', { item: 'ruby', n: 1, worth: 180 }], ['Looted', { item: 'laudanum', n: 1, worth: 0 }], ['Looted', { item: 'star_stone', n: 1, worth: 0 }], ['Notice', { text: 'A STAR-STONE' }]], wait: 500 },
   coopLoot: { scene: 'sign', joined: true, hold: { hp: 1, st: 1, san: 100, oil: 5, reagent: 4, echoes: 1240, insight: 6 }, events: [['Looted', { item: 'reagent', n: 1, worth: 0 }], ['Looted', { item: 'reagent', n: 1, worth: 0, into: 'companion' }], ['Looted', { item: 'rounds', n: 3, worth: 0, into: 'companion' }], ['Looted', { item: 'gold', n: 1, worth: 120 }], ['LootRefused', { item: 'oil' }]], wait: 500 },
+  lanternBurns: { scene: 'sign', hold: { hp: 0.6, st: 1, san: 100, oil: 3, lantern: { oil: 'olibanum', share: 0.62, flasks: { olibanum: 1, petrol: 1 }, next: 'petrol' }, burnt: ['olibanum'] } },
   // what they follow ends in a horror past them, and what is nearer their strength stands under it: someone behind a lit door, or a favour begun; and the longest notice of a deep land's border
   nearer: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, wait: 600 },
   favour: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4, cold_room: 1 }, wait: 600 },
   border: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, ahead: { land: 'dunwich', nearer: 'hub', wind: 'sw' }, wait: 700 },
+  // a star-stone and a shard a foe has left, as the minimap shows them, and a common thing, which it does not
+  lootMap: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, left: [['star_stone', 14, 9], ['shard', -19, 6], ['gold', 5, -12]], wait: 1500 },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
 /** What is carried where a state does not say (or a state would show the last one's). */
-const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
+const USUAL = { reagent: 4, reagentMax: 4, ammo: 6, rounds: 12, laudanum: 3, oil: 0, salts: { copper: 0, verdigris: 0, potash: 0 }, salt: null, lantern: {}, echoes: 0, insight: 0, gaze: 0, petrify: 0 };
 const names = asked.length ? asked : Object.keys(STATES);
 
 const { browser, page } = await openGame(base, pageOptions(args));
@@ -68,6 +71,9 @@ await page.evaluate(() => {
     g.mind.sanity = h.san;
     for (const k of ['reagent', 'reagentMax', 'ammo', 'laudanum', 'oil', 'salts', 'salt', 'rounds', 'echoes']) if (h[k] !== undefined) g.player[k] = h[k];
     for (const id of h.known ?? []) g.overworld.told.add(`salt:${id}`);
+    for (const id of h.burnt ?? []) g.overworld.told.add(`lantern:${id}`);
+    const l = h.lantern;
+    if (l && g.player.lantern) Object.assign(g.player.lantern, { oil: l.oil ?? null, left: Math.round((l.share ?? 1) * 75 * 60), hooded: !!l.hooded, next: l.next ?? null, flasks: { olibanum: 0, petrol: 0, sanctuary: 0, river: 0, ghazi: 0, dothur: 0, ...l.flasks } });
     if (h.insight !== undefined) g.mind.insight = h.insight;
     for (const k of ['gaze', 'petrify']) if (h[k] !== undefined) g.reality[k] = h[k];
   }, 16);
@@ -122,6 +128,11 @@ for (const name of names) {
     window.__hold = { ...usual, ...st.hold };
     (await import('/src/core/device.ts')).useDevice(st.pad ? 'pad' : 'keys');
     for (const [id, stage] of Object.entries(st.quests ?? {})) window.game.overworld.quests.set(id, stage);
+    if (st.left) {
+      const { leaveLoot } = await import('/src/systems/foeLoot.ts');
+      const { pos } = window.game.ecs.c.transform.get(window.game.player.id);
+      for (const [id, dx, dz] of st.left) leaveLoot(window.game, { id, n: 1, worth: 1 }, { x: pos.x + dx, y: pos.y, z: pos.z + dz });
+    }
     if (st.say) window.game.events.emit('Notice', { text: st.say });
     if (st.ahead) { // the longest two notices a border gives, in the language in use (systems/guidance.ts)
       const { story, t } = await import('/src/core/i18n.ts');

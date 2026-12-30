@@ -5,6 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import { CRITTER_IDS } from '../../../src/data/fauna.ts';
+import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 
 type Kind = keyof typeof KEEP;
 
@@ -16,6 +17,15 @@ export const kept = (kind: Kind): ((id: string) => boolean) => {
 
 /** Whether the demo has the recordings of `who` (public/audio/foes/<who>): a creature it keeps, or one of the small lives (src/data/fauna.ts). */
 export const hasVoice = (who: string): boolean => kept('entities')(who) || (CRITTER_IDS as readonly string[]).includes(who);
+
+/**
+ * Whether the demo has the recordings of the place `who` (public/audio/places/<who>): a dungeon it keeps, the hall or the arena of a horror it
+ * keeps, or what several places share. A sound's id (`library/air`) is asked of by its place.
+ */
+export const hasPlaceSound = (who: string): boolean => {
+  const place = who.split('/')[0]!;
+  return place === 'shared' || kept('dungeons')(place) || kept('bosses')(place);
+};
 
 /** Every realm of the full game, by id (data/regions.ts; `tests/demoContent.test.ts` holds this list to the file). */
 export const ALL_REALMS: readonly string[] = [
@@ -57,6 +67,15 @@ export const weaponPartsOrOther = (): ((id: string) => boolean) => {
 export const weaponGripsOrOther = (): ((id: string) => boolean) => {
   const keptWeapons = new Set<string>(KEEP.weapons);
   return (id) => !/^(grip|palm):/.test(id) || keptWeapons.has(id.split(':')[1]!);
+};
+
+/**
+ * For a table that tells of the lantern's oils, and of other things too: every key that names an oil the demo does not keep is cut, wherever in it the
+ * oil stands (a ware `<id>`, a line `lantern.<id>.note`, a sound `amb/lantern_<id>`), and any other key stays.
+ */
+export const oilsOrOther = (): ((key: string) => boolean) => {
+  const cut = new Set<string>(LANTERN_OIL_IDS.filter((id) => !(KEEP.lanternOils as readonly string[]).includes(id)));
+  return (key) => !key.split(/[./_]/).some((part) => cut.has(part));
 };
 
 /** Every realm of the full game that the demo does not keep is cut from a list of realms; a list's other words stay. */

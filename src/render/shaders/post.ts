@@ -195,6 +195,21 @@ vec3 posterize(vec3 c, vec2 cell) {
   return pow(floor(s * n + 0.5) / n, vec3(2.0));
 }
 
+// How far what lies at \`p\` (view space) stands in the lantern's light: 1 about the flame, less toward the rim of its pool, 0 past it, in the sky, and as the flame goes out.
+float inLantern(vec3 p, float depth) {
+  if (depth > 0.99999) return 0.0;
+  float away = distance((uCamWorld * vec4(p, 1.0)).xyz, uLanternPos) / uLanternRange;
+  return (1.0 - smoothstep(OWN_RIM, 1.0, away)) * min(1.0, OWN_FROM * dot(uLanternColor, LUMA));
+}
+
+// What stands in the lantern's light keeps its own colour, as people do (2026-12-28), and is held to steps of brightness alone. In the realm's few colours a warm light over
+// cold ground wore rings of rose, tan and green: it passes through hundreds of colours, others on every ground and by every oil, and a palette has a handful for them.
+vec3 trueStep(vec3 c, vec2 cell) {
+  float l = max(dot(c, LUMA), 1e-5);
+  float s = floor(sqrt(l) * OWN_STEPS + 0.5 + bayer4(cell) * min(1.0, uDither * OWN_GRAIN)) / OWN_STEPS;
+  return min(c * (s * s / l), 1.0);
+}
+
 void main() {
   vec2 cell = floor(gl_FragCoord.xy);
   vec2 uv = (cell + 0.5) / uRes;
@@ -289,7 +304,11 @@ void main() {
   vec3 seen = faint(hurt(lit * fog.a + fog.rgb + bloomThrough(uv, 1.0 - fog.a, length(p)) + gazed, uv), uv);
   bool stone = crusted(seen, uv); // the plates of stone over the edges of sight, whoever stands behind them: they are the lens's own, and keep their grey as a body keeps its colours
   vec3 col = pow(plunge(seen, uv) * vignette((cell + 0.5) / uRes), vec3(uGamma));
-  if (uQuantize > 0.5) col = person || stone ? posterize(col, cell) : quantize(col, cell, flame);
+  if (uQuantize > 0.5) {
+    if (person || stone) col = posterize(col, cell);
+    else if (!flame && bayer4(cell.yx + vec2(1.0, 2.0)) + 0.5 < inLantern(p, depth)) col = trueStep(col, cell);
+    else col = quantize(col, cell, flame);
+  }
   gl_FragColor = vec4(col, 1.0);
 }
 `;

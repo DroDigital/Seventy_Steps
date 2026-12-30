@@ -138,8 +138,11 @@ export const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as DifficultyId[];
 export const DEFAULT_DIFFICULTY: DifficultyId = 'deep';
 export const isDifficulty = (v: unknown): v is DifficultyId => typeof v === 'string' && Object.hasOwn(DIFFICULTIES, v);
 
-/** The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. */
-export const UI = { baseHeight: 720, least: 1, most: 2.5 };
+/**
+ * The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. The HUD alone goes lower: its corners need `hudAcross` pixels between them, so on a picture
+ * narrower than that (a phone held upright, a small window with the interface set large) it is drawn smaller; under `hudNarrow` its parts are set closer (ui/hudCss.ts).
+ */
+export const UI = { baseHeight: 720, least: 1, most: 2.5, hudAcross: 640, hudNarrow: 940 };
 /** A first launch on a Steam Deck (round 47): its 1280 × 800 seven inches show the picture at 720 lines, the UI at ×1; larger text and captions. */
 export const DECK = { uiScale: 1.15, captions: 1.2 };
 
@@ -300,7 +303,7 @@ export const LIGHTS = {
     fire: { height: 1.05, base: -0.45, count: 4, spread: 0.21, bed: 0.36, heap: 0.2 },
   } as Record<'torch' | 'lamp' | 'fire', { height: number; base: number; count: number; spread: number; bed: number; heap: number }> & Partial<Record<LightKind, { height: number; base: number; count: number; spread: number; bed: number; heap: number }>>,
   sight: { perFrame: 10, pull: 0.1, lift: 0.4, rise: 12, fall: 16, forget: 1 }, // what the eye sees of them (render/lightSight.ts, round 37): lights looked at a frame, the metres before a light and above it that the ray is sent to, the share's ease in and out (a second), and the seconds out of reach before one starts afresh
-  lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
+  lantern: { color: [1, 0.74, 0.4] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts); its colour is `LANTERN.color`'s (tuning.ts), where no flame of its own says what it burns with
   kinds: {
     lamp: { color: [1, 0.8, 0.52], strength: 2.6, range: 11, halo: 1.4, haloGain: 0.8, flicker: 0.03 }, // a pool about six metres across under a lamp three and a half up, and the walls about it
     window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it
@@ -391,6 +394,7 @@ export const FOE_BARS = {
   max: 8, // at once, nearest first
   range: 22, // metres
   height: 0.35, // metres above the head
+  strays: 46, // px a plate may be set lower than its place, out of the vitals' corner or the compass's; one that would go farther is left out, unless its foe is locked on
 };
 
 /** The map (playtest round 1): what the investigator has seen stays drawn; the rest lies under fog. */
@@ -449,7 +453,9 @@ export const FALL = {
   drag: 10, // ...per second it is lost over the void: a run takes the body 0.45 m past the lip (4.5 / 10), not across the pit
   follow: 0.65, // the camera follows the falling body this share of the way down...
   lookPitch: 1.42, // ...and swings up over the hole to look down after them (radians: the ledge would hide a body that fell from a camera behind it)
-  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first
+  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first...
+  shade: 0.5, // ...and how dark that is at the foot of it, or in the sea (2026-12-30: it was black, and stayed so for four seconds; the world comes apart over the last of it now: ui/journeys.ts)
+  goes: 10, // frames into the fall at which the world begins to come apart, to be gone at its foot
   spin: 3.4, // rad/s: the tumble, head first
 };
 
@@ -477,7 +483,10 @@ export const WATER = {
   root: 4, // metres: the tentacle rises this far from the body, ahead of it and to one side (out of deeper water), and stays this far ahead as it draws it out
   follow: 0.92, // the camera follows the body this far down: it sees the surface close over it
   lookPitch: 0.95, // radians: and looks down at it, not straight down (the water is not a hole)
-  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes to black
+  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes dark (as far as FALL.shade)
+  goes: 26, // frames held at which the world begins to come apart, to be gone as they are past saving
+  lamp: [1.5, 0.35] as readonly [from: number, to: number], // metres the flame is over the face of the sea between which that dims it, as it comes down to it...
+  soaked: 0.22, // ...to this share of its light; and it is less by the metre as it is drawn down (2026-12-30: it burnt whole at the very face of the sea, which was one flat pale green for metres about)
 };
 
 /** The first steps' card (round 102, ui/firstSteps.ts): metres, radians and 60 Hz frames. */

@@ -11,7 +11,7 @@
 
 import type { WeatherKind } from '../../systems/weather';
 import type { AudioEngine } from './engine';
-import { dropTexture, washTexture, type Texture } from './rainTexture';
+import { RAIN_RATE, soundOf, type DrawnSound } from './drawnSounds';
 import type { Sampler } from './sampler';
 
 export interface WeatherBed {
@@ -108,10 +108,10 @@ export function createWeatherBed(e: AudioEngine, sampler?: Sampler): WeatherBed 
     };
 
     // Rain: a soft wash, and the drops on it, from loops that close on themselves (round 53).
-    const loop = (t: Texture): AudioBufferSourceNode => {
-      const b = ctx.createBuffer(2, t.left.length, ctx.sampleRate);
-      b.copyToChannel(t.left, 0);
-      b.copyToChannel(t.right, 1);
+    const loop = (name: DrawnSound): AudioBufferSourceNode => {
+      const drawn = soundOf(name);
+      const b = ctx.createBuffer(drawn.length, drawn[0].length, RAIN_RATE);
+      drawn.forEach((samples, k) => b.copyToChannel(samples, k));
       const src = ctx.createBufferSource();
       src.buffer = b;
       src.loop = true;
@@ -119,11 +119,11 @@ export function createWeatherBed(e: AudioEngine, sampler?: Sampler): WeatherBed 
       return src;
     };
     const wash = gain();
-    loop(washTexture(ctx.sampleRate, 7, 1)).connect(wash).connect(roof);
+    loop('rain:wash').connect(wash).connect(roof);
     const drops = gain();
-    loop(dropTexture(ctx.sampleRate, 9, 11, 1)).connect(drops).connect(roof);
+    loop('rain:drops').connect(drops).connect(roof);
     const shower = gain();
-    loop(dropTexture(ctx.sampleRate, 11, 34, 2)).connect(shower).connect(roof);
+    loop('rain:shower').connect(shower).connect(roof);
 
     // The recorded rain (round 59): each bed read twice, half its length apart, panned apart; softened above RAIN_SOFT.
     const soft = filter('lowpass', RAIN_SOFT, 0.5);

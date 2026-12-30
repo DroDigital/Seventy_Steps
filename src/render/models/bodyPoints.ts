@@ -8,6 +8,7 @@ import type { V3 } from '../../core/geom';
 import type { Entity } from '../../core/ecs';
 import type { MoveDef } from '../../data/moves';
 import type { CreatureModel } from './modelFormat';
+import { litPlace, placeBeside, placeNow, type Spot } from './modelPlaces';
 import { pointOn } from './modelPose';
 import { sourceOf, strikersOf } from './modelStrikers';
 
@@ -27,6 +28,10 @@ export interface BodyPoints {
   some(id: Entity, k: number): V3 | undefined;
   /** The bone of it nearest to `to`, of those between `low` and `high` metres of height in the world. */
   nearest(id: Entity, to: V3, low: number, high: number): string | undefined;
+  /** A place on its own skin near `to` that is turned to the light at `light`; another beside such a place, about `far` metres off; and where one is now, whatever the body has done since (modelPlaces.ts). */
+  skin(id: Entity, to: V3, light: V3): Spot | undefined;
+  beside(id: Entity, spot: Spot, far: number): Spot | undefined;
+  on(id: Entity, spot: Spot): V3 | undefined;
   /** How tall it stands, metres. */
   height(id: Entity): number | undefined;
 }
@@ -75,6 +80,18 @@ export function createBodyPoints(posed: (id: Entity) => Posed | undefined): Body
         if (q.y >= low && q.y <= high && d < least) [name, least] = [b.name, d];
       });
       return name;
+    },
+    skin(id, to, light) {
+      const p = posed(id);
+      return p && litPlace(p, to, light);
+    },
+    beside(id, spot, far) {
+      const p = posed(id);
+      return p?.model === spot.model ? placeBeside(p, spot, far) : undefined;
+    },
+    on(id, spot) {
+      const p = posed(id);
+      return p && placeNow(p, spot);
     },
     height(id) {
       const p = posed(id);

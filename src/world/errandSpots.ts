@@ -19,7 +19,7 @@ export const ERRAND_SPOT = {
   even: { ring: 0.55, rise: 0.15 }, // metres: about a thing the ground differs by no more than this
   boards: 0.8, // metres it keeps from a built floor's edge
   guard: 2, // and from where a foe is posted
-  near: 2, // and from the hoard, the oil and the keepsake
+  near: 2, // and from the hoard, the oils and the keepsake
   heart: 9, // metres of a place's middle a thing may lie at as well as at the middle itself: it is in the place, and among what is posted there...
   stray: 0.045, // ...and what each metre further out counts against it: at the rim everything is seen, and is only something dropped on the way
   sides: 24, // from how many sides it is looked at...
@@ -34,7 +34,7 @@ const S = ERRAND_SPOT;
 export interface ErrandGround {
   props: readonly Prop[];
   posts: readonly XZ[]; // where foes stand
-  others: readonly (XZ | null)[]; // the hoard, the oil, the keepsake
+  others: readonly (XZ | null)[]; // the hoard, the oils, the keepsake
   free(p: XZ): boolean; // whether a thing may be set down there at all
 }
 

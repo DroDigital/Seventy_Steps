@@ -26,26 +26,25 @@ import { roomOf } from '../../systems/squeeze';
 import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
-import { WRONGNESS } from '../eldritch';
 import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
-import { SIM, WORLD } from '../../data/tuning';
+import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
 import type { Posed } from './bodyPoints';
-import { createModelBatch, type ModelBatch } from './modelBatch';
+import { batchesIn, everyBatch } from './modelBatches';
 import { createAdrift } from './modelAdrift';
 import { gleamOf, layGleam, type Shine } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
-import { loadedModel, loadedModels } from './modelLoad';
+import { loadedModel } from './modelLoad';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
 import { globesOf, layEchoes } from './modelGlobes';
-import { fillShown, showBody, unseenOf } from './modelShows';
+import { bodyShown, fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelFallen } from './modelFallen';
 import { lengths } from './modelCut';
@@ -64,12 +63,12 @@ import { createFormViews } from './formViews';
 import { capsulesNow } from './modelParts';
 import { layMarks } from './modelMarks';
 import { layContacts, MODEL_STEPS } from './modelSteps';
+import { baredShown } from '../unseenFade';
 import { artTexel, beamOf, eyesOf, gazeOf, headOf } from './modelWeather';
 import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
 
-const CAPACITY = WORLD.maxActive + 36; // creatures of one model and skin drawn at once: all the world lets live, though all are of one kind, and room for the dying, what deaths leave and severed pieces (2026-12-25: it was 24, and the rest of a pack was not drawn)
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
@@ -130,7 +129,8 @@ const LIT = new Float32Array(3); // the colour of a light it carries, as far as 
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood, physics?: PhysicsHost): ModelViews {
-  const batches = new Map<string, ModelBatch>();
+  const batches = batchesIn(scene);
+  const batchOf = batches.of;
   const scratch = new Map<CreatureModel, PoseScratch>();
   let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
   const bodies = new Map<Entity, Body>();
@@ -139,13 +139,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const pins = new Map<Entity, { clip: string; frame: number }>();
   const pinned = new Map<CreatureModel, Pose>();
   const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
-  const batchOf = (model: CreatureModel, skin: string, tier: EntityDef['tier']): ModelBatch => {
-    const key = `${model.id}:${skin}`;
-    let b = batches.get(key);
-    if (!b) batches.set(key, (b = createModelBatch(scene, model, skin, CAPACITY * (swarmOf(model)?.count ?? 1), MODELS.filter, WRONGNESS[tier]))); // (a swarm's members each take a row)
-    return b;
-  };
-  if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
+  for (const made of everyBatch(scene)) void made; // before the first frame, so its programs are compiled with the world's (render/pipeline.ts); most stand already (2026-12-28: render/stage.ts)
   let [time, eye, frame] = [0, new THREE.Vector3(), 0];
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
   const fallen = createModelFallen(g, physics, blood, gore); // the slain, in the physics' hands (docs/IMPACT.md §1)
@@ -310,7 +304,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       stats.drawn = stats.triangles = 0;
       sizes.clear();
       drawnMatter(g).clear(); // (as drawn this frame: a creature drawn as its sprite throws its sprite's colour)
-      for (const b of batches.values()) b.begin();
+      for (const b of batches.all()) b.begin();
       forms.begin();
     },
     draw(d) {
@@ -379,7 +373,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       HEAD[0] = d.flash; HEAD[1] = 1 - Math.min(1, Math.max(0, d.look.opacity * appear)); HEAD[2] = dissolve; HEAD[3] = d.weird;
       const seen = 1 - HEAD[1]; // how far it is there to be seen at all, as its look has it
       const unseen = unseenOf(model); // a body never seen whole: a shimmer, and the parts its clips show (modelShows.ts)
-      if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1]);
+      const bared = unseen ? baredShown(g, d.id, time) : 0; // (and more of it in the light of the oil of Ibn Ghazi)
+      if (unseen) HEAD[1] = MODELS.whole ? 0 : showBody(unseen, (body.shown ??= new Float32Array(model.parts.length)), [pin ?? body.player.state, pin ? null : body.player.state.act], pin ? Infinity : dt, HEAD[1], bared);
       [body.ghost, body.dissolve] = [HEAD[1], dissolve];
       const key = spriteKey(d.cid, d.variant);
       const own = modelMatter(model.meta); // its page's own colour, measured (tools/creatures/paint.py), where it was: what it is toned from, and what its wounds throw (render/creatureMatter.ts)
@@ -497,7 +492,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         } : undefined });
         gore.fill(struck, rows, o);
         if (globes) layEchoes(globes, fight?.phase ?? 0, seen, rows, o);
-        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
+        if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / bodyShown(unseen, bared)), rows, o, bared);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
       fallen.hold(d.id, rows.subarray(o, o + batch.stride));
@@ -541,7 +536,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         const body = bodies.get(owner);
         return body && body.dissolve > SPENT && body.at < time ? undefined : body; // (its death is over and it is drawn no more: the last of its pieces go with the last of it)
       });
-      for (const b of batches.values()) {
+      for (const b of batches.all()) {
         b.finish();
         stats.triangles += b.triangles;
       }

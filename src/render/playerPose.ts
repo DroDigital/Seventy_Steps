@@ -22,7 +22,7 @@ import { atHolster, gunOut, STOW } from './weaponStow';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 
-/** What the move needs shown in his hands: the sword-cane's blade, what they take up (the groups of his figure: sheath, gun, flask, laudanum, syringe, powder, match, book, round), the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, and where he has put it who is to take it up again. */
+/** What the move needs shown in his hands: the sword-cane's blade, what they take up (the groups of his figure: sheath, gun, flask, laudanum, syringe, powder, match, book, round, vial), the cane's sheath put through his belt while that hand is wanted, the weapon laid by while both are, and where he has put it who is to take it up again. */
 export interface Held {
   drawn: boolean;
   props: readonly string[];

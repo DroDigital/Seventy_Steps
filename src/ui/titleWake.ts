@@ -2,8 +2,8 @@
  * What wakes the title (2026-11-27): any key, click or pad button, heard before any menu is open. The
  * title had a page of its own for this, a pulsing "press any key" under the dark, and it showed for a
  * beat as the dark drew back even when nothing had been pressed (the theme sounding opened it); now
- * nothing stands there, and the only call is the veil's own words, said only when the browser asks
- * for a press. A click that woke it is not also a choice of the menu that comes in under it.
+ * nothing stands there, and the only call is one inked under the sign (ui/titleCall.ts), said only when
+ * the browser asks for a press. A click that woke it is not also a choice of the menu that comes in under it.
  */
 
 import { activePad } from '../core/pads';

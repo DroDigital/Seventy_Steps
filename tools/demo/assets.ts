@@ -1,12 +1,12 @@
 /**
  * The files of the demo's build (docs/DEMO_BUILD.md): each one ships because the demo reaches it, and nothing else of public/ does.
  *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
- *   - the wagon and its horse (public/mounts);
+ *   - the wagon and its horse (public/mounts), the investigator's lantern (public/lantern), and the four eyes of the dial of the mind (public/eye);
  *   - the menus' views (public/plates) of the Elder Signs the demo keeps, of every mount its page offers (the motor car's row among
  *     them, though the car itself is the full game's), and of what the settings change;
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
- *   - every recorded sound (public/audio) but the motor car's and those of the arms it has not (FULL_SOUNDS): the sample sets name them whole, and none of them is the story's; of the
- *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives';
+ *   - every recorded sound (public/audio) but the motor car's and those of the arms it has not (FULL_SOUNDS), and the burning of an oil it has not: the sample sets name them whole, and none of them is the story's; of the
+ *     creatures' own (public/audio/foes) only those of the creatures it keeps, and the small lives', and of the places' (public/audio/places) only its own;
  *   - the voice clips of the speakers the demo keeps whose words its bundle holds (a clip is `clipOf(speaker, words)`,
  *     src/data/speech.ts), and the voice index cut down to them;
  *   - the creature art the demo's own atlases hold (tools/demo/art, made by tools/demo/pack_art.py);
@@ -23,7 +23,7 @@ import { KEEP } from '../../src/data/demoContent.ts';
 import { assetOwner } from '../../src/data/modelAssets.ts';
 import { OFFERED_MOUNT_IDS } from '../../src/data/mounts.ts';
 import { clipOf } from '../../src/data/speech.ts';
-import { hasVoice } from './rules/keep.ts';
+import { hasPlaceSound, hasVoice, oilsOrOther } from './rules/keep.ts';
 
 /** The fonts the interface loads (src/ui/fonts.ts), and the licence texts that go with them. */
 const FONTS = [
@@ -48,11 +48,20 @@ const FONTS = [
 /** The mount the demo gives: the wagon and its horse (src/render/mountModels.ts); the motor car is the full game's. */
 const MOUNTS = ['mounts/horse.s7m', 'mounts/wagon.s7m'];
 
+/** The lantern at the investigator's belt (src/render/lanternModel.ts). */
+const LANTERN = 'lantern/lantern.s7m';
+
+/** The eye in the dial of the mind, one for each of its four states (src/render/instrument/eyeModels.ts). */
+const EYES = ['lucid', 'uneasy', 'fractured', 'unmoored'].map((band) => `eye/${band}.s7m`);
+
 /** The menus' views of the game (src/ui/plates.ts, src/ui/settingViews.ts): the demo's own signs, the mounts offered (src/ui/mounts.ts shows a row of each), and the settings' (all taken on its road). */
 const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${id}.webp`), ...OFFERED_MOUNT_IDS.map((id) => `plates/mount_${id}.webp`), ...listed(join(pub, 'plates'), /^set_\w+\.webp$/).map((f) => `plates/${f}`)];
 
 /** The sounds of what the demo has not (the motor car: tools/mount_sounds.py; the axe, the cutlass and the rapier: src/data/impactSamples.ts), which nothing in it asks for. */
 const FULL_SOUNDS = /^(car_|ride_engine|(?:hit|swing)_(?:axe|cutlass|rapier)\d)/;
+
+/** Whether a sound is of no oil for the lantern that the demo has not (src/data/lanternSounds.ts: `amb/lantern_<id>`). */
+const oilKept = oilsOrOther();
 
 /** The title's theme (src/render/audio/music.ts). */
 const TITLE = 'music/subterranean-pulse.mp3';
@@ -92,6 +101,8 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...FONTS,
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
     ...MOUNTS,
+    LANTERN,
+    ...EYES,
     ...plates(pub),
     'RENDERER-LICENSES.txt',
     TITLE,
@@ -99,7 +110,8 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...KEEP.bossTracks.map((id) => `music/bosses/${dashed(id)}.mp3`),
     ...listed(join(pub, 'audio', 'sfx'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/sfx/${f}`),
     ...listed(join(pub, 'audio', 'foes'), /^[a-z_]+$/).filter(hasVoice).flatMap((who) => listed(join(pub, 'audio', 'foes', who), /\.mp3$/).map((f) => `audio/foes/${who}/${f}`)),
-    ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f)).map((f) => `audio/amb/${f}`),
+    ...listed(join(pub, 'audio', 'places'), /^[a-z_]+$/).filter(hasPlaceSound).flatMap((who) => listed(join(pub, 'audio', 'places', who), /\.mp3$/).map((f) => `audio/places/${who}/${f}`)),
+    ...listed(join(pub, 'audio', 'amb'), /\.mp3$/).filter((f) => !FULL_SOUNDS.test(f) && oilKept(f.slice(0, -4))).map((f) => `audio/amb/${f}`),
     ...voiceIndex.map((clip) => `voice/${clip}.mp3`),
     'voice/index.json',
     ...listed(join(art, 'reviewed'), /^(index\.json|creatures-\d+\.png)$/).map((f) => `creatures/reviewed/${f}`),

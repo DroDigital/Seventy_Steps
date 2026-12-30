@@ -5,7 +5,7 @@
 
 import { KEEP } from '../../../src/data/demoContent.ts';
 import type { PruneRule } from '../prune.ts';
-import { kept, realmsOrOther } from './keep.ts';
+import { hasPlaceSound, kept, realmsOrOther } from './keep.ts';
 
 const regions = kept('regions');
 const dungeons = kept('dungeons');
@@ -96,6 +96,17 @@ export const rules: readonly PruneRule[] = [
   { file: 'src/data/nicheThings.ts', decl: 'NICHE_STOCK', shape: 'properties', keep: kept('kits') }, // (2026-12-12: what each kit's cut niches hold)
   { file: 'src/data/nicheThings.ts', decl: 'NICHED_ROOMS', shape: 'properties', keep: dungeons }, // (and the rooms niched by their tale)
   { file: 'src/data/dungeonAmbience.ts', decl: 'DUNGEON_ACCENTS', shape: 'properties', keep: dungeons }, // (and what a dungeon's tale adds to it)
+  // (2026-12-28, docs/PLACE_SOUND.md: what each dungeon, hall and arena sounds of, its recordings' measures, and how it gives a sound back)
+  { file: 'src/data/places/lairs.ts', decl: 'LAIRS', shape: 'properties', keep: dungeons },
+  { file: 'src/data/places/lairs.ts', decl: 'LAIR_HALLS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/places/waking.ts', decl: 'WAKING', shape: 'properties', keep: dungeons },
+  { file: 'src/data/places/waking.ts', decl: 'WAKING_HALLS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/places/deep.ts', decl: 'DEEP', shape: 'properties', keep: dungeons },
+  { file: 'src/data/places/deep.ts', decl: 'DEEP_HALLS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/places/arenas.ts', decl: 'ARENAS', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/placeSets.ts', decl: 'PLACE_SETS', shape: 'properties', keep: hasPlaceSound },
+  { file: 'src/data/hallVoices.ts', decl: 'HALL_VOICES', shape: 'properties', keep: kept('bosses') },
+  { file: 'src/data/hallVoices.ts', decl: 'DUNGEON_VOICES', shape: 'properties', keep: dungeons },
   { file: 'src/data/doors.ts', decl: 'DOOR_LOOKS', shape: 'properties', keep: kept('kits') },
   // the realms' lists and tables the demo does not keep: a realm's own entry, or a realm named in a list
   { file: 'src/data/ambienceHours.ts', decl: 'STILL_HOWL', path: ['realms'], shape: 'elements', by: 'self', keep: regions },

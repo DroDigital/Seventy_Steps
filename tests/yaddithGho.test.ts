@@ -5,6 +5,7 @@
  * open, with a floor; and its look unlike any realm's.
  */
 import * as THREE from 'three';
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { drain } from '../src/core/slicer';
@@ -57,7 +58,12 @@ describe('the crypt on Yaddith-Gho', () => {
     for (; !step.done; step = job.next()) steps.push(steps.length);
     hall = step.value;
     const seen = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-    solid = [hall.stone, hall.carved].map((g) => new THREE.Mesh(g, seen));
+    solid = [hall.stone, hall.carved].map((g) => {
+      const mesh = new THREE.Mesh(g, seen);
+      g.boundsTree = new MeshBVH(g, { indirect: true }); // (every face tried for every ray took this file near its limit; `indirect` leaves the faces in their order)
+      mesh.raycast = acceleratedRaycast;
+      return mesh;
+    });
   });
 
   /** All that is drawn, cut through at a height: where each face it meets runs, in the hall's own frame. */

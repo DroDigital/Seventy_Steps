@@ -42,6 +42,7 @@ import { wetness } from '../wetness';
 import { dullness } from './cues';
 import { createStepGate, stepLength } from '../stridePhase';
 import { createStepMood, echoesOf, footFeel, footPan, settleAnew, settleGain, settleStep, stepGain, stepLevel, stepLife, stepLowpass } from './footing';
+import { lanternHands } from './lanternFoley';
 import type { Sampler, SampleEcho, SampleLife } from './sampler';
 import { drawn, isOwn } from './soundPick';
 
@@ -116,6 +117,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
   const play = (id: SampleSetId, gain = 1, pan = 0, pitch = 1, lowpass?: number, echoes?: SampleEcho[], life?: SampleLife): boolean => sampler.play(SAMPLE_SETS[id], { gain, pan, pitch, lowpass, echoes, ...(life ? { life } : {}) });
   const hand = (id: keyof typeof HANDS, gain = 1): boolean => recipe(`hands:${id}`, HANDS[id], { gain: CLASS_GAIN[id === 'burst' || id === 'deflagrate' || id === 'anvil' ? 'impact' : 'hands'] * gain });
   g.events.on('SaltChosen', ({ salt }) => void hand(salt ? 'paper' : 'fold', 0.8)); // (2026-12-23: the next flask's salt, or none)
+  g.events.on('LanternOilChosen', ({ oil }) => void hand(oil ? 'flask' : 'fold', 0.8)); // (2026-12-28: the next oil for the lantern, or none)
   let [arm, edge, knee]: [string, number, boolean | null] = [g.player.weapon, reinforcement(), null]; // what is in hand, how far it is reinforced, whether they kneel: heard to change
 
   /** A step on the ground at `p` (of `ground`, if known): the surface's recording as the ground takes it (round 80: snow and sand softer, mud lower, boards hollow; round 83: the bright ones dulled, and a room's faint answer; round 124: to the side of the foot that fell). `dull` closes its top further. */
@@ -203,6 +205,7 @@ export function createFoley(g: Game, sampler: Sampler, recipe: Recipe, room: () 
         if (a.move === 'inject' && reached(HAND_FRAMES.inject.plunger, a.frame, prev)) hand('plunger');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.glug, a.frame, prev)) hand('glug');
         if (a.move === 'throw' && reached(HAND_FRAMES.throw.lob, a.frame, prev)) hand('lob');
+        lanternHands(g, a.move, a.frame, prev, play);
       }
       const tell = !player && prev === null && a.frame < 8 ? tellSound(g.ecs.c.dread.get(id)?.id, a.move) : undefined; // a bone dug out, a meep before the glibber
       if (tell) {

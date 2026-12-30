@@ -16,6 +16,7 @@ import { SNOW } from '../data/snowTuning';
 import { TOME_MODELS } from '../data/tomeTuning';
 import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
+import { groundWalked } from '../systems/gateWalk';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { creatureOf, MODEL_PREFIX } from '../systems/creatures';
@@ -52,6 +53,8 @@ import { answerStruck, legsThrown, newAnswer, type Answer } from './struckAnswer
 import { createStruckReader, struckOf, type LimbsOf } from './struckRead';
 import { createStruckWounds, type HisBlood } from './struckWounds';
 import { newSwing, swingLantern, type Swing } from './lanternSwing';
+import { handOn, pouredIn, pourOil } from './lanternPour';
+import { driveLantern, newLanternState, weatherAbout, type LanternState } from './lanternView';
 import { hangGun, hangWeapon } from './weaponStow';
 import { landing, newLanding, stillToGo, type Landing } from './blowLands';
 import { pose } from './poses';
@@ -60,8 +63,11 @@ import { createWorldMaterial } from './worldMaterial';
 import { FEEL } from './feel';
 import { createMountViews } from './mountViews';
 import { wickFlame } from './lantern';
+import { goneThrough } from './stepThrough';
 import { burnMatch } from './matchFlame';
-import { lanternGain } from './lanternLife';
+import { flameGain, hoodShare, lanternGain } from './lanternLife';
+import { lanternOf } from '../systems/lanternLight';
+import { lanternShare } from '../systems/lanternOil';
 import { isPilot, pilotOf } from '../systems/seats';
 import { newBearing, quicker, stepBearing, stepKneel, type Bearing } from './playerBearing';
 import { forget, goTo, newFooting, standFast, type Footing } from './playerFooting';
@@ -87,6 +93,7 @@ interface View {
   react: HitReact; // round 116: the springs a blow taken sets rocking a person (hitReact.ts), and the lantern's live pendulum (lanternSwing.ts)
   struck?: Answer; // the investigator's own: what a blow does to him by where it met him (docs/IMPACT.md §4, struckAnswer.ts)
   swing: Swing;
+  lamp: LanternState; // 2026-12-28: how what is in it burns and slops (lanternView.ts)
   cloth: ReturnType<typeof createPlayerCloth>;
   stoneAt: number | null; // when a gaze had them wholly (2026-12-22): from there on nothing of them moves
   travelX: number;
@@ -96,18 +103,26 @@ interface View {
 }
 
 export interface ActorViews {
-  /** `sheltered`: the camera is under a roof, where there is no breeze to stir a person's cloth. */
-  update(alpha: number, time: number, sheltered?: boolean): void;
+  /** `sheltered`: the camera is under a roof, where there is no breeze to stir a person's cloth. `budget`: the ms a frame may spend on the figures of those too far off to be seen (all of them at once, unsaid). */
+  update(alpha: number, time: number, sheltered?: boolean, budget?: number): void;
   /** The investigator, up from the knee, takes `seconds` over it (a cutscene's slow rise); otherwise they rise as fast as they move. */
   rise(seconds: number): void;
   /** The figures drawn, posed as they are this frame. */
   figures(): Iterable<readonly [Entity, Figure]>;
+  /** What is drawn of the investigator: themselves, what carries them, and whoever rides along (stepThrough.ts: all of them go through a gate together). */
+  walkers(): readonly THREE.Object3D[];
+  /** Has `look` see the investigator, and what carries them, as they stand once they have come to rest where they are; then they are as they were at `time` (walkSheet.ts pictures them so while the world waits). */
+  atRest(time: number, look: () => void): void;
   /** The smokers at their pipes this frame (render/pipeSmoke.ts draws the smoke). */
   readonly smokers: readonly Smoker[];
   /** Where the glow light sits this frame (the Echo drop), or null. */
   readonly glow: THREE.Vector3 | null;
   /** Where the investigator's lantern flame is drawn this frame, or null while they are not. */
   readonly flame: THREE.Vector3 | null;
+  /** The investigator's lantern as it hangs and burns this frame, or null while they are not drawn. */
+  readonly lamp: LanternState | null;
+  /** Every lantern that burns in this land's air this frame, a companion's among them: what rises out of each (render/lanternSmoke.ts). */
+  readonly lamps: readonly LanternState[];
   /** How much of the lantern's halo, seen from `eye`, the seat back of the rig being ridden takes, 0 to 1. */
   flameCover(eye: THREE.Vector3): number;
   /** Where the muzzle of the investigator's revolver is this frame (posed, drawn or not), or null while they are not drawn. */
@@ -116,9 +131,13 @@ export interface ActorViews {
   readonly swingEdge: { tip: THREE.Vector3; base: THREE.Vector3 } | null;
 }
 
+const SEEN = 100; // metres: past it a man is five pixels tall, in the mist
+const REST = { draws: 12, step: 0.05 } as const; // seconds in which one who walked is standing at rest, and what hangs on them hangs still: drawn so many times, so far apart
+
 function dispose(f: Figure): void {
+  f.lamp?.dispose(); // (its points and its pages are every lantern's)
   f.root.traverse((o) => {
-    if (o instanceof THREE.Mesh) o.geometry.dispose();
+    if (o instanceof THREE.Mesh && !o.userData.lantern) o.geometry.dispose();
   });
   for (const m of f.materials) m.dispose();
 }
@@ -143,6 +162,8 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
   let glow: THREE.Vector3 | null = null;
   const flameAt = new THREE.Vector3();
   let flame: THREE.Vector3 | null = null;
+  let lamp: LanternState | null = null;
+  const lamps: LanternState[] = [];
   const muzzleAt = new THREE.Vector3();
   let muzzle: THREE.Vector3 | null = null;
   const edgeAt = { tip: new THREE.Vector3(), base: new THREE.Vector3() };
@@ -155,7 +176,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
   });
   g.events.on('Hit', (e) => {
     const v = views.get(e.target);
-    if (v && e.outcome !== 'dodged') v.hitAt = simTime();
+    if (v && e.outcome !== 'dodged' && !e.light) v.hitAt = simTime();
     const [from, to] = [g.ecs.c.transform.get(e.attacker), g.ecs.c.transform.get(e.target)];
     if (v && from && to && !e.lingering && !isPilot(g, e.target)) kickByBlow(v.react, from.pos, { ...to.pos, yaw: to.yaw }, e.outcome, e.damage); // (round 116: rocked the way it was struck)
   });
@@ -174,11 +195,24 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     return !!at && !!me && Math.hypot(at.x - me.x, at.z - me.z) < PORTAL.ahead && frameReady(isGateFrame(frame) ? frame : 'miskatonic');
   }
 
-  function sync(): void {
+  /**
+   * A figure for everyone new: at once for those who can be seen, and for those farther off as the frames have time for it, one a frame at the least
+   * (2026-12-28: the first frame of a world built everyone there is in it, most of a second on a slow machine).
+   */
+  function sync(budget: number): void {
+    const began = performance.now();
+    const me = g.ecs.c.transform.get(g.player.id)?.pos;
+    let far = 0; // built this frame
+    const waits = (id: Entity): boolean => {
+      const at = g.ecs.c.transform.get(id)?.pos;
+      if (!at || !me || Math.hypot(at.x - me.x, at.z - me.z) <= SEEN) return false;
+      return far++ > 0 && performance.now() - began >= budget;
+    };
     for (const [id, model] of g.ecs.c.model) {
       if (views.has(id) || model.startsWith(MODEL_PREFIX) || model.startsWith(FX_PREFIX) || model === SHRINE_MODEL || PAPER_MODELS.has(model) || TOME_MODELS.has(model)) continue; // roster creatures: creatureViews; bolts, pools and props: fightViews; Elder Signs: signViews; notes: paperViews
       if (model.startsWith(GATE_PREFIX) && !gateNear(id, model.slice(GATE_PREFIX.length))) continue;
       if (model.startsWith('errand:') && !layReady(model.slice(7))) continue; // (asked for as its place comes near, a hundred metres off, and laid down when it is made: errandCarveAhead.ts)
+      if (waits(id)) continue;
       const figure = buildFigure(model);
       if (figure.rig === 'humanoid') {
         castParts(figure, id === g.player.id);
@@ -191,7 +225,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
         if (at && me) layErrand(figure, at.pos, at.yaw, me.pos, g.world.ground);
       }
       // One who is on the knee as they are first drawn is down already (2026-12-25: a new game's investigator is set kneeling before he has a figure, and got down on it as the picture opened).
-      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast });
+      views.set(id, { figure, stride: startPhase(false), lead: false, speed: 0, lastTime: 0, hitAt: -Infinity, blend: createPoseBlend(figure), kneel: id === g.player.id && g.player.kneeling ? 1 : 0, act: null, actK: 0, life: newLife(), bearing: newBearing(), react: newHitReact(), swing: newSwing(), lamp: newLanternState(id === g.player.id ? 0.37 : 0.71, id === g.player.id ? lanternOf(g).oil : null), cloth: createPlayerCloth(figure), stoneAt: null, travelX: 0, travelZ: 1, sunk: 0, uncast });
     }
     for (const [id, v] of views) {
       if (g.ecs.c.model.has(id)) continue;
@@ -208,6 +242,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
   }
 
   let sheltered = false;
+  let resting = false; // whether he is only being pictured at rest (`atRest`), with the clock run on: no blow is taken then, and no blood falls
   const standing: Standing = { id: 0, dt: 0, time: 0, speed: 0, y: 0, free: 0, me: null, sheltered: false, dozing: false, stock: (ware) => stockLeft(g, ware) };
 
   function draw(id: Entity, v: View, alpha: number, time: number): void {
@@ -291,7 +326,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       }
       const lock = g.coop && id === g.coop.seat.id ? g.coop.lock : g.lock;
       stepBearing(v.bearing, dt, time, {
-        locked: lock.target !== null, guard, moving: speed > 0.2, way: Math.atan2(v.travelX, v.travelZ),
+        locked: lock.target !== null, guard, drawn: id === g.player.id && !!g.player.gatePass?.back, moving: speed > 0.2, way: Math.atan2(v.travelX, v.travelZ),
         engaged: guard || since < 0.2 || !!(def?.hit || def?.parry || def?.shot) || move === 'stagger' || move === 'parried' || move === 'guardBreak',
         blade: !!(def?.hit || def?.parry),
         resting: kneeling || !!inCutscene || (id === g.player.id && !!g.player.mount.active),
@@ -308,7 +343,7 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     if (v.stoneAt !== null) {
       pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), snow: v.sunk, kneel: set, weapon: pilot?.weapon });
       cower(f, set);
-    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
+    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
     if (id === g.player.id) setFinaleHand(f.handL);
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -345,9 +380,10 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     const foot = falling || (id === g.player.id ? g.player.mount.active : aboard) ? undefined : f.root.position.y + v.sunk; // the ground his lantern comes down on, or the snow's face (he is down in it): none in a fall or aboard
     if (id === g.player.id) layStone(f, STONE.body, f.root.position.y);
     const halted = !!a && a.hitstop > 0 && !v.landing?.on || set >= 1; // (a blow's stop holds all that hangs of him too, once he has brought it home)
+    const work = handOn(id === g.player.id ? move : null, poseFrame); // (his left hand at the lantern: it hangs still under that)
     if (id === g.player.id) cushion = mounts.place(f, time, dt, alpha);
     else if (pilot) cushion = mounts.mate(f, time, aboard);
-    if (pilot && f.character === 'player') { // a blow taken, by where it met him: over all he does, his boots where they stand
+    if (pilot && f.character === 'player' && !resting) { // a blow taken, by where it met him: over all he does, his boots where they stand
       const still = v.stoneAt !== null || !!falling || inCutscene;
       const felt = blows.met(id, f, time);
       const landed = taken(id, time);
@@ -355,17 +391,31 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
         wounds.mark(id, f, s, time);
         his?.burst(id, s, time);
       }
-      answerStruck((v.struck ??= newAnswer()), f, felt, landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground: groundAbout(g, f.root), snow: v.sunk });
+      const ground = groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined);
+      answerStruck((v.struck ??= newAnswer()), f, felt, landed, { dt, time, halted: !!a && a.hitstop > 0, still, move, def, guard, kneel: v.kneel, seated: cushion !== undefined, speed, phase: v.stride, footing, weapon: pilot.weapon, ground, snow: v.sunk });
       wounds.update(id, f, time, his?.drop);
     }
-    if (pilot) swingLantern(f, v.swing, time, halted, foot); // (a companion's lantern swings as it goes, unlit: the light is the investigator's; round 116: swung from how his belt truly moves)
+    if (pilot) swingLantern(f, v.swing, time, halted, foot, work.held); // (a companion's lantern swings as it goes, unlit: the light is the investigator's; round 116: swung from how his belt truly moves)
     v.cloth?.(time, halted, sheltered, cushion, v.sunk, (!!move && !!def?.hit) || legsThrown(v.struck));
     const flash = isPilot(g, id) ? 0 : FEEDBACK.flashLevel * Math.max(0, 1 - since / FEEDBACK.flashSeconds); // the investigator never blinks (hurtFx.ts)
     for (const m of f.materials) m.uniforms.uEmissive.value = (m.userData.emissive as number) + flash;
     if (f.props?.match && pilot) burnMatch(v, f.props.match, move === 'kindle' ? poseFrame : null);
     if (f.rig === 'echo') glow = glowAt.set(f.root.position.x, f.root.position.y + FEEDBACK.echoGlowHeight, f.root.position.z);
-    if (f.flame && id === g.player.id) flame = f.flame.getWorldPosition(flameAt); // posed: it tumbles with a roll
-    if (f.flameMesh && pilot) wickFlame(f.flameMesh, lanternGain(g, alpha), id === g.player.id ? 0.37 : 0.71); // (a companion's flame burns as the investigator's does)
+    if (pilot && f.lantern) { // what is in his lantern, once it hangs as it does now. (A companion's burns plain oil, and has no hood.)
+      const his = id === g.player.id;
+      const tank = lanternOf(g);
+      const poured = his && move === 'pour' ? tank.pouring ?? tank.oil : null; // (the one he took up; and it burns from the moment it is in)
+      const sea = his ? g.player.falling?.water : null;
+      driveLantern(f, v.lamp, time, {
+        ...work, pours: poured && { oil: poured, share: pouredIn(poseFrame) },
+        ...weatherAbout(g, f.root.position, sheltered), gain: flameGain(g, alpha), hood: his ? hoodShare(g, alpha) : 0, oil: his ? tank.oil : null, left: his ? lanternShare(g) : 1, still: halted, floor: foot, sea,
+      });
+      const gone = (his || aboard) && goneThrough(v.lamp.flame); // it burns past the pane of a gate he walks through: in another land
+      if (his) pourOil(f, poured, poured ? poseFrame : null, v.lamp);
+      if (f.flameMesh && !f.lamp) wickFlame(f.flameMesh, gone ? 0 : his ? lanternGain(g, alpha) : flameGain(g, alpha), his ? 0.37 : 0.71); // (the one baked with his kit, where the lantern itself could not be read)
+      if (his) (flame = flameAt.copy(v.lamp.flame), lamp = v.lamp); // posed: it tumbles with a roll
+      if (!gone && !(sea && v.lamp.flame.y < sea.surface)) lamps.push(v.lamp); // (no smoke or spark of it rises here from another land, or out of the sea)
+    }
     if (f.flash && id === g.player.id) muzzle = f.flash.getWorldPosition(muzzleAt); // the barrel's tip, wherever the arm has it
     if (person) {
       const me = g.ecs.c.transform.get(g.player.id);
@@ -408,6 +458,12 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
     get flame() {
       return flame;
     },
+    get lamp() {
+      return lamp;
+    },
+    get lamps() {
+      return lamps;
+    },
     get muzzle() {
       return muzzle;
     },
@@ -415,14 +471,35 @@ export function createActorViews(scene: THREE.Scene, g: Game, limbsOf?: LimbsOf,
       return swingEdge;
     },
     flameCover(eye) {
-      return flame ? mounts.cover(eye, flame) : 0;
+      return !flame ? 0 : goneThrough(flame) ? 1 : mounts.cover(eye, flame); // (past a gate's pane it is that window's to show)
     },
-    update(alpha, time, shelter = false) {
+    walkers() {
+      const mate = g.coop?.aboard && g.player.mount.active ? views.get(g.coop.seat.id)?.figure.root : undefined;
+      return [views.get(g.player.id)?.figure.root, mounts.root, mate].filter((o) => !!o);
+    },
+    atRest(time, look) {
+      const [id, tr] = [g.player.id, g.ecs.c.transform.get(g.player.id)];
+      const v = views.get(id);
+      if (!tr || !v?.figure.root.visible) return;
+      const [prev, prevYaw, footing, burning, rise] = [tr.prev, tr.prevYaw, v.footing, v.lamp, lamps.length];
+      const again = (at: number): void => draw(id, v, 1, at);
+      [tr.prev, tr.prevYaw, v.footing, v.lamp] = [{ ...tr.pos }, tr.yaw, undefined, newLanternState(0.37, burning.oil)]; // (they stand: no ground goes by; and where their boots were set down, and how their flame stood, is kept for when they are seen again)
+      resting = true;
+      for (let k = 1; k <= REST.draws; k++) again(time + k * REST.step);
+      look();
+      resting = false;
+      [tr.prev, tr.prevYaw, v.footing, v.lamp, v.lastTime] = [prev, prevYaw, footing, burning, time];
+      again(time); // (how one pose gives way to another is a matter of the time alone: poseBlend.ts)
+      lamps.length = rise; // (one lantern, however often it was drawn)
+    },
+    update(alpha, time, shelter = false, budget = Infinity) {
       sheltered = shelter;
-      sync();
+      sync(budget);
       smokers = [];
       glow = null;
       flame = null;
+      lamp = null;
+      lamps.length = 0;
       muzzle = null;
       swingEdge = null;
       blows.watch(time);

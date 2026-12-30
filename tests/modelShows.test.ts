@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UNSEEN } from '../src/data/creatureFx';
-import { fillShown, showBody, showingAt, type Unseen } from '../src/render/models/modelShows';
+import { bodyShown, fillShown, showBody, showingAt, type Unseen } from '../src/render/models/modelShows';
 import { SKIN_PARTS } from '../src/render/shaders/skin';
 
 // A body never seen whole (2026-12-06, the Unnamable): parts 0 (its bulk) and 1 (a horn); the horn is hidden but when a clip shows it.
@@ -45,6 +45,20 @@ describe('a body never seen whole', () => {
     rows[AT + 1] = 3; // cut at joint 3 (modelGore.ts)
     fillShown(body, new Float32Array([0, 1]), 1, rows, 0);
     expect(rows[AT + 1]).toBe(3);
+  });
+
+  it('is plainer in the light of the oil of Ibn Ghazi, and the Unnamable still never whole', () => {
+    const shown = new Float32Array(2), rows = new Float32Array(AT + 8);
+    expect(bodyShown(body)).toBe(UNSEEN.shimmer);
+    expect(bodyShown(body, 1)).toBeCloseTo(UNSEEN.shimmer + UNSEEN.bared);
+    expect(bodyShown(body, 1)).toBeLessThan(0.6);
+    expect(showBody(body, shown, [{ clip: 'idle', frame: 3 }], Infinity, 0, 1)).toBeCloseTo(1 - UNSEEN.shimmer - UNSEEN.bared);
+    fillShown(body, new Float32Array([0.3, 0]), 1, rows, 0, 1);
+    expect(rows[AT]).toBeCloseTo(-1 - UNSEEN.shimmer - UNSEEN.bared); // a part shown is never less plain than the rest
+    expect(rows[AT + 1]).toBe(-1); // and what is hidden stays so
+    const polyp: Unseen = { ...body, body: 0.52 };
+    expect(bodyShown(polyp, 1)).toBeGreaterThan(0.8);
+    expect(bodyShown({ ...body, body: 1 }, 1)).toBe(1);
   });
 
   it('draws a body whole that says so (the Haunter: only its eye hidden), and still hides what is hidden', () => {

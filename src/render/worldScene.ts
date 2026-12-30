@@ -26,7 +26,7 @@ import { propJob } from './propMeshes';
 import type { PropMat } from './propShapes';
 import { markCourt } from './courtsBuilt';
 import { arenaJob, dungeonJob } from './siteMeshes';
-import { groundMaterial, laidMaterial, terrainJob } from './terrainMesh';
+import { groundMaterial, laidMaterial, landFace, terrainJob } from './terrainMesh';
 import type { LightSpot, WorldLights } from './worldLights';
 import { createSea } from './sea';
 import { createWaterMap } from './waterMap';
@@ -45,6 +45,10 @@ export interface WorldScene {
   rebuild(keys?: readonly number[]): void;
   readonly loaded: number; // chunks
   readonly pending: number; // jobs not finished
+  /** How many of them are of what stands about (x, z): the 3 × 3 chunks and the sites `ensureNear` would finish. */
+  waiting(x: number, z: number): number;
+  /** And how many are of sites that touch none of those chunks: more than a chunk away, in the mist (journeys.ts waits less long for them). */
+  farther(x: number, z: number): number;
 }
 
 interface Site {
@@ -72,8 +76,8 @@ function sites(): Site[] {
   return out;
 }
 
-export function createWorldScene(lights?: WorldLights): WorldScene {
-  const scene = new THREE.Scene();
+/** `scene`: where it is raised, if anything stands there already (render/stage.ts). */
+export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()): WorldScene {
   const culling = streamCulling(scene);
   const debrisSurfaces = new Set<THREE.BufferGeometry>();
   const slicer = createSlicer(() => performance.now());
@@ -85,12 +89,13 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
   const waters = createWaterMap(sea); // where water lies, for the mist
   // The ground a coast is laid with has a shader of its own (LAID_GROUND), and no coast is near where a game begins: one face of it stands far under the world,
   // never drawn, so that it is compiled with all the rest behind the veil and not at the first sight of the sea (2026-12-23). And so have the lands of snow, theirs
-  // and their coasts', where they are nothing but snow and where they are not (render/shaders/snow.ts).
+  // and their coasts', where they are nothing but snow and where they are not (render/shaders/snow.ts). 2026-12-28: its points lie as the land's do; they had
+  // their places alone, and since three.js makes another program for points with no normal, what was compiled here was never what a coast was drawn with.
   const snowy = REGIONS.some((r) => r.biome.texture === 'snow') ? [
     groundMaterial('snow', 'snow'), groundMaterial('snow', 'snow', undefined, { texture: 'rock', road: 'snow' }), laidMaterial({ texture: 'snow', over: 'snow', patches: 0 }), laidMaterial({ texture: 'rock', over: 'snow', patches: 0 }),
   ] : [];
   for (const material of [laidMaterial({ texture: 'rock', over: 'sand', patches: 0 }), ...snowy]) {
-    const ahead = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), material);
+    const ahead = new THREE.Mesh(landFace(), material);
     ahead.position.y = -1e4;
     ahead.visible = false;
     scene.add(ahead);
@@ -169,6 +174,19 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
     });
   };
 
+  const about = (cx: number, cz: number): number[] => {
+    const near: number[] = [];
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) near.push(chunkKey(cx + dx, cz + dz));
+    return near;
+  };
+  /** The jobs not finished of what stands about a chunk: the 3 × 3 chunks, then the sites that touch them. */
+  const nearJobs = (cx: number, cz: number): number[] => {
+    if (slicer.pending === 0) return [];
+    const near = about(cx, cz);
+    const touching = all.flatMap((s, k) => (s.chunks.some((c) => near.includes(c)) ? [-1 - k] : []));
+    return [...near, ...touching].filter((k) => slicer.has(k));
+  };
+
   return {
     scene,
     debrisSurfaces,
@@ -202,15 +220,7 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
         for (const c of diff.load) load(c.cx, c.cz, c.key);
         syncSites();
       }
-      const near = new Set<number>();
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dz = -1; dz <= 1; dz++) {
-          const k = chunkKey(cx + dx, cz + dz);
-          near.add(k);
-          slicer.finish(k);
-        }
-      }
-      all.forEach((s, k) => s.chunks.some((c) => near.has(c)) && slicer.finish(-1 - k));
+      for (const k of nearJobs(cx, cz)) slicer.finish(k);
     },
     update(x, z, budgetMs = WORLD.sliceMs) {
       const [cx, cz] = [chunkOf(x), chunkOf(z)];
@@ -230,13 +240,19 @@ export function createWorldScene(lights?: WorldLights): WorldScene {
       }
       sea.update(x, z);
       waters.update(x, z);
-      slicer.run(budgetMs);
+      slicer.run(budgetMs, nearJobs(cx, cz)); // (2026-12-28: the sites about one too before the chunks farther out: a dungeon waited for them all, and was made in one piece as the veil lifted)
     },
     get loaded() {
       return chunks.size;
     },
     get pending() {
       return slicer.pending;
+    },
+    waiting: (x, z) => nearJobs(chunkOf(x), chunkOf(z)).length,
+    farther(x, z) {
+      if (slicer.pending === 0) return 0;
+      const near = about(chunkOf(x), chunkOf(z));
+      return all.filter((s, k) => slicer.has(-1 - k) && !s.chunks.some((c) => near.includes(c))).length;
     },
   };
 }

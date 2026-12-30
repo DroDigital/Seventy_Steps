@@ -46,7 +46,7 @@ export function createCoopSession(g: Game, pause: () => void): CoopSession {
   let family: PadFamily | undefined;
   let free = 0;
   const watch = createClaimWatch();
-  const say = (text: string): void => g.events.emit('Notice', { text });
+  const say = (text: string): void => g.events.emit('Notice', { text, mark: 'pair' });
   const handNow = (): string => (deviceInUse() === 'pad' ? handKey() : '');
   let host = ''; // the host's pad as the call was made ('' on the keyboard): a press on another pad makes the host's device the pad for a moment, and must not make it the host's
   const hostKey = (): string => (state === 'waiting' ? host : handNow());

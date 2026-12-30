@@ -98,7 +98,7 @@ export const LANTERN_SHADOW = {
   notch: (10 * Math.PI) / 180, // radians the map's aim steps by, and...
   hold: (17 * Math.PI) / 180, // ...how far the look must go from the aim held before it steps (round 35: so the shadows' edges do not crawl)
   near: 0.35,
-  reach: 2, // how far past the lantern's own range the map looks
+  reach: 2.5, // how far past the lantern's own range the map looks (sanctuary oil's light goes farthest, and a lens carries it farther yet: 10.8 m)
   height: 1.25, // above the investigator's feet that the map is drawn from: their chest, which is never inside a wall
   strength: 0.92, // the share of the lantern's light a shadow takes away (the rest leaks round: a wall is not black)
   bias: 0.012, // metres a surface is held from its own shadow (shaders/softShadow.ts: it is read along the surface, so it needs no more)
