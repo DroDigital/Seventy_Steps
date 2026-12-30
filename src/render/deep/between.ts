@@ -17,6 +17,7 @@ import { PORTAL } from '../../data/portalTuning';
 import { type Figure, GATE_MIDDLE, GATE_PIXELS, gateFigure, mostOf, onStair, onWay, type Outline, type Point, STAIR, THE_SIGN } from './figures';
 import { type Eye, eyeBetween, eyeSeeing, mixed, type Pane, pointSeen, raysOf, seenFrom, throughTo, turned } from './gate';
 import { clamp, DRIFTS, eased, type Four, type Moment, SEES, smooth, still, type Three, toward, type Two } from './moment';
+import { BEAT as HEARTBEAT } from './score';
 import { FALL, FOOT, lightsAt, SEVENTY, SIGN_AT, sway, THREAD, WAKE } from './seventy';
 import { type Boot, createWalker, LANDS, type Sheet, type Shot, sideSeen, type Walks } from './walker';
 
@@ -43,6 +44,7 @@ export interface Begun {
 
 /** Seconds in which what looks in comes to light behind the sky; how large it is there, and behind the sign, and how long it takes to come there. */
 const LOOKS = [0.05, 0.6] as const;
+const OPENS = 0.32; // (its heart beats then, and the light runs out over it)
 const EYE = [0.5, 0.78] as const;
 const NEARS = 1.1;
 /** What a sound mind sees of it, against a failing one. */
@@ -453,7 +455,7 @@ export function createBetween(): Between {
         front = stands.at[2] < 0 ? -1 : 1;
       }
       const looks = how.way === 'travel';
-      Object.assign(now, { t: was?.t ?? now.t, face: looks ? 1 : 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? (how.down ? now.sunk : 0), speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
+      Object.assign(now, { t: was?.t ?? now.t, beats: now.calm ? 0.02 : -OPENS / HEARTBEAT, looks, gaze: [0, 0], stroke: 99, shade: 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? (how.down ? now.sunk : 0), speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
       from = dawn = was ? 0 : -1; // (we came sinking: it eases from there)
       now.onward = [0, 0, (how.way === 'gate' || how.way === 'dream') && !now.calm ? 1 : 0];
       now.tint = how.light ? [...how.light, 0.6] : [0, 0, 0, 0];
@@ -528,6 +530,7 @@ export function createBetween(): Between {
       if (r < 0 && lull() && s >= lull()) r = 0; // (it is over, and the first light may set out)
       if (o >= 0) o += dt;
       now.t += now.calm ? 0 : dt;
+      now.beats += now.calm ? 0 : dt / HEARTBEAT;
       come(dt);
       if (share >= 1) made += dt;
       const drawn = 1 + (DRAWN[0] - 1) * smooth(0, DRAWN[1], made);
@@ -552,7 +555,7 @@ export function createBetween(): Between {
         const seen = smooth(LOOKS[0], LOOKS[1], c) * (SOUND + (1 - SOUND) * b.stress) * (1 - 0.94 * part ** 0.7) * (1 - smooth(0, 0.16, ends));
         now.lit = 3 * smooth(LOOKS[0], LOOKS[1], c);
         now.eye = [b.eye[0] * (1 - k), b.eye[1] + (0.5 - SIGN_AT - b.eye[1]) * k, EYE[0] + (EYE[1] - EYE[0]) * k, seen];
-        [now.face, now.rise] = seen > 0.002 ? [1, 1] : [0, 0];
+        now.rise = seen > 0.002 ? 1 : 0;
       }
 
       if (b.way === 'gate') gate(dt, waits, ends, part);

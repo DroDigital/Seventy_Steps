@@ -2,8 +2,9 @@
  * The main menu (Phase 6): the name and its lines in black water (2026-12-28: ui/deep.ts, docs/TITLE.md), Continue (when the slot in use holds a
  * save), New game (in a slot chosen, asking before one is overwritten), Load (round 12: three slots, each a card with the ground it was left on),
  * Settings and Credits. Nothing of it shows before all is ready (titleFlow.ts). Then, by itself or on the first key press, click or pad button
- * (what lets a browser play the title's theme), the seventy lights leave the sign for the letters, which take fire as they come, and the menu
- * gathers under them a line at a time (2026-11-27). What hangs in the water is quiet behind the words, and watches the chosen line. A choice
+ * (what lets a browser play the title's theme), the seventy lights are thrown out of the sign to the letters, which take fire as they come, and the menu
+ * gathers under them a line at a time (2026-11-27), close behind the name (2026-12-30; a press before that hurries it, and is not lost). What hangs in the
+ * water is quiet behind the words; where it is an eye it looks at the pointer and the chosen line, whose light beats with its heart. A choice
  * begins the dream: the words drift up and are gone as we sink.
  */
 
@@ -20,7 +21,9 @@ import { desktop } from './desktop';
 import { reducedMotion } from './menuFx';
 import { button, createScreen, el, footer, LIFT_ROOM, title, type Page } from './menuKit';
 import { box } from './menuParts';
+import { flash } from '../render/deep/score';
 import { wordmark } from './logo';
+import { titlePulse } from './titlePulse';
 import { SIGNS } from './signs';
 import { listenForWake } from './titleWake';
 import { EDITION } from '../data/edition';
@@ -44,10 +47,12 @@ export interface TitleOptions {
   start(fresh: boolean, close: () => void, difficulty?: DifficultyId): void;
 }
 
-/** The menu's lines come in one after another as it opens (ms): the first after `first`, as the seventy leave the sign, each `each` later, over `rise`. */
-const LINES = { first: 710, each: 85, rise: 720 };
+/** The menu's lines come in one after another as it opens (ms): the first after `first`, as the middle of the name is alight, each `each` later, over `rise`; or, hurried by a press, all of them in what is left within `hurried`. */
+const LINES = { first: 1150, each: 75, rise: 620, hurried: 260 };
 /** No line is taken before it can be read (ms after the opening): the key that opened the title, struck twice, is not a choice. */
 const READABLE = LINES.first + LINES.rise * 0.35;
+/** The pointer has moved so far (px) before the eye behind the words is told of it. */
+const NOTICED = 28;
 /** As the dream begins the words are left above us with all else, and are gone before the last of the light is: over so long (ms), and so far up (percent of the window's height). */
 const LEAVES = { name: [900, 17], menu: [700, 9] } as const;
 
@@ -101,9 +106,26 @@ export function showTitle(o: TitleOptions): void {
     named = on;
     head.style.opacity = on ? '1' : '0';
   };
+  let [px, py] = [-99, -99];
+  const watched = (e: PointerEvent): void => {
+    if (Math.hypot(e.clientX - px, e.clientY - py) < NOTICED) return;
+    [px, py] = [e.clientX, e.clientY];
+    deep.look(px, py);
+  };
+  addEventListener('pointermove', watched, { passive: true });
   screen.onClose = () => {
     seen.disconnect();
+    removeEventListener('pointermove', watched);
     head.remove();
+  };
+  /** The light under the chosen line beats with the heart behind it (ui/lightLook.ts reads `--beat`). */
+  let beat = -1;
+  const lives = (): void => {
+    if (!panel.isConnected) return;
+    const beats = titlePulse.beats();
+    const now = beats < 0 || reducedMotion() ? 0 : Math.round(flash(beats - Math.floor(beats)) * 40) / 40;
+    if (now !== beat) panel.style.setProperty('--beat', String((beat = now)));
+    requestAnimationFrame(lives);
   };
   /** Where a page stands and whether the name shows above it, set as the page is built. A page with a height of its own (the settings, the credits) takes the screen; the title's own lie under the name. */
   const placed = (page: Page, top: string, name: boolean): Page => {
@@ -136,6 +158,16 @@ export function showTitle(o: TitleOptions): void {
   };
   let awake = false;
   let entering = true; // the menu's first coming, line by line (not when a page goes back to it)
+  let readable = Infinity; // when a line may be taken (performance.now())
+  const coming: Animation[] = []; // its lines on their way in, and the light under the first
+  /** A press before the menu stands is not lost: what is left of its coming is gone in a moment. */
+  const hurry = (): void => {
+    for (const a of coming.splice(0)) {
+      const left = Number(a.effect?.getComputedTiming().endTime ?? 0) - Number(a.currentTime ?? 0);
+      if (left > LINES.hurried) a.updatePlaybackRate(left / LINES.hurried);
+    }
+    readable = Math.min(readable, performance.now() + LINES.hurried * 0.6);
+  };
   /** The title opens: the menu is laid out at once, unseen, for the name stands by it, and the lights must know where the letters are. */
   const wake = (): void => {
     if (awake) return;
@@ -143,14 +175,20 @@ export function showTitle(o: TitleOptions): void {
     stopListening();
     o.open();
     const at = performance.now();
+    readable = at + READABLE;
     const early = (e: Event): void => {
-      if (performance.now() - at < READABLE) (e.stopImmediatePropagation(), e.preventDefault());
-      else screen.root.removeEventListener('click', early, true);
+      if (performance.now() >= readable) return screen.root.removeEventListener('click', early, true);
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      hurry();
     };
     screen.root.addEventListener('click', early, true);
     screen.show(main);
-    panel.querySelector('.glide')?.animate([{ opacity: 0 }, {}], { duration: LINES.rise, delay: LINES.first, easing: 'ease-out', fill: 'backwards' }); // (the light under the first line comes in with it, not before)
+    const light = panel.querySelector('.glide')?.animate([{ opacity: 0 }, {}], { duration: LINES.rise, delay: LINES.first, easing: 'ease-out', fill: 'backwards' }); // (the light under the first line comes in with it, not before)
+    if (light) coming.push(light);
     settle();
+    titlePulse.begin(at);
+    lives();
     logo.play(at);
     deep.open(logo.spots(), at);
   };
@@ -164,10 +202,10 @@ export function showTitle(o: TitleOptions): void {
     if (!entering) return;
     entering = false;
     const [blur, far] = reducedMotion() ? [0, 0] : [7, 7];
-    [...menu.children].forEach((line, i) => (line as HTMLElement).animate(
+    [...menu.children].forEach((line, i) => coming.push((line as HTMLElement).animate(
       [{ opacity: 0, filter: `blur(${blur}px)`, transform: `translateY(${far}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
       { duration: LINES.rise, delay: LINES.first + i * LINES.each, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' },
-    ));
+    )));
   };
   const main: Page = placed({
     build(p) {
