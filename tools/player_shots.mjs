@@ -7,6 +7,7 @@
  *   node tools/player_shots.mjs <out dir> npcs [--npcs peaslee,morgan,gilman,zadok]
  *   node tools/player_shots.mjs <out dir> clip <move>[,<move>...] [--frames 0,6,12] [--views side,front] [--weapon cane] [--guard]
  *   node tools/player_shots.mjs <out dir> gait [--speed 4.2] [--cycles 1] [--shots 8] [--views side] [--weapon cane] [--guard]   (a figure of his own striding at that speed, from the stride clock)
+ *   node tools/player_shots.mjs <out dir> kneel [--downs 1,0.6,0.3,0] [--views side] [--weapon razor]   (before an Elder Sign: how far down he is, from 1 to 0 as he gets up)
  *
  * The arena (`?arena&debug`) holds the picture still; the camera is the script's own, over the game's. Pictures are the middle 640 x 720 of the frame.
  */
@@ -16,7 +17,7 @@ import { mkdirSync } from 'node:fs';
 const args = process.argv.slice(2);
 const out = args[0];
 const mode = args[1];
-if (!out || !['turn', 'npcs', 'clip', 'gait'].includes(mode)) throw new Error('usage: player_shots.mjs <out dir> turn|npcs|clip|gait ...');
+if (!out || !['turn', 'npcs', 'clip', 'gait', 'kneel'].includes(mode)) throw new Error('usage: player_shots.mjs <out dir> turn|npcs|clip|gait|kneel ...');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const base = flag('--url', 'http://127.0.0.1:5173');
 const weapon = flag('--weapon', 'cane');
@@ -160,10 +161,11 @@ if (mode === 'clip') for (const move of args[2].split(',')) { // one or several 
   }
 }
 
-if (mode === 'gait') {
+if (mode === 'gait' || mode === 'kneel') {
   const speed = Number(flag('--speed', '4.2'));
   const cycles = Number(flag('--cycles', '1'));
-  const shots = Number(flag('--shots', '8'));
+  const downs = mode === 'kneel' ? flag('--downs', '1,0.8,0.6,0.4,0.2,0').split(',').map(Number) : null;
+  const shots = downs?.length ?? Number(flag('--shots', '8'));
   const views = flag('--views', 'side').split(',');
   const guard = args.includes('--guard');
   await page.evaluate(async ({ stage, weapon }) => {
@@ -187,14 +189,21 @@ if (mode === 'gait') {
   for (const v of views) {
     await page.evaluate((a) => (window.__view = { yaw: a, d: 4.4 }), VIEWS[v]);
     for (let k = 0; k < shots; k++) {
-      await page.evaluate(async ({ k, shots, speed, cycles, guard }) => {
+      await page.evaluate(async ({ k, shots, speed, cycles, guard, down }) => {
         const { pose } = await import('/src/render/poses.ts');
         const { cadence } = await import('/src/render/stridePhase.ts');
+        const { BEARING } = await import('/src/render/playerBearing.ts');
         const { createPlayerCloth } = await import('/src/render/playerCloth.ts');
         const f = window.__walker;
         const w = window.__walk;
-        const t = (k / shots) * cycles / cadence(speed); // seconds into the walk
+        const t = down === null ? (k / shots) * cycles / cadence(speed) : 0; // seconds into the walk
         const at = (s) => {
+          if (down !== null) { // (getting up, as quickly as he does)
+            f.root.position.set(w.x, w.y, w.z);
+            pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 1.1, guard: false, flinch: 0, rollYaw: 0, time: 9 + s, kneel: Math.min(1, down - s / BEARING.kneel.up), weapon: w.weapon });
+            f.root.updateMatrixWorld(true);
+            return;
+          }
           f.root.position.set(w.x + Math.sin(w.yaw) * speed * s, w.y, w.z + Math.cos(w.yaw) * speed * s);
           pose(f, { move: null, def: undefined, frame: 0, speed, stride: 2 * Math.PI * cadence(speed) * s, guard, flinch: 0, rollYaw: 0, time: 9 + s, weapon: w.weapon });
           f.root.updateMatrixWorld(true);
@@ -206,10 +215,10 @@ if (mode === 'gait') {
           cloth(9 + t - i / 60, false, true);
         }
         window.__pose = () => at(t);
-      }, { k, shots, speed, cycles, guard });
+      }, { k, shots, speed, cycles, guard, down: downs ? downs[k] : null });
       await page.waitForTimeout(500);
       await page.evaluate(() => window.__pose()); // the figure's own view of the real player is not touched: this one is posed by hand, again just before the picture
-      await shot(`gait_${speed}_${v}_${String(k).padStart(2, '0')}`);
+      await shot(`${downs ? `kneel_${weapon}` : `gait_${speed}`}_${v}_${String(k).padStart(2, '0')}`);
     }
   }
 }

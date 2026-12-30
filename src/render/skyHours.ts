@@ -55,7 +55,7 @@ export function createSkyHours(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
       u.uTurn.value = (((turn - held) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
       if (atm.afterglow > 0.01) {
         const c = u.uHourGlow.value as THREE.Vector3;
-        const w = (HOURS.tint * atm.afterglow) / HOURS.band;
+        const w = ((HOURS.tint * atm.afterglow) / HOURS.band) * (u.uAbove.value as number);
         worldUniforms.uAmbient.value.set(worldUniforms.uAmbient.value.x + c.x * w, worldUniforms.uAmbient.value.y + c.y * w, worldUniforms.uAmbient.value.z + c.z * w); // a warm cast on the nearest ground
       }
       if (atm.dawn > 0.01) {

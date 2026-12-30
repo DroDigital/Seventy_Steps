@@ -157,9 +157,9 @@ export function createGobbets(scene: THREE.Scene, g: Game, host: PhysicsHost, po
         const [side, turn] = [rand(-0.6, 0.6), new THREE.Quaternion().random()];
         const body: RigidBody = f.world.createRigidBody(looseBody({ x: from.x + rand(-0.06, 0.06), y: from.y + rand(-0.06, 0.06), z: from.z + rand(-0.06, 0.06) }, turn)
           .setLinvel((dir.x - dir.z * side) * speed, rand(...GOBBETS.up), (dir.z + dir.x * side) * speed).setAngvel({ x: rand(-12, 12), y: rand(-12, 12), z: rand(-12, 12) }));
-        f.shape((isBone ? ColliderDesc.capsule(size * long * 0.8, size * 0.4) : ColliderDesc.cuboid(size * 0.95, size * 0.6, size * 0.85)).setDensity(isBone ? 1500 : 1050).setFriction(isBone ? 0.5 : 0.95).setRestitution(isBone ? 0.18 : 0.02), body);
+        f.shape((isBone ? ColliderDesc.capsule(size * long * 0.8, size * 0.4) : ColliderDesc.cuboid(size * 0.95, size * 0.6, size * 0.85)).setDensity(isBone ? 1500 : 1050).setFriction(isBone ? 0.5 : 0.95).setRestitution(isBone ? 0.18 : 0.02), body, 'lump');
         const lump: Lump = {
-          bodies: [body], matter: 'gobbet', size, long, bone: isBone, blood: dyed, born: time, landed: false, soft: () => (lump.landed && !isBone ? 5 : 0),
+          bodies: [body], matter: 'gobbet', lump: true, size, long, bone: isBone, blood: dyed, born: time, landed: false, soft: () => (lump.landed && !isBone ? 5 : 0),
           most: isBone ? dyed : mixRgb(meat, dyed, bloody.meat), pale: isBone ? mixRgb(hard, dyed, bloody.bone) : mixRgb(Math.random() < 0.3 ? fat : pale, dyed, bloody.pale), // (one here and there has the fat still on it)
         };
         f.add(lump);

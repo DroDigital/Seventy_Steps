@@ -3,8 +3,9 @@
  * (`PartBegun`, kept in the save's `told` as `part:<id>`), and what is said when the investigator is out of their depth: on first
  * coming into a realm whose horrors are beyond them (`deep:<region>`, once for a save), and on rising after a fall to a horror that
  * is, or to anything else in a realm that asks more than they have (at the first such fall to it, or there, and every `THREAT.again` after).
- * What is nearer their strength is named after it, with the way there, in a notice of its own (guidance.ts; 2026-12-27: only the journal's
- * page was, before), and all are said `THREAT.after` frames on, when the veil has lifted (`later`). Pure: no Three.js.
+ * What is nearer their strength is named after it (alone, as they come into a realm: that it is beyond them stands on its card), with
+ * the way there, in a notice of its own (guidance.ts; 2026-12-27: only the journal's page was, before), and all are said `THREAT.after`
+ * frames on, when the veil has lifted (`later`). Pure: no Three.js.
  */
 
 import { story, t } from '../core/i18n';
@@ -101,7 +102,7 @@ export function registerJourney(g: Game): void {
     const ow = g.overworld;
     if (!ow || ow.told.has(`deep:${e.region}`) || landGrade(g, e.region) !== 'beyond') return;
     ow.told.add(`deep:${e.region}`);
-    later(g, t('threat.notice.land'), fitWords(g, e.region) || journeyPage());
+    later(g, '', fitWords(g, e.region) || journeyPage()); // (that its horrors are beyond them stands under its name as they come in, ui/realmCards.ts: until 2026-12-29 it was read out once more a moment later)
   });
   g.events.on('Died', (e) => {
     if (e.entity !== g.player.id || !g.overworld) return;

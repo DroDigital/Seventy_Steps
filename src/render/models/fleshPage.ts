@@ -7,6 +7,7 @@
 import { BLOOD, isWet, type BloodKind } from '../../data/gore';
 import type { Matter } from '../../data/impact';
 import { CUTAWAY, STUMP, type Cutaway } from '../../data/stumpTuning';
+import { createAhead } from '../ahead';
 import type { Flesh } from './flesh';
 
 /** The page: `cell` texels to one face, so many stages across, and what lies in its rows. */
@@ -81,61 +82,102 @@ function flesh(row: FaceRow, m: Cutaway, x: number, y: number, u: number, v: num
   return [by(mix(m.meat, m.pale, 0.62 * grain * noise(u / 1.8, v / 1.8, which + 11)), tone), 0.62];
 }
 
-/** Blood over it, as far as it has come up at `stage` (0..1): what the blade drew across it, then from the vessels outward and in the hollows first. */
-function bloodied(rgb: Rgb, takes: number, blood: readonly number[], stage: number, well: number, u: number, v: number): Rgb {
-  const lies = 0.55 * noise(u / 4.2, v / 4.2, 21) + 0.25 * noise(u / 1.7, v / 1.7, 23) + 0.2 * hash(u, v, 25);
-  const drawn = 0.5 * Math.max(0, noise((u + v * 0.3) / 9, (v - u * 0.2) / 1.3, 29) - 0.35); // (in long streaks)
-  const deep = stage * 1.3 + takes * 0.42 + well + drawn - 0.5 - lies;
-  const [low, mid, most] = [...blood].sort((a, b) => a - b).map(Math.sqrt);
-  const k = 0.45 + 0.4 * stage; // a film of it: what lies under shows through, in its colour (its least hue drawn up to the next, or pale fat under red would be orange)
-  const stained = rgb.map((c, i) => c * (0.94 + ((Math.sqrt(blood[i]) === low ? low + (mid - low) * 0.75 : Math.sqrt(blood[i])) / (most || 1) - 1) * k)) as Rgb;
-  if (deep <= 0) return stained;
-  return mix(stained, by(blood, 0.98 - 0.3 * hash(u, v, 27)), Math.min(0.94, 0.35 + deep * 2));
+/** How the blood lies about a face, whatever its stage: the bare flesh under it, and where it gathers. */
+interface Ground { rgb: Rgb; takes: number; lies: number; drawn: number; clot: number; wells: readonly number[] }
+
+function groundAt(row: FaceRow, m: Cutaway, blood: readonly number[], u: number, v: number): Ground {
+  const [x, y] = [(u - 15.5) / 15, (v - 15.5) / 15];
+  const s = Math.max(1, Math.hypot(x, y));
+  const [bare, takes] = flesh(row, m, x / s, y / s, u, v);
+  let rgb = bare;
+  const wells: number[] = [];
+  for (const [a, b, r] of PIPES[row]) {
+    const d = Math.hypot(x - a, y - b);
+    wells.push(1 - d / 0.55);
+    if (d < r) rgb = d < r * 0.55 ? by(blood, 0.4) : mix(m.pale, m.seam, 0.5);
+  }
+  return {
+    rgb, takes, wells,
+    lies: 0.55 * noise(u / 4.2, v / 4.2, 21) + 0.25 * noise(u / 1.7, v / 1.7, 23) + 0.2 * hash(u, v, 25),
+    drawn: 0.5 * Math.max(0, noise((u + v * 0.3) / 9, (v - u * 0.2) / 1.3, 29) - 0.35), // (in long streaks)
+    clot: 0.98 - 0.3 * hash(u, v, 27),
+  };
 }
 
-const made = new Map<string, Uint8Array>();
-/** The page of a matter that bleeds so: RGBA, `PAGE.width` by `PAGE.height`; alpha 0, as nothing of it shines of itself. */
-export function fleshPage(matter: Matter, spilt: BloodKind): Uint8Array {
+/** The blood at one stage (0..1) of its coming up: its colour then, and how it stains what lies under it. */
+interface Film { stage: number; blood: readonly number[]; stain: readonly number[] }
+
+function filmOf(stage: number, blood: readonly number[]): Film {
+  const [low, mid, most] = [...blood].sort((a, b) => a - b).map(Math.sqrt);
+  const k = 0.45 + 0.4 * stage; // a film of it: what lies under shows through, in its colour (its least hue drawn up to the next, or pale fat under red would be orange)
+  return { stage, blood, stain: blood.map((c) => 0.94 + ((Math.sqrt(c) === low ? low + (mid - low) * 0.75 : Math.sqrt(c)) / (most || 1) - 1) * k) };
+}
+
+/** Blood over a face, as far as it has come up: what the blade drew across it, then from the vessels outward and in the hollows first. */
+function bloodied(g: Ground, { stage, blood, stain }: Film): Rgb {
+  let well = 0;
+  for (const w of g.wells) well = Math.max(well, 0.75 * stage * w);
+  const deep = stage * 1.3 + g.takes * 0.42 + well + g.drawn - 0.5 - g.lies;
+  const stained: Rgb = [g.rgb[0] * stain[0], g.rgb[1] * stain[1], g.rgb[2] * stain[2]];
+  if (deep <= 0) return stained;
+  return mix(stained, by(blood, g.clot), Math.min(0.94, 0.35 + deep * 2));
+}
+
+/** The matter of a body and the blood in it: one of each pair, so that what is made of it can be kept by it. */
+export interface Meat { readonly matter: Matter; readonly spilt: BloodKind }
+const meats = new Map<string, Meat>();
+export function meatOf(matter: Matter, spilt: BloodKind): Meat {
   const key = `${matter}:${spilt}`;
-  const had = made.get(key);
-  if (had) return had;
+  let meat = meats.get(key);
+  if (!meat) meats.set(key, (meat = { matter, spilt }));
+  return meat;
+}
+
+/**
+ * The pages, painted a few rows at a time as soon as a body that may come apart is struck (modelViews.ts): painted at the first cut itself, and every texel anew for each
+ * of the blood's eight stages, one held the picture for a tenth of a second (2026-12-30).
+ */
+export const pages = createAhead<Meat, Uint8Array>(paint);
+/** The page of a matter that bleeds so: RGBA, `PAGE.width` by `PAGE.height`; alpha 0, as nothing of it shines of itself. */
+export const fleshPage = (matter: Matter, spilt: BloodKind): Uint8Array => pages.now(meatOf(matter, spilt));
+
+function* paint({ matter, spilt }: Meat): Generator<void, Uint8Array> {
   const m = CUTAWAY[matter];
   const out = new Uint8Array(PAGE.width * PAGE.height * 4);
   const blood = BLOOD[spilt === 'none' ? 'dark' : spilt];
   const wet = isWet(spilt);
-  const put = (x: number, y: number, rgb: Rgb): void => rgb.forEach((c, k) => { out[(y * PAGE.width + x) * 4 + k] = Math.round(255 * Math.min(1, Math.max(0, c))); });
-  for (let c = 0; c < PAGE.stages; c++) {
-    const stage = wet ? STUMP.blood[c] : 0;
-    const old = c < 6 ? blood : mix(blood, by(blood, 0.5), (c - 5) * 0.4); // (it clots, and darkens)
-    for (const row of ['limb', 'neck', 'soft'] as const) for (let v = 0; v < 32; v++) for (let u = 0; u < 32; u++) {
-      const [x, y] = [(u - 15.5) / 15, (v - 15.5) / 15];
-      const s = Math.max(1, Math.hypot(x, y));
-      const [rgb, takes] = flesh(row, m, x / s, y / s, u, v);
-      let well = 0;
-      let at = rgb;
-      for (const [a, b, r] of PIPES[row]) {
-        const d = Math.hypot(x - a, y - b);
-        well = Math.max(well, 0.75 * stage * (1 - d / 0.55));
-        if (d < r) at = d < r * 0.55 ? by(blood, 0.4) : mix(m.pale, m.seam, 0.5);
-      }
-      put(c * 32 + u, PAGE.rows[row] * 32 + v, wet ? bloodied(at, takes, old, stage, well, u, v) : at);
+  const films = Array.from({ length: PAGE.stages }, (_, c) => filmOf(wet ? STUMP.blood[c] : 0, c < 6 ? blood : mix(blood, by(blood, 0.5), (c - 5) * 0.4))); // (it clots, and darkens)
+  const put = (x: number, y: number, rgb: Rgb): void => {
+    const at = (y * PAGE.width + x) * 4;
+    for (let k = 0; k < 3; k++) out[at + k] = Math.round(255 * Math.min(1, Math.max(0, rgb[k])));
+  };
+  for (const row of ['limb', 'neck', 'soft'] as const) for (let v = 0; v < 32; v++) {
+    for (let u = 0; u < 32; u++) {
+      const ground = groundAt(row, m, blood, u, v);
+      films.forEach((film, c) => put(c * 32 + u, PAGE.rows[row] * 32 + v, wet ? bloodied(ground, film) : ground.rgb));
     }
-    for (let v = 0; v < 16; v++) for (let u = 0; u < 16; u++) {
+    if (v % 4 === 3) yield;
+  }
+  for (let v = 0; v < 16; v++) {
+    for (let u = 0; u < 16; u++) {
       const [x, y] = [(u - 7.5) / 7, (v - 7.5) / 7];
       const s = Math.hypot(x, y);
       const g = hash(u, v, 41);
       const foot = 1 - v / 15; // (the shaft stands on v 0)
       const shaft = by(m.hard, 0.8 + 0.22 * noise(u / 1.3, v / 5, 43));
-      put(c * 32 + u, 96 + v, wet ? mix(shaft, by(old, 1.3), Math.min(0.92, (foot * 1.1 - 0.12 + stage * 0.6) * (0.5 + 0.9 * noise(u / 2, v / 3, 45)))) : by(shaft, 0.75 + 0.25 * (1 - foot)));
       const end = s > 0.62 ? by(m.hard, 0.92 + 0.14 * g) : by(mix(m.marrow, m.fat, 0.3 * g), 0.8 + 0.3 * g);
-      put(c * 32 + 16 + u, 96 + v, wet ? mix(end, by(old, 1.25), s > 0.62 ? (0.25 + stage * 0.6) * noise(u / 2.2, v / 2.2, 53) : Math.min(0.9, 0.3 + stage)) : end);
       const sinew = by(mix(m.seam, m.hard, 0.45), 0.85 + 0.3 * noise(u / 1.2, v / 6, 47));
-      put(c * 32 + u, 112 + v, wet ? mix(sinew, by(old, 1.4), 0.25 + 0.55 * stage * noise(u / 2, v / 2, 49)) : sinew);
       const inside = by(mix(m.fat, m.skin, 0.4), 0.85 + 0.25 * g);
-      put(c * 32 + 16 + u, 112 + v, wet ? mix(inside, by(old, 1.4), 0.3 + 0.6 * stage * noise(u / 2.4, v / 2.4, 51)) : inside);
+      const [onShaft, onEnd, onSinew, onInside] = [0.5 + 0.9 * noise(u / 2, v / 3, 45), noise(u / 2.2, v / 2.2, 53), noise(u / 2, v / 2, 49), noise(u / 2.4, v / 2.4, 51)];
+      films.forEach(({ stage, blood: old }, c) => {
+        put(c * 32 + u, 96 + v, wet ? mix(shaft, by(old, 1.3), Math.min(0.92, (foot * 1.1 - 0.12 + stage * 0.6) * onShaft)) : by(shaft, 0.75 + 0.25 * (1 - foot)));
+        put(c * 32 + 16 + u, 96 + v, wet ? mix(end, by(old, 1.25), s > 0.62 ? (0.25 + stage * 0.6) * onEnd : Math.min(0.9, 0.3 + stage)) : end);
+        put(c * 32 + u, 112 + v, wet ? mix(sinew, by(old, 1.4), 0.25 + 0.55 * stage * onSinew) : sinew);
+        put(c * 32 + 16 + u, 112 + v, wet ? mix(inside, by(old, 1.4), 0.3 + 0.6 * stage * onInside) : inside);
+      });
     }
+    if (v % 4 === 3) yield;
   }
-  made.set(key, out);
   return out;
 }
 

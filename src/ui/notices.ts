@@ -8,9 +8,10 @@ import { fill } from './glyphs';
 import { el, setStyle } from './hudKit';
 import { keyed } from './keyCaps';
 import { reducedMotion } from './menuFx';
-import { createNoticeBoard, createNoticeClock } from './noticeFade';
+import { createAside, createNoticeBoard, createNoticeClock } from './noticeFade';
 import { SIGNS, type SignName } from './signs';
 import { shadeGround } from './softShade';
+import { sentencesOf } from './typeset';
 import type { Slot } from './centreColumn';
 
 /** `mind`: what the mind does; `good`, `ill`: what came of it; `tale`: the tale speaks, and not the game. */
@@ -37,15 +38,31 @@ export function parted(text: string): readonly [main: string, more: string] {
   return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 3)];
 }
 
+/** Writes `text` with its keys drawn, each sentence whole on a row where the rows are wide enough for it (2026-12-29: the last word of a border's warning stood alone on a second). */
+function write(host: HTMLElement, text: string): void {
+  host.replaceChildren();
+  const sentences = sentencesOf(text);
+  if (sentences.length < 2) return void keyed(host, text);
+  sentences.forEach((words, i) => {
+    if (i) host.append(' ');
+    keyed(el('display:inline-block', '', host), words);
+  });
+}
+
 export interface Notices {
   readonly say: Say;
-  /** `held`: the notices' clock stands (a rest, a talk); `seen`: they can be read now. */
+  /** Whether the notice that is up now names `what`. */
+  readonly tells: (what: string) => boolean;
+  /** `held`: the notices' clock stands (a screen is open, a cutscene is on); `seen`: they can be read now. */
   update(page: number, held: boolean, seen: boolean): void;
   clear(): void;
 }
 
-/** `mute`: nothing more is written on the screen (a death), but what must be read is kept for after it. */
-export function createNotices(slot: Slot, mute: () => boolean): Notices {
+/**
+ * `mute`: nothing more is written on the screen (a death), but what must be read is kept for after it. `screen`: a screen holds the world, so it is the screen itself that says what is said now
+ * (a find's card, of the weapon taken up): only the last of it is shown, and only if the screen is put away at once.
+ */
+export function createNotices(slot: Slot, mute: () => boolean, screen: () => boolean = () => false): Notices {
   const it = el('', '', slot.root);
   it.className = 'said';
   const ground = el(`background:${shadeGround(0.5)}`, '', it);
@@ -61,27 +78,31 @@ export function createNotices(slot: Slot, mute: () => boolean): Notices {
   };
   const [main, more] = [line('main'), line('more')];
 
+  let up = ''; // the words of the notice on the screen
   const board = createNoticeBoard<Look>((text, look) => {
-    if (!text) return '';
+    if (!text) return (up = '');
     const [first, rest] = parted(text);
     const colour = look?.colour ?? (look?.tone && TONES[look.tone]) ?? '';
     if (colour) it.style.setProperty('--tone', colour);
     else it.style.removeProperty('--tone');
     Object.assign(it.dataset, { tone: look?.tone ?? '', marked: look?.mark ? '1' : '0', more: rest ? '1' : '0' });
     mark.textContent = look?.mark ? SIGNS[look.mark] : '';
-    main.replaceChildren();
-    more.replaceChildren();
-    keyed(main, first);
-    if (rest) keyed(more, rest);
-    return fill(text);
+    write(main, first);
+    write(more, rest);
+    return (up = fill(text));
   });
   const clock = createNoticeClock(performance.now());
+  const aside = createAside<Look>();
+  const say: Say = (text, look) => void ((look?.must || !mute()) && board.say(text, clock.now, look?.must, look, look?.stead));
 
   return {
-    say: (text, look) => void ((look?.must || !mute()) && board.say(text, clock.now, look?.must, look, look?.stead)),
+    say: (text, look) => (!look?.must && screen() ? aside.keep(text, performance.now(), look) : say(text, look)),
+    tells: (what) => what !== '' && board.opacity(clock.now) > 0.3 && up.includes(what),
     clear: () => board.clear(clock.now),
     update(page, held, seen) {
       clock.set(page, held);
+      const last = screen() ? null : aside.take(page);
+      if (last) say(last.text, last.look);
       board.step(clock.now, seen);
       const at = board.motion(clock.now);
       slot.show(at.opacity > 0.005 && seen);

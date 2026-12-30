@@ -17,5 +17,5 @@ it('is imported by nothing that starts with the game, but for its types', () => 
     grown = false;
     for (const f of text.keys()) if (!needs.has(f) && imports(f).some((i) => i.startsWith('.') && needs.has(relative('.', join(dirname(f), `${i}.ts`))))) grown = !!needs.add(f);
   }
-  expect([...needs].map((f) => relative('src/render', f)).sort()).toEqual(['breaks/fallingPieces.ts', 'debris.ts', 'physics/doll.ts', 'physics/fallen.ts', 'physics/kit.ts']);
+  expect([...needs].map((f) => relative('src/render', f)).sort()).toEqual(['breaks/fallingPieces.ts', 'debris.ts', 'physics/doll.ts', 'physics/fallen.ts', 'physics/kit.ts', 'physics/limbs.ts', 'physics/rehearse.ts']);
 });

@@ -29,7 +29,7 @@ export function shaftStrength(i: { moonY: number; veil: number; mist: number }):
 }
 
 export interface MoonShafts {
-  /** Each drawn frame: `moonY` the moon's height, `mist` the mist's density, `on` whether the open air is where the camera is (not under a roof, not the arena). */
+  /** Each drawn frame: `moonY` the moon's height, `mist` the mist's density, `on` whether the open air is to be seen from where the camera is (not the arena, nor deep in a dungeon: world/openings.ts). */
   update(time: number, moonY: number, mist: number, weather: Weather | undefined, on: boolean): void;
 }
 

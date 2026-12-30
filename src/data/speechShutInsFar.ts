@@ -17,6 +17,7 @@ export const FAR_THROUGH: Readonly<Record<string, Through>> = {
       '[despairing] It won\'t turn. You see? He only has to lean on me a little.',
       'He\'s in his own old house, the one that stands by itself, out past the last of the streets. Kill him whatever face he\'s wearing. Don\'t stop because it\'s hers. [sadly] She\'s been dead since before I met her.',
     ],
+    still: 1,
     done: [
       '[joyfully] I knocked on my own door, just now, from the inside. Three and two. Nobody answered but me. I was so happy I had to sit down.',
       'If you knock at the captain\'s widow\'s, down at the end of the town, [softly] go gently. She has a rope under her bed, and she won\'t look at it.',
@@ -36,6 +37,7 @@ export const FAR_THROUGH: Readonly<Record<string, Through>> = {
       '[low voice] It\'s her eye. She comes in to the beach and looks at you, and then your hands aren\'t your own. Look at anything else. Her teeth. The foam. Your own two feet.',
       'Fifty foot, that was the BABY. [earnestly] You\'ll remember that, won\'t you?',
     ],
+    still: 1,
     after: ['Martin\'s Beach, by the old inn. If you find a rope in your hands, [firmly] let go of it.'],
     done: [
       '[softly] I dreamt that he let go. He came up the beach with his boots full, and asked what was for supper.',
@@ -57,6 +59,7 @@ export const FAR_THROUGH: Readonly<Record<string, Through>> = {
       'There it goes, on the fire. You hear that? [whispers] Paint doesn\'t HISS like that.',
       '[gravely] She\'ll have felt it. She\'ll be up out of the lime and walking the old porch, with all that hair awake. Don\'t look her in the face. Watch the hair.',
     ],
+    still: 2,
     after: ['The old house, what the fire left of it. She always did like to be looked at. [dryly] Don\'t oblige her.'],
     done: [
       'I found one long black hair in the grate. [quietly] I lit the fire again, and sat with it till it was gone.',
@@ -77,6 +80,7 @@ export const FAR_THROUGH: Readonly<Record<string, Through>> = {
       '[reading slowly] "I wonder how I shall look when the earth is cleared and there are no earth beings on it." [pause] He wrote that before he could shave.',
       '[grimly] He isn\'t dead. He\'s only not FINISHED, up there at the farm, and he\'s got no coat on now to hide it. The dogs always went for him low. I\'d do the same.',
     ],
+    still: 2,
     done: [
       '[fondly] Every dog in Dunwich lay down and went to sleep, all at once. I went out on the step and listened to them snore.',
       'You go careful in Vermont. There\'s a man up there who won\'t come to his window. [quietly] Don\'t you ask him to.',
@@ -132,6 +136,7 @@ export const FAR_THROUGH: Readonly<Record<string, Through>> = {
       'There\'s Greek on the base. [quietly] I know what it says. Hypnos. I gave him a face, and he\'s been going about in it.',
       'He\'s in the tower where I used to work. He\'s very beautiful, and you will want to lie down. [sharply] Don\'t.',
     ],
+    still: 1,
     after: ['Still awake. Still awake. [hopefully] Is he dead? No, you\'d have said.'],
     done: [
       '[astonished] I slept. There was nothing in it at ALL. It\'s the finest thing I\'ve ever made.',
@@ -152,6 +157,7 @@ export const FAR_THROUGH: Readonly<Record<string, Through>> = {
       '[hushed] Then it\'s awake, and I have no words for that. Bokrug comes up at the old quay of Ib, when the mist is green. He\'s very great and very old, and he waited a thousand years for Sarnath.',
       'He won\'t hurry. [ruefully] That\'s the only good thing I can tell you about him.',
     ],
+    still: 1,
     after: ['[worried] The lake\'s higher than it was an hour ago. I\'ve had it measured.'],
     done: [
       '[relieved] The steps are dry. I\'ve had three people look at them.',

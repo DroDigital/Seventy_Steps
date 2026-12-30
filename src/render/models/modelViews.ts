@@ -47,6 +47,7 @@ import { globesOf, layEchoes } from './modelGlobes';
 import { bodyShown, fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelFallen } from './modelFallen';
+import { meatOf, pages } from './fleshPage';
 import { lengths } from './modelCut';
 import type { Carve, Remnant } from './modelSever';
 import { besideClip, createStruck, frameOf, jolt, layStruck, stepStruck, type Beside, type Struck } from './modelStruck';
@@ -448,7 +449,10 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       rows.set(HEAD, o);
       const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
-      if (struck && kind !== 'death' && comesApart(key)) lengths.want(model);
+      if (struck && kind !== 'death' && comesApart(key)) {
+        lengths.want(model);
+        pages.want(meatOf(matterOf(key), goreOf(key)[1]));
+      }
       const falls = struck && !spec && d.weird <= 0 && !fight && !recipe.keeps && !deathOf(key) && goreOf(key)[0] !== 'split'; // an ordinary creature with bones in it: it answers a blow with the whole of it, and falls as a body (docs/IMPACT.md)
       const plan = falls ? plans.get(model) : undefined;
       body.beside = plan ? body.beside ?? besideClip(frameOf(model, plan), model, scale) : undefined; // (a blow is laid through the whole of it: modelStruck.ts)

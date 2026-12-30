@@ -20,8 +20,8 @@ import { driftAt } from './warpWaves';
 
 export interface Sky {
   readonly mesh: THREE.Mesh;
-  /** Follows the camera; `region` picks the realm's sky (null: the plain night), `enclosed` closes it off. */
-  update(camera: THREE.Camera, time: number, region: string | null, enclosed: boolean): void;
+  /** Follows the camera; `region` picks the realm's sky (null: the plain night), `enclosed`: the lens is under a roof; `seen`: the sky shows from there, through a doorway if it is (world/openings.ts); else it is closed off. */
+  update(camera: THREE.Camera, time: number, region: string | null, enclosed: boolean, seen?: boolean): void;
   /** How wrong the stars are, 0..1, and how fast they spin, radians a second (fx.ts `strange`, `spin`): a failing mind's. */
   strange(amount: number, spin: number): void;
 }
@@ -56,6 +56,7 @@ export function createSky(look: RealmLook): Sky {
     uHole: { value: 0 },
     uAuroraTint: { value: new THREE.Vector3(1, 1, 1) },
     uOpen: { value: 1 },
+    uAbove: { value: 1 }, // (no shader's: whether the lens itself is under it, for what falls from it on whoever stands there: overcast.ts, skyHours.ts)
     uWrong: { value: 0 },
     uCrawl: { value: 0 },
     uTrail: { value: 0 },
@@ -94,7 +95,7 @@ export function createSky(look: RealmLook): Sky {
       u.uWrong.value = amount;
       spin = Math.max(0, rate);
     },
-    update(camera, time, region, enclosed) {
+    update(camera, time, region, enclosed, seen = !enclosed) {
       camera.getWorldPosition(mesh.position);
       const jumped = was.distanceToSquared(mesh.position) > SKY.jump * SKY.jump;
       was.copy(mesh.position);
@@ -122,7 +123,8 @@ export function createSky(look: RealmLook): Sky {
       ease(u.uHole, cosmos.hole, k);
       easeVec(u.uAuroraTint, cosmos.aurora, k);
       still += (cosmos.still - still) * k;
-      ease(u.uOpen, enclosed ? 0 : 1, Math.min(1, dt / SKY.close));
+      ease(u.uOpen, seen ? 1 : 0, Math.min(1, dt / SKY.close));
+      ease(u.uAbove, enclosed ? 0 : 1, Math.min(1, dt / SKY.close));
       u.uFogColor.value.set(...look.now.haze); // the realm's, already eased (render/realmLook.ts)
       u.uHorizon.value.set(...look.now.horizon);
       u.uZenith.value.set(...look.now.zenith);

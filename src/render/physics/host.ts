@@ -34,6 +34,7 @@ export function createPhysicsHost(g: Game): PhysicsHost {
     if (e.entity === g.player.id) clear();
   });
   const ready = import('./kit').then((k) => {
+    k.rehearse(); // (while the world is still being made: or the first kill would wait for it)
     fallen = k.createFallen(g);
     kit = k;
   }).catch((err) => console.warn('The physics of the fallen is unavailable', err));

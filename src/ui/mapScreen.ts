@@ -25,7 +25,7 @@ import type { MapPlace } from '../world/mapData';
 import { realmAt } from '../world/worldMap';
 import { drawBeacon } from './leadMark';
 import { workArt } from './mapArt';
-import { buildCard, buildHints, buildKey, drawCompass, drawCrosshair, drawScale, drawTip, keyOpenPref, rememberKeyOpen, type KeyPanel, type SignCard } from './mapChrome';
+import { buildCard, buildHints, buildKey, buildWord, drawCompass, drawCrosshair, drawScale, drawTip, keyOpenPref, rememberKeyOpen, type KeyPanel, type SignCard } from './mapChrome';
 import { realmOpening } from './mapFit';
 import { markAt, type Mark } from './mapMarks';
 import { buildRealmBar, knownRealms, realmAnchor, realmHeading, realmHere, realmTurn, type RealmBar } from './mapRealms';
@@ -41,6 +41,7 @@ const ZOOM = [1, 10] as const;
 const PAN = 0.6; // screen widths a second, held
 const ART_MS = 11; // milliseconds a frame for drawing the map's art while the map is open: the world behind it is not drawn meanwhile (render/heldPicture.ts)
 const CLEAR_AGAIN = 3000; // ms between the two presses that clear every marker
+const WORD_MS = 2600; // how long what is said of the markers stands over the keys
 /** UI pixels from the right and from the top that a sign's card lies over, and what it lies over in a window lower than `LOW` (ui/menuCss.ts, `@container chart`). */
 const [CARD, CARD_LOW, LOW] = [[390, 430], [300, 270], 620] as const;
 const CLICK_PX = 5; // a press that moves less than this is a click, not a drag
@@ -66,6 +67,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
   let key: KeyPanel | null = null;
   let head: HTMLElement | null = null; // its title, in the corner
   let bar: RealmBar | null = null; // the row of the known realms' names
+  let say: (words: string, ms: number) => void = () => undefined; // over the row of keys
   let keyOpen = keyOpenPref(); // the key is a tab, shut until asked for (L, the pad's X or a click) and left as it was last (2026-10-25)
   let heading = ['', '']; // the realm, and how much of it is charted
   let pointer: { x: number; y: number } | null = null; // the mouse, in canvas pixels
@@ -115,7 +117,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     if (on?.kind === 'marker') return void (on.at && removeMarker(g, on.at));
     const [x, z] = [worldX(view, x0), worldZ(view, y0)];
     if (!shown.some((r) => r.id === realmAt(x, z)?.id)) return; // on the shown realm's own ground
-    if (addMarker(g, { x, z }) === 'full') g.events.emit('Notice', { text: t('n.markersFull', { n: MARKER.most }), mark: 'chart' });
+    if (addMarker(g, { x, z }) === 'full') say(t('n.markersFull', { n: MARKER.most }), WORD_MS);
   };
   /** Clears every marker, asked for twice: the first press says how many there are, a second within CLEAR_AGAIN ms clears them (round 68; a stray Backspace had lost them all, with nothing said). */
   let clearArmed = 0;
@@ -125,12 +127,12 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
     const now = performance.now();
     if (now - clearArmed > CLEAR_AGAIN) {
       clearArmed = now;
-      g.events.emit('Notice', { text: t('n.markersClear', { n }), mark: 'chart' });
+      say(t('n.markersClear', { n }), CLEAR_AGAIN); // (as long as the second press counts)
       return;
     }
     clearArmed = 0;
     clearMarkers(g);
-    g.events.emit('Notice', { text: t('n.markersCleared', { n }), mark: 'chart' });
+    say(t('n.markersCleared', { n }), WORD_MS);
   };
   const zoomBy = (k: number): void => {
     zoom = Math.min(ZOOM[1], Math.max(ZOOM[0], zoom * k));
@@ -209,6 +211,7 @@ export function createMapScreen(g: Game, painter: MapPainter, go: (words: string
       key = buildKey(foot, keyOpen, (open) => rememberKeyOpen((keyOpen = open)), deviceInUse() === 'pad');
       showPrompt(deviceInUse() === 'pad' ? signAtPoint(view.aim) : chosen);
       buildHints(foot, deviceInUse() === 'pad', keyName(keyLayout.map), realms.length > 1);
+      say = buildWord(foot);
     },
     keys(e) {
       if (e.type !== 'keydown') return;

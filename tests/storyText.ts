@@ -18,8 +18,7 @@ import { arrivalOf } from '../src/data/cutscenesMore';
 import { phaseScene } from '../src/data/cutscenesPhase';
 import { ENDINGS } from '../src/data/endings';
 import { bossLine } from '../src/data/speechLines';
-import { EDGES, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
-import { PETRIFIED } from '../src/systems/deathNotes';
+import { EDGES, ENDS, FRAGMENTS, GENERIC, SEAS, TIPS as BLOW_TIPS } from '../src/data/deathLines';
 import { CREDITS } from '../src/data/credits';
 import { DOCUMENTS } from '../src/data/documents';
 import { EPITAPHS } from '../src/data/epitaphs';
@@ -93,7 +92,7 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   deaths: () =>
     new Map<string, string[]>([
       ['library', lines(...Object.values(BLOW_TIPS))],
-      ['edges', lines(...EDGES, PETRIFIED)],
+      ['edges', lines(...EDGES, ...Object.values(ENDS))],
       ['seas', lines(...SEAS)],
       ['generic', lines(...GENERIC)],
       ...Object.entries(FRAGMENTS).map(([region, f]) => [region, lines(...f)] as [string, string[]]),

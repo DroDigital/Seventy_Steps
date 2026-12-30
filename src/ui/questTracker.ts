@@ -12,11 +12,13 @@
 
 import type { XZ } from '../core/geom';
 import { story, t as tr } from '../core/i18n';
+import type { Goal } from '../data/quests';
 import type { Game } from '../systems/components';
 import { engagedFights } from '../systems/bossFight';
 import { turnTo } from '../systems/guidance';
-import { currentLead } from '../systems/lead';
+import { currentLead, goalPlace } from '../systems/lead';
 import { grave, horrorGrade } from '../systems/threat';
+import { worldLayout } from '../world/placements';
 import { el, setStyle, setText } from './hudKit';
 import { reducedMotion } from './menuFx';
 import { distanceWords, goalLine } from './questBrief';
@@ -28,8 +30,16 @@ const HERE = 9; // metres from the place within which the pointer gives way to a
 const RESTING = 0.78; // the opacity of a tracker at rest
 const CROSSED_MS = 950; // how long a line that is done stands crossed out before the next is written in
 
+/** Whether the way there goes by `at`, a gate or an Elder Sign to travel from, and does not end at it: what is sought is not there, however close they stand. */
+export function onlyPassing(at: XZ | null, goal?: Goal): boolean {
+  const same = (p: XZ | null): boolean => !!at && !!p && p.x === at.x && p.z === at.z;
+  const { gates, signs } = worldLayout();
+  return [...gates, ...signs].some(same) && !(goal && same(goalPlace(goal)));
+}
+
 export interface QuestTracker {
-  update(): void;
+  /** `room`: how much of the screen's height, from its upper edge and in the interface's own pixels, is free for it: it is not drawn while it would reach past that (ui/lootFeed.ts). */
+  update(room?: number): void;
 }
 
 /** The angle, radians clockwise from the right of the screen, of a place seen from `from` by a camera turned to `yaw` (as the minimap turns its picture: ui/leadMark.ts `beaconPlace`). 0 points right, −π/2 straight ahead. */
@@ -61,6 +71,8 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   const second = createWay(other);
   let [key, since, readAt, at, instead]: [string, number, number, XZ | null, XZ | null] = ['', 0, -Infinity, null, null];
   let on = false;
+  let passing = false; // `at` is only where the way goes on
+  let [given, ends] = [Infinity, 0]; // the room it was last given, and how far down it reached then
   let next: { words: string; at: number } | null = null; // the line to be written in once the one before it has been crossed out
   const flag = (e: HTMLElement, of: string, is: boolean): void => {
     if ((e.dataset[of] === '1') !== is) e.dataset[of] = is ? '1' : '0';
@@ -77,7 +89,7 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
   };
 
   return {
-    update() {
+    update(room = Infinity) {
       const now = performance.now();
       if (!g.overworld || !shown() || engagedFights(g).length > 0) on = false;
       else if (now - readAt >= READ_MS) {
@@ -108,37 +120,42 @@ export function createQuestTracker(g: Game, root: HTMLElement, shown: () => bool
             }
           }
           at = lead.at;
+          passing = onlyPassing(at, lead.goal);
         }
       }
       if (next && now >= next.at) write(next.words, now);
       const fresh = now - since < NEW_MS;
-      setStyle(box, 'opacity', on ? (fresh ? '1' : String(RESTING)) : '0');
+      if (room !== given || (room < Infinity && readAt === now)) [given, ends] = [room, room < Infinity ? box.offsetTop + box.offsetHeight : 0];
+      const aside = ends > room; // (what was just picked up stands for four seconds: in a low window or with a large interface the two would be written over one another, and it goes first)
+      setStyle(box, 'transition', aside ? 'opacity .15s' : '');
+      setStyle(box, 'opacity', on && !aside ? (fresh ? '1' : String(RESTING)) : '0');
       if (!on) return;
       flag(box, 'new', fresh);
       const p = g.ecs.c.transform.get(g.player.id)!.pos;
-      main(p, at, yaw());
-      second(p, instead, yaw());
+      main(p, at, yaw(), passing);
+      second(p, instead, yaw(), onlyPassing(instead));
     },
   };
 }
 
-/** The way to a place, in a line of its own: a pointer turned as the minimap's picture is, and the distance; or, come to it, a word. */
-function createWay(box: HTMLElement): (from: XZ, to: XZ | null, yaw: number) => void {
+/** The way to a place, in a line of its own: a pointer turned as the minimap's picture is, and the distance; or, come to it, a word (not where the way only goes on from there: `passing`). */
+function createWay(box: HTMLElement): (from: XZ, to: XZ | null, yaw: number, passing?: boolean) => void {
   const where = el('', '', box);
   where.className = 'way';
   where.innerHTML = '<svg width="13" height="13" viewBox="-6.5 -6.5 13 13" aria-hidden="true"><path d="M6.4 0L-5.2 5.2L-2.6 0L-5.2 -5.2Z"/></svg>';
   const arrow = where.querySelector('svg')!;
   const away = el('', '', where);
   let turned = '';
-  return (from, to, yaw) => {
+  return (from, to, yaw, passing = false) => {
     const far = to ? Math.hypot(from.x - to.x, from.z - to.z) : 0;
+    const come = far <= HERE && !passing;
     setStyle(where, 'display', to ? 'flex' : 'none');
-    const turn = to && far > HERE ? `rotate(${pointerAngle(from, to, yaw).toFixed(2)}rad)` : '';
+    const turn = to && !come ? `rotate(${pointerAngle(from, to, yaw).toFixed(2)}rad)` : '';
     if (turn !== turned) {
       turned = turn;
       arrow.style.display = turn ? 'block' : 'none';
       arrow.style.transform = turn;
     }
-    setText(away, to ? (far > HERE ? distanceWords(far) : tr('hud.track.here')) : '');
+    setText(away, to ? (come ? tr('hud.track.here') : distanceWords(far)) : '');
   };
 }

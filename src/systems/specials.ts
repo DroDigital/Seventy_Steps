@@ -16,7 +16,7 @@ import { isAbsent, type Game } from './components';
 import { defOf, spawnCreature } from './creatures';
 import { spawnPool } from './hazards';
 import { playerEye } from './lockOn';
-import { loseSanity } from './sanity';
+import { cried, loseSanity } from './sanity';
 
 /** Who the creature is after: its brain's target, else the investigator. */
 export const targetOf = (g: Game, id: Entity): Entity => g.ecs.c.brain.get(id)?.target ?? g.player.id;
@@ -140,6 +140,7 @@ function gazeBuild(g: Game, by: Entity): void {
   r.gaze = Math.min(1, r.gaze + BOSS.gazeRate);
   if (r.gaze < 1) return;
   r.gaze = 0;
+  cried(g, g.ecs.c.actor.get(by)?.move, BOSS.gazeSanity);
   loseSanity(g, BOSS.gazeSanity);
   const a = g.ecs.c.actor.get(g.player.id)!;
   const po = g.ecs.c.poise.get(g.player.id);

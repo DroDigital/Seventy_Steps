@@ -6,7 +6,7 @@ import { FOG } from '../../data/playTuning';
 
 export const SHAFT_GLSL = /* glsl */ `
 ${MOON_MAPS}
-uniform vec4 uShaft; // gain, average exposure, reach, unused
+uniform vec4 uShaft; // gain, average exposure, reach, the brightest channel of the realm's mist at full (fog.ts mistScale)
 
 float moonReaches(vec3 p) {
   if (uShadow.x <= 0.0) return 1.0;
@@ -22,17 +22,21 @@ float moonReaches(vec3 p) {
   return mix(farLit, nearLit, weight);
 }
 
-// RGB is accumulated radiance, alpha the transmittance for the scene behind it.
-vec4 shaftAlong(vec3 dir, float len, float jitter) {
+// RGB is accumulated radiance, alpha the transmittance for the scene behind it. full: how bright the mists on the ray are at full, the open
+// air's and a room's each by the share of it that is seen (2026-12-30: what mistScale in fog.ts holds them to).
+vec4 shaftAlong(vec3 dir, float len, float jitter, out float full) {
   float reach = min(len, ${FOG.far.toFixed(1)}); // (the march's reach: a constant, 2026-12-23, which leaves its uniform's place for the water map's)
   float start = mix(uFogStart.x, 1.15, uFlow.w);
   float span = max(0.0, reach - start);
   float edge = start;
   float through = 1.0;
-  // The eased shaft strength follows cloud cover and falls to zero indoors.
+  // The eased shaft strength follows cloud cover and falls to zero away from the open air.
   float moon = uFogAir.z * clamp(uShaft.x, 0.0, 1.0);
   vec3 tint = fogTint(dir, moon);
   vec3 light = vec3(0.0);
+  float openFull = max(uShaft.w, max(max(uFogColor.r, uFogColor.g), uFogColor.b));
+  float roomFull = max(uCryptFloor.y, max(max(uCryptColor.r, uCryptColor.g), uCryptColor.b));
+  full = 0.0;
   bool shafts = uShaft.x > 0.0 && uShadow.x > 0.0;
   int count = shafts ? max(FOG_STEPS, SHAFT_STEPS) : FOG_STEPS;
   for (int i = 0; i < count && span > 0.0; i++) {
@@ -42,18 +46,19 @@ vec4 shaftAlong(vec3 dir, float len, float jitter) {
     float nextEdge = start + span * mix(f, f * f, 0.63 * uFlow.w);
     float stepLen = nextEdge - edge;
     float t = edge + stepLen * jitter;
-    float silver, filament, body;
+    float silver, filament, body, under;
     vec3 p = uCamPos + dir * t;
-    float s = fogDensity(p, t, stepLen, moon, silver, filament, body);
+    float s = fogDensity(p, t, stepLen, moon, silver, filament, body, under);
     if (s > 1e-4) {
       float keep = exp(-s * stepLen);
-      vec3 litMist = tint * body * (1.0 + silver * uFogAir.z * 0.45);
-      litMist += uFogColor * vec3(0.10, 0.52, 0.60) * filament;
+      vec3 litMist = mix(tint, uCryptColor.rgb, under) * body * (1.0 + silver * uFogAir.z * (1.0 - under) * 0.45); // (2026-12-30: a room's mist has no moon in it, and its own dark)
+      litMist += mix(uFogColor, uCryptColor.rgb, under) * vec3(0.10, 0.52, 0.60) * filament;
       if (shafts && t < uShaft.z) {
-        float gain = uShaft.x * (1.0 - smoothstep(uShaft.z * 0.8, uShaft.z, t));
+        float gain = uShaft.x * (1.0 - under) * (1.0 - smoothstep(uShaft.z * 0.8, uShaft.z, t));
         litMist *= max(0.08, 1.0 + gain * (moonReaches(p) - uShaft.y));
       }
       light += through * (1.0 - keep) * litMist;
+      full += through * (1.0 - keep) * mix(openFull, roomFull, under);
       through *= keep;
       if (through < 0.001) break;
     }
@@ -70,15 +75,19 @@ vec4 shaftAlong(vec3 dir, float len, float jitter) {
       float stepLen = next - tailEdge;
       float t = tailEdge + stepLen * jitter;
       float body;
-      float s = formations(uCamPos + dir * t, t, vec2(0.0), 0.0, body) * formationSky(dir, t);
+      vec3 p = uCamPos + dir * t;
+      vec2 roof = roofOver(p);
+      float s = formations(p, t, vec2(0.0), 0.0, body) * formationSky(dir, t) * overLand(roof.x, p.y - roof.y);
       if (s > 1e-4) {
         float keep = exp(-s * stepLen);
         light += through * (1.0 - keep) * tint * body;
+        full += through * (1.0 - keep) * openFull;
         through *= keep;
       }
       tailEdge = next;
     }
   }
+  full /= max(1.0 - through, 1e-3);
   return vec4(light, through);
 }
 `;

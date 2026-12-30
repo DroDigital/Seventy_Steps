@@ -9,11 +9,13 @@
  * whole ray (a few samples would miss a lamp's halo). The march starts at a stable sub-step offset
  * per pixel to break up bands without temporal shimmer. Round 80: the moon's shafts cut into it (fogShaft.ts), a window's glow
  * poured outward and a lamp's let hang, and its fine wisps and its banks moved on their own (volumetricFog.ts). Round 116: the lantern's
- * glow is cut by its own shadows (fogLantern.ts).
+ * glow is cut by its own shadows (fogLantern.ts). 2026-12-30: the land's mist and that of a room under a roof are two, each where it is (render/roofMap.ts): one looks
+ * into a hall whose own thin mist lies on its floor, and walks out of the land's as it pours in over the sill, and nothing changes as the lens goes through the door.
  */
 
 import { MIST_NOISE_GLSL } from '../mistNoise';
 import { FOG } from '../../data/playTuning';
+import { THRESHOLD } from '../../data/fogs';
 import { LIVING } from '../../data/mistLight';
 import { WATER_MIST } from '../../data/waterTuning';
 import { SHAFT_GLSL } from './fogShaft';
@@ -26,6 +28,14 @@ import { LAMP_SLOTS, WINDOW_LIGHT_GLSL } from './common';
 export const WAKE_SLOTS = 8;
 const FINE = { c: Math.cos(LIVING.fine.turn).toFixed(4), s: Math.sin(LIVING.fine.turn).toFixed(4), speed: LIVING.fine.speed.toFixed(3) };
 
+/** How bright a mist of `own` is let be where its realm's is `full` (their brightest channels): `mistScale` below, in TypeScript, for the tests. */
+export function mistShown(own: number, full: number): number {
+  const { knee, most, pale, from } = FOG.bright;
+  const t = Math.min(1, Math.max(0, (full - from[0]) / (from[1] - from[0])));
+  const room = full * (most + (pale - most) * t * t * (3 - 2 * t) - knee);
+  return own <= full * knee ? own : full * knee + room * (1 - Math.exp((full * knee - own) / room));
+}
+
 export const FOG_GLSL = /* glsl */ `
 uniform sampler2D tDepth;
 uniform mat4 uProjInv;
@@ -36,6 +46,11 @@ uniform vec4 uFogAir; // the thin haze: density per metre, metres it thins over;
 uniform vec3 uFogColor; // the mist's own tint
 uniform vec3 uMoonDir; // toward the moon
 uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and time
+uniform vec4 uCrypt; // the mist under a roof (the four above are the open air's): density per metre at the floor, metres it thins over, its haze's density per metre, patchiness
+uniform vec4 uCryptColor; // its tint, and the share of the cold tide about the feet that lies there
+uniform vec2 uCryptFloor; // 1: it lies on each room's own floor; 0: about the investigator's ground, as the open air's does (a stair that hangs in the dark). And the brightest channel of its colour at full, as uShaft.w is the open air's
+uniform sampler2D tRoofMap; // what is under a roof about the investigator (render/roofMap.ts): how far, the roof's height, the floor's
+uniform vec4 uRoofMap; // where that map begins (x, z), 1 / its span (0: no roof is near), and the height the other two are told from
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp
 uniform float uFogLantern; // how strongly the investigator's own lantern shines in it (the lamps' is uFogGlow)
 uniform vec3 uFlameCavern; // centre xz and half-width of the great fire's cavern, zero anywhere else (a GLSL comment ships in the bundle: no place's name here, the demo's leak check reads it)
@@ -62,6 +77,22 @@ float waterShare(vec2 p) {
   return uWaterMap.w > 0.0 ? textureLod(tWaterMap, (p - uWaterMap.xy) * uWaterMap.z, 0.0).r : 0.0;
 }
 ${FOG_BANKS_GLSL}
+// The share of the land's tall formations (its banks, its ceiling) that stands there, up metres over its ground: they stand as high as they like out of doors, and what comes in at one lies along the floor, so a hall is waded into and its far wall stands clear.
+float overLand(float under, float up) {
+  return (1.0 - under) * (1.0 - min(1.0, under * 10.0) * smoothstep(${THRESHOLD.pour[0].toFixed(2)}, ${THRESHOLD.pour[1].toFixed(2)}, up));
+}
+// The low mist at a height over its ground, a share of the way under a roof: the open air's, and the room's own.
+float lowMist(float up, float under) {
+  return mix(uFog.x * exp(-up / uFog.y), uCrypt.x * exp(-up / uCrypt.y), under);
+}
+// How far p is under a roof (0 in the open air and above it, 1 well within), and the height of the ground its mist lies on.
+vec2 roofOver(vec3 p) {
+  vec2 at = (p.xz - uRoofMap.xy) * uRoofMap.z;
+  if (uRoofMap.z <= 0.0 || min(at.x, at.y) <= 0.0 || max(at.x, at.y) >= 1.0) return vec2(0.0, uFog.z);
+  vec3 roof = textureLod(tRoofMap, at, 0.0).xyz;
+  float under = roof.x * (1.0 - smoothstep(roof.y - 0.3, roof.y, p.y - uRoofMap.w));
+  return vec2(under, mix(uFog.z, uRoofMap.w + roof.z - 0.3, under * uCryptFloor.x));
+}
 uniform sampler2D tFlow; // horizontal velocity, dye density, fluid mask
 uniform vec4 uFlow; // left, bottom, inverse span, active
 
@@ -97,13 +128,17 @@ float cavernMist(vec3 p) {
   return mix(0.13, 1.0, smoothstep(0.67, 1.0, max(offset.x, offset.y)));
 }
 
-float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, out float filament, out float body) {
+float fogDensity(vec3 p, float t, float stepLen, float moonlight, out float silver, out float filament, out float body, out float under) {
   filament = 0.0;
   silver = 0.0;
   body = 1.0;
-  float up = max(p.y - uFog.z, 0.0);
+  vec2 roof = roofOver(p);
+  under = roof.x;
+  float moon = moonlight * (1.0 - under);
+  float patchy = mix(uFog.w, uCrypt.w, under);
+  float up = max(p.y - roof.y, 0.0);
   float distant = smoothstep(uFogStart.x, uFogStart.y, t);
-  float low = uFog.x * exp(-up / uFog.y) * cavernMist(p);
+  float low = lowMist(up, under) * cavernMist(p);
   vec2 uv = (p.xz - uFlow.xy) * uFlow.z;
   float local = uFlow.w * (1.0 - smoothstep(0.30, 0.48, length(uv - 0.5)))
               * (1.0 - smoothstep(1.05, 2.45, up)) * smoothstep(1.15, 3.6, t);
@@ -119,8 +154,9 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
   // (Only their feet: above 6 m no wake is sought for them, so the march's high and far samples skip the wakes' loop.)
   float feet = 1.0 - smoothstep(2.0, 6.0, up);
   vec3 wake = uWakeCount > 0 && (low > 1e-4 || (uBank.x > 0.0 && feet > 0.0)) ? wakeAt(p) : vec3(0.0);
-  float formLight;
-  float form = formations(p, t, (push * 0.65 + wake.yz) * feet, (wake.x + local * 0.6 * (1.0 - min(dye, 1.0))) * feet, formLight) * formationSky(normalize(p - uCamPos), t);
+  float formLight = 1.0;
+  float land = overLand(under, up);
+  float form = land > 0.0 ? formations(p, t, (push * 0.65 + wake.yz) * feet, (wake.x + local * 0.6 * (1.0 - min(dye, 1.0))) * feet, formLight) * formationSky(normalize(p - uCamPos), t) * land : 0.0;
   if (local + distant <= 0.0) {
     body = formLight; // (all there is here is the formations: their own light, a bank's heart dark as it is past FOG.start)
     return form;
@@ -154,25 +190,26 @@ float fogDensity(vec3 p, float t, float stepLen, float moon, out float silver, o
       float height = 0.86 + 0.55 * dye + 0.55 * curl + 0.35 * bank + 0.38 * strand;
       fold = 1.0 - smoothstep(height - 0.42, height + 0.25, up);
       eddy = min(length(push), 1.0);
+      local *= mix(1.0, uCryptColor.w, under); // (2026-12-30: it runs on under a roof, where a thin sheet of it lies on the floor)
       tide = local * dye * fold * (1.8 + 2.2 * crest + 0.85 * eddy + 1.45 * strand);
       filament = local * strand * fold * smoothstep(0.25, 0.95, up) * min(dye, 1.0) * (0.45 + eddy);
     }
-    low *= distant * mix(1.0, 0.04 + (2.45 + 1.65 * loft) * crest, uFog.w) + tide;
-    silver = uFog.w * smoothstep(0.3, 0.95, crest) * smoothstep(0.1, 0.9, up);
+    low *= distant * mix(1.0, 0.04 + (2.45 + 1.65 * loft) * crest, patchy) + tide;
+    silver = patchy * smoothstep(0.3, 0.95, crest) * smoothstep(0.1, 0.9, up);
     // One directional density probe approximates self-shadowing. Reuse the
     // advected bank coordinates so the shade travels with the volume.
     if (moon > 0.0) {
       float overhead = fogNoise(q + uMoonDir * BANK_SCALE * 2.4) - 0.5;
       float exposed = smoothstep(-0.26, 0.32, bank - overhead);
       float shade = smoothstep(-0.12, 0.36, overhead);
-      float relief = silver * (0.32 + 1.18 * exposed) - 0.64 * uFog.w * shade;
+      float relief = silver * (0.32 + 1.18 * exposed) - 0.64 * patchy * shade;
       silver = mix(silver, relief, moon);
     }
     silver += local * fold * (0.25 + 0.65 * eddy);
     // ...and over minutes whole banks thicken and thin as they roll across the land (a few sines, no noise to pay for).
-    low *= 1.0 + uFogAir.w * 0.8 * sin(dot(p.xz, vec2(0.021, 0.014)) + uFogDrift.z * 0.05 + 1.7 * sin(dot(p.xz, vec2(-0.011, 0.019)) - uFogDrift.z * 0.031));
+    low *= 1.0 + (1.0 - under) * uFogAir.w * 0.8 * sin(dot(p.xz, vec2(0.021, 0.014)) + uFogDrift.z * 0.05 + 1.7 * sin(dot(p.xz, vec2(-0.011, 0.019)) - uFogDrift.z * 0.031));
   }
-  float air = distant * uFogAir.x * exp(-up / uFogAir.y);
+  float air = distant * mix(uFogAir.x, uCrypt.z, under) * exp(-up / uFogAir.y);
   body = mix(1.0, formLight, form / max(low + air + form, 1e-5));
   return low + air + form;
 }
@@ -219,33 +256,48 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
   float q = sqrt(k / a);
   float along = (atan(s1 * q) - atan(s0 * q)) / sqrt(k * a);
   vec3 near = o + d * clamp(t0, 0.0, len);
-  float up = max(near.y - uFog.z, 0.0);
-  float thick = uFog.x * exp(-up / uFog.y) * cavernMist(near) * mix(1.0, ${WATER_MIST.low.toFixed(3)}, waterShare(near.xz)) + uFogAir.x * exp(-up / uFogAir.y);
+  vec2 roof = roofOver(near); // (2026-12-30: a lamp glows in the mist of its own place, wherever it is seen from)
+  float up = max(near.y - roof.y, 0.0);
+  float mist = mix(uFog.x, uCrypt.x, roof.x), haze = mix(uFogAir.x, uCrypt.z, roof.x);
+  float thick = lowMist(up, roof.x) * cavernMist(near) * mix(1.0, ${WATER_MIST.low.toFixed(3)}, waterShare(near.xz)) + haze * exp(-up / uFogAir.y);
   // Ragged edges in the pool of light, steady at its bright core.
   vec3 drift = near - vec3(uFogDrift.x, 0.0, uFogDrift.y);
   float veil = fogNoise(drift * vec3(0.34, 1.35, 0.34) + uFogDrift.z * 0.035);
-  thick *= 1.0 + uFog.w * smoothstep(0.05, 2.0, h2) * (veil - 0.5) * 1.5;
+  thick *= 1.0 + mix(uFog.w, uCrypt.w, roof.x) * smoothstep(0.05, 2.0, h2) * (veil - 0.5) * 1.5;
   float formLight;
-  float form = formations(near, clamp(t0, 0.0, len), vec2(0.0), 0.0, formLight) * formationSky(d, clamp(t0, 0.0, len)); // (2026-12-15: a lamp in a bank glows in it, and a bank before a lamp hides it)
+  float land = overLand(roof.x, up);
+  float form = land > 0.0 ? formations(near, clamp(t0, 0.0, len), vec2(0.0), 0.0, formLight) * formationSky(d, clamp(t0, 0.0, len)) * land : 0.0; // (2026-12-15: a lamp in a bank glows in it, and a bank before a lamp hides it)
   thick += form;
   float cone = 1.0;
   if (aim.w > 0.0) {
     vec3 off = near - c;
     cone = mix(1.0, smoothstep(-0.15, 0.85, dot(normalize(off + vec3(1e-4)), aim.xyz)), aim.w * smoothstep(0.2, 1.2, length(off)));
   }
-  return col * cone * along * thick * (1.0 - h2 / (range * range)) * exp(-(uFogAir.x + uFog.x * 0.2 + form * 0.5) * 0.6 * clamp(t0, 0.0, len));
+  return col * cone * along * thick * (1.0 - h2 / (range * range)) * exp(-(haze + mist * 0.2 + form * 0.5) * 0.6 * clamp(t0, 0.0, len));
 }
 
 ${SHAFT_GLSL}
 
+// What the mist's own light (rgb, and in alpha the share of the scene it lets through) is multiplied by to stay within the colours the realm has for
+// it (2026-12-29, FOG.bright): judged by how bright it is where it stands, not by how much of it there is, so a thin bright veil is eased as a
+// wall is. In a flash of lightning the whole mist is brighter, and may be.
+float mistScale(vec4 mist, float full) {
+  float own = max(max(mist.r, mist.g), mist.b) / max(1.0 - mist.a, 1e-3);
+  float knee = full * ${FOG.bright.knee.toFixed(4)};
+  float room = full * mix(${FOG.bright.most.toFixed(4)}, ${FOG.bright.pale.toFixed(4)}, smoothstep(${FOG.bright.from[0].toFixed(4)}, ${FOG.bright.from[1].toFixed(4)}, full)) - knee;
+  if (own <= knee || room <= 0.0) return 1.0;
+  return (knee + room * (1.0 - exp((knee - own) / room))) / own;
+}
+
 // rgb: the light the mist adds along the ray; a: the share of what lies behind that shows through.
 vec4 fogAlong(vec3 view, float jitter) {
-  if (uFog.x <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+  if (max(uFog.x, uCrypt.x) <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
   vec3 ray = mat3(uCamWorld) * view;
   float len = length(ray);
   vec3 dir = ray / max(len, 1e-4);
-  vec4 mist = shaftAlong(dir, len, jitter);
-  vec3 light = mist.rgb;
+  float full;
+  vec4 mist = shaftAlong(dir, len, jitter, full);
+  vec3 light = mist.rgb * mistScale(mist, full);
   float k = uLanternDecay * 2.0;
   vec3 halo = glowAlong(uCamPos, dir, len, uLanternPos, uLanternColor * uFogLantern, uLanternRange * 1.2, k, vec4(0.0), vec4(0.0));
   if (dot(halo, vec3(0.333)) > LANTERN_SHAFT_LEAST) halo *= lanternShaft(uCamPos, dir, len, uLanternRange * 1.2, k, jitter); // (round 116: cut by its own shadows, fogLantern.ts; not marched where the halo is too faint for its cut to show)

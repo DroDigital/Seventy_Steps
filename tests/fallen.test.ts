@@ -62,7 +62,7 @@ describe('the physics of the fallen (docs/IMPACT.md)', () => {
 
   const ball = (f: Fallen, x: number, y: number, r = 0.2): RigidBody => {
     const body = f.world.createRigidBody(looseBody({ x, y, z: 0 }, UP));
-    f.shape(ColliderDesc.ball(r).setDensity(800).setFriction(0.9), body, true);
+    f.shape(ColliderDesc.ball(r).setDensity(800).setFriction(0.9), body, 'own');
     return body;
   };
   const apart = (a: RigidBody, b: RigidBody): number => {

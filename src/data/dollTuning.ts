@@ -4,10 +4,11 @@ export const DOLL = {
   density: 800, // kilograms a cubic metre of its capsules, which stand a little outside the flesh
   tall: 14, // kilograms of a body a metre tall, by the cube of its height: a man of 1.8 m weighs some 80
   least: 0.006, // the share of a body's mass under which a bone is no body of its own: it rides on what it grows from (fingers, lips, feelers)
-  passes: 6, // passes of the solver a step for a jointed body, over the world's own (not fewer once it is down, though that costs half: of the dead that come to lie on another, one in 24 was then flung at 20 to 29 m/s, and with six none went faster than 8: 2026-12-30)...
-  eased: 4, // ...and how often more each eases out what it pulled at the joints: without it a chain shakes itself apart, or takes three times the passes
+  passes: 0, // passes of the solver a step for a jointed body, over the world's own four...
+  eased: 2, // ...and how often more each eases out what it pulled at the joints. (Six and four until 2026-12-30, which was forty rounds of every joint a step and most of what a great fight cost. Measured then over 96 falls each, half of them onto one that lay: with none and two no part goes faster, all come to rest as soon and as flat, and a joint opens by 6 mm in its worst step where it did by 1, by 38 at the very most where it did by 14. With none and none, by 15 and 66)
   girth: 0.04, // the least a part resists being spun, as if it were so thick (a share of the body's height)
   slight: { under: 0.25, reach: 0.8 }, // a jaw, a hand: a part lighter than this share of what it hangs from resists it as if it were thick by this share of its length (the head's whole weight comes down on a jaw, and would spin it round in one step)
+  thin: 0.02, // the share of a body's mass under which a part meets the ground, the walls and its own body, but nothing else that has fallen (render/physics/fallen.ts `Meets`): shins, hands, jaws
   most: 24, // bodies to one creature at the most: past it the smallest ride too
   ratio: 8, // a part weighs at least this share (1 in 8) of what it hangs from: lighter, its joint would tremble
   bears: 0.5, // ...and this share of all that hangs from it: a light part that bears heavy ones is torn about between them, and flings them

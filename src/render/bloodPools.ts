@@ -78,7 +78,7 @@ void main() {
   vGrain = max(3.0, length(instanceMatrix[0].xyz) * 0.5 / ${GORE_FX.grain});
   vec4 vp = viewMatrix * wp;
   vFog = clamp((-vp.z - uFogNear) / max(uFogFar - uFogNear, 0.001), 0.0, 1.0);
-  gl_Position = projectionMatrix * vp;
+  gl_Position = vAge < 1.0 ? projectionMatrix * vp : vec4(2.0, 2.0, 2.0, 1.0); // (what has dried away is not drawn: it cost as much as what lies there, 2026-12-30)
   vStands = -0.5 * projectionMatrix[3][2] * ${POOL.stands.toFixed(4)};
 }
 `;
@@ -137,6 +137,7 @@ float markAt(vec2 q, bool spatter, bool wall) {
   if (!spatter) {
     float a = atan(q.y, q.x);
     vec2 round_ = vec2(cos(a), sin(a));
+    if (length(q) > max(1.05 * vSpread, 0.95 * vSpread + 0.08)) return -1.0; // (past all it reaches)
     float small = 1.0 - smoothstep(5.0, 14.0, vGrain); // a drop's own spot is round, with teeth where it burst; what runs together takes the ground's shape
     float r = vSpread * mix(0.42 + 0.42 * vnoise(round_ * 1.7 + vSeed * 9.0) + 0.2 * vnoise(round_ * 5.0 + vSeed * 23.0), 0.48 + 0.24 * vnoise(round_ * 2.6 + vSeed * 9.0) + 0.26 * vnoise(round_ * 8.0 + vSeed * 31.0), small);
     float m = r - length(q);
@@ -149,6 +150,7 @@ float markAt(vec2 q, bool spatter, bool wall) {
   }
   vec2 o = q + vec2(0.45, 0.0);
   float m = 0.2 * vSpread + 0.14 * vnoise(vec2(atan(o.y, o.x) * 1.6, vSeed * 11.0)) - length(o * vec2(1.0, 1.9));
+  if (length(o) > 0.25 && (o.x <= 0.0 || abs(o.y) * 0.8893 - o.x * 0.4573 > 0.135)) return m; // (no drop flies out of the fan they are thrown in: more than half of the square is past it)
   for (int i = 0; i < 20; i++) { // the drops, the further out the finer and the longer drawn
     float k = float(i) + vSeed * 13.0;
     float d = 0.1 + 1.3 * pow(hash12(vec2(k, 1.0)), 1.3);
@@ -177,6 +179,8 @@ void main() {
   bool ring = !sole && !wall && vLook.w > 3.5;
   bool spatter = !sole && !ring && !wall && vLook.w > 1.5;
   float wet = mod(vLook.w, 2.0);
+  float fade = ring ? 1.0 - vAge : 1.0 - smoothstep(0.55, 1.0, vAge);
+  if (fade < bayer4(gl_FragCoord.xy)) discard;
   float deep = 0.0; // how thick it lies: at its edge thin, and full within a finger's breadth of that, however wide it is
   if (ring) {
     float d = length(floor(vQ * 20.0) / 20.0);
@@ -190,8 +194,6 @@ void main() {
       deep = 0.0;
     }
   }
-  float fade = ring ? 1.0 - vAge : 1.0 - smoothstep(0.55, 1.0, vAge);
-  if (fade < bayer4(gl_FragCoord.xy)) discard;
   gl_FragDepth = gl_FragCoord.z - vStands * deep * gl_FragCoord.w * gl_FragCoord.w;
   vec3 n = normalize(vNormal);
   float moon = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0));
@@ -236,8 +238,26 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
   mesh.name = 'blood';
   scene.add(mesh);
   const deaths = new Float32Array(capacity); // when each slot is gone
-  let next = 0;
+  let next = 0; // when all are taken: the oldest
   let used = 0;
+  let soonest = Infinity; // no mark is gone before this
+  /** The first slot whose mark is gone, then one never used, then the oldest. */
+  const slotAt = (time: number): number => {
+    if (soonest <= time) {
+      soonest = Infinity;
+      for (let i = 0; i < used; i++) {
+        if (deaths[i] <= time) {
+          soonest = time; // (there may be more)
+          return i;
+        }
+        soonest = Math.min(soonest, deaths[i]);
+      }
+    }
+    if (used < capacity) return used++;
+    const slot = next;
+    next = (next + 1) % capacity;
+    return slot;
+  };
   const m4 = new THREE.Matrix4();
   const up = new THREE.Vector3();
   const down = new THREE.Vector3();
@@ -250,11 +270,9 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
     mesh,
     get count() { return used; },
     lay(m, time) {
-      let slot = next; // the oldest slot, or the first one free
-      for (let i = 0; i < used; i++) if (deaths[i] <= time) { slot = i; break; }
-      if (slot === next) next = (next + 1) % capacity;
-      used = Math.min(capacity, Math.max(used, slot + 1));
+      const slot = slotAt(time);
       deaths[slot] = time + m.life;
+      soonest = Math.min(soonest, deaths[slot]);
       const e = 0.35 * Math.max(0.3, m.size); // the slope, read over the mark's own breadth
       const y = m.y ?? ground(m.x, m.z);
       if (m.normal) { // (a wall's: its picture's foot is down)
@@ -298,7 +316,7 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
     clearBlood() {
       for (let i = 0; i < used; i++) {
         if (look.getW(i) >= 4 && look.getW(i) < 8) continue; // kind 2 (a ring on the water) keeps its place
-        deaths[i] = 0; // the slot is free again
+        deaths[i] = soonest = 0; // the slot is free again
         mark.setX(i, -1e9); // born long ago: past its life, the shader's fade drops it
       }
       mark.addUpdateRange(0, used * 4);
@@ -306,6 +324,8 @@ export function createBloodPools(scene: THREE.Scene, ground: (x: number, z: numb
     },
     update(time) {
       material.uniforms.uTime.value = time;
+      while (used && deaths[used - 1] <= time) used--; // (what has dried away at the end of the batch is not even sent)
+      mesh.count = used;
     },
   };
 }

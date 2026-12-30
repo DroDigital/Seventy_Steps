@@ -101,6 +101,7 @@ const placeNow = (b: RigidBody): V => { const { x, y, z } = b.translation(); ret
 
 export function createDoll(f: Fallen, birth: DollBirth): Doll {
   const { plan, scale } = birth;
+  const dye = f.dye();
   /** Metres of its middle over the ground at which a part lies, by the plan's bodies. */
   const least = plan.bodies.map((b) => (DOLL.topple.low * Math.max(...b.capsules.map((c) => c.r)) + DOLL.topple.flat * plan.height) * scale);
   const fastest = DOLL.fast[0] + DOLL.fast[1] * Math.sqrt(2 * 9.81 * plan.height * scale);
@@ -116,7 +117,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       const t = alongY(l > 1e-5 ? [d[0] / l, d[1] / l, d[2] / l] : [0, 1, 0]);
       f.shape((l > 1e-3 ? ColliderDesc.capsule(l / 2, c.r) : ColliderDesc.ball(c.r))
         .setTranslation((c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2, (c.a[2] + c.b[2]) / 2).setRotation({ x: t[0], y: t[1], z: t[2], w: t[3] })
-        .setMass((mass * shapeVolume(c)) / volume).setFriction(DOLL.friction).setFrictionCombineRule(CoefficientCombineRule.Min).setRestitution(0), body, true);
+        .setMass((mass * shapeVolume(c)) / volume).setFriction(DOLL.friction).setFrictionCombineRule(CoefficientCombineRule.Min).setRestitution(0), body, mass < DOLL.thin * plan.mass * scale ** 3 ? 'thin' : 'own', dye);
     }
   }
 
