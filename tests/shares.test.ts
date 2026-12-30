@@ -2,7 +2,7 @@
 
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SHORT, WHOLE } from './bands';
+import { LATER, SHORT, WHOLE } from './bands';
 import { longestFirst, secondsOf, sharesOf } from './shares';
 
 const files = globSync('tests/*.test.ts').map((f) => f.replaceAll('\\', '/'));
@@ -39,15 +39,15 @@ describe('the tests, shared out', () => {
 });
 
 describe("the horrors' fights, parted among files (bandAudit.ts)", () => {
-  const asked = globSync('tests/bands*.test.ts').flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^(audit\w+)\('(\w+)'(?:, \[([^\]]*)\])?\);$/gm)].map(([, what, band, players]) => ({ what, band, players: players?.match(/\w+/g) ?? [] })));
-  const bandsOf = (what: string): string[] => asked.filter((a) => a.what === what).map((a) => a.band!).sort();
+  const asked = globSync('tests/bands*.test.ts').flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^(audit\w+)\('(\w+)'(?:, \[([^\]]*)\])?\);$/gm)].map(([, what, band, of]) => ({ what, band, of: of?.match(/\w+/g) ?? [] })));
+  const askedOf = (what: string, band: string): string[] => asked.filter((a) => a.what === what && a.band === band).flatMap((a) => a.of).sort();
 
   it('are fought by every one of the players, in every band', () => {
-    for (const [band, { standing }] of Object.entries(WHOLE)) expect(asked.filter((a) => a.what === 'auditBand' && a.band === band).flatMap((a) => a.players).sort(), band).toEqual(Object.keys(standing).sort());
+    for (const [band, { standing }] of Object.entries(WHOLE)) expect(askedOf('auditBand', band), band).toEqual(Object.keys(standing).sort());
   });
 
-  it('are fought on the later journeys in every band, and too early wherever a figure is set for it', () => {
-    expect(bandsOf('auditLater')).toEqual(Object.keys(WHOLE).sort());
-    expect(bandsOf('auditEarly')).toEqual(Object.keys(SHORT).sort());
+  it('are fought on every one of the later journeys, in every band, and too early wherever a figure is set for it', () => {
+    for (const band of Object.keys(WHOLE)) expect(askedOf('auditLater', band), band).toEqual(Object.keys(LATER).sort());
+    expect(asked.filter((a) => a.what === 'auditEarly').map((a) => a.band).sort()).toEqual(Object.keys(SHORT).sort());
   });
 });

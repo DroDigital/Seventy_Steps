@@ -1,7 +1,7 @@
 name: Creature integration checks
 
 # Everything there is to check: every test and every audit of the game, not its creatures alone (npm run check:all), and the build. It took 45 to 80
-# minutes on one machine; since 2026-12-30 the tests are shared out over eight, side by side, by how long each takes (tests/shares.ts). `validate` is
+# minutes on one machine; since 2026-12-30 the tests are shared out over twelve, side by side, by how long each takes (tests/shares.ts). `validate` is
 # green when all of it is. The machines cost nothing: the repository is public.
 on:
   pull_request:
@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false # one share's failure hides none of the others'
       matrix:
-        share: [1, 2, 3, 4, 5, 6, 7, 8] # as many as `--shard` divides by, below (tests/shares.test.ts)
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] # as many as `--shard` divides by, below (tests/shares.test.ts)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -33,7 +33,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: lscpu | grep 'Model name' # GitHub's machines are not alike: a poor one fights two or three times as slowly as a good one
-      - run: npx vitest run --mode all --shard=${{ matrix.share }}/8
+      - run: npx vitest run --mode all --shard=${{ matrix.share }}/12
 
   build:
     runs-on: ubuntu-latest

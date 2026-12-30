@@ -1,3 +1,3 @@
 import { auditLater } from './bandAudit';
 
-auditLater('deep');
+auditLater('deep', ['ng1', 'ng7cap']);

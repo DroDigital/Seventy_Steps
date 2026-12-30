@@ -1,8 +1,9 @@
 /**
  * One band's horrors fought and held to theirs (docs/REBALANCE.md; bands.ts), in files of their own so that they run side by side, on as many of GitHub's
  * machines: at their standing and with everything bought by the masher and the learner (tests/bands<Band>.test.ts) and by the adept (bands<Band>Adept), on the
- * later journeys (bands<Band>Later), and come upon too early (bands<Band>Early, of the two bands that ask it). Parted 2026-12-30: the middle band alone took ten
- * to twenty minutes, and every other test waited for it.
+ * later journeys (bands<Band>Later), and come upon too early (bands<Band>Early, of the two bands that ask it). The middle band has the most horrors: its learner
+ * and its seventh journey have files besides (bandsMiddleLearner, bandsMiddleSeventh). Parted 2026-12-30: that band alone took ten to twenty minutes, and every
+ * other test waited for it. A file may ask for any of the players or the journeys; tests/shares.test.ts holds that together they ask for all of them.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -47,19 +48,20 @@ export function auditBand(band: PunishBand, players: readonly PersonaId[]): void
   });
 }
 
-/** The same horrors on the next journey and the seventh. */
-export function auditLater(band: PunishBand): void {
+/** The same horrors on `journeys`: the next one, and the seventh with everything bought. */
+export function auditLater(band: PunishBand, journeys: readonly (keyof typeof LATER)[]): void {
+  const sets = LATER_SETS.filter(([place]) => journeys.includes(place));
   describe(`the ${band} horrors, on the later journeys`, () => {
     const later: Tally[] = [];
-    it.each(horrorsOf(band).map((s) => [s.id, s] as const))('%s, on the next journey and the seventh', (_id, s) => {
-      const rows = LATER_SETS.map(([place, who]) => tally(s.id, who, place, measure(s, who, place, FIGHTS)));
+    it.each(horrorsOf(band).map((s) => [s.id, s] as const))(`%s, at ${journeys.join(' and ')}`, (_id, s) => {
+      const rows = sets.map(([place, who]) => tally(s.id, who, place, measure(s, who, place, FIGHTS)));
       later.push(...rows);
-      const out = rows.filter((r, i) => outside(r.wins, LATER_SETS[i]![2].each)).map((r) => `${r.id}, the ${r.who} at ${r.place}: ${Math.round(r.wins * 100)}% won`);
+      const out = rows.filter((r, i) => outside(r.wins, sets[i]![2].each)).map((r) => `${r.id}, the ${r.who} at ${r.place}: ${Math.round(r.wins * 100)}% won`);
       expect(out).toEqual([]);
     }, TIMEOUT);
 
     it('are on a later journey what they were on the first: won by one who knows them, and by no one who never dodges', () => {
-      for (const [place, who, asked] of LATER_SETS) {
+      for (const [place, who, asked] of sets) {
         const won = mean(later.filter((r) => r.who === who && r.place === place), (r) => r.wins);
         expect(won, `${who} at ${place}`).toBeGreaterThanOrEqual(asked.whole[0]);
         expect(won, `${who} at ${place}`).toBeLessThanOrEqual(asked.whole[1]);

@@ -43,6 +43,8 @@ export const AUDITS = [
   'tests/bandsMiddleLater.test.ts',
   'tests/bandsDeepLater.test.ts',
   'tests/bandsLastLater.test.ts',
+  'tests/bandsMiddleLearner.test.ts', // (the longest of the bands, parted once more)
+  'tests/bandsMiddleSeventh.test.ts',
   'tests/bandsFirstEarly.test.ts', // (come upon too early)
   'tests/bandsMiddleEarly.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
