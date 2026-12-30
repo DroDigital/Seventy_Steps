@@ -7,7 +7,7 @@
  */
 
 import { ASK_KEY } from '../asks/common';
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { heardKey, replyKey, turningKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -178,6 +178,7 @@ export const OLD_WHATELEY: PlacePerson = {
           },
           {
             id: 'no_card',
+            good: GOOD.silence,
             say: 'They would not lend it to him. He had no library card.',
             then: [
               "[wheezing] No CARD? [pause] [laughing] Sech a FATHER as that boy's got, an' they ast him fer his card!",
@@ -187,6 +188,7 @@ export const OLD_WHATELEY: PlacePerson = {
           },
           {
             id: 'her_ridge',
+            good: GOOD.wrong,
             met: 'lavinia',
             say: 'I have met her. She is on the ridge with the dead tree.',
             then: [

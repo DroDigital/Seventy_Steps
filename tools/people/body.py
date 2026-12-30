@@ -15,6 +15,8 @@ sources.json names. A recipe may say any of:
     LIMITS, spare(P)       triangles of the three levels; where to keep them (0 to 1 a point)
     HANDS                  where each fist closes (hands.py GRIPS); None: no hand is seen, the sleeve is all there is
     EYES                   where the eyes are (lids.py); None: it has none, or they never close
+    EYED                   places at rest, metres, about which the nearest level is cut as finely as the picture asks: eyes and mouth, where a seam of the picture runs through a face
+    PIXEL                  metres a pixel covers at each level (dress.py): smaller, and the seams of the picture are cut more finely (a wedge of lip on a cheek)
     YOKE                   False: the armholes are left as they were laid
 """
 
@@ -218,7 +220,7 @@ def make(name, out=None, raw=None, bare=False):
         wear_sheet.TEXTURES = str(to / 'textures')
         os.makedirs(wear_sheet.TEXTURES, exist_ok=True)
         body = wear_bodies.Body(originals(recipe, rig, takes, place), meta['height'], reach=.2, apart=len(takes) > 1)
-        meta, blob, _, _, worn = wear.fitted(name, meta, blob, body, ['base'], np.zeros(3), pixels=PIXEL)
+        meta, blob, _, _, worn = wear.fitted(name, meta, blob, body, ['base'], np.zeros(3), pixels=getattr(recipe, 'PIXEL', PIXEL), says=SimpleNamespace(EYED=getattr(recipe, 'EYED', ())))
         meta['sheet']['from'] = 'people'
         print(worn)
     blob = blob if isinstance(blob, s7m.Blob) else as_blob(blob)

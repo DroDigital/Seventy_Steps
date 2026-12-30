@@ -224,11 +224,11 @@ const ALLOWED: Record<string, Record<string, number>> = {
   ed: { // a dead man's body, which does not go quite as it is told: it sways past its feet, and is slow to bend an arm
     'weight past what carries it': 6.5, 'a joint of an arm dead': 4.5, 'hand turned on the forearm': 100, 'upper arm behind the back': 72, '...against the step before it': 17.5,
   },
+  'alice:0': { 'moves with both hands on one step': 100 }, // they lie on the bag, and the bag stands on her knees: when a rat goes by and her feet are drawn in, it goes with them
   'ed:1': { // against the door, when it is over: nothing of it goes on but what holds it up
     'every joint dead at once': 180, 'hips, chest or head dead': 180, 'a joint of an arm dead': 180, 'unlike itself later (0: it repeats)': 0,
   },
   iwanicki: {
-    'hand turned on the forearm': 127, // the sleeve over the brow: the upper arm turns with it, and the measure counts that turn to the hand
     '...against the step before it': 16, // the trowel's knock, when he is in a hurry to be done, for somebody has come
     'a standing foot slides': 2.1, // the toes turn under him as the knee comes down
   },

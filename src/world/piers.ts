@@ -21,6 +21,7 @@ const LENGTH = HARBOUR.root + HARBOUR.reach + HARBOUR.pier;
 const BAY = LENGTH / BAYS;
 const PILE = 0.17; // metres through a pile's middle
 const SEAT = 0.7; // metres its foot is driven into the ground
+const BOLLARD = 1.9; // metres from its end to the pair of bollards at a timber pier's head
 const OFF = HARBOUR.half + 0.16; // metres from the pier's middle to its piles'
 
 const hashOf = (s: string): number => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
@@ -90,7 +91,10 @@ function stood(h: Harbour): Prop[] {
   const c = makeCourt({ x: h.x, z: h.z, y: DECK, radius: 1, front: h.out });
   const rng = createRng(hashOf(h.id) ^ WORLD.seed);
   if (h.stone) mole(c, h);
-  else timber(c, h, rng);
+  else {
+    timber(c, h, rng);
+    for (const s of [-1, 1]) c.add('px_bollard', HARBOUR.reach + HARBOUR.pier - BOLLARD + h.edge, s * (HARBOUR.half - 0.55), { s: 0.62, face: 'front', tint: [0.24, 0.24, 0.27], keep: 0.3 }); // (2026-12-29: to moor at; Zadok Allen has his arms round one of them, data/careNight.ts)
+  }
   landing(c, h, rng);
   const water = WORLD.seaLevel - DECK;
   const end = HARBOUR.reach + HARBOUR.pier;

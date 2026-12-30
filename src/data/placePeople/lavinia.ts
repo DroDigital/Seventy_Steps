@@ -5,6 +5,7 @@
  * the answer is the truth or a kindness. Her father, if he is told where she is, comes and sits by her (old_whateley.ts).
  */
 
+import { GOOD } from '../outside';
 import { askedKey, heardKey, replyKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -179,12 +180,14 @@ export const LAVINIA: PlacePerson = {
         replies: [
           {
             id: 'neither',
+            good: GOOD.wrong,
             say: 'No. Not that I ever heard.',
             keeps: TRUTH,
             then: ["[softly] No. [pause] Wilbur warn't one to ask.", "[simply] It's only that I'd ha' COME. I been standin' here so's to come.", ...ARMS],
           },
           {
             id: 'his_father',
+            good: GOOD.wrong,
             slain: HORROR,
             say: 'The one on the hill called out, at the end. He called his father.',
             keeps: TRUTH,

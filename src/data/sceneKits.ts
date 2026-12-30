@@ -81,6 +81,9 @@ export const SCENE_KITS: Readonly<Record<string, SetKit>> = {
   sc_runnel: { w: 1.7, d: 0.42, h: 0.26, walk: true },
   sc_boards: { w: 0.9, d: 0.7, h: 0.2, walk: true },
   sc_lightless: { w: 4.2, d: 4.2, h: 23, round: true },
+  // Father Iwanicki's (2026-12-29, render/scenes/masonry.ts): the wall he kneels at, and what it is to be built of
+  sc_new_wall: { w: 1.44, d: 0.24, h: 0.58 },
+  sc_brick_stack: { w: 0.88, d: 0.46, h: 0.38 },
 };
 
 /**

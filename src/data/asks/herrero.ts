@@ -4,6 +4,7 @@
  * from, and what a bottle of ammonia costs. Her boy Esteban is well, and nobody here fears for him. Data only.
  */
 
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, stoodKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -29,7 +30,7 @@ export const HERRERO: Asks = {
       replies: [
         { id: 'nothing', say: 'Nothing that need keep you up.', deed: 'nothing_seen', then: ["[relieved] Good. It's this lamp, then. It wants a new wick."] },
         {
-          id: 'told', say: 'I saw something. I have lost the time since.', keeps: CONFIDED, stood: true,
+          id: 'told', good: GOOD.silence, say: 'I saw something. I have lost the time since.', keeps: CONFIDED, stood: true,
           then: ["[firmly] Then you'll have some chocolate. I will put it out on the step, and you look the other way while I open.", seen('I look the other way. It is hot, and so thick that the spoon stands up in it.')],
         },
       ],
@@ -39,7 +40,7 @@ export const HERRERO: Asks = {
       asks: ["[uneasy] And that, on the step? I don't want it in the house, and I don't like to leave it out. What do I do with it?"],
       replies: [
         { id: 'to_him', say: 'I will take it up to him first. He has been kind.', deed: BOTTLE, then: ["[quietly] He has. [pause] Then he'll want to come over himself, and thank me for it. He is always very correct."] },
-        { id: 'pour_away', say: 'I will pour it away. Stand back from the door.', stood: true, then: ['[wincing] It was four dollars. [pause] [firmly] Pour it.', seen('I pour it into the gutter. It takes my breath, and it goes on for a long time.')] },
+        { id: 'pour_away', good: GOOD.wrong, say: 'I will pour it away. Stand back from the door.', stood: true, then: ['[wincing] It was four dollars. [pause] [firmly] Pour it.', seen('I pour it into the gutter. It takes my breath, and it goes on for a long time.')] },
         { id: 'windows', say: 'What else is it good for?', then: ['[thinking] Windows. [dryly] I have thirty-one, and he never once let me up to do his.'] },
       ],
     },

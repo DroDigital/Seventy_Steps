@@ -1,6 +1,7 @@
 /** The story in Spanish (data/lang/story/index.ts): a table for every domain. */
 
 import type { StoryBook } from '..';
+import { CARE_LINES } from '../care';
 import { MORE_FATES_LINES } from '../fatesMore';
 import { OUTSIDE_LINES } from '../outside';
 import { mergeStoryTables } from '../table';
@@ -62,5 +63,6 @@ export const ES_STORY: StoryBook = {
   credits: ES_CREDITS,
   ways: ES_WAYS,
   talks: tableIn(TALKS, 'es'),
+  care: tableIn(CARE_LINES, 'es'),
   outside: tableIn(OUTSIDE_LINES, 'es'),
 };

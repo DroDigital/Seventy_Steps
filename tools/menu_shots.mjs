@@ -62,6 +62,17 @@ const STATES = {
   ways_hand: (l) => l.ways('hand'),
   ways_followed: async (l) => { await l.ways('half'); await l.focus(1); await l.click(1, 700); await l.painted(); },
   ways_journal: (l) => l.ways('half', false),
+  // the page he does not remember writing: three lines; pale and struck lines with a step among them; a name the page does not hold any more; his copy, with all three steps; as it lies in the journal; and its foot at an Elder Sign (another name, with the row to say one's own; that said; what let go in the dark of this rest; what is held)
+  book_first: (l) => l.book('book_first'),
+  book_pale: (l) => l.book('book_pale'),
+  book_loose: (l) => l.book('book_loose'),
+  book_copy: async (l) => { await l.book('book_copy'); l.foot(); await l.wait(300); },
+  book_lines: async (l) => { await l.book('book_pale'); l.panel().querySelectorAll('.scroll').forEach((b) => (b.scrollTop = 0)); await l.wait(300); }, // (it opens at its end)
+  book_journal: (l) => l.book('book_pale', 'journal'),
+  book_sign: (l) => l.book('book_name', 'sign'),
+  book_sign_said: async (l) => { await l.book('book_name', 'sign'); await l.click(l.t('book.sayName').toLowerCase(), 700); },
+  book_sign_slip: (l) => l.book('book_loose', 'sign'),
+  book_sign_held: (l) => l.book('book_pale', 'sign'),
   ways_sign: (l) => l.waysSign('all'), // the Court's own sign: with one of its two endings to be had, and with neither
   ways_sign_none: (l) => l.waysSign('court'),
   journal_journey: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(1, 600); await l.painted(); },
@@ -103,6 +114,7 @@ const STATES = {
   says_tapped: async (l) => { l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit3'); await l.tap('KeyE'); }, // only tapped: "hold"
   says_trader: async (l) => { l.lampSays({ inquiries: [l.inquiry(1)] }, { shop: 'morgan' }, 'morgan'); await l.toList(); }, // a trader's, with the wares in it
   says_written: async (l) => { for (const k of l.g.overworld.told) if (k.startsWith('reply:')) l.g.overworld.told.delete(k); l.lampSays({ questions: [l.question(l.lamp.replies)] }); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first answer that is remembered
+  says_paled: async (l) => { l.saved('book_pale'); l.g.overworld.told.delete('reply:herrero.bottle.pour_away'); l.lampSays({ questions: [{ ...l.question(l.lamp.replies), id: 'bottle', replies: l.question(l.lamp.replies).replies.map((r, k) => (k ? r : { ...r, id: 'pour_away' })) }] }, {}, 'herrero'); await l.toList(); await l.tap('Digit1'); await l.answer('KeyE'); await l.allSaid(); }, // the first line that goes pale, for something well done
   says_put_right: async (l) => { for (const k of ['deed:at_rest', 'deed:chalk_operator']) l.g.overworld.told.add(k); l.lampSays({}, { name: l.story('The Night Operator'), title: l.story('Arkham Telephone Exchange') }, 'operator'); await l.toList(); }, // what is taken back at a lit door (data/asks/waysBack.ts)
   says_line: async (l) => { l.lampSays({ inquiries: [l.inquiry(0)] }, { lines: [l.lamp.long, l.lamp.lines[0]] }); await l.allSaid(); }, // the longest line, with its key
   seen: async (l) => { l.lampSays({}, { lines: [l.seen(l.lamp.seen), l.lamp.lines[0]] }); await l.allSaid(); }, // what the investigator sees

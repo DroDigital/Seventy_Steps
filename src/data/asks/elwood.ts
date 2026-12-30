@@ -6,6 +6,7 @@
  */
 
 import { chalkDeed } from '../deeds';
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey, stoodKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { NEAR_THROUGH } from '../speechShutIns';
@@ -24,7 +25,7 @@ const theLeaf = (id: string, here: Partial<Reply>): Question => ({
   id, from: 2, when: [at(QUEST, 2)],
   asks: [],
   replies: [
-    { id: 'here', say: 'Here it is.', closes: QUEST, stood: true, then: THANKS, ...here },
+    { id: 'here', good: GOOD.betrayal, say: 'Here it is.', closes: QUEST, stood: true, then: THANKS, ...here },
     { id: 'not_there', say: 'It was not there. You can stop looking.', deed: LIE, passes: QUEST, then: ['[bewildered] But I saw it stop. [pause] No. All right. [flatly] I expect that I nodded off.'] },
     { id: 'tell_him', say: 'Will you tell him that he signed?', asking: true, then: ["[quickly] No. He's worked it out that he never did. He has REASONS. [gently] He's awfully pleased with them."] },
   ],
@@ -51,7 +52,7 @@ export const ELWOOD: Asks = {
       asks: ["[uneasily] I can see your shoes, under the door. You've been talking to me, and they've been pointing at the street. [pause] Did something happen?"],
       replies: [
         { id: 'nothing', say: 'No. I was about to go.', deed: 'nothing_seen', then: ["[unhappily] Oh. Right. [pause] I'll stay up for a bit, anyhow."] },
-        { id: 'told', say: 'Something looked at me. I keep turning toward it.', keeps: CONFIDED, stood: true, then: ['[quickly] Wait. Wait there, I have got something for that.', ...FLOUR] },
+        { id: 'told', good: GOOD.silence, say: 'Something looked at me. I keep turning toward it.', keeps: CONFIDED, stood: true, then: ['[quickly] Wait. Wait there, I have got something for that.', ...FLOUR] },
       ],
     },
   ],

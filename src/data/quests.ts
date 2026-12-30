@@ -44,7 +44,8 @@ export interface Spot {
  * world): at a spot of a place of interest; under the front door of a house in a town (the nearest to a point of its realm's plan, as those
  * shut in have theirs: data/shutIns.ts); or with somebody, as a held line of the list below what they say (data/asks/types.ts).
  */
-export type LaySpot = Cond & { id: string; deed?: string } & (LayAtSpot | LayAtDoor | LayWith);
+export type LaySpot = Cond & { id: string; deed?: string; good?: number } & // (`good`: it is the good one of the places, beside one that is a deed: data/outside.ts `GOOD`)
+   (LayAtSpot | LayAtDoor | LayWith);
 export interface LayAtSpot {
   kind: 'spot';
   poi: string;

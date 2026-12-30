@@ -5,6 +5,7 @@
  * crossing himself at it; and there is one he does not name, who went with him and paid for it. Data only.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, replyKey, turnedKey, turningKey } from '../outsideKeys';
 import { ask } from '../topics';
 import { ASK_HORROR, ASK_KEY, ASK_SKY } from './common';
@@ -51,7 +52,7 @@ export const ZAMACONA: Asks = {
       replies: [
         { id: 'tsath', say: 'Let them have it. They would read every word.', deed: TAKEN, then: ["[moved] Every word. Yes, they would. They're great readers. I'll write the last page out fair for them. I was in a hurry there."] },
         {
-          id: 'carry_it_up', say: 'It must go up, and be read in Spanish. They will not believe it.', stood: true,
+          id: 'carry_it_up', good: GOOD.betrayal, say: 'It must go up, and be read in Spanish. They will not believe it.', stood: true,
           then: ["[slowly] No. In Luarca I'd have laughed until I had to sit down. [firmly] Up, then. As far as the mound, and the cap screwed tight."],
         },
         {

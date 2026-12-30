@@ -20,7 +20,7 @@ again some time is gone and one side of his face is a little burnt.
 Nothing is said about it. But the next person he speaks to asks whether he was out in it, and from then on there is a thought now and then that he agrees with. People ask him things, and he can answer; often one of his answers is a little better put than the
 others, and kind, and does harm. And when the first horror of a land falls, a tall man in a good coat is standing there. He says thank you. He would only like one small thing.
 
-What he is given stands in a book, line by line, in the investigator's own hand. When a page is full he asks for something greater: first an oath, then a name, then whether one will go with him to the throne. The lines show: first in the shadow, then at the
+What he is given stands in a book, line by line, in the investigator's own hand. And what one does well for somebody takes the ink out of the last lines again. When a page is full he asks for something greater: first an oath, then a name, then whether one will go with him to the throne. The lines show: first in the shadow, then at the
 cuff, then under the coat. With each step something is given and something is taken. And at the Court of Azathoth only one who has gone the whole way may kneel. The tale has all three in one breath, the throne first, and what it takes to go there after it: "go with them all to the throne of Azathoth" `[dwh]`, "He must sign in
 his own blood the book of Azathoth and take a new secret name now that his independent delvings had gone so far" `[dwh]`. Here they are asked one at a time, and the throne last.
 
@@ -35,7 +35,7 @@ So there are three ways out of the dream, the three endings the game has always 
 2. **What is *said* is his; what is *wrong* is the investigator's own eye, or his own hand.** A page that reads otherwise the second time is nobody's lie.
 3. **Useful before it is dreadful.** For the first hours the voice helps: there is a thing behind that wall. Later it helps too, at a price.
 4. **He asks once for a thing. Refused, he never asks for that thing again.** He does not threaten, plead, hurry or laugh. After a no he is silent for a long time.
-5. **Done by the hand or the tongue, never by accident.** Outsideness never grows by killing, dying, a failing mind or Laudanum. Every line of it was chosen, and what the choice does can be foreseen by whoever thinks for a moment about who is asking and what they are afraid of. **One exception, by the author's own word (2026-12-29):** somebody whom one has taken into one's charge by an answer, and who is lost there ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)). It needs that answer, one's being there, a warning, a whole minute, and no hand put out. It is never one's own death, a stray blow, or having gone away.
+5. **Done by the hand or the tongue, never by accident.** Outsideness never grows by dying, a failing mind or Laudanum, nor by killing in a fight one did not choose. Every line of it was chosen, and what the choice does can be foreseen by whoever thinks for a moment about who is asking and what they are afraid of. **One exception, by the author's own word (2026-12-29):** somebody whom one has taken into one's charge by an answer, and who is lost there ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)). It needs that answer, one's being there, a warning, a whole minute, and no hand put out. It is never one's own death, a stray blow, or having gone away. **And eleven people can be made enemies, and finished** ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md)): each time that is an answer, held after a plain question, and at the end another. A blow alone never writes a line.
 6. **Both answers are kind to somebody.** The one that refuses him costs something at once; the one that serves him helps at once.
 7. **Nothing of the main road, no quest and no counter is lost.** Nobody leaves his post for longer than to the next rest. Every ending has to be earned, and none is ever out of reach (§9.5).
 8. **Never too often** (§6.4), with a setting for each kind.
@@ -48,7 +48,21 @@ So there are three ways out of the dream, the three endings the game has always 
 Dr. Armitage's own word for how much of what does not belong here is in a body, and it is he who sent the investigator. It judges nobody: it says what is happening, not how wicked one is. He said it of the Whateley twins, who were born with theirs, so the game says first what a reader would object. Dr. Morgan, who stood by: *Armitage had a word for it.
 Outsideness. He said the brother had the greater share. They were born with theirs. I never asked him what he'd call it in a man who had let it in.* That it holds of the Black Man's road as well has its own sentence: "strange and terrible alliances with beings and messengers from outside" `[dwh]`. (*Corruption* is the author's word for the work and stays in the notes and the code's comments.)
 
-`outsideness(g)` = the weights of the deeds done, less those turned. No bar and no number of it is shown. It is read in the book (§3.4), on the body (§7), in the sky (§4.4) and in what people say.
+`outsideness(g)` is reckoned from the first line of the page to the last, in the order in which things were done: each deed adds what it weighs, each good thing done after it takes off what that is worth, and never more than there is. A deed that was put right weighs nothing from the start. The steps that stand are added to it. No bar and no number of it is shown. It is read in the book (§3.4), on the body (§7), in the sky (§4.4) and in what people say.
+
+**What is well done takes away** (the author, 2026-12-29: "making good decisions should also lower the state of corruption accordingly"):
+
+| | Takes off |
+|---|---|
+| the true or kind answer beside one that would have weighed 3 / 5 / 8 | **2 / 3 / 5** |
+| the same where nobody offered a wrong one, but it ended somebody's trouble | 2 or 3, by what it did for them |
+| his courtesy turned down | 2 |
+| somebody brought through, who was in one's care ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)) | 5 |
+| one of the seven allies won as a friend ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 5.1) | 5 |
+
+A little less than the wrong beside it adds, so that whoever does half of each still goes his way, slowly. Each is had once: a thing that is answered is answered. **Nothing is taken off by** a horror's death, a favour done and paid for, a merely curious or evasive answer, or having refused him a step or an errand: those cost him nothing that he had. Nothing is saved up, either: what is done well with an empty page is its own reward, and does not pay for the next wrong.
+
+Every question with a deed in it has at least one such answer, and a test holds it (`tests/good.test.ts`). Which answer it is stands beside the answer itself, in the data (`good` in `data/asks/`, `data/placePeople/`, and at the places where a thing can be set down, `data/quests.ts`). Where what is kind and what is true pull apart, the true one takes off and the kinder one does not, as with those who are lost: what holds somebody where they are is no way out for them.
 
 ### 3.1 The stages
 
@@ -60,8 +74,10 @@ Outsideness. He said the brother had the greater share. They were born with thei
 | IV | **The Secret Name** | "her oath, and of her new secret name of Nahab" `[dwh]` | **the name**, given from 30 on | two limbs a metre long, a third at 40, a fourth at 47; he stands and walks crooked; prints "such as the legs of a large chair or table might make, except that most of them tended to be divided into halves" `[dwh]` |
 | V | **The Transfiguration** | "said I may be transfigured, there being much of outside to work on" `[dh]` | **the throne**: a yes, asked from 55 on | the coat no longer shuts; six limbs that keep time; the calmest face in the game |
 
-**The stage is the step taken; the sum only fills the page.** The three steps weigh 6, 10 and 15 themselves, and **`OUTSIDE.herald` is 70**: 55 and the last step. So the threshold for the herald's ending is a set number, and no heap of small wrongs passes it unasked. A step also waits for the lands: the first until the horrors of **one** land have seen him, the second of **two**, the third
+**The stage is the step taken; the sum fills the page, and holds it.** The three steps weigh 6, 10 and 15 themselves, and **`OUTSIDE.herald` is 70**: 55 and the last step. So the threshold for the herald's ending is a set number, and no heap of small wrongs passes it unasked. A step also waits for the lands: the first until the horrors of **one** land have seen him, the second of **two**, the third
 of **four** (the university is one). Never at the first meeting, never two at one meeting. What is gathered beyond a full page is not lost: it stands at the head of the next.
+
+**And the state goes back.** A step holds for as long as the page would still be full enough for it to be asked: the Oath down to **12**, the Name to **30**, the Throne to **55**. When what one has put right or done well brings the page below that, he is told of it at that moment (*The page does not hold my name any more. It will come off when I next rest.*), and **at the next rest the step lets go**, in the dark, by sound, as it came: the limb goes, and what was given with it. One at a rest, the last first. In the book its line is struck through, and beside it stands *I do not remember striking that out.* The Shadow is no step: it is gone as soon as the page weighs less than 6. A step that has let go can be taken again once the page is full again; he is civil about it.
 
 The three steps are three different things, and not one scene three times. The witch's confession has two of them, "her oath, and of her new secret name of Nahab" `[dwh]`; the throne is Gilman's dream:
 
@@ -77,17 +93,19 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 
 `data/deeds.ts`: each has a weight, a `line` (what stands in the book, in his own hand, one short sentence without excuses) and `about`, the person it fell on. Weights: 3 a silence, 5 a wrong, 8 a betrayal.
 
+**What each of them pays** whoever does it stands in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md): a thing that can be had in no other way, with its price in it, and under the row, while it is held, a line that says what one will have and who will pay for it. The table below has what it does to *them*.
+
 **With people.** Each is an answer in a talk (§5), and an answer is always held, whichever it is.
 
 | id | Where | The answer | What it does | |
 |---|---|---|---|---|
 | `nothing_seen` | whoever is spoken to first after the sky (Morgan, Gilman and the lit doors have their own words for it; Peaslee if nobody else) | *Nothing worth your worrying over.* | they leave off watching for it | 3 |
 | `left_gilman` | Gilman, who has said first: *It's when I sleep that she has me. It's easier with somebody in the room.* | *You should try to sleep. I will come back.* | he is alone with it | 5 |
-| `cold_doctor` | Señora Herrero's favour: the ammonia that has been brought to her step, taken up to the doctor after all | *I will take it up to him first. He has been kind.* | she sits under him in the cold; his fight's first part is a fifth shorter, and he is courteous | 5 |
-| `kept_leaf` | Elwood's door: the leaf with Gilman's name | *It was not there. You can stop looking.* | the hold on Gilman stays; kept, the leaf shows one hidden thing more | 8 |
-| `amulet_kept` | the robber's door: the jade amulet | *It was not there.* | he goes on listening for the hound; kept, it bays far off when something hunts one | 5 |
+| `cold_doctor` | Señora Herrero's favour: the ammonia that has been brought to her step, taken up to the doctor after all | *I will take it up to him first. He has been kind.* | she sits under him in the cold; he is courteous | 5 |
+| `kept_leaf` | Elwood's door: the leaf with Gilman's name | *It was not there. You can stop looking.* | the hold on Gilman stays | 8 |
+| `amulet_kept` | the robber's door: the jade amulet | *It was not there.* | he goes on listening for the hound | 5 |
 | `a_rat` | Morgan, from III: *Let me see that wrist.* | *A rat, I suppose. I was asleep.* | he puts iodine on it | 3 |
-| `candle_kept` | Father Merluzzo's great candle | *It had burnt down, Father.* | Federal Hill sits in the dark; kept, the lantern shows a fifth farther | 5 |
+| `candle_kept` | Father Merluzzo's great candle | *It had burnt down, Father.* | Federal Hill sits in the dark | 5 |
 | `no_word_of_it` | Willett | *He had nothing to say.* | Curwen had: that he was dust before one was born | 3 |
 | `rest_zadok` | Zadok | *Not tonight. Sleep. I will watch.* | they do come. Stand to it and it was no lie: he was **stood by**. The deed is not this answer but the one given to the man who comes first, hat in hand: *Take him home, then. I will look at the water.* ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 4.3) | 8 |
 | `quiet_now` | Curtis, for Earl Sawyer, a grown man alone in his barn: *He'll come out if I tell him it's quiet. Is it?* | *It is quiet now. He can come out.* | *Earl went out to see to the cows. He's to our place now. Ma feeds him with a spoon. The cows are all right.* (He lives: nobody dies in the background.) | 8 |
@@ -100,7 +118,7 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 | `the_clerk` | Kuranes, of one of the eleven, a grown man: *I could send him up again if I were quick about it. Shall I?* | *Let him stay. He is happy there.* | *So was I.* One of the sleepers does not wake with the rest | 5 |
 | `only_offered` | Carter: *What did he offer you?* | *Only what he offered you.* | he does not ask again, and keeps the ninth turning to himself (§9.3) | 3 |
 
-**With those in one's care** ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)): seven people who can be led, saved or defended, and lost. Kept, they are **stood by**. Lost, it is a wrong, once for each. Three of them can be given up instead, by an answer to somebody who asks for them politely; that is a betrayal, it takes the place of the loss, and it helps at once: whatever had come for them lets one pass until the next rest.
+**With those in one's care** ([IN_YOUR_CARE.md](IN_YOUR_CARE.md)): seven people who can be led, saved or defended, and lost. Kept, they are **stood by**. Lost, it is a wrong, once for each. Three of them can be given up instead, by an answer to somebody who asks for them politely; that is a betrayal, it takes the place of the loss, and it helps at once: whatever had come for them lets one pass until the next rest, and a thing is had for it that stays ([WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 3). For whoever is lost, nothing is paid.
 
 | id | Who | About | |
 |---|---|---|---|
@@ -111,6 +129,8 @@ Zadok has a ladder of his own to tell, and says whose it was: *That was Dagon's,
 | `lost_nathaniel` | Nathaniel Peaslee, asleep | Peaslee, his son | 5 |
 | `lost_b67`, or `gave_b67` | the gentleman in cylinder B-67: *He is yours. He will be glad to go.* | Akeley | 5, or 8 |
 | `lost_zann` | Erich Zann, playing | Zann | 5 |
+
+**With those who stand with one, or against one** ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md)): seven allies and four others, eleven in all. For each, `defied_<id>`, 5, the held answer that makes an enemy of him, and `finished_<id>`, 3, the last one, with which he is slain or robbed. Left alive at the end, or the weapon lowered at any time, takes 3 off again. Three of the seven can be lost in a stand of their own by the rules of care: `lost_general`, `lost_pickman`, `lost_archivist`, 5 each, and never beside the other two.
 
 Two answers were in the list and weigh nothing: what one tells the two priests at the cavern of flame is the one true answer there is, and it brings only the look they give one another. The new people at the places ([THOSE_WHO_WAIT.md](THOSE_WHO_WAIT.md)) have one deed each at most.
 
@@ -125,13 +145,13 @@ Two answers were in the list and weigh nothing: what one tells the two priests a
 **With the place.** Five **white stones**, "in a place queerly void of all plant-life" `[dwh]`, each on a ring of ground where nothing grows, seen from the sky on: Shub-Niggurath's (a tenth of the Echoes carried), Nug's (two doses of Reagent), Cthulhu's (400 Echoes), Yog-Sothoth's (a measure of the mind), the Ancient Ones' (a dose of Laudanum). 6 each. What is laid down helps in the
 fight beside it; when that is over it brings up the Echoes of somebody who died there. These are new and small (`data/bargains.ts`): the old offerings went with the puzzles at the author's word, and stay gone.
 
-**What is always open**, whoever one was: steps 31, errands 16 (31 for whoever has done three people a favour), stones 30. That is 77 of the 70 asked at the least, without a single courtesy. The losses are not in that sum: nobody needs one for this road, and neither he nor the book ever names one as something that could still be done. All seven are 35 (44 with the three given up). With the first two steps that is 51, and the third is asked for at 55: whoever only loses people is never asked for the throne.
+**What is always open**, whoever one was: steps 31, errands 16 (31 for whoever has done three people a favour), stones 30. That is 77 of the 70 asked at the least, without a single courtesy. The losses are not in that sum: nobody needs one for this road, and neither he nor the book ever names one as something that could still be done. All that can be lost, those seven and the three allies, counts for **35 and no more**, however many it is (44 with the three given up). With the first two steps that is 51, and the third is asked for at 55: whoever only loses people is never asked for the throne.
 
 ### 3.3 Turning
 
 > "Turn—turn—blackness on every side, but Randolph Carter could turn." `[dq]`
 
-A deed that is turned keeps its line in the book, struck through, and weighs nothing. Below V it is always possible to:
+There are two ways back. One is to **do well** from now on (§3): it takes the ink out of the last lines, and touches nobody's name. The other is to **put right** what was done, and only this gives back the voice of whoever it was done to: a deed that is turned keeps its line in the book, struck through, and weighs nothing. At any stage, the last among them, it is possible to:
 
 - **say it.** Whoever was lied to can be told: *I told you there was nothing. That was not true.* The row is there the next time one meets them. If they are gone or will not open, it can be said aloud where they stood.
 - **bring back what is left** of somebody who was lost in one's care, to whoever had sent one, and say how it was; or, where nobody had, say it aloud at the spot. The true answer strikes the line; the kinder one does not. The lost stay lost, and are nobody's voice again: what comes back is the voice of whoever had sent one ([IN_YOUR_CARE.md](IN_YOUR_CARE.md) 3.3).
@@ -140,12 +160,12 @@ A deed that is turned keeps its line in the book, struck through, and weighs not
 - **draw it again.** The sign on a door whose chalk was wiped off can be drawn by the same hand that wiped it; the lamp is there the next time one comes.
 - **say whose hand it was**, at the door that had the letter: *I brought you that. It was my hand. I did not write it.*
 - **take the instrument down** from the sill in Pickman Street. It is only glass.
-- **walk north.** Left standing idle from I on, he leans by degrees toward the southeast. "with great resolution he headed against it and dragged himself deliberately north" `[dwh]`: half a minute of walking against it strikes the smallest line in the book, once a night. *I walked north until it let go.* It is the one part of all this that is done with the legs, and only Gilman ever speaks of it. A white stone and a courtesy were nobody's hurt and cost no voice: they are struck in this way and in no other.
+- **walk north.** Left standing idle from I on, he leans by degrees toward the southeast. "with great resolution he headed against it and dragged himself deliberately north" `[dwh]`: he has to have stood until he was turned (twenty seconds), and then half a minute of walking against it strikes the smallest line that was nobody's hurt, the last written of them, once between two rests. *I walked north until it let go.* It is the one part of all this that is done with the legs, and only Gilman ever speaks of it. A white stone and a courtesy were nobody's hurt and cost no voice: they are struck in this way and in no other.
 - **From III**: burn one's own leaf, found on Meadow Hill going round and round. The step is undone, the limb goes, and what he gave last goes back with it.
 - **From IV**: say one's own name at an Elder Sign, three times. The third time it is hard to hear. It hurts: a tenth of one's health until the next horror falls. One step at a rest: the next can be undone after the next rest, at any sign.
-- **At V: no more**, until the Court. There the hand can still be opened (§9.4), once Azathoth has fallen; and the foot of the page says so from the first hour of it: *This one is not undone, except where it is kept.*
+- **At V: not by a word, and not by a hand.** What he says of it is so: *This one is not undone from here.* It lets go only by what one does: when the page weighs less than 55, at the next rest, like the others. And at the Court, once Azathoth has fallen, the hand can be opened (§9.4), however full the page is. The foot of the page says so from the first hour of it.
 
-**No deed is without its way back**, and a test holds every one of them to it: whoever repents has to be able to have his seven voices again (§9.2).
+**No deed is without its way back**, and a test holds every one of them to it: whoever repents has to be able to have his seven voices again (§9.2). Two things leave a little behind, which only what is done well elsewhere takes off: a prize that has been used up (1), and one of the five of the eleven who are dead (`finished_<id>`, 3). A thing given back is gone, and all it did with it; **good done elsewhere never costs anybody a prize.** What had been withheld for it is paid only while the horror of that land still stands.
 
 And his name and street, said aloud at a sign as Blake says his in his last entry `[hd]`, quiet the voice for that night. They strike nothing: it did not save Blake.
 
@@ -153,8 +173,15 @@ And his name and street, said aloud at a sign as Blake says his in his last entr
 
 A page of the journal from the first answer that counts, *In my hand* until the Oath and *The Book* after it. The first time an answer is remembered, whichever it was, there is the sound of a pen and *It is written down.* The next time the journal opens it lies open there, once: *I do not remember writing it.*
 
-One line for each deed, with the night and the place; turned ones struck through; the steps larger. **At its foot, from the first line on**: *Room for four lines more.* · *Room for one.* · ***The page is full.*** and under it *He will want to see it. Meadow Hill, as a rule.* and *If I sign for him, I do not think that the other ways will have me.* And small, below: *Dr. Armitage calls it outsideness.* The same foot stands on the Elder Sign's page beside the relics, with
-the stage's name, its gift and its price, for whoever never opens a journal. Beside the book lies a second page, **Those I stood by** (§8).
+One line for each deed, with the place; turned ones struck through; the steps larger. **A line goes pale** by as much as has been taken off it since, from the last upwards: brown, thin ink that can still be read. It is not struck through, for nobody has been told anything. The first time, there is the pen's sound from the other side of the sheet, and *One of the lines has gone pale.*
+
+**At its foot, from the first line on**: *Room for four lines more.* · *Room for one.* · ***The page is full.*** and under it *He will want to see it. Meadow Hill, as a rule.* and *If I sign for him, I do not think that the other ways will have me.* Once something is signed the first sentence of the foot is what holds it: *If three more lines go pale, the page lets go of my name.* · *If one more line goes pale, the page lets go of my name.* · *The page does not hold my name any more. It will come off when I next rest.* No figure stands there, and nothing judges. And small, below: *Dr. Armitage calls it outsideness.* The first two sentences of the same foot stand on the Elder Sign's page, for whoever never opens a journal: before the rest at which something lets go, and after it, what did; at the head of the levels there, for whoever has another name, is the row to say one's own. (The page opens at its end, where what was written last and the foot are; in a small window the sign's page has the first sentence alone.) Beside the book lies a second page, **Those I stood by** (§8).
+
+### 3.5 His fair copy
+
+What can be done for him is used up, and what is well done takes away: so there can come a night from which his road could not be walked to its end any more, and none may be out of reach (§9.5). **From that night on, and not before**, he says on Meadow Hill: *I kept a fair copy of your page. It has only what you wrote, and none of what has been said since.* To *Go by yours* he says *Thank you. It is a good deal easier to read.*, and from then on nothing that was put right or well done up to that moment counts, for the weight of the page alone. Whoever was told the truth has been told it, is a voice, and stands by one. What is well done afterwards counts again; and one can say *Go by mine* on any later night, and it is as it was.
+
+`systems/fairCopy.ts` asks for it only what is certain to be had still: his courtesies in the lands where they have not been turned down, the errands, the stones, three doors, what somebody has asked by now, and the steps. The copy itself never weighs too little: it holds all that was ever done.
 
 ## 4. The Claim: what is seen in the sky
 
@@ -236,11 +263,11 @@ The fifteen have four or five questions, those behind lit doors two (*What is it
 
 At the first horror to fall in each land, the university included, when the scene of it is over: nine metres off, in the good coat, his hands folded, looking at what fell. He is not the Pharaoh's shape that watches at later falls (`systems/signatures/nyarlathotep.ts`); that stays as it is, and says only that *something tall is watching* until Carter or the Court has given it a name.
 
-He says one thing, and it is thanks. Then one **courtesy**, of real use just then: the wounds of the fight closed, the doses made up, the Echoes that lie where one died brought back, a hidden place marked on the map. What he would like for it is small: *which of the doors in Arkham has a lamp by it?* · *what did the old man say when you woke him?* · *that you do not mention me.* "To Nyarlathotep, Mighty Messenger, must
-all things be told" `[wid]`; he says it himself, at III: *I like to be told things. It hardly matters what.* And what he was told comes back: *Somebody stood outside last night. He did not knock.* There are two answers and one question (*Who are you?*, never answered twice alike). Turned down he bows, *Quite right. One ought to be careful.*, and leaves the horror's Echoes a tenth heavier: the only time he pays for nothing. Struck, he says *Yes. I dare
+He says one thing, and it is thanks. Then one **courtesy**, of real use just then: the wounds of the fight closed, the doses made up, the Echoes that lie where one died brought back, a hidden place marked on the map; to whoever lacks nothing he gives what he had by him, a flask of oil or six silver rounds, and never Echoes. What he would like for it is small: *which of the doors in Arkham has a lamp by it?* · *what did the old man say when you woke him?* · *that you do not mention me.* "To Nyarlathotep, Mighty Messenger, must
+all things be told" `[wid]`; he says it himself, at III: *I like to be told things. It hardly matters what.* And what he was told comes back: *Somebody stood outside last night. He did not knock.* There are two answers and one question (*Who are you?*, never answered twice alike). Turned down (which takes 2 off the page, §3) he bows, *Quite right. One ought to be careful.*, and leaves the horror's Echoes a tenth heavier: the only time he pays for nothing. Struck, he says *Yes. I dare
 say I had that coming. Good night.*
 
-**Where he is to be found.** *You will find me on Meadow Hill, as a rule. I like the air.* By the white stone there, whenever one comes, at once, from the first meeting on; the map shows him, and the page *Ways Out* has him from then on, also for whoever said no (§9.5). Asked there he always has something: to have refused him everything shuts nothing, and if the instrument was broken he has another. *Never two at one meeting* means only that he has been left and come back to. When a page is full he also comes to the next horror that falls, anywhere. And after the Oath there is **the corner**: in each of the waking towns one inner angle of a wall has a line too many in its brickwork, drawn as Keziah drew, "lines and curves that could be made to point out directions leading
+**Where he is to be found.** *You will find me on Meadow Hill, as a rule. I like the air.* By the white stone there, whenever one comes, at once, from the first meeting on; the map shows him, and the page *Ways Out* has him from then on, also for whoever said no (§9.5). Asked there he always has something: to have refused him everything shuts nothing, and if the instrument was broken he has another. When all of it would not be enough any more, he has his fair copy (§3.5). *Never two at one meeting* means only that he has been left and come back to. When a page is full he also comes to the next horror that falls, anywhere. And after the Oath there is **the corner**: in each of the waking towns one inner angle of a wall has a line too many in its brickwork, drawn as Keziah drew, "lines and curves that could be made to point out directions leading
 through the walls of space" `[dwh]`. Step into it, at any hour, and he is a pace behind, as if he had been walking along.
 
 He is never drawn or named by the colour of his skin; nor is the horror whose place is the island ("the tall man" is the game's word for both). Whoever took the Oath before that horror's fall hears nothing from him as he falls, and the epitaph is *The book is signed. He had nothing more to ask.*
@@ -249,8 +276,8 @@ He is never drawn or named by the colour of his skin; nor is the horror whose pl
 
 ### 6.1 The voice
 
-Some seventy lines (`data/whispers.ts`), each with its condition: where, after what, at which stage. Once each in a journey; the most particular wins; it may well be that none fits. They stand low on the screen where he mutters, or in the journal's margin. **The tell is the pronoun**, and nobody is ever told of it: at I the voice says *I*, and passes for his own thought (*It was a light, and I looked at it.
-People always have.*); at II *one* and *you*; at III *you* and *I*, two people with manners; at IV *we*; at V it says *I* again, and it is no longer he (*I looked up. That was all I ever did.*).
+Some ninety lines (`data/whispers.ts`), each with its condition: where, after what, at which stage. Once each in a journey; the most particular wins; it may well be that none fits. They stand low on the screen where he mutters, or in the journal's margin. **The tell is the pronoun**, and nobody is ever told of it: at I the voice says *I*, and passes for his own thought (*It was a light, and I looked at it.
+People always have.*); at II *one* and *you*; at III *you* and *I*, two people with manners; at IV *we*; at V it says *I* again, and it is no longer he (*I looked up. That was all I ever did.*). The stage goes back with what is well done (§3.4), and the pronoun with it. Of a step that has let go it speaks once, at the next setting out, and as of something that hardly matters: *It was only a signature. One has given a good many.*
 
 Its rules: it is so when it is said; it does not threaten, plead, hurry, laugh or raise its voice; it leaves the matter to you; it praises skill and blames nobody; it is short and concrete, a door, a coat, a dog, the rain; it has no contractions, as the investigator's notebook has none; and **no epigrams**: a sentence that turns on itself is a cleverer man's devil, of whom there are hundreds. This one is dull on purpose. What is dreadful is
 that he is considerate. It never speaks at an Elder Sign, in a fight, when life is low or after a death.
@@ -280,7 +307,7 @@ Now and then a thing is not as it is: a page that says something else the second
 |---|---|
 | the voice, hours 0 to 4 after the sky | once in 15 minutes of play, 8 in all |
 | hours 4 to 12 | once in 30, 8 more |
-| later | once in 90, 10 more. **About 26 in a journey**, of some seventy written: a second journey is another one |
+| later | once in 90, 10 more. **About 26 in a journey**, of some ninety written: a second journey is another one |
 | a thing a little wrong | once in 25 minutes, never the same kind twice running; **36 in a journey** (4 at I, 10 at II, 12 at III, 10 at IV, none at V: he sees rightly now, and that is the horror). For whoever refuses him 12, and the last of them is a friend's true line where he expects a false one |
 | after a no | 15 minutes of nothing; after being seen through 20 |
 | after the Secret Name | an hour of nothing at all: he has what he wanted, and goes. It is noticed then |
@@ -303,6 +330,8 @@ Settings: **How often he speaks** (as written, seldom, only when he must) and **
 - They go to stone with him, are wet in rain, dark by night, and are in his shadow. In glass and still water they are there a stage before they are on him.
 
 The model is a creature's of limbs only, driven from his joints each frame (`render/playerGrowth.ts`), so that swell, sway, shadow and levels of detail are the ones the creatures have. The surface is **Wilbur's own**, as Tripo made it. If there is no such model, or `?models=off`, the game is what it was.
+
+**They go as they came.** Where a step lets go or is undone, its limbs are gone at the next rest, in the dark, by the same sounds the other way round; the two that come with the weight of the page alone (the third and the fourth, at 40 and 47) draw back as soon as it weighs less.
 
 **In the endings.** The seal and the silver key ask for a hand that has signed nothing (§9), so whoever comes to one of them is a man to look at, and his shadow and his image in glass are a man's too from the moment the ending begins (`render/playerGrowth.ts` draws nothing then). Whoever kneels has the coat open and six limbs. The author's films for the three can count on both.
 
@@ -359,6 +388,8 @@ And in their talk: they ask after him, and tell what they tell nobody else. The 
 
 **On the night before the Court** whoever he stood by has come to the last sign, six at most, or has sent something; those behind lit doors always send. One by one, a line and a thing. The more there are, the lighter the place. In the last hall one of those things is spent for him, unasked. They are the voices of §9.2: it is not for company that they have come.
 They stand behind the sign and at the edge of its light, never within twelve metres of the key, the tall man or the clock, where the endings are filmed; and when an ending begins they are not there. No scene shows anybody it did not show before.
+
+**And once in every land, when it is quite bad, somebody comes whom one never asked**: a bucket out of a window, every telephone in a street, a dog. It is told in [WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 6.2, and is the other side's answer to all that can be had by doing wrong. **The seven allies**, won, come when they are called before a horror ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 2.3).
 
 Nobody is told that there are two roads. Most will walk a little on both. The journal's page **Those I stood by** has their names from the first on; what it is for is said by Kuranes.
 
@@ -449,7 +480,7 @@ Below V he can be spoken with at the Court like anywhere, and says why it is not
 - **At the Threshold, unasked**: before the last three horrors, not after them. At the end of his first talk Carter asks how one means to get out again, if none of the three is whole. The answers are *I mean to shut it.* · *I mean to go through.* · *I had not thought of that.*; to each he says what is still wanting for it, by name where he can (Dr. Willett for the words), and *Go and get it first. The Court will keep.* What was answered is what the tracker and the page lead along from then on, until another is followed; it binds nobody, and he can be asked again. From that talk on until a way is ready one small line stands under the main step in the tracker, *No way out is ready yet. Journal: Ways Out.*, and the last sign has its own on its page before Azathoth is woken: *Nothing is ready for afterwards. It will keep.* Carter's recorded word after Yog-Sothoth, *Go on to the Court. Whatever you decide there, you will have decided it.*, is said only to whoever has one of the three whole; before that he says what is wanting (an `instead` in `asks/carter.ts`; the recorded lines stay as they are).
 - **At the Court with none of the three**: the key turns as far as it will go and no farther, and one line says why (*There are words for this, and I do not have them.* · *I know the words. There is nobody yet who would hear me.* · *It will not turn in this hand.*). The tall man is courteous. From Azathoth's fall on, while none of the three is open, the main line itself leads along the nearest road to its nearest need, and the sign's words, the prompts and the tracker name it; the hall of the Crawling Chaos is led to when one of the three is open. The last sign and the way back stay open.
 - **Which road is the nearest is counted in errands**, not in numbers that have no common measure: a talk 1, a favour 3 (1 if its horror has fallen already), Dr. Willett the same by Curwen, a turning 1 where it is had for the asking and else what helping them takes, the ninth 1, a step 2 and its lines. The road with the fewest is named, and **once named it stays** until it is whole, or closed, or another is followed. Within a road the shortest errand comes first, then the nearest by the signs that are lit; the words are named before the last two voices.
-- **Every road can be walked at any time**, whatever was done before: favours count that were done before Kuranes asked, and those whose horror fell first; a turning can be had from others; a wrong can be put right; a step can be undone; and whoever has refused him everything can still go up to Meadow Hill and say that he has thought about it, though he himself asks only once.
+- **Every road can be walked at any time**, whatever was done before: favours count that were done before Kuranes asked, and those whose horror fell first; a turning can be had from others; a wrong can be put right; a step can be undone, and lets go by itself when one has done enough that is good (§3.1); whoever has done so much of it that the tall man's page could not be filled again can go by his copy (§3.5); and whoever has refused him everything can still go up to Meadow Hill and say that he has thought about it, though he himself asks only once.
 - **An old save** has the favours it has done, Gilman's among them, the words if Dr. Willett has been told of Curwen's fall, and what was read; the Guide stands in his ring again, struck down or not; and a save that has its ending is left as it is. If Azathoth has fallen in it already, and none of the three is open, it is told so once, at the first rest: *There is more than one way out of here, and each wants something. The journal: Ways Out.* **A new journey** begins with nothing of it, as it does with the quests.
 - **The night before the Court** is kept as a save of its own beside the slot's, so that the last of a road can be walked again without a second journey: written on reaching the last sign, on every rest there, and when the Gate opens, never after an ending; a new journey in the same slot does not take it away until it has a night of its own. The card's last page offers the way back to it, and asks first; under the offer stands how near the nearest of the others was that has not been seen yet: *The key had turned six times.* · *Five would have noticed.* · *His page had room for four lines.*
 
@@ -492,16 +523,22 @@ other players; Chinese and Russian.
 | File | What |
 |---|---|
 | `data/outside.ts` | the stages, the numbers (`OUTSIDE`), one row of gifts and prices a stage |
-| `data/deeds.ts`, `data/outsideKeys.ts` | the deeds; every key this keeps in `overworld.told`, made in one place: `asked:` `reply:` `deed:` `turned:` `stood:` `courtesy:` `step:` `bargain:` `whisper:` `claim`. (`said:` is the hints' own.) No new save version; old saves load |
+| `data/deeds.ts`, `data/outsideKeys.ts` | the deeds; every key this keeps in `overworld.told`, made in one place: `asked:` `reply:` `deed:` `turned:` `stood:` `courtesy:` `step:` `struck:` `undid:` `slipped:` `kept:` `copy:his` `bargain:` `whisper:` `claim`. (`said:` is the hints' own.) No new save version; old saves load |
 | `data/asks/` | what can be asked of whom, one file a person; `types.ts`, `index.ts`; `unheard.ts`, who still waits for a recording |
 | `data/lang/outside/`, `data/lang/story/talks/`, `data/lang/story/outside/` | the words of it: the interface's in four languages, and the tale's, where the three translations of one person stand side by side |
-| `systems/outsideness.ts` | `outsideness`, `outsideStage`, `heraldOpen`, `deed`, `turn`, `offered` (what can be done now, in legal order: the one source for him, the journal and the test), `taint(g, k)` |
+| `systems/outsideness.ts` | `outsideness`, `outsideStage`, `heraldOpen`, `deed`, `turn`, `keepGood`, `pageLines` (the page in the order it was written, and what is left of each line), `heldBy`, `letGo`, `undoStep`, `taint(g, k)`; `systems/offers.ts` has `offered` (what can be done now, in legal order: the one source for him, the journal and the test) |
+| `data/good.ts` | what is well done and how much it takes off, gathered from the answers themselves |
+| `systems/book.ts`, `bookWords.ts`, `ui/bookPage.ts`, `ui/bookCss.ts` | what the page does by itself (it warns, it lets go at a rest), its words and its foot, and the leaf |
+| `systems/byHand.ts` | the ways back with one's own hands: the leaf, the name, the instrument, walking north |
+| `systems/fairCopy.ts` | the tall man's fair copy: when he speaks of it, and which page counts |
 | `systems/answers.ts` | `openAsks`, `answer` |
 | `systems/steps.ts` | which step is due, and taking it: key, event and save first, the scene after |
 | `systems/claim.ts`, `render/claimSky.ts` | the sky: when; and the thing itself, marched into a square of the sky by direction, so that the dome, the water and the hall's mirrors all read it |
 | `systems/tallMan.ts` | he comes, stands, speaks, goes; Meadow Hill, the corner, the Court |
 | `systems/influence.ts`, `data/whispers.ts`, `data/wrongs.ts` | the voice; what is a little wrong; `asSeen` |
 | `systems/bargains.ts`, `data/bargains.ts` | the white stones |
+| `data/spoils.ts`, `systems/spoils.ts`; `data/arrivals.ts`, `systems/arrivals.ts` | what a wrong pays, worked out from the deeds that stand; who comes unasked ([WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 7.4) |
+| `data/allies/<id>.ts`, `systems/allyStand.ts`, `systems/called.ts` | what each of the eleven is to one; the friend who is called ([WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 6.1) |
 | `render/playerGrowth.ts` | the limbs |
 | `systems/roads.ts`, `data/roads.ts`, `data/turnings.ts` | the three roads to the endings: what each wants, who counts as a voice, the nine turnings and who has them, who could give what is wanting; asked by the Court, the Guide, the sign, the journal's *Ways Out*, the prompts and the lead (§9) |
 | `systems/roadLead.ts` (`roadLead`, `roadWants`) | where the nearest need of a road lies; `systems/lead.ts` asks it once Azathoth sleeps, or once a road is followed |
@@ -518,7 +555,34 @@ What it must not do: draw from `g.rng` (chance is `hash2` of the seed and a coun
 
 ## 12. Measured and held
 
-- **Reach**: every deed can be done and every question reached; every `about` is somebody who is there then; what is always open suffices; no deed comes from a kill, the mind or a dose, nor from a death, but for the seven of [IN_YOUR_CARE.md](IN_YOUR_CARE.md), each only by an answer given and a hand not put out; every answer that serves him has one beside it that does not. Each of the three endings is walked to from an empty save, from the main road alone and from the wrong way round (§9.5), and none can be had without what it asks for.
+- **Reach**: every deed can be done and every question reached; every `about` is somebody who is there then; what is always open suffices; no deed comes from a kill, the mind or a dose, nor from a death, but for the seven of [IN_YOUR_CARE.md](IN_YOUR_CARE.md) and three of the allies, each only by an answer given and a hand not put out, and for the eleven of [WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md), each only by two held answers; every answer that serves him has one beside it that does not. Each of the three endings is walked to from an empty save, from the main road alone and from the wrong way round (§9.5), and none can be had without what it asks for.
+- **The reckoning** (`tests/good.test.ts`): three thousand lives made up at random, held at every step against the rule written down a second time; never below nothing; no step goes but at a rest, one at a rest, and only where the page does not hold it; a save in the middle goes on the same; and from wherever a life stands each of the three ways out can be gone to its end.
+- **Three lives**, reckoned on 2026-12-29 with who and what there was then, by land in the order of the main road (the stage at the rest that ends each land, and what the page weighs). Each leaves nothing out and signs as soon as he is asked, but for the first, who has nothing to sign; the last does everything the tall man's way in the first five lands, and from the sixth on does well and puts four things right in each:
+
+  | | Does well | Half of each | Everything his way | Turns round after Providence |
+  |---|---|---|---|---|
+  | Miskatonic University | I (0) | II (11) | II (38) | II (38) |
+  | Arkham & the Blasted Heath | I (0) | III (27) | III (88) | III (88) |
+  | Dunwich & the Round Hills | I (0) | IV (40) | IV (119) | IV (119) |
+  | Innsmouth & Devil Reef | I (0) | IV (53) | IV (145) | IV (145) |
+  | Providence & Kingsport | I (0) | V (71) | V (181) | V (181) |
+  | Vermont Hills | I (0) | V (71) | V (194) | V (147) |
+  | Mountains of Madness | I (0) | V (80) | V (214) | V (114) |
+  | Pnakotus | I (0) | V (89) | V (239) | V (99) |
+  | K'n-yan & N'kai | I (0) | V (87) | V (256) | V (79) |
+  | Dreamlands | I (0) | V (90) | V (272) | IV (28) |
+  | Mu & R'lyeh | I (0) | V (88) | V (283) | III (6) |
+  | Yuggoth | I (0) | V (88) | V (301) | I (0) |
+  | Beyond the Gate | I (0) | V (89) | V (307) | I (0) |
+  | The Cloud Summit | I (0) | V (87) | V (310) | I (0) |
+  | The Black Wood | I (0) | V (93) | V (321) | I (0) |
+  | The Pale Lattice | I (0) | V (96) | V (324) | I (0) |
+  | The Piping Dark | I (0) | V (94) | V (332) | I (0) |
+  | The Gate of Spheres | I (0) | V (92) | V (335) | I (0) |
+  | The Court at the Centre | I (0) | V (92) | V (335) | I (0) |
+  | The Stairs of Slumber | I (0) | V (92) | V (335) | I (0) |
+
+  Whoever does well is what he was, in every land. Whoever does half of each and signs whenever he is asked comes to every step no sooner than whoever does everything, with a third of what stands on that one's page: a dozen good things would bring him back from the throne, where the other has to put right what he did. And if he signs nothing he has the shadow, and never a limb. Whoever turns round can be a man again well before the Court.
 - **Truth**: every line of his that names a thing has a condition, and a test holds it to the world.
 - **How often**: a journey simulated at three paces keeps to §6.4.
 - **Fairness**: a fourth test player with the gifts and prices of each stage fights every horror: at V the first and middle rings may be easier by at most what a well chosen pair of relics is, the last not at all (Azathoth stays the hardest fight of the game). If V loses more than IV, the tenth goes before the quarter.

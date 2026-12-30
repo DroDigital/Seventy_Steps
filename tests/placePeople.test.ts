@@ -40,8 +40,8 @@ import { goTo, run } from './worldHelpers';
  * name stands in this list the last two cases only say what is still missing; once every region has somebody they hold all of it.
  */
 const WAITING: readonly string[] = [
-  'mountains', 'pnakotus', 'kn_yan', 'dreamlands', 'rlyeh', 'yuggoth', 'beyond',
-  'cloud_summit', 'black_wood', 'pale_lattice', 'piping_dark', 'spheres', 'court_centre',
+  'yuggoth', 'beyond',
+  'black_wood', 'pale_lattice', 'piping_dark', 'spheres', 'court_centre',
 ];
 
 const regionOf = (id: string) => REGIONS.find((r) => r.id === id)!;
@@ -105,7 +105,7 @@ describe('those who wait at the places of interest', () => {
     }
   });
 
-  it('stand on even, dry ground that nothing else stands on, with four metres free before them for whoever comes and for the camera behind them', () => {
+  it('stand on even, dry ground that nothing else stands on, with four metres free before them, or beyond what they work at, for whoever comes and for the camera behind them', () => {
     for (const one of all) {
       const { name, spot, who, region } = one;
       expect(standable(spot.x, spot.z), `${name}: out of the water`).toBe(true);
@@ -115,7 +115,8 @@ describe('those who wait at the places of interest', () => {
         expect(onBoards(props.filter((p) => isFloor(p) && metres(p, spot) < 20), spot, 0), `${name}: sunk in a floor's boards`).toBe(false);
         expect(pushed(spot, who.bulk?.radius, who.bulk?.height), `${name}: stands in something`).toBeLessThan(0.01);
       }
-      for (let d = Math.max(0.8, (who.bulk?.radius ?? 0) + 0.45); d <= 4; d += 0.25) expect(pushed(before(one, d)), `${name}: ${d} m before them`).toBeLessThan(0.02);
+      const works = who.at[spot.n]!.works ?? 0; // (2026-12-29: a wall he builds, no higher than his belt, stands between Father Iwanicki and whoever speaks with him over it)
+      for (let d = Math.max(0.8, (who.bulk?.radius ?? 0) + 0.45, works); d <= 4; d += 0.25) expect(pushed(before(one, d)), `${name}: ${d} m before them`).toBeLessThan(0.02);
     }
   });
 

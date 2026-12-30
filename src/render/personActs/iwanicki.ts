@@ -18,8 +18,10 @@ import * as THREE from 'three';
 import { wrapAngle } from '../../core/geom';
 import { hash2 } from '../../core/rng';
 import { part, type Figure } from '../figures';
+import { thing } from '../personThings';
+import { BARE } from './bareStage';
 import { partWay, toward } from './blend';
-import { BOARD, boardForm, COURSE, BRICK, brickParts, cartridgeBox, crossForm, FRONT, GIVEN, LAMP, letterBook, patchForm, PILE, SEAT, seatForm, SLOTS, STRING, stringForm, TOP, TROWEL, trowelForm, wallForm } from './brickwork';
+import { BRICK, brickParts, BUCKET, bucketForm, cartridgeBox, COURSE, crossForm, FILL_FROM, fillForm, FRONT, GIVEN, LAMP, letterBook, loadForm, MORTAR_AT, patchForm, PILE, SEAT, seatForm, SLOTS, STRING, stringForm, TOP, TROWEL, trowelForm, WALL, wallForm } from './brickwork';
 import { Company } from './company';
 import { Gaze } from './gaze';
 import type { Moment, PersonAct, Struck } from './index';
@@ -42,6 +44,8 @@ const AWAY = 32; // metres from which nobody sees that the wall has been begun a
 const KNEES = { R: V(-0.2, 0.055, 0.17), L: V(0.135, 0.055, 0.24) } as const; // where the going down leaves them
 const ANKLES = { R: V(-0.16, 0.2, -0.2), L: V(0.14, 0.15, -0.13) } as const;
 const TUCKED = 1.2;
+const FLAME = 0.1; // metres over the lantern's foot
+const LAMP_POWER = 1.35;
 
 /** When each thing of one round is begun, in seconds from its start. */
 interface Round {
@@ -66,20 +70,30 @@ interface Round {
   wrong: number; // that was not the word
   again: number;
   end: number;
+  work: Work;
 }
+/** A brick from the pile; one that he takes up again, because it does not please him; or none: mortar into the joint between the two sides, and a brick there knocked level. */
+type Work = 'lays' | 'again' | 'fills';
 
-export function roundOf(c: number): Round {
+export function roundOf(c: number, work: Work = 'lays'): Round {
   let [i, t] = [0, 0];
   const some = (least: number, more = 0): number => (t += least + more * hash2(SEED, c, i++));
   const beat = 0.46 + 0.07 * hash2(SEED, c, 40);
   const dealt = hash2(SEED, c, 41);
   const kind = c === 0 || c % 3 === 0 ? 'lamp' : dealt < 0.55 ? 'back' : 'brow'; // (the string is seen along often enough to be the thing he is known by)
-  return {
-    kind,
-    pick: some(0.7, 1.1), has: some(1.55), up: some(1.0), turned: some(0.9, 0.3), dip: some(0.95, 0.15), first: some(0.75), second: some(0.85, 0.12), over: some(0.95), set: some(1.75, 0.2),
-    knock: some(0.75, 0.2), beat, soft: some(2 * beat + 0.22), done: some(0.55), lamp: some(0.5, 0.4), along: some(kind === 'lamp' ? 1.35 : 1.1), back: some(kind === 'lamp' ? 3.3 : kind === 'back' ? 3.2 : 1.5, 1.2),
+  const after = (): Pick<Round, 'beat' | 'soft' | 'done' | 'lamp' | 'along' | 'back' | 'says' | 'wrong' | 'again' | 'end'> => ({
+    beat, soft: some(2 * beat + 0.22), done: some(0.55), lamp: some(0.5, 0.4), along: some(kind === 'lamp' ? 1.35 : 1.1), back: some(kind === 'lamp' ? 3.3 : kind === 'back' ? 3.2 : 1.5, 1.2),
     says: some(kind === 'lamp' ? 1.5 : 0.7, 0.3), wrong: some(1.9, 0.6), again: some(0.85, 0.3),
     end: some(1.7, 0.9),
+  });
+  if (work === 'fills') {
+    const looks = some(0.9, 1.6);
+    return { kind, work, pick: looks, has: looks, up: looks, turned: some(0.5), dip: some(0.95, 0.15), first: some(1.05), second: some(1.0, 0.2), over: some(1.05), set: some(0.5), knock: some(0.75, 0.2), ...after() };
+  }
+  return {
+    kind, work,
+    pick: some(0.7, 1.1), has: some(1.55), up: some(1.0), turned: some(0.9, 0.3), dip: some(0.95, 0.15), first: some(0.75), second: some(0.85, 0.12), over: some(0.95), set: some(1.75, 0.2),
+    knock: some(0.75, 0.2), ...after(),
   };
 }
 
@@ -97,10 +111,17 @@ export function iwanicki(f: Figure): PersonAct {
   // What he works with stands in the world and not on him: it hangs from his root for the drawing's sake, and is set back to its place in every picture.
   const site = new THREE.Group();
   f.root.add(site);
-  part(f, site, wallForm(), 'stone');
-  part(f, site, stringForm(), 'cloth');
-  const board = part(f, site, boardForm(), 'wood');
-  board.position.set(BOARD.x, 0, BOARD.z);
+  const wallStands = new THREE.Group(); // (in the church it is the church's: `sc_new_wall`)
+  site.add(wallStands);
+  part(f, wallStands, wallForm(), 'sand');
+  part(f, wallStands, stringForm(), 'cloth');
+  wallStands.visible = BARE.on;
+  const bucket = thing(f, site, 'mortar_bucket', () => [[bucketForm(), 'stone']]);
+  bucket.position.copy(BUCKET.at);
+  bucket.rotation.y = BUCKET.yaw;
+  const fill = part(f, site, fillForm(), 'sand'); // what he has put into the joint between the two sides
+  fill.position.x = FILL_FROM;
+  fill.visible = false;
   const bricks = PILE.map((_, i) => brickParts(f, site, i));
   const lies: (number | 'pile' | 'hand')[] = PILE.map(() => 'pile'); // a slot in the wall, or not yet
   // After "the bullets" there are two things more on it.
@@ -111,21 +132,29 @@ export function iwanicki(f: Figure): PersonAct {
   // And after "the wall" none of that is there, but the seat and four bricks in the church's own wall.
   const porch = new THREE.Group();
   f.root.add(porch);
-  part(f, porch, seatForm(), 'stone');
-  const patch = part(f, porch, patchForm(), 'stone');
+  part(f, porch, seatForm(), 'sand');
+  const patch = part(f, porch, patchForm(), 'sand');
+  const spent = thing(f, porch, 'mortar_bucket', () => [[bucketForm(), 'stone']]); // scraped out, beyond the bricks that are left
+  spent.position.set(0.8, BUCKET.at.y, -0.06);
+  spent.rotation.y = 0.9;
   const cross = part(f, f.root, crossForm(), 'stone');
   cross.scale.setScalar(1.35); // (at the size it has it is a grey dot, and it is what he looks at)
   const trowel = new THREE.Group();
   f.root.add(trowel);
-  const { handle, steel } = trowelForm();
-  part(f, trowel, handle, 'wood');
-  part(f, trowel, steel, 'stone');
+  thing(f, trowel, 'trowel', () => {
+    const { handle, steel } = trowelForm();
+    return [[handle, 'wood'], [steel, 'stone']];
+  });
+  const load = part(f, trowel, loadForm(), 'sand'); // the mortar on it
+  load.visible = false;
   const lantern = new THREE.Group();
   f.root.add(lantern);
   const { iron, glass } = lanternForm();
   part(f, lantern, iron, 'wood');
   part(f, lantern, glass, 'cloth', 1);
 
+  let inHisHand = 0; // the lantern: 0 to 1
+  const flame = { at: new THREE.Vector3(), power: 1 }; // the lantern's, as the land has it
   const struck: Struck[] = [];
   const gaze = new Gaze(1.25, 0.88);
   const company = new Company(SEED, NEAR, 4);
@@ -154,14 +183,24 @@ export function iwanicki(f: Figure): PersonAct {
 
   const inHand = (): number => lies.indexOf('hand');
   const laid = (): number => lies.filter((x) => typeof x === 'number').length;
+  let whence = V(); // where the brick he has in hand was
+  let filled = 0; // how often he has gone over the joint: then it is full
+  /** What he does next. When all he can reach is laid the wall grows no more tonight: he fills its joint, and every fourth time takes a brick up again. */
+  const nextWork = (): Work => (laid() < SLOTS.length ? 'lays' : ++since % 4 === 0 ? 'again' : 'fills');
+  let since = 0;
+  const REACHES = 0.72; // as much of the joint as the trowel comes to from where he kneels: the rest is for another night
+  const NEAR_TOP = SLOTS.length - 3; // the first of the three on his own side of the upper course
   /** Nothing is in the air: he may leave it as it is. */
-  const free = (): boolean => t < r.pick || (t > r.done && t < r.lamp) || t > r.back + 0.8;
+  const free = (): boolean => t < r.pick || (r.work === 'fills' && t < r.turned - 0.4) || (t > r.done && t < r.lamp) || t > r.back + 0.8;
 
   /** The recorded body for this moment of the round: hips (x, z), lean, chest, head; carried over from one stretch of the recording to another. */
   function body(m: Moment): { hips: Three; lean: Three; chest: Three; head: Three } {
     let now: { name: string; take: Take; at: number };
     const quick = (from: number, to: number, a: number, b: number): number => mix(a, b, clamp((t - from) / (to - from)));
     if (t < r.pick) now = { name: 'heels', take: heels, at: toAndFro(m.time * 0.7, 2.6) };
+    else if (r.work === 'fills' && t < r.dip) now = { name: 'butter', take: wall, at: quick(r.pick, r.dip, 4.95, 6.2) };
+    else if (r.work === 'fills' && t < r.done) now = { name: 'set', take: wall, at: t < r.first ? quick(r.dip, r.first, 8.3, 9.25) : 9.25 + 0.14 * (t - r.first) };
+    else if (r.work === 'again' && t < r.up + 0.3) now = { name: 'set', take: wall, at: quick(r.pick, r.up, 8.6, 9.6) };
     else if (t < r.up + 0.7) now = { name: 'pick', take: wall, at: t < r.has ? quick(r.pick, r.has, 0.45, 2.0) : quick(r.has, r.up + 0.7, 2.0, 3.65) };
     else if (t < r.over) now = { name: 'butter', take: wall, at: quick(r.up + 0.7, r.over, 4.95, 7.6) };
     else if (t < r.done) now = { name: 'set', take: wall, at: t < r.set ? quick(r.over, r.set, 7.75, 9.25) : 9.25 + 0.8 * (t - r.set) };
@@ -191,6 +230,7 @@ export function iwanicki(f: Figure): PersonAct {
     const left = handOf(f, 'L');
     const foot = here(stands).add(V(0, LANTERN.hangs, 0));
     const hung = left.at.clone().add(V(0, 0.005, 0));
+    inHisHand = lanternHeld;
     lantern.position.copy(foot).lerp(hung, lanternHeld);
     const [sx, sz] = [swingX.step(lantern.position.x, m.dt) - lantern.position.x, swingZ.step(lantern.position.z, m.dt) - lantern.position.z];
     lantern.rotation.set(clamp(-sz * 2.2, -0.35, 0.35) * lanternHeld, 0, clamp(sx * 2.2, -0.35, 0.35) * lanternHeld);
@@ -203,20 +243,22 @@ export function iwanicki(f: Figure): PersonAct {
     const b = body(m);
     const taking = inHand();
     const slot = SLOTS[goes];
-    const source = PILE[Math.min(PILE.length - 1, taking >= 0 ? taking : next())].at;
+    const source = taking >= 0 ? whence : fetches();
+    const [fills, again] = [r.work === 'fills', r.work === 'again'];
     const breath = Math.sin(time * 1.55 + 0.5 * w(1, 0.3));
 
     // How high he is on his knees: back on the heels to look, to butter and to speak; up to reach.
-    const wants = alarm > 0.3 ? Math.max(0.6, sinking.at) : way === 'kneel' ? (u < RISE.turns + RISE.takes - 0.5 ? 1 : 0.45) : way !== 'work' ? 0 : t < r.pick + 0.2 ? 1 : t < r.up ? 0.55 : t < r.over ? 0.92 : t < r.done ? 0 : t < r.back ? (r.kind === 'lamp' ? 0.5 : r.kind === 'back' ? 0.12 : 1) : 1;
+    const wants = alarm > 0.3 ? Math.max(0.6, sinking.at) : way === 'kneel' ? (u < RISE.turns + RISE.takes - 0.5 ? 1 : 0.45) : way !== 'work' ? 0 : t < r.pick + 0.2 ? 1 : t < r.up ? (again ? 0 : 0.55) : fills && t > r.dip && t < r.done ? 0 : t < r.over ? 0.92 : t < r.done ? 0 : t < r.back ? (r.kind === 'lamp' ? 0.5 : r.kind === 'back' ? 0.12 : 1) : 1;
     const sit = clamp(sinking.step(wants, dt), -0.05, 1.05);
     const sights = r.kind === 'lamp' ? hold(t, r.lamp + 0.7, r.back - 0.5, 1.2, 1.0) : 0;
     const spine = way === 'work' && r.kind === 'back' ? hold(t, r.lamp + 0.5, r.back, 1.1, 0.9) : 0; // the back is straightened
-    const brow = way === 'work' && r.kind === 'brow' && m.n !== BULLETS ? hold(t, r.lamp + 0.25, r.back, 0.75, 0.75) : 0;
+    const brow = way === 'work' && r.kind === 'brow' && m.n !== BULLETS ? hold(t, r.lamp + 0.3, r.back - 0.1, 0.75, 0.75) : 0;
     const collar = way === 'work' && r.kind === 'brow' && m.n === BULLETS ? hold(t, r.lamp + 0.3, r.back + 0.4, 0.9, 0.9) : 0;
     const go = ease(clamp((t - r.along) / (r.back - 1.1 - r.along)));
     const lets = way === 'work' ? 1 : way === 'rise' ? 1 - ramp(u, 0, 0.8) : 0; // what he was turned to he turns back from, and does not drop
-    const right = clamp(-slot.x - 0.05, 0, 0.3) * hold(t, r.over + 0.3, r.done + 1, 1.2, 1.2) * lets; // for a place far to his right he turns to it, and makes room for the arm
-    const leftward = clamp((slot.x - 0.1) / 0.11) * hold(t, r.over + 0.5, r.done + 0.9, 1.2, 1.1) * lets; // and for one at his left he brings the right shoulder round
+    const bent = fills ? r.dip : r.over; // from when he is over the wall
+    const right = clamp(-slot.x - 0.05, 0, 0.3) * hold(t, bent + 0.3, r.done + 1, 1.2, 1.2) * lets; // for a place far to his right he turns to it, and makes room for the arm
+    const leftward = clamp((slot.x - 0.1) / 0.11) * hold(t, bent + 0.5, r.done + 0.9, 1.2, 1.1) * lets; // and for one at his left he brings the right shoulder round
     const middle = (KNEES.R.z + KNEES.L.z) / 2;
     const ahead = mix(b.hips[2] - 0.345 + 0.02, -0.29, sit); // of the knees
     const reaching0 = short > 0 ? Math.max(0, extraWas - 0.004) : 0;
@@ -244,19 +286,20 @@ export function iwanicki(f: Figure): PersonAct {
     const L: Hand & { palm: THREE.Vector3 } = { at: knee('L'), fingers: V(-0.35, -0.45, 1), palm: V(0, -1, -0.3), elbow: V(1, 0.1, -0.5) };
     const goTo = (k: number, at: THREE.Vector3, fingers: THREE.Vector3, palm: THREE.Vector3, elbow: THREE.Vector3): void => moves(L, k, { at, fingers, palm, elbow });
     const [flat, ahead2] = [V(0, -1, 0.05), V(-0.15 - 0.8 * right, -0.15, 1)];
+    if (way === 'work' && fills) goTo(hold(t, r.dip - 0.1, r.done + 0.9, 0.9, 0.9), fig(slot.x + 0.27, over(slot.x + 0.27) + 0.03, WALL_LEAN - 0.05), V(-0.35, -0.1, 1), V(-0.1, -1, 0), V(1, 0.1, -0.4)); // that hand on the wall, and his weight on it
     if (way === 'work') {
-      goTo(ramp(t, r.pick + 0.1, r.has - 0.25), take.clone().add(V(0, 0.09 * (1 - ramp(t, r.has - 0.6, r.has - 0.12)), 0)), V(-0.25, -0.3, 1), flat, V(1, 0.3, -0.35));
+      if (!fills) goTo(ramp(t, r.pick + 0.1, r.has - 0.25), take.clone().add(V(0, 0.09 * (1 - ramp(t, r.has - 0.6, r.has - 0.12)), 0)), V(-0.25, -0.3, 1), flat, V(1, 0.3, -0.35));
       const holds = chest(0.1, 0.26, 0.47);
-      goTo(ramp(t, r.has + 0.08, r.up + 0.35), holds.clone().add(V(0.02 * w(8, 0.7), 0.012 * w(9, 0.8) - 0.012 * strokes().press, 0)), mixed(V(-0.3, -0.1, 1), V(-0.95, 0.1, 0.45), palmUp), mixed(flat, V(-0.3, 1, -0.1), palmUp), V(1, -0.55, -0.2));
-      goTo(ramp(t, r.over + 0.3, r.set - 0.3), lay.clone().add(V(0, 0.1 * (1 - ramp(t, r.set - 0.55, r.set)), -0.03 * (1 - ramp(t, r.set - 0.6, r.set)))), ahead2, V(-1.8 * right, -1, 0.05), V(1, -0.25, -0.2));
+      if (!fills) goTo(ramp(t, r.has + 0.08, r.up + 0.35), holds.clone().add(V(0.02 * w(8, 0.7), 0.012 * w(9, 0.8) - 0.012 * strokes().press, 0)), mixed(V(-0.3, -0.1, 1), V(-0.95, 0.1, 0.45), palmUp), mixed(flat, V(-0.3, 1, -0.1), palmUp), V(1, -0.55, -0.2));
+      if (!fills) goTo(ramp(t, r.over + 0.3, r.set - 0.3), lay.clone().add(V(0, 0.1 * (1 - ramp(t, r.set - 0.55, r.set)), -0.03 * (1 - ramp(t, r.set - 0.6, r.set)))), ahead2, V(-1.8 * right, -1, 0.05), V(1, -0.25 + right, -0.2 + 1.5 * right));
       // It is worked down into the mortar, and held while it is knocked; then let go.
-      const rubs = hold(t, r.set, r.knock - 0.1, 0.2, 0.2);
+      const rubs = fills ? 0 : hold(t, r.set, r.knock - 0.1, 0.2, 0.2);
       L.at.x += 0.007 * rubs * Math.sin((t - r.set) * 15);
       const lamp = r.kind === 'lamp' ? 1 : 0;
       goTo(lamp * ramp(t, r.done, r.lamp + 0.95), lampAt.clone().add(V(0.02, 0.05 * (1 - ramp(t, r.lamp + 0.6, r.lamp + 0.95)), -0.02)), V(-0.4, -0.2, 0.9), V(-0.2, -1, -0.1), V(1, 0.2, -0.3));
       goTo(lamp * ramp(t, r.lamp + 1.0, r.along + 0.35), alongAt, V(-0.4, -0.2, 0.9), V(-0.2, -1, -0.2), V(0.8, -1, 0.3));
       goTo(lamp * ramp(t, r.back - 1.1, r.back - 0.05), lampAt.clone().add(V(0, 0.03 * (1 - ramp(t, r.back - 0.3, r.back)), 0)), V(-0.4, -0.2, 0.9), V(-0.2, -1, -0.1), V(1, 0.2, -0.3));
-      if (!lamp) goTo(ramp(t, r.done, r.done + 1.1), knee('L'), V(-0.35, -0.45, 1), V(0, -1, -0.3), V(1, 0.1, -0.5));
+      if (!lamp && !fills) goTo(ramp(t, r.done, r.done + 1.1), knee('L'), V(-0.35, -0.45, 1), V(0, -1, -0.3), V(1, 0.1, -0.5));
       const spineAt = (x: number, y: number, z: number): THREE.Vector3 => inFigure(f, f.torso, V(x, y, z), true);
       goTo(hold(t, r.lamp - 0.1, r.back + 0.3, 0.55, 0.9) * (r.kind === 'back' ? 1 : 0), chest(0.4, 0.08, 0.02), spineAt(-0.1, -0.7, -0.3), spineAt(-1, 0, 0), spineAt(1, 0, -0.6)); // round by his side
       goTo(spine, chest(0.1, 0.03, -0.2), spineAt(-0.95, 0.15, 0.1), spineAt(0, 0.1, -1), spineAt(1, -0.1, -0.45)); // the fist's back in the small of his own
@@ -280,7 +323,7 @@ export function iwanicki(f: Figure): PersonAct {
       const to = ramp(t, r.set - 0.22, r.set);
       brick.position.copy(source).lerp(held, from).lerp(V(slot.x, slot.y + 0.012 * (1 - settled()), slot.z), to);
       if (to >= 1) brick.position.x += 0.007 * Math.sin((t - r.set) * 15) * hold(t, r.set, r.knock - 0.1, 0.2, 0.2);
-      brick.quaternion.setFromEuler(new THREE.Euler(0, PILE[taking].yaw, 0)).slerp(turn, from).slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (1 - settled()), 0, 0.045 * (1 - settled()))), to);
+      brick.quaternion.setFromEuler(new THREE.Euler(0, again ? 0 : PILE[taking].yaw, 0)).slerp(turn, from).slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (1 - settled()), 0, 0.045 * (1 - settled()))), to);
       const spread = strokes();
       mortar.visible = spread.covered > 0.02;
       mortar.scale.set(Math.max(0.05, spread.covered), 1, 1);
@@ -296,25 +339,31 @@ export function iwanicki(f: Figure): PersonAct {
       const dips = (t - r.turned) / (r.dip - r.turned);
       const scoop = V(mix(0.02, 0.1, ramp(dips, 0.45, 0.85)), 0.05 * ramp(dips, 0.6, 1), 0);
       const dipThumb = mixed(V(0.05, -0.32, 0.95), V(0.2, -0.08, 0.97), ramp(dips, 0.45, 0.95));
-      goesTo(ramp(t, r.turned - 0.45, r.turned + 0.3) * (1 - ramp(t, r.dip, r.first - 0.1)), fig(BOARD.x, 0.07, BOARD.z).add(scoop).addScaledVector(dipThumb.clone().normalize(), -TROWEL.blade), V(0.12, -0.92, 0.2), dipThumb, V(-1, 0.4, -0.5));
+      goesTo(ramp(t, r.turned - 0.45, r.turned + 0.3) * (1 - ramp(t, r.dip, r.first - 0.1)), here(MORTAR_AT).add(scoop).addScaledVector(dipThumb.clone().normalize(), -TROWEL.blade), V(0.12, -0.92, 0.2), dipThumb, V(-1, 0.4, -0.5));
       // Along the brick, from him outward, twice, the blade tilted into its way.
       const s = strokes();
-      const brickAt = left.at.clone().addScaledVector(left.palm, GRIP + BRICK.high / 2 + 0.012);
-      const long = left.thumb.clone().negate();
-      const blade = V(0.95, -0.06, 0.12).normalize();
-      goesTo(ramp(t, r.dip + 0.05, r.first) * (t < r.set ? 1 : 0), brickAt.clone().addScaledVector(long, mix(0.1, -0.1, s.along)).add(V(0, s.lift, 0)).addScaledVector(blade, -TROWEL.blade), V(0.35, -0.12, 0.95), blade, V(-1, -0.15, -0.4));
+      if (fills) { // into the joint and along it, from his right to his left, the flat of the blade after the mortar
+        const blade = V(0.72, -0.34, 0.6).normalize();
+        const joint = here(V(slot.x + mix(-0.13, 0.13, s.along), TOP + 2 * COURSE + 0.012 + s.lift, WALL.z));
+        goesTo(ramp(t, r.dip + 0.05, r.first) * (t < r.knock ? 1 : 0), joint.addScaledVector(blade, -TROWEL.blade), V(0.35, -0.55, 0.75), blade, V(-1, 0.15, -0.45));
+      } else {
+        const brickAt = left.at.clone().addScaledVector(left.palm, GRIP + BRICK.high / 2 + 0.016);
+        const long = left.thumb.clone().negate();
+        const blade = V(0.95, -0.06, 0.12).normalize();
+        goesTo(ramp(t, r.dip + 0.05, r.first) * (t < r.set ? 1 : 0), brickAt.clone().addScaledVector(long, mix(0.1, -0.1, s.along)).add(V(0, s.lift, 0)).addScaledVector(blade, -TROWEL.blade), V(0.3, 0.12, 0.95), blade, V(-1, -0.15, -0.4));
+      }
       // Then it is carried clear of him, out on his right, while the other hand sets the brick.
-      goesTo(ramp(t, r.over - 0.1, r.over + 0.6) * (1 - ramp(t, r.done, r.done + 0.9)), chest(-0.3, 0.14, 0.4), V(0.2, -0.25, 0.95), V(0.35, 0.75, 0.4), aside);
+      if (!fills) goesTo(ramp(t, r.over - 0.1, r.over + 0.6) * (1 - ramp(t, r.done, r.done + 0.9)), chest(-0.3, 0.14, 0.4), V(0.2, -0.25, 0.95), V(0.35, 0.75, 0.4), aside);
       // Turned in the fist: the handle down, and knocks.
       const k = knocks();
       const top = here(slot).add(V(0.03 - 0.08 * leftward, BRICK.high / 2 + TROWEL.butt + k.up, 0.0));
-      goesTo(ramp(t, r.over + 0.7, r.knock - 0.25) * (1 - ramp(t, r.done, r.done + 0.9)), top, V(0.35, -0.35 - 0.6 * k.up, 0.85), V(-0.25, 0.95, 0.12 - 0.8 * k.up), aside);
+      goesTo(ramp(t, r.over + 0.7, r.knock - 0.25) * (1 - ramp(t, r.done, r.done + 0.9)), top, V(0.35, -0.35 - 0.6 * k.up, 0.85), V(-0.05, 0.95, 0.3 - 0.8 * k.up), V(-1, 0.2, 0.1));
       // While he sees along the string that hand is on the wall, and has his weight.
       goesTo(sights, fig(-0.4, over(-0.4) + 0.055, WALL_LEAN), V(0.15, -0.1, 1), V(0.6, 0.25, 0.4), V(-1, 0.2, -0.3));
       // His brow, with the sleeve: the hand with the trowel goes by over it.
       const past = Math.sin(Math.PI * clamp((t - r.lamp - 0.9) / Math.max(0.5, r.back - r.lamp - 1)));
-      goesTo(brow, inFigure(f, f.head, V(0.13 + 0.05 * past, 0.17, 0.19)), inFigure(f, f.torso, V(0.95, 0.25, 0.05), true), V(0, 0.75, 0.65), V(-1, 0.35, 0.25));
-      goesTo(r.kind === 'brow' ? hold(t, r.back - 0.5, r.back + 0.35, 0.45, 0.6) : 0, chest(-0.32, 0.3, 0.44), V(0.4, 0.2, 0.9), V(0, 0.9, 0.3), V(-1, -0.3, -0.2)); // (and comes down before him, not through him)
+      goesTo(r.kind === 'brow' ? hold(t, r.lamp - 0.1, r.back + 0.35, 0.6, 0.6) : 0, chest(-0.35, 0.3, 0.6), V(0.4, 0.2, 0.9), V(0, 0.9, 0.3), V(-1, -0.3, -0.2)); // (it goes up, and comes down, before him and not through him)
+      goesTo(brow, inFigure(f, f.head, V(0.06 + 0.06 * past, 0.2, 0.29)), inFigure(f, f.torso, V(0.9, 0.35, -0.1), true), V(-0.2, 0.9, -0.2), V(-1, 0.2, 0.6));
       // The words, beaten with the trowel; and what was wrong is waved off.
       const word = Math.max(0, Math.sin((t - r.says) * 4.4)) * hold(t, r.says, r.wrong, 0.4, 0.3) + 1.2 * Math.max(0, Math.sin((t - r.again) * 3.6)) * hold(t, r.again, r.again + 1.2, 0.2, 0.3);
       goesTo(0.75 * hold(t, r.says - 0.2, r.end - 0.2, 0.9, 0.9), chest(-0.2, 0.25, 0.4).add(V(-0.08 * wave(), 0.055 * word, 0.03 * word)), V(0.35, 0.05, 0.9), V(0.45, 0.6, 0.55), V(-1, -0.7, -0.3));
@@ -323,6 +372,13 @@ export function iwanicki(f: Figure): PersonAct {
       if (way === 'rise') goesTo(0.85 * hold(u, 0.05, 1.3, 0.5, 0.6), V(-0.42, 0.5, 0.38), V(0.1, -0.4, 0.9), V(0.4, 0.5, 0.7), V(-1, 0, -0.4)); // round by his right, not through him
       goesTo((way === 'rise' ? ramp(u, 0.5, 1.35) : ramp(u, RISE.turns + RISE.takes - 0.4, RISE.turns + RISE.takes + 0.35) * (1 - ramp(u, RISE.turns + RISE.takes + 0.55, RISE.turns + RISE.takes + RISE.lays))) , here(laidBy()).add(V(0, 0.028, 0)), V(0.12, -0.3, 1), V(1, 0.05, 0.25), V(-1, 0.2, -0.4));
     }
+    // What is on the trowel: as much as it comes up with, and less with every stroke.
+    const spread = strokes();
+    const carries = way === 'work' ? ramp((t - r.turned) / (r.dip - r.turned), 0.5, 0.9) * (1 - spread.covered) : 0;
+    load.visible = carries > 0.03;
+    load.scale.set(0.6 + 0.4 * carries, 0.55 + 0.45 * carries, Math.max(0.05, carries));
+    fill.visible = filled + (fills ? spread.covered : 0) > 0.05 && way !== 'stand';
+    fill.scale.x = Math.max(0.02, Math.min(1, (filled + (fills && t < r.done ? spread.covered : 0)) / 4) * REACHES);
     if (way === 'work') was.R = { ...R, at: R.at.clone() };
     // Something is fought close by: the trowel before his breast, whatever the other hand has.
     goesTo(0.9 * ease(alarm), chest(-0.12, 0.27, 0.36), V(0.5, 0.35, 0.8), V(0.2, 0.95, 0.35), V(-1, -0.7, -0.2));
@@ -338,10 +394,10 @@ export function iwanicki(f: Figure): PersonAct {
     const sees = (from: number, to: number, p: THREE.Vector3): void => {
       if (t >= from && t < to) at = p;
     };
-    sees(r.pick - 0.25, r.has + 0.25, here(source));
-    sees(r.has + 0.25, r.turned - 0.1, left.at);
-    sees(r.turned - 0.1, r.dip - 0.05, here(BOARD));
-    sees(r.dip - 0.05, r.over + 0.1, left.at.clone().addScaledVector(left.palm, 0.08));
+    if (!fills) sees(r.pick - 0.25, r.has + 0.25, here(source));
+    if (!fills) sees(r.has + 0.25, r.turned - 0.1, left.at);
+    sees(r.turned - 0.1, r.dip - 0.05, here(MORTAR_AT));
+    sees(r.dip - 0.05, r.over + 0.1, fills ? here(slot) : left.at.clone().addScaledVector(left.palm, 0.08));
     sees(r.over + 0.1, r.done + 0.1, here(slot));
     if (r.kind === 'lamp') {
       sees(r.done + 0.1, r.along - 0.1, lampAt);
@@ -364,7 +420,7 @@ export function iwanicki(f: Figure): PersonAct {
   }
 
   /** How high the wall stands at `x`, with what he has laid. */
-  const over = (x: number): number => TOP + COURSE * SLOTS.filter((slot, i) => lies.includes(i) && Math.abs(slot.x - x) < BRICK.long / 2).length;
+  const over = (x: number): number => Math.max(TOP, ...SLOTS.filter((slot, i) => lies.includes(i) && Math.abs(slot.x - x) < BRICK.long / 2).map((slot) => slot.y + BRICK.high / 2), x > SLOTS[SLOTS.length - 3].x + BRICK.long / 2 ? TOP + 2 * COURSE : x > SLOTS[0].x + BRICK.long / 2 ? TOP + COURSE : TOP);
   /** Where the trowel is laid while he talks: on the wall, at his right hand. */
   const LAID_BY = -0.42;
   const laidBy = (): THREE.Vector3 => V(LAID_BY, over(LAID_BY) + 0.022, SLOTS[0].z - 0.015);
@@ -398,16 +454,20 @@ export function iwanicki(f: Figure): PersonAct {
       return 0.018 * Math.sin((Math.PI * x) / 0.22);
     };
     const before = 0.09 * (1 - ramp(t, r.knock - 0.7, r.knock - 0.36));
-    return { up: before + one(r.knock, 0.17, 0.4) + one(r.knock + r.beat, 0.15, 0.32) + one(r.soft, 0.06, 0.3) + 0.06 * ramp(t, r.soft + 0.2, r.done + 0.1) };
+    return { up: before + one(r.knock, 0.16, 0.4) + one(r.knock + r.beat, 0.135, 0.32) + one(r.soft, 0.06, 0.3) + 0.06 * ramp(t, r.soft + 0.2, r.done + 0.1) };
   }
 
-  /** The brick he takes next: from the pile while there are any wanted, else the last one he laid, which does not please him. */
+  /** The slot he is at. */
   let goes = 0;
-  const next = (): number => {
-    const slot = laid();
-    if (slot < SLOTS.length) return lies.indexOf('pile');
-    return lies.indexOf(SLOTS.length - 1);
-  };
+  /** The brick he takes next: from the pile, or the one that he has at last thought better of. */
+  const next = (): number => (r.work === 'again' ? lies.indexOf(goes) : lies.indexOf('pile'));
+  /** And where that lies. */
+  const fetches = (): THREE.Vector3 => (r.work === 'again' ? SLOTS[goes] : PILE[Math.max(0, next())].at);
+  /** The next round, and which slot it is for. */
+  function begins(): void {
+    [t, r] = [0, roundOf(++round, nextWork())];
+    goes = r.work === 'lays' ? laid() : NEAR_TOP + (r.work === 'again' ? 0 : 1) + Math.floor(2 * hash2(SEED, round, 90)); // (the last is behind his right hand, where the left takes none up; the first is so far to his left that the right would go through him)
+  }
 
   /** Where the recorded one stood when he was up. */
   function footprints(): Stance {
@@ -483,8 +543,8 @@ export function iwanicki(f: Figure): PersonAct {
     tools(m, 0, 0, LAMP);
   }
 
-  /** The four new bricks beside the church door, at the height of a hand; and what he lays his palm on. In the place's frame. */
-  const PATCH = { out: 11.12, left: -2.36, up: 0.98 } as const;
+  /** The four new bricks beside the church door, at the height of a hand, in the face of the buttress that stands there; and what he lays his palm on. In the place's frame. */
+  const PATCH = { out: 11.395, left: -2.49, up: 0.98 } as const;
 
   /** By the door, on the bricks that are left. Nobody has to carry it now. */
   function sits(m: Moment): void {
@@ -512,8 +572,8 @@ export function iwanicki(f: Figure): PersonAct {
     const breath = Math.sin(time * 1.35 + 0.6 * w(1, 0.25));
     const bow = 0.42 * (1 - 0.55 * Math.max(settle, hark, 0.8 * feels));
     f.body.position.set(0.35 * h[0] - 0.02 * feels + 0.02 * bids, SEAT.high + 0.1, -0.13 + 0.01 * w(2, 0.4));
-    f.body.rotation.set(-0.05 + 0.3 * bow + 0.5 * lean[0], 0.4 * lean[1] - 0.36 * toWall, 0.5 * lean[2] + 0.05 * feels - 0.05 * bids, 'YXZ');
-    f.torso.rotation.set(0.75 * bow + 0.08 + 0.6 * chest[0] - 0.02 * breath, 0.7 * chest[1] - 0.64 * toWall - 0.16 * hark + 0.25 * bids, 0.5 * chest[2] + 0.12 * feels - 0.09 * bids, 'YXZ');
+    f.body.rotation.set(-0.05 + 0.3 * bow + 0.5 * lean[0], 0.4 * lean[1] - 0.3 * toWall, 0.5 * lean[2] - 0.03 * feels - 0.05 * bids, 'YXZ');
+    f.torso.rotation.set(0.75 * bow + 0.08 + 0.6 * chest[0] - 0.02 * breath, 0.7 * chest[1] - 0.55 * toWall - 0.16 * hark + 0.25 * bids, 0.5 * chest[2] - 0.04 * feels - 0.09 * bids, 'YXZ');
     legTo(f, 'R', V(-0.17, 0, 0.3), -0.2, 0);
     legTo(f, 'L', V(0.16, 0, 0.37), 0.18, 0);
     f.skirt.forEach((panel, i) => turnJoint(panel, -1.15, 0, (i ? 1 : -1) * 0.05));
@@ -524,7 +584,7 @@ export function iwanicki(f: Figure): PersonAct {
     put(R, 0.5 * settle, V(-0.17, 0.53, 0.24), V(0.3, -0.35, 0.9), V(0, -1, -0.1), V(-1, 0, -0.5));
     put(L, 0.5 * settle, V(0.18, 0.53, 0.27), V(-0.3, -0.35, 0.9), V(0, -1, -0.1), V(1, 0, -0.5));
     put(R, ramp(feels, 0, 0.5), V(-0.5, 0.75, 0.32), V(-0.3, 0.3, 0.9), V(0.8, 0.3, -0.2), V(-0.7, -0.7, 0)); // out past his own side first
-    put(R, ramp(feels, 0.42, 1), at0.clone().addScaledVector(wayOut, 0.062 - 0.01 * presses + 0.1 * (1 - ramp(feels, 0.7, 1))), V(-1, 0.3, 0.06), wayOut.clone().negate(), V(-0.2, -0.7, 0.8));
+    put(R, ramp(feels, 0.42, 1), at0.clone().addScaledVector(wayOut, 0.062 - 0.01 * presses + 0.1 * (1 - ramp(feels, 0.7, 1))), V(-0.35, 0.93, 0.06), wayOut.clone().negate(), V(-0.7, -0.9, 0.05));
     put(R, wipes, V(-0.19, 0.56, 0.31 + 0.085 * Math.sin(t * 6)), V(0.15, -0.25, 1), V(0.15, -1, -0.4), V(-1, 0, -0.5));
     put(R, gesture, V(-0.26, 0.72, 0.36), V(0.1, 0.25, 1), V(0.35, 0.95, 0), V(-1, -0.6, -0.3));
     // The place beside him, patted twice.
@@ -554,102 +614,139 @@ export function iwanicki(f: Figure): PersonAct {
   /** Where the nearest that fights close by is, in the figure's frame (he is `calm`, for nobody gets up from his knees with a brick in his hand). */
   const foeOf = (m: Moment): THREE.Vector3 | null => m.foe;
 
+  /** Where the flame is now. In his hand, a forearm from his face, it is turned down: he looks along the string by it, and not into it. */
+  function burns(): void {
+    lantern.updateWorldMatrix(true, false);
+    lantern.localToWorld(flame.at.set(0, FLAME - LANTERN.hangs, 0));
+    flame.power = mix(LAMP_POWER, LAMP_POWER * 0.55, inHisHand);
+  }
+
+  /** The rats in the nave behind him: a few steps, and a few more. They hold still for a while at every knock; and once the hole by the door is walled there are none. */
+  let quietFor = 3;
+  let runs = 0;
+  function rats(m: Moment): void {
+    if (struck.some((x) => x.what === 'brick')) quietFor = Math.max(quietFor, 2.5 + 2 * hash2(SEED, runs, 95));
+    if (m.n === SITS || (quietFor -= m.dt) > 0) return;
+    const [a, b] = [hash2(SEED, ++runs, 96), hash2(SEED, runs, 97)];
+    quietFor = hash2(SEED, runs, 98) < 0.35 ? 0.7 : 3 + 7 * hash2(SEED, runs, 99);
+    struck.push({ what: 'rats', at: f.root.localToWorld(m.at(9 - 9 * a, 7 * (b - 0.5), 0.2)), force: 0.35 + 0.4 * hash2(SEED, runs, 94) });
+  }
+
+  function posed(m: Moment): void {
+    const { dt } = m;
+    const [s, c] = [Math.sin(f.root.rotation.y), Math.cos(f.root.rotation.y)];
+    base ??= { x: f.root.position.x, z: f.root.position.z };
+    const [dx, dz] = [(base.x - f.root.position.x) / f.root.scale.x, (base.z - f.root.position.z) / f.root.scale.z];
+    site.position.set(dx * c - dz * s, 0, dx * s + dz * c);
+    site.rotation.y = wrapAngle(m.home - f.root.rotation.y);
+    [site.visible, porch.visible] = [m.n !== SITS, m.n === SITS];
+    // (what is put on the wall for him is there when one comes back)
+    if (m.n !== BULLETS || !begun || (m.me && Math.hypot(m.me.x, m.me.z) > AWAY)) given.visible = m.n === BULLETS;
+    begun = true;
+    prints ??= footprints();
+    cross.visible = false;
+
+    // Who is there.
+    company.step(m);
+    [seen, alone] = [company.seen, company.alone];
+    const [far, about] = [company.far, alone === 0];
+    u += dt;
+    const foe = foeOf(m);
+    if (foe) foeWay = wrapAngle(Math.atan2(foe.x, foe.z));
+    alarm = clamp(alarm + (foe ? dt / 0.55 : -dt / 1.3));
+    if (m.n === SITS) return partWay(f, m.k, () => sits(m));
+
+    if (way === 'work') {
+      // He greets whoever comes, once, as soon as that hand is free of the brick; the work stands still for it.
+      if (about && hail < 0 && seen < 3 && !m.spoken && (t < r.turned - 0.6 || (t > r.done && t < r.lamp + 0.2) || t > r.back + 0.2) && !hailed) [hail, hailed] = [0, true];
+      if (alone > 12) hailed = false;
+      if (hail >= 0 && (hail += dt) > 3.2) hail = -1;
+      const before = t;
+      t += dt * (hail >= 0 && hail < 2.4 ? 0.12 : m.spoken ? 1.6 : 1) * (1 - ease(alarm * 1.4)) * (m.k < 0.5 ? 0 : 1);
+      if (r.work !== 'fills' && before < r.has && t >= r.has) {
+        const i = next();
+        whence = fetches().clone();
+        lies[i] = 'hand';
+      }
+      const heard = (what: Struck['what'], at: number, where: THREE.Vector3, force: number): void => {
+        if (before < at && t >= at) struck.push({ what, at: f.root.localToWorld(here(where)), force });
+      };
+      const [top, whole] = [SLOTS[goes], r.work !== 'fills'];
+      if (whole) heard('lifted', r.has + 0.12, whence, 0.8);
+      heard('mortar', r.turned + 0.35, MORTAR_AT, 0.75);
+      heard('spread', r.first + 0.05, top, 0.8);
+      heard('spread', r.second + 0.05, top, 0.65);
+      if (whole) heard('laid', r.set - 0.03, top, 0.8);
+      heard('brick', r.knock, top, 0.85);
+      heard('brick', r.knock + r.beat, top, 0.8);
+      heard('brick', r.soft, top, 0.4);
+      if (t >= r.done && inHand() >= 0) {
+        const i = inHand();
+        lies[i] = goes;
+        bricks[i].brick.position.copy(SLOTS[goes]);
+        bricks[i].brick.quaternion.identity();
+        bricks[i].mortar.visible = true;
+      }
+      if (r.work === 'fills' && before < r.done && t >= r.done) filled = Math.min(4, filled + 1);
+      if (t > r.end) {
+        if (far > AWAY && laid() === SLOTS.length) { // tomorrow night's wall
+          lies.fill('pile');
+          [filled, since] = [0, 0];
+        }
+        begins();
+      }
+      if (m.spoken && free()) [way, u] = ['rise', 0];
+    } else if (way === 'rise' && u > RISE.lays + RISE.takes) {
+      [way, u, faced, facingWay.at] = ['stand', 0, 0, 0];
+    } else if (way === 'stand' && !m.spoken && alone > 1.8 && Math.abs(facingWay.at) < 0.012 && tread.still && u > 6.4) {
+      [way, u, sinking.at, stood] = ['kneel', 0, 1, u];
+      begins(); // (he goes down to the next brick, not to what he left off)
+    }
+    else if (way === 'kneel' && u > RISE.turns + RISE.takes + RISE.lays) {
+      [way, u] = ['work', 0];
+    }
+
+    bricks.forEach(({ brick, mortar }, i) => {
+      if (lies[i] !== 'pile') return;
+      brick.position.copy(PILE[i].at);
+      brick.rotation.set(0, PILE[i].yaw, 0);
+      mortar.visible = false;
+    });
+
+    partWay(f, m.k, () => {
+      both = false;
+      if (way === 'work') return works(m);
+      // Down on his knees, or up from them, as the recorded one went; between the wall, where the trowel is laid by or taken up, and his feet.
+      const upright = way === 'stand' ? ramp(u, 0, 0.8) : way === 'kneel' ? 1 - ramp(u, 0, RISE.turns) : 0;
+      if (upright >= 1) return stands(m);
+      const risen = way === 'rise' ? (u - RISE.lays) / RISE.takes : way === 'stand' ? 1 : 1 - (u - RISE.turns) / RISE.takes;
+      const at = clamp(1 - risen) * down.seconds;
+      const kneels = RISE.turns + RISE.takes;
+      const holdsIt = way === 'rise' ? 1 - ramp(u, 1.38, 1.46) : ramp(u, kneels + 0.42, kneels + 0.5);
+      both = risen > 0;
+      if (risen < 0.25) works(m, holdsIt);
+      else tools(m, 0, 0, LAMP);
+      toward(f, risen < 0 ? 0 : ramp(risen, 0, 0.22), () => {
+        asTaken(f, down, at);
+        armsAsTaken(f, down, at);
+        f.skirt.forEach((panel) => turnJoint(panel, -0.5 * (1 - clamp(risen)), 0, 0));
+      });
+      if (upright > 0.001) {
+        toward(f, upright, () => stands(m));
+        tread.stand(f, m.ground); // (there is no half way between two ways of standing on one's feet)
+      }
+      if (risen > 0.25 && risen < 1) gaze.from(f);
+    });
+  }
+
   return {
     struck,
-    site,
+    lamp: flame,
     pose(m) {
-      const { dt } = m;
       struck.length = 0;
-      const [s, c] = [Math.sin(f.root.rotation.y), Math.cos(f.root.rotation.y)];
-      base ??= { x: f.root.position.x, z: f.root.position.z };
-      const [dx, dz] = [(base.x - f.root.position.x) / f.root.scale.x, (base.z - f.root.position.z) / f.root.scale.z];
-      site.position.set(dx * c - dz * s, 0, dx * s + dz * c);
-      site.rotation.y = wrapAngle(m.home - f.root.rotation.y);
-      [site.visible, porch.visible] = [m.n !== SITS, m.n === SITS];
-      // (what is put on the wall for him is there when one comes back)
-      if (m.n !== BULLETS || !begun || (m.me && Math.hypot(m.me.x, m.me.z) > AWAY)) given.visible = m.n === BULLETS;
-      begun = true;
-      prints ??= footprints();
-      cross.visible = false;
-
-      // Who is there.
-      company.step(m);
-      [seen, alone] = [company.seen, company.alone];
-      const [far, about] = [company.far, alone === 0];
-      u += dt;
-      const foe = foeOf(m);
-      if (foe) foeWay = wrapAngle(Math.atan2(foe.x, foe.z));
-      alarm = clamp(alarm + (foe ? dt / 0.55 : -dt / 1.3));
-      if (m.n === SITS) return partWay(f, m.k, () => sits(m));
-
-      if (way === 'work') {
-        // He greets whoever comes, once, as soon as that hand is free of the brick; the work stands still for it.
-        if (about && hail < 0 && seen < 3 && !m.spoken && (t < r.turned - 0.6 || (t > r.done && t < r.lamp + 0.2) || t > r.back + 0.2) && !hailed) [hail, hailed] = [0, true];
-        if (alone > 12) hailed = false;
-        if (hail >= 0 && (hail += dt) > 3.2) hail = -1;
-        const before = t;
-        t += dt * (hail >= 0 && hail < 2.4 ? 0.12 : m.spoken ? 1.6 : 1) * (1 - ease(alarm * 1.4)) * (m.k < 0.5 ? 0 : 1);
-        if (before < r.has && t >= r.has) {
-          const i = next();
-          goes = laid() < SLOTS.length ? laid() : SLOTS.length - 1;
-          lies[i] = 'hand';
-        }
-        for (const [at, force] of [[r.knock, 0.8], [r.knock + r.beat, 0.8], [r.soft, 0.35]] as const) {
-          if (before < at && t >= at) struck.push({ what: 'brick', at: f.root.localToWorld(here(SLOTS[goes])), force });
-        }
-        if (t >= r.done && inHand() >= 0) {
-          const i = inHand();
-          lies[i] = goes;
-          bricks[i].brick.position.copy(SLOTS[goes]);
-          bricks[i].brick.quaternion.identity();
-          bricks[i].mortar.visible = true;
-        }
-        if (t > r.end) {
-          [t, r] = [0, roundOf(++round)];
-          if (far > AWAY && laid() === SLOTS.length) lies.fill('pile'); // tomorrow night's wall
-        }
-        if (m.spoken && free()) [way, u] = ['rise', 0];
-      } else if (way === 'rise' && u > RISE.lays + RISE.takes) {
-        [way, u, faced, facingWay.at] = ['stand', 0, 0, 0];
-      } else if (way === 'stand' && !m.spoken && alone > 1.8 && Math.abs(facingWay.at) < 0.012 && tread.still && u > 6.4) {
-        [way, u, sinking.at, stood] = ['kneel', 0, 1, u];
-        [t, r] = [0, roundOf(++round)]; // (he goes down to the next brick, not to what he left off)
-      }
-      else if (way === 'kneel' && u > RISE.turns + RISE.takes + RISE.lays) {
-        [way, u] = ['work', 0];
-      }
-
-      bricks.forEach(({ brick, mortar }, i) => {
-        if (lies[i] !== 'pile') return;
-        brick.position.copy(PILE[i].at);
-        brick.rotation.set(0, PILE[i].yaw, 0);
-        mortar.visible = false;
-      });
-
-      partWay(f, m.k, () => {
-        both = false;
-        if (way === 'work') return works(m);
-        // Down on his knees, or up from them, as the recorded one went; between the wall, where the trowel is laid by or taken up, and his feet.
-        const upright = way === 'stand' ? ramp(u, 0, 0.8) : way === 'kneel' ? 1 - ramp(u, 0, RISE.turns) : 0;
-        if (upright >= 1) return stands(m);
-        const risen = way === 'rise' ? (u - RISE.lays) / RISE.takes : way === 'stand' ? 1 : 1 - (u - RISE.turns) / RISE.takes;
-        const at = clamp(1 - risen) * down.seconds;
-        const kneels = RISE.turns + RISE.takes;
-        const holdsIt = way === 'rise' ? 1 - ramp(u, 1.38, 1.46) : ramp(u, kneels + 0.42, kneels + 0.5);
-        both = risen > 0;
-        if (risen < 0.25) works(m, holdsIt);
-        else tools(m, 0, 0, LAMP);
-        toward(f, risen < 0 ? 0 : ramp(risen, 0, 0.22), () => {
-          asTaken(f, down, at);
-          armsAsTaken(f, down, at);
-          f.skirt.forEach((panel) => turnJoint(panel, -0.5 * (1 - clamp(risen)), 0, 0));
-        });
-        if (upright > 0.001) {
-          toward(f, upright, () => stands(m));
-          tread.stand(f, m.ground); // (there is no half way between two ways of standing on one's feet)
-        }
-        if (risen > 0.25 && risen < 1) gaze.from(f);
-      });
+      posed(m);
+      rats(m);
+      burns();
     },
   };
 }

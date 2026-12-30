@@ -27,8 +27,15 @@ export function placeAt(g: Game, f: Figure, actK: number, post: Post): void {
   const yaw = f.root.rotation.y;
   f.root.position.x += Math.sin(yaw) * away;
   f.root.position.z += Math.cos(yaw) * away;
-  const fx = f.fixture;
-  if (!fx) return;
+  // One who sits for a while somewhere else (data/sitsAway.ts) has a chair there; their own is left standing where it always does, and is empty.
+  if (f.away) f.away.visible = post.fixture === 'folding';
+  if (f.fixture) set(g, f, f.fixture, post.home ?? post);
+  if (f.away?.visible) set(g, f, f.away, post);
+}
+
+/** Sets a thing that hangs on a figure down where `post` is, whichever way the figure stands. */
+function set(g: Game, f: Figure, fx: THREE.Group, post: Post): void {
+  const yaw = f.root.rotation.y;
   const [dx, dz] = [post.x - f.root.position.x, post.z - f.root.position.z];
   const [s, c] = [f.root.scale, Math.cos(yaw)];
   const sn = Math.sin(yaw);

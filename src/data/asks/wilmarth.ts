@@ -6,6 +6,7 @@
  * and so is the record, which was left behind in that house. Data only.
  */
 
+import { GOOD } from '../outside';
 import { askedKey, deedKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -50,14 +51,14 @@ export const WILMARTH: Asks = {
           then: ["[relieved] Thank you. He did ask so nicely. [pause] Would you have him drop me a line, to say that they've come? He always did."],
         },
         {
-          id: 'leave_them', say: 'Keep them. Whoever wrote the note did not write those.', stood: true,
+          id: 'leave_them', good: GOOD.wrong, say: 'Keep them. Whoever wrote the note did not write those.', stood: true,
           then: [
             seen('He undoes the string, and holds the note against the uppermost letter, close to the lamp.'),
             "[quietly] They've spelled his name wrong. [shaken] I read it five times.",
           ],
         },
         {
-          id: 'the_dogs', say: 'Write back, and ask him about his dogs.',
+          id: 'the_dogs', good: GOOD.wrong, say: 'Write back, and ask him about his dogs.',
           then: ["[startled] I did. [reading] 'The dogs will have no further occupation.' [pause] [low] He used to sit up with them. I don't think I'll send it tonight."],
         },
       ],

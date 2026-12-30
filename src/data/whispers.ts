@@ -20,7 +20,7 @@
 import type { Cond } from './asks/types';
 import { keepKey } from './keepsakes';
 import { poiKey } from './pois';
-import { askedKey, CONFIDED, deedKey, LOOKED_AWAY, replyKey, stepTaken, turnedKey, whisperKey } from './outsideKeys';
+import { askedKey, CONFIDED, deedKey, LOOKED_AWAY, replyKey, stepStruck, stepTaken, turnedKey, whisperKey } from './outsideKeys';
 import { GLASS } from './questsTallMan';
 import { at } from './topics';
 
@@ -146,6 +146,7 @@ const NEAR: readonly Whisper[] = [
   { id: 'the_horse', stage: 2, say: 'Give it a moment. It used to know you.', band: 'low', when: 'horse_shies' },
   { id: 'civil', stage: 2, say: 'He asked a civil question. You know the answer.', band: 'low', when: 'he_waits' },
   { id: 'the_chalk', stage: 2, say: 'The chalk has run. It would look better wiped off altogether.', band: 'low', when: 'chalk_run' },
+  { id: 'signature', stage: 2, say: 'It was only a signature. One has given a good many.', band: 'low', when: 'set_out', cond: { told: stepStruck(1) } }, // (to whoever had signed, and has not any more: docs/OUTSIDENESS.md 3.3)
   { id: 'the_lamp', stage: 2, say: 'Armitage gave you a lamp. You did not ask what it was for.', band: 'margin', when: 'note_written' }, // (his own words: the notebook, October 6th)
   { id: 'still_asleep', stage: 2, say: 'You have done more for them than anyone, and they are still asleep.', band: 'margin', when: 'note_written' },
   { id: 'burn_it', stage: 2, say: 'He will only burn it, you know.', band: 'low', when: 'carrying', of: 'signed_leaf' },
@@ -175,6 +176,7 @@ const FAR: readonly Whisper[] = __DEMO__ ? [] : [
   { id: 'good_evening', stage: 3, say: 'Good evening. No, do not get up.', band: 'low', when: 'in_the_seat', first: true },
   { id: 'did_rain', stage: 3, say: 'I said that it would rain.', band: 'low', when: 'rain_falls', cond: { told: whisperKey('rain') }, first: true },
   { id: 'the_cuff', stage: 3, say: 'It is a small mark. Your cuff will cover it.', band: 'low', when: 'person_ahead', cond: { told: stepTaken(1) }, first: true, must: true },
+  { id: 'both_names', stage: 3, say: 'You have the old name again. I can remember both.', band: 'low', when: 'set_out', cond: { told: stepStruck(2) } }, // (as `signature`, of the second)
   { id: 'steadying', stage: 3, say: 'It was only steadying you.', band: 'low', when: 'arm_steadied' },
   { id: 'little_good', stage: 3, say: 'That lamp does you less good than it did.', band: 'low', when: 'by_a_lamp' },
   { id: 'not_looked_up', stage: 3, say: 'You have not looked up for some time.', band: 'low', when: 'sky_open' },

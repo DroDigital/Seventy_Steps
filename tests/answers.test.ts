@@ -173,12 +173,12 @@ describe('a deed taken back of one\'s own accord', () => {
     expect(g.player.echoes - echoes).toBe(30);
   });
 
-  it('is not to be had any more at the last stage', () => {
+  it('is to be had at the last stage as well: it is by what is put right and well done that one comes back from there (2026-12-29)', () => {
     const g = createWorldGame();
     setStage(g, 5);
     deed(g, 'left_gilman');
     invent('gilman', back);
-    expect(ids(g, 'gilman')).not.toContain('ask:own_up');
+    expect(ids(g, 'gilman')).toContain('ask:own_up');
   });
 });
 

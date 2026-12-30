@@ -15,6 +15,8 @@ import type { Standing } from '../../src/data/placePeople/types';
 import { CAMERA_MODES } from '../../src/data/cameraModes';
 import { CAMERA, SIM } from '../../src/data/tuning';
 import { createActorViews } from '../../src/render/actorViews';
+import { BARE } from '../../src/render/personActs/bareStage';
+import { loadThings } from '../../src/render/personThings';
 import { loadFigureModels } from '../../src/render/figureModels';
 import type { Figure } from '../../src/render/figures';
 import { bodyOf } from '../../src/render/npcFigures';
@@ -194,7 +196,8 @@ export async function setStage(kept: Places, o: StageOptions): Promise<Stage> {
   if (o.body) bodies.add('investigator');
   const quiet = console.warn;
   console.warn = (...said: unknown[]) => (/original figure/.test(String(said[0])) ? undefined : quiet(...said)); // (somebody whose body is still to be made wears the costume)
-  await loadFigureModels([...bodies]);
+  await Promise.all([loadFigureModels([...bodies]), loadThings([o.id])]);
+  BARE.on = true;
   console.warn = quiet;
 
   const views = createActorViews(new THREE.Scene(), g);

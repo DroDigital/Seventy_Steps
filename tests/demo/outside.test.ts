@@ -8,15 +8,17 @@ import { describe, expect, it } from 'vitest';
 import { DEEDS } from '../../src/data/deeds.ts';
 import { KEEP } from '../../src/data/demoContent.ts';
 import { OUTSIDE } from '../../src/data/outside.ts';
-import { deedKey, stepTaken } from '../../src/data/outsideKeys.ts';
+import { deedKey, slippedKey, stepTaken } from '../../src/data/outsideKeys.ts';
 import { everybody } from '../../src/data/placeFolk.ts';
 import { QUESTS } from '../../src/data/quests.ts';
 import { getEntity } from '../../src/data/registry.ts';
 import { SHUT_INS } from '../../src/data/shutIns.ts';
 import type { Game } from '../../src/systems/components.ts';
+import { bookFoot, bookPage, signBook } from '../../src/systems/bookWords.ts';
+import { copyDue } from '../../src/systems/fairCopy.ts';
 import { createWorldGame } from '../../src/systems/game.ts';
 import { offered } from '../../src/systems/offers.ts';
-import { claim, deed, heraldOpen, outsideness, outsideStage, takeStep } from '../../src/systems/outsideness.ts';
+import { claim, deed, heldBy, heraldOpen, outsideness, outsideStage, takeStep, turn } from '../../src/systems/outsideness.ts';
 import { setStage } from '../../src/systems/outsideLever.ts';
 import { nextStep, readNames, stepDue } from '../../src/systems/steps.ts';
 import { worldLayout } from '../../src/world/placements.ts';
@@ -64,6 +66,17 @@ describe("the demo's part of the Tall Man's path", () => {
     expect(outsideness(g)).toBeGreaterThan(OUTSIDE.asks[1]);
     expect([nextStep(g), stepDue(g), readNames(g), heraldOpen(g), outsideStage(g)]).toEqual([null, null, false, false, 3]);
     expect(offered(g).filter((o) => o.kind === 'step' || o.kind === 'names')).toEqual([]);
+  });
+
+  it('lets go of the first step when enough is well done or put right, at a rest; and there is no fair copy, for his road ends elsewhere', () => {
+    const g = begun();
+    setStage(g, 3);
+    expect(bookPage(g)!.lines.some((l) => l.step)).toBe(true);
+    for (const id of Object.keys(DEEDS)) turn(g, id);
+    expect([outsideStage(g), heldBy(g)! < 0, copyDue(g)]).toEqual([3, true, false]);
+    g.events.emit('Rested', { sign: 'x', name: 'x' });
+    expect([outsideStage(g), g.overworld!.told.has(slippedKey(1))]).toEqual([1, true]);
+    for (const line of [...bookFoot(g), ...signBook(g).lines]) expect(line).not.toMatch(/^[a-z]+\.[a-z]|[{}]/);
   });
 
   it('takes from a save of the full game what it knows, and is at the Mark at most', () => {

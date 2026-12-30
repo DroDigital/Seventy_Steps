@@ -53,6 +53,7 @@ import { PASSAGES } from '../src/systems/veil';
 import { placesOf } from '../src/world/namedPlaces';
 import { worldLayout } from '../src/world/placements';
 import type { StoryDomain } from '../src/data/lang/story';
+import { careSources } from './storyCare';
 import { HIS_ASKS, hisParts } from './storyTallMan';
 
 /** A domain's lines: the source's id -> the English of each line it shows. */
@@ -201,6 +202,8 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
       ...PLACE_PEOPLE.map((p) => [p.id, [...new Set(placeText(p))]] as [string, string[]]),
       ['ways_back', [...new Set(SPEAKERS.flatMap((s) => asksText({ inquiries: waysBackOf(s.id), questions: [] })))]],
     ]),
+  // those who can be in the investigator's care (data/careFolk/), by who it is: what is said and seen on the way, and how it is told afterwards
+  care: careSources,
   // the Tall Man's path (docs/OUTSIDENESS.md), by its parts: the book's lines, those of the free demo's deeds and those of the rest
   outside: () => {
     const roads = (): string[] => (__DEMO__ ? [] : [...[...TURNINGS, NINTH].flatMap((x) => [x.line, ...(x.source ? [x.source] : [])]), ...Object.values(CARTER_SAYS).map((l) => shown(l))]);

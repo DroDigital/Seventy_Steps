@@ -26,7 +26,7 @@ export type HitOutcome =
 export const BANDS = ['lucid', 'uneasy', 'fractured', 'unmoored'] as const;
 export type Band = (typeof BANDS)[number];
 
-export type CareChange = 'begun' | 'halt' | 'waits' | 'comes' | 'behind' | 'calls' | 'sleeps' | 'wakes' | 'fell' | 'kept' | 'lost' | 'gave';
+export type CareChange = 'begun' | 'halt' | 'waits' | 'comes' | 'behind' | 'calls' | 'sleeps' | 'wakes' | 'fell' | 'trouble' | 'minute' | 'half' | 'late' | 'held' | 'kept' | 'lost' | 'gave';
 
 export interface GameEvents {
   Hit: { attacker: Entity; target: Entity; outcome: HitOutcome; damage: number; lingering?: boolean; keen?: boolean; silver?: boolean; move?: string }; // move: which blow it was, where the attacker may be at another by now; lingering: a pool's or the void's tick; keen: a critical strike (keen.ts); silver: a silver round in what silver hurts (revolver.ts)
@@ -113,6 +113,8 @@ export interface GameEvents {
   Alert: { deed: 'comes' | 'boarded' | 'gun' | 'struck' | 'shoulders' | 'driven'; ship: Entity; at: V3; power: number }; // what the steam yacht does and is done (signatures/alert.ts): `power` a collision's share of her full speed, or the hull left her
   Title: { text: string }; // a set piece's words across the screen
   Notice: { text: string; must?: boolean }; // a short line mid-screen (`must`: it waits its turn however many wait before it, as the pay of a favour does: ui/noticeFade.ts)
+  CareSeen: { words: string }; // what is to be seen while somebody is in the investigator's care, and nobody says it (systems/careWords.ts; 2026-12-29), in English
+  CareSound: { what: 'boards' | 'splash' | 'climbs' | 'tide' | 'lamp' | 'snore' | 'pull'; at: V3 }; // what is heard on the wharf in Zadok Allen's night (systems/careNight.ts)
   Overheard: { name: string; text: string }; // someone near says a line to themselves (overheard.ts; round 34)
   Ending: { id: string }; // one of the three endings (endings.ts)
   KeyTried: { at: V3 }; // the silver key at the Court was tried, and turned a little way and no farther (finale.ts)
@@ -141,7 +143,9 @@ export interface GameEvents {
   Deed: { id: string; weight: number; stage: Stage; before: Stage }; // a deed of the Tall Man's path (outsideness.ts), and the stage after it and before
   Turned: { id: string; stage: Stage; before: Stage }; // ...turned
   Signed: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // one of its three steps taken
-  Unsigned: { n: 1 | 2 | 3; stage: Stage; before: Stage }; // ...undone
+  Unsigned: { n: 1 | 2 | 3; stage: Stage; before: Stage; slipped?: true }; // ...undone; `slipped`: nobody did it, the page did not hold it any more, and it let go at a rest (book.ts)
+  Eased: { by: number; stage: Stage; before: Stage; talk?: true }; // something good was done, and took so much out of the last lines of the page (outsideness.ts `keepGood`; 2026-12-29)
+  Copied: { whose: 'his' | 'mine' }; // the tall man's fair copy of the page counts from now on, or the page as it is (fairCopy.ts)
   HandOpened: { stage: Stage }; // the hand was opened at the foot of the throne: all three steps are struck (outsideness.ts), and the stage after it
   StoodBy: { who: string }; // somebody was stood by
   Claiming: { bearing: number }; // the thing in the night sky begins to come up, over this bearing (claim.ts)

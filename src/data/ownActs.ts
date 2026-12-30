@@ -16,4 +16,5 @@ export const OWN_ACTS: Readonly<Record<string, readonly ComesRound[]>> = {
   ed: [{ comes: 1.7, stays: 1.6 }, { comes: 0, stays: 0 }], // it turns from the door, and slowly, for the coat is heavy and it is not its own; once it sits, it is still
   iwanicki: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
   lavinia: [TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF, TURNS_ITSELF],
+  surveyor: [TURNS_ITSELF],
 };

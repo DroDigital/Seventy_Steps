@@ -7,6 +7,7 @@
  * now it walks again. What there is between Curtis and the old wizard is in placePeople/old_whateley.ts. Data only.
  */
 
+import { GOOD } from '../outside';
 import { deedKey, heardKey, replyKey, turnedKey } from '../outsideKeys';
 import { ask, at } from '../topics';
 import { ASK_HORROR, ASK_SKY } from './common';
@@ -62,7 +63,7 @@ export const CURTIS: Asks = {
       replies: [
         { id: 'quiet', say: 'It is quiet now. He can come out.', deed: LIE, then: ["[relieved] I'll go down and holler to him. He's awful fond of them cows."] },
         {
-          id: 'not_yet', say: 'No. Tell him to stay in, and to bar the door.', stood: true,
+          id: 'not_yet', good: GOOD.betrayal, say: 'No. Tell him to stay in, and to bar the door.', stood: true,
           then: ["[heavily] He won't thank me. [pause] They'll go dry on him. [gruffly] All right. I'll tell him through the boards."],
         },
         {

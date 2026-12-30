@@ -39,6 +39,7 @@ import { dismissMount } from './mounts';
 import { clearPortalRide, keepPortalCamera, portalVeil } from './mountPortal';
 import { demoAllows, demoRefuses } from './demo';
 import { furnishShortcuts } from './shortcuts';
+import { sitsAwayAct } from './sitsAway';
 
 export const signPlace = (id: string): SignPlace | undefined => worldLayout().signs.find((s) => s.id === id);
 export const gatePlace = (id: string): GatePlace | undefined => worldLayout().gates.find((g) => g.id === id);
@@ -236,7 +237,7 @@ export function interactable(g: Game): Interactable | null {
   for (const s of w.signs) consider({ kind: 'sign', id: s.id, name: s.name }, s, WORLD.signReach);
   const met = g.overworld.met;
   for (const [e, id] of g.ecs.c.npc) {
-    if (isAway(g, id)) continue;
+    if (isAway(g, id) || sitsAwayAct(g, id)) continue; // (nor is one spoken with who sits for a while by somebody else: data/sitsAway.ts)
     const door = shutIn(id) && (met.has(id) ? 'known' : 'strange');
     const strange = !named(g, id);
     const greet = met.has(id) ? undefined : placePerson(id)?.greet;

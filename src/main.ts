@@ -129,6 +129,7 @@ import { createPauseMenu } from './ui/pauseMenu';
 import { keepWarm, pauseDossier, pauseFacts } from './ui/pauseLedger';
 import { createDialogue } from './ui/dialogue';
 import { ACTS, CLASS_GAIN } from './data/foleySounds';
+import { noise } from './data/sounds';
 import { showIntro, type Intro } from './ui/intro';
 import { journalPage } from './ui/journal';
 import { armsPage } from './ui/armsPage';
@@ -157,6 +158,9 @@ import { createDeveloperCommands } from './systems/developerCommands';
 import { setStage, stageOf } from './systems/outsideLever';
 import { createCoopSession } from './ui/coopSession';
 import { coopPage } from './ui/coopPage';
+import { createCareHud } from './ui/careHud';
+import { createCareSea } from './render/careSea';
+import { createCareViews } from './render/careViews';
 import { createCoopHud } from './ui/coopHud';
 
 const SOFTEN_MS = 260; // how long the picture takes to soften behind a menu, and to come sharp again
@@ -310,6 +314,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const looseFires = createLooseFires(scene); // the fires that belong to no place: a flask's, a horror's, a trap's (2026-12-22)
   const bossFx = createBossFx(scene, game, particles, ground, (id) => creatures.models.head(id), (id) => creatures.models.eyes(id), (id) => creatures.models.beam(id), (id) => creatures.models.posed(id));
   const pharaoh = __DEMO__ ? null : createPharaohLights(game, lights, (id) => creatures.models.head(id)); // what his crown throws on the floor, and the lamps he puts out (2026-12-24, Phase 20e)
+  const careSea = createCareSea(game, cinema); // one looks at the water, and only hears them
+  const careViews = createCareViews(scene, game); // a lamp that goes out, a bottle that is left, a second shadow (2026-12-29, docs/IN_YOUR_CARE.md)
   const shadows = createShadows(scene, game, creatures.painted, creatures.stands);
   const look = createRealmLook(pipeline.post); // round 32: each realm's own colours
   const sky = createSky(look);
@@ -331,7 +337,10 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const nib = [0, 0.16, 0.3, 0.56, 0.7].flatMap((at) => ACTS.scratch.map((n) => ({ ...n, at: (n.at ?? 0) + at }))); // a few words written: five strokes of the pen
-  const dialogue = createDialogue(game, { vibration: () => settings.rumble, pen: () => void audio.recipe('act:written', nib, { gain: CLASS_GAIN.acts }) });
+  const under = [0, 0.14, 0.4, 0.54, 0.7].flatMap((at) => [noise('bandpass', 820, 0.11, 0.42, { at, attack: 0.08, q: 0.8 }), noise('lowpass', 420, 0.07, 0.3, { at: at + 0.05, attack: 0.05 })]); // the same few words from the other side of the sheet: each stroke swells and stops, and nothing of the nib itself comes through
+  const paler = (): void => void audio.recipe('act:paler', under, { gain: CLASS_GAIN.acts });
+  const dialogue = createDialogue(game, { vibration: () => settings.rumble, pen: () => void audio.recipe('act:written', nib, { gain: CLASS_GAIN.acts }), paler });
+  game.events.on('Eased', ({ talk }) => void (talk || paler())); // (in a talk it is heard with what was said: ui/dialogue.ts)
   const shop = createShopMenu(game);
   const finds = opts.arena ? null : createFindCard(game, () => dialogue.open || ending.open || !!intro?.open || !!demoEnd?.open || cinema.active || journeys.busy); // round 60: a weapon or a relic found says so, and what to do with it
   const rise = opts.arena ? null : createRiseMenu(game); // where to rise, when a lit candle reaches a fall (round 45)
@@ -339,6 +348,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const hud = createHud(game, canvas, painter, echoFx.pending, () => true, { held: () => veil.active || cinema.active || journeys.busy, quiet: () => true, northUp: () => settings.minimap > 0.5, tips: () => settings.controlTips > 0.5 }); // round 80: the cards wait for the veil; the quiet walk
   const coop = createCoopSession(game, () => pause.pause()); // its Start pauses; the pause menu calls and dismisses it
   const coopHud = createCoopHud(game);
+  const careHud = createCareHud(game, () => settings.volume <= 0); // somebody in his care: the hand that is asked for, the mark at the picture's edge, and what is heard, for whoever plays without sound (2026-12-29)
   const photo = createPhoto(game, () => pipeline.shot(), () => audio.sample('clang', { gain: 0.4, pitch: 1.6 })); // round 26: P keeps a picture (the low-res one, before it is spread over the screen)
   const map = createMapScreen(game, painter, journeys.go);
   const panel = debug || opts.arena ? createDebugPanel(state, [...HINTS, ...(!__DEMO__ && opts.arena ? spawnHint(creature, variant) : [])], panelOptions(game, settings, shell.change)) : null;
@@ -470,6 +480,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           photo.after();
           hud.update(camera);
           coopHud.update(camera, canvas, extras.hidesHud);
+          careHud.update(camera, canvas, extras.hidesHud);
           return;
         }
         placeCamera(camera, game, alpha, still || extras.hidesHud ? 0 : hud.calm); // (round 80: the quiet walk draws the camera back a little)
@@ -513,6 +524,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (game.player.mount.active && views.flame) worldUniforms.uLanternPos.value.copy(views.flame);
         worldUniforms.uFlamePos.value = views.flame ?? worldUniforms.uLanternPos.value; // and on himself it falls from where it swings (shaders/playerShade.ts)
         pharaoh?.update(alpha);
+        careSea?.update();
+        careViews.update(alpha, time);
         lights.update(camera.position, time, views.flame, { x: at.x, y: at.y + 1.25, z: at.z }, 1 - (1 - views.flameCover(camera.position)) * lantern, enclosed && !hall); // (a flame gone dark has no halo)
         shafts.update(camera.position, time, camera);
         pipeline.reflection.enabled = !!world && (probes++ % 30 === 0 || Math.hypot(camera.position.x - probed.x, camera.position.z - probed.z) > 8 ? (Object.assign(probed, { x: camera.position.x, z: camera.position.z }), (waterNow = waterAbout(game.world.ground, camera.position.x, camera.position.z))) : waterNow); // mirrored only where the sea is about (round 35)
@@ -570,6 +583,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
         coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
+        careHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);
         if (!panel) return;
         panel.refresh();

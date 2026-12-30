@@ -62,7 +62,9 @@ import { registerPeace, peaceSystem } from './peace';
 import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
-import { careSystem, careWalkSystem, registerCare, resumeCare } from './care';
+import { careWalkSystem, registerCare, resumeCare } from './care';
+import { careSystem, registerCareScenes } from './careScenes';
+import { careHandStep } from './careTrouble';
 import { registerCareLedger } from './careLedger';
 import { npcSystem, spawnNpcs, takeGone } from './npcs';
 import { populationSystem } from './population';
@@ -89,6 +91,7 @@ import { guidanceSystem } from './guidance';
 import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
 import { registerRoads } from './roads';
+import { registerBook } from './book';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
 import { easeSeaChop } from './seaChop';
@@ -195,7 +198,9 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   registerSurvey(g);
   registerDeathNotes(g);
   registerJourney(g); // what is said to one out of their depth (2026-11-28)
+  registerCareScenes(g); // their trouble, and whoever comes for them (careScenes.ts)
   registerCareLedger(g); // the truce that a rest ends (2026-12-29: docs/IN_YOUR_CARE.md)
+  registerBook(g); // what the page does by itself: a step it does not hold any more lets go at a rest (2026-12-29)
   registerRoads(g); // what is wanting for each way out of the dream (2026-12-28)
   if (save) g.overworld.read = new Set(save.read); // unread tomes only
   furnishWorld(g);
@@ -286,6 +291,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   mountSystem(g);
   playerControl(g, input);
   companionControl(g); // local co-op: the companion's hand (coop.ts)
+  input = careHandStep(g, input); // ...or to hold out a hand to somebody in the investigator's care, which either of them may (careTrouble.ts, 2026-12-29)
   input = raiseStep(g, input); // the host kneeling to raise a companion struck down takes the interact button (coopLife.ts)
   fogPassSystem(g);
   gatePassSystem(g); // round 60: a realm's gate walked into

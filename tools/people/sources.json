@@ -381,6 +381,58 @@
           "pose": "curled"
         }
       ]
+    },
+    "iwanicki": {
+      "selected": "iwanicki_d",
+      "sha256": "99f5ab6c8fe9298448c74c3dd7e3fbe407f729bfd8317a30b7be40b9c786bc0f",
+      "attempts": [
+        {
+          "id": "iwanicki_d",
+          "gen": "01a2bf59-8db9-75e2-8576-97ceb2c0d7bf",
+          "model": "01a2bf5a-b95d-7c6c-9bbc-67461dbe4aeb",
+          "exportTask": "01a2bf5b-bfc0-7cf8-8bde-98d9bd170f58",
+          "exportId": "01a2bf5b-bfd6-7daa-b765-c503a93f4362",
+          "pose": "curled"
+        },
+        {
+          "id": "iwanicki_b",
+          "gen": "01a2bf51-2582-7e18-bf74-b177b4db3d66",
+          "model": "01a2bf52-1a1b-74cd-bde1-7dd2381d8200"
+        },
+        {
+          "id": "iwanicki_c",
+          "gen": "01a2bf55-c05b-72fd-91a1-a7c505554d3a",
+          "model": "01a2bf56-b810-7e32-b6e8-7620c3a6a4b8"
+        }
+      ]
+    },
+    "alice": {
+      "selected": "alice_e",
+      "sha256": "5870bca5ded732ac7dbec229cdb47d7bd9b8097849c3e3e57973b43dd61f37e1",
+      "attempts": [
+        {
+          "id": "alice_e",
+          "gen": "01a2bf60-2a95-72d0-aae8-b9e0ade53ef7",
+          "model": "01a2bf60-e00f-7916-857e-2597f94db64b",
+          "exportTask": "01a2bf62-9825-7d62-b1e9-211f1121d7b8",
+          "exportId": "01a2bf62-983a-7a71-87d7-34b6bb8ef474",
+          "pose": "curled"
+        }
+      ]
+    },
+    "civil_man": {
+      "selected": "civil_man_a",
+      "sha256": "061fdb0970f888ab380ea6254950b808927bc59152ae1cfa88a791e2f467568c",
+      "attempts": [
+        {
+          "id": "civil_man_a",
+          "gen": "01a2c17b-73d3-7e0f-9b93-9e399de09df5",
+          "model": "01a2c17c-71e5-7eca-b52b-af73717bb149",
+          "exportTask": "01a2c17c-c73e-7a0b-ba2e-b3cb57ce17aa",
+          "exportId": "01a2c17c-c753-790c-b421-950445968918",
+          "pose": "curled"
+        }
+      ]
     }
   }
 }

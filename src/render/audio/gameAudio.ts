@@ -49,6 +49,7 @@ import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createGrowthFoley } from './growthFoley';
 import { createHeldAudio } from './heldAudio';
+import { createCareAudio } from './careAudio';
 import { createKeyTrial } from './keyTrial';
 import { createFoley } from './foley';
 import { createCreatureFoley } from './creatureFoley';
@@ -145,6 +146,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   const mounts = createMountAudio(g, recipe, sampler, createMountBed(e, sampler)); // round 50: a ride heard, the hoofbeats the gait's own
   const ship = __DEMO__ ? null : createShipAudio(e, g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o), place); // 2026-12-23: the Alert
   createStormAudio(g, recipe, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o)); // round 52: a bolt on the ground, its ring and its crack
+  createCareAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // 2026-12-29: Zadok Allen's night on the wharf
   createKeyTrial(g, recipe); // 2026-12-29: the key at the Court, tried and held back
   createHeldAudio(g, recipe); // 2026-12-29: a low note with each turning at the Guide, and with each name at the Court
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes

@@ -5,18 +5,25 @@
  */
 
 import type { Asks } from '../asks/types';
-import type { Speaker } from '../npcs';
+import type { NpcLook, Speaker } from '../npcs';
 import { CARES } from './index';
 
 export interface OtherSpeaker {
   speaker: Speaker;
   asks?: Asks;
+  look?: NpcLook;
 }
+
+/** How those look who have a body of a man of their own (public/people/<id>.s7m); the others of them are creatures (`Care.waves`). */
+export const CARE_LOOKS: Readonly<Record<string, NpcLook>> = {
+  civil_man: { coat: 'black', hat: 'none', hair: 'grey' }, // (his hat is in his hand)
+};
 
 const OTHERS: ReadonlyMap<string, OtherSpeaker> = new Map(
   CARES.flatMap((c) => Object.values(c.others ?? {})).map((o) => [o.who, {
     speaker: { id: o.who, name: o.name, title: '', topics: [{ lines: o.lines }] },
     ...(o.asks && { asks: o.asks }),
+    ...(CARE_LOOKS[o.who] && { look: CARE_LOOKS[o.who] }),
   }]),
 );
 

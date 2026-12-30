@@ -50,6 +50,7 @@ const KEYS: Readonly<Record<string, (rest: string) => boolean>> = {
   deed: (id) => id in DEEDS,
   turned: (id) => id in DEEDS,
   step: (n) => ['1', '2', '3'].includes(n),
+  struck: (n) => ['1', '2', '3'].includes(n),
   whisper: (id) => WHISPERS.some((w) => w.id === id),
   poi: (id) => !!poiDef(id),
   keep: (id) => POIS.some((p) => p.keep === id),

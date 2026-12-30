@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { RENDER } from '../data/tuning';
+import { CLAIM_MIRRORED } from './claimSky';
 import { inView, mirrorCamera, pickMirror, type MirrorSpot } from './mirrorMath';
 import { worldUniforms } from './worldMaterial';
 import { GLASS } from './playerGrowth';
@@ -83,8 +84,10 @@ export function createMirrorView(): MirrorView {
       u.uMirrorPlane.value.set(spot.nx, spot.ny, spot.nz, -(spot.nx * spot.x + spot.ny * spot.y + spot.nz * spot.z));
       const [was, shown] = [renderer.getRenderTarget(), meshes.map((m) => m.visible)];
       meshes.forEach((m) => (m.visible = false)); // (the glass drawn into itself would be a loop)
+      CLAIM_MIRRORED.value = 1; // (as in the water: render/reflection.ts)
       renderer.setRenderTarget(target);
       renderer.render(scene, virtual);
+      CLAIM_MIRRORED.value = 0;
       renderer.setRenderTarget(was);
       meshes.forEach((m, i) => (m.visible = shown[i]!));
       u.uMirrorOn.value = 1;

@@ -207,16 +207,16 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
     },
     lightAt(x, y, z, time) {
       let sum = 0;
-      for (const list of spots.values()) {
-        for (const s of list) {
-          if (s.mendsSanity === false || s.power === 0) continue; // (what lights nothing is no comfort)
-          const share = SANITY.mend.light[s.kind];
-          if (share <= 0) continue;
-          const reach = LIGHTS.kinds[s.kind].range * SANITY.mend.reach;
-          const d = Math.hypot(s.x - x, s.z - z); // along the ground: a lamp's pool lies under it, whatever height it hangs at (but not a floor above or below)
-          if (d < reach && Math.abs(s.y - y) < 6) sum += share * (1 - d / reach) ** SANITY.mend.curve * (s.pane === undefined ? 1 : paneLit(s.pane, time));
-        }
-      }
+      const count = (s: LightSpot): void => {
+        if (s.mendsSanity === false || s.power === 0) return; // (what lights nothing is no comfort)
+        const share = SANITY.mend.light[s.kind];
+        if (share <= 0) return;
+        const reach = LIGHTS.kinds[s.kind].range * SANITY.mend.reach;
+        const d = Math.hypot(s.x - x, s.z - z); // along the ground: a lamp's pool lies under it, whatever height it hangs at (but not a floor above or below)
+        if (d < reach && Math.abs(s.y - y) < 6) sum += share * (1 - d / reach) ** SANITY.mend.curve * (s.pane === undefined ? 1 : paneLit(s.pane, time));
+      };
+      for (const list of spots.values()) for (const s of list) count(s);
+      for (const s of kindled()) if (s.mendsSanity) count(s); // (2026-12-29: the lantern of somebody who waits, which goes where their hand does; not what somebody has thrown)
       return Math.min(1, sum);
     },
     update(eye, time, lantern, at = eye, lanternCover = 0, room = false) {

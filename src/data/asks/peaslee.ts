@@ -6,6 +6,7 @@
  * The demo has neither his father nor any word of him by name. Data only.
  */
 
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, replyKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask } from '../topics';
@@ -24,7 +25,7 @@ const FATHER: readonly Question[] = __DEMO__ ? [] : [
     upto: 4,
     asks: ["[casually] You've been farther down than I have. [pause] You haven't met anybody that I'd know?"],
     replies: [
-      { id: 'asked_not_to', say: 'Yes. I was asked not to say whom.', then: ["[exhales] Then he's on his feet. Had he shaved? He can't bear a looking-glass. He always went to the barber for it."] },
+      { id: 'asked_not_to', good: GOOD.silence, say: 'Yes. I was asked not to say whom.', then: ["[exhales] Then he's on his feet. Had he shaved? He can't bear a looking-glass. He always went to the barber for it."] },
       { id: 'nobody', say: 'Nobody.', then: ["[pause] No. [gently] He'd have asked you to say so."] },
     ],
   },
@@ -69,7 +70,7 @@ export const PEASLEE: Asks = {
       replies: [
         { id: 'nothing', say: 'Nothing worth your worrying over.', deed: 'nothing_seen', then: ["[relieved] Good. Then I'll leave off staring. It's a habit of the profession."] },
         {
-          id: 'told', say: 'I saw something. I have lost the time between.', keeps: CONFIDED, stood: true,
+          id: 'told', good: GOOD.silence, say: 'I saw something. I have lost the time between.', keeps: CONFIDED, stood: true,
           then: [
             "[quietly] Sit down. Tell me what you had for supper, the night you lay down. Leave nothing out.",
             seen('I tell him about the soup, and the bad coffee. He listens as if it mattered a great deal.'),

@@ -213,6 +213,7 @@ function release(g: Game, now = false): void {
   const def = defOf(care);
   const c = g.ecs.c;
   const tr = c.transform.get(care.e);
+  if (care.holds && !now) return;
   if (tr) {
     const sign = npcDef(def.who);
     const home = sign && npcPlace(sign);
@@ -289,7 +290,7 @@ export function careAction(g: Game): FightAction | null {
   if (d > CARE_WALK.press || Math.abs(at.y - me.pos.y) > 2) return null;
   const faces = d < 0.3 ? 1 : ((at.x - me.pos.x) * Math.sin(me.yaw) + (at.z - me.pos.z) * Math.cos(me.yaw)) / d;
   if (faces < CARE_WALK.faces) return null;
-  if (care.minute !== null) return null; // the hand comes first (whoever builds it)
+  if (care.minute !== null || care.trouble > 0) return null; // the hand comes first (careTrouble.ts)
   if (!care.asleep && g.ecs.c.npc.has(care.e)) return null; // (they have something to say: `letSpeak`)
   const other = interactable(g);
   if (other && (faces < 0.95 || (!care.asleep && care.doing === 'follows'))) return null;
@@ -328,6 +329,7 @@ export const careBar = (g: Game): string | null => (g.care?.doing === 'carried' 
 export function careLead(g: Game): (XZ & { of: 'them' | 'halt' | 'end'; line?: string }) | null {
   const care = g.care;
   if (!care || care.over) return null;
+  if (care.points) return { ...care.points, of: 'them' };
   const def = defOf(care);
   const at = posOf(g, care.e);
   const line = def.halts[care.halt]!.lead;

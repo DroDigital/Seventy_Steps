@@ -5,7 +5,7 @@
  * another land.
  */
 
-import { WEIGHT } from '../outside';
+import { GOOD, WEIGHT } from '../outside';
 import { askedKey, heardKey, laidKey } from '../outsideKeys';
 import type { QuestDef } from '../quests';
 import { seen } from '../speech';
@@ -35,7 +35,7 @@ const TALE: QuestDef = {
         thing: CASE,
         at: [
           {
-            kind: 'with', id: 'knees', npc: ID,
+            kind: 'with', id: 'knees', good: GOOD.betrayal, npc: ID,
             say: 'Sit down. Here it is, on your own knees.',
             then: [
               "[surprised] Is that the lid? [pause] Those are MY hands.",

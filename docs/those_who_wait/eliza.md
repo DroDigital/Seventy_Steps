@@ -73,7 +73,7 @@ What is heard: silk, the ring of a patten on a stone; from him nothing at all.
 
 What she says while the answer is still fresh is true on the grass and where she goes next, since she is moved as soon as nobody looks.
 
-There is no deed of the Tall Man's path here. In each case the farm's guard comes back no more.
+There is no deed of the Tall Man's path here. His own name takes 3 off its page, Ezra's 2, a blank slate nothing ([OUTSIDENESS.md](../OUTSIDENESS.md) 3). In each case the farm's guard comes back no more.
 
 ## 6. What we filled in
 

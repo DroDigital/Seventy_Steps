@@ -113,10 +113,11 @@ hurt_right = gaitkit.flinch('hurt_right', 24, 5, hips=(0.025, -0.006, 0.0), hips
 
 def clips(sk, mod):
     import innsmouth_hybrid_blows as blows
+    import innsmouth_hybrid_care as care
     import innsmouth_hybrid_fall as fall
     import innsmouth_hybrid_lantern as lantern
     from biped_blow import reachable
     carried = [idle(sk, mod)] + [make(sk, mod) for make in (walk, run, turn)]
-    more = [make(sk, mod) for make in (hurt_front, hurt_back, hurt_left, hurt_right, *fall.made(), *blows.made())]
+    more = [make(sk, mod) for make in (hurt_front, hurt_back, hurt_left, hurt_right, *fall.made(), *blows.made(), *care.made())]
     hang = lantern.hung(mod, sk)
     return [c.layer(hang) for c in carried + [c.layer(reachable(mod, sk)) for c in more]]

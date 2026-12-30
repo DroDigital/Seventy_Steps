@@ -19,6 +19,7 @@ import { isExplored } from './exploration';
 import { changeInsight, spawnTome } from './insight';
 import { setPlaceDread } from './placeAura';
 import { folkSystem, placeWords } from './placeFolk';
+import { sitsAwaySystem } from './sitsAway';
 import { hasErrand } from './errands';
 import { hasKeepsake, keepScale } from './keepsakes';
 import { giveGifts } from './poiGifts';
@@ -133,6 +134,7 @@ export function poiSystem(g: Game): void {
   }
   setPlaceDread(g, dread);
   folkSystem(g, region);
+  sitsAwaySystem(g);
 }
 
 export { poiSite } from '../world/poiSites';

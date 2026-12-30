@@ -10,7 +10,7 @@ Words in “curly quotes” with a tag are the tale's own: [cs] *The Colour Out 
 
 ## 1. In one page
 
-Seven people in the whole game can be lost, and it is up to the player whether they are.
+Seven people in the whole game can be lost, and it is up to the player whether they are. (Three of the seven allies have one stand each that goes by these same rules: [WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 2.5.)
 
 Hardly anybody in Lovecraft is lost for want of a better shot. They are lost because the others stared, or did not dare, or looked at the wrong thing, or had fallen asleep on their watch: “Elwood had dropped asleep” [dwh]. So these quests are not won by killing. One wins them by staying, by keeping still, by holding a light, by taking somebody by the arm. Three have some fighting in them, and in one of the three it is the point.
 
@@ -126,11 +126,11 @@ The Tall Man's path has a principle that outsideness is *done by the hand or the
 | **lost** | **5, a wrong.** Once for each of them. (A silence weighs 3. That would put a life beside a white lie) |
 | **given up**, by an answer | **8, a betrayal**, instead of the 5 |
 | said *not now*, or never asked | nothing |
-| kept | nothing, and one is **stood by** |
+| **kept** | **5 off the page**: whoever is brought through takes away as much as whoever is lost would have added ([OUTSIDENESS.md](OUTSIDENESS.md) 3). And one is **stood by** |
 
-**The three who can be given up.** Whoever goes with the Tall Man must have somebody to refuse and somebody to serve in these quests as in all others, and both answers must be kind to somebody. So three times somebody asks for them, politely, or they ask for a lie themselves. It has always been said beforehand what will come of it. And it helps at once, as his things do: **what had come for them lets the investigator pass, all over that land, until his next rest.** The other four have no such answer, so that it does not become a pattern.
+**The three who can be given up.** Whoever goes with the Tall Man must have somebody to refuse and somebody to serve in these quests as in all others, and both answers must be kind to somebody. So three times somebody asks for them, politely, or they ask for a lie themselves. It has always been said beforehand what will come of it. And it helps at once, as his things do: **what had come for them lets the investigator pass, all over that land, until his next rest**; and he has something of it that stays, a Guard out of a jar, the third Oath, a label on a thread ([WHAT_IT_PAYS.md](WHAT_IT_PAYS.md) 4). Nothing is paid for whoever is *lost*. Only who gives somebody up, in words, is paid. The other four have no such answer, so that it does not become a pattern.
 
-**What that comes to.** One loss alone is 5, and the shadow begins at 6. All seven are 35. The oath (6) is asked for at 12, the name (10) at 30, the throne (15) at 55, and the herald needs 70: so somebody who loses all seven, signs whatever he is asked to sign and has nothing else on his page comes to 51, and the throne is never even spoken of. **Nobody becomes the herald by being bad at this.** An eighth would change that sum by itself (40, 56, and then 71), which is one more reason why there are seven. A clumsy player who loses everybody and signs nothing has a shadow with too many limbs, and no ending is shut to him. Whoever has *given up* all three has chosen it three times over, and for him the way is open to the end. Nor does anybody need a loss for the dark road: neither the tall man nor the book ever names one as something that one might still do. Nothing is found on the dead, and nothing is paid for them.
+**What that comes to.** One loss alone is 5, and the shadow begins at 6. All seven are 35. The oath (6) is asked for at 12, the name (10) at 30, the throne (15) at 55, and the herald needs 70: so somebody who loses all seven, signs whatever he is asked to sign and has nothing else on his page comes to 51, and the throne is never even spoken of. **Nobody becomes the herald by being bad at this.** An eighth would change that sum by itself (40, 56, and then 71), so all that can be lost, the three allies' stands with it, is held under **one roof of 35**, however many it is. Whoever loses three and keeps four is not further along for it, if he kept the later ones. A clumsy player who loses everybody and signs nothing has a shadow with too many limbs, and no ending is shut to him. Whoever has *given up* all three has chosen it three times over, and for him the way is open to the end. Nor does anybody need a loss for the dark road: neither the tall man nor the book ever names one as something that one might still do. Nothing is found on the dead, and nothing is paid for them.
 
 ### 3.2 How it is told
 
@@ -142,7 +142,7 @@ The Tall Man's path has a principle that outsideness is *done by the hand or the
 
 ### 3.3 The way back
 
-The lost stay lost. What can be mended is the silence. One takes what they left behind to whoever was waiting for them, and says how it was. There are two answers, one of them kinder and not true (*It was quick. He was not afraid*). Both are allowed. Only the true one strikes the line through, takes the second shadow away and gives back the voice of whoever sent one.
+The lost stay lost. What can be mended is the silence. One takes what they left behind to whoever was waiting for them, and says how it was. There are two answers, one of them kinder and not true (*It was quick. He was not afraid*). Both are allowed. Only the true one strikes the line through, takes the second shadow away and gives back the voice of whoever sent one. What one does well for others afterwards makes the line go pale in the book, and never strikes it through.
 
 Where nobody sent one, or whoever did is gone, it is **said aloud** where they stood: one press at the spot. The Tall Man's design promises that for every deed, and here it is built, once, for all of them.
 
@@ -150,6 +150,7 @@ Whoever sent one and has not been told keeps back more than a voice: Akeley also
 
 ### 3.4 What being kept is worth
 
+- **At once:** the last lines of the book go pale, by 5. It is the most that a good thing can do there, and the same for all seven.
 - **Now:** Echoes, somewhat more than an ordinary favour (1.2 to 1.5 levels of the land), and **one thing of theirs that is of use** (§4, *pays*). A loss pays nothing, but it does end the quest, and whatever would have come after it comes all the same.
 - **Later:** they are somewhere, and **they have kept something too.** The surveyor does not drink the water. Old Mr. Ward sleeps with four lamps lit. Mr. Casey counts. Nathaniel is told what he said, and asks to have it read to him again. They are alive, and it is not over, and nobody complains.
 - **At the end:** whoever was kept is one of the voices that the seal is made of ([OUTSIDENESS.md](OUTSIDENESS.md) 9.2), and may stand in the light of the sign on the night before the Court. The lost are nobody's voice any more, whatever one did for them before. They do not come as ghosts, and nobody points to an empty place.
@@ -233,7 +234,7 @@ And its last thought is for Ammi himself, who is old and will not move away. “
 
 **Who sends one.** Himself, some time after his own quest is done. *They SEEN us talkin'. I ain't shet my eyes since. I'm ninety-six. I can't hold 'em open another night. D'ye think they'll come?*
 
-**The place.** The end of the North Wharf, at the harbour, on the other side of the town from his place at the square (some five hundred metres by the plan, and a hundred and thirty-five from the sign at the reef). He goes there himself, out of sight, and sits up until one comes and speaks to him; nobody comes for one who is awake. He chose it because there are but two ways to come at a man on it, the planks, and up out of the water. Twelve metres of planking, a bollard at each side, the harbour lamp overhead.
+**The place.** The end of the North Wharf, at the harbour, on the other side of the town from his place at the square (some five hundred metres by the plan, and a hundred and thirty-five from the sign at the reef). He goes there himself, out of sight, and sits up until one comes and speaks to him; nobody comes for one who is awake. He chose it because there are but two ways to come at a man on it, the planks, and up out of the water. Some twenty metres of planking, a bollard at each side of its head, and the harbour lamp there.
 
 **How it begins.** *Not tonight. Sleep. I will watch.* Beside it stand two others: *Not here. Drink this, and come away from the water*, which costs a dose of Laudanum and buys him one night at the fire station (*That was one night. I'm obliged to ye. There's another one comin'*, he says the next time, and the question stands open again); and *I will come back*, which costs nothing. Whoever says that he will watch follows him down to the wharf. He lies down with the bottle in the crook of his arm and is asleep at once. Then for a while there is only the water. One hears him snore.
 
@@ -255,6 +256,7 @@ In both cases, from then on: **his bottle**, at the edge of the wharf, full to t
 
 **It pays** some 7,500 Echoes and **the whistle**: *What comes up out of the water goes to the sound, and not to him that blowed it.*
 **It opens** after his own quest. It asks for no horror to be alive. **Pause:** he wakes at the last step he can hear, and sits up. Nobody comes for one who is awake. **Halt:** the wharf itself; whoever was beaten off stays away, and after a fall the civil man does not ask twice. **Way back:** nobody sent one, so it is said aloud where the bottle stands. **Two at one screen:** one for the planks and one for the water; this is the best of the seven for two.
+**As it stands** (2026-12-29; `systems/careNight.ts`, the seconds and places in `data/careNight.ts`): a night lasts about three minutes. He snores at every fourth or fifth second, and the snoring is what one listens for. Each of the six takes more than a second from bending down to his hold; three holds, then two of them have him by the heels; the edge is a few seconds off; then his minute (60, 45, 30). When it is over a hand on him, or a blow on either of the two, frees him, and he creeps back to his place by himself. The harbour lamp burns again once he has been sixty metres off. Nobody rolls into the sea by a dodge as long as he is watched over (`systems/careEdge.ts`); whoever is knocked off the planks from among the six walks round and comes again. Measured with the bots of `tests/careNights.test.ts`, twenty nights each at what one has at that point of the journey: one who only strikes brings him through in twenty of twenty, one who has just learnt it in nineteen (one fall, and nobody lost), one who can in twenty, and with a second at the screen each of them in twenty of twenty; one who stares never, and he is told of it for a whole minute each time.
 **Ours:** the wharf, the civil man, that the jury sat tonight, and that the two from the fire station were on it. The tale lets one know only that he was never found.
 
 ### 4.4 No Neck to Speak Of (Mr. Casey; Innsmouth)
@@ -458,7 +460,7 @@ Three new bodies (the surveyor, old Mr. Ward, Mr. Casey); Zadok, Nathaniel, Zann
 
 **First to come back to,** in this order:
 - **The rope at Martin's Beach.** Men on a rope that they cannot let go of, going out hand over hand into the sea, and a crowd on the shore that “stared in mute fascination” [hmb]. It may be the strongest scene of this kind in all the tales. But it is a boss's own ground, five bodies on one rope, and Captain Orne, who was foremost of those who came to pull, is the only one there with a name. It can be played once the horror is dead. It would be the eighth, and the sum in §3.1 would have to be made anew.
-- **The three ghouls of Richard Pickman's** on the moon-beasts' quay: “a sort of toad without any eyes” [dq] at the other end of the leash. Three in one's care at once break what makes the others work, that one knows whom one is looking at; and a loss that is counted by the head is arithmetic.
+- **The three ghouls of Richard Pickman's** on the moon-beasts' quay: “a sort of toad without any eyes” [dq] at the other end of the leash. Three in one's care at once break what makes the others work, that one knows whom one is looking at; and a loss that is counted by the head is arithmetic. (Pickman himself goes to fetch them, in [WHO_STANDS_WITH_YOU.md](WHO_STANDS_WITH_YOU.md) 3.5, and it is he who can be lost there.)
 - **Dr. Elihu Whipple,** whom his nephew could only release. There is nothing in that room that anybody could do better.
 
 **Not at all:**

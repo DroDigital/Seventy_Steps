@@ -13,7 +13,7 @@ import { edgeAt } from '../systems/arms';
 import type { Game } from '../systems/components';
 import { gunEdge } from '../systems/gun';
 import { upgradeName } from '../systems/insight';
-import { levelName, might } from '../systems/levels';
+import { levelName, might, nameHurt } from '../systems/levels';
 import { healthAt, mightAt, staminaAt } from '../systems/levelWorth';
 import { boon } from '../systems/relicLoadout';
 import { levelGain } from './levelGains';
@@ -47,6 +47,8 @@ export interface InspectSpec {
   note?: string;
   /** What a page writes on its leaf itself, under the note (the steps of a quest, a letter's own words, a hint with its keys). */
   body?: (host: HTMLElement) => void;
+  /** It is shown at its end, where its last lines are (else from its beginning). */
+  atEnd?: boolean;
   /** A line of the tales, about the place. */
   quote?: string;
   warning?: string;
@@ -69,7 +71,7 @@ export function tagInspect(row: HTMLElement, spec: InspectSpec): void {
 
 /** Preview spec for a Body attribute row (Vigour, Endurance, Might). */
 export function bodyInspect(g: Game, id: LevelId, bought: number, full: boolean): InspectSpec {
-  const [hb, sb] = [boon(g, 'health'), boon(g, 'stamina')];
+  const [hb, sb] = [boon(g, 'health') * nameHurt(g), boon(g, 'stamina')];
   const [hp0, hp1] = [Math.round(healthAt(g.player.levels.vigour) * hb), Math.round(healthAt(g.player.levels.vigour + (id === 'vigour' && !full ? 1 : 0)) * hb)];
   const [st0, st1] = [Math.round(staminaAt(g.player.levels.endurance) * sb), Math.round(staminaAt(g.player.levels.endurance + (id === 'endurance' && !full ? 1 : 0)) * sb)];
   const [m0, m1] = [Math.round((mightAt(g.player.levels.might) - 1) * 100), Math.round((mightAt(g.player.levels.might + (id === 'might' && !full ? 1 : 0)) - 1) * 100)];
@@ -206,7 +208,7 @@ export function createInspector(parent: HTMLElement, list: HTMLElement, fallback
     showArt(art, spec.art);
     says.replaceChildren();
     leafWords(says, spec);
-    reads.scrollTop = 0;
+    reads.scrollTop = spec.atEnd ? reads.scrollHeight : 0;
     more();
     if (!first && !reducedMotion() && typeof says.animate === 'function') says.animate([{ opacity: 0.35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 170, easing: 'ease-out' });
   };

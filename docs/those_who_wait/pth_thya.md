@@ -63,7 +63,7 @@ Zadok is ashamed before her, and flattered.
 | **Here it is.** | *Toledo. Is that deep?* She will call, at night, and only for a little, at first; she considers which crown | she has called. He screamed. Then he asked to see the garden. She hums off the slip, very pleased, and Zadok does not like it. (In the tale the dreams begin, and “awake with a kind of exaltation instead of terror” [soi] is how they end) |
 | **The page was torn out.** | It is sticking out of one's coat. She bids one keep it: the Captain lied to her with just that face. He will find his own way down; she can wait | she goes home, and the slip is empty. A student has his winter. Zadok had got used to her |
 
-Neither is a deed of the Tall Man's path. The one is kind to her, the other to him, and she thinks no worse of either.
+Neither is a deed of the Tall Man's path. The one is kind to her, the other to him, and she thinks no worse of either. To have torn the page out, which leaves the young man his winter, takes 2 off that path's page; the leaf given her takes nothing ([OUTSIDENESS.md](../OUTSIDENESS.md) 3).
 Zadok has his say before one decides: he told the young man to run.
 
 ## 6. What we filled in

@@ -20,6 +20,8 @@ try {
       if (!all.some((one) => one.id === id)) all.push({ id, who: who.id, standing });
     }
   }
+  const { CARE_LOOKS } = await server.ssrLoadModule('/src/data/careFolk/others.ts');
+  for (const id of Object.keys(CARE_LOOKS)) all.push({ id, who: id, standing: 0 }); // (those who are met in somebody's minutes alone)
   for (const { id, who, standing } of all) {
     const f = buildFigure('npc:' + who, standing);
     const { names, bones, inverseBind, mesh, blends } = f.skin;

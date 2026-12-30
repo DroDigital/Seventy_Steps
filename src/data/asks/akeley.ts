@@ -5,6 +5,7 @@
  * emptied, for he has read their letter. The gentleman in cylinder B-67 does not know him, nor he the gentleman. Data only.
  */
 
+import { GOOD } from '../outside';
 import { heardKey, replyKey, turnedKey, turningKey } from '../outsideKeys';
 import { ask } from '../topics';
 import { ASK_HORROR, ASK_KEY, ASK_SKY } from './common';
@@ -42,7 +43,7 @@ export const AKELEY: Asks = {
       replies: [
         { id: 'he_is_well', say: 'I will tell him that you are well, and that he need not come.', deed: WELL, then: ["[flatly] That's kind. [long pause] That's very like the letter they wrote for me."] },
         {
-          id: 'not_him', say: 'I will tell him that it is not you in the chair.', stood: true,
+          id: 'not_him', good: GOOD.wrong, say: 'I will tell him that it is not you in the chair.', stood: true,
           then: ["[flatly] He'll think you're mad, and then he'll think I was. [pause] Put in the dog that got up on the roof, off the low ell. I'd written him about that one."],
         },
         { id: 'what_was_he_like', say: 'What is he like?', then: ["[flatly] Sensible. He wanted me to sell up, and come out to him. [pause] I didn't like to sell that house to anybody, by then."] },

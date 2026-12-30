@@ -5,7 +5,8 @@
  * (kind 3: the bank of mist at its foot, a belt of cloud) and a turning lamp's flash and shaft (kind 2: light added). The blend is
  * premultiplied, so the outline covers what is behind it, a veil lies over it in part and the glow and the lamp add to it. The windows are
  * panes in rows on its walls, lit by chance; they follow the night and wink as the near windows do (paneLife.ts), the last seeds going out
- * first; a failing mind sees them flicker.
+ * first; a failing mind sees them flicker. While the thing in the night sky is open (2026-12-29, render/claimSky.ts) the far land before it
+ * covers a pixel or leaves it, by the 4 by 4 pattern: that pixel's mark says whose it is, and nothing can be half marked.
  */
 
 import { BEAM } from '../data/horizonLife';
@@ -47,14 +48,21 @@ uniform float uNerves; // 0..1: how far the mind has gone
 uniform vec3 uDome; // the glow over a town: its strength now, how far it spreads across and up (silhouette units)
 uniform vec4 uLamp; // a turning lamp: the flash, which side the shaft stands to and how far, how bright the shaft is
 uniform vec3 uLampCol;
+uniform float uClaimed; // 1 while the thing in the sky is there
 varying vec2 vPos; varying vec4 vFx;
 ${FAR_UNIFORMS}
 ${PANE_GLSL}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 ${FAR_GLSL}
+vec4 whole(vec4 c) {
+  if (uClaimed < 0.5 || c.a <= 0.0 || c.a >= 1.0) return c;
+  const float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0));
+  return c.a > (m[q.x + q.y * 4] + 0.5) / 16.0 ? vec4(c.rgb / c.a, 1.0) : vec4(0.0);
+}
 void main() {
   if (vFx.x > 2.5) { // a veil: the bank of mist at its foot, a belt of cloud
-    gl_FragColor = farVeil();
+    gl_FragColor = whole(farVeil());
     return;
   }
   if (vFx.x > 1.5) { // the lamp: its pilot light, the flash as the beam comes round, the shaft it leaves in the haze to one side
@@ -77,5 +85,5 @@ void main() {
     gl_FragColor = vec4(uGlow * (uDome.x * across * up * edge), 0.0);
     return;
   }
-  gl_FragColor = farOutline();
+  gl_FragColor = whole(farOutline());
 }`;

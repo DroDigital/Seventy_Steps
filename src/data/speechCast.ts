@@ -79,6 +79,8 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:old_whateley': v(['DfBiXNceLO2fWPUEqBXX', 'Old Wizard Whateley (Dunwich)']), // her father, of eighty: high, dry and cracked, sly, and very much amused
   'npc:jan_martense': v(['U3HeDhhWc0n8I7pLWsTb', 'Jan Martense (Tempest Mountain)']), // a Dutch farmer's son of twenty-eight, home from the war in 1762: light, level and stiff
   'npc:pth_thya': v(['T95pCGfmdcKwaHPKSSkt', 'Pth\'thya-l\'yi (Zadok\'s old slip)']), // a great lady of the sea, eighty thousand years old: a deep, dark contralto, clear and gracious
+  // the tall man (2026-12-29, the author's choice of six trial voices): one voice for all four places where he can be spoken with (docs/THE_TALL_MAN.md, "His voice")
+  'npc:tall_man': v(['AldAd9W5knnDuq7rgmKq', 'The Tall Man (Meadow Hill)']), // a gentleman of about fifty who is at home everywhere: a clear, light, dry baritone, close and sincerely kind; one voice wherever he stands
   // those shut in behind the lit doors (2026-12-28, the author's word: "create custom voices for the new questgiver voices"): twenty-one, each designed
   // for its speaker from the tale's words, and heard through a door
   'npc:herrero': through('J015PduaDnZDWt7kDkL9', 'Señora Herrero'), // a landlady of seventy from Valencia

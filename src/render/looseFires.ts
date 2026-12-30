@@ -3,7 +3,8 @@
  * each made of glowing discs of their own; now whoever has one says so here and it is drawn from the same book as every fire of the world (render/flames.ts).
  * `throwFire`: a body of fire thrown up, seen once, that lives by its own clock. `standFire`: a flame that burns as long as it is said, once for each picture.
  * `kindle`: the light a fire that stands a while gives; the world's lamps take it in with their own (render/worldLights.ts), so it lights the walls, throws
- * shadows and is heard, but it is no lamp to rest by: the simulation (`lightAt`) knows nothing of it. The module holds those that are alive. Render only.
+ * shadows and is heard, but it is no lamp to rest by: the simulation (`lightAt`) knows nothing of it, unless it is said to mend the mind (`mendsSanity`: the
+ * lantern somebody who waits has with them). The module holds those that are alive. Render only.
  */
 
 import type * as THREE from 'three';

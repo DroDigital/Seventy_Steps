@@ -296,15 +296,15 @@ export const MORE_FATES_LINES: Readonly<Record<string, ThreeTongues>> = {
   },
   atal: {
     de: {
-      "In Ulthar there was no war. Atal is three hundred years old, and has a kitten asleep in each sleeve.": "In Ulthar gab es keinen Krieg. Atal ist dreihundert Jahre alt, und in jedem Ärmel schläft ihm ein Kätzchen.",
+      "Atal is three hundred years old, and has a kitten asleep in each sleeve. He says that they get heavier.": "Atal ist dreihundert Jahre alt, und in jedem Ärmel schläft ihm ein Kätzchen. Er sagt, sie werden schwerer.",
       "The cats of Ulthar held a council, and voted for war. Atal was asked for his blessing, and said that he was very old.": "Die Katzen von Ulthar hielten Rat und stimmten für den Krieg. Man bat Atal um seinen Segen, und er sagte, er sei sehr alt.",
     },
     fr: {
-      "In Ulthar there was no war. Atal is three hundred years old, and has a kitten asleep in each sleeve.": "À Ulthar, il n'y a pas eu de guerre. Atal a trois cents ans, et un chaton endormi dans chaque manche.",
+      "Atal is three hundred years old, and has a kitten asleep in each sleeve. He says that they get heavier.": "Atal a trois cents ans, et un chaton endormi dans chaque manche. Il dit qu'ils se font plus lourds.",
       "The cats of Ulthar held a council, and voted for war. Atal was asked for his blessing, and said that he was very old.": "Les chats d'Ulthar ont tenu conseil, et voté la guerre. On a demandé à Atal sa bénédiction, et il a répondu qu'il était très vieux.",
     },
     es: {
-      "In Ulthar there was no war. Atal is three hundred years old, and has a kitten asleep in each sleeve.": "En Ulthar no hubo guerra. Atal tiene trescientos años, y un gatito dormido en cada manga.",
+      "Atal is three hundred years old, and has a kitten asleep in each sleeve. He says that they get heavier.": "Atal tiene trescientos años, y un gatito dormido en cada manga. Dice que cada vez pesan más.",
       "The cats of Ulthar held a council, and voted for war. Atal was asked for his blessing, and said that he was very old.": "Los gatos de Ulthar celebraron consejo, y votaron la guerra. A Atal le pidieron su bendición, y dijo que era muy viejo.",
     },
   },
@@ -571,6 +571,77 @@ export const MORE_FATES_LINES: Readonly<Record<string, ThreeTongues>> = {
       "A letter came to Albany that spring, a hundred and sixty years late. It was for a Mr. Jonathan Gifford, and said that the writer was on his way.": "Aquella primavera llegó una carta a Albany, con ciento sesenta años de retraso. Era para un tal señor Jonathan Gifford, y decía que quien la escribía iba de camino.",
       "When it thunders over the Martense Mansion they come up, as they always have. One of them walks upright, and begs everybody's pardon.": "Cuando truena sobre la mansión Martense suben, como siempre han hecho. Uno de ellos camina erguido, y le pide perdón a todo el mundo.",
       "There is still nothing on Jan Martense's grave. Whatever comes up out of that house is laid to him.": "En la tumba de Jan Martense sigue sin haber nada. A él le achacan todo lo que sale de esa casa.",
+    },
+  },
+  general: {
+    de: {
+      "The zoogs pay the cats of Ulthar in grouse and pheasants. The old general counts them himself, and sends one back.": "Die Zoogs zahlen den Katzen von Ulthar in Moorhühnern und Fasanen. Der alte General zählt selbst nach und schickt einen Vogel zurück.",
+      "The old general of the cats still looks along the roofs of Ulthar. His grandson has asked him twice what they are waiting for.": "Der alte General der Katzen blickt noch immer die Dächer von Ulthar entlang. Sein Enkel hat ihn schon zweimal gefragt, worauf sie warten.",
+      "What is left of the zoogs does not come out of its holes. A very small captain sits bolt upright among the cats of Ulthar, and does not play.": "Was von den Zoogs übrig ist, kommt nicht mehr aus seinen Löchern. Unter den Katzen von Ulthar sitzt ein sehr kleiner Hauptmann, kerzengerade, und spielt nicht.",
+      "The old general knows now that the zoogs did not laugh. He has not told his captain.": "Der alte General weiß jetzt, dass die Zoogs nicht gelacht haben. Seinem Hauptmann hat er es nicht gesagt.",
+    },
+    fr: {
+      "The zoogs pay the cats of Ulthar in grouse and pheasants. The old general counts them himself, and sends one back.": "Les zoogs paient les chats d'Ulthar en grouses et en faisans. Le vieux général les compte lui-même, et en renvoie un.",
+      "The old general of the cats still looks along the roofs of Ulthar. His grandson has asked him twice what they are waiting for.": "Le vieux général des chats regarde toujours le long des toits d'Ulthar. Son petit-fils lui a demandé deux fois ce qu'ils attendaient.",
+      "What is left of the zoogs does not come out of its holes. A very small captain sits bolt upright among the cats of Ulthar, and does not play.": "Ce qui reste des zoogs ne sort plus de ses trous. Un tout petit capitaine se tient bien droit parmi les chats d'Ulthar, et ne joue pas.",
+      "The old general knows now that the zoogs did not laugh. He has not told his captain.": "Le vieux général sait maintenant que les zoogs n'ont pas ri. Il ne l'a pas dit à son capitaine.",
+    },
+    es: {
+      "The zoogs pay the cats of Ulthar in grouse and pheasants. The old general counts them himself, and sends one back.": "Los zoogs pagan a los gatos de Ulthar en urogallos y faisanes. El viejo general los cuenta en persona, y devuelve uno.",
+      "The old general of the cats still looks along the roofs of Ulthar. His grandson has asked him twice what they are waiting for.": "El viejo general de los gatos sigue mirando a lo largo de los tejados de Ulthar. Su nieto le ha preguntado ya dos veces a qué esperan.",
+      "What is left of the zoogs does not come out of its holes. A very small captain sits bolt upright among the cats of Ulthar, and does not play.": "Lo que queda de los zoogs no sale de sus agujeros. Entre los gatos de Ulthar hay un capitán muy pequeño, sentado muy tieso, que no juega.",
+      "The old general knows now that the zoogs did not laugh. He has not told his captain.": "El viejo general sabe ahora que los zoogs no se rieron. No se lo ha dicho a su capitán.",
+    },
+  },
+  nurse: {
+    de: {
+      "The grass has stood up again where the old nurse sat. Kuranes has been seen with a clean neck.": "Wo die alte Kinderfrau saß, hat sich das Gras wieder aufgerichtet. Man hat Kuranes mit sauberem Hals gesehen.",
+      "An old woman sits in the grass by the hollow, and brushes a small hat. She has only shut her eyes a minute.": "Eine alte Frau sitzt an der Mulde im Gras und bürstet einen kleinen Hut. Sie hat nur eine Minute die Augen zugemacht.",
+      "Kuranes keeps a small sailor hat beside the crown. It does not fit him. The ambassadors have been told not to ask.": "Kuranes hat neben der Krone einen kleinen Matrosenhut liegen. Er passt ihm nicht. Die Gesandten hat man gebeten, nicht zu fragen.",
+    },
+    fr: {
+      "The grass has stood up again where the old nurse sat. Kuranes has been seen with a clean neck.": "L'herbe s'est redressée là où la vieille nourrice était assise. On a vu Kuranes avec le cou propre.",
+      "An old woman sits in the grass by the hollow, and brushes a small hat. She has only shut her eyes a minute.": "Une vieille femme est assise dans l'herbe, près du creux, et brosse un petit chapeau. Elle n'a fermé les yeux qu'une minute.",
+      "Kuranes keeps a small sailor hat beside the crown. It does not fit him. The ambassadors have been told not to ask.": "Kuranes garde un petit chapeau de marin à côté de la couronne. Il ne lui va pas. On a prié les ambassadeurs de ne rien demander.",
+    },
+    es: {
+      "The grass has stood up again where the old nurse sat. Kuranes has been seen with a clean neck.": "La hierba ha vuelto a levantarse donde se sentaba la vieja aya. A Kuranes se le ha visto con el cuello limpio.",
+      "An old woman sits in the grass by the hollow, and brushes a small hat. She has only shut her eyes a minute.": "Una anciana está sentada en la hierba, junto a la hondonada, y cepilla un sombrerito. Solo ha cerrado los ojos un minuto.",
+      "Kuranes keeps a small sailor hat beside the crown. It does not fit him. The ambassadors have been told not to ask.": "Kuranes guarda un sombrerito de marinero junto a la corona. No le cabe. A los embajadores se les ha pedido que no pregunten.",
+    },
+  },
+  barzai: {
+    de: {
+      "Barzai the Wise has stopped shouting. On clear nights somebody over the ledge can be heard to say \"Hush\".": "Barzai der Weise schreit nicht mehr. In klaren Nächten hört man über dem Sims jemanden „Pst“ sagen.",
+      "Barzai the Wise hangs over his ledge, neither up nor down, and counts the stars. He has got past six thousand.": "Barzai der Weise hängt über seinem Sims, weder oben noch unten, und zählt die Sterne. Er ist schon über sechstausend.",
+      "There is one star more over Hatheg-Kla than there was. Atal says good night to it.": "Über Hatheg-Kla steht ein Stern mehr als früher. Atal sagt ihm gute Nacht.",
+    },
+    fr: {
+      "Barzai the Wise has stopped shouting. On clear nights somebody over the ledge can be heard to say \"Hush\".": "Barzai le Sage a cessé de crier. Par les nuits claires, on entend quelqu'un dire « Chut » au-dessus de la corniche.",
+      "Barzai the Wise hangs over his ledge, neither up nor down, and counts the stars. He has got past six thousand.": "Barzai le Sage est suspendu au-dessus de sa corniche, ni en haut ni en bas, et compte les étoiles. Il a passé les six mille.",
+      "There is one star more over Hatheg-Kla than there was. Atal says good night to it.": "Il y a une étoile de plus qu'avant au-dessus d'Hatheg-Kla. Atal lui dit bonne nuit.",
+    },
+    es: {
+      "Barzai the Wise has stopped shouting. On clear nights somebody over the ledge can be heard to say \"Hush\".": "Barzai el Sabio ha dejado de gritar. En las noches claras se oye a alguien decir «Chitón» por encima de la cornisa.",
+      "Barzai the Wise hangs over his ledge, neither up nor down, and counts the stars. He has got past six thousand.": "Barzai el Sabio cuelga sobre su cornisa, ni arriba ni abajo, y cuenta las estrellas. Ya va por más de seis mil.",
+      "There is one star more over Hatheg-Kla than there was. Atal says good night to it.": "Sobre Hatheg-Kla hay una estrella más que antes. Atal le da las buenas noches.",
+    },
+  },
+  parker: {
+    de: {
+      "Parker undid the mate's splice, and did it over again. Johansen says six names now.": "Parker hat den Spleiß des Maats aufgemacht und neu gespleißt. Johansen sagt jetzt sechs Namen.",
+      "Johansen still says seven names, and splices his line. At R'lyeh somebody is running up a stair.": "Johansen sagt noch immer sieben Namen und spleißt seine Leine. In R'lyeh läuft jemand eine Treppe hinauf.",
+      "Once in every quarter of an hour there is a pull on the line in Johansen's hands. He gives it a little more.": "Alle Viertelstunde einmal zieht es an der Leine in Johansens Händen. Er gibt ein Stück nach.",
+    },
+    fr: {
+      "Parker undid the mate's splice, and did it over again. Johansen says six names now.": "Parker a défait l'épissure du second, et l'a refaite. Johansen dit six noms, maintenant.",
+      "Johansen still says seven names, and splices his line. At R'lyeh somebody is running up a stair.": "Johansen dit toujours sept noms, et fait des épissures à son filin. À R'lyeh, quelqu'un monte un escalier en courant.",
+      "Once in every quarter of an hour there is a pull on the line in Johansen's hands. He gives it a little more.": "Une fois tous les quarts d'heure, le filin tire dans les mains de Johansen. Il lui en donne un peu plus.",
+    },
+    es: {
+      "Parker undid the mate's splice, and did it over again. Johansen says six names now.": "Parker deshizo el empalme del segundo, y lo hizo otra vez. Johansen dice ahora seis nombres.",
+      "Johansen still says seven names, and splices his line. At R'lyeh somebody is running up a stair.": "Johansen sigue diciendo siete nombres, y empalma su cabo. En R'lyeh alguien sube corriendo una escalera.",
+      "Once in every quarter of an hour there is a pull on the line in Johansen's hands. He gives it a little more.": "Una vez cada cuarto de hora, el cabo da un tirón en las manos de Johansen. Él le da un poco más.",
     },
   },
 };

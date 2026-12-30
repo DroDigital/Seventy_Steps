@@ -22,7 +22,8 @@ export interface Standing extends Cond {
   spot: readonly [out: number, left: number]; // metres out of its front, and metres to its left (world/sceneKit.ts)
   face?: number; // radians in the place's own frame, 0 looking out of its front; else toward the way in
   up?: number; // metres over the ground: on a step, a box, a stair
-  lamp?: readonly [before: number, right: number, up: number, power: number]; // their act has a lantern of its own (render/personActs/), whose flame is so many metres before them, to their right and over the ground: the land lays its light there, and sets no lantern down
+  lamp?: readonly [before: number, right: number, up: number, power: number]; // their act has a lantern of its own (render/personActs/), whose flame is so many metres before them, to their right and over the ground: the land lays its light there, and sets no lantern down (with `light: 'own'` the act lays it there itself, and carries it: render/actorViews.ts)
+  works?: number; // what they work at stands before them, a wall, a bench: so many metres from them one can stand again, on its other side
 }
 
 /** What is drawn of them. */
@@ -84,6 +85,7 @@ export interface PlacePerson extends Speaker {
   light?: 'lantern' | 'moon' | 'own' | 'none'; // what they are seen by, where the place itself has no light on them ('own': their body gives it)
   peace?: number; // metres about them in which none of the land's foes is posted (14)
   quietAfter?: Cond; // from then on their place's own guard comes back no more
+  quiets?: readonly (Cond & { poi: string })[]; // ...and another place's, which what they decide lets be: the zoogs' council, once there is peace
   placeSays?: readonly (Cond & { line: string })[]; // what is said of their place on coming back to it (else its own `again`: data/pois.ts), once it has changed
   greet?: string; // the prompt's words by them until they have been spoken with, where it is not simply speaking: 'Knock back'
   company?: readonly Company[]; // who else is in their picture

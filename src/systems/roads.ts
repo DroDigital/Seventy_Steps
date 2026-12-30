@@ -21,13 +21,14 @@ import { shutIn } from '../data/shutIns';
 import { SPEAKERS } from '../data/speakers';
 import { NINTH, TURNINGS, type Turning } from '../data/turnings';
 import { worldLayout } from '../world/placements';
-import { caresFor, openQuestion, repliesOf } from './answers';
+import { caresFor, openQuestion, openQuestions, repliesOf } from './answers';
 import { isGone } from './careKept';
 import type { Game } from './components';
 import { stands } from './conditions';
+import { copyDue } from './fairCopy';
 import { COURT_SIGN, courtOpen, ended } from './endings';
 import { foundIn } from './offers';
-import { canTurn, claimed, freeHand, heraldOpen, isDone as deedDone, isTurned, namesRead, outsideness, remeasure, signed, stoodBy, toldNow, type Step } from './outsideness';
+import { byHisCopy, canTurn, claimed, freeHand, heraldOpen, isDone as deedDone, isTurned, namesRead, outsideness, remeasure, signed, stoodBy, toldNow, type Step } from './outsideness';
 import { isDone, stageOf, UNSTARTED } from './quests';
 import { landsFallen, wanting } from './steps';
 
@@ -215,9 +216,9 @@ export const noWayYet = (g: Game): boolean => !__DEMO__ && !!g.overworld?.met.ha
  * How something wanting is had. With somebody: `tell` them that it is over; go on with what was promised them (`promised`); hear what is on
  * their mind (`ask`); answer what they have asked (`answer`); put something right with them (`right`); ask what they know of a key (`key`).
  * And: read a `page`; the `words`, which are a favour of their own; the last piece of the key (`ninth`); a step undone (`undo`); go up to
- * the tall man (`hill`); something to fall in a land where nothing has (`land`); the `names`.
+ * the tall man (`hill`), or go by his fair copy of the page (`copy`); something to fall in a land where nothing has (`land`); the `names`.
  */
-export type How = 'tell' | 'promised' | 'ask' | 'answer' | 'right' | 'key' | 'page' | 'words' | 'ninth' | 'undo' | 'hill' | 'land' | 'names';
+export type How = 'tell' | 'promised' | 'ask' | 'answer' | 'right' | 'key' | 'page' | 'words' | 'ninth' | 'undo' | 'hill' | 'copy' | 'land' | 'names';
 export interface Ahead {
   need: NeedKind;
   how: How;
@@ -296,17 +297,18 @@ function toTurning(g: Game, x: Turning): Ahead | null {
   if (!row || !stands(g, { ...row, helped: undefined, again: undefined, just: undefined }, who)) return null; // (what goes by the meeting comes with the next, and being of use to them is an errand)
   if (withheld(g, who, row) || (row.helped && !isVoice(g, who))) {
     const first = toVoice(g, who);
-    return first && { ...first, need: 'turnings', cost: first.cost + ERRANDS_OF.talk };
+    const asked = first?.how === 'right' ? openQuestions(g, who).filter((q) => !caresFor(q)).length : 0; // (what they have asked still stands when the wrong is put right)
+    return first && { ...first, need: 'turnings', cost: first.cost + (1 + asked) * ERRANDS_OF.talk };
   }
-  const open = openQuestion(g, who);
-  if (open && !caresFor(open)) return { need: 'turnings', how: g.overworld!.met.has(who) ? 'answer' : 'key', cost: 2 * ERRANDS_OF.talk, who }; // (one matter at a time: what they have asked comes first)
+  const open = openQuestions(g, who);
+  if (open[0] && !caresFor(open[0])) return { need: 'turnings', how: g.overworld!.met.has(who) ? 'answer' : 'key', cost: (1 + open.filter((q) => !caresFor(q)).length) * ERRANDS_OF.talk, who }; // (one matter at a time: what they have asked comes first)
   return { need: 'turnings', how: 'key', cost: ERRANDS_OF.talk, who };
 }
 
 function toNinth(g: Game): Ahead {
   const [who, need] = [NINTH.from, 'ninth' as const];
   const [wrong] = wrongsTo(g, who);
-  if (wrong) return { need, how: 'right', cost: 2 * ERRANDS_OF.talk, who, deed: wrong };
+  if (wrong) return { need, how: 'right', cost: (2 + openQuestions(g, who).filter((q) => !caresFor(q)).length) * ERRANDS_OF.talk, who, deed: wrong }; // (and what he has asked comes before it)
   if (g.overworld!.met.has(who) && openQuestion(g, who)) return { need, how: 'answer', cost: 2 * ERRANDS_OF.talk, who };
   return { need, how: 'ninth', cost: ERRANDS_OF.talk, who };
 }
@@ -338,7 +340,7 @@ function lookAhead(g: Game, id: EndingId): Ahead[] {
       case 'ninth': return [toNinth(g)];
       case 'hand': return [{ need: 'hand', how: 'undo', cost: ERRANDS_OF.undo * n.step, step: n.step }];
       case 'sky': return [{ need: 'sky', how: 'hill', cost: ERRANDS_OF.sky }];
-      case 'step': return [n.lands ? { need: 'step', how: 'land', cost: ERRANDS_OF.land } : { need: 'step', how: 'hill', cost: n.lines ? ERRANDS_OF.line : ERRANDS_OF.step }];
+      case 'step': return [copyDue(g) ? { need: 'step', how: 'copy', cost: ERRANDS_OF.talk } : n.lands ? { need: 'step', how: 'land', cost: ERRANDS_OF.land } : { need: 'step', how: 'hill', cost: n.lines ? ERRANDS_OF.line : ERRANDS_OF.step }];
       case 'names': return [{ need: 'names', how: 'names', cost: ERRANDS_OF.talk }];
     }
   });
@@ -361,9 +363,10 @@ export function ahead(g: Game, id: EndingId): readonly Ahead[] {
 
 /** All that lies on the tall man's way from here: every step still to come, its lines and its lands. */
 function hisWay(g: Game): number {
-  let weight = outsideness(g);
+  const copy = copyDue(g); // (what is still to be had would not do any more, unless one goes by his copy of the page)
+  let weight = copy ? byHisCopy(g) : outsideness(g);
   let fallen = landsFallen(g).length;
-  let cost = claimed(g) ? 0 : ERRANDS_OF.sky;
+  let cost = (claimed(g) ? 0 : ERRANDS_OF.sky) + (copy ? ERRANDS_OF.talk : 0);
   const lines = (to: number): number => Math.max(0, Math.ceil((to - weight) / WEIGHT.silence)) * ERRANDS_OF.line;
   for (const n of [1, 2, 3] as const) {
     if (signed(g, n)) continue;

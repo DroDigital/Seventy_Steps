@@ -10,7 +10,7 @@ import { part, shade, type Figure } from '../figures';
 import { box, tint } from '../meshKit';
 import { BASE, mixRgb, type Rgb } from '../palette';
 
-export const CHAIR = { high: 0.47, half: 0.215 } as const; // to the top of its seat; and half as broad
+export const CHAIR = { high: 0.43, half: 0.215, ahead: 0.185 } as const; // to the top of its seat; half as broad; and from the middle of the seat to its front edge
 
 const joined = (all: readonly THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(all.map((g) => (g.index ? g.toNonIndexed() : g)));
 
@@ -36,6 +36,16 @@ export function chairForm(seed: number): THREE.BufferGeometry {
   all.push(bar([-x, 0.13, 0.135], [x, 0.13, 0.135], 0.018, 0.018, wood(30)), bar([-x + 0.02, 0.13, -0.12], [x - 0.02, 0.13, -0.12], 0.018, 0.018, wood(31)));
   return joined(all);
 }
+
+/** One of them for a grown man, who sits on it as he does in his own chair: at his feet, its seat as high as that one's. */
+export function foldingChair(f: Figure): THREE.Group {
+  const g = new THREE.Group();
+  part(f, g, chairForm(7), 'wood').scale.setScalar(TALLER);
+  g.visible = false;
+  f.root.add(g);
+  return g;
+}
+const TALLER = 1.09;
 
 export const BAG = { wide: 0.26, high: 0.15, deep: 0.075, handle: 0.062, jaw: 0.065 } as const;
 

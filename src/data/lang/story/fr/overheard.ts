@@ -101,6 +101,8 @@ export const FR_OVERHEARD: StoryTable = {
   ammi: {
     "There's no wind, and the trees are moving.": "Y a pas d'vent, et les arbres bougent.",
     "Forty years, and I still don't draw from that well.": "Quarante ans, et j'tire toujours pas d'eau à c'puits-là.",
+    "No, you've measured that wall. Set down and eat.": "Non, c'mur-là, vous l'avez d'jà m'suré. Asseyez-vous et mangez.",
+    "I called to him. I did call to him.": "J'l'ai app'lé. Pour ça oui, j'l'ai app'lé.",
   },
   robber: {
     "That was a hinge. It was only a hinge.": "C'était un gond. Ce n'était qu'un gond.",

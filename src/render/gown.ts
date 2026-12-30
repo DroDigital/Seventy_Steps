@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { BODY_JOINTS, type Ring } from '../data/bodyJoints';
 import type { Figure } from './figures';
+import { layOnLap, offTheSeat, type Lap, type Seat } from './lapCloth';
 import { createRing, dropRing, evenOut, hangColumn, LIMB, stepRing, type RingCloth, type RingFrame } from './ringCloth';
 
 const V = (): THREE.Vector3 => new THREE.Vector3();
@@ -31,6 +32,7 @@ interface Gown {
   now: Float32Array; // in the world
   live: boolean;
   wall: THREE.Plane | null; // what they sit or stand against, in the figure's frame
+  seat: Seat | null; // what they sit on, in the figure's frame, a chair or a bench: the cloth lies on it as a lap does (lapCloth.ts)
 }
 const gowns = new WeakMap<Figure, Gown>();
 
@@ -66,7 +68,7 @@ export function ownJoints(f: Figure, body: string): Record<string, THREE.Object3
     });
   }
   const gown: Gown = {
-    ring: own.cloth, rest, bones, restFrames: [], measures: new Float32Array(2 * bones.length), now: rest.slice(), live: false, wall: null,
+    ring: own.cloth, rest, bones, restFrames: [], measures: new Float32Array(2 * bones.length), now: rest.slice(), live: false, wall: null, seat: null,
     cloth: createRing(rest, columns, rows.length, own.cloth),
     frame: { cut: rest.slice(), limbs: new Float32Array(4 * LIMB), floor: () => 0, wind: [0, 0], time: 0 },
   };
@@ -132,7 +134,8 @@ function lay(f: Figure, g: Gown): void {
     for (let k = 0; k + 1 < long; k++, i++) {
       clothFrame(g, g.now, c, k, m, facing, 0.4 * size.x);
       // pressed together it is smaller, as crumpled wool is, and does not stick out through its own folds
-      for (let n = 0; n < 2; n++) {
+      // (not along its length where it is sat on: at the corners there one length is shorter than the next, and what lies between two bones of unlike measure goes astray, centimetres off the seat)
+      for (let n = 0; n < (g.seat ? 1 : 2); n++) {
         const share = THREE.MathUtils.clamp(extent[n] / (size.x * g.measures[2 * i + n]), 0.35, 1.12);
         for (let e = 0; e < 3; e++) m.elements[4 * n + e] *= share;
       }
@@ -171,6 +174,7 @@ function measure(f: Figure, g: Gown): void {
   euler.setFromQuaternion(turned, 'YXZ');
   upright.setFromEuler(euler.set(0, euler.y, 0, 'YXZ'));
   if (way.length !== 3 * (rows - 1)) way = new Float32Array(3 * (rows - 1));
+  const legs = { ...LEGS, ...g.ring.legs };
   let l = 0;
   const limb = (from: THREE.Object3D, a: number, end: THREE.Object3D, b: number): void => {
     at.setFromMatrixPosition(from.matrixWorld).toArray(limbs, l);
@@ -180,8 +184,8 @@ function measure(f: Figure, g: Gown): void {
     l += LIMB;
   };
   for (const [leg, knee, foot] of [[f.legR, f.kneeR, f.footR], [f.legL, f.kneeL, f.footL]]) {
-    limb(leg, LEGS.hip, knee, LEGS.knee);
-    limb(knee, LEGS.knee, foot, LEGS.ankle);
+    limb(leg, legs.hip, knee, legs.knee);
+    limb(knee, legs.knee, foot, legs.ankle);
   }
   s.set(1, 0, 0).applyQuaternion(upright);
   const sideOf = s.x * wall.normal.z - s.z * wall.normal.x > 0 ? 1 : -1; // (which way along the wall their left is)
@@ -203,6 +207,10 @@ function measure(f: Figure, g: Gown): void {
     }
     hangColumn(cut, first, way, r.x, r.z, limbs, floor);
   }
+  if (g.seat) {
+    lapped(f, g);
+    return;
+  }
   at.setFromMatrixPosition(f.body.matrixWorld);
   evenOut(cut, g.ring.columns, rows, g.cloth.open, at.x, at.z);
 }
@@ -211,6 +219,25 @@ function measure(f: Figure, g: Gown): void {
 export function against(f: Figure, at?: THREE.Vector3, out?: THREE.Vector3): void {
   const g = gowns.get(f);
   if (g) g.wall = at && out ? new THREE.Plane().setFromNormalAndCoplanarPoint(out.clone().normalize(), at) : null;
+}
+
+const seat: Seat = { x: 0, y: 0, z: 0, yaw: 0, half: 0, ahead: 0 }; // of whoever is seen to now, in the world
+const joints = new Float32Array(18);
+
+/** The cloth of one who sits on something, where it lies. */
+function lapped(f: Figure, g: Gown): void {
+  const { cut } = g.frame;
+  const size = f.root.scale.y;
+  [f.legR, f.kneeR, f.footR, f.legL, f.kneeL, f.footL].forEach((joint, i) => joint.getWorldPosition(at).toArray(joints, 3 * i));
+  const lap: Lap = { columns: g.ring.columns, rows: g.ring.rows.length, down: g.cloth.down, hips: joints, size };
+  s.set(0, 0, 1).applyQuaternion(upright);
+  layOnLap(cut, lap, seat, s.x, s.z);
+}
+
+/** What somebody sits on that has an edge and a drop before it, in the figure's own frame, metres of it: their long coat lies on it and hangs from their knees. None: nothing any more. An act says so each frame. */
+export function seated(f: Figure, on?: Seat): void {
+  const g = gowns.get(f);
+  if (g) g.seat = on ?? null;
 }
 
 /** Brings every point of the cloth out of what is at its wearer's back. */
@@ -235,6 +262,11 @@ export function stirGown(f: Figure, time: number, dt: number, ground?: (x: numbe
   frame.wind = wind;
   frame.time = time;
   if (g.wall) wall.copy(g.wall).applyMatrix4(root.matrixWorld);
+  if (g.seat) {
+    const { x, y, z, yaw, half, ahead } = g.seat;
+    at.set(x, y, z).applyMatrix4(root.matrixWorld);
+    Object.assign(seat, { x: at.x, y: at.y, z: at.z, yaw: yaw + root.rotation.y, half: half * root.scale.x, ahead: ahead * root.scale.z });
+  }
   measure(f, g);
   if (g.wall) clear(frame.cut);
   const was = origin.get(g);
@@ -243,6 +275,7 @@ export function stirGown(f: Figure, time: number, dt: number, ground?: (x: numbe
   if (jumped) dropRing(cloth, frame);
   else if (dt > 0) stepRing(cloth, frame, dt);
   if (g.wall) clear(cloth.p);
+  if (g.seat) offTheSeat(cloth.p, frame.cut, seat);
   g.now.set(cloth.p);
   g.live = true;
 }

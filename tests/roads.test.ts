@@ -38,6 +38,7 @@ import {
 import { waysOut, type Line } from '../src/systems/roadWords';
 import { parseSave, snapshot } from '../src/systems/save';
 import { aloudNow, sayAloud } from '../src/systems/sayAloud';
+import { liveOn, newLife } from './goodLives';
 import { goTo, record } from './worldHelpers';
 
 /** Half a second of the journal's own clock. */
@@ -308,7 +309,7 @@ describe('everybody can be won back', () => {
 });
 
 /** Whose row about the key is not written yet: this list may only grow shorter. */
-const ROW_WANTING: readonly string[] = ['de_marigny', 'edmund', 'sngac', 'zebulon'];
+const ROW_WANTING: readonly string[] = ['edmund', 'sngac'];
 
 describe('the turnings of the key', () => {
   it('each is told in a row that keeps it, but for those not written yet', () => {
@@ -499,6 +500,17 @@ describe('what is said of it as it goes on', () => {
   });
 });
 
+/** Whatever they have asked is answered first, with nothing that hurts anybody, and nothing that leads elsewhere: one matter at a time. */
+function plainly(g: Game, who: string, road: EndingId): void {
+  for (let i = 0; i < 6; i++) {
+    const q = openQuestion(g, who);
+    const said = q?.replies.find((r) => stands(g, r, who) && !r.deed && !r.cares && !r.asking && (!r.leads || r.leads === road));
+    const row = said && openAsks(g, who).rows.find((r) => r.id === said.id);
+    if (!row) return;
+    answer(g, who, row);
+  }
+}
+
 /** Does what a road's lead names, as playing it would: helps, answers, asks, puts right, reads. (Asked which way they mean to go, they say the one they are on: any other answer would turn the lead to that.) */
 function doIt(g: Game, w: Want, road: EndingId): void {
   const ow = g.overworld!;
@@ -514,10 +526,14 @@ function doIt(g: Game, w: Want, road: EndingId): void {
     expect(ninthKnown(g), 'Carter gives the last turn').toBe(true);
   }
   else if (w.how === 'key') tell(g, turningKey(w.who!));
-  else if (w.how === 'undo') undoStep(g);
+  else if (w.how === 'undo') undoStep(g) ?? expect(openHand(g), 'the last one is opened at the throne').toBe(true);
   else if (w.how === 'right') { // (whoever is told it stands by him again, where their words say so)
-    const stood = asksOf(w.who!)?.inquiries.some((q) => q.turn === w.deed && q.stood && stands(g, q, w.who!));
-    turn(g, w.deed!);
+    const back = asksOf(w.who!)?.inquiries.find((q) => q.turn === w.deed && stands(g, q, w.who!));
+    const stood = back?.stood;
+    if (back) plainly(g, w.who!, road);
+    const row = back && openAsks(g, w.who!).rows.find((r) => r.id === back.id);
+    if (row) answer(g, w.who!, row); // (as it is said: Carter gives the last turn with it)
+    if (!isTurned(g, w.deed!)) turn(g, w.deed!);
     if (stood) standBy(g, w.who!);
   }
   else if (w.how === 'answer' || (w.how === 'ask' && !w.quest)) {
@@ -590,6 +606,19 @@ describe('each road can be walked, doing only what is named', () => {
       }
     }
   }, 120000);
+
+  it('from wherever a life made up at random stands, good and bad things in it and steps signed, let go and undone: to wake and to go through', () => { // (the third way: tests/good.test.ts)
+    for (let seed = 1; seed <= 24; seed++) {
+      for (const id of ['seal', 'silver_key'] as const) {
+        const g = createWorldGame();
+        main(g);
+        tell(g, CLAIM);
+        liveOn(newLife(g, seed), 20 + (seed % 4) * 30);
+        if (id === 'silver_key') tell(g, ...ROW_WANTING.filter((x) => x !== NINTH.from && !CARE_IDS.some((c) => c === x)).slice(0, 5).map(turningKey)); // (as above)
+        walkRoad(g, id);
+      }
+    }
+  }, 300000);
 
   it('whom the lead has named it stays with, while they are wanted, however one walks about', () => {
     const g = createWorldGame();

@@ -19,12 +19,23 @@ import { NOYES } from './noyes';
 import { JAN_MARTENSE } from './jan_martense';
 import { PTH_THYA } from './pth_thya';
 import { SURVEYOR } from './surveyor';
+import { OLD_ONE } from './old_one';
+import { GENERAL } from './general';
+import { DANFORTH } from './danforth';
+import { KHEPHNES } from './khephnes';
+import { TLA_YUB } from './tla_yub';
+import { NURSE } from './nurse';
+import { BARZAI } from './barzai';
+import { PARKER } from './parker';
+import { B67 } from './b67';
+import { DE_MARIGNY } from './de_marigny';
+import { ZEBULON } from './zebulon';
 import type { Company, PlacePerson } from './types';
 
 export type { Company, PlacePerson, Standing } from './types';
 
 /** All of them, by the lands' order. (The demo's build keeps those of its two lands: tools/demo/rules/outside.ts.) */
-export const PLACE_PEOPLE: readonly PlacePerson[] = [CLAPHAM_LEE, ALICE, SURVEYOR, ED, IWANICKI, WARD, ELIZA, BARNABAS, PTH_THYA, LAVINIA, OLD_WHATELEY, NOYES, JAN_MARTENSE];
+export const PLACE_PEOPLE: readonly PlacePerson[] = [CLAPHAM_LEE, ALICE, SURVEYOR, ED, IWANICKI, WARD, ELIZA, BARNABAS, PTH_THYA, LAVINIA, OLD_WHATELEY, NOYES, JAN_MARTENSE, OLD_ONE, DANFORTH, KHEPHNES, TLA_YUB, GENERAL, NURSE, BARZAI, PARKER, B67, DE_MARIGNY, ZEBULON];
 
 /** One of them by their id. */
 export const placePerson = (id: string): PlacePerson | undefined => PLACE_PEOPLE.find((p) => p.id === id);

@@ -13,6 +13,7 @@ import { FALL } from '../data/tuning';
 import type { MoveDef } from '../data/moves';
 import type { Figure } from './figures';
 import { settle, stride, type Ground } from './gait';
+import type { HandOut } from './careActs/hand';
 import type { Footing } from './playerFooting';
 import { posePlayer, poseFlash } from './playerPose';
 import { playerBlink, playerGaze } from './playerActing';
@@ -51,6 +52,7 @@ export interface PoseInput {
   footing?: Footing; // ...and where his boots stand in the world (playerFooting.ts)
   turning?: { at: number; sure: number }; // the silver key turned before the Guide (turningHand.ts): the clip's frame, and how far his arm is the clip's
   offered?: { out: number; closed: number }; // ...and how far his free hand is held out for what is given him (finalePose.ts), and closed on it: 0 to 1
+  held?: HandOut; // ...and how far he is in holding a hand out to somebody in his care (careActs/hand.ts)
   drop?: { t: number; spin: number; sea?: { since: number; held: number } }; // over an edge: seconds into the fall, and which way it tumbles, 1 head first (round 54); in the sea (round 55): seconds since it met the water (-1 before), and seconds the tentacle has had it
 }
 

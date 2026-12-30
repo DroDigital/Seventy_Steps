@@ -64,7 +64,7 @@ No word later than 1762. He never says *ghost*, and never a hard word of his peo
 | **Jan Martense. Gone to Albany.** | he reads it twice. There is a man there he owes a letter. He comes back once, to set the tile straight | he is gone. Munroe never wrote so good a line |
 | **Jan Martense. Struck by lightning.** | what the brothers gave out; his mother would have wished it so. It thunders, and he has gone three steps with the others before he knows it | he is one of them again, and it is a fine thing. They have laid a place for him. The prints round the stone are of bare feet, and of one pair of shoes |
 
-All three pay the same: he has one take the silver buttons off his coat. No deed: there is no wicked answer here, only one that is kind to the wrong people.
+All three pay the same: he has one take the silver buttons off his coat. No deed: there is no wicked answer here, only one that is kind to the wrong people. That one takes nothing off the Tall Man's page; his brothers' names take 3, and the letter to Albany 2 ([OUTSIDENESS.md](../OUTSIDENESS.md) 3).
 The place's own guard comes back only after the third.
 
 ## 6. What we filled in

@@ -1,7 +1,7 @@
 // Dev only (tools/menu_shots.page.js): the saves behind the photographs of the journal's page Ways Out (src/ui/waysOut.ts). Each is what play could have come to.
 import { SHUT_INS } from '/src/data/shutIns.ts';
 import { QUESTS } from '/src/data/quests.ts';
-import { CLAIM, deedKey, HE_SPOKE, replyKey, stepTaken, turningKey } from '/src/data/outsideKeys.ts';
+import { CLAIM, declinedKey, deedKey, HE_SPOKE, HIS_COPY, keptKey, replyKey, stepTaken, turnedKey, turningKey } from '/src/data/outsideKeys.ts';
 import { remeasure } from '/src/systems/outsideness.ts';
 
 const DONE = (id) => QUESTS[id].stages.length;
@@ -33,12 +33,22 @@ const SAVES = {
   court: { quests: { ...MAIN, ...BEYOND }, slain: ['keziah_mason', 'umr_at_tawil', 'yog_sothoth', 'azathoth'], met: ['peaslee', 'gilman', 'kuranes', 'carter'], told: [ASKED, HE_SPOKE, 'key.tried', 'guide.yielded'] },
   // a hand that is his: the first step stands
   hand: { quests: { ...MAIN, kadath: 1, zadok: DONE('zadok') }, slain: ['keziah_mason', 'father_dagon', 'wilbur_whateley'], met: ['peaslee', 'gilman', 'kuranes', 'zadok', 'carter'], told: [ASKED, ...told('kuranes'), CLAIM, HE_SPOKE, deedKey('at_rest'), deedKey('kept_leaf'), stepTaken(1)] },
+  // the page he does not remember writing (src/ui/bookPage.ts): its first three lines
+  book_first: { quests: { ...MAIN }, slain: ['keziah_mason'], met: ['peaslee', 'gilman', 'elwood'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf'].map(deedKey)] },
+  // signed once, and since then two good things and one put right: pale lines, one struck through, and three lines hold his name
+  book_pale: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'chalk_operator', 'left_gilman'].map(deedKey), stepTaken(1), keptKey('zadok'), ...['quiet_now', 'candle_kept'].map(deedKey), turnedKey('at_rest'), keptKey('casey'), declinedKey('innsmouth')] },
+  // the second name, and the page does not hold it any more
+  book_loose: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman'].map(deedKey), stepTaken(1), deedKey('quiet_now'), stepTaken(2), ...['zadok', 'casey', 'surveyor'].map(keptKey)] },
+  // the second name, which still holds
+  book_name: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor'].map(deedKey), stepTaken(1), stepTaken(2), keptKey('zadok')] },
+  // all three steps, by his copy
+  book_copy: { quests: { ...MAIN, kadath: 1 }, slain: ['keziah_mason', 'father_dagon'], met: ['peaslee', 'gilman', 'elwood', 'zadok'], told: [CLAIM, HE_SPOKE, ...['a_rat', 'at_rest', 'kept_leaf', 'left_gilman', 'cold_doctor', 'quiet_now', 'candle_kept', 'amulet_kept', 'instrument'].map(deedKey), ...[1, 2, 3].map(stepTaken), turnedKey('at_rest'), HIS_COPY] },
 };
 
 /** Puts the journey in hand at one of them. */
 export function waysSave(g, which) {
   const [s, o] = [SAVES[which], g.overworld];
-  const kept = [...o.told].filter((k) => !/^(reply|asked|deed|turned|step|struck|turning|road|picked|led|claim|he\.)/.test(k));
+  const kept = [...o.told].filter((k) => !/^(reply|asked|deed|turned|step|struck|turning|road|picked|led|claim|he\.|kept|declined|slipped|undid|copy|book)/.test(k));
   o.quests.clear();
   for (const [id, n] of Object.entries(s.quests)) o.quests.set(id, n);
   o.slain.clear();

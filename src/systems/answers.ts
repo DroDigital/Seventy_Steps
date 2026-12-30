@@ -26,7 +26,8 @@ import { ofTheGone, stands } from './conditions';
 import { endGame } from './endings';
 import { ended } from './endings';
 import { askBack, justAskedBack, sameMeeting, wordWith } from './meetings';
-import { canTurn, deed, outsideStage, remeasure, signed, standBy, takeStep, turn } from './outsideness';
+import { canTurn, deed, keepGood, outsideStage, remeasure, signed, standBy, takeStep, turn } from './outsideness';
+import { goBy } from './fairCopy';
 import { canShow, openGate, showTurnings, standAside } from './guide';
 import { give } from './questGifts';
 import { answered, asked, isDone, laid, settled } from './quests';
@@ -56,6 +57,7 @@ export interface Answer {
   lines: readonly string[];
   page?: HandedPage;
   over?: true; // and the talk is over with it: there is something to go and do now
+  eased?: true; // it was well said, and has taken something off the page (data/good.ts)
 }
 
 const MOST = 3; // inquiries at a time
@@ -107,10 +109,10 @@ export const caresFor = (q: Question | null): CareId | undefined => q?.replies.f
 /** The step of the path a question asks for, if it asks one. */
 const stepAsked = (q: Question): Reply['step'] => q.replies.find((r) => r.step)?.step;
 
-/** What they have asked and is not answered yet: the first that stands, and to which there is something to say. */
-export function openQuestion(g: Game, who: string): Question | null {
+/** What they have asked and is not answered yet, one after the other: each that stands, and to which there is something to say. */
+export function openQuestions(g: Game, who: string): readonly Question[] {
   const told = g.overworld?.told;
-  if (!told) return null;
+  if (!told) return [];
   const done = (q: Question): boolean => {
     const care = caresFor(q);
     if (!care) return settledBy(q);
@@ -119,8 +121,11 @@ export function openQuestion(g: Game, who: string): Question | null {
   };
   const settledBy = (q: Question): boolean => !q.anew && q.replies.some((r) => told.has(replyKey(who, q.id, r.id)) && (!r.step || signed(g, r.step))); // (a step undone since then can be asked for again)
   const due = (q: Question): boolean => !stepAsked(q) || stepAsked(q) === stepDue(g);
-  return asksOf(who)?.questions.find((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, who, q).some((r) => !r.asking)) ?? null; // (to ask something back is no answer)
+  return asksOf(who)?.questions.filter((q) => stands(g, q, who) && due(q) && !done(q) && repliesOf(g, who, q).some((r) => !r.asking)) ?? []; // (to ask something back is no answer)
 }
+
+/** The first of them: one matter at a time. */
+export const openQuestion = (g: Game, who: string): Question | null => openQuestions(g, who)[0] ?? null;
 
 /** What somebody says while somebody else is in the investigator's care, where they would else have asked him to take them into it (data/careFolk/types.ts `waits`). */
 export function careWaits(g: Game, who: string): readonly string[] {
@@ -226,19 +231,20 @@ export function answer(g: Game, who: string, row: Row): Answer {
   if (row.kind === 'lay') {
     const x = givings(g, who).find((y) => `${y.thing}.${y.at.id}` === row.id);
     if (!x) return { lines: [] };
-    told.add(laidKey(x.thing, x.at.id));
+    const eased = keepGood(g, laidKey(x.thing, x.at.id), true) > 0;
     if (x.at.deed) deed(g, x.at.deed);
     laid(g, x.thing);
     wordWith(g, who);
     g.events.emit('Laid', { thing: x.thing, spot: x.at.id, at: { ...g.ecs.c.transform.get(g.player.id)!.pos } });
-    return { lines: x.at.then };
+    return { lines: x.at.then, ...(eased && { eased }) };
   }
   const asks = asksOf(who);
   if (!asks) return { lines: [] };
   if (row.kind === 'ask') {
     const q = asks.inquiries.find((x) => x.id === row.id && canAsk(g, who, x));
     if (!q) return { lines: [] };
-    told.add(askedKey(who, q.id));
+    const eased = keepGood(g, askedKey(who, q.id), true) > 0;
+    if (q.book) goBy(g, q.book);
     if (q.keeps) told.add(q.keeps);
     if (q.page) told.add(handedKey(who, q.page.title));
     if (q.marks) told.add(markedKey(q.marks));
@@ -249,7 +255,7 @@ export function answer(g: Game, who: string, row: Row): Answer {
     if (q.starts) asked(g, q.starts, who);
     g.events.emit('Answered', { who, id: q.id, kind: 'ask' });
     const then = linesOf(g, who, 'ask', q);
-    return { lines: q.tells ? [...then, ...carterSays(g)] : then, ...(q.page && { page: q.page }) };
+    return { lines: q.tells ? [...then, ...carterSays(g)] : then, ...(q.page && { page: q.page }), ...(eased && { eased }) };
   }
   const question = row.kind === 'reply' ? openQuestion(g, who) : null;
   const r = question && repliesOf(g, who, question).find((x) => x.id === row.id);
@@ -264,14 +270,15 @@ export function answer(g: Game, who: string, row: Row): Answer {
     return { lines: [] };
   }
   if (r.costs) pay(g, r.costs);
-  if (!question.anew) told.add(replyKey(who, question.id, r.id));
-  if (r.keeps) told.add(r.keeps);
+  let eased = !question.anew && keepGood(g, replyKey(who, question.id, r.id), true) > 0; // (and if it was the good one of them, the page is the lighter for it at once)
+  if (r.keeps) eased = keepGood(g, r.keeps, true) > 0 || eased; // (his courtesy turned down is a good thing: data/good.ts)
   if (r.page) told.add(handedKey(who, r.page.title));
   if (r.cares) beginCare(g, r.cares);
   if (r.yields) giveUp(g, r.yields);
   else if (r.deed) deed(g, r.deed); // (somebody given up is a deed of its own: careLedger.ts)
   if (r.turn) turn(g, r.turn);
   if (r.step) takeStep(g, r.step);
+  if (r.book) goBy(g, r.book);
   if (r.stood || r.token) standBy(g, who);
   if (r.token) told.add(tokenKey(who));
   if (r.gives) give(g, r.gives, speakerDef(who)?.name ?? '');
@@ -289,5 +296,5 @@ export function answer(g: Game, who: string, row: Row): Answer {
     return { lines: [...then, ...heard.lines], ...(heard.opens && { over: true }) };
   }
   if (r.aside) return { lines: standAside(g) ? then : [], over: true };
-  return { lines: r.leads ? [...then, ...carterSays(g, r.leads)] : then, ...(r.page && { page: r.page }) };
+  return { lines: r.leads ? [...then, ...carterSays(g, r.leads)] : then, ...(r.page && { page: r.page }), ...(eased && { eased }) };
 }

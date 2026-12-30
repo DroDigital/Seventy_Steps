@@ -67,7 +67,7 @@ She says *my boys*, *my other one*. Never an evil word of either, of Mamie, or o
 | **He called out, at the end, for his father** (only if the Dunwich Horror is down) | *He could TALK?* She is proud, and then it is the same as above | as above |
 | **Yes, both of them.** | she knew it. She had better stay where they can find her | she is happy, and she listens. She will be listening whenever one comes by. The birds go on. Mamie heard her sing |
 
-Neither is a deed of the Tall Man's path, neither is marked, and both are paid the same.
+Neither is a deed of the Tall Man's path, nobody remarks on either, and both are paid the same. The true ones, that they did not ask for her, or that the one on the hill called his father, take 3 off his page ([OUTSIDENESS.md](../OUTSIDENESS.md) 3); the lie takes off nothing, for it is what keeps her there.
 
 **Her father** (`old_whateley`), if somebody tells him where she is, is found sitting a little way off from her, and has brought her good shoes.
 

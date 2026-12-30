@@ -40,6 +40,7 @@ export interface Cond {
   helped?: true; // (of what somebody says or can be asked) only to one who has been of use to them: a favour of theirs is done, or they were stood by, and nothing that was done to them still stands (docs/OUTSIDENESS.md 9.2)
   free?: boolean; // no step on the tall man's path stands (true), or one does (false)
   carries?: string; // a thing somebody left has been taken up (data/errands.ts): what one has to have in hand to speak of it
+  copy?: 'due' | 'his'; // the tall man's fair copy of the page is wanted for his road (`due`), or is what counts (`his`) (systems/fairCopy.ts)
   whole?: boolean; // one of the three ways out of the dream has all it wants (true), or none has yet (false) (docs/OUTSIDENESS.md 9.5)
 }
 
@@ -66,6 +67,8 @@ export interface Inquiry extends Cond {
   stood?: true; // (of one that turns) they were stood by, all the same
   gives?: QuestGift; // (of one that turns) and this is had for it: what was withheld when the thing they waited for was kept
   reopens?: string; // (the tall man's alone) one of the three steps that was refused, by the question that asked for it: he never asks twice, so the investigator says of his own accord that he has thought about it, and its answers stand on the list at once
+  good?: number; // it was a good thing to do, and takes so much off (data/outside.ts `GOOD`): where telling somebody of his own accord ends their waiting, and nothing done stands to be turned by it
+  book?: 'his' | 'mine'; // (the tall man's alone) from now on his fair copy counts, or the page as it is
   tells?: 'ways'; // after `then`: what is still wanting for the way out one is on (Carter's sentences: data/roads.ts)
 }
 
@@ -78,6 +81,7 @@ export interface Reply extends Cond {
   asking?: true; // it asks something back, by a tap: `then` is said, nothing is decided or kept by it, and the question still stands open. The row is on the list once a meeting; and with `inTurn`, not at all any more when the last line has been said, so that nobody hears one of them twice
   page?: HandedPage;
   deed?: string; // it is a deed of the Tall Man's path (data/deeds.ts)
+  good?: number; // it is the good one of them, and takes so much off what the page weighs, once (data/outside.ts `GOOD`). None on one that turns something: what is put right weighs nothing any more, and that is what it is worth
   turn?: string; // it turns one done before
   closes?: string; // the open stage of this quest, a word with them, is closed by it as by the word it waited for, and pays its gift: the thing they asked for is handed over
   passes?: string; // that stage is over without its gift: they were told that there is nothing to wait for, and the quest goes on
@@ -88,6 +92,7 @@ export interface Reply extends Cond {
   costs?: { echoes?: number; laudanum?: number; doses?: number; mind?: number }; // or given
   starts?: string; // it begins this quest
   step?: 1 | 2 | 3; // one of the three steps of the path: the tall man's alone
+  book?: 'his' | 'mine'; // (likewise) from now on his fair copy of the page counts, or the page as it is (systems/fairCopy.ts)
   cares?: CareId; // from now on whoever asked is in the investigator's care (data/careFolk/; docs/IN_YOUR_CARE.md): the only thing with which that ever begins
   yields?: CareId; // somebody in his care is given up, to whoever asked for them so politely (likewise; with its `deed`)
   held?: number; // it is held for so many seconds, whoever one is by then (else data/outside.ts `LEAN`)

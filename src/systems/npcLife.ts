@@ -121,6 +121,9 @@ export const postOf = (g: Game, e: Entity): Spot | null => {
   return w && w.kind !== null && actFor(g.ecs.c.npc.get(e) ?? '', g)?.post ? w.spot : null;
 };
 
+/** Somebody whose place is another one now (sitsAway.ts): found at it from the next step on, as if the world were made around them. */
+export const reseat = (g: Game, e: Entity): void => void walkers.get(g)?.delete(e);
+
 /** What `e` is doing now of the people's acts, if they are at it (the view sits them down, or lifts the book). */
 export const actOf = (g: Game, e: Entity): ActKind | null => {
   if (g.care?.e === e) return null; // (whoever draws them asks systems/care.ts what they are at)
@@ -215,7 +218,7 @@ export function npcLife(g: Game, dt: number): void {
     if (!w) {
       const place = npcPlace(def);
       if (!place) continue;
-      const doing = placeFor(id, place);
+      const doing = placeFor(id, place, g);
       const spot = doing?.spot ?? place;
       if (doing) { // they are found at it (not walked to it: the world is made around them)
         tr.pos = { x: spot.x, y: g.world.ground(spot.x, spot.z), z: spot.z };
@@ -224,8 +227,8 @@ export function npcLife(g: Game, dt: number): void {
       }
       table.set(e, (w = { home: place, spot, kind: doing?.kind ?? null, doing: false, breather: false, left: between(g, SPELL), goal: null, wait: doing ? 0 : between(g, [1, 6]), look: spot.yaw, pace: 0 }));
     }
-    if (wary(w, tr, nearestFoe(foes, tr.pos), dt)) continue; // (nobody at a sign is `calm`)
     const act = actFor(id, g);
+    if (wary(w, tr, act?.calm ? null : nearestFoe(foes, tr.pos), dt)) continue; // (nobody at a sign is `calm`, but one who is away from theirs: data/sitsAway.ts)
     const posted = !!act?.post; // one with a place of their own keeps to it all night, and never strolls off
     const busy = (hour !== 'waning' || posted) && w.kind !== null; // the last hour is dozing on their feet, whatever they do
     const at = busy && !w.breather && distXZ(tr.pos, w.spot) <= ARRIVE + 0.1;

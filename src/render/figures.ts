@@ -68,6 +68,7 @@ export interface Figure {
   lantern?: THREE.Object3D; // the investigator's lantern, hung from the belt: a joint of its own that swings (clips baked from Blender: playerClips.ts); the flame and its cage are its children
   flame?: THREE.Object3D; // the investigator's lantern flame: its halo hangs here (worldLights.ts)
   flameMesh?: THREE.Mesh; // ...and the flame drawn there, which goes dark when the mind is Unmoored (lanternLife.ts)
+  away?: THREE.Group; // and the one they have where they sit for a while (data/sitsAway.ts)
   fixture?: THREE.Group; // a person's own chair and table: set where they are put and kept there as they stand and turn (npcProps.ts, actorViews.ts)
   pipe?: THREE.Object3D; // the bowl of a smoker's pipe, and where his mouth is (render/pipeSmoke.ts)
   mouth?: THREE.Object3D;

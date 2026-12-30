@@ -379,14 +379,13 @@ export function gulfEdge(k: SceneKit): void {
   k.fx(-5.4, 0, -1.6, 6);
 }
 
-/** Barzai's shelf over the cloud, one step below the last: his robe on the staff in the wind, his book held open by a stone, and prints that stop at the lip. */
+/** Barzai's shelf over the cloud, one step below the last: his robe on the staff in the wind, his book held open by a stone, and prints that stop at the lip. (Where they stop he hangs himself: data/placePeople/barzai.ts.) */
 export function barzaisLedge(k: SceneKit): void {
   k.radius = 12;
   k.paved = 8.6;
   k.ground = paving('crag', PALE, { gain: 1.08, reach: 5 });
   k.mound([[0.8, 4.6], [0.4, -4.8], [-7, -5.2], [-8, 0], [-7, 5.2]], 1.5, 2);
   k.put('sc_robe', -3.4, 0.4, { y: 1.46, s: 1.3 });
-  k.put('hk_barzai', -6.2, -2.4, { y: 1.46, s: 0.62, face: 30, tint: PALE });
   k.put('nt_stone_flat', -2, -2.2, { y: 1.42, s: 1.1, tint: PALE, keep: 0.5 });
   k.put('bookpile', -2, -2.2, { y: 2.42, walk: true });
   k.put('swp_lantern', -1.2, 2.6, { y: 1.46, lit: 'lamp', flame: 0.95 });

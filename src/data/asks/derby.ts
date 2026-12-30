@@ -5,6 +5,7 @@
  * in another winter is placePeople/ed.ts, and he knows nothing of it unless its letter is put into his hand. Data only.
  */
 
+import { GOOD } from '../outside';
 import { deedKey, heardKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -37,7 +38,7 @@ export const DERBY: Asks = {
       replies: [
         { id: 'himself', say: 'I will say that he is himself again.', deed: SAID, then: ['[coolly] How sensible. Thank you.', '[very faintly] Dan?'] },
         {
-          id: 'three_and_two', say: 'Three and two. Then I will say it to Edward.', stood: true,
+          id: 'three_and_two', good: GOOD.betrayal, say: 'Three and two. Then I will say it to Edward.', stood: true,
           then: [seen('Nothing is said. Then somebody knocks, on the inside. Three. It is a long time before the two.'), "[out of breath] It's me. Tell Dan that it's me."],
         },
         { id: 'may_i', say: 'May I speak to him?', asking: true, then: ['[pleasantly] You are speaking to him. [pause] He has a cold.'] },

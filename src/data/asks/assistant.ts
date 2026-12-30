@@ -5,6 +5,7 @@
  */
 
 import { chalkDeed } from '../deeds';
+import { GOOD } from '../outside';
 import { CONFIDED, deedKey, laidKey, replyKey, turnedKey } from '../outsideKeys';
 import { seen } from '../speech';
 import { ask, at } from '../topics';
@@ -33,7 +34,7 @@ export const ASSISTANT: Asks = {
       asks: ["[professionally] Lean on the door a moment. I have the stethoscope to it. [pause] That's a hundred and thirty, and you weren't running. What was it?"],
       replies: [
         { id: 'nothing', say: 'It was the stairs.', deed: 'nothing_seen', then: ["[flatly] The stairs. [pause] Very well. I'll write down the stairs."] },
-        { id: 'told', say: 'There was something in the sky. You will not believe me.', keeps: CONFIDED, stood: true, then: ["[quietly] You've no idea what I believe.", TUBE, "[quickly] It's brandy. The tube is clean. I never used that one."] },
+        { id: 'told', good: GOOD.silence, say: 'There was something in the sky. You will not believe me.', keeps: CONFIDED, stood: true, then: ["[quietly] You've no idea what I believe.", TUBE, "[quickly] It's brandy. The tube is clean. I never used that one."] },
       ],
     },
   ],

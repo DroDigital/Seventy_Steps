@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { TRADER_LAMP } from '../src/data/traders';
 import { lampPostRadius } from '../src/render/propShapes';
 import { NPCS, TRADERS } from '../src/data/npcs';
+import { CARE_LOOKS } from '../src/data/careFolk/others';
 import { PLACE_COMPANY, PLACE_PEOPLE } from '../src/data/placePeople';
 import { skinPoint } from '../src/render/figureSkinMath';
 import { bonesNow } from '../src/render/figureBones';
@@ -23,7 +24,7 @@ import { figureAssets } from '../tools/demo/assets';
 import { personPoses, playerPoses, STILL } from './figureSkinPoses';
 
 const ids = ['investigator', ...NPCS.filter((n) => !n.creature).map((n) => n.id)];
-const waits = [...PLACE_PEOPLE, ...PLACE_COMPANY].flatMap((p) => [p.id, ...(p.body.kind === 'person' ? (p.body.later ?? []).map(([, figure]) => figure) : [])]);
+const waits = [...PLACE_PEOPLE, ...PLACE_COMPANY].flatMap((p) => [p.id, ...(p.body.kind === 'person' ? (p.body.later ?? []).map(([, figure]) => figure) : [])]).concat(Object.keys(CARE_LOOKS)); // (and since 2026-12-29 whoever comes to somebody in the investigator's care: the civil man)
 const make = (id: string) => buildFigure(id === 'investigator' ? 'player' : 'npc:' + id);
 const original = new Map<string, Figure>();
 const fitted = new Map<string, Figure>();
@@ -47,6 +48,7 @@ describe('the shipped people', () => {
     // since 2026-12-29 those who wait at the places have bodies of their own beside these fifteen (tools/people/body.py): placeBodies.test.ts holds them
     expect(figureAssets(process.cwd(), false).filter((id) => !waits.includes(id))).toEqual([...ids].sort());
     expect(figureAssets(process.cwd(), true).filter((id) => !waits.includes(id))).toEqual(['gilman', 'investigator', 'morgan', 'peaslee']);
+    expect(figureAssets(process.cwd(), true).filter((id) => id in CARE_LOOKS), 'nor has the demo a wharf').toEqual([]);
   });
 
   it.each(ids)('%s keeps its height, original joints and one page at all three distances', (id) => {
