@@ -20,7 +20,7 @@ tools/player/bake.py [parts hands clips]       what he carries, how his hands cl
 tools/player/motion/sheet.py <clip id[,id]> <out.png> [--n 10] [--yaw 90,0,180] [--every]     a clip as a stick figure, in seconds: what you run again and again while keying
 ```
 
-Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> turn|clip <move>|gait` photographs him in the running game.
+Then `npm run check`. `PLAYWRIGHT_MODULE=… node tools/player_shots.mjs <out> turn|clip <move>|gait|kneel` photographs him in the running game.
 
 ## The frame
 
@@ -151,6 +151,7 @@ ground as the game will, brings the hips down to where the legs reach, and solve
 - **An arm with nothing to do hangs** (the author, 2026-12-30): from the shoulder, the elbow bent 20 to 35 degrees, the hand before or outside the lantern. Not folded at his side: to clear the lantern the arm goes out from the shoulder,
   never up at the elbow. As he goes it swings out round the lantern; tucked in at his ribs it was twice called awkward.
 - **No wrist is held.** In every gait the hand trails the forearm like a weight on a damped spring (`motion/wrist.py` `trailing`, driven by the swing of the arm it hangs from): 15 to 35 degrees of play, later than the arm by a few frames.
+- **No hand is sent further than the arm is long.** The arm locks straight, and the elbow snaps when the place comes near again (`Take.within` holds the wrist just inside its reach).
 - **He leans on the cane through the heel of his hand**, the wrist bent about 15 degrees and not broken back (`grip.py` `LEAN`, `PALM`).
 
 ## In the game
