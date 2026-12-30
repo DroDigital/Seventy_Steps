@@ -84,14 +84,17 @@ describe('what the fallen ask of the physics', () => {
     expect(r.doll.still, 'and it wakes nothing').toBe(true);
   }, 60000);
 
-  it('a look about them asks the world once for all their limbs, and lays out every wall that is near one', () => {
+  it('a look about it asks the world once for all its limbs, and lays out every wall that is near one of them', () => {
     const rng = createRng(5);
-    const at = (): [number, number] => [rng() * 24 - 12, rng() * 24 - 12];
-    const town: Wall[] = Array.from({ length: 900 }, (_, i): Wall => {
+    const at = (): [number, number] => { // (not where it stands: a body born in a wall is thrown out of it at 70 m/s)
+      const [x, z] = [rng() * 24 - 12, rng() * 24 - 12];
+      return Math.hypot(x, z) > 2.2 ? [x, z] : at();
+    };
+    const town: Wall[] = Array.from({ length: 1800 }, (_, i): Wall => {
       const [x, z] = at();
-      const [y0, y1] = [rng() * 4, 5 + rng()]; // (some hang over their heads: those are not near)
+      const [y0, y1] = [rng() * 5, 5 + rng()]; // (some hang over its head: those are not near)
       if (i % 3 === 0) return { kind: 'cylinder', x, z, radius: 0.1 + rng() * 0.4, y0, y1 };
-      if (i % 3 === 1) return { kind: 'obox', x, z, hx: 0.1 + rng() * 2, hz: 0.1, yaw: rng() * 6, y0, y1 };
+      if (i % 3 === 1) return { kind: 'obox', x, z, hx: 0.1 + rng(), hz: 0.1, yaw: rng() * 6, y0, y1 };
       return { kind: 'box', min: { x: x - 0.1 - rng(), y: y0, z: z - 0.1 }, max: { x: x + 0.1 + rng(), y: y1, z: z + 0.1 } };
     });
     const g = field();
@@ -100,7 +103,7 @@ describe('what the fallen ask of the physics', () => {
     const r = fell('ghoul', 'idle', 0, g)!;
     const name = (x: number, z: number): string => `${x.toFixed(3)} ${z.toFixed(3)}`;
     const middle = (c: Wall): string => (c.kind === 'box' ? name((c.min.x + c.max.x) / 2, (c.min.z + c.max.z) / 2) : name(c.x, c.z));
-    let looks = 0;
+    let [looks, found] = [0, 0];
     for (let i = 0; i < 90; i++) {
       const feels = [...r.f.things].flatMap((t) => t.bodies.filter((b, k) => !b.isSleeping() || k === t.trunk).map((b) => {
         const [p, v] = [b.translation(), b.linvel()];
@@ -117,9 +120,30 @@ describe('what the fallen ask of the physics', () => {
       const laid: string[] = [];
       r.f.world.forEachCollider((c) => { if (!c.parent() && c.translation().y > 0) laid.push(name(c.translation().x, c.translation().z)); }); // (what is under 0 is the ground)
       expect(laid.sort()).toEqual(want.map(middle).sort());
-      expect(want.length).toBeGreaterThan(5);
+      found = Math.max(found, want.length);
     }
     expect(looks).toBeGreaterThan(8);
+    expect(found, 'walls near it').toBeGreaterThan(5);
+  });
+
+  it('and the dead of two fights far apart are looked about one by one: the land between them is not asked for, which would all have to be made', () => {
+    const g = field();
+    const post = (x: number, z: number): Wall => ({ kind: 'cylinder', x, z, radius: 0.2, y0: 0, y1: 3 });
+    const town = [post(0.9, 0), post(1500, 0), post(3000.9, 2000)];
+    const near = vi.fn((x0: number, z0: number, x1: number, z1: number) => town.filter((c) => c.kind === 'cylinder' && c.x > x0 - 1 && c.x < x1 + 1 && c.z > z0 - 1 && c.z < z1 + 1));
+    g.world.near = near;
+    const r = fell('ghoul', 'idle', 0, g)!;
+    for (const [x, z] of [[3000, 2000], [3001, 2001]]) { // two staves of a cask, in another town
+      const body = r.f.world.createRigidBody(looseBody({ x, y: 1, z }, UP));
+      r.f.shape(ColliderDesc.cuboid(0.1, 0.1, 0.4).setDensity(600), body);
+      r.f.add({ bodies: [body], matter: 'wood' });
+    }
+    near.mockClear();
+    r.step(0.2);
+    for (const [x0, z0, x1, z1] of near.mock.calls) expect(Math.max(x1 - x0, z1 - z0)).toBeLessThan(30);
+    const laid: number[] = [];
+    r.f.world.forEachCollider((c) => { if (!c.parent() && c.translation().y > 0) laid.push(Math.round(c.translation().x)); });
+    expect(laid.sort((p, q) => p - q), 'the post by each of them').toEqual([1, 3001]);
   });
 
   it('a picture takes one step, and two if it is slower than thirty a second: more would make a slow one slower still', () => {

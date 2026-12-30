@@ -21,6 +21,7 @@ export const FALLEN = {
   cells: 16, // ...and so many cells each way across it
   reach: 1.2, // metres about a thing in which walls and ground are laid out
   look: 0.12, // seconds between looks for walls and ground
+  place: 24, // metres across at the most to a place that is looked about as one
   bears: 0.12, // the share of another's weight from which a thing that moves, or is taken away, lets that other move that lies on it
   touch: 0.05, // metres apart at which one thing still leans on another
   shove: 260, // newtons a man leans on what lies in his way with; a wider body's more, by its breadth squared
@@ -36,6 +37,26 @@ export const FALLEN = {
   many: 4, // so many things move at one time before each tires the sooner, by as much as they are more
   under: 0.25, // metres under the ground at which a thing is lifted out of it
 };
+
+/** What may come against a wall, and how far about it one is laid. */
+interface Feel { x: number; y: number; z: number; r: number }
+/** Those that lie near one another, and the ground they lie on. */
+interface Place { x0: number; z0: number; x1: number; z1: number; feels: Feel[] }
+
+/**
+ * Puts `f` with those it lies near, or in a place of its own. Not all into one: between the dead of two fights lie kilometres, it may be, and to ask the world for
+ * what stands there is to have it made (world/worldCollision.ts `near`).
+ */
+function gather(places: Place[], f: Feel): void {
+  for (const p of places) {
+    const [x0, z0, x1, z1] = [Math.min(p.x0, f.x - f.r), Math.min(p.z0, f.z - f.r), Math.max(p.x1, f.x + f.r), Math.max(p.z1, f.z + f.r)];
+    if (x1 - x0 > FALLEN.place || z1 - z0 > FALLEN.place) continue;
+    [p.x0, p.z0, p.x1, p.z1] = [x0, z0, x1, z1];
+    p.feels.push(f);
+    return;
+  }
+  places.push({ x0: f.x - f.r, z0: f.z - f.r, x1: f.x + f.r, z1: f.z + f.r, feels: [f] });
+}
 
 /** What falls as one: a body's bones, a cask's staves. */
 export interface Thing {
@@ -263,8 +284,7 @@ export function createFallen(g: Game): Fallen {
   /** Lays out the ground and the walls about whatever moves, and takes up what nothing is near. */
   function layOut(): void {
     const [wantTiles, wantWalls] = [new Set<string>(), new Set<Collider>()];
-    const feels: { x: number; y: number; z: number; r: number }[] = []; // what may come against a wall, and how far about it one is laid
-    let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity]; // all the ground they lie on
+    const places: Place[] = [];
     for (const t of things) for (const b of t.bodies) {
       if (!b.isValid()) continue;
       const p = b.translation();
@@ -273,11 +293,10 @@ export function createFallen(g: Game): Fallen {
       for (let i = Math.floor((p.x - r) / FALLEN.tile); i <= Math.floor((p.x + r) / FALLEN.tile); i++)
         for (let j = Math.floor((p.z - r) / FALLEN.tile); j <= Math.floor((p.z + r) / FALLEN.tile); j++) wantTiles.add(`${i},${j}`);
       if (b.isSleeping() && t.trunk !== undefined && b !== t.bodies[t.trunk]) continue;
-      feels.push({ x: p.x, y: p.y, z: p.z, r });
-      [x0, z0, x1, z1] = [Math.min(x0, p.x - r), Math.min(z0, p.z - r), Math.max(x1, p.x + r), Math.max(z1, p.z + r)];
+      gather(places, { x: p.x, y: p.y, z: p.z, r });
     }
-    // The world is asked once for all of them, and only what stands on that ground is held against each: every limb asked of every wall of a town was the dearest look of all (2026-12-30).
-    if (feels.length) for (const list of [g.world.colliders, g.world.near?.(x0, z0, x1, z1) ?? []]) for (const c of list) {
+    // The world is asked once for each place, and only what stands there is held against each limb: every limb asked of every wall of a town was the dearest look of all (2026-12-30).
+    for (const { x0, z0, x1, z1, feels } of places) for (const list of [g.world.colliders, g.world.near?.(x0, z0, x1, z1) ?? []]) for (const c of list) {
       if (c.fall || g.world.off.has(c) || wantWalls.has(c)) continue;
       if (c.kind === 'box') {
         const { min, max } = c;
