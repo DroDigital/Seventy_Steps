@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>title</title>
+<!-- The page tools/title_shots.mjs drives (dev only): the real title (src/ui/titleFlow.ts) and the water it stands in, with every clock of the page let go by hand. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; image-rendering: pixelated; }
+  #deep { position: fixed; inset: 0; background: radial-gradient(ellipse 60% 74% at 50% 43%, #081128, #020309); }
+</style>
+<body>
+<div id="deep"></div>
+<script>
+  // The page's clocks, before anything asks them the time: its timers, its frames and its animations go on only as `clock.pass` lets them.
+  window.clock = (() => {
+    const real = { raf: requestAnimationFrame.bind(window), wait: setTimeout.bind(window) };
+    let [now, id] = [1000, 0];
+    const [timers, frames, moving] = [new Map(), new Map(), new Map()];
+    performance.now = () => now;
+    window.setTimeout = (fn, ms = 0, ...a) => (timers.set(++id, { at: now + Math.max(0, ms || 0), fn: () => fn(...a) }), id);
+    window.setInterval = (fn, ms = 0, ...a) => { const n = ++id; const again = () => void timers.set(n, { at: now + Math.max(1, ms), fn: () => { again(); fn(...a); } }); again(); return n; };
+    window.clearTimeout = window.clearInterval = (n) => void timers.delete(n);
+    window.requestAnimationFrame = (fn) => (frames.set(++id, fn), id);
+    window.cancelAnimationFrame = (n) => void frames.delete(n);
+    /** An animation of the page (a transition, one of the kit's own) goes on by as much as the clock does. */
+    const animate = (ms) => {
+      for (const a of document.getAnimations()) {
+        const end = a.effect.getComputedTiming().endTime;
+        const at = (moving.get(a) ?? -ms) + ms;
+        moving.set(a, at);
+        if (at >= end) a.finish();
+        else (a.pause(), (a.currentTime = at));
+      }
+    };
+    /** Lets one frame of `ms` go by. */
+    const frame = async (ms) => {
+      now += ms;
+      for (const [n, t] of [...timers].sort((a, b) => a[1].at - b[1].at)) if (t.at <= now && timers.delete(n)) t.fn();
+      const due = [...frames.values()];
+      frames.clear();
+      for (const f of due) f(now);
+      animate(ms);
+      await new Promise((done) => real.raf(() => real.wait(done, 0))); // (what the browser does of itself between two frames: sizes seen, promises kept, a worker heard)
+    };
+    return { frame, now: () => now, wait: (ms) => new Promise((done) => real.wait(done, ms)) };
+  })();
+</script>
+<script type="module">
+  import { startLab } from './title_shots.page.js';
+  startLab().then((lab) => { window.lab = lab; }, (e) => { console.error(e); window.labError = String(e?.stack ?? e); });
+</script>
+</body>
+</html>

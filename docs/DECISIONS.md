@@ -8477,6 +8477,86 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
 - **What was done.** `hookTimeout` is the same thirty seconds as `testTimeout`, in `vitest.config.ts`, for the everyday tests, the audits and the demo's alike. Nothing is skipped, and a setup that hangs still fails.
 
+## 2026-12-30: through a gate, the land beyond is seen all the way (asked: "wait, the portals should still have the cool lookthrough effect and your bright starburst covers the cool effect", "when walking up to it i mean")
+
+- **The star is out.** A burst as one stepped in was in the game before; the new transition had carried it on into the dark, longer and larger. Nothing is laid over the land seen in a gate now: what blazes is its rim. `tests/portalWebGL.test.ts` had asked for the blaze in the middle of the window, and forbids it now.
+- **Who goes in is seen in it** (`render/stepThrough.ts`): the pane had cut them off, body and all.
+- **A shut gate holds them at its veil.** It said that it would not open, and let them walk through it and out at its back. The two tests of it had looked only for a walk that began; they look now at where one ends up, and fail without the hold (three metres past the veil).
+- **A mount steps through.** `moveMounted` leaves the body to the gate's walk, and so its gait had stood still for the whole of it. `gatePassSystem` counts the steps by the ground gone over; the hooves' sound and dust go by that pace too (`pacing`), while the pace it came at is kept for the far side, as asked on 2026-10-28.
+- **The demo had held the names of the whole game.** Found by the leak check, on the way. What paints and sculpts ahead of the menu (`render/madeWorker.ts`, new with the title's work) is a worker, and Vite builds a worker as a bundle of its own, past the page's plugins: over eighty names of realms, horrors and places stood in it unpruned. `workerStrip` runs the demo's rules there too. Two more came from the transition: the name of a gate in `ui/journeys.ts` (a rule of its own now), and a shader's comment that spoke of "the threshold", which is a place's name. None of it was ever released.
+- **They walk on in the window** (asked, the same day: "look at the walk into a gate, the arrival and the horse's steps, then build the walk inside the window"). Filmed first, on foot and with the wagon: they stopped just past the pane, and were gone from the window from the moment this side was
+  until they stood on the other. Now they are seen all the way (docs/VEIL.md, "They walk on in the window").
+  - *How.* Three ways were weighed: the body itself in the water's worker (every model, coat and light a second time, on another thread), the world drawn on under the dark (it is being torn down and built then), and pictures of the living body taken on its way in. The last won: it is the very
+    body, coat, weapon and mount that walked in, in the game's own pixels, and costs one small drawing of them a frame for the 1.7 seconds of the walk. Its price: they cannot do anything in there that they did not do on the way in, but for standing still, which is pictured by itself.
+  - *Given up for it.* The player has the investigator back 0.74 s after a gate begins to open, where it was 0.45 s. The world stands still until then. Handing over sooner meant either a leap or a body that slides.
+  - *The arrival.* White streaks flew over the far land as it set in place: the author's own complaint of the walk up, in another place. Behind a gate nothing flies now (`OPENS_BEYOND`). The other ways keep theirs, for there is nothing under them.
+- **After any journey the new land kept the old one's mist, far outlines and hour for seconds**, eased over as at a border that is walked across. So no land came as its gate had shown it. They are taken at once after a leap (`volumetricFog.ts`, `skyline.ts`, `skyHours.ts`, `atm/sky.ts`); a border walked over is eased as before.
+- **The investigator sank as they slowed from a run to a walk**, by up to 47 cm, and sprang up again, wherever in the game that was done: easing off a stick, not only at a gate. A boot just lifted behind them came down again in the walk's longer step, was held there as one that stands, and drew the hips
+  after it. In since 2026-12-23. A boot that is done with is not held until it is before them again, and one that stands is let go before it draws the hips down (`playerFooting.ts`). Measured over 48 ways of slowing: 47 cm before, less than a millimetre after.
+- **Looked at in the running game**, film by film in seven rounds: on foot, from before the gate and from behind it, with the wagon, in the motor car, through a wait of three seconds, with reduced motion, and the two handovers at sixty frames a second. The horse steps, and its wagon comes through whole.
+- **What fell short, or could not be judged here.** The pictures of the far lands were taken in one light, and by night a land in its window is brighter than it is once one stands in it (`tools/gates/finish_views.py`); so it was before. Close before the end the window's picture is drawn out to the sides, for it was
+  taken from one spot. The frame rate was not measured on a player's machine. The journeys have no sound of their own yet.
+
+## 2026-12-30: death, dream, fall and a new game, filmed and mended (asked: "Film the death, dream, fall and new game transitions (tools/journey_film.mjs may help), then fix what looks wrong.")
+
+- **Filmed first**, each frame by frame in the running game, before and after from the same places. A death on land and the descent into dream were right, and are left as they were.
+- **A fall was black.** The shade over the eyes of one who falls was whole long before the foot: some four seconds of plain black with UNMADE in it. Then the death's transition began, and lit the pit that nobody saw any more once again from behind, as violet noise.
+  - *Three ways were weighed*: a shorter black (still black, and still the noise), the death's own ash (nothing sinks past one who is falling faster than it), and a way of its own that begins in the air. The last won. The fall is the one journey in which the world really does go by, upward: so it goes, and the lantern falls on alone.
+  - *UNMADE has the water to itself* for 3.1 s before the sign begins (`LULL`). The seventy came up through the word at first; at 2.9 s they still touched it. At 3.1 s the word is at about a quarter of its strength when the first of them pass.
+  - *It is shorter than it was*: from the edge to the world whole again 7.3 s for 7.9 in a pit, 9.1 s for 9.8 off a pier.
+- **Off a pier the splash was one white disc**: eighteen wisps of spray, each nearly white, over water that the lantern lit from a hand's breadth away. The wisps are thin and cool now, and the lamp dims from a metre and a half over the water down to a glow in it (`WATER.lamp`, `WATER.soaked`). That is so for every splash and every lantern that goes under, not only at the end of a fall.
+- **A new game cut from black to blue** in one frame, where the opening's mist ended. The mist falls away over the water now. Found on the way: skipping the opening within its first second and a half would have hidden that water again for good; it cannot any more.
+- **Looked at in three rounds**: pit, pier and new game; the pit's last second at thirty frames a second; and the pit with reduced motion.
+- **What fell short.** The body tumbling into a pit is dark against a dark floor until the violet edge catches it. No sound was judged here: that is the next entry.
+
+## 2026-12-30: the journeys' own sound (asked: "Give the journeys their own sound, using the ElevenLabs tools.")
+
+- **What was wrong.** Every journey had the same rise of made-up noise at its beginning and its end. And the land one left was heard on, wind, crickets and foes, while nothing of it was to be seen; the new one's beds crept in over seconds after one stood there.
+- **What was chosen** (docs/VEIL.md, "What is heard"): the world's sound goes under with the world, and over the water each way has a sound for each thing that is seen of it. Weighed against one long piece of sound to a journey, which would have been simpler: no journey is as long as the last, for the far side takes as long to make as it takes, and a gate's walk can be cut short. So there are short sounds that answer what the veil does, and a loop for the time between.
+- **Low, dark, short, never the same twice running**: the author has had sounds taken out for being like static, for buzzing and for repeating, and these are heard a hundred times. Prompts asked for no whistle, no hiss, no metal; each is closed at 5 kHz or far below; two to four takes of each.
+- **Made with ElevenLabs** (text to sound effects v3, on the author's account): ten sounds, four takes of each, and the fall's a second time, for some 276 credits. Twenty-six takes and the water's loop were kept. The fall's first takes began with a thump and hissed; asked for again as a wind that rises, and cut at its height.
+- **Listened to by measure, in the running game** (`tools/journey_hear.mjs`, new: the whole mix of each journey written down, with the name and the moment of everything that played), in six rounds. What that found and no test had:
+  - *The stone knocked.* Its stroke stood 20 dB over its ring, at -6 dBFS, the loudest thing on the way. It is cut off, and the ring brought up: -12.
+  - *Two rushes in a fall*, the recording's and the older one made of noise (`STINGERS.plunge`), which was dying away just as the other swelled. The older one keeps its caught breath and its weight.
+  - *The boots in a gate's window were as good as silent*: up by 4 dB.
+  - *The way down out of the title had no sound at all*, for there is no game yet to make one. It has now, under the theme.
+- **Given over to the journey's bus on the way**: UNMADE and its whispers, and the sounds of the menus, which would have gone silent with the world.
+- **The old noises are kept** for the case that a recording has not loaded.
+- **What fell short.** Nobody has heard any of it: it was judged by level, by spectrum and by the moment it falls on. Whether the breath on the dream's stair is a breath, and whether what turns over below is one time too many, is for the author's ear. `tools/audio_levels.py` could not be run here; the same measure was made by `tools/journey_sounds.mjs levels .`, which agrees with it to 0.1 dB on the recordings that were there.
+- **Noticed, and left alone.** The first line of the opening reaches full scale in the mix (-0 dBFS for half a second), and the title's theme stands some 6 to 8 dB over the lands. Neither was touched here.
+
+## 2026-12-28, written up on 2026-12-30: the title in black water, and the game made ready before its menu (asked: "Refine the title and main menu interface, and transition the background to a deep, abyssal blue-black.")
+
+The whole of the author's words, and how all of it looks and works, are in docs/TITLE.md. What was decided, and why:
+
+- **Three moving concepts first**, as asked; the author chose: "I want the "The thing in the deep"". The other two are not in the repository.
+- **The purple loop is a thing now, and not a pattern.** It hangs in black water, drawn only in its own small lights; one loop is 84 seconds without a seam, and some twenty seconds in it has turned to face the menu, and is an eye. The water is blue-black from the first moment there is a window, before any script has run, so
+  nothing flashes.
+- **The name stands lower** ("its current placement appears disproportionate during the full loop"): at 0.62 of the room over the menu, nearer the menu than the window's edge. The menu did not move. In a window that its menu fills there is no room for it, and there it stands as it stood.
+- **The bar under a chosen line is out** ("seamless integration, replacing the current pronounced styling"), with its cut edge, its hairlines and its lozenge. A pool of light without an edge breathes there, over one thread that swims from line to line. Every menu has it, the crash screen too: one light for the whole game was
+  worth more than one for the title.
+- **The phase before the menu** ("a pre-menu phase dedicated to shader compilation and asset preparation"): shaders are compiled and drawn with once, files read, surfaces painted on other threads, the land where one will wake raised. All there is to be seen of it is seventy lights that sink and catch on an Elder Sign that cannot be seen;
+  no bar, no figure, no word, and no sound until the menu. It ends after 45 seconds at the latest, and the rest goes on behind the menu.
+  - *Its price, taken knowingly*: the menu opens later. Measured on four slow cores with a graphics card that does nothing, a journey kept: menu after 17.3 s for 2.1, but Continue to the world 6.6 to 6.9 s for 24 to 25, and the whole way from the desktop to the world 25.7 s for 28. The longest the page stood still went from 3.7 s to 0.9,
+    behind water that goes on moving.
+  - *Not done*: a key to skip it (what it skipped would be waited for at once, in worse places), and making the likeliest save ready whole (thrown away whenever another is chosen).
+- **The water is drawn by a worker**, on a canvas of its own: nothing that keeps the page busy can make it stutter. Where a worker cannot draw the page does, and without WebGL 2 the blue-black ground stands alone.
+- **What fell short, or could not be judged.** The first start on a real graphics card, with nothing in its cache; the frame rate over the water there; the theme's entry by ear.
+
+## 2026-12-28 and 2026-12-29, written up on 2026-12-30: the world comes apart, and what is seen while another is made (asked: "significantly rework/overhaul and dramatically improve the current animated purple pixel haunt transition." and "Also improve and adapt the loading screen to the new high quality standards.")
+
+All of it is in docs/VEIL.md. What was decided, and why:
+
+- **What was wrong**, filmed frame by frame: a flat purple fringe ran over the screen in pixels nearly three times the game's, the same over a street and a snow field; then two thirds of the way was black with a small sign and a bar in it. It lay over the world and had nothing to do with it.
+- **The world itself comes apart.** Every place is a skin over the black water of the title. The sky opens first; then each of the picture's own pixels lets go, from the horizon in to the investigator, and last the lantern in their hand. It is made of what stands there and goes by how far off things are, so no two are alike. The other place
+  comes together about the same flame, what stands nearest first, so that whoever plays sees what they need at once.
+- **Each way goes its own way** (`data/passage.ts`): drawn up into the sky, in through the gate, down as ash, up past one who sinks. One transition for all of them was the fault to be mended.
+- **The loading screen is that water**, drawn while the page is busy, with seventy lights that show the sign, the very gate one walked into, or a stair of seventy steps. How far the making has come is told by how many are lit: the last comes when the world stands. The bar is gone. The words are twice as large as they were, and are read in
+  peace: the water is quiet behind them, and nothing is taken away sooner than it was.
+- **No way got longer**, but for a gate's last 0.3 s, and there one is seen walking all the while (the table in docs/VEIL.md).
+- **With reduced motion** nothing flies or turns: one picture goes and the other comes in the grain of the game's own dither.
+- **What fell short, or could not be judged.** The frame rate on a player's own graphics card. By night a land in a gate's window is brighter than it is once one stands in it.
+
 ## 2026-12-29, every dungeon, boss hall and arena has a sound of its own (the author, 2026-12-28: "significantly increase the sound design of all dungeons, boss rooms and arenas"; and "you can of course use my elevenlabs connector")
 
 - **What was wrong.** Nothing sounded *of* a place. A dungeon had the beds and spots of the kit it is built from, so two houses of one kit were one house to the ear; a hall sounded like the corridor before it, and an open arena
@@ -8505,3 +8585,11 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Chosen without an ear.** Two listening models rated every take and a third wrote down what it heard in 58 doubtful ones; about a dozen were asked for again. See "How they were chosen" there.
 - **What fell short.** Nobody who made this can hear, so whether a sound is *right* for its place is the author's to say. By plain tone two places differ no more than before, and a hall or an arena at rest moves no more in ten seconds than it did. The recordings add 66 MB to the game.
   Cthulhu's sounds are for his court as it stands on `main`; the remade fight at sea (`claude/wonderful-rubin-tpygge`) will want its own.
+
+## 2026-12-30: the places' sounds and the journeys', joined (asked, of merging `main`: "Resolve them, keeping both main's changes and this branch's journeys and sounds.")
+
+- **Three files clashed**, and both sides stand in each: `docs/ASSETS.md`, this file, and the stand-in for the beds in `tests/templeSound.test.ts`.
+- **One thing broke without a clash.** The world stands still under a journey, and what a dungeon, a hall or an arena sounds of took that for a menu: it held its breath until the other place came, and only then began to fade. Measured over a fall in a dungeon, its own air stood at -32 dBFS all through the dark, and was heard for some four
+  seconds more where one woke, under the crickets. It is left, and the next one come to, in the dark now, as the lands' beds are: silent 0.8 s before the other place comes. Behind a real menu it goes on as it did. Held by a test in `tests/placePlan.test.ts`, which failed before.
+- **One test was out of date**: `tests/ambienceBeds.test.ts` took the first gain made for the land's level, and the beds have one of their own before it now. It finds the level by how it is wired.
+- **What fell short.** Nobody has heard it. The land's beds rise from under a dungeon's air as slowly as they did (1.4 s), so for the first moments out of one they are about a decibel low.

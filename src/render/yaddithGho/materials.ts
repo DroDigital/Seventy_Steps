@@ -21,8 +21,13 @@ export function pictureOf(sheet: Sheet): THREE.DataTexture {
   return t;
 }
 
+const cut = (carving: THREE.DataTexture): THREE.ShaderMaterial => createWorldMaterial({ ...ROCK, carving, carvedBy: CRYPT.panel.deep });
+
 let carved: { sheet: Sheet; material: THREE.ShaderMaterial } | null = null;
 export function carvedMaterial(sheet: Sheet): THREE.ShaderMaterial {
-  if (carved?.sheet !== sheet) carved = { sheet, material: createWorldMaterial({ ...ROCK, carving: pictureOf(sheet), carvedBy: CRYPT.panel.deep }) };
+  if (carved?.sheet !== sheet) carved = { sheet, material: cut(pictureOf(sheet)) };
   return carved.material;
 }
+
+/** The same with nothing carved in it, for its program alone, before there is a crypt (render/kindsAhead.ts). */
+export const uncarvedMaterial = (): THREE.ShaderMaterial => cut(new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat));

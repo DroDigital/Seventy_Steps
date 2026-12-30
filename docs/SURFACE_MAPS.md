@@ -663,8 +663,10 @@ A realm's ground in `data/regions.ts` keeps its name, so what it sounds like, wh
 
 Snow's mean is 0.72 of what it was: the land's tints are doubled for grounds half as pale, so the lantern had burnt it to plain white.
 
-The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted in a worker while the title stands
-(`render/groundWorker.ts`, `groundWarm.ts`); what is wanted before it comes is painted where it is wanted, as before.
+The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted on other threads. Since 2026-12-28 so is every
+other surface of the world, with the form it is lit by, all of it before the menu opens (`render/madeAhead.ts`, `madeWorker.ts`; docs/TITLE.md). Name
+a new surface, or an old one worn with a new seed, in `render/wornSurfaces.ts`: what is not there is painted where it is first wanted, and that frame
+waits for it (`tests/wornSurfaces.test.ts`).
 
 # Snow that gives way (2026-12-23)
 

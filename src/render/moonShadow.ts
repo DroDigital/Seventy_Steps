@@ -92,13 +92,17 @@ export interface MoonShadow {
 /** From the NDC the camera makes to the 0..1 the map is read in. */
 const TO_UNIT = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
+/** What the moon's maps are drawn to. */
+export const moonMap = (size: number, depthTexture = comparisonMap(size)): THREE.WebGLRenderTarget =>
+  new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
+
 /** A moon lower than this (its height, of a unit vector) lights nothing the shadows could tell from the dark. */
 const LOW = 0.14;
 
 export function createMoonShadow(): MoonShadow {
   const { size, range, depth } = SHADOW;
   const depthTexture = comparisonMap(size);
-  const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
+  const target = moonMap(size, depthTexture);
   const camera = new THREE.OrthographicCamera(-range, range, range, -range, 1, depth);
   camera.layers.set(CASTER);
   const u = worldUniforms;
@@ -148,7 +152,7 @@ export function createMoonShadow(): MoonShadow {
 function createFarShadow(): (renderer: THREE.WebGLRenderer, scene: THREE.Scene, toMoon: THREE.Vector3, focus: THREE.Vector3, fresh: boolean) => void {
   const { size, range, depth, every, bias, offset } = SHADOW.far;
   const depthTexture = comparisonMap(size);
-  const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
+  const target = moonMap(size, depthTexture);
   const camera = new THREE.OrthographicCamera(-range, range, range, -range, 1, depth);
   camera.layers.set(CASTER);
   const u = worldUniforms;

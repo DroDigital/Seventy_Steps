@@ -23,8 +23,8 @@ const EDGE = 0.06; // seconds of each end left out of a recording that says no t
 export const PLACES_NOW: { sounding: Map<string, number> } = { sounding: new Map() };
 
 export interface LoopVoices {
-  /** What should be heard from now on; `shut`: how shut off a thing is by what stands between (0..1). */
-  tell(wants: readonly LoopWant[], shut: (w: LoopWant) => number, seconds: number): void;
+  /** What should be heard from now on; `shut`: how shut off a thing is by what stands between (0..1). `leap` (2026-12-30): what comes and goes by it does so out of hearing, under a journey, in so many seconds. */
+  tell(wants: readonly LoopWant[], shut: (w: LoopWant) => number, seconds: number, leap?: number): void;
   /** Each frame: the placed ones follow the listener. */
   follow(listener: V3, right: V3, binaural: boolean): void;
   readonly keys: ReadonlySet<string>;
@@ -84,7 +84,10 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
     return { want: null, shut: 0, lp, level, pan, src: null, freeAt: 0, going: false, risen: 0, sent: { level: 0, cutoff: 18000, pan: 0 } };
   };
 
-  function surround(ctx: AudioContext, out: AudioNode, w: LoopWant, buf: AudioBuffer): Around {
+  /** The time constant of a coming or a going: its own, or a leap's, by the end of which it is over. */
+  const over = (own: number, leap?: number): number => (leap === undefined ? own : leap / P.release);
+
+  function surround(ctx: AudioContext, out: AudioNode, w: LoopWant, buf: AudioBuffer, leap?: number): Around {
     const now = ctx.currentTime;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -92,7 +95,7 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
     lp.frequency.value = w.lowpass;
     const level = ctx.createGain();
     level.gain.value = 0;
-    level.gain.setTargetAtTime(w.level * Math.SQRT1_2, now, P.bedFade.in); // (two unrelated readings sum to the one's level)
+    level.gain.setTargetAtTime(w.level * Math.SQRT1_2, now, over(P.bedFade.in, leap)); // (two unrelated readings sum to the one's level)
     lp.connect(level).connect(out);
     const sources = ([[-1, 1], [1, P.readers.rate]] as const).map(([side, rate]) => {
       const src = loopOf(ctx, buf, w, rate);
@@ -104,19 +107,20 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
     return { want: w, level, lp, sources, sent: w.level };
   }
 
-  function letGo(ctx: AudioContext, a: Around): void {
+  function letGo(ctx: AudioContext, a: Around, leap?: number): void {
     const now = ctx.currentTime;
+    const out = over(P.bedFade.out, leap);
     a.level.gain.cancelScheduledValues(now);
-    a.level.gain.setTargetAtTime(0, now, P.bedFade.out);
-    for (const s of a.sources) s.stop(now + P.bedFade.out * P.release);
+    a.level.gain.setTargetAtTime(0, now, out);
+    for (const s of a.sources) s.stop(now + out * P.release);
     a.sources[0]!.onended = () => a.level.disconnect();
   }
 
-  function begin(ctx: AudioContext, c: Channel, w: LoopWant, buf: AudioBuffer): void {
+  function begin(ctx: AudioContext, c: Channel, w: LoopWant, buf: AudioBuffer, leap?: number): void {
     const now = ctx.currentTime;
     c.want = w;
     c.going = false;
-    c.risen = now + P.fade.in * 2.5;
+    c.risen = leap === undefined ? now + P.fade.in * 2.5 : now;
     c.level.gain.cancelScheduledValues(now);
     c.level.gain.setValueAtTime(0, now);
     c.sent = { level: 0, cutoff: 0, pan: 9 }; // (told everything at the next look)
@@ -138,7 +142,7 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
 
   return {
     keys,
-    tell(wants, shut, seconds) {
+    tell(wants, shut, seconds, leap) {
       const { ctx } = e;
       const out = e.placed ?? e.bed;
       if (!ctx || !out) return;
@@ -164,7 +168,7 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
         keys.add(w.key);
         if (!w.at) {
           const had = airs.get(w.key);
-          if (!had) airs.set(w.key, surround(ctx, out, w, buf!));
+          if (!had) airs.set(w.key, surround(ctx, out, w, buf!, leap));
           else if (!near(w.level, had.sent, Math.max(0.002, had.sent * 0.04))) had.level.gain.setTargetAtTime((had.sent = w.level) * Math.SQRT1_2, now, P.bedFade.in);
           continue;
         }
@@ -172,7 +176,7 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
         if (!c) {
           c = pool.find((x) => !x.want && now >= x.freeAt);
           if (!c) continue; // every channel is taken or still fading: the next look
-          begin(ctx, c, w, buf!);
+          begin(ctx, c, w, buf!, leap);
         }
         c.want = w;
         c.going = false;
@@ -180,15 +184,16 @@ export function createLoopVoices(e: AudioEngine, sampler: Sampler, channels = P.
       }
       for (const [key, a] of airs) {
         if (asked.has(key)) continue;
-        letGo(ctx, a);
+        letGo(ctx, a, leap);
         airs.delete(key);
       }
+      const falls = over(P.fade.out, leap);
       for (const c of pool) {
         if (!c.want) continue;
         if (!asked.has(c.want.key) && !c.going) {
           c.going = true;
-          c.freeAt = now + P.fade.out * P.release;
-          c.level.gain.setTargetAtTime(0, now, P.fade.out);
+          c.freeAt = now + falls * P.release;
+          c.level.gain.setTargetAtTime(0, now, falls);
           c.sent.level = 0;
         } else if (c.going && now >= c.freeAt) free(c);
       }

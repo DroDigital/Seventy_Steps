@@ -44,6 +44,21 @@ describe('the coast\'s ground is drawn by a shader made before the game is shown
     for (const [p, where] of seen) expect(ready.has(p), `${where}: ${p}`).toBe(true);
   });
 
+  // 2026-12-28: three.js makes another program for points with no normal, so a face that had its places alone asked for one that no coast is drawn with
+  it('and asks for them with points that lie as the land\'s do', () => {
+    const lie = (g: THREE.BufferGeometry): string => [g.index?.array.constructor.name, ...Object.keys(g.attributes).sort().map((k) => `${k} ${g.attributes[k]!.array.constructor.name} ${g.attributes[k]!.itemSize}`)].join(', ');
+    const drawn: THREE.Mesh[] = [];
+    for (const [cx, cz] of [[0, 0], ...REGIONS.filter((r) => !LANDLESS.has(r.id)).slice(0, 1).map((r) => [chunkOf(regionRect(r).x0) - 1, chunkOf((regionRect(r).z0 + regionRect(r).z1) / 2)])] as [number, number][]) {
+      const job = terrainJob(cx, cz, (m) => m && drawn.push(m));
+      while (!job.next().done);
+    }
+    expect(drawn.length).toBeGreaterThan(0);
+    const ahead: THREE.Mesh[] = [];
+    scene().traverse((o) => { if ((o as THREE.Mesh).isMesh && !o.visible && o.position.y < -WORLD.chunk) ahead.push(o as THREE.Mesh); });
+    expect(ahead.length).toBeGreaterThan(0);
+    for (const m of ahead) expect(lie(m.geometry)).toBe(lie(drawn[0]!.geometry));
+  });
+
   it('and there are such programs, of which nothing is drawn, nor read by the near field', () => {
     expect(laid.size, 'programs the coasts are drawn with').toBeGreaterThan(0);
     scene().traverse((o) => {

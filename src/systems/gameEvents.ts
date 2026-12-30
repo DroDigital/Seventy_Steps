@@ -66,7 +66,7 @@ export interface GameEvents {
   ShortcutTried: { id: string; x: number; y: number; z: number }; // round 127: a shortcut tried from the side it does not open from: it rattles on its bar
   AmbushSprung: { entity: Entity; x: number; y: number; z: number }; // round 127: a foe lying in wait springs (systems/ambush.ts)
   Dropped: { entity: Entity; at: V3; height: number }; // round 127: a body comes down off a ledge, `height` metres (systems/drops.ts)
-  GateEntering: { gate: string; x: number; z: number; frames: number }; // a realm's gate walked into: the walk on into its light takes `frames`, and then they are through (round 60: gateWalk.ts)
+  GateEntering: { gate: string; x: number; z: number; frames: number }; // a realm's gate walked into: the walk on through it takes `frames`, and then they are through (round 60: gateWalk.ts)
   Echoes: { change: 'earned' | 'dropped' | 'recovered' | 'lost' | 'spent'; amount: number; total: number; on?: 'ware' | 'level' | 'foe' }; // `on`: what spent Echoes were spent on (the coins of a ware are heard; a level has its own sound), or 'foe', earned by a kill (2026-12-23: the HUD adds those up beside the count)
   LevelUp: { attribute: LevelId; level: number; total: number }; // a level bought with Echoes: the attribute's level and the investigator's
   LockChanged: { target: Entity | null };

@@ -12,9 +12,9 @@ import { nearPath, type WayPlan } from './arenaWay';
 import type { Feature } from './features';
 import { landHeight } from './land';
 import { worldLayout } from './placements';
-import { colliderReach, type Prop } from './props';
+import { reaches, type Prop } from './props';
 import { segmentDistance, type Road } from './roads';
-import { padDistance } from './sitePads';
+import { clearOf, padDistance } from './sitePads';
 import { regionRect } from './worldMap';
 
 /** What a region's plan holds where a monument looks for ground. */
@@ -66,16 +66,17 @@ export function findSite(region: RegionDef, world: SiteWorld, hint: XZ, radius: 
   const safe = [...w.signs.filter((s) => s.region === region.id).map((s) => s.rest), ...w.gates.filter((g) => g.region === region.id).map((g) => g.arrive)];
   const arenas = w.arenas.filter((a) => a.region === region.id);
   const built = world.props.filter((p) => !SOFT.has(p.kind));
+  const reachOf = reaches();
   const pads = w.pads.filter((p) => padDistance(p, (rc.x0 + rc.x1) / 2, (rc.z0 + rc.z1) / 2) < 600);
   const fits = (x: number, z: number, k: number, relief: number): boolean => {
     if (x < rc.x0 + inset || x > rc.x1 - inset || z < rc.z0 + inset || z > rc.z1 - inset) return false;
     if (taken.some((m) => Math.hypot(m.x - x, m.z - z) < m.radius + radius + SITE.apart * Math.max(k, 0.5))) return false;
     if (safe.some((p) => Math.hypot(p.x - x, p.z - z) < radius + WORLD.signClear + 4)) return false; // (its guard may not stand in a sign's or a gate's peace)
-    if (pads.some((p) => padDistance(p, x, z) < radius + (p.kind === 'circle' && p.radius < 3.5 ? 4 : p.blend + SITE.pad * k))) return false;
+    if (!pads.every((p) => clearOf(p, x, z, radius + (p.kind === 'circle' && p.radius < 3.5 ? 4 : p.blend + SITE.pad * k)))) return false;
     if (arenas.some((a) => Math.hypot(a.x - x, a.z - z) < a.radius + radius + SITE.court * k)) return false;
     if (world.ways.some((way) => nearPath(way, x, z, way.width / 2 + radius + SITE.way))) return false;
     if (world.features.some((f) => Math.hypot(f.x - x, f.z - z) < f.r + radius + SITE.features * k)) return false;
-    if (built.some((p) => Math.hypot(p.x - x, p.z - z) < radius + colliderReach(p) + SITE.built * k)) return false;
+    if (built.some((p) => Math.hypot(p.x - x, p.z - z) < radius + reachOf(p) + SITE.built * k)) return false;
     const road = roadNear(world.roads, x, z);
     if (road && road.d < radius + SITE.road) return false;
     let [lo, hi] = [Infinity, -Infinity];

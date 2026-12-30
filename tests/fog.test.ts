@@ -117,4 +117,26 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
     expect(colour().distanceTo(room)).toBeLessThan(1e-6); // and it arrives
     expect(NIGHT_DARK.fog).toBeLessThan(1);
   });
+
+  it('is the new land\'s own as a journey ends, and eased where a border is walked over (2026-12-30: the last land\'s mist lay on the new one for seconds)', () => {
+    const v3 = () => ({ value: new THREE.Vector3() }), v4 = () => ({ value: new THREE.Vector4() });
+    const made = () => {
+      const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v3(), uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uBank: v4() };
+      return { uniforms, fog: createVolumetricFog({ uniforms } as unknown as PostPass) };
+    };
+    const camera = new THREE.PerspectiveCamera();
+    const frame = (region: string, x: number) => ({ region, enclosed: false, ground: 0, stress: 0, setting: 1, dark: 0, at: { x, z: 0 } });
+    const own = made();
+    own.fog.update(camera, 10, frame('innsmouth', 900));
+    const [walked, sent] = [made(), made()];
+    for (const { fog } of [walked, sent]) fog.update(camera, 10, frame('hub', 0));
+    const before = sent.uniforms.uFogColor.value.clone();
+    walked.fog.update(camera, 10 + 1 / 60, frame('innsmouth', 0.1));
+    sent.fog.update(camera, 10 + 1 / 60, frame('innsmouth', 900));
+    const [there, here] = [own.uniforms, sent.uniforms];
+    expect(here.uFogColor.value.distanceTo(there.uFogColor.value)).toBeLessThan(1e-9);
+    expect(here.uFog.value.x).toBeCloseTo(there.uFog.value.x, 9);
+    expect(here.uBank.value.y).toBeCloseTo(there.uBank.value.y, 9);
+    expect(walked.uniforms.uFogColor.value.distanceTo(before)).toBeLessThan(before.distanceTo(there.uFogColor.value) * 0.1);
+  });
 });
