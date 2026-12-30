@@ -8,6 +8,7 @@
 import { type Begun, createBetween } from './between';
 import type { Eye, Pane, PaneLight } from './gate';
 import { createClock, type Four, type Two } from './moment';
+import { createPace } from './pace';
 import { createPicture, type Opening } from './picture';
 import type { Swim } from './seventy';
 import type { Boot, Sheet, Shot, Walks } from './walker';
@@ -20,6 +21,8 @@ export type Told =
   | { readonly lean: Two; readonly chosen: boolean } // where the chosen line is; whether it was chosen just now
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
+  | { readonly turns: Begun; readonly journey: number } // the journey that is on becomes another, number so and so
+  | { readonly back: number } // nothing came of it: the world stands again so many seconds from now
   | { readonly burns: Two } // where the lantern is seen by now: it falls with whoever has it (the picture's pixels)
   | { readonly gate: Opening; readonly lit: PaneLight } // the opening of the gate that is walked into, and what its window is lit by
   | { readonly mouth: Eye; readonly pane: Pane | null; readonly walks: Walks | null } // the eye that gate is seen by now, how its window is, and whoever walks into it; and where the other place is seen from, once that comes (between.ts)
@@ -43,10 +46,6 @@ export type Said =
   | { readonly boot: Boot; readonly far: number; readonly at: number } // whoever walks on in the gate's window set a boot down, so far from the eye (m), `at` by the wall clock (ms)
   | { readonly stepped: number }
   | { readonly failed: string };
-
-/** Frames that come this far apart (ms, on the whole) are a machine that cannot keep up: it is let off every other one. */
-const SLOW = 26;
-const JUDGED = 50; // frames looked at before it is judged
 
 /** The wall clock, alike on the page and in a worker (ms). */
 export const wall = (): number => performance.timeOrigin + performance.now();
@@ -82,7 +81,7 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
   let [sized, held, ended, asked] = [false, false, false, false];
   let last = performance.now();
   let shown = last; // when the last frame came round
-  let [frames, spent, skip, odd] = [0, 0, false, false];
+  const pace = createPace();
   const told = { drawn: false, whole: -1, gone: false };
   (canvas as EventTarget).addEventListener('webglcontextlost', () => { // the graphics card was reset, or put away under a machine that slept
     if (ended) return;
@@ -120,13 +119,9 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
     asked = false;
     if (ended || held || resting) return;
     const at = performance.now();
-    if (!skip && at - shown < 400) { // (a longer gap is a tab put away)
-      spent += at - shown;
-      if (++frames === JUDGED) [skip, frames, spent] = [spent / JUDGED > SLOW, 0, 0];
-    }
+    const due = pace.frame(at - shown);
     shown = at;
-    odd = !odd;
-    if (!skip || odd) {
+    if (due) {
       draw((at - last) / 1000);
       last = at;
     }
@@ -155,7 +150,12 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
     } else if ('begin' in m) {
       [on, resting, last] = [m.journey, false, performance.now()];
       journey.begin(m.begin);
-    } else if ('burns' in m) journey.burns(m.burns);
+    } else if ('turns' in m) {
+      if (resting) last = performance.now();
+      [on, resting] = [m.journey, false];
+      journey.turns(m.turns);
+    } else if ('back' in m) journey.back(m.back);
+    else if ('burns' in m) journey.burns(m.burns);
     else if ('gate' in m) picture.gate(m.gate, m.lit);
     else if ('land' in m) picture.land(m.land);
     else if ('mouth' in m) journey.mouth(m.mouth, m.pane, m.walks);

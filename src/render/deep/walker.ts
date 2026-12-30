@@ -89,6 +89,10 @@ const LAST = 0.2;
 const GIVEN = 0.05;
 /** Going faster they step quicker, but not by as much: their strides lengthen. */
 const QUICKER = 0.45;
+/** How soon they are back where the world has them, after they had gone on (a second). */
+const COMES_BACK = 14;
+
+const NOWHERE: Three = [0, 0, 0];
 
 const frac = (x: number): number => x - Math.floor(x);
 const wrapped = (x: number): number => x - Math.round(x);
@@ -107,6 +111,8 @@ export interface Walker {
   shot(s: Shot): void;
   /** The world has them no more. */
   free(): void;
+  /** It has them again on this side: nothing came of the way through, and they are where it says from now on (within a moment, for they had gone on meanwhile). */
+  back(): void;
   /** It comes: they are at their place `LANDS` seconds from now. */
   lands(): void;
   /** `made`: all of that land is. */
@@ -119,6 +125,8 @@ export function createWalker(): Walker {
   let left = -1; // seconds until they are at their place (below 0: it does not come yet)
   let [out, pace, phase, stands] = [0, 0, 0, 0];
   let from: Three = [0, 0, 0]; // where the world left them
+  let off: Three = NOWHERE; // how far they are yet from where it has them again
+  let seenAt: Three | null = null; // ...and where they were seen as it took them back, until it tells of them
   let [ends, last] = [0, 0]; // the phase that they come to rest in; and metres still to go as the last of the way began
   let halt: { readonly far: number; readonly steps: number; readonly phase: number } | null = null; // they slow to wait: from so far off, in so many strides, to rest in that phase
   const taken: (Shot | null)[] = new Array<Shot | null>(SLOTS).fill(null); // the pictures of the stride that have come
@@ -168,7 +176,7 @@ export function createWalker(): Walker {
     if (!w || slot < 0) return void (now = null);
     const seen = taken[slot]!.wick;
     const way = own ? clamp((out - from[2]) / Math.max(0.1, w.to[2] - from[2])) : 0;
-    const at: Three = own ? [from[0] + (w.to[0] - from[0]) * smooth(0, 0.8, way), rise(out) + (from[1] - rise(from[2])) * (1 - smooth(0, 1, out - from[2])), out] : w.at;
+    const at: Three = own ? [from[0] + (w.to[0] - from[0]) * smooth(0, 0.8, way), rise(out) + (from[1] - rise(from[2])) * (1 - smooth(0, 1, out - from[2])), out] : [w.at[0] + off[0], w.at[1] + off[1], w.at[2] + off[2]];
     const there = arrived && left >= 0 ? 1 - clamp(left / GIVEN) : 0;
     const wick = own ? mixed(mixed(seen, resting ?? seen, stands), arrived ?? seen, there) : w.wick;
     const lit = mixed([1, 1, 1], tint, smooth(0.15, 1, way));
@@ -191,7 +199,7 @@ export function createWalker(): Walker {
     },
     clear() {
       fell = null;
-      [w, own, left, resting, arrived, now, stands, latest, halt] = [null, false, -1, null, null, null, 0, 0, null];
+      [w, own, left, resting, arrived, now, stands, latest, halt, off, seenAt] = [null, false, -1, null, null, null, 0, 0, null, NOWHERE, null];
       tint = [1, 1, 1];
       last = -1;
       newest = -1;
@@ -199,6 +207,7 @@ export function createWalker(): Walker {
     },
     told(as) {
       if (own) return;
+      if (seenAt) [off, seenAt] = [[seenAt[0] - as.at[0], seenAt[1] - as.at[1], seenAt[2] - as.at[2]], null];
       w = as;
       from = as.at;
       [out, pace, phase] = [as.at[2], as.pace, as.phase];
@@ -211,6 +220,12 @@ export function createWalker(): Walker {
       if (s.tint) tint = s.tint;
     },
     free: goes,
+    back() {
+      if (!own || !w || left >= 0) return;
+      const [x, y, z] = now?.soles ?? w.at;
+      seenAt = [x, y, z]; // (how far that is from where they are is known once the world tells of them again: it has told nothing since it was gone, and they walked on)
+      [own, stands, halt] = [false, 0, null];
+    },
     lands() {
       if (!w || left >= 0) return;
       goes();
@@ -222,7 +237,11 @@ export function createWalker(): Walker {
     },
     pass(dt, made) {
       fell = null;
-      if (!w || !own) return;
+      if (!w) return;
+      if (!own) {
+        if (off !== NOWHERE) off = mixed(off, NOWHERE, 1 - Math.exp(-dt * COMES_BACK));
+        return;
+      }
       const before = Math.floor(phase * 2);
       if (left > 0) {
         const was = left;

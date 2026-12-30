@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ahead: [all, few]
+        ahead: [full, spare, spare2]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,7 +31,7 @@ jobs:
               assert s.count(a) == 1, a
               s = s.replace(a, b)
           if ahead != 'none': r('draws = !drawnByProcessor(made.renderer);', 'draws = true;')
-          if ahead == 'all': r('(behind() ? 1 : THREADS)', '1e9')
+          if ahead == 'full': r('(behind() ? 1 : AT_ONCE)', '(behind() ? 1 : navigator.hardwareConcurrency)')
           open(p, 'w', encoding='utf-8', newline='\n').write(s)
       - run: npx vite build
       - run: npm run icon

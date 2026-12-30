@@ -59,7 +59,7 @@ export interface Stage {
 }
 
 const EYE = 1.7; // metres
-const THREADS = Math.max(2, navigator.hardwareConcurrency || 4); // programs made at a time before the menu: as many as there may be threads to make them on
+const AT_ONCE = Math.max(2, (navigator.hardwareConcurrency || 4) - 2); // programs made at a time before the menu: the browser has a thread fewer than the processor (three at the least) to make them on, and one of those is left for what is seen
 const LOOKS = 4;
 const TINY = 0.1; // the share of the game's own picture that a look nobody sees is drawn at
 const HALF = 0.3; // the share of the bodies' work that building them is, before their programs
@@ -128,7 +128,7 @@ export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage
         });
         pipeline = made;
         draws = !drawnByProcessor(made.renderer);
-        programs = draws ? programMaker(made.renderer, () => (behind() ? 1 : THREADS)) : null; // (behind the menu one at a time: what is on the screen comes first)
+        programs = draws ? programMaker(made.renderer, () => (behind() ? 1 : AT_ONCE)) : null; // (behind the menu one at a time: what is on the screen comes first)
       },
       passes: (say) => make(passes(), say, 20),
       async bodies(say) {

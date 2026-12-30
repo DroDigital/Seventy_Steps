@@ -4,11 +4,12 @@
  * Needs Playwright (`PLAYWRIGHT_MODULE`) and the dev server (`npm run dev`); about a minute before the first frame, then a frame or more a second.
  *
  *   node tools/journey_film.mjs <out dir> <gate|travel|death|dream|fall|begin> [--from id] [--to id] [--walk metres before the gate, 6] [--ride grey|automobile] [--back]
- *        [--sea] [--read 3] [--hold] [--fps 15, never fewer than 12: the veil takes no longer step than a twelfth of a second, the water does] [--secs 5] [--skip seconds] [--calm] [--epigraph] [--wait seconds] [--pictures] [--gpu] [--near 1] [--cols 6] [--width 426] [--url u]
+ *        [--sea] [--read 3] [--hold] [--fps 15, never fewer than 12: the veil takes no longer step than a twelfth of a second, the water does] [--secs 5] [--skip seconds] [--calm] [--epigraph] [--wait seconds] [--dies seconds] [--held seconds [--scene]] [--pictures] [--gpu] [--near 1] [--cols 6] [--width 426] [--url u]
  *
  * `--from`: the gate walked into, or the sign one stands at; `--to`: the sign travelled to. `--hold`: the way on is held all the while (else it is let go at the
  * step into a gate, and who rides is set down on the far side: systems/mountPortal.ts). `--skip`: seconds that go by before the first frame that is kept. `--wait`: the other
- * place is so long in the making (4 at most: ui/journeys.ts). `--pictures`: writes `pictures.png` too, every picture of whoever walks into the gate that the water had, with its place in
+ * place is so long in the making (4 at most: ui/journeys.ts). A walk into a gate that does not lead through it: `--dies`: they fall dead so many seconds after the step in; `--held`: a horror takes hold of them
+ * by then (Keziah Mason, on this side of the gate; one they have met before, or with `--scene` for the first time, which is shown). `--pictures`: writes `pictures.png` too, every picture of whoever walks into the gate that the water had, with its place in
  * the stride (render/walkSheet.ts). `fall`: over the edge of a pit, walked over as a player does it (`--from`: which dungeon's), or with `--sea` off the end of a pier (`--from`: which
  * harbour's; both: journey_film.page.js). `begin`: a new game, from a choice in the real title's menu through the opening, whose first card is left standing for `--read` seconds and the rest skipped, to the
  * waking. `--gpu`: on the machine's own graphics card instead of in software (quicker; the picture is a hair different). `--near`: how many chunks about one are built.
@@ -203,14 +204,37 @@ else await page.evaluate(async (how) => (await import('/tools/journey_film.page.
 const marks = [];
 let was = { into: null, falls: false, covered: false, active: false, reads: false };
 let skipAt = Infinity; // when the opening is skipped
+/** What befalls them on the walk into a gate, and when (seconds after the step in). */
+const befalls = [
+  { name: 'they fall dead', after: Number(flag('--dies', 'Infinity')), at: Infinity, run: () => page.evaluate(async () => (await import('/tools/journey_film.page.js')).setOut(window.game, { kind: 'death' })) },
+  { name: 'a horror takes hold', after: Number(flag('--held', 'Infinity')), at: Infinity, run: () => page.evaluate(async (scene) => {
+    const g = window.game;
+    const [{ spawnCreature }, { setArena }, { gatePlace }, { yawOfDir }] = await Promise.all(['/src/systems/creatures.ts', '/src/systems/bossFight.ts', '/src/systems/checkpoints.ts', '/src/world/worldMap.ts'].map((m) => import(m)));
+    const { gate: id, from } = g.player.gatePass;
+    const gate = gatePlace(id);
+    const yaw = yawOfDir(gate.face);
+    const side = Math.sign((from.x - gate.x) * Math.sin(yaw) + (from.z - gate.z) * Math.cos(yaw)) || 1;
+    const boss = spawnCreature(g, 'keziah_mason', { x: gate.x + Math.sin(yaw) * side * 13, z: gate.z + Math.cos(yaw) * side * 13, yaw: yaw + (side > 0 ? Math.PI : 0) });
+    if (!scene) g.overworld.watched.add(g.ecs.c.fight.get(boss).id);
+    setArena(g, boss, { x: gate.x, z: gate.z, radius: 30 });
+    Object.assign(g.ecs.c.brain.get(boss), { state: 'engage', target: g.player.id });
+  }, args.includes('--scene')) },
+];
 for (let s = 0; s < skip + secs; s += step / 1000) {
   const now = await pass(s >= skip);
   const at = `${s.toFixed(2)} s (frame ${shots.length - 1})`;
   if (now.into !== null && was.into === null) {
     marks.push(`the step in ${at}`);
+    for (const b of befalls) b.at = s + b.after;
     if (!args.includes('--hold')) await page.keyboard.up('KeyW');
   }
-  if (now.into === null && was.into !== null) marks.push(`through ${at}`);
+  if (now.into === null && was.into !== null) marks.push(`the walk ends ${at}`);
+  for (const b of befalls) {
+    if (s < b.at) continue;
+    b.at = Infinity;
+    await b.run();
+    marks.push(`${b.name} ${at}`);
+  }
   if (now.falls && !was.falls) {
     marks.push(`over the edge ${at}`);
     await page.keyboard.up('KeyW');

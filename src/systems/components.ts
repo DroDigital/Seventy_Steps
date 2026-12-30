@@ -359,7 +359,7 @@ export interface Pilot {
   ask: boolean; // a screen asks where to rise when a lit candle reaches a fall (ui/riseMenu.ts); without one the candle is where they rise (round 45)
   rising: (Place & { wall: string }) | null; // the candle that reaches the fall, while the choice waits
   fogPass: { wall: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a boss's fog being walked through (round 35: fogGates.ts)
-  gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number; came?: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts), and how fast they came to it (m/s)
+  gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number; came?: number; back?: { from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } } | null; // a realm's gate being walked into (round 60: gateWalk.ts), and how fast they came to it (m/s); `back`: a fight took hold on the way, and they are drawn back out of it
   knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
   peace: Peace | null; // just arrived, and at peace: sheltered, so no foe notices them and nothing reaches them (round 88: peace.ts)
 }
