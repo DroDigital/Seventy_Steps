@@ -3,8 +3,9 @@
  * its reward together, is the price of the next level or somewhat more for whoever is where it is asked (at the deeper of its land's and its
  * horror's standing), so a favour is worth the walk at any time of the journey, and never worth a whole realm's levels at once.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { QUESTS } from '../src/data/quests';
+import { QUESTS, type QuestDef } from '../src/data/quests';
 import { SHUT_IN_QUESTS } from '../src/data/questsShutIns';
 import { SPEAKERS } from '../src/data/speakers';
 import { shutIn } from '../src/data/shutIns';
@@ -20,27 +21,46 @@ function asked(id: string): string {
   return shutIn(who.id)?.region ?? signPlace(npcDef(who.id)!.sign)!.region;
 }
 
+/** All it gives, in Echoes: its reward and its gifts, silver at what a round is worth. */
+const worthOf = (q: QuestDef): number => [q.reward, ...q.stages.map((s) => s.gift ?? {})].reduce((n, r) => n + (r.echoes ?? 0) + (r.silver ?? 0) * GUN.silver.worth, 0);
+const horrorsOf = (q: QuestDef): string[] => q.stages.flatMap((s) => (s.goal.kind === 'slay' ? [s.goal.boss] : []));
+
+/** The price of the next level for whoever is where `id` is asked, at the deeper of its land's and its horrors' standing. */
+function levelFor(id: string): number {
+  const at = Math.max(realmDepth(asked(id)) ?? 0, ...horrorsOf(QUESTS[id]).map((b) => horrorStanding(b) ?? 0)); // Vigour and Might together: half of it each
+  return levelCost(Math.round(at / 2));
+}
+
 describe('what the side quests pay', () => {
   it('each is a level or somewhat more, where it is asked', () => {
     for (const [id, q] of Object.entries(SHUT_IN_QUESTS)) {
-      const gifts = [q.reward, ...q.stages.map((s) => s.gift ?? {})];
-      const worth = gifts.reduce((n, r) => n + (r.echoes ?? 0) + (r.silver ?? 0) * GUN.silver.worth, 0);
-      const horrors = q.stages.flatMap((s) => (s.goal.kind === 'slay' ? [horrorStanding(s.goal.boss) ?? 0] : []));
-      const at = Math.max(realmDepth(asked(id)) ?? 0, ...horrors); // Vigour and Might together: half of it each
-      const level = levelCost(Math.round(at / 2));
+      const [worth, level] = [worthOf(q), levelFor(id)];
       expect(worth / level, `${id}: ${worth} against ${level}`).toBeGreaterThanOrEqual(1);
       expect(worth / level, `${id}: ${worth} against ${level}`).toBeLessThanOrEqual(2.5);
     }
   });
 
   it('the older side quests that end in a horror pay most of a level too, besides what they always gave (2026-12-28)', () => {
-    const older = Object.entries(QUESTS).filter(([id, q]) => !q.main && !(id in SHUT_IN_QUESTS) && !id.startsWith('discover_') && q.stages.some((s) => s.goal.kind === 'slay'));
+    const older = Object.entries(QUESTS).filter(([id, q]) => !q.main && !(id in SHUT_IN_QUESTS) && !id.startsWith('discover_') && horrorsOf(q).length > 0);
     expect(older.length).toBeGreaterThanOrEqual(8);
     for (const [id, q] of older) {
-      const horrors = q.stages.flatMap((s) => (s.goal.kind === 'slay' ? [horrorStanding(s.goal.boss) ?? 0] : []));
-      const level = levelCost(Math.round(Math.max(realmDepth(asked(id)) ?? 0, ...horrors) / 2));
+      const level = levelFor(id);
       expect((q.reward.echoes ?? 0) / level, `${id}: ${q.reward.echoes} against ${level}`).toBeGreaterThanOrEqual(0.7);
       expect((q.reward.echoes ?? 0) / level, `${id}: ${q.reward.echoes} against ${level}`).toBeLessThanOrEqual(1.5);
+    }
+  });
+
+  it('is what the table in docs/SIDE_QUESTS.md says, beside the standings by which the chain is put in order', () => {
+    const rows = readFileSync('docs/SIDE_QUESTS.md', 'utf8').split('\n').filter((l) => l.startsWith('| ')).map((l) => l.split('|').map((c) => c.trim()));
+    const silver = GUN.silver.worth;
+    for (const [id, q] of Object.entries(SHUT_IN_QUESTS)) {
+      const row = rows.find((r) => r[2]?.endsWith(`(\`${id}\`)`));
+      expect(row, id).toBeDefined();
+      const [leads, pays, level] = row!.slice(6);
+      expect([...leads.matchAll(/\((\d+)\)/g)].map((m) => Number(m[1])), `${id}: the standing`).toEqual(horrorsOf(q).map((b) => horrorStanding(b)));
+      const said = [...pays.matchAll(/(\d[\d,]*)( silver| insight| star-stones)?/g)].reduce((n, [, sum, of]) => n + Number(sum.replace(',', '')) * (of === ' silver' ? silver : of ? 0 : 1), 0);
+      expect(said, `${id}: what it pays`).toBe(worthOf(q));
+      expect(level, `${id}: in levels`).toBe((worthOf(q) / levelFor(id)).toFixed(1));
     }
   });
 

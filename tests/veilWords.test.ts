@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSeconds, VEIL } from '../src/data/uiMood';
 import { setLocale, story } from '../src/core/i18n';
 import { LANGS } from '../src/data/lang';
+import { ATTACK_IDS } from '../src/data/schema';
+import { tipOf } from '../src/systems/deathNotes';
 import { hudScaleFor, pictureBox, scaleFor } from '../src/ui/uiScale';
 import { createVeilWords, leftToRead, nameSize, restsAt, type VeilWords } from '../src/ui/veilWords';
 import { worldLayout } from '../src/world/placements';
@@ -120,6 +122,27 @@ describe('the words of the dark', () => {
     pass(1.6);
     expect(shown(w)).toBe(false);
     expect(w.stays).toBe(false);
+  });
+
+  it('what a blow teaches can be read to its end after every death, in every language, however soon the world is there again', () => {
+    for (let l = 0; l < LANGS.length; l++) {
+      setLocale(l);
+      for (const move of ATTACK_IDS) {
+        const taught = story(tipOf(move)!);
+        made = []; // (a page of its own for each)
+        const w = words();
+        w.say('ARKHAM', taught, true);
+        w.come();
+        pass(0.85); // (the shortest dark there is after a death)
+        w.go();
+        expect(w.stays, `${move} in ${l}`).toBe(true);
+        pass(readSeconds(taught) - 1);
+        expect(shown(w), `${move} in ${l}`).toBe(true);
+        pass(3);
+        expect(shown(w), `${move} in ${l}`).toBe(false);
+      }
+    }
+    setLocale(0);
   });
 
   it.each([[1920, 1080], [1280, 720], [844, 390], [667, 375], [390, 844]])('and it comes to rest over what the HUD asks at the foot of the picture, on a window of %i by %i', (w, h) => {

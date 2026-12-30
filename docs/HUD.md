@@ -112,6 +112,7 @@ instrument stands there without its eye, painted as the companion's is (`src/ui/
 From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what is overheard. Each moves up for what comes under it.
 - **The prompt**: key, words at 16 px, on a dark with no edge.
 - **A notice** is a small composition and no longer a line of capitals: its mark (the eye, a quill, the Elder Sign, a horror) in its colour, what it says at 17 px, and under it at 14 px what can be done about it.
+- **Nothing is told while it cannot be read.** The clock of the notices and of the list of what was picked up stands behind every screen and under a cutscene, so what a horror leaves is told after the scene of its death (`unseen` in `ui/hud.ts`; `tests/hudAfterScene.test.ts`). What the map or a find's card says of itself is shown after it only if it is put away at once (`createAside`). While that list is up, the quest followed steps back where the two would meet.
 - **What answers a press** is a notice that waits for nothing (`stead` in `ui/noticeFade.ts`): the oil chosen for the lantern, with its mark in the oil's colour and how many flasks there are (`ui/lanternWords.ts`). The next press puts the next in its place with no fade between, and a notice it found standing comes up again after it.
   It is gone in two seconds.
 - **What a blow did** (parried, riposte, guard broken, interrupted) is said at the foe, the moment it happens, and waits for nothing.

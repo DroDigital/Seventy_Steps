@@ -102,6 +102,23 @@ describe('the great words', () => {
     expect(words.style['text-box']).toBe('trim-both cap alphabetic'); // the capitals are what is centred, not the line they stand in
   });
 
+  it('stand between the HUD\'s two upper corners in a wide picture, as far as they can still be read as a title', () => {
+    vi.useFakeTimers();
+    /** The size (px) a title of so many letters is set in, on a picture so wide. */
+    const size = (tone: 'realm' | 'part' | 'place', view: number, ui: number, letters: number, narrow = 0): number => {
+      const css = shown('x'.repeat(letters), tone).words.style.fontSize.replaceAll('var(--ui, 1)', String(ui)).replaceAll('var(--view-w, 100vw)', `${view}px`).replaceAll('var(--narrow, 0)', String(narrow)).replaceAll('calc', '').replaceAll('px', '');
+      return Number(new Function('max', 'min', `return ${css}`)(Math.max, Math.min));
+    };
+    for (const tone of ['realm', 'part', 'place'] as const) {
+      for (const [view, ui] of [[1280, 1], [1920, 1.5], [1280, 1.3], [1024, 1]] as const) {
+        const px = size(tone, view, ui, 24); // (LA MAISON DE LA SORCIÈRE)
+        expect(px, `${tone} ${view} ${ui}`).toBeGreaterThanOrEqual(19.9 * ui); // (never smaller than this)
+        if (px > 20.1 * ui) expect(px * 24 * 0.78, `${tone} ${view} ${ui}`).toBeLessThanOrEqual(view - 2 * CORNERS.vitals.across * ui + 1);
+      }
+      expect(size(tone, 640, 1, 24, 1), tone).toBeGreaterThan(size(tone, 640, 1, 24, 0) - 0.01); // under the corners it has the whole width
+    }
+  });
+
   it('stand under the vitals and the compass where the picture is narrow, and are never wider than it', () => {
     vi.useFakeTimers();
     for (const tone of ['victory', 'realm', 'part', 'place', 'hour'] as const) {

@@ -1,15 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { locale, setLocale } from '../src/core/i18n';
+import { locale, setLocale, story } from '../src/core/i18n';
 import { emptyInput } from '../src/core/input';
+import { candlesOf } from '../src/systems/candles';
 import { gatePlace, signPlace, travel } from '../src/systems/checkpoints';
 import { CLOSES, CLOSES_IN, LAST_FLIGHT } from '../src/data/passage';
 import { FALL, WORLD } from '../src/data/tuning';
 import * as candles from '../src/systems/candles';
 import { createWorldGame, stepGame } from '../src/systems/game';
 import { createJourneys, DYING_MS, FALLEN_MS, gateCalled, UNMADE_MS } from '../src/ui/journeys';
+import { sentencesOf } from '../src/ui/typeset';
 import type { How, Veil } from '../src/ui/veil';
 import type { Collider } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
+import { ATTACK_IDS } from '../src/data/schema';
+import { tipOf } from '../src/systems/deathNotes';
 import { press, scriptedGame } from './helpers';
 import { goTo, record, slay } from './worldHelpers';
 
@@ -253,6 +257,37 @@ describe('journeys (ui/journeys.ts)', () => {
     at(DYING_MS + 3100);
     j.update(0);
     await flushed();
+    expect(asked.at(-1)).toBe('lift'); // (what the blow teaches stays on over the world until it can be read: tests/veilWords.test.ts)
+  });
+
+  it('a fall whose line is read on the page that asks where to rise holds no longer for a journey broken off before it', async () => {
+    const kept = new Map<string, string>(); // (where the epigraphs already said are kept: without it none is)
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+    const g = createWorldGame();
+    const { veil, asked, covers } = fakeVeil();
+    const j = createJourneys(g, veil);
+    const gate = gatePlace('hub_australia')!;
+    g.events.emit('GateEntering', { gate: gate.id, x: gate.x, z: gate.z, frames: 60 }); // a walk into a gate, whose realm's epigraph takes seconds to read, broken off by a fight
+    j.update(0);
+    expect(asked).toEqual([expect.stringMatching(/^cover .+ · \S/), 'back']);
+    vi.unstubAllGlobals();
+    const candle = candlesOf()[0];
+    g.overworld!.candles.add(candle.id);
+    goTo(g, candle.x, candle.z);
+    g.player.ask = true;
+    g.events.emit('Died', { entity: g.player.id, killer: null, at: pos(g) });
+    at(DYING_MS + 100);
+    j.update(0);
+    expect(asked.at(-1)).toBe('cover '); // the page stands on the dark, and nothing is written on it
+    await covers();
+    g.events.emit('Respawned', { entity: g.player.id });
+    j.before(emptyInput());
+    const dark = DYING_MS + 2000;
+    at(dark);
+    j.update(0);
+    at(dark + 1000);
+    j.update(0);
+    await flushed();
     expect(asked.at(-1)).toBe('lift');
   });
 });
@@ -444,6 +479,23 @@ describe('what is said on the way', () => {
     }
     setLocale(0);
     expect(['innsmouth_alert', 'dream_wood_gate', 'dream_deeper', 'vermont_cylinder'].map(gateCalled)).toEqual(['The Alert', 'Gate of Deeper Slumber', 'Gate of Deeper Slumber', 'Brain Cylinder']);
+  });
+
+  it('keeps each sentence of what is taught whole, in every language, and loses no letter by it (2026-12-29)', () => {
+    expect(sentencesOf('It comes down where it stands. The weight lands late: roll to the side as it does.')).toEqual(['It comes down where it stands.', 'The weight lands late: roll to the side as it does.']);
+    expect(sentencesOf('Es holt aus… dann erst schlägt es zu. „Zurück!“ Und zur Seite.')).toEqual(['Es holt aus… dann erst schlägt es zu.', '„Zurück!“', 'Und zur Seite.']);
+    expect(sentencesOf('Il recule ? Suivez-le. « Non ! » Attendez.')).toEqual(['Il recule ?', 'Suivez-le.', '« Non ! »', 'Attendez.']);
+    expect(sentencesOf('¿Se aparta? ¡Sígalo!')).toEqual(['¿Se aparta?', '¡Sígalo!']);
+    for (let l = 0; l < 4; l++) {
+      setLocale(l);
+      for (const move of ATTACK_IDS) {
+        const line = story(tipOf(move)!);
+        const said = sentencesOf(line);
+        expect(said.join(' '), `${move}, ${l}`).toBe(line);
+        expect(said.every((x) => x.length > 2), `${move}, ${l}: ${said.join(' | ')}`).toBe(true);
+      }
+    }
+    setLocale(0);
   });
 
   it('UNMADE stands on while the world is unmade behind it, and has begun to go before nothing of that is left', () => {

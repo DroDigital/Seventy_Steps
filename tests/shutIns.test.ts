@@ -18,10 +18,13 @@ import { DOOR_DEEPER, recessOf } from '../src/render/houseDetail';
 import { housePieces } from '../src/render/houseMesh';
 import { houseShape } from '../src/render/houseShape';
 import { regionStone } from '../src/render/propMeshes';
-import { resolveCapsule } from '../src/world/colliders';
+import { colliderGap, resolveCapsule } from '../src/world/colliders';
+import { houseFrame, houseHalf, PORTICO, porticoColumns } from '../src/world/houseAddons';
+import { propColliders, type Prop } from '../src/world/props';
 import { regionPlan } from '../src/world/regionPlan';
 import { shutInSpot } from '../src/world/shutInAt';
 import { LEAF_IN, shutFront } from '../src/world/shutInHouse';
+import { clearSight, hiddenBy, looksAt, SHUT_SIGHT } from '../src/world/shutInSight';
 import { createWorldCollision } from '../src/world/worldCollision';
 import { regionAt, toWorld } from '../src/world/worldMap';
 import { goTo, record } from './worldHelpers';
@@ -58,6 +61,42 @@ describe('those shut in behind the lit doors', () => {
       }
       expect(Math.hypot(place.x - step.x, place.z - step.z), s.id).toBeLessThan(WORLD.reach - 0.6);
     }
+  });
+
+  it('shows its lantern and its lit window to whoever comes to it: no tree stands before them', () => { // (2026-12-29: Munroe's hid both from a third of the land before his house)
+    for (const s of SHUT_INS) {
+      const { house } = shutInSpot(s.id)!;
+      const { looks, hides } = looksAt(house, shutFront(house)!, [...regionPlan(regionOf(s.region)).props.values()].flat());
+      for (const at of ['lantern', 'window']) expect(looks.filter((l) => l.at === at).length, `${s.id}: the places the ${at} is looked for from`).toBeGreaterThan(20);
+      expect(hiddenBy(hides) / looks.length, `${s.id}: the share of the looks at its lights that something hides`).toBeLessThanOrEqual(SHUT_SIGHT.hidden);
+    }
+  });
+
+  it('has no column of its portico before the door or the lit window', () => { // (2026-12-29: one stood squarely before the lit window at Ilarnek)
+    let halls = 0;
+    for (const s of SHUT_INS) {
+      const { house } = shutInSpot(s.id)!;
+      const { window: glass } = shutFront(house)!;
+      const columns = porticoColumns(house);
+      if (columns.length) halls++;
+      for (const [x] of columns) for (const seen of [0, glass.x]) expect(Math.abs(x - seen), `${s.id}: a column ${x.toFixed(1)} m along, and what is seen at ${seen.toFixed(1)} m`).toBeGreaterThan(PORTICO.r + 0.6);
+      const others = [...regionPlan(regionOf(s.region)).props.values()].flat().filter((p) => p !== house && Math.hypot(p.x - house.x, p.z - house.z) < 20).flatMap((p) => propColliders(p));
+      for (const [x, z] of columns) {
+        const at = houseFrame(house)(x, z);
+        for (const c of others) expect(colliderGap(c, at.x, at.z), `${s.id}: something stands where a column does`).toBeGreaterThan(PORTICO.r);
+      }
+    }
+    expect(halls).toBeGreaterThan(0);
+  });
+
+  it('loses no tree but the one that hides it', () => {
+    const { house } = shutInSpot('munroe')!;
+    const [in_, d] = [houseFrame(house), houseHalf(house)[1]];
+    const tree = (x: number, z: number): Prop => ({ kind: 'tree', ...in_(x, z), y: house.y, w: 0.3, d: 0.3, h: 5.6, yaw: 0, seed: 1 });
+    const [before, beside, behind, far] = [tree(3.1, d + 3.8), tree(9, d - 1), tree(2, -d - 4), tree(2, d + 23)];
+    const props = [house, beside, before, behind, far];
+    clearSight(house, shutFront(house)!, props);
+    expect(props).toEqual([house, beside, behind, far]);
   });
 
   it('has its door where the knuckles find it: as deep in the wall as it is drawn', () => {

@@ -5,7 +5,7 @@ import { LOOKS, lookOf } from '../src/data/looks';
 import { REGIONS } from '../src/data/regions';
 import { NIGHT_DARK } from '../src/data/lifeTuning';
 import { FOG } from '../src/data/tuning';
-import { FOG_GLSL } from '../src/render/shaders/fog';
+import { FOG_GLSL, mistShown } from '../src/render/shaders/fog';
 import type { PostPass } from '../src/render/postPass';
 import { createVolumetricFog, easeFog, fogOf } from '../src/render/volumetricFog';
 
@@ -79,6 +79,35 @@ describe('volumetric fog (playtest rounds 16 and 23)', () => {
     const shown = (peak: number) => peak / (1 + peak / FOG.glowLimit);
     expect(shown(0.01)).toBeGreaterThan(0.009); // a faint halo keeps at least 90% of its light
     expect(shown(12)).toBeLessThan(0.15); // even twelve white halos leave room for the scene
+  });
+
+  it('is never brighter than the colours its realm has for it, and as it was up to its own colour (2026-12-29: a blaze in rings before Goody Manton\'s)', () => {
+    for (const id of ['hub', 'arkham', 'dreamlands']) {
+      const full = Math.max(...LOOKS[id]!.mist);
+      const shown = (own: number): number => mistShown(own * full, full) / full; // (both against the realm's own colour at full)
+      for (let own = 0.05; own < 6; own += 0.05) {
+        expect(shown(own), `${id} ${own}`).toBeLessThanOrEqual(own + 1e-9);
+        expect(shown(own + 0.05), `${id} ${own}: brighter stays brighter, or no lane or bank would be seen in it`).toBeGreaterThanOrEqual(shown(own));
+        expect(shown(own), `${id} ${own}`).toBeLessThanOrEqual(FOG.bright.pale);
+      }
+      expect(shown(1), id).toBe(1);
+      expect(shown(1.3), id).toBeGreaterThan(1.2); // the glow of it on the moon's side, which the author likes, is kept
+    }
+    // the shader: the mist alone is eased, before the lamps' halos are laid in it, by the share of it there is and the full colour of the realm
+    const scaled = FOG_GLSL.indexOf('vec3 light = mist.rgb * mistScale(mist);');
+    expect(scaled).toBeGreaterThan(FOG_GLSL.indexOf('float mistScale(vec4 mist)'));
+    expect(FOG_GLSL.indexOf('light += halo / (1.0')).toBeGreaterThan(scaled);
+    expect(FOG_GLSL).toContain('/ max(1.0 - mist.a, 1e-3)');
+  });
+
+  it("measures its brightness against the realm's mist at full, whatever the night takes from it", () => {
+    const v3 = () => ({ value: new THREE.Vector3() }), v4 = () => ({ value: new THREE.Vector4() });
+    const uniforms = { uFog: v4(), uFogAir: v4(), uFogColor: v3(), uFogDrift: v3(), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uShaft: { value: new THREE.Vector4(1, 0.9, 56, 0) } };
+    const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
+    fog.update(new THREE.PerspectiveCamera(), 10, { region: 'arkham', enclosed: false, ground: 0, stress: 0, setting: 1, dark: 1 });
+    expect(uniforms.uShaft.value.w).toBeCloseTo(Math.max(...lookOf('arkham').mist), 6);
+    expect(Math.max(...uniforms.uFogColor.value.toArray())).toBeLessThanOrEqual(uniforms.uShaft.value.w + 1e-9);
+    expect(uniforms.uShaft.value.toArray().slice(0, 3)).toEqual([1, 0.9, 56]); // the shafts' own numbers stay theirs (render/moonShafts.ts)
   });
 
   it("a roofed dungeon room takes the crypt-mist; out of doors, the region's (the hub's where there is none)", () => {

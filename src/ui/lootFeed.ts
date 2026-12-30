@@ -30,7 +30,7 @@ export interface FeedLine {
   n: number;
   worth: number;
   theirs?: boolean; // it went into the companion's own pocket (local co-op)
-  at: number; // when it was last added to, milliseconds
+  at: number; // when it was last added to, milliseconds of the list's clock
 }
 
 /** Adds what was taken (or refused) to the list, on the line that already tells of it if one is still up; the oldest goes when there are too many. */
@@ -56,8 +56,16 @@ export function lineTail(g: Game, l: FeedLine): string {
 /** A hue as the interface writes it: lighter, so that a small mark reads on the dark. */
 const inked = (id: LootId): string => `rgb(${LOOT_HUES[id].map((v) => Math.round(255 * (0.3 + 0.7 * v))).join(',')})`;
 
+/** Where its lowest line stands: over the counts, or over the companion's vitals. */
+const bottomOf = (g: Game): number => (g.coop ? LOOT_FEED.bottom.companion : LOOT_FEED.bottom.alone);
+
 export interface LootFeed {
-  /** `held`: the list's clock stands, for something lies over it (the great words in a narrow picture: ui/hud.ts). */
+  /** How far up the screen it reaches from the lower edge, in the interface's own pixels; 0 while no line is up. */
+  readonly reach: number;
+  /**
+   * `held`: the list's clock stands, for it cannot be read now: something lies over it (the great words in a narrow picture: ui/hud.ts), or a screen or a cutscene is on. What was picked up as somebody began
+   * to speak is still told when they have done.
+   */
   update(page: number, held?: boolean): void;
   clear(): void;
 }
@@ -71,6 +79,8 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
   };
   const box = part('loot', parent);
   const lines: FeedLine[] = [];
+  let drawn = -Infinity; // the clock as it was last drawn
+  let [counted, tall] = [0, 0]; // its lines as they last were, and how high they stood then
   const rows = Array.from({ length: LOOT_FEED.most }, () => {
     const row = part('row', box);
     return { row, whose: part('whose', row, t('coop.tag')), sign: part('sign', row), name: part('name', row), count: part('many', row), tail: part('tail', row), shown: '' };
@@ -86,11 +96,14 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
   g.events.on('Looted', ({ item, n, worth, into }) => tell({ id: item, refused: false, n, worth, theirs: isCompanion(g, into) }));
   g.events.on('LootRefused', ({ item }) => tell({ id: item, refused: true, n: 0, worth: 0 }));
   return {
+    get reach() {
+      return counted ? tall + bottomOf(g) : 0;
+    },
     update(page, held = false) {
       clock.set(page, held);
       const { now } = clock;
       while (lines.length && lineAlpha(now - lines[0].at) <= 0) lines.shift();
-      setStyle(box, 'bottom', `${g.coop ? LOOT_FEED.bottom.companion : LOOT_FEED.bottom.alone}px`);
+      setStyle(box, 'bottom', `${bottomOf(g)}px`);
       flag(box, 'on', lines.some((l) => lineAlpha(now - l.at) >= 1)); // (its dark goes as the last of them does)
       const first = rows.length - lines.length; // the newest is always the lowest row
       rows.forEach((r, i) => {
@@ -109,10 +122,12 @@ export function createLootFeed(g: Game, parent: HTMLElement, poke: () => void): 
         const key = `${l.id}${l.refused}${l.at}`;
         if (key === r.shown) return;
         r.shown = key;
-        if (now - l.at > 60 || reducedMotion()) return; // (a line that only went up by one is not new: it stays as it stands)
+        if (l.at < drawn || reducedMotion()) return; // (a line that only went up by one is not new: it stays as it stands)
         r.row.animate([{ transform: 'translateX(14px)', filter: 'brightness(1.9)' }, { transform: 'none', filter: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
         r.sign.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
       });
+      drawn = now;
+      if (lines.length !== counted) [counted, tall] = [lines.length, lines.length ? box.offsetHeight : 0]; // (the page is asked only when a line comes or goes)
     },
     clear: () => void (lines.length = 0),
   };

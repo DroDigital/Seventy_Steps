@@ -356,6 +356,12 @@ export const FOG = {
   glow: 1, // how strongly the lamps shine in the mist (round 23: the mist is lower, so they meet less of it)...
   lantern: 0.35, // ...and the investigator's own lantern, that is in the low mist itself, and would wash the stones about them
   glowLimit: 0.12, // peak channel the lantern and all local lights together can add through the mist
+  // (2026-12-29) How bright the mist itself may be, against its realm's own colour at full: up to `knee` as the moon and the banks have it, and past it
+  // along a shoulder toward `most`. It is added after the scene's tones are mapped and had none of its own. Where the eye looks toward a low moon
+  // through a bank that something stirs it came to twice its colour, past every colour the palette has for it: a white-yellow blaze in hard rings,
+  // and nothing to be seen through it (Goody Manton's in Arkham). `pale` in a realm whose mist is pale of itself (its brightest channel `from`):
+  // there the palette has colours on up to white, and the Dreamlands' glow is theirs. Measured realm by realm: tests/palette.test.ts.
+  bright: { knee: 1.1, most: 1.3, pale: 1.7, from: [0.68, 0.76] as const },
   start: 5, // metres from the lens where the mist begins to gather...
   full: 15, // ...and where it is whole: the ground about the investigator, where a fight is, keeps its contrast (round 23)
   madness: 0.6, // a failing mind thickens it: this much more at full stress

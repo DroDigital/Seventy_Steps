@@ -83,9 +83,10 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
   const chapter = part ? `${t('journey.part', { n: roman(part.n) })}  ·  ${partName(part.def.id)}` : t('journal.story');
   if (underway(g)) resources(p, [{ label: t('journal.tab.quests'), value: underway(g), hot: true, mark: 'quill' }]);
   const { split, list } = columns(p);
+  split.style.setProperty('--widest', '168px'); // (its picture lower than on other pages: under the note stand the steps, and the open one, the last, was cut off below)
   list.classList.add('emblems');
-  let first: InspectSpec | undefined;
-  const put = (row: HTMLElement, spec: InspectSpec): void => (tagInspect(row, spec), void (first ??= spec));
+  let first: InspectSpec | undefined; // the leaf the page opens on: what is followed, else the topmost
+  const put = (row: HTMLElement, spec: InspectSpec, held = false): void => (tagInspect(row, spec), void (first = held ? spec : first ?? spec));
 
   const line = (id: string): void => {
     const q = QUESTS[id];
@@ -107,7 +108,7 @@ function questsTab(p: HTMLElement, g: Game, again: () => void): void {
       art: goalArt(g, goal, boss),
       note: q.main && lead?.title === q.title ? lead.text : story(stage.note),
       body: (host) => steps(host, g, id),
-    });
+    }, followed === id);
   };
   const [main, side] = [open.filter((id) => QUESTS[id].main), open.filter((id) => !QUESTS[id].main)];
   if (main.length || lead) heading(list, t('journal.story'));

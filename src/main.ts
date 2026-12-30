@@ -210,9 +210,9 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const game = !__DEMO__ && opts.arena ? createGame({ creature, variant, bare: true }) : createWorldGame({ save: saved ?? undefined, carry: carry ?? undefined, difficulty: opts.difficulty, demo: EDITION === 'demo' });
   void refreshMountEntitlement(game);
   addEventListener('focus', () => void refreshMountEntitlement(game));
-  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared'), mark: 'quill' }), 6000);
-  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered'), mark: 'quill' }), 6000); // (systems/save.ts)
-  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance'), mark: 'moon' }), 6500);
+  if (uncleared) setTimeout(() => game.events.emit('Notice', { text: t('n.slotUncleared'), mark: 'quill', must: true }), 6000);
+  if (!opts.arena && takeRecovery()) setTimeout(() => game.events.emit('Notice', { text: t('n.recovered'), mark: 'quill', must: true }), 6000); // (systems/save.ts)
+  if (saved?.cycle && (saved.balance ?? 0) < JOURNEY_BALANCE_VERSION) setTimeout(() => game.events.emit('Notice', { text: t('n.journeyBalance'), mark: 'moon', must: true }), 6500);
   if (opts.intro && !opts.arena) wakeKneeling(game); // the wake (render/cinema.ts) begins on one knee
   else if (!opts.arena && !saved) {
     const s = game.overworld && signPlace(game.overworld.sign);

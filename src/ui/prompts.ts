@@ -13,7 +13,7 @@ import { canRaise } from '../systems/coopLife';
 import { fightAction, fightPrompt } from '../systems/fightActions';
 import { fogThreat } from '../systems/fogGates';
 import { gateGrade, gateNear } from '../systems/gateWalk';
-import { landAhead } from '../systems/guidance';
+import { landLine } from '../systems/guidance';
 import { mountUnlocked } from '../systems/mounts';
 import { signCalls, type SignCall } from '../systems/signCalls';
 import { grave, type Grade } from '../systems/threat';
@@ -52,8 +52,8 @@ function about(key: Key, name: string): Pick<PromptLine, 'before' | 'name' | 'af
 const verbOf = (near: Interactable): Key =>
   near.door ? (near.door === 'strange' ? 'hud.knockAt' : 'hud.callOn') : near.kind === 'npc' ? 'hud.talkTo' : near.kind === 'sign' ? 'hud.restAt' : 'hud.passThrough';
 
-/** `taught`: the first steps' card has done with the summons, so that this may say it (ui/firstSteps.ts). */
-export function createPrompts(g: Game, taught: () => boolean): { pick(now: number, seen: boolean): PromptLine | null } {
+/** `taught`: the first steps' card has done with the summons, so that this may say it (ui/firstSteps.ts). `told`: whether the notice that is up names this already (ui/notices.ts). */
+export function createPrompts(g: Game, taught: () => boolean, told: (what: string) => boolean = () => false): { pick(now: number, seen: boolean): PromptLine | null } {
   let calls = { at: -Infinity, of: new Map<string, SignCall[]>() };
   /** Whether a sign has levels, star-stones or relics waiting to be spent there. */
   const waits = (sign: string): boolean => {
@@ -71,8 +71,9 @@ export function createPrompts(g: Game, taught: () => boolean): { pick(now: numbe
       const near = interactable(g);
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)
       if (gate) return { ...about('hud.gateLeads', story(gate.leads)), grade: gateGrade(g, gate.id) };
-      const land = !act && !near ? landAhead(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27)
-      if (land) return { ...about('hud.landAhead', story(getRegion(land.region)!.name)), grade: land.grade };
+      const land = !act && !near ? landLine(g) : null; // a border has no key either: headed for a realm past their strength, the line says which it is (2026-12-27)
+      const ahead = land ? story(getRegion(land.region)!.name) : '';
+      if (land && !told(ahead)) return { ...about('hud.landAhead', ahead), grade: land.grade }; // (while the warning of it is up, that says it: the line takes over from it)
       const mounted = g.player.mount.active;
       const key = mounted ? mounted : mountUnlocked(g) && taught() ? `summon:${g.player.mount.selected}` : '';
       if (key !== mount) [mount, mountUntil] = [key, 0];
