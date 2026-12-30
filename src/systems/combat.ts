@@ -54,6 +54,7 @@ export interface Blow {
   ranged?: boolean; // a shot: it never ripostes, the opening a parry or a shot makes is the hand's to take (round 60)
   thrown?: boolean; // a flask, what goes up of it, a bolt: nor does it (2026-12-26)
   credit?: Entity; // who is owed for a kill when the blow itself comes from no combatant (a dungeon trap)
+  move?: string; // which of its striker's blows it is, where that need not be the one they are at now (a bolt under way, a mark, a wave, a pool; the void: deathNotes.ts)
 }
 
 export interface Defender {
@@ -207,7 +208,7 @@ export function strike(g: Game, attacker: Entity, target: Entity, blow: Blow, fr
     ta.hitstop = stop;
   }
   if (isPilot(g, target) && foe && (outcome === 'stagger' || outcome === 'riposte')) ward(g, target, ta.hitstop); // their hands taken: what follows passes them by (escape.ts)
-  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.light && { light: true }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
+  g.events.emit('Hit', { attacker, target, outcome, damage, ...(blow.lingering && { lingering: true }), ...(blow.light && { light: true }), ...(blow.move && { move: blow.move }), ...(damage > 0 && { ...(blow.keen && { keen: true }), ...(blow.silver && { silver: true }) }) });
   if (outcome === 'kill') g.events.emit('Died', { entity: target, killer: creditOf(g, blow.credit ?? attacker), at: { ...tt.pos } }); // (a companion's or trap's kill is the host's: seats.ts)
   return outcome;
 }

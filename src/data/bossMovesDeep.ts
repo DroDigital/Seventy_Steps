@@ -12,12 +12,12 @@ export const DEEP_MOVES = {
     // within 4.85 m, the veil picked from 3 to 5.80 m so its groping follow-up (`lashL` fanned across the front, 4.80/1.00 m) reaches
     // where it was chosen, the bog picked no further than 14 m; the gouts and the embers leave the `lip` inside the cleft
     yeb_tendrils: own('tentacle_burst', { windup: 34, arc: [180, -180], reach: 1.551, radius: 0.33, range: [0, 1.881], by: 'lashR' }, 'Its tendrils sweep all the way round. Be beyond them, or roll through.'),
-    yeb_ichor: own('spit', { windup: 34, bolts: { count: 2, spread: 16, at: [0, 3.13, 0.97] }, pool: { radius: 1.1 }, by: 'cleft', from: 'lip' }, 'Two gouts of ichor, high. Move as they rise, and keep off the pools.'),
+    yeb_ichor: own('spit', { windup: 34, bolts: { count: 2, spread: 16, at: [0, 3.13, 0.97] }, pool: { radius: 1.1 }, by: 'cleft', from: 'lip' }, 'Two gouts of ichor, high. Walk back as they rise, and keep off the pools.'),
     yeb_veil: own('darkness', { windup: 30, follow: 'yeb_grope', range: [1.163, 2.249], by: 'plates' }, 'It puts out the light and gropes for you in the dark. Roll as the light dies.'),
     yeb_grope: link('tentacle_burst', { windup: 18, arc: [90, -90], reach: 1.861, radius: 0.388, power: 0.9, by: 'lashL' }),
     yeb_flames: own('conflagration', { windup: 40, marks: { spokes: 5, count: 10, delay: 32 }, by: 'supports' }, 'Fire runs out of it along five lines. Stand in the dark between them.'),
     yeb_bog: own('pool', { windup: 28, pool: { radius: 2.4, life: 240, power: 0.35 }, range: [2, 5.429], by: 'lashR' }, 'The ground under you turns to burning bog. Get out of it.'),
-    yeb_embers: own('mortar', { bolts: { count: 6, spread: 100, at: [0, 3.42, 0.79] }, by: 'cleft', from: 'lip' }, 'Six embers thrown high and wide. Leave where they fall.'),
+    yeb_embers: own('mortar', { bolts: { count: 6, spread: 100, at: [0, 3.42, 0.79] }, by: 'cleft', from: 'lip' }, 'Six embers thrown high and wide. Walk straight back while they are in the air.'),
   },
   yig: {
     yig_fangs: own('bite', { windup: 20, reach: 1.4, lunge: 1, by: 'head' }, 'The Father of Serpents bites quick and far. Guard it, or stand off.'),
@@ -30,7 +30,7 @@ export const DEEP_MOVES = {
     yig_rattle: own('toxic_cloud', { windup: 42, cloud: { radius: 2.6, drift: 1.2 }, by: 'jaw', from: 'mouth' }, 'Poisoned air rolls after you, a little quicker than most. Keep ahead of it.'),
   },
   tsathoggua: {
-    tsath_tongue: own('bite', { windup: 22, power: 1, reach: 2.2, radius: 0.35, lunge: 0, range: [0, 2.45], by: 'tongue' }, 'His tongue reaches far and narrow. Step aside of it, not back.'),
+    tsath_tongue: own('bite', { windup: 22, power: 1, reach: 2.2, radius: 0.35, lunge: 0, range: [0, 2.45], by: 'tongue' }, 'His tongue reaches far and narrow. Guard it, or roll aside.'),
     tsath_belly: own('slam', { windup: 40, radius: 0.92, range: [0, 2.32], by: 'belly' }, 'He flops his whole bulk down, slowly. Roll aside as he falls.'),
     tsath_slime: own('spit', { windup: 34, pool: { radius: 1.6, life: 300 }, by: 'jaw', from: 'mouth' }, 'Black slime, thrown high. It leaves a wide pool: keep off it.'),
     tsath_miasma: own('toxic_cloud', { windup: 46, cloud: { count: 3, radius: 2.4, drift: 0.7 }, by: 'jaw', from: 'mouth' }, 'His miasma rises in three slow banks. Walk out of them.'),
@@ -50,17 +50,17 @@ export const DEEP_MOVES = {
     nug_pound_2: link('slam', { windup: 26, reach: 1.415, radius: 0.504, by: 'fistR' }),
     nug_drone: own('roar', { windup: 30, active: 30, sanity: 0.8, by: 'maw', from: 'throat' }, 'A long drone takes the mind slowly. Steady yourself before it ends.'),
     nug_rumble: own('quake', { windup: 30, wave: { speed: 8.5, width: 0.9, reach: 14 }, range: [0, 8.717], by: 'rump' }, 'A quick, thin ring runs out through the ground. Roll it as it reaches you.'),
-    nug_roll: own('charge', { active: 20, lunge: 7, reach: 1.008, radius: 0.64, range: [3.102, 5.971], by: 'shoulderR' }, 'It rolls its bulk at you. Step aside at the last.'),
+    nug_roll: own('charge', { active: 20, lunge: 7, reach: 1.008, radius: 0.64, range: [3.102, 5.971], by: 'shoulderR' }, 'It rolls its bulk at you. Roll aside at the last.'),
     nug_burst: own('aoe_ring', { windup: 38, radius: 3.2, tight: true, range: [0, 1.993], by: 'folds' }, 'It bursts outward all about. Be beyond it, or roll as it breaks.'),
     nug_boils: own('eruption', { windup: 32, marks: { pattern: 'rain', count: 7, ring: [0, 6], delay: 44, radius: 1.4 }, by: 'back' }, 'Boils burst on the ground about you, one after another. Keep moving between them.'),
   },
   bokrug: {
     // §64 as staged (2026-12-22, Phase 16d): no number changed, each blow given to the part of him that does it
     bokrug_jaws: own('bite', { windup: 22, reach: 1.6, arc: [30, -30], by: 'jaws' }, "The water-lizard's jaws snap wide. Guard, or stand off."),
-    bokrug_lunge: own('charge', { windup: 28, active: 16, recovery: 10, follow: 'bokrug_thrash', by: 'belly' }, 'It lunges the length of the shore and thrashes where it stops. Step aside, then away.'),
+    bokrug_lunge: own('charge', { windup: 28, active: 16, recovery: 10, follow: 'bokrug_thrash', by: 'belly' }, 'It lunges the length of the shore and thrashes where it stops. Guard, or roll aside as it comes.'),
     bokrug_thrash: link('sweep', { windup: 14, arc: [140, -140], reach: 1.6, by: 'tail' }),
     bokrug_mire: own('pool', { pool: { radius: 2.2 }, by: 'forefootR' }, "The lake's mire spreads under you. Leave it."),
-    bokrug_flood: own('tidal_surge', { windup: 50, wave: { speed: 7.5, width: 2, lane: { half: 6, push: 4 } }, by: 'belly' }, 'The lake comes down the lane at you. Roll into it as it comes, or leave the lane.'),
+    bokrug_flood: own('tidal_surge', { windup: 50, wave: { speed: 7.5, width: 2, lane: { half: 6, push: 4 } }, by: 'belly' }, 'The lake comes down the lane at you. Roll into it as it comes; no guard holds it.'),
     bokrug_doom: own('vortex', { windup: 30, active: 58, pull: { range: 13 }, follow: 'bokrug_doom_burst', by: 'fin' }, 'The doom of Sarnath draws you to the water. Run, then roll as it breaks.'),
     bokrug_doom_burst: link('vortex_burst', { windup: 18, radius: 4.6, by: 'head' }),
   },
@@ -73,20 +73,20 @@ export const DEEP_MOVES = {
     greatones_descent: link('dive', { windup: 20, lunge: 3, power: 1.2, by: 'footL' }),
     greatones_dance: own('procession', { marks: { rings: 4, count: 6, radius: 1.1 }, by: 'hands' }, 'The gods dance on the peak in rows, a gap in each. Find the gap each time.'),
     greatones_stars: own('starfall', { marks: { count: 6, ring: [0, 8], stagger: 12 }, by: 'hands', from: 'crown' }, 'Stars fall slowly, one at a time. Step off each mark before it falls.'),
-    greatones_glance: own('sweep_beam', { windup: 48, sweep: { arc: [60, -60], length: 20, width: 0.9 }, by: 'head', from: 'eyes' }, 'Its gaze sweeps a narrow arc, very far. Get out of its arc, or roll through.'),
+    greatones_glance: own('sweep_beam', { windup: 48, sweep: { arc: [60, -60], length: 20, width: 0.9 }, by: 'head', from: 'eyes' }, 'Its gaze sweeps a narrow arc, very far. Roll through it as it reaches you.'),
   },
   rhan_tegoth: {
     // §71 reshapes (2026-12-22, Phase 18b; k = 1.579): the embrace held open 10 frames, so its claws go at 20 m/s; the proboscis no longer
     // than it is, the head thrown behind it; the claws' sweeps over 14, 10 and 10 frames; the charge over 30, picked where it can touch;
     // the pounding wound up 40, so that both paws are seen to go up, and picked no further than its ring runs
     rhan_suckers: own('grab', { windup: 26, active: 10, reach: 1.5, arc: [40, -40], by: 'limbs' }, 'Its claws open to press you to its million mouths. Roll away the moment they open.'),
-    rhan_proboscis: own('bite', { windup: 20, reach: 1.35, radius: 0.3, lunge: 1.2, by: 'proboscis' }, 'The proboscis darts out far and narrow. Step aside of it.'),
+    rhan_proboscis: own('bite', { windup: 20, reach: 1.35, radius: 0.3, lunge: 1.2, by: 'proboscis' }, 'The proboscis darts out far and narrow. Guard it, or roll aside.'),
     rhan_claws: own('sweep', { windup: 24, active: 14, range: [0, 2], arc: [80, -80], by: 'foreclaws' }, 'Its claws sweep before it. Roll through, toward it.'),
     rhan_feast: own('combo', { windup: 22, active: 10, arc: [60, -45], follow: 'rhan_feast_2', by: 'foreclawR' }, 'Claw, claw, and the proboscis. Guard the claws; roll the last.'),
     rhan_feast_2: link('combo_2', { windup: 16, active: 10, arc: [-45, 60], follow: 'rhan_feast_3', by: 'foreclawL' }),
     rhan_feast_3: link('combo_3', { windup: 30, reach: 1.35, radius: 0.4, lunge: 1, by: 'proboscis' }),
     rhan_throne: own('charge', { windup: 38, active: 30, lunge: 7, range: [4, 7.5], by: 'body' }, 'It starts forward and comes at you on all six. Step aside at the last.'),
-    rhan_hum: own('roar', { windup: 28, active: 18, by: 'head', from: 'proboscis' }, 'It bays like a trumpet, and the mind goes with it. Steady yourself.'),
+    rhan_hum: own('roar', { windup: 28, active: 18, by: 'head', from: 'proboscis' }, 'It bays like a trumpet, and the mind goes with it. Put stone between you, and steady yourself after.'),
     rhan_stomp: own('quake', { windup: 40, range: [0, 9.5], wave: { speed: 7.5, width: 1.2, reach: 11 }, by: 'forepaws' }, 'A ring runs out from where it stamps. Roll through it.'),
   },
   cthulhu: {
@@ -99,9 +99,9 @@ export const DEEP_MOVES = {
     cthulhu_claw_2: link('sweep', { windup: 14, active: 30, power: 0.35, arc: [35, -35], reach: 4.15, radius: 1, tight: true, by: 'pawR' }), // (2026-12-25, the rebalance: power 1 to 0.7: it caught whoever dodged the first more often than whoever stood under it) (2026-12-25, eased after it was played: power 0.7 to 0.35, what catches a dodge weighs less)
     cthulhu_seize: own('grab', { windup: 102, active: 15, power: 1.8, reach: 3.6, radius: 1, arc: [20, -20], range: [0, 1], tight: true, by: 'paws' }, 'Both his claws close on you. Roll away; no guard holds them.'), // (2026-12-25, the rebalance: power 1.4 to 1.8, the claw's 1.6 to 1.9, the fall's 2.4 to 2.2: what a dodge leaves behind weighs more, what catches a dodge less)
     cthulhu_call: own('roar', { windup: 36, active: 24, range: [7, 24], by: 'head', from: 'mouth' }, 'The call that drove the sensitive mad. Steady yourself.'), // (2026-12-25, the rebalance: 0 to 18 m before. Two of his acts in five were calls, at whoever hacked at his feet: there he strikes)
-    cthulhu_surge: own('tidal_surge', { windup: 48, wave: { speed: 6, width: 2.6, lane: { half: 7, push: 3.5 } }, by: 'paws' }, 'The sea comes down the lane. Roll into it as it reaches you, or leave the lane.'),
+    cthulhu_surge: own('tidal_surge', { windup: 48, wave: { speed: 6, width: 2.6, lane: { half: 7, push: 3.5 } }, by: 'paws' }, 'The sea comes down the lane. Run back, and roll into it as it reaches you; no guard holds it.'),
     cthulhu_fall: own('crushing_blow', { windup: 120, power: 2.2, reach: 3.2, radius: 2.6, range: [0, 1.28], tight: true, by: 'breast' }, 'His whole weight, lifted a long breath. Roll as it falls, then strike while he rises.'),
-    cthulhu_wings: own('wind_push', { windup: 102, arc: [80, -80], reach: 5.2, radius: 2.7, push: 3.5, range: [0, 1.7], tight: true, by: 'wings' }, 'His wings beat and throw you back. Guard it.'),
+    cthulhu_wings: own('wind_push', { windup: 102, arc: [80, -80], reach: 5.2, radius: 2.7, push: 3.5, range: [0, 1.7], tight: true, by: 'wings' }, 'His wings beat and throw you back. No guard stands against it: roll as they beat.'),
     cthulhu_rise: own('tentacle_rise', { marks: { seek: { speed: 4.2, lock: 26 } }, by: 'paws' }, 'Three tentacles creep after your feet, then hold. Roll the moment they hold.'),
     cthulhu_drown: own('vortex', { windup: 30, pull: { speed: 3.2 }, follow: 'cthulhu_drown_burst', by: 'paws' }, 'The sunken city draws you down. Run, then roll as it breaks.'),
     cthulhu_drown_burst: link('vortex_burst', { windup: 22, radius: 4.4, by: 'breast' }),
@@ -115,10 +115,10 @@ export const DEEP_MOVES = {
     ghatan_tentacles: own('tentacle_burst', { windup: 72, active: 24, recovery: 40, arc: [180, -180], reach: 3.2, radius: 1.3, range: [0, 1.4], tight: true, by: 'skirt' }, 'Its tentacles sweep all the way round, slowly. Be beyond them, or roll.'),
     ghatan_crush: own('slam', { windup: 84, active: 5, recovery: 44, reach: 2.4, radius: 1.9, range: [0, 1.35], tight: true, by: 'mass' }, 'It brings down its whole mass. Roll aside as it falls.'),
     ghatan_tremor: own('quake', { windup: 38, wave: { speed: 5, width: 2, reach: 12 }, by: 'mass' }, 'A broad, slow ring runs out of the mountain. Roll through it.'),
-    ghatan_lava: own('conflagration', { windup: 46, marks: { spokes: 6, ring: [1.6, 3.5], leaves: { radius: 1.35, life: 180, tick: 24, power: 0.16 } }, by: 'mass' }, 'Lava runs out of Yaddith-Gho along six lines. Stand in the dark between them.'),
+    ghatan_lava: own('conflagration', { windup: 46, marks: { spokes: 6, ring: [1.6, 3.5], leaves: { radius: 1.35, life: 180, tick: 24, power: 0.16 } }, by: 'mass' }, 'Lava runs out of Yaddith-Gho along six lines. Roll aside as the lines show, and keep to the dark.'),
     ghatan_rise: own('tentacle_rise', { marks: { count: 2, seek: { speed: 3.8, lock: 30 } }, by: 'roots' }, 'Two tentacles creep after you, slowly, then hold. Roll as they hold.'),
     ghatan_roar: own('roar', { windup: 22, active: 28, by: 'trunk', from: 'mouth' }, 'Its roar shakes the mountain and the mind. Steady yourself.'),
-    ghatan_vents: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, radius: 1.35, ring: [0, 3.6], delay: 44, leaves: { radius: 1, life: 150, tick: 30, power: 0.12 } }, by: 'mass' }, 'Vents burst about you and burn on. Keep off the marks, and the fire after.'),
+    ghatan_vents: own('eruption', { windup: 30, marks: { pattern: 'rain', look: 'flame', count: 6, radius: 1.35, ring: [0, 3.6], delay: 44, leaves: { radius: 1, life: 150, tick: 30, power: 0.12 } }, by: 'mass' }, 'Vents burst about you and burn on. Roll back from each mark as it bursts, and keep off the fire after.'),
   },
   hastur: {
     // §72 reshapes (2026-12-23, Phase 18c; k = 3.789): the tatters are the mantle's own strips, thrown out one after another in a wave that
@@ -131,7 +131,7 @@ export const DEEP_MOVES = {
     hastur_mask: own('darkness', { windup: 40, follow: 'hastur_sign', by: 'hood', from: 'hood' }, 'The light dies, and the Sign is shown you in the dark. Break its sight at once.'),
     hastur_carcosa: own('dream_cloud', { cloud: { radius: 2.8, drift: 1, life: 360 }, by: 'hem', from: 'hem' }, 'Carcosa drifts after you in two banks. Keep out of them.'),
     hastur_king: own('closing_walls', { windup: 36, range: [3, 20], marks: { radius: 1.2, stagger: 4 }, by: 'sleeves' }, "The King's tatters run round the walls, slow to gather. Come in toward him until they pass."),
-    hastur_star: own('beam', { windup: 56, shot: 26, range: [1.5, 13], by: 'breast', from: 'breast' }, "The mantle opens, and Aldebaran's light pours straight out of it at you. Do not be there."),
+    hastur_star: own('beam', { windup: 56, shot: 26, range: [1.5, 13], by: 'breast', from: 'breast' }, "The mantle opens, and Aldebaran's light pours straight out of it at you. Guard, or roll off its line."),
     hastur_stride: own('teleport', { windup: 34, follow: 'hastur_name', by: 'hem', from: 'hem' }, 'He is upon you, and his name is spoken. Steady yourself, and strike.'),
   },
 } as const satisfies OwnTable;

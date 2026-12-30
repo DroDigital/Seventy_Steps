@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { LOOKS, lookOf, type Look } from '../src/data/looks';
 import { REGIONS } from '../src/data/regions';
 import { ANOMALY, ANOMALY_HUES, luma, rgbToHsv } from '../src/render/palette';
-import { FX } from '../src/data/tuning';
+import { brightnessGamma, FX } from '../src/data/tuning';
 import { ANOMALY_FROM, ANOMALY_TO, buildRealmPalette, FIRE_FROM, gradeTint, gradeTints, matched, PLAIN_FROM, RAMP_STEPS } from '../src/render/realmPalette';
+import { mistShown } from '../src/render/shaders/fog';
 import { lab } from './oklab';
 
 const anomalies = Object.values(ANOMALY);
@@ -103,6 +104,26 @@ describe('a realm\'s palette', () => {
       expect(strange, `${id}: in an anomaly's colour`).toBe(0);
       expect(sum / n, `${id}: off its tint`).toBeLessThan(0.009);
       expect(worst, `${id}: at the most`).toBeLessThan(0.026);
+    }
+  });
+
+  it("has a colour for a realm's mist as bright as it is ever let be (2026-12-29: a white-yellow blaze in rings under a low moon, FOG.bright)", () => {
+    const grain = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => ((v + 0.5) / 16 - 0.5) * FX.ditherSpread[0]);
+    for (const [id, look] of Object.entries(LOOKS)) {
+      const palette = buildRealmPalette(look);
+      const full = Math.max(...look.mist);
+      for (let own = 1; own < 3; own += 0.05) {
+        const k = mistShown(own * full, full) / full;
+        const c = look.mist.map((v) => Math.min(1, v * k) ** brightnessGamma(1)) as [number, number, number]; // (as the screen shows it)
+        const mean = [0, 0, 0];
+        for (const g of grain) {
+          const i = matched(palette, [c[0] + g, c[1] + g, c[2] + g]);
+          expect(i >= ANOMALY_FROM && i < ANOMALY_TO, `${id}, ${own.toFixed(2)} times its colour: in an anomaly's`).toBe(false);
+          for (let j = 0; j < 3; j++) mean[j]! += palette[i]![j]! / grain.length;
+        }
+        const [is, shown] = [lab(c), lab([mean[0]!, mean[1]!, mean[2]!])];
+        expect(Math.hypot(is[1] - shown[1], is[2] - shown[2]), `${id}, ${own.toFixed(2)} times its colour: off its tint`).toBeLessThan(0.03);
+      }
     }
   });
 

@@ -42,6 +42,7 @@ import { createRealmCards } from './realmCards';
 import { createReticle } from './reticle';
 import { createThreatMarks } from './threatMarks';
 import { createTipCard } from './tipCard';
+import { layerSize } from './onPicture';
 import { PICTURE_LAYER } from './uiScale';
 import { createVitals } from './vitals';
 import { createWhispers } from './whispers';
@@ -86,7 +87,8 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   const tipsOn = (): boolean => opts.tips?.() ?? true;
 
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
-  let screenHeld = false; // a cutscene has the screen (hide)
+  let screenHeld = false; // a cutscene has the screen, or a journey the world (hide)
+  let inScene = false; // a cutscene has it (hide)
   let worldGone = false; // a journey has the world (hide)
   const cardsHeld = (): boolean => screenHeld || menuOpen() || !!opts.held?.();
 
@@ -96,8 +98,8 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   const column = createCentreColumn(root); // from the top down
   const whispers = createWhispers(g, column);
   const builds = column.slot();
-  const notices = createNotices(column.slot(), () => dying);
-  const prompts = createPrompts(g, () => !(tipsOn() && tipWaiting(steps, 'mount'))); // (the first steps' card teaches the summons first)
+  const notices = createNotices(column.slot(), () => dying, () => menuOpen() && !g.sheltered);
+  const prompts = createPrompts(g, () => !(tipsOn() && tipWaiting(steps, 'mount')), notices.tells); // (the first steps' card teaches the summons first)
   const promptLine = createPromptLine(column);
   const horrors = column.slot();
 
@@ -175,6 +177,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   return {
     hide(on, gone = false) {
       screenHeld = on || gone;
+      inScene = on;
       worldGone = gone;
       setStyle(root, 'transition', gone ? 'opacity .22s' : 'opacity .6s');
       setStyle(root, 'opacity', screenHeld || dying ? '0' : '1');
@@ -211,13 +214,16 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
       seeCarried();
       const narrow = document.documentElement.hasAttribute('data-narrow'); // (uiScale.ts)
       const behind = wordsUp && narrow; // (what lies under the great words there waits for them)
-      lootFeed.update(now, behind);
-      quest.update();
+      // What is said is told once it can be read (2026-12-29): not behind a screen, where a favour's pay was said, nor under a cutscene, which hides the HUD: a horror falls into one of seven seconds, and its star-stone,
+      // its relic and its Echoes were all told to nobody.
+      const unseen = open || inScene || behind;
+      lootFeed.update(now, unseen);
+      quest.update(lootFeed.reach ? layerSize().h - lootFeed.reach : Infinity);
 
       // the middle
       const said = !!opts.said?.(); // (the line of the dark stands over the prompt, where a notice would: nothing lies on anything)
       whispers.update(now, !open && !said);
-      notices.update(now, (open && g.sheltered) || behind || said, !dying && !cardsHeld() && !said); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
+      notices.update(now, unseen || said, !dying && !cardsHeld() && !said);
       promptLine.show(open ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 

@@ -13,11 +13,12 @@ import { inkDelays, inkLetters, inkSeed } from './inkTitle';
 import { nameUnderVeil, nextLore } from './loreLine';
 import { reducedMotion } from './menuFx';
 import { HALO_SMALL } from './softShade';
+import { sentencesOf, typeset } from './typeset';
 import { hudScale, PICTURE_LAYER } from './uiScale';
 
 export interface VeilWords {
-  /** What is to be said from now on: a place's name, and the line under it (none given: the next of the lore lines); nothing at all without a name. */
-  say(name: string, line?: string): void;
+  /** What is to be said from now on: a place's name, and the line under it (none given: the next of the lore lines); nothing at all without a name. `taught`: the line teaches, and each of its sentences stands whole on a row of its own where one row does not hold them all. */
+  say(name: string, line?: string, taught?: boolean): void;
   /** Nothing of the world stands: they come out of the dark, so many seconds from now (nothing, where they are there already). It is the browser that waits: the page may be held up by then. */
   come(after?: number): void;
   /** The world comes: the name goes, and the line, unless it is still to be read. */
@@ -59,6 +60,7 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
   document.body.append(root);
 
   let [name, line] = ['', '']; // what is to be said, or is
+  let teaches = false; // the line is what a blow teaches
   let there = false; // they stand in the dark
   let since = 0; // when the line could first be read (performance.now())
   let moving: Animation[] = [];
@@ -78,11 +80,22 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
   };
   const placed = (): void => place(letters.getBoundingClientRect(), read.getBoundingClientRect());
   const fades = (what: HTMLElement, seconds: number): void => void moving.push(what.animate([{ opacity: Number(getComputedStyle(what).opacity) }, { opacity: 0 }], { duration: seconds * 1000, easing: 'ease-in', fill: 'both' }));
+  /** The line, its quotes and apostrophes as its language prints them. */
+  const write = (bySentence: boolean): void => {
+    const rows = bySentence ? sentencesOf(typeset(line)) : [];
+    read.style.cssText = rows.length > 1 ? 'display:inline-block' : `display:inline;${CAPTION_BAND}`;
+    if (rows.length < 2) return void (read.textContent = typeset(line));
+    read.replaceChildren();
+    rows.forEach((words, i) => {
+      if (i) read.append(' ');
+      el(`display:inline;${CAPTION_BAND}`, words, el('display:inline-block', '', read));
+    });
+  };
   const set = (): void => {
     over.style.fontSize = `${nameSize([...name].length).toFixed(1)}px`;
     inkLetters(light, name);
     inkLetters(letters, name);
-    read.textContent = line;
+    write(teaches);
   };
   const lineComes = (delay: number): void => {
     const [from, to] = [reducedMotion() ? 'none' : 'translateY(5px)', 'none'];
@@ -96,16 +109,18 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
     const out = under.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 480, easing: 'ease-in', fill: 'both' });
     moving.push(out);
     later(0.56, () => {
-      read.textContent = line = nextLore();
+      line = nextLore();
+      write(false);
       placed();
       lineComes(0);
     });
   }
 
   const self: VeilWords = {
-    say(text, own) {
+    say(text, own, taught = false) {
       const stands = root.style.display !== 'none';
       [name, line] = [text, text ? own ?? nextLore() : ''];
+      teaches = taught && !!own;
       if (there) { // (in the dark already: these stand there from now on)
         gone();
         there = false;

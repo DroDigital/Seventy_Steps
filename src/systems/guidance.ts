@@ -3,8 +3,11 @@
  * directional guidance"). The grades of systems/threat.ts were said only once a realm had been come into, when the walk back was as long as
  * the walk there. Now they are said while there is still time to turn:
  *   - the land ahead (`landAhead`): headed for a border with a realm past the investigator's strength close beyond it, the HUD keeps a line
- *     of it for as long as they are headed there, and the first time and once more a notice says it, with what is nearer their strength and
- *     the way to that. On the way to what they follow, on this side of the border, or in a fight or under a roof, nothing is said;
+ *     of it for as long as they are headed there and a moment after (`landLine`: one who walks along a border weaves toward it and from it), and
+ *     the first time and once more a notice says it, with what is nearer their strength and the way to that. A swerve toward it says nothing;
+ *     nor is anything said on the way to what they follow, on this side of the border, or in a fight or under a roof (one hunted by lesser
+ *     creatures is turned every way by them, and is told only if they run for the border: `FLIGHT`), nor where what they
+ *     followed has just been done (the thing found, the horror down) till they have left the spot: they have yet to turn round;
  *   - a gate into a realm beyond them (gateWalk.ts) says so at the first step in and holds them there; pressed on into for `GUIDE.hold` frames,
  *     or come back to within `GUIDE.gate` seconds, it lets them through, and it holds nobody from a realm they have been in;
  *   - a fall in such a realm, or to a horror past their strength, and the arrival in one, end with the same advice (journey.ts), and it stands
@@ -25,6 +28,7 @@ import { GUIDE, SIM } from '../data/tuning';
 import { inDungeon } from '../world/terrain';
 import { realmAt, regionRect, toWorld } from '../world/worldMap';
 import { engagedFights } from './bossFight';
+import { hunted } from './checkpoints';
 import type { Game } from './components';
 import { DEMO } from './demo';
 import type { GameEvents } from './gameEvents';
@@ -148,6 +152,9 @@ export interface LandAhead {
 
 const ARRIVED = 9; // metres from what they follow within which they are there, whichever way they face (the tracker's own: ui/questTracker.ts)
 const BOUND = 0.7; // ...and past them, the cosine of the angle to it within which they are on their way there
+const HEADED = 45; // frames a border has been headed for before it is spoken of: a swerve about a tree is no heading, and would spend one of the two notices
+const FLIGHT = 8; // metres nearer to it that one who is hunted has come since, for it to be a flight that way and not a fight (2026-12-29: two of the dead by the theatre turned an investigator about, and both notices were read out over their blows)
+const LINGER = 200; // frames the HUD's line of it stands once it is no longer headed for
 
 /** Whether they are at what they follow, or headed for it, in the realm they stand in (`here`): however near the border runs, the way there is no wrong turn. */
 function onTheirWay(g: Game, here: string | undefined, from: XZ, yaw: number): boolean {
@@ -158,22 +165,32 @@ function onTheirWay(g: Game, here: string | undefined, from: XZ, yaw: number): b
   return far < ARRIVED || (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / far > BOUND;
 }
 
+/** Whether they walk the open land, free to cross a border: not in a horror's fight, at a door, in a gate or a fall, nor under a roof. */
+function atLarge(g: Game): boolean {
+  const p = g.player;
+  if (!g.overworld || g.cutscene || p.gatePass || p.fogPass || p.falling || p.knock || engagedFights(g).length || (g.ecs.c.health.get(p.id)?.hp ?? 0) <= 0) return false;
+  return !inDungeon(me(g).x, me(g).z);
+}
+
+/** How a realm's nearest ground lies from `from`: 0, 0 on it. */
+function toLand(from: XZ, region: string): XZ {
+  const land = regionRect(getRegion(region)!);
+  return { x: Math.min(land.x1, Math.max(land.x0, from.x)) - from.x, z: Math.min(land.z1, Math.max(land.z0, from.z)) - from.z };
+}
+
 /**
- * The nearest such realm within `GUIDE.near` metres that they face, or null: nothing on the way back out of one (their own is graded by its
- * card), in a horror's fight, at a door or under a roof, where no border is to be crossed, nor on the way to what they follow on this side of it.
+ * The nearest such realm within `GUIDE.near` metres that they face now, or null: nothing on the way back out of one (their own is graded by its
+ * card), where no border is to be crossed (`atLarge`), nor on the way to what they follow on this side of it.
  */
 export function landAhead(g: Game): LandAhead | null {
-  const p = g.player;
-  if (!g.overworld || g.cutscene || p.gatePass || p.fogPass || p.falling || p.knock || engagedFights(g).length || (g.ecs.c.health.get(p.id)?.hp ?? 0) <= 0) return null;
-  const tr = g.ecs.c.transform.get(p.id)!;
-  if (inDungeon(tr.pos.x, tr.pos.z)) return null;
+  if (!atLarge(g)) return null;
+  const tr = g.ecs.c.transform.get(g.player.id)!;
   const here = realmAt(tr.pos.x, tr.pos.z)?.id;
   let best: LandAhead | null = null;
   let nearest: number = GUIDE.near;
   for (const r of REGIONS) {
     if (r.id === here || !r.bosses.length || !open(g, r.id)) continue;
-    const land = regionRect(r);
-    const [dx, dz] = [Math.min(land.x1, Math.max(land.x0, tr.pos.x)) - tr.pos.x, Math.min(land.z1, Math.max(land.z0, tr.pos.z)) - tr.pos.z];
+    const { x: dx, z: dz } = toLand(tr.pos, r.id);
     const off = Math.hypot(dx, dz);
     if (off >= nearest || (off > 1 && (dx * Math.sin(tr.yaw) + dz * Math.cos(tr.yaw)) / off < GUIDE.toward)) continue;
     const grade = landGrade(g, r.id);
@@ -183,17 +200,55 @@ export function landAhead(g: Game): LandAhead | null {
   return best && !onTheirWay(g, here, tr.pos, tr.yaw) ? best : null;
 }
 
-const warned = new WeakMap<Game, Map<string, { at: number; n: number }>>(); // when each border was last warned of, and how often (not kept: a load may say it again)
+/** What has been seen of the borders from look to look (not kept: a load begins again). */
+interface Looks {
+  faced: string; // the realm faced at the last look, or none
+  since: number; // the frame from which it has been faced at every look...
+  off: number; // ...and how far its border was then, metres
+  line: string; // the realm the HUD's line speaks of...
+  until: number; // ...and the frame it stands to
+  warned: Map<string, { at: number; n: number }>; // when each border was last warned of, and how often
+  lead?: string; // what they followed at the last look...
+  done?: XZ; // ...and where they stood when that moved on, till they have left the spot
+}
+const looks = new WeakMap<Game, Looks>();
+function looksOf(g: Game): Looks {
+  let l = looks.get(g);
+  if (!l) looks.set(g, (l = { faced: '', since: 0, off: 0, line: '', until: -1, warned: new Map() }));
+  return l;
+}
+
+/** The realm the HUD's line speaks of: the one they are headed for, and for a moment after they turn from its border; not once they have crossed it, left it far behind, or grown to it. */
+export function landLine(g: Game): LandAhead | null {
+  const l = looks.get(g);
+  if (!l?.line || g.frame > l.until || !atLarge(g)) return null;
+  const off = toLand(me(g), l.line);
+  const grade = landGrade(g, l.line);
+  return grave(grade) && realmAt(me(g).x, me(g).z)?.id !== l.line && Math.hypot(off.x, off.z) < GUIDE.near ? { region: l.line, grade } : null;
+}
+
+/** Whether what they follow has moved on where they stand: they faced the last of it, and have yet to turn round for the next. */
+function yetToTurn(g: Game, l: Looks): boolean {
+  const lead = currentLead(g);
+  const now = lead ? `${lead.title}|${lead.quest ? stageOf(g, lead.quest) : ''}` : '';
+  if (l.lead !== undefined && l.lead !== now) l.done = { x: me(g).x, z: me(g).z };
+  l.lead = now;
+  if (l.done && distXZ(me(g), l.done) > ARRIVED) l.done = undefined;
+  return !!l.done;
+}
 
 /** Each few steps: the border headed for is warned of, with the way to something nearer their strength; not again for a while, and never a third time. */
 export function guidanceSystem(g: Game): void {
   if (!g.overworld || g.sheltered || g.frame % GUIDE.every) return;
-  const ahead = landAhead(g);
-  if (!ahead) return;
-  const said = warned.get(g) ?? new Map<string, { at: number; n: number }>();
-  warned.set(g, said);
-  const { at, n } = said.get(ahead.region) ?? { at: -Infinity, n: 0 };
+  const [ahead, l] = [landAhead(g), looksOf(g)];
+  const turning = yetToTurn(g, l);
+  const land = ahead && toLand(me(g), ahead.region);
+  const off = land ? Math.hypot(land.x, land.z) : 0;
+  if ((ahead?.region ?? '') !== l.faced) [l.faced, l.since, l.off] = [ahead?.region ?? '', g.frame, off];
+  if (!ahead || turning || g.frame - l.since < HEADED || (hunted(g) && l.off - off < FLIGHT)) return;
+  [l.line, l.until] = [ahead.region, g.frame + LINGER];
+  const { at, n } = l.warned.get(ahead.region) ?? { at: -Infinity, n: 0 };
   if (n >= GUIDE.told || g.frame - at < GUIDE.again * SIM.hz) return;
-  said.set(ahead.region, { at: g.frame, n: n + 1 });
+  l.warned.set(ahead.region, { at: g.frame, n: n + 1 });
   warn(g, t(`threat.ahead.${ahead.grade}`, { realm: story(getRegion(ahead.region)!.name) }), ahead.region);
 }

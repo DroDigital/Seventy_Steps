@@ -97,7 +97,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   const unmake = (way: 'death' | 'fall', seconds?: number, lull?: number): void => {
     fallen = true;
     const asked = g.player.ask && candleFor(g, g.ecs.c.transform.get(g.player.id)!.pos) !== null; // a lit candle reaches the fall: the rise menu stands on the veil, with no place's name on it (riseMenu.ts)
-    if ((way === 'fall' || lull) && !asked) least = FALLEN_MS;
+    least = (way === 'fall' || lull) && !asked ? FALLEN_MS : HOLD_MS[0]; // (and not the long hold of a walk into a gate that was broken off before it)
     void veil.cover(asked ? '' : restPlace(), seconds, asked ? undefined : deathLine(g), { way, lull }); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
   };
 
