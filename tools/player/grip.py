@@ -20,9 +20,9 @@ TILTS = (-12.0, 12.0, 35.0, 58.0)  # from past square, a haft let lie back over 
 LAY = (8.0, -10.0)  # degrees: how the palm lies on what the fist holds, at the wrist: toward the little finger, and back
 CENTRE = np.array([0.012, -0.074, 0.0])  # the middle of the fist in the hand's frame (wrist at the origin, fingers down -y, palm toward +x, thumb toward +z)
 SEAT = np.array([0.0, -0.06, 0.02])  # the same point in a weapon's own frame
-PALM = np.array([0.0475, -0.062, 0.004])  # the middle of the knob under his palm, in the hand's frame...
+PALM = np.array([0.0465, -0.073, 0.004])  # the middle of the knob under his palm, in the hand's frame...
 KNOBS = {'cane': 0.026, 'cutlass': -0.021, 'axe': 0.218}  # ...and how far up its own line it is: three centimetres under the top of a stick's knob, or of the cutlass's cap or the axe's butt, that he bows over when he kneels
-LEAN = (16.0, 6.0)  # degrees the stick runs off square to the palm as he stands with it: toward the fingers, and toward the thumb
+LEAN = (30.0, 0.0)  # degrees the stick runs off square to the palm as he stands with it: toward the fingers, and toward the thumb
 SHARE = (0.30, 0.85)  # how far the weapon's line is out of the palm (its x in the hand's frame) as it leaves the fist, and when it is wholly under the palm
 
 

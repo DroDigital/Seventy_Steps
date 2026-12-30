@@ -23,6 +23,7 @@ const m = new THREE.Matrix4();
 /** The joints' places now into `out` (eight floats a joint, from the first: figureSkinMath.ts). The joints' world matrices must be current. Whether anything changed. */
 export function writeBones(skin: FigureSkin, out: Float32Array): boolean {
   skin.grip?.();
+  skin.sleeves?.lay(); // (after his hands are closed: the cuffs lie about them)
   fromWorld.copy(skin.root.matrixWorld).invert();
   let changed = false;
   for (let i = 0; i < skin.bones.length; i++) {

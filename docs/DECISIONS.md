@@ -9081,6 +9081,50 @@ one cut photographed took nothing off, and only the test shows it.
 - **What fell short.** No graphics card here: that a real one has room for this many times over is reckoned, not measured (the picture is 640×360 and has 48,000 triangles at the most). Nobody has listened to it: that the light falls on the hits is known from the numbers and not by ear. In a window filled by its menu (640×360 of the page's own points) the name stands so high
   that the canopy is a small one. The whole `npm run check` passed on the title in its first form (10,209 tests). On the cheaper one it was stopped half way, since the author said "skip the checks here": the typechecks and the title's own 230 tests had passed by then, and the rest is GitHub's `validate` job's to say.
 
+## 2026-12-30: his arms hang, his wrists are loose, and his sleeves are cloth
+
+The author, over a picture of the pause page with his right hand on the cane, his left forearm by the lantern and the front of his coat ringed in red: "The sleeves appear rigid and lack natural movement. Additionally, a
+clipping artifact is present on the lower portion of the coat. During the idle animation, the left arm is bent at an unnatural angle and should hang more loosely. Furthermore, the wrist resting on the cane appears to be bent
+unnaturally." While it was being made: "I think his walk free arm is too tucked in now and looks awkward again"; "his wrists exhibit excessive stiffness, particularly the Walk Free Arms wrist, resulting in an awkward gait";
+"implement cloth simulation on the sleeves to resolve the stiffness. Consider slightly increasing the wrist thickness to prevent the sleeves from appearing oversized and awkward"; "make sure the hands and wrists don't clip
+through the sleeves."
+
+The picture shows one weapon on one page. The faults were in every idle and gait, with every weapon, in the menus and in play, and in the companion, who has the same body. They are mended there.
+
+**What was wrong, and what was done.**
+- *The left arm.* To clear the lantern it was folded at the elbow, 57 to 77 degrees at his ease. It goes out from the shoulder now and hangs, the elbow bent 21 to 34, with every weapon.
+- *The wrist on the cane.* It was bent back 35 to 37 degrees, for the knob sat in the middle of a palm laid nearly square on the stick. It lies further toward the heel of the hand now, and the stick slants to meet it (`grip.py` `PALM`, `LEAN`): 16 to 20.
+- *The free arm as he walks.* My first mending drew it in at his ribs, and the author said so. It swings out round the lantern.
+- *The wrists.* At a run and a sprint the free wrist did not move at all (1 degree and none); at a walk, 18. In every gait the hand now trails the forearm as a weight on a damped spring does, driven by the arm it hangs from
+  (`motion/wrist.py` `trailing`): 28 degrees at a walk, 31 at a run, 26 at a sprint.
+- *The sleeves* are two tubes of cloth, solved in the world each frame (`sleeveCloth.ts`, `sleeveRig.ts`; how, in docs/PLAYER.md, "The sleeves"). The model's file is as it was: where the sleeves are is found from it as it is read. The Studio had
+  cut them for a bent arm, so that down a straight one the cuffs stood 4.5 cm before the wrist, which came out through the back of them. They hang about it now.
+- *The wrists' girth*: a fifth more, and the cuffs a sixth less.
+- *The front of the coat.* His skirts were cut too narrow for boots set apart, so that the two fronts were dragged through each other. As he stands the cloth has width enough to close (`COAT.give`), and the left lies over the right and
+  is kept there (`layLaps`). On a menu's page nothing hung or stirred: the coat was laid by his pose alone, fresh for each picture. It is the same cloth there now (`showpieces.ts` `hung`), and has hung already when the page opens.
+- *His knees in the coat.* The legs have the last word over the cloth's lengths now (`COAT.within`).
+
+**What was tried and put back.** The coat with that width at every pace too: by the numbers it was the best of all, with no knee through it, and in the pictures it bunched like silk and its lining showed through the cloth. The width is
+taken up as he gets under way (`COAT.goes`), and at a run it is the tailored coat it was. Sleeves with a looser cuff crumpled up the forearm in a fast blow.
+
+**Measured**, before and after.
+
+| | Before | After |
+|---|---|---|
+| A hand or wrist through its sleeve, worst of every move, gait and idle, both arms | not measured alike | 1.1 mm (the test allows 4) |
+| A knee deeper in the coat than it is drawn to hide, 4.2 m/s | 8.2% of pictures | 1.4% |
+| The same at 6.4 m/s | 13.7% | 8.2% |
+| The same in a blow | 6.2% | 4.5% |
+
+A frame of his coat, sleeves, scarf and satchel takes 0.48 ms on this container's processor, 0.23 of it the sleeves, and 0.12 more to lay the sleeves' bones as he is drawn. He has 312 bones where he had 120.
+
+**By hand.** `playerIndex.ts` `palm` is what `tools/player/bake.py parts` would write from the new `PALM`; that step needs the body's own mesh, which is not in the repository, so the line was written in by hand.
+
+**Found by the way.** `player_shots.mjs gait` had not worked since `cadence` moved to `stridePhase.ts`. It works, moves his clothes with him, and no longer walks him into the other one.
+
+**What fell short.** At a sprint a knee still shows for a frame or two in one stride of several. Where an arm is folded right up, over 145 degrees, the cloth over the point of the elbow is stretched by two thirds: it is seen for an instant in
+the heaviest blows. Nobody has played it: how it feels in the hand, and what it costs on a real graphics card, are not known.
+
 ## 2026-12-30, the fog at a dungeon's door, and the shadows on the investigator (the author, with a recording: "Upon entering a dungeon, the fog immediately dissipates. Also the investigator exhibits anomalous shadow artifacts. Please troubleshoot and resolve both issues.")
 
 **The fog: why.** The mist was one thing for the whole picture, the land's or a crypt's, by where the lens was. From the road the Library's hall stood full of the land's mist; on the frame the lens went under the roof the current about the feet, the moon's shafts and the swell of the banks were put out at once and the

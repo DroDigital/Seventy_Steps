@@ -28,6 +28,7 @@ import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
 import { VIAL_BELOW, vialFigure } from './lootVial';
+import { createPlayerCloth } from './playerCloth';
 import { partGeometry } from './playerParts';
 import { playerStride } from './playerPose';
 import { pose } from './poses';
@@ -250,6 +251,18 @@ const PAGE_HUE = 1.9;
 /** How his lantern burns where a page shows him (render/lanternLife.ts `asItBurns`); plain oil at its full, where that is not said. */
 export type Burns = Pick<LanternAir, 'gain' | 'hood' | 'oil' | 'left'>;
 
+/** What his clothes go by on a page: they hang as they do on him, out of the wind (2026-12-30), and hang already when the page opens; a slow picture's time goes by in steps they can follow. */
+const HUNG = { before: 1.2, step: 0.1, away: 1 }; // seconds: gone by before the first picture, the most at once, and how long unseen before they are hung anew
+export function hung(cloth: ReturnType<typeof createPlayerCloth>): (time: number) => void {
+  let was = -Infinity;
+  return (time) => {
+    if (!(time >= was && time - was < HUNG.away)) was = time - HUNG.before;
+    const steps = Math.ceil((time - was) / HUNG.step - 1e-6);
+    for (let i = 1; i <= steps; i++) cloth?.(was + ((time - was) * i) / steps, false, true);
+    was = time;
+  };
+}
+
 /** The investigator (or the companion) at rest, the weapon carried in hand; `lit` is where their lantern burns, for `paint`, and `burns` how. */
 export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = 'whole', burns: Burns = {}): { x: Exhibit; lit: THREE.Vector4 } {
   const key = `${who}:${frame}`;
@@ -262,6 +275,7 @@ export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = '
     const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: -0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
     p = { f, x, weapon: '', lamp: newLanternState(who === 'companion' ? 0.71 : 0.37) };
     people.set(key, p);
+    x.hang = hung(createPlayerCloth(f));
   }
   const { f, x, lamp } = p;
   if (p.weapon !== weaponId) {
