@@ -1,3 +1,3 @@
 import { auditBand } from './bandAudit';
 
-auditBand('middle');
+auditBand('middle', ['masher']);

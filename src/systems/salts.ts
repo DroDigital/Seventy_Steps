@@ -42,5 +42,5 @@ export function saltFlask(g: Game): void {
 export function learnSalt(g: Game, id: SaltId): void {
   if (!g.overworld || knowsSalt(g, id)) return;
   g.overworld.told.add(SALT_KNOWN + id);
-  g.events.emit('Notice', { text: t(`salt.${id}.found`) });
+  g.events.emit('Notice', { text: t(`salt.${id}.found`), mark: 'salts' });
 }

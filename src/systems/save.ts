@@ -22,6 +22,7 @@ import { dungeonRoomAt } from '../world/terrain';
 import { signPlace, teleport } from './checkpoints';
 import { beginPeace } from './peace';
 import { footingSafe } from './falls';
+import { breaksKept, parseBreaks, restoreBreaks, type KeptBreaks } from './breakables';
 import { lootKept, restoreLoot, type KeptLoot } from './foeLoot';
 import { openAround } from './passages';
 import type { Game } from './components';
@@ -34,6 +35,7 @@ import { equip, stonesOfSlain } from './arms';
 import { isWeapon, WEAPON_IDS, type WeaponId } from '../data/weapons';
 import { pocketHolds } from './gun';
 import { oilCarry } from './keepsakes';
+import { lanternFrom, lanternKept, type KeptLantern } from './lanternOil';
 import { canTrack } from './quests';
 import { settleRelics } from './relics';
 import { setSanity } from './sanity';
@@ -75,6 +77,7 @@ export interface SaveData {
   oil?: number; // flasks of lamp oil (round 12)
   salts?: Record<string, number>; // papers of the salts that colour it, and the one chosen (2026-12-23)
   salt?: string;
+  lantern?: KeptLantern; // what burns in the lantern, for how many steps more, and the flasks for it (2026-12-28; none in an older save: plain oil)
   ammo?: number; // the revolver's cylinder, the spare rounds and its levels (round 22)
   rounds?: number;
   silver?: number; // the spare silver rounds, and whether the cylinder holds silver (2026-12-27)
@@ -97,6 +100,7 @@ export interface SaveData {
   met?: string[]; // the people talked with
   places?: string[]; // the named places found (round 18)
   told?: string[]; // what has been told or shown once (round 26)
+  breaks?: KeptBreaks; // what has been broken in this journey, and what is started (2026-12-28; none in an older save: all stands whole)
   sold?: Record<string, number>; // wares bought, by ware (round 12)
   tally?: Record<string, number>; // the run's numbers (round 12)
   wounds?: Record<string, number>; // wounded foes by spawn id: their health fractions (a reload does not heal them)
@@ -129,6 +133,7 @@ export function snapshot(g: Game): SaveData {
     echoes: g.player.echoes,
     drop: drop === undefined ? null : { ...c.transform.get(drop)!.pos, amount: c.drop.get(drop)!.amount },
     ...(kept.length && { loot: kept }),
+    ...(ow.breaks.broken.size + ow.breaks.started.size > 0 && { breaks: breaksKept(ow.breaks) }),
     hp: savedHealth(g), // (a share of their whole health: 2026-11-29)
     sanity: g.mind.sanity,
     insight: g.mind.insight,
@@ -146,6 +151,7 @@ export function snapshot(g: Game): SaveData {
     oil: g.player.oil,
     salts: { ...g.player.salts },
     ...(g.player.salt && { salt: g.player.salt }),
+    lantern: lanternKept(g),
     ammo: g.player.ammo,
     rounds: g.player.rounds,
     ...(g.player.silver > 0 && { silver: g.player.silver }),
@@ -228,11 +234,13 @@ export function parseSave(json: string | null): SaveData | null {
     if (Array.isArray(m.loot)) m.loot = m.loot.filter((l) => has(l, 'x', 'y', 'z') && typeof l.id === 'string');
     else leave('loot');
   }
+  if (m.breaks !== undefined) m.breaks = parseBreaks(m.breaks);
   if (m.marker !== undefined && !has(m.marker, 'x', 'z')) leave('marker');
   if (m.markers !== undefined) {
     if (Array.isArray(m.markers)) m.markers = m.markers.filter((p) => has(p, 'x', 'z'));
     else leave('markers');
   }
+  if (m.lantern !== undefined && !isPlain(m.lantern)) leave('lantern'); // (what is in it is mended as it is put back: lanternOil.ts)
   if (m.mount !== undefined && !isMount(m.mount)) leave('mount');
   return m as unknown as SaveData;
 }
@@ -322,6 +330,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.oil = clampInt(s.oil ?? 0, 0, oilCarry(g)); // (what was told is loaded by now: a keepsake's room counts)
   for (const id of SALT_IDS) g.player.salts[id] = clampInt(s.salts?.[id] ?? 0, 0, SALT_CARRY);
   g.player.salt = isSalt(s.salt) && g.player.salts[s.salt] > 0 ? s.salt : null;
+  g.player.lantern = lanternFrom(s.lantern);
   g.player.gun = clampInt(s.gun ?? 0, 0, GUN.level.max);
   g.player.silvered = s.silvered === true;
   g.player.rounds = clampInt(s.rounds ?? GUN.start, 0, pocketHolds(g));
@@ -330,6 +339,7 @@ export function applySave(g: Game, s: SaveData): void {
   g.player.difficulty = isDifficulty(s.difficulty) ? s.difficulty : DEFAULT_DIFFICULTY;
   if (s.drop && s.drop.amount > 0) spawnDrop(g, Math.round(s.drop.amount), { x: s.drop.x, y: s.drop.y, z: s.drop.z });
   restoreLoot(g, s.loot ?? []);
+  restoreBreaks(g, s.breaks, s.at.x, s.at.z); // (before the footing is judged: they may stand where a cask stood)
   const body = c.body.get(g.player.id)!;
   openAround(g, s.at); // the passages they stood at, open as they left them, before the footing is judged
   const standing = realmAt(s.at.x, s.at.z) && insightExitOpen(m.insight, s.at) && footingSafe(g, { x: s.at.x, y: g.world.ground(s.at.x, s.at.z), z: s.at.z }, body.radius, body.height); // unsafe footing or a newly closed secret branch returns to the checkpoint

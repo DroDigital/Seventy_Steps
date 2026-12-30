@@ -72,6 +72,21 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
     expect(screen.text).toBe('RIPOSTE'); // once
   });
 
+  it('an answer to a press waits for nothing and takes the place of the last one, however fast they are pressed; what it found up comes again after it (2026-12-30)', () => {
+    const { screen, board } = rig();
+    board.say(GATE, 0);
+    board.say('PETROL', 300, false, undefined, 'lantern');
+    expect(screen.text).toBe('PETROL');
+    expect(board.opacity(300)).toBe(0); // (it comes in as any does...)
+    board.say('RIVER OIL', 380, false, undefined, 'lantern');
+    expect([screen.text, board.opacity(380)]).toEqual(['RIVER OIL', 1]); // (...and gives way to the next with no fade between)
+    board.say('THE HOOD', 460, false, undefined, 'lantern');
+    board.step(460 + noticeHold('THE HOOD'));
+    expect(screen.text).toBe(GATE);
+    board.step(460 + noticeHold('THE HOOD') + noticeHold(GATE) + NOTICE.fadeOut * 2);
+    expect(screen.text).toBe(GATE); // (and none of the answers that were passed over)
+  });
+
   it('keeps at most NOTICE.queued waiting', () => {
     const { screen, board } = rig();
     board.say('A', 0);
@@ -214,13 +229,13 @@ describe("the notices' clock", () => {
 describe('what a screen says behind itself', () => {
   it('is shown after it if it was the last thing done there, once, and is stale any later', () => {
     const aside = createAside();
-    expect(aside.take(0)).toBe('');
-    aside.keep('THE CAVALRY SABRE IN HAND', 1000); // a find's card says it and is put away in the same breath
-    expect(aside.take(1016)).toBe('THE CAVALRY SABRE IN HAND');
-    expect(aside.take(1032)).toBe('');
+    expect(aside.take(0)).toBeNull();
+    aside.keep('THE CAVALRY SABRE IN HAND', 1000, { mark: 'hand' }); // a find's card says it and is put away in the same breath
+    expect(aside.take(1016)).toEqual({ text: 'THE CAVALRY SABRE IN HAND', look: { mark: 'hand' } }); // (and its mark with it)
+    expect(aside.take(1032)).toBeNull();
     aside.keep('PRESS AGAIN TO CLEAR 3 MARKERS', 5000); // the map, put away ten seconds later
-    expect(aside.take(15_000)).toBe('');
-    expect(aside.take(15_016)).toBe('');
+    expect(aside.take(15_000)).toBeNull();
+    expect(aside.take(15_016)).toBeNull();
   });
 });
 

@@ -39,7 +39,7 @@ describe('rounds are found and bought (round 22)', () => {
     steps(g, 200);
     expect([...g.ecs.c.tome.values()].some((t) => t.name === 'Cartridges: full')).toBe(true);
     expect(g.player.rounds).toBe(GUN.carry - 2);
-    expect(said.filter((s) => s === 'YOU CARRY ALL THE ROUNDS YOU CAN').length).toBeGreaterThan(0);
+    expect(said.filter((s) => s === 'You carry all the rounds you can').length).toBeGreaterThan(0);
     expect(said.length).toBeLessThan(200 / 60 / 3 + 3); // not every step
     g.player.rounds = 0;
     steps(g, 1);

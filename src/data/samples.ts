@@ -9,6 +9,7 @@
  */
 
 import { CREATURE_SETS, type CreatureSet, type CreatureSetId } from './creatureSets';
+import { IMPACT_SETS } from './impactSamples';
 import { PLACE_SETS, type PlaceSet, type PlaceSoundId } from './placeSets';
 import { PLANNED, type PlannedId } from './plannedSounds';
 import type { RoomSoundId } from './roomSounds';
@@ -28,6 +29,7 @@ const takes = (name: string, n: number): string[] => Array.from({ length: n }, (
 const set = (files: readonly string[], gain: number, pitch?: readonly [number, number]): SampleSet => ({ files, gain, pitch });
 
 export const SAMPLE_SETS = {
+  ...IMPACT_SETS, // hits and blows, falls, breakages and the revolver (2026-12-28)
   // the investigator's arm, and what it meets
   swingLight: set(takes('swish', 4), 0.32, [0.92, 1.12]),
   swingHeavy: set(takes('swing', 4), 0.4, [0.82, 0.98]),
@@ -37,7 +39,6 @@ export const SAMPLE_SETS = {
   parry: set(['parry'], 0.7, [0.97, 1.04]),
   thud: set(takes('thud', 3), 0.75),
   bodyfall: set(takes('bodyfall', 2), 0.7, [0.85, 1]),
-  gunshot: set(takes('gunshot', 2), 1, [0.95, 1.03]),
   roll: set(takes('roll', 2), 0.32),
   hurt: set(takes('hurt', 4), 0.4, [0.96, 1.04]),
   dying: set(['dying'], 0.8, [0.97, 1]),
@@ -343,6 +344,17 @@ export const SAMPLE_SETS = {
   spit: set(takes('spit', 3), 1, [0.9, 1.1]),
   gust: set(takes('gust', 2), 0.48, [0.85, 1.1]),
   swipe: set(takes('swipe', 4), 0.42, [0.85, 1.12]), // a creature's limb, claw or bulk swung through the air (round 59: they swung with the investigator's own heavy whoosh)
+  // 2026-12-30: a journey's own (docs/VEIL.md, "What is heard"; data/journeySounds.ts says which is heard when; tools/journey_sounds.mjs: ElevenLabs sound effects): the world drawn
+  // away into the sky, the water closing over, the air through a gate, ash settling, the breath out of the dream's stair, the rush of a fall, the sign's stone, the water running off, and what turns over far below
+  journeyDraw: set(takes('journey_draw', 3), 0.4, [0.94, 1.04]),
+  journeyUnder: set(takes('journey_under', 4), 0.4, [0.93, 1.05]),
+  journeyGate: set(takes('journey_gate', 3), 0.34, [0.94, 1.04]),
+  journeyAsh: set(takes('journey_ash', 2), 0.4, [0.95, 1.05]),
+  journeyBreath: set(takes('journey_breath', 2), 0.34, [0.95, 1.03]),
+  journeyFall: set(takes('journey_fall', 3), 0.55, [0.95, 1.05]),
+  journeyStone: set(takes('journey_stone', 3), 0.3, [0.97, 1.03]),
+  journeyRise: set(takes('journey_rise', 3), 0.32, [0.94, 1.05]),
+  journeyEye: set(takes('journey_eye', 3), 0.16, [0.86, 1]),
   // footsteps
   stepDirt: set(takes('step_dirt', 4), 0.26, [0.9, 1.08]),
   stepRoad: set(takes('step_road', 4), 0.38, [0.92, 1.08]),
@@ -380,6 +392,18 @@ export const SAMPLE_SETS = {
   cork: set(['cork'], 0.23),
   page: set(takes('page', 2), 0.2),
   match: set(['match'], 0.32),
+  // the lantern and its oils (2026-12-28: data/lanternSounds.ts, cut by tools/lantern_sounds.py): a flask opened, poured and dripping; the flame taking an oil, softly or at a rush; its flutter and its end; the shutter
+  oilCork: set(takes('oil_cork', 5), 0.17, [0.95, 1.06]),
+  oilCap: set(takes('oil_cap', 2), 0.24, [0.95, 1.04]),
+  oilLid: set(['oil_lid1'], 0.26, [0.96, 1.05]),
+  oilPour: set(takes('oil_pour', 3), 0.3, [0.94, 1.06]),
+  oilDrop: set(takes('oil_drop', 6), 0.085, [0.92, 1.12]),
+  lanternCatch: set(takes('lantern_catch', 3), 0.2, [0.96, 1.05]),
+  lanternBurst: set(takes('lantern_burst', 2), 0.42, [0.97, 1.04]),
+  lanternFlutter: set(takes('lantern_flutter', 3), 0.15, [0.9, 1.12]),
+  lanternSigh: set(['lantern_sigh1'], 0.22, [0.94, 1.03]),
+  lanternShutter: set(takes('lantern_shutter', 3), 0.2, [0.94, 1.03]),
+  lanternSear: set(takes('lantern_sear', 3), 0.2, [0.86, 1.08]), // the skin of a foe in the light of petrol
   // the world, now and then
   owl: set(['spot_owl1', 'spot_owl2'], 0.25, [0.95, 1.02]),
   whippoorwill: set(['spot_whippoorwill'], 0.22, [0.97, 1.03]),
@@ -455,7 +479,6 @@ export const STINGER_SAMPLES: Partial<Record<StingerId, readonly [SampleSetId, n
   guardBreak: ['thud', 0.5],
   riposte: ['slash', 0.6],
   kill: ['bodyfall', 0.6],
-  shot: ['gunshot', 0.25],
   death: ['dying', 1], // the doom chord stays
   page: ['page', 0],
   lampLit: ['match', 0.4],

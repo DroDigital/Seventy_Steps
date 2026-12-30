@@ -32,6 +32,7 @@ export interface Doing {
   engaged: boolean; // he strikes, shoots, parries, guards or is struck, now
   blade: boolean; // what he does now is done with the blade out
   guard: boolean;
+  drawn: boolean; // he is taken back the way he came, his face to it still (a gate that a fight shut on him: systems/gateWalk.ts)
   resting: boolean; // he kneels, rides or is in a scene: the fight is over
   way: number; // radians between where he faces and where he goes
   moving: boolean;
@@ -47,8 +48,8 @@ export function stepBearing(b: Bearing, dt: number, time: number, d: Doing): Bea
   b.draw = d.blade ? 1 : d.guard ? 0 : toward(b.draw, fight && b.draw === 1, dt, BEARING.sheathe, BEARING.sheathe);
   b.guarding = toward(b.guarding, d.guard, dt, BEARING.guard, BEARING.guard);
   const aside = Math.abs(d.way);
-  // only one who keeps his face to a foe goes backward: turned loose he turns and runs
-  b.backing = d.moving && (d.locked || d.guard) ? aside > (b.backing ? BEARING.back.to : BEARING.back.from) : b.backing && d.moving && aside > BEARING.back.to;
+  // only one who keeps his face to a foe, or to what will not have him, goes backward: turned loose he turns and runs
+  b.backing = d.moving && (d.locked || d.guard || d.drawn) ? aside > (b.backing ? BEARING.back.to : BEARING.back.from) : b.backing && d.moving && aside > BEARING.back.to;
   b.back = toward(b.back, b.backing, dt, BEARING.back.seconds, BEARING.back.seconds);
   return b;
 }

@@ -24,7 +24,7 @@ export const ERRAND_SPOT = {
   guard: 3, // metres it keeps from where a foe is posted...
   shy: 5, // ...and better so many: a guard is drawn as broad as a door, and goes about his post...
   crowd: 0.14, // ...so that each metre nearer to him counts against a place
-  near: 2, // metres it keeps from the hoard, the oil and the keepsake
+  near: 2, // metres it keeps from the hoard, the oils and the keepsake
   heart: 9, // metres of a place's middle a thing may lie at as well as at the middle itself (at a small one, as far as it reaches): it is in the place...
   stray: 0.06, // ...and what each metre further out counts against it: at the rim everything is seen, and is only something dropped on the way...
   sunk: { from: 0.3, each: 0.9 }, // ...and each metre lower than the middle, past so much of one: what is said to lie on a hill lies on it, if at the edge of its top, and not at its foot
@@ -49,7 +49,7 @@ export interface ErrandGround {
   props: readonly Prop[];
   posts: readonly Guard[]; // where foes stand
   come: number; // the way the place looks (a yaw), which is to the nearest road: whoever is sent comes up from there
-  others: readonly (XZ | null)[]; // the hoard, the oil, the keepsake
+  others: readonly (XZ | null)[]; // the hoard, the oils, the keepsake
   free(p: XZ): boolean; // whether a thing may be set down there at all
 }
 

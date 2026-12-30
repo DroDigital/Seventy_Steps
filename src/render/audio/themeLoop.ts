@@ -36,10 +36,14 @@ export const passLength = (duration: number): number => seamAt(duration) - seamI
 const AHEAD = 3; // passes kept scheduled, the one sounding included
 
 export interface ThemeLoop {
+  /** How long the whole track is (s). */
+  readonly duration: number;
   /** The first pass comes in at audio time `at` (the element's pass fades out under it, music.ts). */
   begin(at: number): void;
   /** Keeps passes scheduled ahead. */
   tick(): void;
+  /** Where in the track the newest pass that has come in is at audio time `at` (s). */
+  stands(at: number): number;
   /** Every pass stops. */
   stop(): void;
 }
@@ -54,6 +58,7 @@ export function createThemeLoop(ctx: BaseAudioContext, out: AudioNode, buffer: A
   const length = passLength(buffer.duration);
   const sounding = new Set<AudioBufferSourceNode>();
   let next = Infinity; // audio time the next pass to schedule comes in
+  let first = Infinity; // and the first one did
 
   /** A pass from `next`: in over the last one's ending, out under the next one's lead-in. */
   const schedule = (): void => {
@@ -76,13 +81,15 @@ export function createThemeLoop(ctx: BaseAudioContext, out: AudioNode, buffer: A
   };
 
   return {
+    duration: buffer.duration,
     begin(at) {
-      next = at;
+      [first, next] = [at, at];
       for (let k = 0; k < AHEAD; k++) schedule();
     },
     tick() {
       while (next - ctx.currentTime < length * (AHEAD - 1)) schedule();
     },
+    stands: (at) => seamIn() + (Math.max(0, at - first) % length),
     stop() {
       next = Infinity;
       for (const s of sounding) {

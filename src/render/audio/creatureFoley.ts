@@ -23,8 +23,8 @@ export interface CreatureFoley {
 
 type Recorded = (id: SampleSetId | CreatureSetId, at: V3, range: number, o: { gain: number; pitch?: number }) => boolean;
 
-/** `busy`: whether the one-shot voices are too taken for what a body does under its breath. */
-export function createCreatureFoley(recorded: Recorded, busy: () => boolean = () => false): CreatureFoley {
+/** `busy`: whether the one-shot voices are too taken for what a body does under its breath. `carried`: whether the physics of the fallen has the body at a place, whose own knocks are then its fall (2026-12-28). */
+export function createCreatureFoley(recorded: Recorded, busy: () => boolean = () => false, carried: (at: V3) => boolean = () => false): CreatureFoley {
   const marks = markReader();
   const landed = landReader();
   const last = new Map<string, number>(); // when a sound with a `gap` was last heard, by its creature and its name
@@ -44,7 +44,7 @@ export function createCreatureFoley(recorded: Recorded, busy: () => boolean = ()
         recorded('greatThump', at, thump.range, { gain: thump.gain, pitch: thump.pitch * (0.96 + 0.08 * Math.random()) });
         const voice = LAND_VOICE[l.owner] === undefined ? LAND_FLESH : LAND_VOICE[l.owner];
         const gain = voiceGain(l.hard);
-        if (voice && gain > 0) recorded(voice.set, at, thump.range, { gain: gain * voice.gain });
+        if (voice && gain > 0 && !(voice === LAND_FLESH && carried(at))) recorded(voice.set, at, thump.range, { gain: gain * voice.gain });
       }
     },
   };

@@ -93,7 +93,7 @@ describe('the priests of the Cavern of Flame (round 123)', () => {
     expect(hasLineOfSight(g.world, inside, below)).toBe(false); // a slab in the doorway
     const pp = g.ecs.c.transform.get(g.player.id)!;
     pp.pos = { x: door.x - (on.x - c.x) * 0.15, y: c.level, z: door.z - (on.z - c.z) * 0.15 };
-    expect(sealedHere(g)).toContain('NASHT & KAMAN-THAH');
+    expect(sealedHere(g)).toContain('Nasht & Kaman-Thah');
     walkTo(g, { x: on.x, z: on.z }, 4, () => {});
     expect(dungeonRoomAt(pp.pos.x, pp.pos.z)?.room.def.id).toBe('cavern'); // walked into the slab, and no farther
     const said: string[] = [];
@@ -101,7 +101,7 @@ describe('the priests of the Cavern of Flame (round 123)', () => {
     talk(g, 'nasht');
     g.player.listening = null;
     expect(g.ecs.c.layer.get(seal)!.shown).toBe(true);
-    expect(said.some((t) => t.includes('OPEN THE WAY DOWN'))).toBe(true);
+    expect(said.some((t) => t.includes('open the way down'))).toBe(true);
     walkTo(g, { x: on.x, z: on.z }, 4, () => {});
     expect(dungeonRoomAt(pp.pos.x, pp.pos.z)?.room.def.id).toBe('deep_1'); // the slab drawn aside, and the steps beyond
   });

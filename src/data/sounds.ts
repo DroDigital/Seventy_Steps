@@ -83,13 +83,10 @@ export const STINGERS = {
     tone('sine', 3100, 3.4, 0.03, { at: 0.5, attack: 0.6, to: 2900, vibrato: [6, 22] }),
     noise('bandpass', 700, 3, 0.1, { to: 150, q: 2, at: 0.4 }),
   ],
-  // Round 54, over an edge: a breath caught, the air beginning to rush past, rising and thinning as the speed builds, a long falling whistle of it, and a low weight below that is cut short by the dark.
+  // Round 54, over an edge: a breath caught, and a low weight below that is cut short by the dark. (The air that rushes past is the journey's own since 2026-12-30: data/journeySounds.ts `LEAVES.fall`.)
   plunge: [
     noise('bandpass', 1300, 0.28, 0.2, { to: 800, q: 1.6, attack: 0.05 }),
-    noise('bandpass', 260, 1.1, 0.3, { to: 2100, q: 1.3, attack: 0.55 }),
-    noise('lowpass', 500, 1.1, 0.2, { to: 160, attack: 0.3 }),
-    tone('sine', 640, 1, 0.045, { to: 210, at: 0.1, attack: 0.3, vibrato: [5, 30] }),
-    tone('sine', 62, 1.1, 0.3, { to: 38, at: 0.05, attack: 0.5 }),
+    tone('sine', 62, 1.1, 0.18, { to: 38, at: 0.05, attack: 0.5 }),
   ],
   // Round 55, the sea: a body meets the water: the slap of broken water, bright at first and dulling, the weight going in, and the bubbles of its air going up.
   splash: [
@@ -109,6 +106,20 @@ export const STINGERS = {
   sight: [...chord('sawtooth', [233.1, 246.9, 349.2, 370], 1.8, 0.28, { attack: 0.02, vibrato: [6, 18], filter: lp(3000, 700) }), noise('highpass', 2500, 1.2, 0.08, { attack: 0.05 })],
   slip: [tone('sine', 62, 0.22, 0.45, { to: 44 }), tone('sine', 2637, 0.9, 0.025, { at: 0.03, attack: 0.15, to: 2489, vibrato: [8, 30] })], // sanity lost at once: a thud in the chest, a thin ringing
   worse: [tone('sine', 55, 0.18, 0.6, { to: 40 }), tone('sine', 55, 0.22, 0.5, { to: 38, at: 0.24 }), tone('sine', 3150, 1.4, 0.035, { at: 0.05, attack: 0.4, vibrato: [7, 25] })],
+  // The dial of the mind breaking (2026-12-30: ui/vitals.ts): the same two strokes, and over them the glass before the eye going: one sharp crack, then the small ones that run out from it.
+  cracks: [
+    tone('sine', 55, 0.18, 0.6, { to: 40 }),
+    tone('sine', 55, 0.22, 0.5, { to: 38, at: 0.24 }),
+    tone('sine', 3150, 1.4, 0.03, { at: 0.05, attack: 0.4, vibrato: [7, 25] }),
+    noise('bandpass', 4200, 0.05, 0.3, { at: 0.3, q: 2.5 }),
+    tone('triangle', 2790, 0.16, 0.05, { at: 0.3, to: 2640 }),
+    ...[0.37, 0.43, 0.55, 0.62, 0.81].map((at, k) => noise('bandpass', 5200 + 420 * ((k * 3) % 5), 0.022, 0.2 - 0.025 * k, { at, q: 6 })),
+  ],
+  // A press that cannot be answered (2026-12-23 it was only seen): a breath that is not there, and a glass with nothing in it, set back.
+  breathless: [noise('bandpass', 1150, 0.13, 0.16, { to: 640, q: 1.3, attack: 0.03 }), noise('bandpass', 620, 0.16, 0.12, { at: 0.12, to: 420, q: 1.5, attack: 0.05 })],
+  noneLeft: [noise('bandpass', 3300, 0.025, 0.24, { q: 4 }), tone('triangle', 2380, 0.09, 0.045, { to: 2300 }), tone('triangle', 3560, 0.06, 0.02, { at: 0.01 })],
+  // Echoes enough for a level (2026-12-30): two low notes of the sign's own bell, far off, once for each level.
+  ready: [tone('sine', 392, 1.3, 0.09, { attack: 0.05 }), tone('sine', 587.3, 1.6, 0.07, { at: 0.16, attack: 0.06 })],
   better: [noise('lowpass', 900, 1.2, 0.12, { to: 300, attack: 0.3 }), tone('triangle', 392, 1.4, 0.06, { attack: 0.3 })],
   levelUp: [...chord('triangle', [146.8, 220, 293.7, 440], 2.4, 0.34, { attack: 0.08 }), ...notes('sine', [[0.05, 587.3, 1.2], [0.16, 880, 1.4], [0.27, 1174.7, 1.6]], 0.07), tone('sine', 73.4, 2.6, 0.3, { attack: 0.05 })], // a level bought: an open chord that blooms
   insight: [tone('sine', 1318.5, 2.2, 0.12), tone('sine', 1975.5, 1.8, 0.08, { at: 0.12 }), tone('sine', 2637, 1.4, 0.06, { at: 0.24 })],

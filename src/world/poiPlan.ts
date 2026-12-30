@@ -33,13 +33,14 @@ export interface PoiSite {
   chest: XZ | null; // where the hoard is set down, if it has one
   flask: XZ | null; // where its flasks of lamp oil lie, if it has any (round 106)
   keep: XZ | null; // where its keepsake lies, if it has one (data/keepsakes.ts)
+  vessel: XZ | null; // where an oil for the lantern lies, if it has one (data/lanternOils.ts)
   errand: XZ | null; // where the thing somebody sends one here for lies (data/errands.ts; 2026-12-27)
   yaw: number; // the way it looks
   fx?: { x: number; y: number; z: number; r?: number }; // where its phenomenon stands, if its scene says (world/sceneKit.ts `fx`), and how far that reaches
 }
 
 /** Ground laid for a place before this is planned: a monument's (monumentPlan.ts), or a secret's scene (scenePlan.ts). */
-type Laid = Pick<MonumentPlace, 'x' | 'z' | 'front' | 'radius' | 'posts' | 'chest' | 'flask'> & Partial<Pick<ScenePlace, 'r' | 'keep' | 'fx'>>;
+type Laid = Pick<MonumentPlace, 'x' | 'z' | 'front' | 'radius' | 'posts' | 'chest' | 'flask'> & Partial<Pick<ScenePlace, 'r' | 'keep' | 'vessel' | 'fx'>>;
 
 export interface PoiPlan {
   sites: PoiSite[];
@@ -153,7 +154,13 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       const spots = maze ? [maze.cell(mid, mid + 1), maze.cell(mid + 1, mid), maze.cell(mid - 1, mid), maze.cell(mid, mid - 1), maze.cell(mid, mid)] : [...(work?.keep ? [work.keep] : []), ...Array.from({ length: 96 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1), z: z + Math.sin(k * 2.3 + 3.6) * (2.5 + (k % 8) * r * 0.1) }))];
       keep = spots.find((p) => free(p, work?.keep) && apart(p, chest) && apart(p, flask)) ?? null;
     }
-    plan.sites.push({ def, x, z, r, chest, flask, keep, errand: null, yaw, ...(work?.fx && { fx: work.fx }) });
+    let vessel: XZ | null = null;
+    if (def.vessel) { // an oil for the lantern, clear of all three
+      const apart = (p: XZ, q: XZ | null): boolean => !q || Math.hypot(p.x - q.x, p.z - q.z) > 1.8;
+      const spots = [...(work?.vessel ? [work.vessel] : []), ...Array.from({ length: 96 }, (_, k) => ({ x: x + Math.cos(k * 2.3 + 5.1) * (2.5 + (k % 8) * r * 0.1), z: z + Math.sin(k * 2.3 + 5.1) * (2.5 + (k % 8) * r * 0.1) }))];
+      vessel = spots.find((p) => free(p, work?.vessel) && apart(p, chest) && apart(p, flask) && apart(p, keep)) ?? null;
+    }
+    plan.sites.push({ def, x, z, r, chest, flask, keep, vessel, errand: null, yaw, ...(work?.fx && { fx: work.fx }) });
     const foes = def.foes;
     if (!foes) continue;
     const cells = maze ? Array.from({ length: CELLS * CELLS }, (_, k) => maze.cell(k % CELLS, Math.floor(k / CELLS))).filter((p) => Math.hypot(p.x - x, p.z - (z - MAZE_HALF)) > 6) : null;
@@ -181,7 +188,7 @@ export function planPois(region: RegionDef, features: readonly Feature[], props:
       props: stand,
       posts: guards,
       come: site.yaw,
-      others: [site.chest, site.flask, site.keep],
+      others: [site.chest, site.flask, site.keep, site.vessel],
       free: (p) => clear(p.x, p.z) && open(p.x, p.z) && !set.beyond(p.x, p.z),
     });
   }

@@ -69,6 +69,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
   let last: StageSite | null = null; // the last hall of the dungeon the investigator is in: whose horror its rooms' `living` and `after` are of
   let here: Here | null = null;
   let looked = -Infinity;
+  let lookedBy = -Infinity; // ...and by the clock on the wall (ms), which goes on under a journey
   let about: { sites: DungeonSites; room: RoomLayout; zone: ZoneSite } | null = null; // the room whose furniture may stir: none in a horror's hall
   let stirs = 0; // when it next does
   let stirred: V3 | null = null; // and what did last
@@ -233,7 +234,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
     ctx.yieldBeds(1 - (1 - (roofed ? P.kit : P.region)) * share, 1 + (spots ? P.rarer - 1 : 0) * share);
   }
 
-  function look(seconds: number, at: V3): void {
+  function look(seconds: number, at: V3, leap?: number): void {
     states.clear();
     const d = dungeonRoomAt(at.x, at.z);
     const sites = d && dungeonSites(d.layout);
@@ -247,7 +248,7 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
       land: AMBIENCE[soundscapeAt(region, at) ?? '']?.beds ?? [],
       held: voices.keys,
     };
-    voices.tell(planPlaces(view), (w) => (w.site ? ears.occludedAt(nearSide(w.site, at)) : 0), seconds);
+    voices.tell(planPlaces(view), (w) => (w.site ? ears.occludedAt(nearSide(w.site, at)) : 0), seconds, leap);
     const hall = inside?.sites.stageOf(inside.room) ?? null;
     const ring = arenas.find((s) => Math.hypot(s.x - at.x, s.z - at.z) < s.radius * 1.35) ?? null;
     const stage = hall ?? ring;
@@ -270,7 +271,8 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
     update(_fx, seconds, _camera, paused) {
       const at = g.overworld ? me() : null;
       const seen = takeSeen();
-      if (paused && at) return; // (the place is still there behind the menu, as the land's own beds are; nothing new comes)
+      const leap = ctx.leap();
+      if (paused && at && leap === undefined) return; // (the place is still there behind the menu, as the land's own beds are; nothing new comes)
       if (!at) {
         if (seconds - looked >= P.every || seconds < looked) {
           looked = seconds;
@@ -281,11 +283,13 @@ export function createPlaces(ctx: AtmAudioContext): AtmAudioPart {
         }
         return;
       }
-      if (seconds - looked >= P.every || seconds < looked) {
-        looked = seconds;
-        look(seconds, at);
+      const wall = performance.now();
+      if (seconds - looked >= P.every || seconds < looked || (leap !== undefined && wall - lookedBy >= P.every * 1000)) { // (under a journey the world stands still, and its clock with it, while one is taken from one place to another)
+        [looked, lookedBy] = [seconds, wall];
+        look(seconds, at, leap);
       }
       voices.follow(ctx.listener, ctx.right, e.space?.state.on ?? false);
+      if (paused) return; // (what the place holds is there as the world comes; nothing in it takes its turn before it moves)
       for (const t of turns) if ((t.thing?.thing.beat ? clock() : seconds) >= t.next) take(t, seconds, at);
       if (seconds >= stirs) stir(seconds, at);
       for (const p of seen) hear(p);

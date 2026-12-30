@@ -22,11 +22,12 @@
  * level falls evenly in loudness (an exponential fade, not a linear one that holds and then drops)
  * under a closing low-pass, while the world's ambience rises beneath it. Without WebAudio the element
  * plays by itself and fades by its volume.
+ * 2026-12-30: it says where in its track it is heard to be (`stands`), for the title beats with it (render/deep/score.ts).
  */
 
 import { THEME } from '../../data/tuning';
 import type { AudioEngine } from './engine';
-import { createThemeLoop, decodeTheme, FADE_OUT, seamAt, type ThemeLoop } from './themeLoop';
+import { createThemeLoop, decodeTheme, FADE_OUT, passLength, seamAt, type ThemeLoop } from './themeLoop';
 
 export interface Music {
   /** Resolves once the theme sounds. */
@@ -34,6 +35,8 @@ export interface Music {
   /** Resolves if the browser refused it before a key press or click (it sounds on the first). */
   readonly refused: Promise<void>;
   setVolume(v: number): void;
+  /** Where in its track it is heard to be just now, and how long a pass of its loop is (s); null while it does not sound. */
+  stands(): { readonly at: number; readonly pass: number } | null;
   /** Sinks away over `seconds`, then stops. */
   fadeOut(seconds?: number): void;
 }
@@ -48,12 +51,17 @@ export const sinkLevel = (t: number, seconds: number): number => (t >= seconds ?
 /** When, in a track `duration` seconds long, the theme leaps back to THEME.leap[1]. */
 export const leapAt = (duration: number): number => duration - THEME.leap[0];
 
+const element = (): HTMLAudioElement => Object.assign(new Audio(MENU_MUSIC), { preload: 'auto' });
+let ahead: HTMLAudioElement | null = null;
+/** Has the theme read while the game is made ready, without a sound (2026-12-28: ui/ready.ts), so that it begins as the menu opens. */
+export const bufferTheme = (): void => void (ahead ??= element());
+
 export function playMenuMusic(engine: AudioEngine, volume: number): Music {
   let level = volume;
   let state: 'waiting' | 'playing' | 'sinking' = 'waiting';
   let route: { ctx: AudioContext; gain: GainNode; tone: BiquadFilterNode; seam: GainNode } | null = null;
-  const audio = new Audio(MENU_MUSIC);
-  audio.preload = 'auto'; // buffered while the title waits, so the first key or click sounds at once
+  const audio = ahead ?? element(); // buffered while the title waits, so the first key or click sounds at once
+  ahead = null;
   audio.loop = true; // should a leap be missed, it loops by itself
   audio.volume = 0; // silent until it sounds, then it rises
   audio.currentTime = THEME.from;
@@ -214,6 +222,13 @@ export function playMenuMusic(engine: AudioEngine, volume: number): Music {
     setVolume(v) {
       level = v;
       if (state === 'playing' && !route) audio.volume = v; // through the graph, the master carries the setting
+    },
+    stands() {
+      if (state !== 'playing' || !(audio.duration > 0)) return null;
+      const ctx = route?.ctx;
+      const late = ctx ? ctx.outputLatency || ctx.baseLatency || 0 : 0; // (what is played now is heard a little later: a good deal, through some headphones)
+      if (loop && ctx) return { at: loop.stands(ctx.currentTime - late), pass: passLength(loop.duration) };
+      return audio.paused || audio.seeking ? null : { at: audio.currentTime - late, pass: passLength(audio.duration) };
     },
     fadeOut(seconds = THEME.sink) {
       const was = state;

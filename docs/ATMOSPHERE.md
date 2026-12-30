@@ -296,7 +296,7 @@ Debug (`?debug`): `(await import('/src/render/sleeperBreath.ts')).BREATH_DEBUG` 
 
 - The optional `watchers.ts` swell on a watcher's placing (dread-picture owns that file).
 - `Foley.stride` field and `follower.update` call from gameAudio (the follower is made by the hub part and keeps its own stride count: no foley.ts/gameAudio.ts hunk beyond the muffle line).
-- The always-on lantern hiss bed (-48 dBFS) and the tide's A/B on a real speaker: none of the audio could be heard here, only measured.
+- The always-on lantern hiss bed (-48 dBFS) and the tide's A/B on a real speaker: none of the audio could be heard here, only measured. (Plain oil is still silent. Since 2026-12-28 each other oil burns with a sound of its own: `docs/SOUND.md` "The lantern and its oils".)
 - The bed duck of the breath near a fight, a bed dip as the tread ends ("the night goes still"): the engine has no per-effect bed duck; the silence is the absence of the steps.
 - No Particles use; no draw calls added (post uniforms and one lantern uniform only).
 

@@ -56,8 +56,10 @@ export const KEEP = {
   weapons: ['cane', 'razor'],
   /** The keepsakes that lie at the demo's secrets (data/keepsakes.ts; `keep` on a point of interest kept above). */
   keepsakes: ['sextonBelt'],
-  /** The field-guide hints of the horrors that are not in the demo (the rest of the guide stays). */
-  hintsLeftOut: ['ship', 'powder', 'cover', 'roots', 'spheres', 'blind'],
+  /** The oils for the lantern that are to be had in its two realms, of a trader, of a creature or where one was left (data/lanternOils.ts, 2026-12-28). */
+  lanternOils: ['olibanum', 'petrol', 'sanctuary', 'river', 'ghazi'],
+  /** The field-guide hints of the horrors, and of the creatures that shun the light, that are not in the demo (the rest of the guide stays). */
+  hintsLeftOut: ['ship', 'powder', 'cover', 'roots', 'spheres', 'blind', 'shy'],
   /** The realm music of each realm (data/realmMusic.ts) and the boss themes (data/bossMusic.ts) the demo plays. */
   realmTracks: ['silent_hours', 'heathwind'],
   bossTracks: [

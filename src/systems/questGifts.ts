@@ -25,13 +25,13 @@ function pay(g: Game, amount: number): void {
 function stones(g: Game, n: number): void {
   if (n <= 0) return;
   g.player.stones += n;
-  g.events.emit('Notice', { text: t(n === 1 ? 'n.stoneFavour' : 'n.stonesFavour', { n }), must: true });
+  g.events.emit('Notice', { text: t(n === 1 ? 'n.stoneFavour' : 'n.stonesFavour', { n }), must: true, mark: 'stone' });
 }
 
 /** A Silver Vial: a dose more to the kit, or its worth in Echoes where the kit holds no more. */
 function vial(g: Game): void {
   const held = addVial(g);
-  g.events.emit('Notice', { text: held ? t('n.vial', { n: g.player.reagentMax }) : t('n.vialSold', { n: REAGENT.surplus }), must: true });
+  g.events.emit('Notice', { text: held ? t('n.vial', { n: g.player.reagentMax }) : t('n.vialSold', { n: REAGENT.surplus }), must: true, mark: 'reagent' });
 }
 
 /** Silver rounds, as many as there is room for; the rest are paid for. */

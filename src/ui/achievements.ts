@@ -32,7 +32,7 @@ export function watchAchievements(g: Game, store: SaveStore | null): void {
     if (!got.length) return;
     records = noteAchievements(store, got);
     for (const id of got) {
-      g.events.emit('Notice', { text: `✦ ${story(ACHIEVEMENTS[id].name).toUpperCase()}` });
+      g.events.emit('Notice', { text: `${story(ACHIEVEMENTS[id].name)} · ${story(ACHIEVEMENTS[id].note)}`, mark: 'laurel' });
       void desktop?.achieve?.(id);
     }
   }, 1000);

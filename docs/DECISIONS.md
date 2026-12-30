@@ -8422,6 +8422,23 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
 
+## 2026-12-30, the HUD made anew (docs/HUD.md)
+
+The author: "Significantly improve the HUD in every and any way." Then: "Make the eye, the animations and vitals look much better in every way. the eye should actually be a tripo made eyeball model with one for each threshold which transitions cleanly and distrubingly between the states, also the vitals should look way better, and animated/stylized creatively and inspired
+while still never being distracting or too much." And: "the eyeball should be looking around constantly and more frantically the lower sanity while reaching a lovecraftian state/look at unmoored that looks abyssal".
+
+- **What was wrong** (nine things, photographed first) and **what each part is now** is written in docs/HUD.md. In short: one bold thing, a real eyeball in a brass dial, four of them made with Tripo and one always on its way to the next; everything else quiet beside it: blood and breath in glass vessels, what is carried drawn and not written, notices as plain sentences, nothing under 13 px, no box.
+- **The eyes were not made a second time.** The work moved from the cloud to the author's Mac with the sculpts left behind. All four were found in the Studio's account and exported again (`tools/eye/fetch.mjs`); no new model was generated. The game never needed them: it reads the baked `public/eye/*.s7m`. The Studio packs a model anew at each export, so both sets of bytes are recorded.
+- **The Unmoored eye stared too much.** One look in five was a stare, and a stare is long: it stood still for about half of the time, more than any other of the four. The author asked for the contrary. Stares are four to six in a hundred now, and the last eye darts the most and rests the least; a test holds it.
+- **Phones and small windows.** The author asked for the HUD at a phone's sizes too. There the old HUD's parts lay over each other, and so did the new one's at first. The HUD has a scale of its own now, never so large that its corners meet, and closer rules under 940 px across. The great words stand under the vitals and the compass there, not over them, and what would lie beneath them waits.
+- **Nothing at a foe lies over the vitals or the compass.** Plates and words are set under those corners; a plate that would stray more than 46 px from its foe is left out, unless it is locked on.
+- **A horror's bar has the colour of its blood**; where that is black, or there is none, of the light its blows warn in: half a dozen black bars could be neither read nor told apart.
+- **Four small sounds, made in code** (no credits spent): a run with no breath, a dose there is none of, the dial's glass breaking, Echoes enough for a level.
+- **Measured.** A frame of the arena at 1280×720 on the author's M1: 7.6 and 7.8 ms with the dial and the vessels drawn, 7.7 and 7.5 with their context refused. Every state of the HUD was photographed and checked by the lab for words too small, hard to read, cut off or lying on one another: at 640×360 to 1920×1080, in the four languages, at 100 and 150%, with keys and a pad, with motion and without.
+- **What fell short, or could not be judged.** The four sounds and the feel in the hand are for the author's ear and hand. `ui/vitalsArt.ts`, `vitalsCss.ts`, `vitalsTextures.ts`, `gauges.ts` are read by nothing any more and can be deleted (it was not allowed in that session; `tests/vitalsUi.test.ts` tests the new vitals since the merge below).
+- **Seen on the way, and not the HUD's:** on the Mac's graphics card this branch drew torn black and red blocks in the undergrowth of the Miskatonic Quad, in the dev server and in a finished build. They were there with the surface relief off, with the creatures' models off and with the HUD's own graphics context refused; a build of `main` (583633fd) does not have them. This branch
+  changed none of the world's drawing, so they came from the older `main` it stood on. Merging `main` ended them (measured: the entry on the merge, at the end of this file); which of `main`'s changes did it was not found.
+
 ## 2026-12-29, no slab of stone thrown across the sky (asked, with two recordings: "fix this glitch")
 
 - **What it was**: long flat shreds of a stone's own texture, shot sideways from the tops of the standing stones 7 to 10 metres away and thrown another way each frame. The place is the altar on Sentinel Hill
@@ -8476,6 +8493,86 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 
 - **What it was.** One test of 9,230 failed in a full run: `tests/mapPainter.test.ts` builds the whole world in its `beforeEach`, and ran past vitest's default of ten seconds for a hook. The test itself has had thirty since round 38, for the same reason; its setup had been forgotten. Alone it takes about eight seconds, before the houses' windows were changed as after, so any busy machine could fail it.
 - **What was done.** `hookTimeout` is the same thirty seconds as `testTimeout`, in `vitest.config.ts`, for the everyday tests, the audits and the demo's alike. Nothing is skipped, and a setup that hangs still fails.
+
+## 2026-12-30: through a gate, the land beyond is seen all the way (asked: "wait, the portals should still have the cool lookthrough effect and your bright starburst covers the cool effect", "when walking up to it i mean")
+
+- **The star is out.** A burst as one stepped in was in the game before; the new transition had carried it on into the dark, longer and larger. Nothing is laid over the land seen in a gate now: what blazes is its rim. `tests/portalWebGL.test.ts` had asked for the blaze in the middle of the window, and forbids it now.
+- **Who goes in is seen in it** (`render/stepThrough.ts`): the pane had cut them off, body and all.
+- **A shut gate holds them at its veil.** It said that it would not open, and let them walk through it and out at its back. The two tests of it had looked only for a walk that began; they look now at where one ends up, and fail without the hold (three metres past the veil).
+- **A mount steps through.** `moveMounted` leaves the body to the gate's walk, and so its gait had stood still for the whole of it. `gatePassSystem` counts the steps by the ground gone over; the hooves' sound and dust go by that pace too (`pacing`), while the pace it came at is kept for the far side, as asked on 2026-10-28.
+- **The demo had held the names of the whole game.** Found by the leak check, on the way. What paints and sculpts ahead of the menu (`render/madeWorker.ts`, new with the title's work) is a worker, and Vite builds a worker as a bundle of its own, past the page's plugins: over eighty names of realms, horrors and places stood in it unpruned. `workerStrip` runs the demo's rules there too. Two more came from the transition: the name of a gate in `ui/journeys.ts` (a rule of its own now), and a shader's comment that spoke of "the threshold", which is a place's name. None of it was ever released.
+- **They walk on in the window** (asked, the same day: "look at the walk into a gate, the arrival and the horse's steps, then build the walk inside the window"). Filmed first, on foot and with the wagon: they stopped just past the pane, and were gone from the window from the moment this side was
+  until they stood on the other. Now they are seen all the way (docs/VEIL.md, "They walk on in the window").
+  - *How.* Three ways were weighed: the body itself in the water's worker (every model, coat and light a second time, on another thread), the world drawn on under the dark (it is being torn down and built then), and pictures of the living body taken on its way in. The last won: it is the very
+    body, coat, weapon and mount that walked in, in the game's own pixels, and costs one small drawing of them a frame for the 1.7 seconds of the walk. Its price: they cannot do anything in there that they did not do on the way in, but for standing still, which is pictured by itself.
+  - *Given up for it.* The player has the investigator back 0.74 s after a gate begins to open, where it was 0.45 s. The world stands still until then. Handing over sooner meant either a leap or a body that slides.
+  - *The arrival.* White streaks flew over the far land as it set in place: the author's own complaint of the walk up, in another place. Behind a gate nothing flies now (`OPENS_BEYOND`). The other ways keep theirs, for there is nothing under them.
+- **After any journey the new land kept the old one's mist, far outlines and hour for seconds**, eased over as at a border that is walked across. So no land came as its gate had shown it. They are taken at once after a leap (`volumetricFog.ts`, `skyline.ts`, `skyHours.ts`, `atm/sky.ts`); a border walked over is eased as before.
+- **The investigator sank as they slowed from a run to a walk**, by up to 47 cm, and sprang up again, wherever in the game that was done: easing off a stick, not only at a gate. A boot just lifted behind them came down again in the walk's longer step, was held there as one that stands, and drew the hips
+  after it. In since 2026-12-23. A boot that is done with is not held until it is before them again, and one that stands is let go before it draws the hips down (`playerFooting.ts`). Measured over 48 ways of slowing: 47 cm before, less than a millimetre after.
+- **Looked at in the running game**, film by film in seven rounds: on foot, from before the gate and from behind it, with the wagon, in the motor car, through a wait of three seconds, with reduced motion, and the two handovers at sixty frames a second. The horse steps, and its wagon comes through whole.
+- **What fell short, or could not be judged here.** The pictures of the far lands were taken in one light, and by night a land in its window is brighter than it is once one stands in it (`tools/gates/finish_views.py`); so it was before. Close before the end the window's picture is drawn out to the sides, for it was
+  taken from one spot. The frame rate was not measured on a player's machine. The journeys have no sound of their own yet.
+
+## 2026-12-30: death, dream, fall and a new game, filmed and mended (asked: "Film the death, dream, fall and new game transitions (tools/journey_film.mjs may help), then fix what looks wrong.")
+
+- **Filmed first**, each frame by frame in the running game, before and after from the same places. A death on land and the descent into dream were right, and are left as they were.
+- **A fall was black.** The shade over the eyes of one who falls was whole long before the foot: some four seconds of plain black with UNMADE in it. Then the death's transition began, and lit the pit that nobody saw any more once again from behind, as violet noise.
+  - *Three ways were weighed*: a shorter black (still black, and still the noise), the death's own ash (nothing sinks past one who is falling faster than it), and a way of its own that begins in the air. The last won. The fall is the one journey in which the world really does go by, upward: so it goes, and the lantern falls on alone.
+  - *UNMADE has the water to itself* for 3.1 s before the sign begins (`LULL`). The seventy came up through the word at first; at 2.9 s they still touched it. At 3.1 s the word is at about a quarter of its strength when the first of them pass.
+  - *It is shorter than it was*: from the edge to the world whole again 7.3 s for 7.9 in a pit, 9.1 s for 9.8 off a pier.
+- **Off a pier the splash was one white disc**: eighteen wisps of spray, each nearly white, over water that the lantern lit from a hand's breadth away. The wisps are thin and cool now, and the lamp dims from a metre and a half over the water down to a glow in it (`WATER.lamp`, `WATER.soaked`). That is so for every splash and every lantern that goes under, not only at the end of a fall.
+- **A new game cut from black to blue** in one frame, where the opening's mist ended. The mist falls away over the water now. Found on the way: skipping the opening within its first second and a half would have hidden that water again for good; it cannot any more.
+- **Looked at in three rounds**: pit, pier and new game; the pit's last second at thirty frames a second; and the pit with reduced motion.
+- **What fell short.** The body tumbling into a pit is dark against a dark floor until the violet edge catches it. No sound was judged here: that is the next entry.
+
+## 2026-12-30: the journeys' own sound (asked: "Give the journeys their own sound, using the ElevenLabs tools.")
+
+- **What was wrong.** Every journey had the same rise of made-up noise at its beginning and its end. And the land one left was heard on, wind, crickets and foes, while nothing of it was to be seen; the new one's beds crept in over seconds after one stood there.
+- **What was chosen** (docs/VEIL.md, "What is heard"): the world's sound goes under with the world, and over the water each way has a sound for each thing that is seen of it. Weighed against one long piece of sound to a journey, which would have been simpler: no journey is as long as the last, for the far side takes as long to make as it takes, and a gate's walk can be cut short. So there are short sounds that answer what the veil does, and a loop for the time between.
+- **Low, dark, short, never the same twice running**: the author has had sounds taken out for being like static, for buzzing and for repeating, and these are heard a hundred times. Prompts asked for no whistle, no hiss, no metal; each is closed at 5 kHz or far below; two to four takes of each.
+- **Made with ElevenLabs** (text to sound effects v3, on the author's account): ten sounds, four takes of each, and the fall's a second time, for some 276 credits. Twenty-six takes and the water's loop were kept. The fall's first takes began with a thump and hissed; asked for again as a wind that rises, and cut at its height.
+- **Listened to by measure, in the running game** (`tools/journey_hear.mjs`, new: the whole mix of each journey written down, with the name and the moment of everything that played), in six rounds. What that found and no test had:
+  - *The stone knocked.* Its stroke stood 20 dB over its ring, at -6 dBFS, the loudest thing on the way. It is cut off, and the ring brought up: -12.
+  - *Two rushes in a fall*, the recording's and the older one made of noise (`STINGERS.plunge`), which was dying away just as the other swelled. The older one keeps its caught breath and its weight.
+  - *The boots in a gate's window were as good as silent*: up by 4 dB.
+  - *The way down out of the title had no sound at all*, for there is no game yet to make one. It has now, under the theme.
+- **Given over to the journey's bus on the way**: UNMADE and its whispers, and the sounds of the menus, which would have gone silent with the world.
+- **The old noises are kept** for the case that a recording has not loaded.
+- **What fell short.** Nobody has heard any of it: it was judged by level, by spectrum and by the moment it falls on. Whether the breath on the dream's stair is a breath, and whether what turns over below is one time too many, is for the author's ear. `tools/audio_levels.py` could not be run here; the same measure was made by `tools/journey_sounds.mjs levels .`, which agrees with it to 0.1 dB on the recordings that were there.
+- **Noticed, and left alone.** The first line of the opening reaches full scale in the mix (-0 dBFS for half a second), and the title's theme stands some 6 to 8 dB over the lands. Neither was touched here.
+
+## 2026-12-28, written up on 2026-12-30: the title in black water, and the game made ready before its menu (asked: "Refine the title and main menu interface, and transition the background to a deep, abyssal blue-black.")
+
+The whole of the author's words, and how all of it looks and works, are in docs/TITLE.md. What was decided, and why:
+
+- **Three moving concepts first**, as asked; the author chose: "I want the "The thing in the deep"". The other two are not in the repository.
+- **The purple loop is a thing now, and not a pattern.** It hangs in black water, drawn only in its own small lights; one loop is 84 seconds without a seam, and some twenty seconds in it has turned to face the menu, and is an eye. The water is blue-black from the first moment there is a window, before any script has run, so
+  nothing flashes.
+- **The name stands lower** ("its current placement appears disproportionate during the full loop"): at 0.62 of the room over the menu, nearer the menu than the window's edge. The menu did not move. In a window that its menu fills there is no room for it, and there it stands as it stood.
+- **The bar under a chosen line is out** ("seamless integration, replacing the current pronounced styling"), with its cut edge, its hairlines and its lozenge. A pool of light without an edge breathes there, over one thread that swims from line to line. Every menu has it, the crash screen too: one light for the whole game was
+  worth more than one for the title.
+- **The phase before the menu** ("a pre-menu phase dedicated to shader compilation and asset preparation"): shaders are compiled and drawn with once, files read, surfaces painted on other threads, the land where one will wake raised. All there is to be seen of it is seventy lights that sink and catch on an Elder Sign that cannot be seen;
+  no bar, no figure, no word, and no sound until the menu. It ends after 45 seconds at the latest, and the rest goes on behind the menu.
+  - *Its price, taken knowingly*: the menu opens later. Measured on four slow cores with a graphics card that does nothing, a journey kept: menu after 17.3 s for 2.1, but Continue to the world 6.6 to 6.9 s for 24 to 25, and the whole way from the desktop to the world 25.7 s for 28. The longest the page stood still went from 3.7 s to 0.9,
+    behind water that goes on moving.
+  - *Not done*: a key to skip it (what it skipped would be waited for at once, in worse places), and making the likeliest save ready whole (thrown away whenever another is chosen).
+- **The water is drawn by a worker**, on a canvas of its own: nothing that keeps the page busy can make it stutter. Where a worker cannot draw the page does, and without WebGL 2 the blue-black ground stands alone.
+- **What fell short, or could not be judged.** The first start on a real graphics card, with nothing in its cache; the frame rate over the water there; the theme's entry by ear.
+
+## 2026-12-28 and 2026-12-29, written up on 2026-12-30: the world comes apart, and what is seen while another is made (asked: "significantly rework/overhaul and dramatically improve the current animated purple pixel haunt transition." and "Also improve and adapt the loading screen to the new high quality standards.")
+
+All of it is in docs/VEIL.md. What was decided, and why:
+
+- **What was wrong**, filmed frame by frame: a flat purple fringe ran over the screen in pixels nearly three times the game's, the same over a street and a snow field; then two thirds of the way was black with a small sign and a bar in it. It lay over the world and had nothing to do with it.
+- **The world itself comes apart.** Every place is a skin over the black water of the title. The sky opens first; then each of the picture's own pixels lets go, from the horizon in to the investigator, and last the lantern in their hand. It is made of what stands there and goes by how far off things are, so no two are alike. The other place
+  comes together about the same flame, what stands nearest first, so that whoever plays sees what they need at once.
+- **Each way goes its own way** (`data/passage.ts`): drawn up into the sky, in through the gate, down as ash, up past one who sinks. One transition for all of them was the fault to be mended.
+- **The loading screen is that water**, drawn while the page is busy, with seventy lights that show the sign, the very gate one walked into, or a stair of seventy steps. How far the making has come is told by how many are lit: the last comes when the world stands. The bar is gone. The words are twice as large as they were, and are read in
+  peace: the water is quiet behind them, and nothing is taken away sooner than it was.
+- **No way got longer**, but for a gate's last 0.3 s, and there one is seen walking all the while (the table in docs/VEIL.md).
+- **With reduced motion** nothing flies or turns: one picture goes and the other comes in the grain of the game's own dither.
+- **What fell short, or could not be judged.** The frame rate on a player's own graphics card. By night a land in a gate's window is brighter than it is once one stands in it.
 
 ## 2026-12-29, every dungeon, boss hall and arena has a sound of its own (the author, 2026-12-28: "significantly increase the sound design of all dungeons, boss rooms and arenas"; and "you can of course use my elevenlabs connector")
 
@@ -8547,3 +8644,537 @@ Asked: the same request as the entry "the first hours, the side quests and the l
 - **What was done.** The measured players carry two doses at the first two horrors and three from the third on, one Draught, which is what a person can have now and what the bands were set with (`draughtsAt` in `tests/balanceModel.ts`, `tests/bandRuns.ts`). Nothing in the game is changed by it.
 - **What was measured.** The 35 later horrors, fought again at their standing and with everything bought by one who never dodges and one still learning, twelve fights a figure: all 140 figures are the ones `docs/BALANCE.md` has from 28 December, to the point, and every ring is within its bands.
 - **Why the horrors were not made harder instead.** The author wanted less Laudanum and not harder horrors, and whoever had both Draughts had five doses until that day and has four now: in play nobody's fight had become easier. Cthulhu's fight is being rebuilt besides, and all of the horrors' movements.
+
+## 2026-12-28 and 29, the lantern: its body, its flame, its light, and what it burns (asked: "The lantern's combustion is now more dynamic and realistic. Players can acquire various oils to fuel the lantern, providing temporary buffs within its radius. These effects include friendly health regeneration, minor damage-over-time burns to enemies, and deterrence of specific foes that only approach when the light is extinguished, among other enhancements.")
+
+And, sent while it was being built: "Make the lantern look as good as possible overall in every way"; "the lantern light as well of course"; "While you're at it dramatically improve the model of the lantern."; "you can websource a fitting one that is is touched
+up in code perfectly for both implementation, color, shading, lighting, reflections, decorations, and subtle lovecraftian accents, etc."
+
+- **How it was read.** The first message is phrased as a line of a changelog, and none of it was in the game, so it was taken as the request. The whole of it, as built, with its plan and its reasons, is `docs/LANTERN.md`; here is what was chosen where a
+  choice was open, what was tried and thrown away, what was measured and what fell short.
+
+### The body
+
+- **Poly Haven's "Lantern 01" (CC0), taken apart and put together again** (`tools/lantern/build.py`). First begun wholly in code; the author then said it might come from the web, and it is the better for it: the rivets, the dents and the four-thousand-pixel patina
+  of a real lamp are not things one models. Every free lantern that could be had was looked at; the rest were toys, of the wrong century, or behind a sign-in.
+- **The tank is glass**, against the source, which has a brass one. In play the lantern is twenty-five pixels tall, and what burns in it must be read at that size from behind: a band of coloured oil can be, a change of flame alone cannot.
+- **The accents are found, not announced**: eight arms with suckers cradle the tank and eight are on its cap, the shoulder is scaled, barnacles sit on the foot, and into the plate at the hood's back somebody has scratched the branch of the Elder Sign. (The arms are gone since 2026-12-30: the entry "the lantern engraved".)
+- **It weighs 14 MB and 53,000 triangles**; the companion's and the menus' figures share the one file.
+- **Kept from round 81**: "the ring/chain" and the wiggle, both the author's. **Kept from round 83**: nothing of it rings or clatters.
+
+### The flame
+
+- **It is worked, not drawn**: ten heights of gas, 240 steps a second, and everything else read off it (the light, where it falls from, the halo, the glow in the brass, the smoke, half of its sound). Before, the light, the halo and the flame had a sine each and knew nothing of one
+  another. Measured over half a minute each: at rest its light moves between 0.55 and 1.11 of its strength and the flame between 32 and 49 mm; walking it leans 6 mm; running 12 mm, and the light goes from 0.30 to 1.24; put out it is dark in a fifth of a second.
+- **A gale gets in.** At first it burned more calmly in one than on a still night, for the lantern's glass took all of the wind and nothing was left of it. Now the gusts come down the tubes and in under the hood: it is taller, 35 to 57 mm, lies over 7 mm to
+  the lee and its light moves by half as much again (0.64 to 1.41).
+- **It leans into his hurry, not away from it.** In a closed glass the cold air is the heavier and goes to the back.
+- **A room never blinks**: what falls on the world leaves out the quickest of it.
+
+### The light
+
+- **Warmer, not brighter.** Its colour went from (1, .82, .58) to (1, .74, .4), an ember's red at the rim. On the hub's cobbles the pool's mean is 79.3 of 255 where it was 81.5, and its red over its blue 1.18 where it was 0.97. "Darkness is wanted" stands.
+- **What stands in it keeps its own colours**, in steps of brightness, as people do. The rings and patches of wrong colour in the old pool came from the realm's sixty-four colours, which hold two or three for lamplight on stone. Tried first and thrown away: thirteen colours of the palette
+  given to lamplight (the moon's glow on the clouds went orange), then 24 and 48 steps of its own by place (they would have needed 146 measured views, and a new one with each new place). Its own colours need no table, cost less, and the mean error over the nineteen realms fell from
+  0.033 to 0.022 (OKLab). Beyond the pool the realm's palette is as it was.
+- **It throws the shadow of its own brass and of his legs.** A body in one of the dark bars loses a third of it at the most, so that no foe is lost in one.
+- **The two old faults did not come back**: the burnt-out disc on snow and marble, and the rings of wrong colour (both mended on 2026-12-23).
+- **No ring either where an oil's light ends** (the author, 2026-12-29: "there shouldn’t be a ring"). An oil works as far as its light goes, and to say how far that is I had drawn thin threads of gold light there, on the ground and up the walls. They are out, and so is the
+  line of the field guide that spoke of them. The light says it by itself: each oil's own goes as far as the oil works and a fifth farther, where the last of it is gone, so what the eye takes for its end is the end of what it does (olibanum 7.2 m, petrol and Kingsport's 7.8, Ibn Ghazi's and Dothur's 8.4, plain oil
+  8.5 as before, sanctuary 9). Measured outward on a floor, by the world's own shader: it only ever grows darker, and the farther out the more gently, so there is no line and no edge of a disc; where the oil's work ends 3 to 4 hundredths of the light are left. It draws in as the oil fails.
+  And since the light is all that says it now, what the oil does goes by the light in the two things it did not before: it reaches farther with the starry lens, and less far in a horror's darkness.
+
+### The oils
+
+| Oil | Lasts | Reaches | Does |
+|---|---|---|---|
+| Olibanum | 45 s | 6 m | mends 0.8 % of a life each second: a third of one in all; a companion and allies too |
+| Expedition petrol | 40 s | 6.5 m | 2 of damage every half second to each foe (a horror half as often); those weak to fire take more |
+| Sanctuary oil | 75 s | 7.5 m | what fears the light keeps out of it; the mind loses half |
+| Oil from under Kingsport | 75 s | 6.5 m | foes see him from 0.55 of the way, and are sure of him half as fast |
+| Oil of Ibn Ghazi | 75 s | 7 m | the unseen is seen, what lies in wait is flushed out, and a bared foe takes 12 % more |
+| Oil of Dothur | 50 s | 7 m | the mind gains 0.6 a second, breath comes back 1.35 times as fast; foes lose one step in three of their wait between blows, a horror one in six |
+
+- **Plain lamp oil never runs out.** A lantern that goes dark because one is poor is a punishment for losing, and the first hours are hard enough.
+- **Which foes keep out of sanctuary oil's light: only those whose tale says so.** Ghasts, Mi-Go, bholes, and the beast in the cave. Polyps, shantaks, night-gaunts, gugs and rats were weighed and left out: the light parting the rats is still a picture only.
+  They stop at its edge, circle it, give ground as he comes, and come in when it goes out; struck from inside it they draw off, so that it is a shelter and no hide to shoot from; and one that is cornered fights. Seen in the running game: two ghasts in the city of the Gugs and three Mi-Go on the
+  Akeley farm's road stood off for as long as it burned, and came as he let the hood down. The three Mi-Go stood in one another as they did, so they keep four metres apart there now (the closest two of three were 1.8 to 8.1 m apart over forty seconds and are 4.2 to 9.9; of five, 1.5 to 3.1 and now 4.2 to 6.0).
+- **Against the Haunter of the Dark it counts as a lit lamp of half the strength**, close by, and the Haunter drinks twenty seconds of it when it puts a lamp out.
+- **None of them is the answer to a fight.** `node tools/bands.mjs` was not changed by them, for its players carry none.
+- **Dothur's is sold by nobody** and is found in the Dreamlands alone. By the demo's own rule (what cannot be reached in it is not in it) it is cut from the demo whole: `tools/demo/rules/oils.ts`.
+- **Controls.** `Z` chooses, `X` pours or works the hood: both were free. A pad had nothing free, so the D-pad's up and right do a second thing when held, and a pad's throw and salt go off as the button is let go, about a tenth of a second later than before.
+
+### In the pockets of the foes
+
+- Asked on 2026-12-29: "add all the new oils to the loot table from normal enemies that recently have been implanted, if you havent already". All six were in it since the day before (docs/LOOT.md), each in the purses of those who would have had it by its tale, and no ordinary foe is without one. But the
+  sanctuary's lay in one purse at two hundredths: about two of it in a journey in which every foe falls once, against seventeen of petrol. It has four hundredths in the pockets of men now (they have taken the churches) and three among the dead (it was their last oil): about eight. Olibanum 15,
+  petrol 18, Ibn Ghazi's 23, Kingsport's 7, Dothur's 7. The hundredths came from the common things of the same purses, so a foe leaves something as often as it did.
+
+### Dothur's procession
+
+- **Tried and thrown away: shadows.** The tale has "vast paintings of kings and armies"; shadows of them on a wall, dark on dark, could not be told from the wall's stains, and on the ground they made a wheel of dark spokes in the middle of a fight. They are black figures with red laid on and
+  fine lines of gold light now, on walls only; the ground has one long faint shadow to each.
+- **In the oil's last eleven seconds the kings turn into the things of Ib**, one after another, as they did on the last night of Sarnath. It tells the player, too, that the oil is going.
+
+### What looking found
+
+- **Ibn Ghazi's oil did not show the unseen.** The words promised it and only the Dunwich Horror obeyed. The Flying Polyps stand plain in it now, with the tale's "instant's flash of grey cloud" as it finds them. The Unnamable is easier to follow and is still
+  never seen whole (2026-12-06).
+- **Petrol burned foes and nothing showed it**, but that each of them blinked white twice a second as if struck. Their skin takes now where it faces the lantern. Three
+  tries: a red dot; single tongues, which looked like candles stuck on them; ragged patches with a lick climbing out of each. Those lay on the capsules a blow is measured against at first, and stood a hand's breadth off a Gug's shoulder; now they lie on the model's own mesh, go
+  where its bones take them, favour the parts nearest the flame, and are plain to see without hiding a blow. A sizzle is heard now and then.
+- The oil was still falling when the tank had shut, and the tank filled before the oil reached it. Both by half a frame to nine frames, and both seen only in the close pictures.
+- **An oil poured under the hood worked in the dark**: foes burned, he mended, and the lantern hung there black. A pour lifts the hood, and only the picture had not been told. It goes by what the lantern is now and not by who worked it, and the shutter is heard to go up.
+- **In mist its glow was a plain ball.** The brass stands in it as well now, so it goes out to the sides, dark over the hood and under the tank, and swings with the lantern.
+- **Ibn Ghazi's flask was an eyeball from below**, and below is where one sees it from as he pours: what powder had settled lay in the middle of the round glass like a pupil. It lies to one side now, as he carried it.
+- **The first flask a foe dropped held the game up** for 53 to 59 ms, as its vessel was made there and then. All six are made once, as the investigator is built; a drop takes 1 to 12 ms.
+- **A mote of the oil's light could drift a metre from the lens** and was a dithered square of fifteen pixels there. None comes nearer than 2.4 m now.
+- **A Mi-Go threw its spores into the light that was to keep them off.** One that only that moment took notice of him began its first blow or shot on the same step, before the light had its say; so could a ghast, a bhole or the beast in the
+  cave. The light is asked again now as they take notice.
+- **The guide showed it with a square of cloth in its tank.** The wick was cut off where the eye's line left the oil. It is a ribbon now that hangs down, bends and lies over on the tank's floor, woven, with a red thread along either edge.
+
+### What two cold readings of the code found
+
+Two readers who knew nothing of how it was meant went through it, one the simulation and one the drawing, and each fault they named was looked up and found to be one:
+
+- **`Z` in the middle of a pour changed what was poured**, or wasted the move. It is settled as he begins now.
+- **A hooded lantern could not be opened** while the oil in it was the one chosen and nearly full: `X` was refused as a second helping. It opens the hood then. And the first flask of any that he picks up is not chosen for him while the hood is down, or the press
+  that is to open it would pour that over what he has saved up under there.
+- **The lantern of a dead man went on killing**: petrol's light burnt a horror down over his body, paid 1,650 Echoes for it and won the fight. A dead man's light does nothing to anyone, and uses up no oil.
+- **Petrol's light kept a horror's stance from ever mending**, since each of its bites counted as a blow. It bears on no stance and no balance now.
+- **The river's light dulled the eyes of his own allies.** It hides him and his from the others alone.
+- **With Reduced motion on, the menus showed a lantern of plain oil, whatever burned in it**, since a page that keeps still is only ever drawn at its first moment, and that one was a flame not yet lit. Every page now shows it from its first picture on as it has come to burn; the hood's page keeps the
+  hood down. Its flame's edge, the ripple in its oil and Ibn Ghazi's specks stood still on every page as well: they went by a clock that nobody wound.
+- **Petrol's fires went through all 26,000 points of a great body** for each tongue of flame (5.5 ms on the greatest). They begin anywhere and stop at the first that will do.
+
+**Is sanctuary oil a hide to shoot from?** Measured, since it might have been: he stands in its light, locked on, and fires his whole pocket of 24 rounds in the 75 seconds it burns. A ghast loses 47 of 320, a Mi-Go 57 of 550, a bhole 104 of 1,400 and the beast in the cave 67 of 220, and he is not touched. The
+revolver bites up close and they keep 11 to 15 metres off. Sending them farther still when struck (15 m for 6) changed nothing, so it was put back.
+
+### The rest of him
+
+- **Two moves of the left hand**: he thumbs the stopper off a vessel, bows over his hip, pours in a long thread and shakes out the last of it; he gives the lantern's top a turn, and the shutter comes down. Both can be done as he walks. The vessels are six things of their own (a physician's square
+  bottle, a tin from the expedition's stores, a cruet from an altar, a black onion bottle out of the river, a chemist's round flask with the powder going about in it, a ribbed jar sealed with a king's head), and they lie about the world as loot, too.
+- **The vessels were made twice** (`render/vesselKit.ts`). Close up in the menus the first tin showed the triangles it was made of, the river's bottle was a green blob with thorns on it, the powder of Ibn Ghazi looked like a stack of tyres, its tag was blank and the little lamps of the cruet hung on nothing.
+  The tin is pressed, stencilled and worn now, and something has pricked a star of dots in it, as it did in the snow over the dead at Lake's camp; the bottle is black glass that comes away in the colours old glass has. On the way it was camouflage, with barnacles like googly eyes.
+- **Every liquid on a page of the menus had a hard line down its middle**, the laudanum's and the Reagent's too: half of it showed its far wall through its near one, by the order its triangles came in. The far wall is drawn first now, then the near one (`render/showcase.ts`).
+- **Sounds**: thirty-six, cut from fifteen recordings in the public domain (`tools/lantern_sounds.py`, `public/audio/CREDITS.md`): a pour, a catch, a hood and a bed of its own for each oil. Plain oil is silent, as it was: a sound that never stops is the first that is turned off. Nothing in
+  them rings or clatters.
+- **In the menus** he stands with his lantern to the reader and is lit by it, and the field guide hangs it up by itself. It hung behind his coat there before, and what it burned lit nothing. A page has no bloom, so a haze is drawn about the flame; its last steps to nothing stood about him as faint rings
+  until they were dithered.
+- **A held button of the pad** broke in the middle of its name on the page of the controls; it stands on two lines now, in letters of 13 pixels at the least.
+
+### How it was checked
+
+- **In the running game**, from the same places before and after: the hub, Arkham's streets, the camp's snow in the Mountains of Madness, the enchanted wood, Sarnath, Benefit Street, a kitchen, a barn and a witch's garret; standing, walking, running and rolling, in rain, fog and a gale; every oil poured, burning and failing; the hood. More than
+  a dozen rounds of pictures, and motion as rows of frames. The menus in all four languages, at the common size and at one and a half (`tools/menu_shots.mjs --check` finds no text cut off, too small or too faint).
+- **Three tools were made for it** and stay: `tools/lantern_shots.mjs` (the running game, held and stepped by hand), `tools/lantern_studio.mjs` (the lantern alone, a sheet in half a minute) and `tools/lantern_sounds.py`.
+- **By number**: the flame, half a minute of each state; the pool's brightness and warmth against the old one's; the palette's error over the nineteen realms; the shadows the brass throws, by rays through the model.
+- **What it costs**, in the hub at 640×360 from the game's own camera, the mean of 24 frames, beside `main` as it stood (`bac5b66c`): 622 draw calls where there were 612, and 3.50 million triangles where there were 3.46, of which the main pass has 1.10 for 1.04. The passes that draw
+  shadows are as they were. The lantern's file is 14 MB, read once.
+- **By test**: fifteen files of them came with it, 162 tests, one of which draws the light with the world's own shader. The whole of `npm run check` passed (9,385 of 9,385) before the ring was taken out; how it ended on the last state stands in
+  pull request #527.
+
+### What fell short
+
+- **The sounds were never heard.** They were cut and levelled by measure, spectrum and envelope; how they sit in the ear is the author's to say.
+- **No frame rate from a real graphics card.** Counted, the lantern adds what is said above; what that is worth in milliseconds could not be measured here.
+- **The oils' strengths are reckoned, not played.** Each was tried on real foes in the running simulation, and none decides a fight; but `bands`' players carry none, and whether 45 seconds of olibanum feels like a gift or like nothing is for the hand.
+- **Only the Flying Polyps stand plain in Ibn Ghazi's light.** The Unnamable by the author's rule does not, and the Being from Beyond cannot be met by it: it comes only while the mind is so far gone that the lantern is out.
+- **Dothur's procession wants a wall** within some seven metres. On open ground there is little of it.
+- **In mist the brass's shadow is faint**, for the glow it cuts is held low (`FOG.glowLimit`), and that stays.
+- **Not the lantern's, but seen by it**: the violet mist in the city of the Gugs all but hides a ghast eight metres off.
+- The German, French and Spanish words are mine, checked against `docs/LOCALIZATION.md` and in the menus, but read by no one else.
+## 2026-12-28, what the foes leave is seen (asked: "make the new loot more visible")
+
+- **What was wrong.** What an ordinary foe leaves (`docs/LOOT.md`, the same day) wore a pool of light, a point and a spark. Photographed by the game's own camera it was next to nothing: a common thing sixteen metres off plainly changed 0 to 13 of the picture's 230,400
+  pixels, a ruby none. Four causes: a thing a hand long lies lower than the grass; its light was a glow with no shape, and lit nothing; a red or a blue one was laid as strong as a yellow one, which the eye does not see so; and the mist drowned it.
+- **The mist was the least plain and the worst.** The post pass lays the mist over a pixel by how far off what stands there is, and a light is drawn without a depth, so a flame seven metres off took all the mist before the hills behind it. No brightness mends that (the
+  scene is brought under white before the mist is laid). The flames are drawn once more, last of all, into the depth alone, so that they take the mist to their own distance and six tenths of that (`flame.through`): a light comes through mist as a dark thing does not. Whatever
+  else shines and has no depth (halos, particles) is still drowned so; it was left alone, for it is their look everywhere.
+- **What was chosen.** A *corpse-light* over each (`render/corpseLights.ts`): the flame country people saw over the dead, over what the dead have dropped. It is this game's own, where a beam from the sky would be any game's. A metre over a common thing, five over a star-stone or
+  a shard. It hides a part of what is behind it, so its hue holds on snow and on mist; stands behind the thing as the eye sees it, so the thing is never hidden by it; grows with the distance past nine metres; and sinks to a third at arm's length. The nearest three are lamps
+  that throw shadows (`carriedLight`'s new `broad`), so that a wall stops them: they stand in the line for the eight maps by how near they are, after a stage's great lights, for a street of lit windows would have taken every map before them. (Measured with the clock held and the lamp made strong: behind the sign's stone its light
+  falls from 16.5 to 9.0 of 255 across a strip only part of which is in the stone's shadow, and on the near side from 33 to 31.) The grass lies down round a thing (the trampling a foot does). The things are 1.35 times as large. Hues are evened in brightness. The rare two are glints on the minimap;
+  the common are not, for a map 110 m across says no more of them than the eye does.
+- **Tried and left.** The first columns were strings of discs and read as beads; all flames alike read as thorns; light alone was washed white by the mist and gone on snow; a gain that was right before the mist was mended was neon after it, and was taken down.
+- **Measured** (`loot_shots.mjs seen`, Arkham at night, the pixels of 640x360 plainly changed, before and after): six metres off a common thing 19 to 90, now 81 to 236; sixteen metres off 0 to 13, now 52 to 68. A star-stone at sixteen 42, now 307; a shard 9, now 402.
+  Photographed before and after in Arkham, in its mist, on the snow of the Mountains, in the Dreamlands and in Sentinel Hill's hall.
+- **A fault the tests found.** Where two things changed places in the order of the nearest, a lamp jumped. Each now gives way by how much nearer it is than the first that gets none.
+- **What fell short.** The mist pass costs one draw and the flames another, and up to three more lamps wait their turn at the shadows' maps, within the budget of faces a frame they already had (`LAMP_SHADOWS.budget`): not timed on a real graphics card. Where eight lamps burn nearer than
+  a thing's own, or fewer on a slow machine (`LAMP_RUNGS`), it throws no shadow. In deep grass behind a rise only the flame's tip is seen.
+
+## 2026-12-29, the light over what the foes leave is dithered and quieter (asked: "make the flames/lights dithered and more subtle")
+
+- **What was wrong.** The corpse-lights of the day before were smooth, bright tongues in a picture whose every thin thing is dithered (trails, tracks, blood, sparks): they looked laid on it, and twelve of them together were neon. The two asks pull apart (more visible; more subtle), so what was
+  kept is that a thing is found from across a yard, and what went is the glare.
+- **What was done.** *The flame* (`render/corpseLights.ts`): a pixel of it is there or not, by the screen's 4 x 4 pattern, close together at its heart and sparse at its edge and tip, where the pixels are also half as bright. It thins as one comes near or it goes out, and does not darken. The pass that
+  gives it its distance in the mist drops the very same pixels. *The haze* at its foot (`halos.ts`, `sieved`) is many dim pixels. *The light on the ground* falls off in four steps broken into each other by the pattern (`uLampSteps`, `steppedLamp`), at under half its strength (1.7 to 0.8). No other lamp
+  has steps: the lantern's light and the street's are as they were. The tall ones stand 4.4 m, where they stood 5.
+- **Tried and left.** A flat half of the pixels lit all through (the first version) had no shape: a grid of dots, and the haze a spray of confetti on snow. At a flame half as bright as its hue a reagent and a copper salt sixteen metres off were at 13 and 19 pixels, near where the first complaint began: it is
+  0.6 now, with less of the mist laid over it (`through` 0.6 to 0.45).
+- **Measured** as before (the pixels plainly changed, Arkham at night; at first, then the day before, then now): a common thing at six metres 19 to 90, 81 to 236, 52 to 97; at sixteen 0 to 13, 52 to 68, 24 to 48; a star-stone at sixteen 42, 307, 150; a shard 9, 402, 169. The ten strongest pixels of a
+  thing (the rare two with them) stood out by 0.27 to 0.56 of the whole scale at six metres the day before, and by 0.25 to 0.35 now.
+- **What fell short.** Copper, blue on blue mist, is the least seen of them (24 pixels at sixteen metres). The motion of the pattern in play, on a real screen, was judged from rows of frames only.
+
+## 2026-12-30: the places' sounds and the journeys', joined (asked, of merging `main`: "Resolve them, keeping both main's changes and this branch's journeys and sounds.")
+
+- **Three files clashed**, and both sides stand in each: `docs/ASSETS.md`, this file, and the stand-in for the beds in `tests/templeSound.test.ts`.
+- **One thing broke without a clash.** The world stands still under a journey, and what a dungeon, a hall or an arena sounds of took that for a menu: it held its breath until the other place came, and only then began to fade. Measured over a fall in a dungeon, its own air stood at -32 dBFS all through the dark, and was heard for some four
+  seconds more where one woke, under the crickets. It is left, and the next one come to, in the dark now, as the lands' beds are: silent 0.8 s before the other place comes. Behind a real menu it goes on as it did. Held by a test in `tests/placePlan.test.ts`, which failed before.
+- **One test was out of date**: `tests/ambienceBeds.test.ts` took the first gain made for the land's level, and the beds have one of their own before it now. It finds the level by how it is wired.
+- **What fell short.** Nobody has heard it. The land's beds rise from under a dungeon's air as slowly as they did (1.4 s), so for the first moments out of one they are about a decibel low.
+
+## 2026-12-30: the light over what foes leave, joined to the phase before the menu (asked, of pull request 526: "resolve conflicts on #526")
+
+- **Two files clashed**, this one and `docs/MAP.md`: both sides stand in each. No code clashed.
+- **One thing did not fit without a clash.** `main` makes every shader program ready before the menu now (`render/kindsAhead.ts`), and the flame over what a foe leaves, the same flame laid before the mist, and the sieved haze at its foot were new to it: all three would have been made at the first drop, in the middle of a
+  fight. They are asked for with the rest. Held by a test in `tests/kindsAhead.test.ts`, which failed before. The flames look as they did.
+- **What fell short.** How long that first drop would have stopped the picture was not timed: there is no graphics card here.
+
+## 2026-12-30, the check on GitHub made short (the author: "The creature integration check always takes forever.. what can you do?")
+
+- **What it is.** *Creature integration checks* is not of the creatures: it is every test and every audit there is, 844 files, and the build. It ran them on one machine, three at a time, and took 45 to 80 minutes (sixty runs of 28 to 30 December); its limit
+  had been raised to 60 minutes and then to 100. Nobody waits for that, and so `main` was merged into red on the 29th (the Laudanum's change and seven of the horrors' bands; pull request 531 mends them).
+- **What was wrong.** (1) One machine, where the repository is public and GitHub lends twenty at once for nothing. (2) Vitest begins with the *largest files*, and the longest of all to run, a band's fights, are three lines long: they began last, and in the run of
+  76 minutes everything else was done after 54. (3) `bandsMiddle` alone took 10 to 23 minutes, so no number of machines could have been quicker than that. (4) The audits' rays named every cell of their grid in words and looked every face up in a map.
+- **What was done.**
+  - The tests are shared out over twelve machines (eight at first: see what was measured), by how long each file takes and not by how many there are, the longest begun first (`tests/shares.ts`, `tests/times.json`, `tools/test_times.mjs`). The order holds for `npm run check` too. The build and the typechecks have a machine of
+    their own, and `validate` is still the one job to look at: it is green when all of them are. One share's failure hides none of the others'.
+  - Each band's audit is parted by who fights and when: the masher and the learner at the standing and the cap, the adept at the same, the later journeys, and (the first two bands) come upon too early. No fight and no assertion fewer, and
+    `tests/shares.test.ts` holds that no player and no band is forgotten.
+  - The seven horrors' bands that were red on `main` are mended here by the change of pull request 531 (`draughtsAt` in `tests/balanceModel.ts`, the kits in `tests/bandRuns.ts`, its two passages in docs/REBALANCE.md), taken over word for word so that
+    this check can be green before that larger work is merged. Why, stands with that work: the measured players had been given a fourth dose of Laudanum, and the bands were set with three. No horror and nothing in the game is changed by it.
+  - The rays (`FaceGrid` in `tests/rayAudit.ts`) read rows of numbers: eight times as quick, and 9,000 rays cast by the old and the new met the same faces at the same distances.
+  - The game's own search for the nearest part of a body (`systems/hurtParts.ts`, `stance.ts`, `data/hurt/shape.ts`) made several small objects for every part of every body each time it was asked. It makes none now. The fights of Cthulhu, Father Dagon and the
+    colossus under the pyramids take half the time, all the horrors' together an eighth less; 3,192 fights fought by the old code and the new came out alike to the last digit, so nothing of the balance moves. In play it is a little less work a frame, too little to notice.
+- **Considered and set aside.** Leaving audits out of a pull request, or running them at night: what they find would be found after the merge, as on the 29th. Fewer fights to a figure: the bands are drawn for twelve. Four tests at a time on a machine of four cores: the shader tests have
+  failed by the clock before when the machine was crowded. Running only what a change touches: nearly every test reads the world, and the world reads nearly everything.
+- **What was measured.** The first run on GitHub took 11 minutes 38 seconds from its start to the word of `validate`. Seven machines were done in 6 to 9 and a half; the eighth, a
+  poor one, took over 11, and the last band's fights were 616 s of it, where a good machine needs some 200. It was the machine and not the tests: the same fights in the same company and order took a quarter of that elsewhere, and a run of
+  28 December has the band's fights at 808 s against 290. So the bands were parted further, for a poor machine to hold fewer of the fights, and `tools/test_times.mjs` sets each machine's times right by how slow it was before it writes them down.
+  The second run was green, in 10 minutes 40 seconds: the parted files had been given times worked out from the old runs, half of what the fights take on GitHub's weaker machines, and two machines had too many of them. The times are the measured ones since, and each
+  machine says in its log which processor it has. (That it was not the game's own change was looked for: on Node 24, which GitHub runs, and on 22 the same fights take as long as before it or less, Father Dagon's half as long.)
+  The third, with the work dealt out evenly, was green in 11 minutes 34 seconds, and said why: four of its eight machines had an AMD EPYC 7763, the oldest of those it lent, and took 8 and a half to 11 and a half minutes; the four with newer ones took 5 and a half to 7 and
+  a half. The fights take up to twice their time on the old one. Which machine one is given cannot be chosen, and the whole waits for the slowest: so there are twelve, each with two thirds of the work, and the middle band's two longest files were parted once more, for
+  no file may be longer than a machine's share.
+  On twelve, two runs had every test done in 8 minutes 11 seconds and in 7 minutes 7, 877 files and 10,785 tests, all green. With four pushes in ten minutes all twenty machines were taken, and a run took 12: most of that was waiting for a machine, `validate` too.
+- **What it costs.** Thirteen machines at once for each push, and two more for the demo and the code scanning, of the twenty GitHub gives a free account: two pushes in the same minutes wait for one another. A machine of GitHub's is now and then half as quick as another, and the whole waits for the slowest.
+
+## 2026-12-30: three.js 0.188, and the test it made slow (asked: "resolve conflicts on the 3 dependabot PRs and merge them")
+
+- **Merged**: minimatch 11.0.31 (#536), tar 8.2.3 (#533), and three.js 0.188 with its types and Vite 8.4.6 (#532). None of them clashed, with `main` or with each other.
+- **What three.js 0.188 changes here.** Nothing one sees: the title, the witch house's garret and Cthulhu were photographed on both versions, and only what moves differed. Its own ray-picking is slower. The game does not use it in play (only the world editor does, for a click); fourteen of the tests do.
+- **One test ran out of its time by that**, 33 s of 30 with the machine shared: the floor of the crypt on Yaddith-Gho, which tried every face of the hall for each of 1,681 rays (15 to 18 s before, 20 to 26 after). The hall has a search tree in that test now (`three-mesh-bvh`, which the game has already): 0.3 s.
+  1,752 rays asked both ways were answered alike. No ray and no assertion fewer, and its limit is as it was.
+- **What fell short.** The frame rate on 0.188 was not measured: there is no graphics card here.
+
+## 2026-12-30, the new HUD and `main` joined (asked: "Resolve them, keeping this branch's new HUD and all of main's newer work, including the journeys, their sounds and every language's text")
+
+- **The nine files that clashed.** Where both had rebuilt the same thing the new HUD's build stayed, and what `main` had added to the old one was put into it: the HUD goes at once as a journey takes the world and is not lit again before it is whole (`ui/hud.ts`, `ui/banner.ts`, `main.ts`), the great words take `main`'s own blur and delay (`ui/inkTitle.ts`), and rare things the foes left glint
+  in the new compass (`ui/minimap.ts`). The changelog, this file, the map and the tools' list keep both sides.
+- **What clashed without git's seeing it.** (1) The HUD's four eyes were read by `main.ts`, and `main` reads everything ahead of the menu now, in `render/assets.ts`: they are read there with the rest, and counted in what the title waits for. (2) The line a journey leaves standing over the new world stands where the new HUD puts its notices: they wait until it has gone (`says` of `ui/veil.ts`).
+  (3) That line was placed by the menus' scale, in a layer that has the HUD's own since this branch, and by a share of the height alone: on a phone it lay on the prompt and ran into the counts. It is placed by the right scale, keeps clear of the prompt at any size and is no wider than the HUD's middle. (4) `tools/hud_sizes.mjs` waited for a canvas that the new veil no longer has, and photographed dark water.
+- **The old HUD's four files** (`ui/vitalsArt.ts`, `vitalsCss.ts`, `vitalsTextures.ts`, `gauges.ts`): `main` had not changed them, so there was nothing to carry over. Only a test still read three of them. It holds the new vitals to the same things now. They are left where they are, as asked, and can be deleted.
+- **The torn black and red blocks at the Miskatonic Quad are gone.** Measured on the author's M1 with its own graphics: in two of the old pictures 2 and 13% of the middle was hot red, and as much again black through and through; in 32 new ones, eight ways round, over four fresh starts, with the surface relief and without, there is no hot red and 0.003% of black at most. Which of `main`'s changes ended them was not found.
+- **Checked.** 9,622 everyday tests in three parts at once, the browser's among them: all passed but one, which ran out of its minute on the crowded machine (`surfaceRoughnessWebGL`); alone it passed three times, in 25 to 28 s. Its limit is as it was. The typechecks and the demo's tests pass.
+- **What fell short.** The journeys' sounds were not heard here, and the frame rate was not measured again after the merge.
+
+## 2026-12-30: four faults of the journeys and the title's water mended (asked, of the review of pull request 534: "Fix the 4 findings")
+
+- **Who died on the walk into a gate was shown to come through it.** The veil took a second journey, given while the first was still on, for new words and nothing else: the death opened as the gate's, with its light, its sound, its far land and
+  the walk into that, and then they stood at their sign. *Mended at the root*: another way given to a veil that is closing or closed makes the journey that one (`ui/veil.ts` `becomes`, `render/deep/between.ts` `turns`), whichever two they are. Only how the last of the world goes stays as it was, for that is
+  in the middle of its flight and would leap. The death is told to the veil at once and no longer 1.9 s after the fall: that wait is for seeing them lie there, and here nothing of the world is left to see it in.
+  - *How it looks*: the gate's window goes out in a third of a second with whoever walks in it; UNMADE has the dark water to itself, for as long as elsewhere, with the lantern under it; then the seventy lights draw the Elder Sign, and the place is named.
+  - *Considered and set aside*: to let the window stand empty behind UNMADE (it says that there is a way on); to cut to black (every other death goes and comes in the water); to keep the 1.9 s (the far land would stand there all that while).
+- **Who was held by a horror on the walk was shown the far side too**, and then stood behind the same gate with the fight begun. The fight is looked for at every step of the walk now, and they are drawn back out the way they came, at 4 m a second, to where a step on is a step into the
+  gate again (`gateWalk.ts` `turnBack`, `GATE_WALK.back`). The veil has a word of its own for a journey that came to nothing (`Veil.back`), and it works from however little of the world stands. *Considered and set aside*: to let them through all the same, once they are past the pane (a fight could be left by every gate, which the game has refused since round 60); to set
+  them down before the gate at once (a leap).
+  - *Found in the films*: he ran forward as he was taken back. He steps backward now, as he does before a foe (`playerBearing.ts` `drawn`). And a horror met for the first time still played its scene unseen behind the veil, with the gate's window before it: such a scene stands the whole simulation still (`main.ts` makes no step of it), so the walk never heard of the
+    fight, and the test had gone on stepping it. They are set out before the gate at once now, for nobody sees where they stand (`gateWalk.ts` `heldInScene`, asked by `journeys.before` at every pass of the loop), and the test runs as the loop does.
+  - *Found by the tests*: in the window he leapt by up to half a metre as the world took him back, for he had been walked on unseen since it was gone. That way is made up within a few frames now (`render/deep/walker.ts` `back`).
+- **One lost request ended the start of the game until the page was reloaded**: the promise of the creatures' artwork was kept when it had failed. It is let go of now, and asked for again. The fires' pages had the same fault and the same cure (`render/fireBook.ts`); the other loaders were looked through, and none keeps a failure.
+- **The water could stay at half its frames for good** after a second of slow ones. It goes on being judged now (`render/deep/pace.ts`): it has all its frames back once they are quick, a machine that is truly too weak is tried again ever more seldom (after about a second, then 3, 13 and 53), and a screen that shows thirty a second is known by its even pace and drawn in full.
+- **Held by tests, each seen to fail before its cure**: `tests/gateJourney.test.ts` (the game, the journeys and the veil together, dying and being held at five moments of the walk each), `gateHeld`, `deepPace`, `readAgain`, and cases in `veilClock`, `deepBetween`, `deepWalker`, `journeys`, `playerFooting`. One case in `journeys.test.ts` was changed on purpose: it had
+  the death told to the veil 1.9 s after the fall.
+- **What was measured** (`tools/journey_film.mjs` `--dies`, `--held`, `--scene`; the old game and the new from the same place): a death 0.8 s after the step in and one 1.55 s after it, a horror's hold 0.9 s and 1.55 s after it, one met for the first time. Before, the far land stood in the window for the whole of UNMADE and beyond, and one who was held came
+  to stand behind the gate some 2.8 s after the horror took hold, out of sight. Now the window is dark 0.35 s after the death, and one who is held stands before the gate, the world whole about them, after 0.65 to 0.95 s. At 60 frames a second the seam of the world over the water is a pixel or two wide as it comes back.
+- **What fell short.** Whoever is met for the first time by a horror there is set out before the gate in one frame, and that frame shows them twice through the dither of the world that comes back. In the last third of a second before the dark the one who has died is still seen to walk, for the water has pictures of their stride and none of their fall. The sound
+  of the turn into death was not judged by ear, nor the water's pace on a real graphics card: there is neither here.
+  `npm run check` was not run to its end here (the author: "skip the checks here"): both typechecks passed and so did the tests named above and their neighbours, each by itself; the rest is GitHub's `validate` to say.
+
+## 2026-12-30, the release builds reach their title again, and the menu is seen as soon as it opens (the author: "Fix release builds")
+
+- **What it was.** Since the title in black water (pull request 534) every packed build failed on GitHub, on Windows, on the Mac and on Linux: "the title never appeared", after three and a half minutes. There were two faults, and the first hid the second.
+- **The check looked for what is gone.** It held the title for reached when "New game" could be seen *and* the old black veil (`canvas[data-veil]`) was clear. The new opening has no such veil. It asks now what whoever sits there would (`desktop/atTitle.js`): does "New game" stand with nothing over
+  it, and are its letters in the picture the window shows? It leans on no other part of the page, answers on time whatever it is waiting for, says when the page last answered, when the menu first stood and when the last picture came, and prints the last picture of a start that failed.
+- **The menu opened, and was not seen.** That is what the mended check found, on Windows, where I had first held the game to be without fault. The phase before the menu asked the driver for all its 170 shader programs at once. A driver makes them in turn on a few threads, and the page's own
+  pictures need those threads too: a menu that opened over them, at the 45 seconds that are the most it may take, stood on the page and was not seen until the last was made. Photographed from outside the game, with no graphics card, the screen stood still for 14 seconds on Linux; on GitHub's
+  Windows machine no picture came in three minutes.
+- **What was done.** Only a few programs are under way at a time, whoever asks: two fewer than the processor has threads, so that one of the browser's is left for what is seen, and one at a time once the menu is open (`render/programsAhead.ts`, held by `tests/programsAhead.test.ts`). Where the processor draws, none is made ahead (`render/stage.ts`).
+- **So that it is known the same day.** `tests/pageMarks.test.ts`, in the everyday check, holds that every mark on the page the shell or a tool looks for is still set by the game. It found one more: `tools/programs.mjs` waited for the same veil, and works again. The release build now runs for changes
+  to what the opening is made of too.
+- **Considered and set aside.** Giving the new opening a `data-veil` to be found: one line, and it would have hidden the second fault. One program at a time everywhere: with no graphics card it froze as long as all at once, for the driver says a program is ready while it is still at work on it.
+- **What was measured, with no graphics card.** On Linux the menu is seen after 18 seconds, where it was 46, and the screen never stands still before it; on Windows the check passes after 34, where it had not in 210.
+- **What fell short.** With no graphics card, about 20 still seconds now come after "New game" is chosen, when the world's own programs are made: the opening words come at the same moment as before (57 seconds in).
+- **What is not known: whether a Windows player with a graphics card ever met this**, at the first start, when no program is in the browser's cache yet. There was no such machine. GitHub's was made to go about it as if it had one, seven times, its screen photographed each second: the menu came after 60 to 84
+  seconds with a few at a time, and after 60 to more than 81 with all at once, which is too uneven to tell them apart. After the menu had opened the screen stopped again for 9 and 11 seconds with all at once; for 7 in one of the three runs with as many at a time as there are threads, and in neither of the two with a thread left free, which is why one is.
+
+## 2026-12-30, `main` joined to the new HUD once more (asked: "resolve conflicts on #540")
+
+- **What clashed.** The changelog and this file alone, where both sides had written in the same place: every entry of both is kept.
+- **What git joined by itself, read through.** The veil's `says` (the HUD's) beside its `back` and the journey that becomes another (`main`'s): a walk that a horror ends says no line, so nothing of the HUD waits for one. The dial's eyes
+  beside the rule that what failed to load is asked for again: an eye that cannot be read leaves the dial plain and never holds up a start, so it needed no change.
+- **Checked before the push.** Both typechecks. The everyday tests were still running then.
+
+## 2026-12-30, at the limit everything but the menu stands still (the author: "Fix release builds", the Intel Mac app)
+
+- **What was left.** With the two faults above mended, the Intel app under Rosetta still failed: after 816 seconds the finished sign stood in the water and no menu had come. Windows, Linux and the Apple Silicon app passed. The merge of pull request 537 came before that was known.
+- **What it was, by the log of such a start on GitHub's Mac**, with every step told as it began and ended. The page was held for 391 seconds in one piece before the game had begun to make itself ready, and for 136 and 185 in one piece after. The menu's limit of 45 seconds fell in the second of these and was heard five minutes late. Three faults:
+  - **One file planned the whole land as it was loaded** (`systems/omens.ts`: which horrors each realm holds). That is most of a second on an ordinary machine, and the 391 seconds there.
+  - **The limit was a timer**, and a timer waits in the same queue as the work.
+  - **The limit only opened the way.** All else went on, and the menu needs four or five turns of the page's thread from there (the word that the last light has landed, a breath's hold, its own laying out): each came only after a step of everything still under way.
+- **What was done.** `omens.ts` asks when it is asked. The land's sites are planned in pieces, an arena or a dungeon at a time (`layoutStep`, `world/placements.ts`), and whoever wants them half made has the rest at once, as before. Whatever is next begun after the limit finds that it is past (`atLatest`, `core/jobs.ts`), and from then all of it stands still, but for the step it is in
+  (`hold`), until the menu's lines have come (2.1 s); then it goes on behind the menu. It goes on at once where a key is waited for, or a choice made: the game waits for some of it. The readers of models, which rest by nothing, ask `still()` between a file and its opening, the new eyes of the HUD's dial too. The land, which took the whole thread behind the open
+  menu, rests there now like the rest, 8 ms to a frame.
+- **Held by tests**: no file under `src/systems`, `src/world` and `src/data` plans the land as it is loaded, and pieces make the same land as one go (`tests/layoutAhead.test.ts`); the work comes to a stand by itself at the limit, gives no turn and begins nothing until it is let go, and every reader of models there is asks (`tests/jobs.test.ts`); when it goes on (`tests/titleFlow.test.ts`).
+- **What was measured**, in a browser with no graphics card, its page slowed forty times: the menu after 84 seconds, where it was 237; the longest step after the start 2 seconds, where it was 36. At its own speed what holds the page as the code loads is 0.6 seconds, where it was 1.1. A new game chosen while the rest stood still was made in 3 seconds, as before.
+- **`main` was red, and is mended with it.** Two merges met there. The gate that will not open while a horror holds you says so in a plain sentence since the new HUD, and `tests/gateJourney.test.ts` still waited for capitals. And `tests/pageMarks.test.ts` met the HUD's two tools: `hud_lab.mjs` passed over words of one part of the HUD by a mark (`data-part`)
+  that nothing sets, so it never did: the line is out, and it finds what it found; `hud_sizes.mjs` asks for the old veil on purpose, for a game from before 2026-12-28, and the test names that one now.
+- **What GitHub's Mac showed with it**, the Intel app under Rosetta, every step told again: the game begins to make itself ready after 57 seconds (it was 400), the limit is heard after 166 (776), the menu opens after 208 (it had not come when the start was given up at 778), and the check has its title after 370 of its 900.
+- **On a real Intel Mac** (GitHub's `macos-15-intel`, an i7-8700B, tried once): all that is made ready was ready 61 seconds after the start. That machine starts no graphics (Chromium's log: "Initialization of all (1) EGL display types failed"), so the game rightly showed its page "The Dream Cannot Begin", and no menu could come. How it plays on an Intel Mac with its graphics is not known.
+- **What fell short.** A step that has begun is not cut off: under Rosetta the limit was still heard about a minute late.
+
+## 2026-12-30, the lantern joined to `main` (the author, of pull request 527: "fix #527")
+
+- **What was wrong with it.** Two things. It clashed with `main` in sixteen files; and GitHub's `validate` was red, on seven of the slow balance tests (Cthulhu, Hastur, Azathoth, Father Dagon and three of the totals). The lantern had no part in those: `main` failed the same seven, with nearly the same numbers, until `0cb17045` mended them.
+- **What git could not see, for it was no clash of lines.** Each side was right alone, and the two together were not:
+  - *The lantern did not compile.* `main` has the lamps' light fall off through the picture's sieve now, which every program that is lit by them must bring along; the lantern's brass, glass and oil did not, and in the running game they would not have been drawn. `tests/lanternBody.test.ts` looks for a function that is called and not there.
+  - *A person's program asked for more than a device need give.* It held 214 numbers of the 224 on each side, and 227 with both. The lamps' steps took one each, twelve in all; they stand four to a number now: 218. `tests/lanternShafts.test.ts` found it. The lantern's own programs are counted too.
+  - *Until the menu stands* `main` holds back the opening of every model just read (`still`, 2026-12-30); the lantern's thirteen megabytes had a reader of their own that did not wait. It does now, before the file is opened and before each of its pages, and the test of the readers looks at it too.
+  - *Through a gate* `main` cuts the investigator at the pane, and the new lantern would have hung on this side by itself. Every part of it is cut now, glass and flame too, and it lights the land beyond. *Pictured for the gate's window* he is drawn over and over at one moment, which would have worn on his flame: it burns on as it did. *In a fall into the sea* its fire sinks with its light, and is out under the water. All in `tests/lanternAway.test.ts`.
+- **Where it is told of on the new HUD.** The old HUD's row for it had no place left. First it was made a fifth thing on the belt, small, with the oil's name and the next one beside it. The author: "I don't like that you put it there, it clutters the clean look". It is off the belt, whole, and the belt is as `main` has it. **Nothing of the lantern stands on the HUD**: what
+  burns, how much is left, that it fails and that it is hooded are seen in the lantern itself. The oil chosen is said once among the notices (its mark in the oil's colour, its name, how many) and is gone in two seconds; so is the oil that comes next once the last flask of one is poured, or it would be poured unawares. A press is answered at once and the next answer takes
+  its place: until now a notice always waited for the last one to have stood its time.
+- **Kept on the HUD**: the rose and gold threads in the blood while olibanum closes wounds. They are in the glass that was there before, as a dose's green ones are, and take no room.
+- **Looked at and not done.** The time left as a line or a number: the lantern shows it, and a number would stand there for the minute that an oil burns.
+
+## 2026-12-30, the lantern engraved, and no octopus on it (the author: "I think the octopus's arms holding the tank are a bit too much... think of something better and more subtle (e.g. lovecraftian engravings or so)")
+
+- **What the author said as it was made, in order, for whoever touches it next.** "save a copy of the lamp so I can go back to it if I want". "NOO I liked the scales". "the drawings you made are nice anyway, implement them in the best way possible, and consider removing the cap octopus
+  as well". "no octopus". "engrave the tank subtly and fitting as well". "the glass itself should stay clear"; "I meant only the glass where the flame sits"; and of what I then etched into the tank's: "no I don't like the city leave it blank".
+- **My mistake, not to be made again.** Asked about the arms, I took the scales, the barnacles and the cap's octopus for the same fault and had them off as well. The author likes the scales. They are back, by the same lines of code.
+- **The arms were the fault for a reason that holds elsewhere**: they were things stuck onto the lantern, as thick as its own tubes, and broke its outline and the band of oil. What took their place is cut into it, and its outline is a lantern's.
+- **Four flat stays hold the glass** instead of eight round arms, so more of the oil is seen: the oil's colour and its level are all that tells what burns, since nothing of the lantern stands on the HUD.
+- **What is engraved where, and why there.** The stars on the cap, the one part that looks at the sky; the waves about the foot; the characters where a maker would cut an inscription, down the stays. **Both glasses are blank.**
+- **The sky is true**: positions of a hundred and fourteen stars, the ecliptic, and the hours going round as they do for one who looks up. The one star that is not on today's charts was there in 1901.
+- **Tried and thrown away**: the sky on the shoulder (the scales are there); an arm hidden among the waves, an octopus cut into the cap, one on the filler's lid as on a coin ("no octopus"); characters that came out like our letters (an A, a crossed O, a Z); a drowned city etched in hairs into the tank's
+  glass, that stood out of the oil as it burnt down ("leave it blank").
+- **The old lantern is kept whole** in `tools/lantern/kept/octopus`: the model byte for byte, the three files of its builder that changed (they build exactly that model), and the one command that puts it back. It costs the repository nothing (git has those bytes already), it does not ship, and a test
+  reads it with the game's own reader, so that it cannot go stale unseen.
+- **Left as it was**: the frieze of curling arms round the hood, low and small, which was there before and nobody has spoken of.
+- **Measured.** The model is 12.8 MB and 42,500 triangles (14 MB and 53,000 before). Photographed before and after from the same views, close, at his hip and from the game's own camera, with plain oil and with the red one: the four stays leave the band of oil whole, so that what burns is read more easily than it was. From the game's camera the engraving is not seen, and is not meant to be; it is there for who kneels by a wall and looks.
+
+## 2026-12-30, what a blow does (asked on 2026-12-28: "Enhance the visual fidelity of standard enemy reactions to directional impacts, ensuring the results are realistic, immersive, and satisfying. Significantly increase gore levels and implement a ragdoll physics system; slain monsters should eventually despawn to emphasize the gore and ragdoll effects without appearing cartoonish or unnatural, maintaining the investigator's human limitations despite being armed. Furthermore, introduce realistic, anatomically accurate impact feedback for the player character based on the point of contact. Finally, integrate destructible environmental props governed by a physical realism simulation, with a 50% probability of containing loot. Also dramatically improve the sound design in any/every way of hits and blows, also the revolver." And the same day: "Also improve the dismemberment to make it as realistic as possible.")
+
+The whole design, what it was before and all that was measured is in `docs/IMPACT.md`; here is what was chosen between, and what fell short.
+
+- **The rule over all of it: a man struck this.** Every push is the momentum a person can give, in newton-seconds (`data/impact.ts`): a cane 9 to 18, a felling axe 30 to 45, a .38's ball 4. A body weighs what a body of its size weighs. So nobody flies; the part struck is snapped aside, the feet go, and it comes down by its own weight.
+  `tests/ragdoll.test.ts` holds every ordinary foe to it. **No number of a fight changed**: all of it is the picture's, but for the things that break, which stand in the way and hold loot.
+
+**The slain.**
+- **The physics is the one the game already ships** (Rapier, `@dimforge/rapier3d`, since 2026-12-15, for the chips of a ground burst); `vite-plugin-wasm` is told to the tests too, so that they run the real thing. It is read lazily, beside the scene: a machine that cannot run it has the old deaths.
+  Its build with SIMD was tried and gave nothing measurable; the plain one stays, which runs anywhere. Continuous collision (off, on, soft) cost the same: on, for thin limbs at speed.
+- **A filter that was never asked.** Rapier asks its hooks about a contact only if the step is given an event queue. It was not, silently, so the limbs of one body pushed at each other at every joint, and it took 28 to 32 passes of the solver to hold a chain together: one falling body cost 11 to 18 ms a frame, eight 83 to 91. With the filter asked, 6 passes over the world's own 4 do it.
+  What was tried, as passes of the world + of the body + easing: milliseconds a falling frame / how far joints came apart / when the last body lay still / the fastest any part went: 4+0+4 2.43 / 0.9 cm / 3.4 s / 11.8 m/s; 4+2+4 2.49 / 1.6 / 3.2 / 7.0;
+  4+4+2 2.42 / 1.3 / 3.7 / 11.7; 4+4+4 2.64 / 0.4 / 4.5 / 7.1; **4+6+4 2.91 / 0.2 / 3.5 / 6.5**; 2+4+4 2.29 / 0.5 / 3.8 / 9.2; 2+4+6 2.59 / 0.3 / 3.7 / 6.4.
+- **How a joint bends is learned from the creature's own clips**, not set by hand for ninety bodies: what it was ever seen to do, and a little over. A shoulder or a hip needs one thing more, since a clip swings it and never twists it: dead, it also turns about its own length. Without that, limbs stood out of the body like branches. Eight foes in forty falls, parts left in the air a fall and their heights added up:
+  4.05 / .57 m at first; joints that drag less 4.15 / .59; joints that open wider 2.98 / .37, but the knees bent backward; the turn, limbs that lose their grip once the trunk is down, and the true trunk and spine of each body 2.60 / .31, which is what is kept.
+- **Nobody dies balanced on his knees**: what still stands after a third of a second is leaned on, the way the blow went, by a couple that pushes at its top and pulls at its foot, so that it is tipped and never carried.
+- **How long they lie**: three quarters of a minute, fourteen at once, then they go in five seconds the way their matter goes. "Eventually despawn", so that a fight's ground still shows what happened on it when the last one falls. Every horror keeps the death made for it.
+- **What lay loose sank.** A thing told to sleep by hand while what touches it is awake goes on sinking through its floor and says that it sleeps (Rapier 0.21): of 2240 torn lumps thrown on one spot, 789 went under. What has come to rest is now held as the ground is held, whatever it is: 0 of 672 (`tests/fallen.test.ts`).
+- **A great fight ran at half its pictures, and does not any more** (2026-12-30). Nobody had measured one. `tools/fight_bench.mjs` keeps twelve foes up about him while he strikes without a rest, on the machine's own graphics (an Apple M1): 50 ms a picture where none dies, 106 where they die. The physics had 48 of those. The bodies never came to rest: one man's steps woke a whole heap through whatever touched whatever,
+  a crowd's feet kept it awake, each blow over the dead began their coming to rest anew, a lump of flesh cleared away woke the corpse on it, and a slow picture asked for six steps, which made the next one slower. Each of those is mended at its cause (`render/physics/fallen.ts`; `tests/ragdoll.test.ts` holds it). The dying now add 10 to 30 ms, not 56.
+  An ordinary foe steps over what lies, and only the investigator and great bodies shove it, three at a time: that is a small loss of truth, and nobody in a fight looks there. **Two further savings were tried and thrown out**: fewer passes of the solver once a body is down, which halved the cost of a step and flung one body in twenty-four at 20 to 29 m/s (with six passes, 216 falls onto another body and none over 6.3), and thin limbs that cross through one another, which flung one in the first run of the tests. Both were judged by the solver's own number, and that says more than a part truly goes: in one cut of some hundreds it reads 13 to 25 m/s for one step in which the hand moves 2 cm, before the rein has it. So the first of the two is worth another look by the measure the tests go by since (`pace` in `tests/dollBench.ts`: how far a part went from one picture to the next). It was not tried again here.
+- **Read over by a second pair of eyes before it was finished** (2026-12-30), which found three faults, each mended with a test that failed first. Where one of the dead lay half over another and the lower one went, its arm or leg stayed up to 35 cm in the air, in six falls of sixteen (`tests/ragdoll.test.ts`). A foe called back by a rest while it still fell could stand up without the limb it had lost. And a decoy's marks and fires broke real casks (`tests/breakables.test.ts`).
+
+**The struck.**
+- **Built twice.** At first the clip of the side a foe was struck from played as before, and over it the blow was laid through the skeleton. Measured, that added next to nothing to it: the clips moved every body 11 to 18 cm the same way for every weapon and every height, and the blow 1 to 3 cm for a razor and 4 to 8 for a heavy axe.
+  Looked at, a struck foe was the old one. So the clip keeps a fifth of its share in the trunk and the legs of a body of a man's weight (three quarters in a gug's), all of it in the mouth, the hands and the arms, and the blow does the rest: the body bends about the wound toward the side the blow came from, its hips go, its weight is rocked and caught, and what hangs from it trails. Measured after, light blow and
+  heavy: a cane in a cultist's belly doubles it up 19 and 27 degrees, a heavy axe in its chest throws the neck back 15 cm with the head coming down over it, a cutlass at its head 17 and 24 cm, a razor 7 and 10; a ghoul doubles up 30 and 41 degrees, a Man of Leng under an axe 46; a gug gives 1 to 2 cm. Each joint stops short of what its dead one can do, and the feet stay within 3 cm of where they stood
+  (`tests/modelStruck.test.ts`).
+- **With Gore off nothing answered a blow.** The body's answer and the push on the slain hung on the same setting as the blood, against what was written here. They do not any more (`tests/modelGore.test.ts`).
+- **Where a wound is.** The simulation strikes with a wide sweep at one height and stops both at once; the drawn weapon comes home up to two frames later (measured for every weapon and move at four distances). The blood used to leave where that sweep had stopped, so an axe seen in a ghoul's neck drew it from its hind belly. The wound, the blood, the push and the sound now go by the weapon as it is drawn.
+- **A shot that breaks a wind-up wounds as well** (`tests/modelGore.test.ts` is changed for it): the ball landed, and until now nothing showed it.
+
+**The blood.**
+- The first try, drops as round-headed streaks, read as orange capsules from the side: looked at and thrown away. What a cut throws is a torn sheet for a third of a second, which breaks into threads and drops. That is baked once from a small simulation of a fluid thrown out of a slit or a point (`tools/blood/bake_sheets.py`; numpy, scipy and pillow, for the baker alone), eight frames in four
+  kinds, and drawn as a flipbook; then strands and drops, each of which flies and leaves its own mark where it comes down. The red is darker and truer than it was, as near to crimson as it may be without reading as the hue of an anomaly (`tests/gore.test.ts`).
+- **The old signs of a hit are quiet where there is blood to see**: no flare, ring or sparks on what bleeds. The author found them overdone twice (rounds 87 and 90) and said why they are not needed there: "the player attack/strike to an enemy already lets the enemy sprite light up". That light is as it was.
+- **In the air** it was wrong in three ways that only pictures showed. The strands' shader filled whole boxes where a thread had parted, because `step(0.0, x)` is 1 at 0 (`tests/goutWebGL.test.ts` draws them and holds it). In the lantern's light it went orange: strong light is held back on it now. And a drop before the sky was pink and thin, because it left no depth and the mist was laid over it as far as the horizon: what is
+  solid of a creature's own now stands in the depth. The drop was made slimmer after that test was written, so the test's numbers follow it: round in front, no broader behind, and thin on the whole.
+- **The bone slivers of a broken stance** (`data/stanceTuning.ts`) are little more than half as long as they were: as long as a hand, beside blood that is blood, they were paper darts. How many they are, and what they say, is as it was.
+- **Bloody boots**: out of a pool each sole that trod in it carries prints on, each fainter than the last, up to some eight of them (`render/bloodSteps.ts`). The marks on the ground are 4096 at the most and only those that changed are sent to the card, where all of them were sent each time one was laid.
+
+**What a blade takes off** (IMPACT.md §7).
+- **The mesh is cut where the drawn edge goes**, in the frame it goes there. Until now a limb came off at a joint, wherever it had been struck, and closed to a red cone; of six killing cuts photographed five took nothing off though the edge was seen to go through. Now the blade and its way are a plane, each thing it meets costs the arm so much as it is thick there, and what it cannot pay for it opens to the bone.
+  In metres of plain flesh, a light blow and a heavy: axe .13 / .22, cutlass .105 / .155, cane .055 / .09, rapier .05 / .085, razor .02 / .03, revolver nothing; bone and shell and hide cost more, dry things and slime less (`SEVERS`, `TOUGH`). So a killing axe takes something off in a third of its light blows and half of its heavy ones, the blade in the cane in one of fifteen and one of three, the razor next to never.
+- **The face is built, not painted**: skin drawn back, fat, muscle in bundles, bone standing out with its marrow, of the creature's own matter; it is dry for an instant and then wells up. From descriptions of such wounds in forensic writing; no picture of a person was looked at.
+- **Only what kills takes off what a creature fights with**: a foe that lost an arm and struck on with it would lie to the player. Every horror keeps its own death.
+- **Whether a cut can be looked into is measured** over all 90 bodies (`tests/limbCutAll.test.ts`, an audit): 954 cuts, the worst open to 2 looks in 100. The first run found one at fault, a limb of a lizard of the Nameless City; it was the measure that erred, over a stone it holds, and the measure was mended. The control in `tests/limbCut.test.ts` asks that an unclosed cut be open to 7 looks in 10, not 8: down an open sleeve one sees the arm in it.
+
+**The investigator struck.** The place is found on his own body, as it is drawn, from the thing that struck him: head, chest, belly, back, each arm, each leg, or his guard. The part answers by springs of its own, he holds what hurts, and he limps on a struck leg; the lens and the pad answer by where and from which side. **It never takes a frame of control from him**: the same fight drawn and not drawn ends at the same number (`tests/struckHim.test.ts`).
+The old shaking of the lens for a wound is a quarter of what it was, since one push says it better. His rents, blood, dirt and bruises stay until he rests; water takes the blood and the dirt. They are read from a small texture, three texels to a wound: as uniforms they would have been more than the 224 vectors every card is sure to give one shader (`tests/lanternShafts.test.ts` counts them).
+
+**What breaks.** 1319 things of wood, glass and clay; no stone, no iron, no house, nothing a tale needs. Half hold something (`loot: 0.5`; counted, 49.7 % of them), by dice of their own, out of the foes' common things: never a star-stone or a shard. What is broken stays broken, and is saved: a rest mends nothing, or a cellar of casks would be a purse to be filled at every sign. A fight does not know of them: they take no blow from a foe and turn no aim.
+
+**The sound.** 350 takes cut from ElevenLabs effects, the arms' swishes and the shot's crack made in code: each arm its own crack, each of seven matters its own answer, no two blows running alike; his own hurts from inside; bodies as they weigh and as the floor is; the revolver as hammer, crack, body and the tail of the place. Eighteen of them are for what a blade takes off. Before, three blades had one and the same sound (`docs/SOUND.md`).
+
+**The demo.** The tables of what each creature is made of and what each weapon does are cut to the demo's own (`PUSH`, `SEVERS`, `RAGGED`, `MATTERS` and what hurts a breakable: `tools/demo/rules`), and the physics' file is called `physics` in the build: its library is called Rapier, and so is a sword the demo has not, which the leak check rightly caught.
+
+**What fell short.**
+- **Nobody has listened to it, and nobody has had it in the hand.** The sound was chosen by measure and by picture; the weight of a blow, the length of a stagger and the kick of the revolver are for the author.
+- **No picture of the old game stands beside the new ones by the same views**: a second copy of the repository could not be set up in the session that finished this.
+- The frame rate is of the development build on one machine, which had other work. The Miskatonic Quad is slow there with nobody in it, some 40 ms a picture; about a third of that is the posing of a swarm of rats that lives by it, member by member. It is not of this work and was left.
+- In three runs of `npm run check` on this machine tests that draw in software ran out of their minute, two or one at a time, and passed alone in half of it: they all start at once there. The eleven files with that limit now have the one others had (ten minutes, to end a hang and not to time the machine). What they look at is as it was.
+- What falls out of a broken thing is a common drop, so a rest, a death or a load takes what was left on the ground, and the thing stays broken: whoever breaks a cask and quits before picking up has lost what was in it.
+- Two of the dead that are both still falling pass through one another, and under thirty pictures a second the dead fall slower than they should.
+
+## 2026-12-30, what a blow does joined to `main` (the author, of pull request 543: "resolve conflicts of #543")
+
+- **Both sides are kept everywhere.** They had changed the same lines, but nowhere wanted opposite things. What had to be chosen:
+  - *Under a shot* what a place itself sounds of (`placed`, `main`'s) gives way with the bed and the scores: it is the ambience's, and a shot is louder than all of it. The world's sound goes through the daze of a blow to the head first, and then under the water with the world (`render/audio/engine.ts`).
+  - *Pictured at rest for a gate's window* (`actorViews.ts` `atRest`) he is drawn a dozen times with the clock run on. No blow is taken and no blood falls while that is done, or a wounded man would have dripped more than half a second's blood in one frame.
+  - *On the walk through a gate* his answer to a blow stands on the same ground as his walk does (`groundWalked`).
+  - *A companion's lantern* hangs still under a hand as the investigator's does: a companion's hand is never at it, so nothing changes.
+- **What the lantern's light sears** is told as a blow (`light`), and always as a lingering one: no body answers it, bleeds of it or is heard to be struck.
+- **A person's program** holds about 221 of the 224 numbers a device need give (`main`'s 218, and three for the wounds and the stains). The next thing drawn on a person has to make room first.
+
+## 2026-12-30, what was wrong in what a blow does (the author, once pull request 543 was in `main`: "fix and resolve all issues found on #543")
+
+What GitHub's own reviewers and its `validate` job wrote on the pull request could not be read in the session that did this (`gh` waits there for a leave nobody could give). So the
+faults were looked for afresh: every test on the joined tree, and four readings of the code by readers who had not written it, each of a part. Nothing had been lost or doubled in joining the
+two sides. What they found is mended below. Fourteen new tests hold the most of it, and those run on the code as it was failed there; the rest (the trace and the smoke of a shot, the
+nearest of the dead, phantoms among them, the shape of what was broken, the room's echo) was mended by reading.
+
+**After a cutscene.** The picture keeps a clock of its own that runs on while a cutscene holds the fight, and what was drawn by that clock was dated by the fight's. So once a cutscene had
+been seen, a struck foe no longer flashed or flinched, a shot had no trace, and fresh blood was drawn as long dried. The blood is of this work, the rest is older. All of it is dated by the
+picture's clock now (`seaTimeOf`).
+
+**The dead.**
+- *The killing blow* holds the falling body for as long as it holds the two who fight (`hang`). The physics ran on through that stop, though IMPACT.md said that it did not.
+- *A star-spawn's severed limb* creeps back to it again, as its tale has it: the physics had taken the limb, and it lay.
+- *A limb's pool* spreads from where the limb came to lie. It was dated from the body's first wound and so was laid whole in the air.
+- A body cut a second time was gone for one picture; a shot into a heap met any of the dead and not the nearest; a creature called back after its body had gone came back with the wounds it
+  died of, and is whole now.
+- Phantoms and those who are away no longer push the dead about.
+- *With the Gore setting turned off* the lumps and splinters go at once, on the ground and in the air, with their bodies in the physics, and leave no smear (a review comment on #543, which the
+  author passed on afterwards: "remove all active fragments and their physics bodies, and lay no smears"). They lay on, and those in the air still bled where they fell. The test for it,
+  `tests/gobbets.test.ts`, was written after the runs told of below and has not been run: the author asked for none.
+
+**The investigator struck.** When a foe landed the same blow twice running, the second was a blow from nowhere, at his chest and of no weight of its own. Each is found where it lands now.
+
+**What breaks.**
+- *A shot into the ground* ends where the ground is. It was known to a twelfth of the way only, so that the mark and the dust of a long shot came up to two metres short, and it was not heard to land.
+- *The violet flask* breaks what stands in its burst. Only the burning oil did.
+- A blow broken off no longer keeps what it had already met, so that the next one passed through it; a boss's double cannot shoot a cask to pieces; and the broken pieces do not come to rest on
+  the shape of the thing that was there.
+
+**A companion.** While a companion fires, the game takes them for the investigator. So their shot was heard as his own, all round and at full strength, its smoke hung at his hand, and its
+trace began there. All three are theirs now. Their stains and wounds go when they come back; a dead thing one of them has gone through can still be gone through by the other.
+
+**The sound.** A blow he turned with his guard, or a phantom's, could take the place of the next that landed, which then went unheard. The blow that kills him lets his body be heard to fall
+(`FALL_MIX.his`, 0.38 s after). Under a shot the room's answer to the bed gives way too: the bed was turned down and its echo was not.
+
+**In the tests.** A pattern in `tests/physicsLazy.test.ts` could have run for ever over a long line. The clock in `tests/surfaceRelief.test.ts` failed when the machine had other work: the two
+things it compares are now timed in turn, and up to twelve times over; what it asks is as it was.
+
+**Measured.** The whole of the tests with the slow audits, 11,515 in 926 files, and the demo's 21: all pass. The audits were run by hand this once, against the word of 2026-12-23, since what
+GitHub's `validate` said of them could not be read. Version 2.5.0 went out with these faults in it, so the changelog names what a player would have seen of them.
+
+**What fell short.** Nobody has heard the fall of his body or a companion's shot, nor felt how long a killing blow holds. The star-spawn's limb was not seen to creep in the running game: the
+one cut photographed took nothing off, and only the test shows it.
+
+**Left as it is.**
+- A ward that lands breaks nothing: it is a sign and not a blow.
+- What falls from a broken thing with no room about it lies at the investigator's feet, also when a companion broke it.
+- No stack of things to break stands across the line between two lots of the world, and a test holds that. One set down while the game runs is not looked at.
+
+## 2026-12-30, the title looked at frame by frame (the author: "review the new title screen animation frame by frame and make it better in every way (motion, color, design, Composition, UX, Lighting, Pacing, etc..)")
+
+- **What was looked at**: three hundred frames of the title as it had been built two days before (docs/TITLE.md). Every fault, its cause and what is there now stand in a table there, "The review of 2026-12-30". The gravest: what hangs behind the menu was a globe's wire frame of dots; its beat lit nothing;
+  a flat black dome with a hard edge shot up behind the words as the menu opened; and the eye, the best thing in it, came after 18 to 25 seconds, when hardly anyone is still in the menu.
+- **Its body is made anew** (`render/deep/thing.ts`): a clear bell of which only the edge is seen, a ribbed cup within it, a heart, a scalloped hem with a light at every notch, eighty threads, four veils of lace, in the same small picture and the same thirteen violets. New numbers for the old dots would have stayed
+  a wire frame; a film out of Blender could not look at the chosen line or light the snow; a volume marched by the pixel is too dear without a graphics card. Looked at for it, and nothing of them is in the game: Haeckel's *Desmonema* and *Periphylla* (Kunstformen der Natur, 1904), photographs of *Aequorea* and *Atolla*.
+- **It beats with the title's theme.** Measured in the recording: 66 beats a minute from the first hit to the last, and the great hits every second bar, 7.273 s apart, each swelling and dying as a medusa beats. Before, it beat every 7.0 s from a moment that hung on how long the game had taken to load. Now the page asks every 0.4 s
+  where the theme is heard to be, with the sound card's delay reckoned in, and it is brought there gently (`render/deep/score.ts`, `THEME.pulse`). Where no theme is heard it keeps the same time by itself. The name's edges and the light under the chosen line beat with it.
+- **The opening is one gesture**: the sign draws a breath, and with the theme's first hit a heart lights up behind it, the seventy are thrown out of the sign and set the name alight from its middle outward, and the light goes on over the bell, down the threads and out through the snow. The name comes first and the menu close behind it, both whole at 2.2 s;
+  the menu used to stand there before the name did, and the name was whole at 2.8 s, its small sign at 3.4.
+- **Four pictures in a loop of twelve beats, each made round the words** where they stand in this window and this language: a canopy over the name; the eye, with name and menu in its pupil, at the second hit (7.8 s); from right under it; the whole of it, small, off to one side. The crown is no more cut off by the window, and no rim runs through the words.
+- **The eye looks** at the chosen line and at the pointer, in one quick jump as eyes do, and left alone at us. Its glint stood on the S of SEVENTY in a small window (found in the last film, mended, `tests/deepScore.test.ts`).
+- **A press before the menu stands is not lost**: it brings the rest of the lines in within a quarter of a second. It still chooses nothing, for the key that opened the title, struck twice, is not a choice.
+- **Taken out: the letters' split into red and blue** every nine seconds. It was a flourish of round 20's builder, no word of the author's asks for it, and those two colours are in nothing else of the title. (`glitchAt` in the history of `ui/logoPlan.ts`, if it is missed.)
+- **What stayed**, as the author chose or asked: black water, violet, silence and nothing written before the menu, the seventy and the sign, where the name stands, no box and no stairs, the quiet behind the words, 1.7 s of sinking, a still picture under reduced motion.
+- **The same thing looks in when the world comes apart** (docs/VEIL.md), so it was filmed there too, before and after: an eye now, of the same size, in the same place, and drawing back from the sign as before.
+- **Thrown away on the way**: the dark that comes up in a long wait as one soft smudge (nobody could tell that it was anything; the bells and the threads draw it now); the threads put out as we sink (it looked cut off; the light runs back up them now, and they draw away above us).
+- **Measured.** In the running game with its own music the beat stands some 30 ms behind the place the file is played at, which is the sound card's delay, so on what is heard; 47 ms off at the most where the theme's loop closes.
+- **It was twice as dear as the old one without a graphics card, and is cheaper now.** As it was first finished, a picture took a processor 50 to 61 ms (the old one 31 to 38), and the menu opened at 15 pictures a second where it had had 27. A frame rate that drops is a failure here, so all of it was drawn anew with the same look: programs of their own in place of `if`s, meshes drawn in the
+  order a processor reckons them in, no finer than their shapes, the iris's fibres painted once, one soft sheet to read at the end and not two. Compared pixel by pixel with what it replaced at 43 moments, softened by three points: 0 to 1.1 of 255 apart in the mean, and nothing to be seen. Now 20 to 31 ms a picture, and 10 to 15 in the dark in which the game is made ready (19 to 23 before). What each step brought is in docs/TITLE.md. A machine with no graphics card
+  is now known as one from its first picture on (`render/unaided.ts`) and never drawn the finer edges for; any other is judged within a second, and anew as the menu opens.
+- **What fell short.** No graphics card here: that a real one has room for this many times over is reckoned, not measured (the picture is 640×360 and has 48,000 triangles at the most). Nobody has listened to it: that the light falls on the hits is known from the numbers and not by ear. In a window filled by its menu (640×360 of the page's own points) the name stands so high
+  that the canopy is a small one. The whole `npm run check` passed on the title in its first form (10,209 tests). On the cheaper one it was stopped half way, since the author said "skip the checks here": the typechecks and the title's own 230 tests had passed by then, and the rest is GitHub's `validate` job's to say.
+
+## 2026-12-30: his arms hang, his wrists are loose, and his sleeves are cloth
+
+The author, over a picture of the pause page with his right hand on the cane, his left forearm by the lantern and the front of his coat ringed in red: "The sleeves appear rigid and lack natural movement. Additionally, a
+clipping artifact is present on the lower portion of the coat. During the idle animation, the left arm is bent at an unnatural angle and should hang more loosely. Furthermore, the wrist resting on the cane appears to be bent
+unnaturally." While it was being made: "I think his walk free arm is too tucked in now and looks awkward again"; "his wrists exhibit excessive stiffness, particularly the Walk Free Arms wrist, resulting in an awkward gait";
+"implement cloth simulation on the sleeves to resolve the stiffness. Consider slightly increasing the wrist thickness to prevent the sleeves from appearing oversized and awkward"; "make sure the hands and wrists don't clip
+through the sleeves."
+
+The picture shows one weapon on one page. The faults were in every idle and gait, with every weapon, in the menus and in play, and in the companion, who has the same body. They are mended there.
+
+**What was wrong, and what was done.**
+- *The left arm.* To clear the lantern it was folded at the elbow, 57 to 77 degrees at his ease. It goes out from the shoulder now and hangs, the elbow bent 21 to 34, with every weapon.
+- *The wrist on the cane.* It was bent back 35 to 37 degrees, for the knob sat in the middle of a palm laid nearly square on the stick. It lies further toward the heel of the hand now, and the stick slants to meet it (`grip.py` `PALM`, `LEAN`): 16 to 20.
+- *The free arm as he walks.* My first mending drew it in at his ribs, and the author said so. It swings out round the lantern.
+- *The wrists.* At a run and a sprint the free wrist did not move at all (1 degree and none); at a walk, 18. In every gait the hand now trails the forearm as a weight on a damped spring does, driven by the arm it hangs from
+  (`motion/wrist.py` `trailing`): 28 degrees at a walk, 31 at a run, 26 at a sprint.
+- *The sleeves* are two tubes of cloth, solved in the world each frame (`sleeveCloth.ts`, `sleeveRig.ts`; how, in docs/PLAYER.md, "The sleeves"). The model's file is as it was: where the sleeves are is found from it as it is read. The Studio had
+  cut them for a bent arm, so that down a straight one the cuffs stood 4.5 cm before the wrist, which came out through the back of them. They hang about it now.
+- *The wrists' girth*: a fifth more, and the cuffs a sixth less.
+- *The front of the coat.* His skirts were cut too narrow for boots set apart, so that the two fronts were dragged through each other. As he stands the cloth has width enough to close (`COAT.give`), and the left lies over the right and
+  is kept there (`layLaps`). On a menu's page nothing hung or stirred: the coat was laid by his pose alone, fresh for each picture. It is the same cloth there now (`showpieces.ts` `hung`), and has hung already when the page opens.
+- *His knees in the coat.* The legs have the last word over the cloth's lengths now (`COAT.within`).
+
+**What was tried and put back.** The coat with that width at every pace too: by the numbers it was the best of all, with no knee through it, and in the pictures it bunched like silk and its lining showed through the cloth. The width is
+taken up as he gets under way (`COAT.goes`), and at a run it is the tailored coat it was. Sleeves with a looser cuff crumpled up the forearm in a fast blow.
+
+**Measured**, before and after.
+
+| | Before | After |
+|---|---|---|
+| A hand or wrist through its sleeve, worst of every move, gait and idle, both arms | not measured alike | 1.1 mm (the test allows 4) |
+| A knee deeper in the coat than it is drawn to hide, 4.2 m/s | 8.2% of pictures | 1.4% |
+| The same at 6.4 m/s | 13.7% | 8.2% |
+| The same in a blow | 6.2% | 4.5% |
+
+A frame of his coat, sleeves, scarf and satchel takes 0.48 ms on this container's processor, 0.23 of it the sleeves, and 0.12 more to lay the sleeves' bones as he is drawn. He has 312 bones where he had 120.
+
+**By hand.** `playerIndex.ts` `palm` is what `tools/player/bake.py parts` would write from the new `PALM`; that step needs the body's own mesh, which is not in the repository, so the line was written in by hand.
+
+**Found by the way.** `player_shots.mjs gait` had not worked since `cadence` moved to `stridePhase.ts`. It works, moves his clothes with him, and no longer walks him into the other one.
+
+**What fell short.** At a sprint a knee still shows for a frame or two in one stride of several. Where an arm is folded right up, over 145 degrees, the cloth over the point of the elbow is stretched by two thirds: it is seen for an instant in
+the heaviest blows. Nobody has played it: how it feels in the hand, and what it costs on a real graphics card, are not known.
+
+## 2026-12-30, `main` merged into the second look at the first hours (#531)
+
+Asked: "resolve the conflicts so main's newer HUD, journeys, lantern, loot and gore keep working, and every fix of this branch works in them. Where main rebuilt a screen this branch fixed, move the fix into the new screen instead of bringing the old one back. If main already fixed the same thing, keep main's version."
+
+- **Moved into the new HUD.** The notices and the list of what was picked up wait behind every screen and under a cutscene (`unseen` in `ui/hud.ts`): the new HUD let its notices run on under a horror's death scene, and its star-stone and relic were told to nobody again. With them went the notices that must be read, what the map and a find's card say of themselves (`createAside`, which keeps the notice's mark now), the border's line that does not flicker (`landLine`) and is silent while the notice says the same, a notice broken between its sentences, the quest that steps back from the list, HERE that is not said at a gate on the way, the companion's instruments that go with UNMADE, and the inked titles between the HUD's two corners.
+- **Moved into the new dark.** What a blow teaches is set a sentence to a row. A fall over an edge no longer takes over the long hold of a walk into a gate that was broken off before it.
+- **Main's kept, this branch's dropped.** After a death this branch held the dark for four to six seconds and let any button go on. The new dark is as short as ever and leaves the line standing over the world until it can have been read, so neither is needed; `LINE_THERE` is gone, and the entry above that tells of it is history. The line that filled under the words (`lineRow`) and the sign's square pixels (`acrossFor`) belonged to a dark that is no longer there.
+- **Both at once.** A blow says which it was and whether it was the lantern's light (`Hit`). What is fetched lies clear of the place's lantern oil as well as of its hoard, flask and keepsake.
+- **Mended by the way of it.** Git had merged `systems/journey.ts` into a call that did not compile; the notice of a Silver Vial has the mark the others have.
+- **What was measured.** `tests/hudAfterScene.test.ts` puts the whole HUD together and lets a horror's gifts be told under a scene of seven seconds: nothing is said in it, and all of it afterwards, each for its full time. `tests/veilWords.test.ts` holds every line a blow teaches, in four languages, to its reading time after the shortest dark there is.
+- **What fell short.** No picture was taken: this machine's checkout has no Playwright. How the moved fixes look in the new HUD and the new dark has been seen by nobody.

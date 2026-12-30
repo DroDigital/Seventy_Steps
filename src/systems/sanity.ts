@@ -19,6 +19,7 @@ import { LAUDANUM, SANITY, SIM, UPGRADES } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { inWindow, moveDef } from './actions';
 import { BANDS, isAbsent, isSheltered, type Band, type Game, type Mind, type Toll } from './components';
+import { mindTakes } from './lanternLight';
 import { laudanumMax } from './levels';
 import { aimPoint, playerEye } from './lockOn';
 
@@ -76,11 +77,11 @@ export function setSanity(g: Pick<Game, 'mind' | 'events'>, value: number): void
 }
 
 /** Takes sanity; each level of the Resolve upgrade lessens every loss. A loss of SANITY.jolt or more at once is announced. Nothing is taken in a cutscene or while the investigator is sheltered (a dialogue, a trade, a sign's rest, or the peace of an arrival: round 88). */
-export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'sheltered' | 'player'>, amount: number): void {
+export function loseSanity(g: Pick<Game, 'mind' | 'events' | 'cutscene' | 'sheltered' | 'player' | 'coop'>, amount: number): void {
   if (amount <= 0 || g.cutscene || isSheltered(g)) return;
   const resist = g.mind.upgrades.resolve * (UPGRADES.resolve.resist ?? 0);
   const before = g.mind.sanity;
-  setSanity(g, before - amount * (1 - resist));
+  setSanity(g, before - amount * (1 - resist) * mindTakes(g));
   const lost = before - g.mind.sanity;
   if (lost >= SANITY.jolt) g.events.emit('SanityLost', { amount: lost, sanity: g.mind.sanity });
 }

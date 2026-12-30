@@ -5,6 +5,7 @@ import { createBowWave } from '../src/render/boats/wake';
 import { createDecals } from '../src/render/decals';
 import { horseFlame } from '../src/render/mountEffects';
 import { createPortalViews } from '../src/render/portalViews';
+import { createStepThrough } from '../src/render/stepThrough';
 import { poolMesh } from '../src/render/poolMesh';
 import { worldUniforms } from '../src/render/worldMaterial';
 import { strip } from '../src/world/places/water';
@@ -35,7 +36,7 @@ function gate(scene: THREE.Scene, entering: boolean): Staged {
     events: { on: (name: string, hear: (e: unknown) => void) => void heard.set(name, hear) },
     ecs: { c: { gate: new Map([[2, { id: 'hub_australia' }]]), transform: new Map([[1, me], [2, { pos: { x: 0, y: 0, z: 0 }, yaw: 0 }]]) } },
   } as unknown as Game;
-  const views = createPortalViews(scene, g, { spawn: () => undefined, update: () => undefined });
+  const views = createPortalViews(scene, g, { spawn: () => undefined, update: () => undefined }, createStepThrough(g, () => [], () => false));
   const camera = facing(40, [0, 2.2, 7], [0, 2, 0]);
   return {
     camera,

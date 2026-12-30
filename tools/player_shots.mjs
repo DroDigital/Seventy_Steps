@@ -172,7 +172,7 @@ if (mode === 'gait') {
     f.root.rotation.y = stage.yaw;
     window.scene.add(f.root);
     window.__walker = f;
-    const back = 4.5; // behind the real one, out of the picture
+    const back = 11; // behind the real one, and the lens before him still short of that one
     window.__walk = { x: stage.x - Math.sin(stage.yaw) * back, z: stage.z - Math.cos(stage.yaw) * back, y: stage.y, yaw: stage.yaw, weapon };
     for (const [id, m] of Object.entries(f.arms ?? {})) m.visible = id === weapon;
     window.__camFn = () => {
@@ -189,16 +189,23 @@ if (mode === 'gait') {
     for (let k = 0; k < shots; k++) {
       await page.evaluate(async ({ k, shots, speed, cycles, guard }) => {
         const { pose } = await import('/src/render/poses.ts');
-        const { cadence } = await import('/src/render/gait.ts');
+        const { cadence } = await import('/src/render/stridePhase.ts');
+        const { createPlayerCloth } = await import('/src/render/playerCloth.ts');
         const f = window.__walker;
         const w = window.__walk;
         const t = (k / shots) * cycles / cadence(speed); // seconds into the walk
-        const phase = 2 * Math.PI * cadence(speed) * t;
-        const d = speed * t;
-        w.ahead = d;
-        f.root.position.set(w.x + Math.sin(w.yaw) * d, w.y, w.z + Math.cos(w.yaw) * d);
-        pose(f, { move: null, def: undefined, frame: 0, speed, stride: phase, guard, flinch: 0, rollYaw: 0, time: 1 + t, weapon: w.weapon });
-        window.__pose = () => pose(f, { move: null, def: undefined, frame: 0, speed, stride: phase, guard, flinch: 0, rollYaw: 0, time: 1 + t, weapon: w.weapon });
+        const at = (s) => {
+          f.root.position.set(w.x + Math.sin(w.yaw) * speed * s, w.y, w.z + Math.cos(w.yaw) * speed * s);
+          pose(f, { move: null, def: undefined, frame: 0, speed, stride: 2 * Math.PI * cadence(speed) * s, guard, flinch: 0, rollYaw: 0, time: 9 + s, weapon: w.weapon });
+          f.root.updateMatrixWorld(true);
+        };
+        w.ahead = speed * t;
+        const cloth = createPlayerCloth(f); // (his coat, scarf and sleeves as two seconds of that walk have them)
+        for (let i = 120; i >= 0; i--) {
+          at(t - i / 60);
+          cloth(9 + t - i / 60, false, true);
+        }
+        window.__pose = () => at(t);
       }, { k, shots, speed, cycles, guard });
       await page.waitForTimeout(500);
       await page.evaluate(() => window.__pose()); // the figure's own view of the real player is not touched: this one is posed by hand, again just before the picture

@@ -23,7 +23,7 @@ import { findSite, roadNear, SOFT, type SiteWorld } from './monumentSite';
 import { BLUEPRINTS } from './monuments/index';
 import { makeSceneKit, type SceneKit } from './sceneKit';
 import { worldLayout } from './placements';
-import { colliderReach, propAt, propColliders, type Prop } from './props';
+import { propAt, propColliders, reaches, type Prop } from './props';
 import { segmentDistance } from './roads';
 import { circleFootprint, type Pad } from './sitePads';
 import { surface } from './terrain';
@@ -81,7 +81,8 @@ export function dressRim(m: Pick<MonumentPlace, 'x' | 'z' | 'y' | 'front' | 'rad
   const kinds = rimKinds(region);
   if (!kinds.length) return;
   const rng = createRng((Math.round(m.x) * 73856093) ^ (Math.round(m.z) * 19349663) ^ WORLD.seed);
-  const solids = m.props.flatMap((p) => propColliders(p).map((c) => ({ p, c })));
+  const solids = m.props.filter((p) => propColliders(p).length > 0);
+  const reachOf = reaches();
   const facing = Math.atan2(m.front.x, m.front.z);
   const want = Math.round(m.radius * MONUMENT.rim.each);
   for (let k = 0, tries = 0; k < want && tries < want * 14; tries++) {
@@ -90,11 +91,11 @@ export function dressRim(m: Pick<MonumentPlace, 'x' | 'z' | 'y' | 'front' | 'rad
     if (turn < (MONUMENT.rim.way * Math.PI) / 180) continue; // the way in stays open
     const [x, z] = [m.x + Math.sin(a) * d, m.z + Math.cos(a) * d];
     const near = (q: XZ | null): boolean => !!q && Math.hypot(q.x - x, q.z - z) < MONUMENT.rim.gap;
-    if (solids.some(({ p }) => Math.hypot(p.x - x, p.z - z) < colliderReach(p) + MONUMENT.rim.gap) || m.posts.some(near) || near(m.chest) || near(m.flask)) continue;
+    if (solids.some((p) => Math.hypot(p.x - x, p.z - z) < reachOf(p) + MONUMENT.rim.gap) || m.posts.some(near) || near(m.chest) || near(m.flask)) continue;
     if (m.pads.slice(2).some((p) => p.kind === 'shape' && p.shape.dist(x, z) < p.blend + 1)) continue; // not on its stairs, mounds or pits
     const prop = propAt(kinds[Math.floor(rng() * kinds.length)]!, x, m.y, z, rng);
     m.props.push(prop);
-    solids.push({ p: prop, c: propColliders(prop)[0]! });
+    solids.push(prop);
     k++;
   }
 }
@@ -111,6 +112,7 @@ export const setMonumentPlanner = (fn: (region: RegionDef) => unknown): void => 
 export function planMonuments(region: RegionDef, world: SiteWorld, props: Prop[], posts: readonly { at: { x: number; z: number } }[]): MonumentPlace[] {
   const out: MonumentPlace[] = [];
   laid.set(region.id, out);
+  const reachOf = reaches();
   for (const def of MONUMENTS) {
     if (def.region !== region.id) continue;
     const [u, v, face] = def.at.site;
@@ -140,7 +142,7 @@ export function planMonuments(region: RegionDef, world: SiteWorld, props: Prop[]
     for (let i = props.length - 1; i >= 0; i--) {
       const p = props[i]!;
       const d = Math.hypot(p.x - at.x, p.z - at.z);
-      if (d < radius + Math.max(colliderReach(p), p.w) + MONUMENT.clear || (path && SOFT.has(p.kind) && segmentDistance(p.x, p.z, path.a, path.b) < path.width / 2 + Math.max(colliderReach(p), 0.4))) props.splice(i, 1);
+      if (d < radius + Math.max(reachOf(p), p.w) + MONUMENT.clear || (path && SOFT.has(p.kind) && segmentDistance(p.x, p.z, path.a, path.b) < path.width / 2 + Math.max(reachOf(p), 0.4))) props.splice(i, 1);
       else if (d < radius + MONUMENT.blend + 2 && p.kind !== 'set' && Math.abs(p.y - landHeight(p.x, p.z)) < 0.3) p.y = surface(p.x, p.z); // what stands on the slope about it stands on the land as it now lies
     }
     for (const s of posts) {

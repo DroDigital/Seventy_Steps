@@ -32,6 +32,6 @@ export function registerSurvey(g: Game): void {
     const s = ow && me && nearestUnfound(g, me);
     if (!ow || !s) return;
     for (const region of explore(ow.explored, s, SURVEY.radius)) g.events.emit('Explored', { region });
-    g.events.emit('Notice', { text: t('n.survey', { name: story(s.name).toUpperCase() }) });
+    g.events.emit('Notice', { text: t('n.survey', { name: story(s.name) }), mark: 'chart' });
   });
 }

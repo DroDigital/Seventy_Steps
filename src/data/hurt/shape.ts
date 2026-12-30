@@ -103,7 +103,8 @@ export function capsulesAt(s: HurtShape, clip: HurtClip, frame: number, out: Flo
   for (let c = 0; c < clip.at.length; c++) {
     const o = clip.at[c];
     const n = v[o];
-    let [lo, hi] = [0, n - 1];
+    let lo = 0;
+    let hi = n - 1;
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1;
       if (v[o + 1 + mid] <= f) lo = mid;
@@ -111,7 +112,9 @@ export function capsulesAt(s: HurtShape, clip: HurtClip, frame: number, out: Flo
     }
     const span = v[o + 1 + hi] - v[o + 1 + lo];
     const k = span > 0 ? Math.min(Math.max((f - v[o + 1 + lo]) / span, 0), 1) : 0;
-    const [a, b, w] = [o + 1 + n + lo * 6, o + 1 + n + hi * 6, c * 7];
+    const a = o + 1 + n + lo * 6;
+    const b = o + 1 + n + hi * 6;
+    const w = c * 7;
     for (let i = 0; i < 6; i++) out[w + i] = (v[a + i] + (v[b + i] - v[a + i]) * k) * s.q;
     out[w + 6] = s.radius[c];
   }

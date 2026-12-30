@@ -123,7 +123,7 @@ export const hutchinson: PlaceFn = (c: Court, h: House) => {
   for (let a = p0; a <= p1; a += 5) c.add('fh_post', a, S - 5.6, { stretch: [1.4, 1.3, 1.4] });
   c.run('fh_floor', [p0 - 0.6, S - 3.6], [p1 + 0.6, S - 3.6], { y: 3.2, stretch: [1, 1.4, 4.6], length: 2, walk: true });
   for (const [i, a] of [-12.2, -6.4, 6.4, 12.2].entries()) c.built('orn_rack', a, S - 2.2, { face: 'right', v: i % 2, s: 1.05 }); // the shelves of the Salts against the wall, 'Custodes' and 'Materia' by turns
-  for (const [a, cc] of [[-9.4, S - 4.6], [9.2, S - 4.4]] as const) c.add('urn', a, cc, { tint: [0.3, 0.31, 0.34], keep: 0.2, s: 1.3 }); // a great jar of lead too tall for the shelves
+  for (const [a, cc] of [[-9.4, S - 4.6], [9.2, S - 4.4]] as const) c.add('urn', a, cc, { tint: [0.3, 0.31, 0.34], keep: 0.2, s: 1.3, whole: true }); // a great jar of lead too tall for the shelves
   c.add('fh_table', 0, S - 3.4, { face: 'left', s: 1.4 });
 
   // the dig, on the right: the roofless stair-house of the vaults, a shaft's head under its derrick, the spoil with the shovels in it, and the head of an older well

@@ -2,7 +2,7 @@
  * The volumetric fog's frame (playtest round 16; the march is shaders/fog.ts, in the post pass): the
  * lens matrices are set at draw time in pipeline.ts. This tracks where the investigator's ground
  * lies (the low mist pools there, eased as they climb or descend); and the mist of the place, the
- * region's or a dungeon room's (data/fogs.ts), turning from one to the next over a few seconds. A
+ * region's or a dungeon room's (data/fogs.ts), turning from one to the next over a few seconds (after a journey: at once). A
  * failing mind thickens it, as it closes the far fog in; the Fog setting scales it (0: none). Round 80: it lives: it rises from ground
  * the rain has soaked and settles as the ground dries, a gale drives it past, and its banks swell and thin as they roll (shaders/fog.ts).
  */
@@ -18,7 +18,7 @@ import { HALL_LOOKS } from '../data/hallLooks';
 import { BANKS, FORMATION, NO_BANKS, type BankDef } from '../data/fogBanks';
 import { coverLevel, formationAt, type BankField } from './fogBankField';
 import { lookOf } from '../data/looks';
-import { FOG, SLUMBER } from '../data/tuning';
+import { FOG, SKY, SLUMBER } from '../data/tuning';
 import { descentGain, descentRise, flameCavern } from '../world/descent';
 import { NIGHT_DARK } from '../data/lifeTuning';
 import type { Court } from './courtMist';
@@ -118,6 +118,7 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
   const field: { bank: number[]; deck: number[]; drift: number[]; ground: number; clock: number; rolls: number[] } = { bank: [0, 1, 1, 1], deck: [0, 0, 1, 1], drift: [0, 0, 0], ground: 0, clock: 0, rolls: [0, 0] };
   let ground = 0;
   let feet = 0; // the feet as the last frame had them
+  const stood = { x: 0, z: 0 }; // ...and where they stood
   let roof = 0; // how far under a roof the mist is (0 in the open air, 1 enclosed): eased like the mist itself, so its tone crosses a threshold as its density does
   let veil = 1; // the share of its own light it keeps: less where a horror is fought (FOG.stage), eased the same way
   let wood = 0; // woodOf can switch from zero to a full thicket when the region changes under the player
@@ -132,6 +133,8 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
     update(_camera, time, f) {
       const dt = last < 0 ? 0 : Math.min(0.1, Math.max(0, time - last));
       last = time;
+      if (f.at && Math.hypot(f.at.x - stood.x, f.at.z - stood.z) > SKY.jump) now = banks = null; // (a journey, 2026-12-30: that land's own mist hangs there as it is first seen, as its sky does; it was the last land's for seconds, and no land came as its gate had shown it)
+      if (f.at) [stood.x, stood.z] = [f.at.x, f.at.z];
       const want = fogOf(f.region, f.enclosed, f.court, f.hall);
       const fade = Math.min(1, dt * FOG.ease);
       roof = now ? mix(roof, f.enclosed ? 1 : 0, fade) : f.enclosed ? 1 : 0;

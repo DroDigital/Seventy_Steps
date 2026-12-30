@@ -1,5 +1,6 @@
 /** Soft two-cascade moon shadows, plus the carried lantern. */
 import { LANTERN_SHADOW as L } from '../../data/fxTuning';
+import { LANTERN_CAST_GLSL } from './lanternCast';
 import { MOON_MAPS } from './moonMaps';
 import { SOFT_SHADOW_GLSL } from './softShadow';
 
@@ -85,9 +86,10 @@ float lanternLit(vec3 wp, vec3 n) {
   return mix(1.0, lit, 1.0 - smoothstep(0.72, 0.98, e));
 }
 
+${LANTERN_CAST_GLSL}
 // The share of the lantern's light that comes to wp (surface normal n) past whatever stands between them: for all that lies on the ground, which must be no lighter there than the ground is.
 float lanternReaches(vec3 wp, vec3 n) {
-  return mix(1.0, lanternLit(wp, n), uLShadow.x) * lanternSlab(wp);
+  return mix(1.0, lanternLit(wp, n), uLShadow.x) * lanternSlab(wp) * lanternCast(wp);
 }
 `;
 

@@ -83,8 +83,8 @@ describe('knocking at a lit door', () => {
     }
   });
 
-  it('is not called off by E pressed twice, nor by a choice of salt', () => {
-    for (const b of ['interact', 'salt'] as const) {
+  it('is not called off by E pressed twice, nor by a choice of salt or of an oil', () => {
+    for (const b of ['interact', 'salt', 'oil'] as const) {
       const { g } = before('herrero', 1.8);
       const said = record(g, 'Talked');
       stepGame(g, press());

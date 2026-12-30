@@ -23,7 +23,8 @@ import { SEA_PLACE } from '../../data/ambienceRoles';
 import { ROOM_SOUNDS } from '../../data/roomSounds';
 import { AMBIENCE, BED_MANNER, BED_TRIM, SAMPLE_SETS, SPOT_TRIM, type Ambience, type Spot } from '../../data/samples';
 import { AUDIO } from '../../data/tuning';
-import { bedTexture, GENERATED_BEDS, generatedOf, TEXTURE, type GeneratedBed } from './bedTextures';
+import { GENERATED_BEDS, generatedOf, TEXTURE, type GeneratedBed } from './bedTextures';
+import { soundOf } from './drawnSounds';
 import { shapeBed, spotPlace, type BedWorld } from './bedShape';
 import type { AudioEngine } from './engine';
 import { PLACED } from './exposure';
@@ -32,8 +33,8 @@ import { playSound } from './synth';
 import { createVarier } from './vary';
 
 export interface AmbienceBeds {
-  /** Holds `a` (null: silence). Its beds start once they have loaded. */
-  set(a: Ambience | null): void;
+  /** Holds `a` (null: silence). Its beds start once they have loaded. `leap` (2026-12-30): the land changes out of hearing, under a journey: the last beds go in so many seconds, whether the next have loaded or not, and those come in as many. */
+  set(a: Ambience | null, leap?: number): void;
   /** Spot sounds, on the game's clock (seconds). */
   update(seconds: number): void;
   /** 2026-12-28: the beds sink to `share` of their level beneath what the place itself sounds of (render/audio/atm/places.ts), and the spots come `rarer` times as far apart. */
@@ -87,7 +88,7 @@ function madeBed(ctx: BaseAudioContext, id: GeneratedBed): AudioBuffer {
   if (!all) made.set(ctx, (all = new Map()));
   let buf = all.get(id);
   if (!buf) {
-    const x = bedTexture(id);
+    const [x] = soundOf(`bed:${id}`);
     buf = ctx.createBuffer(1, x.length, TEXTURE.rate);
     buf.copyToChannel(x, 0);
     all.set(id, buf);
@@ -107,6 +108,7 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
   let spots: { spot: Spot; next: number }[] = [];
   let seeping: { at: number; play: () => void }[] = []; // the drops still to come of a seep (round 124)
   const vary = createVarier();
+  let fade: number = AUDIO.fade; // seconds in which one land's beds give way to the next's (`set`)
   let clock = 0;
   e.onStart?.((ctx) => GENERATED_BEDS.forEach((id, k) => setTimeout(() => madeBed(ctx, id), AMBIENCE_WARM * (k + 1)))); // (each made bed drawn a while after sound starts, one at a time, before a room asks for it)
   let asked: Ambience | null = null; // whose beds are loading
@@ -136,7 +138,7 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
     const now = ctx.currentTime;
     const level = ctx.createGain();
     level.gain.setValueAtTime(0, now);
-    level.gain.linearRampToValueAtTime(1, now + AUDIO.fade);
+    level.gain.linearRampToValueAtTime(1, now + fade);
     level.connect(out);
     const sources: (AudioBufferSourceNode | OscillatorNode)[] = [];
     const readers: Reader[] = [];
@@ -193,12 +195,12 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
         const t = ctx.currentTime;
         level.gain.cancelScheduledValues(t);
         level.gain.setValueAtTime(level.gain.value, t);
-        level.gain.linearRampToValueAtTime(0, t + AUDIO.fade);
-        for (const s of sources) s.stop(t + AUDIO.fade + 0.1);
+        level.gain.linearRampToValueAtTime(0, t + fade);
+        for (const s of sources) s.stop(t + fade + 0.1);
         setTimeout(() => {
           const keep = new Set(want?.beds.map(([file]) => file));
           sampler.forget(fetched(a).filter((f) => !keep.has(f)).map((f) => `amb/${f}`)); // decoded, a bed is megabytes (a made one is kept: drawn once)
-        }, (AUDIO.fade + 0.5) * 1000);
+        }, (fade + 0.5) * 1000);
       },
     };
   }
@@ -246,9 +248,15 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
   }
 
   return {
-    set(a) {
+    set(a, leap) {
       if (a === want) return;
       want = a;
+      fade = leap ?? AUDIO.fade;
+      if (leap !== undefined && playing && playing.a !== a) { // (nothing of the land that was left is heard in the one come to, however long that one's take to load)
+        playing.stop();
+        playing = null;
+        [spots, seeping] = [[], []];
+      }
       reconcile();
     },
     yield(to, far) {

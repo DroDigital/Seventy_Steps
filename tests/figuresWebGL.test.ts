@@ -37,4 +37,4 @@ it.skipIf(!chrome && !process.env.CI)('draws the investigator with every weapon,
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)
