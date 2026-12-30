@@ -1,5 +1,6 @@
 /** Costume and geometry only. All motion still comes from the figure's own joints. */
 import * as THREE from 'three';
+import { still } from '../core/jobs';
 import type { FigureSkin } from './figureSkin';
 import { gloveRig, validGloves } from './figureGrip';
 import { attachBones } from './figureBones';
@@ -55,7 +56,9 @@ export async function loadFigureModels(ids = __FIGURE_ASSETS__): Promise<void> {
       try {
         const response = await fetch(`${import.meta.env.BASE_URL}people/${id}.s7m`);
         if (!response.ok) throw Error(String(response.status));
-        const model = parseModel(await response.arrayBuffer());
+        const bytes = await response.arrayBuffer();
+        await still();
+        const model = parseModel(bytes);
         if (model.id !== id || model.plan !== (id === 'investigator' ? 'player' : 'figure') || model.clips.size || model.lods.length !== 3 || model.pages.length !== 1)
           throw Error('Expected three levels of one figure, one page and no clips');
         for (const [i, level] of model.lods.entries()) {

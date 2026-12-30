@@ -49,6 +49,8 @@ export function doJobs(jobs: readonly Job[], { made, failed, now = () => perform
       return one;
     });
     begun.set(job.name, Promise.all(before).then(async () => {
+      const wait = still();
+      if (wait) await wait;
       const from = now();
       try {
         await job.run((share) => say(job, share));
@@ -62,11 +64,34 @@ export function doJobs(jobs: readonly Job[], { made, failed, now = () => perform
   return { done: Promise.all(begun.values()).then(() => undefined), times };
 }
 
+let held: { readonly over: Promise<void>; readonly end: () => void } | null = null;
+
+/**
+ * All of it stands still, but for the step each piece is in, until `letGo` (2026-12-30): something has to be done now, and on a slow machine it would
+ * otherwise have its turn only after a step of everything else, each time it needs one. (The menu needs four or five to open.)
+ */
+export function hold(): void {
+  if (held) return;
+  let end = (): void => undefined;
+  const over = new Promise<void>((resolve) => (end = resolve));
+  held = { over, end };
+}
+
+/** It goes on. */
+export function letGo(): void {
+  held?.end();
+  held = null;
+}
+
+/** What to wait for before a step that is long and goes by no `turn` (a file just read, to be opened): nothing, unless it stands still. */
+export const still = (): Promise<void> | undefined => held?.over;
+
 let channel: MessageChannel | null = null;
 const waiting: (() => void)[] = [];
 
 /** Lets whatever else waits for the thread have its turn. (Not a timer, which waits four milliseconds more each time; nor a frame, of which a page that is put away has none.) */
 export function turn(): Promise<void> {
+  if (held) return held.over.then(turn);
   if (!channel) {
     channel = new MessageChannel();
     channel.port1.onmessage = () => waiting.shift()?.();
