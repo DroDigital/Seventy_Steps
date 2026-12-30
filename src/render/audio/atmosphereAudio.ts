@@ -34,6 +34,8 @@ export interface AtmAudioContext {
   right: V3;
   /** The realm's or the kit's own beds sink beneath what a place itself sounds of (audio/ambience.ts). */
   yieldBeds: (share: number, rarer: number) => void;
+  /** 2026-12-30: while a journey hides the world, the seconds in which what is heard of a place gives way to what is heard of the next (audio/journeyAudio.ts `leaps`); undefined: as one who walks from one into the other hears them. */
+  leap: () => number | undefined;
 }
 
 export interface AtmAudioPart {

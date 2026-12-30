@@ -8,6 +8,7 @@
  */
 import { LANTERN_GLASS as G } from '../../data/lanternLook';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
+import { BAYER_GLSL } from './displace';
 import { LANTERN_ABOUT_GLSL, LANTERN_ABOUT_HEAD, LANTERN_HEAD } from './lanternMetal';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { TONE_GLSL } from './tone';
@@ -41,9 +42,10 @@ void main() {
 export const LANTERN_MARK_FRAG = /* glsl */ `
 varying vec3 vWorld;
 uniform float uClipY;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 uniform float uMark;
 void main() {
-  if (vWorld.y < uClipY) discard;
+  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) discard;
   gl_FragColor = vec4(0.0, 0.0, 0.0, uMark);
 }
 `;
@@ -64,6 +66,7 @@ export const LANTERN_GLOBE_FRAG = /* glsl */ `
 ${LANTERN_HEAD}
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
+${BAYER_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${TONE_GLSL}
 ${LIGHT_KEEP_GLSL}
@@ -77,6 +80,7 @@ uniform float uSooty; // 0..1
 uniform float uTime;
 uniform float uWet;
 uniform float uClipY;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 varying vec3 vAt;
 varying vec3 vWorld;
 varying vec3 vOwn;
@@ -84,7 +88,7 @@ varying float vFog;
 flat varying vec3 vEye;
 
 void main() {
-  if (vWorld.y < uClipY) discard;
+  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) discard;
   vec3 ray = normalize(vAt - vEye);
   vec3 n = normalize(vOwn);
   if (dot(n, ray) > 0.0) n = -n; // toward the eye, whichever wall it is

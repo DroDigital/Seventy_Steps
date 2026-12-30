@@ -24,21 +24,20 @@ import { roomOf } from '../../systems/squeeze';
 import { heldAt, shownFrame } from '../../systems/heldBlows';
 import type { Look } from '../creatureLook';
 import { drawnMatter, modelMatter } from '../creatureMatter';
-import { WRONGNESS } from '../eldritch';
 import { FAR_READ, MODEL_EYES, MODEL_TONE_SHARE, RISEN_ARMS } from '../../data/creatureFx';
-import { SIM, WORLD } from '../../data/tuning';
+import { SIM } from '../../data/tuning';
 import { SKIN_HEADER, SKIN_MORPH } from '../shaders/skin';
 import { spriteKey } from '../sprites/atlas';
 import { PLAIN, toneForForm } from '../spriteTone';
 import { worldUniforms } from '../worldMaterial';
 import { createFurState, type FurState } from './colossusFur';
 import type { Posed } from './bodyPoints';
-import { createModelBatch, type ModelBatch } from './modelBatch';
+import { batchesIn, everyBatch } from './modelBatches';
 import { createAdrift } from './modelAdrift';
 import { gleamOf, layGleam, type Shine } from './modelGleam';
 import type { CreatureModel } from './modelFormat';
 import { createModelGlimpses } from './modelGlimpse';
-import { loadedModel, loadedModels } from './modelLoad';
+import { loadedModel } from './modelLoad';
 import { createModelPlayer, risesOnItsOwn, type HurtSide, type ModelPlayer, type MoveKind, type PlayInput } from './modelPlayer';
 import { boneMatrices, createChains, createPose, createScratch, pointOn, sampleClip, sizeOf, skinTexels, type ChainState, type Placement, type Pose, type PoseScratch } from './modelPose';
 import { MODELS, MODEL_LOD, showsModel } from './modelSwitch';
@@ -61,7 +60,6 @@ import { swarmOf } from './modelSwarm';
 import { createSwarmBody, drawSwarm, type SwarmBody } from './modelSwarmViews';
 import type { Blood } from '../blood';
 
-const CAPACITY = WORLD.maxActive + 36; // creatures of one model and skin drawn at once: all the world lets live, though all are of one kind, and room for the dying, what deaths leave and severed pieces (2026-12-25: it was 24, and the rest of a pack was not drawn)
 const REACTIONS = new Set(['stagger', 'guardBreak', 'parried', 'burst']); // (`burst`: Cthulhu, run down by the Alert: systems/signatures/cthulhu.ts)
 export { MODEL_LOD };
 const SPENT = 0.85; // so far gone, a body no longer drawn is past its death
@@ -122,7 +120,8 @@ const LIT = new Float32Array(3); // the colour of a light it carries, as far as 
 const SHINE: Shine = { rgb: [0, 0, 0], level: 0 }; // and what the light in a body is now (modelGleam.ts)
 
 export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, y: number, z: number, radius: number, rgb: ArrayLike<number>, gain: number, look: Look, out: number, reach?: number) => void, blood?: Blood): ModelViews {
-  const batches = new Map<string, ModelBatch>();
+  const batches = batchesIn(scene);
+  const batchOf = batches.of;
   const scratch = new Map<CreatureModel, PoseScratch>();
   let mats = new Float32Array(64 * 12); // the bones' matrices of the body being drawn
   const bodies = new Map<Entity, Body>();
@@ -131,13 +130,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
   const pins = new Map<Entity, { clip: string; frame: number }>();
   const pinned = new Map<CreatureModel, Pose>();
   const stats = { drawn: 0, triangles: 0, markers: 0, playing: new Map<Entity, ModelPlayer['state']>() };
-  const batchOf = (model: CreatureModel, skin: string, tier: EntityDef['tier']): ModelBatch => {
-    const key = `${model.id}:${skin}`;
-    let b = batches.get(key);
-    if (!b) batches.set(key, (b = createModelBatch(scene, model, skin, CAPACITY * (swarmOf(model)?.count ?? 1), MODELS.filter, WRONGNESS[tier]))); // (a swarm's members each take a row)
-    return b;
-  };
-  if (MODELS.on) for (const model of loadedModels()) for (const skin of Object.keys(model.skins)) batchOf(model, skin, 'lesser'); // made before the first frame, so its programs are compiled with the world's (render/pipeline.ts)
+  for (const made of everyBatch(scene)) void made; // before the first frame, so its programs are compiled with the world's (render/pipeline.ts); most stand already (2026-12-28: render/stage.ts)
   let [time, eye, frame] = [0, new THREE.Vector3(), 0];
   const gore = createModelGore(g, blood, (id) => bodies.has(id)); // what is struck and cut (docs/CREATURE_MODELS.md §11)
   const remains = createModelRemains(); // what a death leaves behind (`model.keeps`)
@@ -301,7 +294,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       stats.drawn = stats.triangles = 0;
       sizes.clear();
       drawnMatter(g).clear(); // (as drawn this frame: a creature drawn as its sprite throws its sprite's colour)
-      for (const b of batches.values()) b.begin();
+      for (const b of batches.all()) b.begin();
       forms.begin();
     },
     draw(d) {
@@ -496,7 +489,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         const body = bodies.get(owner);
         return body && body.dissolve > SPENT && body.at < time ? undefined : body; // (its death is over and it is drawn no more: the last of its pieces go with the last of it)
       });
-      for (const b of batches.values()) {
+      for (const b of batches.all()) {
         b.finish();
         stats.triangles += b.triangles;
       }

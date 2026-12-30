@@ -3,8 +3,8 @@
  * gap or a hidden bridge's seal, a foot over the void, and step back: while any of the feet's hold (a ring
  * FALL.foot about the body's centre) is on the floor, nothing happens, and no animation is begun that
  * would condemn a body that could still save itself. Only when none of it is, with no contact with the
- * floor left, the ground lets go of the body and it falls, tumbling, for a second and a bit, the picture
- * going dark; the death comes at the foot of the drop (round 54: it had been instant, the moment a hand's
+ * floor left, the ground lets go of the body and it falls, tumbling, for a second and a bit, the world
+ * coming apart about it (2026-12-30, ui/journeys.ts); the death comes at the foot of the drop (round 54: it had been instant, the moment a hand's
  * breadth of the body touched the void). The shore and the world's rim are edges too (round 55: walking into
  * the sea, or off the land's end, had stayed the instant death): the same balance on the last of the ground, and
  * the same fall once none is left. Past the end of a region the ground goes on to a beach, which is walked down, or to the
@@ -14,7 +14,7 @@
  */
 
 import { clamp, type V3 } from '../core/geom';
-import { FALL, SIM, WORLD } from '../data/tuning';
+import { FALL, SIM, WATER, WORLD } from '../data/tuning';
 import { toBoxFrame, type Collider, type CollisionWorld } from '../world/colliders';
 import { inDungeon, standable, strandAt } from '../world/terrain';
 import { startMove } from './actions';
@@ -149,7 +149,15 @@ function dropStep(g: Game, f: Falling): void {
   if (f.frame === FALL.frames) beginDeath(g, f.lip);
 }
 
-/** How dark the picture is for a fall, 0 to 1: clear for the first of it, then closing in until the foot of it, and black until the waking. */
+/** Seconds until the foot of a fall (in the sea: until they are past saving), once the world is to go for it; null before that, and where there is none. */
+export function fallLeaves(f: Falling | null): number | null {
+  if (!f) return null;
+  const { water } = f;
+  if (water) return water.grab < 0 || water.held < WATER.goes ? null : Math.max(0, WATER.held - water.held) / SIM.hz;
+  return f.frame < FALL.goes ? null : Math.max(0, FALL.frames - f.frame) / SIM.hz;
+}
+
+/** How far a fall has darkened the picture, 0 to 1 (of FALL.shade: render/hurtFx.ts): not at all for the first of it, then closing in until the foot of it, and so until the waking. */
 export function fallDark(f: Falling | null): number {
   if (!f) return 0;
   if (f.water) return waterDark(f.water);

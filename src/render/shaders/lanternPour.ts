@@ -54,11 +54,12 @@ uniform vec3 uFire; // the lantern's flame: its light, and where it is
 uniform vec3 uFlameAt;
 uniform vec3 uOilColour;
 uniform float uMark;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 varying float vAcross;
 varying float vThere;
 varying vec3 vWorld;
 void main() {
-  if (vThere < 0.5) discard;
+  if (vThere < 0.5 || dot(vWorld, uGone.xyz) > uGone.w) discard;
   vec3 to = uFlameAt - vWorld;
   float near = 0.0036 / (dot(to, to) + 0.0013); // (the flame is a hand's breadth away at the most)
   float edge = vAcross * vAcross;

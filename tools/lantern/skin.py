@@ -1,13 +1,15 @@
 """
 The lantern's metal, texel by texel (docs/LANTERN.md "The body"): the source's own brass, its highlights left in, brought to the colours of the rest of the
-investigator's kit; what is wrought on it in low relief (the frieze of arms about the hood, scales on the shoulder, barnacles on the foot, suckers, a shut eye on the wick's
-wheel, the branch scratched on its back); and what the years did: worn edges, verdigris in the hollows, soot and the blue of heat above the flame.
+investigator's kit; what is wrought on it in low relief (the frieze of arms about the hood, scales on the shoulder, a shut eye on the wick's wheel, the branch
+scratched on its back) and what engrave.py draws (the sky on the cap, the sea about the foot, the characters down the stays); and what the years did: worn edges, verdigris in the hollows,
+soot and the blue of heat above the flame.
 Everything is drawn as heights in metres and as masks 0..1; page.py leans the normals by the heights.
 """
 import numpy as np
 from scipy.ndimage import binary_erosion, distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
 
+import engrave
 import page as pg
 import shapes
 
@@ -160,21 +162,20 @@ def scales(par):
     return height * fade, edge * fade
 
 
-def barnacles(par, arms):
-    """Small limpets and barnacles along the foot ring, thickest by the arms' roots: (height, their mouths, their rims)."""
+def barnacles(par, by):
+    """A few small limpets and barnacles on the foot ring, close by each of the places `by`: (height, their mouths, their rims)."""
     rng = np.random.default_rng(11)
     r = .047
     s, y = par[:, 0] * r, par[:, 1]
     round_ = 2 * np.pi * r
     spots = []
-    for _ in range(4000):
-        near = rng.random() < .6
-        a = arms[rng.integers(len(arms))] + rng.normal() * .10 if near else rng.uniform(-np.pi, np.pi)
-        size = rng.uniform(.0006, .00155) * (1. if near else .8)
-        c = np.array([((a * r + round_ / 2) % round_) - round_ / 2, rng.uniform(.0062, .0126)])
+    for k in range(len(by) * 60):
+        beside = rng.choice([-1, 1]) * (.0030 + abs(rng.normal()) * .0012)
+        size = rng.uniform(.0005, .0012)
+        c = np.array([((by[k % len(by)] * r + beside + round_ / 2) % round_) - round_ / 2, rng.uniform(.0070, .0128)])
         if all(np.hypot((c[0] - q[0] + round_ / 2) % round_ - round_ / 2, c[1] - q[1]) > (size + z) * .93 for q, z in spots):
             spots.append((c, size))
-        if len(spots) > 260:
+        if len(spots) >= 34:
             break
     height, mouth, rim = np.zeros(len(s)), np.zeros(len(s)), np.zeros(len(s))
     for (cx, cy), z in spots:
@@ -188,27 +189,6 @@ def barnacles(par, arms):
         mouth[some] = np.maximum(mouth[some], hole)
         rim[some] = np.maximum(rim[some], np.exp(-((d - .42) / .13) ** 2))
     return height, mouth, rim
-
-
-def suckers(par, aux, length):
-    """Down the inner side of an arm two rows of cups, less and less toward its tip; and the wrinkles across its back."""
-    a, s = par[:, 0], par[:, 1]
-    r = np.maximum(aux, 4e-4)
-    grid = np.linspace(0, length, 1200)
-    order = np.argsort(s)
-    rr = np.interp(grid, s[order][::max(1, len(s) // 4000)], np.maximum.accumulate(r[order][::max(1, len(s) // 4000)][::-1])[::-1])
-    count = np.r_[0, np.cumsum(np.diff(grid) / (1.05 * (rr[1:] + rr[:-1]) / 2))]
-    turn = np.interp(s, grid, count)
-    height, cup = np.zeros(len(s)), np.zeros(len(s))
-    for row, at in ((0, .86), (.5, 1.46)):
-        k = np.round(turn - row) + row
-        dy = (turn - k) * 1.05 * r
-        dx = (a - at) * r
-        d = np.hypot(dx, dy) / (.40 * r)
-        height += (np.exp(-((d - .72) / .26) ** 2) * .16 - .20 * (1 - step(.2, .7, d))) * r * .55
-        cup = np.maximum(cup, 1 - step(.35, .75, d))
-    fold = np.sin(turn * 2 * np.pi * 1.5 + np.sin(a * 3) * .7) * .035 * r * step(.9, .2, np.abs(a - 1.3) / 1.3)
-    return height + fold, cup
 
 
 def eye(par):
@@ -336,31 +316,28 @@ def paint(p, pictures, light):
     height[m] += h
     sunk[m] = np.maximum(sunk[m], edge * .75)
 
-    m = on('foot')
-    h, mouth, rim = barnacles(par[m], np.radians(22.5 + 45 * np.arange(8)))
-    height[m] += h
-    sunk[m], raised[m] = np.maximum(sunk[m], mouth), np.maximum(raised[m], rim * .55)
+    m = on('foot') & (n[:, 1] < .7)  # the sea stands out of a sunk ground, as the frieze about the hood does; and by the stays' feet, where it is never wiped, a few barnacles have settled on it
+    y = pos[m, 1]
+    h, edge = engrave.sea(np.mod(np.arctan2(pos[m, 0], pos[m, 2]), 2 * np.pi) * engrave.SEA_R, y)
+    grown, mouth, rim = barnacles(par[m], shapes.STAYS)
+    within = step(engrave.SEA[0], engrave.SEA[0] + .0003, y) * (1 - step(engrave.SEA[1] - .0003, engrave.SEA[1], y))
+    height[m] += np.maximum(h * .00036 - edge * .00012, grown)
+    bare = 1 - step(0, .0001, grown)
+    raised[m] = np.maximum(raised[m], np.maximum(step(.35, .85, h) * .62 * bare, rim * .55))
+    sunk[m] = np.maximum(sunk[m], np.maximum(np.maximum(within * (1 - step(.05, .4, h)) * .8, edge * .8) * bare, mouth))
 
-    for name in ('arm', 'crownarm'):
-        m = on(name)
-        h, cup = suckers(par[m], p.aux[m], par[m][:, 1].max())
-        height[m] += h
-        sunk[m] = np.maximum(sunk[m], cup * .7)
+    m = on('stay')  # the characters: dark, in brass that hands have worn smooth
+    stood = np.argmin(np.abs(np.angle(np.exp(1j * (np.arctan2(pos[m, 0], pos[m, 2])[:, None] - shapes.STAYS[None])))), 1)
+    says = engrave.characters(par[m, 0], par[m, 1], stood, p.aux[m].max())
+    height[m] -= says * .00012
+    sunk[m] = np.maximum(sunk[m], says)
+    polished = np.where(on('rivet'), .5, 0.)
+    polished[m] = .42 * (1 - says)
 
     m = on('wheel')
     h, line, notch = eye(par[m])
     height[m] += h
     sunk[m] = np.maximum(sunk[m], line)
-
-    m = on('bud')  # two slits, shut, that look the way he came
-    a, yy = par[m][:, 0], par[m][:, 1] - (.2066 + shapes.RAISE)
-    for s in (-1, 1):
-        d = np.stack([((np.mod(a, 2 * np.pi) - np.pi) - s * .52) * .0068, yy - .0071 - s * 0], 1)
-        slit = np.exp(-((d[:, 1] + 90 * d[:, 0] ** 2 - .0002) / .00022) ** 2) * (np.abs(d[:, 0]) < .0017)
-        lid = np.exp(-(d[:, 0] / .0018) ** 2 - (d[:, 1] / .0013) ** 2)
-        height[m] += lid * .00045 - slit * .0003
-        sunk[m] = np.maximum(sunk[m], slit)
-    height[m] += (noise(pos[m], .0016, 4, 2) - .5) * .00022
 
     m = on('shutter')
     hole, about = stars(par[m], shapes.SHUTTER['tall'])
@@ -368,9 +345,15 @@ def paint(p, pictures, light):
     height[m] += about * .00025 * (1 - hole)
     raised[m] = np.maximum(raised[m], about * .6)
 
-    m = on('cap')
+    # The sky: a plate let into the cap, blackened, its stars and their lines cut through that to the bright brass.
     r = np.hypot(pos[:, 0], pos[:, 2])
-    height -= np.where(m & (n[:, 1] > .5), (.5 + .5 * np.cos(r * 2 * np.pi / .0021)) * .00006, 0)
+    night, dim = np.zeros(len(pos)), np.zeros(len(pos))
+    m = on('cap') & (n[:, 1] > .5)
+    lights, lines, rings, mark = engrave.sky(pos[m][:, [0, 2]])
+    height[m] -= lights * .00012 + lines * .00006 + rings * .00006 + mark * .00006
+    bright[m] = np.maximum(lights, mark * .9)
+    dim[m] = np.maximum(lines * .62, rings * .50)
+    night[m] = 1 - step(.0192, .0197, r[m])
 
     n = p.leaned(n, height)
 
@@ -392,14 +375,14 @@ def paint(p, pictures, light):
     # (A wire or a rib stands out all along: hands have been on the whole of it, and it is worn by halves.)
     scratch = noise(pos * [1, 3.2, 1], .0016, 5, 2)
     edge = step(.075, .150, out + (patch - .5) * .030 + (scratch - .5) * .020)
-    slim = on('link', 'bail', 'ear', 'guards', 'lift', 'hooks', 'rod', 'arm', 'crownarm', 'bud')
+    slim = on('link', 'bail', 'ear', 'guards', 'lift', 'hooks', 'rod', 'knob')
     worn = np.where(slim, edge * np.clip(.18 + .9 * step(.35, .75, patch) + .5 * (scratch - .5), 0, 1) * .75, edge) * (1 - on('shutterin', 'floor') * 1.)
-    worn = np.clip(np.maximum(worn, raised * (.55 + .45 * fine)), 0, 1)
+    worn = np.clip(np.maximum.reduce([worn, raised * (.55 + .45 * fine), polished * (.55 + .9 * step(.25, .8, patch))]), 0, 1)
     low = np.clip(np.maximum(sunk, hollow * .8) * (.55 + .7 * grime), 0, 1) * (1 - worn * .8)
     c = c * (1 - .62 * low[:, None]) + DARK * .30 * low[:, None]
     rough = rough + .22 * low
     # Verdigris: in the hollows, where damp stands; more toward the foot, none where the flame dries it.
-    damp = np.clip(low * 1.25 - .15, 0, 1) * step(.46, .70, noise(pos, .0085, 7)) * (1 - .85 * step(.085, .135, pos[:, 1])) + .5 * sunk * on('foot', 'shoulder', 'arm') * step(.42, .7, grime)
+    damp = np.clip(low * 1.25 - .15, 0, 1) * step(.46, .70, noise(pos, .0085, 7)) * (1 - .85 * step(.085, .135, pos[:, 1])) + .5 * sunk * on('foot', 'shoulder') * step(.42, .7, grime)
     damp = np.clip(damp, 0, .62)[:, None]
     c = c * (1 - damp) + VERDIGRIS * (.62 + .5 * fine[:, None]) * damp
     metal = metal * (1 - .8 * damp[:, 0])
@@ -409,8 +392,11 @@ def paint(p, pictures, light):
     c = c * (1 - worn[:, None] * .82) + shine * worn[:, None] * .82
     rough = rough * (1 - worn * .45) + .24 * worn * .45
     metal = np.maximum(metal, worn)
-    c = c * (1 - bright[:, None] * .9) + GILT * 1.10 * bright[:, None] * .9  # the branch: bare metal
+    c = c * (1 - night[:, None] * .45)
+    c = c * (1 - dim[:, None]) + GILT * .90 * dim[:, None]
+    c = c * (1 - bright[:, None] * .9) + GILT * 1.10 * bright[:, None] * .9  # the branch, and the stars: bare metal
     rough = rough * (1 - bright * .5)
+    metal = np.maximum(metal, np.maximum(bright, dim))
 
     # Above the flame: straw, then a breath of purple and blue on the chimney's skirt; and soot, inside it all, on the cap's underside and licked up from the slots.
     yy = pos[:, 1]

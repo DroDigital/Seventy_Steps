@@ -10,6 +10,7 @@ import { buildLantern, wearLantern, type LanternBody } from '../src/render/lante
 import { LANTERN_PARTS, parseLantern, setLanternModel, type LanternModel } from '../src/render/lanternModel';
 import { CASTER } from '../src/render/moonShadow';
 import { castParts } from '../src/render/personCast';
+import { asks as counted, LEAST } from './shaderUniforms';
 
 const file = readFileSync('public/lantern/lantern.s7m');
 const bytes = (): ArrayBuffer => Uint8Array.from(file).buffer;
@@ -87,6 +88,12 @@ describe('the file', () => {
     expect(off / Math.ceil(uv.count / 7), 'the green of a point beside its texel\'s, on the whole').toBeLessThan(0.12);
   });
 
+  it('can be put back as it was with the octopus\'s arms: the copy that is kept is read as this one is', async () => {
+    const old = await parseLantern(Uint8Array.from(readFileSync('tools/lantern/kept/octopus/lantern.s7m')).buffer); // ("save a copy of the lamp so I can go back to it if I want")
+    expect(old.wick.y).toBe(model.wick.y);
+    expect(old.font).toEqual(model.font);
+  });
+
   it('is refused when it is not a lantern: another container, another model, a page cut short, a part missing', async () => {
     const spoilt = (change: (head: { id: string; parts: { name: string }[]; pages: { colour: { bytes: number } } }) => void): ArrayBuffer => {
       const length = new DataView(file.buffer, file.byteOffset).getUint32(8, true), head = JSON.parse(new TextDecoder().decode(file.subarray(12, 12 + length)));
@@ -113,6 +120,9 @@ describe('the file', () => {
 
 /** What a program's text says it is given, and is not given by Three.js itself. */
 const GIVEN = new Set(['modelMatrix', 'modelViewMatrix', 'projectionMatrix', 'viewMatrix', 'normalMatrix', 'cameraPosition', 'isOrthographic', 'instanceMatrix']);
+/** What a program says there is a function for (`float f(vec2 p);`) and does not hold: the shared pieces lean on each other so, and a program that leaves one out does not compile (2026-12-30: the lamps' light came to be sieved, and none of these had the sieve). */
+const promised = (text: string): string[] => [...text.matchAll(/^\s*(?:float|int|bool|vec[234]|mat[234])\s+(\w+)\s*\([^(){};]*\)\s*;/gm)].map((d) => d[1]!)
+  .filter((name) => !new RegExp(`\\b${name}\\s*\\([^(){};]*\\)\\s*\\{`).test(text));
 /** ...in the branches its defines leave it. */
 function asks(m: THREE.ShaderMaterial): string[] {
   const names: string[] = [], defined = m.defines ?? {};
@@ -144,6 +154,10 @@ describe('the body', () => {
         const m = mesh.material as THREE.ShaderMaterial;
         expect(asks(m).filter((n) => !(n in m.uniforms)), `${mesh.name}${shown ? ' on a page' : ''}`).toEqual([]);
         for (const name of asks(m)) expect(m.uniforms[name]!.value, `${mesh.name}: ${name}`).not.toBeUndefined();
+        const { vectors, samplers } = counted(m.fragmentShader, new Set(Object.keys(m.defines ?? {})));
+        expect(vectors, `${mesh.name}: no more numbers than every device gives a program`).toBeLessThanOrEqual(LEAST.fragmentVectors);
+        expect(samplers, `${mesh.name}: nor more pictures`).toBeLessThanOrEqual(LEAST.samplers);
+        for (const text of [m.vertexShader, m.fragmentShader]) expect(promised(text), `${mesh.name}: what it calls is there`).toEqual([]);
       }
       body.dispose();
     }

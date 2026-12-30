@@ -50,13 +50,18 @@ could be had was looked at; the others were toys, or of the wrong century, or be
 0.348 m under his belt's ring where the old one's was, so that the ground, the kneel and the roll still meet it as they did. `public/lantern/lantern.s7m` holds
 the metal, the chain, the shutter, the two glasses, and three pages: colours and roughness; the way each texel looks and how much of it is metal; the light it gets.
 
-- **A tank of glass.** The brass wall of the tank is a cradle: a bowl of glass in which the oil itself is seen, held by eight arms in pairs. The oil's
+- **A tank of glass.** The brass wall of the tank is a bowl of glass in which the oil itself is seen, held by four slim flat stays of brass, a rivet at each end (`shapes.py` `stay`). The oil's
   colour says at a glance, from behind and in the dark, what burns; its level says how much is left; it slops as he moves and hangs in the glass when he stops.
 - **A burner that works**: the neck, the flat wick in its tube, its charred edge, the little wheel at the side that turns it up.
 - **A shutter** in the chimney, a brass drum pierced with stars, that comes down over the flame when he hoods the lantern. A little light still finds the stars.
-- **The accents**, small enough to be found and not announced: the arms about the tank are an octopus's, suckers and all, and eight more are wrought on the
-  cap; the shoulder is scaled like a fish; barnacles sit on the foot; a frieze of arms, six and six, goes round the hood and parts at its back about a plate into
-  which someone has scratched the branch of the Elder Sign, as one scratches a thing to keep something off; and the wheel's face is a shut eye.
+- **The accents**, small enough to be found and not announced, are engraved, not stuck on (2026-12-30; `tools/lantern/engrave.py` draws them, `skin.py` cuts them into the brass):
+  - *the sky on the cap*, a blackened plate with the pole under its knob, the stars and the lines that join them cut through to the bright metal, a ring of degrees on the brim about it. It is the true northern sky. One star in it no engraver
+    put there: by Algol, right behind him, somebody has pricked in the new star of February 1901 ("Beyond the Wall of Sleep") and gone round it twice with a point;
+  - *the sea about the foot*, the running wave that borders have had since the Greeks, and a few barnacles by the stays' feet;
+  - *characters down the four stays*, seven to each, that nobody can read ("not the least notion of even their remotest linguistic kinship"): curls, horns, eyes and points, none of them like a letter or a rune somebody knows;
+  - the shoulder is scaled like a fish; a frieze of arms, six and six, goes round the hood and parts at its back about a plate into which someone has scratched the branch of the Elder Sign, as one scratches a thing to keep something off; and the wheel's face is a shut eye.
+- **Both glasses are blank** (the author, 2026-12-30: "the glass itself should stay clear", "leave it blank"): only the brass is engraved.
+- **No octopus** (the author, 2026-12-30). Until then eight arms with suckers held the tank and eight more lay on the cap. That lantern is kept whole in `tools/lantern/kept/octopus`, with the one command that puts it back.
 - **Its wear is worked over the source's own brass**, highlights left in: gilt on the edges a hand wears, verdigris in the hollows, soot over the flame, the blue of
   heat on the hood.
 - **Its programs are its own.** `shaders/lanternMetal.ts`: brass lit from within by its own flame, as each texel sees it past the rest of the lantern (rays, baked
@@ -221,12 +226,13 @@ Each oil has a vessel of its own, and he who has not burnt it yet knows it by th
 - **One sure flask of each**, where its tale leaves it: olibanum in the burned laboratory of the hub, petrol at the wrecked camp in the mountains, sanctuary in Starry Wisdom's chapel, the river's in the festival's crypt,
   Ibn Ghazi's on Whateley's old plot, Dothur's on the shore of Ib.
 
-On the HUD (`src/ui/lanternRow.ts`) a small glass font in brass stands under the flasks to be thrown while there is anything to say: the oil in its colour running down, its name as he knows it, and what would be poured next.
+Nothing of it stands on the HUD (the author, 2026-12-30: it "clutters the clean look"; docs/HUD.md). The oil is chosen with a word among the notices, its mark in the oil's colour, gone in two seconds: its name as he knows it and how many flasks there are, or, after the last of them, the hood, which the hand works then (`src/ui/lanternWords.ts`). When the last flask of an oil has been poured and the hand turns to another, that is said once too. All the rest is seen in the lantern: the flame's colour, the oil in its tank, its shutter, and in the last seconds how it gutters and its light closes in. While olibanum closes his wounds, rose-gold threads run in the glass of his blood.
+Where he leaves a place it goes with him (`tests/lanternAway.test.ts`): the pane of a gate cuts every part of it, glass and flame too, and it is seen beyond it and lights that land; in a fall into the sea its flame sinks with its light, and is out under the water.
 How it sounds: docs/SOUND.md, "The lantern and its oils".
 
 ## How it is checked
 
-- `tests/lanternOil.test.ts`, `lanternLight`, `lightShy`, `lanternFinds`, `tapHold`, `lanternRow`: each effect, the edges of the light, walls, a companion and allies, the light-shy at the edge, cornered, struck, as it gutters, and
+- `tests/lanternOil.test.ts`, `lanternLight`, `lightShy`, `lanternFinds`, `tapHold`, `lanternWords`: each effect, the edges of the light, walls, a companion and allies, the light-shy at the edge, cornered, struck, as it gutters, and
   after; the Haunter's law; saves old and new; new game plus; the four languages.
 - `tests/lanternFire.test.ts`: the fire at rest, hurried, blown on, starved, put out and lit again.
 - `tests/lanternBody.test.ts`, `lanternDrive`: the file whole; its programs given all they ask for; the driver from picture to picture; the shutter; the pour; what rises out of it.

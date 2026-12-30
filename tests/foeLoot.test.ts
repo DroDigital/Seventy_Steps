@@ -311,7 +311,7 @@ describe('on the ground', () => {
     for (const id of LOOT_IDS) take(g, id, id === 'rounds' ? 3 : 1, id === 'gold' || id === 'ruby' ? 120 : 0);
     expect([p.reagent, p.laudanum, p.oil, p.rounds, p.salts.copper, p.salts.verdigris, p.salts.potash]).toEqual([2, 1, 1, 3, 1, 1, 1]);
     expect([p.echoes, g.mind.insight - insight, p.stones, p.shards]).toEqual([240, LOOT.leaf, 1, 1]);
-    expect(notices.map((n) => n.text).filter((x) => /STAR-STONE|TRAPEZOHEDRON/.test(x))).toHaveLength(2); // the rare two say what they are for
+    expect(notices.map((n) => n.text).filter((x) => /star-stone|Trapezohedron/.test(x))).toHaveLength(2); // the rare two say what they are for
     expect(heldOf(g, 'rounds')).toEqual([3, roundsCarry(g)]);
     expect(heldOf(g, 'gold')).toBeNull();
   });

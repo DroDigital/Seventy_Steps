@@ -2,14 +2,16 @@
  * The menus' style sheet and their colours (2026-12-23, asked for: "make every menu look significantly better in every way"; before it
  * the sheet stood in menuParts.ts). One look for every page: its name large in the game's engraved capitals at the head of the panel, what is
  * carried at the right of it, the tabs under a hairline, a list at the left and the leaf at the right with the picture of the chosen thing and
- * what it does, and one light that glides from row to row. No box, no frame and no plaque (rounds 35 and 38): what parts things is space, a
+ * what it does, and one light that swims from choice to choice (ui/menuLight.ts, its look in ui/lightLook.ts). No box, no frame and no plaque
+ * (rounds 35 and 38), and since 2026-12-28 no mark beside a chosen line nor any shift of it: what parts things is space, a
  * hairline that fades and the dark under the words. Sizes are pixels of a window 720 tall (ui/uiScale.ts scales them); nothing read is set under 13.
  * A panel follows the room it is given, not the window's (`@container menu`), so a large UI scale lays it out as a small window does.
  */
 
 import { DISPLAY, PERIOD, SERIF, STRONG } from './hudKit';
+import { LIGHT, LIGHT_MOVES, LIGHT_STILL, LIT_WORDS, pool, stillThread, threadIn } from './lightLook';
 
-/** The menus' colours (round 38): ash for the print and the ground, and the haunt's eldritch purple for what is lit. */
+/** The menus' colours (round 38): ash for the print and the ground, and an eldritch purple for what is lit. */
 export const INK = '#d2ccc0';
 export const BRIGHT = '#f3eee2';
 export const DIM = '#a39c90';
@@ -74,28 +76,20 @@ const PURSE = `
 [data-menu] .purse.alone{justify-content:center;margin:-2px 0 14px}`;
 
 const ROWS = `
-[data-menu] button{position:relative;z-index:1;display:block;width:100%;margin:0;padding:9px 16px 9px 34px;text-align:left;font:400 17px/1.32 ${SERIF};letter-spacing:.2px;color:${INK};background:none;border:0;border-radius:0;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.8);transition:color .16s ease,transform .22s ${EASE},letter-spacing .22s ${EASE},text-shadow .2s ease,opacity .2s ease}
-[data-menu] button::before{content:'';position:absolute;left:13px;top:50%;width:6px;height:6px;margin-top:-4px;border:1px solid ${LILAC};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .16s ease,transform .24s ${EASE},background .18s ease,box-shadow .2s ease}
+[data-menu] button{position:relative;z-index:1;display:block;width:100%;margin:0;padding:9px 16px 9px 34px;text-align:left;font:400 17px/1.32 ${SERIF};letter-spacing:.2px;color:${INK};background:none;border:0;border-radius:0;cursor:pointer;text-shadow:0 0 18px transparent,0 1px 2px rgba(0,0,0,.8);transition:color .42s ease,text-shadow .5s ease,opacity .2s ease}
 [data-menu] button[hidden]{display:none}
 [data-menu] button:disabled{opacity:.45;cursor:default}
-[data-menu] button .sub{display:block;margin-top:2px;font-size:14px;line-height:1.42;letter-spacing:.1px;color:${DIM};transition:color .16s ease}
-[data-menu] button:focus .sub,[data-menu] button:hover:not(:disabled) .sub{color:${INK}}
-[data-menu] button:focus,[data-menu] button:hover:not(:disabled),[data-menu] label:focus-within,[data-menu] label:hover{outline:none;color:${BRIGHT};text-shadow:0 0 14px ${ACCENT}77,0 1px 2px #000}
-[data-menu] button:focus:not(.tab):not(.quiet):not(.tag):not(.card):not(.tile),[data-menu] button:hover:not(:disabled):not(.tab):not(.quiet):not(.tag):not(.card):not(.tile){transform:translateX(4px)}
-[data-menu] button:focus::before,[data-menu] button:hover:not(:disabled)::before{opacity:1;transform:rotate(45deg) scale(1);background:${LILAC};box-shadow:0 0 10px ${ACCENT},0 0 3px ${LILAC}}
-[data-menu] .glide{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;background:${hair(`${LILAC}73`, '9%', '46%')} 0 0/100% 1px no-repeat,${hair(`${LILAC}4a`, '9%', '46%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 62% 130% at 9% 50%,${ACCENT}3d,${ACCENT}18 56%,transparent 100%);transition:transform .24s ${EASE},width .24s ${EASE},height .24s ${EASE},opacity .18s ease}
-[data-menu] .glide.on{opacity:1}
-[data-menu] .glide.ash{background:${hair('#e0846f73', '9%', '46%')} 0 0/100% 1px no-repeat,${hair('#e0846f4a', '9%', '46%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 62% 130% at 9% 50%,#c0614f3a,#c0614f16 56%,transparent 100%)}
-[data-menu] .glide.mid{background:${hair(`${LILAC}73`, '26%', '74%')} 0 0/100% 1px no-repeat,${hair(`${LILAC}4a`, '26%', '74%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 50% 120% at 50% 50%,${ACCENT}38,${ACCENT}14 56%,transparent 100%)}
-[data-menu] .glide.mid.ash{background:${hair('#e0846f73', '26%', '74%')} 0 0/100% 1px no-repeat,${hair('#e0846f4a', '26%', '74%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 50% 120% at 50% 50%,#c0614f38,#c0614f14 56%,transparent 100%)}
+[data-menu] button .sub{display:block;margin-top:2px;font-size:14px;line-height:1.42;letter-spacing:.1px;color:${DIM};transition:color .42s ease}
+[data-menu] button:focus .sub,[data-menu] button:hover:not(:disabled) .sub{color:${INK};transition-duration:.14s}
+[data-menu] button:focus,[data-menu] button:hover:not(:disabled),[data-menu] label:focus-within,[data-menu] label:hover{outline:none;color:${BRIGHT};text-shadow:${LIT_WORDS};transition-duration:.14s,.26s,.2s}
 [data-menu] button .icon{display:flex;align-items:center;justify-content:center;flex:none;object-fit:contain;margin:-3px 0}
 [data-menu] button .icon.view{width:80px;height:45px;margin:0;background-size:cover;background-position:50% 45%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-composite:intersect}
 [data-menu] button.pictured{display:flex;align-items:center;gap:14px;min-height:44px;box-sizing:border-box;padding-top:7px;padding-bottom:7px}
 [data-menu] button .go{position:absolute;right:16px;top:50%;margin-top:-16px;font-size:24px;line-height:30px;color:${LILAC};opacity:.6;transition:opacity .18s,transform .22s ${EASE}}
 [data-menu] button:focus .go,[data-menu] button:hover:not(:disabled) .go{opacity:1;transform:translateX(3px)}
 [data-menu] button.pictured .words{flex:1;min-width:0}
-[data-menu] button .mark{flex:none;width:26px;text-align:center;font-size:20px;line-height:1;color:${DIM};transition:color .16s,text-shadow .2s}
-[data-menu] button:focus .mark,[data-menu] button:hover:not(:disabled) .mark{color:${LILAC};text-shadow:0 0 12px ${ACCENT}}
+[data-menu] button .mark{flex:none;width:26px;text-align:center;font-size:20px;line-height:1;color:${DIM};transition:color .42s ease,text-shadow .5s ease}
+[data-menu] button:focus .mark,[data-menu] button:hover:not(:disabled) .mark{color:${LILAC};text-shadow:0 0 16px ${ACCENT}a0;transition-duration:.14s,.26s}
 [data-menu] button .gap{word-spacing:5px}
 [data-menu] button .of{white-space:nowrap;font-size:14.5px;color:${DIM};font-variant-numeric:lining-nums tabular-nums}
 [data-menu] button .of b{${STRONG};font-size:17px;color:${BRIGHT}}
@@ -117,37 +111,24 @@ const ROWS = `
 [data-menu] button .cost.no{color:${BAD}}
 [data-menu] button .cost.max{color:${DIM};font-size:14px}
 [data-menu] button.quiet{display:inline-block;width:auto;padding:3px 0;color:${INK};text-shadow:0 0 6px #000,0 1px 2px #000}
-[data-menu] button.quiet::before{display:none}
-[data-menu] button.quiet:focus,[data-menu] button.quiet:hover:not(:disabled){color:${BRIGHT};transform:none}
-[data-menu] button.exit:focus,[data-menu] button.exit:hover:not(:disabled){color:#f4cbc1;text-shadow:0 0 14px #c0614fb0,0 1px 2px #000}
-[data-menu] button.exit::before,[data-menu] button.exit::after{border-color:#e0846f}
-[data-menu] button.exit:focus::before,[data-menu] button.exit:hover:not(:disabled)::before,[data-menu] button.exit:focus::after,[data-menu] button.exit:hover:not(:disabled)::after{background:#e0846f;box-shadow:0 0 10px #c0614f}
+[data-menu] button.quiet:focus,[data-menu] button.quiet:hover:not(:disabled){color:${BRIGHT}}
+[data-menu] button.exit:focus,[data-menu] button.exit:hover:not(:disabled){color:#f4cbc1;text-shadow:0 0 18px #c0614f90,0 1px 2px #000}
 [data-menu] button .held{margin-left:auto;font-size:15px;color:${BRASS}}
 [data-menu] button .new-dot{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;${STRONG};letter-spacing:1.2px;text-transform:uppercase;color:${LILAC}}
 [data-menu] button .new-dot::before{content:'';width:6px;height:6px;border-radius:50%;background:${LILAC};box-shadow:0 0 9px ${ACCENT};animation:menu-breathe 2.4s ease-in-out infinite}
 @keyframes menu-breathe{50%{opacity:.45;transform:scale(.8)}}`;
 
-/** Choices that stand on the middle of the page, one under another (the title's, a card's): a lozenge at each side of the one chosen. */
+/** Choices that stand on the middle of the page, one under another (the title's, a card's), and cards and tiles beside one another. */
 const MIDDLE = `
 [data-menu] .pause{position:relative;display:flex;flex-direction:column;align-items:center}
 [data-menu] .pause button{display:block;width:auto;min-width:330px;margin:0;padding:9px 56px;text-align:center;font-size:19px}
-[data-menu] .pause button::before{left:28px}
-[data-menu] .pause button::after{content:'';position:absolute;right:28px;top:50%;width:6px;height:6px;margin-top:-4px;border:1px solid ${LILAC};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .16s,transform .24s ${EASE},box-shadow .2s}
-[data-menu] .pause button:focus,[data-menu] .pause button:hover:not(:disabled){transform:none!important;letter-spacing:1px}
-[data-menu] .pause button:focus::after,[data-menu] .pause button:hover:not(:disabled)::after{opacity:1;transform:rotate(45deg) scale(1);background:${LILAC};box-shadow:0 0 10px ${ACCENT},0 0 3px ${LILAC}}
 [data-menu] .pause button.exit{font-size:16px;color:${DIM}}
 [data-menu] .cards{display:flex;justify-content:center;align-items:stretch;gap:14px;padding-bottom:10px}
 [data-menu] button.card{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:16px 18px 20px;text-align:center;text-wrap:balance;font-size:20px}
-[data-menu] button.card::before{left:50%;top:auto;bottom:4px;margin:0 0 0 -3px}
-[data-menu] button.card::after{content:'';position:absolute;z-index:-1;inset:-14px -10px -10px;opacity:0;background:radial-gradient(ellipse 50% 50% at 50% 46%,${ACCENT}40,${ACCENT}16 55%,transparent);transition:opacity .28s ease}
-[data-menu] button.card:focus::after,[data-menu] button.card:hover:not(:disabled)::after{opacity:1}
 [data-menu] button.card .mark{width:auto;font-size:52px;color:${DIM}}
 [data-menu] button.card .sub{margin-top:0;font-size:14.5px;line-height:1.5}
 [data-menu] .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 4px}
 [data-menu] button.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:126px;padding:7px 6px 8px;text-align:center;font-size:14px;line-height:1.24;text-wrap:balance;overflow-wrap:anywhere}
-[data-menu] button.tile::before{left:50%;top:auto;bottom:1px;margin:0 0 0 -3px;width:5px;height:5px}
-[data-menu] button.tile::after{content:'';position:absolute;z-index:-1;inset:0;opacity:0;background:${hair(`${LILAC}73`, '20%', '80%')} 0 0/100% 1px no-repeat,${hair(`${LILAC}4a`, '20%', '80%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 54% 58% at 50% 42%,${ACCENT}42,${ACCENT}16 58%,transparent);transition:opacity .2s ease}
-[data-menu] button.tile:focus::after,[data-menu] button.tile:hover:not(:disabled)::after{opacity:1}
 [data-menu] button.tile .icon{margin:0}
 [data-menu] button.tile.off{color:${DIM}}
 [data-menu] button.tile .worn{position:absolute;right:9px;top:9px;width:8px;height:8px;transform:rotate(45deg);background:${BRASS};box-shadow:0 0 9px ${BRASS}aa}
@@ -155,24 +136,25 @@ const MIDDLE = `
 
 const TABS = `
 [data-menu] .tabs{position:relative;display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 14px;padding:0}
-[data-menu] button.tab{display:inline-block;width:auto;flex:0 1 auto;white-space:nowrap;margin:0;padding:5px 14px 8px;font-size:15.5px;letter-spacing:.5px;color:${DIM};transition:color .18s ease,text-shadow .2s ease}
+[data-menu] button.tab{display:inline-block;width:auto;flex:0 1 auto;white-space:nowrap;margin:0;padding:5px 14px 8px;font-size:15.5px;letter-spacing:.5px;color:${DIM}}
 [data-menu] button.tab:first-child{margin-left:-10px}
-[data-menu] button.tab::before{display:none}
+[data-menu] button.tab::before{content:'';position:absolute;z-index:-1;inset:0;opacity:0;border-image:${pool('50% 62%')} 0 fill/0/8px 14px 9px;transition:opacity .3s ease}
+[data-menu] button.tab:focus::before{opacity:1}
 [data-menu] button.tab.on{color:${BRIGHT};${STRONG};text-shadow:0 0 16px ${ACCENT}aa,0 1px 2px #000}
-[data-menu] button.tab:focus,[data-menu] button.tab:hover:not(:disabled){color:${BRIGHT};transform:none}
-[data-menu] .tabs .under{position:absolute;left:0;bottom:0;height:2px;width:40px;pointer-events:none;background:linear-gradient(90deg,transparent,${LILAC} 22%,${LILAC} 78%,transparent);box-shadow:0 0 12px ${ACCENT};transform-origin:0 50%}
-[data-menu] .tabs.focus .under::after{content:'';position:absolute;left:50%;bottom:-3px;width:6px;height:6px;margin-left:-4px;transform:rotate(45deg);background:${LILAC};box-shadow:0 0 10px ${ACCENT}}`;
+[data-menu] button.tab:focus,[data-menu] button.tab:hover:not(:disabled){color:${BRIGHT}}
+[data-menu] .tabs .under{position:absolute;left:0;bottom:-4px;width:40px;opacity:.8;transition:opacity .3s ease}
+[data-menu] .tabs.focus .under{opacity:1}
+${threadIn('[data-menu] .tabs .under', 'transparent,#000 22%,#000 78%,transparent')}`;
 
 const CONTROLS = `
-[data-menu] button.tag{display:inline-block;width:auto;margin:1px 0;padding:5px 14px 6px;font-size:15px;text-align:center;color:${INK};background:${hair(`${ACCENT}88`, '10%', '90%')} 0 100%/100% 1px no-repeat;transition:color .18s,background .18s,text-shadow .18s}
-[data-menu] button.tag::before{display:none}
-[data-menu] button.tag:focus,[data-menu] button.tag:hover:not(:disabled){color:${BRIGHT};background:${hair(LILAC, '6%', '94%')} 0 100%/100% 1px no-repeat,radial-gradient(ellipse 60% 100% at 50% 100%,${ACCENT}44,transparent);text-shadow:0 0 12px ${ACCENT}aa}
+[data-menu] button.tag{display:inline-block;width:auto;margin:1px 0;padding:5px 14px 6px;font-size:15px;text-align:center;color:${INK};background:${hair(`${ACCENT}88`, '10%', '90%')} 0 100%/100% 1px no-repeat}
+[data-menu] button.tag:focus,[data-menu] button.tag:hover:not(:disabled){color:${BRIGHT};background-size:0 1px}
 [data-menu] button.action{display:flex;justify-content:space-between;align-items:center;gap:16px}
 [data-menu] button.action .act-right{display:flex;align-items:center;gap:10px;font-size:15.5px;color:${BRASS};white-space:nowrap}
 [data-menu] button.toggle{display:flex;justify-content:space-between;align-items:center;gap:16px}
 [data-menu] .seg{display:inline-flex;align-items:center;gap:16px;font-size:15.5px;white-space:nowrap}
 [data-menu] .seg i{position:relative;font-style:normal;padding:0 1px 2px;color:${DIM};opacity:.78;transition:color .18s,opacity .18s,text-shadow .18s}
-[data-menu] .seg i::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,${LILAC} 20%,${LILAC} 80%,transparent);transform:scaleX(0);transition:transform .22s ${EASE}}
+[data-menu] .seg i::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,${LILAC} 26%,${LILAC} 74%,transparent);transform:scaleX(0);transition:transform .22s ${EASE}}
 [data-menu] .seg i.on{color:${BRIGHT};opacity:1;text-shadow:0 0 12px ${ACCENT}aa}
 [data-menu] .seg i.on::after{transform:scaleX(1)}
 [data-menu] .reel{display:flex;align-items:flex-start;gap:10px;font-size:15.5px;white-space:nowrap}
@@ -182,11 +164,9 @@ const CONTROLS = `
 [data-menu] .reel .now{display:flex;flex-direction:column;align-items:center;min-width:132px;text-align:center}
 [data-menu] .reel .now b{${STRONG};color:${BRASS}}
 [data-menu] .reel .pips{display:flex;gap:6px;margin-top:3px;height:5px}
-[data-menu] .reel .pips i{width:4px;height:4px;transform:rotate(45deg);background:${INK}38}
+[data-menu] .reel .pips i{width:4px;height:4px;border-radius:50%;background:${INK}38}
 [data-menu] .reel .pips i.on{background:${LILAC};box-shadow:0 0 6px ${ACCENT}}
-[data-menu] label{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(116px,43%) 64px;gap:14px;align-items:center;margin:0;padding:9px 16px 9px 34px;font-size:17px;line-height:1.32;color:${INK};transition:color .16s}
-[data-menu] label::before{content:'';position:absolute;left:13px;top:50%;width:6px;height:6px;margin-top:-4px;border:1px solid ${LILAC};transform:rotate(45deg) scale(.3);opacity:0;transition:opacity .16s ease,transform .24s ${EASE},background .18s}
-[data-menu] label:focus-within::before,[data-menu] label:hover::before{opacity:1;transform:rotate(45deg) scale(1);background:${LILAC};box-shadow:0 0 10px ${ACCENT}}
+[data-menu] label{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(116px,43%) 64px;gap:14px;align-items:center;margin:0;padding:9px 16px 9px 34px;font-size:17px;line-height:1.32;color:${INK};transition:color .42s ease,text-shadow .5s ease}
 [data-menu] label>span:last-child{text-align:right;${STRONG};font-size:15.5px;color:${BRASS};white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 [data-menu] .track-wrap{position:relative;display:flex;align-items:center;min-width:0}
 [data-menu] .track-wrap .def-tick{position:absolute;top:50%;width:1px;height:12px;margin-top:-6px;background:${INK}88;pointer-events:none}
@@ -194,11 +174,11 @@ const CONTROLS = `
 [data-menu] input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,${ACCENT}88,${LILAC} var(--fill,50%),${INK}2e var(--fill,50%))}
 [data-menu] input[type=range]::-moz-range-track{height:3px;background:${INK}2e}
 [data-menu] input[type=range]::-moz-range-progress{height:3px;background:${LILAC}}
-[data-menu] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-5px;transform:rotate(45deg);background:#14111c;border:1.5px solid ${LILAC};box-shadow:0 0 0 2px #08070c;transition:background .18s,box-shadow .18s,transform .18s}
-[data-menu] input[type=range]::-moz-range-thumb{width:10px;height:10px;transform:rotate(45deg);border-radius:0;background:#14111c;border:1.5px solid ${LILAC}}
+[data-menu] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-4px;border-radius:50%;background:${LILAC};box-shadow:0 0 0 3px #0a0911;transition:background .3s ease,box-shadow .3s ease}
+[data-menu] input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:${LILAC};border:0}
 [data-menu] input[type=range]:focus{outline:none}
-[data-menu] input[type=range]:focus::-webkit-slider-thumb{background:${LILAC};box-shadow:0 0 14px ${ACCENT};transform:rotate(45deg) scale(1.12)}
-[data-menu] input[type=range]:focus::-moz-range-thumb{background:${LILAC};box-shadow:0 0 14px ${ACCENT}}
+[data-menu] input[type=range]:focus::-webkit-slider-thumb{background:${BRIGHT};box-shadow:0 0 0 3px #0a0911,0 0 16px 4px ${ACCENT}}
+[data-menu] input[type=range]:focus::-moz-range-thumb{background:${BRIGHT};box-shadow:0 0 16px 4px ${ACCENT}}
 [data-menu] kbd{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:28px;height:26px;padding:0 8px 1px;font:inherit;font-size:14px;line-height:1;${STRONG};color:${BRIGHT};background:linear-gradient(180deg,#2a2633,#1a1722);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff1f,0 2px 0 #0b0910,0 0 0 1px #00000066;text-shadow:none;white-space:nowrap}
 [data-menu] kbd.pad{border-radius:13px;background:linear-gradient(180deg,#24303a,#171f27);color:#dfe8ea}`;
 
@@ -416,7 +396,6 @@ const SETTINGS = `
 [data-menu] .bind-head{padding:0 6px 7px 30px;margin-bottom:4px;color:${LILAC};background:linear-gradient(90deg,transparent,${ACCENT}66 14%,transparent) 0 100%/100% 1px no-repeat}
 [data-menu] .bind{display:grid;grid-template-columns:minmax(0,1fr) minmax(66px,auto) 76px;align-items:center;gap:0 5px}
 [data-menu] button.bind,[data-menu] .bind.fixed{min-height:36px;box-sizing:border-box;padding:3px 6px 3px 30px;font-size:15.5px;line-height:1.18}
-[data-menu] button.bind::before{left:11px}
 [data-menu] .bind.fixed{color:${DIM}}
 [data-menu] .bind kbd{justify-self:center;font-size:13px;min-width:30px;height:25px}
 [data-menu] .bind kbd.pad:has(i){flex-direction:column;height:auto;padding:4px 9px 5px;line-height:1.1}
@@ -427,11 +406,10 @@ const SETTINGS = `
 [data-menu] .bind.waits kbd:not(.pad){color:#0b0a10;background:${LILAC};box-shadow:0 0 18px ${ACCENT};animation:menu-breathe 1.4s ease-in-out infinite}
 [data-menu] .bind-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;padding:10px 6px 0 30px;background:linear-gradient(90deg,transparent,${ACCENT}44 10%,transparent) 0 0/100% 1px no-repeat}
 [data-menu] .bind-tools button.toggle{width:auto;padding:5px 8px 5px 24px;font-size:15px}
-[data-menu] .bind-tools button.toggle::before{left:6px}
 [data-menu] .bind-tools .fine{flex:1 1 170px;text-align:right;line-height:1.3}`;
 
 /** Under reduced motion nothing turns or glides: the game's own switch (ui/menuFx.ts says it on the page), or the system's until that is read. */
-const QUIET = `.sanctuary-astrolabe .astro-spin,X .sanctuary-astrolabe .astro-spin-rev,X button .new-dot::before{animation:none}X button,X button::before,X .glide,X .seg i::after{transition:none}`;
+const QUIET = `.sanctuary-astrolabe .astro-spin,X .sanctuary-astrolabe .astro-spin-rev,X button .new-dot::before,X ${LIGHT_STILL.join(',X ')}{animation:none}X button,X button .sub,X button .mark,X label,X button::before,X .glide,X .seg i::after{transition:none}`;
 const STILL = [
   QUIET.replace(/X |^/g, '[data-motion=still] [data-menu] '),
   `@media (prefers-reduced-motion:reduce){${QUIET.replace(/X |^/g, 'html:not([data-motion=full]) [data-menu] ')}}`,
@@ -455,7 +433,7 @@ const CHART = `
 [data-menu] .realm{position:relative;padding:5px 13px 8px;font-size:15.5px;letter-spacing:.3px;color:${DIM};cursor:pointer;text-shadow:0 1px 3px #000;transition:color .15s}
 [data-menu] .realm:hover{color:${BRIGHT}}
 [data-menu] .realm.on{${STRONG};color:${BRIGHT};cursor:default}
-[data-menu] .realm.on::after{content:'';position:absolute;left:4px;right:4px;bottom:1px;height:2px;background:linear-gradient(90deg,transparent,${LILAC} 22%,${LILAC} 78%,transparent);box-shadow:0 0 12px ${ACCENT}}
+[data-menu] .realm.on::after{content:'';position:absolute;left:2px;right:2px;bottom:-3px;${stillThread()}}
 [data-menu] .chart-card{position:absolute;z-index:3;right:44px;top:132px;width:316px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .3s ${EASE}}
 [data-menu] .chart-card.on{opacity:1;transform:none}
 [data-menu] .chart-card.left{right:auto;left:40px;top:178px}
@@ -498,9 +476,6 @@ const PARTINGS = `
 [data-menu] .rises{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
 [data-menu] .rises+.fine{margin-top:6px}
 [data-menu] button.rise{display:flex;align-items:center;gap:14px;padding:7px 14px 7px 8px;font-size:17.5px;white-space:normal}
-[data-menu] button.rise::before{display:none}
-[data-menu] button.rise::after{content:'';position:absolute;z-index:-1;inset:-10px -18px;opacity:0;transition:opacity .2s ease;background:radial-gradient(closest-side,${ACCENT}3d,${ACCENT}1c 60%,transparent)}
-[data-menu] button.rise:focus-visible::after{opacity:1}
 [data-menu] button.rise:focus-visible,[data-menu] button.rise:hover{background:none;box-shadow:none}
 [data-menu] .rise .light{flex:none;width:98px;height:65px;display:flex;align-items:center;justify-content:center;font-size:44px;color:${ACCENT};background-size:cover;background-position:50% 45%;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);opacity:.72;transition:opacity .2s ease}
 [data-menu] .rise .light.flame{color:#f0b35c;text-shadow:0 0 22px #e88a2c}
@@ -564,4 +539,4 @@ const NARROW = `
 [data-menu] .emblem{font-size:44px}[data-menu] .closing{margin-top:8px;font-size:17px;line-height:1.6}[data-menu] .closing div{margin-bottom:8px}[data-menu] .go-on{margin-top:8px}[data-menu] .reckoning{margin-top:10px;gap:22px}[data-menu] .run .emblem{display:none}[data-menu] .run .facts{margin-top:0;gap:5px 18px;font-size:15px}[data-menu] .next .head{display:none}[data-menu] .next button{padding:2px 2px 3px 34px;font-size:16.5px}[data-menu] .next .sub{font-size:13.5px;line-height:1.3}[data-menu] .asked{margin:2px auto 5px;gap:4px}[data-menu] .asked .prose{font-size:14.5px;line-height:1.32}[data-menu] .asked+.pause{flex-direction:row;justify-content:center;gap:8px}[data-menu] .asked+.pause button{min-width:0;padding:6px 40px}[data-menu] .asked+.pause button::before{left:18px}[data-menu] .asked+.pause button::after{right:18px}[data-menu] .anew{padding:2px 4px}[data-menu] .anew .pause button{min-width:0;padding-left:44px;padding-right:44px}[data-menu] .anew .pause button::before{left:18px}[data-menu] .anew .pause button::after{right:18px}[data-menu] .anew .prose{padding-bottom:5px;line-height:1.38}[data-menu] .page-kind{display:none}[data-menu] .page-name{margin:0 0 6px;font-size:23px}[data-menu] .page-text{font-size:15.5px;line-height:1.42}[data-menu]>button.act{margin-top:8px}}
 ${STILL.join('\n')}`;
 
-export const CSS = [TYPE, PURSE, ROWS, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, CONSOLE, NARROW].join('');
+export const CSS = [TYPE, PURSE, ROWS, LIGHT_MOVES, LIGHT, MIDDLE, TABS, CONTROLS, BODY, LEAF, ASTROLABE, PAUSED, TITLED, COMPANION, SETTINGS, CHART, PARTINGS, TALK, CONSOLE, NARROW].join('');

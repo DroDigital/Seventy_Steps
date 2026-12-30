@@ -23,7 +23,7 @@ import { HUE_LIGHT, type FlameHue } from './flameRamp';
 import { movedPoint, type Move } from './motion';
 import { createFlames } from './flames';
 import { createHalos } from './halos';
-import { layFlashes } from './flashLights';
+import { KEY_LIGHT, layFlashes } from './flashLights';
 import { kindled } from './looseFires';
 import type { Collider } from '../world/colliders';
 import { createLightSight } from './lightSight';
@@ -166,7 +166,7 @@ function layKey(s: LightSpot, key: KeySpot, share: number, i: number, time: numb
   uLamps.value[i].set(s.x, s.y, s.z, share > 0 ? key.reach : 0);
   uLampPlane.value[i].set(0, key.spared, 0, 0);
   uLampColors.value[i].set(...key.colour).multiplyScalar(share * (key.waver > 0 ? waver(s, key.waver, time) : 1));
-  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `key ${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
+  if (share > 0) casters.push({ slot: i, x: s.x, y: s.y, z: s.z, key: `${KEY_LIGHT}${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)}`, far: key.reach, broad: LAMP_SHADOWS.broad.great, ...(key.edge > 0 && { aim: key.way, open: key.edge }) });
 }
 
 /** `world`: what stands between the eye and a light (none: every light shows); `keys`: the great lights of the place a boss is fought in, about a point (none: keyLights.ts). */
@@ -292,7 +292,7 @@ export function createWorldLights(world: () => CollisionWorld | null = () => nul
         const hot = k.flicker > 0 ? warmth(now) : STEADY;
         colors[i].set(tone[0] * hot[0], tone[1] * hot[1], tone[2] * hot[2]).multiplyScalar(k.strength * scale * scale * weight * n.v * now * paneGain * stairDim(n.s) * guttered(n.s, time) * (n.s.power ?? 1) * (n.s.gain ?? 1) * (casts ? lift : 1));
       }
-      const flashes = layFlashes(lamps, colors, casters, time, at); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
+      const flashes = layFlashes(lamps, colors, casters, time, at, worldUniforms.uLampSteps.value.fill(0)); // a shot, a blow, a bolt in flight take the farthest slots for their moment (round 83)
       for (let k = 0; k < flashes; k++) planes[LAMP_SLOTS - 1 - k].set(0, 0, 0, 0); // (all round: no window's glass to clip a flash against)
       // Include flashes (even when there are empty slots before them). Beyond this box
       // every lamp's diffuse and specular falloffs are zero. Sea glints and fog extend farther.

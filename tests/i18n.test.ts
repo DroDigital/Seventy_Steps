@@ -65,9 +65,9 @@ describe('the languages (round 46)', () => {
       setLocale(0);
       useDevice('keys');
       rebind(keyLayout, 'interact', 'KeyG');
-      expect(fill(t('sig.alertHelm'), true)).toContain('G TO TAKE THE HELM');
+      expect(fill(t('sig.alertHelm'), true)).toContain('G to take the helm');
       useDevice('pad');
-      expect(fill(t('sig.alertHelm'), true)).toContain('A TO TAKE THE HELM');
+      expect(fill(t('sig.alertHelm'), true)).toContain('A to take the helm');
       expect([padName('interact', 'xbox'), padName('interact', 'playstation'), padName('interact', 'nintendo')]).toEqual(['A', '✕', 'B']);
     } finally {
       Object.assign(keyLayout, was);
@@ -80,12 +80,12 @@ describe('the languages (round 46)', () => {
     setLocale(1);
     expect(localeId()).toBe('de');
     expect(t('pause.resume')).toBe('Weiter');
-    expect(t('n.noRounds')).toBe('KEINE PATRONEN');
-    expect(t('sig.rams')).toBe('DIE ALERT RAMMT ES');
+    expect(t('n.noRounds')).toBe('Keine Patronen');
+    expect(t('sig.rams')).toBe('Die Alert rammt es');
     setLocale(2);
-    expect(t('sig.rams')).toBe('L’ALERT L’ÉPERONNE');
+    expect(t('sig.rams')).toBe('L’Alert l’éperonne');
     setLocale(3);
-    expect(t('sig.rams')).toBe('EL ALERT LO EMBISTE');
+    expect(t('sig.rams')).toBe('El Alert lo embiste');
     setLocale(99);
     expect(localeId()).toBe('en');
     expect(t('nothing.here' as never)).toBe('nothing.here');

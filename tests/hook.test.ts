@@ -59,6 +59,6 @@ describe('a second journey (round 26)', () => {
     g.frame = 60 * 30;
     hookSystem(g);
     hookSystem(g);
-    expect(said.filter((t) => t.startsWith('JOURNEY 2')).length).toBe(1);
+    expect(said.filter((t) => t.startsWith('Journey 2')).length).toBe(1);
   });
 });

@@ -1,8 +1,7 @@
 /**
  * The files of the demo's build (docs/DEMO_BUILD.md): each one ships because the demo reaches it, and nothing else of public/ does.
  *   - the fonts the interface loads, with their licence texts (public/fonts), and the title's theme;
- *   - the wagon and its horse (public/mounts);
- *   - the investigator's lantern (public/lantern);
+ *   - the wagon and its horse (public/mounts), the investigator's lantern (public/lantern), and the four eyes of the dial of the mind (public/eye);
  *   - the menus' views (public/plates) of the Elder Signs the demo keeps, of every mount its page offers (the motor car's row among
  *     them, though the car itself is the full game's), and of what the settings change;
  *   - the realm and boss tracks the demo keeps, named as the game names them (KEEP.realmTracks, KEEP.bossTracks);
@@ -52,6 +51,9 @@ const MOUNTS = ['mounts/horse.s7m', 'mounts/wagon.s7m'];
 /** The lantern at the investigator's belt (src/render/lanternModel.ts). */
 const LANTERN = 'lantern/lantern.s7m';
 
+/** The eye in the dial of the mind, one for each of its four states (src/render/instrument/eyeModels.ts). */
+const EYES = ['lucid', 'uneasy', 'fractured', 'unmoored'].map((band) => `eye/${band}.s7m`);
+
 /** The menus' views of the game (src/ui/plates.ts, src/ui/settingViews.ts): the demo's own signs, the mounts offered (src/ui/mounts.ts shows a row of each), and the settings' (all taken on its road). */
 const plates = (pub: string): string[] => [...KEEP.signs.map((id) => `plates/${id}.webp`), ...OFFERED_MOUNT_IDS.map((id) => `plates/mount_${id}.webp`), ...listed(join(pub, 'plates'), /^set_\w+\.webp$/).map((f) => `plates/${f}`)];
 
@@ -100,6 +102,7 @@ export function demoShip(root: string, lines: ReadonlySet<string>): DemoShip {
     ...figureAssets(root, true).map(id => `people/${id}.s7m`),
     ...MOUNTS,
     LANTERN,
+    ...EYES,
     ...plates(pub),
     'RENDERER-LICENSES.txt',
     TITLE,

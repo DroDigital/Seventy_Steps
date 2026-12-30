@@ -22,11 +22,15 @@ export interface LanternShadow {
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, from: { x: number; y: number; z: number }): void;
 }
 
+/** What the lantern's map is drawn to. */
+export const lanternMap = (size: number, depthTexture = new THREE.DepthTexture(size, size)): THREE.WebGLRenderTarget =>
+  new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
+
 export function createLanternShadow(): LanternShadow {
   const { size, fov, near, reach, height, bias, offset } = LANTERN_SHADOW;
   const far = LANTERN.range + reach;
   const depthTexture = new THREE.DepthTexture(size, size);
-  const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture });
+  const target = lanternMap(size, depthTexture);
   const lens = new THREE.PerspectiveCamera(fov, 1, near, far);
   lens.layers.set(LANTERN_CASTER);
   const u = worldUniforms;

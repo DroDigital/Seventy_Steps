@@ -74,6 +74,7 @@ export const worldUniforms = {
   uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point (said in full: a Vector4's own w is 1, and a lamp of a scene that lays none was a window that lit nothing) light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
+  uGone: { value: new THREE.Vector4(0, 0, 0, 1) }, // 2026-12-29: nothing past this plane is drawn (which way that lies, and how far off): whoever walks into a gate is in the land beyond it from its pane on (stepThrough.ts, which gives their own materials one of their own); here: there is none
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
   uReflectOn: { value: 0 },
   uReflectLevel: { value: WORLD.seaLevel }, // 2026-12-23: the height of the water it is mirrored in: the sea's, or an inland water's (reflection.ts)
@@ -89,6 +90,7 @@ export const worldUniforms = {
   uLSInfo: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
   uLSBias: { value: new THREE.Vector4() },
   uLampColors: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) },
+  uLampSteps: { value: Array.from({ length: Math.ceil(LAMP_SLOTS / 4) * 4 }, () => 0) }, // (a number to a lamp in one row, which the shader reads four to a vector) in how many dithered steps a lamp's light falls off on the ground (0: smoothly; shaders/common.ts steppedLamp)
   uLampPlane: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // windows shine out from their glass (x, z, w); zero leaves other lights omnidirectional; y: the share of the falloff a stage's great light is spared (keyLights.ts)
   uCharacterLight: { value: LIGHT.character },
   uLanternSelf: { value: LANTERN.self },
@@ -227,14 +229,25 @@ export function grimeOf(o: WorldMaterialOptions): readonly [number, number] {
 }
 
 const textures = new Map<string, THREE.DataTexture>();
+const painted = new Map<string, Uint8Array>(); // off the page's thread, and not yet worn
+
+/** A surface's picture painted elsewhere (render/madeAhead.ts), its height in it: kept unless it was wanted before it came. */
+export function keepTexture(kind: TextureKind, seed: number, pixels: Uint8Array): void {
+  const key = `${kind}:${seed}`;
+  if (!textures.has(key)) painted.set(key, pixels);
+}
 
 /** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away. */
 export function createTexture(kind: TextureKind, seed: number, detail = true): THREE.DataTexture {
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
   if (cached) return cached;
-  const pixels = generateTexture(kind, seed, detail);
-  packHeight(pixels, kind, seed);
+  let pixels = painted.get(key);
+  painted.delete(key);
+  if (!pixels) {
+    pixels = generateTexture(kind, seed, detail);
+    packHeight(pixels, kind, seed);
+  }
   const size = texelsOf(kind);
   const tex = new THREE.DataTexture(pixels, size, size);
   tex.name = key; // the glitch hunts name what they find by it

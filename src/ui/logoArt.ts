@@ -4,6 +4,7 @@
  * cut like stone: a lit lip along their top and left, a dark one along the bottom and right, grain,
  * pits and chipped edges, a shadow thrown down and to the right, a purple halo about each. A small Elder
  * Sign crowns the words (round 38: the flight of treads under them is gone). Each frame is written straight into the pixels.
+ * 2026-12-28: it says where in each letter the lights that bring its fire are to go (render/deep/seventy.ts).
  */
 
 import { fbm } from '../core/noise';
@@ -136,7 +137,22 @@ function sigil(): { core: number[]; halo: Halo[] } {
   return { core: [...core], halo };
 }
 
+/** `n` places in a letter, each as far as can be from those before it: the lights spread over the whole of it, whatever its shape. */
+function spread(pixels: readonly Px[], n: number): (readonly [number, number])[] {
+  const at = pixels.map(({ i }) => [i % W, Math.floor(i / W)] as const);
+  const out = [at[Math.floor(at.length / 2)]];
+  const near = at.map(([x, y]) => (x - out[0][0]) ** 2 + (y - out[0][1]) ** 2);
+  while (out.length < n) {
+    const next = at[near.indexOf(Math.max(...near))];
+    out.push(next);
+    at.forEach(([x, y], i) => (near[i] = Math.min(near[i], (x - next[0]) ** 2 + (y - next[1]) ** 2)));
+  }
+  return out;
+}
+
 export interface LogoArt {
+  /** `n` places spread over letter `k` of word `w`, in the picture's pixels. */
+  spots(w: 0 | 1, k: number, n: number): (readonly [number, number])[];
   /** Writes the frame at `t` seconds into RGBA pixels (W × H). */
   paint(data: Uint8ClampedArray, t: number): void;
 }
@@ -159,15 +175,17 @@ export function buildLogoArt(): LogoArt {
   }
 
   return {
+    spots: (w, k, n) => spread(words[w][k].pixels, n),
     paint(data, t) {
       acc.fill(0);
-      const lit = Math.min(1, letterLight(0, 0, t) + letterLight(1, 0, t)); // the glow behind the words rises with the first letters
-      for (const a of ambient) add(a.i, GLOW, a.a * 0.16 * lit);
+      const lights = words.map((word, w) => word.map((_, k) => letterLight(w as 0 | 1, k, t)));
+      const caught = lights.flat().reduce((sum, L) => sum + Math.min(1, L), 0) / lights.flat().length; // the glow behind the words rises as the letters catch, one by one
+      for (const a of ambient) add(a.i, GLOW, a.a * 0.16 * caught);
       const shudder = glitchAt(t);
       const stir = Math.ceil(2.4 * shudder); // pixels the colours part by
       words.forEach((word, w) =>
         word.forEach((cut, k) => {
-          const L = letterLight(w as 0 | 1, k, t);
+          const L = lights[w][k];
           if (L <= 0) return;
           for (const h of cut.halo) add(h.i, GLOW, h.a * 0.55 * Math.min(1, L));
           for (const s of cut.shadow) dim(s, 1 - 0.7 * Math.min(1, L));

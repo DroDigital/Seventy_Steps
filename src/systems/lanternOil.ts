@@ -120,7 +120,7 @@ export function workHood(g: Game): void {
 export function learnLanternOil(g: Game, id: LanternOilId): void {
   if (!g.overworld || knowsLanternOil(g, id)) return;
   g.overworld.told.add(LANTERN_OIL_KNOWN + id);
-  g.events.emit('Notice', { text: t(`lantern.${id}.found`) });
+  g.events.emit('Notice', { text: t(`lantern.${id}.found`), mark: 'lantern' });
 }
 
 /** The lantern as a save holds it. */

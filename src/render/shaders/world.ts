@@ -546,6 +546,7 @@ float footRings(vec2 p) {
 }
 
 uniform float uClipY;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 uniform vec2 uWindDir; // round 125: where the wind blows to (render/windField.ts)
 uniform vec3 uNearFade; // within .y metres of the eye a freestanding prop dithers away, gone within .x; nothing facing up more than .z (2026-11-03)
 uniform float uNearOn;
@@ -590,7 +591,7 @@ void lit() {
 #else
 void main() {
 #endif
-${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35)
+${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35); or gone through a gate
 #ifndef NEAR_SHADE
   if (uNearOn > 0.5 && vNormal.y < uNearFade.z) { // a prop right before the lens: an ordered dither, thinner the nearer (NEAR_FADE)
     float keep = (distance(cameraPosition, vWorld) - uNearFade.x) / (uNearFade.y - uNearFade.x);

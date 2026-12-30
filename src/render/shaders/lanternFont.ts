@@ -6,6 +6,7 @@
  */
 import { LANTERN_FONT as F, LANTERN_GLASS as G } from '../../data/lanternLook';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL } from './common';
+import { BAYER_GLSL } from './displace';
 import { LANTERN_ABOUT_GLSL, LANTERN_ABOUT_HEAD, LANTERN_HEAD } from './lanternMetal';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { TONE_GLSL } from './tone';
@@ -16,6 +17,7 @@ export const LANTERN_FONT_FRAG = /* glsl */ `
 ${LANTERN_HEAD}
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
+${BAYER_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${TONE_GLSL}
 ${LIGHT_KEEP_GLSL}
@@ -29,6 +31,7 @@ uniform vec2 uSlop; // the way the oil's face leans: how much it rises toward th
 uniform vec4 uOil; // its colour as light goes through it, and how much it shines of itself
 uniform vec2 uMurk; // the powder that glints in it, and how thick it is: a clear spirit shows what is behind it, a thick oil its own light
 uniform float uClipY;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 varying vec3 vAt;
 varying vec3 vWorld;
 varying vec3 vOwn;
@@ -69,7 +72,7 @@ vec3 wickIn(vec3 ray, float way, out float at, out float bright) {
 }
 
 void main() {
-  if (vWorld.y < uClipY) discard;
+  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) discard;
   vec3 ray = normalize(vAt - vEye);
   vec3 n = normalize(vOwn);
   float facing = max(-dot(n, ray), 0.0), aslant = 1.0 - facing;

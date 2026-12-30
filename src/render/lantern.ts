@@ -2,8 +2,8 @@
 
 import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
-import { LANTERN, LIGHT, LIGHTING } from '../data/tuning';
-import type { Game } from '../systems/components';
+import { LANTERN, LIGHT, LIGHTING, WATER } from '../data/tuning';
+import type { Game, WaterFall } from '../systems/components';
 import { castLantern, castNothing } from './lanternCast';
 import { lanternGain } from './lanternLife';
 import { PLAIN_POOL, POOL, type PoolLight } from './lanternPool';
@@ -47,14 +47,24 @@ export function haloOf(lamp: LanternState): { color: Rgb; gain: number } {
   return { color: [r / most, g / most, b / most], gain: lamp.fire.light * (1 - lamp.hood) };
 }
 
-/** Where there is no lantern to throw it (its model was not read, or no figure is drawn): a light at the player's left hip, at this frame's interpolated pose. */
+/** The share of its light that the sea leaves the lantern of a body that falls into it, the flame `y` metres up: it dims as it comes down to the face of it, and by the metre under that (systems/waterFall.ts). */
+export function drownedGain(water: WaterFall | null | undefined, y: number): number {
+  if (!water) return 1;
+  const over = y - water.surface;
+  const [from, to] = WATER.lamp;
+  const k = Math.min(1, Math.max(0, (over - from) / (to - from)));
+  return (1 - (1 - WATER.soaked) * k * k * (3 - 2 * k)) * Math.exp(0.5 * Math.min(0, over));
+}
+
+/** Where there is no lantern to throw it (no figure is drawn): a light at the player's left hip, at this frame's interpolated pose. */
 export function placeLantern(g: Game, alpha: number): void {
   const tr = g.ecs.c.transform.get(g.player.id);
   if (!tr) return;
   const t = g.frame / 60 + alpha / 60; // the flame breathes: three slow waves of its own
   const breath = LIGHTING.flicker.speed;
   const f = LIGHTING.flicker.lantern * (0.5 * Math.sin(t * breath) + 0.3 * Math.sin(t * breath * 2.37 + 1.7) + 0.2 * Math.sin(t * breath * 0.43));
-  worldUniforms.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity * (1 + f) * lanternGain(g, alpha)); // (it gutters out when the mind comes Unmoored: lanternLife.ts)
+  const drowned = drownedGain(g.player.falling?.water, tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + LANTERN.height);
+  worldUniforms.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity * (1 + f) * drowned * lanternGain(g, alpha)); // (it gutters out when the mind comes Unmoored: lanternLife.ts)
   layPool(PLAIN_POOL);
   castNothing();
   const yaw = tr.prevYaw + wrapAngle(tr.yaw - tr.prevYaw) * alpha;

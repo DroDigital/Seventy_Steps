@@ -1,278 +1,138 @@
 /**
- * Stylized 1928 Lovecraftian occult vitals reliquary (Obsidian Veil):
- * a cast-brass Elder Eye medallion forged directly onto three beveled smoked-glass vials
- * (Health, Stamina, Sanity) with procedurally baked fluid caustics & decay textures,
- * progressive organic degradation (arterial pulse & corrosion, smoky exhaustion, 3-stage
- * curved-glass Sanity fractures, living slit pupil & rotating astrolabe ring), and an aligned
- * consumables shelf (faceted Reagent crystals & machined brass Revolver chambers).
+ * The vitals, top left (docs/HUD.md; 2026-12-29): one instrument (ui/instrument.ts), with the eye of the mind in its dial (ui/mindHud.ts) and the body's two vessels let into its case (ui/bodyVessels.ts), and
+ * under it the belt of what is carried (ui/belt.ts), for the investigator. It was three bars alike under a small eye and five rows of words; the author's corner is kept (round 52).
+ *
+ * What cannot be done is answered here (2026-12-23): a press for breath there is not starts the breath's vessel, one for a dose, a draught, a flask or a shot that is not there starts the thing itself,
+ * which says so. In the quiet walk (ui/calm.ts) the vessels slide back into the case, and what is carried goes, but for what wants looking after.
  */
 
-import { el, flinch, GOLD } from './hudKit';
-import { pipRow, type Pips } from './gauges';
-import { createLanternRow, type LanternRow } from './lanternRow';
-import { claspSvg, hpDecaySvg, sanityCracksSvg } from './vitalsArt';
-import { buildVitalsCss } from './vitalsCss';
+import { t } from '../core/i18n';
+import { LINES } from '../data/hudTuning';
+import { GUN, LAUDANUM, REAGENT, SIM, STAMINA } from '../data/tuning';
+import { HEART } from '../render/feel';
+import type { Game } from '../systems/components';
+import type { GameEvents } from '../systems/gameEvents';
+import { laudanumMax } from '../systems/levels';
+import { saltColour, saltName } from '../systems/salts';
+import { burning } from '../systems/lanternLight';
+import { bleeding } from '../systems/sanity';
+import { createBelt, type Belt } from './belt';
+import { createBodyVessels } from './bodyVessels';
+import { callsForReagent, callsForReload } from './hudCalls';
+import { el } from './hudKit';
+import { createInstrument } from './instrument';
+import { callsForLaudanum, createMindHud } from './mindHud';
+import type { Say } from './notices';
+import { layerSize } from './onPicture';
+import { shadeGround } from './softShade';
 
-export const HP_CALM = 'linear-gradient(180deg,#d25c4c 0%,#9a2c27 52%,#541412 100%)';
-export const HP_HOT = 'linear-gradient(180deg,#ec7d64 0%,#be3a2f 52%,#6e1915 100%)';
-const ST_FILL = 'linear-gradient(180deg,#b5c87f 0%,#7d924e 54%,#455228 100%)';
-const SAN_DEFAULT = 'linear-gradient(180deg,#7eb3d5 0%,#4e80a4 54%,#2a4a64 100%)';
+const ASKED_MS = 1700; // a can of oil that is not there, asked for, is seen this long
+const HOLDS = { reagent: '#9fe6b0', laudanum: '#f0b47e' }; // the line that runs out under a thing with what it did
 
-type Band = 'lucid' | 'uneasy' | 'fractured' | 'unmoored';
-
-interface IrisPalette {
-  hi: string;
-  mid: string;
-  lo: string;
-  ring: string;
-  crack: string;
-  shadow: string;
-}
-
-const IRIS: Record<'calm' | 'wounded' | 'fractured' | 'crit' | 'eldritch', IrisPalette> = {
-  calm: {
-    hi: '#f4e3b8',
-    mid: GOLD,
-    lo: '#4e3e1f',
-    ring: GOLD,
-    crack: 'rgba(232,174,218,.78)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 3px 6px rgba(0,0,0,.84))',
-  },
-  wounded: {
-    hi: '#f4c89a',
-    mid: '#c87e4d',
-    lo: '#5b2e18',
-    ring: '#c88352',
-    crack: 'rgba(224,148,118,.76)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 2px 6px rgba(130,52,32,.46))',
-  },
-  fractured: {
-    hi: '#e4c4ff',
-    mid: '#ae76de',
-    lo: '#4b256e',
-    ring: '#b47ce4',
-    crack: 'rgba(218,176,250,.82)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 0 7px rgba(164,106,214,.52))',
-  },
-  crit: {
-    hi: '#ffbaa6',
-    mid: '#e05342',
-    lo: '#631812',
-    ring: '#e65f4c',
-    crack: 'rgba(244,142,124,.84)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 0 8px rgba(226,82,64,.66))',
-  },
-  eldritch: {
-    hi: '#ffc2e4',
-    mid: '#da589e',
-    lo: '#601b42',
-    ring: '#e268aa',
-    crack: 'rgba(248,162,216,.92)',
-    shadow: 'drop-shadow(0 1px 1px #000e) drop-shadow(0 0 8px rgba(214,84,154,.68))',
-  },
-};
-
-let cssInstalled = false;
-function installCss(): void {
-  if (cssInstalled || typeof document === 'undefined') return;
-  cssInstalled = true;
-  const s = document.createElement('style');
-  s.id = 'vitals-css';
-  s.textContent = buildVitalsCss();
-  document.head.append(s);
-}
-
-export interface VitalsCluster {
+export interface Vitals {
   readonly root: HTMLElement;
-  readonly barsHost: HTMLElement;
-  readonly hp: HTMLDivElement;
-  readonly hpFrame: HTMLDivElement;
-  readonly hpChip: HTMLDivElement;
-  readonly stamina: HTMLDivElement;
-  readonly staminaFrame: HTMLDivElement;
-  readonly sanity: HTMLDivElement;
-  readonly sanityFrame: HTMLDivElement;
-  readonly sanityChip: HTMLDivElement;
-  readonly sanityCracks: SVGElement | null;
-  readonly mindLine: HTMLDivElement;
-  readonly reagent: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
-  readonly gun: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
-  /** Flasks of lamp oil: hidden until one is carried. */
-  readonly oil: Pips & { label: HTMLDivElement; after: HTMLSpanElement };
-  /** What burns in the lantern, and what would be poured into it next: hidden while there is nothing to say (lanternRow.ts). */
-  readonly lantern: LanternRow;
-  /** `mending`: the mind gathers itself in a lamp's light; `healing`: wounds close in the lantern's. */
-  setStates(hpRatio: number, staminaRatio: number, band: Band, bleed: boolean, mending?: boolean, healing?: boolean): void;
-  /** Brightens the Health fill with the heartbeat's swell (0..1). */
-  setHeart(swell: number): void;
-  /** Brief tactile meniscus flash on health impact. */
-  pulseHit(): void;
-  /** A move was asked for and there is no breath for it: the stamina vial starts, washed red. */
-  refuseBreath(): void;
+  readonly belt: Belt;
+  /** `calm`: how far the quiet walk has set in; `at`: what holds the eye's look. */
+  update(now: number, calm: number, at: { x: number; y: number } | null): void;
+  /** What was asked for in vain, or with nothing to show for it. */
+  refuse(want: GameEvents['Refused']['want'] | 'shot'): void;
 }
 
-/** Builds the stylized occult vitals reliquary inside `parent`. */
-export function createVitalsCluster(parent: HTMLElement, reagentLabel: string, revolverLabel: string, oilLabel: string): VitalsCluster {
-  installCss();
+export function createVitals(g: Game, parent: HTMLElement, say: Say): Vitals {
+  const me = g.player.id;
   const root = el('', '', parent);
-  root.className = 'v-cluster';
-  const top = el('', '', root);
-  top.className = 'v-wrap';
+  root.className = 'vitals';
+  const shade = el(`background:${shadeGround(0.5)}`, '', root);
+  shade.className = 'shade';
+  const instrument = createInstrument(root, true);
+  const body = createBodyVessels();
+  const mind = createMindHud(g, root, say);
+  const belt = createBelt(root);
+  let oilAsked = -Infinity;
+  const wants = (): void => void (oilAsked = performance.now());
 
-  const clasp = el('', '', top);
-  clasp.className = 'v-clasp';
-  clasp.innerHTML = claspSvg().html;
-  const irisHi = clasp.querySelector<SVGStopElement>('.v-iris-hi');
-  const irisMid = clasp.querySelector<SVGStopElement>('.v-iris-mid');
-  const irisLo = clasp.querySelector<SVGStopElement>('.v-iris-lo');
-  const pupil = clasp.querySelector<SVGEllipseElement>('.v-pupil');
-  const lid = clasp.querySelector<SVGPathElement>('.v-lid');
-  const lidCrease = clasp.querySelector<SVGPathElement>('.v-lid-crease');
-  const ringCircles = clasp.querySelectorAll<SVGCircleElement>('.v-eye-ring circle');
-  const crackLit = clasp.querySelector<SVGPathElement>('.v-clasp-crack-lit');
-
-  const barsHost = el('', '', top);
-  barsHost.className = 'v-bars';
-
-  const makeVial = (
-    kind: 'hp' | 'st' | 'san',
-    fillBg: string,
-    chipBg: string,
-    decayClass: 'v-trough-corr' | 'v-trough-frost',
-    ticks = false,
-  ) => {
-    const bezel = el('', '', barsHost);
-    bezel.className = `v-bezel v-bezel-${kind}`;
-    const frame = el('', '', bezel);
-    frame.className = 'v-vial';
-    const decay = el('', '', frame);
-    decay.className = `v-trough-decay ${decayClass}`;
-    const chip = el(`background:${chipBg}`, '', frame);
-    chip.className = 'v-chip';
-    const fill = el(`background:${fillBg}`, '', frame);
-    fill.className = 'v-fill';
-    if (ticks) {
-      el('', '', frame).className = 'v-ticks';
-      el('', '', frame).className = 'v-ticks-minor';
-    }
-    el('', '', frame).className = 'v-glass';
-    return { bezel, frame, fill, chip };
+  /** Where a thing stands from where the investigator looks: right and left, and before (up) and behind (down). */
+  const side = (x: number, z: number): { x: number; y: number } => {
+    const at = g.ecs.c.transform.get(me)!.pos;
+    const [dx, dz, yaw] = [x - at.x, z - at.z, g.camera.yaw];
+    const far = Math.hypot(dx, dz) || 1;
+    return { x: (-dx * Math.cos(yaw) + dz * Math.sin(yaw)) / far, y: -(dx * Math.sin(yaw) + dz * Math.cos(yaw)) / far };
   };
+  g.events.on('Hit', (e) => { // a blow, each one; never a bleed's or a pool's tick
+    if (e.target !== me || e.damage <= 0 || e.lingering) return;
+    const from = g.ecs.c.transform.get(e.attacker)?.pos;
+    const way = from && e.attacker !== me ? side(from.x, from.z) : { x: 0, y: -1 };
+    const now = performance.now();
+    body.struck(-way.x, (e.damage / (g.ecs.c.health.get(me)?.max || 1)) * 3, now); // (a third of what one can bear throws it as far as it goes)
+    instrument.knocked(-way.x, -way.y);
+    mind.glance(way.x * 0.9, way.y * 0.7, now);
+  });
+  g.events.on('SaltChosen', wants); // (a salt chosen with no flask to put it in is still seen)
 
-  const hpV = makeVial('hp', HP_CALM, 'linear-gradient(180deg,rgba(238,200,168,.56),rgba(190,136,104,.44))', 'v-trough-corr', true);
-  hpV.frame.insertAdjacentHTML('beforeend', hpDecaySvg());
-
-  const stV = makeVial('st', ST_FILL, 'transparent', 'v-trough-frost');
-  stV.chip.style.display = 'none';
-  const wash = el('', '', stV.bezel); // (its glow would be cut off with the vial's corner: the red is laid over the glass)
-  wash.className = 'v-wash';
-
-  const sanV = makeVial('san', SAN_DEFAULT, 'linear-gradient(180deg,rgba(218,112,172,.58),rgba(154,58,112,.48))', 'v-trough-corr');
-  sanV.frame.insertAdjacentHTML('beforeend', sanityCracksSvg());
-  const sanityCracks = sanV.frame.querySelector<SVGElement>('.v-cracks');
-
-  const mindLine = el('', '', barsHost);
-  mindLine.className = 'v-mindline';
-
-  const ruleWrap = el('', '', root);
-  ruleWrap.className = 'v-rule-wrap';
-  el('', '', ruleWrap).className = 'v-rule-gem';
-  el('', '', ruleWrap).className = 'v-rule-line';
-
-  const pipsBox = el('', '', root);
-  pipsBox.className = 'v-pips';
-  const reagent = pipRow(pipsBox, reagentLabel, 'diamond', '#cbb06e');
-  const gun = pipRow(pipsBox, revolverLabel, 'round', '#c4b89e');
-  const oil = pipRow(pipsBox, oilLabel, 'drop', '#d59a4a'); // a row of its own (2026-12-23: its words followed the Reagent's doses, and wrapped over the lines about them once there were ten)
-  const lantern = createLanternRow(pipsBox);
-
-  let lastKey = '';
-  let lastPulse = '';
-  let hitTimer: ReturnType<typeof setTimeout> | null = null;
+  const quiet = (on: boolean): void => {
+    if ((root.dataset.quiet === '1') !== on) root.dataset.quiet = on ? '1' : '0';
+  };
 
   return {
     root,
-    barsHost,
-    hp: hpV.fill,
-    hpFrame: hpV.bezel,
-    hpChip: hpV.chip,
-    stamina: stV.fill,
-    staminaFrame: stV.bezel,
-    sanity: sanV.fill,
-    sanityFrame: sanV.bezel,
-    sanityChip: sanV.chip,
-    sanityCracks,
-    mindLine,
-    reagent,
-    gun,
-    oil,
-    lantern,
-    setStates(hpRatio, stRatio, band, bleed, mending = false, healing = false) {
-      const hpState = hpRatio < 0.32 ? 'critical' : hpRatio < 0.65 ? 'wounded' : 'calm';
-      const stState = stRatio < 0.16 ? 'spent' : stRatio < 0.45 ? 'winded' : 'calm';
-      const key = `${hpState}|${stState}|${band}|${bleed ? 1 : 0}|${mending ? 1 : 0}|${healing ? 1 : 0}`;
-      if (key === lastKey) return;
-      lastKey = key;
-
-      hpV.bezel.dataset.hp = hpState;
-      hpV.bezel.dataset.bleed = bleed ? '1' : '0';
-      hpV.bezel.dataset.healing = healing ? '1' : '0';
-      stV.bezel.dataset.st = stState;
-      sanV.bezel.dataset.mind = band;
-      sanV.bezel.dataset.mending = mending ? '1' : '0';
-
-      const stress =
-        hpState === 'critical'
-          ? 'crit'
-          : band === 'unmoored' || bleed
-            ? 'eldritch'
-            : band === 'fractured'
-              ? 'fractured'
-              : hpState === 'wounded'
-                ? 'wounded'
-                : 'calm';
-      clasp.dataset.stress = stress;
-
-      const pal = IRIS[stress];
-      irisHi?.setAttribute('stop-color', pal.hi);
-      irisMid?.setAttribute('stop-color', pal.mid);
-      irisLo?.setAttribute('stop-color', pal.lo);
-      ringCircles.forEach((c) => c.setAttribute('stroke', pal.ring));
-      crackLit?.setAttribute('stroke', pal.crack);
-      clasp.style.filter = pal.shadow;
-
-      if (pupil) {
-        const rx = stress === 'crit' || stress === 'eldritch' ? '0.64' : stress === 'fractured' || stress === 'wounded' ? '0.96' : '1.28';
-        const ry = stress === 'crit' || stress === 'eldritch' ? '3.55' : '3.2';
-        pupil.setAttribute('rx', rx);
-        pupil.setAttribute('ry', ry);
-      }
-      if (lid) {
-        // Unmoored widens with haunted vigilance; critical narrows tensely
-        const openY = stress === 'eldritch' ? 15.8 : stress === 'fractured' ? 16.8 : stress === 'crit' ? 18.8 : 17.6;
-        const botY = 54 - openY;
-        lid.setAttribute('d', `M9.4 27 Q20 ${openY} 30.6 27 Q20 ${botY} 9.4 27 Z`);
-        lidCrease?.setAttribute('d', `M10.4 ${(openY + 7.8).toFixed(1)} Q20 ${(openY - 2.2).toFixed(1)} 29.6 ${(openY + 7.8).toFixed(1)}`);
-      }
+    belt,
+    refuse(want) {
+      if (want === 'stamina') return body.outOfBreath(performance.now());
+      if (want === 'reagent') return belt.syringe.refuse(t('hud.noneLeft'));
+      if (want === 'laudanum') return belt.flask.refuse(t('hud.noneLeft'));
+      if (want === 'shot') return belt.cylinder.refuse(t('hud.noneLeft'));
+      wants();
+      belt.oil.refuse(t('hud.noneLeft'));
     },
-    setHeart(swell) {
-      const clamped = Math.max(0, Math.min(1, swell));
-      const val = clamped > 0.02 ? clamped.toFixed(2) : '0';
-      if (val === lastPulse) return;
-      lastPulse = val;
-      hpV.fill.style.filter = clamped > 0.02 ? `brightness(${(1 + clamped * 0.22).toFixed(2)})` : '';
-    },
-    refuseBreath() {
-      flinch(stV.bezel);
-      wash.animate([{ opacity: 0.9 }, { opacity: 0.7 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' });
-    },
-    pulseHit() {
-      hpV.bezel.dataset.hit = '1';
-      if (hitTimer !== null) clearTimeout(hitTimer);
-      hitTimer = setTimeout(() => {
-        hpV.bezel.dataset.hit = '0';
-        hitTimer = null;
-      }, 210);
+    update(now, calm, at) {
+      const p = g.player;
+      const c = g.ecs.c;
+      const [h, s] = [c.health.get(me)!, c.stamina.get(me)!];
+      const swell = HEART.swell > 0.02 ? Math.min(1, HEART.swell * (0.4 + 0.6 * HEART.need)) : 0;
+      quiet(calm > 0.12);
+      const flesh = body.update(
+        {
+          hp: h.hp,
+          most: h.max,
+          breath: s.value,
+          breathMost: s.max,
+          winded: !!p.winded,
+          again: Math.min(s.max, STAMINA.sprintResume),
+          dose: p.reagent > 0 ? REAGENT.heal : 0,
+          mends: p.mended / (REAGENT.mend * SIM.hz),
+          balm: !!burning(g)?.mend && h.hp > 0 && h.hp < h.max,
+          heart: HEART,
+          bleeds: bleeding(g),
+          quiet: calm > 0.12,
+          room: layerSize().w - LINES.clear,
+        },
+        now,
+      );
+      const seen = mind.update(now, { calm, beat: swell, at });
+      instrument.draw({ time: seen.eye.time, eye: seen.eye, mind: seen.mind, blood: flesh.blood, breath: flesh.breath }, now, flesh.lively || seen.lively);
+
+      const { syringe, flask, cylinder, oil } = belt;
+      syringe.many(p.reagent, t('hud.reagent'));
+      syringe.left(p.reagent / (p.reagentMax || 1));
+      syringe.call(callsForReagent(g) ? 'heal' : null);
+      syringe.lasts(p.mended / (REAGENT.mend * SIM.hz), HOLDS.reagent);
+      syringe.wants(p.reagent === 0);
+      flask.many(p.laudanum, t('hud.laudanum'));
+      flask.left(p.laudanum / (laudanumMax(g) || 1));
+      flask.call(callsForLaudanum(g) ? 'item' : null);
+      flask.lasts(p.steady / (LAUDANUM.steady * SIM.hz), HOLDS.laudanum);
+      flask.wants(p.laudanum === 0);
+      cylinder.rounds(p.ammo, p.silvered); // silver in the cylinder: its heads and what is spare of its kind are silver too (2026-12-27)
+      cylinder.many(p.silvered ? p.silver : p.rounds);
+      cylinder.other(p.silvered ? p.rounds : p.silver, !p.silvered); // after the kind in the cylinder, the other where any of it is carried: with one spent, the reload takes it
+      cylinder.call(callsForReload(g) ? 'reload' : null);
+      cylinder.wants(p.ammo < GUN.chamber / 2 && p.rounds + p.silver > 0);
+      oil.show(p.oil > 0 || now - oilAsked < ASKED_MS); // once any is carried (round 12), or asked for
+      oil.many(p.oil, t('hud.oil'));
+      const salt = p.salt; // what goes in the next flask (2026-12-23): the drop takes its colour, and its name and its papers stand under it
+      oil.tint(salt ? saltColour(g, salt) : '');
+      oil.keep(salt ? `${saltName(g, salt)} ×${p.salts[salt]}` : '', salt ? saltColour(g, salt) : '');
+      belt.update(now);
     },
   };
 }

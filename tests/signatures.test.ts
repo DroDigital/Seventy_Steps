@@ -124,28 +124,28 @@ describe('signature mechanics (spec §3E)', () => {
     engage(d);
     calm(d);
     const sig = SIGNATURES.dunwich_horror;
-    expect(sig.status?.(d.g, d.boss, d.fight)).toBe(`UNSEEN · POWDER ${DUNWICH.powder}`);
+    expect(sig.status?.(d.g, d.boss, d.fight)).toBe(`Unseen · Powder ${DUNWICH.powder}`);
     steps(d.g, 1, press('interact'));
-    expect(sig.status?.(d.g, d.boss, d.fight)).toMatch(new RegExp(`^SEEN · \\d+ s · POWDER ${DUNWICH.powder - 1}$`));
+    expect(sig.status?.(d.g, d.boss, d.fight)).toMatch(new RegExp(`^Seen for \\d+ s · Powder ${DUNWICH.powder - 1}$`));
     expect(sig.note?.(d.g, d.boss, d.fight, 0)).toBeNull();
     const h = d.g.ecs.c.health.get(d.boss)!;
     h.hp = h.max * 0.1;
     steps(d.g, 1);
-    expect(sig.status?.(d.g, d.boss, d.fight)).toBe('CHANT THE INCANTATION · OR STRIKE IT DOWN');
-    expect(sig.note?.(d.g, d.boss, d.fight, d.fight.script.phases.length - 1)).toBe('CHANT THE INCANTATION · OR STRIKE IT DOWN');
+    expect(sig.status?.(d.g, d.boss, d.fight)).toBe('Chant the incantation, or strike it down');
+    expect(sig.note?.(d.g, d.boss, d.fight, d.fight.script.phases.length - 1)).toBe('Chant the incantation, or strike it down');
     const c = bossGame('cthulhu');
     engage(c);
-    expect(SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight)).toBe('WOUND IT UNTIL THE ALERT COMES');
+    expect(SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight)).toBe('Wound it until the Alert comes');
     expect(SIGNATURES.cthulhu.note?.(c.g, c.boss, c.fight, 0)).toBeNull(); // no Alert yet
     const ship = c.g.ecs.spawn();
     c.g.ecs.c.prop.set(ship, { kind: 'ship', owner: c.boss, lit: false, colliders: [] });
     c.fight.props.push(ship);
     const helm = SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight) ?? '';
-    expect(helm).toBe('THE ALERT HAS COME · {interact} TO TAKE THE HELM');
-    expect(fill(helm, true)).toBe('THE ALERT HAS COME · E TO TAKE THE HELM');
-    expect(SIGNATURES.cthulhu.note?.(c.g, c.boss, c.fight, 2)).toBe('THE ALERT HAS COME · TAKE HER HELM');
+    expect(helm).toBe('The Alert has come · {interact} to take the helm');
+    expect(fill(helm, true)).toBe('The Alert has come · E to take the helm');
+    expect(SIGNATURES.cthulhu.note?.(c.g, c.boss, c.fight, 2)).toBe('The Alert has come · Take her helm');
     c.fight.sig.burst = 5;
-    expect(SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight)).toBe("IT REFORMS · R'LYEH SINKS");
+    expect(SIGNATURES.cthulhu.status?.(c.g, c.boss, c.fight)).toBe('It reforms · R’lyeh sinks');
   });
 
   it('the screen says that only lamplight wounds the Haunter of the Dark (round 68)', () => {
@@ -155,9 +155,9 @@ describe('signature mechanics (spec §3E)', () => {
     const lamp = lampsOf(g, fight)[0];
     const [at, lampAt] = [g.ecs.c.transform.get(boss)!, g.ecs.c.transform.get(lamp)!.pos];
     at.pos = { ...lampAt, x: lampAt.x + 100 }; // far from every lamp
-    expect(SIGNATURES.haunter_of_the_dark.status?.(g, boss, fight)).toBe('ONLY LAMPLIGHT WOUNDS IT · LURE IT TO A LAMP');
+    expect(SIGNATURES.haunter_of_the_dark.status?.(g, boss, fight)).toBe('Only lamplight wounds it · Lure it to a lamp');
     at.pos = { ...lampAt };
-    expect(SIGNATURES.haunter_of_the_dark.status?.(g, boss, fight)).toBe('THE LAMPLIGHT WOUNDS IT');
+    expect(SIGNATURES.haunter_of_the_dark.status?.(g, boss, fight)).toBe('The lamplight wounds it');
   });
 
   it('the Haunter of the Dark fights among lamps it must snuff, which the investigator defends', () => {

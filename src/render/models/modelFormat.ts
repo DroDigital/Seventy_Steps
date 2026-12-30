@@ -105,13 +105,7 @@ export function parseModel(buffer: ArrayBuffer): CreatureModel {
     };
   });
   const pages = (meta.pages as RawPage[]).map((p): ModelPage => {
-    const [palette, texels] = [u8(p.palette, p.colours * 4), u8(p.texels, p.size * p.size)];
-    const rgba = new Uint8Array(p.size * p.size * 4);
-    for (let y = 0; y < p.size; y++) { // (the file's rows run top first; a texture's run from v = 0 up)
-      const row = (p.size - 1 - y) * p.size;
-      for (let x = 0; x < p.size; x++) rgba.set(palette.subarray(texels[y * p.size + x] * 4, texels[y * p.size + x] * 4 + 4), (row + x) * 4);
-    }
-    return { name: p.name, size: p.size, rgba };
+    return { name: p.name, size: p.size, rgba: pageOf(u8(p.palette, p.colours * 4), u8(p.texels, p.size * p.size), p.size) };
   });
   const clips = new Map<string, ModelClip>();
   for (const c of meta.clips as RawClip[]) {
@@ -129,4 +123,18 @@ export function parseModel(buffer: ArrayBuffer): CreatureModel {
     parts: meta.parts ?? [], chains: meta.chains ?? [], drapes: meta.drapes ?? [], borrows: meta.borrows ?? {}, stages: meta.stages ?? {}, sever: meta.sever ?? {}, lods, pages, skins: meta.skins ?? { base: [0] }, clips, bytes: buffer.byteLength,
     meta, slice: (at, n) => buffer.slice(base + at, base + at + n),
   };
+}
+
+/** A page's colours laid out from its palette, a whole colour at a time (2026-12-28: a byte array set for every texel was a fifth of the work of a
+ * start). The file's rows run top first; a texture's run from v = 0 up. */
+export function pageOf(palette: Uint8Array, texels: Uint8Array, size: number): Uint8Array {
+  const colours = new Uint32Array(256); // (a palette lies anywhere in the file: copied to where whole words can be read; a texel past its end is clear black)
+  new Uint8Array(colours.buffer).set(palette.subarray(0, 1024));
+  const out = new Uint32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    const from = y * size;
+    const to = (size - 1 - y) * size;
+    for (let x = 0; x < size; x++) out[to + x] = colours[texels[from + x]];
+  }
+  return new Uint8Array(out.buffer);
 }

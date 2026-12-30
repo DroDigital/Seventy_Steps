@@ -9,11 +9,12 @@ import { LANTERN_FIRE, LANTERN_WIND, OIL_FIRES } from '../data/lanternFire';
 import { CAST_JOINTS, LANTERN_FONT, LANTERN_FRIEZE, LANTERN_GLASS, LANTERN_LIGHTS, LANTERN_METAL, LANTERN_POOL } from '../data/lanternLook';
 import { LANTERN_OILS, type LanternOilId } from '../data/lanternOils';
 import { skinOf } from '../data/weatherSkins';
-import type { Game } from '../systems/components';
+import type { Game, WaterFall } from '../systems/components';
 import type { Figure } from './figures';
 import { HUE_ORDER } from './flameRamp';
+import { drownedGain } from './lantern';
 import { standLegs } from './lanternCast';
-import { newLanternFire, stepFire, type LanternFire } from './lanternFire';
+import { newLanternFire, quench, stepFire, type LanternFire } from './lanternFire';
 import { newHang, stepHang, type LanternHang } from './lanternHang';
 import { easeLight, lightOf, type PoolLight } from './lanternPool';
 import { LANTERN_SWING } from './lanternSwing';
@@ -43,6 +44,8 @@ export interface LanternAir {
   twist?: number;
   /** An oil that is being poured into it, and how much of that is in, 0 to 1. */
   pours?: { oil: LanternOilId; share: number } | null;
+  /** The sea that whoever carries it falls into. */
+  sea?: WaterFall | null;
 }
 
 const calm = { x: 0, z: 0 };
@@ -120,7 +123,7 @@ export function driveLantern(f: Bearer, s: LanternState, time: number, w: Lanter
   s.time = time;
   const dt = gone > 0 && gone < 0.25 ? gone : 0;
   const eased = (rate: number): number => (dt ? 1 - Math.exp(-rate * dt) : gone === 0 ? 0 : 1); // (the same moment drawn again, a game that stands still: as it was; a leap: there at once)
-  const { wind, rain = 0, gain = 1, hood = 0, oil = null, left = 1, still = false, floor, carried = true, held = 0, twist = 0, pours = null } = w;
+  const { wind, rain = 0, gain = 1, hood = 0, oil = null, left = 1, still = false, floor, carried = true, held = 0, twist = 0, pours = null, sea = null } = w;
   lantern.updateWorldMatrix(true, false);
   lantern.getWorldQuaternion(frame);
   here.copy(f.lamp?.model.wick ?? WICK).applyMatrix4(lantern.matrixWorld);
@@ -173,13 +176,16 @@ export function driveLantern(f: Bearer, s: LanternState, time: number, w: Lanter
   // The fire.
   s.hood = hood;
   const shut = Math.min(1, Math.max(0, hood));
+  const above = drownedGain(sea, here.y); // the share of itself that the sea leaves it
+  const fire = OIL_FIRES[oil ?? 'plain'];
   const past = stream.set((wind?.x ?? 0) - s.speed.x, -s.speed.y, (wind?.z ?? 0) - s.speed.z).length();
   stream.applyQuaternion(frame).applyQuaternion(turn); // (both are turned about above: into its own frame)
   if (dt) {
     stepFire(s.fire, {
       ax: up.x * (1 - 0.8 * shut), az: up.z * (1 - 0.8 * shut), jolt: s.hurry.length(), air: past * (1 - 0.7 * shut), wx: stream.x * (1 - 0.85 * shut), wz: stream.z * (1 - 0.85 * shut), rain: rain * (1 - shut),
-      gain: gain * (1 - 0.55 * shut), oil: OIL_FIRES[oil ?? 'plain'],
+      gain: gain * above * (1 - 0.55 * shut), oil: fire,
     }, dt);
+    if (above < 1) quench(s.fire, gain * above * fire.light);
     const fouls = s.fire.smoke > 0.25 && s.fire.heat > 0.1;
     s.sooty = Math.min(1, Math.max(0, s.sooty + (fouls ? LANTERN_GLASS.settles[0] * s.fire.smoke : s.sooty > 0.25 ? -LANTERN_GLASS.settles[1] : 0) * dt));
   }

@@ -157,7 +157,8 @@ a guard laid over the ribs and arms, or the move's own clip; then the boots on t
 **Where his boots stand** (`playerFooting.ts`, 2026-12-23; numbers `FOOTING` in `src/data/gaitTuning.ts`). The simulation starts, turns and stops him in a frame, and his clips have his boots where his root is: so they turned under him as
 he kept his face to a foe, and slid in beneath him as he stopped. Now each boot is kept in the world. One that is down stays where it was set down while he gathers pace or turns over it, and is back in its stride once it is lifted. Standing,
 one that is too far from its place, or turned too far from it, is picked up and set down there, and then the other. Stopping, the boot in the air comes down before him and stops him, his knees give over it, and the other is brought up. His
-hips are carried on a little as he stops and left behind a little as he starts. The legs are solved last of all (`standFast`, after the easing of `poseBlend.ts`), so nothing laid over him moves a boot that stands. Moves, the saddle,
+hips are carried on a little as he stops and left behind a little as he starts. The legs are solved last of all (`standFast`, after the easing of `poseBlend.ts`), so nothing laid over him moves a boot that stands. A boot he has done with is not held again until it is before him, and one that stands is let go as soon as it would draw his hips down (2026-12-30: as he slowed from a
+run to a walk a boot was set down once more behind him and held, and he sank after it by up to half a metre and sprang up again). Moves, the saddle,
 a scene and a jump of more than 1.2 m are let alone (`forget`). It is a picture: where he is, and when a step is heard, are as they were.
 
 Over that, and render only:

@@ -22,7 +22,7 @@ class Piece:
         self.par = np.zeros((n, 2)) if par is None else np.asarray(par, float)
         self.wire = np.broadcast_to(np.asarray(wire, float), (n,)).copy()
         self.island = np.broadcast_to(np.asarray(island), (n,)).copy()
-        self.aux = np.zeros(n) if aux is None else np.broadcast_to(np.asarray(aux, float), (n,)).copy()  # a number of its own a point carries for its skin (a tentacle's radius)
+        self.aux = np.zeros(n) if aux is None else np.broadcast_to(np.asarray(aux, float), (n,)).copy()  # a number of its own a point carries for its skin (a wire's radius, a stay's length)
 
     def moved(self, by):
         self.pos = self.pos + np.asarray(by, float)
@@ -173,7 +173,11 @@ def swept(name, path, radius, n=10, out=None, group='body', wire=0., closed=Fals
     return joined(name, parts, group)
 
 
-# ---- The tank: a foot ring, a band of glass held by eight arms, a shoulder ----------------------------------------------------------------------------------------
+# ---- The tank: a foot ring, a band of glass between four stays, a shoulder ---------------------------------------------------------------------------------------------
+
+STAYS = np.radians([45, 135, 225, 315])  # where they stand: clear of the tubes to each side and of the filler ahead
+STAY = {'wide': .0042, 'thick': .00085, 'foot': .0072, 'head': .0322 + RAISE}  # across its waist, how thick, and the heights its two ends are riveted at
+
 
 def side_of(y):
     """How far from the axis the tank's outside is at a height."""
@@ -181,41 +185,61 @@ def side_of(y):
     foot = np.interp(y, [0, .0011, .0022, .0052, .0081, .0109, .0139], [.0478, .0486, .0478, .0478, .0474, .0465, .0454])
     t = np.clip((y - BAND[0]) / (BAND[1] - BAND[0]), 0, 1)
     glass = FONT + SWELL * np.sin(np.pi * t)
-    return np.where(y < BAND[0], np.maximum(foot, FONT), np.where(y > BAND[1], .0439, glass))
+    over = np.interp(y, np.array([.0293, .0302, .0312, .0322, .0336, .0350]) + RAISE, [.0439, .0428, .0416, .0409, .0396, .0380])
+    return np.where(y < BAND[0], np.maximum(foot, FONT), np.where(y > BAND[1], over, glass))
 
 
-def arm(k):
-    """One of the eight arms that hold the glass: it comes up off the foot ring, thinning, and its tip curls in against the shoulder, toward its neighbour's (they go in pairs)."""
-    way = 1. if k % 2 == 0 else -1.
-    at = np.radians(22.5 + 45 * k)
-    s = np.linspace(0, 1, 30)
-    rise_y = .0040 + (.0362 - .0040) * s
-    rise_a = way * (-.0052 + .0022 * np.sin(np.pi * s * 1.15) - .0004 * s)  # leaning back before it curls
-    start = np.array([rise_a[-1], rise_y[-1]])
-    turn = np.linspace(0, 1, 44)[1:]
-    big, small, rounds = .0054, .0014, 1.42
-    rr = big * (small / big) ** turn
-    c = start + np.array([way * big, 0])
-    ang = np.pi - turn * rounds * 2 * np.pi  # from its outer side up over the top and in
-    curl_a = c[0] + way * rr * np.cos(ang) - way * 0
-    curl_y = c[1] + rr * np.sin(ang)
-    a = np.r_[rise_a, curl_a]
-    y = np.r_[rise_y, curl_y]
-    along = np.r_[0, np.cumsum(np.hypot(np.diff(a), np.diff(y)))]
-    u = along / along[-1]
-    r = .00385 * (1 - u) ** .62 + .00062
-    grown = np.clip(1 - u / .13, 0, 1)
-    r = r * (1 + .30 * grown ** 2)  # broad where it grows out of the ring
-    lift = side_of(y) + r * np.interp(y, [BAND[0] - .002, BAND[0] + .004], [.30, .62]) + .0009 * np.clip((u - .62) / .38, 0, 1)  # its tip stands a little off
-    lift = lift - .0072 * grown ** 3  # and it goes down into the ring: no end of it is seen
-    y = y - .0010 * grown ** 2
-    lift = np.convolve(np.pad(lift, 3, mode='edge'), np.hanning(9)[1:-1] / np.hanning(9)[1:-1].sum(), mode='valid')  # (over the ring's edge, not down it)
-    th = at + a / .046
-    path = np.stack([lift * np.sin(th), y, lift * np.cos(th)], 1)
-    outward = np.stack([np.sin(th), np.zeros_like(th), np.cos(th)], 1)
-    p = swept('arm', path, r, n=14, out=outward, caps=False)
-    p.par[:, 0] *= way  # (its suckers lie on the inner side of its curl)
-    return p
+def stay(at):
+    """One of the four flat stays that tie the shoulder to the foot over the glass: a strip of brass, broader where a rivet holds each end, its edges eased."""
+    y = np.linspace(.0036, .0342 + RAISE, 90)
+    r = side_of(y)
+    r = np.maximum.reduce([np.interp(y, y + d, r) for d in np.linspace(-.0012, .0012, 7)])  # (a strip does not follow a ledge down: it goes over it)
+    r = np.convolve(np.pad(r, 5, mode='edge'), np.hanning(13)[1:-1] / np.hanning(13)[1:-1].sum(), mode='valid') + .0001
+    path = np.stack([r, y], 1)
+    along = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    way = np.gradient(path, along, axis=0)
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    out = np.stack([way[:, 1], -way[:, 0]], 1)
+    long = along[-1]
+    end = .0030  # a round end...
+    from_end = np.minimum(along, long - along)
+    half = STAY['wide'] / 2 + .00085 * np.exp(-((from_end - end) / .0030) ** 2)  # ...a little broader than the waist
+    half = half * np.sqrt(np.clip(1 - np.clip(1 - from_end / end, 0, 1) ** 2, 1e-4, 1))
+    # Across it: up one side, over the face, and down the other.
+    t = STAY['thick']
+    face = np.array([-1, -.99, -.93, -.80, -.45, 0, .45, .80, .93, .99, 1])
+    lift = np.array([-.4, .45, .86, 1., 1.04, 1.05, 1.04, 1., .86, .45, -.4]) * t
+    n = len(face)
+    a = half[:, None] * face[None]
+    h = lift[None] * np.clip(half[:, None] / (.35 * STAY['wide']), .35, 1)
+    side, ahead = np.array([np.cos(at), 0, -np.sin(at)]), np.array([np.sin(at), 0, np.cos(at)])
+    up = np.array([0, 1., 0])
+    pos = (path[:, :1, None] + out[:, :1, None] * h[..., None]) * ahead + (path[:, 1:, None] + out[:, 1:, None] * h[..., None]) * up + a[..., None] * side
+    du, dv = np.gradient(pos, axis=1), np.gradient(pos, axis=0)
+    nrm = np.cross(dv, du)
+    nrm /= np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-12)
+    outward = out[:, None, :1] * ahead + out[:, None, 1:] * up
+    if (nrm[:, n // 2] * outward[:, 0]).sum() < 0:
+        nrm = -nrm
+    m = len(y)
+    over = np.r_[0, np.cumsum(np.hypot(np.diff(face) * STAY['wide'] / 2, np.diff(lift)))]
+    flat = np.stack(np.broadcast_arrays((over - over[-1] / 2)[None], along[:, None]), 2)
+    par = np.stack(np.broadcast_arrays(a, along[:, None]), 2)
+    v = np.arange(m * n).reshape(m, n)
+    q0, q1, q2, q3 = v[:-1, :-1].ravel(), v[:-1, 1:].ravel(), v[1:, 1:].ravel(), v[1:, :-1].ravel()
+    f = np.concatenate([np.stack([q0, q1, q2], 1), np.stack([q0, q2, q3], 1)])
+    flatpos = pos.reshape(-1, 3)
+    e = np.cross(flatpos[f[:, 1]] - flatpos[f[:, 0]], flatpos[f[:, 2]] - flatpos[f[:, 0]])
+    if (e * nrm.reshape(-1, 3)[f[:, 0]]).sum() < 0:
+        f = f[:, ::-1]
+    strip = Piece('stay', flatpos, nrm.reshape(-1, 3), f, flat.reshape(-1, 2), par.reshape(-1, 2), aux=long)
+    rivets = []
+    for i in (np.searchsorted(along, end), np.searchsorted(along, long - end)):
+        head = turned('rivet', [(.00125, -.0002), (.00122, .00018), (.00098, .00050), (.00056, .00070), (0, .00076)], n=18, crease=80)
+        o = out[i, 0] * ahead + out[i, 1] * up
+        head.turned(np.stack([side, o, np.cross(side, o)], 1))
+        rivets.append(head.moved((path[i, 0] + out[i, 0] * t) * ahead + (path[i, 1] + out[i, 1] * t) * up))
+    return strip, rivets
 
 
 def tank(source):
@@ -225,7 +249,8 @@ def tank(source):
     shoulder.name = 'shoulder'
     shoulder.par[:, 1] = np.hypot(shoulder.pos[:, 0], shoulder.pos[:, 2])
     floor = turned('floor', [(.0452, .0128), (.0445, .0134), (.030, .0128), (.0, .0125)], n=48)
-    return [foot, shoulder, floor, joined('arm', [arm(k) for k in range(8)])]
+    made = [stay(a) for a in STAYS]
+    return [foot, shoulder, floor, joined('stay', [strip for strip, _ in made]), joined('rivet', [r for _, two in made for r in two])]
 
 
 # ---- The wick's wheel, whose face is a shut eye -----------------------------------------------------------------------------------------------------------------
@@ -245,24 +270,11 @@ def wheel():
     return [front, back, hub]
 
 
-# ---- The crown: what sits on the cap, its arms run out over it ----------------------------------------------------------------------------------------------------
+# ---- The knob on the cap ----------------------------------------------------------------------------------------------------------------------------------------------
 
-def crown():
+def knob():
     y = .2066 + RAISE
-    bud = turned('bud', [(.0074, y - .0002), (.0078, y + .0010), (.0066, y + .0024), (.0054, y + .0032), (.0062, y + .0050), (.0070, y + .0075), (.0066, y + .0105), (.0052, y + .0132), (.0030, y + .0152), (.0008, y + .0162), (0, y + .0163)], n=36, crease=50)
-    arms = []
-    for k in range(8):
-        at = np.radians(45 * k + (4 if k % 2 else -3))
-        s = np.linspace(0, 1, 22)
-        way = 1 if k % 2 else -1
-        reach = .0058 + .0150 * s
-        a = at + way * (.10 * np.sin(np.pi * 1.6 * s) + .22 * s ** 3)
-        top = np.interp(reach, [0, .0194, .0215, .0222, .0278, .0291], [.2067, .2067, .2041, .2041, .2023, .2016]) + RAISE
-        r = .00185 * (1 - s) ** .7 + .0005
-        h = top + r * .55 + .0016 * np.exp(-((s - 0) / .18) ** 2) + .0030 * np.clip((s - .80) / .20, 0, 1) ** 1.5
-        path = np.stack([reach * np.sin(a), h, reach * np.cos(a)], 1)
-        arms.append(swept('crownarm', path, r, n=9, out=np.tile([0, 1., 0], (len(s), 1)), caps=False))
-    return [bud, joined('crownarm', arms)]
+    return turned('knob', [(.0074, y - .0002), (.0078, y + .0010), (.0066, y + .0024), (.0054, y + .0032), (.0062, y + .0050), (.0070, y + .0075), (.0066, y + .0105), (.0052, y + .0132), (.0030, y + .0152), (.0008, y + .0162), (0, y + .0163)], n=48, crease=50)
 
 
 # ---- What it hangs by --------------------------------------------------------------------------------------------------------------------------------------------
@@ -350,6 +362,6 @@ def assembled(source):
     for p in body:
         if p.src and p.name not in ('shoulder',):
             p.par[:, 1] = p.pos[:, 1]
-    body += wheel() + crown() + bail()
+    body += wheel() + [knob()] + bail()
     wick = kept('wick', source, group='wick').moved(up)
     return body + [wick] + chain() + shutter(), [globe(source), font_glass()]

@@ -26,16 +26,16 @@ export const CALL = {
 } as const;
 
 const HOUR_WORDS: Readonly<Record<Hour, string>> = {
-  gloaming: 'THE NIGHT RUNS ON AND TURNS. THE LAMPS ARE LIT AGAIN, AND IT IS THE GLOAMING',
-  deep: 'THE STARS WHEEL OVERHEAD. THE NIGHT RUNS ON INTO ITS DEEP',
-  waning: 'THE MOON SINKS AS YOU WATCH. THE NIGHT RUNS ON TO ITS LAST HOUR',
+  gloaming: 'The night runs on and turns. The lamps are lit again, and it is the gloaming.',
+  deep: 'The stars wheel overhead. The night runs on into its deep.',
+  waning: 'The moon sinks as you watch. The night runs on to its last hour.',
 };
 const SKY_WORDS: Readonly<Record<Sky, string>> = {
-  clear: 'THE SKY CLEARS',
-  rain: 'THE AIR THICKENS OVER THE PLACE, AND THE RAIN COMES ON AS IF ASKED',
-  storm: 'THE SKY GATHERS ITSELF OVER THE PLACE. SOMETHING HAS CALLED THE STORM',
-  gale: 'A WIND RISES OUT OF A STILL NIGHT AND WILL NOT DIE',
-  motes: 'THE MOTES BEGIN TO COME DOWN INTO THE AIR, AS IF THEY HAD BEEN WAITING',
+  clear: 'The sky clears.',
+  rain: 'The air thickens over the place, and the rain comes on as if asked.',
+  storm: 'The sky gathers itself over the place. Something has called the storm.',
+  gale: 'A wind rises out of a still night and will not die.',
+  motes: 'The motes begin to come down into the air, as if they had been waiting.',
 };
 
 /** The middle of the states of mind `from` to `to`: what the mind is drawn to. */
@@ -85,13 +85,13 @@ export function answer(g: Game, key: string, when: When, holds: boolean): void {
     const want = mindTarget(when.mind);
     const gap = want - g.mind.sanity;
     if (Math.abs(gap) > CALL.near) {
-      if (!st.told && !holds) words.push(gap < 0 ? 'THE PLACE LEANS ON YOUR MIND' : 'THE PLACE STILLS YOUR MIND, AS A HAND IS LAID ON A BROW');
+      if (!st.told && !holds) words.push(gap < 0 ? 'The place leans on your mind.' : 'The place stills your mind, as a hand is laid on a brow.');
       setSanity(g, g.mind.sanity + Math.sign(gap) * Math.min(Math.abs(gap), CALL.mind * dt));
     }
   }
   if (!st.told && words.length) {
     st.told = true;
-    g.events.emit('WayOmen', { words: words.join('. '), sound: when.sky ? 'thunder' : 'choral', shake: 0.35, pitch: 0.8 });
+    g.events.emit('WayOmen', { words: words.join(' '), sound: when.sky ? 'thunder' : 'choral', shake: 0.35, pitch: 0.8 });
   }
 }
 

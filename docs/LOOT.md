@@ -66,9 +66,24 @@ Ghazi's oil, and the best odds of a star-stone) · `outside` (shoggoths, polyps,
   room for. With both of them over a thing, it goes to whoever has room, and is refused only when neither has. A standing companion's own
   pocket counts when the second die is thrown, so a dose still falls while the investigator's is full and theirs is not. The HUD's list stands
   over the companion's vitals then, and what went into their pocket bears their mark, "II", and their count.
-- Each wears a light of its own hue: a pool of it on the stones, a brighter point on the thing itself, and a spark climbing out of it now and
-  then, so that it is found from the game's own camera and not only from beside it. The rare two wear a tall column of it besides, throw a ring
-  of lights over the ground as they come to rest, and ring four notes.
+- Each is found by its light (made anew the same day; asked: "make the new loot more visible"; `src/render/foeLootViews.ts`, all its numbers in
+  `LOOT_GLINT`, `src/data/foeLootTuning.ts`):
+  - *A corpse-light* stands over it (`src/render/corpseLights.ts`): the pale flame country people saw over the dead, over what the dead have
+    dropped. A metre of it over a common thing, higher than the grass; a veil of over four metres over a star-stone or a shard. Its hue is the
+    thing's own, and holds in every realm, on the mist and on snow. It catches as the thing lands, wavers, bends with the wind, and stands behind
+    the thing as the eye sees it, so that the thing is never hidden by it. The mist is laid
+    before it by its own distance (its second mesh, `veils`), not by the hills' behind it. From nine metres on it grows with the distance, so that it does
+    not shrink to nothing; at arm's length it sinks to a third, for there the thing itself is seen.
+  - *All of it is dithered and quiet* (asked 2026-12-29: "make the flames/lights dithered and more subtle"). The flame and the haze at its foot are whole
+    pixels or none, by the game's own 4 x 4 pattern: close together at the heart, fewer and dimmer toward the edge and the tip (`flame.there`,
+    `most`, `bright`; `sieved`). The light on the ground falls off in four steps, each broken into the next by the same pattern (`lamp.steps`;
+    `uLampSteps`, `src/render/shaders/common.ts`). Only these lamps do so: the lantern's light and the street's stay smooth.
+  - *It lights the place.* The three nearest are lamps to the ground, the walls and whoever stands by, and throw shadows, so that a
+    wall stops their light.
+  - *The grass lies down about it*, as it does under a foot.
+  - The things are a third larger than they were (`LOOT_SIZE`), and no hue is fainter than another (`evenly`): a red one was lost beside gold.
+  - A spark climbs out of it now and then, and as it is thrown it draws a thread of its light behind it. The rare two throw a ring of lights over
+    the ground as they come to rest, ring four notes, and are a glint on the minimap until they are taken.
 - Each sounds like what it is made of, as it lands and as it is pocketed (`src/data/foeLootSounds.ts`, held to the level of the game's other
   hand sounds by `tests/soundMix.test.ts`).
 
@@ -82,4 +97,5 @@ shard, which also say what they are for. The Bestiary says what each beast has b
 
 `tests/foeLoot.test.ts` (both rolls against their tables over many kills, the exclusions, the full pockets, the stream that is its own, where
 things come to rest, the save), `tests/foeLootFigures.test.ts` (the models, and that nothing jumps or stands stiff as it is thrown),
-`tests/lootFeed.test.ts` (the list), and the pictures of `tools/loot_shots.mjs` and of `tools/hud_shots.mjs loot lootSalts`.
+`tests/foeLootViews.test.ts` (a flame over each thing and none in the air, how large it is in the picture near and far, the lamps and their shadows,
+the grass), `tests/lootFeed.test.ts` (the list), and the pictures of `tools/loot_shots.mjs` and of `tools/hud_shots.mjs loot lootSalts`.

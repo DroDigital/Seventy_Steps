@@ -170,7 +170,7 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     g.events.on('DryFire', () => seen.push('click'));
     g.events.on('Notice', (e) => seen.push(e.text));
     steps(g, 1, press('shoot'));
-    expect(seen).toEqual(['click', 'NO ROUNDS']);
+    expect(seen).toEqual(['click', 'No rounds']);
     expect(g.ecs.c.actor.get(g.player.id)!.move).toBeNull();
     expect(g.ecs.c.stamina.get(g.player.id)!.value).toBe(PLAYER.stamina); // and it costs nothing
   });
@@ -208,7 +208,7 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     const said: string[] = [];
     g.events.on('Notice', (e) => said.push(e.text));
     steps(g, 1, press('reload'));
-    expect(said).toEqual(['NO ROUNDS']); // room but nothing to load
+    expect(said).toEqual(['No rounds']); // room but nothing to load
   });
 
   it('a reload cut short by a roll loads nothing and loses nothing', () => {

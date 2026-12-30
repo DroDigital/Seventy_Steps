@@ -33,7 +33,7 @@ import source  # noqa: E402
 SCALE = 1.2  # the source is a small lantern, 23 centimetres to its cap: his is 28
 OUT = os.path.join(HERE, '..', '..', 'public', 'lantern', 'lantern.s7m')
 WORK = os.path.join(HERE, 'build')
-BOOST = {'hood': 1.5, 'wheel': 1.8, 'arm': 1.2, 'bud': 1.5, 'crownarm': 1.2, 'shoulder': 1.25, 'foot': 1.1, 'chimney': .8, 'shutterin': .4, 'floor': .5, 'wick': 1.3}
+BOOST = {'hood': 1.5, 'wheel': 1.8, 'stay': 2.4, 'rivet': 1.6, 'knob': 1.2, 'cap': 2.2, 'shoulder': 1.25, 'foot': 1.9, 'chimney': .8, 'shutterin': .4, 'floor': .5, 'wick': 1.3}
 WICK_TOP = .0835 + shapes.RAISE
 MOVED = np.array([0, -shapes.PIVOT, 0])
 

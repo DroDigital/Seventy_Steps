@@ -9,6 +9,7 @@
  */
 import { LANTERN_METAL as M, LANTERN_POUR as P } from '../../data/lanternLook';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
+import { BAYER_GLSL } from './displace';
 import { FIGURE_STONE_HEAD } from './figureStone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { SHADOW_GLSL } from './shadow';
@@ -108,6 +109,7 @@ export const LANTERN_METAL_FRAG = /* glsl */ `
 ${LANTERN_HEAD}
 ${LANTERN_GLSL}
 ${LAMPS_GLSL}
+${BAYER_GLSL}
 ${LAMPS_GLOSS_GLSL}
 ${SHADOW_GLSL}
 ${TONE_GLSL}
@@ -126,6 +128,7 @@ uniform float uGlowMark; // the picture's mark of what glows
 uniform float uMark; // the picture's mark of a person's things (0.75), where the picture is marked
 uniform float uWet;
 uniform float uClipY;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 uniform float uOpen; // how far the cap of its tank is up
 varying vec2 vUv;
 varying vec4 vColour;
@@ -145,7 +148,7 @@ float glintOf(vec3 n, vec3 l, vec3 v, float rough) {
 }
 
 void main() {
-  if (vWorld.y < uClipY) discard;
+  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) discard;
   vec2 gx = dFdx(vUv), gy = dFdy(vUv);
   float lod = 0.5 * log2(max(max(dot(gx, gx), dot(gy, gy)) * uPageSize * uPageSize, 1e-8));
   float afar = smoothstep(${f(M.afar[0])}, ${f(M.afar[1])}, lod);

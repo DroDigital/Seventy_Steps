@@ -73,6 +73,13 @@ export function wander(t: number, row: number): number {
 /** Half the room the globe leaves the flame at `y` metres over the wick. (The glass is widest a little over the wick, and drawn in to the chimney's mouth.) */
 export const roomAt = (y: number): number => (y < 0.012 ? 0.04 : Math.max(0.021, 0.04 - 0.5 * (y - 0.012)));
 
+/** The sea has hold of it: it gives no more light than that leaves it, and from this moment, where a gust or a mind that fails would let it sink in its own time. */
+export function quench(f: LanternFire, most: number): void {
+  f.heat = Math.min(f.heat, most);
+  f.light = Math.min(f.light, most);
+  f.cast = Math.min(f.cast, most);
+}
+
 /** The fire `dt` seconds on, in what `w` does to it. */
 export function stepFire(f: LanternFire, w: FireWeather, dt: number): void {
   if (!(dt > 0)) return;

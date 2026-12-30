@@ -22,6 +22,7 @@ uniform vec4 uShape; // how high it stands (metres), its breadth against its own
 export const LANTERN_FLAME_VERT = /* glsl */ `
 ${FIRE_HEAD}
 varying vec3 vAt;
+varying vec3 vWorld;
 flat varying vec3 vEye;
 void main() {
   vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
@@ -31,6 +32,7 @@ void main() {
   vec3 rise = cross(to, right);
   float tall = length(uTip - uWick) * 0.5 + 0.009;
   vAt = mid + right * position.x * 2.0 * max(${f(F.wide * 1.9)} * uShape.y, tall * 0.55) + rise * position.y * 2.0 * max(tall, ${f(F.wide * 1.6)});
+  vWorld = (modelMatrix * vec4(vAt, 1.0)).xyz;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(vAt, 1.0);
 }
 `;
@@ -40,7 +42,9 @@ ${FIRE_HEAD}
 ${NOISE_GLSL}
 uniform float uTime;
 uniform float uSeed;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 varying vec3 vAt;
+varying vec3 vWorld;
 flat varying vec3 vEye;
 
 float bayer4(vec2 p) {
@@ -87,7 +91,7 @@ vec2 burnsHere() {
   return vec2(heat, sum > 0.0 ? foot / sum : 0.0);
 }
 ${FLAME_HIDES_GLSL}
-bool itsOwn(float heat) { return flameHides(heat) > flameHides(1.0) * bayer4(gl_FragCoord.xy); }
+bool itsOwn(float heat) { return flameHides(heat) > flameHides(1.0) * bayer4(gl_FragCoord.xy) && dot(vWorld, uGone.xyz) <= uGone.w; }
 `;
 
 /** On a page of the menus, where no picture is bloomed: the haze about it, `uHaze` metres to its rim. It adds to what stands there, and stands on an empty page of itself. */

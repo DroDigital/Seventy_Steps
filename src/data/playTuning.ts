@@ -137,8 +137,11 @@ export const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as DifficultyId[];
 export const DEFAULT_DIFFICULTY: DifficultyId = 'deep';
 export const isDifficulty = (v: unknown): v is DifficultyId => typeof v === 'string' && Object.hasOwn(DIFFICULTIES, v);
 
-/** The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. */
-export const UI = { baseHeight: 720, least: 1, most: 2.5 };
+/**
+ * The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. The HUD alone goes lower: its corners need `hudAcross` pixels between them, so on a picture
+ * narrower than that (a phone held upright, a small window with the interface set large) it is drawn smaller; under `hudNarrow` its parts are set closer (ui/hudCss.ts).
+ */
+export const UI = { baseHeight: 720, least: 1, most: 2.5, hudAcross: 640, hudNarrow: 940 };
 /** A first launch on a Steam Deck (round 47): its 1280 × 800 seven inches show the picture at 720 lines, the UI at ×1; larger text and captions. */
 export const DECK = { uiScale: 1.15, captions: 1.2 };
 
@@ -390,6 +393,7 @@ export const FOE_BARS = {
   max: 8, // at once, nearest first
   range: 22, // metres
   height: 0.35, // metres above the head
+  strays: 46, // px a plate may be set lower than its place, out of the vitals' corner or the compass's; one that would go farther is left out, unless its foe is locked on
 };
 
 /** The map (playtest round 1): what the investigator has seen stays drawn; the rest lies under fog. */
@@ -448,7 +452,9 @@ export const FALL = {
   drag: 10, // ...per second it is lost over the void: a run takes the body 0.45 m past the lip (4.5 / 10), not across the pit
   follow: 0.65, // the camera follows the falling body this share of the way down...
   lookPitch: 1.42, // ...and swings up over the hole to look down after them (radians: the ledge would hide a body that fell from a camera behind it)
-  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first
+  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first...
+  shade: 0.5, // ...and how dark that is at the foot of it, or in the sea (2026-12-30: it was black, and stayed so for four seconds; the world comes apart over the last of it now: ui/journeys.ts)
+  goes: 10, // frames into the fall at which the world begins to come apart, to be gone at its foot
   spin: 3.4, // rad/s: the tumble, head first
 };
 
@@ -476,7 +482,10 @@ export const WATER = {
   root: 4, // metres: the tentacle rises this far from the body, ahead of it and to one side (out of deeper water), and stays this far ahead as it draws it out
   follow: 0.92, // the camera follows the body this far down: it sees the surface close over it
   lookPitch: 0.95, // radians: and looks down at it, not straight down (the water is not a hole)
-  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes to black
+  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes dark (as far as FALL.shade)
+  goes: 26, // frames held at which the world begins to come apart, to be gone as they are past saving
+  lamp: [1.5, 0.35] as readonly [from: number, to: number], // metres the flame is over the face of the sea between which that dims it, as it comes down to it...
+  soaked: 0.22, // ...to this share of its light; and it is less by the metre as it is drawn down (2026-12-30: it burnt whole at the very face of the sea, which was one flat pale green for metres about)
 };
 
 /** The first steps' card (round 102, ui/firstSteps.ts): metres, radians and 60 Hz frames. */
