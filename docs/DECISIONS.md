@@ -9025,6 +9025,9 @@ picture's clock now (`seaTimeOf`).
 - A body cut a second time was gone for one picture; a shot into a heap met any of the dead and not the nearest; a creature called back after its body had gone came back with the wounds it
   died of, and is whole now.
 - Phantoms and those who are away no longer push the dead about.
+- *With the Gore setting turned off* the lumps and splinters go at once, on the ground and in the air, with their bodies in the physics, and leave no smear (a review comment on #543, which the
+  author passed on afterwards: "remove all active fragments and their physics bodies, and lay no smears"). They lay on, and those in the air still bled where they fell. The test for it,
+  `tests/gobbets.test.ts`, was written after the runs told of below and has not been run: the author asked for none.
 
 **The investigator struck.** When a foe landed the same blow twice running, the second was a blow from nowhere, at his chest and of no weight of its own. Each is found where it lands now.
 

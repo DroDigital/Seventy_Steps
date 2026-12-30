@@ -16,6 +16,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 - **A bullet strikes the ground where you see it strike.** The dust and the mark of a long shot into the ground could be up to two metres short of it, and the shot was not heard to land.
 - **The killing blow holds.** What you kill hangs on the blow for an instant, as you do, and then falls. It used to be falling already.
 - **A star-spawn gathers itself again.** What you cut from it creeps back to it, as it did before the dead began to fall.
+- **Gore off is off at once.** Turning the Gore setting off in a fight left lumps of flesh lying about, and those in the air still marked the ground. They go the moment you turn it off.
 - **The violet flask breaks what stands about it.** It struck every enemy near and left the jar beside them whole.
 - **A creature's second blow is felt like its first.** When the same enemy landed the same blow twice running, the second always struck your chest, however it came.
 - **Every weapon sounds like itself, and like what it hits.** A cane cracks on shell, an axe bites into meat, a razor opens dry skin, and no two blows in a row land alike. The blows you take are heard from inside: ribs, cloth, breath, and a ringing in your ears when something catches your head. Bodies come down with the sound of what they are and what they land on. Striking several enemies at once no longer distorts, and their warnings still come through.

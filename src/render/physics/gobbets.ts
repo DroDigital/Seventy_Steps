@@ -1,6 +1,7 @@
 /**
  * Lumps of flesh and splinters of bone torn out by a heavy kill (docs/IMPACT.md §3): each a small body in the physics of the fallen, wet in the
- * lantern's light, leaving a smear where it lands, kicked about by whoever walks through, and gone after a while. Without the physics there are none.
+ * lantern's light, leaving a smear where it lands, kicked about by whoever walks through, and gone after a while. Without the physics there are none,
+ * and none with the Gore setting off (blood.ts GORE_SETTING).
  */
 
 import type { RigidBody } from '@dimforge/rapier3d';
@@ -9,6 +10,7 @@ import { GOBBETS } from '../../data/gore';
 import type { Matter } from '../../data/impact';
 import { CUTAWAY } from '../../data/stumpTuning';
 import type { Game } from '../../systems/components';
+import { GORE_SETTING } from '../blood';
 import type { BloodPools } from '../bloodPools';
 import { mixRgb, type Rgb } from '../palette';
 import { LAMPS_GLSL, LANTERN_GLSL } from '../shaders/common';
@@ -165,6 +167,7 @@ export function createGobbets(scene: THREE.Scene, g: Game, host: PhysicsHost, po
       }
     },
     update(time) {
+      if (!GORE_SETTING.on) while (lumps.length) drop(lumps.length - 1); // (turned off: what lies and what is still in the air goes, and leaves nothing where it would have landed)
       let [nf, nb] = [0, 0];
       for (let i = lumps.length - 1; i >= 0; i--) {
         const l = lumps[i];

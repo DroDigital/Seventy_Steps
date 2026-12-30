@@ -92,7 +92,7 @@ Everything by the creature's own blood (`src/data/gore.ts`); what has none has n
 - **The old signs of a hit are quiet where there is blood to see**: no flare, no ring, no sparks on what bleeds; only the push of the lens and the body's own light, which the author likes.
 - Wounds stay open and wet, run downward, and beat: an open cut pumps for some seconds, in time, less each time, and the foe leaves a trail (`modelBleed.ts`).
 - A blade throws a line of drops off its end as it leaves.
-- A heavy kill opens the body: lumps and splinters of bone, physical, that lie with it (`gobbets.ts`).
+- A heavy kill opens the body: lumps and splinters of bone, physical, that lie with it (`gobbets.ts`), and go at once when the Gore setting is turned off.
 - One pool spreads from the wound that killed it as soon as it is down, another from under it, quickly at first and creeping on for a quarter of a minute; a dragged body smears it.
 - The blade is bloodied, and so is the investigator, where it reached him. Water and rest wash it off (`stains.ts`).
 - Out of a pool his boots carry it on: some eight prints to each sole, each fainter than the last (`bloodSteps.ts`).
