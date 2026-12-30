@@ -6,6 +6,8 @@
  */
 
 import * as THREE from 'three';
+import { LANTERN_PAGE } from '../data/lanternLook';
+import type { LanternOilId } from '../data/lanternOils';
 import { shutIn } from '../data/shutIns';
 import type { WareId } from '../data/wares';
 import { WEAPONS, type WeaponId } from '../data/weapons';
@@ -19,6 +21,9 @@ import { errandForm, isErrandForm, live, livingParts, stillParts } from './erran
 import type { Figure } from './figures';
 import { poseGroundPickup } from './groundPickups';
 import { investigator } from './investigator';
+import { buildLantern } from './lanternBody';
+import { lanternModel } from './lanternModel';
+import { driveLantern, newLanternState, settleLantern, type LanternAir, type LanternState } from './lanternView';
 import { merge } from './lootKit';
 import { npcFigure } from './npcFigures';
 import { ammoFigure, oilFigure } from './lootSupplies';
@@ -191,8 +196,7 @@ export type Who = 'investigator' | 'companion';
 
 /** How a person is framed: whole, or from the waist up. */
 const FRAMES: Readonly<Record<'whole' | 'bust', readonly [low: number, high: number]>> = { whole: [0, 1.9], bust: [0.86, 1.93] };
-const people = new Map<string, { f: Figure; x: Exhibit; weapon: string }>();
-const LANTERN = new THREE.Vector3();
+const people = new Map<string, { f: Figure; x: Exhibit; weapon: string; lamp: LanternState }>();
 /** How bright each of them is meant to be, the mean of what their body is painted in: the investigator a dark figure, the companion's coat the paler of the two. */
 const TONE: Readonly<Record<Who, number>> = { investigator: 0.145, companion: 0.25 };
 
@@ -241,30 +245,81 @@ export function person(id: string, frame: 'bust' | 'face' = 'bust'): Exhibit {
   return x;
 }
 
-/** The investigator (or the companion) at rest, the weapon carried in hand; `lit` is where their lantern burns, for `paint`. */
-export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = 'whole'): { x: Exhibit; lit: THREE.Vector4 } {
+/** A page's own light is cool and strong: his lantern's is taken deeper into its hue there, or it would be seen as white. */
+const PAGE_HUE = 1.9;
+/** How his lantern burns where a page shows him (render/lanternLife.ts `asItBurns`); plain oil at its full, where that is not said. */
+export type Burns = Pick<LanternAir, 'gain' | 'hood' | 'oil' | 'left'>;
+
+/** The investigator (or the companion) at rest, the weapon carried in hand; `lit` is where their lantern burns, for `paint`, and `burns` how. */
+export function standing(who: Who, weaponId: string, frame: 'whole' | 'bust' = 'whole', burns: Burns = {}): { x: Exhibit; lit: THREE.Vector4 } {
   const key = `${who}:${frame}`;
   let p = people.get(key);
   if (!p) {
-    const f = who === 'companion' ? companionFigure() : investigator();
+    const f = who === 'companion' ? companionFigure(true) : investigator(true);
     const painted = paintedIn(f.skin?.mesh);
     onShow(f.root, painted ? THREE.MathUtils.clamp(TONE[who] / painted, 0.4, 1.25) : 1);
     const [low, high] = FRAMES[frame];
-    const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: 0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
-    p = { f, x, weapon: '' };
+    const x = exhibit(f.root, { way: 'stand', spin: 'sway', from: -0.42, pitch: 0.05, fill: 0.97 }, new THREE.Box3(new THREE.Vector3(-0.36, low, -0.3), new THREE.Vector3(0.36, high, 0.3)));
+    p = { f, x, weapon: '', lamp: newLanternState(who === 'companion' ? 0.71 : 0.37) };
     people.set(key, p);
   }
-  const { f, x } = p;
+  const { f, x, lamp } = p;
   if (p.weapon !== weaponId) {
     p.weapon = weaponId;
     for (const [w, m] of Object.entries(f.arms ?? {})) m.visible = w === weaponId;
   }
   const lit = new THREE.Vector4();
+  const hue = (x.hue ??= new THREE.Vector3());
+  let burnt = false; // (the page's first picture has been drawn)
   x.tick = (time) => {
     playerStride(f, { move: null, def: undefined, frame: 0, speed: 0, stride: 0, guard: false, time, weapon: weaponId });
     f.root.updateWorldMatrix(true, true);
-    f.flame?.getWorldPosition(LANTERN);
-    lit.set(LANTERN.x, LANTERN.y, LANTERN.z, 0.9 + 0.1 * Math.sin(time * 9.7) * Math.sin(time * 3.1));
+    (burnt ? driveLantern : settleLantern)(f, lamp, time, burns); // (2026-12-28: it hangs and burns on a page as it does at his belt, and lights him as strongly as it burns)
+    burnt = true;
+    if (f.lamp) f.lamp.clock.value = time;
+    lit.set(lamp.flame.x, lamp.flame.y, lamp.flame.z, lamp.fire.cast * (1 - lamp.hood));
+    const [r, gr, b] = lamp.light.near, most = Math.max(r, gr, b);
+    hue.set((r / most) ** PAGE_HUE, (gr / most) ** PAGE_HUE, (b / most) ** PAGE_HUE);
   };
   return { x, lit };
+}
+
+let alone: { x: Exhibit; hung: THREE.Object3D; lamp: ReturnType<typeof buildLantern>; s: LanternState } | null = null;
+
+/** How far its hood is down, so many seconds into this page: up a while, let down, down a while, and up again. */
+export function hoodAt(time: number): number {
+  const [up, falls, down, rises] = LANTERN_PAGE.hood;
+  const t = time % (up + falls + down + rises);
+  const eased = (k: number): number => k * k * (3 - 2 * k);
+  if (t < up) return 0;
+  if (t < up + falls) return eased((t - up) / falls);
+  return t < up + falls + down ? 1 : 1 - eased((t - up - falls - down) / rises);
+}
+
+/**
+ * The lantern by itself, hung from its chain and burning: each of `oils` in turn, one poured as the last runs low (plain oil, where there are none), or, for `hood`, its hood let down over the flame and up again. Turned by hand it swings, its oil
+ * slops and its flame leans, as at his belt. Null where its model could not be read.
+ */
+export function lanternAlone(shows: 'oils' | 'hood', oils: readonly LanternOilId[] = [], still = false): Exhibit | null {
+  const model = lanternModel();
+  if (!model) return null;
+  if (!alone) {
+    const lamp = buildLantern(model, true, LANTERN_PAGE);
+    lamp.now.uHaze.value = LANTERN_PAGE.haze[1];
+    const hung = new THREE.Group();
+    hung.add(lamp.group);
+    const box = new THREE.Box3(new THREE.Vector3(-0.1, -0.352, -0.1), new THREE.Vector3(0.1, -0.035, 0.1)); // (from its foot to its bail: the chain runs up out of the picture)
+    alone = { x: exhibit(hung, { way: 'stand', spin: 'round', from: 0.5, pitch: 0.1, fill: 0.94 }, box), hung, lamp, s: newLanternState(0.53) };
+  }
+  const { x, hung, lamp, s } = alone;
+  let burnt = false;
+  x.tick = (time) => {
+    const turn = time / LANTERN_PAGE.oil;
+    const oil = shows === 'oils' && oils.length ? oils[Math.floor(turn) % oils.length]! : null;
+    const hood = shows !== 'hood' ? 0 : still ? 1 : hoodAt(time);
+    (burnt ? driveLantern : settleLantern)({ lantern: hung, lamp }, s, time, { oil, left: 1 - LANTERN_PAGE.spends * (turn % 1), hood, carried: false });
+    burnt = true;
+    lamp.clock.value = time;
+  };
+  return x;
 }

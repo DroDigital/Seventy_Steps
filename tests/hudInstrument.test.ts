@@ -202,6 +202,18 @@ describe('the body’s two vessels', () => {
     expect(body.update({ ...whole, hp: 60, dose: 0 }, 1032).blood.would).toBe(0);
   });
 
+  it('show wounds that close in the lantern\'s light, apart from what a dose does, as long as they do', () => {
+    const body = createBodyVessels();
+    const hurt = { ...whole, hp: 90 };
+    expect(body.update(hurt, 1000).blood.balm).toBe(0);
+    let lit = body.update({ ...hurt, balm: true }, 1016);
+    for (let t = 1032; t < 2200; t += 16) lit = body.update({ ...hurt, balm: true }, t);
+    expect([lit.blood.balm, lit.blood.mends]).toEqual([1, 0]);
+    expect(lit.lively).toBe(true); // (its threads run: it is painted as often as anything that moves)
+    for (let t = 2200; t < 3400; t += 16) lit = body.update(hurt, t);
+    expect(lit.blood.balm).toBe(0);
+  });
+
   it('show what breath is owed, and go back into the case in the quiet walk', () => {
     const body = createBodyVessels();
     expect(body.update({ ...whole, breath: -20 }, 1000).breath.debt).toBeCloseTo(0.2);

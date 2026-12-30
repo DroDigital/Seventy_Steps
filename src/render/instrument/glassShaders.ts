@@ -313,6 +313,7 @@ ${VESSEL}
 uniform vec4 uMoves; // how far its end is thrown, how that leans, how far the heart's swell has come, how strong it is
 uniform vec4 uBody; // from mark to mark, where a dose would bring it, how far one works in it, how near death
 uniform float uBleeds;
+uniform float uBalm; // wounds close in the lantern's light
 const float GLASS = ${f(blood.glass)}, BORE = ${f(blood.bore)};
 
 /** How near the point is to where the glass has crazed (0 on a break). */
@@ -365,12 +366,14 @@ void main() {
       c += vec3(0.42, 0.095, 0.06) * exp(-pow((w - 0.56) / 0.26, 2.0)) * (0.35 + 0.6 * dense); // a round glass gathers the light at its foot
       c *= 1.0 - 0.55 * pow(abs(w), 8.0);
       c = mix(c, c * vec3(0.74, 0.6, 0.9), uBody.w * 0.7); // it darkens as death comes near
-      if (uBody.z > 0.0) { // a dose at work: green threads run in with it
+      float heals = max(uBody.z, uBalm);
+      if (heals > 0.0) { // a dose at work: green threads run in with it; and in the light of olibanum threads of its rose and gold
+        float rose = uBalm / (uBalm + uBody.z);
         float a = noise(vec3(x * 0.05 - uTime * 1.2, w * 0.75 + 0.5 * sin(x * 0.07 - uTime * 2.1), 11.0));
         float b = noise(vec3(x * 0.071 - uTime * 1.6, w * 0.9 - 0.4 * sin(x * 0.05 - uTime * 1.4), 27.0));
         float thread = smoothstep(0.055, 0.0, abs(a - 0.5)) + 0.8 * smoothstep(0.045, 0.0, abs(b - 0.46));
-        c = mix(c, vec3(0.56, 0.9, 0.6), min(thread, 1.0) * uBody.z * 0.62);
-        c += vec3(0.02, 0.1, 0.045) * uBody.z * dense;
+        c = mix(c, mix(vec3(0.56, 0.9, 0.6), vec3(1.0, 0.8, 0.6), rose), min(thread, 1.0) * heals * 0.62);
+        c += mix(vec3(0.02, 0.1, 0.045), vec3(0.1, 0.045, 0.02), rose) * heals * dense;
       }
       float swell = exp(-pow((x - uMoves.z) / 17.0, 2.0)) * uMoves.w;
       c += vec3(0.66, 0.17, 0.115) * swell * (1.0 - 0.5 * w * w);

@@ -92,14 +92,15 @@ export const LIGHT = {
 
 /** The investigator's lantern: a warm point light at the hip, the night's only real light. */
 export const LANTERN = {
-  color: [1, 0.82, 0.58] as Vec3,
-  intensity: 2.1, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts)
+  color: [1, 0.74, 0.4] as Vec3, // plain oil's, by the flame (2026-12-28: [1, 0.82, 0.58], which the moon's cold light on the same ground greyed from two metres on; data/lanternLook.ts has the special oils' and what each turns to at the rim)
+  intensity: 2.29, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts); 2026-12-28: 2.1 before, and as bright to the eye as that with its deeper colour
   indoors: { // The light cast under a dungeon roof (render/dungeonLantern.ts)
     gain: 0.55, // share of outdoor brightness in an unlit passage
     litGain: 0.28, // share where the room's own lamps light the way
     fullLight: 0.65, // incident luma for the full reduction
-    neutral: 0.55, // how far the cast light moves toward grey at the same brightness
+    neutral: 0.42, // how far the cast light moves toward grey at the same brightness (2026-12-28: 0.55 of a paler light; no moon cools it here)
     reach: 0.7, // share of the current range, including the lens and supernatural darkness
+    oil: { gain: 0.72, reach: 0.95 }, // and both while a special oil burns in it (2026-12-28): it lights a room as far as what it does there
     ease: 4, // per second, across thresholds and between pools of light
   },
   court: 0.45, // and in the open, in a horror's court, where that court's great lights light the way (2026-12-27: it burnt whole on top of them, and the ground at the investigator's feet outshone the horror)
@@ -278,6 +279,7 @@ export const INPUT = {
   flickCooldown: 12, // steps between flick switches
   stickFlick: 0.7, // right-stick flick threshold...
   stickRearm: 0.35, // ...and the level it must return under before the next flick
+  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
 };
 
 /** Hit feedback and figure animation in the renderer. */

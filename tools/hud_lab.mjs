@@ -74,6 +74,15 @@ const STATES = {
   silver: { place: 'lattice', run: async (l) => { Object.assign(l.g.player, { silvered: true, silver: 7, ammo: 5 }); await l.wait(700); } },
   oil: { place: 'snow', run: async (l) => { Object.assign(l.g.player, { oil: 4 }); await l.wait(700); } },
   salts: { place: 'street', run: async (l) => { Object.assign(l.g.player, { oil: 4, salts: { copper: 3, verdigris: 1, potash: 0 }, salt: 'copper' }); await l.wait(500); l.emit('SaltChosen', { salt: 'copper' }); await l.wait(500); } },
+  // the lantern: said as it is worked, and nothing of it stands
+  lantern_burns: { place: 'street', run: async (l) => { l.body(0.6); l.lantern({ oil: 'olibanum', share: 0.62, flasks: { olibanum: 1, petrol: 1 }, next: 'petrol', burnt: ['olibanum'] }); await l.wait(900); } },
+  lantern_chosen: { place: 'street', run: async (l) => { l.lantern({ flasks: { sanctuary: 2, petrol: 1 }, burnt: ['sanctuary'] }); l.choose(2); await l.wait(420); }, strip: { at: [0, 60, 130, 220, 400, 900, 1500, 1800, 2100], clip: [320, 620, 640, 90], rate: 0.6, before: async (l) => { l.lantern({ flasks: { sanctuary: 2, petrol: 1 }, burnt: ['sanctuary'] }); l.choose(1); await l.wait(240); }, go: (l) => l.choose(1) } },
+  lantern_dark: { place: 'snow', run: async (l) => { l.lantern({ flasks: { dothur: 2 } }); l.choose(1); await l.wait(420); } },
+  lantern_violet: { place: 'dream', run: async (l) => { l.lantern({ flasks: { ghazi: 3 }, burnt: ['ghazi'] }); l.choose(1); await l.wait(420); } },
+  lantern_hood: { place: 'snow', run: async (l) => { l.lantern({ flasks: { ghazi: 3 }, next: 'ghazi' }); l.choose(1); await l.wait(420); } },
+  lantern_next: { place: 'dream', run: async (l) => { l.lantern({ flasks: { petrol: 1, river: 2 }, next: 'petrol', burnt: ['petrol', 'river'] }); l.pour('petrol'); await l.wait(420); } },
+  lantern_none: { place: 'street', run: async (l) => { await l.wait(200); l.choose(1); await l.wait(420); } },
+  lantern_already: { place: 'snow', run: async (l) => { l.lantern({ oil: 'petrol', share: 0.95, flasks: { petrol: 2 }, next: 'petrol', burnt: ['petrol'] }); l.emit('Refused', { entity: l.g.player.id, want: 'lantern' }); await l.wait(420); } },
   bright: { place: 'snow', run: async (l) => { l.body(0.62, 0.5); l.mind(55); Object.assign(l.g.player, { oil: 3, reagent: 1, echoes: 4210 }); l.g.mind.insight = 7; await l.wait(700); } },
   // the middle
   prompt_rest: { place: 'night', run: (l) => l.wait(500) },

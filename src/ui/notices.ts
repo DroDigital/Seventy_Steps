@@ -23,6 +23,8 @@ export interface Look {
   colour?: string;
   /** It waits its turn, however many wait before it. */
   must?: boolean;
+  /** It answers a press, at once, in the place of the last answer of this name (ui/noticeFade.ts). */
+  stead?: string;
 }
 
 export type Say = (text: string, look?: Look) => void;
@@ -76,7 +78,7 @@ export function createNotices(slot: Slot, mute: () => boolean): Notices {
   const clock = createNoticeClock(performance.now());
 
   return {
-    say: (text, look) => void ((look?.must || !mute()) && board.say(text, clock.now, look?.must, look)),
+    say: (text, look) => void ((look?.must || !mute()) && board.say(text, clock.now, look?.must, look, look?.stead)),
     clear: () => board.clear(clock.now),
     update(page, held, seen) {
       clock.set(page, held);

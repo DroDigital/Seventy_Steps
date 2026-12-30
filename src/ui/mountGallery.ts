@@ -10,6 +10,7 @@ import { createFlames } from '../render/flames';
 import { allEffectsOn, computeFx } from '../render/fx';
 import { tint } from '../render/meshKit';
 import { loadFigureModels } from '../render/figureModels';
+import { loadLanternModel } from '../render/lanternModel';
 import { loadMountModels } from '../render/mountModels';
 import { createPipeline } from '../render/pipeline';
 import { updatePostUniforms } from '../render/postPass';
@@ -54,7 +55,7 @@ export async function startMountGallery(): Promise<void> {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0.024, 0.026, 0.038);
   const camera = new THREE.PerspectiveCamera(42, RENDER.width / RENDER.height, 0.1, 90);
-  await Promise.all([loadFigureModels(['investigator']), loadMountModels(), loadFireBook()]); // the driver, and the flames in the lamps, as the game has them
+  await Promise.all([loadFigureModels(['investigator']), loadLanternModel(), loadMountModels(), loadFireBook()]); // the driver with his lantern, and the flames in the lamps, as the game has them
   const make = (id: OfferedMountId): RideInPlace => rideInPlace(id, scene);
   const mounts: Record<OfferedMountId, RideInPlace> = { grey: make('grey'), automobile: make('automobile') };
   mounts.automobile.show(false);

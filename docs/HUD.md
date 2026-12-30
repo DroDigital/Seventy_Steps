@@ -79,7 +79,7 @@ eye to where it came from, a loss that jolts throws the pupil wide. By a lamp it
 - **Blood**: a glass tube 13 px thick, out of a brass socket in the case, with a brass collar at its far end. Its length is what the body can bear: 212 px at the start's 160, longer with every level of Vigour, with an etched mark at every fifty. Lit like the ball, from the upper left: a thin hard light along the top of the
   glass, and along its foot the soft one that a round glass gathers. The liquid climbs the glass at its end and has a bright lip: that is where one reads it. Slow threads turn in it, and with each beat of the heart a swell runs out from the eye: hardly to be seen in a whole body, plain in one at death's door.
   - **A blow** throws it: it sloshes and settles, and the whole instrument is knocked a little away from where the blow came from. What it took stays on the glass as a film, thins, and runs off.
-  - **What a dose would give** is a fine green notch in the glass, while one is hurt and has one; while a dose works, green threads run in with the blood.
+  - **What a dose would give** is a fine green notch in the glass, while one is hurt and has one; while a dose works, green threads run in with the blood. In the light of olibanum they are rose and gold, for as long as wounds close in it.
   - Under a third the blood is dark and the glass crazed. While the Unmoored mind wears the body away, magenta wisps leave the blood's end.
 - **Breath**: a tube of 8 px under it, longer with Endurance, a straw-pale mist in it and at its end the ball: the exact mark. It rushes back with a run and leaves a paleness behind that is gone in a quarter of a second. Winded, the mist is grey and the ball dull, and a notch shows where a run can be taken up again; what is owed grows dark red
   from the foot. Asked for what there is not, it starts and reddens.
@@ -94,7 +94,9 @@ instrument stands there without its eye, painted as the companion's is (`src/ui/
 - The word under a thing, and its key as the menus draw keys, come when it changes, when it is called for (hurt and doses left; the mind Fractured; the cylinder empty; `ui/hudCalls.ts`) or asked for
   in vain, and go again. A thing called for is lit and lifted.
 - **A ring round a thing runs out with what it does**: the Reagent's hold on the body (8 s), Laudanum's on the mind (10 s).
-- The belt takes further things (`belt.add`): the lantern's oils, when they come.
+- **The lantern is not on it**, and nothing of the lantern stands on the HUD. It was tried there on 2026-12-30, small, with the oil's name and the next one beside it, and the author would not have it: "I don't like that you put it there, it clutters the clean look". What burns, how much of it is left, that it fails and that
+  it is hooded are seen in the lantern at the hip and in its light. What cannot be seen there is said once, where the notices are.
+- The belt takes further things (`belt.add`).
 
 ### The compass (top right)
 - A brass pocket compass, 140 px: the ground seen, clearer than it was; N, E, S and W on its rim, turning with the view (or north up, as set). The investigator's arrow is over everything, and what lies under it gives way.
@@ -110,6 +112,8 @@ instrument stands there without its eye, painted as the companion's is (`src/ui/
 From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what is overheard. Each moves up for what comes under it.
 - **The prompt**: key, words at 16 px, on a dark with no edge.
 - **A notice** is a small composition and no longer a line of capitals: its mark (the eye, a quill, the Elder Sign, a horror) in its colour, what it says at 17 px, and under it at 14 px what can be done about it.
+- **What answers a press** is a notice that waits for nothing (`stead` in `ui/noticeFade.ts`): the oil chosen for the lantern, with its mark in the oil's colour and how many flasks there are (`ui/lanternWords.ts`). The next press puts the next in its place with no fade between, and a notice it found standing comes up again after it.
+  It is gone in two seconds.
 - **What a blow did** (parried, riposte, guard broken, interrupted) is said at the foe, the moment it happens, and waits for nothing.
 - **The line a journey leaves standing** (docs/VEIL.md) comes to rest where the notices are, over the prompt. Until it has gone the notices and what is overheard wait for it, and in a narrow picture the first steps' card does (`said` in `ui/hud.ts`). While the world is apart there is no HUD at all: it goes in a fifth of a second.
 - **The gaze and the stone** (what a horror lays on one until it breaks) stand here in the middle, where the eyes are, and no longer in the far corner.

@@ -1,4 +1,4 @@
-/** What the slain leave, as it is seen (docs/LOOT.md): the twelve figures, how each is thrown and lands, and the life it keeps. */
+/** What the slain leave, as it is seen (docs/LOOT.md): the eighteen figures, how each is thrown and lands, and the life it keeps. */
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { isRare, LOOT_IDS, type LootId } from '../src/data/foeLoot';
@@ -32,7 +32,7 @@ const wheres = (f: Figure): THREE.Matrix4[] => {
   return out;
 };
 
-describe('the twelve things on the ground', () => {
+describe('the eighteen things on the ground', () => {
   it('are all built by their model, with finite geometry and vertex colours, and share what they are made of', () => {
     for (const id of LOOT_IDS) {
       const [a, b] = [buildFigure(lootModel(id, 3)), buildFigure(lootModel(id, 3))];

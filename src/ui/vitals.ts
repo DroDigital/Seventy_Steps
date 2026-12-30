@@ -14,6 +14,7 @@ import type { Game } from '../systems/components';
 import type { GameEvents } from '../systems/gameEvents';
 import { laudanumMax } from '../systems/levels';
 import { saltColour, saltName } from '../systems/salts';
+import { burning } from '../systems/lanternLight';
 import { bleeding } from '../systems/sanity';
 import { createBelt, type Belt } from './belt';
 import { createBodyVessels } from './bodyVessels';
@@ -99,6 +100,7 @@ export function createVitals(g: Game, parent: HTMLElement, say: Say): Vitals {
           again: Math.min(s.max, STAMINA.sprintResume),
           dose: p.reagent > 0 ? REAGENT.heal : 0,
           mends: p.mended / (REAGENT.mend * SIM.hz),
+          balm: !!burning(g)?.mend && h.hp > 0 && h.hp < h.max,
           heart: HEART,
           bleeds: bleeding(g),
           quiet: calm > 0.12,

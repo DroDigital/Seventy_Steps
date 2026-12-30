@@ -15,6 +15,7 @@ import { createFooting } from './atm/footing';
 import { createNightVoices } from './atm/voices';
 import { createSpace } from './atm/space';
 import { createMindEars } from './atm/dread';
+import { createLanternVoice } from './lanternVoice';
 import { createPlaces } from './atm/places';
 
 /** How a recording is played: `lowpass`, Hz, if it is heard through something duller than the way there; `bus`, where to (the one-shots' unless told). */
@@ -42,7 +43,7 @@ export interface AtmAudioPart {
 }
 
 export function createAtmosphereAudio(ctx: AtmAudioContext): AtmAudioPart {
-  const parts: AtmAudioPart[] = [createSpace(ctx), createNightVoices(ctx), createFooting(ctx), createMindEars(ctx), createPlaces(ctx)];
+  const parts: AtmAudioPart[] = [createSpace(ctx), createNightVoices(ctx), createFooting(ctx), createMindEars(ctx), createPlaces(ctx), createLanternVoice(ctx)];
   return {
     update(fx, seconds, camera, paused) {
       for (const p of parts) p.update(fx, seconds, camera, paused);

@@ -1,0 +1,40 @@
+/**
+ * The words of the lantern and its oils (2026-12-28; docs/LANTERN.md): what each oil is called once it has burnt, and what it does; what the HUD says of
+ * them, its two buttons, the Field Guide's pages. By its look, before it has burnt, an oil is named as the merchants name it (data/wares.ts).
+ */
+export const EN_OILS = {
+  'ctl.pour': 'Fill the lantern, or hood it',
+  'ctl.oil': 'Oil for the lantern',
+  'pad.held': '{button} (hold)',
+  'lantern.hood': 'The lantern’s hood',
+  'lantern.none': 'No oil for the lantern',
+  'lantern.burning': 'It is burning already',
+  'lantern.next': 'Next: {name} ×{n}',
+  'lantern.olibanum': 'Oil of olibanum',
+  'lantern.olibanum.note': 'Burns rose and gold in the lantern. You, and whoever stands with you in its light, mend a little with every breath. {oil} chooses the oil, {pour} pours it in.',
+  'lantern.olibanum.found': 'Oil of olibanum · Wounds close in its light',
+  'lantern.petrol': 'Petrol',
+  'lantern.petrol.note': 'Burns white and fierce in the lantern. Every foe its light falls on is seared, over and over, for as long as it stands there. {oil} chooses the oil, {pour} pours it in.',
+  'lantern.petrol.found': 'Petrol · Its light sears every foe it falls on',
+  'lantern.sanctuary': 'Sanctuary oil',
+  'lantern.sanctuary.note': 'Burns tall and still in the lantern. Whatever fears the light keeps out of it, and waits at its edge until it goes out. In it your mind loses only half of what it would. {oil} chooses the oil, {pour} pours it in.',
+  'lantern.sanctuary.found': 'Sanctuary oil · What fears the light keeps out of it',
+  'lantern.river': 'River oil',
+  'lantern.river.note': 'Drawn from the river under Kingsport. Burns cold and green in the lantern, and casts no shadow. Foes see you from little more than half as far in its light, and are slow to be sure of you. {oil} chooses the oil, {pour} pours it in.',
+  'lantern.river.found': 'River oil · Its cold light hides you',
+  'lantern.ghazi': 'Oil of Ibn Ghazi',
+  'lantern.ghazi.note': 'Burns violet in the lantern, and fills the air with bright dust. The unseen shows in its light, what lies in wait is turned out of hiding, and your blows land harder on whatever stands there. {oil} chooses the oil, {pour} pours it in.',
+  'lantern.ghazi.found': 'Oil of Ibn Ghazi · The unseen shows in its light',
+  'lantern.dothur': 'Oil of Dothur',
+  'lantern.dothur.note': 'Burns a deep red in the lantern, and kings and armies go by in its light. It gives you heart, and your breath back sooner; your foes stand and stare, and are slower to strike. {oil} chooses the oil, {pour} pours it in.',
+  'lantern.dothur.found': 'Oil of Dothur · It gives you heart and stupefies your foes',
+  'loot.some.lantern': 'oils for the lantern',
+  'beast.shuns': 'Fears the light: it keeps out of the lantern’s while sanctuary oil burns there.',
+  'guide.title.lantern': 'Oils for the lantern',
+  'hint.lantern': 'Lamp oil burns in the lantern for as long as you like. Other oils burn there for a minute or so, each in a colour of its own, and each does something to those who stand in its light, friend or foe. {oil} chooses one, {pour} pours it in. You know each by its look until you have burnt it.',
+  'guide.title.hood': 'The lantern’s hood',
+  'hint.hood': 'With no oil chosen, {pour} draws the hood down over the lantern’s flame, or opens it. Under the hood it gives no light: foes see you from less far, and the oil in it is kept for later. What feared its light will come. A mind that is Unmoored puts the lantern out by itself.',
+  'guide.title.shy': 'What fears the light',
+  'hint.shy': 'To some creatures light is hateful. While sanctuary oil burns in your lantern they will not come into it: they circle at its edge, and strike no one inside. As the oil fails they come nearer, and once it is out, or hooded, they come at once. One driven into a corner turns and fights. The Bestiary says which they are.',
+} as const;
+export type OilsKey = keyof typeof EN_OILS;

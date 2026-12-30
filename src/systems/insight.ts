@@ -18,6 +18,7 @@ import { giveStones, takeUp } from './arms';
 import { takeErrand } from './errands';
 import { grantKeepsake, oilCarry } from './keepsakes';
 import { giveRounds } from './gun';
+import { isBared } from './lanternLight';
 import { addVial } from './reagent';
 import { loseSanity, tollOnce } from './sanity';
 import { PASSAGE_NEED } from './veil';
@@ -45,7 +46,7 @@ export function changeInsight(g: Pick<Game, 'mind' | 'events'>, change: number, 
 export function inSight(g: Game, id: Entity): boolean {
   const c = g.ecs.c;
   if (isAbsent(g, id) || isConcealed(g, id) || isUnseen(g, id)) return false;
-  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null) return false;
+  if (c.brain.get(id)?.def.params.hide === 'invisible' && c.actor.get(id)?.move === null && !isBared(g, id)) return false;
   const from = playerEye(g);
   const to = aimPoint(g, id)!;
   if (dist3(from, to) > SANITY.sightRange) return false;

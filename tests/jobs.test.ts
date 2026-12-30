@@ -204,8 +204,8 @@ describe('the work stands still while the menu comes', () => {
     const readers = (readdirSync('src', { recursive: true }) as string[])
       .filter((file) => file.endsWith('.ts'))
       .map((file) => ({ file, source: readFileSync(`src/${file}`, 'utf8') }))
-      .filter(({ source }) => source.includes('fetch(') && source.includes('parseModel('));
-    expect(readers.length).toBeGreaterThanOrEqual(4);
-    for (const { file, source } of readers) expect(source, file).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parseModel\(/);
+      .filter(({ source }) => source.includes('fetch(') && /parse(Model|Lantern)\(/.test(source));
+    expect(readers.length).toBeGreaterThanOrEqual(5); // (the lantern's own among them)
+    for (const { file, source } of readers) expect(source, file).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parse(Model|Lantern)\(/);
   });
 });

@@ -4,8 +4,8 @@
  *
  *   node tools/loot_shots.mjs <out dir> [options] things|toss:<id>|kill:<foe>[:<id>,<id>]|take:<id>|eye|row|column|far|seen ...
  *
- *   things        each of the twelve at rest, close, on one sheet        eye     all twelve about the investigator, from the game's own camera
- *   row           all twelve in a row, near                              column  a star-stone and a shard from near, 14, 30 and 50 metres
+ *   things        each of them at rest, close, on one sheet (the lantern's six oils among them)        eye     all about the investigator, from the game's own camera
+ *   row           all of them in rows, near                             column  a star-stone and a shard from near, 14, 30 and 50 metres
  *   toss:<id>     one thrown from a body: a row of frames                take:<id>  one taken up: a row of frames
  *   kill:<foe>    a foe killed before the investigator, from the game's own camera, and what it leaves (what is rolled, or the things named)
  *   far           the twelve strewn 4 to 26 metres ahead, from the game's own camera
@@ -156,7 +156,7 @@ const TAKES = {
     const shots = [];
     for (let i = 0; i < 2; i++) {
       await step(40);
-      shots.push(await shoot(Math.max(1.5, o.zoom), `the twelve, ${i ? 'a little later' : 'at rest'}`));
+      shots.push(await shoot(Math.max(1.5, o.zoom), `all of them, ${i ? 'a little later' : 'at rest'}`));
     }
     clear();
     return shots;

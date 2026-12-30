@@ -27,6 +27,9 @@ import { CAST } from '../src/data/speechCast.ts';
 import { WANDERINGS } from '../src/data/wanderers.ts';
 import { WEAPONS } from '../src/data/weapons.ts';
 import { KEEPSAKES } from '../src/data/keepsakes.ts';
+import { LOOT_OF, PURSES } from '../src/data/foeLoot.ts';
+import { LANTERN_OIL_IDS } from '../src/data/lanternOils.ts';
+import { SHOPS } from '../src/data/wares.ts';
 
 const sitesOf = (kind: 'signs' | 'gates'): string[] => Object.values(SITES).flatMap((s) => s[kind].map((x) => x.id));
 /** The signs a dungeon's rooms stand (the Library's archive, the Witch House's stair): they are sites too. */
@@ -69,6 +72,15 @@ describe('the keep lists name what the full game has', () => {
     expect([...KEEP.errands]).toEqual(fetched);
     expect(missing(fetched.map((id) => ERRANDS[id].poi), KEEP.pois)).toEqual([]);
     expect(missing(KEEP.shutIns.map((id) => `npc:${id}`), KEEP.voices)).toEqual([]);
+  });
+
+  // (2026-12-28: an oil for the lantern that a trader, a creature or a place of the demo begins to have is added to its list, or it would be sold with no name)
+  it('every oil for the lantern to be had in it, and no other', () => {
+    const sold = [...KEEP.npcs, 'wayside'].flatMap((who) => SHOPS[who] ?? []);
+    const carried = KEEP.entities.flatMap((id) => (LOOT_OF[id] ? Object.keys(PURSES[LOOT_OF[id][0]]) : []));
+    const left = POIS.flatMap((p) => ((KEEP.pois as readonly string[]).includes(p.id) && p.vessel ? [p.vessel] : []));
+    const had = new Set<string>([...sold, ...carried, ...left]);
+    expect([...KEEP.lanternOils]).toEqual(LANTERN_OIL_IDS.filter((id) => had.has(id)));
   });
 
   it('the realms and weapons the prune rules list are the data\'s', () => {

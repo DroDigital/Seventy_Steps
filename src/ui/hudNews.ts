@@ -11,6 +11,7 @@ import { REGIONS } from '../data/regions';
 import type { Game } from '../systems/components';
 import { creatureOf } from '../systems/creatures';
 import type { Banner } from './banner';
+import { oilChosen, oilRefused, oilTurns, type LanternLine } from './lanternWords';
 import { createQuestNews } from './noticeFade';
 import type { Say } from './notices';
 
@@ -54,6 +55,10 @@ export function createHudNews(g: Game, say: Say, great: Pick<Banner, 'show'>, tr
     if (goal?.kind !== 'hunt' || e.n >= e.of || (tracked() && g.overworld!.tracked === e.quest)) return;
     say(t('hud.hunted', { name: story(getEntity(goal.kinds[0]!)?.name ?? ''), n: e.n, of: e.of }), { mark: 'skull' });
   });
+  const ofLantern = (line: LanternLine | null): void => void (line && say(line.text, { mark: 'lantern', colour: line.colour, stead: 'lantern' })); // (2026-12-30: said as it is chosen, and nothing of it stands on the HUD: what burns is seen in the lantern)
+  on('LanternOilChosen', () => ofLantern(oilChosen(g)));
+  on('LanternFed', (e) => ofLantern(oilTurns(g, e.oil)));
+  on('Refused', (e) => void (e.entity === g.player.id && e.want === 'lantern' && ofLantern(oilRefused(g))));
   on('RestRefused', () => say(t('hud.noRest'), { mark: 'elder', tone: 'ill' }));
   on('Notice', ({ text, must, mark, tale }) => say(text, { must, mark, ...(tale && { tone: 'tale' as const }) }));
 }

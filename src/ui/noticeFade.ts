@@ -56,8 +56,10 @@ export interface NoticeBoard<Look = unknown> {
    * With `NOTICE.queued` waiting already it is dropped, unless it is one that `must` be read: such a one always waits its turn, and for a screen it can
    * be read on (2026-12-28: a horror's fall says its star-stone, its relic, its Echoes and the favour done before the one line that names the next
    * favour, and that was the one lost; and at a lit door the talk opened over it).
+   * `stead`: it answers a press of the hand (2026-12-30, the oil chosen for the lantern), and so waits for nothing: it takes the place of the last such
+   * answer, however fast they are pressed; and what it finds up besides, that has not stood its time, comes up again after it.
    */
-  say(text: string, now: number, must?: boolean, look?: Look): void;
+  say(text: string, now: number, must?: boolean, look?: Look, stead?: string): void;
   /**
    * Takes the next that waits, once the one up has stood in full. `seen`: whether a notice can be read on the screen now. While it cannot (a talk, a
    * menu, a veil, a death), one that must be read is laid aside until it can; the rest run their course unread.
@@ -106,6 +108,7 @@ interface Said<Look> {
   text: string;
   must: boolean;
   look?: Look;
+  stead?: string;
 }
 
 export function createNoticeBoard<Look = unknown>(put: (text: string, look?: Look) => string): NoticeBoard<Look> {
@@ -126,10 +129,15 @@ export function createNoticeBoard<Look = unknown>(put: (text: string, look?: Loo
     put('');
   };
   return {
-    say(text, now, must = false, look) {
+    say(text, now, must = false, look, stead) {
       if (!text || waiting.some((w) => w.text === text)) return;
       const age = now - at;
       if (text === up.text && !noticeGone(age, holds)) return void (at = now - NOTICE.fadeIn); // said again while it is up: it stands afresh at once, not twice
+      if (stead) {
+        const again = up.stead === stead && !noticeGone(age, holds);
+        if (!again && age < holds) waiting.unshift(up);
+        return show({ text, must, look, stead }, again ? now - NOTICE.fadeIn : now); // (one answer gives way to the next with no fade between)
+      }
       if (age >= holds && (readable || !must)) return show({ text, must, look }, now);
       if (must || waiting.filter((w) => !w.must).length < NOTICE.queued) waiting.push({ text, must, look }); // it stands in full before the next takes its place (round 19: two at once, the first was lost)
     },

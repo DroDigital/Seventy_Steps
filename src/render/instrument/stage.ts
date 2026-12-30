@@ -90,7 +90,7 @@ function createInstrumentStage(eyed: boolean): InstrumentStage | null {
   const shared: Uniforms = { uTime: { value: 0 }, uPx: { value: 1 } };
   const vessel = (): Uniforms => ({ uTube: { value: new THREE.Vector4() }, uFull: { value: new THREE.Vector4() } });
   const breathes = piece(scene, 0, BREATH_FRAG, page, shared, { ...vessel(), uBreath: { value: new THREE.Vector4() }, uFlow: { value: new THREE.Vector2() } });
-  const bleeds = piece(scene, 1, BLOOD_FRAG, page, shared, { ...vessel(), uMoves: { value: new THREE.Vector4() }, uBody: { value: new THREE.Vector4() }, uBleeds: { value: 0 } });
+  const bleeds = piece(scene, 1, BLOOD_FRAG, page, shared, { ...vessel(), uMoves: { value: new THREE.Vector4() }, uBody: { value: new THREE.Vector4() }, uBleeds: { value: 0 }, uBalm: { value: 0 } });
   const face = piece(scene, 2, DIAL_FRAG, page, shared, {
     uEye: { value: target.texture },
     uEyed: { value: eyed ? 1 : 0 },
@@ -158,6 +158,7 @@ function createInstrumentStage(eyed: boolean): InstrumentStage | null {
       (bleeds.u.uMoves.value as THREE.Vector4).set(b.slosh, b.tilt, ...b.swell);
       (bleeds.u.uBody.value as THREE.Vector4).set(b.marks, b.would, b.mends, b.low);
       bleeds.u.uBleeds.value = b.bleeds;
+      bleeds.u.uBalm.value = b.balm;
       place(breathes, breath, s);
       (breathes.u.uBreath.value as THREE.Vector4).set(s.winded, s.again, s.debt, s.refused);
       (breathes.u.uFlow.value as THREE.Vector2).set(s.flow, s.tide);

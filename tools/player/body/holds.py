@@ -273,6 +273,7 @@ def left():
     out['gun'] = mirrored([*held[:2], *first(TRIGGER, (4, 82, 14), -22, pad=0.45), *held[5:]])  # (a finger is longer than the way to a trigger: it stands off the frame and comes in across it)
     out['gun:clear'] = mirrored([*held[:2], *first(BESIDE, (6, 8, 5), -28), *held[5:]])  # laid along the frame: as he draws, and as he loads
     out['laudanum'] = off('laudanum', 0.031)
+    out['vial'] = off('vial', 0.036)
     out['syringe'] = darted('syringe', 0.0165)
     out['flask'] = off('flask', 0.044)
     out['powder'] = off('powder', 0.030)

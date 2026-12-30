@@ -302,7 +302,7 @@ export const LIGHTS = {
     fire: { height: 1.05, base: -0.45, count: 4, spread: 0.21, bed: 0.36, heap: 0.2 },
   } as Record<'torch' | 'lamp' | 'fire', { height: number; base: number; count: number; spread: number; bed: number; heap: number }> & Partial<Record<LightKind, { height: number; base: number; count: number; spread: number; bed: number; heap: number }>>,
   sight: { perFrame: 10, pull: 0.1, lift: 0.4, rise: 12, fall: 16, forget: 1 }, // what the eye sees of them (render/lightSight.ts, round 37): lights looked at a frame, the metres before a light and above it that the ray is sent to, the share's ease in and out (a second), and the seconds out of reach before one starts afresh
-  lantern: { color: [1, 0.82, 0.58] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts)
+  lantern: { color: [1, 0.74, 0.4] as Vec3, halo: 0.34, haloGain: 0.6 }, // the investigator's own, which lights by its own rules (lantern.ts); its colour is `LANTERN.color`'s (tuning.ts), where no flame of its own says what it burns with
   kinds: {
     lamp: { color: [1, 0.8, 0.52], strength: 2.6, range: 11, halo: 1.4, haloGain: 0.8, flicker: 0.03 }, // a pool about six metres across under a lamp three and a half up, and the walls about it
     window: { color: [1, 0.76, 0.48], strength: 1.1, range: 6.5, halo: 0.9, haloGain: 0.44, flicker: 0 }, // a warm patch on the wall and ground before it

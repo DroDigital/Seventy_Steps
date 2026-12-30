@@ -8603,6 +8603,145 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **What fell short.** Nobody who made this can hear, so whether a sound is *right* for its place is the author's to say. By plain tone two places differ no more than before, and a hall or an arena at rest moves no more in ten seconds than it did. The recordings add 66 MB to the game.
   Cthulhu's sounds are for his court as it stands on `main`; the remade fight at sea (`claude/wonderful-rubin-tpygge`) will want its own.
 
+## 2026-12-28 and 29, the lantern: its body, its flame, its light, and what it burns (asked: "The lantern's combustion is now more dynamic and realistic. Players can acquire various oils to fuel the lantern, providing temporary buffs within its radius. These effects include friendly health regeneration, minor damage-over-time burns to enemies, and deterrence of specific foes that only approach when the light is extinguished, among other enhancements.")
+
+And, sent while it was being built: "Make the lantern look as good as possible overall in every way"; "the lantern light as well of course"; "While you're at it dramatically improve the model of the lantern."; "you can websource a fitting one that is is touched
+up in code perfectly for both implementation, color, shading, lighting, reflections, decorations, and subtle lovecraftian accents, etc."
+
+- **How it was read.** The first message is phrased as a line of a changelog, and none of it was in the game, so it was taken as the request. The whole of it, as built, with its plan and its reasons, is `docs/LANTERN.md`; here is what was chosen where a
+  choice was open, what was tried and thrown away, what was measured and what fell short.
+
+### The body
+
+- **Poly Haven's "Lantern 01" (CC0), taken apart and put together again** (`tools/lantern/build.py`). First begun wholly in code; the author then said it might come from the web, and it is the better for it: the rivets, the dents and the four-thousand-pixel patina
+  of a real lamp are not things one models. Every free lantern that could be had was looked at; the rest were toys, of the wrong century, or behind a sign-in.
+- **The tank is glass**, against the source, which has a brass one. In play the lantern is twenty-five pixels tall, and what burns in it must be read at that size from behind: a band of coloured oil can be, a change of flame alone cannot.
+- **The accents are found, not announced**: eight arms with suckers cradle the tank and eight are on its cap, the shoulder is scaled, barnacles sit on the foot, and into the plate at the hood's back somebody has scratched the branch of the Elder Sign. (The arms are gone since 2026-12-30: the entry "the lantern engraved".)
+- **It weighs 14 MB and 53,000 triangles**; the companion's and the menus' figures share the one file.
+- **Kept from round 81**: "the ring/chain" and the wiggle, both the author's. **Kept from round 83**: nothing of it rings or clatters.
+
+### The flame
+
+- **It is worked, not drawn**: ten heights of gas, 240 steps a second, and everything else read off it (the light, where it falls from, the halo, the glow in the brass, the smoke, half of its sound). Before, the light, the halo and the flame had a sine each and knew nothing of one
+  another. Measured over half a minute each: at rest its light moves between 0.55 and 1.11 of its strength and the flame between 32 and 49 mm; walking it leans 6 mm; running 12 mm, and the light goes from 0.30 to 1.24; put out it is dark in a fifth of a second.
+- **A gale gets in.** At first it burned more calmly in one than on a still night, for the lantern's glass took all of the wind and nothing was left of it. Now the gusts come down the tubes and in under the hood: it is taller, 35 to 57 mm, lies over 7 mm to
+  the lee and its light moves by half as much again (0.64 to 1.41).
+- **It leans into his hurry, not away from it.** In a closed glass the cold air is the heavier and goes to the back.
+- **A room never blinks**: what falls on the world leaves out the quickest of it.
+
+### The light
+
+- **Warmer, not brighter.** Its colour went from (1, .82, .58) to (1, .74, .4), an ember's red at the rim. On the hub's cobbles the pool's mean is 79.3 of 255 where it was 81.5, and its red over its blue 1.18 where it was 0.97. "Darkness is wanted" stands.
+- **What stands in it keeps its own colours**, in steps of brightness, as people do. The rings and patches of wrong colour in the old pool came from the realm's sixty-four colours, which hold two or three for lamplight on stone. Tried first and thrown away: thirteen colours of the palette
+  given to lamplight (the moon's glow on the clouds went orange), then 24 and 48 steps of its own by place (they would have needed 146 measured views, and a new one with each new place). Its own colours need no table, cost less, and the mean error over the nineteen realms fell from
+  0.033 to 0.022 (OKLab). Beyond the pool the realm's palette is as it was.
+- **It throws the shadow of its own brass and of his legs.** A body in one of the dark bars loses a third of it at the most, so that no foe is lost in one.
+- **The two old faults did not come back**: the burnt-out disc on snow and marble, and the rings of wrong colour (both mended on 2026-12-23).
+- **No ring either where an oil's light ends** (the author, 2026-12-29: "there shouldn’t be a ring"). An oil works as far as its light goes, and to say how far that is I had drawn thin threads of gold light there, on the ground and up the walls. They are out, and so is the
+  line of the field guide that spoke of them. The light says it by itself: each oil's own goes as far as the oil works and a fifth farther, where the last of it is gone, so what the eye takes for its end is the end of what it does (olibanum 7.2 m, petrol and Kingsport's 7.8, Ibn Ghazi's and Dothur's 8.4, plain oil
+  8.5 as before, sanctuary 9). Measured outward on a floor, by the world's own shader: it only ever grows darker, and the farther out the more gently, so there is no line and no edge of a disc; where the oil's work ends 3 to 4 hundredths of the light are left. It draws in as the oil fails.
+  And since the light is all that says it now, what the oil does goes by the light in the two things it did not before: it reaches farther with the starry lens, and less far in a horror's darkness.
+
+### The oils
+
+| Oil | Lasts | Reaches | Does |
+|---|---|---|---|
+| Olibanum | 45 s | 6 m | mends 0.8 % of a life each second: a third of one in all; a companion and allies too |
+| Expedition petrol | 40 s | 6.5 m | 2 of damage every half second to each foe (a horror half as often); those weak to fire take more |
+| Sanctuary oil | 75 s | 7.5 m | what fears the light keeps out of it; the mind loses half |
+| Oil from under Kingsport | 75 s | 6.5 m | foes see him from 0.55 of the way, and are sure of him half as fast |
+| Oil of Ibn Ghazi | 75 s | 7 m | the unseen is seen, what lies in wait is flushed out, and a bared foe takes 12 % more |
+| Oil of Dothur | 50 s | 7 m | the mind gains 0.6 a second, breath comes back 1.35 times as fast; foes lose one step in three of their wait between blows, a horror one in six |
+
+- **Plain lamp oil never runs out.** A lantern that goes dark because one is poor is a punishment for losing, and the first hours are hard enough.
+- **Which foes keep out of sanctuary oil's light: only those whose tale says so.** Ghasts, Mi-Go, bholes, and the beast in the cave. Polyps, shantaks, night-gaunts, gugs and rats were weighed and left out: the light parting the rats is still a picture only.
+  They stop at its edge, circle it, give ground as he comes, and come in when it goes out; struck from inside it they draw off, so that it is a shelter and no hide to shoot from; and one that is cornered fights. Seen in the running game: two ghasts in the city of the Gugs and three Mi-Go on the
+  Akeley farm's road stood off for as long as it burned, and came as he let the hood down. The three Mi-Go stood in one another as they did, so they keep four metres apart there now (the closest two of three were 1.8 to 8.1 m apart over forty seconds and are 4.2 to 9.9; of five, 1.5 to 3.1 and now 4.2 to 6.0).
+- **Against the Haunter of the Dark it counts as a lit lamp of half the strength**, close by, and the Haunter drinks twenty seconds of it when it puts a lamp out.
+- **None of them is the answer to a fight.** `node tools/bands.mjs` was not changed by them, for its players carry none.
+- **Dothur's is sold by nobody** and is found in the Dreamlands alone. By the demo's own rule (what cannot be reached in it is not in it) it is cut from the demo whole: `tools/demo/rules/oils.ts`.
+- **Controls.** `Z` chooses, `X` pours or works the hood: both were free. A pad had nothing free, so the D-pad's up and right do a second thing when held, and a pad's throw and salt go off as the button is let go, about a tenth of a second later than before.
+
+### In the pockets of the foes
+
+- Asked on 2026-12-29: "add all the new oils to the loot table from normal enemies that recently have been implanted, if you havent already". All six were in it since the day before (docs/LOOT.md), each in the purses of those who would have had it by its tale, and no ordinary foe is without one. But the
+  sanctuary's lay in one purse at two hundredths: about two of it in a journey in which every foe falls once, against seventeen of petrol. It has four hundredths in the pockets of men now (they have taken the churches) and three among the dead (it was their last oil): about eight. Olibanum 15,
+  petrol 18, Ibn Ghazi's 23, Kingsport's 7, Dothur's 7. The hundredths came from the common things of the same purses, so a foe leaves something as often as it did.
+
+### Dothur's procession
+
+- **Tried and thrown away: shadows.** The tale has "vast paintings of kings and armies"; shadows of them on a wall, dark on dark, could not be told from the wall's stains, and on the ground they made a wheel of dark spokes in the middle of a fight. They are black figures with red laid on and
+  fine lines of gold light now, on walls only; the ground has one long faint shadow to each.
+- **In the oil's last eleven seconds the kings turn into the things of Ib**, one after another, as they did on the last night of Sarnath. It tells the player, too, that the oil is going.
+
+### What looking found
+
+- **Ibn Ghazi's oil did not show the unseen.** The words promised it and only the Dunwich Horror obeyed. The Flying Polyps stand plain in it now, with the tale's "instant's flash of grey cloud" as it finds them. The Unnamable is easier to follow and is still
+  never seen whole (2026-12-06).
+- **Petrol burned foes and nothing showed it**, but that each of them blinked white twice a second as if struck. Their skin takes now where it faces the lantern. Three
+  tries: a red dot; single tongues, which looked like candles stuck on them; ragged patches with a lick climbing out of each. Those lay on the capsules a blow is measured against at first, and stood a hand's breadth off a Gug's shoulder; now they lie on the model's own mesh, go
+  where its bones take them, favour the parts nearest the flame, and are plain to see without hiding a blow. A sizzle is heard now and then.
+- The oil was still falling when the tank had shut, and the tank filled before the oil reached it. Both by half a frame to nine frames, and both seen only in the close pictures.
+- **An oil poured under the hood worked in the dark**: foes burned, he mended, and the lantern hung there black. A pour lifts the hood, and only the picture had not been told. It goes by what the lantern is now and not by who worked it, and the shutter is heard to go up.
+- **In mist its glow was a plain ball.** The brass stands in it as well now, so it goes out to the sides, dark over the hood and under the tank, and swings with the lantern.
+- **Ibn Ghazi's flask was an eyeball from below**, and below is where one sees it from as he pours: what powder had settled lay in the middle of the round glass like a pupil. It lies to one side now, as he carried it.
+- **The first flask a foe dropped held the game up** for 53 to 59 ms, as its vessel was made there and then. All six are made once, as the investigator is built; a drop takes 1 to 12 ms.
+- **A mote of the oil's light could drift a metre from the lens** and was a dithered square of fifteen pixels there. None comes nearer than 2.4 m now.
+- **A Mi-Go threw its spores into the light that was to keep them off.** One that only that moment took notice of him began its first blow or shot on the same step, before the light had its say; so could a ghast, a bhole or the beast in the
+  cave. The light is asked again now as they take notice.
+- **The guide showed it with a square of cloth in its tank.** The wick was cut off where the eye's line left the oil. It is a ribbon now that hangs down, bends and lies over on the tank's floor, woven, with a red thread along either edge.
+
+### What two cold readings of the code found
+
+Two readers who knew nothing of how it was meant went through it, one the simulation and one the drawing, and each fault they named was looked up and found to be one:
+
+- **`Z` in the middle of a pour changed what was poured**, or wasted the move. It is settled as he begins now.
+- **A hooded lantern could not be opened** while the oil in it was the one chosen and nearly full: `X` was refused as a second helping. It opens the hood then. And the first flask of any that he picks up is not chosen for him while the hood is down, or the press
+  that is to open it would pour that over what he has saved up under there.
+- **The lantern of a dead man went on killing**: petrol's light burnt a horror down over his body, paid 1,650 Echoes for it and won the fight. A dead man's light does nothing to anyone, and uses up no oil.
+- **Petrol's light kept a horror's stance from ever mending**, since each of its bites counted as a blow. It bears on no stance and no balance now.
+- **The river's light dulled the eyes of his own allies.** It hides him and his from the others alone.
+- **With Reduced motion on, the menus showed a lantern of plain oil, whatever burned in it**, since a page that keeps still is only ever drawn at its first moment, and that one was a flame not yet lit. Every page now shows it from its first picture on as it has come to burn; the hood's page keeps the
+  hood down. Its flame's edge, the ripple in its oil and Ibn Ghazi's specks stood still on every page as well: they went by a clock that nobody wound.
+- **Petrol's fires went through all 26,000 points of a great body** for each tongue of flame (5.5 ms on the greatest). They begin anywhere and stop at the first that will do.
+
+**Is sanctuary oil a hide to shoot from?** Measured, since it might have been: he stands in its light, locked on, and fires his whole pocket of 24 rounds in the 75 seconds it burns. A ghast loses 47 of 320, a Mi-Go 57 of 550, a bhole 104 of 1,400 and the beast in the cave 67 of 220, and he is not touched. The
+revolver bites up close and they keep 11 to 15 metres off. Sending them farther still when struck (15 m for 6) changed nothing, so it was put back.
+
+### The rest of him
+
+- **Two moves of the left hand**: he thumbs the stopper off a vessel, bows over his hip, pours in a long thread and shakes out the last of it; he gives the lantern's top a turn, and the shutter comes down. Both can be done as he walks. The vessels are six things of their own (a physician's square
+  bottle, a tin from the expedition's stores, a cruet from an altar, a black onion bottle out of the river, a chemist's round flask with the powder going about in it, a ribbed jar sealed with a king's head), and they lie about the world as loot, too.
+- **The vessels were made twice** (`render/vesselKit.ts`). Close up in the menus the first tin showed the triangles it was made of, the river's bottle was a green blob with thorns on it, the powder of Ibn Ghazi looked like a stack of tyres, its tag was blank and the little lamps of the cruet hung on nothing.
+  The tin is pressed, stencilled and worn now, and something has pricked a star of dots in it, as it did in the snow over the dead at Lake's camp; the bottle is black glass that comes away in the colours old glass has. On the way it was camouflage, with barnacles like googly eyes.
+- **Every liquid on a page of the menus had a hard line down its middle**, the laudanum's and the Reagent's too: half of it showed its far wall through its near one, by the order its triangles came in. The far wall is drawn first now, then the near one (`render/showcase.ts`).
+- **Sounds**: thirty-six, cut from fifteen recordings in the public domain (`tools/lantern_sounds.py`, `public/audio/CREDITS.md`): a pour, a catch, a hood and a bed of its own for each oil. Plain oil is silent, as it was: a sound that never stops is the first that is turned off. Nothing in
+  them rings or clatters.
+- **In the menus** he stands with his lantern to the reader and is lit by it, and the field guide hangs it up by itself. It hung behind his coat there before, and what it burned lit nothing. A page has no bloom, so a haze is drawn about the flame; its last steps to nothing stood about him as faint rings
+  until they were dithered.
+- **A held button of the pad** broke in the middle of its name on the page of the controls; it stands on two lines now, in letters of 13 pixels at the least.
+
+### How it was checked
+
+- **In the running game**, from the same places before and after: the hub, Arkham's streets, the camp's snow in the Mountains of Madness, the enchanted wood, Sarnath, Benefit Street, a kitchen, a barn and a witch's garret; standing, walking, running and rolling, in rain, fog and a gale; every oil poured, burning and failing; the hood. More than
+  a dozen rounds of pictures, and motion as rows of frames. The menus in all four languages, at the common size and at one and a half (`tools/menu_shots.mjs --check` finds no text cut off, too small or too faint).
+- **Three tools were made for it** and stay: `tools/lantern_shots.mjs` (the running game, held and stepped by hand), `tools/lantern_studio.mjs` (the lantern alone, a sheet in half a minute) and `tools/lantern_sounds.py`.
+- **By number**: the flame, half a minute of each state; the pool's brightness and warmth against the old one's; the palette's error over the nineteen realms; the shadows the brass throws, by rays through the model.
+- **What it costs**, in the hub at 640×360 from the game's own camera, the mean of 24 frames, beside `main` as it stood (`bac5b66c`): 622 draw calls where there were 612, and 3.50 million triangles where there were 3.46, of which the main pass has 1.10 for 1.04. The passes that draw
+  shadows are as they were. The lantern's file is 14 MB, read once.
+- **By test**: fifteen files of them came with it, 162 tests, one of which draws the light with the world's own shader. The whole of `npm run check` passed (9,385 of 9,385) before the ring was taken out; how it ended on the last state stands in
+  pull request #527.
+
+### What fell short
+
+- **The sounds were never heard.** They were cut and levelled by measure, spectrum and envelope; how they sit in the ear is the author's to say.
+- **No frame rate from a real graphics card.** Counted, the lantern adds what is said above; what that is worth in milliseconds could not be measured here.
+- **The oils' strengths are reckoned, not played.** Each was tried on real foes in the running simulation, and none decides a fight; but `bands`' players carry none, and whether 45 seconds of olibanum feels like a gift or like nothing is for the hand.
+- **Only the Flying Polyps stand plain in Ibn Ghazi's light.** The Unnamable by the author's rule does not, and the Being from Beyond cannot be met by it: it comes only while the mind is so far gone that the lantern is out.
+- **Dothur's procession wants a wall** within some seven metres. On open ground there is little of it.
+- **In mist the brass's shadow is faint**, for the glow it cuts is held low (`FOG.glowLimit`), and that stays.
+- **Not the lantern's, but seen by it**: the violet mist in the city of the Gugs all but hides a ghast eight metres off.
+- The German, French and Spanish words are mine, checked against `docs/LOCALIZATION.md` and in the menus, but read by no one else.
 ## 2026-12-28, what the foes leave is seen (asked: "make the new loot more visible")
 
 - **What was wrong.** What an ordinary foe leaves (`docs/LOOT.md`, the same day) wore a pool of light, a point and a spark. Photographed by the game's own camera it was next to nothing: a common thing sixteen metres off plainly changed 0 to 13 of the picture's 230,400
@@ -8762,3 +8901,33 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **What GitHub's Mac showed with it**, the Intel app under Rosetta, every step told again: the game begins to make itself ready after 57 seconds (it was 400), the limit is heard after 166 (776), the menu opens after 208 (it had not come when the start was given up at 778), and the check has its title after 370 of its 900.
 - **On a real Intel Mac** (GitHub's `macos-15-intel`, an i7-8700B, tried once): all that is made ready was ready 61 seconds after the start. That machine starts no graphics (Chromium's log: "Initialization of all (1) EGL display types failed"), so the game rightly showed its page "The Dream Cannot Begin", and no menu could come. How it plays on an Intel Mac with its graphics is not known.
 - **What fell short.** A step that has begun is not cut off: under Rosetta the limit was still heard about a minute late.
+
+## 2026-12-30, the lantern joined to `main` (the author, of pull request 527: "fix #527")
+
+- **What was wrong with it.** Two things. It clashed with `main` in sixteen files; and GitHub's `validate` was red, on seven of the slow balance tests (Cthulhu, Hastur, Azathoth, Father Dagon and three of the totals). The lantern had no part in those: `main` failed the same seven, with nearly the same numbers, until `0cb17045` mended them.
+- **What git could not see, for it was no clash of lines.** Each side was right alone, and the two together were not:
+  - *The lantern did not compile.* `main` has the lamps' light fall off through the picture's sieve now, which every program that is lit by them must bring along; the lantern's brass, glass and oil did not, and in the running game they would not have been drawn. `tests/lanternBody.test.ts` looks for a function that is called and not there.
+  - *A person's program asked for more than a device need give.* It held 214 numbers of the 224 on each side, and 227 with both. The lamps' steps took one each, twelve in all; they stand four to a number now: 218. `tests/lanternShafts.test.ts` found it. The lantern's own programs are counted too.
+  - *Until the menu stands* `main` holds back the opening of every model just read (`still`, 2026-12-30); the lantern's thirteen megabytes had a reader of their own that did not wait. It does now, before the file is opened and before each of its pages, and the test of the readers looks at it too.
+  - *Through a gate* `main` cuts the investigator at the pane, and the new lantern would have hung on this side by itself. Every part of it is cut now, glass and flame too, and it lights the land beyond. *Pictured for the gate's window* he is drawn over and over at one moment, which would have worn on his flame: it burns on as it did. *In a fall into the sea* its fire sinks with its light, and is out under the water. All in `tests/lanternAway.test.ts`.
+- **Where it is told of on the new HUD.** The old HUD's row for it had no place left. First it was made a fifth thing on the belt, small, with the oil's name and the next one beside it. The author: "I don't like that you put it there, it clutters the clean look". It is off the belt, whole, and the belt is as `main` has it. **Nothing of the lantern stands on the HUD**: what
+  burns, how much is left, that it fails and that it is hooded are seen in the lantern itself. The oil chosen is said once among the notices (its mark in the oil's colour, its name, how many) and is gone in two seconds; so is the oil that comes next once the last flask of one is poured, or it would be poured unawares. A press is answered at once and the next answer takes
+  its place: until now a notice always waited for the last one to have stood its time.
+- **Kept on the HUD**: the rose and gold threads in the blood while olibanum closes wounds. They are in the glass that was there before, as a dose's green ones are, and take no room.
+- **Looked at and not done.** The time left as a line or a number: the lantern shows it, and a number would stand there for the minute that an oil burns.
+
+## 2026-12-30, the lantern engraved, and no octopus on it (the author: "I think the octopus's arms holding the tank are a bit too much... think of something better and more subtle (e.g. lovecraftian engravings or so)")
+
+- **What the author said as it was made, in order, for whoever touches it next.** "save a copy of the lamp so I can go back to it if I want". "NOO I liked the scales". "the drawings you made are nice anyway, implement them in the best way possible, and consider removing the cap octopus
+  as well". "no octopus". "engrave the tank subtly and fitting as well". "the glass itself should stay clear"; "I meant only the glass where the flame sits"; and of what I then etched into the tank's: "no I don't like the city leave it blank".
+- **My mistake, not to be made again.** Asked about the arms, I took the scales, the barnacles and the cap's octopus for the same fault and had them off as well. The author likes the scales. They are back, by the same lines of code.
+- **The arms were the fault for a reason that holds elsewhere**: they were things stuck onto the lantern, as thick as its own tubes, and broke its outline and the band of oil. What took their place is cut into it, and its outline is a lantern's.
+- **Four flat stays hold the glass** instead of eight round arms, so more of the oil is seen: the oil's colour and its level are all that tells what burns, since nothing of the lantern stands on the HUD.
+- **What is engraved where, and why there.** The stars on the cap, the one part that looks at the sky; the waves about the foot; the characters where a maker would cut an inscription, down the stays. **Both glasses are blank.**
+- **The sky is true**: positions of a hundred and fourteen stars, the ecliptic, and the hours going round as they do for one who looks up. The one star that is not on today's charts was there in 1901.
+- **Tried and thrown away**: the sky on the shoulder (the scales are there); an arm hidden among the waves, an octopus cut into the cap, one on the filler's lid as on a coin ("no octopus"); characters that came out like our letters (an A, a crossed O, a Z); a drowned city etched in hairs into the tank's
+  glass, that stood out of the oil as it burnt down ("leave it blank").
+- **The old lantern is kept whole** in `tools/lantern/kept/octopus`: the model byte for byte, the three files of its builder that changed (they build exactly that model), and the one command that puts it back. It costs the repository nothing (git has those bytes already), it does not ship, and a test
+  reads it with the game's own reader, so that it cannot go stale unseen.
+- **Left as it was**: the frieze of curling arms round the hood, low and small, which was there before and nobody has spoken of.
+- **Measured.** The model is 12.8 MB and 42,500 triangles (14 MB and 53,000 before). Photographed before and after from the same views, close, at his hip and from the game's own camera, with plain oil and with the red one: the four stays leave the band of oil whole, so that what burns is read more easily than it was. From the game's camera the engraving is not seen, and is not meant to be; it is there for who kneels by a wall and looks.

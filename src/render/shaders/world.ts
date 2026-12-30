@@ -41,6 +41,10 @@ import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
+import { LANTERN_CAST } from '../../data/lanternLook';
+import { LANTERN_PAINT_GLSL } from './lanternCast';
+import { LANTERN_MARCH_GLSL } from './lanternMarch';
+import { LANTERN_OVER, LANTERN_POOL_GLSL } from './lanternPool';
 import { BAYER_GLSL, NEAR_CUT_FRAG, NEAR_CUT_VERT, NEAR_LEFT_GLSL, NEAR_SHADE_GLSL, NEAR_SOFT_GLSL, NEAR_UNIFORMS, NEAR_VERT, TILE_GLSL } from './displace';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
@@ -404,6 +408,7 @@ FROM_VERTEX float vCard;
 #endif
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
+${LANTERN_POOL_GLSL}
 ${PLAYER_SHADE_FRAG}
 ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
@@ -416,6 +421,8 @@ ${TILE_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
+${LANTERN_PAINT_GLSL}
+${LANTERN_MARCH_GLSL}
 ${SNOW_FRAG}
 ${EMBER_FRAG_HEAD}
 #ifdef CREATURE_MODEL
@@ -635,7 +642,27 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
   float falloff = lanternFalloff(ld);
   float lanternVis = 1.0;
+  vec3 through = vec3(1.0); // and what the oil makes of the light that comes down through it
+  vec3 painted = vec3(0.0); // and the light of what an oil's paints on a wall
   if (falloff > 0.0) lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
+  if (falloff > 0.0 && uCage.x + uCage.w > 0.0) { // 2026-12-28: the lantern's own brass takes some, his legs, and what an oil's light shows (shaders/lanternCast.ts); of a body met there only a part, that no foe is lost in a bar of shade
+    vec2 caged = cageLets(vWorld - uLanternPos);
+#ifdef CREATURE_MODEL
+    lanternVis *= mix(1.0, caged.x, ${LANTERN_CAST.onBodies.toFixed(3)});
+#else
+    if (self > 0.5) lanternVis *= mix(1.0, caged.x, ${LANTERN_CAST.onHim.toFixed(3)});
+    else if (uCharacter > 0.5) lanternVis *= mix(1.0, caged.x * legsLet(uLanternPos, vWorld), ${LANTERN_CAST.onBodies.toFixed(3)});
+    else {
+      lanternVis *= caged.x * legsLet(uLanternPos, vWorld);
+#if !defined(FOLIAGE) && !defined(FIGURE_LIT)
+      vec4 march = marchShows(vWorld - uLanternPos, n, sqrt(length(dpx) * length(dpy)));
+      painted = marchPaint(march, lanternVis * smoothstep(0.0, 0.25, dot(n, toLamp / max(ld, 0.001))));
+      lanternVis *= march.x;
+#endif
+      through = mix(vec3(1.0), uFontGlow, ${LANTERN_CAST.oil.toFixed(3)} * caged.y);
+    }
+#endif
+  }
   float moonVis = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)); // shared by diffuse light and gloss
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
@@ -937,9 +964,9 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   vec3 lamp = uLanternColor * falloff * took * lanternVis;
   float lanternLuma = dot(uLanternColor * falloff * lanternVis, vec3(0.2126, 0.7152, 0.0722));
 #elif defined(FIGURE_LIT)
-  vec3 lamp = uLanternColor * share * (self > 0.5 ? ownShare(fn, vWorld) : falloff * figureShare(fn, toLamp / max(ld, 0.001), vec2(PLAYER_LAMPS))) * lanternVis;
+  vec3 lamp = lanternHue(ld) * share * (self > 0.5 ? ownShare(fn, vWorld) : falloff * figureShare(fn, toLamp / max(ld, 0.001), vec2(PLAYER_LAMPS))) * lanternVis;
 #else
-  vec3 lamp = uLanternColor * falloff * mix(facing, share, character) * lanternVis;
+  vec3 lamp = lanternHue(ld) * through * falloff * mix(facing, share, character) * lanternVis;
 #endif
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
   vec3 streak = vec3(0.0);
@@ -956,15 +983,20 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   lamp = mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, uSpriteWarm); // all of a light's brightness and a share of its hue, as the drawn creatures took it (round 87)
   lamp *= min(1.0, 1.15 / max(max(lamp.r, lamp.g), max(lamp.b, 0.001))); // a limb held against the lantern's glass does not burn white: a body's own colours are kept
 #else
+  vec3 flame = lamp * (1.0 - uEmissive) * vTint; // the lantern's own, on this
+  lamp += painted * paintOn(tex * vTint) * (1.0 - character); // what an oil paints on the walls
   float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
   lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
 #endif
-  if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * uLanternColor * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
+  if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * lanternHue(ld) * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
   lamp *= (1.0 - uEmissive) * vTint;
   vec3 lit = vLight - vMoon * (1.0 - moonVis) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
   if (relief) lit += vMoon * (1.0 - (1.0 - moonVis) * uShadow.x) * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0); // 2026-12-21: and its relief takes the moon's as the lantern's
   if (hollowed) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
+#ifndef CREATURE_MODEL
+${LANTERN_OVER}
+#endif
   lit += uCoatCol * coated * 0.14;
 ${EMBER_FRAG}
   if (character > 0.5 && uEmissive < 0.5) {

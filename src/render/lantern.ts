@@ -4,8 +4,12 @@ import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import { LANTERN, LIGHT, LIGHTING, WATER } from '../data/tuning';
 import type { Game, WaterFall } from '../systems/components';
+import { castLantern, castNothing } from './lanternCast';
 import { lanternGain } from './lanternLife';
+import { PLAIN_POOL, POOL, type PoolLight } from './lanternPool';
+import type { LanternState } from './lanternView';
 import { standFire } from './looseFires';
+import type { Rgb } from './palette';
 import { worldUniforms } from './worldMaterial';
 
 /** Switches the shared world light from the look test's moonlight to night: a dim low moon, and the lantern. */
@@ -15,6 +19,32 @@ export function lightNight(): void {
   u.uLightColor.value.set(...LIGHT.nightMoon);
   u.uAmbient.value.set(...LIGHT.nightAmbient);
   u.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity);
+  layPool(PLAIN_POOL);
+  castNothing();
+}
+
+/** How strong the flame drawn is now (its own strength, about 1 as it burns at rest), for the ear (render/audio/lanternVoice.ts). */
+export const LANTERN_NOW = { light: 1 };
+
+/** Says what light the lantern lays now, by its flame and at the rim of its pool: to the world's shader (shaders/lanternPool.ts), and to the picture's palette (render/realmLook.ts). */
+function layPool(light: PoolLight): void {
+  Object.assign(POOL, light);
+  worldUniforms.uLanternFar.value.set(...light.far);
+}
+
+/** The light of the lantern from where its flame is, as strong as that burns (2026-12-28: it hung at a place of its own by his hip till then, and flickered by three waves that knew nothing of the flame), past what stands in it: its own brass, and his legs where he goes on foot (`walks`). */
+export function throwLight(lamp: LanternState, walks = true): void {
+  worldUniforms.uLanternPos.value.copy(lamp.flame);
+  worldUniforms.uLanternColor.value.set(...lamp.light.near).multiplyScalar(LANTERN.intensity * lamp.fire.cast * (1 - lamp.hood));
+  layPool(lamp.light);
+  castLantern(lamp, walks);
+  LANTERN_NOW.light = lamp.fire.light;
+}
+
+/** The haze of light about it: of its light's own colour, and as strong as its flame is at this moment (it is the flame's, so it dances with it; the ground's does not: `cast`). */
+export function haloOf(lamp: LanternState): { color: Rgb; gain: number } {
+  const [r, g, b] = lamp.light.near, most = Math.max(r, g, b);
+  return { color: [r / most, g / most, b / most], gain: lamp.fire.light * (1 - lamp.hood) };
 }
 
 /** The share of its light that the sea leaves the lantern of a body that falls into it, the flame `y` metres up: it dims as it comes down to the face of it, and by the metre under that (systems/waterFall.ts). */
@@ -26,7 +56,7 @@ export function drownedGain(water: WaterFall | null | undefined, y: number): num
   return (1 - (1 - WATER.soaked) * k * k * (3 - 2 * k)) * Math.exp(0.5 * Math.min(0, over));
 }
 
-/** Hangs the light at the player's left hip, where the lantern is, at this frame's interpolated pose. */
+/** Where there is no lantern to throw it (no figure is drawn): a light at the player's left hip, at this frame's interpolated pose. */
 export function placeLantern(g: Game, alpha: number): void {
   const tr = g.ecs.c.transform.get(g.player.id);
   if (!tr) return;
@@ -35,6 +65,8 @@ export function placeLantern(g: Game, alpha: number): void {
   const f = LIGHTING.flicker.lantern * (0.5 * Math.sin(t * breath) + 0.3 * Math.sin(t * breath * 2.37 + 1.7) + 0.2 * Math.sin(t * breath * 0.43));
   const drowned = drownedGain(g.player.falling?.water, tr.prev.y + (tr.pos.y - tr.prev.y) * alpha + LANTERN.height);
   worldUniforms.uLanternColor.value.set(...LANTERN.color).multiplyScalar(LANTERN.intensity * (1 + f) * drowned * lanternGain(g, alpha)); // (it gutters out when the mind comes Unmoored: lanternLife.ts)
+  layPool(PLAIN_POOL);
+  castNothing();
   const yaw = tr.prevYaw + wrapAngle(tr.yaw - tr.prevYaw) * alpha;
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)]; // forward (s, c), left (c, -s)
   const lerp = (p: number, q: number): number => p + (q - p) * alpha;

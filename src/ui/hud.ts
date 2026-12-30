@@ -128,7 +128,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   document.body.append(root);
 
   g.events.on('Refused', (e) => {
-    if (e.entity !== me) return;
+    if (e.entity !== me || e.want === 'lantern') return; // (of the lantern nothing stands on the HUD: it is said, ui/hudNews.ts)
     calm.poke();
     vitals.refuse(e.want);
   });

@@ -15,6 +15,7 @@ import { createLooseFires } from '../../src/render/looseFires';
 import { createParticles } from '../../src/render/particles';
 import { createActorViews } from '../../src/render/actorViews';
 import { lanternGain } from '../../src/render/lanternLife';
+import { loadLanternModel } from '../../src/render/lanternModel';
 import { createPipeline } from '../../src/render/pipeline';
 import { createPortalViews } from '../../src/render/portalViews';
 import { createStepThrough } from '../../src/render/stepThrough';
@@ -44,6 +45,7 @@ const lights = createWorldLights(() => null);
 scene.add(lights.halos, lights.flames);
 const particles = createParticles(scene, () => floorY);
 pipeline.softParticles(particles.mesh);
+await loadLanternModel(); // (what hangs at the walker's hip goes through the pane with them)
 const actors = createActorViews(scene, g);
 const step = createStepThrough(g, actors.walkers, () => !!g.player.mount.active);
 pipeline.stepThrough(step);

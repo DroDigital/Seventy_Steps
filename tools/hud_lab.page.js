@@ -22,6 +22,8 @@ import { RENDER, SANITY, SIM } from '/src/data/tuning.ts';
 import { fovOf, placeCamera } from '/src/render/followCamera.ts';
 import { advance, startMove } from '/src/systems/actions.ts';
 import { loseSanity } from '/src/systems/sanity.ts';
+import { burnsFor, nextLanternOil, pourLantern } from '/src/systems/lanternOil.ts';
+import { LANTERN_OIL_KNOWN } from '/src/data/lanternOils.ts';
 import { attacksOf, defOf } from '/src/systems/creatures.ts';
 import { speakerPlace } from '/src/systems/npcs.ts';
 import { SHUT_INS } from '/src/data/shutIns.ts';
@@ -126,6 +128,16 @@ export async function startLab() {
   };
   l.turn = (yaw, pitch = 0.14) => Object.assign(l.g.camera, { yaw, prevYaw: yaw, pitch, prevPitch: pitch });
   l.reveal = (...ids) => { for (const id of ids) revealRegion(l.g.overworld.explored, REGIONS.find((r) => r.id === id)); };
+  /** What is in the lantern and what is carried for it: `share` of a flask left of `oil`; `burnt`: those known by their names. */
+  l.lantern = ({ oil = null, share = 1, hooded = false, next = null, flasks = {}, burnt = [] }) => {
+    const it = l.g.player.lantern;
+    for (const id of burnt) l.g.overworld.told.add(LANTERN_OIL_KNOWN + id);
+    Object.assign(it, { oil, left: oil ? Math.round(burnsFor(oil) * share) : 0, hooded, next });
+    Object.assign(it.flasks, flasks);
+  };
+  /** The oil is chosen so many times over, as by its button; a flask of `id` is poured in. */
+  l.choose = (times) => { for (let i = 0; i < times; i++) nextLanternOil(l.g); };
+  l.pour = (id) => { l.g.player.lantern.pouring = id; pourLantern(l.g); };
   l.mind = (sanity) => Object.assign(l.g.mind, { sanity, band: BANDS.find(([, floor]) => sanity > floor)[0] });
   l.body = (hp, stamina) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; h.hp = hp * h.max; if (stamina !== undefined) s.value = stamina * s.max; };
   l.grown = (vigour, endurance) => { const c = l.g.ecs.c; const [h, s] = [c.health.get(l.g.player.id), c.stamina.get(l.g.player.id)]; Object.assign(l.g.player.levels, { vigour, endurance }); h.max = h.hp = 160 + 16 * vigour; s.max = s.value = 100 + 8 * endurance; };

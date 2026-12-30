@@ -41,6 +41,7 @@ export interface ScenePlace {
   chest: XZ | null;
   flask: XZ | null;
   keep: XZ | null;
+  vessel: XZ | null;
   ground?: GroundSpec;
   fx?: { x: number; y: number; z: number; r?: number };
   living: Living[]; // its pools, and what its pieces breathe
@@ -90,7 +91,7 @@ function placeOf(def: PoiDef, region: RegionDef, spot: Spot, front: XZ, kit: Sce
   const paved = Math.min(kit.radius, kit.paved ?? kit.radius * SCENE.paved);
   const at = kit.fxAt && kit.at(kit.fxAt.a, kit.fxAt.c);
   return {
-    def, region: region.id, x: spot.x, z: spot.z, y, r: spot.r, front, radius: kit.radius, paved, props: kit.props, pads, posts: kit.posts, chest: kit.chestAt, flask: kit.flaskAt, keep: kit.keepAt,
+    def, region: region.id, x: spot.x, z: spot.z, y, r: spot.r, front, radius: kit.radius, paved, props: kit.props, pads, posts: kit.posts, chest: kit.chestAt, flask: kit.flaskAt, keep: kit.keepAt, vessel: kit.vesselAt,
     ...(kit.ground && { ground: { ...kit.ground, tint: blendTint(kit.ground.tint ?? region.biome.tint, region.biome.tint) } }),
     ...(at && { fx: { ...at, y: (kit.land ? surface(at.x, at.z) : y) + kit.fxAt!.y, ...(kit.fxAt!.r !== undefined && { r: kit.fxAt!.r }) } }),
     living: [...kit.pools.map((p) => poolOf(kit, p, y)), ...kit.court.emits],

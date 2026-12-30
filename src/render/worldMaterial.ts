@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
+import { CAST_JOINTS } from '../data/lanternLook';
 import { FX, LAMP_SHADOWS, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
 import { NIGHT } from '../systems/clock';
@@ -64,6 +65,7 @@ export const worldUniforms = {
   uLanternPos: { value: lanternPos },
   uFlamePos: { value: lanternPos }, // 2026-12-23: the investigator's flame itself, by which he is lit (shaders/playerShade.ts); the lantern's own place where nothing says otherwise
   uLanternColor: { value: new THREE.Vector3() }, // black: off until a scene lights it (lantern.ts)
+  uLanternFar: { value: new THREE.Vector3(1, 1, 1) }, // what that is multiplied by at the rim of its pool (2026-12-28; shaders/lanternPool.ts)
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
   uLanternFacing: { value: LANTERN.facing },
@@ -88,7 +90,7 @@ export const worldUniforms = {
   uLSInfo: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
   uLSBias: { value: new THREE.Vector4() },
   uLampColors: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) },
-  uLampSteps: { value: Array.from({ length: LAMP_SLOTS }, () => 0) }, // in how many dithered steps a lamp's light falls off on the ground (0: smoothly; shaders/common.ts steppedLamp)
+  uLampSteps: { value: Array.from({ length: Math.ceil(LAMP_SLOTS / 4) * 4 }, () => 0) }, // (a number to a lamp in one row, which the shader reads four to a vector) in how many dithered steps a lamp's light falls off on the ground (0: smoothly; shaders/common.ts steppedLamp)
   uLampPlane: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // windows shine out from their glass (x, z, w); zero leaves other lights omnidirectional; y: the share of the falloff a stage's great light is spared (keyLights.ts)
   uCharacterLight: { value: LIGHT.character },
   uLanternSelf: { value: LANTERN.self },
@@ -130,6 +132,11 @@ export const worldUniforms = {
   uLShadow: { value: new THREE.Vector4() }, // strength (0: none), a texel, the bias, the offset
   uLSlab: { value: new THREE.Vector4() }, // the seat back that hides the driver's lantern from what lies behind it: half-width (0: none), low edge, high edge, the plane's z, in its own frame (round 57: mountViews.ts)
   uLSlabInv: { value: new THREE.Matrix4() }, // and the world to that frame
+  uCageWay: { value: new THREE.Matrix3() }, // 2026-12-28: what of the lantern itself, and of whoever carries it, stands in its light (render/lanternCast.ts, shaders/lanternCast.ts)
+  uCage: { value: new THREE.Vector4(0, 1, 0, 0) },
+  uMarchTurned: { value: 0 },
+  uCastLegs: { value: Array.from({ length: CAST_JOINTS }, () => new THREE.Vector4(0, -1e4, 0, 0.1)) },
+  uFontGlow: { value: new THREE.Vector3(1, 1, 1) },
   // Round 80, the coats of the land (data/coats.ts, render/coat.ts): what lies on the stones of the realm, in the world shader
   uCoatCol: { value: new THREE.Vector3(1, 1, 1) }, // the matter that lies on what faces up and into the wind (snow, sand, soot, slime)
   uCoatStain: { value: new THREE.Vector3(1, 1, 1) }, // what a stained surface's colour is multiplied by (brine, slime)

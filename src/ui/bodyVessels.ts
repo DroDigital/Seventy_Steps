@@ -20,6 +20,7 @@ export interface BodyState {
   again: number; // the breath at which a run may be taken up again
   dose: number; // the share of full health a dose brings back; 0 while there is none to take
   mends: number; // 0..1: how long a dose taken still works
+  balm?: boolean; // wounds close in the lantern's light (oil of olibanum)
   heart: { beats: number; need: number }; // near death: the strokes it has begun, and how near
   bleeds: boolean; // the Unmoored mind wears the body away
   quiet: boolean; // the quiet walk has set in
@@ -45,7 +46,7 @@ export function createBodyVessels(): BodyVessels {
   let [was, film, holds] = [-1, 0, 0]; // where the blood stood before the blow, how much of it is still on the glass, when it begins to thin
   let [thrown, force, way] = [-Infinity, 0, 1];
   let stroke = { beats: 0, at: -Infinity, strong: 0 };
-  let [low, bleeds, winded, mends] = [0, 0, 0, 0];
+  let [low, bleeds, winded, mends, balm] = [0, 0, 0, 0, 0];
   let trail = -1; // where the breath was a moment ago
   let [flow, breathWas] = [0, 0];
   let chest = 0; // turns: a breath in and a breath out
@@ -101,6 +102,7 @@ export function createBodyVessels(): BodyVessels {
       low = first ? near : toward(low, near, dt / 0.6);
       bleeds = toward(bleeds, s.bleeds ? 1 : 0, dt / 0.5);
       mends = toward(mends, s.mends > 0 ? min(1, s.mends * 5) : 0, dt / 0.35);
+      balm = toward(balm, s.balm ? 1 : 0, dt / 0.6);
       const fits = s.dose > 0 && s.hp > 0 && share + s.dose <= 1.001; // all of a dose would be to the good
 
       const breath = s.breath / (s.breathMost || 1);
@@ -126,6 +128,7 @@ export function createBodyVessels(): BodyVessels {
           marks: (LINES.health.mark / s.most) * long,
           would: fits ? share + s.dose : 0,
           mends: still ? 0 : mends,
+          balm: still ? 0 : balm,
           low,
           swell: [run, strong],
           bleeds,
@@ -143,7 +146,7 @@ export function createBodyVessels(): BodyVessels {
           flow: still ? 0 : flow,
           tide: still ? 0 : sin(2 * PI * chest),
         },
-        lively: !still && (swing > 0.02 || film > 0 || asks > 0 || trail > full + 0.002 || low > 0 || s.mends > 0 || (out.blood > 0 && out.blood < 1)),
+        lively: !still && (swing > 0.02 || film > 0 || asks > 0 || trail > full + 0.002 || low > 0 || s.mends > 0 || balm > 0 || (out.blood > 0 && out.blood < 1)),
       };
     },
   };

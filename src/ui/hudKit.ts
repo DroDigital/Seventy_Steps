@@ -62,6 +62,18 @@ export function blend(a: string, b: string, k: number): string {
   return `#${part(16)}${part(8)}${part(0)}`;
 }
 
+/** `colour` ('#rrggbb') to write in over the world: itself, or where it is too dark to be read there, turned as far toward the paper's as it must be. */
+export function asInk(colour: string, light = 0.3): string {
+  const lin = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const shines = (c: string): number => {
+    const n = parseInt(c.slice(1), 16);
+    return 0.2126 * lin(((n >> 16) & 255) / 255) + 0.7152 * lin(((n >> 8) & 255) / 255) + 0.0722 * lin((n & 255) / 255);
+  };
+  let ink = colour;
+  for (let k = 0.05; shines(ink) < light && k <= 1; k += 0.05) ink = blend(colour, PAPER, k);
+  return ink;
+}
+
 /** Writes only what changed, so an unchanged HUD costs the page no style or layout work. */
 export function setText(e: HTMLElement, text: string): void {
   if (e.textContent !== text) e.textContent = text;

@@ -21,5 +21,9 @@ Since 2026-12-25 (asked for) every standard creature and small life has sounds o
 Since 2026-12-28 (asked for: "significantly increase the sound design of all dungeons, boss rooms and arenas", and "you can of course use my elevenlabs connector") every
 dungeon, boss hall and open arena has too, in `public/audio/places`, each credited in `public/audio/places/CREDITS.md` with its prompt and date (docs/PLACE_SOUND.md).
 
+Since 2026-12-28 (asked for: "dramatically improve the model of the lantern", "you can websource a fitting one that is is touched up in code perfectly"; docs/LANTERN.md, "The body") the
+lantern at the investigator's belt is a file of its own, `public/lantern/lantern.s7m`: Poly Haven's "Lantern 01" (CC0), rebuilt, painted and baked by `tools/lantern/build.py` and credited in
+`public/lantern/CREDITS.md`. The source's files are fetched by the tool and never committed.
+
 Since 2026-12-30 (asked for: "Give the journeys their own sound, using the ElevenLabs tools") the journeys between two places have theirs, made the same way: `public/audio/sfx/journey_*` (twenty-six) and
 `amb/deep_water`, credited in `public/audio/CREDITS.md`; what was asked for, and which takes were kept, is in `tools/journey_sounds.mjs`. The same question of the plan stands for them.

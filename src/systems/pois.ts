@@ -8,13 +8,14 @@
 
 import { errandAt, errandName } from '../data/errands';
 import { keepName } from '../data/keepsakes';
-import { flaskName, hoardName, poiKey } from '../data/pois';
+import { flaskName, hoardName, poiKey, vesselName } from '../data/pois';
 import { POI, SIM } from '../data/tuning';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
 import { realmAt } from '../world/worldMap';
 import type { Game } from './components';
 import { demoAllows } from './demo';
 import { isExplored } from './exploration';
+import { layFind } from './foeLoot';
 import { changeInsight, spawnTome } from './insight';
 import { setPlaceDread } from './placeAura';
 import { hasErrand } from './errands';
@@ -70,6 +71,11 @@ function setDown(g: Game, s: PoiSite): void {
   if (s.flask && s.def.flasks && !mine.has(key) && !g.overworld?.read.has(flaskName(id))) {
     mine.add(key);
     spawnTome(g, { x: s.flask.x, z: s.flask.z, yaw: (s.flask.x * 3.1 + s.flask.z) % 6.28, name: flaskName(id), insight: 0, oil: s.def.flasks });
+  }
+  const vessel = `vessel:${id}`; // an oil for the lantern (2026-12-28), once, unless taken
+  if (s.vessel && s.def.vessel && !mine.has(vessel) && !g.overworld?.read.has(vesselName(id))) {
+    mine.add(vessel);
+    layFind(g, { id: s.def.vessel, x: s.vessel.x, z: s.vessel.z, yaw: (s.vessel.x * 4.3 + s.vessel.z) % 6.28, name: vesselName(id) });
   }
   const kept = `keep:${id}`; // its keepsake, until it is taken: for good, so a save that found the place before there were any finds it there still
   if (s.keep && s.def.keep && !mine.has(kept) && !hasKeepsake(g, s.def.keep)) {

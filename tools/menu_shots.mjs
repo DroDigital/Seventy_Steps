@@ -57,8 +57,12 @@ const STATES = {
   journal_guide: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(8); await l.painted(); },
   guide_door: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.door').toLowerCase()); await l.wait(500); await l.painted(); },
   guide_keen: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.keen').toLowerCase()); await l.wait(500); await l.painted(); },
+  guide_lantern: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.lantern').toLowerCase()); await l.wait(900); await l.painted(); },
+  guide_hood: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.hood').toLowerCase()); await l.wait(900); await l.painted(); },
+  guide_shy: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.shy').toLowerCase()); await l.wait(700); await l.painted(); },
   guide_silver: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(3, 600); await l.focus(l.t('guide.title.silver').toLowerCase()); await l.wait(500); await l.painted(); },
   journal_beasts: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Ghoul').toLowerCase()); await l.wait(500); await l.painted(); },
+  journal_shy: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Mi-Go').toLowerCase()); await l.wait(700); await l.painted(); },
   journal_horror: async (l) => { await l.paused(); await l.click(2, 700); await l.tab(4, 600); await l.focus(l.story('Wilbur Whateley').toLowerCase()); await l.wait(700); await l.painted(); },
   arms: async (l) => { await l.paused(); await l.click(3, 900); await l.focus(1); },
   arms_relic: async (l) => { await l.paused(); await l.click(3, 900); await l.tab(1); await l.focus(2); },
@@ -103,6 +107,7 @@ const STATES = {
   people: (l) => l.curios([]),
   people_doors: (l) => l.curios([], 'doors'),
   curios_errands: (l) => l.curios([0, 1.2], l.ERRAND_IDS.map((x) => `errand:${x}`)),
+  curios_oils: (l) => l.curios([0, 1.2], l.LANTERN_OIL_IDS),
   intro: async (l) => { l.showIntro(() => undefined); await l.wait(5200); },
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);

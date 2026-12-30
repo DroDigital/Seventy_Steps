@@ -94,10 +94,10 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
-uniform float uLampSteps[${LAMP_SLOTS}]; // 2026-12-29: in how many steps a lamp's light falls off, each broken into the next by the picture's own sieve (0: smoothly, as nearly all do; what the foes have left: render/foeLootViews.ts)
+uniform vec4 uLampSteps[${Math.ceil(LAMP_SLOTS / 4)}]; // four lamps to a vector (2026-12-30: a number to each took twelve of the 224 that a device need give, and a person's program holds nearly all of them). 2026-12-29: in how many steps a lamp's light falls off, each broken into the next by the picture's own sieve (0: smoothly, as nearly all do; what the foes have left: render/foeLootViews.ts)
 float bayerAt(vec2 pixel); // (shaders/displace.ts BAYER_GLSL)
 float steppedLamp(int i, float share) {
-  float n = uLampSteps[i];
+  float n = uLampSteps[i / 4][i % 4];
   return n > 0.0 ? floor(share * n + bayerAt(gl_FragCoord.xy)) / n : share;
 }
 // 2026-12-21 (surface relief, the review: shaders/relief.ts): the share of a light at \`dir\` a facet of the relief takes against the flat face

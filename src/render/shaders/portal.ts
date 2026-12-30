@@ -43,10 +43,10 @@ uniform highp sampler2D tThemDepth;
 uniform mat4 uThemTo; // the gate's own room to the picture, and back
 uniform mat4 uThemFrom;
 
-/** How many metres past the pane they are at a pixel of their picture (nobody there: below 0). */
+/** How many metres past the pane they are at a pixel of their picture (nobody there: below 0). The glass of their lantern has a mark there and no depth: it is where its flame is. */
 float themPastAt(ivec2 px, vec2 size, float front) {
   float deep = texelFetch(tThemDepth, px, 0).r;
-  if (deep > 0.99999) return -1.0;
+  if (deep > 0.99999) return texelFetch(tThem, px, 0).a > 0.5 ? max(uWick.z, 0.0) : -1.0;
   vec4 v = uThemFrom * vec4((vec2(px) + 0.5) / size * 2.0 - 1.0, deep * 2.0 - 1.0, 1.0);
   return max(-front * v.z / v.w, 0.0);
 }

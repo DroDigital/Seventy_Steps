@@ -43,6 +43,8 @@ export interface BloodFrame extends Vessel {
   would: number;
   /** A dose works in it. */
   mends: number;
+  /** Wounds close in the lantern's light. */
+  balm: number;
   /** How near death. */
   low: number;
   /** The heart's swell on its way out from the eye: how far it has come, how strong it is. */
