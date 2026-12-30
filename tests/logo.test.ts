@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LETTERS, SEVENTY } from '../src/render/deep/seventy';
-import { glitchAt, LOGO, letterLight, letterTime, SETTLED, sigilLight } from '../src/ui/logoPlan';
+import { BEATS, FIRST } from '../src/render/deep/score';
+import { LOGO, letterBehind, letterLight, letterTime, SETTLED, sigilLight } from '../src/ui/logoPlan';
 
 const [W, H] = LOGO.size;
 
@@ -13,10 +14,16 @@ describe('the title’s wordmark (round 20: ui/logoPlan.ts)', () => {
     expect('steps' in LOGO).toBe(false);
   });
 
-  it('the letters take fire one after another, SEVENTY before STEPS, each flashing and settling, and the sign last', () => {
-    const times = LOGO.words.flatMap((w, i) => [...w.text].map((_, k) => letterTime(i as 0 | 1, k)));
-    expect([...times].sort((a, b) => a - b)).toEqual(times);
+  it('the letters take fire from the middle of either word outward, each flashing and settling, and the sign last', () => {
     for (const [i, w] of LOGO.words.entries()) {
+      const times = [...w.text].map((_, k) => letterTime(i as 0 | 1, k));
+      const middle = (times.length - 1) / 2;
+      expect(Math.min(...times)).toBe(times[middle]);
+      expect(times[middle]).toBeGreaterThan(FIRST + 0.3); // (the lights that bring it are on their way since the first beat)
+      for (let k = 1; k <= middle; k++) {
+        expect(times[middle + k]).toBeCloseTo(times[middle - k]!, 9);
+        expect(times[middle + k]).toBeGreaterThan(times[middle + k - 1]!);
+      }
       for (let k = 0; k < w.text.length; k++) {
         const at = letterTime(i as 0 | 1, k);
         expect(letterLight(i as 0 | 1, k, at - 0.01)).toBe(0);
@@ -29,17 +36,26 @@ describe('the title’s wordmark (round 20: ui/logoPlan.ts)', () => {
     expect(sigilLight(LOGO.sigil.at - 0.1)).toBe(0);
     expect(sigilLight(LOGO.sigil.at + 0.3)).toBeGreaterThan(1);
     expect(sigilLight(SETTLED + 10)).toBeGreaterThan(0.7);
-    expect(LOGO.sigil.at).toBeGreaterThanOrEqual(letterTime(1, LOGO.words[1].text.length - 1)); // it crowns what is already lit
-    expect(SETTLED).toBeGreaterThan(letterTime(1, LOGO.words[1].text.length - 1));
+    for (const [i, w] of LOGO.words.entries()) {
+      expect(LOGO.sigil.at).toBeGreaterThan(letterTime(i as 0 | 1, w.text.length - 1)); // it crowns what is already lit
+      expect(SETTLED).toBeGreaterThan(letterTime(i as 0 | 1, w.text.length - 1));
+    }
   });
 
-  it('the letters shudder now and then once it has settled, never while it is being lit', () => {
-    expect(glitchAt(0)).toBe(0);
-    expect(glitchAt(SETTLED - 0.5)).toBe(0);
-    expect(glitchAt(LOGO.glitch.from)).toBe(1);
-    expect(glitchAt(LOGO.glitch.from + LOGO.glitch.seconds + 0.01)).toBe(0);
-    expect(glitchAt(LOGO.glitch.from + LOGO.glitch.every)).toBe(1);
-    expect(LOGO.glitch.from).toBeGreaterThanOrEqual(SETTLED);
+  it('the light of each beat behind it goes by its letters from the middle outward, with the beat, and is spent before the next', () => {
+    expect(letterBehind(0, 3, -0.01)).toBe(0);
+    for (let n = 0; n < BEATS; n++) {
+      const peak = (k: number): number => {
+        let [most, when] = [0, 0];
+        for (let b = 0; b < 0.3; b += 0.001) if (letterBehind(0, k, n + b) > most) [most, when] = [letterBehind(0, k, n + b), b];
+        expect(most).toBeGreaterThan(0.9);
+        return when;
+      };
+      const [middle, beside, last] = [peak(3), peak(4), peak(6)];
+      expect(middle).toBeLessThan(0.05); // (a third of a second after the hit, at most)
+      expect([beside > middle, last > beside, last < 0.1]).toEqual([true, true, true]);
+      expect(letterBehind(0, 3, n + 0.99)).toBeLessThan(0.06);
+    }
   });
 });
 
