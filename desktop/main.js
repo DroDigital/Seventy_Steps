@@ -16,7 +16,7 @@
  */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, screen, shell, utilityProcess } from 'electron';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,11 +116,13 @@ function lastWindow() {
 
 function open() {
   const last = SMOKE ? { bounds: null, fullscreen: false, maximized: false } : lastWindow();
+  const iconFile = new URL('../dist/window-icon.png', import.meta.url);
+  const icon = app.isPackaged && existsSync(iconFile) ? readFileSync(iconFile) : iconPng(256);
   const win = new BrowserWindow({
     width: 1280,
     height: 720,
     ...last.bounds,
-    icon: nativeImage.createFromBuffer(/** @type {Buffer} */ (iconPng(256))),
+    icon: nativeImage.createFromBuffer(/** @type {Buffer} */ (icon)),
     minWidth: 640,
     minHeight: 360,
     title: 'Seventy Steps',
