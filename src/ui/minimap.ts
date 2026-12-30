@@ -8,6 +8,8 @@
 
 import { EXPLORE, SIM } from '../data/tuning';
 import { t } from '../core/i18n';
+import { isRare } from '../data/foeLoot';
+import { LOOT_HUES } from '../data/foeLootTuning';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
@@ -134,12 +136,38 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       drawDial(ctx, yaw);
       drawBeacon(ctx, view, currentLead(g)?.at ?? null, realmOf(region), 'round', UNIT.mini, 'lead', yaw); // upright, set where the turned picture puts them (round 60)
       for (const m of markersHere(g)) drawBeacon(ctx, view, m, realmOf(region), 'round', UNIT.mini, 'marker', yaw); // the investigator's own markers, each with its arrow
+      drawLeft(ctx, g, view, yaw);
       drawMate(ctx, g, view, yaw);
       const r = SIZE / 2 - 11;
       north.style.left = `${SIZE / 2 + Math.sin(yaw) * r}px`;
       north.style.top = `${SIZE / 2 - Math.cos(yaw) * r}px`;
     },
   };
+}
+
+/** A star-stone or a shard a foe has left and nobody has taken, in its own light on the map until it is (2026-12-28). What is common lies too near to be worth a mark at this scale: its flame shows it. */
+function drawLeft(ctx: CanvasRenderingContext2D, g: Game, view: MapView, yaw: number): void {
+  for (const [e, l] of g.ecs.c.loot) {
+    const at = isRare(l.id) && g.frame >= l.land ? g.ecs.c.transform.get(e)?.pos : undefined;
+    const p = at && beaconPlace(view, at, 'round', yaw);
+    if (!p || p.beyond) continue;
+    const reach = 4.6 + 0.9 * Math.sin(performance.now() / 260);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.beginPath(); // a glint of four points
+    for (let i = 0; i < 8; i++) {
+      const [a, r] = [(i * Math.PI) / 4, i % 2 ? 1.5 : reach];
+      ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#000';
+    ctx.stroke();
+    ctx.fillStyle = `rgb(${LOOT_HUES[l.id].map((v) => Math.round(255 * (0.35 + 0.65 * v))).join(',')})`;
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 /** A companion (local co-op, systems/coop.ts) as a small lozenge of brass on the minimap, at its rim when it is further off; red while struck down. */

@@ -7,16 +7,19 @@
  */
 
 import * as THREE from 'three';
+import { LOOT_GLINT } from '../data/foeLootTuning';
 import { FOG_THEMES } from '../data/fogThemes';
 import { DEPTH_ONLY, LAMP_CASTER, LANTERN_CASTER, SOLID } from './casterScene';
 import { materialOf, nearAhead } from './displaceField';
 import { createBloodPools } from './bloodPools';
 import { createBodyTrails } from './bodyTrails';
+import { createCorpseLights } from './corpseLights';
 import { fogCurtain } from './bossFog';
 import { FOLIAGE_CASTER, leafDepth } from './foliageShadow';
 import { buildFigure } from './figures';
 import { createFxSheets } from './fxSheets';
 import { footMesh } from './glassGround';
+import { createHalos } from './halos';
 import { CASTER } from './moonShadow';
 import { grassMaterials } from './nearGrass';
 import { createParticles } from './particles';
@@ -182,6 +185,7 @@ export function* kindsAhead(): Generator<Ask> {
   createParticles(loose);
   createSwingTrails(loose);
   createBloodPools(loose, () => 0);
+  loose.add(createHalos(1, 0, true, LOOT_GLINT.sieved).mesh, ...createCorpseLights(1).meshes); // (over what a foe has left, first seen in a fight: its haze, its flame, and that flame to the mist: foeLootViews.ts)
   yield* asksOf(loose);
 }
 

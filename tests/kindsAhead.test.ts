@@ -10,10 +10,12 @@ import { GATE_FRAMES } from '../src/data/gateFrames';
 import { REGIONS } from '../src/data/regions';
 import { fogCurtain } from '../src/render/bossFog';
 import { buildFigure } from '../src/render/figures';
+import { createFoeLootViews } from '../src/render/foeLootViews';
 import { footMesh, footOf } from '../src/render/glassGround';
 import { asksOf, kindsAhead, peopleAhead } from '../src/render/kindsAhead';
 import { lies, programOf, type Ask } from '../src/render/programsAhead';
 import { createWorldScene, type WorldScene } from '../src/render/worldScene';
+import { createGame } from '../src/systems/game';
 import { worldLayout } from '../src/world/placements';
 import { regionRect } from '../src/world/worldMap';
 
@@ -67,6 +69,13 @@ describe('every kind of surface that stands in the world', () => {
     for (const theme of Object.values(FOG_THEMES)) expect(late(fogCurtain({ x: 1, y: 2, z: 3, yaw: 1, width: 5, height: 4 }, theme))).toEqual([]);
     const flask = footOf(new THREE.BoxGeometry(0.2, 0.4, 0.2), -0.2, null)!;
     expect(late(footMesh([flask])!)).toEqual([]);
+  });
+
+  it('so is the light over what a foe has left, which is first seen in a fight', () => {
+    const scene = new THREE.Scene();
+    createFoeLootViews(scene, createGame(), { particles: { spawn: () => undefined } as never, audio: { recipe: () => undefined, sampleAt: () => undefined } as never });
+    expect(scene.children.length).toBeGreaterThan(2);
+    expect(late(scene)).toEqual([]);
   });
 
   it('and so is every gate, those whose carvings move among them', () => {

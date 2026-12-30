@@ -8586,6 +8586,38 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **What fell short.** Nobody who made this can hear, so whether a sound is *right* for its place is the author's to say. By plain tone two places differ no more than before, and a hall or an arena at rest moves no more in ten seconds than it did. The recordings add 66 MB to the game.
   Cthulhu's sounds are for his court as it stands on `main`; the remade fight at sea (`claude/wonderful-rubin-tpygge`) will want its own.
 
+## 2026-12-28, what the foes leave is seen (asked: "make the new loot more visible")
+
+- **What was wrong.** What an ordinary foe leaves (`docs/LOOT.md`, the same day) wore a pool of light, a point and a spark. Photographed by the game's own camera it was next to nothing: a common thing sixteen metres off plainly changed 0 to 13 of the picture's 230,400
+  pixels, a ruby none. Four causes: a thing a hand long lies lower than the grass; its light was a glow with no shape, and lit nothing; a red or a blue one was laid as strong as a yellow one, which the eye does not see so; and the mist drowned it.
+- **The mist was the least plain and the worst.** The post pass lays the mist over a pixel by how far off what stands there is, and a light is drawn without a depth, so a flame seven metres off took all the mist before the hills behind it. No brightness mends that (the
+  scene is brought under white before the mist is laid). The flames are drawn once more, last of all, into the depth alone, so that they take the mist to their own distance and six tenths of that (`flame.through`): a light comes through mist as a dark thing does not. Whatever
+  else shines and has no depth (halos, particles) is still drowned so; it was left alone, for it is their look everywhere.
+- **What was chosen.** A *corpse-light* over each (`render/corpseLights.ts`): the flame country people saw over the dead, over what the dead have dropped. It is this game's own, where a beam from the sky would be any game's. A metre over a common thing, five over a star-stone or
+  a shard. It hides a part of what is behind it, so its hue holds on snow and on mist; stands behind the thing as the eye sees it, so the thing is never hidden by it; grows with the distance past nine metres; and sinks to a third at arm's length. The nearest three are lamps
+  that throw shadows (`carriedLight`'s new `broad`), so that a wall stops them: they stand in the line for the eight maps by how near they are, after a stage's great lights, for a street of lit windows would have taken every map before them. (Measured with the clock held and the lamp made strong: behind the sign's stone its light
+  falls from 16.5 to 9.0 of 255 across a strip only part of which is in the stone's shadow, and on the near side from 33 to 31.) The grass lies down round a thing (the trampling a foot does). The things are 1.35 times as large. Hues are evened in brightness. The rare two are glints on the minimap;
+  the common are not, for a map 110 m across says no more of them than the eye does.
+- **Tried and left.** The first columns were strings of discs and read as beads; all flames alike read as thorns; light alone was washed white by the mist and gone on snow; a gain that was right before the mist was mended was neon after it, and was taken down.
+- **Measured** (`loot_shots.mjs seen`, Arkham at night, the pixels of 640x360 plainly changed, before and after): six metres off a common thing 19 to 90, now 81 to 236; sixteen metres off 0 to 13, now 52 to 68. A star-stone at sixteen 42, now 307; a shard 9, now 402.
+  Photographed before and after in Arkham, in its mist, on the snow of the Mountains, in the Dreamlands and in Sentinel Hill's hall.
+- **A fault the tests found.** Where two things changed places in the order of the nearest, a lamp jumped. Each now gives way by how much nearer it is than the first that gets none.
+- **What fell short.** The mist pass costs one draw and the flames another, and up to three more lamps wait their turn at the shadows' maps, within the budget of faces a frame they already had (`LAMP_SHADOWS.budget`): not timed on a real graphics card. Where eight lamps burn nearer than
+  a thing's own, or fewer on a slow machine (`LAMP_RUNGS`), it throws no shadow. In deep grass behind a rise only the flame's tip is seen.
+
+## 2026-12-29, the light over what the foes leave is dithered and quieter (asked: "make the flames/lights dithered and more subtle")
+
+- **What was wrong.** The corpse-lights of the day before were smooth, bright tongues in a picture whose every thin thing is dithered (trails, tracks, blood, sparks): they looked laid on it, and twelve of them together were neon. The two asks pull apart (more visible; more subtle), so what was
+  kept is that a thing is found from across a yard, and what went is the glare.
+- **What was done.** *The flame* (`render/corpseLights.ts`): a pixel of it is there or not, by the screen's 4 x 4 pattern, close together at its heart and sparse at its edge and tip, where the pixels are also half as bright. It thins as one comes near or it goes out, and does not darken. The pass that
+  gives it its distance in the mist drops the very same pixels. *The haze* at its foot (`halos.ts`, `sieved`) is many dim pixels. *The light on the ground* falls off in four steps broken into each other by the pattern (`uLampSteps`, `steppedLamp`), at under half its strength (1.7 to 0.8). No other lamp
+  has steps: the lantern's light and the street's are as they were. The tall ones stand 4.4 m, where they stood 5.
+- **Tried and left.** A flat half of the pixels lit all through (the first version) had no shape: a grid of dots, and the haze a spray of confetti on snow. At a flame half as bright as its hue a reagent and a copper salt sixteen metres off were at 13 and 19 pixels, near where the first complaint began: it is
+  0.6 now, with less of the mist laid over it (`through` 0.6 to 0.45).
+- **Measured** as before (the pixels plainly changed, Arkham at night; at first, then the day before, then now): a common thing at six metres 19 to 90, 81 to 236, 52 to 97; at sixteen 0 to 13, 52 to 68, 24 to 48; a star-stone at sixteen 42, 307, 150; a shard 9, 402, 169. The ten strongest pixels of a
+  thing (the rare two with them) stood out by 0.27 to 0.56 of the whole scale at six metres the day before, and by 0.25 to 0.35 now.
+- **What fell short.** Copper, blue on blue mist, is the least seen of them (24 pixels at sixteen metres). The motion of the pattern in play, on a real screen, was judged from rows of frames only.
+
 ## 2026-12-30: the places' sounds and the journeys', joined (asked, of merging `main`: "Resolve them, keeping both main's changes and this branch's journeys and sounds.")
 
 - **Three files clashed**, and both sides stand in each: `docs/ASSETS.md`, this file, and the stand-in for the beds in `tests/templeSound.test.ts`.
@@ -8593,6 +8625,13 @@ All of it is in docs/VEIL.md. What was decided, and why:
   seconds more where one woke, under the crickets. It is left, and the next one come to, in the dark now, as the lands' beds are: silent 0.8 s before the other place comes. Behind a real menu it goes on as it did. Held by a test in `tests/placePlan.test.ts`, which failed before.
 - **One test was out of date**: `tests/ambienceBeds.test.ts` took the first gain made for the land's level, and the beds have one of their own before it now. It finds the level by how it is wired.
 - **What fell short.** Nobody has heard it. The land's beds rise from under a dungeon's air as slowly as they did (1.4 s), so for the first moments out of one they are about a decibel low.
+
+## 2026-12-30: the light over what foes leave, joined to the phase before the menu (asked, of pull request 526: "resolve conflicts on #526")
+
+- **Two files clashed**, this one and `docs/MAP.md`: both sides stand in each. No code clashed.
+- **One thing did not fit without a clash.** `main` makes every shader program ready before the menu now (`render/kindsAhead.ts`), and the flame over what a foe leaves, the same flame laid before the mist, and the sieved haze at its foot were new to it: all three would have been made at the first drop, in the middle of a
+  fight. They are asked for with the rest. Held by a test in `tests/kindsAhead.test.ts`, which failed before. The flames look as they did.
+- **What fell short.** How long that first drop would have stopped the picture was not timed: there is no graphics card here.
 
 ## 2026-12-30, the check on GitHub made short (the author: "The creature integration check always takes forever.. what can you do?")
 
