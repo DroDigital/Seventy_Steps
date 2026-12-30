@@ -9140,11 +9140,11 @@ The tall banks were first stopped at the sill; most of what one sees in the hall
 
 **What was chosen.** What stands is drawn in turns, as before, into maps that are kept; every frame they are laid into the maps that are read, and what moves is drawn over them. Drawing all of it every frame cures it too, at five times the work. A larger bias would have hidden it and let every shadow come away from the foot, which is what 2026-12-28 was asked to mend.
 
-**Measured.** The coat's brightness, the largest step from one frame to the next, of 255: in the Library's hall 10.4 before and 1.1 now (1.0 with every map drawn every frame); under a street lamp 4.1 and 1.1. On the step through the door nothing leaps. A room's own mist, deep inside, in twenty dungeons: as it was, within 2%. Out of doors every number of the mist is as it was, to the
+**Measured.** The coat's brightness, the largest step from one frame to the next, of 255: in the Library's hall 10.4 before and 1.1 now (1.0 with every map drawn every frame); under a street lamp 4.1 and 1.1. With his new arms and sleeves, which came into `main` the same day, 1.2. On the step through the door nothing leaps. A room's own mist, deep inside, in twenty dungeons: as it was, within 2%. Out of doors every number of the mist is as it was, to the
 fourth place. The lamps' maps: 237 draws a frame before, 249 now, 444,000 triangles and 472,000; a second set of maps in the card's memory, some 60 MB. The roofs' map: 2 to 7 ms of the processor every ten metres, here. A whole picture, drawn in software: the same out of doors, 5 to 35% longer in an entrance hall, which now costs what the road before it does.
 
 **Looked at.** The Library, the Witch House, the marsh tomb, the Starry Wisdom's church and the sculptor's studio, going in; the Library coming out, in clear weather and in a storm; the Witch House's garret; the Stairs of Slumber; Muñoz's parlour. Five rounds.
 
-**What fell short.** The frame rate on a real graphics card was not seen. A creature's own flickering shadow had the same cause and goes the same way as the investigator's, but none was photographed frame by frame. No sound was touched.
+**What fell short.** The frame rate on a real graphics card was not seen. A creature's shadow goes the same way as the investigator's, but the one photographed frame by frame, a ghoul walking up the Library's hall, had hardly flickered before (its chest's largest step 1.5, and 1.3 now): no gain can be claimed for the creatures. No sound was touched.
 
 **Left as it is.** A thing swung by its shader alone, as a chandelier is, counts as standing, and its shadow may be four frames old. No omen in the sky is seen through a door.
