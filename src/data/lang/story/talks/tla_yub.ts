@@ -128,7 +128,7 @@ export const TLA_YUB_TALK: ThreeTongues = {
     "What was it like, the way up?": "Comment était-ce, le chemin pour monter ?",
     "\"We led the beasts across the plain of Nith, dressed as slaves, with nobody to see us, and he sang. Nobody sings here. I asked him to do it again.\"": "« Nous menions les bêtes par la plaine de Nith, vêtus en esclaves, sans personne pour nous voir, et il chantait. Personne ne chante ici. Je lui ai demandé de recommencer. »",
     "\"It is a fine gate. Nobody has been able to tell me whose.\"": "« C'est une belle porte. Personne n'a su me dire à qui elle est. »",
-    "\"I was asleep when they came for us. It was to be the last rest before the top. I should like to have the remainder of it.\"": "« Je dormais quand on est venu nous prendre. Ce devait être la dernière halte avant le sommet. J'aimerais avoir ce qui en restait. »",
+    "\"I was asleep when they came for us. It was to be the last rest before the top. I should like to have the remainder of it.\"": "« Je dormais quand on est venu nous prendre. Ce devait être la dernière halte avant la sortie. J'aimerais avoir ce qui en restait. »",
     "She holds the torch out to one side, as far from herself as the arm will go. The fingers do not open. I do not think that they can.": "Elle tient la torche de côté, aussi loin d'elle que le bras peut aller. Les doigts ne s'ouvrent pas. Je ne crois pas qu'ils le puissent.",
     "I must think about it.": "Il faut que j'y réfléchisse.",
     "And if nobody stands here?": "Et si personne ne se tient ici ?",

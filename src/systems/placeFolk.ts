@@ -132,10 +132,11 @@ export function folkSystem(g: Game, region: string): void {
   hushPlaces(g);
 }
 
-/** The places whose own guard comes back no more, from now on and for good (population.ts reads it): where somebody stands, once their `quietAfter` holds. */
+/** The places whose own guard comes back no more, from now on and for good (population.ts reads it): where somebody stands, once their `quietAfter` holds, and whatever else they let be (`quiets`). */
 function hushPlaces(g: Game): void {
   const told = g.overworld!.told;
   for (const who of PLACE_PEOPLE) {
+    for (const other of who.quiets ?? []) if (stands(g, other)) told.add(quietKey(other.poi));
     if (!who.quietAfter || !stands(g, who.quietAfter)) continue;
     const at = personSpot(who.id, g);
     for (const poi of at ? [at.poi] : who.at.map((s) => s.poi)) told.add(quietKey(poi));

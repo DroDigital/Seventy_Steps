@@ -126,6 +126,7 @@ function writeLeg(f: Figure, s: Side, p: FootPose, dt?: number): void {
   pole.copy(p.knee).applyQuaternion(pelvis);
   pole.addScaledVector(axis, -pole.dot(axis));
   if (pole.lengthSq() < 1e-6) pole.set(0, 0, 1).addScaledVector(axis, -axis.z);
+  const sure = Math.min(1, 2.2 * (pole.length() / Math.max(1e-6, p.knee.length()))); // (where the knee is wanted along the leg itself it says little)
   pole.normalize();
   const had = knees.get(leg);
   if (had && dt !== undefined) {
@@ -133,7 +134,7 @@ function writeLeg(f: Figure, s: Side, p: FootPose, dt?: number): void {
     if (bx.lengthSq() > 1e-4) {
       bx.normalize();
       const round = Math.atan2(by.crossVectors(bx, pole).dot(axis), bx.dot(pole));
-      if (Math.abs(round) > KNEE * dt) pole.copy(bx).applyAxisAngle(axis, Math.sign(round) * KNEE * dt);
+      if (Math.abs(round) > KNEE * sure * dt) pole.copy(bx).applyAxisAngle(axis, Math.sign(round) * KNEE * sure * dt);
     }
   }
   knees.set(leg, (had ?? new THREE.Vector3()).copy(pole));

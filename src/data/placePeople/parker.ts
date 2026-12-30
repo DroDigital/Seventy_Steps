@@ -184,7 +184,7 @@ export const PARKER: PlacePerson = {
         replies: [
           {
             id: 'the_mate',
-            good: GOOD.wrong,
+            good: GOOD.silence, // (both are the truth, and neither is the easy thing to say)
             say: 'It has gone down. The mate got away. He has your other end.',
             then: [
               '[pleased] Has he? Good old... [pause] Who else?',
@@ -196,6 +196,7 @@ export const PARKER: PlacePerson = {
           },
           {
             id: 'three_years',
+            good: GOOD.silence,
             say: 'It has gone down. But it was three years ago. Only the mate is left.',
             then: [
               '[pause] Three YEARS? [slowly] I had Hawkins by the sleeve just now.',

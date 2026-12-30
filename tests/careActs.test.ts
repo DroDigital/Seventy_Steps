@@ -122,6 +122,7 @@ describe('what a body is told', () => {
 /** What a scene is allowed past the table's limits, and why. Whoever adds to this has looked at the frames of that second first. */
 const LEAPS: Record<string, { joint: number; seconds: number; who: string }> = {
   zadok: { who: 'zadok', seconds: 60, joint: 29 }, // the wrist, as the fist with the pipe turns over by his mouth
+  taken: { who: 'zadok', seconds: 25, joint: 26 }, // his arm, flung out as he is jerked by the heels; and his legs, as he turns over on his face, and draws them up under him
   civil: { who: 'civil', seconds: 17, joint: 17 },
   walks: { who: 'surveyor', seconds: 14, joint: 21 },
   orchard: { who: 'surveyor', seconds: 14, joint: 17 },
@@ -140,7 +141,7 @@ describe('a body in somebody\'s care', () => {
     let was: THREE.Quaternion[] | null = null;
     let most = { by: 0, what: '' };
     played(scene, seconds, (s, of) => {
-      const now = JOINTS.map((j) => of(who)[j].quaternion.clone());
+      const now = JOINTS.map((j) => (j === 'body' ? of(who).root.quaternion.clone() : new THREE.Quaternion()).multiply(of(who)[j].quaternion)); // (how the hips lie in the world: he is turned round where he is let go)
       if (was && s.t > 0.2) now.forEach((q, i) => {
         const by = (q.angleTo(was![i]!) * 180) / Math.PI;
         if (!(by <= most.by)) most = { by, what: `${JOINTS[i]} at ${s.t.toFixed(2)} s` };

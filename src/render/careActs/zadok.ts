@@ -232,6 +232,20 @@ const getsUp = new Score([
   { ...STAND, t: 2.6, footL: foot(0.13, 0.07, 0.02, [0, 10, 0], [0.1, 0.1, 1]) },
 ]);
 
+/** Off his knees, where he has been let go: up on them, the one foot set before him, a hand on that knee, and he pushes himself up by it. */
+const offHisKnees = new Score([
+  { t: 0, hips: [0, 0.27, -0.42], body: [8, 0, 0], torso: [28, 4, 0], head: [8, 16, 0], footR: foot(-0.13, 0.1, -0.54, [84, 0, 0], [0, -0.5, 0.8]), footL: foot(0.14, 0.1, -0.52, [84, 0, 0], [0, -0.5, 0.8]),
+    R: { at: [-0.16, 0.38, -0.08], fingers: [0.3, -0.4, 0.8], palm: [0.1, -1, -0.3], elbow: [-1, -0.2, -0.4], on: 'ground', curl: -0.9 }, L: { at: [0.17, 0.38, -0.06], fingers: [-0.3, -0.4, 0.9], palm: [-0.1, -1, -0.3], elbow: [1, -0.2, -0.4], on: 'ground', curl: -0.9 } },
+  { t: 0.45, hips: [-0.03, 0.44, -0.27], body: [16, 0, 0], torso: [24, 0, 0], head: [-4, 10, 0], footL: foot(0.14, 0.12, -0.5, [80, 0, 0], [0, -0.5, 0.8]) },
+  { t: 0.8, hips: [-0.06, 0.47, -0.26], footL: foot(0.18, 0.24, -0.16, [16, 6, 0], [0.15, 0.3, 1]), torso: [18, 4, -3], L: { at: [0.3, 0.52, 0.02], fingers: [0, -0.5, 0.9], palm: [-1, -0.2, 0], elbow: [1, -0.2, -0.6], on: 'ground', curl: -0.8 } },
+  { t: 1.1, footL: foot(0.17, 0.07, 0.13, [0, 12, 0], [0.12, 0.7, 1]), L: { at: [0.17, 0.55, 0.17], fingers: [-0.2, -0.5, 0.85], palm: [-0.1, -0.95, -0.4], elbow: [1, 0.1, -0.3], on: 'ground', curl: -1 } },
+  { t: 1.4, hips: [0.02, 0.5, -0.17], body: [26, 0, 0], torso: [32, 0, 0], head: [-14, 0, 0], footR: foot(-0.13, 0.12, -0.52, [62, 0, 0], [0, -0.3, 1]), R: { at: [-0.2, 0.44, 0.06], fingers: [0.2, -0.6, 0.7], palm: [0.6, -0.7, -0.2], elbow: [-1, 0, -0.4], on: 'ground', curl: -1 } },
+  { t: 1.85, hips: [0.07, 0.68, 0.0], body: [26, 0, 0], torso: [32, 0, 0], head: [-26, 0, 0], footR: foot(-0.13, 0.13, -0.44, [58, 0, 0], [0, 0, 1]), L: { at: [0.18, 0.57, 0.17], fingers: [-0.2, -0.6, 0.75], palm: [-0.1, -0.95, -0.4], elbow: [1, 0.1, -0.3], on: 'ground', curl: -1 } },
+  { t: 2.15, footR: foot(-0.14, 0.16, -0.16, [18, -4, 0], [-0.05, 0.1, 1]) },
+  { t: 2.4, hips: [0.05, 0.78, 0.0], body: [18, 0, 0], torso: [26, 0, 0], head: [-20, 0, 0], footR: foot(-0.13, 0.07, 0.03, [0, -10, 0], [-0.1, 0.1, 1]), L: { at: [0.32, 0.12, 0.24], fingers: [0, -0.5, 0.9], palm: [-1, -0.2, 0] } },
+  { ...STAND, t: 2.75, footL: foot(0.17, 0.07, 0.13, [0, 12, 0], [0.1, 0.1, 1]), footR: foot(-0.13, 0.07, 0.03, [0, -10, 0], [-0.1, 0.1, 1]) },
+]);
+
 export const zadok: MakeCareAct = (f: Figure) => {
   const [bottle, whistle] = [bottleIn(f), whistleIn(f)];
   const [had, gave] = [{ k: 0, shown: false, left: null as THREE.Matrix4 | null }, { shown: false }];
@@ -422,6 +436,7 @@ export const zadok: MakeCareAct = (f: Figure) => {
     wakes: { score: wakesUp, ends: 'sits', from: { sits: 4.8, low: 4.8 }, within: 0.9, lives: (p, t) => breathes(p, 1.4, ramp(t, 4, 6)), free: { L: false } },
     laughs: { score: laughsOut, ends: 'sits', within: 0.7, lives: shakes, free: { L: false } },
     whistle: { score: givesIt, ends: 'sits', within: 0.7, lives: (p) => breathes(p, 1, 0.5), free: { L: false, R: false } },
+    off_knees: { score: offHisKnees, ends: 'stands', within: 0.5, lives: (p) => breathes(p, 1.6, 0.4) },
     rises: { score: getsUp, ends: 'stands', within: 0.7, lives: (p) => breathes(p, 1, 0.4) },
   };
 
@@ -464,6 +479,6 @@ export const zadok: MakeCareAct = (f: Figure) => {
       whistle.quaternion.setFromRotationMatrix(m1.makeBasis(x, y, V().crossVectors(x, y)));
     }
   };
-  const act: Played = new Played(f, moves, { rises: 'rises', breath: 1.35, after: things });
+  const act: Played = new Played(f, moves, { rises: 'rises', kneels: 'off_knees', breath: 1.35, after: things });
   return act;
 };

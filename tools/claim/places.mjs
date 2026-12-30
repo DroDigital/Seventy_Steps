@@ -7,10 +7,10 @@
  */
 
 export const VIEWS = {
-  campus: { eye: [286, 275], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // the university's quadrangle, the open sky over its roofs
+  campus: { eye: [262, 256], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // the university's quadrangle, the open sky over its roofs
   steeple: { eye: [-74.9, 246.4], up: 1.75, turn: 0, pitch: 20, fov: 66 }, // a steeple of Arkham's before it
-  pool: { eye: [955, 564.6], up: 1.75, turn: 0, pitch: -14, fov: 66 }, // the long pool of a court of Innsmouth's under it
-  road: { eye: [-217, 450], up: 1.75, turn: 0, pitch: 14, fov: 66 }, // a road out of Arkham, no light but the lantern's
+  pool: { eye: [-80, 124], up: 1.75, turn: 0, pitch: -14, fov: 66 }, // still water under it: the river's bank in Arkham
+  road: { eye: [-268, 504], up: 1.75, turn: 0, pitch: 14, fov: 66 }, // a road out of Arkham, no light but the lantern's
 };
 
 /** What the page is told once: the hour and the weather held, the eye where `window.__cam` says. */

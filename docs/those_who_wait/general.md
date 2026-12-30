@@ -72,7 +72,11 @@ Funny because he is exact: *that's a private opinion*.
 | **They laughed.** (a lie, and a deed: `they_laughed`) | he has fought zoogs all his life and never heard one laugh; but one went as his, and he takes one's word. *He goes too.* | what is left of the zoogs has gone down its holes, and bites. He has called at nine hearths himself. The grandson is a captain, in a collar too big for him, and a moth sat down on his nose and he never moved |
 | *And if they will not have your terms?* (only asks back) | he would say one word, and there would not be a cat on a hearth | nobody can say afterwards that he did not know |
 
-There is no gain in the lie but to have said it. It is there because it is the smallest sentence in the game with the largest thing behind it.
+It is there because it is the smallest sentence in the game with the largest thing behind it. (What it pays since 29 December: [WHAT_IT_PAYS.md](../WHAT_IT_PAYS.md), chapter 3.)
+
+**The way back:** one can go to him afterwards and say it: *They did not laugh. They bit all three.* He is quiet for so long that one hears the brazier. *Thank you,* he says. *It would have been better before supper.* The deed is taken back with it. The war is not: the nine are where they are, and his grandson is a captain, and is not told.
+
+Once there is peace the zoogs' own guard at the council bites nobody any more (`quiets`).
 
 **On the Tall Man's path** (from the third step) every hair on him stands up when one comes near: “in a black cave on a far unhallowed summit of the moon-mountains still vainly waited the crawling chaos Nyarlathotep” [dq], and the army went home past the mouth of it with Carter in its midst. He sends one all the same. The zoogs have no nose for it.
 

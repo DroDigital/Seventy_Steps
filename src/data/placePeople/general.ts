@@ -112,6 +112,7 @@ export const GENERAL: PlacePerson = {
   hail: 'An old brown cat in a collar',
   greet: 'Sit down before him',
   light: 'none', // (the brazier of the place, before him and at his right hand)
+  quiets: [{ poi: 'dream_zoog_council', told: PEACE }],
   placeSays: [
     { told: PEACE, line: 'There is a grouse on the step of every house about the market.' },
     { told: WAR, line: 'They arrange themselves a little, to make you room. There is more of it than there was.' },
@@ -190,6 +191,13 @@ export const GENERAL: PlacePerson = {
 
   asks: {
     inquiries: [
+      {
+        id: 'they_did_not', say: 'They did not laugh. They bit all three.', turn: 'they_laughed', told: WAR, stood: true,
+        then: [
+          seen('It is quiet for so long that I can hear the brazier.'),
+          '[very quietly] Thank you. [pause] It would have been better before supper.',
+        ],
+      },
       ask('carter', 'Did you really fetch Carter off the moon?', "[evenly] Seven to a throat, and the toads don't scream. [pause] He had given my grandson a saucer of cream once, when he had a long road of his own to think about. [plainly] So I turned the whole army out."),
       ask('kadath', 'Where is Kadath?', "[promptly] I don't know. [pause] You'll find that I am the only person here who will tell you so."),
       { ...ask('at_night', 'Where do cats go at night?', '[dreamily] The far side of the moon. The hills are good for jumping. [dryly] You go from a high roof, and you think about something else.'), untold: WAR },

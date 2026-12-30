@@ -54,8 +54,8 @@ export class Played implements CareAct {
   private active = false;
   private much = 0; // 0 to 1: how far their joints are this act's
 
-  /** `rises`: the move by which one who is low gets up. `after`: asked once the figure is set (what they hold is laid in their hands). */
-  constructor(readonly f: Figure, private readonly moves: Readonly<Record<string, Told>>, private readonly o: { rises?: string; breath?: number; after?: (m: CareMoment, k: number) => void } = {}) {}
+  /** `rises`: the move by which one who is low gets up, and `kneels` the one by which he does off his knees. `after`: asked once the figure is set (what they hold is laid in their hands). */
+  constructor(readonly f: Figure, private readonly moves: Readonly<Record<string, Told>>, private readonly o: { rises?: string; kneels?: string; breath?: number; after?: (m: CareMoment, k: number) => void } = {}) {}
 
   private begin(is: string | null): void {
     const move = is ? this.moves[is] : undefined;
@@ -71,7 +71,7 @@ export class Played implements CareAct {
     this.life.step(m.dt, this.o.breath ?? 1.5);
     if (m.is !== this.asked || (m.is && m.began !== this.began)) {
       [this.asked, this.began] = [m.is, m.began];
-      if (m.is || this.is) this.begin(m.is ?? (this.stance !== 'stands' && this.o.rises ? this.o.rises : null));
+      if (m.is || this.is) this.begin(m.is ?? (this.stance !== 'stands' && this.o.rises ? (this.stance === 'low' && this.o.kneels) || this.o.rises : null));
     }
     const wants = this.is !== null || !!m.hand || this.answer.much > 0.002;
     const over = !wants && this.mover.rest <= 0;
@@ -94,7 +94,7 @@ export class Played implements CareAct {
         this.stance = move.ends;
         if (move.then) (this.begin(move.then), (move = this.moves[this.is!]));
         else if (move.leaves) (this.begin(null), (move = undefined));
-        else if (this.is === this.o.rises) (this.begin(null), (move = undefined));
+        else if (this.is === this.o.rises || this.is === this.o.kneels) (this.begin(null), (move = undefined));
       }
     }
     const legs = (!!move && !move.over) || this.mover.rest > 0;

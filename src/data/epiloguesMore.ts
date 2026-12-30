@@ -94,7 +94,7 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
     wronged: "Arthur Munroe's shutters are open and his lamp is out. He is leaning from the window, and does not turn round when he is spoken to.",
   },
   atal: {
-    done: 'In Ulthar there was no war. Atal is three hundred years old, and has a kitten asleep in each sleeve.',
+    done: 'Atal is three hundred years old, and has a kitten asleep in each sleeve. He says that they get heavier.',
     undone: 'The cats of Ulthar held a council, and voted for war. Atal was asked for his blessing, and said that he was very old.',
   },
   sculptor: {
@@ -199,6 +199,35 @@ export const MORE_FATES: Readonly<Record<string, Fate>> = {
     by: [
       [replyKey('jan_martense', 'gone_for_a_soldier', 'to_albany'), 'A letter came to Albany that spring, a hundred and sixty years late. It was for a Mr. Jonathan Gifford, and said that the writer was on his way.'],
       [replyKey('jan_martense', 'gone_for_a_soldier', 'by_lightning'), "When it thunders over the Martense Mansion they come up, as they always have. One of them walks upright, and begs everybody's pardon."],
+    ],
+  },
+  general: {
+    done: 'The zoogs pay the cats of Ulthar in grouse and pheasants. The old general counts them himself, and sends one back.',
+    undone: 'The old general of the cats still looks along the roofs of Ulthar. His grandson has asked him twice what they are waiting for.',
+    wronged: 'What is left of the zoogs does not come out of its holes. A very small captain sits bolt upright among the cats of Ulthar, and does not play.',
+    by: [
+      [replyKey('general', 'what_did_they_say', 'laughed'), 'The old general knows now that the zoogs did not laugh. He has not told his captain.'], // (he has been told since)
+    ],
+  },
+  nurse: {
+    done: 'The grass has stood up again where the old nurse sat. Kuranes has been seen with a clean neck.',
+    undone: 'An old woman sits in the grass by the hollow, and brushes a small hat. She has only shut her eyes a minute.',
+    by: [
+      [replyKey('nurse', 'wanted', 'go_home'), 'Kuranes keeps a small sailor hat beside the crown. It does not fit him. The ambassadors have been told not to ask.'],
+    ],
+  },
+  barzai: {
+    done: 'Barzai the Wise has stopped shouting. On clear nights somebody over the ledge can be heard to say "Hush".',
+    undone: 'Barzai the Wise hangs over his ledge, neither up nor down, and counts the stars. He has got past six thousand.',
+    by: [
+      [replyKey('barzai', 'what_would_he_have', 'go_up'), 'There is one star more over Hatheg-Kla than there was. Atal says good night to it.'],
+    ],
+  },
+  parker: {
+    done: "Parker undid the mate's splice, and did it over again. Johansen says six names now.",
+    undone: "Johansen still says seven names, and splices his line. At R'lyeh somebody is running up a stair.",
+    by: [
+      [replyKey('parker', 'did_they_hold_the_boat', 'three_years'), "Once in every quarter of an hour there is a pull on the line in Johansen's hands. He gives it a little more."],
     ],
   },
 };

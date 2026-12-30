@@ -48,7 +48,7 @@ export const BARGAINS: Readonly<Record<string, Bargain>> = __DEMO__ ? {} : {
     press: 'Hold: lay down four hundred Echoes',
     asks: 'A white stone, dry where everything else drips. It leans, and nothing rolls off it.',
     laid: 'They run together in the middle, uphill, and go in. There is no hole.',
-    comes: "A corner of the stones opens that I had taken for a shut one. It gives up a seaman's cap with Parker sewn in it, and his Echoes.", // ("swallowed up by an angle of masonry which shouldn't have been there")
+    comes: "A corner of the stones opens that I had taken for a shut one. It gives up a seaman's cap with Parker sewn in it, still warm, and somebody's Echoes.", // ("swallowed up by an angle of masonry which shouldn't have been there")
   },
   yog_sothoth: {
     realm: 'spheres', price: { mind: 25 },
