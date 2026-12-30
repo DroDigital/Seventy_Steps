@@ -1,0 +1,74 @@
+hub_antarctic [hub] "Miskatonic Antarctic Expedition" -> mountains_gate [mountains: Mountains of Madness] "Expedition Sledges (to Miskatonic)" frame antarctic -1.78..1.78 x -0.06..4.95
+hub_australia [hub] "Miskatonic Australian Expedition" -> pnakotus_gate [pnakotus: Pnakotus] "Expedition Crates (to Miskatonic)" frame pnakotic -1.64..1.64 x -0.06..4.69
+dunwich_mound [dunwich] "The Mound (to K'n-yan)" -> knyan_gate [kn_yan: K'n-yan & N'kai] "The Mound (to Dunwich)" frame serpent -1.62..1.62 x -0.06..4.3
+innsmouth_alert [innsmouth] "The Alert (to R'lyeh)" -> rlyeh_gate [rlyeh: Mu & R'lyeh] "The Alert (to Innsmouth)" frame cyclopean -1.78..1.86 x -0.06..4.7
+vermont_cylinder [vermont] "Brain Cylinder (to Yuggoth)" -> yuggoth_gate [yuggoth: Yuggoth] "Brain Cylinder (to Vermont)" frame fungoid -1.9451621601073716..1.9451621601073716 x -0.06000000000000005..4.91
+mountains_gate [mountains] "Expedition Sledges (to Miskatonic)" -> hub_antarctic [hub: Miskatonic University] "Miskatonic Antarctic Expedition" frame miskatonic -1.62..1.62 x -0.06..4.75
+pnakotus_gate [pnakotus] "Expedition Crates (to Miskatonic)" -> hub_australia [hub: Miskatonic University] "Miskatonic Australian Expedition" frame miskatonic -1.62..1.62 x -0.06..4.75
+knyan_gate [kn_yan] "The Mound (to Dunwich)" -> dunwich_mound [dunwich: Dunwich & the Round Hills] "The Mound (to K'n-yan)" frame dolmen -1.82..2.02 x -0.06..4.29
+dream_wood_gate [dreamlands] "The Enchanted Wood (to the Stairs of Slumber)" -> dream_deeper [slumber_stairs: The Stairs of Slumber] "Gate of Deeper Slumber" frame ivory -1.6..1.6 x -0.06..4.8
+dream_ultimate [dreamlands] "The Ultimate Gate" -> beyond_gate [beyond: Beyond the Gate] "The Ultimate Gate (to Kadath)" frame void -1.9967707671003325..1.9967707671003325 x -0.06000000000000005..5
+rlyeh_gate [rlyeh] "The Alert (to Innsmouth)" -> innsmouth_alert [innsmouth: Innsmouth & Devil Reef] "The Alert (to R'lyeh)" frame reef -1.72..1.72 x -0.06..5.199999999999999
+yuggoth_gate [yuggoth] "Brain Cylinder (to Vermont)" -> vermont_cylinder [vermont: Vermont Hills] "Brain Cylinder (to Yuggoth)" frame farmstead -1.62..1.62 x -0.06..4.08
+beyond_gate [beyond] "The Ultimate Gate (to Kadath)" -> dream_ultimate [dreamlands: Dreamlands] "The Ultimate Gate" frame onyx -1.62..1.62 x -0.06..5.75
+beyond_cloud [beyond] "The Storm Gate (to the Cloud Summit)" -> cloud_in [cloud_summit: The Cloud Summit] "The Gulf Gate (to the Ultimate Void)" frame storm -1.76..1.75 x -0.06..5.6
+cloud_in [cloud_summit] "The Gulf Gate (to the Ultimate Void)" -> beyond_cloud [beyond: Beyond the Gate] "The Storm Gate (to the Cloud Summit)" frame void -1.9967707671003325..1.9967707671003325 x -0.06000000000000005..5
+cloud_out [cloud_summit] "The Wood Gate (to the Black Wood)" -> wood_in [black_wood: The Black Wood] "The Summit Gate (to the Cloud Summit)" frame goat -1.7..1.7 x -0.06..4.6
+wood_in [black_wood] "The Summit Gate (to the Cloud Summit)" -> cloud_out [cloud_summit: The Cloud Summit] "The Wood Gate (to the Black Wood)" frame storm -1.76..1.75 x -0.06..5.6
+wood_out [black_wood] "The Prism Gate (to the Pale Lattice)" -> lattice_in [pale_lattice: The Pale Lattice] "The Wood Gate (to the Black Wood)" frame crystal -1.95..1.95 x -0.06..4.85
+lattice_in [pale_lattice] "The Wood Gate (to the Black Wood)" -> wood_out [black_wood: The Black Wood] "The Prism Gate (to the Pale Lattice)" frame goat -1.7..1.7 x -0.06..4.6
+lattice_out [pale_lattice] "The Piped Gate (to the Piping Dark)" -> flute_in [piping_dark: The Piping Dark] "The Prism Gate (to the Pale Lattice)" frame pipes -1.62..1.62 x -0.06..4.72
+flute_in [piping_dark] "The Prism Gate (to the Pale Lattice)" -> lattice_out [pale_lattice: The Pale Lattice] "The Piped Gate (to the Piping Dark)" frame crystal -1.95..1.95 x -0.06..4.85
+flute_out [piping_dark] "The Sphere Gate (to the Gate of Spheres)" -> spheres_in [spheres: The Gate of Spheres] "The Piped Gate (to the Piping Dark)" frame spheres -1.8993955649267151..1.8993955649267154 x -0.06000000000000005..4.75
+spheres_in [spheres] "The Piped Gate (to the Piping Dark)" -> flute_out [piping_dark: The Piping Dark] "The Sphere Gate (to the Gate of Spheres)" frame pipes -1.62..1.62 x -0.06..4.72
+spheres_out [spheres] "The Court Gate (to the Court at the Centre)" -> court_in [court_centre: The Court at the Centre] "The Sphere Gate (to the Gate of Spheres)" frame chaos -1.84..1.9 x -0.06..4.95
+court_in [court_centre] "The Sphere Gate (to the Gate of Spheres)" -> spheres_out [spheres: The Gate of Spheres] "The Court Gate (to the Court at the Centre)" frame spheres -1.8993955649267151..1.8993955649267154 x -0.06000000000000005..4.75
+dream_deeper [slumber_stairs] "Gate of Deeper Slumber" -> dream_wood_gate [dreamlands: Dreamlands] "The Enchanted Wood (to the Stairs of Slumber)" frame wood -1.7..1.7 x -0.06..4.75
+
+hub_quad [hub] "Miskatonic Quad"
+hub_dream [hub] "The Sleeper's Sign"
+hub_archive [hub] "Library Archive"
+arkham_streets [arkham] "Arkham Streets"
+arkham_heath [arkham] "Blasted Heath"
+arkham_witch [arkham] "Witch House Stair"
+dunwich_village [dunwich] "Dunwich Village"
+dunwich_hills [dunwich] "The Round Hills"
+dunwich_sentinel [dunwich] "Sentinel Terrace"
+innsmouth_square [innsmouth] "Innsmouth Square"
+innsmouth_reef [innsmouth] "Devil Reef"
+innsmouth_yhanthlei [innsmouth] "Drowned Hall"
+prov_benefit [providence] "Benefit Street"
+prov_kingsport [providence] "Kingsport Cliffs"
+prov_catacombs [providence] "Curwen's Crypt"
+prov_church [providence] "Belfry Stair"
+vermont_road [vermont] "Akeley Farm Road"
+vermont_dark [vermont] "Dark Mountain"
+vermont_farm [vermont] "Akeley Farmhouse"
+mountains_camp [mountains] "Lake's Camp"
+mountains_city [mountains] "Elder Thing City"
+pnakotus_camp [pnakotus] "Great Sandy Desert Camp"
+pnakotus_archives [pnakotus] "Archive Reading Hall"
+knyan_depths [kn_yan] "The Mound's Depths"
+knyan_serpents [kn_yan] "Serpent Temple"
+knyan_tsath [kn_yan] "Avenue of Tsath"
+dream_wood [dreamlands] "Enchanted Wood"
+dream_sarnath [dreamlands] "Shores of Ib"
+dream_hatheg [dreamlands] "Slopes of Hatheg-Kla"
+dream_ulthar [dreamlands] "Ulthar"
+dream_zin [dreamlands] "Vaults of Zin"
+rlyeh_deck [rlyeh] "The Alert's Deck"
+rlyeh_door [rlyeh] "The Great Door"
+rlyeh_vestibule [rlyeh] "Vestibule of Mu"
+yuggoth_landing [yuggoth] "Mi-Go Landing"
+yuggoth_pitch [yuggoth] "Rivers of Pitch"
+yuggoth_cities [yuggoth] "Fungoid Cities"
+beyond_threshold [beyond] "The Threshold"
+beyond_shore [beyond] "The Last Shore"
+beyond_first [beyond] "The First Gate"
+cloud_sign [cloud_summit] "The Summit"
+wood_clearing [black_wood] "The Clearing"
+lattice_vertex [pale_lattice] "The First Prism"
+flute_rest [piping_dark] "The Rest Between Notes"
+spheres_shore [spheres] "The Shore of Hours"
+beyond_court [court_centre] "Azathoth's Court"
+dream_cavern [slumber_stairs] "Cavern of Flame"
