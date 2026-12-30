@@ -8744,3 +8744,14 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **What git joined by itself, read through.** The veil's `says` (the HUD's) beside its `back` and the journey that becomes another (`main`'s): a walk that a horror ends says no line, so nothing of the HUD waits for one. The dial's eyes
   beside the rule that what failed to load is asked for again: an eye that cannot be read leaves the dial plain and never holds up a start, so it needed no change.
 - **Checked before the push.** Both typechecks. The everyday tests were still running then.
+
+## 2026-12-30, at the limit everything but the menu stands still (the author: "Fix release builds", the Intel Mac app)
+
+- **What was left.** With the two faults above mended, the Intel app under Rosetta still failed: after 816 seconds the finished sign stood in the water and no menu had come. Windows, Linux and the Apple Silicon app passed. The merge of pull request 537 came before that was known.
+- **What it was, as far as it could be seen here.** The menu opens after 45 seconds whatever is left to do, and that limit only opened the way: all else went on. The menu needs four or five turns of the page's thread from there (the word that the last light has landed, a breath's hold, its own laying out), and each came only after a step of
+  everything still under way, some of them long and in one piece. The page slowed forty times had its menu 143 seconds after the limit.
+- **What was done.** At the limit all of it stands still, but for the step each piece is in (`hold`, `core/jobs.ts`), until the menu's lines have come (2.1 s), and goes on behind it as before. It goes on at once where a key is waited for, or a choice made: the game waits for some of it. The readers of models, which rest by nothing, ask `still()` between a
+  file and its opening, the new eyes of the HUD's dial too; a test finds every reader there is. The land, which took the whole thread behind the open menu, rests there now like the rest, 8 ms to a frame.
+- **What was measured**, in a browser with no graphics card, its page slowed: ten times, the menu after 61 seconds, where it was 76; forty times, after 135, where it was 237 (a browser's menu waits for its music as well; the desktop's does not). On GitHub's Apple Silicon Mac it opens 2.4 seconds after the limit. A new game chosen while the rest stood still
+  was made in 3 seconds, as before.
+- **What fell short.** A step that has begun is not cut off, and the longest (the lie of the whole land, `worldLayout`) is one piece of 0.6 seconds, times whatever the machine is slower. Whether the Intel app reaches its menu under Rosetta was not known when this was written.

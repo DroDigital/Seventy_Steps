@@ -1,5 +1,5 @@
 /** Work done side by side before the menu (core/jobs.ts): each piece after those it waits for, and how far it all is told as it goes. */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { doJobs, hold, letGo, slices, still, turn, type Job } from '../src/core/jobs';
 
@@ -167,8 +167,12 @@ describe('the work stands still while the menu comes', () => {
     expect(still()).toBeUndefined();
   });
 
-  it.each(['render/figureModels.ts', 'render/mountModels.ts', 'render/models/modelLoad.ts'])('is asked by %s between a file and its opening: none of those goes by a turn', (file) => {
-    const source = readFileSync(`src/${file}`, 'utf8');
-    expect(source).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parseModel\(/);
+  it('is asked by whatever reads a model, between the file and its opening: none of those goes by a turn', () => {
+    const readers = (readdirSync('src', { recursive: true }) as string[])
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => ({ file, source: readFileSync(`src/${file}`, 'utf8') }))
+      .filter(({ source }) => source.includes('fetch(') && source.includes('parseModel('));
+    expect(readers.length).toBeGreaterThanOrEqual(4);
+    for (const { file, source } of readers) expect(source, file).toMatch(/await response\.arrayBuffer\(\);\n\s*await still\(\);\n.*parseModel\(/);
   });
 });
