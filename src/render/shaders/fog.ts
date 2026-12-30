@@ -28,6 +28,14 @@ import { LAMP_SLOTS, WINDOW_LIGHT_GLSL } from './common';
 export const WAKE_SLOTS = 8;
 const FINE = { c: Math.cos(LIVING.fine.turn).toFixed(4), s: Math.sin(LIVING.fine.turn).toFixed(4), speed: LIVING.fine.speed.toFixed(3) };
 
+/** How bright a mist of `own` is let be where its realm's is `full` (their brightest channels): `mistScale` below, in TypeScript, for the tests. */
+export function mistShown(own: number, full: number): number {
+  const { knee, most, pale, from } = FOG.bright;
+  const t = Math.min(1, Math.max(0, (full - from[0]) / (from[1] - from[0])));
+  const room = full * (most + (pale - most) * t * t * (3 - 2 * t) - knee);
+  return own <= full * knee ? own : full * knee + room * (1 - Math.exp((full * knee - own) / room));
+}
+
 export const FOG_GLSL = /* glsl */ `
 uniform sampler2D tDepth;
 uniform mat4 uProjInv;
@@ -40,7 +48,7 @@ uniform vec3 uMoonDir; // toward the moon
 uniform vec3 uFogDrift; // how far the wind has carried it (x, z metres), and time
 uniform vec4 uCrypt; // the mist under a roof (the four above are the open air's): density per metre at the floor, metres it thins over, its haze's density per metre, patchiness
 uniform vec4 uCryptColor; // its tint, and the share of the cold tide about the feet that lies there
-uniform float uCryptFloor; // 1: it lies on each room's own floor; 0: about the investigator's ground, as the open air's does (a stair that hangs in the dark)
+uniform vec2 uCryptFloor; // 1: it lies on each room's own floor; 0: about the investigator's ground, as the open air's does (a stair that hangs in the dark). And the brightest channel of its colour at full, as uShaft.w is the open air's
 uniform sampler2D tRoofMap; // what is under a roof about the investigator (render/roofMap.ts): how far, the roof's height, the floor's
 uniform vec4 uRoofMap; // where that map begins (x, z), 1 / its span (0: no roof is near), and the height the other two are told from
 uniform vec2 uFogStart; // metres from the lens where the mist begins to gather, and where it is whole: the ground about the investigator stays crisp
@@ -83,7 +91,7 @@ vec2 roofOver(vec3 p) {
   if (uRoofMap.z <= 0.0 || min(at.x, at.y) <= 0.0 || max(at.x, at.y) >= 1.0) return vec2(0.0, uFog.z);
   vec3 roof = textureLod(tRoofMap, at, 0.0).xyz;
   float under = roof.x * (1.0 - smoothstep(roof.y - 0.3, roof.y, p.y - uRoofMap.w));
-  return vec2(under, mix(uFog.z, uRoofMap.w + roof.z - 0.3, under * uCryptFloor));
+  return vec2(under, mix(uFog.z, uRoofMap.w + roof.z - 0.3, under * uCryptFloor.x));
 }
 uniform sampler2D tFlow; // horizontal velocity, dye density, fluid mask
 uniform vec4 uFlow; // left, bottom, inverse span, active
@@ -270,14 +278,26 @@ vec3 glowAlong(vec3 o, vec3 d, float len, vec3 c, vec3 col, float range, float k
 
 ${SHAFT_GLSL}
 
+// What the mist's own light (rgb, and in alpha the share of the scene it lets through) is multiplied by to stay within the colours the realm has for
+// it (2026-12-29, FOG.bright): judged by how bright it is where it stands, not by how much of it there is, so a thin bright veil is eased as a
+// wall is. In a flash of lightning the whole mist is brighter, and may be.
+float mistScale(vec4 mist, float full) {
+  float own = max(max(mist.r, mist.g), mist.b) / max(1.0 - mist.a, 1e-3);
+  float knee = full * ${FOG.bright.knee.toFixed(4)};
+  float room = full * mix(${FOG.bright.most.toFixed(4)}, ${FOG.bright.pale.toFixed(4)}, smoothstep(${FOG.bright.from[0].toFixed(4)}, ${FOG.bright.from[1].toFixed(4)}, full)) - knee;
+  if (own <= knee || room <= 0.0) return 1.0;
+  return (knee + room * (1.0 - exp((knee - own) / room))) / own;
+}
+
 // rgb: the light the mist adds along the ray; a: the share of what lies behind that shows through.
 vec4 fogAlong(vec3 view, float jitter) {
   if (max(uFog.x, uCrypt.x) <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
   vec3 ray = mat3(uCamWorld) * view;
   float len = length(ray);
   vec3 dir = ray / max(len, 1e-4);
-  vec4 mist = shaftAlong(dir, len, jitter);
-  vec3 light = mist.rgb;
+  float full;
+  vec4 mist = shaftAlong(dir, len, jitter, full);
+  vec3 light = mist.rgb * mistScale(mist, full);
   float k = uLanternDecay * 2.0;
   vec3 halo = glowAlong(uCamPos, dir, len, uLanternPos, uLanternColor * uFogLantern, uLanternRange * 1.2, k, vec4(0.0), vec4(0.0));
   if (dot(halo, vec3(0.333)) > LANTERN_SHAFT_LEAST) halo *= lanternShaft(uCamPos, dir, len, uLanternRange * 1.2, k, jitter); // (round 116: cut by its own shadows, fogLantern.ts; not marched where the halo is too faint for its cut to show)

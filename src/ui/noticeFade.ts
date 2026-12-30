@@ -12,6 +12,7 @@ export const NOTICE = Object.freeze({
   fadeOut: 850, // ms to fade away after it has stood (1700)
   queued: 3, // notices kept waiting while one stands (those that must be read wait beside them: `say`)
   frame: 1000, // the most ms that one frame takes of a notice's time: a window out of sight draws none, and the notice that stood as it was left is still to be read
+  aside: 500, // ms from what a screen says behind itself to its being put away, for that to be shown after it (`createAside`)
 });
 
 const clamp = (v: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, v));
@@ -74,8 +75,9 @@ export interface NoticeBoard<Look = unknown> {
 }
 
 /**
- * The notices' own clock, in ms, set on once a frame by the page's. It stands while a talk, a trade or a sign's rest is open (`stands`), so that what is
- * given there is read after it: a favour's pay is handed over in the talk at the door, and was said behind it (2026-12-28).
+ * The notices' own clock, in ms, set on once a frame by the page's. It stands while any screen is open over the world (`stands`), so that what was said
+ * is read after it: a favour's pay is handed over in the talk at the door, and was said behind it; and a relic's card opens by itself within seconds of a
+ * horror's fall, over the star-stone that the same fall had just named (2026-12-28). It stands under a cutscene as well, which hides the HUD (2026-12-29).
  */
 export function createNoticeClock(page: number): { readonly now: number; set(page: number, stands: boolean): void } {
   let [now, last] = [0, page];
@@ -86,6 +88,22 @@ export function createNoticeClock(page: number): { readonly now: number; set(pag
     set(at, stands) {
       if (!stands) now += Math.min(at - last, NOTICE.frame);
       last = at;
+    },
+  };
+}
+
+/**
+ * The last thing that a screen holding the world has said behind itself: the map of its markers, a find's card of the weapon taken up. It is shown as the
+ * screen is put away if that was the last thing done there; said any longer ago it is stale ("press again to clear them"), and is not kept.
+ */
+export function createAside<Look = unknown>(): { keep(text: string, page: number, look?: Look): void; take(page: number): { text: string; look?: Look } | null } {
+  let said: { text: string; look?: Look; at: number } | null = null;
+  return {
+    keep: (text, page, look) => void (said = { text, look, at: page }),
+    take(page) {
+      const last = said;
+      said = null;
+      return last && page - last.at <= NOTICE.aside ? { text: last.text, look: last.look } : null;
     },
   };
 }
@@ -128,11 +146,24 @@ export function createNoticeBoard<Look = unknown>(put: (text: string, look?: Loo
     [up, at, holds] = [NOTHING, -Infinity, 0];
     put('');
   };
+  /** The next that waits, and can be read or need not be, once the one up has stood in full. */
+  const advance = (now: number): void => {
+    if (now - at < holds) return;
+    const next = waiting.findIndex((w) => readable || !w.must);
+    if (next >= 0) show(waiting.splice(next, 1)[0]!, now);
+  };
   return {
     say(text, now, must = false, look, stead) {
-      if (!text || waiting.some((w) => w.text === text)) return;
+      if (!text) return;
+      advance(now); // (what has waited goes before it, though the frame that would have taken it is still to come)
+      const same = waiting.find((w) => w.text === text);
+      if (same) return void (same.must ||= must);
       const age = now - at;
-      if (text === up.text && !noticeGone(age, holds)) return void (at = now - NOTICE.fadeIn); // said again while it is up: it stands afresh at once, not twice
+      if (text === up.text && !noticeGone(age, holds)) { // said again while it is up: it stands afresh at once, not twice
+        up.must ||= must;
+        at = now - NOTICE.fadeIn;
+        return;
+      }
       if (stead) {
         const again = up.stead === stead && !noticeGone(age, holds);
         if (!again && age < holds) waiting.unshift(up);
@@ -144,9 +175,7 @@ export function createNoticeBoard<Look = unknown>(put: (text: string, look?: Loo
     step(now, seen = true) {
       readable = seen;
       if (!seen && up.must) takeDown(now);
-      if (now - at < holds) return;
-      const next = waiting.findIndex((w) => seen || !w.must);
-      if (next >= 0) show(waiting.splice(next, 1)[0]!, now);
+      advance(now);
     },
     opacity: (now) => noticeOpacity(now - at, holds),
     motion: (now) => noticeMotion(now - at, holds),

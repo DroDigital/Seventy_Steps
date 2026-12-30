@@ -5,15 +5,18 @@
  * save keeps; and at the end every one of them in many orders drawn at random.
  */
 import { describe, expect, it } from 'vitest';
+import type { Entity } from '../src/core/ecs';
 import { createRng } from '../src/core/rng';
 import { ERRANDS, errandAt } from '../src/data/errands';
 import type { Speaker, Topic } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
 import { SHUT_IN_QUESTS } from '../src/data/questsShutIns';
+import { SHUT_INS } from '../src/data/shutIns';
 import { SPEAKERS } from '../src/data/speakers';
 import { GUN } from '../src/data/tuning';
 import { strike } from '../src/systems/combat';
 import type { Game } from '../src/systems/components';
+import { joinCompanion } from '../src/systems/coop';
 import { spawnCreature } from '../src/systems/creatures';
 import { hasErrand, takeErrand, wantedBy } from '../src/systems/errands';
 import { createWorldGame } from '../src/systems/game';
@@ -28,7 +31,7 @@ import { resolveCapsule } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
 import { poiSite } from '../src/world/poiSites';
 import { createWorldCollision } from '../src/world/worldCollision';
-import { deathblow, kill, record, run } from './worldHelpers';
+import { deathblow, goTo, kill, record, run } from './worldHelpers';
 
 const say = (g: Game, npc: string): string => {
   const heard = record(g, 'Talked');
@@ -249,6 +252,53 @@ describe('a favour played through', () => {
     expect(hunted[0]).toEqual({ quest: 'wests_six', n: 1, of: 6 });
   });
 
+  it('a hunt counts what a burn, a trap or the companion puts down as the investigator\'s own, and not what another creature does', () => {
+    const g = createWorldGame();
+    joinCompanion(g);
+    g.overworld!.quests.set('ward_two', 1);
+    const at = g.ecs.c.transform.get(g.player.id)!.pos;
+    const beside = (kind: string): Entity => spawnCreature(g, kind, { x: at.x + 2, z: at.z, yaw: 0 })!;
+    const [me, mate, stranger] = [g.player.id, g.coop!.seat.id, beside('mi_go')];
+    const burn = { ...deathblow, lingering: true };
+    const ways = [
+      ['a blow of the companion', mate, deathblow, 1],
+      ['a fire of the investigator', me, burn, 1],
+      ['a fire of the companion', mate, burn, 1],
+      ['a trap', stranger, { ...deathblow, credit: me }, 1], // (trapHits.ts)
+      ["another creature's fire", stranger, burn, 0],
+    ] as const;
+    for (const [why, by, blow, counts] of ways) {
+      const was = huntCount(g, 'ward_two');
+      strike(g, by, beside('ghoul'), blow);
+      expect(huntCount(g, 'ward_two') - was, why).toBe(counts);
+    }
+  });
+
+  it('a horror is paid for once however it falls: to a burn after the blow, to another creature, or while the body is not the investigator\'s own', () => {
+    for (const how of ['a burn', 'another creature', 'a body stolen'] as const) {
+      const g = createWorldGame();
+      g.overworld!.quests.set('doorstep', 3);
+      g.overworld!.tracked = 'doorstep';
+      const post = worldLayout().spawns.find((s) => s.unique && s.entity === 'ephraim_waite')!;
+      goTo(g, post.at.x + 3, post.at.z);
+      const him = (): Entity | undefined => g.overworld!.alive.get(post.id);
+      for (let i = 0; i < 240 && him() === undefined; i++) run(g, 1);
+      if (how === 'a body stolen') g.reality.stolen = 60;
+      const by = how === 'another creature' ? spawnCreature(g, 'mi_go', { x: post.at.x + 40, z: post.at.z, yaw: 0 })! : g.player.id;
+      const ends = record(g, 'QuestChanged');
+      strike(g, by, him()!, { ...deathblow, lingering: how !== 'a body stolen' });
+      const night = createWorldGame({ save: parseSave(JSON.stringify(snapshot(g)))! }); // (saved in the very step of it)
+      for (const dream of [g, night]) {
+        const before = dream.player.echoes;
+        settle(dream, 2);
+        expect(isDone(dream, 'doorstep'), how).toBe(true);
+        expect(dream.player.echoes - before, how).toBe(QUESTS.doorstep.reward.echoes);
+        expect(dream.overworld!.tracked, how).toBe('the_rope');
+      }
+      expect(ends.filter((e) => e.id === 'doorstep'), how).toHaveLength(1);
+    }
+  });
+
   it('a thing taken up before anybody asked is had already when they do', () => {
     const g = createWorldGame();
     takeErrand(g, 'merwins_lantern');
@@ -260,6 +310,22 @@ describe('a favour played through', () => {
     expect(say(g, 'ammi')).toContain("It's warm, all right");
   });
 
+  it('whose a thing is, is not told before they have asked for it, though the chain has named their door', () => {
+    const g = createWorldGame();
+    g.overworld!.slain.add('boss:dr_munoz');
+    say(g, 'herrero');
+    settle(g);
+    expect(stageOf(g, 'thirty_two')).toBe(0);
+    takeErrand(g, 'counts_paper');
+    expect(wantedBy(g, 'counts_paper'), 'the Comte has not been spoken with').toBeNull();
+    say(g, 'comte');
+    expect(wantedBy(g, 'counts_paper')).toBe('comte');
+    settle(g);
+    expect(wantedBy(g, 'counts_paper'), 'until it is brought to him').toBe('comte');
+    say(g, 'comte');
+    expect(wantedBy(g, 'counts_paper')).toBeNull();
+  });
+
   it('a horror already down is paid for at the first knock, and the door after it is named', () => {
     const g = createWorldGame();
     g.overworld!.slain.add('boss:dr_munoz');
@@ -269,6 +335,29 @@ describe('a favour played through', () => {
     expect(isDone(g, 'cold_room')).toBe(true);
     expect(g.player.echoes - before).toBe(QUESTS.cold_room.reward.echoes);
     expect(stageOf(g, 'thirty_two')).toBe(0);
+  });
+
+  it('nobody is sent against a horror that fell while the favour was under way: they give their thanks, say no more than still holds, and pay for both', () => {
+    let doors = 0;
+    for (const [id, q] of Object.entries(SHUT_IN_QUESTS)) {
+      const last = q.stages.findIndex(({ goal }) => goal.kind === 'slay');
+      const { goal } = q.stages[last] ?? {};
+      const first = q.stages[0].goal;
+      if (goal?.kind !== 'slay' || first.kind !== 'talk' || !SHUT_INS.some((s) => s.id === first.npc)) continue;
+      const [before, after] = [false, true].map((fallen) => {
+        const g = createWorldGame();
+        if (fallen) g.overworld!.slain.add(`boss:${goal.boss}`);
+        g.overworld!.quests.set(id, last - 1);
+        g.player.laudanum = 2; // (the Captain's Widow asks for some)
+        const heard = say(g, first.npc);
+        settle(g);
+        return { heard, done: isDone(g, id) };
+      });
+      expect(before.heard.startsWith(after.heard) && after.heard.length < before.heard.length && after.heard.length > 0, `${id}: "${after.heard}"`).toBe(true);
+      expect([before.done, after.done], id).toEqual([false, true]);
+      doors++;
+    }
+    expect(doors).toBe(18);
   });
 
   it('a link whose horror is down already is passed over by the chain, but still paid at its own door', () => {

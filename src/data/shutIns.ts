@@ -64,13 +64,15 @@ function topicsOf(id: string, quest: string): Topic[] {
   const horror = stages[last]?.goal;
   const boss = horror?.kind === 'slay' ? horror.boss : undefined;
   const told = say(t.back);
+  const past = boss && t.still ? [{ slain: boss, lines: told.slice(0, t.still) }] : []; // the horror fell while the favour was under way: nobody is sent up to it
   return [
     ...(boss && t.already ? asks(quest, say(t.already)).map((topic) => ({ ...topic, slain: boss })) : []),
     ...asks(quest, say(t.ask)),
-    ...(given ? [{ when: [at(quest, 1)], has: 'laudanum' as const, lines: told }] : []),
+    ...(given ? [...past.map((topic) => ({ ...topic, when: [at(quest, 1)], has: 'laudanum' as const })), { when: [at(quest, 1)], has: 'laudanum' as const, lines: told }] : []),
     { when: [at(quest, 1)], lines: say(t.wait) },
     ...(given ? [] : [
       ...(t.backSlain ? [{ when: [at(quest, 2)], slain: BEHIND[id]!, lines: say(t.backSlain) }] : []),
+      ...past.map((topic) => ({ ...topic, when: [at(quest, 2)] })),
       { when: [at(quest, 2)], lines: told },
     ]),
     ...(boss ? [{ when: [at(quest, last)], lines: t.after ? say(t.after) : told.slice(-1) }] : []),

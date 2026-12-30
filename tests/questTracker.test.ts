@@ -3,10 +3,11 @@ import { DISCOVERIES } from '../src/data/discoveriesAll';
 import { LANGS } from '../src/data/lang';
 import { QUESTS } from '../src/data/quests';
 import { createWorldGame } from '../src/systems/game';
-import { mainLead, trackedLead } from '../src/systems/lead';
+import { goalPlace, mainLead, trackedLead } from '../src/systems/lead';
 import { startQuest, track } from '../src/systems/quests';
 import { briefLine, distanceWords } from '../src/ui/questBrief';
-import { pointerAngle } from '../src/ui/questTracker';
+import { onlyPassing, pointerAngle } from '../src/ui/questTracker';
+import { worldLayout } from '../src/world/placements';
 
 describe('the quest tracker (ui/questTracker.ts)', () => {
   it('names the quest and the goal of the lead: a first errand, then the open stage', () => {
@@ -46,8 +47,16 @@ describe('the quest tracker (ui/questTracker.ts)', () => {
     for (const { id, table } of LANGS) {
       if (id === 'en') continue; // (there they read as titles: "Call on The Captain's Widow")
       for (const k of ['hud.track.door', 'hud.track.give'] as const) expect(table[k], `${id} ${k}`).toMatch(/: \{name\}$/);
-      expect(table['hud.callOn'], id).toMatch(/:$/); // (the prompt at the door puts the name after it)
+      for (const k of ['hud.callOn', 'hud.restAt'] as const) expect(table[k], `${id} ${k}`).toMatch(/:$/); // (the prompt at a door, and at an Elder Sign, puts the name after it)
     }
+  });
+
+  it('says HERE at what is sought alone, not at a gate the way to it goes through', () => {
+    const { gates, signs } = worldLayout();
+    const fetch = { kind: 'fetch', thing: 'ammonia' } as const;
+    for (const { x, z } of [...gates, ...signs]) expect(onlyPassing({ x, z }, fetch)).toBe(true);
+    for (const [id, q] of Object.entries(QUESTS)) for (const s of q.stages) expect(onlyPassing(goalPlace(s.goal), s.goal), id).toBe(false);
+    expect(onlyPassing(null, fetch)).toBe(false);
   });
 
   it("reads a discovery's acts: the altar's own words, a rite, a vigil", () => {

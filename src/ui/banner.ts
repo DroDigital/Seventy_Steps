@@ -7,6 +7,7 @@
  */
 
 import { captionSize } from './captions';
+import { CORNERS } from '../data/hudTuning';
 import { CARD, HOUR, INK, readSeconds } from '../data/uiMood';
 import { BONE, GOLD, PERIOD } from './hudKit';
 import { inkLetters, inkSeed, playIn, playOut } from './inkTitle';
@@ -55,6 +56,14 @@ const across = (share: number): string => `calc(${WIDE} * ${share})`;
 const down = (L: Look): string => `calc(var(--view-t, 0px) + var(--view-h, 100vh) * (${L.top / 100} + var(--narrow, 0) * ${((L.low - L.top) / 100).toFixed(2)}))`;
 /** How wide a capital of the period serif is, in ems, on the average and without its spacing: a title is never drawn so large that so many of them, spaced, are wider than the picture. */
 const CAPITAL = 0.74;
+/** How wide one letter of an inked title comes to at the end of its spacing, in ems (as measured). */
+const LETTER = 0.78;
+/**
+ * The size a title of `letters` may be set in to stand between the HUD's two upper corners (2026-12-28: with a large interface a long one ran over the vitals). It gives way as far as it can still be read as a
+ * title; in a narrow picture it stands under them, and has all of its width.
+ */
+const between = (letters: number): string =>
+  `max(calc(20px * var(--ui, 1)), calc((${WIDE} - ${2 * CORNERS.vitals.across}px * var(--ui, 1) * (1 - var(--narrow, 0))) / ${(letters * LETTER).toFixed(2)}))`;
 
 /** Fits visible hold duration (seconds) to total readable text length without lingering. */
 export function bannerHold(tone: Tone, text: string, sub = '', line = ''): number {
@@ -188,7 +197,7 @@ export function createBanner(up: (on: boolean) => void = () => {}): Banner {
       const fit = L.ink ? Math.min(1, FIT / Math.max(1, text.length)) : 1;
       const spaced = L.space ?? [0.24, 0.34];
       const widest = 0.94 / ((text.length + 1) * (CAPITAL + spaced[1])); // (one more than its letters: the room before the first)
-      Object.assign(words.style, { color: colour, fontSize: `min(calc(${(L.size * fit).toFixed(1)}px * var(--ui, 1)), ${across(Number(widest.toFixed(4)))})` });
+      Object.assign(words.style, { color: colour, fontSize: `min(calc(${(L.size * fit).toFixed(1)}px * var(--ui, 1)), ${across(Number(widest.toFixed(4)))}${L.ink ? `, ${between(Math.max(1, text.length))}` : ''})` });
 
       const [from, to] = [`${spaced[0]}em`, `${spaced[1]}em`];
       const life = (Number.isFinite(hold) ? hold + 1.5 : 8) * 1000;

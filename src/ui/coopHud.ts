@@ -2,7 +2,8 @@
  * The companion on the screen (2026-11-30, local co-op; docs/HUD.md "The companion"): the investigator's own instruments a size smaller, at the lower right over the counts. The dial has their number where
  * the eye lies; its ring is whole while they stand, and struck down it is the time they have left, or how far they have been raised. Under it, in the same glass, their blood and their breath, what is in their
  * hand, and their Reagent and their revolver. Over their head is a small "II" (at the picture's edge, pointing, when they are out of it), with the same ring about it when they are down, and on the foe they
- * have locked on to a mark in their colour. The words to kneel and raise them stand where every prompt does (ui/prompts.ts). Nothing of it is there while no companion is called.
+ * have locked on to a mark in their colour. The words to kneel and raise them stand where every prompt does (ui/prompts.ts). Nothing of it is there while no companion is called,
+ * and it goes with the investigator's death: UNMADE stands alone on the screen, as it does over their own (ui/hud.ts).
  */
 
 import type { Camera } from 'three';
@@ -13,6 +14,7 @@ import { WEAPONS } from '../data/weapons';
 import type { MindFrame } from '../render/instrument/frames';
 import type { Game } from '../systems/components';
 import { aimPoint } from '../systems/lockOn';
+import { hostId } from '../systems/seats';
 import { createBelt } from './belt';
 import { createBodyVessels } from './bodyVessels';
 import { INSTRUMENT } from '../data/instrumentTuning';
@@ -37,7 +39,7 @@ export interface CoopHud {
 
 export function createCoopHud(g: Game): CoopHud {
   hudCss();
-  const root = el(`${PICTURE_LAYER};z-index:1;display:none`);
+  const root = el(`${PICTURE_LAYER};z-index:1;display:none;transition:opacity .22s`);
   root.dataset.hud = '';
   const part = (cls: string, into: HTMLElement, text = ''): HTMLDivElement => {
     const e = el('', text, into);
@@ -79,6 +81,9 @@ export function createCoopHud(g: Game): CoopHud {
     body.struck(-1, (e.damage / (g.ecs.c.health.get(e.target)?.max || 1)) * 3, performance.now());
     instrument.knocked(-1, 0);
   });
+  let unmade = false; // from the investigator's death until they rise
+  for (const event of ['Died', 'Fell'] as const) g.events.on(event, (e) => void (e.entity === hostId(g) && (unmade = true)));
+  g.events.on('Respawned', () => void (unmade = false));
 
   return {
     update(camera, hidden) {
@@ -86,7 +91,7 @@ export function createCoopHud(g: Game): CoopHud {
       setStyle(root, 'display', c && !hidden ? 'block' : 'none');
       if (!c || hidden) return;
       const open = menuOpen();
-      setStyle(root, 'opacity', open ? '0' : '1');
+      setStyle(root, 'opacity', open || unmade ? '0' : '1');
       const now = performance.now();
       const { seat } = c;
       const [h, s] = [g.ecs.c.health.get(seat.id), g.ecs.c.stamina.get(seat.id)];

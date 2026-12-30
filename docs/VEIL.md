@@ -97,7 +97,7 @@ and each way has its own picture of the same seventy lights:
   the name. On a long wait another line takes the first one's place.
 - **Its end is the next beginning**: whole, the figure flares from its root to its crown, its lights run back into the flame, and the flame goes to
   where the lantern hangs in the picture that comes. The new world begins from it.
-- **Nothing to be read is snatched away sooner than it was**: what a realm's epigraph or a journey's own line was held for, it still is. Such a line stands on over the new world, low, and never on what the HUD asks there, however small the window (`restsAt` in `ui/veilWords.ts`); as long as it does, `veil.says` is true and the HUD's notices wait.
+- **Nothing to be read is snatched away sooner than it was**: what a realm's epigraph or a journey's own line was held for, it still is. Such a line stands on over the new world, low, and never on what the HUD asks there, however small the window (`restsAt` in `ui/veilWords.ts`); as long as it does, `veil.says` is true and the HUD's notices wait. What the last blow teaches, after a death or a fall, has each of its sentences on a row of its own where one row does not hold them all, and stands for as long as it takes to read in every language, however soon the world is there (`tests/veilWords.test.ts`).
 
 ### What is heard
 

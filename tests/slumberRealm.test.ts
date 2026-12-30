@@ -73,7 +73,7 @@ describe('the Stairs of Slumber, a realm of their own (round 123)', () => {
 
   it('on the stairs the mist thickens the dark, not the lantern\'s glow: it lights as much of it as of a crypt\'s', () => {
     const v = (n: number) => ({ value: n === 3 ? new THREE.Vector3() : new THREE.Vector4() });
-    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v(3), uFog: v(4), uFogAir: v(4), uFogColor: v(3), uFogDrift: v(3), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uCrypt: v(4), uCryptColor: v(4), uCryptFloor: { value: 1 } };
+    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v(3), uFog: v(4), uFogAir: v(4), uFogColor: v(3), uFogDrift: v(3), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uCrypt: v(4), uCryptColor: v(4), uCryptFloor: { value: new THREE.Vector2() } };
     const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
     const camera = new THREE.PerspectiveCamera();
     const frame = (descent: number | null) => ({ region: 'slumber_stairs', enclosed: true, ground: 0, stress: 0, setting: 1, descent });

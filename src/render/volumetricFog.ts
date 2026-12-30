@@ -171,11 +171,12 @@ export function createVolumetricFog(post: PostPass): VolumetricFog {
       const [higher, evener] = [SLUMBER.mist.height * rise, 1 - SLUMBER.mist.patchy * rise];
       u.uFog.value.set(now.density * thick, now.height + higher, ground - 0.3, now.patchy * evener);
       u.uCrypt?.value.set(room.density * close, room.height + higher, room.haze * close, room.patchy * evener);
-      if (u.uCryptFloor) u.uCryptFloor.value = f.descent == null ? 1 : 0; // (the stairs' mist hangs about the investigator, and lies on no floor)
+      u.uCryptFloor?.value.set(f.descent == null ? 1 : 0, Math.max(...room.color)); // (the stairs' mist hangs about the investigator, and lies on no floor; and its colour at full, as the land's below)
       MIST.open = now.density * thick;
       MIST.thickness = f.enclosed ? 0 : MIST.open;
       u.uFogAir.value.set(now.haze * thick, FOG.hazeHeight, now.moon, LIVING.swell * now.patchy); // (w: its banks swell and thin; a crypt's mist is still)
       u.uFogColor.value.set(...now.color).multiplyScalar(mistTone(depth.open, 0) * veil);
+      if (u.uShaft) u.uShaft.value.w = Math.max(...now.color); // (the mist's colour at full, whatever the hour takes from it: what `FOG.bright` is a share of)
       const tone = mistTone(depth.room, 1) * veil;
       u.uCryptColor?.value.set(room.color[0] * tone, room.color[1] * tone, room.color[2] * tone, THRESHOLD.tide);
       u.uFogDrift.value.set(dx, dz, time);
