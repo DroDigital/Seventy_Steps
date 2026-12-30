@@ -16,9 +16,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('signpost', { size: 1 }), 100, 100, 1, 2.9, { face: 'front' }),
     ],
     omens: [
-      { at: 110, words: 'THE GRASS IS GREY, AND DOES NOT MOVE IN THE WIND', sound: 'whisper', pitch: 0.7 },
-      { at: 84, words: 'NOTHING SINGS HERE. NOTHING HAS NESTED FOR YEARS', sound: 'whisper', pitch: 0.55 },
-      { at: 40, words: 'THE LIGHT IN THE WELL IS OF NO COLOUR A MAN HAS A NAME FOR', sound: 'wail', shake: 0.05, pitch: 0.5 },
+      { at: 110, words: 'The grass is grey, and does not move in the wind.', sound: 'whisper', pitch: 0.7 },
+      { at: 84, words: 'Nothing sings here. Nothing has nested for years.', sound: 'whisper', pitch: 0.55 },
+      { at: 40, words: 'The light in the well is of no colour a man has a name for.', sound: 'wail', shake: 0.05, pitch: 0.5 },
     ],
   },
   // The sabbat's court before the ford of the black river: skulls on poles, standing stones in pairs, a camp left in a hurry.
@@ -30,9 +30,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('bedroll', { size: 1 }), 94, 94, 1, 6.6, { face: 'free' }),
     ],
     omens: [
-      { at: 112, words: 'SOMEONE HAS BEEN HERE BEFORE YOU. THEIR FIRES ARE STILL WARM', sound: 'whisper', pitch: 0.7 },
-      { at: 80, words: 'THE WOODS LISTEN. A DRUM, VERY SLOW, UNDER THE LEAVES', sound: 'chant', pitch: 0.5 },
-      { at: 44, words: 'THE FIRES ARE LAID IN A RING. THE RING IS NOT EMPTY', sound: 'whisper', pitch: 0.55, shake: 0.04 },
+      { at: 112, words: 'Someone has been here before you. Their fires are still warm.', sound: 'whisper', pitch: 0.7 },
+      { at: 80, words: 'The woods listen. A drum, very slow, under the leaves.', sound: 'chant', pitch: 0.5 },
+      { at: 44, words: 'The fires are laid in a ring. The ring is not empty.', sound: 'whisper', pitch: 0.55, shake: 0.04 },
     ],
   },
   // The black grove's road: trees that fork like horns, skulls on stakes.
@@ -43,9 +43,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('signpost', { size: 1 }), 100, 100, 1, 2.9, { face: 'front' }),
     ],
     omens: [
-      { at: 112, words: 'THE TREES HERE FORK LIKE HORNS', sound: 'bellow', pitch: 0.6 },
-      { at: 80, words: 'THE AIR IS THICK AND WARM, AND SOMETHING IN IT IS BREATHING', sound: 'whale', shake: 0.05, pitch: 0.6 },
-      { at: 44, words: 'A THOUSAND YOUNG, AND NONE OF THEM MAKES A SOUND', sound: 'whisper', pitch: 0.5 },
+      { at: 112, words: 'The trees here fork like horns.', sound: 'bellow', pitch: 0.6 },
+      { at: 80, words: 'The air is thick and warm, and something in it is breathing.', sound: 'whale', shake: 0.05, pitch: 0.6 },
+      { at: 44, words: 'A thousand young, and none of them makes a sound.', sound: 'whisper', pitch: 0.5 },
     ],
   },
   // The plantation's drive: the people of the house, stone, in the places they stood; their eyes open, and eyes cut in the paving.
@@ -55,9 +55,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('tr_pillar_tall_b'), 30, 130, 33, 9, { mirror: true, face: 'free' }),
     ],
     omens: [
-      { at: 108, words: 'THE DRIVE IS LINED WITH PEOPLE. NONE OF THEM HAS MOVED IN YEARS', sound: 'whisper', pitch: 0.7 },
-      { at: 76, words: 'THEIR EYES ARE OPEN. THE LOOK ON ALL THEIR FACES IS ONE LOOK', sound: 'whisper', pitch: 0.55 },
-      { at: 62, words: 'THE PAVING IS CUT WITH ONE EYE, OVER AND OVER, BY ONE HAND', sound: 'chant', pitch: 0.6 },
+      { at: 108, words: 'The drive is lined with people. None of them has moved in years.', sound: 'whisper', pitch: 0.7 },
+      { at: 76, words: 'Their eyes are open. The look on all their faces is one look.', sound: 'whisper', pitch: 0.55 },
+      { at: 62, words: 'The paving is cut with one eye, over and over, by one hand.', sound: 'chant', pitch: 0.6 },
     ],
   },
   // The shore the tide left: pale sand and rocks in pairs, a gun off a wreck, a flag at the sea wall; the sea has drawn a breath.
@@ -69,9 +69,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('signpost', { size: 1 }), 92, 92, 1, 2.9, { face: 'front' }),
     ],
     omens: [
-      { at: 108, words: 'THE TIDE IS OUT TOO FAR. THE SAND IS WET TO THE HORIZON', sound: 'whale', pitch: 0.85 },
-      { at: 74, words: 'FISH LIE ON THE SAND, ALL LOOKING THE SAME WAY', sound: 'whisper', pitch: 0.7 },
-      { at: 42, words: 'THE SEA IS DRAWING A BREATH', sound: 'bellow', shake: 0.06, pitch: 0.6 },
+      { at: 108, words: 'The tide is out too far. The sand is wet to the horizon.', sound: 'whale', pitch: 0.85 },
+      { at: 74, words: 'Fish lie on the sand, all looking the same way.', sound: 'whisper', pitch: 0.7 },
+      { at: 42, words: 'The sea is drawing a breath.', sound: 'bellow', shake: 0.06, pitch: 0.6 },
     ],
   },
   // The burying ground's lane: the stones in pairs along it, bare trees beyond.
@@ -81,9 +81,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('prop:tree', { form: 'dead', size: 1.0 }), 30, 170, 40, 13, { mirror: true, face: 'free' }),
     ],
     omens: [
-      { at: 104, words: 'THE LAMPS ARE LIT. NO ONE LIT THEM', sound: 'whisper', pitch: 0.7 },
-      { at: 66, words: 'SALT LIES WHITE ACROSS THE WAY, TO KEEP THE DEAD WHERE THEY LIE', sound: 'chant', pitch: 0.6 },
-      { at: 50, words: 'THE SALT HAS BEEN WALKED THROUGH, SWEPT BACK, AND WALKED THROUGH AGAIN', sound: 'chant', pitch: 0.55 },
+      { at: 104, words: 'The lamps are lit. No one lit them.', sound: 'whisper', pitch: 0.7 },
+      { at: 66, words: 'Salt lies white across the way, to keep the dead where they lie.', sound: 'chant', pitch: 0.6 },
+      { at: 50, words: 'The salt has been walked through, swept back, and walked through again.', sound: 'chant', pitch: 0.55 },
     ],
   },
   // The manor's avenue: hedges grown to the height of a house, statues gone green; a rod on the roof for the lightning.
@@ -93,9 +93,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('statue_obelisk', { size: 0.7 }), 30, 110, 36, 8.2, { mirror: true, face: 'free' }),
     ],
     omens: [
-      { at: 104, words: 'THE HEDGES ARE GROWN TO THE HEIGHT OF A HOUSE, AND THE LAMPS ARE STILL LIT', sound: 'whisper', pitch: 0.7 },
-      { at: 66, words: 'THE AIR TASTES OF IRON, AS IT DOES BEFORE A STORM', sound: 'thunder', shake: 0.04, pitch: 0.6 },
-      { at: 36, words: 'A ROD STANDS ON THE ROOF, AND IT IS NOT THERE FOR THE WEATHER', sound: 'thunder', pitch: 0.5 },
+      { at: 104, words: 'The hedges are grown to the height of a house, and the lamps are still lit.', sound: 'whisper', pitch: 0.7 },
+      { at: 66, words: 'The air tastes of iron, as it does before a storm.', sound: 'thunder', shake: 0.04, pitch: 0.6 },
+      { at: 36, words: 'A rod stands on the roof, and it is not there for the weather.', sound: 'thunder', pitch: 0.5 },
     ],
   },
   // The avenue of the sphinxes: pairs of them, facing the way you came, and obelisks between; sand that holds the heat of a sun that has set.
@@ -108,9 +108,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('signpost', { size: 1 }), 150, 150, 1, 3, { face: 'front' }),
     ],
     omens: [
-      { at: 140, words: 'THE SAND HOLDS THE HEAT OF A SUN THAT HAS SET', sound: 'whisper', pitch: 0.6 },
-      { at: 96, words: 'THE AVENUE WAS BUILT FOR SOMETHING THAT WALKED IT', sound: 'bellow', shake: 0.05, pitch: 0.5 },
-      { at: 54, words: 'THE SPHINXES FACE THE WAY YOU CAME. NONE OF THEM FACES THE PYRAMID', sound: 'whisper', pitch: 0.55 },
+      { at: 140, words: 'The sand holds the heat of a sun that has set.', sound: 'whisper', pitch: 0.6 },
+      { at: 96, words: 'The avenue was built for something that walked it.', sound: 'bellow', shake: 0.05, pitch: 0.5 },
+      { at: 54, words: 'The sphinxes face the way you came. None of them faces the pyramid.', sound: 'whisper', pitch: 0.55 },
     ],
   },
   // The serpent road: totems and skulls on poles, a dry rattling.
@@ -120,9 +120,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('skull_pole', { size: 1.1 }), 30, 120, 40, 6.8, { mirror: true }),
     ],
     omens: [
-      { at: 100, words: 'A DRY RATTLING, VERY SOFT, ON EVERY SIDE', sound: 'whisper', pitch: 0.8 },
-      { at: 64, words: 'THE ROCKS ARE SHED SKINS, AND EACH ONE IS LONGER THAN A MAN', sound: 'whisper', pitch: 0.6 },
-      { at: 34, words: 'NOTHING MOVES ON THE ROAD. EVERYTHING ELSE DOES', sound: 'bellow', pitch: 0.55 },
+      { at: 100, words: 'A dry rattling, very soft, on every side.', sound: 'whisper', pitch: 0.8 },
+      { at: 64, words: 'The rocks are shed skins, and each one is longer than a man.', sound: 'whisper', pitch: 0.6 },
+      { at: 34, words: 'Nothing moves on the road. Everything else does.', sound: 'bellow', pitch: 0.55 },
     ],
   },
   // The mound's stair: stone cut from the mound itself, red light from below, the ground warm.
@@ -132,9 +132,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('prop:block', { size: 0.7 }), 18, 140, 32, 9.5, { mirror: true }),
     ],
     omens: [
-      { at: 130, words: 'THE GROUND IS WARM, AND IT BREATHES', sound: 'bellow', pitch: 0.5 },
-      { at: 80, words: 'RED LIGHT, FROM BELOW. THE STAIR GOES DOWN INTO IT', sound: 'whale', shake: 0.05, pitch: 0.55 },
-      { at: 46, words: 'SOMETHING THAT WAS WORSHIPPED BEFORE THE FIRST MAN STIRS', sound: 'bellow', shake: 0.08, pitch: 0.45 },
+      { at: 130, words: 'The ground is warm, and it breathes.', sound: 'bellow', pitch: 0.5 },
+      { at: 80, words: 'Red light, from below. The stair goes down into it.', sound: 'whale', shake: 0.05, pitch: 0.55 },
+      { at: 46, words: 'Something that was worshipped before the first man stirs.', sound: 'bellow', shake: 0.08, pitch: 0.45 },
     ],
   },
   // The shore of Ib: the carved stones of a drowned people with their faces to the lake.
@@ -143,9 +143,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('prop:monolith', { size: 1 }), 14, 140, 22, 9, { mirror: true }), // the carved stones of a drowned people, their faces to the water
     ],
     omens: [
-      { at: 108, words: 'THE LAKE IS STILL, AND BLACK, AND LOOKS BACK', sound: 'whisper', pitch: 0.6 },
-      { at: 72, words: 'THE STONES IN THE SHALLOWS ARE CARVED. THEIR FACES ARE ALL TURNED TO THE WATER', sound: 'chant', pitch: 0.55 },
-      { at: 40, words: 'SOMETHING GREEN WAKES, UNDER THE LILIES', sound: 'whale', shake: 0.05, pitch: 0.5 },
+      { at: 108, words: 'The lake is still, and black, and looks back.', sound: 'whisper', pitch: 0.6 },
+      { at: 72, words: 'The stones in the shallows are carved. Their faces are all turned to the water.', sound: 'chant', pitch: 0.55 },
+      { at: 40, words: 'Something green wakes, under the lilies.', sound: 'whale', shake: 0.05, pitch: 0.5 },
     ],
   },
   // Hatheg-Kla's slope: snow pines and trilithons in pairs, a cloud on the peak that dances to a pipe.
@@ -157,9 +157,9 @@ export const EARTH_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('bedroll', { size: 1 }), 106, 106, 1, 7.5, { face: 'free' }),
     ],
     omens: [
-      { at: 100, words: 'THE CLOUD ON THE PEAK IS DANCING', sound: 'choral', pitch: 0.6 },
-      { at: 66, words: 'PIPES, VERY FAR OFF, AND OUT OF TIME', sound: 'choral', shake: 0.04, pitch: 0.55 },
-      { at: 36, words: 'NO GOD OF EARTH DANCES TO THAT PIPE', sound: 'thunder', pitch: 0.5 },
+      { at: 100, words: 'The cloud on the peak is dancing.', sound: 'choral', pitch: 0.6 },
+      { at: 66, words: 'Pipes, very far off, and out of time.', sound: 'choral', shake: 0.04, pitch: 0.55 },
+      { at: 36, words: 'No god of earth dances to that pipe.', sound: 'thunder', pitch: 0.5 },
     ],
   },
 };

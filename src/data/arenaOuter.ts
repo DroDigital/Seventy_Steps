@@ -40,9 +40,9 @@ export const OUTER_WAYS: Readonly<Record<string, Way>> = {
       mark(piece('urn', { size: 1.1 }), 20, 130, 36, [8, 11], { mirror: true, jitter: 3, chance: 0.6 }),
     ],
     omens: [
-      { at: 120, words: 'A CROWD HAS MARCHED THIS WAY. THE FOOTPRINTS GO ONE WAY', sound: 'whisper', pitch: 0.55 },
-      { at: 84, words: 'THE DOORS ARE OPEN AT THE HOUR OF YOUR CHOOSING', sound: 'choral', pitch: 0.5 },
-      { at: 48, words: 'SOMEONE HAS ALREADY SHAKEN YOUR HAND. IT WAS PRECISELY THE TEMPERATURE OF YOUR OWN', sound: 'wail', shake: 0.05, pitch: 0.45 },
+      { at: 120, words: 'A crowd has marched this way. The footprints go one way.', sound: 'whisper', pitch: 0.55 },
+      { at: 84, words: 'The doors are open at the hour of your choosing.', sound: 'choral', pitch: 0.5 },
+      { at: 48, words: 'Someone has already shaken your hand. It was precisely the temperature of your own.', sound: 'wail', shake: 0.05, pitch: 0.45 },
     ],
   },
 };
@@ -53,12 +53,12 @@ export const OUTER_DISCOVERIES: Readonly<Record<string, Discovery>> = {
     start: 'A hall, open to all, with its doors at the hour of your choosing. A handbill is pasted to the jamb of a gate that is shut.',
     steps: [
       read('A Handbill', 'A handbill lies in the court before the gate. It says that the man will show what he has seen, and that there is no charge.'),
-      vigil(spot(16, -5.4), piece('hexped', { glow: 'purple', size: 0.9 }), 30, { hour: ['deep'], mind: { from: 'lucid', to: 'uneasy' } }, 'THE CROWD GOES BY. YOU ARE ALSO A MEMBER OF THE AUDIENCE', 'Stand by the lit stone at the dead of the night, with a mind that is still your own. The hall opens to those who will watch, and are still able to look away.'),
-      offer(spot(12, 5.2), piece('urn', { size: 1.3 }), { kind: 'dose' }, 'take the draught the programme recommends', 'THE PROGRAMME IS FOLLOWED. THE DOORS STAND OPEN', 'The programme recommends a dose of the Laudanum before the exhibition begins. It is not required. It is polite.'),
+      vigil(spot(16, -5.4), piece('hexped', { glow: 'purple', size: 0.9 }), 30, { hour: ['deep'], mind: { from: 'lucid', to: 'uneasy' } }, 'The crowd goes by. You are also a member of the audience.', 'Stand by the lit stone at the dead of the night, with a mind that is still your own. The hall opens to those who will watch, and are still able to look away.'),
+      offer(spot(12, 5.2), piece('urn', { size: 1.3 }), { kind: 'dose' }, 'take the draught the programme recommends', 'The programme is followed. The doors stand open.', 'The programme recommends a dose of the Laudanum before the exhibition begins. It is not required. It is polite.'),
     ],
     leaves: [leaf('A Handbill', 9, 3.6)],
     shut: 'The gate is shut, and there is nothing on the other side of it that is not already looking at the gate.',
-    opens: 'THE GATE STANDS OPEN. THE HALL IS FULL, AND HAS ALWAYS BEEN',
+    opens: 'The gate stands open. The hall is full, and has always been.',
     done: 'The Crawling Chaos has been shown out of his own hall. The seats are warm, and empty, and the doors are open still.',
     reward: { echoes: 2200, insight: 1 },
   },

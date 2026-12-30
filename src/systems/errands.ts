@@ -18,7 +18,7 @@ export function takeErrand(g: Game, id: string): boolean {
   const e = ERRANDS[id];
   if (!e || !g.overworld || hasErrand(g, id)) return false;
   g.overworld.read.add(errandName(id));
-  g.events.emit('Notice', { text: t('n.errand', { name: story(e.name).toUpperCase() }) });
+  g.events.emit('Notice', { text: t('n.errand', { name: story(e.name) }), mark: 'hand' });
   g.events.emit('Found', { kind: 'errand', id, from: poiDef(e.poi)?.name });
   return true;
 }

@@ -35,6 +35,7 @@ import { createDemoEnd } from '/src/ui/demoEnd.ts';
 import { createEndingCard } from '/src/ui/endingCard.ts';
 import { createMapPainter } from '/src/ui/mapPainter.ts';
 import { createMinimap } from '/src/ui/minimap.ts';
+import { hudCss } from '/src/ui/hudCss.ts';
 import { createMapScreen } from '/src/ui/mapScreen.ts';
 import { showCrash } from '/src/ui/crashScreen.ts';
 import { createDeveloperConsole } from '/src/ui/developerConsole.ts';
@@ -148,8 +149,10 @@ export async function startLab() {
   /** The minimap alone, drawn on until its ground is whole (photograph it with --size 260x220 --scale 3). */
   const minimap = async () => {
     const box = Object.assign(document.createElement('div'), { style: `position:fixed;inset:0;background:#23262b;z-index:99` });
+    box.dataset.hud = '';
     document.body.append(box);
-    const mini = createMinimap(g, box, painter);
+    hudCss();
+    const mini = createMinimap(g, box, painter, () => false);
     for (let i = 0; i < 24; i++) { mini.update(); workArt(30000); await wait(30); }
   };
   const panel = () => [...document.querySelectorAll('[data-menu]:not([data-ghost])')].filter((p) => p.offsetParent !== null || getComputedStyle(p.closest('div[style*="z-index"]') ?? p).display !== 'none').filter((p) => p.childElementCount && p.getClientRects().length).at(-1);

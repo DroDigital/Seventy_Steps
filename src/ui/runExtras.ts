@@ -35,7 +35,7 @@ export function createExtras(game: Game, shell: Shell, store: SaveStore | null, 
   const perf = createPerf(!!o.perf, notes);
   const readout = createReadout();
   const making = (): boolean => reliefIsOn() && reliefStats.pending > 0; // the surface relief's sets, made a little each frame: no frame of it is measured
-  const auto = createAutoQuality(shell, perf.stats, (text) => game.events.emit('Notice', { text }), !o.arena && !o.debug && !o.bench && (!!o.intro || !o.fresh) && firstLaunch(store), making); // a first launch's picture is set for the computer
+  const auto = createAutoQuality(shell, perf.stats, (text) => game.events.emit('Notice', { text, mark: 'cog' }), !o.arena && !o.debug && !o.bench && (!!o.intro || !o.fresh) && firstLaunch(store), making); // a first launch's picture is set for the computer
   const bench = !__DEMO__ && o.bench && !o.arena ? startBench(game, perf.stats, readout, making) : null;
   const trailer = !__DEMO__ && o.trailer && !o.arena && !bench ? startTrailer(game, o.hold) : null;
   return {

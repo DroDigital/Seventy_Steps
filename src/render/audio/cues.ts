@@ -44,11 +44,13 @@ export const CUES: Handlers = {
   Reloading: (e, g) => ({ sound: 'reload', at: at(g, e.entity) }),
   Reloaded: (e, g) => ({ sound: 'cylinder', at: at(g, e.entity) }),
   DryFire: (e, g) => ({ sound: 'dry', at: at(g, e.entity) }),
+  Refused: (e, g) => ({ sound: e.want === 'stamina' ? 'breathless' : 'noneLeft', at: at(g, e.entity), gain: 0.8 }),
+  LevelReady: () => inside('ready'),
   Died: (e, g) => (e.entity === g.player.id ? inside('death') : null),
   Echoes: (e) => (e.change === 'recovered' ? inside('echoes') : null),
   LevelUp: () => inside('levelUp'),
   LockChanged: (e) => (e.target !== null ? inside('lock') : null),
-  SanityBandChanged: (e) => inside(bandIndex(e.to) > bandIndex(e.from) ? 'worse' : 'better'),
+  SanityBandChanged: (e) => inside(bandIndex(e.to) <= bandIndex(e.from) ? 'better' : e.to === 'uneasy' ? 'worse' : 'cracks'), // (at Fractured and at Unmoored the glass over the dial's eye breaks)
   SanityLost: (e) => ({ sound: 'slip', at: null, gain: Math.min(1, 0.45 + e.amount / 20) }),
   InsightChanged: (e) => (e.change > 0 && e.cause !== 'load' && e.cause !== 'debug' ? inside('insight') : null),
   FirstSight: (e) => (e.sanity > 0 ? { sound: 'sight', at: null, pitch: Math.max(0.5, 1.1 - e.sanity / 40) } : null), // the greater the horror, the lower

@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSeconds, VEIL } from '../src/data/uiMood';
 import { setLocale, story } from '../src/core/i18n';
 import { LANGS } from '../src/data/lang';
-import { createVeilWords, leftToRead, nameSize, type VeilWords } from '../src/ui/veilWords';
+import { hudScaleFor, pictureBox, scaleFor } from '../src/ui/uiScale';
+import { createVeilWords, leftToRead, nameSize, restsAt, type VeilWords } from '../src/ui/veilWords';
 import { worldLayout } from '../src/world/placements';
 
 type Frames = Record<string, string | number>[];
@@ -108,14 +109,27 @@ describe('the words of the dark', () => {
     w.say('ARKHAM', LINE);
     w.come();
     pass(1.2);
+    expect(w.stays).toBe(false); // (in the dark there is no world for it to stand over)
     w.go();
     expect(place).toHaveBeenLastCalledWith(null, null);
     pass(1);
     expect(shown(w)).toBe(true); // (so soon after, nobody has read it)
+    expect(w.stays).toBe(true); // (and the HUD's notices, which come at the same height, are told to wait)
     pass(readSeconds(LINE) - 2.4);
     expect(shown(w)).toBe(true);
     pass(1.6);
     expect(shown(w)).toBe(false);
+    expect(w.stays).toBe(false);
+  });
+
+  it.each([[1920, 1080], [1280, 720], [844, 390], [667, 375], [390, 844]])('and it comes to rest over what the HUD asks at the foot of the picture, on a window of %i by %i', (w, h) => {
+    const box = pictureBox(w, h);
+    const scale = hudScaleFor(box.width, scaleFor(box.height, 1));
+    for (const rows of [1, 2, 3]) {
+      const tall = rows * 26 * scale;
+      const foot = box.height - (restsAt(box.height, tall, scale) + tall / 2);
+      expect(foot / scale).toBeGreaterThanOrEqual(74); // (the middle column's foot and the prompt in it: 26 and 48, ui/hudCss.ts)
+    }
   });
 
   it('and one that has been read goes with the name', () => {

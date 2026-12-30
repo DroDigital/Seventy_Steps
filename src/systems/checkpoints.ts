@@ -183,7 +183,7 @@ export function passGate(g: Game, id: string): boolean {
   const twin = gatePlace(gatePlace(id)?.to ?? '');
   if (!g.overworld || !twin) return false;
   if (gateBarred(g)) {
-    g.events.emit('Notice', { text: t('n.gateHeld') });
+    g.events.emit('Notice', { text: t('n.gateHeld'), mark: 'gate' });
     return false;
   }
   if (gateBeyondDemo(g, id)) return !demoRefuses(g); // a far realm, in the full game

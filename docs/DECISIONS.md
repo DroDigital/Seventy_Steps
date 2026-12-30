@@ -8422,6 +8422,23 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Not heard here.** Whether he is the Zadok one knew is for the author's ear.
 - `tools/voices/people.json` keeps his description, seed and preview, so that he can be made again and say new lines.
 
+## 2026-12-30, the HUD made anew (docs/HUD.md)
+
+The author: "Significantly improve the HUD in every and any way." Then: "Make the eye, the animations and vitals look much better in every way. the eye should actually be a tripo made eyeball model with one for each threshold which transitions cleanly and distrubingly between the states, also the vitals should look way better, and animated/stylized creatively and inspired
+while still never being distracting or too much." And: "the eyeball should be looking around constantly and more frantically the lower sanity while reaching a lovecraftian state/look at unmoored that looks abyssal".
+
+- **What was wrong** (nine things, photographed first) and **what each part is now** is written in docs/HUD.md. In short: one bold thing, a real eyeball in a brass dial, four of them made with Tripo and one always on its way to the next; everything else quiet beside it: blood and breath in glass vessels, what is carried drawn and not written, notices as plain sentences, nothing under 13 px, no box.
+- **The eyes were not made a second time.** The work moved from the cloud to the author's Mac with the sculpts left behind. All four were found in the Studio's account and exported again (`tools/eye/fetch.mjs`); no new model was generated. The game never needed them: it reads the baked `public/eye/*.s7m`. The Studio packs a model anew at each export, so both sets of bytes are recorded.
+- **The Unmoored eye stared too much.** One look in five was a stare, and a stare is long: it stood still for about half of the time, more than any other of the four. The author asked for the contrary. Stares are four to six in a hundred now, and the last eye darts the most and rests the least; a test holds it.
+- **Phones and small windows.** The author asked for the HUD at a phone's sizes too. There the old HUD's parts lay over each other, and so did the new one's at first. The HUD has a scale of its own now, never so large that its corners meet, and closer rules under 940 px across. The great words stand under the vitals and the compass there, not over them, and what would lie beneath them waits.
+- **Nothing at a foe lies over the vitals or the compass.** Plates and words are set under those corners; a plate that would stray more than 46 px from its foe is left out, unless it is locked on.
+- **A horror's bar has the colour of its blood**; where that is black, or there is none, of the light its blows warn in: half a dozen black bars could be neither read nor told apart.
+- **Four small sounds, made in code** (no credits spent): a run with no breath, a dose there is none of, the dial's glass breaking, Echoes enough for a level.
+- **Measured.** A frame of the arena at 1280×720 on the author's M1: 7.6 and 7.8 ms with the dial and the vessels drawn, 7.7 and 7.5 with their context refused. Every state of the HUD was photographed and checked by the lab for words too small, hard to read, cut off or lying on one another: at 640×360 to 1920×1080, in the four languages, at 100 and 150%, with keys and a pad, with motion and without.
+- **What fell short, or could not be judged.** The four sounds and the feel in the hand are for the author's ear and hand. `ui/vitalsArt.ts`, `vitalsCss.ts`, `vitalsTextures.ts`, `gauges.ts` are read by nothing any more and can be deleted (it was not allowed in that session; `tests/vitalsUi.test.ts` tests the new vitals since the merge below).
+- **Seen on the way, and not the HUD's:** on the Mac's graphics card this branch drew torn black and red blocks in the undergrowth of the Miskatonic Quad, in the dev server and in a finished build. They were there with the surface relief off, with the creatures' models off and with the HUD's own graphics context refused; a build of `main` (583633fd) does not have them. This branch
+  changed none of the world's drawing, so they came from the older `main` it stood on. Merging `main` ended them (measured: the entry on the merge, at the end of this file); which of `main`'s changes did it was not found.
+
 ## 2026-12-29, no slab of stone thrown across the sky (asked, with two recordings: "fix this glitch")
 
 - **What it was**: long flat shreds of a stone's own texture, shot sideways from the tops of the standing stones 7 to 10 metres away and thrown another way each frame. The place is the altar on Sentinel Hill
@@ -8670,6 +8687,17 @@ All of it is in docs/VEIL.md. What was decided, and why:
   1,752 rays asked both ways were answered alike. No ray and no assertion fewer, and its limit is as it was.
 - **What fell short.** The frame rate on 0.188 was not measured: there is no graphics card here.
 
+## 2026-12-30, the new HUD and `main` joined (asked: "Resolve them, keeping this branch's new HUD and all of main's newer work, including the journeys, their sounds and every language's text")
+
+- **The nine files that clashed.** Where both had rebuilt the same thing the new HUD's build stayed, and what `main` had added to the old one was put into it: the HUD goes at once as a journey takes the world and is not lit again before it is whole (`ui/hud.ts`, `ui/banner.ts`, `main.ts`), the great words take `main`'s own blur and delay (`ui/inkTitle.ts`), and rare things the foes left glint
+  in the new compass (`ui/minimap.ts`). The changelog, this file, the map and the tools' list keep both sides.
+- **What clashed without git's seeing it.** (1) The HUD's four eyes were read by `main.ts`, and `main` reads everything ahead of the menu now, in `render/assets.ts`: they are read there with the rest, and counted in what the title waits for. (2) The line a journey leaves standing over the new world stands where the new HUD puts its notices: they wait until it has gone (`says` of `ui/veil.ts`).
+  (3) That line was placed by the menus' scale, in a layer that has the HUD's own since this branch, and by a share of the height alone: on a phone it lay on the prompt and ran into the counts. It is placed by the right scale, keeps clear of the prompt at any size and is no wider than the HUD's middle. (4) `tools/hud_sizes.mjs` waited for a canvas that the new veil no longer has, and photographed dark water.
+- **The old HUD's four files** (`ui/vitalsArt.ts`, `vitalsCss.ts`, `vitalsTextures.ts`, `gauges.ts`): `main` had not changed them, so there was nothing to carry over. Only a test still read three of them. It holds the new vitals to the same things now. They are left where they are, as asked, and can be deleted.
+- **The torn black and red blocks at the Miskatonic Quad are gone.** Measured on the author's M1 with its own graphics: in two of the old pictures 2 and 13% of the middle was hot red, and as much again black through and through; in 32 new ones, eight ways round, over four fresh starts, with the surface relief and without, there is no hot red and 0.003% of black at most. Which of `main`'s changes ended them was not found.
+- **Checked.** 9,622 everyday tests in three parts at once, the browser's among them: all passed but one, which ran out of its minute on the crowded machine (`surfaceRoughnessWebGL`); alone it passed three times, in 25 to 28 s. Its limit is as it was. The typechecks and the demo's tests pass.
+- **What fell short.** The journeys' sounds were not heard here, and the frame rate was not measured again after the merge.
+
 ## 2026-12-30: four faults of the journeys and the title's water mended (asked, of the review of pull request 534: "Fix the 4 findings")
 
 - **Who died on the walk into a gate was shown to come through it.** The veil took a second journey, given while the first was still on, for new words and nothing else: the death opened as the gate's, with its light, its sound, its far land and
@@ -8709,3 +8737,10 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **What fell short.** With no graphics card, about 20 still seconds now come after "New game" is chosen, when the world's own programs are made: the opening words come at the same moment as before (57 seconds in).
 - **What is not known: whether a Windows player with a graphics card ever met this**, at the first start, when no program is in the browser's cache yet. There was no such machine. GitHub's was made to go about it as if it had one, seven times, its screen photographed each second: the menu came after 60 to 84
   seconds with a few at a time, and after 60 to more than 81 with all at once, which is too uneven to tell them apart. After the menu had opened the screen stopped again for 9 and 11 seconds with all at once; for 7 in one of the three runs with as many at a time as there are threads, and in neither of the two with a thread left free, which is why one is.
+
+## 2026-12-30, `main` joined to the new HUD once more (asked: "resolve conflicts on #540")
+
+- **What clashed.** The changelog and this file alone, where both sides had written in the same place: every entry of both is kept.
+- **What git joined by itself, read through.** The veil's `says` (the HUD's) beside its `back` and the journey that becomes another (`main`'s): a walk that a horror ends says no line, so nothing of the HUD waits for one. The dial's eyes
+  beside the rule that what failed to load is asked for again: an eye that cannot be read leaves the dial plain and never holds up a start, so it needed no change.
+- **Checked before the push.** Both typechecks. The everyday tests were still running then.

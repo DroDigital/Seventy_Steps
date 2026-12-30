@@ -36,7 +36,7 @@ const said = new WeakMap<Game, number>();
 export function demoRefuses(g: Game): boolean {
   if (!g.demo) return false;
   if (g.frame >= (said.get(g) ?? -Infinity)) {
-    g.events.emit('Notice', { text: t('demo.closed') });
+    g.events.emit('Notice', { text: t('demo.closed'), mark: 'door' });
     said.set(g, g.frame + DEMO.noticeFrames);
   }
   return true;

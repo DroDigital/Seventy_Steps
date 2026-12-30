@@ -53,7 +53,7 @@ export const LOOT_HUES: Readonly<Record<LootId, Rgb>> = {
 };
 
 /** The HUD's list of what was picked up (ui/lootFeed.ts): how long a line stands and fades, milliseconds, how many lines there may be, and how far over the screen's foot the list stands: over the counts, and in local co-op over the companion's vitals (ui/coopHud.ts). */
-export const LOOT_FEED = { hold: 3800, fade: 600, most: 5, bottom: { alone: 76, companion: 160 } } as const;
+export const LOOT_FEED = { hold: 3800, fade: 600, most: 5, bottom: { alone: 88, companion: 196 } } as const;
 
 /** How much larger than their models the things lie on the ground, so that each is known from the game's own camera (2026-12-28: "make the new loot more visible"). */
 export const LOOT_SIZE = 1.35;

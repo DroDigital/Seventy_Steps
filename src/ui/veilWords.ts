@@ -13,7 +13,7 @@ import { inkDelays, inkLetters, inkSeed } from './inkTitle';
 import { nameUnderVeil, nextLore } from './loreLine';
 import { reducedMotion } from './menuFx';
 import { HALO_SMALL } from './softShade';
-import { PICTURE_LAYER, uiScale } from './uiScale';
+import { hudScale, PICTURE_LAYER } from './uiScale';
 
 export interface VeilWords {
   /** What is to be said from now on: a place's name, and the line under it (none given: the next of the lore lines); nothing at all without a name. */
@@ -24,6 +24,8 @@ export interface VeilWords {
   go(): void;
   /** Whether something of the page's own stands over the world: a line that stayed on is not to be read through it. */
   hide(on: boolean): void;
+  /** A line stayed on and stands over the world, low on the picture: what the HUD would say there waits for it (ui/hud.ts). */
+  readonly stays: boolean;
 }
 
 const VIOLET = '#9b6bff';
@@ -39,6 +41,9 @@ export const leftToRead = (line: string, seen: number): number => {
   return line && left > VEIL.lingers ? left : 0;
 };
 
+/** Where the middle of a line `tall` px high comes to rest on a picture `height` px high, at UI scale `scale`: low, but never on the HUD's prompt, which a small window sets higher up for its size. */
+export const restsAt = (height: number, tall: number, scale: number): number => Math.min(height * VEIL.stays.at, height - VEIL.stays.clear * scale - tall / 2);
+
 /** `place` hears where the name and the line stand on the page, and that there are none (the water is quiet behind them: ui/deep.ts). */
 export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | null) => void): VeilWords {
   const root = el(`${PICTURE_LAYER};z-index:8;pointer-events:none;display:none;text-align:center;color:${BONE};font-family:${PERIOD};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility`);
@@ -48,7 +53,8 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
   const light = el(`position:absolute;inset:0;padding-left:inherit;color:${VIOLET};text-shadow:${LIGHT}`, '', over);
   light.setAttribute('aria-hidden', 'true');
   const letters = el(`position:relative;text-shadow:${DUSK}`, '', over);
-  const under = el(`max-width:min(600px,80%);margin-top:26px;font-style:italic;letter-spacing:.015em;line-height:1.5;font-size:${captionSize(17)};text-wrap:balance;text-shadow:${HALO_SMALL}`, '', column);
+  // (no wider than the HUD's own middle on a narrow picture, ui/hudCss.ts: it may stand on between the counts and the hints)
+  const under = el(`max-width:min(600px,62%);margin-top:26px;font-style:italic;letter-spacing:.015em;line-height:1.5;font-size:${captionSize(17)};text-wrap:balance;text-shadow:${HALO_SMALL}`, '', column);
   const read = el(`display:inline;${CAPTION_BAND}`, '', under);
   document.body.append(root);
 
@@ -146,7 +152,8 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
         return;
       }
       const [whole, stands] = [root.getBoundingClientRect(), read.getBoundingClientRect()];
-      const down = Math.max(0, whole.top + whole.height * VEIL.stays.at - (stands.top + stands.height / 2)) / uiScale();
+      const scale = hudScale(); // (that of the layer they stand in)
+      const down = Math.max(0, whole.top + restsAt(whole.height, stands.height, scale) - (stands.top + stands.height / 2)) / scale;
       if (reducedMotion()) { // (it is not to move: it goes, and is there)
         moving.push(under.animate([{ opacity: 0.9 }, { opacity: 0, offset: 0.4 }, { opacity: 0, transform: `translateY(${down}px)`, offset: 0.401 }, { opacity: 0.9, transform: `translateY(${down}px)` }], { duration: VEIL.stays.takes * 1000, fill: 'both' }));
       } else moving.push(under.animate([{ transform: 'none' }, { transform: `translateY(${down}px)` }], { duration: VEIL.stays.takes * 1000, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'both' }));
@@ -156,6 +163,9 @@ export function createVeilWords(place: (name: DOMRect | null, line: DOMRect | nu
       });
     },
     hide: (on) => void (root.style.visibility = on && !there ? 'hidden' : 'visible'),
+    get stays() {
+      return !there && root.style.display === 'block';
+    },
   };
   return self;
 }

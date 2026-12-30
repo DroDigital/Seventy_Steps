@@ -3,8 +3,8 @@
  * the place where the story leads, a brass key (mapIcons.ts draws it), and the place marked, a verdigris pin with its point on the spot.
  * A marker beyond the view is a pointer on the edge. The story's lead stays the key there too, set in by its rays, with a short bone point
  * in the direction of the place: the map opens on the ground already seen, so a lead in another region used to be a plain triangle in the
- * black, which read as a stray mark. On the minimap's round rim (the minimap turns with the camera, and these are set upright after it:
- * `yaw`) and on the full map's screen. Only within the realm on show: another realm is reached by its gate or stair, which the journal's line names.
+ * black, which read as a stray mark. On the full map's screen (`drawBeacon`) and in the compass's glass (`glassBeacon`: it turns with the camera, and these are set
+ * upright after it: `yaw`; the pointer lies on the ring about the glass, 2026-12-29). Only within the realm on show: another realm is reached by its gate or stair, which the journal's line names.
  */
 
 import type { XZ } from '../core/geom';
@@ -12,11 +12,13 @@ import type { RegionDef } from '../data/regions';
 import { realmAt } from '../world/worldMap';
 import { BONE, drawMark, PIN_TIP, VERDIGRIS } from './mapIcons';
 import { stampMark } from './markSprites';
-import { screenX, screenY, type MapView } from './mapView';
+import { reducedMotion } from './menuFx';
+import { besideArrow, screenX, screenY, type MapView } from './mapView';
 
 const EDGE = 2.6; // radii of a mark the full map's pointer keeps from the screen's edge: 26 pixels at the interface's own size, and as much more as the pointer grows with it and with the screen's fineness (its head reaches 1.5)
 const LEAD_REACH = 1.9; // radii: the key's longest ray (mapIconsLive.ts `lead`). An off-screen lead is set in by this.
 const LEAD_RIM = 0.8; // an off-screen key is a little smaller, so the point in front of it still fits the rim
+const LEAD_GLASS = 0.76; // and at the edge of the compass's glass
 
 export type Beacon = 'lead' | 'marker';
 export type Rim = 'round' | 'screen' | false;
@@ -76,20 +78,47 @@ function pointLead(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
   ctx.restore();
 }
 
+const within = (at: XZ, realm: readonly RegionDef[]): boolean => realm.some((r) => r.id === realmAt(at.x, at.z)?.id);
+/** The clock a beacon breathes by; with *Reduced motion* it stands still. */
+const breath = (): number => (reducedMotion() ? 0 : performance.now());
+
+/** Draws the mark itself, where it is on view. */
+function drawPlaced(ctx: CanvasRenderingContext2D, kind: Beacon, x: number, y: number, unit: number, fine = 1): void {
+  if (kind === 'lead') drawMark(ctx, 'lead', x, y, unit, { now: breath() });
+  else stampMark(ctx, 'marker', x, y - PIN_TIP * unit, unit * 0.95, {}, fine); // the pin's point on the place
+}
+
 /**
- * Draws a beacon: the mark where it is on view (unless `arrowOnly`, for a mark the painter draws itself), the pointer on the edge where
+ * A beacon in the compass's glass: the mark at its place or, where that lies beyond, the story's key at the glass's edge (a marker has nothing there). Then its bearing is handed back
+ * (radians, clockwise from the top), for the point on the ring. `fine`: how many of the canvas's pixels go to each of the drawing's.
+ */
+export function glassBeacon(ctx: CanvasRenderingContext2D, view: MapView, at: XZ | null, realm: readonly RegionDef[], unit: number, kind: Beacon, yaw: number, fine = 1): number | null {
+  if (!at || !within(at, realm)) return null;
+  const rimUnit = unit * LEAD_GLASS;
+  const p = beaconPlace(view, at, 'round', yaw, kind === 'lead' ? rimUnit * LEAD_REACH - 6 : -7); // (a rim is 7 pixels in from the view's own edge; the key's rays may reach to a pixel of the glass's)
+  if (!p) return null;
+  ctx.save();
+  if (!p.beyond) {
+    ctx.globalAlpha = besideArrow(view, p.x, p.y);
+    if (ctx.globalAlpha > 0) drawPlaced(ctx, kind, p.x, p.y, unit, fine);
+  } else if (kind === 'lead') drawMark(ctx, 'lead', p.x, p.y, rimUnit, { now: breath() });
+  ctx.restore();
+  return p.beyond ? p.angle + Math.PI / 2 : null;
+}
+
+/**
+ * Draws a beacon on the full map: the mark where it is on view (unless `arrowOnly`, for a mark the painter draws itself), the pointer on the edge where
  * it is beyond. The story's lead is the key in both places. `unit`: the mark's radius, pixels.
  */
 export function drawBeacon(ctx: CanvasRenderingContext2D, view: MapView, at: XZ | null, realm: readonly RegionDef[], rim: Rim, unit: number, kind: Beacon, yaw = 0, arrowOnly = false): void {
-  if (!at || !realm.some((r) => r.id === realmAt(at.x, at.z)?.id)) return;
+  if (!at || !within(at, realm)) return;
   const rimUnit = unit * LEAD_RIM;
   const p = beaconPlace(view, at, rim, yaw, kind === 'lead' ? rimUnit * LEAD_REACH : 0, unit);
   if (!p) return;
-  const now = performance.now();
+  const now = breath();
   if (!p.beyond) {
-    if (arrowOnly) return;
-    if (kind === 'lead') return drawMark(ctx, 'lead', p.x, p.y, unit, { now });
-    return stampMark(ctx, 'marker', p.x, p.y - PIN_TIP * unit, unit * 0.95, {}); // the pin's point on the place
+    if (!arrowOnly) drawPlaced(ctx, kind, p.x, p.y, unit);
+    return;
   }
   if (kind === 'lead') {
     drawMark(ctx, 'lead', p.x, p.y, rimUnit, { now });

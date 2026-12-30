@@ -33,7 +33,7 @@ export const VEIL = {
   name: { size: 30, fit: 26, spacing: 0.2, span: 0.36, letter: 0.36, sink: 3, glow: 1.4 }, // the place's name: its size (px at UI scale 1) up to so many letters, and smaller past that; its spacing (em); seconds from its first letter's start to its last's, that a letter takes, px below its place that it begins, and seconds of the light each comes out of
   out: 0.34, // seconds the words take to go as the world comes
   lingers: 0.7, // seconds a line that stayed on to be read takes to go
-  stays: { at: 0.845, takes: 1.1 }, // where such a line goes, out of the investigator's way (its middle: a share of the height), and seconds it takes to get there
+  stays: { at: 0.845, clear: 80, takes: 1.1 }, // where such a line goes, out of the investigator's way (its middle: a share of the height), how far its last row keeps from the foot of the picture whatever that comes to (px at UI scale 1: the HUD's prompt stands there), and seconds it takes to get there
   rests: 2.4, // seconds a line stands on once it can have been read, before another comes in its place (a long wait)
 };
 
@@ -67,8 +67,9 @@ export const TIDE = {
 
 /** The quiet walk (ui/calm.ts): the bars recede and the camera draws back when nothing threatens. */
 export const QUIET = {
-  hudAfter: 7, // seconds with no blow, wound, lock-on or hunt before the bars recede
-  hudTo: 0.3, // the share of their strength they keep
+  hudAfter: 7, // seconds with no blow, wound, lock-on or hunt before the HUD draws back
+  hudTo: 0.55, // the share of its strength the compass keeps (the vitals and the counts draw themselves in: ui/vitals.ts, ui/counters.ts)
+  questTo: 0.85, // and the quest followed
   camAfter: 5, // seconds standing still (and not turning the view) after that before the camera draws back
   back: 1.1, // the boom grows by this share...
   lift: 0.04, // ...and the view rises by this many radians

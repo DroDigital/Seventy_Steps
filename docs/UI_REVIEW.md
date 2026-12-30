@@ -51,7 +51,7 @@ haunting (ui/veil.ts); *own* is a panel with its own look and no mist.
 | UNMADE and place banners (banner.ts) | a fall, a region | own | UNMADE yes; the place line not triggered |
 | Cutscene bars and lines (cinemaUi.ts) | arrivals, falls | own | source only (cutscenes were turned off for the runs) |
 | Crash screen (crashScreen.ts) | no WebGL, a lost context, a thrown frame | own | yes (WebGL off) |
-| HUD: vitals, minimap, hints, notices, boss bar, nameplates, quest stars (hud.ts and its parts) | always | none | seen behind every menu; not reviewed screen by screen |
+| HUD: vitals, minimap, hints, notices, boss bar, nameplates, quest stars (hud.ts and its parts) | always | none | seen behind every menu; not reviewed screen by screen here (made anew on 2026-12-30, and checked in every state: docs/HUD.md) |
 | Desktop only: Quit to desktop, native pads, Steam | pause, title | — | not reachable in a browser (source only) |
 | Developer pages: `?debug` panel, F3 meter, `?bestiary`, `?look`, `?bench`, `?trailer` | URL | — | not player-facing; left alone |
 
@@ -117,7 +117,7 @@ Each line: what was seen → what it did to the player → the fix → how it wa
   choosing a row it cannot take. (The reason shows when the row is chosen, not when it is focused: showing it earlier adds a line
   to the foot and moves the panel, so it was left.)
 - **Settings** keep their promise (each change applies and is kept; no Apply); ranges and steps unchanged.
-- **Map, HUD, banners, the crash screen:** read, no fault found. The map's help line is small (10 px) but 4.7:1.
+- **Map, HUD, banners, the crash screen:** read, no fault found (of the HUD that was wrong: nine faults are listed in docs/HUD.md, mended on 2026-12-30). The map's help line is small (10 px) but 4.7:1.
 - **Not changed, documented elsewhere:** the Elder Sign menu, journal, arms, shop, achievements, ending card and dialogue chrome stay
   English in other languages (docs/LOCALIZATION.md); a page's height differs 12 px between two settings tabs.
 
