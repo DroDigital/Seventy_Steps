@@ -448,7 +448,9 @@ export const FALL = {
   drag: 10, // ...per second it is lost over the void: a run takes the body 0.45 m past the lip (4.5 / 10), not across the pit
   follow: 0.65, // the camera follows the falling body this share of the way down...
   lookPitch: 1.42, // ...and swings up over the hole to look down after them (radians: the ledge would hide a body that fell from a camera behind it)
-  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first
+  dark: [0.4, 1] as readonly [from: number, to: number], // the share of the fall in which the picture goes dark, edges first...
+  shade: 0.5, // ...and how dark that is at the foot of it, or in the sea (2026-12-30: it was black, and stayed so for four seconds; the world comes apart over the last of it now: ui/journeys.ts)
+  goes: 10, // frames into the fall at which the world begins to come apart, to be gone at its foot
   spin: 3.4, // rad/s: the tumble, head first
 };
 
@@ -476,7 +478,10 @@ export const WATER = {
   root: 4, // metres: the tentacle rises this far from the body, ahead of it and to one side (out of deeper water), and stays this far ahead as it draws it out
   follow: 0.92, // the camera follows the body this far down: it sees the surface close over it
   lookPitch: 0.95, // radians: and looks down at it, not straight down (the water is not a hole)
-  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes to black
+  dark: [34, 90] as readonly [from: number, to: number], // frames held between which the picture goes dark (as far as FALL.shade)
+  goes: 26, // frames held at which the world begins to come apart, to be gone as they are past saving
+  lamp: [1.5, 0.35] as readonly [from: number, to: number], // metres the flame is over the face of the sea between which that dims it, as it comes down to it...
+  soaked: 0.22, // ...to this share of its light; and it is less by the metre as it is drawn down (2026-12-30: it burnt whole at the very face of the sea, which was one flat pale green for metres about)
 };
 
 /** The first steps' card (round 102, ui/firstSteps.ts): metres, radians and 60 Hz frames. */

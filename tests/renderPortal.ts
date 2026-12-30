@@ -11,7 +11,10 @@ const [W, H] = [160, 120];
 export type Rgb = [number, number, number];
 export interface Shot { at: Rgb[]; bad: number; mean: number; rough: number }
 
-export function renderPortal(): { veil: Record<'asleep' | 'awake' | 'seen' | 'flare', { middle: Rgb; outside: Rgb; bad: number }>; sky: Record<'bare' | 'lattice' | 'staff', Shot> } {
+/** `rim`: the last three pixels of the window before its stone, on the right, over thirty rows about its middle. */
+export interface Veil { middle: Rgb; rim: Rgb; outside: Rgb; bad: number }
+
+export function renderPortal(): { veil: Record<'asleep' | 'awake' | 'seen' | 'flare', Veil>; sky: Record<'bare' | 'lattice' | 'staff', Shot> } {
   THREE.ColorManagement.enabled = false;
   [worldUniforms.uFogNear.value, worldUniforms.uFogFar.value] = [40, 120];
   const renderer = new THREE.WebGLRenderer();
@@ -31,11 +34,12 @@ export function renderPortal(): { veil: Record<'asleep' | 'awake' | 'seen' | 'fl
   const f = outlineField(GATE_OPENING.miskatonic);
   const land = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 0, 230, 0, 255, 0, 230, 0, 255]), 1, 3); // far off everywhere, and green
   land.needsUpdate = true;
-  const veil = (wake: number, flare: number, seen: number): { middle: Rgb; outside: Rgb; bad: number } => {
+  const veil = (wake: number, flare: number, seen: number): Veil => {
     const v = (x: number, y = x, z = x) => ({ value: new THREE.Vector3(x, y, z) });
+    const nobody = { uThem: { value: 0 }, uWick: { value: new THREE.Vector4() }, uSoles: { value: new THREE.Vector4() }, tThem: { value: null }, tThemDepth: { value: null }, uThemTo: { value: new THREE.Matrix4() }, uThemFrom: { value: new THREE.Matrix4() } }; // (render/stepThrough.ts)
     const mat = new THREE.ShaderMaterial({
       uniforms: {
-        ...worldUniforms, uTime: { value: 3 }, uWake: { value: wake }, uFlare: { value: flare }, uBurst: { value: 0 }, uSeen: { value: seen }, uSky: v(0.1, 0.12, 0.5), uLamp: v(0.8, 0.7, 0.5), uMist: v(0.2, 0.2, 0.4),
+        ...worldUniforms, ...nobody, uTime: { value: 3 }, uTurn: { value: 0 }, uTouch: { value: 0 }, uWake: { value: wake }, uFlare: { value: flare }, uBurst: { value: 0 }, uSeen: { value: seen }, uSky: v(0.1, 0.12, 0.5), uLamp: v(0.8, 0.7, 0.5), uMist: v(0.2, 0.2, 0.4),
         uEdge: v(...ANOMALY.purple), uBody: v(0), uOutline: { value: new THREE.Vector4(f.x0, f.y0, 1 / f.w, 1 / f.h) }, tOutline: { value: outlineTexture(f) }, tView: { value: land },
       },
       vertexShader: PORTAL_VERT, fragmentShader: PORTAL_FRAG, side: THREE.DoubleSide,
@@ -46,7 +50,13 @@ export function renderPortal(): { veil: Record<'asleep' | 'awake' | 'seen' | 'fl
     camera.updateMatrixWorld();
     const { px, bad } = read(scene, camera);
     const at = new THREE.Vector3(1.55, 4.6, 0).project(camera); // within the pane, in the spandrel of the arch
-    return { middle: px(W / 2, H / 2), outside: px(Math.round((at.x * 0.5 + 0.5) * W), Math.round((at.y * 0.5 + 0.5) * H)), bad };
+    const rim: Rgb = [0, 0, 0];
+    for (let y = H / 2 - 15; y < H / 2 + 15; y++) {
+      let x = W - 1;
+      while (x > W / 2 && px(x, y).every((c) => c === 0)) x--; // (nothing is drawn beside it)
+      for (let i = 0; i < 3; i++) px(x - i, y).forEach((c, n) => void (rim[n]! += c / 90));
+    }
+    return { middle: px(W / 2, H / 2), rim, outside: px(Math.round((at.x * 0.5 + 0.5) * W), Math.round((at.y * 0.5 + 0.5) * H)), bad };
   };
 
   const sky = (name: 'uLattice' | 'uStaff' | null): Shot => {

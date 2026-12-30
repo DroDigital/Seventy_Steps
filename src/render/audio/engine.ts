@@ -13,6 +13,7 @@
 import { SPACE } from '../../data/acoustics';
 import { AUDIO } from '../../data/tuning';
 import { createSpaceBus, type SpaceBus } from './space';
+import { createDeepBus, type DeepBus } from './deepBus';
 
 export interface AudioEngine {
   readonly ctx: AudioContext | null;
@@ -23,6 +24,7 @@ export interface AudioEngine {
   readonly music: AudioNode | null; // the title's theme in: the volume setting only, no sanity FX
   readonly speech: AudioNode | null; // what the people and the horrors say in (the voices): the speech setting, and the volume; no sanity FX, no muffle
   readonly hushed: number; // how far the bed has given way (setHush), 0..1: the realm music follows it
+  readonly deep?: DeepBus; // 2026-12-30: how the world's sound goes under as a journey takes the world apart, and where the journey's own joins, past that (deepBus.ts; absent as `space` is)
   readonly space?: SpaceBus; // round 80: the room the one-shots are heard in (audio/space.ts; absent until WebAudio runs, and where a test casts a fake engine)
   detune: number; // cents new one-shots start at: the sanity FX's sag and drift
   playing: number; // one-shots sounding now (synth.ts counts them against AUDIO.polyphony)
@@ -76,6 +78,7 @@ interface Graph {
   muffle: BiquadFilterNode;
   master: GainNode;
   space?: SpaceBus;
+  deep?: DeepBus;
 }
 
 function build(volume: number, levels: Levels, speechLevel: number): Graph {
@@ -102,7 +105,9 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   bed.connect(shaper);
   placed.connect(shaper);
   score.connect(shaper);
-  shaper.connect(muffle).connect(limiter).connect(master).connect(ctx.destination);
+  const deep = createDeepBus(ctx, limiter, levels.sfx); // 2026-12-30: all of the world goes through it, and under with the world
+  shaper.connect(muffle).connect(deep.world);
+  limiter.connect(master).connect(ctx.destination);
   music.connect(master);
   speech.connect(limiter);
   let space: SpaceBus | undefined;
@@ -116,13 +121,14 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   }
   const graph = { ctx, sfx, bed, placed, score, music, speech, shaper, muffle, master, space };
   setBusLevels(graph, levels);
-  return graph;
+  return { ...graph, deep };
 }
 
 const HUSHED = 0.94; // the share of the bed a full hush takes away
 const PLACED_HUSHED = 0.25; // ...and of what the place itself sounds of: the land falls still before a horror, and what is left to hear is its own ground
 
 function setBusLevels(g: Graph, l: Levels, hush = 0): void {
+  g.deep?.level(l.sfx);
   const at = g.ctx.currentTime;
   for (const [node, v] of [[g.music, l.music], [g.score, l.music], [g.sfx, l.sfx]] as const) node.gain.setTargetAtTime(v, at, 0.05);
   g.bed.gain.setTargetAtTime(l.ambience * (1 - HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
@@ -177,6 +183,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     get space() {
       return graph?.space;
+    },
+    get deep() {
+      return graph?.deep;
     },
     detune: 0,
     playing: 0,

@@ -16,7 +16,7 @@ import { isOpened } from '../systems/shortcuts';
 import { worldLayout } from '../world/placements';
 import type { ShortcutPlace } from '../world/shortcutPlan';
 import type { GameAudio } from './audio/gameAudio';
-import { doorParts, GRILLE_DEPTH } from './doorShapes';
+import { doorParts, GRILLE_DEPTH, hingedLeaf } from './doorShapes';
 import { pose } from './doorViews';
 import { box } from './meshKit';
 import { casting } from './moonShadow';
@@ -124,15 +124,8 @@ export function createShortcutViews(scene: THREE.Scene, g: Game, audio: GameAudi
     group.position.set(s.x, s.y, s.z);
     group.rotation.y = s.yaw; // local +z runs from the side it opens from into the room beyond
     const slab = look.door.kind === 'slab';
-    const leaf = (part: { geo: THREE.BufferGeometry; glow?: THREE.BufferGeometry }, x: number): THREE.Group => {
-      const pivot = new THREE.Group();
-      pivot.position.x = x;
-      pivot.add(casting(new THREE.Mesh(part.geo, parts.solid)));
-      if (part.glow) pivot.add(new THREE.Mesh(part.glow, parts.shine));
-      group.add(pivot);
-      return pivot;
-    };
-    v.leaves = [leaf(parts.left, slab ? 0 : -s.width / 2), leaf(parts.right, s.width / 2)];
+    v.leaves = [hingedLeaf(parts, parts.left, slab ? 0 : -s.width / 2), hingedLeaf(parts, parts.right, s.width / 2)];
+    group.add(...v.leaves);
     if (slab) v.leaves[1].visible = false;
     if (parts.frame) group.add(casting(new THREE.Mesh(parts.frame, parts.solid)));
     const made = barOf(look, s.width);

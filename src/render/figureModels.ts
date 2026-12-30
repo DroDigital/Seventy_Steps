@@ -28,11 +28,16 @@ export function tintFittedPage(skin: FigureSkin | undefined, tint: (color: Rgb) 
   const texture = material.uniforms.uMap.value as THREE.DataTexture;
   // The texture belongs to this figure. Its original pixels belong to the loaded model.
   const rgba = new Uint8Array(texture.image.data as Uint8Array);
+  const byte = (v: number): number => Math.round(v * 255) & 255;
+  const [seen, made] = [new Int32Array(1 << 16).fill(-1), new Int32Array(1 << 16)]; // the last colours met and what each came to (2026-12-28): most texels are of one lately met
   for (let i = 0; i < rgba.length; i += 4) {
-    const [r, g, b] = tint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
-    rgba[i] = Math.round(r * 255);
-    rgba[i + 1] = Math.round(g * 255);
-    rgba[i + 2] = Math.round(b * 255);
+    const colour = (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
+    const at = (colour ^ (colour >>> 11)) & 0xffff;
+    if (seen[at] !== colour) {
+      const [r, g, b] = tint([rgba[i] / 255, rgba[i + 1] / 255, rgba[i + 2] / 255]);
+      [seen[at], made[at]] = [colour, (byte(r) << 16) | (byte(g) << 8) | byte(b)];
+    }
+    [rgba[i], rgba[i + 1], rgba[i + 2]] = [made[at] >> 16, (made[at] >> 8) & 255, made[at] & 255];
   }
   texture.image.data = rgba;
   texture.needsUpdate = true;

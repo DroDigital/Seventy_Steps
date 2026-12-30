@@ -13,7 +13,7 @@ import type { BuildEnvironmentOptions, UserConfig } from 'vite';
 import wasm from 'vite-plugin-wasm';
 import type { PruneRule } from './prune.ts';
 import { figureAssets } from './assets.ts';
-import { demoStrip, editionMarker } from './vitePlugin.ts';
+import { demoStrip, editionMarker, workerStrip } from './vitePlugin.ts';
 
 export const DEMO_BUILD: BuildEnvironmentOptions = {
   sourcemap: false,
@@ -24,6 +24,16 @@ export const DEMO_BUILD: BuildEnvironmentOptions = {
   },
 };
 
+/** The same for its workers, each a bundle of its own whose entry (`*Worker.ts`) listens for its work. */
+const demoWorkers = (rules?: readonly PruneRule[]): UserConfig['worker'] => ({
+  plugins: () => [workerStrip(rules)],
+  rolldownOptions: {
+    treeshake: {
+      moduleSideEffects: [{ test: /\/src\/(?!.*Worker\.ts$)/, sideEffects: false }],
+    },
+  },
+});
+
 /** The config for a mode: `demo` is the demo's, any other the whole game's. `rules` is for the leak check's canary alone. */
 export function viteConfig(mode: string, version: string, rules?: readonly PruneRule[]): UserConfig {
   const demo = mode === 'demo';
@@ -32,6 +42,6 @@ export function viteConfig(mode: string, version: string, rules?: readonly Prune
     define: { __FIGURE_ASSETS__: JSON.stringify(people), __APP_VERSION__: JSON.stringify(version), __DEMO__: JSON.stringify(demo) },
     optimizeDeps: { exclude: ['@dimforge/rapier3d'] }, // leave the WASM import for the plugin
     plugins: [wasm(), editionMarker(demo), ...(demo ? [demoStrip(rules)] : [])],
-    ...(demo ? { build: DEMO_BUILD } : {}),
+    ...(demo ? { build: DEMO_BUILD, worker: demoWorkers(rules) } : {}),
   };
 }

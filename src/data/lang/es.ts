@@ -21,6 +21,7 @@ export const ES: Readonly<Record<Key, string>> = {
   'menu.credits': "Créditos",
   'menu.quit': "Salir",
   'title.press': "pulsa una tecla",
+  'start.status': "Seventy Steps se está preparando.",
   'title.continue': "Continuar",
   'title.new': "Partida nueva",
   'title.load': "Cargar",

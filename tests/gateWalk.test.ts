@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptyInput } from '../src/core/input';
+import { CAMERA_MODES } from '../src/data/cameraModes';
 import { setArena } from '../src/systems/bossFight';
 import { spawnCreature } from '../src/systems/creatures';
 import { gatePlace, interactable } from '../src/systems/checkpoints';
@@ -7,7 +8,7 @@ import { t } from '../src/core/i18n';
 import { press } from './helpers';
 import type { Game } from '../src/systems/components';
 import { createWorldGame, stepGame } from '../src/systems/game';
-import { aboutGate, GATE_WALK, gateNear, gateStepSystem, leadsTo } from '../src/systems/gateWalk';
+import { aboutGate, enterGate, GATE_WALK, gateNear, gateStepSystem, groundWalked, leadsTo } from '../src/systems/gateWalk';
 import { outOfReach } from '../src/systems/targets';
 import type { GatePlace } from '../src/world/placements';
 import { demoAllows } from '../src/systems/demo';
@@ -41,6 +42,45 @@ function near(t: GatePlace, ahead: number, across: number): { x: number; z: numb
   const yaw = yawOfDir(t.face);
   return { x: t.x + Math.sin(yaw) * ahead + Math.cos(yaw) * across, z: t.z + Math.cos(yaw) * ahead - Math.sin(yaw) * across };
 }
+
+/** Walks at `gate` from before it for `frames`, and says how near its veil they came (less than nothing: out at its back). */
+function pressedTo(g: Game, gate: GatePlace, frames: number): number {
+  let nearest = Infinity;
+  for (let i = 0; i < frames; i++) {
+    walkTo(g, near(gate, -3, 0), () => false, 1);
+    nearest = Math.min(nearest, aboutGate(gate, pos(g)).ahead);
+  }
+  return nearest;
+}
+
+describe('the walk past the pane (2026-12-30: they are seen to walk on into the land beyond)', () => {
+  it('no stone of a gate, nor what stands before it, draws the camera in on them as they go, from before it or behind it', () => {
+    const short: string[] = [];
+    let free = 0;
+    for (const gate of worldLayout().gates) {
+      if (!gatePlace(gate.to)) continue;
+      for (const side of [1, -1] as const) {
+        const g = strongGame();
+        const from = near(gate, 1.4 * side, 0);
+        goTo(g, from.x, from.z);
+        const yaw = yawOfDir(gate.face) + (side > 0 ? Math.PI : 0);
+        Object.assign(g.camera, { yaw, prevYaw: yaw });
+        for (let i = 0; i < 40; i++) stepGame(g, emptyInput());
+        const stood = g.camera.dist;
+        if (stood > CAMERA_MODES[g.camera.mode].distance * 0.9) free++;
+        enterGate(g, gate);
+        let least = Infinity;
+        while (g.player.gatePass) {
+          stepGame(g, emptyInput());
+          if (g.player.gatePass) least = Math.min(least, g.camera.dist);
+        }
+        if (least < stood * 0.8) short.push(`${gate.id} ${side > 0 ? 'before' : 'behind'}: ${stood.toFixed(2)} to ${least.toFixed(2)} m`);
+      }
+    }
+    expect(short).toEqual([]);
+    expect(free).toBeGreaterThan(40); // (nearly everywhere it hangs at its full length to begin with: behind the two gates of the dream a wall stands close)
+  });
+});
 
 describe('the gates are walked through (round 60: "accessible via straightforward pedestrian movement")', () => {
   it('walking into a gate\'s veil draws the investigator on into it, out of reach, and through to its twin, with no E', () => {
@@ -92,8 +132,11 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
     g.ecs.c.body.get(boss)!.fixed = true;
     setArena(g, boss, { x: gate.x, z: gate.z, radius: 30 }); // the fight is about the gate (Kadath's Ultimate Gate stands in its hall), its fog behind them
     const [entering, notices, moved] = [record(g, 'GateEntering'), record(g, 'Notice'), record(g, 'Travelled')];
-    walkTo(g, near(gate, -3, 0), () => false, 200);
-    walkTo(g, near(gate, 3, 0), () => false, 20); // and back in at once
+    const nearest = pressedTo(g, gate, 200);
+    expect(nearest).toBeGreaterThan(GATE_WALK.touch); // held at its veil however long they press: never in it, nor out at its back
+    expect(nearest).toBeLessThan(GATE_WALK.touch + 0.2); // and at the veil itself, not at some wall before it
+    walkTo(g, near(gate, 4, 0), () => false, 40); // free to turn away from it
+    expect(aboutGate(gate, pos(g)).ahead).toBeGreaterThan(nearest + 0.3);
     expect(entering).toEqual([]);
     expect(moved).toEqual([]);
     expect(notices.map((n) => n.text)).toEqual(['THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU']);
@@ -115,6 +158,31 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
     expect(g.player.mount.active).toBe('grey');
     expect(g.player.mount.speed).toBe(10.5);
     expect(g.player.gatePass).not.toBeNull();
+  });
+
+  it('the ground under them goes over from this land\'s to the far one\'s without a step, at every gate and from either side; and lies as that land does by the end', () => {
+    const g = strongGame();
+    const steps: string[] = [];
+    for (const gate of worldLayout().gates) {
+      const twin = gatePlace(gate.to);
+      if (!twin) continue;
+      for (const side of [1, -1]) {
+        for (const across of [-0.7, 0, 0.7]) {
+          const from = near(gate, side * GATE_WALK.touch, across);
+          g.player.gatePass = { gate: gate.id, from, to: from, frame: 0, frames: 1 };
+          const high = (out: number): number => { const p = near(gate, -side * out, across); return groundWalked(g, p.x, p.z); };
+          let most = 0;
+          for (let out = -0.3; out < 3.4; out += 0.02) most = Math.max(most, Math.abs(high(out + 0.02) - high(out)));
+          if (most > 0.03) steps.push(`${gate.id} ${side} ${across}: ${most.toFixed(3)}`);
+          expect(high(-0.2), gate.id).toBeCloseTo(g.world.ground(near(gate, side * 0.2, across).x, near(gate, side * 0.2, across).z), 6);
+          const there = near(twin, 2, -side * across); // (out of the twin on its own side, whichever side one walked in from)
+          const lies = g.world.ground(there.x, there.z) - twin.y;
+          expect(Math.abs(high(2) - gate.y - lies), gate.id).toBeLessThan(0.03);
+        }
+      }
+    }
+    g.player.gatePass = null;
+    expect(steps).toEqual([]);
   });
 
   it('E does nothing at a gate, nor does any prompt offer it', () => {
@@ -152,6 +220,8 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
     run(g, 1);
     const [entering, said] = [record(g, 'GateEntering'), record(g, 'Notice')];
     walkTo(g, near(gate, 3, 0), () => said.length > 0, 300);
+    walkTo(g, near(gate, 3, 0), () => false, 60); // pressing on
+    expect(aboutGate(gate, pos(g)).ahead).toBeLessThan(-GATE_WALK.touch); // held on the side they came from
     expect(entering).toEqual([]);
     expect(said.map((n) => n.text)).toEqual([t('demo.closed')]);
   });

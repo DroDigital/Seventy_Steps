@@ -2,15 +2,14 @@
  * Loading (playtest round 10): Continue and New game held the page on black for seconds while the
  * world was made in one piece, the veil unable to draw a frame. Now the world is made in steps
  * (main.ts), a frame drawn between them, so the Elder Sign keeps breathing over the line that fills
- * beneath it. The sprite atlas, the longest single piece, is drawn a slice at a time, and begun
- * ahead in the idle moments while the title waits for a choice.
+ * beneath it. The sprite atlas is drawn a slice at a time; since 2026-12-28 it is whole before the
+ * menu opens, with much else (ui/ready.ts).
  */
 
 import { atlasBuilder, type AtlasBuilder, type SpriteAtlas } from '../render/sprites/atlas';
 import { loadReviewedArt, type ReviewedArt } from '../render/sprites/reviewed';
 
-const IDLE_MS = 8; // atlas drawing per idle moment while the title waits
-const FRAME_MS = 28; // atlas drawing per frame while the veil waits on it
+const FRAME_MS = 28; // atlas drawing per frame while it is waited on
 let reviewed: Promise<ReviewedArt> | undefined;
 const artwork = (made: (share: number) => void): Promise<ReviewedArt> => (reviewed ??= loadReviewedArt(made));
 
@@ -22,17 +21,6 @@ export const nextFrame = (): Promise<void> => new Promise((resolve) => requestAn
 
 let atlas: AtlasBuilder | null = null;
 const builder = (): AtlasBuilder => (atlas ??= atlasBuilder([]));
-
-/** While the title waits: draws the sprite atlas in the page's idle moments. */
-export function makeAhead(): void {
-  void artwork(() => {}).catch(() => { reviewed = undefined; });
-  const b = builder();
-  const later = (then: () => void): void => void (typeof requestIdleCallback === 'function' ? requestIdleCallback(then, { timeout: 250 }) : setTimeout(then, 30));
-  const slice = (): void => {
-    if (!b.step(IDLE_MS)) later(slice);
-  };
-  later(slice);
-}
 
 /** The sprite atlas, finished a frame's slice at a time; `made` hears how far along it is (0..1). */
 export async function spriteAtlas(made: (share: number) => void = () => {}): Promise<SpriteAtlas> {
