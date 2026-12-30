@@ -14,7 +14,7 @@ import type { Figure } from './figures';
 
 export const LANTERN_SWING = {
   length: 0.23, // metres from the pivot to the cage's weight (lantern.py LENGTH)
-  zeta: 0.28, // damping (ZETA)
+  zeta: 0.28, stilled: 1.25, // damping (ZETA), and under his hand (2026-12-28: an oil is poured into it, its shutter worked)
   push: 0.55, // the share of the pivot's acceleration that moves the bob (PUSH)
   soft: 9, // m/s²: a push past this is only softly more (SOFT)
   tilt: 0.42, // the most it swings, radians (TILT)
@@ -45,9 +45,10 @@ export function newSwing(): Swing {
 
 const softly = (a: number): number => (Number.isFinite(a) ? LANTERN_SWING.soft * Math.tanh(a / LANTERN_SWING.soft) : 0);
 
-/** The pendulum `dt` seconds on, pushed by the pivot's acceleration `ax` (toward his left) and `az` (ahead), m/s², softly held under `soft`. */
-export function stepSwing(s: Swing, ax: number, az: number, dt: number): void {
-  const { zeta, push, length, tilt, wall } = LANTERN_SWING;
+/** The pendulum `dt` seconds on, pushed by the pivot's acceleration `ax` (toward his left) and `az` (ahead), m/s², softly held under `soft`. `held`: how firmly his hand stills it, 0 to 1. */
+export function stepSwing(s: Swing, ax: number, az: number, dt: number, held = 0): void {
+  const { length, tilt, wall, stilled } = LANTERN_SWING;
+  const zeta = LANTERN_SWING.zeta + (stilled - LANTERN_SWING.zeta) * held, push = LANTERN_SWING.push * (1 - 0.85 * held);
   if (!(dt > 0)) return;
   const [px, pz] = [softly(ax), softly(az)];
   const n = Math.min(60, Math.ceil(dt / LANTERN_SWING.step));
@@ -77,7 +78,7 @@ const [torso, hang, turn] = [new THREE.Quaternion(), new THREE.Quaternion(), new
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** Swings the figure's lantern from the way its pivot has moved since the last frame drawn (its pose made and placed: the figure's world matrices are brought up to date). `still`: the figure is held in a blow's hitstop and shaken, which is no motion of its own; `floor`: how high the ground under it is, where there is any to lie on. */
-export function swingLantern(f: Figure, s: Swing, time: number, still = false, floor?: number): void {
+export function swingLantern(f: Figure, s: Swing, time: number, still = false, floor?: number, held = 0): void {
   if (!f.lantern) return;
   f.root.updateMatrixWorld(true);
   f.lantern.getWorldPosition(pivot);
@@ -91,7 +92,7 @@ export function swingLantern(f: Figure, s: Swing, time: number, still = false, f
     f.lantern.quaternion.copy(torso.invert()).multiply(f.root.getWorldQuaternion(hang));
     return;
   }
-  if (still && s.seen > 0) stepSwing(s, 0, 0, Math.min(Math.max(dt, 0), 0.1)); // (held: it swings on, and the shaking pivot is not followed, so nothing is thrown when the blow lets go)
+  if (still && s.seen > 0) stepSwing(s, 0, 0, Math.min(Math.max(dt, 0), 0.1), held); // (held: it swings on, and the shaking pivot is not followed, so nothing is thrown when the blow lets go)
   else if (!(dt > 0) || dt > 0.1 || s.seen === 0 || pivot.distanceTo(s.at) > LANTERN_SWING.leap) {
     s.seen = 1; // (a first frame, a journey or a stall: where it is, no speed known)
     s.speed.set(0, 0, 0);
@@ -101,8 +102,8 @@ export function swingLantern(f: Figure, s: Swing, time: number, still = false, f
     if (s.seen >= 2) {
       acc.subVectors(v, s.speed).divideScalar(dt);
       const [c, sn] = [Math.cos(yaw), Math.sin(yaw)];
-      stepSwing(s, c * acc.x - sn * acc.z, sn * acc.x + c * acc.z, dt); // into the frame that turns with his torso: x his left, z ahead
-    } else stepSwing(s, 0, 0, dt);
+      stepSwing(s, c * acc.x - sn * acc.z, sn * acc.x + c * acc.z, dt, held); // into the frame that turns with his torso: x his left, z ahead
+    } else stepSwing(s, 0, 0, dt, held);
     s.speed.copy(v);
     s.seen = 2;
     s.at.copy(pivot);

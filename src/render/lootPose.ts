@@ -2,20 +2,22 @@
  * The loot's own life on the ground (2026-12-10; render only): the casket's lid breathes on its hinge and now and then heaves, its light
  * surging and its padlock swinging, while motes climb out of it and fade; the shard turns over it with its chips; a glint runs along the
  * cartridges' noses; oil gathers at a fallen bottle's lip, drops and rings its pool; the keepsake stirs and lifts its lid a crack on a seam
- * of warm light; the Reagent beats twice and rests, its bubbles climbing; a light runs along a found blade. The containers never leave
- * the ground. Everything is a function of time and of the figure's own phase, so it cannot drift with the frame rate, and no two finds
+ * of warm light; a Silver Vial hangs turning in its hoops, beating twice and
+ * resting, and lets a drop fall now and then (2026-12-28); a light runs along a found blade. The containers never leave the ground. Everything is a function of time and of the figure's own phase, so it cannot drift with the frame rate, and no two finds
  * lying side by side keep step.
  */
 import type * as THREE from 'three';
+import { live, type Alive } from './errandCurios';
 import type { Figure } from './figures';
 import { ROUNDS } from './lootSupplies';
-import { bubbleAt, heartbeat, VIAL } from './lootVial';
+import { VIAL_HANG } from '../data/vialTuning';
+import { bubbleAt, dripAt, heartbeat, VIAL } from './lootVial';
 import { CASKET } from './lootCasket';
 
 interface Rest { o: THREE.Object3D; x: number; y: number; z: number; rx: number; ry: number; rz: number }
 type Parts = Record<string, Rest | undefined>;
 
-const NAMES = ['casket-lid', 'casket-lock', 'cache-light', 'cache-orbit', 'casket-halo', 'shard-stone', 'shard-chips', 'ammo-gleam', 'oil-drip', 'oil-ripple', 'oil-gleam', 'keep-lid', 'keep-seam', 'keep-halo', 'vial-core', 'vial-halo', 'arm-gleam'];
+const NAMES = ['casket-lid', 'casket-lock', 'cache-light', 'cache-orbit', 'casket-halo', 'shard-stone', 'shard-chips', 'ammo-gleam', 'oil-drip', 'oil-ripple', 'oil-gleam', 'errand-alive', 'keep-lid', 'keep-seam', 'keep-halo', 'vial-float', 'vial-arms', 'vial-core', 'vial-top', 'vial-hoop-0', 'vial-hoop-1', 'vial-drip', 'vial-ripple', 'vial-halo', 'arm-gleam'];
 const RISE = Array.from({ length: CASKET.rise }, (_, i) => `casket-rise-${i}`);
 const BUBBLES = Array.from({ length: VIAL.bubbles }, (_, i) => `vial-bubble-${i}`);
 /** The front row of the cartridges, left to right: where the glint stops. */
@@ -92,6 +94,8 @@ export function poseGroundPickup(f: Figure, time: number): void {
   ammo(p, t);
   oil(p, t);
   keepsake(p, t);
+  const alive = p['errand-alive']; // what of a thing to be fetched is not quite still (errandCurios.ts)
+  if (alive) live(alive.o.userData.way as Alive, alive.o, t);
   vial(p, t);
   blade(p, t);
 }
@@ -137,19 +141,65 @@ function keepsake(p: Parts, t: number): void {
   if (seam) seam.o.scale.set(1, 0.4 + 2.4 * stir, 1);
 }
 
-/** The Reagent's heart beats in it, and bubbles climb to its top. */
+/** How a Silver Vial hangs at its own time `t`: metres from its height, how far it leans to either side, and how far round it has turned. */
+export function hangAt(t: number): { y: number; x: number; z: number; turn: number } {
+  const w = VIAL_HANG.bobHz * Math.PI * 2;
+  return {
+    y: VIAL_HANG.bob * (0.8 * Math.sin(t * w) + 0.35 * Math.sin(t * w * 0.37 + 1.3)),
+    x: VIAL_HANG.lean * Math.sin(t * w * 0.62 + 0.8),
+    z: VIAL_HANG.lean * Math.cos(t * w * 0.47),
+    turn: t * VIAL_HANG.turn + 0.35 * Math.sin(t * w * 0.5), // it quickens and lingers
+  };
+}
+
+/** The vial hangs, leans and turns; its Reagent keeps level and beats, the arms take hold at each beat, bubbles climb, the hoops go round each their own way, and a drop falls. */
 function vial(p: Parts, t: number): void {
+  const float = p['vial-float'];
+  if (!float) return;
+  const [h, b] = [hangAt(t), heartbeat(t)];
+  float.o.position.set(float.x, float.y + h.y, float.z);
+  float.o.rotation.set(h.x, h.turn, h.z, 'XZY');
+  float.o.scale.setScalar(1);
+  const grip = p['vial-arms'];
+  if (grip) {
+    const squeeze = 1 + 0.025 * Math.sin(t * 1.1) - 0.05 * b;
+    grip.o.scale.set(squeeze, 1 + 0.02 * b, squeeze);
+    grip.o.rotation.y = 0.07 * Math.sin(t * 0.8) + 0.05 * b;
+  }
   const core = p['vial-core'];
   if (core) {
-    const b = heartbeat(t);
     core.o.scale.set(1 + 0.45 * b, 1 + 0.2 * b, 1 + 0.45 * b);
+    core.o.rotation.y = t * 0.7;
+  }
+  const top = p['vial-top'];
+  if (top) { // level, whichever way the glass leans: the lean is taken back out of it, seen from inside the turn
+    const [s, c] = [Math.sin(h.turn), Math.cos(h.turn)];
+    top.o.rotation.set(-(h.x * c - h.z * s) * 1.25, 0, -(h.x * s + h.z * c) * 1.25);
   }
   for (let i = 0; i < BUBBLES.length; i++) {
     const r = p[BUBBLES[i]];
     if (!r) continue;
-    const b = bubbleAt(i, t);
-    r.o.position.set(r.x + 0.004 * Math.sin(t * 5 + i), b.y, r.z);
-    r.o.scale.setScalar(Math.max(HIDDEN, b.size));
+    const at = bubbleAt(i, t);
+    r.o.position.set(r.x * (1 - 0.3 * at.y / 0.2) + 0.006 * Math.sin(t * 5 + i), r.y + at.y, r.z * (1 - 0.3 * at.y / 0.2));
+    r.o.scale.setScalar(Math.max(HIDDEN, at.size));
+  }
+  p['vial-hoop-0']?.o.rotation.set(1.12 + 0.16 * Math.sin(t * 0.43), t * 0.62, 0.2 * Math.sin(t * 0.31), 'YXZ');
+  p['vial-hoop-1']?.o.rotation.set(-0.98 + 0.14 * Math.cos(t * 0.37), -t * 0.47, 0.22 * Math.cos(t * 0.29), 'YXZ');
+  for (const k of ['vial-hoop-0', 'vial-hoop-1'] as const) p[k]?.o.scale.setScalar(1);
+  const d = dripAt(t);
+  const off = hangAt(t - d.since); // where the needle's point was as the drop let go: it falls straight, and the vial swings on
+  const [dx, dz] = [-off.z * VIAL.needle, off.x * VIAL.needle];
+  const drip = p['vial-drip'];
+  if (drip) {
+    const from = drip.y + off.y;
+    drip.o.position.set(dx, from + (VIAL.floor - from) * d.fall, dz);
+    if (d.ring >= 0) drip.o.scale.setScalar(HIDDEN);
+    else drip.o.scale.set(0.2 + 0.8 * d.swell, (0.2 + 0.8 * d.swell) * (1 + 0.8 * d.fall), 0.2 + 0.8 * d.swell);
+  }
+  const ripple = p['vial-ripple'];
+  if (ripple) { // it runs out until it is taken up by the ring that lies there
+    ripple.o.position.set(dx, ripple.y, dz);
+    ripple.o.scale.set(...((d.ring < 0 || d.ring > 0.98 ? [HIDDEN, 1, HIDDEN] : [0.3 + 3.7 * Math.sqrt(d.ring), 1, 0.3 + 3.7 * Math.sqrt(d.ring)]) as [number, number, number]));
   }
 }
 

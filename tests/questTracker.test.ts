@@ -39,7 +39,15 @@ describe('the quest tracker (ui/questTracker.ts)', () => {
         expect(line.length, `${id} ${i}: short enough for the side of the screen`).toBeLessThan(90);
       });
     }
-    for (const lang of LANGS) for (const k of ['talk', 'give', 'slay', 'reach', 'read', 'seals', 'rite', 'vigil', 'step', 'here'] as const) expect(lang.table[`hud.track.${k}`], `${lang.id} ${k}`).toBeTruthy();
+    for (const lang of LANGS) for (const k of ['talk', 'give', 'slay', 'reach', 'read', 'seals', 'rite', 'vigil', 'step', 'here', 'hunt', 'fetch', 'knock', 'door', 'nearer'] as const) expect(lang.table[`hud.track.${k}`], `${lang.id} ${k}`).toBeTruthy();
+  });
+
+  it('sets whoever is behind a door after a colon in German, French and Spanish, for many of their names begin with an article that a word before it would have to bend', () => {
+    for (const { id, table } of LANGS) {
+      if (id === 'en') continue; // (there they read as titles: "Call on The Captain's Widow")
+      for (const k of ['hud.track.door', 'hud.track.give'] as const) expect(table[k], `${id} ${k}`).toMatch(/: \{name\}$/);
+      expect(table['hud.callOn'], id).toMatch(/:$/); // (the prompt at the door puts the name after it)
+    }
   });
 
   it("reads a discovery's acts: the altar's own words, a rite, a vigil", () => {

@@ -33,6 +33,7 @@ import { createStores, type Game, type GameEvents } from './components';
 import { dreadOf, resolveCreature, spawnCreature } from './creatures';
 import { deathSystem, registerDeath } from './death';
 import { fallSystem } from './falls';
+import { bargeSystem, breakSystem, registerBreaks } from './breakBlows';
 import { foeLootSystem, registerFoeLoot } from './foeLoot';
 import { demoSystem } from './demo';
 import { fightActionSystem } from './fightActions';
@@ -57,6 +58,9 @@ import { registerTally, tallySystem } from './tally';
 import { overheardSystem } from './overheard';
 import { registerRoomWords, roomWordsSystem } from './roomWords';
 import { registerPeace, peaceSystem } from './peace';
+import { lanternSystem } from './lantern';
+import { plainLantern } from './lanternOil';
+import { registerLightShy } from './lightShy';
 import { noSalts } from './salts';
 import { registerPerception } from './perception';
 import { playerControl } from './playerControl';
@@ -68,14 +72,18 @@ import { discoverySystem } from './discovery';
 import { waySystem } from './ways';
 import { dungeonTrapSystem } from './dungeonTraps';
 import { questSystem, startQuest } from './quests';
+import { registerHunts } from './hunts';
 import { npcLife } from './npcLife';
 import { emptyInput } from '../core/input';
 import { candleSystem } from './candles';
 import { fogBlockSystem, fogPassSystem } from './fogGates';
 import { gatePassSystem, gateStepSystem } from './gateWalk';
+import { knockSystem, registerKnocks } from './knock';
 import { registerOmens } from './omens';
 import { registerDeathNotes } from './deathNotes';
 import { journeySystem, registerJourney } from './journey';
+import { guidanceSystem } from './guidance';
+import { shutInSpot } from '../world/shutInAt';
 import { hookSystem } from './hook';
 import { registerSurvey } from './survey';
 import { wanderSystem } from './wanderers';
@@ -84,6 +92,7 @@ import { weatherSystem } from './weather';
 import { refreshSeals, registerSeals, sealSystem } from './seals';
 import { createReality, realitySystem, registerReality } from './reality';
 import { keptLampSystem } from './keptLamps';
+import { keptVialSystem, registerKeptVials } from './keptVials';
 import { reagentSystem, registerReagent } from './reagent';
 import { ALERT } from '../data/alertTuning';
 import { registerAlert } from './signatures/alert';
@@ -112,7 +121,12 @@ export interface GameOptions {
    * the tools that photograph them); the tests' fights keep the arena they were measured in.
    */
   bare?: boolean;
+  /** Critical strikes (keen.ts): dealt in the running game's arena, and not in the tests' own, whose blows are held to the point, unless one asks. */
+  luck?: boolean;
 }
+
+/** What parts the stream of chance that decides critical strikes from the one that decides the rest. */
+const LUCK = 0x5e7e723;
 
 /** The investigator in a world, with the hooks every game shares. */
 function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
@@ -123,7 +137,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
     ecs,
     world,
     events: createEventBus<GameEvents>(),
-    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, ammo: GUN.chamber, rounds: GUN.start, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, peace: null },
+    player: { id, mount: createMountState(), buffer: createBuffer(), dodgeHeld: -1, sprinting: false, runLatched: false, blockHeld: false, blockRaised: false, echoes: 0, levels: { vigour: 0, endurance: 0, might: 0 }, arms: ['cane'], weapon: 'cane', stones: 0, shards: 0, reinforced: unreinforced(), checkpoint: { ...spawn }, laudanum: LAUDANUM.doses, reagent: REAGENT.doses, reagentMax: REAGENT.doses, oil: 0, salts: noSalts(), salt: null, flask: null, lantern: plainLantern(), ammo: GUN.chamber, rounds: GUN.start, silver: 0, silvered: false, gun: 0, difficulty: DEFAULT_DIFFICULTY, cycle: 0, steady: 0, mended: 0, escape: 0, listening: null, glance: false, kneeling: null, falling: null, ask: false, rising: null, fogPass: null, gatePass: null, knock: null, peace: null },
     mind: createMind(),
     camera: createCameraRig(spawn.yaw),
     lock: { target: null, unseen: 0 },
@@ -136,6 +150,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerMounts(g);
   registerDeath(g);
   registerFoeLoot(g); // 2026-12-28: what an ordinary foe leaves, thrown for after its Echoes
+  registerBreaks(g); // 2026-12-28: what flies and bursts, for what a man could break (docs/IMPACT.md)
   registerSanity(g);
   registerHiddenLayer(g);
   registerVariantSwap(g);
@@ -145,6 +160,7 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
   registerReagent(g);
   registerGun(g);
   registerPerception(g);
+  registerLightShy(g); // 2026-12-28: what keeps out of the lantern's light
   registerPeace(g);
   if (!__DEMO__) registerAlert(g); // what strikes the one at the Alert's helm strikes her
   registerCoop(g); // a companion's return at a rest or a rising (local co-op: coopLife.ts)
@@ -154,13 +170,17 @@ function baseGame(world: CollisionWorld, spawn: Place, seed: number): Game {
 /** The open world (spec §3D): a new investigator wakes at the Miskatonic Quad; a save puts them back where they were. */
 export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, demo }: { seed?: number; save?: SaveData; carry?: Carry; difficulty?: DifficultyId; demo?: boolean } = {}): Game {
   const g = baseGame(createWorldCollision(), signPlace(START_SIGN)!.rest, seed);
+  g.luck = createRng((seed ^ LUCK ^ (save?.tally?.frames ?? 0)) >>> 0); // (a load goes on from another place in it, or every sitting would deal the same strikes)
   if (demo) g.demo = true; // the free demo (systems/demo.ts)
   if (difficulty) g.player.difficulty = difficulty; // a new dream's, chosen at the title (a save or a carry brings its own, which replaces it)
   g.overworld = createOverworld(START_SIGN);
   registerOverworld(g);
+  registerKeptVials(g); // 2026-12-28: a horror's Silver Vial rises where it fell
   registerArms(g);
   registerRelics(g);
   registerTally(g);
+  registerHunts(g); // the kills a side quest asks for (2026-12-27)
+  registerKnocks(g); // a blow calls off a knock at a lit door (2026-12-28)
   registerRoomWords(g);
   if (!__DEMO__) {
     registerHastur(g); // (the horrors that are not in the demo)
@@ -183,8 +203,9 @@ export function createWorldGame({ seed = WORLD.seed, save, carry, difficulty, de
   return g;
 }
 
-export function createGame({ seed = ARENA.seed, creature, variant, bare = false }: GameOptions = {}): Game {
+export function createGame({ seed = ARENA.seed, creature, variant, bare = false, luck = bare }: GameOptions = {}): Game {
   const g = baseGame(createArenaWorld(bare), ARENA.spawn, seed);
+  if (luck) g.luck = createRng(seed ^ LUCK);
   g.player.rounds = GUN.carry; // the arena has no boxes to find and no merchant
   spawnCombatant(g, TRAINING_DUMMY, ARENA.dummy, 'enemy');
   const def = creature === undefined ? undefined : resolveCreature(creature, variant);
@@ -212,9 +233,15 @@ function standAtEdge(g: Game, foe: Entity): void {
   me.yaw = me.prevYaw = Math.PI; // toward -z, where the body stands
 }
 
-/** Where the camera looks while someone talks: at them, turned a little left so they stand clear of the investigator. */
-function talkFocus(pivot: V3, at: V3 | null): V3 | null {
+/** Where the camera looks while someone talks: at them, turned a little left so they stand clear of the investigator. One behind a door is never seen: it looks past the investigator from the lantern's side toward their window. */
+function talkFocus(g: Game, pivot: V3, listening: Entity): V3 | null {
+  const at = aimPoint(g, listening);
   if (!at) return null;
+  const door = shutInSpot(g.ecs.c.npc.get(listening) ?? '');
+  if (door) {
+    const yaw = door.house.yaw + Math.PI - door.side * CAMERA.doorTurn;
+    return { x: pivot.x + Math.sin(yaw) * 2, y: door.window.y, z: pivot.z + Math.cos(yaw) * 2 };
+  }
   const [len, yaw] = [Math.hypot(at.x - pivot.x, at.z - pivot.z), yawOf(at.x - pivot.x, at.z - pivot.z) + CAMERA.talkTurn];
   return { x: pivot.x + Math.sin(yaw) * len, y: at.y, z: pivot.z + Math.cos(yaw) * len };
 }
@@ -228,7 +255,7 @@ function cameraSystem(g: Game, lookX: number, lookY: number, dt: number): void {
   const pivot = { x: tr.pos.x, y: followY(g.player.falling, tr.pos.y) + tune.pivotHeight + g.camera.mountLift, z: tr.pos.z };
   const spread = shareCamera(g, dt); // local co-op: drawn toward a companion (coop.ts)
   [pivot.x, pivot.z] = [pivot.x + g.camera.share!.x, pivot.z + g.camera.share!.z];
-  const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(pivot, aimPoint(g, g.player.listening)) : null;
+  const focus = g.lock.target !== null ? aimPoint(g, g.lock.target) : g.player.listening !== null && !g.player.glance ? talkFocus(g, pivot, g.player.listening) : null;
   g.camera.still = lookX !== 0 || lookY !== 0 ? 0 : (g.camera.still ?? 0) + 1;
   if (helm && !focus && g.camera.still > ALERT.view.still) g.camera.recenter = 2;
   const frame = g.lock.target !== null && !g.player.mount.active && !helm ? frameOf(g, g.lock.target) : null; // a foe held in the lock is framed; a person spoken to, or a rig driven, is not
@@ -257,6 +284,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   easeSeaChop(g);
   const spent = g.reality.stolen <= 0 && fightActionSystem(g, input);
   checkpointSystem(g, spent ? { ...input, pressed: { ...input.pressed, interact: false } } : input);
+  knockSystem(g, input); // the last of the way to a lit door, the raps, and the voice behind it (2026-12-28)
   npcSystem(g, dt);
   npcLife(g, dt);
   actionSystem(g);
@@ -265,6 +293,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   brainSystem(g);
   wanderSystem(g);
   hookSystem(g);
+  bargeSystem(g); // 2026-12-28: what a roll or a charge goes through gives way before it (breakBlows.ts)
   movementSystem(g, dt);
   fallSystem(g);
   fogBlockSystem(g);
@@ -279,14 +308,17 @@ export function stepGame(g: Game, input: InputFrame): void {
   skyStrikeSystem(g); // round 52: a thunderstorm's bolt on the ground, a ring of light before it
   waySystem(g); // round 62: the courts before the open arenas' gates: wards, vents, waves, blight, rites, omens
   dungeonTrapSystem(g); // 2026-11-27: the dungeons' traps: spikes, darts, blades, flames, crushers, boulders, gas, watchers, tides
+  breakSystem(g); // 2026-12-28: what this step's blows, shots, bursts and fires do to what a man could break (docs/IMPACT.md)
   discoverySystem(g); // round 63: a house seen, a page read, a vigil kept, a gate given
   vitalsSystem(g, dt);
   sanitySystem(g, dt);
   reagentSystem(g);
+  lanternSystem(g, dt); // 2026-12-28: what burns in the lantern, and what its light does to those in it
   gunSystem(g);
   fightSystem(g);
   realitySystem(g);
   keptLampSystem(g); // 2026-12-14: the lamp left at a light-bound horror's middle stands solid
+  keptVialSystem(g); // 2026-12-28: a slain horror's Silver Vial rises
   lockSystem(g);
   cameraSystem(g, input.lookX, input.lookY, dt);
   insightSystem(g);
@@ -299,6 +331,7 @@ export function stepGame(g: Game, input: InputFrame): void {
   poiSystem(g);
   questSystem(g);
   journeySystem(g); // the part of the journey the main line has come into (2026-11-28)
+  guidanceSystem(g); // the border headed for, where the realm past it asks more than they have (2026-12-27)
   tallySystem(g);
   roomWordsSystem(g);
   overheardSystem(g);

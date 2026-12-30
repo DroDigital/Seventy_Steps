@@ -8,6 +8,7 @@ import type { GameEvents } from '../src/systems/components';
 import { createGame, createWorldGame, stepGame } from '../src/systems/game';
 import { falloff, gunEdge, loadRounds, scatterAt, shotDamage } from '../src/systems/gun';
 import { setLock } from '../src/systems/lockOn';
+import { givenShare } from '../src/systems/measure';
 import { place, press, scriptedGame, steps } from './helpers';
 import { bossGame } from './bossHelpers';
 import { range, SHOT } from './gunHelpers';
@@ -25,8 +26,8 @@ describe('a shot falls away with distance (round 22: it was seven damage from tw
       expect(falloff(d)).toBeLessThanOrEqual(last + 1e-12);
       last = falloff(d);
     }
-    expect(falloff(9)).toBeLessThan(0.4); // a third at nine metres...
-    expect(falloff(12)).toBeLessThan(0.2); // ...a tenth by twelve
+    expect(falloff(9)).toBeLessThan(0.6); // half at nine metres...
+    expect(falloff(12)).toBeLessThan(0.35); // ...a third by twelve (2026-12-27, asked for more damage: it was a third, and a tenth)
   });
 
   it("measures its range to the near side of a big body, not to the middle of it (round 24: a colossus's whole width was counted)", () => {
@@ -42,7 +43,7 @@ describe('a shot falls away with distance (round 22: it was seven damage from tw
     steps(g, 1, press('shoot'));
     steps(g, PLAYER_MOVES.shoot.frames);
     expect(hits).toHaveLength(1);
-    expect(hits[0].damage).toBe(Math.round(SHOT.damage * BOSS.shot)); // whole (of what a horror takes of a shot, round 60): two metres to it, not eight
+    expect(hits[0].damage).toBe(Math.round(SHOT.damage * BOSS.shot * givenShare(g, boss, gunEdge(0), true))); // whole (of what a horror takes of a shot, round 60): two metres to it, not eight
     const [s] = shots;
     expect(Math.hypot(s.to.x - s.from.x, s.to.z - s.from.z)).toBeLessThan(GUN.reach.near + 1); // and the bullet ends on its side
   });
@@ -56,7 +57,7 @@ describe('a shot falls away with distance (round 22: it was seven damage from tw
   });
 
   it('strikes hard up close, and levels put the fall-off off and the damage up', () => {
-    expect(SHOT.damage).toBeGreaterThanOrEqual(25); // it was 7
+    expect(SHOT.damage).toBeGreaterThanOrEqual(40); // it was 7, then 30
     expect(shotDamage(SHOT.damage, 2, 0)).toBe(SHOT.damage);
     for (let l = 1; l <= GUN.level.max; l++) {
       expect(gunEdge(l)).toBeGreaterThan(gunEdge(l - 1));
@@ -76,7 +77,7 @@ describe('a shot falls away with distance (round 22: it was seven damage from tw
     expect(far.shots).toHaveLength(200);
     expect(far.hits.length).toBeLessThan(100); // under half of them find it...
     expect(far.hits.length).toBeGreaterThan(0); // ...but some do
-    for (const h of far.hits) expect(h.damage).toBeLessThan(SHOT.damage * 0.25); // and for less than a quarter
+    for (const h of far.hits) expect(h.damage).toBeLessThan(SHOT.damage * 0.45); // and for under half
     const strayed = far.shots.filter((s) => s.target === null).map((s) => Math.hypot(s.to.x, s.to.z - 0));
     expect(strayed.length).toBeGreaterThan(100);
   });
@@ -169,7 +170,7 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     g.events.on('DryFire', () => seen.push('click'));
     g.events.on('Notice', (e) => seen.push(e.text));
     steps(g, 1, press('shoot'));
-    expect(seen).toEqual(['click', 'NO ROUNDS']);
+    expect(seen).toEqual(['click', 'No rounds']);
     expect(g.ecs.c.actor.get(g.player.id)!.move).toBeNull();
     expect(g.ecs.c.stamina.get(g.player.id)!.value).toBe(PLAYER.stamina); // and it costs nothing
   });
@@ -207,7 +208,7 @@ describe('the cylinder holds six, and rounds are spent (round 22)', () => {
     const said: string[] = [];
     g.events.on('Notice', (e) => said.push(e.text));
     steps(g, 1, press('reload'));
-    expect(said).toEqual(['NO ROUNDS']); // room but nothing to load
+    expect(said).toEqual(['No rounds']); // room but nothing to load
   });
 
   it('a reload cut short by a roll loads nothing and loses nothing', () => {

@@ -23,6 +23,7 @@ import { createMountState } from './mounts';
 import { playerControl } from './playerControl';
 import { reagentSystem } from './reagent';
 import { gunSystem } from './gun';
+import { plainLantern } from './lanternOil';
 import { noSalts } from './salts';
 import { asSeat } from './seats';
 import { PLAYER_DEF, spawnCombatant } from './spawn';
@@ -82,8 +83,11 @@ export function joinCompanion(g: Game): boolean {
     salts: noSalts(),
     salt: null,
     flask: null,
+    lantern: plainLantern(), // (its flame lights nothing: the light is the host's, and so are its oils)
     ammo: GUN.chamber,
     rounds: COOP.rounds,
+    silver: 0, // (silver is the investigator's own)
+    silvered: false,
     steady: 0,
     mended: 0,
     escape: 0,
@@ -95,6 +99,7 @@ export function joinCompanion(g: Game): boolean {
     rising: null,
     fogPass: null,
     gatePass: null,
+    knock: null,
     peace: null,
   };
   g.coop = { host, hostLock: g.lock, seat, lock: { target: null, unseen: 0 }, input: emptyInput(), downed: 0, away: 0, reviving: 0, aboard: false, cycle: false, cycled: false };
@@ -173,7 +178,7 @@ export function companionControl(g: Game): void {
   }
   c.cycled = cycle;
   lockStep(g, input);
-  const quiet: InputFrame = { ...input, pressed: { ...input.pressed, lock: false, mount: false, interact: false, item: false, throw: false, salt: false }, held: { ...input.held, interact: false }, switchTarget: 0 };
+  const quiet: InputFrame = { ...input, pressed: { ...input.pressed, lock: false, mount: false, interact: false, item: false, throw: false, salt: false, oil: false, pour: false }, held: { ...input.held, interact: false }, switchTarget: 0 };
   asSeat(g, id, () => playerControl(g, quiet, false));
   tether(g, m);
 }

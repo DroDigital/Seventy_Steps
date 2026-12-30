@@ -16,12 +16,19 @@ export interface Voice {
   rate?: number; // playback rate, pitch and pace together (default 1)
   echo?: number; // how much of a hall is behind it, 0..1 (default none)
   gain?: number; // a level of its own (default 1)
+  door?: true; // heard through a door (2026-12-28: render/audio/throughDoor.ts): everyone of data/shutIns.ts, and nobody else
   room?: boolean; // set in a room: warmed, held level and given a stone chamber's reverb (render/audio/voiceRoom.ts; default none)
 }
 
-type Own = Pick<Voice, 'rate' | 'echo' | 'gain' | 'room'>;
+type Own = Pick<Voice, 'rate' | 'echo' | 'gain' | 'room' | 'door'>;
 /** A voice (id, name) and the way it is played for one speaker. */
 const v = (voice: readonly [string, string], more: Own = {}): Voice => ({ voice: voice[0], name: voice[1], ...more });
+
+/**
+ * A voice designed for one of those behind the lit doors. The id is that of the design's preview the lines were taken from, which no library keeps
+ * (the plan holds ten voices, and these are twenty-one): the same voice is made again from its description and seed, which docs/VOICES.md has.
+ */
+const through = (voice: string, name: string): Voice => v([voice, `${name} (behind a lit door)`], { door: true });
 
 /** Premade voices (ElevenLabs' own). */
 const WILL = ['bIHbv24MWmeRgasZH58o', 'Will - Relaxed Optimist'] as const;
@@ -47,7 +54,7 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:gilman': v(WILL),
   'npc:morgan': v(['AFtA63zAzQAlNDuzSRKy', 'Josef Hammer - Deep & Expressive']), // library voice, the author's pick (round 45): mature, resonant, warm and slightly smoky; the clips are as recorded (~105 Hz). Its licence could not be read through the tools: check it on its library page
   'npc:kuranes': v(['bY8puK6S3RGlr0wikENe', 'Kuranes (Dream Lands)']), // designed: a gentle, dreamy Londoner
-  'npc:zadok': v(['oS1Ldc1OhmULV32wNtyv', 'Zadok Allen (Innsmouth)']), // designed: ninety-six, cracked, slurred, a New England drawl
+  'npc:zadok': v(['OLKOeJrnXGpZzBU9CCIu', 'Zadok Allen (Innsmouth)']), // designed: ninety-six, cracked, slurred, a New England drawl; anew on 28 December 2026, for the first voice made for him had the sound of a telephone in it (tools/voices/people.json)
   'npc:wilmarth': v(ROGER),
   'npc:willett': v(BRIAN),
   'npc:curtis': v(CALLUM),
@@ -58,6 +65,29 @@ export const CAST: Readonly<Record<string, Voice>> = {
   'npc:akeley': v(['brfCSgEWKhVUk7i3sPp9', 'Henry Akeley (Yuggoth)']), // designed: a frail old Vermont farmer
   'npc:carter': v(DANIEL),
   'npc:nasht': v(PRIESTS, { echo: 0.2 }),
+  // those shut in behind the lit doors (2026-12-28, the author's word: "create custom voices for the new questgiver voices"): twenty-one, each designed
+  // for its speaker from the tale's words, and heard through a door
+  'npc:herrero': through('J015PduaDnZDWt7kDkL9', 'Señora Herrero'), // a landlady of seventy from Valencia
+  'npc:comte': through('jAGEBQaHs6O6rxthFBZe', 'Antoine, last of the Comtes'), // a Frenchman of thirty-one, dry and courteous
+  'npc:assistant': through('ePprxMAO4ZgU58dR1zPf', "West's Assistant"), // a doctor of forty worn hollow
+  'npc:operator': through('3xKENg1azw4apHkgM0hM', 'The Night Operator'), // a telephone girl of twenty-four, bright and frayed
+  'npc:mazurewicz': through('u9L4S2O0a7UhCE71g7Op', 'Joe Mazurewicz'), // a Polish loom-fixer, a rough bass
+  'npc:ammi': through('EpNM8LtDFzvRtbhLFMYO', 'Ammi Pierce'), // a farmer of eighty-four, thin and wandering
+  'npc:robber': through('m4jFCUR9aFX2uz5wgPYU', "St. John's Friend"), // an English decadent of thirty, silky and afraid
+  'npc:manton': through('FxMHFCqiOjnLPNeDYCOU', 'Joel Manton'), // a schoolmaster of fifty-five, stiff and nasal
+  'npc:elwood': through('M1pHMJqezjX74inGmoUw', 'Frank Elwood'), // a student of nineteen, all apology
+  'npc:merluzzo': through('aQr9Rm3jgPzzMdGNOJNe', 'Father Merluzzo'), // an old Neapolitan priest, warm and round
+  'npc:czanek': through('pLutxWqrAMbbzPILEUs8', 'Joe Czanek'), // a crook from the docks, all nerves
+  'npc:nephew': through('pD2vqVEGVZkhNvwetQkd', "Dr. Whipple's Nephew"), // a gentleman of Providence, strung tight
+  'npc:malone': through('lR1NsiExkmZ8R0WI39Zr', 'Thomas Malone'), // a Dublin detective on sick leave
+  'npc:derby': through('KugFKIgxlDXIdyXVtHew', 'Edward Derby'), // a weak, breathless poet of thirty-eight
+  'npc:widow': through('jxPACdJQFDIKWZhpJHMc', "The Captain's Widow"), // a fisherman's widow, flat as slate
+  'npc:derussy': through('kQidRjLh1eRCaecvHSsx', 'Antoine de Russy'), // an old planter from Louisiana
+  'npc:mamie': through('Uqe3FiLI12Ov3lb06OFF', 'Mamie Bishop'), // a farm woman whom nothing impresses
+  'npc:munroe': through('SnHLZopC9HJbnC8kGrHl', 'Arthur Munroe'), // a newspaperman whose lips hardly move
+  'npc:atal': through('arRrl1pGekkwsijzkfNN', 'Atal'), // a patriarch of ninety-five and more
+  'npc:sculptor': through('VZdZvlsguZX7Byhp7ye8', 'The Sculptor'), // an Englishman who has not slept for weeks
+  'npc:ilarnek': through('YSPRbmvmaB8E0uk5BfVJ', 'A Priest of Ilarnek'), // a small, fussy, courteous priest
   // the horrors that speak
   'boss:wilbur_whateley': v(HARRY, { rate: 0.96, echo: 0.15 }),
   'boss:dunwich_horror': v(HARRY, { rate: 0.72, echo: 0.5 }),

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { NOTICE, createNoticeBoard, noticeGone, noticeHold, noticeOpacity } from '../src/ui/noticeFade';
+import { createWorldGame } from '../src/systems/game';
+import { talk } from '../src/systems/npcs';
+import { NOTICE, createNoticeBoard, createNoticeClock, createQuestNews, noticeGone, noticeHold, noticeOpacity } from '../src/ui/noticeFade';
 
 describe('round 58: a notice stands long enough to read, and fades slowly', () => {
   it('stands longer for longer words, within bounds', () => {
@@ -68,6 +70,21 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
     expect(screen.text).toBe('RIPOSTE'); // once
   });
 
+  it('an answer to a press waits for nothing and takes the place of the last one, however fast they are pressed; what it found up comes again after it (2026-12-30)', () => {
+    const { screen, board } = rig();
+    board.say(GATE, 0);
+    board.say('PETROL', 300, false, undefined, 'lantern');
+    expect(screen.text).toBe('PETROL');
+    expect(board.opacity(300)).toBe(0); // (it comes in as any does...)
+    board.say('RIVER OIL', 380, false, undefined, 'lantern');
+    expect([screen.text, board.opacity(380)]).toEqual(['RIVER OIL', 1]); // (...and gives way to the next with no fade between)
+    board.say('THE HOOD', 460, false, undefined, 'lantern');
+    board.step(460 + noticeHold('THE HOOD'));
+    expect(screen.text).toBe(GATE);
+    board.step(460 + noticeHold('THE HOOD') + noticeHold(GATE) + NOTICE.fadeOut * 2);
+    expect(screen.text).toBe(GATE); // (and none of the answers that were passed over)
+  });
+
   it('keeps at most NOTICE.queued waiting', () => {
     const { screen, board } = rig();
     board.say('A', 0);
@@ -81,12 +98,57 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
     expect(NOTICE.queued).toBe(3);
   });
 
+  it('a notice that must be read waits past the three, so the quest done and the next one begun are both shown at a horror\'s fall', () => {
+    const { screen, board } = rig();
+    const fall = ['A STAR-STONE', 'RELIC · THE RING · KEPT', 'SILVER ROUNDS · +6', 'ECHOES · +2,200'];
+    for (const t of fall) board.say(t, 0);
+    board.say('ELDER SIGN FOUND', 0); // a fifth of the lesser is dropped, as ever
+    board.say('QUEST COMPLETE · WHAT THE WELL KEPT', 0, true);
+    board.say('NEW QUEST · THE JADE HOUND', 0, true);
+    board.say('NEW QUEST · THE JADE HOUND', 0, true); // (once)
+    board.say('PARRY', 0); // nor do they make room for more of the lesser
+    const seen: string[] = [screen.text];
+    for (let now = 0; now < 60_000; now += 100) {
+      board.step(now);
+      if (screen.text !== seen[seen.length - 1]) seen.push(screen.text);
+    }
+    expect(seen).toEqual([...fall, 'QUEST COMPLETE · WHAT THE WELL KEPT', 'NEW QUEST · THE JADE HOUND']);
+  });
+
+  it('a notice that must be read is laid aside while a talk, a veil or a death has the screen, and stands its whole time after; the others are not kept for it', () => {
+    const { screen, board } = rig();
+    board.say('NEW QUEST · THE COLD ROOM', 0, true); // someone asks it, and in the same breath the talk opens over it
+    expect(screen.text).toBe('NEW QUEST · THE COLD ROOM');
+    board.step(16, false);
+    expect(screen.text).toBe('');
+    board.say('PARRY', 1000);
+    expect(screen.text).toBe('PARRY'); // unread, as ever
+    board.say('QUEST COMPLETE · THIRTY-TWO', 5000, true);
+    for (let now = 5000; now < 20_000; now += 100) board.step(now, false);
+    expect(screen.text).toBe('PARRY'); // long gone, and nothing has taken its place
+    expect(board.opacity(20_000)).toBe(0);
+    board.step(20_000, true);
+    expect(screen.text).toBe('NEW QUEST · THE COLD ROOM');
+    expect(board.opacity(20_000 + NOTICE.fadeIn)).toBe(1);
+    board.clear(20_500); // struck down while it stands: at the waking it is still to be read, and the next after it
+    expect(screen.text).toBe('');
+    board.step(21_000, false);
+    board.step(30_000, true);
+    expect(screen.text).toBe('NEW QUEST · THE COLD ROOM');
+    const read = 30_000 + noticeHold(screen.text);
+    board.step(read, true);
+    expect(screen.text).toBe('QUEST COMPLETE · THIRTY-TWO');
+    board.step(read + 60_000, false);
+    board.step(read + 60_100, true);
+    expect(screen.text).toBe(''); // it has had its time, and does not come again
+  });
+
   it('a death or a fall takes the notice that is up, and what waits, and it does not come back at the waking (Codex, PR 146)', () => {
     const { screen, board } = rig();
     board.say(GATE, 0);
     board.say('PARRY', 100);
     expect(board.opacity(1000)).toBe(1);
-    board.clear(); // the fall begins at 1 s
+    board.clear(1000); // the fall begins at 1 s
     expect(screen.text).toBe('');
     expect(board.opacity(1000)).toBe(0);
     // the waking, after the dying: a notice's own hold (2.2 s) and fade would have run on
@@ -102,11 +164,58 @@ describe('round 58: the board that keeps the line in the middle of the screen', 
 
   it('clearing an empty board does nothing, and a notice said just after a clear is shown', () => {
     const { screen, board } = rig();
-    board.clear();
+    board.clear(0);
     expect(board.opacity(0)).toBe(0);
     board.say('PARRY', 0);
-    board.clear();
+    board.clear(0);
     board.say('PARRY', 1);
     expect(screen.text).toBe('PARRY');
+  });
+});
+
+describe("the notices' clock", () => {
+  it('stands while a talk is open, so what is given in one is read after it', () => {
+    const clock = createNoticeClock(5000);
+    expect(clock.now).toBe(0);
+    clock.set(5016, false);
+    expect(clock.now).toBe(16);
+    for (let page = 5032; page < 25_000; page += 16) clock.set(page, true); // twenty seconds of someone's words
+    expect(clock.now).toBe(16);
+    clock.set(25_016, false);
+    expect(clock.now).toBeLessThan(50); // it goes on from where it stood
+  });
+
+  it('counts no more than a moment of the time a window was out of sight, but the whole of a slow frame', () => {
+    const clock = createNoticeClock(0);
+    clock.set(400, false);
+    expect(clock.now).toBe(400);
+    clock.set(90_000, false);
+    expect(clock.now).toBe(400 + NOTICE.frame);
+  });
+});
+
+describe('what a change to a quest is said as', () => {
+  it('says once that a favour asked at a door is new, though the word that asks it closes its first stage at once', () => {
+    const g = createWorldGame();
+    const news = createQuestNews();
+    const said: string[] = [];
+    let changes = 0;
+    g.events.on('QuestChanged', (e) => {
+      changes++;
+      const word = news(e, g.frame);
+      if (word) said.push(`${word} ${e.id}`);
+    });
+    talk(g, 'herrero');
+    expect(changes).toBe(2);
+    expect(said).toEqual(['New cold_room']);
+  });
+
+  it('says that it goes on when that comes later, as at a door the chain has led to, and when it is done', () => {
+    const news = createQuestNews();
+    expect(news({ id: 'thirty_two', stage: 0, done: false }, 100)).toBe('New');
+    expect(news({ id: 'thirty_two', stage: 1, done: false }, 4000)).toBe('Updated');
+    expect(news({ id: 'wests_six', stage: 0, done: false }, 4000)).toBe('New'); // two in one frame: each has its own
+    expect(news({ id: 'thirty_two', stage: 2, done: false }, 4000)).toBe('Updated');
+    expect(news({ id: 'thirty_two', stage: 4, done: true }, 9000)).toBe('Done');
   });
 });

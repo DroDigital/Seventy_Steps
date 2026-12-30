@@ -6,16 +6,19 @@
  * its second line when one comes back. Looked for a few times a second. Pure: no Three.js.
  */
 
+import { errandAt, errandName } from '../data/errands';
 import { keepName } from '../data/keepsakes';
-import { flaskName, hoardName, poiDef, poiKey } from '../data/pois';
+import { flaskName, hoardName, poiKey, vesselName } from '../data/pois';
 import { POI, SIM } from '../data/tuning';
 import { poiSitesOf, type PoiSite } from '../world/poiSites';
 import { realmAt } from '../world/worldMap';
 import type { Game } from './components';
 import { demoAllows } from './demo';
 import { isExplored } from './exploration';
+import { layFind } from './foeLoot';
 import { changeInsight, spawnTome } from './insight';
 import { setPlaceDread } from './placeAura';
+import { hasErrand } from './errands';
 import { hasKeepsake, keepScale } from './keepsakes';
 import { giveGifts } from './poiGifts';
 import { restoreSanity } from './sanity';
@@ -69,10 +72,20 @@ function setDown(g: Game, s: PoiSite): void {
     mine.add(key);
     spawnTome(g, { x: s.flask.x, z: s.flask.z, yaw: (s.flask.x * 3.1 + s.flask.z) % 6.28, name: flaskName(id), insight: 0, oil: s.def.flasks });
   }
+  const vessel = `vessel:${id}`; // an oil for the lantern (2026-12-28), once, unless taken
+  if (s.vessel && s.def.vessel && !mine.has(vessel) && !g.overworld?.read.has(vesselName(id))) {
+    mine.add(vessel);
+    layFind(g, { id: s.def.vessel, x: s.vessel.x, z: s.vessel.z, yaw: (s.vessel.x * 4.3 + s.vessel.z) % 6.28, name: vesselName(id) });
+  }
   const kept = `keep:${id}`; // its keepsake, until it is taken: for good, so a save that found the place before there were any finds it there still
   if (s.keep && s.def.keep && !mine.has(kept) && !hasKeepsake(g, s.def.keep)) {
     mine.add(kept);
     spawnTome(g, { x: s.keep.x, z: s.keep.z, yaw: (s.keep.x * 5.7 + s.keep.z) % 6.28, name: keepName(id), insight: 0, keep: s.def.keep });
+  }
+  const thing = s.errand && errandAt(id); // what somebody sends one here for: there from the start, whoever has or has not asked (2026-12-27)
+  if (s.errand && thing && !mine.has(errandName(thing)) && !hasErrand(g, thing)) {
+    mine.add(errandName(thing));
+    spawnTome(g, { x: s.errand.x, z: s.errand.z, yaw: (s.errand.x * 4.3 + s.errand.z) % 6.28, name: errandName(thing), insight: 0, errand: thing });
   }
 }
 
@@ -119,8 +132,4 @@ export function poiSystem(g: Game): void {
   setPlaceDread(g, dread);
 }
 
-/** The place of a given id, resolved: for the tests and the map. */
-export const poiSite = (id: string): PoiSite | undefined => {
-  const def = poiDef(id);
-  return def ? poiSitesOf(def.region).find((s) => s.def.id === id) : undefined;
-};
+export { poiSite } from '../world/poiSites';

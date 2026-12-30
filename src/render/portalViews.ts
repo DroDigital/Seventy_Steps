@@ -3,9 +3,9 @@
  * that enhance aesthetic appeal"; made anew 2026-12-24: "make every portal look significantly better"; docs/PORTALS.md). Each is a window
  * onto the land its gate opens on (render/shaders/portal.ts), in the shape of its frame's opening (render/gateOpenings.ts), with the far
  * realm's mist over it, which draws back from the heart as the investigator comes near. It lights the frame, the ground and the mist about it in the colours of
- * the land beyond, and that land's own air blows out over the threshold (render/portalAir.ts). Stepping in (`GateEntering`), it blazes and
- * the motes are torn in after them; coming through (a gate's `Travelled`), once the veil over the journey lifts, the
- * twin's veil bursts outward and motes blow out of it. Read-only on the simulation.
+ * the land beyond, and that land's own air blows out over the threshold (render/portalAir.ts). Stepping in (`GateEntering`), its rim blazes, the land beyond it
+ * comes clear to the stone, and the motes are torn in after them; coming through (a gate's `Travelled`), once the veil over the journey lifts, the
+ * twin's veil bursts outward and motes blow out of it. Between the two the water draws the same window on (`pane`, `seenBeyond`: render/deep). Read-only on the simulation.
  */
 
 import * as THREE from 'three';
@@ -15,15 +15,16 @@ import { LOOKS } from '../data/looks';
 import { PORTAL } from '../data/portalTuning';
 import { gatePlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
+import type { Pane, PaneLight } from './deep/gate';
 import { carriedLight } from './flashLights';
-import { GATE_OPENING } from './gateOpenings';
 import { createPacedClock, type PacedClock } from './pacedClock';
 import { ANOMALY, luma, mixRgb, scaleRgb, type Rgb } from './palette';
 import type { Particles } from './particles';
 import { createPortalAir } from './portalAir';
-import { outlineField, outlineTexture } from './portalOutline';
+import { openingOf, outlineTexture } from './portalOutline';
 import { portalWindow } from './portalWindow';
 import { PORTAL_FRAG, PORTAL_VERT } from './shaders/portal';
+import type { StepThrough } from './stepThrough';
 import { worldUniforms } from './worldMaterial';
 
 export { PORTAL };
@@ -31,6 +32,8 @@ export { PORTAL };
 export interface PortalViews {
   /** `time`: render seconds; `eye`: the camera; `veiled`: a journey's veil covers the screen (an arrival's burst waits for it to lift). */
   update(time: number, eye: THREE.Vector3, veiled: boolean): void;
+  /** How the window of gate `id` is by now (null: it is not there). */
+  pane(id: string): Pane | null;
 }
 
 interface View {
@@ -62,7 +65,14 @@ function beyond(id: string): { region: string; sky: Rgb; lamp: Rgb; mist: Rgb; l
   return { region, sky, lamp, mist: full(look.mist, 0.62), light: scaleRgb(mixRgb(light, [1, 1, 1], 0.12), 0.7 / Math.max(luma(light), 0.25)) };
 }
 
-export function createPortalViews(scene: THREE.Scene, g: Game, particles: Particles): PortalViews {
+/** What the window of gate `id` is lit by. */
+export function seenBeyond(id: string): PaneLight {
+  const { sky, lamp, mist } = beyond(id);
+  return { sky, lamp, mist, edge: ANOMALY.purple };
+}
+
+/** `step`: who goes through, for the windows to show (stepThrough.ts). */
+export function createPortalViews(scene: THREE.Scene, g: Game, particles: Particles, step: Pick<StepThrough, 'through'>): PortalViews {
   const views = new Map<Entity, View>();
   const byGate = new Map<string, View>();
   const air = createPortalAir(particles);
@@ -74,7 +84,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
   function paneOf(frame: string): { geo: THREE.PlaneGeometry; box: THREE.Vector4; tex: THREE.DataTexture } {
     let p = panes.get(frame);
     if (!p) {
-      const f = outlineField(GATE_OPENING[isGateFrame(frame) ? frame : 'miskatonic']);
+      const f = openingOf(isGateFrame(frame) ? frame : 'miskatonic');
       const geo = new THREE.PlaneGeometry(f.w, f.h).translate(f.x0 + f.w / 2, f.y0 + f.h / 2, 0);
       panes.set(frame, (p = { geo, box: new THREE.Vector4(f.x0, f.y0, 1 / f.w, 1 / f.h), tex: outlineTexture(f) }));
     }
@@ -90,9 +100,9 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
     const pane = paneOf(GATE_FRAME[gate] ?? 'miskatonic');
     const mat = new THREE.ShaderMaterial({
       uniforms: {
-        ...worldUniforms, uTime: { value: 0 }, uTurn: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uBurst: { value: 0 }, uSeen: { value: 0 },
+        ...worldUniforms, uTime: { value: 0 }, uTurn: { value: 0 }, uWake: { value: 0 }, uFlare: { value: 0 }, uTouch: { value: 0 }, uBurst: { value: 0 }, uSeen: { value: 0 },
         uSky: { value: v3(sky) }, uLamp: { value: v3(lamp) }, uMist: { value: v3(mist) }, uEdge: { value: v3(ANOMALY.purple) },
-        uBody: { value: new THREE.Vector3() }, uOutline: { value: pane.box }, tOutline: { value: pane.tex }, tView: { value: nothing },
+        uBody: { value: new THREE.Vector3() }, uOutline: { value: pane.box }, tOutline: { value: pane.tex }, tView: { value: nothing }, ...step.through(gate),
       },
       vertexShader: PORTAL_VERT,
       fragmentShader: PORTAL_FRAG,
@@ -148,7 +158,6 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
     if (!v) return;
     v.pull = { at: NaN, seconds: frames / 60 };
     for (let i = 0; i < PORTAL.burst; i++) mote(v, 2);
-    ring(v, 1);
   });
   g.events.on('Travelled', ({ via, to }) => {
     const v = via === 'gate' ? byGate.get(to) : undefined;
@@ -175,10 +184,11 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
         const d = me ? Math.hypot(me.x - p.x, me.z - p.z) : Infinity;
         const want = Math.min(1, Math.max(0, (PORTAL.wake[1] - d) / (PORTAL.wake[1] - PORTAL.wake[0])));
         v.wake += Math.sign(want - v.wake) * Math.min(Math.abs(want - v.wake), dt * PORTAL.ease);
-        let [flare, burst] = [0, 0];
+        let [flare, touch, burst] = [0, 0, 0];
         if (v.pull) {
           if (Number.isNaN(v.pull.at)) v.pull.at = time;
           flare = Math.min(1.4, ((time - v.pull.at) / v.pull.seconds) * 1.4);
+          touch = (time - v.pull.at) * PORTAL.touch;
           v.motes += dt * PORTAL.motes * 2.5;
           for (; v.motes >= 1; v.motes--) mote(v, 2);
         }
@@ -193,7 +203,7 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
           burst = Math.min(1, t * 1.8);
           if (t >= 1) v.push = null;
         }
-        [u.uTime.value, u.uWake.value, u.uFlare.value, u.uBurst.value, u.uSeen.value] = [time, v.wake, flare, burst, v.seen];
+        [u.uTime.value, u.uWake.value, u.uFlare.value, u.uTouch.value, u.uBurst.value, u.uSeen.value] = [time, v.wake, flare, touch, burst, v.seen];
         u.uTurn.value = v.turn(time, PORTAL.turn.asleep + PORTAL.turn.awake * v.wake + PORTAL.turn.flare * flare);
         if (me) {
           const [across, out] = off(v, me.x, me.z);
@@ -209,6 +219,12 @@ export function createPortalViews(scene: THREE.Scene, g: Game, particles: Partic
         v.motes += dt * PORTAL.motes * v.wake * v.wake;
         for (; v.motes >= 1; v.motes--) mote(v, 1);
       }
+    },
+    pane(id) {
+      const u = byGate.get(id)?.mat.uniforms;
+      if (!u) return null;
+      const { x, y, z } = u.uBody.value as THREE.Vector3;
+      return { time: u.uTime.value, turn: u.uTurn.value, wake: u.uWake.value, flare: u.uFlare.value, touch: u.uTouch.value, seen: u.uSeen.value, body: [x, y, z] };
     },
   };
 }

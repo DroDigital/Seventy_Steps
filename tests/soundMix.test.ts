@@ -6,6 +6,7 @@ import { LOOT_LANDS, LOOT_LEVEL, LOOT_RARE, LOOT_TAKES } from '../src/data/foeLo
 import { SAMPLE_SETS, STINGER_SAMPLES } from '../src/data/samples';
 import { SAMPLE_LEVELS as levels } from '../src/data/sampleLevels';
 import { takeTrims, TRIM } from '../src/data/takeTrim';
+import { VIAL_COMES, VIAL_DROP, VIAL_LEVEL } from '../src/data/vialTuning';
 import { STINGERS, type Layer, type Sound } from '../src/data/sounds';
 import { render } from './soundRender';
 
@@ -56,6 +57,16 @@ describe('the mix: nothing too loud, nothing too quiet (round 40)', () => {
     const rare = render(scaled(LOOT_RARE, LOOT_LEVEL.rare));
     expect(rare.rms).toBeGreaterThan(-36);
     expect(rare.rms).toBeLessThan(-24);
+  });
+
+  it("a Silver Vial's coming is heard over a hall, and the drops off it only by whoever stands by it (2026-12-28)", () => {
+    const [comes, drop] = [render(scaled(VIAL_COMES, VIAL_LEVEL.comes)), render(scaled(VIAL_DROP, VIAL_LEVEL.drop))];
+    expect(comes.rms).toBeGreaterThan(-34);
+    expect(comes.rms).toBeLessThan(-22);
+    expect(comes.peak).toBeLessThan(-6);
+    expect(drop.rms).toBeGreaterThan(-44);
+    expect(drop.rms).toBeLessThan(-28);
+    expect(drop.peak).toBeLessThan(-14);
   });
 
   it('the mist wall is felt before it is heard: in the level of a footfall, not a blow', () => {

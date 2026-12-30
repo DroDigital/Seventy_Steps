@@ -4,6 +4,7 @@
  * when it first appears. A model that fails to load leaves its creature drawn as its sprite.
  */
 
+import { still } from '../../core/jobs';
 import { assetsOf } from '../../data/modelAssets';
 import { ENTITIES } from '../../data/registry';
 import type { EntityDef } from '../../data/schema';
@@ -27,7 +28,9 @@ export async function loadCreatureModels(assets: readonly string[] = modelAssets
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}creatures/models/${asset}.s7m`);
       if (!response.ok) throw new Error(`${response.status}`);
-      const model = tidied(parseModel(await response.arrayBuffer()));
+      const bytes = await response.arrayBuffer();
+      await still();
+      const model = tidied(parseModel(bytes));
       loaded.set(asset, model);
       MODEL_LOAD.bytes += model.bytes;
     } catch (error) {

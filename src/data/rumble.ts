@@ -22,6 +22,19 @@ export const RUMBLE = {
   dodged: { strong: 0, weak: 0.12, ms: 40 } as PulseSpec, // a blow rolled through: the faintest brush
   /** A wound taken, between a graze and a third of full health or more. */
   hurt: [{ strong: 0.3, weak: 0.25, ms: 140 }, { strong: 0.9, weak: 0.55, ms: 340 }] as const,
+  /**
+   * ...and by its place on him (docs/IMPACT.md §4), after the thud: what the grips are left with. The heavy motor sits in the left one, the light one in the right: `side` is how much of it goes to
+   * the grip on the side he was struck, from the other. `after`: ms from the blow. A head rings, a belly has its wind knocked out and drawn in again, a limb is one hard knock on its own side.
+   */
+  struck: {
+    thud: 0.72, // of `hurt`, what every blow with a place is; the place gives the rest
+    head: [{ strong: 0.35, weak: 0.75, ms: 160, after: 0, side: 0.7 }, { strong: 0, weak: 0.3, ms: 620, after: 150, side: 0 }],
+    chest: [{ strong: 0.95, weak: 0.5, ms: 230, after: 0, side: 0.35 }],
+    belly: [{ strong: 1, weak: 0.25, ms: 300, after: 0, side: 0.1 }, { strong: 0.26, weak: 0, ms: 520, after: 620, side: 0 }],
+    back: [{ strong: 0.9, weak: 0.7, ms: 210, after: 40, side: 0.35 }],
+    arm: [{ strong: 0.85, weak: 0.95, ms: 150, after: 0, side: 1 }],
+    leg: [{ strong: 1, weak: 0.9, ms: 190, after: 0, side: 1 }, { strong: 0.4, weak: 0.4, ms: 110, after: 240, side: 1 }],
+  } as Record<'head' | 'chest' | 'belly' | 'back' | 'arm' | 'leg', readonly (PulseSpec & { after: number; side: number })[]> & { thud: number },
   lingering: { strong: 0.08, weak: 0.1, ms: 60 } as PulseSpec, // a pool's or the void's tick
   shot: { strong: 0.6, weak: 0.35, ms: 95 } as PulseSpec, // the revolver's kick
   dryFire: { strong: 0, weak: 0.25, ms: 30 } as PulseSpec, // the hammer on an empty chamber

@@ -2,6 +2,8 @@
 
 import type { StoryBook } from '..';
 import { mergeStoryTables } from '../table';
+import { ES_TRAPS } from './traps';
+import { ES_WANDERERS } from './wanderers';
 import { ES_WAYS } from './ways';
 import { ES_ARMS } from './arms';
 import { ES_WARES } from './wares';
@@ -17,11 +19,13 @@ import { ES_CREATURESMORE } from './creaturesMore';
 import { ES_DEATHS } from './deaths';
 import { ES_DOCUMENTS } from './documents';
 import { ES_DOCUMENTSMORE } from './documentsMore';
+import { ES_ERRANDS } from './errands';
 import { ES_FATES } from './fates';
 import { ES_INTRO } from './intro';
 import { ES_LORE } from './lore';
 import { ES_OVERHEARD } from './overheard';
 import { ES_PEOPLE } from './people';
+import { ES_PEOPLESHUTINS } from './peopleShutIns';
 import { ES_PLACES } from './places';
 import { ES_PLACESDEEP } from './placesDeep';
 import { ES_PLACESFAR } from './placesFar';
@@ -29,16 +33,18 @@ import { ES_POIS } from './pois';
 import { ES_POISMORE } from './poisMore';
 import { ES_POISWORKS } from './poisWorks';
 import { ES_QUESTS } from './quests';
+import { ES_QUESTSSHUTINS } from './questsShutIns';
 import { ES_RUMORS } from './rumors';
 import { ES_SCENES } from './scenes';
 
 export const ES_STORY: StoryBook = {
   intro: ES_INTRO,
-  people: ES_PEOPLE,
+  people: { ...ES_PEOPLE, ...ES_PEOPLESHUTINS },
   rumors: ES_RUMORS,
   overheard: ES_OVERHEARD,
   fates: ES_FATES,
-  quests: ES_QUESTS,
+  quests: { ...ES_QUESTS, ...ES_QUESTSSHUTINS },
+  errands: ES_ERRANDS,
   documents: { ...ES_DOCUMENTS, ...ES_DOCUMENTSMORE },
   places: { ...ES_PLACES, ...ES_PLACESDEEP, ...ES_PLACESFAR },
   creatures: { ...ES_CREATURES, ...ES_CREATURESMORE, ...ES_CREATURESLAST },
@@ -53,4 +59,6 @@ export const ES_STORY: StoryBook = {
   rooms: ES_ROOMS,
   credits: ES_CREDITS,
   ways: ES_WAYS,
+  traps: ES_TRAPS,
+  wanderers: ES_WANDERERS,
 };

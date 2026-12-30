@@ -5,18 +5,32 @@
 
 import * as THREE from 'three';
 
-const kept = new Map<string, THREE.Texture | null>(); // (null: asked for, or not to be had)
+interface Kept {
+  here: THREE.Texture | null;
+  readonly comes: Promise<THREE.Texture | null>;
+}
+const kept = new Map<string, Kept>();
+
+function ask(id: string): Kept {
+  const k = kept.get(id);
+  if (k) return k;
+  const asked: Kept = {
+    here: null,
+    comes: new Promise((resolve) => {
+      new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}gates/${id}.webp`, (tex) => {
+        tex.minFilter = tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        asked.here = tex;
+        resolve(tex);
+      }, undefined, () => resolve(null)); // (none: the veil stays drawn)
+    }),
+  };
+  kept.set(id, asked);
+  return asked;
+}
+const none = (): boolean => __DEMO__ || typeof document === 'undefined';
 
 /** The picture seen through gate `id`, once it has come; asks for it the first time. */
-export function portalWindow(id: string): THREE.Texture | null {
-  if (__DEMO__ || typeof document === 'undefined') return null;
-  if (!kept.has(id)) {
-    kept.set(id, null);
-    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}gates/${id}.webp`, (tex) => {
-      tex.minFilter = tex.magFilter = THREE.LinearFilter;
-      tex.generateMipmaps = false;
-      kept.set(id, tex);
-    }, undefined, () => undefined); // (none: the veil stays drawn)
-  }
-  return kept.get(id) ?? null;
-}
+export const portalWindow = (id: string): THREE.Texture | null => (none() ? null : ask(id).here);
+/** The same, waited for (null: there is none). */
+export const portalWindowComes = (id: string): Promise<THREE.Texture | null> => (none() ? Promise.resolve(null) : ask(id).comes);

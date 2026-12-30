@@ -154,6 +154,7 @@ export function ibShore(k: SceneKit): void {
   k.mist(-5, 0, 8);
   k.fx(-3.6, 0, 0, 7);
   k.chest(1.9, 3.6);
+  k.vessel(1.9, -3.7);
   for (const [a, c] of [[3.9, 0.9], [3.8, -2.2], [5.8, -0.4], [0.6, 5.1], [0.6, -5], [7.6, 1]] as const) k.post(a, c);
 }
 

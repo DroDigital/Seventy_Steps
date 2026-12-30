@@ -20,12 +20,14 @@
  */
 
 import type { Entity } from '../core/ecs';
-import { t } from '../core/i18n';
+import { story, t } from '../core/i18n';
 import { distXZ, yawOf, type XZ } from '../core/geom';
 import { AI, BOSS, SIM } from '../data/tuning';
 import { arenaOf, inRing, within } from './bossArena';
 import { isAbsent, isSheltered, type Actor, type ArenaCircle, type Brain, type Game, type Mover, type Transform } from './components';
 import { callPack, hears, noiseOf, perceive, sight, tracks } from './perception';
+import { stupefied, sureShare } from './lanternLight';
+import { shunsLight } from './lightShy';
 import { roam } from './roam';
 import { assignTokens, fight, walk } from './tactics';
 import { parted } from './endings';
@@ -86,7 +88,7 @@ function steady(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transfor
   const tp = target === null ? undefined : g.ecs.c.transform.get(target)?.pos;
   if (br.state === 'engage' && tp) m.face = yawOf(tp.x - tr.pos.x, tp.z - tr.pos.z); // also steers wind-ups
   if (a.move !== null) return;
-  if (br.cooldown > 0) br.cooldown--;
+  if (br.cooldown > 0 && !stupefied(g, id)) br.cooldown--;
   if (br.state === 'hidden') {
     if (springs(g, id, br, p.reveal, seen, tp, tr.pos)) [br.state, br.cooldown] = ['engage', 0];
   } else if (br.state === 'idle' || br.state === 'follow' || br.state === 'alert' || br.state === 'search') {
@@ -114,7 +116,7 @@ function steady(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transfor
 /** An ally falls in beside the investigator: said once, so a glowing thing that never strikes them is known for a friend (round 19: the Light-Being from Algol was taken for a foe that would not fight). */
 function announce(g: Game, id: Entity, br: Brain): void {
   br.joined = true;
-  g.events.emit('Notice', { text: t('n.allySide', { name: (g.ecs.c.combatant.get(id)?.name ?? '').toUpperCase() }) });
+  g.events.emit('Notice', { text: t('n.allySide', { name: story(g.ecs.c.combatant.get(id)?.name ?? '') }), mark: 'hand' });
 }
 
 /**
@@ -139,7 +141,7 @@ function waitsToJoin(g: Game, id: Entity, br: Brain): boolean {
   if (!joins || br.state === 'engage') return false;
   if (!mayJoin(g, id, joins) || isSheltered(g)) return (br.state = 'hidden'), true; // (nor while the investigator is sheltered: in a talk, or at peace on arriving, round 88)
   [br.state, br.cooldown, br.target] = ['engage', BOSS.wake, g.player.id]; // it gathers itself before its first blow, as one woken does (round 60)
-  g.events.emit('Notice', { text: t('n.joinsFight', { name: (g.ecs.c.combatant.get(id)?.name ?? '').toUpperCase() }) });
+  g.events.emit('Notice', { text: t('n.joinsFight', { name: story(g.ecs.c.combatant.get(id)?.name ?? '') }), mark: 'horror' });
   return false;
 }
 
@@ -169,7 +171,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   if (quarry !== null || heard) {
     const at = quarry !== null ? c.transform.get(quarry)!.pos : pp!;
     [br.target, br.last, br.lost] = [quarry ?? g.player.id, { x: at.x, z: at.z }, 0];
-    br.aware = clarity >= 1 ? 1 : Math.min(1, Math.max(br.aware ?? 0, heard ? 0.5 : 0) + ((heard ? 0.5 : clarity) * dt) / AI.notice);
+    br.aware = clarity >= 1 ? 1 : Math.min(1, Math.max(br.aware ?? 0, heard ? 0.5 : 0) + ((heard ? 0.5 : clarity * sureShare(g, quarry!)) * dt) / AI.notice);
   } else {
     br.lost++;
     if (br.state !== 'engage') br.aware = Math.max(0, (br.aware ?? 0) - dt / AI.forget);
@@ -177,7 +179,8 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
   const tp = br.target === null ? undefined : c.transform.get(br.target)?.pos;
   if (br.state === 'engage' && tp) m.face = yawOf(tp.x - tr.pos.x, tp.z - tr.pos.z); // also steers wind-ups
   if (a.move !== null) return;
-  if (br.cooldown > 0) br.cooldown--;
+  if (br.cooldown > 0 && !stupefied(g, id)) br.cooldown--; // (2026-12-28: in the light of the oil of Dothur it stares, and is slower to strike again)
+  if (shunsLight(g, id, br, m, tr, distXZ(tr.pos, anchor) <= p.leash)) return; // (2026-12-28: what fears the light keeps out of the sanctuary oil's: lightShy.ts)
   if (br.state === 'hidden') {
     if (springs(g, id, br, p.reveal, quarry, tp, tr.pos)) [br.state, br.cooldown] = ['engage', 0]; // (round 127: one lying in wait springs at its own reach: ambush.ts)
     return;
@@ -191,6 +194,7 @@ function hunt(g: Game, id: Entity, br: Brain, a: Actor, m: Mover, tr: Transform,
     }
     br.state = 'engage';
     callPack(g, id, br.target);
+    if (shunsLight(g, id, br, m, tr, home <= p.leash)) return; // (2026-12-29: and it does not open with a blow into that light as it takes notice)
   }
   if (br.state === 'engage') {
     if (br.target === null || !tp || home > p.leash) return void Object.assign(br, { state: 'return', target: null, aware: 0 });

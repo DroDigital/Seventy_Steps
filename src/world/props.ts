@@ -16,7 +16,7 @@ import { MODEL_INFO } from '../data/models/index';
 import { SCENE_SOLIDS } from '../data/sceneKits';
 import { SET_KITS } from '../data/setKits';
 import { colliderBounds, type Collider } from './colliders';
-import { houseSolids } from './houseAddons';
+import { houseHalf, houseSolids } from './houseAddons';
 import { landmarkSolids } from './landmarkSolids';
 import { LANTERN_MODELS } from './lanternModels';
 import { surface } from './terrain';
@@ -35,6 +35,8 @@ export interface Prop {
   seed: number;
   style?: HouseStyle; // houses: how they are built
   noWing?: boolean; // a house whose wing would shut a yard in: it has none (round 110: sealWings.ts)
+  tread?: true; // the stone before its door has a lower one before it, for the land falls away there (houseAddons.ts `TREAD`; only a shut-in's)
+  shutIn?: string; // who has shut themselves up in this house (2026-12-27; data/shutIns.ts): its front is theirs (shutInHouse.ts)
   civic?: Civic; // a town's named building (2026-11-28, world/civics.ts): what a house carries besides, or how a steeple stands
   form?: string; // flora: a specific form of the library (render/floraKit.ts), instead of the realm's weighted draw
   tint?: readonly [number, number, number]; // flora: optional bark/foliage colour lean (burned, blasted, wet)
@@ -68,6 +70,7 @@ export interface SetLook {
   wax?: boolean; // a figure of wax: its stone, bone, cloth and wood drawn as wax (round 79)
   glow?: Glow; // a built piece's glow
   lit?: LightKind; // a flame in its lantern housing, or at the top of other pieces
+  whole?: true; // nothing breaks it, though its like would break (world/breakables.ts): a jar of lead, a thing its tale needs (2026-12-28)
   boxed?: boolean; // a secret's piece (2026-12-25): the world holds the model's own boxes, so an arch is walked through and a tree is its trunk (`worldColliders`)
   hue?: FireHue; // the colour its fire burns in, where that is not fire's own (render/flameRamp.ts)
   rod?: number; // a lightning rod's mast on its top, this many metres (a keep, a gatehouse: round 67)
@@ -238,6 +241,16 @@ export function colliderReach(p: Prop): number {
   return Math.max(...bs.flatMap((b) => [Math.abs(b.x0 - p.x), Math.abs(b.x1 - p.x), Math.abs(b.z0 - p.z), Math.abs(b.z1 - p.z)]));
 }
 
+/** `colliderReach`, worked out once for each prop: for a search that asks it of the same ones over and over, none of them being turned or moved meanwhile. */
+export function reaches(): (p: Prop) => number {
+  const known = new Map<Prop, number>();
+  return (p) => {
+    let r = known.get(p);
+    if (r === undefined) known.set(p, (r = colliderReach(p)));
+    return r;
+  };
+}
+
 // The foot of a built wall can be wider than its shaft. The longitudinal
 // overlap at each join is already in p.w and must not extend into a gate.
 const WALL_FOOT: Readonly<Record<string, number>> = {
@@ -266,5 +279,6 @@ export function propCollider(p: Prop): Collider | null {
   }
   const depth = p.set?.id === 'work_wall' && p.set.v === 1 ? 1.34 : WALL_FOOT[p.set?.id ?? ''] ?? 1;
   const below = Math.max(0.5, p.set?.drop ?? 0);
-  return { kind: 'obox', x: p.x, z: p.z, hx: p.w, hz: p.d * depth, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...marks };
+  const [hx, hz] = p.kind === 'house' ? houseHalf(p) : [p.w, p.d * depth];
+  return { kind: 'obox', x: p.x, z: p.z, hx, hz, yaw: p.yaw, y0: p.y - below, y1: p.y + p.h + (p.kind === 'house' ? p.w : 0), ...marks };
 }

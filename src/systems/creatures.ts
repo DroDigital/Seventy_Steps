@@ -22,6 +22,7 @@ import type { CombatantDef } from '../data/placeholders';
 import { getEntity, variantOf, type Variant } from '../data/registry';
 import type { AssemblyRecipe, AttackId, EntityDef } from '../data/schema';
 import { BODY, bodyOf } from '../data/bodies';
+import { paidFor } from './bounty';
 import type { Dread, Game } from './components';
 import { phaseBrain } from './fightPhase';
 import { newFight } from './fightTypes';
@@ -94,7 +95,7 @@ export function toCombatant(def: EntityDef, variant?: Variant): CombatantDef {
     ...(def.assembly && { assembly: painted(def.assembly, def.id) }),
     ...(def.model && { hurt: assetAt(def) }), // struck where its model's parts are, whichever picture is drawn (hurtParts.ts); its variant's own body where it names one (data/modelAssets.ts)
     ...(def.squeeze && { squeeze: def.squeeze }),
-    bounty: def.drops.echoes,
+    bounty: paidFor(def),
     brain,
     moves,
   };

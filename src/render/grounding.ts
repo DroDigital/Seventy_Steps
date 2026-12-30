@@ -45,6 +45,7 @@ function createUniforms() {
     uShadowFarMap: w.uShadowFarMap, uShadowFarMat: w.uShadowFarMat, uShadowFar: w.uShadowFar,
     uLanternPos: w.uLanternPos, uLanternColor: w.uLanternColor, uLanternRange: w.uLanternRange, uLanternDecay: w.uLanternDecay, uLanternFacing: w.uLanternFacing,
     uLShadowMap: w.uLShadowMap, uLShadowView: w.uLShadowView, uLShadowProj: w.uLShadowProj, uLShadowNF: w.uLShadowNF, uLShadow: w.uLShadow, uLSlab: w.uLSlab, uLSlabInv: w.uLSlabInv,
+    uCageWay: w.uCageWay, uCage: w.uCage, uCastLegs: w.uCastLegs,
     uLamps: w.uLamps, uLampColors: w.uLampColors, uLampPlane: w.uLampPlane, uLampWindows: w.uLampWindows, uLampBounds: w.uLampBounds, uLampSlot: w.uLampSlot,
     uLSAtlas: w.uLSAtlas, uLSAt: w.uLSAt, uLSInfo: w.uLSInfo, uLSBias: w.uLSBias,
   };

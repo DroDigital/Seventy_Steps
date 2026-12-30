@@ -4,18 +4,21 @@
  * hand, a creature idling (beastView.ts), a view of a realm (plates.ts), or one of the interface's own signs large in
  * its own light. What is in the round is turned with the mouse, and is as sharp as the screen. The same things stand small and still beside their
  * names in the lists (`icon`).
- * Under reduced motion each is a still picture. Where the computer gives the menus no 3D context, the drawn glyphs stand in.
+ * Under reduced motion each is a still picture. Where the computer gives the menus no 3D context, the drawn glyphs stand in; and so does one for a
+ * thing that is still being made (render/errandCarveAhead.ts), until the thing comes up in its place.
  */
 
 import type { KeepsakeId } from '../data/keepsakes';
+import type { LanternOilId } from '../data/lanternOils';
 import { KEEPSAKES } from '../data/keepsakes';
 import type { RelicId } from '../data/relics';
 import { RELICS } from '../data/relics';
+import { shutIn } from '../data/shutIns';
 import { WEAPONS, type WeaponId } from '../data/weapons';
 import { modelled } from '../render/beastStage';
 import { canShow, paint } from '../render/showcase';
 import type { Exhibit } from '../render/showcase';
-import { isShown, person, showpiece, standing, type ShowId, type Who } from '../render/showpieces';
+import { isShown, lanternAlone, person, pieceReady, showpiece, standing, whenPiece, type Burns, type ShowId, type Who } from '../render/showpieces';
 import { paintBeast } from './beastView';
 import { keepsakeGlyph } from './keepsakeGlyphs';
 import { reducedMotion } from './menuFx';
@@ -27,8 +30,9 @@ import { weaponGlyph } from './weaponGlyphs';
 
 export type LeafArt =
   | { readonly kind: 'item'; readonly id: ShowId; readonly dark?: boolean }
-  | { readonly kind: 'figure'; readonly weapon: WeaponId; readonly who?: Who; readonly frame?: 'whole' | 'bust'; readonly dark?: boolean }
+  | { readonly kind: 'figure'; readonly weapon: WeaponId; readonly who?: Who; readonly frame?: 'whole' | 'bust'; readonly dark?: boolean; readonly burns?: Burns } // `burns`: how his lantern does (render/lanternLife.ts `asItBurns`)
   | { readonly kind: 'person'; readonly id: string } // someone met in the dream (data/npcs.ts)
+  | { readonly kind: 'lantern'; readonly shows: 'oils' | 'hood'; readonly oils?: readonly LanternOilId[] } // his lantern by itself, burning these oils in turn, or being hooded
   | { readonly kind: 'beast'; readonly key: string; readonly dark?: boolean }
   | { readonly kind: 'plate'; readonly src: string }
   | { readonly kind: 'sign'; readonly sign: SignName; readonly won?: boolean } // `won`: in brass, one the investigator has earned
@@ -50,7 +54,10 @@ function glyphFor(id: string, size: number): SVGSVGElement | null {
   return g;
 }
 
-const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', star_stone: 'stone', shard: 'shard', echo: 'echo' };
+const SIGN_OF: Readonly<Partial<Record<string, SignName>>> = { gun: 'revolver', laudanum: 'laudanum', reagent: 'reagent', vial: 'reagent', rounds: 'rounds', silver: 'rounds', oil: 'oil', copper: 'salts', verdigris: 'salts', potash: 'salts', olibanum: 'lantern', petrol: 'lantern', sanctuary: 'lantern', river: 'lantern', ghazi: 'lantern', dothur: 'lantern', star_stone: 'stone', shard: 'shard', echo: 'echo' };
+
+/** And in place of someone: two heads together, or for one who is shut in, of whom nothing is ever seen, the lantern that burns at their door. */
+const signOfPerson = (id: string): SignName => (shutIn(id) ? 'lantern' : 'pair');
 
 /** What is drawn there as a shape only: a thing not found yet. */
 function shade(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -100,15 +107,57 @@ function turning(host: HTMLElement, draw: (ctx: CanvasRenderingContext2D, w: num
   return canvas;
 }
 
-/** A thing or a person in the round. */
-function round(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' | 'figure' | 'person' }>): HTMLElement {
-  const [x, lit] = a.kind === 'item' ? [showpiece(a.id), undefined] : a.kind === 'person' ? [person(a.id), undefined] : ((s) => [s.x, s.lit] as const)(standing(a.who ?? 'investigator', a.weapon, a.frame));
+type InTheRound = Extract<LeafArt, { kind: 'item' | 'figure' | 'person' | 'lantern' }>;
+
+/** What stands in it, and where a lantern burns in that. */
+function pieceOf(a: InTheRound): { x: Exhibit; lit?: Parameters<typeof paint>[6] } {
+  switch (a.kind) {
+    case 'item': return { x: showpiece(a.id) };
+    case 'person': return { x: person(a.id) };
+    case 'lantern': return { x: lanternAlone(a.shows, a.oils, reducedMotion()) ?? showpiece('sanctuary') }; // (an oil for it, where its model could not be read)
+    case 'figure': return standing(a.who ?? 'investigator', a.weapon, a.frame, a.burns);
+  }
+}
+
+/** A thing or a person in the round; `first` is told when it has first been drawn. */
+function round(host: HTMLElement, a: InTheRound, first?: () => void): HTMLElement {
+  const { x, lit } = pieceOf(a);
+  if (a.kind === 'lantern') host.classList.add('hung');
   return turning(host, (ctx, w, h, t, turned) => {
-    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' ? SWING : SWING * 0.55);
+    const own = x.pose.spin === 'round' ? (t / LAP) * Math.PI * 2 : Math.sin((t / SWAY) * Math.PI * 2) * (a.kind === 'item' || a.kind === 'lantern' ? SWING : SWING * 0.55);
     const drawn = paint(ctx, x, w, h, turned + own, t, lit);
-    if (drawn && a.kind !== 'person' && a.dark) shade(ctx, w, h);
+    if (drawn && (a.kind === 'item' || a.kind === 'figure') && a.dark) shade(ctx, w, h);
+    if (drawn) first = void first?.();
     return drawn;
   });
+}
+
+/** What is drawn in place of a thing or a person in the round. */
+function drawnSign(host: HTMLElement, a: InTheRound): HTMLElement {
+  const g = a.kind === 'item' ? glyphFor(a.id, 150) : a.kind === 'figure' ? glyphFor(a.weapon, 150) : null;
+  if (!g) return box(host, 'sigil', SIGNS[a.kind === 'person' ? signOfPerson(a.id) : a.kind === 'lantern' ? 'lantern' : (a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
+  const s = box(host, 'sigil');
+  s.append(g);
+  return s;
+}
+
+const GIVES_WAY = 260; // ms a sign takes to give way to the thing itself, once that is made
+
+/** A thing that is still in the making: its sign stands there, and it comes up in the sign's place if the leaf still shows it. */
+function inTheMaking(host: HTMLElement, a: Extract<LeafArt, { kind: 'item' }>): HTMLElement {
+  const stand = drawnSign(host, a);
+  whenPiece(a.id, () => {
+    const at = shown.get(host);
+    if (at?.now !== stand || !stand.isConnected) return;
+    at.now = round(host, a, () => {
+      const ms = reducedMotion() ? 0 : GIVES_WAY;
+      at.now.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' });
+      Object.assign(stand.style, { transition: `opacity ${ms}ms ease-in`, opacity: '0' });
+      setTimeout(() => stand.remove(), ms + 10);
+    });
+    stand.after(at.now); // (under whatever is drawn over a leaf's picture, as the sign was)
+  });
+  return stand;
 }
 
 function build(host: HTMLElement, a: LeafArt): HTMLElement {
@@ -135,12 +184,8 @@ function build(host: HTMLElement, a: LeafArt): HTMLElement {
       return canvas;
     }
     default: {
-      if (canShow()) return round(host, a);
-      const g = a.kind === 'person' ? null : glyphFor(a.kind === 'item' ? a.id : a.weapon, 150);
-      if (!g) return box(host, 'sigil', SIGNS[a.kind === 'person' ? 'pair' : (a.kind === 'item' && SIGN_OF[a.id]) || 'relic']);
-      const s = box(host, 'sigil');
-      s.append(g);
-      return s;
+      if (!canShow()) return drawnSign(host, a);
+      return a.kind === 'item' && !pieceReady(a.id) ? inTheMaking(host, a) : round(host, a);
     }
   }
 }
@@ -157,7 +202,7 @@ export function showArt(host: HTMLElement, a: LeafArt | undefined): void {
     was.now.style.opacity = '0';
     setTimeout(() => was.now.remove(), reducedMotion() ? 0 : 170);
   }
-  host.classList.remove('turns');
+  host.classList.remove('turns', 'hung');
   host.onpointerdown = host.onpointermove = null;
   host.hidden = !a;
   if (!a) return void shown.delete(host);
@@ -174,16 +219,31 @@ const ICON = 46;
 /** A thing small and still, to stand before its name in a list; `dark`: a shape only, of one not yet found; `size`: its height, in pixels. */
 export function icon(id: string, dark = false, size = ICON): HTMLElement {
   const [w, h] = [LONG.has(id) ? Math.round(size * 1.6) : size, size];
-  if (!isShown(id) || !canShow()) {
-    const span = document.createElement('span');
-    span.className = 'icon';
-    span.style.cssText = `width:${size}px;height:${size}px`;
-    const g = glyphFor(id, Math.round(size * 0.66));
-    if (g) span.append(g);
-    else span.textContent = SIGNS[SIGN_OF[id] ?? 'relic'];
-    return span;
+  if (!isShown(id) || !canShow()) return signIcon(id, size);
+  const still = (): HTMLElement => stillOf(`${id}|${dark}`, () => showpiece(id), w, h, dark);
+  if (pieceReady(id)) return still();
+  const stand = signIcon(id, size); // (it is still being made: its sign, as large, until it is)
+  whenPiece(id, () => {
+    if (!stand.isConnected) return;
+    const thing = still();
+    stand.replaceWith(thing);
+    if (!reducedMotion()) thing.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: GIVES_WAY, easing: 'ease-out' });
+  });
+  return stand;
+}
+
+/** A thing's drawn sign, small, `size` pixels to its side. */
+function signIcon(id: string, size: number): HTMLElement {
+  const span = document.createElement('span');
+  span.className = 'icon';
+  span.style.cssText = `width:${size}px;height:${size}px`;
+  const g = glyphFor(id, Math.round(size * 0.66));
+  if (g) span.append(g);
+  else {
+    span.textContent = SIGNS[SIGN_OF[id] ?? 'relic'];
+    span.style.fontSize = `${Math.round(size * 0.6)}px`; // (as large as a sign standing there by itself: `mark`)
   }
-  return stillOf(`${id}|${dark}`, () => showpiece(id), w, h, dark);
+  return span;
 }
 
 /** A picture of a thing in the round, `w` by `h` layout pixels, painted once and stamped wherever it is asked for. */
@@ -205,9 +265,9 @@ function stillOf(name: string, of: () => Exhibit, w: number, h: number, dark = f
   return copy;
 }
 
-/** Someone's face, small, before what they have asked. */
+/** Someone's face, small, before what they have asked; of one who is shut in, their door. */
 export function personIcon(id: string): HTMLElement {
-  if (!canShow()) return mark('pair');
+  if (!canShow()) return mark(signOfPerson(id));
   const face = stillOf(`person|${id}`, () => person(id, 'face'), 42, 42);
   face.classList.add('face');
   return face;

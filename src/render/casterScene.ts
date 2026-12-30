@@ -106,8 +106,13 @@ export function castersIn(scene: THREE.Scene): THREE.Scene {
   return flat;
 }
 
-/** A body and a crowd of bodies that wear `SOLID`, so that its two programs are compiled ahead (render/pipeline.ts): the first lamp met would stop the frame for them. */
+/**
+ * Bodies and crowds of bodies that wear `SOLID`, so that its programs are compiled ahead (render/pipeline.ts): the first lamp met would stop the frame
+ * for them. With normals and without: three makes a program of its own for what has them (2026-12-28: since its release 187; every wall has, and the
+ * specks here had none, so that the first lamp met did stop the frame).
+ */
 export function solidAhead(): THREE.Scene {
-  const speck = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
-  return new THREE.Scene().add(new THREE.Mesh(speck, SOLID), new THREE.InstancedMesh(speck, SOLID, 1));
+  const bare = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+  const faced = bare.clone().setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
+  return new THREE.Scene().add(...[bare, faced].flatMap((speck) => [new THREE.Mesh(speck, SOLID), new THREE.InstancedMesh(speck, SOLID, 1)]));
 }

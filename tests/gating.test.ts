@@ -32,7 +32,7 @@ describe('playtest round 12: the way on is earned', () => {
     g.ecs.c.fight.get(boss)!.engaged = true;
     const notices = record(g, 'Notice');
     expect(passGate(g, gate.id)).toBe(false);
-    expect(notices.map((n) => n.text)).toEqual(['THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU']);
+    expect(notices.map((n) => n.text)).toEqual(['The gate will not open while a horror holds you']);
     expect(pos(g)).toMatchObject({ x: gate.arrive.x, z: gate.arrive.z });
     g.ecs.c.fight.get(boss)!.engaged = false;
     expect(passGate(g, gate.id)).toBe(true);
@@ -60,7 +60,7 @@ describe('playtest round 12: the way on is earned', () => {
     expect(door.seal.some((c) => !g.world.off.has(c))).toBe(true); // the slab stands in the doorway
     teleport(g, { x: door.def.x, z: door.def.z - 3, yaw: 0 });
     breakSeals(g, 1);
-    expect(sealedHere(g)).toBe(`THE DOOR IS SEALED · 1 OF ${SEALS.kadath} GREAT HORRORS HAVE FALLEN`);
+    expect(sealedHere(g)).toBe(`The door is sealed · 1 of ${SEALS.kadath} great horrors have fallen`);
     breakSeals(g, SEALS.kadath);
     expect(sealsBroken(g)).toBe(SEALS.kadath);
     expect(g.ecs.c.layer.get(id)!.shown).toBe(true);
@@ -102,7 +102,7 @@ describe('playtest round 12: the way on is earned', () => {
     goTo(g, yog.arena!.x, yog.arena!.z);
     run(g, 31);
     expect(ow.alive.has('boss:yog_sothoth')).toBe(false); // its arena waits empty
-    expect(sealedHere(g)).toBe("SOMETHING VAST SLEEPS HERE · 'UMR AT-TAWIL STILL KEEPS THE WAY");
+    expect(sealedHere(g)).toBe("Something vast sleeps here · 'Umr at-Tawil still keeps the way");
     expect(bossAwake(g, 'azathoth')).toBe(false);
     ow.slain.add('boss:umr_at_tawil');
     run(g, 31);

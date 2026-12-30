@@ -19,7 +19,7 @@ export type WallMotif =
   | 'posts' | 'wainscot' | 'braced' | 'banded' // timber
   | 'bare' | 'damp' | 'patched' | 'shored'; // no trim
 
-const MOTIFS: Readonly<Record<'masonry' | 'timber' | 'none', readonly WallMotif[]>> = {
+export const MOTIFS: Readonly<Record<'masonry' | 'timber' | 'none', readonly WallMotif[]>> = {
   masonry: ['pilasters', 'arcade', 'courses', 'panels', 'dado', 'buttress', 'niches', 'ribs', 'ruined'],
   timber: ['posts', 'wainscot', 'braced', 'banded'],
   none: ['bare', 'damp', 'patched', 'shored'],

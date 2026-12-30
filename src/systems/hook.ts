@@ -27,8 +27,8 @@ export interface Omen {
 
 /** What is heard, and when (seconds of play outside a fight), in the order it comes. */
 export const OMENS: readonly Omen[] = [
-  { id: 'call', after: HOOK.first, words: 'SOMETHING VAST CALLS FROM THE SOUTH-EAST, VERY FAR OFF', sound: 'whale', shake: 0.05, pitch: 0.62 },
-  { id: 'nearer', after: HOOK.second, words: 'IT CALLS AGAIN, AND THE GROUND ANSWERS. IT IS NOT AS FAR AS IT WAS', sound: 'bellow', shake: 0.09, pitch: 0.55 },
+  { id: 'call', after: HOOK.first, words: 'Something vast calls from the south-east, very far off.', sound: 'whale', shake: 0.05, pitch: 0.62 },
+  { id: 'nearer', after: HOOK.second, words: 'It calls again, and the ground answers. It is not as far as it was.', sound: 'bellow', shake: 0.09, pitch: 0.55 },
 ];
 
 /** The next omen to be heard, or undefined. */
@@ -40,7 +40,7 @@ export function hookSystem(g: Game): void {
   if (!ow || g.frame % 60 !== 0) return;
   if (g.player.cycle > 0 && g.frame / SIM.hz > 20 && !ow.told.has('ng:hint')) { // a second journey: what is changed, said once
     ow.told.add('ng:hint');
-    g.events.emit('Notice', { text: t('n.journey', { n: g.player.cycle + 1 }) });
+    g.events.emit('Notice', { text: t('n.journey', { n: g.player.cycle + 1 }), mark: 'moon' });
   }
   const o = nextOmen(g);
   if (!o || g.frame / SIM.hz < o.after || !WAKING_REALMS.includes(ow.region ?? '')) return;

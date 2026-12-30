@@ -10,9 +10,9 @@ import type { Entity } from '../core/ecs';
 import { CREATURE_FX, FX_STYLE, deathStyle, dissolved, type FxStyle } from '../data/creatureFx';
 import { deathStyleOf } from '../data/bossDeaths';
 import type { EntityDef } from '../data/schema';
-import { SIM } from '../data/tuning';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
+import { seaTimeOf } from '../systems/waterFall';
 import type { Look } from './creatureLook';
 import type { CutPlan } from './goreCut';
 import { woundPoint } from './wound';
@@ -69,7 +69,7 @@ export function createCreatureFx(g: Game): CreatureFx {
   g.events.on('Hit', (e) => {
     if (e.lingering || e.damage <= 0 || !LANDS.has(e.outcome)) return;
     const w = woundPoint(g, e.target, e.attacker, 0.25);
-    if (w) wounds.set(e.target, { ...w.at, at: g.frame / SIM.hz });
+    if (w) wounds.set(e.target, { ...w.at, at: seaTimeOf(g) });
   });
 
   return {

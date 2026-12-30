@@ -47,8 +47,8 @@ export const GAIT_LIFE = {
 export const FOOTING = {
   down: 0.012, // how near the ground the ball of a boot comes to be set down...
   up: 0.022, // ...and how far over it, it has left it
-  /** The furthest a boot is left standing off its stride while he goes, before it comes along: he has turned or gathered pace over it. */
-  most: { off: 0.36, turn: 0.8 },
+  /** The furthest a boot is left standing off its stride while he goes, before it comes along: he has turned or gathered pace over it. `draws`: ...and the most it draws his hips down after it (m; 2026-12-30: as he slowed from a run to a walk he went down on one knee's depth, up to half a metre, and sprang up again). */
+  most: { off: 0.36, turn: 0.8, draws: 0.012 },
   swing: 0.2, // for a boot that is lifted to be back on its stride
   along: { seconds: 0.17, lift: 0.045 }, // for one that comes along because it was left too far behind, and how high it is picked up for it
   /** Standing: how far from its place, or turned from it, a boot stands before he steps; how long a step takes, a small one and a great; how high it is lifted; and how far ahead of a turn he sets it, seconds of the turn. */

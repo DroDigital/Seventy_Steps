@@ -117,7 +117,7 @@ export function slipInto(g: Game, lip: V3 | undefined): boolean {
   g.events.emit('FloorTremor', { at: { ...tr.pos }, strength: 0.3 });
   if (!floor.told) {
     floor.told = true;
-    g.events.emit('Notice', { text: say('sig.voidReturns') });
+    g.events.emit('Notice', { text: say('sig.voidReturns'), mark: 'horror' });
   }
   return true;
 }

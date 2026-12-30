@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DOCUMENTS } from '../src/data/documents';
 import { ACTS } from '../src/data/npcActs';
-import { NPCS } from '../src/data/npcs';
+import { linesOf, NPCS } from '../src/data/npcs';
 import { QUESTS } from '../src/data/quests';
 import { getEntity } from '../src/data/registry';
+import { ERRANDS } from '../src/data/errands';
+import { SPEAKERS } from '../src/data/speakers';
 import { SEALS, WORLD } from '../src/data/tuning';
 import type { Game } from '../src/systems/components';
 import { createWorldGame } from '../src/systems/game';
@@ -37,19 +39,26 @@ describe('the people met in the dream', () => {
       const p = { x: at.x, y: world.ground(at.x, at.z), z: at.z };
       resolveCapsule(world, p, 0.35, 1.8);
       expect(Math.hypot(p.x - at.x, p.z - at.z), `${n.id} stands in something`).toBeLessThan(0.01);
+    }
+    for (const n of SPEAKERS) { // (and those behind the lit doors, whose places are tests/shutIns.test.ts's: 2026-12-27)
       for (const t of n.topics) {
         for (const c of t.when ?? []) expect(QUESTS[c.quest], `${n.id}: ${c.quest}`).toBeDefined();
+        for (const boss of [t.slain ?? []].flat()) expect(getEntity(boss), `${n.id}: ${boss}`).toBeDefined();
         if (t.starts) expect(QUESTS[t.starts], `${n.id} starts ${t.starts}`).toBeDefined();
-        for (const line of t.lines) expect(line.length, `${n.id}: ${line}`).toBeLessThan(300);
       }
+      if (n.thanks) expect(QUESTS[n.thanks.quest], `${n.id} gives thanks for ${n.thanks.quest}`).toBeDefined();
+      for (const line of linesOf(n)) expect(line.length, `${n.id}: ${line}`).toBeLessThan(300);
     }
     for (const [id, q] of Object.entries(QUESTS)) {
       for (const { goal } of q.stages) {
-        if (goal.kind === 'talk' || goal.kind === 'give') expect(NPCS.some((n) => n.id === goal.npc), `${id}: ${goal.npc}`).toBe(true);
+        if (goal.kind === 'talk' || goal.kind === 'give') expect(SPEAKERS.some((n) => n.id === goal.npc), `${id}: ${goal.npc}`).toBe(true);
         if (goal.kind === 'slay') expect(w.spawns.some((s) => s.unique && s.entity === goal.boss) && !!getEntity(goal.boss), `${id}: ${goal.boss}`).toBe(true);
         if (goal.kind === 'reach') expect(w.signs.some((s) => s.id === goal.sign), `${id}: ${goal.sign}`).toBe(true);
+        if (goal.kind === 'fetch') expect(ERRANDS[goal.thing], `${id}: ${goal.thing}`).toBeDefined();
+        if (goal.kind === 'hunt') for (const k of goal.kinds) expect(w.spawns.some((s) => s.entity === k && s.region === goal.region), `${id}: ${k} of ${goal.region}`).toBe(true);
       }
       if (q.after) expect(QUESTS[q.after], `${id} after ${q.after}`).toBeDefined();
+      if (q.next) expect(QUESTS[q.next], `${id} leads to ${q.next}`).toBeDefined();
     }
   });
 

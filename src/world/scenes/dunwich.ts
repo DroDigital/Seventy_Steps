@@ -138,6 +138,7 @@ export function whateleysPlot(k: SceneKit): void {
   k.moon(-2, 0, 7, 1.4);
   k.chest(-3.6, 2.6);
   k.keep(-3.4, -3.4);
+  k.vessel(-2.2, 0.1);
   for (const [a, c] of [[0.8, 0], [7.8, 1.2], [-2.4, -5.9]] as const) k.post(a, c);
 }
 

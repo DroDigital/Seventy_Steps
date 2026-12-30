@@ -12,15 +12,18 @@ import { yawOf } from '../core/geom';
 import { PLAYER } from '../data/tuning';
 import type { Game } from './components';
 import { bufferPress } from './inputBuffer';
+import { listenward } from './knock';
 import { possessed } from './realityTricks';
 import { switchLock, toggleLock } from './lockOn';
 import { mayRun } from './stamina';
+import { nextLanternOil } from './lanternOil';
 import { nextSalt } from './salts';
 import { controlMount, dismissMount, toggleMount } from './mounts';
 import { strikeAt } from './stance';
 import { RUN } from './runSetting';
+import { shutInSpot } from '../world/shutInAt';
 
-const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw'] as const;
+const BUFFERED = ['light', 'heavy', 'parry', 'shoot', 'reload', 'item', 'heal', 'throw', 'pour'] as const;
 
 /** `own`: the investigator's hand (false: a companion's, run as its seat: coop.ts), which alone a thief takes and alone summons a rig. */
 export function playerControl(g: Game, real: InputFrame, own = true): void {
@@ -37,6 +40,7 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   const input = own && g.reality.stolen > 0 ? possessed(g, real) : real;
 
   if (own && input.pressed.salt) nextSalt(g); // (a choice, not a move: it waits for nothing and calls nothing off)
+  if (own && input.pressed.oil) nextLanternOil(g); // (as is this: which oil is to go into the lantern)
   if (own && input.pressed.mount) toggleMount(g);
   if (p.mount.active) {
     p.runLatched = false; // a rig has its own gait (mounts.ts)
@@ -90,8 +94,9 @@ export function playerControl(g: Game, real: InputFrame, own = true): void {
   if (mag > 0.1 || Object.values(input.pressed).some(Boolean)) [p.listening, p.kneeling] = [null, null]; // done listening, or up from the knee
   else if (looking) p.kneeling = null;
   const heard = p.listening === null ? undefined : transform.get(p.listening)?.pos;
+  const door = heard && shutInSpot(g.ecs.c.npc.get(p.listening!) ?? '');
   if (target && !p.sprinting) m.face = yawOf(target.x - me.x, target.z - me.z);
-  else if (heard) m.face = yawOf(heard.x - me.x, heard.z - me.z); // turned to the one talking
+  else if (heard) m.face = door ? listenward(door) : yawOf(heard.x - me.x, heard.z - me.z); // turned to the one talking, or to the door they are behind
   else if (p.kneeling) m.face = yawOf(p.kneeling.x - me.x, p.kneeling.z - me.z); // kneeling to the stone
   else if (p.blockHeld && a.move === null) m.face = own ? g.camera.yaw : transform.get(p.id)!.yaw; // (a companion's guard holds the way it faces: the camera is the host's) // the guard faces where they look, backing away or not (playtest round 7)
   else m.face = mag > 0.1 ? yawOf(wx, wz) : null;

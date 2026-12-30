@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { BLAST, BODY_PUSH, FOOT_RINGS } from '../data/groundSkin';
+import { CAST_JOINTS } from '../data/lanternLook';
 import { FX, LAMP_SHADOWS, LANTERN, LIGHT, LIGHTING, MATERIAL, NEAR_FADE, WORLD, type Vec3 } from '../data/tuning';
 import { BODY_LIGHT } from '../data/bodyLight';
 import { NIGHT } from '../systems/clock';
@@ -38,6 +39,7 @@ const lanternPos = new THREE.Vector3();
 export const worldUniforms = {
   uTime: { value: 0 },
   uHurried: { value: 0 }, // the night hurried on by a vigil's place (systems/clock.ts NIGHT): the windows follow (paneLife.ts)
+  uShutIn: { value: new THREE.Vector4(-1, 0, 0, 0) }, // which of the shut in the investigator is before, and how they stand behind their curtains (shutPane.ts; render/shutInLife.ts)
   uRes: { value: new THREE.Vector2(1, 1) },
   uSnap: { value: 0 },
   uAffine: { value: 0 },
@@ -63,6 +65,7 @@ export const worldUniforms = {
   uLanternPos: { value: lanternPos },
   uFlamePos: { value: lanternPos }, // 2026-12-23: the investigator's flame itself, by which he is lit (shaders/playerShade.ts); the lantern's own place where nothing says otherwise
   uLanternColor: { value: new THREE.Vector3() }, // black: off until a scene lights it (lantern.ts)
+  uLanternFar: { value: new THREE.Vector3(1, 1, 1) }, // what that is multiplied by at the rim of its pool (2026-12-28; shaders/lanternPool.ts)
   uLanternRange: { value: LANTERN.range },
   uLanternDecay: { value: LANTERN.decay },
   uLanternFacing: { value: LANTERN.facing },
@@ -71,6 +74,7 @@ export const worldUniforms = {
   uLampWindows: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 0)) }, // outward normal (x, z), offset from glass, height over ground; w = 0 (or under it, the moon): ordinary point (said in full: a Vector4's own w is 1, and a lamp of a scene that lays none was a window that lit nothing) light
   uNearFade: { value: new THREE.Vector3(NEAR_FADE.gone, NEAR_FADE.from, NEAR_FADE.flat) }, // a freestanding prop before the lens dithers away (2026-11-03: `nearFade`)
   uClipY: { value: -1e9 }, // nothing below this height is drawn (the mirrored scene under the sea's surface: reflection.ts; round 35)
+  uGone: { value: new THREE.Vector4(0, 0, 0, 1) }, // 2026-12-29: nothing past this plane is drawn (which way that lies, and how far off): whoever walks into a gate is in the land beyond it from its pane on (stepThrough.ts, which gives their own materials one of their own); here: there is none
   uReflect: { value: null as THREE.Texture | null }, // the scene mirrored in the sea, and whether it is there
   uReflectOn: { value: 0 },
   uReflectLevel: { value: WORLD.seaLevel }, // 2026-12-23: the height of the water it is mirrored in: the sea's, or an inland water's (reflection.ts)
@@ -86,6 +90,7 @@ export const worldUniforms = {
   uLSInfo: { value: Array.from({ length: LAMP_SHADOWS.count }, () => new THREE.Vector4()) },
   uLSBias: { value: new THREE.Vector4() },
   uLampColors: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector3()) },
+  uLampSteps: { value: Array.from({ length: Math.ceil(LAMP_SLOTS / 4) * 4 }, () => 0) }, // (a number to a lamp in one row, which the shader reads four to a vector) in how many dithered steps a lamp's light falls off on the ground (0: smoothly; shaders/common.ts steppedLamp)
   uLampPlane: { value: Array.from({ length: LAMP_SLOTS }, () => new THREE.Vector4()) }, // windows shine out from their glass (x, z, w); zero leaves other lights omnidirectional; y: the share of the falloff a stage's great light is spared (keyLights.ts)
   uCharacterLight: { value: LIGHT.character },
   uLanternSelf: { value: LANTERN.self },
@@ -127,6 +132,11 @@ export const worldUniforms = {
   uLShadow: { value: new THREE.Vector4() }, // strength (0: none), a texel, the bias, the offset
   uLSlab: { value: new THREE.Vector4() }, // the seat back that hides the driver's lantern from what lies behind it: half-width (0: none), low edge, high edge, the plane's z, in its own frame (round 57: mountViews.ts)
   uLSlabInv: { value: new THREE.Matrix4() }, // and the world to that frame
+  uCageWay: { value: new THREE.Matrix3() }, // 2026-12-28: what of the lantern itself, and of whoever carries it, stands in its light (render/lanternCast.ts, shaders/lanternCast.ts)
+  uCage: { value: new THREE.Vector4(0, 1, 0, 0) },
+  uMarchTurned: { value: 0 },
+  uCastLegs: { value: Array.from({ length: CAST_JOINTS }, () => new THREE.Vector4(0, -1e4, 0, 0.1)) },
+  uFontGlow: { value: new THREE.Vector3(1, 1, 1) },
   // Round 80, the coats of the land (data/coats.ts, render/coat.ts): what lies on the stones of the realm, in the world shader
   uCoatCol: { value: new THREE.Vector3(1, 1, 1) }, // the matter that lies on what faces up and into the wind (snow, sand, soot, slime)
   uCoatStain: { value: new THREE.Vector3(1, 1, 1) }, // what a stained surface's colour is multiplied by (brine, slime)
@@ -219,14 +229,25 @@ export function grimeOf(o: WorldMaterialOptions): readonly [number, number] {
 }
 
 const textures = new Map<string, THREE.DataTexture>();
+const painted = new Map<string, Uint8Array>(); // off the page's thread, and not yet worn
+
+/** A surface's picture painted elsewhere (render/madeAhead.ts), its height in it: kept unless it was wanted before it came. */
+export function keepTexture(kind: TextureKind, seed: number, pixels: Uint8Array): void {
+  const key = `${kind}:${seed}`;
+  if (!textures.has(key)) painted.set(key, pixels);
+}
 
 /** Shared by kind, seed and treatment. Nearest mip of nearest texel: crisp up close, no moiré far away. */
 export function createTexture(kind: TextureKind, seed: number, detail = true): THREE.DataTexture {
   const key = `${kind}:${seed}${detail ? '' : ':plain'}`;
   const cached = textures.get(key);
   if (cached) return cached;
-  const pixels = generateTexture(kind, seed, detail);
-  packHeight(pixels, kind, seed);
+  let pixels = painted.get(key);
+  painted.delete(key);
+  if (!pixels) {
+    pixels = generateTexture(kind, seed, detail);
+    packHeight(pixels, kind, seed);
+  }
   const size = texelsOf(kind);
   const tex = new THREE.DataTexture(pixels, size, size);
   tex.name = key; // the glitch hunts name what they find by it

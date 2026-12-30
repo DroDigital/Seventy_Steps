@@ -9,6 +9,7 @@ import { ACHIEVEMENTS } from '../src/data/achievements';
 import { FIELD_NOTES } from '../src/data/bestiaryNotes';
 import { OWN_SPECS, OWNER } from '../src/data/bossMoves';
 import { ARENA_WAYS } from '../src/data/arenaWaysAll';
+import { DUNGEON_TRAPS } from '../src/data/dungeonTraps';
 import { EPITHETS } from '../src/data/bossCards';
 import { WAKE, type Scene } from '../src/data/cutscenes';
 import { ENDING_SCENES } from '../src/data/cutscenesEndings';
@@ -24,7 +25,8 @@ import { DOCUMENTS } from '../src/data/documents';
 import { EPITAPHS } from '../src/data/epitaphs';
 import { INTRO, introText } from '../src/data/intro';
 import { DESCENT_LINE, QUOTES, TIPS as LESSONS } from '../src/data/loreLines';
-import { NPCS, TRADERS } from '../src/data/npcs';
+import { ERRANDS } from '../src/data/errands';
+import { linesOf, TRADERS } from '../src/data/npcs';
 import { FATES } from '../src/data/epilogues';
 import { OVERHEARD } from '../src/data/overheard';
 import { POIS } from '../src/data/pois';
@@ -33,6 +35,8 @@ import { RELICS, TEMPERS } from '../src/data/relics';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
 import { RUMORS } from '../src/data/rumors';
+import { SPEAKERS } from '../src/data/speakers';
+import { WANDERINGS } from '../src/data/wanderers';
 import { WARES } from '../src/data/wares';
 import { WEAPON_WHERE, WEAPONS } from '../src/data/weapons';
 import { PASSAGES } from '../src/systems/veil';
@@ -47,11 +51,11 @@ const lines = (...all: (string | undefined | null | false)[]): string[] => all.f
 
 export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   intro: () => new Map([['intro', INTRO.flatMap((c) => lines(c.heading, introText(c)))]]),
-  // the people met: a name, a title, every line of every topic (the trader at the lamps is one man at every second sign: 'trader')
+  // the people met, at their signs and behind their doors: a name, a title, all they may say (the trader at the lamps is one man at every second sign: 'trader')
   people: () =>
     new Map([
-      ...NPCS.map((n) => [n.id, lines(n.name, n.title, ...n.topics.flatMap((tp) => tp.lines))] as const),
-      ['trader', [...new Set(TRADERS.flatMap((n) => lines(n.name, n.title, ...n.topics.flatMap((tp) => tp.lines))))]],
+      ...SPEAKERS.map((n) => [n.id, [...new Set(lines(n.name, n.title, ...linesOf(n)))]] as const),
+      ['trader', [...new Set(TRADERS.flatMap((n) => lines(n.name, n.title, ...linesOf(n))))]],
     ]),
   // what the people say of a horror's fall, by horror; what they mutter as one passes, by person; what became of them, by person
   rumors: () => new Map(Object.entries(RUMORS).map(([id, text]) => [id, lines(text)])),
@@ -62,6 +66,8 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   // round 69 switched the discoveries off (systems/discovery.ts), so none begins and none is shown (docs/LOCALIZATION.md)
   quests: () =>
     new Map(Object.entries(QUESTS).filter(([id]) => !id.startsWith('discover_')).map(([id, q]) => [id, lines(q.title, ...q.stages.map((s) => s.note), q.done)])),
+  // the things the side quests send one to fetch: a name, and what is seen of it as it is taken up
+  errands: () => new Map(Object.entries(ERRANDS).map(([id, e]) => [id, lines(e.name, e.found)])),
   // the tomes, notes and letters: a name and its paragraphs, by name (the pages of the horrors' courts and the Outer Dark among them)
   documents: () => new Map(Object.entries(DOCUMENTS).map(([name, doc]) => [name, lines(name, ...doc.text)])),
   // the places, by realm: its name, its lesser places' names (world/namedPlaces.ts), and its Elder Signs', gates' and dungeons' names
@@ -136,6 +142,9 @@ export const STORY_SOURCES: Readonly<Record<StoryDomain, () => StorySource>> = {
   credits: () => new Map([['credits', [...new Set(CREDITS.flatMap((c) => lines(c.heading, ...c.lines)))]]]),
   // the omens said along each open arena's court, and the clue of its rite of lights, by its horror
   ways: () => new Map(Object.entries(ARENA_WAYS).map(([id, w]) => [id, lines(...w.omens.map((o) => o.words), w.rite?.clue)] as [string, string[]]).filter(([, l]) => l.length)),
+  // what is said of a dungeon's traps as they first stir, and of those who go about at night the first time they are seen (2026-12-29: the HUD had said both in English to everyone)
+  traps: () => new Map(Object.entries(DUNGEON_TRAPS).map(([id, d]) => [id, lines(...d.traps.map((t) => t.words))])),
+  wanderers: () => new Map(WANDERINGS.map((w) => [w.id, lines(w.words)])),
   // the lines under the veil: Lovecraft's (the one that names Cthulhu apart, which the demo leaves out), the lessons by their hint, the descent's
   lore: () => {
     const by = new Map<string, string[]>([['quotes', QUOTES.filter((q) => !q.includes('Cthulhu'))], ['cthulhu', QUOTES.filter((q) => q.includes('Cthulhu'))], ['descent', [DESCENT_LINE]]]);

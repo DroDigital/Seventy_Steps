@@ -35,4 +35,4 @@ it.skipIf(!chrome && !process.env.CI)('a halo is whole on the wall its lamp hang
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

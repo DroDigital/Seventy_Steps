@@ -12,6 +12,7 @@ import { WIND } from '../../data/windTuning';
 import { BODY_PUSH, FOOT_RINGS } from '../../data/groundSkin';
 import { MOSS } from '../../data/groundSkin';
 import { PANE_GLSL } from '../paneLife';
+import { SHUT_PANE_GLSL } from '../shutPane';
 import { LAMPS_GLOSS_GLSL, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, OWN_MARK, SPACE_GLSL } from './common';
 import { ELDRITCH_FRAG, ELDRITCH_VERT } from './eldritch';
 import { PARALLAX_GLSL } from './parallax';
@@ -28,7 +29,9 @@ import { WHIRL_FRAG } from './whirl';
 import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
 import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
+import { FIGURE_STAIN_FRAG, FIGURE_STAIN_HEAD, FIGURE_STAIN_PLACE, FIGURE_STAIN_VARY } from './figureStain';
 import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
+import { FIGURE_WOUNDS_FRAG, FIGURE_WOUNDS_HEAD } from './figureWounds';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
@@ -40,6 +43,10 @@ import { FILL_VERT, MATERIAL_FRAG, MATERIAL_UNIFORMS } from './material';
 import { MOVE_APPLY_GLSL, MOVE_GLSL } from '../motion';
 import { TONE_GLSL } from './tone';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
+import { LANTERN_CAST } from '../../data/lanternLook';
+import { LANTERN_PAINT_GLSL } from './lanternCast';
+import { LANTERN_MARCH_GLSL } from './lanternMarch';
+import { LANTERN_OVER, LANTERN_POOL_GLSL } from './lanternPool';
 import { BAYER_GLSL, NEAR_CUT_FRAG, NEAR_CUT_VERT, NEAR_LEFT_GLSL, NEAR_SHADE_GLSL, NEAR_SOFT_GLSL, NEAR_UNIFORMS, NEAR_VERT, TILE_GLSL } from './displace';
 
 export { LAMP_SLOTS, LAMPS_GLSL, LANTERN_GLSL, NOISE_GLSL, SPACE_GLSL } from './common';
@@ -200,6 +207,7 @@ ${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
 #endif
+${FIGURE_STAIN_VARY}
 #ifdef NEAR_RELIEF
 void main() { // 2026-12-21: a point of the near field's patch, displaced, and carried as its flat face is blown and warped (shaders/displace.ts)
   nearSetup();
@@ -208,7 +216,7 @@ void main() { // 2026-12-21: a point of the near field's patch, displaced, and c
 #else
 void main() {
   vLocal = position / max(uBodyScale, 0.001);
-#ifdef CREATURE_MODEL
+${FIGURE_STAIN_PLACE}#ifdef CREATURE_MODEL
   vec4 wp = vec4(0.0, 0.0, 0.0, 1.0); // a creature's model: placed in the world by its bones (shaders/skin.ts; docs/CREATURE_MODELS.md)
   vec3 wn;
 #ifdef CREATURE_FORM
@@ -334,6 +342,8 @@ uniform float uBlink;
 uniform vec2 uGaze;
 #endif
 #endif
+${FIGURE_STAIN_HEAD}
+${FIGURE_WOUNDS_HEAD}
 ${FIGURE_STONE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
@@ -403,6 +413,7 @@ FROM_VERTEX float vCard;
 #endif
 uniform vec3 uLightDir;
 ${LANTERN_GLSL}
+${LANTERN_POOL_GLSL}
 ${PLAYER_SHADE_FRAG}
 ${LAMPS_GLSL}
 ${LAMPS_GLOSS_GLSL}
@@ -415,6 +426,8 @@ ${TILE_GLSL}
 ${NEAR_UNIFORMS}
 ${NEAR_CUT_FRAG}
 ${ELDRITCH_FRAG}
+${LANTERN_PAINT_GLSL}
+${LANTERN_MARCH_GLSL}
 ${SNOW_FRAG}
 ${EMBER_FRAG_HEAD}
 #ifdef CREATURE_MODEL
@@ -430,8 +443,7 @@ ${FORM_FRAG}
 #ifdef PANES
 varying float vPane;
 varying vec2 vPaneUv;
-${PANE_GLSL}
-#endif
+${PANE_GLSL}${SHUT_PANE_GLSL}#endif
 // Mip levels come from the true mapping's gradients (gx, gy), so none jumps along a face's diagonal.
 // One of eight copies of a tile, each shifted and turned its own way (2026-11-29: the ground's texture, two metres a repeat, showed its grid
 // across every field and court, the one turned second sample that was laid over it in patches doing little to hide it).
@@ -539,6 +551,7 @@ float footRings(vec2 p) {
 }
 
 uniform float uClipY;
+uniform vec4 uGone; // what is past this plane is in another land (render/stepThrough.ts)
 uniform vec2 uWindDir; // round 125: where the wind blows to (render/windField.ts)
 uniform vec3 uNearFade; // within .y metres of the eye a freestanding prop dithers away, gone within .x; nothing facing up more than .z (2026-11-03)
 uniform float uNearOn;
@@ -583,7 +596,7 @@ void lit() {
 #else
 void main() {
 #endif
-${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35)
+${BEYOND_FRAG_GATE}  if (vWorld.y < uClipY || dot(vWorld, uGone.xyz) > uGone.w) discard; // under the sea's surface, in the mirrored scene (reflection.ts; round 35); or gone through a gate
 #ifndef NEAR_SHADE
   if (uNearOn > 0.5 && vNormal.y < uNearFade.z) { // a prop right before the lens: an ordered dither, thinner the nearer (NEAR_FADE)
     float keep = (distance(cameraPosition, vWorld) - uNearFade.x) / (uNearFade.y - uNearFade.x);
@@ -634,7 +647,27 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
 #endif
   float falloff = lanternFalloff(ld);
   float lanternVis = 1.0;
+  vec3 through = vec3(1.0); // and what the oil makes of the light that comes down through it
+  vec3 painted = vec3(0.0); // and the light of what an oil's paints on a wall
   if (falloff > 0.0) lanternVis = mix(1.0, lanternLit(vWorld, n), uLShadow.x * (1.0 - self)) * lanternSlab(vWorld); // what stands between a point and the lantern takes its light (round 34), the seat back of a rig among it (round 57)
+  if (falloff > 0.0 && uCage.x + uCage.w > 0.0) { // 2026-12-28: the lantern's own brass takes some, his legs, and what an oil's light shows (shaders/lanternCast.ts); of a body met there only a part, that no foe is lost in a bar of shade
+    vec2 caged = cageLets(vWorld - uLanternPos);
+#ifdef CREATURE_MODEL
+    lanternVis *= mix(1.0, caged.x, ${LANTERN_CAST.onBodies.toFixed(3)});
+#else
+    if (self > 0.5) lanternVis *= mix(1.0, caged.x, ${LANTERN_CAST.onHim.toFixed(3)});
+    else if (uCharacter > 0.5) lanternVis *= mix(1.0, caged.x * legsLet(uLanternPos, vWorld), ${LANTERN_CAST.onBodies.toFixed(3)});
+    else {
+      lanternVis *= caged.x * legsLet(uLanternPos, vWorld);
+#if !defined(FOLIAGE) && !defined(FIGURE_LIT)
+      vec4 march = marchShows(vWorld - uLanternPos, n, sqrt(length(dpx) * length(dpy)));
+      painted = marchPaint(march, lanternVis * smoothstep(0.0, 0.25, dot(n, toLamp / max(ld, 0.001))));
+      lanternVis *= march.x;
+#endif
+      through = mix(vec3(1.0), uFontGlow, ${LANTERN_CAST.oil.toFixed(3)} * caged.y);
+    }
+#endif
+  }
   float moonVis = moonLit(vWorld, n, max(dot(n, uLightDir), 0.0)); // shared by diffuse light and gloss
   lampShades(vWorld, n); // and the lamps' (shaders/common.ts)
 #ifdef FOLIAGE
@@ -678,6 +711,8 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
     tex = mix(tex, mix(tex, vec3(0.46, 0.30, 0.22), 0.75) * (0.50 + 0.50 * crease), cover);
   }
 #endif
+${FIGURE_STAIN_FRAG}
+${FIGURE_WOUNDS_FRAG}
 ${FIGURE_STONE_FRAG}
   float shift = glossShift(tex, uGlossVariation[0]);
 #ifdef CREATURE_MODEL
@@ -936,9 +971,9 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   vec3 lamp = uLanternColor * falloff * took * lanternVis;
   float lanternLuma = dot(uLanternColor * falloff * lanternVis, vec3(0.2126, 0.7152, 0.0722));
 #elif defined(FIGURE_LIT)
-  vec3 lamp = uLanternColor * share * (self > 0.5 ? ownShare(fn, vWorld) : falloff * figureShare(fn, toLamp / max(ld, 0.001), vec2(PLAYER_LAMPS))) * lanternVis;
+  vec3 lamp = lanternHue(ld) * share * (self > 0.5 ? ownShare(fn, vWorld) : falloff * figureShare(fn, toLamp / max(ld, 0.001), vec2(PLAYER_LAMPS))) * lanternVis;
 #else
-  vec3 lamp = uLanternColor * falloff * mix(facing, share, character) * lanternVis;
+  vec3 lamp = lanternHue(ld) * through * falloff * mix(facing, share, character) * lanternVis;
 #endif
   float floorish = smoothstep(0.55, 0.9, n.y) * (1.0 - uEmissive) * (1.0 - character); // damp stone, up where the light falls on it, catches it in a streak (round 39)
   vec3 streak = vec3(0.0);
@@ -955,15 +990,20 @@ ${SNOW_APPLY_GLSL}  float poolNoise = 0.0;
   lamp = mix(vec3(dot(lamp, vec3(0.2126, 0.7152, 0.0722))), lamp, uSpriteWarm); // all of a light's brightness and a share of its hue, as the drawn creatures took it (round 87)
   lamp *= min(1.0, 1.15 / max(max(lamp.r, lamp.g), max(lamp.b, 0.001))); // a limb held against the lantern's glass does not burn white: a body's own colours are kept
 #else
+  vec3 flame = lamp * (1.0 - uEmissive) * vTint; // the lantern's own, on this
+  lamp += painted * paintOn(tex * vTint) * (1.0 - character); // what an oil paints on the walls
   float lampShare = mix(1.0, uCharacterLight, character) * keyLit;
   lamp += lampLightGloss(vWorld, n, nl, nh, 0.92 * (1.0 - character), toEye, finish, streak) * lampShare; // the world's lamps, fires and windows: a face turned from a lamp takes little of it (round 36: half, so a torch on the inside of a wall lit the wall's outside)
 #endif
-  if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * uLanternColor * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
+  if (floorish > 0.01 && falloff > 0.0) streak += 0.4 * lanternHue(ld) * falloff * lanternVis * pow(max(dot(nh, normalize(toLamp / max(ld, 0.001) + toEye)), 0.0), uSheen.y * tightness);
   streak *= keyLit * formGloss; // (a hollow in a crest's shadow catches no highlight; the review: nor a joint's floor)
   lamp *= (1.0 - uEmissive) * vTint;
   vec3 lit = vLight - vMoon * (1.0 - moonVis) * uShadow.x + lamp; // what stands between a point and the moon takes the moon's light
   if (relief) lit += vMoon * (1.0 - (1.0 - moonVis) * uShadow.x) * (reliefLight(n, nl, uLightDir, 1.0 / max(dot(n, uLightDir), 0.05), keyLit) - 1.0); // 2026-12-21: and its relief takes the moon's as the lantern's
   if (hollowed) lit -= (vLight - vMoon - vGlow) * (1.0 - cav); // a hollow keeps less of the sky's and the mist's light, a crest a little more (shaders/relief.ts)
+#ifndef CREATURE_MODEL
+${LANTERN_OVER}
+#endif
   lit += uCoatCol * coated * 0.14;
 ${EMBER_FRAG}
   if (character > 0.5 && uEmissive < 0.5) {
@@ -1096,7 +1136,8 @@ ${SNOW_GLINT_GLSL}  if (glossy > 0.004) {
     col += (vec3(0.18, 0.2, 0.23) + lamp * 2.2) * footRings(vWorld.xz) * pud; // round 80: the puddle rings where a boot has landed, lit by the lantern it stands in (only in a puddle: soaked ground does not ring, 2026-12-11)
   }
 #ifdef PANES
-  col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes
+  if (vPane > 1.5) col = keepWhole(vec3(0.0), shutPane(vPane, vPaneUv, vTint, uTime) * 1.4, character); // drawn curtains with a lamp beyond them, whose colour they keep as all does that a lamp lights, and nobody to be seen (render/shutPane.ts)
+  else col *= paneLit(vPane, uTime) * paneFigure(vPane, uTime, vPaneUv) * paneFrame(vPaneUv); // lived behind: mullions, dimming, passing silhouettes
 #endif
 #ifdef SHORE
   // The highest surge is 0.49 m. Wet sand and foam both end below 1.05 m.

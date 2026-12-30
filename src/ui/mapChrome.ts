@@ -42,6 +42,8 @@ export const KEY_ROWS: readonly { kind: MarkKind; state?: MarkState; readonly wo
   row('dungeon', 'mapkey.dungeon'),
   row('boss', 'mapkey.boss', 'mapkey.bossHint'),
   row('person', 'mapkey.person', undefined, { met: true }),
+  row('person', 'mapkey.door', 'mark.doorNote', { door: true }),
+  row('place', 'mapkey.place'),
   row('echo', 'mapkey.echo', 'mapkey.echoHint'),
   row('secret', 'mapkey.strange', 'mapkey.strangeHint', { rumour: true }),
   row('secret', 'mapkey.secret', 'mapkey.secretHint', { poi: 'tale' }),

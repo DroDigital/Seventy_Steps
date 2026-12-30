@@ -42,6 +42,7 @@ const keepsakeLine = (key: string): boolean => !key.startsWith('keep.') || keeps
 const storyTable = (domain: string, keep: (id: string) => boolean, mustRemove = true): PruneRule[] =>
   (['de', 'fr', 'es'] as const).map((l) => ({ file: `src/data/lang/story/${l}/${domain}.ts`, decl: `${l.toUpperCase()}_${domain.toUpperCase()}`, shape: 'properties', keep, mustRemove }));
 const npcs = kept('npcs');
+const shutIns = kept('shutIns');
 const entities = kept('entities');
 
 export const rules: readonly PruneRule[] = [
@@ -68,10 +69,13 @@ export const rules: readonly PruneRule[] = [
   ...(['en', 'de', 'fr', 'es'] as const).map((l): PruneRule => ({ file: `src/data/lang/keepsakes/${l}.ts`, decl: `${l.toUpperCase()}_KEEPSAKES`, shape: 'properties', keep: keepsakeLine })),
   // the story's translations, by the source's ids: the people (and the trader at the lamps), the rumours of a horror's fall, the mutterings, the epilogues
   ...storyTable('people', (id) => npcs(id) || id === 'trader'),
+  ...storyTable('peopleShutIns', shutIns), // those shut in behind the lit doors
   ...storyTable('rumors', entities),
-  ...storyTable('overheard', npcs),
+  ...storyTable('overheard', (id) => npcs(id) || shutIns(id)),
   ...storyTable('fates', npcs),
   ...storyTable('quests', kept('quests')),
+  ...storyTable('questsShutIns', kept('quests')), // their favours
+  ...storyTable('errands', kept('errands')), // and the things they send one to fetch
   ...storyTable('documents', kept('documents')),
   ...storyTable('documentsMore', kept('documents')),
   ...storyTable('places', kept('regions')),
@@ -92,6 +96,8 @@ export const rules: readonly PruneRule[] = [
   ...storyTable('achievements', kept('achievements')),
   ...storyTable('rooms', kept('dungeons')),
   ...storyTable('ways', kept('arenas')),
+  ...storyTable('traps', kept('dungeons')),
+  ...storyTable('wanderers', kept('wanderings')),
   ...storyTable('lore', (id) => id !== 'cthulhu' && !hintsLeftOut.has(id)),
 ];
 

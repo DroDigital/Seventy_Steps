@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { getEntity } from '../src/data/registry';
 import { CREDITS } from '../src/data/credits';
-import { NPCS } from '../src/data/npcs';
+import { linesOf } from '../src/data/npcs';
+import { SHUT_IN_SAID, SHUT_INS } from '../src/data/shutIns';
+import { SPEAKERS } from '../src/data/speakers';
 import { clipOf, plain, shown, wordsOf } from '../src/data/speech';
 import { BOSS_SAY } from '../src/data/speechBosses';
 import { CAST } from '../src/data/speechCast';
@@ -38,21 +40,19 @@ describe('a line as it is shown and as it is performed', () => {
 
 describe('the people of the realms', () => {
   it('say every line of every topic, each performed in exactly its own words', () => {
-    for (const n of NPCS) {
-      for (const t of n.topics) {
-        for (const line of t.lines) {
-          const found = [...(NPC_SAID[n.id] ?? []), ...(FAR_SAID[n.id] ?? [])].filter((s) => wordsOf(s) === wordsOf(line));
-          expect(found.length, `${n.id}: ${line}`).toBe(1);
-        }
+    for (const n of SPEAKERS) {
+      for (const line of linesOf(n)) {
+        const found = [...(NPC_SAID[n.id] ?? []), ...(FAR_SAID[n.id] ?? []), ...(SHUT_IN_SAID[n.id] ?? [])].filter((s) => wordsOf(s) === wordsOf(line));
+        expect(found.length, `${n.id}: ${line}`).toBe(1);
       }
     }
   });
 
   it('are performed in no line that is not said: nothing left over when the words are changed', () => {
-    for (const [id, list] of Object.entries({ ...NPC_SAID, ...FAR_SAID })) {
-      const n = NPCS.find((x) => x.id === id);
+    for (const [id, list] of Object.entries({ ...NPC_SAID, ...FAR_SAID, ...SHUT_IN_SAID })) {
+      const n = SPEAKERS.find((x) => x.id === id);
       expect(n, `no one is called ${id}`).toBeDefined();
-      const lines = new Set(n!.topics.flatMap((t) => t.lines.map(wordsOf)));
+      const lines = new Set(linesOf(n!).map(wordsOf));
       for (const s of list) expect(lines.has(wordsOf(s)), `${id}: ${plain(s)}`).toBe(true);
       expect(list.length, id).toBe(lines.size);
     }
@@ -102,6 +102,15 @@ describe('every line, whoever says it', () => {
   it('puts a hall behind every horror, and keeps Peaslee and Morgan out of one another\'s register', () => {
     for (const [s, v] of Object.entries(CAST)) if (s.startsWith('boss:')) expect(v.echo ?? 0, s).toBeGreaterThan(0);
     expect(CAST['npc:peaslee']?.voice).not.toBe(CAST['npc:morgan']?.voice);
+  });
+
+  it('are heard through the door from those behind one, and from nobody else, each in a voice of their own', () => {
+    const shut = new Set(SHUT_INS.map((s) => `npc:${s.id}`));
+    for (const [s, v] of Object.entries(CAST)) expect(!!v.door, s).toBe(shut.has(s));
+    const theirs = [...shut].map((s) => CAST[s]!.voice);
+    const others = new Set(Object.entries(CAST).filter(([s]) => !shut.has(s)).map(([, v]) => v.voice)); // ElevenLabs' own voices among them
+    expect(new Set(theirs).size).toBe(shut.size);
+    expect(theirs.filter((v) => others.has(v))).toEqual([]); // (the author, 2026-12-28: "create custom voices for the new questgiver voices")
   });
 
   it('are named apart: no two lines with different words share a name', () => {

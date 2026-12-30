@@ -2,17 +2,21 @@
  * Hints for a new investigator (playtest round 1): the first time each thing comes up — moving, where the story leads, a fight, a wound,
  * a failing mind, an Elder Sign, dropped Echoes, the map, a level within reach, a quest, a boss (and what each asks besides striking: blind
  * Azathoth, Cthulhu's ship, the Dunwich Horror's powder, Ghatanothoa's stone, Shub-Niggurath's roots, Yog-Sothoth's spheres;
- * round 25), insight, a doorway only insight shows (and what spending the insight does to it), a relic, a flask of oil or a salt for it bought or found, what the slain leave, a
+ * round 25), insight, a doorway only insight shows (and what spending the insight does to it), a relic, a flask of oil or a salt for it bought or found, an oil for the lantern, its hood,
+ * the foes its light keeps off, what the slain leave, a
  * grab, a hallucination — it is filed. Round 58: it is no longer written on the screen (the box at the lower left, with its
  * black ground, is gone, and with it the line that said where a journey taken up again had led): what has come up is kept in the save, and
  * read in the Journal's Field Guide (ui/fieldGuide.ts) by whoever wants it; a save from before took up what this browser had been told.
  */
 
 import { HINT_KEPT, hintGiven, takeUpBrowser, type HintId } from '../data/fieldGuide';
+import { isLanternOil } from '../data/lanternOils';
 import { isSalt, SALT_IDS } from '../data/salts';
 import type { Entity } from '../core/ecs';
 import { moveDef } from '../systems/actions';
 import type { Game } from '../systems/components';
+import { defOf } from '../systems/creatures';
+import { carriesLanternOil } from '../systems/lanternOil';
 import { canLevel, LEVEL_IDS } from '../systems/levels';
 import { watch } from './hintWatch';
 import { HINTS_KEY as KEY } from './loreLine';
@@ -61,6 +65,7 @@ export function createHints(g: Game): Hints {
   };
   g.events.on('Hit', (e) => {
     if (e.target === g.player.id && e.damage > 0) hint('fight');
+    if (e.attacker === g.player.id && e.keen) hint('keen');
     if (e.target === g.player.id && e.outcome === 'parried') hint('riposte');
     const by = g.ecs.c.actor.get(e.attacker);
     if (e.target === g.player.id && by && moveDef(by)?.hit?.unblockable) hint('grab');
@@ -78,14 +83,19 @@ export function createHints(g: Game): Hints {
     if (e.change === 'dropped') hint('echoes');
     if (e.change === 'spent' && g.player.oil > 0) hint('oil');
     if (e.change === 'spent' && e.on === 'ware' && SALT_IDS.some((id) => g.player.salts[id] > 0)) hint('salts');
+    if (e.change === 'spent' && e.on === 'ware' && carriesLanternOil(g)) hint('lantern');
     if ((e.change === 'earned' || e.change === 'recovered') && LEVEL_IDS.some((id) => canLevel(g, id))) hint('level');
   });
-  g.events.on('Looted', ({ item }) => { // the first thing taken from the slain, and what each kind of it is for
-    hint('spoils');
+  g.events.on('Looted', ({ item, found }) => { // the first thing taken from the slain, and what each kind of it is for
+    if (!found) hint('spoils');
     if (item === 'oil') hint('oil');
     if (item === 'rounds') hint('gun');
     if (isSalt(item)) hint('salts');
+    if (isLanternOil(item)) hint('lantern');
   });
+  g.events.on('LanternOilChosen', () => hint('lantern'));
+  g.events.on('LanternHooded', () => hint('hood'));
+  g.events.on('FirstSight', ({ entity }) => defOf(g, entity)?.shunsLight && hint('shy'));
   g.events.on('RegionEntered', () => hint('map'));
   g.events.on('QuestChanged', () => hint('quest'));
   g.events.on('BossEngaged', (e) => {

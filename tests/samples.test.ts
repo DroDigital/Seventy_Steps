@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { REGIONS } from '../src/data/regions';
 import { ENTITIES } from '../src/data/registry';
 import { KIT_AMBIENCE, DUNGEON_ACCENTS } from '../src/data/dungeonAmbience';
+import { WATER_BED } from '../src/data/journeySounds';
 import { ROOM_SOUNDS } from '../src/data/roomSounds';
 import { AMBIENCE, DUNGEON_AMBIENCE, PLANNED_SETS, SAMPLE_SETS, STINGER_SAMPLES, VOICE_ALERTS, VOICE_SAMPLES, type Ambience } from '../src/data/samples';
 import { WORLD } from '../src/data/tuning';
@@ -17,6 +18,7 @@ import { dullness } from '../src/render/audio/cues';
 import { pickTake, setFiles } from '../src/render/audio/sampler';
 import { createGame, createWorldGame } from '../src/systems/game';
 import { ENGINE_LOOPS, RIDE_LOOPS } from '../src/data/rideTuning';
+import { OIL_SOUNDS } from '../src/data/lanternSounds';
 import { chunkContent } from '../src/world/chunks';
 import { worldLayout } from '../src/world/placements';
 import { chunkOf } from '../src/world/worldMap';
@@ -25,7 +27,7 @@ const RIDE_BEDS = [...Object.values(RIDE_LOOPS.wood), ...Object.values(RIDE_LOOP
 const AUDIO = 'public/audio';
 const files = (dir: string): string[] => readdirSync(`${AUDIO}/${dir}`).map((f) => `${dir}/${f.replace(/\.mp3$/, '')}`);
 const places: Partial<Ambience>[] = [...Object.values(AMBIENCE), ...Object.values(DUNGEON_AMBIENCE), ...Object.values(KIT_AMBIENCE), ...Object.values(DUNGEON_ACCENTS)]; // (round 124: the dungeons' own, and their tales')
-const beds = [...places.flatMap((a) => (a.beds ?? []).filter(([f]) => !generatedOf(f)).map(([f]) => `amb/${f}`)), ...Object.values(RAIN_BEDS), ...Object.values(LEAF_SOUND.beds), ...RIDE_BEDS.map((f) => `amb/${f}`)]; // (the rain's are the weather bed's: round 59; the trees' the leaf bed's: round 126; the made ones are drawn in code: round 124; the wheels' and the engine's the ride's: 2026-12-23)
+const beds = [...places.flatMap((a) => (a.beds ?? []).filter(([f]) => !generatedOf(f)).map(([f]) => `amb/${f}`)), ...Object.values(RAIN_BEDS), ...Object.values(LEAF_SOUND.beds), ...RIDE_BEDS.map((f) => `amb/${f}`), WATER_BED.file, ...Object.values(OIL_SOUNDS).flatMap(({ burns }) => (burns && 'loop' in burns ? [burns.loop] : []))]; // (the water between two places: 2026-12-30; the rain's are the weather bed's: round 59; the trees' the leaf bed's: round 126; the made ones are drawn in code: round 124; the wheels' and the engine's the ride's: 2026-12-23)
 
 describe('the recorded sounds (data/samples.ts, public/audio)', () => {
   it('every file a set or a bed names is there, and every file there is named', () => {
@@ -39,7 +41,12 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     const rows = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| \[[^\]]+\]\((https:\/\/(?:freesound\.org\/people\/[^/]+\/sounds\/\d+\/|opengameart\.org\/content\/[^)]+))\) \| ([^|]+) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()]));
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
     const eleven = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1])); // made, not found: a row says its prompt and the day
-    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
+    const code = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Made in code \(`(tools\/[a-z_]+\.py)`\) \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => [m[1], m[2]])); // (2026-12-28) computed, with no recording in it: a row names the tool here that makes it, and that tool names the sound
+    const made = (f: string): string | undefined => {
+      const tool = code.get(f);
+      return tool && existsSync(tool) && readFileSync(tool, 'utf8').includes(`'${f.slice(4).replace(/\d+$/, '')}'`) ? 'code' : undefined;
+    };
+    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : made(f)), f).toMatch(/^(CC0|Suno|ElevenLabs|code)$/);
   });
 
   it("every creature's own recording is there, credited with what was asked for, and no other (2026-12-25: public/audio/foes, tools/creature_sounds.py)", () => {

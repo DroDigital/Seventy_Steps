@@ -101,6 +101,7 @@ def pinched():
 OFF = {
     'gun': dict(down=(0, -1, 0), edge=(0, 0, 1), seat=(0, -0.078, -0.004), at=(-0.0125, -0.080, 0.014)),  # high on the stock, the web of the thumb under the hammer (model_revolver.py)
     'laudanum': dict(down=(0.10, 0.20, -0.97), edge=(-1, 0, 0), seat=(0, -0.140, 0.02), at=(-0.044, -0.082, -0.002)),
+    'vial': dict(down=(0.10, 0.20, -0.97), edge=(-1, 0, 0), seat=(0, -0.118, 0.02), at=(-0.049, -0.083, -0.002)),  # an oil for the lantern (src/render/oilVessels.ts), held as the Laudanum is, lower on its belly
     'syringe': dict(down=(-0.05, -0.92, 0.38), edge=(-1, 0, 0), seat=(0, -0.110, 0.02), at=(-0.036, -0.095, 0.012)),
     'flask': dict(down=(0.12, 0.25, -0.96), edge=(-1, 0, 0), seat=(0, -0.150, 0.02), at=(-0.056, -0.086, -0.002)),
     'powder': dict(down=(0.25, -0.55, -0.80), edge=(-0.8, -0.6, 0), seat=(0, -0.100, 0.03), at=(-0.045, -0.104, 0.006)),

@@ -19,7 +19,7 @@ import { rectOutline, wallRect } from './common';
 const WALL = 2.4; // metres: low, as a burying ground's is, and more than a body climbs
 
 const SLATES = ['gy_stone_1', 'gy_stone_4', 'gy_stone_7', 'gy_stone_4', 'gy_stone_1', 'grave_round', 'gy_stone_7', 'gy_stone_1', 'gy_stone_4', 'grave_broken', 'gy_stone_7', 'cross'] as const;
-const LEAD: Put = { tint: [0.36, 0.37, 0.41], keep: 0.08 };
+const LEAD: Put = { tint: [0.36, 0.37, 0.41], keep: 0.08, whole: true };
 
 /** A rank of slate stones from one point of the court to another, one every 2.6 m, all facing the way in; `skip` leaves a place empty. */
 function rank(c: Court, from: readonly [number, number], to: readonly [number, number], k: number, skip: (a: number, cc: number) => boolean): void {

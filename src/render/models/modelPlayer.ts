@@ -23,6 +23,7 @@ import { createAdrift } from './modelAdrift';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { MORPHS_MOST } from './modelMorphs';
 import { copyPose, createPose, layPose, mixPose, sampleClip, type Pose } from './modelPose';
+import type { Beside } from './modelStruck';
 import { createTracker } from './modelTrack';
 
 export const MODEL_PLAY = {
@@ -74,8 +75,8 @@ export interface PlayInput {
 export interface ModelPlayer {
   /** The pose to draw now. `marker`, if given, hears each marker a clip passes (a foot's contact, a strike, a cry), and which clip that is; `rest`, it is one of the loop it stands in, come round again and again. */
   update(input: PlayInput, marker?: (name: string, clip: string, rest?: boolean) => void): Pose;
-  /** A wound from `side`: its flinch begins. */
-  hurt(side: HurtSide, time: number): void;
+  /** A wound from `side`: its flinch begins; `beside` a blow that is laid through it (modelStruck.ts), only so much of it. */
+  hurt(side: HurtSide, time: number, beside?: Beside): void;
   /** Where that wound is, and the way it was driven: one with a life of its own is thrown by it and answers it by the part that was struck (life/hurt.ts; the others have no such thing). */
   readonly wound?: (w: Wound) => void;
   /** An act of its own (`phase`, `howl`): its clip once through, laid over whatever plays; nothing if it has no such clip. `stage`: the phase
@@ -148,7 +149,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   let vTurn = 0; // and how fast its turning loop is being taken up, of a body with a life
   let wStep = 0; // how much of the turn's shuffle a blow's legs take as the move's track turns it
   let [wWalk, wRun, wTurn] = [0, 0, 0]; // (a start and a stop are whole at once and taken up by the blend below: a gait eased in over its first third of a second slid)
-  let flinch: { clip: ModelClip; at: number; heard: number } | null = null; // (`heard`: the frame its markers are heard to)
+  let flinch: { clip: ModelClip; at: number; heard: number; beside?: Beside } | null = null; // (`heard`: the frame its markers are heard to)
   let waning: { clip: ModelClip; at: number; since: number; share: number } | null = null; // one cut short by the next, of a body with a life: it goes out under that, and does not vanish
   let acting: { clip: ModelClip; at: number; swapped: boolean; heard: number } | null = null; // (`swapped`: the phase's clips changed under it at its `swap` marker; `heard`: the frame its markers are heard to)
   let leaves = 0; // seconds the last act takes to have the whole body, and to give it back (`wholeSeconds`)
@@ -194,13 +195,14 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
   };
 
   /** Lays the struck pose, `age` seconds into its clip, over what is drawn, `much` of it, and says the frame it is at (null: it is over). */
-  const flinching = (c: ModelClip, age: number, much: number): number | null => {
+  const flinching = (c: ModelClip, age: number, much: number, beside?: Beside): number | null => {
     const lasts = life ? Math.max(MODEL_PLAY.flinch, c.frames / 60) : MODEL_PLAY.flinch; // (a great body takes its own time about it)
     if (age >= lasts) return null;
     const f = (age / lasts) * c.frames;
     play(c, 0, from);
     play(c, f, layer);
-    layPose(out, from, layer, much);
+    layPose(out, from, layer, much * (beside?.share ?? 1));
+    if (beside) layPose(out, from, layer, much * (1 - beside.share), beside.whole);
     return f;
   };
 
@@ -248,10 +250,10 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
 
   return {
     state,
-    hurt(side, time) {
+    hurt(side, time, beside) {
       const c = clip(`hurt_${side}`);
       if (life && c && flinch) waning = { clip: flinch.clip, at: flinch.at, since: time, share: life.flinch };
-      if (c) flinch = { clip: c, at: time, heard: -1 };
+      if (c) flinch = { clip: c, at: time, heard: -1, beside };
     },
     wound: life && ((w) => life.wound(w)),
     act(name, time, stage = shown) {
@@ -438,7 +440,7 @@ export function createModelPlayer(model: CreatureModel, life?: Life): ModelPlaye
         if (left <= 0 || flinching(waning.clip, time - waning.at, reels * waning.share * left * left * (3 - 2 * left)) === null) waning = null;
       }
       if (flinch && input.kind !== 'death') { // a wound's flinch from its side, over whatever plays
-        const f = flinching(flinch.clip, time - flinch.at, life ? reels * life.flinch : reels);
+        const f = flinching(flinch.clip, time - flinch.at, life ? reels * life.flinch : reels, flinch.beside);
         if (f === null) flinch = null;
         else {
           if (marker && f > flinch.heard) passed(flinch.clip, flinch.heard, f, marker);

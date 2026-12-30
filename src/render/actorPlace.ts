@@ -11,12 +11,12 @@ import type { Game } from '../systems/components';
 import type { Figure } from './figures';
 import type { Ground } from './gait';
 
-/** The lie of the land about a figure standing on it (none on a floor, deck or step: those are level). */
-export function groundAbout(g: Game, root: THREE.Object3D): Ground | undefined {
+/** The lie of the land about a figure standing on it (none on a floor, deck or step: those are level). `ground`: how high it is, where that is not the world's own to say (one who walks into a gate). */
+export function groundAbout(g: Game, root: THREE.Object3D, ground: (x: number, z: number) => number = g.world.ground): Ground | undefined {
   const [rx, ry, rz, yaw] = [root.position.x, root.position.y, root.position.z, root.rotation.y];
-  if (Math.abs(g.world.ground(rx, rz) - ry) > 0.05) return undefined;
+  if (Math.abs(ground(rx, rz) - ry) > 0.05) return undefined;
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
-  return (x, z) => Math.min(0.3, Math.max(-0.3, g.world.ground(rx + x * c + z * s, rz - x * s + z * c) - ry));
+  return (x, z) => Math.min(0.3, Math.max(-0.3, ground(rx + x * c + z * s, rz - x * s + z * c) - ry));
 }
 
 /** One with a chair or a post of their own, `actK` into their act: they step clear of it as they stand, and the chair and table stay where they were set, whichever way the figure turns. */

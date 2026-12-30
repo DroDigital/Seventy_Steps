@@ -110,8 +110,16 @@ export interface GatePlan {
   wakes: Wake[];
 }
 
-/** Every door and every fog wall of the world, and the lines at which the horrors of the open wake. */
+const plans = new WeakMap<WorldLayout, GatePlan>(); // (2026-12-28: four of the game's own ask for the world's as it starts)
+
+/** Every door and every fog wall of the world, and the lines at which the horrors of the open wake. The same plan to all who ask. */
 export function gatePlan(w: WorldLayout): GatePlan {
+  let plan = plans.get(w);
+  if (!plan) plans.set(w, (plan = planGates(w)));
+  return plan;
+}
+
+function planGates(w: WorldLayout): GatePlan {
   const [doors, fogs, wakes]: [DoorSpec[], FogWall[], Wake[]] = [[], [], []];
   for (const d of w.dungeons) dungeonGates(d.layout, d.parts, doors, fogs);
   w.arenas.forEach((a, i) => {

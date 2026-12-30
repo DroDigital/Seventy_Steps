@@ -268,30 +268,14 @@ export function settle(t: GroundTile, mean: Rgb, dark = 1.6, lift = 0.6): Ground
 }
 
 const tiles = new Map<string, GroundTile>();
-const makers = new Map<string, (seed: number) => GroundTile>();
 
-/** A ground made once for each seed, and read from then on. */
-export const once = (kind: string, make: (seed: number) => GroundTile) => {
-  makers.set(kind, make);
-  return (seed: number): GroundTile => tileOf(kind, seed);
-};
-/** A ground's tile: the one already made (here, or in the worker: `keepTile`), or made now. */
-export function tileOf(kind: string, seed: number): GroundTile {
+/** A ground painted once for each seed, a tenth of a second's work or more, and read from then on. */
+export const once = (kind: string, make: (seed: number) => GroundTile) => (seed: number): GroundTile => {
   const key = `${kind}:${seed}`;
   let t = tiles.get(key);
-  if (!t) {
-    const make = makers.get(kind);
-    if (typeof make !== 'function') throw new Error(`no ground is painted as '${kind}'`); // (the worker is asked for them by name)
-    tiles.set(key, (t = make(seed)));
-  }
+  if (!t) tiles.set(key, (t = make(seed)));
   return t;
-}
-/** A tile painted elsewhere (render/groundWorker.ts), kept unless it was wanted before it came. */
-export function keepTile(kind: string, seed: number, t: GroundTile): void {
-  const key = `${kind}:${seed}`;
-  if (!tiles.has(key)) tiles.set(key, t);
-}
-export const painted = (): readonly string[] => [...makers.keys()];
+};
 
 /** The tile's colour at (u, v), its nearest texel. */
 export function colourAt(t: GroundTile, u: number, v: number): Rgb {

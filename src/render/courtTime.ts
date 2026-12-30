@@ -42,6 +42,9 @@ export function tempoAt(b: Pick<CourtBeat, 'phase' | 'acting' | 'over'>): number
   return COURT_TEMPO[clamp(b.phase, 0, COURT_TEMPO.length - 1)];
 }
 
+/** How many of the drums' slow beats have fallen by this much of the dance: two to a step. */
+export const beatsBy = (swing: number): number => Math.floor(swing * 2);
+
 /** The frame dancer `n`'s stamp breaks the ground on, of `dance`. */
 export const stampAt = (n: number): number => { const d = ATTACKS.dance; return d.windup + d.marks!.delay + d.marks!.stagger * n; };
 /** When the drums are struck, of a blow of his (frames). */

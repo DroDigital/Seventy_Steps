@@ -8,7 +8,7 @@
 import { motionOf } from '../../data/motion/bossMotion';
 import type { CreatureModel, ModelClip } from './modelFormat';
 import { writeBone } from './modelBones';
-import { SKIN_BONE } from '../shaders/skin';
+import { SKIN_BONE, SKIN_HEADER } from '../shaders/skin';
 import { laid, lyingOf, type Lying } from './lying';
 import { createDrapes, drapeBones, type DrapeState } from './modelDrape';
 import { MORPHS_MOST, morphNames } from './modelMorphs';
@@ -156,6 +156,8 @@ export function swells(model: CreatureModel): boolean {
   }
   return v;
 }
+/** The numbers in a row of its: its state, then its bones. */
+export const rowLength = (model: CreatureModel): number => (SKIN_HEADER + model.bones.length * (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain)) * 4;
 
 /** Whether `model` is a body of globes: a bone's first swell alone is its size, the others its light and what it shows (shaders/globes.ts). */
 export const isGlobes = (model: CreatureModel): boolean => model.meta.globes !== undefined;

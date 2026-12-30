@@ -13,12 +13,15 @@ import { ROSTER_IDS } from '../../../src/data/roster.ts';
 import { SITES } from '../../../src/data/sites.ts';
 import { DUNGEONS } from '../../../src/data/dungeons.ts';
 import { NPCS } from '../../../src/data/npcs.ts';
+import { SHUT_INS } from '../../../src/data/shutIns.ts';
+import { ERRANDS } from '../../../src/data/errands.ts';
 import { POIS } from '../../../src/data/pois.ts';
 import { QUESTS } from '../../../src/data/quests.ts';
 import { DOCUMENTS } from '../../../src/data/documents.ts';
 import { ACHIEVEMENTS } from '../../../src/data/achievements.ts';
 import { WEAPONS } from '../../../src/data/weapons.ts';
 import { KEEPSAKES } from '../../../src/data/keepsakes.ts';
+import { LANTERN_OIL_IDS } from '../../../src/data/lanternOils.ts';
 import { RELICS } from '../../../src/data/relics.ts';
 import { BOSS_TRACKS } from '../../../src/data/bossMusic.ts';
 import { REALM_TRACKS } from '../../../src/data/realmMusic.ts';
@@ -65,12 +68,15 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...by('SITES', siteIds()),
     ...by('DUNGEONS', DUNGEONS.map((d) => d.id)),
     ...by('NPCS', NPCS.map((n) => n.id)),
+    ...by('SHUT_INS', SHUT_INS.map((s) => s.id)),
+    ...by('ERRANDS', Object.keys(ERRANDS)),
     ...by('POIS', POIS.map((p) => p.id)),
     ...by('QUESTS', Object.keys(QUESTS)),
     ...by('ACHIEVEMENTS', Object.keys(ACHIEVEMENTS)),
     ...by('WEAPONS', Object.keys(WEAPONS)),
     ...by('RELICS', Object.keys(RELICS)),
     ...by('KEEPSAKES', Object.keys(KEEPSAKES)),
+    ...by('LANTERN_OILS', LANTERN_OIL_IDS),
     ...by('BOSS_TRACKS', Object.keys(BOSS_TRACKS)),
     ...by('REALM_TRACKS', Object.keys(REALM_TRACKS)),
     ...by('MODEL_INFO', Object.keys(MODEL_INFO)),
@@ -89,6 +95,8 @@ function universe(): { ids: [label: string, id: string][]; names: Named[] } {
     ...namedOf(REGIONS),
     ...namedOf(DUNGEONS),
     ...namedOf(NPCS),
+    ...namedOf(SHUT_INS),
+    ...namedIn(ERRANDS),
     ...namedOf(POIS),
     ...namedIn(ACHIEVEMENTS),
     ...namedIn(WEAPONS),

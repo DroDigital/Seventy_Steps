@@ -26,6 +26,7 @@ export const LANTERN_SHAFT = {
   least: 0.004, // the halo's brightness along a ray below which it is not marched: a cut of all of it would not show in the palette
   gain: 0.9, // how far the glow follows the share of it the lantern reaches (1: wholly)
   floor: 0.15, // the share of its glow a stretch wholly behind something keeps: the lantern is a flame, not a point, and the mist about a shadow is lit
+  brass: 2.2, // how much deeper than on the ground the shadow of the lantern's own brass stands in the air, which nothing else lights (a power of the share let through)
 };
 
 /** Where a light throws its glow in the mist (render/lampAim.ts): a unit direction and how sharply the light holds to it (0: all round). */

@@ -44,6 +44,7 @@ export interface SampleOptions extends PlayOptions {
   fit?: number; // seconds: played faster or slower to last exactly this long (round 40: a door's swing), within a third either way
   echoes?: readonly SampleEcho[]; // the take again, fainter, after each (a room's answer; let go when the sounds at once are many: `ECHO_VOICES`)
   life?: SampleLife;
+  must?: boolean; // it is heard however many sound (a blow, a warning): up to AUDIO.reserve past the rest
 }
 
 export interface Sampler {
@@ -81,12 +82,13 @@ export function createSampler(e: AudioEngine, base = AUDIO_BASE): Sampler {
   const fetchOne = (ctx: BaseAudioContext, file: string): Promise<void> => {
     let p = pending.get(file);
     if (!p) {
+      const mine = (buf: AudioBuffer | null): void => void (pending.get(file) === p && buffers.set(file, buf)); // (let go while it was fetched, it is nobody's: not kept)
       p = fetch(`${base}${file}.mp3`)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${file}: ${r.status}`))))
         .then((bytes) => ctx.decodeAudioData(bytes))
         .then(
-          (buf) => void buffers.set(file, buf),
-          () => void buffers.set(file, null), // the recipe plays instead
+          (buf) => mine(buf),
+          () => mine(null), // the recipe plays instead
         );
       pending.set(file, p);
     }
@@ -106,7 +108,7 @@ export function createSampler(e: AudioEngine, base = AUDIO_BASE): Sampler {
     },
     play(set, o = {}) {
       const { ctx, sfx } = e;
-      if (!ctx || !sfx || e.playing >= AUDIO.polyphony || (o.gain ?? 1) <= 0.001) return false;
+      if (!ctx || !sfx || e.playing >= AUDIO.polyphony + (o.must ? AUDIO.reserve : 0) || (o.gain ?? 1) <= 0.001) return false;
       const loaded = set.files.filter((f) => buffers.get(fileOf(f)));
       const file = pickTake(loaded, last.get(set), Math.random);
       if (!file) return false;

@@ -3,16 +3,20 @@
  * thing itself turning in the light before the astrolabe, its name, where it came from, what it does in figures, and what to do with it.
  */
 
+import { ERRANDS } from '../data/errands';
 import type { KeepsakeId } from '../data/keepsakes';
 import { RELICS, RELIC_IDS, type RelicId } from '../data/relics';
+import { speakerDef } from '../data/speakers';
 import { WEAPON_IDS, WEAPONS, type WeaponId } from '../data/weapons';
 import { equip } from '../systems/arms';
 import { story, t } from '../core/i18n';
 import type { Game } from '../systems/components';
+import { wantedBy } from '../systems/errands';
 import { due, free, temperOf, weaponFigureList } from '../systems/finds';
 import { keepsakes, keepsakeText, placedKeepsakes } from '../systems/keepsakes';
 import type { GameEvents } from '../systems/gameEvents';
 import { owned, relicEffects, slotsOf, wear } from '../systems/relics';
+import { askAhead } from '../render/errandCarveAhead';
 import { item, picture, type ShowId } from './leafArt';
 import type { Chip } from './menuChips';
 import { elderAstrolabeSvg } from './menuFx';
@@ -52,6 +56,8 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
   const screen = createScreen(4, '#050506cc');
   const queue: (Found & { at: number })[] = [];
   g.events.on('Found', (f) => void queue.push({ ...f, at: performance.now() }));
+  askAhead(g); // what the favours already open want is made by the time it is found...
+  g.events.on('QuestChanged', () => askAhead(g)); // ...and what the next one does
 
   const weaponPage = (id: WeaponId, from: string | undefined): Page => {
     const w = WEAPONS[id];
@@ -60,7 +66,7 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
       back: () => screen.close(),
       build(panel) {
         const acts = card(panel, t('find.weapon'), id, story(w.name), from ? t('find.from', { name: story(from) }) : '', story(w.note), weaponFigureList(g, id), temperOf(id));
-        button(acts, t('find.takeUp'), () => (equip(g, id), g.events.emit('Notice', { text: t('n.inHand', { name: story(w.name).toUpperCase() }) }), screen.close()));
+        button(acts, t('find.takeUp'), () => (equip(g, id), g.events.emit('Notice', { text: t('n.inHand', { name: story(w.name) }), mark: 'blade' }), screen.close()));
         button(acts, t('find.keep'), () => screen.close());
         footer(panel, t('find.inHand', { hand: story(WEAPONS[g.player.weapon].name), n: g.player.arms.length, of: WEAPON_IDS.length }), () => screen.close());
       },
@@ -95,6 +101,22 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
     },
   });
 
+  /** A thing somebody sent for, or will: what is seen of it, and whose door it goes to. */
+  const errandPage = (id: string, from: string | undefined): Page => ({
+    ...SIZE,
+    back: () => screen.close(),
+    build(panel) {
+      const e = ERRANDS[id]!;
+      const who = wantedBy(g, id);
+      const name = who ? story(speakerDef(who)?.name ?? who) : '';
+      button(card(panel, who ? t('find.errandFor', { name: name.toUpperCase() }) : t('find.errandLost'), `errand:${id}`, story(e.name), from ? t('find.keepsakeAt', { name: story(from) }) : '', story(e.found), []), t('find.understood'), () => screen.close());
+      footer(panel, who ? t('find.errandTake', { name }) : t('find.errandKeep'), () => screen.close());
+    },
+  });
+
+  const pageOf = (f: Found): Page =>
+    f.kind === 'weapon' ? weaponPage(f.id as WeaponId, f.from) : f.kind === 'keepsake' ? keepsakePage(f.id as KeepsakeId, f.from) : f.kind === 'errand' ? errandPage(f.id, f.from) : relicPage(f.id as RelicId, f.from, !!f.worn);
+
   return {
     get open() {
       return screen.open;
@@ -104,7 +126,7 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
       const next = due(queue, performance.now());
       if (!next) return;
       queue.shift();
-      screen.show(next.kind === 'weapon' ? weaponPage(next.id as WeaponId, next.from) : next.kind === 'keepsake' ? keepsakePage(next.id as KeepsakeId, next.from) : relicPage(next.id as RelicId, next.from, !!next.worn));
+      screen.show(pageOf(next));
     },
   };
 }

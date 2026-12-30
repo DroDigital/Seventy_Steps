@@ -16,40 +16,44 @@ const PAPER: Rgb = [0.78, 0.69, 0.5];
 const RED: Rgb = [0.52, 0.12, 0.08];
 const BRASS: Rgb = [0.8, 0.6, 0.28];
 const LEAD: Rgb = [0.5, 0.47, 0.44];
+const SILVER: Rgb = [0.9, 0.93, 0.98];
+const BLUE: Rgb = [0.14, 0.2, 0.36]; // the band of a box of silver
 
 /** Where the rounds stand in the tray, each `[x, z]`: two rows of five, two of them gone. */
 export const ROUNDS: readonly (readonly [number, number])[] = [-0.15, -0.075, 0, 0.075, 0.15].flatMap((x, i) =>
   [-0.062, 0.062].filter((_, k) => !(i === 3 && k === 0) && !(i === 1 && k === 1)).map((z) => [x, z] as const));
 
-/** A cartridge standing on its base: a rimmed brass case and a round-nosed lead bullet (what a foe has dropped is made of them too: foeLootFigures.ts). */
-export function round(): [THREE.BufferGeometry, THREE.BufferGeometry] {
+/** A cartridge standing on its base: a rimmed brass case and a round-nosed bullet, of lead or of silver (what a foe has dropped is made of them too: foeLootFigures.ts). */
+export function round(metal: Rgb = LEAD): [THREE.BufferGeometry, THREE.BufferGeometry] {
   const casing = lathe([[0, 0], [0.029, 0], [0.029, 0.009], [0.025, 0.012], [0.025, 0.118], [0.0235, 0.122]], BRASS, 8);
-  const bullet = lathe([[0.0235, 0.12], [0.0235, 0.14], [0.02, 0.16], [0.012, 0.174], [0, 0.18]], LEAD, 8);
+  const bullet = lathe([[0.0235, 0.12], [0.0235, 0.14], [0.02, 0.16], [0.012, 0.174], [0, 0.18]], metal, 8);
   return [casing, bullet];
 }
 
-export function ammoFigure(): Figure {
+/** A box of cartridges: lead under a red band, or silver under a blue one (2026-12-27). */
+export function ammoFigure(silver = false): Figure {
   const f = lootSkeleton();
+  const [metal, band] = silver ? [SILVER, BLUE] : [LEAD, RED];
   // The tray: card walls about a floor, a band of the maker's paper round it, and the dividers that keep the rounds apart.
   const tray = [box(0.42, 0.03, 0.29, 0, 0.015, 0, CARD), box(0.42, 0.12, 0.02, 0, 0.09, 0.135, CARD), box(0.42, 0.12, 0.02, 0, 0.09, -0.135, CARD), box(0.02, 0.12, 0.25, -0.2, 0.09, 0, CARD), box(0.02, 0.12, 0.25, 0.2, 0.09, 0, CARD)];
-  tray.push(box(0.424, 0.05, 0.294, 0, 0.09, 0, PAPER), box(0.426, 0.012, 0.296, 0, 0.09, 0, RED));
+  tray.push(box(0.424, 0.05, 0.294, 0, 0.09, 0, PAPER), box(0.426, 0.012, 0.296, 0, 0.09, 0, band));
   for (const x of [-0.112, -0.037, 0.037, 0.112]) tray.push(box(0.006, 0.08, 0.25, x, 0.07, 0, CARD));
   tray.push(box(0.38, 0.08, 0.006, 0, 0.07, 0, CARD));
   put(f, f.body, shadeLow(merge(tray), 0.6, 0.15), 'cloth');
   // The lid thrown down beside it, face up and askew: its label, a red band, a ring with the calibre's mark, fine lines of print.
-  const lidParts = [box(0.43, 0.035, 0.3, 0, 0.0175, 0, CARD), box(0.34, 0.004, 0.22, 0, 0.037, 0, PAPER), box(0.34, 0.005, 0.04, 0, 0.039, 0.06, RED)];
-  lidParts.push(tint(new THREE.TorusGeometry(0.035, 0.006, 4, 16).rotateX(Math.PI / 2), INK).translate(-0.1, 0.04, -0.035), box(0.02, 0.005, 0.02, -0.1, 0.04, -0.035, RED));
+  const lidParts = [box(0.43, 0.035, 0.3, 0, 0.0175, 0, CARD), box(0.34, 0.004, 0.22, 0, 0.037, 0, PAPER), box(0.34, 0.005, 0.04, 0, 0.039, 0.06, band)];
+  lidParts.push(tint(new THREE.TorusGeometry(0.035, 0.006, 4, 16).rotateX(Math.PI / 2), INK).translate(-0.1, 0.04, -0.035), box(0.02, 0.005, 0.02, -0.1, 0.04, -0.035, band));
   for (const [w, z] of [[0.18, -0.02], [0.15, -0.045], [0.12, -0.07]] as const) lidParts.push(box(w, 0.005, 0.006, 0.05, 0.04, z, INK));
   put(f, f.body, merge(lidParts.map((g) => g.rotateZ(0.08).rotateY(0.35).translate(0.12, 0, 0.36))), 'cloth');
   // The rounds: eight upright in the tray, and three spilled on the ground by it.
   const [cases, heads]: THREE.BufferGeometry[][] = [[], []];
   for (const [x, z] of ROUNDS) {
-    const [c, b] = round();
+    const [c, b] = round(metal);
     cases.push(c.translate(x, 0.03, z));
     heads.push(b.translate(x, 0.03, z));
   }
   for (const [x, z, yaw, lying] of [[-0.3, 0.06, 0.4, 1], [-0.27, -0.14, 2.1, 1], [0.3, -0.12, 0, 0]] as const) {
-    const [c, b] = round();
+    const [c, b] = round(metal);
     for (const g of [c, b]) {
       if (lying) g.translate(0, -0.09, 0).rotateZ(Math.PI / 2).rotateY(yaw).translate(x, 0.027, z);
       else g.translate(x, 0, z);
@@ -58,7 +62,7 @@ export function ammoFigure(): Figure {
     heads.push(b);
   }
   put(f, f.body, merge(cases), 'metal', 0.38);
-  put(f, f.body, merge(heads), 'metal', 0.12);
+  put(f, f.body, merge(heads), 'metal', silver ? 0.45 : 0.12);
   // The light caught on the bullets' noses: a glint that runs along the rows (poseLoot).
   const gleam = named(f.root, 'ammo-gleam', 0.215);
   put(f, gleam, merge([gem(0.016, 2.4, PAPER), gem(0.012, 2.2, PAPER).rotateZ(Math.PI / 2)]), 'glow', 0.9);

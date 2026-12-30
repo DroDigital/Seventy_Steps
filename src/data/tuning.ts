@@ -92,14 +92,15 @@ export const LIGHT = {
 
 /** The investigator's lantern: a warm point light at the hip, the night's only real light. */
 export const LANTERN = {
-  color: [1, 0.82, 0.58] as Vec3,
-  intensity: 2.1, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts)
+  color: [1, 0.74, 0.4] as Vec3, // plain oil's, by the flame (2026-12-28: [1, 0.82, 0.58], which the moon's cold light on the same ground greyed from two metres on; data/lanternLook.ts has the special oils' and what each turns to at the rim)
+  intensity: 2.29, // 2026-12-12: 1.3 before, which the moon's fill of the same day outshone from three metres on; the picture holds more than white now, so the pool is the brightest ground in it and is not clipped (shaders/tone.ts); 2026-12-28: 2.1 before, and as bright to the eye as that with its deeper colour
   indoors: { // The light cast under a dungeon roof (render/dungeonLantern.ts)
     gain: 0.55, // share of outdoor brightness in an unlit passage
     litGain: 0.28, // share where the room's own lamps light the way
     fullLight: 0.65, // incident luma for the full reduction
-    neutral: 0.55, // how far the cast light moves toward grey at the same brightness
+    neutral: 0.42, // how far the cast light moves toward grey at the same brightness (2026-12-28: 0.55 of a paler light; no moon cools it here)
     reach: 0.7, // share of the current range, including the lens and supernatural darkness
+    oil: { gain: 0.72, reach: 0.95 }, // and both while a special oil burns in it (2026-12-28): it lights a room as far as what it does there
     ease: 4, // per second, across thresholds and between pools of light
   },
   court: 0.45, // and in the open, in a horror's court, where that court's great lights light the way (2026-12-27: it burnt whole on top of them, and the ground at the investigator's feet outshone the horror)
@@ -203,8 +204,8 @@ export const SANITY = {
 
 /** The investigator's sanity tonic, refilled at the Elder Sign. */
 export const LAUDANUM = {
-  doses: 3,
-  sanity: 35, // a third of the full sanity meter restored per dose (round 58: half, so that three swallows were a whole mind again)
+  doses: 2, // at the start; each Draught (UPGRADES) adds one, so four at the most (2026-12-29, asked: "laudaum should be from 2-4 max"; it was three, and five at the most)
+  sanity: 35, // a third of the full sanity meter restored per dose (round 58: a half)
   steady: 10, // seconds after a swallow in which auras, blows, roars, gazes and the void take no sanity (round 58: 20)
   // (2026-11-29, asked: "remove the laudanum intake debuff period and just make it replenish a fixed amount": round 58's dulling, a dose taken within a minute of
   // others restoring 40% less for each, to 30%, is gone; every swallow restores `sanity`.)
@@ -248,6 +249,7 @@ export const CAMERA = {
   distance: 5.6, // round 32: was 4.2: the investigator stands about a quarter of the picture's height, the land about them seen
   shoulder: 0.45, // metres the boom hangs to the right of the player, so a lock target is not hidden behind them
   margin: 0.3, // keeps the lens this far off walls
+  post: 0.18, // ...and this far off a porch's post or a portico's column, which it looks past (what the corners of its near plane need)
   clearance: 0.25, // metres above the ground
   pitch: 0.25, // rad, positive looks down
   pitchMin: -0.35,
@@ -256,6 +258,7 @@ export const CAMERA = {
   follow: 7, // 1/s: how fast the camera swings toward the lock target (or recentres)
   lockPitch: 0.15,
   talkTurn: 0.5, // radians the camera turns left of the one talking, so they stand clear of the investigator, on the right (round 12)
+  doorTurn: 0.32, // radians it turns from a lit door toward its window while the one behind it talks: the lantern is on one side of the investigator then, and the window on the other (2026-12-28)
   lockLift: 0.5, // metres: looks further down on close lock targets, to see them over the player...
   lockPitchMax: 0.8, // ...but never more steeply than this: a short foe close in is seen through the dithered investigator instead (round 12)
   recenterFrames: 20, // lock pressed with no target: swing behind the player
@@ -276,6 +279,7 @@ export const INPUT = {
   flickCooldown: 12, // steps between flick switches
   stickFlick: 0.7, // right-stick flick threshold...
   stickRearm: 0.35, // ...and the level it must return under before the next flick
+  padHoldFrames: 16, // steps a pad's button that is two acts is down before it is the second (core/tapHold.ts)
 };
 
 /** Hit feedback and figure animation in the renderer. */

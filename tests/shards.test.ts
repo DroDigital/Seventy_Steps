@@ -46,7 +46,7 @@ describe('the shards of the Shining Trapezohedron (2026-11-29)', () => {
     stepGame(g, emptyInput());
     expect(g.player.shards).toBe(1);
     expect(g.player.echoes).toBe(echoes + 100);
-    expect(notices.some((n) => n.includes('TRAPEZOHEDRON'))).toBe(true);
+    expect(notices.some((n) => n.includes('Trapezohedron'))).toBe(true);
     place(g, g.player.id, at.x - 3, at.z, 0);
     stepGame(g, emptyInput());
     expect(g.player.shards).toBe(1);

@@ -620,7 +620,9 @@ What the engine does in the worker, without the rule and with it (Node, the code
 
 **In the wind.** What sways has a form too, but for grass and leaves (`worldMaterial.ts`). The wind moves a trunk in the vertex stage, at the flat faces' own corners and straight between them, so its patches must go exactly as those corners do.
 - What the wind does with each corner (its lean, its plant's phase, its bough's reach and phase) is packed in 32 bits (`displaceMesh.ts` `packBend`), in the number a face's own corners had to spare in the table.
-- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's three corners (`nearCarried`), as it already took a failing mind's warp.
+- The wind, the bodies' parting, the trodden lane and a blast are one function of the world shader (`swayed`). The flat vertices call it with their attributes, and a patch with its face's own corners (`nearCarried`), as it already took a failing mind's warp.
+- How much of a point each of those corners has is written down as the face is cut (`displaceTess.ts` `packPlace`, one texel a patch), not worked out in the shader from where the point stands (2026-12-29). That took a division by the face's area, and the baked stones have triangles a hundredth of a millimetre wide and a metre long: their points came out at tens of thousands of times a corner's share, and were thrown across the sky.
+- Such a sliver faces no way of its own either: `displaceMesh.ts` `SLIVER` takes its facing from its corners' normals, and `nearSight.ts` never gives one up as seen from behind.
 - Two triangles are one face only where the wind treats the corners they share alike.
 - A twig thinner than 5 cm stays as it was.
 
@@ -661,8 +663,10 @@ A realm's ground in `data/regions.ts` keeps its name, so what it sounds like, wh
 
 Snow's mean is 0.72 of what it was: the land's tints are doubled for grounds half as pale, so the lantern had burnt it to plain white.
 
-The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted in a worker while the title stands
-(`render/groundWorker.ts`, `groundWarm.ts`); what is wanted before it comes is painted where it is wanted, as before.
+The atlas and the seventeen grounds take 0.7 s and 0.06 to 0.2 s each to paint, so they are painted on other threads. Since 2026-12-28 so is every
+other surface of the world, with the form it is lit by, all of it before the menu opens (`render/madeAhead.ts`, `madeWorker.ts`; docs/TITLE.md). Name
+a new surface, or an old one worn with a new seed, in `render/wornSurfaces.ts`: what is not there is painted where it is first wanted, and that frame
+waits for it (`tests/wornSurfaces.test.ts`).
 
 # Snow that gives way (2026-12-23)
 

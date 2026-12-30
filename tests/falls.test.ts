@@ -3,7 +3,8 @@ import { MOUNT_QUEST } from '../src/data/mounts';
 import { QUESTS } from '../src/data/quests';
 import { FALL, PLAYER, SIM, WORLD } from '../src/data/tuning';
 import { shove, strike } from '../src/systems/combat';
-import { fallDark, fallSystem } from '../src/systems/falls';
+import { CLOSES, LAST_FLIGHT } from '../src/data/passage';
+import { fallDark, fallLeaves, fallSystem } from '../src/systems/falls';
 import { restore } from '../src/systems/death';
 import { playerControl } from '../src/systems/playerControl';
 import { emptyInput } from '../src/core/input';
@@ -358,7 +359,16 @@ describe('a ledge is a fall, not a wall of death (round 54)', () => {
     expect(strike(g, sky, g.player.id, { damage: 5, poise: 0, guard: 0, hitstop: 0, parryable: false, interrupts: false, unblockable: true }, tr.pos)).not.toBe('dodged');
   });
 
-  it('closes the picture to black as the drop goes on, and holds it black until the waking', () => {
+  it('says how long is left of it once the world is to go, from the first of the drop to its foot (2026-12-30)', () => {
+    const left = (frame: number) => fallLeaves({ frame, vy: 0, vx: 0, vz: 0, spin: 1, lip: { x: 0, y: 0, z: 0 }, water: null });
+    expect(fallLeaves(null)).toBeNull();
+    expect(left(FALL.goes - 1)).toBeNull(); // (it is seen that the edge was gone over, before anything else is)
+    expect(left(FALL.goes)).toBeCloseTo((FALL.frames - FALL.goes) / SIM.hz);
+    expect(left(FALL.frames)).toBe(0);
+    expect(left(FALL.goes)! - LAST_FLIGHT * CLOSES.fall.life).toBeGreaterThan(0.4); // time enough for the world to come apart, and its last pixels to be gone
+  });
+
+  it('closes the picture in as the drop goes on, and holds it so until the waking', () => {
     const f = (frame: number) => fallDark({ frame, vy: 0, vx: 0, vz: 0, spin: 1, lip: { x: 0, y: 0, z: 0 }, water: null });
     expect(fallDark(null)).toBe(0);
     expect(f(0)).toBe(0);

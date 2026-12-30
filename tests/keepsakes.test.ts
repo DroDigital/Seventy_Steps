@@ -9,6 +9,8 @@ import { setLocale, t } from '../src/core/i18n';
 import { LANTERN_SHADOW } from '../src/data/fxTuning';
 import { isKeepsake, keepKey, keepName, KEEPSAKE_IDS, KEEPSAKES, type KeepsakeId } from '../src/data/keepsakes';
 import { LANGS } from '../src/data/lang';
+import { LANTERN_POOL } from '../src/data/lanternLook';
+import { LANTERN_OIL_IDS, LANTERN_OILS } from '../src/data/lanternOils';
 import { POIS, poiKey } from '../src/data/pois';
 import { RELIC_IDS, RELIC_SLOTS } from '../src/data/relics';
 import { GUN, LANTERN, OIL, POI, STAMINA } from '../src/data/tuning';
@@ -57,10 +59,11 @@ describe('the keepsakes: what is written', () => {
     }
   });
 
-  it('the widest lantern is still within the reach its shadows are drawn to', () => {
+  it('the widest lantern, whatever burns in it, is still within the reach its shadows are drawn to', () => {
     const most = KEEPSAKE_IDS.reduce((n, id) => n * ((KEEPSAKES[id] as { lantern?: number }).lantern ?? 1), 1);
     expect(most).toBeGreaterThan(1);
-    expect(LANTERN.range * most).toBeLessThanOrEqual(LANTERN.range + LANTERN_SHADOW.reach);
+    const widest = Math.max(LANTERN.range, ...LANTERN_OIL_IDS.map((id) => LANTERN_OILS[id].reach * LANTERN_POOL.past));
+    expect(widest * most).toBeLessThanOrEqual(LANTERN.range + LANTERN_SHADOW.reach);
   });
 });
 

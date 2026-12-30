@@ -39,6 +39,8 @@ import { pavingOf } from './floors/lay';
 import { FOLIAGE_CASTER } from './foliageShadow';
 import { courtPlaysFor } from './courtPlays';
 import { seatsItself } from './models/modelSeated';
+import { breakablesOf } from '../world/breakables';
+import { markThings } from './breaks/drawnThings';
 
 const STONE: Rgb = [0.86, 0.86, 0.84];
 /** The stone of a region's props: the pale stone leaned toward the ground (the arenas' gates are stood in it too, render/gateViews.ts). */
@@ -192,6 +194,8 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
   const casters: THREE.BufferGeometry[] = []; // the bodies of the props, for the shadows of the moon and of every flame
   const own = new Map<THREE.BufferGeometry, number>(); // and which of them, and of what moves, a flame burns within (render/casterScene.ts)
   const feet: THREE.BufferGeometry[] = []; // the dark under what is clear
+  const breaks = new Map(breakablesOf(props, region.id).map((b) => [b.prop!, b.key])); // 2026-12-28: what can be broken (docs/IMPACT.md §5)...
+  const thingOf = new Map<THREE.BufferGeometry, string>(); // ...and whose each piece of it is, that its faces are found again in what they are merged in
   let spent = 0;
   for (const p of props) {
     if (p.set?.standsFor && seatsItself(p.set.standsFor)) continue; // (the creature it stands for sits there itself: render/models/modelSeated.ts)
@@ -206,8 +210,10 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     const mats = pieces.map((piece) => matOf(piece, p, local));
     const put = pieces.map((piece) => piece.geo && placed(piece.geo, piece, p));
     settleOnLand(put, p, surface); // on a slope, its foot carried down to the land (round 116)
+    const key = breaks.get(p);
     for (const [k, piece] of pieces.entries()) {
       const geo = put[k];
+      if (geo && key) thingOf.set(geo, key);
       if (geo && isMoving(geo)) {
         carryMove(geo, p.yaw, p.x, p.y - propDrop(p), p.z); // its pivot and axis go where `placed` put its points
         movers.get(piece.mat)?.push(geo) ?? movers.set(piece.mat, [geo]);
@@ -223,9 +229,13 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
         if (shade) {
           casters.push(shade);
           if (around) own.set(shade, around);
+          if (key) thingOf.set(shade, key);
         }
         const foot = piece.mat === 'glassware' ? footOf(geo, p.y - propDrop(p), p.built || p.laid ? null : surface) : null;
-        if (foot) feet.push(foot);
+        if (foot) {
+          feet.push(foot);
+          if (key) thingOf.set(foot, key);
+        }
       }
       for (const [x, y, z] of piece.smoke ?? []) chimneys.push({ x: p.x + x * cs + z * s, y: p.y - propDrop(p) + y, z: p.z - x * s + z * cs }); // turned as the piece was, then placed
       if (!piece.light) continue;
@@ -255,6 +265,7 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
     }
   }
   const meshes: THREE.Mesh[] = [];
+  const whose = (g: THREE.BufferGeometry): string | undefined => thingOf.get(g);
   for (const batch of [groups, walls, laid, movers]) {
     for (const [m, geos] of batch) {
       for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); // merging needs all indexed or none
@@ -267,13 +278,20 @@ export function* propJob(props: readonly Prop[], region: RegionDef, done: (meshe
       if (m === 'foliage') mesh.layers.enable(FOLIAGE_CASTER); // round 125: its leaves cast, cut out and blown (render/foliageShadow.ts)
       if (m === 'mirror' && mirrors.length) mesh.userData.mirrors = mirrors;
       if (m === 'liquid' || m === 'glassware') mesh.renderOrder = m === 'liquid' ? 1 : 2; // the glass over what it holds
+      markThings(mesh, m, geos, whose);
       meshes.push(mesh);
       yield;
     }
   }
   const under = footMesh(feet);
-  if (under) meshes.push(under);
+  if (under) {
+    markThings(under, 'foot', feet, whose);
+    meshes.push(under);
+  }
   const shadow = shadowMesh(casters, own);
-  if (shadow) meshes.push(shadow);
+  if (shadow) {
+    markThings(shadow, 'shadow', casters, whose);
+    meshes.push(shadow);
+  }
   done(meshes, lights, chimneys);
 }

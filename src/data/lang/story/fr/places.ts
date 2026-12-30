@@ -112,7 +112,7 @@ export const FR_PLACES: StoryTable = {
     "The Hollow Hearth": "L'Âtre creux",
     "The Black Camp": "Le Camp noir",
     "Osborn's Store": "Le Magasin d'Osborn",
-    "Mamie Bishop's Yard": "La Cour de Mamie Bishop",
+    "Silas Bishop's Yard": "La Cour de Silas Bishop",
     "The Shut Meeting House": "Le Temple condamné",
     "Dunwich Village": "Le village de Dunwich",
     "The Round Hills": "Les Collines rondes",

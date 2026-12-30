@@ -34,9 +34,10 @@ export const ECHO_FX = {
 export const NEAR_FADE = { gone: 0.35, from: 1.25, flat: 0.6 } as const;
 
 export const IMPACT = {
-  weight: { base: 0.5, damage: 0.35, full: 50, heavy: 0.2, stagger: 0.1, riposte: 0.25, kill: 0.3, most: 1.4 }, // a blow's weight: where it starts, what its damage adds (up to `full` of it), what each kind of blow adds; never past `most`
+  weight: { base: 0.5, damage: 0.35, full: 50, heavy: 0.2, stagger: 0.1, riposte: 0.25, kill: 0.3, keen: 0.25, most: 1.4 }, // a blow's weight: where it starts, what its damage adds (up to `full` of it), what each kind of blow adds; never past `most`
   big: 0.9, // metres of body radius from which a foe is big: a kill of one booms
   sparks: [6, 18] as const, // fewest and most sparks a blow throws, by its weight
+  smoke: 5, // puffs from a wound that silver burns
   chunks: [2, 7] as const, // and the ichor it flings
   kick: { push: 0.14, shake: 0.025, seconds: 0.22 }, // the camera's: metres it is pushed toward the blow at a weight of 1, how much it is shaken, and how long it takes to settle
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte
@@ -97,7 +98,7 @@ export const LANTERN_SHADOW = {
   notch: (10 * Math.PI) / 180, // radians the map's aim steps by, and...
   hold: (17 * Math.PI) / 180, // ...how far the look must go from the aim held before it steps (round 35: so the shadows' edges do not crawl)
   near: 0.35,
-  reach: 2, // how far past the lantern's own range the map looks
+  reach: 2.5, // how far past the lantern's own range the map looks (sanctuary oil's light goes farthest, and a lens carries it farther yet: 10.8 m)
   height: 1.25, // above the investigator's feet that the map is drawn from: their chest, which is never inside a wall
   strength: 0.92, // the share of the lantern's light a shadow takes away (the rest leaks round: a wall is not black)
   bias: 0.012, // metres a surface is held from its own shadow (shaders/softShadow.ts: it is read along the surface, so it needs no more)

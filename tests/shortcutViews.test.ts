@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
+import { DOOR_LOOKS } from '../src/data/doors';
 import { shortcutLook } from '../src/data/shortcutLooks';
 import { SHORTCUT } from '../src/data/tuning';
 import type { GameAudio } from '../src/render/audio/gameAudio';
 import { propMaterial } from '../src/render/propMeshes';
+import { doorParts, hingedLeaf } from '../src/render/doorShapes';
 import { createTexture } from '../src/render/worldMaterial';
 import { createShortcutViews } from '../src/render/shortcutViews';
 import { createWorldGame } from '../src/systems/game';
@@ -61,5 +63,17 @@ it('keeps iron brackets distinct from the timber beam they support', () => {
     expect(beam.uniforms.uMap.value).toBe(createTexture('wood', 8));
     expect(iron.uniforms.uGloss.value).toEqual(propMaterial('dressing').uniforms.uGloss.value); // (its texture's own, as every finish keeps it)
     expect(iron.uniforms.uGlossVariation.value[1]).toBe(propMaterial('metal').uniforms.uGlossVariation.value[1]);
+  }
+});
+
+it('hangs nothing where a leaf has nothing to hang, so that no program is asked for as a door is met (2026-12-28)', () => {
+  for (const look of Object.values(DOOR_LOOKS)) {
+    const parts = doorParts(look, 2, 3);
+    for (const leaf of [parts.left, parts.right, {}]) {
+      const hung = hingedLeaf(parts, leaf, 0.7);
+      expect(hung.position.x).toBe(0.7);
+      expect(hung.children).toHaveLength(Number('geo' in leaf && !!leaf.geo) + Number('glow' in leaf && !!leaf.glow));
+      for (const mesh of hung.children) expect((mesh as THREE.Mesh).geometry.getAttribute('position').count).toBeGreaterThan(0);
+    }
   }
 });
