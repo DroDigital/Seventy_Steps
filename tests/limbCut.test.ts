@@ -11,6 +11,7 @@ import { severing, type Severing } from '../src/render/models/limbCut';
 import { cutThrough, insideOf, lengthsOf, mayCut, severed, wayOut } from '../src/render/models/modelCut';
 import type { CreatureModel } from '../src/render/models/modelFormat';
 import { pointOn } from '../src/render/models/modelPose';
+import { remnantOf } from '../src/render/models/modelSever';
 import { cutsOf, faultsOf, halvesOf, hollow, nameOf, stood } from './cutBench';
 import { modelOf } from './modelRig';
 
@@ -122,6 +123,24 @@ describe('what a killing blade takes off', () => {
 });
 
 describe('a limb cut through', () => {
+  it('what is left of it is seen as it was until it is next drawn, cut a second time or a third: no frame is without it', () => { // (2026-12-30: a body cut before was gone for the frame of the next cut)
+    const model = modelOf('ghoul');
+    const log: string[] = [];
+    let made = 0;
+    const r = remnantOf(model, () => { const n = ++made; return { put: () => n, reddened: () => undefined, drop: () => void log.push(`drop ${n}`) }; });
+    const [first, second, third] = cutsOf(model).filter((c, i, all) => all.findIndex((o) => o.length.part === c.length.part) === i);
+    const how = { matter: 'flesh' as const, ragged: 1 };
+    r.sever(first!, how, 0);
+    expect(r.put(0)).toBe(1);
+    r.sever(second!, how, 0);
+    r.sever(third!, how, 0);
+    expect(log, 'the frame it was cut in').toEqual([]);
+    expect(r.put(0.02)).toBe(2);
+    expect(log).toEqual(['drop 1']);
+    r.drop();
+    expect(log).toEqual(['drop 1', 'drop 2']);
+  });
+
   it('one that is not closed is seen to be open (what the next ones go by)', () => {
     const m = modelOf('cthulhu_cultist');
     for (const cut of cutsOf(m)) halvesOf(m, cut, 'flesh').forEach((h, n) => {

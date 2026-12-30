@@ -23,7 +23,7 @@ import { computeFx, EFFECTS, type FxState } from '../src/render/fx';
 import { jointOf } from '../src/render/playerFrame';
 import { BALL } from '../src/render/playerRig';
 import { createRumbleFx } from '../src/render/rumbleFx';
-import { layStruckHim, STRUCK_HIM, STRUCK_MATE, type Zone } from '../src/render/struckHim';
+import { layStruckHim, struckHimReader, STRUCK_HIM, STRUCK_MATE, type Zone } from '../src/render/struckHim';
 import { bodyDrawn, heldOff, meet, newBodyNow, newMet } from '../src/render/struckPlace';
 import { createStruckReader } from '../src/render/struckRead';
 import { createStruckView } from '../src/render/struckView';
@@ -241,6 +241,42 @@ describe('a blow that lands on him', () => {
     g.events.emit('Hit', { attacker: foe, target: me, outcome: 'hit', damage: 0 });
     expect(read.met(me, f, 0)).toMatchObject([{ jolt: true, guarded: false }]);
     expect(STRUCK_HIM.serial).toBe(was);
+  });
+
+  it('is found as well when the same foe lands the same blow again', () => { // (2026-12-30: from the second on it was a blow from nowhere, at his chest, of no weight of its own)
+    const { g, player: me, deepOne: foe } = scriptedGame();
+    place(g, me, 0, 0, 0);
+    place(g, foe, 0, 1.3, Math.PI);
+    const views = createActorViews(new THREE.Scene(), g);
+    views.update(1, 0);
+    const f = new Map(views.figures()).get(me)!;
+    const read = createStruckReader(g);
+    const [a, feed] = [g.ecs.c.actor.get(foe)!, struckHimReader(1e9)];
+    feed(500);
+    const weights = [500, 501].map((time) => {
+      startMove(a, 'claw');
+      read.watch(time - 0.2);
+      a.frame = a.moves.claw!.hit!.window[0];
+      a.hits.add(me);
+      g.events.emit('Hit', { attacker: foe, target: me, outcome: 'blocked', damage: 0 });
+      read.met(me, f, time);
+      return feed(time).at(-1)!.weight;
+    });
+    expect(a.moves.claw!.hit!.damage).not.toBe(50);
+    expect(weights[1]).toBeCloseTo(weights[0]!, 5);
+    expect(weights[0]).not.toBeCloseTo(0.35, 3);
+  });
+
+  it('and a foe is seen to be struck after a cutscene that stood the game still while the picture went on', () => {
+    const { g, player: me, deepOne: foe } = scriptedGame();
+    g.seaTime = () => 60; // (the picture is a minute ahead of the frames)
+    const views = createActorViews(new THREE.Scene(), g);
+    views.update(1, 60);
+    const m = new Map(views.figures()).get(foe)!.materials[0]!;
+    expect(m.uniforms.uEmissive.value).toBeCloseTo(m.userData.emissive as number);
+    g.events.emit('Hit', { attacker: me, target: foe, outcome: 'hit', damage: 5 });
+    views.update(1, 60.01);
+    expect(m.uniforms.uEmissive.value).toBeGreaterThan(m.userData.emissive as number);
   });
 
   it('taken on his guard is the arm’s that held it', () => {

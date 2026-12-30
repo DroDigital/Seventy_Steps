@@ -14,7 +14,7 @@ import { modelOf } from './modelRig';
 /** A world of a field and what stands in it, and nobody there. */
 export function field(ground: (x: number, z: number) => number = () => 0, colliders: Collider[] = []): Game {
   const none = new Map();
-  return { overworld: null, reality: { flood: 0, floodAt: null }, world: { ground, colliders, off: new Set(), contain: () => undefined }, ecs: { c: { transform: none, body: none, actor: new Map(), dead: none } } } as unknown as Game;
+  return { overworld: null, reality: { flood: 0, floodAt: null }, world: { ground, colliders, off: new Set(), contain: () => undefined }, ecs: { c: { transform: none, body: none, actor: new Map(), dead: new Map(), phantom: new Map(), layer: new Map() } } } as unknown as Game;
 }
 
 export interface Fall { doll: Doll; f: Fallen; step(seconds: number, each?: (t: number) => void): void; scale: number; height: number; clock: { now: number } }

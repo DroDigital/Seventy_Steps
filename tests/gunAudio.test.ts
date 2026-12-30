@@ -7,7 +7,9 @@ import type { BlowLayer } from '../src/render/audio/blows';
 import { ballLayers, brassLayers, createGunAudio, gunPlace, shotLayers } from '../src/render/audio/gunAudio';
 import type { ImpactEar } from '../src/render/audio/impactEar';
 import { startMove } from '../src/systems/actions';
+import { joinCompanion } from '../src/systems/coop';
 import { createWorldGame } from '../src/systems/game';
+import { asSeat } from '../src/systems/seats';
 import { worldLayout } from '../src/world/placements';
 import { place, scriptedGame, steps } from './helpers';
 
@@ -43,6 +45,30 @@ describe('the revolver (docs/IMPACT.md §6: render/audio/gunAudio.ts)', () => {
     expect(sets(shotLayers())).toEqual(['gunCrack', 'gunBody', 'gunDry']);
     expect(r.log.some((x) => x.layers.some((l) => Object.values(GUN_TAIL).some((t) => t.set === l.set)))).toBe(true);
     expect(r.ducks).toHaveLength(1);
+  });
+
+  it('a companion’s shot is heard from where they stand and softer, though the seat is theirs as it goes off; the investigator’s own is all round', () => {
+    const { g, player } = scriptedGame();
+    joinCompanion(g);
+    const heard: { tail: boolean; at: boolean; gain: number }[] = [];
+    const ear: ImpactEar = {
+      lay: (l, at, o) => {
+        heard.push({ tail: l.some((x) => Object.values(GUN_TAIL).some((t) => t.set === x.set)), at: at !== null, gain: o?.gain ?? 1 });
+        return true;
+      },
+      ready: () => true,
+      metres: () => 5,
+      side: () => 0,
+    };
+    const gun = createGunAudio({ g, ear, duck: () => {} });
+    const shot = (shooter: number): { tail: boolean; at: boolean; gain: number } => {
+      heard.length = 0;
+      const { x, y, z } = g.ecs.c.transform.get(shooter)!.pos;
+      asSeat(g, shooter, () => gun.shot({ shooter, target: null, from: { x, y: y + 1.4, z }, to: { x, y: y + 1.4, z: z + 20 } }));
+      return heard.find((h) => h.tail)!;
+    };
+    expect(shot(player)).toEqual({ tail: true, at: false, gain: 1 });
+    expect(shot(g.coop!.seat.id)).toEqual({ tail: true, at: true, gain: GUN_MIX.mate });
   });
 
   it('the reload is heard thing by thing on the frames his hands do it: out, the rod, six rounds, home', () => {

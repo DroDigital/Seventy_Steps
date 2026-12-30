@@ -7,12 +7,14 @@
  */
 
 import * as THREE from 'three';
+import type { Entity } from '../../core/ecs';
 import type { V3 } from '../../core/geom';
 import { BREAKS } from '../../data/breakables';
 import { PUSH, type WeaponPush } from '../../data/impact';
 import type { Game } from '../../systems/components';
 import { inWindow, moveDef } from '../../systems/actions';
 import { hitCentre } from '../../systems/combat';
+import { hostId, pilotOf } from '../../systems/seats';
 import { breakableOf, breakDef, type Breakable } from '../../world/breakables';
 import { toBoxFrame, type OrientedBoxCollider } from '../../world/colliders';
 import type { BloodPools } from '../bloodPools';
@@ -60,7 +62,6 @@ interface Ruin {
   born: number;
   going?: number; // since when
   still?: boolean; // it lay still, and is drawn so
-  struck?: string; // his blow that went through it last
 }
 
 const STILL: Turn = { x: 0, y: 0, z: 0, w: 1 };
@@ -268,23 +269,25 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
     if (!left) gone(r);
   }
 
-  /** His own blows go through what lies on the ground too. */
-  function swept(): void {
-    if (!ruins.length) return;
+  /** The investigators' own blows go through what lies on the ground too: each blow through each ruin once, a long one again every eighth of a second. */
+  const swings = new Map<Entity, Map<Ruin, number>>(); // what the present blow of each has gone through, and when
+  function swept(id: Entity): void {
     const { actor, transform } = game.ecs.c;
-    const a = actor.get(game.player.id);
-    const tr = transform.get(game.player.id);
+    const [a, tr, hand] = [actor.get(id), transform.get(id), pilotOf(game, id)];
     const hit = a && moveDef(a)?.hit;
-    if (!a || !tr || !hit || !inWindow(hit.window, a.frame)) return;
+    if (!a || !tr || !hand || !hit || !inWindow(hit.window, a.frame)) return void swings.delete(id);
+    if (!ruins.length) return;
+    let through = swings.get(id);
+    if (!through) swings.set(id, (through = new Map()));
     const k = (a.frame - hit.window[0]) / Math.max(1, hit.window[1] - hit.window[0]);
     const at = hitCentre(tr.pos, tr.yaw, hit, k);
     const next = hitCentre(tr.pos, tr.yaw, hit, k + 0.1);
     const long = Math.hypot(next.x - at.x, next.z - at.z) || 1;
-    const weapon = (game.player.weapon in PUSH ? game.player.weapon : 'cane') as WeaponPush;
+    const weapon = (hand.weapon in PUSH ? hand.weapon : 'cane') as WeaponPush;
     const push: Push = { at: { x: at.x, y: Math.min(at.y, tr.pos.y + 0.7), z: at.z }, dir: { x: (next.x - at.x) / long, y: 0.2, z: (next.z - at.z) / long }, push: PUSH[weapon][a.move!.startsWith('heavy') ? 1 : 0] };
     for (const r of ruins) {
-      if (!r.falls || r.struck === `${a.move}${a.frame >> 3}` || Math.hypot(r.b.x - at.x, r.b.z - at.z) > 5) continue;
-      r.struck = `${a.move}${a.frame >> 3}`;
+      if (!r.falls || through.get(r) === a.frame >> 3 || Math.hypot(r.b.x - at.x, r.b.z - at.z) > 5) continue;
+      through.set(r, a.frame >> 3);
       r.falls.strike(push, hit.radius + 0.25);
     }
   }
@@ -313,7 +316,8 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
       camera.getWorldDirection(look);
       for (const n of news.splice(0)) struck(n, eye);
       tellThings();
-      swept();
+      swept(hostId(game));
+      if (game.coop) swept(game.coop.seat.id);
       for (const r of [...ruins]) {
         const early = ruins.length > RUIN.many && r === ruins[0];
         if (r.going !== undefined || now - r.born > RUIN.lie || early) {

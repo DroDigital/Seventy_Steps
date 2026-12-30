@@ -34,8 +34,8 @@ number of a fight is touched, no part takes more harm than another. The props ar
 ## One physics
 
 The game already ships Rapier (`@dimforge/rapier3d`, since 2026-12-15, for the chips of a ground burst). Bodies, limbs, broken props and lumps
-of flesh all fall in one world of it (`src/render/physics/fallen.ts`), stepped at a fixed 60 Hz by the picture's own clock, so a hit-stop holds
-them too. Its ground is the game's (`world.ground`), its walls are the game's colliders, so nothing falls through what the investigator stands on. Near him a
+of flesh all fall in one world of it (`src/render/physics/fallen.ts`), stepped at a fixed 60 Hz by the picture's own clock. That clock runs on
+through a hit-stop, so the blow that kills holds them for its length (`hang`): what it struck hangs for those frames, and then falls. Its ground is the game's (`world.ground`), its walls are the game's colliders, so nothing falls through what the investigator stands on. Near him a
 capsule moves with him, and with every living foe: what is in the way is shouldered aside as it falls. What already lies gives way only to him and to great bodies (`FALLEN.great`), three things at a time (`trodden`): an ordinary foe steps over it.
 
 - **It is read lazily**: its WebAssembly comes beside the scene (`host.ts`, `kit.ts`; `tests/physicsLazy.test.ts` holds that nothing the game starts with imports it), and until it is there, or where a

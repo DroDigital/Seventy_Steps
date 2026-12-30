@@ -186,6 +186,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
       const cue = ev.outcome === 'guardBreak' ? null : cueFor(g, 'Hit', ev); // (a guard broken has been heard)
       if (cue) play(cue);
     },
+    fell: () => void recorded('bodyfall', g.ecs.c.transform.get(g.player.id)?.pos ?? null, AUDIO.eventRange, { gain: FALL_MIX.old, delay: FALL_MIX.his }),
   });
   /** What the blows, the falls and the revolver sound for themselves: their older cue is not played. */
   function heardWhole<K extends keyof GameEvents>(type: K, ev: GameEvents[K]): boolean {

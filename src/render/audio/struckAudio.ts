@@ -39,10 +39,10 @@ export function ringOf(weight: number): Sound | null {
   return [tone('sine', r.hz, dur, gain * 0.65, { attack: 0.05 }), tone('sine', r.hz + r.beat, dur, gain * 0.35, { attack: 0.05 })];
 }
 
-export function createStruckAudio(d: { g: Game; ear: ImpactEar; right: Readonly<V3>; daze: (amount: number) => void; ring: (sound: Sound) => void; before: (e: GameEvents['Hit']) => void }): StruckAudio {
-  const { g, ear, right, daze, ring, before } = d;
+export function createStruckAudio(d: { g: Game; ear: ImpactEar; right: Readonly<V3>; daze: (amount: number) => void; ring: (sound: Sound) => void; before: (e: GameEvents['Hit']) => void; /** The blow that kills him has been heard: his body goes down. */ fell: () => void }): StruckAudio {
+  const { g, ear, right, daze, ring, before, fell } = d;
   const fresh = struckHimReader();
-  let waiting: { e: GameEvents['Hit']; since: number | null }[] = [];
+  let waiting: { e: GameEvents['Hit']; since: number | null; placed: boolean }[] = []; // (`placed`: where on him it was will be found; it is not for a guard broken, nor for the blow of what is not there: struckRead.ts)
   let spokeAt = -1e9;
 
   function heard(s: StruckHim, seconds: number): void {
@@ -62,13 +62,15 @@ export function createStruckAudio(d: { g: Game; ear: ImpactEar; right: Readonly<
   return {
     hit(e) {
       if (e.lingering || e.target !== g.player.id || !LANDED.includes(e.outcome) || !ear.ready('himCloth')) return false;
-      waiting.push({ e, since: null });
+      waiting.push({ e, since: null, placed: e.outcome !== 'guardBreak' && !g.ecs.c.phantom.has(e.attacker) });
       return true;
     },
     update(seconds) {
       for (const s of fresh(seconds)) {
-        if (!s.guarded) waiting.shift(); // (the feed keeps the fight's order; one taken on his guard was not waited for)
+        const k = s.guarded ? -1 : waiting.findIndex((w) => w.placed); // (the feed keeps the fight's order; one taken on his guard was not waited for)
+        const its = k < 0 ? undefined : waiting.splice(k, 1)[0];
         heard(s, seconds);
+        if (its?.e.outcome === 'kill') fell();
       }
       if (!waiting.length) return;
       for (const w of waiting) w.since ??= seconds;

@@ -9006,3 +9006,50 @@ The old shaking of the lens for a wound is a quarter of what it was, since one p
   - *A companion's lantern* hangs still under a hand as the investigator's does: a companion's hand is never at it, so nothing changes.
 - **What the lantern's light sears** is told as a blow (`light`), and always as a lingering one: no body answers it, bleeds of it or is heard to be struck.
 - **A person's program** holds about 221 of the 224 numbers a device need give (`main`'s 218, and three for the wounds and the stains). The next thing drawn on a person has to make room first.
+
+## 2026-12-30, what was wrong in what a blow does (the author, once pull request 543 was in `main`: "fix and resolve all issues found on #543")
+
+What GitHub's own reviewers and its `validate` job wrote on the pull request could not be read in the session that did this (`gh` waits there for a leave nobody could give). So the
+faults were looked for afresh: every test on the joined tree, and four readings of the code by readers who had not written it, each of a part. Nothing had been lost or doubled in joining the
+two sides. What they found is mended below. Fourteen new tests hold the most of it, and those run on the code as it was failed there; the rest (the trace and the smoke of a shot, the
+nearest of the dead, phantoms among them, the shape of what was broken, the room's echo) was mended by reading.
+
+**After a cutscene.** The picture keeps a clock of its own that runs on while a cutscene holds the fight, and what was drawn by that clock was dated by the fight's. So once a cutscene had
+been seen, a struck foe no longer flashed or flinched, a shot had no trace, and fresh blood was drawn as long dried. The blood is of this work, the rest is older. All of it is dated by the
+picture's clock now (`seaTimeOf`).
+
+**The dead.**
+- *The killing blow* holds the falling body for as long as it holds the two who fight (`hang`). The physics ran on through that stop, though IMPACT.md said that it did not.
+- *A star-spawn's severed limb* creeps back to it again, as its tale has it: the physics had taken the limb, and it lay.
+- *A limb's pool* spreads from where the limb came to lie. It was dated from the body's first wound and so was laid whole in the air.
+- A body cut a second time was gone for one picture; a shot into a heap met any of the dead and not the nearest; a creature called back after its body had gone came back with the wounds it
+  died of, and is whole now.
+- Phantoms and those who are away no longer push the dead about.
+
+**The investigator struck.** When a foe landed the same blow twice running, the second was a blow from nowhere, at his chest and of no weight of its own. Each is found where it lands now.
+
+**What breaks.**
+- *A shot into the ground* ends where the ground is. It was known to a twelfth of the way only, so that the mark and the dust of a long shot came up to two metres short, and it was not heard to land.
+- *The violet flask* breaks what stands in its burst. Only the burning oil did.
+- A blow broken off no longer keeps what it had already met, so that the next one passed through it; a boss's double cannot shoot a cask to pieces; and the broken pieces do not come to rest on
+  the shape of the thing that was there.
+
+**A companion.** While a companion fires, the game takes them for the investigator. So their shot was heard as his own, all round and at full strength, its smoke hung at his hand, and its
+trace began there. All three are theirs now. Their stains and wounds go when they come back; a dead thing one of them has gone through can still be gone through by the other.
+
+**The sound.** A blow he turned with his guard, or a phantom's, could take the place of the next that landed, which then went unheard. The blow that kills him lets his body be heard to fall
+(`FALL_MIX.his`, 0.38 s after). Under a shot the room's answer to the bed gives way too: the bed was turned down and its echo was not.
+
+**In the tests.** A pattern in `tests/physicsLazy.test.ts` could have run for ever over a long line. The clock in `tests/surfaceRelief.test.ts` failed when the machine had other work: the two
+things it compares are now timed in turn, and up to twelve times over; what it asks is as it was.
+
+**Measured.** The whole of the tests with the slow audits, 11,515 in 926 files, and the demo's 21: all pass. The audits were run by hand this once, against the word of 2026-12-23, since what
+GitHub's `validate` said of them could not be read. Version 2.5.0 went out with these faults in it, so the changelog names what a player would have seen of them.
+
+**What fell short.** Nobody has heard the fall of his body or a companion's shot, nor felt how long a killing blow holds. The star-spawn's limb was not seen to creep in the running game: the
+one cut photographed took nothing off, and only the test shows it.
+
+**Left as it is.**
+- A ward that lands breaks nothing: it is a sign and not a blow.
+- What falls from a broken thing with no room about it lies at the investigator's feet, also when a companion broke it.
+- No stack of things to break stands across the line between two lots of the world, and a test holds that. One set down while the game runs is not looked at.
