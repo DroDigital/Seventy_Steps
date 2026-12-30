@@ -8524,3 +8524,35 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **The old noises are kept** for the case that a recording has not loaded.
 - **What fell short.** Nobody has heard any of it: it was judged by level, by spectrum and by the moment it falls on. Whether the breath on the dream's stair is a breath, and whether what turns over below is one time too many, is for the author's ear. `tools/audio_levels.py` could not be run here; the same measure was made by `tools/journey_sounds.mjs levels .`, which agrees with it to 0.1 dB on the recordings that were there.
 - **Noticed, and left alone.** The first line of the opening reaches full scale in the mix (-0 dBFS for half a second), and the title's theme stands some 6 to 8 dB over the lands. Neither was touched here.
+
+## 2026-12-28, written up on 2026-12-30: the title in black water, and the game made ready before its menu (asked: "Refine the title and main menu interface, and transition the background to a deep, abyssal blue-black.")
+
+The whole of the author's words, and how all of it looks and works, are in docs/TITLE.md. What was decided, and why:
+
+- **Three moving concepts first**, as asked; the author chose: "I want the "The thing in the deep"". The other two are not in the repository.
+- **The purple loop is a thing now, and not a pattern.** It hangs in black water, drawn only in its own small lights; one loop is 84 seconds without a seam, and some twenty seconds in it has turned to face the menu, and is an eye. The water is blue-black from the first moment there is a window, before any script has run, so
+  nothing flashes.
+- **The name stands lower** ("its current placement appears disproportionate during the full loop"): at 0.62 of the room over the menu, nearer the menu than the window's edge. The menu did not move. In a window that its menu fills there is no room for it, and there it stands as it stood.
+- **The bar under a chosen line is out** ("seamless integration, replacing the current pronounced styling"), with its cut edge, its hairlines and its lozenge. A pool of light without an edge breathes there, over one thread that swims from line to line. Every menu has it, the crash screen too: one light for the whole game was
+  worth more than one for the title.
+- **The phase before the menu** ("a pre-menu phase dedicated to shader compilation and asset preparation"): shaders are compiled and drawn with once, files read, surfaces painted on other threads, the land where one will wake raised. All there is to be seen of it is seventy lights that sink and catch on an Elder Sign that cannot be seen;
+  no bar, no figure, no word, and no sound until the menu. It ends after 45 seconds at the latest, and the rest goes on behind the menu.
+  - *Its price, taken knowingly*: the menu opens later. Measured on four slow cores with a graphics card that does nothing, a journey kept: menu after 17.3 s for 2.1, but Continue to the world 6.6 to 6.9 s for 24 to 25, and the whole way from the desktop to the world 25.7 s for 28. The longest the page stood still went from 3.7 s to 0.9,
+    behind water that goes on moving.
+  - *Not done*: a key to skip it (what it skipped would be waited for at once, in worse places), and making the likeliest save ready whole (thrown away whenever another is chosen).
+- **The water is drawn by a worker**, on a canvas of its own: nothing that keeps the page busy can make it stutter. Where a worker cannot draw the page does, and without WebGL 2 the blue-black ground stands alone.
+- **What fell short, or could not be judged.** The first start on a real graphics card, with nothing in its cache; the frame rate over the water there; the theme's entry by ear.
+
+## 2026-12-28 and 2026-12-29, written up on 2026-12-30: the world comes apart, and what is seen while another is made (asked: "significantly rework/overhaul and dramatically improve the current animated purple pixel haunt transition." and "Also improve and adapt the loading screen to the new high quality standards.")
+
+All of it is in docs/VEIL.md. What was decided, and why:
+
+- **What was wrong**, filmed frame by frame: a flat purple fringe ran over the screen in pixels nearly three times the game's, the same over a street and a snow field; then two thirds of the way was black with a small sign and a bar in it. It lay over the world and had nothing to do with it.
+- **The world itself comes apart.** Every place is a skin over the black water of the title. The sky opens first; then each of the picture's own pixels lets go, from the horizon in to the investigator, and last the lantern in their hand. It is made of what stands there and goes by how far off things are, so no two are alike. The other place
+  comes together about the same flame, what stands nearest first, so that whoever plays sees what they need at once.
+- **Each way goes its own way** (`data/passage.ts`): drawn up into the sky, in through the gate, down as ash, up past one who sinks. One transition for all of them was the fault to be mended.
+- **The loading screen is that water**, drawn while the page is busy, with seventy lights that show the sign, the very gate one walked into, or a stair of seventy steps. How far the making has come is told by how many are lit: the last comes when the world stands. The bar is gone. The words are twice as large as they were, and are read in
+  peace: the water is quiet behind them, and nothing is taken away sooner than it was.
+- **No way got longer**, but for a gate's last 0.3 s, and there one is seen walking all the while (the table in docs/VEIL.md).
+- **With reduced motion** nothing flies or turns: one picture goes and the other comes in the grain of the game's own dither.
+- **What fell short, or could not be judged.** The frame rate on a player's own graphics card. By night a land in a gate's window is brighter than it is once one stands in it.

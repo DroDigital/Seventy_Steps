@@ -64,18 +64,17 @@ Where a small window is filled by its menu (960×540 with a save, 640×360) ther
 **The light under a chosen line.** See below: it is every menu's.
 
 **Going down.** A choice begins the dream: the words drift up and thin out, the thing and its lights go up past us, faster and faster, and after 1.7 s
-there is only the snow, drawn out into long lines. Since 2026-12-30 it is heard, under the theme: the water shuts, and the thing goes by, turning over (`GOES_DOWN` in `src/data/journeySounds.ts`). Then the page has the world to make, and the water goes on: it stands in the place of the veil's
-dark, so there is no black picture between the menu and the world. The fall eases into a slow drift within two seconds; the place's name is written, as
-at the end of any journey; and over it the seventy come once more, this time up from under us, and light the sign from its root to its crown as the world
-is made. They are the same sign, in the same place and of the same size, that the veil shows on every journey after. When the world stands and the last
-light has landed (it is waited for 1.2 s at the most) the veil's own dark comes over the water, in 0.3 s, and breaks open upon the world as it always did.
+there is only the snow, drawn out into long lines. Since 2026-12-30 it is heard, under the theme: the water shuts, and the thing goes by, turning over (`GOES_DOWN` in `src/data/journeySounds.ts`). Then the page has the world to make, and the water goes on, so there is no
+black picture between the menu and the world. The fall eases into a slow drift within two seconds; the place's name is written, as at the end of any journey; and over it the seventy come once more, this time up from under us, and light the sign from its root to its crown as the world
+is made. They are the same sign, in the same place and of the same size, as on every journey after. When the world stands and the last light has landed (it is waited for 1.2 s at the most) the sign's lights run back into one flame, the flame goes to where the lantern hangs, and the world
+comes together about it: from here on it is a journey like any other (docs/VEIL.md, which took the place of the old veil's dark here a day after this was built).
 
-**A new game** goes the same way down, and the first page of its beginning comes up out of the same water.
+**A new game** goes the same way down, and the first page of its beginning comes up out of the same water. When the opening ends its mist falls away over that water again, with the sign already coming in it (2026-12-30: it had cut from black to blue).
 
 **The dream begun anew** after an ending has no menu: the water, the seventy, and down.
 
 **With reduced motion** nothing falls, swims, sways or turns: the lights come and go where they are, the thing hangs lit and still, and the way down is a
-dusk and a dawn. **Without WebGL 2** the water's ground stands alone, and nobody waits for a light: the way in has the veil's own dark and sign.
+dusk and a dawn. **Without WebGL 2** the water's ground stands alone, and nobody waits for a light: on the way in there is that ground, with the place's name on it.
 
 **In a browser** no sound is let out before a key or a click. There alone something is said, "press any key", under the finished sign, and only once
 the browser has refused. A key pressed while the lights are still coming counts.
@@ -101,7 +100,7 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 |---|---|
 | The colours of the ground | `src/data/abyss.ts` |
 | The way in, from ready to the world | `src/ui/titleFlow.ts`; what the page was opened for: `src/ui/entry.ts`; the first code to run: `src/boot.ts` |
-| The water in the place of the veil's dark | `src/ui/veil.ts` (`Under`: what stands there), `src/ui/journeys.ts` (what the way in waits for) |
+| The water while the world is made | `src/ui/veil.ts` (`darken`: it takes the water over from the title), `src/ui/journeys.ts` (what the way in waits for); what is seen and heard there: [VEIL.md](VEIL.md) |
 | The menu, the name's place, its opening and going | `src/ui/titleScreen.ts`, `titleWake.ts`, `titleCall.ts` ("press any key") |
 | The water on the page: its canvas, its worker, its grid | `src/ui/deep.ts` |
 | The picture | `src/render/deep/`: `moment.ts` (the clock, pure: what is seen at a moment), `seventy.ts` (pure: the lights' places), `thing.ts` and `water.ts` (GLSL), `picture.ts` (WebGL 2), `runner.ts` and `deepWorker.ts` (its thread) |
