@@ -23,7 +23,7 @@ import type { MapView } from './mapView';
 import { workArt } from './mapArt';
 import { UNIT, type MapPainter } from './mapPainter';
 import { titled } from './menuParts';
-import { sharpness } from './uiScale';
+import { hudSharpness } from './uiScale';
 
 export interface Minimap {
   update(): void;
@@ -87,7 +87,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       const realm = realmOf(region);
       const view: MapView = { cx: p.x, cz: p.z, scale: GLASS / EXPLORE.minimap, w: GLASS * 2, h: GLASS * 2 };
       const yaw = minimapYaw(g, northUp()); // yaw 0 looks north; turning right lessens it
-      const across = Math.round(WIDE * Math.min(COMPASS.finest, Math.max(1, sharpness()))); // as sharp as the screen (2026-12-25)
+      const across = Math.round(WIDE * Math.min(COMPASS.finest, Math.max(1, hudSharpness()))); // as sharp as the screen (2026-12-25)
       const fine = across / WIDE;
       if (canvas.width !== across) [canvas.width, canvas.height] = [across, Math.round(HIGH * fine)];
       if (winds !== localeId()) [winds, letters] = [localeId(), t('hud.compass').split(' ')];

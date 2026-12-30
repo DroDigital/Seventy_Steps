@@ -102,7 +102,7 @@ export async function startLab() {
       if (clock.rate !== 1) for (const a of document.getAnimations()) if (a.playbackRate !== clock.rate) a.updatePlaybackRate(clock.rate);
       l.looking();
       l.hud.update(camera);
-      l.coop.update(camera, view, false);
+      l.coop.update(camera, false);
     };
     raf = requestAnimationFrame(frame);
     await clock.wait(60);

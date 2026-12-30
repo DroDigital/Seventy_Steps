@@ -54,7 +54,7 @@ describe('every foe strikes (round 19: skirmishers held a ring their own blows c
       steps(g, 600);
       expect(struck, id).toBe(0);
       expect(g.ecs.c.brain.get(foeIn(g, id))!.state, id).toBe('follow');
-      expect(said.filter((t) => t.endsWith('· AT YOUR SIDE')), id).toHaveLength(1);
+      expect(said.filter((t) => t.endsWith('· At your side')), id).toHaveLength(1);
     }
   });
 });

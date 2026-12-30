@@ -4,7 +4,8 @@
  */
 
 import { Vector3, type Camera } from 'three';
-import { pictureBox, uiScale } from './uiScale';
+import { CORNERS } from '../data/hudTuning';
+import { hudScale, pictureBox } from './uiScale';
 
 /** 0..1 from the picture's left and top; `ahead`, whether it is before the camera at all. */
 export interface Spot {
@@ -20,8 +21,17 @@ export function onPicture(p: { x: number; y: number; z: number }, camera: Camera
   return { x: (v.x + 1) / 2, y: (1 - v.y) / 2, ahead: v.z < 1 };
 }
 
+/** How high the top of a thing may stand on a layer `w` across, its middle at `x` and `half` to either side, to be out of the corners the vitals and the compass have. */
+export function underCorners(x: number, half: number, top: number, w: number): number {
+  const { vitals, compass } = CORNERS;
+  let least = top;
+  if (x - half < vitals.across) least = Math.max(least, vitals.down);
+  if (x + half > w - compass.across) least = Math.max(least, compass.down);
+  return least;
+}
+
 /** The HUD's layer (ui/uiScale.ts PICTURE_LAYER) in its own pixels. */
 export function layerSize(): { w: number; h: number } {
   const box = pictureBox(innerWidth, innerHeight);
-  return { w: box.width / uiScale(), h: box.height / uiScale() };
+  return { w: box.width / hudScale(), h: box.height / hudScale() };
 }

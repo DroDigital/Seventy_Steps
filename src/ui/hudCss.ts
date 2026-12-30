@@ -17,6 +17,8 @@ export const LILAC = '#c3b3ec';
 /** What favours the investigator, and what harms them or is wanting (the menus' two, a little lighter: they lie over the world and not on the dark). */
 export const GOOD = '#9bdba9';
 export const BAD = '#f0998a';
+/** Who fights beside the investigator: a companion, an ally's plate. */
+export const ALLY = '#a9dcd4';
 /** What the Unmoored mind takes from the body, and what the mind has just lost. */
 export const MAGENTA = '#b04a82';
 
@@ -26,7 +28,7 @@ export const EASE = 'cubic-bezier(.16,.84,.3,1)';
 const TRACK = 'background:linear-gradient(180deg,rgba(5,4,8,.9),rgba(24,18,24,.7));box-shadow:0 0 0 1px rgba(10,7,10,.82),0 0 0 1.7px rgba(196,166,110,.34),0 2px 6px rgba(0,0,0,.66)';
 
 const LAYERS = `
-[data-hud] .layer{position:absolute;inset:0;transition:opacity .22s}`;
+[data-hud] .layer{position:absolute;inset:0;isolation:isolate;transition:opacity .22s}`;
 
 /** The instrument itself is a canvas (ui/instrument.ts; data/instrumentTuning.ts has its measures); what is written beside it and carried under it stands here. */
 const VITALS = `
@@ -139,7 +141,7 @@ const SCENE = `
 [data-hud] .plate[data-held='1']{color:${BRIGHT};z-index:1}
 [data-hud] .plate[data-held='1'] .name{${STRONG}}
 [data-hud] .plate[data-held='1'] .life{height:5px;box-shadow:0 0 0 1px rgba(8,5,8,.88),0 0 0 1.8px rgba(214,186,126,.5),0 1px 4px rgba(0,0,0,.8)}
-[data-hud] .plate[data-ally='1']{color:#a9dcd4}
+[data-hud] .plate[data-ally='1']{color:${ALLY}}
 [data-hud] .plate[data-ally='1'] .fill{background:linear-gradient(180deg,#a5ddd3,#569a90 45%,#2f625c)}
 [data-hud] .plate[data-open='1'] .life{box-shadow:0 0 0 1px rgba(8,5,8,.88),0 0 0 2px #f2cc74,0 0 9px 2px rgba(246,196,92,.6)}
 [data-hud] .plate[data-open='1'] .worn i{background:#f6d07c;box-shadow:0 0 5px rgba(246,196,92,.8)}
@@ -204,6 +206,95 @@ const COMPASS_CARD = `
 [data-hud] .compass canvas{position:absolute;display:block}
 [data-hud] .compass .hour{position:absolute;left:-90px;width:180px;top:${COMPASS.rim + 6}px;text-align:center;font-size:14px;line-height:18px;font-style:italic;color:${INK}}`;
 
+/** The quest followed (ui/questTracker.ts), under the compass: what is asked is a line in a journal, crossed out when it is done and the next one written in. */
+const QUEST = `
+[data-hud] .track{position:absolute;right:16px;top:${COMPASS.night.at + COMPASS.night.moon + 10 + COMPASS.rim + 6 + 18 + 12}px;width:min(250px,34%);isolation:isolate;text-align:right;opacity:0;transition:opacity .7s}
+[data-hud] .track::before{content:'';position:absolute;z-index:-1;inset:-30px -70px -34px -56px;background:${shadeGround(0.42)}}
+[data-hud] .track .title{font-size:15px;line-height:20px;${STRONG};color:${BRASS};transition:color 1.2s}
+[data-hud] .track .rule{height:1px;margin:4px 0 5px;transform:scaleX(.5);transform-origin:right;transition:transform 1.2s ${EASE};background:linear-gradient(270deg,${BRASS},rgba(216,189,134,0))}
+[data-hud] .track .goal{font-size:15px;line-height:21px;color:${INK};text-wrap:balance}
+[data-hud] .track .goal .line{background:linear-gradient(currentColor,currentColor) 0 56%/0 1px no-repeat;transition:background-size .5s ${EASE},opacity .4s .5s}
+[data-hud] .track .goal[data-done='1'] .line{background-size:100% 1px;opacity:0}
+[data-hud] .track .way{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin-top:3px;font-size:14px;line-height:19px;color:${DIM}}
+[data-hud] .track .way svg{display:block;flex:none;overflow:visible;fill:currentColor;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000)}
+[data-hud] .track[data-new='1'] .title{color:${BRIGHT}}
+[data-hud] .track[data-new='1'] .rule{transform:none}
+[data-hud] .track .other{margin-top:12px}
+[data-hud] .track .other .heading{font-size:13px;line-height:18px;color:${GOOD}}
+[data-hud] .track .other .name{font-size:14px;line-height:20px;color:${INK}}`;
+
+/** What was picked up (ui/lootFeed.ts): one dark with no edge under the whole list, there while a line of it is. */
+const LOOT = `
+[data-hud] .loot{position:absolute;right:16px;isolation:isolate;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+[data-hud] .loot::before{content:'';position:absolute;z-index:-1;inset:-30px -70px -26px -90px;background:${shadeGround(0.46)};opacity:0;transition:opacity .5s}
+[data-hud] .loot[data-on='1']::before{opacity:1}
+[data-hud] .loot .row{display:none;align-items:baseline;justify-content:flex-end;gap:8px;line-height:22px;white-space:nowrap}
+[data-hud] .loot .whose{font-size:13px;${STRONG};color:${ALLY}}
+[data-hud] .loot .sign{width:20px;align-self:center;font-size:17px;line-height:1;text-align:center}
+[data-hud] .loot .name{font-size:15px;color:${INK}}
+[data-hud] .loot .many{font-size:15px;${STRONG};color:${BRIGHT};margin-left:-3px}
+[data-hud] .loot .tail{font-size:13px;color:${DIM}}
+[data-hud] .loot .row[data-refused='1'] .name{color:${DIM}}
+[data-hud] .loot .row[data-refused='1'] .tail{color:${BAD}}`;
+
+/** The companion (ui/coopHud.ts): the investigator's instruments at four fifths of their size, over the counts; their mark over their head, and the one on the foe they have locked on to. */
+const COMPANION = `
+[data-hud] .second{position:absolute;right:16px;bottom:88px;height:88px;isolation:isolate;transition:opacity .3s}
+[data-hud] .second::before{content:'';position:absolute;z-index:-1;inset:-40px -70px -34px -50px;background:${shadeGround(0.44)}}
+[data-hud] .second .says{position:absolute;left:79px;right:0;top:41px;display:flex;align-items:baseline;gap:8px;white-space:nowrap;font-size:14px;line-height:19px;color:${INK}}
+[data-hud] .second .arm{overflow:hidden;text-overflow:ellipsis}
+[data-hud] .second .state{color:${BAD}}
+[data-hud] .second .state[data-calm='1']{color:${ALLY}}
+[data-hud] .second .state:empty{display:none}
+[data-hud] .second .belt{left:76px;top:61px;transform:scale(.82);transform-origin:0 0}
+[data-hud] .tag{position:absolute;left:0;top:0;width:0;height:0;display:none;color:${ALLY}}
+[data-hud] .tag .two{position:absolute;left:-20px;width:40px;top:-11px;text-align:center;font-size:15px;line-height:22px;${STRONG};letter-spacing:1px}
+[data-hud] .tag[data-down='1']{color:${BAD}}
+[data-hud] .tag svg{position:absolute;left:-22px;top:-22px;overflow:visible;fill:none;stroke-width:2.6}
+[data-hud] .tag .bed{stroke:rgba(6,4,8,.78);stroke-width:5}
+[data-hud] .tag .time{stroke:currentColor;stroke-linecap:round;transform:rotate(-90deg)}
+[data-hud] .tag .time[data-raised='1']{stroke:${GOOD}}
+[data-hud] .tag .points{position:absolute;left:0;top:0}
+[data-hud] .tag .points svg{left:0;top:0;fill:currentColor;filter:drop-shadow(0 0 1.5px #000)}
+[data-hud] .theirs{position:absolute;left:0;top:0;width:0;height:0;display:none}
+[data-hud] .theirs svg{position:absolute;left:-12px;top:-12px;overflow:visible;fill:none;stroke-linejoin:round}`;
+
+/** The first steps' card, at the lower left (ui/tipCard.ts). */
+const CARD = `
+[data-hud] .card{position:absolute;left:16px;bottom:40px;max-width:min(360px,40%);isolation:isolate;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s ${EASE}}
+[data-hud] .card[data-on='1']{opacity:1;transform:none}
+[data-hud] .card::before{content:'';position:absolute;z-index:-1;inset:-36px -80px -40px -60px;background:${shadeGround(0.48)}}
+[data-hud] .card .head{font-size:15px;line-height:20px;${STRONG};color:${BRASS}}
+[data-hud] .card .step{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:15px;line-height:20px;color:${INK}}
+[data-hud] .card .step[data-done='1']{color:${DIM}}
+[data-hud] .card .step kbd{gap:5px;flex:none}
+[data-hud] .card .step kbd svg{display:block;flex:none}
+[data-hud] .card .tick{font-size:15px;color:${GOOD}}`;
+
+/** A picture under `UI.hudNarrow` across (ui/uiScale.ts): a phone, a small window, the interface set large. The first steps' card stands over the prompt's line instead of beside it, what is said has the
+ * width between the corners, the quest is set closer, makes way for a notice and for the list of what was picked up and leaves the other, nearer one to the journal, and a companion's instruments stand under the investigator's own. */
+const NARROW = `
+[data-narrow]{--narrow:1}
+[data-narrow] [data-hud][data-words] :is(.track,.loot,.card,.hour,.said,.heard){opacity:0!important;transition:opacity .3s}
+[data-narrow] [data-hud] .card{bottom:118px;max-width:218px}
+[data-narrow] [data-hud] .card .step{line-height:18px}
+[data-narrow] [data-hud] .middle{width:62%;bottom:16px}
+[data-narrow] [data-hud] .horror{width:100%}
+[data-narrow] [data-hud] .horror .name{font-size:24px;line-height:30px}
+[data-narrow] [data-hud] .track{width:min(210px,32%);margin-top:-9px}
+[data-narrow] [data-hud] .track .title{font-size:14px;line-height:18px}
+[data-narrow] [data-hud] .track .rule{margin:3px 0}
+[data-narrow] [data-hud] .track .goal{font-size:14px;line-height:18px}
+[data-narrow] [data-hud] .track .way{margin-top:1px;font-size:13px;line-height:17px}
+[data-narrow] [data-hud]:has(.slot[data-on='1'] :is(.said,.heard)) .track{opacity:0!important;transition:opacity .2s}
+[data-narrow] [data-hud] .track .other{display:none!important}
+[data-narrow] [data-hud]:has(.loot[data-on='1']) .track{opacity:0!important;transition:opacity .2s}
+[data-narrow] [data-hud] .loot{gap:0;bottom:78px!important}
+[data-narrow] [data-hud] .loot .row{line-height:21px}
+[data-narrow] [data-hud] .loot .row:nth-last-child(n+5){display:none!important}
+[data-narrow] [data-hud] .second{right:auto;left:16px;bottom:auto;top:146px}
+[data-narrow] [data-hud][data-two='1'] .card{bottom:62px}`;
+
 const KEYS = `
 [data-hud] kbd{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:26px;height:24px;padding:0 7px 1px;font-family:inherit;font-size:14px;line-height:1;letter-spacing:0;font-style:normal;${STRONG};color:${BRIGHT};background:linear-gradient(180deg,#2a2633,#1a1722);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff1f,0 2px 0 #0b0910,0 0 0 1px #00000088,0 1px 7px rgba(0,0,0,.6);text-shadow:none;white-space:nowrap}
 [data-hud] kbd.pad{border-radius:12px;background:linear-gradient(180deg,#24303a,#171f27);color:#dfe8ea}
@@ -219,6 +310,8 @@ const still = (rules: string): string => `${rules.replace(/&/g, ":root[data-moti
 const STILL = still(`
 & .vitals[data-quiet] .health,& .vitals[data-quiet] .breath,& .vitals[data-quiet] .mind,& .vitals[data-quiet] .thing{transform:none;transition:opacity .4s}
 & .slot,& .slot[data-on]{transition:opacity .24s}
+& .card,& .card[data-on]{transform:none;transition:opacity .45s}
+& .track .rule{transition:none}
 & .asks svg{animation:none}`);
 
 /** Puts the sheet on the page, once. */
@@ -226,6 +319,6 @@ export function hudCss(): void {
   if (document.getElementById('hud-css')) return;
   const sheet = document.createElement('style');
   sheet.id = 'hud-css';
-  sheet.textContent = [ROOT, KEYS, LAYERS, SCENE, VITALS, BELT, QUIET_WALK, MIDDLE, HORROR, COMPASS_CARD, COUNTS, STILL].join('\n');
+  sheet.textContent = [ROOT, KEYS, LAYERS, SCENE, VITALS, BELT, QUIET_WALK, MIDDLE, HORROR, COMPASS_CARD, QUEST, COUNTS, LOOT, COMPANION, CARD, NARROW, STILL].join('\n');
   document.head.append(sheet);
 }

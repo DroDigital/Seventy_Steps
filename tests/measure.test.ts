@@ -248,6 +248,6 @@ describe('the measure of a horror', () => {
     startMove(b.g.ecs.c.actor.get(b.g.player.id)!, 'inject');
     steps(b.g, 40);
     expect(h.hp).toBeCloseTo(1 + Math.round(h.max * REAGENT.heal * MEASURE.dose), 0);
-    expect(said.join()).toMatch(/REAGENT/);
+    expect(said.join()).toMatch(/used to the Reagent/);
   });
 });

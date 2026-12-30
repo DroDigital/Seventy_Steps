@@ -7,6 +7,7 @@
  */
 
 import { t } from '../core/i18n';
+import { LINES } from '../data/hudTuning';
 import { GUN, LAUDANUM, REAGENT, SIM, STAMINA } from '../data/tuning';
 import { HEART } from '../render/feel';
 import type { Game } from '../systems/components';
@@ -21,6 +22,7 @@ import { el } from './hudKit';
 import { createInstrument } from './instrument';
 import { callsForLaudanum, createMindHud } from './mindHud';
 import type { Say } from './notices';
+import { layerSize } from './onPicture';
 import { shadeGround } from './softShade';
 
 const ASKED_MS = 1700; // a can of oil that is not there, asked for, is seen this long
@@ -100,6 +102,7 @@ export function createVitals(g: Game, parent: HTMLElement, say: Say): Vitals {
           heart: HEART,
           bleeds: bleeding(g),
           quiet: calm > 0.12,
+          room: layerSize().w - LINES.clear,
         },
         now,
       );

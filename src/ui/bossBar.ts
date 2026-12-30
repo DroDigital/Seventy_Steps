@@ -40,15 +40,18 @@ export interface HorrorBar {
 const hexOf = (c: readonly number[]): string => `#${c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
 const luma = (hex: string): number => [1, 3, 5].reduce((sum, i, k) => sum + [0.2126, 0.7152, 0.0722][k] * (parseInt(hex.slice(i, i + 2), 16) / 255), 0);
 
-/** The lit top, the body and the foot of a horror's bar: its blood's, or, where it has none, its light's (that of what it throws), never so dark that it sinks into the empty part nor so bright that it is a slab. */
+/**
+ * The lit top, the body and the foot of a horror's bar: its blood's, or, where it has none or only the black oil that eight of them share, its light's (that of what it throws: the King's is yellow, the Black
+ * Goat's green), never so dark that it sinks into the empty part nor so bright that it is a slab.
+ */
 export function veinOf(id: string): readonly [hi: string, mid: string, lo: string] {
   const blood = goreOf(id)[1];
-  if (blood !== 'none') return VEINS[blood];
   const light = BOSS_ATTACK_THEME[id]?.line;
+  if (blood !== 'none' && (blood !== 'black' || !light)) return VEINS[blood];
   if (!light) return VEINS.red;
-  let mid = blend(hexOf(light), '#8d8578', 0.26);
+  let mid = blend(hexOf(light), '#8d8578', 0.1);
   for (let i = 0; i < 4 && luma(mid) < 0.3; i++) mid = blend(mid, '#e6dfce', 0.16);
-  for (let i = 0; i < 4 && luma(mid) > 0.56; i++) mid = blend(mid, '#14101a', 0.18);
+  for (let i = 0; i < 6 && luma(mid) > 0.54; i++) mid = blend(mid, '#000000', 0.12); // (darker by black, which keeps its hue)
   return [blend(mid, '#ffffff', 0.38), mid, blend(mid, '#07050a', 0.58)];
 }
 

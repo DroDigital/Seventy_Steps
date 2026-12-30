@@ -98,7 +98,11 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
   const promptLine = createPromptLine(column);
   const horrors = column.slot();
 
-  const banner = createBanner(); // a death, a horror's fall, a place: the great words (banner.ts)
+  let wordsUp = false; // the great words are on the screen: in a narrow picture they have its middle to themselves (hudCss.ts), and a notice waits for them
+  const banner = createBanner((on) => { // a death, a horror's fall, a place (banner.ts)
+    wordsUp = on;
+    root.toggleAttribute('data-words', on);
+  });
   const great = { show: ((...a: Parameters<typeof banner.show>) => void (dying || banner.show(...a))) as typeof banner.show };
   const vitals = createVitals(g, own, notices.say);
   const bosses = createBossHud(g, { over: root, builds, horrors, say: notices.say, great });
@@ -176,6 +180,8 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
     update(camera) {
       const now = performance.now();
       const open = menuOpen();
+      const two = g.coop ? '1' : '0'; // (a companion's instruments are on the screen too: ui/hudCss.ts)
+      if (root.dataset.two !== two) root.dataset.two = two;
       realms.update();
       partCards.update();
       hours.update();
@@ -198,12 +204,13 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
       minimap.update();
       counters.update(now, calmNow.hud > QUIET_FROM);
       seeCarried();
-      lootFeed.update(now);
+      const behind = wordsUp && document.documentElement.hasAttribute('data-narrow'); // (uiScale.ts: what lies under the great words there waits for them)
+      lootFeed.update(now, behind);
       quest.update();
 
       // the middle
       whispers.update(now, !open);
-      notices.update(now, open && g.sheltered, !dying && !cardsHeld()); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
+      notices.update(now, (open && g.sheltered) || behind, !dying && !cardsHeld()); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
       promptLine.show(open ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 

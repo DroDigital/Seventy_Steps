@@ -64,7 +64,8 @@ while the eye turns under it.
 
 #### Always looking about
 It looks as eyes do, in leaps (a leap takes a tenth of a second and less, and lands a little past or short) and holds between them, with a fine tremor. How often and how far runs on from one end of the mind to the other, not in four steps (`src/data/eyeTuning.ts`): at a hundred it holds a look for one to two seconds and strays
-little; at seventy it looks twice at the same place; at forty it holds nothing for more than half a second; below, it darts, starts, stares and darts again. A whole mind watches what threatens it (a foe locked on, one that winds up out of sight); a broken one looks at what is not there. A blow draws the
+little; at seventy it looks twice at the same place; at forty it holds nothing for much more than half a second; below, it darts, starts, now and then stares, and darts again. A stare is long and a look is not, so stares are rare (four to six in a hundred): with one in five, as it was first set, the Unmoored eye rested more than any other (measured on
+2026-12-30: still for half of the time), which is the contrary of what was asked. A whole mind watches what threatens it (a foe locked on, one that winds up out of sight); a broken one looks at what is not there. A blow draws the
 eye to where it came from, a loss that jolts throws the pupil wide. By a lamp it is mending: the pupil narrows, the light in it is a flame's, it calms.
 
 #### From one to the next
@@ -99,7 +100,7 @@ instrument stands there without its eye, painted as the companion's is (`src/ui/
 - A brass pocket compass, 140 px: the ground seen, clearer than it was; N, E, S and W on its rim, turning with the view (or north up, as set). The investigator's arrow is over everything, and what lies under it gives way.
 - Below it the night: the moon on its arc with the hours marked, and the hour's name.
 ### The quest followed
-- Under the compass, as it was built (2026-11-14), at the menus' sizes: title 14 px in brass, what is asked 15 px, the way 14 px.
+- Under the compass, where it was built (2026-11-14), at the menus' sizes: title in brass over a hairline, what is asked 15 px, the way 14 px. What has been done is crossed out for a second before the next line is written in.
 ### What is picked up, and the counts (bottom right)
 - The list stands as it was made on 2026-12-28; its type comes to 13 px and over. The counts have the menus' purse: the game's own mark, the word, the figure at 20 px. When a level is within reach the count turns
   green and bears the Elder Sign, where it is to be spent.
@@ -112,7 +113,7 @@ From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what
 - **The gaze and the stone** (what a horror lays on one until it breaks) stand here in the middle, where the eyes are, and no longer in the far corner.
 
 ### A horror
-- Its name in the engraved capitals, 26 px, over the middle of a bar half the picture wide, in the colour of its own blood or light and not everyone's red. It comes as the fight begins: the hairline is drawn from the middle out, the bar fills, the name comes up like ink.
+- Its name in the engraved capitals, 26 px, over the middle of a bar half the picture wide, in the colour of its own blood and not everyone's red (`veinOf` in `ui/bossBar.ts`); one whose blood is black, or that has none, has the colour its blows warn in, for a black bar cannot be read. It comes as the fight begins: the hairline is drawn from the middle out, the bar fills, the name comes up like ink.
 - A notch where each later phase begins; passed, it breaks and a light runs down the bar, which is darker from then on.
 - **Its stance**: a brass hairline under the bar that grows from the middle as heavy blows wear it down and meets the ends as it breaks; then it burns while the opening lasts. Unworn, it is not there.
 - Dead, the bar runs dry, frays and is gone in a breath and a half, not between two frames.
@@ -123,14 +124,24 @@ From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what
 - **A common foe's plate**: name 13 px, bar 5 px, its poise worn under it while it is the one locked on; gold while it stands open.
 - **A blow from out of sight**: a faint crescent about the middle of the picture, on the side it comes from, from when a foe that is off the picture winds up at the investigator until it falls. Three at most, never for one that can be seen.
 
+- **The corners are kept free** (`CORNERS` in `data/hudTuning.ts`, `underCorners` in `ui/onPicture.ts`): a plate or a word at a foe that would lie over the vitals or the compass is set under them; a plate that would have to go farther than 46 px from its foe is left out, unless that foe is locked on. Words at one foe stand under each other.
+
 ### The companion (local co-op)
-- The same instruments, smaller, at the lower right: a dial with II, the two lines, what they carry.
+- The same instruments at four fifths of the size, at the lower right over the counts: a dial with II in the place of the eye, the two vessels, what is in their hand, Reagent and revolver. The ring is whole while they stand; struck down it is the time they have left, and as they are raised it fills in green. Over their head a small II with the
+  same ring; at the picture's edge, pointing, when they are out of it.
 
 ### First steps, keys
 - One key cap everywhere: the menus'. The card keeps its corner; type 14 and 15 px.
 
+## A narrow picture: a phone, a small window, the interface set large (2026-12-30)
+The game is not on phones yet; it runs in a browser, where one may open it. A phone's screen on its side is a picture 693 px wide, one held upright 390, and at 150% interface a 1280 window leaves 853. There the corners ran into each other.
+- **The HUD has a scale of its own** (`--hud`, `hudScaleFor` in `ui/uiScale.ts`): the interface's, but never so large that its layout has less than `UI.hudAcross` (640) across. So on a phone held upright all of it is there, small, inside the letterboxed picture.
+- **Under `UI.hudNarrow` (940) across** the page bears `data-narrow` and the parts are set closer (`NARROW` in `ui/hudCss.ts`): the first steps' card over the prompt's line; the quest tighter, its second entry left to the journal, and out of sight while a notice or the list of what was picked up is on; the companion's instruments under the investigator's. The two vessels are drawn to a shorter scale
+  there, so that thirty levels of Vigour do not run into the compass (`room` in `ui/bodyVessels.ts`).
+- **The great words** stand between the vitals and the compass where there is room; in a narrow picture under both. What would lie beneath them makes way, and a notice and the list of what was picked up wait until they have gone. They are never wider than the picture, wide or narrow.
+
 ## Sound
-What the HUD does is mostly silent. Three small sounds, in code: a press that cannot be met (short, dull, out of breath or an empty glass), the glass of the dial cracking under the band's own sting, and a level come within reach (one far soft bell, once for each level).
+What the HUD does is mostly silent. Four small sounds, made in code (`data/sounds.ts`): a run or a roll with no breath for it, a dose or a flask there is none of, the glass of the dial cracking (Fractured and Unmoored, in the place of the band's own sting), and a level come within reach (two low notes, far off, once for each level: `LevelReady`).
 
 ## What holds for all of it
 - Nothing under 13 px. Nothing under 4.5:1 over what it stands on (3:1 from 24 px), over snow and over fog as in the dark: a halo on every word, and behind each cluster a dark that has no edge (`ui/softShade.ts`).
@@ -147,5 +158,7 @@ The corners (round 52, the author's), the bands' colours, the great words and th
 
 ## How it is seen and checked
 - `node tools/hud_lab.mjs <out dir> [state ...]`: the whole HUD over a still, with a game and no 3D renderer; every state in about a minute; `--check` finds words under 13 px, hard to read, cut off or lying on one another; `--strip` gives rows of frames for what moves.
-- `node tools/hud_shots.mjs <out dir> [state ...]`: the same in the running game.
-- In the four languages, at 75, 100 and 150% text, with keys and a pad, at 960×540, 1280×720, 1280×800 and 1920×1080, with motion and without, over the dark, over snow and over the Dreamlands.
+- `node tools/hud_sizes.mjs <out dir> [--sizes desktop,phone] [--scene sign|foe|boss] [state ...]`: the running game, or a finished build, at a desktop's and a phone's sizes from one view, to lay two versions side by side.
+- `node tools/hud_shots.mjs <out dir> [state ...]`: single states in the running game.
+- `tests/hudInstrument.test.ts` holds the dial, the gaze, the vessels, the belt and what is said at the foes; `tests/plateLayout.test.ts` the plates; `tests/greatWords.test.ts` the great words.
+- Checked so on 2026-12-30, every state: English at 640×360, German at 1280×720, French at 150%, Spanish at 960×540, a pad at 960×540 and 150%, reduced motion with north up at 1920×1080, the third typeface with German at 150%.

@@ -456,7 +456,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
           if (softened) pipeline.again();
           photo.after();
           hud.update(camera);
-          coopHud.update(camera, canvas, extras.hidesHud);
+          coopHud.update(camera, extras.hidesHud);
           return;
         }
         placeCamera(camera, game, alpha, still || extras.hidesHud ? 0 : hud.calm); // (round 80: the quiet walk draws the camera back a little)
@@ -554,7 +554,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
-        coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active);
+        coopHud.update(camera, cinema.active || extras.hidesHud || !!editor?.active);
         extras.update(pipeline.renderer.info.render.calls, pipeline.renderer.info.render.triangles);
         if (!panel) return;
         panel.refresh();

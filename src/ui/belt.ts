@@ -53,6 +53,7 @@ export function createBelt(parent: HTMLElement): Belt {
   const root = el('', '', parent);
   root.className = 'belt';
   const ticks: ((now: number) => void)[] = [];
+  const unsaid: (() => void)[] = [];
 
   const add = (art: Drawing, glow = 'rgba(255,220,150,.75)'): Thing => {
     const it = el('', '', root);
@@ -86,6 +87,8 @@ export function createBelt(parent: HTMLElement): Belt {
       setStyle(under, 'color', !called && !said && keptIn ? keptIn : '');
     });
     const say = (word: string, seconds: number = BELT.said): void => void ([said, until, hold] = [word, -1, seconds]);
+    const unsay = (): void => void (said = '');
+    unsaid.push(unsay);
     return {
       root: it,
       show: (on) => void (it.hidden !== !on && (it.hidden = !on)),
@@ -110,6 +113,7 @@ export function createBelt(parent: HTMLElement): Belt {
         setStyle(lasts, 'transform', `scaleX(${share.toFixed(3)})`);
       },
       refuse(word) {
+        for (const other of unsaid) other(); // one answer at a time: "none left" is wider than the thing it stands under
         say(word, BELT.asked);
         const at = (x: number, k: number): Keyframe => ({ transform: reducedMotion() ? 'none' : `translateX(${x}px)`, filter: `brightness(${1 + 0.5 * k}) drop-shadow(0 0 ${6 * k}px rgba(236,88,66,${k}))` });
         it.animate?.([at(0, 1), at(-3, 1), at(3, 0.8), at(-2, 0.55), at(1, 0.3), at(0, 0)], { duration: 420, easing: 'ease-out' });

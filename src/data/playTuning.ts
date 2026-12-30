@@ -137,8 +137,11 @@ export const DIFFICULTY_IDS = Object.keys(DIFFICULTIES) as DifficultyId[];
 export const DEFAULT_DIFFICULTY: DifficultyId = 'deep';
 export const isDifficulty = (v: unknown): v is DifficultyId => typeof v === 'string' && Object.hasOwn(DIFFICULTIES, v);
 
-/** The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. */
-export const UI = { baseHeight: 720, least: 1, most: 2.5 };
+/**
+ * The UI's scale (ui/uiScale.ts): 1 at a window this tall, and never below or above these. The HUD alone goes lower: its corners need `hudAcross` pixels between them, so on a picture
+ * narrower than that (a phone held upright, a small window with the interface set large) it is drawn smaller; under `hudNarrow` its parts are set closer (ui/hudCss.ts).
+ */
+export const UI = { baseHeight: 720, least: 1, most: 2.5, hudAcross: 640, hudNarrow: 940 };
 /** A first launch on a Steam Deck (round 47): its 1280 × 800 seven inches show the picture at 720 lines, the UI at ×1; larger text and captions. */
 export const DECK = { uiScale: 1.15, captions: 1.2 };
 
@@ -390,6 +393,7 @@ export const FOE_BARS = {
   max: 8, // at once, nearest first
   range: 22, // metres
   height: 0.35, // metres above the head
+  strays: 46, // px a plate may be set lower than its place, out of the vitals' corner or the compass's; one that would go farther is left out, unless its foe is locked on
 };
 
 /** The map (playtest round 1): what the investigator has seen stays drawn; the rest lies under fog. */

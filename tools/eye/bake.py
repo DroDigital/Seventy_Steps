@@ -59,7 +59,7 @@ def read(name):
     path, plain = BUILD / f'{name}.glb', BUILD / f'{name}.plain.glb'
     if not path.exists():
         raise SystemExit(f"{path} is not here: export model {source['model_id']} from the Studio as a GLB, texture 2048")
-    if hashlib.sha256(path.read_bytes()).hexdigest() != source['sha256']:
+    if hashlib.sha256(path.read_bytes()).hexdigest() not in (source['sha256'], source['again']):
         raise SystemExit(f'{path} is not the export sources.json records (the Studio writes a model in other bytes at each export: if it is the same model, record this one)')
     if not plain.exists() or plain.stat().st_mtime < path.stat().st_mtime:
         subprocess.run(['node', str(CREATURES / 'glb_plain.mjs'), str(path), str(plain)], check=True, stdout=subprocess.DEVNULL)

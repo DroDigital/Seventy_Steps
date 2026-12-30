@@ -10,7 +10,7 @@ import type { InstrumentFrame } from '../render/instrument/frames';
 import { instrumentStage } from '../render/instrument/stage';
 import { reducedMotion } from './menuFx';
 import { createPlainInstrument, type PlainInstrument } from './plainInstrument';
-import { sharpness } from './uiScale';
+import { hudSharpness } from './uiScale';
 
 export interface Instrument {
   readonly root: HTMLElement;
@@ -44,7 +44,7 @@ export function createInstrument(parent: HTMLElement, eyed: boolean, size = 1): 
     root,
     draw(f, now, lively) {
       if (now - drawn < 1000 / (lively ? fps.lively : fps.calm) - 2 && now >= drawn) return;
-      const sharp = sharpness() * size;
+      const sharp = hudSharpness() * size;
       if (reducedMotion()) { // nothing moves of itself: it is painted when what it says has changed
         const says = JSON.stringify([sharp, f], (_, v: unknown) => (typeof v === 'number' ? Math.round(v * 300) / 300 : v));
         if (says === key && now - drawn < 1500) return; // (and now and then all the same: the eyes may have been read since)

@@ -96,7 +96,7 @@ describe('the gates are walked through (round 60: "accessible via straightforwar
     walkTo(g, near(gate, 3, 0), () => false, 20); // and back in at once
     expect(entering).toEqual([]);
     expect(moved).toEqual([]);
-    expect(notices.map((n) => n.text)).toEqual(['THE GATE WILL NOT OPEN WHILE A HORROR HOLDS YOU']);
+    expect(notices.map((n) => n.text)).toEqual(['The gate will not open while a horror holds you']);
   });
 
   it('one riding who steps into the veil is kept in the saddle and drawn on: there is no E, and the pace stays (mountPortal.ts)', () => {

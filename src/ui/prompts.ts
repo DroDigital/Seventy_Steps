@@ -1,6 +1,6 @@
 /**
  * What the prompt says (2026-12-29, out of ui/hud.ts): of all that could be done where the investigator stands, the one line that comes first, and how it is drawn. The order, as it has been: a fight that puts something else
- * in the hands; a gate or a border neared (they have no key: one walks on, round 60); the mount, for a few seconds; what a fight offers; someone to speak with, a sign to rest at, a fog to pass.
+ * in the hands; a companion struck down, to be raised; a gate or a border neared (they have no key: one walks on, round 60); the mount, for a few seconds; what a fight offers; someone to speak with, a sign to rest at, a fog to pass.
  */
 
 import { deviceInUse } from '../core/device';
@@ -9,6 +9,7 @@ import type { Key } from '../data/lang';
 import { getRegion } from '../data/regions';
 import { interactable, type Interactable } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
+import { canRaise } from '../systems/coopLife';
 import { fightAction, fightPrompt } from '../systems/fightActions';
 import { fogThreat } from '../systems/fogGates';
 import { gateGrade, gateNear } from '../systems/gateWalk';
@@ -65,6 +66,7 @@ export function createPrompts(g: Game, taught: () => boolean): { pick(now: numbe
     pick(now, seen) {
       const hands = fightPrompt(g); // (a fight that has its own keys says them: the Alert's helm)
       if (hands) return { keys: hands };
+      if (canRaise(g)) return { keys: t('coop.raise') }; // (the button is spent on them, whatever else stands near: systems/coopLife.ts)
       const act = fightAction(g);
       const near = interactable(g);
       const gate = !act && !near ? gateNear(g) : null; // a gate has no key to press: nearing it says where it leads (round 60)

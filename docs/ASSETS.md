@@ -11,5 +11,9 @@ sounds may also be sound effects made with the author's ElevenLabs connection wh
 five; since 2026-12-24 the great bodies' weight and motion, seventy files of thirty-one kinds, docs/BOSS_WEIGHT.md). The plan they were
 made on (Starter) grants commercial use; that it still does is the author's to confirm before a release.
 
+Since 2026-12-29 (asked for: "the eye should actually be a tripo made eyeball model with one for each threshold") the four eyes of the HUD's dial are files
+too, `public/eye/*.s7m`: made with Tripo Studio on the author's account from words alone, in the Studio's own pictures, made round and thinned by
+`tools/eye/bake.py`. `tools/eye/sources.json` has each one's words, model and task. Their commercial use hangs on the same plan as the creatures' above.
+
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.

@@ -83,7 +83,7 @@ const STATES = {
   prompt_fog: { place: 'street', run: async (l) => { l.byFog(); await l.wait(700); } },
   prompt_gate: { place: 'night', run: async (l) => { l.byGate(); await l.wait(700); } },
   notice_short: { place: 'street', run: async (l) => { l.say('n.noRounds', {}, { mark: 'rounds' }); await l.wait(700); } },
-  notice_found: { place: 'street', run: async (l) => { l.say('n.vial', { n: 5 }, { mark: 'rounds' }); await l.wait(700); }, strip: { at: [0, 60, 130, 220, 400, 1200], clip: MIDDLE, go: (l) => l.say('n.vial', { n: 5 }, { mark: 'rounds' }) } },
+  notice_found: { place: 'street', run: async (l) => { l.say('n.vial', { n: 5 }, { mark: 'reagent' }); await l.wait(700); }, strip: { at: [0, 60, 130, 220, 400, 1200], clip: MIDDLE, go: (l) => l.say('n.vial', { n: 5 }, { mark: 'reagent' }) } },
   notice_sealed: { place: 'snow', run: async (l) => { l.say('n.doorSealed', { n: 3, need: 8 }, { mark: 'door' }); await l.wait(700); } },
   notice_long: { place: 'desert', run: async (l) => { l.say('n.journeyBalance', {}, { mark: 'chart' }); await l.wait(700); } },
   notice_arm: { place: 'dream', run: async (l) => { l.say('n.newWeapon', { name: l.story('Cutlass') }, { mark: 'blade', must: true }); await l.wait(700); } },
@@ -96,6 +96,11 @@ const STATES = {
   notice_prompt: { place: 'night', run: async (l) => { l.say('n.candle', {}, { mark: 'light' }); l.emit('Overheard', { name: 'Nathaniel Peaslee', text: 'They let me keep the watch. It runs, you know, on the wrong nights.' }); await l.wait(700); } },
   notice_tale: { place: 'desert', run: async (l) => { l.emit('WayOmen', { id: 'yig', words: 'The rocks are shed skins, and each one is longer than a man.' }); await l.wait(700); } },
   overheard: { place: 'street', run: async (l) => { l.emit('Overheard', { name: 'Zadok Allen', text: 'Never was nobody like Cap’n Obed, old limb o’ Satan. Heh, heh! I kin mind him a-tellin’ abaout furren parts.' }); await l.wait(900); } },
+  words_place: { place: 'street', run: async (l) => { l.emit('PlaceFound', { id: 'arkham_streets', name: 'The Streets of Arkham', region: 'arkham', found: 3, of: 11 }); await l.wait(1500); } },
+  words_house: { place: 'night', run: async (l) => { l.emit('HouseSeen', { boss: 'keziah', name: 'THE WITCH HOUSE', line: 'Keziah Mason lodges here, and pays no rent' }); await l.wait(1500); } },
+  words_fall: { place: 'boss', run: async (l) => { l.emit('Vanquished', { entity: l.horror(), name: 'Hastur' }); l.looted('gold', 1, 400); l.say('n.vial', { n: 5 }, { mark: 'reagent' }); await l.wait(1500); } },
+  words_part: { place: 'street', run: async (l) => { l.g.overworld.quests.set('sleepers', 0); l.emit('PartBegun', { id: 'sleepers', n: 1 }); await l.wait(2200); } },
+  words_unmade: { place: 'street', run: async (l) => { l.emit('Died', { entity: l.g.player.id, killer: null, at: { x: 0, y: 0, z: 0 } }); await l.wait(1700); } },
   buildup: { place: 'boss', run: async (l) => { l.fight('ghatanothoa'); Object.assign(l.g.reality, { gaze: 0.62, petrify: 0.35 }); await l.wait(900); } },
   // a horror
   boss: { place: 'boss', run: async (l) => { l.horror(); await l.pass(3); } , strip: { at: [0, 120, 260, 420, 620, 900, 1300, 1800], clip: MIDDLE, go: (l) => l.horror() } },
@@ -125,7 +130,9 @@ const STATES = {
   level: { place: 'snow', run: async (l) => { l.g.player.echoes = 5200; l.g.mind.insight = 12; await l.wait(700); } },
   companion: { place: 'street', run: async (l) => { l.companion(); l.beside(); await l.wait(700); } },
   companion_down: { place: 'street', run: async (l) => { const c = l.companion(); l.beside(-3, 2); c.downed = 14 * 60; await l.wait(700); } },
-  tips: { place: 'night', run: async (l) => { l.tips = true; l.at('hub_quad', 6); await l.pass(2); } },
+  tips: { place: 'night', run: async (l) => { l.tips = true; await l.wait(400); l.turn(l.g.camera.yaw + 0.9); await l.wait(900); } },
+  tips_wound: { place: 'street', run: async (l) => { l.tips = true; l.body(0.45, 0.8); await l.wait(900); } }, // (with a prompt up beside it)
+  tips_strike: { place: 'night', run: async (l) => { l.tips = true; l.foe('ghoul', 12, 3); await l.wait(900); } },
 };
 const names = asked.length ? asked.flatMap((n) => (STATES[n] ? [n] : Object.keys(STATES).filter((s) => s.startsWith(n)))) : Object.keys(STATES);
 if (!names.length && !args.includes('--photograph')) throw new Error(`no such state; there are: ${Object.keys(STATES).join(', ')}`);
@@ -161,8 +168,7 @@ async function takeAll() {
       return existsSync(file) ? r.fulfill({ path: file }) : r.fulfill({ status: 404, body: '' });
     });
     await page.route((url) => /^\/(audio|music|voice)\//.test(url.pathname), (r) => r.abort()); // (nothing is heard)
-    page.on('pageerror', (e) => console.log('pageerror', String(e?.stack ?? e).slice(0, 600)));
-    await page.goto(`${base}/tools/hud_lab.html?${flag('--query', '')}`);
+    page.on('pageerror', (e) => console.log('pageerror', String(e?.stack ?? e).slice(0, 600)));    await page.goto(`${base}/tools/hud_lab.html?${flag('--query', '')}`);
     await page.waitForFunction(() => window.labReady || window.labError, null, { timeout: 90000 });
     const failed = await page.evaluate(() => window.labError);
     if (failed) throw new Error(failed);

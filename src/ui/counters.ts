@@ -7,7 +7,7 @@
 import { grouped, t } from '../core/i18n';
 import { COUNTERS } from '../data/hudTuning';
 import type { Game } from '../systems/components';
-import { canLevel, LEVEL_IDS } from '../systems/levels';
+import { canLevel, LEVEL_IDS, levelsBought } from '../systems/levels';
 import { createRun } from './damageTally';
 import { levelShare } from './hudCalls';
 import { el, percent, setStyle, setText } from './hudKit';
@@ -52,6 +52,14 @@ export function createCounters(g: Game, parent: HTMLElement, held: () => number)
   };
   let echoes = 0;
   let ready = false;
+  let told = -1; // the level last said to be within reach, so that each is said once (and not at all of one that was so when the game was loaded)
+  let first = true;
+  const tellReady = (): void => {
+    const total = levelsBought(g);
+    if (ready && !first && told !== total) g.events.emit('LevelReady', { total });
+    if (ready) told = total;
+    first = false;
+  };
   return {
     get echoes() {
       return echoes;
@@ -62,6 +70,7 @@ export function createCounters(g: Game, parent: HTMLElement, held: () => number)
     update(now, quiet) {
       echoes = Math.max(0, g.player.echoes - held());
       ready = LEVEL_IDS.some((id) => canLevel(g, id));
+      tellReady();
       setText(insight.word, t('hud.insight'));
       setText(insight.n, String(g.mind.insight));
       setText(echo.word, t('hud.echoes'));

@@ -16,7 +16,7 @@ import { hasLineOfSight } from '../world/colliders';
 import { createTally, markKeen } from './damageTally';
 import { BRIGHT } from './hudCss';
 import { el, percent, setStyle, setText } from './hudKit';
-import { layerSize, onPicture } from './onPicture';
+import { layerSize, onPicture, underCorners } from './onPicture';
 import { opening } from './openings';
 import { layoutPlates, PLATE_HEIGHT, plateWidth, type PlateIn } from './plateLayout';
 
@@ -87,7 +87,11 @@ export function createFoeBars(g: Game, parent: HTMLElement): FoeBars {
       if (!hasLineOfSight(g.world, eye, { ...top, y: top.y - 0.4 })) continue;
       const name = story(c.combatant.get(id)!.name); // in the language chosen (1.5.0)
       names.set(id, ally(id) ? `✦ ${name}` : name);
-      plates.push({ id, x: Math.round(at.x * w), y: Math.round(at.y * h) + OVER - PLATE_HEIGHT, width: plateWidth(names.get(id)!), keep: id === g.lock.target });
+      const [x, y, width] = [Math.round(at.x * w), Math.round(at.y * h) + OVER - PLATE_HEIGHT, plateWidth(names.get(id)!)];
+      const least = underCorners(x, width / 2, -Infinity, w);
+      const keep = id === g.lock.target;
+      if (least - y > FOE_BARS.strays && !keep) continue; // (behind the vitals or the compass: so far from its head it would be another's)
+      plates.push({ id, x, y: Math.max(y, least), width, keep, least });
     }
     return { plates, names };
   }

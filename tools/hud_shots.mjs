@@ -3,7 +3,7 @@
  * prompt, a notice, what is followed and what is nearer their strength, a foe locked on to, a horror's fight. The world behind it is drawn once for each scene and then left standing
  * (tools/shot_page.mjs, `blind`), while the HUD goes on being written at sixty frames a second, so a state costs a second or two.
  *
- *   node tools/hud_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--size 1280x720] [--clip left|right|bottom] [--lang de] [--quick] [state ...]
+ *   node tools/hud_shots.mjs <out dir> [--url http://localhost:5173] [--size 1280x720] [--clip left|right|bottom] [--lang de] [--quick] [state ...]
  *
  * No states: every one. Needs Playwright with a Chromium, and `npm run dev` running.
  */
@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const out = args[0];
 if (!out || out.startsWith('--')) throw new Error('usage: hud_shots.mjs <out dir> [--url u] [--size WxH] [--clip c] [state ...]');
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const base = flag('--url', 'http://127.0.0.1:5173');
+const base = flag('--url', 'http://localhost:5173'); // (as `npm run dev` listens: on a Mac not at 127.0.0.1)
 const [width, height] = flag('--size', '1280x720').split('x').map(Number);
 const clip = flag('--clip', '');
 const taken = new Set(['--url', '--size', '--clip', ...PAGE_FLAGS].flatMap((f) => (args.includes(f) ? [args[args.indexOf(f) + 1]] : [])));

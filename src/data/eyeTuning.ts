@@ -19,8 +19,8 @@ export const GAZE = {
   tremor: [0.006, 0.014, 0.034, 0.026, 0.05],
   /** The chance that it looks again, at once, at the place it has just left. */
   twice: [0.1, 0.25, 0.4, 0.34, 0.42],
-  /** The chance that it stops dead and stares at the player. */
-  stares: [0, 0.04, 0.09, 0.17, 0.2],
+  /** The chance that it stops dead and stares at the player: seldom, for a stare is long and a look is not, and the last eye is never to be the one that rests the most. */
+  stares: [0, 0.04, 0.06, 0.05, 0.04],
   /** The chance that a look is for what threatens (a foe locked on, a blow being wound up): a broken mind looks at what is not there. */
   minds: [0.88, 0.68, 0.36, 0.2, 0.12],
   /** The chance that nothing holds it and it rolls right over. */
@@ -32,7 +32,7 @@ export const LOOKS = {
   home: 0.2, // the chance that it comes back to the middle
   apart: 0.3, // two looks one after another are at least so far apart, of its reach: it is seen to move
   low: 0.62, // up and down it goes less far than to the sides
-  stare: [1.1, 2.1], // how long it stares
+  stare: [1.1, 1.7], // how long it stares
   again: [0.16, 0.34], // how long it holds the place it looks at twice
   blow: 0.7, // how long it keeps to where a blow came from
   jolt: 0.95, // how long the pupil stays thrown wide after a loss that jolts

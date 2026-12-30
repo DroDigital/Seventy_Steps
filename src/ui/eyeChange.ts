@@ -6,11 +6,10 @@
 
 import { BECOMES, CREEP } from '../data/eyeTuning';
 import { SANITY } from '../data/tuning';
+import type { EyeWay } from '../render/instrument/eyeBall';
 import type { Band } from '../systems/components';
 
 export const BANDS: readonly Band[] = ['lucid', 'uneasy', 'fractured', 'unmoored'];
-
-export type Way = 'roll' | 'break' | 'open' | 'fade';
 
 export interface EyeState {
   /** The two on show: `better` as long as `k` is 0, `worse` when it is 1. */
@@ -20,11 +19,11 @@ export interface EyeState {
   /** How far the worse one's skin has come round (0..1, `CREEP`). */
   creep: number;
   /** How the one becomes the other. */
-  way: Way;
+  way: EyeWay;
 }
 
 /** The way into the worse of the two: a fall over two floors goes by the last. */
-const WAYS: readonly Way[] = ['fade', 'roll', 'break', 'open'];
+const WAYS: readonly EyeWay[] = ['fade', 'roll', 'break', 'open'];
 
 /** How far a mind of `sanity` has gone through its band toward the floor: 0 at the ceiling, 1 at the floor. The last has no floor. */
 export function through(band: number, sanity: number): number {

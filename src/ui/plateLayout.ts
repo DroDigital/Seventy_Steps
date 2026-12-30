@@ -2,7 +2,7 @@
  * Where foes' nameplates go so that none lies over another (playtest round 32: two foes standing
  * together wore their plates on one spot, and the names ran into one unreadable word). Plates are
  * placed in turn, the one that matters most first (the foe locked on to, then the nearest); one that
- * would lie over a plate already placed is lifted above it, and one that finds no room within a few
+ * would lie over a plate already placed is lifted above it (or set under it, where a corner of the HUD is above), and one that finds no room within a few
  * lifts is left out (the bar of a foe far behind another's adds nothing), unless it is `keep`'s. Pure.
  */
 
@@ -12,6 +12,7 @@ export interface PlateIn {
   y: number; // its top
   width: number;
   keep?: boolean; // shown wherever it falls
+  least?: number; // its top goes no higher than this (the vitals' corner, and the compass's)
 }
 
 export interface PlateOut {
@@ -37,7 +38,8 @@ export function layoutPlates(plates: readonly PlateIn[], gap = 2, lifts = 4): Pl
     for (let k = 0; k <= lifts; k++) {
       const over = placed.find((q) => overlaps(at, q, gap));
       if (!over) break;
-      at.y = over.y - PLATE_HEIGHT - gap; // above the one it lay on
+      const above = over.y - PLATE_HEIGHT - gap; // the one it lay on, or under it where there is no going up
+      at.y = above >= (p.least ?? -Infinity) ? above : over.y + PLATE_HEIGHT + gap;
     }
     if (!p.keep && placed.some((q) => overlaps(at, q, gap))) continue;
     placed.push(at);

@@ -10,6 +10,7 @@ export const LINES = {
   health: { px: 212, base: 160, mark: 50 }, // an engraved mark at every fifty
   breath: { px: 158, base: 100 },
   knock: 4, // px a blow knocks the instrument, away from where it came
+  clear: 290, // px of the picture's width they leave to the dial and the compass: in a narrow one a grown body's two are drawn to a shorter scale, both alike
 };
 
 /** What is carried (ui/belt.ts): how long a thing's word stands under it when it has changed, and when it was asked for in vain. */
@@ -55,7 +56,18 @@ export const THREAT = {
 };
 
 /** A word at a foe (ui/callouts.ts). */
-export const CALLOUT = { most: 3, lasts: 1.05, rises: 20, at: 0.86, highest: 3 }; // seconds; px; how far up the body it is said, and at most so many metres over the ground
+export const CALLOUT = {
+  most: 3,
+  lasts: 1.05, // seconds
+  rises: 20, // px
+  at: 0.86, // how far up the body it is said, and at most so many metres over the ground
+  highest: 3,
+  half: 58, // half a word's width, and the height of its line (px)
+  line: 22,
+};
+
+/** The upper corners, px from the picture's sides and its top, that what hangs on the world (a word at a foe, a foe's plate) keeps out of: the investigator's instrument and belt, and the compass with its hour. */
+export const CORNERS = { vitals: { across: 340, down: 154 }, compass: { across: 172, down: 194 } };
 
 /** The counts at the lower right (ui/counters.ts): what a run of kills has paid stands beside them so many ms after the last, and fades over so many. */
 export const COUNTERS = { gain: { hold: 2600, fade: 700 } };

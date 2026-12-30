@@ -76,7 +76,7 @@ describe('setting markers (round 68)', () => {
     addMarker(g, near);
     markerSystem(g);
     expect(g.overworld!.markers).toEqual([far]);
-    expect(said.map((n) => n.text)).toEqual(['MARKER REACHED']);
+    expect(said.map((n) => n.text)).toEqual(['Marker reached']);
   });
 
   it('is kept in the save, an old save keeps its one as the first, and one with none has none', () => {

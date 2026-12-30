@@ -23,6 +23,7 @@ export interface BodyState {
   heart: { beats: number; need: number }; // near death: the strokes it has begun, and how near
   bleeds: boolean; // the Unmoored mind wears the body away
   quiet: boolean; // the quiet walk has set in
+  room: number; // px the longer of the two may take
 }
 
 export interface BodyVessels {
@@ -74,7 +75,9 @@ export function createBodyVessels(): BodyVessels {
       }
       const slid = (k: number): number => (s.quiet ? k * k * (3 - 2 * k) : 1 - (1 - k) ** 3);
 
-      const long = lineLength(LINES.health, s.most);
+      const [health, breathes] = [lineLength(LINES.health, s.most), lineLength(LINES.breath, s.breathMost)];
+      const fit = min(1, s.room / max(health, breathes));
+      const [long, reach] = [Math.round(health * fit), Math.round(breathes * fit)];
       const share = clamp(s.hp / (s.most || 1));
       if (was < 0 || share >= was) [was, film, holds] = [share, 0, 0];
       else if (holds === 0 || film === 0) [film, holds] = [1, now + HURT.chipDelay * 1000];
@@ -100,7 +103,6 @@ export function createBodyVessels(): BodyVessels {
       mends = toward(mends, s.mends > 0 ? min(1, s.mends * 5) : 0, dt / 0.35);
       const fits = s.dose > 0 && s.hp > 0 && share + s.dose <= 1.001; // all of a dose would be to the good
 
-      const reach = lineLength(LINES.breath, s.breathMost);
       const breath = s.breath / (s.breathMost || 1);
       const full = clamp(breath);
       if (trail < 0) [trail, breathWas] = [full, full];
