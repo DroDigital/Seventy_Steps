@@ -9167,6 +9167,18 @@ A frame of his coat, sleeves, scarf and satchel takes 0.48 ms on this container'
 **What fell short.** At a sprint a knee still shows for a frame or two in one stride of several. Where an arm is folded right up, over 145 degrees, the cloth over the point of the elbow is stretched by two thirds: it is seen for an instant in
 the heaviest blows. Nobody has played it: how it feels in the hand, and what it costs on a real graphics card, are not known.
 
+## 2026-12-30, `main` merged into the second look at the first hours (#531)
+
+Asked: "resolve the conflicts so main's newer HUD, journeys, lantern, loot and gore keep working, and every fix of this branch works in them. Where main rebuilt a screen this branch fixed, move the fix into the new screen instead of bringing the old one back. If main already fixed the same thing, keep main's version."
+
+- **Moved into the new HUD.** The notices and the list of what was picked up wait behind every screen and under a cutscene (`unseen` in `ui/hud.ts`): the new HUD let its notices run on under a horror's death scene, and its star-stone and relic were told to nobody again. With them went the notices that must be read, what the map and a find's card say of themselves (`createAside`, which keeps the notice's mark now), the border's line that does not flicker (`landLine`) and is silent while the notice says the same, a notice broken between its sentences, the quest that steps back from the list, HERE that is not said at a gate on the way, the companion's instruments that go with UNMADE, and the inked titles between the HUD's two corners.
+- **Moved into the new dark.** What a blow teaches is set a sentence to a row. A fall over an edge no longer takes over the long hold of a walk into a gate that was broken off before it.
+- **Main's kept, this branch's dropped.** After a death this branch held the dark for four to six seconds and let any button go on. The new dark is as short as ever and leaves the line standing over the world until it can have been read, so neither is needed; `LINE_THERE` is gone, and the entry above that tells of it is history. The line that filled under the words (`lineRow`) and the sign's square pixels (`acrossFor`) belonged to a dark that is no longer there.
+- **Both at once.** A blow says which it was and whether it was the lantern's light (`Hit`). What is fetched lies clear of the place's lantern oil as well as of its hoard, flask and keepsake.
+- **Mended by the way of it.** Git had merged `systems/journey.ts` into a call that did not compile; the notice of a Silver Vial has the mark the others have.
+- **What was measured.** `tests/hudAfterScene.test.ts` puts the whole HUD together and lets a horror's gifts be told under a scene of seven seconds: nothing is said in it, and all of it afterwards, each for its full time. `tests/veilWords.test.ts` holds every line a blow teaches, in four languages, to its reading time after the shortest dark there is.
+- **What fell short.** No picture was taken: this machine's checkout has no Playwright. How the moved fixes look in the new HUD and the new dark has been seen by nobody.
+
 ## 2026-12-30: his left arm no longer snaps as he gets up from an Elder Sign
 
 The pull request with his hanging arm was merged while its checks still ran, and one of them then failed: `kneel.test.ts`, "none of them jumping between one frame and the next", with the razor. My own runs beforehand had not included that file.
@@ -9181,18 +9193,6 @@ in the test is as it was. The clips `razor.kneel` and `rapier.kneel` are baked a
 drawn, 14 to 25 degrees a frame at its quickest where it was 6 to 15, taken up and let go smoothly. Those stay: the moves' own timing asks for it.
 
 `player_shots.mjs kneel` photographs him getting up.
-
-## 2026-12-30, `main` merged into the second look at the first hours (#531)
-
-Asked: "resolve the conflicts so main's newer HUD, journeys, lantern, loot and gore keep working, and every fix of this branch works in them. Where main rebuilt a screen this branch fixed, move the fix into the new screen instead of bringing the old one back. If main already fixed the same thing, keep main's version."
-
-- **Moved into the new HUD.** The notices and the list of what was picked up wait behind every screen and under a cutscene (`unseen` in `ui/hud.ts`): the new HUD let its notices run on under a horror's death scene, and its star-stone and relic were told to nobody again. With them went the notices that must be read, what the map and a find's card say of themselves (`createAside`, which keeps the notice's mark now), the border's line that does not flicker (`landLine`) and is silent while the notice says the same, a notice broken between its sentences, the quest that steps back from the list, HERE that is not said at a gate on the way, the companion's instruments that go with UNMADE, and the inked titles between the HUD's two corners.
-- **Moved into the new dark.** What a blow teaches is set a sentence to a row. A fall over an edge no longer takes over the long hold of a walk into a gate that was broken off before it.
-- **Main's kept, this branch's dropped.** After a death this branch held the dark for four to six seconds and let any button go on. The new dark is as short as ever and leaves the line standing over the world until it can have been read, so neither is needed; `LINE_THERE` is gone, and the entry above that tells of it is history. The line that filled under the words (`lineRow`) and the sign's square pixels (`acrossFor`) belonged to a dark that is no longer there.
-- **Both at once.** A blow says which it was and whether it was the lantern's light (`Hit`). What is fetched lies clear of the place's lantern oil as well as of its hoard, flask and keepsake.
-- **Mended by the way of it.** Git had merged `systems/journey.ts` into a call that did not compile; the notice of a Silver Vial has the mark the others have.
-- **What was measured.** `tests/hudAfterScene.test.ts` puts the whole HUD together and lets a horror's gifts be told under a scene of seven seconds: nothing is said in it, and all of it afterwards, each for its full time. `tests/veilWords.test.ts` holds every line a blow teaches, in four languages, to its reading time after the shortest dark there is.
-- **What fell short.** No picture was taken: this machine's checkout has no Playwright. How the moved fixes look in the new HUD and the new dark has been seen by nobody.
 
 ## 2026-12-30, the fog at a dungeon's door, and the shadows on the investigator (the author, with a recording: "Upon entering a dungeon, the fog immediately dissipates. Also the investigator exhibits anomalous shadow artifacts. Please troubleshoot and resolve both issues.")
 
