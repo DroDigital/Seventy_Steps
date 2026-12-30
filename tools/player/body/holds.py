@@ -205,6 +205,35 @@ def slanted(name, at, r, along=0.022):
     return {f'{name}:{i}': out[f'{name}:{i}'] for i in range(len(grip.TILTS))}
 
 
+def draped(name, palm, thing, want, spread=0.0):
+    """A finger let down over the round head of a stick: bent at all its joints alike, as near to `want` as leaves its two last bones lying on the thing and none of it in it."""
+    p = [np.array(v) for v in G.DIGITS[name]]
+    lengths = [p[k + 1] - p[k] for k in range(3)]
+    f = lengths[0] / np.linalg.norm(lengths[0])
+    axis = np.array([0, 0, 1.0]) - f * f[2]
+    axis /= np.linalg.norm(axis)
+    base = palm @ (p[0] - np.array([0, -0.004, 0])) + np.array([0, -0.004, 0])
+    half = [(G.THICK[name][k] + G.THICK[name][k + 1]) / 2 - SOFT for k in range(3)]
+
+    def chain(v):
+        m, at, turns, gaps = palm @ rx(v[3]), base, [], []
+        for k in range(3):
+            t = about(axis, v[k])
+            turns.append(rx(v[3]) @ t if k == 0 else t)
+            m = m @ t
+            end = at + m @ lengths[k]
+            gaps.append(thing.clear(at + (end - at) * (0.3 if k == 0 else 0.0), end) - half[k])
+            at = end
+        return turns, gaps
+
+    def cost(v):
+        gaps = chain(v)[1]
+        out = sum((min(0.0, g) / 0.0012) ** 2 for g in gaps) + (max(0.0, gaps[2]) / 0.003) ** 2 + (max(0.0, gaps[1]) / 0.012) ** 2
+        return out + sum(((v[k] - want[k]) / (22, 18, 14)[k]) ** 2 for k in range(3)) + ((v[3] - spread) / 5) ** 2 + sum((max(0, v[k] - MOST[name][k]) / 2) ** 2 + (min(0, v[k]) / 2) ** 2 for k in range(3))
+    starts = ([*want, spread], [want[0] + 20, want[1] - 15, want[2] - 10, spread], [want[0] - 20, want[1] + 15, want[2] + 10, spread])
+    return chain(min((minimize(cost, x, method='Nelder-Mead', options={'maxiter': 3000, 'xatol': 1e-3, 'fatol': 1e-6}) for x in starts), key=lambda r: r.fun).x)[0]
+
+
 def leaning(w):
     """A palm over the head of a stick, the fingers let down over the front of it and the thumb along its side."""
     r, stem, up = HEADS[w]
@@ -213,7 +242,8 @@ def leaning(w):
     side = np.array([0.42, -0.30, 0.86])
     side = side - down * (side @ down) * 0.5
     out = closed(LAY, knob, share=0.0, tip=knob.at + side / np.linalg.norm(side) * (r + G.THICK['thumb'][2] - SOFT), spreads=(5, 1, -3, -7))
-    out[11:14] = [rx(-7) @ rz(80), rz(34), rz(20)]  # (the little finger goes by the side of the knob, bent as the one beside it)
+    for i, (d, spread, want) in enumerate(zip(G.ORDER, (4, 1, -2, -8), ((62, 42, 22), (50, 50, 28), (58, 48, 26), (84, 14, 8)))):
+        out[2 + 3 * i:5 + 3 * i] = draped(d, LAY, knob, want, spread)
     return out
 
 

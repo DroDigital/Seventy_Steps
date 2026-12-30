@@ -56,12 +56,14 @@ export function rideInPlace(id: MountId, scene: THREE.Scene): RideInPlace {
         sit(mate, visual.mate.at);
         poseMate(mate, visual.mate, time, speed, lean, cycle);
         driveLantern(mate, lamps[1], time);
+        mate.skin?.sleeves?.follow(time, mate.root);
       }
       if (!seated) return;
       sit(driver, visual.seat);
       poseDriver(driver, visual, id, time, speed, lean, cue, cycle);
       driver.root.updateMatrixWorld(true);
       driveLantern(driver, lamps[0], time);
+      driver.skin?.sleeves?.follow(time, driver.root);
       visual.holdReins({ left: hold(driver.handL), right: hold(driver.handR) }, cue);
     },
     show(on) { shown = on; place(); },
