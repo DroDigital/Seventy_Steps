@@ -1,6 +1,7 @@
 /**
  * How a blow taken reads, without making the investigator blink (render only): the screen's edge
- * darkens toward red on the side the blow came from (the post pass's uHurt), and the camera jolts.
+ * darkens toward red on the side the blow came from (the post pass's uHurt), and the camera jolts (a blow with a place on
+ * him pushes it as well, by that place: struckView.ts).
  * Near death (round 14; round 23) the edge stays a dark red that swells with each stroke of the heart the
  * audio plays, and the picture loses some of its colour (the post pass's uFaint): felt, not flashed.
  * The health bar's draining chip is the HUD's half (hud.ts). A petrifying gaze is its own (render/stoneGaze.ts). Round 80 (render/tide.ts):
@@ -9,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { STRUCK_VIEW } from '../data/struckTuning';
 import { FALL, HURT } from '../data/tuning';
 import { LIGHTING } from '../data/fxTuning';
 import { TIDE } from '../data/uiMood';
@@ -30,6 +32,7 @@ export function createHurtFx(g: Game): HurtFx {
   let pending = false;
   const tide = createTide(g);
   let breathing = false;
+  let jolt: number = 1; // what of the jolt is shaken: a blow that has a place on him pushes the lens instead
   g.events.on('Hit', (e) => {
     if (e.target !== g.player.id || e.damage <= 0 || e.outcome === 'blocked' || e.outcome === 'dodged') return;
     const max = g.ecs.c.health.get(g.player.id)?.max ?? 100;
@@ -44,6 +47,7 @@ export function createHurtFx(g: Game): HurtFx {
       const y = dx * Math.sin(yaw) + dz * Math.cos(yaw); // along its forward: the top of the screen
       if (Math.hypot(x, y) > 1e-3) dir.set(x, y).normalize();
     }
+    jolt = e.lingering ? 1 : STRUCK_VIEW.jitter;
     pending = true;
   });
   return {
@@ -67,7 +71,7 @@ export function createHurtFx(g: Game): HurtFx {
         breathing = breath > 0;
       }
       if (k > 0.01) {
-        const j = HURT.shake * k * FEEL.shake;
+        const j = HURT.shake * k * jolt * FEEL.shake;
         camera.position.x += (Math.random() - 0.5) * j;
         camera.position.y += (Math.random() - 0.5) * j;
         camera.position.z += (Math.random() - 0.5) * j;

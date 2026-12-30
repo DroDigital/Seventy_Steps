@@ -1,7 +1,8 @@
 /**
  * An ordinary creature that comes down dead (docs/FX_FIDELITY.md, "The other moments"; render only): the ground, or the water, stands up
  * low about it as its body meets it, and not at the blow that killed it, while it stood (a dozen round puffs at its feet, until 2026-12-25).
- * Its model says when: its joints fall, and are stopped. A horror's fall is render/bossFallFx.ts'.
+ * Its model says when: its joints fall, and are stopped. A horror's fall is render/bossFallFx.ts'; one whose body the physics has raises
+ * the ground by what it strikes (render/fallenDust.ts), and this is for those it has not.
  */
 
 import type { Entity } from '../core/ecs';
@@ -12,6 +13,7 @@ import { fallOf } from './bossFallFx';
 import { DeathClock } from './deathClock';
 import { matterTone, type MatterForms } from './matterForms';
 import type { BodyPoints } from './models/bodyPoints';
+import { KNOCKS } from './physics/knocks';
 
 export interface FoeFallFx {
   update(alpha: number, time: number): void;
@@ -61,7 +63,7 @@ export function createFoeFallFx(g: Game, points: BodyPoints, forms: MatterForms)
       const me = c.transform.get(g.player.id)?.pos;
       for (const [id, a] of c.actor) {
         const p = c.transform.get(id)?.pos;
-        if (a.move !== 'death' || !p || !isQuiet(g, id) || fallOf(g, id) || (me && Math.hypot(p.x - me.x, p.z - me.z) > FAR)) {
+        if (a.move !== 'death' || !p || KNOCKS.of.has(id) || !isQuiet(g, id) || fallOf(g, id) || (me && Math.hypot(p.x - me.x, p.z - me.z) > FAR)) {
           falls.delete(id);
           continue;
         }

@@ -6,7 +6,8 @@
  * What the demo's production build sets besides the pruning: the game's own modules are written without side effects at their top
  * level but for the entry (`main.ts`, `boot.ts`), and a module nothing of the demo reads must not ride along for the sake of a
  * registration it makes: so a module of src/ is dropped when nothing it exports is used. No sourcemaps: a map carries the names of
- * every module.
+ * every module. The physics engine's own script is called `physics` here: it bears the name of an arm the demo has not, and the leak
+ * check reads the names of files too.
  */
 
 import type { BuildEnvironmentOptions, UserConfig } from 'vite';
@@ -21,6 +22,7 @@ export const DEMO_BUILD: BuildEnvironmentOptions = {
     treeshake: {
       moduleSideEffects: [{ test: /\/src\/(?!main\.ts$|boot\.ts$)/, sideEffects: false }],
     },
+    output: { chunkFileNames: (chunk) => (chunk.name.startsWith('rapier') ? 'assets/physics-[hash].js' : 'assets/[name]-[hash].js') },
   },
 };
 

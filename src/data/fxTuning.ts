@@ -37,6 +37,7 @@ export const IMPACT = {
   weight: { base: 0.5, damage: 0.35, full: 50, heavy: 0.2, stagger: 0.1, riposte: 0.25, kill: 0.3, keen: 0.25, most: 1.4 }, // a blow's weight: where it starts, what its damage adds (up to `full` of it), what each kind of blow adds; never past `most`
   big: 0.9, // metres of body radius from which a foe is big: a kill of one booms
   sparks: [6, 18] as const, // fewest and most sparks a blow throws, by its weight
+  smoke: 5, // puffs from a wound that silver burns
   chunks: [2, 7] as const, // and the ichor it flings
   kick: { push: 0.14, shake: 0.025, seconds: 0.22 }, // the camera's: metres it is pushed toward the blow at a weight of 1, how much it is shaken, and how long it takes to settle
   finisher: 3, // frames more hitstop for a blow that kills or lands as a riposte

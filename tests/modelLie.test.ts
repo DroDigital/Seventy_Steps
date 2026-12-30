@@ -1,24 +1,27 @@
 /**
- * What a killing cut takes off a model, once it is off (render/models/modelGore.ts, modelLie.ts; docs/CREATURE_MODELS.md §11): it is the
- * shape it was cut in, on a body whose bones swell as on one whose do not; it falls on the ground and not through it, however long it is;
- * and it turns over by its own weight until it lies there. Every body that a blade may part, the least and the longest piece of each,
- * read off the row the picture is drawn from.
+ * What a killing cut takes off a body that the physics does not have, once it is off (render/models/modelPieces.ts, modelLie.ts; docs/IMPACT.md
+ * §7): it is the shape it was cut in, on a body whose bones swell as on one whose do not; it falls on the ground and not through it, however
+ * long it is; and it turns over by its own weight until it lies there. Every body that a blade may part, its slightest limb and its longest,
+ * read off the row the picture is drawn from. (Whether an arm could go through it does not matter here: tests/limbCut.test.ts.)
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { Game } from '../src/systems/components';
 import { CREEPS, goreOf } from '../src/data/gore';
+import { matterOf } from '../src/data/impact';
 import { assetOwner } from '../src/data/modelAssets';
-import { GORE_SETTING } from '../src/render/blood';
-import { SKIN_BONE, SKIN_HEADER, SKIN_PARTS } from '../src/render/shaders/skin';
+import { SKIN_BONE, SKIN_HEADER } from '../src/render/shaders/skin';
+import { fleshOf } from '../src/render/models/flesh';
 import { isForm } from '../src/render/models/formRibbons';
+import { createGoreBody } from '../src/render/models/goreBody';
+import { cutThrough, lengthsOf, wayOut, type Cut } from '../src/render/models/modelCut';
 import { parseModel, type CreatureModel } from '../src/render/models/modelFormat';
-import { createModelGore } from '../src/render/models/modelGore';
-import { partJoints, partNear } from '../src/render/models/modelParts';
-import { boneMatrices, createPose, createScratch, pointOn, sampleClip, skinTexels, swells } from '../src/render/models/modelPose';
+import { createModelPieces } from '../src/render/models/modelPieces';
+import { pointOn, swells } from '../src/render/models/modelPose';
+import { remnantOf, type Shape } from '../src/render/models/modelSever';
 import { swarmOf } from '../src/render/models/modelSwarm';
+import { cutsOf, longOf, nameOf, stood } from './cutBench';
 
 const DIR = join(__dirname, '..', 'public', 'creatures', 'models');
 const models = new Map<string, CreatureModel>(readdirSync(DIR).filter((f) => f.endsWith('.s7m')).map((f) => {
@@ -32,19 +35,18 @@ let thrown = 0; // which of the five throws is next
 type Point = readonly [number, number, number];
 type Ground = (x: number, z: number) => number;
 
-/** How far the joint of a part is from the farthest of what a cut there takes. */
-const long = (m: CreatureModel, part: number): number => {
-  const { at, below } = partJoints(m)[part];
-  const ends = below.flatMap((p) => m.parts[p].capsules).flatMap((c) => [[c[1], c[2], c[3]], [c[4], c[5], c[6]]]);
-  return Math.max(0, ...ends.map((e) => Math.hypot(e[0] - at[0], e[1] - at[1], e[2] - at[2])));
+/** The slightest and the longest limb that may be cut off it. */
+const pieces = (m: CreatureModel): Cut[] => {
+  const cuts = cutsOf(m).sort((a, b) => longOf(m, a) - longOf(m, b));
+  return cuts.length > 1 ? [cuts[0], cuts[cuts.length - 1]] : cuts;
 };
-
-/** The least and the longest piece a killing cut may take. */
-const pieces = (m: CreatureModel): number[] => {
-  const joints = partJoints(m);
-  const kills = joints.map((_, p) => p).filter((p) => joints[p].sever === 'kill' && m.parts[p].capsules.length > 0);
-  kills.sort((a, b) => long(m, a) - long(m, b));
-  return kills.length > 1 ? [kills[0], kills[kills.length - 1]] : kills;
+/** The cut through the middle of the part called so, at its first bone. */
+const through = (m: CreatureModel, part: string): Cut => {
+  const p = m.parts.findIndex((x) => x.name === part);
+  const l = lengthsOf(m).filter((x) => x.part === p || (x.neck && x.part === p)).sort((a, b) => a.bone - b.bone)[0];
+  const c = l && cutThrough(m, fleshOf(m), l, 0.5, wayOut(l));
+  if (!c) throw new Error(`${m.id}: nothing can be parted at its ${part}`);
+  return c;
 };
 
 /** Where a row carries a point of a bone as made, in the world (as shaders/skin.ts reads it). */
@@ -61,60 +63,27 @@ const carried = (m: CreatureModel, row: Float32Array, bone: number, q: Point): P
   ];
 };
 
-/** A point of a part's own, where a blade that crosses it meets it and not what it hangs from. */
-const crossed = (m: CreatureModel, mats: Float32Array, part: number): number[] => {
+/** A body of this model as it is struck, parted by `c` with a blade that goes along (dx, dz): its row, its piece's, and a step of the piece, so many of them a second. */
+const cut = (id: string, m: CreatureModel, c: Cut, dx: number, dz: number, ground: Ground, rate = 60) => {
+  const { mats, row: body } = stood(m, AT, 4, (pose) => pose.scl.set([1.15, 0.9, 1.1], c.length.bone * 3));
+  const piece = new Float32Array(body.length);
+  const gore = createGoreBody(m, 'none');
+  gore.left = remnantOf(m).sever(c, { matter: matterOf(assetOwner(id)), ragged: 0.5 }, 1);
   const at = { x: 0, y: 0, z: 0 };
-  for (const c of m.parts[part].capsules) for (const t of [0.5, 1, 0, 1.2, -0.2]) {
-    pointOn(mats, 0, c[0], [c[1] + (c[4] - c[1]) * t, c[2] + (c[5] - c[2]) * t, c[3] + (c[6] - c[3]) * t], at);
-    for (const [x, y, z] of [[0, 0, 0], [0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) {
-      const point = [at.x + x * c[7], at.y + y * c[7], at.z + z * c[7]];
-      if (partNear(m, mats, 1, point[0], point[1], point[2])!.part === part) return point;
-    }
-  }
-  throw new Error(`${m.id}: no blade meets its ${m.parts[part].name} first`);
-};
-
-/** How far under its own place a body reaches. */
-const reaches = (m: CreatureModel, mats: Float32Array): number => {
-  const at = { x: 0, y: 0, z: 0 };
-  const low = m.parts.flatMap((p) => p.capsules).flatMap((c) => [[c[1], c[2], c[3]], [c[4], c[5], c[6]]].map((q) => {
-    pointOn(mats, 0, c[0], q as unknown as Point, at);
-    return at.y - c[7];
-  }));
-  return Math.max(0, -Math.min(...low));
-};
-
-/** A body of this model as it is struck, cut at `part` by a blade that goes along (dx, dz): its row, its piece's, and a step of the piece, so many of them a second. */
-const cut = (id: string, m: CreatureModel, part: number, dx: number, dz: number, ground: Ground, rate = 60) => {
-  const n = m.bones.length;
-  const size = SKIN_HEADER * 4 + n * (swells(m) ? SKIN_BONE.swollen : SKIN_BONE.plain) * 4;
-  const [body, piece] = [new Float32Array(size), new Float32Array(size)];
-  const [mats, scratch, pose] = [new Float32Array(n * 12), createScratch(n), createPose(n)];
-  sampleClip(m.clips.get('hurt_front') ?? m.clips.get('idle')!, 4, pose);
-  if (swells(m)) pose.scl.set([1.15, 0.9, 1.1], partJoints(m)[part].bone * 3);
-  const place = { ...AT, y: 0, yaw: 0, scale: 1 };
-  boneMatrices(m, pose, place, scratch, mats, 0);
-  place.y = reaches(m, mats); // (what flies hangs under its own place)
-  boneMatrices(m, pose, place, scratch, mats, 0);
-  skinTexels(m, scratch, place, body, SKIN_HEADER * 4);
-  body.set([place.x, place.y, place.z], 12);
-  const world = { events: { on: () => () => undefined }, ecs: { c: {} }, world: { ground }, player: { id: 0 } } as unknown as Game;
-  const gore = createModelGore(world, undefined, () => true);
-  const struck = gore.body(7, m);
-  const points = crossed(m, mats, part);
-  struck.blows.push({ kind: 'cut', points, dx, dy: 0, dz, ax: 0, az: 1, heavy: false, cuts: true, kill: true, weight: 0.5 });
-  gore.settle(struck, { id: 7, model: m, skin: 'base', key: assetOwner(id), mats, scale: 1, rows: body, o: 0, time: 1, dissolve: 0 });
+  pointOn(mats, 0, c.length.bone, c.at, at);
+  const loose = createModelPieces(ground, undefined);
+  loose.loosen({ id: 7, model: m, skin: 'base', key: assetOwner(id), mats, scale: 1, rows: body, o: 0, time: 1, dissolve: 0 }, c, gore, at, [dx, dz]);
   let time = 1;
   const state = { ...AT, ghost: 0, dissolve: 0 };
-  const go = (): void => gore.pieces((time += 1 / rate), 1 / rate, () => ({ rows: piece, o: 0 }), () => state);
+  const go = (): void => loose.draw((time += 1 / rate), 1 / rate, () => ({ rows: piece, o: 0 }), () => state);
+  go(); // (in the frame it is cut it is not drawn yet)
   go();
-  const taken = m.parts.map((_, p) => p).filter((p) => piece[SKIN_PARTS.at * 4 + p] === 0);
-  return { body, piece, go, taken, joint: partJoints(m)[struck.cut.find((p) => p >= 0)!] };
+  return { body, piece, go, shapes: gore.left.shapes.flat(), bones: m.bones.map((_, b) => b).filter((b) => !gore.left!.gone[b]), at: `${id}, cut through ${nameOf(m, c)}`, bone: c.length.bone, cut: c.at };
 };
 
 /** What a piece may lie on: the ends of its capsules, in the world. A limb under a quarter as thick as the piece gives way beneath it, but for a blade or a pole. */
-const bearing = (m: CreatureModel, taken: readonly number[], row: Float32Array): { at: Point; r: number; bulk: number }[] => {
-  const capsules = taken.flatMap((p) => m.parts[p].capsules).map((c) => ({ c, r: c[7], length: Math.hypot(c[1] - c[4], c[2] - c[5], c[3] - c[6]) }));
+const bearing = (m: CreatureModel, shapes: readonly Shape[], row: Float32Array): { at: Point; r: number; bulk: number }[] => {
+  const capsules = shapes.map((c) => ({ c, r: c[7], length: Math.hypot(c[1] - c[4], c[2] - c[5], c[3] - c[6]) }));
   const thickest = Math.max(...capsules.map(({ r }) => r));
   const bears = capsules.filter(({ r, length }) => r >= thickest * 0.25 || length > r * 20);
   return bears.flatMap(({ c, r, length }) => [[c[1], c[2], c[3]], [c[4], c[5], c[6]]].map((q) => ({ at: carried(m, row, c[0], q as unknown as Point), r, bulk: r * r * (length + r) })));
@@ -137,7 +106,6 @@ const tipped = (ends: ReturnType<typeof bearing>, dx: number, dz: number, by: nu
 
 describe('what a killing cut takes off a model, once it is off (2026-12-22)', () => {
   beforeAll(() => {
-    GORE_SETTING.on = true;
     vi.spyOn(Math, 'random').mockImplementation(() => [0.1, 0.9, 0.5, 0.7, 0.3][thrown++ % 5]); // (thrown now hard, now softly)
   });
   afterAll(() => vi.restoreAllMocks());
@@ -151,36 +119,36 @@ describe('what a killing cut takes off a model, once it is off (2026-12-22)', ()
   it('is the shape it was cut in, the bones of a body that swells as those of one that does not', () => {
     const apart = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
     const wrong: string[] = [];
-    for (const [id, m] of parted) for (const part of pieces(m)) {
-      const { body, piece, go, taken, joint } = cut(id, m, part, 1, 0, () => 0);
+    for (const [id, m] of parted) for (const c of pieces(m)) {
+      const { body, piece, go, bones, bone, at } = cut(id, m, c, 1, 0, () => 0);
       for (let f = 0; f < 8; f++) go();
-      const [hinge, thrown] = [carried(m, body, joint.bone, joint.at), carried(m, piece, joint.bone, joint.at)];
-      const off = taken.flatMap((p) => m.parts[p].bones).map((b) => {
+      const [hinge, thrown] = [carried(m, body, bone, c.at), carried(m, piece, bone, c.at)];
+      const off = bones.map((b) => {
         const q = m.bones[b].at.map((v) => v + 0.1) as unknown as Point;
         return Math.abs(apart(carried(m, body, b, q), hinge) - apart(carried(m, piece, b, q), thrown));
       });
-      if (!(Math.max(...off) < 2e-3)) wrong.push(`${id}, cut at ${joint.name}: a bone of it ${Math.max(...off).toFixed(2)} m out`);
+      if (!(Math.max(...off) < 2e-3)) wrong.push(`${at}: a bone of it ${Math.max(...off).toFixed(2)} m out`);
     }
     expect(wrong).toEqual([]);
   });
 
   it('falls on the ground and not through it, level or sloping, and turns over until it lies there', () => {
     const wrong: string[] = [];
-    for (const [id, m] of parted) for (const part of pieces(m)) for (const [dx, dz, slope] of [[1, 0, 0], [0, -1, 0], [-1, 0, 0.25], [0, 1, -0.25]]) {
+    for (const [id, m] of parted) for (const c of pieces(m)) for (const [dx, dz, slope] of [[1, 0, 0], [0, -1, 0], [-1, 0, 0.25], [0, 1, -0.25]]) {
       const ground: Ground = (x, z) => slope * ((x - AT.x) * dx + (z - AT.z) * dz);
-      const { piece, go, taken, joint } = cut(id, m, part, dx, dz, ground);
-      const at = `${id}, cut at ${joint.name} along (${dx}, ${dz}) on a slope of ${slope}`;
-      const sunk = Math.max(0, depth(bearing(m, taken, piece), ground)); // (a foot that stood in the ground already)
+      const { piece, go, shapes, at: where } = cut(id, m, c, dx, dz, ground);
+      const at = `${where} along (${dx}, ${dz}) on a slope of ${slope}`;
+      const sunk = Math.max(0, depth(bearing(m, shapes, piece), ground)); // (a foot that stood in the ground already)
       let deepest = 0;
       let still = 0;
       let was = piece.slice();
       for (let f = 0; f < 300; f++) {
         go();
-        deepest = Math.max(deepest, depth(bearing(m, taken, piece), ground));
+        deepest = Math.max(deepest, depth(bearing(m, shapes, piece), ground));
         still = piece.every((v, i) => Math.abs(v - was[i]) < 1e-5) ? still + 1 : 0;
         was = piece.slice();
       }
-      const ends = bearing(m, taken, piece);
+      const ends = bearing(m, shapes, piece);
       if (deepest > 0.03 + sunk) wrong.push(`${at}: ${deepest.toFixed(2)} m under the ground`);
       if (still < 20) wrong.push(`${at}: not at rest in five seconds`);
       if (depth(ends, ground) < -0.02) wrong.push(`${at}: it hangs ${(-depth(ends, ground)).toFixed(2)} m over the ground`);
@@ -193,13 +161,13 @@ describe('what a killing cut takes off a model, once it is off (2026-12-22)', ()
 
   it('lies however it is thrown: the Thousand Young’s head stopped dead on its end, once in twenty (2026-12-23)', () => {
     const [id, m] = parted.find(([k]) => k === 'thousand_young')!;
-    const part = m.parts.findIndex((p) => p.name === 'head');
+    const c = through(m, 'head');
     for (let first = 0; first < 5; first++) for (const [dx, dz, slope] of [[1, 0, 0], [0, -1, 0], [-1, 0, 0.25], [0, 1, -0.25]]) {
       const ground: Ground = (x, z) => slope * ((x - AT.x) * dx + (z - AT.z) * dz);
       thrown = first;
-      const { piece, go, taken } = cut(id, m, part, dx, dz, ground);
+      const { piece, go, shapes } = cut(id, m, c, dx, dz, ground);
       for (let f = 0; f < 300; f++) go();
-      const [back, now, on] = [-0.06, 0, 0.06].map((by) => tipped(bearing(m, taken, piece), dx, dz, by, ground));
+      const [back, now, on] = [-0.06, 0, 0.06].map((by) => tipped(bearing(m, shapes, piece), dx, dz, by, ground));
       expect(Math.min(back, on), `thrown ${first}, along (${dx}, ${dz}), on a slope of ${slope}`).toBeGreaterThan(now - 0.006);
     }
   });
@@ -207,15 +175,14 @@ describe('what a killing cut takes off a model, once it is off (2026-12-22)', ()
   it('lies no worse on a slow machine or a fast one', () => {
     const m = models.get('yekubian')!;
     for (const name of ['forebody', 'armR']) for (const rate of [20, 144]) {
-      const part = partJoints(m).findIndex((j) => j.name === name);
-      const { piece, go, taken } = cut('yekubian', m, part, 1, 0, () => 0, rate);
+      const { piece, go, shapes } = cut('yekubian', m, through(m, name), 1, 0, () => 0, rate);
       let deepest = 0;
       for (let f = 0; f < rate * 3; f++) {
         go();
-        deepest = Math.max(deepest, depth(bearing(m, taken, piece), () => 0));
+        deepest = Math.max(deepest, depth(bearing(m, shapes, piece), () => 0));
       }
       expect(deepest, `${name} at ${rate} a second`).toBeLessThan(0.03);
-      const ends = bearing(m, taken, piece);
+      const ends = bearing(m, shapes, piece);
       const [back, now, on] = [-0.06, 0, 0.06].map((by) => tipped(ends, 1, 0, by, () => 0));
       expect(Math.min(back, on), `${name} at ${rate} a second lies`).toBeGreaterThan(now - 0.006);
     }
@@ -224,30 +191,29 @@ describe('what a killing cut takes off a model, once it is off (2026-12-22)', ()
   it('is not flung up by a wall it falls against, the ground beyond it a storey higher, and goes down off a ledge', () => {
     const m = models.get('venusian_man_lizard')!;
     for (const name of ['handL', 'armR', 'head']) for (const beyond of [3, -2]) for (const far of [0.3, 0.8]) {
-      const part = partJoints(m).findIndex((j) => j.name === name);
       const ground: Ground = (x) => (x > AT.x + far ? beyond : 0);
-      const { body, piece, go, taken, joint } = cut('venusian_man_lizard', m, part, 1, 0, ground);
-      const from = carried(m, body, joint.bone, joint.at)[1];
+      const { body, piece, go, shapes, bone, cut: where } = cut('venusian_man_lizard', m, through(m, name), 1, 0, ground);
+      const from = carried(m, body, bone, where)[1];
       let highest = -Infinity;
       for (let f = 0; f < 300; f++) {
         go();
-        highest = Math.max(highest, carried(m, piece, joint.bone, joint.at)[1]);
+        highest = Math.max(highest, carried(m, piece, bone, where)[1]);
       }
       const at = `${name}, the ground ${beyond} m beyond ${far} m`;
       expect(highest - from, at).toBeLessThan(0.5);
-      const low = Math.min(...bearing(m, taken, piece).map((e) => e.at[1] - e.r));
+      const low = Math.min(...bearing(m, shapes, piece).map((e) => e.at[1] - e.r));
       expect(Math.min(Math.abs(low), beyond < 0 ? Math.abs(low - beyond) : Infinity), `${at}: it lies on a floor`).toBeLessThan(0.05);
     }
   });
 
   it('lays the raised half of the Yekubian along the ground, whole', () => {
     const m = models.get('yekubian')!;
-    const part = partJoints(m).findIndex((j) => j.name === 'forebody');
-    const { piece, go, taken } = cut('yekubian', m, part, 1, 0, () => 0);
+    const { piece, go, shapes, bones } = cut('yekubian', m, through(m, 'forebody'), 1, 0, () => 0);
     for (let f = 0; f < 200; f++) go();
-    const trunk = m.parts[part].capsules.map((c) => carried(m, piece, c[0], [c[1], c[2], c[3]]));
+    const its = m.parts.findIndex((p) => p.name === 'forebody');
+    const trunk = shapes.filter((c) => m.parts[its].bones.includes(c[0])).map((c) => carried(m, piece, c[0], [c[1], c[2], c[3]]));
     expect(Math.max(...trunk.map((p) => p[1]))).toBeLessThan(0.75);
     expect(Math.min(...trunk.map((p) => p[1]))).toBeGreaterThan(0.1);
-    expect(taken.map((p) => m.parts[p].name)).toEqual(expect.arrayContaining(['forebody', 'disc', 'armL', 'armR', 'box']));
+    expect(m.parts.filter((p) => p.bones.some((b) => bones.includes(b))).map((p) => p.name)).toEqual(expect.arrayContaining(['forebody', 'disc', 'armL', 'armR', 'box']));
   });
 });

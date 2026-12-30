@@ -4,7 +4,9 @@
  * the random-play soak, the bots that fight every creature, the walks of every dungeon and prop, the
  * horrors' bands). `check:all` runs both; GitHub runs the same shared out over several machines (tests/shares.ts).
  */
+import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig } from 'vitest/config';
+import wasm from 'vite-plugin-wasm';
 import { ByTime } from './tests/shares.ts';
 import { demoStrip, restStub } from './tools/demo/vitePlugin.ts';
 
@@ -49,6 +51,8 @@ export const AUDITS = [
   'tests/bandsMiddleEarly.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
+  'tests/breakableStockAll.test.ts', // (2026-12-28: every dungeon's crates and casks, as drawn and as written down)
+  'tests/limbCutAll.test.ts', // (2026-12-30: every limb of every creature cut through, and looked into)
 ];
 
 // Round 38: several tests build a whole world (npcLife, worldDeath, worldLights, nightWeather, outerGods, wanderers, overheard) and
@@ -64,10 +68,12 @@ const WORKTREES = ['.claude/**'];
 // (tools/demo, docs/DEMO_BUILD.md). Every other mode has __DEMO__ false: the sources whole.
 export default defineConfig(({ mode }) => ({
   define: { __DEMO__: JSON.stringify(mode === 'demo') },
-  plugins: mode === 'demo' ? [demoStrip(), restStub()] : [],
+  plugins: [wasm(), ...(mode === 'demo' ? [demoStrip(), restStub()] : [])],
+  resolve: { alias: { '@dimforge/rapier3d': fileURLToPath(new URL('node_modules/@dimforge/rapier3d/rapier.js', import.meta.url)) } }, // (its package names only a `module`, which Node's own resolving does not read)
   test: {
     testTimeout: TIMEOUT,
     hookTimeout: TIMEOUT,
+    server: { deps: { inline: [/@dimforge\/rapier3d/] } }, // (2026-12-28: the physics of the fallen is tested as it runs; its WebAssembly is read by the plugin)
     sequence: { sequencer: ByTime }, // (the longest first, and shares that take as long as each other: tests/shares.ts)
     ...(mode === 'demo'
       ? { include: ['tests/demo/**/*.test.ts'] }

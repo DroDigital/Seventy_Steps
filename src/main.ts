@@ -31,6 +31,8 @@ import { createHoofFx } from './render/hoofFx';
 import { createEchoFx } from './render/echoFx';
 import { createLootTake } from './render/lootTake';
 import { createImpactFx } from './render/impactFx';
+import { createStruckView } from './render/struckView';
+import { bloodOfHim } from './render/struckWounds';
 import { createShadows } from './render/shadows';
 import { createFinaleLook } from './render/finaleLook';
 import { endingSanity } from './render/finaleMind';
@@ -60,6 +62,7 @@ import { createRumbleFx } from './render/rumbleFx';
 import { createParticles } from './render/particles';
 import { createBlood, GORE_SETTING } from './render/blood';
 import { createBloodPools } from './render/bloodPools';
+import { createBloodSteps } from './render/bloodSteps';
 import { createGore } from './render/gore';
 import { createBodyWeather } from './render/bodyWeather';
 import { createWetSheen } from './render/wetSheen';
@@ -71,6 +74,7 @@ import { createCreatureViews } from './render/creatureViews';
 import { MODEL_LOAD } from './render/models/modelLoad';
 import { MODELS, readModelSwitch } from './render/models/modelSwitch';
 import { lampQuality, modelQuality } from './render/autoQuality';
+import { createFallenDust } from './render/fallenDust';
 import { createFightViews } from './render/fightViews';
 import { createPharaohLights } from './render/pharaohLights';
 import { fovOf, nearLens, placeCamera } from './render/followCamera';
@@ -88,6 +92,10 @@ import { applyLens } from './render/lens';
 import { ANOMALY } from './render/palette';
 import { createPipeline, type Pipeline } from './render/pipeline';
 import { updatePostUniforms } from './render/postPass';
+import { createStains } from './render/stains';
+import { createGobbets } from './render/physics/gobbets';
+import { createPhysicsHost } from './render/physics/host';
+import { createBreakView } from './render/breaks/breakView';
 import { applyReality, lightReality } from './render/realityFx';
 import { updateWorldUniforms, worldUniforms } from './render/worldMaterial';
 import { FEEL, HEART } from './render/feel';
@@ -275,16 +283,22 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   });
   if (store) startAutosave(game, store);
   if (!opts.arena) watchAchievements(game, store);
-  const views = createActorViews(scene, game);
+  const views = createActorViews(scene, game, (id, move, def) => bossFx.points.limbs(id, move, def), { drop: (at, size, time) => his.drop(at, size, time), burst: (id, s, time) => his.burst(id, s, time) }); // (made below)
   await everyAsset(); // the arenas' models and (round 125) the flora library, read before the world is built about them; the investigator's lantern, and the four eyes of the HUD's dial
   const particles = createParticles(scene, (x, z) => game.world.ground(x, z)); // what falls from a blow rests on the ground under it (round 60)
   pipeline.softParticles(particles.mesh); // round 113: drawn after the world, thinned where they meet it
   const marks = createBloodPools(scene, (x, z) => game.world.ground(x, z)); // round 113: what lies on the ground and the water a moment: blood, spatter, a wader's rings
-  const blood = createBlood(game, particles, marks);
-  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood); // and a blade's cut
+  const physics = createPhysicsHost(game); // 2026-12-28: the slain, what is cut from them and what is broken fall in one physics (docs/IMPACT.md)
+  const breaks = createBreakView(scene, game, physics, particles, marks); // casks, crates, jars and fences come apart (its §5)
+  const gobbets = createGobbets(scene, game, physics, marks);
+  const blood = createBlood(game, particles, marks, gobbets);
+  const his = bloodOfHim(game, blood);
+  const creatures = createCreatureViews(scene, game, await spriteAtlas((p) => veil.progress(0.1 + 0.4 * p)), createGore(game, blood), blood, physics); // and a blade's cut
+  const stains = createStains(game, blood, views.figures);
+  const bloodSteps = createBloodSteps(game, marks);
   const fights = createFightViews(scene, game, particles, lights);
   const fxController = createFxController(game);
-  const audio = createGameAudio(shell.engine, shell.drones, game);
+  const audio = createGameAudio(shell.engine, shell.drones, game, () => physics.fallen);
   audio.warm(); // the realm's track decoded while the theme plays, to come in as it sinks
   const hidden = createHiddenViews(scene, game, { audio, particles }); // the secret passages open with dust, light and the sound of stone (round 61)
   const notes = createPaperViews(scene, game, { audio, particles }); // a note is a leaf of burning paper; it burns away when its page is put away (round 89)
@@ -293,6 +307,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const lanternSmoke = createLanternSmoke(particles); // and what rises out of the lantern (2026-12-28)
   const baredDust = createBaredDust(game, particles); // the powder of Ibn Ghazi on what it shows (2026-12-28)
   const combatFx = createCombatFx(game, particles, () => views.muzzle);
+  const fallenDust = createFallenDust(game, particles); // 2026-12-28: what the fallen raise of the ground they strike
   snowClear(); // (new snow for a new game)
   const snowPrints = createSnowPrints(game, views.figures, particles);
   const hoofFx = createHoofFx(game, particles, scene); // round 50: the dust, spray and sparks of a ride, on the gait's own footfalls
@@ -327,6 +342,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const deaths = createBossDeathFx(game, { particles, ground, pools: bossFx.pools, body: bossFx, beams: bossFx.beams, lightning: life.lightning, audio, figure: creatures.figure, painted: creatures.painted }); // each horror's own death, as it goes (data/bossDeaths.ts)
   scene.add(sky.mesh);
   const hurt = createHurtFx(game);
+  const struckView = createStruckView(); // 2026-12-28: the lens pushed by where he is struck (docs/IMPACT.md §4)
   const gaze = createStoneGaze(game, particles, (id) => creatures.models.gaze(id)); // 2026-12-22: Ghatanothoa's sight is a light the stones cast shadows in
   const rumble = createRumbleFx(game); // the game felt in the hands: a pad's motors (2026-11-03)
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
@@ -379,7 +395,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { journeys, veil, game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
+  if (debug) Object.assign(window, { journeys, veil, game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, physics, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);
@@ -507,6 +523,8 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         const health = game.ecs.c.health.get(game.player.id);
         HEART.update(time, health ? health.hp / health.max : 1); // near death: the sound, the picture's edge and the health bar keep to it (round 23)
         hurt.update(pipeline.post, camera, time);
+        struckView.update(camera, time);
+        state.daze = struckView.daze;
         gaze.update(pipeline.post, alpha, time); // a petrifying gaze: its light, and the investigator going to stone (before they are drawn)
         impactFx.update(camera, time);
         coop.feel(settings.rumble, still || dialogue.open || shop.open || !!menu?.open || !!rise?.open || ending.open);
@@ -535,13 +553,19 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         lampAt = time;
         pipeline.lamps.update(lights.casters, lampsDt); // which lamps cast this frame, before they are drawn (round 35)
         GORE_SETTING.on = settings.gore > 0.5; // round 113: the cut and the blood (Settings › Accessibility)
+        physics.update(time); // (before what it moves is drawn)
+        breaks.update(time, camera);
         creatures.update(alpha, time, camera);
         blood.update(time);
+        gobbets.update(time);
+        stains.update(time);
+        bloodSteps.update(time);
         bodyWeather.update(time, camera.position, enclosed);
         sheen.update(time);
         hidden.update(time);
         fights.update(alpha, time);
         combatFx.update();
+        fallenDust.update(time, worldUniforms.uTime.value as number);
         hoofFx.update(time);
         echoFx.update(time);
         lootTake.update(time);

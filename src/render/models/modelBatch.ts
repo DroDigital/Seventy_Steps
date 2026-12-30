@@ -5,31 +5,37 @@
  * lantern's and the lamps' shadow maps (render/silhouetteCasters.ts), so a body casts its own shape and takes its own shadow. A form
  * (the bodiless plan) is drawn the same way from its ribbons laid out as one level (formRibbons.ts), both faces, and casts nothing;
  * a body's veils over it (the same ribbons beside a mesh) are drawn so too, from its row, on their own page, at every level.
+ * What a blade has parted (flesh.ts) is a mesh of its own from then on, drawn from a row like any other: `carve`.
  */
 
 import * as THREE from 'three';
 import { BREATH, FAR_READ, MODEL_RIM, PRISM, SIGHT, SMOKE_EDGE } from '../../data/creatureFx';
 import { CAST } from '../../data/fxTuning';
-import { BLOOD, goreOf } from '../../data/gore';
+import { BLOOD, goreOf, type BloodKind } from '../../data/gore';
+import type { Matter } from '../../data/impact';
+import { CUTAWAY } from '../../data/stumpTuning';
 import { castSilhouettes } from '../silhouetteCasters';
 import { DEATH_KEYS, deathKey } from '../../data/bossDeaths';
-import { MORPH_ROW, SKIN_BONE, SKIN_HEADER, SKIN_PARTS } from '../shaders/skin';
+import { MORPH_ROW, SKIN_PARTS } from '../shaders/skin';
 import { SKIN_CAST_FRAG, SKIN_CAST_VERT } from '../shaders/skinCast';
 import { UV_PER_TEXTURE } from '../textures';
 import { furGeometry, type FurState } from './colossusFur';
 import { layNightRead } from '../nightRead';
 import { createWorldMaterial } from '../worldMaterial';
 import { formOf, hasVeils, isForm, veilPage, type FormLaid } from './formRibbons';
+import type { Flesh } from './flesh';
+import { fleshPage, PAGE } from './fleshPage';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { GLOBES_MOST } from '../shaders/globes';
 import { MOMENTS, wantMoments } from '../moments';
 import { globesOf } from './modelGlobes';
-import { beyondOf, beyondVerts, type Beyond } from './modelBeyond';
-import { gleamOf, gleamVerts, type Gleam } from './modelGleam';
+import { beyondOf } from './modelBeyond';
+import { gleamOf } from './modelGleam';
 import { MORPHS_OWN, morphBend, morphNames, morphOffsets, morphShades, morphTexels, morphTurn } from './modelMorphs';
-import { swells } from './modelPose';
+import { rowLength, swells } from './modelPose';
 import { partJoints } from './modelParts';
 import { MODELS, type ModelFilter } from './modelSwitch';
+import { partVerts, plainVerts, vertsOf, type Carried } from './modelVerts';
 
 export interface ModelBatch {
   readonly model: CreatureModel;
@@ -42,30 +48,30 @@ export interface ModelBatch {
   /** A creature to draw at level of detail `lod`: its row, or -1 when the batch is full. */
   put(lod: number): number;
   fur?: (row: number, lod: number, state: FurState, joints: Float32Array, dt: number, scale: number) => void;
+  /** A mesh for one body alone, that a blade has parted: its skin in the creature's own page, what lies open in the raw flesh of its matter, wet with its blood. */
+  carve(flesh: Flesh, matter: Matter, spilt: BloodKind): Carved;
   finish(): void;
   /** Triangles asked of the picture this frame (not the shadow maps'). */
   readonly triangles: number;
 }
 
-function geometryOf(lod: ModelLod, capacity: number, morphs: readonly Float32Array[], morphAt = -1, beyond: Beyond | null = null, gleam: Gleam | null = null): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
+/** What is left of a body, or what has come off it, as it is drawn: always at its finest. */
+export interface Carved {
+  /** To be drawn this frame: its row, or -1 when the batch is full. */
+  put(): number;
+  /** The blood in it has come up (fleshPage.ts `redden`): its page's places are sent anew. */
+  reddened(): void;
+  /** It is gone for good. */
+  drop(): void;
+}
+
+/** Its vertices and faces as the graphics card has them, for so many of it at once. */
+export function geometryOf(carried: Readonly<Record<string, Carried>>, index: Uint16Array | Uint32Array, capacity: number): { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(lod.pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(lod.nrm, 4, true));
-  geo.setAttribute('uv', new THREE.BufferAttribute(lod.uv, 2, true));
-  const shade = new Uint8Array(lod.verts * 3);
-  for (let i = 0; i < lod.verts; i++) shade[i * 3] = shade[i * 3 + 1] = shade[i * 3 + 2] = lod.ao[i];
-  geo.setAttribute('color', new THREE.BufferAttribute(shade, 3, true)); // the occlusion baked into each vertex, as the world's vertex colours are
-  geo.setAttribute('aSkinIndex', new THREE.BufferAttribute(lod.bones, 4, false));
-  geo.setAttribute('aSkinWeight', new THREE.BufferAttribute(lod.weights, 4, true));
-  geo.setAttribute('aPart', new THREE.BufferAttribute(lod.part, 1, false));
-  if (beyond) geo.setAttribute('aBeyond', new THREE.BufferAttribute(beyondVerts(beyond, lod.part), 1, false)); // what its part is to the opening it carries (shaders/beyond.ts)
-  if (gleam) geo.setAttribute('aGleam', new THREE.BufferAttribute(gleamVerts(gleam, lod.part), 1, false)); // what is lit from within (shaders/gleam.ts)
-  morphs.slice(0, MORPHS_OWN).forEach((m, i) => geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(m, 3))); // a soft body's (shaders/skin.ts SKIN_MORPHS: four, the absent ones none)
-  for (let i = morphs.length; morphs.length > 0 && i < MORPHS_OWN; i++) geo.setAttribute(`aMorph${i}`, new THREE.BufferAttribute(new Float32Array(lod.verts * 3), 3));
-  if (morphAt >= 0) geo.setAttribute('aMorphAt', new THREE.BufferAttribute(Float32Array.from({ length: lod.verts }, (_, v) => morphAt + v), 1)); // its texels in the morphs past the fourth (SKIN_MORPHS_MORE)
+  for (const [name, { data, size, scaled }] of Object.entries(carried)) geo.setAttribute(name, new THREE.BufferAttribute(data, size, !!scaled));
   const row = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aRow', row);
-  geo.setIndex(new THREE.BufferAttribute(lod.index, 1));
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
   geo.instanceCount = 0;
   return { geo, row };
 }
@@ -82,6 +88,22 @@ export function pageTexture(model: CreatureModel, page: number, filter: ModelFil
   return tex;
 }
 
+const rawPages = new Map<string, THREE.DataTexture>();
+/** The page of raw flesh of a matter and its blood (fleshPage.ts), one for all that are made of it. */
+function rawPage(matter: Matter, spilt: BloodKind, filter: ModelFilter): THREE.DataTexture {
+  const key = `${matter}:${spilt}:${filter}`;
+  let tex = rawPages.get(key);
+  if (tex) return tex;
+  tex = new THREE.DataTexture(fleshPage(matter, spilt), PAGE.width, PAGE.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.name = `flesh:${matter}:${spilt}`;
+  tex.magFilter = filter === 'bilinear' ? THREE.LinearFilter : THREE.NearestFilter;
+  tex.minFilter = filter === 'bilinear' ? THREE.LinearMipmapLinearFilter : THREE.NearestMipmapNearestFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  rawPages.set(key, tex);
+  return tex;
+}
+
 /** The parts of `model` named, as bits by part index (shaders/skin.ts `uBreath`). */
 function partBits(model: CreatureModel, names: readonly string[]): number {
   return model.parts.reduce((bits, p, i) => (names.includes(p.name) ? bits + 2 ** i : bits), 0);
@@ -89,7 +111,7 @@ function partBits(model: CreatureModel, names: readonly string[]): number {
 
 /** A batch of `model` in the skin `skin` (its variant's pages), for at most `capacity` creatures at once. `wrong`: how far its tier refuses to hold its shape (render/eldritch.ts). */
 export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin: string, capacity: number, filter: ModelFilter, wrong = 0): ModelBatch {
-  const stride = (SKIN_HEADER + model.bones.length * (swells(model) ? SKIN_BONE.swollen : SKIN_BONE.plain)) * 4;
+  const stride = rowLength(model);
   const rows = new Float32Array(stride * capacity);
   const bones = new THREE.DataTexture(rows, stride / 4, capacity, THREE.RGBAFormat, THREE.FloatType);
   bones.magFilter = bones.minFilter = THREE.NearestFilter;
@@ -200,9 +222,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     defines: { ...morphed, ...(beyond && { SKIN_BEYOND: '' }) },
   });
   const level = (lod: ModelLod, i: number, ribbons: FormLaid | null, m: THREE.ShaderMaterial) => {
-    const { geo, row } = geometryOf(lod, capacity, ribbons ? [] : soft[i], !ribbons && more ? more.start[i] : -1, beyond, gleam);
-    if (ribbons) geo.setAttribute('aForm', new THREE.BufferAttribute(ribbons.form, 3));
-    if (!ribbons && bend) geo.setAttribute('aBend', new THREE.BufferAttribute(morphBend(model, i)!.turns, 3)); // a shape pressed in it is lit as one (shaders/skin.ts SKIN_BEND)
+    const { geo, row } = geometryOf(ribbons ? { ...plainVerts(lod), ...partVerts(model, lod), aForm: { data: ribbons.form, size: 3 } } : vertsOf(model, i), lod.index, capacity);
     const mesh = new THREE.Mesh(geo, m);
     mesh.frustumCulled = false; // (the bones place it: its own box says nothing of where it is)
     mesh.name = `creature:${model.id}:${skin}`;
@@ -253,6 +273,25 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       },
     };
   })() : undefined;
+  const raws = new Map<string, THREE.ShaderMaterial>();
+  /** What lies open in it, in the skin's own program and with all that is laid on the skin, but for its page, how wet it is, and that no realm tones it: blood has its own colour everywhere. */
+  const rawOf = (matter: Matter, spilt: BloodKind): THREE.ShaderMaterial => {
+    const key = `${matter}:${spilt}`;
+    let m = raws.get(key);
+    if (m) return m;
+    const map = { value: rawPage(matter, spilt, filter) };
+    m = new THREE.ShaderMaterial({
+      vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, vertexColors: material.vertexColors, side: material.side, defines: material.defines,
+      uniforms: {
+        ...material.uniforms, uMap: map, ...(material.uniforms.uTurn && { uTurn: map }), uSmoke: { value: 0 },
+        uGloss: { value: new THREE.Vector3(...CUTAWAY[matter].gloss) }, uSpriteReveal: { value: new THREE.Vector2(-1, -0.5) }, uSpriteRevealMost: { value: 1 },
+      },
+    });
+    m.userData = { ...material.userData };
+    raws.set(key, m);
+    return m;
+  };
+  const carved = new Set<{ geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh }>();
   let used = 0;
   let triangles = 0;
   return {
@@ -263,6 +302,39 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       used = 0;
       triangles = 0;
       for (const l of all) l.geo.instanceCount = 0;
+      for (const c of carved) c.geo.instanceCount = 0;
+    },
+    carve(flesh, matter, spilt) {
+      const { geo, row } = geometryOf(flesh.carried, flesh.index, 2); // (a body whose death leaves some of it behind is drawn twice: modelRemains.ts)
+      geo.addGroup(0, flesh.raw, 0);
+      geo.addGroup(flesh.raw, flesh.index.length - flesh.raw, 1);
+      const mesh = new THREE.Mesh(geo, [material, rawOf(matter, spilt)]);
+      mesh.frustumCulled = false;
+      mesh.name = `creature:${model.id}:${skin}:cut`;
+      mesh.visible = false;
+      scene.add(mesh);
+      const shade = new THREE.Mesh(geo, cast);
+      shade.frustumCulled = false;
+      const leave = castSilhouettes.enlist(shade, () => MODELS.shadows && geo.instanceCount > 0, false);
+      const own = { geo, row, mesh };
+      carved.add(own);
+      return {
+        put() {
+          if (used >= capacity || geo.instanceCount >= row.count || !carved.has(own)) return -1;
+          row.setX(geo.instanceCount++, used);
+          triangles += flesh.index.length / 3;
+          return used++;
+        },
+        reddened() {
+          geo.getAttribute('uv').needsUpdate = true;
+        },
+        drop() {
+          if (!carved.delete(own)) return;
+          scene.remove(mesh);
+          leave();
+          geo.dispose();
+        },
+      };
     },
     put(lod) {
       if (used >= capacity) return -1;
@@ -274,7 +346,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     },
     finish() {
       fur?.finish();
-      for (const l of all) {
+      for (const l of [...all, ...carved]) {
         l.mesh.visible = l.geo.instanceCount > 0;
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
       }

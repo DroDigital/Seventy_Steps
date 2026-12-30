@@ -29,7 +29,9 @@ import { WHIRL_FRAG } from './whirl';
 import { BEYOND_FRAG, BEYOND_FRAG_GATE, BEYOND_VERT, BEYOND_VERT_LAID } from './beyond';
 import { GLEAM_FRAG, GLEAM_VERT, GLEAM_VERT_LAID } from './gleam';
 import { CARVED_FRAG, EMBER_FRAG, EMBER_FRAG_HEAD, EMBER_VERT, EMBER_VERT_HEAD } from './emberLight';
+import { FIGURE_STAIN_FRAG, FIGURE_STAIN_HEAD, FIGURE_STAIN_PLACE, FIGURE_STAIN_VARY } from './figureStain';
 import { FIGURE_STONE_FRAG, FIGURE_STONE_HEAD, FIGURE_STONE_LIT } from './figureStone';
+import { FIGURE_WOUNDS_FRAG, FIGURE_WOUNDS_HEAD } from './figureWounds';
 import { SPRITE_GRADE_GLSL } from './spriteGrade';
 import { WADE_GLSL } from './bodyMatter';
 import { SURFACE_APPLY, SURFACE_UNIFORMS } from './surfaces';
@@ -205,6 +207,7 @@ ${GOURAUD_GLSL}
 #ifdef FIGURE_SKIN
 ${FIGURE_SKIN_VERT}
 #endif
+${FIGURE_STAIN_VARY}
 #ifdef NEAR_RELIEF
 void main() { // 2026-12-21: a point of the near field's patch, displaced, and carried as its flat face is blown and warped (shaders/displace.ts)
   nearSetup();
@@ -213,7 +216,7 @@ void main() { // 2026-12-21: a point of the near field's patch, displaced, and c
 #else
 void main() {
   vLocal = position / max(uBodyScale, 0.001);
-#ifdef CREATURE_MODEL
+${FIGURE_STAIN_PLACE}#ifdef CREATURE_MODEL
   vec4 wp = vec4(0.0, 0.0, 0.0, 1.0); // a creature's model: placed in the world by its bones (shaders/skin.ts; docs/CREATURE_MODELS.md)
   vec3 wn;
 #ifdef CREATURE_FORM
@@ -339,6 +342,8 @@ uniform float uBlink;
 uniform vec2 uGaze;
 #endif
 #endif
+${FIGURE_STAIN_HEAD}
+${FIGURE_WOUNDS_HEAD}
 ${FIGURE_STONE_HEAD}
 uniform sampler2D uMap;
 uniform sampler2D uMap2;
@@ -706,6 +711,8 @@ ${SKIN_FRAG_LINED}  float self = uCharacter > 1.5 ? 1.0 : 0.0;
     tex = mix(tex, mix(tex, vec3(0.46, 0.30, 0.22), 0.75) * (0.50 + 0.50 * crease), cover);
   }
 #endif
+${FIGURE_STAIN_FRAG}
+${FIGURE_WOUNDS_FRAG}
 ${FIGURE_STONE_FRAG}
   float shift = glossShift(tex, uGlossVariation[0]);
 #ifdef CREATURE_MODEL

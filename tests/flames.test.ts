@@ -268,9 +268,9 @@ describe('what a fire gives off', () => {
     expect(run(['torch'], 30, { x: 40, y: 1.5, z: 0 })).toHaveLength(0);
   });
 
-  it('adds the puff to the particle shapes, after the first fourteen (round 90 added six after it, the effects rework one)', () => {
+  it('adds the puff to the particle shapes, after the first fourteen (round 90 added six after it, the effects rework one, the blood two and its drop)', () => {
     expect(PARTICLE_SHAPES[14]).toBe('puff');
     expect(PARTICLE_SHAPES.indexOf('puff')).toBe(14);
-    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'sign']);
+    expect(PARTICLE_SHAPES.slice(15)).toEqual(['crescent', 'lash', 'cross', 'dash', 'arc', 'mark', 'sign', 'gout', 'sheet', 'burst']);
   });
 });

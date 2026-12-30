@@ -28,6 +28,7 @@ import type { Pour } from './lanternPour';
 import type { WeaponHold } from './weaponHold';
 import type { Stowed } from '../data/player/playerClips';
 import { takesStone } from './figureStone';
+import { takesStains } from './stains';
 import { echoFigure } from './echoFigure';
 import { foeLootFigure } from './foeLootFigures';
 import { errandFigure, ammoFigure, armRackFigure, cacheFigure, keepsakeFigure, oilFigure, shardCacheFigure, vialFigure } from './groundPickups';
@@ -181,7 +182,10 @@ export function skeleton(rig: Rig, f: Frame): Figure {
 /** A figure's own world material, so a hit flash lights only this figure; `figure`: for its skin, placed by its joints (figureSkin.ts). */
 export function partMaterial(fig: Figure, texture: TextureKind, emissive = 0, figure = false, wake = 0, scale = 0.5, move = false): THREE.ShaderMaterial {
   const material = createWorldMaterial({ texture, uvScale: [scale, scale], emissive, ...(wake && { wake }), ...(move && { move }), vertexColors: true, character: fig.character, faced: fig.character === 'player', coat: fig.character === 'creature' ? true : undefined, ...(figure && { figure }) }); // (the people take the realm's matter on what faces up, in the world shader: round 83)
-  if (fig.character === 'player' && !emissive) takesStone(material); // (a gaze can turn them to it, but not the flame they carry)
+  if (fig.character === 'player' && !emissive) {
+    takesStone(material); // (a gaze can turn them to it, but not the flame they carry)
+    takesStains(material); // the blood of what he strikes
+  }
   fig.materials.push(material);
   return material;
 }

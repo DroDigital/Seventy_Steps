@@ -8,9 +8,13 @@
  * sooner, `start`, where the browser already lets sound play); until then (or without WebAudio)
  * everything stays silent and nothing fails. Round 80: the one-shots (and a share of the bed) are also sent into a room
  * of convolution reverb (space.ts) that follows where the investigator stands; its answer joins before the shaper.
+ * 2026-12-28 (docs/IMPACT.md §6): the blows go through a bus of their own into the one-shots', which holds a pile of them together, so
+ * five foes struck at once do not press the last compressor down on the sound that warns of the sixth; a blow to the head closes the
+ * world's high end for a moment (`daze`), and under a shot the bed, what a place sounds of and the music give way (`duck`), never the one-shots.
  */
 
 import { SPACE } from '../../data/acoustics';
+import { BLOW_BUS, DAZE, DUCK } from '../../data/impactMix';
 import { AUDIO } from '../../data/tuning';
 import { createSpaceBus, type SpaceBus } from './space';
 import { createDeepBus, type DeepBus } from './deepBus';
@@ -18,6 +22,7 @@ import { createDeepBus, type DeepBus } from './deepBus';
 export interface AudioEngine {
   readonly ctx: AudioContext | null;
   readonly sfx: AudioNode | null; // one-shots in
+  readonly blows?: AudioNode | null; // hits, falls and shots in: held together, then on into the one-shots' (absent where a test casts a fake engine)
   readonly bed: AudioNode | null; // drones and ambience in
   readonly placed?: AudioNode | null; // 2026-12-28: what a dungeon, a hall or an arena itself sounds of in: the ambience's level, a fuller share of the room's answer than the bed's, and heard on where the land has gone quiet before a horror (docs/PLACE_SOUND.md)
   readonly score: AudioNode | null; // the boss scores in (sanity FX, like the bed)
@@ -39,6 +44,10 @@ export interface AudioEngine {
   setMuffle(amount: number): void;
   /** The ambience and drones give way (round 26: the ground goes quiet before a horror): 0 not at all, 1 to almost nothing. Not the title's theme or the boss scores. */
   setHush(amount: number): void;
+  /** A blow to the head (2026-12-28): the world's high end shut at once by `amount` (0..1), and open again within a second. The spoken lines are not touched. */
+  daze(amount: number): void;
+  /** Something louder than all else (a shot): the bed, what a place sounds of, the scores and the music give way by `amount` (0..1) for a moment. The one-shots do not, so no warning is lost under it. */
+  duck(amount: number): void;
   /** Runs `fn` once WebAudio has started (at once if it has). */
   onStart(fn: (ctx: AudioContext) => void): void;
   /** Starts WebAudio now if it has not (a click or key press also starts it), or wakes it. */
@@ -76,9 +85,45 @@ interface Graph {
   speech: GainNode;
   shaper: WaveShaperNode;
   muffle: BiquadFilterNode;
+  dazed: BiquadFilterNode;
+  under: readonly GainNode[]; // what gives way under a shot: the bed, the places' own sounds and the scores before the shaper, the music after the compressor
+  blows: AudioNode;
   master: GainNode;
   space?: SpaceBus;
   deep?: DeepBus;
+}
+
+/** The blows' ceiling: straight to `straight`, then bending, and never past `ceiling` (data/impactMix.ts BLOW_BUS). Its range is four times full scale in. */
+export function ceilingCurve(straight: number = BLOW_BUS.straight, ceiling: number = BLOW_BUS.ceiling): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(4097);
+  for (let i = 0; i < curve.length; i++) {
+    const x = ((i / (curve.length - 1)) * 2 - 1) * CEILING_IN;
+    const a = Math.abs(x);
+    curve[i] = Math.sign(x) * (a <= straight ? a : straight + (ceiling - straight) * Math.tanh((a - straight) / (ceiling - straight)));
+  }
+  return curve;
+}
+const CEILING_IN = 4; // times full scale the curve reads
+
+/** The blows' own bus (data/impactMix.ts BLOW_BUS): a compressor, its automatic make-up gain taken off again, and a soft ceiling. */
+export function createBlowBus(ctx: BaseAudioContext, sfx: AudioNode): AudioNode {
+  try {
+    const hold = ctx.createDynamicsCompressor();
+    hold.threshold.value = BLOW_BUS.threshold;
+    hold.knee.value = BLOW_BUS.knee;
+    hold.ratio.value = BLOW_BUS.ratio;
+    hold.attack.value = BLOW_BUS.attack;
+    hold.release.value = BLOW_BUS.release;
+    const level = ctx.createGain();
+    level.gain.value = (10 ** (-BLOW_BUS.makeUp / 20) * BLOW_BUS.drive) / CEILING_IN;
+    const roof = ctx.createWaveShaper();
+    roof.curve = ceilingCurve();
+    roof.oversample = '2x';
+    hold.connect(level).connect(roof).connect(sfx);
+    return hold;
+  } catch {
+    return sfx; // no bus of their own: they are heard as every one-shot is
+  }
 }
 
 function build(volume: number, levels: Levels, speechLevel: number): Graph {
@@ -101,14 +146,20 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   const music = ctx.createGain();
   const speech = ctx.createGain(); // spoken lines join before the compressor, past the sanity shaper and the muffle: a failing mind is still understood
   speech.gain.value = speechLevel * AUDIO.speech;
+  const dazed = ctx.createBiquadFilter(); // a blow to the head (2026-12-28): the same, at once and for a moment
+  dazed.type = 'lowpass';
+  dazed.frequency.value = DAZE.open;
+  dazed.Q.value = 0.5;
+  const under = [ctx.createGain(), ctx.createGain()]; // [the bed, the places' own sounds and the scores, the music]: what gives way under a shot
   sfx.connect(shaper);
-  bed.connect(shaper);
-  placed.connect(shaper);
-  score.connect(shaper);
+  bed.connect(under[0]!);
+  placed.connect(under[0]!);
+  score.connect(under[0]!);
+  under[0]!.connect(shaper);
   const deep = createDeepBus(ctx, limiter, levels.sfx); // 2026-12-30: all of the world goes through it, and under with the world
-  shaper.connect(muffle).connect(deep.world);
+  shaper.connect(muffle).connect(dazed).connect(deep.world);
   limiter.connect(master).connect(ctx.destination);
-  music.connect(master);
+  music.connect(under[1]!).connect(master);
   speech.connect(limiter);
   let space: SpaceBus | undefined;
   try {
@@ -119,7 +170,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   } catch {
     space = undefined; // no room: the sound is as it was
   }
-  const graph = { ctx, sfx, bed, placed, score, music, speech, shaper, muffle, master, space };
+  const graph = { ctx, sfx, bed, placed, score, music, speech, shaper, muffle, dazed, under, blows: createBlowBus(ctx, sfx), master, space };
   setBusLevels(graph, levels);
   return { ...graph, deep };
 }
@@ -162,6 +213,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     get sfx() {
       return graph?.sfx ?? null;
+    },
+    get blows() {
+      return graph?.blows ?? null;
     },
     get bed() {
       return graph?.bed ?? null;
@@ -218,6 +272,25 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
       const [open, shut] = AUDIO.muffle;
       graph.muffle.frequency.setTargetAtTime(open * Math.pow(shut / open, k), graph.ctx.currentTime, 0.4);
       muffled = k;
+    },
+    daze(a) {
+      const k = Math.min(1, Math.max(0, a));
+      if (!graph || k <= 0) return;
+      const now = graph.ctx.currentTime;
+      const f = graph.dazed.frequency;
+      f.cancelScheduledValues(now);
+      f.setTargetAtTime(DAZE.open * Math.pow(DAZE.shut / DAZE.open, k), now, DAZE.down);
+      f.setTargetAtTime(DAZE.open, now + DAZE.hold * k, DAZE.up);
+    },
+    duck(a) {
+      const k = Math.min(1, Math.max(0, a));
+      if (!graph || k <= 0) return;
+      const now = graph.ctx.currentTime;
+      for (const node of graph.under) {
+        node.gain.cancelScheduledValues(now);
+        node.gain.setTargetAtTime(1 - DUCK.most * k, now, DUCK.down);
+        node.gain.setTargetAtTime(1, now + DUCK.hold, DUCK.up);
+      }
     },
     onStart(fn) {
       if (graph) fn(graph.ctx);

@@ -41,7 +41,12 @@ describe('the recorded sounds (data/samples.ts, public/audio)', () => {
     const rows = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| \[[^\]]+\]\((https:\/\/(?:freesound\.org\/people\/[^/]+\/sounds\/\d+\/|opengameart\.org\/content\/[^)]+))\) \| ([^|]+) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()]));
     const suno = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Suno Sounds \| ([^|]+) \| (\d{4}-\d{2}-\d{2}) \| ([^|]+) \|/gm)].map((m) => [m[1], m[4].trim()])); // made, not found: a row says the day and the plan
     const eleven = new Set([...credits.matchAll(/^\| `([^`]+)\.mp3` \| ElevenLabs sound effects [^|]* \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => m[1])); // made, not found: a row says its prompt and the day
-    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : undefined), f).toMatch(/^(CC0|Suno|ElevenLabs)$/);
+    const code = new Map([...credits.matchAll(/^\| `([^`]+)\.mp3` \| Made in code \(`(tools\/[a-z_]+\.py)`\) \| [^|]{20,} \| \d{4}-\d{2}-\d{2} \|/gm)].map((m) => [m[1], m[2]])); // (2026-12-28) computed, with no recording in it: a row names the tool here that makes it, and that tool names the sound
+    const made = (f: string): string | undefined => {
+      const tool = code.get(f);
+      return tool && existsSync(tool) && readFileSync(tool, 'utf8').includes(`'${f.slice(4).replace(/\d+$/, '')}'`) ? 'code' : undefined;
+    };
+    for (const f of [...files('sfx'), ...files('amb')]) expect(rows.get(f) ?? (suno.has(f) && /Pro|Premier/.test(suno.get(f)!) ? 'Suno' : eleven.has(f) ? 'ElevenLabs' : made(f)), f).toMatch(/^(CC0|Suno|ElevenLabs|code)$/);
   });
 
   it("every creature's own recording is there, credited with what was asked for, and no other (2026-12-25: public/audio/foes, tools/creature_sounds.py)", () => {

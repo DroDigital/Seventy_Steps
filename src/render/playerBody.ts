@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { attachBones } from './figureBones';
 import { COLUMNS, NODES } from './coatCloth'; // (a bone between each two nodes of a column)
 import type { FigureSkin } from './figureSkin';
+import { takesWounds } from './figureWounds';
 import { partMaterial, type Figure } from './figures';
 import type { CreatureModel, ModelBone, ModelLod } from './models/modelFormat';
 import { MODEL_LOD } from './models/modelSwitch';
@@ -211,6 +212,7 @@ export function playerSkin(f: Figure, model: CreatureModel, rig: Omit<FigureSkin
   material.defines.FITTED_FIGURE = material.defines.UNDER_COAT = '';
   material.defines.FIGURE_BIND = material.defines.FIGURE_EYES = material.defines.PLAYER_EYES = ''; // (where a point is on him at rest: for his eyes, and for the stone that climbs him)
   material.defines.FIGURE_FORM = '';
+  takesWounds(material); // what blows leave on his clothes (docs/IMPACT.md §4)
   material.uniforms.uMap2.value = formTexture(model); // (`uForm`: shaders/playerShade.ts)
   const gaze = new THREE.Vector2();
   material.uniforms.uEyes = { value: new THREE.Vector4().fromArray(model.meta.eyes as number[]).multiplyScalar(0.001) };

@@ -31,7 +31,8 @@ export const AUDIO = {
   bossFade: 2, // ...and a boss fight's bed swells in and out over this
   swellHz: 0.06, // drones breathe this slowly...
   swell: 0.3, // ...by this share of their level
-  polyphony: 24, // one-shot sounds at once; more are dropped
+  polyphony: 36, // one-shot sounds at once; more are dropped (2026-12-28: it was 24, before a blow was four sounds)
+  reserve: 12, // ...and so many more kept for what must be heard whatever else sounds: a blow, a shot, a foe's warning
   near: 3, // metres: sounds are whole this close, fading to nothing at their range
   eventRange: 40, // the range of event stingers (blows, shots) away from the investigator
   callGap: 2.5, // a creature calls at most this often, even when it turns on the investigator

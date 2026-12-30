@@ -107,6 +107,32 @@ export function bodyOf(p: ClipPose, out: BodyPose, legs = true): BodyPose {
   return out;
 }
 
+/** The body a figure is in now, read back from his joints (what `setBody` made of one). `legs` false leaves those as they are. */
+export function bodyNow(f: Figure, out: BodyPose, legs = true): BodyPose {
+  out.hips.copy(f.body.position);
+  out.body.copy(f.body.quaternion);
+  out.torso.copy(out.body).multiply(f.torso.quaternion);
+  out.chest.copy(out.torso).multiply(f.chest!.quaternion);
+  out.head.copy(out.chest).multiply(f.head.quaternion);
+  ARMS.forEach((n, i) => f[n]!.quaternion.toArray(out.arms, i * 4));
+  if (f.lantern) out.lantern.copy(f.lantern.quaternion);
+  if (legs) for (const s of [0, 1] as const) legNow(f, out, s);
+  return out;
+}
+
+function legNow(f: Figure, b: BodyPose, s: 0 | 1): void {
+  const [leg, knee, foot, toe] = s ? [f.legL, f.kneeL, f.footL, f.toeL] : [f.legR, f.kneeR, f.footR, f.toeR];
+  const out = b.legs[s];
+  va.copy(HIPS[s]).applyQuaternion(b.body).add(b.hips);
+  qa.copy(b.body).multiply(leg.quaternion);
+  out.knee.set(0, 0, 1).applyQuaternion(qa);
+  va.add(vb.set(0, -THIGH, 0).applyQuaternion(qa));
+  qa.multiply(knee.quaternion);
+  out.ankle.copy(va).add(vb.set(0, -SHANK, 0).applyQuaternion(qa));
+  out.foot.copy(qa).multiply(foot.quaternion);
+  out.toe = toe ? -2 * Math.atan2(toe.quaternion.x * Math.sign(toe.quaternion.w || 1), Math.abs(toe.quaternion.w)) : 0;
+}
+
 /** `a`'s arms toward `b`'s by `k`, and what is in his hand: both, or one (0 the right, 1 the left). Each upper arm and each hand goes as an arm does (armMix.ts). */
 export function mixArms(a: BodyPose, b: BodyPose, k: number, side?: 0 | 1): void {
   for (let i = 0; i < ARMS.length; i++) {
@@ -221,6 +247,15 @@ function heelUp(l: LegPose, short: number): number {
   l.ankle.copy(va).sub(vb.copy(BALL).applyQuaternion(l.foot));
   l.toe = Math.max(l.toe, Math.min(BOOT.bend, to));
   return short - (r * Math.sin(a0 + to) - now);
+}
+
+/** A boot that stands is let up at the heel by `by` radians more, the ball of it staying where it is. */
+export function liftHeel(l: LegPose, by: number): void {
+  if (!(by > 0)) return;
+  va.copy(BALL).applyQuaternion(l.foot).add(l.ankle);
+  l.foot.multiply(qa.setFromAxisAngle(X, by));
+  l.ankle.copy(va).sub(vb.copy(BALL).applyQuaternion(l.foot));
+  l.toe = Math.min(BOOT.bend, l.toe + by);
 }
 
 const LEAVES = 0.04;
@@ -346,12 +381,17 @@ function setLeg(f: Figure, b: BodyPose, s: 0 | 1): void {
 export function setBody(f: Figure, b: BodyPose): void {
   f.body.position.copy(b.hips);
   f.body.quaternion.copy(b.body);
+  setUpper(f, b);
+  f.lantern?.quaternion.copy(b.lantern);
+  setLegs(f, b);
+}
+
+/** His waist, ribs, head and arms alone, on the pelvis the figure has. */
+export function setUpper(f: Figure, b: BodyPose): void {
   f.torso.quaternion.copy(b.body).invert().multiply(b.torso);
   f.chest!.quaternion.copy(b.torso).invert().multiply(b.chest);
   f.head.quaternion.copy(b.chest).invert().multiply(b.head);
   ARMS.forEach((n, i) => f[n]!.quaternion.fromArray(b.arms, i * 4).normalize());
-  f.lantern?.quaternion.copy(b.lantern);
-  setLegs(f, b);
 }
 
 /** His legs alone, from where his hips are to where his boots stand. */

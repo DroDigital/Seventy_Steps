@@ -48,7 +48,7 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
    `...(__DEMO__ ? [] : [...])`. The bundler folds the condition and drops the side the demo does not use. The declaration is
    `src/demoFlag.d.ts`. Nothing reads it as a runtime lock.
 2. **Pruning.** `demoStrip` (`tools/demo/vitePlugin.ts`) runs `pruneModule` (`tools/demo/prune.ts`) over the modules its rules
-   name. The rules are in `tools/demo/rules/` (430 of them: world 124, creatures 127, story 114, assets 23, render 11, ui 6, oils 25). A rule
+   name. The rules are in `tools/demo/rules/` (440 of them: world 125, creatures 131, story 114, assets 28, render 11, ui 6, oils 25). A rule
    names a table, deletes each entry whose id the demo does not keep, and shakes out what only that entry used. A rule fails
    the build when its table has moved, or when it removes nothing (unless it says `mustRemove: false`), so a refactor that
    moves a table has to move its rule. Vite builds each worker as a bundle of its own, which the page's plugins never see:
@@ -56,7 +56,8 @@ in `src/data/lang/story/*/people.ts`. The rules cut whole people, and the leak c
 3. **Tree shaking.** In the demo, a module of `src/` that nothing the demo reaches uses is dropped, except the entry points
    `main.ts` and `boot.ts` (`DEMO_BUILD` in `tools/demo/config.ts`) and, in the workers, each worker's own. A worker's file is
    therefore named `*Worker.ts`: under another name its entry would be dropped as unused. There are no sourcemaps: a map
-   names every module.
+   names every module. A file of the build's own bears no word the demo lacks either: the physics library's chunk is called
+   `physics` there, since a rapier is one of the swords.
 4. **Files.** `public/` is not copied. `demoShip` (`tools/demo/assets.ts`) names what ships: the interface's fonts and the
    title's theme; the realm and boss tracks the keep lists name; every recorded sound but the motor car's (the sample sets name them whole); the
    voice clips whose words the bundle holds (a clip is `clipOf(speaker, words)`, `src/data/speech.ts`), with the voice index
