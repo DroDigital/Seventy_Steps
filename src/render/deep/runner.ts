@@ -19,6 +19,8 @@ export type Told =
   | { readonly open: Swim['to']; readonly at: number } // the menu opens: `at`, by the wall clock (ms), for the name is lit by the page
   | { readonly title: Four | null; readonly menu: Four | null } // where the name and the menu stand, or a place's name and the line under it
   | { readonly lean: Two; readonly chosen: boolean } // where the chosen line is; whether it was chosen just now
+  | { readonly look: Two } // the pointer moved there
+  | { readonly hear: number | null; readonly pass: number; readonly at: number } // the title's theme was heard to be so far into its track, a pass of which is so long (s), `at` by the wall clock (ms)
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
   | { readonly turns: Begun; readonly journey: number } // the journey that is on becomes another, number so and so
@@ -81,7 +83,8 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
   let [sized, held, ended, asked] = [false, false, false, false];
   let last = performance.now();
   let shown = last; // when the last frame came round
-  const pace = createPace();
+  const pace = createPace(picture.unaided);
+  const finely = (): boolean => held || !(pace.eased || picture.unaided); // (a photograph is the picture as a graphics card draws it, whoever drew it)
   const told = { drawn: false, whole: -1, gone: false };
   (canvas as EventTarget).addEventListener('webglcontextlost', () => { // the graphics card was reset, or put away under a machine that slept
     if (ended) return;
@@ -103,7 +106,7 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
   const draw = (dt: number): void => {
     try {
       pass(dt);
-      picture.draw(now());
+      picture.draw(now(), finely());
     } catch (e) {
       ended = true;
       say({ failed: String(e) });
@@ -141,9 +144,13 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
       if (!sized) [sized, last] = [true, performance.now()];
       if (held) picture.draw(now());
     } else if ('kindle' in m) (on === null ? title : journey).kindle(m.kindle);
-    else if ('open' in m) title.open(m.open, held ? 0 : Math.max(0, wall() - m.at) / 1000);
-    else if ('title' in m) (on === null ? title : journey).place(m.title, m.menu);
+    else if ('open' in m) {
+      pace.anew(); // (what held it up in the dark was the making of the game)
+      title.open(m.open, held ? 0 : Math.max(0, wall() - m.at) / 1000);
+    } else if ('title' in m) (on === null ? title : journey).place(m.title, m.menu);
     else if ('lean' in m) title.lean(m.lean, m.chosen);
+    else if ('look' in m) title.look(m.look);
+    else if ('hear' in m) title.hear(m.hear === null ? null : m.hear + Math.max(0, wall() - m.at) / 1000, m.pass);
     else if ('sink' in m) {
       under = m.sink;
       title.sink();

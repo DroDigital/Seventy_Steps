@@ -20,6 +20,7 @@ import { createRealmLook } from './realmLook';
 import { reliefIsOn, reliefStats, reliefTick } from './reliefAtlas';
 import { castSilhouettes } from './silhouetteCasters';
 import { createSky } from './sky';
+import { unaided } from './unaided';
 import { createWorldLights, type WorldLights } from './worldLights';
 import { createWorldScene, type WorldScene } from './worldScene';
 
@@ -69,17 +70,6 @@ const KINDS = 330; // ...of the kinds of surface...
 const PEOPLE = 60; // ...of the people...
 const SCENE = 900; // ...and of what stands on the stage, most of them asked for already
 
-/**
- * Whether pictures are drawn by the processor, there being no graphics card. Nothing is drawn ahead there, and no program made: each takes it a second or
- * more, on the threads that everything seen is drawn by too, and with 170 of them to make, the menu was seen 14 seconds after it opened here, and on a
- * Windows machine not in three minutes (2026-12-30).
- */
-function drawnByProcessor(renderer: THREE.WebGLRenderer): boolean {
-  const gl = renderer.getContext();
-  const names = gl.getExtension('WEBGL_debug_renderer_info');
-  return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
-}
-
 /** An empty stage. `rest`: lets the thread go between two steps of the work, when enough of it has been spent. `behind`: whether the menu is open, and all of this goes on behind it. */
 export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage {
   let pipeline: Pipeline | null = null;
@@ -127,7 +117,9 @@ export function createStage(rest: Hearing['rest'], behind: () => boolean): Stage
           pipeline = programs = null;
         });
         pipeline = made;
-        draws = !drawnByProcessor(made.renderer);
+        // Where the processor draws, nothing is drawn ahead, and no program made: each takes it a second or more, on the threads that everything seen is drawn by too, and with 170 of them to make,
+        // the menu was seen 14 seconds after it opened here, and on a Windows machine not in three minutes (2026-12-30).
+        draws = !unaided(made.renderer.getContext());
         programs = draws ? programMaker(made.renderer, () => (behind() ? 1 : AT_ONCE)) : null; // (behind the menu one at a time: what is on the screen comes first)
       },
       passes: (say) => make(passes(), say, 20),

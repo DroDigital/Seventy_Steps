@@ -3,13 +3,16 @@
  * (logoPlan.ts says when each part takes light, logoArt.ts draws it; round 38: the flight of treads
  * is gone). One canvas of coarse pixels, drawn at two screen pixels each, made once and kept: a page
  * of the title that is built again takes the same canvas, so the lighting is not played twice. It runs while it is on the page and the tab is showing.
- * 2026-12-28: its fire is brought by the seventy lights of the water behind it (ui/deep.ts), which are told where in each letter to go, and when.
+ * 2026-12-28: its fire is brought by the seventy lights of the water behind it (ui/deep.ts), which are told where in each letter to go, and when. 2026-12-30: it stands in
+ * front of a great heart that beats there, and each beat's light catches its edges as it goes by (ui/titlePulse.ts).
  */
 
 import { LETTERS, letterOf, SEVENTY } from '../render/deep/seventy';
 import type { Spot } from './deep';
 import { buildLogoArt, type LogoArt } from './logoArt';
-import { letterTime, LOGO } from './logoPlan';
+import { letterBehind, letterTime, LOGO } from './logoPlan';
+import { reducedMotion } from './menuFx';
+import { titlePulse } from './titlePulse';
 
 export interface Logo {
   readonly canvas: HTMLCanvasElement;
@@ -22,7 +25,7 @@ export interface Logo {
 }
 
 /** Seconds from the first of a letter's lights to the last: the most of them are there as it takes fire. */
-const GATHERS = 0.2;
+const GATHERS = 0.12;
 
 let made: Logo | null = null;
 
@@ -42,7 +45,8 @@ export function wordmark(): Logo {
   const frame = (now: number): void => {
     if (!canvas.isConnected) return void (running = false); // taken off the page: it stops until it is put back
     if (ctx && image && !document.hidden) {
-      cut().paint(image.data, Math.max(0, now - began) / 1000);
+      const beats = titlePulse.beats(now);
+      cut().paint(image.data, Math.max(0, now - began) / 1000, (w, k) => (reducedMotion() ? 0 : letterBehind(w, k, beats)));
       ctx.putImageData(image, 0, 0);
     }
     requestAnimationFrame(frame);
