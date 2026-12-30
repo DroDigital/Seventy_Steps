@@ -32,7 +32,7 @@ machine of each platform; the second half is what only the author can do, becaus
   temporary data folder, never a player's saves, and an uncaught error in the shell ends it with the error printed instead of the
   error box nobody could click away. It says when the page last answered, when "New game" first stood and when
   the last picture of the window came, and a start that fails prints that picture. `--arch x86_64` starts an Intel app under Rosetta, `--timeout` and `--verbose` (Chromium's log,
-  and on a Mac a stack sample of a start that never answers) are for finding out why one does not start.
+  and on a Mac a stack sample of a start that never answers) are for finding out why one does not start. It gives up 30 seconds before `--timeout`, counted from when it was launched.
 - **CI does both on a machine of each platform** (`.github/workflows/release-builds.yml`: runs when the shell or packaging changes,
   by hand, and on a `v*` tag) and keeps the depots as artifacts for seven days. On GitHub's hosted runners it has packed and started
   (title reached, bridge, Steam binding and the controllers' worker all found): Windows Server 2025 (x64); Ubuntu (x64, a virtual
