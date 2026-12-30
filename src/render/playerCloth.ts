@@ -218,6 +218,9 @@ export function createPlayerCloth(f: Figure): ((time: number, paused?: boolean, 
     if (reset) dropCoat(cloth, frame);
     else if (paused) carryCoat(cloth, frame); // (a blow that lands holds him, and he still goes the rest of that step's way: up to 20 cm at his belt)
     else stepCoat(cloth, frame, dt);
+    if (reset) skin.sleeves?.drop();
+    else if (paused) skin.sleeves?.wait();
+    else skin.sleeves?.step(dt);
     coat.now.set(cloth.p);
     coat.live = true;
     if (paused && !reset) {

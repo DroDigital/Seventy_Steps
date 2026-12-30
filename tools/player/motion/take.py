@@ -388,6 +388,10 @@ class Take:
         """An empty hand kept to what a wrist does (motion/wrist.py)."""
         return wrist.limber(self, s, **kw)
 
+    def trailing(self, s='L', seconds=1.0, **kw):
+        """A hand let hang from its wrist through a loop, and trail its swing (motion/wrist.py)."""
+        return wrist.trailing(self, s, seconds, **kw)
+
     def elbowed(self, s='L', **kw):
         """An empty arm's elbow put where a shoulder can have it (motion/wrist.py)."""
         return wrist.elbowed(self, s, **kw)
