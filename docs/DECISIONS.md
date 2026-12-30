@@ -8632,3 +8632,31 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **One thing did not fit without a clash.** `main` makes every shader program ready before the menu now (`render/kindsAhead.ts`), and the flame over what a foe leaves, the same flame laid before the mist, and the sieved haze at its foot were new to it: all three would have been made at the first drop, in the middle of a
   fight. They are asked for with the rest. Held by a test in `tests/kindsAhead.test.ts`, which failed before. The flames look as they did.
 - **What fell short.** How long that first drop would have stopped the picture was not timed: there is no graphics card here.
+
+## 2026-12-30, the check on GitHub made short (the author: "The creature integration check always takes forever.. what can you do?")
+
+- **What it is.** *Creature integration checks* is not of the creatures: it is every test and every audit there is, 844 files, and the build. It ran them on one machine, three at a time, and took 45 to 80 minutes (sixty runs of 28 to 30 December); its limit
+  had been raised to 60 minutes and then to 100. Nobody waits for that, and so `main` was merged into red on the 29th (the Laudanum's change and seven of the horrors' bands; pull request 531 mends them).
+- **What was wrong.** (1) One machine, where the repository is public and GitHub lends twenty at once for nothing. (2) Vitest begins with the *largest files*, and the longest of all to run, a band's fights, are three lines long: they began last, and in the run of
+  76 minutes everything else was done after 54. (3) `bandsMiddle` alone took 10 to 23 minutes, so no number of machines could have been quicker than that. (4) The audits' rays named every cell of their grid in words and looked every face up in a map.
+- **What was done.**
+  - The tests are shared out over twelve machines (eight at first: see what was measured), by how long each file takes and not by how many there are, the longest begun first (`tests/shares.ts`, `tests/times.json`, `tools/test_times.mjs`). The order holds for `npm run check` too. The build and the typechecks have a machine of
+    their own, and `validate` is still the one job to look at: it is green when all of them are. One share's failure hides none of the others'.
+  - Each band's audit is parted by who fights and when: the masher and the learner at the standing and the cap, the adept at the same, the later journeys, and (the first two bands) come upon too early. No fight and no assertion fewer, and
+    `tests/shares.test.ts` holds that no player and no band is forgotten.
+  - The seven horrors' bands that were red on `main` are mended here by the change of pull request 531 (`draughtsAt` in `tests/balanceModel.ts`, the kits in `tests/bandRuns.ts`, its two passages in docs/REBALANCE.md), taken over word for word so that
+    this check can be green before that larger work is merged. Why, stands with that work: the measured players had been given a fourth dose of Laudanum, and the bands were set with three. No horror and nothing in the game is changed by it.
+  - The rays (`FaceGrid` in `tests/rayAudit.ts`) read rows of numbers: eight times as quick, and 9,000 rays cast by the old and the new met the same faces at the same distances.
+  - The game's own search for the nearest part of a body (`systems/hurtParts.ts`, `stance.ts`, `data/hurt/shape.ts`) made several small objects for every part of every body each time it was asked. It makes none now. The fights of Cthulhu, Father Dagon and the
+    colossus under the pyramids take half the time, all the horrors' together an eighth less; 3,192 fights fought by the old code and the new came out alike to the last digit, so nothing of the balance moves. In play it is a little less work a frame, too little to notice.
+- **Considered and set aside.** Leaving audits out of a pull request, or running them at night: what they find would be found after the merge, as on the 29th. Fewer fights to a figure: the bands are drawn for twelve. Four tests at a time on a machine of four cores: the shader tests have
+  failed by the clock before when the machine was crowded. Running only what a change touches: nearly every test reads the world, and the world reads nearly everything.
+- **What was measured.** The first run on GitHub took 11 minutes 38 seconds from its start to the word of `validate`. Seven machines were done in 6 to 9 and a half; the eighth, a
+  poor one, took over 11, and the last band's fights were 616 s of it, where a good machine needs some 200. It was the machine and not the tests: the same fights in the same company and order took a quarter of that elsewhere, and a run of
+  28 December has the band's fights at 808 s against 290. So the bands were parted further, for a poor machine to hold fewer of the fights, and `tools/test_times.mjs` sets each machine's times right by how slow it was before it writes them down.
+  The second run was green, in 10 minutes 40 seconds: the parted files had been given times worked out from the old runs, half of what the fights take on GitHub's weaker machines, and two machines had too many of them. The times are the measured ones since, and each
+  machine says in its log which processor it has. (That it was not the game's own change was looked for: on Node 24, which GitHub runs, and on 22 the same fights take as long as before it or less, Father Dagon's half as long.)
+  The third, with the work dealt out evenly, was green in 11 minutes 34 seconds, and said why: four of its eight machines had an AMD EPYC 7763, the oldest of those it lent, and took 8 and a half to 11 and a half minutes; the four with newer ones took 5 and a half to 7 and
+  a half. The fights take up to twice their time on the old one. Which machine one is given cannot be chosen, and the whole waits for the slowest: so there are twelve, each with two thirds of the work, and the middle band's two longest files were parted once more, for
+  no file may be longer than a machine's share.
+- **What it costs.** Thirteen machines at once for each push, and two more for the demo and the code scanning, of the twenty GitHub gives a free account: two pushes in the same minutes wait for one another. A machine of GitHub's is now and then half as quick as another, and the whole waits for the slowest.

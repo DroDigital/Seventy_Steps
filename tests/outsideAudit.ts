@@ -84,7 +84,7 @@ export function auditOutside(d: Dungeon): Outside[] {
         const el = (deg * Math.PI) / 180;
         // a sliver off the grid, so no ray runs exactly along an edge where two faces meet (a seam is watertight but a ray on it slips)
         const dir = new THREE.Vector3(Math.sin(az + 0.0047) * Math.cos(el + 0.0029), Math.sin(el + 0.0029), Math.cos(az + 0.0047) * Math.cos(el + 0.0029)).normalize();
-        const first = grid.cast(from.clone().add(new THREE.Vector3(0.0209, 0, 0.0053)), dir, 80)[0];
+        const first = grid.cast(from.clone().add(new THREE.Vector3(0.0209, 0, 0.0053)), dir, 80, 0.01)[0]; // (the first alone is asked for: the ray goes no further than what it meets)
         if (!first) continue;
         const bad = wallShowing(d, first.face, from, dir, first.t, deg);
         if (bad && !found.has(bad.key)) found.set(bad.key, bad);
