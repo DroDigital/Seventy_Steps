@@ -4,11 +4,13 @@
  * nothing, leaves no half of a world behind; and the water is told each of these things once, in time.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, type WayId } from '../src/data/passage';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, LULL, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, type WayId } from '../src/data/passage';
+import { PLAYER_MOVES } from '../src/data/moves';
 import { LANDS, type Walks } from '../src/render/deep/walker';
 import type { Stand } from '../src/render/passage';
 import type { GateSeen, Sight } from '../src/render/sight';
 import type { Deep } from '../src/ui/deep';
+import { FALLEN_MS, UNMADE_MS } from '../src/ui/journeys';
 import { createVeil, type Veil } from '../src/ui/veil';
 import type { VeilWords } from '../src/ui/veilWords';
 
@@ -31,6 +33,7 @@ function scene(world: Partial<Sight> = {}) {
     begin: vi.fn((how: { way: string }, over = false) => (told.push(`begin ${how.way}${over ? ' over the page' : ''}`), void (awake = true))),
     gate: vi.fn(() => void told.push('gate')),
     mouth: vi.fn(),
+    burns: vi.fn(),
     stir: vi.fn(() => void told.push('stir')),
     shut: vi.fn(() => void told.push('shut')),
     kindle: vi.fn(),
@@ -103,7 +106,7 @@ describe('a journey', () => {
     expect(told).toEqual(['say ARKHAM · A line.', 'begin travel', 'stir', 'shut', 'come']);
   });
 
-  it.each(['travel', 'gate', 'death', 'dream'] as const satisfies readonly WayId[])('by %s sends the first light out behind the last of the world, and says where we are going once the flame is past it: all of it before a journey is made', (way) => {
+  it.each(['travel', 'gate', 'death', 'dream', 'fall'] as const satisfies readonly WayId[])('by %s sends the first light out behind the last of the world, and says where we are going once the flame is past it: all of it before a journey is made', (way) => {
     const { veil, stand, told } = scene({ gate: () => gateSeen() });
     void veil.cover('ARKHAM', undefined, undefined, { way, gate: way === 'gate' ? 'hub_australia' : undefined });
     const when: Record<string, number> = {};
@@ -279,6 +282,28 @@ describe('a journey that is not like the others', () => {
     expect(given - landed).toBeLessThan(0.12);
     expect(deep.given).toHaveBeenCalledTimes(1);
     expect(told.slice(-3)).toEqual(['lift', 'given', 'rest']);
+  });
+
+  it('over an edge: the world closes on them wherever they have fallen to, the water has their lantern where the world has it, and no name is said before UNMADE has had its time (2026-12-30)', () => {
+    let y = 1.1;
+    const { veil, stand, deep, words, sight } = scene({ flame: () => ({ ...FLAME, y }), seen: (p) => ({ x: 0.4, y: 0.8 - p.y / 20, metre: 0.06 }) });
+    void veil.cover('ARKHAM', 0.6, 'A line.', { way: 'fall' });
+    expect(deep.begin.mock.calls[0]![0]).toMatchObject({ way: 'fall', lull: LULL.fall });
+    until(veil, () => veil.covered, () => {
+      const s = stand()!;
+      if (nothing(s)) return;
+      expect(s).toMatchObject({ look: CLOSES.fall, long: 0.6, heart: sight.flame() });
+      expect(s.who).toBeTruthy(); // (they are the last of it that is seen)
+      expect(deep.burns).toHaveBeenLastCalledWith([0.4, 0.8 - y / 20]);
+      y -= 0.2;
+    });
+    expect(words.come).toHaveBeenCalledOnce(); // the browser waits with it, for the page may be held up by then
+    const [after] = words.come.mock.calls[0] as unknown as [number];
+    const gone = LAST_FLIGHT * CLOSES.fall.life; // seconds from the water being alone there to the death at the foot of it, about
+    expect(after + gone).toBeCloseTo(LULL.fall + NAME_AFTER.fall, 1);
+    expect(LULL.fall).toBeGreaterThan(gone + UNMADE_MS / 1000 + 0.3); // it has begun to go before a light comes where it stands...
+    expect(LULL.fall).toBeLessThan(gone + UNMADE_MS / 1000 + 0.9); // ...and nothing is waited for once it has
+    expect(LULL.fall + NAME_AFTER.fall).toBeLessThan(gone + PLAYER_MOVES.death.frames / 60 + FALLEN_MS / 1000 - 0.8); // and the name is there to be read
   });
 
   it('the next journey waits for nobody of the last one', () => {

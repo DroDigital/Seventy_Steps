@@ -41,6 +41,8 @@ export interface Deep {
   readonly awake: boolean;
   /** The world begins to come apart over it (its places in shares of the game's picture, from the top left); `over`: there is no world, and it lies over the page. */
   begin(how: Journey, over?: boolean): void;
+  /** Where the lantern is seen in the world by now, for as long as that stands (shares of the game's picture, from its top left): it falls with whoever has it. */
+  burns(flame: readonly [number, number]): void;
   /** The gate that is walked into, what lights its window, and the picture of the land beyond it, once that is there. */
   gate(opening: Opening, lit: PaneLight, land: Promise<ImageBitmap | null>): void;
   /** The eye that gate is seen by in the world by now, and how its window is: it stands there until nothing else does; and once the other place comes, the eye that sees that, in the room of the gate one comes out of (render/deep/gate.ts). */
@@ -270,6 +272,7 @@ function createDeep(): Deep {
       keepWithin(!over);
       tell({ begin: { ...how, flame: at(how.flame) }, journey });
     },
+    burns: (flame) => tell({ burns: at(flame) }),
     gate(opening, lit, land) {
       const mine = journey;
       tell({ gate: opening, lit });

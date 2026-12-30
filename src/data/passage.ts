@@ -5,7 +5,8 @@
 
 import { LOOKS } from './looks';
 
-export type WayId = 'travel' | 'gate' | 'death' | 'dream';
+/** Across the land, through a gate, into death, down into the dream; and over an edge or into the sea, which is a death too, but one that is fallen into (2026-12-30). */
+export type WayId = 'travel' | 'gate' | 'death' | 'dream' | 'fall';
 
 export interface PassageLook {
   /** What draws what has let go: 0 the eye behind the sky, by threads; 1 the gate's mouth; 2 nothing: it sinks as snow does; 3 nothing: we sink, and it goes by us. */
@@ -34,6 +35,7 @@ export const CLOSES: Record<WayId, PassageLook> = {
   gate: { pull: 1, near: 3.2, sky: 0.3, land: 0.1, ink: 0.12, lights: 0.16, life: 0.5, flight: 0.6, twist: 2.6, threads: 90, heat: 0.24 },
   death: { pull: 2, near: 5, sky: 0.42, land: 0.1, ink: 0.16, lights: 0.24, life: 0.95, flight: 1.2, twist: 0, threads: 0, heat: 0.36 },
   dream: { pull: 3, near: 3.4, sky: 0.9, land: 0.05, ink: 0.16, lights: 0.18, life: 0.7, flight: 0.9, twist: 0, threads: 0, heat: 0.26 },
+  fall: { pull: 3, near: 3, sky: 0.4, land: 0.02, ink: 0.2, lights: 0.16, life: 0.55, flight: 0.7, twist: 0, threads: 0, heat: 0.22 },
 };
 
 /** And together, about the lantern. */
@@ -54,16 +56,21 @@ export const gateLight = (region = ''): readonly [number, number, number] => {
 /** Under a roof nothing is far off, and there is no sky to open first: the way is laid out over what there is. */
 export const underRoof = (look: PassageLook): PassageLook => ({ ...look, near: look.near * 0.4, land: 0.02, ink: look.ink * 0.8 });
 
-/** Seconds the world takes to come apart, but for the last pixels' flight; a gate's is as long as the walk into it (ui/journeys.ts). 'title': out of the world altogether, into the title's water. */
-export const CLOSES_IN: Record<WayId | 'title', number> = { travel: 0.9, gate: 0.7, death: 1.2, dream: 1.5, title: 1 };
+/** Seconds the world takes to come apart, but for the last pixels' flight; a gate's is as long as the walk into it, and a fall's as what is left of it (ui/journeys.ts). 'title': out of the world altogether, into the title's water. */
+export const CLOSES_IN: Record<WayId | 'title', number> = { travel: 0.9, gate: 0.7, death: 1.2, dream: 1.5, fall: 0.6, title: 1 };
 /** Seconds the world takes to come together about the lantern. */
 export const OPENS_IN = 1.1;
 /** Seconds after the deep's end has begun (render/deep/between.ts: its lights turn back, or we go through the gate) that the world begins to come over it. */
-export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, gate: 0.56 };
+export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, fall: 0.2, gate: 0.56 };
 /** Seconds before nothing of the world stands that the first of the seventy lights sets out behind what is left of it. */
 export const LIGHTS_BEFORE = 0.24;
-/** Seconds after it that the place's name begins to come: once the lantern's flame, on its way to the sign's root, is past where that stands, and a gate has gone on before us and is no longer in its light. */
-export const NAME_AFTER: Record<WayId, number> = { travel: 0.08, gate: 0.5, death: 0.42, dream: 0.1 };
+/**
+ * Seconds in which there is only the water, and the lantern going down through it, once nothing of the world stands: a death on the ground has UNMADE over the world as that goes, but who falls is gone before
+ * it is said, so it stands over the water, and neither the sign nor a name comes before it has had its time (ui/journeys.ts `UNMADE_MS`) and is going.
+ */
+export const LULL: Record<WayId | 'title', number> = { travel: 0, gate: 0, death: 0, dream: 0, title: 0, fall: 3.1 };
+/** Seconds after it (and after that lull) that the place's name begins to come: once the lantern's flame, on its way to the sign's root, is past where that stands, and a gate has gone on before us and is no longer in its light. */
+export const NAME_AFTER: Record<WayId, number> = { travel: 0.08, gate: 0.5, death: 0.42, dream: 0.1, fall: 0.3 };
 /** The part of the last pixels' flight that is still seen once nothing of the world stands: the jump is made after it, for that may hold the page. */
 export const LAST_FLIGHT = 0.6;
 /** A journey that comes to nothing (a fight takes hold on the way into a gate) goes back the way it came, so many times as fast. */

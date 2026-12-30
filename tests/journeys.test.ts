@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { locale, setLocale } from '../src/core/i18n';
 import { emptyInput } from '../src/core/input';
 import { gatePlace, signPlace, travel } from '../src/systems/checkpoints';
-import { CLOSES_IN } from '../src/data/passage';
-import { WORLD } from '../src/data/tuning';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT } from '../src/data/passage';
+import { FALL, WORLD } from '../src/data/tuning';
+import * as candles from '../src/systems/candles';
 import { createWorldGame, stepGame } from '../src/systems/game';
-import { createJourneys, DYING_MS, gateCalled, UNMADE_MS } from '../src/ui/journeys';
+import { createJourneys, DYING_MS, FALLEN_MS, gateCalled, UNMADE_MS } from '../src/ui/journeys';
 import type { How, Veil } from '../src/ui/veil';
+import type { Collider } from '../src/world/colliders';
 import { worldLayout } from '../src/world/placements';
 import { press, scriptedGame } from './helpers';
 import { goTo, record, slay } from './worldHelpers';
@@ -231,6 +233,73 @@ describe('journeys (ui/journeys.ts)', () => {
     j.update(0);
     await flushed();
     expect(asked.at(-1)).toBe('lift');
+  });
+});
+
+describe('over an edge (2026-12-30)', () => {
+  /** On the lip of a pit, on flat ground, and then over it. */
+  const falls = () => {
+    const g = createWorldGame();
+    const f = fakeVeil();
+    const j = createJourneys(g, f.veil);
+    const home = g.player.checkpoint;
+    const pit: Collider = { kind: 'box', fall: true, min: { x: home.x + 10, y: -9, z: home.z - 3 }, max: { x: home.x + 16, y: 9, z: home.z + 3 } };
+    g.world = { ground: () => 0, colliders: [pit], off: new Set(), contain: () => {} };
+    goTo(g, home.x + 13, home.z);
+    const died = record(g, 'Died');
+    const respawned = record(g, 'Respawned');
+    const step = (): void => {
+      const input = j.before(emptyInput());
+      if (input) stepGame(g, input);
+      j.update(0);
+    };
+    for (let i = 0; i < 5 && !g.player.falling; i++) step();
+    expect(g.player.falling).not.toBeNull();
+    return { g, j, died, respawned, step, ...f };
+  };
+
+  it('they fall out of the world: it begins to go while they fall, is gone at the foot of it, and is not made to go twice', async () => {
+    const { g, j, died, respawned, step, asked, hows, covers } = falls();
+    for (let i = 0; i < 60 && !asked.length; i++) step();
+    expect(g.player.falling!.frame).toBe(FALL.goes);
+    expect(asked[0]).toMatch(/^cover MISKATONIC QUAD · \S/); // what an edge teaches, and where they wake
+    expect(hows[0]!.way).toBe('fall');
+    expect(hows[0]!.seconds! + LAST_FLIGHT * CLOSES.fall.life).toBeCloseTo((FALL.frames - FALL.goes) / 60);
+    expect([j.busy, j.still]).toEqual([true, false]); // they go on falling under it
+    expect(died).toHaveLength(0);
+    for (let i = 0; i < 100 && !died.length; i++) step();
+    expect(died).toHaveLength(1);
+    await covers();
+    at(DYING_MS + 100);
+    for (let i = 0; i < 400 && !respawned.length; i++) step();
+    expect(respawned).toHaveLength(1);
+    expect(asked).toHaveLength(1);
+    at(DYING_MS + FALLEN_MS); // UNMADE has only just gone: the name is there to be read
+    step();
+    await flushed();
+    expect(asked).not.toContain('lift');
+    at(DYING_MS + FALLEN_MS + 200);
+    step();
+    await flushed();
+    expect(asked.at(-1)).toBe('lift');
+  });
+
+  it('a picture that is slow to go is waited for at the foot of it, as at any death', () => {
+    const { died, respawned, step } = falls();
+    for (let i = 0; i < 500; i++) step();
+    expect(died).toHaveLength(1);
+    expect(respawned).toHaveLength(0);
+  });
+
+  it('where a candle reaches the fall it is asked where to rise: no place is named, and nothing waits for a name', async () => {
+    const { g, step, asked, covers } = falls();
+    g.player.ask = true;
+    const pos = g.ecs.c.transform.get(g.player.id)!.pos;
+    vi.spyOn(candles, 'candleFor').mockReturnValue({ x: pos.x + 2, z: pos.z, yaw: 0, wall: 'w' } as never);
+    for (let i = 0; i < 60 && !asked.length; i++) step();
+    expect(asked).toEqual(['cover ']);
+    await covers();
+    vi.mocked(candles.candleFor).mockRestore();
   });
 });
 

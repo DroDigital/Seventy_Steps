@@ -39,6 +39,7 @@ the game's own pixels; and it goes by how far off things are, so it is seen to g
 | Fast travel | the lantern's flame | the pixels are drawn up into the eye | the seventy show the sign |
 | A gate | the gate's mouth | all of it pours toward the gate, in the light of the realm beyond; the window in it stays, and nothing is laid over what is seen through it: the land beyond, and whoever walks into it | we go on, forward, through the water, behind them |
 | A death | the flame, where it fell | nothing is drawn up: the grey world sinks, as snow does, and is long about it | the sign, or the rise menu |
+| A fall, over an edge or into the sea (2026-12-30) | whoever falls, then their lantern | while they fall: the edge they went over and all beyond it go by them, upward | the lantern sinks on alone under UNMADE, then climbs to the sign's root |
 | The descent into dream | the flame | the ground goes first, and what was the world goes by us, upward: we sink | the seventy are seventy steps, going down |
 | Back to the title | the flame | as fast travel | the title's own water, which the page begins with again |
 | A game begun or continued | (from the title we have sunk already: docs/TITLE.md) | | the sign |
@@ -60,6 +61,19 @@ are seen from the step in to the place where they will stand on the far side, an
 
 One who rides goes so with all they ride: the horse, its wagon, the motor car. With reduced motion nobody walks: the window hangs there, and the pictures go over into one another.
 
+### A fall, and a game begun (2026-12-30)
+
+Filmed frame by frame, two of the ways still had the old picture in them.
+
+**A fall** went to black before anything else: the shade that `render/hurtFx.ts` draws over the eyes of one who falls was whole long before the foot, so a pit was some four seconds of black with UNMADE in it. Then the pit, which nobody saw any more,
+was lit again from behind as violet noise when the death's own transition began. Now the fall *is* the transition. It begins in the air, as many seconds before the foot as the way needs (`fallLeaves` in `systems/falls.ts`), and the shade goes no
+further than half. What stands goes by upward, the lantern is the last of it and falls on through streaming water. UNMADE stands over that and nothing else (`LULL` in `data/passage.ts`: 3.1 s in which the seventy hold back). Then the lantern
+turns, climbs to where the sign's root will be, and the sign grows from it. In the sea the lamp dims as it goes under and is a glow in the water, where it had made a white disc of the splash.
+
+**A game begun** had one hard cut: the opening's mist was black, and the blue water stood behind it from one frame to the next. The mist falls away now over the same water one sank into from the title, with the sign already coming in it.
+
+**A death on land** and **the descent** were filmed as well, and are as they were.
+
 ### The loading screen: what is seen while the other place is made
 
 The author, 2026-12-28: "Also improve and adapt the loading screen to the new high quality standards." It was black with a small sign drawn on a
@@ -72,6 +86,7 @@ and each way has its own picture of the same seventy lights:
 | A gate | the edge of the very gate that was walked into, lit from its threshold up both sides; in it the window onto the land beyond, as clear as in the world (2026-12-29: `render/deep/pane.ts`), and the investigator walking on ahead into that land with their lantern | snow streaming by: we go forward. As the world opens we go through it |
 | The descent into dream | a stair seen from above, seventy steps winding down to a small flame | steps going by us as we sink |
 | A death | the sign again, lit by what falls as ash, slower and dimmer | nothing |
+| A fall | the sign, after the lantern has sunk under UNMADE and come up again | water going by, upward, slower and slower |
 | The first start (before the menu) | the sign, silently (docs/TITLE.md) | the thing coming up, unlit |
 
 - **How far the making has come is told by the picture**, so there is no bar, no number and no word for it: seventy lights is seventy steps, and
@@ -95,6 +110,8 @@ None is longer than it was, and what one plays by is seen sooner. The one except
 | A gate closes (over the walk into it) | 1.02 s | the same |
 | A death closes | 1.2 s | the same |
 | The descent closes | 1.6 s | the same |
+| Over an edge, to the world whole again | 7.9 s, some four of them black | 7.3 s |
+| Off a pier, to the world whole again | 9.8 s | 9.1 s |
 | It opens: the investigator is seen | after 0.45 s | after 0.25 s |
 | ...and all of the picture | after 1.3 s | after 1.15 s |
 | Out of a gate: the investigator is seen | after 0.45 s | all the while |
@@ -127,4 +144,4 @@ None is longer than it was, and what one plays by is seen sooner. The one except
   drawn once more, whole, from where they are seen now and from up to four sides on round to where the far eye will be, toned as the game shows them, read back without waiting for the graphics card and handed to the
   water's worker (`src/render/walkSheet.ts`): thirty-two pictures of one stride, one of them standing, and one of them as they stand on the far side. `src/render/deep/walker.ts` is their clock: where they are, in which
   step, and how they come to be at their place in time. `src/render/deep/pane.ts` lays the picture into the land by its depth.
-- To see it: `node tools/journey_film.mjs <out> gate --gpu`. `--wait 3` for a long wait, `--fps 60 --skip 4.3 --secs 0.65` for the moment they are handed over, `--pictures` for the stride's pictures.
+- To see it: `node tools/journey_film.mjs <out> gate --gpu` (or `travel`, `death`, `dream`, `fall`, `fall --sea`, `begin`). `--wait 3` for a long wait, `--fps 60 --skip 4.3 --secs 0.65` for the moment they are handed over, `--pictures` for the stride's pictures.

@@ -8496,3 +8496,15 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Looked at in the running game**, film by film in seven rounds: on foot, from before the gate and from behind it, with the wagon, in the motor car, through a wait of three seconds, with reduced motion, and the two handovers at sixty frames a second. The horse steps, and its wagon comes through whole.
 - **What fell short, or could not be judged here.** The pictures of the far lands were taken in one light, and by night a land in its window is brighter than it is once one stands in it (`tools/gates/finish_views.py`); so it was before. Close before the end the window's picture is drawn out to the sides, for it was
   taken from one spot. The frame rate was not measured on a player's machine. The journeys have no sound of their own yet.
+
+## 2026-12-30: death, dream, fall and a new game, filmed and mended (asked: "Film the death, dream, fall and new game transitions (tools/journey_film.mjs may help), then fix what looks wrong.")
+
+- **Filmed first**, each frame by frame in the running game, before and after from the same places. A death on land and the descent into dream were right, and are left as they were.
+- **A fall was black.** The shade over the eyes of one who falls was whole long before the foot: some four seconds of plain black with UNMADE in it. Then the death's transition began, and lit the pit that nobody saw any more once again from behind, as violet noise.
+  - *Three ways were weighed*: a shorter black (still black, and still the noise), the death's own ash (nothing sinks past one who is falling faster than it), and a way of its own that begins in the air. The last won. The fall is the one journey in which the world really does go by, upward: so it goes, and the lantern falls on alone.
+  - *UNMADE has the water to itself* for 3.1 s before the sign begins (`LULL`). The seventy came up through the word at first; at 2.9 s they still touched it. At 3.1 s the word is at about a quarter of its strength when the first of them pass.
+  - *It is shorter than it was*: from the edge to the world whole again 7.3 s for 7.9 in a pit, 9.1 s for 9.8 off a pier.
+- **Off a pier the splash was one white disc**: eighteen wisps of spray, each nearly white, over water that the lantern lit from a hand's breadth away. The wisps are thin and cool now, and the lamp dims from a metre and a half over the water down to a glow in it (`WATER.lamp`, `WATER.soaked`). That is so for every splash and every lantern that goes under, not only at the end of a fall.
+- **A new game cut from black to blue** in one frame, where the opening's mist ended. The mist falls away over the water now. Found on the way: skipping the opening within its first second and a half would have hidden that water again for good; it cannot any more.
+- **Looked at in three rounds**: pit, pier and new game; the pit's last second at thirty frames a second; and the pit with reduced motion.
+- **What fell short.** The body tumbling into a pit is dark against a dark floor until the violet edge catches it. No sound was judged here: that is the next entry.

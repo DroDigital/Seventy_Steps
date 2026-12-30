@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-import { HURT } from '../data/tuning';
+import { FALL, HURT } from '../data/tuning';
 import { LIGHTING } from '../data/fxTuning';
 import { TIDE } from '../data/uiMood';
 import type { Game } from '../systems/components';
@@ -54,7 +54,7 @@ export function createHurtFx(g: Game): HurtFx {
       post.uniforms.uHurt.value.set(k, dir.x, dir.y, 0);
       const need = HEART.need; // near death, the heart (feel.ts): red about the edge, and the colour draining
       post.uniforms.uFaint.value.set(need * HURT.lowBase + HEART.swell * HURT.lowPulse * (0.35 + 0.65 * need), need * HURT.lowDrain);
-      post.uniforms.uFade.value = fallDark(g.player.falling); // over an edge: the picture closes in to black (systems/falls.ts)
+      post.uniforms.uFade.value = FALL.shade * fallDark(g.player.falling); // over an edge: the picture closes in, but not to black: it comes apart meanwhile (systems/falls.ts, ui/journeys.ts)
       const { drain, breath } = tide.update(); // round 80: struck down, the colour drains and the corners close; risen from the stone, a breath out
       if (drain > 0) {
         const faint = post.uniforms.uFaint.value as THREE.Vector2;

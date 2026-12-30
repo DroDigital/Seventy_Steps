@@ -7,7 +7,7 @@
  * water is told, and when the words come (ui/veilWords.ts).
  */
 
-import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, TURNS_BACK, underRoof, type PassageLook, type WayId } from '../data/passage';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, LULL, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, TURNS_BACK, underRoof, type PassageLook, type WayId } from '../data/passage';
 import type { Pane } from '../render/deep/gate';
 import { LANDS } from '../render/deep/walker';
 import type { Stand } from '../render/passage';
@@ -131,6 +131,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       gate: gate ? { corners: gate.opening.corners, eye: gate.eye(), pane: gate.pane() ?? ASLEEP } : undefined,
       light: by.light,
       stress: sight?.stress() ?? 0,
+      lull: LULL[w],
     });
     if (gate) deep().gate(gate.opening, gate.lit, gate.land);
     fill = 0;
@@ -146,14 +147,20 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       if (who) walks = 'there';
       deep().mouth(gate.eye(), gate.pane(), who);
     }
+    if (way() === 'fall') { // (it closes on one who falls, and the water has the lantern where the world has it)
+      heart = sight?.flame() ?? heart;
+      const p = sight?.seen(heart);
+      if (p) deep().burns([p.x, p.y]);
+    }
     return { look, go: 1, at: t, long, heart, eye, light: how.light, pane: gate?.faces, who: way() === 'death' ? null : sight?.who(), seed, calm: reducedMotion() }; // (who has fallen goes as the ground does they lie on)
   };
 
   function closing(dt: number): void {
     const w = way();
+    const named = w === 'title' ? 0 : long + LULL[w] + NAME_AFTER[w];
     if (gone) { // that has been shown
       state = 'shut';
-      if (w !== 'title' && at < long + NAME_AFTER[w]) words.come(long + NAME_AFTER[w] - at); // (the last flight was over sooner than that)
+      if (at < named) words.come(named - at); // (the last flight was over sooner than that)
       return done();
     }
     const before = at;
@@ -165,7 +172,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
         deep().shut();
         deep().kindle(fill);
       }
-      if (past(long + NAME_AFTER[w])) words.come();
+      if (past(named)) words.come();
     }
     gone = at >= long + (reducedMotion() ? 0 : LAST_FLIGHT * look.life);
     show(gone ? NOTHING : apart(at));
@@ -233,7 +240,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       show(NOTHING);
       [how, gate] = [{ way: 'title' }, null];
       if (!deep().awake) {
-        deep().begin({ way: 'title', eye: [0, 0], flame: [0.5, 0.5], stress: 0 }, true);
+        deep().begin({ way: 'title', eye: [0, 0], flame: [0.5, 0.5], stress: 0, down: true }, true);
         deep().shut();
         deep().kindle(fill);
       }

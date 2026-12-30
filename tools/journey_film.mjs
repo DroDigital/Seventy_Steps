@@ -3,14 +3,15 @@
  * step at a time, the deep's with them, so a film is as smooth as the game however long a frame takes to draw. Writes every frame and one sheet of them.
  * Needs Playwright (`PLAYWRIGHT_MODULE`) and the dev server (`npm run dev`); about a minute before the first frame, then a frame or more a second.
  *
- *   node tools/journey_film.mjs <out dir> <gate|travel|death|dream> [--from id] [--to id] [--walk metres before the gate, 6] [--ride grey|automobile] [--back]
- *        [--hold] [--fps 15, never fewer than 12: the veil takes no longer step than a twelfth of a second, the water does] [--secs 5] [--skip seconds] [--calm] [--epigraph] [--wait seconds] [--pictures] [--gpu] [--near 1] [--cols 6] [--width 426] [--url u]
+ *   node tools/journey_film.mjs <out dir> <gate|travel|death|dream|fall|begin> [--from id] [--to id] [--walk metres before the gate, 6] [--ride grey|automobile] [--back]
+ *        [--sea] [--read 3] [--hold] [--fps 15, never fewer than 12: the veil takes no longer step than a twelfth of a second, the water does] [--secs 5] [--skip seconds] [--calm] [--epigraph] [--wait seconds] [--pictures] [--gpu] [--near 1] [--cols 6] [--width 426] [--url u]
  *
  * `--from`: the gate walked into, or the sign one stands at; `--to`: the sign travelled to. `--hold`: the way on is held all the while (else it is let go at the
  * step into a gate, and who rides is set down on the far side: systems/mountPortal.ts). `--skip`: seconds that go by before the first frame that is kept. `--wait`: the other
  * place is so long in the making (4 at most: ui/journeys.ts). `--pictures`: writes `pictures.png` too, every picture of whoever walks into the gate that the water had, with its place in
- * the stride (render/walkSheet.ts). `--gpu`: on the
- * machine's own graphics card instead of in software (quicker; the picture is a hair different). `--near`: how many chunks about one are built.
+ * the stride (render/walkSheet.ts). `fall`: over the edge of a pit, walked over as a player does it (`--from`: which dungeon's), or with `--sea` off the end of a pier (`--from`: which
+ * harbour's; both: journey_film.page.js). `begin`: a new game, from a choice in the real title's menu through the opening, whose first card is left standing for `--read` seconds and the rest skipped, to the
+ * waking. `--gpu`: on the machine's own graphics card instead of in software (quicker; the picture is a hair different). `--near`: how many chunks about one are built.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,10 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const [out, kind] = args;
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
-const [from, to] = [flag('--from', kind === 'gate' ? 'dunwich_mound' : 'hub_quad'), flag('--to', 'arkham_streets')];
+const KINDS = ['gate', 'travel', 'death', 'dream', 'fall', 'begin'];
+if (!out || out.startsWith('--') || !KINDS.includes(kind)) throw new Error(`usage: journey_film.mjs <out dir> <${KINDS.join('|')}> [...] (the top of this file)`);
+const begins = kind === 'begin';
+const [from, to] = [flag('--from', { gate: 'dunwich_mound', dream: '', fall: '' }[kind] ?? 'hub_quad'), flag('--to', 'arkham_streets')]; // (none said: the sign that leads into the dream, the first edge there is)
 const [fps, secs, skip, near] = [Math.max(12, Number(flag('--fps', '15'))), Number(flag('--secs', '5')), Number(flag('--skip', '0')), Number(flag('--near', '1'))];
 const [walk, ride] = [Number(flag('--walk', '6')), flag('--ride', '')];
 mkdirSync(out, { recursive: true });
@@ -68,6 +72,9 @@ await page.addInitScript(() => {
       }
     }
   };
+  window.noPanel = () => { // (the sliders of ?debug, which come with the game)
+    for (const d of document.querySelectorAll('body > div')) if (/fx cap/.test(d.textContent)) d.remove();
+  };
   window.filmClock = {
     hold() {
       now = time();
@@ -87,6 +94,8 @@ await page.addInitScript(() => {
   };
 });
 
+if (begins) await page.addInitScript(() => void (window.desktop = { quit() {}, setFullscreen() {}, isFullscreen: async () => false })); // (the desktop game's title: it waits for no key)
+
 const began = Date.now();
 const lap = (s) => console.log(`[${((Date.now() - began) / 1000).toFixed(1)} s] ${s}`);
 const until = async (what, test, tries = 1200) => {
@@ -96,65 +105,81 @@ const until = async (what, test, tries = 1200) => {
   }
   throw new Error(`it never came: ${what}`);
 };
-await page.goto(`${flag('--url', 'http://localhost:5173')}/?fresh&debug`);
-await until('the game', () => !!(window.game && window.world && window.pipeline && window.journeys));
-const blind = (on) => page.evaluate((off) => { // (nothing is drawn while the way there is made: in software that is most of the time)
-  const r = window.pipeline.renderer;
-  r.__draw ??= r.render.bind(r);
-  r.render = off ? () => {} : r.__draw;
-}, on);
-await blind(true);
-await page.evaluate(async (n) => {
-  const { WORLD } = await import('/src/data/tuning.ts');
-  [WORLD.load, WORLD.keep] = [n, n + 1];
-}, near);
-await until('the first arrival', () => !window.journeys.busy && !window.veil.active);
-lap('the game stands');
+await page.goto(`${flag('--url', 'http://localhost:5173')}/?${begins ? '' : 'fresh&'}debug`);
+await (begins ? toTheMenu() : toThePlace());
 
-await page.evaluate(async ({ from, to, kind, walk, ride, back, epigraph }) => {
-  const g = window.game;
-  const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
-  const { yawOfDir, realmAt } = await import('/src/world/worldMap.ts');
-  const { worldLayout } = await import('/src/world/placements.ts');
-  const cp = await import('/src/systems/checkpoints.ts');
-  for (const id of HINT_IDS) g.overworld.told.add(HINT_KEPT + id);
-  for (const t of worldLayout().gates) {
-    const realm = realmAt(t.x, t.z)?.id;
-    g.overworld.told.add(`deep:${realm}`);
-    if (!epigraph) g.overworld.told.add(`seen:${realm}`);
-  }
-  if (kind === 'gate') {
-    const gate = cp.gatePlace(from);
-    const y = yawOfDir(gate.face) + (back ? Math.PI : 0);
-    cp.teleport(g, { x: gate.x + Math.sin(y) * walk, z: gate.z + Math.cos(y) * walk, yaw: y + Math.PI });
-  } else {
-    const s = cp.signPlace(from);
-    for (const id of [from, to]) g.overworld.discovered.add(id);
-    cp.teleport(g, s.rest);
-    g.overworld.sign = from;
-    g.player.checkpoint = { ...s.rest };
-    if (kind !== 'death') g.player.kneeling = { x: s.x, z: s.z };
-  }
-  if (ride) {
-    const { MOUNT_QUEST } = await import('/src/data/mounts.ts');
-    const { mountBar, toggleMount } = await import('/src/systems/mounts.ts');
-    Object.assign(g.player.mount, { selected: ride, automobileOwned: true, chariotOwned: true });
-    g.overworld.quests.set(MOUNT_QUEST, 99);
-    if (!toggleMount(g)) console.error(`no room for ${ride}: ${mountBar(g)}`);
-  }
-  const p = g.ecs.c.transform.get(g.player.id).pos;
-  window.world.update(p.x, p.z, 300000);
-}, { from, to, kind, walk, ride, back: args.includes('--back'), epigraph: args.includes('--epigraph') });
-await until('the land there', () => window.world.pending === 0);
-await new Promise((r) => setTimeout(r, 2500));
-await page.evaluate(async () => {
-  for (const d of document.querySelectorAll('body > div')) if (/fx cap/.test(d.textContent)) d.remove(); // (the sliders of ?debug)
-  await window.relief?.finish?.();
-  await window.near?.finish?.();
-}).catch(() => {});
-await blind(false);
-await page.evaluate(() => window.filmClock.painted());
-lap('they stand at the place');
+/** The title's menu stands open. */
+async function toTheMenu() {
+  await page.evaluate(() => void (window.menuLines = () => [...document.querySelectorAll('[data-menu]:not([data-ghost]) button:not(:disabled)')].filter((b) => b.getClientRects().length)));
+  await until('the menu', () => window.menuLines().length > 2);
+  await new Promise((r) => setTimeout(r, 2500)); // (its lines have come by then)
+  lap('the menu stands');
+}
+
+/** The world is made, and the investigator stands where the journey sets out. */
+async function toThePlace() {
+  await until('the game', () => !!(window.game && window.world && window.pipeline && window.journeys));
+  const blind = (on) => page.evaluate((off) => { // (nothing is drawn while the way there is made: in software that is most of the time)
+    const r = window.pipeline.renderer;
+    r.__draw ??= r.render.bind(r);
+    r.render = off ? () => {} : r.__draw;
+  }, on);
+  await blind(true);
+  await page.evaluate(async (n) => {
+    const { WORLD } = await import('/src/data/tuning.ts');
+    [WORLD.load, WORLD.keep] = [n, n + 1];
+  }, near);
+  await until('the first arrival', () => !window.journeys.busy && !window.veil.active);
+  lap('the game stands');
+
+  await page.evaluate(async ({ from, to, kind, walk, ride, back, epigraph, sea }) => {
+    const g = window.game;
+    const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
+    const { yawOfDir, realmAt } = await import('/src/world/worldMap.ts');
+    const { worldLayout } = await import('/src/world/placements.ts');
+    const cp = await import('/src/systems/checkpoints.ts');
+    for (const id of HINT_IDS) g.overworld.told.add(HINT_KEPT + id);
+    for (const t of worldLayout().gates) {
+      const realm = realmAt(t.x, t.z)?.id;
+      g.overworld.told.add(`deep:${realm}`);
+      if (!epigraph) g.overworld.told.add(`seen:${realm}`);
+    }
+    if (kind === 'gate') {
+      const gate = cp.gatePlace(from);
+      const y = yawOfDir(gate.face) + (back ? Math.PI : 0);
+      cp.teleport(g, { x: gate.x + Math.sin(y) * walk, z: gate.z + Math.cos(y) * walk, yaw: y + Math.PI });
+    } else if (kind === 'fall') {
+      cp.teleport(g, (await import('/tools/journey_film.page.js')).edge(g, from, sea));
+    } else {
+      from ||= worldLayout().signs.find((s) => s.dream).id;
+      const s = cp.signPlace(from);
+      for (const id of [from, to]) g.overworld.discovered.add(id);
+      cp.teleport(g, s.rest);
+      g.overworld.sign = from;
+      g.player.checkpoint = { ...s.rest };
+      if (kind !== 'death') g.player.kneeling = { x: s.x, z: s.z };
+    }
+    if (ride) {
+      const { MOUNT_QUEST } = await import('/src/data/mounts.ts');
+      const { mountBar, toggleMount } = await import('/src/systems/mounts.ts');
+      Object.assign(g.player.mount, { selected: ride, automobileOwned: true, chariotOwned: true });
+      g.overworld.quests.set(MOUNT_QUEST, 99);
+      if (!toggleMount(g)) console.error(`no room for ${ride}: ${mountBar(g)}`);
+    }
+    const p = g.ecs.c.transform.get(g.player.id).pos;
+    window.world.update(p.x, p.z, 300000);
+  }, { from, to, kind, walk, ride, back: args.includes('--back'), epigraph: args.includes('--epigraph'), sea: args.includes('--sea') });
+  await until('the land there', () => window.world.pending === 0);
+  await new Promise((r) => setTimeout(r, 2500));
+  await page.evaluate(async () => {
+    window.noPanel();
+    await window.relief?.finish?.();
+    await window.near?.finish?.();
+  }).catch(() => {});
+  await blind(false);
+  await page.evaluate(() => window.filmClock.painted());
+  lap('they stand at the place');
+}
 
 await page.evaluate(async () => {
   window.filmClock.hold();
@@ -173,7 +198,7 @@ await page.evaluate(async () => {
     await window.filmClock.painted();
   };
 });
-await page.evaluate((ms) => {
+if (!begins) await page.evaluate((ms) => {
   const own = Object.getOwnPropertyDescriptor(window.world, 'pending');
   let until = -1;
   const waits = () => {
@@ -187,8 +212,10 @@ const step = 1000 / fps;
 const shots = [];
 const pass = async (keep) => {
   const said = await page.evaluate(async (ms) => {
+    window.noPanel();
     await window.filmFrame(ms);
-    return { into: window.game.player.gatePass?.frame ?? null, covered: window.veil.covered, active: window.veil.active };
+    const [player, veil] = [window.game?.player, window.veil]; // (there is neither yet while a game begun is made)
+    return { into: player?.gatePass?.frame ?? null, falls: !!player?.falling, covered: !!veil?.covered, active: !!veil?.active, reads: !!document.querySelector('[data-keys]') };
   }, step);
   if (keep) {
     const png = await page.screenshot();
@@ -198,8 +225,16 @@ const pass = async (keep) => {
   return said;
 };
 await pass(false);
+const choose = () => page.evaluate(() => window.menuLines()[0].click());
+if (begins) { // (no journey is kept: a new one, in the first slot; and at the first depth, which is where the film sets in)
+  for (let page_ = 0; page_ < 2; page_++) {
+    await choose();
+    for (let s = 0; s < 1; s += step / 1000) await pass(false);
+  }
+}
 await pass(true);
-if (kind === 'gate') await page.keyboard.down('KeyW');
+if (begins) await choose();
+else if (kind === 'gate' || kind === 'fall') await page.keyboard.down('KeyW');
 else {
   await page.evaluate(async ({ kind, to }) => {
     const g = window.game;
@@ -220,7 +255,8 @@ else {
   }, { kind, to });
 }
 const marks = [];
-let was = { into: null, covered: false, active: false };
+let was = { into: null, falls: false, covered: false, active: false, reads: false };
+let skipAt = Infinity; // when the opening is skipped
 for (let s = 0; s < skip + secs; s += step / 1000) {
   const now = await pass(s >= skip);
   const at = `${s.toFixed(2)} s (frame ${shots.length - 1})`;
@@ -229,6 +265,19 @@ for (let s = 0; s < skip + secs; s += step / 1000) {
     if (!args.includes('--hold')) await page.keyboard.up('KeyW');
   }
   if (now.into === null && was.into !== null) marks.push(`through ${at}`);
+  if (now.falls && !was.falls) {
+    marks.push(`over the edge ${at}`);
+    await page.keyboard.up('KeyW');
+  }
+  if (now.reads && !was.reads) {
+    marks.push(`the opening ${at}`);
+    skipAt = s + Number(flag('--read', '3'));
+  }
+  if (s >= skipAt) {
+    marks.push(`skipped ${at}`);
+    skipAt = Infinity;
+    await page.keyboard.press('Escape');
+  }
   if (now.covered !== was.covered) marks.push(`${now.covered ? 'nothing stands any more' : 'the other place comes'} ${at}`);
   if (!now.active && was.active) marks.push(`the world is whole ${at}`);
   was = now;

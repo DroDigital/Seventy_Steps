@@ -20,6 +20,7 @@ export type Told =
   | { readonly lean: Two; readonly chosen: boolean } // where the chosen line is; whether it was chosen just now
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
+  | { readonly burns: Two } // where the lantern is seen by now: it falls with whoever has it (the picture's pixels)
   | { readonly gate: Opening; readonly lit: PaneLight } // the opening of the gate that is walked into, and what its window is lit by
   | { readonly mouth: Eye; readonly pane: Pane | null; readonly walks: Walks | null } // the eye that gate is seen by now, how its window is, and whoever walks into it; and where the other place is seen from, once that comes (between.ts)
   | { readonly sheet: Sheet } // how the pictures of whoever walks in are laid out
@@ -148,7 +149,8 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
     } else if ('begin' in m) {
       [on, resting, last] = [m.journey, false, performance.now()];
       journey.begin(m.begin);
-    } else if ('gate' in m) picture.gate(m.gate, m.lit);
+    } else if ('burns' in m) journey.burns(m.burns);
+    else if ('gate' in m) picture.gate(m.gate, m.lit);
     else if ('land' in m) picture.land(m.land);
     else if ('mouth' in m) journey.mouth(m.mouth, m.pane, m.walks);
     else if ('sheet' in m) {

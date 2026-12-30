@@ -5,6 +5,8 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **A fall is seen to its end.** Step over the edge of a pit or off a pier and the screen no longer goes black for seconds. The edge you went over and all that stood about it are torn away upward past you, until there is only your lantern, sinking through dark water. Then it turns and climbs, and the Elder Sign grows from it.
+- **A new game begins in one piece.** The opening's mist cut from black to blue water. It falls away now over the water you sank into, and the sign is already forming there.
 - **You see where a gate takes you, all the way in.** The white star that burst over a gate as you stepped into it is gone: the land beyond stays clear in the opening while you walk up to it and through, and you see yourself walk on into it, your lantern lighting the ground there. It is the rim that blazes now. While the far side is made you stay in sight: you walk on through that land in the gate's window, on foot or with all you ride, and we follow you through it to the spot where you take over again.
 - **A land looks like itself when you arrive.** After a gate or a fast travel the mist, the far hills and the light of the place you had left hung over the new one for some seconds. They stay behind now.
 - **You slow down without sinking.** Easing from a run to a walk could drop you almost to your knees for a moment and jerk you up again. You keep your height now.

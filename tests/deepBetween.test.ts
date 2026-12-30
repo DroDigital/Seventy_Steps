@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GATE_FRAMES } from '../src/data/gateFrames';
-import { OPENS, OPENS_AFTER, OPENS_IN } from '../src/data/passage';
+import { LULL, OPENS, OPENS_AFTER, OPENS_IN } from '../src/data/passage';
 import { type Begun, type Between, createBetween, THERE, type Way } from '../src/render/deep/between';
 import { gateFigure, onStair, onWay, STAIR, THE_SIGN } from '../src/render/deep/figures';
 import type { Eye, Pane } from '../src/render/deep/gate';
@@ -15,12 +15,12 @@ import { GATE_OPENING } from '../src/render/gateOpenings';
 
 const FRAME = 1 / 60;
 const [W, H] = [640, 360];
-const WAYS: readonly Way[] = ['travel', 'gate', 'death', 'dream', 'title'];
+const WAYS: readonly Way[] = ['travel', 'gate', 'death', 'fall', 'dream', 'title'];
 /** The eye behind one who has walked into a gate, a little from aside; and how its window is by then. */
 const BEFORE: Eye = { at: [0.9, 2.6, 4.2], turn: 0.24, tilt: -0.14, roll: 0, focal: 0.77 };
 const PANE: Pane = { time: 1234.5, turn: 7, wake: 1, flare: 1.2, touch: 3.4, seen: 1, body: [0.1, 1.1, 0.5] };
 const begun = (way: Way): Begun => ({
-  way, eye: [0.05, 0.24], flame: way === 'title' ? [W / 2, H / 2] : [246, 292], stress: 0.3,
+  way, eye: [0.05, 0.24], flame: way === 'title' ? [W / 2, H / 2] : [246, 292], stress: 0.3, lull: LULL[way],
   ...(way === 'gate' && { gate: { corners: GATE_OPENING.miskatonic, eye: BEFORE, pane: PANE }, light: [0.4, 0.5, 0.6] as const }),
 });
 const start = (way: Way, calm = false): Between => {
@@ -36,6 +36,11 @@ const pass = (b: Between, seconds: number, each?: (s: number) => void): void => 
     b.pass(FRAME);
     each?.(s + FRAME);
   }
+};
+/** Nothing of the world stands any more; and the time goes by in which only the water does. */
+const shuts = (b: Between, way: Way): void => {
+  b.shut();
+  pass(b, LULL[way]);
 };
 const head = (b: Between, i: number): [number, number, number] => [b.now.lights[i * WAKE * 4]!, b.now.lights[i * WAKE * 4 + 1]!, b.now.lights[i * WAKE * 4 + 2]!];
 const seen = (b: Between): number => Array.from({ length: SEVENTY }, (_, i) => head(b, i)[2]).filter((v) => v > 0).length;
@@ -69,7 +74,7 @@ describe.each(WAYS)('on the way by %s', (way) => {
   it.each([false, true])('they come one by one, never fewer than before and never at a blow, and stand only once the other place is made (where nothing moves: %s)', (calm) => {
     const b = start(way, calm);
     pass(b, 1);
-    b.shut();
+    shuts(b, way);
     let before = 0;
     const lives = (seconds: number): number => {
       pass(b, seconds, () => {
@@ -91,7 +96,7 @@ describe.each(WAYS)('on the way by %s', (way) => {
   it('is not long about it where the other place was made in a moment', () => {
     const b = start(way);
     pass(b, 1);
-    b.shut();
+    shuts(b, way);
     b.kindle(1);
     let took = 0;
     while (!b.whole && took < 5) {
@@ -106,7 +111,7 @@ describe.each(WAYS)('on the way by %s', (way) => {
     const b = start(way);
     const out = leaps(b, 1);
     b.shut();
-    const waits = leaps(b, 1);
+    const waits = leaps(b, LULL[way] + 1);
     b.kindle(1);
     const last = leaps(b, 1.5);
     b.lift([400, 250]);
@@ -126,7 +131,7 @@ describe.each(WAYS)('on the way by %s', (way) => {
   it('stands still where nothing is to move: its lights only brighten, and fade', () => {
     const b = start(way, true);
     pass(b, 0.8);
-    b.shut();
+    shuts(b, way);
     b.kindle(1);
     pass(b, 2.6);
     const at = Array.from({ length: SEVENTY }, (_, i) => head(b, i));
@@ -143,6 +148,61 @@ describe.each(WAYS)('on the way by %s', (way) => {
       bright = now;
     });
     expect(bright).toBeLessThan(0.02);
+  });
+});
+
+describe('over an edge (2026-12-30)', () => {
+  it('we fall on, fast and then ever slower, the lantern going down before us; and nothing else is there until UNMADE has been said', () => {
+    const b = start('fall');
+    b.burns([300, 150]); // (it falls with whoever has it)
+    pass(b, 0.9);
+    expect(b.now.flame.slice(0, 2)).toEqual([300, 150]);
+    expect(b.now.speed).toBeGreaterThan(2);
+    b.stir();
+    b.kindle(1);
+    b.shut();
+    b.burns([0, 0]); // (the world has nothing more to say of it)
+    b.place([0.5, 0.36, 0.1, 0.02], [0.5, 0.3, 0.2, 0.03]);
+    let [speed, lowest] = [b.now.speed, 0];
+    pass(b, LULL.fall - 0.1, () => {
+      expect(seen(b)).toBe(0);
+      expect(b.now.open).toBe(0); // (the water is not quiet for a name that is not there yet, and its thread is not drawn)
+      expect(b.now.thread[1]).toBe(0);
+      expect(b.now.speed).toBeLessThanOrEqual(speed);
+      expect(b.now.flame[2]).toBeGreaterThan(0.4);
+      [speed, lowest] = [b.now.speed, Math.max(lowest, b.now.flame[1])];
+    });
+    expect(speed).toBeLessThan(0.1);
+    expect(lowest).toBeGreaterThan(H * 0.66); // under where UNMADE stands, clear of it
+    pass(b, 1);
+    expect(b.whole).toBe(true);
+    expect(b.now.open).toBeGreaterThan(0.9);
+    expect(b.now.flame[1]).toBeLessThan(H * 0.6); // at the sign's root
+  });
+
+  it('may end before the lull does (the rise menu is quickly answered): the flame goes to the lantern from where it is by then', () => {
+    const b = start('fall');
+    pass(b, 0.9);
+    b.shut();
+    pass(b, 1.4);
+    b.lift([400, 250]);
+    expect(leaps(b, 1.6).flame).toBeLessThan(34);
+    expect(b.now.flame.slice(0, 2).map(Math.round)).toEqual([400, 250]);
+    expect(seen(b)).toBe(0);
+  });
+});
+
+describe('the water that a new game\'s opening lay over', () => {
+  it('is as deep as we had sunk in it, and no journey after that begins so (2026-12-30)', () => {
+    const b = start('fall');
+    b.shut();
+    pass(b, 2);
+    const { sunk } = b.now;
+    expect(sunk).toBeGreaterThan(1);
+    b.begin({ ...begun('title'), down: true });
+    expect(b.now.sunk).toBeCloseTo(sunk);
+    b.begin(begun('travel'));
+    expect(b.now.sunk).toBe(0);
   });
 });
 
@@ -226,12 +286,12 @@ describe('whoever walked into the gate (render/deep/walker.ts)', () => {
 
 describe('the end of it, against the world that comes over it (data/passage.ts)', () => {
   it('has the flame at the lantern as the first of the world lands about it, and is done before that is whole', () => {
-    for (const way of ['travel', 'title', 'death'] as const) {
+    for (const way of ['travel', 'title', 'death', 'fall'] as const) {
       expect(OPENS_AFTER[way]).toBeLessThan(THERE.by[1]);
       expect(OPENS_AFTER[way] + OPENS.life).toBeGreaterThan(THERE.by[1]);
     }
     expect(OPENS_AFTER.dream + OPENS.life).toBeGreaterThan(THERE.down[1]);
-    for (const way of ['travel', 'title', 'death', 'dream', 'gate'] as const) expect(OPENS_AFTER[way] + OPENS_IN + OPENS.heat).toBeGreaterThan(1.2);
+    for (const way of WAYS) expect(OPENS_AFTER[way] + OPENS_IN + OPENS.heat).toBeGreaterThan(1.2);
   });
 });
 

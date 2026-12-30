@@ -6,7 +6,9 @@
  * when all is made they run back into it, and it goes to its place in the picture that comes. A gate that is walked into stands where it stood while
  * this side of it blows away, the land beyond in its window all the while (2026-12-29, asked: "the portals should still have the cool lookthrough effect"):
  * whoever walked in walks on ahead into it with their lantern (walker.ts; where there is no picture of them, the light alone goes); we draw back from the gate until all of it is seen, drift before it, and as soon as that land is
- * made go through, and come to rest where it is seen from, behind them. The way down into the dream is a stair. Pure: no canvas (tests/deepBetween.test.ts).
+ * made go through, and come to rest where it is seen from, behind them. The way down into the dream is a stair. Whoever falls over an edge falls on
+ * into the water (2026-12-30): fast at first, their lantern going down before us, with nothing else there for a while (`lull`); then it comes up to
+ * where the sign takes root. Pure: no canvas (tests/deepBetween.test.ts).
  */
 
 import { PORTAL } from '../../data/portalTuning';
@@ -16,8 +18,8 @@ import { clamp, DRIFTS, eased, type Four, type Moment, SEES, smooth, still, type
 import { FALL, FOOT, lightsAt, SEVENTY, SIGN_AT, sway, THREAD, WAKE } from './seventy';
 import { createWalker, LANDS, type Sheet, type Shot, sideSeen, type Walks } from './walker';
 
-/** Which way: across the land, through a gate, into death, down into the dream; or on, once we have sunk under the title. */
-export type Way = 'travel' | 'gate' | 'death' | 'dream' | 'title';
+/** Which way: across the land, through a gate, into death (or over an edge into it), down into the dream; or on, once we have sunk under the title. */
+export type Way = 'travel' | 'gate' | 'death' | 'fall' | 'dream' | 'title';
 
 export interface Begun {
   readonly way: Way;
@@ -31,6 +33,10 @@ export interface Begun {
   readonly light?: Three;
   /** How much a failing mind sees of what looks in (0..1). */
   readonly stress: number;
+  /** Seconds in which there is only the water and the flame, once nothing of the world stands: neither light nor name comes in them (none said: there are none). */
+  readonly lull?: number;
+  /** We are as deep down as the last journey left us (a new game's opening lay over the water meanwhile), and not under the surface again. */
+  readonly down?: boolean;
 }
 
 /** Seconds in which what looks in comes to light behind the sky; how large it is there, and behind the sign, and how long it takes to come there. */
@@ -42,6 +48,9 @@ const SOUND = 0.6;
 /** Once nothing stands: seconds the flame takes to the figure's root (and from where one fell: it is there before the place's name is). */
 const GLIDE = 0.42;
 const FROM_DEATH = 0.8;
+/** One that falls with us: how far down the picture it goes ahead (a share of its height), in how many seconds, how small it is there, and how it sways; and seconds before the lull's end that it turns back for the figure's root, and after it that it is there. */
+const FALLS = { to: 0.71, within: 1.1, small: 0.62, sways: [15, 0.8] } as const;
+const TURNS_UP = [0.5, 0.12] as const;
 /** Seconds a light runs, at the least, and as much more for the farthest; how fast it flies to the figure's root where the flame is not there yet (pixels a second); and how far apart its wake is. */
 const RUNS = [0.17, 0.22] as const;
 const FLIES = 480;
@@ -111,6 +120,8 @@ export interface Between {
   place(name: Four | null, line: Four | null): void;
   /** The world begins to come apart (or we have sunk under the title: `from` its moment). */
   begin(b: Begun, from?: Moment): void;
+  /** Where the lantern's flame is seen in the world by now, for as long as anything of that stands: whoever falls has it with them. */
+  burns(flame: Two): void;
   /** The eye that the gate is seen by in the world by now, how its window is, and whoever walks into it; and once the other place comes, where that is seen from, in the room of the gate one comes out of. */
   mouth(eye: Eye, pane?: Pane | null, walks?: Walks | null): void;
   /** How the pictures of whoever walks in are laid out; and one of them has come (walker.ts). */
@@ -166,6 +177,7 @@ export function createBetween(): Between {
   let down = 0; // turns of the stair that we have sunk
   let words = false;
   let [name, line]: [Four, Four] = [now.title, now.menu];
+  const lull = (): number => b.lull ?? 0;
 
   /** A place on the gate (its own pixels, about its middle), where it is seen. */
   const onGate = (p: Point): Point => seenFrom(eye, [p.x / GATE_PIXELS, GATE_MIDDLE - p.y / GATE_PIXELS, 0], w, h);
@@ -395,11 +407,14 @@ export function createBetween(): Between {
         front = stands.at[2] < 0 ? -1 : 1;
       }
       const looks = how.way === 'travel';
-      Object.assign(now, { t: was?.t ?? now.t, face: looks ? 1 : 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? 0, speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
+      Object.assign(now, { t: was?.t ?? now.t, face: looks ? 1 : 0, rise: looks ? 1 : 0, lit: 0, open: 0, sunk: was?.sunk ?? (how.down ? now.sunk : 0), speed: was?.speed ?? 0, dusk: was?.dusk ?? 0, thread: [0, 0] });
       from = was ? 0 : -1; // (we came sinking: it eases from there)
       now.onward = [0, 0, (how.way === 'gate' || how.way === 'dream') && !now.calm ? 1 : 0];
       now.tint = how.light ? [...how.light, 0.6] : [0, 0, 0, 0];
       self.pass(0);
+    },
+    burns(at) {
+      if (s < 0) b = { ...b, flame: at };
     },
     mouth(told, seen, walks) {
       if (o >= 0) beyond = throughTo(told, front);
@@ -411,9 +426,9 @@ export function createBetween(): Between {
     sheet: ({ views }) => void (sides = views),
     shot: (one) => walker.shot(one),
     given: () => walker.clear(),
-    stir: () => void (r = Math.max(r, 0)),
+    stir: () => void (r = lull() ? r : Math.max(r, 0)),
     shut() {
-      [r, s] = [Math.max(r, 0), Math.max(s, 0)];
+      [r, s] = [lull() ? r : Math.max(r, 0), Math.max(s, 0)];
       walker.free();
     },
     kindle: (v) => void (share = Math.max(share, clamp(v))),
@@ -421,7 +436,7 @@ export function createBetween(): Between {
       if (o >= 0) return;
       o = 0;
       to = { x: at[0], y: at[1] };
-      [stood, rested, waited] = [eye, root(), lamp];
+      [stood, rested, waited] = [eye, b.way === 'fall' ? { ...flame } : root(), lamp]; // (it may be on its way down yet)
       walker.lands();
       for (let i = 0; i < SEVENTY; i++) {
         const n = i * WAKE * 4;
@@ -432,18 +447,19 @@ export function createBetween(): Between {
       c += dt;
       if (r >= 0) r += dt;
       if (s >= 0) s += dt;
+      if (r < 0 && lull() && s >= lull()) r = 0; // (it is over, and the first light may set out)
       if (o >= 0) o += dt;
       now.t += now.calm ? 0 : dt;
       come(dt);
       if (share >= 1) made += dt;
       const drawn = 1 + (DRAWN[0] - 1) * smooth(0, DRAWN[1], made);
       for (let i = 0; i < SEVENTY; i++) if (since[i]! >= 0) since[i]! += dt * (ran[i] || since[i]! >= takes[i]! ? 1 : drawn);
-      const [lit, waits, ends] = [come_(), Math.max(0, s), Math.max(0, o)];
+      const [lit, waits, ends] = [come_(), Math.max(0, s - lull()), Math.max(0, o)];
       const part = lit / SEVENTY;
 
-      // how we go: we drift down, out of the fall under the title; or forward, through a gate
+      // how we go: we drift down, out of the fall under the title, or over an edge; or forward, through a gate
       if (from >= 0) from += dt;
-      now.speed = now.calm ? 0 : from >= 0 ? eased(from) : DRIFTS;
+      now.speed = now.calm ? 0 : from >= 0 ? eased(from) : b.way === 'fall' ? eased(Math.max(0, s)) : DRIFTS;
       now.sunk += now.speed * dt;
       now.dusk *= from >= 0 ? 1 - smooth(0, SEES, from) : 0;
       if (now.onward[2]) {
@@ -476,18 +492,25 @@ export function createBetween(): Between {
       const [rests, start] = [o >= 0 ? rested : root(), { x: b.flame[0], y: b.flame[1] }];
       const k = smooth(0, b.way === 'death' ? FROM_DEATH : GLIDE, waits);
       const [bow, there] = [Math.sin(Math.PI * k) * 9, b.way === 'dream' ? THERE.down : THERE.by];
+      const [falls, turns] = b.way !== 'fall' ? [0, 1] : [smooth(0, FALLS.within, s), smooth(lull() - TURNS_UP[0], lull() + TURNS_UP[1], s)];
       if (o >= 0) flame = between(rests, to, now.calm ? (o < CROSSES ? 0 : 1) : smooth(there[0], there[1], o));
+      else if (b.way === 'fall' && !now.calm) {
+        const [wide, pace] = FALLS.sways;
+        const ahead = { x: w / 2 + wide * Math.sin(Math.max(0, s) * pace * 2), y: h * FALLS.to + wide * 0.3 * Math.sin(Math.max(0, s) * pace * 3.1) };
+        flame = between(between(start, ahead, falls), rests, turns);
+      }
       else if (b.way === 'title' || b.way === 'gate' || (now.calm && s >= 0)) flame = rests;
       else flame = { x: start.x + (rests.x - start.x) * k + bow, y: start.y + (rests.y - start.y) * k };
       const burns = {
         travel: smooth(0.2, 0.5, c),
         gate: smooth(AHEAD.seen[0], AHEAD.seen[1], waits),
         death: smooth(0.2, 0.6, c) * (0.42 + 0.58 * smooth(0.02, 0.24, ends)),
+        fall: smooth(0.1, 0.4, c) * (1 - 0.35 * falls * (1 - turns)),
         dream: smooth(0.2, 0.5, c),
         title: smooth(0.06, 0.3, ends),
       }[b.way];
       const swells = o < 0 || now.calm ? 0 : 0.75 * Math.exp(-(((o - (b.way === 'dream' || b.way === 'gate' ? 0.5 : 0.27)) / 0.09) ** 2));
-      const well = b.way !== 'dream' ? 1 : (1 - 0.3 * smooth(0, GLIDE, waits)) * STAIR.shrinks ** (0.4 * Math.min(1.6, down)) * (1 + 5 * smooth(0, 0.3, ends) * (1 - smooth(0.3, 0.52, ends))); // (far down it, nearer as we sink, and at the end we fall into it)
+      const well = b.way !== 'dream' ? 1 - (1 - FALLS.small) * falls * (1 - turns) : (1 - 0.3 * smooth(0, GLIDE, waits)) * STAIR.shrinks ** (0.4 * Math.min(1.6, down)) * (1 + 5 * smooth(0, 0.3, ends) * (1 - smooth(0.3, 0.52, ends))); // (far down it, nearer as we sink, and at the end we fall into it)
       const crosses = !now.calm ? 1 : o >= 0 ? Math.abs(1 - smooth(0, 2 * CROSSES, o) * 2) : s >= 0 ? smooth(0, CROSSES, s) : r >= 0 ? 1 - smooth(0, CROSSES, r) : 1;
       now.flame = [flame.x, flame.y, burns * crosses * flicker * (1 + swells) * (1 - smooth(0.8, 1.2, ends)), well * (1 + 0.5 * swells)];
       if (b.way === 'gate' && !(now.calm && o >= CROSSES)) { // (beyond the window, and small there: the lights come from the threshold all the same)
@@ -502,7 +525,8 @@ export function createBetween(): Between {
       [now.title, now.menu] = [toward(now.title, name, follow), toward(now.menu, line, follow)];
       now.open = words ? smooth(0, 0.5, waits) * (1 - smooth(0, 0.25, ends)) : 0;
       now.thread = words ? [now.calm ? 1 : out(clamp((waits - 0.1) / 0.8)), smooth(0.05, 0.45, waits) * (1 - smooth(0, 0.18, ends))] : [0, 0];
-      now.lean = [flame.x / w, 1 - flame.y / h, s >= 0 && s < 4 ? s : 99]; // (a ring goes out through the water as the last of the world goes)
+      const rings = lull() && s >= lull() ? s - lull() : s;
+      now.lean = [flame.x / w, 1 - flame.y / h, rings >= 0 && rings < 4 ? rings : 99]; // (a ring goes out through the water as the last of the world goes, and as the sign takes root after a fall)
       lights();
     },
     get whole() {

@@ -237,7 +237,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     graphicsStage('the world warming');
     return pipeline.warm(scene, camera).then(nextFrame);
   }); // before the veil lifts, once near chunks stand and the GPU has caught up
-  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden) : null; // the world is made behind it
+  const intro: Intro | null = opts.intro ? showIntro(() => (capture(), journeys.arrive(reveal)), shell.engine, veil.hidden, veil.darken) : null; // the world is made behind it
   if (!intro) journeys.arrive(reveal); // names where the investigator wakes while the world is made
   await made(0.1);
   const lights = stage?.lights ?? createWorldLights(() => game.world, opts.arena ? undefined : keysAbout); // what the eye can see of them stops at a wall (rounds 36 and 37: render/lightSight.ts)
@@ -332,7 +332,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     flame: () => worldUniforms.uFlamePos.value,
     stands: () => {
       const { pos, yaw } = game.ecs.c.transform.get(game.player.id)!;
-      return { at: pos, yaw, rides: !!game.player.mount.active };
+      return { at: pos, yaw, rides: !!game.player.mount.active, falls: !!game.player.falling };
     },
     stress: () => Math.min(1 - game.mind.sanity / 100, settings.fxCap),
     pane: portals.pane,

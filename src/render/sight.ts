@@ -62,6 +62,8 @@ export interface Sight {
 /** The investigator's share of the picture on foot, and in a saddle (m). */
 const ON_FOOT = { around: 0.8, tall: 2.05 } as const;
 const MOUNTED = { around: 1.85, tall: 3.1 } as const;
+/** ...and head over heels, about the middle of a body that falls: so far under the soles as well. */
+const TUMBLING = { around: 1.15, tall: 3, under: 0.8 } as const;
 /** ...and what carries them, from the middle of its tail to that of its horse's head: so far behind where they stand, and so far ahead of there (m; data/mounts.ts). */
 const DRAWN = { behind: 0.95, ahead: 3.9 } as const;
 
@@ -69,8 +71,8 @@ const DRAWN = { behind: 0.95, ahead: 3.9 } as const;
 export interface Seeing {
   /** Where the lantern hangs now. */
   flame(): Spot;
-  /** Where the investigator stands, which way they face, and whether something carries them. */
-  stands(): { readonly at: Spot; readonly yaw: number; readonly rides: boolean };
+  /** Where the investigator stands, which way they face, and whether something carries them, or nothing does. */
+  stands(): { readonly at: Spot; readonly yaw: number; readonly rides: boolean; readonly falls?: boolean };
   /** 0..1. */
   stress(): number;
   /** How a gate's window is (render/portalViews.ts), and whoever walks into it (walkSheet.ts). */
@@ -105,7 +107,8 @@ export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.Persp
       return { x, y, z }; // (as it is now: it goes on moving)
     },
     who() {
-      const { at, yaw, rides } = stands();
+      const { at, yaw, rides, falls } = stands();
+      if (falls) return { x: at.x, y: at.y - TUMBLING.under, z: at.z, around: TUMBLING.around, tall: TUMBLING.tall };
       if (!rides) return { x: at.x, y: at.y, z: at.z, ...ON_FOOT };
       const [x, z] = [Math.sin(yaw), Math.cos(yaw)];
       return { x: at.x - x * DRAWN.behind, y: at.y, z: at.z - z * DRAWN.behind, ...MOUNTED, ahead: { x: x * DRAWN.ahead, z: z * DRAWN.ahead } };
