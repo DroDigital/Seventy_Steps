@@ -282,45 +282,57 @@ ipcMain.on('desktop:rumble', (_e, m) => {
 });
 ipcMain.handle('desktop:pads-get', () => pads); // a page loaded (or reloaded) after the pads were found asks for them once
 
-/** What was asked for, or nothing if it is twenty seconds in coming: a page that hangs is said to, and not waited for. */
-const soon = (asked) => Promise.race([asked, new Promise((resolve) => setTimeout(resolve, 20_000, null))]);
-
-/** What `--smoke-test` checks: the page reached its title (atTitle.js) and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1. */
+/**
+ * What `--smoke-test` checks: the page reached its title (atTitle.js) and found the shell's bridge, and (as SMOKE_REQUIRE names them) the Steam binding loaded and the controllers' worker started. Prints one line and quits with 0 or 1.
+ * The page is asked, and a picture of the window taken, each on its own and never twice at once: with no graphics card a picture may be a minute in coming. The answer is given by SMOKE_LATE whatever either is waiting for, and says when each last
+ * came; if it is a no, the last picture is kept at SMOKE_PICTURE.
+ */
 function smoke(win) {
   const needs = (process.env.SMOKE_REQUIRE ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const began = Date.now();
-  const timer = setInterval(ask, 1000);
-  let asking = false; // (a machine with no graphics card may take longer than a second to answer)
-  async function ask() {
-    if (asking) return;
-    asking = true;
-    /** @type {import('./atTitle.js').AtTitle | null} */
-    let page = null;
-    let seen = false;
-    try {
-      page = await soon(win.webContents.executeJavaScript(`(${lookForTitle})()`));
-      const picture = page?.line ? await soon(win.webContents.capturePage(page.line)) : null;
-      seen = !!picture && wordsIn(picture.toBitmap());
-    } catch {
-      // the page is still loading
-    }
-    asking = false;
-    const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: Math.round((Date.now() - began) / 1000), title: !!page?.line && seen, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, steamBinding: steamBinding(), controllers: padState };
+  const seconds = () => Math.round((Date.now() - began) / 1000);
+  /** @type {import('./atTitle.js').AtTitle | null} */
+  let page = null;
+  /** @type {Electron.NativeImage | null} */
+  let picture = null;
+  let title = false; // whether the line's letters were in the last picture
+  let drawnBy = ''; // the graphics card, or what stands in for one
+  const at = { page: 0, menu: 0, picture: 0, pictures: 0 }; // the seconds at which the page last answered, "New game" first stood and the last picture came, and how many have come
+  const askCard = () => void app.getGPUInfo('complete').then((/** @type {any} */ gpu) => (drawnBy = String(gpu.auxAttributes?.glRenderer ?? '')), () => undefined); // (known once something has been drawn)
+  const again = (/** @type {() => Promise<void>} */ look) => void look().catch(() => undefined).then(() => setTimeout(again, 1000, look)); // (the page may still be loading)
+  again(async () => {
+    page = await win.webContents.executeJavaScript(`(${lookForTitle})()`);
+    at.page = seconds();
+    if (page?.line) at.menu ||= at.page;
+  });
+  again(async () => {
+    const line = page?.line; // (as it stood when the picture was asked for)
+    const came = await win.webContents.capturePage();
+    if (came.isEmpty()) return;
+    picture = came;
+    at.picture = seconds();
+    at.pictures++;
+    if (!drawnBy) askCard();
+    title = !!line && wordsIn(came.crop(line).toBitmap());
+  });
+  const timer = setInterval(() => {
+    const report = { platform: process.platform, arch: process.arch, electron: process.versions.electron, packaged: app.isPackaged, channel: channel(), edition: edition(), bundleEdition: bundleEdition(), seconds: seconds(), title: !!page?.line && title, bridge: !!page?.bridge, dlcImport: !!page?.dlcImport, steamBinding: steamBinding(), controllers: padState, at, drawnBy };
     const settled = report.title && report.bridge && (padState === 'ready' || padState.startsWith('unavailable') || report.seconds > 45);
     const late = report.seconds > SMOKE_LATE;
     if ((!settled || report.seconds < SMOKE_HOLD) && !late) return;
     clearInterval(timer);
     const missing = [
-      !report.title && (page?.line ? 'the title is on the page, but nothing is seen of it in the picture' : 'the title never appeared'),
+      !report.title && (!page?.line ? 'the title never appeared' : at.picture < at.menu ? 'the title is on the page, but no picture of the window has come since' : 'the title is on the page, but nothing is seen of it in the picture'),
       !report.bridge && "the shell's bridge is missing",
       report.dlcImport !== canImportAutomobileDlc && 'the DLC import bridge does not match the release channel and edition',
       report.packaged && report.bundleEdition !== report.edition && `the bundle is "${report.bundleEdition}", not "${report.edition}"`,
       needs.includes('steam') && !report.steamBinding && 'the Steam binding did not load',
       needs.includes('pads') && padState !== 'ready' && `the controllers' worker is ${padState}`,
     ].filter(Boolean);
+    if (missing.length && picture && process.env.SMOKE_PICTURE) writeFileSync(process.env.SMOKE_PICTURE, picture.resize({ width: 480 }).toJPEG(60));
     console.log(`${missing.length ? 'SMOKE FAIL' : 'SMOKE OK'} ${JSON.stringify(report)}${missing.length ? ` :: ${missing.join('; ')}` : ''}`);
     app.exit(missing.length ? 1 : 0);
-  }
+  }, 1000);
 }
 
 /** The menu bar: none in a release on Windows and Linux (it held developer tools); on macOS the app menu a Mac needs (About, Hide, Quit) and full screen. */
