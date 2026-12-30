@@ -5,14 +5,16 @@ import { armedMoves } from '../src/data/weapons';
 import { createActorViews } from '../src/render/actorViews';
 import type { FigureSkin } from '../src/render/figureSkin';
 import { BALL, HEEL } from '../src/render/playerRig';
+import type { Game } from '../src/systems/components';
+import { GATE_WALK } from '../src/systems/gateWalk';
 import { place, scriptedGame } from './helpers';
 
 /** How the simulation has him go at a time: metres a second over the ground, and the way he faces. */
 interface Way { vx: number; vz: number; yaw: number }
 interface Seen { t: number; ball: THREE.Vector3[]; heel: THREE.Vector3[]; hips: THREE.Vector3; root: THREE.Vector3; yaw: number }
 
-/** The investigator drawn at `hz` frames a second as the simulation takes him by `way`, a jump of his root (`jump`) at a time if asked. */
-function drive(seconds: number, way: (t: number) => Way, hz = 60, jump = Infinity): Seen[] {
+/** The investigator drawn at `hz` frames a second as the simulation takes him by `way`, a jump of his root (`jump`) at a time if asked; `as`: what else is so of him. */
+function drive(seconds: number, way: (t: number) => Way, hz = 60, jump = Infinity, as?: (g: Game, t: number) => void): Seen[] {
   const { g, player } = scriptedGame();
   for (const id of g.ecs.c.model.keys()) if (id !== player) g.ecs.c.model.delete(id);
   place(g, player, 0, 0, 0);
@@ -26,6 +28,7 @@ function drive(seconds: number, way: (t: number) => Way, hz = 60, jump = Infinit
     const t = i / hz;
     while (step <= Math.floor(t * SIM.hz + 1e-6)) {
       const w = way(step / SIM.hz);
+      as?.(g, step / SIM.hz);
       if (!gone && step / SIM.hz >= jump) [z, gone] = [z + 30, true];
       Object.assign(tr.prev, { x, z, y: 0 });
       tr.prevYaw = step ? tr.yaw : w.yaw;
@@ -85,6 +88,32 @@ describe('where his boots stand (render/playerFooting.ts, data/gaitTuning.ts FOO
       expect(lowest(seen), `${name}: under the ground`).toBeGreaterThan(-0.012);
       expect(jolt(seen), `${name}: his hips`).toBeLessThan(name === 'sprinting' ? 4 : 2.5);
     }
+  });
+
+  it('steps backward, and does not run on the spot, as a gate that a fight has shut draws him back out of it (2026-12-30)', () => {
+    const [turns, out] = [0.8, 1.7];
+    const eased = (t: number): number => (6 * (t - turns) * (out - t)) / (out - turns) ** 2; // (as gateWalk.ts takes him: slowly at first and at the last)
+    const seen = drive(2.2, (t) => ({ vx: 0, vz: t < turns ? 2.2 : t < out ? -GATE_WALK.back * eased(t) : 0, yaw: 0 }), 60, Infinity, (g, t) => {
+      const here = { x: 0, z: 0 };
+      g.player.gatePass = t < out ? { gate: 'hub_australia', from: here, to: here, frame: 1, frames: 102, back: t < turns ? undefined : { from: here, to: here, frame: 1, frames: 54 } } : null;
+    });
+    /** Which way the lifted boot swings under him, by how high it is (m/s: ahead of him more than nothing). */
+    const swing = (from: number, to: number): number => {
+      let [sum, lifted] = [0, 0];
+      for (let i = 1; i < seen.length; i++) {
+        if (seen[i].t < from || seen[i].t > to) continue;
+        for (const s of [0, 1]) {
+          const high = Math.max(0, seen[i].ball[s].y - 2 * DOWN);
+          sum += high * (seen[i].ball[s].z - seen[i].root.z - (seen[i - 1].ball[s].z - seen[i - 1].root.z)) * 60;
+          lifted += high;
+        }
+      }
+      return sum / lifted;
+    };
+    expect(swing(0.2, turns)).toBeGreaterThan(1);
+    expect(swing(turns + 0.25, out)).toBeLessThan(-1);
+    expect(slid(seen)).toBeLessThan(0.01);
+    expect(lowest(seen)).toBeGreaterThan(-0.012);
   });
 
   it('steps round as he turns where he stands, and does not turn on his boots', () => {

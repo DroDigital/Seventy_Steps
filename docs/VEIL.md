@@ -150,7 +150,12 @@ None is longer than it was, and what one plays by is seen sooner. The one except
 - **No step at either end**: the first and the last frame are the game's own picture, pixel for pixel.
 - **A slow frame does not jump it**: its clock goes on by no more than a twelfth of a second to a frame. The first frame of a new place, which can be
   slow, is drawn while there is nothing to be seen of it.
-- **It can be turned back** at any moment: a gate's walk that a fight cuts short gives the world back from where it was.
+- **It can be turned back** at any moment, also when nothing of the world stands any more (`Veil.back`): a fight that takes hold of whoever walks into a gate draws them back out before it, the way they came, and the world comes back about them as it went, within
+  about a second. Nothing of the far side is shown, for they never were there. (Until 2026-12-30 the walk was seen to its end, the far land came, and they stood behind the same gate with the horror before it.)
+- **It can become another journey on its way** (2026-12-30): whoever dies on the walk into a gate is dying, and not arriving. The world goes on coming apart as it had begun to, for a leap in it would be seen; in the water the gate's window goes out, with the land and whoever
+  walked in it (`GOES_OUT` in `render/deep/between.ts`), UNMADE has the dark to itself, and what comes out of it is the way of a death: the lantern, the Elder Sign, the place they wake at. Whoever asks for another way while the world is covered or going gets that way in everything that follows: its picture, its
+  light, its sound and its words.
+- **What cannot keep up is let off, and not for good** (2026-12-30, `render/deep/pace.ts`): where the water's frames are slow it is drawn in every other one. It goes on being judged, and has all of them again as soon as they are quick; a display that itself shows thirty a second is taken as it is.
 - **Reduced motion** (Settings › Accessibility): nothing flies, turns or trembles: the picture goes and comes in the grain of its own dither.
 - **No WebGL 2 in the worker**: the ground alone stands behind the world. It still comes apart.
 
@@ -163,7 +168,7 @@ None is longer than it was, and what one plays by is seen sooner. The one except
   the page shows the deep, whose canvas lies under the game's.
 - `src/ui/deep.ts` and `src/render/deep/`: the title's water, kept for as long as the page lives, asleep while the world is whole. It is drawn in its
   worker, so it moves on while the world is made.
-- `src/ui/veil.ts`: what the rest of the game asks (`cover`, `lift`, `darken`, `progress`): the clock, the words, which lies over which.
+- `src/ui/veil.ts`: what the rest of the game asks (`cover`, `lift`, `back`, `darken`, `progress`): the clock, the words, which lies over which.
 - `src/ui/journeys.ts`: when, and which way.
 - **Whoever walks on in a gate's window** cannot be drawn by the world, which is being made then, nor by the water, which knows no bodies. So the world pictures them on their way in: each frame of the walk they are
   drawn once more, whole, from where they are seen now and from up to four sides on round to where the far eye will be, toned as the game shows them, read back without waiting for the graphics card and handed to the

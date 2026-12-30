@@ -305,7 +305,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
       }
       const lock = g.coop && id === g.coop.seat.id ? g.coop.lock : g.lock;
       stepBearing(v.bearing, dt, time, {
-        locked: lock.target !== null, guard, moving: speed > 0.2, way: Math.atan2(v.travelX, v.travelZ),
+        locked: lock.target !== null, guard, drawn: id === g.player.id && !!g.player.gatePass?.back, moving: speed > 0.2, way: Math.atan2(v.travelX, v.travelZ),
         engaged: guard || since < 0.2 || !!(def?.hit || def?.parry || def?.shot) || move === 'stagger' || move === 'parried' || move === 'guardBreak',
         blade: !!(def?.hit || def?.parry),
         resting: kneeling || !!inCutscene || (id === g.player.id && !!g.player.mount.active),

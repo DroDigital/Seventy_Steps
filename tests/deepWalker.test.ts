@@ -37,6 +37,38 @@ const apart = (a: number, b: number): number => Math.abs(a - b - Math.round(a - 
 const phaseOf = (slot: number): number => (slot + 0.5) / SLOTS;
 const run = (w: Walker, seconds: number, made = false): Walk[] => Array.from({ length: Math.round(seconds / DT) }, () => (w.pass(DT, made), w.now!));
 
+describe('one whom the world takes back (2026-12-30: a fight took hold of them on the way in)', () => {
+  it.each([0, 0.5])('goes from where they were seen to where it has them, at no leap, though it told nothing of them for a while and has walked them %f m on since', (on) => {
+    const w = createWalker();
+    const { phase } = walkedIn(w);
+    w.free();
+    let was = run(w, 0.4).at(-1)!.middle[2];
+    w.back();
+    let out = 1.6 + on;
+    for (let i = 0; i < 40; i++) {
+      out -= 4 * DT;
+      w.told(walks(out, phase + i / 30));
+      w.pass(DT, false);
+      const at = w.now!.middle[2];
+      expect(Math.abs(at - was)).toBeLessThan(0.3);
+      expect(at).toBeLessThanOrEqual(was); // (and never on into it again)
+      was = at;
+    }
+    expect(was).toBeCloseTo(out, 1);
+  });
+
+  it('is not seen where the last one was, when another walks in', () => {
+    const w = createWalker();
+    walkedIn(w);
+    w.free();
+    run(w, 0.4);
+    w.back();
+    w.clear();
+    walkedIn(w, 0.5);
+    expect(w.now!.middle[2]).toBeCloseTo(-1.6 + (3.2 * 29) / 30, 5);
+  });
+});
+
 describe('whoever walked into a gate walks on in its window', () => {
   it('nobody is seen before there is a picture of them, nor once the world has them again', () => {
     const w = createWalker();

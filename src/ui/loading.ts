@@ -11,9 +11,16 @@ import { loadReviewedArt, type ReviewedArt } from '../render/sprites/reviewed';
 
 const FRAME_MS = 28; // atlas drawing per frame while it is waited on
 let reviewed: Promise<ReviewedArt> | undefined;
-const artwork = (made: (share: number) => void): Promise<ReviewedArt> => (reviewed ??= loadReviewedArt(made));
+/** The author's drawn creatures, read by whoever asks first; again, where that failed (render/assets.ts `asset`, likewise). */
+function artwork(made: (share: number) => void): Promise<ReviewedArt> {
+  if (!reviewed) {
+    reviewed = loadReviewedArt(made);
+    reviewed.catch(() => (reviewed = undefined));
+  }
+  return reviewed;
+}
 
-/** The author's drawn creatures, for a page that shows one (ui/beastView.ts): in a game they are there already. */
+/** Those, for a page that shows one (ui/beastView.ts): in a game they are there already. */
 export const creatureArt = (): Promise<ReviewedArt> => artwork(() => {});
 
 /** Resolves once the next frame has been drawn and shown (the veil with it), so the work after it does not hold that frame back. */
