@@ -8660,3 +8660,11 @@ All of it is in docs/VEIL.md. What was decided, and why:
   a half. The fights take up to twice their time on the old one. Which machine one is given cannot be chosen, and the whole waits for the slowest: so there are twelve, each with two thirds of the work, and the middle band's two longest files were parted once more, for
   no file may be longer than a machine's share.
 - **What it costs.** Thirteen machines at once for each push, and two more for the demo and the code scanning, of the twenty GitHub gives a free account: two pushes in the same minutes wait for one another. A machine of GitHub's is now and then half as quick as another, and the whole waits for the slowest.
+
+## 2026-12-30: three.js 0.188, and the test it made slow (asked: "resolve conflicts on the 3 dependabot PRs and merge them")
+
+- **Merged**: minimatch 11.0.31 (#536), tar 8.2.3 (#533), and three.js 0.188 with its types and Vite 8.4.6 (#532). None of them clashed, with `main` or with each other.
+- **What three.js 0.188 changes here.** Nothing one sees: the title, the witch house's garret and Cthulhu were photographed on both versions, and only what moves differed. Its own ray-picking is slower. The game does not use it in play (only the world editor does, for a click); fourteen of the tests do.
+- **One test ran out of its time by that**, 33 s of 30 with the machine shared: the floor of the crypt on Yaddith-Gho, which tried every face of the hall for each of 1,681 rays (15 to 18 s before, 20 to 26 after). The hall has a search tree in that test now (`three-mesh-bvh`, which the game has already): 0.3 s.
+  1,752 rays asked both ways were answered alike. No ray and no assertion fewer, and its limit is as it was.
+- **What fell short.** The frame rate on 0.188 was not measured: there is no graphics card here.
