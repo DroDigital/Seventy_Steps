@@ -126,7 +126,7 @@ describe('a limb cut through', () => {
     const m = modelOf('cthulhu_cultist');
     for (const cut of cutsOf(m)) halvesOf(m, cut, 'flesh').forEach((h, n) => {
       const open = { ...h, index: h.index.slice(0, h.raw) };
-      expect(hollow(fleshOf(m), open, cut.parting.rings[0], n === 1), `${nameOf(m, cut)}, ${n ? 'what comes off' : 'the stump'}`).toBeGreaterThan(0.8);
+      expect(hollow(fleshOf(m), open, cut.parting.rings[0], n === 1), `${nameOf(m, cut)}, ${n ? 'what comes off' : 'the stump'}`).toBeGreaterThan(0.7); // (not all of it: down an open sleeve the arm in it is seen)
     });
   });
 

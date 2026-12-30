@@ -370,7 +370,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   worldUniforms.uGlowRange.value = LIGHT.echoGlowRange;
   const noGlow = new Vector3(0, -1e4, 0);
   if (debug) Object.assign(window, { coop });
-  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
+  if (debug) Object.assign(window, { game, world, audio: shell.engine, life, cinema, pipeline, sky, scene, camera, settings, look, mist, creatures, physics, notes, tomes, models: { switch: MODELS, load: MODEL_LOAD }, relief: { set: holdRelief, on: reliefIsOn, view: setReliefView, stats: reliefStats, finish: reliefFinish }, snow: snowField, near: { stats: nearStats, finish: () => nearField.finish(camera.getWorldPosition(nearEye), camera, performance.now() / 1000), clear: nearField.clear, hold: nearField.hold, group: nearField.group } });
   if (debug) installGameEvidence(game, creatures);
   setCameraMode(game.camera, cameraModeOf(settings.camera)); // the look chosen in Settings › Play (round 77)
   placeCamera(camera, game, 1);

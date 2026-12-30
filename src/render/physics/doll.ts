@@ -258,8 +258,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
           if (i === s.trunk) return;
           const of = !s.up && plan.spine.includes(s.of[i]) ? DOLL.friction : grip; // (down, it lies on its spine: what does not slide)
           for (let k = 0; k < b.numColliders(); k++) b.collider(k).setFriction(of);
-        });
-      }
+        });      }
       if (!s.up || s.age < after) return;
       const total = weigh(s.bodies);
       if (!s.way) {
@@ -426,6 +425,7 @@ export function createDoll(f: Fallen, birth: DollBirth): Doll {
       soft: () => (s.up || Math.abs(s.bodies[s.trunk].linvel().y) > DOLL.soft.falls ? 0 : DOLL.soft.drags * Math.min(1, (s.age - s.down) / DOLL.soft.over)),
       before(h) {
         s.age += h;
+        if (f.lies(doll)) return;
         hold();
         lean(h);
         rein();

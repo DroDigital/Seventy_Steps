@@ -36,7 +36,7 @@ number of a fight is touched, no part takes more harm than another. The props ar
 The game already ships Rapier (`@dimforge/rapier3d`, since 2026-12-15, for the chips of a ground burst). Bodies, limbs, broken props and lumps
 of flesh all fall in one world of it (`src/render/physics/fallen.ts`), stepped at a fixed 60 Hz by the picture's own clock, so a hit-stop holds
 them too. Its ground is the game's (`world.ground`), its walls are the game's colliders, so nothing falls through what the investigator stands on. Near him a
-capsule moves with him, and with every living foe: what lies in the way is shouldered aside.
+capsule moves with him, and with every living foe: what is in the way is shouldered aside as it falls. What already lies gives way only to him and to great bodies (`FALLEN.great`), three things at a time (`trodden`): an ordinary foe steps over it.
 
 - **It is read lazily**: its WebAssembly comes beside the scene (`host.ts`, `kit.ts`; `tests/physicsLazy.test.ts` holds that nothing the game starts with imports it), and until it is there, or where a
   machine cannot run it, everything falls as it did before.
@@ -45,6 +45,8 @@ capsule moves with him, and with every living foe: what lies in the way is shoul
   heavier ones is torn about between them and flings them, and a thin one spins at a touch: so every part weighs at least a share of what hangs from it and resists being spun as if it were thicker than it is (`ratio`, `bears`, `slight`, `girth`).
 - **Its filter for contacts is only asked if an event queue is handed to the step.** Without one it is silently never called; for a while none was, limbs of one body pushed at each other at every joint, and it took three times the passes to hold them.
 - What lies still becomes part of the ground, and costs nothing, until a blow, a foot or the loss of what it lay on wakes it. Two bodies that are both still falling pass through each other; one that falls on one that lies comes to rest on it.
+- **A heap must be let lie** (2026-12-30, found by `node tools/fight_bench.mjs`). A blow, a foot or a lump of flesh cleared away woke everything that touched what it met, and so on through the heap; a crowd's feet then kept it awake; and a slow picture asked for up to six steps, which made the next
+  one slower. Now a thing wakes what lies on it by its trunk and is not much heavier than itself (`bears`; what goes for good lets go of every limb that lay over it, or a leg would stay in the air), what has been struck is as tired as it was, the more things move the sooner each tires (`many`), and a picture takes two steps at the most (`most`): under thirty pictures a second the dead fall slower.
 
 ## 1. The slain
 
@@ -151,7 +153,9 @@ some 3 degrees whatever falls on him, so the foe's next blow is always seen.
   (`docs/LOOT.md`), by what it is: cartridges and oil in a packing-case, a hoard in a jar, reagents in a chemist's glass, trinkets in a coffin. Never a star-stone or a
   shard. It is thrown out of the break like any drop.
 - Broken is broken, and started is started: both are in the save (`breaks`, by the place of each; a save without it has everything whole, and an earlier version of the game reads
-  past it). A rest and a death clear the pieces away and mend nothing. Only a new journey sets it all up again.
+  past it). A rest and a death clear the pieces away and mend nothing. Only a new journey sets it all up again. What fell out of it lies as a foe's common drop
+  does: a rest, a death or a load takes what was left on the ground, and the thing does not fill again.
+- What is not there breaks nothing: a phantom's or a decoy's blows, charges, marks and fires go over all of it.
 - **What nobody has struck costs nothing.** A thing is merged with all else of its material about it, as it always was; each knows which of the faces are its own
   (`drawnThings.ts`), and they are taken out when it breaks. Its pieces are a mesh to a material, for as long as they lie.
 - **A heap comes to rest as wood does** (`fallingPieces.ts`): from 1.8 s after the last blow what trembles is rubbed to rest, but not what goes one way, however
@@ -204,7 +208,28 @@ How it is made:
 
 ## Measured, and how it was judged
 
-(Filled in as each part is done.)
+Pictures are taken with `node tools/impact_shots.mjs` (kill, hit, him, cut, walk) and `node tools/break_shots.mjs`; how each part came to be as it is stands in `docs/DECISIONS.md` (2026-12-30).
+
+**A great fight, 2026-12-30** (`node tools/fight_bench.mjs`: twelve foes kept up about him in the Miskatonic Quad, his axe never at rest, a foe slain about every second; an Apple M1's own graphics, the development build, nothing holding the frames back). Milliseconds from picture to picture:
+
+| | nobody there | twelve fight, none dies | they die, Gore off | they die and bleed and are cut |
+|---|---|---|---|---|
+| as it was first built | 42 | 50 | 106 | 107 |
+| as it is | 54 to 57 | 55 to 57 | 68 to 89 | 65 to 72 |
+
+The second row was taken while the machine had other work, so the place itself was a quarter slower: what counts is what the dying add, once more than all the rest of the game together, now a fifth to a half. The physics of the fallen had 48 ms of a picture and has 11 to 19, in two steps instead of six.
+The slowest picture in a hundred takes 96 to 132 ms with everything on and 116 to 163 where nobody dies, so the hitches are not of the dead; single ones of up to half a second were seen while the machine was busy, with every part of the picture slow alike. **The quad itself is slow there** (some 40 ms with nobody in it, a third of that a swarm of rats that lives by it): that is not of this work, and was not touched. What it all is in the packed game, and on other cards, has not been measured.
+
+**The slain.** Every ordinary foe falls under the heaviest blow he has without being thrown and comes to rest (`tests/ragdoll.test.ts`). 216 fallen onto another that lay already: none of their parts went faster than 6.3 m/s. With fewer passes of the solver once a body is down, which would have halved its cost, one in 24 was flung at 20 to 29 m/s: not done.
+
+**The struck.** Ten creatures struck anywhere from four sides: the feet stay within 3 cm of where they stood, no joint goes past what it can do (`tests/modelStruck.test.ts`). Some 0.1 ms a picture for each foe reeling.
+
+**The investigator** (`tests/struckHim.test.ts`): the same fight, drawn and not drawn, is the same to the last number.
+
+**What a blade takes off.** Every limb of all 90 creatures that have one to lose was cut through and looked into from all sides (`npx vitest run --mode audit tests/limbCutAll.test.ts`): 954 cuts, and none lets more than 2 looks in 100 through into the hollow body. A cut takes some 5 ms, the worst some 80 on a busy machine.
+Of real killing blows on a third of the creatures, so many took something off: the cane 26 of 396 light and 80 of 264 heavy ones, the axe 89 of 264 and 140 of 264, the cutlass 83 of 396 and 104 of 264, the razor none of 528 and 7 of 264. The revolver takes nothing off.
+
+**Not judged**: against the game as it was, side by side by the same views (no copy of it could be set up in that session); in the hand.
 
 **The sound**: rendered offline before and after, some sixty cases, and compared by loudness, peak, attack, spectrum and likeness (the table is in `docs/SOUND.md`). Before, the three blades gave one and the same sound
 and a creature's matter was not heard; now every arm on every matter is its own. A pile of blows no longer reaches full scale, a warning stands as clear of five blows as it did, and a shot has a crack some 11 dB

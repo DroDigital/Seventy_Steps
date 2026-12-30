@@ -1,11 +1,12 @@
 /** The slain parted by a blade (docs/IMPACT.md §7; render/physics/doll.ts `split`): each half goes on as the body it is, from the place and at the speed it had, comes down, lies, and may be parted again. */
 
 import { describe, expect, it } from 'vitest';
+import { DOLL } from '../src/data/dollTuning';
 import { getEntity } from '../src/data/registry';
 import { fleshOf } from '../src/render/models/flesh';
 import { cutThrough, lengthsOf, wayOut } from '../src/render/models/modelCut';
 import type { BonePlaces, Doll, Parted } from '../src/render/physics/doll';
-import { fell, field, type Fall } from './dollBench';
+import { fell, field, pace, type Fall } from './dollBench';
 import { modelOf } from './modelRig';
 
 /** The cut through the bone called `name` (NECK: its neck), square to it, `share` of the way along. */
@@ -31,12 +32,11 @@ const apart = (a: BonePlaces, b: BonePlaces): number => Math.max(...Array.from({
 /** Steps `r` until `seconds` later; the highest and the quickest any of `all` was. */
 function lie(r: Fall, all: Doll[], seconds: number): { high: number; quick: number } {
   let [high, quick] = [0, 0];
+  const bodies = all.flatMap((d) => d.bodies);
+  const speed = pace(bodies);
   r.step(seconds, () => {
-    for (const b of all.flatMap((d) => d.bodies)) {
-      const [v, c] = [b.linvel(), b.worldCom()];
-      high = Math.max(high, c.y);
-      quick = Math.max(quick, Math.hypot(v.x, v.y, v.z));
-    }
+    for (const b of bodies) high = Math.max(high, b.worldCom().y);
+    quick = Math.max(quick, speed());
   });
   return { high, quick };
 }
@@ -64,7 +64,7 @@ describe('the slain parted', () => {
     off.strike(p.bone, off.middle(), [1, 0, 0], 12);
     const { high, quick } = lie(r, [r.doll, off], 6);
     expect(high).toBeLessThan(top + 0.15);
-    expect(quick).toBeLessThan(4 + 2 * Math.sqrt(2 * 9.81 * r.height));
+    expect(quick).toBeLessThan(DOLL.fast[0] + DOLL.fast[1] * Math.sqrt(2 * 9.81 * r.height));
     expect(r.doll.still).toBe(true);
     expect(off.still).toBe(true);
     for (const b of [...r.doll.bodies, ...off.bodies]) expect(b.worldCom().y).toBeGreaterThan(-0.02);

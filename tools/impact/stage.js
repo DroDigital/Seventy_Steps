@@ -72,7 +72,8 @@ export async function set_out({ foe, variant, x = 0, z = 0, yaw = 0, from = 0, d
   for (const [id, m] of c.model) if (m.startsWith('creature:') && id !== g.player.id) { c.brain.delete(id); set(id, 400 + 6 * k++, 400, 0); }
   const id = spawnCreature(g, foe, { x, y: g.world.ground(x, z), z, yaw }, variant);
   window.fxlab.skip(0.5);
-  c.brain.delete(id);
+  const { hoverOf } = await import('/src/systems/components.ts');
+  if (!hoverOf(c.brain.get(id))) c.brain.delete(id); // (what flies is held up by it: without it a flyer would hang at the height of the ground, and be drawn rising out of it)
   Object.assign(c.health.get(id), { hp, max: Math.max(hp, 100) });
   Object.assign(c.health.get(g.player.id), { hp: mine, max: Math.max(mine, 100) });
   if (!g.player.arms.includes(weapon)) g.player.arms.push(weapon);
@@ -227,23 +228,23 @@ export async function parted({ foe = 'cthulhu_cultist', variant, weapon = 'axe',
 }
 
 /** The investigator slays a foe, waits until it has bled, and walks through what it left, `metres` on. */
-export async function walks({ foe = 'cthulhu_cultist', variant, weapon = 'cane', move = 'heavy1', from = 0, metres = 7, pace = 1.7, wait = 9, view = {}, crop, cols = 6, zoom = 1, x = 0, z = 0 }) {
+export async function walks({ foe = 'cthulhu_cultist', variant, weapon = 'cane', move = 'heavy1', from = 0, metres = 7, pace = 4.2, wait = 9, view = {}, crop, cols = 6, zoom = 1, x = 0, z = 0 }) {
   const id = await set_out({ foe, variant, weapon, from, x, z, hp: 1 });
   lens({ side: 60, far: 4.4, up: 3.4, aim: 0, ...view, x, z: z + 1.5 });
   await land(window.game.player.id, move, id);
   await window.fxlab.advance(wait);
   const g = window.game;
   const me = g.ecs.c.transform.get(g.player.id);
-  set(g.player.id, x + 0.1, z - 2.2, 0);
+  set(g.player.id, x + (view.aside ?? 0.1), z - 2.2, 0);
   const cells = [];
+  const m = g.ecs.c.mover.get(g.player.id); // carried by the game's own movement, as if the stick were held: a body set down further on each tick has no pace, so its figure stands, and no boot of it comes down
+  Object.defineProperty(m, 'vz', { configurable: true, enumerable: true, get: () => pace, set() {} });
   for (let i = 1; i <= 6; i++) {
-    for (let t = 0; t < metres / pace / 6; t += 1 / 60) {
-      me.pos.z += pace / 60;
-      await window.fxlab.advance(1 / 60);
-    }
+    for (let t = 0; t < 240 && me.pos.z < z - 2.2 + (metres * i) / 6; t++) await window.fxlab.advance(1 / 60);
     await window.__see(2);
     cells.push({ picture: grab(crop ?? [0, 0, 1, 1]), word: `${(me.pos.z - z).toFixed(1)} m past it` });
   }
+  Object.defineProperty(m, 'vz', { configurable: true, enumerable: true, writable: true, value: 0 });
   return sheet(cells, cols, zoom);
 }
 

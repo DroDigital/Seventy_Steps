@@ -149,6 +149,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
   const all = (): Record_[] => [...lying.values(), ...left];
   host?.onClear(() => {
     for (const r of all()) for (const h of r.halves) h.gore.left?.drop();
+    for (const id of lying.keys()) gore.renew(id); // (called back while it still fell, it stands up with all its limbs)
     lying.clear();
     left.length = 0;
     KNOCKS.of.clear();

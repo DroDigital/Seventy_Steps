@@ -4,7 +4,7 @@ export const DOLL = {
   density: 800, // kilograms a cubic metre of its capsules, which stand a little outside the flesh
   tall: 14, // kilograms of a body a metre tall, by the cube of its height: a man of 1.8 m weighs some 80
   least: 0.006, // the share of a body's mass under which a bone is no body of its own: it rides on what it grows from (fingers, lips, feelers)
-  passes: 6, // passes of the solver a step for a jointed body, over the world's own...
+  passes: 6, // passes of the solver a step for a jointed body, over the world's own (not fewer once it is down, though that costs half: of the dead that come to lie on another, one in 24 was then flung at 20 to 29 m/s, and with six none went faster than 8: 2026-12-30)...
   eased: 4, // ...and how often more each eases out what it pulled at the joints: without it a chain shakes itself apart, or takes three times the passes
   girth: 0.04, // the least a part resists being spun, as if it were so thick (a share of the body's height)
   slight: { under: 0.25, reach: 0.8 }, // a jaw, a hand: a part lighter than this share of what it hangs from resists it as if it were thick by this share of its length (the head's whole weight comes down on a jaw, and would spin it round in one step)

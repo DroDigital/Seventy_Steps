@@ -8,27 +8,31 @@
 import { ActiveHooks, ColliderDesc, EventQueue, RigidBodyDesc, RigidBodyType, World, type Collider as Shape, type RigidBody } from '@dimforge/rapier3d';
 import type { V3 } from '../../core/geom';
 import type { Game } from '../../systems/components';
+import { isPilot } from '../../systems/seats';
 import type { Collider } from '../../world/colliders';
 import { waterOver } from '../wading';
 import { knock, type KnockMatter } from './knocks';
 
 export const FALLEN = {
   hertz: 60,
-  most: 0.1, // seconds of falling at the most to a picture: a long hitch is not made up for
+  most: 1 / 30, // seconds of falling at the most to a picture: a hitch is not made up for, and under thirty pictures a second the dead fall slower, instead of making each picture slower still (0.1 until 2026-12-30: six steps to a slow picture, which made the next one slower)
   tile: 4, // metres to a tile of ground
   cells: 16, // ...and so many cells each way across it
   reach: 1.2, // metres about a thing in which walls and ground are laid out
   look: 0.12, // seconds between looks for walls and ground
-  near: 4, // metres between the middles of two bodies beyond which they cannot lie in one another (a gug's trunk is some two metres through)
+  bears: 0.12, // the share of another's weight from which a thing that moves, or is taken away, lets that other move that lies on it
   touch: 0.05, // metres apart at which one thing still leans on another
   shove: 260, // newtons a man leans on what lies in his way with; a wider body's more, by its breadth squared
   stiff: 5000, // newtons a metre it is shoved with before that
   kneeHigh: 1.1, // metres over a walker's feet above which he does not shove a thing
+  great: 0.8, // metres (half) from which a body, like the investigator's own, shoves what already lies still: an ordinary foe steps over it. Fourteen dead with a crowd about them never came to rest, at 8 ms a step (2026-12-30)
+  trodden: 3, // ...and so many things at the most are kept from lying still by feet at one time: the rest are stepped over until those lie
   knock: 1.1, // m/s stopped by in one step to be heard
   quiet: 0.14, // seconds before the same thing is heard again
   still: [0.16, 0.9], // m/s and radians/s under which a thing is coming to rest...
   tires: 1.8, // seconds of moving after which it is let come to rest the sooner
   calm: 0.5, // ...and the seconds of that after which it lies still
+  many: 4, // so many things move at one time before each tires the sooner, by as much as they are more
   under: 0.25, // metres under the ground at which a thing is lifted out of it
 };
 
@@ -70,7 +74,7 @@ export interface Fallen {
   clear(): void;
 }
 
-interface Walker { x: number; y: number; z: number; r: number; push: number; /** He is on the move, and not only standing there. */ walks: boolean }
+interface Walker { x: number; y: number; z: number; r: number; push: number; /** He is on the move, and not only standing there. */ walks: boolean; /** What lies still gives way to him, too. */ wakes: boolean }
 
 const FEET = 0x0001, LOOSE = 0x0002;
 const groups = (is: number, meets: number): number => (is << 16) | meets;
@@ -98,6 +102,7 @@ export function createFallen(g: Game): Fallen {
    * one squeezed between the floor and the other tears at its own joints and is flung (the same day, at 200 m/s).
    */
   const set = new Set<Thing>();
+  const trodden = new Set<Thing>(); // what lay still until a foot moved it, and does not lie yet
   const heard = new Map<number, number>(); // when each body was last heard
   let [time, looked, clock] = [-1, -Infinity, 0];
 
@@ -111,7 +116,31 @@ export function createFallen(g: Game): Fallen {
     filterIntersectionPair: () => false,
   };
 
+  const reaches = new Map<number, number>(); // by a body's handle: how far any of its shapes goes from its middle
+  function reach(b: RigidBody): number {
+    let r = reaches.get(b.handle);
+    if (r !== undefined) return r;
+    r = 0;
+    const p = b.translation();
+    for (let i = 0; i < b.numColliders(); i++) {
+      const s = b.collider(i);
+      const q = s.translation();
+      const shape = s.shape as { radius?: number; halfHeight?: number; halfExtents?: V3; vertices?: Float32Array };
+      let own = (shape.radius ?? 0) + (shape.halfHeight ?? 0) + (shape.halfExtents ? Math.hypot(shape.halfExtents.x, shape.halfExtents.y, shape.halfExtents.z) : 0);
+      for (let k = 0; k < (shape.vertices?.length ?? 0); k += 3) own = Math.max(own, Math.hypot(shape.vertices![k], shape.vertices![k + 1], shape.vertices![k + 2]));
+      r = Math.max(r, Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) + own);
+    }
+    reaches.set(b.handle, r);
+    return r;
+  }
+  /** Whether two bodies are near enough to touch: asked before their shapes are, which is dear (two heaps of limbs are thousands of pairs). */
+  const near = (a: RigidBody, b: RigidBody): boolean => {
+    const [p, q] = [a.translation(), b.translation()];
+    return Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) <= reach(a) + reach(b) + FALLEN.touch;
+  };
+
   const inEachOther = (a: RigidBody, b: RigidBody): boolean => {
+    if (!near(a, b)) return false;
     for (let i = 0; i < a.numColliders(); i++) for (let j = 0; j < b.numColliders(); j++) if (a.collider(i).intersectsShape(b.collider(j).shape, b.collider(j).translation(), b.collider(j).rotation())) return true;
     return false;
   };
@@ -120,11 +149,8 @@ export function createFallen(g: Game): Fallen {
   function overlaps(t: Thing): void {
     for (const o of things) for (const a of o === t ? [] : t.bodies) {
       if (!a.isValid()) continue;
-      const p = a.translation();
       for (const b of o.bodies) {
-        if (!b.isValid()) continue;
-        const q = b.translation();
-        if (Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) > FALLEN.near || !inEachOther(a, b)) continue;
+        if (!b.isValid() || !inEachOther(a, b)) continue;
         const known = through.get(a.handle) ?? new Set<number>();
         through.set(a.handle, known.add(b.handle));
       }
@@ -147,8 +173,7 @@ export function createFallen(g: Game): Fallen {
 
   /** Whether two bodies touch, or all but. */
   const leans = (a: RigidBody, b: RigidBody): boolean => {
-    const [p, q] = [a.translation(), b.translation()];
-    if (Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) > FALLEN.near) return false;
+    if (!near(a, b)) return false;
     for (let i = 0; i < a.numColliders(); i++) for (let j = 0; j < b.numColliders(); j++) if (a.collider(i).contactCollider(b.collider(j), FALLEN.touch)) return true;
     return false;
   };
@@ -169,6 +194,8 @@ export function createFallen(g: Game): Fallen {
     if (t.jointed) overlaps(t); // (what still falls through it goes on through)
     else if (jostled(t)) return;
     set.add(t);
+    calm.delete(t);
+    trodden.delete(t);
     for (const b of t.bodies) {
       if (!b.isValid()) continue;
       b.setLinvel({ x: 0, y: 0, z: 0 }, false);
@@ -177,15 +204,28 @@ export function createFallen(g: Game): Fallen {
     }
   }
 
-  function rouse(t: Thing): void {
-    calm.delete(t);
+  /** Lets it move again and what lies on it, not what it lies on (a whole heap would come alive under one step or one blow); `gone`: it is taken away, so whatever leans on it falls. */
+  function rouse(t: Thing, gone = false): void {
+    const c = calm.get(t);
     if (!set.delete(t)) {
+      if (c) c.still = 0; // (it is as tired as it was: struck at every second, one of the dead at his feet moved for ten)
       for (const b of t.bodies) if (b.isValid()) b.wakeUp();
       return;
     }
+    calm.set(t, { still: 0, awake: FALLEN.tires }); // (it has lain once: it lies again sooner than what has yet to fall)
     for (const b of t.bodies) if (b.isValid()) b.setBodyType(RigidBodyType.Dynamic, true);
-    for (const o of things) if (o !== t && lies(o) && o.bodies.some((b) => b.isValid() && t.bodies.some((a) => a.isValid() && leans(a, b)))) rouse(o);
+    const mine = weight(t);
+    for (const o of things) {
+      if (o === t || !lies(o) || mine < FALLEN.bears * weight(o)) continue; // (a lump of flesh, thrown or cleared away, is nothing to the body that lies on it)
+      const by = !gone && o.jointed && o.bodies[o.trunk ?? 0]?.isValid() ? [o.bodies[o.trunk ?? 0]] : o.bodies; // (one of the dead is moved by what its trunk lies on: entangled limbs are in every heap. Of what goes for good it feels every limb: a leg that lay over it would hang in the air)
+      const over = (a: RigidBody, b: RigidBody): boolean => (gone && !o.jointed) || b.translation().y > a.translation().y + 0.05; // (boards lean on what goes from any side)
+      if (!by.some((b) => b.isValid() && t.bodies.some((a) => a.isValid() && over(a, b) && leans(a, b)))) continue;
+      if (trodden.has(t)) trodden.add(o); // (it counts among those that feet have moved)
+      rouse(o);
+    }
   }
+
+  const weight = (t: Thing): number => t.bodies.reduce((sum, b) => sum + (b.isValid() ? b.mass() : 0), 0);
 
   function tile(i: number, j: number): Shape {
     const n = FALLEN.cells;
@@ -236,7 +276,7 @@ export function createFallen(g: Game): Fallen {
     for (const c of wantWalls) if (!walls.has(c)) walls.set(c, wall(c));
     for (const [key, s] of tiles) if (!wantTiles.has(key)) (world.removeCollider(s, false), tiles.delete(key));
     for (const [c, s] of walls) if (!wantWalls.has(c)) {
-      if (g.world.off.has(c)) for (const t of [...set]) if (t.bodies.some((b) => b.isValid() && b.numColliders() > 0 && s.contactCollider(b.collider(0), FALLEN.touch))) rouse(t); // (a wall gone from the world lets go of what leaned on it)
+      if (g.world.off.has(c)) for (const t of [...set]) if (t.bodies.some((b) => b.isValid() && b.numColliders() > 0 && s.contactCollider(b.collider(0), FALLEN.touch))) rouse(t, true); // (a wall gone from the world lets go of what leaned on it)
       world.removeCollider(s, g.world.off.has(c));
       walls.delete(c);
     }
@@ -249,7 +289,7 @@ export function createFallen(g: Game): Fallen {
     for (const [id, a] of actor) {
       if (dead.has(id) || a.move === 'death') continue;
       const [t, b] = [transform.get(id), body.get(id)];
-      if (t && b) out.push({ x: t.pos.x, y: t.pos.y, z: t.pos.z, r: b.radius, walks: Math.hypot(t.pos.x - t.prev.x, t.pos.z - t.prev.z) > 0.004, push: FALLEN.shove * Math.max(0.3, (b.radius / 0.35) ** 2) });
+      if (t && b) out.push({ x: t.pos.x, y: t.pos.y, z: t.pos.z, r: b.radius, wakes: b.radius >= FALLEN.great || isPilot(g, id), walks: Math.hypot(t.pos.x - t.prev.x, t.pos.z - t.prev.z) > 0.004, push: FALLEN.shove * Math.max(0.3, (b.radius / 0.35) ** 2) });
     }
     return out;
   }
@@ -267,14 +307,21 @@ export function createFallen(g: Game): Fallen {
       const most = b.mass() * 2.2 / h;
       const k = Math.min(f, most) * h;
       const whose = owner.get(b.handle)?.thing;
-      if ((b.isSleeping() || (whose && set.has(whose))) && (into < 0.05 || !w.walks)) continue; // (he who stands still wakes nothing: a board pinned between him and a wall would twitch for ever)
-      if (whose && set.has(whose)) rouse(whose);
+      const rests = whose && set.has(whose);
+      if (!w.wakes && whose?.jointed && !whose.up?.()) continue; // (one of the dead that is down is stepped over: a crowd's feet would keep it from ever lying still)
+      if ((b.isSleeping() || rests) && (into < 0.05 || !w.walks)) continue; // (he who stands still wakes nothing: a board pinned between him and a wall would twitch for ever)
+      if (rests) {
+        if (!w.wakes || trodden.size >= FALLEN.trodden) continue;
+        trodden.add(whose);
+        rouse(whose);
+      }
       b.applyImpulse({ x: ux * k, y: 0, z: uz * k }, true);
     }
   }
 
   /** What hardly moves any more is slowed, and then lies still: on uneven ground, or over its own limbs, a thing would rock for ever. The longer it has been at it the sooner. */
   function settle(dt: number): void {
+    const tires = FALLEN.tires * Math.min(1, FALLEN.many / Math.max(1, calm.size));
     for (const t of things) {
       if (set.has(t) || t.up?.()) continue;
       let quick = 0;
@@ -293,7 +340,7 @@ export function createFallen(g: Game): Fallen {
       const c = calm.get(t) ?? { still: 0, awake: 0 };
       calm.set(t, c);
       c.awake += dt;
-      const tired = Math.max(0, c.awake - FALLEN.tires);
+      const tired = Math.max(0, c.awake - tires);
       c.still = quick / (mass || 1) > 1 + 2 * tired ? 0 : c.still + dt;
       const k = c.still / FALLEN.calm + 0.35 * tired;
       const soft = t.soft?.() ?? 0;
@@ -307,8 +354,12 @@ export function createFallen(g: Game): Fallen {
   }
 
   const regroup = (t: Thing): void => {
-    t.bodies.forEach((b, i) => owner.set(b.handle, { thing: t, i }));
-    calm.delete(t);
+    t.bodies.forEach((b, i) => {
+      owner.set(b.handle, { thing: t, i });
+      reaches.delete(b.handle);
+    });
+    const c = calm.get(t);
+    if (c) c.still = 0; // (parted, it is as tired as it was)
     looked = -Infinity;
   };
 
@@ -321,12 +372,14 @@ export function createFallen(g: Game): Fallen {
     },
     remove(t) {
       if (!things.has(t)) return;
-      if (set.has(t)) rouse(t); // (what lies on it falls)
+      if (set.has(t)) rouse(t, true); // (what lies on it falls)
       things.delete(t);
+      trodden.delete(t);
       calm.delete(t);
       for (const b of t.bodies) {
         owner.delete(b.handle);
         heard.delete(b.handle);
+        reaches.delete(b.handle);
         if (b.isValid()) world.removeRigidBody(b);
       }
     },
@@ -344,6 +397,7 @@ export function createFallen(g: Game): Fallen {
         part();
       }
       const about = walkers().filter((w) => [...things].some((t) => { const p = t.bodies[t.trunk ?? 0]; if (!p?.isValid()) return false; const q = p.translation(); return Math.hypot(q.x - w.x, q.z - w.z) < 6 + w.r; }));
+      const wakers = about.some((w) => w.wakes && w.walks);
       const steps = Math.max(1, Math.ceil(dt * FALLEN.hertz - 0.1));
       const h = dt / steps;
       world.timestep = h;
@@ -352,6 +406,7 @@ export function createFallen(g: Game): Fallen {
         was.clear();
         for (const t of things) {
           t.before?.(h);
+          if (set.has(t) && (trodden.size >= FALLEN.trodden || !wakers)) continue; // (it lies, and nobody is there to move it)
           for (const b of t.bodies) {
             if (!b.isValid()) continue;
             const p = b.translation();

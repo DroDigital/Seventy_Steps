@@ -277,6 +277,7 @@ describe('how its pieces fall', () => {
     expect(fast(fall)).toBe(true);
     const man = { pos: { x: 4, y: 0, z: 0 }, prev: { x: 4.1, y: 0, z: 0 } }; // (on the move)
     const c = g.ecs.c as unknown as Record<string, Map<number, unknown>>;
+    Object.assign(g, { player: { id: 1 } }); // (the investigator: an ordinary foe steps over what lies, tests/ragdoll.test.ts)
     c.actor.set(1, { move: 'walk' });
     c.transform.set(1, man);
     c.body.set(1, { radius: 0.35 });

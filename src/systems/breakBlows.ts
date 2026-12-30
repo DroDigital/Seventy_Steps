@@ -55,7 +55,9 @@ export function registerBreaks(g: Game): void {
   const blast = ({ at, radius }: { at: V3; radius: number }): void => {
     if (g.overworld) p.bursts.push({ at: { ...at }, radius, hurt: BREAKS.blast, push: 40 });
   };
-  g.events.on('Erupted', blast);
+  g.events.on('Erupted', (e) => {
+    if (!g.ecs.c.phantom.has(e.by)) blast(e); // (what is not there breaks nothing)
+  });
   g.events.on('StrikeLanded', blast);
   g.events.on('TrapSprung', ({ kind, at }) => {
     if (kind === 'crusher') blast({ at, radius: 1 });
@@ -168,7 +170,7 @@ function bursts(g: Game, p: Pending): void {
 
 function fires(g: Game): void {
   for (const [id, h] of g.ecs.c.hazard) {
-    if (!h.fire || h.next !== h.tick) continue; // (the step its flames bite: hazards.ts)
+    if (!h.fire || h.next !== h.tick || h.enemyScale === 0) continue; // (the step its flames bite: hazards.ts; a phantom's burn nothing)
     const at = g.ecs.c.transform.get(id)!.pos;
     for (const b of breakablesNear(at.x, at.z, h.radius)) {
       if (isBroken(g, b.key) || breakDef(b).stuff !== 'wood' || gapTo(b, at) > h.radius || Math.abs(b.y - at.y) > 1.2) continue;

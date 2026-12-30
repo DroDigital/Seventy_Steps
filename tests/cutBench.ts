@@ -52,6 +52,19 @@ function spotsIn(outline: number[][], clear: number): (rand: () => number) => [n
   };
 }
 
+/** Which faces of a half's skin hang together with one the blade parted, by their first index: a thing held in the hand, whole, does not. */
+function parted(whole: Flesh, half: Flesh): (t: number) => boolean {
+  const up = Int32Array.from(half.weld);
+  const root = (v: number): number => {
+    while (up[v] !== v) v = up[v] = up[up[v]];
+    return v;
+  };
+  for (let t = 0; t < half.raw; t += 3) for (const k of [1, 2]) up[root(half.index[t])] = root(half.index[t + k]);
+  const cut = new Set<number>();
+  for (let t = 0; t < half.raw; t++) if (half.index[t] >= whole.verts) cut.add(root(half.index[t]));
+  return (t) => cut.has(root(half.index[t]));
+}
+
 /**
  * The share of the lines of sight onto a cut face that go in at it: `half` is looked at from outside, through places all over the ring and from all sides of the way it faces. What such a line comes to first must turn its
  * face to the eye: the back of the skin is its inside, and through a gap one looks past it, for no back is drawn. (Where raw flesh lies close behind it that is what is seen: a last sliver of a sleeve over the wrist in it. The
@@ -63,7 +76,9 @@ export function hollow(whole: Flesh, half: Flesh, ring: Ring, away: boolean, lin
   const r = Math.sqrt(ring.area / Math.PI);
   const near: number[][] = [];
   const corner = (v: number): number[] => [0, 1, 2].map((k) => pos[v * 3 + k] - ring.middle[k]);
+  const own = parted(whole, half);
   for (let t = 0; t < half.index.length; t += 3) {
+    if (t < half.raw && !own(t)) continue; // (nor is what the blade never met looked at)
     const [a, b, c] = [corner(half.index[t]), corner(half.index[t + 1]), corner(half.index[t + 2])];
     if (Math.min(Math.hypot(...a), Math.hypot(...b), Math.hypot(...c)) < 6 * r + 0.05) near.push([...a, ...b, ...c, t < half.raw ? 1 : 0]);
   }

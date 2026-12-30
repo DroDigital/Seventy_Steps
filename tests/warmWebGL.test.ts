@@ -31,4 +31,4 @@ it.skipIf(!chrome && !process.env.CI)("a torch's light keeps its warmth beside a
   } finally {
     await browser.close();
   }
-}, 60_000);
+}, 600_000); // (a limit to end a hang, not to time the machine: nearReliefWebGL.test.ts)

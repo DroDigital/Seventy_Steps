@@ -9,7 +9,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | --- | --- | --- |
 | Event stingers | `data/sounds.ts` (`STINGERS`), `render/audio/cues.ts` | recipes: oscillators and noise through filters and envelopes, played by `synth.ts`; some with a recording in front (`data/samples.ts` `STINGER_SAMPLES`) |
 | Recorded sounds | `data/samples.ts`, `public/audio/sfx` | 291 CC0 recordings (55 of them found in round 40 for the doors, hands, mist and acts: `data/plannedSounds.ts`), a few takes to a set, one drawn at random (never the last twice) at a pitch drawn from the set's range |
-| Hits, falls, breakages, the revolver (2026-12-28) | `data/impactSamples.ts` and what reads it (below, "Hits and blows"), `public/audio/sfx` | 332 takes cut from ElevenLabs sound effects, the arms' swishes and the shot's crack made in code, the shot's body and tails built on one CC0 recording |
+| Hits, falls, breakages, the revolver (2026-12-28) | `data/impactSamples.ts` and what reads it (below, "Hits and blows"), `public/audio/sfx` | 350 takes cut from ElevenLabs sound effects, the arms' swishes and the shot's crack made in code, the shot's body and tails built on one CC0 recording |
 | A horror's blows | `render/audio/attackAudio.ts`, `data/plannedSounds.ts` `atk(...)`, `public/audio/sfx/atk_*`, `swipe*` | CC0 recordings by element for a bolt's landing, a burst and a throw; a foe's swing its own whoosh. Caster attacks add no procedural tones or fallback while recordings load. |
 | The standard creatures (2026-12-25) | `data/creatureSounds.ts` (who has what), `data/creatureSets.ts` (generated), `render/audio/creatureVoices.ts`, `public/audio/foes` | ElevenLabs sound effects of each creature's own (its call, its start, its hurts, its death, its effort, its blows, its body), beside the shared recordings that suit it (below) |
 | Rain and a bolt on the ground (round 59) | `render/audio/weatherBed.ts`, `public/audio/amb/rain_*`, `sfx/strike*` | a light rain and a downpour recorded, each read twice and panned apart; four close strikes |
@@ -122,6 +122,9 @@ sound to the last decimal (only the axe had a bite of its own), and a shell was 
 - **On a guard** the arm that holds rings by its wood or its steel, with the weight that came through; a parry keeps the old bright ring under the new one, for
   it says *now*. **A swing that finds only a wall** is heard on it, wood or stone. **The air**: each arm's own swish, begun `lead` frames before its window so that it is loudest as the blow lands.
 
+**A limb cut through** (`severAudio.ts`; `SEVER_VOICE`, `SEVER_MIX` in `data/blowSounds.ts`) is heard over the blow that did it: the bone going and the flesh parting, by its matter and by what stood in the middle of it (18 takes: with a bone, without one, a shell's, a husk's), lower and
+louder the thicker it was, the weight of the stroke under a thick one, the neck-bones under a neck. It is read from the cuts the picture makes (`render/models/severings.ts`), so what is heard is what is seen; of two limbs taken by one stroke the thicker leads.
+
 **The blows he takes** (`struckAudio.ts`, `data/struckSounds.ts`) are heard from inside, by where they landed (`render/struckHim.ts`): a knock on the skull, a thin ringing (−30 dBFS at the
 most) and the world's highs shut for a quarter of a second (`DAZE`: nothing under 1.5 kHz is lost, so a warning is still one); ribs and a short breath; the belly's deepest thud, no
 breath, then one; a cry for the back; cloth and teeth for an arm. An edge opens the cloth. Two blows close together do not begin two cries. If the place is not found within 0.07 s, the old sound is heard.
@@ -162,7 +165,7 @@ sound's first 400 ms, LUFS; the mean of four plays, so a decibel either way is c
   the average are closer than they were on flesh (cane 6.5, before 9.9; razor 7.5, 9.7), for the old sets held takes that were another sound altogether, a tonal whoop among them; on chitin as far (9.6, 9.0).
 
 Sources: `tools/impact_sounds.py` (cuts), `tools/swing_sounds.py`, `tools/revolver_sounds.py`; every take in `public/audio/CREDITS.md`. `tests/blowSounds.test.ts`, `tests/struckAudio.test.ts`, `tests/fallAudio.test.ts`,
-`tests/gunAudio.test.ts`. The game has captions for spoken lines only (`ui/captions.ts`), so none of these is captioned. What matters in them is seen and felt without the sound, as it was: a parry by the foe's recoil and the pad, an empty cylinder by its count on the HUD, which flinches, and the pad.
+`tests/gunAudio.test.ts`, `tests/severAudio.test.ts`. The game has captions for spoken lines only (`ui/captions.ts`), so none of these is captioned. What matters in them is seen and felt without the sound, as it was: a parry by the foe's recoil and the pad, an empty cylinder by its count on the HUD, which flinches, and the pad.
 
 ## Footsteps (round 124)
 

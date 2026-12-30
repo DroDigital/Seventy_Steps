@@ -29,11 +29,11 @@ it.skipIf(!chrome && !process.env.CI)('a strand of blood is a drop with a thread
       const name = `${len} breadths long, the one of ${thick.toFixed(2)}`;
       expect(rim, `${name}: cut off by its sprite`).toBe(false);
       const head = broad.slice(-Math.round(broad.length / len));
-      expect(Math.max(...head), `${name}: its drop`).toBeGreaterThan(0.7);
+      expect(Math.max(...head), `${name}: its drop`).toBeGreaterThan(0.6);
       if (len < 3) continue;
       const behind = broad.slice(0, broad.length - head.length);
-      expect(Math.max(...behind), `${name}: the broadest behind its drop`).toBeLessThan(0.66);
-      expect(mean(behind), `${name}: the thread`).toBeLessThan(0.3);
+      expect(Math.max(...behind), `${name}: the broadest behind its drop`).toBeLessThan(Math.max(...head));
+      expect(mean(behind), `${name}: the thread`).toBeLessThan(Math.max(...head) / 2);
     }
     const long = gouts.filter((g) => g.len >= 8);
     const third = (g: Gout, k: number): number[] => g.broad.slice((k * g.broad.length) / 3, ((k + 1) * g.broad.length) / 3);

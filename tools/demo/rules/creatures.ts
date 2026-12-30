@@ -4,7 +4,7 @@
  */
 
 import type { PruneRule } from '../prune.ts';
-import { hasVoice, kept, weaponsOrOther } from './keep.ts';
+import { hasVoice, kept } from './keep.ts';
 
 const entities = kept('entities');
 const arenas = kept('arenas');
@@ -153,8 +153,6 @@ export const rules: readonly PruneRule[] = [
   byEntity('src/data/foeLoot.ts', 'LOOT_OF'), // (whose purse each ordinary foe has, 2026-12-28)
   byEntity('src/data/gore.ts', 'CREEPS'), // (what is cut from it draws itself back, 2026-12-22)
   byEntity('src/data/impact.ts', 'MATTERS'), // (what each is made of, to the ear and to the hand that strikes it, 2026-12-28)
-  { file: 'src/data/impact.ts', decl: 'PUSH', shape: 'properties', keep: weaponsOrOther() }, // (and what each arm gives, and takes off)
-  { file: 'src/data/impact.ts', decl: 'TAKES', shape: 'properties', keep: weaponsOrOther() },
   byEntity('src/data/bossDeathsWaking.ts', 'WAKING_DEATHS'), // (each horror's own death, 2026-11-23)
   byEntity('src/data/bossDeathsDeep.ts', 'DEEP_DEATHS'),
   { file: 'src/data/hallLore.ts', decl: 'EARTH_LORE', shape: 'properties', keep: halls }, // (a boss hall's lore, by its first boss: round 108)

@@ -39,6 +39,7 @@ export const AUDITS = [
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
   'tests/breakableStockAll.test.ts', // (2026-12-28: every dungeon's crates and casks, as drawn and as written down)
+  'tests/limbCutAll.test.ts', // (2026-12-30: every limb of every creature cut through, and looked into)
 ];
 
 // Round 38: several tests build a whole world (npcLife, worldDeath, worldLights, nightWeather, outerGods, wanderers, overheard) and

@@ -7,9 +7,9 @@
  *   options: --frames 0,6,12,20,32,50,90,150 (ticks after it landed)   --cols 4   --zoom 1   --url http://127.0.0.1:5173
  *            --far 4.6 --up 1.3 --aim 0.8 --side 90 (where the lens stands)   --bright 0.12 (light added to see form by; 0: the game's)
  *            --resolution 2 (times the game's 640 x 360; 1 shows what a player sees)   --crop 0.15,0.05,0.7,0.9
- *            --heap (all on one spot: the next foe falls on the last)
+ *            --heap (all on one spot: the next foe falls on the last)   --aside 0.1 (`walk`: how far beside where the foe stood he walks by, metres: its pool may lie to one side)
  *   `FX_PAGE` keeps the page from one run to the next (tools/fx_page.mjs).
- *   e.g. kill:ghoul:axe:heavy1:0   hit:deep_one:cane:light1:90   kill:gug:cane:light1:0:3   him:ghoul:claw:0
+ *   e.g. kill:ghoul:axe:heavy1:0   hit:deep_one:cane:light1:90   kill:gug:cane:light1:0:3   him:ghoul:ghoul_rake:0
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ const numbers = (text) => text.split(',').map(Number);
 const url = flag('--url', 'http://127.0.0.1:5173');
 const frames = numbers(flag('--frames', '0,6,12,20,32,50,90,150'));
 const [cols, zoom, bright, resolution] = [Number(flag('--cols', '4')), Number(flag('--zoom', '1')), Number(flag('--bright', '0.12')), Number(flag('--resolution', '2'))];
-const view = Object.fromEntries(['far', 'up', 'aim', 'side', 'fov', 'near'].map((k) => [k, flag(`--${k}`, '')]).filter(([, v]) => v !== '').map(([k, v]) => [k, Number(v)]));
+const view = Object.fromEntries(['far', 'up', 'aim', 'side', 'fov', 'near', 'aside'].map((k) => [k, flag(`--${k}`, '')]).filter(([, v]) => v !== '').map(([k, v]) => [k, Number(v)]));
 const cropped = flag('--crop', '');
 const crop = numbers(cropped || '0.15,0.05,0.7,0.9');
 const heap = args.includes('--heap') && args.splice(args.indexOf('--heap'), 1).length > 0;

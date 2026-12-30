@@ -237,6 +237,18 @@ describe('what they take', () => {
     expect(isBroken(g, b.key)).toBe(true);
   });
 
+  it('what is not there breaks nothing: the marks and the fires of a phantom go over them', () => {
+    const b = some('crate', (x) => !!x.prop && !x.on);
+    const g = facing(b, 4);
+    const ghost = spawnCreature(g, 'ghoul', { x: b.x, z: b.z + 30, yaw: 0 })!;
+    g.ecs.c.phantom.set(ghost, { life: 9999, decoy: true });
+    g.events.emit('Erupted', { at: { x: b.x, y: b.y, z: b.z }, radius: 1.5, by: ghost });
+    spawnPool(g, ghost, 'enemy', b, { radius: 1.2, damage: 1, tick: 30, life: 1200, fire: true });
+    for (let i = 0; i < 120; i++) stepGame(g, emptyInput());
+    expect(isBroken(g, b.key)).toBe(false);
+    expect(g.overworld!.breaks.started.has(b.key)).toBe(false);
+  });
+
   it('burning oil eats through wood in some seconds, and leaves a jar', () => {
     for (const form of ['crate', 'jar'] as const) {
       const b = some(form, (x) => !!x.prop && !x.on);
