@@ -32,6 +32,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: lscpu | grep 'Model name' # GitHub's machines are not alike: a poor one fights two or three times as slowly as a good one
       - run: npx vitest run --mode all --shard=${{ matrix.share }}/8
 
   build:
