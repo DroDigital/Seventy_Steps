@@ -15,7 +15,8 @@ import { deathOf, modelGone } from '../../data/bossDeaths';
 import { assetAt } from '../../data/modelAssets';
 import { getEntity, type Variant } from '../../data/registry';
 import { REVIEWED_GLINTS, REVIEWED_MATTER } from '../../data/reviewedLook';
-import { goreOf } from '../../data/gore';
+import { comesApart, goreOf } from '../../data/gore';
+import { matterOf } from '../../data/impact';
 import type { EntityDef } from '../../data/schema';
 import { moveDef } from '../../systems/actions';
 import { hoverOf, type Fight, type Game } from '../../systems/components';
@@ -47,8 +48,10 @@ import { globesOf, layEchoes } from './modelGlobes';
 import { fillShown, showBody, unseenOf } from './modelShows';
 import { createModelGore } from './modelGore';
 import { createModelFallen } from './modelFallen';
+import { lengths } from './modelCut';
+import type { Carve, Remnant } from './modelSever';
 import { besideClip, createStruck, frameOf, jolt, layStruck, stepStruck, type Beside, type Struck } from './modelStruck';
-import { planned } from '../physics/dollPlan';
+import { plans } from '../physics/dollPlan';
 import { conj, rotate, type Q, type V } from '../physics/turns';
 import type { PhysicsHost } from '../physics/host';
 import { createModelRemains, keptParts, splitRemains } from './modelRemains';
@@ -440,16 +443,19 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         return true;
       }
       const lod = lodAt(d.x, d.y, d.z);
-      const row = batch.put(lod);
+      const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
+      const cut = struck?.left; // what a blade has left of it (modelSever.ts)
+      const carve: Carve = (flesh) => batch.carve(flesh, matterOf(key), goreOf(key)[1]);
+      const row = cut ? cut.put(time) : batch.put(lod);
       if (row < 0) return (heard.length = 0), false; // no row left: its sprite is drawn (its markers are let go with it, not laid as the next body's)
       const o = row * batch.stride;
       const rows = batch.rows;
       rows.set(HEAD, o);
       const place = { x: px, y: py, z: pz, yaw: Number.isFinite(d.yaw) ? d.yaw : 0, scale };
       if (d.def.squeeze) pose = (body.press ??= createPress(model, d.def.squeeze)).lay(pose, roomOf(g.ecs.c.body.get(d.id)), kind === 'attack', scale, dt); // a body with no bones gives to the walls about it (modelSqueeze.ts)
-      const struck = isForm(model) ? null : gore.body(d.id, model); // (a form is not struck: steel goes through it)
+      if (struck && kind !== 'death' && comesApart(key)) lengths.want(model);
       const falls = struck && !spec && d.weird <= 0 && !fight && !recipe.keeps && !deathOf(key) && goreOf(key)[0] !== 'split'; // an ordinary creature with bones in it: it answers a blow with the whole of it, and falls as a body (docs/IMPACT.md)
-      const plan = falls ? planned(model) : undefined;
+      const plan = falls ? plans.get(model) : undefined;
       body.beside = plan ? body.beside ?? besideClip(frameOf(model, plan), model, scale) : undefined; // (a blow is laid through the whole of it: modelStruck.ts)
       if (plan && body.struck?.live) {
         stepStruck(body.struck, dt);
@@ -458,6 +464,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       boneMatrices(model, struck ? gore.flinch(struck, model, pose, place.yaw, dt) : pose, place, s, mats, 0, body.chains, dt, time); // (the matrices are for what is pinned to a bone here; the skin reads quaternions)
       if (MODELS.volumes) [body.caps, body.mats] = [capsulesNow(model, mats, scale), mats.slice(0, model.bones.length * 12)];
       skinTexels(model, s, place, rows, o + SKIN_HEADER * 4);
+      rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it (and what is cut from it keeps)
       const joints = model.bones.length * 12;
       if (body.posed?.model !== model) body.posed = { model, mats: new Float32Array(joints), scale }; // (its own copy: `mats` is the next body's in a moment)
       body.posed.mats.set(mats.subarray(0, joints));
@@ -468,7 +475,7 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         fallen.track(d.id, s, time);
       }
       if (gleam) layGleam(gleam, mats, rows, o, scale, time, SHINE);
-      if (!__DEMO__) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
+      if (!__DEMO__ && !cut) batch.fur?.(row, lod, body.fur ??= createFurState(model.bones.length), s.wp, dt, scale);
       MODEL_STEPS.own.add(d.id);
       if (kind === 'carried') layContacts(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time }); // a hand, a hoof or a foot come down: its print, its dust, its ring on the water and its sound are there (modelSteps.ts)
       layMarks(model, heard, mats, { id: d.id, yaw: place.yaw, scale, time, clips: heardIn }, blood, resting); // its own sounds and its blood, wherever its clips mark them (modelMarks.ts)
@@ -478,8 +485,8 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       body.eyes = eyesOf(model, mats, body.eyes);
       body.beam = beamOf(model, mats, body.beam);
       if (struck) {
-        const lying = falls && kind === 'death' && !pin ? fallen.take({ id: d.id, key, model, skin: recipe.skin ?? 'base', place, chains: body.chains, gore: struck, s }, time) : undefined;
-        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: lying ? 0 : d.look.dissolve ?? 0, falls: lying, jolt: plan && !lying ? (blow, bone, x, y, z) => {
+        const lying = falls && kind === 'death' && !pin ? fallen.take({ id: d.id, key, model, skin: recipe.skin ?? 'base', place, chains: body.chains, gore: struck, carve, s }, time) : undefined;
+        gore.settle(struck, { id: d.id, model, skin: recipe.skin ?? 'base', key, mats, scale, rows, o, time, dissolve: lying ? 0 : d.look.dissolve ?? 0, carve, falls: lying, jolt: plan && !lying ? (blow, bone, x, y, z) => {
           const back = conj([0, Math.sin(place.yaw / 2), 0, Math.cos(place.yaw / 2)] as Q);
           const own = (vx: number, vy: number, vz: number): V => rotate(back, [vx, vy, vz]);
           const wp = new Float32Array(s!.wp.length);
@@ -493,16 +500,15 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
         if (unseen && !MODELS.whole) fillShown(unseen, body.shown!, Math.min(1, seen / unseen.body), rows, o);
         if (hasVeils(model)) forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve, gaps: false }); // (veils over a body: their light and mist; its wounds are its own)
       } else forms.draw({ id: d.id, model, mats, scale, rows, o, time, dt, eye, look: d.look, out: d.out, dissolve });
-      rows.set(pose.morph, o + SKIN_MORPH.at * 4); // a soft body's surface, as its clip has it
       fallen.hold(d.id, rows.subarray(o, o + batch.stride));
       const keep = kind === 'death' && struck ? keptParts(model, recipe.keeps) : null; // what its death leaves behind, posed by the death but never gone (modelRemains.ts)
       if (!keep) remains.drop(d.id);
       else {
-        const left = batch.put(lodAt(d.x, d.y, d.z));
-        if (left >= 0) {
-          const out = rows.subarray(left * batch.stride, (left + 1) * batch.stride);
+        const second = cut ? cut.put(time) : batch.put(lod);
+        if (second >= 0) {
+          const out = rows.subarray(second * batch.stride, (second + 1) * batch.stride);
           splitRemains(rows, o, batch.stride, keep, out, d.x, d.y, d.z);
-          remains.hold(d.id, model, recipe.skin ?? 'base', out, d.x, d.y, d.z);
+          remains.hold(d.id, model, recipe.skin ?? 'base', out, d.x, d.y, d.z, cut);
           body.fell = { input, place };
           stats.drawn++;
         }
@@ -516,18 +522,18 @@ export function createModelViews(scene: THREE.Scene, g: Game, halo: (x: number, 
       return true;
     },
     end() {
-      const put = (model: CreatureModel, skin: string, x: number, y: number, z: number): { rows: Float32Array; o: number } | null => {
+      const put = (model: CreatureModel, skin: string, x: number, y: number, z: number, cut?: Remnant | null): { rows: Float32Array; o: number } | null => {
         const batch = batchOf(model, skin, 'lesser');
         const far = Math.hypot(x - eye.x, y - eye.y, z - eye.z) / Math.max(0.25, MODELS.detail);
-        const row = batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
+        const row = cut ? cut.put(time) : batch.put(far < MODEL_LOD[0] ? 0 : far < MODEL_LOD[1] ? 1 : 2);
         return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
       };
       stats.drawn += remains.draw(put, settle) + sheds.draw(put) + risen.draw(time, put); // what deaths have left, and changes of phase, held once their deaths are over; what of a body has come up
       if (g.overworld) seated.draw(time, eye, (boss) => g.overworld!.slain.has(`boss:${boss}`), seat);
       stats.drawn += fallen.draw(time, frame, put);
-      gore.pieces(time, frame, (model, skin) => {
+      gore.pieces(time, frame, (model, skin, cut) => {
         const batch = batchOf(model, skin, 'lesser');
-        const row = batch.put(0);
+        const row = cut.put(time);
         return row < 0 ? null : { rows: batch.rows, o: row * batch.stride };
       }, (owner) => {
         const lies = fallen.state(owner);

@@ -59,6 +59,11 @@ export const IMPACT_SETS = {
   killChitin: at('kill_chitin', 4, -23),
   killDry: at('kill_dry', 4, -22),
   killSlime: at('kill_slime', 4, -19),
+  // a limb taken off (docs/IMPACT.md §7): with a bone in it, without one, a shell's, a husk's
+  severFlesh: at('sever_flesh', 6, -18),
+  severSoft: at('sever_soft', 4, -19.5),
+  severShell: at('sever_shell', 4, -20),
+  severDry: at('sever_dry', 4, -21),
   // the weight of it: what is left of a blow far off
   blowBody: at('blow_body', 5, -17, WIDE),
   // a guard, a parry, a guard broken; a wall struck

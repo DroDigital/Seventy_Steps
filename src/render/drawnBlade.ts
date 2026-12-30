@@ -16,9 +16,14 @@ import { clipOf, clipTime, newPose, sampleClip } from './playerClips';
 import { bodyOf, newBody } from './playerRig';
 import { lineOf } from './weaponGround';
 
+/** The whole of a weapon as it lands: its line from his hand to its end, in the world, and the way it goes there (unit). The two make the plane it cuts in. */
+export interface Edge { from: V3; to: V3; way: V3 }
+
 export interface DrawnBlade {
   points: number[]; // x, y, z of each point of the stretch of it that is at the foe, in the world
   way: V3 | null; // the way that stretch goes, a unit vector; null: it stands still
+  from: V3; // the line of the whole of it, from his hand...
+  to: V3; // ...to its end
 }
 
 const FROM = 0.3; // the share of the line from his hand to its end that is haft or hilt
@@ -51,6 +56,7 @@ export function drawnBlade(g: Game, id: Entity, foe: Entity, weapon: string, a: 
   if (!at || !size || !def.hit || a.move === null) return null;
   const lands = landsAt(g, id, foe, weapon, a.move, def, a.frame);
   if (!bladeLine(g, id, weapon, a, def, lands, hilt, end)) return null;
+  const [from, to] = [{ x: hilt.x, y: hilt.y, z: hilt.z }, { x: end.x, y: end.y, z: end.z }];
   const foot = { x: at.pos.x, y: at.pos.y + Math.min(size.radius, COMBAT.foot), z: at.pos.z };
   const top = { x: at.pos.x, y: at.pos.y + Math.max(size.height - size.radius, COMBAT.foot), z: at.pos.z };
   const shares = Array.from({ length: STEPS }, (_, i) => FROM + ((1 - FROM) * i) / (STEPS - 1));
@@ -68,5 +74,5 @@ export function drawnBlade(g: Game, id: Entity, foe: Entity, weapon: string, a: 
   bladeLine(g, id, weapon, a, def, next, hilt, end);
   is.lerpVectors(hilt, end, middle).sub(was);
   const gone = is.length();
-  return { points, way: gone > STILL ? { x: is.x / gone, y: is.y / gone, z: is.z / gone } : null };
+  return { points, way: gone > STILL ? { x: is.x / gone, y: is.y / gone, z: is.z / gone } : null, from, to };
 }

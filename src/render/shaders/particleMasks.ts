@@ -142,10 +142,10 @@ float goutMask(vec2 q, float thick, float len) { // a strand of blood on its way
   float u = (q.x * 0.5 + 0.5) * len; // widths from its tail
   float k = clamp(u / max(len - 1.0, 1.0), 0.0, 1.0); // 0 at its tail, 1 behind its head
   float y = q.y * 0.5 - 0.2 * (1.0 - k) * sin(u * (0.8 + 0.5 * fract(s * 1.7)) + s) * smoothstep(1.5, 3.0, len);
-  float m = 1.0 - length(vec2((u - len + 0.5) / 1.2, y)) / 0.4;
+  float m = 1.0 - length(vec2((u - len + 0.5) / 1.35, y)) / 0.33;
   if (u < len - 0.6) {
     bool whole = goutBit(floor(u * 0.9) + s * 2.3) >= mix(0.8, -0.1, smoothstep(0.1, 0.75, k)); // (the older end of it has come apart)
-    if (whole) m = max(m, 1.0 - abs(y) / mix(0.05, 0.12, k));
+    if (whole) m = max(m, 1.0 - abs(y) / mix(0.06, 0.16, k));
   }
   float i = floor(u / 1.15);
   for (int j = -1; j <= 1; j++) {
@@ -163,18 +163,20 @@ float sheetStep(vec2 q, bool sheet, float thick) { // how thick it stands in a s
   vec2 uv = clamp(q * 0.5 + 0.5, 0.004, 0.996);
   return floor(texture2D(uSheets, (vec2(at, of) + uv) / vec2(${BLOOD_SHEETS.frames}.0, ${BLOOD_SHEETS.kinds * 2}.0)).r * 3.0 + 0.5);
 }
-float bloodSheen(vec2 q, int shape, float thick, float len) { // blood in the air: where it is thin the light goes through it, where it is thick it is dark, and what faces the sky is wet
+vec2 bloodSheen(vec2 q, int shape, float thick, float len) { // blood in the air. x: where it is thin the light goes through it, where it is thick it is dark; y: what faces the sky is wet, and glints
   vec2 up = dFdy(q);
   up /= max(length(up), 1e-5);
   if (shape == SH_GOUT) {
     vec2 p = vec2((q.x * 0.5 + 0.5) * len - len + 0.5, q.y * 0.5);
     float lie = dot(p, up);
-    return 0.96 + 0.42 * (1.0 - smoothstep(0.05, 0.13, length(p - up * 0.16))) - 0.26 * smoothstep(0.04, 0.3, -lie);
+    float glint = 1.0 - smoothstep(0.05, 0.13, length(p - up * 0.16));
+    return vec2(0.96 + 0.42 * glint - 0.26 * smoothstep(0.04, 0.3, -lie), glint);
   }
   bool sheet = shape == SH_SHEET;
   float deep = sheetStep(q, sheet, thick);
   float above = sheetStep(q + up * ${(2 / BLOOD_SHEETS.cell).toFixed(5)}, sheet, thick);
-  return (deep < 1.5 ? 1.12 : deep < 2.5 ? 0.82 : 0.6) + (deep > 1.5 && above < deep ? 0.24 : 0.0);
+  float glint = deep > 1.5 && above < deep ? 1.0 : 0.0;
+  return vec2((deep < 1.5 ? 1.12 : deep < 2.5 ? 0.82 : 0.6) + 0.24 * glint, glint);
 }
 float markMask(vec2 q, float thick) { // one cell of the mark atlas, by thick
   float k = floor(clamp(thick, 0.0, 0.999) * ${MARK_ATLAS.names.length}.0);
@@ -183,7 +185,7 @@ float markMask(vec2 q, float thick) { // one cell of the mark atlas, by thick
 }
 `;
 
-/** Declares uPuffs, uMarks and uSheets, `float mask(vec2 q, int shape, float thick, float len)` and `float bloodSheen(…)`, what the light makes of blood; the shape defines come first. */
+/** Declares uPuffs, uMarks and uSheets, `float mask(vec2 q, int shape, float thick, float len)` and `vec2 bloodSheen(…)`, what the light makes of blood; the shape defines come first. */
 export const particleMasksGlsl = (shapes: readonly string[]): string => /* glsl */ `
 ${shapeDefines(shapes)}
 uniform sampler2D uPuffs;

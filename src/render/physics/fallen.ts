@@ -56,6 +56,8 @@ export interface Fallen {
   add(t: Thing): void;
   /** Takes it out of the world, bodies, joints and all. */
   remove(t: Thing): void;
+  /** Its bodies are not those they were (a blade has parted it): which is which is read anew. */
+  regroup(t: Thing): void;
   /** Whether it has come to rest. */
   lies(t: Thing): boolean;
   /** Lets it, and what lies on it, move again: something struck it, or what held it up is gone. */
@@ -68,7 +70,7 @@ export interface Fallen {
   clear(): void;
 }
 
-interface Walker { x: number; y: number; z: number; r: number; push: number }
+interface Walker { x: number; y: number; z: number; r: number; push: number; /** He is on the move, and not only standing there. */ walks: boolean }
 
 const FEET = 0x0001, LOOSE = 0x0002;
 const groups = (is: number, meets: number): number => (is << 16) | meets;
@@ -247,7 +249,7 @@ export function createFallen(g: Game): Fallen {
     for (const [id, a] of actor) {
       if (dead.has(id) || a.move === 'death') continue;
       const [t, b] = [transform.get(id), body.get(id)];
-      if (t && b) out.push({ x: t.pos.x, y: t.pos.y, z: t.pos.z, r: b.radius, push: FALLEN.shove * Math.max(0.3, (b.radius / 0.35) ** 2) });
+      if (t && b) out.push({ x: t.pos.x, y: t.pos.y, z: t.pos.z, r: b.radius, walks: Math.hypot(t.pos.x - t.prev.x, t.pos.z - t.prev.z) > 0.004, push: FALLEN.shove * Math.max(0.3, (b.radius / 0.35) ** 2) });
     }
     return out;
   }
@@ -265,7 +267,7 @@ export function createFallen(g: Game): Fallen {
       const most = b.mass() * 2.2 / h;
       const k = Math.min(f, most) * h;
       const whose = owner.get(b.handle)?.thing;
-      if ((b.isSleeping() || (whose && set.has(whose))) && into < 0.05) continue;
+      if ((b.isSleeping() || (whose && set.has(whose))) && (into < 0.05 || !w.walks)) continue; // (he who stands still wakes nothing: a board pinned between him and a wall would twitch for ever)
       if (whose && set.has(whose)) rouse(whose);
       b.applyImpulse({ x: ux * k, y: 0, z: uz * k }, true);
     }
@@ -304,13 +306,18 @@ export function createFallen(g: Game): Fallen {
     }
   }
 
+  const regroup = (t: Thing): void => {
+    t.bodies.forEach((b, i) => owner.set(b.handle, { thing: t, i }));
+    calm.delete(t);
+    looked = -Infinity;
+  };
+
   return {
-    world, things,
+    world, things, regroup,
     add(t) {
       overlaps(t);
       things.add(t);
-      t.bodies.forEach((b, i) => owner.set(b.handle, { thing: t, i }));
-      looked = -Infinity;
+      regroup(t);
     },
     remove(t) {
       if (!things.has(t)) return;

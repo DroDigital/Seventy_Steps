@@ -14,6 +14,7 @@ import { bonesNow } from './figureBones';
 import type { Figure } from './figures';
 import type { FigureSkin } from './figureSkin';
 import { BONE_FLOATS, skinPoint, turn } from './figureSkinMath';
+import { WOUND_FLOATS } from './figureWounds';
 import type { StruckHim } from './struckHim';
 import { waterOver } from './wading';
 
@@ -120,15 +121,22 @@ export function createStruckWounds(g: Game): StruckWounds {
   function lay(m: THREE.ShaderMaterial, list: readonly Wound[], time: number): void {
     const shown = GORE_SETTING.on ? list : [];
     m.uniforms.uWoundCount.value = shown.length;
-    const u = m.uniforms.uWounds.value as THREE.Vector4[];
+    const marks = m.uniforms.uWounds.value as THREE.DataTexture;
+    const data = marks.image.data as Float32Array;
+    const put = (i: number, ...v: number[]): void => v.forEach((k, j) => {
+      if (Math.abs(data[i + j] - k) < 1e-4) return;
+      data[i + j] = k;
+      marks.needsUpdate = true;
+    });
     shown.forEach((w, i) => {
       const t = Math.max(0, time - w.since);
       const come = (1 - Math.exp((-3 * t) / W.soak.seconds)) * (1 - w.clean);
       const fresh = Math.max(0, 1 - t / W.soak.dry) * (1 - w.clean);
       const kind = w.kind === 4 && w.clean >= 1 ? 0 : w.kind;
-      u[i * 3].set(w.at.x, w.at.y, w.at.z, kind ? w.size : 0);
-      u[i * 3 + 1].set(w.along.x, w.along.y, w.along.z, w.kind + Math.min(0.96, (0.96 * w.far * come) / W.soak.far[1]));
-      u[i * 3 + 2].set(w.looks.x, w.looks.y, w.looks.z, w.kind === 4 ? Math.max(fresh, 0.2 * (1 - w.clean)) : fresh);
+      const at = i * WOUND_FLOATS;
+      put(at, w.at.x, w.at.y, w.at.z, kind ? w.size : 0);
+      put(at + 4, w.along.x, w.along.y, w.along.z, w.kind + Math.min(0.96, (0.96 * w.far * come) / W.soak.far[1]));
+      put(at + 8, w.looks.x, w.looks.y, w.looks.z, w.kind === 4 ? Math.max(fresh, 0.2 * (1 - w.clean)) : fresh);
     });
   }
 

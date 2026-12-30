@@ -52,6 +52,16 @@ export const DOLL = {
     slips: 0.04, // what grip its limbs have while it is still up: dead hands slide out from under it, they do not hold it as in a press-up
     stuck: 0.45, // ...but only while its trunk goes no faster than this over the ground, m/s: what is falling already would skate
     limbed: 14, // a body of fewer parts than this has no limbs to be propped on, and would only skate
+    legless: [0.08, 3.5] as const, // one whose leg is cut from under it goes over that way so many seconds after, and is leaned on at least so hard
+  },
+  cut: {
+    slimmest: 0.012, // metres: no end of a limb that a blade has made is thinner to the physics (half): what is slighter slips through the ground
+    gives: 0.14, // the share of the blow a blade leaves in the limb it goes through; the rest goes on into the body it came from...
+    fast: 2.4, // ...but it never drives it off faster than this, m/s: an arm drops, it is not batted away
+    parts: [0.35, 0.75] as const, // m/s it springs from the stump: what held it is drawn tight as it is cut
+    lifts: 0.7, // m/s it is thrown up, if it weighs no more than this many kilograms (heavier, the less):
+    light: 2.5,
+    turns: 8, // radians/s it turns over at the most: the end the blade went through goes with the blade, the rest of it lags
   },
   lie: {
     seconds: 46, // it lies there
@@ -65,6 +75,7 @@ export const DOLL = {
       low: 0.3, // down: the middle of its trunk is so low, a share of its height
       second: 1.7,
       size: [0.85, 1.6] as const, // times what a body of its size leaves (data/gore.ts poolSize)
+      limb: [3.2, 0.9] as const, // metres across what a limb that was cut off leaves, for each metre it is thick there, and at the most
       grow: [4, 15] as const, // seconds they are in spreading
     },
   },

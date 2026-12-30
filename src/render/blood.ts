@@ -10,7 +10,7 @@ import type { Entity } from '../core/ecs';
 import type { V3 } from '../core/geom';
 import { BLOOD_SHEETS } from '../data/bloodSheets';
 import { BLOOD, BURSTS, GORE_FX, goreOf, isWet, type BloodKind } from '../data/gore';
-import { matterOf } from '../data/impact';
+import { matterOf, type Matter } from '../data/impact';
 import type { Game } from '../systems/components';
 import { MODEL_PREFIX } from '../systems/creatures';
 import { isPilot } from '../systems/seats';
@@ -71,7 +71,7 @@ export interface Blood {
   /** What a blade throws off its end as it leaves the wound at `at`, going along `dir`: a line of drops, each its own small mark on the ground. */
   cast(at: V3, dir: V3, kind: BloodKind, heavy: boolean, time: number): void;
   /** Lumps of flesh and splinters of bone torn out at `at` and thrown along `dir`, `size` times as large as they are. */
-  lumps(at: V3, dir: { x: number; z: number }, kind: BloodKind, count: number, time: number, size?: number): void;
+  lumps(at: V3, dir: { x: number; z: number }, kind: BloodKind, matter: Matter, count: number, time: number, size?: number): void;
   /** A pool spreading under (x, z), `size` metres across when whole. */
   pool(x: number, z: number, kind: BloodKind, size: number, time: number, grow?: number): void;
   update(time: number): void;
@@ -112,11 +112,10 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
     });
     if (d.mark <= 0) return l;
     const yaw = Math.atan2(v.x, v.z);
-    const slant = Math.hypot(v.x, v.z) > 1.2; // (what comes down steeply leaves a round spot)
     due.push({ at: time + l.t, what: () => {
       if (l.on === 'wall') onWall(wall!, l, kind, d.mark * 1.3, time + l.t);
       else if (l.on === 'water') mark({ x: l.x, z: l.z, y: l.y, size: d.mark * BURSTS.water.wider, kind: 0, yaw, grow: 1.4, life: BURSTS.water.life }, kind, time + l.t);
-      else mark({ x: l.x, z: l.z, size: d.mark, kind: d.rope && slant ? 1 : 0, yaw }, kind, time + l.t);
+      else mark({ x: l.x, z: l.z, size: d.mark, kind: d.rope ? 1 : 0, yaw }, kind, time + l.t); // (a rope of it falls apart as it lands, a drop leaves one spot)
     } });
     return l;
   }
@@ -140,7 +139,7 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
       return;
     }
     const { grow, life, alpha } = f.sort === 'mist' ? BURSTS.mist : BURSTS.dust;
-    const col = f.sort === 'mist' ? scaleRgb(colour(kind), BURSTS.bright) : mixRgb(colour(kind), WHITE, rand(0, 0.12));
+    const col = f.sort === 'mist' ? scaleRgb(colour(kind), BURSTS.mist.dark) : scaleRgb(mixRgb(colour(kind), WHITE, rand(0, 0.12)), BURSTS.dust.dark);
     fx.spawn({ ...at, vx: v.x, vy: v.y, vz: v.z, drag: 3.2, gravity: f.sort === 'dust' ? 0.7 : 1.5, life: within(life), size: f.size, grow, color: col, alpha, shape: 'puff', thick: Math.random() * 0.999, rot: rand(0, 6.28), spin: rand(-1, 1) });
   }
 
@@ -222,15 +221,15 @@ export function createBlood(g: Game, fx: Particles, pools: BloodPools, gobbets?:
         due.push({ at: leaves, what: () => void fly(at, v, kind, { size: within(BURSTS.drop.size), mark: rand(0.05, 0.13) }, leaves) });
       }
     },
-    lumps(at, dir, kind, count, time, size = 1) {
-      if (GORE_SETTING.on && isWet(kind)) gobbets?.tear(at, dir, colour(kind), count, time, size);
+    lumps(at, dir, kind, matter, count, time, size = 1) {
+      if (GORE_SETTING.on && isWet(kind)) gobbets?.tear(at, dir, matter, colour(kind), count, time, size);
     },
     gush(at, dir, kind, size, time) {
       if (!GORE_SETTING.on || kind === 'none') return;
       gushes.push({ until: time + GORE_FX.gush, at: { ...at }, dir, kind, size, next: time });
     },
     pool(x, z, kind, size, time, grow = GORE_FX.poolGrow) {
-      if (!GORE_SETTING.on || kind === 'none') return;
+      if (!GORE_SETTING.on || !isWet(kind)) return; // (dust does not run: it lies where it was strewn)
       const top = water(x, z);
       if (top !== null) mark({ x, z, y: top, size: size * BURSTS.water.wider, kind: 0, yaw: 0, grow: grow * 1.5, life: grow * 1.5 + BURSTS.water.life }, kind, time); // (it spreads on it, and is gone)
       else mark({ x, z, size, kind: 0, yaw: 0, grow, life: GORE_FX.poolLife }, kind, time);

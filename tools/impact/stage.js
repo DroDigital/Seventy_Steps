@@ -153,6 +153,79 @@ export async function struck({ foe = 'ghoul', variant, weapon = 'cane', move = '
   return sheet(cells, cols, zoom);
 }
 
+/**
+ * Where blades have gone through bodies, as they are drawn now (render/models/modelBatch.ts `carve`): the middle of each one's raw faces in the world, the way they look, and how far
+ * they reach from it; the largest body first, and after it what came off. `but`: the ids of those that are of no interest.
+ */
+export function ends(but = new Set()) {
+  const out = [];
+  window.scene.traverse((m) => {
+    if (!m.isMesh || !m.visible || !m.name.endsWith(':cut') || but.has(m.uuid)) return;
+    const [skin] = m.material;
+    const { data, width } = skin.uniforms.uBones.value.image;
+    const step = 'SKIN_SCALES' in (skin.defines ?? {}) ? 4 : 2;
+    const row = m.geometry.getAttribute('aRow').getX(0);
+    const texel = (x) => { const o = (row * width + x) * 4; return data.subarray(o, o + 4); };
+    const turn = ([x, y, z, w], [a, b, c]) => {
+      const [i, j, k] = [y * c - z * b + w * a, z * a - x * c + w * b, x * b - y * a + w * c];
+      return [a + 2 * (y * k - z * j), b + 2 * (z * i - x * k), c + 2 * (x * j - y * i)];
+    };
+    const place = texel(3);
+    const [pos, nrm, bones, weights] = ['position', 'normal', 'aSkinIndex', 'aSkinWeight'].map((n) => m.geometry.getAttribute(n));
+    const [, raw] = m.geometry.groups;
+    const seen = new Set();
+    for (let i = raw.start; i < raw.start + raw.count; i++) seen.add(m.geometry.index.getX(i));
+    const [at, way] = [[0, 0, 0], [0, 0, 0]];
+    const points = [...seen].map((v) => {
+      const p = [0, 0, 0];
+      for (let k = 0; k < 4; k++) {
+        const w = weights.getComponent(v, k);
+        if (w <= 0) continue;
+        const x = 38 + bones.getComponent(v, k) * step;
+        const [q, t] = [texel(x), texel(x + 1)];
+        let from = [pos.getX(v), pos.getY(v), pos.getZ(v)];
+        if (step === 4) from = from.map((c, j) => c * texel(x + 2)[j] + texel(x + 3)[j]);
+        turn(q, from).forEach((c, j) => (p[j] += w * (c * t[3] + t[j])));
+        turn(q, [nrm.getX(v), nrm.getY(v), nrm.getZ(v)]).forEach((c, j) => (way[j] += w * c));
+      }
+      return p.map((c, j) => c + place[j]);
+    });
+    points.forEach((p) => p.forEach((c, j) => (at[j] += c / points.length)));
+    const long = Math.hypot(...way) || 1;
+    out.push({ at, way: way.map((c) => c / long), r: Math.max(...points.map((p) => Math.hypot(...p.map((c, j) => c - at[j])))), of: m.geometry.groups[0].count, id: m.uuid });
+  });
+  return out.sort((a, b) => b.of - a.of);
+}
+
+/** The investigator slays a foe with a blade, and what it went through is looked at from near by, `far` metres off (times how wide it is): the stump, and what came off, a row for each of `frames`. */
+export async function parted({ foe = 'cthulhu_cultist', variant, weapon = 'axe', move = 'heavy1', from = 0, dist = 1.5, frames = [8, 20, 60, 180], view = {}, crop = [0.25, 0, 0.5, 1], zoom = 1, x = 0, z = 0 }) {
+  const id = await set_out({ foe, variant, weapon, from, dist, x, z, hp: 1 });
+  lens({ side: 60, far: 3, ...view, x, z });
+  await window.fxlab.advance(0.3);
+  const before = new Set(ends().map((e) => e.id));
+  await land(window.game.player.id, move, id);
+  const cells = [];
+  let at = 0;
+  let most = 2;
+  for (const f of frames) {
+    for (; at < f; at++) await window.fxlab.advance(1 / 60);
+    await window.__see(1);
+    const all = ends(before).slice(0, 3);
+    most = Math.max(most, all.length);
+    for (let i = 0; i < Math.max(2, all.length); i++) {
+      const e = all[i];
+      if (e) { // from the side it looks to, from above it where it looks at the ground
+        const d = [e.way[0], Math.max(0.35, e.way[1] + 0.25), e.way[2]];
+        const [long, off] = [Math.hypot(...d), (view.near ?? 0.55) + e.r * 3.2];
+        window.__cam = { pos: e.at.map((c, j) => c + (d[j] / long) * off), at: e.at, fov: 45 };
+      } else lens({ side: 60, far: 3, ...view, x, z });
+      await window.__see(2);
+      cells.push({ picture: grab(crop), word: e ? `+${f} ${i ? 'what came off' : 'the stump'} ${(2 * e.r * 100).toFixed(0)} cm` : `+${f} nothing came off` });
+    }
+  }
+  return sheet(cells, most, zoom);
+}
+
 /** The investigator slays a foe, waits until it has bled, and walks through what it left, `metres` on. */
 export async function walks({ foe = 'cthulhu_cultist', variant, weapon = 'cane', move = 'heavy1', from = 0, metres = 7, pace = 1.7, wait = 9, view = {}, crop, cols = 6, zoom = 1, x = 0, z = 0 }) {
   const id = await set_out({ foe, variant, weapon, from, x, z, hp: 1 });

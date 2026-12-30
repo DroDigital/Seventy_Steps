@@ -5,8 +5,9 @@
  */
 
 import { BLEED, isWet, type BloodKind } from '../../data/gore';
+import { STUMP } from '../../data/stumpTuning';
 import type { Blood } from '../blood';
-import { wayNow } from './modelParts';
+import { restWay, wayNow } from './modelParts';
 import { pointOn } from './modelPose';
 
 export interface Leak {
@@ -15,6 +16,7 @@ export interface Leak {
   at: [number, number, number]; // in the rest pose
   out: [number, number, number]; // the way out of the flesh there, in the rest pose
   bad: number; // 0..1
+  stump?: number; // a limb cut through there: its half-breadth, metres in the rest pose; it spurts from its great vessel and drips from its lowest edge
   born: number;
   next: number; // when its next drop falls
   jet: number; // when the next of its jet leaves, while the heart drives it out
@@ -26,6 +28,17 @@ export const createBleeding = (): Bleeding => ({ leaks: [], stopped: Infinity })
 
 const P = { x: 0, y: 0, z: 0 };
 const D = { x: 0, y: 0, z: 0 };
+const FLAT = { x: 0, y: 0, z: 0 };
+/** Where on a stump, `share` of its half-breadth from its middle: at its great vessel, or (`mats`) the way that is down now. In the rest pose. */
+function onStump(l: Leak, share: number, mats?: Float32Array): [number, number, number] {
+  const [ox, oy, oz] = l.out;
+  if (mats) restWay(mats, l.bone, 0, -1, 0, FLAT);
+  else [FLAT.x, FLAT.y, FLAT.z] = Math.abs(oy) < 0.9 ? [-oz, 0, ox] : [0, -oz, oy];
+  const k = FLAT.x * ox + FLAT.y * oy + FLAT.z * oz;
+  const d = [FLAT.x - ox * k, FLAT.y - oy * k, FLAT.z - oz * k];
+  const far = (l.stump! * share) / Math.max(0.2, Math.hypot(d[0], d[1], d[2])); // (a face that looks straight down drips from about its middle)
+  return [l.at[0] + d[0] * far, l.at[1] + d[1] * far, l.at[2] + d[2] * far];
+}
 const between = (a: number, b: number, k: number): number => a + (b - a) * Math.min(1, Math.max(0, k));
 
 /** How far (0..0.45) the blood of a wound of `age` seconds has run: the fraction its code carries to the shader. */
@@ -49,14 +62,14 @@ export function bleed(b: Bleeding, blood: Blood | undefined, kind: BloodKind, ma
     const stroke = ((age * BLEED.beat) % 1) / BLEED.pulse; // 0..1 through the part of a beat in which it is driven out: it rises, and falls away
     if (pumps > 0 && stroke < 1 && time >= l.jet) {
       l.jet = time + BLEED.jet;
-      pointOn(mats, 0, l.bone, l.at, P);
+      pointOn(mats, 0, l.bone, l.stump ? onStump(l, STUMP.vessel) : l.at, P);
       wayNow(mats, l.bone, l.out, D);
       const v = between(BLEED.spurt[0], BLEED.spurt[1], pumps) * (0.6 + 0.6 * l.bad) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, stroke + 0.2)));
       blood.drip(P, { x: D.x * v, y: Math.max(0.2, D.y) * v * 0.8, z: D.z * v }, kind, 1, time);
     }
     if (time < l.next) continue;
     l.next = time + between(BLEED.every[0], BLEED.every[1], age / BLEED.drips) * (1.4 - l.bad) * (0.7 + 0.6 * Math.random());
-    pointOn(mats, 0, l.bone, l.at, P);
+    pointOn(mats, 0, l.bone, l.stump ? onStump(l, STUMP.brim, mats) : l.at, P);
     blood.drip(P, { x: 0, y: -0.2, z: 0 }, kind, 1, time);
   }
 }

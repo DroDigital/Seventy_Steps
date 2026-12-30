@@ -41,13 +41,13 @@ export interface PartHit { part: number; bone: number; gap: number; x: number; y
 
 /**
  * The part nearest a point in the world, by its capsules as the bones' matrices (`mats`, twelve floats a bone) have them, for a
- * body drawn at `scale`. `only`, if given, says which parts may answer.
+ * body drawn at `scale`. `only`, if given, says which parts may answer; `shapes`, what is left of them (modelSever.ts), by part.
  */
-export function partNear(model: CreatureModel, mats: Float32Array, scale: number, x: number, y: number, z: number, only?: (part: number) => boolean): PartHit | null {
+export function partNear(model: CreatureModel, mats: Float32Array, scale: number, x: number, y: number, z: number, only?: (part: number) => boolean, shapes?: readonly (readonly (readonly number[])[])[]): PartHit | null {
   let best: PartHit | null = null;
   model.parts.forEach((p, i) => {
     if (only && !only(i)) return;
-    for (const c of p.capsules) {
+    for (const c of shapes?.[i] ?? p.capsules) {
       pointOn(mats, 0, c[0], [c[1], c[2], c[3]], A);
       pointOn(mats, 0, c[0], [c[4], c[5], c[6]], B);
       const [dx, dy, dz] = [B.x - A.x, B.y - A.y, B.z - A.z];

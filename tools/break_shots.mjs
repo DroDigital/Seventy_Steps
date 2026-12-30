@@ -5,12 +5,13 @@
  * `CHROMIUM`, as tools/boss_shots.mjs) and the dev server running (`npm run dev`).
  *
  *   node tools/break_shots.mjs <out dir> [--url http://127.0.0.1:5173] [--weapon cane] [--move light1] [--frames 4,10,18,30,60,150]
- *                              [--res 1.6] [--phase 0.35] [--far 1] [--cols 4] [--list] [--info] <thing[@place][:nth]> ...
+ *                              [--res 1.6] [--phase 0.35] [--far 1] [--cols 4] [--list] [--info] [--then] <thing[@place][:nth]> ...
  *
  * A thing is a model by its name (`barrel`, `fh_crate`, `urn`, `fence`: data/breakables.ts FORM_OF) or a dungeon's own (`stock:crate`); `@` narrows
  * it to a region or a dungeon (`stock:cask@witch_house`, `fence@dunwich`), `:nth` takes another of them. `--list` prints how many of each there are
  * and where; `--frames` are ticks after the break; `--res 1.6` is the game's default resolution (640×360: data/playTuning.ts), 3.2 twice that; `--far` times the
- * camera's distance; `--info` prints the draw calls of a frame (the mean of 24) while it is whole, after each blow and once it lies, and the milliseconds of the slowest frame of the break.
+ * camera's distance; `--info` prints the draw calls of a frame (the mean of 24) while it is whole, after each blow and once it lies, and the milliseconds of the slowest frame of the break;
+ * `--then` goes on when it lies: one more blow into the pieces, and he walks through them.
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -146,10 +147,19 @@ await page.evaluate(async () => {
       heard.forEach((off) => off?.());
       return what;
     },
-    /** Steps `n` ticks, two at a time, each with its frame (drawn or not: the pieces fall by the frame's clock). */
-    async step(n) {
+    /** Begins one more blow of his at what lies there. */
+    swing(move) {
+      startMove(g.ecs.c.actor.get(g.player.id), move);
+    },
+    /** Steps `n` ticks, two at a time, each with its frame (drawn or not: the pieces fall by the frame's clock); he goes forward at `walk` m/s meanwhile. */
+    async step(n, walk = 0) {
       let slow = 0;
+      const t = me();
       for (let left = n; left > 0; left -= 2) {
+        alone();
+        const far = (walk * Math.min(2, left)) / 60;
+        t.pos.x += Math.sin(t.yaw) * far;
+        t.pos.z += Math.cos(t.yaw) * far;
         window.fxlab.skip(Math.min(2, left) / 60);
         const t0 = performance.now();
         await new Promise((done) => requestAnimationFrame(done));
@@ -173,6 +183,19 @@ await page.evaluate(async () => {
         }
       });
       return out[0] ? `${out[0]} corners ${out[1].toFixed(2)}..${out[2].toFixed(2)} high, ${out[3].toFixed(1)} away` : 'none';
+    },
+    /** Metres the corner that went furthest has gone since this was last asked. */
+    gone() {
+      let far = 0;
+      const now = [];
+      window.scene.traverse((o) => {
+        const p = o.name === 'Pieces' && o.geometry.getAttribute('position');
+        if (p) for (let i = 0; i < p.count; i++) now.push(p.getX(i), p.getY(i), p.getZ(i));
+      });
+      const was = window.__breaks.was;
+      if (was?.length === now.length) for (let i = 0; i < now.length; i += 3) far = Math.max(far, Math.hypot(now[i] - was[i], now[i + 1] - was[i + 1], now[i + 2] - was[i + 2]));
+      window.__breaks.was = now;
+      return far;
     },
     async shot(word) {
       for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));
@@ -259,6 +282,18 @@ for (const want of wants) {
       if (f === frames.at(-1)) await count();
       where.push(await page.evaluate(() => window.__breaks.lie()));
       from = f;
+    }
+    if (args.includes('--then')) for (const [word, ticks, walk] of [['struck', [14, 10, 16, 40], 0], ['walked', [24, 24, 24, 90], 1.4]]) {
+      await page.evaluate(() => window.__breaks.gone());
+      if (!walk) await page.evaluate((m) => window.__breaks.swing(m), spec.move);
+      let sum = 0;
+      for (const n of ticks) {
+        await blind(page, true);
+        await page.evaluate(([k, v]) => window.__breaks.step(k, v), [n, n === ticks.at(-1) ? 0 : walk]);
+        await blind(page, false);
+        await say(`${word} +${sum += n}`);
+      }
+      console.log(want, `${word}: the furthest corner went ${(await page.evaluate(() => window.__breaks.gone())).toFixed(2)} m`);
     }
     break;
   }

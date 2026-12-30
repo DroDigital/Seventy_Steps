@@ -236,7 +236,7 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
   };
 
   function gone(r: Ruin): void {
-    r.falls?.remove();
+    if (r.falls) physics.fallen?.remove(r.falls.thing);
     hide(r.drawn);
     ruins.splice(ruins.indexOf(r), 1);
   }
@@ -250,7 +250,7 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
     }
     if (r.falls && r.going === undefined) {
       const lain = r.pieces.map((_, i) => r.falls!.at(i)).map(({ p, q }) => ({ p: { ...p }, q: { ...q } })); // (as they lie, kept when their bodies are gone)
-      r.falls.remove();
+      physics.fallen?.remove(r.falls.thing);
       r.falls = undefined;
       r.lain = lain;
     }
@@ -289,17 +289,6 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
     }
   }
 
-  /** Whoever walks into what lies there kicks it about. */
-  function trodden(): void {
-    if (!ruins.some((r) => r.falls)) return;
-    const { actor, transform, body, dead } = game.ecs.c;
-    for (const id of actor.keys()) {
-      const [t, b] = [transform.get(id), body.get(id)];
-      if (!t || !b || dead.has(id) || Math.hypot(t.pos.x - t.prev.x, t.pos.z - t.prev.z) < 0.004) continue; // (he who stands still moves nothing)
-      for (const r of ruins) if (r.falls && Math.hypot(r.b.x - t.pos.x, r.b.z - t.pos.z) < 5 + b.radius) r.falls.meet(t.pos, b.radius);
-    }
-  }
-
   const strike = (at: V3, dir: V3, push: number, radius: number): void => {
     for (const r of ruins) if (r.falls && Math.hypot(r.b.x - at.x, r.b.z - at.z) < 5 + radius) r.falls.strike({ at, dir, push }, radius);
   };
@@ -325,7 +314,6 @@ export function createBreakView(scene: THREE.Scene, game: Game, physics: Physics
       for (const n of news.splice(0)) struck(n, eye);
       tellThings();
       swept();
-      trodden();
       for (const r of [...ruins]) {
         const early = ruins.length > RUIN.many && r === ruins[0];
         if (r.going !== undefined || now - r.born > RUIN.lie || early) {

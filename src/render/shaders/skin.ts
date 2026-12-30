@@ -256,7 +256,8 @@ void skinBody(vec3 p, vec3 n, out vec3 wp, out vec3 wn) {
   float furScale = texelFetch(uBones, ivec2(${SKIN_HEADER} + 1, row), 0).w;
   wp += furScale * (lockDir * (aLock.x * along) - wn * .025);
 #endif
-  vRest = p; vRow = aRow; vCut = 0.0;
+  vRest = aPart > ${SKIN_PARTS.most - 1.5} ? vec3(1e4) : p; // (raw flesh where a blade went is no skin: no wound is laid on it. render/models/flesh.ts RAW_PART)
+  vRow = aRow; vCut = 0.0;
   float partBit = exp2(floor(aPart + 0.5));
   vBreath = vec2(mod(floor(uBreath.x / partBit), 2.0), mod(floor(uBreath.y / partBit), 2.0));
 #ifdef SKIN_PRISM

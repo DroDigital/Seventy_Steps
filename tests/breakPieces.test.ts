@@ -3,6 +3,7 @@
  * and they fall by a man's push and no more.
  */
 
+import { ColliderDesc, RigidBodyDesc } from '@dimforge/rapier3d';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ import { createRng } from '../src/core/rng';
 
 function field(): Game {
   const none = new Map();
-  return { overworld: null, reality: {}, world: { ground: () => 0, colliders: [], off: new Set(), contain: () => undefined }, ecs: { c: { transform: none, body: none, actor: new Map(), dead: none } } } as unknown as Game;
+  return { overworld: null, reality: {}, world: { ground: () => 0, colliders: [], off: new Set(), contain: () => undefined }, ecs: { c: { transform: new Map(), body: new Map(), actor: new Map(), dead: none } } } as unknown as Game;
 }
 const STILL = { x: 0, y: 0, z: 0, w: 1 };
 
@@ -70,12 +71,12 @@ const jar = (): { s: Shape; parts: Part[] } => {
 const sumArea = (parts: { tris: Tris }[]): number => parts.reduce((n, p) => n + areaOf(p.tris), 0);
 
 /** Lets a thing fall on level ground for `seconds`, and tells the pieces' speeds each step. */
-function falls(s: Shape, parts: Part[], push: number, seconds: number, each?: (t: number, speeds: number[], ys: number[]) => void): { pieces: Piece[]; fall: ReturnType<typeof letFall>; f: Fallen } {
+function falls(s: Shape, parts: Part[], push: number, seconds: number, each?: (t: number, speeds: number[], ys: number[]) => void, g = field()): { pieces: Piece[]; fall: ReturnType<typeof letFall>; f: Fallen } {
   const blow = AT(s);
   const pieces = comeApart(parts, s, blow, 0.4).filter((p) => !p.stays);
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
   const laid = layPieces(pieces, [mesh, mesh, mesh], { x: 0, y: 0, z: 0 }, 0);
-  const f = createFallen(field());
+  const f = createFallen(g);
   const fall = letFall(f, pieces, laid.middles, pieces.map(() => STILL), 0, { x: 0, y: s.h / 2, z: 0 }, { at: { x: blow.at[0], y: blow.at[1], z: blow.at[2] }, dir: { x: 0, y: -0.1, z: -1 }, push }, 'wood', BREAK_FORMS[s.form].kg, () => 0);
   for (let t = 0; t < seconds; t += 1 / 60) {
     f.update(t);
@@ -231,20 +232,61 @@ describe('how its pieces fall', () => {
     }
   });
 
-  it('what lies is as fast as the ground, until somebody walks into it, something comes down on it, or what it lies on is taken away', () => {
+  it('no board is held in the air: one whose prop goes while the rest are being rubbed still falls', () => {
+    const [half, thick] = [1.02, 0.03];
+    const own = Math.random;
+    let leant = 0;
+    try {
+      for (let k = 0; k < 48; k++) {
+        const rng = createRng(k * 7919 + 1);
+        Math.random = () => rng();
+        const wide = k % 2 ? [0.28, thick] : [thick, 0.28]; // (its flat side to the way it leans, or its edge)
+        const geo = new THREE.BoxGeometry(wide[0], half * 2, wide[1]);
+        const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].flatMap((z) => [(x * wide[0]) / 2, y * half, (z * wide[1]) / 2])));
+        const board: Piece = { parts: [{ of: 0, tris: trisOf(geo, { x: 0, y: 0, z: 0 }, 0) }], hulls: [corners], matter: 'wood' };
+        const a = ([2, 4, 8, 13][Math.floor(k / 2) % 4] * Math.PI) / 180;
+        const f = createFallen(field());
+        const middle = { x: 0, y: half * Math.cos(a) + (wide[1] / 2) * Math.sin(a), z: half * Math.sin(a) };
+        const fall = letFall(f, [board], [middle], [{ x: Math.sin(a / 2), y: 0, z: 0, w: Math.cos(a / 2) }], 0, { x: 0, y: half, z: 0 }, { at: middle, dir: { x: 0, y: 0, z: 1 }, push: 0 }, 'wood', Infinity, () => 0);
+        const post = f.world.createRigidBody(RigidBodyDesc.fixed().setTranslation(0, 1.7, 1.7 * Math.tan(a) + wide[1] / 2 + 0.06));
+        f.shape(ColliderDesc.cuboid(0.3, 0.05, 0.05), post);
+        let t = 0;
+        for (; t < 2 + (k % 5) * 0.3; t += 1 / 60) f.update(t);
+        if (fall.at(0).p.y > half * 0.8) leant++;
+        f.world.removeRigidBody(post);
+        for (; t < 9; t += 1 / 60) f.update(t);
+        expect(fall.at(0).p.y, `the ${k}th`).toBeLessThan(0.16);
+        expect(fall.awake(), `the ${k}th lies`).toBe(false);
+        expect(fall.thing.bodies[0].isFixed(), `the ${k}th is held: asleep by itself it would let go of nothing that leans on it`).toBe(true);
+      }
+    } finally {
+      Math.random = own;
+    }
+    expect(leant, 'most still leaned there when the prop went').toBeGreaterThan(20);
+  });
+
+  it('what lies stays so, until somebody walks into it, something comes down on it, or what it lies on is taken away', () => {
     const { s, parts } = THINGS[0];
-    const { fall, f, pieces } = falls(s, parts, 14, 5);
-    const fast = (l: typeof fall): boolean => l.thing.bodies.every((b) => b.isFixed());
+    const g = field();
+    const { fall, f, pieces } = falls(s, parts, 14, 5, undefined, g);
+    const fast = (l: typeof fall): boolean => f.lies(l.thing) && !l.awake();
     let t = 5;
     const wait = (sec: number): void => {
       for (const end = t + sec; t < end; t += 1 / 60) f.update(t);
     };
     expect(fast(fall)).toBe(true);
-    fall.meet({ x: 5, y: 0, z: 0 }, 0.35);
+    const man = { pos: { x: 4, y: 0, z: 0 }, prev: { x: 4.1, y: 0, z: 0 } }; // (on the move)
+    const c = g.ecs.c as unknown as Record<string, Map<number, unknown>>;
+    c.actor.set(1, { move: 'walk' });
+    c.transform.set(1, man);
+    c.body.set(1, { radius: 0.35 });
+    wait(0.5);
     expect(fast(fall), 'he walks past it').toBe(true);
     const p = fall.at(0).p;
-    fall.meet({ x: p.x, y: 0, z: p.z }, 0.35);
+    [man.pos, man.prev] = [{ x: p.x + 0.1, y: 0, z: p.z }, { x: p.x + 0.15, y: 0, z: p.z }];
+    wait(0.1);
     expect(fall.awake(), 'he walks into it').toBe(true);
+    man.pos = { x: 4, y: 0, z: 0 };
     wait(5);
     expect(fast(fall)).toBe(true);
     // Another of its kind comes down on it.
@@ -261,15 +303,12 @@ describe('how its pieces fall', () => {
     wait(6);
     expect(fast(fall) && fast(second), 'and both lie').toBe(true);
     const high = Math.max(...more.map((_, i) => second.at(i).p.y));
-    fall.remove();
+    f.remove(fall.thing);
     expect(second.awake(), 'what lay on it falls').toBe(true);
     wait(6);
     expect(Math.max(...more.map((_, i) => second.at(i).p.y))).toBeLessThan(high);
     expect(Math.min(...more.map((_, i) => second.at(i).p.y))).toBeGreaterThan(-0.02);
     expect(pieces.length).toBeGreaterThan(4);
-    second.remove();
-    second.remove(); // (twice is once)
-    expect(f.things.size).toBe(0);
   });
 
   it('it parts from the blow outward: what was struck goes first', () => {

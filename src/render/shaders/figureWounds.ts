@@ -11,7 +11,7 @@ const v3 = (c: readonly number[]): string => `vec3(${c.map(f).join(', ')})`;
 
 export const FIGURE_WOUNDS_HEAD = /* glsl */ `
 #ifdef FIGURE_WOUNDS
-uniform vec4 uWounds[${W.most * 3}]; // each: the place and half its length; the way it runs, and what it is (1..3 rents, 4 crushed) with how far its blood has come (its fraction); the way his skin looks there, and how fresh it is
+uniform highp sampler2D uWounds; // a row each: the place and half its length; the way it runs, and what it is (1..3 rents, 4 crushed) with how far its blood has come (its fraction); the way his skin looks there, and how fresh it is
 uniform int uWoundCount;
 #endif
 `;
@@ -26,11 +26,11 @@ export const FIGURE_WOUNDS_FRAG = /* glsl */ `
     float bare = smoothstep(${f(W.bare.from - 0.01)}, ${f(W.bare.from + 0.01)}, vBind.y) * smoothstep(${f(W.bare.to + 0.01)}, ${f(W.bare.to - 0.01)}, vBind.y) * step(${f(W.bare.ahead)}, vBind.z);
     for (int i = 0; i < ${W.most}; i++) {
       if (i >= uWoundCount) break;
-      vec4 at = uWounds[i * 3];
+      vec4 at = texelFetch(uWounds, ivec2(0, i), 0);
       vec3 r = vBind - at.xyz;
       if (dot(r, r) > 20.0 * at.w * at.w) continue;
-      vec4 along = uWounds[i * 3 + 1];
-      vec4 looks = uWounds[i * 3 + 2];
+      vec4 along = texelFetch(uWounds, ivec2(1, i), 0);
+      vec4 looks = texelFetch(uWounds, ivec2(2, i), 0);
       float through = dot(r, looks.xyz);
       if (through < -1.3 * at.w || through > ${f(W.through)}) continue; // (not on the far side of a limb, nor on his hat's brim before his face)
       float kind = floor(along.w);

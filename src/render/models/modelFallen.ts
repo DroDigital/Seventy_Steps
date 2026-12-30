@@ -1,50 +1,53 @@
 /**
  * The slain as they are drawn (docs/IMPACT.md §1): on the first frame of an ordinary creature's death its body is handed over to the physics
  * (render/physics/doll.ts), in the pose and at the speed it had, and from then on its bones are where that has them: through its
- * fall, while it lies, where a blade or a shot meets it again, and until it goes, long after the simulation has forgotten it. What a cut
- * took from it is the same body's mesh once more, each half without the other's parts. Render only.
+ * fall, while it lies, where a blade or a shot meets it again, and until it goes, long after the simulation has forgotten it. A limb a blade
+ * takes from it (§7), as it falls or as it lies, is a half like the first: flesh, bones, wounds and a weight of its own. Render only.
  */
 
 import { Vector3 } from 'three';
 import type { Entity } from '../../core/ecs';
+import type { V3 } from '../../core/geom';
 import { DOLL } from '../../data/dollTuning';
 import { GORE_FX } from '../../data/gore';
-import { matterOf } from '../../data/impact';
-import type { BloodKind } from '../../data/gore';
+import { matterOf, PUSH } from '../../data/impact';
 import type { Game } from '../../systems/components';
 import { moveDef } from '../../systems/actions';
 import { isPilot, pilotOf } from '../../systems/seats';
 import type { Blood } from '../blood';
 import { bladeLine } from '../drawnBlade';
 import type { BonePlaces, Doll } from '../physics/doll';
-import { cutAt, dollPlan, planAhead, planOn, shareOf } from '../physics/dollPlan';
+import { dollPlan, plans } from '../physics/dollPlan';
 import type { PhysicsHost } from '../physics/host';
 import { knock, KNOCKS } from '../physics/knocks';
-import { SKIN_HEADER, SKIN_PARTS, SKIN_WOUNDS } from '../shaders/skinRow';
+import type { V } from '../physics/turns';
+import { SKIN_HEADER } from '../shaders/skinRow';
+import type { Posed } from './bodyPoints';
+import { layGore, type GoreBody } from './goreBody';
 import { writeBone } from './modelBones';
 import { pushOf, type Blow } from './modelBlows';
-import type { Posed } from './bodyPoints';
+import { lengths, type Cut } from './modelCut';
 import { drapeBones } from './modelDrape';
 import type { CreatureModel } from './modelFormat';
-import type { GoreBody, ModelGore } from './modelGore';
-import { partJoints, partNear } from './modelParts';
-import { createPose, pointOn, sampleClip, skinTexels, type ChainState, type Placement, type PoseScratch } from './modelPose';
+import type { ModelGore } from './modelGore';
+import { partNear, type PartHit } from './modelParts';
+import { createPose, createScratch, pointOn, sampleClip, skinTexels, type ChainState, type Placement, type PoseScratch } from './modelPose';
+import type { Carve, Remnant } from './modelSever';
 
 /** What is taken over, as it was last drawn. */
 export interface Slain {
   id: Entity; key: string; model: CreatureModel; skin: string; place: Placement;
   chains: ChainState; gore: GoreBody;
+  carve?: Carve; // has what a blade leaves of it drawn
   s: PoseScratch; // its bones now
 }
 
-/** What a killing blow does to the body that falls (render/models/modelGore.ts tells it). */
+/** What a blow does to the body that falls or lies (render/models/modelGore.ts tells it). */
 export interface FallenBlows {
-  /** It landed at (x, y, z) on `bone` of the part called `part`. */
+  /** `cut` went through it, at `at` in the world, `out` the way out of the stump: `piece` is what came off, and falls on its own. False: it does not. */
+  cut(cut: Cut, piece: GoreBody, at: V3, out: V3): boolean;
+  /** Then: it landed at (x, y, z) on `bone` of the part called `part`. */
   struck(blow: Blow, bone: number, part: string, x: number, y: number, z: number): void;
-  /** Whether what hangs from `part` is light enough for that blow to take off. */
-  takes(part: number, share: number): boolean;
-  /** It is cut away at `part`; false: that is no body of its own, and falls as a stiff piece. */
-  cut(part: number): boolean;
 }
 
 export interface Lying extends FallenBlows {
@@ -56,27 +59,35 @@ export interface Lying extends FallenBlows {
   readonly middle: { x: number; y: number; z: number };
 }
 
-interface Record_ extends Lying {
-  trail: { x: number; z: number }; // where it left its last smear
-  slain: Omit<Slain, 's'>;
+/** The slain body itself, or a limb that was cut from it. */
+interface Half {
   doll: Doll;
-  row: Float32Array; // its row as it was drawn last, whole
-  half: Float32Array | null; // and that of what was cut from it
-  table: number[]; // which parts that half does not show (the part it was cut at + 1), and which it does (0)
-  hurt: number; // the bone the blow that killed it met
+  gore: GoreBody;
+  place: Placement;
+  posed: Posed;
+  row: Float32Array; // as it was drawn last; empty until it was
+  middle: V3;
+  trail: { x: number; z: number }; // where it left its last smear
+  held: boolean; // it lies still and its row is as it should be
+  pooled: number; // the pools it has laid
+  swing: number; // the last swing that met it
+  born: number; // when it became a half of its own
+  across: number; // metres: how thick it was where it was cut (0: the body itself)
+  blows: FallenBlows;
+}
+
+interface Record_ extends Lying {
+  slain: Omit<Slain, 's'>;
+  halves: Half[]; // the body first
   ws: Float32Array;
   since: number;
   going: number; // when it began to go; Infinity: not yet
   span: number; // and how long it takes over it
-  held: boolean; // it lies still and its rows are as they should be
-  pooled: number; // the pools it has laid
-  kind: BloodKind;
   fresh: boolean; // taken over in this very frame
-  swing: number; // the last swing that met it
   gone: number;
 }
 
-type Put = (model: CreatureModel, skin: string, x: number, y: number, z: number) => { rows: Float32Array; o: number } | null;
+type Put = (model: CreatureModel, skin: string, x: number, y: number, z: number, left: Remnant | null) => { rows: Float32Array; o: number } | null;
 
 export interface ModelFallen {
   /** `model` is about: what its body would need to fall is made ready, a little each frame. */
@@ -102,75 +113,127 @@ const [hilt, end, ahead, at] = [new Vector3(), new Vector3(), new Vector3(), new
 interface Way { a: BonePlaces; b: BonePlaces; dt: number; at: number }
 
 const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
+const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** A limb is off: the blade that went through it at `at` along `dir` carries that end a little way with it, it springs from the stump (`out`), and the rest of it lags and turns over. */
+function throwOff(limb: Doll, push: number, dir: V, at: V3, out: V3): void {
+  const { gives, fast, parts, lifts, light, turns } = DOLL.cut;
+  const speed = Math.min(fast, (gives * push) / limb.mass);
+  const eased = Math.min(1, light / limb.mass);
+  const apart = parts[0] + Math.random() * (parts[1] - parts[0]);
+  const v: V = [dir[0] * speed + out.x * apart, dir[1] * speed * 0.5 + out.y * apart + lifts * eased * (0.7 + 0.6 * Math.random()), dir[2] * speed + out.z * apart];
+  const m = limb.middle();
+  const arm: V = [at.x - m[0], at.y - m[1], at.z - m[2]];
+  const long = Math.hypot(...arm) || 1;
+  const about = cross([arm[0] / long, arm[1] / long, arm[2] / long], dir);
+  const rate = Math.min(turns, (1.5 * speed) / Math.max(long, 0.08));
+  limb.toss(v, [about[0] * rate, about[1] * rate, about[2] * rate]);
+}
 
 export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood: Blood | undefined, gore: ModelGore): ModelFallen {
   const lying = new Map<Entity, Record_>();
   const left: Record_[] = []; // those whose creature the simulation has let go
   const ways = new Map<Entity, Way>();
-  let mats = new Float32Array(64 * 12);
   let swings = 0;
   const swinging = new Map<Entity, number>(); // each pilot's swing now
   const shots: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } }[] = [];
   g.events.on('Swung', ({ entity }) => { if (isPilot(g, entity)) swinging.set(entity, ++swings); });
   g.events.on('Shot', ({ from, to }) => { if (lying.size + left.length) shots.push({ from: { ...from }, to: { ...to } }); });
   const drop = (r: Record_): void => {
-    host?.fallen?.remove(r.doll);
+    for (const h of r.halves) {
+      host?.fallen?.remove(h.doll);
+      h.gore.left?.drop();
+    }
     KNOCKS.of.delete(r.id);
   };
+  const all = (): Record_[] => [...lying.values(), ...left];
   host?.onClear(() => {
+    for (const r of all()) for (const h of r.halves) h.gore.left?.drop();
     lying.clear();
     left.length = 0;
     KNOCKS.of.clear();
   });
-  const all = (): Record_[] => [...lying.values(), ...left];
 
-  /** Writes the bones of one side of `r` into its row, and (for the body) its matrices. */
-  const lay = (r: Record_, side: 0 | 1, s: PoseScratch, dt: number, time: number): void => {
-    const { model, place, chains } = r.slain;
-    const row = side ? r.half! : r.row;
-    r.doll.places(s, side);
+  /** A half of the slain `slain`, that falls as `doll`. */
+  const halfOf = (halves: Half[], slain: Record_['slain'], doll: Doll, its: Pick<Half, 'gore' | 'row' | 'born' | 'across'>, mats: Float32Array): Half => {
+    const m = doll.middle();
+    const taken: { half: Half; cut: Cut; at: V3; out: V3 }[] = []; // by the blow that is being told
+    const half: Half = {
+      doll, ...its, place: { ...slain.place }, posed: { model: slain.model, mats, scale: slain.place.scale }, middle: { x: m[0], y: m[1], z: m[2] }, trail: { x: m[0], z: m[2] },
+      held: false, pooled: 0, swing: Math.max(0, ...swinging.values()),
+      blows: {
+        cut(cut, piece, at, out) {
+          const other = halfOf(halves, slain, doll.split({ bone: cut.length.bone, at: [cut.at[0], cut.at[1], cut.at[2]], out: [cut.out[0], cut.out[1], cut.out[2]], r: cut.across / 2, off: cut.off }),
+            { gore: piece, row: half.row.slice(), born: piece.born[0], across: cut.across * slain.place.scale }, half.posed.mats.slice());
+          other.doll.slack(DOLL.muscle.off); // (nothing drives it any more)
+          if (cut.length.neck) doll.slack(DOLL.muscle.off);
+          halves.push(other);
+          taken.push({ half: other, cut, at, out });
+          return true;
+        },
+        struck(blow, bone, part, x, y, z) {
+          const push = blow.push ?? 12;
+          const dir: V = [blow.dx, blow.dy, blow.dz];
+          for (const t of taken) throwOff(t.half.doll, push, dir, t.at, t.out);
+          const last = taken.pop();
+          taken.length = 0;
+          half.held = false;
+          if (last) return void doll.strike(last.cut.length.bone, [last.at.x, last.at.y, last.at.z], dir, push * (1 - DOLL.cut.gives));
+          if (part === 'head' && (blow.kind === 'shot' || blow.heavy)) doll.slack(DOLL.muscle.off);
+          else doll.slack(DOLL.muscle.struck, bone);
+          doll.strike(bone, [x, y, z], dir, push);
+        },
+      },
+    };
+    return half;
+  };
+
+  /** Writes the bones of one half of `r` into its row and its matrices. */
+  const lay = (r: Record_, h: Half, s: PoseScratch, dt: number, time: number): void => {
+    const { model, chains } = r.slain;
+    const { place, row, posed: { mats } } = h;
+    h.doll.places(s);
     s.ws.set(r.ws);
-    const m = r.doll.middle(side);
+    const m = h.doll.middle();
     Object.assign(place, { x: m[0], y: g.world.ground(m[0], m[2]), z: m[2] });
-    const out = side ? (mats = mats.length < model.bones.length * 12 ? new Float32Array(model.bones.length * 12) : mats) : r.posed.mats;
-    model.bones.forEach((b, i) => writeBone(out, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], b.at, place.scale, s.ws, i * 3));
-    if (!side && model.drapes.length) drapeBones(model, s, out, 0, place, chains.drape, dt, time, chains.phase);
+    model.bones.forEach((b, i) => writeBone(mats, i * 12, s.wq, i * 4, s.wp[i * 3], s.wp[i * 3 + 1], s.wp[i * 3 + 2], b.at, place.scale, s.ws, i * 3));
+    if (h === r.halves[0] && model.drapes.length) drapeBones(model, s, mats, 0, place, chains.drape, dt, time, chains.phase); // (what came off keeps its cloth as it hung)
     skinTexels(model, s, place, row, SKIN_HEADER * 4);
     row[9] = place.y;
     [row[12], row[13], row[14]] = [place.x, place.y, place.z];
-    if (!side) Object.assign(r.middle, { x: m[0], y: m[1], z: m[2] });
+    Object.assign(h.middle, { x: m[0], y: m[1], z: m[2] });
   };
   const scratch = new Map<CreatureModel, PoseScratch>();
 
-  /** A blow on a body that lies there: it is pushed, it is marked, it bleeds. */
-  const meet = (r: Record_, blow: Blow, time: number): boolean => {
-    const { model, place } = r.slain;
-    let near = null as ReturnType<typeof partNear>;
+  /** A blow on what lies there: it is pushed, it is marked, it bleeds, and a blade may cut it further. */
+  const meet = (r: Record_, h: Half, blow: Blow, time: number): boolean => {
+    const { model, skin, key, carve } = r.slain;
+    let near = null as PartHit | null;
     for (let i = 0; i < blow.points.length; i += 3) {
-      const h = partNear(model, r.posed.mats, place.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2]);
-      if (h && (!near || h.gap < near.gap)) near = h;
+      const hit = partNear(model, h.posed.mats, h.place.scale, blow.points[i], blow.points[i + 1], blow.points[i + 2], undefined, h.gore.left?.shapes);
+      if (hit && (!near || hit.gap < near.gap)) near = hit;
     }
     if (!near || near.gap > (blow.kind === 'shot' ? 0.02 : DOLL.lie.near)) return false;
-    r.struck(blow, near.bone, '', near.x, near.y, near.z);
-    r.slain.gore.blows.push(blow);
-    gore.settle(r.slain.gore, { id: r.id, model, skin: r.slain.skin, key: r.slain.key, mats: r.posed.mats, scale: place.scale, rows: r.row, o: 0, time, dissolve: 0, spent: time - r.since > 3 });
-    gore.fill(r.slain.gore, r.row, 0);
-    knock({ time, at: { x: near.x, y: near.y, z: near.z }, speed: 2, mass: r.doll.plan.mass * 0.1, matter: matterOf(r.slain.key), whole: false });
-    r.held = false;
+    h.gore.blows.push(blow);
+    gore.settle(h.gore, { id: r.id, model, skin, key, mats: h.posed.mats, scale: h.place.scale, rows: h.row, o: 0, time, dissolve: 0, spent: time - r.since > 3, lies: true, carve, falls: h.blows });
+    knock({ time, at: { x: near.x, y: near.y, z: near.z }, speed: 2, mass: h.doll.mass * 0.1, matter: matterOf(key), whole: false });
     return true;
   };
+
+  const everyHalf = (): [Record_, Half][] => all().flatMap((r) => r.halves.map((h): [Record_, Half] => [r, h]));
 
   /** What the investigators' swings and shots meet of the fallen. */
   const disturb = (time: number): void => {
     for (const shot of shots.splice(0)) {
       const [dx, dy, dz] = [shot.to.x - shot.from.x, shot.to.y - shot.from.y, shot.to.z - shot.from.z];
       const l = Math.hypot(dx, dy, dz) || 1;
-      for (const r of all()) {
-        const t = ((r.middle.x - shot.from.x) * dx + (r.middle.y - shot.from.y) * dy + (r.middle.z - shot.from.z) * dz) / l;
-        if (t < 0 || t > l + 1 || time - r.since < 0.2) continue;
+      for (const [r, h] of everyHalf()) {
+        const t = ((h.middle.x - shot.from.x) * dx + (h.middle.y - shot.from.y) * dy + (h.middle.z - shot.from.z) * dz) / l;
+        if (t < 0 || t > l + 1 || time - h.born < 0.2) continue;
         const points: number[] = [];
-        for (let k = t - r.slain.place.scale * r.slain.model.height * 0.6; k < Math.min(l + 0.3, t + r.slain.place.scale * r.slain.model.height * 0.6); k += 0.06) points.push(shot.from.x + (dx / l) * k, shot.from.y + (dy / l) * k, shot.from.z + (dz / l) * k);
-        if (points.length && meet(r, { kind: 'shot', points, dx: dx / l, dy: dy / l, dz: dz / l, ax: -dx / l, az: -dz / l, heavy: false, cuts: false, kill: false, weight: 0.4, arm: 'revolver' }, time)) break;
+        const about = h.place.scale * r.slain.model.height * 0.6;
+        for (let k = t - about; k < Math.min(l + 0.3, t + about); k += 0.06) points.push(shot.from.x + (dx / l) * k, shot.from.y + (dy / l) * k, shot.from.z + (dz / l) * k);
+        if (points.length && meet(r, h, { kind: 'shot', points, dx: dx / l, dy: dy / l, dz: dz / l, ax: -dx / l, az: -dz / l, heavy: false, cuts: false, kill: false, weight: 0.4, arm: 'revolver' }, time)) break;
       }
     }
     for (const [id, n] of swinging) {
@@ -182,7 +245,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
         continue;
       }
       if (a.frame < hit.window[0]) continue;
-      const every = all().filter((r) => r.swing !== n);
+      const every = everyHalf().filter(([, h]) => h.swing !== n);
       if (!every.length || !bladeLine(g, id, weapon, a, def, Math.min(def.frames - 1, a.frame + 1), hilt, end)) continue;
       ahead.copy(end);
       bladeLine(g, id, weapon, a, def, a.frame, hilt, end);
@@ -194,44 +257,48 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       for (let k = 0; k <= 6; k++) at.lerpVectors(hilt, end, 0.3 + (0.7 * k) / 6).toArray(points, k * 3); // (what the drawn blade truly comes to is met: one swung at the height of a man's chest passes over what lies)
       const level = Math.hypot(hilt.x - end.x, hilt.z - end.z) || 1;
       const from = { ax: (hilt.x - end.x) / level, az: (hilt.z - end.z) / level };
-      for (const r of every) {
-        if (Math.hypot(r.middle.x - end.x, r.middle.z - end.z) > reach + r.slain.model.height * r.slain.place.scale) continue;
-        const heavy = (a.move ?? '').startsWith('heavy') || hit.poise >= 30;
-        if (meet(r, { kind: hit.thrust ? 'stab' : 'cut', points, dx, dy, dz, ...from, heavy, cuts: false, kill: false, weight: 0.5, arm: pushOf(g, id) }, time)) r.swing = n;
+      const heavy = (a.move ?? '').startsWith('heavy') || hit.poise >= 30;
+      const cuts = !hit.thrust;
+      const edge = cuts ? { from: { x: hilt.x, y: hilt.y, z: hilt.z }, to: { x: end.x, y: end.y, z: end.z }, way: { x: dx, y: dy, z: dz } } : undefined;
+      const arm = pushOf(g, id);
+      for (const [r, h] of every) {
+        if (Math.hypot(h.middle.x - end.x, h.middle.z - end.z) > reach + r.slain.model.height * h.place.scale) continue;
+        if (meet(r, h, { kind: cuts ? 'cut' : 'stab', points, dx, dy, dz, ...from, heavy, cuts, kill: false, weight: 0.5, arm, push: arm && PUSH[arm][heavy ? 1 : 0], edge }, time)) h.swing = n;
       }
     }
   };
 
-  /** What it bleeds into the ground as it lies: at the wound that killed it and under its trunk, spreading for as long as a body runs dry. */
-  const bleed = (r: Record_, time: number): void => {
+  /** What a half bleeds into the ground: the body at its worst wound and under its trunk, spreading for as long as it runs dry; a limb from its cut end, once it is at rest. */
+  const bleed = (r: Record_, h: Half, time: number): void => {
     if (!blood) return;
-    const slid = Math.hypot(r.middle.x - r.trail.x, r.middle.z - r.trail.z);
-    if (slid > DOLL.lie.smear) {
-      const low = r.middle.y - g.world.ground(r.middle.x, r.middle.z) < 0.3 * r.slain.model.height * r.slain.place.scale;
-      if (low && time - r.since > 0.4 && r.gone === 0) blood.smear(r.trail, r.middle, r.kind, 0.35, time);
-      r.trail = { x: r.middle.x, z: r.middle.z };
+    const { spilt } = h.gore;
+    const tall = h.place.scale * r.slain.model.height;
+    const over = h.middle.y - g.world.ground(h.middle.x, h.middle.z);
+    const age = time - h.born;
+    if (Math.hypot(h.middle.x - h.trail.x, h.middle.z - h.trail.z) > DOLL.lie.smear) {
+      if (over < 0.3 * tall && age > 0.4 && r.gone === 0) blood.smear(h.trail, h.middle, spilt, h.across ? 0.12 : 0.35, time);
+      h.trail = { x: h.middle.x, z: h.middle.z };
     }
-    if (r.pooled >= 2) return;
-    const size = Math.min(2.4, GORE_FX.poolSize[0] * (0.7 + 0.5 * r.slain.place.scale * r.slain.model.height));
-    const age = time - r.since;
+    if (h.pooled >= (h.across ? 1 : 2)) return;
     const { pool } = DOLL.lie;
-    const down = r.doll.still || r.middle.y - g.world.ground(r.middle.x, r.middle.z) < pool.low * r.slain.model.height * r.slain.place.scale;
-    if (r.pooled === 0 && age > pool.first[0] && (down || age > pool.first[1])) {
-      r.pooled = 1;
-      const w = r.slain.gore.wounds;
-      const last = ((r.slain.gore.next + SKIN_WOUNDS.most - 1) % SKIN_WOUNDS.most) * 8;
-      const at = { ...r.middle };
-      if (w[last + 3] > 0) pointOn(r.posed.mats, 0, r.hurt, [w[last], w[last + 1], w[last + 2]], at);
-      blood.pool(at.x, at.z, r.kind, size * pool.size[0], time, pool.grow[0]);
-    } else if (r.pooled === 1 && age > pool.second) {
-      r.pooled = 2;
-      blood.pool(r.middle.x, r.middle.z, r.kind, size * pool.size[1], time, pool.grow[1]);
+    const size = Math.min(2.4, GORE_FX.poolSize[0] * (0.7 + 0.5 * tall));
+    const down = h.doll.still || over < pool.low * tall;
+    if (h.pooled === 0 && age > pool.first[0] && (down || age > pool.first[1])) {
+      h.pooled = 1;
+      const at = { ...h.middle };
+      const { leaks } = h.gore.bleeding;
+      const worst = leaks.reduce((a: (typeof leaks)[number] | undefined, l) => (!a || l.bad > a.bad ? l : a), undefined);
+      if (worst) pointOn(h.posed.mats, 0, worst.bone, worst.at, at);
+      blood.pool(at.x, at.z, spilt, h.across ? Math.min(pool.limb[1], pool.limb[0] * h.across) : size * pool.size[0], time, pool.grow[0]);
+    } else if (h.pooled === 1 && age > pool.second) {
+      h.pooled = 2;
+      blood.pool(h.middle.x, h.middle.z, spilt, size * pool.size[1], time, pool.grow[1]);
     }
   };
 
   return {
     get count() { return lying.size + left.length; },
-    ready: planAhead,
+    ready: plans.want,
     track(id, s, time) {
       let w = ways.get(id);
       if (!w || w.b.wq.length !== s.wq.length) {
@@ -256,45 +323,19 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       const way = ways.get(slain.id);
       const death = model.clips.get('death');
       const pose = createPose(model.bones.length);
-      const joints = partJoints(model);
-      const children: number[][] = model.bones.map(() => []);
-      model.bones.forEach((b, i) => { if (b.parent >= 0) children[b.parent].push(i); });
-      const below = (part: number): Set<number> => { // every bone that hangs from the part's joint
-        const out = new Set<number>();
-        const go = (b: number): void => { out.add(b); children[b].forEach(go); };
-        go(joints[part].bone);
-        return out;
-      };
-      const goneBones = new Set<number>();
-      slain.gore.cut.forEach((c, p) => { if (c >= 0) for (const b of below(c === p ? p : c)) goneBones.add(b); });
+      const gone = slain.gore.left?.gone;
       const doll = host.kit.createDoll(host.fallen!, {
         plan, bones: model.bones.length, rest: (b) => model.bones[b].at, now: s, scale: slain.place.scale, matter: matterOf(slain.key),
         was: way && way.dt > 0 ? way.a : undefined, dt: way?.dt ?? 0,
-        ground: (x, z) => g.world.ground(x, z), gone: (b) => goneBones.has(b), parent: (b) => model.bones[b].parent,
+        ground: (x, z) => g.world.ground(x, z), gone: (b) => !!gone?.[b], parent: (b) => model.bones[b].parent,
         dying: (t) => (death ? (sampleClip(death, Math.min(death.frames, t * 60), pose), pose.rot) : null),
       });
       const { s: _, ...rest } = slain;
-      const r: Record_ = {
-        id: slain.id, slain: rest, doll, row: new Float32Array(0), fresh: true, half: null, table: [], hurt: plan.bodies[plan.trunk].bone, ws: s.ws.slice(), since: time, going: Infinity, span: DOLL.lie.going, held: false, pooled: 0,
-        kind: blood?.kindOf(slain.id) ?? 'none', swing: Math.max(0, ...swinging.values()), gone: 0, middle: { ...slain.place }, trail: { x: slain.place.x, z: slain.place.z },
-        posed: { model, mats: new Float32Array(model.bones.length * 12), scale: slain.place.scale },
-        struck(blow, bone, part, x, y, z) {
-          if (blow.kill) r.hurt = bone;
-          if (part === 'head' && (blow.kind === 'shot' || blow.heavy)) doll.slack(DOLL.muscle.off);
-          else doll.slack(DOLL.muscle.struck, bone);
-          doll.strike(bone, [x, y, z], [blow.dx, blow.dy, blow.dz], blow.push ?? 12);
-        },
-        takes: (part, share) => {
-          const its = below(part);
-          return !cutAt(plan, its) || shareOf(plan, its) <= share;
-        },
-        cut(part) {
-          if (!doll.cut(below(part))) return false;
-          r.half = new Float32Array(0);
-          r.table = joints.map((_, p) => (joints[part].below.includes(p) ? slain.gore.cut[p] + 1 : part + 1)); // (what was cut from it before stays off it)
-          return true;
-        },
-      };
+      const halves: Half[] = [];
+      const body = halfOf(halves, rest, doll, { gore: slain.gore, row: new Float32Array(0), born: time, across: 0 }, new Float32Array(model.bones.length * 12));
+      halves.push(body);
+      slain.gore.kept = true;
+      const r: Record_ = { id: slain.id, slain: rest, halves, ws: s.ws.slice(), since: time, going: Infinity, span: DOLL.lie.going, fresh: true, gone: 0, middle: body.middle, posed: body.posed, ...body.blows };
       lying.set(slain.id, r);
       KNOCKS.of.add(slain.id);
       const every = all();
@@ -305,12 +346,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       return r;
     },
     hold(id, row) {
-      const r = lying.get(id);
-      if (!r) return;
-      r.row = row.slice();
-      if (!r.half) return;
-      r.half = row.slice();
-      r.half.set(r.table, SKIN_PARTS.at * 4);
+      for (const h of lying.get(id)?.halves ?? []) h.row = row.slice();
     },
     of: (id) => lying.get(id),
     state(id) {
@@ -322,13 +358,14 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       if (!r) return;
       drop(r);
       lying.delete(id);
+      gore.renew(id);
     },
     draw(time, dt, put) {
-      planOn(1.2);
+      if (!plans.on(1.2)) lengths.on(1.2);
       disturb(time);
       let drawn = 0;
       for (const r of all()) {
-        if (!r.row.length) continue;
+        if (!r.halves[0].row.length) continue;
         if (r.fresh) { // (this frame it was drawn where it stood)
           r.fresh = false;
           continue;
@@ -343,23 +380,22 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
           if (i >= 0) left.splice(i, 1);
           continue;
         }
-        const still = r.doll.still;
-        if (!still || !r.held) {
-          let s = scratch.get(model);
-          if (!s) scratch.set(model, (s = { wq: new Float32Array(model.bones.length * 4), wp: new Float32Array(model.bones.length * 3), ws: new Float32Array(model.bones.length * 3) }));
-          if (r.half) lay(r, 1, s, dt, time);
-          lay(r, 0, s, dt, time);
-          r.held = still;
-        }
-        gore.run(r.slain.gore, r.id, r.posed.mats, time);
-        gore.fill(r.slain.gore, r.row, 0);
-        if (r.half) r.half.set(r.slain.gore.wounds, SKIN_WOUNDS.at * 4);
-        bleed(r, time);
-        for (const row of r.half ? [r.row, r.half] : [r.row]) {
+        let s = scratch.get(model);
+        if (!s) scratch.set(model, (s = createScratch(model.bones.length)));
+        for (const h of r.halves) {
+          const still = h.doll.still;
+          if (!still || !h.held) {
+            lay(r, h, s, dt, time);
+            h.held = still;
+          }
+          gore.run(h.gore, h.posed.mats, time);
+          bleed(r, h, time);
+          const { row } = h;
+          layGore(h.gore, row, 0);
           row[0] = Math.max(0, row[0] - dt * 8); // the flash of the blow
           row[2] = r.gone;
           row[3] = -smooth((time - r.since) / DOLL.eyes); // its eyes go out
-          const at = put(model, skin, row[12], row[13], row[14]);
+          const at = put(model, skin, row[12], row[13], row[14], h.gore.left);
           if (!at) continue;
           at.rows.set(row, at.o);
           drawn++;

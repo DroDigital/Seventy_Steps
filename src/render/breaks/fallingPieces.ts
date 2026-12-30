@@ -23,10 +23,17 @@ export const FALLING = {
   lean: 0.42, // m/s a piece leans outward by as it is let go: neither a wall of boards nor a ring of staves stands by itself
   turn: 1.1, // radians a second it begins to turn by, at the most
   slack: 0.965, // of its size is a piece's shape, so that neighbours do not start within one another
-  rise: 0.7, // m/s anything goes up at, at the most, in the first moments: nothing here flies
+  rise: 0.7, // m/s anything goes up at, at the most: nothing here flies
   within: 0.003, // metres two pieces may start within one another and still push
   stand: [0.45, 4, 0.3], // seconds after the break between which what still stands on its end is let fall, and how often it is looked at
   tired: 1.8, // seconds after the last blow from which what still stirs is rubbed to rest
+  lately: 0.2, // seconds over which it is asked whether a piece goes one way or to and fro...
+  steady: 0.6, // ...and the share of its speed that must go one way
+  patience: 1.6, // seconds of that, without sinking, before it is rubbed to rest all the same
+  sinks: [0.02, 0.1], // m/s downward from which such a piece is on its way over: at first, and once the patience is out (a fall has gathered speed by then)
+  falls: 1.5, // seconds a fall is given after that: no board takes longer over it
+  high: 0.12, // metres its middle must be above the floor for that
+  still: 0.3, // seconds each piece must have been slow before the heap may rest
   near: 0.9, // metres between the middles of a piece and of another thing's body at which they may touch
   stirs: 0.3, // m/s from which another thing's body is said to move
   asks: 0.1, // seconds between two looks at what comes upon a heap that lies
@@ -49,26 +56,14 @@ export interface FallingPieces {
   awake(): boolean;
   /** A later blow, or a shot, to what lies within `r` metres of it. */
   strike(push: Push, r: number): void;
-  /** Somebody of that breadth walks there, at his feet's place: what he comes against gives way (render/physics/fallen.ts pushes it). */
-  meet(feet: V3, r: number): void;
-  /** Takes it out of the physics; what lay on it falls. */
-  remove(): void;
 }
-
-/** How a heap that lies is let go, by its thing. */
-const LOOSENS = new WeakMap<Thing, () => void>();
-const stir = (f: Fallen, t: Thing): void => {
-  const loosen = LOOSENS.get(t);
-  if (loosen) loosen();
-  else f.rouse(t);
-};
 
 /** Lets a thing's pieces fall: `middles` and `turns` where each is now, `yaw` the thing's own turn, `heart` its middle, `ground` how high the floor is there. */
 export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V3[], turns: readonly Turn[], yaw: number, heart: V3, blow: Push, matter: KnockMatter, kg = Infinity, ground: (x: number, z: number) => number = () => -Infinity): FallingPieces {
   const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
   const free: number[] = []; // the seconds until each is let go
   const bodies: RigidBody[] = pieces.map((p, i) => {
-    const body = f.world.createRigidBody(looseBody(middles[i], turns[i]));
+    const body = f.world.createRigidBody(looseBody(middles[i], turns[i]).setCanSleep(false)); // (it lies when the heap does: one that slept by itself would not be known to lie, and what leans on it would stay up when it goes)
     shapes(f, p, body, s, c, ground(middles[i].x, middles[i].z) - middles[i].y);
     const d = Math.hypot(middles[i].x - blow.at.x, middles[i].y - blow.at.y, middles[i].z - blow.at.z);
     free.push(blow.push > 0 ? Math.min(FALLING.last, Math.max(0, d - 0.15) * FALLING.wave * (0.6 + Math.random() * 1.1)) : 0);
@@ -112,36 +107,28 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
     }, true);
   };
   /**
-   * Boards on boards rub: what still stirs some seconds after the last blow is slowed, and what has hardly moved for a while is held all but still.
-   * Once all of it is, it is held where it lies, as the ground is (a splinter pinched under a hoop would tremble for ever, and keep the heap awake),
-   * until something moves it (`loosen`). It is not put to sleep: a body told to sleep while what it touches is awake, or while a neighbour already
-   * sleeps, goes on sinking through its floor although it says that it sleeps (seen on 2026-12-28 in Rapier 0.21).
+   * Boards on boards rub: what still trembles some seconds after the last blow is slowed, and what has hardly moved for a while is held all but still
+   * (a splinter pinched under a hoop would tremble for ever). What goes one way, however slowly, is let go on: it is a board on its way over, and
+   * would else hang in the air. When all of it is slow it may rest (`up`), and the physics makes it as fast as the ground, until a blow, a walker or
+   * what it lay on lets it go (render/physics/fallen.ts `rest`, `rouse`).
    */
   const slow = bodies.map(() => 0);
-  let [lain, since] = [false, 0]; // (held where it lies; seconds since it was last asked whether anything comes upon it)
-  const calmDown = (h: number): void => {
-    bodies.forEach((b, i) => rub(b, i, h));
-    if (held > 0 || bodies.some((b, i) => (!b.isSleeping() && slow[i] < 0.5) || (age < FALLING.stand[1] && stillStands(i))) || pressed()) return;
-    lain = true;
-    for (const b of bodies) {
-      b.setLinvel({ x: 0, y: 0, z: 0 }, false);
-      b.setAngvel({ x: 0, y: 0, z: 0 }, false);
-      b.setBodyType(RigidBodyType.Fixed, false);
-    }
-  };
-  /** Lets it move again, and whatever leans on it. */
-  const loosen = (): void => {
-    if (!lain) return;
-    const on = leaning();
+  const course = bodies.map(() => [0, 0, 0, 0, 0, 0]); // how each has gone and turned of late, to and fro taken together
+  const calm = (): boolean => held === 0 && bodies.every((b, i) => (b.isSleeping() || slow[i] > FALLING.still) && !(age < FALLING.stand[1] && stillStands(i)));
+  let [lain, since] = [false, 0]; // (it was at rest when last asked; seconds since it was asked whether anything comes upon it)
+  /** It moves again: as light in the air as it was. */
+  const again = (): void => {
     lain = false;
     stirred = Math.min(stirred, FALLING.tired - 0.6);
     slow.fill(0);
-    for (const b of bodies) if (b.isValid()) b.setBodyType(RigidBodyType.Dynamic, true);
-    for (const t of on) stir(f, t);
+    nudged.fill(0);
+    for (const c of course) c.fill(0);
+    for (const b of bodies) {
+      b.setLinearDamping(0.12);
+      b.setAngularDamping(0.6);
+    }
   };
-  /** The other things that lie on or against its pieces. */
-  const leaning = (): Thing[] => [...f.things].filter((t) => t !== thing && t.bodies.some((b) => b.isValid() && gap(b) < FALLING.near && bodies.some((own) => own.isValid() && contact(own, b, 0.02) !== null)));
-  /** Whether something else that moves is all but upon it: another heap coming down, one of the slain. */
+  /** Whether something that moves is all but upon it: another heap coming down, one of the slain. A lying heap gives under that, which the physics by itself does not ask: to it what lies is ground. */
   const pressed = (): boolean => [...f.things].some((t) => t !== thing && t.bodies.some((b) => {
     if (!b.isValid() || !b.isDynamic() || b.isSleeping()) return false;
     const v = b.linvel();
@@ -156,13 +143,22 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
       return Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
     }));
   };
+  const nudged = bodies.map(() => 0); // when each was last sent over, by `stirred`
+  const above = (b: RigidBody): number => b.translation().y - ground(b.translation().x, b.translation().z);
   const rub = (b: RigidBody, i: number, h: number): void => {
     if (b.isSleeping() || !b.isDynamic()) return;
     const [v, w] = [b.linvel(), b.angvel()];
     const [going, turning] = [Math.hypot(v.x, v.y, v.z), Math.hypot(w.x, w.y, w.z)];
     const weary = 1 + 2 * (stirred - FALLING.tired); // (the longer it has been at it the sooner)
-    slow[i] = going < 0.25 * weary && turning < 2.5 * weary ? slow[i] + h : 0;
-    if (going > 0.6 * weary || turning > 3 * weary) return;
+    const c = course[i];
+    const part = Math.min(1, h / FALLING.lately);
+    [v.x, v.y, v.z, w.x, w.y, w.z].forEach((now, k) => { c[k] += (now - c[k]) * part; });
+    const steady = Math.hypot(c[0], c[1], c[2]) > FALLING.steady * going || Math.hypot(c[3], c[4], c[5]) > FALLING.steady * turning;
+    const over = stirred - Math.max(FALLING.tired, nudged[i]) - FALLING.patience; // seconds since the patience with it was out
+    const late = over > 0;
+    const sinks = steady && over < FALLING.falls && c[1] < -FALLING.sinks[late ? 1 : 0] && above(b) > FALLING.high; // (a true fall, which the floor ends by itself; what is pinched only creeps)
+    slow[i] = going < 0.25 * weary && turning < 2.5 * weary && !sinks ? slow[i] + h : 0;
+    if (sinks || (steady && !late) || going > 0.6 * weary || turning > 3 * weary) return;
     const left = (slow[i] > 0.4 ? 0.3 : 0.88) ** (h * 60);
     b.setLinvel({ x: v.x * left, y: v.y * (weary > 4 ? left : 1), z: v.z * left }, false);
     b.setAngvel({ x: w.x * left, y: w.y * left, z: w.z * left }, false);
@@ -175,14 +171,23 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
     const [v, w] = [b.linvel(), b.angvel()];
     if (Math.hypot(v.x, v.z) > 0.35 || Math.hypot(w.x, w.z) > 0.8) return;
     const p = b.translation();
-    // Outward and the way the blow went; where something holds it up from there, any other way.
+    // Outward and the way the blow went, a board over its flat side; where something holds it up from there, any other way.
     const other = tried[i]++ * (Math.random() - 0.5) * 3;
     const [ax, az] = [p.x - heart.x + blow.dir.x * 0.2, p.z - heart.z + blow.dir.z * 0.2];
-    const [ox, oz] = [ax * Math.cos(other) - az * Math.sin(other), ax * Math.sin(other) + az * Math.cos(other)];
+    let [ox, oz] = [ax * Math.cos(other) - az * Math.sin(other), ax * Math.sin(other) + az * Math.cos(other)];
+    if (stands[i].thin) {
+      const [x, z] = stands[i].thin === 'x' ? [c, -s] : [s, c];
+      const [fx, , fz] = turnBy(b.rotation(), x, 0, z);
+      const way = ox * fx + oz * fz < 0 ? -1 : 1;
+      [ox, oz] = [fx * way, fz * way];
+    }
     const o = Math.hypot(ox, oz) || 1;
     const over = stands[i].over * (0.9 + Math.random() * 0.5) * Math.min(4, 1 + 0.5 * (tried[i] - 1)); // (the more of it, the more leans on it)
-    b.setLinvel({ x: (ox / o) * over * stands[i].half, y: v.y, z: (oz / o) * over * stands[i].half }, true);
-    b.setAngvel({ x: (oz / o) * over, y: w.y, z: -(ox / o) * over }, true);
+    const [going, turning] = [{ x: (ox / o) * over * stands[i].half, y: v.y, z: (oz / o) * over * stands[i].half }, { x: (oz / o) * over, y: w.y, z: -(ox / o) * over }];
+    b.setLinvel(going, true);
+    b.setAngvel(turning, true);
+    nudged[i] = stirred;
+    course[i] = [going.x, going.y, going.z, turning.x, turning.y, turning.z]; // (that is its way from now on: else it would be rubbed off again as a tremble)
   });
   /** Uneven ground is a sheet with nothing under it (render/physics/fallen.ts `tile`), and a thin board pressed on by others slips through: it is put back on it. */
   const keepUp = (): void => {
@@ -197,30 +202,37 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
       b.setLinvel({ x: v.x * 0.5, y: Math.max(0, v.y), z: v.z * 0.5 }, false);
     }
   };
+  /** Boards that press on one another squeeze a splinter out as fast as a shot: nothing here goes faster than it was thrown, but by falling. */
+  const hold = (): void => {
+    for (const b of bodies) {
+      if (b.isSleeping() || !b.isDynamic()) continue;
+      const v = b.linvel();
+      const k = Math.min(1, FALLING.fast * 1.2 / Math.max(1e-6, Math.hypot(v.x, v.z)));
+      if (v.y > FALLING.rise || k < 1) b.setLinvel({ x: v.x * k, y: Math.min(v.y, FALLING.rise), z: v.z * k }, false);
+    }
+  };
   const thing: Thing = {
     bodies, matter,
-    up: () => true, // (it comes to rest by itself: `calmDown`)
+    up: () => !calm(),
     passes: (a, b) => rings[a] || rings[b] || within.has(a * bodies.length + b), // (a hoop starts about its staves, and they fall out of it; and what was built into one another is not thrown apart by it)
     before(h) {
-      if (lain) {
+      if (held === 0 && f.lies(thing)) {
+        lain = true;
         since += h;
         if (since < FALLING.asks) return;
         since = 0;
-        if (pressed()) loosen();
+        if (pressed()) f.rouse(thing);
         return;
       }
+      if (lain) again();
       keepUp();
+      hold();
       stirred += h;
-      if (stirred > FALLING.tired) calmDown(h);
+      if (stirred > FALLING.tired) bodies.forEach((b, i) => rub(b, i, h));
       if (age > FALLING.stand[1]) return;
       const last = age;
       age += h;
       if (age > FALLING.stand[0] && Math.floor(age / FALLING.stand[2]) !== Math.floor(last / FALLING.stand[2])) topple();
-      if (age < 1) for (const b of bodies) {
-        const v = b.linvel();
-        const k = Math.min(1, (FALLING.fast + 9.81 * age) / Math.max(1e-6, Math.hypot(v.x, v.z)));
-        if (v.y > FALLING.rise || k < 1) b.setLinvel({ x: v.x * k, y: Math.min(v.y, FALLING.rise), z: v.z * k }, false);
-      }
       free.forEach((t, i) => {
         if (t < 0 || t > age) return;
         free[i] = -1;
@@ -230,29 +242,17 @@ export function letFall(f: Fallen, pieces: readonly Piece[], middles: readonly V
     },
   };
   f.add(thing);
-  LOOSENS.set(thing, loosen);
   return {
     thing,
     at(i) {
       return { p: bodies[i].translation(), q: bodies[i].rotation() };
     },
-    awake: () => !lain && (held > 0 || bodies.some((b) => b.isValid() && !b.isSleeping())),
-    meet({ x, y, z }, r) {
-      if (lain && bodies.some((b) => {
-        const p = b.translation();
-        return p.y > y - 0.5 && p.y < y + Math.max(FALLEN.kneeHigh, r * 2) && Math.hypot(p.x - x, p.z - z) < r + 0.07;
-      })) loosen();
-    },
-    remove() {
-      if (!f.things.has(thing)) return; // (all of it was cleared away: render/physics/fallen.ts `clear`)
-      const on = leaning();
-      f.remove(thing);
-      for (const t of on) stir(f, t);
-    },
+    awake: () => held > 0 || !f.lies(thing),
     strike({ at, dir, push }, r) {
       if (!bodies.some((b) => b.isValid() && Math.hypot(b.translation().x - at.x, b.translation().y - at.y, b.translation().z - at.z) <= r)) return;
-      loosen();
+      f.rouse(thing);
       stirred = 0;
+      nudged.fill(0);
       for (const b of bodies) {
         if (!b.isValid() || b.isFixed()) continue; // (not yet let go)
         const p = b.translation();
@@ -286,7 +286,7 @@ function turnBy(q: Turn, x: number, y: number, z: number): [number, number, numb
 }
 
 /** Half a piece's height, and the turning (radians a second) that carries it over its own foot. */
-function standing(p: Piece): { half: number; over: number; reach: number } {
+function standing(p: Piece): { half: number; over: number; reach: number; thin?: 'x' | 'z' } {
   const [min, max] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
   for (const h of p.hulls) for (let k = 0; k < h.length; k++) {
     min[k % 3] = Math.min(min[k % 3], h[k]);
@@ -296,7 +296,8 @@ function standing(p: Piece): { half: number; over: number; reach: number } {
   const reach = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]); // (no further from its middle than its whole diagonal)
   if (p.ring || half < foot * 1.5) return { half, over: 0, reach };
   const far = Math.hypot(half, foot);
-  return { half, reach, over: 1.6 * Math.sqrt((2 * 9.81 * (far - half)) / ((4 / 3) * far * far)) };
+  const [wide, deep] = [max[0] - min[0], max[2] - min[2]];
+  return { half, reach, thin: wide * 1.6 < deep ? 'x' : deep * 1.6 < wide ? 'z' : undefined, over: 1.6 * Math.sqrt((2 * 9.81 * (far - half)) / ((4 / 3) * far * far)) };
 }
 
 /** The pairs of pieces whose shapes start within one another by more than a hair (a board let into a post), both ways about. */
@@ -311,15 +312,12 @@ function overlapping(bodies: readonly RigidBody[], reaches: readonly number[]): 
   }
   return out;
 }
-const touching = (a: RigidBody, b: RigidBody): boolean => (contact(a, b, 0) ?? 0) < -FALLING.within;
-/** How far two bodies are apart (less than nothing: within one another), if no more than `most`. */
-function contact(a: RigidBody, b: RigidBody, most: number): number | null {
-  let least: number | null = null;
+function touching(a: RigidBody, b: RigidBody): boolean {
   for (let i = 0; i < a.numColliders(); i++) for (let j = 0; j < b.numColliders(); j++) {
-    const c = a.collider(i).contactCollider(b.collider(j), most);
-    if (c && (least === null || c.distance < least)) least = c.distance;
+    const c = a.collider(i).contactCollider(b.collider(j), 0);
+    if (c && c.distance < -FALLING.within) return true;
   }
-  return least;
+  return false;
 }
 
 const clamp = (v: number, m: number): number => Math.max(-m, Math.min(m, v));

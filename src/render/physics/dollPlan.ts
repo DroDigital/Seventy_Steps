@@ -6,6 +6,7 @@
  */
 
 import { DOLL } from '../../data/dollTuning';
+import { createAhead } from '../ahead';
 import type { CreatureModel } from '../models/modelFormat';
 import { createPose, sampleClip } from '../models/modelPose';
 import { conj, fromAxes, log, mul, norm, principal, quatAt, rotate, type Q, type V } from './turns';
@@ -24,6 +25,7 @@ export interface DollBone {
 }
 export interface DollPlan {
   bodies: DollBone[];
+  slight: ReadonlyMap<number, readonly DollCapsule[]>; // by bone: the shapes of those too slight to be bodies of their own (a hand, a jaw), which need them only once they are cut off
   ride: Int16Array; // by bone: the body it goes with
   trunk: number; // the one in the middle of all the rest (`middleOf`)
   spine: number[]; // the trunk, what it hangs from, its head and what bears that: as long as any of these stands, it is not down
@@ -79,39 +81,10 @@ function between(p: DollCapsule, q: DollCapsule): number {
   return best;
 }
 
-const plans = new WeakMap<CreatureModel, DollPlan | null>();
-const making = new Map<CreatureModel, Generator<void, DollPlan | null>>();
+/** How each creature falls: some 50 to 100 ms of work, wanted ahead of the blow that first kills one. */
+export const plans = createAhead<CreatureModel, DollPlan | null>(make);
 /** The plan of `model`, or null for one that has no body to fall (fewer than two parts of any weight). */
-export function dollPlan(model: CreatureModel): DollPlan | null {
-  let p = plans.get(model);
-  while (p === undefined) {
-    planAhead(model);
-    further(model);
-    p = plans.get(model);
-  }
-  return p;
-}
-
-/** Has the plan of `model` made a little at a time (`planOn`): some 50 to 100 ms of work, which would be felt if it were all done at the blow that first kills one. */
-export function planAhead(model: CreatureModel): void {
-  if (!plans.has(model) && !making.has(model)) making.set(model, make(model));
-}
-/** The plan of `model` if it is made. */
-export const planned = (model: CreatureModel): DollPlan | null | undefined => plans.get(model);
-/** Works at the plans asked for, for `ms` milliseconds. */
-export function planOn(ms: number): void {
-  const until = performance.now() + ms;
-  for (const model of making.keys()) while (making.has(model)) {
-    further(model);
-    if (performance.now() > until) return;
-  }
-}
-function further(model: CreatureModel): void {
-  const step = making.get(model)!.next();
-  if (!step.done) return;
-  making.delete(model);
-  plans.set(model, step.value);
-}
+export const dollPlan = plans.now;
 
 function* make(model: CreatureModel): Generator<void, DollPlan | null> {
   const n = model.bones.length;
@@ -176,7 +149,8 @@ function* make(model: CreatureModel): Generator<void, DollPlan | null> {
       if (kin || p.capsules.some((a) => q.capsules.some((b) => between(a, b) < (a.r + b.r) * 1.05))) passes.add(i * 64 + j);
     }
   }
-  return { bodies, ride, trunk, spine: [...spine], height: model.height, mass: bodies.reduce((s, b) => s + b.mass, 0), passes };
+  const slight = new Map([...of].filter(([bone]) => place[bone] < 0));
+  return { bodies, slight, ride, trunk, spine: [...spine], height: model.height, mass: bodies.reduce((s, b) => s + b.mass, 0), passes };
 }
 
 /**
@@ -240,9 +214,23 @@ function* learn(model: CreatureModel, bodies: DollBone[]): Generator<void, void>
   });
 }
 
-/** The body a cut takes that takes the bones `below`: the topmost of those among them; undefined if none of them is a body of its own. */
-export function cutAt(plan: DollPlan, below: ReadonlySet<number>): DollBone | undefined {
-  return plan.bodies.find((b) => below.has(b.bone) && (b.parent < 0 || !below.has(plan.bodies[b.parent].bone)));
+/**
+ * What a blade leaves of a capsule on either side of the plane through `at` with the normal `out` (unit): the side it points away from first; null where
+ * that is next to nothing. An end that was cut stands out of the cut by no more than half its thickness (it is round, and the limb's end is flat).
+ */
+export const cutCapsule = (c: DollCapsule, at: V, out: V): [DollCapsule | null, DollCapsule | null] => [sideOf(c, at, out, -1), sideOf(c, at, out, 1)];
+
+function sideOf(c: DollCapsule, at: V, out: V, way: 1 | -1): DollCapsule | null {
+  const deep = (e: V): number => ((e[0] - at[0]) * out[0] + (e[1] - at[1]) * out[1] + (e[2] - at[2]) * out[2]) * way;
+  const [a, b] = deep(c.a) >= deep(c.b) ? [c.a, c.b] : [c.b, c.a];
+  const [far, near, end] = [deep(a), deep(b), 0.5 * c.r];
+  if (far < -end) return null;
+  if (near >= end) return c;
+  if (far > end) {
+    const t = (far - end) / (far - near);
+    return { a, b: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], r: c.r };
+  }
+  const k = Math.max(0, 0.35 * c.r - far) * way; // (only its round end is on this side: a ball as large as that)
+  const p: V = [a[0] + out[0] * k, a[1] + out[1] * k, a[2] + out[2] * k];
+  return { a: p, b: p, r: 0.7 * c.r };
 }
-/** What share of the whole body's weight hangs from there. */
-export const shareOf = (plan: DollPlan, below: ReadonlySet<number>): number => plan.bodies.reduce((s, b) => s + (below.has(b.bone) ? b.mass : 0), 0) / plan.mass;

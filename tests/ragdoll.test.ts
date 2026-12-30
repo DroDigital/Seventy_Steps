@@ -6,8 +6,7 @@ import { goreOf } from '../src/data/gore';
 import { PUSH } from '../src/data/impact';
 import { ENTITIES } from '../src/data/registry';
 import type { EntityDef } from '../src/data/schema';
-import { cutAt, dollPlan, shareOf } from '../src/render/physics/dollPlan';
-import { partJoints } from '../src/render/models/modelParts';
+import { dollPlan } from '../src/render/physics/dollPlan';
 import { fell, field } from './dollBench';
 import { modelOf } from './modelRig';
 
@@ -50,28 +49,6 @@ describe('the slain', () => {
     walled.doll.strike(walled.doll.plan.bodies[walled.doll.plan.trunk].bone, walled.doll.middle(), [1, 0, 0], 45);
     walled.step(6);
     expect(walled.doll.middle()[0]).toBeLessThan(0.9);
-  }, 60000);
-
-  it('lets go of what is cut from it, each half its own body', () => {
-    const r = fell('ghoul')!;
-    const model = modelOf(ENTITIES.find((e) => e.id === 'ghoul')!.model!.asset);
-    const joints = partJoints(model);
-    const part = joints.findIndex((j) => j.sever === 'kill' && j.below.length < 5);
-    const below = new Set(model.bones.map((_, b) => b).filter((b) => { for (let k = b; k >= 0; k = model.bones[k].parent) if (k === joints[part].bone) return true; return false; }));
-    expect(cutAt(r.doll.plan, below)).toBeDefined();
-    expect(shareOf(r.doll.plan, below)).toBeLessThan(0.5);
-    expect(r.doll.cut(below)).toBe(true);
-    r.doll.strike(joints[part].bone, r.doll.middle(1), [1, 0, 0], 20);
-    r.step(6);
-    const [a, b] = [r.doll.middle(0), r.doll.middle(1)];
-    expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeGreaterThan(0.1);
-    expect(b[1]).toBeGreaterThan(0);
-    const n = model.bones.length;
-    for (const side of [0, 1] as const) {
-      const out = { wq: new Float32Array(n * 4), wp: new Float32Array(n * 3) };
-      r.doll.places(out, side);
-      expect([...out.wq, ...out.wp].every(Number.isFinite)).toBe(true);
-    }
   }, 60000);
 
   it.each([['ghoul', 'ghoul'], ['deep_one', 'ghoul'], ['cthulhu_cultist', 'deep_one']])('a foe slain where a %s already lies falls onto it, and neither is flung (%s)', (first, second) => {

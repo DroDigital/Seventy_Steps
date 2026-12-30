@@ -51,6 +51,7 @@ import type { AudioEngine } from './engine';
 import { createActFoley } from './actFoley';
 import { createBlowAudio } from './blowAudio';
 import { createFallAudio } from './fallAudio';
+import { createSeverAudio } from './severAudio';
 import { createGunAudio } from './gunAudio';
 import { createImpactEar } from './impactEar';
 import { createStruckAudio } from './struckAudio';
@@ -136,6 +137,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
   const impactEar = createImpactEar({ e, sampler, listener, right, occlusion }); // 2026-12-28: how blows, falls, breakages and shots are heard
   const blows = createBlowAudio(g, impactEar);
   const falls = createFallAudio({ g, ear: impactEar, fallen, old: (at) => void recorded('bodyfall', at, AUDIO.eventRange, { gain: FALL_MIX.old }) });
+  const severs = createSeverAudio(impactEar);
   const gun = createGunAudio({ g, ear: impactEar, duck: (amount) => e.duck(amount) });
   const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o), busy, falls.carried); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
@@ -347,6 +349,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game, fallen:
       blows.update();
       struck.update(seconds);
       falls.update(seconds);
+      severs.update(seconds);
       gun.update();
       foley.update(seconds, place);
       treads.update(seconds, place);

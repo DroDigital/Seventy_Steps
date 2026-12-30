@@ -103,6 +103,36 @@ export const BLOW_MIX = {
   mate: 0.85, // a companion's
 };
 
+/** A limb cut through (render/audio/severAudio.ts): the sound of it with a bone in it and without, how loud that matter is and its rate. */
+export interface SeverVoice {
+  bone: SampleSetId;
+  soft: SampleSetId;
+  gain: number;
+  pitch: number;
+}
+
+export const SEVER_VOICE: Readonly<Record<Matter, SeverVoice>> = {
+  flesh: { bone: 'severFlesh', soft: 'severSoft', gain: 1, pitch: 1 },
+  hide: { bone: 'severFlesh', soft: 'severSoft', gain: 1.05, pitch: 0.92 },
+  wet: { bone: 'severFlesh', soft: 'severSoft', gain: 0.95, pitch: 0.96 },
+  bone: { bone: 'severDry', soft: 'severDry', gain: 1.1, pitch: 0.94 },
+  chitin: { bone: 'severShell', soft: 'severShell', gain: 1, pitch: 1 },
+  dry: { bone: 'severDry', soft: 'severDry', gain: 1.1, pitch: 1.04 },
+  slime: { bone: 'severSoft', soft: 'severSoft', gain: 1, pitch: 0.88 },
+};
+
+export const SEVER_MIX = {
+  arm: 0.1, // metres: so thick a limb is heard as it was recorded...
+  loud: 0.3, // ...a thicker one the louder (the power of the ratio)...
+  deep: 0.24, // ...and the lower
+  gain: [0.55, 1.25] as readonly [number, number],
+  pitch: [0.68, 1.25] as readonly [number, number],
+  body: { from: 0.07, gain: 0.65, pitch: 0.9 }, // the weight that goes through it, from so many metres across
+  neck: { gain: 0.7, pitch: 0.9, delay: 0.018 }, // the bones of a neck
+  crowd: [1, 0.65, 0.45] as readonly number[], // several in one stroke, the thickest first...
+  apart: 0.045, // ...and the seconds between them
+};
+
 /** A blow on a guard: his own or another's. */
 export const GUARD_MIX = {
   held: { ring: 0.95, body: 0.55, give: 0.3 }, // the arm that holds, the weight that comes through it, the sleeve

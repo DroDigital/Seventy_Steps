@@ -171,7 +171,12 @@ void main() {
   bool blood = sh == SH_GOUT || sh == SH_SHEET || sh == SH_BURST;
   float a = vColor.a * mask(q, sh, vShape.y, vShape.z) * (blood ? 1.0 : softShare(vDepth)); // (round 113: thinning out where it meets the ground or a wall; blood is no cloud)
   vec3 lit = vColor.rgb * vLight;
-  if (blood) lit *= bloodSheen(q, sh, vShape.y, vShape.z) / (1.0 + ${BURSTS.holds} * max(vLight.r, max(vLight.g, vLight.b))); // (a strong light does not bleach it)
+  if (blood) {
+    vec2 sheen = bloodSheen(q, sh, vShape.y, vShape.z);
+    lit *= sheen.x;
+    lit += vLight * sheen.y * ${BURSTS.wet} * (1.0 - smoothstep(0.05, 0.3, max(vColor.r, max(vColor.g, vColor.b)))); // (what is all but black shows by its wet alone that it is a liquid)
+    lit /= 1.0 + ${BURSTS.holds} * max(vLight.r, max(vLight.g, vLight.b)); // (a strong light does not bleach it)
+  }
   if (a < 0.02) discard;
   vec3 col = mix(lit, uFogColor, vFog * uFogAmount);
   // Keep crisp retro dithering on bright sparks/glyphs while softly blending dark smoke/dust/puffs so they never stamp black polka-dots onto the sky.
@@ -321,7 +326,7 @@ export function createParticles(scene: THREE.Scene, ground?: (x: number, z: numb
         const speed = Math.hypot(p.vx, p.vy, p.vz);
         const plays = PLAYED.has(p.shape); // (its frame rides behind the point of its number)
         const long = plays ? 1 + p.stretch : DRAWN_OUT.has(p.shape) ? Math.max(1, 1 + p.stretch * speed) : 1;
-        shapes.setXYZW(n, p.shape, p.rot + p.spin * p.age, long, plays ? Math.floor(p.thick * BLOOD_SHEETS.kinds) + Math.min(0.999, t) : p.thick);
+        shapes.setXYZW(n, p.shape, p.rot + p.spin * p.age, long, plays ? Math.floor(p.thick * BLOOD_SHEETS.kinds) + Math.min(0.999, BURSTS.torn.opens[0] + (1 - BURSTS.torn.opens[0]) * t ** BURSTS.torn.opens[1]) : p.thick);
         vels.setXYZ(n, p.vx, p.vy, p.vz);
         live[n++] = p;
       }

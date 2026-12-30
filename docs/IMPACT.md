@@ -58,7 +58,7 @@ capsule moves with him, and with every living foe: what lies in the way is shoul
   A blow to the leg takes the leg first; a shot to the head cuts all of it at once.
 - **Nobody dies balanced on his knees**: what is still up after a moment is leaned on, a little more each instant, the way the blow went, until no part of its spine stands; and once its trunk is down its limbs lose their grip, so that what propped it slides out from under it.
 - **It lands**: every knock is known by its weight, its speed and the ground (`knocks.ts`). The sound is made from them, and dust, leaves or snow go up under what came down hard (`fallenDust.ts`).
-- **What was cut off** is the same body with one joint less: the arm falls as an arm, with its elbow and its hand.
+- **What was cut off** falls as what it is: the arm as an arm, with its elbow and its hand (§7).
 - **It lies there**: about three quarters of a minute, bleeding, moved when it is struck, kicked or walked through. Then, slowly, it goes the way its matter goes.
   At a rest, a death or a journey the ground is clear, because the foes stand again.
 - **Who does not**: what has a death of its own (every horror, and a boss's version of a common creature) and what has no body.
@@ -154,9 +154,11 @@ some 3 degrees whatever falls on him, so the foe's next blow is always seen.
   past it). A rest and a death clear the pieces away and mend nothing. Only a new journey sets it all up again.
 - **What nobody has struck costs nothing.** A thing is merged with all else of its material about it, as it always was; each knows which of the faces are its own
   (`drawnThings.ts`), and they are taken out when it breaks. Its pieces are a mesh to a material, for as long as they lie.
-- **A trap of the physics'**: a body put to sleep by hand while what it touches is awake has no floor when it wakes, and sinks through it (Rapier 0.21:
-  94 boards of 192 in a heap; none where the whole heap is put to sleep at once, or where it is left to the engine). `fallingPieces.ts` rubs what hardly moves until it lies, and
-  lets a heap sleep only as a whole.
+- **A heap comes to rest as wood does** (`fallingPieces.ts`): from 1.8 s after the last blow what trembles is rubbed to rest, but not what goes one way, however
+  slowly. That is a board on its way over, and rubbed like the rest it would stand in the air. What stands on its end by itself is sent over its flat side.
+  When all of it is slow, `fallen.ts` makes it as fast as the ground, until a blow, a walker, the loss of what it lay on, or something that comes down on it lets it go.
+- **A trap of the physics'** (Rapier 0.21): a body put to sleep by hand while what it touches is awake, or while a neighbour already sleeps, goes on sinking through its
+  floor and says that it sleeps. Nothing here is put to sleep by hand: what lies is held fixed.
 
 ## 6. The sound
 
@@ -170,6 +172,36 @@ As built (2026-12-28; `docs/SOUND.md`, "Hits and blows", has the whole of it): e
 stick, and ended in its own way. Stone is a wall's and the ground's, not a creature's. No blow falls as one of the last two did: one cracks on something hard, one goes in dull, one gives, one lands square,
 one slaps along. Where the physics carries a body its knocks are what is heard, and the old fall is silent. The bed and the music give way under a shot; the effects, and so every warning, do not.
 
+## 7. What a blade takes off
+
+The author, 2026-12-28: "Also improve the dismemberment to make it as realistic as possible." Until then a limb came off at one of its joints, wherever it had been struck; the skin about that joint closed to a point, so there was no
+wound to see, only a red cone; and of six killing cuts photographed, five took nothing off, though the edge was seen to pass through an arm or a neck.
+
+What is real, and is therefore held to (forensic descriptions of chop wounds and of amputations by blade; nothing here is drawn from a photograph of a person):
+
+- A blade parts a limb **where it crosses it, at the slant it crosses it at**, through the shaft of a bone as well as through a joint. The cut face is flat, not a cone.
+- **The face has its order**: skin, which draws back a finger's breadth; a pale line of fat, which bulges; dark red muscle in bundles, uneven, because each draws back as far as it can; in the middle bone, pale, standing proud, with the
+  dark of its marrow (one in an upper arm or a thigh, two in a forearm or a shin, a vertebra in a neck, with the windpipe before it). A keen edge leaves it clean; an axe bruises the lips and splinters the bone.
+- **For an instant it is almost dry**, and white where the fat and the bone are. Then it wells up, and is dark and wet. Arteries drive it out in time with the heart, weaker with each beat; then it only runs.
+- **What is off has only its weight**: it is not thrown. It drops as the blow leaves it, thuds, rolls, its joints loose, and leaves its own blood where it falls. What it hung from loses that weight and that prop: without a leg a body goes
+  over to that side, without a head it is slack at once.
+- **An arm can only do so much**: a felling axe goes through a man's thigh, a cutlass through his arm, the blade in a cane through a wrist or a thin forearm. What it cannot go through it opens to the bone.
+
+How it is made:
+
+- **The cut is where the drawn blade goes** (`limbCut.ts`). The blow brings the line of its edge as it lands and the way it goes: together they are a plane, and what that plane meets of the body, as it stands in that very frame, is met in the
+  order the edge comes to it. Each thing costs the arm as much as it is thick there, by its true section; when that is spent, or the trunk is met, the blade is stopped. A man's trunk is never parted; a thing as small as a cat may be.
+- **The mesh itself is cut** (`flesh.ts`, `modelCut.ts`): in the rest pose, by that plane carried back through the bone it crosses. Every triangle in the way is parted where the plane runs through it, both halves keep the
+  skin, the colours and the bones they had, and the ring in which they came apart is closed with a face of its own. It was a table in the row and a branch in the shader; now nothing that is whole pays for it, a second cut is the same step over again,
+  and each half throws its own shadow.
+- **The face is built, not painted** (`stumpCap.ts`): the skin drawn back in tongues, the fat, the muscle, the bone standing out of it, each at its own height, and its page is of the creature's own matter (`fleshPage.ts`): meat, a hide's thick
+  rind, a fish's pale flesh with gristle for bone, a shell with strings of pulp in it, a mummy's dry fibre. It is drawn by the body's own shader with another page, so nothing has to be compiled in the middle of a fight. The blood wells up in it by steps.
+- **What comes off is a body of its own** (`physics/doll.ts`): the bone that was cut is two pieces, the elbow and the wrist past it go with the far one, and a hand or a head that was too light to have a body of its own is given one. It can be cut again as it lies, and so can the rest.
+- **It bleeds from both ends** (`modelBleed.ts`): the stump by the heart, along the way it points; the piece only drains.
+- **It is heard**: the chop through bone and the wet parting of what is round it come with the blow, and the thud with the fall (§6).
+- **Kept from before**: only the investigator's own killing cut takes off what a creature fights with; in a fight it is only what no blow of its own uses (a ghoul's ear); a horror's death stays its own; what has no bones splits, what is dry breaks
+  off; the star-spawn's limbs draw themselves back; Settings › Accessibility › Gore switches it off.
+
 ## Measured, and how it was judged
 
 (Filled in as each part is done.)
@@ -177,3 +209,11 @@ one slaps along. Where the physics carries a body its knocks are what is heard, 
 **The sound**: rendered offline before and after, some sixty cases, and compared by loudness, peak, attack, spectrum and likeness (the table is in `docs/SOUND.md`). Before, the three blades gave one and the same sound
 and a creature's matter was not heard; now every arm on every matter is its own. A pile of blows no longer reaches full scale, a warning stands as clear of five blows as it did, and a shot has a crack some 11 dB
 stronger and dies away as its place does. **Not judged: nobody has listened.** It was chosen by measure and by picture; how it feels in the hand and to the ear is still owed.
+
+**What breaks (§5), 2026-12-28.** All 1319 things were counted and 656 of them hold something (49.7 %; 49.4 to 50.0 % on the four journeys after). At most 148 stand in the
+player's view at once, half the time 3 or fewer: all of them stay merged with their material, and cost no draw of their own until one is struck.
+Every form was broken on a bench (the page of the game's own renderer, and the same falls in Node), pushed as a man pushes: 2 pieces (a cross) to 84 (a rack of four casks). In
+276 falls of all 23, half of them on uneven ground, 6192 pieces, none went faster than 6 m/s, none sank, none was left in the air, and the heaps were at rest: half of them by 2.7 s, nine of ten by 4.5, the last by 6.1. While it falls, a step of the physics took 0.3 to 3 ms for
+a table, a crate, a coffin, a shelf or a jar, 3 to 6 for a cask and 7 for the rack, about twice that on uneven ground, on a machine with three other jobs on its four cores; fourteen heaps that lie, 400 pieces, 2 ms.
+The one dear frame is that of the break itself, there to cut the pieces, make their meshes and give them bodies: 3 ms for a table, 6 for a fence, 12 for a crate, 10 to 20 for a coffin, 20 to 40 for a cask, some 40 for a shelf or a jar, 65 to 95 for
+the rack. What that is on a player's machine has not been measured. The pieces add some 5 to 40 draws to a frame of 370 to 570 while they lie.

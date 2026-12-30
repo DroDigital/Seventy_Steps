@@ -40,12 +40,15 @@ const MATTERS: Readonly<Record<string, Matter>> = {
 /** The matter of a creature by its key (`id` or `id#variant`): flesh, if nothing says otherwise. */
 export const matterOf = (key: string): Matter => MATTERS[assetOwner(key.split('#')[0])] ?? 'flesh';
 
-/** How much of a body a killing cut may take off, as a share of its weight, by a light blow and a heavy one: an axe takes a leg or a head, a sword-cane a hand or an arm, a razor a finger's breadth. (What it cannot take off it opens.) */
-export const TAKES: Readonly<Record<WeaponPush, readonly [light: number, heavy: number]>> = {
-  axe: [0.24, 0.6],
-  cutlass: [0.16, 0.34],
-  rapier: [0.05, 0.13],
-  cane: [0.05, 0.13],
-  razor: [0.015, 0.035],
+/** Metres of a limb, bone and all, that a killing blow goes through, by a light one and a heavy one (docs/IMPACT.md §7): a felling axe a man's thigh, a cutlass his arm, the blade in a cane his wrist or a thin
+ * forearm, a razor nothing but an ear or a finger. (What it does not go through it opens.) A point and a round part nothing. */
+export const SEVERS: Readonly<Record<WeaponPush, readonly [light: number, heavy: number]>> = {
+  axe: [0.13, 0.22],
+  cutlass: [0.105, 0.155],
+  rapier: [0.05, 0.085],
+  cane: [0.055, 0.09],
+  razor: [0.02, 0.03],
   revolver: [0, 0],
 };
+/** How much harder than flesh each matter is to go through: a limb of it counts for so many times its breadth. */
+export const TOUGH: Readonly<Record<Matter, number>> = { flesh: 1, hide: 1.15, wet: 0.95, bone: 1.2, chitin: 1.1, dry: 0.75, slime: 0.5 };

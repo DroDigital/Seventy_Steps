@@ -5,8 +5,6 @@
  * the sword in its hand. A limb too thin for the piece gives way beneath it. Pure: no Three.js, and the ground is a function.
  */
 
-import type { CreatureModel } from './modelFormat';
-import type { PartJoint } from './modelParts';
 import { pointOn } from './modelPose';
 
 const LIE = {
@@ -52,9 +50,8 @@ export interface Falling {
 
 interface Place { x: number; y: number; z: number }
 
-/** The parts `below` a joint as one piece, cut at `hinge` (the joint, in the world) by a blade that goes along `way`: thrown with `vel`, turning at `spin`, over `floor`. */
-export function cutLoose(model: CreatureModel, mats: Float32Array, scale: number, joint: PartJoint, hinge: Place, way: readonly [number, number], vel: Falling['vel'], spin: number, floor: number): Falling {
-  const capsules = joint.below.flatMap((p) => model.parts[p].capsules);
+/** What came off a body as one stiff piece, of these `capsules` (each its bone, two ends and a radius), cut at `hinge` (in the world) by a blade that goes along `way`: thrown with `vel`, turning at `spin`, over `floor`. */
+export function cutLoose(capsules: readonly (readonly number[])[], mats: Float32Array, scale: number, hinge: Place, way: readonly [number, number], vel: Falling['vel'], spin: number, floor: number): Falling {
   const thick = Math.max(...capsules.map((c) => c[7])) * scale;
   const at = { x: 0, y: 0, z: 0 };
   const seen = (bone: number, x: number, y: number, z: number): number[] => {

@@ -13,7 +13,7 @@ import { hitCentre } from '../../systems/combat';
 import type { Entity } from '../../core/ecs';
 import { isPilot, pilotOf } from '../../systems/seats';
 import { foePush, PUSH, type WeaponPush } from '../../data/impact';
-import { drawnBlade } from '../drawnBlade';
+import { drawnBlade, type Edge } from '../drawnBlade';
 
 /** The outcomes of a blow that opens a body: those that land, a shot that breaks a wind-up, and what goes through a guard it breaks. */
 export const WOUNDS: ReadonlySet<HitOutcome> = new Set<HitOutcome>(['hit', 'stagger', 'riposte', 'kill', 'interrupted', 'guardBreak']);
@@ -32,6 +32,7 @@ export interface Blow {
   weight: number; // 0..1 by the damage done
   arm?: WeaponPush; // what the investigator struck it with
   push?: number; // newton-seconds it gives (data/impact.ts)
+  edge?: Edge; // the weapon he cuts with, as it is drawn there
 }
 
 const CARRIES = 0.35; // a blade goes across, and the arm and the step behind it carry what it strikes on, away from him: so much of that to the blade's own way
@@ -87,7 +88,7 @@ export function createBlowReader(g: Game): { read(attacker: Entity, target: Enti
     if (blade?.way) {
       const { way } = blade;
       const [dx, dy, dz] = unit(way.x - base.ax * CARRIES, way.y, way.z - base.az * CARRIES);
-      return { ...base, kind, points: blade.points, dx, dy, dz, heavy, cuts };
+      return { ...base, kind, points: blade.points, dx, dy, dz, heavy, cuts, edge: cuts ? { from: blade.from, to: blade.to, way } : undefined };
     }
     const [w0, w1] = def.hit.window;
     const share = (f: number): number => Math.min(1, Math.max(0, (f - w0) / Math.max(1, w1 - w0)));
