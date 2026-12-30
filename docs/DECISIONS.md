@@ -8662,15 +8662,25 @@ All of it is in docs/VEIL.md. What was decided, and why:
   On twelve, two runs had every test done in 8 minutes 11 seconds and in 7 minutes 7, 877 files and 10,785 tests, all green. With four pushes in ten minutes all twenty machines were taken, and a run took 12: most of that was waiting for a machine, `validate` too.
 - **What it costs.** Thirteen machines at once for each push, and two more for the demo and the code scanning, of the twenty GitHub gives a free account: two pushes in the same minutes wait for one another. A machine of GitHub's is now and then half as quick as another, and the whole waits for the slowest.
 
-## 2026-12-30, the release builds reach their title again (the author: "Fix release builds")
+## 2026-12-30: three.js 0.188, and the test it made slow (asked: "resolve conflicts on the 3 dependabot PRs and merge them")
 
-- **What it was.** Since the title in black water (pull request 534) every packed build failed on GitHub, on Windows, on the Mac and on Linux: "the title never appeared", after three and a half minutes. The game was never at fault. Packed and started here the way GitHub starts it, it stood at
-  its menu, "New game" lit, and the check said that it did not.
-- **Why.** The check held the title for reached when "New game" could be seen *and* the old black veil (`canvas[data-veil]`) was clear. The new opening has no such veil, so it waited for one for ever. It looked for the page of the brightness besides, which has been gone for longer.
-- **What was done.** The check (`desktop/atTitle.js`) asks what whoever sits there would: does "New game" stand with nothing over it, and are its letters in the picture the window shows? It leans on no other part of the page. Tried both ways on the packed game: it passes at the menu, and with a black
-  sheet laid over the page it fails and says that nothing is seen.
-- **So that it is known the same day.** Only the release build could say it, and that runs for few changes and is slow. `tests/pageMarks.test.ts`, in the everyday check, holds that every mark on the page the shell or a tool looks for is still set by the game. It found one more: `tools/programs.mjs`
-  waited for the same veil, and works again. The release build now runs for changes to what the opening is made of too (`ready.ts`, `deep.ts`, `boot.ts`, `index.html`).
-- **Considered and set aside.** Giving the new opening a `data-veil` to be found: one line, and the next opening would have broken it again.
-- **What was measured.** With no graphics card the menu comes after 49 seconds, where it had taken 3: what is made ready before it has 45 seconds at the most (docs/TITLE.md), and there it takes them all. The check of the Mac's one app for both processors gave up after 60, and has 210 now, as
-  the others have.
+- **Merged**: minimatch 11.0.31 (#536), tar 8.2.3 (#533), and three.js 0.188 with its types and Vite 8.4.6 (#532). None of them clashed, with `main` or with each other.
+- **What three.js 0.188 changes here.** Nothing one sees: the title, the witch house's garret and Cthulhu were photographed on both versions, and only what moves differed. Its own ray-picking is slower. The game does not use it in play (only the world editor does, for a click); fourteen of the tests do.
+- **One test ran out of its time by that**, 33 s of 30 with the machine shared: the floor of the crypt on Yaddith-Gho, which tried every face of the hall for each of 1,681 rays (15 to 18 s before, 20 to 26 after). The hall has a search tree in that test now (`three-mesh-bvh`, which the game has already): 0.3 s.
+  1,752 rays asked both ways were answered alike. No ray and no assertion fewer, and its limit is as it was.
+- **What fell short.** The frame rate on 0.188 was not measured: there is no graphics card here.
+
+## 2026-12-30, the release builds reach their title again, and the menu is seen as soon as it opens (the author: "Fix release builds")
+
+- **What it was.** Since the title in black water (pull request 534) every packed build failed on GitHub, on Windows, on the Mac and on Linux: "the title never appeared", after three and a half minutes. There were two faults, and the first hid the second.
+- **The check looked for what is gone.** It held the title for reached when "New game" could be seen *and* the old black veil (`canvas[data-veil]`) was clear. The new opening has no such veil. It asks now what whoever sits there would (`desktop/atTitle.js`): does "New game" stand with nothing over
+  it, and are its letters in the picture the window shows? It leans on no other part of the page, answers on time whatever it is waiting for, says when the page last answered, when the menu first stood and when the last picture came, and prints the last picture of a start that failed.
+- **The menu opened, and was not seen.** That is what the mended check found, on Windows, where I had first held the game to be without fault. The phase before the menu asked the driver for all its 170 shader programs at once. A driver makes them in turn on a few threads, and the page's own
+  pictures need those threads too: a menu that opened over them, at the 45 seconds that are the most it may take, stood on the page and was not seen until the last was made. Photographed from outside the game, with no graphics card, the screen stood still for 14 seconds on Linux; on GitHub's
+  Windows machine no picture came in three minutes.
+- **What was done.** Only as many programs are under way as there are threads to make them, whoever asks, and one at a time once the menu is open (`render/programsAhead.ts`, held by `tests/programsAhead.test.ts`). Where the processor draws, none is made ahead (`render/stage.ts`).
+- **So that it is known the same day.** `tests/pageMarks.test.ts`, in the everyday check, holds that every mark on the page the shell or a tool looks for is still set by the game. It found one more: `tools/programs.mjs` waited for the same veil, and works again. The release build now runs for changes
+  to what the opening is made of too.
+- **Considered and set aside.** Giving the new opening a `data-veil` to be found: one line, and it would have hidden the second fault. One program at a time everywhere: with no graphics card it froze as long as all at once, for the driver says a program is ready while it is still at work on it.
+- **What was measured, with no graphics card.** On Linux the menu is seen after 18 seconds, where it was 46, and the screen never stands still before it; on Windows the check passes after 34, where it had not in 210.
+- **What fell short.** With no graphics card, about 20 still seconds now come after "New game" is chosen, when the world's own programs are made: the opening words come at the same moment as before (57 seconds in). No graphics card was at hand.

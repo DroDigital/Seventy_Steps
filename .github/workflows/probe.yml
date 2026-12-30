@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ahead: [all, few, none]
+        ahead: [all, few]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           nproc
-          python -W ignore .github/probe/screen.py 400 > screen.txt &
-          node tools/smoke_packaged.mjs --timeout 420 | cut -c1-700 || true
+          python -W ignore .github/probe/screen.py 125 > screen.txt &
+          node tools/smoke_packaged.mjs --hold 120 --timeout 160 | cut -c1-700 || true
           wait
           cat screen.txt
