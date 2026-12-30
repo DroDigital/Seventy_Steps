@@ -6,3 +6,4 @@
 export { ColliderDesc } from '@dimforge/rapier3d';
 export { createDoll } from './doll';
 export { createFallen, looseBody } from './fallen';
+export { rehearse } from './rehearse';

@@ -28,6 +28,7 @@ import { fleshPage, PAGE } from './fleshPage';
 import type { CreatureModel, ModelLod } from './modelFormat';
 import { GLOBES_MOST } from '../shaders/globes';
 import { MOMENTS, wantMoments } from '../moments';
+import { emptyBox, layBounds, reachOf, type Reach } from './modelBounds';
 import { globesOf } from './modelGlobes';
 import { beyondOf } from './modelBeyond';
 import { gleamOf } from './modelGleam';
@@ -127,6 +128,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
   });
   const beyond = beyondOf(model);
   const gleam = gleamOf(model);
+  const own = deathKey(model.id);
   const opening: Record<string, THREE.IUniform> = beyond ? {
     uBeyondAt: { value: new THREE.Vector4(beyond.at, beyond.frame, beyond.deep, 0) },
     uBeyondRect: { value: new THREE.Vector4(...beyond.outline) },
@@ -162,7 +164,6 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       const v = (a: readonly number[]) => ({ value: new THREE.Vector3(a[0], a[1], a[2]) });
       Object.assign(m.uniforms, { uWhirl: { value: new THREE.Vector4(whirl.bone, model.bones[whirl.bone].parent, whirl.r, 0) }, uWhirlAt: v(whirl.at), uWhirlAxis: v(whirl.axis), uWhirlAcross: v(whirl.across) });
     }
-    const own = deathKey(model.id);
     m.uniforms.uDeath.value = own === undefined ? -1 : DEATH_KEYS.indexOf(own); // a horror's own death (shaders/deathModel.ts)
     const far = FAR_READ[model.id]; // how it still reads far off (data/creatureFx.ts)
     if (far) {
@@ -292,7 +293,17 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     raws.set(key, m);
     return m;
   };
-  const carved = new Set<{ geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh }>();
+  interface CarvedMesh { geo: THREE.InstancedBufferGeometry; row: THREE.InstancedBufferAttribute; mesh: THREE.Mesh; reach: Reach | null }
+  const carved = new Set<CarvedMesh>();
+  /** Tells the pictures where what a blade has parted lies now: one that does not look its way leaves it out. */
+  const bound = ({ geo, row, reach }: CarvedMesh): void => {
+    if (!reach) return;
+    const box = emptyBox();
+    for (let i = 0; i < geo.instanceCount; i++) layBounds(reach, rows, row.getX(i) * stride, box);
+    const [x0, y0, z0, x1, y1, z1] = box;
+    geo.boundingSphere!.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    geo.boundingSphere!.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
+  };
   let used = 0;
   let triangles = 0;
   return {
@@ -309,19 +320,21 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
       const { geo, row } = geometryOf(flesh.carried, flesh.index, 2); // (a body whose death leaves some of it behind is drawn twice: modelRemains.ts)
       geo.addGroup(0, flesh.raw, 0);
       geo.addGroup(flesh.raw, flesh.index.length - flesh.raw, 1);
+      const reach = own === undefined && !beyond ? reachOf(model, flesh.carried, flesh.index, wrong) : null; // (a horror's own death moves its flesh as no bone does: shaders/deathModel.ts)
+      geo.boundingSphere = new THREE.Sphere();
       const mesh = new THREE.Mesh(geo, [material, rawOf(matter, spilt)]);
-      mesh.frustumCulled = false;
+      mesh.frustumCulled = reach !== null;
       mesh.name = `creature:${model.id}:${skin}:cut`;
       mesh.visible = false;
       scene.add(mesh);
       const shade = new THREE.Mesh(geo, cast);
-      shade.frustumCulled = false;
+      shade.frustumCulled = reach !== null;
       const leave = castSilhouettes.enlist(shade, () => MODELS.shadows && geo.instanceCount > 0, false);
-      const own = { geo, row, mesh };
-      carved.add(own);
+      const its = { geo, row, mesh, reach };
+      carved.add(its);
       return {
         put() {
-          if (used >= capacity || geo.instanceCount >= row.count || !carved.has(own)) return -1;
+          if (used >= capacity || geo.instanceCount >= row.count || !carved.has(its)) return -1;
           row.setX(geo.instanceCount++, used);
           triangles += flesh.index.length / 3;
           return used++;
@@ -330,7 +343,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
           geo.getAttribute('uv').needsUpdate = true;
         },
         drop() {
-          if (!carved.delete(own)) return;
+          if (!carved.delete(its)) return;
           scene.remove(mesh);
           leave();
           geo.dispose();
@@ -352,6 +365,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
         l.mesh.visible = l.geo.instanceCount > 0;
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;
       }
+      for (const c of carved) if (c.geo.instanceCount > 0) bound(c);
       if (used > 0) { // only the rows in use are sent: most are room for a crowd (2026-12-25)
         bones.clearUpdateRanges();
         for (let r = 0; r < used; r++) bones.addUpdateRange(r * stride, stride);

@@ -27,6 +27,7 @@ import type { Posed } from './bodyPoints';
 import { layGore, type GoreBody } from './goreBody';
 import { writeBone } from './modelBones';
 import { pushOf, type Blow } from './modelBlows';
+import { pages } from './fleshPage';
 import { lengths, type Cut } from './modelCut';
 import { drapeBones } from './modelDrape';
 import type { CreatureModel } from './modelFormat';
@@ -368,7 +369,7 @@ export function createModelFallen(g: Game, host: PhysicsHost | undefined, blood:
       gore.renew(id);
     },
     draw(time, dt, put) {
-      if (!plans.on(1.2)) lengths.on(1.2);
+      if (!plans.on(1.2) && !lengths.on(1.2)) pages.on(1.2);
       disturb(time);
       let drawn = 0;
       for (const r of all()) {

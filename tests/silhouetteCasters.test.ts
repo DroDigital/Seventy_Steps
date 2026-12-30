@@ -45,6 +45,22 @@ describe('the silhouette casters', () => {
     });
   });
 
+  it('find what a blade took off where it lies, not where the body it came from stands', () => {
+    const casters = createSilhouetteCasters();
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(5, 0.1, 0), 0.4); // (told each frame: render/models/modelBatch.ts `bound`)
+    let lies = true;
+    casters.enlist(new THREE.Mesh(geo), () => lies, false);
+    casters.begin(new THREE.Vector3(1, 0, 0));
+    casters.stand(0, 0, 0, 1.2); // its body, five metres off
+    const near = (x: number) => (b: { x: number; y: number; z: number; r: number }): boolean => Math.hypot(b.x - x, b.y, b.z) < b.r + 0.5;
+    expect(casters.within(near(0))).toBe(true);
+    expect(casters.within(near(5)), 'the arm').toBe(true);
+    expect(casters.within(near(2.8)), 'nothing lies between them').toBe(false);
+    lies = false;
+    expect(casters.within(near(5)), 'and nothing once it is gone').toBe(false);
+  });
+
   it('forget what was taken before when they take again', () => {
     const casters = createSilhouetteCasters();
     casters.adopt(batches());
