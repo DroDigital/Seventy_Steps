@@ -9194,6 +9194,30 @@ drawn, 14 to 25 degrees a frame at its quickest where it was 6 to 15, taken up a
 
 `player_shots.mjs kneel` photographs him getting up.
 
+## 2026-12-30, the fog at a dungeon's door, and the shadows on the investigator (the author, with a recording: "Upon entering a dungeon, the fog immediately dissipates. Also the investigator exhibits anomalous shadow artifacts. Please troubleshoot and resolve both issues.")
+
+**The fog: why.** The mist was one thing for the whole picture, the land's or a crypt's, by where the lens was. From the road the Library's hall stood full of the land's mist; on the frame the lens went under the roof the current about the feet, the moon's shafts and the swell of the banks were put out at once and the
+rest eased away in a second or two. Of all the numbers the picture is made from, three leapt on that frame (`uFogAir.w`, `uShadow.x` twice) and the current was switched off. It had been mended once before (round 58, the review of PR 147: the mist's tone eased across the threshold), and the living current of PR 470 (2026-12-23) brought it back, because it asked the same question: is the lens under a roof?
+
+**What was chosen.** Each place has its own mist, and the lens has no say in it (docs/ATMOSPHERE.md, "Through a door"). The land's comes in at a door, lies along the floor and thins over 22 metres, through the doors within too. Easing every number over a longer time was the smaller mend and the worse one: the hall
+would still have emptied before the eyes of whoever stood still in the door. How far it reaches was tried at 9, 12, 15, 16 and 22 metres: at 9 it was gone at the third step. The current about the feet, deep inside, is kept to a breath (0.08), because more of it hid the far floor of every dark room, and the dungeons' dark is liked.
+The tall banks were first stopped at the sill; most of what one sees in the hall from the road is those banks, so it stood half empty. They come in, and lie no higher than the waist.
+
+**Also mended, being the same fault.** From inside, the doorway was a dark blank: the sky closed, the moon's shadows and the rain left off as the lens went in. The night, the street and the rain are seen through it now. The land grows wet while one waits indoors, so the mist after rain is there on coming out. A journey to another land no longer shows the last land's mist for some seconds.
+
+**The shadows: why.** Eight lamps with six faces each are too many maps to draw in one frame, so they were drawn in turns (2026-12-28), the bodies in them too. A body at a run had stepped into its own shadow of one to four frames before, and patches of dark jumped over the coat.
+
+**What was chosen.** What stands is drawn in turns, as before, into maps that are kept; every frame they are laid into the maps that are read, and what moves is drawn over them. Drawing all of it every frame cures it too, at five times the work. A larger bias would have hidden it and let every shadow come away from the foot, which is what 2026-12-28 was asked to mend.
+
+**Measured.** The coat's brightness, the largest step from one frame to the next, of 255: in the Library's hall 10.4 before and 1.1 now (1.0 with every map drawn every frame); under a street lamp 4.1 and 1.1. With his new arms and sleeves, which came into `main` the same day, 1.2. On the step through the door nothing leaps. A room's own mist, deep inside, in twenty dungeons: as it was, within 2%. Out of doors every number of the mist is as it was, to the
+fourth place. The lamps' maps: 237 draws a frame before, 249 now, 444,000 triangles and 472,000; a second set of maps in the card's memory, some 60 MB. The roofs' map: 2 to 7 ms of the processor every ten metres, here. A whole picture, drawn in software: the same out of doors, 5 to 35% longer in an entrance hall, which now costs what the road before it does.
+
+**Looked at.** The Library, the Witch House, the marsh tomb, the Starry Wisdom's church and the sculptor's studio, going in; the Library coming out, in clear weather and in a storm; the Witch House's garret; the Stairs of Slumber; Muñoz's parlour. Five rounds.
+
+**What fell short.** The frame rate on a real graphics card was not seen. A creature's shadow goes the same way as the investigator's, but the one photographed frame by frame, a ghoul walking up the Library's hall, had hardly flickered before (its chest's largest step 1.5, and 1.3 now): no gain can be claimed for the creatures. No sound was touched.
+
+**Left as it is.** A thing swung by its shader alone, as a chandelier is, counts as standing, and its shadow may be four frames old. No omen in the sky is seen through a door.
+
 ## 2026-12-30, what a great fight costs (the author: "The game is really laggy now after the gore and ragdoll update, troubleshoot and fix the performance.")
 
 - **What it was**: ten causes, each found by a profile of the same fight in the game before that update, as it shipped, and as it was mended, and told with its cost in docs/IMPACT.md, "What a fight costs". The physics of the dead was the greatest (every joint reckoned forty times a step, every lump of flesh with the body it lay on, every finger of a heap against every other, and two steps to any

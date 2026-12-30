@@ -15,6 +15,7 @@ import { buildRealmPalette, gradeTints, PALETTE_DEFINES } from './realmPalette';
 import { WAKE_SLOTS } from './shaders/fog';
 import { POST_FRAG, POST_VERT } from './shaders/post';
 import { LAMP_SLOTS } from './shaders/world';
+import { ROOF_MAP } from './roofMap';
 import { WATER_MAP } from './waterMap';
 import { worldUniforms } from './worldMaterial';
 
@@ -29,6 +30,11 @@ function createUniforms(source: THREE.Texture, depth: THREE.Texture | null, pale
     uFlow: { value: new THREE.Vector4(0, 0, 0, 0) },
     tWaterMap: { value: WATER_MAP.texture }, // where water lies, which the mist is thin over (render/waterMap.ts; 2026-12-23)
     uWaterMap: WATER_MAP.window,
+    tRoofMap: { value: ROOF_MAP.texture }, // what is under a roof, whose mist is its own (render/roofMap.ts; 2026-12-30)
+    uRoofMap: ROOF_MAP.window,
+    uCrypt: { value: new THREE.Vector4(0, 1, 0, 0) }, // that mist, as uFog and uFogAir are the open air's: none until a frame sets it (volumetricFog.ts)
+    uCryptColor: { value: new THREE.Vector4() },
+    uCryptFloor: { value: new THREE.Vector2(1, 1) },
     uProjInv: { value: new THREE.Matrix4() },
     uCamWorld: { value: new THREE.Matrix4() },
     uCamPos: { value: new THREE.Vector3() },

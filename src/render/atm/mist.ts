@@ -6,6 +6,8 @@
  * in volumetricFog.ts, which reads the weather itself.
  */
 
+import { roofedAt } from '../../world/terrain';
+import { seesOut } from '../../world/openings';
 import type { AtmContext, AtmPart } from '../atmosphere';
 import { createLampAim } from '../lampAim';
 import { createMoonShafts } from '../moonShafts';
@@ -15,14 +17,15 @@ import { worldUniforms } from '../worldMaterial';
 
 export function createMistLight(ctx: AtmContext): AtmPart {
   const shafts = createMoonShafts(ctx.parts.post);
-  const aims = createLampAim(ctx.parts.post);
-  const spill = createWindowSpill(ctx.g);
+  const outdoors = (s: { x: number; z: number }): boolean => !roofedAt(s.x, s.z); // (2026-12-30: by where each light is, and not the lens: the street's lamps all let go of their aim as one stepped in at a door)
+  const aims = createLampAim(ctx.parts.post, outdoors);
+  const spill = createWindowSpill(ctx.g, outdoors);
   return {
-    update(_camera, time, enclosed) {
-      const open = !enclosed && !!ctx.g.overworld; // a roof, a dungeon or the arena keeps its own light
-      shafts.update(time, worldUniforms.uLightDir.value.y, MIST.thickness, ctx.g.overworld?.weather, open);
-      aims.update(open);
-      spill.update(time, open);
+    update(camera, time) {
+      const world = !!ctx.g.overworld; // the arena keeps its own light, and so does a room under a roof
+      shafts.update(time, worldUniforms.uLightDir.value.y, MIST.open, ctx.g.overworld?.weather, world && seesOut(camera.position.x, camera.position.z));
+      aims.update(world);
+      spill.update(time, world);
     },
   };
 }

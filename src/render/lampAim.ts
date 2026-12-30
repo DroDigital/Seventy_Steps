@@ -26,11 +26,12 @@ export function aimOf(s: LightSpot, out: THREE.Vector4 = new THREE.Vector4()): T
 }
 
 export interface LampAim {
-  /** Each drawn frame, after the lights are chosen (worldLights.ts): `on` is false in a room under a roof, where every light but a stage's great ones is all round, as it was. */
+  /** Each drawn frame, after the lights are chosen (worldLights.ts): `on` is false in the arena, where every light but a stage's great ones is all round, as those of a room under a roof are. */
   update(on: boolean): void;
 }
 
-export function createLampAim(post: PostPass): LampAim {
+/** `outdoors`: whether a light is under the open sky. */
+export function createLampAim(post: PostPass, outdoors: (s: LightSpot) => boolean = () => true): LampAim {
   const aims = post.uniforms.uLampAim.value;
   let kept = 0; // the slots last written, so a frame that has none leaves them all round at once
   return {
@@ -38,7 +39,11 @@ export function createLampAim(post: PostPass): LampAim {
       const seen = LIGHT_VIEW.seen;
       let n = 0;
       const lights = LAMP_SLOTS - LIGHT_VIEW.flashes; // (the farthest slots are a flash's for its moment: worldLights.ts, flashLights.ts)
-      for (; n < lights && n < seen.length && (on || seen[n].s.key); n++) aimOf(seen[n].s, aims[n]); // (a stage's great lights are the first of them, and hold to theirs under a roof too)
+      for (; n < lights && n < seen.length; n++) { // (a stage's great lights hold to theirs under a roof too)
+        const s = seen[n].s;
+        if (s.key || (on && outdoors(s))) aimOf(s, aims[n]);
+        else aims[n].set(0, 0, 0, 0);
+      }
       for (let i = n; i < kept; i++) aims[i].set(0, 0, 0, 0);
       kept = n;
     },

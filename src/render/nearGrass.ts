@@ -87,8 +87,8 @@ export interface NearGrass {
   readonly meshes: readonly THREE.InstancedMesh[];
   /** The blades close to, at the clumps' own places. */
   readonly close: THREE.InstancedMesh;
-  /** Each drawn frame: `enclosed`, under a roof (none is laid there). */
-  update(enclosed: boolean): void;
+  /** Each drawn frame: `hidden`, so far under a roof that none of it is to be seen. */
+  update(hidden: boolean): void;
 }
 
 /** How far the clumps go, and what a layer that ends `field` metres off wears: how far that is, is written into its shader. */
@@ -166,9 +166,9 @@ export function createNearGrass(scene: THREE.Scene, g: Game): NearGrass {
   return {
     meshes,
     close,
-    update(enclosed) {
+    update(hidden) {
       const tr = g.ecs.c.transform.get(g.player.id);
-      const shown = !!tr && !!g.overworld && !enclosed;
+      const shown = !!tr && !!g.overworld && !hidden;
       for (const mesh of all) mesh.visible = shown && mesh.count > 0;
       if (!shown || !tr) return;
       const [pi, pj] = [Math.floor(tr.pos.x / cell), Math.floor(tr.pos.z / cell)];

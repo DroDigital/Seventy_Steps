@@ -73,19 +73,19 @@ describe('the Stairs of Slumber, a realm of their own (round 123)', () => {
 
   it('on the stairs the mist thickens the dark, not the lantern\'s glow: it lights as much of it as of a crypt\'s', () => {
     const v = (n: number) => ({ value: n === 3 ? new THREE.Vector3() : new THREE.Vector4() });
-    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v(3), uFog: v(4), uFogAir: v(4), uFogColor: v(3), uFogDrift: v(3), uFogLantern: { value: 0 }, uFogGlow: { value: 0 } };
+    const uniforms = { uProjInv: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: v(3), uFog: v(4), uFogAir: v(4), uFogColor: v(3), uFogDrift: v(3), uFogLantern: { value: 0 }, uFogGlow: { value: 0 }, uCrypt: v(4), uCryptColor: v(4), uCryptFloor: { value: new THREE.Vector2() } };
     const fog = createVolumetricFog({ uniforms } as unknown as PostPass);
     const camera = new THREE.PerspectiveCamera();
     const frame = (descent: number | null) => ({ region: 'slumber_stairs', enclosed: true, ground: 0, stress: 0, setting: 1, descent });
     fog.update(camera, 1, frame(null));
-    const [crypt, lantern, lamps] = [uniforms.uFog.value.x, uniforms.uFogLantern.value, uniforms.uFogGlow.value];
+    const [crypt, lantern, lamps] = [uniforms.uCrypt.value.x, uniforms.uFogLantern.value, uniforms.uFogGlow.value];
     expect([lantern, lamps]).toEqual([FOG.lantern, FOG.glow]); // off the stairs, as ever
     fog.snap();
     fog.update(camera, 2, frame(1));
-    const thick = uniforms.uFog.value.x / crypt;
+    const thick = uniforms.uCrypt.value.x / crypt;
     expect(thick).toBeCloseTo(SLUMBER.mist.max, 5); // the deepest floor's mist is six times a crypt's...
     expect(uniforms.uFogLantern.value * thick).toBeCloseTo(FOG.lantern, 5); // ...and the lantern's glow in it no more than in a crypt's
     expect(uniforms.uFogGlow.value * thick).toBeCloseTo(FOG.glow * Math.sqrt(SLUMBER.mist.max), 5); // a fire still blooms in it
-    expect(Math.max(uniforms.uFogColor.value.x, uniforms.uFogColor.value.y, uniforms.uFogColor.value.z)).toBeLessThan(0.08); // and the mist's own light is next to none
+    expect(Math.max(uniforms.uCryptColor.value.x, uniforms.uCryptColor.value.y, uniforms.uCryptColor.value.z)).toBeLessThan(0.08); // and the mist's own light is next to none
   });
 });

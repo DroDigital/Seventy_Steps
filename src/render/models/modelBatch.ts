@@ -231,6 +231,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     if (!ribbons) castSilhouettes.join(new THREE.Mesh(geo, cast), () => MODELS.shadows && geo.instanceCount > 0); // (a form casts no shadow: there is nothing there to stop the light)
     return { geo, row, mesh, tris: lod.tris };
   };
+  const reach = 1.4 * Math.max(...[0, 1, 2].map((i) => Math.max(Math.abs(model.box[i]!), Math.abs(model.box[i + 3]!)))) * Math.SQRT2; // how far from where it stands any of it may be, whatever it does
   const levels = (form ? [form.lod] : model.lods).map((lod, i) => level(lod, i, form, material));
   const veil = veils ? level(veils.lod, 0, veils, dress(true, pageTexture(model, veilPage(model), filter))) : null; // (every level of detail wears them)
   const all = veil ? [...levels, veil] : levels;
@@ -359,6 +360,7 @@ export function createModelBatch(scene: THREE.Scene, model: CreatureModel, skin:
     },
     finish() {
       fur?.finish();
+      if (!form) for (let o = 0; o < used * stride; o += stride) castSilhouettes.stand(rows[o + 12]!, rows[o + 13]!, rows[o + 14]!, reach * (rows[o + 8]! / model.height) + 0.5); // (a lamp's map is drawn anew where a body is: render/lampShadows.ts)
       for (const l of [...all, ...carved]) {
         l.mesh.visible = l.geo.instanceCount > 0;
         if (l.geo.instanceCount > 0) l.row.needsUpdate = true;

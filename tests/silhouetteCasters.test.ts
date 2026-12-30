@@ -45,6 +45,22 @@ describe('the silhouette casters', () => {
     });
   });
 
+  it('find what a blade took off where it lies, not where the body it came from stands', () => {
+    const casters = createSilhouetteCasters();
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(5, 0.1, 0), 0.4); // (told each frame: render/models/modelBatch.ts `bound`)
+    let lies = true;
+    casters.enlist(new THREE.Mesh(geo), () => lies, false);
+    casters.begin(new THREE.Vector3(1, 0, 0));
+    casters.stand(0, 0, 0, 1.2); // its body, five metres off
+    const near = (x: number) => (b: { x: number; y: number; z: number; r: number }): boolean => Math.hypot(b.x - x, b.y, b.z) < b.r + 0.5;
+    expect(casters.within(near(0))).toBe(true);
+    expect(casters.within(near(5)), 'the arm').toBe(true);
+    expect(casters.within(near(2.8)), 'nothing lies between them').toBe(false);
+    lies = false;
+    expect(casters.within(near(5)), 'and nothing once it is gone').toBe(false);
+  });
+
   it('forget what was taken before when they take again', () => {
     const casters = createSilhouetteCasters();
     casters.adopt(batches());
@@ -281,11 +297,14 @@ describe('the shadow passes', () => {
     const eye = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
     eye.position.set(0, 2, 12);
     eye.updateMatrixWorld(true);
-    lamps.render(renderer, new THREE.Scene(), eye);
-    expect(new Set(calls().filter((_, i) => i % 2 === 0))).toEqual(new Set(['solids'])); // the foes after the solids, in each of the ways about each lamp
-    expect(new Set(calls().filter((_, i) => i % 2 === 1))).toEqual(new Set(['foes']));
-    intoTheMap(log);
+    lamps.render(renderer, { still: new THREE.Scene(), moving: new THREE.Scene(), balls: [], left: [] }, eye);
     const foes = log.filter((l) => l.what === 'foes');
+    expect(foes.length).toBeGreaterThan(0);
+    const first = calls().indexOf('foes');
+    expect(new Set(calls().slice(first))).toEqual(new Set(['foes'])); // after the solids, and after what stands is laid in the maps that are read
+    expect(new Set(foes.map((l) => l.target))).toEqual(new Set([log[first - 1]!.target]));
+    expect(log[first - 1]!.target, 'and not into the maps of what stands, which are kept').not.toBe(log[0]!.target);
+    expect(foes[0]!.target).not.toBeNull();
     expect([...new Set(foes.map((l) => l.light.join(' ')))]).toEqual(['3 2 3 1', '-3 2 3 1']); // each lamp's own, in turn
     expect(new Set(foes.map((l) => l.back))).toEqual(new Set([CAST.back]));
     expect(bound()).toBeNull();

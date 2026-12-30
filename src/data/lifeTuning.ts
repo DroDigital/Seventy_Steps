@@ -189,6 +189,7 @@ export const WEATHER = {
   rainStorm: 680,
   soak: 0.3, // per second, how fast the ground takes the wet of a rain falling (render/weather.ts; round 34)...
   dry: 0.04, // ...and how slowly it dries once it has passed: puddles are gone in about a minute
+  sill: 4, // per second, how fast the wet leaves what is seen as the lens comes in under a roof, whose stone is dry (2026-12-30: it went in one frame, and the yard outside with it)
   haze: { rain: 0.32, storm: 0.5, gale: 0.12 } as Readonly<Record<string, number>>, // how much of the fog's reach a spell takes at its fullest: the rain closes the world in
 };
 
