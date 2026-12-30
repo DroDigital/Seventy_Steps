@@ -12,9 +12,6 @@ import { WINDOW_GLSL } from './gateWindow';
 import { LIGHT_KEEP_GLSL } from './lightKeep';
 import { TONE_GLSL } from './tone';
 
-/** The lantern's flame as it is seen through the window (the world's own is hidden behind it): metres its foot is under the middle of its light, how tall it is, how far its haze goes, and how bright that is (render/lantern.ts, data/playTuning.ts `LIGHTS.lantern`). */
-const WICK = { under: 0.062, tall: 0.2, halo: 0.34, haze: 0.78 } as const;
-
 export const PORTAL_VERT = /* glsl */ `
 ${SPACE_GLSL}
 uniform float uFogNear;
@@ -77,17 +74,7 @@ vec4 themAt(vec3 o, vec3 d, float front) {
       }
     }
   }
-  if (uWick.w > 0.0 && uWick.z > 0.0) { // their lantern's flame, and the haze of its light
-    vec3 by = o + d * dot(uWick.xyz - o, d) - uWick.xyz; // from the wick to the ray, where that goes by it
-    float aside = dot(by, normalize(vec3(d.z, 0.0, -d.x))), up = by.y, r = length(by) / ${WICK.halo.toFixed(3)};
-    vec3 warm = uLanternColor / max(max(uLanternColor.r, uLanternColor.g), max(uLanternColor.b, 0.01));
-    float before = clamp((hides - uWick.z) / ${WICK.halo.toFixed(3)} + 1.0, 0.0, 1.0);
-    if (r < 1.0) burns += warm * (pow(1.0 - r, 2.5) * 0.85 + pow(1.0 - r, 6.0) * 0.35) * before * uWick.w * ${WICK.haze.toFixed(3)};
-    float k = (up + ${WICK.under.toFixed(3)}) / ${WICK.tall.toFixed(3)}; // 0 at the wick, 1 at the flame's point
-    aside += sin(uTime * 9.0 + k * 4.0) * 0.012 * k * k + sin(uTime * 23.0 + k * 7.0) * 0.005 * k;
-    float wide = 0.034 * sqrt(clamp(k * 5.0, 0.0, 1.0)) * (1.0 - clamp(k, 0.0, 1.0));
-    burns += mix(warm, vec3(1.0), 0.25) * smoothstep(wide + 0.010, wide * 0.4, abs(aside)) * step(0.0, k) * step(k, 1.0) * step(uWick.z, hides) * uWick.w * 1.9;
-  }
+  wickAt(o, d, hides);
   return them;
 }
 

@@ -10,6 +10,7 @@ import type { Eye, Pane, PaneLight } from './gate';
 import { createClock, type Four, type Two } from './moment';
 import { createPicture, type Opening } from './picture';
 import type { Swim } from './seventy';
+import type { Sheet, Shot, Walks } from './walker';
 
 export type Told =
   | { readonly size: Two } // of the picture, in its own pixels
@@ -20,7 +21,10 @@ export type Told =
   | { readonly sink: number } // the dream begins: we sink past the title, and journey number so and so begins in the dark under it
   | { readonly begin: Begun; readonly journey: number } // the world begins to come apart
   | { readonly gate: Opening; readonly lit: PaneLight } // the opening of the gate that is walked into, and what its window is lit by
-  | { readonly mouth: Eye; readonly pane: Pane | null } // the eye that gate is seen by now, and how its window is; and where the other place is seen from, once that comes (between.ts)
+  | { readonly mouth: Eye; readonly pane: Pane | null; readonly walks: Walks | null } // the eye that gate is seen by now, how its window is, and whoever walks into it; and where the other place is seen from, once that comes (between.ts)
+  | { readonly sheet: Sheet } // how the pictures of whoever walks in are laid out
+  | { readonly shot: Shot; readonly pixels: Uint8Array } // and one of them, from every side (picture.ts)
+  | { readonly given: true } // the world has them again, and shows them
   | { readonly land: ImageBitmap | null } // the picture of the land beyond it, once it is there
   | { readonly stir: true } // the last of it is going
   | { readonly shut: true } // nothing of it stands any more
@@ -146,7 +150,14 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
       journey.begin(m.begin);
     } else if ('gate' in m) picture.gate(m.gate, m.lit);
     else if ('land' in m) picture.land(m.land);
-    else if ('mouth' in m) journey.mouth(m.mouth, m.pane);
+    else if ('mouth' in m) journey.mouth(m.mouth, m.pane, m.walks);
+    else if ('sheet' in m) {
+      picture.sheet(m.sheet);
+      journey.sheet(m.sheet);
+    } else if ('shot' in m) {
+      picture.shot(m.shot.slot, m.pixels);
+      journey.shot(m.shot);
+    } else if ('given' in m) journey.given();
     else if ('stir' in m) journey.stir();
     else if ('shut' in m) journey.shut();
     else if ('lift' in m) journey.lift(m.lift);

@@ -118,6 +118,22 @@ describe('where his boots stand (render/playerFooting.ts, data/gaitTuning.ts FOO
     }
   });
 
+  it('does not go down on his knees as he slows from a run to a walk, wherever in his stride (2026-12-30: up to half a metre, after a boot left standing behind him)', () => {
+    for (const [pace, over] of [[4.2, 0.4], [5, 0.4], [5, 0.8], [6.4, 0.4]]) {
+      for (let k = 0; k < 8; k++) {
+        const slows = 1.5 + k * 0.09;
+        const at = (t: number): number => (t < 0.3 ? 0 : pace + (1.6 - pace) * THREE.MathUtils.clamp((t - slows) / over, 0, 1));
+        const seen = drive(slows + 1.1, (t) => ({ vx: 0, vz: at(t), yaw: 0 }));
+        const low = (part: readonly Seen[]): number => Math.min(...part.map((f) => f.hips.y));
+        const name = `${pace} m/s, slowed in ${over} s from ${slows.toFixed(2)} s`;
+        const after = seen.filter((f) => f.t > slows - 0.05);
+        expect(low(after), `${name}: his hips`).toBeGreaterThan(low(seen.filter((f) => f.t > 1 && f.t < slows)) - 0.02);
+        expect(jolt(after), `${name}: and no jolt`).toBeLessThan(2.5);
+        expect(lowest(after), `${name}: under the ground`).toBeGreaterThan(-0.012);
+      }
+    }
+  });
+
   it('stands in his own places when he is set down elsewhere', () => {
     const seen = drive(1.2, () => ({ vx: 0, vz: 0, yaw: 0 }), 60, 0.5);
     const [first, end] = [seen[0], seen[seen.length - 1]];

@@ -10,6 +10,7 @@ import { type Begun, type Between, createBetween, THERE, type Way } from '../src
 import { gateFigure, onStair, onWay, STAIR, THE_SIGN } from '../src/render/deep/figures';
 import type { Eye, Pane } from '../src/render/deep/gate';
 import { SEVENTY, SIGN_AT, WAKE } from '../src/render/deep/seventy';
+import { LANDS, type Walks } from '../src/render/deep/walker';
 import { GATE_OPENING } from '../src/render/gateOpenings';
 
 const FRAME = 1 / 60;
@@ -171,6 +172,55 @@ describe('a long wait', () => {
     pass(slow, 1.5);
     pass(quick, 1.5);
     expect(seen(quick)).toBeGreaterThan(seen(slow) + 15);
+  });
+});
+
+describe('whoever walked into the gate (render/deep/walker.ts)', () => {
+  const walks = (out: number, phase: number): Walks => ({
+    at: [0.3, 0, out], to: [0, 0, 4], rises: [0, 0, 0], phase, hz: 1.3, pace: 1.6, middle: [1, 0], rests: [-0.5, 1.2, -4], wick: [0.3, 0.8, 0, 1], light: [1, 0.7, 0.3], reach: [9, 0.4], dark: 0.5,
+  });
+  /** They walk in for a second, a picture of them each frame; then nothing of the world stands. */
+  const walkedIn = (calm = false): Between => {
+    const b = start('gate', calm);
+    b.sheet({ cell: [224, 276], size: [2.2, 2.7], near: 0.8, views: 3, levels: 12 });
+    let i = 0;
+    pass(b, 1, () => {
+      const phase = i / 46;
+      b.mouth(BEFORE, PANE, walks(-0.6 + (2.2 * i++) / 60, phase));
+      b.shot({ slot: Math.floor((phase % 1) * 32), phase, wick: [0.3, 0.8, 0] });
+    });
+    b.shut();
+    return b;
+  };
+
+  it('is seen in its window from the first frame of the dark until the world has them again, and never leaps', () => {
+    const b = walkedIn();
+    let was = b.now.door!.walk!.middle;
+    const goes = (): void => {
+      const { walk, side } = b.now.door!;
+      expect(walk).not.toBeNull();
+      expect(Math.hypot(...walk!.middle.map((v, k) => v - was[k]!))).toBeLessThan(0.16);
+      expect(side).toBeGreaterThanOrEqual(0);
+      expect(side).toBeLessThanOrEqual(2);
+      was = walk!.middle;
+    };
+    b.kindle(1);
+    pass(b, 1.2, goes);
+    b.lift([0.5, 0.7]);
+    pass(b, LANDS, goes);
+    expect(was[2]).toBeCloseTo(4, 2);
+    b.given();
+    b.pass(FRAME);
+    expect(b.now.door!.walk).toBeNull();
+  });
+
+  it('is not there where nothing is to move, nor in the next journey', () => {
+    const calm = walkedIn(true);
+    pass(calm, 1, () => expect(calm.now.door!.walk).toBeNull());
+    const b = walkedIn();
+    b.begin(begun('gate'));
+    b.shut();
+    pass(b, 1, () => expect(b.now.door!.walk).toBeNull());
   });
 });
 

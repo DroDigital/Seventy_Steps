@@ -37,13 +37,28 @@ the game's own pixels; and it goes by how far off things are, so it is seen to g
 | Way | What it closes on | How it goes | Between |
 |---|---|---|---|
 | Fast travel | the lantern's flame | the pixels are drawn up into the eye | the seventy show the sign |
-| A gate | the gate's mouth | all of it pours toward the gate, in the light of the realm beyond; the window in it stays, and nothing is laid over what is seen through it | we go on, forward, through the water |
+| A gate | the gate's mouth | all of it pours toward the gate, in the light of the realm beyond; the window in it stays, and nothing is laid over what is seen through it: the land beyond, and whoever walks into it | we go on, forward, through the water, behind them |
 | A death | the flame, where it fell | nothing is drawn up: the grey world sinks, as snow does, and is long about it | the sign, or the rise menu |
 | The descent into dream | the flame | the ground goes first, and what was the world goes by us, upward: we sink | the seventy are seventy steps, going down |
 | Back to the title | the flame | as fast travel | the title's own water, which the page begins with again |
 | A game begun or continued | (from the title we have sunk already: docs/TITLE.md) | | the sign |
 
 All of them open the same way, about the lantern: the player has control from the first moment, so what stands near comes first and is clear at once.
+
+**A gate opens a little otherwise** (2026-12-30): its land has been seen since before the step in, and it is set down where it was seen, out over the ground from whoever has come, with a thread of light at its edge
+and nothing flying over it (`OPENS_BEYOND`). The white streaks of the others lay over the land there as the star had lain over it on the walk up. And the player has control when the investigator has arrived, below.
+
+### They walk on in the window
+
+The author, 2026-12-29, of the gates: "the portals should still have the cool lookthrough effect". The window stayed, and whoever had walked into it was gone from it the moment this side was. Since 2026-12-30 they
+are seen from the step in to the place where they will stand on the far side, and are never out of the picture:
+
+1. **They step in**, at the pace they came at, and come down to a walk within 0.4 s. They do not stop past the pane: they go on over the ground of the land beyond.
+2. **This side goes, and they walk on** in the window as it draws away from us, in the step they were in, the lantern lighting the ground about them. By and by they are in that land's light and not in this one's.
+3. **Where the far side is long in the making** they slow and stand, boots together, 1.7 m short of their place, and set out again when it comes. It is seldom seen: most ways are made before they have come so far.
+4. **We go through after them**, and they set their foot down at the very place, and in the very step, in which the world has them. 0.74 s after it begins to open they are the world's again, and the player's. Nothing changes in the picture at that moment.
+
+One who rides goes so with all they ride: the horse, its wagon, the motor car. With reduced motion nobody walks: the window hangs there, and the pictures go over into one another.
 
 ### The loading screen: what is seen while the other place is made
 
@@ -54,7 +69,7 @@ and each way has its own picture of the same seventy lights:
 | Way | The seventy show | Behind them |
 |---|---|---|
 | Fast travel, a game continued | the Elder Sign: they leave the lantern's flame at its root one by one and run along its strokes | the eye that looked in. The sign is a ward: the more of it stands, the farther the eye draws back. It is gone when the sign is whole |
-| A gate | the edge of the very gate that was walked into, lit from its threshold up both sides; in it the window onto the land beyond, as clear as in the world (2026-12-29: `render/deep/pane.ts`), and the lantern going on ahead into that land | snow streaming by: we go forward. As the world opens we go through it |
+| A gate | the edge of the very gate that was walked into, lit from its threshold up both sides; in it the window onto the land beyond, as clear as in the world (2026-12-29: `render/deep/pane.ts`), and the investigator walking on ahead into that land with their lantern | snow streaming by: we go forward. As the world opens we go through it |
 | The descent into dream | a stair seen from above, seventy steps winding down to a small flame | steps going by us as we sink |
 | A death | the sign again, lit by what falls as ash, slower and dimmer | nothing |
 | The first start (before the menu) | the sign, silently (docs/TITLE.md) | the thing coming up, unlit |
@@ -71,7 +86,7 @@ and each way has its own picture of the same seventy lights:
 
 ### Times
 
-None is longer than it was, and what one plays by is seen sooner.
+None is longer than it was, and what one plays by is seen sooner. The one exception is a gate, since 2026-12-30: the player has the investigator back 0.3 s later than before, for they are still walking; nothing can reach them meanwhile, for the world stands still.
 
 | | It was | It is |
 |---|---|---|
@@ -82,10 +97,14 @@ None is longer than it was, and what one plays by is seen sooner.
 | The descent closes | 1.6 s | the same |
 | It opens: the investigator is seen | after 0.45 s | after 0.25 s |
 | ...and all of the picture | after 1.3 s | after 1.15 s |
+| Out of a gate: the investigator is seen | after 0.45 s | all the while |
+| ...and is the player's | after 0.45 s | after 0.74 s |
+| ...and all of the picture | after 1.3 s | after 1.7 s, but the land was in it from the first |
 
 ### What must hold
 
-- **Fair**: the player has control as it opens; what is near is there first; nothing is ever drawn over a place that has come.
+- **Fair**: the player has control as it opens (out of a gate: as they arrive, and till then the world stands still); what is near is there first; nothing is ever drawn over a place that has come.
+- **What comes is what was shown** (2026-12-30): after every journey the new land has its own mist, far outlines and hour from the first frame. They had been eased over from the last land's, for some seconds, so no land came as its gate had shown it.
 - **No step at either end**: the first and the last frame are the game's own picture, pixel for pixel.
 - **A slow frame does not jump it**: its clock goes on by no more than a twelfth of a second to a frame. The first frame of a new place, which can be
   slow, is drawn while there is nothing to be seen of it.
@@ -104,3 +123,8 @@ None is longer than it was, and what one plays by is seen sooner.
   worker, so it moves on while the world is made.
 - `src/ui/veil.ts`: what the rest of the game asks (`cover`, `lift`, `darken`, `progress`): the clock, the words, which lies over which.
 - `src/ui/journeys.ts`: when, and which way.
+- **Whoever walks on in a gate's window** cannot be drawn by the world, which is being made then, nor by the water, which knows no bodies. So the world pictures them on their way in: each frame of the walk they are
+  drawn once more, whole, from where they are seen now and from up to four sides on round to where the far eye will be, toned as the game shows them, read back without waiting for the graphics card and handed to the
+  water's worker (`src/render/walkSheet.ts`): thirty-two pictures of one stride, one of them standing, and one of them as they stand on the far side. `src/render/deep/walker.ts` is their clock: where they are, in which
+  step, and how they come to be at their place in time. `src/render/deep/pane.ts` lays the picture into the land by its depth.
+- To see it: `node tools/journey_film.mjs <out> gate --gpu`. `--wait 3` for a long wait, `--fps 60 --skip 4.3 --secs 0.65` for the moment they are handed over, `--pictures` for the stride's pictures.

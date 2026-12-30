@@ -130,6 +130,9 @@ import { createShell, type Shell } from './ui/shell';
 import { createSignMenu, type SignMenu } from './ui/signMenu';
 import { createSkyline } from './render/skyline';
 import { createSight } from './render/sight';
+import { createWalkSheet } from './render/walkSheet';
+import { deepMade, theDeep } from './ui/deep';
+import { reducedMotion } from './ui/menuFx';
 import { achievementsPage, watchAchievements } from './ui/achievements';
 import { createShopMenu } from './ui/shopMenu';
 import { createFindCard } from './ui/findCard';
@@ -323,7 +326,19 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
   const camera = new PerspectiveCamera(RENDER.fovDeg, RENDER.width / RENDER.height, RENDER.near, RENDER.far);
   const nearField = createNearField(scene, { compile: (o) => pipeline.prepare(o, camera), rows: () => worldUniforms.uRes.value.y }); // 2026-12-21: the faces near the eye displaced by their forms (render/displaceField.ts)
   pipeline.nearField(nearField);
-  veil.sees(createSight(pipeline.passage, camera, () => worldUniforms.uFlamePos.value, () => ({ at: game.ecs.c.transform.get(game.player.id)!.pos, rides: !!game.player.mount.active }), () => Math.min(1 - game.mind.sanity / 100, settings.fxCap), portals.pane)); // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)
+  const walkers = createWalkSheet(game, pipeline.renderer, camera, step, views, () => (deepMade() ? theDeep() : null), pipeline.post.uniforms.uGamma, reducedMotion); // 2026-12-30: pictures of whoever walks into a gate, for the water between to have them walk on in its window
+  void pipeline.prepare(walkers.tones, camera);
+  veil.sees(createSight(pipeline.passage, camera, { // what a journey takes apart, and puts together (2026-12-28: ui/veil.ts)
+    flame: () => worldUniforms.uFlamePos.value,
+    stands: () => {
+      const { pos, yaw } = game.ecs.c.transform.get(game.player.id)!;
+      return { at: pos, yaw, rides: !!game.player.mount.active };
+    },
+    stress: () => Math.min(1 - game.mind.sanity / 100, settings.fxCap),
+    pane: portals.pane,
+    walks: walkers.walks,
+    gamma: () => pipeline.post.uniforms.uGamma.value,
+  }));
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);
@@ -556,6 +571,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
         snowSend(pipeline.renderer); // what has been pressed into the snow, given to the GPU
         veil.frame(wall, menuOpen() || dialogue.open); // what of it stands, where a journey is on
         if (!veil.covered) (pipeline.render(scene, camera, world ? at : null, !enclosed), photo.after(), worldDrawn()); // nothing shows under the veil: its frames go to the making
+        walkers.take(time); // (after the world, whose shadows lie on them; and while nothing of it shows as well)
         if (!veil.covered) editor?.draw(pipeline.renderer, camera); // over the finished picture
         hud.update(camera);
         coopHud.update(camera, canvas, cinema.active || extras.hidesHud || !!editor?.active || veil.bare);

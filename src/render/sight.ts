@@ -13,6 +13,7 @@ import { yawOfDir } from '../world/worldMap';
 import { GATE_MIDDLE } from './deep/figures';
 import type { Eye, Pane, PaneLight } from './deep/gate';
 import type { Opening } from './deep/picture';
+import type { Walks } from './deep/walker';
 import { GATE_OPENING } from './gateOpenings';
 import type { Body, Passage } from './passage';
 import { openingOf } from './portalOutline';
@@ -35,6 +36,8 @@ export interface GateSeen {
   beyond(): Eye;
   /** How its window is by now (null: it has none yet), and what lights it. */
   pane(): Pane | null;
+  /** Whoever walks into it, as the world has them by now (null: nobody is seen to walk on in there: walkSheet.ts). */
+  walks(): Walks | null;
   readonly lit: PaneLight;
   readonly opening: Opening;
   /** The picture of the land beyond it, its lowest row first, as the world's own window reads it; null where there is none (the demo). */
@@ -58,10 +61,26 @@ export interface Sight {
 
 /** The investigator's share of the picture on foot, and in a saddle (m). */
 const ON_FOOT = { around: 0.8, tall: 2.05 } as const;
-const MOUNTED = { around: 1.7, tall: 3.1 } as const;
+const MOUNTED = { around: 1.85, tall: 3.1 } as const;
+/** ...and what carries them, from the middle of its tail to that of its horse's head: so far behind where they stand, and so far ahead of there (m; data/mounts.ts). */
+const DRAWN = { behind: 0.95, ahead: 3.9 } as const;
 
-/** `flame`: where the lantern hangs now; `stands`: where the investigator does, and whether something carries them; `stress`: 0..1; `pane`: how a gate's window is (render/portalViews.ts). */
-export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.PerspectiveCamera, flame: () => Spot, stands: () => { readonly at: Spot; readonly rides: boolean }, stress: () => number, pane: (gate: string) => Pane | null): Sight {
+/** What it asks of the world. */
+export interface Seeing {
+  /** Where the lantern hangs now. */
+  flame(): Spot;
+  /** Where the investigator stands, which way they face, and whether something carries them. */
+  stands(): { readonly at: Spot; readonly yaw: number; readonly rides: boolean };
+  /** 0..1. */
+  stress(): number;
+  /** How a gate's window is (render/portalViews.ts), and whoever walks into it (walkSheet.ts). */
+  pane(gate: string): Pane | null;
+  walks(gate: string): Walks | null;
+  /** What the picture is raised to as it is shown. */
+  gamma(): number;
+}
+
+export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.PerspectiveCamera, { flame, stands, stress, pane, walks, gamma }: Seeing): Sight {
   const v = new THREE.Vector4();
   const [room, turn] = [new THREE.Matrix4(), new THREE.Euler()];
   /** The eye in the room of a gate. */
@@ -86,8 +105,10 @@ export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.Persp
       return { x, y, z }; // (as it is now: it goes on moving)
     },
     who() {
-      const { at, rides } = stands();
-      return { x: at.x, y: at.y, z: at.z, ...(rides ? MOUNTED : ON_FOOT) };
+      const { at, yaw, rides } = stands();
+      if (!rides) return { x: at.x, y: at.y, z: at.z, ...ON_FOOT };
+      const [x, z] = [Math.sin(yaw), Math.cos(yaw)];
+      return { x: at.x - x * DRAWN.behind, y: at.y, z: at.z - z * DRAWN.behind, ...MOUNTED, ahead: { x: x * DRAWN.ahead, z: z * DRAWN.ahead } };
     },
     roofed: () => roofedAt(camera.position.x, camera.position.z),
     stress,
@@ -103,7 +124,8 @@ export function createSight(passage: Pick<Passage, 'stand'>, camera: THREE.Persp
         eye: () => before(at),
         beyond: () => before(twin ?? at),
         pane: () => pane(id),
-        lit: seenBeyond(id),
+        walks: () => walks(id),
+        lit: { ...seenBeyond(id), gamma: gamma() },
         opening: { ...openingOf(frame), corners: GATE_OPENING[frame] },
         land: portalWindowComes(id).then((picture) => (picture ? createImageBitmap(picture.image as ImageBitmapSource, { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) : null)),
       };

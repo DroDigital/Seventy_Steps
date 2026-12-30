@@ -42,6 +42,8 @@ uniform vec2 uHold;   // how much longer a light holds on; the pull
 uniform float uSeed;
 uniform vec4 uWho;    // where the investigator stands, and how far about there is theirs (0: they go with the rest)
 uniform float uTall;  // and how high (m)
+uniform vec2 uAhead;  // and how far on from there, over the ground: what carries them
+uniform float uLands; // seconds in at which they are there, all at once (below 0: as all else comes)
 uniform vec2 uPane;   // which way the gate looks that is walked into (0: there is none): its window, about the heart
 
 float hash3(ivec3 p) { return h(uint(p.x) * 1597u + uint(p.y) * 51749u + uint(p.z) * 244957u + uint(uSeed)); }
@@ -93,7 +95,12 @@ void main() {
   float line = sky ? 0.0 : max(smoothstep(0.07, 0.30, length(tone)) * 0.8, smoothstep(0.05, 0.30, fold));
   if (uWho.w > 0.0 && !sky) { // the investigator goes last, and as one: from the hands and the hat inward
     vec3 at = from + uHeart - uWho.xyz;
+    at.xz -= uAhead * clamp(dot(at.xz, uAhead) / max(dot(uAhead, uAhead), 1e-4), 0.0, 1.0);
     float is = smoothstep(uWho.w, uWho.w * 0.8, length(at.xz)) * smoothstep(0.02, 0.10, at.y) * smoothstep(uTall + 0.2, uTall, at.y);
+    if (uLands >= 0.0 && is > 0.5) { // (they stand there in the water behind already: nothing of them flies or burns)
+      gl_FragColor = vec4(1.0 - (uLands + 0.04 * bayer(px)) / uLong, 0.0, 0.0, 0.0);
+      return;
+    }
     float out_ = length(vec3(at.x, (at.y - uTall * 0.55) * 0.8, at.z)) / uTall + (noise(at * 6.0) - 0.5) * 0.12;
     m = mix(m, max(m, 0.80 + 0.18 * clamp(1.0 - out_ * 1.7, 0.0, 1.0)), is);
   }

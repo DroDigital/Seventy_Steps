@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STEP_THROUGH } from '../src/data/portalTuning';
 import { beyondPane, createStepThrough, gateBefore, goneThrough, paneOf } from '../src/render/stepThrough';
 import { gatePlace } from '../src/systems/checkpoints';
@@ -84,6 +84,31 @@ describe('who walks into a gate is seen through its window', () => {
       expect(was).toBeGreaterThan(1.2);
       expect(over).toBeGreaterThan(30);
     }
+  });
+
+  it('can be pictured whole wherever they are about a pane, but for what cannot be cut; and are parted by it as before once that is done', () => {
+    const g = createWorldGame();
+    const gate = gatePlace('hub_antarctic')!;
+    const body = new THREE.Group();
+    const coat = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: { uGone: { value: null } } }));
+    const halo = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    const away = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    away.visible = false;
+    body.add(coat, halo, away);
+    const step = createStepThrough(g, () => [body], () => false);
+    const at = about(gate, 0.4);
+    goTo(g, at.x, at.z);
+    step.update(new THREE.Vector3().copy(about(gate, 5)), null, 1);
+    const past = about(gate, -0.5);
+    expect(goneThrough(past)).toBe(true);
+    const look = vi.fn(() => {
+      expect(goneThrough(past)).toBe(false);
+      expect([coat.visible, halo.visible, away.visible]).toEqual([true, false, false]);
+    });
+    step.whole(look);
+    expect(look).toHaveBeenCalledWith([body]);
+    expect(goneThrough(past)).toBe(true);
+    expect([coat.visible, halo.visible, away.visible]).toEqual([true, true, false]);
   });
 
   it('seen from behind it they are gone where they meet it, and nothing is laid in the window there; away from every gate nothing is parted or lit', () => {

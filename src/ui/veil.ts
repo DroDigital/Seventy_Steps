@@ -7,8 +7,9 @@
  * water is told, and when the words come (ui/veilWords.ts).
  */
 
-import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_IN, TURNS_BACK, underRoof, type PassageLook, type WayId } from '../data/passage';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, TURNS_BACK, underRoof, type PassageLook, type WayId } from '../data/passage';
 import type { Pane } from '../render/deep/gate';
+import { LANDS } from '../render/deep/walker';
 import type { Stand } from '../render/passage';
 import type { GateSeen, Sight, Spot } from '../render/sight';
 import { theDeep, type Deep } from './deep';
@@ -46,6 +47,8 @@ export interface Veil {
   readonly active: boolean;
   /** The world is alone on the screen: the HUD keeps out of it from the moment it begins to come apart until most of it stands again. */
   readonly bare: boolean;
+  /** Whoever walked into a gate is still on their way to where they will stand on its far side, seen in the water: the world has them, and their player with it, once they are there. */
+  readonly landing: boolean;
   /** What it is drawn over, once there is a world (main.ts). */
   sees(sight: Sight): void;
   /** Before each frame of the world is drawn. `aside`: a menu or a talk stands over the world, and a line still to be read is not to be read through it. */
@@ -57,6 +60,8 @@ const STEP = 1 / 12;
 const MOST = 4000;
 /** A journey begun while the world is still coming together hurries that, so many times as fast. */
 const HURRY = 3;
+/** Seconds after whoever walked in is there that all of them is seen in the world (shaders/passage.ts `uLands`), and the water lets go of them. */
+const GIVEN = 0.06;
 /** The share of its coming together after which the HUD comes back. */
 const BARE = 0.62;
 /** ms that the last of the seventy may take, once the other place is made. */
@@ -79,6 +84,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
   let [at, long, began, last] = [0, 1, 0, 0]; // seconds into what is going on, how long it takes, and when it began and was last drawn (performance.now())
   let look: PassageLook = CLOSES.travel;
   let gate: GateSeen | null = null;
+  let walks: 'nobody' | 'there' | 'given' = 'nobody'; // who walked into it is seen to walk on in the water; and the world has them again
   let heart: Spot = NOTHING.heart;
   let eye: readonly [number, number] = EYE;
   let seed = 1;
@@ -111,6 +117,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     how = by;
     const w = way();
     gate = by.gate ? (sight?.gate(by.gate) ?? null) : null;
+    walks = 'nobody';
     look = under(CLOSES[w === 'title' ? 'travel' : w]);
     long = Math.max(0.1, seconds ?? CLOSES_IN[w]);
     heart = gate?.heart ?? sight?.flame() ?? NOTHING.heart;
@@ -135,7 +142,9 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     if (gate) { // (it is walked into: how it is seen changes from frame to frame, and the water has it as the world does)
       const middle = sight?.seen(heart);
       if (middle) eye = [middle.x, 1 - middle.y];
-      deep().mouth(gate.eye(), gate.pane());
+      const who = gate.walks();
+      if (who) walks = 'there';
+      deep().mouth(gate.eye(), gate.pane(), who);
     }
     return { look, go: 1, at: t, long, heart, eye, light: how.light, pane: gate?.faces, who: way() === 'death' ? null : sight?.who(), seed, calm: reducedMotion() }; // (who has fallen goes as the ground does they lie on)
   };
@@ -172,14 +181,19 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     if (++frames === 1) return show(NOTHING); // (the first frame of the other place may be long in coming: nothing is seen to wait for it; and a scene that begins with it has the camera from the next one on)
     if (frames === 2) {
       heart = { ...(sight?.flame() ?? NOTHING.heart) };
-      look = under(OPENS);
+      look = under(gate ? OPENS_BEYOND : OPENS);
       const p = sight?.seen(heart);
       deep().lift([p?.x ?? 0.5, p?.y ?? 0.6]);
     } else at += dt * (next ? HURRY : 1);
     if (gate) deep().mouth(gate.beyond()); // (we go through it, and come to rest where the world is seen from: that may be walking on already)
     const t = at - OPENS_AFTER[way()];
+    const lands = walks === 'nobody' ? undefined : LANDS - OPENS_AFTER[way()];
+    if (walks === 'there' && at > LANDS + GIVEN) { // (the frame before this one showed them in the world)
+      walks = 'given';
+      deep().given();
+    }
     if (t <= 0) return show(NOTHING);
-    if (t < OPENS_IN + look.heat) return show({ look, go: -1, at: t, long: OPENS_IN, heart, eye, light: how.light, who: sight?.who(), seed, calm: reducedMotion() });
+    if (t < OPENS_IN + look.heat) return show({ look, go: -1, at: t, long: OPENS_IN, heart, eye, light: how.light, who: sight?.who(), lands, seed, calm: reducedMotion() });
     whole();
   }
 
@@ -240,6 +254,9 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     },
     get active() {
       return state !== 'whole';
+    },
+    get landing() {
+      return state === 'opening' && walks !== 'nobody' && at < LANDS;
     },
     get bare() {
       return state === 'closing' || state === 'shut' || (state === 'opening' && at - OPENS_AFTER[way()] < OPENS_IN * BARE);

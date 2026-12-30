@@ -14,6 +14,7 @@ import { goTo, record, slay } from './worldHelpers';
 /** A veil that covers only when told to, and says what it was asked. */
 function fakeVeil() {
   let covered = false;
+  let landing = false;
   let finish: (() => void) | null = null;
   let fill = 0;
   const asked: string[] = [];
@@ -39,8 +40,11 @@ function fakeVeil() {
     get bare() {
       return covered;
     },
+    get landing() {
+      return landing;
+    },
   };
-  return { veil, asked, hows, covers: async () => (finish?.(), await Promise.resolve()) };
+  return { veil, lands: (on: boolean) => void (landing = on), asked, hows, covers: async () => (finish?.(), await Promise.resolve()) };
 }
 /** What waits on what is done already comes to its turn. */
 const flushed = async (): Promise<void> => {

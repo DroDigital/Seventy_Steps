@@ -6,6 +6,7 @@
  */
 
 import type { Four, Three } from './moment';
+import type { Walk } from './walker';
 
 /** Its window at a moment (the uniforms of render/shaders/gateWindow.ts that have these names). */
 export interface Pane {
@@ -18,8 +19,9 @@ export interface Pane {
   readonly seen: number;
   readonly body: Three;
 }
-/** The light of the realm beyond it, and of its own edge (0..1 a channel). */
+/** The light of the realm beyond it, and of its own edge (0..1 a channel); and what the world's picture is raised to as it is shown (Settings: Brightness; none said: 1). */
 export interface PaneLight {
+  readonly gamma?: number;
   readonly sky: Three;
   readonly lamp: Three;
   readonly mist: Three;
@@ -43,6 +45,9 @@ export interface Door {
   readonly ember: number;
   /** How much of its edge has taken light, from the middle of its threshold up both sides (0..1); and a beat that runs up it: where it is, how strong, how long. */
   readonly rim: Four;
+  /** Whoever walks on in that land (null: nobody is seen to), and which of the sides they are pictured from is seen from here (walker.ts `sideSeen`). */
+  readonly walk: Walk | null;
+  readonly side: number;
 }
 
 export interface Eye {

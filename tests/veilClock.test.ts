@@ -4,7 +4,8 @@
  * nothing, leaves no half of a world behind; and the water is told each of these things once, in time.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_IN, type WayId } from '../src/data/passage';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, type WayId } from '../src/data/passage';
+import { LANDS, type Walks } from '../src/render/deep/walker';
 import type { Stand } from '../src/render/passage';
 import type { GateSeen, Sight } from '../src/render/sight';
 import type { Deep } from '../src/ui/deep';
@@ -33,6 +34,7 @@ function scene(world: Partial<Sight> = {}) {
     stir: vi.fn(() => void told.push('stir')),
     shut: vi.fn(() => void told.push('shut')),
     kindle: vi.fn(),
+    given: vi.fn(() => void told.push('given')),
     lift: vi.fn(() => void told.push('lift')),
     rest: vi.fn(() => (awake && told.push('rest'), void (awake = false))),
     again: vi.fn(() => Promise.resolve()),
@@ -72,7 +74,7 @@ const nothing = (s: Stand | null): boolean => !!s && s.go === 1 && s.at > s.long
 const gateSeen = (over: Partial<GateSeen> = {}): GateSeen => ({
   heart: { x: 7, y: 2.2, z: 9 }, faces: { x: 0.6, z: 0.8 },
   eye: () => ({ at: [0, 2, 5], turn: 0, tilt: 0, roll: 0, focal: 0.77 }), beyond: () => ({ at: [0, 2, 2.8], turn: Math.PI, tilt: 0, roll: 0, focal: 0.77 }),
-  pane: () => ({ time: 9, turn: 1, wake: 1, flare: 0, touch: 0, seen: 1, body: [0, 1, 0] }), lit: { sky: [0, 0, 1], lamp: [1, 1, 0], mist: [0, 1, 0], edge: [0.4, 0, 0.7] },
+  pane: () => ({ time: 9, turn: 1, wake: 1, flare: 0, touch: 0, seen: 1, body: [0, 1, 0] }), walks: () => null, lit: { sky: [0, 0, 1], lamp: [1, 1, 0], mist: [0, 1, 0], edge: [0.4, 0, 0.7] },
   opening: { corners: [[-1, 0], [1, 0], [1, 3], [-1, 3]] } as unknown as GateSeen['opening'], land: Promise.resolve(null), ...over,
 });
 
@@ -237,15 +239,59 @@ describe('a journey that is not like the others', () => {
     expect(stand()).toMatchObject({ look: CLOSES.gate, long: 0.8, heart: gate.heart, light, eye: [0.5, 0.6], pane: gate.faces });
     [out, flare] = [4.4, 0.7];
     frame(veil);
-    expect(deep.mouth).toHaveBeenLastCalledWith(gate.eye(), gate.pane()); // (it stands there until nothing else does)
+    expect(deep.mouth).toHaveBeenLastCalledWith(gate.eye(), gate.pane(), null); // (it stands there until nothing else does)
     expect(gate.eye().at[2]).toBe(4.4);
     until(veil, () => veil.covered);
     void veil.lift();
     until(veil, () => !veil.active, () => {
       if (told.includes('lift')) expect(deep.mouth).toHaveBeenLastCalledWith(gate.beyond());
-      if (!nothing(stand()) && stand()) expect(stand()).toMatchObject({ go: -1, light, heart: FLAME });
+      expect(veil.landing).toBe(false); // (nobody was seen to walk in: nobody is waited for)
+      if (!nothing(stand()) && stand()) expect(stand()).toMatchObject({ go: -1, light, heart: FLAME, look: OPENS_BEYOND, lands: undefined });
     });
     expect(told).toEqual(['say KADATH', 'begin gate', 'gate', 'stir', 'shut', 'come', 'go', 'lift', 'rest']);
+  });
+
+  it('behind a gate nothing flies over the land that comes: it was seen all the way, and is set down where it was seen', () => {
+    expect(OPENS_BEYOND.life).toBeLessThan(OPENS.life / 2);
+    expect({ ...OPENS_BEYOND, life: OPENS.life, heat: OPENS.heat }).toEqual(OPENS);
+  });
+
+  it('whoever walks into a gate is told of until the world is gone; is there when the water has them there; and the water lets go of them only once the world has shown them', () => {
+    const who = { at: [0, 0, 1.5], phase: 0.3 } as unknown as Walks;
+    const { veil, stand, deep, told } = scene({ gate: () => gateSeen({ walks: () => who }) });
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia' });
+    frame(veil);
+    expect(deep.mouth).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), who);
+    until(veil, () => veil.covered);
+    expect(veil.landing).toBe(false); // (the far side is being made, and nobody has it yet)
+    void veil.lift();
+    let [landed, given, since] = [0, 0, 0];
+    until(veil, () => !veil.active, () => {
+      if (!told.includes('lift')) return;
+      since += 1 / 60;
+      if (veil.landing) landed = since;
+      if (told.includes('given') && !given) given = since;
+      const s = stand();
+      if (s && !nothing(s)) expect(s.lands! + OPENS_AFTER.gate).toBeCloseTo(LANDS); // (by the picture's own clock)
+    });
+    expect(landed).toBeCloseTo(LANDS, 1);
+    expect(given).toBeGreaterThan(landed);
+    expect(given - landed).toBeLessThan(0.12);
+    expect(deep.given).toHaveBeenCalledTimes(1);
+    expect(told.slice(-3)).toEqual(['lift', 'given', 'rest']);
+  });
+
+  it('the next journey waits for nobody of the last one', () => {
+    const { veil, deep } = scene({ gate: () => gateSeen({ walks: () => ({}) as unknown as Walks }) });
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia' });
+    until(veil, () => veil.covered);
+    void veil.lift();
+    until(veil, () => !veil.active);
+    void veil.cover('ARKHAM');
+    until(veil, () => veil.covered);
+    void veil.lift();
+    until(veil, () => !veil.active, () => expect(veil.landing).toBe(false));
+    expect(deep.given).toHaveBeenCalledTimes(1);
   });
 
   it('through a gate that cannot be seen is one across the land', () => {

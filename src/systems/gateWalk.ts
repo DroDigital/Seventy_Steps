@@ -13,14 +13,13 @@
  * high-level regions and perish": the university's gates open on the far realms from the first hour). Pure: no Three.js.
  */
 
-import { distXZ, type XZ } from '../core/geom';
+import { distXZ, wrapAngle, type XZ } from '../core/geom';
 import { story, t as say } from '../core/i18n';
 import { GUIDE, SIM } from '../data/tuning';
 import { worldLayout, type GatePlace } from '../world/placements';
 import { regionAt, yawOfDir } from '../world/worldMap';
 import { gateBarred, gateBeyondDemo, gatePlace, passGate } from './checkpoints';
 import type { Game } from './components';
-import { walkAlong } from './fogGates';
 import { warn } from './guidance';
 import { landGrade, type Grade } from './threat';
 import { cyclesFor } from './mountGait';
@@ -30,9 +29,12 @@ import { clearPortalRide, notePortalRide } from './mountPortal';
 export const GATE_WALK = {
   opening: 1.45, // metres either side of its middle that the veil spans (the jambs stand at 1.9, half a metre thick)
   touch: 0.6, // metres from the veil's plane at which a step into it is taken
-  depth: 1.3, // metres on beyond it they are drawn
-  pace: 1.4, // metres a second, once under way
-  frames: 72, // the walk takes at least this long (1.2 s): the veil's fall is made to it
+  depth: { walks: 2.1, rides: 3.4 }, // metres on beyond it they go, at the least: as far as the far land needs to have all of them
+  pace: { walks: 1.6, rides: 2.4 }, // metres a second, once under way: they go on so to the last, for they are seen to walk on in that land (2026-12-30: they slowed to a stop just past the veil)
+  came: { walks: 5, rides: 7 }, // ...and who comes faster than that, up to so fast, comes down to it...
+  slows: 0.4, // ...in so many seconds
+  turns: 9, // how soon they face the way they go (a second)
+  frames: 102, // the walk takes at least this long (1.7 s): the veil's fall is made to it
   told: 120, // frames between two sayings that the gate is shut (a body pressed to it would hear it every step)
   notice: 9, // metres from a gate within which the HUD says where it leads
 };
@@ -57,6 +59,30 @@ export function gateStepped(a: XZ, b: XZ): GatePlace | null {
 
 const told = new WeakMap<Game, number>(); // when a shut gate was last said to be shut
 
+/** Metres gone `t` seconds into the walk, by one who came at `came` (m/s) and comes to `pace`. */
+function gone(t: number, came: number, pace: number): number {
+  const u = Math.min(t, GATE_WALK.slows);
+  return pace * t + (came - pace) * (u - (u * u) / (2 * GATE_WALK.slows));
+}
+
+/**
+ * The ground under a point of whoever walks into a gate, or of what carries them: past the pane it is that of the land beyond, for that is where they are seen to
+ * be (render/stepThrough.ts), laid on from the gate's own threshold. The world's own, where nobody walks into one.
+ */
+export function groundWalked(g: Game, x: number, z: number): number {
+  const pass = g.player.gatePass;
+  const gate = pass && gatePlace(pass.gate);
+  const twin = gate && gatePlace(gate.to);
+  if (!gate || !twin) return g.world.ground(x, z);
+  const side = aboutGate(gate, pass.from).ahead < 0 ? -1 : 1;
+  const at = aboutGate(gate, { x, z });
+  const [out, across] = [-side * at.ahead, -side * at.across];
+  if (out <= 0) return g.world.ground(x, z);
+  const yaw = yawOfDir(twin.face);
+  const [s, c] = [Math.sin(yaw), Math.cos(yaw)];
+  return gate.y + g.world.ground(twin.x + s * out + c * across, twin.z + c * out - s * across) - twin.y;
+}
+
 /** Sets the investigator walking on into `gate`'s veil, toward its middle. */
 export function enterGate(g: Game, gate: GatePlace): void {
   notePortalRide(g); // one riding is kept: the veil's walk has the body, and the pace comes through with them (mountPortal.ts)
@@ -64,11 +90,18 @@ export function enterGate(g: Game, gate: GatePlace): void {
   const at = aboutGate(gate, me);
   const [side, yaw] = [Math.sign(at.ahead) || 1, yawOfDir(gate.face)];
   const [fx, fz, rx, rz] = [Math.sin(yaw), Math.cos(yaw), Math.cos(yaw), -Math.sin(yaw)];
+  const how = g.player.mount.active ? 'rides' : 'walks';
+  const [depth, pace] = [GATE_WALK.depth[how], GATE_WALK.pace[how]];
+  const m = g.ecs.c.mover.get(g.player.id);
+  const came = Math.min(GATE_WALK.came[how], Math.max(pace * 0.6, how === 'rides' ? g.player.mount.speed : m ? Math.hypot(m.vx, m.vz) : pace));
   const across = at.across * 0.5; // drawn toward its middle as they go
-  const to = { x: gate.x + rx * across - fx * side * GATE_WALK.depth, z: gate.z + rz * across - fz * side * GATE_WALK.depth };
   const from = { x: me.x, z: me.z };
-  const frames = Math.max(GATE_WALK.frames, Math.round((distXZ(from, to) / GATE_WALK.pace + 0.4) * 60));
-  g.player.gatePass = { gate: gate.id, from, to, frame: 0, frames };
+  const least = { x: gate.x + rx * across - fx * side * depth, z: gate.z + rz * across - fz * side * depth };
+  const far = distXZ(from, least);
+  const frames = Math.max(GATE_WALK.frames, Math.round((GATE_WALK.slows + Math.max(0, far - gone(GATE_WALK.slows, came, pace)) / pace) * SIM.hz));
+  const goes = gone(frames / SIM.hz, came, pace) / far;
+  const to = { x: from.x + (least.x - from.x) * goes, z: from.z + (least.z - from.z) * goes };
+  g.player.gatePass = { gate: gate.id, from, to, frame: 0, frames, came };
   g.player.kneeling = null;
   g.events.emit('GateEntering', { gate: gate.id, x: gate.x, z: gate.z, frames });
 }
@@ -165,20 +198,21 @@ export function gatePassSystem(g: Game): void {
   }
   [tr.prev.x, tr.prev.y, tr.prev.z, tr.prevYaw] = [tr.pos.x, tr.pos.y, tr.pos.z, tr.yaw]; // the step is from here: the legs read the ground going by (movement.ts leaves it)
   pass.frame++;
-  const u = Math.min(1, pass.frame / pass.frames);
-  const ease = walkAlong(u, pass.frames / 60);
-  const [x, z] = [pass.from.x + (pass.to.x - pass.from.x) * ease, pass.from.z + (pass.to.z - pass.from.z) * ease];
-  [tr.pos.x, tr.pos.z, tr.pos.y] = [x, z, g.world.ground(x, z)];
+  const pace = GATE_WALK.pace[p.mount.active ? 'rides' : 'walks'];
+  const came = pass.came ?? pace;
+  const share = Math.min(1, gone(pass.frame / SIM.hz, came, pace) / gone(pass.frames / SIM.hz, came, pace));
+  const [x, z] = [pass.from.x + (pass.to.x - pass.from.x) * share, pass.from.z + (pass.to.z - pass.from.z) * share];
+  [tr.pos.x, tr.pos.z, tr.pos.y] = [x, z, groundWalked(g, x, z)];
+  tr.yaw += wrapAngle(Math.atan2(pass.to.x - pass.from.x, pass.to.z - pass.from.z) - tr.yaw) * (1 - Math.exp(-GATE_WALK.turns / SIM.hz));
   if (m) {
     m.vx = m.vz = 0;
-    m.face = Math.atan2(pass.to.x - pass.from.x, pass.to.z - pass.from.z);
+    m.face = tr.yaw;
   }
-  tr.yaw = m?.face ?? tr.yaw;
   if (p.mount.active) {
     const step = distXZ(tr.prev, tr.pos);
     p.mount.phase += cyclesFor(step, step * SIM.hz); // (moveMounted leaves the body to this walk: its hooves go on with the ground it covers)
   }
-  if (u < 1) return;
+  if (pass.frame < pass.frames) return;
   p.gatePass = null;
   if (!passGate(g, pass.gate)) clearPortalRide(g); // a gate that does not open leaves no ride waiting on its far side
 }

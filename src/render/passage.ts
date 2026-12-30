@@ -24,6 +24,8 @@ export interface Stand {
   readonly light?: readonly [number, number, number];
   /** Who goes last, and is there first: the investigator (nobody: whoever is there goes with the rest). */
   readonly who?: Body | null;
+  /** Seconds in at which they are there, all of them at once and with no fire: they were seen to come to that very place in the water behind (render/deep/walker.ts). None said: they come as all else does. */
+  readonly lands?: number;
   /** Which way the gate looks that is walked into, whose middle is the heart: its window lets the water's light through, where all else flies. */
   readonly pane?: { readonly x: number; readonly z: number };
   readonly seed: number;
@@ -38,6 +40,8 @@ export interface Body {
   readonly z: number;
   readonly around: number;
   readonly tall: number;
+  /** ...and how far on from there, and which way (m): what carries them is before them. */
+  readonly ahead?: { readonly x: number; readonly z: number };
 }
 
 export interface Passage {
@@ -77,7 +81,7 @@ export function createPassage(picture: THREE.Texture, depth: THREE.Texture | nul
     uLight: { value: new THREE.Vector3() },
     uHeat: { value: 0 },
   };
-  const order = { ...shared, uProjInv: seen.uProjInv, uCamWorld: seen.uCamWorld, uHeart: { value: new THREE.Vector3() }, uOrder: { value: new THREE.Vector4() }, uHold: { value: new THREE.Vector2() }, uSeed: { value: 0 }, uWho: { value: new THREE.Vector4() }, uTall: { value: 1 }, uPane: { value: new THREE.Vector2() } };
+  const order = { ...shared, uProjInv: seen.uProjInv, uCamWorld: seen.uCamWorld, uHeart: { value: new THREE.Vector3() }, uOrder: { value: new THREE.Vector4() }, uHold: { value: new THREE.Vector2() }, uSeed: { value: 0 }, uWho: { value: new THREE.Vector4() }, uTall: { value: 1 }, uAhead: { value: new THREE.Vector2() }, uLands: { value: -1 }, uPane: { value: new THREE.Vector2() } };
   const grains = { ...shared, uMove: { value: new THREE.Vector4() }, uPull: { value: 0 }, uStep: { value: STREAK }, uGrid: { value: new THREE.Vector3(1, 1, 1) } };
   const camera = new THREE.Camera();
   const triangle = new THREE.BufferGeometry();
@@ -130,6 +134,8 @@ export function createPassage(picture: THREE.Texture, depth: THREE.Texture | nul
       order.uSeed.value = s.seed;
       order.uWho.value.set(s.who?.x ?? 0, s.who?.y ?? 0, s.who?.z ?? 0, s.who?.around ?? 0);
       order.uTall.value = s.who?.tall ?? 1;
+      order.uAhead.value.set(s.who?.ahead?.x ?? 0, s.who?.ahead?.z ?? 0);
+      order.uLands.value = s.lands ?? -1;
       order.uPane.value.set(s.pane?.x ?? 0, s.pane?.z ?? 0);
       shared.uHeat.value = look.heat;
       grains.uMove.value.set(look.life, look.flight, look.twist, look.threads);

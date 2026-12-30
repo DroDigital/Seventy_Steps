@@ -38,6 +38,11 @@ export const CLOSES: Record<WayId, PassageLook> = {
 
 /** And together, about the lantern. */
 export const OPENS: PassageLook = { pull: 0, near: 4.6, sky: 0.34, land: 0.16, ink: 0.13, lights: -0.3, life: 0.34, flight: 0.34, twist: 0.9, threads: 110, heat: 0.34 };
+/**
+ * ...but for the land beyond a gate, which is seen by then, and has been since before the step in (2026-12-30; asked of the walk up to one: "the portals should still have the cool lookthrough effect and your
+ * bright starburst covers the cool effect"): that sets where it is seen, out over the ground from whoever has come, and what lets go at its edge is a fleck there and flies across nothing.
+ */
+export const OPENS_BEYOND: PassageLook = { ...OPENS, life: 0.1, heat: 0.3 };
 
 /** The light that a journey through a gate into `region` lies in (0..1 a channel): that realm's lamps, with something of its first accent, and dark in no colour. */
 export const gateLight = (region = ''): readonly [number, number, number] => {
@@ -54,7 +59,7 @@ export const CLOSES_IN: Record<WayId | 'title', number> = { travel: 0.9, gate: 0
 /** Seconds the world takes to come together about the lantern. */
 export const OPENS_IN = 1.1;
 /** Seconds after the deep's end has begun (render/deep/between.ts: its lights turn back, or we go through the gate) that the world begins to come over it. */
-export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, gate: 0.36 };
+export const OPENS_AFTER: Record<WayId | 'title', number> = { travel: 0.18, title: 0.2, death: 0.2, dream: 0.32, gate: 0.56 };
 /** Seconds before nothing of the world stands that the first of the seventy lights sets out behind what is left of it. */
 export const LIGHTS_BEFORE = 0.24;
 /** Seconds after it that the place's name begins to come: once the lantern's flame, on its way to the sign's root, is past where that stands, and a gate has gone on before us and is no longer in its light. */

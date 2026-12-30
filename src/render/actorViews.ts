@@ -16,6 +16,7 @@ import { SNOW } from '../data/snowTuning';
 import { TOME_MODELS } from '../data/tomeTuning';
 import { FEEDBACK, SIM } from '../data/tuning';
 import { moveDef } from '../systems/actions';
+import { groundWalked } from '../systems/gateWalk';
 import { hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { creatureOf, MODEL_PREFIX } from '../systems/creatures';
@@ -101,6 +102,8 @@ export interface ActorViews {
   figures(): Iterable<readonly [Entity, Figure]>;
   /** What is drawn of the investigator: themselves, what carries them, and whoever rides along (stepThrough.ts: all of them go through a gate together). */
   walkers(): readonly THREE.Object3D[];
+  /** Has `look` see the investigator, and what carries them, as they stand once they have come to rest where they are; then they are as they were at `time` (walkSheet.ts pictures them so while the world waits). */
+  atRest(time: number, look: () => void): void;
   /** The smokers at their pipes this frame (render/pipeSmoke.ts draws the smoke). */
   readonly smokers: readonly Smoker[];
   /** Where the glow light sits this frame (the Echo drop), or null. */
@@ -116,6 +119,7 @@ export interface ActorViews {
 }
 
 const SEEN = 100; // metres: past it a man is five pixels tall, in the mist
+const REST = { draws: 12, step: 0.05 } as const; // seconds in which one who walked is standing at rest, and what hangs on them hangs still: drawn so many times, so far apart
 
 function dispose(f: Figure): void {
   f.root.traverse((o) => {
@@ -318,7 +322,7 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     if (v.stoneAt !== null) {
       pose(f, { move: null, def: undefined, frame: 0, speed: 0, stride: v.stride, guard: false, flinch: 0, rollYaw: 0, time: v.stoneAt, ground: groundAbout(g, f.root), snow: v.sunk, kneel: set, weapon: pilot?.weapon });
       cower(f, set);
-    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
+    } else pose(f, { move, def, frame: poseFrame, speed, travelX: v.travelX, travelZ: v.travelZ, stride: v.stride, guard, flinch: f.rig === 'humanoid' ? 0 : flinch, rollYaw, time: person ? time + id * 1.7 : time, ground: groundAbout(g, f.root, id === g.player.id && g.player.gatePass ? (x, z) => groundWalked(g, x, z) : undefined), snow: v.sunk, kneel: v.kneel, act, drop, weapon: pilot?.weapon, hz, back: b.back, fight: b.fight, guarding: b.guarding, draw: b.draw, footing, offered: id === g.player.id && reachOf() > 0 ? { out: reachOf(), closed: graspOf() } : undefined });
     if (id === g.player.id) setFinaleHand(f.handL);
     if (f.pipe && f.mouth && isPostLean(v.act) && v.actK > 0.6) { // a smoker at his pipe: the smoke is drawn from it (pipeSmoke.ts)
       f.root.updateMatrixWorld(true);
@@ -418,6 +422,18 @@ export function createActorViews(scene: THREE.Scene, g: Game): ActorViews {
     walkers() {
       const mate = g.coop?.aboard && g.player.mount.active ? views.get(g.coop.seat.id)?.figure.root : undefined;
       return [views.get(g.player.id)?.figure.root, mounts.root, mate].filter((o) => !!o);
+    },
+    atRest(time, look) {
+      const [id, tr] = [g.player.id, g.ecs.c.transform.get(g.player.id)];
+      const v = views.get(id);
+      if (!tr || !v?.figure.root.visible) return;
+      const [prev, prevYaw, footing] = [tr.prev, tr.prevYaw, v.footing];
+      const again = (at: number): void => draw(id, v, 1, at);
+      [tr.prev, tr.prevYaw, v.footing] = [{ ...tr.pos }, tr.yaw, undefined]; // (they stand: no ground goes by; and where their boots were set down is kept for when they are seen again)
+      for (let k = 1; k <= REST.draws; k++) again(time + k * REST.step);
+      look();
+      [tr.prev, tr.prevYaw, v.footing, v.lastTime] = [prev, prevYaw, footing, time];
+      again(time); // (how one pose gives way to another is a matter of the time alone: poseBlend.ts)
     },
     update(alpha, time, shelter = false, budget = Infinity) {
       sheltered = shelter;

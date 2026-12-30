@@ -21,8 +21,12 @@ import { NOISE_GLSL } from './noise';
 
 const f = (n: number): string => n.toFixed(4);
 const HALF = Math.tan((FAR_VIEW.fov * Math.PI) / 360);
+/** The lantern's flame as it is seen through the window (the world's own is hidden behind it): metres its foot is under the middle of its light, how tall it is, how far its haze goes, and how bright that is (render/lantern.ts, data/playTuning.ts `LIGHTS.lantern`). */
+const WICK = { under: 0.062, tall: 0.2, halo: 0.34, haze: 0.78 } as const;
+/** How much of what the skin bends the land by bends whoever is in it: they are looked at, and a back that leans and swells with every ring reads as a pose of theirs (2026-12-30). */
+const BENDS = 0.2;
 
-export const WINDOW_GLSL = /* glsl */ `
+export const WINDOW_GLSL =/* glsl */ `
 uniform float uTime;
 uniform float uTurn; // radians its arms have gone round (render/portalViews.ts adds them up: they go the faster the wider it is awake)
 uniform float uWake; // 0 asleep .. 1 wide awake
@@ -73,6 +77,21 @@ vec4 themAt(vec3 o, vec3 d, float front);
 float closes;
 vec3 burns;
 vec4 theirs; // what windowAt gave that is theirs, and no light of the window's own: it is graded as they are in the world
+float landOut; // how far out from the pane the land is that is seen there
+
+/** Their lantern's flame, and the haze of its light, on the ray from o along d, laid into \`burns\`: as much as is not hidden by what stands \`hides\` metres out from the pane. */
+void wickAt(vec3 o, vec3 d, float hides) {
+  if (uWick.w <= 0.0 || uWick.z <= 0.0) return;
+  vec3 by = o + d * dot(uWick.xyz - o, d) - uWick.xyz; // from the wick to the ray, where that goes by it
+  float aside = dot(by, normalize(vec3(d.z, 0.0, -d.x))), up = by.y, r = length(by) / ${WICK.halo.toFixed(3)};
+  vec3 warm = uLanternColor / max(max(uLanternColor.r, uLanternColor.g), max(uLanternColor.b, 0.01));
+  float before = clamp((hides - uWick.z) / ${WICK.halo.toFixed(3)} + 1.0, 0.0, 1.0);
+  if (r < 1.0) burns += warm * (pow(1.0 - r, 2.5) * 0.85 + pow(1.0 - r, 6.0) * 0.35) * before * uWick.w * ${WICK.haze.toFixed(3)};
+  float k = (up + ${WICK.under.toFixed(3)}) / ${WICK.tall.toFixed(3)}; // 0 at the wick, 1 at the flame's point
+  aside += sin(uTime * 9.0 + k * 4.0) * 0.012 * k * k + sin(uTime * 23.0 + k * 7.0) * 0.005 * k;
+  float wide = 0.034 * sqrt(clamp(k * 5.0, 0.0, 1.0)) * (1.0 - clamp(k, 0.0, 1.0));
+  burns += mix(warm, vec3(1.0), 0.25) * smoothstep(wide + 0.010, wide * 0.4, abs(aside)) * step(0.0, k) * step(k, 1.0) * step(uWick.z, hides) * uWick.w * 1.9;
+}
 
 float farAt(vec2 uv) { return texture2D(tView, vec2(uv.x, clamp(uv.y, 0.004, 0.996) / 3.0)).r; } // BACK over how far off: 1 at the veil, 0 the sky
 vec3 landAt(vec2 uv) { return texture2D(tView, vec2(uv.x, (1.0 + 2.0 * clamp(uv.y, 0.002, 0.998)) / 3.0)).rgb; }
@@ -161,7 +180,9 @@ vec3 windowAt(vec2 p, vec3 look, float front, float d, float lick, float kindled
   float burn = exp(-pow((torn - line) / 0.045, 2.0)) * smoothstep(0.02, 0.2, open) * (1.0 - smoothstep(0.96, 1.3, open)) * skin;
 
   // The land beyond.
-  look.xy += slope * (0.055 + 0.3 * rim + 0.2 * uBody.z * exp(-bd * 1.4) + 0.3 * ring) + swell * 0.05; // hardly at all in the middle, that the land is seen for what it is; strongly at the stone
+  vec2 bent = slope * (0.055 + 0.3 * rim + 0.2 * uBody.z * exp(-bd * 1.4) + 0.3 * ring) + swell * 0.05; // hardly at all in the middle, that the land is seen for what it is; strongly at the stone
+  vec3 toward = vec3(look.xy + bent * ${BENDS.toFixed(2)}, look.z);
+  look.xy += bent;
   vec2 from = vec2(-front * p.x, p.y) + slope * vec2(-front, 1.0) * 0.08 * rim;
   vec3 col = uMist * 0.5, way = vec3(-front * look.x, look.y, -front * look.z);
   theirs = vec4(0.0);
@@ -172,8 +193,10 @@ vec3 windowAt(vec2 p, vec3 look, float front, float d, float lick, float kindled
     vec2 over = max(abs(at - 0.5) - 0.44, 0.0) / 0.06;
     col = mix(col, uMist * (0.4 + 0.5 * body), clamp(max(over.x, over.y), 0.0, 1.0)); // past what the picture holds, its mist
     col *= mix(1.0, 0.92 + 0.25 * uWake + 0.14 * min(stress, 1.0), skin);
+    landOut = 1e3;
     if (uWick.w > 0.0 || uSoles.w > 0.0) {
       vec3 there = placeAt(at);
+      landOut = there.z;
       col = col * (1.0 + uLanternColor * lanternAt(there, front) * ${f(PORTAL.lantern)});
       vec2 q = (there.xz - uSoles.xz) / max(uSoles.w, 0.01);
       col *= 1.0 - step(0.01, uSoles.w) * 0.6 * exp(-dot(q, q)) * smoothstep(0.8, 0.1, abs(there.y - uSoles.y));
@@ -182,7 +205,7 @@ vec3 windowAt(vec2 p, vec3 look, float front, float d, float lick, float kindled
     // Whoever has gone through; and where the skin closes about them, a thread of light.
     closes = 0.0;
     burns = vec3(0.0);
-    vec4 them = themAt(vec3(from, 0.0), normalize(way), front);
+    vec4 them = themAt(vec3(mix(vec2(-front * p.x, p.y), from, ${BENDS.toFixed(2)}), 0.0), normalize(vec3(-front * toward.x, toward.y, -front * toward.z)), front);
     col = mix(col, vec3(0.0), them.a) + (uLamp * 1.3 + uEdge * 0.7) * closes * skin + burns;
     theirs = vec4(them.rgb * them.a, them.a);
   }

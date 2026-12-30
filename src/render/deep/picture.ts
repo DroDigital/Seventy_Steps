@@ -11,6 +11,7 @@ import type { Moment } from './moment';
 import { PANE } from './pane';
 import { LIGHT_POINTS } from './seventy';
 import { BODY, GATHER, LOOP, pointsOf, SKIN, SKIN_GRID, SKIN_LIGHT } from './thing';
+import { type Sheet as Pictures, type Shot, SLOTS } from './walker';
 import { LAST, LIGHTS, POINT, QUAD, SHADE, SNOW, SOFTEN, STEPS } from './water';
 
 /** Flakes of snow in a picture of 640 x 360: as many to the same water in any other. */
@@ -37,6 +38,9 @@ export interface Picture {
   /** The gate that is gone through, what its window is lit by, and the picture of the land beyond it (null: none, or not yet). */
   gate(opening: Opening, lit: PaneLight): void;
   land(picture: ImageBitmap | null): void;
+  /** How the pictures of whoever walks in are laid out; and one from each side, side by side, their lowest row first, for a place in their stride (those apart from it: from one side alone). */
+  sheet(s: Pictures): void;
+  shot(slot: Shot['slot'], pixels: Uint8Array): void;
   draw(m: Moment): void;
   /** Lets go of the graphics card. */
   end(): void;
@@ -140,6 +144,19 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   let glass: PaneLight | null = null; // what the gate's window is lit by
   let landed = false; // the picture of the land beyond is here
   let seen = 0; // how far it has come in (0..1)
+  let them = gl.createTexture()!; // the pictures of whoever walks in: a layer to each place in the stride, side after side, and the last of them standing
+  let theirs: Pictures | null = null;
+  const WALK = 3; // the unit they are read from: nothing else is
+  const layers = (cell: readonly [number, number], count: number): void => {
+    gl.deleteTexture(them);
+    them = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE0 + WALK);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, them);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, cell[0], cell[1], count);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.CLAMP_TO_EDGE);
+  };
+  layers([1, 1], 1);
 
   let sheets: { points: Sheet; hull: Sheet; light: Sheet; window: Sheet; small: Sheet; smaller: Sheet } | null = null;
   let [w, h] = [0, 0];
@@ -232,6 +249,25 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
       picture.close();
     },
+    sheet(s) {
+      if (!theirs || theirs.views !== s.views || theirs.cell.join() !== s.cell.join()) layers(s.cell, s.views * SLOTS + 2);
+      theirs = s;
+    },
+    shot(slot, pixels) {
+      if (!theirs) return;
+      const [[wide, high], sides] = [theirs.cell, typeof slot === 'number' ? theirs.views : 1];
+      const first = typeof slot === 'number' ? slot : theirs.views * SLOTS + (slot === 'stands' ? 0 : 1);
+      if (pixels.length !== wide * high * sides * 4) return; // (one of a sheet that is no more)
+      gl.activeTexture(gl.TEXTURE0 + WALK);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, them);
+      gl.pixelStorei(gl.UNPACK_ROW_LENGTH, wide * sides);
+      for (let v = 0; v < sides; v++) {
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, v * wide);
+        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, v * SLOTS + first, wide, high, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      }
+      gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+      gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+    },
     draw(m) {
       if (!sheets || gl.isContextLost()) return;
       const { points, hull, light, window, small, smaller } = sheets;
@@ -311,10 +347,26 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
         gl.uniform1f(at.reach, off[4]!);
         const { time, turn, wake, flare, touch, body: who } = door.pane;
         seen = landed ? Math.max(door.pane.seen, Math.min(1, seen + 0.12)) : 0; // (it is there as far as it is in the world)
-        for (const [name, v] of Object.entries({ uTime: time, uTurn: turn, uWake: wake, uFlare: flare, uTouch: touch, uBurst: 0, uSeen: seen, front: door.front, skin_: door.skin, past: door.past, ember: door.ember })) gl.uniform1f(at[name] ?? null, v);
+        for (const [name, v] of Object.entries({ uTime: time, uTurn: turn, uWake: wake, uFlare: flare, uTouch: touch, uBurst: 0, uSeen: seen, gamma: glass!.gamma ?? 1,front: door.front, skin_: door.skin, past: door.past, ember: door.ember })) gl.uniform1f(at[name] ?? null, v);
         for (const [name, v] of Object.entries({ uSky: glass!.sky, uLamp: glass!.lamp, uMist: glass!.mist, uEdge: glass!.edge, uBody: who, stands: door.at })) gl.uniform3f(at[name] ?? null, ...v);
         gl.uniform4f(at.rim, ...door.rim);
         gl.uniformMatrix3fv(at.rays, false, door.rays);
+        const { walk } = door;
+        gl.uniform1i(at.tThem, WALK);
+        gl.uniform4f(at.middle_, ...(walk?.middle ?? ([0, 0, 0] as const)), walk && theirs ? theirs.near : 0);
+        gl.uniform4f(at.uWick, ...(walk?.wick ?? ([0, 0, 0, 0] as const)));
+        gl.uniform4f(at.uSoles, ...(walk?.soles ?? ([0, 0, 0, 0] as const)));
+        if (walk && theirs) {
+          const near = Math.min(theirs.views - 1, Math.floor(door.side));
+          gl.uniform4f(at.card, ...theirs.size, near * SLOTS + walk.slot, Math.min(theirs.views - 1, near + 1) * SLOTS + walk.slot);
+          gl.uniform4f(at.blend_, door.side - near, walk.stands, theirs.views * SLOTS, walk.arrived);
+          gl.uniform3f(at.shade_, ...walk.tint);
+          gl.uniform3f(at.still_, ...walk.still);
+          gl.uniform1f(at.levels, theirs.levels);
+          gl.uniform3f(at.uLanternColor, ...walk.light);
+          gl.uniform1f(at.uLanternRange, walk.reach[0]);
+          gl.uniform1f(at.uLanternDecay, walk.reach[1]);
+        }
         fill();
       }
       into(null);

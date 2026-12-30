@@ -32,6 +32,8 @@ export interface StepThrough {
   update(eye: THREE.Vector3, flame: THREE.Vector3 | null, gain: number): void;
   /** Pictures what of them is past the pane, as `camera` sees it, in a picture of `w` x `h`: before the world is drawn. */
   draw(renderer: THREE.WebGLRenderer, camera: THREE.Camera, w: number, h: number): void;
+  /** Has `look` see them whole, wherever they are about a pane (walkSheet.ts): what is drawn of them, but for what cannot be cut. */
+  whole(look: (roots: readonly THREE.Object3D[]) => void): void;
 }
 
 /** The side of a gate they come from: 1 before its face, -1 behind it. */
@@ -160,6 +162,16 @@ export function createStepThrough(g: Game, who: () => readonly THREE.Object3D[],
       renderer.setRenderTarget(target);
       for (const o of bare) o.visible = true;
       through(gate.id).uThem.value = 1;
+    },
+    whole(look) {
+      const roots = who().filter((o) => o.visible);
+      const bare = dress(roots).filter((o) => o.visible);
+      const cut = gone.value.clone();
+      for (const o of bare) o.visible = false;
+      gone.value.copy(NEVER);
+      look(roots);
+      gone.value.copy(cut);
+      for (const o of bare) o.visible = true;
     },
   };
 }

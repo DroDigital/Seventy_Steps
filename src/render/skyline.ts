@@ -153,7 +153,7 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       fars.push({ mesh, region: id, x, z, base: region.biome.base - 2, def, glow, lit: glows(def), lamp: outline.lampAt ? lamp : undefined, face: [(cx - x) / away, (cz - z) / away] });
     }
   }
-  const cam = new THREE.Vector3();
+  const [cam, from] = [new THREE.Vector3(), new THREE.Vector3()]; // where it is seen from, now and in the last frame
   let last = -1;
   // The false landmark: a city of towers where there is none, risen for a while at a bearing of its own.
   const fake = { value: 0 };
@@ -177,7 +177,9 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
       shared.wink.value = time;
       const dt = last < 0 ? 1 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      const k = Math.min(1, dt / SKY.fade);
+      from.copy(cam);
+      camera.getWorldPosition(cam);
+      const k = from.distanceToSquared(cam) > SKY.jump * SKY.jump ? 1 : Math.min(1, dt / SKY.fade); // (a journey: that land's far hills stand there as it is first seen)
       for (const [id, a] of alpha) a.value += ((!enclosed && id === region ? 1 : 0) - a.value) * k;
       tone.set(...look.now.far); // the realm's, already eased (render/realmLook.ts)
       if (own) {
@@ -185,7 +187,6 @@ export function createSkyline(scene: THREE.Scene, look: RealmLook, skyUniforms?:
         own.uZenith.value.set(...look.now.zenith);
         own.uFogColor.value.set(...look.now.haze);
       }
-      camera.getWorldPosition(cam);
       if (madness < 0.55 || enclosed) fake.value = 0;
       else {
         if (time - turnAt > 14 + 10 * Math.random() && time - turnAt > 14) [turnAt, bearing] = [time, Math.random() * Math.PI * 2]; // a new one, somewhere else

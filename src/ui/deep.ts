@@ -12,6 +12,7 @@ import type { Begun } from '../render/deep/between';
 import type { Eye, Pane, PaneLight } from '../render/deep/gate';
 import type { Opening } from '../render/deep/picture';
 import type { Said, Told } from '../render/deep/runner';
+import type { Sheet, Shot, Walks } from '../render/deep/walker';
 import { onReducedMotion, reducedMotion } from './menuFx';
 import { pictureBox } from './uiScale';
 
@@ -43,7 +44,12 @@ export interface Deep {
   /** The gate that is walked into, what lights its window, and the picture of the land beyond it, once that is there. */
   gate(opening: Opening, lit: PaneLight, land: Promise<ImageBitmap | null>): void;
   /** The eye that gate is seen by in the world by now, and how its window is: it stands there until nothing else does; and once the other place comes, the eye that sees that, in the room of the gate one comes out of (render/deep/gate.ts). */
-  mouth(eye: Eye, pane?: Pane | null): void;
+  mouth(eye: Eye, pane?: Pane | null, walks?: Walks | null): void;
+  /** How the pictures of whoever walks into it are laid out; and one of them (its pixels are given away with it): render/walkSheet.ts takes them, and render/deep/walker.ts has them walk on there. */
+  sheet(s: Sheet): void;
+  shot(shot: Shot, pixels: Uint8Array): void;
+  /** The world has them again, and shows them: they are not drawn here any more. */
+  given(): void;
   /** The last of the world is going: the first of the seventy lights may set out. */
   stir(): void;
   /** Nothing of the world stands any more. */
@@ -104,7 +110,7 @@ function createDeep(): Deep {
   let grid: Grid;
   let box = { left: 0, top: 0, width: innerWidth, height: innerHeight }; // what it fills: the window, or, under the world, the game's picture
   let within = false; // ...the game's picture
-  let send: ((m: Told) => void) | null = null;
+  let send: ((m: Told, give?: Transferable[]) => void) | null = null;
   let stop = (): void => undefined;
   let waiting: Told[] = []; // told before there was anything to hear it, or before the first picture: said again to what is made in its place
   let [drawn, lost, ended, readied] = [false, false, false, false];
@@ -116,9 +122,9 @@ function createDeep(): Deep {
   let sunk: (() => void) | null = null;
   const steps = new Map<number, () => void>();
 
-  const tell = (m: Told): void => {
-    if (!drawn) waiting.push(m);
-    send?.(m);
+  const tell = (m: Told, give?: Transferable[]): void => {
+    if (!drawn && !give) waiting.push(m); // (what is given away cannot be said twice)
+    send?.(m, give);
   };
   const px = (n: number): string => `${n}px`;
   const fit = (): void => {
@@ -180,7 +186,7 @@ function createDeep(): Deep {
     canvas.style.cssText = 'position:absolute;image-rendering:pixelated;opacity:0;transition:opacity .7s ease-out';
     canvas.setAttribute('aria-hidden', 'true');
     el.append(canvas);
-    const ready = (to: (m: Told) => void): void => {
+    const ready = (to: NonNullable<typeof send>): void => {
       send = to;
       const said = waiting;
       waiting = [];
@@ -204,7 +210,7 @@ function createDeep(): Deep {
       stop = () => worker.terminate();
       const off = canvas.transferControlToOffscreen();
       worker.postMessage({ canvas: off }, [off]);
-      ready((m) => worker.postMessage(m));
+      ready((m, give = []) => worker.postMessage(m, give));
       return;
     }
     stop = () => undefined;
@@ -270,7 +276,10 @@ function createDeep(): Deep {
       tell({ land: null });
       void land.catch(() => null).then((picture) => (mine === journey && awake ? picture && tell({ land: picture }) : picture?.close()));
     },
-    mouth: (eye, pane = null) => tell({ mouth: eye, pane }),
+    mouth: (eye, pane = null, walks = null) => tell({ mouth: eye, pane, walks }),
+    sheet: (s) => tell({ sheet: s }),
+    shot: (shot, pixels) => tell({ shot, pixels }, [pixels.buffer as ArrayBuffer]),
+    given: () => tell({ given: true }),
     stir: () => tell({ stir: true }),
     shut: () => tell({ shut: true }),
     again: () => again,

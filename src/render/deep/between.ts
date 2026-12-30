@@ -5,8 +5,8 @@
  * looked in as the sky opened draws back before the sign the seventy lights make; they leave the lantern's flame one by one, run up its strokes, and
  * when all is made they run back into it, and it goes to its place in the picture that comes. A gate that is walked into stands where it stood while
  * this side of it blows away, the land beyond in its window all the while (2026-12-29, asked: "the portals should still have the cool lookthrough effect"):
- * the lantern goes on ahead into it, a small light there; we draw back from the gate until all of it is seen, drift before it, and as soon as that land is
- * made go through, and come to rest where it is seen from, before that light. The way down into the dream is a stair. Pure: no canvas (tests/deepBetween.test.ts).
+ * whoever walked in walks on ahead into it with their lantern (walker.ts; where there is no picture of them, the light alone goes); we draw back from the gate until all of it is seen, drift before it, and as soon as that land is
+ * made go through, and come to rest where it is seen from, behind them. The way down into the dream is a stair. Pure: no canvas (tests/deepBetween.test.ts).
  */
 
 import { PORTAL } from '../../data/portalTuning';
@@ -14,6 +14,7 @@ import { type Figure, GATE_MIDDLE, GATE_PIXELS, gateFigure, mostOf, onStair, onW
 import { type Eye, eyeBetween, eyeSeeing, mixed, type Pane, pointSeen, raysOf, seenFrom, throughTo, turned } from './gate';
 import { clamp, DRIFTS, eased, type Four, type Moment, SEES, smooth, still, type Three, toward, type Two } from './moment';
 import { FALL, FOOT, lightsAt, SEVENTY, SIGN_AT, sway, THREAD, WAKE } from './seventy';
+import { createWalker, LANDS, type Sheet, type Shot, sideSeen, type Walks } from './walker';
 
 /** Which way: across the land, through a gate, into death, down into the dream; or on, once we have sunk under the title. */
 export type Way = 'travel' | 'gate' | 'death' | 'dream' | 'title';
@@ -81,13 +82,13 @@ const DRIFT = { aside: 0.15, up: 0.022, pace: 0.62, from: [0.15, 1.6] } as const
 const SETTLES = [0.05, 0.8] as const;
 const EMBER = 0.3;
 /** Then we go through it, in so many seconds: soon at full speed, and long in coming to rest where the other place is seen from. The skin of its window is gone from before us between so many metres from it. */
-const THROUGH = 0.78;
+const THROUGH = LANDS;
 const goes = (u: number): number => ((k) => k * k * (6 - 8 * k + 3 * k * k))(clamp(u));
 const SKIN = [0.12, 1.5] as const;
 /** Where that is, until it is told: on the far side of the gate, as high as the eye is behind one who has come out of it. */
 const RESTS: Eye = { at: [0, 2.3, 2.8], turn: Math.PI, tilt: -0.12, roll: 0, focal: 0.77 };
 const MIDDLE: Three = [0, GATE_MIDDLE, 0];
-/** The lantern has gone through before us: it is seen beyond the window once it is some way off (from when, and until when), and goes on into that land, in so many seconds, from so near its gate to where it will hang (metres aside, up, and out), rising and falling a little with each step. How far off it is as large as it burns before the investigator, and the least that is seen of it. */
+/** Where nobody is seen to walk there (nothing is to move, or no picture of them came), the lantern has gone through before us: it is seen beyond the window once it is some way off (from when, and until when), and goes on into that land, in so many seconds, from so near its gate to where it will hang (metres aside, up, and out), rising and falling a little with each step. How far off it is as large as it burns before the investigator, and the least that is seen of it. */
 const AHEAD = { seen: [0.45, 1.3], walks: 3.4, from: 1.2, to: [0.3, 1.05, 7.2] as Three, step: [0.035, 11], own: 4.5, least: 0.42 } as const;
 /** Flake lengths a second that we go forward, on the way through a gate or down the stair; and at its end. */
 const FORWARD = [0.55, 5] as const;
@@ -110,8 +111,13 @@ export interface Between {
   place(name: Four | null, line: Four | null): void;
   /** The world begins to come apart (or we have sunk under the title: `from` its moment). */
   begin(b: Begun, from?: Moment): void;
-  /** The eye that the gate is seen by in the world by now, and how its window is; and once the other place comes, where that is seen from, in the room of the gate one comes out of. */
-  mouth(eye: Eye, pane?: Pane | null): void;
+  /** The eye that the gate is seen by in the world by now, how its window is, and whoever walks into it; and once the other place comes, where that is seen from, in the room of the gate one comes out of. */
+  mouth(eye: Eye, pane?: Pane | null, walks?: Walks | null): void;
+  /** How the pictures of whoever walks in are laid out; and one of them has come (walker.ts). */
+  sheet(s: Sheet): void;
+  shot(s: Shot): void;
+  /** The world has them again, and shows them. */
+  given(): void;
   /** The last of the world is going: the first light may set out. */
   stir(): void;
   /** Nothing of it stands any more: the wait begins. */
@@ -153,6 +159,10 @@ export function createBetween(): Between {
   let rested: Point = { x: 0, y: 0 }; // where the flame was, as the other place began to come
   let lamp: Three = [0, 1, 0]; // the lantern gone through before us, in the gate's room; and where it was as that began
   let waited: Three = lamp;
+  const walker = createWalker(); // whoever walked in, on their way there
+  let borne = false; // they were seen to walk there: the lantern is in their hand, and is not seen to go alone
+  let sides = 1; // how many sides they are pictured from
+  let first: Three = [0, 0, -1]; // the way from them to the eye that they were last seen by in the world
   let down = 0; // turns of the stair that we have sunk
   let words = false;
   let [name, line]: [Four, Four] = [now.title, now.menu];
@@ -316,7 +326,14 @@ export function createBetween(): Between {
       }, w, h);
     } else eye = eyeBetween(stood, rests, goes(ends / THROUGH));
 
-    // the lantern, on its way into the land beyond; and at last where the investigator will be seen to stand with it
+    // whoever walked in, on their way out into the land beyond
+    if (dt) walker.pass(dt, share >= 1);
+    const walk = now.calm ? null : walker.now;
+    const off: Three = walk ? [-front * eye.at[0] - walk.middle[0], eye.at[1] - walk.middle[1], -front * eye.at[2] - walk.middle[2]] : first; // (from them to the eye, in that room)
+    if (s < 0) first = off;
+    borne ||= !!walk;
+
+    // the lantern, on its way there alone; and at last where the investigator will be seen to stand with it
     const far = clamp(Math.max(0, s) / AHEAD.walks);
     const [walked, step] = [1 - (1 - far) ** 2, now.calm ? 0 : AHEAD.step[0] * (1 - far) * Math.sin(waits * AHEAD.step[1])];
     if (o < 0) lamp = [-front * AHEAD.to[0], AHEAD.to[1] + step, -front * (now.calm ? AHEAD.to[2] : AHEAD.from + (AHEAD.to[2] - AHEAD.from) * walked)];
@@ -339,13 +356,14 @@ export function createBetween(): Between {
     }
     const stand = since.reduce((n, age, i) => n + (age >= 0 && age >= takes[i]! ? 1 : 0), 0) / SEVENTY;
     edge += (stand - edge) * (1 - Math.exp(-dt * 12));
-    const off = front * eye.at[2];
+    const before = front * eye.at[2];
     now.door = {
+      walk, side: walk ? sideSeen(sides, first, walk.rests, off) : 0,
       at: eye.at, rays: raysOf(eye, w, h), front, pane,
       shown: smooth(0.05, 0.3, c) * (now.calm ? 1 - smooth(0, 0.5, ends) : 1),
       lights: 1 - 0.85 * smooth(0, 0.2, ends),
-      skin: o < 0 || now.calm ? 1 : smooth(SKIN[0], SKIN[1], off),
-      past: Math.max(0, -off),
+      skin: o < 0 || now.calm ? 1 : smooth(SKIN[0], SKIN[1], before),
+      past: Math.max(0, -before),
       ember: 1 - (1 - EMBER) * smooth(0.05, 0.7, waits) * (1 - smooth(0, 0.12, ends)),
       rim: now.calm ? [edge, 0, 0, 1] : o >= 0 ? [edge, o / PULSE, 1.5, 0.45] : [edge, ((waits * BEAT.pace) % BEAT.apart) - 0.2, BEAT.strong * edge, BEAT.long], // (whole, it flares from its threshold to its crown)
     };
@@ -369,6 +387,8 @@ export function createBetween(): Between {
       now.lights.fill(0);
       flame = { x: how.flame[0], y: how.flame[1] };
       beyond = null;
+      borne = false;
+      walker.clear();
       if (how.gate) {
         eye = stands = how.gate.eye;
         pane = how.gate.pane;
@@ -381,18 +401,28 @@ export function createBetween(): Between {
       now.tint = how.light ? [...how.light, 0.6] : [0, 0, 0, 0];
       self.pass(0);
     },
-    mouth(told, seen) {
+    mouth(told, seen, walks) {
       if (o >= 0) beyond = throughTo(told, front);
-      else if (s < 0) [stands, pane] = [told, seen ?? pane];
+      else if (s < 0) {
+        [stands, pane] = [told, seen ?? pane];
+        if (walks) walker.told(walks);
+      }
     },
+    sheet: ({ views }) => void (sides = views),
+    shot: (one) => walker.shot(one),
+    given: () => walker.clear(),
     stir: () => void (r = Math.max(r, 0)),
-    shut: () => void ([r, s] = [Math.max(r, 0), Math.max(s, 0)]),
+    shut() {
+      [r, s] = [Math.max(r, 0), Math.max(s, 0)];
+      walker.free();
+    },
     kindle: (v) => void (share = Math.max(share, clamp(v))),
     lift(at) {
       if (o >= 0) return;
       o = 0;
       to = { x: at[0], y: at[1] };
       [stood, rested, waited] = [eye, root(), lamp];
+      walker.lands();
       for (let i = 0; i < SEVENTY; i++) {
         const n = i * WAKE * 4;
         [held[i * 3], held[i * 3 + 1], held[i * 3 + 2]] = [now.lights[n]!, now.lights[n + 1]!, now.lights[n + 2]!];
@@ -463,7 +493,7 @@ export function createBetween(): Between {
       if (b.way === 'gate' && !(now.calm && o >= CROSSES)) { // (beyond the window, and small there: the lights come from the threshold all the same)
         const { x, y, deep } = seenFrom(eye, lamp, w, h);
         const size = deep > 0.3 ? AHEAD.own / deep : 0;
-        now.flame = [x, y, size ? now.flame[2] * clamp(0.35 + size) : 0, Math.max(AHEAD.least, size) * (1 + 0.5 * swells)];
+        now.flame = [x, y, size && !borne ?now.flame[2] * clamp(0.35 + size) : 0, Math.max(AHEAD.least, size) * (1 + 0.5 * swells)]; // (who is seen there has it in their hand: pane.ts)
       }
       now.glow = AMBER;
 

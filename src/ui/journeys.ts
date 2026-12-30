@@ -144,7 +144,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       void Promise.all([ready?.(), veil.settled()]).then(lift, lift); // (what is seen in the dark comes to its end meanwhile: the last of the seventy)
     },
     get still() {
-      return phase === 'covering' || (phase === 'holding' && rise <= 0) || phase === 'readying' || dyingWaits() || gateWaits();
+      return phase === 'covering' || (phase === 'holding' && rise <= 0) || phase === 'readying' || veil.landing || dyingWaits() || gateWaits(); // (landing: who walked through a gate is seen to come to the very place the world has them at: it waits for that)
     },
     get busy() {
       return phase !== 'idle';
