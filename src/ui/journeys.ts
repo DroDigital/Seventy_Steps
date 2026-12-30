@@ -12,6 +12,8 @@
  * made. 2026-12-28: each journey says which way it goes (veil.ts), for the world comes apart in a way of its own for each, and the
  * last step into a gate waits until nothing of this side is seen, as the last of a death does. 2026-12-30: whoever goes over an edge, or is drawn
  * under by the sea, falls out of the world: it comes apart over the last of the fall and is gone at the foot of it, and UNMADE stands over the water.
+ * So it does for one who dies on the walk into a gate: this side of it is going already, and goes on, but into death. A horror that takes hold of them there
+ * draws them back out of the gate, and the world comes back as it went.
  */
 
 import { story, t } from '../core/i18n';
@@ -24,6 +26,7 @@ import { gatePlace, signPlace } from '../systems/checkpoints';
 import type { Game } from '../systems/components';
 import { deathLine } from '../systems/deathNotes';
 import { fallLeaves } from '../systems/falls';
+import { heldInScene } from '../systems/gateWalk';
 import { realmAt } from '../world/worldMap';
 import { firstEpigraph } from './loreLine';
 import type { Veil } from './veil';
@@ -51,6 +54,7 @@ const BUILD_MS = 24; // chunk building a frame while nothing shows (nothing is d
 export const DYING_MS = 1900; // the fall shows this long before the world begins to go (round 14: UNMADE had a second, then was gone under the dark; 2026-12-28: it stands on over the world as that is unmade behind it, `UNMADE_MS`)
 export const UNMADE_MS = 2300; // ...and UNMADE this long, before it begins to fade: it goes with the last of the world
 export const FALLEN_MS = 1500; // under the veil after a fall, at least: the name comes only once UNMADE has gone (data/passage.ts `LULL`), and is to be read as long as another death's
+const ALONE_MS = UNMADE_MS + 300; // who dies as the world is going already has UNMADE over the water: neither the sign nor a name comes before it is going too
 const WALK = 0.85; // the share of a walk into a gate in which this side of it goes, to the last pixel
 const GATE_CALLED: Readonly<Record<string, string>> = { dream_wood_gate: 'Gate of Deeper Slumber' }; // the one that is named on the map for the wood it stands in: it is the same gate from either side
 /** What a gate is called, without the note on where it leads that the map needs ("The Alert (to R'lyeh)"): in the dark it is the gate itself that stands over its name, and the card of the realm beyond says that one (ui/realmCards.ts). */
@@ -62,6 +66,7 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
   let since = 0;
   let then: (() => void) | undefined;
   let fallen = false; // the veil has begun to fall on a death
+  let walked = false; // ...and had already, for it came on the walk into a gate
   let rise = 0; // steps the world takes on arrival, before it waits
   let [from, peak] = [0, 0]; // the share made before this hold, and the most jobs it has seen pending of what it waits for
   let least: number = HOLD_MS[0]; // this hold's shortest
@@ -88,17 +93,17 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
     return name ? story(name).toUpperCase() : t('journey.theSign');
   };
 
-  /** The world goes for one who has died, or who falls to it (in `seconds`): where they wake is named in the dark, and what the last blow teaches is said there. */
-  const unmake = (way: 'death' | 'fall', seconds?: number): void => {
+  /** The world goes for one who has died, or who falls to it (in `seconds`; `lull`: with nothing but the water for so many): where they wake is named in the dark, and what the last blow teaches is said there. */
+  const unmake = (way: 'death' | 'fall', seconds?: number, lull?: number): void => {
     fallen = true;
     const asked = g.player.ask && candleFor(g, g.ecs.c.transform.get(g.player.id)!.pos) !== null; // a lit candle reaches the fall: the rise menu stands on the veil, with no place's name on it (riseMenu.ts)
-    if (way === 'fall' && !asked) least = FALLEN_MS;
-    void veil.cover(asked ? '' : restPlace(), seconds, asked ? undefined : deathLine(g), { way }); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
+    if ((way === 'fall' || lull) && !asked) least = FALLEN_MS;
+    void veil.cover(asked ? '' : restPlace(), seconds, asked ? undefined : deathLine(g), { way, lull }); // (UNMADE is alone on the screen while it stands; what the last blow teaches is read here, in the dark, round 54)
   };
 
   g.events.on('Died', ({ entity }) => {
     if (entity !== g.player.id || (phase !== 'idle' && phase !== 'entering')) return; // (one that bleeds may fall on the last steps into a gate: that is a death, and no way through)
-    [phase, since, fallen, least] = ['dying', performance.now(), false, HOLD_MS[0]];
+    [phase, since, fallen, walked, least] = ['dying', performance.now(), false, phase === 'entering', HOLD_MS[0]];
   });
   g.events.on('Respawned', () => void (phase === 'dying' && hold()));
   g.events.on('GateEntering', ({ gate, frames }) => {
@@ -133,14 +138,19 @@ export function createJourneys(g: Game, veil: Veil, ready?: () => Promise<void>)
       void veil.cover('', undefined, undefined, { way: 'title' }).then(after);
     },
     before(frame) {
+      if (phase === 'entering') heldInScene(g); // (this is asked at every pass of the loop, also while a scene stands the simulation still)
       if (phase === 'holding') return rise-- > 0 ? emptyInput() : null;
       if (self.still) return null;
       return frame;
     },
     update(pending, farther = 0) {
       const now = performance.now();
-      if (phase === 'entering' && !g.player.gatePass) lift(); // the walk ended and no journey came of it (a fight took hold on the way): the veil draws back
-      if (phase === 'dying' && !fallen && now - since > DYING_MS) unmake('death');
+      if (phase === 'entering' && (!g.player.gatePass || g.player.gatePass.back)) { // no journey comes of the walk (a fight took hold on the way): the veil draws back, as they do
+        phase = 'idle';
+        void veil.back();
+      }
+      if (phase === 'dying' && !fallen && walked) unmake('death', undefined, ALONE_MS / 1000); // (it goes already, and is not to go on as the gate's)
+      else if (phase === 'dying' && !fallen && now - since > DYING_MS) unmake('death');
       const leaves = phase === 'idle' ? fallLeaves(g.player.falling) : null;
       if (leaves !== null) { // over an edge, and past saving: there is no lying at the foot of it
         phase = 'dying';

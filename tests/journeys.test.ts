@@ -24,6 +24,7 @@ function fakeVeil() {
   const veil: Veil = {
     cover: (words = '', seconds?: number, line?: string, how: How = {}) => (asked.push(line ? `cover ${words} · ${line}` : `cover ${words}`), hows.push({ ...how, seconds }), (fill = 0), new Promise<void>((r) => (finish = () => ((covered = true), r())))),
     lift: () => (asked.push('lift'), (covered = false), Promise.resolve()),
+    back: () => (asked.push('back'), (covered = false), Promise.resolve()),
     darken: () => void (covered = true),
     hidden: () => undefined,
     settled: () => Promise.resolve(),
@@ -101,7 +102,7 @@ describe('journeys (ui/journeys.ts)', () => {
     expect(j.before(emptyInput())).toBeNull(); // ...and the world waits while the far side is made
   });
 
-  it('one who falls on the last steps into a gate has died, and wakes from under the veil (2026-12-28)', async () => {
+  it('one who falls on the last steps into a gate has died, and wakes from under the veil (2026-12-28): the world goes on into death at once, and not as the gate\'s for as long as a fall is seen elsewhere (2026-12-30)', async () => {
     const { g, j, asked, hows, covers } = enters();
     const respawned = record(g, 'Respawned');
     const id = g.player.id;
@@ -109,15 +110,16 @@ describe('journeys (ui/journeys.ts)', () => {
     g.ecs.c.health.get(id)!.hp = 0;
     Object.assign(a, { move: 'death', frame: 0 });
     g.events.emit('Died', { entity: id, killer: null, at: { ...pos(g) } });
-    await covers(); // (what was going goes)
     for (let i = 0; i < 5; i++) stepGame(g, j.before(emptyInput()) ?? emptyInput());
     expect(g.player.gatePass).toBeNull();
     j.update(0);
-    expect(asked).toHaveLength(1); // (nothing draws back: they are not to be seen lying there and then not)
-    at(DYING_MS + 100);
-    j.update(0);
     expect(asked[1]).toMatch(/^cover MISKATONIC QUAD · \S/);
     expect(hows[1]).toMatchObject({ way: 'death' });
+    expect(hows[1]!.lull! * 1000).toBeGreaterThan(UNMADE_MS); // (that has the water to itself)
+    await covers();
+    at(DYING_MS + 100);
+    j.update(0);
+    expect(asked).toHaveLength(2); // (it is said once, and nothing draws back: they are not to be seen lying there and then not)
     for (let i = 0; i < 400 && !respawned.length; i++) {
       const f = j.before(emptyInput());
       if (f) stepGame(g, f);
@@ -127,7 +129,24 @@ describe('journeys (ui/journeys.ts)', () => {
     at(DYING_MS + 1200);
     j.update(0);
     await flushed();
+    expect(asked).toHaveLength(2); // (the name came late, and is to be read as long as another death's)
+    at(DYING_MS + 100 + FALLEN_MS + 100);
+    j.update(0);
+    await flushed();
     expect(asked.at(-1)).toBe('lift');
+  });
+
+  it('a walk that a fight ends is no journey: the veil draws back as soon as they do, and they are free (2026-12-30)', () => {
+    const { g, j, asked } = enters();
+    stepGame(g, j.before(emptyInput()) ?? emptyInput());
+    j.update(0);
+    expect(asked).toHaveLength(1);
+    const { x, z } = pos(g);
+    g.player.gatePass!.back = { from: { x, z }, to: { x, z: z + 1 }, frame: 0, frames: 12 };
+    j.update(0);
+    expect([asked.at(-1), j.busy]).toEqual(['back', false]);
+    j.update(0);
+    expect(asked).toHaveLength(2);
   });
 
   it('each goes its own way: across the land, down into the dream, into death; and out of the world to the title, which stands still meanwhile (2026-12-28)', async () => {

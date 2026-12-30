@@ -4,7 +4,7 @@
  * nothing, leaves no half of a world behind; and the water is told each of these things once, in time.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, LULL, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, type WayId } from '../src/data/passage';
+import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, LULL, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, TURNS_BACK, type WayId } from '../src/data/passage';
 import { PLAYER_MOVES } from '../src/data/moves';
 import { LANDS, type Walks } from '../src/render/deep/walker';
 import type { Stand } from '../src/render/passage';
@@ -33,6 +33,8 @@ function scene(world: Partial<Sight> = {}) {
   let tread = (_foot: 1 | -1, _far: number): void => undefined;
   const deep = {
     begin: vi.fn((how: { way: string }, over = false) => (told.push(`begin ${how.way}${over ? ' over the page' : ''}`), void (awake = true))),
+    turns: vi.fn((how: { way: string }) => void told.push(`turns ${how.way}`)),
+    back: vi.fn((_seconds: number) => void told.push('back')),
     gate: vi.fn(() => void told.push('gate')),
     mouth: vi.fn(),
     burns: vi.fn(),
@@ -246,7 +248,139 @@ describe('a journey that is not like the others', () => {
     await flushed();
     expect(whole).toBe(true);
     expect(stand()).toBeNull();
-    expect(told).toEqual(['say ARKHAM', 'begin travel', 'go', 'rest']); // (nothing was said in a dark that never came)
+    expect(told).toEqual(['say ARKHAM', 'begin travel', 'go', 'back', 'rest']); // (nothing was said in a dark that never came)
+  });
+
+  it.each([0.3, 0.9, 1.05, 1.3])('that comes to nothing %f s after a step into a gate goes back the way it went, also from where nothing stands any more, and nothing is seen of the far side (2026-12-30)', async (after) => {
+    const beyond = vi.fn(gateSeen().beyond);
+    let walks: Walks | null = { at: [0, 0, 1.5], phase: 0.3 } as unknown as Walks;
+    const { veil, stand, told, deep } = scene({ gate: () => gateSeen({ beyond, walks: () => walks }) });
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia' });
+    until(veil, () => clock >= 1000 + after * 1000);
+    const [covered, stood] = [veil.covered, stand()!.at];
+    expect(covered).toBe(after > 1.2);
+    let [last, whole] = [Infinity, false];
+    void veil.back().then(() => (whole = true));
+    expect([veil.covered, veil.bare, veil.landing]).toEqual([false, false, false]); // (the world is drawn again from here on, and the bars come back)
+    expect(deep.back).toHaveBeenCalledOnce();
+    expect(deep.back.mock.calls[0]![0]).toBeCloseTo(Math.max(0, Math.min(stood, 0.8 + LAST_FLIGHT * CLOSES.gate.life) - 0.8) / TURNS_BACK, 1); // (as long as it takes to where some of it stood)
+    walks = null;
+    const took = until(veil, () => !veil.active, () => {
+      expect(veil.landing).toBe(false);
+      if (!stand()) return;
+      expect(stand()).toMatchObject({ look: CLOSES.gate, go: 1 });
+      expect(stand()!.at).toBeLessThan(last);
+      last = stand()!.at;
+    });
+    await flushed();
+    expect([whole, stand()]).toEqual([true, null]);
+    expect(took).toBeLessThan(0.8);
+    expect(beyond).not.toHaveBeenCalled();
+    expect(told).not.toContain('lift');
+    expect(told.slice(-3)).toEqual(['go', 'back', 'rest']);
+  });
+
+  it('and one that is asked for again on the way back from there tells the water again that the world is gone (2026-12-30)', () => {
+    const { veil, told } = scene();
+    void veil.cover('ARKHAM');
+    until(veil, () => veil.covered);
+    void veil.back();
+    for (let i = 0; i < 3; i++) frame(veil);
+    told.length = 0;
+    void veil.cover('ARKHAM');
+    until(veil, () => veil.covered);
+    expect(told).toEqual(['say ARKHAM', 'stir', 'shut', 'come']);
+  });
+
+  describe('that becomes another on its way (2026-12-30: whoever died on the walk into a gate was shown to come through it)', () => {
+    const LULLS = 2.6;
+    const dies = (after: number, name = 'MISKATONIC QUAD') => {
+      const beyond = vi.fn(gateSeen().beyond);
+      const who = { at: [0, 0, 1.5], phase: 0.3 } as unknown as Walks;
+      const s = scene({ gate: () => gateSeen({ beyond, walks: () => who }) });
+      const { heard } = listens(s.veil);
+      void s.veil.cover('KADATH', 1.1, 'One line.', { way: 'gate', gate: 'hub_australia', light: [0.1, 0.4, 0.8] });
+      until(s.veil, () => clock >= 1000 + after * 1000);
+      const died = clock;
+      s.told.length = heard.length = 0;
+      const before = s.words.come.mock.calls.length;
+      void s.veil.cover(name, undefined, 'It bled you.', { way: 'death', lull: LULLS });
+      /** When the name was to come (s after the death): called for then, or so long before. */
+      const named = (): number => {
+        const [n, [wait = 0] = []] = [s.words.come.mock.calls.length, s.words.come.mock.calls.at(-1) as unknown as [number?]];
+        return n > before ? (clock - died) / 1000 + wait : -1;
+      };
+      return { ...s, heard, beyond, who, died, named };
+    };
+
+    it.each([0.2, 0.7, 1.2, 1.5])('goes on as it had begun to, %f s in, and is a death in all that follows', (after) => {
+      const { veil, deep, told, heard, stand, beyond, who, named } = dies(after);
+      const over = veil.covered;
+      expect(over).toBe(after > 1.45);
+      expect(deep.turns).toHaveBeenCalledOnce();
+      const how = deep.turns.mock.calls[0]![0] as unknown as { lull: number; gate?: unknown; flame: unknown };
+      expect(how).toMatchObject({ way: 'death', gate: undefined, flame: [0.4, 0.8] });
+      expect(how.lull).toBeCloseTo(over ? LULLS : LULLS - Math.max(0, 1.1 - after), 1); // (from when nothing stands)
+      expect(heard[0]).toMatch(/^closes death/);
+      let last = stand()!.at;
+      const comes: number[] = named() >= 0 ? [named()] : [];
+      deep.mouth.mockClear();
+      until(veil, () => veil.covered, () => {
+        if (!comes.length && named() >= 0) comes.push(named());
+        const s = stand()!;
+        if (nothing(s)) return;
+        expect(s).toMatchObject({ look: CLOSES.gate, light: [0.1, 0.4, 0.8], pane: { x: 0.6, z: 0.8 } }); // (the picture goes as it did: a leap in it would be seen)
+        expect(s.at).toBeGreaterThan(last);
+        last = s.at;
+        expect(deep.burns).toHaveBeenLastCalledWith([0.4, 0.8]); // (the lantern falls with them)
+      });
+      for (const [, , w] of deep.mouth.mock.calls as unknown as [unknown, unknown, unknown][]) expect(w).not.toBe(who);
+      expect(comes[0]).toBeCloseTo(LULLS + NAME_AFTER.death, 1); // UNMADE has gone by then, however far on it was
+      told.length = heard.length = 0;
+      void veil.lift();
+      until(veil, () => !veil.active, () => expect(veil.landing).toBe(false));
+      expect(beyond).not.toHaveBeenCalled();
+      expect(heard).toEqual(['opens death', 'whole']);
+      expect(told).toEqual(['go', 'lift', 'rest']);
+    });
+
+    it('opens as any other place does, and in its own light', () => {
+      const { veil, stand } = dies(1.5);
+      void veil.lift();
+      const looks = new Set<unknown>();
+      until(veil, () => !veil.active, () => {
+        const s = stand();
+        if (s && !nothing(s)) looks.add(JSON.stringify([s.look, s.light, s.lands]));
+      });
+      expect([...looks]).toEqual([JSON.stringify([OPENS, undefined, undefined])]);
+    });
+
+    it('waits until the world is whole again, if that was on its way back, and is a journey of its own then', async () => {
+      const { veil, told, stand, deep } = scene({ gate: () => gateSeen() });
+      void veil.cover('KADATH', 1.1, 'One line.', { way: 'gate', gate: 'hub_australia' });
+      until(veil, () => veil.covered);
+      void veil.back();
+      frame(veil);
+      let covered = false;
+      void veil.cover('MISKATONIC QUAD', undefined, 'It bled you.', { way: 'death' }).then(() => (covered = true));
+      told.length = 0;
+      let last = stand()!.at;
+      until(veil, () => told.length > 0, () => {
+        if (!told.length) expect(stand()!.at).toBeLessThan(last);
+        last = stand()?.at ?? 0;
+      });
+      expect(deep.turns).not.toHaveBeenCalled();
+      until(veil, () => veil.covered);
+      await flushed();
+      expect(covered).toBe(true);
+      expect(told).toEqual(['rest', 'begin death', 'stir', 'shut', 'come']);
+      expect(stand()).toMatchObject({ go: 1 });
+    });
+
+    it('has the name of the first taken away where it stood already, and says nothing where a menu asks', () => {
+      const { told } = dies(1.75, '');
+      expect(told).toEqual(['say ', 'say  · It bled you.', 'turns death', 'come']);
+    });
   });
 
   it('into a gate: the world goes into its mouth, wherever that is seen from; the water has its window as the world does, frame by frame, and then the eye that sees the land beyond; and both sides lie in that land\'s light', () => {

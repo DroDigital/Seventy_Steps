@@ -142,7 +142,11 @@ pause before the menu. Where a worker cannot draw, the page does.
   where Chromium keeps 6).
 - **A program is made wholly ready**: compiled, waited for, and drawn with once into a picture of the very kind it will be drawn to, for many drivers build it
   again at that first draw. The draw is of three points in one place, which covers no pixel.
-- **On a renderer that draws with the processor** (no graphics card) nothing is drawn ahead: each first draw costs it a second.
+- **Only a few programs are under way at a time** (2026-12-30): two fewer than the processor has threads, whoever asks, and one once the menu is open. The browser
+  makes them in turn on a few threads, and the page's own pictures need those too: with all 170 asked for at once, the menu could stand on the page and not
+  be seen until the last was made. What the page says of itself (`checkVisibility`, a frame drawn) does not show this: photograph the screen.
+- **On a renderer that draws with the processor** (no graphics card) no program is made ahead and nothing is drawn: each costs it a second or more, on the
+  threads that everything seen is drawn by too.
 - Behind the menu the land farther off is raised as well, until a choice is made; and the threads draw the sounds, the far silhouettes and the gates'
   openings. Whatever has not come by the time it is wanted is made on the page, as before.
 - **After the choice only what can be seen is waited for.** A figure for everyone within 100 m stands there at once, and the others get theirs as the frames

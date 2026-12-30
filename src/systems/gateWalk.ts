@@ -7,7 +7,8 @@
  * asked: "remove the option and indicator for pressing E to move through portals, except boss fogs"): nearing one says where it
  * leads (`gateNear`, the HUD's line). One riding is kept in the saddle through it (`mountPortal.ts`): the pace they
  * had is the pace they come out at, for a moment, and longer if the stick stays taken. A boss fight still holds every
- * gate shut, and the demo's edge still turns them back, each said as they step in: they are held at its veil. A gate into a realm whose horrors are beyond
+ * gate shut, and the demo's edge still turns them back, each said as they step in: they are held at its veil; and a fight that takes hold while they walk on into it
+ * draws them back out to there (2026-12-30: they went on to the end, saw the far land come, and stood on the near side after all). A gate into a realm whose horrors are beyond
  * them holds them at its veil at the first step in and says so, with what is nearer their strength; who presses on for a few seconds, or
  * comes back to it, goes through, and whoever has been in that realm is not held again (2026-12-27, asked: "players frequently enter
  * high-level regions and perish": the university's gates open on the far realms from the first hour). Pure: no Three.js.
@@ -35,6 +36,7 @@ export const GATE_WALK = {
   slows: 0.4, // ...in so many seconds
   turns: 9, // how soon they face the way they go (a second)
   frames: 102, // the walk takes at least this long (1.7 s): the veil's fall is made to it
+  back: 4, // metres a second at which a fight that takes hold on the way draws them back out of it, on the whole
   told: 120, // frames between two sayings that the gate is shut (a body pressed to it would hear it every step)
   notice: 9, // metres from a gate within which the HUD says where it leads
 };
@@ -183,9 +185,46 @@ export function gateStepSystem(g: Game): void {
   passGate(g, gate.id); // refused, and it says why: a fight holds it, or the demo ends there
 }
 
+type Pass = NonNullable<Game['player']['gatePass']>;
+
+/** A fight has taken hold: from here they go back out the way they came, to before its touch (within that a step on would be no step into it), and it is said why. */
+function turnBack(g: Game, pass: Pass): NonNullable<Pass['back']> {
+  passGate(g, pass.gate); // refused, and it says so
+  told.set(g, g.frame);
+  clearPortalRide(g);
+  const gate = gatePlace(pass.gate)!;
+  const [{ ahead }, yaw, me] = [aboutGate(gate, pass.from), yawOfDir(gate.face), g.ecs.c.transform.get(g.player.id)!.pos];
+  const more = Math.max(0, GATE_WALK.touch + 0.05 - Math.abs(ahead)) * (Math.sign(ahead) || 1);
+  const to = { x: pass.from.x + Math.sin(yaw) * more, z: pass.from.z + Math.cos(yaw) * more };
+  return { from: { x: me.x, z: me.z }, to, frame: 0, frames: Math.max(12, Math.round((distXZ(me, to) / GATE_WALK.back) * SIM.hz)) };
+}
+
+/** One step of that, facing the gate still; all of it at once where a scene has them (the horror's first sight of them: nobody sees where they stand meanwhile). */
+function drawnBack(g: Game, pass: Pass): void {
+  const back = (pass.back ??= turnBack(g, pass));
+  const [tr, m] = [g.ecs.c.transform.get(g.player.id)!, g.ecs.c.mover.get(g.player.id)];
+  back.frame = g.cutscene ? back.frames : back.frame + 1;
+  const k = back.frame / back.frames;
+  const share = k * k * (3 - 2 * k);
+  [tr.prev.x, tr.prev.y, tr.prev.z, tr.prevYaw] = [tr.pos.x, tr.pos.y, tr.pos.z, tr.yaw];
+  [tr.pos.x, tr.pos.z] = [back.from.x + (back.to.x - back.from.x) * share, back.from.z + (back.to.z - back.from.z) * share];
+  tr.pos.y = groundWalked(g, tr.pos.x, tr.pos.z);
+  if (g.cutscene) tr.prev = { ...tr.pos };
+  if (m) {
+    m.vx = m.vz = 0;
+    m.face = tr.yaw;
+  }
+  if (k >= 1) g.player.gatePass = null;
+}
+
+/** The same where that horror's own scene has begun, which stands the whole simulation still (main.ts makes no step of it meanwhile): they are out before the gate at once. The scene was played unseen behind the veil. */
+export function heldInScene(g: Game): void {
+  const pass = g.player.gatePass;
+  if (pass && g.cutscene && (pass.back || gateBarred(g))) drawnBack(g, pass);
+}
+
 /** One step of the walk in, before movement (which it leaves nothing to move); at its end they are through. */
 export function gatePassSystem(g: Game): void {
-  if (g.cutscene) return;
   const p = g.player;
   const pass = p.gatePass;
   if (!pass) return;
@@ -196,6 +235,8 @@ export function gatePassSystem(g: Game): void {
     clearPortalRide(g); // a fall on the way through leaves no ride waiting
     return;
   }
+  if (pass.back || gateBarred(g)) return drawnBack(g, pass); // (before a scene is waited for, which may take some of the simulation's steps)
+  if (g.cutscene) return;
   [tr.prev.x, tr.prev.y, tr.prev.z, tr.prevYaw] = [tr.pos.x, tr.pos.y, tr.pos.z, tr.yaw]; // the step is from here: the legs read the ground going by (movement.ts leaves it)
   pass.frame++;
   const pace = GATE_WALK.pace[p.mount.active ? 'rides' : 'walks'];
