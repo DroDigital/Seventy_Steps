@@ -32,6 +32,8 @@ export interface Exhibit {
   lit?: THREE.Vector4; // the lantern that burns in it, where one does: where, and how strongly
   hue?: THREE.Vector3; // and of what colour that is (lamp oil's, where it is not said)
   tick?: (time: number) => void;
+  /** Called once it is posed, turned and stood where it is drawn: for what hangs on it and is solved in the world. */
+  hang?: (time: number) => void;
 }
 
 const VERT = /* glsl */ `
@@ -226,6 +228,7 @@ export function onShow(root: THREE.Object3D, paint = 1): void {
       for (const name of ['uBones', 'uEyes', 'uBlink', 'uGaze']) if (u[name]) m.uniforms[name] = u[name];
       for (const d of ['FIGURE_SKIN', 'FITTED_FIGURE', 'FIGURE_EYES', 'PLAYER_EYES', 'FIGURE_FORM', 'FIGURE_LIT', 'UNDER_COAT']) if (was.defines?.[d] !== undefined) m.defines[d] = '';
       if (m.defines.FIGURE_FORM !== undefined) m.uniforms.uForm = u.uMap2; // (his page of forms comes where the ground has its road's texture)
+      if (m.defines.FITTED_FIGURE !== undefined) m.side = was.side; // (a modelled body's garments have an inside of their own, drawn a little behind their outside: seen from both sides that would cover it)
       made.set(was, m);
     }
     o.material = m;
@@ -300,6 +303,7 @@ export function paint(ctx: CanvasRenderingContext2D, x: Exhibit, w: number, h: n
   x.tick?.(time);
   place(x, w, h, angle);
   x.scene.updateMatrixWorld(true);
+  x.hang?.(time);
   const burns = lit ?? x.lit;
   if (burns) lamp.copy(burns);
   else lamp.w = 0;

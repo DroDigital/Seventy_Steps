@@ -103,7 +103,7 @@ def laid(t, go):
     return t.settle('L', thing=(at + (on - at) * g + np.stack([0.2 * go * (1 - go), 0.1 * go * (1 - go), 0.62 * go * (1 - go)], -1), line), hold='palm', roll=0.0, elbow=0.7, quick=1.4, pin=(0, 1, 2))
 
 
-def gripped(t, go, w, under=0.125):
+def gripped(t, go, w, under=0.114):
     """His left hand brought from where it hangs, by the share `go`, out round the front of his coat to close about the shaft `under` the top of what the other's palm is on, its thumb up."""
     H = t.C @ t.hand['L']
     own = H @ (G.fist(30.0) * MIRROR)  # (as if it had a stick in it already)

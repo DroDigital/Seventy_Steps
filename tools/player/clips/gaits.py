@@ -11,13 +11,14 @@ import grip as G
 from clipkit import Timing
 from clips import stance as St
 from motion import maths as M
+from motion import wrist
 from motion.take import AT, BALL, SIDES, SIGN, Played, Source, Take, F, arm_frames, two_bone
 
 TAU = 2 * np.pi
-GAITS = {  # samples of a cycle (the game reads between them), the ground it covers, the share of it a boot is down
-    'walk': dict(n=48, stride=1.46, stance=0.60),
-    'run': dict(n=36, stride=2.80, stance=0.31),
-    'sprint': dict(n=36, stride=3.72, stance=0.225),
+GAITS = {  # samples of a cycle (the game reads between them), the ground it covers, the share of it a boot is down, how fast he goes by it (m/s)
+    'walk': dict(n=48, stride=1.46, stance=0.60, speed=1.4),
+    'run': dict(n=36, stride=2.80, stance=0.31, speed=4.2),
+    'sprint': dict(n=36, stride=3.72, stance=0.225, speed=6.4),
 }
 ROLL = {  # how a boot goes over the ground it stands on: (the share of its stance gone, degrees its heel is up, or its toe where less than none). A walk and a run come down on the heel and
     # stand flat under him till he is past it, a sprint comes down on the ball with the heel hardly touching; each is left from the toes
@@ -179,7 +180,7 @@ def legs(gait):
         t = cycle('walk-relaxed', n, 0.02)
         t.shift([(0, (0, 0.012, 0))])
         t.add('spine', (3, 0, 0))
-        return past_lamp(treadmill(bob(even(t, 0.4), 2.5), gait, wide=0.085, clear=0.03).limber('L'))
+        return past_lamp(swinging(treadmill(bob(even(t, 0.4), 2.5), gait, wide=0.085, clear=0.03)))
     if gait == 'run':
         a, b = cycle('polearm-run', n, 0.045), cycle('sprint', n, 0.03)
         t = Take.mix(a, b, 0.5)
@@ -190,11 +191,43 @@ def legs(gait):
         St.upright(t, 0.12)
         t.shift([(0, (0, 0.02, 0))])
         t.H = level(t, 0.8)
-        return treadmill(bob(even(t), 0.7), gait, wide=0.075, clear=0.07).limber('L')
+        return loose(treadmill(bob(even(t), 0.7), gait, wide=0.075, clear=0.07), 'L', gait)
     t = cycle('sprint', n, 0.03)
     St.upright(t, 0.12)
     t.H = level(t, 0.7)
-    return treadmill(bob(even(t), 0.42), gait, wide=0.06, clear=0.09).limber('L')
+    return loose(treadmill(bob(even(t), 0.42), gait, wide=0.06, clear=0.09), 'L', gait)
+
+
+SLACK = {'walk': ((0.9, 1.9), 0.25), 'run': ((3.3, 4.8), 0.7), 'sprint': ((4.0, 5.8), 0.8)}  # how fast the hand would rock of itself (wrist.trailing), and how soon it would stop: the faster he goes the firmer he has it
+
+
+HEFT = {'walk': ((1.9, 2.9), 0.35), 'run': ((4.8, 6.4), 0.8), 'sprint': ((6.4, 8.4), 0.9)}  # the same of the hand that has a weapon in it: closed, and so a good deal firmer
+HUNG = {'walk': (9, 3, 44), 'run': (12, 4, 20), 'sprint': (8, 4, 14)}  # and what it comes back to (wrist.of): hanging, the back of it turned half ahead; running, the palms in
+
+
+def loose(t, side, gait, **kw):
+    """An empty hand at the end of a swinging arm: it hangs from the wrist, goes after the forearm and past it, and never holds itself in line with it."""
+    g = GAITS[gait]
+    stiff, damp = SLACK[gait]
+    wrist.bend(t, side, *HUNG[gait])
+    return t.trailing(side, g['stride'] / g['speed'], **{'stiff': stiff, 'damp': damp, 'roll': 0.3, **kw}).limber(side)
+
+
+def swinging(t):
+    """The free arm of a walk: it hangs and swings from the shoulder with the other leg, the elbow giving a moment after and the hand after that. It swings as a loose arm does, in a little before
+    him and out behind, and so goes round the outside of the lantern at his hip: clear of his ribs all the way, and never drawn up to be carried over it."""
+    n = t.n
+    p = np.arange(n) / n
+    top = lambda late: np.cos(TAU * (p - 0.02 - late))
+    upper = 5 + 16 * top(0)  # degrees each bone is ahead of hanging straight down...
+    fore = upper + 19 + 9 * top(0.08)
+    out = np.radians(np.stack([19 - 4 * top(0), 17 - 8 * top(0.04)], -1))  # ...and how far out of it
+    way = lambda a, o: np.stack([np.sin(o), -np.cos(np.radians(a)) * np.cos(o), np.sin(np.radians(a)) * np.cos(o)], -1)
+    u, f = way(upper, out[:, 0]), way(fore, out[:, 1])
+    arm(t, 'L', F.UPPER * u + F.FORE * f, share=0.35)
+    R = turned(t, 0.35)
+    t.pole['L'] = np.einsum('nji,njk,nk->ni', t.C, R, M.unit(u - f))
+    return loose(t, 'L', 'walk')
 
 
 LAMP = np.array([0.29, -0.005, 0.02])  # where the lantern hangs from, from his hips in his waist's own frame (frame.py), and the cage's half breadth and how far under that its top is
@@ -202,23 +235,29 @@ CAGE = (0.072, 0.095)
 
 
 def past_lamp(t):
-    """The free hand taken over the lantern at his hip, not through it: raised as it goes by, and out a little, by as much as its fingers would be in the cage."""
+    """The free hand taken clear of the lantern at his hip, not through it, by as much as its fingers would be in the cage: out past the side of it, or up over it, whichever is the nearer."""
     n = t.n
     top = t.hips + np.einsum('nij,j->ni', t.T, LAMP) - (0, CAGE[1], 0)
     k = np.hanning(13)[1:-1]
     k /= k.sum()
-    for _ in range(4):
+
+    def eased(v):
+        wide = np.max([np.roll(v, s) for s in range(-3, 4)], axis=0)
+        return np.array([np.sum(k * np.roll(wide, 5 - i)[:len(k)]) for i in range(n)])
+
+    for _ in range(6):
         H = t.C @ t.hand['L']
-        deep = np.zeros(n)
-        for down in np.linspace(0.06, 0.185, 6):
-            p = t.wrist_at('L') + H @ np.array([0.0, -down, 0.0]) - top
-            near = np.clip((CAGE[0] + 0.035 - np.hypot(p[:, 0], p[:, 2])) / 0.03, 0, 1)
-            deep = np.maximum(deep, near * np.maximum(0.012 - p[:, 1], 0))
-        if deep.max() < 0.002:
+        up, aside = np.zeros(n), np.zeros(n)
+        for down, curl in zip(np.linspace(0.06, 0.17, 6), (0, 0.004, 0.012, 0.024, 0.038, 0.05)):  # (slack fingers hang in toward the palm, and the cage)
+            p = t.wrist_at('L') + H @ np.array([-curl, -down, 0.0]) - top
+            over, by = np.maximum(0.012 - p[:, 1], 0), np.maximum(CAGE[0] + 0.035 - np.hypot(p[:, 0], p[:, 2]), 0)
+            out = (p[:, 0] > 0.02) & (by < over)
+            up = np.maximum(up, np.where(out, 0, np.clip(by / 0.03, 0, 1) * over))
+            aside = np.maximum(aside, np.where(out, by, 0))
+        if max(up.max(), aside.max()) < 0.002:
             break
-        wide = np.max([np.roll(deep, s) for s in range(-3, 4)], axis=0)
-        soft = np.array([np.sum(k * np.roll(wide, 5 - i)[:len(k)]) for i in range(n)])
-        t.reach('L', np.stack([0.3 * soft, soft, 0 * soft], -1))
+        up, aside = eased(up), eased(aside)
+        t.reach('L', np.stack([aside + 0.3 * up, up, 0 * up], -1))
     return t
 
 
@@ -320,7 +359,7 @@ def stick(t, stride):
     y = 0.012 + 0.055 * np.sin(np.pi * u) ** 1.3
     x = -0.36 - 0.05 * np.sin(np.pi * u)
     tip = np.stack([x, y, z], -1)
-    knob = wave(n, (-0.33, 0.0, 0.12), (0.0, 0.0, 0.10), 0.52)
+    knob = wave(n, (-0.33, 0.0, 0.17), (0.0, 0.0, 0.09), 0.52)
     L = 0.94 + G.KNOBS['cane']
     d = tip - knob
     knob[:, 1] = tip[:, 1] + np.sqrt(np.maximum(L * L - d[:, 0] ** 2 - d[:, 2] ** 2, 0.5))
@@ -371,6 +410,9 @@ def gait(w, g):
     t = legs(g).copy()
     t.arm = w
     ARMS[w](t, g)
+    if w != 'axe' and (w, g) != ('cane', 'walk'):  # (what lies on his shoulder, or stands on the ground, has his wrist go its own way)
+        stiff, damp = HEFT[g]
+        t.trailing('R', GAITS[g]['stride'] / GAITS[g]['speed'], stiff=stiff, damp=damp)
     return t
 
 
@@ -441,13 +483,16 @@ def rest(w):
     nod = 3.0 * (M.smooth((p - 0.14) / 0.08) - M.smooth((p - 0.30) / 0.1)) + 1.2 * drift(n, (1, 4, 0.1))
     t = St.ease(w)
 
-    def leant(t):
-        """He leans on the cane: it stands where it was set down, and his hand goes with his breath over it."""
+    def at_ease(t):
+        """His free arm hangs, and goes a moment after his shoulder. He leans on the cane: it stands where it was set down, and his hand goes with his breath over it."""
+        St.hanging(t, 3)
+        if w != 'cane':
+            return
         o, W = t.weapon()
         foot = St.ease('cane').blade(0.94)[0][0]
         t.lean_on((foot[0], 0.012, foot[2]), o + W @ G.knob(), loop=True)
 
-    return stood(w, 'idle', t, n, 6, 3, head=np.stack([nod, look, look * 0.08], -1), last=leant if w == 'cane' else None, sway=1.3, breath=1.0, tip=0.6)
+    return stood(w, 'idle', t, n, 6, 3, head=np.stack([nod, look, look * 0.08], -1), last=at_ease, sway=1.3, breath=1.0, tip=0.6)
 
 
 def played(t, cid, w, stride=None, stance=None):
