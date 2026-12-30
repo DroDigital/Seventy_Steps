@@ -47,7 +47,6 @@ export const CUES: Handlers = {
   Refused: (e, g) => ({ sound: e.want === 'stamina' ? 'breathless' : 'noneLeft', at: at(g, e.entity), gain: 0.8 }),
   LevelReady: () => inside('ready'),
   Died: (e, g) => (e.entity === g.player.id ? inside('death') : null),
-  Respawned: (e, g) => (e.entity === g.player.id ? inside('rise') : null),
   Echoes: (e) => (e.change === 'recovered' ? inside('echoes') : null),
   LevelUp: () => inside('levelUp'),
   LockChanged: (e) => (e.target !== null ? inside('lock') : null),
@@ -67,7 +66,7 @@ export const CUES: Handlers = {
   PoiFound: () => inside('place'), // a secret found (round 61): the same far gong as a place
   Rested: () => inside('rested'),
   RestRefused: () => inside('refused'),
-  Travelled: () => inside('travel'),
+  // (a journey and a waking are heard as they are seen, not as they are made: journeyAudio.ts, since 2026-12-30)
   Vanquished: () => inside('vanquished'),
   BossEngaged: () => inside('boss'),
   BossPhase: (e) => (e.phase > 0 ? inside('phase') : null),

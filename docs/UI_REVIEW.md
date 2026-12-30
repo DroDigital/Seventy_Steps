@@ -184,7 +184,7 @@ scratchpad): every tab, the relic page, a poor investigator (all prices red, one
 
 Asked for: "Make every menu look significantly better in every way." What was decided, and what was kept because the author had chosen it
 (the mist without an edge or a box, the title on plain black with its purple haunt, the cursor, no line of keys), is in
-docs/DECISIONS.md of that day.
+docs/DECISIONS.md of that day. The title and the light under a chosen line were made anew on 2026-12-28: docs/TITLE.md, and the section below.
 
 **How a page is made.** One layout: what one chooses at the left, and at the right a leaf about the chosen line.
 
@@ -196,7 +196,7 @@ docs/DECISIONS.md of that day.
 | Its picture | `ui/leafArt.ts` | The thing itself: a weapon, relic, supply, the investigator or a person met turning in a light of its own (`render/showcase.ts`, `showpieces.ts`, `curios.ts`), a creature as its 3D model, idling (`render/beastStage.ts`), or as it was drawn where it has none (`ui/beastView.ts`), a view taken in the game (`ui/plates.ts`), or a sign (`ui/signs.ts`). What is not yet found or seen is a dark shape or a sign. |
 | Type | `ui/hudKit.ts` | `SERIF` for what is read (Vollkorn; IM Fell English or EB Garamond if chosen in Settings › Accessibility), `DISPLAY` for titles, `PERIOD` for what is printed in the world, `STRONG` for figures. |
 | Keys | `ui/keyCaps.ts` | A line that names a key says `{act}` and is laid by `keyed`, which draws it as the key or button of the device in hand. |
-| Motion | `ui/menuFx.ts`, `menuKit.ts` | The light glides from row to row; pages and tabs dissolve in place; what is bought is lit once. With reduced motion nothing glides, turns or drifts. |
+| Motion | `ui/menuFx.ts`, `menuKit.ts`, `menuLight.ts`, `lightLook.ts` | The light swims from line to line; pages and tabs dissolve in place; what is bought is lit once. With reduced motion nothing swims, turns or drifts. |
 
 A new page gets a state in `tools/menu_shots.mjs` and is photographed with `--check` in English, at `--query "lang=de&ui=1.5"`, at
 960×540 and at 1920×1080. A long German word in a name that stands under a small picture carries a soft hyphen (`\u00AD`).
@@ -215,3 +215,13 @@ A new page gets a state in `tools/menu_shots.mjs` and is photographed with `--ch
   neither does while a key is being chosen, a letter is read or E is the way out.
 - **Not done, and why.** A controller in the hand (its buttons were simulated); a real graphics card (the pictures in the round were seen
   through a software renderer, and where a second WebGL context is refused the signs stand in for them); the desktop shell's own two lines.
+
+## 2026-12-28: the light under a chosen line, and the title
+
+Asked for: "adjust the selectors to feature subtle animations and seamless integration, replacing the current pronounced styling." The bar with its cut
+edge, the two hairlines and the lozenge are gone from every menu. What there is instead, why it is so and what a new row needs is in docs/TITLE.md, "The
+light under a chosen thing"; the title and its loop are there too.
+
+Checked with `tools/menu_shots.mjs --check`: all 63 states in English at 1280×720, and the 21 on which the light lies in some way of its own in German at
+×1.5, in French at 960×540, in Spanish with a controller in hand at 2560×1080, and with reduced motion. Nothing runs over, is cut off or is hard to read
+that was not so before, and every picture was looked at.

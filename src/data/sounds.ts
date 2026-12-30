@@ -83,13 +83,10 @@ export const STINGERS = {
     tone('sine', 3100, 3.4, 0.03, { at: 0.5, attack: 0.6, to: 2900, vibrato: [6, 22] }),
     noise('bandpass', 700, 3, 0.1, { to: 150, q: 2, at: 0.4 }),
   ],
-  // Round 54, over an edge: a breath caught, the air beginning to rush past, rising and thinning as the speed builds, a long falling whistle of it, and a low weight below that is cut short by the dark.
+  // Round 54, over an edge: a breath caught, and a low weight below that is cut short by the dark. (The air that rushes past is the journey's own since 2026-12-30: data/journeySounds.ts `LEAVES.fall`.)
   plunge: [
     noise('bandpass', 1300, 0.28, 0.2, { to: 800, q: 1.6, attack: 0.05 }),
-    noise('bandpass', 260, 1.1, 0.3, { to: 2100, q: 1.3, attack: 0.55 }),
-    noise('lowpass', 500, 1.1, 0.2, { to: 160, attack: 0.3 }),
-    tone('sine', 640, 1, 0.045, { to: 210, at: 0.1, attack: 0.3, vibrato: [5, 30] }),
-    tone('sine', 62, 1.1, 0.3, { to: 38, at: 0.05, attack: 0.5 }),
+    tone('sine', 62, 1.1, 0.18, { to: 38, at: 0.05, attack: 0.5 }),
   ],
   // Round 55, the sea: a body meets the water: the slap of broken water, bright at first and dulling, the weight going in, and the bubbles of its air going up.
   splash: [

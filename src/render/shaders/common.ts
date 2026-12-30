@@ -94,6 +94,12 @@ vec3 lampLight(vec3 p, vec3 n, float facing) {
  * `power` how tight the streak is; the streaks share the diffuse ceiling so overlapping torches never burn the floor white.
  */
 export const LAMPS_GLOSS_GLSL = /* glsl */ `
+uniform float uLampSteps[${LAMP_SLOTS}]; // 2026-12-29: in how many steps a lamp's light falls off, each broken into the next by the picture's own sieve (0: smoothly, as nearly all do; what the foes have left: render/foeLootViews.ts)
+float bayerAt(vec2 pixel); // (shaders/displace.ts BAYER_GLSL)
+float steppedLamp(int i, float share) {
+  float n = uLampSteps[i];
+  return n > 0.0 ? floor(share * n + bayerAt(gl_FragCoord.xy)) / n : share;
+}
 // 2026-12-21 (surface relief, the review: shaders/relief.ts): the share of a light at \`dir\` a facet of the relief takes against the flat face
 // \`n\`. \`nt\` is the face's normal less the slope, unnormalised: its length is the facet's area over the face's, so the facet takes the light of
 // its patch of the face and a tile takes in all what the flat face would (but what Lambert's law clips). Each side is lifted by the light that
@@ -147,7 +153,7 @@ vec3 lampLightGloss(vec3 p, vec3 n, vec3 nl, vec3 nh, float facing, vec3 eye, fl
     face *= turnedShare(n, nl, dir, 1.0 / max(face, 0.001)); // (2026-12-21, the review: the relief's facet, bounded; the turned normal in the facing alone let a joint's wall take more than a wall facing the lamp)
 #endif
     float sh = lampShade[i]; // (what stands between a point and a lamp takes its light, round 35: lampShades)
-    vec3 c = uLampColors[i] * win * win / (1.0 + lampDecay(i) * d * d) * sh * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
+    vec3 c = uLampColors[i] * steppedLamp(i, win * win / (1.0 + lampDecay(i) * d * d) * sh) * windowLight(i, p) * windowLightAt(p, l.xyz, uLampWindows[i]);
     sum += c * face;
     if (uLampWindows[i].w < 0.0) lampMoon += c * face;
     streak += c * pow(max(dot(nh, normalize(dir + eye)), 0.0), power);
@@ -179,20 +185,7 @@ vec3 lampsInWater(vec3 p, vec3 back, float power) {
 `;
 
 /** Cheap value noise over the world, for texture variation. */
-export const NOISE_GLSL = /* glsl */ `
-float hash12(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-`;
+export { NOISE_GLSL } from './noise';
 
 /**
  * Where a world point is drawn (world materials and the Elder Signs' glow): the sanity-driven

@@ -17,7 +17,7 @@ export type Tone = 'death' | 'victory' | 'place' | 'realm' | 'part' | 'hour';
 export interface Banner {
   show(text: string, tone: Tone, sub?: string, line?: string, tint?: string): void;
   hide(): void;
-  /** Fades an active card quietly away while a menu covers the screen. */
+  /** Fades an active card quietly away while a menu covers the screen, or a journey takes the world from under it. */
   suppress(on: boolean): void;
 }
 
@@ -76,7 +76,7 @@ export function createBanner(up: (on: boolean) => void = () => {}): Banner {
   const root = document.createElement('div');
   root.style.cssText = `--ui:var(--hud, 1);position:fixed;left:0;right:0;display:flex;justify-content:center;pointer-events:none;text-align:center;opacity:0;font-family:${PERIOD};font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;padding:calc(16px * var(--ui, 1)) 0;transition:visibility .25s`;
   const veil = document.createElement('div');
-  veil.style.cssText = 'position:relative;flex:none'; // as wide as its words, and centred however wide they are: what is too wide runs out of both sides alike
+  veil.style.cssText = 'position:relative;flex:none;transition:opacity .22s'; // as wide as its words, and centred however wide they are: what is too wide runs out of both sides alike
   const shade = softShade(veil, 'calc(260px * var(--ui, 1))', 'calc(120px * var(--ui, 1))');
   const words = document.createElement('div');
   words.style.cssText = `text-shadow:${HALO};-webkit-text-stroke:.28px currentColor;white-space:nowrap;min-height:1.15em`;
@@ -134,7 +134,9 @@ export function createBanner(up: (on: boolean) => void = () => {}): Banner {
     suppress(on) {
       if (suppressed === on) return;
       suppressed = on;
-      root.style.visibility = on && current !== 'death' ? 'hidden' : 'visible';
+      const away = on && current !== 'death';
+      root.style.visibility = away ? 'hidden' : 'visible';
+      veil.style.opacity = away ? '0' : '1';
     },
     show(text, tone, under = '', line = '', tint) {
       const L = LOOK[tone];
@@ -179,6 +181,7 @@ export function createBanner(up: (on: boolean) => void = () => {}): Banner {
       ruleMid.style.borderColor = `${colour}bb`;
 
       Object.assign(root.style, { top: down(L), zIndex: String(L.z), transform: 'translateY(-50%)', visibility: suppressed && tone !== 'death' ? 'hidden' : 'visible' });
+      veil.style.opacity = suppressed && tone !== 'death' ? '0' : '1';
       shade.style.background = L.band > 0 ? shadeGround(L.band) : 'none';
       words.style.minHeight = tone === 'death' ? '0' : '1.15em';
       words.style.setProperty('text-box', tone === 'death' ? 'trim-both cap alphabetic' : 'normal'); // UNMADE stands on the middle of the screen: its capitals do, not the line they are set in

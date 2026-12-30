@@ -187,6 +187,8 @@ export interface Tome {
   name: string;
   insight: number;
   vial?: boolean; // a Silver Vial: one more dose of West's Reagent
+  rose?: number; // the frame it began to rise, where the horror that kept it has just fallen (keptVials.ts); it is taken only once it has risen
+  from?: V3; // ...and where that horror went down
   note?: boolean; // a letter, clipping or report (documents.ts), not a tome
   echoes?: number; // an Echo cache (world/caches.ts), not a tome
   stones?: number; // ...holding star-stones besides (a secret room's reliquary: data/dungeons.ts `hoard`; 2026-11-29)
@@ -357,7 +359,7 @@ export interface Pilot {
   ask: boolean; // a screen asks where to rise when a lit candle reaches a fall (ui/riseMenu.ts); without one the candle is where they rise (round 45)
   rising: (Place & { wall: string }) | null; // the candle that reaches the fall, while the choice waits
   fogPass: { wall: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a boss's fog being walked through (round 35: fogGates.ts)
-  gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts)
+  gatePass: { gate: string; from: { x: number; z: number }; to: { x: number; z: number }; frame: number; frames: number; came?: number } | null; // a realm's gate being walked into (round 60: gateWalk.ts), and how fast they came to it (m/s)
   knock: Knock | null; // on the way up to a lit door, or rapping at it (2026-12-28: knock.ts)
   peace: Peace | null; // just arrived, and at peace: sheltered, so no foe notices them and nothing reaches them (round 88: peace.ts)
 }

@@ -18,7 +18,7 @@ import { blendTint, dressRim, monumentsOf } from './monumentPlan';
 import { SOFT, type SiteWorld } from './monumentSite';
 import { worldLayout, type SpawnPoint } from './placements';
 import { spots, type Spot } from './poiSpots';
-import { colliderReach, type Prop } from './props';
+import { reaches, type Prop } from './props';
 import { circleFootprint, padDistance, type Pad } from './sitePads';
 import { makeSceneKit, type SceneKit } from './sceneKit';
 import { SCENES } from './scenes/index';
@@ -104,6 +104,7 @@ export function planScenes(region: RegionDef, world: SiteWorld, props: Prop[], p
   const out: ScenePlace[] = [];
   laid.set(region.id, out);
   const spotOf = spots(region, world.features, props, posts, open, world.roads, world.ways);
+  const reachOf = reaches();
   const mine = poisOf(region.id).filter((d) => SCENES[d.id] && !d.maze).map((def) => ({ def, spot: spotOf(def) })); // (all found before any is raised: none moves another)
   for (const { def, spot } of mine) {
     if (!spot) continue;
@@ -129,9 +130,9 @@ export function planScenes(region: RegionDef, world: SiteWorld, props: Prop[], p
     for (let i = props.length - 1; i >= 0; i--) {
       const p = props[i]!;
       const d = Math.hypot(p.x - spot.x, p.z - spot.z);
-      const reach = Math.max(colliderReach(p), SOFT.has(p.kind) ? p.w : 0);
+      const reach = Math.max(reachOf(p), SOFT.has(p.kind) ? p.w : 0);
       const gone = kit.land
-        ? SOFT.has(p.kind) && solids.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < colliderReach(q) + reach + 0.4) // (a street, a strand: what stands where its pieces do)
+        ? SOFT.has(p.kind) && solids.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < reachOf(q) + reach + 0.4) // (a street, a strand: what stands where its pieces do)
         : (d < R + reach + SCENE.clear && p.kind !== 'house') || (featured && d < spot.r + 1.5 && FEATURED.has(p.kind)); // (and all its feature was built of, however far that ran)
       if (gone) props.splice(i, 1);
       else if (!kit.land && d < R + blend + 2 && p.kind !== 'set' && Math.abs(p.y - landHeight(p.x, p.z)) < 0.3) p.y = surface(p.x, p.z); // what stands on the slope about it stands on the land as it now lies

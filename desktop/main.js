@@ -37,6 +37,10 @@ const GAME_PAGE = 'https://digitaldro.itch.io/seventy-steps'; // the one page th
 const canImportAutomobileDlc = importOffered({ channel: channel(), edition: edition(), steamDlcId: automobileDlcAppId() }); // itch.io, or a build Steam cannot vouch for the car in
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // the theme sounds at once
+// What the driver made of the world's two hundred programs is kept from one start to the next (2026-12-28, docs/TITLE.md). Chromium keeps 6 MB of it unless told
+// otherwise, which so many overrun: the first would be thrown out before the last is made, and every start would wait for all of them again.
+app.commandLine.appendSwitch('gpu-disk-cache-size-kb', String(256 * 1024));
+app.commandLine.appendSwitch('gpu-program-cache-size-kb', String(128 * 1024)); // ...and in memory, from which the disk's is filled
 // Ubuntu 23.10+ AppArmor blocks Chromium's userns sandbox (electron#41066). Steam/itch ship a folder,
 // not a .deb with an AppArmor profile, so Linux starts without the sandbox. The packed launcher
 // (packaging/linuxLaunch.mjs) also passes --no-sandbox before JS runs; this covers `npm run desktop`.
@@ -119,7 +123,7 @@ function open() {
     minWidth: 640,
     minHeight: 360,
     title: 'Seventy Steps',
-    backgroundColor: '#000000',
+    backgroundColor: '#020309', // the black water's edge (src/data/abyss.ts): the window is the title's from its first moment
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

@@ -28,7 +28,7 @@ import { createHourCards } from './hourCards';
 import { hudCss } from './hudCss';
 import { el, setStyle } from './hudKit';
 import { createHudNews } from './hudNews';
-import { DYING_MS } from './journeys';
+import { UNMADE_MS } from './journeys';
 import { createLootFeed } from './lootFeed';
 import type { MapPainter } from './mapPainter';
 import { menuOpen } from './menuKit';
@@ -51,8 +51,8 @@ const EYE = { x: 0.05, y: 0.07 }; // where the dial's eye is in the picture: wha
 
 export interface Hud {
   update(camera: Camera): void;
-  /** The bars and counters fade away (a cutscene has the screen) or come back. */
-  hide(on: boolean): void;
+  /** The bars and counters fade away (a cutscene has the screen) or come back. `gone`: the world itself is going from under them, and they are out of it at once, the great words too (ui/veil.ts `bare`). */
+  hide(on: boolean, gone?: boolean): void;
   /** The quiet walk's drawing back of the camera, 0..1 (read by render/followCamera.ts). */
   readonly calm: number;
 }
@@ -64,6 +64,8 @@ export interface HudOptions {
   /** Settings › Play › Minimap: north kept up. */
   northUp?: () => boolean;
   tips?: () => boolean; // round 102: Settings › Play › Control tips (ui/firstSteps.ts)
+  /** A line said in the dark on the way here still stands low over the world, to be read (ui/veil.ts `says`): what would be said at its height waits. */
+  said?: () => boolean;
 }
 
 /**
@@ -85,6 +87,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
 
   let dying = false; // from UNMADE until the next waking: nothing else is written on the screen (round 54)
   let screenHeld = false; // a cutscene has the screen (hide)
+  let worldGone = false; // a journey has the world (hide)
   const cardsHeld = (): boolean => screenHeld || menuOpen() || !!opts.held?.();
 
   const steps = createSteps(g); // before the hints: what a save loaded had been told already
@@ -141,7 +144,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
     dying = true; // UNMADE alone: the bars, notices and plates fade, and no other great words are shown over it
     notices.clear(); // (and the notice that is up goes, not to be seen again at the waking)
     banner.show(t('hud.unmade'), 'death');
-    setTimeout(() => banner.hide(), DYING_MS); // it fades as the veil falls (journeys.ts), which says what the last blow teaches
+    setTimeout(() => banner.hide(), UNMADE_MS); // it stands while the world is unmade behind it, and goes with the last of that (journeys.ts); what the last blow teaches is said in the dark
   });
   g.events.on('Fell', () => { // over an edge: the screen is already giving way to the dark, and nothing else is written on it
     dying = true;
@@ -152,7 +155,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
     banner.hide();
   });
 
-  let carried = ''; // what is carried, as it was last: a change of it ends the quiet walk's hush, so that it is seen
+  let carried = '';// what is carried, as it was last: a change of it ends the quiet walk's hush, so that it is seen
   const seeCarried = (): void => {
     const { reagent, laudanum, oil, salt, salts, ammo, rounds, silver, silvered } = g.player;
     const now = [reagent, laudanum, oil, salt, ...Object.values(salts), ammo, rounds, silver, silvered, counters.echoes, g.mind.insight].join();
@@ -170,9 +173,11 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
 
   let calmNow = { hud: 0, camera: 0 };
   return {
-    hide: (on) => {
-      screenHeld = on;
-      setStyle(root, 'opacity', on || dying ? '0' : '1');
+    hide(on, gone = false) {
+      screenHeld = on || gone;
+      worldGone = gone;
+      setStyle(root, 'transition', gone ? 'opacity .22s' : 'opacity .6s');
+      setStyle(root, 'opacity', screenHeld || dying ? '0' : '1');
     },
     get calm() {
       return calmNow.camera;
@@ -185,7 +190,7 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
       realms.update();
       partCards.update();
       hours.update();
-      banner.suppress(open);
+      banner.suppress(open || worldGone);
       calmNow = calm.update();
       const sunk = (to: number): string => (open ? '0' : calmNow.hud > 0 ? (1 - (1 - to) * calmNow.hud).toFixed(2) : '1');
       setStyle(own, 'opacity', sunk(1));
@@ -204,18 +209,20 @@ export function createHud(g: Game, painter: MapPainter, held: () => number = () 
       minimap.update();
       counters.update(now, calmNow.hud > QUIET_FROM);
       seeCarried();
-      const behind = wordsUp && document.documentElement.hasAttribute('data-narrow'); // (uiScale.ts: what lies under the great words there waits for them)
+      const narrow = document.documentElement.hasAttribute('data-narrow'); // (uiScale.ts)
+      const behind = wordsUp && narrow; // (what lies under the great words there waits for them)
       lootFeed.update(now, behind);
       quest.update();
 
       // the middle
-      whispers.update(now, !open);
-      notices.update(now, (open && g.sheltered) || behind, !dying && !cardsHeld()); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
+      const said = !!opts.said?.(); // (the line of the dark stands over the prompt, where a notice would: nothing lies on anything)
+      whispers.update(now, !open && !said);
+      notices.update(now, (open && g.sheltered) || behind || said, !dying && !cardsHeld() && !said); // (a pause or the map holds the world, but not the notices: what the map has said is stale once it is put away)
       promptLine.show(open ? null : prompts.pick(now, true));
       bosses.update(now, !open && !screenHeld);
 
       if (!open) hints.update();
-      tipCard.show(tipsOn() && !dying && !cardsHeld() ? stepTips(g, steps) : null);
+      tipCard.show(tipsOn() && !dying && !cardsHeld() && !(said && narrow) ? stepTips(g, steps) : null); // (in a narrow picture that line is as wide as leaves the card no room)
     },
   };
 }

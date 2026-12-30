@@ -203,8 +203,8 @@ export const SANITY = {
 
 /** The investigator's sanity tonic, refilled at the Elder Sign. */
 export const LAUDANUM = {
-  doses: 3,
-  sanity: 35, // a third of the full sanity meter restored per dose (round 58: half, so that three swallows were a whole mind again)
+  doses: 2, // at the start; each Draught (UPGRADES) adds one, so four at the most (2026-12-29, asked: "laudaum should be from 2-4 max"; it was three, and five at the most)
+  sanity: 35, // a third of the full sanity meter restored per dose (round 58: a half)
   steady: 10, // seconds after a swallow in which auras, blows, roars, gazes and the void take no sanity (round 58: 20)
   // (2026-11-29, asked: "remove the laudanum intake debuff period and just make it replenish a fixed amount": round 58's dulling, a dose taken within a minute of
   // others restoring 40% less for each, to 30%, is gone; every swallow restores `sanity`.)

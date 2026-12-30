@@ -9,6 +9,7 @@
 import { t as tr } from '../core/i18n';
 import type { Entity } from '../core/ecs';
 import { dist3, distXZ } from '../core/geom';
+import { KEPT_VIAL } from '../data/vialTuning';
 import { LORE, PLAYER, REAGENT, SANITY, SIM, UPGRADES, type UpgradeId } from '../data/tuning';
 import { hasLineOfSight } from '../world/colliders';
 import { isAbsent, isConcealed, isSheltered, isUnseen, type Game, type GameEvents, type Tome } from './components';
@@ -74,6 +75,7 @@ export function insightSystem(g: Game): void {
   const pp = transform.get(g.player.id)!.pos;
   for (const [id, t] of tome) {
     if (distXZ(transform.get(id)!.pos, pp) > PLAYER.pickupRadius) continue;
+    if (t.rose !== undefined && g.frame - t.rose < KEPT_VIAL.ready) continue; // a vial still rising (keptVials.ts)
     if (t.rounds && !takeRounds(g, t)) continue; // more than they can carry: it lies where it is
     if (t.oil !== undefined) { // lamp oil: taken whole when the pockets hold all of it, else left where it lies (round 106)
       if (!takeOil(g, t)) continue;

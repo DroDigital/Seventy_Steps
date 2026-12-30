@@ -98,6 +98,7 @@ instrument stands there without its eye, painted as the companion's is (`src/ui/
 
 ### The compass (top right)
 - A brass pocket compass, 140 px: the ground seen, clearer than it was; N, E, S and W on its rim, turning with the view (or north up, as set). The investigator's arrow is over everything, and what lies under it gives way.
+- What the foes left that is rare glints on it in its own hue (`drawLeft` in `ui/minimap.ts`, over the marks and under the companion and the arrow), held at the rim where it lies farther off.
 - Below it the night: the moon on its arc with the hours marked, and the hour's name.
 ### The quest followed
 - Under the compass, where it was built (2026-11-14), at the menus' sizes: title in brass over a hairline, what is asked 15 px, the way 14 px. What has been done is crossed out for a second before the next line is written in.
@@ -110,6 +111,7 @@ From the foot up: the horrors' bars; the prompt; the notice; the build-ups; what
 - **The prompt**: key, words at 16 px, on a dark with no edge.
 - **A notice** is a small composition and no longer a line of capitals: its mark (the eye, a quill, the Elder Sign, a horror) in its colour, what it says at 17 px, and under it at 14 px what can be done about it.
 - **What a blow did** (parried, riposte, guard broken, interrupted) is said at the foe, the moment it happens, and waits for nothing.
+- **The line a journey leaves standing** (docs/VEIL.md) comes to rest where the notices are, over the prompt. Until it has gone the notices and what is overheard wait for it, and in a narrow picture the first steps' card does (`said` in `ui/hud.ts`). While the world is apart there is no HUD at all: it goes in a fifth of a second.
 - **The gaze and the stone** (what a horror lays on one until it breaks) stand here in the middle, where the eyes are, and no longer in the far corner.
 
 ### A horror

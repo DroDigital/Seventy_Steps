@@ -8,6 +8,8 @@
 import { COMPASS } from '../data/hudTuning';
 import { EXPLORE, SIM } from '../data/tuning';
 import { localeId, t } from '../core/i18n';
+import { isRare } from '../data/foeLoot';
+import { LOOT_HUES } from '../data/foeLootTuning';
 import { HOUR_FROM, hourOf, phaseOf } from '../systems/clock';
 import type { Game } from '../systems/components';
 import { currentLead } from '../systems/lead';
@@ -116,6 +118,7 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
       const point = (angle: number | null, colour: string): void => void (angle !== null && points.push([angle, colour]));
       for (const d of g.ecs.query('drop')) point(beyond(view, g.ecs.c.transform.get(d)!.pos, yaw), POINTS.echo); // (in the glass the painter marks them)
       for (const m of markersHere(g)) point(glassBeacon(ctx, view, m, realm, UNIT.mini, 'marker', yaw, fine), POINTS.marker); // the investigator's own markers
+      drawLeft(ctx, g, view, yaw, now);
       point(drawMate(ctx, g, view, yaw), g.coop && g.coop.downed > 0 ? POINTS.down : POINTS.mate);
       point(glassBeacon(ctx, view, currentLead(g)?.at ?? null, realm, UNIT.mini, 'lead', yaw), POINTS.lead); // the last of them, over the others
       painter.arrow(ctx, view, yaw);
@@ -137,6 +140,31 @@ export function createMinimap(g: Game, root: HTMLElement, painter: MapPainter, n
 function beyond(view: MapView, at: { x: number; z: number }, yaw: number): number | null {
   const p = beaconPlace(view, at, 'round', yaw, -7);
   return p?.beyond ? p.angle + Math.PI / 2 : null;
+}
+
+/** A star-stone or a shard a foe has left and nobody has taken, in its own light in the glass until it is (2026-12-28). What is common lies too near to be worth a mark at this scale: its flame shows it. */
+function drawLeft(ctx: Ctx, g: Game, view: MapView, yaw: number, now: number): void {
+  for (const [e, l] of g.ecs.c.loot) {
+    const at = isRare(l.id) && g.frame >= l.land ? g.ecs.c.transform.get(e)?.pos : undefined;
+    const p = at && beaconPlace(view, at, 'round', yaw, -7);
+    if (!p || p.beyond) continue;
+    const reach = 4.6 + 0.9 * Math.sin(now / 260);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.beginPath(); // a glint of four points
+    for (let i = 0; i < 8; i++) {
+      const [a, r] = [(i * Math.PI) / 4, i % 2 ? 1.5 : reach];
+      ctx.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
+    }
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#000';
+    ctx.stroke();
+    ctx.fillStyle = `rgb(${LOOT_HUES[l.id].map((v) => Math.round(255 * (0.35 + 0.65 * v))).join(',')})`;
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 /** A companion (local co-op, systems/coop.ts) as a small lozenge of brass in the glass, red while struck down; its bearing, where it is further off. */

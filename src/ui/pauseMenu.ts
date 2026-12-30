@@ -113,7 +113,7 @@ export function createPauseMenu(o: PauseOptions): PauseMenu {
       line('cog', t('menu.settings'), () => openSub(settingsHere()), 'secondary');
       line('quill', t('menu.credits'), () => openSub(creditsPage(() => screen.show(main))), 'secondary');
       gap();
-      line('door', t('pause.quitTitle'), o.quit, 'secondary exit');
+      line('door', t('pause.quitTitle'), () => (screen.close(), o.quit()), 'secondary exit'); // (the page goes, and the world behind it: ui/journeys.ts `leave`)
       if (desktop) line('door', t('pause.quitDesktop'), () => (saveNow(), void desktop!.quit()), 'secondary exit');
 
       const shown = o.dossier?.(stage) ?? [];

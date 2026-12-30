@@ -23,7 +23,8 @@ export const oppositeOf = (phase: number): number => {
 };
 
 export interface SkyHours {
-  update(time: number, region: string | null, enclosed: boolean): void;
+  /** `leapt`: a journey was made since the last frame, and that realm's hour is there at once. */
+  update(time: number, region: string | null, enclosed: boolean, leapt?: boolean): void;
 }
 
 export function createSkyHours(g: Game, sky: THREE.Mesh, post: PostPass, atm: SkyAtm): SkyHours {
@@ -31,10 +32,10 @@ export function createSkyHours(g: Game, sky: THREE.Mesh, post: PostPass, atm: Sk
   const [azDusk, azDawn] = [oppositeOf(0), oppositeOf(1)];
   let [last, lastTurn, held, still] = [-1, NaN, 0, 0]; // `held`: the radians of wheeling the Pale Lattice, where time is stopped, did not let the stars make
   return {
-    update(time, region) {
+    update(time, region, _enclosed, leapt = false) {
       const dt = last < 0 ? 1 : Math.min(0.1, Math.max(0, time - last));
       last = time;
-      const k = atm.force.snap ? 1 : Math.min(1, dt / HOURS.ease);
+      const k = atm.force.snap || leapt ? 1 : Math.min(1, dt / HOURS.ease);
       const colours = g.overworld ? HOUR_COLOURS[region ?? ''] : undefined; // the realms that have a night of the common kind
       const phase = atm.force.phase ?? phaseOf(time);
       const open = u.uOpen.value as number;

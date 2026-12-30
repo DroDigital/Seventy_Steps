@@ -43,6 +43,8 @@ import { createDeveloperCommands } from '/src/systems/developerCommands.ts';
 import { runCard } from '/src/ui/keepsake.ts';
 import { showIntro } from '/src/ui/intro.ts';
 import { showTitle } from '/src/ui/titleScreen.ts';
+import { theDeep } from '/src/ui/deep.ts';
+import { reducedMotion } from '/src/ui/menuFx.ts';
 import { slotLines } from '/src/ui/titleSlots.ts';
 import { NPCS } from '/src/data/npcs.ts';
 import { SHUT_INS } from '/src/data/shutIns.ts';
@@ -174,7 +176,9 @@ export async function startLab() {
   const press = (code, key = code) => { const held = deviceInUse(); dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true })); useDevice(held); };
   const esc = () => press('Escape');
   const title = (ms = 1900) => {
-    showTitle({ slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; shell.veil.haunt?.(true); }, start: go });
+    const deep = theDeep();
+    deep.calm(reducedMotion()); // (as ui/titleFlow.ts has it)
+    showTitle({ deep, slots: () => slotLines(shell.store), active: 1, useSlot: go, settings: shell.settings, change: shell.change, saveKeys: shell.saveKeys, stands: Promise.resolve(), byItself: Promise.resolve(), open: () => { document.getElementById('world').style.display = 'none'; }, start: go });
     return wait(ms);
   };
   const [arms, told, world] = [[...g.player.arms], [...g.overworld.told], document.getElementById('world')];
@@ -185,6 +189,7 @@ export async function startLab() {
     g.player.arms.splice(0, 9, ...arms);
     g.overworld.told.clear();
     for (const k of told) g.overworld.told.add(k);
+    if (document.getElementById('deep')) theDeep().end(); // (the title's water: another title has its own)
     world.style.display = '';
     await wait(640); // (the mist rolls off behind the one just left)
     return true;

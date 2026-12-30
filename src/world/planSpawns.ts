@@ -68,14 +68,15 @@ function solidsOf(colliders: readonly Collider[], margin: (r: number) => number,
   const near = colliderGrid(colliders, 8, filed); // colliders by 8 m cell, each filed `filed` metres past its bounds
   return (x, z, r = 0) => {
     const m = margin(r);
-    return near(x, z).some((c) => {
-      if (c.kind === 'cylinder') return Math.hypot(x - c.x, z - c.z) < c.radius + m;
-      if (c.kind === 'obox') {
+    for (const c of near(x, z)) {
+      if (c.kind === 'cylinder') {
+        if (Math.hypot(x - c.x, z - c.z) < c.radius + m) return true;
+      } else if (c.kind === 'obox') {
         const l = toBoxFrame(c, x, z);
-        return Math.abs(l.x) < c.hx + m && Math.abs(l.z) < c.hz + m;
+        if (Math.abs(l.x) < c.hx + m && Math.abs(l.z) < c.hz + m) return true;
       }
-      return false;
-    });
+    }
+    return false;
   };
 }
 

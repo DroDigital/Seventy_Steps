@@ -36,7 +36,6 @@ export function realmTint(region: string | null | undefined): string {
   return tint;
 }
 
-
 /** Lays `text` into `parent` one inline-block span a glyph (a space is a space), and returns the glyphs' spans. */
 export function inkLetters(parent: HTMLElement, text: string): HTMLSpanElement[] {
   parent.replaceChildren();
@@ -55,15 +54,18 @@ export function inkLetters(parent: HTMLElement, text: string): HTMLSpanElement[]
   return spans;
 }
 
-/** The letters come out of the dark, middle first. Returns the animations (to cancel); none with reduced motion. */
-export function playIn(spans: readonly HTMLElement[], seed: number, span: number = INK.span, extra = 0): Animation[] {
+/**
+ * The letters come out of the dark, middle first. Returns the animations (to cancel); none with reduced motion. `blur` 0: they fade and rise alone, which
+ * the browser goes on drawing while the page itself is at work (2026-12-28: a blur stood still half done while the world was made).
+ */
+export function playIn(spans: readonly HTMLElement[], seed: number, span: number = INK.span, extra = 0, blur: number = INK.blur): Animation[] {
   if (reducedMotion()) return [];
   const delays = inkDelays(spans.length, seed, span);
   return spans.map((s, i) =>
     s.animate(
       [
-        { opacity: 0, filter: `blur(${INK.blur}px)`, transform: `translateY(${INK.sink}px)` },
-        { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' },
+        { opacity: 0, transform: `translateY(${INK.sink}px)`, ...(blur && { filter: `blur(${blur}px)` }) },
+        { opacity: 1, transform: 'translateY(0)', ...(blur && { filter: 'blur(0px)' }) },
       ],
       { duration: INK.letter * 1000, delay: (delays[i] + extra) * 1000, easing: 'ease-out', fill: 'both' },
     ),

@@ -80,7 +80,11 @@ await page.evaluate(() => {
 });
 for (let i = 0; i < 240 && !(await page.evaluate(() => !window.world || window.world.pending === 0)); i++) await page.waitForTimeout(250);
 await blind(page, false);
-await page.waitForFunction(() => { const veil = document.querySelector('canvas[data-veil]'); return !veil || veil.style.display === 'none'; }, null, { timeout: 45000 }).catch(() => console.log('the veil did not lift')); // (it waits for the first frames)
+await page.waitForFunction(() => {
+  if (window.veil) return !window.veil.active && !window.veil.says; // (the world is whole, and the line said on the way here read)
+  const old = document.querySelector('canvas[data-veil]'); // (a game from before 2026-12-28)
+  return !old || old.style.display === 'none';
+}, null, { timeout: 45000 }).catch(() => console.log('the veil did not lift')); // (it waits for the first frames)
 await blind(page, true);
 console.log(await page.evaluate(() => { const gl = window.pipeline.renderer.getContext(); const info = gl.getExtension('WEBGL_debug_renderer_info'); return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'renderer unknown'; }));
 

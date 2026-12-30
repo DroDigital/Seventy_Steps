@@ -45,6 +45,8 @@ const STATES = {
   nearer: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, wait: 600 },
   favour: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4, cold_room: 1 }, wait: 600 },
   border: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, quests: { sleepers: 9, witch_house: 4 }, ahead: { land: 'dunwich', nearer: 'hub', wind: 'sw' }, wait: 700 },
+  // a star-stone and a shard a foe has left, as the minimap shows them, and a common thing, which it does not
+  lootMap: { scene: 'sign', hold: { hp: 1, st: 1, san: 100 }, left: [['star_stone', 14, 9], ['shard', -19, 6], ['gold', 5, -12]], wait: 1500 },
   foe: { scene: 'foe', hold: { hp: 0.7, st: 0.6, san: 80 }, wait: 1200 },
   boss: { scene: 'boss', hold: { hp: 0.6, st: 0.5, san: 55, laudanum: 1 }, wait: 1200 },
 };
@@ -122,6 +124,11 @@ for (const name of names) {
     window.__hold = { ...usual, ...st.hold };
     (await import('/src/core/device.ts')).useDevice(st.pad ? 'pad' : 'keys');
     for (const [id, stage] of Object.entries(st.quests ?? {})) window.game.overworld.quests.set(id, stage);
+    if (st.left) {
+      const { leaveLoot } = await import('/src/systems/foeLoot.ts');
+      const { pos } = window.game.ecs.c.transform.get(window.game.player.id);
+      for (const [id, dx, dz] of st.left) leaveLoot(window.game, { id, n: 1, worth: 1 }, { x: pos.x + dx, y: pos.y, z: pos.z + dz });
+    }
     if (st.say) window.game.events.emit('Notice', { text: st.say });
     if (st.ahead) { // the longest two notices a border gives, in the language in use (systems/guidance.ts)
       const { story, t } = await import('/src/core/i18n.ts');

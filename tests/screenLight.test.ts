@@ -31,7 +31,7 @@ describe('the picture\'s finer light (round 113)', () => {
   it('knows what shines of itself by its mark, and takes it for nothing else', () => {
     const own = [(1 + OWN_MARK).toFixed(2), (0.75 - OWN_MARK).toFixed(2)];
     expect(WORLD_FRAG).toContain(`${own[0]}, smoothstep(0.3, 0.9, uEmissive)`);
-    expect(PORTAL_FRAG).toContain(`1.0), ${own[1]});`); // (a gate's window: a body to the realm's grade)
+    expect(PORTAL_FRAG).toContain(`mix(${own[1]}, 0.75, theirs.a));`); // (a gate's window: a body to the realm's grade, that shines of itself; and whoever is seen in it is a body and no more)
     expect(Number(own[0])).toBeGreaterThan(1); // neither wet (under 0.995)
     expect(Number(own[0])).toBeLessThan(1.1); // nor a leaf
     expect(Number(own[1])).toBeGreaterThan(0.5); // nor the Colour

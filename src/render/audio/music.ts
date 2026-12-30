@@ -48,12 +48,17 @@ export const sinkLevel = (t: number, seconds: number): number => (t >= seconds ?
 /** When, in a track `duration` seconds long, the theme leaps back to THEME.leap[1]. */
 export const leapAt = (duration: number): number => duration - THEME.leap[0];
 
+const element = (): HTMLAudioElement => Object.assign(new Audio(MENU_MUSIC), { preload: 'auto' });
+let ahead: HTMLAudioElement | null = null;
+/** Has the theme read while the game is made ready, without a sound (2026-12-28: ui/ready.ts), so that it begins as the menu opens. */
+export const bufferTheme = (): void => void (ahead ??= element());
+
 export function playMenuMusic(engine: AudioEngine, volume: number): Music {
   let level = volume;
   let state: 'waiting' | 'playing' | 'sinking' = 'waiting';
   let route: { ctx: AudioContext; gain: GainNode; tone: BiquadFilterNode; seam: GainNode } | null = null;
-  const audio = new Audio(MENU_MUSIC);
-  audio.preload = 'auto'; // buffered while the title waits, so the first key or click sounds at once
+  const audio = ahead ?? element(); // buffered while the title waits, so the first key or click sounds at once
+  ahead = null;
   audio.loop = true; // should a leap be missed, it loops by itself
   audio.volume = 0; // silent until it sounds, then it rises
   audio.currentTime = THEME.from;

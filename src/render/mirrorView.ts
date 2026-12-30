@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { RENDER } from '../data/tuning';
 import { inView, mirrorCamera, pickMirror, type MirrorSpot } from './mirrorMath';
+import { mirrorPicture } from './reflection';
 import { worldUniforms } from './worldMaterial';
 
 const WIDTH = 256; // until the pipeline sizes it to the picture (`setSize`)
@@ -27,7 +28,7 @@ export interface MirrorView {
 }
 
 export function createMirrorView(): MirrorView {
-  const target = new THREE.WebGLRenderTarget(WIDTH, Math.round((WIDTH * RENDER.height) / RENDER.width), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: true });
+  const target = mirrorPicture(WIDTH, Math.round((WIDTH * RENDER.height) / RENDER.width));
   const virtual = new THREE.PerspectiveCamera();
   const [eye, forward] = [new THREE.Vector3(), new THREE.Vector3()];
   const u = worldUniforms;

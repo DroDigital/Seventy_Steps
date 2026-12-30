@@ -79,6 +79,29 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     for (const p of made.pans) expect(hourOfReader(p)).toBeInstanceOf(Gain);
   });
 
+  it('under a journey the last land\'s beds go at once, though the next one\'s have not loaded; one who walks from land to land hears them until then (2026-12-30)', () => {
+    vi.useFakeTimers();
+    const { made, e, sampler } = fakeAudio();
+    let there = true;
+    sampler.settled = () => there;
+    const beds = createAmbience(e, sampler);
+    beds.set(AMBIENCE.innsmouth);
+    const [under] = (e.bed as unknown as Gain).from; // (every place's beds go through it: how far they have sunk beneath the place's own air)
+    const sound = (under!.from[0] as Gain).gain; // (the level of all of that place's)
+    const falls = vi.spyOn(sound, 'linearRampToValueAtTime');
+    there = false;
+    beds.set(AMBIENCE.dunwich);
+    expect(falls).not.toHaveBeenCalled();
+    beds.set(AMBIENCE.arkham, 0.8);
+    expect(falls).toHaveBeenCalledExactlyOnceWith(0, 0.8);
+    there = true;
+    const [n, up] = [made.gains.length, vi.spyOn(Param.prototype, 'linearRampToValueAtTime')];
+    beds.update(secondsAt(0.3));
+    expect(made.gains.length).toBeGreaterThan(n);
+    expect(up).toHaveBeenCalledWith(1, 0.8);
+    vi.useRealTimers();
+  });
+
   it('stops the cavern spots at the temple and restores them on leaving', () => {
     const { e, sampler, plays } = fakeAudio();
     const beds = createAmbience(e, sampler);
@@ -92,6 +115,36 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     beds.set(AMBIENCE.kn_yan);
     beds.update(start + 2 * CLOCK.night);
     expect(plays.map((p) => p.set)).toContain(SAMPLE_SETS.chains);
+  });
+
+  it('a place come back to after its recordings were let go has its beds again', async () => {
+    const { e, sampler } = fakeAudio();
+    const there = new Set<string>();
+    const load = vi.fn(async (files: readonly string[]) => files.forEach((f) => there.add(f)));
+    Object.assign(sampler, { settled: (f: string) => there.has(f), load, forget: (files: readonly string[]) => files.forEach((f) => there.delete(f)) });
+    const beds = createAmbience(e, sampler);
+    for (let visit = 1; visit <= 3; visit++) {
+      beds.set(AMBIENCE.innsmouth);
+      expect(load).toHaveBeenCalledTimes(visit);
+      await Promise.resolve();
+      await Promise.resolve();
+      beds.update(visit);
+      expect(load).toHaveBeenCalledTimes(visit);
+      beds.set(null);
+      there.clear(); // (as the sampler has let them go a moment later)
+    }
+  });
+
+  it('the beds sink beneath a place\'s own air and rise again', () => {
+    const { made, e, sampler } = fakeAudio();
+    const beds = createAmbience(e, sampler);
+    beds.set(AMBIENCE.innsmouth);
+    beds.update(0);
+    const under = made.gains.find((g) => e.bed && (e.bed as unknown as Gain).from.includes(g))!;
+    beds.yield(0.55, 1.6);
+    expect(under.gain.last).toBeCloseTo(0.55);
+    beds.yield(1, 1);
+    expect(under.gain.last).toBe(1);
   });
 
   it('the hour moves the insects: full at the gloaming, thinned in the deep, nearly gone in the Still; the sea beds do not hear it', () => {
