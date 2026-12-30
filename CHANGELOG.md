@@ -5,6 +5,7 @@ player would notice, newest first. Versions before 1.0 were never released.
 
 ## Unreleased
 
+- **A new desktop icon.** Look for the Elder Sign glowing inside the violet iris from the title screen. Even on a small taskbar, the five strokes stay distinct.
 - **What you kill falls.** An enemy no longer plays the same death whichever way you struck it. It goes down under its own weight, the way your blow sent it: the knees give, the head snaps round, an arm you broke swings loose, and it slides on a slope or folds against a wall. Nobody flies through the air: you are one man with a cane. The dead lie where they fell for most of a minute, over one another if need be; they can be struck, shot and walked into, and then they go, the way their own kind goes. The horrors keep the deaths that were made for them.
 - **A blow is felt where it lands.** Strike an enemy's arm and the arm is thrown aside; strike its leg and the knee buckles; strike its head and it snaps round. The rest of the body follows, and the feet stay where they stood.
 - **A blade takes off what it goes through.** The killing cut parts an arm, a leg or a neck just where the edge crossed it, at the slant it crossed it: skin, fat, muscle and bone, dry for an instant before the blood wells up. What comes off drops with its own weight and bleeds where it lies. The fire axe goes through a thigh, the cutlass through an arm, the blade in your cane through a wrist; the razor only opens.

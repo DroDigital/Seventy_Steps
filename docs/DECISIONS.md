@@ -9124,3 +9124,8 @@ A frame of his coat, sleeves, scarf and satchel takes 0.48 ms on this container'
 
 **What fell short.** At a sprint a knee still shows for a frame or two in one stride of several. Where an arm is folded right up, over 145 degrees, the cloth over the point of the elbow is stretched by two thirds: it is seen for an instant in
 the heaviest blows. Nobody has played it: how it feels in the hand, and what it costs on a real graphics card, are not known.
+
+## 2026-12-30, the Seventy Lights desktop icons (the author asked for "the app icons in the 2nd style")
+
+- The [second design](desktop-icons.png) keeps the five strokes of the Elder Sign simple inside the title's violet iris. At small sizes the strokes grow heavier and the fine threads recede so the branches still separate at 16 pixels. The Mac tile keeps its inset and shadow.
+- The package scripts draw the ICO and ICNS entries at their own sizes and write the 256 px window image once at build time. The Linux PNG and both icon files match the selected artwork byte for byte. All ten Windows entries and eleven Mac entries were decoded and compared with the renderer. The plain store avatar is unchanged. The comparison shows the images themselves. The Windows taskbar and Mac Dock still need a look on their own systems.

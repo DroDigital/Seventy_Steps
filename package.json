@@ -78,6 +78,7 @@
     "afterPack": "./packaging/linuxLaunch.mjs",
     "icon": "build/icon.png",
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "dir",
@@ -107,7 +108,7 @@
           ]
         }
       ],
-      "icon": "build/icon-mac.png",
+      "icon": "build/icon.icns",
       "category": "public.app-category.role-playing-games",
       "extendInfo": {
         "NSSupportsAutomaticGraphicsSwitching": true,
