@@ -86,7 +86,8 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     sampler.settled = () => there;
     const beds = createAmbience(e, sampler);
     beds.set(AMBIENCE.innsmouth);
-    const sound = made.gains[0]!.gain; // (the level of all of that place's)
+    const [under] = (e.bed as unknown as Gain).from; // (every place's beds go through it: how far they have sunk beneath the place's own air)
+    const sound = (under!.from[0] as Gain).gain; // (the level of all of that place's)
     const falls = vi.spyOn(sound, 'linearRampToValueAtTime');
     there = false;
     beds.set(AMBIENCE.dunwich);
@@ -114,6 +115,36 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     beds.set(AMBIENCE.kn_yan);
     beds.update(start + 2 * CLOCK.night);
     expect(plays.map((p) => p.set)).toContain(SAMPLE_SETS.chains);
+  });
+
+  it('a place come back to after its recordings were let go has its beds again', async () => {
+    const { e, sampler } = fakeAudio();
+    const there = new Set<string>();
+    const load = vi.fn(async (files: readonly string[]) => files.forEach((f) => there.add(f)));
+    Object.assign(sampler, { settled: (f: string) => there.has(f), load, forget: (files: readonly string[]) => files.forEach((f) => there.delete(f)) });
+    const beds = createAmbience(e, sampler);
+    for (let visit = 1; visit <= 3; visit++) {
+      beds.set(AMBIENCE.innsmouth);
+      expect(load).toHaveBeenCalledTimes(visit);
+      await Promise.resolve();
+      await Promise.resolve();
+      beds.update(visit);
+      expect(load).toHaveBeenCalledTimes(visit);
+      beds.set(null);
+      there.clear(); // (as the sampler has let them go a moment later)
+    }
+  });
+
+  it('the beds sink beneath a place\'s own air and rise again', () => {
+    const { made, e, sampler } = fakeAudio();
+    const beds = createAmbience(e, sampler);
+    beds.set(AMBIENCE.innsmouth);
+    beds.update(0);
+    const under = made.gains.find((g) => e.bed && (e.bed as unknown as Gain).from.includes(g))!;
+    beds.yield(0.55, 1.6);
+    expect(under.gain.last).toBeCloseTo(0.55);
+    beds.yield(1, 1);
+    expect(under.gain.last).toBe(1);
   });
 
   it('the hour moves the insects: full at the gloaming, thinned in the deep, nearly gone in the Still; the sea beds do not hear it', () => {

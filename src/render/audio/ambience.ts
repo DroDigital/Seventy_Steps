@@ -37,6 +37,8 @@ export interface AmbienceBeds {
   set(a: Ambience | null, leap?: number): void;
   /** Spot sounds, on the game's clock (seconds). */
   update(seconds: number): void;
+  /** 2026-12-28: the beds sink to `share` of their level beneath what the place itself sounds of (render/audio/atm/places.ts), and the spots come `rarer` times as far apart. */
+  yield(share: number, rarer: number): void;
 }
 
 const EDGE = 0.06; // seconds of each end a loop skips: an MP3's encoder padding, where a browser keeps it
@@ -62,6 +64,7 @@ interface Playing {
 
 const SHAPE_EVERY = 0.5; // seconds between the hour and the place being told to the beds...
 const SHAPE_TAU = 3; // ...which follow them over this long
+const YIELD_TAU = 1.4; // the time constant of the beds' sinking beneath a place's own air, and rising again
 const PAN_TAU = 0.15; // and the stereo, which a turning head asks for every frame, this quickly
 
 /** When a spot next sounds: `now` plus a wait drawn from its interval. */
@@ -109,6 +112,8 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
   let clock = 0;
   e.onStart?.((ctx) => GENERATED_BEDS.forEach((id, k) => setTimeout(() => madeBed(ctx, id), AMBIENCE_WARM * (k + 1)))); // (each made bed drawn a while after sound starts, one at a time, before a room asks for it)
   let asked: Ambience | null = null; // whose beds are loading
+  let under: GainNode | null = null; // between every place's beds and the bus: how far they have sunk beneath the place's own air
+  let [share, rarer] = [1, 1];
   let shaped = -Infinity; // the seconds the beds were last told of the hour and the place
 
   /** The hour and the place told to the beds (every SHAPE_EVERY, followed over SHAPE_TAU), and the stereo of the sea's, which follows a turning head every frame. */
@@ -217,7 +222,13 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
       return;
     }
     playing?.stop();
-    playing = start(ctx, bed, a);
+    if (!under) {
+      under = ctx.createGain();
+      under.gain.value = share;
+      under.connect(bed);
+    }
+    playing = start(ctx, under, a);
+    asked = null; // (their files may be let go by then: the next time they are wanted they are asked for anew)
     spots = a.spots.map((spot) => ({ spot, next: nextSpot(spot, clock, Math.random) }));
     seeping = [];
   }
@@ -248,6 +259,12 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
       }
       reconcile();
     },
+    yield(to, far) {
+      rarer = far;
+      if (Math.abs(to - share) < 0.01) return; // (asked every look: told of a change)
+      share = to;
+      if (under && e.ctx) under.gain.setTargetAtTime(share, e.ctx.currentTime, YIELD_TAU);
+    },
     update(seconds) {
       clock = seconds;
       reconcile();
@@ -259,7 +276,7 @@ export function createAmbience(e: AudioEngine, sampler: Sampler): AmbienceBeds {
           s.next = seconds + stillLeft(world.phase) + 4 + s.spot.every[0] * Math.random() * 0.5; // (not all at once as it ends)
           continue;
         }
-        s.next = world.hourly && s.spot.set ? nextSpotAt(s.spot, seconds, Math.random, spotHour(s.spot.set, hourOf(world.phase))) : nextSpot(s.spot, seconds, Math.random);
+        s.next = world.hourly && s.spot.set ? nextSpotAt(s.spot, seconds, Math.random, spotHour(s.spot.set, hourOf(world.phase)) / rarer) : seconds + nextSpot(s.spot, 0, Math.random) * rarer;
         sound(s.spot, spotPlace(s.spot.set ?? '', world, Math.random() * 2 - 1), seconds);
       }
       if (seeping.some((d) => d.at <= seconds)) {

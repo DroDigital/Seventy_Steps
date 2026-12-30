@@ -1,7 +1,7 @@
 /**
  * Records what is heard of a journey (docs/VEIL.md, "What is heard"): the running game in real time, its whole mix as it goes to the loudspeakers, from a little before it sets out to where one
  * stands on the other side. Writes `<journey>.wav` and `<journey>.png` (the spectrum over the wave, a line at each mark) for every one that is asked for, and prints which
- * recordings were played and when, and how loud each quarter of a second is (its middle and its peak, dBFS). Nothing is heard while it runs. Needs Playwright (`PLAYWRIGHT_MODULE`), `ffmpeg` and the dev server (`npm run dev`); a minute, and then some twenty seconds to a journey.
+ * recordings were played and when, how loud each quarter of a second is (its middle and its peak, dBFS), and how loud what a dungeon, a hall or an arena itself sounds of is, by itself. Nothing is heard while it runs. Needs Playwright (`PLAYWRIGHT_MODULE`), `ffmpeg` and the dev server (`npm run dev`); a minute, and then some twenty seconds to a journey.
  *
  *   node tools/journey_hear.mjs <out dir> [travel gate death dream fall sea begin ...: none said, all but `begin`] [--from id] [--to id] [--read 3] [--before 3] [--after 5] [--soft] [--url u]
  *
@@ -108,12 +108,21 @@ function listen() {
     heard.marks.length = 0;
     heard.frames.length = 0;
     heard.played.length = 0;
+    heard.places.length = 0;
   };
   let was = { active: false, covered: false, reads: false };
   let last = 0;
   heard.frames = [];
+  heard.places = []; // how loud what the place itself sounds of is (docs/PLACE_SOUND.md), as it goes in: before the world goes under
+  let ear = null;
+  const wave = new Float32Array(2048);
   const watch = (at) => {
     requestAnimationFrame(watch);
+    if (!ear && window.audio?.placed) connect.call(window.audio.placed, (ear = window.audio.ctx.createAnalyser()));
+    if (ear) {
+      ear.getFloatTimeDomainData(wave);
+      heard.places.push({ at: heard.now(), power: wave.reduce((sum, v) => sum + v * v, 0) / wave.length });
+    }
     if (window.veil?.active) heard.frames.push(at - last);
     last = at;
     const [veil, player] = [window.veil, window.game?.player];
@@ -160,10 +169,10 @@ async function open(query, desktop) {
 const decibels = (v) => 20 * Math.log10(Math.max(v, 1e-5));
 /** The journey that was marked, from `before` its first mark to `after` its last. */
 async function keep(page, kind) {
-  const { marks, frames, played, rate, pcm, from } = await page.evaluate(([b, a]) => {
+  const { marks, frames, played, places, rate, pcm, from } = await page.evaluate(([b, a]) => {
     const marks = window.heard.marks.map((m) => ({ ...m }));
     const from = Math.max(0, marks[0].at - b);
-    return { marks, from, played: [...window.heard.played], frames: [...window.heard.frames].sort((p, q) => p - q), ...window.heard.cut(from, marks.at(-1).at + a) };
+    return { marks, from, played: [...window.heard.played], places: [...window.heard.places], frames: [...window.heard.frames].sort((p, q) => p - q), ...window.heard.cut(from, marks.at(-1).at + a) };
   }, [before, after]);
   const bytes = Buffer.from(pcm, 'base64');
   const head = Buffer.alloc(44);
@@ -206,6 +215,12 @@ async function keep(page, kind) {
     row.push(`${decibels(Math.sqrt(sum / cell)).toFixed(0)}/${decibels(peak).toFixed(0)}`);
   }
   for (let i = 0; i < row.length; i += 16) console.log(`  ${String(i / 4).padStart(3)} s  ${row.slice(i, i + 16).join('  ')}`);
+  const ofPlace = [];
+  for (let t = 0; t < seconds; t += 0.5) {
+    const now = places.filter((p) => p.at - from >= t && p.at - from < t + 0.5);
+    ofPlace.push(now.length ? decibels(Math.sqrt(now.reduce((sum, p) => sum + p.power, 0) / now.length)).toFixed(0) : '?');
+  }
+  console.log(`  the place itself, every half second, before the world goes under: ${ofPlace.join(' ')}`);
 }
 
 const inTheWorld = kinds.filter((k) => k !== 'begin');

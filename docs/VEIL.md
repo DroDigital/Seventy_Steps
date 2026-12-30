@@ -105,6 +105,7 @@ and each way has its own picture of the same seventy lights:
 
 - **The world's sound goes under with the world.** As it comes apart its top closes, from the whole of it down to a murmur, as sound does for one whose head goes under water; over the second half of that it sinks to nothing. When nothing stands, nothing of it is heard. The realm's music gives way
   with it, down to three tenths, and does not stop. The other place's wind and water are there at once behind the dark, and rise with its picture: they no longer creep in over some seconds after one has come.
+  What a dungeon, a horror's hall or an arena itself sounds of ([PLACE_SOUND.md](PLACE_SOUND.md)) is left behind and come to in the same way, in the dark (`AtmAudioContext.leap`).
 - **The water is heard while there is only water**: one low, even loop, just over nothing.
 - **Each journey has its own**, each of three takes or so, never the same one twice running, and a little different each time:
 

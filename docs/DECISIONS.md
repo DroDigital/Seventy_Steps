@@ -8556,3 +8556,40 @@ All of it is in docs/VEIL.md. What was decided, and why:
 - **No way got longer**, but for a gate's last 0.3 s, and there one is seen walking all the while (the table in docs/VEIL.md).
 - **With reduced motion** nothing flies or turns: one picture goes and the other comes in the grain of the game's own dither.
 - **What fell short, or could not be judged.** The frame rate on a player's own graphics card. By night a land in a gate's window is brighter than it is once one stands in it.
+
+## 2026-12-29, every dungeon, boss hall and arena has a sound of its own (the author, 2026-12-28: "significantly increase the sound design of all dungeons, boss rooms and arenas"; and "you can of course use my elevenlabs connector")
+
+- **What was wrong.** Nothing sounded *of* a place. A dungeon had the beds and spots of the kit it is built from, so two houses of one kit were one house to the ear; a hall sounded like the corridor before it, and an open arena
+  like the land about it. Some had next to nothing: measured in the running game, Cthulhu's court lay at −57 dBFS, Shub-Niggurath's at −59, the colossus under the pyramids at −50, Ghatanothoa's hall and Father Dagon's flooded one at
+  −57, where a room is at −34. Nothing that stands there was heard from where it stands, no blow, no waking and no death was answered by the place it happened in, and every vault, garret and cave gave a sound back with one of two tails.
+- **What was done** (`docs/PLACE_SOUND.md` says it place by place; the tables are `src/data/places/`):
+  - *An air for each zone, hall and arena*, and a second for a hall when the fight is on.
+  - *What stands there sounds from where it stands*: Muñoz's engine, the foyer's clock at its pendulum's own beat, the bell and louvres of the steeple, the Shining Trapezohedron. It is heard round the corner and dulled by walls, and
+    it changes with the fight: his engine stops with him, and his ice begins to drip.
+  - *What stands along the walls, and the roof*: counted once the tables were written, only 73 of the 367 rooms that are no horror's hall had a thing in them that sounds. So the dressing now writes down what it stood where, and seldom, one of
+    those settles or stirs: a cask, a coffin's lid, a pipe, ice, a stone.
+  - *What goes by*, seldom and never in a fight: rats keeping pace in a wall, a tread overhead, something under a floor. It is never an enemy.
+  - *The place in the fight*: it wakes as the fight closes, heavy blows and landings shake loose what it is built and furnished of, and it ends with the horror.
+  - *Echo from the place itself*: each room's tail is worked out from its size and what its walls drink, and the steeple hums, the pit claps, the great stair chirps back.
+  - *Thresholds*: the next zone through its doorway, a hall through the fog at its gate, an arena from outside its ring.
+- **Made, not found.** 522 sounds (660 recordings, 66 MB) of a thousand takes, with ElevenLabs sound effects on the author's account: about 28,000 credits (the account's count went from 12,982 to 41,032 in that time; if another session drew on it too, less). Each is in `public/audio/places/CREDITS.md` with the words it was asked for with.
+- **Why recordings, and why a table to a place.** Made sounds (the recipes) were considered and set aside: an engine, bellows or a flock of bats made of noise and sines is a sign for the thing and not the thing. One larger pool of shared sounds would
+  have been quicker and left the fault as it was: that any room could be any other.
+- **Fair play first.** In a fight the place sinks under the horror, uses no horror's warning as a shaken thing, and gives way when many voices sound; a haunt has no enemy's sound. The boss themes, the voices and every word of the lore are as they were.
+- **Made as large as what is seen.** Found late, by measure: the generator had made much of it small. Lilith's bronze bells rang at 10 kHz, Tsathoggua's slime heaved at 6, falling grit was a hiss, which is the very thing the author had put to
+  rest before. Running all of it down to a set pitch lost what it was; so 134 takes were each tried at several speeds and with their tops let down, and the darkest that the listening model still knew for the thing was kept. 105 are changed. They lie half an
+  octave lower at the middle, and fit their descriptions better than they did.
+- **Kept from before.** The kits' beds and spots lie beneath at half. No air is let be bright, since rain "like static", constant high buzzes and drips everywhere had been put to rest on the author's word.
+- **Measured in the running game, and mended.** The table is in `docs/PLACE_SOUND.md` ("Before and after"). The quietest hall or arena rose from −59 dBFS to −37, the middle one by one or two decibels; in a fight the place lies about two lower than it did. A listening model knows a
+  place from half of its recording at the first guess 81 times in a hundred, 73 before. The last recordings showed fourteen airs too loud or too faint in the game though alike on paper; they were set by measure (the Tomb in the Swamp had stood four decibels over every other dungeon).
+- **Chosen without an ear.** Two listening models rated every take and a third wrote down what it heard in 58 doubtful ones; about a dozen were asked for again. See "How they were chosen" there.
+- **What fell short.** Nobody who made this can hear, so whether a sound is *right* for its place is the author's to say. By plain tone two places differ no more than before, and a hall or an arena at rest moves no more in ten seconds than it did. The recordings add 66 MB to the game.
+  Cthulhu's sounds are for his court as it stands on `main`; the remade fight at sea (`claude/wonderful-rubin-tpygge`) will want its own.
+
+## 2026-12-30: the places' sounds and the journeys', joined (asked, of merging `main`: "Resolve them, keeping both main's changes and this branch's journeys and sounds.")
+
+- **Three files clashed**, and both sides stand in each: `docs/ASSETS.md`, this file, and the stand-in for the beds in `tests/templeSound.test.ts`.
+- **One thing broke without a clash.** The world stands still under a journey, and what a dungeon, a hall or an arena sounds of took that for a menu: it held its breath until the other place came, and only then began to fade. Measured over a fall in a dungeon, its own air stood at -32 dBFS all through the dark, and was heard for some four
+  seconds more where one woke, under the crickets. It is left, and the next one come to, in the dark now, as the lands' beds are: silent 0.8 s before the other place comes. Behind a real menu it goes on as it did. Held by a test in `tests/placePlan.test.ts`, which failed before.
+- **One test was out of date**: `tests/ambienceBeds.test.ts` took the first gain made for the land's level, and the beds have one of their own before it now. It finds the level by how it is wired.
+- **What fell short.** Nobody has heard it. The land's beds rise from under a dungeon's air as slowly as they did (1.4 s), so for the first moments out of one they are about a decibel low.

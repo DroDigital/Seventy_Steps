@@ -120,6 +120,27 @@ describe('the recordings the game is ready for (data/plannedSounds.ts; round 40)
   });
 });
 
+describe('a recording let go while it was still being fetched (render/audio/sampler.ts)', () => {
+  it('is not kept, and is fetched anew when it is asked for again', async () => {
+    const arrived: (() => void)[] = [];
+    const fetched = vi.fn(() => new Promise((res) => arrived.push(() => res({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }))));
+    vi.stubGlobal('fetch', fetched);
+    const ctx = { decodeAudioData: async () => ({ duration: 1 }) };
+    const sampler = createSampler({ ctx, onStart: (f: (c: unknown) => void) => f(ctx) } as unknown as AudioEngine, '');
+    const first = sampler.load(['places/x']);
+    sampler.forget(['places/x']);
+    arrived[0]!();
+    await first;
+    expect(sampler.settled('places/x')).toBe(false);
+    const second = sampler.load(['places/x']);
+    arrived[1]!();
+    await second;
+    expect(fetched).toHaveBeenCalledTimes(2);
+    expect(sampler.buffer('places/x')).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('a recording fit to a motion (render/audio/sampler.ts)', () => {
   function engine(duration: number): { e: AudioEngine; rates: number[] } {
     const rates: number[] = [];

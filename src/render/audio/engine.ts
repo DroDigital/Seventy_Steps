@@ -10,6 +10,7 @@
  * of convolution reverb (space.ts) that follows where the investigator stands; its answer joins before the shaper.
  */
 
+import { SPACE } from '../../data/acoustics';
 import { AUDIO } from '../../data/tuning';
 import { createSpaceBus, type SpaceBus } from './space';
 import { createDeepBus, type DeepBus } from './deepBus';
@@ -18,6 +19,7 @@ export interface AudioEngine {
   readonly ctx: AudioContext | null;
   readonly sfx: AudioNode | null; // one-shots in
   readonly bed: AudioNode | null; // drones and ambience in
+  readonly placed?: AudioNode | null; // 2026-12-28: what a dungeon, a hall or an arena itself sounds of in: the ambience's level, a fuller share of the room's answer than the bed's, and heard on where the land has gone quiet before a horror (docs/PLACE_SOUND.md)
   readonly score: AudioNode | null; // the boss scores in (sanity FX, like the bed)
   readonly music: AudioNode | null; // the title's theme in: the volume setting only, no sanity FX
   readonly speech: AudioNode | null; // what the people and the horrors say in (the voices): the speech setting, and the volume; no sanity FX, no muffle
@@ -68,6 +70,7 @@ interface Graph {
   ctx: AudioContext;
   sfx: GainNode;
   bed: GainNode;
+  placed: GainNode;
   score: GainNode;
   music: GainNode;
   speech: GainNode;
@@ -82,6 +85,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   const ctx = new AudioContext();
   const sfx = ctx.createGain();
   const bed = ctx.createGain();
+  const placed = ctx.createGain();
   const score = ctx.createGain();
   const shaper = ctx.createWaveShaper();
   shaper.curve = shaperCurve(0);
@@ -99,6 +103,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   speech.gain.value = speechLevel * AUDIO.speech;
   sfx.connect(shaper);
   bed.connect(shaper);
+  placed.connect(shaper);
   score.connect(shaper);
   const deep = createDeepBus(ctx, limiter, levels.sfx); // 2026-12-30: all of the world goes through it, and under with the world
   shaper.connect(muffle).connect(deep.world);
@@ -108,21 +113,26 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   let space: SpaceBus | undefined;
   try {
     space = createSpaceBus(ctx, sfx, bed, shaper); // round 80: the one-shots and a share of the bed are sent into the room the investigator stands in; its answer joins before the shaper
+    const send = ctx.createGain(); // (a thing that sounds in a hall is heard in it as a blow is)
+    send.gain.value = SPACE.placed;
+    placed.connect(send).connect(space.input);
   } catch {
     space = undefined; // no room: the sound is as it was
   }
-  const graph = { ctx, sfx, bed, score, music, speech, shaper, muffle, master, space };
+  const graph = { ctx, sfx, bed, placed, score, music, speech, shaper, muffle, master, space };
   setBusLevels(graph, levels);
   return { ...graph, deep };
 }
 
 const HUSHED = 0.94; // the share of the bed a full hush takes away
+const PLACED_HUSHED = 0.25; // ...and of what the place itself sounds of: the land falls still before a horror, and what is left to hear is its own ground
 
 function setBusLevels(g: Graph, l: Levels, hush = 0): void {
   g.deep?.level(l.sfx);
   const at = g.ctx.currentTime;
   for (const [node, v] of [[g.music, l.music], [g.score, l.music], [g.sfx, l.sfx]] as const) node.gain.setTargetAtTime(v, at, 0.05);
   g.bed.gain.setTargetAtTime(l.ambience * (1 - HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
+  g.placed.gain.setTargetAtTime(l.ambience * (1 - PLACED_HUSHED * hush), at, hush > 0 ? 0.8 : 0.05);
 }
 
 export function createAudioEngine(volume: number, levels: Levels = { music: 1, sfx: 1, ambience: 1 }): AudioEngine {
@@ -155,6 +165,9 @@ export function createAudioEngine(volume: number, levels: Levels = { music: 1, s
     },
     get bed() {
       return graph?.bed ?? null;
+    },
+    get placed() {
+      return graph?.placed ?? null;
     },
     get score() {
       return graph?.score ?? null;

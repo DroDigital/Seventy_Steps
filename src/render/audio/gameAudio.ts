@@ -68,7 +68,7 @@ import { createSpeech } from './speech';
 import { HEART } from '../feel';
 import { DREAD_AIR } from '../shock';
 import { playSound } from './synth';
-import { createAtmosphereAudio } from './atmosphereAudio';
+import { createAtmosphereAudio, type RecordedOptions } from './atmosphereAudio';
 import { createOcclusion, heard } from './occlusion';
 import { RAPS } from '../../data/doorSounds';
 import { speakerDef } from '../../data/speakers';
@@ -125,9 +125,9 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     return at && p.gain > 0 ? heard(p, occlusion.occludedAt(at)) : { ...p, lowpass: dullness(p.gain), occ: 0 }; // (`lowpass`: the distance's, or the wall's if duller)
   };
   /** One of a set's takes where `at` is; false when none has loaded. */
-  const recorded = (id: SampleSetId | string, at: V3 | null, range: number, o: { gain?: number; pitch?: number; delay?: number; fit?: number; pan?: number } = {}): boolean => {
+  const recorded = (id: SampleSetId | string, at: V3 | null, range: number, o: RecordedOptions = {}): boolean => {
     const { gain, pan, lowpass } = place(at, range);
-    return gain > 0 && sampler.play(setOf(id), { gain: gain * (o.gain ?? 1), pan: at ? pan : o.pan ?? pan, pitch: o.pitch, delay: o.delay, fit: o.fit, lowpass: at ? lowpass : undefined });
+    return gain > 0 && sampler.play(setOf(id), { gain: gain * (o.gain ?? 1), pan: at ? pan : o.pan ?? pan, pitch: o.pitch, delay: o.delay, fit: o.fit, lowpass: at ? Math.min(lowpass, o.lowpass ?? lowpass) : o.lowpass, bus: o.bus });
   };
   const marked = createCreatureFoley((id, at, range, o) => recorded(id, at, range, o), busy); // 2026-12-19: a body's own sounds on its clips' frames (a boss's change of phase)
   const leafBed = createLeafBed(e, sampler, right, (at, gain) => void recorded('treeCreak', at, LEAF_SOUND.creak.range, { gain })); // round 125 (recorded in round 126): the trees about the investigator, and a trunk's groan in a gust
@@ -149,7 +149,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   createTrapAudio(g, recipe); // 2026-11-27: the dungeons' traps, their warnings and strokes
   createWayAudio(g, recipe, (set, at, o = {}) => recorded(set, at, at ? AUDIO.eventRange : 1, o)); // round 62: the wards, vents and waves of a way, and what is heard under its omens
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));
-  const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right }); // round 80: the places heard, the night's voices, the ground underfoot
+  const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right, yieldBeds: ambience.yield, leap: () => leaps(journey) }); // round 80: the places heard, the night's voices, the ground underfoot
   const throats = createCreatureVoices({ e, g, sampler, place, recorded, recipe, busy }); // 2026-12-25: the creatures' calls, cries and bodies
   const journey = createJourneyAudio(e, sampler, g); // 2026-12-30: the way between two places
   let lastSeconds: number | null = null;

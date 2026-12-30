@@ -17,6 +17,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | The trees (round 126) | `render/audio/leafBed.ts`, `data/windTuning.ts` `LEAF_SOUND`, `public/audio/amb/{canopy,pines,boughs}`, `sfx/tree_creak*` | three CC0 recordings of wind in trees, mixed by the stand about the listener and the gust on it; a trunk's groan placed where it stands |
 | Between two places (2026-12-30) | `data/journeySounds.ts`, `render/audio/journeyAudio.ts`, `render/audio/deepBus.ts`, `public/audio/sfx/journey_*`, `amb/deep_water` | twenty-six ElevenLabs sound effects and a loop, by the way one goes; and the world's own sound, that goes under with it (below) |
 | Dungeons (round 124) | `data/dungeonAmbience.ts`, `data/roomSounds.ts`, `render/audio/bedTextures.ts`, `render/audio/roomAmbience.ts` | each roofed kit's own beds (recordings, and five loops made in code) and spots (recordings, and sixteen recipes), with a dungeon's own voices laid over its kit's |
+| Every dungeon, boss hall and open arena (2026-12-28) | `data/placeSound.ts`, `data/places/*.ts` (who has what), `data/placeSets.ts` (generated), `data/hallVoices.ts`, `render/audio/atm/places.ts` and the `place*`, `hall*`, `haunts`, `loopVoices` files beside it, `public/audio/places` | an air of its own, things that sound where they stand, what goes by, what a blow shakes loose, the place's answer as a fight closes and ends, and its own echo: ElevenLabs sound effects, over the kit's: [PLACE_SOUND.md](PLACE_SOUND.md) |
 | Doors | `data/doorSounds.ts`, `render/doorViews.ts`, `render/audio/throughDoor.ts` | a recipe made for each swing; the knock at a lit door, and the voice behind it (below) |
 | Menus | `data/foleySounds.ts` `UI`, `ui/menuSounds.ts` | seven small sounds (move, choose, back, tab, open, close, tick), quiet, wood and paper |
 | The investigator's hands | `data/foleySounds.ts` `HANDS`, `render/audio/foley.ts` | a guard lifted, a draught swallowed, the Reagent's needle and plunger, a flask lobbed and burst (with the violet salt in it, gone up at once), a paper of salts opened for the next one, an arm taken up, an arm reinforced, a knee bent and risen from, coins counted |
@@ -165,6 +166,9 @@ alone, and how a seep and a recipe spot are played; `tests/bedTextures.test.ts` 
 recipes. Yuggoth and the realms of the Outer Dark were given far voices too (`data/placeSounds.ts`: the Court's drums and flutes, the
 Piping Dark's flutes, the Black Wood's drum and chant, the Spheres' glassy notes, the Cloud Summit's piping and ice, the Mi-Go's drone
 and buzz, Zann's viol beyond the gate); the Pale Lattice keeps its silence.
+
+**Since 2026-12-28 a place's own sound lies over its kit's** ([PLACE_SOUND.md](PLACE_SOUND.md)): the kit's bed is kept beneath at 55 % (`PLACE.kit`), its spots come further apart
+(`PLACE.rarer`), and the room's echo is worked out from its size and stuff (`data/hallVoices.ts`) in place of the one long tail and the one short.
 
 ## Doors
 
@@ -369,6 +373,7 @@ What is heard of each journey, and why, is in [VEIL.md](VEIL.md), "What is heard
 - A dungeon's sound (round 124): its kit's row in `data/dungeonAmbience.ts` `KIT_AMBIENCE` (a roofed kit without one falls back on its
   kind's), or a voice of its own tale in `DUNGEON_ACCENTS`; an indoor recipe in `data/roomSounds.ts` (`ROOM_MIX` levels it to -30 dBFS:
   `tests/roomSounds.test.ts`); a bed made in code in `render/audio/bedTextures.ts`, named `gen_<id>`, with a `BED_MANNER` row.
+- A place's own sound (a dungeon, a boss hall, an arena): the four steps at the end of [PLACE_SOUND.md](PLACE_SOUND.md).
 - A recording: see `src/data/plannedSounds.ts` for the planned ones; for any other, a set in `data/samples.ts`, a row in `public/audio/CREDITS.md`
   (CC0, or made with Suno Sounds with its date and plan), and `python3 tools/audio_levels.py`.
 - A standard creature's own recording: its takes in `tools/creature_sounds.json`, `python3 -I tools/creature_sounds.py <the downloads>`, and its place in
