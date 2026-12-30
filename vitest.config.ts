@@ -2,9 +2,10 @@
  * Two sets of tests (playtest round 24: `npm run check` took a minute and a half, most of it audits that
  * walk every dungeon and prop, or play every boss): the everyday set (`check`) and the audits (`audit`:
  * the random-play soak, the bots that fight every creature, the walks of every dungeon and prop, the
- * horrors' bands). `check:all` runs both (what CI should).
+ * horrors' bands). `check:all` runs both; GitHub runs the same shared out over several machines (tests/shares.ts).
  */
 import { configDefaults, defineConfig } from 'vitest/config';
+import { ByTime } from './tests/shares.ts';
 import { demoStrip, restStub } from './tools/demo/vitePlugin.ts';
 
 export const AUDITS = [
@@ -30,10 +31,22 @@ export const AUDITS = [
   'tests/fireSeats.test.ts', // (2026-12-22: what is under every flame in the game, and what is across it)
   'tests/swallowed.test.ts', // (2026-12-22: every piece of every court, monument and hall asked whether it is seen)
   'tests/coastWays.test.ts', // (2026-12-23: every beach of every realm flooded from the land: none a trap)
-  'tests/bandsFirst.test.ts', // (2026-12-25, the rebalance: every horror fought by three players, in place of the balance bot's table; a file to a band, side by side)
+  'tests/bandsFirst.test.ts', // (2026-12-25, the rebalance: every horror fought by three players, in place of the balance bot's table; files of their own, side by side)
   'tests/bandsMiddle.test.ts',
   'tests/bandsDeep.test.ts',
   'tests/bandsLast.test.ts',
+  'tests/bandsFirstAdept.test.ts', // (the third of the players)
+  'tests/bandsMiddleAdept.test.ts',
+  'tests/bandsDeepAdept.test.ts',
+  'tests/bandsLastAdept.test.ts',
+  'tests/bandsFirstLater.test.ts', // (on the later journeys)
+  'tests/bandsMiddleLater.test.ts',
+  'tests/bandsDeepLater.test.ts',
+  'tests/bandsLastLater.test.ts',
+  'tests/bandsMiddleLearner.test.ts', // (the longest of the bands, parted once more)
+  'tests/bandsMiddleSeventh.test.ts',
+  'tests/bandsFirstEarly.test.ts', // (come upon too early)
+  'tests/bandsMiddleEarly.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
 ];
@@ -55,6 +68,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     testTimeout: TIMEOUT,
     hookTimeout: TIMEOUT,
+    sequence: { sequencer: ByTime }, // (the longest first, and shares that take as long as each other: tests/shares.ts)
     ...(mode === 'demo'
       ? { include: ['tests/demo/**/*.test.ts'] }
       : mode === 'audit'

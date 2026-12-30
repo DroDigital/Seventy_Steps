@@ -43,27 +43,47 @@ export function stancePush(g: Game, e: Entity, at: { x: number; y: number; z: nu
   const p = partsNow(g, e);
   const mid = g.ecs.c.transform.get(e)?.pos;
   if (!s || !p || !mid) return null;
-  let [px, pz] = [0, 0];
-  for (const i of legsOf(s)) {
+  const caps = p.caps;
+  let px = 0;
+  let pz = 0;
+  for (const i of legsOf(s)) { // (every leg of every colossus, several times a frame: no array is made for one the body is clear of)
     const o = i * 7;
-    const r = p.caps[o + 6];
-    let [ax, ay, az, bx, by, bz] = [p.caps[o], p.caps[o + 1], p.caps[o + 2], p.caps[o + 3], p.caps[o + 4], p.caps[o + 5]];
-    const [lo, hi] = [at.y - r, at.y + height + r]; // the part of the leg beside the body, its ends' spheres counted
+    const r = caps[o + 6];
+    let ax = caps[o];
+    let az = caps[o + 2];
+    let bx = caps[o + 3];
+    let bz = caps[o + 5];
+    const ay = caps[o + 1];
+    const by = caps[o + 4];
+    const lo = at.y - r; // the part of the leg beside the body, its ends' spheres counted
+    const hi = at.y + height + r;
     if (Math.max(ay, by) < lo || Math.min(ay, by) > hi) continue;
     if (Math.abs(by - ay) > 1e-6) { // cut to that height
-      const [t0, t1] = [(lo - ay) / (by - ay), (hi - ay) / (by - ay)];
-      const [u, v] = [Math.max(0, Math.min(t0, t1)), Math.min(1, Math.max(t0, t1))];
-      [ax, az, bx, bz] = [ax + (bx - ax) * u, az + (bz - az) * u, ax + (bx - ax) * v, az + (bz - az) * v];
+      const t0 = (lo - ay) / (by - ay);
+      const t1 = (hi - ay) / (by - ay);
+      const u = Math.max(0, Math.min(t0, t1));
+      const v = Math.min(1, Math.max(t0, t1));
+      const wx = bx - ax;
+      const wz = bz - az;
+      bx = ax + wx * v;
+      bz = az + wz * v;
+      ax += wx * u;
+      az += wz * u;
     }
-    const [dx, dz] = [bx - ax, bz - az];
+    const dx = bx - ax;
+    const dz = bz - az;
     const span = dx * dx + dz * dz;
     const t = span > 1e-9 ? Math.min(1, Math.max(0, ((at.x + px - ax) * dx + (at.z + pz - az) * dz) / span)) : 0;
-    const [nx, nz] = [at.x + px - ax - dx * t, at.z + pz - az - dz * t];
+    const nx = at.x + px - ax - dx * t;
+    const nz = at.z + pz - az - dz * t;
+    const near = r + radius;
+    if (nx * nx + nz * nz > near * near * (1 + 1e-9)) continue; // clear of it
     const d = Math.hypot(nx, nz);
-    const push = r + radius - d;
+    const push = near - d;
     if (push <= 1e-6) continue;
     const [ux, uz] = d > 1e-6 ? [nx / d, nz / d] : away(at.x + px - mid.x, at.z + pz - mid.z);
-    [px, pz] = [px + ux * push, pz + uz * push];
+    px += ux * push;
+    pz += uz * push;
   }
   return px || pz ? { x: px, z: pz } : null;
 }
