@@ -159,7 +159,7 @@ A new kind of row needs nothing: any focused button, `label` or `[data-row]` get
 | The water while the world is made | `src/ui/veil.ts` (`darken`: it takes the water over from the title), `src/ui/journeys.ts` (what the way in waits for); what is seen and heard there: [VEIL.md](VEIL.md) |
 | The menu, the name's place, its opening and going | `src/ui/titleScreen.ts`, `titleWake.ts`, `titleCall.ts` ("press any key") |
 | The water on the page: its canvas, its worker, its grid | `src/ui/deep.ts` |
-| The picture | `src/render/deep/`: `moment.ts` (the clock, pure: what is seen at a moment, and where the eye looks), `score.ts` (pure: the thing's beat, its loop, how it stands and is seen), `seventy.ts` (pure: the lights' places), `thing.ts` and `water.ts` (GLSL), `picture.ts` (WebGL 2), `runner.ts` and `deepWorker.ts` (its thread) |
+| The picture | `src/render/deep/`: `moment.ts` (the clock, pure: what is seen at a moment, and where the eye looks), `score.ts` (pure: the thing's beat, its loop, how it stands and is seen), `seventy.ts` (pure: the lights' places), `thing.ts` and `water.ts` (GLSL), `net.ts` (pure: the meshes, and in what order they are drawn), `picture.ts` (WebGL 2), `runner.ts` and `deepWorker.ts` (its thread), `pace.ts` (pure: on which frames) |
 | The theme's beat | `THEME.pulse` in `src/data/playTuning.ts` (measured); `Music.stands` in `src/render/audio/music.ts` (where in its track the theme is heard to be, the sound card's delay reckoned in); `src/ui/titleFlow.ts` tells both the water and the page of it every 0.4 s |
 | What of the page beats | `src/ui/titlePulse.ts`: the name's edges (`letterBehind` in `logoPlan.ts`), the light under the chosen line (`--beat`) |
 | The name | `src/ui/logo.ts` (where in each letter the lights go, and when), `logoArt.ts`, `logoPlan.ts` |
@@ -182,6 +182,13 @@ pause before the menu. Where a worker cannot draw, the page does.
 - **A number that is none** (a normal of nothing, 0/0) is spread by the glow's blurs into a black hole in the picture. Everything is made one long by `unit()`, and what a body's shader writes is cut to `l>0.?min(l,…):0.`.
 - **Its programs are drawn with once, unseen, a frame each**, before they are wanted: many a graphics card makes them ready only then, and that must not fall on the first beat (`rehearsed` in `picture.ts`).
 - The sheet they draw into: r the light, g the light by how warm it is, b how much of the water it hides, a the light on the stair of dreams, which is stone and has no glow about it.
+- **It is drawn for a machine without a graphics card too**, and as it was first built it took that twice as long as the old title: 50 to 61 ms a picture. What brought it down to 20 to 31, with nothing of its look changed (2026-12-30, each measured there; a graphics card does not mind any of it):
+  - A shader works out both sides of an `if`. What is not always wanted has a program of its own (`having` in `water.ts`): the last pass has three, the dark's being the shortest.
+  - A list of constants looked up by number is six times as dear as a sum of clamped steps (`RAMP`), and every power, sine and logarithm counts: what is the same all round a bell, or all over the picture, is reckoned at its corners.
+  - A picture has fewer corners than pixels, but more than one thinks: they are reckoned four at a time, so the mesh is drawn in an order that brings them four new ones at a time (`net.ts`), which halves it.
+  - Both faces at an edge shade the pixels along it, so a mesh finer than its shape needs is paid for twice: twenty rings to a bell, closer together where its hem curls, and not thirty-two.
+  - The iris's fibres are drawn once, onto a sheet of their own (`FIBRE_SHEET`), and the iris is a flat ring that reads it. What is soft at its edges anyway (threads, motes, iris) is drawn at one sample to a pixel.
+  - The far glow is laid into the near one before the last pass, which then has one soft sheet to read and not two.
 
 ## What is made ready in the dark
 
@@ -254,16 +261,26 @@ it is 47 ms off at the most (a picture is 17).
 
 **What a picture costs** (2026-12-30, 640×360, four slow cores and no graphics card: all of it drawn by the processor, which is the worst there is):
 
-| | Before | Now | Now, on a machine that cannot keep up |
-|---|---|---|---|
-| The dark, as the lights come | 18 ms | 23 ms | the same |
-| The dark after twenty seconds, with the shade in it | 26 ms | 35 ms | the same |
-| The canopy, 2.4 s | 32 ms | 81 ms | 54 ms |
-| The eye, 8.2 s | 33 ms | 96 ms | 61 ms |
-| Small and whole, 52 s | 32 ms | 68 ms | 50 ms |
+| | Before | Now |
+|---|---|---|
+| The dark, as the lights come | 19 ms | 10 ms |
+| The dark after twenty seconds, with the shade in it | 23 ms | 15 ms |
+| The canopy, 2.4 s | 32 to 34 ms | 28 ms |
+| The eye, 8.2 s | 31 to 33 ms | 20 ms |
+| From under it, 32 s | 36 to 38 ms | 31 ms |
+| Small and whole, 52 s | 31 to 33 ms | 25 ms |
 
-A machine that cannot keep up is let off every other frame (`pace.ts`), and since 2026-12-30 off the finer edges too (four samples to a pixel), which are more than half of the difference. A graphics card, even one built into a processor, has this many points and pixels to spare many times over;
-it could not be measured here.
+So drawn it is as a machine without a graphics card has it: plainly, and on every other frame of the screen from the first on (`pace.ts`, `src/render/unaided.ts`). What a graphics card draws has finer edges (four samples to a pixel): the processor takes 20 to 48 ms for that, and it is asked for it in a photograph alone.
+A card, even one built into a processor, has this many points and pixels to spare many times over; it could not be measured here. One that cannot keep up all the same is let off every other frame within a second, and the finer edges with it, and is judged anew as the menu opens.
+
+The game's own start on such a machine, the bundle as it ships, water and screen both counted, in pictures a second:
+
+| | Before | Now |
+|---|---|---|
+| The last ten seconds before the menu | 28 to 30 | 26 |
+| The opening, the first 2.5 s | 23 to 25 | 28 |
+| 2.5 to 7.5 s | 19 to 25 | 24 |
+| 7.5 to 12 s | 20 to 28 | 29 |
 
 Measured on 2026-12-28, the old game and the new one the same way, twice each: the bundle as it ships, a journey kept, four slow cores (2.1 GHz), and a
 graphics card that does nothing in place of a real one, so that only the processor's share is in it. What a real card and its driver need for the shaders

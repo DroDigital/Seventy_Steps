@@ -1,19 +1,24 @@
 /**
  * Draws the water and what hangs in it (water.ts, thing.ts) as it stands at a moment (moment.ts): WebGL2 on a canvas of its own, in a worker
  * (deepWorker.ts) or on the page. In order: the thing's body, its parts laid over one another as light; the seventy; the glow of both, close about them
- * and far out into the water; the snow, which takes that light; all brought together; the window of a gate that is gone through (pane.ts); and the last pass over the
- * ground. The water's own programs are made first, so that there is a picture at once, and the thing's behind the first frames.
+ * and far out into the water; the snow, which takes that light; the window of a gate that is gone through (pane.ts); and the last pass, which brings all together over the
+ * ground. The programs that the dark is drawn with are made first, so that there is a picture at once, and all the others behind the first frames.
  */
 
+import { unaided } from '../unaided';
 import { alongEdge, offEdge, type Outline } from './figures';
 import type { PaneLight } from './gate';
 import type { Moment } from './moment';
+import { facesOf, type Net } from './net';
 import { PANE } from './pane';
 import { BEAT, BEATS, LOOP, type Poise, poiseOf } from './score';
 import { LIGHT_POINTS } from './seventy';
-import { ARM, ARM_LIGHT, ARMS, BELL, BELL_SHADE, BELLS, CLEAR_LIGHT, CUP_LIGHT, GATHER, LINE_LIGHT, MOTE, MOTE_LIGHT, MOTES, THREAD, THREADS } from './thing';
+import {
+  ARM, ARM_LIGHT, ARMS, BELL, BELL_SHADE, BELLS, CLEAR_LIGHT, CUP_LIGHT, DARKS, FIBRE_SHEET, FIBRES, GATHER, GATHERS, HEART_LIGHT, IRIS, IRIS_LIGHT, LINE_LIGHT, MOTE, MOTE_LIGHT, MOTES,
+  RING, THREAD, THREADS,
+} from './thing';
 import { type Sheet as Pictures, type Shot, SLOTS } from './walker';
-import { DOWN, LAST, LIGHTS, POINT, QUAD, SNOW, SOFTEN, STEPS } from './water';
+import { DOWN, FARTHER, having, last, LIGHTS, NEAR, POINT, QUAD, SNOW, SOFTEN, STEPS } from './water';
 
 /** Flakes of snow in a picture of 640 x 360: as many to the same water in any other. */
 const FLAKES = 9000;
@@ -46,6 +51,8 @@ export interface Picture {
   shot(slot: Shot['slot'], pixels: Uint8Array): void;
   /** `finely`: with what hangs in the water drawn at four times the points, so that its edges are smooth (not where the machine cannot keep up: pace.ts). */
   draw(m: Moment, finely?: boolean): void;
+  /** There is no graphics card to draw it. */
+  readonly unaided: boolean;
   /** Lets go of the graphics card. */
   end(): void;
 }
@@ -62,12 +69,16 @@ interface Sheet {
   readonly h: number;
 }
 
-/** The thing's parts, each of a program of its own (thing.ts), in the order in which they are wanted: as a dark before its light comes on, the clear bell with the heart, the cup, and what hangs from them. */
+/** The thing's parts, each of a program of its own (thing.ts), in the order in which they are wanted: as a dark before its light comes on, the clear bell with the heart, the cup, what hangs from them, and the iris that the cup becomes. */
 const PARTS = {
-  shade: [BELL, BELL_SHADE], threads: [THREAD, LINE_LIGHT], clear: [BELL, CLEAR_LIGHT], cup: [BELL, CUP_LIGHT], arms: [ARM, ARM_LIGHT], motes: [MOTE, MOTE_LIGHT],
+  shade: [BELL.both, BELL_SHADE], threads: [THREAD, LINE_LIGHT], clear: [BELL.clear, CLEAR_LIGHT], heart: [BELL.heart, HEART_LIGHT], cup: [BELL.cup, CUP_LIGHT],
+  arms: [ARM, ARM_LIGHT], motes: [MOTE, MOTE_LIGHT], iris: [IRIS, IRIS_LIGHT],
 } as const;
 type Part = keyof typeof PARTS;
+/** Those whose edges are soft of themselves: four times the points would do nothing for them. */
+const SOFT: ReadonlySet<Part> = new Set<Part>(['threads', 'motes', 'iris']);
 type Asked = { ready(): Program | null };
+type Later = Asked & { ask(): void; now(): Program };
 
 /** What can be done without: where a graphics card will not have it, there is water all the same. */
 function spare(asked: Asked): Asked {
@@ -116,6 +127,13 @@ function ask(gl: WebGL2RenderingContext, vertex: string, fragment: string): { re
   return { now, ready: () => (made || !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) ? now() : null) };
 }
 
+/** A program that is not wanted yet: it is asked for once there is a picture up (`ask`), or as soon as it is needed. */
+function later(gl: WebGL2RenderingContext, vertex: string, fragment: string): Later {
+  let asked: ReturnType<typeof ask> | null = null;
+  const please = (): ReturnType<typeof ask> => (asked ??= ask(gl, vertex, fragment));
+  return { ask: () => void please(), now: () => please().now(), ready: () => asked?.ready() ?? null };
+}
+
 export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Picture | null {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null;
   if (!gl) return null;
@@ -124,12 +142,17 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const lights = ask(gl, LIGHTS, POINT);
   const down = ask(gl, QUAD, DOWN);
   const soften = ask(gl, QUAD, SOFTEN);
-  const gather = ask(gl, QUAD, GATHER);
-  const last = ask(gl, QUAD, LAST);
+  const laid = last(GATHER); // the last pass, three times over (water.ts `having`): as little as there is of it in the dark...
+  const dark = ask(gl, QUAD, laid);
+  const lit = later(gl, GATHERS, having('LIT', laid)); // ...where there is light, or a page...
+  const between = later(gl, GATHERS, having('BETWEEN', having('LIT', laid))); // ...and what is seen between two places
   let thing: (readonly [Part, Asked])[] | null = null; // the thing's own: asked for once there is a picture up
-  const rehearsed = new Set<Program>(); // those of them that have been drawn with
-  let steps: ReturnType<typeof ask> | null = null; // and the stair's, and the gate's window
-  let pane: ReturnType<typeof ask> | null = null;
+  const rehearsed = new Set<Program>(); // those that have been drawn with, of all that are not needed at once
+  let fibres: Asked | null = null; // the iris's fibres are drawn once...
+  let woven: WebGLTexture | null = null; // ...onto a sheet of their own
+  const farther = later(gl, QUAD, FARTHER); // the far glow's, which there is only of the thing itself
+  const steps = later(gl, QUAD, STEPS); // the stair's
+  const pane = later(gl, QUAD, PANE); // the gate's window
 
   const array = (data: AllowSharedBufferSource | number, size: number, usage: number): WebGLVertexArrayObject => {
     const vao = gl.createVertexArray()!;
@@ -144,24 +167,21 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const seventy = array(LIGHT_POINTS * 16, 4, gl.DYNAMIC_DRAW);
   const seventyPoints = gl.getParameter(gl.ARRAY_BUFFER_BINDING) as WebGLBuffer;
   const none = gl.createVertexArray();
-  /** A sheet of so many squares across and down, its corners told by their number alone. */
-  const net = (across: number, along: number): { readonly vao: WebGLVertexArrayObject; readonly count: number } => {
+  /** A mesh, its corners told by their number alone (net.ts). */
+  const net = (n: Net): { readonly vao: WebGLVertexArrayObject; readonly count: number } => {
     const vao = gl.createVertexArray()!;
     gl.bindVertexArray(vao);
-    const faces = new Uint16Array(across * along * 6);
-    for (let r = 0, n = 0; r < along; r++) {
-      for (let c = 0; c < across; c++) {
-        const a = r * (across + 1) + c;
-        for (const v of [a, a + 1, a + across + 1, a + 1, a + across + 2, a + across + 1]) faces[n++] = v;
-      }
-    }
+    const faces = facesOf(n);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, faces, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     return { vao, count: faces.length };
   };
-  const bells = net(BELLS.round, BELLS.down);
-  const arms = net(ARMS.across, ARMS.along);
+  const bells = net({ across: BELLS.round, along: BELLS.down });
+  const heart = net({ across: BELLS.round, along: BELLS.heart });
+  const arms = net(ARMS);
+  const ring = net(RING);
+  const darks = net(DARKS);
 
   const plain = (texture: WebGLTexture): void => {
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -191,7 +211,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   };
   layers([1, 1], 1);
 
-  let sheets: { points: Sheet; body: Sheet; light: Sheet; window: Sheet; small: Sheet; smaller: Sheet; wide: Sheet; wider: Sheet } | null = null;
+  let sheets: { points: Sheet; body: Sheet; window: Sheet; small: Sheet; smaller: Sheet; wide: Sheet; wider: Sheet } | null = null;
   let [w, h] = [0, 0];
 
   function sheet(width: number, height: number): Sheet {
@@ -263,29 +283,34 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     gl.uniform3f(at.lean, ...m.lean);
     return at;
   };
-  /** So many of its bells: the first, and how far on the next is. */
-  const bell = (p: Program, m: Moment, first: number, next: number, of: number): void => {
-    gl.uniform2f(use(p, m).kinds, first, next);
-    gl.bindVertexArray(bells.vao);
-    gl.drawElementsInstanced(gl.TRIANGLES, bells.count, gl.UNSIGNED_SHORT, 0, of);
+  /** What the last pass is drawn with: as much as is wanted of it; and each of the others once besides, as soon as it is made, for it draws the same while there is nothing of what it has more. */
+  const lays = (m: Moment, door: boolean): Program => {
+    const needs = door || m.flame[2] > 0 || m.tint[3] > 0 ? between : m.lit > 0 || m.open > 0 || m.thread[1] > 0 || poise!.looks > 0 ? lit : dark;
+    const learns = [lit, between].map((p) => (p === needs || needs === between ? null : p.ready())).find((p) => p && !rehearsed.has(p));
+    const p = learns ?? needs.now();
+    rehearsed.add(p);
+    return p;
   };
-  /** The thing's parts, each drawn into the sheet that is up, as light upon light. */
-  const drawPart: Record<Part, (p: Program, m: Moment) => void> = {
-    shade: (p, m) => bell(p, m, 0, 1, 2),
-    clear: (p, m) => bell(p, m, 0, 2, poise!.eye < 0.999 ? 2 : 1), // (an eye has no heart in it)
-    cup: (p, m) => bell(p, m, 1, 0, 1),
-    arms(p: Program, m: Moment): void {
-      use(p, m);
-      gl.bindVertexArray(arms.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, arms.count, gl.UNSIGNED_SHORT, 0, ARMS.of);
+  const mesh = ({ vao, count }: typeof bells, of = 1): void => {
+    gl.bindVertexArray(vao);
+    gl.drawElementsInstanced(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0, of);
+  };
+  /** The thing's parts, each drawn into the sheet that is up, as light upon light, once its program is taken up. */
+  const drawPart: Record<Part, (at: Program['at']) => void> = {
+    shade: () => mesh(darks, 2), // (both bells)
+    clear: () => mesh(bells),
+    heart: () => mesh(heart),
+    cup: () => mesh(bells),
+    iris(at) {
+      read(6, woven!, at.fibres ?? null);
+      mesh(ring);
     },
-    threads(p: Program, m: Moment): void {
-      use(p, m);
+    arms: () => mesh(arms, ARMS.of),
+    threads() {
       gl.bindVertexArray(none);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (THREADS.along + 1) * 2, THREADS.bundles * THREADS.each);
     },
-    motes(p: Program, m: Moment): void {
-      use(p, m);
+    motes() {
       gl.bindVertexArray(none);
       gl.drawArrays(gl.POINTS, 0, MOTES.hem + MOTES.strewn);
     },
@@ -293,6 +318,21 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   const fill = (): void => {
     gl.bindVertexArray(quad);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const weave = (p: Program): WebGLTexture => {
+    const texture = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE0);
+    plain(texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); // (it goes round)
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, FIBRES.round, FIBRES.out);
+    const frame = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.viewport(0, 0, FIBRES.round, FIBRES.out);
+    gl.useProgram(p.program);
+    fill();
+    gl.deleteFramebuffer(frame);
+    return texture;
   };
   const blur = (from: Sheet, to: Sheet, x: number, y: number, m: Moment): void => {
     into(to);
@@ -303,6 +343,7 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
   };
 
   return {
+    unaided: unaided(gl),
     size(width, height) {
       if (width === w && height === h) return;
       [w, h] = [width, height];
@@ -321,11 +362,11 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       drawnOn = finer(w, h);
       const [sw, sh] = [Math.ceil(w / 4), Math.ceil(h / 4)];
       const [ww, wh] = [Math.ceil(w / 16), Math.ceil(h / 16)];
-      sheets = { points: sheet(w, h), body: sheet(w, h), light: sheet(w, h), window: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh), wide: sheet(ww, wh), wider: sheet(ww, wh) };
+      sheets = { points: sheet(w, h), body: sheet(w, h), window: sheet(w, h), small: sheet(sw, sh), smaller: sheet(sw, sh), wide: sheet(ww, wh), wider: sheet(ww, wh) };
     },
     gate(o, lit) {
       glass = lit;
-      (pane ??= ask(gl, QUAD, PANE)).now(); // (waited for, here: the window must be there by the time the world's own goes)
+      pane.now(); // (waited for, here: the window must be there by the time the world's own goes)
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, edge);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -369,35 +410,47 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
     },
     draw(m, finely = true) {
       if (!sheets || gl.isContextLost()) return;
-      const { points, body, light, window, small, smaller, wide, wider } = sheets;
+      const { points, body, window, small, smaller, wide, wider } = sheets;
       gl.clearColor(0, 0, 0, 0);
-      const parts = thing?.flatMap(([part, asked]) => ((p) => (p ? [[part, p] as const] : []))(asked.ready())) ?? []; // those that can be drawn with
+      const weaver = woven ? null : fibres?.ready();
+      if (weaver) woven = weave(weaver);
+      const parts = thing?.flatMap(([part, asked]) => ((p) => (p ? [[part, p] as const] : []))(part === 'iris' && !woven ? null : asked.ready())) ?? []; // those that can be drawn with
       const there = m.rise > 0.001 && (m.lit > 0 || m.shade > 0) && m.eye[3] > 0.002;
       poise = poiseOf(m, w / h);
-      const shows: Record<Part, boolean> = { shade: m.lit === 0, threads: true, clear: m.lit > 0, cup: m.lit > 0, arms: m.lit > 0 && poise.eye < 0.999, motes: m.lit > 0 };
+      const glows = there && m.lit > 0;
+      const whole = glows && poise.eye < 0.999; // it has not become the eye, all of it, whose light is the iris's alone
+      const shows: Record<Part, boolean> = {
+        shade: there && m.lit === 0, threads: there, clear: whole, heart: whole, cup: whole, arms: whole, motes: glows, iris: glows && poise.looks > 0,
+      };
+      const show = (soft: boolean): void => {
+        for (const [part, p] of parts) if (shows[part] && SOFT.has(part) === soft) drawPart[part](use(p, m));
+      };
       // the thing's body, or the stair: its light, and what it hides of the water behind it
       const learns = parts.find(([, p]) => !rehearsed.has(p)); // (one of them a frame)
-      const many = finely && drawnOn && ((there && m.lit > 0) || learns) ? drawnOn : null; // (unlit it is a soft dark: there are no edges to see)
+      const many = finely && drawnOn && (whole || learns) ? drawnOn : null; // (unlit it is a soft dark, and what the eye is made of is soft: there are no edges to see)
       into(body);
-      if (many) gl.bindFramebuffer(gl.FRAMEBUFFER, many.frame);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      if (learns) { // drawn once where it is not seen: many a graphics card makes a program ready only as it is first drawn with, and that must not fall on the first beat
-        drawPart[learns[0]](learns[1], m);
+      if (learns) { // drawn once where it is not seen, so that it is ready by the time it is
+        if (many && !SOFT.has(learns[0])) gl.bindFramebuffer(gl.FRAMEBUFFER, many.frame);
+        drawPart[learns[0]](use(learns[1], m));
         rehearsed.add(learns[1]);
       }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, (many ?? body).frame);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      const stair = m.stair[3] > 0 ? steps?.ready() : null;
-      if (stair) {
-        gl.uniform4f(use(stair, m).stair, ...m.stair);
-        fill();
-      }
-      if (there) for (const [part, p] of parts) if (shows[part]) drawPart[part](p, m);
+      show(false);
       if (many) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many.frame);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, body.frame);
         gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, body.frame);
       }
+      const stair = m.stair[3] > 0 ? steps.ready() : null;
+      if (stair) {
+        gl.uniform4f(use(stair, m).stair, ...m.stair);
+        fill();
+      }
+      show(true);
       // the seventy
       into(points);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -426,9 +479,17 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
         into(wide);
         gl.clear(gl.COLOR_BUFFER_BIT);
       }
+      gl.enable(gl.BLEND);
+      if (there) {
+        into(small);
+        read(0, wide, use(farther.now(), m).from);
+        gl.blendColor(...NEAR);
+        gl.blendFunc(gl.ONE, gl.CONSTANT_COLOR);
+        fill();
+        gl.blendFunc(gl.ONE, gl.ONE);
+      }
       // the snow, in that light
       into(points);
-      gl.enable(gl.BLEND);
       at = use(snow.now(), m);
       read(0, body, at.body);
       read(1, wide, at.wide);
@@ -446,23 +507,11 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
       if (streaks) gl.drawArraysInstanced(gl.LINES, 0, flakes * 2, 4);
       else gl.drawArrays(gl.POINTS, 0, flakes);
       gl.disable(gl.BLEND);
-      // all of it, and the ground
-      into(light);
-      at = use(gather.now(), m);
-      read(0, points, at.points);
-      read(1, small, at.soft);
-      read(2, body, at.body);
-      read(3, wide, at.wide);
-      gl.uniform4f(at.title, ...m.title);
-      gl.uniform4f(at.menu, ...m.menu);
-      gl.uniform1f(at.calm, m.calm ? 0 : 1);
-      gl.uniform2f(at.thread, ...m.thread);
-      fill();
       // the gate's window, as it is in the world, and the light it throws into the water
-      const door = pane && glass ? m.door : null;
+      const door = glass ? m.door : null;
       if (door) {
         into(window);
-        at = use(pane!.now(), m);
+        at = use(pane.now(), m);
         read(0, edge, at.tOutline);
         read(1, land, at.tView);
         read(2, about, at.tOff);
@@ -493,20 +542,28 @@ export function createPicture(canvas: HTMLCanvasElement | OffscreenCanvas): Pict
         }
         fill();
       }
+      // all of it, over the ground
       into(null);
-      at = use(last.now(), m);
-      read(0, light, at.light);
+      at = use(lays(m, !!door), m);
+      read(0, points, at.points);
+      read(1, small, at.soft);
+      read(2, body, at.body);
+      read(3, window, at.pane);
+      gl.uniform4f(at.title, ...m.title);
+      gl.uniform4f(at.menu, ...m.menu);
+      gl.uniform1f(at.calm, m.calm ? 0 : 1);
+      gl.uniform2f(at.thread, ...m.thread);
       gl.uniform1f(at.gain, 1 - m.dusk);
       gl.uniform1f(at.dusk, m.dusk);
       gl.uniform4f(at.flame, ...m.flame);
       gl.uniform3f(at.glow, ...m.glow);
       gl.uniform2f(at.door, door?.shown ?? 0, door?.lights ?? 0);
       gl.uniform4f(at.tint, ...m.tint);
-      read(1, window, at.pane);
       fill();
+      for (const p of [lit, farther]) p.ask();
       thing ??= (Object.keys(PARTS) as Part[]).map((part) => [part, spare(ask(gl, PARTS[part][0], PARTS[part][1]))]);
-      steps ??= ask(gl, QUAD, STEPS);
-      pane ??= ask(gl, QUAD, PANE);
+      fibres ??= spare(ask(gl, QUAD, FIBRE_SHEET));
+      for (const p of [steps, pane, between]) p.ask();
     },
     end: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };

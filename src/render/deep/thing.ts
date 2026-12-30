@@ -7,15 +7,20 @@
  * water behind it.
  */
 
+import { type Net, strideOf } from './net';
 import { BEAT, FOCAL, HEART, LAGS, RUNS } from './score';
 import { HASH } from './water';
 
-/** The mesh of each of its bells (0 the clear one, 1 the cup, 2 the heart): how many round, how many down. */
-export const BELLS = { round: 160, down: 44 } as const;
+/** The mesh of its bells (0 the clear one, 1 the cup, 2 the heart, which is small): how many round (a scallop of the hem is a sixteenth of it), how many down. */
+export const BELLS = { round: 128, down: 20, heart: 14 } as const;
+/** And while they are no more than a dark in the water, whose edge is told by the snow that goes out behind it. */
+export const DARKS: Net = { across: 64, along: 12 };
+/** The iris: so many round, so many out. */
+export const RING = { across: 160, along: 24 } as const;
 /** The threads: bundles, threads in one, and lengths in each. */
 export const THREADS = { bundles: 8, each: 10, along: 60 } as const;
 /** The arms: how many, how many lengths down, how many across. */
-export const ARMS = { of: 4, along: 170, across: 30 } as const;
+export const ARMS = { of: 4, along: 128, across: 24 } as const;
 /** Points of light: strewn over its skin, and at the notches of its hem. */
 export const MOTES = { strewn: 1500, hem: 16 } as const;
 
@@ -51,7 +56,7 @@ vec3 bell(float s,float phi,float kind,float late){
     float c=pull(late), a=s*2.5, r=.21*pow(sin(a),.8)*(1.+(.26+.05*sin(phi*24.))*cos(phi*4.)*smoothstep(.1,.9,s))*(1.-.16*c);
     return vec3(cos(phi)*r,${F(HEART)}+.15*cos(a)*(1.+.25*c)-.02,sin(phi)*r);
   }
-  float c=pull(late+s*.045), d=pull(late+.055+s*.05), hem=smoothstep(.84,1.,s), flap=pow(.5+.5*cos(phi*16.),.6);
+  float c=pull(late+s*.045), d=pull(late+.055+s*.05), hem=smoothstep(.84,1.,s), flap=pow(max(0.,.5+.5*cos(phi*16.)),.6);
   float psi=s*1.78, r=pow(sin(psi),.90)*.835, y=(cos(psi)+.2078)/1.2078*.53;
   float in_=kind*(1.-smoothstep(.45,1.,s));
   r*=1.-.14*in_; y*=1.-.20*in_;
@@ -60,81 +65,107 @@ vec3 bell(float s,float phi,float kind,float late){
   return vec3(cos(phi)*r,y,sin(phi)*r);
 }`;
 
-/** One or two of its bells: `kinds`, which is the first of them, and how far on the next is. */
-export const BELL = `#version 300 es
+/**
+ * One of its bells: `which` of them (GLSL: a number, or what tells it). `its`: what of its light is the same all round, and so is reckoned here and not in every pixel: how bright the beat is there, how warm,
+ * how far it is awake, and what that leaves of it.
+ */
+const bellOf = (which: string, down: number = BELLS.down, round: number = BELLS.round): string => `#version 300 es
 ${SHARED}
-uniform vec2 kinds; out vec3 P, N; out vec2 q; flat out float kind;
+out vec3 P, N; out vec2 q; out vec4 its; flat out float kind;
 void main(){
-  int c=gl_VertexID%${BELLS.round + 1}, r=gl_VertexID/${BELLS.round + 1}; kind=kinds.x+kinds.y*float(gl_InstanceID);
-  q=vec2(float(c)/${BELLS.round}.,float(r)/${BELLS.down}.); float s=q.y, phi=q.x*TAU, t=max(s,.03);
-  vec3 p=bell(s,phi,kind,0.), c0=s<t?bell(t,phi,kind,0.):p, a=bell(t+.02,phi,kind,0.)-c0, b=bell(t,phi+.04,kind,0.)-c0;
-  P=turns[0]*p+ats[0]; N=turns[0]*cross(b,a); gl_Position=seen(P);
+  int c=gl_VertexID%${strideOf(round)}, r=gl_VertexID/${strideOf(round)}; float its_=${which};
+  float u=float(r)/${down}.; q=vec2(float(c)/${round}.,u*(1.4-.4*u)); float s=q.y, phi=q.x*TAU;   // (closer together toward the hem, where it curls)
+  vec3 p=bell(s,phi,its_,0.), a=bell(s+.02,phi,its_,0.)-p, b=bell(s+.02,phi+.04,its_,0.)-p;   // (down it, and down it a little farther round: so there is a way to be told at the crown too)
+  P=turns[0]*p+ats[0]; N=turns[0]*cross(b,a); gl_Position=seen(P); kind=its_;
+  its=its_>1.5?vec4(flash(0.),0.,woken(0.),0.):vec4(flash(s),heat(s),wakes(s,its_),0.); its.w=its.z*before(P)*dim;
 }`;
+/** The clear bell; the cup within it; the heart; and the first two one after the other. */
+export const BELL = { clear: bellOf('0.'), cup: bellOf('1.'), heart: bellOf('2.', BELLS.heart), both: bellOf('float(gl_InstanceID)', DARKS.along, DARKS.across) } as const;
 
-/** What every bell's skin is lit by. Each has a shader of its own, for the iris is dear, and only the cup has one. */
+/** What every bell's skin is lit by. Each has a shader of its own. */
 const SKIN = `#version 300 es
 ${SHARED}
-in vec3 P, N; in vec2 q; flat in float kind; out vec4 o;
+in vec3 P, N; in vec2 q; in vec4 its; flat in float kind; out vec4 o;
 float line(float d,float w){ return 1.-smoothstep(w-.65,w+.65,d); }   // so many pixels from its middle, so many wide to either side
 /** How far it is turned to us, and how much of it one looks through there. */
-float facing(){ return abs(dot(unit(N),unit(-P))); }
+float facing(){ return min(1.,abs(dot(N,P))/max(sqrt(dot(N,N)*dot(P,P)),1e-9)); }
 float through(float f){ return min(1./max(f,.05),mix(8.,4.,smoothstep(.8,.97,q.y))); }
-float edged(float f){ return pow(1.-f,3.5)*smoothstep(0.,.14,f)*(1.-.55*smoothstep(.80,.97,q.y)); }
+float edged(float f){ float x=1.-f; return x*x*x*sqrt(x)*smoothstep(0.,.14,f)*(1.-.55*smoothstep(.80,.97,q.y)); }
 float dark(float thin,float own){ return mix(own*thin,.10+.036*thin,shade); }   // how much it hides: before there is any light it is a dark in the water, and one can tell what kind of thing is as dark as that
-vec4 shown(float l,float warm,float hides,float awake){ l*=before(P)*awake*dim; l=l>0.?min(l,8.):0.; return vec4(l,l*clamp(warm,0.,1.),hides*min(1.,dim*1.6)*max(shade,awake),0.); }`;
+vec4 shown(float l,float warm,float hides){ l*=its.w; l=l>0.?min(l,8.):0.; return vec4(l,l*clamp(warm,0.,1.),hides*min(1.,dim*1.6)*max(shade,its.z),0.); }`;
 
 /** Unlit: the clear bell and the cup, as the dark that comes up in a long wait. */
 export const BELL_SHADE = `${SKIN}
 void main(){ float thin=through(facing()); o=vec4(0.,0.,dark(thin,mix(.035,.02,kind))*shade,0.); }`;
 
-/** The clear bell, and the heart in the middle of it. */
+/** The clear bell: its edge, and what light there is from above on its crown. */
 export const CLEAR_LIGHT = `${SKIN}
 void main(){
-  float f=facing(), thin=through(f), edge=edged(f), s=q.y;
-  if(kind<.5){                                                    // the clear bell: its edge, and what light there is from above on its crown
-    float a=q.x*16., px=max(fwidth(a),.0001), fl=flash(s), grooves=line(abs(fract(a*4.)-.5)/(px*4.),.5)*smoothstep(.55,.95,s)*smoothstep(.5,.2,px*4.);
-    float l=((.008*thin+.26*edge+.02*grooves)*(.62+1.7*fl)+.16*edge*max(0.,unit(N).y))*(1.-.9*faced);
-    o=shown(l,heat(s)-.08,dark(thin,.035),wakes(s,0.));
-  } else {                                                        // the heart, in four lobes
-    float fl=flash(0.), frill=.5+.5*sin(q.x*TAU*24.+s*7.), foot=1.-smoothstep(.40,.95,s), core=pow(f,7.);
-    float l=(.018*thin+.17*edge*(.6+.8*frill)+.30*core*(.12+fl))*(.40+1.15*fl)*foot*(1.-faced);
-    o=shown(l,.46+.16*fl,0.,woken(0.));
-  }
+  float f=facing(), thin=through(f), edge=edged(f), s=q.y, a=q.x*16., px=max(fwidth(a),.0001), grooves=line(abs(fract(a*4.)-.5)/(px*4.),.5)*smoothstep(.55,.95,s)*smoothstep(.5,.2,px*4.);
+  float l=((.008*thin+.26*edge+.02*grooves)*(.62+1.7*its.x)+.16*edge*max(0.,N.y)/max(length(N),1e-6))*(1.-faced);
+  o=shown(l,its.y-.08,dark(thin,.035));
 }`;
 
-/** The cup within: its ribs, and turned to us the iris they are the fibres of. */
+/** The heart in the middle of it, in four lobes. */
+export const HEART_LIGHT = `${SKIN}
+void main(){
+  float f=facing(), thin=through(f), edge=edged(f), s=q.y, fl=its.x, frill=.5+.5*sin(q.x*TAU*24.+s*7.), foot=1.-smoothstep(.40,.95,s), ff=f*f, core=ff*ff*ff*f;
+  float l=(.018*thin+.17*edge*(.6+.8*frill)+.30*core*(.12+fl))*(.40+1.15*fl)*foot*(1.-faced);
+  o=shown(l,.46+.16*fl,0.);
+}`;
+
+/** The cup within, by its ribs: they fork toward the hem; the canal round that; fine rings of muscle. As it comes to stand as an eye they give way to its iris. */
 export const CUP_LIGHT = `${SKIN}
-uniform vec3 iris; uniform vec4 pupil;
-/** A field of chances, smooth, and whole again after \`n\` cells of its first way. */
-float cells(vec2 p,float n){ vec2 i=floor(p), f=p-i; f=f*f*(3.-2.*f); uint a=uint(mod(i.x,n))*31u, b=uint(mod(i.x+1.,n))*31u, c=uint(i.y+64.)*977u, d=c+977u;
-  return mix(mix(h(a+c),h(b+c),f.x),mix(h(a+d),h(b+d),f.x),f.y); }
-float ridge(float v,float k){ return pow(1.-abs(2.*v-1.),k); }
-/** Its cup as an eye's iris: its light, and how warm that is. */
-vec2 looks(){
-  vec2 p=(gl_FragCoord.xy*2.-vec2(aspect,1.)*rows)/rows-pupil.xy; float far=length(p), e=length(p/pupil.zw); vec2 way=p/max(far,.001);
-  float from=far/max(e,.001), to=iris.z*(1.-.25*pull(.045))+dot(way,iris.xy-pupil.xy), u=(far-from)/max(to-from,.02);   // 0 at the pupil's edge, 1 at the hem
-  if(u<-.02||u>.94) return vec2(0.,.4);                                                             // (the pupil, and past its edge: nothing)
-  float a=atan(p.y,p.x)/TAU+.5;
+void main(){
+  float f=facing(), thin=through(f), edge=edged(f), s=q.y, a=q.x*16., px=max(fwidth(a),.0001), py=max(fwidth(s),.0001), fl=its.x;
+  float x=abs(fract(a+.5)-.5); x=abs(x-.25*smoothstep(.40,.64,s)); x=abs(x-.125*smoothstep(.70,.88,s));
+  float many=mix(16.,64.,smoothstep(.4,.88,s))/16., wide=mix(1.0,.55,s), rib=mix(line(x/px,wide),min(1.,2.*wide*px*many),smoothstep(.10,.30,px*many));
+  float off=(s-.945)/(py*1.1+.004), canal=exp(-off*off), rings=.5+.5*cos(s*TAU*26.);
+  float l=.013*thin*(.55+1.9*fl)*(.75+.5*rings*smoothstep(.45,.7,s))+rib*smoothstep(.06,.2,s)*(.18+1.0*fl)*(.55+.45*edge)+canal*(.17+.62*fl);
+  o=shown(l,its.y,dark(thin,.02))*(1.-eyed);
+}`;
+
+/** A field of chances, smooth, and whole again after `n` cells of its first way. */
+const CELLS = `float cells(vec2 p,float n){ vec2 i=floor(p), f=p-i; f=f*f*(3.-2.*f); uint a=uint(mod(i.x,n))*31u, b=uint(mod(i.x+1.,n))*31u, c=uint(i.y+64.)*977u, d=c+977u;
+  return mix(mix(h(a+c),h(b+c),f.x),mix(h(a+d),h(b+d),f.x),f.y); }`;
+/** The iris's fibres, laid out flat: how fine the sheet is that they are drawn on, once and for all (once round it across, from the pupil's edge up to the hem), and what its white stands for. */
+export const FIBRES = { round: 2048, out: 160, white: 2.4 } as const;
+/** They run out from the pupil in strands, thick and thin; part way out a frayed ring stands on them, about which its colour turns; there are pits between them; and a lip at the pupil's edge. r how bright they are, g how warm. */
+export const FIBRE_SHEET = `#version 300 es
+precision highp float; precision highp int; in vec2 uv; out vec4 o;
+${HASH}
+${CELLS}
+float row(float x,float n,uint r){ float i=floor(x), f=x-i; return mix(h(uint(mod(i,n))*31u+r*977u),h(uint(mod(i+1.,n))*31u+r*977u),f*f*(3.-2.*f)); }   // (one row of such a field)
+float ridge(float v,float k){ return pow(max(0.,1.-abs(2.*v-1.)),k); }
+float hump(float x){ return exp(-x*x); }
+void main(){
+  float a=uv.x, u=uv.y;
   a+=.010*(cells(vec2(a*11.,u*2.2+3.),11.)-.5)+.0032*(cells(vec2(a*37.,u*5.+9.),37.)-.5);
   float strands=ridge(cells(vec2(a*170.,u*1.4),170.),2.2)*.95+ridge(cells(vec2(a*300.,u*2.6+20.),300.),3.)*.5;
   strands*=.30+1.2*cells(vec2(a*46.,u*1.1+40.),46.);
-  float ring=.26+.055*(cells(vec2(a*26.,50.),26.)-.5)+.03*(cells(vec2(a*70.,60.),70.)-.5), ruff=exp(-pow((u-ring)/.03,2.));
+  float ring=.26+.055*(row(a*26.,26.,114u)-.5)+.03*(row(a*70.,70.,124u)-.5), ruff=hump((u-ring)/.03);
   float pits=smoothstep(.58,.82,cells(vec2(a*30.,u*3.2+70.),30.))*smoothstep(ring,ring+.1,u)*smoothstep(.9,.55,u);
-  float lip=exp(-pow((u-.016)/.016,2.)), deep=1.-smoothstep(.70,.93,u), side=.74+.40*dot(way,vec2(.447,-.894));
-  float l=smoothstep(-.012,.012,u)*(strands*mix(1.,.55,smoothstep(0.,.7,u))*(1.-.8*pits)+ruff*(.22+.5*strands)+lip*.55)*deep*side;
-  float down=clamp(u,0.,1.)*.95, f=flash(down), stray=cells(vec2(a*5.,course*48.),5.)*cells(vec2(a*9.,course*72.+30.),9.);
-  return vec2(l*(.30+.75*stray+1.15*f)*woken(down),mix(.68,.38,smoothstep(ring-.12,ring+.30,u))+.18*(heat(down)-.5));
-}
-void main(){
-  float f=facing(), thin=through(f), edge=edged(f), s=q.y, a=q.x*16., px=max(fwidth(a),.0001), py=max(fwidth(s),.0001), warm=heat(s), fl=flash(s);
-  // ribs that fork toward the hem, the canal round it, fine rings of muscle
-  float x=abs(fract(a+.5)-.5); x=abs(x-.25*smoothstep(.40,.64,s)); x=abs(x-.125*smoothstep(.70,.88,s));
-  float many=mix(16.,64.,smoothstep(.4,.88,s))/16., wide=mix(1.0,.55,s), rib=mix(line(x/px,wide),min(1.,2.*wide*px*many),smoothstep(.10,.30,px*many));
-  float canal=exp(-pow((s-.945)/(py*1.1+.004),2.)), rings=.5+.5*cos(s*TAU*26.);
-  float l=.013*thin*(.55+1.9*fl)*(.75+.5*rings*smoothstep(.45,.7,s))+rib*smoothstep(.06,.2,s)*(.18+1.0*fl)*(.55+.45*edge)+canal*(.17+.62*fl);
-  if(eyed>.001){ vec2 e=looks(); l=mix(l,e.x,eyed); warm=mix(warm,e.y,eyed); }
-  o=shown(l,warm,dark(thin,.02),wakes(s,1.));
+  float l=(strands*mix(1.,.55,smoothstep(0.,.7,u))*(1.-.8*pits)+ruff*(.22+.5*strands)+hump((u-.016)/.016)*.55)*(1.-smoothstep(.70,.93,u));
+  o=vec4(l/${F(FIBRES.white)},mix(.68,.38,smoothstep(ring-.12,ring+.30,u)),0.,1.);
 }`;
+/**
+ * And the iris itself: a ring laid flat before us, out from the pupil's edge (u 0) to the hem of the cup that is turned to us (1). As much light comes to it as to the cup there; it runs out over it at a beat; and
+ * it goes about in it all the while, so that its strands are nowhere the same for long.
+ */
+export const IRIS = `#version 300 es
+${SHARED}
+${CELLS}
+uniform vec3 iris; uniform vec4 pupil; out vec2 fibre, l;
+void main(){
+  float a=float(gl_VertexID%${strideOf(RING.across)})/${RING.across}., u=float(gl_VertexID/${strideOf(RING.across)})/${RING.along}.*.96-.02, th=(a-.5)*TAU, down=clamp(u,0.,1.)*.95; vec2 way=vec2(cos(th),sin(th));
+  float from=1./length(way/pupil.zw), to=iris.z*(1.-.25*pull(.045))+dot(way,iris.xy-pupil.xy);
+  gl_Position=vec4((pupil.xy+way*(from+u*max(to-from,.02)))/vec2(aspect,1.),0.,1.);
+  float stray=cells(vec2(a*5.,course*48.),5.)*cells(vec2(a*9.,course*72.+30.),9.);
+  fibre=vec2(a,u); l=vec2((.61+.14*down)*(.74+.40*dot(way,vec2(.447,-.894)))*(.30+.75*stray+1.15*flash(down))*woken(down)*dim*eyed,.18*(heat(down)-.5));
+}`;
+export const IRIS_LIGHT = `#version 300 es
+precision highp float; in vec2 fibre, l; out vec4 o; uniform sampler2D fibres;
+void main(){ vec2 it=textureLod(fibres,fibre,0.).rg; float x=min(8.,it.r*${F(FIBRES.white)}*smoothstep(-.012,.012,fibre.y)*l.x); o=vec4(x,x*clamp(it.g+l.y,0.,1.),.04*l.x,0.); }`;
 
 /** A thread, or any fine line: how far from its middle, how wide (pixels), its light (below 0: how much of the water it hides), how warm. */
 export const LINE_LIGHT = `#version 300 es
@@ -164,7 +195,7 @@ void main(){
   float own=.0040*FOCAL/z*rows*.5*mix(1.15,.45,pow(u,.7))*(.55+.9*r.x), off=1.5*abs(far/z-1.)*rows/360., wide=max(own+off,.62), out_=wide*1.9+.6;   // (off: what is nearer or farther than its heart is not sharp)
   a+=vec2(-d.y,d.x)*side*out_*2./rows;
   gl_Position=vec4(a.x/aspect*z,a.y*z,0.,z);
-  float down=1.+u, beads=.62+.9*pow(.5+.5*sin(u*len*140.+r.y*9.),4.);
+  float down=1.+u, bead=.5+.5*sin(u*len*140.+r.y*9.), beads=.62+.9*bead*bead*bead*bead;
   float l=(.16*(1.-.5*u)+.80*flash(down)*(1.-.45*u))*beads*own/wide*smoothstep(0.,.05,u)*(1.-smoothstep(.72,1.,u))*(.35+.9*r.w)*before(p)*woken(down)*dim*smoothstep(.12,.5,-p.z)
     -.55*shade*smoothstep(0.,.05,u)*(1.-smoothstep(.25,1.,u));
   fine=vec4(side*out_,wide,l,clamp(heat(down)-.16*u-.04,0.,1.));
@@ -173,7 +204,7 @@ void main(){
 /** The arms: long veils, gathered into folds that run down them and wander, with a frill at either edge; so thin that every fold shows. They are seen from their flat side for the most part, and turn slowly as they hang. */
 export const ARM = `#version 300 es
 ${SHARED}
-out vec3 P, N; out vec2 q;
+out vec3 P, N, its; out vec2 q;   // its: how bright its light is there, how warm, how much of the water it hides
 vec3 middle(float id,float u){
   float phi=(id<1.5?0.:TAU*.5)+(id==0.||id==3.?.50:-.50), d=max(0.,u-.09)*2.7;
   float r=(.07+.50*smoothstep(0.,.32,u)-.16*smoothstep(.45,1.,u))*(1.-.14*pull(.05+u*.3));
@@ -187,66 +218,84 @@ vec3 fold(float id,float u,float v,mat3 way){
   return e1*(v*wide+k*.020*cos(f)+out_*e*.016*cos(a))+e2*(k*.052*sin(f)*(1.-.4*abs(v))+e*.030*sin(a))+way[2]*e*.020*sin(a);
 }
 void main(){
-  int n=gl_VertexID%${ARMS.across + 1}, r=gl_VertexID/${ARMS.across + 1}; float id=float(gl_InstanceID), u=float(r)/${ARMS.along}., v=float(n)/${ARMS.across}.*2.-1.;
+  int n=gl_VertexID%${strideOf(ARMS.across)}, r=gl_VertexID/${strideOf(ARMS.across)}; float id=float(gl_InstanceID), u=float(r)/${ARMS.along}., v=float(n)/${ARMS.across}.*2.-1.;
   vec3 c=middle(id,u), goes=(middle(id,u+.01)-c)/.01, t=unit(goes), side=unit(cross(t,-c)); mat3 way=mat3(side,cross(side,t),t);
   vec3 at=fold(id,u,v,way); q=vec2(v,u); P=c+at; N=cross(goes*.003+fold(id,u+.003,v,way)-at,fold(id,u,v+.015,way)-at)*1e3; gl_Position=seen(P);
+  float down=.6+u*1.3;
+  its=vec3((.50+1.7*flash(down))*(1.-smoothstep(.50,1.,u))*smoothstep(.05,.24,u)*before(P)*woken(down)*dim*(1.-faced),clamp(heat(down)+.06-.12*u,0.,1.),.02*(1.-faced)*(1.-u));
 }`;
 export const ARM_LIGHT = `#version 300 es
-${SHARED}
-in vec3 P, N; in vec2 q; out vec4 o;
+precision highp float; in vec3 P, N, its; in vec2 q; out vec4 o;
 void main(){
-  float f=abs(dot(unit(N),unit(-P))), thin=min(1./max(f,.06),7.)*smoothstep(0.,.14,f), e=abs(q.x), px=max(fwidth(q.x),.001), u=q.y, down=.6+u*1.3;
-  float hem=1.-smoothstep(.3,1.3,(1.-e)/px);
-  float fl=flash(down), l=(.021*thin+.085*hem)*(.50+1.7*fl)*(1.-smoothstep(.50,1.,u))*smoothstep(.05,.24,u)*before(P)*woken(down)*dim*(1.-faced);
-  l=l>0.?min(l,4.):0.;
-  o=vec4(l,l*clamp(heat(down)+.06-.12*u,0.,1.),.02*thin*(1.-faced)*(1.-u),0.);
+  float f=min(1.,abs(dot(N,P))/max(sqrt(dot(N,N)*dot(P,P)),1e-9)), thin=min(1./max(f,.06),7.)*smoothstep(0.,.14,f), px=max(fwidth(q.x),.001), hem=1.-smoothstep(.3,1.3,(1.-abs(q.x))/px);
+  float l=(.021*thin+.085*hem)*its.x; l=l>0.?min(l,4.):0.; o=vec4(l,l*its.y,thin*its.z,0.);
 }`;
 
-/** Points of light: strewn over the clear bell, each coming and going in its own time; and one at every notch of the hem. */
+/** Points of light: strewn over the clear bell, each coming and going in its own time; and one at every notch of the hem. Each is laid on the pixels it lies on by how much of every one of them it covers, so that it glides, and does not leap from one to the next. */
 export const MOTE = `#version 300 es
 ${SHARED}
-out vec2 l;
+out vec2 l; flat out vec3 lies;   // lies: where its middle is, in pixels, and how large it is
 void main(){
   int i=gl_VertexID; bool hem=i<${MOTES.hem}; uint n=uint(i)*7u+900u; float r1=h(n), r2=h(n+1u), r3=h(n+2u), r4=h(n+3u);
   float s=hem?.965:.06+.92*sqrt(r1), phi=TAU*(hem?(float(i)+.5)/${MOTES.hem}.:r2);
-  vec3 p=posed(bell(s,phi,0.,0.),0.); gl_Position=seen(p); gl_PointSize=hem?floor(3.*rows/360.+.5):max(1.,floor(rows/360.+.25));
+  vec3 p=posed(bell(s,phi,0.,0.),0.); gl_Position=seen(p); float size=hem?floor(3.*rows/360.+.5):max(1.,floor(rows/360.+.25));
+  lies=vec3((gl_Position.xy/gl_Position.w*.5+.5)*vec2(aspect,1.)*rows,size); gl_PointSize=size+1.;
   float own=.5+.5*sin(TAU*(course*(17.+floor(r3*22.))+r3)), f=flash(s);
-  float light=hem?(.24+.18*own+1.5*f):(.06+.85*pow(r4,5.))*(.25+.75*own)+(.12+.9*pow(r4,3.))*f;
+  float cube=r4*r4*r4, light=hem?(.24+.18*own+1.5*f):(.06+.85*cube*r4*r4)*(.25+.75*own)+(.12+.9*cube)*f;
   l=vec2(light*before(p)*wakes(s,0.)*dim*mix(1.,hem?.8:.25,eyed),clamp(heat(s)+.05,0.,1.));
 }`;
 export const MOTE_LIGHT = `#version 300 es
-precision highp float; in vec2 l; out vec4 o; void main(){ o=vec4(l.x,l.x*l.y,0.,0.); }`;
+precision highp float; in vec2 l; flat in vec3 lies; out vec4 o;
+void main(){ vec2 on=clamp((lies.z+1.)*.5-abs(gl_FragCoord.xy-lies.xy),0.,1.); float x=l.x*on.x*on.y; o=vec4(x,x*l.y,0.,0.); }`;
 
 /**
- * All of it brought together, and the light it throws into the water about it. What it knows of the page: where the name and the menu stand (\`title\`, \`menu\`: middle and half
- * size, 0..1 from the bottom left), where the chosen line is and how many seconds ago it was chosen (\`lean\`). The light is quiet behind the words, and a choice sends a
- * faint ring of light out through it; \`open\`: how far there is a page at all (before the menu there is none). Under a place's name (\`title\`, between
- * two places) a thread of light lives, as under a chosen line: \`thread\`, how far it is drawn out and how strong.
+ * All of it brought together, for the last pass (water.ts `last`). In the dark that is little: what is lit, and what is hidden. Once there is light, or a page (LIT), the thing throws its own into the water about it, and there is much to know of
+ * the page: where the name and the menu stand (`title`, `menu`: middle and half size, 0..1 from the bottom left), where the chosen line is and how many seconds ago it was chosen (`lean`). The light is
+ * quiet behind the words, and a choice sends a faint ring of light out through it; `open`: how far there is a page at all (before the menu there is none). Under a place's name (`title`, between two places)
+ * a thread of light lives, as under a chosen line: `thread`, how far it is drawn out and how strong.
  */
-export const GATHER = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D body, points, soft, wide; uniform vec4 title, menu, pupil; uniform vec3 lean; uniform vec2 thread, heart, glint; uniform float faced, eyed, beat, beats, stroke, lit, shade, dim, aspect, open, calm, rows, t;
-float burst(float a){ return a<0.?0.:smoothstep(0.,.012,a)*(exp(-a*11.)+.36*exp(-a*2.2)); }
-float page(vec2 uv){ vec2 b=(uv-menu.xy)/(menu.zw*vec2(1.6,1.35)); return 1.-.91*open*exp(-dot(b,b)*dot(b,b)*.6); }
-float quiet(vec2 uv,float f){ vec2 a=(uv-title.xy)/(title.zw*1.6); return (1.-mix(.72,.46,f)*open*exp(-dot(a,a)*dot(a,a)*.7))*page(uv); }
-float ring(float r,float at,float w){ return exp(-pow((r-at)/w,2.)); }
-float answer(vec2 uv){ vec2 d=(uv-lean.xy)*vec2(aspect,1.); return ring(length(d*vec2(.86,1.1)),.05+lean.z*.34,.035+lean.z*.055)*exp(-lean.z*.95)*smoothstep(0.,.2,lean.z)*open*calm; }
-float near(vec2 uv){ vec2 d=(uv-lean.xy)*vec2(aspect,1.); return exp(-dot(d,d)*5.)*open; }
-float under(vec2 uv){
-  if(thread.y<=0.) return 0.;
+export const GATHER = `uniform sampler2D body, points, soft; uniform float shade;
+#ifdef LIT
+flat in float fl; flat in vec3 goes, says;
+uniform vec4 title, menu, pupil; uniform vec3 lean; uniform vec2 thread, heart, glint; uniform float faced, eyed, lit, dim, aspect, open, calm, t;
+float hump(float x){ return exp(-x*x); }
+/** A ring of light: how far out it is, how narrow, how strong. */
+float ring(float r,vec3 it){ return hump((r-it.x)*it.y)*it.z; }
+float near(){ vec2 d=(uv-lean.xy)*vec2(aspect,1.); return exp(-dot(d,d)*5.)*open; }
+float answer(){ return ring(length((uv-lean.xy)*vec2(aspect*.86,1.1)),says); }
+float under(){
   float x=(uv.x-title.x)/max(title.z*.92*thread.x,.001), y=(uv.y-title.y+title.w+4.5/rows)*rows, a=abs(x);
-  float run=.62+.38*sin(x*7.-t*1.9*calm)*sin(x*3.1+t*1.2*calm), gleam=exp(-pow(fract(x*.5+.5-t*.23*calm)-.5,2.)*420.);
+  float run=.62+.38*sin(x*7.-t*1.9*calm)*sin(x*3.1+t*1.2*calm), at=fract(x*.5+.5-t*.23*calm)-.5, gleam=exp(-at*at*420.);
   return thread.y*smoothstep(1.,.25,a)*(run*step(abs(y),.5)*(.42+.75*gleam)+.10*exp(-y*y*.045));
 }
+#endif
+vec4 gathered(ivec2 px){
+  vec4 b=texelFetch(body,px,0), s=texture(soft,uv); vec2 p=texelFetch(points,px,0).rg;
+  float own=b.r+s.r, warm=(b.g+s.g)/max(own,.0001), stone=b.a*.55, seventy=p.g+s.a*2.6; own/=1.+.30*own;
+#ifdef LIT
+  vec2 x=(uv*2.-1.)*vec2(aspect,1.), g=(x-glint)/pupil.w, m=(uv-menu.xy)/(menu.zw*vec2(1.6,1.35)), n=(uv-title.xy)/(title.zw*1.6);
+  float d=length((x-heart)*vec2(.86,1.)), in_=eyed*min(1.,dim)*smoothstep(1.03,.90,length((x-pupil.xy)/pupil.zw)), mm=dot(m,m), nn=dot(n,n);
+  float page=1.-.91*open*exp(-mm*mm*.6), quiet=(1.-mix(.72,.46,fl)*open*exp(-nn*nn*.7))*page;
+  float add=(1.-faced)*dim*step(.001,lit)*(.05+.62*fl)*(.34*exp(-d*d*2.2)+.12*exp(-d*1.5))+ring(d,goes);            // its heart's light in the water; and the first beat goes out through it (what it finds there lights up: water.ts SNOW)
+  g=vec2(g.x*.80+g.y*.60,g.y*.80-g.x*.60); vec2 k=vec2(g.x/.100,(g.y+g.x*g.x*1.6)/.024); k*=k;
+  float wet=eyed*min(1.,dim)*min(1.,lit)*page*(.80+.9*fl)*exp(-dot(k,k));                                          // what light there is, on the wet of the eye
+  float l=((own+add+stone)*(1.+.3*near()+2.4*answer())*quiet+p.r)*(1.-.86*in_)+wet+(thread.y>0.?under():0.);
+  float hue=mix(-1.,1.,mix(warm,mix(.30,.72,fl),add/max(own+add,.0001))), hides=max(s.b*.9*shade,min(b.b,1.)*.8*min(1.,lit))*(1.-eyed)+in_*.9;
+#else
+  const float add=0.; float l=own+stone+p.r, hue=mix(-1.,1.,warm), hides=s.b*.9*shade;
+#endif
+  hue=mix(hue,-.45+smoothstep(.12,.9,l),(p.r+stone)/max(p.r+stone+own+add,.0001)); hue=mix(hue,-.10,smoothstep(0.,.5,seventy));
+  return vec4(1.-exp(-(l+seventy)*1.6),hue,hides,seventy/(l+seventy+.0001));
+}`;
+
+/** Its corners, where what is the same all over the picture is reckoned: how bright the beat is at the heart, and the rings of light that go out from the first one and from a choice. */
+export const GATHERS = `#version 300 es
+precision highp float; in vec2 at; out vec2 uv; flat out float fl; flat out vec3 goes, says;
+uniform vec3 lean; uniform float beat, beats, stroke, lit, faced, dim, open, calm;
+float burst(float a){ return a<0.?0.:smoothstep(0.,.012,a)*(exp(-a*11.)+.36*exp(-a*2.2)); }
 void main(){
-  vec4 b=texture(body,uv), s=texture(soft,uv), w=texture(wide,uv); vec2 p=texture(points,uv).rg, x=(uv*2.-1.)*vec2(aspect,1.);
-  float f=min(1.,(burst(beat)+burst(stroke))*step(.001,lit)), d=length((x-heart)*vec2(.86,1.)), e=length((x-pupil.xy)/pupil.zw), in_=eyed*min(1.,dim)*smoothstep(1.03,.90,e);
-  float hung=(1.-faced)*dim*step(.001,lit), glow=hung*(.05+.62*f)*(.34*exp(-d*d*2.2)+.12*exp(-d*1.5));                      // its heart's light in the water
-  float went=beats*${F(BEAT)}, shock=hung*ring(d,.1+went*1.5,.10+went*.30)*exp(-went*1.6)*step(0.,went)*.17*calm;           // the first beat goes out through it (and what it finds there lights up: water.ts SNOW)
-  vec2 g=(x-glint)/pupil.w; g=vec2(g.x*.80+g.y*.60,g.y*.80-g.x*.60);
-  float wet=eyed*min(1.,dim)*min(1.,lit)*page(uv)*(.80+.9*f)*exp(-pow(abs(g.x)/.100,4.)-pow(abs(g.y+g.x*g.x*1.6)/.024,4.));    // what light there is, on the wet of the eye
-  float own=b.r+s.r*.55+w.r*1.15, warm=(b.g+s.g*.55+w.g*1.05)/max(own,.0001); own/=1.+.30*own;
-  float add=glow+shock, stone=b.a*.55, l=((own+add+stone)*(1.+.3*near(uv)+2.4*answer(uv))*quiet(uv,f)+p.r)*(1.-.86*in_)+wet+under(uv), seventy=p.g+s.a*2.6;
-  float hue=mix(-1.,1.,mix(warm,mix(.30,.72,f),add/max(own+add,.0001))); hue=mix(hue,-.45+smoothstep(.12,.9,l),(p.r+stone)/max(p.r+stone+own+add,.0001)); hue=mix(hue,-.10,smoothstep(0.,.5,seventy));
-  o=vec4(1.-exp(-(l+seventy)*1.6),hue,max(s.b*.9*shade,min(b.b,1.)*.8*min(1.,lit))*(1.-eyed)+in_*.9,seventy/(l+seventy+.0001));
+  float went=max(0.,beats*${F(BEAT)}), ago=lean.z; uv=at*.5+.5; gl_Position=vec4(at,0.,1.);
+  fl=min(1.,(burst(beat)+burst(stroke))*step(.001,lit));
+  goes=vec3(.1+went*1.5,1./(.10+went*.30),(1.-faced)*dim*step(.001,lit)*exp(-went*1.6)*step(0.,beats)*.17*calm);
+  says=vec3(.05+ago*.34,1./(.035+ago*.055),exp(-ago*.95)*smoothstep(0.,.2,ago)*open*calm);
 }`;

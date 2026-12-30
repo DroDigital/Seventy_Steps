@@ -1,13 +1,15 @@
 /**
  * How often the deep is drawn (render/deep/runner.ts, by render/deep/pace.ts; docs/TITLE.md): a machine that cannot keep up is let off every other frame, and only for as long as that is so and is of use. It
  * was let off for good after a second of slow frames, which come of themselves in the dark before the menu, while the graphics card is busy with the game; and a screen of thirty frames a second had fifteen.
+ * And how finely: where there is no graphics card it is drawn plainly from the first picture on, for the menu opened there at 15 pictures a second where the title before it had had 27 (2026-12-30).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPace } from '../src/render/deep/pace';
 import type { Told } from '../src/render/deep/runner';
 
 const draw = vi.hoisted(() => vi.fn());
-vi.mock('../src/render/deep/picture', () => ({ createPicture: () => ({ draw, size: vi.fn(), end: vi.fn() }) }));
+const card = vi.hoisted(() => ({ none: false }));
+vi.mock('../src/render/deep/picture', () => ({ createPicture: () => ({ draw, size: vi.fn(), end: vi.fn(), unaided: card.none }) }));
 import { createRunner } from '../src/render/deep/runner';
 
 /** What a machine takes: ms from one frame to the next of the screen's own, and of the graphics card for a picture of the water. */
@@ -22,6 +24,7 @@ let next: (() => void) | null = null;
 beforeEach(() => {
   clock = 1000;
   next = null;
+  card.none = false;
   draw.mockReset();
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
   vi.stubGlobal('requestAnimationFrame', (fn: () => void) => ((next = fn), 1));
@@ -85,13 +88,58 @@ describe('the water', () => {
   });
 });
 
+describe('how finely it is drawn', () => {
+  const drawn = (): boolean[] => draw.mock.calls.map((c) => c[1] as boolean);
+
+  it('is as finely as can be by a graphics card that keeps up, and plainly by one that does not', () => {
+    water();
+    runs(KEEPS_UP, 5);
+    expect(drawn().every(Boolean)).toBe(true);
+    runs({ screen: 1000 / 60, takes: 60 }, 5);
+    draw.mockClear();
+    runs({ screen: 1000 / 60, takes: 60 }, 5);
+    expect(drawn().filter(Boolean).length / drawn().length).toBeLessThan(0.2);
+  });
+
+  it('is plainly where there is no graphics card, from the first picture on, and on every other frame as the menu opens; but a photograph is always whole', () => {
+    card.none = true;
+    const tell = water();
+    runs({ screen: 1000 / 60, takes: 12 }, 4); // (the dark is easy)
+    tell({ open: [], at: Date.now() });
+    expect(runs({ screen: 1000 / 60, takes: 30 }, 0.9, 0.9)).toBeCloseTo(0.5, 1);
+    expect(drawn().some(Boolean)).toBe(false);
+    draw.mockClear();
+    tell({ hold: true });
+    tell({ step: 0.1, id: 1, seen: true });
+    expect(drawn()).toEqual([true]);
+  });
+});
+
 describe('its judge', () => {
   /** The share of `n` frames it has drawn, each `gap` ms after the last. */
   const drawn = (pace: ReturnType<typeof createPace>, n: number, gap: (i: number) => number): number => Array.from({ length: n }, (_, i) => pace.frame(gap(i))).filter(Boolean).length / n;
 
-  it('says nothing of a machine for a tab put away', () => {
+  it('says nothing of a machine for a tab put away, nor for a frame held up now and then', () => {
+    expect(drawn(createPace(), 400, (i) => (i % 5 ? 1000 / 60 : 60_000))).toBe(1);
+    expect(drawn(createPace(), 400, (i) => (i % 40 ? 1000 / 60 : 390))).toBe(1);
+  });
+
+  it('is done within about a second, however slowly the frames come: that is a third of the time in which the name and the menu come', () => {
+    for (const gap of [30, 45, 60]) {
+      const pace = createPace();
+      let spent = 0;
+      for (; !pace.eased && spent < 10_000; spent += gap) pace.frame(gap);
+      expect(spent, `${gap} ms a frame`).toBeLessThanOrEqual(1100);
+    }
+  });
+
+  it('begins again as the menu opens, whatever the dark before it was like', () => {
     const pace = createPace();
-    expect(drawn(pace, 400, (i) => (i % 5 ? 1000 / 60 : 60_000))).toBe(1);
+    drawn(pace, 60, () => (pace.eased ? 30 : 40)); // (busy with the making of the game)
+    expect(pace.eased).toBe(true);
+    pace.anew();
+    expect(pace.eased).toBe(false);
+    expect(drawn(pace, 600, () => 1000 / 60)).toBe(1);
   });
 
   it('draws every frame where letting it off is of no use, whatever holds them up, and still finds a slower one out', () => {
