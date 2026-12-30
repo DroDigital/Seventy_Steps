@@ -2,6 +2,7 @@
 
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SHORT, WHOLE } from './bands';
 import { longestFirst, secondsOf, sharesOf } from './shares';
 
 const files = globSync('tests/*.test.ts').map((f) => f.replaceAll('\\', '/'));
@@ -34,5 +35,19 @@ describe('the tests, shared out', () => {
   it('begin with the longest', () => {
     const order = longestFirst(files).map(secondsOf);
     expect(order).toEqual([...order].sort((a, b) => b - a));
+  });
+});
+
+describe("the horrors' fights, parted among files (bandAudit.ts)", () => {
+  const asked = globSync('tests/bands*.test.ts').flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^(audit\w+)\('(\w+)'(?:, \[([^\]]*)\])?\);$/gm)].map(([, what, band, players]) => ({ what, band, players: players?.match(/\w+/g) ?? [] })));
+  const bandsOf = (what: string): string[] => asked.filter((a) => a.what === what).map((a) => a.band!).sort();
+
+  it('are fought by every one of the players, in every band', () => {
+    for (const [band, { standing }] of Object.entries(WHOLE)) expect(asked.filter((a) => a.what === 'auditBand' && a.band === band).flatMap((a) => a.players).sort(), band).toEqual(Object.keys(standing).sort());
+  });
+
+  it('are fought on the later journeys in every band, and too early wherever a figure is set for it', () => {
+    expect(bandsOf('auditLater')).toEqual(Object.keys(WHOLE).sort());
+    expect(bandsOf('auditEarly')).toEqual(Object.keys(SHORT).sort());
   });
 });

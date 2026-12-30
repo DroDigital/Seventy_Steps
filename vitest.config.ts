@@ -31,14 +31,20 @@ export const AUDITS = [
   'tests/fireSeats.test.ts', // (2026-12-22: what is under every flame in the game, and what is across it)
   'tests/swallowed.test.ts', // (2026-12-22: every piece of every court, monument and hall asked whether it is seen)
   'tests/coastWays.test.ts', // (2026-12-23: every beach of every realm flooded from the land: none a trap)
-  'tests/bandsFirst.test.ts', // (2026-12-25, the rebalance: every horror fought by three players, in place of the balance bot's table; a file to a band, side by side)
+  'tests/bandsFirst.test.ts', // (2026-12-25, the rebalance: every horror fought by three players, in place of the balance bot's table; files of their own, side by side)
   'tests/bandsMiddle.test.ts',
   'tests/bandsDeep.test.ts',
   'tests/bandsLast.test.ts',
-  'tests/bandsFirstBeyond.test.ts', // (and the same come upon too early, and on the later journeys)
-  'tests/bandsMiddleBeyond.test.ts',
-  'tests/bandsDeepBeyond.test.ts',
-  'tests/bandsLastBeyond.test.ts',
+  'tests/bandsFirstAdept.test.ts', // (the third of the players)
+  'tests/bandsMiddleAdept.test.ts',
+  'tests/bandsDeepAdept.test.ts',
+  'tests/bandsLastAdept.test.ts',
+  'tests/bandsFirstLater.test.ts', // (on the later journeys)
+  'tests/bandsMiddleLater.test.ts',
+  'tests/bandsDeepLater.test.ts',
+  'tests/bandsLastLater.test.ts',
+  'tests/bandsFirstEarly.test.ts', // (come upon too early)
+  'tests/bandsMiddleEarly.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
 ];

@@ -2,7 +2,8 @@
  * In what order the tests run, and which of several machines runs which (2026-12-30, asked: the check on GitHub "always takes forever"). Both go by how
  * long each file was last seen to take (tests/times.json, written by tools/test_times.mjs). Vitest left to itself begins with the largest files, and the
  * longest of all, a band's fights (bandsMiddle.test.ts), is three lines long: it began last, and ran on alone when all the others were done. Its shares
- * (`--shard`) are of as many files each, whatever they take.
+ * (`--shard`) are of as many files each, whatever they take. No file should be long by itself, for GitHub's machines are not alike: a poor one fights
+ * three times as slowly as a good one, and the whole check waits for it.
  */
 
 import { readFileSync } from 'node:fs';
