@@ -1,0 +1,2885 @@
+{
+ "title": 4563.699999999953,
+ "pressed": 7577.099999999977,
+ "world": 98935.09999999998,
+ "said": [
+  "warning: [.WebGL-0x2fc400fe5200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+  "warning: [.WebGL-0x2fc401abc600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x2fc401abc600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0x2fc401abc600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ],
+ "p": {
+  "links": [
+   {
+    "at": 23131,
+    "ms": 0,
+    "size": [
+     4490,
+     26272
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23135,
+    "ms": 0.1,
+    "size": [
+     82283,
+     169194
+    ],
+    "name": "",
+    "defines": "SHORE LAID_GROUND NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23137,
+    "ms": 0,
+    "size": [
+     82296,
+     169207
+    ],
+    "name": "",
+    "defines": "SHORE SNOW SNOW_ALONE NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23140,
+    "ms": 0,
+    "size": [
+     82276,
+     169187
+    ],
+    "name": "",
+    "defines": "SHORE SNOW NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23143,
+    "ms": 0.1,
+    "size": [
+     82317,
+     169228
+    ],
+    "name": "",
+    "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23146,
+    "ms": 0,
+    "size": [
+     82297,
+     169208
+    ],
+    "name": "",
+    "defines": "SHORE LAID_GROUND SNOW NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23147,
+    "ms": 0,
+    "size": [
+     2730,
+     8977
+    ],
+    "name": "",
+    "defines": "LIGHT",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23147,
+    "ms": 0,
+    "size": [
+     2374,
+     11729
+    ],
+    "name": "",
+    "defines": "FLIP_SIDED",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23148,
+    "ms": 0,
+    "size": [
+     5060,
+     7055
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED FRONT",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23148,
+    "ms": 0,
+    "size": [
+     5060,
+     6085
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED FRONT",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23148,
+    "ms": 0,
+    "size": [
+     5060,
+     6097
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED FRONT",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23148,
+    "ms": 0,
+    "size": [
+     2698,
+     7489
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23151,
+    "ms": 0,
+    "size": [
+     82248,
+     169140
+    ],
+    "name": "",
+    "defines": "USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23152,
+    "ms": 0,
+    "size": [
+     4611,
+     14970
+    ],
+    "name": "",
+    "defines": "SH_DISC SH_SHARD SH_STREAK SH_RING SH_SPARK SH_WISP SH_RUNE SH_EYE SH_FANG SH_BUBBLE SH_BOLT SH_FEATHER SH_PETAL SH_NOTE SH_PUFF SH_CRESCENT SH_LASH SH_CROSS SH_DASH SH_ARC SH_MARK SH_SIGN",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23152,
+    "ms": 0,
+    "size": [
+     4631,
+     14990
+    ],
+    "name": "",
+    "defines": "MARKS_OWN SH_DISC SH_SHARD SH_STREAK SH_RING SH_SPARK SH_WISP SH_RUNE SH_EYE SH_FANG SH_BUBBLE SH_BOLT SH_FEATHER SH_PETAL SH_NOTE SH_PUFF SH_CRESCENT SH_LASH SH_CROSS SH_DASH SH_ARC SH_MARK SH_SIGN",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23152,
+    "ms": 0,
+    "size": [
+     2527,
+     16579
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23153,
+    "ms": 0,
+    "size": [
+     12481,
+     59040
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23153,
+    "ms": 0,
+    "size": [
+     2714,
+     8961
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23155,
+    "ms": 0,
+    "size": [
+     82272,
+     169164
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23158,
+    "ms": 0,
+    "size": [
+     82293,
+     169185
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23161,
+    "ms": 0.1,
+    "size": [
+     82320,
+     169212
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23165,
+    "ms": 0,
+    "size": [
+     82293,
+     169185
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23169,
+    "ms": 0,
+    "size": [
+     82316,
+     169208
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL CREATURE_FORM USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23173,
+    "ms": 0,
+    "size": [
+     82341,
+     169233
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23177,
+    "ms": 0,
+    "size": [
+     82362,
+     169254
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23181,
+    "ms": 0,
+    "size": [
+     82361,
+     169253
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SHADE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23184,
+    "ms": 0,
+    "size": [
+     82341,
+     169233
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23188,
+    "ms": 0,
+    "size": [
+     82362,
+     169254
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23191,
+    "ms": 0,
+    "size": [
+     82337,
+     169229
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL CREATURE_FORM SKIN_SCALES USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23194,
+    "ms": 0.1,
+    "size": [
+     82314,
+     169206
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23197,
+    "ms": 0,
+    "size": [
+     82321,
+     169213
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23202,
+    "ms": 0,
+    "size": [
+     82314,
+     169206
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_QUIVER USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23205,
+    "ms": 0,
+    "size": [
+     82341,
+     169233
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23208,
+    "ms": 0,
+    "size": [
+     82363,
+     169255
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23211,
+    "ms": 0,
+    "size": [
+     82362,
+     169254
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23214,
+    "ms": 0,
+    "size": [
+     82362,
+     169254
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23218,
+    "ms": 0,
+    "size": [
+     82314,
+     169206
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_BEYOND SKIN_SCALES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23220,
+    "ms": 0,
+    "size": [
+     82358,
+     169250
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL CREATURE_FORM SKIN_BEYOND SKIN_SCALES USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23223,
+    "ms": 0,
+    "size": [
+     82334,
+     169226
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_LINED USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23226,
+    "ms": 0,
+    "size": [
+     82341,
+     169233
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23229,
+    "ms": 0,
+    "size": [
+     82313,
+     169205
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_SHADE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23233,
+    "ms": 0,
+    "size": [
+     82336,
+     169228
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS COLOSSUS_FUR USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23236,
+    "ms": 0,
+    "size": [
+     82360,
+     169252
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SHADE SKIN_TURN USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23239,
+    "ms": 0,
+    "size": [
+     82382,
+     169274
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE SKIN_LINED USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23242,
+    "ms": 0,
+    "size": [
+     82313,
+     169205
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_TURN USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23244,
+    "ms": 0,
+    "size": [
+     82334,
+     169226
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_SHADE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23247,
+    "ms": 0,
+    "size": [
+     82402,
+     169294
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SHADE SKIN_LINED USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23250,
+    "ms": 0,
+    "size": [
+     82341,
+     169233
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23253,
+    "ms": 0,
+    "size": [
+     82313,
+     169205
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_GLOBE SKIN_SCALES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23256,
+    "ms": 0,
+    "size": [
+     82313,
+     169205
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_SIGHT SKIN_SCALES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23259,
+    "ms": 0,
+    "size": [
+     82357,
+     169249
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL CREATURE_FORM SKIN_SIGHT SKIN_SCALES USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23262,
+    "ms": 0,
+    "size": [
+     82415,
+     169307
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_GLEAM SKIN_SCALES SKIN_MORPHS SKIN_BEND SKIN_TURN SKIN_LINED USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23265,
+    "ms": 0,
+    "size": [
+     82357,
+     169249
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL CREATURE_FORM SKIN_GLEAM SKIN_SCALES USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23268,
+    "ms": 0,
+    "size": [
+     82334,
+     169226
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_PRISM SKIN_SCALES SKIN_MORPHS USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23270,
+    "ms": 0,
+    "size": [
+     82313,
+     169205
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_PRISM SKIN_SCALES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23273,
+    "ms": 0,
+    "size": [
+     82313,
+     169205
+    ],
+    "name": "",
+    "defines": "CREATURE_MODEL SKIN_WHIRL SKIN_SCALES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23275,
+    "ms": 0,
+    "size": [
+     3624,
+     10143
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23277,
+    "ms": 0,
+    "size": [
+     82296,
+     169165
+    ],
+    "name": "",
+    "defines": "WORLD_INSTANCED USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23278,
+    "ms": 0,
+    "size": [
+     3376,
+     23919
+    ],
+    "name": "",
+    "defines": "USE_COLOR DOUBLE_SIDED",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23280,
+    "ms": 0,
+    "size": [
+     82290,
+     169182
+    ],
+    "name": "",
+    "defines": "NO_VERTEX_SNAP NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23283,
+    "ms": 0.1,
+    "size": [
+     82286,
+     169178
+    ],
+    "name": "",
+    "defines": "NO_VERTEX_SNAP WAKE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23287,
+    "ms": 0,
+    "size": [
+     82272,
+     169164
+    ],
+    "name": "",
+    "defines": "NO_VERTEX_SNAP USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23298,
+    "ms": 0,
+    "size": [
+     82269,
+     169161
+    ],
+    "name": "",
+    "defines": "USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23302,
+    "ms": 0,
+    "size": [
+     82266,
+     169158
+    ],
+    "name": "",
+    "defines": "NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23303,
+    "ms": 0,
+    "size": [
+     3266,
+     4860
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23303,
+    "ms": 0.1,
+    "size": [
+     2525,
+     8520
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23303,
+    "ms": 0,
+    "size": [
+     1807,
+     3833
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23303,
+    "ms": 0,
+    "size": [
+     2327,
+     6615
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23304,
+    "ms": 0,
+    "size": [
+     5417,
+     32035
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE M_WATER M_DUST M_EARTH M_FLAME M_FROST M_VENOM M_ICHOR M_SPORE M_ASH M_GLYPH M_STAR M_GAZE M_SHADOW M_SOUND",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23305,
+    "ms": 0,
+    "size": [
+     7389,
+     30288
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE M_WATER M_DUST M_EARTH M_FLAME M_FROST M_VENOM M_ICHOR M_SPORE M_ASH M_GLYPH M_STAR M_GAZE M_SHADOW M_SOUND",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23305,
+    "ms": 0,
+    "size": [
+     7436,
+     3351
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23305,
+    "ms": 0,
+    "size": [
+     7451,
+     3366
+    ],
+    "name": "",
+    "defines": "FLAKE DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23305,
+    "ms": 0,
+    "size": [
+     7450,
+     3365
+    ],
+    "name": "",
+    "defines": "DROP DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23306,
+    "ms": 0,
+    "size": [
+     4646,
+     3032
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23306,
+    "ms": 0,
+    "size": [
+     1940,
+     2226
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23306,
+    "ms": 0,
+    "size": [
+     1934,
+     2542
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23306,
+    "ms": 0,
+    "size": [
+     3618,
+     17802
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23307,
+    "ms": 0,
+    "size": [
+     2318,
+     2187
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23307,
+    "ms": 0,
+    "size": [
+     2318,
+     2321
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23311,
+    "ms": 0,
+    "size": [
+     82269,
+     169146
+    ],
+    "name": "",
+    "defines": "SURF_LIQUID USE_COLOR uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23316,
+    "ms": 0,
+    "size": [
+     82268,
+     169145
+    ],
+    "name": "",
+    "defines": "SURF_GLASS USE_COLOR uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23320,
+    "ms": 0,
+    "size": [
+     1672,
+     2333
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23321,
+    "ms": 0,
+    "size": [
+     1667,
+     2083
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23324,
+    "ms": 0,
+    "size": [
+     82247,
+     169158
+    ],
+    "name": "",
+    "defines": "NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23325,
+    "ms": 0,
+    "size": [
+     2785,
+     5357
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23328,
+    "ms": 0,
+    "size": [
+     82402,
+     169242
+    ],
+    "name": "",
+    "defines": "FOLIAGE SWAY NEAR_FIELD WORLD_INSTANCED USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23332,
+    "ms": 0,
+    "size": [
+     82401,
+     169241
+    ],
+    "name": "",
+    "defines": "FOLIAGE SWAY NEAR_FIELD WORLD_INSTANCED USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23333,
+    "ms": 0,
+    "size": [
+     2056,
+     3208
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23334,
+    "ms": 0,
+    "size": [
+     1684,
+     44403
+    ],
+    "name": "",
+    "defines": "FLIP_SIDED OPAQUE LAT_ROOF LAT_LONG LAT_AIR TAU GREAT_CELL GREAT_COLS STREAK_TAPS",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23348,
+    "ms": 0.1,
+    "size": [
+     2089,
+     65385
+    ],
+    "name": "",
+    "defines": "PALETTE_SIZE ANOMALY_FROM ANOMALY_TO PLAIN_FROM TONES_FROM ANOMALY_LIT_FROM FIRE_FROM FIRE_TO PLAIN_DEAR ANOMALY_LIT_DEAR FLAME_DEAR ANOMALY_DEAR FIRE_DEAR FIRE_EASE KEEP_MOST FOG_STEPS FOG_TAIL_STEPS SHAFT_STEPS LANTERN_SHAFT_STEPS LANTERN_SHAFT_LEAST OPAQUE GAZE_STEPS",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23349,
+    "ms": 0,
+    "size": [
+     1579,
+     3189
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23350,
+    "ms": 0,
+    "size": [
+     4473,
+     23263
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23351,
+    "ms": 0,
+    "size": [
+     19088,
+     15130
+    ],
+    "name": "",
+    "defines": "FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23351,
+    "ms": 0,
+    "size": [
+     19109,
+     15151
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23352,
+    "ms": 0,
+    "size": [
+     19136,
+     15178
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23353,
+    "ms": 0.1,
+    "size": [
+     19109,
+     15151
+    ],
+    "name": "",
+    "defines": "SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23354,
+    "ms": 0,
+    "size": [
+     19157,
+     15199
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23355,
+    "ms": 0.1,
+    "size": [
+     19178,
+     15220
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23356,
+    "ms": 0,
+    "size": [
+     19157,
+     15199
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23356,
+    "ms": 0,
+    "size": [
+     19157,
+     15199
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23357,
+    "ms": 0.1,
+    "size": [
+     19178,
+     15220
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23358,
+    "ms": 0,
+    "size": [
+     19130,
+     15172
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23358,
+    "ms": 0,
+    "size": [
+     19137,
+     15179
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23359,
+    "ms": 0.1,
+    "size": [
+     19130,
+     15172
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23359,
+    "ms": 0,
+    "size": [
+     19157,
+     15199
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23360,
+    "ms": 0,
+    "size": [
+     19179,
+     15221
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23361,
+    "ms": 0,
+    "size": [
+     19178,
+     15220
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23362,
+    "ms": 0,
+    "size": [
+     19178,
+     15220
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23363,
+    "ms": 0,
+    "size": [
+     19130,
+     15172
+    ],
+    "name": "",
+    "defines": "SKIN_SCALES SKIN_BEYOND FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23363,
+    "ms": 0,
+    "size": [
+     19157,
+     15199
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23364,
+    "ms": 0.1,
+    "size": [
+     19136,
+     15178
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23365,
+    "ms": 0,
+    "size": [
+     19157,
+     15199
+    ],
+    "name": "",
+    "defines": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 23366,
+    "ms": 0,
+    "size": [
+     19129,
+     15171
+    ],
+    "name": "",
+    "defines": "SKIN_SCALES SKIN_GLOBE FLIP_SIDED OPAQUE",
+    "canvas": "300x150"
+   },
+   {
+    "at": 26096,
+    "ms": 0.1,
+    "size": [
+     8392,
+     5870
+    ],
+    "name": "",
+    "defines": "FIGURE_LIT USE_COLOR DOUBLE_SIDED OPAQUE",
+    "canvas": "32x32"
+   },
+   {
+    "at": 26116,
+    "ms": 0,
+    "size": [
+     8519,
+     5997
+    ],
+    "name": "",
+    "defines": "FIGURE_SKIN FITTED_FIGURE FIGURE_EYES PLAYER_EYES FIGURE_FORM FIGURE_LIT UNDER_COAT USE_COLOR DOUBLE_SIDED OPAQUE",
+    "canvas": "32x32"
+   },
+   {
+    "at": 27398,
+    "ms": 0,
+    "size": [
+     8372,
+     5850
+    ],
+    "name": "",
+    "defines": "USE_COLOR DOUBLE_SIDED OPAQUE",
+    "canvas": "32x32"
+   },
+   {
+    "at": 27404,
+    "ms": 0,
+    "size": [
+     8372,
+     5835
+    ],
+    "name": "",
+    "defines": "USE_COLOR DOUBLE_SIDED",
+    "canvas": "32x32"
+   },
+   {
+    "at": 27434,
+    "ms": 0,
+    "size": [
+     8366,
+     5829
+    ],
+    "name": "",
+    "defines": "CLEAR USE_COLOR",
+    "canvas": "32x32"
+   },
+   {
+    "at": 27928,
+    "ms": 0,
+    "size": [
+     8437,
+     5915
+    ],
+    "name": "",
+    "defines": "FIGURE_SKIN FITTED_FIGURE FIGURE_EYES USE_COLOR DOUBLE_SIDED OPAQUE",
+    "canvas": "32x32"
+   },
+   {
+    "at": 31603,
+    "ms": 0,
+    "size": [
+     82257,
+     3378
+    ],
+    "name": ":near",
+    "defines": "NEAR_RELIEF NEAR_FADES",
+    "canvas": "640x360"
+   },
+   {
+    "at": 31605,
+    "ms": 0,
+    "size": [
+     1806,
+     169164
+    ],
+    "name": ":lit",
+    "defines": "NEAR_SHADE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35422,
+    "ms": 0,
+    "size": [
+     82290,
+     169182
+    ],
+    "name": "",
+    "defines": "FIGURE_LIT FIGURE_STONE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35425,
+    "ms": 0,
+    "size": [
+     82229,
+     169140
+    ],
+    "name": "",
+    "defines": "USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35428,
+    "ms": 0,
+    "size": [
+     82268,
+     169160
+    ],
+    "name": "",
+    "defines": "FIGURE_LIT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35431,
+    "ms": 0,
+    "size": [
+     82438,
+     169330
+    ],
+    "name": "",
+    "defines": "FIGURE_SKIN FIGURE_LIT FIGURE_STONE UNDER_COAT FITTED_FIGURE PLAYER_EYES FIGURE_EYES FIGURE_BIND FIGURE_FORM USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35436,
+    "ms": 0,
+    "size": [
+     18082,
+     13611
+    ],
+    "name": "",
+    "defines": "USE_COLOR RECIPROCAL_PI RECIPROCAL_PI2 EPSILON inverseTransformDirection",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35437,
+    "ms": 0,
+    "size": [
+     18083,
+     13608
+    ],
+    "name": "",
+    "defines": "OPAQUE RECIPROCAL_PI RECIPROCAL_PI2 EPSILON inverseTransformDirection",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35459,
+    "ms": 0,
+    "size": [
+     82334,
+     169226
+    ],
+    "name": "",
+    "defines": "FIGURE_SKIN FITTED_FIGURE FIGURE_BIND FIGURE_EYES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35468,
+    "ms": 0,
+    "size": [
+     3169,
+     3359
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35474,
+    "ms": 0,
+    "size": [
+     2997,
+     2524
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35474,
+    "ms": 0,
+    "size": [
+     3331,
+     13275
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35475,
+    "ms": 0,
+    "size": [
+     1836,
+     7268
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35475,
+    "ms": 0,
+    "size": [
+     1836,
+     6849
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35475,
+    "ms": 0,
+    "size": [
+     1836,
+     7619
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35475,
+    "ms": 0,
+    "size": [
+     1836,
+     6854
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35475,
+    "ms": 0,
+    "size": [
+     2255,
+     2322
+    ],
+    "name": "",
+    "defines": "",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35478,
+    "ms": 0,
+    "size": [
+     82281,
+     169173
+    ],
+    "name": "",
+    "defines": "SHORE NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35479,
+    "ms": 0,
+    "size": [
+     18064,
+     13608
+    ],
+    "name": "",
+    "defines": "OPAQUE RECIPROCAL_PI RECIPROCAL_PI2 EPSILON inverseTransformDirection",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35479,
+    "ms": 0,
+    "size": [
+     12562,
+     10100
+    ],
+    "name": "",
+    "defines": "USE_UV USE_COLOR_ALPHA RECIPROCAL_PI RECIPROCAL_PI2 EPSILON inverseTransformDirection",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35483,
+    "ms": 0,
+    "size": [
+     23837,
+     20181
+    ],
+    "name": "CustomShaderMaterial<MeshBasicMaterial>",
+    "defines": "USE_COLOR OPAQUE IS_MESHBASICMATERIAL; IS_FRAGMENT RECIPROCAL_PI RECIPROCAL_PI2 EPSILON inverseTransformDirection",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35485,
+    "ms": 0,
+    "size": [
+     82302,
+     169194
+    ],
+    "name": "",
+    "defines": "SHORE LAID_GROUND NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35488,
+    "ms": 0,
+    "size": [
+     82300,
+     169192
+    ],
+    "name": "",
+    "defines": "FOLIAGE SWAY USE_COLOR DOUBLE_SIDED OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35490,
+    "ms": 0,
+    "size": [
+     82280,
+     169172
+    ],
+    "name": "",
+    "defines": "SWAY NEAR_CUT USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35493,
+    "ms": 0.1,
+    "size": [
+     82287,
+     169179
+    ],
+    "name": "",
+    "defines": "NO_VERTEX_SNAP PANES USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35496,
+    "ms": 0,
+    "size": [
+     82262,
+     169154
+    ],
+    "name": "",
+    "defines": "SWAY USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35498,
+    "ms": 0,
+    "size": [
+     82262,
+     169154
+    ],
+    "name": "",
+    "defines": "MOVE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35501,
+    "ms": 0,
+    "size": [
+     82269,
+     169146
+    ],
+    "name": "",
+    "defines": "USE_COLOR DOUBLE_SIDED uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 35504,
+    "ms": 0,
+    "size": [
+     82266,
+     169158
+    ],
+    "name": "",
+    "defines": "SURF_WAX USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 57502,
+    "ms": 0,
+    "size": [
+     1624,
+     5184
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 57541,
+    "ms": 0.1,
+    "size": [
+     1630,
+     3238
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 57580,
+    "ms": 0,
+    "size": [
+     1630,
+     2462
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 57606,
+    "ms": 0,
+    "size": [
+     1630,
+     2766
+    ],
+    "name": "",
+    "defines": "OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 90515,
+    "ms": 0,
+    "size": [
+     1698,
+     2034
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 90561,
+    "ms": 0,
+    "size": [
+     4146,
+     2130
+    ],
+    "name": "",
+    "defines": "DOUBLE_SIDED OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 90592,
+    "ms": 0,
+    "size": [
+     1696,
+     2032
+    ],
+    "name": "",
+    "defines": "FLIP_SIDED OPAQUE",
+    "canvas": "640x360"
+   },
+   {
+    "at": 95034,
+    "ms": 0,
+    "size": [
+     82256,
+     3377
+    ],
+    "name": ":near",
+    "defines": "NEAR_RELIEF NEAR_LAID",
+    "canvas": "640x360"
+   },
+   {
+    "at": 95036,
+    "ms": 0,
+    "size": [
+     1830,
+     169188
+    ],
+    "name": ":lit",
+    "defines": "NO_VERTEX_SNAP NEAR_SHADE USE_COLOR OPAQUE uEmissive uGhost FROM_VERTEX FROM_VERTEX TINT_GIVEN PLAYER_LAMPS PLAYER_SHOULDER PLAYER_BOUNCE PLAYER_POWER PLAYER_GLOSS PLAYER_METAL PLAYER_GLINT uForm texelAt",
+    "canvas": "640x360"
+   },
+   {
+    "at": 96900,
+    "ms": 0,
+    "size": [
+     82237,
+     3358
+    ],
+    "name": ":near",
+    "defines": "NEAR_RELIEF",
+    "canvas": "640x360"
+   }
+  ],
+  "long": [
+   [
+    2326,
+    1024
+   ],
+   [
+    3351,
+    137
+   ],
+   [
+    3733,
+    92
+   ],
+   [
+    8492,
+    3246
+   ],
+   [
+    11749,
+    367
+   ],
+   [
+    12260,
+    74
+   ],
+   [
+    12809,
+    70
+   ],
+   [
+    13337,
+    159
+   ],
+   [
+    13557,
+    80
+   ],
+   [
+    13648,
+    67
+   ],
+   [
+    13823,
+    92
+   ],
+   [
+    14057,
+    71
+   ],
+   [
+    14255,
+    57
+   ],
+   [
+    14317,
+    63
+   ],
+   [
+    14381,
+    64
+   ],
+   [
+    14448,
+    66
+   ],
+   [
+    14555,
+    55
+   ],
+   [
+    14610,
+    51
+   ],
+   [
+    14674,
+    59
+   ],
+   [
+    14745,
+    61
+   ],
+   [
+    14814,
+    51
+   ],
+   [
+    14866,
+    52
+   ],
+   [
+    14920,
+    52
+   ],
+   [
+    14973,
+    50
+   ],
+   [
+    15029,
+    52
+   ],
+   [
+    15135,
+    136
+   ],
+   [
+    15273,
+    53
+   ],
+   [
+    15355,
+    61
+   ],
+   [
+    15467,
+    54
+   ],
+   [
+    15524,
+    52
+   ],
+   [
+    15590,
+    52
+   ],
+   [
+    15649,
+    123
+   ],
+   [
+    15775,
+    99
+   ],
+   [
+    15932,
+    56
+   ],
+   [
+    16001,
+    93
+   ],
+   [
+    16101,
+    56
+   ],
+   [
+    16180,
+    56
+   ],
+   [
+    16246,
+    54
+   ],
+   [
+    16310,
+    50
+   ],
+   [
+    16378,
+    52
+   ],
+   [
+    16493,
+    52
+   ],
+   [
+    16557,
+    59
+   ],
+   [
+    16628,
+    111
+   ],
+   [
+    16944,
+    51
+   ],
+   [
+    17019,
+    52
+   ],
+   [
+    17094,
+    50
+   ],
+   [
+    17206,
+    58
+   ],
+   [
+    17304,
+    55
+   ],
+   [
+    17371,
+    105
+   ],
+   [
+    17488,
+    50
+   ],
+   [
+    17539,
+    210
+   ],
+   [
+    17772,
+    56
+   ],
+   [
+    17915,
+    53
+   ],
+   [
+    18068,
+    61
+   ],
+   [
+    18172,
+    103
+   ],
+   [
+    18332,
+    75
+   ],
+   [
+    18411,
+    76
+   ],
+   [
+    18487,
+    206
+   ],
+   [
+    18696,
+    207
+   ],
+   [
+    18937,
+    2941
+   ],
+   [
+    22031,
+    51
+   ],
+   [
+    22306,
+    86
+   ],
+   [
+    22577,
+    243
+   ],
+   [
+    22904,
+    69
+   ],
+   [
+    23010,
+    356
+   ],
+   [
+    23375,
+    3238
+   ],
+   [
+    26624,
+    143
+   ],
+   [
+    26777,
+    607
+   ],
+   [
+    27386,
+    340
+   ],
+   [
+    27729,
+    68
+   ],
+   [
+    27864,
+    368
+   ],
+   [
+    28249,
+    3108
+   ],
+   [
+    31383,
+    230
+   ],
+   [
+    31628,
+    124
+   ],
+   [
+    31760,
+    72
+   ],
+   [
+    31835,
+    127
+   ],
+   [
+    31969,
+    120
+   ],
+   [
+    32104,
+    123
+   ],
+   [
+    32228,
+    185
+   ],
+   [
+    32414,
+    3182
+   ],
+   [
+    35603,
+    120
+   ],
+   [
+    35741,
+    21873
+   ],
+   [
+    57615,
+    32641
+   ],
+   [
+    90271,
+    4639
+   ],
+   [
+    94943,
+    1843
+   ],
+   [
+    96839,
+    2079
+   ],
+   [
+    98952,
+    1884
+   ]
+  ],
+  "marks": {},
+  "fetched": []
+ },
+ "programs": [
+  {
+   "name": "",
+   "used": 1,
+   "key": 275
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 308
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 313
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 301
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 326
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 314
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 289
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 281
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 281
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 282
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 282
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1617,
+   "key": 281
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 295
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 21,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 10,
+   "key": 281
+  },
+  {
+   "name": "",
+   "used": 43,
+   "key": 297
+  },
+  {
+   "name": "",
+   "used": 11,
+   "key": 310
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 329
+  },
+  {
+   "name": "",
+   "used": 14,
+   "key": 310
+  },
+  {
+   "name": "",
+   "used": 5,
+   "key": 312
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 342
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 355
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 354
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 342
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 355
+  },
+  {
+   "name": "",
+   "used": 5,
+   "key": 325
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 323
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 330
+  },
+  {
+   "name": "",
+   "used": 5,
+   "key": 323
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 342
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 356
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 355
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 355
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 323
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 338
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 342
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 337
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 353
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 354
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 335
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 366
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 342
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 337
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 371
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 337
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 335
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 322
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 298
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 85,
+   "key": 307
+  },
+  {
+   "name": "",
+   "used": 47,
+   "key": 303
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 297
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 281
+  },
+  {
+   "name": "",
+   "used": 173,
+   "key": 291
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 284
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 45,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 4,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 4,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 18,
+   "key": 294
+  },
+  {
+   "name": "",
+   "used": 16,
+   "key": 293
+  },
+  {
+   "name": "",
+   "used": 46,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 288
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 4,
+   "key": 330
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 329
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 627
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 10,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 43,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 13,
+   "key": 296
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 315
+  },
+  {
+   "name": "",
+   "used": 19,
+   "key": 296
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 328
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 341
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 328
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 328
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 341
+  },
+  {
+   "name": "",
+   "used": 6,
+   "key": 309
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 316
+  },
+  {
+   "name": "",
+   "used": 5,
+   "key": 309
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 328
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 342
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 341
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 341
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 309
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 328
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 315
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 328
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 308
+  },
+  {
+   "name": ":near",
+   "used": 2,
+   "key": 301
+  },
+  {
+   "name": ":lit",
+   "used": 2,
+   "key": 291
+  },
+  {
+   "name": "",
+   "used": 78,
+   "key": 307
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 278
+  },
+  {
+   "name": "",
+   "used": 8,
+   "key": 293
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 399
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 280
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 284
+  },
+  {
+   "name": "",
+   "used": 27,
+   "key": 335
+  },
+  {
+   "name": "",
+   "used": 141,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 26,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 3,
+   "key": 298
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 278
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 308
+  },
+  {
+   "name": "CustomShaderMaterial<MeshBasicMaterial>",
+   "used": 1,
+   "key": 1523
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 311
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 296
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 297
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 304
+  },
+  {
+   "name": "",
+   "used": 2,
+   "key": 287
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 287
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 281
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 291
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 283
+  },
+  {
+   "name": "",
+   "used": 1,
+   "key": 277
+  },
+  {
+   "name": ":near",
+   "used": 1,
+   "key": 300
+  },
+  {
+   "name": ":lit",
+   "used": 2,
+   "key": 307
+  },
+  {
+   "name": ":near",
+   "used": 1,
+   "key": 289
+  }
+ ],
+ "memory": {
+  "geometries": 237,
+  "textures": 95
+ },
+ "heavy": [
+  {
+   "n": "/@vite/client",
+   "at": 14,
+   "ms": 7,
+   "kb": 219
+  }
+ ],
+ "bytes": 7975,
+ "load": {
+  "ms": 6890.29999999993,
+  "bytes": 201318456
+ }
+}

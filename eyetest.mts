@@ -1,0 +1,31 @@
+import * as THREE from 'three';
+import { seenFrom, eyeSeeing, raysOf, eyeBetween } from '/home/user/Seventy_Steps/src/render/deep/eye.ts';
+const cam = new THREE.PerspectiveCamera(66, 16/9, .1, 100);
+const [w,h]=[640,360];
+let worst=0, worst2=0, worst3=0;
+for (let i=0;i<200;i++){
+  const r=()=>Math.random()*2-1;
+  const yaw=r()*3;
+  cam.position.set(r()*5,2+r(),r()*5);
+  cam.rotation.order='YXZ'; cam.rotation.set(r()*.6,r()*3,r()*.2); cam.updateMatrixWorld();
+  const gate=new THREE.Matrix4().makeRotationY(yaw).setPosition(3,1,-2);
+  const inv=gate.clone().invert();
+  const local=inv.clone().multiply(cam.matrixWorld);
+  const e=new THREE.Euler().setFromRotationMatrix(local,'YXZ');
+  const at=new THREE.Vector3().setFromMatrixPosition(local);
+  const focal=h/2*cam.projectionMatrix.elements[5];
+  const eye={at:[at.x,at.y,at.z],turn:e.y,tilt:e.x,roll:e.z,focal};
+  const q=new THREE.Vector3(r()*2,r()*2+2,0);
+  const s=seenFrom(eye,[q.x,q.y,q.z],w,h);
+  const wq=q.clone().applyMatrix4(gate);
+  const v=new THREE.Vector4(wq.x,wq.y,wq.z,1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);
+  const [X,Y]=[(v.x/v.w/2+.5)*w,(.5-v.y/v.w/2)*h];
+  if (Math.abs(v.w)>.2) worst=Math.max(worst,Math.hypot(X-s.x,Y-s.y)/Math.max(1,Math.hypot(X,Y)));
+  const back=eyeSeeing([q.x,q.y,q.z],s,eye,w,h);
+  worst2=Math.max(worst2,Math.hypot(...back.at.map((x,k)=>x-eye.at[k])));
+  const m=raysOf(eye,w,h);
+  const d=[0,1,2].map(k=>m[k]*s.x+m[k+3]*s.y+m[k+6]);
+  const p=[0,1,2].map(k=>eye.at[k]+d[k]*s.deep);
+  worst3=Math.max(worst3,Math.hypot(p[0]-q.x,p[1]-q.y,p[2]-q.z));
+}
+console.log('project',worst,'back',worst2,'rays',worst3);

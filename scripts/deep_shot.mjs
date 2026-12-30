@@ -1,0 +1,20 @@
+// Pictures of the deep alone, from the dev server: node deep_shot.mjs <out.png|dir> --size WxH --dpr n --do "<js with d = deep, step(s), shot(name)>"
+import { mkdirSync } from 'node:fs';
+const pw = await import('/opt/node-tools/node_modules/playwright/index.mjs');
+const args = process.argv.slice(2);
+const out = args[0];
+const flag = (n, f) => (args.includes(n) ? args[args.indexOf(n) + 1] : f);
+const [width, height] = flag('--size', '1280x720').split('x').map(Number);
+const base = flag('--url', 'http://localhost:5173');
+mkdirSync(out, { recursive: true });
+const { chromium } = pw.chromium ? pw : pw.default;
+const browser = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(flag('--dpr', '1')) });
+page.on('console', (m) => console.log('console', m.type(), m.text().slice(0, 600)));
+page.on('pageerror', (e) => console.log('pageerror', String(e).slice(0, 600)));
+await page.route('**/__deep.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}</style></head><body><script type="module">import { theDeep } from "/src/ui/deep.ts"; window.d = theDeep(); window.ready = true;</script></body></html>' }));
+await page.goto(`${base}/__deep.html`);
+await page.waitForFunction('window.ready');
+await page.exposeFunction('shot', async (name) => { await page.waitForTimeout(140); await page.screenshot({ path: `${out}/${name}.png` }); });
+await page.evaluate(`(async () => { const d = window.d; const step = (s) => d.step(s); const wait = (ms) => new Promise((r) => setTimeout(r, ms)); d.hold(true); await step(0.02); document.querySelector('#deep canvas').style.transition = 'none'; ${flag('--do', '')} })()`);
+await browser.close();

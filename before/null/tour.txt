@@ -1,0 +1,78 @@
+ 252K  cloud_summit             -                          render/worldMaterial.ts:380 < render/terrainMesh.ts:92 < render/terrainMesh.ts:351         SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_CUT | USE_COLOR
+ 252K  mountains                -                          render/worldMaterial.ts:380 < render/terrainMesh.ts:92 < render/terrainMesh.ts:351         SHORE LAID_GROUND SNOW NEAR_CUT | USE_COLOR
+ 252K  mountains                -                          render/worldMaterial.ts:380 < render/terrainMesh.ts:70 < render/terrainMesh.ts:413         SHORE SNOW SNOW_ALONE NEAR_CUT | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/terrainMesh.ts:92 < render/terrainMesh.ts:351         SHORE LAID_GROUND NEAR_CUT | USE_COLOR
+ 251K  providence               -                          render/worldMaterial.ts:380 < render/terrainMesh.ts:70 < render/terrainMesh.ts:414         SHORE SNOW NEAR_CUT | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/siteMaterials.ts:80 < render/siteMeshes.ts:611        NO_VERTEX_SNAP TREAD | USE_COLOR
+ 251K  by dunwich_hills         -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          NO_VERTEX_SNAP SURF_LIQUID | USE_COLOR
+ 251K  rlyeh                    -                          render/worldMaterial.ts:380 < render/yaddithGho/materials.ts:30 < render/yaddithGho/cryptMeshes.ts:9 BAKED_GLOW CARVED | USE_COLOR
+ 251K  by dream_zin             -                          render/worldMaterial.ts:380 < render/doorShapes.ts:179 < render/doorViews.ts:88            NO_VERTEX_SNAP NEAR_CUT | USE_COLOR
+ 251K  beyond                   -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          MOVE SURF_WAX | USE_COLOR
+ 251K  arkham                   -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          MOVE SURF_LIQUID | USE_COLOR
+ 251K  dreamlands               -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          MOVE SURF_GLASS | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          SURF_MIRROR | USE_COLOR
+ 251K  rlyeh                    -                          render/worldMaterial.ts:380 < render/yaddithGho/materials.ts:15 < render/yaddithGho/cryptMeshes.ts:12 BAKED_GLOW | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          SURF_WAX | USE_COLOR
+ 251K  arkham                   -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          PANES | USE_COLOR
+ 251K  by dream_cavern          -                          render/worldMaterial.ts:380 < render/doorShapes.ts:179 < render/doorViews.ts:88            NO_VERTEX_SNAP | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/figures.ts:93 < render/figures.ts:201                 WAKE | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519          MOVE | USE_COLOR
+ 251K  hub                      -                          render/worldMaterial.ts:380 < render/propMeshes.ts:349 < render/propMeshes.ts:519           | USE_COLOR DOUBLE_SIDED
+ 171K  cloud_summit             :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  cloud_summit             :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  mountains                :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW NEAR_SHADE | USE_COLOR
+ 171K  mountains                :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW NEAR_SHADE | USE_COLOR
+ 171K  mountains                :lit                       render/displaceField.ts:131                                                                SHORE SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  mountains                :lit                       render/displaceField.ts:131                                                                SHORE SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND SNOW NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE SNOW SNOW_ALONE NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND NEAR_SHADE | USE_COLOR
+ 171K  providence               :lit                       render/displaceField.ts:131                                                                SHORE SNOW NEAR_SHADE | USE_COLOR
+ 171K  providence               :lit                       render/displaceField.ts:131                                                                SHORE SNOW NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE LAID_GROUND NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                NO_VERTEX_SNAP NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                NO_VERTEX_SNAP NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE SNOW NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE SNOW NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SHORE NEAR_SHADE | USE_COLOR
+ 171K  by lattice_vertex        :lit                       render/displaceField.ts:131                                                                NO_VERTEX_SNAP NEAR_SHADE | USE_COLOR
+ 171K  by dunwich_sentinel      :lit                       render/displaceField.ts:131                                                                NO_VERTEX_SNAP NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SWAY NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131                                                                SWAY NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131 < render/displaceField.ts:542 < render/displaceField.ts:553    NEAR_SHADE | USE_COLOR
+ 171K  hub                      :lit                       render/displaceField.ts:131 < render/displaceField.ts:542 < render/displaceField.ts:553    NEAR_SHADE | USE_COLOR
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF NEAR_FADES NEAR_LAID | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF NEAR_FADES NEAR_LAID | 
+  86K  mountains                :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND SNOW | 
+  86K  mountains                :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND SNOW | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF SWAY NEAR_FADES | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF SWAY NEAR_FADES | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND SNOW | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND SNOW | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND | 
+  86K  hub                      :near                      render/displaceField.ts:110 < render/displaceField.ts:542 < render/displaceField.ts:553    NEAR_RELIEF NEAR_FADES | 
+  86K  hub                      :near                      render/displaceField.ts:110 < render/displaceField.ts:542 < render/displaceField.ts:553    NEAR_RELIEF NEAR_FADES | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF NEAR_LAID | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF NEAR_LAID | 
+  86K  providence               :near                      render/displaceField.ts:110                                                                NEAR_RELIEF SNOW | 
+  86K  providence               :near                      render/displaceField.ts:110                                                                NEAR_RELIEF SNOW | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF LAID_GROUND | 
+  86K  by dream_ulthar          :near                      render/displaceField.ts:110                                                                NEAR_RELIEF NEAR_LAID | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF SNOW | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF SNOW | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF | 
+  86K  hub                      :near                      render/displaceField.ts:110                                                                NEAR_RELIEF | 
+into the world: 172 programs (122 of them heavy), 20.3 MB of source
+farther on: 87 programs (75 of them heavy), 12.4 MB of source
+221 s

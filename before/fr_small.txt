@@ -1,0 +1,16 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.goto: Target page, context or browser has been closed
+Call log:
+[2m  - navigating to "http://127.0.0.1:44565/tools/menu_shots.html?lang=fr", waiting until "load"[22m
+
+    at worker (/home/user/before/tools/menu_shots.mjs:142:18)
+    at async file:///home/user/before/tools/menu_shots.mjs:161:1 {
+  log: [
+    '  - navigating to "http://127.0.0.1:44565/tools/menu_shots.html?lang=fr", waiting until "load"'
+  ]
+}
+
+Node.js v22.24.0

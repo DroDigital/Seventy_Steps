@@ -1,0 +1,1645 @@
+{
+ "shown": 30937,
+ "programs": [
+  {
+   "at": 19525,
+   "key": "1ky5ip6.11q0lgu",
+   "name": "",
+   "v": 4490,
+   "f": 26272,
+   "defs": ""
+  },
+  {
+   "at": 19528,
+   "key": "1vruckc.1gdsmrv",
+   "name": "",
+   "v": 82283,
+   "f": 169194,
+   "defs": "SHORE LAID_GROUND NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19530,
+   "key": "1pu8utq.1agys43",
+   "name": "",
+   "v": 82296,
+   "f": 169207,
+   "defs": "SHORE SNOW SNOW_ALONE NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19532,
+   "key": "1yfc7q7.1ortpic",
+   "name": "",
+   "v": 82276,
+   "f": 169187,
+   "defs": "SHORE SNOW NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19534,
+   "key": "ap9lsw.refw9j",
+   "name": "",
+   "v": 82317,
+   "f": 169228,
+   "defs": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19536,
+   "key": "1i9yjb1.1pam19s",
+   "name": "",
+   "v": 82297,
+   "f": 169208,
+   "defs": "SHORE LAID_GROUND SNOW NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19537,
+   "key": "18xi0y0.11bcur",
+   "name": "",
+   "v": 2730,
+   "f": 8977,
+   "defs": "LIGHT"
+  },
+  {
+   "at": 19537,
+   "key": "5mu97g.q6np31",
+   "name": "",
+   "v": 2374,
+   "f": 11729,
+   "defs": "FLIP_SIDED"
+  },
+  {
+   "at": 19537,
+   "key": "r2x7gm.ctvg4q",
+   "name": "",
+   "v": 5060,
+   "f": 7055,
+   "defs": "DOUBLE_SIDED FRONT"
+  },
+  {
+   "at": 19537,
+   "key": "r2x7gm.lnp4od",
+   "name": "",
+   "v": 5060,
+   "f": 6085,
+   "defs": "DOUBLE_SIDED FRONT"
+  },
+  {
+   "at": 19538,
+   "key": "r2x7gm.1j8lbj5",
+   "name": "",
+   "v": 5060,
+   "f": 6097,
+   "defs": "DOUBLE_SIDED FRONT"
+  },
+  {
+   "at": 19538,
+   "key": "nviaql.2gedpl",
+   "name": "",
+   "v": 2698,
+   "f": 7489,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19539,
+   "key": "19xfmso.86p14x",
+   "name": "",
+   "v": 82248,
+   "f": 169140,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19540,
+   "key": "1x0p4ln.9vnlxk",
+   "name": "",
+   "v": 4611,
+   "f": 14970,
+   "defs": "SH_DISC SH_SHARD SH_STREAK SH_RING SH_SPARK SH_WISP SH_RUNE SH_EYE SH_FANG SH_BUBBLE SH_BOLT SH_FEATHER SH_PETAL SH_NOTE SH_PUFF SH_CRESCENT SH_LASH SH_CROSS SH_DASH SH_ARC SH_MARK SH_SIGN"
+  },
+  {
+   "at": 19540,
+   "key": "1opdqgl.1lnp0je",
+   "name": "",
+   "v": 4631,
+   "f": 14990,
+   "defs": "MARKS_OWN SH_DISC SH_SHARD SH_STREAK SH_RING SH_SPARK SH_WISP SH_RUNE SH_EYE SH_FANG SH_BUBBLE SH_BOLT SH_FEATHER SH_PETAL SH_NOTE SH_PUFF SH_CRESCENT SH_LASH SH_CROSS SH_DASH SH_ARC SH_MARK SH_SIGN"
+  },
+  {
+   "at": 19540,
+   "key": "1xcq1z0.11wkmbm",
+   "name": "",
+   "v": 2527,
+   "f": 16579,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19541,
+   "key": "sobrkf.n0xisq",
+   "name": "",
+   "v": 12481,
+   "f": 59040,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19541,
+   "key": "1p0k9m1.102ecso",
+   "name": "",
+   "v": 2714,
+   "f": 8961,
+   "defs": ""
+  },
+  {
+   "at": 19542,
+   "key": "1f7sb87.1o5uiqy",
+   "name": "",
+   "v": 82272,
+   "f": 169164,
+   "defs": "CREATURE_MODEL OPAQUE"
+  },
+  {
+   "at": 19544,
+   "key": "1mjelbg.ftxqbb",
+   "name": "",
+   "v": 82293,
+   "f": 169185,
+   "defs": "CREATURE_MODEL SKIN_MORPHS OPAQUE"
+  },
+  {
+   "at": 19547,
+   "key": "1ud74fg.8sryf9",
+   "name": "",
+   "v": 82320,
+   "f": 169212,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19548,
+   "key": "xrrkuo.u20g6j",
+   "name": "",
+   "v": 82293,
+   "f": 169185,
+   "defs": "CREATURE_MODEL SKIN_SCALES OPAQUE"
+  },
+  {
+   "at": 19551,
+   "key": "j978b6.jzplht",
+   "name": "",
+   "v": 82316,
+   "f": 169208,
+   "defs": "CREATURE_MODEL CREATURE_FORM DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19553,
+   "key": "1en3we0.xnowfb",
+   "name": "",
+   "v": 82341,
+   "f": 169233,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19555,
+   "key": "1q2jma6.1j91c1j",
+   "name": "",
+   "v": 82362,
+   "f": 169254,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19557,
+   "key": "5edejc.1s6s817",
+   "name": "",
+   "v": 82361,
+   "f": 169253,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SHADE OPAQUE"
+  },
+  {
+   "at": 19559,
+   "key": "15xgyb.1g6jums",
+   "name": "",
+   "v": 82341,
+   "f": 169233,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19561,
+   "key": "194lmql.11gw040",
+   "name": "",
+   "v": 82362,
+   "f": 169254,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19563,
+   "key": "6sh14n.1gmq0ee",
+   "name": "",
+   "v": 82337,
+   "f": 169229,
+   "defs": "CREATURE_MODEL CREATURE_FORM SKIN_SCALES DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19565,
+   "key": "18rkut.9wvo38",
+   "name": "",
+   "v": 82314,
+   "f": 169206,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS OPAQUE"
+  },
+  {
+   "at": 19566,
+   "key": "1qlwhq2.a2rd4d",
+   "name": "",
+   "v": 82321,
+   "f": 169213,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19568,
+   "key": "1urgomo.x34kzp",
+   "name": "",
+   "v": 82314,
+   "f": 169206,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_QUIVER OPAQUE"
+  },
+  {
+   "at": 19570,
+   "key": "1i5r691.1di9w8u",
+   "name": "",
+   "v": 82341,
+   "f": 169233,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19572,
+   "key": "o47nmu.1o3p9cl",
+   "name": "",
+   "v": 82363,
+   "f": 169255,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19574,
+   "key": "1nxyjqq.q94k8z",
+   "name": "",
+   "v": 82362,
+   "f": 169254,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19576,
+   "key": "2vuz8r.7iill6",
+   "name": "",
+   "v": 82362,
+   "f": 169254,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19578,
+   "key": "16xkkvd.8ogvb8",
+   "name": "",
+   "v": 82314,
+   "f": 169206,
+   "defs": "CREATURE_MODEL SKIN_BEYOND SKIN_SCALES OPAQUE"
+  },
+  {
+   "at": 19580,
+   "key": "1b3gpuo.15ch24f",
+   "name": "",
+   "v": 82358,
+   "f": 169250,
+   "defs": "CREATURE_MODEL CREATURE_FORM SKIN_BEYOND SKIN_SCALES DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19582,
+   "key": "p8wgfp.jas8sa",
+   "name": "",
+   "v": 82334,
+   "f": 169226,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_LINED DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19584,
+   "key": "7uzw5o.1k508an",
+   "name": "",
+   "v": 82341,
+   "f": 169233,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19586,
+   "key": "1sdsxsz.2hh970",
+   "name": "",
+   "v": 82313,
+   "f": 169205,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_SHADE OPAQUE"
+  },
+  {
+   "at": 19588,
+   "key": "1io66ce.xnvtjb",
+   "name": "",
+   "v": 82336,
+   "f": 169228,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS COLOSSUS_FUR OPAQUE"
+  },
+  {
+   "at": 19590,
+   "key": "1sbw3hn.rhjmp6",
+   "name": "",
+   "v": 82360,
+   "f": 169252,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SHADE SKIN_TURN OPAQUE"
+  },
+  {
+   "at": 19592,
+   "key": "7lc6h9.1h79j16",
+   "name": "",
+   "v": 82382,
+   "f": 169274,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE SKIN_LINED DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19594,
+   "key": "nq6ivm.1c3043z",
+   "name": "",
+   "v": 82334,
+   "f": 169226,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_SHADE OPAQUE"
+  },
+  {
+   "at": 19596,
+   "key": "1e420cj.1lf2xpo",
+   "name": "",
+   "v": 82313,
+   "f": 169205,
+   "defs": "CREATURE_MODEL SKIN_MORPHS SKIN_TURN OPAQUE"
+  },
+  {
+   "at": 19598,
+   "key": "s192s1.11gcpfy",
+   "name": "",
+   "v": 82402,
+   "f": 169294,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SHADE SKIN_LINED DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19600,
+   "key": "lw2xoo.zyxrt7",
+   "name": "",
+   "v": 82341,
+   "f": 169233,
+   "defs": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE OPAQUE"
+  },
+  {
+   "at": 19602,
+   "key": "c3xgqp.c8at2i",
+   "name": "",
+   "v": 82313,
+   "f": 169205,
+   "defs": "CREATURE_MODEL SKIN_GLOBE SKIN_SCALES OPAQUE"
+  },
+  {
+   "at": 19604,
+   "key": "9is10p.518mo6",
+   "name": "",
+   "v": 82313,
+   "f": 169205,
+   "defs": "CREATURE_MODEL SKIN_SIGHT SKIN_SCALES OPAQUE"
+  },
+  {
+   "at": 19606,
+   "key": "1ah4jd4.1ccnzu5",
+   "name": "",
+   "v": 82357,
+   "f": 169249,
+   "defs": "CREATURE_MODEL CREATURE_FORM SKIN_SIGHT SKIN_SCALES DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19608,
+   "key": "j5qjdu.mg1n27",
+   "name": "",
+   "v": 82334,
+   "f": 169226,
+   "defs": "CREATURE_MODEL SKIN_PRISM SKIN_SCALES SKIN_MORPHS OPAQUE"
+  },
+  {
+   "at": 19610,
+   "key": "103h67c.922dqt",
+   "name": "",
+   "v": 82415,
+   "f": 169307,
+   "defs": "CREATURE_MODEL SKIN_GLEAM SKIN_SCALES SKIN_MORPHS SKIN_BEND SKIN_TURN SKIN_LINED DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19612,
+   "key": "tshfsx.1yzerfs",
+   "name": "",
+   "v": 82357,
+   "f": 169249,
+   "defs": "CREATURE_MODEL CREATURE_FORM SKIN_GLEAM SKIN_SCALES DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19613,
+   "key": "uv2s26.17f0iy9",
+   "name": "",
+   "v": 82313,
+   "f": 169205,
+   "defs": "CREATURE_MODEL SKIN_WHIRL SKIN_SCALES OPAQUE"
+  },
+  {
+   "at": 19615,
+   "key": "tpo7zx.a81r5u",
+   "name": "",
+   "v": 82313,
+   "f": 169205,
+   "defs": "CREATURE_MODEL SKIN_PRISM SKIN_SCALES OPAQUE"
+  },
+  {
+   "at": 19617,
+   "key": "l8opzp.1qmedho",
+   "name": "",
+   "v": 3624,
+   "f": 10143,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19618,
+   "key": "1er4m4e.5pu2x9",
+   "name": "",
+   "v": 82296,
+   "f": 169165,
+   "defs": "WORLD_INSTANCED OPAQUE"
+  },
+  {
+   "at": 19619,
+   "key": "1ps6uz7.xwi0mg",
+   "name": "",
+   "v": 3376,
+   "f": 23919,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 19620,
+   "key": "exdswu.1fohjxn",
+   "name": "",
+   "v": 82290,
+   "f": 169182,
+   "defs": "NO_VERTEX_SNAP NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19622,
+   "key": "1rm6427.1vivemy",
+   "name": "",
+   "v": 82286,
+   "f": 169178,
+   "defs": "NO_VERTEX_SNAP WAKE OPAQUE"
+  },
+  {
+   "at": 19624,
+   "key": "16o5uqn.195bnly",
+   "name": "",
+   "v": 82272,
+   "f": 169164,
+   "defs": "NO_VERTEX_SNAP OPAQUE"
+  },
+  {
+   "at": 19629,
+   "key": "oy1u3x.xmxsho",
+   "name": "",
+   "v": 82269,
+   "f": 169161,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19632,
+   "key": "1lbx1.1o0os4g",
+   "name": "",
+   "v": 82266,
+   "f": 169158,
+   "defs": "NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19633,
+   "key": "k4tqxz.1c0hkug",
+   "name": "",
+   "v": 3266,
+   "f": 4860,
+   "defs": ""
+  },
+  {
+   "at": 19633,
+   "key": "e1pnry.1hdrhlv",
+   "name": "",
+   "v": 2525,
+   "f": 8520,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19633,
+   "key": "1u73n8v.1v7a6tz",
+   "name": "",
+   "v": 1807,
+   "f": 3833,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19633,
+   "key": "b1ee62.bw8gv7",
+   "name": "",
+   "v": 2327,
+   "f": 6615,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19633,
+   "key": "1i4gawk.oc6d7o",
+   "name": "",
+   "v": 5417,
+   "f": 32035,
+   "defs": "DOUBLE_SIDED OPAQUE M_WATER M_DUST M_EARTH M_FLAME M_FROST M_VENOM M_ICHOR M_SPORE M_ASH M_GLYPH M_STAR M_GAZE M_SHADOW M_SOUND"
+  },
+  {
+   "at": 19633,
+   "key": "174v268.15hpsxu",
+   "name": "",
+   "v": 7389,
+   "f": 30288,
+   "defs": "DOUBLE_SIDED OPAQUE M_WATER M_DUST M_EARTH M_FLAME M_FROST M_VENOM M_ICHOR M_SPORE M_ASH M_GLYPH M_STAR M_GAZE M_SHADOW M_SOUND"
+  },
+  {
+   "at": 19633,
+   "key": "stvzr5.dtwlai",
+   "name": "",
+   "v": 7436,
+   "f": 3351,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19634,
+   "key": "19l5n1w.1w50a97",
+   "name": "",
+   "v": 7451,
+   "f": 3366,
+   "defs": "FLAKE DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19634,
+   "key": "12o98kw.cynz05",
+   "name": "",
+   "v": 7450,
+   "f": 3365,
+   "defs": "DROP DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19634,
+   "key": "1rzbl1n.8kyyeu",
+   "name": "",
+   "v": 4646,
+   "f": 3032,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19634,
+   "key": "19pe7sm.1lxcguk",
+   "name": "",
+   "v": 1940,
+   "f": 2226,
+   "defs": ""
+  },
+  {
+   "at": 19634,
+   "key": "w23393.f08075",
+   "name": "",
+   "v": 1934,
+   "f": 2542,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19634,
+   "key": "1ubso3j.1mcbvrk",
+   "name": "",
+   "v": 3618,
+   "f": 17802,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 19634,
+   "key": "iktxzs.1ua5zat",
+   "name": "",
+   "v": 2318,
+   "f": 2187,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 19634,
+   "key": "iktxzs.uyhqwr",
+   "name": "",
+   "v": 2318,
+   "f": 2321,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 19636,
+   "key": "biysjt.19z4zk5",
+   "name": "",
+   "v": 82269,
+   "f": 169146,
+   "defs": "SURF_LIQUID"
+  },
+  {
+   "at": 19638,
+   "key": "1f6busb.adzrqh",
+   "name": "",
+   "v": 82268,
+   "f": 169145,
+   "defs": "SURF_GLASS"
+  },
+  {
+   "at": 19639,
+   "key": "crer5y.7w4voc",
+   "name": "",
+   "v": 1672,
+   "f": 2333,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 19640,
+   "key": "qyl0c1.10apv42",
+   "name": "",
+   "v": 1667,
+   "f": 2083,
+   "defs": ""
+  },
+  {
+   "at": 19641,
+   "key": "1f363jh.1o0os4g",
+   "name": "",
+   "v": 82247,
+   "f": 169158,
+   "defs": "NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 19642,
+   "key": "9g8g5n.12jw4v2",
+   "name": "",
+   "v": 2785,
+   "f": 5357,
+   "defs": ""
+  },
+  {
+   "at": 19643,
+   "key": "1y3sqk4.1n448k3",
+   "name": "",
+   "v": 82402,
+   "f": 169242,
+   "defs": "FOLIAGE SWAY NEAR_FIELD WORLD_INSTANCED DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19645,
+   "key": "2gpbhs.ggtqw5",
+   "name": "",
+   "v": 82401,
+   "f": 169241,
+   "defs": "FOLIAGE SWAY NEAR_FIELD WORLD_INSTANCED DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19646,
+   "key": "1nv2fqm.1i2nnsg",
+   "name": "",
+   "v": 2056,
+   "f": 3208,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19646,
+   "key": "1tmm8uv.19em7w3",
+   "name": "",
+   "v": 1684,
+   "f": 44403,
+   "defs": "FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19646,
+   "key": "d8yne.1auvb6h",
+   "name": "",
+   "v": 12562,
+   "f": 10100,
+   "defs": ""
+  },
+  {
+   "at": 19648,
+   "key": "zjkyf9.qer1nj",
+   "name": "CustomShaderMaterial<MeshBasicMaterial>",
+   "v": 23837,
+   "f": 20181,
+   "defs": "OPAQUE IS_FRAGMENT"
+  },
+  {
+   "at": 19649,
+   "key": "klpfm9.zdzm91",
+   "name": "",
+   "v": 2089,
+   "f": 65385,
+   "defs": "PALETTE_SIZE ANOMALY_FROM ANOMALY_TO PLAIN_FROM TONES_FROM ANOMALY_LIT_FROM FIRE_FROM FIRE_TO PLAIN_DEAR ANOMALY_LIT_DEAR FLAME_DEAR ANOMALY_DEAR FIRE_DEAR FIRE_EASE KEEP_MOST FOG_STEPS FOG_TAIL_STEPS SHAFT_STEPS LANTERN_SHAFT_STEPS LANTERN_SHAFT_LEAST OPAQUE"
+  },
+  {
+   "at": 19650,
+   "key": "1mnfn0x.dqiyp6",
+   "name": "",
+   "v": 1579,
+   "f": 3189,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 19650,
+   "key": "yy5k5l.1cc2kdy",
+   "name": "",
+   "v": 4473,
+   "f": 23263,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19650,
+   "key": "19d9omq.18scrjm",
+   "name": "",
+   "v": 19088,
+   "f": 15130,
+   "defs": "FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19650,
+   "key": "ew9ypf.1g54zy1",
+   "name": "",
+   "v": 19109,
+   "f": 15151,
+   "defs": "SKIN_MORPHS FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19651,
+   "key": "5bo97x.1nv0vql",
+   "name": "",
+   "v": 19136,
+   "f": 15178,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19651,
+   "key": "m0y8v3.diujxp",
+   "name": "",
+   "v": 19109,
+   "f": 15151,
+   "defs": "SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19652,
+   "key": "1h8wooj.164on99",
+   "name": "",
+   "v": 19157,
+   "f": 15199,
+   "defs": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19652,
+   "key": "12spo6x.gbm0l",
+   "name": "",
+   "v": 19178,
+   "f": 15220,
+   "defs": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "1682b5u.1pcwdro",
+   "name": "",
+   "v": 19157,
+   "f": 15199,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "1jz3scm.dnv6jk",
+   "name": "",
+   "v": 19157,
+   "f": 15199,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "12b7i78.wfm7k8",
+   "name": "",
+   "v": 19178,
+   "f": 15220,
+   "defs": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "adfu9o.w5kv7w",
+   "name": "",
+   "v": 19130,
+   "f": 15172,
+   "defs": "SKIN_MORPHS SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "o34dod.15uw1vj",
+   "name": "",
+   "v": 19137,
+   "f": 15179,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "1lmwp3h.4fd4b5",
+   "name": "",
+   "v": 19130,
+   "f": 15172,
+   "defs": "SKIN_MORPHS SKIN_QUIVER FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19653,
+   "key": "12oyljg.96sorq",
+   "name": "",
+   "v": 19157,
+   "f": 15199,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19654,
+   "key": "1yf5mkx.13pbmbn",
+   "name": "",
+   "v": 19179,
+   "f": 15221,
+   "defs": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19654,
+   "key": "1ppfe5x.ovsi2x",
+   "name": "",
+   "v": 19178,
+   "f": 15220,
+   "defs": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19654,
+   "key": "19d1ufy.174je32",
+   "name": "",
+   "v": 19178,
+   "f": 15220,
+   "defs": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19655,
+   "key": "14uns7c.1lzb5k4",
+   "name": "",
+   "v": 19130,
+   "f": 15172,
+   "defs": "SKIN_SCALES SKIN_BEYOND FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19655,
+   "key": "piygqr.1eok57l",
+   "name": "",
+   "v": 19157,
+   "f": 15199,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19655,
+   "key": "1wikmop.135u229",
+   "name": "",
+   "v": 19136,
+   "f": 15178,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19655,
+   "key": "x1mgs7.1eqxowd",
+   "name": "",
+   "v": 19157,
+   "f": 15199,
+   "defs": "SKIN_MORPHS SKIN_MORPHS_MORE SKIN_SCALES FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19656,
+   "key": "1ni8j0c.ez810q",
+   "name": "",
+   "v": 19129,
+   "f": 15171,
+   "defs": "SKIN_SCALES SKIN_GLOBE FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 19930,
+   "key": "1wy97t8.1787d8d",
+   "name": "",
+   "v": 8392,
+   "f": 5870,
+   "defs": "FIGURE_LIT DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19938,
+   "key": "9lf3jv.oxnzs8",
+   "name": "",
+   "v": 8519,
+   "f": 5997,
+   "defs": "FIGURE_SKIN FITTED_FIGURE FIGURE_EYES PLAYER_EYES FIGURE_FORM FIGURE_LIT UNDER_COAT DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19953,
+   "key": "bzo18m.19vip7b",
+   "name": "",
+   "v": 8372,
+   "f": 5850,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 19955,
+   "key": "bzo18m.zzeeg6",
+   "name": "",
+   "v": 8372,
+   "f": 5835,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 19955,
+   "key": "1qjs2by.glkv3g",
+   "name": "",
+   "v": 8366,
+   "f": 5829,
+   "defs": "CLEAR"
+  },
+  {
+   "at": 20049,
+   "key": "1ynytxu.7oniph",
+   "name": "",
+   "v": 8437,
+   "f": 5915,
+   "defs": "FIGURE_SKIN FITTED_FIGURE FIGURE_EYES DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 23646,
+   "key": "6hjia9.1ryh63g",
+   "name": ":near",
+   "v": 82257,
+   "f": 3378,
+   "defs": "NEAR_RELIEF NEAR_FADES"
+  },
+  {
+   "at": 23647,
+   "key": "1oc44rv.17fvq98",
+   "name": ":lit",
+   "v": 1806,
+   "f": 169164,
+   "defs": "NEAR_SHADE OPAQUE"
+  },
+  {
+   "at": 28781,
+   "key": "1muq4oc.1eikskx",
+   "name": "",
+   "v": 82290,
+   "f": 169182,
+   "defs": "FIGURE_LIT FIGURE_STONE OPAQUE"
+  },
+  {
+   "at": 28783,
+   "key": "1d9nd0y.86p14x",
+   "name": "",
+   "v": 82229,
+   "f": 169140,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 28786,
+   "key": "om289i.12w7bzv",
+   "name": "",
+   "v": 82268,
+   "f": 169160,
+   "defs": "FIGURE_LIT OPAQUE"
+  },
+  {
+   "at": 28789,
+   "key": "5ur5v7.jg4it2",
+   "name": "",
+   "v": 82438,
+   "f": 169330,
+   "defs": "FIGURE_SKIN FIGURE_LIT FIGURE_STONE UNDER_COAT FITTED_FIGURE PLAYER_EYES FIGURE_EYES FIGURE_BIND FIGURE_FORM OPAQUE"
+  },
+  {
+   "at": 28793,
+   "key": "dnsi91.1vphywy",
+   "name": "",
+   "v": 18082,
+   "f": 13611,
+   "defs": ""
+  },
+  {
+   "at": 28794,
+   "key": "bpmecb.kfqa3z",
+   "name": "",
+   "v": 18083,
+   "f": 13608,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 28810,
+   "key": "1vugwa0.1dakh2d",
+   "name": "",
+   "v": 82334,
+   "f": 169226,
+   "defs": "FIGURE_SKIN FITTED_FIGURE FIGURE_BIND FIGURE_EYES OPAQUE"
+  },
+  {
+   "at": 28821,
+   "key": "1nni07e.1qi9bup",
+   "name": "",
+   "v": 3169,
+   "f": 3359,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 28823,
+   "key": "4x4vki.1vhpjx1",
+   "name": "",
+   "v": 3331,
+   "f": 13275,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 28824,
+   "key": "1oqf9ac.uihj5o",
+   "name": "",
+   "v": 2255,
+   "f": 2322,
+   "defs": ""
+  },
+  {
+   "at": 28824,
+   "key": "18l0q01.19stp7d",
+   "name": "",
+   "v": 1836,
+   "f": 6854,
+   "defs": "DOUBLE_SIDED"
+  },
+  {
+   "at": 28825,
+   "key": "1klb210.14o0vpr",
+   "name": "",
+   "v": 82281,
+   "f": 169173,
+   "defs": "SHORE NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 28826,
+   "key": "o5waft.kfqa3z",
+   "name": "",
+   "v": 18064,
+   "f": 13608,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 28828,
+   "key": "hghz04.xu62x7",
+   "name": "",
+   "v": 82300,
+   "f": 169192,
+   "defs": "FOLIAGE SWAY DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 28829,
+   "key": "t6987d.vsqq2c",
+   "name": "",
+   "v": 82280,
+   "f": 169172,
+   "defs": "SWAY NEAR_CUT OPAQUE"
+  },
+  {
+   "at": 28831,
+   "key": "kqluj6.e00du9",
+   "name": "",
+   "v": 82287,
+   "f": 169179,
+   "defs": "NO_VERTEX_SNAP PANES OPAQUE"
+  },
+  {
+   "at": 28835,
+   "key": "rxq54a.1sk2lcz",
+   "name": "",
+   "v": 82286,
+   "f": 169178,
+   "defs": "NO_VERTEX_SNAP MOVE OPAQUE"
+  },
+  {
+   "at": 28836,
+   "key": "1i3hiv0.kub4tk",
+   "name": "",
+   "v": 82292,
+   "f": 169169,
+   "defs": "NO_VERTEX_SNAP SURF_GLASS"
+  },
+  {
+   "at": 28838,
+   "key": "1ociz4p.tbe3xr",
+   "name": "",
+   "v": 82306,
+   "f": 169183,
+   "defs": "NO_VERTEX_SNAP MOVE SURF_GLASS"
+  },
+  {
+   "at": 28840,
+   "key": "wp2ngc.1um1s05",
+   "name": "",
+   "v": 82262,
+   "f": 169154,
+   "defs": "SWAY OPAQUE"
+  },
+  {
+   "at": 28842,
+   "key": "1pakdoj.1e3qyii",
+   "name": "",
+   "v": 82286,
+   "f": 169178,
+   "defs": "NO_VERTEX_SNAP SWAY OPAQUE"
+  },
+  {
+   "at": 28990,
+   "key": "s2g5ox.jzvnw1",
+   "name": "",
+   "v": 1624,
+   "f": 5184,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 28991,
+   "key": "11n31cb.1ftfsxf",
+   "name": "",
+   "v": 1630,
+   "f": 3238,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 28992,
+   "key": "11n31cb.14rdkry",
+   "name": "",
+   "v": 1630,
+   "f": 2462,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 28992,
+   "key": "11n31cb.1et8n0e",
+   "name": "",
+   "v": 1630,
+   "f": 2766,
+   "defs": "OPAQUE"
+  },
+  {
+   "at": 29354,
+   "key": "j57pfc.lf9rch",
+   "name": "",
+   "v": 1698,
+   "f": 2034,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 29357,
+   "key": "1yc6hu.16t1ygx",
+   "name": "",
+   "v": 4146,
+   "f": 2130,
+   "defs": "DOUBLE_SIDED OPAQUE"
+  },
+  {
+   "at": 29364,
+   "key": "sd929a.3bgse3",
+   "name": "",
+   "v": 1696,
+   "f": 2032,
+   "defs": "FLIP_SIDED OPAQUE"
+  },
+  {
+   "at": 30096,
+   "key": "1k4ghps.1xbst0r",
+   "name": ":near",
+   "v": 82256,
+   "f": 3377,
+   "defs": "NEAR_RELIEF NEAR_LAID"
+  },
+  {
+   "at": 30098,
+   "key": "q9462o.mmuuvv",
+   "name": ":lit",
+   "v": 1830,
+   "f": 169188,
+   "defs": "NO_VERTEX_SNAP NEAR_SHADE OPAQUE"
+  },
+  {
+   "at": 30302,
+   "key": "82lbj.156hwaa",
+   "name": ":near",
+   "v": 82237,
+   "f": 3358,
+   "defs": "NEAR_RELIEF"
+  },
+  {
+   "at": 31008,
+   "key": "t029ek.1r9eix9",
+   "name": ":lit",
+   "v": 1821,
+   "f": 169179,
+   "defs": "SHORE NEAR_SHADE OPAQUE"
+  }
+ ],
+ "longs": [
+  [
+   2328,
+   1091
+  ],
+  [
+   3457,
+   3554
+  ],
+  [
+   7020,
+   948
+  ],
+  [
+   8168,
+   56
+  ],
+  [
+   8705,
+   57
+  ],
+  [
+   9139,
+   73
+  ],
+  [
+   9344,
+   244
+  ],
+  [
+   9638,
+   82
+  ],
+  [
+   9889,
+   88
+  ],
+  [
+   10020,
+   61
+  ],
+  [
+   10233,
+   55
+  ],
+  [
+   10289,
+   54
+  ],
+  [
+   10345,
+   53
+  ],
+  [
+   10398,
+   50
+  ],
+  [
+   10452,
+   60
+  ],
+  [
+   10513,
+   77
+  ],
+  [
+   10607,
+   72
+  ],
+  [
+   10680,
+   66
+  ],
+  [
+   10749,
+   55
+  ],
+  [
+   10804,
+   51
+  ],
+  [
+   10858,
+   54
+  ],
+  [
+   10934,
+   69
+  ],
+  [
+   11008,
+   59
+  ],
+  [
+   11112,
+   52
+  ],
+  [
+   11193,
+   67
+  ],
+  [
+   11280,
+   75
+  ],
+  [
+   11355,
+   50
+  ],
+  [
+   11432,
+   130
+  ],
+  [
+   11591,
+   92
+  ],
+  [
+   11766,
+   98
+  ],
+  [
+   11927,
+   55
+  ],
+  [
+   12024,
+   82
+  ],
+  [
+   12142,
+   66
+  ],
+  [
+   12208,
+   80
+  ],
+  [
+   12310,
+   66
+  ],
+  [
+   12385,
+   87
+  ],
+  [
+   12476,
+   56
+  ],
+  [
+   12533,
+   119
+  ],
+  [
+   12668,
+   55
+  ],
+  [
+   12727,
+   53
+  ],
+  [
+   12783,
+   54
+  ],
+  [
+   12845,
+   52
+  ],
+  [
+   12923,
+   52
+  ],
+  [
+   12992,
+   53
+  ],
+  [
+   13052,
+   106
+  ],
+  [
+   13175,
+   56
+  ],
+  [
+   13248,
+   56
+  ],
+  [
+   13311,
+   843
+  ],
+  [
+   14180,
+   51
+  ],
+  [
+   14236,
+   62
+  ],
+  [
+   14323,
+   50
+  ],
+  [
+   14384,
+   54
+  ],
+  [
+   14476,
+   52
+  ],
+  [
+   14566,
+   61
+  ],
+  [
+   14651,
+   72
+  ],
+  [
+   14731,
+   108
+  ],
+  [
+   14867,
+   221
+  ],
+  [
+   15091,
+   108
+  ],
+  [
+   15206,
+   66
+  ],
+  [
+   15333,
+   52
+  ],
+  [
+   15391,
+   53
+  ],
+  [
+   15465,
+   75
+  ],
+  [
+   15555,
+   77
+  ],
+  [
+   15685,
+   65
+  ],
+  [
+   15820,
+   57
+  ],
+  [
+   15911,
+   107
+  ],
+  [
+   16048,
+   216
+  ],
+  [
+   16267,
+   55
+  ],
+  [
+   16323,
+   231
+  ],
+  [
+   16603,
+   70
+  ],
+  [
+   16844,
+   2465
+  ],
+  [
+   19410,
+   249
+  ],
+  [
+   19664,
+   274
+  ],
+  [
+   19960,
+   90
+  ],
+  [
+   20057,
+   3226
+  ],
+  [
+   23283,
+   224
+  ],
+  [
+   23513,
+   153
+  ],
+  [
+   23668,
+   119
+  ],
+  [
+   23789,
+   108
+  ],
+  [
+   23899,
+   111
+  ],
+  [
+   24013,
+   4983
+  ],
+  [
+   28997,
+   184
+  ],
+  [
+   29185,
+   226
+  ],
+  [
+   29412,
+   143
+  ],
+  [
+   29556,
+   98
+  ],
+  [
+   29654,
+   96
+  ],
+  [
+   29751,
+   109
+  ],
+  [
+   29860,
+   95
+  ],
+  [
+   29959,
+   165
+  ],
+  [
+   30125,
+   102
+  ],
+  [
+   30229,
+   96
+  ],
+  [
+   30325,
+   95
+  ],
+  [
+   30421,
+   171
+  ],
+  [
+   30592,
+   110
+  ],
+  [
+   30704,
+   105
+  ],
+  [
+   30809,
+   120
+  ],
+  [
+   30930,
+   98
+  ],
+  [
+   31138,
+   83
+  ]
+ ],
+ "now": 31319.30000000028,
+ "info": {
+  "geometries": 174,
+  "textures": 27,
+  "programs": 149
+ }
+}

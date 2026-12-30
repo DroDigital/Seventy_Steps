@@ -1,0 +1,4198 @@
+[
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 30762,
+  "made": [
+   "render/sea.ts:67",
+   "render/worldScene.ts:73",
+   "main.ts:239"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "",
+  "key": "1qcl0fi"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251477,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:92",
+   "render/worldScene.ts:97",
+   "main.ts:239"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "6acw2n"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251503,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:70",
+   "render/worldScene.ts:81",
+   "main.ts:239"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW SNOW_ALONE NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1t20pg1"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251463,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:70",
+   "render/worldScene.ts:82",
+   "main.ts:239"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "10xhgvm"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251545,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:92",
+   "render/worldScene.ts:86",
+   "main.ts:239"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1d5ai87"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251505,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:92",
+   "render/worldScene.ts:91",
+   "main.ts:239"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "9lln24"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 11707,
+  "made": [
+   "render/halos.ts:95",
+   "render/worldLights.ts:137",
+   "main.ts:238"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "LIGHT=1",
+  "uses": "",
+  "key": "mi5cly"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 14103,
+  "made": [
+   "render/lightShafts.ts:137",
+   "main.ts:247"
+  ],
+  "side": 1,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "FLIP_SIDED",
+  "key": "7webcj"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 12115,
+  "made": [
+   "render/flames.ts:279",
+   "render/worldLights.ts:139",
+   "main.ts:238"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1ituyv9"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 11145,
+  "made": [
+   "render/flames.ts:289",
+   "render/worldLights.ts:139",
+   "main.ts:238"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1a5dqfh"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 11157,
+  "made": [
+   "render/flames.ts:299",
+   "render/worldLights.ts:139",
+   "main.ts:238"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1lflavy"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 10187,
+  "made": [
+   "render/emberBed.ts:149",
+   "render/worldLights.ts:140",
+   "main.ts:238"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "1jgl8gb"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251388,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/actorViews.ts:69",
+   "main.ts:270"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_COLOR",
+  "key": "1wa0zkh"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 19581,
+  "made": [
+   "render/particles.ts:184",
+   "main.ts:279"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "bz3da6"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 19621,
+  "made": [
+   "render/particles.ts:208",
+   "main.ts:279"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "MARKS_OWN=1",
+  "uses": "USE_INSTANCING",
+  "key": "14bat4s"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 19106,
+  "made": [
+   "render/bloodPools.ts:116",
+   "main.ts:281"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1hip7ay"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 71521,
+  "made": [
+   "render/sprites/batch.ts:6",
+   "render/creatureViews.ts:61",
+   "main.ts:283"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1kbpm2a"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 11675,
+  "made": [
+   "render/halos.ts:95",
+   "render/creatureGlow.ts:22",
+   "render/creatureViews.ts:81",
+   "main.ts:283"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "",
+  "key": "meui09"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251436,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL",
+  "uses": "USE_COLOR",
+  "key": "421zj8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251478,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS",
+  "uses": "USE_COLOR",
+  "key": "2nbxbt"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251532,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE=1",
+  "uses": "USE_COLOR",
+  "key": "jhgvgd"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251478,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES",
+  "uses": "USE_COLOR",
+  "key": "4l3axh"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251524,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL CREATURE_FORM",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "dwqwkq"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251574,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=9",
+  "uses": "USE_COLOR",
+  "key": "203tv1"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251616,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=2",
+  "uses": "USE_COLOR",
+  "key": "13u9cqj"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251614,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=5 SKIN_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1uxpa75"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251574,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=1",
+  "uses": "USE_COLOR",
+  "key": "bv9yqc"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251616,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=1",
+  "uses": "USE_COLOR",
+  "key": "j6l5iy"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251566,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:289",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL CREATURE_FORM SKIN_SCALES",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "tpn0w7"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251520,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS",
+  "uses": "USE_COLOR",
+  "key": "118dk4i"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251534,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE=12",
+  "uses": "USE_COLOR",
+  "key": "9p5x6v"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251520,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_QUIVER",
+  "uses": "USE_COLOR",
+  "key": "1lyqz01"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251574,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=3",
+  "uses": "USE_COLOR",
+  "key": "iv4ef6"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251618,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=11",
+  "uses": "USE_COLOR",
+  "key": "4exvdn"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251616,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=6",
+  "uses": "USE_COLOR",
+  "key": "1lb5tj"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251616,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=3",
+  "uses": "USE_COLOR",
+  "key": "akarw"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251520,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_BEYOND SKIN_SCALES",
+  "uses": "USE_COLOR",
+  "key": "wxux4u"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251608,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:289",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL CREATURE_FORM SKIN_BEYOND SKIN_SCALES",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1eh8gfg"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251560,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_LINED",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "4mkvft"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251574,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=6",
+  "uses": "USE_COLOR",
+  "key": "vj7vj1"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251564,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:297",
+   "render/models/modelBatch.ts:339"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS COLOSSUS_FUR",
+  "uses": "USE_COLOR",
+  "key": "f1zm3f"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251518,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_SHADE",
+  "uses": "USE_COLOR",
+  "key": "w9wge4"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251612,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_MORPHS_MORE=5 SKIN_SHADE SKIN_TURN=3",
+  "uses": "USE_COLOR",
+  "key": "hpmau8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251560,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1ydavr"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251656,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=2 SKIN_LINED",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1gh4jvp"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251518,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_MORPHS SKIN_TURN=0",
+  "uses": "USE_COLOR",
+  "key": "sczfbo"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251696,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=1 SKIN_SHADE SKIN_LINED",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1kng2x5"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251574,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SCALES SKIN_MORPHS SKIN_MORPHS_MORE=2",
+  "uses": "USE_COLOR",
+  "key": "zb7sh"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251518,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_GLOBE SKIN_SCALES",
+  "uses": "USE_COLOR",
+  "key": "a4l1su"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251518,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_SIGHT SKIN_SCALES",
+  "uses": "USE_COLOR",
+  "key": "b786k6"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251606,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:289",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL CREATURE_FORM SKIN_SIGHT SKIN_SCALES",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1dajx8s"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251722,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_GLEAM SKIN_SCALES SKIN_MORPHS SKIN_BEND=0 SKIN_TURN=0 SKIN_LINED",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "atwxnc"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251606,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:289",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL CREATURE_FORM SKIN_GLEAM SKIN_SCALES",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1vrejsh"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251560,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_PRISM SKIN_SCALES SKIN_MORPHS",
+  "uses": "USE_COLOR",
+  "key": "1m5netb"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251518,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_WHIRL SKIN_SCALES",
+  "uses": "USE_COLOR",
+  "key": "th05sn"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251518,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/models/modelBatch.ts:95",
+   "render/models/modelBatch.ts:196",
+   "render/models/modelViews.ts:92"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "CREATURE_MODEL SKIN_PRISM SKIN_SCALES",
+  "uses": "USE_COLOR",
+  "key": "acp1aa"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 13767,
+  "made": [
+   "render/boats/smoke.ts:88",
+   "render/boats/alertFx.ts:43",
+   "render/boats/alertView.ts:23",
+   "render/fightViews.ts:200"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1a7hc9k"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251461,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/boats/alertView.ts:24",
+   "render/fightViews.ts:200",
+   "main.ts:284"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "WORLD_INSTANCED",
+  "uses": "USE_INSTANCING USE_COLOR",
+  "key": "znzpwm"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 27295,
+  "made": [
+   "render/waterSheet.ts:17",
+   "render/fightViews.ts:203",
+   "main.ts:284"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1n0zvgl"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251472,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/passageViews.ts:163",
+   "render/hiddenViews.ts:81",
+   "main.ts:288"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1b22pyn"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251464,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/passageViews.ts:60",
+   "render/passageViews.ts:170",
+   "render/hiddenViews.ts:81"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP WAKE",
+  "uses": "USE_COLOR",
+  "key": "cxrzus"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251436,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/gateViews.ts:81",
+   "render/gateViews.ts:88"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP",
+  "uses": "USE_COLOR",
+  "key": "10tk7b8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251430,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/paperStand.ts:66",
+   "render/paperViews.ts:19",
+   "main.ts:292"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "ogl3jl"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251424,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/tomeStand.ts:108",
+   "render/tomeViews.ts:95",
+   "main.ts:296"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "k8tefy"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 8126,
+  "made": [
+   "render/wheelTracks.ts:143",
+   "render/hoofFx.ts:42",
+   "main.ts:304"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "",
+  "key": "iqtmm6"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 11045,
+  "made": [
+   "render/decals.ts:193",
+   "render/bossFx.ts:39",
+   "main.ts:325"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1pj82ns"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 5640,
+  "made": [
+   "render/azathothFloor.ts:61",
+   "render/bossFx.ts:40",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING DOUBLE_SIDED",
+  "key": "1bfqq3g"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 8942,
+  "made": [
+   "render/beams.ts:176",
+   "render/bossFx.ts:41",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "2tlrrw"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 37452,
+  "made": [
+   "render/bodyTrails.ts:177",
+   "render/bossFx.ts:56",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1eh96m4"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 37677,
+  "made": [
+   "render/fxSheets.ts:137",
+   "render/bossFx.ts:57",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "rtw2c"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 10787,
+  "made": [
+   "render/fxChips.ts:156",
+   "render/fxChips.ts:139",
+   "render/bossFx.ts:58",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "ixh8pg"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 10817,
+  "made": [
+   "render/fxChips.ts:156",
+   "render/fxChips.ts:139",
+   "render/bossFx.ts:58",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FLAKE",
+  "uses": "DOUBLE_SIDED",
+  "key": "ya0o2j"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 10815,
+  "made": [
+   "render/fxChips.ts:156",
+   "render/fxChips.ts:139",
+   "render/bossFx.ts:58",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "DROP",
+  "uses": "DOUBLE_SIDED",
+  "key": "63o00r"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 7678,
+  "made": [
+   "render/stanceFx.ts:67",
+   "render/bossFx.ts:68",
+   "main.ts:325"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING DOUBLE_SIDED",
+  "key": "1cldtsa"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4166,
+  "made": [
+   "render/shadows.ts:49",
+   "main.ts:327"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1t0f1h4"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4476,
+  "made": [
+   "render/swingTrails.ts:84",
+   "main.ts:334"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "cnfdb2"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 21420,
+  "made": [
+   "render/skyline.ts:122",
+   "render/skyline.ts:196",
+   "main.ts:335"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "15yshtm"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4505,
+  "made": [
+   "render/titanGlow.ts:36",
+   "render/skyline.ts:202",
+   "main.ts:335"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "8i8s71"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4639,
+  "made": [
+   "render/titanGlow.ts:49",
+   "render/skyline.ts:202",
+   "main.ts:335"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "12dcu58"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251415,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/lootKit.ts:82",
+   "render/foeLootFigures.ts:84",
+   "render/foeLootFigures.ts:503"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "SURF_LIQUID",
+  "uses": "USE_COLOR",
+  "key": "1vwhvxq"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251413,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/lootKit.ts:82",
+   "render/foeLootFigures.ts:118",
+   "render/foeLootFigures.ts:503"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "SURF_GLASS",
+  "uses": "USE_COLOR",
+  "key": "t7mee0"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4005,
+  "made": [
+   "render/beacons.ts:34",
+   "render/beacons.ts:32",
+   "render/worldLife.ts:64",
+   "main.ts:336"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1vlvzja"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 3750,
+  "made": [
+   "render/weather.ts:94",
+   "render/worldLife.ts:67",
+   "main.ts:336"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "",
+  "key": "ngylhg"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251405,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/dragTentacle.ts:24",
+   "render/worldLife.ts:69",
+   "main.ts:336"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1cybdc8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 8142,
+  "made": [
+   "render/footprints.ts:106",
+   "render/atm/steps.ts:19",
+   "render/atmosphere.ts:15",
+   "render/worldLife.ts:88"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1yzm0ba"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251644,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/nearGrass.ts:99",
+   "render/nearGrass.ts:118",
+   "render/nearGrass.ts:118"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FOLIAGE SWAY NEAR_FIELD=17.50 WORLD_INSTANCED",
+  "uses": "USE_INSTANCING USE_INSTANCING_COLOR USE_COLOR DOUBLE_SIDED",
+  "key": "1vqa623"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251642,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/nearGrass.ts:99",
+   "render/nearGrass.ts:120",
+   "render/atm/ground.ts:7"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FOLIAGE SWAY NEAR_FIELD=9.00 WORLD_INSTANCED",
+  "uses": "USE_INSTANCING USE_INSTANCING_COLOR USE_COLOR DOUBLE_SIDED",
+  "key": "36f427"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 5264,
+  "made": [
+   "render/creatureTracks.ts:97",
+   "render/worldLife.ts:94",
+   "main.ts:336"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING",
+  "key": "1w12b6y"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 46087,
+  "made": [
+   "render/sky.ts:70",
+   "main.ts:329"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "FLIP_SIDED",
+  "key": "3n0r24"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 67474,
+  "made": [
+   "render/postPass.ts:140",
+   "render/pipeline.ts:50",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "PALETTE_SIZE=240 ANOMALY_FROM=40 ANOMALY_TO=55 PLAIN_FROM=64 TONES_FROM=107 ANOMALY_LIT_FROM=131 FIRE_FROM=168 FIRE_TO=203 PLAIN_DEAR=0.00060 ANOMALY_LIT_DEAR=0.00060 FLAME_DEAR=0.00600 ANOMALY_DEAR=0.00600 FIRE_DEAR=0.00250 FIRE_EASE=3.500 KEEP_MOST=0.70 FOG_STEPS=16 FOG_TAIL_STEPS=6 SHAFT_STEPS=16 LANTERN_SHAFT_STEPS=8 LANTERN_SHAFT_LEAST=0.0040",
+  "uses": "",
+  "key": "ijdpch"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4768,
+  "made": [
+   "render/present.ts:16",
+   "render/pipeline.ts:63",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "6tl3ka"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 27736,
+  "made": [
+   "render/silhouetteCasters.ts:65",
+   "render/silhouetteCasters.ts:56",
+   "render/creatureViews.ts:73",
+   "main.ts:283"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING DOUBLE_SIDED",
+  "key": "17v5nf7"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34218,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "FLIP_SIDED",
+  "key": "sqf3aq"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34260,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS",
+  "uses": "FLIP_SIDED",
+  "key": "d0n7pt"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34314,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=1",
+  "uses": "FLIP_SIDED",
+  "key": "3vkxwz"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34260,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "86vnt9"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=9",
+  "uses": "FLIP_SIDED",
+  "key": "1sye3k9"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=2 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "u26cr7"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=5 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "50awae"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=1 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "12hdcq"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=1 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "c778fs"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34302,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "s7boug"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34316,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=12",
+  "uses": "FLIP_SIDED",
+  "key": "y6stcz"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34302,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER",
+  "uses": "FLIP_SIDED",
+  "key": "9n0d2j"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=3 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "4uqx68"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34400,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=11 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "1rpv81n"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=6 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "lp6xjj"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=3 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "1m33of6"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34302,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_SCALES SKIN_BEYOND",
+  "uses": "FLIP_SIDED",
+  "key": "1xijuos"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=6 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "8ij6u5"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34314,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=5",
+  "uses": "FLIP_SIDED",
+  "key": "16d6erb"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=2 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "19lhh6p"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34300,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_SCALES SKIN_GLOBE",
+  "uses": "FLIP_SIDED",
+  "key": "mklgt4"
+ },
+ {
+  "where": "into the world",
+  "name": ":near",
+  "size": 85635,
+  "made": [
+   "render/displaceField.ts:110",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_FADES",
+  "uses": "",
+  "key": "1w040lt"
+ },
+ {
+  "where": "into the world",
+  "name": ":lit",
+  "size": 170970,
+  "made": [
+   "render/displaceField.ts:131",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1tv52oe"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251472,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/figures.ts:93",
+   "render/figures.ts:111",
+   "render/investigator.ts:36"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FIGURE_LIT FIGURE_STONE",
+  "uses": "USE_COLOR",
+  "key": "a71t0t"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251369,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/finaleGrowth.ts:275",
+   "render/finaleMan.ts:34",
+   "render/finaleLook.ts:97"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_COLOR",
+  "key": "ouhm8d"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251428,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/figures.ts:93",
+   "render/figures.ts:111",
+   "render/investigator.ts:43"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FIGURE_LIT",
+  "uses": "USE_COLOR",
+  "key": "maawfz"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251768,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/figures.ts:93",
+   "render/playerBody.ts:199",
+   "render/figureModels.ts:83"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FIGURE_SKIN FIGURE_LIT FIGURE_STONE UNDER_COAT FITTED_FIGURE PLAYER_EYES FIGURE_EYES FIGURE_BIND FIGURE_FORM",
+  "uses": "USE_COLOR",
+  "key": "lzq8g8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 22662,
+  "made": [
+   "render/debrisSparks.ts:43",
+   "render/debrisSparks.ts:16",
+   "render/debris.ts:52",
+   "main.ts:244"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "USE_UV USE_COLOR_ALPHA",
+  "uses": "USE_UV USE_COLOR_ALPHA",
+  "key": "1bsbxmg"
+ },
+ {
+  "where": "into the world",
+  "name": "CustomShaderMaterial<MeshBasicMaterial>",
+  "size": 44018,
+  "made": [
+   "render/debrisMaterial.ts:8",
+   "render/debris.ts:56",
+   "main.ts:244"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING USE_INSTANCING_COLOR",
+  "key": "10z1i40"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 31693,
+  "made": [
+   "ui/fxVolumes.ts:21",
+   "ui/fxLab.ts:57",
+   "main.ts:467"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_COLOR",
+  "key": "1gvsrsd"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 31691,
+  "made": [
+   "render/moonShadow.ts:25"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "1gu6d8o"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251560,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/figures.ts:93",
+   "render/figureModels.ts:94",
+   "render/figureSkin.ts:74"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FIGURE_SKIN FITTED_FIGURE FIGURE_BIND FIGURE_EYES",
+  "uses": "USE_COLOR",
+  "key": "8y8f41"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 6528,
+  "made": [
+   "render/signViews.ts:99",
+   "render/signViews.ts:148",
+   "render/signViews.ts:170",
+   "render/signViews.ts:265"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1btlhow"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 16606,
+  "made": [
+   "render/portalViews.ts:75",
+   "render/portalViews.ts:117",
+   "render/portalViews.ts:210",
+   "main.ts:652"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1gtzklr"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4577,
+  "made": [
+   "render/poiFx.ts:128",
+   "render/poiFx.ts:150",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "",
+  "key": "1vreeq8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 8690,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:151",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1pi9cqz"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251454,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:70",
+   "render/terrainMesh.ts:413",
+   "render/terrainMesh.ts:343"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1dr98x5"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 31672,
+  "made": [
+   "render/moonShadow.ts:25"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "aastk7"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251492,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "FOLIAGE SWAY",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "1c7y8es"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251452,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SWAY NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1s5j752"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251466,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP PANES",
+  "uses": "USE_COLOR",
+  "key": "f25uff"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251464,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/siteMaterials.ts:80",
+   "render/siteMeshes.ts:611",
+   "render/siteMeshes.ts:784"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP MOVE",
+  "uses": "USE_COLOR",
+  "key": "u6iz17"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251461,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/siteMaterials.ts:80",
+   "render/siteMeshes.ts:611",
+   "render/siteMeshes.ts:784"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "NO_VERTEX_SNAP SURF_GLASS",
+  "uses": "USE_COLOR",
+  "key": "ig3nah"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251489,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/siteMaterials.ts:80",
+   "render/siteMeshes.ts:611",
+   "render/siteMeshes.ts:784"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "NO_VERTEX_SNAP MOVE SURF_GLASS",
+  "uses": "USE_COLOR",
+  "key": "1mh3ioi"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251416,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:811"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SWAY",
+  "uses": "USE_COLOR",
+  "key": "bcq9tl"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 251464,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:811"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP SWAY",
+  "uses": "USE_COLOR",
+  "key": "1w9bf8o"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 6808,
+  "made": [
+   "render/softParticles.ts:46",
+   "render/pipeline.ts:54",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "s6v2m2"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4868,
+  "made": [
+   "render/bloom.ts:32",
+   "render/bloom.ts:39",
+   "render/pipeline.ts:51",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "zloczm"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4092,
+  "made": [
+   "render/bloom.ts:32",
+   "render/bloom.ts:47",
+   "render/pipeline.ts:51",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "1kz4uof"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4396,
+  "made": [
+   "render/bloom.ts:32",
+   "render/bloom.ts:51",
+   "render/pipeline.ts:51",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "ejya2w"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 3732,
+  "made": [
+   "render/moonShadow.ts:76"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1wb3z7y"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 6276,
+  "made": [
+   "render/foliageShadow.ts:17",
+   "render/foliageShadow.ts:58",
+   "render/moonShadow.ts:131",
+   "render/pipeline.ts:84"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "wjb5w1"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 3728,
+  "made": [
+   "render/lanternShadow.ts:15"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "FLIP_SIDED",
+  "key": "1qpegj5"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85637,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND",
+  "uses": "",
+  "key": "1nohudh"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171042,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "40y7cd"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85623,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF SNOW",
+  "uses": "",
+  "key": "n09vou"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171068,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "kowu01"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171028,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "l2zspa"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85665,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND SNOW",
+  "uses": "",
+  "key": "2mxbbw"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171110,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "glpo01"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171070,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1pet0mm"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85614,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF",
+  "uses": "",
+  "key": "q712mo"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171037,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "923ug5"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 170989,
+  "made": [
+   "render/displaceField.ts:131",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "zuurhw"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85595,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF",
+  "uses": "",
+  "key": "1qhmawv"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85654,
+  "made": [
+   "render/displaceField.ts:110",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_FADES",
+  "uses": "",
+  "key": "sdtw4a"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171019,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "16bgmfl"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85682,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF SWAY NEAR_FADES",
+  "uses": "",
+  "key": "t0rt1y"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171017,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SWAY NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1g9yaig"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85652,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_LAID",
+  "uses": "",
+  "key": "1htbaqh"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251416,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/figures.ts:93",
+   "render/figures.ts:201",
+   "render/figures.ts:222"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "WAKE",
+  "uses": "USE_COLOR",
+  "key": "18aq5jd"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85692,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_FADES NEAR_LAID",
+  "uses": "",
+  "key": "7ezzez"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251466,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/siteMaterials.ts:80",
+   "render/siteMeshes.ts:611",
+   "render/siteMeshes.ts:784"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP TREAD",
+  "uses": "USE_COLOR",
+  "key": "tdy9i"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251424,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:811"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SURF_WAX",
+  "uses": "USE_COLOR",
+  "key": "pwzyl0"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251415,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "16pjg2t"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251496,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:92",
+   "render/terrainMesh.ts:351",
+   "render/terrainMesh.ts:343"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "12a63nn"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85656,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND",
+  "uses": "",
+  "key": "1mlt692"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171061,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "bg4lbl"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251416,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:832"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "MOVE",
+  "uses": "USE_COLOR",
+  "key": "1c2p5y"
+ },
+ {
+  "where": "hub",
+  "name": "",
+  "size": 251430,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:811"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SURF_MIRROR",
+  "uses": "USE_COLOR",
+  "key": "y49asv"
+ },
+ {
+  "where": "providence",
+  "name": "",
+  "size": 251482,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:70",
+   "render/terrainMesh.ts:414",
+   "render/terrainMesh.ts:343"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1m3uf1c"
+ },
+ {
+  "where": "providence",
+  "name": ":near",
+  "size": 85642,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF SNOW",
+  "uses": "",
+  "key": "4n98p5"
+ },
+ {
+  "where": "providence",
+  "name": ":lit",
+  "size": 171047,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "dz3yb8"
+ },
+ {
+  "where": "mountains",
+  "name": "",
+  "size": 251522,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:70",
+   "render/terrainMesh.ts:413",
+   "render/terrainMesh.ts:343"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW SNOW_ALONE NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "1vju7sd"
+ },
+ {
+  "where": "mountains",
+  "name": ":lit",
+  "size": 171087,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "bikiyl"
+ },
+ {
+  "where": "mountains",
+  "name": "",
+  "size": 251524,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:92",
+   "render/terrainMesh.ts:351",
+   "render/terrainMesh.ts:343"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "l2hr2i"
+ },
+ {
+  "where": "mountains",
+  "name": ":near",
+  "size": 85684,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND SNOW",
+  "uses": "",
+  "key": "4n01j3"
+ },
+ {
+  "where": "mountains",
+  "name": ":lit",
+  "size": 171089,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1y2s53o"
+ },
+ {
+  "where": "dreamlands",
+  "name": "",
+  "size": 251441,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "MOVE SURF_GLASS",
+  "uses": "USE_COLOR",
+  "key": "1xilc4z"
+ },
+ {
+  "where": "rlyeh",
+  "name": "",
+  "size": 251428,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/yaddithGho/materials.ts:15",
+   "render/yaddithGho/cryptMeshes.ts:12",
+   "render/siteMeshes.ts:812"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "BAKED_GLOW",
+  "uses": "USE_COLOR",
+  "key": "1jgygpa"
+ },
+ {
+  "where": "rlyeh",
+  "name": "",
+  "size": 251460,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/yaddithGho/materials.ts:30",
+   "render/yaddithGho/cryptMeshes.ts:9",
+   "render/siteMeshes.ts:812"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "BAKED_GLOW CARVED",
+  "uses": "USE_COLOR",
+  "key": "1r7hj1p"
+ },
+ {
+  "where": "rlyeh",
+  "name": "",
+  "size": 5168,
+  "made": [
+   "render/yaddithGho/embers.ts:49",
+   "render/yaddithGho/cryptMeshes.ts:14",
+   "render/siteMeshes.ts:812",
+   "core/slicer.ts:16"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "13pwjwc"
+ },
+ {
+  "where": "beyond",
+  "name": "",
+  "size": 251452,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "MOVE SURF_WAX",
+  "uses": "USE_COLOR",
+  "key": "7swf8n"
+ },
+ {
+  "where": "cloud_summit",
+  "name": "",
+  "size": 251564,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/terrainMesh.ts:92",
+   "render/terrainMesh.ts:351",
+   "render/terrainMesh.ts:343"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "9ea8cr"
+ },
+ {
+  "where": "cloud_summit",
+  "name": ":lit",
+  "size": 171129,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "s98v6l"
+ },
+ {
+  "where": "by arkham_streets",
+  "name": "",
+  "size": 27276,
+  "made": [
+   "render/waterSheet.ts:17",
+   "render/poolMesh.ts:127",
+   "render/courtLife.ts:163",
+   "render/worldLife.ts:126"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "USE_COLOR DOUBLE_SIDED",
+  "key": "g5b6ft"
+ },
+ {
+  "where": "by arkham_streets",
+  "name": "",
+  "size": 9455,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:140",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "21bt8g"
+ },
+ {
+  "where": "by arkham_streets",
+  "name": "",
+  "size": 9178,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:147",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1ruyd87"
+ },
+ {
+  "where": "by dunwich_village",
+  "name": "",
+  "size": 9104,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:144",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "xn54x"
+ },
+ {
+  "where": "by dunwich_village",
+  "name": "",
+  "size": 8685,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:145",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1147alw"
+ },
+ {
+  "where": "by prov_benefit",
+  "name": "",
+  "size": 13494,
+  "made": [
+   "render/bossFogShader.ts:311",
+   "render/bossFog.ts:100",
+   "render/bossFog.ts:145",
+   "render/worldLife.ts:138"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "ei8vvg"
+ },
+ {
+  "where": "by dream_zin",
+  "name": "",
+  "size": 251453,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/doorShapes.ts:179",
+   "render/doorViews.ts:88",
+   "render/doorViews.ts:160"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP NEAR_CUT",
+  "uses": "USE_COLOR",
+  "key": "x5ydi4"
+ },
+ {
+  "where": "by lattice_vertex",
+  "name": ":lit",
+  "size": 171018,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1ym8yll"
+ },
+ {
+  "where": "arkham",
+  "name": "",
+  "size": 251418,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/worldScene.ts:139"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "PANES",
+  "uses": "USE_COLOR",
+  "key": "f77jgw"
+ },
+ {
+  "where": "arkham",
+  "name": "",
+  "size": 251443,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:832"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "MOVE SURF_LIQUID",
+  "uses": "USE_COLOR",
+  "key": "d33sjz"
+ },
+ {
+  "where": "by arkham_heath",
+  "name": "",
+  "size": 13494,
+  "made": [
+   "render/bossFogShader.ts:311",
+   "render/bossFog.ts:100",
+   "render/bossFog.ts:145",
+   "render/worldLife.ts:138"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "kjusto"
+ },
+ {
+  "where": "by arkham_heath",
+  "name": "",
+  "size": 9178,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:147",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1s3a607"
+ },
+ {
+  "where": "by dunwich_hills",
+  "name": "",
+  "size": 251463,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/propMeshes.ts:349",
+   "render/propMeshes.ts:519",
+   "render/siteMeshes.ts:811"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "NO_VERTEX_SNAP SURF_LIQUID",
+  "uses": "USE_COLOR",
+  "key": "pwc72d"
+ },
+ {
+  "where": "by dunwich_hills",
+  "name": "",
+  "size": 9104,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:144",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1evz2ob"
+ },
+ {
+  "where": "by dunwich_hills",
+  "name": "",
+  "size": 8685,
+  "made": [
+   "render/poiFx.ts:112",
+   "render/poiFx.ts:145",
+   "render/poiFx.ts:164",
+   "render/poiFx.ts:188"
+  ],
+  "side": 2,
+  "blending": 5,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "urbgpi"
+ },
+ {
+  "where": "by dream_cavern",
+  "name": "",
+  "size": 251417,
+  "made": [
+   "render/worldMaterial.ts:380",
+   "render/doorShapes.ts:179",
+   "render/doorViews.ts:88",
+   "render/doorViews.ts:160"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP",
+  "uses": "USE_COLOR",
+  "key": "186zhf"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 22662,
+  "made": [
+   "render/debrisSparks.ts:43",
+   "render/debrisSparks.ts:16",
+   "render/debris.ts:52",
+   "main.ts:244"
+  ],
+  "side": 0,
+  "blending": 5,
+  "transparent": true,
+  "defines": "USE_UV USE_COLOR_ALPHA",
+  "uses": "USE_UV USE_COLOR_ALPHA",
+  "key": "11jeayf"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 67474,
+  "made": [
+   "render/postPass.ts:140",
+   "render/pipeline.ts:50",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "PALETTE_SIZE=240 ANOMALY_FROM=40 ANOMALY_TO=55 PLAIN_FROM=64 TONES_FROM=107 ANOMALY_LIT_FROM=131 FIRE_FROM=168 FIRE_TO=203 PLAIN_DEAR=0.00060 ANOMALY_LIT_DEAR=0.00060 FLAME_DEAR=0.00600 ANOMALY_DEAR=0.00600 FIRE_DEAR=0.00250 FIRE_EASE=3.500 KEEP_MOST=0.70 FOG_STEPS=16 FOG_TAIL_STEPS=6 SHAFT_STEPS=16 LANTERN_SHAFT_STEPS=8 LANTERN_SHAFT_LEAST=0.0040",
+  "uses": "",
+  "key": "13udtyy"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 4768,
+  "made": [
+   "render/present.ts:16",
+   "render/pipeline.ts:63",
+   "main.ts:171"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "",
+  "key": "8zawf1"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 27736,
+  "made": [
+   "render/silhouetteCasters.ts:65",
+   "render/silhouetteCasters.ts:56",
+   "render/creatureViews.ts:73",
+   "main.ts:283"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "USE_INSTANCING DOUBLE_SIDED",
+  "key": "1azee1v"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34218,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "",
+  "uses": "FLIP_SIDED",
+  "key": "1n41t8a"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34260,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS",
+  "uses": "FLIP_SIDED",
+  "key": "1tk3f2x"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34314,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=1",
+  "uses": "FLIP_SIDED",
+  "key": "k4zubv"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34260,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "dgeeid"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=9",
+  "uses": "FLIP_SIDED",
+  "key": "473bqp"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=2 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "dux8yz"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=5 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "9dt0tq"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=1 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "ooj5le"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=1 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "ti659s"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34302,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "pk5svk"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34316,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=12",
+  "uses": "FLIP_SIDED",
+  "key": "enk3sb"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34302,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER",
+  "uses": "FLIP_SIDED",
+  "key": "hfmhbn"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=3 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "49dkko"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34400,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=11 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "1i1cgdf"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=6 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "2pt96v"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34398,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_QUIVER SKIN_MORPHS_MORE=3 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "1ez2dui"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34302,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_SCALES SKIN_BEYOND",
+  "uses": "FLIP_SIDED",
+  "key": "hrvhj8"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=6 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "1t54cgl"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34314,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=5",
+  "uses": "FLIP_SIDED",
+  "key": "wbh1nz"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34356,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_MORPHS SKIN_MORPHS_MORE=2 SKIN_SCALES",
+  "uses": "FLIP_SIDED",
+  "key": "nlr5ax"
+ },
+ {
+  "where": "into the world",
+  "name": "",
+  "size": 34300,
+  "made": [
+   "render/models/modelBatch.ts:249",
+   "render/models/modelViews.ts:92",
+   "render/models/modelViews.ts:95",
+   "render/creatureViews.ts:85"
+  ],
+  "side": 1,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SKIN_SCALES SKIN_GLOBE",
+  "uses": "FLIP_SIDED",
+  "key": "1plp3vk"
+ },
+ {
+  "where": "into the world",
+  "name": ":near",
+  "size": 85635,
+  "made": [
+   "render/displaceField.ts:110",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_FADES",
+  "uses": "",
+  "key": "1nnks5y"
+ },
+ {
+  "where": "into the world",
+  "name": ":lit",
+  "size": 170970,
+  "made": [
+   "render/displaceField.ts:131",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1wibkux"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85637,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND",
+  "uses": "",
+  "key": "1zctns"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171042,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1y1mk2u"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85623,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF SNOW",
+  "uses": "",
+  "key": "8cv129"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171068,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1qj2dnk"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171028,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "wh150b"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85665,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND SNOW",
+  "uses": "",
+  "key": "1ve8atd"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171110,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "h58s3i"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171070,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1qfcde5"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85614,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF",
+  "uses": "",
+  "key": "rmnh2r"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171037,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1sha5y0"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 170989,
+  "made": [
+   "render/displaceField.ts:131",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "2unzx1"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85595,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF",
+  "uses": "",
+  "key": "ez9pqg"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85654,
+  "made": [
+   "render/displaceField.ts:110",
+   "render/displaceField.ts:542",
+   "render/displaceField.ts:553",
+   "render/displaceField.ts:561"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_FADES",
+  "uses": "",
+  "key": "vpk635"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171019,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "tzmixe"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85682,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF SWAY NEAR_FADES",
+  "uses": "",
+  "key": "3qojrt"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171017,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SWAY NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "16qbhf1"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85652,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_LAID",
+  "uses": "",
+  "key": "1jzsj6w"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85692,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_FADES NEAR_LAID",
+  "uses": "",
+  "key": "3axwe"
+ },
+ {
+  "where": "hub",
+  "name": ":near",
+  "size": 85656,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND",
+  "uses": "",
+  "key": "1rlk5w3"
+ },
+ {
+  "where": "hub",
+  "name": ":lit",
+  "size": 171061,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "4ffkr0"
+ },
+ {
+  "where": "providence",
+  "name": ":near",
+  "size": 85642,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF SNOW",
+  "uses": "",
+  "key": "xsonca"
+ },
+ {
+  "where": "providence",
+  "name": ":lit",
+  "size": 171047,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "lgictj"
+ },
+ {
+  "where": "mountains",
+  "name": ":lit",
+  "size": 171087,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "16xxrkm"
+ },
+ {
+  "where": "mountains",
+  "name": ":near",
+  "size": 85684,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF LAID_GROUND SNOW",
+  "uses": "",
+  "key": "1ukjetm"
+ },
+ {
+  "where": "mountains",
+  "name": ":lit",
+  "size": 171089,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "zwmqs1"
+ },
+ {
+  "where": "cloud_summit",
+  "name": ":lit",
+  "size": 171129,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "SHORE LAID_GROUND SNOW SNOW_ALONE NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "qohkis"
+ },
+ {
+  "where": "by hub_archive",
+  "name": "",
+  "size": 13494,
+  "made": [
+   "render/bossFogShader.ts:311",
+   "render/bossFog.ts:100",
+   "render/bossFog.ts:145",
+   "render/worldLife.ts:138"
+  ],
+  "side": 2,
+  "blending": 1,
+  "transparent": true,
+  "defines": "",
+  "uses": "DOUBLE_SIDED",
+  "key": "1trr6q4"
+ },
+ {
+  "where": "by dunwich_sentinel",
+  "name": ":lit",
+  "size": 171018,
+  "made": [
+   "render/displaceField.ts:131"
+  ],
+  "side": 0,
+  "blending": 1,
+  "transparent": false,
+  "defines": "NO_VERTEX_SNAP NEAR_SHADE",
+  "uses": "USE_COLOR",
+  "key": "1500rhm"
+ },
+ {
+  "where": "by dream_ulthar",
+  "name": ":near",
+  "size": 85633,
+  "made": [
+   "render/displaceField.ts:110"
+  ],
+  "side": 0,
+  "blending": 0,
+  "transparent": false,
+  "defines": "NEAR_RELIEF NEAR_LAID",
+  "uses": "",
+  "key": "xeciqf"
+ }
+]

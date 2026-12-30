@@ -1,0 +1,33 @@
+// Pictures of the concepts' page. usage: node page_shot.mjs <out dir> <shots: name,WxH,scale,id,time,line[,full][,new]> ...
+import { createRequire } from 'node:module';
+import { mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { join, extname } from 'node:path';
+const require = createRequire(import.meta.url);
+const { chromium } = require('/opt/node-tools/node_modules/playwright');
+const [out, ...shots] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const root = new URL('../concepts/page/', import.meta.url).pathname;
+const type = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = createServer((q, r) => { let p = new URL(q.url, 'http://x').pathname; if (p === '/') p = '/index.html'; const f = join(root, p); if (!existsSync(f)) return void r.writeHead(404).end(); r.writeHead(200, { 'content-type': type[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f)); });
+await new Promise((d) => server.listen(0, '127.0.0.1', d));
+const browser = await chromium.launch();
+await Promise.all(shots.map(async (s) => {
+  const [name, size, scale, id, time, line, ...more] = s.split(',');
+  const [width, height] = size.split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: Number(scale) });
+  page.on('console', (m) => /error|warn/i.test(m.type()) && console.log(name, m.text()));
+  page.on('pageerror', (e) => console.log(name, 'PAGEERROR', e.message));
+  await page.goto(`http://127.0.0.1:${server.address().port}/#${id}`);
+  await page.waitForTimeout(600);
+  if (more.includes('new')) await page.click('#who');
+  if (more.includes('fill')) await page.evaluate(() => document.getElementById('stage').classList.add('fill'));
+  if (more.includes('today')) await page.evaluate(() => document.getElementById('old').click());
+  await page.waitForTimeout(500);
+  await page.evaluate(([i, t, l]) => window.shoot(i, t, l), [id, Number(time), Number(line)]);
+  await page.waitForTimeout(1000);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 0) console.log(name, 'sideways scroll', wide);
+  await page.screenshot({ path: `${out}/${name}.png`, fullPage: more.includes('full') });
+}));
+await browser.close(); server.close();
