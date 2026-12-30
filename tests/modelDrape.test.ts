@@ -1,8 +1,9 @@
 /**
  * A long garment hung as cloth (render/models/modelDrape.ts): on a body made here (two legs and a robe of eight columns, as
  * tools/creatures/drape.py makes them), the cloth hangs where the clip has it when nothing moves, a thigh lifted into it pushes it out and
- * does not go through, the ring stretches no further than it may, and the frame rate does not change where it comes to rest (the built
- * robes: tests/modelDrapeBuilt.test.ts).
+ * does not go through, the ring stretches no further than it may, and the frame rate does not change where it comes to rest; it goes with
+ * its wearer, trailing a little, comes home when they stop, and stands out from them as they spin (the built robes:
+ * tests/modelDrapeBuilt.test.ts).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -50,17 +51,21 @@ function lifted(m: CreatureModel, deg: number, rig = false): Pose {
   return pose;
 }
 
-/** Where each column's fold and hem hang after `seconds` at `fps` (`pose` at each moment), from the cloth laid where the clip has it at
- * rest; `each`, if given, is shown them every frame. */
+/** Where each column's fold and hem hang about the body after `seconds` at `fps` (`pose` at each moment), from the cloth laid where the clip
+ * has it at rest; `each`, if given, is shown them every frame; `way`: where the body goes meanwhile, and how it turns. */
 type Hung = { folds: number[][]; hems: number[][] };
-function run(m: CreatureModel, pose: (t: number) => Pose, seconds: number, fps: number, each?: (h: Hung, t: number) => void): Hung & { out: Float32Array } {
+function run(m: CreatureModel, pose: (t: number) => Pose, seconds: number, fps: number, each?: (h: Hung, t: number) => void, way: (t: number) => { z?: number; yaw?: number } = () => ({})): Hung & { out: Float32Array } {
   const n = m.bones.length;
   const [s, chains, out] = [createScratch(n), createChains(m, 0), new Float32Array(n * 12)];
   const place = { x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
-  const at = (i: number): number[] => [chains.drape.p[i * 3], chains.drape.p[i * 3 + 1], chains.drape.p[i * 3 + 2]];
+  const at = (i: number): number[] => {
+    const [x, y, z] = [chains.drape.p[i * 3], chains.drape.p[i * 3 + 1], chains.drape.p[i * 3 + 2] - place.z];
+    return [x * Math.cos(place.yaw) - z * Math.sin(place.yaw), y, z * Math.cos(place.yaw) + x * Math.sin(place.yaw)];
+  };
   const hung = (): Hung => ({ folds: Array.from({ length: N }, (_, c) => at(c * 2)), hems: Array.from({ length: N }, (_, c) => at(c * 2 + 1)) });
   boneMatrices(m, createPose(n), place, s, out, 0, chains, 1 / fps, 0);
   for (let t = 0; t < seconds; t += 1 / fps) {
+    Object.assign(place, way(t));
     boneMatrices(m, pose(t), place, s, out, 0, chains, 1 / fps, t);
     each?.(hung(), t);
   }
@@ -150,6 +155,34 @@ describe('a robe hung as cloth', () => {
       expect(dist(slow.hems[c], fast.hems[c]), `hem ${c}`).toBeLessThan(0.015);
     }
     for (const v of [...slow.out, ...fast.out]) expect(Number.isFinite(v)).toBe(true);
+  });
+
+  it('goes with its wearer: at a run it trails by no more than a hand, and a second and a half after they stop it hangs as it hung', () => {
+    const m = body();
+    let behind = 0;
+    const still = createPose(m.bones.length);
+    const h = run(m, () => still, 3.5, 60, (now, t) => {
+      if (t > 1 && t < 2) behind = Math.max(behind, ...now.hems.map((p, c) => dist(p, ring(0.26, 0.05, c))));
+    }, (t) => ({ z: 3.4 * Math.min(t, 2) }));
+    expect(behind, 'how far a hem trails at a run').toBeLessThan(0.3);
+    expect(behind, 'it does trail').toBeGreaterThan(0.05);
+    for (let c = 0; c < N; c++) {
+      expect(dist(h.folds[c], ring(0.24, 0.5, c)), `fold ${c}`).toBeLessThan(0.04);
+      expect(dist(h.hems[c], ring(0.26, 0.05, c)), `hem ${c}`).toBeLessThan(0.06);
+    }
+  });
+
+  it('stands out from a wearer who spins round, and comes round with them', () => {
+    const m = body();
+    const still = createPose(m.bones.length);
+    const h = run(m, () => still, 1.5, 60, undefined, (t) => ({ yaw: 9 * t }));
+    const wide = h.hems.reduce((sum, p) => sum + Math.hypot(p[0], p[2]) / N, 0);
+    expect(wide, 'how far off its middle the hem goes (0.26 at rest)').toBeGreaterThan(0.3);
+    for (let c = 0; c < N; c++) {
+      const [f, r] = [h.folds[c], ring(0.24, 0.5, c)];
+      const off = Math.acos((f[0] * r[0] + f[2] * r[2]) / (Math.hypot(f[0], f[2]) * 0.24));
+      expect((off * 180) / Math.PI, `fold ${c}, degrees behind its own side of the body`).toBeLessThan(25);
+    }
   });
 
   it('comes back to where the clip has it after the pose jumps in a frame (a body placed, a clip cut short): it does not tangle', () => {

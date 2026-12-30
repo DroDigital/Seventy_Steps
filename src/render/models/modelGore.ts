@@ -43,6 +43,8 @@ export const MODEL_GORE = {
   gape: 1.45, // a killing cut that could not go through a limb opens it so much wider
 };
 
+type Point = readonly [x: number, y: number, z: number];
+
 export interface GoreContext {
   id: Entity; model: CreatureModel; skin: string; key: string; mats: Float32Array; scale: number; rows: Float32Array; o: number; time: number; dissolve: number;
   spent?: boolean; // it has long been dead
@@ -50,6 +52,8 @@ export interface GoreContext {
   carve?: Carve; // has what is left of it drawn; none: it is not
   falls?: FallenBlows;
   jolt?: (blow: Blow, bone: number, x: number, y: number, z: number) => void;
+  /** Told of every blow that met it, whether or not it leaves a mark: the part of it that was nearest, the place on that one's skin, and the way that faces, in the world. */
+  met?: (blow: Blow, hit: PartHit, at: Point, out: Point) => void;
 }
 
 export interface ModelGore {
@@ -72,6 +76,15 @@ export interface ModelGore {
 const P = { x: 0, y: 0, z: 0 };
 const AXIS = { x: 0, y: 0, z: 0 };
 type Hit = PartHit;
+
+/** The place on the skin of the part a blow met, on the side it came from, and the way that faces: across the part. */
+function skinAt(blow: Blow, hit: Hit): { at: V3; out: V3 } {
+  const along = blow.ax * hit.ux + blow.az * hit.uz;
+  const [sx, sy, sz] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along];
+  const across = Math.hypot(sx, sy, sz);
+  const out = across > 0.2 ? { x: sx / across, y: sy / across, z: sz / across } : { x: blow.ax, y: 0, z: blow.az };
+  return { at: { x: hit.nx + out.x * hit.r, y: hit.ny + out.y * hit.r, z: hit.nz + out.z * hit.r }, out };
+}
 
 export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Entity) => boolean): ModelGore {
   const bodies = new Map<Entity, GoreBody>();
@@ -198,14 +211,10 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
 
   /** What a blow leaves on it where it landed, what it throws out of it and what it takes off. `closes`: it is cloth with a light behind it, and does not bleed. */
   const marked = (b: GoreBody, c: GoreContext, blow: Blow, hit: Hit, closes: boolean): void => {
-    const along = blow.ax * hit.ux + blow.az * hit.uz;
-    let [sx, sy, sz] = [blow.ax - hit.ux * along, -hit.uy * along, blow.az - hit.uz * along]; // the way it came, across the part
-    const across = Math.hypot(sx, sy, sz);
-    [sx, sy, sz] = across > 0.2 ? [sx / across, sy / across, sz / across] : [blow.ax, 0, blow.az];
-    const skin = { x: hit.nx + sx * hit.r, y: hit.ny + sy * hit.r, z: hit.nz + sz * hit.r };
+    const { at: skin, out: outward } = skinAt(blow, hit);
     if (blow.kill) b.bleeding.stopped = c.time;
     const taken = closes ? null : takes(b, c, blow, hit);
-    if (!closes && blow.kind !== 'burn') burst(b, c, blow, blow.kind, skin, { x: sx, y: sy, z: sz }, taken?.off ? BURSTS.through : 1);
+    if (!closes && blow.kind !== 'burn') burst(b, c, blow, blow.kind, skin, outward, taken?.off ? BURSTS.through : 1);
     const near = hit.gap <= MODEL_GORE.near * c.scale;
     if (blow.kill && (near || taken?.off)) {
       const { heavy, light, shot } = GOBBETS.count;
@@ -274,10 +283,14 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
       if (closes) close(b, c.time);
       const shown = GORE_SETTING.on && (goreOf(c.key)[0] !== 'none' || closes);
       for (const blow of b.blows.splice(0)) {
-        if (!shown && !c.jolt && !c.falls) continue;
+        if (!shown && !c.jolt && !c.falls && !c.met) continue;
         const hit = met(b, c, blow, lit);
         if (!hit) continue;
         const part = partJoints(c.model)[hit.part].name;
+        if (c.met) {
+          const { at, out } = skinAt(blow, hit);
+          c.met(blow, hit, [at.x, at.y, at.z], [out.x, out.y, out.z]);
+        }
         c.jolt?.(blow, hit.bone, hit.x, hit.y, hit.z); // it answers the blow with the whole of itself (modelStruck.ts), and the slain are thrown by it (modelFallen.ts: after it is cut, so that each half has its own share), whatever of its blood is shown
         if (shown) marked(b, c, blow, hit, closes);
         c.falls?.struck(blow, hit.bone, part, hit.x, hit.y, hit.z);

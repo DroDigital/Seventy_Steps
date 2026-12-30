@@ -5,17 +5,20 @@
  */
 
 import * as THREE from 'three';
+import { castOf, type Cast } from '../data/motion/casts';
 import type { Variant } from '../data/registry';
 import type { EntityDef } from '../data/schema';
 import { FX } from '../data/tuning';
 import { createModelBatch, type ModelBatch } from '../render/models/modelBatch';
 import type { CreatureModel } from '../render/models/modelFormat';
 import { loadCreatureModels, loadedModel } from '../render/models/modelLoad';
-import { createModelPlayer, type ModelPlayer, type PlayInput } from '../render/models/modelPlayer';
+import { livingPlayer } from '../render/models/modelLiving';
+import type { ModelPlayer, PlayInput } from '../render/models/modelPlayer';
 import { boneMatrices, createScratch, skinTexels } from '../render/models/modelPose';
 import { MODELS } from '../render/models/modelSwitch';
 import { SKIN_HEADER, SKIN_MORPH } from '../render/shaders/skin';
 import { worldUniforms } from '../render/worldMaterial';
+import { toCombatant } from '../systems/creatures';
 
 const SIZE = 192;
 /** What a card plays, in turn: a state, for how many frames, and what the game would tell the player of it. */
@@ -24,7 +27,19 @@ const SHOW: readonly [string, number, Partial<PlayInput>][] = [
   ['attack', 0, { kind: 'attack' }], ['idle', 30, {}], ['stagger', 0, { kind: 'reaction', move: 'stagger' }], ['idle', 40, {}], ['death', 0, { kind: 'death', move: 'death' }],
 ];
 
-interface Card { ctx: CanvasRenderingContext2D; caption: HTMLElement; model: CreatureModel; batch: ModelBatch; player: ModelPlayer; attack: string; step: number; frame: number; time: number }
+interface Card {
+  ctx: CanvasRenderingContext2D;
+  caption: HTMLElement;
+  model: CreatureModel;
+  batch: ModelBatch;
+  player: ModelPlayer;
+  attack: string;
+  cast: Cast | null; // what kind of a blow that is, if it strikes at nothing of itself
+  window: readonly [number, number] | undefined; // or when it strikes
+  step: number;
+  frame: number;
+  time: number;
+}
 
 export interface ModelTiles {
   /** Takes the card of a creature that has a model: false if it has none (its sprite's card is made). */
@@ -52,7 +67,11 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
       canvas.dataset.creature = `${def.id}${variant ? `#${variant}` : ''}`;
       canvas.dataset.model = model.id;
       const attack = def.behavior.attacks.find((a) => model.clips.has(a)) ?? def.behavior.attacks[0];
-      cards.push({ ctx: canvas.getContext('2d')!, caption, model, batch: createModelBatch(scene, model, def.model.skin ?? 'base', 1, MODELS.filter), player: createModelPlayer(model), attack, step: 0, frame: 0, time: 0 });
+      const move = toCombatant(def).moves[attack];
+      cards.push({
+        ctx: canvas.getContext('2d')!, caption, model, batch: createModelBatch(scene, model, def.model.skin ?? 'base', 1, MODELS.filter), player: livingPlayer(model, model.height, 0.4),
+        attack, cast: move ? castOf(move) : null, window: move?.hit?.window, step: 0, frame: 0, time: 0,
+      });
       return true;
     },
     paint(dt) {
@@ -69,7 +88,8 @@ export async function createModelTiles(): Promise<ModelTiles | null> {
         c.frame += dt * 60;
         if (c.frame >= length) [c.step, c.frame] = [(c.step + 1) % SHOW.length, 0];
         const k = dt * 60;
-        const pose = c.player.update({ time: c.time, dt, kind: 'carried', move: state === 'attack' ? c.attack : null, frame: c.frame, frames: length, seed: 0.4, ...part, travelled: (part.travelled ?? 0) * k, turned: (part.turned ?? 0) * k });
+        const blow = state === 'attack' ? { move: c.attack, cast: c.cast, window: c.window } : { move: null };
+        const pose = c.player.update({ time: c.time, dt, kind: 'carried', ...blow, frame: c.frame, frames: length, seed: 0.4, ...part, travelled: (part.travelled ?? 0) * k, turned: (part.turned ?? 0) * k });
         const row = c.batch.put(0);
         const o = row * c.batch.stride;
         c.batch.rows.fill(0, o, o + SKIN_HEADER * 4);

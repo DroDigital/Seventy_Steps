@@ -8113,6 +8113,46 @@ Asked for: "continue with the rebalance".
 - **The Mounts page's two pictures** (`public/plates/mount_*.webp`) are taken anew. The car's shop pictures and covers are too, but they are not in the repository: whoever keeps the store pages has to put them there.
 - The Studio writes the same model in other bytes at each export, so `sources.json` records this day's exports (from them the old tools baked the car to the very file that shipped until now).
 
+## 2026-12-28, how the great adversaries move, and how each takes a wound (asked: "Review and significantly improve all boss animations to make them more realistic and natural", then "also make every boss react phyically and anatomically in their own fitting correct best way and on different bodyparts differntly")
+
+The whole of it, with what was found of each boss and what each does now: [docs/BOSS_MOTION.md](BOSS_MOTION.md). Judgment calls:
+
+- **A life laid over the clips as they play, not fifty bosses' clips keyed again.** What was wrong was much the same for all of them and lay in how the clips are played: feet that slid whichever way but ahead they went, a step
+  aside that was a run frozen in mid-stride, men who stood without moving for eight seconds, every part setting out on one frame, no weight as the simulation starts and stops a body in one, straight lines between thinned keys, and one
+  flinch for whatever was struck. No clip can know which way the body is about to be carried, or that a blade is in its left forearm. The clips themselves, the blows above all, are the author's approved work and stay to the byte (another
+  session was putting Tripo's pictures into the same files that week). `?life=off` plays them alone.
+- **It is picture only.** Nothing in the simulation reads it, and in the frames a blow strikes at it gives way, so what is seen to strike is what strikes; `tests/bossMotion.test.ts` holds the chest and the head of each body within
+  5.5% of its height of the clip there. No fight changes: no frame of a blow, no hit window, no struck shape. No part takes more harm than another (the standing decision against weak points).
+- **What the tales call still stays still**: the Black Man, the Whisperer in his chair, Nyarlathotep; Muñoz, the Hound and those three do not breathe. Their data say so and why. But even they answer a wound, in their own way: a blow that is not seen to
+  land is no blow.
+- **No answer is weaker than the one flinch it replaces**, where the trunk or the head is struck (the lesson of the star-spawn above: "at half that a blow into so much flesh was hardly seen"). A blow into an end of it may move the whole
+  less, so long as that end itself is seen to go: at least some five pixels of the 360 lines, from where the game's camera stands.
+- **A step aside is really stepped** (`life/slip.ts`), for the ten with no clip of their own for it: the simulation's 3.2 m in 14 frames are what they were. The rat springs. Feet that come down in a step of the layer's own leave their print and their sound
+  as a clip's do.
+- **A heavy blow makes one that stands on legs step to keep them.** The step is drawn; the body's place in the fight does not move.
+- **Changed for every creature: the hanging chains** (`modelPose.ts` `swing`: tails' ends, ropes, beards, locks). On a body taller than two metres their ends flicked through their own joints; the weight that swings them is further off there now, no joint
+  of a chain bends past 100 degrees, and a chain is taken over from its clip in 0.06 s and not in one frame. Beside the bosses it shows on the star-spawn, the Yithians, Nodens, Nasht and Kaman-Thah, the Dagon priest and the man-lizard.
+- **What hangs loose where a blow lands is knocked** the way the blade drove (`modelKnock.ts`): hair, cords, coat tails, a tail's end. Drawn only; it swings back by itself.
+- **The body goes with what it casts** (`life/cast.ts`). 264 of the fifty's 465 blows strike at nothing of themselves, and 187 of these had no movement of the body in their data at all. Nine kinds, told by what the simulation says the blow does, each a
+  course of the whole body; lent only while the clip's own body does little, since many clips are good. Shots leave from where the data says and not from the drawn hand, so no aim changes.
+- **What one clip leaves frozen gets strokes of its own** (`adds`), laid over it at run time and written in the boss's own file: a file for each boss (`data/motion/bosses`), so that one can be tuned without the others.
+- **The clips' jolts are drawn out as they are read, not in the files** (`life/steady.ts`): 52,000 frames of a joint in which its turning leapt, 7,000 now, and those are by a strike or in a gait's legs, on purpose. A strike's own frame is off by 0.06 of a degree
+  at the most. Wilbur's feelers, which shivered in every clip, are held to a slow wave. It costs 1 to 100 ms for all the clips of a body, done one clip a picture.
+- **Turning on the spot is stepped at a pace that fits the size**, half by quicker steps and half by longer ones; the simulation's own turn is what it was. The shuffle some blows had for keeping round with the investigator is left to the same feet.
+- **A hand on a wound holds what a hand can reach**, not the very spot: of an arm its outer or its front side, of a trunk its front, of a back nothing. Whoever carries something keeps it. The limits of wrist, forearm, elbow and shoulder are a living man's.
+- **What lies in a hand goes with it** (`life/held.ts`): Wilbur's book, the High Priest's flute, Hastur's Sign, which hang from other bones. A blow on one of them is a blow on the hand.
+- **Swelling flesh is drawn on every body whose data has it.** Eight whose clips have none (the Colour, the pit's thing, the Haunter, the Unnamable, the Shunned House's, the Beach's horror, Mother Hydra, Bokrug) read two more texels for each of a corner's bones now.
+- **Yog-Sothoth's globe is pressed small by a blow and not flat**: a flattened ball read as a plate. **The Shunned House's vapour is drawn along after the blade**, as smoke is, and does not flinch from it.
+- **A strip of pictures without a browser** (`tools/motion_strips.mjs`): it plays the game's own player and draws the game's own mesh in seconds, where the running game takes minutes a boss here. The running game stays the last word.
+- **The robes' cloth was rebuilt** (`modelDrape.ts`, `drapeLegs.ts`), for the author's word of 2026-12-06 that "they should have a cloth-simulation" and "robes that are hanging and otherwise would look stiff". It pushed a fold out of a leg by the nearest way, so
+  a leg that swung past took the fold round with it: half of a robe hung behind the thigh it should lie on, in 20 to 100 % of the pictures of a walk aside or backward. Each fold keeps to its own side now. Measured on all twenty garments: none on the wrong side at a run,
+  aside, backward, at a stop, in a dodge, in any blow or wound; the sharpest jerk of a hem falls from 32-63 cm a frame squared to 9-20. It costs what the old one did (70 to 130 microseconds a robe a frame here).
+- **What reaches the ground is laid on it as it is drawn** (`lying.ts`), and not keyed again: a tail's end is a hanging chain that no clip places. Eight of the fifty say so. Left as they are, with the reason in the measure: what comes up out of the ground (the pit's thing, the Shunned House's,
+  Zann's, the Beach's horror) is meant to go under it.
+- **Skin let go of stray bones is mended as the model is loaded** (`skinStray.ts`), and not in the `.s7m` files, which another session was writing anew that week: it holds for whichever file ships. Eleven say what is stray. It is plain to see on Father Dagon (his tail) and on Nug (a flat curtain
+  between a raised foreleg and the flank is a fold of hide now); on the others it is slight or not seen.
+- **A beast's forepaws are let go of the ground as it rears.** Feet stay where they are set down, and the rat's did so too as he reared up to gnaw: his forelegs were held to the floor until they could reach no further and were then wrenched off it.
+
 ## 2026-12-28, what the ordinary foes leave (asked: "Implement a diverse range of loot drops from standard enemies, including reagents, laudanum, oil flasks, salts, shards, and star stones, and more. Establish a primary probability threshold to determine if a drop occurs, followed by secondary probabilities to define the specific item(s) dropped.")
 
 The whole design is `docs/LOOT.md`. An ordinary foe paid Echoes and nothing else, so a run through a dungeon only emptied the pockets.
@@ -9112,6 +9152,20 @@ nothing of its own. What that pull request still had open stays open.
 - **The notices** carry their marks and colours (`main`) and wait behind every screen and cutscene (this branch). What a screen says behind itself keeps its mark too.
 - **The great words** stand between the corners of the new HUD (`CORNERS`), no longer between the columns of the old one; on a narrow picture they stand under them, as `main` has it.
 - **A clash git did not see:** the warning on coming into a realm that is beyond the investigator is one line here and was two on `main`, whose function had come to want both. It says the one.
+
+## 2026-12-30, how the horrors move joined with `main` (asked: "Prepare both branches", then: "don't finish the work, just resolve the conflicts")
+
+Pull request #518 was cut before the bodies that fall and come apart (#543, #544), the loading that gives way to the picture (#541) and the lantern's oils (#527) came to `main`. This joins the two and adds
+nothing of its own. What that pull request still had open stays open.
+
+- **One answer to a blow, not two.** A horror with a life of its own (docs/BOSS_MOTION.md) answers by the part that was struck, as this branch had it. An ordinary creature answers with the whole of itself and
+  falls as a body, as `main` has it (docs/IMPACT.md). All fifty horrors have a death of their own, so `main`'s falling leaves every one of them alone (asked of all 130 bodies). Should a body ever have
+  both, its life answers.
+- **Where a blow landed** (`modelGore.ts` `met`) is told out of `main`'s new way through a blow, and is told for a body of light and mist too: those neither bleed nor come apart.
+- **A clip of being struck** is laid on as strongly as either side asks: the horrors' share of it by their life, the others' beside the blow that is laid through them.
+- **The demo's rules** were counted anew: 439.
+- **For whoever goes on with that work:** its session had more than it had pushed (the second sixteen horrors tuned, Yeb's casts, and a join with an earlier `main`). Where that meets this one, the horrors' own data is
+  the session's, and `modelGore.ts`, `modelPlayer.ts` and `modelViews.ts` are to have what both say here.
 
 ## 2026-12-30, the title looked at frame by frame (the author: "review the new title screen animation frame by frame and make it better in every way (motion, color, design, Composition, UX, Lighting, Pacing, etc..)")
 
