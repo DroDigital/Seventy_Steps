@@ -21,6 +21,7 @@ import { aloftLift, hopLift, hoverLift } from './aloft';
 import { hoverOf, isUnroused, type Game } from '../systems/components';
 import { MODEL_PREFIX, resolveCreature } from '../systems/creatures';
 import { stooped } from '../systems/hurt';
+import { seaTimeOf } from '../systems/waterFall';
 import { roofedAt } from '../world/terrain';
 import { attackLook } from './attackLook';
 import { buildAssembly, type Assembly } from './assemblies';
@@ -144,7 +145,7 @@ export function createCreatureViews(scene: THREE.Scene, g: Game, atlas: SpriteAt
   const assemblies = new Map<Entity, Assembly & { model: string; echoes: Assembly[]; lean: number }>();
   const drop = (asm: Assembly & { echoes: Assembly[]; lean: number }): void => void scene.remove(asm.root, ...asm.echoes.map((e) => e.root));
   const hitAt = new Map<Entity, number>();
-  g.events.on('Hit', (e) => void (e.outcome !== 'dodged' && !e.light && hitAt.set(e.target, g.frame / SIM.hz))); // (what the lantern's light sears smoulders, and does not blink: render/searFx.ts)
+  g.events.on('Hit', (e) => void (e.outcome !== 'dodged' && !e.light && hitAt.set(e.target, seaTimeOf(g)))); // (what the lantern's light sears smoulders, and does not blink: render/searFx.ts)
   const diedAt = new Map<Entity, number>(); // (2026-12-21) when each died: a flyer's bob eases out then (aloft.ts hoverLift)
   g.events.on('Died', (e) => void diedAt.set(e.entity, g.frame / SIM.hz));
   const m4 = new THREE.Matrix4();

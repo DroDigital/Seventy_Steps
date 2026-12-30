@@ -2,12 +2,12 @@
  * The one physics of what has fallen (docs/IMPACT.md): the slain, what is cut from them, broken things and lumps of flesh, in one world of
  * Rapier's, on the picture's side alone. Its ground is the game's (`world.ground`, laid out in tiles under whatever moves), its walls are
  * the game's colliders near it. Whoever walks through what lies there shoulders it aside with no more than a body's strength. It is
- * stepped some 60 times a second by the picture's own clock, so a hit-stop holds it too, and what lies still is as fast as the ground and costs nothing.
+ * stepped some 60 times a second by the picture's own clock, held for as long as a killing blow hangs (`hang`), and what lies still is as fast as the ground and costs nothing.
  */
 
 import { ActiveHooks, ColliderDesc, EventQueue, RigidBodyDesc, RigidBodyType, World, type Collider as Shape, type RigidBody } from '@dimforge/rapier3d';
 import type { V3 } from '../../core/geom';
-import type { Game } from '../../systems/components';
+import { isAbsent, type Game } from '../../systems/components';
 import { isPilot } from '../../systems/seats';
 import type { Collider } from '../../world/colliders';
 import { waterOver } from '../wading';
@@ -71,6 +71,8 @@ export interface Fallen {
   /** The fallen's own things, for a blade or a shot that comes their way. */
   readonly things: ReadonlySet<Thing>;
   update(time: number): void;
+  /** The blow that has just killed hangs for so long, and he who struck it with it: nothing falls until it goes on. */
+  hang(seconds: number): void;
   clear(): void;
 }
 
@@ -104,7 +106,7 @@ export function createFallen(g: Game): Fallen {
   const set = new Set<Thing>();
   const trodden = new Set<Thing>(); // what lay still until a foot moved it, and does not lie yet
   const heard = new Map<number, number>(); // when each body was last heard
-  let [time, looked, clock] = [-1, -Infinity, 0];
+  let [time, looked, clock, hangs] = [-1, -Infinity, 0, -Infinity]; // (`hangs`: until when nothing moves)
 
   const hooks = {
     filterContactPair(_a: number, _b: number, a: number, b: number): number | null {
@@ -285,9 +287,9 @@ export function createFallen(g: Game): Fallen {
   /** Those who walk near any of it. */
   function walkers(): Walker[] {
     const out: Walker[] = [];
-    const { transform, body, actor, dead } = g.ecs.c;
+    const { transform, body, actor, phantom } = g.ecs.c;
     for (const [id, a] of actor) {
-      if (dead.has(id) || a.move === 'death') continue;
+      if (isAbsent(g, id) || phantom.has(id) || a.move === 'death') continue; // (what a failing mind sees is not there to shoulder anything)
       const [t, b] = [transform.get(id), body.get(id)];
       if (t && b) out.push({ x: t.pos.x, y: t.pos.y, z: t.pos.z, r: b.radius, wakes: b.radius >= FALLEN.great || isPilot(g, id), walks: Math.hypot(t.pos.x - t.prev.x, t.pos.z - t.prev.z) > 0.004, push: FALLEN.shove * Math.max(0.3, (b.radius / 0.35) ** 2) });
     }
@@ -389,7 +391,7 @@ export function createFallen(g: Game): Fallen {
     update(now) {
       const dt = time < 0 ? 0 : Math.min(FALLEN.most, Math.max(0, now - time));
       time = now;
-      if (!things.size || dt <= 0) return;
+      if (!things.size || dt <= 0 || now < hangs) return;
       clock += dt;
       if (clock - looked > FALLEN.look) {
         looked = clock;
@@ -448,7 +450,9 @@ export function createFallen(g: Game): Fallen {
       }
       settle(dt);
     },
+    hang: (seconds) => void (hangs = Math.max(hangs, time + seconds)),
     clear() {
+      hangs = -Infinity;
       for (const t of [...things]) this.remove(t);
       for (const s of tiles.values()) world.removeCollider(s, false);
       for (const s of walls.values()) world.removeCollider(s, false);

@@ -22,7 +22,7 @@ import { createRng } from '../src/core/rng';
 
 function field(): Game {
   const none = new Map();
-  return { overworld: null, reality: {}, world: { ground: () => 0, colliders: [], off: new Set(), contain: () => undefined }, ecs: { c: { transform: new Map(), body: new Map(), actor: new Map(), dead: none } } } as unknown as Game;
+  return { overworld: null, reality: {}, world: { ground: () => 0, colliders: [], off: new Set(), contain: () => undefined }, ecs: { c: { transform: new Map(), body: new Map(), actor: new Map(), dead: none, phantom: none, layer: none } } } as unknown as Game;
 }
 const STILL = { x: 0, y: 0, z: 0, w: 1 };
 

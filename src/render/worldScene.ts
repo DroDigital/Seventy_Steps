@@ -12,6 +12,8 @@ import * as THREE from 'three';
 import { createSlicer } from '../core/slicer';
 import { REGIONS } from '../data/regions';
 import { WORLD } from '../data/tuning';
+import { solidsOf } from '../systems/breakables';
+import { breakablesIn } from '../world/breakables';
 import { chunkContent } from '../world/chunks';
 import { worldLayout } from '../world/placements';
 import { chunkSpan, streamDiff } from '../world/streaming';
@@ -127,7 +129,8 @@ export function createWorldScene(lights?: WorldLights, scene = new THREE.Scene()
       add(list, mesh);
     };
     yield* terrainJob(cx, cz, solid);
-    const plain = colliderMesh(content.colliders); // never drawn, and nothing's shadow since 2026-12-27: what a fallen thing comes to rest on (render/debris.ts)
+    const breaks = new Set(breakablesIn(cx, cz).flatMap((b) => solidsOf(b))); // (what may be broken away is no place to rest on: the mesh is made once)
+    const plain = colliderMesh(content.colliders.filter((c) => !breaks.has(c))); // never drawn, and nothing's shadow since 2026-12-27: what a fallen thing comes to rest on (render/debris.ts)
     if (plain) {
       debrisSurfaces.add(plain.geometry);
       list.push(plain);

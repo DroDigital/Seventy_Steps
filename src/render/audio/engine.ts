@@ -86,7 +86,7 @@ interface Graph {
   shaper: WaveShaperNode;
   muffle: BiquadFilterNode;
   dazed: BiquadFilterNode;
-  under: readonly GainNode[]; // what gives way under a shot: the bed, the places' own sounds and the scores before the shaper, the music after the compressor
+  under: readonly GainNode[]; // what gives way under a shot: the bed, the places' own sounds and the scores before the shaper, the music after the compressor, and what the room is sent of the bed and of the places
   blows: AudioNode;
   master: GainNode;
   space?: SpaceBus;
@@ -150,7 +150,7 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   dazed.type = 'lowpass';
   dazed.frequency.value = DAZE.open;
   dazed.Q.value = 0.5;
-  const under = [ctx.createGain(), ctx.createGain()]; // [the bed, the places' own sounds and the scores, the music]: what gives way under a shot
+  const under = Array.from({ length: 4 }, () => ctx.createGain()); // [the bed, the places' own sounds and the scores; the music; what the room is sent of the bed, and of the places]: what gives way under a shot
   sfx.connect(shaper);
   bed.connect(under[0]!);
   placed.connect(under[0]!);
@@ -163,10 +163,10 @@ function build(volume: number, levels: Levels, speechLevel: number): Graph {
   speech.connect(limiter);
   let space: SpaceBus | undefined;
   try {
-    space = createSpaceBus(ctx, sfx, bed, shaper); // round 80: the one-shots and a share of the bed are sent into the room the investigator stands in; its answer joins before the shaper
+    space = createSpaceBus(ctx, sfx, bed.connect(under[2]!), shaper); // round 80: the one-shots and a share of the bed are sent into the room the investigator stands in; its answer joins before the shaper
     const send = ctx.createGain(); // (a thing that sounds in a hall is heard in it as a blow is)
     send.gain.value = SPACE.placed;
-    placed.connect(send).connect(space.input);
+    placed.connect(under[3]!).connect(send).connect(space.input);
   } catch {
     space = undefined; // no room: the sound is as it was
   }

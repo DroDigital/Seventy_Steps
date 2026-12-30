@@ -125,7 +125,7 @@ export function createModelGore(g: Game, blood: Blood | undefined, has: (id: Ent
     const [ux, uz] = [blow.dx / level, blow.dz / level];
     blood?.burst({ at, way: { x: ux, y: 0.2, z: uz }, out, how: 'stump', weight: 0.9, spent: c.spent, share: Math.min(1.6, (cut.across * c.scale) / STUMP.floods), tall: c.scale * c.model.height }, b.spilt, c.time);
     severedAt({ time: c.time, at, matter, inside: insideOf(c.model, cut.length, matter), across: cut.across * c.scale });
-    if (!c.falls?.cut(cut, piece, at, out)) pieces.loosen(c, cut, piece, at, [ux, uz]);
+    if (!c.falls?.cut(cut, piece, at, out, c.time)) pieces.loosen(c, cut, piece, at, [ux, uz]);
   };
 
   /** What a blade takes off what it struck: whether anything, and whether it stayed in a limb it could not go through. */

@@ -11,11 +11,13 @@ import type { EntityDef } from '../src/data/schema';
 import { createGoreBody } from '../src/render/models/goreBody';
 import { createModelFallen, type Slain } from '../src/render/models/modelFallen';
 import type { ModelGore } from '../src/render/models/modelGore';
-import { boneMatrices, createChains, createPose, createScratch } from '../src/render/models/modelPose';
+import type { Blood } from '../src/render/blood';
+import { boneMatrices, createChains, createPose, createScratch, rowLength } from '../src/render/models/modelPose';
 import { createDoll } from '../src/render/physics/doll';
 import { dollPlan } from '../src/render/physics/dollPlan';
 import { createFallen } from '../src/render/physics/fallen';
 import type { PhysicsHost } from '../src/render/physics/host';
+import { cutsOf } from './cutBench';
 import { fell, field, pace, type Fall } from './dollBench';
 import { modelOf } from './modelRig';
 
@@ -169,6 +171,71 @@ describe('the slain', () => {
     clear();
     expect(lying.of(7)).toBeUndefined();
     expect(renewed).toEqual([7]);
+  });
+
+  /** One of them just slain at `time`, wounded long before, and what the ground takes of its blood. */
+  const slainAt = (id: string, time: number) => {
+    const model = modelOf(id);
+    const pools: number[] = [];
+    const g = field();
+    Object.assign(g, { events: { on: () => undefined } });
+    const fallen = createFallen(g);
+    const renewed: number[] = [];
+    const host = { fallen, kit: { createDoll }, onClear: () => undefined } as unknown as PhysicsHost;
+    const blood = { pool: (_x: number, _z: number, _kind: string, _size: number, at: number) => void pools.push(at), smear: () => undefined } as unknown as Blood;
+    const lying = createModelFallen(g, host, blood, { renew: (n: number) => void renewed.push(n), run: () => undefined } as unknown as ModelGore);
+    const s = createScratch(model.bones.length);
+    boneMatrices(model, createPose(model.bones.length), { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, s, new Float32Array(model.bones.length * 12), 0);
+    const gore = createGoreBody(model, 'red');
+    gore.born.fill(1);
+    const slain = { id: 7, key: id, model, skin: id, place: { x: 0, y: 0, z: 0, yaw: 0, scale: 1 }, chains: createChains(model, 0), gore, s } as unknown as Slain;
+    g.ecs.c.actor.set(7, { hitstop: 9, move: 'death' } as never);
+    const body = lying.take(slain, time)!;
+    const piece = createGoreBody(model, 'red');
+    piece.born.set(gore.born);
+    const draw = (at: number): number => lying.draw(at, 1 / 60, () => ({ rows: new Float32Array(rowLength(model)), o: 0 }));
+    return { model, pools, fallen, lying, body, piece, draw, renewed };
+  };
+
+  it("a limb bleeds into the ground where it comes to rest, not where it was cut, however long ago its body was first wounded", () => { // (2026-12-30: it was as old as that wound, and its pool was laid in the air)
+    const h = slainAt('ghoul', 5);
+    const cut = cutsOf(h.model).at(-1)!;
+    expect(h.body.cut(cut, h.piece, { x: 0, y: 1.4, z: 0 }, { x: 1, y: 0, z: 0 }, 5)).toBe(true);
+    expect(h.fallen.things.size).toBe(2);
+    h.lying.hold(7, new Float32Array(rowLength(h.model)));
+    for (const at of [5, 5 + 1 / 60, 5 + 2 / 60]) h.draw(at);
+    expect(h.pools).toEqual([]);
+  });
+
+  it('what is cut from a star-spawn is no body to the physics: it creeps back', () => { // (2026-12-22's own word, which the physics had taken from it)
+    const h = slainAt('star_spawn', 5);
+    const cut = cutsOf(h.model).at(-1)!;
+    expect(h.body.cut(cut, h.piece, { x: 0, y: 1.4, z: 0 }, { x: 1, y: 0, z: 0 }, 5)).toBe(false);
+    expect(h.fallen.things.size).toBe(1);
+    h.body.struck({ kind: 'cut', points: [], dx: 1, dy: 0, dz: 0, ax: -1, az: 0, heavy: true, cuts: true, kill: true, weight: 1, arm: 'fire_axe' } as never, cut.length.bone, 'arm', 0, 1.4, 0); // (the blow is still the rest of it's)
+    for (let t = 5; t < 6; t += 1 / 60) h.fallen.update(t);
+    expect(Number.isFinite(h.body.middle.y)).toBe(true);
+  });
+
+  it('hangs with the blow that kills it, and falls when that goes on', () => {
+    const h = slainAt('ghoul', 5);
+    const [thing] = [...h.fallen.things];
+    const low = (): number => thing!.bodies.reduce((n, b) => n + b.worldCom().y, 0);
+    h.fallen.update(5);
+    h.fallen.hang(9 / 60);
+    const from = low();
+    for (let k = 1; k <= 8; k++) h.fallen.update(5 + k / 60);
+    expect(low()).toBe(from);
+    for (let k = 9; k <= 40; k++) h.fallen.update(5 + k / 60);
+    expect(low()).toBeLessThan(from - 0.05);
+  });
+
+  it('one whose time is up, and which may be called back, is whole again', () => {
+    const h = slainAt('ghoul', 5);
+    h.lying.hold(7, new Float32Array(rowLength(h.model)));
+    for (const at of [5, 5.1, 5.1 + DOLL.lie.seconds, 5.2 + DOLL.lie.seconds + DOLL.lie.going]) h.draw(at);
+    expect(h.lying.of(7)).toBeUndefined();
+    expect(h.renewed).toEqual([7]);
   });
 
   it('comes loose again when it is struck where it lies, and the limb struck gives', () => {
