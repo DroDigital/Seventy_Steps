@@ -7,7 +7,7 @@
  * stand (playtest round 10); the shaders the world needs are made ready out of sight (`ready`:
  * nothing is drawn while the veil covers all), and the veil lifts, the world moving again as it does.
  * Dying, the veil falls as the investigator does, and the death throes wait for it before the respawn.
- * Round 60: a gate walked into (systems/gateWalk.ts) is a journey whose veil falls over the walk on into its light, the
+ * Round 60: a gate walked into (systems/gateWalk.ts) is a journey whose veil falls over the walk on through it, the
  * world still stepping, in the light of the realm beyond; the gate's own `Travelled` then holds it while the far side is
  * made. 2026-12-28: each journey says which way it goes (veil.ts), for the world comes apart in a way of its own for each, and the
  * last step into a gate waits until nothing of this side is seen, as the last of a death does.

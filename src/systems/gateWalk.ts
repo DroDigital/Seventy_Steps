@@ -3,11 +3,11 @@
  * be accessible via straightforward pedestrian movement and feature more ambitious, visually compelling animations"): a
  * free investigator who steps into a gate's veil, between its jambs, is drawn on into it a few steps, the walk no longer
  * theirs, and comes through at its twin (checkpoints.ts `passGate`). The veil falls over the walk (ui/journeys.ts), and
- * the gate's light swells and takes them (render/portalViews.ts). E does nothing at a gate, and no prompt offers it (round 60,
+ * they are seen through the gate's window to walk on into the land beyond (render/stepThrough.ts). E does nothing at a gate, and no prompt offers it (round 60,
  * asked: "remove the option and indicator for pressing E to move through portals, except boss fogs"): nearing one says where it
  * leads (`gateNear`, the HUD's line). One riding is kept in the saddle through it (`mountPortal.ts`): the pace they
  * had is the pace they come out at, for a moment, and longer if the stick stays taken. A boss fight still holds every
- * gate shut, and the demo's edge still turns them back, each said as they step in. A gate into a realm whose horrors are beyond
+ * gate shut, and the demo's edge still turns them back, each said as they step in: they are held at its veil. A gate into a realm whose horrors are beyond
  * them holds them at its veil at the first step in and says so, with what is nearer their strength; who presses on for a few seconds, or
  * comes back to it, goes through, and whoever has been in that realm is not held again (2026-12-27, asked: "players frequently enter
  * high-level regions and perish": the university's gates open on the far realms from the first hour). Pure: no Three.js.
@@ -29,7 +29,7 @@ import { clearPortalRide, notePortalRide } from './mountPortal';
 export const GATE_WALK = {
   opening: 1.45, // metres either side of its middle that the veil spans (the jambs stand at 1.9, half a metre thick)
   touch: 0.6, // metres from the veil's plane at which a step into it is taken
-  depth: 1.3, // metres on into the light they are drawn
+  depth: 1.3, // metres on beyond it they are drawn
   pace: 1.4, // metres a second, once under way
   frames: 72, // the walk takes at least this long (1.2 s): the veil's fall is made to it
   told: 120, // frames between two sayings that the gate is shut (a body pressed to it would hear it every step)
@@ -143,6 +143,7 @@ export function gateStepSystem(g: Game): void {
   const gate = gateStepped(tr.prev, tr.pos);
   if (!gate) return;
   if (!gateBarred(g) && !gateBeyondDemo(g, gate.id)) return gateWarns(g, gate) ? undefined : enterGate(g, gate);
+  holdAt(g); // (2026-12-29: a shut gate was walked through as if it were air, out at its back; its window shows another land, and nobody is let into that)
   if (g.frame - (told.get(g) ?? -Infinity) < GATE_WALK.told) return;
   told.set(g, g.frame);
   passGate(g, gate.id); // refused, and it says why: a fight holds it, or the demo ends there
