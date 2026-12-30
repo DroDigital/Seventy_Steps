@@ -66,7 +66,7 @@ export function createFindCard(g: Game, busy: () => boolean = () => false): Find
       back: () => screen.close(),
       build(panel) {
         const acts = card(panel, t('find.weapon'), id, story(w.name), from ? t('find.from', { name: story(from) }) : '', story(w.note), weaponFigureList(g, id), temperOf(id));
-        button(acts, t('find.takeUp'), () => (equip(g, id), g.events.emit('Notice', { text: t('n.inHand', { name: story(w.name).toUpperCase() }) }), screen.close()));
+        button(acts, t('find.takeUp'), () => (equip(g, id), g.events.emit('Notice', { text: t('n.inHand', { name: story(w.name) }), mark: 'blade' }), screen.close()));
         button(acts, t('find.keep'), () => screen.close());
         footer(panel, t('find.inHand', { hand: story(WEAPONS[g.player.weapon].name), n: g.player.arms.length, of: WEAPON_IDS.length }), () => screen.close());
       },

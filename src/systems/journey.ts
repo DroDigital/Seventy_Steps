@@ -17,7 +17,8 @@ import { realmAt } from '../world/worldMap';
 import { engagedFights } from './bossFight';
 import type { Game } from './components';
 import { ended } from './endings';
-import { fitWords } from './guidance';
+import type { GameEvents } from './gameEvents';
+import { fitWords, inTwo } from './guidance';
 import { mainSteps } from './lead';
 import { UNSTARTED } from './quests';
 import { grave, horrorGrade, landGrade } from './threat';
@@ -49,16 +50,16 @@ export function parts(g: Game): PartState[] {
   return PARTS.map((def, i) => ({ def, n: i + 1, state: i < k ? 'done' : i === k ? 'now' : 'ahead' }));
 }
 
-const owed = new WeakMap<Game, { text: string; at: number }[]>(); // notices to say, and the frame each is due
+const owed = new WeakMap<Game, { said: GameEvents['Notice']; at: number }[]>(); // notices to say, and the frame each is due
 
 /**
- * Says a few notices a little later, once the investigator stands in the world again, the empty ones left out. Said at once they were lost: the
+ * Says a warning and what to turn to instead a little later, once the investigator stands in the world again, what is empty left out. Said at once they were lost: the
  * bus calls its listeners in the order they came, this one before the HUD's, so a notice sent from within `Respawned` reached a HUD still
  * showing the fall, which drops what is said then; and one sent as a gate is passed was said under the veil.
  */
-function later(g: Game, ...notices: string[]): void {
+function later(g: Game, warning: string, instead: string): void {
   const at = g.frame + THREAT.after;
-  owed.set(g, [...(owed.get(g) ?? []), ...notices.filter(Boolean).map((text) => ({ text, at }))]);
+  owed.set(g, [...(owed.get(g) ?? []), ...inTwo(warning, instead).map((said) => ({ said, at }))]);
 }
 
 /** Each step: what is owed is said when due, to one alive and free; twice a second, the part the main line has come into is told, once. */
@@ -69,7 +70,7 @@ export function journeySystem(g: Game): void {
   if (waiting?.length && !g.cutscene && (g.ecs.c.health.get(g.player.id)?.hp ?? 0) > 0) {
     const due = waiting.filter((n) => g.frame >= n.at);
     if (due.length) owed.set(g, waiting.filter((n) => g.frame < n.at));
-    for (const n of due) g.events.emit('Notice', { text: n.text });
+    for (const n of due) g.events.emit('Notice', n.said);
   }
   if (g.frame % (SIM.hz / 2) !== 0) return;
   const k = partIndex(g);

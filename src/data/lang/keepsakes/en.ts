@@ -5,8 +5,8 @@
  */
 
 export const EN_KEEPSAKES = {
-  'n.keepsake': "KEEPSAKE FOUND · {name}",
-  'n.errand': "FOUND · {name}",
+  'n.keepsake': "{name} · Keepsake found",
+  'n.errand': "{name} · Found",
   'find.errandFor': "ASKED FOR BY {name}",
   'find.errandLost': "SOMEBODY HAS LOST THIS",
   'find.errandTake': "It goes to {name}. Your journal leads there.",

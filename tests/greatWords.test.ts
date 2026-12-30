@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBanner, type Banner } from '../src/ui/banner';
 import { createCinemaUi, type CinemaUi } from '../src/ui/cinemaUi';
+import { CORNERS } from '../src/data/hudTuning';
 import { SHADE_STOPS, shadeAt, shadeGround } from '../src/ui/softShade';
 
 /** Asked (2026-12-23): the dark behind the great words was a box with hard edges, and UNMADE stood off the middle of the screen. */
@@ -97,8 +98,31 @@ describe('the great words', () => {
   it('set UNMADE on the middle of the screen', () => {
     vi.useFakeTimers();
     const { made, words } = shown('UNMADE', 'death');
-    expect(made.find((n) => n.style.top)!.style.top).toBe('50%');
+    expect(made.find((n) => n.style.top)!.style.top).toBe('calc(var(--view-t, 0px) + var(--view-h, 100vh) * (0.5 + var(--narrow, 0) * 0.00))'); // half way down the picture, wide or narrow
     expect(words.style['text-box']).toBe('trim-both cap alphabetic'); // the capitals are what is centred, not the line they stand in
+  });
+
+  it('stand under the vitals and the compass where the picture is narrow, and are never wider than it', () => {
+    vi.useFakeTimers();
+    for (const tone of ['victory', 'realm', 'part', 'place', 'hour'] as const) {
+      const { made, words } = shown('HORROR VANQUISHED', tone);
+      const [, wide, more] = /\((0\.\d+) \+ var\(--narrow, 0\) \* (0\.\d+)\)/.exec(made.find((n) => n.style.top)!.style.top)!;
+      const { vitals, compass } = CORNERS;
+      expect((Number(wide) + Number(more)) * 360, tone).toBeGreaterThan(Math.max(vitals.down, compass.down - 24)); // (the hour's name under the compass makes way)
+      const share = Number(/--view-w, 100vw\) \* (0\.\d+)/.exec(words.style.fontSize)![1]);
+      expect(share * 'HORROR VANQUISHED'.length * 0.9, tone).toBeLessThan(1);
+    }
+  });
+
+  it('say when they are up and when they are going, so that what lies under them can make way', () => {
+    vi.useFakeTimers();
+    page();
+    const told: boolean[] = [];
+    const banner = createBanner((on) => told.push(on));
+    banner.show('ARKHAM', 'place');
+    expect(told).toEqual([true]);
+    vi.advanceTimersByTime(20_000);
+    expect(told.at(-1)).toBe(false);
   });
 
   it('leave as much room before the first letter as the spacing leaves after the last, so the ink is centred', () => {

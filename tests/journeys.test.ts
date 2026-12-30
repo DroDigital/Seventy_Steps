@@ -47,6 +47,7 @@ function fakeVeil() {
     get landing() {
       return landing;
     },
+    says: false,
   };
   return { veil, lands: (on: boolean) => void (landing = on), asked, hows, covers: async () => (finish?.(), await Promise.resolve()) };
 }

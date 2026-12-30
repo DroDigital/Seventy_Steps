@@ -36,6 +36,6 @@ export function giveGifts(g: Game): void {
     g.player.echoes += echoes;
     g.player.stones += gift.stones; // (not `giveStones`: it would say its own notice over this one)
     g.events.emit('Echoes', { change: 'earned', amount: echoes, total: g.player.echoes });
-    g.events.emit('Notice', { text: t('n.poiGift', { found: gift.at, echoes, stones: gift.stones ? t('n.poiGiftStones', { n: gift.stones }) : '' }) });
+    g.events.emit('Notice', { text: t('n.poiGift', { found: gift.at, echoes, stones: gift.stones ? t('n.poiGiftStones', { n: gift.stones }) : '' }), mark: 'echo' });
   }
 }

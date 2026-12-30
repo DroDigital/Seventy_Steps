@@ -59,6 +59,8 @@ export interface Veil {
   readonly bare: boolean;
   /** Whoever walked into a gate is still on their way to where they will stand on its far side, seen in the water: the world has them, and their player with it, once they are there. */
   readonly landing: boolean;
+  /** A line said in the dark is still to be read, and stands low over the world: what the HUD would say there waits (ui/veilWords.ts). */
+  readonly says: boolean;
   /** What it is drawn over, once there is a world (main.ts). */
   sees(sight: Sight): void;
   /** What is heard of it, once there is a world to be heard (main.ts). */
@@ -356,6 +358,9 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     },
     get landing() {
       return state === 'opening' && walks !== 'nobody' && at < LANDS;
+    },
+    get says() {
+      return words.stays;
     },
     get bare() {
       return state === 'closing' || state === 'shut' || (state === 'opening' && at - OPENS_AFTER[way()] < OPENS_IN * BARE);

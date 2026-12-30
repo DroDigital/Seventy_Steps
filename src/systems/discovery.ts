@@ -84,7 +84,7 @@ function open(g: Game, a: ArenaPlace): void {
   g.overworld!.told.add(foundKey(boss));
   refreshSeals(g);
   g.events.emit('GateOpened', { boss, at: { x: a.house!.gate.x, y: a.y + 1, z: a.house!.gate.z } });
-  g.events.emit('Notice', { text: DISCOVERIES[boss]!.opens });
+  g.events.emit('Notice', { text: DISCOVERIES[boss]!.opens, tale: true });
 }
 
 /** A house come within sight: its name, and its quest begins (followed, if none is). */
@@ -118,7 +118,7 @@ function keep(g: Game, a: ArenaPlace, i: number, v: Vigil, me: XZ): void {
   const at3 = { x: at.x, y: a.y + 1, z: at.z };
   if (before === 0 && now > 0) {
     g.events.emit('VigilKept', { boss, at: at3, share: 0 });
-    g.events.emit('Notice', { text: v.words });
+    g.events.emit('Notice', { text: v.words, tale: true });
   }
   if (share(before) < 0.5 && share(now) >= 0.5) g.events.emit('VigilKept', { boss, at: at3, share: 0.5 });
   if (now >= want) {
@@ -136,7 +136,7 @@ function unready(g: Game, a: ArenaPlace, i: number, s: Vigil | Offer, me: XZ): v
   if (!at || distXZ(me, at) > (s.kind === 'vigil' ? FOUND.vigil : FOUND.altar) || g.frame - (st.hushed.get(key) ?? -Infinity) < FOUND.hush * SIM.hz) return;
   st.hushed.set(key, g.frame);
   const first = DISCOVERIES[a.bosses[0]!]!.steps[currentStep(g, a.bosses[0]!)];
-  g.events.emit('Notice', { text: t('disc.nothing', { first: first ? t(FIRST[first.kind]) : t('disc.asked') }) }); // what is asked first (round 65: it said only that something was)
+  g.events.emit('Notice', { text: t('disc.nothing', { first: first ? t(FIRST[first.kind]) : t('disc.asked') }), mark: 'door' }); // what is asked first (round 65: it said only that something was)
 }
 
 /** What a mark or an altar come to early says is asked first: a line of the interface's (`disc.*`). */
@@ -237,14 +237,17 @@ function offering(g: Game, a: ArenaPlace, i: number, s: Offer): FightAction {
   return {
     label: canGive(g, s.give) ? s.label : `${s.label} (${lack(s.give)})`,
     run() {
-      if (!canGive(g, s.give)) return void g.events.emit('Notice', { text: lack(s.give).toUpperCase() });
+      if (!canGive(g, s.give)) return void g.events.emit('Notice', { text: opened(lack(s.give)), mark: 'hand' });
       give(g, s.give);
       const at = stepPlace(a, s)!;
       g.events.emit('Offered', { boss, at: { x: at.x, y: a.y + 1, z: at.z }, gift: s.give.kind });
-      g.events.emit('Notice', { text: s.words });
+      g.events.emit('Notice', { text: s.words, tale: true });
       mark(g, a, i);
     },
   };
 }
+
+/** Words that stood inside a line, as a line of their own. */
+const opened = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
 
 const lack = (gift: Gift): string => (gift.kind === 'dose' ? 'you carry none' : gift.kind === 'echoes' ? `${gift.n} Echoes are asked` : gift.kind === 'mind' ? 'the mind has too little to give' : 'too hurt to give');

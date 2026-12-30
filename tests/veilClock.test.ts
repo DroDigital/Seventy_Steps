@@ -53,7 +53,7 @@ function scene(world: Partial<Sight> = {}) {
       awake = on;
     },
   };
-  const words = { say: vi.fn((name: string, line?: string) => void told.push(line ? `say ${name} · ${line}` : `say ${name}`)), come: vi.fn(() => void told.push('come')), go: vi.fn(() => void told.push('go')), hide: vi.fn() };
+  const words = { say: vi.fn((name: string, line?: string) => void told.push(line ? `say ${name} · ${line}` : `say ${name}`)), come: vi.fn(() => void told.push('come')), go: vi.fn(() => void told.push('go')), hide: vi.fn(), stays: false };
   const sight = { passage: { stand: null as Stand | null }, seen: () => ({ x: 0.4, y: 0.8, metre: 0.06 }), flame: () => ({ ...FLAME }), who: () => ({ x: 0, y: 0, z: 0, around: 0.8, tall: 2 }), roofed: () => false, stress: () => 0.2, gate: () => null, ...world } satisfies Sight;
   const veil = createVeil(() => deep as unknown as Deep, words satisfies VeilWords);
   veil.sees(sight);

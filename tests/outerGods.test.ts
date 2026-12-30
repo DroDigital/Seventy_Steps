@@ -103,7 +103,7 @@ describe('the outer gods (spec §3E)', () => {
     const colour = creatureOf(g, 'boss:colour_out_of_space')!;
     const watching = record(g, 'Notice');
     kill(g, colour);
-    expect(watching.map((n) => n.text)).toContain('THE CRAWLING CHAOS WATCHES');
+    expect(watching.map((n) => n.text)).toContain('The Crawling Chaos watches');
     const apparition = [...g.ecs.c.model].find(([, m]) => m === 'creature:nyarlathotep')?.[0];
     expect(apparition).toBeDefined();
     expect(g.ecs.c.brain.has(apparition!)).toBe(false);
@@ -169,7 +169,7 @@ describe('the outer gods (spec §3E)', () => {
     const pp = g.ecs.c.transform.get(g.player.id)!.pos;
     const at = g.ecs.c.transform.get([...g.ecs.c.mark.keys()][0])!.pos;
     expect(distXZ(at, pp)).toBeLessThan(1); // where the investigator stood
-    expect(told.map((n) => n.text)).toContain('IT HEARS YOU');
+    expect(told.map((n) => n.text)).toContain('It hears you');
     for (let i = 0; i < 1 / AZATHOTH.heed.sprint + 2; i++) step(); // and rests before it answers again
     expect(marks()).toHaveLength(1);
     g.player.sprinting = false;

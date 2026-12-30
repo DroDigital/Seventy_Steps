@@ -241,7 +241,7 @@ function pocketLoot(g: Game, l: Loot, hand: Pilot): number {
   if (l.id === 'star_stone') giveStones(g, l.n);
   else if (l.id === 'shard') {
     p.shards += l.n;
-    g.events.emit('Notice', { text: t('n.shard', { n: p.shards }) });
+    g.events.emit('Notice', { text: t('n.shard', { n: p.shards }), mark: 'shard' });
   } else if (l.id === 'leaf') changeInsight(g, l.n * LOOT.leaf, 'leaf', l.id);
   else {
     p.echoes += l.worth;
