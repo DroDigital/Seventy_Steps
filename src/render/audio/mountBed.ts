@@ -20,7 +20,8 @@ import { ENGINE_LOOPS, RIDE_AIR, RIDE_LOOPS, RIDE_WHEELS, WHEEL_FEEL } from '../
 import type { GroundKind } from '../../world/groundKind';
 import type { AudioEngine } from './engine';
 import { createCarEngine, type EngineTargets } from './carEngine';
-import { RIDE_TEXTURE, wheelTexture } from './rideTextures';
+import { soundOf } from './drawnSounds';
+import { RIDE_TEXTURE } from './rideTextures';
 import type { Sampler } from './sampler';
 import { noiseSource } from './synth';
 
@@ -185,7 +186,7 @@ export function createMountBed(e: AudioEngine, sampler?: Pick<Sampler, 'load' | 
     const heads = new Map<Ground, Head[]>();
     const draw = (ground: Ground): void => { // (a few hundredths of a second each: drawn ahead, one a task, a while after sound starts; or, if a ride is quicker, when it asks)
       if (heads.has(ground)) return;
-      const x = wheelTexture(ground);
+      const [x] = soundOf(`wheel:${ground}`);
       const buffer = ctx.createBuffer(1, x.length, RIDE_TEXTURE.rate);
       buffer.copyToChannel(x, 0);
       heads.set(ground, sides.map((side, k) => {

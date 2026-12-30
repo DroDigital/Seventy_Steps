@@ -207,8 +207,8 @@ not do both." Every one of the 64 forms of `data/shotForms.ts`, an ordinary enem
 round specks behind it. Now:
 
 - **Its body is sculpted** (`render/sculpt.ts`, `render/shotKit.ts`, `render/shotShapes*.ts`): solids blended and carved into one another as clay is, then
-  meshed, with some thousands of faces. Each part of it is painted and says what it is made of (stone, bone, glass, iron, flesh, slime, paper, fire). They are made in the
-  background as the game begins (`render/shotWorker.ts`, `shotBodies.ts`); one thrown before its body is ready is made there and then.
+  meshed, with some thousands of faces. Each part of it is painted and says what it is made of (stone, bone, glass, iron, flesh, slime, paper, fire). They are made
+  on other threads before the menu opens (`render/madeAhead.ts`, `madeWorker.ts`, kept by `shotBodies.ts`); one thrown before its body is ready is made there and then.
 - **Its matter is lit** (`render/shaders/shotMatter.ts`): grain, veins, rime or rot by what it is, the moon, the lantern and its caster's light on it; wet things
   shine, glass is seen into, what is light is white at its heart. A shot shows a little of itself in the dark, so that a thing which can kill is never lost in it.
 - **It leaves something** (`render/shotFx.ts`, `data/shotTuning.ts`): a wake of its own matter that is round at the thing itself and tears behind it, and pieces shed in

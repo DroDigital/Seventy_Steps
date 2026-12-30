@@ -57,9 +57,9 @@ export function createGateView(scene: THREE.Scene, g: Game, id: Entity, def: Hid
   let rig: GateRig | null = null;
   const nodes: THREE.Group[] = [];
 
-  /** The leaves, hung once the models are read (the world is built after them; this waits if not). */
+  /** The leaves, hung once the models are read and its court stands about it: nobody sees it before (2026-12-28: a game begun hung every gate in the world at once). */
   const hang = (): void => {
-    if (tried || !modelsReady()) return;
+    if (tried || !modelsReady() || !courtStands(door.style!)) return;
     tried = true;
     const region = regionAt(def.x, def.z);
     rig = gateRig(def, region ? regionStone(region) : STONE);

@@ -7,6 +7,7 @@
 import type { V3 } from '../core/geom';
 import type { Game } from '../systems/components';
 import { gaitAt, hoofWeight, touchdowns } from '../systems/mountGait';
+import { pacing } from '../systems/mountPortal';
 import type * as THREE from 'three';
 import { TRACKS } from '../data/trackTuning';
 import { groundAt } from '../world/groundKind';
@@ -94,7 +95,7 @@ export function createHoofFx(g: Game, fx: Particles, scene?: THREE.Scene): HoofF
       return;
     }
     const id = mount.active;
-    const speed = Math.max(0, mount.speed);
+    const speed = Math.max(0, pacing(g)); // (as fast as it is seen to go: through a gate it walks)
     const surface = surfaceAt(g, tr.pos.x, tr.pos.y, tr.pos.z);
     const weight = hoofWeight(speed);
     if (id === 'automobile') {

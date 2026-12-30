@@ -10,7 +10,8 @@
  * code stay under them for weight, and are the whole engine until the recordings have loaded.
  */
 import { ENGINE_LOOPS } from '../../data/rideTuning';
-import { RIDE_TEXTURE, engineTexture } from './rideTextures';
+import { soundOf } from './drawnSounds';
+import { RIDE_TEXTURE } from './rideTextures';
 import { noiseSource } from './synth';
 
 export interface EngineTargets {
@@ -61,7 +62,7 @@ export function createCarEngine(ctx: BaseAudioContext, out: AudioNode, recorded:
     [f.type, f.frequency.value, f.Q.value, f.gain.value] = [type, hz, q, gain];
     return f;
   };
-  const firings = engineTexture(1 + Math.floor(Math.random() * 4)); // (one of four drawings: no two sessions' engines alike)
+  const [firings] = soundOf(`engine:${([1, 2, 3, 4] as const)[Math.floor(Math.random() * 4)]}`); // (one of four drawings: no two sessions' engines alike)
   const buffer = ctx.createBuffer(1, firings.length, RIDE_TEXTURE.rate);
   buffer.copyToChannel(firings, 0);
   const src = ctx.createBufferSource();

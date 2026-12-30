@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { wrapAngle } from '../core/geom';
 import { FOOTING as F } from '../data/gaitTuning';
 import type { Figure } from './figures';
-import { BALL, BOOT, copyLeg, newBody, reachBoots, reachIn, setLegs, type BodyPose, type LegPose } from './playerRig';
+import { BALL, BOOT, copyLeg, newBody, reachBoots, reachIn, setLegs, strains, type BodyPose, type LegPose } from './playerRig';
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 
@@ -34,6 +34,7 @@ interface Boot {
   z: number;
   yaw: number;
   loose: boolean; // it was let go before its stride had done with it, and is not held again until that has lifted it
+  spent: boolean; // its stride has done with it: it is not held again until it is before him (as he slows, a boot just lifted behind him is down again in the longer step of a walk)
   step: number; // 0 to 1 through a step he takes standing, -1 when it takes none; how long that is, how high, and where it is to come down off its place (the way he was going; a turn he is making)
   span: number;
   lift: number;
@@ -65,7 +66,7 @@ export interface Footing {
 
 const newPlace = (): Place => ({ x: 0, y: 0, z: 0, q: new THREE.Quaternion(), toe: 0 });
 const newBoot = (): Boot => ({
-  at: newPlace(), v: new THREE.Vector3(), held: false, x: 0, z: 0, yaw: 0, loose: false, step: -1, span: 1, lift: 0, on: { x: 0, z: 0, turn: 0 }, rest: 0,
+  at: newPlace(), v: new THREE.Vector3(), held: false, x: 0, z: 0, yaw: 0, loose: false, spent: false, step: -1, span: 1, lift: 0, on: { x: 0, z: 0, turn: 0 }, rest: 0,
   off: { p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), toe: 0, t: 0, span: 0 },
 });
 export const newFooting = (): Footing => ({
@@ -155,7 +156,7 @@ function draw(b: Boot, to: Place, dt: number, most = Infinity): void {
 
 /** The boot stands where it is drawn now. */
 function hold(b: Boot): void {
-  [b.held, b.loose, b.step, b.rest] = [true, false, -1, 0];
+  [b.held, b.loose, b.spent, b.step, b.rest] = [true, false, false, -1, 0];
   [b.x, b.z, b.yaw] = [b.at.x, b.at.z, headingOf(b.at.q)];
 }
 
@@ -260,16 +261,26 @@ function carried(b: Boot, to: Place): void {
   if (tip) to.q.multiply(qa.setFromAxisAngle(X, tip));
 }
 
+/** One he has left too far behind him comes along: picked up, and set down on its stride. */
+function along(b: Boot, to: Place): void {
+  [b.held, b.loose, b.lift] = [false, true, F.along.lift];
+  ease(b, to, F.along.seconds);
+}
+
 /** While he goes: a boot his stride has down is held, one it lifts is let go, and one he has left too far behind him comes along. */
-function stride(b: Boot, to: Place, fresh: boolean): Place {
+function stride(b: Boot, to: Place, fresh: boolean, f: Footing): Place {
   const up = to.y - FLOOR;
+  if ((to.x - f.x) * f.vx + (to.z - f.z) * f.vz > 0) b.spent = false;
   if (b.step >= 0) (setOff(b, b.span, 0), (b.step = -1), ease(b, to, F.along.seconds));
   b.lift = b.loose ? b.lift : 0;
   if (b.held) {
-    const far = Math.hypot(b.x - to.x, b.z - to.z) > F.most.off;
-    if (up > F.up || far) {
-      [b.held, b.loose, b.lift] = [false, far && up <= F.up, far && up <= F.up ? F.along.lift : 0];
-      ease(b, to, b.loose ? F.along.seconds : F.swing);
+    if (up > F.up) {
+      [b.held, b.spent] = [false, true];
+      ease(b, to, F.swing);
+      return to;
+    }
+    if (Math.hypot(b.x - to.x, b.z - to.z) > F.most.off) {
+      along(b, to);
       return to;
     }
     const heading = headingOf(to.q);
@@ -384,18 +395,20 @@ export function tread(b: BodyPose, f: Footing, standing: boolean): void {
       }
       return;
     }
-    const at = stride(boot, to, fresh);
+    const at = stride(boot, to, fresh, f);
     if (boot.lift > 0) at.y += boot.lift * Math.sin(Math.PI * Math.min(1, boot.off.t / Math.max(boot.off.span, 1e-3)));
     draw(boot, at, f.dt, boot.held ? Infinity : quick);
     if (boot.held) boot.rest += f.dt;
-    else if (!boot.loose && to.y - FLOOR < F.down) (hold(boot), ease(boot, stood(boot, to), 0.1));
+    else if (!boot.loose && !boot.spent && to.y - FLOOR < F.down) (hold(boot), ease(boot, stood(boot, to), 0.1));
   });
   weigh(b, f);
   const [s, c] = [Math.sin(f.yaw), Math.cos(f.yaw)];
   b.legs.forEach((l, i) => {
-    const { at, held } = f.boots[i];
+    const boot = f.boots[i];
+    const { at } = boot;
     given(l, at, wrapAngle(headingOf(at.q) - headingOf(PLACES[i].q)), f);
-    l.aloft = !held && !standing;
+    if (boot.held && !standing && strains(b, i as 0 | 1) > F.most.draws) along(boot, PLACES[i]); // (he goes on, and does not go down for it)
+    l.aloft = !boot.held && !standing;
     const by = l.aloft ? reachIn(b, i as 0 | 1) : null;
     if (by) [at.x, at.y, at.z] = [at.x + by.x * c + by.z * s, at.y + by.y, at.z - by.x * s + by.z * c]; // (and that is where it is, to go on from and to be set down)
   });

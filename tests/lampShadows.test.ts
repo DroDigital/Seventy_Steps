@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { V3 } from '../src/core/geom';
 import { BURNS_THROUGH, LAMP_SHADOWS } from '../src/data/fxTuning';
 import { getRegion, REGIONS } from '../src/data/regions';
-import { LANTERN_CASTER, SOLID } from '../src/render/casterScene';
+import { LANTERN_CASTER, SOLID, solidAhead } from '../src/render/casterScene';
 import { createLampShadows, FACES, fallsIn, type Caster } from '../src/render/lampShadows';
 import { loadModels } from '../src/render/modelKit';
 import { propJob } from '../src/render/propMeshes';
@@ -305,4 +305,15 @@ describe('what a flame burns within', () => {
     expect(flames).toBeGreaterThan(60);
     expect([...new Set(shut)].sort()).toEqual([]);
   }, 120_000);
+});
+
+describe('what is drawn into the maps of a flame, asked for before the first is lit (2026-12-28)', () => {
+  it('has normals and has none, alone and in a crowd: a program each', () => {
+    const kinds = solidAhead().children.map((o) => {
+      const m = o as THREE.Mesh;
+      expect(m.material).toBe(SOLID);
+      return `${o instanceof THREE.InstancedMesh ? 'a crowd' : 'one'} ${m.geometry.hasAttribute('normal') ? 'with' : 'without'} normals`;
+    });
+    expect(kinds.sort()).toEqual(['a crowd with normals', 'a crowd without normals', 'one with normals', 'one without normals']);
+  });
 });

@@ -11,7 +11,13 @@ Asked for on 2026-12-24: "make every portal look significantly better". There ar
 - **It fills its frame.** The opening's own outline is cut to each frame (`src/render/gateOpenings.ts`): a Gothic arch, a five-sided door of the Old Ones, a cleft
   in a peak, an oval of drifting stones. A field of how far each point is from the stone (`src/render/portalOutline.ts`) is what the shader burns the edge by.
 - **It is asleep, awake or taking someone.** From afar it is a dim veil that turns on itself; as one comes near the land clears in it, the rim burns, threads
-  of light run in from the stone, and it bends about whoever stands before it. Stepping in, it blazes; coming through, the twin throws its light outward.
+  of light run in from the stone, and it bends about whoever stands before it. Stepping in, its rim blazes; coming through, the twin throws its light outward.
+- **Nothing is ever laid over the land seen in it** (2026-12-29, asked: "the portals should still have the cool lookthrough effect and your bright starburst covers the cool effect", "when walking up to it i mean"):
+  not on the way up to it, not as one steps in, and not in the dark between, where the same window hangs until one goes through it. `tests/portalWebGL.test.ts` holds it for the gate in the world.
+- **Whoever goes in is seen in it** (`src/render/stepThrough.ts`): cut by the pane, and walking on in the land beyond, whole, with their lantern lighting it. They walk on in it while the far side is made, to the place
+  where they stand once it is (2026-12-30: docs/VEIL.md, "They walk on in the window").
+- **A gate that is shut holds them at its veil**: a fight about it, or the demo's edge. One too strong for them holds them a moment and says so (`gateWalk.ts`).
+- **A mount steps through** at the walk's own pace, hoof by hoof; the pace it came at is kept for the far side (`mountPortal.ts` `pacing`).
 - **Its air comes through** (`src/render/portalAir.ts`): what drifts in the far realm's air (snow, spores, sand, ash) blows out over the sill, and its mist.
 - **It lights what is about it.** One lamp in the far land's colour stands before the veil on the side one looks from.
 - **The frames** are built in code, whole on both faces, each from the tale of where it leads: `gateFramesEarth.ts` (nine) and `gateFramesDream.ts` (ten) from the
@@ -23,7 +29,8 @@ Asked for on 2026-12-24: "make every portal look significantly better". There ar
 | What | Where |
 |---|---|
 | the numbers (light, reach, waking, the burst) and the eye the far view is taken by | `src/data/portalTuning.ts` |
-| the veil's shader | `src/render/shaders/portal.ts` |
+| the window, wherever it is drawn; the veil in the world; and the same window in the dark between two places | `src/render/shaders/gateWindow.ts`; `src/render/shaders/portal.ts`; `src/render/deep/pane.ts` |
+| whoever goes through, seen in it; and in the dark between, pictured on their way in and walking by a clock of their own | `src/render/stepThrough.ts`; `src/render/walkSheet.ts`, `src/render/deep/walker.ts` |
 | the veils in the world, their light, motes and flares | `src/render/portalViews.ts` |
 | the pictures, loaded as a gate is neared | `src/render/portalWindow.ts`, `public/gates/<gate id>.webp` |
 | what of each frame stops a body, in blocks to either side of the way through | `GATE_SOLID` in `src/data/gateFrames.ts`, laid by `src/world/placements.ts` |

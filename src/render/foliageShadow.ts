@@ -15,7 +15,8 @@ export const FOLIAGE_CASTER = 3;
 
 let material: THREE.ShaderMaterial | null = null;
 
-function depth(): THREE.ShaderMaterial {
+/** What the leaves are drawn into a map with. */
+export function leafDepth(): THREE.ShaderMaterial {
   if (material) return material;
   const u = worldUniforms;
   material = new THREE.ShaderMaterial({
@@ -51,7 +52,7 @@ void main() {
 export function castFoliage(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void {
   const [mask, clears, over] = [camera.layers.mask, renderer.autoClear, scene.overrideMaterial];
   camera.layers.set(FOLIAGE_CASTER);
-  scene.overrideMaterial = depth();
+  scene.overrideMaterial = leafDepth();
   renderer.autoClear = false;
   renderer.render(scene, camera);
   renderer.autoClear = clears;

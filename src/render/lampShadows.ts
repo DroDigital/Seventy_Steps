@@ -83,11 +83,15 @@ export function fallsIn(f: (typeof FACES)[number], aim: V3, open: number): boole
 /** How much wider than the picture the eye is taken to see, so that a face is drawn before it is turned to. */
 const WIDER = 1.2;
 
+/** What the lamps' maps are drawn to. */
+export const lampMap = (width: number, height: number): THREE.WebGLRenderTarget =>
+  new THREE.WebGLRenderTarget(width, height, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture: new THREE.DepthTexture(width, height) });
+
 export function createLampShadows(): LampShadows {
   const { count, size, fov, near, reach, strength, bias, offset, fade, broad, every } = LAMP_SHADOWS;
   const FAR = 12 + reach; // (a stage's great light looks farther)
   const [across, down] = [LAMP_BLOCKS[0] * 3 * size, LAMP_BLOCKS[1] * 2 * size];
-  const atlas = new THREE.WebGLRenderTarget(across, down, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthBuffer: true, depthTexture: new THREE.DepthTexture(across, down) });
+  const atlas = lampMap(across, down);
   atlas.scissorTest = true;
   const lens = new THREE.PerspectiveCamera(fov, 1, near, FAR);
   lens.layers.set(LANTERN_CASTER);
