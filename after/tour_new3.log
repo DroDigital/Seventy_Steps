@@ -1,0 +1,23 @@
+  56 s  tab 2: the menu stands
+  57 s  tab 1: the menu stands
+  58 s  tab 0: the menu stands
+  75 s  tab 2: in the world
+  76 s  tab 1: in the world
+  77 s  tab 0: in the world
+ 175 s  tab 0: walkLand, 29 places, 0 programs met
+ 176 s  tab 2: walkLand, 28 places, 0 programs met
+ 190 s  tab 1: walkLand, 28 places, 0 programs met
+ 258 s  tab 2: meetPeople, 31 places, 1 programs met
+ 262 s  tab 0: meetPeople, 32 places, 0 programs met
+ 269 s  tab 1: meetPeople, 32 places, 0 programs met
+ 264K  by someone               -                          render/worldMaterial.ts:375 < render/figures.ts:93 < render/figures.ts:201                 MOVE WAKE | USE_COLOR
+  58K  into the world           CustomShaderMaterial<MeshBasicMaterial> render/debrisMaterial.ts:10 < render/debris.ts:63 < main.ts:242                             | USE_INSTANCING USE_INSTANCING_COLOR
+  43K  into the world           -                          render/spatPools.ts:101 < render/fightViews.ts:187 < main.ts:275                            | DOUBLE_SIDED
+before the menu: 156 programs (129 of them heavy), 25.4 MB of source
+into the world: 34 programs (2 of them heavy), 0.5 MB of source
+farther on: 1 programs (1 of them heavy), 0.3 MB of source
+269 s
+
+real	4m29.417s
+user	0m26.890s
+sys	0m11.078s

@@ -1,0 +1,12 @@
+17.6 s  the menu
+28.3 s  the world
+kindled (s after the choice: share): 1.70:0.1  1.72:0.5  2.34:0.55  3.63:1  4.49:1  4.60:1
+land still to build (s:pending/loaded): -3.57:9/25  -3.37:8/25  -3.17:7/25  -3.07:6/25  -2.87:5/25  -2.77:4/25  -2.67:3/25  -1.57:2/25  -0.56:1/25  1.13:0/25
+heard: 1.70 gone  5.17 whole
+236 frames; stood still from 6.73 to 7.00 s (0.27)
+long tasks (s after the choice, ms): 1.71:638  3.56:914  4.60:267  5.17:348  5.53:201  5.88:172
+
+
+real	0m29.578s
+user	0m4.334s
+sys	0m2.344s

@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/user/Seventy_Steps
+
+ ❯ tests/deepMoment.test.ts (23 tests | 2 failed) 653ms
+   ❯ when the dream begins (2)
+     × sinks faster and faster until all light is gone, and says so once it is 60ms
+     × only darkens where nothing is to move, and before that stands lit and still 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/deepMoment.test.ts > when the dream begins > sinks faster and faster until all light is gone, and says so once it is
+AssertionError: expected 0.1486625514403293 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0.1486625514403293
+
+ ❯ tests/deepMoment.test.ts:171:28
+    170|     clock.open(names);
+    171|     pass(clock, 12);
+    172|     clock.sink();
+       |       ^
+    173|     let last = { ...clock.now };
+    174|     pass(clock, SINKS - 0.05, (m) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/deepMoment.test.ts > when the dream begins > only darkens where nothing is to move, and before that stands lit and still
+AssertionError: expected { t: +0, face: +0, rise: +0, …(10) } to match object { t: +0, sunk: +0, speed: +0, dusk: 1 }
+(1689 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "dusk": 1,
++   "dusk": 0.9910836762688621,
+    "speed": 0,
+    "sunk": 0,
+    "t": 0,
+  }
+
+ ❯ tests/deepMoment.test.ts:186:23
+    184|     expect([clock.now.lit, clock.now.rise, seen(clock.now)]).toEqual([…
+    185|     expect(clock.now.dusk).toBeLessThan(0.2); // (what drifts by is st…
+    186|     expect(clock.now.sunk).toBeGreaterThan(1.5); // (the thing, and th…
+       |                       ^
+    187|   });
+    188|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  2 failed | 273 passed (275)
+   Start at  21:09:10
+   Duration  60.18s (tests 70%, import 26%, transform 5%)
+
+exit 1
