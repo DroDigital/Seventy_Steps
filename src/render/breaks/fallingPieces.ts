@@ -327,7 +327,7 @@ function shapes(f: Fallen, p: Piece, body: RigidBody, s: number, c: number, floo
   const m = middleOf(p);
   const dense = HEAVY[p.matter] ?? 700;
   const turned = (x: number, y: number, z: number): [number, number, number] => [x * c + z * s, y, z * c - x * s];
-  const put = (desc: ColliderDesc, mass: number): void => void f.shape(desc.setMass(Math.max(LEAST, mass)).setFriction(0.72).setRestitution(p.matter === 'iron' ? 0.25 : 0.06), body, true);
+  const put = (desc: ColliderDesc, mass: number): void => void f.shape(desc.setMass(Math.max(LEAST, mass)).setFriction(0.72).setRestitution(p.matter === 'iron' ? 0.25 : 0.06), body, 'own');
   if (p.ring) {
     const { axis, r, wide } = p.ring;
     const N = 8;

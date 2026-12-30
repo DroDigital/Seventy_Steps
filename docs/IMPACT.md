@@ -34,19 +34,19 @@ number of a fight is touched, no part takes more harm than another. The props ar
 ## One physics
 
 The game already ships Rapier (`@dimforge/rapier3d`, since 2026-12-15, for the chips of a ground burst). Bodies, limbs, broken props and lumps
-of flesh all fall in one world of it (`src/render/physics/fallen.ts`), stepped at a fixed 60 Hz by the picture's own clock. That clock runs on
+of flesh all fall in one world of it (`src/render/physics/fallen.ts`), stepped by the picture's own clock: one step a picture, of a thirtieth of a second at the most, and two where it is slower than thirty a second. That clock runs on
 through a hit-stop, so the blow that kills holds them for its length (`hang`): what it struck hangs for those frames, and then falls. Its ground is the game's (`world.ground`), its walls are the game's colliders, so nothing falls through what the investigator stands on. Near him a
 capsule moves with him, and with every living foe: what is in the way is shouldered aside as it falls. What already lies gives way only to him and to great bodies (`FALLEN.great`), three things at a time (`trodden`): an ordinary foe steps over it.
 
 - **It is read lazily**: its WebAssembly comes beside the scene (`host.ts`, `kit.ts`; `tests/physicsLazy.test.ts` holds that nothing the game starts with imports it), and until it is there, or where a
   machine cannot run it, everything falls as it did before.
 - A joint's limits and motors are set through the engine's raw joint set, which its JavaScript face offers for hinges only (seen to hold in a test).
-- **A step costs what holds a chain together.** Each jointed body asks for some passes of the solver over the world's own, and each pass eases out what it pulled at the joints (`DOLL.passes`, `eased`). A light part that bears
+- **A step costs what holds a chain together.** The world gives every body four passes of its solver; a jointed one asks for none over that, and eases out what it pulled at the joints twice more (`DOLL.passes`, `eased`; six and four until 2026-12-30, which was most of what a great fight cost). A light part that bears
   heavier ones is torn about between them and flings them, and a thin one spins at a touch: so every part weighs at least a share of what hangs from it and resists being spun as if it were thicker than it is (`ratio`, `bears`, `slight`, `girth`).
 - **Its filter for contacts is only asked if an event queue is handed to the step.** Without one it is silently never called; for a while none was, limbs of one body pushed at each other at every joint, and it took three times the passes to hold them.
 - What lies still becomes part of the ground, and costs nothing, until a blow, a foot or the loss of what it lay on wakes it. Two bodies that are both still falling pass through each other; one that falls on one that lies comes to rest on it.
 - **A heap must be let lie** (2026-12-30, found by `node tools/fight_bench.mjs`). A blow, a foot or a lump of flesh cleared away woke everything that touched what it met, and so on through the heap; a crowd's feet then kept it awake; and a slow picture asked for up to six steps, which made the next
-  one slower. Now a thing wakes what lies on it by its trunk and is not much heavier than itself (`bears`; what goes for good lets go of every limb that lay over it, or a leg would stay in the air), what has been struck is as tired as it was, the more things move the sooner each tires (`many`), and a picture takes two steps at the most (`most`): under thirty pictures a second the dead fall slower.
+  one slower. Now a thing wakes what lies on it by its trunk and is not much heavier than itself (`bears`; what goes for good lets go of every limb that lay over it, or a leg would stay in the air), what has been struck is as tired as it was, the more things move the sooner each tires (`many`), and a picture takes two steps at the most (`step`, `most`): under fifteen pictures a second the dead fall slower.
 
 ## 1. The slain
 
@@ -206,6 +206,38 @@ How it is made:
 - **Kept from before**: only the investigator's own killing cut takes off what a creature fights with; in a fight it is only what no blow of its own uses (a ghoul's ear); a horror's death stays its own; what has no bones splits, what is dry breaks
   off; the star-spawn's limbs draw themselves back; Settings › Accessibility › Gore switches it off.
 
+## What a fight costs
+
+The author, 2026-12-30: "The game is really laggy now after the gore and ragdoll update, troubleshoot and fix the performance." Every cause was found by measure first (a profile of the same fight in the game before that update, as it shipped, and now), and nothing of the look was paid for it.
+
+| the cause | what it cost | what is there now |
+|---|---|---|
+| Every joint was reckoned forty times a step (six passes over the world's four, each easing out four times more) | half of a step | four passes and two (`DOLL.passes`, `eased`): 96 falls are as calm, by the way each part truly goes |
+| A lump of flesh that touched a body was reckoned with it, in as many passes | a good part of the rest: eight to a kill | a lump meets the ground and the walls alone (`Meets`, `'lump'`) |
+| Fingers, shins and jaws of a heap tried against one another | some 600 calls out of the engine a step that all said "pass" | the engine sorts them out by group (`'thin'`, `dye`) |
+| A body that came to rest asked the engine of every pair of limbs whether they touch | 10 to 28 ms of one picture | told by plain numbers (`limbs.ts`), as `tests/fallenCost.test.ts` holds |
+| A picture slower than 60 a second took two steps, which made the next one slower | the physics twice over, just where the game was slow already | one step to a thirtieth of a second, two below that. Under thirty pictures a second the dead now fall at their true speed, down to fifteen: they fell slowly before, and the more slowly they fell the more of them were falling at once |
+| Whatever a blade had parted stood in every shadow map, at its finest: the moon's two, the lantern's, six for each lamp | some forty draws a picture, of the hundred the update had added | each is told how much room it takes (`modelBounds.ts`), and a map that does not look its way leaves it out |
+| Every limb of every body asked each wall and post of the town, eight times a second, whether it stood near | 0.8 ms of that picture | the town is asked once, for all the ground they lie on (`layOut`); the walls laid out are the same ones |
+| Blood that had dried away was still drawn, and cost as much as wet blood, until 4096 newer marks had taken its place | an eighth of a picture wherever a great fight had been, for the rest of the session | nothing (`bloodPools.ts`) |
+| The page of raw flesh was painted when the first limb came off | 90 ms, once | painted a little at a time as soon as a body that may come apart is struck, and in a sixth of the time; the same to the last byte |
+| The browser makes the engine's code ready when it is first called | 80 ms at the first kill of an evening | a small heap falls unseen while the game is read (`rehearse.ts`) |
+
+**Measured**, in the cloud's container (four slow cores, no graphics card: what is told is what the parts cost against each other, not what a player has).
+
+The physics alone, in milliseconds a picture; a great fight on uneven ground, a foe slain about every second (Node, the tests' own bench):
+
+| pictures a second | 60 | 30 | 20 |
+|---|---|---|---|
+| as it shipped | 10.1 | 18.2 | 25.6 |
+| now | 3.7 | 5.8 | 8.6 |
+
+The game's own work for a picture in the fight of `tools/fight_bench.mjs`, twelve seconds of it, everything on, the graphics card's part left out (Chromium; the mean of four or five runs, which lie up to a fifth apart): **71 ms before the update, 124 as it shipped, 99 now.** So half of what it added is gone there, where some ten pictures a second are drawn and every picture takes two steps with five bodies falling at once.
+Where thirty are drawn it takes one step, with three. What is left is what it is to have three bodies of twenty-one parts falling: about a millisecond each in this container.
+
+**Tried, and not kept:** the engine's own build with vector instructions (`@dimforge/rapier3d-simd`: a tenth off a step, which is one part in a hundred of a picture, for another dependency); ground in cells of 50 cm and not 25 (nothing to be measured).
+**What to know when changing it:** a question asked of the engine from JavaScript costs far more than the sum it does; what is drawn into the world is drawn into a dozen maps as well, unless it has bounds; and a fight in the cloud's container tells more falling bodies at once than a player will ever have, because its pictures are so slow.
+
 ## Measured, and how it was judged
 
 Pictures are taken with `node tools/impact_shots.mjs` (kill, hit, him, cut, walk) and `node tools/break_shots.mjs`; how each part came to be as it is stands in `docs/DECISIONS.md` (2026-12-30).
@@ -220,7 +252,9 @@ Pictures are taken with `node tools/impact_shots.mjs` (kill, hit, him, cut, walk
 The second row was taken while the machine had other work, so the place itself was a quarter slower: what counts is what the dying add, once more than all the rest of the game together, now a fifth to a half. The physics of the fallen had 48 ms of a picture and has 11 to 19, in two steps instead of six.
 The slowest picture in a hundred takes 96 to 132 ms with everything on and 116 to 163 where nobody dies, so the hitches are not of the dead; single ones of up to half a second were seen while the machine was busy, with every part of the picture slow alike. **The quad itself is slow there** (some 40 ms with nobody in it, a third of that a swarm of rats that lives by it): that is not of this work, and was not touched. What it all is in the packed game, and on other cards, has not been measured.
 
-**The slain.** Every ordinary foe falls under the heaviest blow he has without being thrown and comes to rest (`tests/ragdoll.test.ts`). 216 fallen onto another that lay already: none of their parts went faster than 6.3 m/s. With fewer passes of the solver once a body is down, which would have halved its cost, one in 24 was flung at 20 to 29 m/s: not done.
+That was before the work told under "What a fight costs", which has not been measured on that machine.
+
+**The slain.** Every ordinary foe falls under the heaviest blow he has without being thrown and comes to rest (`tests/ragdoll.test.ts`). 216 fallen onto another that lay already: none of their parts went faster than 6.3 m/s. (That was with six passes over the world's own; with none and by the way each part truly goes from one picture to the next, `pace` in `tests/dollBench.ts`, 48 falls now are as calm as they were then: "What a fight costs".)
 
 **The struck.** Ten creatures struck anywhere from four sides: the feet stay within 3 cm of where they stood, no joint goes past what it can do (`tests/modelStruck.test.ts`). Some 0.1 ms a picture for each foe reeling.
 

@@ -148,7 +148,7 @@ describe('the slain', () => {
         one.f.rouse(upper); // (what hung in the air would fall now)
         two.step(4);
         const last = heights();
-        expect(Math.max(...after.map((y, i) => y - last[i])), `the ${k}th: a ${second} that lay over a ${first}`).toBeLessThan(0.06);
+        expect(Math.max(...after.map((y, i) => y - last[i])), `the ${k}th: a ${second} that lay over a ${first}`).toBeLessThan(0.08); // (of 48 the most is 6 cm, before the falls were made cheaper and since: a ghoul propped on its own arm, which shifts when it is woken)
       }
     } finally {
       Math.random = chance;
