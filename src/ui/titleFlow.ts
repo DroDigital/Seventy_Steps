@@ -4,11 +4,12 @@
  * hold; the theme begins; and out of the finished sign the menu opens. A browser that lets nothing sound before a key or a click is the one case
  * in which a word is said, "press any key", under the sign (a press made while the lights were still coming counts); THEME.wait seconds are given to
  * a theme that has neither sounded nor been refused (a slow line: it joins when it can). The desktop menu waits for no sound at all. A choice made,
- * we sink: the thing goes up past us, and once it is dark the world is made, under the veil (ui/veil.ts): the seventy come again there, up out of the
+ * we sink: the water shuts over us and is heard to (data/journeySounds.ts `GOES_DOWN`), the thing goes up past us, and once it is dark the world is made, under the veil (ui/veil.ts): the seventy come again there, up out of the
  * deep, until it lifts.
  */
 
 import { THEME, type DifficultyId } from '../data/tuning';
+import { createDescent } from '../render/audio/journeyAudio';
 import { playMenuMusic } from '../render/audio/music';
 import { activeSlot, useSlot } from '../systems/save';
 import { slotLines } from './titleSlots';
@@ -27,6 +28,7 @@ const after = (seconds: number): Promise<void> => new Promise((resolve) => setTi
 /** Shows the title once all is `ready`; `start` makes the world once a choice is made (fresh: a new game, with its opening). */
 export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: boolean, difficulty?: DifficultyId) => void): void {
   const deep = theDeep();
+  const goesDown = createDescent(shell.engine);
   let hush = (): void => undefined; // takes back the call, where one was made
   let opened = false;
   const stands = ready.then(() => deep.whole);
@@ -58,6 +60,7 @@ export function title(shell: Shell, ready: Promise<unknown>, start: (fresh: bool
       hush();
     },
     start(fresh, close, difficulty) {
+      goesDown();
       sinkInto(shell, () => (close(), start(fresh, difficulty)));
     },
   });

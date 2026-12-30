@@ -8,6 +8,7 @@ import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, LULL, NAME_AFTER, OPENS,
 import { PLAYER_MOVES } from '../src/data/moves';
 import { LANDS, type Walks } from '../src/render/deep/walker';
 import type { Stand } from '../src/render/passage';
+import type { JourneyEar } from '../src/render/audio/journeyAudio';
 import type { GateSeen, Sight } from '../src/render/sight';
 import type { Deep } from '../src/ui/deep';
 import { FALLEN_MS, UNMADE_MS } from '../src/ui/journeys';
@@ -29,6 +30,7 @@ const FLAME = { x: 3, y: 1.1, z: -4 };
 function scene(world: Partial<Sight> = {}) {
   const told: string[] = [];
   let awake = false;
+  let tread = (_foot: 1 | -1, _far: number): void => undefined;
   const deep = {
     begin: vi.fn((how: { way: string }, over = false) => (told.push(`begin ${how.way}${over ? ' over the page' : ''}`), void (awake = true))),
     gate: vi.fn(() => void told.push('gate')),
@@ -38,6 +40,7 @@ function scene(world: Partial<Sight> = {}) {
     shut: vi.fn(() => void told.push('shut')),
     kindle: vi.fn(),
     given: vi.fn(() => void told.push('given')),
+    treads: vi.fn((heard: (foot: 1 | -1, far: number) => void) => void (tread = heard)),
     lift: vi.fn(() => void told.push('lift')),
     rest: vi.fn(() => (awake && told.push('rest'), void (awake = false))),
     again: vi.fn(() => Promise.resolve()),
@@ -53,7 +56,23 @@ function scene(world: Partial<Sight> = {}) {
   const veil = createVeil(() => deep as unknown as Deep, words satisfies VeilWords);
   veil.sees(sight);
   told.length = 0;
-  return { veil, deep, words, sight, told, stand: () => sight.passage.stand };
+  return { veil, deep, words, sight, told, stand: () => sight.passage.stand, trodden: (foot: 1 | -1, far: number) => tread(foot, far) };
+}
+/** An ear that writes down what it is told, and how far under the world is by then. */
+function listens(veil: Veil) {
+  const heard: string[] = [];
+  const under: number[] = [];
+  const ear: JourneyEar = {
+    closes: (way, seconds) => void heard.push(`closes ${way} ${seconds.toFixed(2)}`),
+    turns: () => void heard.push('turns'),
+    shuts: () => void heard.push('shuts'),
+    opens: (way) => void heard.push(`opens ${way}`),
+    whole: () => void heard.push('whole'),
+    sinks: (k) => void under.push(k),
+    steps: (foot, far) => void heard.push(`step ${foot} ${far}`),
+  };
+  veil.hears(ear);
+  return { heard, under };
 }
 const frame = (veil: Veil, ms = 1000 / 60): void => {
   clock += ms;
@@ -352,6 +371,84 @@ describe('a journey that is not like the others', () => {
     frame(veil);
     expect(stand()!.calm).toBe(true);
     expect(until(veil, () => veil.covered)).toBeCloseTo(CLOSES_IN.travel, 1);
+  });
+});
+
+describe('what the ear is told of it (2026-12-30)', () => {
+  it.each(['travel', 'gate', 'death', 'dream', 'fall'] as const satisfies readonly WayId[])('by %s: each thing once, as it is seen; and the world sinks and comes back with what stands of it', (way) => {
+    const { veil, stand, told } = scene({ gate: () => gateSeen() });
+    const { heard, under } = listens(veil);
+    void veil.cover('ARKHAM', undefined, undefined, { way, gate: way === 'gate' ? 'hub_australia' : undefined });
+    const long = CLOSES_IN[way] + LAST_FLIGHT * CLOSES[way].life;
+    expect(heard).toEqual([`closes ${way} ${long.toFixed(2)}`]);
+    until(veil, () => heard.length > 1);
+    expect(heard[1]).toBe('shuts');
+    expect(nothing(stand())).toBe(true);
+    expect(veil.covered).toBe(false); // (a frame before the journey is made, which may hold the page)
+    expect(under.at(-1)).toBe(1);
+    for (let i = 1; i < under.length; i++) expect(under[i]).toBeGreaterThan(under[i - 1]!);
+    until(veil, () => veil.covered);
+    under.length = 0;
+    void veil.lift();
+    until(veil, () => heard.length > 2);
+    expect(heard[2]).toBe(`opens ${way}`);
+    expect(told.at(-1)).toBe('lift'); // (with the water)
+    until(veil, () => !veil.active);
+    expect(heard.slice(3)).toEqual(['whole']);
+    expect(under[0]).toBe(1);
+    expect(under.at(-1)).toBe(0);
+    for (let i = 1; i < under.length; i++) expect(under[i]).toBeLessThanOrEqual(under[i - 1]!);
+  });
+
+  it('a journey that comes to nothing turns back, and the world was never gone', () => {
+    const { veil } = scene();
+    const { heard, under } = listens(veil);
+    void veil.cover('ARKHAM');
+    for (let i = 0; i < 30; i++) frame(veil);
+    const most = under.at(-1)!;
+    void veil.lift();
+    until(veil, () => !veil.active);
+    expect(heard.slice(1)).toEqual(['turns', 'whole']);
+    expect(Math.max(...under)).toBe(most);
+    expect(under.at(-1)).toBe(0);
+  });
+
+  it('and goes on again if it is asked for on the way back', () => {
+    const { veil } = scene();
+    const { heard } = listens(veil);
+    void veil.cover('ARKHAM');
+    for (let i = 0; i < 30; i++) frame(veil);
+    void veil.lift();
+    for (let i = 0; i < 6; i++) frame(veil);
+    void veil.cover('ARKHAM');
+    until(veil, () => veil.covered);
+    expect(heard.map((h) => h.split(' ')[0])).toEqual(['closes', 'turns', 'closes', 'shuts']);
+  });
+
+  it('a game that begins comes up out of the title, and nothing of it was under: its opening has a sound of its own', () => {
+    const { veil } = scene();
+    const { heard, under } = listens(veil);
+    veil.darken('THE QUAD');
+    for (let i = 0; i < 20; i++) frame(veil);
+    expect([heard, under]).toEqual([[], []]);
+    void veil.lift();
+    until(veil, () => !veil.active);
+    expect(heard).toEqual(['opens title', 'whole']);
+    expect(under.every((k) => k === 0)).toBe(true);
+  });
+
+  it('whoever walks on in the window of a gate is heard to', () => {
+    const { veil, trodden, deep } = scene({ gate: () => gateSeen() });
+    const { heard } = listens(veil);
+    void veil.cover('ARKHAM');
+    expect(deep.treads).not.toHaveBeenCalled();
+    until(veil, () => veil.covered);
+    void veil.lift();
+    until(veil, () => !veil.active);
+    heard.length = 0;
+    void veil.cover('KADATH', 0.8, undefined, { way: 'gate', gate: 'hub_australia' });
+    trodden(-1, 4);
+    expect(heard.at(-1)).toBe('step -1 4');
   });
 });
 

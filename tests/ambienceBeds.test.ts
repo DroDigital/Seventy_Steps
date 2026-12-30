@@ -79,6 +79,28 @@ describe('the beds as WebAudio plays them (render/audio/ambience.ts, round 80)',
     for (const p of made.pans) expect(hourOfReader(p)).toBeInstanceOf(Gain);
   });
 
+  it('under a journey the last land\'s beds go at once, though the next one\'s have not loaded; one who walks from land to land hears them until then (2026-12-30)', () => {
+    vi.useFakeTimers();
+    const { made, e, sampler } = fakeAudio();
+    let there = true;
+    sampler.settled = () => there;
+    const beds = createAmbience(e, sampler);
+    beds.set(AMBIENCE.innsmouth);
+    const sound = made.gains[0]!.gain; // (the level of all of that place's)
+    const falls = vi.spyOn(sound, 'linearRampToValueAtTime');
+    there = false;
+    beds.set(AMBIENCE.dunwich);
+    expect(falls).not.toHaveBeenCalled();
+    beds.set(AMBIENCE.arkham, 0.8);
+    expect(falls).toHaveBeenCalledExactlyOnceWith(0, 0.8);
+    there = true;
+    const [n, up] = [made.gains.length, vi.spyOn(Param.prototype, 'linearRampToValueAtTime')];
+    beds.update(secondsAt(0.3));
+    expect(made.gains.length).toBeGreaterThan(n);
+    expect(up).toHaveBeenCalledWith(1, 0.8);
+    vi.useRealTimers();
+  });
+
   it('stops the cavern spots at the temple and restores them on leaving', () => {
     const { e, sampler, plays } = fakeAudio();
     const beds = createAmbience(e, sampler);

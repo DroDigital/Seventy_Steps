@@ -8,11 +8,12 @@
  */
 
 import { ABYSS_GROUND } from '../data/abyss';
+import { WALKS_ON } from '../data/journeySounds';
 import type { Begun } from '../render/deep/between';
 import type { Eye, Pane, PaneLight } from '../render/deep/gate';
 import type { Opening } from '../render/deep/picture';
 import type { Said, Told } from '../render/deep/runner';
-import type { Sheet, Shot, Walks } from '../render/deep/walker';
+import type { Boot, Sheet, Shot, Walks } from '../render/deep/walker';
 import { onReducedMotion, reducedMotion } from './menuFx';
 import { pictureBox } from './uiScale';
 
@@ -52,6 +53,8 @@ export interface Deep {
   shot(shot: Shot, pixels: Uint8Array): void;
   /** The world has them again, and shows them: they are not drawn here any more. */
   given(): void;
+  /** Who hears them walk there: told each boot as it comes down (the right 1, the left -1), and how far from the eye that is (m). */
+  treads(heard: (foot: Boot, far: number) => void): void;
   /** The last of the world is going: the first of the seventy lights may set out. */
   stir(): void;
   /** Nothing of the world stands any more. */
@@ -122,6 +125,7 @@ function createDeep(): Deep {
   let stood = (): void => undefined;
   let again = Promise.resolve();
   let sunk: (() => void) | null = null;
+  let trodden = (_foot: Boot, _far: number): void => undefined;
   const steps = new Map<number, () => void>();
 
   const tell = (m: Told, give?: Transferable[]): void => {
@@ -166,6 +170,8 @@ function createDeep(): Deep {
     } else if ('gone' in m) {
       el.style.zIndex = LIES.over;
       sunk?.();
+    } else if ('boot' in m) {
+      if (awake && performance.timeOrigin + performance.now() - m.at < WALKS_ON.late) trodden(m.boot, m.far); // (the page may have been held a while: a step is heard as it is seen, or not at all)
     } else if ('stepped' in m) {
       steps.get(m.stepped)?.();
       steps.delete(m.stepped);
@@ -283,6 +289,7 @@ function createDeep(): Deep {
     sheet: (s) => tell({ sheet: s }),
     shot: (shot, pixels) => tell({ shot, pixels }, [pixels.buffer as ArrayBuffer]),
     given: () => tell({ given: true }),
+    treads: (heard) => void (trodden = heard),
     stir: () => tell({ stir: true }),
     shut: () => tell({ shut: true }),
     again: () => again,

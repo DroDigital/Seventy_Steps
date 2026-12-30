@@ -132,43 +132,7 @@ async function toThePlace() {
   await until('the first arrival', () => !window.journeys.busy && !window.veil.active);
   lap('the game stands');
 
-  await page.evaluate(async ({ from, to, kind, walk, ride, back, epigraph, sea }) => {
-    const g = window.game;
-    const { HINT_IDS, HINT_KEPT } = await import('/src/data/fieldGuide.ts');
-    const { yawOfDir, realmAt } = await import('/src/world/worldMap.ts');
-    const { worldLayout } = await import('/src/world/placements.ts');
-    const cp = await import('/src/systems/checkpoints.ts');
-    for (const id of HINT_IDS) g.overworld.told.add(HINT_KEPT + id);
-    for (const t of worldLayout().gates) {
-      const realm = realmAt(t.x, t.z)?.id;
-      g.overworld.told.add(`deep:${realm}`);
-      if (!epigraph) g.overworld.told.add(`seen:${realm}`);
-    }
-    if (kind === 'gate') {
-      const gate = cp.gatePlace(from);
-      const y = yawOfDir(gate.face) + (back ? Math.PI : 0);
-      cp.teleport(g, { x: gate.x + Math.sin(y) * walk, z: gate.z + Math.cos(y) * walk, yaw: y + Math.PI });
-    } else if (kind === 'fall') {
-      cp.teleport(g, (await import('/tools/journey_film.page.js')).edge(g, from, sea));
-    } else {
-      from ||= worldLayout().signs.find((s) => s.dream).id;
-      const s = cp.signPlace(from);
-      for (const id of [from, to]) g.overworld.discovered.add(id);
-      cp.teleport(g, s.rest);
-      g.overworld.sign = from;
-      g.player.checkpoint = { ...s.rest };
-      if (kind !== 'death') g.player.kneeling = { x: s.x, z: s.z };
-    }
-    if (ride) {
-      const { MOUNT_QUEST } = await import('/src/data/mounts.ts');
-      const { mountBar, toggleMount } = await import('/src/systems/mounts.ts');
-      Object.assign(g.player.mount, { selected: ride, automobileOwned: true, chariotOwned: true });
-      g.overworld.quests.set(MOUNT_QUEST, 99);
-      if (!toggleMount(g)) console.error(`no room for ${ride}: ${mountBar(g)}`);
-    }
-    const p = g.ecs.c.transform.get(g.player.id).pos;
-    window.world.update(p.x, p.z, 300000);
-  }, { from, to, kind, walk, ride, back: args.includes('--back'), epigraph: args.includes('--epigraph'), sea: args.includes('--sea') });
+  await page.evaluate(async (how) => (await import('/tools/journey_film.page.js')).stand(window.game, how), { from, to, kind, walk, ride, back: args.includes('--back'), epigraph: args.includes('--epigraph'), sea: args.includes('--sea') });
   await until('the land there', () => window.world.pending === 0);
   await new Promise((r) => setTimeout(r, 2500));
   await page.evaluate(async () => {
@@ -235,25 +199,7 @@ if (begins) { // (no journey is kept: a new one, in the first slot; and at the f
 await pass(true);
 if (begins) await choose();
 else if (kind === 'gate' || kind === 'fall') await page.keyboard.down('KeyW');
-else {
-  await page.evaluate(async ({ kind, to }) => {
-    const g = window.game;
-    const cp = await import('/src/systems/checkpoints.ts');
-    const { story, t } = await import('/src/core/i18n.ts');
-    if (kind === 'travel') {
-      const s = cp.signPlace(to);
-      window.journeys.go(story(s.name).toUpperCase(), () => cp.travel(g, to), undefined, s.region);
-    } else if (kind === 'dream') {
-      g.overworld.slain.add('boss:keziah_mason');
-      window.journeys.go(t('sign.descendCard'), () => cp.dream(g), story('Seventy steps go down.'));
-    } else {
-      g.ecs.c.health.get(g.player.id).hp = 0;
-      const at = { ...g.ecs.c.transform.get(g.player.id).pos };
-      Object.assign(g.ecs.c.actor.get(g.player.id), { move: 'death', frame: 0 });
-      g.events.emit('Died', { entity: g.player.id, by: null, killer: null, at });
-    }
-  }, { kind, to });
-}
+else await page.evaluate(async (how) => (await import('/tools/journey_film.page.js')).setOut(window.game, how), { kind, to });
 const marks = [];
 let was = { into: null, falls: false, covered: false, active: false, reads: false };
 let skipAt = Infinity; // when the opening is skipped

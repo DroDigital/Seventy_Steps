@@ -339,6 +339,7 @@ async function startGame(opts: StartOptions, shell: Shell): Promise<void> {
     walks: walkers.walks,
     gamma: () => pipeline.post.uniforms.uGamma.value,
   }));
+  veil.hears(audio.journey); // ...and what is heard of it (2026-12-30: render/audio/journeyAudio.ts)
   const nearEye = new Vector3(); // (where the picture is drawn from: the photo tools put their own eye there, camera.getWorldPosition)
   const input = createInput(canvas, () => !menuOpen());
   const dialogue = createDialogue(game);

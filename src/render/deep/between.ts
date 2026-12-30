@@ -16,7 +16,7 @@ import { type Figure, GATE_MIDDLE, GATE_PIXELS, gateFigure, mostOf, onStair, onW
 import { type Eye, eyeBetween, eyeSeeing, mixed, type Pane, pointSeen, raysOf, seenFrom, throughTo, turned } from './gate';
 import { clamp, DRIFTS, eased, type Four, type Moment, SEES, smooth, still, type Three, toward, type Two } from './moment';
 import { FALL, FOOT, lightsAt, SEVENTY, SIGN_AT, sway, THREAD, WAKE } from './seventy';
-import { createWalker, LANDS, type Sheet, type Shot, sideSeen, type Walks } from './walker';
+import { type Boot, createWalker, LANDS, type Sheet, type Shot, sideSeen, type Walks } from './walker';
 
 /** Which way: across the land, through a gate, into death (or over an edge into it), down into the dream; or on, once we have sunk under the title. */
 export type Way = 'travel' | 'gate' | 'death' | 'fall' | 'dream' | 'title';
@@ -138,6 +138,8 @@ export interface Between {
   /** It comes: the lantern hangs there, in the picture's pixels. */
   lift(flame: Two): void;
   pass(dt: number): void;
+  /** The boot that whoever walks on in the gate's window set down in the last of these, if any, and how far from the eye (m). */
+  readonly tread: { readonly foot: Boot; readonly far: number } | null;
   /** All of the seventy stand; nothing of it is to be seen any more. */
   readonly whole: boolean;
   readonly over: boolean;
@@ -171,6 +173,7 @@ export function createBetween(): Between {
   let lamp: Three = [0, 1, 0]; // the lantern gone through before us, in the gate's room; and where it was as that began
   let waited: Three = lamp;
   const walker = createWalker(); // whoever walked in, on their way there
+  let tread: Between['tread'] = null; // the boot they set down just now
   let borne = false; // they were seen to walk there: the lantern is in their hand, and is not seen to go alone
   let sides = 1; // how many sides they are pictured from
   let first: Three = [0, 0, -1]; // the way from them to the eye that they were last seen by in the world
@@ -344,6 +347,7 @@ export function createBetween(): Between {
     const off: Three = walk ? [-front * eye.at[0] - walk.middle[0], eye.at[1] - walk.middle[1], -front * eye.at[2] - walk.middle[2]] : first; // (from them to the eye, in that room)
     if (s < 0) first = off;
     borne ||= !!walk;
+    tread = dt && walk && walker.fell ? { foot: walker.fell, far: Math.hypot(...off) } : null;
 
     // the lantern, on its way there alone; and at last where the investigator will be seen to stand with it
     const far = clamp(Math.max(0, s) / AHEAD.walks);
@@ -443,7 +447,11 @@ export function createBetween(): Between {
         [held[i * 3], held[i * 3 + 1], held[i * 3 + 2]] = [now.lights[n]!, now.lights[n + 1]!, now.lights[n + 2]!];
       }
     },
+    get tread() {
+      return tread;
+    },
     pass(dt) {
+      tread = null;
       c += dt;
       if (r >= 0) r += dt;
       if (s >= 0) s += dt;

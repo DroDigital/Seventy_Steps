@@ -15,6 +15,7 @@ be made: `src/data/plannedSounds.ts`. Credits and licences: `public/audio/CREDIT
 | What is drawn in code (2026-12-28) | `render/audio/drawnSounds.ts` | the loops that are reckoned rather than recorded: the rain's wash, drops and shower, a dungeon's still beds, the wheels on each ground, the car's engine, the flames. Another thread draws them behind the title's menu (`render/madeWorker.ts`), so that a world begun does not wait for them; one that has not come when it is first heard is drawn there and then, the same to the sample. The rain is at 48 kHz whatever the machine plays at |
 | Ambience | `data/samples.ts` `AMBIENCE`, `public/audio/amb`, `render/audio/ambience.ts` | looped beds with spot sounds, breathing |
 | The trees (round 126) | `render/audio/leafBed.ts`, `data/windTuning.ts` `LEAF_SOUND`, `public/audio/amb/{canopy,pines,boughs}`, `sfx/tree_creak*` | three CC0 recordings of wind in trees, mixed by the stand about the listener and the gust on it; a trunk's groan placed where it stands |
+| Between two places (2026-12-30) | `data/journeySounds.ts`, `render/audio/journeyAudio.ts`, `render/audio/deepBus.ts`, `public/audio/sfx/journey_*`, `amb/deep_water` | twenty-six ElevenLabs sound effects and a loop, by the way one goes; and the world's own sound, that goes under with it (below) |
 | Dungeons (round 124) | `data/dungeonAmbience.ts`, `data/roomSounds.ts`, `render/audio/bedTextures.ts`, `render/audio/roomAmbience.ts` | each roofed kit's own beds (recordings, and five loops made in code) and spots (recordings, and sixteen recipes), with a dungeon's own voices laid over its kit's |
 | Doors | `data/doorSounds.ts`, `render/doorViews.ts`, `render/audio/throughDoor.ts` | a recipe made for each swing; the knock at a lit door, and the voice behind it (below) |
 | Menus | `data/foleySounds.ts` `UI`, `ui/menuSounds.ts` | seven small sounds (move, choose, back, tab, open, close, tick), quiet, wood and paper |
@@ -349,6 +350,17 @@ under the leaves and softened over them (the game's own low-pass does the rest),
 
 `tests/leafBed.test.ts` holds the woods heard and the desert not, the two kinds of wood, the gust, the dulling, the rain, the roof, the
 creaks' pace and that the recordings are there, measured, credited and not doubled.
+
+## Between two places (2026-12-30)
+
+What is heard of each journey, and why, is in [VEIL.md](VEIL.md), "What is heard". How the sound runs:
+
+- **All of the world goes through one place** (`deepBus.ts`): effects, beds and score come together as before, bend with the failing mind, are dulled near death, and only then go through the world's own low-pass and level, which close as a journey takes the world apart (`SUNK`: from 20 kHz to 260 Hz over the whole of it, to silence over
+  its second half). The music does not run through it; it dips (`musicUnder`). Speech does not either.
+- **What must be heard with no world there** is given `e.deep.node` as its bus: the journey's own sounds, UNMADE, the whispers under it. A menu's sounds ask `overWater(engine)`, which is that bus while the world is under and nothing otherwise. A new sound that belongs to the head and not to the land should do the same.
+- **The beds change behind the dark**: a land's beds take 0.8 s over it after a journey (`LEAP`) and as long as they always did at a border that is walked across.
+- **Over an edge** the rush of the air is the journey's own recording now. `STINGERS.plunge` had made one of noise, with a whistle in it, that was at its height just as the recording set in; it keeps the breath caught and the low weight.
+- **Levels**: -42 to -22 dBFS as they play, the water's loop under -32 (`tests/journeyAudio.test.ts`). `node tools/journey_hear.mjs <out>` writes down the whole mix of a journey in the running game: in it the water stands at -28 to -33 dBFS, where the lands on either side of it are at -22 to -28.
 
 ## Adding
 

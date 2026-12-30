@@ -13,3 +13,6 @@ made on (Starter) grants commercial use; that it still does is the author's to c
 
 Since 2026-12-25 (asked for) every standard creature and small life has sounds of its own made the same way, in `public/audio/foes`, each credited in
 `public/audio/foes/CREDITS.md` with its prompt and date.
+
+Since 2026-12-30 (asked for: "Give the journeys their own sound, using the ElevenLabs tools") the journeys between two places have theirs, made the same way: `public/audio/sfx/journey_*` (twenty-six) and
+`amb/deep_water`, credited in `public/audio/CREDITS.md`; what was asked for, and which takes were kept, is in `tools/journey_sounds.mjs`. The same question of the plan stands for them.

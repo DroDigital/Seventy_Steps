@@ -342,6 +342,17 @@ export const SAMPLE_SETS = {
   spit: set(takes('spit', 3), 1, [0.9, 1.1]),
   gust: set(takes('gust', 2), 0.48, [0.85, 1.1]),
   swipe: set(takes('swipe', 4), 0.42, [0.85, 1.12]), // a creature's limb, claw or bulk swung through the air (round 59: they swung with the investigator's own heavy whoosh)
+  // 2026-12-30: a journey's own (docs/VEIL.md, "What is heard"; data/journeySounds.ts says which is heard when; tools/journey_sounds.mjs: ElevenLabs sound effects): the world drawn
+  // away into the sky, the water closing over, the air through a gate, ash settling, the breath out of the dream's stair, the rush of a fall, the sign's stone, the water running off, and what turns over far below
+  journeyDraw: set(takes('journey_draw', 3), 0.4, [0.94, 1.04]),
+  journeyUnder: set(takes('journey_under', 4), 0.4, [0.93, 1.05]),
+  journeyGate: set(takes('journey_gate', 3), 0.34, [0.94, 1.04]),
+  journeyAsh: set(takes('journey_ash', 2), 0.4, [0.95, 1.05]),
+  journeyBreath: set(takes('journey_breath', 2), 0.34, [0.95, 1.03]),
+  journeyFall: set(takes('journey_fall', 3), 0.55, [0.95, 1.05]),
+  journeyStone: set(takes('journey_stone', 3), 0.3, [0.97, 1.03]),
+  journeyRise: set(takes('journey_rise', 3), 0.32, [0.94, 1.05]),
+  journeyEye: set(takes('journey_eye', 3), 0.16, [0.86, 1]),
   // footsteps
   stepDirt: set(takes('step_dirt', 4), 0.26, [0.9, 1.08]),
   stepRoad: set(takes('step_road', 4), 0.38, [0.92, 1.08]),

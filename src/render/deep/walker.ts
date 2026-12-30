@@ -93,8 +93,13 @@ const QUICKER = 0.45;
 const frac = (x: number): number => x - Math.floor(x);
 const wrapped = (x: number): number => x - Math.round(x);
 
+/** Which boot: the right, which comes down as a stride begins, or the left, half a stride on (render/stridePhase.ts). */
+export type Boot = 1 | -1;
+
 export interface Walker {
   readonly now: Walk | null;
+  /** The boot that came down in the last step of this clock, if one did (the world hears its own while it has them). */
+  readonly fell: Boot | null;
   /** Nobody walks: a journey begins; or the world has them again, and shows them. */
   clear(): void;
   /** As the world has them (heard until `free`). */
@@ -123,6 +128,7 @@ export function createWalker(): Walker {
   let arrived: Three | null = null; // ...and on the far side
   let tint: Three = [1, 1, 1];
   let now: Walk | null = null;
+  let fell: Boot | null = null;
 
   /** The picture of their last stride that is nearest to a phase; -1: there is none. (Those before it are of a run into the gate, or of a quicker walk: one of them among these is a leap in their step.) */
   const nearest = (at: number): number => {
@@ -180,7 +186,11 @@ export function createWalker(): Walker {
     get now() {
       return now;
     },
+    get fell() {
+      return fell;
+    },
     clear() {
+      fell = null;
       [w, own, left, resting, arrived, now, stands, latest, halt] = [null, false, -1, null, null, null, 0, 0, null];
       tint = [1, 1, 1];
       last = -1;
@@ -211,7 +221,9 @@ export function createWalker(): Walker {
       ends = phase + (by < 0.1 ? by + 1 : by); // (never back)
     },
     pass(dt, made) {
+      fell = null;
       if (!w || !own) return;
+      const before = Math.floor(phase * 2);
       if (left > 0) {
         const was = left;
         left = Math.max(0, left - dt);
@@ -236,6 +248,8 @@ export function createWalker(): Walker {
         else phase += rate(pace) * dt;
         stands = clamp(stands + (pace < STILL && far < 0.3 ? dt : -dt) / SETTLES);
       }
+      const after = Math.floor(phase * 2);
+      if (after > before) fell = after % 2 === 0 ? 1 : -1;
       place();
     },
   };

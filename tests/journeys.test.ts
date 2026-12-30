@@ -29,6 +29,7 @@ function fakeVeil() {
     settled: () => Promise.resolve(),
     progress: (share) => void (fill = Math.max(fill, share)),
     sees: () => undefined,
+    hears: () => undefined,
     frame: () => undefined,
     get fill() {
       return fill;

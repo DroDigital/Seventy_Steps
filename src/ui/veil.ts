@@ -8,6 +8,7 @@
  */
 
 import { CLOSES, CLOSES_IN, LAST_FLIGHT, LIGHTS_BEFORE, LULL, NAME_AFTER, OPENS, OPENS_AFTER, OPENS_BEYOND, OPENS_IN, TURNS_BACK, underRoof, type PassageLook, type WayId } from '../data/passage';
+import type { JourneyEar } from '../render/audio/journeyAudio';
 import type { Pane } from '../render/deep/gate';
 import { LANDS } from '../render/deep/walker';
 import type { Stand } from '../render/passage';
@@ -51,6 +52,8 @@ export interface Veil {
   readonly landing: boolean;
   /** What it is drawn over, once there is a world (main.ts). */
   sees(sight: Sight): void;
+  /** What is heard of it, once there is a world to be heard (main.ts). */
+  hears(ear: JourneyEar): void;
   /** Before each frame of the world is drawn. `aside`: a menu or a talk stands over the world, and a line still to be read is not to be read through it. */
   frame(now: number, aside?: boolean): void;
 }
@@ -80,6 +83,7 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
 export function createVeil(deep: () => Deep = theDeep, words: VeilWords = createVeilWords((name, line) => deep().place(name, line))): Veil {
   let state: 'whole' | 'closing' | 'back' | 'shut' | 'opening' = 'whole';
   let sight: Sight | null = null;
+  let ear: JourneyEar | null = null;
   let how: How = {};
   let [at, long, began, last] = [0, 1, 0, 0]; // seconds into what is going on, how long it takes, and when it began and was last drawn (performance.now())
   let look: PassageLook = CLOSES.travel;
@@ -112,6 +116,8 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
   };
   const way = (): WayId | 'title' => how.way ?? 'travel';
   const under = (p: PassageLook): PassageLook => (sight?.roofed() ? underRoof(p) : p);
+  /** Seconds from its beginning until nothing of the world is seen to stand. */
+  const goes = (): number => long + (reducedMotion() ? 0 : LAST_FLIGHT * look.life);
 
   function close(seconds: number | undefined, by: How): void {
     how = by;
@@ -133,9 +139,13 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       stress: sight?.stress() ?? 0,
       lull: LULL[w],
     });
-    if (gate) deep().gate(gate.opening, gate.lit, gate.land);
+    if (gate) {
+      deep().gate(gate.opening, gate.lit, gate.land);
+      deep().treads((foot, far) => ear?.steps(foot, far));
+    }
     fill = 0;
     go('closing');
+    ear?.closes(w, goes());
   }
 
   /** What stands `t` seconds into the coming apart. */
@@ -174,12 +184,15 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       }
       if (past(named)) words.come();
     }
-    gone = at >= long + (reducedMotion() ? 0 : LAST_FLIGHT * look.life);
+    gone = at >= goes();
     show(gone ? NOTHING : apart(at));
+    ear?.sinks(Math.min(1, at / goes()));
+    if (gone) ear?.shuts(); // (now, and not once it has been shown: the making of the other place may hold the page then)
   }
 
   function back(dt: number): void {
     at -= dt * TURNS_BACK;
+    ear?.sinks(Math.max(0, at / goes()));
     if (at > 0) return show(apart(at));
     whole();
   }
@@ -191,6 +204,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       look = under(gate ? OPENS_BEYOND : OPENS);
       const p = sight?.seen(heart);
       deep().lift([p?.x ?? 0.5, p?.y ?? 0.6]);
+      ear?.opens(way());
     } else at += dt * (next ? HURRY : 1);
     if (gate) deep().mouth(gate.beyond()); // (we go through it, and come to rest where the world is seen from: that may be walking on already)
     const t = at - OPENS_AFTER[way()];
@@ -199,6 +213,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       walks = 'given';
       deep().given();
     }
+    if (way() !== 'title') ear?.sinks(1 - Math.min(1, Math.max(0, t / OPENS_IN))); // (out of the title's water the world is heard from its first moment: it was never under)
     if (t <= 0) return show(NOTHING);
     if (t < OPENS_IN + look.heat) return show({ look, go: -1, at: t, long: OPENS_IN, heart, eye, light: how.light, who: sight?.who(), lands, seed, calm: reducedMotion() });
     whole();
@@ -208,6 +223,8 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
     state = 'whole';
     show(null);
     deep().rest();
+    ear?.sinks(0);
+    ear?.whole();
     const then = next;
     next = null;
     if (then) return then();
@@ -220,16 +237,20 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       const covered = asked();
       if (state === 'shut') done();
       else if (state === 'opening') next = () => close(seconds, by);
-      else if (state === 'closing' || state === 'back') state = 'closing'; // (it goes on, with what is said now)
-      else close(seconds, by);
+      else if (state === 'closing' || state === 'back') { // (it goes on, with what is said now)
+        if (state === 'back') ear?.closes(way(), Math.max(0, goes() - at));
+        state = 'closing';
+      } else close(seconds, by);
       return covered;
     },
     lift() {
       if (state === 'whole') return Promise.resolve();
       const lifted = asked();
       words.go();
-      if (state === 'closing' && !gone) state = 'back';
-      else if (state === 'shut' || state === 'closing') go('opening');
+      if (state === 'closing' && !gone) {
+        state = 'back';
+        ear?.turns();
+      } else if (state === 'shut' || state === 'closing') go('opening');
       return lifted;
     },
     darken(name = '') {
@@ -272,6 +293,7 @@ export function createVeil(deep: () => Deep = theDeep, words: VeilWords = create
       sight = to;
       if (state === 'shut') show(NOTHING);
     },
+    hears: (it) => void (ear = it),
     frame(now, aside = false) {
       words.hide(aside);
       const real = Math.max(0, now - last) / 1000;

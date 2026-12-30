@@ -64,7 +64,7 @@ Where a small window is filled by its menu (960×540 with a save, 640×360) ther
 **The light under a chosen line.** See below: it is every menu's.
 
 **Going down.** A choice begins the dream: the words drift up and thin out, the thing and its lights go up past us, faster and faster, and after 1.7 s
-there is only the snow, drawn out into long lines. Then the page has the world to make, and the water goes on: it stands in the place of the veil's
+there is only the snow, drawn out into long lines. Since 2026-12-30 it is heard, under the theme: the water shuts, and the thing goes by, turning over (`GOES_DOWN` in `src/data/journeySounds.ts`). Then the page has the world to make, and the water goes on: it stands in the place of the veil's
 dark, so there is no black picture between the menu and the world. The fall eases into a slow drift within two seconds; the place's name is written, as
 at the end of any journey; and over it the seventy come once more, this time up from under us, and light the sign from its root to its crown as the world
 is made. They are the same sign, in the same place and of the same size, that the veil shows on every journey after. When the world stands and the last

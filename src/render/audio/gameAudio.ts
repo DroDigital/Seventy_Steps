@@ -55,6 +55,8 @@ import { createAttackAudio } from './attackAudio';
 import { createStormAudio } from './stormAudio';
 import { createWayAudio } from './wayAudio';
 import { createTrapAudio } from './trapAudio';
+import { createJourneyAudio, leaps, musicUnder, type JourneyEar } from './journeyAudio';
+import { overWater } from './deepBus';
 import { STORM_MIX, thunderRoll } from '../../data/stormSounds';
 import { createMountAudio } from './mountAudio';
 import { createShipAudio } from './shipAudio';
@@ -97,9 +99,12 @@ export interface GameAudio {
   warm(): void;
   /** Holds the narrator's line, or lets it go on, at the word an ending's gesture answers (round 98). */
   holdVoice(on: boolean): void;
+  /** What a journey sounds of: the veil tells it (2026-12-30: ui/veil.ts `hears`). */
+  readonly journey: JourneyEar;
 }
 
 const HURT: ReadonlySet<string> = new Set(['hit', 'stagger', 'guardBreak', 'riposte', 'interrupted']);
+const DYING_TOP = 3000; // Hz: what the dying hear, over the water the world goes under: about as dull as the world itself is to them by then (AUDIO.muffle)
 const AHEAD = 5; // the first lines of a talk whose recordings are loaded as it begins
 
 export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAudio {
@@ -146,13 +151,15 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
   createAttackAudio(g, (set, at, o = {}) => recorded(set, at, o.range ?? AUDIO.eventRange, o));
   const atmosphere = createAtmosphereAudio({ e, g, sampler, recipe, recorded, listener, right }); // round 80: the places heard, the night's voices, the ground underfoot
   const throats = createCreatureVoices({ e, g, sampler, place, recorded, recipe, busy }); // 2026-12-25: the creatures' calls, cries and bodies
+  const journey = createJourneyAudio(e, sampler, g); // 2026-12-30: the way between two places
   let lastSeconds: number | null = null;
   const play = (cue: Cue): void => {
     const { gain, pan, lowpass, occ } = place(cue.at, AUDIO.eventRange);
     const level = gain * (cue.gain ?? 1);
     const [set, beneath] = STINGER_SAMPLES[cue.sound] ?? [null, 1];
-    const took = set !== null && recorded(set, cue.at, AUDIO.eventRange, { gain: cue.gain, pitch: cue.pitch });
-    if (!took || beneath > 0) playSound(e, varier(`stinger:${cue.sound}`, STINGERS[cue.sound], STINGER_VARY[cue.sound] ?? 1), { gain: level * (took ? beneath : 1), pan, pitch: cue.pitch, lowpass: occ > 0 ? lowpass : undefined });
+    const over = cue.sound === 'unmade' ? e.deep?.node : cue.sound === 'death' ? overWater(e) : undefined; // (UNMADE stands on while the world goes; and who falls is dead once there is none left to hear it in)
+    const took = set !== null && (over ? sampler.play(setOf(set), { gain: level, pan, pitch: cue.pitch, bus: over }) : recorded(set, cue.at, AUDIO.eventRange, { gain: cue.gain, pitch: cue.pitch }));
+    if (!took || beneath > 0) playSound(e, varier(`stinger:${cue.sound}`, STINGERS[cue.sound], STINGER_VARY[cue.sound] ?? 1), { gain: level * (took ? beneath : 1), pan, pitch: cue.pitch, lowpass: over ? DYING_TOP : occ > 0 ? lowpass : undefined, bus: over });
   };
   g.events.on('Echoes', (ev) => void (ev.change === 'spent' && ev.on === 'ware' && recipe('hands:coins', HANDS.coins, { gain: CLASS_GAIN.hands }))); // a ware bought: coins counted out (a level has its own sound)
   for (const type of Object.keys(CUES) as (keyof GameEvents)[]) {
@@ -200,7 +207,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     if (entity === g.player.id) { // UNMADE: the heart stops, the world dulls and goes under, the voices the dying hear
       hushTo = 1;
       play({ sound: 'unmade', at: null });
-      for (const [delay, gain, pitch] of [[0.7, 0.5, 0.7], [1.5, 0.4, 0.62], [2.4, 0.32, 0.8]] as const) recorded('whisper', null, 1, { gain, pitch, delay });
+      for (const [delay, gain, pitch] of [[0.7, 0.5, 0.7], [1.5, 0.4, 0.62], [2.4, 0.32, 0.8]] as const) sampler.play(SAMPLE_SETS.whisper, { gain, pitch, delay, bus: e.deep?.node, lowpass: DYING_TOP });
       return;
     }
     throats.died(entity);
@@ -252,6 +259,7 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
     sampler.play(SAMPLE_SETS.whisper, { gain: lo + (hi - lo) * Math.min(1, k), pan: Math.random() < 0.5 ? -0.9 : 0.9, pitch: 0.78 + 0.22 * Math.random() });
   }
   return {
+    journey,
     warm() {
       realm.warm(trackHere(g.ecs.c.transform.get(g.player.id)?.pos));
     },
@@ -290,15 +298,16 @@ export function createGameAudio(e: AudioEngine, drones: Drones, g: Game): GameAu
       e.setMuffle(Math.max(HEART.need, hush * 0.9, DREAD_AIR.muffle, MIND_TIDE.muffle)); // near death the world dulls, and the heart is heard (round 23); a sanity blow closes its high end (round 80), and Unmoored it breathes (round 80)
       region = g.overworld ? (g.overworld.region ?? region) : 'arena'; // out at sea, the last shore's drone
       const scene = bossScene(g); // round 44: the fights engaged, and the horror nearest unmet
-      drones.set(region, scene.fights.length > 0);
+      const leap = leaps(journey);
+      drones.set(region, scene.fights.length > 0, leap);
       const at = g.ecs.c.transform.get(g.player.id)?.pos;
       const roofed = (g.overworld && at && inside(at)) || null;
-      ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null));
+      ambience.set(roofed || (AMBIENCE[soundscapeAt(region, at) ?? ''] ?? null), leap);
       weatherBed.set(bedKind(g.overworld?.region, g.overworld?.weather.kind ?? 'clear'), g.overworld?.weather.amount ?? 0, !!roofed); // round 26 (round 80: on snow and sand a storm is the wind alone, not the wash of rain)
       if (at) leafBed.set(at.x, at.z, worldUniforms.uTime.value, worldUniforms.uWind.value, rainOf(g.overworld?.weather), !!roofed || !g.overworld);
       ambience.update(seconds);
       music.update({ ...scene, scene: cinematic });
-      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: e.hushed, paused });
+      realm.update(seconds, { track: trackHere(at), fight: scene.fights.length > 0, hush: Math.max(e.hushed, musicUnder(journey)), paused });
       dread.update(seconds, paused);
       drones.update(fx, seconds);
       atmosphere.update(fx, seconds, camera, paused);

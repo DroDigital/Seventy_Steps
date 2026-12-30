@@ -8508,3 +8508,19 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **A new game cut from black to blue** in one frame, where the opening's mist ended. The mist falls away over the water now. Found on the way: skipping the opening within its first second and a half would have hidden that water again for good; it cannot any more.
 - **Looked at in three rounds**: pit, pier and new game; the pit's last second at thirty frames a second; and the pit with reduced motion.
 - **What fell short.** The body tumbling into a pit is dark against a dark floor until the violet edge catches it. No sound was judged here: that is the next entry.
+
+## 2026-12-30: the journeys' own sound (asked: "Give the journeys their own sound, using the ElevenLabs tools.")
+
+- **What was wrong.** Every journey had the same rise of made-up noise at its beginning and its end. And the land one left was heard on, wind, crickets and foes, while nothing of it was to be seen; the new one's beds crept in over seconds after one stood there.
+- **What was chosen** (docs/VEIL.md, "What is heard"): the world's sound goes under with the world, and over the water each way has a sound for each thing that is seen of it. Weighed against one long piece of sound to a journey, which would have been simpler: no journey is as long as the last, for the far side takes as long to make as it takes, and a gate's walk can be cut short. So there are short sounds that answer what the veil does, and a loop for the time between.
+- **Low, dark, short, never the same twice running**: the author has had sounds taken out for being like static, for buzzing and for repeating, and these are heard a hundred times. Prompts asked for no whistle, no hiss, no metal; each is closed at 5 kHz or far below; two to four takes of each.
+- **Made with ElevenLabs** (text to sound effects v3, on the author's account): ten sounds, four takes of each, and the fall's a second time, for some 276 credits. Twenty-six takes and the water's loop were kept. The fall's first takes began with a thump and hissed; asked for again as a wind that rises, and cut at its height.
+- **Listened to by measure, in the running game** (`tools/journey_hear.mjs`, new: the whole mix of each journey written down, with the name and the moment of everything that played), in six rounds. What that found and no test had:
+  - *The stone knocked.* Its stroke stood 20 dB over its ring, at -6 dBFS, the loudest thing on the way. It is cut off, and the ring brought up: -12.
+  - *Two rushes in a fall*, the recording's and the older one made of noise (`STINGERS.plunge`), which was dying away just as the other swelled. The older one keeps its caught breath and its weight.
+  - *The boots in a gate's window were as good as silent*: up by 4 dB.
+  - *The way down out of the title had no sound at all*, for there is no game yet to make one. It has now, under the theme.
+- **Given over to the journey's bus on the way**: UNMADE and its whispers, and the sounds of the menus, which would have gone silent with the world.
+- **The old noises are kept** for the case that a recording has not loaded.
+- **What fell short.** Nobody has heard any of it: it was judged by level, by spectrum and by the moment it falls on. Whether the breath on the dream's stair is a breath, and whether what turns over below is one time too many, is for the author's ear. `tools/audio_levels.py` could not be run here; the same measure was made by `tools/journey_sounds.mjs levels .`, which agrees with it to 0.1 dB on the recordings that were there.
+- **Noticed, and left alone.** The first line of the opening reaches full scale in the mix (-0 dBFS for half a second), and the title's theme stands some 6 to 8 dB over the lands. Neither was touched here.

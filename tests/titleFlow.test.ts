@@ -15,7 +15,9 @@ const show = vi.hoisted(() => vi.fn());
 const call = vi.hoisted(() => vi.fn());
 const deep = vi.hoisted(() => ({ whole: Promise.resolve() as Promise<void>, sink: vi.fn(), end: vi.fn(), calm: vi.fn() }));
 vi.mock('../src/ui/desktop', () => ({ get desktop() { return state.desktop; } }));
+const goes = vi.hoisted(() => vi.fn());
 vi.mock('../src/render/audio/music', () => ({ playMenuMusic: play }));
+vi.mock('../src/render/audio/journeyAudio', () => ({ createDescent: () => goes }));
 vi.mock('../src/ui/deep', () => ({ theDeep: () => deep }));
 vi.mock('../src/ui/menuFx', () => ({ reducedMotion: () => false, onReducedMotion: vi.fn() }));
 vi.mock('../src/ui/titleCall', () => ({ callOut: call }));
@@ -39,7 +41,7 @@ beforeEach(() => {
   state.desktop = undefined;
   opened = 0;
   deep.whole = Promise.resolve();
-  for (const f of [play, show, call, deep.sink, deep.end, deep.calm]) f.mockReset();
+  for (const f of [play, goes, show, call, deep.sink, deep.end, deep.calm]) f.mockReset();
   call.mockReturnValue(vi.fn());
   play.mockReturnValue(music());
   show.mockImplementation((o: TitleOptions) => {
@@ -134,7 +136,9 @@ describe('the dream begins once it is dark', () => {
     const [s, start, close] = [shell(), vi.fn(), vi.fn()];
     title(s, Promise.resolve(), start);
     await held();
+    expect(goes).not.toHaveBeenCalled();
     options.start(true, close, 'deep');
+    expect(goes).toHaveBeenCalledTimes(1); // (heard with the choice, not once it is dark)
     await settle();
     expect(deep.sink).toHaveBeenCalledTimes(1);
     expect(start).not.toHaveBeenCalled();

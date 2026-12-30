@@ -99,6 +99,30 @@ and each way has its own picture of the same seventy lights:
   where the lantern hangs in the picture that comes. The new world begins from it.
 - **Nothing to be read is snatched away sooner than it was**: what a realm's epigraph or a journey's own line was held for, it still is.
 
+### What is heard
+
+(2026-12-30, asked: "Give the journeys their own sound, using the ElevenLabs tools.") Until then every journey had the same rise of made-up noise at its beginning and at its end, and the land one left went on being heard, its wind and its crickets, while nothing of it was to be seen.
+
+- **The world's sound goes under with the world.** As it comes apart its top closes, from the whole of it down to a murmur, as sound does for one whose head goes under water; over the second half of that it sinks to nothing. When nothing stands, nothing of it is heard. The realm's music gives way
+  with it, down to three tenths, and does not stop. The other place's wind and water are there at once behind the dark, and rise with its picture: they no longer creep in over some seconds after one has come.
+- **The water is heard while there is only water**: one low, even loop, just over nothing.
+- **Each journey has its own**, each of three takes or so, never the same one twice running, and a little different each time:
+
+| | The world comes apart | The water closes | The other place comes |
+|---|---|---|---|
+| Fast travel | it is drawn away into the sky, dry as sand, and gone at once | a dull boom overhead, some slow bubbles | the stone of the sign rings once, and the water runs off |
+| A gate | the air through a tall stone arch, on both sides of one | the same, faint | the air again, lower, and going on ahead |
+| A death | ash sifting down | the same, lower | the stone, deeper and duller; the water |
+| The descent into dream | one long breath let out, far down the stair | the same, lowest | the stone, deepest; hardly any water |
+| A fall | the rush of the air, swelling until it is cut off | the water takes them | as after a death |
+| Off a pier | the water closes over them: the splash was the world's | nothing: they are in it | as after a death, more water |
+| Down out of the title | the water shuts, the thing in it goes by, turning over | the theme goes on over it | the water runs off |
+
+- **What looks in behind the sky is heard too**, turning over far below: with the first journey of a sitting, and after that with about one in three.
+- **Whoever walks on in a gate's window has feet**: each boot that comes down there is heard, dull and small, on the ground of the land beyond; so are a horse's hooves. A motor car has none.
+- **What is not of the world is heard over the water**: UNMADE and the whispers under it, a line that is spoken, the menus.
+- **Low, dark and soft**, all of it, for it is heard a hundred times: it is closed from 5 kHz up at the most, no sound of it is as loud as a blow, and what turns back in the middle takes its sound back with it.
+
 ### Times
 
 None is longer than it was, and what one plays by is seen sooner. The one exception is a gate, since 2026-12-30: the player has the investigator back 0.3 s later than before, for they are still walking; nothing can reach them meanwhile, for the world stands still.
@@ -144,4 +168,8 @@ None is longer than it was, and what one plays by is seen sooner. The one except
   drawn once more, whole, from where they are seen now and from up to four sides on round to where the far eye will be, toned as the game shows them, read back without waiting for the graphics card and handed to the
   water's worker (`src/render/walkSheet.ts`): thirty-two pictures of one stride, one of them standing, and one of them as they stand on the far side. `src/render/deep/walker.ts` is their clock: where they are, in which
   step, and how they come to be at their place in time. `src/render/deep/pane.ts` lays the picture into the land by its depth.
+- **Its sound**: `src/data/journeySounds.ts` (which, when, how loud) and `src/render/audio/journeyAudio.ts`, which the veil tells what it does, as it does it (`JourneyEar`). `src/render/audio/deepBus.ts` is where the world goes under: all of its sound runs through one filter and one level there, and the
+  journey's own joins past them. The boots in a gate's window come from the water's own clock, in its worker, with the moment each came down; one that is told more than a tenth of a second late is not heard. While the recordings load, the made-up noises that were there before stand in.
+- **The recordings** are ElevenLabs sound effects: `tools/journey_sounds.mjs` holds what was asked for, word by word, which takes were kept, and how they are cut (`public/audio/CREDITS.md` has them one by one).
+- To hear it: `node tools/journey_hear.mjs <out>` records the game's whole mix through each journey, as a file to listen to and a picture of it, and says what was played and when.
 - To see it: `node tools/journey_film.mjs <out> gate --gpu` (or `travel`, `death`, `dream`, `fall`, `fall --sea`, `begin`). `--wait 3` for a long wait, `--fps 60 --skip 4.3 --secs 0.65` for the moment they are handed over, `--pictures` for the stride's pictures.

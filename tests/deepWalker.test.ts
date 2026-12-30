@@ -102,6 +102,34 @@ describe('whoever walked into a gate walks on in its window', () => {
     expect(end.middle[2] - seen[dies]!.middle[2]).toBeLessThan(0.3); // (nobody who still walks is seen to stand)
   });
 
+  it('a boot that comes down on this clock is told of, the right and the left by turns: none while the world has them, none while they stand (2026-12-30)', () => {
+    const w = createWalker();
+    const fell: (number | null)[] = [];
+    const goes = (seconds: number, made = false): number[] => {
+      const n = [];
+      for (let i = 0; i < Math.round(seconds / DT); i++) {
+        w.pass(DT, made);
+        if (w.fell) n.push(w.fell);
+      }
+      return n;
+    };
+    w.told(walks(-1, 0.1));
+    fell.push(w.fell);
+    walkedIn(w);
+    fell.push(w.fell);
+    expect(fell).toEqual([null, null]);
+    w.free();
+    const on = goes(4);
+    expect(on.length).toBeGreaterThan(0);
+    expect(goes(1)).toEqual([]); // (they stand by now)
+    w.lands();
+    const last = goes(LANDS + 2 * DT, true);
+    const all = [...on, ...last];
+    for (let i = 1; i < all.length; i++) expect(all[i]).toBe(-all[i - 1]!);
+    w.clear();
+    expect(w.fell).toBeNull();
+  });
+
   for (const waits of [0, 0.3, 1.1, 3]) {
     it(`they are at their place as the world has them there, after ${waits} s in the dark`, () => {
       const w = createWalker();

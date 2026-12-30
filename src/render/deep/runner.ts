@@ -10,7 +10,7 @@ import type { Eye, Pane, PaneLight } from './gate';
 import { createClock, type Four, type Two } from './moment';
 import { createPicture, type Opening } from './picture';
 import type { Swim } from './seventy';
-import type { Sheet, Shot, Walks } from './walker';
+import type { Boot, Sheet, Shot, Walks } from './walker';
 
 export type Told =
   | { readonly size: Two } // of the picture, in its own pixels
@@ -40,6 +40,7 @@ export type Said =
   | { readonly drawn: true }
   | { readonly whole: number } // every one of the seventy stands: before the menu (0), or on journey number so and so
   | { readonly gone: true } // we have sunk past the title
+  | { readonly boot: Boot; readonly far: number; readonly at: number } // whoever walks on in the gate's window set a boot down, so far from the eye (m), `at` by the wall clock (ms)
   | { readonly stepped: number }
   | { readonly failed: string };
 
@@ -65,7 +66,12 @@ export function createRunner(canvas: HTMLCanvasElement | OffscreenCanvas, say: (
   let resting = false; // nothing of it is seen
   const now = () => (on === null ? title.now : journey.now);
   const pass = (dt: number): void => {
-    if (on !== null) return journey.pass(dt);
+    if (on !== null) {
+      journey.pass(dt);
+      const { tread } = journey;
+      if (tread) say({ boot: tread.foot, far: tread.far, at: wall() });
+      return;
+    }
     title.pass(dt);
     if (!title.gone) return;
     [on, fallen] = [under, true];
