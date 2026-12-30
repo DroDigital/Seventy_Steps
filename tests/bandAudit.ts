@@ -1,8 +1,12 @@
-/** One band's horrors fought and held to theirs (docs/REBALANCE.md; bands.ts): the body of tests/bands<Band>.test.ts, a file each so that they run side by side. */
+/**
+ * One band's horrors fought and held to theirs (docs/REBALANCE.md; bands.ts), in files of their own so that they run side by side: at their standing and
+ * with everything bought (tests/bands<Band>.test.ts), and beyond that, on the later journeys and come upon too early (tests/bands<Band>Beyond.test.ts;
+ * parted 2026-12-30, for the middle band alone took ten to twenty minutes and every other test on GitHub waited for it).
+ */
 
 import { describe, expect, it } from 'vitest';
 import { BOSS_BAND, type PunishBand } from '../src/data/bossPunish';
-import { encounters, measure, tally, type Tally } from './bandRuns';
+import { encounters, measure, tally, type Encounter, type Tally } from './bandRuns';
 import { bandsFor, LATER, misses, outside, SHORT, WHOLE } from './bands';
 import type { PersonaId } from './personas';
 
@@ -13,10 +17,12 @@ const LATER_SETS = [['ng1', 'masher', LATER.ng1.masher], ['ng1', 'adept', LATER.
 const percent = (x: number): string => `${Math.round(x * 100)}%`;
 const mean = (rows: readonly Tally[], of: (r: Tally) => number): number => rows.reduce((n, r) => n + of(r), 0) / rows.length;
 
+const horrorsOf = (band: PunishBand): Encounter[] => encounters().filter((s) => BOSS_BAND[s.id] === band);
+
 export function auditBand(band: PunishBand): void {
   describe(`the ${band} horrors, fought by three players`, () => {
     const all: Tally[] = [];
-    const list = encounters().filter((s) => BOSS_BAND[s.id] === band);
+    const list = horrorsOf(band);
 
     it.each(list.map((s) => [s.id, s] as const))('%s', (_id, s) => {
       const rows = (['standing', 'cap'] as const).flatMap((place) => WHO.map((who) => tally(s.id, who, place, measure(s, who, place, FIGHTS))));
@@ -24,6 +30,25 @@ export function auditBand(band: PunishBand): void {
       expect(rows.flatMap((r) => misses(r, bandsFor(r.id)))).toEqual([]);
     }, TIMEOUT);
 
+    it('are lost at their standing by one who never dodges, and won by one who does; and what is bought past it counts', () => {
+      const won = (who: PersonaId, place: string): number => mean(all.filter((r) => r.who === who && r.place === place), (r) => r.wins);
+      const out: string[] = [];
+      for (const place of ['standing', 'cap'] as const) {
+        for (const who of WHO) {
+          const [least, most] = WHOLE[band][place][who].won;
+          const share = won(who, place);
+          if (!(share >= least && share <= most)) out.push(`the ${who} at the ${place}: ${percent(share)} won, of ${percent(least)} to ${percent(most)}`);
+        }
+      }
+      expect(out).toEqual([]);
+      for (const who of ['masher', 'learner'] as const) expect(won(who, 'cap'), who).toBeGreaterThan(won(who, 'standing')); // more manageable to one who has grown
+    });
+  });
+}
+
+export function auditBeyond(band: PunishBand): void {
+  describe(`the ${band} horrors, fought by three players`, () => {
+    const list = horrorsOf(band);
     const later: Tally[] = [];
     it.each(list.map((s) => [s.id, s] as const))('%s, on the next journey and the seventh', (_id, s) => {
       const rows = LATER_SETS.map(([place, who]) => tally(s.id, who, place, measure(s, who, place, FIGHTS)));
@@ -58,19 +83,5 @@ export function auditBand(band: PunishBand): void {
         }
       });
     }
-
-    it('are lost at their standing by one who never dodges, and won by one who does; and what is bought past it counts', () => {
-      const won = (who: PersonaId, place: string): number => mean(all.filter((r) => r.who === who && r.place === place), (r) => r.wins);
-      const out: string[] = [];
-      for (const place of ['standing', 'cap'] as const) {
-        for (const who of WHO) {
-          const [least, most] = WHOLE[band][place][who].won;
-          const share = won(who, place);
-          if (!(share >= least && share <= most)) out.push(`the ${who} at the ${place}: ${percent(share)} won, of ${percent(least)} to ${percent(most)}`);
-        }
-      }
-      expect(out).toEqual([]);
-      for (const who of ['masher', 'learner'] as const) expect(won(who, 'cap'), who).toBeGreaterThan(won(who, 'standing')); // more manageable to one who has grown
-    });
   });
 }

@@ -2,9 +2,10 @@
  * Two sets of tests (playtest round 24: `npm run check` took a minute and a half, most of it audits that
  * walk every dungeon and prop, or play every boss): the everyday set (`check`) and the audits (`audit`:
  * the random-play soak, the bots that fight every creature, the walks of every dungeon and prop, the
- * horrors' bands). `check:all` runs both (what CI should).
+ * horrors' bands). `check:all` runs both; GitHub runs the same shared out over several machines (tests/shares.ts).
  */
 import { configDefaults, defineConfig } from 'vitest/config';
+import { ByTime } from './tests/shares.ts';
 import { demoStrip, restStub } from './tools/demo/vitePlugin.ts';
 
 export const AUDITS = [
@@ -34,6 +35,10 @@ export const AUDITS = [
   'tests/bandsMiddle.test.ts',
   'tests/bandsDeep.test.ts',
   'tests/bandsLast.test.ts',
+  'tests/bandsFirstBeyond.test.ts', // (and the same come upon too early, and on the later journeys)
+  'tests/bandsMiddleBeyond.test.ts',
+  'tests/bandsDeepBeyond.test.ts',
+  'tests/bandsLastBeyond.test.ts',
   'tests/bandsFoes.test.ts', // (and the ordinary enemies)
   'tests/ngPlus.test.ts',
 ];
@@ -55,6 +60,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     testTimeout: TIMEOUT,
     hookTimeout: TIMEOUT,
+    sequence: { sequencer: ByTime }, // (the longest first, and shares that take as long as each other: tests/shares.ts)
     ...(mode === 'demo'
       ? { include: ['tests/demo/**/*.test.ts'] }
       : mode === 'audit'

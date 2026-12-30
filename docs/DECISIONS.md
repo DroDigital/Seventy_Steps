@@ -8505,3 +8505,20 @@ The author: "Some windows on the house models are overlapping/clipping with othe
 - **Chosen without an ear.** Two listening models rated every take and a third wrote down what it heard in 58 doubtful ones; about a dozen were asked for again. See "How they were chosen" there.
 - **What fell short.** Nobody who made this can hear, so whether a sound is *right* for its place is the author's to say. By plain tone two places differ no more than before, and a hall or an arena at rest moves no more in ten seconds than it did. The recordings add 66 MB to the game.
   Cthulhu's sounds are for his court as it stands on `main`; the remade fight at sea (`claude/wonderful-rubin-tpygge`) will want its own.
+
+## 2026-12-30, the check on GitHub made short (the author: "The creature integration check always takes forever.. what can you do?")
+
+- **What it is.** *Creature integration checks* is not of the creatures: it is every test and every audit there is, 844 files, and the build. It ran them on one machine, three at a time, and took 45 to 80 minutes (sixty runs of 28 to 30 December); its limit
+  had been raised to 60 minutes and then to 100. Nobody waits for that, and so `main` was merged into red on the 29th (the Laudanum's change and seven of the horrors' bands; pull request 531 mends them).
+- **What was wrong.** (1) One machine, where the repository is public and GitHub lends twenty at once for nothing. (2) Vitest begins with the *largest files*, and the longest of all to run, a band's fights, are three lines long: they began last, and in the run of
+  76 minutes everything else was done after 54. (3) `bandsMiddle` alone took 10 to 23 minutes, so no number of machines could have been quicker than that. (4) The audits' rays named every cell of their grid in words and looked every face up in a map.
+- **What was done.**
+  - The tests are shared out over eight machines, by how long each file takes and not by how many there are, the longest begun first (`tests/shares.ts`, `tests/times.json`, `tools/test_times.mjs`). The order holds for `npm run check` too. The build and the typechecks have a machine of
+    their own, and `validate` is still the one job to look at: it is green when all of them are. One share's failure hides none of the others'.
+  - Each band's audit is parted in two: at the standing and the cap, and beyond them (come upon too early, and the later journeys). No fight and no assertion fewer.
+  - The rays (`FaceGrid` in `tests/rayAudit.ts`) read rows of numbers: eight times as quick, and 9,000 rays cast by the old and the new met the same faces at the same distances.
+  - The game's own search for the nearest part of a body (`systems/hurtParts.ts`, `stance.ts`, `data/hurt/shape.ts`) made several small objects for every part of every body each time it was asked. It makes none now. The fights of Cthulhu, Father Dagon and the
+    colossus under the pyramids take half the time, all the horrors' together an eighth less; 3,192 fights fought by the old code and the new came out alike to the last digit, so nothing of the balance moves. In play it is a little less work a frame, too little to notice.
+- **Considered and set aside.** Leaving audits out of a pull request, or running them at night: what they find would be found after the merge, as on the 29th. Fewer fights to a figure: the bands are drawn for twelve. Four tests at a time on a machine of four cores: the shader tests have
+  failed by the clock before when the machine was crowded. Running only what a change touches: nearly every test reads the world, and the world reads nearly everything.
+- **What it costs.** Ten machines at once for each push, of the twenty GitHub gives a free account: three pushes in the same minutes wait for one another. A machine of GitHub's is now and then half as quick as another, and the whole waits for the slowest.
