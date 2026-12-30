@@ -83,18 +83,44 @@ export function letGo(): void {
   held = null;
 }
 
+let late: { readonly at: number; readonly then: () => void } | null = null;
+function due(): void {
+  const then = late?.then;
+  late = null;
+  then?.();
+}
+
+/**
+ * Calls `then` in `ms`, and no later than whatever is next begun after that. A timer alone waits in the same queue as the work: under Rosetta, where one step
+ * could take minutes, it was heard five minutes late (2026-12-30).
+ */
+export function atLatest(ms: number, then: () => void): void {
+  const mine = { at: performance.now() + ms, then };
+  late = mine;
+  setTimeout(() => late === mine && due(), ms);
+}
+
 /** What to wait for before a step that is long and goes by no `turn` (a file just read, to be opened): nothing, unless it stands still. */
-export const still = (): Promise<void> | undefined => held?.over;
+export function still(): Promise<void> | undefined {
+  if (late && performance.now() >= late.at) due();
+  return held?.over;
+}
 
 let channel: MessageChannel | null = null;
 const waiting: (() => void)[] = [];
 
 /** Lets whatever else waits for the thread have its turn. (Not a timer, which waits four milliseconds more each time; nor a frame, of which a page that is put away has none.) */
 export function turn(): Promise<void> {
-  if (held) return held.over.then(turn);
+  const wait = still();
+  if (wait) return wait.then(turn);
   if (!channel) {
     channel = new MessageChannel();
-    channel.port1.onmessage = () => waiting.shift()?.();
+    channel.port1.onmessage = () => {
+      const go = waiting.shift();
+      const over = still(); // (it may have come to a stand since the turn was asked for)
+      if (over) void over.then(go);
+      else go?.();
+    };
   }
   return new Promise((resolve) => {
     waiting.push(resolve);

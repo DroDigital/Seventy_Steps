@@ -1,7 +1,7 @@
 /** Work done side by side before the menu (core/jobs.ts): each piece after those it waits for, and how far it all is told as it goes. */
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { doJobs, hold, letGo, slices, still, turn, type Job } from '../src/core/jobs';
+import { atLatest, doJobs, hold, letGo, slices, still, turn, type Job } from '../src/core/jobs';
 
 /** A piece of work that is done when it is told to be. */
 function piece(name: string, weight = 1, after: string[] = []) {
@@ -131,7 +131,7 @@ describe('the work stands still while the menu comes', () => {
     expect(seen).toEqual(['a', 'b', 'c']);
   });
 
-  it('begins no piece of work meanwhile, and leaves the one that is under way to its next turn', async () => {
+  it('begins no piece of work meanwhile, and gives the one that is under way no turn, not one it had asked for before either', async () => {
     const steps: string[] = [];
     const a: Job = { name: 'a', weight: 1, run: async () => {
       steps.push('a 1');
@@ -145,14 +145,47 @@ describe('the work stands still while the menu comes', () => {
     hold();
     first.end();
     await soon();
-    expect(steps).toEqual(['a 1', 'a 2']); // (its turn had come before the word did)
+    expect(steps).toEqual(['a 1']);
     letGo();
     await done;
-    expect(steps).toEqual(['a 1', 'a 2', 'b']);
+    expect([...steps].sort()).toEqual(['a 1', 'a 2', 'b']);
   });
 
   it('is what the way being open for the menu begins with (ui/ready.ts)', () => {
     expect(readFileSync('src/ui/ready.ts', 'utf8')).toMatch(/behind = true;\n\s*hold\(\);/);
+  });
+
+  it('comes to a stand at the limit by itself, though the timer that would say so is still waiting behind the work', async () => {
+    const busy = (ms: number): void => {
+      for (const until = performance.now() + ms; performance.now() < until;);
+    };
+    const steps: string[] = [];
+    const open = vi.fn(() => {
+      steps.push('the menu');
+      hold();
+    });
+    atLatest(30, open);
+    const work = (async () => {
+      for (let i = 1; i <= 4; i++) {
+        steps.push(`step ${i}`);
+        busy(20);
+        await turn();
+      }
+    })();
+    await soon();
+    await soon();
+    expect(steps).toEqual(['step 1', 'step 2', 'the menu']);
+    letGo();
+    await work;
+    expect(steps).toEqual(['step 1', 'step 2', 'the menu', 'step 3', 'step 4']);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('and is told by the timer where nothing asks', async () => {
+    const open = vi.fn();
+    atLatest(10, open);
+    await soon();
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('is nothing to wait for otherwise, and may be said twice', async () => {

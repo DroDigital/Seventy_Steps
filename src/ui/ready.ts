@@ -6,7 +6,7 @@
  * menu is there and goes on behind it, a little to a frame; and what is not done when a choice is made, the game makes for itself.
  */
 
-import { doJobs, hold, slices, still, turn, type Job } from '../core/jobs';
+import { atLatest, doJobs, hold, slices, still, turn, type Job } from '../core/jobs';
 import { t } from '../core/i18n';
 import type { Place } from '../data/arena';
 import { REGIONS } from '../data/regions';
@@ -22,7 +22,7 @@ import { createStage } from '../render/stage';
 import { signPlace } from '../systems/checkpoints';
 import { peekSave } from '../systems/save';
 import { gatePlan } from '../world/gatePlan';
-import { worldLayout } from '../world/placements';
+import { layoutStep, worldLayout } from '../world/placements';
 import { regionPlan } from '../world/regionPlan';
 import { note } from './crashLog';
 import { showCrash } from './crashScreen';
@@ -84,7 +84,7 @@ export function prepare(shell: Shell): Promise<void> {
     { name: 'bodies', weight: 20, after: ['passes', 'creatures'], run: stage.work.bodies },
     { name: 'kinds', weight: 20, after: ['edits', 'passes', 'surfaces'], run: stage.work.kinds },
     { name: 'plans', weight: 14, after: ['edits'], run: async (say) => {
-      worldLayout();
+      while (!layoutStep()) await breathe();
       for (const [i, region] of REGIONS.entries()) {
         await breathe();
         regionPlan(region);
@@ -133,6 +133,6 @@ export function prepare(shell: Shell): Promise<void> {
       resolve();
     };
     void done.then(open);
-    setTimeout(open, LIMIT * 1000);
+    atLatest(LIMIT * 1000, open);
   });
 }
