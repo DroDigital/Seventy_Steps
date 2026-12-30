@@ -42,6 +42,10 @@ export interface Deep {
   readonly awake: boolean;
   /** The world begins to come apart over it (its places in shares of the game's picture, from the top left); `over`: there is no world, and it lies over the page. */
   begin(how: Journey, over?: boolean): void;
+  /** The journey that is on becomes another, however much of the world stands yet (whoever dies on the walk into a gate goes through none): what is seen of the one goes out, and the other begins out of that dark. */
+  turns(how: Journey): void;
+  /** Nothing came of it: the world stands again over it, so many seconds from now, and it is told of that again from now on. */
+  back(seconds: number): void;
   /** Where the lantern is seen in the world by now, for as long as that stands (shares of the game's picture, from its top left): it falls with whoever has it. */
   burns(flame: readonly [number, number]): void;
   /** The gate that is walked into, what lights its window, and the picture of the land beyond it, once that is there. */
@@ -278,6 +282,12 @@ function createDeep(): Deep {
       keepWithin(!over);
       tell({ begin: { ...how, flame: at(how.flame) }, journey });
     },
+    turns(how) {
+      if (!awake) return deep.begin(how);
+      setOut();
+      tell({ turns: { ...how, flame: at(how.flame) }, journey });
+    },
+    back: (seconds) => tell({ back: seconds }),
     burns: (flame) => tell({ burns: at(flame) }),
     gate(opening, lit, land) {
       const mine = journey;

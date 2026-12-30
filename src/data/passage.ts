@@ -73,5 +73,5 @@ export const LULL: Record<WayId | 'title', number> = { travel: 0, gate: 0, death
 export const NAME_AFTER: Record<WayId, number> = { travel: 0.08, gate: 0.5, death: 0.42, dream: 0.1, fall: 0.3 };
 /** The part of the last pixels' flight that is still seen once nothing of the world stands: the jump is made after it, for that may hold the page. */
 export const LAST_FLIGHT = 0.6;
-/** A journey that comes to nothing (a fight takes hold on the way into a gate) goes back the way it came, so many times as fast. */
+/** A journey that comes to nothing (a fight takes hold on the way into a gate) goes back the way it came, so many times as fast, from wherever it is by then. */
 export const TURNS_BACK = 1.7;

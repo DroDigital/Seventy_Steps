@@ -284,6 +284,123 @@ describe('whoever walked into the gate (render/deep/walker.ts)', () => {
   });
 });
 
+describe('a journey that becomes another, or none (2026-12-30: whoever died on the walk into a gate walked on in its window, and was led through)', () => {
+  const EYE: Eye = { ...BEFORE, at: [0.4, 2.2, 3.1] };
+  const walks = (out: number, phase: number): Walks => ({
+    at: [0, 0, out], to: [0, 0, 4], rises: [0], phase, hz: 1.3, pace: 2.2, middle: [1, 0], rests: [-0.4, 1, -3], wick: [0.3, 0.8, 0, 1], light: [1, 0.7, 0.3], reach: [9, 0.4], dark: 0.5,
+  });
+  /** On their way in for `seconds`, the last of the world going from 0.76 s on, and gone a second after the step in. */
+  const goesIn = (seconds: number): { b: Between; at(): number } => {
+    const b = start('gate');
+    b.sheet({ cell: [224, 276], size: [2.2, 2.7], near: 0.8, views: 3, levels: 12 });
+    let i = 0;
+    pass(b, seconds, (s) => {
+      const phase = i / 46;
+      b.mouth(BEFORE, PANE, walks(-0.6 + (2.2 * i++) / 60, phase));
+      b.shot({ slot: Math.floor((phase % 1) * 32), phase, wick: [0.3, 0.8, 0] });
+      if (s >= 0.76 && s < 0.76 + FRAME) b.stir();
+      if (s >= 1 && s < 1 + FRAME) b.shut();
+    });
+    return { b, at: () => -0.6 + (2.2 * i) / 60 };
+  };
+  const death: Begun = { way: 'death', eye: [0, 0], flame: [300, 250], stress: 0.3, lull: 1.6 };
+
+  it.each([0.3, 0.9, 1.3])('a death, %f s in: the window and all that is in it goes out at no blow, and what comes out of that dark is the lantern alone, for as long as it was asked', (when) => {
+    const { b } = goesIn(when);
+    const gone = when >= 1;
+    b.turns(death);
+    let [door, dusk, flame] = [b.now.door!.shown, b.now.dusk, b.now.flame[2] * (1 - b.now.dusk)];
+    let [shutAt, dark, first] = [gone ? 0 : Infinity, 0, -1];
+    pass(b, 4, (s) => {
+      if (!gone && s >= 1 - when && shutAt === Infinity) {
+        b.shut();
+        shutAt = s;
+      }
+      b.mouth(BEFORE, PANE, null); // (the world's own window is told of as long as any of it stands)
+      const shown = b.now.door?.shown ?? 0;
+      expect(shown).toBeLessThanOrEqual(door);
+      expect(door - shown).toBeLessThan(0.1);
+      expect(Math.abs(b.now.dusk - dusk)).toBeLessThan(0.11);
+      const light = b.now.flame[2] * (1 - b.now.dusk);
+      expect(Math.abs(light - flame)).toBeLessThan(0.11);
+      if (s > 0.4) expect(b.now.door).toBeNull();
+      dark = Math.max(dark, b.now.dusk);
+      if (first < 0 && !b.now.door && seen(b)) first = s - shutAt;
+      expect(b.tread).toBeNull(); // (nobody is heard to walk on)
+      [door, dusk, flame] = [shown, b.now.dusk, light];
+    });
+    expect(dark).toBeGreaterThan(0.97);
+    expect(b.now.dusk).toBe(0);
+    expect(first).toBeGreaterThanOrEqual(1.6 - 2 * FRAME);
+    expect(first).toBeLessThan(1.6 + 0.3);
+  });
+
+  it('is told of as the one it has become: how much is made, and that it comes, however soon', () => {
+    const { b } = goesIn(1.3);
+    b.kindle(0.9);
+    b.turns({ ...death, lull: 0 });
+    expect(b.whole).toBe(false);
+    b.kindle(1);
+    pass(b, 0.2);
+    expect(b.whole).toBe(false); // (the lights that stood were the other's)
+    pass(b, 2.6);
+    expect(b.whole).toBe(true);
+    const at = goesIn(1.3).b;
+    at.turns(death);
+    at.pass(FRAME);
+    at.lift([400, 250]);
+    pass(at, 1.6);
+    expect(at.now.door).toBeNull();
+    expect([at.now.flame[0], at.now.flame[1]]).toEqual([400, 250]);
+  });
+
+  it('has the lantern where it has fallen to meanwhile', () => {
+    const { b } = goesIn(0.5);
+    b.turns(death);
+    b.burns([310, 280]);
+    pass(b, 0.6);
+    b.burns([312, 290]);
+    b.pass(FRAME);
+    expect([b.now.flame[0], b.now.flame[1]].map(Math.round)).toEqual([312, 290]);
+  });
+
+  it.each([0.5, 0.9, 1.1, 1.6])('none, %f s in: all of it is back where it was by the time the world stands over it, at no blow, and has the gate as the world does from then on', (when) => {
+    const { b, at } = goesIn(when);
+    const seconds = when > 1 ? 0.18 : 0;
+    let out = at();
+    let [was, who, eye] = [b.now.door!, b.now.door!.walk!.middle[2], b.now.door!.at];
+    b.back(seconds);
+    pass(b, 0.7, (s) => {
+      out = Math.max(-0.65, out - 4 * FRAME);
+      b.mouth(BEFORE, PANE, walks(out, 1 - s));
+      const door = b.now.door!;
+      expect(Math.hypot(...door.at.map((v, k) => v - eye[k]!))).toBeLessThan(when > 1.5 ? 0.6 : 0.25); // (metres: the eye is some five off)
+      expect(Math.abs(door.walk!.middle[2] - who)).toBeLessThan(0.34);
+      expect(Math.abs(door.rim[0] - was.rim[0])).toBeLessThan(0.1);
+      if (s > seconds + 2 * FRAME) door.at.forEach((v, k) => expect(v).toBeCloseTo(BEFORE.at[k]!, 5));
+      [was, who, eye] = [door, door.walk!.middle[2], door.at];
+    });
+    expect(Math.abs(who - out)).toBeLessThan(0.1); // where the world has them
+    expect(seen(b)).toBe(0);
+    expect(was.rim[0]).toBeLessThan(0.02);
+    b.mouth(EYE, PANE, null);
+    b.pass(FRAME);
+    b.now.door!.at.forEach((v, k) => expect(v).toBeCloseTo(EYE.at[k]!, 5));
+    expect(b.now.door!.walk).toBeNull(); // (they are out before it)
+  });
+
+  it('and goes on after all, if it is asked to: the lights set out anew', () => {
+    const { b } = goesIn(1.4);
+    b.back(0.18);
+    pass(b, 0.1);
+    b.stir();
+    b.shut();
+    b.kindle(1);
+    pass(b, 1.6);
+    expect(b.whole).toBe(true);
+  });
+});
+
 describe('the end of it, against the world that comes over it (data/passage.ts)', () => {
   it('has the flame at the lantern as the first of the world lands about it, and is done before that is whole', () => {
     for (const way of ['travel', 'title', 'death', 'fall'] as const) {

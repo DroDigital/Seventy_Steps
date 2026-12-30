@@ -17,6 +17,7 @@ Asked for on 2026-12-24: "make every portal look significantly better". There ar
 - **Whoever goes in is seen in it** (`src/render/stepThrough.ts`): cut by the pane, and walking on in the land beyond, whole, with their lantern lighting it. They walk on in it while the far side is made, to the place
   where they stand once it is (2026-12-30: docs/VEIL.md, "They walk on in the window").
 - **A gate that is shut holds them at its veil**: a fight about it, or the demo's edge. One too strong for them holds them a moment and says so (`gateWalk.ts`).
+- **A fight that takes hold of them on the way in draws them back out** (2026-12-30, `GATE_WALK.back`), to where a step on is a step into it again, and the gate says that it is held. Nothing can reach them until they are out. If the horror's own scene begins with it they stand before the gate already.
 - **A mount steps through** at the walk's own pace, hoof by hoof; the pace it came at is kept for the far side (`mountPortal.ts` `pacing`).
 - **Its air comes through** (`src/render/portalAir.ts`): what drifts in the far realm's air (snow, spores, sand, ash) blows out over the sill, and its mist.
 - **It lights what is about it.** One lamp in the far land's colour stands before the veil on the side one looks from.

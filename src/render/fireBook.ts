@@ -76,11 +76,14 @@ export async function readBook(): Promise<Uint8Array> {
 
 let opened: Promise<void> | null = null;
 
-/** Opens the book, once. */
+/** Opens the book, once; again, where that failed. */
 export function loadFireBook(): Promise<void> {
-  opened ??= readBook().then((raw) => {
-    FIRE_PAGES_UNIFORM.value.dispose();
-    FIRE_PAGES_UNIFORM.value = texture(openBook(raw), PAGE.w, PAGE.h, FIRE_BOOK.pages);
-  });
+  if (!opened) {
+    opened = readBook().then((raw) => {
+      FIRE_PAGES_UNIFORM.value.dispose();
+      FIRE_PAGES_UNIFORM.value = texture(openBook(raw), PAGE.w, PAGE.h, FIRE_BOOK.pages);
+    });
+    opened.catch(() => (opened = null));
+  }
   return opened;
 }
