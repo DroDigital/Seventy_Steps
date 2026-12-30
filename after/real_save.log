@@ -1,0 +1,29 @@
+32.5 s  the menu
+  edits        1710   2013     303 ms
+  renderer     1710   2014     304 ms
+  theme        1840   2014     174 ms
+  name         1841   2014     173 ms
+  people       2000   5338    3338 ms
+  surfaces     2000   9760    7760 ms
+  thrown       2000  12911   10911 ms
+  models       2000  15248   13248 ms
+  flora        2000  16157   14157 ms
+  mounts       2001   9654    7653 ms
+  creatures    2002  17091   15089 ms
+  fires        2002  17687   15685 ms
+  sprites      2013  17450   15437 ms
+  passes       2014   4747    2733 ms
+  plans        2014  16334   14320 ms
+  kinds        9760  23440   13680 ms
+  figures      9768  16197    6429 ms
+  pictures    15248  17787    2539 ms
+  bodies      17091  27613   10522 ms
+  land        17687  30725   13038 ms
+  scene       30725  30807      82 ms
+  forms       30807  30807       0 ms
+  looks       30807  30807       0 ms
+in the dark: 126 long tasks, 21095 ms, the longest 1438 ms
+WARNING THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.
+97.3 s  the world
+from the choice to the world: 65.5 s; 19 long tasks, 65126 ms, the longest 49897 ms
+programs: 150 before the menu, 185 now

@@ -1,0 +1,7 @@
+crash: no page is open
+run_card: no page is open
+people: no page is open
+curios: no page is open
+minimap: no page is open
+63 of 63 photographed into /tmp/claude-0/s/063095132402/scratchpad/after/m4
+done
